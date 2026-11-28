@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30596,
+  "revision": 30597,
   "nextTicket": 814,
   "nextFence": 814,
   "tasks": {
@@ -6307,44 +6307,24 @@
     },
     "1633": {
       "issue": 1633,
+      "branch": "codex/1632-room-hover-golden",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1632-room-hover-golden",
-      "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 813,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1795897300469,
-      "reviewEntry": 2,
-      "patchId": "f7cf459e28ef071e67a0afa4465f7328b194be98",
-      "changedFiles": [
-        "demo/golden/baselines/baselines-index.json",
-        "demo/golden/baselines/panel-isometric-stage3-overlays-dark.png",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.0.0/1633.json"
-      ],
-      "notice": {
-        "key": "1:s6-budget-expansion",
-        "reason": "s6-budget-expansion",
+      "status": "S8-merged",
+      "expectedBase": "7074511190d8cc67705b39b3cb960dea36ba8618",
+      "mergedSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
+      "mergedAt": 1795897324175,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
         "status": "pending",
-        "fromStatus": "S6-in-progress",
-        "at": 1795896625885,
-        "entry": 1,
-        "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/hp-1632-linux/.git/process-next/runs/20261128T200826972-85692ba2/report.json",
-        "eventId": "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307:finish:3:return:return:1633"
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "s6": {
-        "id": "20261128T201728899-7adcb2e0",
-        "requestId": "s6:1633:ce845c50ad9aef81c9387c9a780cc8d1",
-        "runId": 46185523926,
-        "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
-        "status": "passed",
-        "finishedAt": "2026-11-28T20:20:44.193Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46185523926",
-        "execution": "github"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7114,18 +7094,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1633,
-    "worker": "finish",
-    "token": "813:finish:f6f10621-07b3-402a-a956-d274c618fa11:finish:1:admit",
-    "fence": 813,
-    "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
-    "expectedBase": "7074511190d8cc67705b39b3cb960dea36ba8618",
-    "phase": "ready-to-merge",
-    "admittedAt": 1795897305153,
-    "expiresAt": 1795900918223,
-    "patchId": "f7cf459e28ef071e67a0afa4465f7328b194be98"
-  },
+  "active": null,
   "events": {
     "github:46116303186:1:label:spec-request": {
       "digest": "ecd9e337d6bbbbb2951ab00af57d55224e1f6df8e36858f4d45d0568aaf788d5",
@@ -7215,38 +7184,6 @@
       "digest": "e615243671162e2dc077a6482a43a4ed4d23d20620f9744c7f0e66a4e0d9ee05",
       "issue": 1629
     },
-    "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307:finish:2:synchronized": {
-      "digest": "212c31231ac55c506b6e28bbaa7e0aee031c5d479b4eb851900c63d1ae4ad3d3",
-      "issue": 1633
-    },
-    "github:46184769920:1:completions:message:d0e3b1b0845dd72a4380706b9c30c99017cb4a5f04f8da9df60884c516748f8d": {
-      "digest": "5a8dfed6a06840748bfe28b4380fd87c0d78cefbb148b4300f397051b9ec5e52",
-      "issue": 1633
-    },
-    "github:46184769920:1:completions:message:fd99b69a7ad1c0d04b26fb48f3e2fea60ca81a22aa333e6927e4a0462d8b12c6": {
-      "digest": "08ac7bd54173b50f796be97be8b8272e92704e8848b09d8faf5d57d4954a37a1",
-      "issue": 1633
-    },
-    "finish:1e0988b9-976d-45d7-be87-f35f17ff39fb": {
-      "digest": "39dc732bd81512a4fb28bb2865e74f6b215ee22790a908306cfdd1416ecc24dd",
-      "issue": 1633
-    },
-    "finish:96b49586-a9e1-42c3-906c-70eabd05aa8d": {
-      "digest": "0f07356104f513ef62f5d94b889ef62aa08d5563942b02f83a29e72b76dfdb69",
-      "issue": 1633
-    },
-    "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307:finish:3:return": {
-      "digest": "b230e908c40f13d870ccdc629434f05dae83649e9f5c4af0a1e6b784933d3df7",
-      "issue": 1633
-    },
-    "finish:f6f10621-07b3-402a-a956-d274c618fa11:finish:2:synchronized": {
-      "digest": "41bc42addef58790abb5345a151f48d7eca755433d2a768443c7b1b2c001f11b",
-      "issue": 1633
-    },
-    "finish:f6f10621-07b3-402a-a956-d274c618fa11:finish:3:s6-complete": {
-      "digest": "01ffd8589e6ab59cbe33daa3ccd6a9962fcaa7556e0af5d8c6a5e72ad6174f12",
-      "issue": 1633
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7320,35 +7257,6 @@
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307": {
-      "digest": "bc4e407511bd2ee9e2734de9d83ce3c7e6bed7308bc7b0fc0c1c1e9810b922c4",
-      "issue": 1633,
-      "message": {
-        "kind": "queued",
-        "issue": 1633,
-        "at": 1795896489261,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
-        "delivered": true
-      }
-    },
-    "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307:finish:1:admit": {
-      "digest": "8b4cda158bfbda943395f0f12dc35cffb8108711758c229a2474c018f57ac48a",
-      "issue": 1633,
-      "message": {
-        "kind": "admitted",
-        "issue": 1633,
-        "at": 1795896493513,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
-        "phase": "sync",
         "delivered": true
       }
     },
