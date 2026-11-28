@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Update the reviewed visual reference for the 3D room outline (#1633).
 - In 3D, detect room hover at the wall cut and highlight the upper inner edges of the selected room (#1632).
 
 ## v2.0.0 — 2026-11-28

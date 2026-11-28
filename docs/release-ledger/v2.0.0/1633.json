@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1633,
+  "baseStable": "v2.0.0",
+  "category": "infra",
+  "rationale": "The owner-approved reference records the 3D room outline already shipped to dev by #1632.",
+  "summary": {
+    "ru": "Обновлён эталон обводки комнаты в 3D по принятому кадру.",
+    "en": "Update the 3D room outline reference to the approved frame."
+  }
+}
