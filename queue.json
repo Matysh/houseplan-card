@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30531,
+  "revision": 30532,
   "nextTicket": 812,
   "nextFence": 812,
   "tasks": {
@@ -6265,7 +6265,7 @@
       "ownerDecision": null,
       "ticket": 811,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1795880314359,
       "reviewEntry": 1,
       "patchId": "3f5dfccd682a939778dc8f4d23b160b88f373e40",
@@ -6282,7 +6282,16 @@
         "src/plan-3d-viewport.ts",
         "src/plan-3d-world.ts",
         "test/iso-projection.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261128T153853509-401f3f90",
+        "name": "Тесты для задачи #1632 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1632-linux/.git/process-next/runs/20261128T153853509-401f3f90/report.json",
+        "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
+        "status": "passed",
+        "finishedAt": "2026-11-28T15:41:45.262Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7072,9 +7081,9 @@
     "fence": 811,
     "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
     "expectedBase": "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1795880318161,
-    "expiresAt": 1795880797467,
+    "expiresAt": 1795884106457,
     "patchId": "3f5dfccd682a939778dc8f4d23b160b88f373e40"
   },
   "events": {
@@ -7293,6 +7302,34 @@
         "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:aae00c60-e22c-4636-bc3a-1063b0a46087:finish:3:s6-complete": {
+      "digest": "1447e3d4d4f7e3c254a9773adda1efc2a51833284cb3611ea687c1f7598374ee",
+      "issue": 1632,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1632,
+        "at": 1795880506457,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
+        "phase": "review",
+        "evidence": {
+          "id": "20261128T153853509-401f3f90",
+          "name": "Тесты для задачи #1632 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1632-linux/.git/process-next/runs/20261128T153853509-401f3f90/report.json",
+          "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
+          "status": "passed",
+          "finishedAt": "2026-11-28T15:41:45.262Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "В 3D движение указателя пересекает плоскость среза лучом уже отрисованной камеры. Проверка идёт по внутренним контурам комнат и вырезам. Устройства и другие интерактивные элементы сохраняют приоритет. Для кликов и тапов остаётся существующая маршрутизация. В WebGL затемнение пола и обводка на срезе рисуются на отдельных плоскостях.\n\nПрошу проверить совпадение с контуром на общей стене, связь с камерой при её движении и обновление слоёв при уходе указателя. Выбор комнаты не требует GPU-чтения или перестроения сцены.\n\nВ WSL прошли сборка, 25 проверок проекции и два сценария Chromium. Новый сценарий проверяет боковую грань поверх прежней зоны дальнего пола, обе комнаты, общий срез, прозрачные стены, поворот, зум, панорамирование, приоритет устройства, выключенную подсказку и 2D. Две высоты и обрезка кадра проверены на камере Three.js, поскольку пользовательская настройка высоты относится к #1629. Эталоны не обновлялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
