@@ -1,6 +1,6 @@
 import { Box3, Mesh, type Scene } from 'three';
 import { plan3dCamera, plan3dPaintBounds } from './plan-3d-camera';
-import { Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dWorldInput } from './plan-3d-world';
+import { Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
 import { Plan3dViewport, type Plan3dFrame, type Plan3dOutputEvent } from './plan-3d-viewport';
 import { readPlan3dMarkerFaces, type Plan3dMarker } from './plan-3d-markers';
 import { Plan3dLightMotion } from './plan-3d-light-motion';
@@ -83,6 +83,7 @@ export class Plan3dHost {
     try {
       this.light.set(presentation.world.lights, presentation.lightScope ?? '', this.now(), presentation.animateLights === true);
       this.world.present({ ...presentation.world, lights: this.light.frame(this.now()).sources });
+      this.world.presentRoomHover(presentation.world.roomHover, presentation.world.visualScale, presentation.sectionHeight);
       this.world.presentOutlines(outlines, presentation.sectionHeight);
       const contrast = !!presentation.world.contrastColors;
       this.world.presentContacts(presentation.world.physical.floor, presentation.bounds,
@@ -167,7 +168,7 @@ export class Plan3dHost {
         this.updateLights();
       }
       this.frame = {
-        scene: this.world.scene, camera, motion: cameraOnly,
+        scene: this.world.scene, camera, motion: cameraOnly, sectionHeight,
         complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
       };
       this.viewport.present(this.frame, immediate);
@@ -196,6 +197,19 @@ export class Plan3dHost {
   pick(clientX: number, clientY: number): string | undefined {
     const box = this.canvas.getBoundingClientRect();
     return this.viewport.pick((clientX - box.left) / box.width, (clientY - box.top) / box.height);
+  }
+
+  pointOnSection(clientX: number, clientY: number): PlanPoint | undefined {
+    if (!this.canvas.hasAttribute('data-hp-plan-3d-ready')) return undefined;
+    const box = this.canvas.getBoundingClientRect();
+    return this.viewport.pointOnSection((clientX - box.left) / box.width, (clientY - box.top) / box.height);
+  }
+
+  presentRoomHover(input: Plan3dRoomHover | undefined): void {
+    const frame = this.frame, presentation = this.presentation;
+    if (!frame || !presentation || this.disposed || this.viewport.blocked) return;
+    if (this.world.presentRoomHover(input, presentation.world.visualScale, presentation.sectionHeight))
+      this.viewport.present({ ...frame });
   }
 
   screenCoreSilhouettes(ids: ReadonlySet<string>): readonly (readonly (readonly [number, number])[])[] {

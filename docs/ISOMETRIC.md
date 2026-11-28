@@ -101,6 +101,11 @@ neutral opening poses. Live readings, devices, lights and device-driven art
 arrive with the live frame. SVG export builds a separate flat vector view
 while the current 3D view stays on screen.
 
+In 3D View, room hover intersects the painted camera ray with the wall
+section plane. The room's inner contour determines both the tooltip and
+the highlight. The outline follows that contour at the wall cut, and the
+hover tint stays on the floor. Click and tap keep their floor-based targets.
+
 ### Device height
 
 `height_cm` stores the distance from the finished floor to the underside of

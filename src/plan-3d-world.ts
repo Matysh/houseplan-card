@@ -297,7 +297,7 @@ export class Plan3dWorld {
   private wallBaseKey: readonly unknown[] = [];
   private readonly roomHover = new Group();
   private roomHoverKey: readonly unknown[] = [];
-  private roomHoverTexture: CanvasTexture | undefined;
+  private roomHoverTextures: CanvasTexture[] = [];
   private backdropKey: string | undefined;
   private backdropTexture: Texture | undefined;
   private backdropReady: Promise<void> | undefined;
@@ -757,41 +757,51 @@ export class Plan3dWorld {
     return mesh;
   }
 
-  private updateRoomHover(input: Plan3dRoomHover | undefined, scale: number): void {
-    const key = input ? [input.fillD, input.outlineD, input.accent, scale,
+  presentRoomHover(input: Plan3dRoomHover | undefined, scale: number, sectionHeight: number): boolean {
+    const key = input ? [input.fillD, input.outlineD, input.accent, scale, sectionHeight,
       input.bounds.x, input.bounds.y, input.bounds.w, input.bounds.h] : [];
-    if (same(key, this.roomHoverKey)) return;
+    if (same(key, this.roomHoverKey)) return false;
     this.roomHoverKey = key;
     this.replace(this.roomHover, []);
-    this.roomHoverTexture?.dispose();
-    this.roomHoverTexture = undefined;
-    if (!input) return;
-    const { bounds, fillD, outlineD, accent } = input;
+    for (const texture of this.roomHoverTextures) texture.dispose();
+    this.roomHoverTextures = [];
+    if (!input) return true;
+    const { bounds } = input;
     const { x, y, w, h } = bounds;
-    if (!(w > 0 && h > 0 && scale > 0) || ![x, y, w, h, scale].every(Number.isFinite)) return;
+    if (!(w > 0 && h > 0 && scale > 0) || ![x, y, w, h, scale, sectionHeight].every(Number.isFinite)) return true;
     const density = Math.min(2, 1024 / Math.max(w, h));
-    const paint = this.document.createElement('canvas');
-    paint.width = Math.ceil(w * density);
-    paint.height = Math.ceil(h * density);
-    const ctx = paint.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(paint.width / w, 0, 0, paint.height / h, -x * paint.width / w, -y * paint.height / h);
-    ctx.fillStyle = 'rgba(0,0,0,.22)';
-    ctx.fill(new Path2D(fillD), 'evenodd');
-    const outline = new Path2D(outlineD);
-    ctx.strokeStyle = accent;
-    ctx.lineJoin = ctx.lineCap = 'round';
-    ctx.globalAlpha = .28;
-    ctx.lineWidth = 8 * scale;
-    ctx.stroke(outline);
-    ctx.globalAlpha = 1;
-    ctx.lineWidth = 3 * scale;
-    ctx.stroke(outline);
-    const texture = this.roomHoverTexture = new CanvasTexture(paint);
-    texture.colorSpace = SRGBColorSpace;
-    // On the physical floor, above room paint and below the floor decor.
-    // Opaque walls/furniture still occlude it; it does not intercept picking.
-    this.replace(this.roomHover, [this.planarInk(texture, bounds, 0, 1, -1.5, false)]);
+    const layer = (name: string, height: number, order: number, draw: (ctx: CanvasRenderingContext2D) => void) => {
+      const paint = this.document.createElement('canvas');
+      paint.width = Math.ceil(w * density);
+      paint.height = Math.ceil(h * density);
+      const ctx = paint.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(paint.width / w, 0, 0, paint.height / h, -x * paint.width / w, -y * paint.height / h);
+      draw(ctx);
+      const texture = new CanvasTexture(paint);
+      texture.colorSpace = SRGBColorSpace;
+      this.roomHoverTextures.push(texture);
+      const mesh = this.planarInk(texture, bounds, 0, 1, order, false);
+      mesh.name = name;
+      mesh.position.y = height;
+      this.roomHover.add(mesh);
+    };
+    layer('room-hover-floor', 0, -1.5, ctx => {
+      ctx.fillStyle = 'rgba(0,0,0,.22)';
+      ctx.fill(new Path2D(input.fillD), 'evenodd');
+    });
+    layer('room-hover-outline', sectionHeight, 3, ctx => {
+      const outline = new Path2D(input.outlineD);
+      ctx.strokeStyle = input.accent;
+      ctx.lineJoin = ctx.lineCap = 'round';
+      ctx.globalAlpha = .28;
+      ctx.lineWidth = 8 * scale;
+      ctx.stroke(outline);
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 3 * scale;
+      ctx.stroke(outline);
+    });
+    return true;
   }
 
   private updateWallBase(input: WallBase | null | undefined, display: SpaceDisplay, cellCm: number): void {
@@ -990,7 +1000,6 @@ export class Plan3dWorld {
     this.updateFloorInk(input.floorInk);
     this.updateWallBase(input.wallBase, display, cellCm);
     this.updateRooms(contrastColors ? [] : input.rooms);
-    this.updateRoomHover(input.roomHover, visualScale);
     this.updateStairs(input.stairs ?? []);
     this.updateRibbons(input.ribbons ?? [], gridVisualUnits(isoDisplayWallHeight(), cellCm));
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
@@ -1082,7 +1091,7 @@ export class Plan3dWorld {
 
   dispose(): void {
     this.transparency.clear();
-    this.updateRoomHover(undefined, 1);
+    this.presentRoomHover(undefined, 1, 0);
     this.replace(this.structure, []);
     this.replace(this.architecture, []);
     this.replace(this.ground, []);

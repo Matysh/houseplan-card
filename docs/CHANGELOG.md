@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In 3D, detect room hover at the wall cut and highlight the upper inner edges of the selected room (#1632).
+
 ## v2.0.0 — 2026-11-28
 
 - Stable release of the new WebGL 3D floor plan, promoted from the published v2.0.0-beta.5 without product changes.

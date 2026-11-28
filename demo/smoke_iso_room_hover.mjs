@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { checkAll, finish, launchColdView } from './serve.mjs';
+import { makeInteriorWindowFixture } from './fixtures/interior-window-light.mjs';
+
+const { page, browser } = await launchColdView({ width: 1280, height: 850 }, 1, [], { reducedMotion: 'reduce' });
+const result = {};
+try {
+  const fixture = makeInteriorWindowFixture();
+  const space = fixture.config.spaces[0];
+  space.settings.show_names = false;
+  space.settings.glow_enabled = false;
+  fixture.config.settings.glow_enabled = false;
+  await page.evaluate(async fixture => {
+    await window.__hpTest.settled();
+    await window.__hpTest.setServerConfig(() => fixture.config);
+    await window.__hpTest.setLayout(() => fixture.layout);
+    await window.__hpTest.setVolumetricView(true);
+  }, fixture);
+  const ready = () => page.waitForFunction(() => {
+    const card = window.__card;
+    return card?._plan3dHost?.canvas.hasAttribute('data-hp-plan-3d-ready')
+      && !!card._plan3dHost.viewport.painted && !card._rotationMotion.blocksInput;
+  });
+  await ready();
+
+  const probes = () => page.evaluate(() => {
+    const card = window.__card, host = card._plan3dHost;
+    const { camera } = host.viewport.painted, height = card._plan3dPresentation.sectionHeight;
+    const box = host.canvas.getBoundingClientRect();
+    const point = (x, y, z = height) => {
+      const v = camera.position.clone().set(x, z, y).project(camera);
+      return { x: box.left + (v.x + 1) * box.width / 2, y: box.top + (1 - v.y) * box.height / 2 };
+    };
+    const near = Math.sign(camera.position.x - 500);
+    const farRoom = near > 0 ? 'left' : 'right';
+    const faceX = 500 + near * (30 / card._cellCm * card._gridPitch / 2);
+    let side;
+    for (const y of [280, 350, 620, 720]) {
+      for (const fraction of [.55, .75, .88]) {
+        const p = point(faceX, y, height * fraction);
+        const target = card.renderRoot.elementFromPoint(p.x, p.y);
+        if (target?.closest('[data-hp-room-hit], [data-hp="room"]')?.dataset.id === farRoom) {
+          side = p;
+          break;
+        }
+      }
+      if (side) break;
+    }
+    return { left: point(260, 280), right: point(730, 400), top: point(500, 350), side, farRoom };
+  });
+  const hover = async p => {
+    await page.mouse.move(p.x, p.y);
+    return page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const card = window.__card, host = card._plan3dHost;
+      const outline = host.viewport.painted.scene.getObjectByName('room-hover-outline');
+      const floor = host.viewport.painted.scene.getObjectByName('room-hover-floor');
+      return { room: card._hoverRoom?.room.id, title: card._tip?.title, tipRoom: !!card._tip?.room,
+        outline: outline?.position.y === card._plan3dPresentation.sectionHeight,
+        tint: floor?.position.y === 0 };
+    });
+  };
+  const p = await probes();
+  assert.ok(p.side, 'visible shared wall face must overlap the far room’s original floor target');
+  const side = await hover(p.side);
+  result.wallFaceDoesNotPickFarFloor = side.room !== p.farRoom;
+  const wall = await hover(p.top);
+  result.sharedWallCapHasNoRoom = !wall.room && !wall.tipRoom && !wall.outline && !wall.tint;
+  const left = await hover(p.left), right = await hover(p.right);
+  result.leftRoom = left.room === 'left' && left.title === 'Source' && left.outline && left.tint;
+  result.rightRoom = right.room === 'right' && right.title === 'Receiving room' && right.outline && right.tint;
+  const device = await page.locator('[data-hp="device"][data-id="d_light1"]').first().boundingBox();
+  assert.ok(device, 'the real device hit target is visible');
+  await page.mouse.move(device.x + device.width / 2, device.y + device.height / 2);
+  await page.waitForFunction(() => window.__card._tip?.deviceId === 'd_light1');
+  result.deviceWinsOverRoom = await page.evaluate(() => !window.__card._tip.room && !window.__card._hoverRoom);
+
+  await page.evaluate(async () => {
+    await window.__hpTest.setServerConfig(cfg => {
+      const settings = cfg.spaces[0].settings;
+      settings.transparent_walls_3d = true;
+      settings.wall_fill = { c: '#8b9197', a: .55 };
+      cfg.settings.show_room_tooltip = false;
+    });
+    const card = window.__card;
+    card._rotatePlan(1);
+    await window.__hpTest.settled();
+  });
+  await ready();
+  const transformed = await probes();
+  const room = await hover(transformed.right);
+  const previousZoom = await page.evaluate(() => window.__card._zoom);
+  await page.mouse.wheel(0, -130);
+  await page.waitForFunction(previous => window.__card._zoom > previous && !window.__card._cameraGestureActive, previousZoom);
+  const zoomed = await probes();
+  const afterZoom = await hover(zoomed.left);
+  result.rotatedTransparentWall = !room.tipRoom && room.room === 'right' && room.outline;
+  result.zoomKeepsSectionAlignment = afterZoom.room === 'left' && afterZoom.outline;
+  const beforePan = (await probes()).right;
+  await page.mouse.move(zoomed.left.x, zoomed.left.y);
+  await page.mouse.down();
+  await page.mouse.move(zoomed.left.x - 80, zoomed.left.y + 40, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForFunction(() => !window.__card._cameraGestureActive);
+  const panned = await probes();
+  const afterPan = await hover(panned.right);
+  result.panKeepsSectionAlignment = Math.hypot(panned.right.x - beforePan.x, panned.right.y - beforePan.y) > 20
+    && afterPan.room === 'right' && afterPan.outline;
+
+  await page.mouse.move(4, 4);
+  result.leavingClears = await page.evaluate(() => !window.__card._hoverRoom && !window.__card._tip?.room);
+  await page.evaluate(async () => {
+    await window.__hpTest.setServerConfig(cfg => { delete cfg.settings.show_room_tooltip; });
+    await window.__hpTest.setVolumetricView(false);
+  });
+  const flatPoint = await page.evaluate(() => {
+    const card = window.__card;
+    const room = card.renderRoot.querySelector('[data-hp-room-hit][data-id="left"], [data-hp="room"][data-id="left"]');
+    const p = new DOMPoint(260, 280).matrixTransform(room.getScreenCTM());
+    return { x: p.x, y: p.y };
+  });
+  await page.mouse.move(flatPoint.x, flatPoint.y);
+  result.flatRoomStillUsesFloor = await page.evaluate(() => window.__card._tip?.room && window.__card._tip.title === 'Source');
+  checkAll(result);
+} finally {
+  await finish(browser, result);
+}

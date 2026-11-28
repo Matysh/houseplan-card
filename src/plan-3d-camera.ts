@@ -1,9 +1,19 @@
 import { Box3, OrthographicCamera, PerspectiveCamera, Vector3, WebGLCoordinateSystem, type Camera } from 'three';
-import { isoFloorMatrix, isoPerspectiveCamera, isoRotationBasis, applyIsoMatrix, type IsoCamera, type ViewRect } from './iso-projection';
+import { isoFloorMatrix, isoPerspectiveCamera, isoRotationBasis, applyIsoMatrix, type IsoCamera, type PlanPoint, type ViewRect } from './iso-projection';
 
 /** Plan X/Y are horizontal; height above the plan is Three's Y. */
 export function planWorldPoint(x: number, y: number, height: number): Vector3 {
   return new Vector3(x, height, y);
+}
+
+/** Intersect a pixel ray from the displayed crop with a horizontal plan plane. */
+export function plan3dPointAtHeight(camera: Camera, x: number, y: number, height: number): PlanPoint | undefined {
+  const near = new Vector3(2 * x - 1, 1 - 2 * y, -1).unproject(camera);
+  const far = new Vector3(2 * x - 1, 1 - 2 * y, 1).unproject(camera);
+  const along = (height - near.y) / (far.y - near.y);
+  if (!(along >= 0 && along <= 1)) return undefined;
+  near.lerp(far, along);
+  return Number.isFinite(near.x) && Number.isFinite(near.z) ? [near.x, near.z] : undefined;
 }
 
 /** The crop changes NDC but not the physical lens. Bound each visible

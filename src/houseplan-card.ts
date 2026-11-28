@@ -209,7 +209,7 @@ import type { StandaloneLayoutWrite, StandaloneLayoutWritePorts } from './standa
 import type { OptimisticAttempt } from './serialized-write-queue';
 import {
   COLUMN_MAX_CM, directionalOccluders, floorMinusBodies, geometryOuterRings,
-  polyclipPathD, physicalBodyParts, type PartitionOpeningCut,
+  polyclipPathD, physicalBodyParts, pointInPhysicalGeometry, type PartitionOpeningCut,
 } from './physical-geometry';
 import { partitionOpeningFace, resolvePartitionOpeningCompat } from './partition-openings';
 import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-placement';
@@ -318,7 +318,7 @@ import {
 } from './viewport-transition'; import { measuredCardHeaderHeight, settleSoftStageLayout } from './boot-soft-layout';
 import {
   PlanTapGestureController, roomFitPlanTarget, roomFitClampFrame,
-  roomFitPlanBounds, roomFitOwnerFromPath, STAGE_TAP_DISTANCE_PX,
+  roomFitPlanBounds, roomFitOwnerFromPath, planGestureOwnerFromPath, STAGE_TAP_DISTANCE_PX,
   type RoomFitGestureCandidate,
 } from './room-fit';
 import type { FurniturePlacementPress } from './furniture-placement-press';
@@ -2695,6 +2695,7 @@ export class HouseplanCard extends LitElement {
   private _cleanFloorCache = new Map<string, CleanFloorResult>();
   private _innerContourCache = new Map<string, number[][] | null>();
   private readonly _cleanFloorKey = floorGeometryKeyReader(this as unknown as FloorKeySource, cleanFloorFingerprint);
+  private _sectionRooms?: { key: string; regions: { index: number; floor: CleanFloorResult; holes: number[][][] }[] };
   private _floorPreparation: FloorCacheRuntime | null = null;
   private readonly _floorPrepareMemo = new WeakMap<object, {
     model: unknown; epoch: number; cell: number; pitch: number; keys: ReturnType<typeof floorCacheKeys>;
@@ -9599,7 +9600,13 @@ export class HouseplanCard extends LitElement {
   }
 
   private _stagePointerMove(ev: PointerEvent): void {
-    if (!this._pointers.has(ev.pointerId) && !sceneGestureFromPath(ev.composedPath())) {
+    const path = ev.composedPath();
+    const sceneInput = sceneGestureFromPath(path);
+    if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
+      if (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive') this._moveSpatialRoomHover(ev);
+      else this._clearSpatialRoomHover();
+    }
+    if (!this._pointers.has(ev.pointerId) && !sceneInput) {
       this._editorRuntime?.stairs.clearPlacementPreview(); return;
     }
     this._editorRuntime?.decorLine.pointerMove(ev);
@@ -9730,6 +9737,7 @@ export class HouseplanCard extends LitElement {
 
   private _stagePointerLeave(ev: PointerEvent): void {
     this._gestureHover = null;
+    if (this._plan3dPresentation) this._clearSpatialRoomHover();
     this._editorRuntime?.stairs.clearPlacementPreview();
     this._editorRuntime?._cancelPointerMove('markup-hover');
     this._editorRuntime?._clearRoomFaceHover();
@@ -10260,6 +10268,53 @@ export class HouseplanCard extends LitElement {
     if (showRoomTooltipOf(this._settings)) return true;
     if (this._tip?.room) { this._tip = null; this._syncLiveHover(); }
     return false;
+  }
+
+  private _showRoomPointerTip(
+    event: PointerEvent, room: RoomCfg, showLqi: ReturnType<typeof effectiveShowLqi>, area: () => string | null,
+  ): void {
+    if (!this._roomTipEnabledForPointer(event)) return;
+    const size = area();
+    this._showTip(event, room.name || this._t('room.unnamed'),
+      size ? this._t('tip.area', { value: size }) : '', showLqi ? this._roomLqi(room.area) : null,
+      this._roomTemp(room), this._roomHum(room), true, this._roomCo2(room));
+  }
+
+  private _setRoomHover(space: SpaceModel, room: RoomCfg): void {
+    if (this._hoverRoom?.room === room && this._hoverRoom.space === space.id) return;
+    this._hoverRoom = { space: space.id, room };
+    this._syncLiveHover();
+  }
+
+  private _clearSpatialRoomHover(): void {
+    if (!this._hoverRoom && !this._tip?.room) return;
+    this._hoverRoom = null;
+    if (this._tip?.room) this._tip = null;
+    this._syncLiveHover();
+  }
+
+  private _moveSpatialRoomHover(event: PointerEvent): void {
+    if (this._deferCameraHover(event)) return;
+    this._notePointer(event);
+    if (!this._pointerModality.hoverEnabled) return;
+    const point = this._plan3dHost?.pointOnSection(event.clientX, event.clientY);
+    const space = point && this._spaceModel();
+    const room = point && space && this._roomInSection(space, [...point]);
+    if (!room || !space) { this._clearSpatialRoomHover(); return; }
+    this._setRoomHover(space, room);
+    const showLqi = effectiveShowLqi(this._settings, this._spaceDisplayForRender().showLqi, this._config?.show_signal);
+    this._showRoomPointerTip(event, room, showLqi, () => this._roomArea(room));
+  }
+
+  private _spatialRoomHoverPaint(paths: { fillD: string; outlineD: string } | null, bounds: FrameRect) {
+    return paths ? { ...paths, bounds,
+      accent: this._cssColor('var(--hp-accent, var(--primary-color, #039be5))', '#039be5') } : undefined;
+  }
+
+  private _presentSpatialRoomHover(paths: { fillD: string; outlineD: string } | null): void {
+    const scene = this._plan3dPresentation;
+    if (scene && this._mode === 'view')
+      this._plan3dHost?.presentRoomHover(this._spatialRoomHoverPaint(paths, scene.content));
   }
 
   // ================= ROOM MARKUP EDITOR =================
@@ -11995,17 +12050,7 @@ export class HouseplanCard extends LitElement {
    * opposite (outward) wall face. Open spans stay dashed in their own layer;
    * doors, windows and gates remain gaps instead of being bridged by a solid accent.
    */
-  private _roomHoverPaths(space: SpaceModel): { fillD: string; outlineD: string } | null {
-    if (this._mode === 'plan') return this._editorRuntime?.roomFaceHoverPaths || null;
-    const hover = this._hoverRoom;
-    if (this._mode !== 'view' || !hover || hover.space !== space.id) {
-      return null;
-    }
-    const room = space.rooms.find((r) => r === hover.room || (!!r.id && r.id === hover.room.id));
-    if (!room) return null;
-    const poly = roomPoly(room);
-    if (!poly) return null;
-
+  private _roomHoverContours(space: SpaceModel, room: RoomCfg, poly: number[][], cuts: number[][]) {
     // A parent room also owns the floor-facing side of walls around rooms
     // nested inside it. Keep the room together with its cached polygon so a
     // hole can use the OUTER face of that nested room's wall.
@@ -12014,18 +12059,10 @@ export class HouseplanCard extends LitElement {
       .map((r) => ({ room: r, poly: roomPoly(r) }))
       .filter((v): v is { room: RoomCfg; poly: number[][] } => !!v.poly);
     const islandPolys = islandsOf(poly, others.map((v) => v.poly));
-    const allOpenCuts = this._openCuts();
-    const eps = this._gridPitch * 0.02;
-    const openCuts = allOpenCuts.filter((cut) => {
-      const midpoint = [(cut[0] + cut[2]) / 2, (cut[1] + cut[3]) / 2];
-      return poly.some((point, index) => distToSegment(
-        midpoint, [point[0], point[1], ...poly[(index + 1) % poly.length]],
-      ) <= eps * 4);
-    });
     const walls = this._spaceWalls;
     const roomWalls = this._wallUnionGeometry()?.roomGeom;
     const floor = walls.length && room.id
-      ? (this._innerRoomContour(space, room.id, allOpenCuts, roomWalls) || poly)
+      ? (this._innerRoomContour(space, room.id, cuts, roomWalls) || poly)
       : poly;
     const contours: { axis: number[][]; face: number[][] }[] = [{ axis: poly, face: floor }];
     for (const island of islandPolys) {
@@ -12033,13 +12070,52 @@ export class HouseplanCard extends LitElement {
       let face = island;
       if (walls.length && owner?.id) {
         const profile = roomWallProfile(
-          space.rooms, owner.id, walls, allOpenCuts,
+          space.rooms, owner.id, walls, cuts,
           this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W,
         );
         if (profile) face = outsetContour(profile.poly, profile.offsets) || island;
       }
       contours.push({ axis: island, face });
     }
+    return contours;
+  }
+
+  private _roomInSection(space: SpaceModel, point: number[]): RoomCfg | undefined {
+    const key = `${this._cleanFloorKey(space.id)}|${this._cellCm}|${this._gridPitch}`;
+    if (this._sectionRooms?.key !== key) {
+      const cuts = this._openCuts();
+      const regions = space.rooms.flatMap((room, index) => {
+        const poly = roomPoly(room);
+        if (!poly) return [];
+        const [boundary, ...islands] = this._roomHoverContours(space, room, poly, cuts);
+        return [{ index, floor: this._cleanFloor(room, boundary.face, space), holes: islands.map(island => island.face) }];
+      });
+      // Match the plan's paint order if old room records overlap.
+      this._sectionRooms = { key, regions: regions.reverse() };
+    }
+    const region = this._sectionRooms.regions.find(({ floor, holes }) =>
+      (floor.geom ? pointInPhysicalGeometry(point, floor.geom) : pointInPolygon(point, floor.floor))
+      && !holes.some(hole => pointInPolygon(point, hole)));
+    return region && space.rooms[region.index];
+  }
+
+  private _roomHoverPaths(space: SpaceModel): { fillD: string; outlineD: string } | null {
+    if (this._mode === 'plan') return this._editorRuntime?.roomFaceHoverPaths || null;
+    const hover = this._hoverRoom;
+    if (this._mode !== 'view' || !hover || hover.space !== space.id) return null;
+    const room = space.rooms.find((r) => r === hover.room || (!!r.id && r.id === hover.room.id));
+    const poly = room && roomPoly(room);
+    if (!room || !poly) return null;
+    const allOpenCuts = this._openCuts();
+    const [boundary, ...islands] = this._roomHoverContours(space, room, poly, allOpenCuts);
+    const floor = boundary.face;
+    const eps = this._gridPitch * 0.02;
+    const openCuts = allOpenCuts.filter((cut) => {
+      const midpoint = [(cut[0] + cut[2]) / 2, (cut[1] + cut[3]) / 2];
+      return poly.some((point, index) => distToSegment(
+        midpoint, [point[0], point[1], ...poly[(index + 1) % poly.length]],
+      ) <= eps * 4);
+    });
     // A hidden opening symbol is still a physical opening: never bridge a
     // doorway/window with the hover stroke merely because its symbol is off.
     const openingCuts = this._roomWallOpeningInputs(this._openingsR, space).map((o) => {
@@ -12091,7 +12167,7 @@ export class HouseplanCard extends LitElement {
     };
 
     const rawCuts = openCuts.concat(openingCuts);
-    const d = contours.map(({ axis, face }) => {
+    const d = [boundary, ...islands].map(({ axis, face }) => {
       const cuts = rawCuts
         .map((cut) => cutOnFace(cut, axis, face))
         .filter((cut): cut is number[] => !!cut);
@@ -12106,7 +12182,7 @@ export class HouseplanCard extends LitElement {
     const pathOf = (points: number[][]) =>
       `M ${points.map((p) => `${p[0]} ${p[1]}`).join(' L ')} Z`;
     const cleanFloor = this._cleanFloor(room, floor, space).path || pathOf(floor);
-    const fillD = [cleanFloor, ...islandPolys.map(pathOf)].join(' ');
+    const fillD = [cleanFloor, ...islands.map(island => pathOf(island.axis))].join(' ');
     return { fillD, outlineD: d };
   }
 
@@ -14105,8 +14181,7 @@ export class HouseplanCard extends LitElement {
             w: space.bg.w, h: space.bg.h, angle: space.bg.angle ?? 0, opacity: space.bg.opacity ?? 1 } : undefined,
           floorInk: floorInk(false),
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
-          roomHover: roomHover ? { ...roomHover, bounds: content.all,
-            accent: this._cssColor('var(--hp-accent, var(--primary-color, #039be5))', '#039be5') } : undefined,
+          roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
           panels: isoFrame.panels, rooms: rooms3d(roomFills), furniture: furniture3d, stairs: this._stairsView.physicalItems(),
           ribbons: this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
           decorWidth: NORM_W, decorHeight: this._decorH,
@@ -14163,6 +14238,7 @@ export class HouseplanCard extends LitElement {
     const sceneSpace = space;
     const renderRooms = (roomMode: HouseplanMode, canonical = true, fills = roomFills, flat = !iso): TemplateResult => {
       const planRoom = roomMode === 'plan';
+      const floorHover = flat || roomMode !== 'view';
 
               // audit L1: hoisted out of the per-room map — these depend on the
               // config, not on entity state, and were recomputed per room.
@@ -14209,28 +14285,17 @@ export class HouseplanCard extends LitElement {
               const tip = (e: PointerEvent) => {
                 if (this._deferCameraHover(e)) return;
                 enterRoom(e);
-                if (!this._roomTipEnabledForPointer(e)) return;
-                if (areaText === undefined) areaText = this._roomArea(r);
-                this._showTip(
-                  e,
-                  r.name || this._t('room.unnamed'),
-                  areaText ? this._t('tip.area', { value: areaText }) : '',
-                  showLqi ? this._roomLqi(r.area) : null,
-                  this._roomTemp(r),
-                  this._roomHum(r),
-                  true,
-                  this._roomCo2(r),
-                );
+                this._showRoomPointerTip(e, r, showLqi, () => {
+                  if (areaText === undefined) areaText = this._roomArea(r);
+                  return areaText;
+                });
               };
               const enterRoom = (event: PointerEvent) => {
                 if (this._deferCameraHover(event)) return;
                 this._notePointer(event);
-                if (this._pointerModality.hoverEnabled
-                    && (this._hoverRoom?.room !== r || this._hoverRoom.space !== sceneSpace.id)) {
-                  this._hoverRoom = { space: sceneSpace.id, room: r };
-                  this._syncLiveHover();
-                }
+                if (this._pointerModality.hoverEnabled) this._setRoomHover(sceneSpace, r);
               };
+              const leaveRoom = floorHover ? () => this._clearPointerHover() : nothing;
               const myPoly = polyOf(r);
               // A room's ordinary solid stroke must not run beneath its zero
               // wall overlay — suppress it and draw a trimmed outline. This
@@ -14274,34 +14339,34 @@ export class HouseplanCard extends LitElement {
                 ? svg`<path class="${cls}" style="${style}" fill-rule="evenodd"
                     data-hp=${canonical ? 'room' : nothing} data-id=${hpId} data-area=${hpArea} data-mode-room-id=${r.id || nothing} data-mode-room-area=${r.area || nothing}
                     d="${[obstaclePath, ...holes.map(pathD)].join(' ')}"
-                    @pointerenter=${enterRoom}
-                    @pointermove=${tip}
-                    @pointerleave=${() => this._clearPointerHover()}></path>`
+                    @pointerenter=${floorHover ? enterRoom : nothing}
+                    @pointermove=${floorHover ? tip : nothing}
+                    @pointerleave=${leaveRoom}></path>`
                 : holes.length && fillPoly
                 ? svg`<path class="${cls}" style="${style}" fill-rule="evenodd"
                     data-hp=${canonical ? 'room' : nothing} data-id=${hpId} data-area=${hpArea} data-mode-room-id=${r.id || nothing} data-mode-room-area=${r.area || nothing}
                     d="${[fillPoly, ...holes].map(pathD).join(' ')}"
-                    @pointerenter=${enterRoom}
-                    @pointermove=${tip}
-                    @pointerleave=${() => this._clearPointerHover()}></path>`
+                    @pointerenter=${floorHover ? enterRoom : nothing}
+                    @pointermove=${floorHover ? tip : nothing}
+                    @pointerleave=${leaveRoom}></path>`
                  : fillPoly && fillPoly !== myPoly
                  ? svg`<polygon class="${cls}" style="${style}" points="${fillPoly.map((p) => p.join(',')).join(' ')}"
                      data-hp=${canonical ? 'room' : nothing} data-id=${hpId} data-area=${hpArea} data-mode-room-id=${r.id || nothing} data-mode-room-area=${r.area || nothing}
-                    @pointerenter=${enterRoom}
-                    @pointermove=${tip}
-                    @pointerleave=${() => this._clearPointerHover()}></polygon>`
+                    @pointerenter=${floorHover ? enterRoom : nothing}
+                    @pointermove=${floorHover ? tip : nothing}
+                    @pointerleave=${leaveRoom}></polygon>`
                  : r.poly
                  ? svg`<polygon class="${cls}" style="${style}" points="${r.poly.map((p) => p.join(',')).join(' ')}"
                      data-hp=${canonical ? 'room' : nothing} data-id=${hpId} data-area=${hpArea} data-mode-room-id=${r.id || nothing} data-mode-room-area=${r.area || nothing}
-                    @pointerenter=${enterRoom}
-                    @pointermove=${tip}
-                    @pointerleave=${() => this._clearPointerHover()}></polygon>`
+                    @pointerenter=${floorHover ? enterRoom : nothing}
+                    @pointermove=${floorHover ? tip : nothing}
+                    @pointerleave=${leaveRoom}></polygon>`
                  : svg`<rect class="${cls}" style="${style}"
                      data-hp=${canonical ? 'room' : nothing} data-id=${hpId} data-area=${hpArea} data-mode-room-id=${r.id || nothing} data-mode-room-area=${r.area || nothing}
                      x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${Math.min(r.w!, r.h!) * 0.03}"
-                    @pointerenter=${enterRoom}
-                    @pointermove=${tip}
-                    @pointerleave=${() => this._clearPointerHover()}></rect>`;
+                    @pointerenter=${floorHover ? enterRoom : nothing}
+                    @pointermove=${floorHover ? tip : nothing}
+                    @pointerleave=${leaveRoom}></rect>`;
               const trimmed = edgeCuts.length && myPoly
                 ? outlineWithout(myPoly, edgeCuts, this._gridPitch * 0.02)
                 : null;
@@ -14314,8 +14379,8 @@ export class HouseplanCard extends LitElement {
                 ? [obstaclePath || pathD(fillPoly),...holes.map(pathD)].join(' ') : undefined);
               const hit = hitPath !== undefined ? svg`<path class=${canonical ? 'room-hit' : 'hp-mode-room-hit'} ?data-hp-room-hit=${canonical} data-id=${hpId} data-mode-room-id=${r.id || nothing} d=${hitPath} fill="transparent"
                 fill-rule="evenodd" stroke="none" pointer-events=${canonical ? 'fill' : 'none'}
-                @pointerenter=${enterRoom} @pointermove=${tip}
-                @pointerleave=${() => this._clearPointerHover()}></path>` : nothing;
+                @pointerenter=${floorHover ? enterRoom : nothing} @pointermove=${floorHover ? tip : nothing}
+                @pointerleave=${leaveRoom}></path>` : nothing;
               return svg`${shape}${hit}${outline}`;
               }))}</g>`;
                 };

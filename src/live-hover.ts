@@ -42,6 +42,7 @@ interface LiveHoverHost {
   _hoverRoom: { space: string; room: unknown } | null;
   _spaceModel: () => unknown;
   _roomHoverPaths: (model: unknown) => { fillD: string; outlineD: string } | null;
+  _presentSpatialRoomHover?: (paths: { fillD: string; outlineD: string } | null) => void;
 }
 
 interface DeviceTipHost extends LiveHoverHost {
@@ -392,6 +393,7 @@ export function syncHouseplanHover(value: object): void {
   states.set(value, { room, space, planPaths });
   const model = hover && host._spaceModel();
   const paths = planPaths !== undefined ? planPaths : model ? host._roomHoverPaths(model) : null;
+  host._presentSpatialRoomHover?.(paths);
   setRoomPath(root, '[data-hp-live-room-hover="fill"]', paths?.fillD || '');
   setRoomPath(root, '[data-hp-live-room-hover="halo"]', paths?.outlineD || '');
   setRoomPath(root, '[data-hp-live-room-hover="outline"]', paths?.outlineD || '');

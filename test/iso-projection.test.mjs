@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { Mesh, MeshBasicMaterial, Plane, Raycaster, Vector2, Vector3 } from 'three';
 import { markerHeightGeometry, markerHeightLimitCm, markerHeightFields, markerHeightDraftText } from '../test-build/marker-height.js';
 import { gridVisualUnits } from '../test-build/grid-scale.js';
-import { plan3dCamera, planWorldPoint } from '../test-build/plan-3d-camera.js';
+import { plan3dCamera, plan3dPointAtHeight, planWorldPoint } from '../test-build/plan-3d-camera.js';
 import { planPrismMesh } from '../test-build/plan-3d-mesh.js';
 import { ISO_VIEW_PROFILE, ISO_LAB_CAMERA, isoLabYaw, isoLabCamera, isoLabOpeningAmount, isoLabOpeningPreview } from '../test-build/iso-lab-camera.js';
 import {
@@ -16,6 +16,22 @@ import {
 
 const close = (actual, expected, epsilon = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
+
+test('room hover rays recover plan coordinates at both section heights and in a cropped view', () => {
+  const bounds = { x: 50, y: 100, w: 800, h: 600 };
+  const crop = { x: 250, y: 180, w: 410, h: 300 };
+  for (const preset of [ISO_CAMERA, isoCameraFor(45), isoCameraFor(135)]) {
+    for (const height of [140, 260]) {
+      const camera = plan3dCamera(preset, bounds, bounds, height, crop);
+      const projected = planWorldPoint(515, 410, height).project(camera);
+      const x = (projected.x + 1) / 2, y = (1 - projected.y) / 2;
+      const point = plan3dPointAtHeight(camera, x, y, height);
+      close(point[0], 515, 1e-6);
+      close(point[1], 410, 1e-6);
+      assert.notDeepEqual(plan3dPointAtHeight(camera, x, y, 0), point);
+    }
+  }
+});
 
 test('#1608 explicit heights hold independent of horizontal size and physical scale', () => {
   const max = markerHeightLimitCm(false), maxLed = markerHeightLimitCm(true);

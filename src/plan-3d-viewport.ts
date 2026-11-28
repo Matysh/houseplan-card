@@ -2,6 +2,7 @@ import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace,
   WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
+import { plan3dPointAtHeight } from './plan-3d-camera';
 
 export interface Plan3dFrame {
   scene: Scene;
@@ -9,6 +10,7 @@ export interface Plan3dFrame {
   motion?: boolean;
   complete?: boolean;
   stamp?: string;
+  sectionHeight?: number;
 }
 
 export type Plan3dOutputEvent = 'webgl-lost' | 'webgl-restored' | 'canvas-lost' | 'canvas-restored' | 'display-geometry';
@@ -382,11 +384,23 @@ export class Plan3dViewport {
   }
 
   /** Coordinates are fractions of the visible canvas, from its top left. */
-  pick(x: number, y: number): string | undefined {
+  private interactiveFrame(x: number, y: number): Plan3dFrame | undefined {
     if (this.disposed || !this.visible || !this.painted || this.recoveryPending || this.blocked || this.canvas.ownerDocument.hidden
       || !(x >= 0 && x < 1 && y >= 0 && y < 1)) return undefined;
+    return this.painted;
+  }
+
+  pointOnSection(x: number, y: number) {
+    const frame = this.interactiveFrame(x, y);
+    if (frame?.sectionHeight === undefined) return undefined;
+    return plan3dPointAtHeight(frame.camera, x, y, frame.sectionHeight);
+  }
+
+  pick(x: number, y: number): string | undefined {
+    const frame = this.interactiveFrame(x, y);
+    if (!frame) return undefined;
     try {
-      return this.output.pick(this.painted, x, y, this.canvas);
+      return this.output.pick(frame, x, y, this.canvas);
     } catch {
       this.fail();
       return undefined;

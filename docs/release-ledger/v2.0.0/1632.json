@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1632,
+  "baseStable": "v2.0.0",
+  "category": "stable-fix",
+  "rationale": "In the stable WebGL view, hovering over a wall could select the floor of the room behind it.",
+  "summary": {
+    "ru": "Наведение на комнату в 3D учитывает верхнюю границу стен, а обводка идёт по верхним рёбрам этой комнаты.",
+    "en": "3D room hover follows the wall cut and puts the room outline along its upper edges."
+  }
+}
