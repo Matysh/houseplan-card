@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 30592,
-  "nextTicket": 813,
+  "revision": 30593,
+  "nextTicket": 814,
   "nextFence": 813,
   "tasks": {
     "1001": {
@@ -6313,11 +6313,11 @@
       "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 812,
-      "queued": false,
+      "ticket": 813,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1795896489261,
-      "reviewEntry": 1,
+      "readyAt": 1795897300469,
+      "reviewEntry": 2,
       "patchId": "f7cf459e28ef071e67a0afa4465f7328b194be98",
       "changedFiles": [
         "demo/golden/baselines/baselines-index.json",
@@ -6326,7 +6326,6 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.0.0/1633.json"
       ],
-      "reason": "s6-budget-expansion",
       "notice": {
         "key": "1:s6-budget-expansion",
         "reason": "s6-budget-expansion",
@@ -7104,7 +7103,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1633
+  ],
   "active": null,
   "events": {
     "github:46116303186:1:label:spec-request": {
@@ -7342,6 +7343,19 @@
           "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/hp-1632-linux/.git/process-next/runs/20261128T200826972-85692ba2/report.json",
           "eventId": "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307:finish:3:return:return:1633"
         }
+      }
+    },
+    "finish:f6f10621-07b3-402a-a956-d274c618fa11": {
+      "digest": "96f911c1e263f27d39b853056fc5c8c940a96d723b03f57cd82bf1e08a4afd2c",
+      "issue": 1633,
+      "message": {
+        "kind": "queued",
+        "issue": 1633,
+        "at": 1795897300469,
+        "entry": 2,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502"
       }
     }
   },
