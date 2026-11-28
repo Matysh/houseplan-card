@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30597,
+  "revision": 30598,
   "nextTicket": 814,
   "nextFence": 814,
   "tasks": {
@@ -7258,26 +7258,6 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
-      }
-    },
-    "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307:finish:3:return:return:1633": {
-      "digest": "b230e908c40f13d870ccdc629434f05dae83649e9f5c4af0a1e6b784933d3df7",
-      "issue": 1633,
-      "message": {
-        "kind": "return",
-        "issue": 1633,
-        "at": 1795896625885,
-        "entry": 1,
-        "notice": {
-          "key": "1:s6-budget-expansion",
-          "reason": "s6-budget-expansion",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1795896625885,
-          "entry": 1,
-          "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/hp-1632-linux/.git/process-next/runs/20261128T200826972-85692ba2/report.json",
-          "eventId": "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307:finish:3:return:return:1633"
-        }
       }
     },
     "finish:f6f10621-07b3-402a-a956-d274c618fa11": {
