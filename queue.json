@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30561,
+  "revision": 30562,
   "nextTicket": 812,
   "nextFence": 812,
   "tasks": {
@@ -6245,10 +6245,23 @@
       "removedToRelease": false,
       "reviewRequest": "review:1630:1:848a63852306aa446620ef0ec2e9bb398a8e58ba:84206bbce58724957c459b3ca332ac97af4d63d2",
       "completion": {
-        "status": "pending",
-        "labels": false,
+        "labels": true,
         "milestone": false,
-        "comment": false
+        "comment": true,
+        "status": "pending",
+        "errors": {
+          "milestone": "Release bookkeeping is not available: Release cycle has no explicit base and milestone"
+        },
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "classificationAt": "7074511190d8cc67705b39b3cb960dea36ba8618",
+        "commentCurrent": true,
+        "commentDigest": "461782c36f016e0e633c",
+        "commentFacts": {
+          "labels": true,
+          "milestone": false,
+          "target": null
+        }
       },
       "devBuild": {
         "status": "published",
