@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 30584,
-  "nextTicket": 812,
+  "revision": 30585,
+  "nextTicket": 813,
   "nextFence": 812,
   "tasks": {
     "1001": {
@@ -6304,6 +6304,20 @@
         "status": "published",
         "sourceSha": "7074511190d8cc67705b39b3cb960dea36ba8618"
       }
+    },
+    "1633": {
+      "issue": 1633,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1632-room-hover-golden",
+      "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 812,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1795896489261,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7071,7 +7085,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1633
+  ],
   "active": null,
   "events": {
     "github:46116303186:1:label:spec-request": {
@@ -7236,6 +7252,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307": {
+      "digest": "bc4e407511bd2ee9e2734de9d83ce3c7e6bed7308bc7b0fc0c1c1e9810b922c4",
+      "issue": 1633,
+      "message": {
+        "kind": "queued",
+        "issue": 1633,
+        "at": 1795896489261,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502"
       }
     }
   },
