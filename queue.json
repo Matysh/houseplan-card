@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30541,
+  "revision": 30542,
   "nextTicket": 812,
   "nextFence": 812,
   "tasks": {
@@ -6257,163 +6257,25 @@
     },
     "1632": {
       "issue": 1632,
+      "branch": "codex/1632-room-hover",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1632-room-hover",
-      "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 811,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1795880314359,
-      "reviewEntry": 1,
-      "patchId": "3f5dfccd682a939778dc8f4d23b160b88f373e40",
-      "changedFiles": [
-        "demo/smoke_iso_room_hover.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/ISOMETRIC.md",
-        "docs/release-ledger/v2.0.0/1632.json",
-        "src/houseplan-card.ts",
-        "src/live-hover.ts",
-        "src/plan-3d-camera.ts",
-        "src/plan-3d-host.ts",
-        "src/plan-3d-viewport.ts",
-        "src/plan-3d-world.ts",
-        "test/iso-projection.test.mjs"
-      ],
-      "s6": {
-        "id": "20261128T153853509-401f3f90",
-        "name": "Тесты для задачи #1632 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1632-linux/.git/process-next/runs/20261128T153853509-401f3f90/report.json",
-        "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-        "status": "passed",
-        "finishedAt": "2026-11-28T15:41:45.262Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02",
+      "mergedSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
+      "mergedAt": 1795880969965,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1632:1:3f5dfccd682a939778dc8f4d23b160b88f373e40:71dfabc09f0ba09366007fe4d4b27fefbe1cbf02",
-      "reviewMaterial": {
-        "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-        "expectedBase": "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02",
-        "patchId": "3f5dfccd682a939778dc8f4d23b160b88f373e40"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1632:1:3f5dfccd682a939778dc8f4d23b160b88f373e40:71dfabc09f0ba09366007fe4d4b27fefbe1cbf02",
-        "eventId": "github:46161219451:1:tick:0:review-retry",
-        "at": 1795880528601,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1632,
-        "requestId": "review:1632:1:3f5dfccd682a939778dc8f4d23b160b88f373e40:71dfabc09f0ba09366007fe4d4b27fefbe1cbf02",
-        "kind": "code",
-        "base": "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02",
-        "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-        "patchId": "3f5dfccd682a939778dc8f4d23b160b88f373e40",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1632,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1632",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "В 3D движение указателя пересекает плоскость среза лучом уже отрисованной камеры. Проверка идёт по внутренним контурам комнат и вырезам. Устройства и другие интерактивные элементы сохраняют приоритет. Для кликов и тапов остаётся существующая маршрутизация. В WebGL затемнение пола и обводка на срезе рисуются на отдельных плоскостях.\n\nПрошу проверить совпадение с контуром на общей стене, связь с камерой при её движении и обновление слоёв при уходе указателя. Выбор комнаты не требует GPU-чтения или перестроения сцены.\n\nВ WSL прошли сборка, 25 проверок проекции и два сценария Chromium. Новый сценарий проверяет боковую грань поверх прежней зоны дальнего пола, обе комнаты, общий срез, прозрачные стены, поворот, зум, панорамирование, приоритет устройства, выключенную подсказку и 2D. Две высоты и обрезка кадра проверены на камере Three.js, поскольку пользовательская настройка высоты относится к #1629. Эталоны не обновлялись."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокеров не нашёл, работу можно принимать. В 3D комната под указателем теперь определяется по лучу из камеры уже отрисованного кадра на высоте среза стен (`plan3dPointAtHeight` → `Plan3dViewport.pointOnSection`). Попадание проверяется по внутренним контурам комнат за вычетом колонн и перегородок и с вложенными комнатами в роли вырезов. На крышке общей стены комната не выбирается. На видимой боковой грани выбирается ближняя комната, чья это грань, а не комната за стеной. Это совпадает с критерием приёмки. Обводка рисуется отдельной WebGL-плоскостью на высоте среза, затемнение пола остаётся на полу. Подсказка, обводка и затемнение берутся из одного `_hoverRoom`, поэтому всегда относятся к одной комнате. Клики и тапы по-прежнему идут через напольные SVG-цели. 2D-поведение сохранено. Есть небольшой необязательный недочёт: после жестов камеры без движения мыши наведение не пересчитывается, и подсказка с обводкой остаются на прежней комнате, пока указатель не сдвинется.",
-          "understanding": "Проблема. До изменения в 3D работали прозрачные SVG-цели комнат на плоскости пола (`floorTargets` → `renderRooms('view')` с `opacity=0`). На косом ракурсе луч над стеной попадал в проекцию пола соседней комнаты за ней, и показывалась её подсказка. Обводка в WebGL лежала на полу (`updateRoomHover` внутри `Plan3dWorld.present`).\n\nПосле изменения:\n1) Для 3D в режиме view `renderRooms` больше не вешает `pointerenter`/`pointermove`/`pointerleave` на напольные цели. Флаг `floorHover = flat || roomMode !== 'view'`; цели и `data-hp`-атрибуты для клика и тапа остались.\n2) `_stagePointerMove` при наличии `_plan3dPresentation` в view и без нажатого указателя проверяет путь события. Если путь принадлежит сцене и `planGestureOwnerFromPath` не возвращает `interactive` (`.dev`, `.vacpuck`, `.oplock`, `.opening`, `[role=button|link]`, включая `.led-hit` и активные лестницы), вызывается `_moveSpatialRoomHover`. Иначе вызывается `_clearSpatialRoomHover`. Уход указателя со stage тоже сбрасывает наведение.\n3) `_moveSpatialRoomHover` пересекает луч из `painted.camera` с плоскостью `sectionHeight`. Камера и высота хранятся в `Plan3dFrame` уже нарисованного кадра. Затем `_roomInSection` ищет регион в кеше `_sectionRooms`. Регион — clean floor внутреннего контура комнаты (`_roomHoverContours` → `_innerRoomContour`, затем `_cleanFloor`) с вырезами по внешней грани вложенных комнат. Ключ кеша — `_cleanFloorKey|cellCm|gridPitch`, порядок обратный, как при отрисовке плана. Комната возвращается по индексу из текущей `space.rooms`, поэтому устаревший объект не используется.\n4) `_setRoomHover` и `_showRoomPointerTip` вынесены из замыканий `renderRooms` и общие для 2D и 3D. `syncHouseplanHover` при смене комнаты вызывает `_presentSpatialRoomHover`, а тот вызывает `Plan3dHost.presentRoomHover`. `Plan3dWorld.presentRoomHover` пересоздаёт две плоскости: `room-hover-floor` (y=0, порядок −1.5) и `room-hover-outline` (y=sectionHeight, порядок 3, polygonOffset). Обе проходят через `planarInk` с `occludes:false` и `depthWrite:false`. Кадр перерисовывается через `viewport.present({...frame})`, как это уже делается в `updateLights` и `moveVacuumPucks`. Полный `present()` из рендера передаёт ту же подсказку из `_roomHoverPaths`. Ключ совпадает, лишнего пересоздания нет.\n\nРазобранные пути: маршрутизация `_stagePointerMove` и `_stagePointerLeave`, `sceneGestureFromPath` и `planGestureOwnerFromPath`. Жизненный цикл `_spatial.presentation`: `resetPresentation` в начале рендера, установка только при `layers.structural`, синхронизация в `updated()`. `_effectiveProjection`: при `show_borders: false` 3D переключается на flat, так что случая «iso без WebGL-презентации и без наведения» нет. Ещё разобраны `_deferCameraHover` и `_resumeCameraHover`, `cleanFloorForRoom` и ключ его кеша, `planarInk`, `Plan3dHost.draw/present/snapshot`, `CardPlan3d.sync`, светодиодные и лестничные цели, `_showTip` и `_roomTipEnabledForPointer`.",
-          "analysis": [
-            {
-              "topic": "Геометрия попадания на срезе и общая стена",
-              "assessment": "Подход верный и дешёвый: CPU-пересечение луча с горизонтальной плоскостью, затем point-in-polygon по закешированным регионам. Чтения GPU нет, сцена не перестраивается. Регион строится по внутренней грани стены (`_innerRoomContour`), поэтому крышка общей стены между двумя контурами никому не принадлежит. На видимой боковой грани луч пересекает плоскость среза раньше, чем доходит до грани, то есть над ближней комнатой. Подсказка показывает комнату, которой принадлежит эта грань, а дальняя комната исключена. Это ровно то, что требует приёмка. Колонны и перегородки вычтены через clean floor. Над их верхом комната тоже не выбирается, что физически корректно на высоте среза. Вложенные комнаты работают как вырезы по внешней грани своих стен, тем же правилом, что и обводка.",
-              "evidence": "src/houseplan-card.ts: `_roomInSection` и `_roomHoverContours` (~12049–12102), `_cleanFloor` → `src/clean-floor.ts:36-78`. Сценарий `wallFaceDoesNotPickFarFloor` и `sharedWallCapHasNoRoom` в demo/smoke_iso_room_hover.mjs."
-            },
-            {
-              "topic": "Привязка к камере при её движении",
-              "assessment": "Луч строится из `painted.camera`, то есть из камеры кадра, который реально на экране, с учётом обрезки crop. Тот же путь использует `pick`, и поверх него добавлены общие проверки готовности (`interactiveFrame`). `sectionHeight` записывается в кадр в `Plan3dHost.draw` рядом с камерой, поэтому при смене высоты среза (#1629) зона наведения сместится вместе с камерой без отдельной синхронизации. Unit-тест восстанавливает план-координаты на двух высотах и трёх ракурсах с обрезкой.",
-              "evidence": "src/plan-3d-camera.ts `plan3dPointAtHeight`; src/plan-3d-viewport.ts `interactiveFrame`/`pointOnSection`; src/plan-3d-host.ts:170-173; test/iso-projection.test.mjs: новый тест «room hover rays…»."
-            },
-            {
-              "topic": "Обновление слоёв при уходе указателя и согласованность с полным рендером",
-              "assessment": "Сброс наведения покрыт тремя путями: выход за поднятые зоны (`room` не найдена), переход на интерактивный элемент или surface-оверлей и `pointerleave` со stage. Все три приводят в `_clearSpatialRoomHover`, затем в `syncHouseplanHover` и `presentRoomHover(undefined)`. Ключ мира — `[]`, обе плоскости удаляются, кадр перерисовывается. Устаревшая подсказка из старой презентации не возвращается: `CardPlan3d.sync()` вызывается только из `updated()`, а `render` каждый раз заново вычисляет `roomHover` из текущего `_hoverRoom`. Если вывод заблокирован (`viewport.blocked`), ключ не обновляется, но следующий рендер после разблокировки передаёт актуальное состояние.",
-              "evidence": "src/houseplan-card.ts:9602-9609, 9739, 10289-10318; src/live-hover.ts:392-396; src/houseplan-card.ts:6265-6268 и 14091/14184; src/plan-3d-host.ts:208-213."
-            },
-            {
-              "topic": "Приоритет устройств и прочих интерактивных элементов",
-              "assessment": "Обработчик элемента устройства срабатывает раньше, чем всплывающий обработчик stage. Подсказка устройства (`room:false`) не стирается: `_clearSpatialRoomHover` сбрасывает `_tip` только если `_tip.room`. Светодиодные ленты (`.led-hit` с `role=button`), активные лестницы (`role=link`), проёмы, замки и пылесос попадают в `ROOM_FIT_INTERACTIVE_OWNER`, поэтому подсказку устройства не перезаписывает подсказка комнаты. Подпись комнаты (`.roomlabel`) возвращает `room`, и для неё выбор идёт по срезу. Это безопасно.",
-              "evidence": "src/room-fit.ts:140-179; src/led-strip-runtime.ts:396-411; src/stairs-view.ts:166-168; сценарий `deviceWinsOverRoom`."
-            },
-            {
-              "topic": "WebGL-слои обводки и затемнения",
-              "assessment": "Разделение на две плоскости правильное. Затемнение остаётся под декором пола, обводка лежит на срезе, polygonOffset (factor −7) поднимает её над копланарными крышками стен. Обе плоскости `occludes:false`, `depthWrite:false`, указатель не перехватывают. Выше среза ничего нет, так что непрозрачные объекты обводку не перекрывают. Вынос `presentRoomHover` из `Plan3dWorld.present` побочно меняет снимки `snapshot()`: в них больше нет подсветки наведения. Для экспорта и удерживаемых кадров это скорее плюс, но изменение неявное.",
-              "evidence": "src/plan-3d-world.ts:746-758 (`planarInk`), 759-806 (`presentRoomHover`); src/plan-3d-host.ts:86, 224-226."
-            },
-            {
-              "topic": "2D и прежние пути",
-              "assessment": "В 2D (`flat`) и в режимах редакторов `floorHover = true`, обработчики прежние, только вынесены в `_setRoomHover`/`_showRoomPointerTip` без смены семантики. Ленивая площадь `areaText` сохранена. Новая ветка `_stagePointerMove` в 2D не срабатывает, потому что `_plan3dPresentation` создаётся только для structural-3D. При `show_borders: false` `_effectiveProjection` уходит в flat, так что режима «изометрия без WebGL и без наведения» нет. Рефакторинг `_roomHoverPaths` → `_roomHoverContours` сохраняет прежний результат: `fillD` по осям островов, `outlineD` по граням.",
-              "evidence": "src/houseplan-card.ts:8725-8726, 14090-14164, 14239-14384; сценарий `flatRoomStillUsesFloor`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Пересчитывать наведение после жестов камеры. Во время жеста `_moveSpatialRoomHover` выходит через `_deferCameraHover`, ничего не сбрасывая. `_resumeCameraHover` после жеста повторно определяет только устройство. Если после колеса, панорамирования или поворота с клавиатуры мышь не двигается, подсказка и обводка остаются на прежней комнате, хотя под курсором уже может быть стена или другая комната. Обводка привязана к миру, поэтому со сценой она совпадает, но может не соответствовать позиции курсора. Минимальная правка: в `_resumeCameraHover`, когда устройства нет, а `_plan3dPresentation` есть, выполнить ту же проверку по `pointer.clientX/Y` (через вариант `_moveSpatialRoomHover`, принимающий координаты; у `WheelEvent` нет `pointerType`). Стоимость — несколько строк, состояние остаётся одним источником.",
-            "Добавить в `_roomInSection` короткий комментарий о неочевидном инварианте. `_cleanFloor` кеширует результат по `floorKey|roomId`, а переданный полигон в ключ не входит. Регион среза совпадает с полом и обводкой только потому, что все вызывающие передают один и тот же внутренний контур. Если кто-то передаст другой контур, кеш тихо вернёт чужую геометрию.",
-            "Пока WebGL-холст не получил `data-hp-plan-3d-ready` (загрузка и первый кадр), `pointOnSection` возвращает `undefined`, и наведение на комнату недоступно. Раньше в это время работали напольные цели. Окно короткое и, видимо, приемлемо, но это стоит осознанно зафиксировать в ISOMETRIC.md."
-          ],
-          "boundaries": "Работал только с исходниками на head 7074511 и с base через read_file/search. Сборку, тесты и Chromium не запускал, по правилам S7. Использовал квитанцию S6 «Тесты для задачи #1632 (перед ревью)» (status passed, materialSha совпадает с head) и описание исполнителя: сборка, 25 проверок проекции, два сценария Chromium. Сам report.json по локальному пути недоступен. Визуальный результат не проверял: z-порядок обводки относительно полупрозрачных крышек стен и толщину линии на разных масштабах я разбирал только по коду `planarInk` и параметрам polygonOffset. Пользовательская настройка высоты среза (#1629) ещё не реализована. Связь зоны наведения с высотой проверена по коду (`sectionHeight` из нарисованного кадра) и по unit-тесту на двух высотах, а не по реальной настройке."
-        },
-        "usage": {
-          "input_tokens": 102,
-          "cache_creation_input_tokens": 140155,
-          "cache_read_input_tokens": 3945962,
-          "output_tokens": 28033,
-          "output_tokens_details": {
-            "thinking_tokens": 16240
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 140155,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 1073,
-              "cache_read_input_tokens": 121072,
-              "cache_creation_input_tokens": 19083,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 19083
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокеров не нашёл, работу можно принимать. В 3D комната под указателем теперь определяется по лучу из камеры уже отрисованного кадра на высоте среза стен (`plan3dPointAtHeight` → `Plan3dViewport.pointOnSection`). Попадание проверяется по внутренним контурам комнат за вычетом колонн и перегородок и с вложенными комнатами в роли вырезов. На крышке общей стены комната не выбирается. На видимой боковой грани выбирается ближняя комната, чья это грань, а не комната за стеной. Это совпадает с критерием приёмки. Обводка рисуется отдельной WebGL-плоскостью на высоте среза, затемнение пола остаётся на полу. Подсказка, обводка и затемнение берутся из одного `_hoverRoom`, поэтому всегда относятся к одной комнате. Клики и тапы по-прежнему идут через напольные SVG-цели. 2D-поведение сохранено. Есть небольшой необязательный недочёт: после жестов камеры без движения мыши наведение не пересчитывается, и подсказка с обводкой остаются на прежней комнате, пока указатель не сдвинется.\n\n## Понимание решения\n\nПроблема. До изменения в 3D работали прозрачные SVG-цели комнат на плоскости пола (`floorTargets` → `renderRooms('view')` с `opacity=0`). На косом ракурсе луч над стеной попадал в проекцию пола соседней комнаты за ней, и показывалась её подсказка. Обводка в WebGL лежала на полу (`updateRoomHover` внутри `Plan3dWorld.present`).\n\nПосле изменения:\n1) Для 3D в режиме view `renderRooms` больше не вешает `pointerenter`/`pointermove`/`pointerleave` на напольные цели. Флаг `floorHover = flat || roomMode !== 'view'`; цели и `data-hp`-атрибуты для клика и тапа остались.\n2) `_stagePointerMove` при наличии `_plan3dPresentation` в view и без нажатого указателя проверяет путь события. Если путь принадлежит сцене и `planGestureOwnerFromPath` не возвращает `interactive` (`.dev`, `.vacpuck`, `.oplock`, `.opening`, `[role=button|link]`, включая `.led-hit` и активные лестницы), вызывается `_moveSpatialRoomHover`. Иначе вызывается `_clearSpatialRoomHover`. Уход указателя со stage тоже сбрасывает наведение.\n3) `_moveSpatialRoomHover` пересекает луч из `painted.camera` с плоскостью `sectionHeight`. Камера и высота хранятся в `Plan3dFrame` уже нарисованного кадра. Затем `_roomInSection` ищет регион в кеше `_sectionRooms`. Регион — clean floor внутреннего контура комнаты (`_roomHoverContours` → `_innerRoomContour`, затем `_cleanFloor`) с вырезами по внешней грани вложенных комнат. Ключ кеша — `_cleanFloorKey|cellCm|gridPitch`, порядок обратный, как при отрисовке плана. Комната возвращается по индексу из текущей `space.rooms`, поэтому устаревший объект не используется.\n4) `_setRoomHover` и `_showRoomPointerTip` вынесены из замыканий `renderRooms` и общие для 2D и 3D. `syncHouseplanHover` при смене комнаты вызывает `_presentSpatialRoomHover`, а тот вызывает `Plan3dHost.presentRoomHover`. `Plan3dWorld.presentRoomHover` пересоздаёт две плоскости: `room-hover-floor` (y=0, порядок −1.5) и `room-hover-outline` (y=sectionHeight, порядок 3, polygonOffset). Обе проходят через `planarInk` с `occludes:false` и `depthWrite:false`. Кадр перерисовывается через `viewport.present({...frame})`, как это уже делается в `updateLights` и `moveVacuumPucks`. Полный `present()` из рендера передаёт ту же подсказку из `_roomHoverPaths`. Ключ совпадает, лишнего пересоздания нет.\n\nРазобранные пути: маршрутизация `_stagePointerMove` и `_stagePointerLeave`, `sceneGestureFromPath` и `planGestureOwnerFromPath`. Жизненный цикл `_spatial.presentation`: `resetPresentation` в начале рендера, установка только при `layers.structural`, синхронизация в `updated()`. `_effectiveProjection`: при `show_borders: false` 3D переключается на flat, так что случая «iso без WebGL-презентации и без наведения» нет. Ещё разобраны `_deferCameraHover` и `_resumeCameraHover`, `cleanFloorForRoom` и ключ его кеша, `planarInk`, `Plan3dHost.draw/present/snapshot`, `CardPlan3d.sync`, светодиодные и лестничные цели, `_showTip` и `_roomTipEnabledForPointer`.\n\n## Разбор решения\n\n### Геометрия попадания на срезе и общая стена\n\nПодход верный и дешёвый: CPU-пересечение луча с горизонтальной плоскостью, затем point-in-polygon по закешированным регионам. Чтения GPU нет, сцена не перестраивается. Регион строится по внутренней грани стены (`_innerRoomContour`), поэтому крышка общей стены между двумя контурами никому не принадлежит. На видимой боковой грани луч пересекает плоскость среза раньше, чем доходит до грани, то есть над ближней комнатой. Подсказка показывает комнату, которой принадлежит эта грань, а дальняя комната исключена. Это ровно то, что требует приёмка. Колонны и перегородки вычтены через clean floor. Над их верхом комната тоже не выбирается, что физически корректно на высоте среза. Вложенные комнаты работают как вырезы по внешней грани своих стен, тем же правилом, что и обводка.\n\nОснование: src/houseplan-card.ts: `_roomInSection` и `_roomHoverContours` (~12049–12102), `_cleanFloor` → `src/clean-floor.ts:36-78`. Сценарий `wallFaceDoesNotPickFarFloor` и `sharedWallCapHasNoRoom` в demo/smoke_iso_room_hover.mjs.\n\n### Привязка к камере при её движении\n\nЛуч строится из `painted.camera`, то есть из камеры кадра, который реально на экране, с учётом обрезки crop. Тот же путь использует `pick`, и поверх него добавлены общие проверки готовности (`interactiveFrame`). `sectionHeight` записывается в кадр в `Plan3dHost.draw` рядом с камерой, поэтому при смене высоты среза (#1629) зона наведения сместится вместе с камерой без отдельной синхронизации. Unit-тест восстанавливает план-координаты на двух высотах и трёх ракурсах с обрезкой.\n\nОснование: src/plan-3d-camera.ts `plan3dPointAtHeight`; src/plan-3d-viewport.ts `interactiveFrame`/`pointOnSection`; src/plan-3d-host.ts:170-173; test/iso-projection.test.mjs: новый тест «room hover rays…».\n\n### Обновление слоёв при уходе указателя и согласованность с полным рендером\n\nСброс наведения покрыт тремя путями: выход за поднятые зоны (`room` не найдена), переход на интерактивный элемент или surface-оверлей и `pointerleave` со stage. Все три приводят в `_clearSpatialRoomHover`, затем в `syncHouseplanHover` и `presentRoomHover(undefined)`. Ключ мира — `[]`, обе плоскости удаляются, кадр перерисовывается. Устаревшая подсказка из старой презентации не возвращается: `CardPlan3d.sync()` вызывается только из `updated()`, а `render` каждый раз заново вычисляет `roomHover` из текущего `_hoverRoom`. Если вывод заблокирован (`viewport.blocked`), ключ не обновляется, но следующий рендер после разблокировки передаёт актуальное состояние.\n\nОснование: src/houseplan-card.ts:9602-9609, 9739, 10289-10318; src/live-hover.ts:392-396; src/houseplan-card.ts:6265-6268 и 14091/14184; src/plan-3d-host.ts:208-213.\n\n### Приоритет устройств и прочих интерактивных элементов\n\nОбработчик элемента устройства срабатывает раньше, чем всплывающий обработчик stage. Подсказка устройства (`room:false`) не стирается: `_clearSpatialRoomHover` сбрасывает `_tip` только если `_tip.room`. Светодиодные ленты (`.led-hit` с `role=button`), активные лестницы (`role=link`), проёмы, замки и пылесос попадают в `ROOM_FIT_INTERACTIVE_OWNER`, поэтому подсказку устройства не перезаписывает подсказка комнаты. Подпись комнаты (`.roomlabel`) возвращает `room`, и для неё выбор идёт по срезу. Это безопасно.\n\nОснование: src/room-fit.ts:140-179; src/led-strip-runtime.ts:396-411; src/stairs-view.ts:166-168; сценарий `deviceWinsOverRoom`.\n\n### WebGL-слои обводки и затемнения\n\nРазделение на две плоскости правильное. Затемнение остаётся под декором пола, обводка лежит на срезе, polygonOffset (factor −7) поднимает её над копланарными крышками стен. Обе плоскости `occludes:false`, `depthWrite:false`, указатель не перехватывают. Выше среза ничего нет, так что непрозрачные объекты обводку не перекрывают. Вынос `presentRoomHover` из `Plan3dWorld.present` побочно меняет снимки `snapshot()`: в них больше нет подсветки наведения. Для экспорта и удерживаемых кадров это скорее плюс, но изменение неявное.\n\nОснование: src/plan-3d-world.ts:746-758 (`planarInk`), 759-806 (`presentRoomHover`); src/plan-3d-host.ts:86, 224-226.\n\n### 2D и прежние пути\n\nВ 2D (`flat`) и в режимах редакторов `floorHover = true`, обработчики прежние, только вынесены в `_setRoomHover`/`_showRoomPointerTip` без смены семантики. Ленивая площадь `areaText` сохранена. Новая ветка `_stagePointerMove` в 2D не срабатывает, потому что `_plan3dPresentation` создаётся только для structural-3D. При `show_borders: false` `_effectiveProjection` уходит в flat, так что режима «изометрия без WebGL и без наведения» нет. Рефакторинг `_roomHoverPaths` → `_roomHoverContours` сохраняет прежний результат: `fillD` по осям островов, `outlineD` по граням.\n\nОснование: src/houseplan-card.ts:8725-8726, 14090-14164, 14239-14384; сценарий `flatRoomStillUsesFloor`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Пересчитывать наведение после жестов камеры. Во время жеста `_moveSpatialRoomHover` выходит через `_deferCameraHover`, ничего не сбрасывая. `_resumeCameraHover` после жеста повторно определяет только устройство. Если после колеса, панорамирования или поворота с клавиатуры мышь не двигается, подсказка и обводка остаются на прежней комнате, хотя под курсором уже может быть стена или другая комната. Обводка привязана к миру, поэтому со сценой она совпадает, но может не соответствовать позиции курсора. Минимальная правка: в `_resumeCameraHover`, когда устройства нет, а `_plan3dPresentation` есть, выполнить ту же проверку по `pointer.clientX/Y` (через вариант `_moveSpatialRoomHover`, принимающий координаты; у `WheelEvent` нет `pointerType`). Стоимость — несколько строк, состояние остаётся одним источником.\n- Добавить в `_roomInSection` короткий комментарий о неочевидном инварианте. `_cleanFloor` кеширует результат по `floorKey|roomId`, а переданный полигон в ключ не входит. Регион среза совпадает с полом и обводкой только потому, что все вызывающие передают один и тот же внутренний контур. Если кто-то передаст другой контур, кеш тихо вернёт чужую геометрию.\n- Пока WebGL-холст не получил `data-hp-plan-3d-ready` (загрузка и первый кадр), `pointOnSection` возвращает `undefined`, и наведение на комнату недоступно. Раньше в это время работали напольные цели. Окно короткое и, видимо, приемлемо, но это стоит осознанно зафиксировать в ISOMETRIC.md.\n\n## Границы анализа\n\nРаботал только с исходниками на head 7074511 и с base через read_file/search. Сборку, тесты и Chromium не запускал, по правилам S7. Использовал квитанцию S6 «Тесты для задачи #1632 (перед ревью)» (status passed, materialSha совпадает с head) и описание исполнителя: сборка, 25 проверок проекции, два сценария Chromium. Сам report.json по локальному пути недоступен. Визуальный результат не проверял: z-порядок обводки относительно полупрозрачных крышек стен и толщину линии на разных масштабах я разбирал только по коду `planarInk` и параметрам polygonOffset. Пользовательская настройка высоты среза (#1629) ещё не реализована. Связь зоны наведения с высотой проверена по коду (`sectionHeight` из нарисованного кадра) и по unit-тесту на двух высотах, а не по реальной настройке.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 71dfabc09f0ba09366007fe4d4b27fefbe1cbf02 → 7074511190d8cc67705b39b3cb960dea36ba8618\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1632, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nВ 3D движение указателя пересекает плоскость среза лучом уже отрисованной камеры. Проверка идёт по внутренним контурам комнат и вырезам. Устройства и другие интерактивные элементы сохраняют приоритет. Для кликов и тапов остаётся существующая маршрутизация. В WebGL затемнение пола и обводка на срезе рисуются на отдельных плоскостях.\n\nПрошу проверить совпадение с контуром на общей стене, связь с камерой при её движении и обновление слоёв при уходе указателя. Выбор комнаты не требует GPU-чтения или перестроения сцены.\n\nВ WSL прошли сборка, 25 проверок проекции и два сценария Chromium. Новый сценарий проверяет боковую грань поверх прежней зоны дальнего пола, обе комнаты, общий срез, прозрачные стены, поворот, зум, панорамирование, приоритет устройства, выключенную подсказку и 2D. Две высоты и обрезка кадра проверены на камере Three.js, поскольку пользовательская настройка высоты относится к #1629. Эталоны не обновлялись.\n```\n\n</details>\n",
-        "createdAt": "2026-11-28T15:48:58.246Z",
-        "artifactId": 15269683053,
-        "runId": 46161244517,
-        "runAttempt": 1,
-        "completedAt": "2026-11-28T15:49:02Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46161244517",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7211,19 +7073,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1632,
-    "worker": "finish",
-    "token": "811:finish:aae00c60-e22c-4636-bc3a-1063b0a46087:finish:1:admit",
-    "fence": 811,
-    "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-    "expectedBase": "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02",
-    "phase": "ready-to-merge",
-    "admittedAt": 1795880318161,
-    "expiresAt": 1795884567192,
-    "patchId": "3f5dfccd682a939778dc8f4d23b160b88f373e40",
-    "reviewRequest": "review:1632:1:3f5dfccd682a939778dc8f4d23b160b88f373e40:71dfabc09f0ba09366007fe4d4b27fefbe1cbf02"
-  },
+  "active": null,
   "events": {
     "github:46116303186:1:label:spec-request": {
       "digest": "ecd9e337d6bbbbb2951ab00af57d55224e1f6df8e36858f4d45d0568aaf788d5",
@@ -7313,54 +7163,6 @@
       "digest": "e615243671162e2dc077a6482a43a4ed4d23d20620f9744c7f0e66a4e0d9ee05",
       "issue": 1629
     },
-    "finish:aae00c60-e22c-4636-bc3a-1063b0a46087:finish:2:synchronized": {
-      "digest": "f755feff340b3515699bc9d18ad081dce161e4aaf042d96b9427439666a12a07",
-      "issue": 1632
-    },
-    "github:46160925072:1:completions:message:1c92c30631eef93080651b31b5c1a706c8298bfcaa76395083f39afbc68a7cea": {
-      "digest": "71cf68028e871ea6fc4a8be59be559f11388c8744aff8660a018d37294bdd2b2",
-      "issue": 1632
-    },
-    "github:46160925072:1:completions:message:53e67b8b36ab8a8ed6425799fa08b3736f7daed97f679aba218bc6e33289c20d": {
-      "digest": "b3a18074a1990acc1dadb7a3bb3a12d8b9bd79e342bc002fc99a34be95e2648f",
-      "issue": 1632
-    },
-    "finish:485de599-af54-41b3-9c55-fc5135ee0e8c": {
-      "digest": "921e798d1a41aeb973058a0849d3c30a24f154f7020fd132ee3c2cc9c653f2fe",
-      "issue": 1632
-    },
-    "finish:d07a39f6-014a-450e-b09d-c55310097a49": {
-      "digest": "dfaf92c191e960e8033ead48405cdbc87fb410aabf9152ec676202446d3ede5d",
-      "issue": 1632
-    },
-    "finish:8289c76e-3daa-4f88-9ae6-2c00d76947e0": {
-      "digest": "02d519984b57d7528b965e0c2021f7a031dd8f438ca705a7ca397061b87ba165",
-      "issue": 1632
-    },
-    "finish:aae00c60-e22c-4636-bc3a-1063b0a46087:finish:3:s6-label": {
-      "digest": "34de3546d9a8ea2942e4c36636e5983eb042c42a2612504351c52f411fd408f5",
-      "issue": 1632
-    },
-    "finish:aae00c60-e22c-4636-bc3a-1063b0a46087:finish:4:review-requested": {
-      "digest": "0e387caba6881e20b4554d63ff11a22463dc0bdcfc884f92f600ff9c6cc1ea31",
-      "issue": 1632
-    },
-    "github:46161219451:1:tick:0:review-retry": {
-      "digest": "43591edd726a2bfc84a965df30deb8d8079fc275509758a3afc1f1df5b8ac18a",
-      "issue": 1632
-    },
-    "github:46161219451:1:completions:message:4de4a376f76be8f6792dc6d364075a8141ffc515e61c66b8a295f442f32928d2": {
-      "digest": "27141a397d5ec7c8dddebd05bef79beace8dae3a84aea63496219397cc07bcc9",
-      "issue": 1632
-    },
-    "github:46161851865:1:tick:0:review-presentation": {
-      "digest": "bd78528098e48247968aec44f60d17f8984fb50e177e4a2682b5aafabf6ff2bb",
-      "issue": 1632
-    },
-    "github:46161851865:1:tick:0:review-complete": {
-      "digest": "d7320dbe3ffa55699bd8108b0df995257957c8505e728175f28459c29601bb99",
-      "issue": 1632
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7433,65 +7235,6 @@
         "reviewChanges": "Владелец задал отдельные вертикальные параметры проёмов и общий отображаемый срез. Главный критерий — законченный проём на уровне среза. ТЗ предлагает физический интервал отдельно от видимого, фиксированный исходный профиль, поля в существующих настройках и свойствах, независимость солнечного рисунка и явной высоты устройств от среза. Пределы ввода и поведение ворот, проходов и лестниц при смене среза относятся к решениям этой редакции. Сверены TS-рендерер, световой шейдер, камера, редакторы и серверная схема на dev. Выполнена проверка формы ТЗ. Реализации, сборок и продуктовых прогонов на этом этапе нет.\n\n### Исправления по предыдущему ревью\n\n- **Выгрузка «Только план».** Три поля включены в проекцию отдельного пространства и приёмку переноса. На проверенной базе `plan_only` доступен только для одного пространства. Полный JSON и ZIP используют обычные пути переноса. Привязки в выгрузке только плана по-прежнему исключаются.\n- **Старый клиент и смена типа.** Описана нормализация по итоговому типу по образцу `swing_position`. Для окна и двери сохраняются применимые высоты, лишние поля отбрасываются на сервере. Добавлены AC6 и проверки обычной записи и смены типа с прежним контрактом клиента.\n- **Уточнения.** Определены положение порога и случай среза в диапазоне его толщины. Перечислены потребители видимой кладки, включая проверку перекрытия меток замков. Предел ввода явной высоты устройств и LED отражён в руководстве. Диагностическую проекцию оставили за рамками из-за закрытой схемы отдельно развёрнутого relay.\n- Сверены проекция и проверка `plan_only`, серверная нормализация проёмов, потребители геометрии кладки и контракт relay на `84206bbce5`. Проверка формы ТЗ пройдена. Продуктовых прогонов на этом этапе нет. [Ревью первого раунда](https://github.com/Matysh/houseplan-card/issues/1629#issuecomment-7235915343).",
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:aae00c60-e22c-4636-bc3a-1063b0a46087": {
-      "digest": "ed18b99717a274c346b3b4440b7d8c8c8d037483795819bcfbfcc1f783b69f5d",
-      "issue": 1632,
-      "message": {
-        "kind": "queued",
-        "issue": 1632,
-        "at": 1795880314359,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-        "delivered": true
-      }
-    },
-    "finish:aae00c60-e22c-4636-bc3a-1063b0a46087:finish:1:admit": {
-      "digest": "b102217feda6564ad585396239462f07f992bf0cbd151185d1b39d9bcddbf3df",
-      "issue": 1632,
-      "message": {
-        "kind": "admitted",
-        "issue": 1632,
-        "at": 1795880318161,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:aae00c60-e22c-4636-bc3a-1063b0a46087:finish:3:s6-complete": {
-      "digest": "1447e3d4d4f7e3c254a9773adda1efc2a51833284cb3611ea687c1f7598374ee",
-      "issue": 1632,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1632,
-        "at": 1795880506457,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-        "phase": "review",
-        "evidence": {
-          "id": "20261128T153853509-401f3f90",
-          "name": "Тесты для задачи #1632 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1632-linux/.git/process-next/runs/20261128T153853509-401f3f90/report.json",
-          "materialSha": "7074511190d8cc67705b39b3cb960dea36ba8618",
-          "status": "passed",
-          "finishedAt": "2026-11-28T15:41:45.262Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "В 3D движение указателя пересекает плоскость среза лучом уже отрисованной камеры. Проверка идёт по внутренним контурам комнат и вырезам. Устройства и другие интерактивные элементы сохраняют приоритет. Для кликов и тапов остаётся существующая маршрутизация. В WebGL затемнение пола и обводка на срезе рисуются на отдельных плоскостях.\n\nПрошу проверить совпадение с контуром на общей стене, связь с камерой при её движении и обновление слоёв при уходе указателя. Выбор комнаты не требует GPU-чтения или перестроения сцены.\n\nВ WSL прошли сборка, 25 проверок проекции и два сценария Chromium. Новый сценарий проверяет боковую грань поверх прежней зоны дальнего пола, обе комнаты, общий срез, прозрачные стены, поворот, зум, панорамирование, приоритет устройства, выключенную подсказку и 2D. Две высоты и обрезка кадра проверены на камере Three.js, поскольку пользовательская настройка высоты относится к #1629. Эталоны не обновлялись.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
       }
