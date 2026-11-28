@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30595,
+  "revision": 30596,
   "nextTicket": 814,
   "nextFence": 814,
   "tasks": {
@@ -6335,6 +6335,16 @@
         "entry": 1,
         "detail": "Исчерпан бюджет S6. Отчёт: /home/sergey/hp-1632-linux/.git/process-next/runs/20261128T200826972-85692ba2/report.json",
         "eventId": "finish:5d9ae542-52b9-4dfc-8714-e6ccc93b9307:finish:3:return:return:1633"
+      },
+      "s6": {
+        "id": "20261128T201728899-7adcb2e0",
+        "requestId": "s6:1633:ce845c50ad9aef81c9387c9a780cc8d1",
+        "runId": 46185523926,
+        "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
+        "status": "passed",
+        "finishedAt": "2026-11-28T20:20:44.193Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46185523926",
+        "execution": "github"
       }
     }
   },
@@ -7111,9 +7121,9 @@
     "fence": 813,
     "materialSha": "08d74090286e0fcd69be8d002978bfb6b889b502",
     "expectedBase": "7074511190d8cc67705b39b3cb960dea36ba8618",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1795897305153,
-    "expiresAt": 1795897611971,
+    "expiresAt": 1795900918223,
     "patchId": "f7cf459e28ef071e67a0afa4465f7328b194be98"
   },
   "events": {
@@ -7231,6 +7241,10 @@
     },
     "finish:f6f10621-07b3-402a-a956-d274c618fa11:finish:2:synchronized": {
       "digest": "41bc42addef58790abb5345a151f48d7eca755433d2a768443c7b1b2c001f11b",
+      "issue": 1633
+    },
+    "finish:f6f10621-07b3-402a-a956-d274c618fa11:finish:3:s6-complete": {
+      "digest": "01ffd8589e6ab59cbe33daa3ccd6a9962fcaa7556e0af5d8c6a5e72ad6174f12",
       "issue": 1633
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
