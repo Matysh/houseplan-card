@@ -31,6 +31,9 @@ _FORBIDDEN_EXTENSIONS = {
 _COMPONENTS = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
 _ARITY = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 _IDENTITY = (1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1.)
+_MERGEABLE_ATTRIBUTES = frozenset(
+    {"POSITION", "NORMAL", "TANGENT", "COLOR_0", "TEXCOORD_0", "TEXCOORD_1", "TEXCOORD_2", "TEXCOORD_3"},
+)
 
 
 class ModelAssetError(ValueError):
@@ -337,6 +340,15 @@ def _transform(matrix, vertex):
                  for row in range(3))
 
 
+@dataclass(frozen=True, slots=True)
+class Primitive:
+    positions: int
+    indices: int | None
+    triangles: int
+    batch: tuple | None
+    packets: int
+
+
 def _primitive(primitive, geometry, materials):
     data = _object(primitive)
     if _array(data, "targets"):
@@ -344,18 +356,24 @@ def _primitive(primitive, geometry, materials):
     mode = _integer(data.get("mode", 4), "primitive mode")
     if mode not in (4, 5, 6):
         raise ModelAssetError("unsupported_model", "Use triangles for GLB surface geometry")
-    if "material" in data:
-        _at(materials, data["material"], "material")
+    material_id = data.get("material")
+    material = _object(_at(materials, data["material"], "material")) if "material" in data else {}
+    alpha = material.get("alphaMode", "OPAQUE")
+    if alpha not in ("OPAQUE", "MASK", "BLEND"):
+        raise invalid("Unsupported GLB material alpha mode")
     attributes = _object(data.get("attributes"))
     position_id = _integer(attributes.get("POSITION"), "POSITION accessor")
     position = _at(geometry.accessors, position_id, "POSITION accessor")
     if position.get("type") != "VEC3" or position.get("componentType") != 5126:
         raise invalid("GLB positions must be finite floating-point triples")
     count = position["count"]
+    signature = []
     for semantic, accessor_id in attributes.items():
         attr = _at(geometry.accessors, accessor_id, "vertex accessor")
         if semantic.startswith(("JOINTS_", "WEIGHTS_")) or attr["count"] != count:
             raise invalid("GLB vertex attributes do not match the positions")
+        if semantic in _MERGEABLE_ATTRIBUTES and attr["componentType"] == 5126 and not attr.get("normalized"):
+            signature.append((semantic, attr["type"]))
     indexed = "indices" in data
     index_id = _integer(data["indices"], "indices accessor") if indexed else None
     if index_id is not None:
@@ -370,7 +388,13 @@ def _primitive(primitive, geometry, materials):
         raise invalid("A GLB primitive does not contain complete triangles")
     if triangles > MAX_MODEL_TRIANGLES:
         raise limit("The GLB exceeds 100000 triangles")
-    return position_id, index_id, triangles
+    # Only triangle lists with identical native float attributes and material can
+    # be batched inside the same node. BLEND needs each surface for depth ordering.
+    batch = (material_id, indexed, tuple(sorted(signature))) if (
+        mode == 4 and alpha != "BLEND" and len(signature) == len(attributes)
+    ) else None
+    packets = 2 if alpha == "BLEND" and material.get("doubleSided") is True else 1
+    return Primitive(position_id, index_id, triangles, batch, packets)
 
 
 def _scene_bounds(doc, geometry):
@@ -401,13 +425,17 @@ def _scene_bounds(doc, geometry):
         world = _multiply(parent, _matrix(node))
         pending.extend((_integer(child, "node index"), world, depth + 1) for child in _array(node, "children"))
         primitives = _at(meshes, node["mesh"], "mesh") if "mesh" in node else []
-        for positions, index_id, count in primitives:
-            packets += 1
-            triangles += count
+        batches = set()
+        for primitive in primitives:
+            if primitive.batch is None or primitive.batch not in batches:
+                packets += primitive.packets
+            if primitive.batch is not None:
+                batches.add(primitive.batch)
+            triangles += primitive.triangles
             if packets > MAX_MODEL_PACKETS or triangles > MAX_MODEL_TRIANGLES:
                 raise limit("The GLB exceeds 128 draw packets or 100000 instanced triangles")
-            vertices = geometry.values(positions)
-            indices = None if index_id is None else {row[0] for row in geometry.values(index_id)}
+            vertices = geometry.values(primitive.positions)
+            indices = None if primitive.indices is None else {row[0] for row in geometry.values(primitive.indices)}
             if indices and max(indices) >= len(vertices):
                 raise invalid("A GLB triangle index is outside its vertex table")
             charge_work(len(vertices) if indices is None else len(indices))

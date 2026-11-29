@@ -1,9 +1,10 @@
 /** Lazy GLB decoding, previews and placement controls. */
 import {html, nothing} from 'lit';
-import {LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, MeshBasicMaterial, Color, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type Object3D} from 'three';
+import {LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, type BufferGeometry, MeshBasicMaterial, Color, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import {GRID_PITCH, NORM_W} from './canvas-constants';
 import {ensureSettingsDialogStyles} from './editors/settings-styles';
 import {dialogPresence} from './dialog-presence';
@@ -14,7 +15,7 @@ import type { DecorModel3d } from './editors/decor/types';
 import { loadModelAsset, modelSize, modelStatus, readModelAssets, rememberModelAsset, MAX_MODEL_BYTES,
   type LoadedModelAsset, type ModelAssetRow } from './model-assets';
 
-export type LabModelFloorShadow={x:number;y:number;w:number;h:number;angle:number;elevation:number;unit:number;mask:HTMLCanvasElement;contact:HTMLCanvasElement};
+export type LabModelFloorShadow={x:number;y:number;w:number;h:number;angle:number;elevation:number;unit:number;flip_h:boolean;flip_v:boolean;mask:HTMLCanvasElement;contact:HTMLCanvasElement};
 function shadowMask(source: HTMLCanvasElement) {
   const canvas = document.createElement('canvas');
   canvas.width = source.width;
@@ -102,9 +103,26 @@ function modelLoaderBytes(bytes: ArrayBuffer): ArrayBuffer {
   if ((doc.extensionsRequired ?? []).some((extension: string) => !supported.includes(extension)))
     throw Error('unsupported_model');
 
+  let changed = false;
+  if (doc.scenes?.length > 1) {
+    doc.scenes = [doc.scenes[doc.scene ?? 0]];
+    doc.scene = 0;
+    changed = true;
+  }
+  // Cameras and optional punctual lights authored in a model do not control
+  // House Plan's camera or produce light in the home.
+  if (doc.cameras?.length || doc.extensions?.KHR_lights_punctual) {
+    for (const node of doc.nodes ?? []) {
+      delete node.camera;
+      if (node.extensions) delete node.extensions.KHR_lights_punctual;
+    }
+    if (doc.extensions) delete doc.extensions.KHR_lights_punctual;
+    delete doc.cameras;
+    changed = true;
+  }
+
   // Recent Three.js loaders let SketchUp's old diffuse extension through as
   // extra data. Move the supported diffuse base color and texture before load.
-  let changed = false;
   for (const mat of doc.materials ?? []) {
     const source = mat.extensions?.[legacy];
     if (!source) continue;
@@ -119,7 +137,9 @@ function modelLoaderBytes(bytes: ArrayBuffer): ArrayBuffer {
   }
   if (!changed) return bytes;
   for (const key of ['extensionsUsed', 'extensionsRequired']) {
-    if (Array.isArray(doc[key])) doc[key] = doc[key].filter((extension: string) => extension !== legacy);
+    if (Array.isArray(doc[key])) {
+      doc[key] = doc[key].filter((extension: string) => extension !== legacy && extension !== 'KHR_lights_punctual');
+    }
   }
   const json = new TextEncoder().encode(JSON.stringify(doc));
   const length = Math.ceil(json.length / 4) * 4;
@@ -134,6 +154,75 @@ function modelLoaderBytes(bytes: ArrayBuffer): ArrayBuffer {
   return output.buffer;
 }
 
+type PrimitiveDefinition = {
+  mode?: number;
+  material?: number;
+  indices?: number;
+  attributes: Record<string, number>;
+};
+const MERGEABLE_ATTRIBUTES = new Set([
+  'POSITION', 'NORMAL', 'TANGENT', 'COLOR_0', 'TEXCOORD_0', 'TEXCOORD_1', 'TEXCOORD_2', 'TEXCOORD_3',
+]);
+
+/** Match the server's per-node calculation without altering BLEND draw order. */
+async function batchModelGeometry({ scene, parser }: GLTF): Promise<number> {
+  const nodes: { group: Object3D; source: number }[] = [];
+  const { associations, json } = parser;
+  scene.traverse(object => {
+    const ref = associations.get(object);
+    if (ref?.meshes !== undefined && ref.primitives === undefined)
+      nodes.push({ group: object, source: ref.meshes });
+  });
+  for (const { group, source } of nodes) {
+    const batches = new Map<string, Mesh[]>();
+    for (const object of group.children) {
+      const ref = associations.get(object);
+      if (!(object instanceof Mesh) || object.children.length || Array.isArray(object.material)
+          || ref?.meshes !== source || ref.primitives === undefined || ref.nodes !== undefined) continue;
+      const primitive: PrimitiveDefinition = json.meshes[source].primitives[ref.primitives];
+      const mode = primitive.mode ?? 4;
+      if (mode !== 4 || object.material.transparent) continue;
+      const attributes = Object.entries(primitive.attributes).sort(([a], [b]) => a.localeCompare(b));
+      const signature = attributes.map(([name, index]) => {
+        const accessor = json.accessors[index];
+        return MERGEABLE_ATTRIBUTES.has(name) && accessor.componentType === 5126 && !accessor.normalized
+          ? [name, accessor.type] : null;
+      });
+      if (signature.some(entry => entry === null)) continue;
+      const key = JSON.stringify([primitive.material ?? null, primitive.indices !== undefined, signature]);
+      const members = batches.get(key) ?? [];
+      members.push(object);
+      batches.set(key, members);
+    }
+    for (const members of batches.values()) {
+      if (members.length < 2) continue;
+      const { deinterleaveGeometry, mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+      const fragments: BufferGeometry[] = members.map(mesh => mesh.geometry.clone());
+      let merged: BufferGeometry | null = null;
+      try {
+        for (const geometry of fragments) deinterleaveGeometry(geometry);
+        merged = mergeGeometries(fragments);
+      } finally {
+        for (const geometry of fragments) geometry.dispose();
+      }
+      if (!merged) continue;
+      // The GLB node owns the transform. Its direct primitive meshes all have
+      // the same identity transform and can share the first mesh's material.
+      members[0].geometry = merged;
+      for (const mesh of members.slice(1)) mesh.removeFromParent();
+    }
+  }
+  let packets = 0;
+  scene.traverse(object => {
+    if (object instanceof Mesh) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials)
+        packets += material.transparent && material.side === DoubleSide && !material.forceSinglePass ? 2 : 1;
+    }
+  });
+  return packets;
+}
+
 export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer): Promise<LoadedModelAsset> {
   const loaderBytes = modelLoaderBytes(bytes);
   const manager = new LoadingManager();
@@ -144,7 +233,9 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
     return url;
   });
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const { scene } = await new GLTFLoader(manager).parseAsync(loaderBytes, '');
+  const gltf = await new GLTFLoader(manager).parseAsync(loaderBytes, '');
+  if (await batchModelGeometry(gltf) > record.model.packets) throw Error('model_packet_mismatch');
+  const { scene } = gltf;
   scene.updateMatrixWorld(true);
   const asset: LoadedModelAsset = { record, scene, size: modelSize(record), min: record.model.min };
   try { renderModelPreviews(asset); } catch { /* Bounds remain available when the preview context is unavailable. */ }
@@ -283,7 +374,7 @@ export function renderLabModels(runtime: any) {
   const input = (name: Label, value: number, change: (n: number) => void, min = .001, help?: Label) =>
     html`<div class="hpf-field"><label class="hpf-label">${label(name)}${help ?
       html`<hp-help .text=${label(help)}></hp-help>` : nothing}</label><div class="colorrow">
-      <input class="hpf-input namein" type="number" min=${min} step="any"
+      <input class="hpf-input namein" data-model-field=${name} type="number" min=${min} step="any"
         .value=${Number.isFinite(value) ? Number(value.toFixed(2)).toString() : ''}
         @input=${(event: Event) => { change((event.target as HTMLInputElement).valueAsNumber); host.requestUpdate(); }}/><span>cm</span>
     </div></div>`;
@@ -375,7 +466,7 @@ export function renderLabModels(runtime: any) {
     <input type="file" accept=".glb,model/gltf-binary" ?disabled=${state.busy} @change=${(event: Event) => upload(event, replace)}/></label>`;
   const error = state.error ? html`<div role="alert" class="habindingbanner">${state.error}</div>` : nothing;
   return html`
-    ${dialogPresence(state.open ? html`<hp-dialog form-shell settings-layout class="ui-dialog" wide .hass=${host._presentation}
+    ${dialogPresence(state.open ? html`<hp-dialog form-shell settings-layout class="ui-dialog" wide data-model-dialog="catalog" .hass=${host._presentation}
       .title=${label('title')} icon="mdi:cube-outline" @hp-close=${close}>
       <div class="body hpf-form" style="display:grid;gap:16px;padding:20px">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${uploadControl(false)}
@@ -407,16 +498,16 @@ export function renderLabModels(runtime: any) {
             html`<p class="habindingbanner">${label('units')}</p>` : nothing}` : nothing}
       </div><div class="row" slot="footer"><button class="btn ghost" @click=${close}>${label('close')}</button>
         <span class="spacer"></span><button class="btn on" ?disabled=${!state.selected || state.busy || !valid(Object.values(state.size))}
-          @click=${place}><ha-icon icon="mdi:cursor-default-click-outline"></ha-icon>${label('place')}</button></div>
+          data-model-action="place" @click=${place}><ha-icon icon="mdi:cursor-default-click-outline"></ha-icon>${label('place')}</button></div>
     </hp-dialog>` : nothing)}
-    ${dialogPresence(dialog ? html`<hp-dialog form-shell settings-layout compact wide class="ui-dialog" .hass=${host._presentation}
+    ${dialogPresence(dialog ? html`<hp-dialog form-shell settings-layout compact wide class="ui-dialog" data-model-dialog="properties" .hass=${host._presentation}
       .title=${dialog.name} icon="mdi:cube-outline" @hp-close=${closeProperties}>
       <div class="body hpf-form" style="padding:20px;display:grid;gap:16px">
         <div class="hpf-section-title">${label('properties')}</div>
         ${input('length', dialog.w * NORM_W * factor, value => dialog.w = value / factor / NORM_W)}
         ${input('width', dialog.h * host._decorH * factor, value => dialog.h = value / factor / host._decorH)}
         <div class="hpf-field"><label>${label('rotation')}</label><div class="colorrow">
-          <input class="hpf-input" type="number" min="-360" max="360" .value=${String(dialog.angle ?? 0)}
+          <input class="hpf-input" data-model-field="rotation" type="number" min="-360" max="360" .value=${String(dialog.angle ?? 0)}
             @input=${(event: Event) => dialog.angle = (event.target as HTMLInputElement).valueAsNumber}/><span>°</span></div></div>
         <div class="hpf-section-title">3D</div>
         ${input('height', dialog.height_cm, value => dialog.height_cm = value, .001, 'heightHelp')}
@@ -426,7 +517,7 @@ export function renderLabModels(runtime: any) {
           html`<p class="rhint">${label('missing')}</p>${uploadControl(true)}` : nothing}
         ${error}
       </div><div class="row" slot="footer"><button class="btn ghost" @click=${closeProperties}>${label('cancel')}</button>
-        <span class="spacer"></span><button class="btn on" @click=${save}>${label('save')}</button></div>
+        <span class="spacer"></span><button class="btn on" data-model-action="save" @click=${save}>${label('save')}</button></div>
     </hp-dialog>` : nothing)}`;
 }
 
@@ -443,7 +534,8 @@ export class LabModelWorld{
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
       const sx=sh.w*width/s[0],sy=sh.height_cm*unit/s[1],sz=sh.h*depth/s[2];
       if(a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
-        angle:(sh.angle??0)*Math.PI/180,elevation:Math.max(0,sh.elevation_cm),unit,mask:a.shadowMask,contact:a.contactMask});
+        angle:(sh.angle??0)*Math.PI/180,elevation:Math.max(0,sh.elevation_cm),unit,
+        flip_h: !!sh.flip_h, flip_v: !!sh.flip_v, mask:a.shadowMask,contact:a.contactMask});
       const mx = sh.flip_h ? -sx : sx, mz = sh.flip_v ? -sz : sz;
       root.scale.set(mx, sy, mz);
       root.position.set(-(min[0] + s[0] / 2) * mx, -min[1] * sy, -(min[2] + s[2] / 2) * mz);

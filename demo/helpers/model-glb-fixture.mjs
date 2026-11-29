@@ -1,0 +1,38 @@
+import { createHash } from 'node:crypto';
+
+/** A small asymmetric solid, without externally sourced geometry or textures. */
+export function modelGlbFixture({ repetitions = 1, materials } = {}) {
+  const vertices = new Float32Array([
+    0,0,0, 1.5,0,0, 0,0,.75,
+    0,0,0, .3,1.2,.2, 1.5,0,0,
+    1.5,0,0, .3,1.2,.2, 0,0,.75,
+    0,0,.75, .3,1.2,.2, 0,0,0,
+  ]);
+  const raw = Buffer.from(vertices.buffer);
+  const model = { min: [0,0,0], max: [1.5,1.2,.75], triangles: 4 * repetitions, packets: 1, texels: 0 };
+  const json = {
+    asset: { version: '2.0' },
+    scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+    buffers: [{ byteLength: raw.length }],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: raw.length }],
+    accessors: [{ bufferView: 0, componentType: 5126, count: vertices.length / 3, type: 'VEC3',
+      min: model.min, max: model.max }],
+    materials: materials ?? [{ doubleSided: true, pbrMetallicRoughness: {
+      baseColorFactor: [.85,.18,.05,1], metallicFactor: 0, roughnessFactor: 1,
+    } }],
+    meshes: [{ primitives: Array.from({ length: repetitions }, () => ({ attributes: { POSITION: 0 }, material: 0 })) }],
+  };
+  if (materials?.[0]?.alphaMode === 'BLEND') model.packets = repetitions * (materials[0].doubleSided ? 2 : 1);
+  let text = JSON.stringify(json);
+  text = text.padEnd(Math.ceil(text.length / 4) * 4, ' ');
+  const encoded = Buffer.from(text);
+  const out = Buffer.alloc(28 + encoded.length + raw.length);
+  out.write('glTF'); out.writeUInt32LE(2,4); out.writeUInt32LE(out.length,8);
+  out.writeUInt32LE(encoded.length,12); out.writeUInt32LE(0x4e4f534a,16); encoded.copy(out,20);
+  out.writeUInt32LE(raw.length,20 + encoded.length); out.writeUInt32LE(0x004e4942,24 + encoded.length);
+  raw.copy(out,28 + encoded.length);
+  const asset_id = createHash('sha256').update(out).digest('hex');
+  const row = { asset_id, name: 'asymmetric.glb', mime: 'model/gltf-binary',
+    url: '/api/houseplan/content/assets/_/' + asset_id + '.glb', bytes: out.length, model, used_by: [] };
+  return { bytes: out, row };
+}

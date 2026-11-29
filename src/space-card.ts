@@ -1,5 +1,5 @@
-import type { DecorShape } from './editors/decor/types';
 import { planHostFrom } from './ha-plan-host';
+import type { DecorShape } from './editors/decor/types';
 import { ensureModelViews, modelTopView, modelStatus, type ModelAssetHost } from './model-assets';
 import { unsafeCSS } from 'lit';
 import { settingsActionsCss } from './styles/settings-action.styles';

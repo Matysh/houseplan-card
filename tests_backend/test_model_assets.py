@@ -127,3 +127,29 @@ def test_glb_deduplication_and_zip_restore_recompute_catalog_metrics(tmp_path):
     assert {file["kind"] for file in files} == {"decor_asset", "decor_meta"}
     meta = next(f for f in files if f["kind"] == "decor_meta")
     assert json.loads((staging / meta["stage"]).read_bytes())["model"] == asset.model.wire()
+
+
+def test_draw_packet_limit_counts_compatible_batches_and_blended_surfaces():
+    def opaque(doc):
+        primitive = doc["meshes"][0]["primitives"][0]
+        doc["meshes"][0]["primitives"] = [primitive] * 512
+
+    asset = validate_asset(glb(opaque, *VERTICES), "many-primitives.glb")
+    assert (asset.model.triangles, asset.model.packets) == (512, 1)
+
+    def blend(doc):
+        doc["materials"] = [{"alphaMode": "BLEND", "doubleSided": True}]
+        primitive = doc["meshes"][0]["primitives"][0]
+        primitive["material"] = 0
+        doc["meshes"][0]["primitives"] = [primitive] * 64
+
+    asset = validate_asset(glb(blend, *VERTICES), "two-sided-glass.glb")
+    assert (asset.model.triangles, asset.model.packets) == (64, 128)
+
+    def too_many_blended_surfaces(doc):
+        blend(doc)
+        doc["meshes"][0]["primitives"].append(doc["meshes"][0]["primitives"][0])
+
+    with pytest.raises(DecorAssetError) as failure:
+        validate_asset(glb(too_many_blended_surfaces, *VERTICES), "two-sided-glass.glb")
+    assert failure.value.code == "model_limit"
