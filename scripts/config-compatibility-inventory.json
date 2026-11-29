@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "9b2263f682d3f1cb856776af7119d4f01b222ed7543a352df40dce169b2b4fa0",
+  "matchesSha256": "beb997d6636e8f0815c9cbff07950282f663be281a16cb3911e20efebd6b8f25",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -2799,6 +2799,26 @@
       "reason": "Existing JSON/ZIP/HTTP/error response/old-client protocol compatibility; no persisted config selector."
     },
     {
+      "id": "d3b9dc55f4f30de64015f949",
+      "path": "custom_components/houseplan/websocket_api.py",
+      "line": 967,
+      "text": "sign_legacy_path = cast(Callable[[HomeAssistant, str | None, str, timedelta], str], async_sign_path)",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "Older Home Assistant signing call order for authenticated content URLs."
+    },
+    {
+      "id": "a087a3ed75fd92193168723f",
+      "path": "custom_components/houseplan/websocket_api.py",
+      "line": 968,
+      "text": "signed = sign_legacy_path(hass, token_id, clean, timedelta(hours=24))",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "Older Home Assistant signing call order for authenticated content URLs."
+    },
+    {
       "id": "0342f1f80bfc504fd776569b",
       "path": "src/align-grid.ts",
       "line": 16,
@@ -4309,6 +4329,46 @@
       "reason": "The original quarter-turn profile decoder remains for v1/v2 while only v3 accepts authored independent view/rotation."
     },
     {
+      "id": "0c95524660031024f4c95372",
+      "path": "src/furniture-height.ts",
+      "line": 7,
+      "text": "const legacyCm = FURNITURE_HEIGHT_SCALE * GRID_VISUAL_REFERENCE_CELL_CM / GRID_PITCH;",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "The configured furniture height is optional and the built-in catalogue remains its default."
+    },
+    {
+      "id": "878d482f0dbf6c8369bc7942",
+      "path": "src/furniture-height.ts",
+      "line": 19,
+      "text": "height: valid(shape.height_cm, .1) ? shape.height_cm : (top - bottom) * legacyCm,",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "The configured furniture height is optional and the built-in catalogue remains its default."
+    },
+    {
+      "id": "1d1bd8a995a5b9a74b03fe3d",
+      "path": "src/furniture-height.ts",
+      "line": 20,
+      "text": "elevation: valid(shape.elevation_cm, 0) ? shape.elevation_cm : bottom * legacyCm,",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "The configured furniture height is optional and the built-in catalogue remains its default."
+    },
+    {
+      "id": "c98f8d6428e05bb3dab6be88",
+      "path": "src/furniture-height.ts",
+      "line": 33,
+      "text": "? tvCabinetSurfaceCm() * legacyCm : 0;",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "The configured furniture height is optional and the built-in catalogue remains its default."
+    },
+    {
       "id": "10e785dae4af477d430fa493",
       "path": "src/furniture.ts",
       "line": 15,
@@ -5769,6 +5829,56 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "7fc18f9b0cd40c2e93df6464",
+      "path": "src/lab-models.ts",
+      "line": 101,
+      "text": "const legacy = 'KHR_materials_pbrSpecularGlossiness';",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "GLB material adaptation for the SketchUp PBR specular-glossiness extension."
+    },
+    {
+      "id": "83eb2ae362eb8f5fc9c5f6fd",
+      "path": "src/lab-models.ts",
+      "line": 102,
+      "text": "const supported = ['KHR_materials_unlit', 'KHR_texture_transform', legacy];",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "GLB material adaptation for the SketchUp PBR specular-glossiness extension."
+    },
+    {
+      "id": "58cc0ce003b19978ca3d99de",
+      "path": "src/lab-models.ts",
+      "line": 127,
+      "text": "const source = mat.extensions?.[legacy];",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "GLB material adaptation for the SketchUp PBR specular-glossiness extension."
+    },
+    {
+      "id": "fa4c82ab384aa140ce5d49f0",
+      "path": "src/lab-models.ts",
+      "line": 135,
+      "text": "delete mat.extensions[legacy];",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "GLB material adaptation for the SketchUp PBR specular-glossiness extension."
+    },
+    {
+      "id": "c508ca2ab6bc2fa6f750aba2",
+      "path": "src/lab-models.ts",
+      "line": 141,
+      "text": "doc[key] = doc[key].filter((extension: string) => extension !== legacy && extension !== 'KHR_lights_punctual');",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "GLB material adaptation for the SketchUp PBR specular-glossiness extension."
+    },
+    {
       "id": "048bcf8624db6991c9b6c8ca",
       "path": "src/logic.ts",
       "line": 395,
@@ -6407,16 +6517,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "#1617: absent height is a current supported presentation default, not a legacy stored shape or migration."
-    },
-    {
-      "id": "d99826943bcac94461590028",
-      "path": "src/plan-3d-light-field.ts",
-      "line": 242,
-      "text": "// retains the legacy floor envelope and still tests wall distance in 3D.",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "#1617: Auto keeps the current calibrated optical envelope without converting persisted configuration."
     },
     {
       "id": "02c350f30e404588fc314224",

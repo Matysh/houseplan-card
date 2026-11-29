@@ -7,7 +7,7 @@ export const CONVERTER_LIMITS = Object.freeze({"MAX_ROOMS":400,"MAX_MARKERS":200
  * presentation (`width_cm`) is deliberately separate from geometry: resizing
  * an object must never make its outline thicker.
  */
-const DECOR_BOX_KINDS = ['rect', 'ellipse', 'furniture', 'image'];
+const DECOR_BOX_KINDS = ['rect', 'ellipse', 'furniture', 'image', 'model3d'];
 
 /**
  * Dependency-free coordinate constants shared by low-level geometry modules.

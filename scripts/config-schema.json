@@ -689,6 +689,12 @@
       "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
       "required": false
     },
+    "config.spaces[].decor[]<furniture>.elevation_cm": {
+      "max": 10000,
+      "min": 0,
+      "opaque": "<function _strict_number>",
+      "required": false
+    },
     "config.spaces[].decor[]<furniture>.flip_h": {
       "required": false,
       "type": "bool"
@@ -702,6 +708,12 @@
       "min": 1e-07,
       "opaque": "<function _finite>",
       "required": true
+    },
+    "config.spaces[].decor[]<furniture>.height_cm": {
+      "max": 10000,
+      "min": 0.1,
+      "opaque": "<function _strict_number>",
+      "required": false
     },
     "config.spaces[].decor[]<furniture>.id": {
       "required": true,
@@ -908,6 +920,100 @@
       "required": true
     },
     "config.spaces[].decor[]<line>.y2": {
+      "max": 5000.0,
+      "min": -5000.0,
+      "opaque": "<function _finite>",
+      "required": true
+    },
+    "config.spaces[].decor[]<model3d>": {
+      "allowExtra": true
+    },
+    "config.spaces[].decor[]<model3d>.angle": {
+      "max": 360.0,
+      "min": -360.0,
+      "opaque": "<function _finite>",
+      "required": false
+    },
+    "config.spaces[].decor[]<model3d>.asset_id": {
+      "opaque": "Match('^[0-9a-f]{64}$', msg=None)",
+      "required": true,
+      "type": "str"
+    },
+    "config.spaces[].decor[]<model3d>.color": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": false
+    },
+    "config.spaces[].decor[]<model3d>.elevation_cm": {
+      "max": 10000,
+      "min": 0,
+      "opaque": "<function _strict_number>",
+      "required": true
+    },
+    "config.spaces[].decor[]<model3d>.flip_h": {
+      "required": false,
+      "type": "bool"
+    },
+    "config.spaces[].decor[]<model3d>.flip_v": {
+      "required": false,
+      "type": "bool"
+    },
+    "config.spaces[].decor[]<model3d>.h": {
+      "max": 5000.0,
+      "min": 1e-07,
+      "opaque": "<function _finite>",
+      "required": true
+    },
+    "config.spaces[].decor[]<model3d>.height_cm": {
+      "max": 10000,
+      "min": 0.1,
+      "opaque": "<function _strict_number>",
+      "required": true
+    },
+    "config.spaces[].decor[]<model3d>.id": {
+      "required": true,
+      "type": "str"
+    },
+    "config.spaces[].decor[]<model3d>.kind": {
+      "const": "model3d",
+      "required": true
+    },
+    "config.spaces[].decor[]<model3d>.name": {
+      "maxLength": 160,
+      "minLength": 1,
+      "required": true,
+      "type": "str"
+    },
+    "config.spaces[].decor[]<model3d>.opacity": {
+      "max": 1.0,
+      "min": 0.0,
+      "opaque": "<function _finite>",
+      "required": false
+    },
+    "config.spaces[].decor[]<model3d>.w": {
+      "max": 5000.0,
+      "min": 1e-07,
+      "opaque": "<function _finite>",
+      "required": true
+    },
+    "config.spaces[].decor[]<model3d>.width": {
+      "max": 30,
+      "min": 0.1,
+      "required": false,
+      "type": "float"
+    },
+    "config.spaces[].decor[]<model3d>.width_cm": {
+      "max": 100,
+      "min": 0.1,
+      "opaque": "<function _finite>",
+      "required": false
+    },
+    "config.spaces[].decor[]<model3d>.x": {
+      "max": 5000.0,
+      "min": -5000.0,
+      "opaque": "<function _finite>",
+      "required": true
+    },
+    "config.spaces[].decor[]<model3d>.y": {
       "max": 5000.0,
       "min": -5000.0,
       "opaque": "<function _finite>",
@@ -1379,6 +1485,64 @@
       "opaque": "<function _finite>",
       "required": false
     },
+    "config.spaces[].roof_windows": {
+      "required": false
+    },
+    "config.spaces[].roof_windows[].angle": {
+      "max": 360,
+      "min": 0,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
+    "config.spaces[].roof_windows[].appearance": {
+      "enum": [
+        "glass",
+        "outline"
+      ],
+      "required": false
+    },
+    "config.spaces[].roof_windows[].height": {
+      "max": 5000.0,
+      "min": 1e-07,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
+    "config.spaces[].roof_windows[].id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "required": true,
+      "type": "str"
+    },
+    "config.spaces[].roof_windows[].light": {
+      "enum": [
+        false
+      ],
+      "required": false,
+      "type": "bool"
+    },
+    "config.spaces[].roof_windows[].room_id": {
+      "minLength": 1,
+      "required": true,
+      "type": "str"
+    },
+    "config.spaces[].roof_windows[].width": {
+      "max": 5000.0,
+      "min": 1e-07,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
+    "config.spaces[].roof_windows[].x": {
+      "max": 5000.0,
+      "min": -5000.0,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
+    "config.spaces[].roof_windows[].y": {
+      "max": 5000.0,
+      "min": -5000.0,
+      "opaque": "<function _finite_number>",
+      "required": true
+    },
     "config.spaces[].room_drafts": {
       "required": false
     },
@@ -1775,6 +1939,12 @@
     "config.spaces[].settings.wall_fill.c": {
       "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
       "required": true
+    },
+    "config.spaces[].settings.wall_section_height_cm": {
+      "max": 600,
+      "min": 1,
+      "opaque": "<function _strict_number>",
+      "required": false
     },
     "config.spaces[].stairs": {
       "required": false
