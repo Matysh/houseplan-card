@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-29",
+  "iteration": "R1",
+  "status": "recorded-iteration-open",
+  "baseTag": "v2.0.0",
+  "baseCommit": "49cef71352d216ef6121e045d877967e414442fb",
+  "issues": [
+    1627,
+    1629,
+    1635
+  ],
+  "productFingerprint": "103c6a4898aa7272b01b610de50481bb426aae64e4063e85d4f7c70e114c1fb8",
+  "files": {
+    "JOURNAL.md": {
+      "bytes": 24670,
+      "sha256": "88fdbb0b735c2d90d39d7f1ba161bdac1426acfa9c48605be063332caf1effba"
+    },
+    "new-files/src/lab-models.ts": {
+      "bytes": 23532,
+      "sha256": "5a25c17990591dca5c56f73a35c81b008cfe31d826de58cbe69ed08b74cbb022"
+    },
+    "new-files/src/opening-context-menu.ts": {
+      "bytes": 5790,
+      "sha256": "5991030b42e4151c53aabaa9fe8a88c8a045699c97a3e2fb531c1cfeb8e048aa"
+    },
+    "prototype.patch": {
+      "bytes": 73841,
+      "sha256": "398af43967cc5317854307f1e8317809ff7a7c6423e9576b50bf6d772c04ece4"
+    },
+    "README.md": {
+      "bytes": 2368,
+      "sha256": "4463499cfa7aed190bcd1c8594b20bb18f95c99e087a44da7d95cdc8137b9768"
+    }
+  }
+}
