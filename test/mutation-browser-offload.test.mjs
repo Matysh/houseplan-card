@@ -71,10 +71,14 @@ test('#659 the 3D canvas and projected interaction materials retain their render
   contains('src/iso-tiles.ts', '${S} .dev .device-shell.with-values { gap:');
   contains('src/plan-3d-light-motion.ts', 'duration: to.sun ? RAY_FADE_MS : LAMP_FADE_MS');
   contains('src/iso-scene-geometry.ts',
-    'const wallHeight = gridVisualUnits(isoDisplayWallHeight(), input.cellCm);\n'
+    'const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);',
+    'return {\n    key, wallHeight,\n    build: () => {',
+    'const wallHeight = input.source.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), input.cellCm);\n'
       + '  const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);\n'
       + '  const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);\n'
-      + '  const cached = lruRead(input.cache, input.source.key);');
+      + '  const cached = lruRead(input.cache, input.source.key);',
+    'geometry: buildIsoWallGeometry(structural.walls, ISO_CAMERA, wallHeight, structural.roundColumnRings)',
+    'floor: buildIsoFloorGeometry(structural.floor, floorEdgeHeight)');
   contains('src/plan-3d-world.ts', 'this.groundShadow(base, visualScale);',
     'return [this.mesh(planPrismMesh(walls, 0, height), [top, side, side])];');
   contains('src/hp-color-opacity.ts', 'return this.flatSwatch && !this.coverSwatch;');

@@ -45,5 +45,6 @@ test('#383 properties keep signed fields and checkboxes as one state', () => {
   assert.match(dialog, /furnitureSignedFieldValue\(/);
   assert.match(dialog, /decor\.flip_h/);
   assert.match(dialog, /decor\.flip_v/);
-  assert.match(dialog, /\?disabled=\$\{invalidFurnitureSize\}/);
+  assert.match(dialog, /const invalidVertical = !!vertical && furnitureHeightDraftInvalid\(dialog\.furnitureHeightInput, this\.host\._imperial\);/);
+  assert.match(dialog, /data-hp="dialog-confirm" \?disabled=\$\{invalidFurnitureSize \|\| invalidVertical\}/);
 });
