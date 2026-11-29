@@ -61,6 +61,34 @@ test('#1598 generated frontend and BUILD.json changes retain backend runtime rea
     const unrelated = await select(dir, { layer: 'infra', changedFiles: ['scripts/unrelated.mjs'] });
     assert.equal(unrelated.files.length, 0, 'runtime checks are addressed, not a new global gate');
 }));
+test('#1629 scene height and adjacent routes select classified witnesses without manual additions', async () => fixture({
+    'custom_components/houseplan/core/scene_heights.py': '',
+    'src/editors/scene-height-input.ts': '',
+    'src/furniture-height.ts': '',
+    'src/i18n/fr.json': '{}',
+    'src/card-runtime.ts': '',
+    'tests_backend/test_scene_heights.py': '',
+    'test/scene-heights.test.mjs': '',
+    'demo/smoke_scene_heights.mjs': '',
+    'test/i18n.test.mjs': '',
+    'demo/smoke_roof_windows.mjs': '',
+}, async dir => {
+    const paths = [
+        'tests_backend/test_scene_heights.py', 'test/scene-heights.test.mjs',
+        'demo/smoke_scene_heights.mjs', 'test/i18n.test.mjs', 'demo/smoke_roof_windows.mjs',
+    ];
+    const catalog = await testCatalog(dir, inventory);
+    const selection = await select(dir, { changedFiles: [
+        'custom_components/houseplan/core/scene_heights.py', 'src/editors/scene-height-input.ts',
+        'src/furniture-height.ts', 'src/i18n/fr.json', 'src/card-runtime.ts',
+    ] });
+    for (const path of paths) {
+        assert.equal(catalog.rows.find(row => row.path === path)?.classified, true, path);
+        assert.ok(selection.files.includes(path), path);
+    }
+    assert.deepEqual(selection.explanation.uncovered, []);
+    assert.deepEqual(selection.explanation.gaps, []);
+}));
 test('#1482 isometry changes select the shared-glass pixel contract without areaTests', async () => fixture({
     'src/styles/iso-lab-markers.styles.ts':'',
     'demo/smoke_iso_device_contours.mjs':'',
