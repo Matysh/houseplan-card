@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { rollup } from 'rollup';
+import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import { enforcePinnedBrowser, requirePinnedBrowser } from '../scripts/browser-attestation.mjs';
 import { reportPageErrors, watchPage } from './serve.mjs';
@@ -16,7 +17,7 @@ const bundle = await rollup({
     motion: 'test-build/plan-3d-light-motion.js',
     host: 'test-build/plan-3d-host.js',
   },
-  plugins: [nodeResolve()],
+  plugins: [nodeResolve(), json()],
 });
 
 let browser;
@@ -109,7 +110,8 @@ try {
         fillD: 'M -35 -30 H 30 V 30 H -35 Z M -8 -8 H 8 V 8 H -8 Z',
         outlineD: 'M -35 -30 V -8 M -35 8 V 30 H 30' };
       async function frame(roomHover) {
-        world.present({ ...input, paper: '#aaaaaa', roomHover, lights: [] });
+        world.present({ ...input, paper: '#aaaaaa', lights: [] });
+        world.presentRoomHover(roomHover, 1, 0);
         await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
         return [[82,100],[100,100],[145,100],[65,80],[65,100]].map(([x,y]) => pixel(canvas,x,y));
       }
@@ -125,8 +127,9 @@ try {
       const frames = [];
       for (const type of ['window', 'gate']) {
         const basis = buildIsoOpeningBasis({ id: type, sourceIndex: 0, type, x: 100, y: 0,
-          angle: 0, length: 120, flipH: false, flipV: false, face: { ox: 0, oy: 5, cm: 50, side: 1 } }, height);
-        const physical = { floor: [], walls: [rect(0, 40), rect(160, 200)], openings: [basis],
+          angle: 0, length: 120, sill_height_cm: 10, height_cm: 40,
+          flipH: false, flipV: false, face: { ox: 0, oy: 5, cm: 50, side: 1 } }, height);
+        const physical = { floor: [], wallHeight: height, walls: [rect(0, 40), rect(160, 200)], openings: [basis],
           openingSurfaces: projectIsoOpeningStructure(basis, undefined, true).map(surface => ({ ...surface, id: basis.id })) };
         for (const opacity of [1, .6]) {
           plan.present({ ...input, physical, cellCm: 5, lights: [],
@@ -505,11 +508,13 @@ try {
       lit.present({ scene: world.scene, camera }, true);
       return { pixels: canvas.getContext('2d').getImageData(130, 125, 40, 40).data, hit: lit.pick(.75, .725) };
     };
-    const onlyUpper = await stack([upper]), onlyLower = await stack([lower]);
+    const onlyUpper = await stack([upper]);
     const both = await stack([lower, upper]), reversed = await stack([upper, lower]);
+    const lowIdHigher = { ...lower, height: upper.height + 4 };
+    const physicallyHigher = await stack([lowIdHigher, upper]), onlyHigher = await stack([lowIdHigher]);
     const equality = (left, right) => left.pixels.every((value, i) => value === right.pixels[i]);
-    const coincident = { upperOnly: equality(both, onlyUpper), lowerOnly: equality(reversed, onlyLower),
-      upperHit: both.hit, lowerHit: reversed.hit };
+    const coincident = { upperOnly: equality(both, onlyUpper), sameWhenReordered: equality(reversed, onlyUpper),
+      physicalHeightWins: equality(physicallyHigher, onlyHigher), hits: [both.hit, reversed.hit, physicallyHigher.hit] };
     const atlas = (() => {
       const crop = camera.clone();
       const layout = [
@@ -636,7 +641,9 @@ try {
     'value text has both solid ink and antialiasing: ' + JSON.stringify(evidence.valueInk));
   assert.equal(evidence.hollowIcon.hit, 'thermometer');
   assert.equal(evidence.valueInk.hit, 'thermometer');
-  assert.deepEqual(evidence.coincident, { upperOnly: true, lowerOnly: true, upperHit: 'upper', lowerHit: 'lower' },
+  assert.deepEqual(evidence.coincident, {
+    upperOnly: true, sameWhenReordered: true, physicalHeightWins: true, hits: ['upper', 'upper', 'lower'],
+  },
     'coincident devices show and pick exactly one cap with its own glyph, never a blend of both');
   assert.deepEqual(evidence.atlas.before, [1024,128,16 * 1024 * 1024], 'high density favors the centered cap under the atlas budget');
   assert.deepEqual(evidence.atlas.after, [128,1024,4 * 1024 * 1024], 'panning keeps a readable offscreen fallback and moves high density to the new crop');
@@ -668,7 +675,7 @@ try {
   const [unlit, red, blue] = evidence.frames;
   assert.deepEqual(evidence.paperHeight, [0,0], 'the floor has no exposed side under exterior walls');
   const revealColor = evidence.windowJamb[0].center;
-  assert.ok(revealColor[0] > 75 && revealColor[3] === 255, 'the reveal stays visible and distinct from the dark wall');
+  assert.ok(revealColor[0] > 75 && revealColor[3] === 255, 'the reveal stays visible and distinct from the dark wall: ' + JSON.stringify(evidence.windowJamb[0]));
   for (const frame of evidence.windowJamb) {
     assert.deepEqual([frame.center, ...frame.adjacent], [revealColor, revealColor, revealColor],
       'finish at both jambs has the same fill throughout zoom: ' + JSON.stringify(frame));
