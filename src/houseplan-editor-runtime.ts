@@ -4143,22 +4143,28 @@ public _decorPointerDown(ev: PointerEvent): boolean {
       // with the new piece selected (owner: «сразу выделен»). Without an armed
       // symbol the press does nothing but keep the pan — pressing the canvas
       // must not silently place whatever was chosen last week.
-      if (t === 'furniture' ? !this.host._furnPalette : !this.host._decorImagePalette) return false;
+      const palette = t === 'furniture' ? this.host._furnPalette : this.host._decorImagePalette;
+      if (!palette) return false;
       ev.preventDefault();
-      // Furniture mouse release shares the existing stage camera: a click
-      // stamps once, a drag keeps the armed preview. Image and touch contracts
-      // retain their existing routes.
       const pointerType = ev.pointerType || 'mouse';
-      if (pointerType === 'mouse') {
-        if (t === 'image') { this._decorImagePlace(this._svgPoint(ev), pointerType); return true; }
+      const model = t === 'image' && !!this.host._decorImagePalette?.modelPlacement;
+      const pending = this.host._furnTouchPending;
+      if (model || pointerType === 'mouse') {
+        if (!model && t === 'image') {
+          this._decorImagePlace(this._svgPoint(ev), pointerType);
+          return true;
+        }
+        if (model && pending && pending.pid !== ev.pointerId) {
+          pending.cancelled = true;
+          return false; // Let the stage start a pinch with the new pointer.
+        }
         const target = this.host._stageEl;
         try { target?.setPointerCapture(ev.pointerId); } catch { /* Browser may already have retired the pointer. */ }
         this.host._furnTouchPending = { pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, pointerType,
-          cancelled: false, mouse: { space: this.host._space, palette: this.host._furnPalette!,
+          cancelled: false, mouse: { space: this.host._space, palette,
             claim: this.host._configWriteContext.claim(), target, captured: !!target?.hasPointerCapture(ev.pointerId) } };
-        return false; // The existing stage camera owns a drag; release alone may stamp.
+        return false; // The stage owns a drag. A stationary release stamps.
       }
-      const pending = this.host._furnTouchPending;
       if (pending && pending.pid !== ev.pointerId) {
         pending.cancelled = true;
         this.host._furnPreviewInput = null;
@@ -5031,8 +5037,8 @@ public _furnPointerMove(ev: PointerEvent, hoverAllowed: boolean): boolean {
       if (pending.mouse) {
         if (!this._furnMouseCurrent(pending)) { this._clearFurniturePreview(); return false; }
         this.host._stageEl?.classList.toggle('furniture-panning', pending.cancelled);
-        const raw = this._svgPoint(ev);
-        this.host._furnPreviewInput = { raw: [raw[0], raw[1]], free: ev.shiftKey };
+        const raw = pending.pointerType === 'mouse' && hoverAllowed ? this._svgPoint(ev) : null;
+        this.host._furnPreviewInput = raw ? { raw: [raw[0], raw[1]], free: ev.shiftKey } : null;
         return false;
       }
       this.host._furnPreviewInput = null;
@@ -5079,10 +5085,11 @@ public _furnPointerUp(ev: PointerEvent): boolean {
   }
 
 private _furnMouseCurrent(pending: FurniturePlacementPress): boolean {
-    const mouse = pending.mouse;
+    const mouse = pending.mouse, tool = this.host._decorTool;
+    const palette = tool === 'furniture' ? this.host._furnPalette
+      : tool === 'image' && this.host._decorImagePalette?.modelPlacement ? this.host._decorImagePalette : null;
     return !!mouse && this.host.isConnected && this.host._canEdit && !this.host._kiosk
-      && this.host._mode === 'decor' && this.host._decorTool === 'furniture'
-      && this.host._space === mouse.space && this.host._furnPalette === mouse.palette
+      && this.host._mode === 'decor' && this.host._space === mouse.space && palette === mouse.palette
       && this.host._configWriteContext.current(mouse.claim, this.host.planHost)
       && (!mouse.captured || !!mouse.target?.hasPointerCapture(pending.pid));
   }

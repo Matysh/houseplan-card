@@ -18,8 +18,8 @@ const saved = () => page.evaluate(() => ({
 const settle = () => page.evaluate(() => window.__hpTest.waitForWrites());
 const near = (value, expected) => assert.ok(Math.abs(value - expected) < 1e-5, [value, expected].join(' != '));
 
-async function placeAt(points) {
-  const point = await card.evaluate((element, candidates) => {
+function stagePoint(points) {
+  return card.evaluate((element, candidates) => {
     const target = element.renderRoot.querySelector('.decorlayer');
     for (const [x, y] of candidates) {
       const screen = new DOMPoint(x * 1000, y * 1000).matrixTransform(target.getScreenCTM());
@@ -28,8 +28,35 @@ async function placeAt(points) {
     }
     throw Error('No uncovered model placement target');
   }, points);
+}
+
+async function placeAt(points) {
+  const point = await stagePoint(points);
   await page.mouse.click(point.x, point.y);
   await settle();
+}
+
+async function panWithModelArmed() {
+  const measure = () => card.evaluate(element => ({
+    view: { ...element._viewOr(element._baseVb()) },
+    assets: element._decorList.length,
+    armed: element._decorImagePalette?.asset_id,
+    writes: window.__modelTransport.writes.length,
+  }));
+  const before = await measure();
+  assert.equal(before.armed, row.asset_id);
+  const point = await stagePoint([[.44,.39],[.28,.55],[.63,.64]]);
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await page.mouse.move(point.x + 85, point.y + 36, { steps: 6 });
+  await page.mouse.up();
+  await settle();
+  const after = await measure();
+  assert.equal(after.armed, row.asset_id);
+  assert.equal(after.assets, before.assets);
+  assert.equal(after.writes, before.writes);
+  assert.ok(Math.abs(after.view.x - before.view.x) > 25, 'drag pans the plan');
+  near(after.view.w, before.view.w);
 }
 
 try {
@@ -85,6 +112,7 @@ try {
   await field(catalog, 'height').fill('91.5');
   await catalog.locator('[data-model-action="place"]').click();
   await catalog.waitFor({ state: 'hidden' });
+  await panWithModelArmed();
   await placeAt([[.44,.39],[.28,.55],[.63,.64]]);
   const first = await saved();
   assert.equal(first.placements.length, 1);
