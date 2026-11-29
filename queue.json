@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 30923,
-  "nextTicket": 817,
+  "revision": 30924,
+  "nextTicket": 818,
   "nextFence": 817,
   "tasks": {
     "934": {
@@ -6223,6 +6223,20 @@
         "status": "not-required"
       }
     },
+    "1629": {
+      "issue": 1629,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1629-r2-review-fixes",
+      "materialSha": "9783e0707e8cbbd048f00bf4e3d15b38a8b4a48e",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 817,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1795996632755,
+      "reviewEntry": 1
+    },
     "1630": {
       "issue": 1630,
       "branch": "codex/1630-mutation-witnesses",
@@ -7204,7 +7218,9 @@
       "runId": 46323668180
     }
   },
-  "waiting": [],
+  "waiting": [
+    1629
+  ],
   "active": null,
   "events": {
     "github:46116303186:1:label:spec-request": {
@@ -7369,6 +7385,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:4593d878-46ba-43dc-b924-ac02f2067fb5": {
+      "digest": "ae7e1740e5caef1e48bf2a6761807841de0ecd8bad60a8f47ec3578d251919cf",
+      "issue": 1629,
+      "message": {
+        "kind": "queued",
+        "issue": 1629,
+        "at": 1795996632755,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "9783e0707e8cbbd048f00bf4e3d15b38a8b4a48e"
       }
     }
   },
