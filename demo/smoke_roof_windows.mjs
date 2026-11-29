@@ -4,7 +4,9 @@ import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
 const fixture = currentGraphFixture({ settings: { volumetric_view: false }, markers: [], spaces: [{
+  settings: { show_borders: true, transparent_walls_3d: true, wall_fill: { c: '#526378', a: .38 } },
   id: 'skylight-floor', title: 'Skylight floor', cell_cm: 5, view_box: [0, 0, 1, 1],
+  partitions: [{ id: 'wall', cm: 23, a: [.22, .23], b: [.60, .23] }],
   rooms: [{ id: 'room', name: 'Attic', poly: [[.15, .15], [.85, .15], [.85, .85], [.15, .85]] }],
 }] });
 const { browser, page } = await launch({ width: 1500, height: 940 });
@@ -88,7 +90,8 @@ try {
   await writesIdle();
   assert.deepEqual(await state(), edited, 'Esc cancels the pointer draft without committing');
 
-  await mode('view');
+  await card.locator('[data-hp="editor-close"].closex:visible').click();
+  await settled();
   await card.locator('.roof-glazing-layer ' + windowSelector).waitFor();
   assert.equal(await card.locator('[data-hp="roof-resize"]').count(), 0);
   await page.evaluate(() => window.__hpTest.setVolumetricView(true));
@@ -105,6 +108,32 @@ try {
   assert.ok(roof.height > 0 && Math.abs(roof.angle + 44 * Math.PI / 180) < 1e-10);
   assert.equal(await card.locator('.roof-glazing-layer ' + windowSelector).count(), 0);
 
+  const canvas = card.locator('canvas[data-hp-plan-3d-ready]');
+  await canvas.waitFor();
+  const originalYaw = await page.evaluate(() => window.__card._rotation);
+  const targetYaw = (originalYaw + 180) % 360;
+  const turnTo = async target => {
+    for (let step = 0; step < 8; step++) {
+      const yaw = await page.evaluate(() => window.__card._rotation);
+      if (yaw === target) return;
+      await card.locator('[data-hp="rotate-right"]:visible').click();
+      await page.waitForFunction(yaw => window.__card._rotation !== yaw, yaw);
+      await settled();
+    }
+    assert.fail('Rotation did not reach the target angle');
+  };
+  await turnTo(targetYaw);
+  const reversed = await page.evaluate(() => {
+    const card = window.__card, world = card._plan3dHost.world;
+    return {
+      yaw: card._rotation, roofCount: world.roofWindows.group.children.length,
+      translucentWall: world.structure.children.some(obj =>
+        obj.isMesh && [obj.material].flat().some(mat => mat.transparent && mat.opacity === .38)),
+    };
+  });
+  assert.deepEqual(reversed, {yaw: targetYaw, roofCount: 1, translucentWall: true});
+  await turnTo(originalYaw);
+
   await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
     cfg.spaces[0].roof_windows[0].room_id = 'lost-room';
     return cfg;
@@ -120,6 +149,7 @@ try {
   const final = await storedSpace();
   assert.deepEqual(final.roof_windows, []);
   assert.deepEqual(final.wall_segments, before.wall_segments);
+  assert.deepEqual(final.partitions, before.partitions);
   assert.deepEqual(final.openings, before.openings);
   await reportPageErrors(page);
   console.log('Skylight placement, history, storage, 2D/3D and orphan recovery passed.');
