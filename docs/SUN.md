@@ -384,14 +384,15 @@ labels (those live in the HTML `devlayer` anyway). Night
 
 ## Window sunlight in WebGL 3D (#1580)
 
-The WebGL view paints sunlight onto the floor, including its room fill and
-plan artwork. Walls, window reveals and raised objects keep their usual
-shading. Lamps and LED strips continue to illuminate their own receivers.
+A window or glazed exterior door illuminates the floor, wall faces and
+objects with parallel rays derived from the sun bearing and elevation. The
+source starts at the aperture. Its vertical interval is the visible glazed
+part from the lower edge of the glass to the lower of the glass top and the
+wall cut. A fully cut-off pane contributes zero light.
 
-The solar footprint follows the existing openings, room outlines and
-obstacles. The floor texture stores the edge as a signed distance and fades
-sunlight inward over a four-texel band. The atlas stays at 128 pixels per
-tile and follows plan coordinates while the camera zooms or pans.
+Opaque geometry in the room occludes those rays and point lights in the
+shared WebGL shadow renderer. The aperture extent and painted room mask bound
+the contribution. The flat plan keeps its existing sun wedge calculation.
 
 <a id="25d-the-soft-sun-wash-649"></a>
 

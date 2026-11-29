@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 934,
+  "baseStable": "v2.0.0",
+  "category": "major",
+  "rationale": "Adds a room-hosted opening that can be placed, edited, copied in archives and rendered in both views.",
+  "summary": {
+    "ru": "Мансардные окна в редакторе плана, на плане 2D и в 3D.",
+    "en": "Place and edit room skylights on the 2D and WebGL 3D plan."
+  }
+}

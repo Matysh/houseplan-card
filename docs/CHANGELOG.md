@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Place and edit room skylights on the 2D and WebGL 3D plan (#934).
+- Import and place custom GLB models from the decor editor (#1627).
+- Set the wall cut, opening dimensions and furniture elevations in 3D (#1629).
+- In 3D, sunlight and point lights cast shadows from plan geometry (#1631).
+- Open and change opening settings from the context menu. Overlapping devices and shadows render consistently in 3D (#1635).
+
 ## v2.0.1-beta.1 — 2026-11-29
 
 - Restore the nightly mutation witnesses for Optimize preview ownership, Zigbee routes over 3D devices, and Flat View with hidden borders (#1634).

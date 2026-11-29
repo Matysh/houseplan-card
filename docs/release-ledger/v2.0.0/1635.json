@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1635,
+  "baseStable": "v2.0.0",
+  "category": "major",
+  "rationale": "Adds context actions for openings and fixes same-height depth conflicts in WebGL.",
+  "summary": {
+    "ru": "Настройки и поворот проёмов из контекстного меню. Устойчивое перекрытие устройств и теней в 3D.",
+    "en": "Open and change opening settings from the context menu. Overlapping devices and shadows render consistently in 3D."
+  }
+}

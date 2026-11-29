@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1631,
+  "baseStable": "v2.0.0",
+  "category": "major",
+  "rationale": "Adds shared physical light occlusion for point sources and sunlight through openings.",
+  "summary": {
+    "ru": "В 3D солнечный свет и точечные лампы отбрасывают тени от геометрии плана.",
+    "en": "In 3D, sunlight and point lights cast shadows from plan geometry."
+  }
+}

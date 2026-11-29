@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1627,
+  "baseStable": "v2.0.0",
+  "category": "major",
+  "rationale": "Adds user-uploaded 3D decor to the shared asset library and portable backups.",
+  "summary": {
+    "ru": "Загрузка и размещение своих GLB-моделей в редакторе подложки.",
+    "en": "Import and place custom GLB models from the decor editor."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1629,
+  "baseStable": "v2.0.0",
+  "category": "major",
+  "rationale": "Adds physical height settings and one-shot placement on a support.",
+  "summary": {
+    "ru": "Настраиваемый срез стен, размеры проёмов и высоты мебели в 3D.",
+    "en": "Set the wall cut, opening dimensions and furniture elevations in 3D."
+  }
+}

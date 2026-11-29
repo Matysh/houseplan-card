@@ -1945,7 +1945,11 @@ cycle: 30
 
 &emsp;&emsp;Furniture properties let you set its height and the bottom edge above the floor. If the centre of the selected object is over another object, **Place on…** sets the selected object’s bottom to the top of that support. Its floor-plan position and dimensions stay the same. Moving the support later leaves the selected object in place.
 
-&emsp;&emsp;Lamps and LED strips can light floors and nearby walls. Sunlight from windows falls on the floor when sun rays are enabled and north is configured. Editors and static space cards use 2D. SVG export from 3D downloads a flat vector plan and leaves the live view on screen.
+&emsp;&emsp;Point lights and sunlight through windows and glazed exterior doors illuminate 3D objects and cast shadows. The visible glass bounds the incoming sunlight. LED strips light the floor and nearby walls from their configured height. Editors and static space cards use 2D. SVG export from 3D downloads a flat vector plan and leaves the live view on screen.
+
+&emsp;&emsp;In the plan editor, select a window or door to open **Opening settings**. The opening’s context menu also offers settings and the applicable hinge or opening-direction actions. Use **Skylight** to place a window inside a room. It is drawn over the 2D plan and above the wall cut in 3D. Devices beneath the glass remain interactive.
+
+&emsp;&emsp;To place a custom object, open **Decor → 3D models** and upload a self-contained GLB 2.0 file up to 10 MiB. You can place the same file more than once. Use the ordinary decor properties to set length, width and rotation. **Height** is the model’s full size, and **Height above floor** is the distance to its lower edge. ZIP backups include model files.
 
 &emsp;&emsp;3D requires WebGL 2. If it is unavailable or the scene fails, House Plan shows the interactive 2D plan and retains the saved preference. Hiding wall borders also uses 2D. The shared 3D setting is off by default.
 
