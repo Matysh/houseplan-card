@@ -206,7 +206,18 @@ test('Stage 4 structural cache fingerprints geometry/camera/heights and excludes
   }
   assert.match(openings, /policy\.gateTurnDeg[\s\S]*?policy\.gateTopRatio/);
   assert.match(openings, /policy\.windowSashBottomRatio[\s\S]*?policy\.windowSashTopRatio/);
-  assert.match(openings, /policy\.windowGlassBottomRatio[\s\S]*?policy\.windowGlassTopRatio/);
+  const fixedWindow = { id: 'physical-glass', sourceIndex: 0, type: 'window',
+    x: 50, y: 50, length: 100, angle: 0, flipH: false, flipV: false,
+    sill_height_cm: 40, height_cm: 100, face: { ox: 0, oy: 10, cm: 20, side: 1 } };
+  const clipped = buildIsoOpeningBasis(fixedWindow, 110);
+  const raised = buildIsoOpeningBasis(fixedWindow, 180);
+  assert.deepEqual([clipped.windowProfile.glassBottom, clipped.windowProfile.glassTop, clipped.actualTop], [40, 110, 140]);
+  assert.deepEqual([raised.windowProfile.glassBottom, raised.windowProfile.glassTop, raised.actualTop], [40, 140, 140]);
+  assert.ok(buildIsoOpeningBasis(fixedWindow, 30).hiddenByCut);
+  const changedCut = createIsoStructuralSource({ ...input, rawSpace: { settings: { wall_section_height_cm: 110 } } });
+  const resizedWindow = createIsoStructuralSource({ ...input, openings: [{ ...input.openings[0], height_cm: 65 }] });
+  assert.notEqual(changedCut.key, normal.key, 'the structural cache observes edits to the wall cut');
+  assert.notEqual(resizedWindow.key, normal.key, 'the structural cache observes physical opening height edits');
   assert.match(openings, /policy\.doorTurnDeg/);
   assert.match(openings, /policy\.windowTurnDeg/);
   assert.match(openings, /policy\.doorTopRatio/);
