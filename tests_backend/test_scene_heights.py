@@ -120,3 +120,17 @@ def test_applicable_height_fields_reject_non_numbers_and_out_of_range(record, fi
     target[field] = bad_value
     with pytest.raises(vol.Invalid):
         SPACE_SCHEMA(space)
+
+
+@pytest.mark.parametrize("field", ["height_cm", "elevation_cm"])
+@pytest.mark.parametrize("bad_value", [True, "25", None, float("inf"), 10**1000, -1, 10001],
+                         ids=["bool", "str", "null", "inf", "huge", "negative", "out_of_range"])
+def test_model_decor_uses_same_strict_physical_bounds(field, bad_value):
+    space = _config()["spaces"][0]
+    model = space["decor"][0]
+    model.pop("symbol")
+    model.update(kind="model3d", asset_id="a" * 64, name="Fixture")
+    assert SPACE_SCHEMA(space)["decor"][0]["kind"] == "model3d"
+    model[field] = bad_value
+    with pytest.raises(vol.Invalid):
+        SPACE_SCHEMA(space)
