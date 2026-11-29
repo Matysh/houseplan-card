@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 // Capture output and optional private labs are not fixture source. A local
 // stale capture must not add icons absent from a clean CI checkout.
-const GENERATED = new Set(['demo/srv/assets', 'demo/out', 'demo/ui-lab/.cache', 'demo/ui-lab/private',
+const GENERATED = new Set(['demo/srv/assets', 'demo/srv/static/mdi', 'demo/out', 'demo/ui-lab/.cache', 'demo/ui-lab/private',
   'demo/ui-lab/exports', 'demo/ui-lab/evidence']);
 
 /** Shared by generation and preparation reuse; never includes generated assets. */

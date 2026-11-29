@@ -15,12 +15,13 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 function fixture(t) {
   const temp = mkdtempSync(resolve(tmpdir(), 'hp-demo-icons-'));
   t.after(() => rmSync(temp, { recursive: true, force: true }));
-  for (const dir of ['src', 'demo/srv/assets', 'demo/out', 'demo/ui-lab/private', 'demo/ui-lab/.cache', 'demo/ui-lab/exports', 'demo/ui-lab/evidence'])
+  for (const dir of ['src', 'demo/srv/assets', 'demo/srv/static/mdi', 'demo/out', 'demo/ui-lab/private', 'demo/ui-lab/.cache', 'demo/ui-lab/exports', 'demo/ui-lab/evidence'])
     mkdirSync(resolve(temp, dir), { recursive: true });
   writeFileSync(resolve(temp, 'src/card.ts'), 'const icon = "mdi:palette";');
   writeFileSync(resolve(temp, 'demo/page.html'), '<ha-icon icon="mdi:chip"></ha-icon>');
   for (const dir of ['demo/out', 'demo/ui-lab/private', 'demo/ui-lab/.cache', 'demo/ui-lab/exports', 'demo/ui-lab/evidence'])
     writeFileSync(resolve(temp, dir, 'stale.mjs'), 'const icon = "mdi:account";');
+  writeFileSync(resolve(temp, 'demo/srv/static/mdi/stale.json'), '{"icon":"mdi:account"}');
   const output = resolve(temp, 'demo', 'srv', 'assets', 'icons.js');
   writeFileSync(output, 'window.__ICONS={"mdi:account":"stale"};\n');
   writeFileSync(resolve(temp, 'demo', 'srv', 'assets', 'houseplan-assets.json'), '{"icon":"mdi:account"}');

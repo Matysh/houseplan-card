@@ -177,7 +177,7 @@ try {
   assert.deepEqual(final.wall_segments, before.wall_segments);
   assert.deepEqual(final.partitions, before.partitions);
   assert.deepEqual(final.openings, before.openings);
-  await reportPageErrors(page);
+  if (await reportPageErrors()) throw Error('Uncaught errors in the skylight scenario');
   console.log('Skylight placement, history, storage, 2D/3D and orphan recovery passed.');
 } finally {
   await browser.close();

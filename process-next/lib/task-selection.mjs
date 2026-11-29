@@ -88,7 +88,7 @@ const ADDRESS = [
     [/^src\/opening-context-menu\.ts$/, ['test/opening-features.test.mjs','demo/smoke_opening_entity_search.mjs']],
     [/^src\/(?:furniture-height|opening-dialog-model|editors\/scene-height-input)\.ts$/,
         ['test/scene-heights.test.mjs','demo/smoke_scene_heights.mjs']],
-    [/^src\/editors\/(?:space-dialog-draft|space-form(?:-state)?)\.ts$/, ['demo/smoke_scene_heights.mjs']],
+    [/^src\/editors\/space-form(?:-state)?\.ts$/, ['demo/smoke_scene_heights.mjs']],
     [/^custom_components\/houseplan\/core\/scene_heights\.py$/, ['tests_backend/test_scene_heights.py']],
     [/^src\/i18n\/(?:settings\/)?[a-z]{2}(?:-[A-Z]{2})?\.json$/, ['test/i18n.test.mjs']],
     [/^src\/card-runtime\.ts$/, ['demo/smoke_roof_windows.mjs']],
