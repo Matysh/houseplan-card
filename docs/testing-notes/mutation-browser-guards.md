@@ -55,6 +55,14 @@ in #1051 supersedes the former 12px compact marker with inherited common text
 and the 8×10 triangle in both themes. These historical IDs are preserved;
 local static/ordinary success is not background caught evidence.
 
+In #1634 the Optimize preview witness observes the claim retained by the real
+dialog: it stays current on a state-only HA frame and retires on connection or
+user replacement, even though the paired writer also rejects retired replies.
+The Zigbee neighbour witness uses the actual WebGL silhouette and raster
+differences with routes visible and hidden; the old SVG CSS rule no longer
+controls those pixels. W6 now targets reaching 3D preparation after hiding
+borders on a warm scene rather than weakening a nullable legacy overlay input.
+
 `led-unbound-in-view` moved to `test/led-strip-runtime.test.mjs` in #791: its guard
 requires a non-null marker absent from runtime devices, whereas the browser's
 `marker: null` fixture exits before the mutated guard. The Node witness checks the

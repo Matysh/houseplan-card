@@ -1,8 +1,8 @@
 /** #792 AC7: real caption pixels cover battery ink; route pixels stay below core.
  * #808 AC2: a local link's route pixels paint over the battery ink of the
- * hovered endpoint and of the neighbour endpoint, in Flat and 2.5D.
+ * hovered endpoint and of the neighbour endpoint, in Flat and 3D.
  * #809: the core of the unhovered neighbour endpoint paints over the routes in
- * Flat and 2.5D; non-endpoints keep their 2.5D layers (2, hovered 5).
+ * Flat and WebGL 3D; non-endpoints keep their DOM layers (2, hovered 5).
  * #813 AC5: keyboard focus in 2.5D lifts an ordinary marker to the hover layer
  * (5) and never pulls a Zigbee endpoint, the #809 neighbour included, off 8;
  * focusing starts no scan, no service and no dialog.
@@ -200,6 +200,14 @@ try {
       // hovered) and the hovered core, both measured after the hover settled.
       const ends = role === 'neighbour' ? { core: (await batteryGeometry(page, neighbor)).core,
         hoveredCore: (await batteryGeometry(page, hovered)).core } : null;
+      if (ends && iso) {
+        ends.nativeCore = await page.evaluate(id => {
+          const card = window.__card;
+          if (!card.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]')) return null;
+          return card._plan3dHost?.screenCoreSilhouettes(new Set([id]))[0] ?? null;
+        }, neighbor);
+        out.iso_neighbourCoreHasNativeSilhouette = (ends.nativeCore?.length ?? 0) >= 3;
+      }
       // The drawn route, not the lifted 2.5D cores: its endpoints in viewport px.
       // The ordinary device tooltip may sit over the hovered battery; it is
       // hidden in both frames, so only the route layers differ.
@@ -259,10 +267,18 @@ try {
         // #809 AC1: along the same line, inside the neighbour's core the route
         // layers change nothing; outside both cores they do. The battery frame
         // may reach into the core and the #808 copy paints over it there, so
-        // the frame (plus the clip padding) is skipped. The core sample is the
-        // inscribed ellipse: a round Flat core paints no bounding-box corners.
+        // the frame (plus the clip padding) is skipped. Flat samples the
+        // inscribed ellipse; 3D samples the actual camera-projected contour.
         let core = null;
         if (ends) {
+          const nativePath = new Path2D();
+          ends.nativeCore?.forEach(([x, y], index) => {
+            if (index) nativePath.lineTo(x, y); else nativePath.moveTo(x, y);
+          });
+          nativePath.closePath();
+          const pathContext = new OffscreenCanvas(1, 1).getContext('2d');
+          const inNativeCore = (x, y) => [[-2, 0], [2, 0], [0, -2], [0, 2]].every(([dx, dy]) =>
+            pathContext.isPointInPath(nativePath, x + dx, y + dy));
           const near = (r, x, y, margin) => x >= r.x - margin && x <= r.right + margin
             && y >= r.y - margin && y <= r.bottom + margin;
           const inCore = (r, x, y) => {
@@ -277,7 +293,7 @@ try {
             if (visited.has(key) || near(battery, x, y, 4)) continue;
             visited.add(key);
             const routeShows = changed(at(a, x, y), at(hidden, x, y));
-            if (inCore(ends.core, x, y)) {
+            if (ends.nativeCore ? inNativeCore(x, y) : inCore(ends.core, x, y)) {
               inside++;
               if (routeShows) insideChanged++;
             } else if (!near(ends.core, x, y, 3) && !near(ends.hoveredCore, x, y, 3)) {

@@ -4536,12 +4536,12 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'zigbee-iso-neighbour-endpoint-under-routes',
     guard: 'node demo/smoke_device_battery_zigbee.mjs',
-    because: '#809 AC1: only rasterised route pixels inside the unhovered neighbour core prove that '
-      + 'the 2.5D endpoint rule beats the (0,4,0) 2.5D marker layer and keeps the core above routes.',
+    because: '#809 AC1: in WebGL the native core masks must include the unhovered neighbour. '
+      + 'A real route crossing the marker, shown and hidden, proves the neighbour core stays above the route.',
     patches: [{
-      file: 'src/styles/devices.styles.ts',
-      find: '    .stage.projection-iso.mode-view .dev[data-hp-zigbee-topology-endpoint] {\n      z-index: 8;\n    }\n',
-      replace: '',
+      file: 'src/hp-zigbee-topology-overlay.ts',
+      find: '    const hulls = this.nativeCores(this._desiredEndpointIds);',
+      replace: '    const hulls = this.nativeCores(new Set([this._hovered]));',
     }],
   },
   {
@@ -10389,13 +10389,12 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'optimize-892-preview-forgets-ha-claim',
     guard: 'node demo/smoke_optimize_context.mjs',
-    because: '#892 AC8: the actual GUI preview must capture the existing HA authority claim. A held real Apply reply after a same-connection user replacement must preserve the independently accepted pair; a helper stub cannot prove the runtime captures that claim. State-only frames remain positive controls.',
+    because: '#892 AC8: the actual GUI preview must retain its HA authority claim and retire it '
+      + 'on connection or user replacement. The independent write protections still decline stale replies; '
+      + 'that outcome alone no longer proves the preview captured the claim.',
     patches: [{ file: 'src/houseplan-editor-runtime.ts',
       find: '      authorityCurrent: host._configWriteGuard(),',
       replace: '      authorityCurrent: undefined,',
-    }, {file:'src/plan-optimize-write.ts',
-      find:'  }, { isCurrent: () => authorityCurrent()\n',
-      replace:'  }, { isCurrent: () => true\n',
     }],
   },
   {
@@ -15154,16 +15153,16 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'stage3-w6-no-borders-keeps-raised-plates',
     guard: 'node demo/smoke_isometric_live_touch.mjs',
-    because: 'W6: show_borders:false is a true affine floor with no volume, raised plate, '
-      + 'ground or tether layers (#160)',
+    because: 'W6: show_borders:false must keep the current view Flat and skip 3D source preparation '
+      + 'rather than attempting the volumetric pipeline, including on a warm 3D-to-Flat transition (#160).',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '    if (!runtime || !layers?.structural || !structural) return null;',
-      replace: '    if (!runtime || !layers || (!structural && disp.showBorders)) return null;',
+      find: "    return this._mode === 'view' && this._isoEnabled && this._spaceDisplayForRender().showBorders ? 'iso' : 'flat';",
+      replace: "    return this._mode === 'view' && this._isoEnabled ? 'iso' : 'flat';",
     }, {
       file: 'src/houseplan-card.ts',
-      find: '      structure: structural.geometry,',
-      replace: "      structure: structural?.geometry ?? { topPath: '', topFaces: [], sides: [], contactPath: '', edgeCount: 0 },",
+      find: '    if (!this._spaceDisplayForRender().showBorders)\n      return fallback();\n',
+      replace: '',
     }],
   },
   {

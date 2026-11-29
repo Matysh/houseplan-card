@@ -51,7 +51,8 @@ for (const kind of ['state', 'connection', 'user']) {
     await page.waitForFunction(() => !!window.__card._alignDialog?.report && !window.__card._alignDialog.busy);
     await page.evaluate(() => {
       const card = window.__card, base = card.hass;
-      window.__892Hold = { writes: [], adopted: [], entered: false };
+      window.__892Hold = { writes: [], entered: false,
+        previewAuthority: card._alignDialog.source.authorityCurrent };
       card.hass = { ...base, callWS: async message => {
         if (message.type !== 'houseplan/plan/optimize') return base.callWS(message);
         window.__892Hold.writes.push(structuredClone(message));
@@ -61,6 +62,10 @@ for (const kind of ['state', 'connection', 'user']) {
         return reply;
       } };
     });
+    // The independent paired writer and host key also reject late replies.
+    // Observe the real preview's own retained claim, not just that fallback.
+    check(`${kind}:previewRetainsCurrentAuthority`, await page.evaluate(() =>
+      window.__892Hold.previewAuthority?.() === true));
     await optimize(page).locator('[data-hp="dialog-confirm"]').click();
     await page.waitForFunction(() => window.__892Hold.entered);
     check(`${kind}:onlyOneExplicitApplyWasSent`, await page.evaluate(() => window.__892Hold.writes.length), 1);
@@ -109,6 +114,8 @@ for (const kind of ['state', 'connection', 'user']) {
         window.__892Hold.bReads.includes('houseplan/config/get')
           && window.__892Hold.bReads.includes('houseplan/layout/get')));
     }
+    check(`${kind}:previewAuthorityTracksTheOriginalWriter`, await page.evaluate(kind =>
+      window.__892Hold.previewAuthority?.() === (kind === 'state'), kind));
     await page.evaluate(async () => { window.__892Hold.release(); await window.__hpTest.settled(); });
     const snapshot = await page.evaluate(() => ({ title: window.__card._serverCfg?.spaces?.[0]?.title,
       position: structuredClone(window.__card._layout.grp_context), cfgRev: window.__card._cfgRev,
