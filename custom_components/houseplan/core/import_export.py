@@ -196,6 +196,7 @@ _DECOR_KIND_FIELDS = {
     "furniture": ("symbol", "x", "y", "w", "h", "angle", "flip_h", "flip_v",
                   "workstation", "workstation_tower_id", "tv_cabinet_id", "height_cm", "elevation_cm"),
     "image": ("asset_id", "x", "y", "w", "h", "angle", "flip_h", "flip_v"),
+    "model3d": ("asset_id", "name", "x", "y", "w", "h", "angle", "flip_h", "flip_v", "height_cm", "elevation_cm"),
 }
 
 
@@ -558,14 +559,15 @@ def content_manifest(config: dict[str, Any], config_root: Path | None = None, *,
     # a repairable editor placeholder instead of silently deleting geometry.
     for space in config.get("spaces") or []:
         for shape in space.get("decor") or []:
-            if not isinstance(shape, dict) or shape.get("kind") != "image":
+            if not isinstance(shape, dict) or shape.get("kind") not in {"image", "model3d"}:
                 continue
             aid = shape.get("asset_id")
             if not isinstance(aid, str) or not re.fullmatch(r"[0-9a-f]{64}", aid):
                 continue
-            info = content_index.lookup(ContentRef("decor_asset", aid))
+            asset_kind = "model3d_asset" if shape["kind"] == "model3d" else "decor_asset"
+            info = content_index.lookup(ContentRef(asset_kind, aid))
             out.append({
-                "kind": "decor_asset", "owner": "decor",
+                "kind": asset_kind, "owner": "decor",
                 "owner_id": f"{space.get('id', '')}:{shape.get('id', '')}", "field": "asset_id",
                 # Identity is extension-neutral: a missing target must compute
                 # exactly the same expected manifest as the source.
@@ -1044,7 +1046,7 @@ def _validate_plan_only_document(
         not isinstance(item, dict)
         or not (
             item.get("owner") == "space"
-            or item.get("owner") == "decor" and item.get("kind") == "decor_asset"
+            or item.get("owner") == "decor" and item.get("kind") in {"decor_asset", "model3d_asset"}
         )
         for item in content
     ):
@@ -1931,12 +1933,13 @@ def _content_state(document: dict[str, Any], same_source: bool, config_root: Pat
         declared = supplied_by_id[identity(item)]
         declared_exists = declared.get("exists_at_export")
         row["exists_at_export"] = declared_exists
-        if item.get("kind") == "decor_asset":
+        kind = item.get("kind")
+        if kind in {"decor_asset", "model3d_asset"}:
             aid = str(item.get("asset_id") or item.get("url") or "")
             declared_mime = declared.get("mime")
             valid_mime = (
                 isinstance(declared_mime, str)
-                and declared_mime in _DECOR_ASSET_MIME_TYPES
+                and declared_mime in ({"model/gltf-binary"} if kind == "model3d_asset" else _DECOR_ASSET_MIME_TYPES)
             )
             missing_mime = declared_exists is False and declared_mime is None
             if (declared.get("asset_id") != aid or declared.get("hash") != aid
@@ -1947,7 +1950,7 @@ def _content_state(document: dict[str, Any], same_source: bool, config_root: Pat
             # never selects or serves target bytes; the exact local hash below
             # remains authoritative for availability.
             row["mime"] = declared_mime
-            exists = content_index.lookup(ContentRef("decor_asset", aid)).exists
+            exists = content_index.lookup(ContentRef(kind, aid)).exists
             row["exists_on_target"] = exists
             included = identity(item) in portable_content
             row["state"] = "available" if exists or included else "missing_preserved"

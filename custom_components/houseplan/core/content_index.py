@@ -69,7 +69,7 @@ def internal_reference(url: str) -> ContentRef | None:
     assets = CONTENT_URL + "/assets/_/"
     if path.startswith(assets):
         name = path[len(assets):]
-        return ContentRef("asset_file", name) if re.fullmatch(r"[0-9a-f]{64}\.(?:png|jpg|webp|svg)", name) else None
+        return ContentRef("asset_file", name) if re.fullmatch(r"[0-9a-f]{64}\.(?:png|jpg|jpeg|webp|svg|glb)", name) else None
     for prefix in (CONTENT_URL + "/files/", FILES_URL + "/"):
         if path.startswith(prefix):
             parts = path[len(prefix):].split("/")
@@ -86,9 +86,10 @@ def content_references(config: dict) -> set[ContentRef]:
         if isinstance(url, str) and (reference := internal_reference(url)) is not None:
             references.add(reference)
         for shape in space.get("decor") or []:
-            asset = shape.get("asset_id") if shape.get("kind") == "image" else None
+            asset = shape.get("asset_id") if shape.get("kind") in {"image", "model3d"} else None
             if isinstance(asset, str) and re.fullmatch(r"[0-9a-f]{64}", asset):
-                references.add(ContentRef("decor_asset", asset))
+                kind = "model3d_asset" if shape.get("kind") == "model3d" else "decor_asset"
+                references.add(ContentRef(kind, asset))
     for marker in config.get("markers") or []:
         for attachment in marker.get("pdfs") or []:
             url = attachment.get("url") if isinstance(attachment, dict) else None
@@ -121,15 +122,16 @@ class FilesystemContentIndex:
     def _inspect(self, reference: ContentRef) -> ContentInfo:
         prefixes = {"plan": CONTENT_URL + "/plans/_/", "attachment": CONTENT_URL + "/files/",
                     "asset_file": CONTENT_URL + "/assets/_/"}
-        if reference.kind == "decor_asset":
+        if reference.kind in {"decor_asset", "model3d_asset"}:
             if not re.fullmatch(r"[0-9a-f]{64}", reference.key):
                 return ContentInfo(False)
         elif reference.kind not in prefixes or internal_reference(prefixes[reference.kind] + reference.key) != reference:
             return ContentInfo(False)
-        if reference.kind == "decor_asset":
+        if reference.kind in {"decor_asset", "model3d_asset"}:
             root, aid = self.root / ASSETS_DIR, reference.key
             matches = sorted(root.glob(f"{aid}.*")) if root.is_dir() else []
-            blob = next((path for path in matches if path.suffix in {".png", ".jpg", ".webp", ".svg"}), None)
+            exts = {".glb"} if reference.kind == "model3d_asset" else {".png", ".jpg", ".jpeg", ".webp", ".svg"}
+            blob = next((path for path in matches if path.suffix in exts), None)
             metadata = {}
             try:
                 metadata = json.loads((root / f"{aid}.json").read_text(encoding="utf-8"))

@@ -35,6 +35,7 @@ from .input_policy import (
     current_policy,
     finite_json_float,
 )
+from .model_assets import MAX_MODEL_BYTES
 from .validation import MAX_FILE_BYTES as MAX_FILE_BYTES
 from .validation import MAX_PLAN_BYTES as MAX_PLAN_BYTES
 from .validation import PLAN_EXTENSIONS as PLAN_EXTENSIONS
@@ -49,7 +50,7 @@ MAX_ENTRIES = 1600
 MAX_MANIFEST_BYTES = 2 * 1024**2
 CHUNK = 64 * 1024
 _HASH = re.compile(r"[0-9a-f]{64}\Z")
-_BLOB = re.compile(r"images/([0-9a-f]{64})\.(png|jpg|webp|svg)\Z")
+_BLOB = re.compile(r"(?:images/[0-9a-f]{64}\.(?:png|jpg|webp|svg)|models/[0-9a-f]{64}\.glb)\Z")
 _IMAGE_EXTS = frozenset({".png", ".jpg", ".jpeg", ".webp"})
 _REASONS = frozenset({"missing", "external", "invalid", "changed"})
 _SVG_NAMESPACE = "http://www.w3.org/2000/svg"
@@ -140,7 +141,13 @@ class ImageRef:
                 "field": self.field, "url": str(self.target[self.key])}
 
     @property
+    def asset(self) -> bool:
+        return self.kind in {"decor_asset", "model3d_asset"}
+
+    @property
     def limit(self) -> int:
+        if self.kind == "model3d_asset":
+            return MAX_MODEL_BYTES
         return (MAX_PLAN_BYTES if self.kind == "plan" else MAX_DECOR_ASSET_BYTES
                 if self.kind == "decor_asset" else MAX_FILE_BYTES)
 
@@ -153,9 +160,12 @@ def image_refs(config: dict[str, Any]) -> list[ImageRef]:
         if space.get("plan_url"):
             refs.append(ImageRef("plan", "space", sid, "plan_url", space, "plan_url", name))
         for shape in space.get("decor") or []:
-            if shape.get("kind") == "image" and shape.get("asset_id"):
-                refs.append(ImageRef("decor_asset", "decor", f"{sid}:{shape.get('id', '')}",
-                                     "asset_id", shape, "asset_id", name))
+            kind = shape.get("kind")
+            if kind in ("image", "model3d") and shape.get("asset_id"):
+                asset_kind = "model3d_asset" if kind == "model3d" else "decor_asset"
+                asset_name = str(shape.get("name") or name)[:160] if kind == "model3d" else name
+                refs.append(ImageRef(asset_kind, "decor", f"{sid}:{shape.get('id', '')}",
+                                     "asset_id", shape, "asset_id", asset_name))
     for marker in config.get("markers") or []:
         for index, item in enumerate(marker.get("pdfs") or []):
             url = item.get("url") if isinstance(item, dict) else None
@@ -174,7 +184,7 @@ def strip_transport_credentials(document: dict[str, Any]) -> None:
     """Signed content URLs belong to a browser request, never to a portable file."""
     config = document["payload"]["config"]
     for ref in image_refs(config):
-        if ref.kind == "decor_asset":
+        if ref.asset:
             continue
         parsed = urlsplit(str(ref.target[ref.key]))
         query = urlencode([(k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True)
@@ -273,11 +283,11 @@ def plan_image_ext(raw: bytes, name: str, limit: int = MAX_PLAN_BYTES) -> str:
 
 def _source_image(root: Path, ref: ImageRef) -> tuple[bytes, str]:
     value = str(ref.target[ref.key])
-    if ref.kind == "decor_asset":
+    if ref.asset:
         if not _HASH.fullmatch(value):
             raise fail()
-        candidates = [root / ASSETS_DIR / f"{value}{ext}"
-                      for ext in (".jpg", ".png", ".svg", ".webp")]
+        exts = (".glb",) if ref.kind == "model3d_asset" else (".jpg", ".jpeg", ".png", ".svg", ".webp")
+        candidates = (root / ASSETS_DIR / f"{value}{ext}" for ext in exts)
         path = next((p for p in candidates if p.exists() or p.is_symlink()), None)
         if path is None:
             raise FileNotFoundError
@@ -290,9 +300,14 @@ def _source_image(root: Path, ref: ImageRef) -> tuple[bytes, str]:
     if ref.kind == "plan":
         return raw, plan_image_ext(raw, path.name, ref.limit)
     image = validate_asset(raw, path.name, max_bytes=ref.limit)
-    if ref.kind == "decor_asset" and (digest(raw) != value or image.data != raw):
+    if (image.ext == ".glb") != (ref.kind == "model3d_asset") or (ref.asset and (digest(raw) != value or image.data != raw)):
         raise fail()
     return raw, image.ext
+
+
+def archive_blob_name(sha: str, ext: str) -> str:
+    folder = "models" if ext == ".glb" else "images"
+    return f"{folder}/{sha}{ext}"
 
 
 def _entry(raw: bytes, name: str) -> dict[str, Any]:
@@ -335,7 +350,7 @@ def build_archive(path: Path, document: dict[str, Any], root: Path,
                                  if code == "zip_changed" else "missing"
                                  if isinstance(err, FileNotFoundError) else "invalid")
             else:
-                blob = f"images/{digest(raw)}{ext}"
+                blob = archive_blob_name(digest(raw), ext)
                 if blob not in blobs:
                     blobs[blob] = add(blob, raw)
                 row["blob"] = blob
@@ -499,7 +514,7 @@ def read_archive(path: Path, staging: Path, check: Callable[[int], None] | None 
             for name, meta in manifest["blobs"].items():
                 if not _BLOB.fullmatch(name):
                     raise fail()
-                _descriptor(meta, name, MAX_FILE_BYTES)
+                _descriptor(meta, name, MAX_MODEL_BYTES if name.startswith("models/") else MAX_FILE_BYTES)
                 expected.add(name)
             snapshot_meta = manifest["snapshot"]
             if snapshot_meta is not None:
@@ -541,7 +556,10 @@ def read_archive(path: Path, staging: Path, check: Callable[[int], None] | None 
                     if not isinstance(blob, str) or blob not in manifest["blobs"]:
                         raise fail()
                     used.add(blob)
-                    if manifest["blobs"][blob]["bytes"] > by_key[key].limit:
+                    ref = by_key[key]
+                    if blob.startswith("models/") != (ref.kind == "model3d_asset"):
+                        raise fail()
+                    if manifest["blobs"][blob]["bytes"] > ref.limit:
                         raise fail("zip_limit")
             if (seen != set(by_key) or used != set(manifest["blobs"])
                     or manifest["complete"] != all("blob" in row for row in manifest["images"])):
@@ -567,10 +585,10 @@ def read_archive(path: Path, staging: Path, check: Callable[[int], None] | None 
                     image = validate_asset(raw, name, max_bytes=MAX_FILE_BYTES)
                     ext = image.ext
                     for row in rows:
-                        if row["ref"]["kind"] == "decor_asset" and (
+                        if by_key[ref_key(row["ref"])].asset and (
                                 digest(raw) != row["ref"]["url"] or image.data != raw):
                             raise fail()
-                if name != f"images/{digest(raw)}{ext}":
+                if name != archive_blob_name(digest(raw), ext):
                     raise fail()
                 blobs[name] = dest
             return ArchivePayload(document, manifest, topics, blobs)

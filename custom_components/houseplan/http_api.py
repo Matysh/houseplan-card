@@ -34,6 +34,7 @@ from .const import (
     PLANS_DIR,
 )
 from .core.command_ports import CommandError
+from .core.model_assets import MAX_MODEL_BYTES, MODEL_MIME
 from .decor_assets import (
     ASSET_EXTENSIONS,
     ASSET_ID_RE,
@@ -95,6 +96,7 @@ _MIME = {
     ".jpeg": "image/jpeg",
     ".svg": "image/svg+xml",
     ".webp": "image/webp",
+    ".glb": MODEL_MIME,
     ".gif": "image/gif",
     ".txt": "text/plain",
 }
@@ -249,7 +251,7 @@ class HouseplanContentView(HomeAssistantView):
 
 
 class HouseplanDecorAssetUploadView(HomeAssistantView):
-    """POST one bounded custom decor image and return its catalog row."""
+    """POST one bounded custom decor resource and return its catalog row."""
 
     url = "/api/houseplan/assets/upload"
     name = "api:houseplan:decor-asset-upload"
@@ -262,7 +264,7 @@ class HouseplanDecorAssetUploadView(HomeAssistantView):
         runtime = get_data(hass)
         if runtime is None:
             return web.json_response({"error": "not_ready"}, status=503)
-        if request.content_length is not None and request.content_length > MAX_DECOR_ASSET_BYTES + _FLUSH_AT:
+        if request.content_length is not None and request.content_length > MAX_MODEL_BYTES + _FLUSH_AT:
             return web.json_response({"error": "too_large"}, status=413)
         filename: str | None = None
         declared_mime: str | None = None
@@ -274,9 +276,10 @@ class HouseplanDecorAssetUploadView(HomeAssistantView):
                     return web.json_response({"error": "invalid_format"}, status=400)
                 filename = part.filename or "image"
                 declared_mime = part.headers.get("Content-Type")
+                cap = MAX_MODEL_BYTES if Path(filename).suffix.lower() == ".glb" else MAX_DECOR_ASSET_BYTES
                 while chunk := await part.read_chunk(_CHUNK):
                     size += len(chunk)
-                    if size > MAX_DECOR_ASSET_BYTES:
+                    if size > cap:
                         return web.json_response({"error": "too_large"}, status=413)
                     blocks.append(chunk)
         except _MultipartLimit:

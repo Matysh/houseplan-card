@@ -22,16 +22,18 @@ from xml.parsers import expat as expat
 from .constants import CONTENT_URL as CONTENT_URL
 from .constants import MAX_DECOR_ASSET_BYTES as MAX_DECOR_ASSET_BYTES
 from .input_policy import InputLimit, checkpoint, current_policy
+from .model_assets import MODEL_MIME, ModelAssetError, ModelMetrics, validate_model
 
 ASSET_ID_RE = re.compile(r"^[0-9a-f]{64}$")
-ASSET_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".webp", ".svg"})
+ASSET_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".webp", ".svg", ".glb"})
 MIME_BY_EXT = {
     ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
-    ".webp": "image/webp", ".svg": "image/svg+xml",
+    ".webp": "image/webp", ".svg": "image/svg+xml", ".glb": MODEL_MIME,
 }
 EXT_BY_MIME = {
     "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp",
     "image/svg+xml": ".svg",
+    MODEL_MIME: ".glb",
 }
 MAX_RASTER_DIMENSION = 16_384
 MAX_RASTER_PIXELS = (128 * 1024 * 1024) // 4
@@ -77,6 +79,7 @@ class ValidatedAsset:
     ext: str
     width: int
     height: int
+    model: ModelMetrics | None = None
 
     @property
     def asset_id(self) -> str:
@@ -368,11 +371,22 @@ def _walk_reference_graph(ids: set[str], ref_graph: dict[str, set[str]]) -> None
 
 def validate_asset(
     data: bytes, filename: str, declared_mime: str | None = None,
-    *, max_bytes: int = MAX_DECOR_ASSET_BYTES,
+    *, max_bytes: int | None = None,
 ) -> ValidatedAsset:
     """Validate and canonicalise one complete upload."""
-    _check_size(data, max_bytes)
     ext = Path(filename).suffix.lower()
+    if ext == ".glb":
+        claimed = str(declared_mime or "").partition(";")[0].strip().lower()
+        if claimed and claimed not in {MODEL_MIME, "application/octet-stream"}:
+            raise DecorAssetError("invalid_format", "The GLB filename and MIME type disagree")
+        if max_bytes is not None and len(data) > max_bytes:
+            raise DecorAssetError("too_large", "The GLB exceeds its storage limit")
+        try:
+            model = validate_model(data)
+        except ModelAssetError as err:
+            raise DecorAssetError(err.code, str(err)) from err
+        return ValidatedAsset(data, MODEL_MIME, ".glb", 0, 0, model)
+    _check_size(data, MAX_DECOR_ASSET_BYTES if max_bytes is None else max_bytes)
     if ext not in ASSET_EXTENSIONS:
         raise DecorAssetError("unsupported_image", "Use PNG, JPEG, WebP or SVG")
     expected_mime = MIME_BY_EXT[ext]
@@ -422,7 +436,7 @@ def asset_refs(config: dict[str, Any] | None) -> dict[str, list[dict[str, str]]]
             continue
         sid = str(space.get("id") or "")
         for shape in space.get("decor") or []:
-            if not isinstance(shape, dict) or shape.get("kind") != "image":
+            if not isinstance(shape, dict) or shape.get("kind") not in ("image", "model3d"):
                 continue
             aid = shape.get("asset_id")
             if isinstance(aid, str) and ASSET_ID_RE.fullmatch(aid):
@@ -526,4 +540,5 @@ def public_asset(
         "bytes": row.get("bytes"),
         "url": f"{CONTENT_URL}/assets/_/{aid}{ext}",
         "used_by": used_by or [],
+        **({"model": row["model"]} if row.get("ext") == ".glb" and "model" in row else {}),
     }

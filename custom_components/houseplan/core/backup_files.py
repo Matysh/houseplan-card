@@ -35,7 +35,7 @@ from .validation import sanitize_marker_id as sanitize_marker_id
 
 STAGING_DIR = "houseplan/.backup-staging"
 _SESSION = re.compile(r"[a-f0-9]{32}\Z")
-_DEST = re.compile(r"houseplan/(?:plans/[A-Za-z0-9_.-]+|files/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+|assets/[a-f0-9]{64}\.(?:json|png|jpg|jpeg|svg|webp))\Z")
+_DEST = re.compile(r"houseplan/(?:plans/[A-Za-z0-9_.-]+|files/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+|assets/[a-f0-9]{64}\.(?:json|png|jpg|jpeg|svg|webp|glb))\Z")
 
 
 
@@ -112,7 +112,7 @@ def plan_files(payload: ArchivePayload, root: Path, session: str, reserve=None) 
         source = payload.blobs[blob]
         meta = payload.manifest["blobs"][blob]
         ext = Path(blob).suffix
-        if ref.kind == "decor_asset":
+        if ref.asset:
             relative = f"{ASSETS_DIR}/{ref.target[ref.key]}{ext}"
             url = ref.target[ref.key]
         elif ref.kind == "plan":
@@ -126,20 +126,20 @@ def plan_files(payload: ArchivePayload, root: Path, session: str, reserve=None) 
             url = f"{CONTENT_URL}/files/{owner}/{Path(relative).name}"
         if relative not in planned:
             item = {"stage": source.name, "dest": relative, "bytes": meta["bytes"],
-                    "sha256": meta["sha256"], "reuse": False, "kind": ref.kind}
+                    "sha256": meta["sha256"], "reuse": False, "kind": "decor_asset" if ref.asset else ref.kind}
             dest = root / relative
             if dest.exists() or dest.is_symlink():
-                if ref.kind != "decor_asset" or safe_read(root, dest, meta["bytes"]) != safe_read(staged, source, meta["bytes"]):
+                if not ref.asset or safe_read(root, dest, meta["bytes"]) != safe_read(staged, source, meta["bytes"]):
                     raise fail("zip_collision") from None
                 item["reuse"] = True
             files.append(item)
             planned[relative] = item
-            if ref.kind == "decor_asset":
+            if ref.asset:
                 raw = safe_read(staged, source, meta["bytes"])
                 image = validate_asset(raw, blob)
                 sidecar = {"asset_id": image.asset_id, "name": row["name"], "mime": image.mime,
                            "ext": image.ext, "width": image.width, "height": image.height,
-                           "bytes": len(raw)}
+                           "bytes": len(raw), **({"model": image.model.wire()} if image.model is not None else {})}
                 side_raw = json_bytes(sidecar, 4096)
                 if reserve is not None:
                     reserve(len(side_raw))
@@ -157,7 +157,7 @@ def plan_files(payload: ArchivePayload, root: Path, session: str, reserve=None) 
                         old_meta = json.loads(old)
                     except ValueError as err:
                         raise fail("zip_collision") from err
-                    if any(old_meta.get(key) != sidecar[key] for key in ("asset_id", "mime", "ext", "width", "height", "bytes")):
+                    if any(old_meta.get(key) != sidecar[key] for key in ("asset_id", "mime", "ext", "width", "height", "bytes", "model") if key in sidecar):
                         raise fail("zip_collision")
                     side_item.update({"bytes": len(old), "sha256": digest(old), "reuse": True})
                 files.append(side_item)

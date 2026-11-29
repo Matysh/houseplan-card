@@ -84,6 +84,7 @@ def stage_asset(root: Path, validated: ValidatedAsset, filename: str) -> FileSta
         "asset_id": aid, "name": sanitize_filename(Path(filename).name) or "image",
         "mime": validated.mime, "ext": validated.ext, "width": validated.width,
         "height": validated.height, "bytes": len(validated.data),
+        **({"model": validated.model.wire()} if validated.model is not None else {}),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     # A previous hard stop can leave a complete hash-verified blob without its
@@ -95,7 +96,7 @@ def stage_asset(root: Path, validated: ValidatedAsset, filename: str) -> FileSta
     else:
         count, used = physical_asset_usage(root)
         if count >= MAX_DECOR_ASSETS_COUNT or used + len(validated.data) > MAX_DECOR_ASSETS_BYTES:
-            raise DecorAssetError("capacity_exceeded", "The decor image store is full")
+            raise DecorAssetError("capacity_exceeded", "The decor asset store is full")
         try:
             if shutil.disk_usage(root).free - len(validated.data) < MIN_FREE_BYTES:
                 raise DecorAssetError("capacity_exceeded", "Not enough free disk space")

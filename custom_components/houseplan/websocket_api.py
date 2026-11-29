@@ -1262,6 +1262,7 @@ def _readable_entity_ids(
         vol.Optional("opening_features_api"): object,
         vol.Optional("furniture_workstation_api"): object,
         vol.Optional("scene_heights_api"): object,
+        vol.Optional("model_assets_api"): object,
     }
 )
 @websocket_api.async_response
@@ -1366,6 +1367,7 @@ async def _forget_deleted_markers(
         vol.Required("type"): "houseplan/space/delete",
         vol.Optional("opening_features_api"): object,
         vol.Optional("furniture_workstation_api"): object,
+        vol.Optional("model_assets_api"): object,
         vol.Required("space_id"): str,
         vol.Required("expected_config_rev"): int,
         vol.Required("expected_layout_rev"): int,
@@ -1388,6 +1390,7 @@ async def ws_space_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) 
         vol.Optional("opening_features_api"): object,
         vol.Optional("furniture_workstation_api"): object,
         vol.Optional("scene_heights_api"): object,
+        vol.Optional("model_assets_api"): object,
         vol.Optional("graph_change"): dict,
         vol.Required("layout"): LAYOUT_SCHEMA,
         vol.Required("expected_config_rev"): int,

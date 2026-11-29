@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import copy
 import hashlib
-import re
 import stat
 import zipfile
 import zlib
@@ -16,12 +15,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .backup_archive import (
+    _BLOB,
     CHUNK,
     MAX_MANIFEST_BYTES,
     _check_directory,
     _descriptor,
     _entry,
     _validate_info,
+    archive_blob_name,
     image_refs,
     json_bytes,
     plan_image_ext,
@@ -35,6 +36,7 @@ from .house_document import parse_document, sanitize_image_urls
 from .house_prefix import MIMETYPE, PREFIX_BYTES, canonical_prefix, classify_prefix
 from .import_export import ImportFailure
 from .input_policy import InputLimit, checkpoint, current_policy
+from .model_assets import MAX_MODEL_BYTES
 from .validation import MAX_PLAN_BYTES
 
 FORMAT = "houseplan-plan-transfer"
@@ -42,7 +44,6 @@ ARCHIVE_VERSION = 1
 MAX_ARCHIVE_BYTES = 576 * 1024**2
 MAX_EXPANDED_BYTES = 576 * 1024**2
 MAX_ENTRIES = 512
-_BLOB = re.compile(r"images/([0-9a-f]{64})\.(png|jpg|webp|svg)\Z")
 _REASONS = frozenset({"missing", "external", "invalid", "changed"})
 
 
@@ -57,7 +58,9 @@ def check_prefix(raw):
 
 
 def _validated_image(raw, extension, refs):
-    if not isinstance(raw, bytes) or extension not in {".png", ".jpg", ".jpeg", ".svg", ".webp"}:
+    if not isinstance(raw, bytes) or extension not in {".png", ".jpg", ".jpeg", ".svg", ".webp", ".glb"}:
+        raise fail()
+    if any((extension == ".glb") != (ref.kind == "model3d_asset") for ref in refs):
         raise fail()
     if any(len(raw) > ref.limit for ref in refs):
         raise fail("zip_limit")
@@ -68,7 +71,7 @@ def _validated_image(raw, extension, refs):
         image = validate_asset(raw, f"image{extension}", max_bytes=max(ref.limit for ref in refs))
         extension, mime = image.ext, image.mime
         for ref in refs:
-            if ref.kind == "decor_asset" and (hashlib.sha256(raw).hexdigest() != ref.target[ref.key] or image.data != raw):
+            if ref.asset and (hashlib.sha256(raw).hexdigest() != ref.target[ref.key] or image.data != raw):
                 raise fail()
     return extension, mime
 
@@ -116,7 +119,7 @@ def build_archive(path: Path, document: dict, read_image, reserve=None) -> dict:
                     row["reason"] = ("missing" if isinstance(error, FileNotFoundError) else "changed"
                                      if getattr(error, "code", None) == "zip_changed" else "invalid")
                 else:
-                    name = f"images/{hashlib.sha256(raw).hexdigest()}{extension}"
+                    name = archive_blob_name(hashlib.sha256(raw).hexdigest(), extension)
                     if name not in blobs:
                         if len(archive.filelist) >= MAX_ENTRIES - 2:
                             raise fail("zip_limit")
@@ -221,7 +224,8 @@ def read_archive(path: Path, check=None) -> HousePayload:
             for name, metadata in manifest["blobs"].items():
                 if not isinstance(name, str) or not _BLOB.fullmatch(name) or not isinstance(metadata, dict) or set(metadata) != {"entry", "bytes", "sha256", "mime"}:
                     raise fail()
-                _descriptor({key: value for key, value in metadata.items() if key != "mime"}, name, MAX_PLAN_BYTES)
+                _descriptor({key: value for key, value in metadata.items() if key != "mime"}, name,
+                            MAX_MODEL_BYTES if name.startswith("models/") else MAX_PLAN_BYTES)
                 if not isinstance(metadata["mime"], str):
                     raise fail()
                 expected.add(name)
@@ -258,7 +262,7 @@ def read_archive(path: Path, check=None) -> HousePayload:
                 extension, mime = _validated_image(raw, Path(name).suffix, owners)
                 if check is not None:
                     check(0)
-                if name != f"images/{hashlib.sha256(raw).hexdigest()}{extension}" or metadata["mime"] != mime:
+                if name != archive_blob_name(hashlib.sha256(raw).hexdigest(), extension) or metadata["mime"] != mime:
                     raise fail()
         after = archive_digest(path) if check is None else archive_digest(path, check)
         if after != before:

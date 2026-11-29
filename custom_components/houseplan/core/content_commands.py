@@ -72,7 +72,7 @@ async def execute(session: CommandSession, message: dict) -> dict:
         async with session.storage.transaction() as state:
             pair = await session.load(state)
             if asset_refs(pair.config_data.get("config") or {}).get(aid, []):
-                raise CommandError("in_use", "A decor object still uses this image")
+                raise CommandError("in_use", "A decor object still uses this file")
             async with env.content.transaction() as files:
                 session.before_commit()
                 removed = await files.delete_asset(aid)

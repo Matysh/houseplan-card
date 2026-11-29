@@ -16,7 +16,7 @@ import stat
 import zipfile
 from pathlib import Path
 
-from .backup_archive import digest, image_refs, json_bytes, ref_key, safe_read
+from .backup_archive import _BLOB, digest, image_refs, json_bytes, ref_key, safe_read
 from .backup_files import check_quotas, directory_fd, publish_file, rollback_files
 from .constants import (
     ASSETS_DIR,
@@ -38,14 +38,14 @@ from .house_archive import (
 )
 from .house_prefix import PREFIX_BYTES
 from .input_policy import checkpoint
+from .model_assets import MAX_MODEL_BYTES
 
 STAGING_DIR = "houseplan/.house-staging"
 _SESSION = re.compile(r"[a-f0-9]{32}\Z")
 _HASH = re.compile(r"[a-f0-9]{64}\Z")
 _PLAN = re.compile(r"houseplan/plans/[A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|svg|webp)\Z")
-_ASSET = re.compile(r"houseplan/assets/[a-f0-9]{64}\.(?:png|jpg|jpeg|svg|webp)\Z")
+_ASSET = re.compile(r"houseplan/assets/[a-f0-9]{64}\.(?:png|jpg|jpeg|svg|webp|glb)\Z")
 _META = re.compile(r"houseplan/assets/[a-f0-9]{64}\.json\Z")
-_BLOB = re.compile(r"images/[a-f0-9]{64}\.(?:png|jpg|svg|webp)\Z")
 
 
 def stage_folder(root: Path, session: str) -> Path:
@@ -212,7 +212,8 @@ def prepare_files(root: Path, session: str, payload, *, protected_plans=frozense
             if "blob" not in row:
                 continue
             ref = refs[ref_key(row["ref"])]
-            blob, kind = row["blob"], ref.kind
+            blob = row["blob"]
+            kind = "decor_asset" if ref.asset else ref.kind
             key = (blob, kind)
             if key not in destinations:
                 metadata = payload.manifest["blobs"][blob]
@@ -253,7 +254,7 @@ def prepare_files(root: Path, session: str, payload, *, protected_plans=frozense
                     image = validate_asset(raw, blob)
                     sidecar = {"asset_id": sha, "name": row["name"], "mime": image.mime,
                                "ext": image.ext, "width": image.width, "height": image.height,
-                               "bytes": len(raw)}
+                               "bytes": len(raw), **({"model": image.model.wire()} if image.model is not None else {})}
                     side_dest = f"{ASSETS_DIR}/{sha}.json"
                     side_raw = json_bytes(sidecar, 4096)
                     if (root / side_dest).exists() or (root / side_dest).is_symlink():
@@ -287,7 +288,7 @@ def _validated_descriptor(descriptor):
                 or item["kind"] not in {"plan", "decor_asset", "decor_meta"}
                 or not {"plan": _PLAN, "decor_asset": _ASSET, "decor_meta": _META}[item["kind"]].fullmatch(item["dest"])
                 or not isinstance(item["stage"], str) or not re.fullmatch(r"(?:blob|meta)-[0-9]+", item["stage"])
-                or type(item["bytes"]) is not int or not 0 < item["bytes"] <= (4096 if meta else 8 * 1024**2)
+                or type(item["bytes"]) is not int or not 0 < item["bytes"] <= (4096 if meta else MAX_MODEL_BYTES if item["dest"].endswith(".glb") else 8 * 1024**2)
                 or type(item["reuse"]) is not bool or not isinstance(item["sha256"], str) or not _HASH.fullmatch(item["sha256"])
                 or (item["reuse"] and (not isinstance(item["identity"], list) or len(item["identity"]) != 4
                                       or any(type(v) is not int for v in item["identity"])))
@@ -301,7 +302,8 @@ def _validated_descriptor(descriptor):
         if not meta and (Path(item["source"]).stem != item["sha256"]
                          or _extension(item["source"]) != _extension(item["dest"])
                          or item["kind"] == "decor_asset" and (
-                             item["bytes"] > MAX_DECOR_ASSET_BYTES or Path(item["dest"]).stem != item["sha256"])):
+                             item["bytes"] > (MAX_MODEL_BYTES if item["dest"].endswith(".glb") else MAX_DECOR_ASSET_BYTES)
+                             or Path(item["dest"]).stem != item["sha256"])):
             raise fail()
         seen.add(item["dest"])
     return descriptor

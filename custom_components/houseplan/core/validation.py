@@ -1887,6 +1887,16 @@ DECOR_SCHEMA = vol.All(vol.Any(
                 vol.Optional("flip_h"): bool, vol.Optional("flip_v"): bool,
                 vol.Optional("angle"): vol.All(_finite, vol.Range(min=-360.0, max=360.0))},
                extra=vol.ALLOW_EXTRA),
+    vol.Schema({**_DECOR_COMMON, vol.Required("kind"): "model3d",
+                vol.Required("asset_id"): _DECOR_ASSET_ID,
+                vol.Required("name"): vol.All(str, vol.Length(min=1, max=160)),
+                vol.Required("x"): _NORM, vol.Required("y"): _NORM,
+                vol.Required("w"): _FURN_SIZE, vol.Required("h"): _FURN_SIZE,
+                vol.Required("height_cm"): vol.All(_finite, vol.Range(min=0, min_included=False)),
+                vol.Required("elevation_cm"): vol.All(_finite, vol.Range(min=0)),
+                vol.Optional("flip_h"): bool, vol.Optional("flip_v"): bool,
+                vol.Optional("angle"): vol.All(_finite, vol.Range(min=-360.0, max=360.0))},
+               extra=vol.ALLOW_EXTRA),
 ), validate_workstation_shape)
 
 
