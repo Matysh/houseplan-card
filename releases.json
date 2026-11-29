@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1719,
+  "revision": 1720,
   "active": "v2.0.1-beta.1-20261129",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -372105,7 +372105,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.0.1-beta.1",
@@ -383958,7 +383958,8 @@
           "en": "## v2.0.1-beta.1 — 2026-11-29\n\n- Restore the nightly mutation witnesses for Optimize preview ownership, Zigbee routes over 3D devices, and Flat View with hidden borders (#1634).\n\n- Update the reviewed visual reference for the 3D room outline (#1633).\n- In 3D, detect room hover at the wall cut and highlight the upper inner edges of the selected room (#1632).\n- Refresh the House Plan 2.0.0 guide and clarify the 3D rendering documentation (#1628)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.0.1-beta.1"
     }
   },
   "published": {
@@ -390071,7 +390072,8 @@
     "ship-review:result:20cc4786-55a7-45d2-b458-3a8b7105e47b": "3ce77e18d4fc1806ac4428ec4c620ac91dbf2fae1cf1cfcc0c3aa0ad6434fcbe",
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:runner-report": "3cab9b439cd64c56a88e5a26c095e3d12ddeb4d5744ad28f5bf81b2440d2a066",
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:metrics": "10faa3b3462164cb3b0f4a3754eb6c4cf17689e460c2388c765adfa300590de2",
-    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:prepared:1e83aa85-0383-4088-aa83-1207e327d426": "0bfa274f26152cbd3207810dae81331e9746bb8c03a0d6411455786cdf6ed05e"
+    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:prepared:1e83aa85-0383-4088-aa83-1207e327d426": "0bfa274f26152cbd3207810dae81331e9746bb8c03a0d6411455786cdf6ed05e",
+    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:started:1719": "bfee79961ef6223d1619fff044792ebf5436dc6e53245d36d63027579066551d"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
