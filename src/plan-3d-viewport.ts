@@ -1,4 +1,4 @@
-import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, Scene, SRGBColorSpace,
+import { AlwaysStencilFunc, Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, ReplaceStencilOp, Scene, SRGBColorSpace,
   WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
@@ -11,6 +11,7 @@ export interface Plan3dFrame {
   complete?: boolean;
   stamp?: string;
   sectionHeight?: number;
+  prioritizeMarkers?: boolean;
 }
 
 export type Plan3dOutputEvent = 'webgl-lost' | 'webgl-restored' | 'canvas-lost' | 'canvas-restored' | 'display-geometry';
@@ -42,10 +43,10 @@ class Plan3dOutput {
 
   constructor(private readonly document: Document) {
     const canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true, stencil: true });
     if (!context) throw new Error('Plan 3D requires WebGL2');
     try {
-      this.renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+      this.renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true, stencil: true });
     } catch (error) {
       context.getExtension('WEBGL_lose_context')?.loseContext();
       throw error;
@@ -131,7 +132,8 @@ class Plan3dOutput {
     if (source.width !== size.width || source.height !== size.height) {
       this.renderer.setSize(size.width, size.height, false);
     }
-    this.renderer.render(frame.scene, frame.camera);
+    if (frame.prioritizeMarkers) this.drawWithMarkerPriority(frame);
+    else this.renderer.render(frame.scene, frame.camera);
     if (this.unavailable || context.isContextLost?.()) return false;
 
     const target = context.canvas;
@@ -144,6 +146,61 @@ class Plan3dOutput {
     try { context.drawImage(source, 0, 0); }
     finally { context.globalCompositeOperation = compositing; }
     return !context.isContextLost?.();
+  }
+
+  private drawWithMarkerPriority({ scene, camera }: Plan3dFrame): void {
+    // Reserve only device pixels which pass the ordinary architectural
+    // depth test. GLB materials then skip these pixels in the normal color
+    // pass. Walls, openings and other device caps still share standard depth.
+    const mask = new Scene();
+    const materials = new Map<Material, [MeshBasicMaterial, MeshBasicMaterial]>();
+    const writesDepth = (source: Material) => source.visible && source.opacity > 0
+      && source.depthWrite && (!source.transparent || source.opacity >= 1);
+    const depthMaterial = (source: Material, marker: boolean): MeshBasicMaterial => {
+      let byRole = materials.get(source);
+      if (!byRole) {
+        byRole = [false, true].map(marked => new MeshBasicMaterial({
+          side: source.side, colorWrite: false, depthWrite: true,
+          visible: marked ? source.visible && source.opacity > 0 : writesDepth(source),
+          opacity: marked ? 1 : source.opacity,
+          map: !marked && source.alphaTest > 0 && source instanceof MeshBasicMaterial ? source.map : null,
+          alphaTest: marked ? 0 : source.alphaTest,
+          vertexColors: !marked && source.vertexColors,
+          polygonOffset: source.polygonOffset, polygonOffsetFactor: source.polygonOffsetFactor,
+          polygonOffsetUnits: source.polygonOffsetUnits,
+          stencilWrite: marked, stencilRef: 1, stencilFunc: AlwaysStencilFunc, stencilZPass: ReplaceStencilOp,
+        })) as [MeshBasicMaterial, MeshBasicMaterial];
+        materials.set(source, byRole);
+      }
+      return byRole[marker ? 1 : 0];
+    };
+    scene.updateMatrixWorld(true);
+    scene.traverseVisible(object => {
+      if (!(object instanceof Mesh) || object.userData.plan3dModel) return;
+      const policy = object.userData.plan3dPick as Plan3dPickSurface | undefined;
+      const marker = !!policy?.id && policy.geometryOnly === true;
+      const source = Array.isArray(object.material) ? object.material : [object.material];
+      if (!marker && (policy?.occludes === false || !source.some(writesDepth))) return;
+      const material = Array.isArray(object.material)
+        ? source.map(paint => depthMaterial(paint, marker))
+        : depthMaterial(object.material, marker);
+      const copy = new Mesh(object.geometry, material);
+      copy.matrixAutoUpdate = false;
+      copy.matrix.copy(object.matrixWorld);
+      copy.renderOrder = marker ? 1 : 0;
+      mask.add(copy);
+    });
+    const oldAutoClear = this.renderer.autoClear;
+    try {
+      this.renderer.autoClear = true;
+      this.renderer.render(mask, camera);
+      this.renderer.clearDepth();
+      this.renderer.autoClear = false;
+      this.renderer.render(scene, camera);
+    } finally {
+      this.renderer.autoClear = oldAutoClear;
+      for (const pair of materials.values()) for (const material of pair) material.dispose();
+    }
   }
 
   pick(frame: Plan3dFrame, x: number, y: number, size: Size): string | undefined {

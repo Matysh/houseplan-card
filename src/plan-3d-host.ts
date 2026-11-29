@@ -171,6 +171,7 @@ export class Plan3dHost {
       }
       this.frame = {
         scene: this.world.scene, camera, motion: cameraOnly, sectionHeight,
+        prioritizeMarkers: this.world.hasModels && this.markers.length > 0,
         complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
       };
       this.viewport.present(this.frame, immediate);

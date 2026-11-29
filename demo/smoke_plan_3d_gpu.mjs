@@ -526,6 +526,30 @@ try {
     const equality = (left, right) => left.pixels.every((value, i) => value === right.pixels[i]);
     const coincident = { upperOnly: equality(both, onlyUpper), sameWhenReordered: equality(reversed, onlyUpper),
       physicalHeightWins: equality(physicallyHigher, onlyHigher), hits: [both.hit, reversed.hit, physicallyHigher.hit] };
+    const modelPriority = (() => {
+      const plan = new Plan3dWorld(document, .005);
+      const scene = new T.Group();
+      const source = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: '#d21728' }));
+      scene.add(source);
+      const sh = { id: 'imported', kind: 'model3d', asset_id: 'glb', name: 'Red box',
+        x: .013, y: .008, w: .074, h: .074, height_cm: 72, elevation_cm: 0 };
+      const options = { ...input, lights: [], modelShapes: [sh],
+        modelAssets: new Map([['glb', { scene, size: [1,1,1], min: [-.5,-.5,-.5] }]]) };
+      const look = enabled => {
+        lit.present({ scene: plan.scene, camera, prioritizeMarkers: enabled }, true);
+        return { center: pixel(canvas, 150,145), side: pixel(canvas, 175,145), hit: lit.pick(.75,.725) ?? null };
+      };
+      try {
+        plan.present(options);
+        plan.presentMarkers([marker], 1);
+        const ordinary = look(false);
+        const prioritized = look(true);
+        const physical = { ...input.physical, wallHeight: 95, walls: [[[[30,30],[70,30],[70,60],[30,60]]]] };
+        plan.present({ ...options, physical });
+        const covered = look(true);
+        return { ordinary, prioritized, covered };
+      } finally { plan.dispose(); }
+    })();
     const atlas = (() => {
       const crop = camera.clone();
       const layout = [
@@ -598,7 +622,7 @@ try {
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
     return { contexts, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, restoredLight, staticSize, backdropReady, backdropPixel,
-      invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, markerIcon, markerBody, markerHit, markerChanged, unshadowed, shadowed,
+      invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, markerIcon, markerBody, markerHit, markerChanged, modelPriority, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
       failures: cards.map(card => card.failures()), held, recoveringFailures };
@@ -656,6 +680,11 @@ try {
     upperOnly: true, sameWhenReordered: true, physicalHeightWins: true, hits: ['upper', 'upper', 'lower'],
   },
     'coincident devices show and pick exactly one cap with its own glyph, never a blend of both');
+  const { ordinary, prioritized, covered } = evidence.modelPriority;
+  assert.ok(ordinary.center[0] > ordinary.center[1] + 80 && prioritized.center.every(channel => channel === 255)
+    && prioritized.hit === 'thermometer' && covered.hit === null
+    && covered.center[0] === covered.center[1] && prioritized.side[0] > prioritized.side[1] + 80,
+  'models leave visible device pixels intact, while an opaque wall still covers them: ' + JSON.stringify(evidence.modelPriority));
   assert.deepEqual(evidence.atlas.before, [1024,128,16 * 1024 * 1024], 'high density favors the centered cap under the atlas budget');
   assert.deepEqual(evidence.atlas.after, [128,1024,4 * 1024 * 1024], 'panning keeps a readable offscreen fallback and moves high density to the new crop');
   assert.deepEqual(evidence.steppedAtlas.before.pages, [256,256]);

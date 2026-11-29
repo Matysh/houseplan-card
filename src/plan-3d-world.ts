@@ -3,7 +3,7 @@ import { LabModelWorld } from './lab-models';
 import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
-  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera } from 'three';
+  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera } from 'three';
 import { union, type Geom } from 'polyclip-ts';
 import { gridVisualUnits } from './grid-scale';
 import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
@@ -330,6 +330,8 @@ export class Plan3dWorld {
   private readonly transparency = new Plan3dTransparency();
   private transparencyEnabled = false;
   private transparencyDirty = true;
+  get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
+  private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
   private structureKey: readonly unknown[] = [];
   private openingKey: readonly unknown[] = [];
   private furnitureKey: readonly unknown[] = [];
@@ -1057,8 +1059,28 @@ export class Plan3dWorld {
 
   present(input: Plan3dWorldInput): void {
     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
+    const previousModels = this.labModels.shadowKey;
     this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
       input.modelAssets, input.modelAssetRevision);
+    if (this.labModels.shadowKey !== previousModels) {
+      const glass: typeof this.modelGlass = [];
+      this.labModels.group.traverseVisible(object => {
+        if (!(object instanceof Mesh)) return;
+        object.userData.plan3dModel = true;
+        object.userData.plan3dPick = { occludes: false };
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+          material.stencilWrite = true;
+          material.stencilWriteMask = 0;
+          material.stencilFunc = NotEqualStencilFunc;
+          material.stencilRef = 1;
+        }
+        if (object.renderOrder === 0 && object.geometry instanceof BufferGeometry
+            && object.material instanceof MeshBasicMaterial && object.material.visible && object.material.transparent)
+          glass.push(object);
+      });
+      this.modelGlass = glass;
+      this.transparencyDirty = true;
+    }
     this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
     const paper = contrastColors?.paper ?? input.paper;
     this.light.set(input.lights, physical.openings);
@@ -1131,7 +1153,8 @@ export class Plan3dWorld {
     }
     this.light.shadows.setGeometry([this.structure,this.openings,this.furniture,this.stairs,this.labModels.group]);
     const enabled = display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
-      && Array.isArray(physical.walls) && physical.walls.length > 0 && this.furniture.children.length > 0;
+      && Array.isArray(physical.walls) && physical.walls.length > 0
+      && (this.furniture.children.length > 0 || this.modelGlass.length > 0);
     if (enabled !== this.transparencyEnabled) {
       this.transparencyEnabled = enabled;
       this.transparencyDirty = true;
@@ -1153,7 +1176,7 @@ export class Plan3dWorld {
     const shell = transparentMeshes([this.structure, this.openings]);
     // These are physical surfaces at the same priority as the masonry.
     // Floor paint/shadows and explicit late edge ink have their own strata.
-    const content = transparentMeshes([this.furniture, this.stairs, this.markerGlass, this.ribbons]);
+    const content = [...transparentMeshes([this.furniture, this.stairs, this.markerGlass, this.ribbons]), ...this.modelGlass];
     const blended = this.transparency.setSources([...shell, ...content], shell.length);
     if (blended && !blended.parent) this.scene.add(blended);
   }
@@ -1170,6 +1193,7 @@ export class Plan3dWorld {
     this.replace(this.openings, []);
     this.roofWindows.dispose();
     this.labModels.dispose();
+    this.modelGlass = [];
     this.replace(this.furniture, []);
     this.replace(this.stairs, []);
     this.updateRibbons([], 0);
