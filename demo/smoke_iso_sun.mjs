@@ -1,4 +1,4 @@
-// 3D sunlight uses the same exterior windows, room clipping and hard gates as Flat.
+// Live 3D sunlight uses a physical aperture and sun direction. The projected 2D wedges remain independent.
 import { launch, checkAll, finish } from './serve.mjs';
 
 const { page, browser } = await launch({ width: 900, height: 900 }, 1, [], { reducedMotion: 'no-preference' });
@@ -19,11 +19,10 @@ const res = await page.evaluate(async () => {
     space.settings = { ...(space.settings || {}), fill_mode: 'custom', custom_fill: { c: color, a: 1 } };
     return cfg;
   });
-  const flatWedges = () => [...sr().querySelectorAll('.sunlayer:not(.iso-sunwash) polygon')];
+  const flatWedges = () => [...sr().querySelectorAll('.sunlayer polygon')];
   const solar = () => c._plan3dHost ? c._plan3dPresentation.world.lights.filter(light => light.sun) : [];
   const litIds = () => [...new Set(solar().map(light => light.id.split(':')[1]))].sort();
-  const beams = () => c._isoSunCache?.beams ?? [];
-  const south = () => beams().find(beam => beam.openingId === 'wS');
+  const south = () => solar().find(light => light.id.startsWith('sun:wS:'))?.sun;
 
   await t.setServerConfig((cfg) => {
     const space = cfg.spaces.find((item) => item.id === 'f1');
@@ -68,7 +67,7 @@ const res = await page.evaluate(async () => {
       'light.ceiling': { ...state, state: state.state === 'on' ? 'off' : 'on' } } };
     await t.settled();
   };
-  await until(() => painted().some(light => light.intensity === .62));
+  await until(() => painted().some(light => light.intensity === .72));
   const stable = JSON.stringify(painted());
   await toggleLamp();
   out.settledSunPreservedOnLampOff = JSON.stringify(painted()) === stable;
@@ -83,54 +82,31 @@ const res = await page.evaluate(async () => {
     && stillFalling.intensity <= falling.intensity && stillFalling.radius === falling.radius;
   await until(() => painted().every(light => light.intensity === 0));
   await setSun(180, 30);
-  await until(() => painted().some(light => light.intensity === .62));
+  await until(() => painted().some(light => light.intensity === .72));
 
-  // Length from the elevation: L(e) ∝ clamp(1.865·(0.55 + 1.4·(1 − e/90)^1.6), 0.98, 4.16).
-  const L = (e) => Math.min(4.16, Math.max(0.98, 1.865 * (0.55 + 1.4 * (1 - e / 90) ** 1.6)));
+  const reach = angle => {
+    const source = south();
+    if (!source) return undefined;
+    const [x, y, z] = source.direction;
+    const level = angle * Math.PI / 180;
+    return Math.abs(y - Math.sin(level)) < 1e-9 ? source.top * Math.hypot(x, z) / y : undefined;
+  };
   await setSun(180, 10);
-  const low = south()?.depth;
+  const low = reach(10);
   await setSun(180, 60);
-  const high = south()?.depth;
-  out.lengthFollowsElevation = Math.abs(low / high - L(10) / L(60)) < 0.01;
+  const high = reach(60);
+  out.projectedReachFollowsElevation = low > high && high > 0;
+  out.physicalWindowAperture = south()?.top > south()?.bottom && south()?.bottom > 0;
 
-  // Parallelogram along the sun: the far edge slides the other way when the sun crosses south.
   await setSun(150, 30);
-  const east = Math.sign(south()?.shift[0]);
+  const east = Math.sign(south()?.direction[0]);
   await setSun(210, 30);
-  const west = Math.sign(south()?.shift[0]);
+  const west = Math.sign(south()?.direction[0]);
   out.shearFollowsSun = east !== 0 && west === -east;
-  out.clippedToRoom = solar().every(light => light.visible.length > 0);
 
-  // The same physical bodies as Flat cut the beam (CODE-REVIEW-649-r1 M1): a
-  // Solid partition across the south beam removes the floor behind it.
-  const litArea = () => (south()?.polys ?? []).reduce((sum, points) => sum + Math.abs(points.reduce((acc, point, i) => {
-    const next = points[(i + 1) % points.length];
-    return acc + point[0] * next[1] - next[0] * point[1];
-  }, 0)) / 2, 0);
-  await setSun(180, 30);
-  const openArea = litArea();
-  await t.setServerConfig((cfg) => {
-    const space = cfg.spaces.find((item) => item.id === 'f1');
-    space.partitions = [...(space.partitions || []), { id: 'sun-cut', a: [0.22, 0.76], b: [0.38, 0.76], cm: 15 }];
-    return cfg;
-  });
-  await setSun(180, 31);
-  const cutArea = litArea();
-  out.bodyCutsTheBeam = openArea > 0 && cutArea > 0 && cutArea < openArea * 0.9;
-  await t.setServerConfig((cfg) => {
-    const space = cfg.spaces.find((item) => item.id === 'f1');
-    space.partitions = (space.partitions || []).filter((item) => item.id !== 'sun-cut');
-    return cfg;
-  });
-  await setSun(180, 30);
-  out.beamBackWithoutBody = Math.abs(litArea() - openArea) < 1;
-
-  const dark = solar()[0];
-  out.darkFloorWarmWhite = dark?.color === '#ffe9b4' && dark.intensity === .62;
+  const emittedColor = solar()[0]?.color;
   await setFloor('#eee8de');
-  await setSun(210, 30);
-  const light = solar()[0];
-  out.lightFloorAmber = light?.color === '#e2b95e' && light.intensity === .46;
+  out.emissionIndependentOfFloorColor = emittedColor === '#fff0ce' && solar()[0]?.color === emittedColor;
 
   // Gates of sun_rays: below 3° nothing, night nothing, feature off nothing.
   await setSun(180, 2);

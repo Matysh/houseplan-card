@@ -178,7 +178,7 @@ const out = await page.evaluate(async (fixture) => {
   await search('contact', '');
   const firstChoice = panel('contact').querySelector('[role="option"]');
   result.emptyBindingFirst = firstChoice?.dataset.value === '';
-  firstChoice.click();
+  firstChoice?.click();
   await settle();
   result.noneClearsContact = c._openingDialog.contact === ''
     && !panel('contact');

@@ -22,7 +22,7 @@ import {
   projectIsoOpening,
   projectIsoOpeningStructure,
 } from '../test-build/iso-openings.js';
-import { buildIsoWallGeometry } from '../test-build/iso-walls.js';
+import { buildIsoFloorGeometry, buildIsoWallGeometry } from '../test-build/iso-walls.js';
 import { isoMarkerBehindWall, isoMarkerOccluded } from '../test-build/iso-marker-context.js';
 import { fitView } from '../test-build/logic.js';
 import { wallKey } from '../test-build/wall-thickness.js';
@@ -31,7 +31,7 @@ import {
   resolveIsoOverlayOwner,
 } from '../test-build/iso-overlays.js';
 import {
-  ISO_CAMERA, isoDisplayWallHeight,
+  ISO_CAMERA, ISO_FLOOR_EDGE_HEIGHT, isoDisplayWallHeight,
   projectPlanPoint, isoFloorMatrix,
 } from '../test-build/iso-projection.js';
 
@@ -634,6 +634,20 @@ const structuralInput = ({
   walls, openCuts: [], openings,
   partitionCuts: () => [], roomOpenings: () => [],
   cellCm: 5, gridPitch: 5, wallKeyPitch, coordinateScale, onBuild,
+});
+
+test('physical wall cut and floor depth follow a finer 3D plan grid', () => {
+  const referenceCell = 5;
+  const rawSpace = { settings: { wall_section_height_cm: 183 } };
+  for (const cellCm of [referenceCell, 1]) {
+    const source = createIsoStructuralSource({ ...structuralInput(), rawSpace, cellCm });
+    const liveFrame = { x: 0, y: 0, w: 100, h: 100 };
+    const scene = resolveIsoScene({ source, cache: new Map(), cellCm, liveFrame });
+    const scale = referenceCell / cellCm;
+    assert.equal(scene.physical.wallHeight, isoDisplayWallHeight(rawSpace) * scale);
+    assert.ok(scene.floor.sides.length > 0);
+    assert.deepEqual(scene.floor, buildIsoFloorGeometry(scene.physical.floor, ISO_FLOOR_EDGE_HEIGHT * scale, scene.camera));
+  }
 });
 
 test('presentation-only room changes reuse the structural scene but geometry changes rebuild it', () => {

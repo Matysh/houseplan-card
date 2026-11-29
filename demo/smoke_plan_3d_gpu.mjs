@@ -285,6 +285,17 @@ try {
               sample(wall, 46, 0, 22), sample(wall, 4, 8, 32), sample(wall, 0, 0, 22)]);
           }
         }
+        // The probe lies behind this interior partition along the light ray.
+        // The camera is on the receiver side and still sees that floor pixel.
+        const blockingWall = [[[[-25, 27], [25, 27], [25, 33], [-25, 33]]]];
+        const display = { ...input.display, transparentWalls3d: false };
+        plan.present({ ...input, display, physical, lights: [sun] });
+        await render(wall);
+        const litFloor = sample(wall, 14, 0, 52);
+        plan.present({ ...input, display, physical: { ...physical, walls: [...physical.walls, ...blockingWall] }, lights: [sun] });
+        await render(wall);
+        const shadowedFloor = sample(wall, 14, 0, 52);
+        plan.present({ ...input, display, physical, lights: [sun] });
         const edges = [];
         for (const zoom of [1, 8]) {
           const half = 32 / zoom;
@@ -316,7 +327,7 @@ try {
             sum + (cross - middle - slope * (row - center)) ** 2, 0) / crossings.length);
           edges.push({ zoom, rms, width: average(2) * 2 * half / canvas.width });
         }
-        return { readings, edges };
+        return { readings, edges, litFloor, shadowedFloor };
       } finally {
         plan.scene.remove(raised);
         raised.geometry.dispose();
@@ -690,7 +701,7 @@ try {
       'transparent wall must blend at fragment order from both sides: ' + JSON.stringify({ lens, direction, sorted }));
     assert.deepEqual(opaque, [18, 52, 171, 255], 'opaque geometry still occludes both transparent layers');
   }
-  const { readings, edges } = evidence.windowLight;
+  const { readings, edges, litFloor, shadowedFloor } = evidence.windowLight;
   console.log('Window sunlight:', JSON.stringify(evidence.windowLight));
   for (let i = 0; i < readings.length; i += 2) {
     const [darkWall, darkFloor, outside, darkRaised, darkNear] = readings[i];
@@ -702,6 +713,8 @@ try {
     assert.ok(raised[0] > darkRaised[0] + 20, 'an elevated surface receives the same direct sunlight');
     assert.deepEqual(near, darkNear, 'the physical sill leaves an unlit floor strip under the window');
   }
+  assert.ok(litFloor[0] - shadowedFloor[0] > 25,
+    'interior partition casts a sunlight shadow: ' + JSON.stringify({ litFloor, shadowedFloor }));
   assert.ok(edges.every(({ rms, width }) => rms < 1.0 && width > 0.75),
     'ordinary and high-zoom footprints have a straight soft edge');
   const { baseline, lamp, ribbon, raisedRibbon, legacyFloorEnvelope, raisedAgain, disabled, back, blocked } = evidence.wallLighting;

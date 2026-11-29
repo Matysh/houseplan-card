@@ -6955,27 +6955,27 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'opening-search-hides-none',
     guard: 'node demo/smoke_opening_entity_search.mjs',
-    because: 'the clear-binding action must remain first and visible for every query, including '
-      + 'a query with no matches; hiding it can trap a stale contact or lock on the opening',
-    patches: [{
-      file: 'src/houseplan-card.ts',
-      find: '                <button data-hp="field-option" data-field=${`opening-${kind}-entity`} data-value="" type="button" class="cand opening-entity-candidate ${cur ? \'\' : \'sel\'}"\n'
-        + '                  data-opening-entity="" @click=${() => this._selectOpeningEntity(kind, \'\')}>\n'
-        + '                  <span class="cl">${this._t(\'opening.none\')}</span>\n'
-        + '                </button>\n',
-      replace: '',
-    }],
+    because: "The unfiltered picker must let the user clear an opening binding and list that action before entity candidates.",
+    patches: [
+      {
+        "file": "src/houseplan-editor-runtime.ts",
+        "find": "        candidates: [...(filter.trim() ? [] : [{ value: '', label: this.host._t('opening.none'), sub: '' }]),",
+        "replace": "        candidates: ["
+      }
+    ],
   },
   {
     id: 'opening-search-select-not-wired',
     guard: 'node demo/smoke_opening_entity_search.mjs',
     because: 'a visually filtered result is useless unless its click writes the exact entity_id '
       + 'into opening.contact or opening.lock and closes the picker as required by #301',
-    patches: [{
-      file: 'src/houseplan-card.ts',
-      find: '                    @click=${() => this._selectOpeningEntity(kind, candidate.value)}>',
-      replace: '                    @click=${() => this._selectOpeningEntity(kind, \'\')}>',
-    }],
+    patches: [
+      {
+        "file": "src/houseplan-editor-runtime.ts",
+        "find": "        onPick: value => this._selectOpeningEntity(kind, value),",
+        "replace": "        onPick: () => this._selectOpeningEntity(kind, ''),"
+      }
+    ],
   },
   {
     id: 'device-tombstone-blocks-child-picker',
@@ -8199,12 +8199,19 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'iso-sun-flat-wedges-remain',
     guard: 'node demo/smoke_iso_sun.mjs',
-    because: '#649 AC7: in 2.5D the soft wash replaces the projected Flat wedges',
-    patches: [{
-      file: 'src/houseplan-card.ts',
-      find: "    const isoSun = this._renderProjection === 'iso' ? this._isoSceneRuntime : null;",
-      replace: "    const isoSun = this._renderProjection === 'iso' && this._editing ? this._isoSceneRuntime : null;",
-    }],
+    because: "3D window light uses the world field; the planar wedge layer belongs to 2D only.",
+    patches: [
+      {
+        "file": "src/houseplan-card.ts",
+        "find": "    if (this._renderProjection === 'iso') {\n      const isoRuntime = this._isoSceneRuntime;\n      if (!isoRuntime || !capture3d) return empty;",
+        "replace": "    if (this._renderProjection === 'iso' && capture3d) {\n      const isoRuntime = this._isoSceneRuntime;\n      if (!isoRuntime) return empty;"
+      },
+      {
+        "file": "src/houseplan-card.ts",
+        "find": "            ${floorCamera?.perspective ? nothing : ledTargets()}\n          </svg>",
+        "replace": "            ${floorCamera?.perspective ? nothing : ledTargets()}\n            ${this._renderSunRays(space)}\n          </svg>"
+      }
+    ],
   },
   {
     id: 'iso-sun-occluders-toward-sun',
@@ -8221,10 +8228,15 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'iso-sun-card-drops-occluders',
-    guard: 'node demo/smoke_iso_sun.mjs',
-    because: '#649 AC7 (CODE-REVIEW-649-r1 M1): the card hands the 2.5D beam the same physical bodies '
-      + 'as the Flat wedges (`_sunInputs`); without them light passes through a partition',
-    patches: [{ file: 'src/houseplan-card.ts', find: "beams: isoSun.computeIsoSunBeams({ ...inputs, azimuth:", replace: "beams: isoSun.computeIsoSunBeams({ ...inputs, occluders: [], azimuth:" }],
+    guard: compiledNodeSmoke('smoke_plan_3d_gpu'),
+    because: "The native 3D shadow atlas must receive the structural casters so an interior partition blocks sunlight.",
+    patches: [
+      {
+        "file": "src/plan-3d-world.ts",
+        "find": "    this.light.shadows.setGeometry([this.structure,this.openings,this.furniture,this.stairs,this.labModels.group]);",
+        "replace": "    this.light.shadows.setGeometry([this.openings,this.furniture,this.stairs,this.labModels.group]);"
+      }
+    ],
   },
   {
     id: 'iso-wall-top-constant',
@@ -12853,22 +12865,21 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'grid-scale-iso-height-unscaled',
-    guard: 'node demo/smoke_grid_scale_invariance.mjs',
-    because: 'hidden isometric wall and floor heights are visual geometry and must project to '
-      + 'the same raster at 1 and 5 cm per cell (#239)',
-    patches: [{
-      file: 'src/iso-scene-geometry.ts',
-      find: '  const wallHeight = gridVisualUnits(isoDisplayWallHeight(), input.cellCm);\n'
-        + '  const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);\n'
-        + '  const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);\n'
-        + '  const cached = lruRead(input.cache, input.source.key);\n'
-        + '  let value = cached.hit ? cached.value : undefined;',
-      replace: '  const wallHeight = isoDisplayWallHeight();\n'
-        + '  const floorEdgeHeight = ISO_FLOOR_EDGE_HEIGHT;\n'
-        + '  const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);\n'
-        + '  const cached = lruRead(input.cache, input.source.key);\n'
-        + '  let value = cached.hit ? cached.value : undefined;',
-    }],
+    guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
+      + '&& node --test --test-name-pattern="physical wall cut and floor depth" test/iso-scene-render.test.mjs',
+    because: "Equivalent 1 cm and 5 cm cell grids must produce the same 3D wall cut and floor depth on screen (#239).",
+    patches: [
+      {
+        "file": "src/iso-scene-geometry.ts",
+        "find": "  const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);\n  const referenceHeight",
+        "replace": "  const wallHeight = isoDisplayWallHeight(input.rawSpace);\n  const referenceHeight"
+      },
+      {
+        "file": "src/iso-scene-geometry.ts",
+        "find": "  const wallHeight = input.source.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), input.cellCm);\n  const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);",
+        "replace": "  const wallHeight = input.source.wallHeight ?? isoDisplayWallHeight();\n  const floorEdgeHeight = ISO_FLOOR_EDGE_HEIGHT;"
+      }
+    ],
   },
   {
     id: 'grid-scale-metric-default-five',
@@ -15512,11 +15523,13 @@ const MUTANT_DEFINITIONS = [
       + '&& node --test --test-name-pattern="continuous furniture/image transforms" test/align-grid.test.mjs',
     because: 'furniture and image transforms are intentionally continuous; counting them as '
       + 'legacy grid debt makes Optimize alter a normal resize or rotation (#383/#477)',
-    patches: [{
-      file: 'src/align-grid.ts',
-      find: "      if (sh.kind === 'furniture' || sh.kind === 'image') continue;",
-      replace: "      if (false && (sh.kind === 'furniture' || sh.kind === 'image')) continue;",
-    }],
+    patches: [
+      {
+        "file": "src/align-grid.ts",
+        "find": "      if (sh.kind === 'furniture' || sh.kind === 'image' || sh.kind === 'model3d') continue;",
+        "replace": "      if (false && (sh.kind === 'furniture' || sh.kind === 'image' || sh.kind === 'model3d')) continue;"
+      }
+    ],
   },
   {
     id: 'writer-terminal-click-runs-finish-reconciliation',
@@ -15732,12 +15745,12 @@ const MUTANT_DEFINITIONS = [
     because: 'Optimize must preserve an omitted summary namespace and enforce the same readable '
       + 'reference policy as config/set (#493 AC7)',
     patches: [
-  {
-    "file": "custom_components/houseplan/core/plan_commands.py",
-    "find": "checked = prepare_ordinary_summary_candidate(copy.deepcopy(message[\"config\"]), previous, readable, normalize)",
-    "replace": "checked = normalize(copy.deepcopy(message[\"config\"]))"
-  }
-],
+      {
+        "file": "custom_components/houseplan/core/plan_commands.py",
+        "find": "                checked = prepare_ordinary_summary_candidate(\n                    proposed, previous, readable, normalize,\n                    scene_heights_writer=message.get(\"scene_heights_api\"),\n                )",
+        "replace": "                checked = normalize(proposed)"
+      }
+    ],
   },
   {
     id: 'import-apply-rechecks-preview-after-commit',
@@ -15883,11 +15896,13 @@ const MUTANT_DEFINITIONS = [
     guard: 'node demo/smoke_test_facade.mjs',
     because: 'смоки открывали диалог комнаты вызовом `_openRoomEdit` и оставались зелёными при '
       + 'сломанной шестерёнке; фасад нажимает её по-настоящему и обязан это заметить (#629 AC6)',
-    patches: [{
-      file: 'src/houseplan-editor-runtime.ts',
-      find: '      @click=${(e: MouseEvent) => this.roomGear.click(e, r)}>',
-      replace: '      @click=${(e: MouseEvent) => e.stopPropagation()}>',
-    }],
+    patches: [
+      {
+        "file": "src/houseplan-editor-runtime.ts",
+        "find": "        if (!this.host._roofWindows.consumeRoomGearClick(e)) this.roomGear.click(e, r);",
+        "replace": "        if (!this.host._roofWindows.consumeRoomGearClick(e)) e.stopPropagation();"
+      }
+    ],
   },
   {
     id: 'dialog-picker-hide-closes-owner-988',
@@ -18571,7 +18586,13 @@ const MUTANT_DEFINITIONS = [
     id: 'properties-image-ratio-ignored',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs && node --test test/properties-transforms.test.mjs',
     because: '#931 AC4/AC8: locked image resize changes both axes atomically around the current centre.',
-    patches: [{file:'src/editors/properties/transforms.ts',find:"if (shape.kind === 'image' && ratio !== null)",replace:"if (shape.kind === 'image' && ratio !== null && Number.isNaN(ratio))"}],
+    patches: [
+      {
+        "file": "src/editors/properties/transforms.ts",
+        "find": "if (isImageBox(shape) && ratio !== null)",
+        "replace": "if (isImageBox(shape) && ratio !== null && Number.isNaN(ratio))"
+      }
+    ],
   },
   {
     id: 'properties-opening-reference-follows-nearest',
@@ -19113,7 +19134,7 @@ const decorGroup1038Cases = [
     patches:[{file:'src/editors/decor/group-selection.ts',find:'dx: box.x-shape.x*NORM_W, dy: box.y-shape.y*NORM_W, w: box.width, h: box.height',replace:'dx: box.x-shape.x*NORM_W, dy: box.y-shape.y*NORM_W, w: 0, h: box.height'}]},
   {id:'decor-group-image-alpha-preview-omitted-1038',guard:'node demo/smoke_decor_multiselect.mjs',
     because:'#1038 AC4: actual resolved SVG image elements must preview every selected alpha before Save and restore after Escape; a pure image projection test cannot prove the Properties-to-mounted-image bridge.',
-    patches:[{file:'src/houseplan-card.ts',find:'projectDecorImage({ ...sh, opacity: style.opacity }, W, H)',replace:'projectDecorImage(sh, W, H)'}]},
+    patches:[{file:'src/houseplan-card.ts',find:"      if (sh.kind === 'image') {\n        const projection = projectDecorImage({ ...sh, opacity: style.opacity }, W, H);",replace:"      if (sh.kind === 'image') {\n        const projection = projectDecorImage(sh, W, H);"}]},
   {id:'decor-group-mixed-labels-truncated-1038',guard:'node demo/smoke_decor_multiselect.mjs',
     because:'#1038 AC4: both independent mixed-value inputs must fit the actual full phrase in the existing Properties panel; only computed browser font/column width reveals clipping.',
     patches:[{file:'src/editors/properties/catalog.ts',find:"value: state, control: 'group-color', wide: true",replace:"value: state, control: 'group-color', wide: false"}]},
