@@ -572,6 +572,36 @@ function openingPrism(
   return result;
 }
 
+/** Extrude the complete door frame profile when the cut passes through its head.
+ * A continuous rail caps both jambs without overlapping or exposed joins. */
+function cutDoorFrame(
+  [before, start, end, after]: readonly [PlanPoint, PlanPoint, PlanPoint, PlanPoint],
+  lip: PlanPoint,
+  top: number,
+  member: number,
+  camera: IsoCamera,
+): IsoOpeningSurface[] {
+  const underRail = top - member;
+  const profile: IsoSpatialPoint[] = [
+    { point: before, z: 0 }, { point: start, z: 0 },
+    { point: start, z: underRail }, { point: end, z: underRail },
+    { point: end, z: 0 }, { point: after, z: 0 },
+    { point: after, z: top }, { point: before, z: top },
+  ];
+  const tangent = subtract(end, start);
+  if (tangent[0] * lip[1] - tangent[1] * lip[0] < 0) profile.reverse();
+  const outer = profile.map(({ point, z }) => ({ point: add(point, lip), z }));
+  const surface = (points: readonly IsoSpatialPoint[]) => projectedSurface('door-frame', 'light-frame', points, camera);
+  return [
+    surface(profile),
+    surface([...outer].reverse()),
+    ...profile.map((vertex, i) => {
+      const next = (i + 1) % profile.length;
+      return surface([profile[next], vertex, outer[i], outer[next]]);
+    }),
+  ];
+}
+
 /** Local #1451: real masonry below a window / above a door or passage.
  * Gates and zero-depth hosts deliberately never acquire a floating lintel. */
 export function isoOpeningMasonry(basis: IsoOpeningBasis) {
@@ -656,13 +686,19 @@ export function projectIsoOpeningStructure(
     }
   }
   if (masonry && basis.type === 'door' && basis.face.depth > 1e-9) {
-    const member = Math.min(basis.frameThickness * .6, basis.wallHeight - upper);
+    const atCut = upper === basis.wallHeight;
+    const member = atCut ? basis.frameThickness * .6
+      : Math.min(basis.frameThickness * .6, basis.wallHeight - upper);
     for (const sign of [-1,1]) {
       const faceOffset = scaled(basis.face.offset,sign);
       const lip = scaled(faceOffset, Math.min(member*.35,basis.face.depth*.1)/(basis.face.depth/2));
       const start=add(basis.axis.start,faceOffset), end=add(basis.axis.end,faceOffset);
       const before=subtract(start,scaled(basis.axis.tangent,member));
       const after=add(end,scaled(basis.axis.tangent,member));
+      if (atCut) {
+        surfaces.push(...cutDoorFrame([before, start, end, after], lip, upper, member, camera));
+        continue;
+      }
       for (const [a,b,bottom,top] of [
         [before,start,0,upper+member], [end,after,0,upper+member],
         [start,end,upper,upper+member],

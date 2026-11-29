@@ -39,6 +39,47 @@ test('a taller section preserves opening dimensions, plan anchors, poses and pro
   }
 });
 
+test('a door frame closes both jambs at and below the head cut without a lintel', () => {
+  for (const direction of [0, 37, 90]) {
+    const radians = direction * Math.PI / 180;
+    const normal = [-Math.sin(radians), Math.cos(radians)];
+    const door = opening({ type: 'door', height_cm: 200, angle: direction,
+      face: { ox: 5 * normal[0], oy: 5 * normal[1], cm: 20, side: 1 } });
+    for (const wallHeight of [120, 84, .6]) {
+      const basis = buildIsoOpeningBasis(door, wallHeight);
+      const surfaces = projectIsoOpeningStructure(basis, camera(35), true);
+      const frames = surfaces.filter(surface => surface.kind === 'door-frame');
+      assert.equal(basis.apertureTop, wallHeight);
+      assert.equal(basis.actualTop, 120);
+      assert.ok(!surfaces.some(surface => surface.kind.startsWith('opening-lintel')));
+      const caps = frames.filter(surface => surface.points.every(point => point.z === wallHeight));
+      assert.equal(caps.length, 2, 'each wall face has a continuous upper rail');
+      for (const { points } of caps) {
+        const across = points.map(({ point: [x, y] }) => x * basis.axis.tangent[0] + y * basis.axis.tangent[1]);
+        assert.ok(Math.max(...across) - Math.min(...across) > door.length, 'the rail reaches both jambs');
+      }
+      const edges = new Map();
+      const vertexKey = ({ point, z }) => [...point, z].map(value => value.toFixed(8)).join(',');
+      for (const { points } of frames) {
+        assert.ok(points.every(({ z }) => z >= 0 && z <= wallHeight));
+        for (const [i, point] of points.entries()) {
+          const a = vertexKey(point);
+          const b = vertexKey(points[(i + 1) % points.length]);
+          assert.notEqual(a, b, 'the frame has no collapsed edges');
+          const key = [a, b].sort().join('|');
+          edges.set(key, (edges.get(key) ?? 0) + 1);
+        }
+        const frameMesh = planFaceMesh([[points.map(({ point: [x, y], z }) => [x, y, z])]]);
+        assert.ok(frameMesh.getAttribute('position').count >= 3, 'every frame face triangulates');
+        frameMesh.dispose();
+      }
+      assert.ok(edges.size > 0 && [...edges.values()].every(count => count === 2), 'no open or doubled jamb joins');
+    }
+    const zeroDepth = buildIsoOpeningBasis({ ...door, face: { ox: 0, oy: 0, cm: 0, side: 1 } }, 84);
+    assert.ok(!projectIsoOpeningStructure(zeroDepth, camera(35), true).some(surface => surface.kind === 'door-frame'));
+  }
+});
+
 test('#1451 opening volumes preserve canonical inputs and all leaf poses in every quarter view',()=>{
   for(const type of ['window','door','passage','gate']) for(const angle of [0,90,27]) {
     const a=angle*Math.PI/180;
