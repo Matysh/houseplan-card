@@ -76,10 +76,51 @@ const out = await page.evaluate(async () => {
   await settle();
   const opening = c._openingsR.find((item) => item.type === 'door');
   if (!opening) return { realDoorFixtureExists: false };
-  c._editOpening(opening);
+  const menu = () => sr().querySelector('[data-hp="opening-context-menu"]');
+  const openMenu = async () => {
+    const matrix = sr().querySelector('svg.plan-svg > g').getScreenCTM();
+    const point = new DOMPoint(opening.rx, opening.ry).matrixTransform(matrix);
+    c._stageEl.dispatchEvent(new MouseEvent('contextmenu', {
+      clientX: point.x, clientY: point.y, button: 2, bubbles: true, composed: true, cancelable: true,
+    }));
+    await settle();
+  };
+  const storedOpening = () => c._curSpaceCfg.openings.find(row => row.id === opening.id);
+  await openMenu();
+  const doorMenuOrder = [...(menu()?.querySelectorAll('[role="menuitem"]') ?? [])]
+    .map(item => item.dataset.action).join(',');
+  const initial = structuredClone(storedOpening());
+  menu()?.querySelector('[data-action="opening-swap-hinges"]')?.click();
+  await settle();
+  const withHinges = { ...storedOpening() };
+  const hingeWasReversed = withHinges.flip_h === true && !c._openingDialog;
+  delete withHinges.flip_h;
+  const hingeKeepsOtherFields = JSON.stringify(withHinges) === JSON.stringify(initial);
+  await c._editorRuntime._whenLiveEditorSettled();
+  await settle();
+  const canonicalWithHinges = { ...storedOpening() };
+  const undo = sr().querySelector('[data-action="geometry-undo"]:not([disabled])');
+  undo?.click();
+  await settle();
+  // The first write upgrades the deliberately legacy wall fixture. Undo reverts
+  // the orientation while preserving the canonical opening and its host.
+  const restored = storedOpening();
+  const hingeUndoWorks = !!undo && !restored.flip_h && restored.id === initial.id
+    && JSON.stringify(restored.host) === JSON.stringify(canonicalWithHinges.host)
+    && restored.length === initial.length && restored.type === initial.type;
+  const redo = sr().querySelector('[data-action="geometry-redo"]:not([disabled])');
+  redo?.click();
+  await c._editorRuntime._whenLiveEditorSettled();
+  await settle();
+  const hingeRedoWorks = !!redo && JSON.stringify(storedOpening()) === JSON.stringify(canonicalWithHinges);
+  await openMenu();
+  menu()?.querySelector('[data-action="opening-settings"]')?.click();
   await settle();
 
   const result = {
+    menuOpeningOrder: doorMenuOrder === 'opening-settings,opening-swap-hinges,opening-change-side,opening-delete',
+    hingeWasReversed, hingeKeepsOtherFields, hingeUndoWorks, hingeRedoWorks,
+    menuOpensExistingDialog: c._openingDialog?.id === opening.id,
     realDoorFixtureExists: true,
     bothPickersShown: shownPickers() === 2,
     panelsInitiallyClosed: !panel('contact') && !panel('lock'),
