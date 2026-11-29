@@ -398,7 +398,10 @@ export class Plan3dWorld {
     context.setTransform(canvas.width / w, 0, 0, canvas.height / h, -x * canvas.width / w, -y * canvas.height / h);
     context.clip(clip, 'evenodd');
     for(const sh of modelShadows){
-      context.save();context.translate(sh.x,sh.y);context.rotate(sh.angle);
+      context.save();
+      context.translate(sh.x, sh.y);
+      context.rotate(sh.angle);
+      context.scale(sh.flip_h ? -1 : 1, sh.flip_v ? -1 : 1);
       const paint=(mask:HTMLCanvasElement,blurCm:number,alpha:number)=>{
         context.filter=`blur(${Math.max(.75,blurCm*sh.unit*density)}px)`;context.globalAlpha=alpha;
         context.drawImage(mask,-sh.w/2,-sh.h/2,sh.w,sh.h);

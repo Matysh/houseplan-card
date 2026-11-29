@@ -11390,7 +11390,7 @@ export class HouseplanCard extends LitElement {
     );
     const onlyIds = Array.isArray(onlyId) ? new Set(onlyId) : null;
     let decorShapes = this._decorList.flatMap(record => {
-      if (paint !== 'all' && record.kind === 'model3d') return [];
+      if (paint !== 'all' && record.kind === 'model3d' && modelStatus(this, record.id) === 'visible') return [];
       const cabinet = record.kind === 'furniture' && record.tv_cabinet_id
         ? tvCabinet(this._decorList, record) : undefined;
       const owner = cabinet ?? record;
@@ -14161,8 +14161,9 @@ export class HouseplanCard extends LitElement {
       const floorInk = (neutral: boolean): import('./plan-3d-world').Plan3dFloorInk | undefined => {
         const bounds = content.all, decor = this._decorList;
         const volumeCatalog = useFurnitureVolume && !disp.hideDecor && decor.some(shape => shape.kind === 'furniture');
-        const strokes = !disp.hideDecor && decor.some(shape => shape.kind !== 'model3d'
-          && (shape.kind !== 'furniture' || !useFurnitureVolume || !furnitureParts(shape.symbol)));
+        const strokes = !disp.hideDecor && decor.some(shape => shape.kind === 'model3d'
+          ? modelStatus(this, shape.id) !== 'visible'
+          : shape.kind !== 'furniture' || !useFurnitureVolume || !furnitureParts(shape.symbol));
         const zeroWalls = this._zeroWalls();
         const stairs = this._curSpaceCfg?.stairs;
         if (!strokes && !zeroWalls.lines.length && !stairs?.length) return;
@@ -14171,7 +14172,7 @@ export class HouseplanCard extends LitElement {
         // The resolver creates fresh arrays on every call, including a no-op
         // redraw. Key the captured ink by value so a frame-settle update
         // cannot repeatedly cancel the same in-flight decode.
-        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, this._cellCm, decor, disp.hideDecor,
+        const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, this._cellCm, decor, disp.hideDecor, modelRevision(this),
           useFurnitureVolume, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
