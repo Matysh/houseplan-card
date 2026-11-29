@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30769,
+  "revision": 30770,
   "nextTicket": 816,
   "nextFence": 816,
   "tasks": {
@@ -7332,20 +7332,6 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
-      }
-    },
-    "release-return-finish:ee1ce24f-5821-40a3-8fee-4a2c346b254b:finish:1:admit": {
-      "digest": "c5adfa67d5d5b1d4051f8868749f2047d6b253bc81ae605e2e8128513d78e10c",
-      "issue": 1636,
-      "message": {
-        "kind": "admitted",
-        "issue": 1636,
-        "at": 1795986585197,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
-        "phase": "sync"
       }
     }
   },
