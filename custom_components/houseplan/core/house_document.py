@@ -16,9 +16,9 @@ import voluptuous as vol
 from .backup_archive import image_refs, strict_json
 from .constants import DEFAULT_CONFIG, MAX_EXPORT_BYTES
 from .furniture_workstation import (
-    required_workstation_api,
     remap_workstation_items,
     repair_workstations,
+    required_workstation_api,
 )
 from .import_export import (
     FORMAT,
