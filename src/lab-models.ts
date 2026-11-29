@@ -1,5 +1,6 @@
 /** Lazy GLB decoding, previews and placement controls. */
 import {html, nothing} from 'lit';
+import { ref } from 'lit/directives/ref.js';
 import {LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, type BufferGeometry, MeshBasicMaterial, Color, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -12,7 +13,7 @@ import {dialogPresence} from './dialog-presence';
 import { captureWriteAuthority } from './config-write-context';
 import { langOf } from './i18n';
 import type { DecorModel3d } from './editors/decor/types';
-import { loadModelAsset, modelSize, modelStatus, readModelAssets, rememberModelAsset, MAX_MODEL_BYTES,
+import { loadModelAsset, loadModelThumbnail, ownModelAsset, modelSize, modelStatus, readModelAssets, rememberModelAsset, MAX_MODEL_BYTES,
   type LoadedModelAsset, type ModelAssetRow } from './model-assets';
 
 export type LabModelFloorShadow={x:number;y:number;w:number;h:number;angle:number;elevation:number;unit:number;flip_h:boolean;flip_v:boolean;mask:HTMLCanvasElement;contact:HTMLCanvasElement};
@@ -47,7 +48,7 @@ function topViewEdges(model:Object3D){
 }
 // Render the actual GLB once, including its materials/textures. Reopening the
 // catalog only displays cached images, without keeping another WebGL context.
-function renderModelPreviews(asset: LoadedModelAsset) {
+function renderModelPreviews(asset: LoadedModelAsset, thumbnailOnly: boolean) {
   const renderer=new WebGLRenderer({alpha:true,antialias:true});
   try{
     renderer.setClearColor(0,0);
@@ -70,6 +71,7 @@ function renderModelPreviews(asset: LoadedModelAsset) {
       renderer.setSize(240,200,false);
       renderer.render(scene,camera);
       asset.preview=renderer.domElement.toDataURL('image/png');
+      if (thumbnailOnly) return;
       // Exact X/Z footprint, without catalog padding or perspective. Image +Y
       // points along world +Z, matching decor coordinates and its rotation.
       const top=new OrthographicCamera(-asset.size[0]/2,asset.size[0]/2,asset.size[2]/2,-asset.size[2]/2,radius*.01,radius*10);
@@ -223,7 +225,7 @@ async function batchModelGeometry({ scene, parser }: GLTF): Promise<number> {
   return packets;
 }
 
-export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer): Promise<LoadedModelAsset> {
+export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer, thumbnailOnly = false): Promise<LoadedModelAsset> {
   const loaderBytes = modelLoaderBytes(bytes);
   const manager = new LoadingManager();
   // GLTFLoader makes object URLs for the buffer-view PNGs/JPEGs. It never gets
@@ -238,7 +240,7 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
   const { scene } = gltf;
   scene.updateMatrixWorld(true);
   const asset: LoadedModelAsset = { record, scene, size: modelSize(record), min: record.model.min };
-  try { renderModelPreviews(asset); } catch { /* Bounds remain available when the preview context is unavailable. */ }
+  try { renderModelPreviews(asset, thumbnailOnly); } catch { /* Bounds remain available when the preview context is unavailable. */ }
   return asset;
 }
 
@@ -290,10 +292,15 @@ const strings = (host: any) => {
 interface EditorState {
   authority: object;
   open: boolean;
+  space?: string;
   busy: boolean;
   selected: string;
   assets: ModelAssetRow[];
-  art: Map<string, LoadedModelAsset>;
+  art: Map<string, string>;
+  visible: Map<Element, ModelAssetRow>;
+  observer?: IntersectionObserver;
+  previewQueue: Map<string, ModelAssetRow>;
+  previewing: Set<string>;
   error: string;
   total: number;
   count: number;
@@ -305,7 +312,8 @@ function editor(host: any): EditorState {
   const authority = host.planHost.authorityKey;
   let state = editors.get(host);
   if (!state || state.authority !== authority) {
-    state = { authority, open: false, busy: false, selected: '', assets: [], art: new Map(),
+    state?.observer?.disconnect();
+    state = { authority, open: false, busy: false, selected: '', assets: [], art: new Map(), visible: new Map(), previewQueue: new Map(), previewing: new Set(),
       error: '', total: 0, count: 0, size: { w: 0, d: 0, h: 0 } };
     editors.set(host, state);
   }
@@ -324,19 +332,47 @@ export function openLabModelProperties(runtime: any, shape: DecorModel3d) {
   ensureSettingsDialogStyles(host);
   host.requestUpdate();
 }
-async function preview(host: any, state: EditorState, row: ModelAssetRow, live: () => boolean) {
-  try {
-    const asset = await loadModelAsset(host, row);
-    if (live()) { state.art.set(row.asset_id, asset); host.requestUpdate(); }
-  } catch { /* Missing files stay in the list until removed by the editor. */ }
+function queuePreview(host: any, state: EditorState, row: ModelAssetRow): void {
+  if (!state.open || state.art.has(row.asset_id) || state.previewing.has(row.asset_id)) return;
+  state.previewQueue.set(row.asset_id, row);
+  if (state.previewing.size >= 2) return;
+  const next = state.previewQueue.values().next().value;
+  if (!next) return;
+  state.previewQueue.delete(next.asset_id);
+  state.previewing.add(next.asset_id);
+  const live = captureWriteAuthority(host);
+  void loadModelThumbnail(host, next).then(src => {
+    if (src && live() && state.open) { state.art.set(next.asset_id, src); host.requestUpdate(); }
+  }).catch(() => {}).finally(() => {
+    state.previewing.delete(next.asset_id);
+    const queued = state.previewQueue.values().next().value;
+    if (queued && live()) queuePreview(host, state, queued);
+  });
 }
+
+function observePreview(host: any, state: EditorState, row: ModelAssetRow, element?: Element) {
+  if (!element || state.art.has(row.asset_id) || !state.open) return;
+  state.observer ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const candidate = state.visible.get(entry.target);
+      state.observer?.unobserve(entry.target);
+      state.visible.delete(entry.target);
+      if (candidate) queuePreview(host, state, candidate);
+    }
+  });
+  state.visible.set(element, row);
+  state.observer.observe(element);
+}
+
 export function renderLabModelButton(runtime: any) {
   const host = runtime.host, label = strings(host);
-  if (host._haModelAssetsApi !== 1 || !host.planHost.capabilities.decorAssets) return nothing;
+  if (!host._canEdit || host._haModelAssetsApi !== 1 || !host.planHost.capabilities.decorAssets) return nothing;
   const open = async () => {
     const state = editor(host), live = captureWriteAuthority(host);
     ensureSettingsDialogStyles(host);
     state.open = true;
+    state.space = host._space;
     state.busy = true;
     state.error = '';
     host.requestUpdate();
@@ -352,24 +388,33 @@ export function renderLabModelButton(runtime: any) {
       if (state.assets.length && !state.assets.some(row => row.asset_id === state.selected)) select(state, state.assets[0]);
       state.busy = false;
       host.requestUpdate();
-      for (const row of state.assets) {
-        if (!live() || !state.open) return;
-        if (!state.art.has(row.asset_id)) await preview(host, state, row, () => live() && state.open);
-      }
     } catch {
       if (live()) state.error = label('error');
     } finally {
       if (live()) { state.busy = false; host.requestUpdate(); }
     }
   };
-  return html`<button class="btn dtool" data-hp="tool" data-tool="model3d" @click=${open}>
+  return html`<button class="btn dtool" data-hp="tool" data-tool="model3d" data-editor-palette="model3d" @click=${open}>
     <ha-icon icon="mdi:cube-outline"></ha-icon><span class="ml">${label('title')}</span></button>`;
 }
 
 export function renderLabModels(runtime: any) {
   const host = runtime.host, state = editor(host), label = strings(host);
-  const dialog = state.dialog?.space === host._space ? state.dialog?.draft : undefined;
-  const close = () => { state.open = false; host.requestUpdate(); };
+  if (state.open && (state.space !== host._space || host._mode !== 'decor' || !host._canEdit)) {
+    state.open = false;
+    state.observer?.disconnect();
+    state.visible.clear();
+    state.previewQueue.clear();
+  }
+  const dialog = state.dialog?.space === host._space && host._canEdit && host._mode === 'decor'
+    ? state.dialog?.draft : undefined;
+  const close = () => {
+    state.open = false;
+    state.observer?.disconnect();
+    state.visible.clear();
+    state.previewQueue.clear();
+    host.requestUpdate();
+  };
   const closeProperties = () => { state.dialog = undefined; host.requestUpdate(); };
   const input = (name: Label, value: number, change: (n: number) => void, min = .001, help?: Label) =>
     html`<div class="hpf-field"><label class="hpf-label">${label(name)}${help ?
@@ -412,7 +457,7 @@ export function renderLabModels(runtime: any) {
         if (!data.reused) { state.count++; state.total += row.bytes; }
         select(state, row);
       }
-      await preview(host, state, row, live);
+      if (!replace) queuePreview(host, state, row);
     } catch (error) {
       if (live()) state.error = error instanceof Error ? error.message : label('error');
     } finally {
@@ -452,14 +497,27 @@ export function renderLabModels(runtime: any) {
     runtime._recordGeometry(label('changed'), before);
     runtime._saveConfig();
   };
-  const place = () => {
+  const place = async () => {
     const row = state.assets.find(asset => asset.asset_id === state.selected);
     if (!row || !host._canEdit || !valid([state.size.w, state.size.d, state.size.h])) return;
-    host._decorImagePalette = { asset_id: row.asset_id, name: row.name, width: 0, height: 0, bytes: row.bytes,
-      mime: 'image/png', url: state.art.get(row.asset_id)?.topView ?? thumbnail,
-      modelPlacement: { widthCm: state.size.w, depthCm: state.size.d, heightCm: state.size.h } };
-    host._decorTool = 'image';
-    close();
+    const live = captureWriteAuthority(host), space = host._space;
+    const { w, d, h } = state.size;
+    state.busy = true;
+    host.requestUpdate();
+    try {
+      const asset = await loadModelAsset(host, row).catch(() => null);
+      if (!live() || !state.open || host._space !== space || host._mode !== 'decor') return;
+      host._decorImagePalette = { asset_id: row.asset_id, name: row.name, width: 0, height: 0, bytes: row.bytes,
+        mime: 'image/png', url: asset?.topView ?? thumbnail,
+        modelPlacement: { widthCm: w, depthCm: d, heightCm: h } };
+      host._decorTool = 'image';
+      close();
+    } catch {
+      if (live() && state.open) state.error = label('missing');
+    } finally {
+      state.busy = false;
+      if (live()) host.requestUpdate();
+    }
   };
   const uploadControl = (replace: boolean) => html`<label class="btn imageupload"><ha-icon icon="mdi:upload"></ha-icon>
     ${label(state.busy ? 'loading' : replace ? 'replace' : 'upload')}
@@ -479,7 +537,8 @@ export function renderLabModels(runtime: any) {
             <button class="btn" aria-pressed=${state.selected === row.asset_id}
               style="flex:1;justify-content:flex-start;text-align:left;min-height:96px;gap:14px"
               @click=${() => { select(state, row); host.requestUpdate(); }}>
-              <img src=${state.art.get(row.asset_id)?.preview ?? thumbnail} alt="" width="96" height="80"
+              <img src=${state.art.get(row.asset_id) ?? thumbnail} alt="" width="96" height="80"
+                ${ref(element => observePreview(host, state, row, element))}
                 style="display:block;flex:0 0 96px;object-fit:contain;background:var(--secondary-background-color,#f5f5f5)"/>
               <span style="display:grid;gap:4px"><strong>${row.name}</strong>
               <small>${[w, d, h].map(v => (v * 100).toFixed(0)).join(' × ')} cm ·
@@ -525,12 +584,22 @@ export class LabModelWorld{
   readonly group = new Group();
   private key = '';
   shadows:LabModelFloorShadow[]=[];
+  private assetOwners: (() => void)[] = [];
   get shadowKey(){return this.key;}
   constructor(private changed?:()=>void, private litMaterial?:(params:any)=>MeshBasicMaterial){}
   present(shapes: readonly DecorModel3d[], width: number, depth: number, cellCm: number,
     assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision = 0) {
-    const key=JSON.stringify([revision,shapes,width,depth,cellCm]);if(key===this.key)return;this.key=key;this.group.traverse(o=>{if(o instanceof Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});this.group.clear();
-    const unit=GRID_PITCH/cellCm;this.shadows=[];
+    const key = JSON.stringify([revision, shapes, width, depth, cellCm]);
+    if (key === this.key) return;
+    const sources = new Set(shapes.flatMap(shape => {
+      const asset = assets.get(shape.asset_id);
+      return asset ? [asset] : [];
+    }));
+    const owners = [...sources].map(ownModelAsset);
+    this.dispose();
+    this.key = key;
+    this.assetOwners = owners;
+    const unit = GRID_PITCH / cellCm;
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
       const sx=sh.w*width/s[0],sy=sh.height_cm*unit/s[1],sz=sh.h*depth/s[2];
       if(a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
@@ -549,5 +618,19 @@ export class LabModelWorld{
         const material=(m:any)=>(this.litMaterial ?? ((params:any)=>new MeshBasicMaterial(params)))({color:m.color??new Color('white'),map:m.map??null,vertexColors:true,side:m.side,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,depthWrite:!m.transparent});o.material=Array.isArray(o.material)?o.material.map(material):material(o.material);}});
       wrapper.add(root);wrapper.rotation.y=-(sh.angle??0)*Math.PI/180;wrapper.position.set((sh.x+sh.w/2)*width,sh.elevation_cm*unit,(sh.y+sh.h/2)*depth);this.group.add(wrapper);
     }
+  }
+
+  dispose(): void {
+    this.group.traverse(object => {
+      if (object instanceof Mesh) {
+        object.geometry.dispose();
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.dispose();
+      }
+    });
+    this.group.clear();
+    this.key = '';
+    this.shadows = [];
+    for (const release of this.assetOwners) release();
+    this.assetOwners = [];
   }
 }

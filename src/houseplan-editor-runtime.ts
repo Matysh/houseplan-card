@@ -5388,7 +5388,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
         contextId,
         kind: 'palette',
         ariaLabel: this.host._t('editor.palette', { tool: this.host._t('decor.image') }),
-        launcherId: 'image',
+        launcherId: this.host._decorImagePalette?.modelPlacement ? 'model3d' : 'image',
         dismissPolicy: this.host._decorImagePalette ? 'stay-open-on-canvas' : 'outside',
         dismiss: () => {
           if (this.host._decorTool !== 'image') return;

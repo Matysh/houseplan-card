@@ -1,6 +1,6 @@
-import { planHostFrom } from './ha-plan-host';
+import { planHostOf } from './ha-plan-host';
 import type { DecorShape } from './editors/decor/types';
-import { ensureModelViews, modelTopView, modelStatus, type ModelAssetHost } from './model-assets';
+import { clearModelViews, ensureModelViews, modelTopView, modelStatus, type ModelAssetHost } from './model-assets';
 import { unsafeCSS } from 'lit';
 import { settingsActionsCss } from './styles/settings-action.styles';
 import { acquireButtonTabFocus } from './ui-button-tab-focus';
@@ -411,6 +411,7 @@ class HouseplanSpaceCard extends LitElement {
   }
 
   public disconnectedCallback(): void {
+    clearModelViews(this._modelHost);
     this._buttonTabFocusRelease?.();
     this._buttonTabFocusRelease = null;
     window.removeEventListener(PLAN_ROTATION_EVENT, this._rotationChanged);
@@ -923,7 +924,7 @@ class HouseplanSpaceCard extends LitElement {
   private readonly _modelHost: ModelAssetHost = (() => {
     const thisCard = this;
     return {
-      get planHost() { return planHostFrom(thisCard.hass); },
+      get planHost() { return planHostOf(thisCard); },
       requestUpdate: () => this.requestUpdate(),
     };
   })();

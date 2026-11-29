@@ -1,4 +1,4 @@
-import type { Object3D } from 'three';
+import type { BufferGeometry, Material, Mesh, Object3D, Texture } from 'three';
 import { DECOR_ASSET_ID_RE, DECOR_ASSET_RESOLVE_BATCH } from './decor-assets';
 import type { DecorModel3d } from './editors/decor/types';
 import type { PlanHost } from './plan-host';
@@ -43,23 +43,87 @@ interface FloorModels {
   ready: boolean;
   statuses: Map<string, ModelStatus>;
   loaded: Map<string, LoadedModelAsset>;
+  releases: Map<string, () => void>;
   resolve: Map<string, ModelAssetRow>;
   loading: Map<string, Promise<LoadedModelAsset>>;
 }
 
 const floors = new WeakMap<ModelAssetHost, FloorModels>();
+const assetOwners = new WeakMap<LoadedModelAsset, number>();
+
+/** Decoded content is shared by the active floor and any live renderer still
+ * presenting an outgoing frame. Dispose the image and GPU resources together. */
+export function ownModelAsset(asset: LoadedModelAsset): () => void {
+  assetOwners.set(asset, (assetOwners.get(asset) ?? 0) + 1);
+  let active = true;
+  return () => {
+    if (!active) return;
+    active = false;
+    const count = (assetOwners.get(asset) ?? 1) - 1;
+    if (count) assetOwners.set(asset, count);
+    else {
+      assetOwners.delete(asset);
+      disposeModelAsset(asset);
+    }
+  };
+}
+
+export function disposeModelAsset(asset: LoadedModelAsset): void {
+  const geometries = new Set<BufferGeometry>(), materials = new Set<Material>();
+  const textures = new Set<Texture>(), bitmaps = new Set<ImageBitmap>();
+  asset.scene.traverse(object => {
+    const mesh = object as Mesh;
+    if (!mesh.isMesh) return;
+    geometries.add(mesh.geometry);
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      materials.add(material);
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value as Texture);
+    }
+  });
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
+  for (const texture of textures) {
+    if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) bitmaps.add(texture.image);
+    texture.dispose();
+  }
+  for (const bitmap of bitmaps) bitmap.close();
+  for (const canvas of [asset.shadowMask, asset.contactMask]) if (canvas) canvas.width = canvas.height = 0;
+}
+
+function retainFloorAssets(state: FloorModels, next: Map<string, LoadedModelAsset>): void {
+  for (const [id, asset] of next) if (!state.releases.has(id)) state.releases.set(id, ownModelAsset(asset));
+  for (const [id, release] of state.releases) {
+    if (next.has(id)) continue;
+    state.releases.delete(id);
+    release();
+  }
+  state.loaded = next;
+}
+
+export function clearModelViews(host: ModelAssetHost): void {
+  const state = floors.get(host);
+  if (!state) return;
+  retainFloorAssets(state, new Map());
+  floors.delete(host);
+}
+
 
 function floor(host: ModelAssetHost): FloorModels {
   const authority = host.planHost.authorityKey;
   let state = floors.get(host);
   if (!state || state.authority !== authority) {
+    if (state) retainFloorAssets(state, new Map());
     state = {
       authority, revision: (state?.revision ?? 0) + 1, key: '', sequence: 0,
-      ready: true, statuses: new Map(), loaded: new Map(), resolve: new Map(), loading: new Map(),
+      ready: true, statuses: new Map(), loaded: new Map(), releases: new Map(), resolve: new Map(), loading: new Map(),
     };
     floors.set(host, state);
   }
   return state;
+}
+
+function ownsFloor(host: ModelAssetHost, state: FloorModels): boolean {
+  return floors.get(host) === state && state.authority === host.planHost.authorityKey;
 }
 
 function extent(value: unknown): value is Extent {
@@ -160,7 +224,7 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promis
   const request = (async () => {
     const bytes = await fetchAsset(host, row);
     const { decodeModelAsset } = await import('./lab-models');
-    if (state !== floor(host)) throw Error('context-changed');
+    if (!ownsFloor(host, state)) throw Error('context-changed');
     return decodeModelAsset(row, bytes);
   })();
   state.loading.set(row.asset_id, request);
@@ -168,6 +232,18 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promis
     if (state.loading.get(row.asset_id) === request) state.loading.delete(row.asset_id);
   }).catch(() => {});
   return request;
+}
+
+export async function loadModelThumbnail(host: ModelAssetHost, row: ModelAssetRow): Promise<string | undefined> {
+  const state = floor(host);
+  const live = state.loaded.get(row.asset_id);
+  if (live) return live.preview;
+  const bytes = await fetchAsset(host, row);
+  const { decodeModelAsset } = await import('./lab-models');
+  if (!ownsFloor(host, state)) return undefined;
+  const asset = await decodeModelAsset(row, bytes, true);
+  try { return ownsFloor(host, state) ? asset.preview : undefined; }
+  finally { disposeModelAsset(asset); }
 }
 
 export function modelBudget(
@@ -204,8 +280,12 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
   state.statuses = new Map(shapes.map(shape => [shape.id, 'pending']));
   state.ready = !shapes.length;
   const sequence = ++state.sequence;
-  const live = () => state === floor(host) && sequence === state.sequence;
-  if (!shapes.length) return;
+  const live = () => ownsFloor(host, state) && sequence === state.sequence;
+  if (!shapes.length) {
+    retainFloorAssets(state, new Map());
+    state.revision++;
+    return;
+  }
   void (async () => {
     try {
       const ids = [...new Set(shapes.map(shape => shape.asset_id))].filter(id => !state.resolve.has(id));
@@ -231,9 +311,14 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
       }
       if (!live()) return;
       state.statuses = decisions;
-      for (const [id, asset] of pending) if (asset) state.loaded.set(id, asset);
+      const complete = new Map<string, LoadedModelAsset>();
+      for (const [id, asset] of pending) if (asset) complete.set(id, asset);
+      retainFloorAssets(state, complete);
     } catch {
-      if (live()) state.statuses = new Map(shapes.map(shape => [shape.id, 'missing']));
+      if (live()) {
+        state.statuses = new Map(shapes.map(shape => [shape.id, 'missing']));
+        retainFloorAssets(state, new Map());
+      }
     } finally {
       if (live()) {
         state.ready = true;
