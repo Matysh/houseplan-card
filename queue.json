@@ -1,304 +1,31 @@
 {
   "schema": 1,
-  "revision": 30870,
+  "revision": 30871,
   "nextTicket": 817,
   "nextFence": 817,
   "tasks": {
     "934": {
       "issue": 934,
+      "branch": "codex/ui-lab-r2-product",
       "track": "ask",
       "layer": "product",
-      "branch": "codex/ui-lab-r2-product",
-      "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 816,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1795994977674,
-      "reviewEntry": 1,
-      "patchId": "04835de5ceca68c7af56926604d5abb905750366",
-      "changedFiles": [
-        "custom_components/houseplan/core/backup_archive.py",
-        "custom_components/houseplan/core/backup_files.py",
-        "custom_components/houseplan/core/content_commands.py",
-        "custom_components/houseplan/core/content_index.py",
-        "custom_components/houseplan/core/decor_assets.py",
-        "custom_components/houseplan/core/file_uploads.py",
-        "custom_components/houseplan/core/house_archive.py",
-        "custom_components/houseplan/core/house_document.py",
-        "custom_components/houseplan/core/house_files.py",
-        "custom_components/houseplan/core/import_export.py",
-        "custom_components/houseplan/core/model_asset_features.py",
-        "custom_components/houseplan/core/model_assets.py",
-        "custom_components/houseplan/core/plan_commands.py",
-        "custom_components/houseplan/core/roof_windows.py",
-        "custom_components/houseplan/core/scene_heights.py",
-        "custom_components/houseplan/core/validation.py",
-        "custom_components/houseplan/http_api.py",
-        "custom_components/houseplan/websocket_api.py",
-        "demo/helpers/icon-sources.mjs",
-        "demo/helpers/model-glb-fixture.mjs",
-        "demo/smoke_iso_raster_parity.mjs",
-        "demo/smoke_iso_sun.mjs",
-        "demo/smoke_model_asset_editor.mjs",
-        "demo/smoke_opening_entity_search.mjs",
-        "demo/smoke_plan_3d_gpu.mjs",
-        "demo/smoke_roof_windows.mjs",
-        "demo/smoke_scene_heights.mjs",
-        "demo/smoke_webgl_door_lintel.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/SUN.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/release-ledger/v2.0.0/1627.json",
-        "docs/release-ledger/v2.0.0/1629.json",
-        "docs/release-ledger/v2.0.0/1631.json",
-        "docs/release-ledger/v2.0.0/1635.json",
-        "docs/release-ledger/v2.0.0/934.json",
-        "process-next/lib/source-dependencies.mjs",
-        "process-next/lib/task-selection.mjs",
-        "process-next/test/demo-icons.test.mjs",
-        "process-next/test/task-selection.test.mjs",
-        "scripts/config-compatibility-inventory.json",
-        "scripts/config-schema.json",
-        "scripts/mutation-registry.mjs",
-        "scripts/sh3d-convert/geometry-runtime.generated.mjs",
-        "src/align-grid.ts",
-        "src/card-runtime.ts",
-        "src/decor-assets.ts",
-        "src/decor-history-restore.ts",
-        "src/decor-image-editor.ts",
-        "src/device-contact-card.ts",
-        "src/editor-context-menu.ts",
-        "src/editors/decor/group-edit.ts",
-        "src/editors/decor/selection.ts",
-        "src/editors/decor/types.ts",
-        "src/editors/properties/catalog.ts",
-        "src/editors/properties/editor.ts",
-        "src/editors/properties/patch.ts",
-        "src/editors/properties/strings.ts",
-        "src/editors/properties/surface.ts",
-        "src/editors/properties/transforms.ts",
-        "src/editors/scene-height-input.ts",
-        "src/editors/space-delete.ts",
-        "src/editors/space-dialog-draft.ts",
-        "src/editors/space-form-state.ts",
-        "src/editors/space-form.ts",
-        "src/floor-geometry-frame.ts",
-        "src/furniture-height.ts",
-        "src/geometry-history-state.ts",
-        "src/graph-optimize-report.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/hp-help.ts",
-        "src/i18n/de.json",
-        "src/i18n/en.json",
-        "src/i18n/fr.json",
-        "src/i18n/ru.json",
-        "src/i18n/settings/de.json",
-        "src/i18n/settings/en.json",
-        "src/i18n/settings/fr.json",
-        "src/i18n/settings/ru.json",
-        "src/iso-openings.ts",
-        "src/iso-projection.ts",
-        "src/iso-scene-geometry.ts",
-        "src/iso-sun.ts",
-        "src/lab-models.ts",
-        "src/led-strip-runtime.ts",
-        "src/marker-height.ts",
-        "src/model-assets.ts",
-        "src/opening-context-menu.ts",
-        "src/opening-dialog-model.ts",
-        "src/opening-features.ts",
-        "src/plan-3d-host.ts",
-        "src/plan-3d-light-field.ts",
-        "src/plan-3d-markers.ts",
-        "src/plan-3d-physical-shadows.ts",
-        "src/plan-3d-runtime.ts",
-        "src/plan-3d-transparency.ts",
-        "src/plan-3d-viewport.ts",
-        "src/plan-3d-wall-shell.ts",
-        "src/plan-3d-world.ts",
-        "src/plan-optimize-write.ts",
-        "src/roof-window-geometry.ts",
-        "src/roof-window-world.ts",
-        "src/roof-windows.ts",
-        "src/space-card.ts",
-        "src/space-dialog.ts",
-        "src/space-render.ts",
-        "src/styles/plan.styles.ts",
-        "src/types.ts",
-        "src/version-recovery-card.ts",
-        "test/decor-history-restore.test.mjs",
-        "test/furniture-transform-contract.test.mjs",
-        "test/i18n-dead-keys.test.mjs",
-        "test/i18n.test.mjs",
-        "test/iso-opening-masonry.test.mjs",
-        "test/iso-opening-refinement.test.mjs",
-        "test/iso-openings.test.mjs",
-        "test/iso-scene-render.test.mjs",
-        "test/iso-stage6.test.mjs",
-        "test/isometric-contract.test.mjs",
-        "test/model-assets.test.mjs",
-        "test/mutation-browser-offload.test.mjs",
-        "test/opening-features.test.mjs",
-        "test/plan-3d-transparency.test.mjs",
-        "test/scene-heights.test.mjs",
-        "tests_backend/test_model_assets.py",
-        "tests_backend/test_roof_windows.py",
-        "tests_backend/test_scene_heights.py"
-      ],
-      "s6": {
-        "id": "20261129T231136279-ac2ac885",
-        "requestId": "s6:934:d985c2d7ee2f692a59837190f810bf41",
-        "runId": 46321727887,
-        "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-        "status": "passed",
-        "finishedAt": "2026-11-29T23:28:58.780Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46321727887",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
+      "mergedSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
+      "mergedAt": 1795995483148,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": true,
       "reviewRequest": "review:934:1:04835de5ceca68c7af56926604d5abb905750366:d261b33ab027344f85f5130b2cdc56d2dbecf629",
-      "reviewMaterial": {
-        "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-        "expectedBase": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
-        "patchId": "04835de5ceca68c7af56926604d5abb905750366"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:934:1:04835de5ceca68c7af56926604d5abb905750366:d261b33ab027344f85f5130b2cdc56d2dbecf629",
-        "eventId": "github:46323633249:1:tick:0:review-retry",
-        "at": 1795995023391,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 934,
-        "requestId": "review:934:1:04835de5ceca68c7af56926604d5abb905750366:d261b33ab027344f85f5130b2cdc56d2dbecf629",
-        "kind": "code",
-        "base": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
-        "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-        "patchId": "04835de5ceca68c7af56926604d5abb905750366",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 934,
-            "url": "https://github.com/Matysh/houseplan-card/issues/934",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Владелец поручил перенести весь зафиксированный UI Lab R2 и уточнил, что в актуальном продукте есть 2D и WebGL 3D. Совмещаем R2 с текущими правилами прав записи, истории геометрии, миграции и архива. Прототип R2 — источник визуального замысла и жестов. Серверный контракт и работа с осиротевшими окнами проверяются на продуктовой реализации.\n\n### Исправления по предыдущему ревью\n\nШтатная копия создаётся без комнат и без мансардных окон. Архив с комнатами сохраняет связи с перенумерацией, а корректная запись без хозяина остаётся с предупреждением. В 3D стекло и планки исключены из маски выбора, AC4 проверяет нажатие под ними. Описали состояния связи при изменении геометрии и единицы масштаба.\n\n---"
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Мансардное окно сделано отдельной коллекцией `roof_windows`. В стеновые проёмы, вырезы стен, свет и тени оно не попадает. Серверная проверка устроена по принятой в коде схеме: строго проверяются только новые и изменённые записи, а ранее сохранённые окна переживают правку комнаты. Цепочка импорта, архива и копирования согласована с ТЗ. Штатная копия окна не переносит. Импорт одного пространства и всего дома перенумеровывает ID и `room_id`, а окно без комнаты сохраняется с предупреждением. В плане и в 3D стекло не перехватывает выбор: CSS `pointer-events:none` в 2D и `occludes:false` в обоих проходах 3D. Блокеров не нашёл, работу можно принимать.\n\nБез доказательства остались три места, владельцу стоит знать о них при приёмке:\n1) Браузерный сценарий не проверяет живое нажатие на устройство под стеклом: в фикстуре `markers: []`, а в 3D проверяется только флаг `occludes === false`. План автотестов ТЗ такую проверку прямо требует.\n2) Статическая `houseplan-space-card` мансардные окна вообще не рисует.\n3) В 3D стекло не входит в существующее BSP-разбиение прозрачных поверхностей. Вместо этого у него фиксированный `renderOrder = 500`.",
-          "understanding": "Проблема. Стеновой проём (`OpeningCfg` с `host`) не может описать окно в крыше. Если снять с него привязку к стене, сломаются инварианты вырезов и классификация света. В ТЗ вводится отдельный свободный объект. Он привязан к комнате, имеет два размера и угол, сохраняется вместе с пространством и рисуется в 2D и WebGL 3D.\n\nКак устроено после изменения:\n- Данные. Это `space.roof_windows[]` с полями `id`, `room_id`, `x`, `y`, `width`, `height` (в единицах холста 0..1, одна изотропная единица по обеим осям), `angle` в диапазоне [0,360), `appearance` из множества glass/outline и `light: false`. Схема лежит в `validation.py` (`_ROOF_WINDOW_SCHEMA`). ID входит в общее пространство уникальности `_space_geometry_invariants`.\n- Сервер (`core/roof_windows.py`). `preserve_missing_roof_windows` возвращает коллекцию, если старый писатель её не прислал. Новый клиент при удалении последнего окна шлёт явный `[]`. `validate_roof_window_edits` проверяет только изменённые строки: размер 30–300 см, вписывание повёрнутого прямоугольника в `poly` комнаты (с отдельной проверкой вогнутых выемок) и отсутствие положительного пересечения с телами стен, перегородок и колонн (касание допустимо). Обе функции вызываются в `config/set` и `plan/optimize`.\n- Клиент (`src/roof-windows.ts`). Инструмент `skylight` и предпросмотр при наведении. Размещение размером 78 × 118 см. Перенос, ресайз и поворот ручками, Shift даёт шаг 15°. Поля ширины, длины и угла в панели. Delete, Esc, Undo/Redo через `_recordGeometry`. Вписывание считается через polyclip по внутреннему контуру комнаты за вычетом тел стен. Жест сбрасывается при смене пространства, поворота вида, ключа прав или ревизии авторитета, а также если окно исчезло из конфигурации.\n- Окно без комнаты рисуется оранжевым только в редакторе плана, в панели показывается `roof.orphan`. В режиме просмотра и в 3D такие окна скрыты.\n- История. `roof_windows` хранится в снимке, восстанавливается в `_restoreGeometryStateInConfig` и в нефизическом лейне `restoreNonPhysicalHistory`. Перед восстановлением `canRestoreHistory` проверяет, что изменённые окна впишутся как новое размещение.\n- 2D-просмотр. HTML-слой `.roof-glazing-layer` с `pointer-events:none` и backdrop-blur, общий с камерой при панорамировании.\n- 3D (`roof-window-world.ts`). Плоскость стекла 18% `#58a9d6` и две планки-бокса. Подъём на `gridVisualUnits(8)` над `wallHeight`. Ширина планки `gridVisualUnits(3)`. На всех мешах стоит `plan3dPick.occludes=false`. Окна не передаются в `light.set` и в `shadows.setGeometry`.\n- Импорт и экспорт. Окна попадают в plan-only проекцию. `build_space_merge` и `house_document.build_merge` перенумеровывают ID (префикс `skylight`) и `room_id`. Неразрешённый `room_id` сохраняется: в отчёт идёт `preservedUnresolved`, в предупреждения — `orphan_roof_window` (клиент его отображает). `src/space-copy.ts` окна не копирует.\n\nПути, которые я разобрал: `plan_commands.py` (config/set, optimize, порядок вызовов preserve и validate), `roof_windows.py` целиком, схема в `validation.py`, `import_export.py` и `house_document.py` в части окон, `src/roof-windows.ts` и `roof-window-geometry.ts` целиком, `roof-window-world.ts`, `decor-history-restore.ts`, `_applyGeometryState` и `_restoreGeometryStateInConfig`, проходы выбора и маски маркеров в `plan-3d-viewport.ts`, состав геометрии теней в `plan-3d-world.ts`, `space-copy.ts`, `graph_write.prepare_graph_candidate`, стили слоя, а также тесты `tests_backend/test_roof_windows.py` и `demo/smoke_roof_windows.mjs`. Остальную часть общего diff R2 (GLB, высоты, солнце, меню проёмов) я смотрел только там, где она пересекается с окнами.",
-          "analysis": [
-            {
-              "topic": "Модель данных и граница со стеновыми проёмами",
-              "assessment": "Решение правильное, его стоит сохранить. Окна живут в отдельной коллекции и не попадают в `openings`, в инварианты хоста и в классификацию света. Явный `[]` при удалении и восстановление пропущенного ключа на сервере хорошо разделяют «новый клиент удалил всё» и «старый клиент не знает поле». Отсутствие ключа у старых планов сохраняется: пустой список не создаётся, пока окно не было добавлено и удалено.",
-              "evidence": "`validation.py` `_ROOF_WINDOW_SCHEMA`, `SPACE_SCHEMA` `roof_windows`; `roof_windows.py:130-141`; `roof-windows.ts:206-218` (комментарий про явный пустой список); `decor-history-restore.ts:64-66`; тест `test_shared_cas_writes_persist_skylight_and_keep_older_writes` (pop ключа старым писателем, затем `[]`)."
-            },
-            {
-              "topic": "Серверная проверка только изменённых записей",
-              "assessment": "Подход совпадает с ТЗ и с принятой в коде delta validation. Неизменённое окно после удаления, разделения или сужения комнаты не мешает записи, а изменённое обязано вписаться. Проверка вогнутой выемки через отсечение рёбер комнаты внутренностью прямоугольника — простой и корректный приём, который ловит перемычку при всех четырёх углах внутри. Пересечение со стенами считается по SAT с допуском на касание, тела стен строятся без продления за торцы, круглая колонна — 96-угольник, как на клиенте. Единицы согласованы: сервер `scale = 240·cell_cm`, клиент `GRID_PITCH / cellCm` и `1000·cell/GRID_PITCH`. Это подтверждают проверки в smoke (`width*1200 ≈ 78` при cell 5).",
-              "evidence": "`roof_windows.py:43-81` (`_enters_footprint`, `lies_in`), `:89-127` (SAT, `_masonry`), `:144-171`; `test_concave_room_cannot_be_bridged...`, `test_masonry_overlap_is_refused...`, `test_unchanged_window_stays_in_storage_after_its_room_is_lost`; `demo/smoke_roof_windows.mjs:58-66`."
-            },
-            {
-              "topic": "Клиентская и серверная геометрия вписывания",
-              "assessment": "Клиент строже сервера: внутренний контур минус тела стен на клиенте против `poly` минус тела стен на сервере. Поэтому ситуации «клиент разрешил, сервер отказал» при интерактивном размещении не возникают. Но есть два разных правила. `canRestoreHistory` берёт `roomPoly`, а `visibleItems`/`valid` — `_innerRoomContour`. Импортированное или старое окно, которое сервер счёл бы корректным, клиент может показать как осиротевшее и скрыть из просмотра, если внутренний контур отличается от «poly минус кладка». На практике это редкий пограничный случай, к блокеру не отношу.",
-              "evidence": "`roof-windows.ts:76-104` (`floor` = `_innerRoomContour ?? roomPoly`), `:122-138` (`canRestoreHistory` по `roomPoly`), `:107-118` (`visibleItems`)."
-            },
-            {
-              "topic": "Жизненный цикл жеста, права и отмена",
-              "assessment": "Устроено надёжно. `currentDrag` сверяет пространство, поворот, `authorityKey`, `writeAuthorityRevision`, текущий режим и инструмент, а также то, что исходный объект ещё есть в `items`. Если пришла новая конфигурация с сервера, массив заменяется, и жест гасится без записи. Esc снимает захват указателя, последующий pointerup ничего не коммитит, smoke это проверяет. Гость (`_canEdit=false`) и киоск в редактор не попадают. Сервер дополнительно требует права записи штатным путём `config/set`.",
-              "evidence": "`roof-windows.ts:64-67`, `:229-239`, `:282-287`, `:318-329`; `demo/smoke_roof_windows.mjs:97-105`."
-            },
-            {
-              "topic": "История и осиротевшие окна",
-              "assessment": "Шаги, касающиеся только окон, идут нефизическим лейном. Перед восстановлением изменённые окна проверяются как новое размещение, поэтому Undo не отправит запись, которую сервер отвергнет. Отказ удаляет шаг с тостом `history.removed_undo`, и это проверено в smoke. Следствие: Undo удаления уже осиротевшего окна невозможно, такое окно не восстановится. Это согласуется с правилом «недопустимая новая геометрия не сохраняется», но для пользователя может быть неожиданно. Физический Undo (например, восстановление удалённой комнаты) возвращает и снимок окон из того шага без `canRestoreHistory`. Окончательно такую запись проверяет сервер.",
-              "evidence": "`houseplan-editor-runtime.ts:2542-2546`, `:2132`; `decor-history-restore.ts:48-69`; `demo/smoke_roof_windows.mjs:158-176`."
-            },
-            {
-              "topic": "Импорт, архив, копирование",
-              "assessment": "Все явные перечисления коллекций, на которые указывало ревью ТЗ, расширены: plan-only проекция, занятые ID, перенумерация с префиксом `skylight` и переносом `room_id`, пространство имён импорта, уникальность ID. Неразрешённые `room_id` заранее кладутся в `used`, поэтому новый ID случайно не «починит» ссылку. Штатная копия собирается из явного списка и окон не содержит, так что доказательство `is_saved_space_copy` не ослаблено. Сирота при импорте дома даёт предупреждение `orphan_roof_window`, клиент его показывает.",
-              "evidence": "`import_export.py:379`, `:1484`, `:1501`, `:1511`, `:1526`, `:1540-1546`; `house_document.py:52`, `:266`, `:309-314`; `houseplan-editor-runtime.ts:10210`; `space-copy.ts:100-209` (нет `roof_windows`); тесты `test_plan_only_copy_preserves_roof_geometry_and_remaps_its_owner`, `test_portable_house_rekeys_windows_on_both_floors_and_preserves_detached_owner`."
-            },
-            {
-              "topic": "Нажатие сквозь стекло и отсутствие света в 3D",
-              "assessment": "По исходникам механизм корректен. В 2D-просмотре слой и его элементы имеют `pointer-events:none`. В режиме плана без права выбора SVG-группа тоже получает `pointer-events:none`. В 3D `occludes:false` исключает меши и из идентификаторного прохода (`pickMaterial` делает id 0 невидимым), и из маски приоритета маркеров. Окна не передаются в `light.set` и в `shadows.setGeometry([...structure, openings, furniture, stairs, labModels])`, поэтому в свет и тени #1631 не попадают. Слабое место — доказательство, а не код: в smoke нет ни одного устройства под окном, а для 3D проверяется только флаг.",
-              "evidence": "`styles/plan.styles.ts:1596-1605`; `roof-windows.ts:341`; `roof-window-world.ts:20,26`; `plan-3d-viewport.ts:178-183`, `:230-232`; `plan-3d-world.ts:1084-1086`, `:1154`; `demo/smoke_roof_windows.mjs:6` (`markers: []`), `:124-128`."
-            },
-            {
-              "topic": "Порядок прозрачности в 3D",
-              "assessment": "Стекло (`depthWrite:false`, `renderOrder=500`) рисуется после всего прозрачного и не входит в BSP-разбиение `Plan3dTransparency`. Окно горизонтально и стоит выше среза стен, поэтому при виде сверху порядок почти всегда верный. Но если включены прозрачные стены и камера опущена, ближняя полупрозрачная стена окажется под стеклом. ТЗ формулирует требование как «участвует в существующем порядке прозрачных поверхностей», так что формально это отклонение. Визуально оно слабое (18% непрозрачности).",
-              "evidence": "`roof-window-world.ts:17-22`; `plan-3d-world.ts:1077-1079` (в `glass` собираются только меши с `renderOrder === 0` из `labModels`)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Добавить в `demo/smoke_roof_windows.mjs` устройство под окном и проверить настоящий клик по нему: в 2D-просмотре через `elementFromPoint` и действие маркера, в 3D через `pick()` в точке под стеклом с ожиданием id маркера, желательно также в киоске. План автотестов ТЗ этого прямо требует, а нынешняя проверка флага `occludes` не поймает регрессию, если кто-то позже поменяет политику выбора или z-index слоя. Это дешёвое дополнение к готовому сценарию.",
-            "Решить с владельцем, должна ли `houseplan-space-card` (`renderSpaceStatic`) рисовать мансардные окна. Сейчас статическая карточка показывает лестницы, проёмы и мебель, а окон в крыше на ней нет, хотя ТЗ говорит, что домочадцы видят обозначение при просмотре плана. Если «карточка» в AC4 означает именно её, нужен простой SVG-слой с `pointer-events:none`. Если речь об основной карточке, лучше явно записать это ограничение в USER-GUIDE.",
-            "Включить стекло в существующий порядок прозрачных поверхностей. Можно передавать его в `Plan3dTransparency` вместе с прочими прозрачными мешами вместо фиксированного `renderOrder = 500`. Можно и оставить как есть, но зафиксировать, что для горизонтального стекла над срезом достаточно фиксированного порядка, и снять кадр с прозрачными стенами при низкой камере. Цена первого варианта — ещё один источник в BSP-разбиении.",
-            "Свести клиентскую проверку «окно действительно» к одному правилу. Сейчас `canRestoreHistory` использует `roomPoly`, а `valid`/`visibleItems` — `_innerRoomContour`. Если правило будет одно и оно совпадёт с серверным («poly минус кладка»), исчезнет пограничный случай, когда принятое сервером импортированное окно скрыто из просмотра как осиротевшее.",
-            "`_ROOF_WINDOW_SCHEMA` запрещает лишние поля, а соседние записи (`openings`, `decor`) используют `ALLOW_EXTRA`. Когда #933 добавит, например, датчик или шторку, текущая версия при откате перестанет принимать такой план целиком. Стоит заранее разрешить лишние поля (они нигде не интерпретируются) либо описать политику совместимости в `docs/CONFIG-COMPATIBILITY.md`.",
-            "Вызов `owner()` на каждом `pointermove` прогоняет polyclip по всем комнатам. Для плана с сотнями комнат можно сначала проверять текущую комнату и отбирать кандидатов по bbox. Это необязательно, если на больших фикстурах нет видимой задержки."
-          ],
-          "boundaries": "Это S7: сборку, тесты и браузер я не запускал. Опирался на квитанцию S6, run 46321727887 со статусом `passed` («выбранные адресные проверки»). Точный состав выполненных проверок из квитанции не виден. Что именно проверяют `tests_backend/test_roof_windows.py`, `test/decor-history-restore.test.mjs` (тест #934) и `demo/smoke_roof_windows.mjs`, я установил чтением исходников; их прохождение принимаю по квитанции. Визуальные кадры R2, внешний пакет UI Lab (commit e82218521e…) и изображения из issue я не открывал. Пропорции 18% `#58a9d6`, `gridVisualUnits(8)` и `gridVisualUnits(3)` сверял с текстом issue, а не с картинками. Не проверял по исходникам: сохраняет ли легаси-миграция графа (`migrate_graph_space`) неизвестный ключ `roof_windows` при первой структурной записи старого плана (видел только `copy.deepcopy(space)` в построении базы); поведение при сбое серверной записи после физического Undo, восстановившего окна; согласованность i18n-ключей `roof.*` во всех четырёх языках (это покрывают i18n-тесты из diff). Остальной объём общего R2-кандидата (#1627 GLB, #1629 высоты, #1631 солнце, #1635 меню проёмов) я не ревьюил. Его смотрел только там, где он касается окон: схема, пути записи, 3D-сцена, тени."
-        },
-        "usage": {
-          "input_tokens": 80,
-          "cache_creation_input_tokens": 246913,
-          "cache_read_input_tokens": 6264685,
-          "output_tokens": 32057,
-          "output_tokens_details": {
-            "thinking_tokens": 19119
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 246913,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 1281,
-              "cache_read_input_tokens": 221178,
-              "cache_creation_input_tokens": 25735,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 25735
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nМансардное окно сделано отдельной коллекцией `roof_windows`. В стеновые проёмы, вырезы стен, свет и тени оно не попадает. Серверная проверка устроена по принятой в коде схеме: строго проверяются только новые и изменённые записи, а ранее сохранённые окна переживают правку комнаты. Цепочка импорта, архива и копирования согласована с ТЗ. Штатная копия окна не переносит. Импорт одного пространства и всего дома перенумеровывает ID и `room_id`, а окно без комнаты сохраняется с предупреждением. В плане и в 3D стекло не перехватывает выбор: CSS `pointer-events:none` в 2D и `occludes:false` в обоих проходах 3D. Блокеров не нашёл, работу можно принимать.\n\nБез доказательства остались три места, владельцу стоит знать о них при приёмке:\n1) Браузерный сценарий не проверяет живое нажатие на устройство под стеклом: в фикстуре `markers: []`, а в 3D проверяется только флаг `occludes === false`. План автотестов ТЗ такую проверку прямо требует.\n2) Статическая `houseplan-space-card` мансардные окна вообще не рисует.\n3) В 3D стекло не входит в существующее BSP-разбиение прозрачных поверхностей. Вместо этого у него фиксированный `renderOrder = 500`.\n\n## Понимание решения\n\nПроблема. Стеновой проём (`OpeningCfg` с `host`) не может описать окно в крыше. Если снять с него привязку к стене, сломаются инварианты вырезов и классификация света. В ТЗ вводится отдельный свободный объект. Он привязан к комнате, имеет два размера и угол, сохраняется вместе с пространством и рисуется в 2D и WebGL 3D.\n\nКак устроено после изменения:\n- Данные. Это `space.roof_windows[]` с полями `id`, `room_id`, `x`, `y`, `width`, `height` (в единицах холста 0..1, одна изотропная единица по обеим осям), `angle` в диапазоне [0,360), `appearance` из множества glass/outline и `light: false`. Схема лежит в `validation.py` (`_ROOF_WINDOW_SCHEMA`). ID входит в общее пространство уникальности `_space_geometry_invariants`.\n- Сервер (`core/roof_windows.py`). `preserve_missing_roof_windows` возвращает коллекцию, если старый писатель её не прислал. Новый клиент при удалении последнего окна шлёт явный `[]`. `validate_roof_window_edits` проверяет только изменённые строки: размер 30–300 см, вписывание повёрнутого прямоугольника в `poly` комнаты (с отдельной проверкой вогнутых выемок) и отсутствие положительного пересечения с телами стен, перегородок и колонн (касание допустимо). Обе функции вызываются в `config/set` и `plan/optimize`.\n- Клиент (`src/roof-windows.ts`). Инструмент `skylight` и предпросмотр при наведении. Размещение размером 78 × 118 см. Перенос, ресайз и поворот ручками, Shift даёт шаг 15°. Поля ширины, длины и угла в панели. Delete, Esc, Undo/Redo через `_recordGeometry`. Вписывание считается через polyclip по внутреннему контуру комнаты за вычетом тел стен. Жест сбрасывается при смене пространства, поворота вида, ключа прав или ревизии авторитета, а также если окно исчезло из конфигурации.\n- Окно без комнаты рисуется оранжевым только в редакторе плана, в панели показывается `roof.orphan`. В режиме просмотра и в 3D такие окна скрыты.\n- История. `roof_windows` хранится в снимке, восстанавливается в `_restoreGeometryStateInConfig` и в нефизическом лейне `restoreNonPhysicalHistory`. Перед восстановлением `canRestoreHistory` проверяет, что изменённые окна впишутся как новое размещение.\n- 2D-просмотр. HTML-слой `.roof-glazing-layer` с `pointer-events:none` и backdrop-blur, общий с камерой при панорамировании.\n- 3D (`roof-window-world.ts`). Плоскость стекла 18% `#58a9d6` и две планки-бокса. Подъём на `gridVisualUnits(8)` над `wallHeight`. Ширина планки `gridVisualUnits(3)`. На всех мешах стоит `plan3dPick.occludes=false`. Окна не передаются в `light.set` и в `shadows.setGeometry`.\n- Импорт и экспорт. Окна попадают в plan-only проекцию. `build_space_merge` и `house_document.build_merge` перенумеровывают ID (префикс `skylight`) и `room_id`. Неразрешённый `room_id` сохраняется: в отчёт идёт `preservedUnresolved`, в предупреждения — `orphan_roof_window` (клиент его отображает). `src/space-copy.ts` окна не копирует.\n\nПути, которые я разобрал: `plan_commands.py` (config/set, optimize, порядок вызовов preserve и validate), `roof_windows.py` целиком, схема в `validation.py`, `import_export.py` и `house_document.py` в части окон, `src/roof-windows.ts` и `roof-window-geometry.ts` целиком, `roof-window-world.ts`, `decor-history-restore.ts`, `_applyGeometryState` и `_restoreGeometryStateInConfig`, проходы выбора и маски маркеров в `plan-3d-viewport.ts`, состав геометрии теней в `plan-3d-world.ts`, `space-copy.ts`, `graph_write.prepare_graph_candidate`, стили слоя, а также тесты `tests_backend/test_roof_windows.py` и `demo/smoke_roof_windows.mjs`. Остальную часть общего diff R2 (GLB, высоты, солнце, меню проёмов) я смотрел только там, где она пересекается с окнами.\n\n## Разбор решения\n\n### Модель данных и граница со стеновыми проёмами\n\nРешение правильное, его стоит сохранить. Окна живут в отдельной коллекции и не попадают в `openings`, в инварианты хоста и в классификацию света. Явный `[]` при удалении и восстановление пропущенного ключа на сервере хорошо разделяют «новый клиент удалил всё» и «старый клиент не знает поле». Отсутствие ключа у старых планов сохраняется: пустой список не создаётся, пока окно не было добавлено и удалено.\n\nОснование: `validation.py` `_ROOF_WINDOW_SCHEMA`, `SPACE_SCHEMA` `roof_windows`; `roof_windows.py:130-141`; `roof-windows.ts:206-218` (комментарий про явный пустой список); `decor-history-restore.ts:64-66`; тест `test_shared_cas_writes_persist_skylight_and_keep_older_writes` (pop ключа старым писателем, затем `[]`).\n\n### Серверная проверка только изменённых записей\n\nПодход совпадает с ТЗ и с принятой в коде delta validation. Неизменённое окно после удаления, разделения или сужения комнаты не мешает записи, а изменённое обязано вписаться. Проверка вогнутой выемки через отсечение рёбер комнаты внутренностью прямоугольника — простой и корректный приём, который ловит перемычку при всех четырёх углах внутри. Пересечение со стенами считается по SAT с допуском на касание, тела стен строятся без продления за торцы, круглая колонна — 96-угольник, как на клиенте. Единицы согласованы: сервер `scale = 240·cell_cm`, клиент `GRID_PITCH / cellCm` и `1000·cell/GRID_PITCH`. Это подтверждают проверки в smoke (`width*1200 ≈ 78` при cell 5).\n\nОснование: `roof_windows.py:43-81` (`_enters_footprint`, `lies_in`), `:89-127` (SAT, `_masonry`), `:144-171`; `test_concave_room_cannot_be_bridged...`, `test_masonry_overlap_is_refused...`, `test_unchanged_window_stays_in_storage_after_its_room_is_lost`; `demo/smoke_roof_windows.mjs:58-66`.\n\n### Клиентская и серверная геометрия вписывания\n\nКлиент строже сервера: внутренний контур минус тела стен на клиенте против `poly` минус тела стен на сервере. Поэтому ситуации «клиент разрешил, сервер отказал» при интерактивном размещении не возникают. Но есть два разных правила. `canRestoreHistory` берёт `roomPoly`, а `visibleItems`/`valid` — `_innerRoomContour`. Импортированное или старое окно, которое сервер счёл бы корректным, клиент может показать как осиротевшее и скрыть из просмотра, если внутренний контур отличается от «poly минус кладка». На практике это редкий пограничный случай, к блокеру не отношу.\n\nОснование: `roof-windows.ts:76-104` (`floor` = `_innerRoomContour ?? roomPoly`), `:122-138` (`canRestoreHistory` по `roomPoly`), `:107-118` (`visibleItems`).\n\n### Жизненный цикл жеста, права и отмена\n\nУстроено надёжно. `currentDrag` сверяет пространство, поворот, `authorityKey`, `writeAuthorityRevision`, текущий режим и инструмент, а также то, что исходный объект ещё есть в `items`. Если пришла новая конфигурация с сервера, массив заменяется, и жест гасится без записи. Esc снимает захват указателя, последующий pointerup ничего не коммитит, smoke это проверяет. Гость (`_canEdit=false`) и киоск в редактор не попадают. Сервер дополнительно требует права записи штатным путём `config/set`.\n\nОснование: `roof-windows.ts:64-67`, `:229-239`, `:282-287`, `:318-329`; `demo/smoke_roof_windows.mjs:97-105`.\n\n### История и осиротевшие окна\n\nШаги, касающиеся только окон, идут нефизическим лейном. Перед восстановлением изменённые окна проверяются как новое размещение, поэтому Undo не отправит запись, которую сервер отвергнет. Отказ удаляет шаг с тостом `history.removed_undo`, и это проверено в smoke. Следствие: Undo удаления уже осиротевшего окна невозможно, такое окно не восстановится. Это согласуется с правилом «недопустимая новая геометрия не сохраняется», но для пользователя может быть неожиданно. Физический Undo (например, восстановление удалённой комнаты) возвращает и снимок окон из того шага без `canRestoreHistory`. Окончательно такую запись проверяет сервер.\n\nОснование: `houseplan-editor-runtime.ts:2542-2546`, `:2132`; `decor-history-restore.ts:48-69`; `demo/smoke_roof_windows.mjs:158-176`.\n\n### Импорт, архив, копирование\n\nВсе явные перечисления коллекций, на которые указывало ревью ТЗ, расширены: plan-only проекция, занятые ID, перенумерация с префиксом `skylight` и переносом `room_id`, пространство имён импорта, уникальность ID. Неразрешённые `room_id` заранее кладутся в `used`, поэтому новый ID случайно не «починит» ссылку. Штатная копия собирается из явного списка и окон не содержит, так что доказательство `is_saved_space_copy` не ослаблено. Сирота при импорте дома даёт предупреждение `orphan_roof_window`, клиент его показывает.\n\nОснование: `import_export.py:379`, `:1484`, `:1501`, `:1511`, `:1526`, `:1540-1546`; `house_document.py:52`, `:266`, `:309-314`; `houseplan-editor-runtime.ts:10210`; `space-copy.ts:100-209` (нет `roof_windows`); тесты `test_plan_only_copy_preserves_roof_geometry_and_remaps_its_owner`, `test_portable_house_rekeys_windows_on_both_floors_and_preserves_detached_owner`.\n\n### Нажатие сквозь стекло и отсутствие света в 3D\n\nПо исходникам механизм корректен. В 2D-просмотре слой и его элементы имеют `pointer-events:none`. В режиме плана без права выбора SVG-группа тоже получает `pointer-events:none`. В 3D `occludes:false` исключает меши и из идентификаторного прохода (`pickMaterial` делает id 0 невидимым), и из маски приоритета маркеров. Окна не передаются в `light.set` и в `shadows.setGeometry([...structure, openings, furniture, stairs, labModels])`, поэтому в свет и тени #1631 не попадают. Слабое место — доказательство, а не код: в smoke нет ни одного устройства под окном, а для 3D проверяется только флаг.\n\nОснование: `styles/plan.styles.ts:1596-1605`; `roof-windows.ts:341`; `roof-window-world.ts:20,26`; `plan-3d-viewport.ts:178-183`, `:230-232`; `plan-3d-world.ts:1084-1086`, `:1154`; `demo/smoke_roof_windows.mjs:6` (`markers: []`), `:124-128`.\n\n### Порядок прозрачности в 3D\n\nСтекло (`depthWrite:false`, `renderOrder=500`) рисуется после всего прозрачного и не входит в BSP-разбиение `Plan3dTransparency`. Окно горизонтально и стоит выше среза стен, поэтому при виде сверху порядок почти всегда верный. Но если включены прозрачные стены и камера опущена, ближняя полупрозрачная стена окажется под стеклом. ТЗ формулирует требование как «участвует в существующем порядке прозрачных поверхностей», так что формально это отклонение. Визуально оно слабое (18% непрозрачности).\n\nОснование: `roof-window-world.ts:17-22`; `plan-3d-world.ts:1077-1079` (в `glass` собираются только меши с `renderOrder === 0` из `labModels`).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавить в `demo/smoke_roof_windows.mjs` устройство под окном и проверить настоящий клик по нему: в 2D-просмотре через `elementFromPoint` и действие маркера, в 3D через `pick()` в точке под стеклом с ожиданием id маркера, желательно также в киоске. План автотестов ТЗ этого прямо требует, а нынешняя проверка флага `occludes` не поймает регрессию, если кто-то позже поменяет политику выбора или z-index слоя. Это дешёвое дополнение к готовому сценарию.\n- Решить с владельцем, должна ли `houseplan-space-card` (`renderSpaceStatic`) рисовать мансардные окна. Сейчас статическая карточка показывает лестницы, проёмы и мебель, а окон в крыше на ней нет, хотя ТЗ говорит, что домочадцы видят обозначение при просмотре плана. Если «карточка» в AC4 означает именно её, нужен простой SVG-слой с `pointer-events:none`. Если речь об основной карточке, лучше явно записать это ограничение в USER-GUIDE.\n- Включить стекло в существующий порядок прозрачных поверхностей. Можно передавать его в `Plan3dTransparency` вместе с прочими прозрачными мешами вместо фиксированного `renderOrder = 500`. Можно и оставить как есть, но зафиксировать, что для горизонтального стекла над срезом достаточно фиксированного порядка, и снять кадр с прозрачными стенами при низкой камере. Цена первого варианта — ещё один источник в BSP-разбиении.\n- Свести клиентскую проверку «окно действительно» к одному правилу. Сейчас `canRestoreHistory` использует `roomPoly`, а `valid`/`visibleItems` — `_innerRoomContour`. Если правило будет одно и оно совпадёт с серверным («poly минус кладка»), исчезнет пограничный случай, когда принятое сервером импортированное окно скрыто из просмотра как осиротевшее.\n- `_ROOF_WINDOW_SCHEMA` запрещает лишние поля, а соседние записи (`openings`, `decor`) используют `ALLOW_EXTRA`. Когда #933 добавит, например, датчик или шторку, текущая версия при откате перестанет принимать такой план целиком. Стоит заранее разрешить лишние поля (они нигде не интерпретируются) либо описать политику совместимости в `docs/CONFIG-COMPATIBILITY.md`.\n- Вызов `owner()` на каждом `pointermove` прогоняет polyclip по всем комнатам. Для плана с сотнями комнат можно сначала проверять текущую комнату и отбирать кандидатов по bbox. Это необязательно, если на больших фикстурах нет видимой задержки.\n\n## Границы анализа\n\nЭто S7: сборку, тесты и браузер я не запускал. Опирался на квитанцию S6, run 46321727887 со статусом `passed` («выбранные адресные проверки»). Точный состав выполненных проверок из квитанции не виден. Что именно проверяют `tests_backend/test_roof_windows.py`, `test/decor-history-restore.test.mjs` (тест #934) и `demo/smoke_roof_windows.mjs`, я установил чтением исходников; их прохождение принимаю по квитанции. Визуальные кадры R2, внешний пакет UI Lab (commit e82218521e…) и изображения из issue я не открывал. Пропорции 18% `#58a9d6`, `gridVisualUnits(8)` и `gridVisualUnits(3)` сверял с текстом issue, а не с картинками. Не проверял по исходникам: сохраняет ли легаси-миграция графа (`migrate_graph_space`) неизвестный ключ `roof_windows` при первой структурной записи старого плана (видел только `copy.deepcopy(space)` в построении базы); поведение при сбое серверной записи после физического Undo, восстановившего окна; согласованность i18n-ключей `roof.*` во всех четырёх языках (это покрывают i18n-тесты из diff). Остальной объём общего R2-кандидата (#1627 GLB, #1629 высоты, #1631 солнце, #1635 меню проёмов) я не ревьюил. Его смотрел только там, где он касается окон: схема, пути записи, 3D-сцена, тени.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: d261b33ab027344f85f5130b2cdc56d2dbecf629 → 8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #934, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nВладелец поручил перенести весь зафиксированный UI Lab R2 и уточнил, что в актуальном продукте есть 2D и WebGL 3D. Совмещаем R2 с текущими правилами прав записи, истории геометрии, миграции и архива. Прототип R2 — источник визуального замысла и жестов. Серверный контракт и работа с осиротевшими окнами проверяются на продуктовой реализации.\n\n### Исправления по предыдущему ревью\n\nШтатная копия создаётся без комнат и без мансардных окон. Архив с комнатами сохраняет связи с перенумерацией, а корректная запись без хозяина остаётся с предупреждением. В 3D стекло и планки исключены из маски выбора, AC4 проверяет нажатие под ними. Описали состояния связи при изменении геометрии и единицы масштаба.\n\n---\n```\n\n</details>\n",
-        "createdAt": "2026-11-29T23:37:22.615Z",
-        "artifactId": 15335123359,
-        "runId": 46323668180,
-        "runAttempt": 1,
-        "completedAt": "2026-11-29T23:37:27Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46323668180",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "d261b33ab027344f85f5130b2cdc56d2dbecf629"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1795995476890,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1001": {
       "issue": 1001,
@@ -7477,19 +7204,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 934,
-    "worker": "finish",
-    "token": "816:finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3:finish:1:admit",
-    "fence": 816,
-    "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-    "expectedBase": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
-    "phase": "ready-to-merge",
-    "admittedAt": 1795994982573,
-    "expiresAt": 1795999066359,
-    "patchId": "04835de5ceca68c7af56926604d5abb905750366",
-    "reviewRequest": "review:934:1:04835de5ceca68c7af56926604d5abb905750366:d261b33ab027344f85f5130b2cdc56d2dbecf629"
-  },
+  "active": null,
   "events": {
     "github:46116303186:1:label:spec-request": {
       "digest": "ecd9e337d6bbbbb2951ab00af57d55224e1f6df8e36858f4d45d0568aaf788d5",
@@ -7579,90 +7294,6 @@
       "digest": "e615243671162e2dc077a6482a43a4ed4d23d20620f9744c7f0e66a4e0d9ee05",
       "issue": 1629
     },
-    "spec:934:r2-product:submit:20261130:spec-request": {
-      "digest": "c8e907209c3be5950b247d804b61adc626858128308a17305cc517700c77d93c",
-      "issue": 934
-    },
-    "github:46315018304:1:spec:934:spec-presentation": {
-      "digest": "2bb4f97617f738d06e6eb35ad9169cf43a24f628a30191a078a47b75fce1777a",
-      "issue": 934
-    },
-    "github:46315018304:1:spec:934:spec-complete": {
-      "digest": "f57e9d2a77a7b55d677d28d388f0eccb6e313f1d34f8d96f5d1d3a69c7f13e7a",
-      "issue": 934
-    },
-    "github:46315018304:1:spec:934:spec-label": {
-      "digest": "bef56b87c9446cdff66118ec2e433bfcf734dfd8d7baad61f61829912200eecf",
-      "issue": 934
-    },
-    "github:46315018304:1:completions:report:e437b34dbf37355c9e6dd512d69ba3e3c603d4ff81482b4939e93b0a8dada4be": {
-      "digest": "db0ab0cb4484b938a32dde6d5b717c477663cfd48656599c3db0b9adcdc479ab",
-      "issue": 934
-    },
-    "spec:934:r2-product:round-2:20261130:spec-request": {
-      "digest": "0939cad13bcaa7e4311545cf2fbcdc3206aef50c1a7dde19faac110dd2a1af12",
-      "issue": 934
-    },
-    "github:46315270427:1:label:spec-retry": {
-      "digest": "55a6ff095e1b2ae966cb86b0157e94baed8d831dcdc0d87bfe508569ab4b2a24",
-      "issue": 934
-    },
-    "github:46315611886:1:spec:934:spec-presentation": {
-      "digest": "781b946e6baf456338eb3a90cc04bbe0048e09b3eca7fb463431ad7518560966",
-      "issue": 934
-    },
-    "github:46315611886:1:spec:934:spec-complete": {
-      "digest": "624da1c78b45d5a88e0ea71d90dbc116323e18cf2e091292fe1d1aba593147a1",
-      "issue": 934
-    },
-    "github:46315611886:1:spec:934:spec-label": {
-      "digest": "691e33d2dc9fe38b42631c1f45351bc0dfea6acce576a238ebb4631126922a0f",
-      "issue": 934
-    },
-    "github:46315611886:1:completions:report:7163d67d3b73a5b1bcd9c0fc4c72299436b1851b65a1705c83ade69c7545f68c": {
-      "digest": "bc119aab32a158f54997823670105247bfe2dcc969a5d1b19eeed06ca0b66bf9",
-      "issue": 934
-    },
-    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3:finish:2:synchronized": {
-      "digest": "0e81972220c33f1990a9df2c5d2f7f442fc50d0181eb0c27e3f28dc3decc0594",
-      "issue": 934
-    },
-    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3:finish:3:s6-label": {
-      "digest": "5d1739f666c504d9632980ac96c9a24fd1572fcf3e8773078d9e6852ac7092a7",
-      "issue": 934
-    },
-    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3:finish:4:review-requested": {
-      "digest": "b5e4ca07a3f22f85eaa435befdaae473ab70138d26f2ef682be89efbc65c54bb",
-      "issue": 934
-    },
-    "github:46323633249:1:tick:0:review-retry": {
-      "digest": "a7327f6ad0c6f8661438a57fcd15f222493ff940c10e74731bfbb27cd43e963d",
-      "issue": 934
-    },
-    "github:46323633249:1:completions:message:7c014dd727d038af3d92039fb9db99e7a7f0207d2ec690cf3995a2da9858e8c6": {
-      "digest": "83c4833536aa59c29946369f32d2151f5635278a07ce8ceb5c164df2580d5899",
-      "issue": 934
-    },
-    "github:46323633249:1:completions:message:da740ec436b2f761d68edc428bba4d4bc0633eff6f3bc3fb7c9bf0e9cbf8adaa": {
-      "digest": "475b3171721edbffbafa7d6085f0a737e8c192f596cafa732fde3ddb9d628a8c",
-      "issue": 934
-    },
-    "github:46323633249:1:completions:message:9654532a369ddfc74146ae8fc3f4f41de605187b606fbddf04e4635a5bfaf270": {
-      "digest": "2d6c9ce91e8834580d9ab12dcc99dcda99e9337dddf5b9b5a4539804d22531c2",
-      "issue": 934
-    },
-    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3:finish:10:review-presentation": {
-      "digest": "ce8c0b76415692a3ff4f9dc8fb55e3264e79f6b9899ce5b326240c6fd0a085ae",
-      "issue": 934
-    },
-    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3:finish:10:review-complete": {
-      "digest": "81b4b877d6c833e0ca2d81985a218308cfd75feb792663839bd0cf7573172f4f",
-      "issue": 934
-    },
-    "github:46324326037:1:tick:0:automation-pending": {
-      "digest": "d04121edaa64d52009a5366d57d90005a4331c6bc4dd33c2c7ec48326651cc4a",
-      "issue": 934
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7735,83 +7366,6 @@
         "reviewChanges": "Владелец задал отдельные вертикальные параметры проёмов и общий отображаемый срез. Главный критерий — законченный проём на уровне среза. ТЗ предлагает физический интервал отдельно от видимого, фиксированный исходный профиль, поля в существующих настройках и свойствах, независимость солнечного рисунка и явной высоты устройств от среза. Пределы ввода и поведение ворот, проходов и лестниц при смене среза относятся к решениям этой редакции. Сверены TS-рендерер, световой шейдер, камера, редакторы и серверная схема на dev. Выполнена проверка формы ТЗ. Реализации, сборок и продуктовых прогонов на этом этапе нет.\n\n### Исправления по предыдущему ревью\n\n- **Выгрузка «Только план».** Три поля включены в проекцию отдельного пространства и приёмку переноса. На проверенной базе `plan_only` доступен только для одного пространства. Полный JSON и ZIP используют обычные пути переноса. Привязки в выгрузке только плана по-прежнему исключаются.\n- **Старый клиент и смена типа.** Описана нормализация по итоговому типу по образцу `swing_position`. Для окна и двери сохраняются применимые высоты, лишние поля отбрасываются на сервере. Добавлены AC6 и проверки обычной записи и смены типа с прежним контрактом клиента.\n- **Уточнения.** Определены положение порога и случай среза в диапазоне его толщины. Перечислены потребители видимой кладки, включая проверку перекрытия меток замков. Предел ввода явной высоты устройств и LED отражён в руководстве. Диагностическую проекцию оставили за рамками из-за закрытой схемы отдельно развёрнутого relay.\n- Сверены проекция и проверка `plan_only`, серверная нормализация проёмов, потребители геометрии кладки и контракт relay на `84206bbce5`. Проверка формы ТЗ пройдена. Продуктовых прогонов на этом этапе нет. [Ревью первого раунда](https://github.com/Matysh/houseplan-card/issues/1629#issuecomment-7235915343).",
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "spec:934:r2-product:round-2:20261130:spec-request:spec-resubmitted:934": {
-      "digest": "0939cad13bcaa7e4311545cf2fbcdc3206aef50c1a7dde19faac110dd2a1af12",
-      "issue": 934,
-      "message": {
-        "kind": "spec-resubmitted",
-        "issue": 934,
-        "at": 1795989622002,
-        "previousRound": 1,
-        "round": 2,
-        "requestId": "spec:934:7631e3e1404b8fe18fa505ebfcc6653e82f64cd7b0e071f2625e4f9a5b5431c5",
-        "reviewChanges": "Владелец поручил перенести весь зафиксированный UI Lab R2 и уточнил, что в актуальном продукте есть 2D и WebGL 3D. Совмещаем R2 с текущими правилами прав записи, истории геометрии, миграции и архива. Прототип R2 — источник визуального замысла и жестов. Серверный контракт и работа с осиротевшими окнами проверяются на продуктовой реализации.\n\n### Исправления по предыдущему ревью\n\nШтатная копия создаётся без комнат и без мансардных окон. Архив с комнатами сохраняет связи с перенумерацией, а корректная запись без хозяина остаётся с предупреждением. В 3D стекло и планки исключены из маски выбора, AC4 проверяет нажатие под ними. Описали состояния связи при изменении геометрии и единицы масштаба.\n\n---",
-        "fromStatus": "S3-spec",
-        "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3": {
-      "digest": "3bdb8de2318bca88f45627fc95f52b4588ad42a71740a10197e48548457fc2ef",
-      "issue": 934,
-      "message": {
-        "kind": "queued",
-        "issue": 934,
-        "at": 1795994977674,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-        "delivered": true
-      }
-    },
-    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3:finish:1:admit": {
-      "digest": "40683c3b2139ba4d6d286cc1b44092f4b1aa33129f0134524d80803093603e97",
-      "issue": 934,
-      "message": {
-        "kind": "admitted",
-        "issue": 934,
-        "at": 1795994982573,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3:finish:3:s6-complete": {
-      "digest": "209582170112469d01950584c67362dc4e29168796765878bb8af97aa20a2f88",
-      "issue": 934,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 934,
-        "at": 1795994995215,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-        "phase": "review",
-        "evidence": {
-          "id": "20261129T231136279-ac2ac885",
-          "requestId": "s6:934:d985c2d7ee2f692a59837190f810bf41",
-          "runId": 46321727887,
-          "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
-          "status": "passed",
-          "finishedAt": "2026-11-29T23:28:58.780Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46321727887",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Владелец поручил перенести весь зафиксированный UI Lab R2 и уточнил, что в актуальном продукте есть 2D и WebGL 3D. Совмещаем R2 с текущими правилами прав записи, истории геометрии, миграции и архива. Прототип R2 — источник визуального замысла и жестов. Серверный контракт и работа с осиротевшими окнами проверяются на продуктовой реализации.\n\n### Исправления по предыдущему ревью\n\nШтатная копия создаётся без комнат и без мансардных окон. Архив с комнатами сохраняет связи с перенумерацией, а корректная запись без хозяина остаётся с предупреждением. В 3D стекло и планки исключены из маски выбора, AC4 проверяет нажатие под ними. Описали состояния связи при изменении геометрии и единицы масштаба.\n\n---",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
       }
