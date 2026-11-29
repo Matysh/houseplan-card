@@ -1261,6 +1261,7 @@ def _readable_entity_ids(
         vol.Optional("graph_change"): dict,
         vol.Optional("opening_features_api"): object,
         vol.Optional("furniture_workstation_api"): object,
+        vol.Optional("scene_heights_api"): object,
     }
 )
 @websocket_api.async_response
@@ -1386,6 +1387,7 @@ async def ws_space_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) 
         vol.Required("config"): dict,
         vol.Optional("opening_features_api"): object,
         vol.Optional("furniture_workstation_api"): object,
+        vol.Optional("scene_heights_api"): object,
         vol.Optional("graph_change"): dict,
         vol.Required("layout"): LAYOUT_SCHEMA,
         vol.Required("expected_config_rev"): int,

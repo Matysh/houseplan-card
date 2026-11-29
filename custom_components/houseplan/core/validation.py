@@ -49,6 +49,13 @@ from .room_appearance import (
     materialize_space_appearance as materialize_space_appearance,
 )
 from .room_appearance import preserve_space_appearance as preserve_space_appearance
+from .scene_heights import (
+    FURNITURE_ELEVATION_CM,
+    FURNITURE_HEIGHT_CM,
+    WALL_SECTION_HEIGHT_CM,
+    normalize_opening_heights,
+    preserve_scene_heights,
+)
 from .vacuum_routes import validate_marker_routes as validate_marker_routes
 
 # ---------- limits and extension sets ----------
@@ -1741,6 +1748,7 @@ SPACE_DISPLAY_SCHEMA = vol.Schema(
         vol.Optional("name_color"): _APPEARANCE_COLOR,
         vol.Optional("wall_fill"): _APPEARANCE_COLOR,
         vol.Optional("transparent_walls_3d"): bool,
+        vol.Optional("wall_section_height_cm"): WALL_SECTION_HEIGHT_CM,
         vol.Optional("opening_accent_3d"): _APPEARANCE_COLOR,
         # per-space background around the plan; absent = inherit the global one
         vol.Optional("bg_color"): _COLOR,
@@ -1865,6 +1873,8 @@ DECOR_SCHEMA = vol.All(vol.Any(
                 vol.Required("x"): _NORM, vol.Required("y"): _NORM,
                 vol.Required("w"): _FURN_SIZE, vol.Required("h"): _FURN_SIZE,
                 vol.Optional("flip_h"): bool, vol.Optional("flip_v"): bool,
+                vol.Optional("height_cm"): FURNITURE_HEIGHT_CM,
+                vol.Optional("elevation_cm"): FURNITURE_ELEVATION_CM,
                 vol.Optional("workstation"): vol.In(("mounted", "tower")),
                 vol.Optional("tv_cabinet_id"): vol.All(str, vol.Length(min=1, max=512)),
                 vol.Optional("workstation_tower_id"): vol.All(str, vol.Length(min=1, max=512)),
@@ -2290,7 +2300,7 @@ SPACE_SCHEMA = vol.All(vol.Schema(
                     vol.Optional("host"): OPENING_HOST_SCHEMA,
                 },
                 extra=vol.ALLOW_EXTRA,
-            ), validate_opening_features)
+            ), validate_opening_features, normalize_opening_heights)
         ], vol.Length(max=MAX_OPENINGS)),
         # Wall thickness (docs/WALL-THICKNESS.md): keyed by a segment identity
         # (midpoint + direction), thickness always in centimetres. Optional —
@@ -2960,6 +2970,8 @@ def prepare_ordinary_summary_candidate(
     previous: dict | None,
     readable_entity_ids: set[str],
     normalize,
+    *,
+    scene_heights_writer: object = None,
 ) -> dict:
     """Apply the one preservation contract shared by ordinary config writers.
 
@@ -2973,6 +2985,7 @@ def prepare_ordinary_summary_candidate(
     preserve_external_screens_namespace(candidate, previous)
     preserve_led_strips(candidate, previous)
     preserve_space_appearance(candidate, previous)
+    preserve_scene_heights(candidate, previous, scene_heights_writer)
     checked = normalize(candidate)
     # The schema returned a fresh document: materialise in place instead of
     # copying it once more (#1096). Present fields stay as `setdefault` kept them.

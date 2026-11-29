@@ -63,6 +63,7 @@ from .junction_limits import JunctionLimitError, validate_junction_limits
 from .led_strips import led_strip_link_report, preserve_led_strips
 from .marker_placement import repair_marker_spaces
 from .opening_features import guard_opening_features_write
+from .scene_heights import SCENE_HEIGHTS_API
 from .plan_graph_exact import GraphError
 from .plans import content_retirement
 from .projection import project_config, project_layout
@@ -108,6 +109,7 @@ _LOGGER = logging.getLogger(__name__)
 PLAN_APIS = {"wall_node_move_api": 1, "wall_node_merge_api": 1, "wall_node_attach_api": 1,
              "wall_node_delete_api": 1, "plan_graph_api": 1, "room_label_layout_api": 1,
              "graph_change_api": 2, "opening_features_api": 1, "structural_upload_api": 1,
+             "scene_heights_api": SCENE_HEIGHTS_API,
              "decor_assets_api": DECOR_ASSETS_API_VERSION, "furniture_workstation_api": 1, "furniture_tv_mount_api": 1}
 
 
@@ -543,7 +545,10 @@ class PlanCommands:
                     checked = validate_scoped_candidate(source, previous, scope)
                     return preserve_legacy_structure(checked, source) if int(source.get("model_version", 0) or 0) < 11 else checked
 
-                checked = prepare_ordinary_summary_candidate(candidate, previous, readable, normalize)
+                checked = prepare_ordinary_summary_candidate(
+                    candidate, previous, readable, normalize,
+                    scene_heights_writer=message.get("scene_heights_api"),
+                )
                 repair_marker_spaces(checked)
                 copied = is_saved_space_copy(checked, previous)
                 geometry_previous = checked if copied else previous
@@ -796,7 +801,10 @@ class PlanCommands:
                     validate_wall_model_transition(candidate, previous)
                     return CONFIG_SCHEMA(candidate)
 
-                checked = prepare_ordinary_summary_candidate(copy.deepcopy(message["config"]), previous, readable, normalize)
+                checked = prepare_ordinary_summary_candidate(
+                    copy.deepcopy(message["config"]), previous, readable, normalize,
+                    scene_heights_writer=message.get("scene_heights_api"),
+                )
                 repair_marker_spaces(checked)
                 if len(json.dumps(checked, separators=(",", ":"))) > MAX_CONFIG_BYTES:
                     raise CommandError("too_large", "Configuration exceeds the store limit")

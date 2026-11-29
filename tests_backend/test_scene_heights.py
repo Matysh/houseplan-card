@@ -1,0 +1,122 @@
+"""Shared plan height validation, compatibility writes and plan-only export."""
+from __future__ import annotations
+
+from copy import deepcopy
+
+import pytest
+import voluptuous as vol
+
+from custom_components.houseplan.core.import_export import _project_plan_only_space
+from custom_components.houseplan.core.validation import (
+    CONFIG_SCHEMA,
+    SPACE_SCHEMA,
+    prepare_ordinary_summary_candidate,
+)
+
+
+def _config() -> dict:
+    return {"spaces": [{
+        "id": "ground",
+        "title": "Ground floor",
+        "view_box": [0, 0, 1, 1],
+        "rooms": [{"id": "r1", "name": "Room", "poly": [[0, 0], [1, 0], [1, 1], [0, 1]]}],
+        "settings": {"wall_section_height_cm": 90},
+        "openings": [{"id": "o1", "type": "window", "x": 0.5, "y": 0.0, "angle": 0,
+                      "length": 0.2, "height_cm": 120, "sill_height_cm": 0, "contact": "binary_sensor.test"}],
+        "decor": [{"kind": "furniture", "id": "desk", "symbol": "desk", "x": 0.1, "y": 0.1,
+                   "w": 0.1, "h": 0.1, "height_cm": 80, "elevation_cm": 30}],
+    }], "markers": []}
+
+
+def _ordinary(doc: dict, previous: dict, writer=None) -> dict:
+    return prepare_ordinary_summary_candidate(
+        doc, previous, set(), CONFIG_SCHEMA, scene_heights_writer=writer,
+    )
+
+
+def test_plan_only_projects_physical_dimensions_but_not_device_binding():
+    original = SPACE_SCHEMA(_config()["spaces"][0])
+    projected = _project_plan_only_space(original)
+    assert projected["settings"]["wall_section_height_cm"] == 90
+    assert projected["openings"][0]["sill_height_cm"] == 0
+    assert projected["openings"][0]["height_cm"] == 120
+    assert "contact" not in projected["openings"][0]
+    assert projected["decor"][0]["height_cm"] == 80
+    assert projected["decor"][0]["elevation_cm"] == 30
+    assert _project_plan_only_space(SPACE_SCHEMA(projected)) == projected
+
+
+@pytest.mark.parametrize("writer", [None, False, True, "1", 2])
+def test_previous_writer_keeps_known_dimensions_by_record_id(writer):
+    original = _config()
+    doc = deepcopy(original)
+    space = doc["spaces"][0]
+    space["settings"].clear()
+    window, desk = space["openings"][0], space["decor"][0]
+    window.pop("height_cm")
+    window.pop("sill_height_cm")
+    window["length"] = 0.3
+    desk.pop("height_cm")
+    desk.pop("elevation_cm")
+    desk["x"] = 0.2
+    checked = _ordinary(doc, original, writer)["spaces"][0]
+    assert checked["settings"]["wall_section_height_cm"] == 90
+    assert checked["openings"][0]["height_cm"] == 120
+    assert checked["openings"][0]["sill_height_cm"] == 0
+    assert checked["openings"][0]["length"] == 0.3
+    assert checked["decor"][0]["height_cm"] == 80
+    assert checked["decor"][0]["elevation_cm"] == 30
+    assert checked["decor"][0]["x"] == 0.2
+
+
+def test_current_writer_can_restore_defaults_and_does_not_revive_deleted_height():
+    original = _config()
+    doc = deepcopy(original)
+    space = doc["spaces"][0]
+    space["settings"].pop("wall_section_height_cm")
+    window, desk = space["openings"][0], space["decor"][0]
+    window.pop("height_cm")
+    window.pop("sill_height_cm")
+    desk.pop("height_cm")
+    desk.pop("elevation_cm")
+    checked = _ordinary(doc, original, 1)["spaces"][0]
+    assert "wall_section_height_cm" not in checked["settings"]
+    assert not checked["openings"][0].keys() & {"height_cm", "sill_height_cm"}
+    assert not checked["decor"][0].keys() & {"height_cm", "elevation_cm"}
+
+
+@pytest.mark.parametrize("kind, keys", [
+    ("window", {"height_cm", "sill_height_cm"}),
+    ("door", {"height_cm"}),
+    ("gate", set()),
+    ("passage", set()),
+])
+def test_opening_dimensions_follow_result_type_even_when_old_client_preserves_extensions(kind, keys):
+    original = _config()
+    doc = deepcopy(original)
+    opening = doc["spaces"][0]["openings"][0]
+    opening["type"] = kind
+    opening.pop("contact")
+    if kind != "window":
+        opening["sill_height_cm"] = "inapplicable"
+    if kind in {"gate", "passage"}:
+        opening["height_cm"] = "inapplicable"
+    checked = _ordinary(doc, original)["spaces"][0]["openings"][0]
+    assert checked.keys() & {"height_cm", "sill_height_cm"} == keys
+
+
+@pytest.mark.parametrize("bad_value", [True, "140", None, float("nan"), float("inf"), 10**1000, -1, 10001],
+                         ids=["bool", "str", "null", "nan", "inf", "huge", "negative", "out_of_range"])
+@pytest.mark.parametrize("record, field", [
+    ("settings", "wall_section_height_cm"),
+    ("openings", "height_cm"),
+    ("openings", "sill_height_cm"),
+    ("decor", "height_cm"),
+    ("decor", "elevation_cm"),
+])
+def test_applicable_height_fields_reject_non_numbers_and_out_of_range(record, field, bad_value):
+    space = _config()["spaces"][0]
+    target = space[record][0] if isinstance(space[record], list) else space[record]
+    target[field] = bad_value
+    with pytest.raises(vol.Invalid):
+        SPACE_SCHEMA(space)

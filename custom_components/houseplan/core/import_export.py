@@ -52,6 +52,7 @@ from .geometry_migration import pending_from_config as pending_from_config
 from .input_policy import InputLimit, check_json_bounds, checkpoint, finite_json_float
 from .led_strips import led_strip_link_report as led_strip_link_report
 from .led_strips import plan_only_strips as plan_only_strips
+from .scene_heights import opening_height_fields
 from .led_strips import unbind_strips as unbind_strips
 from .opening_features import clear_opening_bindings as clear_opening_bindings
 from .opening_features import validate_opening_features as validate_opening_features
@@ -175,7 +176,7 @@ _SPACE_PLAN_FIELDS = (
 )
 _SPACE_DISPLAY_FIELDS = (
     "show_borders", "show_names", "room_color", "bg_color", "room_opacity", "name_color", "wall_fill",
-    "opening_accent_3d", "transparent_walls_3d",
+    "opening_accent_3d", "transparent_walls_3d", "wall_section_height_cm",
     "fill_mode", "custom_fill", "glow_enabled", "temp_min", "temp_max",
     "show_lqi", "show_lqi_mode", "hide_decor", "hide_openings", "label_temp", "label_hum",
     "label_co2", "label_lqi", "label_light", "card_font_scale", "card_name_scale", "card_label_scale",
@@ -193,7 +194,7 @@ _DECOR_KIND_FIELDS = {
     "ellipse": ("x", "y", "w", "h", "angle", "fill", "fill_color", "fill_opacity"),
     "text": ("x", "y", "text", "size", "size_cm", "scale", "angle"),
     "furniture": ("symbol", "x", "y", "w", "h", "angle", "flip_h", "flip_v",
-                  "workstation", "workstation_tower_id", "tv_cabinet_id"),
+                  "workstation", "workstation_tower_id", "tv_cabinet_id", "height_cm", "elevation_cm"),
     "image": ("asset_id", "x", "y", "w", "h", "angle", "flip_h", "flip_v"),
 }
 
@@ -398,6 +399,7 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
                 + (() if opening.get("type") == "passage" else ("flip_h", "flip_v"))
                 + (("light_transparent", "swing_position") if opening.get("type") == "door" else ())
                 + (("opening_features",) if "opening_features" in opening else ())
+                + opening_height_fields(opening)
                 + (("host",) if opening.get("host") else ()),
             ))
             for opening in space.get("openings") or []
