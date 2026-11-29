@@ -12,6 +12,7 @@ export interface Plan3dPresentation {
   bounds: ViewRect;
   content: ViewRect;
   sectionHeight: number;
+  cameraHeight?: number;
   lightScope?: string;
   animateLights?: boolean;
   labelShadows?: readonly Plan3dContactShadow[];
@@ -148,19 +149,19 @@ export class Plan3dHost {
     if (this.disposed || !presentation || !crop) return;
     try {
       if (!(crop.w > 0 && crop.h > 0)) return;
-      const { bounds, content, preset, sectionHeight } = presentation;
-      const camera = plan3dCamera(preset, bounds, content, sectionHeight, crop);
+      const { bounds, content, preset, sectionHeight, cameraHeight = sectionHeight } = presentation;
+      const camera = plan3dCamera(preset, bounds, content, cameraHeight, crop);
       if (presentation.world.floorInk?.detail && !this.viewport.blocked) {
         const pixels = this.viewport.pixelSize();
         this.world.scheduleFloorDetail(camera, pixels, [pixels.width, pixels.height, crop.x, crop.y, crop.w, crop.h,
-          preset.rotDeg, preset.tiltDeg, sectionHeight, bounds.x, bounds.y, bounds.w, bounds.h,
+          preset.rotDeg, preset.tiltDeg, cameraHeight, bounds.x, bounds.y, bounds.w, bounds.h,
           content.x, content.y, content.w, content.h].join('|'));
       }
       // The gesture moves existing meshes. Reconcile glyph raster density on
       // the next authored frame instead of touching every marker each tick.
       if (!cameraOnly) {
         const { width, height } = this.viewport.pixelSize();
-        const markerFrame = [width, height, crop.x, crop.y, crop.w, crop.h, preset.rotDeg, preset.tiltDeg].join('|');
+        const markerFrame = [width, height, crop.x, crop.y, crop.w, crop.h, preset.rotDeg, preset.tiltDeg, cameraHeight].join('|');
         if (markerFrame !== this.markerFrame || this.markers !== this.paintedMarkers) {
           this.markerFrame = markerFrame;
           this.paintedMarkers = this.markers;
@@ -226,8 +227,8 @@ export class Plan3dHost {
     try {
       world.present(presentation.world);
       if (!await world.ready() || this.disposed || signal.aborted) return { image: null };
-      const { bounds, content, preset, sectionHeight } = presentation;
-      const camera = plan3dCamera(preset, bounds, content, sectionHeight, view);
+      const { bounds, content, preset, cameraHeight = presentation.sectionHeight } = presentation;
+      const camera = plan3dCamera(preset, bounds, content, cameraHeight, view);
       const image = await this.viewport.snapshot({ scene: world.scene, camera }, { width: size[0], height: size[1] });
       if (signal.aborted || this.disposed) return { image: null };
       if (!portable) return { image };
@@ -237,7 +238,7 @@ export class Plan3dHost {
       // repositions and clips this image without a second GPU pass.
       const scale = 1500 / Math.max(rect.w, rect.h);
       const full = await this.viewport.snapshot({
-        scene: world.scene, camera: plan3dCamera(preset, bounds, content, sectionHeight, rect),
+        scene: world.scene, camera: plan3dCamera(preset, bounds, content, cameraHeight, rect),
       }, { width: Math.max(1, Math.round(rect.w * scale)), height: Math.max(1, Math.round(rect.h * scale)) });
       if (signal.aborted || this.disposed) return { image: null };
       return { image, full: full ? { image: full, rect } : undefined };

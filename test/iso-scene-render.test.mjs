@@ -12,7 +12,9 @@ import {
   isoSourceOpenings,
   isoStructuralOpeningHost,
   isoStructuralRoomGeometry,
+  isoWorldBounds,
   resolveIsoDecorationLayers,
+  resolveIsoFitScene,
   resolveIsoOverlayFitEnvelope,
   resolveIsoScene,
 } from '../test-build/iso-scene-geometry.js';
@@ -31,9 +33,10 @@ import {
   resolveIsoOverlayOwner,
 } from '../test-build/iso-overlays.js';
 import {
-  ISO_CAMERA, ISO_FLOOR_EDGE_HEIGHT, isoDisplayWallHeight,
+  ISO_CAMERA, ISO_FLOOR_EDGE_HEIGHT, isoCameraFor, isoDisplayWallHeight,
   projectPlanPoint, isoFloorMatrix,
 } from '../test-build/iso-projection.js';
+import { plan3dCamera, planWorldPoint } from '../test-build/plan-3d-camera.js';
 
 /**
  * #724: the overlay caches are keyed by the structural wall geometry. Every
@@ -647,6 +650,40 @@ test('physical wall cut and floor depth follow a finer 3D plan grid', () => {
     assert.equal(scene.physical.wallHeight, isoDisplayWallHeight(rawSpace) * scale);
     assert.ok(scene.floor.sides.length > 0);
     assert.deepEqual(scene.floor, buildIsoFloorGeometry(scene.physical.floor, ISO_FLOOR_EDGE_HEIGHT * scale, scene.camera));
+  }
+});
+
+test('fit includes the top of an elevated rotated model in the canonical and current 3D views', () => {
+  const liveFrame = { x: 0, y: 0, w: 100, h: 100 };
+  const rawSpace = { settings: { wall_section_height_cm: 140 } };
+  const source = createIsoStructuralSource({ ...structuralInput(), rawSpace });
+  const input = { source, cellCm: 5, liveFrame, cache: new Map() };
+  const ordinary = resolveIsoFitScene(input);
+  assert.equal(ordinary.cameraHeight, undefined);
+  const cut = ordinary.physical.wallHeight;
+  const top = 200 * cut / 140;
+  const angle = 36 * Math.PI / 180;
+  const fitPoints = [[-12, -7], [12, -7], [12, 7], [-12, 7]].flatMap(([dx, dy]) =>
+    [30 * cut / 140, top].map(height => [
+      25 + dx * Math.cos(angle) - dy * Math.sin(angle),
+      29 + dx * Math.sin(angle) + dy * Math.cos(angle),
+      height,
+    ]));
+  const inCrop = (scene, rotation, point) => {
+    const camera = plan3dCamera(isoCameraFor(rotation), isoWorldBounds(scene, liveFrame), liveFrame,
+      scene.cameraHeight ?? cut, scene.frame);
+    const projected = planWorldPoint(...point).project(camera);
+    return projected.toArray().every(coord => Math.abs(coord) <= 1 + 1e-9);
+  };
+  assert.ok(fitPoints.some(point => !inCrop(ordinary, 0, point)), 'the former wall-cut frame crops this object');
+  const canonical = resolveIsoFitScene({ ...input, fitPoints });
+  assert.equal(canonical.cameraHeight, top);
+  assert.equal(canonical.physical.wallHeight, cut, 'camera extent cannot raise the actual wall section');
+  assert.strictEqual(canonical.physical, ordinary.physical, 'its saved volume does not rebuild masonry');
+  for (const rotation of [0, 45, 135, 225, 315]) {
+    const active = resolveIsoFitScene({ ...input, fitPoints, rotation });
+    assert.deepEqual(active.canonicalFrame ?? active.frame, canonical.frame);
+    assert.ok(fitPoints.every(point => inCrop(active, rotation, point)), 'clipped at rotation ' + rotation);
   }
 });
 

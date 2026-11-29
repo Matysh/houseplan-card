@@ -12,7 +12,7 @@ import { clampScale, fitView, islandsOf, roomPoly, type SpaceDisplay } from './l
 import {
   ISO_CAMERA, ISO_FLOOR_EDGE_HEIGHT,
   ISO_RAISED_OVERLAY_HEIGHT, ISO_WALL_HEIGHT, isoDisplayWallHeight,
-  projectedFrame, isoCameraFor, isoPerspectiveCamera, isoFloorMatrix, isoLocalPlaneCss, type PlanPoint, type ScenePoint, type IsoCamera,
+  projectedFrame, projectPlanPoint, isoCameraFor, isoPerspectiveCamera, isoFloorMatrix, isoLocalPlaneCss, type PlanPoint, type ScenePoint, type IsoCamera,
 } from './iso-projection';
 import { planRotation, type PlanRotation } from './view-frame';
 import {
@@ -282,6 +282,8 @@ export type IsoRenderScene = IsoSceneCacheEntry & {
   key: string;
   frame: Rect;
   camera: Readonly<IsoCamera>;
+  /** Optical extent above the wall cut, when visible decor reaches higher. */
+  cameraHeight?: number;
   /** Camera-independent source for consumers of world-space geometry. */
   physical: IsoPhysicalScene;
   canonicalFrame?: Rect;
@@ -539,12 +541,16 @@ export function createIsoStructuralSource(
   };
 }
 
+/** A point in plan X/Y at its render height above that plane. */
+export type Plan3dFitPoint = readonly [x: number, y: number, height: number];
+
 export interface ResolveIsoSceneInput {
   source: IsoStructuralSource;
   cache: Map<string, IsoSceneCacheEntry>;
   cellCm: number;
   liveFrame: Rect;
   contentFrame?: Rect;
+  fitPoints?: readonly Plan3dFitPoint[];
   /** Fixed production cameras only; arbitrary projection parameters are not a cache input. */
   rotation?: PlanRotation;
 }
@@ -568,8 +574,10 @@ export function resolveIsoScene(input: ResolveIsoSceneInput): IsoRenderScene {
     isoPhysicalScenes.set(value, structural);
     lruWrite(input.cache, input.source.key, value, 8);
   }
+  const fitPoints = input.fitPoints?.filter(point => point.every(Number.isFinite) && point[2] >= 0);
+  const cameraHeight = fitPoints?.reduce((height, point) => Math.max(height, point[2]), wallHeight) ?? wallHeight;
   const nextCamera = isoPerspectiveCamera(isoCameraFor(rotation), lensBounds(structural) ?? input.liveFrame,
-    input.contentFrame, wallHeight);
+    input.contentFrame, cameraHeight);
   // Carry the camera with the worker projection, then reuse that same object
   // while the lens is unchanged. Furniture and device ink cache by identity.
   // Older entries still supply the physical floor for an exact reprojection.
@@ -601,7 +609,9 @@ export function resolveIsoScene(input: ResolveIsoSceneInput): IsoRenderScene {
     floorDepth: floorEdgeHeight,
     raisedHeight,
   }, camera);
-  return { key: input.source.key, ...value, frame, camera, physical: structural };
+  const fitBounds = fitPoints && rectFromPoints(fitPoints.map(([x, y, z]) => projectPlanPoint([x, y], z, camera)));
+  return { key: input.source.key, ...value, frame: fitBounds ? unionRect(frame, fitBounds) : frame, camera,
+    ...(cameraHeight > wallHeight ? { cameraHeight } : {}), physical: structural };
 }
 
 /** Lazy orchestration of canonical/active fit; the eager card supplies only its frame inputs. */
