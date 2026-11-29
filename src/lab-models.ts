@@ -1,7 +1,7 @@
 /** Lazy GLB decoding, previews and placement controls. */
 import {html, nothing} from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import {LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, type BufferGeometry, MeshBasicMaterial, Color, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type Object3D} from 'three';
+import {LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, type BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
@@ -580,13 +580,15 @@ export function renderLabModels(runtime: any) {
     </hp-dialog>` : nothing)}`;
 }
 
-export class LabModelWorld{
+type ModelMaterial = MeshBasicMaterial | MeshStandardMaterial;
+
+export class LabModelWorld {
   readonly group = new Group();
   private key = '';
   shadows:LabModelFloorShadow[]=[];
   private assetOwners: (() => void)[] = [];
   get shadowKey(){return this.key;}
-  constructor(private changed?:()=>void, private litMaterial?:(params:any)=>MeshBasicMaterial){}
+  constructor(_changed?: () => void, private litMaterial?: (params: MeshBasicMaterialParameters) => MeshBasicMaterial) {}
   present(shapes: readonly DecorModel3d[], width: number, depth: number, cellCm: number,
     assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision = 0) {
     const key = JSON.stringify([revision, shapes, width, depth, cellCm]);
@@ -608,16 +610,53 @@ export class LabModelWorld{
       const mx = sh.flip_h ? -sx : sx, mz = sh.flip_v ? -sz : sz;
       root.scale.set(mx, sy, mz);
       root.position.set(-(min[0] + s[0] / 2) * mx, -min[1] * sy, -(min[2] + s[2] / 2) * mz);
-      root.traverse(o=>{if(o instanceof Mesh){
-        o.geometry=o.geometry.clone(); if(!o.geometry.getAttribute('normal'))o.geometry.computeVertexNormals();
-        const normals=o.geometry.getAttribute('normal'),previous=o.geometry.getAttribute('color'),channels=previous?.itemSize===4?4:3,colors=new Float32Array(normals.count*channels);
-        for(let i=0;i<normals.count;i++){const shade=.76+.20*Math.max(0,normals.getY(i))+.08*normals.getX(i)-.08*normals.getZ(i);
-          colors[i*channels]=(previous?.getX(i)??1)*shade;colors[i*channels+1]=(previous?.getY(i)??1)*shade;colors[i*channels+2]=(previous?.getZ(i)??1)*shade;
-          if (channels === 4) colors[i*channels+3] = previous.getW(i);}
-        o.geometry.setAttribute('color',new Float32BufferAttribute(colors,channels));
-        const material=(m:any)=>(this.litMaterial ?? ((params:any)=>new MeshBasicMaterial(params)))({color:m.color??new Color('white'),map:m.map??null,vertexColors:true,side:m.side,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,depthWrite:!m.transparent});o.material=Array.isArray(o.material)?o.material.map(material):material(o.material);}});
+      root.traverse(object => {
+        if (!(object instanceof Mesh)) return;
+        const source = object.material as ModelMaterial | ModelMaterial[];
+        const materials = Array.isArray(source) ? source : [source];
+        const lit = materials.some(material => !(material instanceof MeshBasicMaterial));
+        object.geometry = object.geometry.clone();
+        if (lit) {
+          if (!object.geometry.hasAttribute('normal')) object.geometry.computeVertexNormals();
+          const normals = object.geometry.getAttribute('normal');
+          const previous = object.geometry.getAttribute('color');
+          const channels = previous?.itemSize === 4 ? 4 : 3;
+          const colors = new Float32Array(normals.count * channels);
+          for (let i = 0; i < normals.count; i++) {
+            const shade = .76 + .20 * Math.max(0, normals.getY(i)) + .08 * normals.getX(i) - .08 * normals.getZ(i);
+            colors[i * channels] = (previous?.getX(i) ?? 1) * shade;
+            colors[i * channels + 1] = (previous?.getY(i) ?? 1) * shade;
+            colors[i * channels + 2] = (previous?.getZ(i) ?? 1) * shade;
+            if (channels === 4) colors[i * channels + 3] = previous.getW(i);
+          }
+          object.geometry.setAttribute('color', new Float32BufferAttribute(colors, channels));
+        }
+        const display = materials.map(material => this.displayMaterial(material));
+        object.material = Array.isArray(source) ? display : display[0];
+        // GLTFLoader marks only BLEND as transparent. OPAQUE and MASK remain
+        // shadow casters and the latter keeps its texture/vertex alpha cutoff.
+        object.userData.hpLightTransparent = materials.every(material => material.transparent);
+      });
       wrapper.add(root);wrapper.rotation.y=-(sh.angle??0)*Math.PI/180;wrapper.position.set((sh.x+sh.w/2)*width,sh.elevation_cm*unit,(sh.y+sh.h/2)*depth);this.group.add(wrapper);
     }
+  }
+
+  private displayMaterial(source: ModelMaterial): MeshBasicMaterial {
+    if (source instanceof MeshBasicMaterial) {
+      // GLTFLoader uses MeshBasicMaterial for KHR_materials_unlit. Keep its
+      // vertex channels and alpha untouched and bypass the scene light shader.
+      const material = source.clone();
+      material.toneMapped = false;
+      return material;
+    }
+    const params: MeshBasicMaterialParameters = {
+      color: source.color, map: source.map, alphaMap: source.alphaMap, vertexColors: true,
+      side: source.side, transparent: source.transparent, opacity: source.opacity,
+      alphaTest: source.alphaTest, depthWrite: source.depthWrite, toneMapped: false,
+    };
+    const material = this.litMaterial?.(params) ?? new MeshBasicMaterial(params);
+    material.forceSinglePass = source.forceSinglePass;
+    return material;
   }
 
   dispose(): void {
