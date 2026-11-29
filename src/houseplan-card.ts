@@ -1,6 +1,6 @@
 import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
 import { architecturalFloorTone } from './iso-architectural-tone';
-import { ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewsReady,
+import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewsReady,
   visibleModelShapes } from './model-assets';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
@@ -4531,6 +4531,7 @@ export class HouseplanCard extends LitElement {
 
   public disconnectedCallback(): void {
     this._spatial.dispose();
+    clearModelViews(this);
     this._spatial.startupSource = undefined;
     this._floorPreparation?.dispose(); this._floorPreparation = null; this._floorPendingMode = null;
     this._startupFloor?.dispose(); this._startupFloor = undefined; this._startupStyle = undefined;
