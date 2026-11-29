@@ -19,6 +19,7 @@ export interface RoofWindowHost {
   readonly _canEdit: boolean;
   readonly _kiosk: boolean;
   readonly isConnected: boolean;
+  readonly renderRoot: ParentNode;
   readonly planHost: PlanHost;
   _cfgEpoch: number; _modelCache: unknown; _gridPitch: number; _cellCm: number;
   _renderProjection: string;
@@ -44,6 +45,7 @@ const normAngle = (a: number): number => ((a % 360) + 360) % 360;
 
 export class RoofWindowRuntime {
   private selectedId: string | null = null;
+  private roomGearActivation: EventTarget | null = null;
   private selectionSpace = '';
   private preview: { space: string; window: RoofWindow } | null = null;
   private message: I18nKey | null = null;
@@ -214,7 +216,35 @@ export class RoofWindowRuntime {
     if (this.host._tool === 'skylight') this.host._activateMarkupTool('select');
     return true;
   }
-  private down(event: PointerEvent, window: RoofWindow, mode: DragMode): void {
+  /** The room gear is rendered above the plan. Let the actual pane capture
+   * a pointer over its footprint while preserving the rest of the gear. */
+  public captureRoomGearPointer(event: PointerEvent): boolean {
+    this.roomGearActivation = null;
+    if (!this.canSelect || this.drag || event.button !== 0 || !this.items.length) return false;
+    const point = this.host._svgPoint(event);
+    const window = [...this.items].reverse().find(item => {
+      const x = point[0] - item.x * 1000, y = point[1] - item.y * 1000;
+      const angle = item.angle * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
+      return Math.abs(x * cos + y * sin) <= item.width * 500
+        && Math.abs(y * cos - x * sin) <= item.height * 500;
+    });
+    if (!window) return false;
+    const pane = this.host.renderRoot.querySelector('.stage .roof-windows [data-id="'
+      + CSS.escape(window.id) + '"] [data-hp="roof-aperture"]');
+    if (!pane) return false;
+    this.roomGearActivation = event.currentTarget;
+    this.down(event, window, 'move', pane);
+    return true;
+  }
+
+  public consumeRoomGearClick(event: MouseEvent): boolean {
+    if (!event.detail || this.roomGearActivation !== event.currentTarget) return false;
+    this.roomGearActivation = null;
+    event.stopPropagation();
+    return true;
+  }
+
+  private down(event: PointerEvent, window: RoofWindow, mode: DragMode, target = event.currentTarget as Element): void {
     if (!this.canSelect || this.drag || event.button !== 0) return;
     event.stopPropagation();
     event.preventDefault();
@@ -222,7 +252,6 @@ export class RoofWindowRuntime {
     this.selectedId = window.id;
     this.selectionSpace = this.host._space;
     this.message = null;
-    const target = event.currentTarget as Element;
     this.drag = { window, space: this.host._space, pointerId: event.pointerId, mode, target,
       start: this.host._svgPoint(event), next: { ...window }, rotation: this.host._rotation,
       authority: this.host.planHost.authorityKey, writeRevision: this.host.planHost.writeAuthorityRevision, moved: false };

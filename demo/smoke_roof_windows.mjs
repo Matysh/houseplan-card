@@ -57,7 +57,7 @@ try {
   await panel.waitFor();
   await clickPlan(170, 170);
   assert.equal(await state(), undefined, 'a footprint crossing masonry is refused');
-  await clickPlan(465, 510);
+  await clickPlan(500, 500);
   await writesIdle();
   const created = await state();
   assert.equal(created.room_id, 'room');
@@ -65,6 +65,20 @@ try {
   assert.equal(Math.round(created.width * 1200), 78);
   assert.equal(Math.round(created.height * 1200), 118);
   assert.equal(await card.locator('[data-hp="roof-resize"]').count(), 4);
+
+  await field('width', 30);
+  await field('height', 30);
+  await panel.locator('.barclose').click();
+  const gear = card.locator('[data-hp="room-settings"][data-room="room"]');
+  const box = await gear.boundingBox();
+  assert.ok(box);
+  const gearCenter = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  assert.equal(await page.evaluate(({ x, y }) => window.__card.renderRoot.elementFromPoint(x, y)
+    ?.closest('[data-hp="room-settings"]')?.dataset.room, gearCenter), 'room');
+  await page.mouse.click(gearCenter.x, gearCenter.y);
+  await panel.waitFor();
+  assert.equal(await card.locator('[data-hp="roof-resize"]').count(), 4,
+    'the room gear does not intercept an overlapped minimum-size pane');
 
   await field('width', 105);
   await field('height', 92);

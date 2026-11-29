@@ -886,6 +886,7 @@ export interface HouseplanEditorHostPort {
   _spaceH: number;
   _spaceModel: () => SpaceModel | undefined;
   _spaceModelById: (id: string | null | undefined) => SpaceModel | undefined;
+  _roofWindows: import('./roof-windows').RoofWindowRuntime;
   _spaceWalls: WallEntry[];
   _splitSel: { roomId: string; pts: number[][]; } | null;
   _stageBgHex: () => string;
@@ -10907,12 +10908,16 @@ private _renderRoomGear(
       style="left:${left}%;top:${top}%${this.host._markup ? '' : ';display:none'}"
       ?inert=${!this.host._markup} aria-hidden=${this.host._markup ? nothing : 'true'}
       data-hp-tooltip=${this.host._t('room.settings_title')} aria-label=${this.host._t('room.settings_title')}
-      @pointerdown=${(e: PointerEvent) => this.roomGear.pointerDown(e, r)}
+      @pointerdown=${(e: PointerEvent) => {
+        if (!this.host._roofWindows.captureRoomGearPointer(e)) this.roomGear.pointerDown(e, r);
+      }}
       @pointermove=${(e: PointerEvent) => this.roomGear.pointerMove(e)}
       @pointerup=${(e: PointerEvent) => this.roomGear.pointerUp(e)}
       @pointercancel=${(e: PointerEvent) => this.roomGear.pointerCancel(e)}
       @lostpointercapture=${(e: PointerEvent) => this.roomGear.pointerCancel(e)}
-      @click=${(e: MouseEvent) => this.roomGear.click(e, r)}>
+      @click=${(e: MouseEvent) => {
+        if (!this.host._roofWindows.consumeRoomGearClick(e)) this.roomGear.click(e, r);
+      }}>
       <ha-icon icon="mdi:cog-outline"></ha-icon>
       <span class="rlgeartext">${this.host._t('room.settings_short')}</span>
     </button>`;
