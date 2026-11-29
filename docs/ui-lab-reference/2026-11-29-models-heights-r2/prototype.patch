@@ -1,0 +1,2293 @@
+diff --git a/demo/ui-lab/default-plan/fixture.json b/demo/ui-lab/default-plan/fixture.json
+index ced38943f2..731df7a545 100644
+--- a/demo/ui-lab/default-plan/fixture.json
++++ b/demo/ui-lab/default-plan/fixture.json
+@@ -1578,6 +1578,60 @@
+             "opacity": 1,
+             "width_cm": 3.6,
+             "angle": -90
++          },
++          {
++            "id": "preview-lab-chair",
++            "kind": "rect",
++            "x": 0.48,
++            "y": 0.22,
++            "w": 0.045,
++            "h": 0.045,
++            "color": "#03a9f4",
++            "width_cm": 0.5,
++            "opacity": 1,
++            "fill": false,
++            "labModel": {
++              "asset": "lab-chair",
++              "name": "Стул · пример.glb",
++              "height_cm": 105.5,
++              "elevation_cm": 0
++            }
++          },
++          {
++            "id": "preview-lab-cabinet",
++            "kind": "rect",
++            "x": 0.53,
++            "y": 0.18,
++            "w": 0.09166666666666666,
++            "h": 0.0375,
++            "color": "#03a9f4",
++            "width_cm": 0.5,
++            "opacity": 1,
++            "fill": false,
++            "labModel": {
++              "asset": "lab-cabinet",
++              "name": "Шкаф · пример.glb",
++              "height_cm": 150,
++              "elevation_cm": 0
++            }
++          },
++          {
++            "id": "preview-lab-pendant",
++            "kind": "rect",
++            "x": 0.57,
++            "y": 0.32,
++            "w": 0.043333333333333335,
++            "h": 0.043333333333333335,
++            "color": "#03a9f4",
++            "width_cm": 0.5,
++            "opacity": 1,
++            "fill": false,
++            "labModel": {
++              "asset": "lab-pendant",
++              "name": "Подвесной светильник · пример.glb",
++              "height_cm": 73,
++              "elevation_cm": 140
++            }
+           }
+         ],
+         "plan_aspect": null,
+@@ -55285,4 +55339,4 @@
+       "mass": "kg"
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/demo/ui-lab/mock-ha.mjs b/demo/ui-lab/mock-ha.mjs
+index 58de1b300d..d7f1dc6319 100644
+--- a/demo/ui-lab/mock-ha.mjs
++++ b/demo/ui-lab/mock-ha.mjs
+@@ -8,7 +8,12 @@ export async function createMockHa(notify) {
+   const KEY = sessionKey(identity);
+   let saved;
+   let persistenceReady = true;
+-  try { saved = await loadBrowserSession(identity); }
++  try {
++    // Local #1631 iteration: carry the same dataset's previous prototype
++    // session forward once, without replacing or deleting the original.
++    saved = await loadBrowserSession(identity, { ...identity,
++      productFingerprint: '18e5f46d853b3944ce38febe1c1017e443ecb26bfb05ce56b48967ecde432714' });
++  }
+   catch (error) {
+     persistenceReady = false;
+     notify(`Сессия не загружена: ${error.message}. Исходная запись сохранена; автосохранение отключено до импорта или сброса.`);
+@@ -17,8 +22,15 @@ export async function createMockHa(notify) {
+   const emit = (type, rev, extra) => queueMicrotask(() => {
+     for (const fn of listeners.get(type) || []) fn({ event_type: type, data: { rev, ...extra } });
+   });
+-  const store = createFixtureStore(saved?.config || fixture.config, saved?.layout || fixture.layout, emit, { externalScreens: true });
++  const labConfig = structuredClone(saved?.config || fixture.config);
++  labConfig.settings = { ...labConfig.settings, sun_rays: true };
++  for (const space of labConfig.spaces) space.settings = { ...space.settings, sun_rays: true };
++  const store = createFixtureStore(labConfig, saved?.layout || fixture.layout, emit, { externalScreens: true });
+   const runtime = { ...fixture, states: saved?.states || fixture.states };
++  // Fixed daytime sun for visual approval; no connection to the real HA sun.
++  runtime.states = { ...runtime.states, 'sun.sun': { ...runtime.states['sun.sun'],
++    state: 'above_horizon', attributes: { ...runtime.states['sun.sun']?.attributes,
++      azimuth: 117, elevation: 40, rising: true } } };
+   const virtualOff = new Set(saved?.virtualLightsOff || fixture.virtualLightsOff || []);
+   let virtualRev = 0;
+   const recorder = window.__labSafety;
+diff --git a/demo/ui-lab/session.mjs b/demo/ui-lab/session.mjs
+index 21f065591c..af57eefe80 100644
+--- a/demo/ui-lab/session.mjs
++++ b/demo/ui-lab/session.mjs
+@@ -117,13 +117,18 @@ async function sessionRecord(key, write, value) {
+   });
+ }
+ 
+-export async function loadBrowserSession(identity) {
++export async function loadBrowserSession(identity, previousIdentity) {
+   const key = sessionKey(identity);
+   const text = await sessionRecord(key, false);
+   if (text === null) return null; // Explicit reset; do not resurrect a legacy copy.
+   if (text !== undefined) return parseSession(text, identity);
+   const legacy = localStorage.getItem(key);
+-  if (legacy === null) return null;
++  if (legacy === null) {
++    if (!previousIdentity || sessionKey(previousIdentity) === key) return null;
++    const previous = await loadBrowserSession(previousIdentity);
++    if (previous) await saveBrowserSession(identity, previous);
++    return previous;
++  }
+   const snapshot = parseSession(legacy, identity);
+   await sessionRecord(key, true, legacy);
+   return snapshot;
+diff --git a/src/card-runtime.ts b/src/card-runtime.ts
+index 7ab9022b83..e15fec17c2 100644
+--- a/src/card-runtime.ts
++++ b/src/card-runtime.ts
+@@ -28,13 +28,13 @@ export const lruWrite = <K, V>(cache: Map<K, V>, key: K, value: V, limit: number
+ };
+ 
+ export type MarkupTool = 'select' | 'draw' | 'column' | 'merge' | 'split' | 'resize'
+-  | 'opening' | 'stairs' | 'wallthick' | 'delroom';
++  | 'opening' | 'skylight' | 'stairs' | 'wallthick' | 'delroom';
+ export type DecorTool = 'select' | 'backdrop' | 'line' | 'rect' | 'ellipse' | 'text'
+   | 'furniture' | 'image' | 'erase';
+ 
+ const MARKUP_TOOLS = new Set<MarkupTool>([
+   'select', 'draw', 'column', 'merge', 'split', 'resize',
+-  'opening', 'stairs', 'wallthick', 'delroom',
++  'opening', 'skylight', 'stairs', 'wallthick', 'delroom',
+ ]);
+ 
+ /** Warm viewport may contain a tool token written by an older bundle. */
+diff --git a/src/decor-image-editor.ts b/src/decor-image-editor.ts
+index e905727b1e..2f859c633a 100644
+--- a/src/decor-image-editor.ts
++++ b/src/decor-image-editor.ts
+@@ -19,7 +19,8 @@ import { CANVAS_LIMIT, NORM_W, clampCanvasN } from './space-geometry';
+ import type { DecorShape } from './editors/decor/types';
+ import { decorCmToUnits } from './editors/decor/geometry';
+ import { ensureSettingsDialogStyles } from './editors/settings-styles';
+-import { toggleRow } from './editors/form-kit';
++import { toggleRow, helpLabel } from './editors/form-kit';
++import { furnitureVerticalSize } from './furniture-height';
+ 
+ interface DecorImageEditorHooks<Snapshot> {
+   decorSnap: (raw: number[], pointerType?: string) => number[];
+@@ -56,14 +57,15 @@ export class DecorImageEditor<Snapshot> {
+     const sp = this.host._curSpaceCfg;
+     if (!asset || !sp) return;
+     const at = this.hooks.decorSnap(raw, pointerType);
+-    const size = initialDecorImageCm(asset.width, asset.height);
++    const size = (asset as any).__size ?? initialDecorImageCm(asset.width, asset.height);
+     const w = decorCmToUnits(size.w, this.host._cellCm, this.host._gridPitch) / NORM_W;
+     const h = decorCmToUnits(size.h, this.host._cellCm, this.host._gridPitch)
+       / this.host._decorH;
+     const id = 'di' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+     const before = this.hooks.geometrySnapshot();
+     sp.decor = [...this.host._decorList, {
+-      id, kind: 'image', asset_id: asset.asset_id,
++      id, kind: (asset as any).__labModel ? 'rect' : 'image', asset_id: asset.asset_id,
++      ...((asset as any).__labModel ? {labModel:{...(asset as any).__labModel},color:'#03a9f4',width_cm:.5,fill:false} : {}),
+       x: clampCanvasN(at[0] / NORM_W - w / 2),
+       y: clampCanvasN(at[1] / this.host._decorH - h / 2),
+       w, h, opacity: 1,
+@@ -85,7 +87,7 @@ export class DecorImageEditor<Snapshot> {
+       return nothing;
+     }
+     const at = this.hooks.decorSnap(input.raw, 'mouse');
+-    const cm = initialDecorImageCm(asset.width, asset.height);
++    const cm = (asset as any).__size ?? initialDecorImageCm(asset.width, asset.height);
+     const w = decorCmToUnits(cm.w, this.host._cellCm, this.host._gridPitch) / NORM_W;
+     const h = decorCmToUnits(cm.h, this.host._cellCm, this.host._gridPitch)
+       / this.host._decorH;
+@@ -244,6 +246,7 @@ export class DecorImageEditor<Snapshot> {
+ 
+   public renderImagePalette(): TemplateResult {
+     const armed = this.host._decorImagePalette;
++    if((armed as any)?.__labModel) return html`<div style="padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap"><strong>${armed!.name}</strong><p style="margin:0;font-size:12px;color:var(--secondary-text-color)">Клик — разместить. Перетаскивание — двигать план. Esc — отменить.</p></div>`;
+     return html`<div class="furnpalette imagepalette" role="dialog"
+       aria-label=${this.host._t('decor.image_title')}
+       @pointerdown=${(event: Event) => event.stopPropagation()}>
+@@ -427,6 +430,8 @@ export class DecorImageEditor<Snapshot> {
+   public renderShapeDialog(): TemplateResult {
+     const dialog = this.host._decorShapeDialog!;
+     const kit = dialog.kind === 'furniture';
++    const furniture = this.host._decorList.find(item => item.id === dialog.id);
++    const vertical = furniture?.kind === 'furniture' ? furnitureVerticalSize({ ...furniture, symbol: dialog.symbol ?? furniture.symbol }) : null;
+     ensureSettingsDialogStyles(this.host);
+     const inputClass = 'namein hpf-input';
+     const canFill = dialog.kind === 'rect' || dialog.kind === 'ellipse';
+@@ -579,6 +584,16 @@ export class DecorImageEditor<Snapshot> {
+             @input=${(event: Event) => (this.host._decorShapeDialog = {
+               ...dialog, angle: (event.target as HTMLInputElement).value,
+             })} />
++          ${vertical ? html`<div class="hpf-section-title">3D</div>
++            ${([['furnitureHeightCm', 'Высота', vertical.height, .1, 'Физическая высота мебели. Изменение не поднимает нижнюю грань.'],
++              ['furnitureElevationCm', 'Высота над полом', vertical.elevation, 0, 'Расстояние от пола до нижней грани мебели. 0 — мебель стоит на полу.']] as const).map(([key, label, fallback, min, hint]) => html`
++              <label for=${`decor-${key}`}>${helpLabel(label, html`<hp-help instant .ariaLabel=${label} .text=${hint}></hp-help>`)}</label>
++              <div class="colorrow"><input id=${`decor-${key}`} class=${inputClass} type="number" min=${min} max="10000" step="any"
++                .value=${String(dialog[key] ?? Number(fallback.toFixed(3)))} @input=${(event: Event) => {
++                  const raw = (event.target as HTMLInputElement).value, value = Number(raw);
++                  if (raw && Number.isFinite(value) && value >= min && value <= 10000) this.host._decorShapeDialog = { ...dialog, [key]: value };
++                }}/><span>см</span></div>`)}
++            <p class="rhint">Высота и подъём влияют только на 3D. Размеры на плане не меняются.</p>` : nothing}
+           ${canFill ? html`<label class="dfill"><input data-hp="field" data-field="decor-fill" type="checkbox" .checked=${!!dialog.fill}
+             @change=${(event: Event) => (this.host._decorShapeDialog = {
+               ...dialog, fill: (event.target as HTMLInputElement).checked,
+diff --git a/src/device-contact-card.ts b/src/device-contact-card.ts
+index d636753958..79c2a93e6f 100644
+--- a/src/device-contact-card.ts
++++ b/src/device-contact-card.ts
+@@ -92,7 +92,7 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
+   const neutralBase = effectiveDeviceBaseSize(2.5) * unit;
+   const iconScale = host._mode === 'view' ? host._effectiveKioskScale.icon : 1;
+   const icons = positionableIconMarkers(host._renderDevices, space.id, ledStripsByMarker(space));
+-  const wallTop = camera ? gridVisualUnits(isoDisplayWallHeight(), host._cellCm) : 0;
++  const wallTop = camera ? gridVisualUnits(isoDisplayWallHeight((host as any)._curSpaceCfg), host._cellCm) : 0;
+   const elevations = camera ? new Map(icons.flatMap(d => {
+     if (d.marker?.height_cm == null) return [];
+     const height = markerHeightGeometry(d.marker.height_cm, host._cellCm, wallTop, 0);
+diff --git a/src/editor-context-menu.ts b/src/editor-context-menu.ts
+index 5d285cdefe..56e8276ab7 100644
+--- a/src/editor-context-menu.ts
++++ b/src/editor-context-menu.ts
+@@ -12,7 +12,7 @@ export interface EditorMenuItem {
+ }
+ export interface EditorMenuModel {
+   /** A new opening always gets a new owner token, even for the same object. */
+-  token: object; hp: 'device-context-menu' | 'decor-context-menu' | 'catalog-context-menu' | 'node-context-menu' | 'room-context-menu' | 'header-actions-menu'; items: EditorMenuItem[];
++  token: object; hp: 'device-context-menu' | 'decor-context-menu' | 'catalog-context-menu' | 'node-context-menu' | 'room-context-menu' | 'opening-context-menu' | 'header-actions-menu'; items: EditorMenuItem[];
+   density?: 'compact' | 'touch'; label?: string;
+   presentation?: 'disclosure';
+   anchor: RectLike | (() => RectLike); gap?: number; minWidth?: number; viewport?: () => FloatingViewport;
+@@ -180,7 +180,7 @@ export class EditorContextMenu {
+     this.view = html`<div class="hpf-context-menu ${model.density === 'touch' ? 'hpf-context-menu-touch' : ''} ${model.presentation === 'disclosure' ? 'hpf-context-menu-disclosure' : ''}"
+       data-hp=${model.hp === 'device-context-menu' ? 'device-context-menu' : model.hp === 'decor-context-menu' ? 'decor-context-menu'
+           : model.hp === 'catalog-context-menu' ? 'catalog-context-menu' : model.hp === 'header-actions-menu' ? 'header-actions-menu'
+-          : model.hp === 'room-context-menu' ? 'room-context-menu' : 'node-context-menu'}
++          : model.hp === 'room-context-menu' ? 'room-context-menu' : model.hp === 'opening-context-menu' ? 'opening-context-menu' : 'node-context-menu'}
+       role="menu" aria-label=${model.label ?? nothing}
+       ${ref(element => this.mount(element, token))}
+       @pointerdown=${(event: Event) => event.stopPropagation()} @click=${(event: Event) => event.stopPropagation()}
+diff --git a/src/editors/decor/types.ts b/src/editors/decor/types.ts
+index 8428fe9742..66c3ac8b2e 100644
+--- a/src/editors/decor/types.ts
++++ b/src/editors/decor/types.ts
+@@ -10,6 +10,7 @@ export type DecorBoxKind = (typeof DECOR_BOX_KINDS)[number];
+ export type DecorKind = 'line' | 'text' | DecorBoxKind;
+ 
+ export interface DecorBase {
++  labModel?: {asset:string;name:string;height_cm:number;elevation_cm:number};
+   id: string;
+   kind: DecorKind;
+   color?: string;
+@@ -72,6 +73,9 @@ export interface DecorText extends DecorBase {
+ export interface DecorFurniture extends DecorBoxBase {
+   kind: 'furniture';
+   symbol: string;
++  /** Physical 3D dimensions; absent values preserve the library volume. */
++  height_cm?: number;
++  elevation_cm?: number;
+   /** Mounted equipment is derived from its desk; the tower keeps its own box. */
+   workstation?: 'mounted' | 'tower';
+   /** Same-space computer/tower owned by this mounted desk. */
+diff --git a/src/editors/properties/catalog.ts b/src/editors/properties/catalog.ts
+index b03346f2e8..9988082dee 100644
+--- a/src/editors/properties/catalog.ts
++++ b/src/editors/properties/catalog.ts
+@@ -14,6 +14,7 @@ import type { PropertiesString } from './strings';
+ import { cmPerNorm, decorPropertiesBox, canonicalPropertiesAngle, type PropertiesBackdrop } from './transforms';
+ import { freePartitionEnds, propertiesContourRooms } from './physical';
+ import type { OpeningDimension } from '../../opening-dimensions';
++import { furnitureVerticalSize } from '../../furniture-height';
+ 
+ export interface PropertiesSpace extends PropertiesBackdrop {
+   id: string; title: string; plan_url?: string;
+@@ -147,6 +148,8 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+       featureTitle = 'column'; features.push(choice('shape', 'shape', column.shape, ['square', 'circle'].map(key => ({ value: key, label: t(key as PropertiesString) }))));
+     } else if (target.kind === 'opening') {
+       const opening = target.value; kind = opening.type;
++      actions = [{ ...action('opening-settings', 'opening_settings', 'settings'), wide: true },
++        { ...action('delete', 'delete', 'delete'), wide: true }];
+       position = [numericPos('x', opening.x, true), numericPos('y', opening.y, true)];
+       const ref = context.openingReference;
+       position.push({ key: 'gap', label: ref?.source === 'host-end' ? 'wall_end_gap' : 'corner_gap',
+@@ -155,6 +158,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+       positionHint = ref ? 'gap_hint' : 'gap_unavailable';
+       geometry = [number('length', 'opening_width', opening.length * factor, 'cm', { min: 20, max: 600, step: 5 }), disabled('h', 'height'), angle(opening.angle, true), disabled('scale', 'scale', '%')];
+       geometryHint = 'opening_hint';
++      if(opening.type==='window'||opening.type==='door') {
++        geometry[1]=number('height_cm','vertical_height',opening.height_cm ?? (opening.type==='window'?86.8:128.8),'cm',{min:1,max:600});
++        if(opening.type==='window') geometry.push(number('sill_height_cm','sill_height',opening.sill_height_cm ?? 53.2,'cm',{min:0,max:600,wide:true}));
++      }
+       if (opening.type !== 'passage') {
+         featureTitle = opening.type === 'door' ? 'door_features' : opening.type;
+         if (opening.type === 'door') features.push({ key: 'light_transparent', label: 'light_transparent', value: opening.light_transparent === true, control: 'toggle', wide: true });
+@@ -267,7 +274,20 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+           ...color('fill', 'fill', visual.fillColor, visual.fillOpacity), value: { color: visual.fillColor, opacity: visual.fillOpacity, noFill: !visual.fill },
+         };
+         if (shape.kind === 'line') appearance[3] = { key: 'line_style', label: 'line_style', value: shape.line_style ?? 'solid', control: 'select', options: ['solid', 'dashed'].map(value => ({ value, label: t(value as PropertiesString) })) };
+-        if (shape.kind === 'furniture') { featureTitle = 'furniture'; reflection(shape); }
++        if (shape.kind === 'furniture') {
++          featureTitle = 'furniture'; reflection(shape);
++          const vertical = furnitureVerticalSize(shape);
++          features.push(number('furniture_height','model_height',vertical.height,'cm',{min:.1,max:10000,wide:true}),
++            number('furniture_elevation','model_elevation',vertical.elevation,'cm',{min:0,max:10000,wide:true}));
++        }
++      }
++      if(shape.labModel) {
++        title=shape.labModel.name;featureTitle='model_3d';
++        features.splice(0,features.length,
++          number('model_height','model_height',shape.labModel.height_cm,'cm',{min:.1,max:10000,wide:true}),
++          number('model_elevation','model_elevation',shape.labModel.elevation_cm,'cm',{min:0,max:10000,wide:true}));
++        appearance=[];
++        geometry[0].label='length';geometry[1].label='width';
+       }
+       const atFront = space.decor?.[space.decor.length - 1]?.id === shape.id, atBack = space.decor?.[0]?.id === shape.id;
+       actions = [
+diff --git a/src/editors/properties/editor.ts b/src/editors/properties/editor.ts
+index 014c2b566b..ce92fb5c90 100644
+--- a/src/editors/properties/editor.ts
++++ b/src/editors/properties/editor.ts
+@@ -299,7 +299,10 @@ export class PropertiesEditor {
+   /** False consumes a dirty-field press. A delayed success selects, never replays a drag. */
+   select(kind: string, objectId: string, binding?: string): boolean {
+     if (this.handingOff) return false;
+-    if (!this.wide) return this.host._mode === 'decor' && kind !== 'backdrop' ? this.selectDecorIds([objectId]) : true;
++    if (!this.wide && kind !== 'opening') {
++      if (this.selected?.kind === 'opening') this.setSelection(null);
++      return this.host._mode === 'decor' && kind !== 'backdrop' ? this.selectDecorIds([objectId]) : true;
++    }
+     if (kind === 'opening') {
+       const opening = (this.host._curSpaceCfg as PropertiesSpace).openings?.find(o => o.id === objectId);
+       binding = JSON.stringify(opening?.host ? [opening.host.kind, opening.host.id] : null);
+@@ -400,12 +403,12 @@ export class PropertiesEditor {
+   }
+   invoke(action: () => void): void { if (this.beforeIntent(action)) action(); }
+   toolChanged(tool: string): void {
+-    if (!this.wide && this.host._mode !== 'decor') return;
++    if (!this.wide && this.host._mode !== 'decor' && this.identity?.kind !== 'opening') return;
+     if (tool === 'backdrop') this.select('backdrop', this.host._space);
+     else if (tool !== 'select') this.setSelection(null);
+   }
+   escape(event: KeyboardEvent): boolean {
+-    if ((!this.wide && !this.decorSelectionCount) || !this.identity || this.host._editorSecondaryDialogBlocked) return false;
++    if ((!this.wide && !this.decorSelectionCount && this.identity?.kind !== 'opening') || !this.identity || this.host._editorSecondaryDialogBlocked) return false;
+     if (this.host._deviceDrag || this.host._opDrag || this.host._decorDraft || this.host._decorMove || this.host._dtDrag
+       || this.runtime.backdropGesture.active || this.host._resize?.dragging || this.runtime.nodeMove?.dragging
+       || this.runtime.physicalGesture?.active) return false;
+@@ -795,7 +798,7 @@ export class PropertiesEditor {
+     return this.presentation = html`${view}${dialogPresence(this.renderVariable())}`;
+   }
+   selection(): TemplateResult | typeof nothing {
+-    if ((!this.wide && this.decorSelectionCount < 2) || !this.identity) return nothing;
++    if ((!this.wide && this.decorSelectionCount < 2 && this.identity?.kind !== 'opening') || !this.identity) return nothing;
+     let target = this.target();
+     if(target?.kind==='opening'&&this.host._opDrag?.id===target.value.id&&this.host._opDrag.preview)
+       target={...target,value:this.host._opDrag.preview};
+@@ -819,6 +822,11 @@ export class PropertiesEditor {
+   }
+   private async action(key: string): Promise<void> {
+     const target = this.target(); if (!target) return;
++    if (key === 'opening-settings' && target.kind === 'opening') {
++      const opening = this.host._openingsR.find(o => o.id === target.value.id);
++      if (opening) this.runtime._editOpening(opening);
++      return;
++    }
+     if (target.kind === 'decor' && (key === 'decor-front' || key === 'decor-back')) {
+       this.runtime.decorOrder.command(target.value.id, key === 'decor-front' ? 'front' : 'back'); return;
+     }
+diff --git a/src/editors/properties/patch.ts b/src/editors/properties/patch.ts
+index 027dbee548..088b9d1e81 100644
+--- a/src/editors/properties/patch.ts
++++ b/src/editors/properties/patch.ts
+@@ -75,7 +75,8 @@ export function patchPropertiesTarget(
+   if (target.kind === 'opening') {
+     const opening = target.value;
+     let patch = opening;
+-    if (field === 'flip_v' && typeof value === 'boolean' && windowOpeningFeatures(opening)) {
++    if ((field==='height_cm'||field==='sill_height_cm') && finite(value)) patch={...opening,[field]:value};
++    else if (field === 'flip_v' && typeof value === 'boolean' && windowOpeningFeatures(opening)) {
+       patch = structuredClone(opening);
+       windowOpeningFeatures(patch)!.side = value ? 'positive' : 'negative';
+     } else if ((field === 'flip_h' || field === 'flip_v') && typeof value === 'boolean' && opening.type !== 'passage'
+@@ -113,7 +114,13 @@ export function patchPropertiesTarget(
+   }
+   const shape = target.value;
+   let patch: DecorShape = shape;
+-  if (finite(value) && geometries.has(field)) {
++  if (shape.kind === 'furniture' && finite(value) && (field === 'furniture_height' || field === 'furniture_elevation')) {
++    if (value < (field === 'furniture_height' ? .1 : 0) || value > 10000) return false;
++    patch = { ...shape, [field === 'furniture_height' ? 'height_cm' : 'elevation_cm']: value };
++    if (field === 'furniture_elevation') delete patch.tv_cabinet_id;
++  } else if(shape.labModel && finite(value) && (field==='model_height'||field==='model_elevation')) {
++    patch={...shape,labModel:{...shape.labModel,[field==='model_height'?'height_cm':'elevation_cm']:value}};
++  } else if (finite(value) && geometries.has(field)) {
+     const changed = patchDecorProperties(shape, field as GeometryField, value, cellCm, context.ratio);
+     if (!changed) return false; patch = changed;
+   } else if (field === 'stroke' && shape.kind !== 'image' && propertiesColor(value)) patch = { ...shape, color: value.color, opacity: value.opacity };
+diff --git a/src/editors/properties/strings.ts b/src/editors/properties/strings.ts
+index d5344e217b..6876857964 100644
+--- a/src/editors/properties/strings.ts
++++ b/src/editors/properties/strings.ts
+@@ -7,6 +7,9 @@ const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cance
+   swing_center:'opening.features.swing_center', placement_side:'opening.features.placement_side',
+   light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture'} as const satisfies Record<string,I18nKey>;
+ const en = {
++  opening_settings: 'Opening settings',
++  change_opening_side: 'Change opening direction',
++  vertical_height:'Opening height · 3D', sill_height:'Bottom edge above floor · 3D', model_height:'Height', model_elevation:'Height above floor', model_3d:'3D',
+   opening_features_unavailable: 'Update House Plan and reload before editing an extended opening.',
+   wall_dimensions:'Dimensions', wall_dimension_unavailable:'Dimension unavailable',
+   wall_dimensions_axis_fallback:'Some sections show their axis length.',
+@@ -67,6 +70,9 @@ const en = {
+ };
+ type Key = keyof typeof en;
+ const ru: Record<Key, string> = {
++  opening_settings: 'Настройки проёма',
++  change_opening_side: 'Изменить сторону открывания',
++  vertical_height:'Высота проёма · 3D', sill_height:'Высота нижней грани · 3D', model_height:'Высота', model_elevation:'Высота над полом', model_3d:'3D',
+   opening_features_unavailable: 'Обновите House Plan и перезагрузите страницу перед редактированием расширенного проёма.',
+   wall_dimensions:'Размеры', wall_dimension_unavailable:'Размер не определён',
+   wall_dimensions_axis_fallback:'Для части участков показана длина по оси.',
+diff --git a/src/editors/space-dialog-draft.ts b/src/editors/space-dialog-draft.ts
+index 39de8fa1ac..641b0f8271 100644
+--- a/src/editors/space-dialog-draft.ts
++++ b/src/editors/space-dialog-draft.ts
+@@ -44,6 +44,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalM
+     hideDecor: disp.hideDecor, hideOpenings: disp.hideOpenings, roomColor: disp.color, roomOpacity: disp.opacity,
+     nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d,
+     openingAccent3d: disp.openingAccent3d,
++    wallSectionHeight: sp.settings?.wall_section_height_cm as number | undefined,
+     fillMode: disp.fill === 'none' ? 'custom' : disp.fill,
+     customFill: disp.fill === 'none' ? { ...(storedCustom || DEFAULT_CUSTOM_FILL), a: 0 } : storedCustom,
+     glowEnabled: disp.glow, bgColor: disp.bgColor,
+@@ -64,6 +65,7 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
+   const appearance = spaceDraftAppearanceOf(d,{settings:previous},general);
+   const settings: Record<string, unknown> & SignalSpaceSettings & { show_device_battery_mode?: unknown } = {
+     ...previous,
++    wall_section_height_cm: d.wallSectionHeight,
+     show_borders: d.showBorders,
+     show_names: d.showNames,
+     hide_decor: d.hideDecor || undefined, hide_openings: !d.showBorders || undefined,
+diff --git a/src/editors/space-form.ts b/src/editors/space-form.ts
+index a744c896e5..20be289d0e 100644
+--- a/src/editors/space-form.ts
++++ b/src/editors/space-form.ts
+@@ -353,6 +353,11 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
+       onChange:v => set(port,{...d,zeroWallStyle:v})})}),
+           color('border'),
+           color('wall-fill'),
++          field({label:'Высота среза стен',hint:'3D · Высота от пола. Часть проёмов выше среза не отображается.',
++            control:html`<div class="colorrow"><input class="hpf-input" data-field="wall-section-height" type="number"
++              min="1" max="600" step="1" placeholder="140" .value=${d.wallSectionHeight == null ? '' : String(d.wallSectionHeight)}
++              @input=${(e:Event)=>{const raw=(e.target as HTMLInputElement).value; const n=Number(raw);
++                if(!raw || Number.isFinite(n)&&n>=1&&n<=600) set(port,{...d,wallSectionHeight:raw?n:undefined});}} /><span>см</span></div>`}),
+           toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
+             caption:st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
+             onChange:v => set(port,{...d,transparentWalls3d:v})}),
+diff --git a/src/floor-geometry-frame.ts b/src/floor-geometry-frame.ts
+index 01e874e906..4285e073e8 100644
+--- a/src/floor-geometry-frame.ts
++++ b/src/floor-geometry-frame.ts
+@@ -121,7 +121,7 @@ export async function prepareFloorGeometry(input: FloorGeometryInput, signal?: A
+   if (input.projection === 'iso') {
+     const iso = await import('./iso-scene-geometry');
+     signal?.throwIfAborted();
+-    const source = iso.createIsoStructuralSource({ space, walls, openCuts, openings,
++    const source = iso.createIsoStructuralSource({ rawSpace:raw, space, walls, openCuts, openings,
+       partitionCuts: () => partitionCuts, roomOpenings: () => roomOpenings,
+       cellCm, gridPitch, wallKeyPitch, coordinateScale: NORM_W, onBuild: () => {} });
+     const cache = new Map();
+diff --git a/src/geometry-history-state.ts b/src/geometry-history-state.ts
+index f2733ab785..741db3e054 100644
+--- a/src/geometry-history-state.ts
++++ b/src/geometry-history-state.ts
+@@ -30,6 +30,7 @@ export interface SpaceGeometryState {
+   wall_columns?: WallColumnCfg[];
+   decor?: DecorShape[];
+   stairs?: Stair[];
++  roof_windows?: import('./roof-window-geometry').RoofWindow[];
+   plan_transform: {
+     plan_x?: number; plan_y?: number; plan_scale?: number;
+     plan_scale_x?: number; plan_scale_y?: number; plan_angle?: number;
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 48fbd66ad7..fa6e72ef64 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -1,4 +1,6 @@
++import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
+ import { architecturalFloorTone } from './iso-architectural-tone';
++import { ensureLabModelViews, labModelTopView, labModelRevision } from './lab-models';
+ import { HaPlanHost } from './ha-plan-host';
+ import { FloorCacheRuntime } from './floor-cache-runtime';
+ import { floorCacheKeys, cacheSha256 } from './floor-cache-key';
+@@ -664,6 +666,7 @@ interface FloorSwitchPresentation {
+ const HANDLE_PAINT_ORDER = ['edges', 'corners'] as const;
+ 
+ export class HouseplanCard extends LitElement {
++  private _roofWindows = new RoofWindowRuntime(this as unknown as RoofWindowHost);
+   constructor() {
+     super();
+     new DeviceSignalController(this, () => this.hass, () => this._publishHaSignalEnvironment());
+@@ -1574,6 +1577,7 @@ export class HouseplanCard extends LitElement {
+     fill?: boolean; fillColor?: string; fillOpacity?: number;
+     lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string;
+     symbol?: string;
++    furnitureHeightCm?: number; furnitureElevationCm?: number;
+     assetId?: string;
+     sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean;
+   } | null = null;
+@@ -3593,7 +3597,7 @@ export class HouseplanCard extends LitElement {
+   } | null = null;
+   /** Wedge memo: recomputed only when (azimuth, elevation, north, cfg rev) change (docs/SUN.md). */
+   private _sunRaysCache: { key: string; rays: SunRay[]; rims: number[][][][] } | null = null;
+-  private _isoSunCache: { key: string; wallHeight: number; beams: import('./iso-sun').IsoSunBeam[] } | null = null;
++  private _isoSunCache: { key: string; wallHeight: number; beams: import('./iso-sun').IsoSunLight[] } | null = null;
+   /** Browser-local fallback lifecycle; real sun updates arrive through hass. */
+   private _dayCycleTimer = 0;
+   private _dayCycleClockKey = '';
+@@ -4884,7 +4888,7 @@ export class HouseplanCard extends LitElement {
+     if (!this._markup) return;
+     if ((undo || redo) && inField) return; // keep native text-field history
+     if ((e.key === 'Delete' || e.key === 'Backspace')
+-        && !inField && !inEditorSecondary && this._editorRuntime?.stairs.deleteSelected()) {
++        && !inField && !inEditorSecondary && (this._roofWindows.remove() || this._editorRuntime?.stairs.deleteSelected())) {
+       e.preventDefault(); return;
+     }
+     if ((e.key === 'Delete' || e.key === 'Backspace') && this._physicalSel
+@@ -4929,6 +4933,7 @@ export class HouseplanCard extends LitElement {
+       return;
+     }
+     if (e.key !== 'Escape') return;
++    if (this._roofWindows.escape()) { e.preventDefault(); return; }
+     if (this._editorRuntime?._cancelOpeningDrag()) { e.preventDefault(); return; }
+     if (this._editorRuntime?.nodeMove?.cancel()) { e.preventDefault(); return; }
+     if (this._editorRuntime?.stairs.escape()) { e.preventDefault(); return; }
+@@ -8655,6 +8660,7 @@ export class HouseplanCard extends LitElement {
+     const openCuts = this._openCuts();
+     const openings = this._openingsR;
+     return runtime.createIsoStructuralSource({
++      rawSpace:this._curSpaceCfg,
+       space, walls, openCuts, openings,
+       partitionCuts: () => this._partitionOpeningCuts(space),
+       roomOpenings: () => this._roomWallOpeningInputs(openings, space),
+@@ -8761,6 +8767,7 @@ export class HouseplanCard extends LitElement {
+     const runtime = this._isoSceneRuntime;
+     if (!runtime || !layers?.structural || !structural) return null;
+     return runtime.buildIsoOverlayRenderScene({
++      rawSpace:this._curSpaceCfg,
+       space, devices: devs, openings: this._openingsR, display: disp,
+       structure: structural.geometry, camera: structural.camera,
+       openingBases: structural.openings,
+@@ -9599,6 +9606,7 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   private _stagePointerMove(ev: PointerEvent): void {
++    this._roofWindows.hover(ev);
+     if (!this._pointers.has(ev.pointerId) && !sceneGestureFromPath(ev.composedPath())) {
+       this._editorRuntime?.stairs.clearPlacementPreview(); return;
+     }
+@@ -9729,6 +9737,7 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   private _stagePointerLeave(ev: PointerEvent): void {
++    this._roofWindows.leave();
+     this._gestureHover = null;
+     this._editorRuntime?.stairs.clearPlacementPreview();
+     this._editorRuntime?._cancelPointerMove('markup-hover');
+@@ -10812,6 +10821,7 @@ export class HouseplanCard extends LitElement {
+   private _markupClick(ev: MouseEvent): void {
+     if (!sceneGestureFromPath(ev.composedPath())) return;
+     if (!this._editorRuntime) return;
++    if (this._roofWindows.click(ev)) return;
+     return this._editorRuntime._markupClick(ev);
+   }
+ 
+@@ -11296,6 +11306,7 @@ export class HouseplanCard extends LitElement {
+     staticOnly = false,
+   ): TemplateResult {
+     const W = NORM_W, H = this._decorH;
++    if(this._decorList.some(sh=>sh.labModel))ensureLabModelViews(this);
+     const editing = this._mode === 'decor';
+     const erasing = editing && this._decorTool === 'erase';
+     const preparedSelect = editing && !!this._editorRuntime && this._canEdit && !this._kiosk;
+@@ -11316,6 +11327,7 @@ export class HouseplanCard extends LitElement {
+     );
+     const onlyIds = Array.isArray(onlyId) ? new Set(onlyId) : null;
+     let decorShapes = this._decorList.flatMap(record => {
++      if(paint==='floor' && record.labModel) return [];
+       const cabinet = record.kind === 'furniture' && record.tv_cabinet_id
+         ? tvCabinet(this._decorList, record) : undefined;
+       const owner = cabinet ?? record;
+@@ -11327,7 +11339,7 @@ export class HouseplanCard extends LitElement {
+     // Tilted Lab furniture sits above floor light. Keep flat/unsupported decor
+     // in its original slot; each object is painted exactly once.
+     if (paint === 'floor') decorShapes = decorShapes.filter(({ shape }) => shape.kind !== 'furniture' || !furnitureParts(shape.symbol));
+-    const shapes = decorShapes.map(({record, shape: sh, owner, cabinet}) => guard([this._modeSceneRevision, FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
++    const shapes = decorShapes.map(({record, shape: sh, owner, cabinet}) => guard([this._modeSceneRevision, labModelRevision(), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
+       editing && this._decorSel === owner.id, erasing, preparedSelect,
+       sh.kind === 'image' && !this._decorAssets.has(sh.asset_id) && editing], () => {
+       const cls = 'dshape' + (editing && this._decorSel === owner.id ? ' dsel' : '');
+@@ -11355,6 +11367,15 @@ export class HouseplanCard extends LitElement {
+       if (sh.kind === 'rect') {
+         const cx = (sh.x + sh.w / 2) * W, cy = (sh.y + sh.h / 2) * H;
+         const ang = normalizeAngle(sh.angle);
++        const topView=sh.labModel&&labModelTopView(sh.labModel.asset);
++        if(topView)return svg`<image class="${cls} dimage" data-hp="decor" data-id=${sh.id} data-kind="rect" data-model-view="top"
++          href=${topView} x=${sh.x*W} y=${sh.y*H} width=${sh.w*W} height=${sh.h*H}
++          preserveAspectRatio="none" opacity=${style.opacity}
++          transform=${ang ? `rotate(${ang} ${cx} ${cy})` : nothing}
++          @pointerdown=${down} @dblclick=${dbl}></image>
++          ${erasing ? svg`<rect class="dshape derasehit" data-hp="decor" data-id=${sh.id} data-kind="rect"
++            x=${sh.x*W} y=${sh.y*H} width=${sh.w*W} height=${sh.h*H}
++            transform=${ang ? `rotate(${ang} ${cx} ${cy})` : nothing} @pointerdown=${down}></rect>` : nothing}`;
+         return svg`<rect class="${cls}" data-hp="decor" data-id="${sh.id}" data-kind="${sh.kind}"
+           x="${sh.x * W}" y="${sh.y * H}" width="${sh.w * W}" height="${sh.h * H}"
+           stroke="${style.color}" stroke-opacity="${style.opacity}" stroke-width="${strokeWidth}"
+@@ -11498,12 +11519,16 @@ export class HouseplanCard extends LitElement {
+       id: 'opening',
+       label: this._t('markup.opening'),
+       icon: 'mdi:door',
+-      activeItemId: this._tool === 'opening' ? this._openingPreset?.type : undefined,
++      activeItemId: this._tool === 'skylight' ? 'skylight' : this._tool === 'opening' ? this._openingPreset?.type : undefined,
+       items: [
+         {
+           id: 'window', label: this._t('opening.window'), icon: 'mdi:window-closed-variant',
+           role: 'tool', invoke: () => this._activateOpeningPlacement('window'),
+         },
++        {
++          id: 'skylight', label: 'Мансардное окно', icon: 'mdi:window-closed',
++          role: 'tool', invoke: () => this._roofWindows.activate(),
++        },
+         {
+           id: 'door', label: this._t('opening.door'), icon: 'mdi:door-open',
+           role: 'tool', invoke: () => this._activateOpeningPlacement('door'),
+@@ -11526,6 +11551,8 @@ export class HouseplanCard extends LitElement {
+     const group = this._editorSecondary?.activeGroup(this._editorToolbarGroups);
+     if (group) return `${base}:group:${group.id}:${this._editorSecondary?.groupGeneration}`;
+     if (this._mode === 'plan') {
++      const opening = this._editorRuntime?.properties.selectedOpening;
++      if (opening) return `${base}:selection:opening:${opening.id}`;
+       const sel = this._physicalSel;
+       if (sel) return `${base}:selection:${sel.kind}:${sel.id}`;
+       const stairKey = this._editorRuntime?.stairs.selectionKey();
+@@ -12798,7 +12825,7 @@ export class HouseplanCard extends LitElement {
+     };
+   }
+ 
+-  private _renderSunRays(space: SpaceModel, capture3d?: (beams: readonly import('./iso-sun').IsoSunBeam[]) => void): TemplateResult {
++  private _renderSunRays(space: SpaceModel, capture3d?: (beams: readonly import('./iso-sun').IsoSunLight[]) => void): TemplateResult {
+     const empty = svg`` as unknown as TemplateResult;
+     // HARD gates — the feature is simply not on: leaving an editor, a space
+     // with rays off, or night. Those never fade, they just are not there.
+@@ -12850,12 +12877,20 @@ export class HouseplanCard extends LitElement {
+       [sun.azimuth, sun.elevation, north, origin, sunRoomSettingsKey(space.rooms)], zeroWalls);
+     const isoSun = this._renderProjection === 'iso' ? this._isoSceneRuntime : null;
+     if (isoSun) { // #649 п.2: the 2.5D View paints soft light along the sun instead of the Flat wedges
+-      const wallHeight = gridVisualUnits(isoDisplayWallHeight(), this._cellCm);
+-      const isoKey = `${key}|${this._cellCm}|${wallHeight}|${[...(this._isoLightFloors ?? [])].join(',')}`;
++      // UI Lab #1631: use the same physical aperture and section as 3D geometry.
++      const wallHeight = gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm);
++      const cmToUnits = this._gridPitch / this._cellCm;
++      const sillHeightByOpening = Object.fromEntries(this._openingsR.map(o => [o.id,
++        o.type === 'window' ? (o.sill_height_cm ?? 53.2) * cmToUnits : 0]));
++      const topHeightByOpening = Object.fromEntries(this._openingsR.map(o => [o.id,
++        sillHeightByOpening[o.id] + (o.height_cm ?? (o.type === 'window' ? 86.8 : o.type === 'gate' ? 140 : 128.8)) * cmToUnits]));
++      const isoKey = `${key}|${this._cellCm}|${wallHeight}|${JSON.stringify(sillHeightByOpening)}|${JSON.stringify(topHeightByOpening)}|${[...(this._isoLightFloors ?? [])].join(',')}`;
+       if (this._isoSunCache?.key !== isoKey) {
+         this._floorCacheBuilds.isoSun++;
+         const inputs = this._sunInputs(space, zeroWalls, windows);
+-        this._isoSunCache = { key: isoKey, wallHeight, beams: isoSun.computeIsoSunBeams({ ...inputs, azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight, lightFloorRooms: this._isoLightFloors ?? undefined }) };
++        this._isoSunCache = { key: isoKey, wallHeight, beams: isoSun.computeIsoSunLights({ ...inputs,
++          azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight,
++          sillHeightByOpening, topHeightByOpening }) };
+       }
+       capture3d?.(this._isoSunCache.beams);
+       return svg``;
+@@ -14013,7 +14048,7 @@ export class HouseplanCard extends LitElement {
+     }
+     const spatial = isoFrame?.layers.structural === true;
+     const roomHover = this._roomHoverPaths(space);
+-    let sun3d: readonly import('./iso-sun').IsoSunBeam[] = [];
++    let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
+     if (iso) this._renderSunRays(space, beams => { sun3d = beams; });
+     // Eager pattern for the flat wall layer (#689).
+     const hatchStep = wallHatchStepUnits(this._cellCm);
+@@ -14086,7 +14121,7 @@ export class HouseplanCard extends LitElement {
+       this._spatial.presentation = {
+         preset: isoCameraFor(this._rotationForProjection('iso')),
+         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
+-        sectionHeight: gridVisualUnits(isoDisplayWallHeight(), this._cellCm),
++        sectionHeight: gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm),
+         lightScope: [this.planHost.authorityKey, isoScene.key, this._space].join('|'),
+         animateLights: !this._reducedMotion && !this._modeTransitionBusy && !this._floorPassive,
+         labelShadows: disp.showNames ? space.rooms.flatMap((room): import('./plan-3d-world').Plan3dContactShadow[] => {
+@@ -14107,7 +14142,7 @@ export class HouseplanCard extends LitElement {
+           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
+           roomHover: roomHover ? { ...roomHover, bounds: content.all,
+             accent: this._cssColor('var(--hp-accent, var(--primary-color, #039be5))', '#039be5') } : undefined,
+-          panels: isoFrame.panels, rooms: rooms3d(roomFills), furniture: furniture3d, stairs: this._stairsView.physicalItems(),
++          panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : (this._curSpaceCfg as any)?.roof_windows ?? [], rooms: rooms3d(roomFills), furniture: furniture3d, labModels:disp.hideDecor?[]:this._decorList.filter(sh=>sh.labModel), stairs: this._stairsView.physicalItems(),
+           ribbons: this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
+           decorWidth: NORM_W, decorHeight: this._decorH,
+           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
+@@ -14117,11 +14152,11 @@ export class HouseplanCard extends LitElement {
+             intensity: source.alpha,
+           } as import('./plan-3d-light-field').Plan3dLight)),
+           ...sun3d.map(beam => ({
+-            id: `sun:${beam.openingId}:${beam.roomId}`, points: [beam.a, beam.b], height: 0,
+-            radius: Math.hypot(...beam.shift), color: beam.lightFloor ? '#e2b95e' : '#ffe9b4',
+-            intensity: this._sunOut ? 0 : beam.lightFloor ? .46 : .62,
+-            visible: beam.polys.map(poly => 'M ' + poly.map(point => point.join(' ')).join(' L ') + ' Z'),
+-            sun: { inward: beam.normal, depth: beam.depth },
++            id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
++            radius: Math.max(1,beam.top), color: '#fff0ce',
++            intensity: this._sunOut ? 0 : .72,
++            visible: [],
++            sun: { inward: beam.normal, depth: 1, direction: beam.direction, bottom: beam.bottom, top: beam.top },
+           }))],
+         },
+       };
+@@ -14369,7 +14404,7 @@ export class HouseplanCard extends LitElement {
+               : nothing}` },
+       { id: "rooms", inputs: [...sceneInputs, disp.showBorders ? 'normal' : this._modeTransitionBusy || this._mode === 'view' || this._mode === 'plan' ? 'view' : 'editor'], render: () => svg`${renderRooms(this._mode === 'plan' || this._modeTransitionBusy ? 'view' : this._mode, this._mode !== 'plan')}` },
+       { id:'room-ink', inputs:[...sceneInputs, planInk, this._mergeSel, this._splitSel], render:()=>planInk ? renderRooms('plan', this._markup) : nothing },
+-      { id: "decor", inputs: [...sceneInputs, ...[this._mode === 'decor', disp.hideDecor, !!this._decorSel, this._decorList.some(item => this._mode === 'decor' && item.kind === 'image' && !this._decorAssets.has(item.asset_id)), this._decorSel, this._decorTool, this._renderPixelsPerUnit(view)]], render: () => svg`${this._renderRoomHoverFill(roomHover)}
++      { id: "decor", inputs: [labModelRevision(), ...sceneInputs, ...[this._mode === 'decor', disp.hideDecor, !!this._decorSel, this._decorList.some(item => this._mode === 'decor' && item.kind === 'image' && !this._decorAssets.has(item.asset_id)), this._decorSel, this._decorTool, this._renderPixelsPerUnit(view)]], render: () => svg`${this._renderRoomHoverFill(roomHover)}
+             ${''/* Decor is one composition layer above every floor treatment
+                    (room fill/hover and opening tunnels) and below
+                    live lighting, physical plan geometry and devices. Keep
+@@ -14422,7 +14457,8 @@ export class HouseplanCard extends LitElement {
+       { id: "led", inputs: [...sceneInputs, this._mode], render: () => svg`${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
+             ${this._mode === 'devices' && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
+               ? this._ledEd(space.id)?.layer(space) : nothing}` },
+-      { id: "editor-top", inputs: [...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h]], render: () => svg`${this._renderWallThickUi()}
++      { id: "editor-top", inputs: [this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h]], render: () => svg`${this._roofWindows.render(view, this._stageEl?.clientWidth || 1000, disp.hideOpenings, disp.color)}
++            ${this._renderWallThickUi()}
+             ${this._markup && this._tool === 'resize' ? this._renderResizeLayer(view) : nothing}
+             ${''/* editor chrome, not plan content: the backdrop frame sits on
+                    top of everything the plan draws so its handles stay
+@@ -14554,7 +14590,7 @@ export class HouseplanCard extends LitElement {
+           @click=${(e: MouseEvent) => this._markupClick(e)}
+           @wheel=${(e: WheelEvent) => this._onWheel(e)}
+           @contextmenu=${this._mode === 'decor' ? (e: MouseEvent) => this._editorRuntime?.decorOrder.open(e)
+-            : this._mode === 'plan' ? (e: MouseEvent) => this._editorRuntime?.roomMenu.open(e) : nothing}
++            : this._mode === 'plan' ? (e: MouseEvent) => { this._editorRuntime?.openingMenu.open(e); this._editorRuntime?.roomMenu.open(e); } : nothing}
+           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
+           @pointermove=${(e: PointerEvent) => this._stagePointerMove(e)}
+           @pointerleave=${(e: PointerEvent) => { this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
+@@ -14646,6 +14682,7 @@ export class HouseplanCard extends LitElement {
+             ${planInk ? this._editorRuntime?._renderRoomGears(space, view) : nothing}
+             ${this._renderHaZigbeeTopology(space.id, view)}
+           </div></div></div>
++          ${this._roofWindows.renderView(view, disp.hideOpenings, disp.color)}
+           <div data-hp-live-editor-html></div>
+           `}
+           </div>
+@@ -14701,10 +14738,11 @@ export class HouseplanCard extends LitElement {
+         ${stage}
+ 
+         ${this._headerActionsMenu?.render() ?? nothing}
+-        ${this._editorRuntime?.properties.render()}
++        ${this._roofWindows.panelVisible ? this._roofWindows.panel() : this._editorRuntime?.properties.render()}
+         ${dialogPresence(this._editorRuntime?.deviceCopy.render())}
+         ${this._editorRuntime?.decorOrder.render()}
+         ${this._editorRuntime?.roomMenu.render()}
++        ${this._editorRuntime?.openingMenu.render()}
+         ${this._editorRuntime?.nodeMove?.renderMenu()}
+         ${dialogPresence(this._roomDialog ? this._editorRuntime ? this._renderRoomDialog() : nothing : nothing, animateDialogExit(this, 'room'))}
+         ${dialogPresence(this._mergeDialog ? this._editorRuntime ? this._renderMergeDialog() : nothing : nothing)}
+diff --git a/src/houseplan-editor-runtime.ts b/src/houseplan-editor-runtime.ts
+index f9565e4b51..5e3732e461 100644
+--- a/src/houseplan-editor-runtime.ts
++++ b/src/houseplan-editor-runtime.ts
+@@ -3,6 +3,8 @@ import type { WallSegmentEntry } from './types';
+ import type { PlanHost, HostPresentationContext } from './plan-host';
+ import { workstationTarget, toggleWorkstation, removeWorkstationItems } from './iso-lab-workstation';
+ import { tvCabinet, tvMountTarget, toggleTvMount } from './tv-mount';
++import { decorSupports, placeDecorOnSupport } from './furniture-height';
++import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
+ import { hasMarkers } from './plan-capabilities';
+ import { ModeChromeLayouts, type ModeChromeProbe } from './mode-chrome-layout';
+ import {WallSideDimensionEditor} from './wall-side-dimension-editor';
+@@ -37,7 +39,7 @@ import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-pl
+  *  2) LEGACY fallback — baked-in country-house data (src/data/*), coordinates in a 1489×1053 canvas.
+  * The icon layout is stored on the server (houseplan/layout/*), fallback — localStorage.
+  */
+-import { callout, disclosure, unitInput } from './editors/form-kit';
++import { callout, disclosure, helpLabel, sourcePicker, unitInput } from './editors/form-kit';
+ import { selectControl } from './settings-select-control';
+ import { html, svg, nothing, TemplateResult } from 'lit';
+ import { difference, type Geom } from 'polyclip-ts';
+@@ -53,6 +55,7 @@ import { displayVersion } from './card-version';
+ import { CatalogContextMenu } from './catalog-context-menu';
+ import { DecorOrderEditor } from './decor-order-editor';
+ import { RoomContextMenu } from './room-context-menu';
++import { OpeningContextMenu } from './opening-context-menu';
+ import { DecorLineDrawing, type DecorLineSession } from './editors/decor/line-drawing';
+ import type { DecorSelectionPress } from './editors/decor/group-press';
+ import { allDecorSelectionIds, toggleDecorSelectionId } from './editors/decor/selection';
+@@ -360,6 +363,7 @@ import type { DecorShape, DecorStyle } from './editors/decor/types';
+ import {
+   DECOR_ASSETS_API_VERSION, type DecorAsset,
+ } from './decor-assets';
++import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-models';
+ import { DecorImageEditor } from './decor-image-editor';
+ import {
+   boxAnchors, clamp01, decorCmToUnits, decorStylePatch, decorUnitsToCm, mergeSnapGeometry,
+@@ -451,7 +455,7 @@ type WallThickSource = { kind: 'room' }
+ type WallThickHit = { a: number[]; b: number[]; roomId: string; segs: number[][];
+   open: boolean; cm: number; source: WallThickSource };
+ 
+-type MarkupTool = 'select' | 'draw' | 'column' | 'merge' | 'split' | 'resize' | 'opening' | 'stairs' | 'wallthick' | 'delroom';
++type MarkupTool = 'select' | 'draw' | 'column' | 'merge' | 'split' | 'resize' | 'opening' | 'skylight' | 'stairs' | 'wallthick' | 'delroom';
+ type WallFaceCandidate = WallGraphFace & {
+   split?: { roomId: string; mainPoly: number[][]; newPoly: number[][] };
+   consumeAllActive?: boolean;
+@@ -646,7 +650,7 @@ export interface HouseplanEditorHostPort {
+   _decorMove: { id: string; start: number[]; orig: DecorShape; pid: number; moved: boolean; before: SpaceGeometryState | null; selection?: DecorSelectionPress } | null;
+   _decorResolvedStyle: (shape?: DecorShape | null) => DecorStyle;
+   _decorSel: string | null;
+-  _decorShapeDialog: { id: string; kind: "line" | "rect" | "ellipse" | "furniture" | "image"; color: string; opacity: number; widthCm: number; lineStyle?: "solid" | "dashed"; fill?: boolean; fillColor?: string; fillOpacity?: number; lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string; symbol?: string; assetId?: string; sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean; } | null;
++  _decorShapeDialog: { id: string; kind: "line" | "rect" | "ellipse" | "furniture" | "image"; color: string; opacity: number; widthCm: number; lineStyle?: "solid" | "dashed"; fill?: boolean; fillColor?: string; fillOpacity?: number; lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string; symbol?: string; furnitureHeightCm?: number; furnitureElevationCm?: number; assetId?: string; sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean; } | null;
+   _decorSmallCm: (value: number) => number;
+   _decorSmallField: (cm: number) => number;
+   _decorSnapCache: { epoch: number; space: string; height: number; exclude: string; geometry: SnapGeometry; } | null;
+@@ -1051,6 +1055,7 @@ export class HouseplanEditorRuntime {
+   public readonly markerAlerts = new MarkerAlertsEditor(this);
+   public readonly decorOrder = new DecorOrderEditor(this);
+   public readonly roomMenu = new RoomContextMenu(this);
++  public readonly openingMenu = new OpeningContextMenu(this);
+   private readonly catalogMenu = new CatalogContextMenu(this);
+   public readonly decorLine = new DecorLineDrawing({
+     context: () => this.host.isConnected && this.host._mode === 'decor' && this.host._decorTool === 'line'
+@@ -1087,7 +1092,7 @@ export class HouseplanEditorRuntime {
+   public readonly chainExit: EditorChainExit;
+   private _navigationIntent = 0;
+   public get navigationIntent(): number { return this._navigationIntent; }
+-  public invalidateEditorNavigation(): void { this._decorRotationInput=null; this._clearRoomFaceHover(); this._cancelOpeningDrag(); this.externalScreens.close(); this.markerAlerts.close(); this.keyboardNudge.retire(); this.decorLine.reset(); this.properties.retireSelection(); this.wallDimensions.retire(); this._navigationIntent++; this.chainExit.invalidate(); this.deviceCopy.close(); this.decorOrder.close(); this.roomMenu.close(); this.catalogMenu.dispose(); this.nodeMove?.cancel(); }
++  public invalidateEditorNavigation(): void { this._decorRotationInput=null; this._clearRoomFaceHover(); this._cancelOpeningDrag(); this.externalScreens.close(); this.markerAlerts.close(); this.keyboardNudge.retire(); this.decorLine.reset(); this.properties.retireSelection(); this.wallDimensions.retire(); this._navigationIntent++; this.chainExit.invalidate(); this.deviceCopy.close(); this.decorOrder.close(); this.roomMenu.close(); this.openingMenu.close(); this.catalogMenu.dispose(); this.nodeMove?.cancel(); }
+   public get roomSaveBusy(): boolean { return roomSaveBusy(this.host); }
+   public readonly roomDeviceDiscovery = new RoomDeviceDiscovery();
+   public readonly languageRuntime = EDITOR_LANGUAGE_RUNTIME;
+@@ -1321,7 +1326,7 @@ public _commitLiveEditor(deviceId?: string): void {
+   this.properties.syncNative();
+   if (this.host.isConnected) this.nodeMove?.paint();
+ }
+-public _disposeLiveEditor(): void { this.decorLine.reset(); this.properties.dispose(); this.optimizationUndo.retire(); this.optimizePlans.retire(); this.wallDialogGesture.dispose(); this.invalidateEditorNavigation(); this.nodeMove?.dispose(); this._radarSetup.reset(); this.roomGear.reset(); this.roomMenu.dispose(); disposeHouseplanEditor(this.host); }
++public _disposeLiveEditor(): void { this.decorLine.reset(); this.properties.dispose(); this.optimizationUndo.retire(); this.optimizePlans.retire(); this.wallDialogGesture.dispose(); this.invalidateEditorNavigation(); this.nodeMove?.dispose(); this._radarSetup.reset(); this.roomGear.reset(); this.roomMenu.dispose(); this.openingMenu.dispose(); disposeHouseplanEditor(this.host); }
+ public _visualCommand<T>(command: () => Promise<T>): Promise<T> { return this.properties.command(command); }
+ public _cancelRadarSetup(): void { this._radarSetup.interrupt(); }
+ public async _whenLiveEditorSettled(): Promise<void> {
+@@ -2052,6 +2057,7 @@ public _geometrySnapshotFromConfig(config: any, spaceId: string): SpaceGeometryS
+       ...(Array.isArray((sp as any).wall_columns)
+         ? { wall_columns: copy((sp as any).wall_columns) }
+         : {}),
++      ...(Array.isArray(sp.roof_windows) ? { roof_windows: copy(sp.roof_windows) } : {}),
+       ...(Array.isArray(sp.decor) ? { decor: copy(sp.decor) } : {}), ...(Array.isArray(sp.stairs) ? { stairs: copy(sp.stairs) } : {}),
+       plan_transform,
+     };
+@@ -2105,7 +2111,7 @@ public _restoreGeometryStateInConfig(
+       }
+     }
+     const assign = (key: 'plan_graph' | 'openings' | 'walls' | 'wall_segments' | 'open_spans'
+-      | 'partitions' | 'wall_columns' | 'decor' | 'stairs', value: unknown): void => {
++      | 'partitions' | 'wall_columns' | 'decor' | 'stairs' | 'roof_windows', value: unknown): void => {
+       if (value !== undefined) (sp as any)[key] = copy(value);
+       else if (!(preserveIdentityHints && key === 'wall_segments')) delete (sp as any)[key];
+     };
+@@ -2117,7 +2123,7 @@ public _restoreGeometryStateInConfig(
+     assign('open_spans', state.open_spans);
+     assign('partitions', state.partitions);
+     assign('wall_columns', state.wall_columns);
+-    assign('decor', state.decor); assign('stairs', state.stairs);
++    assign('decor', state.decor); assign('stairs', state.stairs); assign('roof_windows', state.roof_windows);
+     if (preserveIdentityHints) {
+       for (const opening of sp.openings || []) {
+         const old: any = oldOpenings.get(opening.id);
+@@ -2767,7 +2773,7 @@ public _markupClick(ev: MouseEvent): void {
+       if (this.properties.wide) {
+         this.properties.selectPlanPoint(raw); return;
+       }
+-      this.host._physicalSel = null; this.stairs.clearSelection();
++      this.properties.clear(); this.host._physicalSel = null; this.stairs.clearSelection();
+       return;
+     }
+     if (this.host._tool === 'resize') {
+@@ -4377,6 +4383,7 @@ public _openDecorProperties(shape: DecorShape): void {
+     }, true)) return;
+     if (this.host._mode !== 'decor' || this.host._decorTool !== 'select') return;
+     if (!this.properties.select(shape.kind, shape.id)) return;
++    if(shape.labModel){openLabModelProperties(this,shape);return;}
+     if (shape.kind === 'text') {
+       this._decorOpenText(shape);
+       return;
+@@ -4409,6 +4416,8 @@ public _openDecorProperties(shape: DecorShape): void {
+       } : {}),
+       ...(shape.kind === 'furniture' ? {
+         symbol: shape.symbol,
++        furnitureHeightCm: shape.height_cm,
++        furnitureElevationCm: shape.elevation_cm,
+         flipH: !!shape.flip_h,
+         flipV: !!shape.flip_v,
+         sizeWField: furnitureSignedFieldValue(
+@@ -4594,6 +4603,8 @@ public _decorSaveShape(): void {
+         const { width: _legacyWidth, angle: _oldAngle, flip_h: _oldFlipH,
+           flip_v: _oldFlipV, ...rest } = shape;
+         return { ...rest, ...visual,
++          ...(d.furnitureHeightCm == null ? {} : { height_cm: d.furnitureHeightCm }),
++          ...(d.furnitureElevationCm == null ? {} : { elevation_cm: d.furnitureElevationCm, tv_cabinet_id: undefined }),
+           x: clampCanvasN((cx - w / 2) / NORM_W),
+           y: clampCanvasN((cy - h / 2) / this.host._decorH),
+           w: w / NORM_W, h: h / this.host._decorH,
+@@ -5269,6 +5280,15 @@ public _renderDrawWallControl(): TemplateResult {
+ 
+ public _renderPlanSecondary(): EditorSecondaryModel | null {
+     const contextId = this.host._editorSecondaryContextId;
++    const opening = this.properties.selectedOpening;
++    if (opening && !this.properties.wide && this.host._tool === 'select') return {
++      contextId, kind: 'selection', ariaLabel: this.properties.t('opening_settings'),
++      content: html`<button class="btn ghost" data-hp="action" data-action="opening-settings"
++        @click=${() => this._runEditorContext(contextId, () => {
++          const current = this.host._openingsR.find(o => o.id === opening.id);
++          if (current) this._editOpening(current);
++        })}><ha-icon icon="mdi:tune"></ha-icon>${this.properties.t('opening_settings')}</button>`,
++    };
+     const sel = this.host._physicalSel;
+     if (sel) {
+       const exists = sel.kind === 'partition'
+@@ -5366,7 +5386,9 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
+     }
+     const selected = this.host._dtSel;
+     if (selected) {
+-      const label = this.host._t((`decor.${selected.kind}`) as any);
++      if (selected.kind === 'furniture' || selected.labModel) void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
++      const supports = decorSupports(this.host._decorList, selected, NORM_W, this.host._decorH);
++      const label = selected.labModel ? selected.labModel.name : this.host._t((`decor.${selected.kind}`) as any);
+       const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
+         ? workstationTarget(this.host._decorList, selected) : null;
+       const tvMount = this.host._canEdit && this.host._haFurnitureWorkstationApi === 2
+@@ -5379,7 +5401,22 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
+         layout: 'actions',
+         content: html`
+           <div class="decor-selection-actions">
+-            ${workstation
++            ${supports.map(support => {
++              const name = support.labModel?.name ?? (support.kind === 'furniture' ? this._toolsT(`furn.sym_${support.symbol}` as ToolsI18nKey) : 'предмет');
++              const label = `Поставить на «${name}»`;
++              return html`<button class="btn ghost" data-hp="action" data-action="decor-place-on" @click=${() => this._runEditorContext(contextId, () => {
++                const current = this.host._dtSel, space = this.host._curSpaceCfg;
++                if (!current || current.id !== selected.id || !space || !this.host._canEdit) return;
++                const target = decorSupports(this.host._decorList, current, NORM_W, this.host._decorH).find(item => item.id === support.id);
++                if (!target) return;
++                const next = placeDecorOnSupport(current, target);
++                if (next === current) return;
++                const before = this._geometrySnapshot();
++                space.decor = this.host._decorList.map(item => item.id === current.id ? next : item);
++                this._recordGeometry(label, before); this._saveConfig(); this.host.requestUpdate();
++              })}>${label}</button>`;
++            })}
++            ${workstation?.desk.workstation === 'mounted'
+               ? html`<button class="btn ghost" data-hp="action" data-action="desktop-mount"
+                 @click=${() => this._runEditorContext(contextId, () => {
+                   const current = this.host._dtSel;
+@@ -5400,7 +5437,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
+                   this.host.requestUpdate();
+                 })}>${this.host._t(workstation.desk.workstation === 'mounted'
+                   ? 'decor.workstation_unmount' : 'decor.workstation_mount')}</button>` : nothing}
+-            ${tvMount
++            ${tvMount?.mounted
+               ? html`<button class="btn ghost" data-hp="action" data-action="tv-mount"
+                 @click=${() => this._runEditorContext(contextId, () => {
+                   const current = this.host._dtSel;
+@@ -5580,7 +5617,7 @@ public _renderDecorBar(): TemplateResult {
+     return html`<div class="editbar decorbar" data-hp="toolbar" data-kind="decor">
+       <div class="editbar-tools" tabindex="-1" ?inert=${this.host._modeTransitionBusy}>
+       ${tools.map(
+-        ([t, ic, k]) => html`${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t ? 'on' : ''}" data-hp="tool" data-tool=${t}
++        ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t ? 'on' : ''}" data-hp="tool" data-tool=${t}
+           data-editor-palette=${t === 'furniture' || t === 'image' ? t : nothing}
+           ?data-editor-tool-intent=${t !== 'furniture' && t !== 'image'}
+           @click=${() => this._activateDecorTool(t)}
+@@ -5606,7 +5643,7 @@ public _renderDecorBar(): TemplateResult {
+           <ha-icon icon="mdi:close"></ha-icon>
+         </button>
+       </div>
+-    </div>`;
++    </div>${renderLabModels(this)}`;
+   }
+ public _renderDecorEraseConfirm(): TemplateResult {
+     ensureSettingsDialogStyles(this.host);
+@@ -6373,6 +6410,7 @@ public _editOpening(o: RenderOpening): void {
+     this.host._openingDialog = {
+       id: o.id,
+       type: o.type,
++      height_cm: o.height_cm, sill_height_cm: o.sill_height_cm,
+       lengthCm: Math.round((o.rlen / this.host._gridPitch) * this.host._cellCm),
+       lengthTouched: false,
+       contact: o.contact || '',
+@@ -6441,6 +6479,7 @@ public _renderOpeningDragBodies(display: SpaceDisplay, settled = false): Templat
+ 
+ public _opPointerDown(ev: PointerEvent, o: OpeningCfg): void {
+     if (this.host._mode !== 'plan' || !this.host._spaceModel()) return;
++    if (ev.button !== 0) return;
+     // HP-1550-04: in the resize tool the wall handles own the geometry — a door
+     // in the middle of a wall must neither swallow the handle nor start its own
+     // drag (it travels with the wall through the resize pipeline instead)
+@@ -6672,7 +6711,7 @@ public _opClick(ev: MouseEvent, o: RenderOpening): void {
+     if (this.host._mode === 'plan' && this.host._tool === 'resize') return;
+     ev.stopPropagation();
+     if (this._openingDragClickTail === o.id) { this._openingDragClickTail = null; return; }
+-    if (this.host._mode === 'plan' && this.host._tool === 'select' && this.properties.wide) {
++    if (this.host._mode === 'plan' && this.host._tool === 'select') {
+       if (this.properties.select('opening', o.id) && ev.detail >= 2) this._editOpening(o);
+       return;
+     }
+@@ -6702,6 +6741,7 @@ public _saveOpening(): void {
+       ...(previous || {}),
+       id: d.id || 'o' + Date.now().toString(36),
+       type: d.type,
++      height_cm: d.height_cm, sill_height_cm: d.sill_height_cm,
+       x: d.x / NORM_W,
+       y: d.y / H,
+       angle: d.angle,
+@@ -11139,41 +11179,22 @@ public _renderOpeningDialog(): TemplateResult {
+         || this.host._fullRegistryHass.entities[cur]?.name
+         || cur;
+       const filtered = filterOpeningEntityCandidates(list, filter);
+-      return html`
+-        <button data-hp="action" data-action="opening-entity-open" type="button" class="dropbtn opening-entity-drop ${open ? 'open' : ''}"
+-          data-opening-picker=${kind} aria-expanded=${open ? 'true' : 'false'}
+-          @click=${() => this._toggleOpeningEntityPicker(kind)}>
+-          ${cur
+-            ? html`<b>${selectedLabel}</b><span class="ref">${cur}</span>`
+-            : html`<span class="muted">${this.host._t('opening.none')}</span>`}
+-          <ha-icon icon=${open ? 'mdi:chevron-up' : 'mdi:chevron-down'}></ha-icon>
+-        </button>
+-        ${open
+-          ? html`<div class="droppanel opening-entity-panel" data-opening-panel=${kind}>
+-              <input data-hp="field" data-field=${`opening-${kind}-entity-filter`} class="namein opening-entity-search" type="text"
+-                placeholder=${this.host._t('opening.search_ph')} .value=${filter}
+-                @input=${(e: Event) => this._filterOpeningEntities(
+-                  kind, (e.target as HTMLInputElement).value,
+-                )} />
+-              <div class="candlist">
+-                <button data-hp="field-option" data-field=${`opening-${kind}-entity`} data-value="" type="button" class="cand opening-entity-candidate ${cur ? '' : 'sel'}"
+-                  data-opening-entity="" @click=${() => this._selectOpeningEntity(kind, '')}>
+-                  <span class="cl">${this.host._t('opening.none')}</span>
+-                </button>
+-                ${filtered.map((candidate) => html`
+-                  <button data-hp="field-option" data-field=${`opening-${kind}-entity`} data-value=${candidate.value} type="button"
+-                    class="cand opening-entity-candidate ${candidate.value === cur ? 'sel' : ''}"
+-                    data-opening-entity=${candidate.value}
+-                    @click=${() => this._selectOpeningEntity(kind, candidate.value)}>
+-                    <span class="cl">${candidate.label}</span>
+-                    <span class="cs">${candidate.value}</span>
+-                  </button>`)}
+-                ${!filtered.length
+-                  ? html`<div class="cand muted opening-entity-empty">${this.host._t('marker.nothing_found')}</div>`
+-                  : nothing}
+-              </div>
+-            </div>`
+-          : nothing}`;
++      return html`<div class="hpf-form">${sourcePicker({
++        id: `opening-${kind}-entity`, open,
++        current: cur ? { label: selectedLabel, sub: cur } : null,
++        placeholder: this.host._t('opening.none'),
++        ariaLabel: this.host._t(kind === 'contact' ? 'opening.contact_label' : 'opening.lock_label'),
++        filter, filterPlaceholder: this.host._t('opening.search_ph'),
++        candidates: [{ value: '', label: this.host._t('opening.none'), sub: '' },
++          ...filtered.map(candidate => ({ ...candidate, sub: candidate.value }))],
++        selected: cur, emptyText: this.host._t('marker.nothing_found'),
++        onToggle: () => this._toggleOpeningEntityPicker(kind),
++        onClose: () => {
++          if (this.host._openingDialog === d) this.host._openingDialog = { ...d, contactOpen: false, lockOpen: false };
++        },
++        onFilter: value => this._filterOpeningEntities(kind, value),
++        onPick: value => this._selectOpeningEntity(kind, value),
++      })}</div>`;
+     };
+     return html`<hp-dialog form-shell settings-layout compact class="ui-dialog" .hass=${this.host._presentation} data-kind="opening" wide
+       .title=${leafEdit ? this.host._t('opening.features.leaf', { number: draftWindowFeatures(d).leaves.findIndex(leaf => leaf.id === leafEdit.id) + 1 })
+@@ -11205,6 +11226,16 @@ public _renderOpeningDialog(): TemplateResult {
+             }} />
+ 
+           ` : nothing}
++          ${!leafEdit && (d.type === 'window' || d.type === 'door') ? html`
++            <div class="hpf-section-title" style="margin-top:16px">3D</div>
++            ${(['height_cm', ...(d.type === 'window' ? ['sill_height_cm'] : [])] as ('height_cm'|'sill_height_cm')[]).map(key=>html`
++              <label for=${`opening-${key}`}>${helpLabel(key==='height_cm'?'Высота проёма':'Высота нижней грани над полом',
++                html`<hp-help instant .ariaLabel=${key==='height_cm'?'Высота проёма':'Высота нижней грани над полом'}
++                  .text=${'Влияет только на 3D. Пусто — исходный размер; высота среза ограничивает видимую часть.'}></hp-help>`)}</label>
++              <div class="colorrow"><input id=${`opening-${key}`} class="namein hpf-input" data-field=${key} type="number" min=${key==='height_cm'?1:0} max="600" step="1"
++                placeholder=${String(key==='sill_height_cm'?53.2:d.type==='window'?86.8:128.8)} .value=${d[key]==null?'':String(d[key])}
++                @input=${(e:Event)=>{const raw=(e.target as HTMLInputElement).value,n=Number(raw); if(!raw||Number.isFinite(n)&&n>=(key==='height_cm'?1:0)&&n<=600) this.host._openingDialog={...d,[key]:raw?n:undefined};}} /><span>см</span></div>`)}
++          `:nothing}
+           ${featureFields}
+           ${this.host._haOpeningFeaturesApi !== 1 ? html`<div class="rhint">${this.host._t('opening.features.unavailable')}</div>` : nothing}
+           ${!leafEdit && d.type === 'passage' && (d.contact || d.lock)
+diff --git a/src/hp-help.ts b/src/hp-help.ts
+index 9256ef5c12..a0d573273b 100644
+--- a/src/hp-help.ts
++++ b/src/hp-help.ts
+@@ -56,6 +56,7 @@ export class HpHelp extends LitElement {
+       border: 1px solid transparent;
+       border-radius: 50%;
+       cursor: help;
++      transition: color 150ms;
+       -webkit-tap-highlight-color: transparent;
+     }
+ 
+@@ -66,21 +67,19 @@ export class HpHelp extends LitElement {
+       fill: currentColor;
+     }
+ 
+-    :host([instant]) .trigger { cursor:pointer; transition:color 150ms,background 150ms; }
++    :host([instant]) .trigger { cursor:pointer; }
+     :host([instant]) .trigger svg { width:20px; height:20px; }
+-    :host([data-pointer-hover]) .trigger:hover svg,
+     :host([instant]) .trigger.hpf-tab-focus:focus svg { transform:scale(var(--hp-settings-help-scale,1)); }
+ 
+     :host([data-pointer-hover]) .trigger:hover,
+     .trigger.hpf-tab-focus:focus,
+     .trigger[aria-expanded='true'] {
+-      color: var(--primary-text-color, #fff);
+-      background: rgb(127 127 127 / 0.18);
++      color: color-mix(in srgb, var(--secondary-text-color, #9aa4ad) 65%, var(--primary-text-color, #fff));
++      background: transparent;
+       outline: none;
+     }
+ 
+     .trigger { outline:none; box-shadow:none; }
+-    :host([data-pointer-hover]) .trigger:hover,
+     .trigger.hpf-tab-focus:focus {
+       border-color:var(--primary-color, #03a9f4);
+     }
+diff --git a/src/iso-openings.ts b/src/iso-openings.ts
+index ff69dbedbe..386cfa28dd 100644
+--- a/src/iso-openings.ts
++++ b/src/iso-openings.ts
+@@ -17,6 +17,7 @@ export interface IsoOpeningFace {
+ }
+ 
+ export interface IsoOpeningInput {
++  height_cm?: number; sill_height_cm?: number;
+   id: string;
+   sourceIndex: number;
+   type: IsoOpeningType;
+@@ -143,6 +144,8 @@ export interface IsoOpeningBasis {
+   wallHeight: number;
+   /** Clear head height for door/passages; kept in the immutable physical basis. */
+   apertureTop: number;
++  hiddenByCut?: boolean;
++  actualTop?: number;
+   leafThickness: number;
+   frameThickness: number;
+   windowProfile: IsoWindowProfile | null;
+@@ -312,6 +315,11 @@ export function buildIsoOpeningBasis(
+       || (input.face.side !== -1 && input.face.side !== 1) || faceCm < 0) {
+     throw new Error('invalid isometric opening input');
+   }
++  const unit=(input.topShift ?? 20)/20;
++  const bottom=input.type==='window' ? (input.sill_height_cm ?? 53.2)*unit : 0;
++  const actualTop=bottom+(input.height_cm ?? (input.type==='window'?86.8:input.type==='gate'?140:128.8))*unit;
++  const visibleTop=Math.min(wallHeight,actualTop), hiddenByCut=visibleTop<=bottom;
++  const profileHeight=Math.max(.001,visibleTop-bottom);
+   const half = input.length / 2;
+   const angle = input.angle * Math.PI / 180;
+   const tangent = frozenPoint(Math.cos(angle), Math.sin(angle));
+@@ -402,14 +410,16 @@ export function buildIsoOpeningBasis(
+     leaves = [leafBasis(input, 0, [-half, 0], [input.length, 0], -policy.doorTurnDeg, 0,
+       wallHeight * policy.doorTopRatio, depth)];
+   }
++  leaves = hiddenByCut ? [] : leaves.map(leaf=>({...leaf,
++    bottom:input.type==='window'?bottom:0, top:visibleTop}));
+   const windowProfile = input.type === 'window' ? Object.freeze({
+     handleSides: Object.freeze([...(input.handleSides ?? [false,false])]) as readonly [boolean, boolean],
+-    frameBottom: wallHeight * policy.windowFrameBottomRatio,
+-    frameTop: wallHeight * policy.windowFrameTopRatio,
+-    sashBottom: wallHeight * policy.windowSashBottomRatio,
+-    sashTop: wallHeight * policy.windowSashTopRatio,
+-    glassBottom: wallHeight * policy.windowGlassBottomRatio,
+-    glassTop: wallHeight * policy.windowGlassTopRatio,
++    frameBottom: Math.min(bottom,wallHeight),
++    frameTop: visibleTop,
++    sashBottom: Math.min(bottom,wallHeight),
++    sashTop: visibleTop,
++    glassBottom: Math.min(bottom,wallHeight),
++    glassTop: visibleTop,
+     member: profileReferenceHeight * policy.frameThicknessRatio,
+   }) : null;
+   return Object.freeze({
+@@ -417,9 +427,9 @@ export function buildIsoOpeningBasis(
+     sourceIndex: input.sourceIndex,
+     type: input.type,
+     wallHeight,
+-    apertureTop: wallHeight * policy.doorTopRatio,
++    apertureTop: visibleTop, hiddenByCut, actualTop,
+     leafThickness: profileReferenceHeight * policy.leafThicknessRatio,
+-    frameThickness: profileReferenceHeight * policy.frameThicknessRatio,
++    frameThickness: Math.min(profileReferenceHeight * policy.frameThicknessRatio,profileHeight/4),
+     windowProfile,
+     axis,
+     face,
+@@ -570,10 +580,18 @@ export function isoOpeningMasonry(basis: IsoOpeningBasis) {
+     ring: Object.freeze([basis.face.selectedStart, basis.face.selectedEnd,
+       basis.face.oppositeEnd, basis.face.oppositeStart]),
+     bottom: basis.type === 'window' ? 0 : basis.apertureTop,
+-    top: basis.windowProfile ? basis.windowProfile.frameBottom - basis.frameThickness * .4 : basis.wallHeight,
++    top: basis.windowProfile ? (basis.hiddenByCut ? basis.wallHeight : Math.max(0,basis.windowProfile.frameBottom - basis.frameThickness * .4)) : basis.wallHeight,
+   });
+ }
+ 
++export function isoOpeningMasonryBands(basis:IsoOpeningBasis) {
++  const body=isoOpeningMasonry(basis); if(!body) return [];
++  const bands=[body];
++  if(basis.type==='window'&&!basis.hiddenByCut&&basis.apertureTop<basis.wallHeight)
++    bands.push({...body,bottom:basis.apertureTop,top:basis.wallHeight});
++  return bands;
++}
++
+ export function projectIsoOpeningMasonry(
+   basis: IsoOpeningBasis, camera: IsoCamera = ISO_CAMERA,
+   joins?: readonly [start: number, end: number],
+@@ -608,6 +626,11 @@ export function projectIsoOpeningStructure(
+ ): readonly IsoOpeningSurface[] {
+   if (basis.type === 'passage' && !masonry) return Object.freeze([]);
+   const surfaces: IsoOpeningSurface[] = masonry ? [...projectIsoOpeningMasonry(basis,camera)] : [];
++  if(basis.hiddenByCut) return surfaces;
++  if(masonry&&basis.type==='window'&&basis.apertureTop<basis.wallHeight&&basis.face.depth>1e-9) {
++    const ring=[basis.face.selectedStart,basis.face.selectedEnd,basis.face.oppositeEnd,basis.face.oppositeStart];
++    surfaces.push(...openingPrism(ring,basis.apertureTop,basis.wallHeight,'opening-lintel-side','opening-lintel-top','wall-side','wall-top',camera,'opening-lintel-underside'));
++  }
+   const lower = masonry && basis.windowProfile ? basis.windowProfile.frameBottom : 0;
+   const upper = masonry && (basis.type === 'door' || basis.type === 'passage')
+     ? basis.apertureTop : basis.windowProfile?.frameTop ?? basis.wallHeight;
+diff --git a/src/iso-projection.ts b/src/iso-projection.ts
+index 25e00dc7d4..ea3b81d404 100644
+--- a/src/iso-projection.ts
++++ b/src/iso-projection.ts
+@@ -86,8 +86,9 @@ export const ISO_WALL_HEIGHT = 84;
+ // to these reference-scale units for the current space's centimetres per cell.
+ const ISO_SECTION_WALL_HEIGHT = ISO_VIEW_PROFILE.sectionHeightCm * GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM;
+ /** Physical section height, independent of the furniture recipe reference. */
+-export function isoDisplayWallHeight(): number {
+-  return ISO_SECTION_WALL_HEIGHT;
++export function isoDisplayWallHeight(space?: {settings?: Record<string, unknown>}): number {
++  const cm=Number(space?.settings?.wall_section_height_cm);
++  return Number.isFinite(cm)&&cm>=1&&cm<=600 ? cm/140*ISO_SECTION_WALL_HEIGHT : ISO_SECTION_WALL_HEIGHT;
+ }
+ export const ISO_FLOOR_EDGE_HEIGHT = 10;
+ /** Low visual lift above the floor; callers scale it with the same grid policy. */
+diff --git a/src/iso-scene-geometry.ts b/src/iso-scene-geometry.ts
+index 56bf970cad..dd7266aa93 100644
+--- a/src/iso-scene-geometry.ts
++++ b/src/iso-scene-geometry.ts
+@@ -291,7 +291,9 @@ export type IsoRenderScene = IsoSceneCacheEntry & {
+ 
+ export type IsoStructuralSource = {
+   key: string;
++  wallHeight?: number;
+   build: () => {
++    wallHeight?: number;
+     walls: unknown;
+     roundColumnRings?: number[][][];
+     floor: unknown;
+@@ -361,6 +363,7 @@ export type IsoSourceOpening = {
+   flipV: boolean;
+   opening_features?: OpeningFeatures;
+   swingPosition?: RenderOpening['swing_position'];
++  height_cm?: number; sill_height_cm?: number;
+ };
+ 
+ export function isoSourceOpenings(
+@@ -370,6 +373,7 @@ export function isoSourceOpenings(
+     id: String(opening.id || sourceIndex),
+     sourceIndex,
+     type: opening.type,
++    height_cm: opening.height_cm, sill_height_cm: opening.sill_height_cm,
+     x: opening.rx,
+     y: opening.ry,
+     angle: Number(opening.angle) || 0,
+@@ -422,6 +426,7 @@ export function isoStructuralOpeningHost(
+ }
+ 
+ export interface IsoStructuralSourceInput {
++  rawSpace?: {settings?: Record<string, unknown>};
+   space: SpaceModel;
+   walls: WallEntry[];
+   openCuts: number[][];
+@@ -443,7 +448,7 @@ export function createIsoStructuralSource(
+   const openings = isoSourceOpenings(input.openings, input.coordinateScale);
+   const openingHosts = openings.map((opening) =>
+     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
+-  const wallHeight = gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
++  const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
+   const referenceHeight = gridVisualUnits(ISO_WALL_HEIGHT, input.cellCm);
+   const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);
+   const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);
+@@ -467,7 +472,7 @@ export function createIsoStructuralSource(
+     algorithm: 7, // #1451: fixed orthographic cutaway and physical opening masonry
+   })}`;
+   return {
+-    key,
++    key, wallHeight,
+     build: () => {
+       input.onBuild();
+       const bodies = physicalBodyParts(
+@@ -517,6 +522,7 @@ export function createIsoStructuralSource(
+       });
+       const frozenBases = Object.freeze(openingBases);
+       return {
++        wallHeight,
+         walls: united?.components.flatMap((component) => component.geom) || [],
+         roundColumnRings,
+         floor,
+@@ -545,7 +551,7 @@ export interface ResolveIsoSceneInput {
+ 
+ export function resolveIsoScene(input: ResolveIsoSceneInput): IsoRenderScene {
+   const rotation = planRotation(input.rotation);
+-  const wallHeight = gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
++  const wallHeight = input.source.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
+   const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);
+   const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);
+   const cached = lruRead(input.cache, input.source.key);
+@@ -687,6 +693,7 @@ export function resolveIsoOverlayFitEnvelope(
+ }
+ 
+ export interface IsoOverlaySceneInput {
++  rawSpace?: {settings?: Record<string, unknown>};
+   camera?: Readonly<IsoCamera>;
+   /** Local UI Lab opt-in: project tile faces onto the floor at their saved point. */
+   floorAlignedMarkers?: boolean;
+@@ -779,7 +786,7 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
+   const cameraSignature = JSON.stringify(input.camera || ISO_CAMERA);
+   const roomRows = isoOverlayRooms(input.space);
+   const rooms = roomRows.map((row) => row.overlayRoom);
+-  const wallHeight = gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
++  const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
+   const markerHalfSize = (size: PlanPoint): PlanPoint => {
+     if (!input.floorAlignedMarkers) return size;
+     const [a, b, c, d] = isoFloorMatrix(input.camera);
+diff --git a/src/iso-sun.ts b/src/iso-sun.ts
+index 2290d06455..c8497e4bf3 100644
+--- a/src/iso-sun.ts
++++ b/src/iso-sun.ts
+@@ -9,7 +9,7 @@
+  */
+ import { sunDirOnPlan, windowLit, windowWallInfo, type SunRoom, type SunWindow } from './sun';
+ import { directionalOccluders, floorMinusBodies, geometryOuterRings } from './physical-geometry';
+-import { intersection } from 'polyclip-ts';
++import { intersection, union } from 'polyclip-ts';
+ import { resolveSunAccess, type SunAccess } from './sun-access';
+ 
+ /** Lab `min(910, max(215, 408·(0.55 + 1.4·(1 − e/90)^1.6)))` in wall heights. */
+@@ -25,7 +25,7 @@ export interface IsoSunBeam {
+   openingId: string;
+   roomId: string;
+   lightFloor: boolean;
+-  /** Inner-face corners of the opening. */
++  /** Near corners of the floor footprint, after the opening's sill offset. */
+   a: [number, number];
+   b: [number, number];
+   /** Parallelogram offset: `a + shift` is the far corner (along the sun). */
+@@ -46,12 +46,53 @@ export interface IsoSunInput {
+   elevation: number;
+   northDeg: number;
+   wallHeight: number;
++  /** Physical sill height in plan units; independent of the visible wall cut. */
++  sillHeightByOpening?: Record<string, number>;
++  /** Physical top of each aperture above the floor, before the wall cut. */
++  topHeightByOpening?: Record<string, number>;
+   innerByRoom?: Record<string, number[][]>;
+   wallDepthByOpening?: Record<string, number>;
++  /** Actual floor inside transparent door tunnels; never window masonry. */
++  doorFloorByOpening?: Record<string, number[][][]>;
+   occluders?: number[][][];
+   lightFloorRooms?: ReadonlySet<string>;
+ }
+ 
++export interface IsoSunLight {
++  openingId: string; roomId: string; interval: number;
++  a: [number, number]; b: [number, number]; normal: [number, number];
++  direction: [number, number, number]; bottom: number; top: number;
++}
++
++/** A finite glass aperture illuminated by one infinitely distant sun.
++ * Receivers and geometry, rather than a floor decal, determine the lit area. */
++export function computeIsoSunLights(input: IsoSunInput): IsoSunLight[] {
++  if (!(input.elevation > 0) || !(input.wallHeight > 0)) return [];
++  const toward = sunDirOnPlan(input.azimuth,input.northDeg);
++  const elevation = Math.min(90,input.elevation)*Math.PI/180;
++  const direction: [number,number,number] = [toward[0]*Math.cos(elevation),Math.sin(elevation),toward[1]*Math.cos(elevation)];
++  const access = input.access ?? resolveSunAccess(input.rooms);
++  return input.windows.flatMap(w => {
++    const info=windowWallInfo(w,input.rooms,6,access);
++    if (!info || !windowLit(info.normal,toward,input.elevation) || !(w.length>0)) return [];
++    const normal: [number,number]=[-info.normal[0],-info.normal[1]];
++    const bottom=Math.max(0,input.sillHeightByOpening?.[w.id]??0);
++    const top=Math.min(input.wallHeight,input.topHeightByOpening?.[w.id]??input.wallHeight);
++    if (!(top>bottom)) return [];
++    const rad=w.angle*Math.PI/180, ux=Math.cos(rad),uy=Math.sin(rad);
++    const halfDepth=Math.max(0,input.wallDepthByOpening?.[w.id]??0)/2;
++    // Start on the outside of the host so the whole transparent-door tunnel
++    // is a receiver. Actual frames, sills and jambs are shadow casters.
++    const x=w.x-normal[0]*halfDepth,y=w.y-normal[1]*halfDepth;
++    return (w.mask??[[0,1]]).flatMap(([lo,hi],interval) => {
++      if (![lo,hi].every(Number.isFinite)||lo<0||hi>1||!(hi>lo)) return [];
++      const a: [number,number]=[x+ux*w.length*(lo-.5),y+uy*w.length*(lo-.5)];
++      const b: [number,number]=[x+ux*w.length*(hi-.5),y+uy*w.length*(hi-.5)];
++      return [{openingId:w.id,roomId:info.roomId,interval,a,b,normal,direction,bottom,top}];
++    });
++  });
++}
++
+ function intersectRings(a: number[][], b: number[][]): number[][][] {
+   try {
+     const close = (ring: number[][]) => [[...ring.map((p): [number, number] => [p[0], p[1]]), [ring[0][0], ring[0][1]] as [number, number]]];
+@@ -69,7 +110,9 @@ export function computeIsoSunBeams(input: IsoSunInput): IsoSunBeam[] {
+   if (!(input.elevation > 0) || !(input.wallHeight > 0)) return [];
+   const toSun = sunDirOnPlan(input.azimuth, input.northDeg);
+   const away: [number, number] = [-toSun[0], -toSun[1]];
+-  const depth = isoSunDepth(input.elevation, input.wallHeight);
++  // UI Lab #1631: project the visible vertical aperture onto the floor.
++  // The upper edge is limited by the wall section; no arbitrary length factor.
++  const sunSlope = Math.tan(Math.min(90, input.elevation) * Math.PI / 180);
+   const out: IsoSunBeam[] = [];
+   const access = input.access ?? resolveSunAccess(input.rooms);
+   for (const w of input.windows) {
+@@ -88,10 +131,16 @@ export function computeIsoSunBeams(input: IsoSunInput): IsoSunBeam[] {
+     const d = Math.max(0, input.wallDepthByOpening?.[w.id] || 0) / 2;
+     const cx = w.x + normal[0] * d;
+     const cy = w.y + normal[1] * d;
+-    const a: [number, number] = [cx - hx, cy - hy];
+-    const b: [number, number] = [cx + hx, cy + hy];
+-    // Travel along the sun until the light is `depth` deep under the wall.
+-    const travel = depth / cos;
++    const sill = Math.max(0, input.sillHeightByOpening?.[w.id] || 0);
++    const top = Math.min(input.wallHeight, input.topHeightByOpening?.[w.id] ?? input.wallHeight);
++    if (!(top > sill)) continue;
++    const farTravel = top / sunSlope;
++    const nearTravel = sill / sunSlope;
++    const travel = farTravel - nearTravel;
++    if (!(travel > 0)) continue;
++    const depth = travel * cos;
++    const a: [number, number] = [cx - hx + away[0] * nearTravel, cy - hy + away[1] * nearTravel];
++    const b: [number, number] = [cx + hx + away[0] * nearTravel, cy + hy + away[1] * nearTravel];
+     const shift: [number, number] = [away[0] * travel, away[1] * travel];
+     const intervals = w.mask ?? [[0, 1]];
+     const masked = !(intervals.length === 1 && intervals[0][0] === 0 && intervals[0][1] === 1);
+@@ -101,11 +150,24 @@ export function computeIsoSunBeams(input: IsoSunInput): IsoSunBeam[] {
+       if (![lo, hi].every(Number.isFinite) || lo < 0 || hi > 1 || !(hi > lo)) return [];
+       const start = lo === 0 ? a : [a[0] + 2 * hx * lo, a[1] + 2 * hy * lo];
+       const end = hi === 1 ? b : [a[0] + 2 * hx * hi, a[1] + 2 * hy * hi];
+-      return intersectRings([start, end, [end[0] + shift[0], end[1] + shift[1]],
++      const roomBeam = intersectRings([start, end, [end[0] + shift[0], end[1] + shift[1]],
+         [start[0] + shift[0], start[1] + shift[1]]], clip);
++      const tunnel = input.doorFloorByOpening?.[w.id] ?? [];
++      if (!tunnel.length) return roomBeam;
++      // The door floor reaches back through the wall, behind the inner-face
++      // source. Use its canonical footprint, retaining any aperture mask.
++      const reach = Math.max(...tunnel.flat().map(p => Math.abs(
++        (p[0] - a[0]) * normal[0] + (p[1] - a[1]) * normal[1]))) + 1e-6;
++      const side = (p: number[], k: number) => [p[0] + normal[0] * reach * k, p[1] + normal[1] * reach * k];
++      const strip = [side(start, -1), side(end, -1), side(end, 1), side(start, 1)];
++      const rings = [...roomBeam, ...tunnel.flatMap(poly => intersectRings(poly, strip))];
++      if (!rings.length) return [];
++      // One mask contour avoids a feathered seam at the inner wall face.
++      const shapes = rings.map(ring => [ring.map(p => [p[0], p[1]] as [number, number])]);
++      return union(shapes[0], ...shapes.slice(1)).map(poly => poly[0].slice(0, -1));
+     });
+     if (polys.length && input.occluders?.length) {
+-      const shadows = directionalOccluders(input.occluders, away, travel);
++      const shadows = directionalOccluders(input.occluders, away, farTravel);
+       polys = polys.flatMap((poly) => geometryOuterRings(floorMinusBodies(poly, shadows)));
+     }
+     if (!polys.length) continue;
+diff --git a/src/led-strip-runtime.ts b/src/led-strip-runtime.ts
+index 180e697b6d..180d657b0e 100755
+--- a/src/led-strip-runtime.ts
++++ b/src/led-strip-runtime.ts
+@@ -273,7 +273,7 @@ export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, d
+ 
+ function ledHeight(host: LedCardHost, device: DevItem, diameter: number) {
+   return markerHeightGeometry(device.marker?.height_cm, host._cellCm,
+-    gridVisualUnits(isoDisplayWallHeight(), host._cellCm), diameter, true);
++    gridVisualUnits(isoDisplayWallHeight((host as any)._curSpaceCfg), host._cellCm), diameter, true);
+ }
+ 
+ export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow: boolean) {
+diff --git a/src/marker-height.ts b/src/marker-height.ts
+index 1df80acdc4..95344626df 100644
+--- a/src/marker-height.ts
++++ b/src/marker-height.ts
+@@ -59,9 +59,9 @@ export function markerHeightGeometry(
+ ): { top: number; thickness: number; level: string } {
+   const height = storedHeight(value, markerHeightLimitCm(strip));
+   if (height == null) {
+-    return { top: automaticTop, thickness: diameter * (strip ? LED_DEPTH_RATIO : ICON_DEPTH_RATIO), level: 'auto' };
++    return { top: automaticTop, thickness: Math.min(automaticTop, diameter * (strip ? LED_DEPTH_RATIO : ICON_DEPTH_RATIO)), level: 'auto' };
+   }
+   const units = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * gridVisualScale(cellCm);
+   const bodyHeight = strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM;
+-  return { top: Math.min(automaticTop, (height + bodyHeight) * units), thickness: bodyHeight * units, level: String(height) };
++  return { top: (height + bodyHeight) * units, thickness: bodyHeight * units, level: String(height) };
+ }
+diff --git a/src/opening-dialog-model.ts b/src/opening-dialog-model.ts
+index 7926f31e65..76a44a4020 100644
+--- a/src/opening-dialog-model.ts
++++ b/src/opening-dialog-model.ts
+@@ -6,6 +6,8 @@ export interface OpeningDialogDraft {
+   id?: string;
+   type: OpeningCfg['type'];
+   lengthCm: number;
++  height_cm?: number;
++  sill_height_cm?: number;
+   lengthTouched?: boolean;
+   contact: string;
+   lock: string;
+diff --git a/src/plan-3d-light-field.ts b/src/plan-3d-light-field.ts
+index 46380ed61f..0d60479f7d 100644
+--- a/src/plan-3d-light-field.ts
++++ b/src/plan-3d-light-field.ts
+@@ -4,6 +4,7 @@ import { GLOW_FALLOFF } from './glow-scene';
+ import type { PlanPoint } from './iso-projection';
+ import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
+ import { packFloorMask } from './plan-3d-floor-mask';
++import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL } from './plan-3d-physical-shadows';
+ 
+ export interface PlanLightFieldSource {
+   key: string;
+@@ -39,14 +40,14 @@ export interface Plan3dLight {
+   automaticRibbon?: boolean;
+   rule?: CanvasFillRule;
+   floorClip?: readonly string[] | null;
+-  sun?: { inward: PlanPoint; depth: number };
++  sun?: { inward: PlanPoint; depth: number; direction?: [number,number,number]; bottom?: number; top?: number };
+ }
+ 
+ const TILE = 128;
+ const PAD = 2;
+ const SOLAR_FEATHER_TEXELS = 4;
+ const STRIDE = 1024;
+-const LIGHT_TEXELS = 6;
++const LIGHT_TEXELS = 8;
+ const NO_OPENINGS: readonly IsoOpeningBasis[] = [];
+ type MaskBounds = readonly [number, number, number, number];
+ type DoorHead = { data: readonly number[]; bounds: MaskBounds };
+@@ -89,6 +90,9 @@ const sourceBounds = (source: Plan3dLight, visibility = source.visible): MaskBou
+       right = Math.max(right, xy[i]); bottom = Math.max(bottom, xy[i+1]);
+     }
+   }
++  // Solar masks already have finite physical bounds, including a glass door's
++  // floor tunnel even when the midday beam is shorter than the wall thickness.
++  if (source.sun && right > left && bottom > top) return [left, top, right - left, bottom - top];
+   left = Math.max(left, radial[0]); top = Math.max(top, radial[1]);
+   right = Math.min(right, radial[0] + radial[2]); bottom = Math.min(bottom, radial[1] + radial[3]);
+   return right > left && bottom > top ? [left, top, right - left, bottom - top] : radial;
+@@ -110,6 +114,7 @@ const falloff = GLOW_FALLOFF.slice(1).map(([right, value], index) => {
+ }).join('\n');
+ 
+ const LIGHT_GLSL = `
++  ${PHYSICAL_SHADOW_GLSL}
+   varying vec3 vHpWorld;
+   varying vec3 vHpNormal;
+   uniform sampler2D uHpMasks;
+@@ -120,6 +125,7 @@ const LIGHT_GLSL = `
+   uniform float uHpNormalOffset;
+   uniform float uHpSideShade;
+   uniform bool uHpFloorPaint;
++  uniform bool uHpGlassReceiver;
+   vec4 hpData(int index) {
+     return texelFetch(uHpLights, ivec2(index % ${STRIDE}, index / ${STRIDE}), 0);
+   }
+@@ -174,89 +180,89 @@ const LIGHT_GLSL = `
+       int index = i * ${LIGHT_TEXELS};
+       vec4 sun = hpData(index + 3);
+       bool solar = sun.z > 0.0;
+-      if (solar && !uHpFloorPaint) continue;
+-      bool wall = !solar && abs(N.y) < .01;
+-      vec4 bounds = hpData(index + (wall ? 4 : 0));
+-      vec2 samplePoint = probe;
+-      if (wall) {
+-        // A wall lies on the solved boundary. Sample a fractional texel on
+-        // its receiving side, bounded in plan units even for huge masks.
+-        float texel = 1.0 / max(length(N.xz / bounds.zw) * ${TILE - PAD * 2}.0, .0001);
+-        // Take the lamp sample inside the receiving room by up to one
+-        // physical grid pitch. This avoids a half-opaque pixel on the wall's
+-        // own boundary without changing the coverage of a real shadow edge.
+-        // Preserve the established narrow wall probe for the LED fan.
+-        #ifdef HP_ARCHITECTURAL_RECEIVER
+-          bool led = sun.w < 0.0;
+-          float cap = led ? max(.8, uHpNormalOffset * 48.0) : max(.8, uHpNormalOffset * 500.0);
+-          float inward = max(uHpNormalOffset, min((led ? .84 : 1.45) * texel, cap));
+-        #else
+-          float inward = max(uHpNormalOffset, min(.84 * texel, max(.8, uHpNormalOffset * 48.0)));
+-        #endif
+-        samplePoint = position + N.xz * inward;
+-      }
+-      vec2 uv = (samplePoint - bounds.xy) / bounds.zw;
+-      if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) continue;
+-      vec2 tile = vec2(mod(float(i), uHpTileCount), floor(float(i) / uHpTileCount));
+-      vec2 maskUv = (tile + (${PAD}.0 + uv * ${TILE - PAD * 2}.0) / ${TILE}.0) / uHpTileCount;
+-      float visible;
+-      if (wall) visible = texture2D(uHpWallMasks, maskUv).a;
+-      else {
+-        vec2 floorMask = texture2D(uHpMasks, maskUv).rg;
+-        // Feather the solar contour inward so the soft edge never expands
+-        // beyond the clipped beam. Artificial floor shadows retain their
+-        // narrower transition, and raised receivers retain raw coverage.
+-        visible = solar ? smoothstep(.5, 1.0, floorMask.r)
+-          : floorReceiver ? smoothstep(.25, .75, floorMask.r) : floorMask.g;
+-      }
+-      if (visible < 0.001) continue;
+       vec4 optical = hpData(index + 1);
+       vec4 pigment = hpData(index + 2);
+-      int start = int(optical.z);
+-      int count = int(optical.w);
++      int start = int(optical.z), count = int(optical.w);
+       vec2 next = hpData(start).xy;
+-      if (solar) {
+-        float travel = dot(sun.xy, position - next);
+-        if (travel < 0.0 || travel >= sun.z) continue;
+-        float fading = hpFalloff(travel / sun.z);
+-        float energy = clamp(1.22 * pigment.a * visible * fading, 0.0, 1.0);
+-        remaining *= 1.0 - pigment.rgb * energy;
+-        reflected *= 1.0 - (1.0 - pigment.rgb) * energy * .52;
+-        continue;
+-      }
+-      vec2 closest = next;
+-      float distance2 = dot(next - position, next - position);
+-      for (int segment = 1; segment < count; segment++) {
+-        vec2 a = next;
+-        next = hpData(start + segment).xy;
+-        vec2 ab = next - a;
+-        float t = clamp(dot(position - a, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);
+-        vec2 point = a + t * ab;
+-        float dd = dot(point - position, point - position);
+-        if (dd < distance2) { distance2 = dd; closest = point; }
+-      }
+-      vec3 delta = vec3(closest.x, optical.y, closest.y) - vHpWorld;
+-      float angle = max(dot(N, delta) / max(length(delta), 0.0001), 0.0);
++      vec3 emitter = vec3(next.x, optical.y, next.y);
++      vec3 delta;
++      float visible = 1.0, fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
++      bool wall = abs(N.y) < .01;
+       bool ribbon = sun.w < 0.0;
+-      // Authored LED heights use 3D distance on all surfaces. An Auto strip
+-      // retains the legacy floor envelope and still tests wall distance in 3D.
+-      float fall = hpFalloff((sun.w < -1.5 || (wall && ribbon) ? length(delta) : sqrt(distance2)) / optical.x);
+-      if (wall) {
+-        float facing = dot(N.xz, delta.xz);
+-        if (facing < (ribbon ? -uHpNormalOffset : .00001)) continue;
+-        #ifdef HP_ARCHITECTURAL_RECEIVER
+-          if (fall > 0.0 && hpDoorHeadBlocks(closest, position, optical.y, vHpWorld.y, hpData(index + 5))) continue;
+-        #endif
+-        // The linear near-surface emitter can touch the wall exactly. The
+-        // visibility fan resolves its receiving side; preserve a local wash
+-        // at the base instead of applying a zero projected cosine.
+-        angle = max(angle, ribbon ? .48 : .24);
++      if (solar) {
++        // Parallel transport through the entire vertical aperture. The sun
++        // has no distance falloff: geometry alone bounds its reach.
++        vec4 solarData = hpData(index + 6);
++        vec3 direction = normalize(solarData.xyz);
++        float denominator = -dot(sun.xy,direction.xz);
++        if (denominator <= .00001 || count < 2) continue;
++        float distanceToPlane = dot(sun.xy, position-next) / denominator;
++        if (distanceToPlane < -.001) continue;
++        vec3 apertureHit = vHpWorld + direction * distanceToPlane;
++        vec2 edge = hpData(start+1).xy-next;
++        float along = dot(apertureHit.xz-next,edge)/max(dot(edge,edge),.00001);
++        float edgeDistance = min(min(along,1.0-along)*length(edge),
++          min(apertureHit.y-solarData.w,hpData(index+7).x-apertureHit.y));
++        // A small penumbra grows with travel from the glass. Screen-space
++        // coverage also antialiases the aperture at low zoom and high DPI.
++        solarSoftness = .7 + max(0.0,distanceToPlane)*.004;
++        float softness = max(solarSoftness, fwidth(edgeDistance)*1.25);
++        visible = smoothstep(-softness,softness,edgeDistance);
++        if (visible < .001) continue;
++        delta = direction;
++        incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
++      } else {
++        vec4 bounds = hpData(index + (wall ? 4 : 0));
++        vec2 samplePoint = probe;
++        if (wall) {
++          float texel = 1.0 / max(length(N.xz / bounds.zw) * ${TILE - PAD * 2}.0, .0001);
++          #ifdef HP_ARCHITECTURAL_RECEIVER
++            float cap = ribbon ? max(.8, uHpNormalOffset * 48.0) : max(.8, uHpNormalOffset * 500.0);
++            float inward = max(uHpNormalOffset, min((ribbon ? .84 : 1.45) * texel, cap));
++          #else
++            float inward = max(uHpNormalOffset, min(.84 * texel, max(.8, uHpNormalOffset * 48.0)));
++          #endif
++          samplePoint = position + N.xz * inward;
++        }
++        vec2 uv = (samplePoint - bounds.xy) / bounds.zw;
++        if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) continue;
++        vec2 tile = vec2(mod(float(i),uHpTileCount),floor(float(i)/uHpTileCount));
++        vec2 maskUv = (tile + (${PAD}.0 + uv * ${TILE - PAD * 2}.0) / ${TILE}.0) / uHpTileCount;
++        if (wall) visible = texture2D(uHpWallMasks,maskUv).a;
++        else {
++          vec2 mask = texture2D(uHpMasks,maskUv).rg;
++          visible = floorReceiver ? smoothstep(.25,.75,mask.r) : mask.g;
++        }
++        if (visible < .001) continue;
++        vec2 closest = next;
++        float distance2 = dot(next-position,next-position);
++        for (int segment=1;segment<count;segment++) {
++          vec2 a=next; next=hpData(start+segment).xy;
++          vec2 ab=next-a;
++          float t=clamp(dot(position-a,ab)/max(dot(ab,ab),.000001),0.0,1.0);
++          vec2 point=a+t*ab; float dd=dot(point-position,point-position);
++          if (dd<distance2) { distance2=dd; closest=point; }
++        }
++        emitter=vec3(closest.x,optical.y,closest.y);
++        delta=emitter-vHpWorld;
++        float angle=max(dot(N,delta)/max(length(delta),.0001),0.0);
++        fall=hpFalloff((sun.w < -1.5 || (wall && ribbon) ? length(delta) : sqrt(distance2))/optical.x);
++        if (wall) {
++          if (dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
++          #ifdef HP_ARCHITECTURAL_RECEIVER
++            if (fall>0.0 && hpDoorHeadBlocks(closest,position,optical.y,vHpWorld.y,hpData(index+5))) continue;
++          #endif
++          angle=max(angle,ribbon ? .48 : .24);
++        }
++        incidence=floorReceiver ? 1.0 : angle;
+       }
+-      // Floor wash does not add a directional cosine to the distance falloff.
+-      float incidence = floorReceiver ? 1.0 : angle;
+-      float energy = clamp(1.20 * pigment.a * visible * fall * incidence, 0.0, 1.0);
+-      remaining *= 1.0 - pigment.rgb * energy;
+-      reflected *= 1.0 - (1.0 - pigment.rgb) * energy * .48;
++      if (fall*incidence*visible < .001) continue;
++      // Both emitter kinds use the same geometry depth test and material
++      // response. Blocking one source never darkens light from another.
++      visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness);
++      float energy = clamp(1.20*pigment.a*visible*fall*incidence,0.0,1.0);
++      remaining *= 1.0-pigment.rgb*energy;
++      reflected *= 1.0-(1.0-pigment.rgb)*energy*.48;
+     }
+     // Architectural ambient describes orientation, not a synthetic emitter.
+     // Keep it anchored in plan space so rotating the view doesn't recolor a wall.
+@@ -283,6 +289,7 @@ export class Plan3dLightField {
+   private openings: readonly IsoOpeningBasis[] = NO_OPENINGS;
+   private apertureHeads: readonly DoorHead[] = [];
+   private nearbyHeads: readonly (readonly DoorHead[])[] = [];
++  readonly shadows = new Plan3dPhysicalShadows();
+   private readonly uniforms;
+ 
+   constructor(document: Document, normalOffset: number) {
+@@ -300,6 +307,7 @@ export class Plan3dLightField {
+     this.masks = this.floorMaskTexture(TILE);
+     this.wallMasks = this.maskTexture(wallContext.canvas);
+     this.uniforms = {
++      ...this.shadows.uniforms,
+       uHpMasks: { value: this.masks },
+       uHpWallMasks: { value: this.wallMasks },
+       uHpLights: { value: null as DataTexture | null },
+@@ -348,7 +356,8 @@ export class Plan3dLightField {
+   }
+ 
+   set(sources: readonly Plan3dLight[], openings = this.openings): void {
+-    const usable = sources.filter(source => source.radius > 0 && source.points.length && (source.visible.length || source.wallVisible?.length));
++    const usable = sources.filter(source => source.radius > 0 && source.points.length && (source.sun || source.visible.length || source.wallVisible?.length));
++    this.shadows.setSources(usable);
+     const maskKey = JSON.stringify(usable.map(({ points, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
+       [points, radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
+     const opticalKey = JSON.stringify(usable.map(({ color, height, intensity, sun, ribbon, automaticRibbon }) =>
+@@ -418,7 +427,8 @@ export class Plan3dLightField {
+       values.push(...bounds[index], source.radius, source.height, pointStart,
+         source.points.length, color.r, color.g, color.b, source.intensity,
+         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun?.depth ?? 0, source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
+-        ...this.wallBounds[index], firstHead, heads.length, heads.length ? lowest : 0, 0);
++        ...this.wallBounds[index], firstHead, heads.length, heads.length ? lowest : 0, 0,
++        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, 0, 0, 0);
+     }
+     const texture = dataTexture(values.concat(points), this.texture);
+     if (texture !== this.texture) this.texture?.dispose();
+@@ -430,17 +440,18 @@ export class Plan3dLightField {
+     this.opticalKey = opticalKey;
+   }
+ 
+-  material(params: MeshBasicMaterialParameters, shadeSides = false, floorPaint = false): MeshBasicMaterial {
++  material(params: MeshBasicMaterialParameters, shadeSides = false, floorPaint = false, glass = false): MeshBasicMaterial {
+     const material = new MeshBasicMaterial({ ...params, toneMapped: false });
+     material.onBeforeCompile = shader => {
+       Object.assign(shader.uniforms, this.uniforms);
+       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
+       shader.uniforms.uHpFloorPaint = { value: floorPaint };
++      shader.uniforms.uHpGlassReceiver = { value: glass };
+       shader.vertexShader = shader.vertexShader
+         .replace('#include <common>', '#include <common>\nvarying vec3 vHpWorld;\nvarying vec3 vHpNormal;')
+         .replace('#include <project_vertex>', `#include <project_vertex>
+           vHpWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+-          vHpNormal = mat3(modelMatrix) * normal;`);
++          vHpNormal = transpose(inverse(mat3(modelMatrix))) * normal;`);
+       // Only actual wall (and masonry) receivers need the aperture test.
+       // Keep its texture reads and loop out of the high-coverage floor pass.
+       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
+@@ -453,6 +464,7 @@ export class Plan3dLightField {
+   }
+ 
+   dispose(): void {
++    this.shadows.dispose();
+     this.masks.dispose();
+     this.wallMasks.dispose();
+     this.texture?.dispose();
+diff --git a/src/plan-3d-markers.ts b/src/plan-3d-markers.ts
+index d12ef97a73..47bfe4d44f 100644
+--- a/src/plan-3d-markers.ts
++++ b/src/plan-3d-markers.ts
+@@ -305,7 +305,7 @@ export class Plan3dMarkerLayer {
+   present(markers: readonly Plan3dMarker[], devicePixelsPerUnit: number, raster?: MarkerRaster): void {
+     const live = new Set<string>();
+     const work: { key: string; marker: Plan3dMarker; face: Plan3dMarkerFace;
+-      size: number; priority: number; order: number }[] = [];
++      size: number; priority: number; order: number; depthRank: number }[] = [];
+     for (const marker of markers) marker.faces.forEach((face, index) => {
+       const key = marker.id + ':' + index;
+       if (!(face.left < face.right && face.top < face.bottom && marker.diameter > 0)) return;
+@@ -314,8 +314,28 @@ export class Plan3dMarkerLayer {
+       const measured = raster && nominal > 80 ? capPixels(marker, face, raster) : undefined;
+       const baseline = Math.min(BASE_CELL_LIMIT, cellSize(nominal));
+       const size = Math.max(baseline, measured ? cellSize(measured.pixels) : 0);
+-      work.push({ key, marker, face, size, priority: measured?.priority ?? Infinity, order: work.length + 1 });
++      work.push({ key, marker, face, size, priority: measured?.priority ?? Infinity, order: work.length + 1, depthRank: 0 });
+     });
++    // A renderOrder alone cannot resolve coplanar triangles: interpolation
++    // still differs by a few depth-buffer units. Give intersecting caps a
++    // stable tie-break, independent of camera, atlas allocation and hover.
++    // Only coincident heights participate; physical elevations are unchanged.
++    const ranked = [...work].sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0).map(row => {
++      const points = ring(row.face, row.marker.diameter);
++      return { row, left: Math.min(...points.map(p => p[0])) + row.marker.center[0],
++        right: Math.max(...points.map(p => p[0])) + row.marker.center[0],
++        top: Math.min(...points.map(p => p[1])) + row.marker.center[1],
++        bottom: Math.max(...points.map(p => p[1])) + row.marker.center[1] };
++    });
++    for (let i = 0; i < ranked.length; i++) {
++      const a = ranked[i];
++      for (let j = 0; j < i; j++) {
++        const b = ranked[j];
++        if (Math.abs(a.row.marker.height - b.row.marker.height) < 1e-6
++          && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
++          a.row.depthRank = Math.max(a.row.depthRank, b.row.depthRank + 1);
++      }
++    }
+     for (const [key, paint] of this.markers) {
+       if (live.has(key)) continue;
+       this.retire(paint);
+@@ -351,7 +371,7 @@ export class Plan3dMarkerLayer {
+       if (paint.cell && spare.has(paint.cell.page)) this.clearInk(paint);
+     // Allocation order follows focus priority; draw/pick order stays in the
+     // original marker order regardless of which pages were compacted.
+-    const update = ({ key, marker, face, size, order }: typeof work[number]) => this.update(key, marker, face, size, order);
++    const update = ({ key, marker, face, size, order, depthRank }: typeof work[number]) => this.update(key, marker, face, size, order, depthRank);
+     for (const row of nearest) if (row.size > BASE_CELL_LIMIT) update(row);
+     for (const row of work) if (row.size <= BASE_CELL_LIMIT || !row.face.glyph) update(row);
+   }
+@@ -360,7 +380,7 @@ export class Plan3dMarkerLayer {
+     this.markers.get(id + ':0')?.body.position.setX(x).setZ(y);
+   }
+ 
+-  private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, order: number): void {
++  private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, order: number, depthRank: number): void {
+     const { center: [x, y], diameter, height } = marker;
+     const { left, right, top, bottom, rx, ry, angle = 0 } = face;
+     const w = (right - left) * diameter, h = (bottom - top) * diameter;
+@@ -376,14 +396,15 @@ export class Plan3dMarkerLayer {
+       this.markers.set(key, paint = { key: geometryKey, body });
+     }
+     const cap = paint.body.material[0];
+-    // In the equal-depth case resolve a tie in the same marker order as the
+-    // interactive DOM and the colour-picking pass.
+     const opacity = marker.opacity ?? 1, translucent = opacity < 1;
+     // The prism is convex and paints only its outward faces. The visible cap
+     // already contains its glyph, so the whole shell is blended once, against
+     // the same scene depth rather than as a second screen-space marker.
+     paint.body.renderOrder = translucent ? 0 : order;
+     for (const material of paint.body.material) {
++      material.polygonOffset = depthRank > 0;
++      material.polygonOffsetFactor = 0;
++      material.polygonOffsetUnits = -16 * depthRank;
+       material.opacity = opacity;
+       if (material.transparent !== translucent) {
+         material.transparent = translucent;
+diff --git a/src/plan-3d-runtime.ts b/src/plan-3d-runtime.ts
+index 6faff91e9c..f219d79ea1 100644
+--- a/src/plan-3d-runtime.ts
++++ b/src/plan-3d-runtime.ts
+@@ -5,7 +5,7 @@ import { resolveIsoDecorationLayers, resolveIsoOpeningPanels, type IsoOverlayRen
+ import type { IsoDecorationLayers } from './iso-openings';
+ 
+ export * from './iso-scene-geometry';
+-export { computeIsoSunBeams } from './iso-sun';
++export { computeIsoSunBeams, computeIsoSunLights } from './iso-sun';
+ export { Plan3dHost } from './plan-3d-host';
+ export { readPlan3dMarkerFaces, readPlan3dVacuumFace } from './plan-3d-markers';
+ export const ISO_SCENE_RUNTIME_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
+diff --git a/src/plan-3d-viewport.ts b/src/plan-3d-viewport.ts
+index 4f91fcfa88..d8518d5be4 100644
+--- a/src/plan-3d-viewport.ts
++++ b/src/plan-3d-viewport.ts
+@@ -173,11 +173,14 @@ class Plan3dOutput {
+         || (policy?.occludes ?? (!source.transparent || source.opacity >= 1)));
+       const texture = !policy?.geometryOnly && source instanceof MeshBasicMaterial ? source.map : null;
+       const alphaTest = texture ? Math.max(.05, source.alphaTest) : source.alphaTest;
+-      const key = [number, visible, source.side, texture?.id, alphaTest].join('/');
++      const key = [number, visible, source.side, texture?.id, alphaTest,
++        source.polygonOffset, source.polygonOffsetFactor, source.polygonOffsetUnits].join('/');
+       let material = materials.get(key);
+       if (material) return material;
+       const color = new Color().setRGB((number & 255) / 255, ((number >> 8) & 255) / 255, ((number >> 16) & 255) / 255);
+-      material = new MeshBasicMaterial({ color, visible, side: source.side, map: texture, alphaTest, toneMapped: false });
++      material = new MeshBasicMaterial({ color, visible, side: source.side, map: texture, alphaTest, toneMapped: false,
++        polygonOffset: source.polygonOffset, polygonOffsetFactor: source.polygonOffsetFactor,
++        polygonOffsetUnits: source.polygonOffsetUnits });
+       if (texture) {
+         // Preserve cutout coverage, but keep the identifier independent of
+         // the tint and artwork painted over the marker's geometry.
+diff --git a/src/plan-3d-wall-shell.ts b/src/plan-3d-wall-shell.ts
+index 80c5afd3bd..8bd7c48439 100644
+--- a/src/plan-3d-wall-shell.ts
++++ b/src/plan-3d-wall-shell.ts
+@@ -1,5 +1,5 @@
+ import { union, type Geom } from 'polyclip-ts';
+-import { isoOpeningMasonry, type IsoOpeningBasis, type IsoOpeningSurface } from './iso-openings';
++import { isoOpeningMasonryBands, type IsoOpeningBasis, type IsoOpeningSurface } from './iso-openings';
+ import type { Plan3dVertex } from './plan-3d-mesh';
+ import type { PlanPoint } from './iso-projection';
+ 
+@@ -16,8 +16,7 @@ const signedArea = (ring: readonly PlanPoint[]) => ring.reduce((area, [x, y], i)
+  * the rest of the wall. No camera-dependent geometry or pixels enter here. */
+ export function plan3dWallShell(walls: readonly Polygon[], openings: readonly IsoOpeningBasis[], height: number) {
+   const masonry = openings.flatMap(opening => {
+-    const body = isoOpeningMasonry(opening);
+-    return body && body.top > body.bottom ? [body] : [];
++    return isoOpeningMasonryBands(opening).filter(body=>body.top>body.bottom);
+   });
+   const base: Band = { polygons: walls, low: 0, high: height };
+   const levels = [...new Set([0, height, ...masonry.flatMap(body => [body.bottom, body.top])])]
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index 0584b86779..273f116b65 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -1,3 +1,5 @@
++import { RoofWindowWorld } from './roof-window-world';
++import {LabModelWorld} from './lab-models';
+ import { ICON_DEPTH_RATIO } from './marker-height';
+ import { BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
+   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera } from 'three';
+@@ -7,6 +9,8 @@ import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
+ import type { IsoWallBaseEntry } from './floor-geometry-frame';
+ import { colorLuma, isoOpeningMaterialVars, isoWallMaterial, parseCssColor } from './iso-materials';
+ import { FURNITURE_HEIGHT_SCALE, furnitureParts, furniturePlanPoint, furnitureVolumeFaces } from './iso-lab-furniture';
++import { furnitureVerticalSize } from './furniture-height';
++import { GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
+ import { workstationParts } from './iso-lab-workstation';
+ import { isoDisplayWallHeight, type PlanPoint, type ViewRect } from './iso-projection';
+ import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
+@@ -24,7 +28,7 @@ import { PAINT_BARRIER_MAX_MS } from './visual-continuity';
+ import { floorDetailSvg, floorOutsideDetail, plan3dFloorDetail, FLOOR_DETAIL_DELAY_MS, type FloorDetail } from './plan-3d-floor-detail';
+ 
+ type Polygon = readonly (readonly PlanPoint[])[];
+-type Paint = Readonly<{ color: string; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean }>;
++type Paint = Readonly<{ color: string; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean; glass?: boolean }>;
+ type Face = readonly (readonly Plan3dVertex[])[];
+ type DrawObject = Mesh | LineSegments;
+ 
+@@ -83,7 +87,7 @@ export interface Plan3dRoomHover {
+   accent: string;
+ }
+ 
+-export type Plan3dContactShadow = readonly [x: number, y: number, w: number, h: number, alpha: number];
++export type Plan3dContactShadow = readonly [x: number, y: number, w: number, h: number, alpha: number, angle?: number];
+ 
+ export interface Plan3dOutline {
+   height?: number;
+@@ -108,6 +112,8 @@ export interface Plan3dWorldInput {
+   panels: readonly IsoOpeningPanel[];
+   rooms: readonly Plan3dRoom[];
+   furniture: readonly Plan3dFurniture[];
++  labModels?: any[];
++  roofWindows?: import('./roof-window-geometry').RoofWindow[];
+   stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string }[];
+   ribbons?: readonly Plan3dLedRibbon[];
+   cellCm: number;
+@@ -138,10 +144,10 @@ function openingPaint(surface: IsoOpeningSurface, palette: Record<string, string
+     case 'matte-leaf': return paint('leaf', '#f1f2ef');
+     case 'light-frame': return paint(surface.kind.startsWith('window-') ? 'window-frame' : 'frame', '#c2cfd2');
+     case 'light-sill': return paint('sill-side', '#e6e8e3');
+-    case 'glass-side': return paint('glass', '#b5d9e8', .48);
++    case 'glass-side': return { ...paint('glass', '#b5d9e8', .48), glass: true };
+     case 'glass-over-fabric': return paint('glass', '#cde4ee', .16);
+-    case 'glass-top': return paint('sill-top', '#e3f2fa', .96);
+-    case 'light-window': return paint('glass', '#c9e4f3', .68);
++    case 'glass-top': return { ...paint('sill-top', '#e3f2fa', .96), glass: true };
++    case 'light-window': return { ...paint('glass', '#c9e4f3', .68), glass: true };
+     case 'blind-fabric': return paint('fabric', '#c8bdb0');
+     case 'blind-hem': return paint('hem', '#958b7e');
+     case 'hardware': return paint('hardware', '#657078');
+@@ -284,6 +290,8 @@ export class Plan3dWorld {
+   private contactKey: readonly unknown[] = [];
+   private readonly openings = new Group();
+   private readonly furniture = new Group();
++  private labModels:LabModelWorld;
++  private roofWindows = new RoofWindowWorld();
+   private readonly stairs = new Group();
+   private readonly ribbons = new Group();
+   private readonly markerGlass = new Group();
+@@ -327,10 +335,12 @@ export class Plan3dWorld {
+ 
+   constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void) {
+     this.light = new Plan3dLightField(document, normalOffset);
++    this.labModels=new LabModelWorld(changed, params => this.light.material(params));this.scene.add(this.labModels.group);this.scene.add(this.roofWindows.group);
+     this.markers = new Plan3dMarkerLayer(document);
+     this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.furniture, this.stairs, this.rooms, this.contacts,
+       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass);
+     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
++      this.light.shadows.prepare(_renderer);
+       this.syncTransparency();
+       this.transparency.prepare(camera);
+     };
+@@ -357,17 +367,18 @@ export class Plan3dWorld {
+         const angle = face.angle ?? 0, c = Math.cos(angle), s = Math.sin(angle);
+         const dx = (face.left + face.right) * diameter / 2, dy = (face.top + face.bottom) * diameter / 2;
+         dots.push([center[0] + c * dx - s * dy, center[1] + s * dx + c * dy,
+-          (face.right - face.left + .42) * diameter, (face.bottom - face.top + .42) * diameter, .28]);
++          (face.right - face.left + .42) * diameter, (face.bottom - face.top + .42) * diameter, .28, angle]);
+       }
+     }
+     const { x, y, w, h } = box;
+-    const key = [floor, x, y, w, h, ...dots.flat()];
++    const modelShadows=this.labModels.shadows;
++    const key = [floor, x, y, w, h, this.labModels.shadowKey, ...dots.flat()];
+     if (same(key, this.contactKey)) return;
+     this.contactKey = key;
+     this.replace(this.contacts, []);
+     this.contactTexture?.dispose();
+     this.contactTexture = undefined;
+-    if (!dots.length || !(w > 0 && h > 0 && Number.isFinite(w + h))) return;
++    if ((!dots.length&&!modelShadows.length) || !(w > 0 && h > 0 && Number.isFinite(w + h))) return;
+     const density = Math.min(2, 1024 / Math.max(w, h));
+     const canvas = this.document.createElement('canvas');
+     canvas.width = Math.ceil(w * density);
+@@ -381,25 +392,60 @@ export class Plan3dWorld {
+     }
+     context.setTransform(canvas.width / w, 0, 0, canvas.height / h, -x * canvas.width / w, -y * canvas.height / h);
+     context.clip(clip, 'evenodd');
+-    for (const [px, py, width, height, opacity] of dots) {
+-      if (!(width > 0 && height > 0 && opacity > 0) || !Number.isFinite(px + py + width + height + opacity)) continue;
+-      context.save();
+-      context.translate(px, py);
+-      context.scale(width / 2, height / 2);
+-      const brush = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+-      brush.addColorStop(0, `rgba(28,32,38,${opacity})`);
+-      brush.addColorStop(.43, `rgba(28,32,38,${opacity * .83})`);
+-      brush.addColorStop(.71, `rgba(28,32,38,${opacity * .33})`);
+-      brush.addColorStop(1, 'rgba(28,32,38,0)');
+-      context.fillStyle = brush;
+-      context.fillRect(-1, -1, 2, 2);
++    for(const sh of modelShadows){
++      context.save();context.translate(sh.x,sh.y);context.rotate(sh.angle);
++      const paint=(mask:HTMLCanvasElement,blurCm:number,alpha:number)=>{
++        context.filter=`blur(${Math.max(.75,blurCm*sh.unit*density)}px)`;context.globalAlpha=alpha;
++        context.drawImage(mask,-sh.w/2,-sh.h/2,sh.w,sh.h);
++      };
++      // Same floor/depth stratum as device and room-label shadows. There is
++      // no screen-space displacement, so panning/turning cannot detach it.
++      const lift=Math.min(1,sh.elevation/15);
++      paint(sh.mask,4+Math.min(sh.elevation,240)*.055,.14+.12*lift);
++      if(lift<1)paint(sh.contact,1.8+sh.elevation*.12,.42*(1-lift));
+       context.restore();
+     }
++    // Overlapping casters share one soft silhouette, rather than repeatedly
++    // darkening the same floor pixel. Raster work is bounded by each brush
++    // and runs only when world positions change, never on zoom or rotation.
++    const mask = this.document.createElement('canvas');
++    mask.width = canvas.width; mask.height = canvas.height;
++    const maskContext = mask.getContext('2d')!;
++    const pixels = maskContext.createImageData(mask.width, mask.height);
++    const sx = mask.width / w, sy = mask.height / h;
++    for (const [px, py, width, height, opacity, angle = 0] of dots) {
++      if (!(width > 0 && height > 0 && opacity > 0) || !Number.isFinite(px + py + width + height + opacity)) continue;
++      const c = Math.cos(angle), s = Math.sin(angle), rx = width / 2, ry = height / 2;
++      const ex = Math.hypot(rx * c, ry * s), ey = Math.hypot(rx * s, ry * c);
++      const left = Math.max(0, Math.floor((px - ex - x) * sx));
++      const right = Math.min(mask.width, Math.ceil((px + ex - x) * sx));
++      const top = Math.max(0, Math.floor((py - ey - y) * sy));
++      const bottom = Math.min(mask.height, Math.ceil((py + ey - y) * sy));
++      for (let iy = top; iy < bottom; iy++) for (let ix = left; ix < right; ix++) {
++        const dx = x + (ix + .5) / sx - px, dy = y + (iy + .5) / sy - py;
++        const r = Math.hypot((c * dx + s * dy) / rx, (-s * dx + c * dy) / ry);
++        if (r >= 1) continue;
++        const strength = r < .43 ? 1 - r / .43 * .17
++          : r < .71 ? .83 - (r - .43) / .28 * .5 : (1 - r) / .29 * .33;
++        const at = (iy * mask.width + ix) * 4;
++        pixels.data[at] = 28; pixels.data[at + 1] = 32; pixels.data[at + 2] = 38;
++        pixels.data[at + 3] = Math.max(pixels.data[at + 3], Math.round(strength * opacity * 255));
++      }
++    }
++    maskContext.putImageData(pixels, 0, 0);
++    context.save(); context.resetTransform(); context.drawImage(mask, 0, 0); context.restore();
+     this.contactTexture = new CanvasTexture(canvas);
+     this.contactTexture.colorSpace = SRGBColorSpace;
+-    const geometry = new PlaneGeometry(w, h);
+-    geometry.rotateX(-Math.PI / 2);
+-    geometry.translate(x + w / 2, 0, y + h / 2);
++    // Reuse the floor's exact triangles, rather than a large coplanar quad
++    // whose interpolated depth can fight the floor at close zoom.
++    const geometry = planFaceMesh(polygons(floor).map(polygon => horizontal(polygon, 0)));
++    const positions = geometry.getAttribute('position');
++    const uv = new Float32Array(positions.count * 2);
++    for (let i = 0; i < positions.count; i++) {
++      uv[i * 2] = (positions.getX(i) - x) / w;
++      uv[i * 2 + 1] = 1 - (positions.getZ(i) - y) / h;
++    }
++    geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+     const mesh = new Mesh(geometry, new MeshBasicMaterial({ map: this.contactTexture, transparent: true, depthWrite: false,
+       polygonOffset: true, polygonOffsetUnits: -4, polygonOffsetFactor: -4, toneMapped: false }));
+     mesh.renderOrder = -.5;
+@@ -458,7 +504,7 @@ export class Plan3dWorld {
+     const options = { color: paint.color, opacity: paint.opacity, transparent: paint.opacity < 1,
+       depthWrite: paint.opacity >= 1, side: paint.front ? FrontSide : DoubleSide,
+       forceSinglePass: true, toneMapped: false, visible: paint.opacity > 0 };
+-    const material = paint.lit ? this.light.material(options, paint.shadeSides, paint.floorPaint) : new MeshBasicMaterial(options);
++    const material = paint.lit ? this.light.material(options, paint.shadeSides, paint.floorPaint, paint.glass) : new MeshBasicMaterial(options);
+     if (material.transparent) material.userData.plan3dSurfaceKey = JSON.stringify(paint);
+     return material;
+   }
+@@ -498,7 +544,12 @@ export class Plan3dWorld {
+       // A glass or fabric face has its own sortable location. Batching all
+       // translucent panes under one material loses their relative order.
+       if (paint.opacity < 1) {
+-        if (paint.opacity > 0) translucent.push(this.mesh(planFaceMesh([face]), [paint]));
++        if (paint.opacity > 0) {
++          const mesh=this.mesh(planFaceMesh([face]), [paint]);
++          mesh.userData.hpLightTransparent = surface.material === 'glass-side' || surface.material === 'glass-top'
++            || surface.material === 'glass-over-fabric' || surface.material === 'light-window';
++          translucent.push(mesh);
++        }
+         continue;
+       }
+       const key = JSON.stringify(paint);
+@@ -576,16 +627,20 @@ export class Plan3dWorld {
+     if (!base) return [];
+     const parts = shape.workstation ? workstationParts(shape, base, furnitureParts('computer') ?? []) : base;
+     const heightScale = FURNITURE_HEIGHT_SCALE * visualScale;
++    const size = furnitureVerticalSize(shape);
++    const unit = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * visualScale;
++    const verticalScale = shape.height_cm == null ? heightScale : size.height * unit / (size.top - size.bottom);
++    const bottom = shape.elevation_cm == null ? size.elevation * unit + liftCm * heightScale : size.elevation * unit;
+     const mirrored = Boolean(shape.flip_h) !== Boolean(shape.flip_v);
+     const pigment = new Color(color);
+     const top = colorString(new Color('#f7fbfc').lerp(pigment, .12));
+     const side = colorString(new Color('#e4edf0').lerp(pigment, .16));
+     const map = ([x, y, z]: Plan3dVertex): Plan3dVertex => {
+       const [tx, ty] = furniturePlanPoint(shape, [x, y], width, depth);
+-      return [tx, ty, (z + liftCm) * heightScale];
++      return [tx, ty, (z - size.bottom) * verticalScale + bottom];
+     };
+     return parts.flatMap(part => {
+-      const faces = furnitureVolumeFaces(part, shape.w * width, shape.h * depth, heightScale);
++      const faces = furnitureVolumeFaces(part, shape.w * width, shape.h * depth, verticalScale);
+       const split = (cap: boolean) => faces.filter(face => face.cap === cap).map(face =>
+         face.loops.map(loop => mirrored ? loop.map(map).reverse() : loop.map(map)));
+       // Treat the recipes as closed volumes, as the 2.5D visible-face pass
+@@ -984,6 +1039,8 @@ export class Plan3dWorld {
+ 
+   present(input: Plan3dWorldInput): void {
+     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
++    this.labModels.present(input.labModels??[],decorWidth,decorHeight,cellCm);
++    this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
+     const paper = contrastColors?.paper ?? input.paper;
+     this.light.set(input.lights, physical.openings);
+     this.updateBackdrop(input.backdrop);
+@@ -992,7 +1049,7 @@ export class Plan3dWorld {
+     this.updateRooms(contrastColors ? [] : input.rooms);
+     this.updateRoomHover(input.roomHover, visualScale);
+     this.updateStairs(input.stairs ?? []);
+-    this.updateRibbons(input.ribbons ?? [], gridVisualUnits(isoDisplayWallHeight(), cellCm));
++    this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
+     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
+     const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,
+       opacity: display.transparentWalls3d ? display.opacity : 1 };
+@@ -1011,7 +1068,7 @@ export class Plan3dWorld {
+       display.openingAccent3d?.c, display.openingAccent3d?.a];
+     const structureKey = [physical, paper, !!contrastColors, ...styleKey];
+     if (!same(this.structureKey, structureKey)) {
+-      const wallHeight = gridVisualUnits(isoDisplayWallHeight(), cellCm);
++      const wallHeight = (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm));
+       const base = polygons(physical.floor);
+       this.groundShadow(base, visualScale);
+       const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true };
+@@ -1028,6 +1085,8 @@ export class Plan3dWorld {
+         ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }),
+         ...this.openingMeshes(surfaces, palette, top, side),
+       ];
++      // The floor receives light; it cannot occlude an above-floor source.
++      meshes[0].userData.hpLightTransparent = true;
+       this.replace(this.structure, meshes);
+       const edges = wallInk(shell, top, side);
+       if (contrastColors) for (const edge of edges) {
+@@ -1052,6 +1111,7 @@ export class Plan3dWorld {
+       this.replace(this.furniture, furniture.flatMap(item => this.furnitureMeshes(item, decorWidth, decorHeight, visualScale)));
+       this.furnitureKey = furnitureKey;
+     }
++    this.light.shadows.setGeometry([this.structure,this.openings,this.furniture,this.stairs,this.labModels.group]);
+     const enabled = display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
+       && Array.isArray(physical.walls) && physical.walls.length > 0 && this.furniture.children.length > 0;
+     if (enabled !== this.transparencyEnabled) {
+diff --git a/src/space-dialog.ts b/src/space-dialog.ts
+index 53893ab220..e6d6d37e60 100644
+--- a/src/space-dialog.ts
++++ b/src/space-dialog.ts
+@@ -39,6 +39,7 @@ export interface SpaceDialogState {
+   nameColor: FillColorEntry;
+   wallFill: FillColorEntry;
+   transparentWalls3d: boolean;
++  wallSectionHeight?: number;
+   openingAccent3d?: FillColorEntry;
+   bgColor: string | null;
+   bgMode: 'static' | 'daynight' | null;
+diff --git a/src/styles/plan.styles.ts b/src/styles/plan.styles.ts
+index e427fe0bce..b1af7ed872 100644
+--- a/src/styles/plan.styles.ts
++++ b/src/styles/plan.styles.ts
+@@ -1593,4 +1593,31 @@ export const planStyles = css`
+        cursor: pointer on a link, the stage's otherwise. */
+     .hp-stair.input-enabled:not(.hp-stair-view) .hp-stair-hit { cursor: move; }
+     .alignmsg { margin: 0 0 8px; font-size: 13px; line-height: 1.45; }
++    .roof-glazing-layer {
++      position: absolute;
++      inset: 0;
++      z-index: 7;
++      pointer-events: none;
++    }
++    .roof-glazing {
++      position: absolute;
++      pointer-events: none;
++    }
++    .roof-glazing-pane {
++      position: absolute;
++      inset: 0;
++      background: rgb(88 169 214 / 18%);
++      backdrop-filter: blur(1.1px);
++      -webkit-backdrop-filter: blur(1.1px);
++    }
++    .roof-glazing-rail {
++      position: absolute;
++      left: 0;
++      width: 100%;
++      height: var(--hp-roof-rail);
++      background: var(--hp-roof-ink);
++      transform: translateY(-50%);
++    }
++    .roof-glazing-rail-top { top: 0; }
++    .roof-glazing-rail-bottom { top: 100%; }
+ `;
+diff --git a/src/types.ts b/src/types.ts
+index 53f7903a11..73cdefae6f 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -350,6 +350,8 @@ export type OpeningFeatures = WindowOpeningFeatures | MotionOpeningFeatures;
+ export type SwingDoorPosition = 'auto' | 'negative' | 'positive' | 'center';
+ 
+ export interface OpeningCfg {
++  height_cm?: number;
++  sill_height_cm?: number;
+   id: string;
+   type: OpeningType;
+   x: number;       // center, normalized by plan width

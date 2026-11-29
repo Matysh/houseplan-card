@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-29",
+  "iteration": "R2",
+  "status": "recorded-iteration-open",
+  "approved": false,
+  "baseTag": "v2.0.0",
+  "baseCommit": "49cef71352d216ef6121e045d877967e414442fb",
+  "issues": [
+    1627,
+    1629,
+    1635,
+    1631,
+    934
+  ],
+  "productFingerprint": "fa30c6c794fa6b565173206fca2f68c8818c95c952d5aff7f42f6a19b67ede6e",
+  "files": {
+    "JOURNAL.md": {
+      "bytes": 28602,
+      "sha256": "7283582594d322713a49460b096ab8b809b7d8a8cc86ffcccfbb074010051eb2"
+    },
+    "new-files/src/furniture-height.ts": {
+      "bytes": 3277,
+      "sha256": "6ca8e32a41577e865e160599013c5a2f18244539eec378a2d27792ee858cd9f7"
+    },
+    "new-files/src/lab-models.ts": {
+      "bytes": 23434,
+      "sha256": "bf0ced2c44ae78496a9eb1c0c7f96b7c190a1384faf8540c8202a59e057bb8a0"
+    },
+    "new-files/src/opening-context-menu.ts": {
+      "bytes": 5790,
+      "sha256": "5991030b42e4151c53aabaa9fe8a88c8a045699c97a3e2fb531c1cfeb8e048aa"
+    },
+    "new-files/src/plan-3d-physical-shadows.ts": {
+      "bytes": 13148,
+      "sha256": "8a7852d3d90d2dd4a3689ecaaaae72c407b3fd3ca87b0e2063ac8f09009c076c"
+    },
+    "new-files/src/roof-window-geometry.ts": {
+      "bytes": 1053,
+      "sha256": "5bac7d78c84ee893ed1dc3d7b069c4632028d46bbfaa14d1a598966fcee27020"
+    },
+    "new-files/src/roof-window-world.ts": {
+      "bytes": 1748,
+      "sha256": "98711dc17015ded932d496a5b7ec1045bc6029c6c78cfef6cc6df4229892e0f8"
+    },
+    "new-files/src/roof-windows.ts": {
+      "bytes": 18585,
+      "sha256": "e2b23737a6776e72fd801e99e8e1c4a849f3a1e3f20e5ca741d4b1185a7c1380"
+    },
+    "prototype.patch": {
+      "bytes": 139350,
+      "sha256": "b161550252846b6a525b4e030b085c0e75e2928c6d369b0c030c5ced062573b5"
+    },
+    "README.md": {
+      "bytes": 2713,
+      "sha256": "1371bb60bb39b5ccb8369d1099dc33f7c5b26055e1ddbd633e504f4d98a221b5"
+    }
+  }
+}
