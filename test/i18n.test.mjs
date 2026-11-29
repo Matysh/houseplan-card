@@ -494,6 +494,7 @@ test('i18n: German values equal to English are explicitly reviewed', () => {
     'version_mismatch.backend',
     'radar.source_optional',
     'stairs.radius', // #663: Radius is the same engineering term in EN and DE.
+    'roof.cm', // #934: metric unit symbol.
   ]);
   const equalKeys = Object.keys(en).filter((key) => en[key] === de[key]);
   assert.deepEqual(new Set(equalKeys), allowed);
@@ -551,6 +552,8 @@ test('i18n: French values equal to English are explicitly reviewed (#371)', () =
     'radar.radians',
     'stairs.type', // #663: Type and Rotation are valid French/English homographs.
     'stairs.rotation',
+    'roof.angle', // #934: Rotation is also the French noun.
+    'roof.cm', // #934: metric unit symbol.
   ]);
   const equalKeys = Object.keys(en).filter((key) => en[key] === fr[key]);
   assert.deepEqual(new Set(equalKeys), allowed);
