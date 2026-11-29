@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1735,
+  "revision": 1736,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -383893,7 +383893,8 @@
           "from": "dbbd8f7c84f0caf3ba596600e9a62c798808b066",
           "to": "ab089321e2b9c335e26491a16460f00e69da4225",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "d261b33ab027344f85f5130b2cdc56d2dbecf629"
         }
       ],
       "diagnostics": [],
@@ -384376,7 +384377,8 @@
           "sha": "23cdfa855fc5ad470896290b6c3313905a04ceb4"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
           "issue": 1636,
           "branch": "issue/1636-release-return-ab089321e2b9",
           "worktree": "/home/matysh/hp-1595-editor-performance/artifacts/process-next/return-worktrees/ab089321e2b9",
@@ -390494,7 +390496,8 @@
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:14006fa0-2ca4-4986-a741-4afb75fef31f": "98824543762cc6078f2961676e9485f1ea9db0007abb77d49ba24bfc7d59cd47",
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:64518c69-c29a-4aae-872d-e47e1511d8b9": "8fd45d5c215044e5157191bed6d46a5a2a8f852d9d23130c078e40c61f9a85db",
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:5c325101-fbb2-47b1-a215-feabdb6184ed": "4b4d5b75ac1093b2862c50eec656d5a35e2da0f0f649977bc6e24703507379e2",
-    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:09317294-64fe-4055-9295-c495ee24a4c6": "06d27fac90a831253e99a2494fe8d8f88191e944254fd5350752293c9f831d1b"
+    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:09317294-64fe-4055-9295-c495ee24a4c6": "06d27fac90a831253e99a2494fe8d8f88191e944254fd5350752293c9f831d1b",
+    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:91b7d9a7-e27e-413a-8e79-ec2be1ba2636": "68aef9d4fd6799124f336292fe38e7b35a02831d1393d913236cfe931ea77c0c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
