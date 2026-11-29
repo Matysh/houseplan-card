@@ -15153,16 +15153,16 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'stage3-w6-no-borders-keeps-raised-plates',
     guard: 'node demo/smoke_isometric_live_touch.mjs',
-    because: 'W6: show_borders:false must keep the current view Flat and skip 3D source preparation '
-      + 'rather than attempting the volumetric pipeline, including on a warm 3D-to-Flat transition (#160).',
+    because: 'W6: show_borders:false must keep the view Flat without even requesting hidden 3D topology. '
+      + 'An eager source request before the Flat return preserves presentation readiness and must fail the '
+      + 'explicit warm 3D-to-Flat topology assertion (#160).',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: "    return this._mode === 'view' && this._isoEnabled && this._spaceDisplayForRender().showBorders ? 'iso' : 'flat';",
-      replace: "    return this._mode === 'view' && this._isoEnabled ? 'iso' : 'flat';",
-    }, {
-      file: 'src/houseplan-card.ts',
-      find: '    if (!this._spaceDisplayForRender().showBorders)\n      return fallback();\n',
-      replace: '',
+      find: '    this._renderIsoScene = null;\n'
+        + "    if ((this._modeProjectionSource ?? this._desiredProjection) !== 'iso'",
+      replace: '    this._renderIsoScene = null;\n'
+        + "    if (this._mode === 'view' && this._isoEnabled && !this._spaceDisplayForRender().showBorders) this._isoSource();\n"
+        + "    if ((this._modeProjectionSource ?? this._desiredProjection) !== 'iso'",
     }],
   },
   {
