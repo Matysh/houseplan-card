@@ -1,9 +1,24 @@
 // #301: contacts and locks in the real opening dialog are searchable by both
 // friendly name and entity_id without losing the resolver's priority order.
 import { launch, checkAll, finish } from './serve.mjs';
+import { currentGraphFixture } from '../test/helpers/graph-fixture.mjs';
+
+const fixture = currentGraphFixture({
+  model_version: 10, settings: {}, markers: [], spaces: [{
+    id: 'f1', title: 'Opening actions', cell_cm: 5, view_box: [0, 0, 1, .8],
+    rooms: [{ id: 'room', name: 'Room', poly: [[.1,.14],[.65,.14],[.65,.6],[.1,.6]] }],
+    openings: [{ id: 'hp301-door', type: 'door', x: .22, y: .14, angle: 0, length: .09 }],
+    wall_segments: [
+      { id: 'top', a: [.1,.14], b: [.65,.14], cm: 15 },
+      { id: 'right', a: [.65,.14], b: [.65,.6], cm: 15 },
+      { id: 'bottom', a: [.65,.6], b: [.1,.6], cm: 15 },
+      { id: 'left', a: [.1,.6], b: [.1,.14], cm: 15 },
+    ],
+  }],
+});
 
 const { page, browser } = await launch();
-const out = await page.evaluate(async () => {
+const out = await page.evaluate(async (fixture) => {
   const c = window.__card;
   const sr = () => c.shadowRoot || c.renderRoot;
   const settle = async () => {
@@ -54,24 +69,8 @@ const out = await page.evaluate(async () => {
       },
     },
   };
-  const space = c._serverCfg.spaces.find((item) => item.id === 'f1');
-  // This interaction is about entity selectors, not zero-wall hosting. Make
-  // the synthetic room edges explicitly physical before adding the door;
-  // under model v9 an omitted thickness is intentionally a zero wall.
-  c._serverCfg.model_version = 7;
-  delete space.wall_segments;
-  delete space.open_spans;
-  space.walls = (space.rooms || []).flatMap((room) => {
-    delete room.wall_ids;
-    return room.poly.map((a, index) => ({
-      key: `${room.id}-${index}`,
-      a, b: room.poly[(index + 1) % room.poly.length], cm: 15,
-    }));
-  });
-  space.openings = [{
-    id: 'hp301-door', type: 'door', x: 0.22, y: 0.14, angle: 0, length: 0.09,
-  }];
-  c._cfgEpoch++;
+  await window.__hpTest.setServerConfig(fixture);
+  await window.__hpTest.switchSpace('f1');
   await window.__hpTest.setMode('plan');
   await settle();
   const opening = c._openingsR.find((item) => item.type === 'door');
@@ -102,12 +101,7 @@ const out = await page.evaluate(async () => {
   const undo = sr().querySelector('[data-action="geometry-undo"]:not([disabled])');
   undo?.click();
   await settle();
-  // The first write upgrades the deliberately legacy wall fixture. Undo reverts
-  // the orientation while preserving the canonical opening and its host.
-  const restored = storedOpening();
-  const hingeUndoWorks = !!undo && !restored.flip_h && restored.id === initial.id
-    && JSON.stringify(restored.host) === JSON.stringify(canonicalWithHinges.host)
-    && restored.length === initial.length && restored.type === initial.type;
+  const hingeUndoWorks = !!undo && JSON.stringify(storedOpening()) === JSON.stringify(initial);
   const redo = sr().querySelector('[data-action="geometry-redo"]:not([disabled])');
   redo?.click();
   await c._editorRuntime._whenLiveEditorSettled();
@@ -227,6 +221,6 @@ const out = await page.evaluate(async () => {
   }
   c._openingDialog = null;
   return result;
-});
+}, fixture);
 
 await finish(browser, checkAll(out));
