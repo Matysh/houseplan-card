@@ -6,8 +6,8 @@ import voluptuous as vol
 SCENE_HEIGHTS_API = 1
 
 
-def _strict_number(value):
-    if type(value) not in (int, float) or value != value:
+def _strict_number(value: object) -> int | float:
+    if (type(value) is not int and type(value) is not float) or value != value:
         raise vol.Invalid("3D height must be a number")
     return value
 
@@ -17,6 +17,7 @@ OPENING_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=1, max=600))
 SILL_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=0, max=600))
 FURNITURE_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=0.1, max=10000))
 FURNITURE_ELEVATION_CM = vol.All(_strict_number, vol.Range(min=0, max=10000))
+
 
 def opening_height_fields(opening: dict) -> tuple[str, ...]:
     kind = opening.get("type")

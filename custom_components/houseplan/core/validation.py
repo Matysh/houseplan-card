@@ -9,6 +9,7 @@ import json as json
 import math as math
 import re as re
 from collections import Counter as Counter
+from typing import Any
 
 import voluptuous as vol
 
@@ -2547,7 +2548,7 @@ def _config_wall_segment_invariants(value: dict) -> dict:
         if model == 11:
             from .graph_host_continuity import GraphHostContinuity
             continuity = GraphHostContinuity(space)
-            occupied = {}
+            occupied: dict[tuple[tuple[str, str], ...], list[tuple[float, float]]] = {}
             segments_by_id = {row["id"]: row for row in space.get("wall_segments", [])}
             for opening in space.get("openings", []):
                 host = opening.get("host")
@@ -2757,7 +2758,7 @@ def _screen_seconds(value: object) -> int:
 def _screen_scale(value: object) -> float | None:
     if value is None:
         return None
-    if type(value) not in (int, float) or not math.isfinite(value) or not .5 <= value <= 3 or abs(value * 20 - round(value * 20)) > 1e-8:
+    if (type(value) is not int and type(value) is not float) or not math.isfinite(value) or not .5 <= value <= 3 or abs(value * 20 - round(value * 20)) > 1e-8:
         raise vol.Invalid("screen scale must use steps of 0.05 from 0.5 to 3")
     return value
 
@@ -2797,7 +2798,7 @@ EXTERNAL_SCREENS_V1_SCHEMA = vol.All(vol.Schema({
 
 
 def _screen_zoom(value: object) -> float:
-    if (type(value) not in (int, float) or not math.isfinite(value)
+    if ((type(value) is not int and type(value) is not float) or not math.isfinite(value)
             or not .1 <= value <= 10 or abs(value * 100 - round(value * 100)) > 1e-8):
         raise vol.Invalid("screen zoom must use steps of 0.01 from 0.1 to 10")
     return value
@@ -2814,7 +2815,7 @@ def _bounded_external_screens(value: dict) -> dict:
     return value
 
 
-_EXTERNAL_SCREEN_VIEW_FIELDS = {
+_EXTERNAL_SCREEN_VIEW_FIELDS: dict[vol.Marker, object] = {
     vol.Required("zoom"): _screen_zoom,
     vol.Required("summary"): vol.In(("local", "show", "hide")),
     vol.Required("center_summary"): bool,
@@ -2883,7 +2884,7 @@ EXTERNAL_SCREENS_WIRE_SCHEMA = vol.Any(EXTERNAL_SCREENS_SCHEMA, _future_external
 
 def external_screens_config_event(previous: dict, current: dict, base_rev: int, rev: int) -> dict:
     """Add a bounded screen-only delta; old and mixed writers retain normal reload."""
-    event = {"rev": rev}
+    event: dict[str, Any] = {"rev": rev}
     old_settings, settings = previous.get("settings") or {}, current.get("settings") or {}
     if rev != base_rev + 1 or "external_screens" not in settings or old_settings.get("external_screens") == settings["external_screens"]:
         return event
