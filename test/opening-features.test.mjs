@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  assertOpeningFeatures, clearOpeningBindings, openingTransmissionIntervals,
+  assertOpeningFeatures, changeOpeningOrientation, clearOpeningBindings, openingOrientationActions, openingTransmissionIntervals,
   reparameterizeOpeningFeatures, resolveOpeningPosition,
 } from '../test-build/opening-features.js';
 import {transportOpeningOrientations} from '../test-build/opening-orientation.js';
@@ -106,4 +106,24 @@ test('#1024 an absent active slide direction defaults to end and transfers on a 
   const transformed=reparameterizeOpeningFeatures(input,91);
   assert.equal(transformed.opening_features.slide_direction,'start');
   assert.equal('slide_direction' in input.opening_features,false);
+});
+
+
+test('#1635 opening menu changes only the selected orientation field', () => {
+  const original = { ...window(), height_cm: 100, sill_height_cm: 90, host: { kind: 'wall', id: 'wall' } };
+  const rotated = changeOpeningOrientation(original, 'side', 1);
+  assert.deepEqual(rotated, { ...original, opening_features: { ...original.opening_features, side: 'positive' } });
+  assert.equal(original.opening_features.side, 'negative');
+  assert.equal(changeOpeningOrientation(original, 'side', 0), null);
+  const door = { type: 'door', id: 'door', length: .1, x: .3, y: .2, angle: 37, swing_position: 60 };
+  assert.deepEqual(changeOpeningOrientation(door, 'hinges'), { ...door, flip_h: true });
+  assert.deepEqual(changeOpeningOrientation({ ...door, flip_h: true }, 'hinges'), door);
+  assert.deepEqual(changeOpeningOrientation(door, 'side'), { ...door, flip_v: true });
+  assert.deepEqual(openingOrientationActions({ ...door, type: 'passage' }), { hinges: false, side: false, disabled: false });
+  for (const type of ['door', 'gate']) {
+    const sliding = { ...door, type, opening_features: { version: 1, mechanism: 'slide' } };
+    assert.equal(changeOpeningOrientation(sliding, 'side', 1), null);
+    assert.equal(changeOpeningOrientation(sliding, 'hinges', 1), null);
+  }
+  assert.equal(changeOpeningOrientation({ ...door, opening_features: { version: 99 } }, 'side', 1), null);
 });

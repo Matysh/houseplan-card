@@ -86,6 +86,38 @@ export function motionOpeningFeatures(opening: Pick<OpeningCfg, 'type' | 'openin
   return (opening.type === 'door' || opening.type === 'gate') && f?.version === 1 && !('leaves' in f) ? f : null;
 }
 
+export function openingOrientationActions(opening?: OpeningCfg, featuresApi: number | null = null) {
+  const motion = opening && motionOpeningFeatures(opening);
+  const window = opening && windowOpeningFeatures(opening);
+  const supported = !!opening && (!opening.opening_features || !!motion || !!window);
+  return {
+    hinges: supported && opening?.type === 'door' && motion?.mechanism !== 'slide',
+    side: supported && (opening?.type === 'window'
+      || (opening?.type === 'door' || opening?.type === 'gate') && motion?.mechanism !== 'slide'),
+    disabled: !!opening?.opening_features && featuresApi !== 1,
+  };
+}
+
+export function changeOpeningOrientation(opening: OpeningCfg, command: 'hinges' | 'side', featuresApi: number | null = null): OpeningCfg | null {
+  const actions = openingOrientationActions(opening, featuresApi);
+  if (!actions[command] || actions.disabled) return null;
+  const next = { ...opening };
+  const window = windowOpeningFeatures(opening);
+  if (command === 'hinges') {
+    if (opening.flip_h) delete next.flip_h;
+    else next.flip_h = true;
+  } else if (window) {
+    next.opening_features = { ...window, side: window.side === 'positive' ? 'negative' : 'positive' };
+  } else if (opening.flip_v) {
+    delete next.flip_v;
+  } else {
+    next.flip_v = true;
+  }
+  try { assertOpeningFeatures(next); }
+  catch { return null; }
+  return next;
+}
+
 /** Assigned unknown does not consult manual or invert the default pose. */
 export function resolveOpeningPosition(
   config: Pick<OpeningLeaf, 'contact' | 'invert' | 'manual'> | OpeningShade,

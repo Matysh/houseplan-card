@@ -17,9 +17,10 @@ const out = await page.evaluate(async () => {
     input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     await settle();
   };
-  const rows = (kind) => [...sr().querySelectorAll(
-    `[data-opening-panel="${kind}"] .opening-entity-candidate[data-opening-entity]:not([data-opening-entity=""])`,
-  )];
+  const picker = kind => sr().querySelector('[data-hp="field"][data-field="opening-' + kind + '-entity"]');
+  const panel = kind => picker(kind)?.closest('.hpf-picker').querySelector('.hpf-panel');
+  const rows = kind => [...panel(kind).querySelectorAll('[role="option"]:not([data-value=""])')];
+  const shownPickers = () => ['contact', 'lock'].filter(kind => !!picker(kind)).length;
   const typeSelect = () => sr().querySelector('select[data-field="optype"]');
   const chooseType = async value => {
     const control = typeSelect().closest('hp-settings-select');
@@ -80,8 +81,8 @@ const out = await page.evaluate(async () => {
 
   const result = {
     realDoorFixtureExists: true,
-    bothPickersShown: sr().querySelectorAll('.opening-entity-drop').length === 2,
-    panelsInitiallyClosed: !sr().querySelector('.opening-entity-panel'),
+    bothPickersShown: shownPickers() === 2,
+    panelsInitiallyClosed: !panel('contact') && !panel('lock'),
     noUnrelatedLedFields: !sr().querySelector('hp-dialog[data-kind="opening"] [data-field^="led-"]'),
     openingLengthIdentity: sr().querySelector('[data-hp="field"][data-field="opening-length"]')?.value === String(c._openingDialog.lengthCm),
     typeOptionsHaveIdentity: [...typeSelect().options].map(option => option.value).join(',') === 'window,door,passage,gate',
@@ -99,32 +100,32 @@ const out = await page.evaluate(async () => {
       && picker.shadowRoot.querySelector('[data-hp="select-trigger"]').textContent.includes(c._t(`opening.${type}`));
     result[`${type}PreservesExistingLength`] = c._openingDialog.lengthCm === originalLength;
     result[`${type}ClosesBindingPickers`] = !c._openingDialog.contactOpen && !c._openingDialog.lockOpen;
-    result[`${type}ShowsExpectedFields`] = sr().querySelectorAll('.opening-entity-drop').length
+    result[`${type}ShowsExpectedFields`] = shownPickers()
       === (type === 'passage' || type === 'window' ? 0 : 2)
       && (type !== 'window' || sr().querySelectorAll('[data-action="opening-leaf-edit"]').length === 2);
     if (type === 'gate') result.gateResetsHinge = c._openingDialog.flipH === false;
   }
 
-  sr().querySelector('[data-opening-picker="contact"]').click();
+  picker('contact').click();
   await settle();
-  result.openDoesNotForceFocus = !sr().querySelector('.opening-entity-search').matches(':focus');
+  result.openDoesNotForceFocus = !panel('contact').querySelector('input').matches(':focus');
   await search('contact', 'prioritycheck');
   const ordered = rows('contact');
   result.contactOrderPreserved = ordered.length === 2
-    && ordered[0].dataset.openingEntity === 'binary_sensor.hp301_z_door'
-    && ordered[1].dataset.openingEntity === 'binary_sensor.hp301_a_motion';
+    && ordered[0].dataset.value === 'binary_sensor.hp301_z_door'
+    && ordered[1].dataset.value === 'binary_sensor.hp301_a_motion';
   result.rowsExplainEntityId = ordered.every((row) =>
-    row.querySelector('.cs')?.textContent === row.dataset.openingEntity);
+    row.querySelector('small')?.textContent === row.dataset.value);
 
   await search('contact', 'binary_sensor.hp301_window');
   const byId = rows('contact');
   result.searchByEntityId = byId.length === 1
-    && byId[0].querySelector('.cl')?.textContent === 'Salon Contact';
+    && byId[0].querySelector('span')?.textContent === 'Salon Contact';
   byId[0].click();
   await settle();
   result.contactSelectedAndClosed = c._openingDialog.contact === 'binary_sensor.hp301_window'
-    && !sr().querySelector('[data-opening-panel="contact"]');
-  result.closedButtonExplainsEntityId = sr().querySelector('[data-opening-picker="contact"] .ref')
+    && !panel('contact');
+  result.closedButtonExplainsEntityId = picker('contact').querySelector('.hpf-pick-ref')
     ?.textContent === 'binary_sensor.hp301_window';
   for (const [field, key] of [['opening-contact-invert', 'invert'], ['opening-flip-horizontal', 'flipH'], ['opening-flip-vertical', 'flipV']]) {
     const selector = `[data-hp="field"][data-field="${field}"]`;
@@ -135,33 +136,33 @@ const out = await page.evaluate(async () => {
     result[`${field}Restored`] = c._openingDialog[key] === before;
   }
 
-  sr().querySelector('[data-opening-picker="contact"]').click();
+  picker('contact').click();
   await settle();
   await search('contact', 'no such hp301 entity');
-  const contactPanel = sr().querySelector('[data-opening-panel="contact"]');
-  const firstChoice = contactPanel.querySelector('.candlist > .opening-entity-candidate');
-  result.emptyStateKeepsNoneFirst = firstChoice?.dataset.openingEntity === ''
-    && !!contactPanel.querySelector('.opening-entity-empty');
+  result.noMatchesExplained = rows('contact').length === 0 && !!panel('contact').querySelector('.hpf-hint');
+  await search('contact', '');
+  const firstChoice = panel('contact').querySelector('[role="option"]');
+  result.emptyBindingFirst = firstChoice?.dataset.value === '';
   firstChoice.click();
   await settle();
   result.noneClearsContact = c._openingDialog.contact === ''
-    && !sr().querySelector('[data-opening-panel="contact"]');
+    && !panel('contact');
 
-  sr().querySelector('[data-opening-picker="contact"]').click();
+  picker('contact').click();
   await settle();
   await search('contact', 'hp301_window');
   rows('contact')[0].click();
   await settle();
-  sr().querySelector('[data-opening-picker="lock"]').click();
+  picker('lock').click();
   await settle();
   await search('lock', 'front lock');
   const lockRows = rows('lock');
   result.lockSearchWorks = lockRows.length === 1
-    && lockRows[0].dataset.openingEntity === 'lock.hp301_front';
+    && lockRows[0].dataset.value === 'lock.hp301_front';
   lockRows[0].click();
   await settle();
   result.lockSelectedAndClosed = c._openingDialog.lock === 'lock.hp301_front'
-    && !sr().querySelector('[data-opening-panel="lock"]');
+    && !panel('lock');
 
   sr().querySelector('.dialog-action-commit .btn.on').click();
   await settle();
@@ -173,7 +174,7 @@ const out = await page.evaluate(async () => {
   c._editOpening(c._openingsR.find((item) => item.id === opening.id));
   c._openingDialog = { ...c._openingDialog, type: 'passage' };
   await settle();
-  result.passageStillHasNoBindingPickers = !sr().querySelector('.opening-entity-drop');
+  result.passageStillHasNoBindingPickers = shownPickers() === 0;
 
   // New openings keep the established defaults; existing ones above retain their width.
   c._openingDialog = { ...c._openingDialog, id: undefined, lengthCm: 135 };

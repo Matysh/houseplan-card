@@ -11185,7 +11185,7 @@ public _renderOpeningDialog(): TemplateResult {
         placeholder: this.host._t('opening.none'),
         ariaLabel: this.host._t(kind === 'contact' ? 'opening.contact_label' : 'opening.lock_label'),
         filter, filterPlaceholder: this.host._t('opening.search_ph'),
-        candidates: [{ value: '', label: this.host._t('opening.none'), sub: '' },
+        candidates: [...(filter.trim() ? [] : [{ value: '', label: this.host._t('opening.none'), sub: '' }]),
           ...filtered.map(candidate => ({ ...candidate, sub: candidate.value }))],
         selected: cur, emptyText: this.host._t('marker.nothing_found'),
         onToggle: () => this._toggleOpeningEntityPicker(kind),
