@@ -158,3 +158,27 @@ def test_portable_house_rekeys_windows_on_both_floors_and_preserves_detached_own
     assert details["warnings"] == [
         {"code": "orphan_roof_window", "space_id": "other-floor", "target": "missing-room"},
     ]
+
+
+async def test_optimizer_cannot_drop_an_unmentioned_roof_or_change_it_to_an_invalid_footprint():
+    commands = valid_service()
+    before = commands.storage.snapshot()
+    roof = skylight()
+    draft = copy.deepcopy(before.config_data["config"])
+    draft["spaces"][0]["roof_windows"] = [roof]
+    added = await commands.execute({"type": "houseplan/config/set", "config": draft, "expected_rev": 4})
+
+    older_client = copy.deepcopy(added["config"])
+    older_client["spaces"][0].pop("roof_windows")
+    optimize = {"type": "houseplan/plan/optimize", "config": older_client, "layout": before.layout_data["layout"],
+                "expected_config_rev": 5, "expected_layout_rev": 7}
+    optimized = await commands.execute(optimize)
+    assert optimized["config"]["spaces"][0]["roof_windows"] == [roof]
+    persisted = commands.storage.snapshot()
+
+    invalid = copy.deepcopy(optimized["config"])
+    invalid["spaces"][0]["roof_windows"][0]["x"] = 3
+    with pytest.raises(CommandError, match="inside its room") as bad_roof:
+        await commands.execute({**optimize, "config": invalid, "expected_config_rev": 6, "expected_layout_rev": 8})
+    assert bad_roof.value.code == "invalid_format"
+    assert commands.storage.snapshot() == persisted

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 import voluptuous as vol
 
+from .input_policy import checkpoint
 from .radar_geometry import point_in_polygon
 
 Point = tuple[float, float]
@@ -105,6 +106,7 @@ def _masonry(space: dict, scale: float):
     # without a projection can still carry explicit physical walls.
     for collection in (space.get("wall_segments", space.get("walls", [])), space.get("partitions", [])):
         for wall in collection:
+            checkpoint()
             if wall["cm"] <= 0 or not ("a" in wall and "b" in wall):
                 continue
             a, b = _point(wall["a"]), _point(wall["b"])
@@ -114,6 +116,7 @@ def _masonry(space: dict, scale: float):
             center = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
             yield _rect(center, math.hypot(dx, dy) / 2, wall["cm"] / (2 * scale), math.atan2(dy, dx))
     for column in space.get("wall_columns", []):
+        checkpoint()
         x, y = _point(column["center"])
         half = column["cm"] / (2 * scale)
         if column["shape"] == "square":
@@ -152,6 +155,7 @@ def validate_roof_window_edits(candidate: dict, previous: dict | None) -> None:
         scale = _CELLS_PER_CANVAS * space.get("cell_cm", 5.0)
         masonry = [(polygon, _bounds(polygon)) for polygon in _masonry(space, scale)]
         for window in changed:
+            checkpoint()
             width, depth = window["width"], window["height"]
             if any(not _MIN_CM - _EPSILON <= dimension * scale <= _MAX_CM + _EPSILON
                    for dimension in (width, depth)):

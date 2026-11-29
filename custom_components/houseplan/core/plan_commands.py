@@ -815,10 +815,13 @@ class PlanCommands:
                     validate_wall_model_transition(candidate, previous)
                     return CONFIG_SCHEMA(candidate)
 
+                proposed = copy.deepcopy(message["config"])
+                preserve_missing_roof_windows(proposed, previous)
                 checked = prepare_ordinary_summary_candidate(
-                    copy.deepcopy(message["config"]), previous, readable, normalize,
+                    proposed, previous, readable, normalize,
                     scene_heights_writer=message.get("scene_heights_api"),
                 )
+                validate_roof_window_edits(checked, previous)
                 repair_marker_spaces(checked)
                 if len(json.dumps(checked, separators=(",", ":"))) > MAX_CONFIG_BYTES:
                     raise CommandError("too_large", "Configuration exceeds the store limit")
