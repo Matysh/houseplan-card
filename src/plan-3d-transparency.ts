@@ -1,16 +1,34 @@
-import { Box3, BufferAttribute, BufferGeometry, Camera, DynamicDrawUsage, Frustum, FrontSide, Matrix4,
+import { Box3, BufferAttribute, BufferGeometry, Camera, DynamicDrawUsage, Frustum, FrontSide, Matrix3, Matrix4,
   Mesh, MeshBasicMaterial, OrthographicCamera, Vector3 } from 'three';
 
 type Point = readonly [number, number, number];
 type Plane = Readonly<{ normal: Point; constant: number }>;
-type Face = Readonly<{ points: readonly Point[]; plane: Plane; paint: number; source: number }>;
+type Vertex = readonly [number, number, number, ...number[]];
+type Attribute = Readonly<{ name: string; fallback: readonly number[] }>;
+type Face = Readonly<{ points: readonly Vertex[]; plane: Plane; paint: number; source: number }>;
 type Run = { start: number; end: number; paint: number; plane?: Plane; source: number };
 type Node = Readonly<{ plane?: Plane; bounds: Box3; faces: readonly Run[]; low?: Node; high?: Node }>;
 type Surface = Mesh<BufferGeometry, MeshBasicMaterial>;
 
 const EPSILON = 1e-6;
-const distance = ({ normal: [x, y, z], constant }: Plane, [a, b, c]: Point) => x * a + y * b + z * c + constant;
-function sideOf(plane: Plane, points: readonly Point[]): number {
+const UV_ATTRIBUTES = ['uv', 'uv1', 'uv2', 'uv3'];
+const NORMAL: Attribute = { name: 'normal', fallback: [0, 0, 0] };
+const COLOR: Attribute = { name: 'color', fallback: [1, 1, 1, 1] };
+const IDENTITY = new Matrix4();
+
+function attributesOf(surfaces: readonly Surface[], structuralCount: number): Attribute[] {
+  const content = surfaces.slice(structuralCount);
+  const retainsAttributes = ({ material }: Surface) => material.vertexColors || !!material.map || !!material.alphaMap;
+  const attributes: Attribute[] = UV_ATTRIBUTES.filter(name => content.some(surface => retainsAttributes(surface)
+    && surface.geometry.hasAttribute(name))).map(name => ({ name, fallback: [0, 0] }));
+  if (content.some(surface => surface.material.vertexColors && surface.geometry.hasAttribute(COLOR.name)))
+    attributes.push(COLOR);
+  if (content.some(surface => retainsAttributes(surface) && surface.geometry.hasAttribute(NORMAL.name)))
+    attributes.push(NORMAL);
+  return attributes;
+}
+const distance = ({ normal: [x, y, z], constant }: Plane, [a, b, c]: Vertex) => x * a + y * b + z * c + constant;
+function sideOf(plane: Plane, points: readonly Vertex[]): number {
   let side = 0;
   for (const point of points) {
     const d = distance(plane, point);
@@ -21,7 +39,7 @@ function sideOf(plane: Plane, points: readonly Point[]): number {
 }
 
 function divide(plane: Plane, original: Face): [Face, Face] {
-  const low: Point[] = [], high: Point[] = [];
+  const low: Vertex[] = [], high: Vertex[] = [];
   const { points } = original;
   for (let i = 0; i < points.length; i++) {
     const a = points[i], b = points[(i + 1) % points.length];
@@ -30,7 +48,11 @@ function divide(plane: Plane, original: Face): [Face, Face] {
     if (da >= -EPSILON) high.push(a);
     if ((da < -EPSILON && db > EPSILON) || (da > EPSILON && db < -EPSILON)) {
       const t = da / (da - db);
-      const cut: Point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      const cut: [number, number, number, ...number[]] = [
+        a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t,
+      ];
+      for (let channel = 3; channel < a.length; channel++)
+        cut.push(a[channel] + (b[channel] - a[channel]) * t);
       low.push(cut);
       high.push(cut);
     }
@@ -38,11 +60,21 @@ function divide(plane: Plane, original: Face): [Face, Face] {
   return [{ ...original, points: low }, { ...original, points: high }];
 }
 
-function collect(surfaces: readonly Surface[]) {
+function collect(surfaces: readonly Surface[], attributes: readonly Attribute[], structuralCount: number) {
   const paints: MeshBasicMaterial[] = [], faces: Face[] = [];
   const palette = new Map<string | MeshBasicMaterial, number>();
+  const channels = attributes.reduce((sum, { fallback }) => sum + fallback.length, 0);
+  let attributeWork = 3_000_000;
+  const point = new Vector3(), normal = new Vector3(), normalMatrix = new Matrix3();
+  const centers: Vector3[] = [];
   for (const [source, surface] of surfaces.entries()) {
-    const { geometry, material } = surface;
+    surface.updateWorldMatrix(true, false);
+    const { geometry, material, matrixWorld } = surface;
+    const transformed = !matrixWorld.equals(IDENTITY);
+    const mirrored = transformed && matrixWorld.determinant() < 0;
+    if (transformed) normalMatrix.getNormalMatrix(matrixWorld);
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    centers.push((geometry.boundingSphere?.center.clone() ?? new Vector3()).applyMatrix4(matrixWorld));
     const key = (material.userData.plan3dSurfaceKey as string | undefined) ?? material;
     let paint = palette.get(key);
     if (paint === undefined) {
@@ -51,12 +83,34 @@ function collect(surfaces: readonly Surface[]) {
       palette.set(key, paint);
     }
     const vertex = geometry.getAttribute('position'), index = geometry.getIndex();
-    const at = (i: number): Point => {
+    const count = index?.count ?? vertex.count;
+    attributeWork -= Math.floor(count / 3) * 3 * channels;
+    if (attributeWork < 0) throw new RangeError('3D transparency attribute budget');
+    const inputs = attributes.map(attribute => ({ ...attribute, buffer: geometry.getAttribute(attribute.name) }));
+    const preserveNormals = source >= structuralCount && (material.vertexColors || material.map || material.alphaMap);
+    const at = (i: number): Vertex => {
       const j = index?.getX(i) ?? i;
-      return [vertex.getX(j), vertex.getY(j), vertex.getZ(j)];
+      point.set(vertex.getX(j), vertex.getY(j), vertex.getZ(j));
+      if (transformed) point.applyMatrix4(matrixWorld);
+      const output: [number, number, number, ...number[]] = [point.x, point.y, point.z];
+      for (const { name, buffer, fallback } of inputs) {
+        if (!buffer || name === NORMAL.name && !preserveNormals) {
+          output.push(...fallback);
+          continue;
+        }
+        const x = buffer.getX(j), y = buffer.getY(j);
+        if (name === NORMAL.name) {
+          normal.set(x, y, buffer.getZ(j));
+          if (transformed) normal.applyMatrix3(normalMatrix).normalize();
+          output.push(normal.x, normal.y, normal.z);
+        } else if (name === COLOR.name) {
+          output.push(x, y, buffer.getZ(j), buffer.itemSize === 4 ? buffer.getW(j) : 1);
+        } else output.push(x, y);
+      }
+      return output;
     };
-    for (let i = 0; i + 2 < (index?.count ?? vertex.count); i += 3) {
-      const a = at(i), b = at(i + 1), c = at(i + 2);
+    for (let i = 0; i + 2 < count; i += 3) {
+      const a = at(i), b = at(i + (mirrored ? 2 : 1)), c = at(i + (mirrored ? 1 : 2));
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
       const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
@@ -66,11 +120,14 @@ function collect(surfaces: readonly Surface[]) {
       faces.push({ points: [a, b, c], plane: { normal, constant: -distance({ normal, constant: 0 }, a) }, paint, source });
     }
   }
-  return { faces, paints };
+  return { faces, paints, centers };
 }
 
-function partition(faces: readonly Face[], structuralCount: number) {
+function partition(faces: readonly Face[], structuralCount: number, attributes: readonly Attribute[]) {
   const position: number[] = [], normal: number[] = [];
+  const extraBuffers = attributes.filter(attribute => attribute !== NORMAL)
+    .map(attribute => ({ ...attribute, values: [] as number[] }));
+  const smoothNormals = attributes.some(attribute => attribute.name === NORMAL.name);
   // Guard against pathological authored geometry and never show a partially
   // built world. Typical plans are far below these worst-case work bounds.
   let work = 3_000_000;
@@ -106,6 +163,7 @@ function partition(faces: readonly Face[], structuralCount: number) {
         case 2: high.push(face); break;
         case 3: {
           fragments--;
+          work -= (face.points[0].length - 3) * face.points.length;
           const [a, b] = divide(plane!, face);
           low.push(a);
           high.push(b);
@@ -116,9 +174,20 @@ function partition(faces: readonly Face[], structuralCount: number) {
           const { points } = face;
           for (let i = 1; i + 1 < points.length; i++) {
             for (const v of [points[0], points[i], points[i + 1]]) {
-              position.push(...v);
-              normal.push(...face.plane.normal);
-              bounds.expandByPoint(point.set(...v));
+              const [x, y, z] = v;
+              position.push(x, y, z);
+              let offset = 3;
+              for (const { fallback, values } of extraBuffers) {
+                for (let channel = 0; channel < fallback.length; channel++) values.push(v[offset++]);
+              }
+              // Architectural normals are flat; an all-zero retained normal
+              // means the source did not supply a smooth model normal.
+              const nx = v[offset], ny = v[offset + 1], nz = v[offset + 2];
+              if (smoothNormals && (nx || ny || nz)) normal.push(nx, ny, nz);
+              else normal.push(...face.plane.normal);
+              bounds.expandByPoint(point.set(x, y, z));
+              work -= v.length - 3;
+              if (work < 0) throw new RangeError('3D transparency partition budget');
             }
           }
           const end = position.length / 3;
@@ -133,7 +202,7 @@ function partition(faces: readonly Face[], structuralCount: number) {
     if (b) bounds.union(b.bounds);
     return { plane, bounds, faces: runs, low: a, high: b };
   };
-  return { root: build(faces, 0), position, normal };
+  return { root: build(faces, 0), position, normal, attributes: extraBuffers };
 }
 
 /** Classify translucent surfaces against architecture, splitting at actual
@@ -161,27 +230,27 @@ export class Plan3dTransparency {
     this.sources = surfaces;
     this.structuralCount = structuralCount;
     if (!structuralCount || structuralCount === surfaces.length) return undefined;
-    const { faces, paints } = collect(surfaces);
-    let data;
+    const attributes = attributesOf(surfaces, structuralCount);
+    let data, collected;
     try {
-      data = partition(faces, structuralCount);
+      collected = collect(surfaces, attributes, structuralCount);
+      data = partition(collected.faces, structuralCount, attributes);
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
       return undefined;
     }
     this.root = data.root;
     if (!this.root) return undefined;
-    this.centers = surfaces.map(({ geometry }) => {
-      if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-      return geometry.boundingSphere?.center.clone() ?? new Vector3();
-    });
+    this.centers = collected.centers;
     this.sourceDepths = new Float64Array(surfaces.length);
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(Float32Array.from(data.position), 3));
     geometry.setAttribute('normal', new BufferAttribute(Float32Array.from(data.normal), 3));
+    for (const { name, fallback, values } of data.attributes)
+      geometry.setAttribute(name, new BufferAttribute(Float32Array.from(values), fallback.length));
     geometry.setIndex(new BufferAttribute(new Uint32Array(data.position.length / 3), 1).setUsage(DynamicDrawUsage));
     geometry.boundingBox = this.root.bounds;
-    const mesh = this.mesh = new Mesh(geometry, paints);
+    const mesh = this.mesh = new Mesh(geometry, collected.paints);
     mesh.userData.plan3dPick = { occludes: false };
     mesh.frustumCulled = false;
     // Keep original objects in the pick traversal, with their original
