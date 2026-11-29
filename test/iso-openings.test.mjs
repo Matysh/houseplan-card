@@ -9,9 +9,10 @@ import {
 import { openingAmount } from '../test-build/logic.js';
 import { ISO_CAMERA, ISO_WALL_HEIGHT, projectPlanPoint, isoCameraDepth } from '../test-build/iso-projection.js';
 
+// This reference fixture represents 20 cm as 12 plan units at the 140 cm wall cut.
 const opening = (patch = {}) => ({
   id: 'op-1', sourceIndex: 0, type: 'door', x: 100, y: 80,
-  angle: 0, length: 60, flipH: false, flipV: false,
+  angle: 0, length: 60, flipH: false, flipV: false, topShift: 12,
   face: { ox: 0, oy: 5, cm: 20, side: 1 }, ...patch,
 });
 
@@ -147,10 +148,10 @@ test('window separates neutral fixed/sash frames from blue glass above the sill'
     handleSides: [false, false],
     frameBottom: ISO_WALL_HEIGHT * 0.38,
     frameTop: ISO_WALL_HEIGHT,
-    sashBottom: ISO_WALL_HEIGHT * 0.40,
-    sashTop: ISO_WALL_HEIGHT * 0.98,
-    glassBottom: ISO_WALL_HEIGHT * 0.45,
-    glassTop: ISO_WALL_HEIGHT * 0.93,
+    sashBottom: 53.2 * .6,
+    sashTop: ISO_WALL_HEIGHT,
+    glassBottom: 53.2 * .6,
+    glassTop: ISO_WALL_HEIGHT,
     member: ISO_WALL_HEIGHT * 0.05,
   });
   const structure = projectIsoOpeningStructure(basis);
@@ -190,10 +191,10 @@ test('window and gate retain two leaves with reviewed height and turn policies',
   const gateBasis = buildIsoOpeningBasis(opening({ type: 'gate', flipV: true }));
   assert.equal(windowBasis.leaves.length, 2);
   assert.equal(ISO_OPENING_GEOMETRY_POLICY.revision, 4);
-  assert.equal(windowBasis.leaves.every((leaf) => leaf.bottom === ISO_WALL_HEIGHT * 0.40
-    && leaf.top === ISO_WALL_HEIGHT * 0.98 && Math.abs(leaf.turnDeg) === 65), true);
+  assert.equal(windowBasis.leaves.every((leaf) => leaf.bottom === 53.2 * .6
+    && leaf.top === ISO_WALL_HEIGHT && Math.abs(leaf.turnDeg) === 65), true);
   assert.deepEqual(gateBasis.leaves.map((leaf) => Math.abs(leaf.turnDeg)), [10, 10]);
-  assert.equal(gateBasis.leaves.every((leaf) => leaf.top === ISO_WALL_HEIGHT * 0.88), true);
+  assert.equal(gateBasis.leaves.every((leaf) => leaf.top === ISO_WALL_HEIGHT), true);
   assert.equal(projectIsoOpening(gateBasis, 1).length, 2);
 });
 

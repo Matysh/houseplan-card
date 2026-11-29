@@ -172,7 +172,7 @@ test('#1451 detailed tilt sash rotates rigidly about its lower edge with frame, 
   const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
   const distance=(a,b)=>Math.hypot(a.point[0]-b.point[0],a.point[1]-b.point[1],a.z-b.z);
   for(const angle of [0,90,27])for(const side of ['negative','positive'])for(const height of [42,84,105,168]) {
-    const opening=input({type:'window',length:32,angle,opening_features:{version:1,side,leaves:[
+    const opening=input({type:'window',length:32,angle,topShift:12,opening_features:{version:1,side,leaves:[
       {id:'top',hinge:'top',manual:'closed'}]}}),basis=buildIsoOpeningBasis(opening,height),before=JSON.stringify(opening);
     const closed=projectIsoOpening(basis,0,cam(),true)[0],bounds=isoOpeningBounds([basis],true);
     const pivot=basis.windowProfile.frameBottom,n=basis.leaves[0].tiltSash.outward;

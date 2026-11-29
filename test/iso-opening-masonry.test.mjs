@@ -6,17 +6,17 @@ import { isoMarkerBehindWall } from '../test-build/iso-marker-context.js';
 import { planFaceMesh } from '../test-build/plan-3d-mesh.js';
 import { plan3dCladWallSides, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
 
+// This reference fixture represents 20 cm as 12 plan units at the 140 cm wall cut.
 const opening = (patch={}) => ({id:'one',sourceIndex:0,type:'window',x:100,y:80,angle:0,length:120,
-  flipH:false,flipV:false,face:{ox:0,oy:5,cm:20,side:1},...patch});
+  flipH:false,flipV:false,topShift:12,face:{ox:0,oy:5,cm:20,side:1},...patch});
 const camera = yaw => ({rotDeg:yaw,tiltDeg:50,xyScale:1,zScale:1,origin:[0,0],floorScaleY:Math.sin(40*Math.PI/180)});
 
-test('taller section scales all opening heights while preserving plan anchors and profile thickness', () => {
+test('a taller section preserves opening dimensions, plan anchors, poses and profile thickness', () => {
   const cases = [
     {type:'door'}, {type:'window'}, {type:'gate'}, {type:'passage'},
     {type:'gate', opening_features:{version:1, mechanism:'slide', slide_direction:'end'}},
     {type:'window', opening_features:{version:1, side:'positive', leaves:[{hinge:'top'}, {hinge:'end'}]}},
   ];
-  const checkHeight = (value, original) => assert.ok(Math.abs(value - original * 1.25) < 1e-10);
   for (const features of cases) {
     const input = opening(features);
     const current = buildIsoOpeningBasis(input, 84);
@@ -24,21 +24,16 @@ test('taller section scales all opening heights while preserving plan anchors an
     assert.deepEqual(tall.axis, current.axis);
     assert.equal(tall.leafThickness, current.leafThickness);
     assert.equal(tall.frameThickness, current.frameThickness);
-    if (tall.windowProfile) {
-      for (const field of ['frameBottom','frameTop','sashBottom','sashTop','glassBottom','glassTop'])
-        checkHeight(tall.windowProfile[field], current.windowProfile[field]);
-      assert.equal(tall.windowProfile.member, current.windowProfile.member);
-      assert.equal(tall.windowProfile.frameTop, tall.wallHeight);
-    }
-    for (const [i, leaf] of tall.leaves.entries()) {
-      const {top, bottom, ...rest} = leaf;
-      const {top: oldTop, bottom: oldBottom, ...original} = current.leaves[i];
-      assert.deepEqual(rest, original);
-      checkHeight(top, oldTop);
-      checkHeight(bottom, oldBottom);
-    }
+    assert.equal(tall.apertureTop, current.apertureTop);
+    assert.equal(tall.actualTop, current.actualTop);
+    assert.deepEqual(tall.windowProfile, current.windowProfile);
+    assert.deepEqual(tall.leaves, current.leaves);
     const surfaces = projectIsoOpeningStructure(tall, camera(35), true);
-    if (input.type === 'window' || input.type === 'gate') {
+    if (input.type === 'window') {
+      assert.ok(surfaces.some(surface => surface.kind === 'opening-lintel-top'));
+      assert.equal(tall.windowProfile.frameTop, current.wallHeight);
+    }
+    if (input.type === 'gate') {
       assert.ok(!surfaces.some(surface => surface.kind.startsWith('opening-lintel')));
     }
   }
