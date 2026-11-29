@@ -2,6 +2,13 @@
 import { launch, checkAll, finish } from './serve.mjs';
 
 const { page, browser } = await launch({ width: 900, height: 900 }, 1, [], { reducedMotion: 'no-preference' });
+await page.clock.install();
+await page.exposeFunction('driveSolarClock', ({ pause, advance, skip }) => {
+  if (pause !== undefined) return page.clock.pauseAt(pause);
+  if (advance !== undefined) return page.clock.runFor(advance);
+  if (skip !== undefined) return page.clock.fastForward(skip);
+  return page.clock.resume();
+});
 const res = await page.evaluate(async () => {
   const out = {};
   const c = window.__card;
@@ -60,7 +67,7 @@ const res = await page.evaluate(async () => {
       await frame();
     }
   };
-  const painted = () => c._plan3dHost.light.frame(performance.now()).sources.filter(light => light.sun);
+  const painted = (time = performance.now()) => c._plan3dHost.light.frame(time).sources.filter(light => light.sun);
   const toggleLamp = async () => {
     const state = c.hass.states['light.ceiling'];
     c.hass = { ...c.hass, states: { ...c.hass.states,
@@ -74,12 +81,36 @@ const res = await page.evaluate(async () => {
   await toggleLamp();
   out.settledSunPreservedOnLampOn = JSON.stringify(painted()) === stable;
 
-  await setSun(180, 2);
-  const falling = painted().find(light => light.id.startsWith('sun:wS:'));
-  await toggleLamp();
-  const stillFalling = painted().find(light => light.id === falling?.id);
-  out.solarFadeNotRestartedOnLamp = falling?.intensity > 0 && stillFalling?.intensity > 0
-    && stillFalling.intensity <= falling.intensity && stillFalling.radius === falling.radius;
+  // The card's sunset timeout and the WebGL host's interpolation share the
+  // same fixture clock while the normal HA updates and frame callbacks run.
+  const driveClock = window.driveSolarClock;
+  await driveClock({ pause: Date.now() + 1500 });
+  try {
+    const settle = async change => {
+      let complete = false;
+      const update = change().finally(() => { complete = true; });
+      for (let frame = 0; !complete && frame < 10; frame++) await driveClock({ advance: 20 });
+      if (!complete) throw Error('Solar fixture update did not settle on the controlled clock');
+      await update;
+    };
+    const start = performance.now();
+    await settle(() => setSun(180, 2));
+    const readSouth = at => painted(at).find(light => light.id.startsWith('sun:wS:'));
+    const falling = readSouth(start + 300);
+    const expected = readSouth(start + 800);
+    const lampTarget = () => JSON.stringify(c._plan3dPresentation.world.lights.find(light => light.id === 'f1|d_light1'));
+    const previousLamp = lampTarget();
+    await driveClock({ advance: start + 450 - performance.now() });
+    await settle(toggleLamp);
+    await driveClock({ advance: start + 800 - performance.now() });
+    const stillFalling = readSouth(performance.now());
+    out.solarFadeNotRestartedOnLamp = previousLamp !== lampTarget()
+      && falling?.intensity < .72 && stillFalling?.intensity > 0 && stillFalling.intensity < falling.intensity
+      && JSON.stringify(stillFalling) === JSON.stringify(expected);
+    await driveClock({ skip: 2200 });
+  } finally {
+    await driveClock({});
+  }
   await until(() => painted().every(light => light.intensity === 0));
   await setSun(180, 30);
   await until(() => painted().some(light => light.intensity === .72));
