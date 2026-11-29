@@ -157,7 +157,7 @@ _LIVE_TEXT_ENTITY = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
 _LIVE_TEXT_ATTRIBUTE = re.compile(r"^[a-zA-Z0-9_.-]+$")
 _PLAN_ONLY_DASH = "—"
 _IMPORT_ID_NAMESPACES = {
-    "space", "room", "marker", "partition", "wall", "opening", "decor", "column", "stair",
+    "space", "room", "marker", "partition", "wall", "opening", "decor", "column", "stair", "skylight",
 }
 _MAX_IMPORT_LINEAGE_DEPTH = 16
 _REPORT_EXAMPLE_LIMIT = 24
@@ -376,6 +376,7 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
         ("partitions", ("id", "a", "b", "cm")),
         ("wall_columns", ("id", "shape", "center", "cm", "angle")),
         ("open_spans", ("a", "b")),
+        ("roof_windows", ("id", "room_id", "x", "y", "width", "height", "angle", "appearance", "light")),
     )
     for name, fields in collections:
         if name not in space:
@@ -1480,6 +1481,7 @@ def build_space_merge(
             sp.get("partitions") or [], sp.get("wall_segments") or [],
             sp.get("wall_columns") or [],
             sp.get("openings") or [], sp.get("decor") or [], sp.get("stairs") or [],
+            sp.get("roof_windows") or [],
         )
         for item in collection
         if isinstance(item, dict)
@@ -1496,6 +1498,7 @@ def build_space_merge(
             incoming_space.get("partitions") or [], incoming_space.get("wall_segments") or [],
             incoming_space.get("wall_columns") or [],
             incoming_space.get("openings") or [], incoming_space.get("decor") or [], incoming_space.get("stairs") or [],
+            incoming_space.get("roof_windows") or [],
         )
         for item in collection
         if isinstance(item, dict)
@@ -1505,6 +1508,7 @@ def build_space_merge(
         str(m.get("id")) for m in incoming.get("markers") or []
         if m.get("id") is not None
     }
+    used.update(window["room_id"] for window in space.get("roof_windows") or [])
     old_space_id = str(space.get("id"))
     _record_bounded_lineage(
         reference_report, bounded_seen, "space", old_space_id,
@@ -1519,7 +1523,7 @@ def build_space_merge(
         ("rooms", "room"), ("partitions", "partition"),
         ("wall_segments", "wall"),
         ("wall_columns", "column"), ("openings", "opening"), ("decor", "decor"),
-        ("stairs", "stair"),
+        ("stairs", "stair"), ("roof_windows", "skylight"),
     ):
         for item in space.get(collection) or []:
             if isinstance(item, dict) and item.get("id") is not None:
@@ -1533,6 +1537,12 @@ def build_space_merge(
     if "decor" in space:
         space["decor"] = remap_workstation_items(space["decor"], id_maps["decor"])
     old_room_ids = id_maps["room"]
+    for roof_window in space.get("roof_windows") or []:
+        owner = roof_window["room_id"]
+        if owner in old_room_ids:
+            roof_window["room_id"] = old_room_ids[owner]
+        else:
+            _report_reference(reference_report, "preservedUnresolved", "roof_window.room_id", roof_window["id"], owner)
     for room in space.get("rooms") or []:
         if room.get("open_to"):
             remapped_open_to = []

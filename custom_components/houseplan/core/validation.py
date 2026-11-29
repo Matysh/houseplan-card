@@ -2183,7 +2183,7 @@ def _space_geometry_invariants(value: dict) -> dict:
     """All stored geometry shares ids; draft segments also have a space cap."""
     seen: set = set()
     graph_owned = "plan_graph" in value
-    for key in ("rooms", "openings", "decor", "stairs", "room_drafts", "partitions", "wall_columns", "wall_segments"):
+    for key in ("rooms", "openings", "roof_windows", "decor", "stairs", "room_drafts", "partitions", "wall_columns", "wall_segments"):
         for item in value.get(key, []):
             item_id = item.get("id")
             if not item_id:
@@ -2239,6 +2239,22 @@ def _space_geometry_invariants(value: dict) -> dict:
     return validate_workstation_space(value)
 
 
+_ROOF_WINDOW_COORDINATE = vol.All(_finite_number, vol.Range(min=-CANVAS_LIMIT, max=CANVAS_LIMIT))
+_ROOF_WINDOW_EXTENT = vol.All(_finite_number, vol.Range(min=1e-7, max=CANVAS_LIMIT))
+_ROOF_WINDOW_FIELDS = {
+    vol.Required("id"): vol.All(str, vol.Length(min=1, max=64)),
+    vol.Required("room_id"): vol.All(str, vol.Length(min=1)),
+    vol.Required("x"): _ROOF_WINDOW_COORDINATE,
+    vol.Required("y"): _ROOF_WINDOW_COORDINATE,
+    vol.Required("width"): _ROOF_WINDOW_EXTENT,
+    vol.Required("height"): _ROOF_WINDOW_EXTENT,
+    vol.Required("angle"): vol.All(_finite_number, vol.Range(min=0, max=360, max_included=False)),
+    vol.Optional("appearance"): vol.In(["glass", "outline"]),
+    vol.Optional("light"): vol.All(bool, vol.In([False])),
+}
+_ROOF_WINDOW_SCHEMA = vol.Schema(_ROOF_WINDOW_FIELDS)
+
+
 SPACE_SCHEMA = vol.All(vol.Schema(
     {
         vol.Required("id"): vol.All(str, vol.Match(SPACE_ID_RE.pattern)),
@@ -2288,6 +2304,7 @@ SPACE_SCHEMA = vol.All(vol.Schema(
         vol.Required("rooms"): vol.All([ROOM_SCHEMA], vol.Length(max=MAX_ROOMS)),
         vol.Optional("decor"): vol.All([DECOR_SCHEMA], vol.Length(max=MAX_DECOR)),
         vol.Optional("stairs"): vol.All([STAIR_SCHEMA], vol.Length(max=MAX_STAIRS)),
+        vol.Optional("roof_windows"): vol.All([_ROOF_WINDOW_SCHEMA], vol.Length(max=250)),
         vol.Optional("openings"): vol.All([
             vol.All(vol.Schema(
                 {

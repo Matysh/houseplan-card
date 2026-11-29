@@ -89,6 +89,8 @@ const ADDRESS = [
     [/^src\/(?:iso-sun|plan-3d-light-field|plan-3d-physical-shadows|plan-3d-markers)\.ts$/,
         ['test/iso-stage6.test.mjs','demo/smoke_plan_3d_gpu.mjs']],
     [/^src\/opening-features\.ts$/, ['test/opening-features.test.mjs','tests_backend/test_opening_orientation.py'], ['test/opening-optics.test.mjs']],
+    [/^src\/roof-window(?:s|-geometry|-world)\.ts$/, ['demo/smoke_roof_windows.mjs']],
+    [/^custom_components\/houseplan\/core\/roof_windows\.py$/, ['tests_backend/test_roof_windows.py']],
     [/^custom_components\/houseplan\/core\/input_policy\.py$/,
         ['tests_backend/test_input_policy.py','tests_backend/test_input_archive_security.py','tests_backend/test_ha_input_security.py']],
     [/^custom_components\/houseplan\/core\/house_commands\.py$/, ['tests_backend/test_house_commands.py','tests_backend/test_house_document.py'],

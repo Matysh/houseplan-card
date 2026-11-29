@@ -2,7 +2,7 @@ import { difference, intersection } from 'polyclip-ts';
 type Point = [number, number];
 export interface RoofWindow {
   id: string; room_id: string; x: number; y: number; width: number; height: number; angle: number;
-  appearance: 'glass' | 'outline'; light: boolean;
+  appearance?: 'glass' | 'outline'; light?: false;
 }
 const ring = (points: number[][]): Point[] => points.map(p => [p[0], p[1]]);
 export const roofCorners = (w: RoofWindow): Point[] => {

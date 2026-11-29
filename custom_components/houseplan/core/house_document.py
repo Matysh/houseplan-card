@@ -49,7 +49,7 @@ EXPORT_VERSION = 4
 REQUIRED_API = {"house_transfer_api": 1}
 COLLECTIONS = (("rooms", "room"), ("partitions", "partition"), ("wall_segments", "wall"),
                ("wall_columns", "column"), ("openings", "opening"), ("decor", "decor"),
-               ("stairs", "stair"), ("led_strips", "led"))
+               ("stairs", "stair"), ("led_strips", "led"), ("roof_windows", "skylight"))
 _ENVELOPE = frozenset({"format", "export_version", "kind", "created_at", "source_fingerprint",
                        "card_version", "integration_version", "model_version", "required_api",
                        "payload", "transfer", "build"})
@@ -263,6 +263,7 @@ def build_merge(document, current_config, current_layout):
     used = {str(item["id"]) for space in [*existing, *spaces]
             for collection in [[space], *(space.get(name) or [] for name, _ in COLLECTIONS)]
             for item in collection if isinstance(item, dict) and "id" in item}
+    used.update(window["room_id"] for space in spaces for window in space.get("roof_windows") or [])
     used.update(str(marker.get("id")) for marker in target.get("markers") or [])
     # Unresolved target references/layout owners must not accidentally become
     # resolved by a freshly minted ID. Include unknown retained fields too,
@@ -305,6 +306,12 @@ def build_merge(document, current_config, current_layout):
                     raise fail("invalid_config") from error
             if room.get("wall_ids"):
                 room["wall_ids"] = [scoped["wall"].get(value, value) for value in room["wall_ids"]]
+        for roof_window in space.get("roof_windows") or []:
+            owner = roof_window["room_id"]
+            if owner in scoped["room"]:
+                roof_window["room_id"] = scoped["room"][owner]
+            else:
+                warnings.append({"code": "orphan_roof_window", "space_id": old_sid, "target": owner})
         for opening in space.get("openings") or []:
             host = opening.get("host")
             if isinstance(host, dict) and host.get("kind") in {"wall", "partition"}:

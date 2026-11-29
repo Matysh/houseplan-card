@@ -68,6 +68,7 @@ from .plan_graph_exact import GraphError
 from .plans import content_retirement
 from .projection import project_config, project_layout
 from .radar_validation import RadarValidationError, validate_marker_radars
+from .roof_windows import preserve_missing_roof_windows, validate_roof_window_edits
 from .room_appearance import config_appearance_materialized, normalize_room_appearance
 from .scene_heights import SCENE_HEIGHTS_API
 from .space_copy import is_saved_space_copy
@@ -533,6 +534,7 @@ class PlanCommands:
             radar = environment.evidence.radar_registry() if radar_changed(candidate, previous) else None
             scoped = transaction.cache.schema_clean_rev == current_rev and bool(previous)
             preserve_led_strips(candidate, previous)
+            preserve_missing_roof_windows(candidate, previous)
             led_report = led_strip_link_report(candidate)
 
             def validate_config():
@@ -552,6 +554,7 @@ class PlanCommands:
                     candidate, previous, readable, normalize,
                     scene_heights_writer=message.get("scene_heights_api"),
                 )
+                validate_roof_window_edits(checked, previous)
                 repair_marker_spaces(checked)
                 copied = is_saved_space_copy(checked, previous)
                 geometry_previous = checked if copied else previous

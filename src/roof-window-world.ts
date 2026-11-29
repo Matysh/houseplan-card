@@ -1,4 +1,4 @@
-/** #934 UI Lab: the same two-rail notation, floating above the device plane. */
+/** Glazing and its two rails above the wall cut, independent of lighting. */
 import { BoxGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { gridVisualUnits } from './grid-scale';
 import type { RoofWindow } from './roof-window-geometry';
@@ -23,11 +23,13 @@ export class RoofWindowWorld {
       const pane = new Mesh(new PlaneGeometry(width, depth), new MeshBasicMaterial({
         color: '#58a9d6', transparent: true, opacity: .18, side: DoubleSide, depthWrite: false,
       }));
+      pane.userData.plan3dPick = { occludes: false };
       pane.rotation.x = -Math.PI / 2;
       pane.renderOrder = 500;
       frame.add(pane);
       for (const side of [-1, 1]) {
         const edge = new Mesh(new BoxGeometry(width, rail * .35, rail), new MeshBasicMaterial({color: ink}));
+        edge.userData.plan3dPick = { occludes: false };
         edge.position.set(0, rail * .2, side * depth / 2);
         frame.add(edge);
       }

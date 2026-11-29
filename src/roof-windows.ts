@@ -1,9 +1,12 @@
-/** #934 owner-requested local design prototype. No HA schema contract yet. */
+/** Free roof windows are attached to rooms without creating wall openings. */
 import { html, svg, nothing, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { roomPoly } from './logic';
 import { turnPoint } from './view-frame';
 import { gridVisualUnits } from './grid-scale';
+import { columnBody, partitionBody } from './physical-geometry';
+import type { I18nKey } from './i18n';
+import type { PlanHost } from './plan-host';
 import { roofFits, type RoofWindow } from './roof-window-geometry';
 export type { RoofWindow } from './roof-window-geometry';
 import type { MarkupTool } from './card-runtime';
@@ -13,139 +16,276 @@ import type { SpaceGeometryState } from './geometry-history-state';
 export interface RoofWindowHost {
   _space: string; _rotation: 0|45|90|135|180|225|270|315; _mode: string; _tool: MarkupTool; _suppressClick: boolean;
   _curSpaceCfg: { roof_windows?: RoofWindow[] } | null;
+  readonly _canEdit: boolean;
+  readonly _kiosk: boolean;
+  readonly isConnected: boolean;
+  readonly planHost: PlanHost;
   _cfgEpoch: number; _modelCache: unknown; _gridPitch: number; _cellCm: number;
-  _renderProjection: string; _renderPlanHass: unknown;
+  _renderProjection: string;
   hass: { themes?: { darkMode?: boolean } };
   _spaceModel(): SpaceModel | undefined;
   _innerRoomContour(space: SpaceModel, id: string): number[][] | null;
-  _cleanFloor(room: RoomCfg, floor: number[][], space: SpaceModel): { path: string };
-  _rawPhysicalBodiesR(space?: SpaceModel): number[][][];
-  _effNorth(): number | null; _effSunRays(): boolean;
   _svgPoint(event: MouseEvent): number[];
   _geometrySnapshot(): SpaceGeometryState | null;
   _recordGeometry(label: string, before: SpaceGeometryState | null): void;
   _saveConfigDebounced(): void; _showToast(text: string): void;
+  _t(key: I18nKey): string;
   _activateMarkupTool(tool: MarkupTool): void; requestUpdate(): void;
 }
+
+const MAX_WINDOWS = 250;
+const MIN_SIZE_CM = 30;
+const MAX_SIZE_CM = 300;
+const EMPTY_WINDOWS: RoofWindow[] = [];
+type WindowField = 'width' | 'height' | 'angle';
+type DragMode = 'move' | 'resize' | 'rotate';
 
 const normAngle = (a: number): number => ((a % 360) + 360) % 360;
 
 export class RoofWindowRuntime {
   private selectedId: string | null = null;
   private selectionSpace = '';
-  private preview: RoofWindow | null = null;
-  private message = '';
-  private drag: { id: string; space: string; pid: number; mode: 'move'|'resize'|'rotate'; start: number[];
-    original: RoofWindow; next: RoofWindow; before: SpaceGeometryState | null; moved: boolean } | null = null;
+  private preview: { space: string; window: RoofWindow } | null = null;
+  private message: I18nKey | null = null;
+  private drag: { window: RoofWindow; space: string; pointerId: number; mode: DragMode;
+    target: Element; start: number[]; next: RoofWindow; rotation: RoofWindowHost['_rotation'];
+    authority: PlanHost['authorityKey']; writeRevision: number; moved: boolean } | null = null;
+  private visible: { space: SpaceModel; items: RoofWindow[]; epoch: number; windows: RoofWindow[] } | null = null;
+  private masonry: { space: SpaceModel; cell: number; pitch: number; bodies: number[][][] } | null = null;
+  public version = 0;
+
   public constructor(private readonly host: RoofWindowHost) {}
-  private get items(): RoofWindow[] { return this.host._curSpaceCfg?.roof_windows ?? []; }
+
+  private get items(): RoofWindow[] { return this.host._curSpaceCfg?.roof_windows ?? EMPTY_WINDOWS; }
   private get scale(): number { return this.host._gridPitch / this.host._cellCm; }
-  public get selected(): RoofWindow | undefined {
-    return this.selectionSpace === this.host._space && ['select','skylight'].includes(this.host._tool)
-      ? this.items.find(w => w.id === this.selectedId) : undefined;
+  private get canEdit(): boolean {
+    return this.host.isConnected && this.host._mode === 'plan' && this.host._canEdit && !this.host._kiosk;
   }
-  public get panelVisible(): boolean { return this.host._mode === 'plan' && (!!this.selected || this.host._tool === 'skylight'); }
+  private get canSelect(): boolean { return this.canEdit && ['select', 'skylight'].includes(this.host._tool); }
+  public get selected(): RoofWindow | undefined {
+    return this.canSelect && this.selectionSpace === this.host._space
+      ? this.items.find(window => window.id === this.selectedId) : undefined;
+  }
+  public get panelVisible(): boolean {
+    return this.canEdit && (!!this.selected || this.host._tool === 'skylight');
+  }
+
   private floor(room: RoomCfg, space: SpaceModel): number[][] {
     return this.host._innerRoomContour(space, room.id || '') ?? roomPoly(room) ?? [];
   }
-  private owner(w: RoofWindow): RoomCfg | undefined {
+  private masonryBodies(space: SpaceModel): number[][][] {
+    const cell = this.host._cellCm, pitch = this.host._gridPitch;
+    if (this.masonry?.space === space && this.masonry.cell === cell && this.masonry.pitch === pitch)
+      return this.masonry.bodies;
+    // An ordinary opening in a wall is not a skylight placement surface.
+    const bodies = space.wall_columns.map(column => columnBody(column, cell, pitch));
+    for (const wall of [...space.wall_segments, ...space.partitions]) {
+      if (wall.cm <= 0) continue;
+      const body = partitionBody(wall.a, wall.b, wall.cm, cell, pitch);
+      if (body) bodies.push(body);
+    }
+    this.masonry = { space, cell, pitch, bodies };
+    return bodies;
+  }
+  private owner(window: RoofWindow): RoomCfg | undefined {
     const space = this.host._spaceModel();
-    return space?.rooms.find(r => r.id && roofFits(w, this.floor(r, space), this.host._rawPhysicalBodiesR(space)));
+    if (!space) return;
+    const bodies = this.masonryBodies(space);
+    const fits = (room: RoomCfg) => !!room.id && roofFits(window, this.floor(room, space), bodies);
+    const current = space.rooms.find(room => room.id === window.room_id);
+    return current && fits(current) ? current : space.rooms.find(fits);
   }
-  private valid(w: RoofWindow): boolean { return this.owner(w)?.id === w.room_id; }
-  private defaultAt(point: number[]): RoofWindow {
-    return { id: 'preview', room_id: '', x: point[0]/1000, y: point[1]/1000,
-      width: 78*this.scale/1000, height: 118*this.scale/1000, angle: 0, appearance: 'outline', light: false };
+  private valid(window: RoofWindow, space = this.host._spaceModel(), bodies?: number[][][]): boolean {
+    const room = space?.rooms.find(candidate => candidate.id === window.room_id);
+    return !!space && !!room && roofFits(window, this.floor(room, space), bodies ?? this.masonryBodies(space));
   }
-  public version = 0;
+
+  /** Missing rooms keep the editable record. Only attached windows are drawn in View. */
+  public get visibleItems(): RoofWindow[] {
+    const items = this.items;
+    const space = items.length ? this.host._spaceModel() : undefined;
+    if (!space) return EMPTY_WINDOWS;
+    const epoch = this.host._cfgEpoch;
+    if (this.visible?.space === space && this.visible.items === items && this.visible.epoch === epoch)
+      return this.visible.windows;
+    const bodies = this.masonryBodies(space);
+    const windows = items.filter(window => this.valid(window, space, bodies));
+    this.visible = { space, items, epoch, windows };
+    return windows;
+  }
+
+  private defaultAt([x, y]: number[]): RoofWindow {
+    return { id: 'preview', room_id: '', x: x / 1000, y: y / 1000,
+      width: 78 * this.scale / 1000, height: 118 * this.scale / 1000, angle: 0,
+      appearance: 'outline', light: false };
+  }
+  private changed(): void {
+    this.version++;
+    this.host.requestUpdate();
+  }
+  private cancelDrag(): void {
+    const drag = this.drag;
+    if (!drag) return;
+    this.drag = null;
+    if (drag.target.hasPointerCapture(drag.pointerId)) drag.target.releasePointerCapture(drag.pointerId);
+  }
   public clear(): void {
-    this.drag = null; this.selectedId = null; this.preview = null; this.message = ''; this.version++; this.host.requestUpdate();
+    this.cancelDrag();
+    this.selectedId = null;
+    this.preview = null;
+    this.message = null;
+    this.changed();
   }
   public activate(): void {
-    this.host._activateMarkupTool('skylight'); this.clear();
+    if (!this.canEdit) return;
+    this.host._activateMarkupTool('skylight');
+    this.clear();
   }
   public hover(event: PointerEvent): void {
-    if (this.host._mode !== 'plan' || this.host._tool !== 'skylight' || this.drag || event.buttons) return;
-    this.preview = this.defaultAt(this.host._svgPoint(event));
-    this.preview.room_id = this.owner(this.preview)?.id || '';
-    this.version++; this.host.requestUpdate();
+    if (!this.canEdit || this.host._tool !== 'skylight' || this.drag || event.buttons) return;
+    const window = this.defaultAt(this.host._svgPoint(event));
+    window.room_id = this.owner(window)?.id ?? '';
+    this.preview = { space: this.host._space, window };
+    this.changed();
   }
-  public leave(): void { if (this.preview) { this.preview = null; this.version++; this.host.requestUpdate(); } }
+  public leave(): void {
+    if (!this.preview) return;
+    this.preview = null;
+    this.changed();
+  }
   public click(event: MouseEvent): boolean {
-    if (this.host._mode !== 'plan' || this.host._suppressClick) return false;
-    if (this.host._tool !== 'skylight') { if (this.selected) this.clear(); return false; }
-    const w = this.defaultAt(this.host._svgPoint(event)), owner = this.owner(w);
-    if (!owner?.id) { this.host._showToast('Разместите окно целиком внутри комнаты'); return true; }
-    w.id = `roof-${crypto.randomUUID()}`; w.room_id = owner.id;
-    this.commit([...this.items, w], 'Добавить мансардное окно');
-    this.host._activateMarkupTool('select'); this.selectedId = w.id; this.selectionSpace = this.host._space;
-    this.preview = null; this.version++; this.host.requestUpdate(); return true;
+    if (!this.canEdit || this.host._suppressClick) return false;
+    if (this.host._tool !== 'skylight') {
+      if (this.selected) this.clear();
+      return false;
+    }
+    if (this.items.length >= MAX_WINDOWS) {
+      this.host._showToast(this.host._t('roof.limit'));
+      return true;
+    }
+    const window = this.defaultAt(this.host._svgPoint(event));
+    const owner = this.owner(window);
+    if (!owner?.id) {
+      this.host._showToast(this.host._t('roof.fit'));
+      return true;
+    }
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    window.id = 'roof-' + Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    window.room_id = owner.id;
+    this.commit([...this.items, window], 'roof.add');
+    this.host._activateMarkupTool('select');
+    this.selectedId = window.id;
+    this.selectionSpace = this.host._space;
+    this.preview = null;
+    this.changed();
+    return true;
   }
-  private commit(items: RoofWindow[], label: string, before = this.host._geometrySnapshot()): void {
-    if (!this.host._curSpaceCfg) return;
-    if (items.length) this.host._curSpaceCfg.roof_windows = items;
-    else delete this.host._curSpaceCfg.roof_windows;
-    this.host._cfgEpoch++; this.host._modelCache = null;
-    this.host._recordGeometry(label, before); this.host._saveConfigDebounced(); this.version++; this.host.requestUpdate();
+  private commit(items: RoofWindow[], label: I18nKey): void {
+    const space = this.host._curSpaceCfg;
+    if (!this.canEdit || !space) return;
+    const before = this.host._geometrySnapshot();
+    // An explicit empty list distinguishes deleting the final window from
+    // an older client omitting a field it does not understand.
+    space.roof_windows = items;
+    this.host._cfgEpoch++;
+    this.host._modelCache = null;
+    this.host._recordGeometry(this.host._t(label), before);
+    this.host._saveConfigDebounced();
+    this.changed();
   }
-  private replace(w: RoofWindow, label: string): void { this.commit(this.items.map(i => i.id === w.id ? w : i), label); }
+  private replace(original: RoofWindow, next: RoofWindow): void {
+    this.commit(this.items.map(window => window === original ? next : window), 'roof.edit');
+  }
   public remove(): boolean {
-    const w = this.selected;
-    if (!w || this.host._mode !== 'plan') return false;
-    this.commit(this.items.filter(i => i.id !== w.id), 'Удалить мансардное окно'); this.clear(); return true;
+    const window = this.selected;
+    if (!window) return false;
+    this.commit(this.items.filter(candidate => candidate.id !== window.id), 'roof.delete');
+    this.clear();
+    return true;
   }
   public escape(): boolean {
-    if (this.host._mode !== 'plan' || (!this.selected && !this.drag && this.host._tool !== 'skylight')) return false;
-    if (this.drag) { this.drag = null; this.version++; this.host.requestUpdate(); return true; }
-    this.clear(); if (this.host._tool === 'skylight') this.host._activateMarkupTool('select'); return true;
+    if (!this.canEdit || (!this.selected && !this.drag && this.host._tool !== 'skylight')) return false;
+    if (this.drag) {
+      this.cancelDrag();
+      this.changed();
+      return true;
+    }
+    this.clear();
+    if (this.host._tool === 'skylight') this.host._activateMarkupTool('select');
+    return true;
   }
-  private down(event: PointerEvent, w: RoofWindow, mode: 'move'|'resize'|'rotate'): void {
-    if (this.host._mode !== 'plan' || !['select','skylight'].includes(this.host._tool) || event.button !== 0) return;
-    event.stopPropagation(); event.preventDefault();
-    this.host._activateMarkupTool('select'); this.selectedId = w.id; this.selectionSpace = this.host._space; this.message = '';
-    this.drag = { id: w.id, space: this.host._space, pid: event.pointerId, mode, start: this.host._svgPoint(event),
-      original: {...w}, next: {...w}, before: this.host._geometrySnapshot(), moved: false };
-    (event.currentTarget as Element).setPointerCapture(event.pointerId); this.version++; this.host.requestUpdate();
+  private down(event: PointerEvent, window: RoofWindow, mode: DragMode): void {
+    if (!this.canSelect || this.drag || event.button !== 0) return;
+    event.stopPropagation();
+    event.preventDefault();
+    this.host._activateMarkupTool('select');
+    this.selectedId = window.id;
+    this.selectionSpace = this.host._space;
+    this.message = null;
+    const target = event.currentTarget as Element;
+    this.drag = { window, space: this.host._space, pointerId: event.pointerId, mode, target,
+      start: this.host._svgPoint(event), next: { ...window }, rotation: this.host._rotation,
+      authority: this.host.planHost.authorityKey, writeRevision: this.host.planHost.writeAuthorityRevision, moved: false };
+    target.setPointerCapture(event.pointerId);
+    this.changed();
+  }
+  private get currentDrag(): typeof this.drag {
+    const drag = this.drag;
+    return drag && this.canSelect && drag.space === this.host._space && drag.rotation === this.host._rotation
+      && drag.authority === this.host.planHost.authorityKey && drag.writeRevision === this.host.planHost.writeAuthorityRevision
+      && this.items.includes(drag.window) ? drag : null;
   }
   private move(event: PointerEvent): void {
-    const d = this.drag;
-    if (!d || d.pid !== event.pointerId) return;
-    event.stopPropagation(); const p = this.host._svgPoint(event), w = {...d.original};
-    if (Math.hypot(p[0]-d.start[0],p[1]-d.start[1]) < .5) return;
-    d.moved = true;
-    if (d.mode === 'move') { w.x += (p[0]-d.start[0])/1000; w.y += (p[1]-d.start[1])/1000; }
-    else if (d.mode === 'rotate') {
-      const a = (Math.atan2(p[1]-w.y*1000,p[0]-w.x*1000)+Math.PI/2)*180/Math.PI;
-      w.angle = normAngle(Math.round(a/(event.shiftKey ? 15 : 1))*(event.shiftKey ? 15 : 1));
+    const drag = this.currentDrag;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    event.stopPropagation();
+    const [x, y] = this.host._svgPoint(event);
+    const [startX, startY] = drag.start;
+    if (!drag.moved && Math.hypot(x - startX, y - startY) < .5) return;
+    const next = { ...drag.window };
+    drag.moved = true;
+    if (drag.mode === 'move') {
+      next.x += (x - startX) / 1000;
+      next.y += (y - startY) / 1000;
     } else {
-      const a = w.angle*Math.PI/180, dx = p[0]-w.x*1000, dy=p[1]-w.y*1000;
-      w.width = Math.max(30*this.scale, 2*Math.abs(dx*Math.cos(a)+dy*Math.sin(a)))/1000;
-      w.height = Math.max(30*this.scale, 2*Math.abs(-dx*Math.sin(a)+dy*Math.cos(a)))/1000;
-      w.width = Math.min(w.width,300*this.scale/1000); w.height=Math.min(w.height,300*this.scale/1000);
+      const dx = x - next.x * 1000, dy = y - next.y * 1000;
+      if (drag.mode === 'rotate') {
+        const step = event.shiftKey ? 15 : 1;
+        const angle = (Math.atan2(dy, dx) + Math.PI / 2) * 180 / Math.PI;
+        next.angle = normAngle(Math.round(angle / step) * step);
+      } else {
+        const angle = next.angle * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
+        const size = (distance: number) => Math.min(MAX_SIZE_CM * this.scale,
+          Math.max(MIN_SIZE_CM * this.scale, 2 * Math.abs(distance))) / 1000;
+        next.width = size(dx * cos + dy * sin);
+        next.height = size(-dx * sin + dy * cos);
+      }
     }
-    w.room_id = this.owner(w)?.id || ''; d.next = w; this.version++; this.host.requestUpdate();
+    next.room_id = this.owner(next)?.id ?? '';
+    drag.next = next;
+    this.changed();
   }
   private up(event: PointerEvent, cancel = false): void {
-    const d = this.drag;
-    if (!d || d.pid !== event.pointerId) return;
-    event.stopPropagation(); this.drag = null;
-    if (!cancel && d.moved && d.space === this.host._space) {
-      if (d.next.room_id) this.commit(this.items.map(i => i.id === d.id ? d.next : i), 'Изменить мансардное окно', d.before);
-      else this.host._showToast('Окно должно целиком помещаться в комнате');
+    if (!this.drag || this.drag.pointerId !== event.pointerId) return;
+    const drag = this.currentDrag;
+    event.stopPropagation();
+    this.cancelDrag();
+    if (!cancel && drag?.moved) {
+      const owner = this.owner(drag.next);
+      if (owner?.id) this.replace(drag.window, { ...drag.next, room_id: owner.id });
+      else this.host._showToast(this.host._t('roof.fit'));
     }
-    this.version++; this.host.requestUpdate();
+    this.changed();
   }
   private symbol(w: RoofWindow, selected: boolean, preview: boolean, screenScale: number): TemplateResult {
     const width=w.width*1000, height=w.height*1000;
     const orphan = !preview && !this.valid(w), invalid = orphan || (preview && !w.room_id);
-    const editing = this.host._mode === 'plan', input = editing && ['select','skylight'].includes(this.host._tool);
+    const input = this.canSelect;
     const color = invalid ? '#d77d26' : selected || preview ? 'var(--primary-color, #039be5)' : 'var(--hp-roof-ink, #6c858e)';
     // Match the ordinary window leaf's 3 grid-visual units, including zoom.
     const sw = gridVisualUnits(3, this.host._cellCm), pad=6/screenScale, handle=3.5/screenScale;
     const rails=`M ${-width/2} ${-height/2} H ${width/2} M ${-width/2} ${height/2} H ${width/2}`;
-    const events = (mode: 'move'|'resize'|'rotate') => (e: PointerEvent) => this.down(e,w,mode);
-    // Legacy appearance values remain readable; the local prototype now uses
-    // one overhead-plan notation for both. Its footprint also anchors the light.
+    const events = (mode: DragMode) => (e: PointerEvent) => this.down(e,w,mode);
     return svg`<g data-hp="roof-window" data-id=${w.id} data-room=${w.room_id} data-appearance="blue-rails"
       data-orphan=${String(orphan)} transform="translate(${w.x*1000} ${w.y*1000}) rotate(${w.angle})"
       opacity=${preview ? .58 : 1} style="pointer-events:${input && !preview ? 'all' : 'none'};cursor:${input ? 'move' : 'default'}"
@@ -153,7 +293,7 @@ export class RoofWindowRuntime {
       <rect data-hp="roof-aperture" x=${-width/2} y=${-height/2} width=${width} height=${height}
         fill="#58a9d6" fill-opacity="0.18" stroke="none"
         @pointerdown=${events('move')} @pointermove=${(e: PointerEvent)=>this.move(e)}
-        @pointerup=${(e: PointerEvent)=>this.up(e)} @pointercancel=${(e: PointerEvent)=>this.up(e,true)}></rect>
+        @pointerup=${(e: PointerEvent)=>this.up(e)} @pointercancel=${(e: PointerEvent)=>this.up(e,true)} @lostpointercapture=${(e: PointerEvent)=>this.up(e,true)}></rect>
       <path data-hp="roof-rails" d=${rails} fill="none" stroke=${color}
         stroke-width=${sw} stroke-linecap="butt" pointer-events="none"></path>
       ${selected ? svg`<rect x=${-width/2-pad} y=${-height/2-pad} width=${width+2*pad} height=${height+2*pad}
@@ -161,25 +301,28 @@ export class RoofWindowRuntime {
         <line x1="0" y1=${-height/2-pad} x2="0" y2=${-height/2-26/screenScale} stroke=${color} vector-effect="non-scaling-stroke" pointer-events="none"></line>
         <circle data-hp="roof-rotate" cx="0" cy=${-height/2-26/screenScale} r=${handle*1.35} fill="white" stroke=${color}
           vector-effect="non-scaling-stroke" style="cursor:grab" @pointerdown=${events('rotate')}
-          @pointermove=${(e: PointerEvent)=>this.move(e)} @pointerup=${(e: PointerEvent)=>this.up(e)} @pointercancel=${(e: PointerEvent)=>this.up(e,true)}></circle>
+          @pointermove=${(e: PointerEvent)=>this.move(e)} @pointerup=${(e: PointerEvent)=>this.up(e)} @pointercancel=${(e: PointerEvent)=>this.up(e,true)} @lostpointercapture=${(e: PointerEvent)=>this.up(e,true)}></circle>
         ${[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>svg`<rect data-hp="roof-resize" x=${x*(width/2+pad)-handle} y=${y*(height/2+pad)-handle}
           width=${handle*2} height=${handle*2} rx=${1/screenScale} fill="white" stroke=${color} vector-effect="non-scaling-stroke"
           style="cursor:nwse-resize" @pointerdown=${events('resize')} @pointermove=${(e: PointerEvent)=>this.move(e)}
-          @pointerup=${(e: PointerEvent)=>this.up(e)} @pointercancel=${(e: PointerEvent)=>this.up(e,true)}></rect>`)}` : nothing}
+          @pointerup=${(e: PointerEvent)=>this.up(e)} @pointercancel=${(e: PointerEvent)=>this.up(e,true)} @lostpointercapture=${(e: PointerEvent)=>this.up(e,true)}></rect>`)}` : nothing}
     </g>`;
   }
   public render(view: {w: number}, stageWidth: number, hidden: boolean, ink: string): TemplateResult | typeof nothing {
     if (this.host._mode === 'view') return nothing;
     if (hidden && this.host._mode !== 'plan') return nothing;
-    const scale = Math.max(.15, stageWidth/view.w), editing = this.host._mode==='plan';
+    const scale = Math.max(.15, stageWidth / view.w);
+    const drag = this.currentDrag;
+    const preview = this.preview?.space === this.host._space ? this.preview.window : null;
     return svg`<g class="roof-windows" style="--hp-roof-ink:${ink}">
-      ${repeat(this.items.filter(w => editing || this.valid(w)), w=>w.id, w=>this.symbol(this.drag?.id===w.id ? this.drag.next : w,
-        editing && this.selected?.id===w.id, false, scale))}
-      ${editing && this.host._tool==='skylight' && this.preview ? this.symbol(this.preview,false,true,scale) : nothing}</g>`;
+      ${repeat(this.canEdit ? this.items : this.visibleItems, window => window.id, window => this.symbol(
+        drag?.window === window ? drag.next : window, this.selected === window, false, scale))}
+      ${this.canEdit && this.host._tool === 'skylight' && preview ? this.symbol(preview, false, true, scale) : nothing}
+    </g>`;
   }
   public renderView(view: {x: number; y: number; w: number; h: number}, hidden: boolean, ink: string): TemplateResult | typeof nothing {
     if (this.host._mode !== 'view' || this.host._renderProjection === 'iso' || hidden) return nothing;
-    const items = this.items.filter(w => this.valid(w));
+    const items = this.visibleItems;
     if (!items.length) return nothing;
     // A shared HTML camera keeps glazing aligned during live pan/zoom. Its
     // backdrop includes both SVG furniture and HTML devices, without cloning
@@ -197,40 +340,81 @@ export class RoofWindowRuntime {
       </div>`)}
     </div>`;
   }
-  private field(key: 'width'|'height'|'angle', label: string, w: RoofWindow): TemplateResult {
-    const value=key==='angle' ? w.angle : w[key]*1000/this.scale;
-    const apply=(event: Event) => {
-      const input=event.target as HTMLInputElement, n=Number(input.value);
-      if (!input.value.trim() || !Number.isFinite(n) || (key!=='angle' && (n<30 || n>300))) { this.message='Введите размер от 30 до 300 см'; this.version++; this.host.requestUpdate(); return; }
-      const next={...w,[key]:key==='angle'?normAngle(n):n*this.scale/1000};
-      const owner=this.owner(next);
-      if (!owner?.id) { this.message='При таком размере окно выходит за границы комнаты'; this.version++; this.host.requestUpdate(); return; }
-      next.room_id=owner.id; this.message=''; this.replace(next,'Изменить мансардное окно');
+  private field(key: WindowField, labelKey: I18nKey, window: RoofWindow): TemplateResult {
+    const label = this.host._t(labelKey);
+    const angular = key === 'angle';
+    const value = angular ? window.angle : window[key] * 1000 / this.scale;
+    const apply = (event: Event) => {
+      if (this.selected !== window) return;
+      const input = event.target as HTMLInputElement;
+      const value = input.valueAsNumber;
+      if (!Number.isFinite(value) || (!angular && (value < MIN_SIZE_CM || value > MAX_SIZE_CM))) {
+        this.message = angular ? 'roof.invalid_angle' : 'roof.invalid_size';
+        this.changed();
+        return;
+      }
+      const next = { ...window, [key]: angular ? normAngle(value) : value * this.scale / 1000 };
+      const owner = this.owner(next);
+      if (!owner?.id) {
+        this.message = 'roof.fit';
+        this.changed();
+        return;
+      }
+      this.message = null;
+      this.replace(window, { ...next, room_id: owner.id });
     };
-    return html`<div class="hp-prop-field"><label for=${'roof-'+key}>${label}</label><div class="hp-prop-control">
-      <input id=${'roof-'+key} aria-label=${label} type="number" min=${key==='angle'?0:30} max=${key==='angle'?359:300} step="1"
-        .value=${String(Math.round(value*10)/10)} style="width:100%;min-width:0;background:transparent;border:0;outline:0;color:inherit"
-        @change=${apply} @keydown=${(e:KeyboardEvent)=>{e.stopPropagation();if(e.key==='Enter'){(e.target as HTMLInputElement).blur();}if(e.key==='Escape'){(e.target as HTMLInputElement).value=String(value);(e.target as HTMLInputElement).blur();}}}>
-      <span class="hp-prop-unit">${key==='angle'?'°':'см'}</span></div></div>`;
+    return html`<div class="hp-prop-field"><label for=${'roof-' + key}>${label}</label><div class="hp-prop-control">
+      <input id=${'roof-' + key} aria-label=${label} type="number" min=${angular ? 0 : MIN_SIZE_CM}
+        max=${angular ? 359 : MAX_SIZE_CM} step="any"
+        .value=${String(Math.round(value * 10) / 10)} style="width:100%;min-width:0;background:transparent;border:0;outline:0;color:inherit"
+        @change=${apply} @keydown=${(event: KeyboardEvent) => {
+          event.stopPropagation();
+          const input = event.target as HTMLInputElement;
+          if (event.key === 'Enter') input.blur();
+          if (event.key === 'Escape') { input.value = String(value); input.blur(); }
+        }}>
+      <span class="hp-prop-unit">${angular ? '°' : this.host._t('roof.cm')}</span></div></div>`;
   }
+
   public panel(): TemplateResult | typeof nothing {
     if (!this.panelVisible) return nothing;
-    const w=this.selected, room=this.host._spaceModel()?.rooms.find(r=>r.id===w?.room_id);
-    return html`<aside class="hp-properties" data-hp="roof-properties" data-theme=${this.host.hass?.themes?.darkMode?'dark':'light'} aria-label="Свойства мансардного окна"
-      @pointerdown=${(e:Event)=>e.stopPropagation()} @click=${(e:Event)=>e.stopPropagation()} @wheel=${(e:Event)=>e.stopPropagation()}>
-      <header class="hp-prop-head"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="hp-prop-title">Мансардное окно</div><button class="btn ghost barclose" aria-label="Закрыть свойства" data-hp-tooltip="Закрыть свойства" @click=${()=>{this.clear();this.host._activateMarkupTool('select');}}><ha-icon icon="mdi:close"></ha-icon></button></div><div class="hp-prop-meta">${w ? room?.name || 'Комната не найдена' : 'Размещение внутри комнаты'}</div></header>
-      <div class="hp-prop-scroll">${w ? html`
-        <section class="hp-prop-group"><div class="hp-prop-group-title">Геометрия</div><div class="hp-prop-fields">
-          ${this.field('width','Ширина',w)}${this.field('height','Длина на плане',w)}${this.field('angle','Поворот',w)}</div>
-          <p class="hp-prop-hint">Перетащите окно или используйте угловые ручки. Поворот с Shift — шаг 15°.</p>
-          ${this.message ? html`<p class="hp-prop-error" role="alert">${this.message}</p>` : nothing}
-          ${!this.valid(w) ? html`<p class="hp-prop-error">Окно потеряло комнату. Переместите его внутрь подходящей комнаты.</p>`:nothing}</section>
-        <section class="hp-prop-group"><div class="hp-prop-group-title">Отображение</div>
-          <p class="hp-prop-hint">Две линии обозначают края окна. Через полупрозрачное голубое стекло виден план. Ручки размера и поворота видны только при выборе.</p></section>
-` : html`
-        <section class="hp-prop-group"><p>Нажмите внутри комнаты, чтобы разместить окно.</p><p class="hp-prop-hint">Размер по умолчанию — 78 × 118 см. После размещения его можно изменить.</p></section>`}</div>
-      <footer class="hp-prop-foot">${w ? html`<button class="hp-prop-action delete danger" style="width:100%" @click=${()=>this.remove()}><ha-icon icon="mdi:delete-outline"></ha-icon>Удалить окно</button>` : nothing}
-        <div class="hp-prop-help"><div><kbd>Esc</kbd>Отменить</div><div><kbd>Ctrl Z</kbd>Вернуть</div></div></footer>
+    const text = (key: I18nKey) => this.host._t(key);
+    const window = this.selected;
+    const room = this.host._spaceModel()?.rooms.find(candidate => candidate.id === window?.room_id);
+    const close = () => { this.clear(); this.host._activateMarkupTool('select'); };
+    return html`<aside class="hp-properties" data-hp="roof-properties" data-theme=${this.host.hass?.themes?.darkMode ? 'dark' : 'light'}
+      aria-label=${text('roof.title')} @pointerdown=${(e: Event) => e.stopPropagation()}
+      @click=${(e: Event) => e.stopPropagation()} @wheel=${(e: Event) => e.stopPropagation()}>
+      <header class="hp-prop-head">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div class="hp-prop-title">${text('roof.title')}</div>
+          <button class="btn ghost barclose" aria-label=${text('roof.close')} data-hp-tooltip=${text('roof.close')} @click=${close}>
+            <ha-icon icon="mdi:close"></ha-icon></button>
+        </div>
+        <div class="hp-prop-meta">${window ? room?.name || text('roof.no_room') : text('roof.inside')}</div>
+      </header>
+      <div class="hp-prop-scroll">${window ? html`
+        <section class="hp-prop-group">
+          <div class="hp-prop-group-title">${text('roof.geometry')}</div>
+          <div class="hp-prop-fields">
+            ${this.field('width', 'roof.width', window)}${this.field('height', 'roof.length', window)}
+            ${this.field('angle', 'roof.angle', window)}
+          </div>
+          <p class="hp-prop-hint">${text('roof.gesture')}</p>
+          ${this.message ? html`<p class="hp-prop-error" role="alert">${text(this.message)}</p>` : nothing}
+          ${this.visibleItems.includes(window) ? nothing : html`<p class="hp-prop-error">${text('roof.orphan')}</p>`}
+        </section>
+        <section class="hp-prop-group">
+          <div class="hp-prop-group-title">${text('roof.display')}</div>
+          <p class="hp-prop-hint">${text('roof.symbol_help')}</p>
+        </section>` : html`<section class="hp-prop-group">
+          <p>${text('roof.place')}</p><p class="hp-prop-hint">${text('roof.default_size')}</p>
+        </section>`}</div>
+      <footer class="hp-prop-foot">
+        ${window ? html`<button class="hp-prop-action delete danger" style="width:100%" @click=${() => this.remove()}>
+          <ha-icon icon="mdi:delete-outline"></ha-icon>${text('roof.delete')}</button>` : nothing}
+        <div class="hp-prop-help"><div><kbd>Esc</kbd>${text('roof.cancel')}</div><div><kbd>Ctrl Z</kbd>${text('roof.undo')}</div></div>
+      </footer>
     </aside>`;
   }
 }

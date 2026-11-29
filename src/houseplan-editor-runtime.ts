@@ -2126,7 +2126,8 @@ public _restoreGeometryStateInConfig(
     assign('open_spans', state.open_spans);
     assign('partitions', state.partitions);
     assign('wall_columns', state.wall_columns);
-    assign('decor', state.decor); assign('stairs', state.stairs); assign('roof_windows', state.roof_windows);
+    assign('decor', state.decor); assign('stairs', state.stairs);
+    assign('roof_windows', state.roof_windows ?? (sp.roof_windows?.length ? [] : undefined));
     if (preserveIdentityHints) {
       for (const opening of sp.openings || []) {
         const old: any = oldOpenings.get(opening.id);
@@ -10189,7 +10190,9 @@ public _renderBackupImportDialog(): TemplateResult {
             ${houseWarnings.length ? disclosure({ title:this._toolsT('backup.house_warnings'),
               content:html`<ul>${houseWarnings.map((warning: { code: string; ref?: { url: string }; target?: string }) => html`<li>${warning.code === 'dangling_stair'
                 ? this._toolsT('backup.house_dangling_stair', { target: warning.target || '—' })
-                : html`${warning.ref?.url || ''} — ${this._toolsT((`backup.zip_reason.${warning.code.slice(6)}`) as ToolsI18nKey)}`}</li>`)}</ul>` }) : nothing}
+                : warning.code === 'orphan_roof_window'
+                  ? this.host._t('roof.orphan')
+                  : html`${warning.ref?.url || ''} — ${this._toolsT((`backup.zip_reason.${warning.code.slice(6)}`) as ToolsI18nKey)}`}</li>`)}</ul>` }) : nothing}
           </div>` : p.kind === 'full' ? html`
             ${callout({ className:'backupwarn', kind:'warning', role:'note', body:html`${this.host._t('backup.replace_warning')}` })}
             ${p.source === 'foreign' ? html`<div class="rhint">${this.host._t('backup.foreign_bookkeeping')}</div>` : nothing}` : html`

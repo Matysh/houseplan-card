@@ -7,9 +7,10 @@ import { WALL_SEGMENT_MODEL_VERSION } from './wall-segment-model';
 
 const withoutDecor = ({ decor: _decor, decorLineSession: _session, ...physical }: SpaceGeometryState) => physical;
 const withoutStairs = ({ stairs: _stairs, ...unchanged }: SpaceGeometryState) => unchanged;
+const withoutRoofs = ({ roof_windows: _roofs, ...unchanged }: SpaceGeometryState) => unchanged;
 const guarded = (state: SpaceGeometryState) => state.nodeMove || state.wallChainSeedIds || state.roomReferences;
 const withoutPresentation = ({ decor: _decor, decorLineSession: _session,
-  stairs: _stairs, plan_transform: _plan, ...physical }: SpaceGeometryState) => physical;
+  stairs: _stairs, roof_windows: _roofs, plan_transform: _plan, ...physical }: SpaceGeometryState) => physical;
 const planKeys = ['plan_x', 'plan_y', 'plan_scale', 'plan_scale_x', 'plan_scale_y', 'plan_angle', 'plan_opacity'] as const;
 
 /** Presentation history owns no migration: its unchanged source may still be legacy. */
@@ -49,15 +50,20 @@ export function restoreNonPhysicalHistory(config: ServerConfig, before: SpaceGeo
   // #1269: like decor-only history, a strictly stairs-only step owns no wall
   // migration. Mixed presentation/physical steps retain the current-only lane.
   const stairsOnly = contentFingerprint(withoutStairs(before)) === contentFingerprint(withoutStairs(target));
-  const space = restorableSpace(config, before, target, stairsOnly);
-  if (!space || ['decor', 'stairs'].some(key => Object.prototype.hasOwnProperty.call(target, key)
-      && !Array.isArray(target[key as 'decor' | 'stairs']))) return false;
+  const roofOnly = contentFingerprint(withoutRoofs(before)) === contentFingerprint(withoutRoofs(target));
+  const space = restorableSpace(config, before, target, stairsOnly || roofOnly);
+  const collections = ['decor', 'stairs', 'roof_windows'] as const;
+  if (!space || collections.some(key => Object.prototype.hasOwnProperty.call(target, key)
+      && !Array.isArray(target[key]))) return false;
   const plan = target.plan_transform || {};
   if (typeof plan !== 'object' || Array.isArray(plan) || Object.keys(plan).some(key => !planKeys.some(known => known === key))) return false;
   if (Object.prototype.hasOwnProperty.call(target, 'decor')) space.decor = structuredClone(target.decor);
   else delete space.decor;
   if (Object.prototype.hasOwnProperty.call(target, 'stairs')) space.stairs = structuredClone(target.stairs);
   else delete space.stairs;
+  if (target.roof_windows) space.roof_windows = structuredClone(target.roof_windows);
+  // Older writers can omit the key, so a history deletion sends an explicit empty list.
+  else if (space.roof_windows?.length) space.roof_windows = [];
   for (const key of planKeys) delete space[key];
   Object.assign(space, structuredClone(plan));
   return true;

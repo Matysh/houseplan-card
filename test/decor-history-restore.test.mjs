@@ -186,3 +186,18 @@ for(const kind of ['legacy','draft','open-to','mixed-catalogue','missing-wall-id
   if(kind==='unknown-plan-key')target.plan_transform.rooms=[];
   const original=structuredClone(config);assert.equal(restoreNonPhysicalHistory(config,before,target),false);assert.deepEqual(config,original);
  });
+
+test('#934 roof history updates only its current space and sends an explicit empty list', () => {
+  const { config, before } = legacyFixture(10);
+  const space = config.spaces[0], foreign = config.spaces[1], geometry = space.rooms;
+  const window = { id: 'roof', room_id: 'r', x: .4, y: .4, width: .08, height: .1, angle: 23 };
+  const added = structuredClone({ ...before, roof_windows: [window] });
+  assert.equal(restoreNonPhysicalHistory(config, before, added), true);
+  assert.deepEqual(space.roof_windows, [window]);
+  assert.notEqual(space.roof_windows[0], added.roof_windows[0]);
+  assert.equal(restoreNonPhysicalHistory(config, added, before), true);
+  assert.deepEqual(space.roof_windows, []);
+  assert.equal(space.rooms, geometry);
+  assert.equal(config.spaces[1], foreign);
+  assert.equal(config.model_version, 10);
+});

@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { launch, reportPageErrors } from './serve.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+
+const fixture = currentGraphFixture({ settings: { volumetric_view: false }, markers: [], spaces: [{
+  id: 'skylight-floor', title: 'Skylight floor', cell_cm: 5, view_box: [0, 0, 1, 1],
+  rooms: [{ id: 'room', name: 'Attic', poly: [[.15, .15], [.85, .15], [.85, .85], [.15, .85]] }],
+}] });
+const { browser, page } = await launch({ width: 1500, height: 940 });
+const card = page.locator('houseplan-card');
+const panel = card.locator('[data-hp="roof-properties"]');
+const windowSelector = '[data-hp="roof-window"]';
+const settled = () => page.evaluate(() => window.__hpTest.settled());
+const writesIdle = () => page.evaluate(() => window.__hpTest.waitForWrites());
+const storedSpace = () => page.evaluate(async () =>
+  (await window.__card.hass.callWS({ type: 'houseplan/config/get' })).config.spaces[0]);
+const mode = (next) => page.evaluate(value => window.__hpTest.setMode(value), next);
+const screenPoint = (x, y) => page.evaluate(([xCoord, yCoord]) => {
+  const svg = window.__card.renderRoot.querySelector('.plan-svg');
+  const point = new DOMPoint(xCoord, yCoord).matrixTransform(svg.getScreenCTM());
+  return { x: point.x, y: point.y };
+}, [x, y]);
+const clickPlan = async (x, y) => {
+  const point = await screenPoint(x, y);
+  await page.mouse.click(point.x, point.y);
+  await settled();
+};
+const field = async (name, value) => {
+  const input = panel.locator('#roof-' + name);
+  await input.fill(String(value));
+  await input.press('Enter');
+  await writesIdle();
+};
+const state = async () => (await storedSpace()).roof_windows?.[0];
+// Choose an exposed point on the pane. The room's settings gear can cover part of it.
+const panePoint = roof => {
+  const angle = roof.angle * Math.PI / 180;
+  return [
+    (roof.x + roof.width * .40 * Math.cos(angle)) * 1000,
+    (roof.y + roof.width * .40 * Math.sin(angle)) * 1000,
+  ];
+};
+
+try {
+  await prepareDesktopControls(page);
+  await page.evaluate(cfg => window.__hpTest.setServerConfig(cfg), fixture);
+  await page.evaluate(() => window.__hpTest.switchSpace('skylight-floor'));
+  const before = await storedSpace();
+  assert.equal(before.roof_windows, undefined);
+
+  await mode('plan');
+  await page.evaluate(() => window.__hpTest.setTool('opening'));
+  await card.locator('[data-group-item="skylight"]').click();
+  await panel.waitFor();
+  await clickPlan(170, 170);
+  assert.equal(await state(), undefined, 'a footprint crossing masonry is refused');
+  await clickPlan(465, 510);
+  await writesIdle();
+  const created = await state();
+  assert.equal(created.room_id, 'room');
+  assert.equal(created.light, false);
+  assert.equal(Math.round(created.width * 1200), 78);
+  assert.equal(Math.round(created.height * 1200), 118);
+  assert.equal(await card.locator('[data-hp="roof-resize"]').count(), 4);
+
+  await field('width', 105);
+  await field('height', 92);
+  await field('angle', 44);
+  const edited = await state();
+  assert.equal(Math.round(edited.width * 1200), 105);
+  assert.equal(Math.round(edited.height * 1200), 92);
+  assert.equal(edited.angle, 44);
+  await page.keyboard.press('Control+z');
+  await writesIdle();
+  assert.equal((await state()).angle, 0);
+  await page.keyboard.press('Control+Shift+z');
+  await writesIdle();
+  assert.deepEqual(await state(), edited);
+
+  const center = await screenPoint(...panePoint(edited));
+  const destination = await screenPoint(edited.x * 1000 + 40, edited.y * 1000 + 20);
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  await page.mouse.move(destination.x, destination.y, { steps: 6 });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await writesIdle();
+  assert.deepEqual(await state(), edited, 'Esc cancels the pointer draft without committing');
+
+  await mode('view');
+  await card.locator('.roof-glazing-layer ' + windowSelector).waitFor();
+  assert.equal(await card.locator('[data-hp="roof-resize"]').count(), 0);
+  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  await page.waitForFunction(() => window.__card._plan3dHost?.world.roofWindows.group.children.length === 1);
+  const roof = await page.evaluate(() => {
+    const mesh = window.__card._plan3dHost.world.roofWindows.group.children[0];
+    return {
+      count: mesh.children.length, height: mesh.position.y, angle: mesh.rotation.y,
+      pickThrough: mesh.children.every(child => child.userData.plan3dPick?.occludes === false),
+    };
+  });
+  assert.equal(roof.count, 3, 'native volume has glazing and two rails');
+  assert.ok(roof.pickThrough, 'roof glass and rails leave devices pickable');
+  assert.ok(roof.height > 0 && Math.abs(roof.angle + 44 * Math.PI / 180) < 1e-10);
+  assert.equal(await card.locator('.roof-glazing-layer ' + windowSelector).count(), 0);
+
+  await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
+    cfg.spaces[0].roof_windows[0].room_id = 'lost-room';
+    return cfg;
+  }));
+  await page.waitForFunction(() => window.__card._plan3dHost?.world.roofWindows.group.children.length === 0);
+  await mode('plan');
+  await card.locator(windowSelector + '[data-orphan="true"]').waitFor();
+  assert.equal((await state()).room_id, 'lost-room', 'an orphan remains recoverable in Plan');
+
+  await clickPlan(...panePoint(edited));
+  await panel.locator('.hp-prop-action.delete').click();
+  await writesIdle();
+  const final = await storedSpace();
+  assert.deepEqual(final.roof_windows, []);
+  assert.deepEqual(final.wall_segments, before.wall_segments);
+  assert.deepEqual(final.openings, before.openings);
+  await reportPageErrors(page);
+  console.log('Skylight placement, history, storage, 2D/3D and orphan recovery passed.');
+} finally {
+  await browser.close();
+}
