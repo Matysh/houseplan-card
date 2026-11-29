@@ -34,6 +34,10 @@ export function modelGlbFixture({ repetitions = 1, materials, rgba } = {}) {
     model.packets = repetitions;
   }
   if (materials?.[0]?.alphaMode === 'BLEND') model.packets = repetitions * (materials[0].doubleSided ? 2 : 1);
+  return fixtureGlb(json, raw, model, "asymmetric.glb");
+}
+
+function fixtureGlb(json, raw, model, name) {
   let text = JSON.stringify(json);
   text = text.padEnd(Math.ceil(text.length / 4) * 4, ' ');
   const encoded = Buffer.from(text);
@@ -43,7 +47,49 @@ export function modelGlbFixture({ repetitions = 1, materials, rgba } = {}) {
   out.writeUInt32LE(raw.length,20 + encoded.length); out.writeUInt32LE(0x004e4942,24 + encoded.length);
   raw.copy(out,28 + encoded.length);
   const asset_id = createHash('sha256').update(out).digest('hex');
-  const row = { asset_id, name: 'asymmetric.glb', mime: 'model/gltf-binary',
+  const row = { asset_id, name, mime: 'model/gltf-binary',
     url: '/api/houseplan/content/assets/_/' + asset_id + '.glb', bytes: out.length, model, used_by: [] };
   return { bytes: out, row };
+}
+
+
+/** Two slanted, double-sided triangles with useful alpha variation on either side of a wall. */
+export function blendGlbFixture() {
+  const position = new Float32Array([
+    0,0,0, 2,0,.3, 2,1.2,.3, 0,0,0, 2,1.2,.3, 0,1.2,0,
+  ]);
+  const texCoord = new Float32Array([0,0, 1,0, 1,1, 0,0, 1,1, 0,1]);
+  const color = new Uint8Array([255,255,255,115, 255,255,255,235, 255,255,255,235,
+    255,255,255,115, 255,255,255,235, 255,255,255,115]);
+  const image = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP4pSzw//dciTsMMAYAVGgJcSy9f1gAAAAASUVORK5CYII=',
+    'base64',
+  );
+  const blocks = [Buffer.from(position.buffer), Buffer.from(texCoord.buffer), Buffer.from(color), image];
+  let byteOffset = 0;
+  const bufferViews = blocks.map(block => {
+    const view = { buffer: 0, byteOffset, byteLength: block.length };
+    byteOffset += block.length;
+    return view;
+  });
+  const raw = Buffer.concat([...blocks, Buffer.alloc((4 - byteOffset % 4) % 4)]);
+  const model = { min: [0,0,0], max: [2,1.2,.3], triangles: 2, packets: 2, texels: 4 };
+  const json = {
+    asset: { version: '2.0' },
+    scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+    buffers: [{ byteLength: raw.length }], bufferViews,
+    accessors: [
+      { bufferView: 0, componentType: 5126, count: 6, type: 'VEC3', min: model.min, max: model.max },
+      { bufferView: 1, componentType: 5126, count: 6, type: 'VEC2' },
+      { bufferView: 2, componentType: 5121, count: 6, type: 'VEC4', normalized: true },
+    ],
+    images: [{ bufferView: 3, mimeType: 'image/png' }], textures: [{ sampler: 0, source: 0 }],
+    samplers: [{ minFilter: 9728, magFilter: 9728, wrapS: 33071, wrapT: 33071 }],
+    extensionsUsed: ['KHR_materials_unlit'],
+    materials: [{ alphaMode: 'BLEND', doubleSided: true,
+      extensions: { KHR_materials_unlit: {} },
+      pbrMetallicRoughness: { baseColorTexture: { index: 0, texCoord: 2 } } }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0, TEXCOORD_2: 1, COLOR_0: 2 }, material: 0 }] }],
+  };
+  return fixtureGlb(json, raw, model, 'blend.glb');
 }

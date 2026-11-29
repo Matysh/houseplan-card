@@ -5,10 +5,13 @@ import json from '@rollup/plugin-json';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import { enforcePinnedBrowser, requirePinnedBrowser } from '../scripts/browser-attestation.mjs';
 import { reportPageErrors, watchPage } from './serve.mjs';
+import { blendGlbFixture } from './helpers/model-glb-fixture.mjs';
 
 const bundle = await rollup({
   input: {
     engine: 'node_modules/three/build/three.module.js',
+    gltf: 'node_modules/three/examples/jsm/loaders/GLTFLoader.js',
+    assets: 'test-build/model-assets.js',
     viewport: 'test-build/plan-3d-viewport.js',
     world: 'test-build/plan-3d-world.js',
     openings: 'test-build/iso-openings.js',
@@ -42,7 +45,8 @@ try {
     await route.fulfill(javascript ? { contentType: 'text/javascript', body: javascript } : { status: 404 });
   });
   await page.goto('http://plan-3d.test/');
-  const evidence = await page.evaluate(async () => {
+  const { bytes, row } = blendGlbFixture();
+  const evidence = await page.evaluate(async ({ blendBytes, row }) => {
     const T = await import('http://plan-3d.test/engine.js');
     const { Plan3dViewport } = await import('http://plan-3d.test/viewport.js');
     const { Plan3dWorld } = await import('http://plan-3d.test/world.js');
@@ -476,6 +480,60 @@ try {
       return { rear, forward, step, composite, included, picked, coreTracked, stillActive,
         hadPhysicalPickSource: unchangedInput.some(mesh => mesh.userData.plan3dPick?.id === 'stair:stairs') };
     })();
+    const modelBlending = await (async () => {
+      const { GLTFLoader } = await import('http://plan-3d.test/gltf.js');
+      const { ownModelAsset } = await import('http://plan-3d.test/assets.js');
+      const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(blendBytes).buffer, '');
+      const model = { record: row, scene, size: [2, 1.2, .3], min: [0, 0, 0] };
+      const release = ownModelAsset(model);
+      const plan = new Plan3dWorld(document, .005);
+      const shape = { id: 'pane', kind: 'model3d', asset_id: row.asset_id,
+        x: -.4, y: -.1, w: .8, h: .2, height_cm: 54, elevation_cm: 6, angle: 90 };
+      const display = { color: '#3366ae', opacity: .43, wallFill: { c: '#175fce', a: .51 }, transparentWalls3d: true };
+      const wall = [[[-90, -2], [90, -2], [90, 2], [-90, 2]]];
+      const assetMap = new Map([[row.asset_id, model]]);
+      const camera = new T.OrthographicCamera(-85, 85, 85, -85, 1, 380);
+      const frame = (includeModel, walls) => {
+        plan.present({ ...input, physical: { ...input.physical, floor: [], walls, wallHeight: 58 },
+          lights: [], display, furniture: [], decorWidth: 100, decorHeight: 100,
+          modelShapes: includeModel ? [shape] : [], modelAssets: assetMap });
+        lit.present({ scene: plan.scene, camera }, true);
+      };
+      const choosePoints = () => {
+        const first = plan.labModels.group.children[0].getObjectByProperty('isMesh', true);
+        first.updateWorldMatrix(true, false);
+        return [.24, .76].map(u => new T.Vector3(2 * u, .64, .3 * u).applyMatrix4(first.matrixWorld));
+      };
+      const sample = points => points.map(point => {
+        const p = point.clone().project(camera);
+        return pixel(canvas, Math.round((p.x + 1) * 100), Math.round((1 - p.y) * 100));
+      });
+      const views = [];
+      try {
+        for (const direction of [1, -1]) {
+          camera.position.set(110 * direction, 32, 100 * direction);
+          camera.lookAt(0, 14, 0);
+          camera.updateMatrixWorld(true);
+          frame(true, []);
+          const points = choosePoints();
+          const bare = sample(points);
+          frame(false, [wall]);
+          const masonry = sample(points);
+          frame(true, [wall]);
+          const composited = sample(points);
+          const mesh = plan.transparency.mesh;
+          const source = plan.labModels.group.children[0].getObjectByProperty('isMesh', true);
+          views.push({ bare, masonry, composited, partitioned: !!mesh && source.layers.mask === 0,
+            shader: mesh?.material.includes(source.material), texture: source.material.map?.channel,
+            vertexAlpha: mesh?.geometry.getAttribute('color')?.itemSize,
+            shadowExcluded: source.userData.hpLightTransparent === true });
+        }
+        return views;
+      } finally {
+        plan.dispose();
+        release();
+      }
+    })();
     world.present({ ...input, lights: [], backdrop: { ...backdrop, url: 'data:image/png;base64,AAAA' } });
     const invalidBackdropReady = await world.ready();
     const marker = { id: 'thermometer', center: [50, 45], diameter: 36, height: 20, faces: [{
@@ -622,11 +680,11 @@ try {
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
     return { contexts, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, restoredLight, staticSize, backdropReady, backdropPixel,
-      invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, markerIcon, markerBody, markerHit, markerChanged, modelPriority, unshadowed, shadowed,
+      invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, modelPriority, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
       failures: cards.map(card => card.failures()), held, recoveringFailures };
-  }).catch(error => {
+  }, { blendBytes: [...bytes], row }).catch(error => {
     for (const message of [...new Set([...errors, ...warnings])].slice(0, 12)) console.error(message);
     throw error;
   });
@@ -650,11 +708,29 @@ try {
   assert.ok(evidence.stairWithoutBackdrop[1] > 50, 'the pale tread has visible fill');
   assert.ok(evidence.stairPixel[2] - evidence.stairWithoutBackdrop[2] > 65, 'the stair transmits what is behind its tread');
   assert.equal(evidence.stairHit, 'stair:stairs');
-  const { forward, rear, step, composite, picked, included, coreTracked, stillActive, hadPhysicalPickSource } = evidence.worldBlending;
   const over = (near, far) => {
     const n = near[3] / 255, f = far[3] / 255, a = n + f * (1 - n);
     return near.slice(0, 3).map((channel, i) => (channel * n + far[i] * f * (1 - n)) / a).concat(255 * a);
   };
+  const error = (actual, expected) => Math.hypot(...expected.map((value, channel) => actual[channel] - value));
+  for (const [angle, view] of evidence.modelBlending.entries()) {
+    assert.ok(view.partitioned && view.shader && view.shadowExcluded && view.texture === 2 && view.vertexAlpha === 4,
+      'native GLB is composited by the architecture pass: ' + JSON.stringify(view));
+    assert.ok(view.bare.every(pixel => pixel[0] > pixel[2] && pixel[3] > 40 && pixel[3] < 250),
+      'GLB texture and vertex alpha paint both samples before the wall: ' + JSON.stringify(view));
+    const [red, amber] = view.bare;
+    assert.ok(amber[1] - red[1] > 65 && amber[3] - red[3] > 20,
+      'both decoded texels and the vertex alpha gradient reach the canvas: ' + JSON.stringify(view));
+    for (let side = 0; side < 2; side++) {
+      const [model, wall, mixed] = [view.bare[side], view.masonry[side], view.composited[side]];
+      const near = side !== angle;
+      const expected = near ? over(model, wall) : over(wall, model);
+      const reversed = near ? over(wall, model) : over(model, wall);
+      assert.ok(wall[3] > 90 && error(mixed, expected) < 14 && error(mixed, expected) < error(mixed, reversed) / 2,
+        'a 180-degree turn reverses front/back blending for the same authored points: ' + JSON.stringify(view));
+    }
+  }
+  const { forward, rear, step, composite, picked, included, coreTracked, stillActive, hadPhysicalPickSource } = evidence.worldBlending;
   assert.ok([forward, rear, step].every(layer => layer[3] > 0 && layer[3] < 255),
     'all three independent depth samples must be translucent: ' + JSON.stringify(evidence.worldBlending));
   assert.ok(composite.every((channel, i) => Math.abs(channel - over(forward, over(step, rear))[i]) <= 5),
