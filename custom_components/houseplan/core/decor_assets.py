@@ -17,6 +17,7 @@ from collections.abc import Iterator as Iterator
 from dataclasses import dataclass as dataclass
 from pathlib import Path as Path
 from typing import Any as Any
+from typing import NoReturn
 from xml.parsers import expat as expat
 
 from .constants import CONTENT_URL as CONTENT_URL
@@ -205,7 +206,7 @@ def _reject_svg_declarations(data: bytes) -> None:
         nonlocal depth
         depth -= 1
 
-    def reject(*_args: Any) -> None:
+    def reject(*_args: Any) -> NoReturn:
         raise DecorAssetError(
             "invalid_image", "DTD, entities and processing instructions are forbidden",
         )

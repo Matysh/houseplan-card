@@ -13,6 +13,7 @@ import zipfile
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from .backup_archive import (
     _BLOB,
@@ -106,7 +107,7 @@ def build_archive(path: Path, document: dict, read_image, reserve=None) -> dict:
             logical = internal_reference(str(ref.target[ref.key])) if ref.kind == "plan" else None
             if ref.kind == "plan" and logical is None:
                 row["reason"] = "external"
-            elif ref.kind == "plan" and logical.kind not in {"plan", "asset_file"}:
+            elif logical is not None and logical.kind not in {"plan", "asset_file"}:
                 # A House-only transfer never collects device attachments.
                 row["reason"] = "invalid"
             else:
@@ -216,7 +217,7 @@ def read_archive(path: Path, check=None) -> HousePayload:
                     or not isinstance(manifest["images"], list) or not isinstance(manifest["blobs"], dict)):
                 raise fail()
             document_meta = _descriptor(manifest["document"], "document.json", MAX_EXPORT_BYTES)
-            workstation_repairs = {}
+            workstation_repairs: dict[str, Any] = {}
             document = parse_document(reader.checked("document.json", document_meta, MAX_EXPORT_BYTES),
                                       workstation_repairs=workstation_repairs)
             refs = {ref_key(ref.record()): ref for ref in image_refs(document["payload"]["config"])}

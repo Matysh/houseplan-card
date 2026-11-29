@@ -123,6 +123,7 @@ def publish(stage: FileStage) -> dict:
             os.link(stage.temporary, stage.destination)
             promoted = True
         if stage.metadata_temporary is not None:
+            assert stage.metadata is not None
             os.replace(stage.metadata_temporary, stage.metadata)
         return stage.result
     except BaseException:

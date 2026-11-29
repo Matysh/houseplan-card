@@ -13,6 +13,7 @@ from dataclasses import dataclass as dataclass
 from pathlib import Path as Path
 from typing import Any as Any
 from typing import Callable as Callable
+from typing import NoReturn
 from urllib.parse import parse_qsl as parse_qsl
 from urllib.parse import urlencode as urlencode
 from urllib.parse import urlsplit as urlsplit
@@ -205,7 +206,7 @@ def _check_plan_svg(raw: bytes) -> None:
     depth = elements = 0
     max_depth = current_policy().xml_depth
 
-    def reject(*_args: Any) -> None:
+    def reject(*_args: Any) -> NoReturn:
         raise fail()
 
     def doctype(_name: str, _system: str | None, _public: str | None, internal: int) -> None:
@@ -334,7 +335,7 @@ def build_archive(path: Path, document: dict[str, Any], root: Path,
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = (stat.S_IFREG | 0o600) << 16
             archive.writestr(info, raw, compresslevel=1)
-            if archive.fp.tell() > MAX_ARCHIVE_BYTES:
+            if archive.fp is None or archive.fp.tell() > MAX_ARCHIVE_BYTES:
                 raise fail("zip_limit")
             return _entry(raw, name)
 

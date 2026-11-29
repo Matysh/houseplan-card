@@ -19,7 +19,7 @@ async def execute(session: CommandSession, message: dict) -> dict:
         async with session.storage.transaction() as state:
             pair = await session.load(state)
             config = pair.config_data.get("config") or {}
-        used = {}
+        used: dict[str, list[str]] = {}
         for space in config.get("spaces") or []:
             name = plan_basename(space.get("plan_url"))
             if name:

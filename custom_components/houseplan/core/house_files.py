@@ -15,6 +15,7 @@ import shutil
 import stat
 import zipfile
 from pathlib import Path
+from typing import Any
 
 from .backup_archive import _BLOB, digest, image_refs, json_bytes, ref_key, safe_read
 from .backup_files import check_quotas, directory_fd, publish_file, rollback_files
@@ -193,7 +194,9 @@ def prepare_files(root: Path, session: str, payload, *, protected_plans=frozense
     archive_path = _check_archive(folder, payload.archive_sha256, check)
     document = missing_projection(payload)
     refs = {ref_key(ref.record()): ref for ref in image_refs(document["payload"]["config"])}
-    files, destinations, plans = [], {}, {}
+    files: list[dict[str, Any]] = []
+    destinations: dict[tuple[str, str], str] = {}
+    plans: dict[tuple[str, int], list[str]] = {}
     plan_root = root / PLANS_DIR
     if plan_root.exists():
         # The catalog is already physically capped; no recursive/attachment scan.
