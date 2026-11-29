@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30843,
+  "revision": 30844,
   "nextTicket": 816,
   "nextFence": 816,
   "tasks": {
@@ -6384,18 +6384,12 @@
   "ownerDecisions": {},
   "specReviews": {
     "934": {
-      "requestId": "spec:934:80f2ecd9db37964d9303f07e5b50bd7a2c471514548cb673aff5cece1196582c",
-      "contextDigest": "80f2ecd9db37964d9303f07e5b50bd7a2c471514548cb673aff5cece1196582c",
+      "requestId": "spec:934:7631e3e1404b8fe18fa505ebfcc6653e82f64cd7b0e071f2625e4f9a5b5431c5",
+      "contextDigest": "7631e3e1404b8fe18fa505ebfcc6653e82f64cd7b0e071f2625e4f9a5b5431c5",
       "base": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1795989480461,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46314600424",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1795989622002
     },
     "1001": {
       "requestId": "spec:1001:68bedbc4097b585e5c52ff961427cdbde983651d53da060baef0d35ec4237b7a",
@@ -7158,6 +7152,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:934:spec:934:7631e3e1404b8fe18fa505ebfcc6653e82f64cd7b0e071f2625e4f9a5b5431c5": {
+      "issue": 934,
+      "kind": "spec",
+      "requestId": "spec:934:7631e3e1404b8fe18fa505ebfcc6653e82f64cd7b0e071f2625e4f9a5b5431c5",
+      "materialSha": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
+      "expectedBase": "d261b33ab027344f85f5130b2cdc56d2dbecf629",
+      "patchId": "7631e3e1404b8fe18fa505ebfcc6653e82f64cd7b0e071f2625e4f9a5b5431c5",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-11-29T22:00:22.002Z"
+      }
     }
   },
   "waiting": [],
@@ -7271,6 +7278,10 @@
       "digest": "db0ab0cb4484b938a32dde6d5b717c477663cfd48656599c3db0b9adcdc479ab",
       "issue": 934
     },
+    "spec:934:r2-product:round-2:20261130:spec-request": {
+      "digest": "0939cad13bcaa7e4311545cf2fbcdc3206aef50c1a7dde19faac110dd2a1af12",
+      "issue": 934
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7345,6 +7356,22 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "spec:934:r2-product:round-2:20261130:spec-request:spec-resubmitted:934": {
+      "digest": "0939cad13bcaa7e4311545cf2fbcdc3206aef50c1a7dde19faac110dd2a1af12",
+      "issue": 934,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 934,
+        "at": 1795989622002,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:934:7631e3e1404b8fe18fa505ebfcc6653e82f64cd7b0e071f2625e4f9a5b5431c5",
+        "reviewChanges": "Владелец поручил перенести весь зафиксированный UI Lab R2 и уточнил, что в актуальном продукте есть 2D и WebGL 3D. Совмещаем R2 с текущими правилами прав записи, истории геометрии, миграции и архива. Прототип R2 — источник визуального замысла и жестов. Серверный контракт и работа с осиротевшими окнами проверяются на продуктовой реализации.\n\n### Исправления по предыдущему ревью\n\nШтатная копия создаётся без комнат и без мансардных окон. Архив с комнатами сохраняет связи с перенумерацией, а корректная запись без хозяина остаётся с предупреждением. В 3D стекло и планки исключены из маски выбора, AC4 проверяет нажатие под ними. Описали состояния связи при изменении геометрии и единицы масштаба.\n\n---",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
