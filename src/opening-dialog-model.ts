@@ -6,6 +6,8 @@ export interface OpeningDialogDraft {
   id?: string;
   type: OpeningCfg['type'];
   lengthCm: number;
+  height_cm?: number;
+  sill_height_cm?: number;
   lengthTouched?: boolean;
   contact: string;
   lock: string;

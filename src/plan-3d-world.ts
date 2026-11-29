@@ -1,3 +1,5 @@
+import { RoofWindowWorld } from './roof-window-world';
+import {LabModelWorld} from './lab-models';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera } from 'three';
@@ -7,6 +9,8 @@ import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
 import type { IsoWallBaseEntry } from './floor-geometry-frame';
 import { colorLuma, isoOpeningMaterialVars, isoWallMaterial, parseCssColor } from './iso-materials';
 import { FURNITURE_HEIGHT_SCALE, furnitureParts, furniturePlanPoint, furnitureVolumeFaces } from './iso-lab-furniture';
+import { furnitureVerticalSize } from './furniture-height';
+import { GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 import { workstationParts } from './iso-lab-workstation';
 import { isoDisplayWallHeight, type PlanPoint, type ViewRect } from './iso-projection';
 import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
@@ -24,7 +28,7 @@ import { PAINT_BARRIER_MAX_MS } from './visual-continuity';
 import { floorDetailSvg, floorOutsideDetail, plan3dFloorDetail, FLOOR_DETAIL_DELAY_MS, type FloorDetail } from './plan-3d-floor-detail';
 
 type Polygon = readonly (readonly PlanPoint[])[];
-type Paint = Readonly<{ color: string; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean }>;
+type Paint = Readonly<{ color: string; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean; glass?: boolean }>;
 type Face = readonly (readonly Plan3dVertex[])[];
 type DrawObject = Mesh | LineSegments;
 
@@ -83,7 +87,7 @@ export interface Plan3dRoomHover {
   accent: string;
 }
 
-export type Plan3dContactShadow = readonly [x: number, y: number, w: number, h: number, alpha: number];
+export type Plan3dContactShadow = readonly [x: number, y: number, w: number, h: number, alpha: number, angle?: number];
 
 export interface Plan3dOutline {
   height?: number;
@@ -108,6 +112,8 @@ export interface Plan3dWorldInput {
   panels: readonly IsoOpeningPanel[];
   rooms: readonly Plan3dRoom[];
   furniture: readonly Plan3dFurniture[];
+  labModels?: any[];
+  roofWindows?: import('./roof-window-geometry').RoofWindow[];
   stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string }[];
   ribbons?: readonly Plan3dLedRibbon[];
   cellCm: number;
@@ -138,10 +144,10 @@ function openingPaint(surface: IsoOpeningSurface, palette: Record<string, string
     case 'matte-leaf': return paint('leaf', '#f1f2ef');
     case 'light-frame': return paint(surface.kind.startsWith('window-') ? 'window-frame' : 'frame', '#c2cfd2');
     case 'light-sill': return paint('sill-side', '#e6e8e3');
-    case 'glass-side': return paint('glass', '#b5d9e8', .48);
+    case 'glass-side': return { ...paint('glass', '#b5d9e8', .48), glass: true };
     case 'glass-over-fabric': return paint('glass', '#cde4ee', .16);
-    case 'glass-top': return paint('sill-top', '#e3f2fa', .96);
-    case 'light-window': return paint('glass', '#c9e4f3', .68);
+    case 'glass-top': return { ...paint('sill-top', '#e3f2fa', .96), glass: true };
+    case 'light-window': return { ...paint('glass', '#c9e4f3', .68), glass: true };
     case 'blind-fabric': return paint('fabric', '#c8bdb0');
     case 'blind-hem': return paint('hem', '#958b7e');
     case 'hardware': return paint('hardware', '#657078');
@@ -284,6 +290,8 @@ export class Plan3dWorld {
   private contactKey: readonly unknown[] = [];
   private readonly openings = new Group();
   private readonly furniture = new Group();
+  private labModels:LabModelWorld;
+  private roofWindows = new RoofWindowWorld();
   private readonly stairs = new Group();
   private readonly ribbons = new Group();
   private readonly markerGlass = new Group();
@@ -327,10 +335,12 @@ export class Plan3dWorld {
 
   constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void) {
     this.light = new Plan3dLightField(document, normalOffset);
+    this.labModels=new LabModelWorld(changed, params => this.light.material(params));this.scene.add(this.labModels.group);this.scene.add(this.roofWindows.group);
     this.markers = new Plan3dMarkerLayer(document);
     this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.furniture, this.stairs, this.rooms, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+      this.light.shadows.prepare(_renderer);
       this.syncTransparency();
       this.transparency.prepare(camera);
     };
@@ -357,17 +367,18 @@ export class Plan3dWorld {
         const angle = face.angle ?? 0, c = Math.cos(angle), s = Math.sin(angle);
         const dx = (face.left + face.right) * diameter / 2, dy = (face.top + face.bottom) * diameter / 2;
         dots.push([center[0] + c * dx - s * dy, center[1] + s * dx + c * dy,
-          (face.right - face.left + .42) * diameter, (face.bottom - face.top + .42) * diameter, .28]);
+          (face.right - face.left + .42) * diameter, (face.bottom - face.top + .42) * diameter, .28, angle]);
       }
     }
     const { x, y, w, h } = box;
-    const key = [floor, x, y, w, h, ...dots.flat()];
+    const modelShadows=this.labModels.shadows;
+    const key = [floor, x, y, w, h, this.labModels.shadowKey, ...dots.flat()];
     if (same(key, this.contactKey)) return;
     this.contactKey = key;
     this.replace(this.contacts, []);
     this.contactTexture?.dispose();
     this.contactTexture = undefined;
-    if (!dots.length || !(w > 0 && h > 0 && Number.isFinite(w + h))) return;
+    if ((!dots.length&&!modelShadows.length) || !(w > 0 && h > 0 && Number.isFinite(w + h))) return;
     const density = Math.min(2, 1024 / Math.max(w, h));
     const canvas = this.document.createElement('canvas');
     canvas.width = Math.ceil(w * density);
@@ -381,25 +392,60 @@ export class Plan3dWorld {
     }
     context.setTransform(canvas.width / w, 0, 0, canvas.height / h, -x * canvas.width / w, -y * canvas.height / h);
     context.clip(clip, 'evenodd');
-    for (const [px, py, width, height, opacity] of dots) {
-      if (!(width > 0 && height > 0 && opacity > 0) || !Number.isFinite(px + py + width + height + opacity)) continue;
-      context.save();
-      context.translate(px, py);
-      context.scale(width / 2, height / 2);
-      const brush = context.createRadialGradient(0, 0, 0, 0, 0, 1);
-      brush.addColorStop(0, `rgba(28,32,38,${opacity})`);
-      brush.addColorStop(.43, `rgba(28,32,38,${opacity * .83})`);
-      brush.addColorStop(.71, `rgba(28,32,38,${opacity * .33})`);
-      brush.addColorStop(1, 'rgba(28,32,38,0)');
-      context.fillStyle = brush;
-      context.fillRect(-1, -1, 2, 2);
+    for(const sh of modelShadows){
+      context.save();context.translate(sh.x,sh.y);context.rotate(sh.angle);
+      const paint=(mask:HTMLCanvasElement,blurCm:number,alpha:number)=>{
+        context.filter=`blur(${Math.max(.75,blurCm*sh.unit*density)}px)`;context.globalAlpha=alpha;
+        context.drawImage(mask,-sh.w/2,-sh.h/2,sh.w,sh.h);
+      };
+      // Same floor/depth stratum as device and room-label shadows. There is
+      // no screen-space displacement, so panning/turning cannot detach it.
+      const lift=Math.min(1,sh.elevation/15);
+      paint(sh.mask,4+Math.min(sh.elevation,240)*.055,.14+.12*lift);
+      if(lift<1)paint(sh.contact,1.8+sh.elevation*.12,.42*(1-lift));
       context.restore();
     }
+    // Overlapping casters share one soft silhouette, rather than repeatedly
+    // darkening the same floor pixel. Raster work is bounded by each brush
+    // and runs only when world positions change, never on zoom or rotation.
+    const mask = this.document.createElement('canvas');
+    mask.width = canvas.width; mask.height = canvas.height;
+    const maskContext = mask.getContext('2d')!;
+    const pixels = maskContext.createImageData(mask.width, mask.height);
+    const sx = mask.width / w, sy = mask.height / h;
+    for (const [px, py, width, height, opacity, angle = 0] of dots) {
+      if (!(width > 0 && height > 0 && opacity > 0) || !Number.isFinite(px + py + width + height + opacity)) continue;
+      const c = Math.cos(angle), s = Math.sin(angle), rx = width / 2, ry = height / 2;
+      const ex = Math.hypot(rx * c, ry * s), ey = Math.hypot(rx * s, ry * c);
+      const left = Math.max(0, Math.floor((px - ex - x) * sx));
+      const right = Math.min(mask.width, Math.ceil((px + ex - x) * sx));
+      const top = Math.max(0, Math.floor((py - ey - y) * sy));
+      const bottom = Math.min(mask.height, Math.ceil((py + ey - y) * sy));
+      for (let iy = top; iy < bottom; iy++) for (let ix = left; ix < right; ix++) {
+        const dx = x + (ix + .5) / sx - px, dy = y + (iy + .5) / sy - py;
+        const r = Math.hypot((c * dx + s * dy) / rx, (-s * dx + c * dy) / ry);
+        if (r >= 1) continue;
+        const strength = r < .43 ? 1 - r / .43 * .17
+          : r < .71 ? .83 - (r - .43) / .28 * .5 : (1 - r) / .29 * .33;
+        const at = (iy * mask.width + ix) * 4;
+        pixels.data[at] = 28; pixels.data[at + 1] = 32; pixels.data[at + 2] = 38;
+        pixels.data[at + 3] = Math.max(pixels.data[at + 3], Math.round(strength * opacity * 255));
+      }
+    }
+    maskContext.putImageData(pixels, 0, 0);
+    context.save(); context.resetTransform(); context.drawImage(mask, 0, 0); context.restore();
     this.contactTexture = new CanvasTexture(canvas);
     this.contactTexture.colorSpace = SRGBColorSpace;
-    const geometry = new PlaneGeometry(w, h);
-    geometry.rotateX(-Math.PI / 2);
-    geometry.translate(x + w / 2, 0, y + h / 2);
+    // Reuse the floor's exact triangles, rather than a large coplanar quad
+    // whose interpolated depth can fight the floor at close zoom.
+    const geometry = planFaceMesh(polygons(floor).map(polygon => horizontal(polygon, 0)));
+    const positions = geometry.getAttribute('position');
+    const uv = new Float32Array(positions.count * 2);
+    for (let i = 0; i < positions.count; i++) {
+      uv[i * 2] = (positions.getX(i) - x) / w;
+      uv[i * 2 + 1] = 1 - (positions.getZ(i) - y) / h;
+    }
+    geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
     const mesh = new Mesh(geometry, new MeshBasicMaterial({ map: this.contactTexture, transparent: true, depthWrite: false,
       polygonOffset: true, polygonOffsetUnits: -4, polygonOffsetFactor: -4, toneMapped: false }));
     mesh.renderOrder = -.5;
@@ -458,7 +504,7 @@ export class Plan3dWorld {
     const options = { color: paint.color, opacity: paint.opacity, transparent: paint.opacity < 1,
       depthWrite: paint.opacity >= 1, side: paint.front ? FrontSide : DoubleSide,
       forceSinglePass: true, toneMapped: false, visible: paint.opacity > 0 };
-    const material = paint.lit ? this.light.material(options, paint.shadeSides, paint.floorPaint) : new MeshBasicMaterial(options);
+    const material = paint.lit ? this.light.material(options, paint.shadeSides, paint.floorPaint, paint.glass) : new MeshBasicMaterial(options);
     if (material.transparent) material.userData.plan3dSurfaceKey = JSON.stringify(paint);
     return material;
   }
@@ -498,7 +544,12 @@ export class Plan3dWorld {
       // A glass or fabric face has its own sortable location. Batching all
       // translucent panes under one material loses their relative order.
       if (paint.opacity < 1) {
-        if (paint.opacity > 0) translucent.push(this.mesh(planFaceMesh([face]), [paint]));
+        if (paint.opacity > 0) {
+          const mesh=this.mesh(planFaceMesh([face]), [paint]);
+          mesh.userData.hpLightTransparent = surface.material === 'glass-side' || surface.material === 'glass-top'
+            || surface.material === 'glass-over-fabric' || surface.material === 'light-window';
+          translucent.push(mesh);
+        }
         continue;
       }
       const key = JSON.stringify(paint);
@@ -576,16 +627,20 @@ export class Plan3dWorld {
     if (!base) return [];
     const parts = shape.workstation ? workstationParts(shape, base, furnitureParts('computer') ?? []) : base;
     const heightScale = FURNITURE_HEIGHT_SCALE * visualScale;
+    const size = furnitureVerticalSize(shape);
+    const unit = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * visualScale;
+    const verticalScale = shape.height_cm == null ? heightScale : size.height * unit / (size.top - size.bottom);
+    const bottom = shape.elevation_cm == null ? size.elevation * unit + liftCm * heightScale : size.elevation * unit;
     const mirrored = Boolean(shape.flip_h) !== Boolean(shape.flip_v);
     const pigment = new Color(color);
     const top = colorString(new Color('#f7fbfc').lerp(pigment, .12));
     const side = colorString(new Color('#e4edf0').lerp(pigment, .16));
     const map = ([x, y, z]: Plan3dVertex): Plan3dVertex => {
       const [tx, ty] = furniturePlanPoint(shape, [x, y], width, depth);
-      return [tx, ty, (z + liftCm) * heightScale];
+      return [tx, ty, (z - size.bottom) * verticalScale + bottom];
     };
     return parts.flatMap(part => {
-      const faces = furnitureVolumeFaces(part, shape.w * width, shape.h * depth, heightScale);
+      const faces = furnitureVolumeFaces(part, shape.w * width, shape.h * depth, verticalScale);
       const split = (cap: boolean) => faces.filter(face => face.cap === cap).map(face =>
         face.loops.map(loop => mirrored ? loop.map(map).reverse() : loop.map(map)));
       // Treat the recipes as closed volumes, as the 2.5D visible-face pass
@@ -994,6 +1049,8 @@ export class Plan3dWorld {
 
   present(input: Plan3dWorldInput): void {
     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
+    this.labModels.present(input.labModels??[],decorWidth,decorHeight,cellCm);
+    this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
     const paper = contrastColors?.paper ?? input.paper;
     this.light.set(input.lights, physical.openings);
     this.updateBackdrop(input.backdrop);
@@ -1001,7 +1058,7 @@ export class Plan3dWorld {
     this.updateWallBase(input.wallBase, display, cellCm);
     this.updateRooms(contrastColors ? [] : input.rooms);
     this.updateStairs(input.stairs ?? []);
-    this.updateRibbons(input.ribbons ?? [], gridVisualUnits(isoDisplayWallHeight(), cellCm));
+    this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
     const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,
       opacity: display.transparentWalls3d ? display.opacity : 1 };
@@ -1020,7 +1077,7 @@ export class Plan3dWorld {
       display.openingAccent3d?.c, display.openingAccent3d?.a];
     const structureKey = [physical, paper, !!contrastColors, ...styleKey];
     if (!same(this.structureKey, structureKey)) {
-      const wallHeight = gridVisualUnits(isoDisplayWallHeight(), cellCm);
+      const wallHeight = (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm));
       const base = polygons(physical.floor);
       this.groundShadow(base, visualScale);
       const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true };
@@ -1037,6 +1094,8 @@ export class Plan3dWorld {
         ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }),
         ...this.openingMeshes(surfaces, palette, top, side),
       ];
+      // The floor receives light; it cannot occlude an above-floor source.
+      meshes[0].userData.hpLightTransparent = true;
       this.replace(this.structure, meshes);
       const edges = wallInk(shell, top, side);
       if (contrastColors) for (const edge of edges) {
@@ -1061,6 +1120,7 @@ export class Plan3dWorld {
       this.replace(this.furniture, furniture.flatMap(item => this.furnitureMeshes(item, decorWidth, decorHeight, visualScale)));
       this.furnitureKey = furnitureKey;
     }
+    this.light.shadows.setGeometry([this.structure,this.openings,this.furniture,this.stairs,this.labModels.group]);
     const enabled = display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
       && Array.isArray(physical.walls) && physical.walls.length > 0 && this.furniture.children.length > 0;
     if (enabled !== this.transparencyEnabled) {

@@ -44,6 +44,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalM
     hideDecor: disp.hideDecor, hideOpenings: disp.hideOpenings, roomColor: disp.color, roomOpacity: disp.opacity,
     nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d,
     openingAccent3d: disp.openingAccent3d,
+    wallSectionHeight: sp.settings?.wall_section_height_cm as number | undefined,
     fillMode: disp.fill === 'none' ? 'custom' : disp.fill,
     customFill: disp.fill === 'none' ? { ...(storedCustom || DEFAULT_CUSTOM_FILL), a: 0 } : storedCustom,
     glowEnabled: disp.glow, bgColor: disp.bgColor,
@@ -64,6 +65,7 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
   const appearance = spaceDraftAppearanceOf(d,{settings:previous},general);
   const settings: Record<string, unknown> & SignalSpaceSettings & { show_device_battery_mode?: unknown } = {
     ...previous,
+    wall_section_height_cm: d.wallSectionHeight,
     show_borders: d.showBorders,
     show_names: d.showNames,
     hide_decor: d.hideDecor || undefined, hide_openings: !d.showBorders || undefined,

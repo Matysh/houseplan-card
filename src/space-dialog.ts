@@ -39,6 +39,7 @@ export interface SpaceDialogState {
   nameColor: FillColorEntry;
   wallFill: FillColorEntry;
   transparentWalls3d: boolean;
+  wallSectionHeight?: number;
   openingAccent3d?: FillColorEntry;
   bgColor: string | null;
   bgMode: 'static' | 'daynight' | null;

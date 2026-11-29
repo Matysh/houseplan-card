@@ -353,6 +353,11 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
       onChange:v => set(port,{...d,zeroWallStyle:v})})}),
           color('border'),
           color('wall-fill'),
+          field({label:'Высота среза стен',hint:'3D · Высота от пола. Часть проёмов выше среза не отображается.',
+            control:html`<div class="colorrow"><input class="hpf-input" data-field="wall-section-height" type="number"
+              min="1" max="600" step="1" placeholder="140" .value=${d.wallSectionHeight == null ? '' : String(d.wallSectionHeight)}
+              @input=${(e:Event)=>{const raw=(e.target as HTMLInputElement).value; const n=Number(raw);
+                if(!raw || Number.isFinite(n)&&n>=1&&n<=600) set(port,{...d,wallSectionHeight:raw?n:undefined});}} /><span>см</span></div>`}),
           toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
             caption:st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
             onChange:v => set(port,{...d,transparentWalls3d:v})}),

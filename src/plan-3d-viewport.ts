@@ -175,11 +175,14 @@ class Plan3dOutput {
         || (policy?.occludes ?? (!source.transparent || source.opacity >= 1)));
       const texture = !policy?.geometryOnly && source instanceof MeshBasicMaterial ? source.map : null;
       const alphaTest = texture ? Math.max(.05, source.alphaTest) : source.alphaTest;
-      const key = [number, visible, source.side, texture?.id, alphaTest].join('/');
+      const key = [number, visible, source.side, texture?.id, alphaTest,
+        source.polygonOffset, source.polygonOffsetFactor, source.polygonOffsetUnits].join('/');
       let material = materials.get(key);
       if (material) return material;
       const color = new Color().setRGB((number & 255) / 255, ((number >> 8) & 255) / 255, ((number >> 16) & 255) / 255);
-      material = new MeshBasicMaterial({ color, visible, side: source.side, map: texture, alphaTest, toneMapped: false });
+      material = new MeshBasicMaterial({ color, visible, side: source.side, map: texture, alphaTest, toneMapped: false,
+        polygonOffset: source.polygonOffset, polygonOffsetFactor: source.polygonOffsetFactor,
+        polygonOffsetUnits: source.polygonOffsetUnits });
       if (texture) {
         // Preserve cutout coverage, but keep the identifier independent of
         // the tint and artwork painted over the marker's geometry.

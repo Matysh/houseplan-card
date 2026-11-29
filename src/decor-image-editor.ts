@@ -19,7 +19,8 @@ import { CANVAS_LIMIT, NORM_W, clampCanvasN } from './space-geometry';
 import type { DecorShape } from './editors/decor/types';
 import { decorCmToUnits } from './editors/decor/geometry';
 import { ensureSettingsDialogStyles } from './editors/settings-styles';
-import { toggleRow } from './editors/form-kit';
+import { toggleRow, helpLabel } from './editors/form-kit';
+import { furnitureVerticalSize } from './furniture-height';
 
 interface DecorImageEditorHooks<Snapshot> {
   decorSnap: (raw: number[], pointerType?: string) => number[];
@@ -56,14 +57,15 @@ export class DecorImageEditor<Snapshot> {
     const sp = this.host._curSpaceCfg;
     if (!asset || !sp) return;
     const at = this.hooks.decorSnap(raw, pointerType);
-    const size = initialDecorImageCm(asset.width, asset.height);
+    const size = (asset as any).__size ?? initialDecorImageCm(asset.width, asset.height);
     const w = decorCmToUnits(size.w, this.host._cellCm, this.host._gridPitch) / NORM_W;
     const h = decorCmToUnits(size.h, this.host._cellCm, this.host._gridPitch)
       / this.host._decorH;
     const id = 'di' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const before = this.hooks.geometrySnapshot();
     sp.decor = [...this.host._decorList, {
-      id, kind: 'image', asset_id: asset.asset_id,
+      id, kind: (asset as any).__labModel ? 'rect' : 'image', asset_id: asset.asset_id,
+      ...((asset as any).__labModel ? {labModel:{...(asset as any).__labModel},color:'#03a9f4',width_cm:.5,fill:false} : {}),
       x: clampCanvasN(at[0] / NORM_W - w / 2),
       y: clampCanvasN(at[1] / this.host._decorH - h / 2),
       w, h, opacity: 1,
@@ -85,7 +87,7 @@ export class DecorImageEditor<Snapshot> {
       return nothing;
     }
     const at = this.hooks.decorSnap(input.raw, 'mouse');
-    const cm = initialDecorImageCm(asset.width, asset.height);
+    const cm = (asset as any).__size ?? initialDecorImageCm(asset.width, asset.height);
     const w = decorCmToUnits(cm.w, this.host._cellCm, this.host._gridPitch) / NORM_W;
     const h = decorCmToUnits(cm.h, this.host._cellCm, this.host._gridPitch)
       / this.host._decorH;
@@ -244,6 +246,7 @@ export class DecorImageEditor<Snapshot> {
 
   public renderImagePalette(): TemplateResult {
     const armed = this.host._decorImagePalette;
+    if((armed as any)?.__labModel) return html`<div style="padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap"><strong>${armed!.name}</strong><p style="margin:0;font-size:12px;color:var(--secondary-text-color)">Клик — разместить. Перетаскивание — двигать план. Esc — отменить.</p></div>`;
     return html`<div class="furnpalette imagepalette" role="dialog"
       aria-label=${this.host._t('decor.image_title')}
       @pointerdown=${(event: Event) => event.stopPropagation()}>
@@ -427,6 +430,8 @@ export class DecorImageEditor<Snapshot> {
   public renderShapeDialog(): TemplateResult {
     const dialog = this.host._decorShapeDialog!;
     const kit = dialog.kind === 'furniture';
+    const furniture = this.host._decorList.find(item => item.id === dialog.id);
+    const vertical = furniture?.kind === 'furniture' ? furnitureVerticalSize({ ...furniture, symbol: dialog.symbol ?? furniture.symbol }) : null;
     ensureSettingsDialogStyles(this.host);
     const inputClass = 'namein hpf-input';
     const canFill = dialog.kind === 'rect' || dialog.kind === 'ellipse';
@@ -579,6 +584,16 @@ export class DecorImageEditor<Snapshot> {
             @input=${(event: Event) => (this.host._decorShapeDialog = {
               ...dialog, angle: (event.target as HTMLInputElement).value,
             })} />
+          ${vertical ? html`<div class="hpf-section-title">3D</div>
+            ${([['furnitureHeightCm', 'Высота', vertical.height, .1, 'Физическая высота мебели. Изменение не поднимает нижнюю грань.'],
+              ['furnitureElevationCm', 'Высота над полом', vertical.elevation, 0, 'Расстояние от пола до нижней грани мебели. 0 — мебель стоит на полу.']] as const).map(([key, label, fallback, min, hint]) => html`
+              <label for=${`decor-${key}`}>${helpLabel(label, html`<hp-help instant .ariaLabel=${label} .text=${hint}></hp-help>`)}</label>
+              <div class="colorrow"><input id=${`decor-${key}`} class=${inputClass} type="number" min=${min} max="10000" step="any"
+                .value=${String(dialog[key] ?? Number(fallback.toFixed(3)))} @input=${(event: Event) => {
+                  const raw = (event.target as HTMLInputElement).value, value = Number(raw);
+                  if (raw && Number.isFinite(value) && value >= min && value <= 10000) this.host._decorShapeDialog = { ...dialog, [key]: value };
+                }}/><span>см</span></div>`)}
+            <p class="rhint">Высота и подъём влияют только на 3D. Размеры на плане не меняются.</p>` : nothing}
           ${canFill ? html`<label class="dfill"><input data-hp="field" data-field="decor-fill" type="checkbox" .checked=${!!dialog.fill}
             @change=${(event: Event) => (this.host._decorShapeDialog = {
               ...dialog, fill: (event.target as HTMLInputElement).checked,

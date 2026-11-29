@@ -1593,4 +1593,31 @@ export const planStyles = css`
        cursor: pointer on a link, the stage's otherwise. */
     .hp-stair.input-enabled:not(.hp-stair-view) .hp-stair-hit { cursor: move; }
     .alignmsg { margin: 0 0 8px; font-size: 13px; line-height: 1.45; }
+    .roof-glazing-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+    }
+    .roof-glazing {
+      position: absolute;
+      pointer-events: none;
+    }
+    .roof-glazing-pane {
+      position: absolute;
+      inset: 0;
+      background: rgb(88 169 214 / 18%);
+      backdrop-filter: blur(1.1px);
+      -webkit-backdrop-filter: blur(1.1px);
+    }
+    .roof-glazing-rail {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: var(--hp-roof-rail);
+      background: var(--hp-roof-ink);
+      transform: translateY(-50%);
+    }
+    .roof-glazing-rail-top { top: 0; }
+    .roof-glazing-rail-bottom { top: 100%; }
 `;

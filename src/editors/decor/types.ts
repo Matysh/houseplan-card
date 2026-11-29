@@ -10,6 +10,7 @@ export type DecorBoxKind = (typeof DECOR_BOX_KINDS)[number];
 export type DecorKind = 'line' | 'text' | DecorBoxKind;
 
 export interface DecorBase {
+  labModel?: {asset:string;name:string;height_cm:number;elevation_cm:number};
   id: string;
   kind: DecorKind;
   color?: string;
@@ -72,6 +73,9 @@ export interface DecorText extends DecorBase {
 export interface DecorFurniture extends DecorBoxBase {
   kind: 'furniture';
   symbol: string;
+  /** Physical 3D dimensions; absent values preserve the library volume. */
+  height_cm?: number;
+  elevation_cm?: number;
   /** Mounted equipment is derived from its desk; the tower keeps its own box. */
   workstation?: 'mounted' | 'tower';
   /** Same-space computer/tower owned by this mounted desk. */

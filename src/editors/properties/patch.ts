@@ -75,7 +75,8 @@ export function patchPropertiesTarget(
   if (target.kind === 'opening') {
     const opening = target.value;
     let patch = opening;
-    if (field === 'flip_v' && typeof value === 'boolean' && windowOpeningFeatures(opening)) {
+    if ((field==='height_cm'||field==='sill_height_cm') && finite(value)) patch={...opening,[field]:value};
+    else if (field === 'flip_v' && typeof value === 'boolean' && windowOpeningFeatures(opening)) {
       patch = structuredClone(opening);
       windowOpeningFeatures(patch)!.side = value ? 'positive' : 'negative';
     } else if ((field === 'flip_h' || field === 'flip_v') && typeof value === 'boolean' && opening.type !== 'passage'
@@ -113,7 +114,13 @@ export function patchPropertiesTarget(
   }
   const shape = target.value;
   let patch: DecorShape = shape;
-  if (finite(value) && geometries.has(field)) {
+  if (shape.kind === 'furniture' && finite(value) && (field === 'furniture_height' || field === 'furniture_elevation')) {
+    if (value < (field === 'furniture_height' ? .1 : 0) || value > 10000) return false;
+    patch = { ...shape, [field === 'furniture_height' ? 'height_cm' : 'elevation_cm']: value };
+    if (field === 'furniture_elevation') delete patch.tv_cabinet_id;
+  } else if(shape.labModel && finite(value) && (field==='model_height'||field==='model_elevation')) {
+    patch={...shape,labModel:{...shape.labModel,[field==='model_height'?'height_cm':'elevation_cm']:value}};
+  } else if (finite(value) && geometries.has(field)) {
     const changed = patchDecorProperties(shape, field as GeometryField, value, cellCm, context.ratio);
     if (!changed) return false; patch = changed;
   } else if (field === 'stroke' && shape.kind !== 'image' && propertiesColor(value)) patch = { ...shape, color: value.color, opacity: value.opacity };

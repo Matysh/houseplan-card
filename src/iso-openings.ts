@@ -17,6 +17,7 @@ export interface IsoOpeningFace {
 }
 
 export interface IsoOpeningInput {
+  height_cm?: number; sill_height_cm?: number;
   id: string;
   sourceIndex: number;
   type: IsoOpeningType;
@@ -143,6 +144,8 @@ export interface IsoOpeningBasis {
   wallHeight: number;
   /** Clear head height for door/passages; kept in the immutable physical basis. */
   apertureTop: number;
+  hiddenByCut?: boolean;
+  actualTop?: number;
   leafThickness: number;
   frameThickness: number;
   windowProfile: IsoWindowProfile | null;
@@ -312,6 +315,11 @@ export function buildIsoOpeningBasis(
       || (input.face.side !== -1 && input.face.side !== 1) || faceCm < 0) {
     throw new Error('invalid isometric opening input');
   }
+  const unit=(input.topShift ?? 20)/20;
+  const bottom=input.type==='window' ? (input.sill_height_cm ?? 53.2)*unit : 0;
+  const actualTop=bottom+(input.height_cm ?? (input.type==='window'?86.8:input.type==='gate'?140:128.8))*unit;
+  const visibleTop=Math.min(wallHeight,actualTop), hiddenByCut=visibleTop<=bottom;
+  const profileHeight=Math.max(.001,visibleTop-bottom);
   const half = input.length / 2;
   const angle = input.angle * Math.PI / 180;
   const tangent = frozenPoint(Math.cos(angle), Math.sin(angle));
@@ -402,14 +410,16 @@ export function buildIsoOpeningBasis(
     leaves = [leafBasis(input, 0, [-half, 0], [input.length, 0], -policy.doorTurnDeg, 0,
       wallHeight * policy.doorTopRatio, depth)];
   }
+  leaves = hiddenByCut ? [] : leaves.map(leaf=>({...leaf,
+    bottom:input.type==='window'?bottom:0, top:visibleTop}));
   const windowProfile = input.type === 'window' ? Object.freeze({
     handleSides: Object.freeze([...(input.handleSides ?? [false,false])]) as readonly [boolean, boolean],
-    frameBottom: wallHeight * policy.windowFrameBottomRatio,
-    frameTop: wallHeight * policy.windowFrameTopRatio,
-    sashBottom: wallHeight * policy.windowSashBottomRatio,
-    sashTop: wallHeight * policy.windowSashTopRatio,
-    glassBottom: wallHeight * policy.windowGlassBottomRatio,
-    glassTop: wallHeight * policy.windowGlassTopRatio,
+    frameBottom: Math.min(bottom,wallHeight),
+    frameTop: visibleTop,
+    sashBottom: Math.min(bottom,wallHeight),
+    sashTop: visibleTop,
+    glassBottom: Math.min(bottom,wallHeight),
+    glassTop: visibleTop,
     member: profileReferenceHeight * policy.frameThicknessRatio,
   }) : null;
   return Object.freeze({
@@ -417,9 +427,9 @@ export function buildIsoOpeningBasis(
     sourceIndex: input.sourceIndex,
     type: input.type,
     wallHeight,
-    apertureTop: wallHeight * policy.doorTopRatio,
+    apertureTop: visibleTop, hiddenByCut, actualTop,
     leafThickness: profileReferenceHeight * policy.leafThicknessRatio,
-    frameThickness: profileReferenceHeight * policy.frameThicknessRatio,
+    frameThickness: Math.min(profileReferenceHeight * policy.frameThicknessRatio,profileHeight/4),
     windowProfile,
     axis,
     face,
@@ -570,8 +580,16 @@ export function isoOpeningMasonry(basis: IsoOpeningBasis) {
     ring: Object.freeze([basis.face.selectedStart, basis.face.selectedEnd,
       basis.face.oppositeEnd, basis.face.oppositeStart]),
     bottom: basis.type === 'window' ? 0 : basis.apertureTop,
-    top: basis.windowProfile ? basis.windowProfile.frameBottom - basis.frameThickness * .4 : basis.wallHeight,
+    top: basis.windowProfile ? (basis.hiddenByCut ? basis.wallHeight : Math.max(0,basis.windowProfile.frameBottom - basis.frameThickness * .4)) : basis.wallHeight,
   });
+}
+
+export function isoOpeningMasonryBands(basis:IsoOpeningBasis) {
+  const body=isoOpeningMasonry(basis); if(!body) return [];
+  const bands=[body];
+  if(basis.type==='window'&&!basis.hiddenByCut&&basis.apertureTop<basis.wallHeight)
+    bands.push({...body,bottom:basis.apertureTop,top:basis.wallHeight});
+  return bands;
 }
 
 export function projectIsoOpeningMasonry(
@@ -608,6 +626,11 @@ export function projectIsoOpeningStructure(
 ): readonly IsoOpeningSurface[] {
   if (basis.type === 'passage' && !masonry) return Object.freeze([]);
   const surfaces: IsoOpeningSurface[] = masonry ? [...projectIsoOpeningMasonry(basis,camera)] : [];
+  if(basis.hiddenByCut) return surfaces;
+  if(masonry&&basis.type==='window'&&basis.apertureTop<basis.wallHeight&&basis.face.depth>1e-9) {
+    const ring=[basis.face.selectedStart,basis.face.selectedEnd,basis.face.oppositeEnd,basis.face.oppositeStart];
+    surfaces.push(...openingPrism(ring,basis.apertureTop,basis.wallHeight,'opening-lintel-side','opening-lintel-top','wall-side','wall-top',camera,'opening-lintel-underside'));
+  }
   const lower = masonry && basis.windowProfile ? basis.windowProfile.frameBottom : 0;
   const upper = masonry && (basis.type === 'door' || basis.type === 'passage')
     ? basis.apertureTop : basis.windowProfile?.frameTop ?? basis.wallHeight;

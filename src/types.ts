@@ -350,6 +350,8 @@ export type OpeningFeatures = WindowOpeningFeatures | MotionOpeningFeatures;
 export type SwingDoorPosition = 'auto' | 'negative' | 'positive' | 'center';
 
 export interface OpeningCfg {
+  height_cm?: number;
+  sill_height_cm?: number;
   id: string;
   type: OpeningType;
   x: number;       // center, normalized by plan width

@@ -299,7 +299,10 @@ export class PropertiesEditor {
   /** False consumes a dirty-field press. A delayed success selects, never replays a drag. */
   select(kind: string, objectId: string, binding?: string): boolean {
     if (this.handingOff) return false;
-    if (!this.wide) return this.host._mode === 'decor' && kind !== 'backdrop' ? this.selectDecorIds([objectId]) : true;
+    if (!this.wide && kind !== 'opening') {
+      if (this.selected?.kind === 'opening') this.setSelection(null);
+      return this.host._mode === 'decor' && kind !== 'backdrop' ? this.selectDecorIds([objectId]) : true;
+    }
     if (kind === 'opening') {
       const opening = (this.host._curSpaceCfg as PropertiesSpace).openings?.find(o => o.id === objectId);
       binding = JSON.stringify(opening?.host ? [opening.host.kind, opening.host.id] : null);
@@ -400,12 +403,12 @@ export class PropertiesEditor {
   }
   invoke(action: () => void): void { if (this.beforeIntent(action)) action(); }
   toolChanged(tool: string): void {
-    if (!this.wide && this.host._mode !== 'decor') return;
+    if (!this.wide && this.host._mode !== 'decor' && this.identity?.kind !== 'opening') return;
     if (tool === 'backdrop') this.select('backdrop', this.host._space);
     else if (tool !== 'select') this.setSelection(null);
   }
   escape(event: KeyboardEvent): boolean {
-    if ((!this.wide && !this.decorSelectionCount) || !this.identity || this.host._editorSecondaryDialogBlocked) return false;
+    if ((!this.wide && !this.decorSelectionCount && this.identity?.kind !== 'opening') || !this.identity || this.host._editorSecondaryDialogBlocked) return false;
     if (this.host._deviceDrag || this.host._opDrag || this.host._decorDraft || this.host._decorMove || this.host._dtDrag
       || this.runtime.backdropGesture.active || this.host._resize?.dragging || this.runtime.nodeMove?.dragging
       || this.runtime.physicalGesture?.active) return false;
@@ -795,7 +798,7 @@ export class PropertiesEditor {
     return this.presentation = html`${view}${dialogPresence(this.renderVariable())}`;
   }
   selection(): TemplateResult | typeof nothing {
-    if ((!this.wide && this.decorSelectionCount < 2) || !this.identity) return nothing;
+    if ((!this.wide && this.decorSelectionCount < 2 && this.identity?.kind !== 'opening') || !this.identity) return nothing;
     let target = this.target();
     if(target?.kind==='opening'&&this.host._opDrag?.id===target.value.id&&this.host._opDrag.preview)
       target={...target,value:this.host._opDrag.preview};
@@ -819,6 +822,11 @@ export class PropertiesEditor {
   }
   private async action(key: string): Promise<void> {
     const target = this.target(); if (!target) return;
+    if (key === 'opening-settings' && target.kind === 'opening') {
+      const opening = this.host._openingsR.find(o => o.id === target.value.id);
+      if (opening) this.runtime._editOpening(opening);
+      return;
+    }
     if (target.kind === 'decor' && (key === 'decor-front' || key === 'decor-back')) {
       this.runtime.decorOrder.command(target.value.id, key === 'decor-front' ? 'front' : 'back'); return;
     }

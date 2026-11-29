@@ -92,7 +92,7 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
   const neutralBase = effectiveDeviceBaseSize(2.5) * unit;
   const iconScale = host._mode === 'view' ? host._effectiveKioskScale.icon : 1;
   const icons = positionableIconMarkers(host._renderDevices, space.id, ledStripsByMarker(space));
-  const wallTop = camera ? gridVisualUnits(isoDisplayWallHeight(), host._cellCm) : 0;
+  const wallTop = camera ? gridVisualUnits(isoDisplayWallHeight((host as any)._curSpaceCfg), host._cellCm) : 0;
   const elevations = camera ? new Map(icons.flatMap(d => {
     if (d.marker?.height_cm == null) return [];
     const height = markerHeightGeometry(d.marker.height_cm, host._cellCm, wallTop, 0);

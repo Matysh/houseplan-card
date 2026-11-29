@@ -1,0 +1,39 @@
+/** #934 UI Lab: the same two-rail notation, floating above the device plane. */
+import { BoxGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
+import { gridVisualUnits } from './grid-scale';
+import type { RoofWindow } from './roof-window-geometry';
+
+export class RoofWindowWorld {
+  readonly group = new Group();
+  private key = '';
+  present(windows: readonly RoofWindow[], wallHeight: number, cellCm: number, ink: string): void {
+    const key = JSON.stringify([windows, wallHeight, cellCm, ink]);
+    if (key === this.key) return;
+    this.key = key;
+    this.group.traverse(object => {
+      if (object instanceof Mesh) {
+        object.geometry.dispose();
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.dispose();
+      }
+    });
+    this.group.clear();
+    const rail = gridVisualUnits(3, cellCm);
+    for (const window of windows) {
+      const width = window.width * 1000, depth = window.height * 1000, frame = new Group();
+      const pane = new Mesh(new PlaneGeometry(width, depth), new MeshBasicMaterial({
+        color: '#58a9d6', transparent: true, opacity: .18, side: DoubleSide, depthWrite: false,
+      }));
+      pane.rotation.x = -Math.PI / 2;
+      pane.renderOrder = 500;
+      frame.add(pane);
+      for (const side of [-1, 1]) {
+        const edge = new Mesh(new BoxGeometry(width, rail * .35, rail), new MeshBasicMaterial({color: ink}));
+        edge.position.set(0, rail * .2, side * depth / 2);
+        frame.add(edge);
+      }
+      frame.position.set(window.x * 1000, wallHeight + gridVisualUnits(8, cellCm), window.y * 1000);
+      frame.rotation.y = -window.angle * Math.PI / 180;
+      this.group.add(frame);
+    }
+  }
+}

@@ -56,6 +56,7 @@ export class HpHelp extends LitElement {
       border: 1px solid transparent;
       border-radius: 50%;
       cursor: help;
+      transition: color 150ms;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -66,21 +67,19 @@ export class HpHelp extends LitElement {
       fill: currentColor;
     }
 
-    :host([instant]) .trigger { cursor:pointer; transition:color 150ms,background 150ms; }
+    :host([instant]) .trigger { cursor:pointer; }
     :host([instant]) .trigger svg { width:20px; height:20px; }
-    :host([data-pointer-hover]) .trigger:hover svg,
     :host([instant]) .trigger.hpf-tab-focus:focus svg { transform:scale(var(--hp-settings-help-scale,1)); }
 
     :host([data-pointer-hover]) .trigger:hover,
     .trigger.hpf-tab-focus:focus,
     .trigger[aria-expanded='true'] {
-      color: var(--primary-text-color, #fff);
-      background: rgb(127 127 127 / 0.18);
+      color: color-mix(in srgb, var(--secondary-text-color, #9aa4ad) 65%, var(--primary-text-color, #fff));
+      background: transparent;
       outline: none;
     }
 
     .trigger { outline:none; box-shadow:none; }
-    :host([data-pointer-hover]) .trigger:hover,
     .trigger.hpf-tab-focus:focus {
       border-color:var(--primary-color, #03a9f4);
     }

@@ -4,6 +4,7 @@ import { GLOW_FALLOFF } from './glow-scene';
 import type { PlanPoint } from './iso-projection';
 import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
 import { packFloorMask } from './plan-3d-floor-mask';
+import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL } from './plan-3d-physical-shadows';
 
 export interface PlanLightFieldSource {
   key: string;
@@ -39,14 +40,14 @@ export interface Plan3dLight {
   automaticRibbon?: boolean;
   rule?: CanvasFillRule;
   floorClip?: readonly string[] | null;
-  sun?: { inward: PlanPoint; depth: number };
+  sun?: { inward: PlanPoint; depth: number; direction?: [number,number,number]; bottom?: number; top?: number };
 }
 
 const TILE = 128;
 const PAD = 2;
 const SOLAR_FEATHER_TEXELS = 4;
 const STRIDE = 1024;
-const LIGHT_TEXELS = 6;
+const LIGHT_TEXELS = 8;
 const NO_OPENINGS: readonly IsoOpeningBasis[] = [];
 type MaskBounds = readonly [number, number, number, number];
 type DoorHead = { data: readonly number[]; bounds: MaskBounds };
@@ -89,6 +90,9 @@ const sourceBounds = (source: Plan3dLight, visibility = source.visible): MaskBou
       right = Math.max(right, xy[i]); bottom = Math.max(bottom, xy[i+1]);
     }
   }
+  // Solar masks already have finite physical bounds, including a glass door's
+  // floor tunnel even when the midday beam is shorter than the wall thickness.
+  if (source.sun && right > left && bottom > top) return [left, top, right - left, bottom - top];
   left = Math.max(left, radial[0]); top = Math.max(top, radial[1]);
   right = Math.min(right, radial[0] + radial[2]); bottom = Math.min(bottom, radial[1] + radial[3]);
   return right > left && bottom > top ? [left, top, right - left, bottom - top] : radial;
@@ -110,6 +114,7 @@ const falloff = GLOW_FALLOFF.slice(1).map(([right, value], index) => {
 }).join('\n');
 
 const LIGHT_GLSL = `
+  ${PHYSICAL_SHADOW_GLSL}
   varying vec3 vHpWorld;
   varying vec3 vHpNormal;
   uniform sampler2D uHpMasks;
@@ -120,6 +125,7 @@ const LIGHT_GLSL = `
   uniform float uHpNormalOffset;
   uniform float uHpSideShade;
   uniform bool uHpFloorPaint;
+  uniform bool uHpGlassReceiver;
   vec4 hpData(int index) {
     return texelFetch(uHpLights, ivec2(index % ${STRIDE}, index / ${STRIDE}), 0);
   }
@@ -174,89 +180,89 @@ const LIGHT_GLSL = `
       int index = i * ${LIGHT_TEXELS};
       vec4 sun = hpData(index + 3);
       bool solar = sun.z > 0.0;
-      if (solar && !uHpFloorPaint) continue;
-      bool wall = !solar && abs(N.y) < .01;
-      vec4 bounds = hpData(index + (wall ? 4 : 0));
-      vec2 samplePoint = probe;
-      if (wall) {
-        // A wall lies on the solved boundary. Sample a fractional texel on
-        // its receiving side, bounded in plan units even for huge masks.
-        float texel = 1.0 / max(length(N.xz / bounds.zw) * ${TILE - PAD * 2}.0, .0001);
-        // Take the lamp sample inside the receiving room by up to one
-        // physical grid pitch. This avoids a half-opaque pixel on the wall's
-        // own boundary without changing the coverage of a real shadow edge.
-        // Preserve the established narrow wall probe for the LED fan.
-        #ifdef HP_ARCHITECTURAL_RECEIVER
-          bool led = sun.w < 0.0;
-          float cap = led ? max(.8, uHpNormalOffset * 48.0) : max(.8, uHpNormalOffset * 500.0);
-          float inward = max(uHpNormalOffset, min((led ? .84 : 1.45) * texel, cap));
-        #else
-          float inward = max(uHpNormalOffset, min(.84 * texel, max(.8, uHpNormalOffset * 48.0)));
-        #endif
-        samplePoint = position + N.xz * inward;
-      }
-      vec2 uv = (samplePoint - bounds.xy) / bounds.zw;
-      if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) continue;
-      vec2 tile = vec2(mod(float(i), uHpTileCount), floor(float(i) / uHpTileCount));
-      vec2 maskUv = (tile + (${PAD}.0 + uv * ${TILE - PAD * 2}.0) / ${TILE}.0) / uHpTileCount;
-      float visible;
-      if (wall) visible = texture2D(uHpWallMasks, maskUv).a;
-      else {
-        vec2 floorMask = texture2D(uHpMasks, maskUv).rg;
-        // Feather the solar contour inward so the soft edge never expands
-        // beyond the clipped beam. Artificial floor shadows retain their
-        // narrower transition, and raised receivers retain raw coverage.
-        visible = solar ? smoothstep(.5, 1.0, floorMask.r)
-          : floorReceiver ? smoothstep(.25, .75, floorMask.r) : floorMask.g;
-      }
-      if (visible < 0.001) continue;
       vec4 optical = hpData(index + 1);
       vec4 pigment = hpData(index + 2);
-      int start = int(optical.z);
-      int count = int(optical.w);
+      int start = int(optical.z), count = int(optical.w);
       vec2 next = hpData(start).xy;
-      if (solar) {
-        float travel = dot(sun.xy, position - next);
-        if (travel < 0.0 || travel >= sun.z) continue;
-        float fading = hpFalloff(travel / sun.z);
-        float energy = clamp(1.22 * pigment.a * visible * fading, 0.0, 1.0);
-        remaining *= 1.0 - pigment.rgb * energy;
-        reflected *= 1.0 - (1.0 - pigment.rgb) * energy * .52;
-        continue;
-      }
-      vec2 closest = next;
-      float distance2 = dot(next - position, next - position);
-      for (int segment = 1; segment < count; segment++) {
-        vec2 a = next;
-        next = hpData(start + segment).xy;
-        vec2 ab = next - a;
-        float t = clamp(dot(position - a, ab) / max(dot(ab, ab), 0.000001), 0.0, 1.0);
-        vec2 point = a + t * ab;
-        float dd = dot(point - position, point - position);
-        if (dd < distance2) { distance2 = dd; closest = point; }
-      }
-      vec3 delta = vec3(closest.x, optical.y, closest.y) - vHpWorld;
-      float angle = max(dot(N, delta) / max(length(delta), 0.0001), 0.0);
+      vec3 emitter = vec3(next.x, optical.y, next.y);
+      vec3 delta;
+      float visible = 1.0, fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
+      bool wall = abs(N.y) < .01;
       bool ribbon = sun.w < 0.0;
-      // Authored LED heights use 3D distance on all surfaces. An Auto strip
-      // retains the legacy floor envelope and still tests wall distance in 3D.
-      float fall = hpFalloff((sun.w < -1.5 || (wall && ribbon) ? length(delta) : sqrt(distance2)) / optical.x);
-      if (wall) {
-        float facing = dot(N.xz, delta.xz);
-        if (facing < (ribbon ? -uHpNormalOffset : .00001)) continue;
-        #ifdef HP_ARCHITECTURAL_RECEIVER
-          if (fall > 0.0 && hpDoorHeadBlocks(closest, position, optical.y, vHpWorld.y, hpData(index + 5))) continue;
-        #endif
-        // The linear near-surface emitter can touch the wall exactly. The
-        // visibility fan resolves its receiving side; preserve a local wash
-        // at the base instead of applying a zero projected cosine.
-        angle = max(angle, ribbon ? .48 : .24);
+      if (solar) {
+        // Parallel transport through the entire vertical aperture. The sun
+        // has no distance falloff: geometry alone bounds its reach.
+        vec4 solarData = hpData(index + 6);
+        vec3 direction = normalize(solarData.xyz);
+        float denominator = -dot(sun.xy,direction.xz);
+        if (denominator <= .00001 || count < 2) continue;
+        float distanceToPlane = dot(sun.xy, position-next) / denominator;
+        if (distanceToPlane < -.001) continue;
+        vec3 apertureHit = vHpWorld + direction * distanceToPlane;
+        vec2 edge = hpData(start+1).xy-next;
+        float along = dot(apertureHit.xz-next,edge)/max(dot(edge,edge),.00001);
+        float edgeDistance = min(min(along,1.0-along)*length(edge),
+          min(apertureHit.y-solarData.w,hpData(index+7).x-apertureHit.y));
+        // A small penumbra grows with travel from the glass. Screen-space
+        // coverage also antialiases the aperture at low zoom and high DPI.
+        solarSoftness = .7 + max(0.0,distanceToPlane)*.004;
+        float softness = max(solarSoftness, fwidth(edgeDistance)*1.25);
+        visible = smoothstep(-softness,softness,edgeDistance);
+        if (visible < .001) continue;
+        delta = direction;
+        incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
+      } else {
+        vec4 bounds = hpData(index + (wall ? 4 : 0));
+        vec2 samplePoint = probe;
+        if (wall) {
+          float texel = 1.0 / max(length(N.xz / bounds.zw) * ${TILE - PAD * 2}.0, .0001);
+          #ifdef HP_ARCHITECTURAL_RECEIVER
+            float cap = ribbon ? max(.8, uHpNormalOffset * 48.0) : max(.8, uHpNormalOffset * 500.0);
+            float inward = max(uHpNormalOffset, min((ribbon ? .84 : 1.45) * texel, cap));
+          #else
+            float inward = max(uHpNormalOffset, min(.84 * texel, max(.8, uHpNormalOffset * 48.0)));
+          #endif
+          samplePoint = position + N.xz * inward;
+        }
+        vec2 uv = (samplePoint - bounds.xy) / bounds.zw;
+        if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) continue;
+        vec2 tile = vec2(mod(float(i),uHpTileCount),floor(float(i)/uHpTileCount));
+        vec2 maskUv = (tile + (${PAD}.0 + uv * ${TILE - PAD * 2}.0) / ${TILE}.0) / uHpTileCount;
+        if (wall) visible = texture2D(uHpWallMasks,maskUv).a;
+        else {
+          vec2 mask = texture2D(uHpMasks,maskUv).rg;
+          visible = floorReceiver ? smoothstep(.25,.75,mask.r) : mask.g;
+        }
+        if (visible < .001) continue;
+        vec2 closest = next;
+        float distance2 = dot(next-position,next-position);
+        for (int segment=1;segment<count;segment++) {
+          vec2 a=next; next=hpData(start+segment).xy;
+          vec2 ab=next-a;
+          float t=clamp(dot(position-a,ab)/max(dot(ab,ab),.000001),0.0,1.0);
+          vec2 point=a+t*ab; float dd=dot(point-position,point-position);
+          if (dd<distance2) { distance2=dd; closest=point; }
+        }
+        emitter=vec3(closest.x,optical.y,closest.y);
+        delta=emitter-vHpWorld;
+        float angle=max(dot(N,delta)/max(length(delta),.0001),0.0);
+        fall=hpFalloff((sun.w < -1.5 || (wall && ribbon) ? length(delta) : sqrt(distance2))/optical.x);
+        if (wall) {
+          if (dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
+          #ifdef HP_ARCHITECTURAL_RECEIVER
+            if (fall>0.0 && hpDoorHeadBlocks(closest,position,optical.y,vHpWorld.y,hpData(index+5))) continue;
+          #endif
+          angle=max(angle,ribbon ? .48 : .24);
+        }
+        incidence=floorReceiver ? 1.0 : angle;
       }
-      // Floor wash does not add a directional cosine to the distance falloff.
-      float incidence = floorReceiver ? 1.0 : angle;
-      float energy = clamp(1.20 * pigment.a * visible * fall * incidence, 0.0, 1.0);
-      remaining *= 1.0 - pigment.rgb * energy;
-      reflected *= 1.0 - (1.0 - pigment.rgb) * energy * .48;
+      if (fall*incidence*visible < .001) continue;
+      // Both emitter kinds use the same geometry depth test and material
+      // response. Blocking one source never darkens light from another.
+      visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness);
+      float energy = clamp(1.20*pigment.a*visible*fall*incidence,0.0,1.0);
+      remaining *= 1.0-pigment.rgb*energy;
+      reflected *= 1.0-(1.0-pigment.rgb)*energy*.48;
     }
     // Architectural ambient describes orientation, not a synthetic emitter.
     // Keep it anchored in plan space so rotating the view doesn't recolor a wall.
@@ -283,6 +289,7 @@ export class Plan3dLightField {
   private openings: readonly IsoOpeningBasis[] = NO_OPENINGS;
   private apertureHeads: readonly DoorHead[] = [];
   private nearbyHeads: readonly (readonly DoorHead[])[] = [];
+  readonly shadows = new Plan3dPhysicalShadows();
   private readonly uniforms;
 
   constructor(document: Document, normalOffset: number) {
@@ -300,6 +307,7 @@ export class Plan3dLightField {
     this.masks = this.floorMaskTexture(TILE);
     this.wallMasks = this.maskTexture(wallContext.canvas);
     this.uniforms = {
+      ...this.shadows.uniforms,
       uHpMasks: { value: this.masks },
       uHpWallMasks: { value: this.wallMasks },
       uHpLights: { value: null as DataTexture | null },
@@ -348,7 +356,8 @@ export class Plan3dLightField {
   }
 
   set(sources: readonly Plan3dLight[], openings = this.openings): void {
-    const usable = sources.filter(source => source.radius > 0 && source.points.length && (source.visible.length || source.wallVisible?.length));
+    const usable = sources.filter(source => source.radius > 0 && source.points.length && (source.sun || source.visible.length || source.wallVisible?.length));
+    this.shadows.setSources(usable);
     const maskKey = JSON.stringify(usable.map(({ points, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
       [points, radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
     const opticalKey = JSON.stringify(usable.map(({ color, height, intensity, sun, ribbon, automaticRibbon }) =>
@@ -418,7 +427,8 @@ export class Plan3dLightField {
       values.push(...bounds[index], source.radius, source.height, pointStart,
         source.points.length, color.r, color.g, color.b, source.intensity,
         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun?.depth ?? 0, source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
-        ...this.wallBounds[index], firstHead, heads.length, heads.length ? lowest : 0, 0);
+        ...this.wallBounds[index], firstHead, heads.length, heads.length ? lowest : 0, 0,
+        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, 0, 0, 0);
     }
     const texture = dataTexture(values.concat(points), this.texture);
     if (texture !== this.texture) this.texture?.dispose();
@@ -430,17 +440,18 @@ export class Plan3dLightField {
     this.opticalKey = opticalKey;
   }
 
-  material(params: MeshBasicMaterialParameters, shadeSides = false, floorPaint = false): MeshBasicMaterial {
+  material(params: MeshBasicMaterialParameters, shadeSides = false, floorPaint = false, glass = false): MeshBasicMaterial {
     const material = new MeshBasicMaterial({ ...params, toneMapped: false });
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
       shader.uniforms.uHpFloorPaint = { value: floorPaint };
+      shader.uniforms.uHpGlassReceiver = { value: glass };
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vHpWorld;\nvarying vec3 vHpNormal;')
         .replace('#include <project_vertex>', `#include <project_vertex>
           vHpWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
-          vHpNormal = mat3(modelMatrix) * normal;`);
+          vHpNormal = transpose(inverse(mat3(modelMatrix))) * normal;`);
       // Only actual wall (and masonry) receivers need the aperture test.
       // Keep its texture reads and loop out of the high-coverage floor pass.
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
@@ -453,6 +464,7 @@ export class Plan3dLightField {
   }
 
   dispose(): void {
+    this.shadows.dispose();
     this.masks.dispose();
     this.wallMasks.dispose();
     this.texture?.dispose();

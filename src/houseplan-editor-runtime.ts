@@ -3,6 +3,8 @@ import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
 import { workstationTarget, toggleWorkstation, removeWorkstationItems } from './iso-lab-workstation';
 import { tvCabinet, tvMountTarget, toggleTvMount } from './tv-mount';
+import { decorSupports, placeDecorOnSupport } from './furniture-height';
+import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
 import { hasMarkers } from './plan-capabilities';
 import { ModeChromeLayouts, type ModeChromeProbe } from './mode-chrome-layout';
 import {WallSideDimensionEditor} from './wall-side-dimension-editor';
@@ -37,7 +39,7 @@ import { openingSwingDepth, swingDoorPositionInBasis } from './opening-symbol-pl
  *  2) LEGACY fallback — baked-in country-house data (src/data/*), coordinates in a 1489×1053 canvas.
  * The icon layout is stored on the server (houseplan/layout/*), fallback — localStorage.
  */
-import { callout, disclosure, unitInput } from './editors/form-kit';
+import { callout, disclosure, helpLabel, sourcePicker, unitInput } from './editors/form-kit';
 import { selectControl } from './settings-select-control';
 import { html, svg, nothing, TemplateResult } from 'lit';
 import { difference, type Geom } from 'polyclip-ts';
@@ -53,6 +55,7 @@ import { displayVersion } from './card-version';
 import { CatalogContextMenu } from './catalog-context-menu';
 import { DecorOrderEditor } from './decor-order-editor';
 import { RoomContextMenu } from './room-context-menu';
+import { OpeningContextMenu } from './opening-context-menu';
 import { DecorLineDrawing, type DecorLineSession } from './editors/decor/line-drawing';
 import type { DecorSelectionPress } from './editors/decor/group-press';
 import { allDecorSelectionIds, toggleDecorSelectionId } from './editors/decor/selection';
@@ -360,6 +363,7 @@ import type { DecorShape, DecorStyle } from './editors/decor/types';
 import {
   DECOR_ASSETS_API_VERSION, type DecorAsset,
 } from './decor-assets';
+import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-models';
 import { DecorImageEditor } from './decor-image-editor';
 import {
   boxAnchors, clamp01, decorCmToUnits, decorStylePatch, decorUnitsToCm, mergeSnapGeometry,
@@ -451,7 +455,7 @@ type WallThickSource = { kind: 'room' }
 type WallThickHit = { a: number[]; b: number[]; roomId: string; segs: number[][];
   open: boolean; cm: number; source: WallThickSource };
 
-type MarkupTool = 'select' | 'draw' | 'column' | 'merge' | 'split' | 'resize' | 'opening' | 'stairs' | 'wallthick' | 'delroom';
+type MarkupTool = 'select' | 'draw' | 'column' | 'merge' | 'split' | 'resize' | 'opening' | 'skylight' | 'stairs' | 'wallthick' | 'delroom';
 type WallFaceCandidate = WallGraphFace & {
   split?: { roomId: string; mainPoly: number[][]; newPoly: number[][] };
   consumeAllActive?: boolean;
@@ -646,7 +650,7 @@ export interface HouseplanEditorHostPort {
   _decorMove: { id: string; start: number[]; orig: DecorShape; pid: number; moved: boolean; before: SpaceGeometryState | null; selection?: DecorSelectionPress } | null;
   _decorResolvedStyle: (shape?: DecorShape | null) => DecorStyle;
   _decorSel: string | null;
-  _decorShapeDialog: { id: string; kind: "line" | "rect" | "ellipse" | "furniture" | "image"; color: string; opacity: number; widthCm: number; lineStyle?: "solid" | "dashed"; fill?: boolean; fillColor?: string; fillOpacity?: number; lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string; symbol?: string; assetId?: string; sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean; } | null;
+  _decorShapeDialog: { id: string; kind: "line" | "rect" | "ellipse" | "furniture" | "image"; color: string; opacity: number; widthCm: number; lineStyle?: "solid" | "dashed"; fill?: boolean; fillColor?: string; fillOpacity?: number; lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string; symbol?: string; furnitureHeightCm?: number; furnitureElevationCm?: number; assetId?: string; sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean; } | null;
   _decorSmallCm: (value: number) => number;
   _decorSmallField: (cm: number) => number;
   _decorSnapCache: { epoch: number; space: string; height: number; exclude: string; geometry: SnapGeometry; } | null;
@@ -1051,6 +1055,7 @@ export class HouseplanEditorRuntime {
   public readonly markerAlerts = new MarkerAlertsEditor(this);
   public readonly decorOrder = new DecorOrderEditor(this);
   public readonly roomMenu = new RoomContextMenu(this);
+  public readonly openingMenu = new OpeningContextMenu(this);
   private readonly catalogMenu = new CatalogContextMenu(this);
   public readonly decorLine = new DecorLineDrawing({
     context: () => this.host.isConnected && this.host._mode === 'decor' && this.host._decorTool === 'line'
@@ -1087,7 +1092,7 @@ export class HouseplanEditorRuntime {
   public readonly chainExit: EditorChainExit;
   private _navigationIntent = 0;
   public get navigationIntent(): number { return this._navigationIntent; }
-  public invalidateEditorNavigation(): void { this._decorRotationInput=null; this._clearRoomFaceHover(); this._cancelOpeningDrag(); this.externalScreens.close(); this.markerAlerts.close(); this.keyboardNudge.retire(); this.decorLine.reset(); this.properties.retireSelection(); this.wallDimensions.retire(); this._navigationIntent++; this.chainExit.invalidate(); this.deviceCopy.close(); this.decorOrder.close(); this.roomMenu.close(); this.catalogMenu.dispose(); this.nodeMove?.cancel(); }
+  public invalidateEditorNavigation(): void { this._decorRotationInput=null; this._clearRoomFaceHover(); this._cancelOpeningDrag(); this.externalScreens.close(); this.markerAlerts.close(); this.keyboardNudge.retire(); this.decorLine.reset(); this.properties.retireSelection(); this.wallDimensions.retire(); this._navigationIntent++; this.chainExit.invalidate(); this.deviceCopy.close(); this.decorOrder.close(); this.roomMenu.close(); this.openingMenu.close(); this.catalogMenu.dispose(); this.nodeMove?.cancel(); }
   public get roomSaveBusy(): boolean { return roomSaveBusy(this.host); }
   public readonly roomDeviceDiscovery = new RoomDeviceDiscovery();
   public readonly languageRuntime = EDITOR_LANGUAGE_RUNTIME;
@@ -1321,7 +1326,7 @@ public _commitLiveEditor(deviceId?: string): void {
   this.properties.syncNative();
   if (this.host.isConnected) this.nodeMove?.paint();
 }
-public _disposeLiveEditor(): void { this.decorLine.reset(); this.properties.dispose(); this.optimizationUndo.retire(); this.optimizePlans.retire(); this.wallDialogGesture.dispose(); this.invalidateEditorNavigation(); this.nodeMove?.dispose(); this._radarSetup.reset(); this.roomGear.reset(); this.roomMenu.dispose(); disposeHouseplanEditor(this.host); }
+public _disposeLiveEditor(): void { this.decorLine.reset(); this.properties.dispose(); this.optimizationUndo.retire(); this.optimizePlans.retire(); this.wallDialogGesture.dispose(); this.invalidateEditorNavigation(); this.nodeMove?.dispose(); this._radarSetup.reset(); this.roomGear.reset(); this.roomMenu.dispose(); this.openingMenu.dispose(); disposeHouseplanEditor(this.host); }
 public _visualCommand<T>(command: () => Promise<T>): Promise<T> { return this.properties.command(command); }
 public _cancelRadarSetup(): void { this._radarSetup.interrupt(); }
 public async _whenLiveEditorSettled(): Promise<void> {
@@ -2052,6 +2057,7 @@ public _geometrySnapshotFromConfig(config: any, spaceId: string): SpaceGeometryS
       ...(Array.isArray((sp as any).wall_columns)
         ? { wall_columns: copy((sp as any).wall_columns) }
         : {}),
+      ...(Array.isArray(sp.roof_windows) ? { roof_windows: copy(sp.roof_windows) } : {}),
       ...(Array.isArray(sp.decor) ? { decor: copy(sp.decor) } : {}), ...(Array.isArray(sp.stairs) ? { stairs: copy(sp.stairs) } : {}),
       plan_transform,
     };
@@ -2105,7 +2111,7 @@ public _restoreGeometryStateInConfig(
       }
     }
     const assign = (key: 'plan_graph' | 'openings' | 'walls' | 'wall_segments' | 'open_spans'
-      | 'partitions' | 'wall_columns' | 'decor' | 'stairs', value: unknown): void => {
+      | 'partitions' | 'wall_columns' | 'decor' | 'stairs' | 'roof_windows', value: unknown): void => {
       if (value !== undefined) (sp as any)[key] = copy(value);
       else if (!(preserveIdentityHints && key === 'wall_segments')) delete (sp as any)[key];
     };
@@ -2117,7 +2123,7 @@ public _restoreGeometryStateInConfig(
     assign('open_spans', state.open_spans);
     assign('partitions', state.partitions);
     assign('wall_columns', state.wall_columns);
-    assign('decor', state.decor); assign('stairs', state.stairs);
+    assign('decor', state.decor); assign('stairs', state.stairs); assign('roof_windows', state.roof_windows);
     if (preserveIdentityHints) {
       for (const opening of sp.openings || []) {
         const old: any = oldOpenings.get(opening.id);
@@ -2767,7 +2773,7 @@ public _markupClick(ev: MouseEvent): void {
       if (this.properties.wide) {
         this.properties.selectPlanPoint(raw); return;
       }
-      this.host._physicalSel = null; this.stairs.clearSelection();
+      this.properties.clear(); this.host._physicalSel = null; this.stairs.clearSelection();
       return;
     }
     if (this.host._tool === 'resize') {
@@ -4377,6 +4383,7 @@ public _openDecorProperties(shape: DecorShape): void {
     }, true)) return;
     if (this.host._mode !== 'decor' || this.host._decorTool !== 'select') return;
     if (!this.properties.select(shape.kind, shape.id)) return;
+    if(shape.labModel){openLabModelProperties(this,shape);return;}
     if (shape.kind === 'text') {
       this._decorOpenText(shape);
       return;
@@ -4409,6 +4416,8 @@ public _openDecorProperties(shape: DecorShape): void {
       } : {}),
       ...(shape.kind === 'furniture' ? {
         symbol: shape.symbol,
+        furnitureHeightCm: shape.height_cm,
+        furnitureElevationCm: shape.elevation_cm,
         flipH: !!shape.flip_h,
         flipV: !!shape.flip_v,
         sizeWField: furnitureSignedFieldValue(
@@ -4594,6 +4603,8 @@ public _decorSaveShape(): void {
         const { width: _legacyWidth, angle: _oldAngle, flip_h: _oldFlipH,
           flip_v: _oldFlipV, ...rest } = shape;
         return { ...rest, ...visual,
+          ...(d.furnitureHeightCm == null ? {} : { height_cm: d.furnitureHeightCm }),
+          ...(d.furnitureElevationCm == null ? {} : { elevation_cm: d.furnitureElevationCm, tv_cabinet_id: undefined }),
           x: clampCanvasN((cx - w / 2) / NORM_W),
           y: clampCanvasN((cy - h / 2) / this.host._decorH),
           w: w / NORM_W, h: h / this.host._decorH,
@@ -5269,6 +5280,15 @@ public _renderDrawWallControl(): TemplateResult {
 
 public _renderPlanSecondary(): EditorSecondaryModel | null {
     const contextId = this.host._editorSecondaryContextId;
+    const opening = this.properties.selectedOpening;
+    if (opening && !this.properties.wide && this.host._tool === 'select') return {
+      contextId, kind: 'selection', ariaLabel: this.properties.t('opening_settings'),
+      content: html`<button class="btn ghost" data-hp="action" data-action="opening-settings"
+        @click=${() => this._runEditorContext(contextId, () => {
+          const current = this.host._openingsR.find(o => o.id === opening.id);
+          if (current) this._editOpening(current);
+        })}><ha-icon icon="mdi:tune"></ha-icon>${this.properties.t('opening_settings')}</button>`,
+    };
     const sel = this.host._physicalSel;
     if (sel) {
       const exists = sel.kind === 'partition'
@@ -5366,7 +5386,9 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
     }
     const selected = this.host._dtSel;
     if (selected) {
-      const label = this.host._t((`decor.${selected.kind}`) as any);
+      if (selected.kind === 'furniture' || selected.labModel) void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
+      const supports = decorSupports(this.host._decorList, selected, NORM_W, this.host._decorH);
+      const label = selected.labModel ? selected.labModel.name : this.host._t((`decor.${selected.kind}`) as any);
       const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
         ? workstationTarget(this.host._decorList, selected) : null;
       const tvMount = this.host._canEdit && this.host._haFurnitureWorkstationApi === 2
@@ -5379,7 +5401,22 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
         layout: 'actions',
         content: html`
           <div class="decor-selection-actions">
-            ${workstation
+            ${supports.map(support => {
+              const name = support.labModel?.name ?? (support.kind === 'furniture' ? this._toolsT(`furn.sym_${support.symbol}` as ToolsI18nKey) : 'предмет');
+              const label = `Поставить на «${name}»`;
+              return html`<button class="btn ghost" data-hp="action" data-action="decor-place-on" @click=${() => this._runEditorContext(contextId, () => {
+                const current = this.host._dtSel, space = this.host._curSpaceCfg;
+                if (!current || current.id !== selected.id || !space || !this.host._canEdit) return;
+                const target = decorSupports(this.host._decorList, current, NORM_W, this.host._decorH).find(item => item.id === support.id);
+                if (!target) return;
+                const next = placeDecorOnSupport(current, target);
+                if (next === current) return;
+                const before = this._geometrySnapshot();
+                space.decor = this.host._decorList.map(item => item.id === current.id ? next : item);
+                this._recordGeometry(label, before); this._saveConfig(); this.host.requestUpdate();
+              })}>${label}</button>`;
+            })}
+            ${workstation?.desk.workstation === 'mounted'
               ? html`<button class="btn ghost" data-hp="action" data-action="desktop-mount"
                 @click=${() => this._runEditorContext(contextId, () => {
                   const current = this.host._dtSel;
@@ -5400,7 +5437,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
                   this.host.requestUpdate();
                 })}>${this.host._t(workstation.desk.workstation === 'mounted'
                   ? 'decor.workstation_unmount' : 'decor.workstation_mount')}</button>` : nothing}
-            ${tvMount
+            ${tvMount?.mounted
               ? html`<button class="btn ghost" data-hp="action" data-action="tv-mount"
                 @click=${() => this._runEditorContext(contextId, () => {
                   const current = this.host._dtSel;
@@ -5580,7 +5617,7 @@ public _renderDecorBar(): TemplateResult {
     return html`<div class="editbar decorbar" data-hp="toolbar" data-kind="decor">
       <div class="editbar-tools" tabindex="-1" ?inert=${this.host._modeTransitionBusy}>
       ${tools.map(
-        ([t, ic, k]) => html`${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t ? 'on' : ''}" data-hp="tool" data-tool=${t}
+        ([t, ic, k]) => html`${t === 'erase' ? renderLabModelButton(this) : nothing}${t === 'text' ? this.host._editorToolbarGroupsFor('decor').map(group => this._renderEditorGroupLauncher(group)) : nothing}<button class="btn dtool ${this.host._decorTool === t ? 'on' : ''}" data-hp="tool" data-tool=${t}
           data-editor-palette=${t === 'furniture' || t === 'image' ? t : nothing}
           ?data-editor-tool-intent=${t !== 'furniture' && t !== 'image'}
           @click=${() => this._activateDecorTool(t)}
@@ -5606,7 +5643,7 @@ public _renderDecorBar(): TemplateResult {
           <ha-icon icon="mdi:close"></ha-icon>
         </button>
       </div>
-    </div>`;
+    </div>${renderLabModels(this)}`;
   }
 public _renderDecorEraseConfirm(): TemplateResult {
     ensureSettingsDialogStyles(this.host);
@@ -6373,6 +6410,7 @@ public _editOpening(o: RenderOpening): void {
     this.host._openingDialog = {
       id: o.id,
       type: o.type,
+      height_cm: o.height_cm, sill_height_cm: o.sill_height_cm,
       lengthCm: Math.round((o.rlen / this.host._gridPitch) * this.host._cellCm),
       lengthTouched: false,
       contact: o.contact || '',
@@ -6441,6 +6479,7 @@ public _renderOpeningDragBodies(display: SpaceDisplay, settled = false): Templat
 
 public _opPointerDown(ev: PointerEvent, o: OpeningCfg): void {
     if (this.host._mode !== 'plan' || !this.host._spaceModel()) return;
+    if (ev.button !== 0) return;
     // HP-1550-04: in the resize tool the wall handles own the geometry — a door
     // in the middle of a wall must neither swallow the handle nor start its own
     // drag (it travels with the wall through the resize pipeline instead)
@@ -6672,7 +6711,7 @@ public _opClick(ev: MouseEvent, o: RenderOpening): void {
     if (this.host._mode === 'plan' && this.host._tool === 'resize') return;
     ev.stopPropagation();
     if (this._openingDragClickTail === o.id) { this._openingDragClickTail = null; return; }
-    if (this.host._mode === 'plan' && this.host._tool === 'select' && this.properties.wide) {
+    if (this.host._mode === 'plan' && this.host._tool === 'select') {
       if (this.properties.select('opening', o.id) && ev.detail >= 2) this._editOpening(o);
       return;
     }
@@ -6702,6 +6741,7 @@ public _saveOpening(): void {
       ...(previous || {}),
       id: d.id || 'o' + Date.now().toString(36),
       type: d.type,
+      height_cm: d.height_cm, sill_height_cm: d.sill_height_cm,
       x: d.x / NORM_W,
       y: d.y / H,
       angle: d.angle,
@@ -11139,41 +11179,22 @@ public _renderOpeningDialog(): TemplateResult {
         || this.host._fullRegistryHass.entities[cur]?.name
         || cur;
       const filtered = filterOpeningEntityCandidates(list, filter);
-      return html`
-        <button data-hp="action" data-action="opening-entity-open" type="button" class="dropbtn opening-entity-drop ${open ? 'open' : ''}"
-          data-opening-picker=${kind} aria-expanded=${open ? 'true' : 'false'}
-          @click=${() => this._toggleOpeningEntityPicker(kind)}>
-          ${cur
-            ? html`<b>${selectedLabel}</b><span class="ref">${cur}</span>`
-            : html`<span class="muted">${this.host._t('opening.none')}</span>`}
-          <ha-icon icon=${open ? 'mdi:chevron-up' : 'mdi:chevron-down'}></ha-icon>
-        </button>
-        ${open
-          ? html`<div class="droppanel opening-entity-panel" data-opening-panel=${kind}>
-              <input data-hp="field" data-field=${`opening-${kind}-entity-filter`} class="namein opening-entity-search" type="text"
-                placeholder=${this.host._t('opening.search_ph')} .value=${filter}
-                @input=${(e: Event) => this._filterOpeningEntities(
-                  kind, (e.target as HTMLInputElement).value,
-                )} />
-              <div class="candlist">
-                <button data-hp="field-option" data-field=${`opening-${kind}-entity`} data-value="" type="button" class="cand opening-entity-candidate ${cur ? '' : 'sel'}"
-                  data-opening-entity="" @click=${() => this._selectOpeningEntity(kind, '')}>
-                  <span class="cl">${this.host._t('opening.none')}</span>
-                </button>
-                ${filtered.map((candidate) => html`
-                  <button data-hp="field-option" data-field=${`opening-${kind}-entity`} data-value=${candidate.value} type="button"
-                    class="cand opening-entity-candidate ${candidate.value === cur ? 'sel' : ''}"
-                    data-opening-entity=${candidate.value}
-                    @click=${() => this._selectOpeningEntity(kind, candidate.value)}>
-                    <span class="cl">${candidate.label}</span>
-                    <span class="cs">${candidate.value}</span>
-                  </button>`)}
-                ${!filtered.length
-                  ? html`<div class="cand muted opening-entity-empty">${this.host._t('marker.nothing_found')}</div>`
-                  : nothing}
-              </div>
-            </div>`
-          : nothing}`;
+      return html`<div class="hpf-form">${sourcePicker({
+        id: `opening-${kind}-entity`, open,
+        current: cur ? { label: selectedLabel, sub: cur } : null,
+        placeholder: this.host._t('opening.none'),
+        ariaLabel: this.host._t(kind === 'contact' ? 'opening.contact_label' : 'opening.lock_label'),
+        filter, filterPlaceholder: this.host._t('opening.search_ph'),
+        candidates: [{ value: '', label: this.host._t('opening.none'), sub: '' },
+          ...filtered.map(candidate => ({ ...candidate, sub: candidate.value }))],
+        selected: cur, emptyText: this.host._t('marker.nothing_found'),
+        onToggle: () => this._toggleOpeningEntityPicker(kind),
+        onClose: () => {
+          if (this.host._openingDialog === d) this.host._openingDialog = { ...d, contactOpen: false, lockOpen: false };
+        },
+        onFilter: value => this._filterOpeningEntities(kind, value),
+        onPick: value => this._selectOpeningEntity(kind, value),
+      })}</div>`;
     };
     return html`<hp-dialog form-shell settings-layout compact class="ui-dialog" .hass=${this.host._presentation} data-kind="opening" wide
       .title=${leafEdit ? this.host._t('opening.features.leaf', { number: draftWindowFeatures(d).leaves.findIndex(leaf => leaf.id === leafEdit.id) + 1 })
@@ -11205,6 +11226,16 @@ public _renderOpeningDialog(): TemplateResult {
             }} />
 
           ` : nothing}
+          ${!leafEdit && (d.type === 'window' || d.type === 'door') ? html`
+            <div class="hpf-section-title" style="margin-top:16px">3D</div>
+            ${(['height_cm', ...(d.type === 'window' ? ['sill_height_cm'] : [])] as ('height_cm'|'sill_height_cm')[]).map(key=>html`
+              <label for=${`opening-${key}`}>${helpLabel(key==='height_cm'?'Высота проёма':'Высота нижней грани над полом',
+                html`<hp-help instant .ariaLabel=${key==='height_cm'?'Высота проёма':'Высота нижней грани над полом'}
+                  .text=${'Влияет только на 3D. Пусто — исходный размер; высота среза ограничивает видимую часть.'}></hp-help>`)}</label>
+              <div class="colorrow"><input id=${`opening-${key}`} class="namein hpf-input" data-field=${key} type="number" min=${key==='height_cm'?1:0} max="600" step="1"
+                placeholder=${String(key==='sill_height_cm'?53.2:d.type==='window'?86.8:128.8)} .value=${d[key]==null?'':String(d[key])}
+                @input=${(e:Event)=>{const raw=(e.target as HTMLInputElement).value,n=Number(raw); if(!raw||Number.isFinite(n)&&n>=(key==='height_cm'?1:0)&&n<=600) this.host._openingDialog={...d,[key]:raw?n:undefined};}} /><span>см</span></div>`)}
+          `:nothing}
           ${featureFields}
           ${this.host._haOpeningFeaturesApi !== 1 ? html`<div class="rhint">${this.host._t('opening.features.unavailable')}</div>` : nothing}
           ${!leafEdit && d.type === 'passage' && (d.contact || d.lock)

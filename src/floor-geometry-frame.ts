@@ -121,7 +121,7 @@ export async function prepareFloorGeometry(input: FloorGeometryInput, signal?: A
   if (input.projection === 'iso') {
     const iso = await import('./iso-scene-geometry');
     signal?.throwIfAborted();
-    const source = iso.createIsoStructuralSource({ space, walls, openCuts, openings,
+    const source = iso.createIsoStructuralSource({ rawSpace:raw, space, walls, openCuts, openings,
       partitionCuts: () => partitionCuts, roomOpenings: () => roomOpenings,
       cellCm, gridPitch, wallKeyPitch, coordinateScale: NORM_W, onBuild: () => {} });
     const cache = new Map();

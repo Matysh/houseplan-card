@@ -291,7 +291,9 @@ export type IsoRenderScene = IsoSceneCacheEntry & {
 
 export type IsoStructuralSource = {
   key: string;
+  wallHeight?: number;
   build: () => {
+    wallHeight?: number;
     walls: unknown;
     roundColumnRings?: number[][][];
     floor: unknown;
@@ -361,6 +363,7 @@ export type IsoSourceOpening = {
   flipV: boolean;
   opening_features?: OpeningFeatures;
   swingPosition?: RenderOpening['swing_position'];
+  height_cm?: number; sill_height_cm?: number;
 };
 
 export function isoSourceOpenings(
@@ -370,6 +373,7 @@ export function isoSourceOpenings(
     id: String(opening.id || sourceIndex),
     sourceIndex,
     type: opening.type,
+    height_cm: opening.height_cm, sill_height_cm: opening.sill_height_cm,
     x: opening.rx,
     y: opening.ry,
     angle: Number(opening.angle) || 0,
@@ -422,6 +426,7 @@ export function isoStructuralOpeningHost(
 }
 
 export interface IsoStructuralSourceInput {
+  rawSpace?: {settings?: Record<string, unknown>};
   space: SpaceModel;
   walls: WallEntry[];
   openCuts: number[][];
@@ -443,7 +448,7 @@ export function createIsoStructuralSource(
   const openings = isoSourceOpenings(input.openings, input.coordinateScale);
   const openingHosts = openings.map((opening) =>
     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
-  const wallHeight = gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
+  const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
   const referenceHeight = gridVisualUnits(ISO_WALL_HEIGHT, input.cellCm);
   const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);
   const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);
@@ -467,7 +472,7 @@ export function createIsoStructuralSource(
     algorithm: 7, // #1451: fixed orthographic cutaway and physical opening masonry
   })}`;
   return {
-    key,
+    key, wallHeight,
     build: () => {
       input.onBuild();
       const bodies = physicalBodyParts(
@@ -517,6 +522,7 @@ export function createIsoStructuralSource(
       });
       const frozenBases = Object.freeze(openingBases);
       return {
+        wallHeight,
         walls: united?.components.flatMap((component) => component.geom) || [],
         roundColumnRings,
         floor,
@@ -545,7 +551,7 @@ export interface ResolveIsoSceneInput {
 
 export function resolveIsoScene(input: ResolveIsoSceneInput): IsoRenderScene {
   const rotation = planRotation(input.rotation);
-  const wallHeight = gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
+  const wallHeight = input.source.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
   const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);
   const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);
   const cached = lruRead(input.cache, input.source.key);
@@ -687,6 +693,7 @@ export function resolveIsoOverlayFitEnvelope(
 }
 
 export interface IsoOverlaySceneInput {
+  rawSpace?: {settings?: Record<string, unknown>};
   camera?: Readonly<IsoCamera>;
   /** Local UI Lab opt-in: project tile faces onto the floor at their saved point. */
   floorAlignedMarkers?: boolean;
@@ -779,7 +786,7 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
   const cameraSignature = JSON.stringify(input.camera || ISO_CAMERA);
   const roomRows = isoOverlayRooms(input.space);
   const rooms = roomRows.map((row) => row.overlayRoom);
-  const wallHeight = gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
+  const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
   const markerHalfSize = (size: PlanPoint): PlanPoint => {
     if (!input.floorAlignedMarkers) return size;
     const [a, b, c, d] = isoFloorMatrix(input.camera);

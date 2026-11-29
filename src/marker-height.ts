@@ -59,9 +59,9 @@ export function markerHeightGeometry(
 ): { top: number; thickness: number; level: string } {
   const height = storedHeight(value, markerHeightLimitCm(strip));
   if (height == null) {
-    return { top: automaticTop, thickness: diameter * (strip ? LED_DEPTH_RATIO : ICON_DEPTH_RATIO), level: 'auto' };
+    return { top: automaticTop, thickness: Math.min(automaticTop, diameter * (strip ? LED_DEPTH_RATIO : ICON_DEPTH_RATIO)), level: 'auto' };
   }
   const units = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * gridVisualScale(cellCm);
   const bodyHeight = strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM;
-  return { top: Math.min(automaticTop, (height + bodyHeight) * units), thickness: bodyHeight * units, level: String(height) };
+  return { top: (height + bodyHeight) * units, thickness: bodyHeight * units, level: String(height) };
 }

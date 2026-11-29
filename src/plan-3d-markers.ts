@@ -305,7 +305,7 @@ export class Plan3dMarkerLayer {
   present(markers: readonly Plan3dMarker[], devicePixelsPerUnit: number, raster?: MarkerRaster): void {
     const live = new Set<string>();
     const work: { key: string; marker: Plan3dMarker; face: Plan3dMarkerFace;
-      size: number; priority: number; order: number }[] = [];
+      size: number; priority: number; order: number; depthRank: number }[] = [];
     for (const marker of markers) marker.faces.forEach((face, index) => {
       const key = marker.id + ':' + index;
       if (!(face.left < face.right && face.top < face.bottom && marker.diameter > 0)) return;
@@ -314,8 +314,28 @@ export class Plan3dMarkerLayer {
       const measured = raster && nominal > 80 ? capPixels(marker, face, raster) : undefined;
       const baseline = Math.min(BASE_CELL_LIMIT, cellSize(nominal));
       const size = Math.max(baseline, measured ? cellSize(measured.pixels) : 0);
-      work.push({ key, marker, face, size, priority: measured?.priority ?? Infinity, order: work.length + 1 });
+      work.push({ key, marker, face, size, priority: measured?.priority ?? Infinity, order: work.length + 1, depthRank: 0 });
     });
+    // A renderOrder alone cannot resolve coplanar triangles: interpolation
+    // still differs by a few depth-buffer units. Give intersecting caps a
+    // stable tie-break, independent of camera, atlas allocation and hover.
+    // Only coincident heights participate; physical elevations are unchanged.
+    const ranked = [...work].sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0).map(row => {
+      const points = ring(row.face, row.marker.diameter);
+      return { row, left: Math.min(...points.map(p => p[0])) + row.marker.center[0],
+        right: Math.max(...points.map(p => p[0])) + row.marker.center[0],
+        top: Math.min(...points.map(p => p[1])) + row.marker.center[1],
+        bottom: Math.max(...points.map(p => p[1])) + row.marker.center[1] };
+    });
+    for (let i = 0; i < ranked.length; i++) {
+      const a = ranked[i];
+      for (let j = 0; j < i; j++) {
+        const b = ranked[j];
+        if (Math.abs(a.row.marker.height - b.row.marker.height) < 1e-6
+          && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
+          a.row.depthRank = Math.max(a.row.depthRank, b.row.depthRank + 1);
+      }
+    }
     for (const [key, paint] of this.markers) {
       if (live.has(key)) continue;
       this.retire(paint);
@@ -351,7 +371,7 @@ export class Plan3dMarkerLayer {
       if (paint.cell && spare.has(paint.cell.page)) this.clearInk(paint);
     // Allocation order follows focus priority; draw/pick order stays in the
     // original marker order regardless of which pages were compacted.
-    const update = ({ key, marker, face, size, order }: typeof work[number]) => this.update(key, marker, face, size, order);
+    const update = ({ key, marker, face, size, order, depthRank }: typeof work[number]) => this.update(key, marker, face, size, order, depthRank);
     for (const row of nearest) if (row.size > BASE_CELL_LIMIT) update(row);
     for (const row of work) if (row.size <= BASE_CELL_LIMIT || !row.face.glyph) update(row);
   }
@@ -360,7 +380,7 @@ export class Plan3dMarkerLayer {
     this.markers.get(id + ':0')?.body.position.setX(x).setZ(y);
   }
 
-  private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, order: number): void {
+  private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, order: number, depthRank: number): void {
     const { center: [x, y], diameter, height } = marker;
     const { left, right, top, bottom, rx, ry, angle = 0 } = face;
     const w = (right - left) * diameter, h = (bottom - top) * diameter;
@@ -376,14 +396,15 @@ export class Plan3dMarkerLayer {
       this.markers.set(key, paint = { key: geometryKey, body });
     }
     const cap = paint.body.material[0];
-    // In the equal-depth case resolve a tie in the same marker order as the
-    // interactive DOM and the colour-picking pass.
     const opacity = marker.opacity ?? 1, translucent = opacity < 1;
     // The prism is convex and paints only its outward faces. The visible cap
     // already contains its glyph, so the whole shell is blended once, against
     // the same scene depth rather than as a second screen-space marker.
     paint.body.renderOrder = translucent ? 0 : order;
     for (const material of paint.body.material) {
+      material.polygonOffset = depthRank > 0;
+      material.polygonOffsetFactor = 0;
+      material.polygonOffsetUnits = -16 * depthRank;
       material.opacity = opacity;
       if (material.transparent !== translucent) {
         material.transparent = translucent;

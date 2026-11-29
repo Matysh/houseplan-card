@@ -14,6 +14,7 @@ import type { PropertiesString } from './strings';
 import { cmPerNorm, decorPropertiesBox, canonicalPropertiesAngle, type PropertiesBackdrop } from './transforms';
 import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
+import { furnitureVerticalSize } from '../../furniture-height';
 
 export interface PropertiesSpace extends PropertiesBackdrop {
   id: string; title: string; plan_url?: string;
@@ -147,6 +148,8 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       featureTitle = 'column'; features.push(choice('shape', 'shape', column.shape, ['square', 'circle'].map(key => ({ value: key, label: t(key as PropertiesString) }))));
     } else if (target.kind === 'opening') {
       const opening = target.value; kind = opening.type;
+      actions = [{ ...action('opening-settings', 'opening_settings', 'settings'), wide: true },
+        { ...action('delete', 'delete', 'delete'), wide: true }];
       position = [numericPos('x', opening.x, true), numericPos('y', opening.y, true)];
       const ref = context.openingReference;
       position.push({ key: 'gap', label: ref?.source === 'host-end' ? 'wall_end_gap' : 'corner_gap',
@@ -155,6 +158,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       positionHint = ref ? 'gap_hint' : 'gap_unavailable';
       geometry = [number('length', 'opening_width', opening.length * factor, 'cm', { min: 20, max: 600, step: 5 }), disabled('h', 'height'), angle(opening.angle, true), disabled('scale', 'scale', '%')];
       geometryHint = 'opening_hint';
+      if(opening.type==='window'||opening.type==='door') {
+        geometry[1]=number('height_cm','vertical_height',opening.height_cm ?? (opening.type==='window'?86.8:128.8),'cm',{min:1,max:600});
+        if(opening.type==='window') geometry.push(number('sill_height_cm','sill_height',opening.sill_height_cm ?? 53.2,'cm',{min:0,max:600,wide:true}));
+      }
       if (opening.type !== 'passage') {
         featureTitle = opening.type === 'door' ? 'door_features' : opening.type;
         if (opening.type === 'door') features.push({ key: 'light_transparent', label: 'light_transparent', value: opening.light_transparent === true, control: 'toggle', wide: true });
@@ -267,7 +274,20 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           ...color('fill', 'fill', visual.fillColor, visual.fillOpacity), value: { color: visual.fillColor, opacity: visual.fillOpacity, noFill: !visual.fill },
         };
         if (shape.kind === 'line') appearance[3] = { key: 'line_style', label: 'line_style', value: shape.line_style ?? 'solid', control: 'select', options: ['solid', 'dashed'].map(value => ({ value, label: t(value as PropertiesString) })) };
-        if (shape.kind === 'furniture') { featureTitle = 'furniture'; reflection(shape); }
+        if (shape.kind === 'furniture') {
+          featureTitle = 'furniture'; reflection(shape);
+          const vertical = furnitureVerticalSize(shape);
+          features.push(number('furniture_height','model_height',vertical.height,'cm',{min:.1,max:10000,wide:true}),
+            number('furniture_elevation','model_elevation',vertical.elevation,'cm',{min:0,max:10000,wide:true}));
+        }
+      }
+      if(shape.labModel) {
+        title=shape.labModel.name;featureTitle='model_3d';
+        features.splice(0,features.length,
+          number('model_height','model_height',shape.labModel.height_cm,'cm',{min:.1,max:10000,wide:true}),
+          number('model_elevation','model_elevation',shape.labModel.elevation_cm,'cm',{min:0,max:10000,wide:true}));
+        appearance=[];
+        geometry[0].label='length';geometry[1].label='width';
       }
       const atFront = space.decor?.[space.decor.length - 1]?.id === shape.id, atBack = space.decor?.[0]?.id === shape.id;
       actions = [

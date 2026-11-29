@@ -1,4 +1,6 @@
+import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
 import { architecturalFloorTone } from './iso-architectural-tone';
+import { ensureLabModelViews, labModelTopView, labModelRevision } from './lab-models';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
 import { floorCacheKeys, cacheSha256 } from './floor-cache-key';
@@ -664,6 +666,7 @@ interface FloorSwitchPresentation {
 const HANDLE_PAINT_ORDER = ['edges', 'corners'] as const;
 
 export class HouseplanCard extends LitElement {
+  private _roofWindows = new RoofWindowRuntime(this as unknown as RoofWindowHost);
   constructor() {
     super();
     new DeviceSignalController(this, () => this.hass, () => this._publishHaSignalEnvironment());
@@ -1574,6 +1577,7 @@ export class HouseplanCard extends LitElement {
     fill?: boolean; fillColor?: string; fillOpacity?: number;
     lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string;
     symbol?: string;
+    furnitureHeightCm?: number; furnitureElevationCm?: number;
     assetId?: string;
     sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean;
   } | null = null;
@@ -3594,7 +3598,7 @@ export class HouseplanCard extends LitElement {
   } | null = null;
   /** Wedge memo: recomputed only when (azimuth, elevation, north, cfg rev) change (docs/SUN.md). */
   private _sunRaysCache: { key: string; rays: SunRay[]; rims: number[][][][] } | null = null;
-  private _isoSunCache: { key: string; wallHeight: number; beams: import('./iso-sun').IsoSunBeam[] } | null = null;
+  private _isoSunCache: { key: string; wallHeight: number; beams: import('./iso-sun').IsoSunLight[] } | null = null;
   /** Browser-local fallback lifecycle; real sun updates arrive through hass. */
   private _dayCycleTimer = 0;
   private _dayCycleClockKey = '';
@@ -4885,7 +4889,7 @@ export class HouseplanCard extends LitElement {
     if (!this._markup) return;
     if ((undo || redo) && inField) return; // keep native text-field history
     if ((e.key === 'Delete' || e.key === 'Backspace')
-        && !inField && !inEditorSecondary && this._editorRuntime?.stairs.deleteSelected()) {
+        && !inField && !inEditorSecondary && (this._roofWindows.remove() || this._editorRuntime?.stairs.deleteSelected())) {
       e.preventDefault(); return;
     }
     if ((e.key === 'Delete' || e.key === 'Backspace') && this._physicalSel
@@ -4930,6 +4934,7 @@ export class HouseplanCard extends LitElement {
       return;
     }
     if (e.key !== 'Escape') return;
+    if (this._roofWindows.escape()) { e.preventDefault(); return; }
     if (this._editorRuntime?._cancelOpeningDrag()) { e.preventDefault(); return; }
     if (this._editorRuntime?.nodeMove?.cancel()) { e.preventDefault(); return; }
     if (this._editorRuntime?.stairs.escape()) { e.preventDefault(); return; }
@@ -8656,6 +8661,7 @@ export class HouseplanCard extends LitElement {
     const openCuts = this._openCuts();
     const openings = this._openingsR;
     return runtime.createIsoStructuralSource({
+      rawSpace:this._curSpaceCfg,
       space, walls, openCuts, openings,
       partitionCuts: () => this._partitionOpeningCuts(space),
       roomOpenings: () => this._roomWallOpeningInputs(openings, space),
@@ -8762,6 +8768,7 @@ export class HouseplanCard extends LitElement {
     const runtime = this._isoSceneRuntime;
     if (!runtime || !layers?.structural || !structural) return null;
     return runtime.buildIsoOverlayRenderScene({
+      rawSpace:this._curSpaceCfg,
       space, devices: devs, openings: this._openingsR, display: disp,
       structure: structural.geometry, camera: structural.camera,
       openingBases: structural.openings,
@@ -9600,6 +9607,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _stagePointerMove(ev: PointerEvent): void {
+    this._roofWindows.hover(ev);
     const path = ev.composedPath();
     const sceneInput = sceneGestureFromPath(path);
     if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
@@ -9736,6 +9744,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _stagePointerLeave(ev: PointerEvent): void {
+    this._roofWindows.leave();
     this._gestureHover = null;
     if (this._plan3dPresentation) this._clearSpatialRoomHover();
     this._editorRuntime?.stairs.clearPlacementPreview();
@@ -10867,6 +10876,7 @@ export class HouseplanCard extends LitElement {
   private _markupClick(ev: MouseEvent): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
     if (!this._editorRuntime) return;
+    if (this._roofWindows.click(ev)) return;
     return this._editorRuntime._markupClick(ev);
   }
 
@@ -11351,6 +11361,7 @@ export class HouseplanCard extends LitElement {
     staticOnly = false,
   ): TemplateResult {
     const W = NORM_W, H = this._decorH;
+    if(this._decorList.some(sh=>sh.labModel))ensureLabModelViews(this);
     const editing = this._mode === 'decor';
     const erasing = editing && this._decorTool === 'erase';
     const preparedSelect = editing && !!this._editorRuntime && this._canEdit && !this._kiosk;
@@ -11371,6 +11382,7 @@ export class HouseplanCard extends LitElement {
     );
     const onlyIds = Array.isArray(onlyId) ? new Set(onlyId) : null;
     let decorShapes = this._decorList.flatMap(record => {
+      if(paint==='floor' && record.labModel) return [];
       const cabinet = record.kind === 'furniture' && record.tv_cabinet_id
         ? tvCabinet(this._decorList, record) : undefined;
       const owner = cabinet ?? record;
@@ -11382,7 +11394,7 @@ export class HouseplanCard extends LitElement {
     // Tilted Lab furniture sits above floor light. Keep flat/unsupported decor
     // in its original slot; each object is painted exactly once.
     if (paint === 'floor') decorShapes = decorShapes.filter(({ shape }) => shape.kind !== 'furniture' || !furnitureParts(shape.symbol));
-    const shapes = decorShapes.map(({record, shape: sh, owner, cabinet}) => guard([this._modeSceneRevision, FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
+    const shapes = decorShapes.map(({record, shape: sh, owner, cabinet}) => guard([this._modeSceneRevision, labModelRevision(), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
       editing && this._decorSel === owner.id, erasing, preparedSelect,
       sh.kind === 'image' && !this._decorAssets.has(sh.asset_id) && editing], () => {
       const cls = 'dshape' + (editing && this._decorSel === owner.id ? ' dsel' : '');
@@ -11410,6 +11422,15 @@ export class HouseplanCard extends LitElement {
       if (sh.kind === 'rect') {
         const cx = (sh.x + sh.w / 2) * W, cy = (sh.y + sh.h / 2) * H;
         const ang = normalizeAngle(sh.angle);
+        const topView=sh.labModel&&labModelTopView(sh.labModel.asset);
+        if(topView)return svg`<image class="${cls} dimage" data-hp="decor" data-id=${sh.id} data-kind="rect" data-model-view="top"
+          href=${topView} x=${sh.x*W} y=${sh.y*H} width=${sh.w*W} height=${sh.h*H}
+          preserveAspectRatio="none" opacity=${style.opacity}
+          transform=${ang ? `rotate(${ang} ${cx} ${cy})` : nothing}
+          @pointerdown=${down} @dblclick=${dbl}></image>
+          ${erasing ? svg`<rect class="dshape derasehit" data-hp="decor" data-id=${sh.id} data-kind="rect"
+            x=${sh.x*W} y=${sh.y*H} width=${sh.w*W} height=${sh.h*H}
+            transform=${ang ? `rotate(${ang} ${cx} ${cy})` : nothing} @pointerdown=${down}></rect>` : nothing}`;
         return svg`<rect class="${cls}" data-hp="decor" data-id="${sh.id}" data-kind="${sh.kind}"
           x="${sh.x * W}" y="${sh.y * H}" width="${sh.w * W}" height="${sh.h * H}"
           stroke="${style.color}" stroke-opacity="${style.opacity}" stroke-width="${strokeWidth}"
@@ -11553,11 +11574,15 @@ export class HouseplanCard extends LitElement {
       id: 'opening',
       label: this._t('markup.opening'),
       icon: 'mdi:door',
-      activeItemId: this._tool === 'opening' ? this._openingPreset?.type : undefined,
+      activeItemId: this._tool === 'skylight' ? 'skylight' : this._tool === 'opening' ? this._openingPreset?.type : undefined,
       items: [
         {
           id: 'window', label: this._t('opening.window'), icon: 'mdi:window-closed-variant',
           role: 'tool', invoke: () => this._activateOpeningPlacement('window'),
+        },
+        {
+          id: 'skylight', label: 'Мансардное окно', icon: 'mdi:window-closed',
+          role: 'tool', invoke: () => this._roofWindows.activate(),
         },
         {
           id: 'door', label: this._t('opening.door'), icon: 'mdi:door-open',
@@ -11581,6 +11606,8 @@ export class HouseplanCard extends LitElement {
     const group = this._editorSecondary?.activeGroup(this._editorToolbarGroups);
     if (group) return `${base}:group:${group.id}:${this._editorSecondary?.groupGeneration}`;
     if (this._mode === 'plan') {
+      const opening = this._editorRuntime?.properties.selectedOpening;
+      if (opening) return `${base}:selection:opening:${opening.id}`;
       const sel = this._physicalSel;
       if (sel) return `${base}:selection:${sel.kind}:${sel.id}`;
       const stairKey = this._editorRuntime?.stairs.selectionKey();
@@ -12874,7 +12901,7 @@ export class HouseplanCard extends LitElement {
     };
   }
 
-  private _renderSunRays(space: SpaceModel, capture3d?: (beams: readonly import('./iso-sun').IsoSunBeam[]) => void): TemplateResult {
+  private _renderSunRays(space: SpaceModel, capture3d?: (beams: readonly import('./iso-sun').IsoSunLight[]) => void): TemplateResult {
     const empty = svg`` as unknown as TemplateResult;
     // HARD gates — the feature is simply not on: leaving an editor, a space
     // with rays off, or night. Those never fade, they just are not there.
@@ -12926,12 +12953,20 @@ export class HouseplanCard extends LitElement {
       [sun.azimuth, sun.elevation, north, origin, sunRoomSettingsKey(space.rooms)], zeroWalls);
     const isoSun = this._renderProjection === 'iso' ? this._isoSceneRuntime : null;
     if (isoSun) { // #649 п.2: the 2.5D View paints soft light along the sun instead of the Flat wedges
-      const wallHeight = gridVisualUnits(isoDisplayWallHeight(), this._cellCm);
-      const isoKey = `${key}|${this._cellCm}|${wallHeight}|${[...(this._isoLightFloors ?? [])].join(',')}`;
+      // UI Lab #1631: use the same physical aperture and section as 3D geometry.
+      const wallHeight = gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm);
+      const cmToUnits = this._gridPitch / this._cellCm;
+      const sillHeightByOpening = Object.fromEntries(this._openingsR.map(o => [o.id,
+        o.type === 'window' ? (o.sill_height_cm ?? 53.2) * cmToUnits : 0]));
+      const topHeightByOpening = Object.fromEntries(this._openingsR.map(o => [o.id,
+        sillHeightByOpening[o.id] + (o.height_cm ?? (o.type === 'window' ? 86.8 : o.type === 'gate' ? 140 : 128.8)) * cmToUnits]));
+      const isoKey = `${key}|${this._cellCm}|${wallHeight}|${JSON.stringify(sillHeightByOpening)}|${JSON.stringify(topHeightByOpening)}|${[...(this._isoLightFloors ?? [])].join(',')}`;
       if (this._isoSunCache?.key !== isoKey) {
         this._floorCacheBuilds.isoSun++;
         const inputs = this._sunInputs(space, zeroWalls, windows);
-        this._isoSunCache = { key: isoKey, wallHeight, beams: isoSun.computeIsoSunBeams({ ...inputs, azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight, lightFloorRooms: this._isoLightFloors ?? undefined }) };
+        this._isoSunCache = { key: isoKey, wallHeight, beams: isoSun.computeIsoSunLights({ ...inputs,
+          azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight,
+          sillHeightByOpening, topHeightByOpening }) };
       }
       capture3d?.(this._isoSunCache.beams);
       return svg``;
@@ -14089,7 +14124,7 @@ export class HouseplanCard extends LitElement {
     }
     const spatial = isoFrame?.layers.structural === true;
     const roomHover = this._roomHoverPaths(space);
-    let sun3d: readonly import('./iso-sun').IsoSunBeam[] = [];
+    let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
     if (iso) this._renderSunRays(space, beams => { sun3d = beams; });
     // Eager pattern for the flat wall layer (#689).
     const hatchStep = wallHatchStepUnits(this._cellCm);
@@ -14162,7 +14197,7 @@ export class HouseplanCard extends LitElement {
       this._spatial.presentation = {
         preset: isoCameraFor(this._rotationForProjection('iso')),
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
-        sectionHeight: gridVisualUnits(isoDisplayWallHeight(), this._cellCm),
+        sectionHeight: gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm),
         lightScope: [this.planHost.authorityKey, isoScene.key, this._space].join('|'),
         animateLights: !this._reducedMotion && !this._modeTransitionBusy && !this._floorPassive,
         labelShadows: disp.showNames ? space.rooms.flatMap((room): import('./plan-3d-world').Plan3dContactShadow[] => {
@@ -14182,7 +14217,7 @@ export class HouseplanCard extends LitElement {
           floorInk: floorInk(false),
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
-          panels: isoFrame.panels, rooms: rooms3d(roomFills), furniture: furniture3d, stairs: this._stairsView.physicalItems(),
+          panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : (this._curSpaceCfg as any)?.roof_windows ?? [], rooms: rooms3d(roomFills), furniture: furniture3d, labModels:disp.hideDecor?[]:this._decorList.filter(sh=>sh.labModel), stairs: this._stairsView.physicalItems(),
           ribbons: this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
           decorWidth: NORM_W, decorHeight: this._decorH,
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
@@ -14192,11 +14227,11 @@ export class HouseplanCard extends LitElement {
             intensity: source.alpha,
           } as import('./plan-3d-light-field').Plan3dLight)),
           ...sun3d.map(beam => ({
-            id: `sun:${beam.openingId}:${beam.roomId}`, points: [beam.a, beam.b], height: 0,
-            radius: Math.hypot(...beam.shift), color: beam.lightFloor ? '#e2b95e' : '#ffe9b4',
-            intensity: this._sunOut ? 0 : beam.lightFloor ? .46 : .62,
-            visible: beam.polys.map(poly => 'M ' + poly.map(point => point.join(' ')).join(' L ') + ' Z'),
-            sun: { inward: beam.normal, depth: beam.depth },
+            id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
+            radius: Math.max(1,beam.top), color: '#fff0ce',
+            intensity: this._sunOut ? 0 : .72,
+            visible: [],
+            sun: { inward: beam.normal, depth: 1, direction: beam.direction, bottom: beam.bottom, top: beam.top },
           }))],
         },
       };
@@ -14434,7 +14469,7 @@ export class HouseplanCard extends LitElement {
               : nothing}` },
       { id: "rooms", inputs: [...sceneInputs, disp.showBorders ? 'normal' : this._modeTransitionBusy || this._mode === 'view' || this._mode === 'plan' ? 'view' : 'editor'], render: () => svg`${renderRooms(this._mode === 'plan' || this._modeTransitionBusy ? 'view' : this._mode, this._mode !== 'plan')}` },
       { id:'room-ink', inputs:[...sceneInputs, planInk, this._mergeSel, this._splitSel], render:()=>planInk ? renderRooms('plan', this._markup) : nothing },
-      { id: "decor", inputs: [...sceneInputs, ...[this._mode === 'decor', disp.hideDecor, !!this._decorSel, this._decorList.some(item => this._mode === 'decor' && item.kind === 'image' && !this._decorAssets.has(item.asset_id)), this._decorSel, this._decorTool, this._renderPixelsPerUnit(view)]], render: () => svg`${this._renderRoomHoverFill(roomHover)}
+      { id: "decor", inputs: [labModelRevision(), ...sceneInputs, ...[this._mode === 'decor', disp.hideDecor, !!this._decorSel, this._decorList.some(item => this._mode === 'decor' && item.kind === 'image' && !this._decorAssets.has(item.asset_id)), this._decorSel, this._decorTool, this._renderPixelsPerUnit(view)]], render: () => svg`${this._renderRoomHoverFill(roomHover)}
             ${''/* Decor is one composition layer above every floor treatment
                    (room fill/hover and opening tunnels) and below
                    live lighting, physical plan geometry and devices. Keep
@@ -14487,7 +14522,8 @@ export class HouseplanCard extends LitElement {
       { id: "led", inputs: [...sceneInputs, this._mode], render: () => svg`${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
             ${this._mode === 'devices' && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
               ? this._ledEd(space.id)?.layer(space) : nothing}` },
-      { id: "editor-top", inputs: [...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h]], render: () => svg`${this._renderWallThickUi()}
+      { id: "editor-top", inputs: [this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h]], render: () => svg`${this._roofWindows.render(view, this._stageEl?.clientWidth || 1000, disp.hideOpenings, disp.color)}
+            ${this._renderWallThickUi()}
             ${this._markup && this._tool === 'resize' ? this._renderResizeLayer(view) : nothing}
             ${''/* editor chrome, not plan content: the backdrop frame sits on
                    top of everything the plan draws so its handles stay
@@ -14619,7 +14655,7 @@ export class HouseplanCard extends LitElement {
           @click=${(e: MouseEvent) => this._markupClick(e)}
           @wheel=${(e: WheelEvent) => this._onWheel(e)}
           @contextmenu=${this._mode === 'decor' ? (e: MouseEvent) => this._editorRuntime?.decorOrder.open(e)
-            : this._mode === 'plan' ? (e: MouseEvent) => this._editorRuntime?.roomMenu.open(e) : nothing}
+            : this._mode === 'plan' ? (e: MouseEvent) => { this._editorRuntime?.openingMenu.open(e); this._editorRuntime?.roomMenu.open(e); } : nothing}
           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
           @pointermove=${(e: PointerEvent) => this._stagePointerMove(e)}
           @pointerleave=${(e: PointerEvent) => { this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
@@ -14711,6 +14747,7 @@ export class HouseplanCard extends LitElement {
             ${planInk ? this._editorRuntime?._renderRoomGears(space, view) : nothing}
             ${this._renderHaZigbeeTopology(space.id, view)}
           </div></div></div>
+          ${this._roofWindows.renderView(view, disp.hideOpenings, disp.color)}
           <div data-hp-live-editor-html></div>
           `}
           </div>
@@ -14766,10 +14803,11 @@ export class HouseplanCard extends LitElement {
         ${stage}
 
         ${this._headerActionsMenu?.render() ?? nothing}
-        ${this._editorRuntime?.properties.render()}
+        ${this._roofWindows.panelVisible ? this._roofWindows.panel() : this._editorRuntime?.properties.render()}
         ${dialogPresence(this._editorRuntime?.deviceCopy.render())}
         ${this._editorRuntime?.decorOrder.render()}
         ${this._editorRuntime?.roomMenu.render()}
+        ${this._editorRuntime?.openingMenu.render()}
         ${this._editorRuntime?.nodeMove?.renderMenu()}
         ${dialogPresence(this._roomDialog ? this._editorRuntime ? this._renderRoomDialog() : nothing : nothing, animateDialogExit(this, 'room'))}
         ${dialogPresence(this._mergeDialog ? this._editorRuntime ? this._renderMergeDialog() : nothing : nothing)}

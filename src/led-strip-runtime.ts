@@ -273,7 +273,7 @@ export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, d
 
 function ledHeight(host: LedCardHost, device: DevItem, diameter: number) {
   return markerHeightGeometry(device.marker?.height_cm, host._cellCm,
-    gridVisualUnits(isoDisplayWallHeight(), host._cellCm), diameter, true);
+    gridVisualUnits(isoDisplayWallHeight((host as any)._curSpaceCfg), host._cellCm), diameter, true);
 }
 
 export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow: boolean) {

@@ -1,5 +1,5 @@
 import { union, type Geom } from 'polyclip-ts';
-import { isoOpeningMasonry, type IsoOpeningBasis, type IsoOpeningSurface } from './iso-openings';
+import { isoOpeningMasonryBands, type IsoOpeningBasis, type IsoOpeningSurface } from './iso-openings';
 import type { Plan3dVertex } from './plan-3d-mesh';
 import type { PlanPoint } from './iso-projection';
 
@@ -16,8 +16,7 @@ const signedArea = (ring: readonly PlanPoint[]) => ring.reduce((area, [x, y], i)
  * the rest of the wall. No camera-dependent geometry or pixels enter here. */
 export function plan3dWallShell(walls: readonly Polygon[], openings: readonly IsoOpeningBasis[], height: number) {
   const masonry = openings.flatMap(opening => {
-    const body = isoOpeningMasonry(opening);
-    return body && body.top > body.bottom ? [body] : [];
+    return isoOpeningMasonryBands(opening).filter(body=>body.top>body.bottom);
   });
   const base: Band = { polygons: walls, low: 0, high: height };
   const levels = [...new Set([0, height, ...masonry.flatMap(body => [body.bottom, body.top])])]
