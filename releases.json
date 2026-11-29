@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1714,
+  "revision": 1715,
   "active": "v2.0.1-beta.1-20261129",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -371827,7 +371827,14 @@
           "status": "pending"
         }
       ],
-      "diagnostics": []
+      "diagnostics": [],
+      "shipReview": {
+        "sha": "ab089321e2b9c335e26491a16460f00e69da4225",
+        "requestId": "ship-review:11b2093dbef2a00829ecac5953517f2fa4e73bd1dafc074596c5617baf19725d",
+        "selectionDigest": "1702b4c9c6401c11be6786a4f4808388d9d621d6fd7743e73b967b47bac7006a",
+        "status": "pending",
+        "inventoryComplete": true
+      }
     }
   },
   "published": {
@@ -377935,7 +377942,8 @@
     "github:46107107699:1:complete:completion:520c4dba-87c2-4161-ac30-976db9ed6ee4": "6d327ad091fb8e076e70c5798751bc0899d0e6adc4ab2bd208f29895fcab279a",
     "github:46107107699:1:complete:completion:0245a4cc-fc26-4a48-89d3-6334230f3ead": "a1db4723896ee2245daf0bea139968808b224241e67d4ee11602d516442a9017",
     "create:v2-0-1-beta-1:20261129": "8e1c9afce2ece972ca13b906f48590419db4e47d0db83c569fb8bc07f92e6b17",
-    "fix:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225": "4ca0812f5219859322e2869a3c3fc2d1fa88a77f0d2f167232ad1f5a97ca1351"
+    "fix:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225": "4ca0812f5219859322e2869a3c3fc2d1fa88a77f0d2f167232ad1f5a97ca1351",
+    "ship-review:prepare:d12a599f-8e60-4fd3-a10d-d255a3720ff7": "ac066d8bfa929d32c92230033c2346220f62930816000d0b093e9fb0b69cf04c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -401541,6 +401549,36 @@
         "createdAt": "2026-11-28T00:46:42.648Z",
         "markdown": "Пакетное ревью ship перед v2.0.0-beta.5: новых непросмотренных изменений нет.\n\nЗадач ship в кандидате: 14; засчитано прежних принятых результатов: 14."
       }
+    },
+    "ship-review:11b2093dbef2a00829ecac5953517f2fa4e73bd1dafc074596c5617baf19725d": {
+      "packet": {
+        "schema": 1,
+        "candidateId": "v2.0.1-beta.1-20261129",
+        "base": "49cef71352d216ef6121e045d877967e414442fb",
+        "head": "ab089321e2b9c335e26491a16460f00e69da4225",
+        "version": "v2.0.1-beta.1",
+        "selectionDigest": "1702b4c9c6401c11be6786a4f4808388d9d621d6fd7743e73b967b47bac7006a",
+        "requestId": "ship-review:11b2093dbef2a00829ecac5953517f2fa4e73bd1dafc074596c5617baf19725d",
+        "tasks": [
+          {
+            "issue": 1633,
+            "title": "Обновить принятый визуальный эталон обводки комнат в 3D",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1633",
+            "body": "Продолжение #1632. Владелец принял новый кадр в чате 28 ноября 2026 г.\n\nОбновить `panel-isometric-stage3-overlays-dark` и его запись происхождения через `golden-accept`. На кадре обводка перенесена с пола на верхние внутренние рёбра стен. Исходный снимок сделан на `7074511190d8cc67705b39b3cb960dea36ba8618`, SHA‑256 PNG `92dec60c7053fbca6f67cd712755f40b7cce82ef7bd02ce9fed2ff3b978b8c95`.\n\nАдресная проверка после обновления прошла в Chromium: 0 отличающихся пикселей.",
+            "commits": [
+              "08d74090286e0fcd69be8d002978bfb6b889b502"
+            ],
+            "fingerprint": "8c53e596186f55157db8d0256e46b9fa0ba04f37be20ff831450aa9201a8e367",
+            "track": "ship"
+          }
+        ],
+        "pending": [
+          1633
+        ],
+        "reused": [],
+        "unclassified": []
+      },
+      "result": null
     }
   }
 }
