@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+## v2.0.1-beta.1 — 2026-11-29
+
 - Restore the nightly mutation witnesses for Optimize preview ownership, Zigbee routes over 3D devices, and Flat View with hidden borders (#1634).
 
 - Update the reviewed visual reference for the 3D room outline (#1633).
 - In 3D, detect room hover at the wall cut and highlight the upper inner edges of the selected room (#1632).
+- Refresh the House Plan 2.0.0 guide and clarify the 3D rendering documentation (#1628).
 
 ## v2.0.0 — 2026-11-28
 
