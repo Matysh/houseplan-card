@@ -1,6 +1,7 @@
 import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
 import { architecturalFloorTone } from './iso-architectural-tone';
-import { ensureLabModelViews, labModelTopView, labModelRevision } from './lab-models';
+import { ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewsReady,
+  visibleModelShapes } from './model-assets';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
 import { floorCacheKeys, cacheSha256 } from './floor-cache-key';
@@ -2778,7 +2779,7 @@ export class HouseplanCard extends LitElement {
   private _startupRemoteVariant(floor: string, projection: 'flat' | 'iso', rotation: number): string | null {
     const raw = this._curSpaceCfg, disp = this._spaceDisplayForRender(), space = this._spaceModelById(floor);
     if (!raw || !space || this._desiredProjection !== projection || raw.bg
-      || this._decorList.some(item => item.kind === 'image') || this._startupCameraBusy()) return null;
+      || this._decorList.some(item => item.kind === 'image' || item.kind === 'model3d') || this._startupCameraBusy()) return null;
     // The contact solver adjusts geometry from its own scene. Until its
     // accepted basis is available, be conservative instead of projecting an
     // unproven adjusted pose. Radars/vacuum state are never part of this paint.
@@ -3046,7 +3047,9 @@ export class HouseplanCard extends LitElement {
       || this._usesScreenCamera && (!this._screenReference || this._screenReferencePending)
       || this._plan3dPresentation && !this._plan3dHost?.canvas.hasAttribute('data-hp-plan-3d-ready')
       || this._mode !== 'view' || this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)) return;
-    const complete = this._continuity.hasCompleteFrame && this._continuityAssetsReady();
+    const modelsReady = this._spaceDisplayForRender().hideDecor
+      || modelViewsReady(this, this._decorList.filter(item => item.kind === 'model3d'));
+    const complete = this._continuity.hasCompleteFrame && this._continuityAssetsReady() && modelsReady;
     if (store.awaitsLive) {
       if (!this._continuityStageValid()) return;
       if (!complete && this._startupAssetWait !== null) {
@@ -3559,6 +3562,7 @@ export class HouseplanCard extends LitElement {
   private _haSupportPackageVersions: readonly number[] = [];
   /** #51: custom-image protocol capability from config/get; fail closed. */
   private _haDecorAssetsApi: number | null = null;
+  private _haModelAssetsApi: number | null = null;
   private _haSummaryPanelApi: number | null = null;
   private _haExternalScreensApi: number | null = null;
   private _haExternalScreensEventsApi: number | null = null;
@@ -10664,6 +10668,7 @@ export class HouseplanCard extends LitElement {
         type: 'houseplan/config/set', config: canonicalCandidate, expected_rev: expectedRev,
         ...(this._haOpeningFeaturesApi === 1 ? { opening_features_api: 1 } : {}),
         ...(this._haSceneHeightsApi === 1 ? { scene_heights_api: 1 } : {}),
+        ...(this._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
         ...(this._haFurnitureWorkstationApi ? { furniture_workstation_api: this._haFurnitureWorkstationApi } : {}),
         ...(graph_change ? {graph_change} : {}),
         ...(contactLayout?{contact_layout:contactLayout}:{}),
@@ -11361,11 +11366,10 @@ export class HouseplanCard extends LitElement {
   private _renderDecorLayer(
     onlyId?: string | readonly string[] | null,
     planView = this._viewOr(this._baseVb()),
-    paint: 'all' | 'floor' = 'all',
+    paint: 'all' | 'floor' | 'flat-floor' = 'all',
     staticOnly = false,
   ): TemplateResult {
     const W = NORM_W, H = this._decorH;
-    if(this._decorList.some(sh=>sh.labModel))ensureLabModelViews(this);
     const editing = this._mode === 'decor';
     const erasing = editing && this._decorTool === 'erase';
     const preparedSelect = editing && !!this._editorRuntime && this._canEdit && !this._kiosk;
@@ -11386,7 +11390,7 @@ export class HouseplanCard extends LitElement {
     );
     const onlyIds = Array.isArray(onlyId) ? new Set(onlyId) : null;
     let decorShapes = this._decorList.flatMap(record => {
-      if(paint==='floor' && record.labModel) return [];
+      if (paint !== 'all' && record.kind === 'model3d') return [];
       const cabinet = record.kind === 'furniture' && record.tv_cabinet_id
         ? tvCabinet(this._decorList, record) : undefined;
       const owner = cabinet ?? record;
@@ -11398,7 +11402,7 @@ export class HouseplanCard extends LitElement {
     // Tilted Lab furniture sits above floor light. Keep flat/unsupported decor
     // in its original slot; each object is painted exactly once.
     if (paint === 'floor') decorShapes = decorShapes.filter(({ shape }) => shape.kind !== 'furniture' || !furnitureParts(shape.symbol));
-    const shapes = decorShapes.map(({record, shape: sh, owner, cabinet}) => guard([this._modeSceneRevision, labModelRevision(), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
+    const shapes = decorShapes.map(({record, shape: sh, owner, cabinet}) => guard([this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
       editing && this._decorSel === owner.id, erasing, preparedSelect,
       sh.kind === 'image' && !this._decorAssets.has(sh.asset_id) && editing], () => {
       const cls = 'dshape' + (editing && this._decorSel === owner.id ? ' dsel' : '');
@@ -11426,15 +11430,6 @@ export class HouseplanCard extends LitElement {
       if (sh.kind === 'rect') {
         const cx = (sh.x + sh.w / 2) * W, cy = (sh.y + sh.h / 2) * H;
         const ang = normalizeAngle(sh.angle);
-        const topView=sh.labModel&&labModelTopView(sh.labModel.asset);
-        if(topView)return svg`<image class="${cls} dimage" data-hp="decor" data-id=${sh.id} data-kind="rect" data-model-view="top"
-          href=${topView} x=${sh.x*W} y=${sh.y*H} width=${sh.w*W} height=${sh.h*H}
-          preserveAspectRatio="none" opacity=${style.opacity}
-          transform=${ang ? `rotate(${ang} ${cx} ${cy})` : nothing}
-          @pointerdown=${down} @dblclick=${dbl}></image>
-          ${erasing ? svg`<rect class="dshape derasehit" data-hp="decor" data-id=${sh.id} data-kind="rect"
-            x=${sh.x*W} y=${sh.y*H} width=${sh.w*W} height=${sh.h*H}
-            transform=${ang ? `rotate(${ang} ${cx} ${cy})` : nothing} @pointerdown=${down}></rect>` : nothing}`;
         return svg`<rect class="${cls}" data-hp="decor" data-id="${sh.id}" data-kind="${sh.kind}"
           x="${sh.x * W}" y="${sh.y * H}" width="${sh.w * W}" height="${sh.h * H}"
           stroke="${style.color}" stroke-opacity="${style.opacity}" stroke-width="${strokeWidth}"
@@ -11457,6 +11452,22 @@ export class HouseplanCard extends LitElement {
           ${erasing ? svg`<ellipse class="dshape derasehit" data-hp="decor" data-id="${sh.id}" data-kind="${sh.kind}"
             cx="${cx}" cy="${cy}" rx="${(sh.w / 2) * W}" ry="${(sh.h / 2) * H}"
             transform=${ang ? `rotate(${ang} ${cx} ${cy})` : nothing} @pointerdown=${down}></ellipse>` : nothing}`;
+      }
+      if (sh.kind === 'model3d') {
+        const projection = projectDecorImage({ ...sh, opacity: style.opacity }, W, H);
+        if (!projection) return nothing;
+        const [x, y, w, h, opacity, transform] = projection;
+        const status = modelStatus(this, sh.id);
+        const href = status === 'visible' ? modelTopView(this, sh.asset_id) : undefined;
+        return svg`<g class="${cls}" data-hp="decor" data-id=${sh.id} data-kind="model3d"
+          data-model-state=${status ?? 'pending'} transform=${transform} @pointerdown=${down} @dblclick=${dbl}>
+          ${href ? svg`<image data-model-view="top" href=${href} x=${x} y=${y} width=${w} height=${h}
+            opacity=${opacity} preserveAspectRatio="none"></image>`
+          : svg`<rect x=${x} y=${y} width=${w} height=${h} fill=${style.color} fill-opacity=".12"
+            stroke=${style.color} stroke-dasharray=${editing ? '4 3' : nothing}></rect>`}
+          ${editing ? svg`<rect x=${x} y=${y} width=${w} height=${h} fill="transparent"
+            class=${erasing ? 'derasehit' : 'dselecthit'}></rect>` : nothing}
+        </g>`;
       }
       if (sh.kind === 'image') {
         const projection = projectDecorImage({ ...sh, opacity: style.opacity }, W, H);
@@ -14074,6 +14085,8 @@ export class HouseplanCard extends LitElement {
     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
     const ledDevs = leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
     const disp = this._spaceDisplayForRender();
+    const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
+    ensureModelViews(this, models);
     const roomFills = this._resolvedRoomFills(space, disp);
     this._isoLightFloors = iso ? this._isoFirstFrame.lightFloors(roomFills.byId) : null;
     const showLqi = effectiveShowLqi(this._settings, disp.showLqi, this._config.show_signal);
@@ -14148,7 +14161,8 @@ export class HouseplanCard extends LitElement {
       const floorInk = (neutral: boolean): import('./plan-3d-world').Plan3dFloorInk | undefined => {
         const bounds = content.all, decor = this._decorList;
         const volumeCatalog = useFurnitureVolume && !disp.hideDecor && decor.some(shape => shape.kind === 'furniture');
-        const strokes = !disp.hideDecor && decor.some(shape => shape.kind !== 'furniture' || !useFurnitureVolume || !furnitureParts(shape.symbol));
+        const strokes = !disp.hideDecor && decor.some(shape => shape.kind !== 'model3d'
+          && (shape.kind !== 'furniture' || !useFurnitureVolume || !furnitureParts(shape.symbol)));
         const zeroWalls = this._zeroWalls();
         const stairs = this._curSpaceCfg?.stairs;
         if (!strokes && !zeroWalls.lines.length && !stairs?.length) return;
@@ -14172,7 +14186,7 @@ export class HouseplanCard extends LitElement {
           if (!stage || signal.aborted || this.planHost.authorityKey !== authority || this._space !== scope) return null;
           return this._captureStartupSvg(stage, () => [
             svg`${this._renderZeroWalls(disp)}${this._stairsView.renderLayer(stairVolumes)}`,
-            strokes ? this._renderDecorLayer(undefined, bounds, useFurnitureVolume ? 'floor' : 'all', neutral) : svg``,
+            strokes ? this._renderDecorLayer(undefined, bounds, useFurnitureVolume ? 'floor' : 'flat-floor', neutral) : svg``,
           ], bounds, signal, undefined, true);
         } };
       };
@@ -14224,7 +14238,10 @@ export class HouseplanCard extends LitElement {
           floorInk: floorInk(false),
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
-          panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems, rooms: rooms3d(roomFills), furniture: furniture3d, labModels:disp.hideDecor?[]:this._decorList.filter(sh=>sh.labModel), stairs: this._stairsView.physicalItems(),
+          panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
+          rooms: rooms3d(roomFills), furniture: furniture3d, stairs: this._stairsView.physicalItems(),
+          modelShapes: visibleModelShapes(this, models),
+          modelAssets: loadedModelAssets(this), modelAssetRevision: modelRevision(this),
           ribbons: this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
           decorWidth: NORM_W, decorHeight: this._decorH,
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
@@ -14476,7 +14493,7 @@ export class HouseplanCard extends LitElement {
               : nothing}` },
       { id: "rooms", inputs: [...sceneInputs, disp.showBorders ? 'normal' : this._modeTransitionBusy || this._mode === 'view' || this._mode === 'plan' ? 'view' : 'editor'], render: () => svg`${renderRooms(this._mode === 'plan' || this._modeTransitionBusy ? 'view' : this._mode, this._mode !== 'plan')}` },
       { id:'room-ink', inputs:[...sceneInputs, planInk, this._mergeSel, this._splitSel], render:()=>planInk ? renderRooms('plan', this._markup) : nothing },
-      { id: "decor", inputs: [labModelRevision(), ...sceneInputs, ...[this._mode === 'decor', disp.hideDecor, !!this._decorSel, this._decorList.some(item => this._mode === 'decor' && item.kind === 'image' && !this._decorAssets.has(item.asset_id)), this._decorSel, this._decorTool, this._renderPixelsPerUnit(view)]], render: () => svg`${this._renderRoomHoverFill(roomHover)}
+      { id: "decor", inputs: [modelRevision(this), ...sceneInputs, ...[this._mode === 'decor', disp.hideDecor, !!this._decorSel, this._decorList.some(item => this._mode === 'decor' && item.kind === 'image' && !this._decorAssets.has(item.asset_id)), this._decorSel, this._decorTool, this._renderPixelsPerUnit(view)]], render: () => svg`${this._renderRoomHoverFill(roomHover)}
             ${''/* Decor is one composition layer above every floor treatment
                    (room fill/hover and opening tunnels) and below
                    live lighting, physical plan geometry and devices. Keep

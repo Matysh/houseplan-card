@@ -1,3 +1,4 @@
+import type { DecorShape } from './editors/decor/types';
 import { planHostFrom } from './ha-plan-host';
 import { ensureModelViews, modelTopView, modelStatus, type ModelAssetHost } from './model-assets';
 import { unsafeCSS } from 'lit';
@@ -976,7 +977,8 @@ class HouseplanSpaceCard extends LitElement {
     const sp = spaceModels(cfg).find((s) => s.id === spaceId);
     const title = this._config.title !== undefined ? this._config.title : sp?.title || '';
     const deviceSnapshot = this._renderDeviceSnapshot;
-    const models = cfg.spaces.find(space => space.id === spaceId)?.decor?.filter(shape => shape.kind === 'model3d') ?? [];
+    const decor: readonly DecorShape[] = cfg.spaces.find(space => space.id === spaceId)?.decor ?? [];
+    const models = decor.filter(shape => shape.kind === 'model3d');
     ensureModelViews(this._modelHost, models);
     const stage = renderSpaceStatic({
       contactFrame: (frame) => { this._deviceContactFrame = frame; },

@@ -43,7 +43,6 @@ export interface ConfigCapabilitiesCardPort extends PlanHostProvider {
   _haSupportApi: number | null;
   _haSupportPackageVersions?: readonly number[];
   _haDecorAssetsApi: number | null;
-  _haModelAssetsApi?: number | null;
   _haSummaryPanelApi: number | null;
   _haExternalScreensApi?: number | null;
   _haExternalScreensEventsApi?: number | null;

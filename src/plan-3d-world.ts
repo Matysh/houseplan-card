@@ -1,5 +1,6 @@
 import { RoofWindowWorld } from './roof-window-world';
-import {LabModelWorld} from './lab-models';
+import { LabModelWorld } from './lab-models';
+import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera } from 'three';
@@ -15,7 +16,7 @@ import { workstationParts } from './iso-lab-workstation';
 import { isoDisplayWallHeight, type PlanPoint, type ViewRect } from './iso-projection';
 import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
 import type { IsoRenderScene } from './iso-scene-geometry';
-import type { DecorFurniture } from './editors/decor/types';
+import type { DecorFurniture, DecorModel3d } from './editors/decor/types';
 import type { SpaceDisplay } from './logic';
 import { straightStairInk, type PhysicalStairVolume } from './stairs-volume';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
@@ -112,7 +113,9 @@ export interface Plan3dWorldInput {
   panels: readonly IsoOpeningPanel[];
   rooms: readonly Plan3dRoom[];
   furniture: readonly Plan3dFurniture[];
-  labModels?: any[];
+  modelShapes?: readonly DecorModel3d[];
+  modelAssets?: ReadonlyMap<string, LoadedModelAsset>;
+  modelAssetRevision?: number;
   roofWindows?: import('./roof-window-geometry').RoofWindow[];
   stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string }[];
   ribbons?: readonly Plan3dLedRibbon[];
@@ -1051,7 +1054,8 @@ export class Plan3dWorld {
 
   present(input: Plan3dWorldInput): void {
     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
-    this.labModels.present(input.labModels??[],decorWidth,decorHeight,cellCm);
+    this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
+      input.modelAssets, input.modelAssetRevision);
     this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
     const paper = contrastColors?.paper ?? input.paper;
     this.light.set(input.lights, physical.openings);
