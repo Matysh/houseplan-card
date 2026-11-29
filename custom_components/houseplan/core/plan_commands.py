@@ -169,8 +169,10 @@ def _room_label_layout(message: dict, config: dict, current: dict) -> tuple[dict
 
 
 def changed_summary_entity_ids(config: dict, previous: dict | None) -> set[str] | None:
-    settings = config.get("settings") if isinstance(config.get("settings"), dict) else {}
-    old = (previous or {}).get("settings") if isinstance((previous or {}).get("settings"), dict) else {}
+    settings = config.get("settings")
+    old_settings = (previous or {}).get("settings")
+    settings = settings if isinstance(settings, dict) else {}
+    old = old_settings if isinstance(old_settings, dict) else {}
     if "summary_panel" not in settings or settings["summary_panel"] == old.get("summary_panel"):
         return None
     return summary_panel_entity_ids(settings["summary_panel"])
@@ -184,8 +186,10 @@ def radar_changed(config: dict, previous: dict | None) -> bool:
                 and marker["radar"] != old.get(str(marker.get("id")), {}).get("radar", object())):
             return True
     missing = object()
-    new_settings = config.get("settings") if isinstance(config.get("settings"), dict) else {}
-    old_settings = (previous or {}).get("settings") if isinstance((previous or {}).get("settings"), dict) else {}
+    new_settings = config.get("settings")
+    old_settings = (previous or {}).get("settings")
+    new_settings = new_settings if isinstance(new_settings, dict) else {}
+    old_settings = old_settings if isinstance(old_settings, dict) else {}
     radar = new_settings.get("radar", missing)
     return radar is not missing and radar != old_settings.get("radar", missing)
 
@@ -351,7 +355,7 @@ class PlanCommands:
             pair = await self.load(transaction)
             data, config_data = pair.layout_data, pair.config_data
             current_rev = int(data.get("rev", 0))
-            receipt = {}
+            receipt: dict[str, Any] = {}
             if "room_label" in message:
                 if self.environment is None or self.environment.policy is not CommandPolicy.PLAN_ONLY:
                     raise CommandError("invalid_format", "Room label patch is a standalone operation")
@@ -401,7 +405,8 @@ class PlanCommands:
             raise CommandError("unauthorized", "Not allowed to edit the plan")
         self.authority.ensure()
         deleting = message["type"] == "houseplan/wall/node_delete"
-        if (not valid_space_id(message.get("space_id")) or not isinstance(message.get("intent"), dict)
+        space_id = message.get("space_id")
+        if (not isinstance(space_id, str) or not valid_space_id(space_id) or not isinstance(message.get("intent"), dict)
                 or message.get("direction", "apply") not in {"apply", "undo"}):
             raise CommandError("invalid_format")
         if len(json.dumps(message, separators=(",", ":"))) > MAX_CONFIG_BYTES:
@@ -584,7 +589,7 @@ class PlanCommands:
             missing = newly_named - await environment.content.existing_plans(newly_named)
             if missing:
                 raise CommandError("missing_plan", "Plan file no longer exists: " + ", ".join(sorted(missing)))
-            if "contact_layout" in message:
+            if "contact_layout" in message and contact_layout is not None:
                 contact_layout = live_layout(candidate, contact_layout)
             try:
                 owned_layout, layout_changes = await self.cpu.run(deletion_layout_candidate,
@@ -598,7 +603,7 @@ class PlanCommands:
                 contact_layout = owned_layout
             if candidate == previous and (contact_layout is None or contact_layout == layout_data.get("layout", {})):
                 self.effects.schedule_repairs()
-                unchanged = {"ok": True, "rev": current_rev}
+                unchanged: dict[str, Any] = {"ok": True, "rev": current_rev}
                 if contact_layout is not None:
                     unchanged.update(layout_rev=layout_rev,
                                      contact_layout={key: contact_layout.get(key) for key in message.get("contact_layout", {})})
@@ -660,7 +665,7 @@ class PlanCommands:
             raise CommandError("unauthorized", "Only editors may delete spaces")
         self.authority.ensure()
         space_id = message.get("space_id")
-        if not valid_space_id(space_id):
+        if not isinstance(space_id, str) or not valid_space_id(space_id):
             raise CommandError("invalid_space_id", "Invalid space id")
         try:
             async with self.storage.transaction() as transaction:
@@ -668,7 +673,8 @@ class PlanCommands:
                 config_rev, layout_rev = int(pair.config_data.get("rev", 0)), int(pair.layout_data.get("rev", 0))
                 if message.get("expected_config_rev") != config_rev or message.get("expected_layout_rev") != layout_rev:
                     raise CommandError("conflict", "Plan changed elsewhere")
-                config, layout = pair.config_data.get("config") or DEFAULT_CONFIG, pair.layout_data.get("layout") or {}
+                config: dict[str, Any] = pair.config_data.get("config") or DEFAULT_CONFIG
+                layout = pair.layout_data.get("layout") or {}
                 if not any(space.get("id") == space_id for space in config.get("spaces") or []):
                     raise CommandError("space_not_found", "Space no longer exists")
                 next_config, next_layout = config_rev + 1, layout_rev + 1
@@ -733,7 +739,7 @@ class PlanCommands:
             raise CommandError("unauthorized", "Only administrators may repair the layout")
         self.authority.ensure()
         space_id = message.get("space_id")
-        if not valid_space_id(space_id):
+        if not isinstance(space_id, str) or not valid_space_id(space_id):
             raise CommandError("invalid_space_id", "Invalid space id")
         try:
             aspect = vol.All(vol.Coerce(float), vol.Range(min=.05, max=20))(message.get("aspect"))
