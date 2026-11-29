@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30806,
+  "revision": 30807,
   "nextTicket": 816,
   "nextFence": 816,
   "tasks": {
@@ -3660,38 +3660,6 @@
         "sourceSha": "f01f24eebfac9e6964d9865530368b9cddcf1f6e"
       }
     },
-    "1547": {
-      "issue": 1547,
-      "branch": "codex/1547-stable-cycle-1861",
-      "track": "ship",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "e6a072121bc6f57efb6ab85a8e9fd3044a407c30",
-      "mergedSha": "9d03f86ffc3894b7131a03490b6eef7f548506fd",
-      "mergedAt": 1795513095649,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1548": {
       "issue": 1548,
       "branch": "issue/1548-release-return-3d959edbc213",
@@ -6408,7 +6376,8 @@
       },
       "releaseTag": "v2.0.1-beta.1",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "d261b33ab027344f85f5130b2cdc56d2dbecf629"
       }
     }
   },
@@ -7342,6 +7311,18 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:46310611173:1:1636": {
+      "digest": "b2565892e57917c01e18bbf8e1122f2c94eab338b5eb66d61b83da6f9b4529af",
+      "issue": 1636,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1636,
+        "at": 1795986838374,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "d261b33ab027344f85f5130b2cdc56d2dbecf629"
       }
     }
   },
