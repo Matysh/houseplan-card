@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict';
+import { launch, reportPageErrors } from './serve.mjs';
+import { modelGlbFixture } from './helpers/model-glb-fixture.mjs';
+
+const { bytes, row } = modelGlbFixture({ repetitions: 2 });
+const { page, browser } = await launch({ width: 1500, height: 1000 });
+const card = page.locator('houseplan-card');
+const modelTool = card.locator('[data-hp="tool"][data-tool="model3d"]');
+const catalog = card.locator('[data-model-dialog="catalog"]');
+const settings = card.locator('[data-model-dialog="properties"]');
+const painted = id => card.locator('[data-kind="model3d"][data-id="' + id + '"] [data-model-view="top"]');
+const field = (dialog, name) => dialog.locator('[data-model-field="' + name + '"]');
+const saved = () => page.evaluate(() => ({
+  placements: structuredClone(window.__card._decorList.filter(shape => shape.kind === 'model3d')),
+  cmPerNorm: window.__card._cellCm * 1000 / window.__card._gridPitch,
+  writes: structuredClone(window.__modelTransport.writes),
+}));
+const settle = () => page.evaluate(() => window.__hpTest.waitForWrites());
+const near = (value, expected) => assert.ok(Math.abs(value - expected) < 1e-5, [value, expected].join(' != '));
+
+async function placeAt(points) {
+  const point = await card.evaluate((element, candidates) => {
+    const target = element.renderRoot.querySelector('.decorlayer');
+    for (const [x, y] of candidates) {
+      const screen = new DOMPoint(x * 1000, y * 1000).matrixTransform(target.getScreenCTM());
+      const hit = element.renderRoot.elementFromPoint(screen.x, screen.y);
+      if (hit?.closest('.stage') && !hit.closest('.editor-secondary')) return { x: screen.x, y: screen.y };
+    }
+    throw Error('No uncovered model placement target');
+  }, points);
+  await page.mouse.click(point.x, point.y);
+  await settle();
+}
+
+try {
+  await page.addStyleTag({ content: '#host{width:100%;padding:0;margin:0}' });
+  await page.evaluate(async ({ row, bytes }) => {
+    const c = window.__card;
+    await window.__hpTest.setServerConfig(config => {
+      config.spaces = [{ id: 'model-floor', title: 'Model floor', cell_cm: 5, view_box: [0,0,1,1],
+        rooms: [{ id: 'r', name: 'Room', poly: [[.04,.04],[.96,.04],[.96,.96],[.04,.96]] }],
+        decor: [], settings: { show_names: false, hide_decor: false } }];
+      config.markers = [];
+      return config;
+    });
+    const base = c.hass, transport = { assets: [], upload: [], writes: [], signs: 0 };
+    window.__modelTransport = transport;
+    const signed = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'model/gltf-binary' }));
+    c.hass = { ...base, callWS: async command => {
+      switch (command.type) {
+        case 'houseplan/config/get': return { ...(await base.callWS(command)), model_assets_api: 1 };
+        case 'houseplan/config/set':
+          transport.writes.push({ api: command.model_assets_api, config: structuredClone(command.config) });
+          return base.callWS(command);
+        case 'houseplan/assets/list': return { assets: transport.assets };
+        case 'houseplan/assets/resolve':
+          return { assets: transport.assets.filter(asset => command.asset_ids.includes(asset.asset_id)) };
+        case 'houseplan/content/sign': {
+          const result = await base.callWS(command);
+          if (command.paths.includes(row.url)) { transport.signs++; result.urls[row.url] = signed; }
+          return result;
+        }
+        default: return base.callWS(command);
+      }
+    }, fetchWithAuth: async (path, request) => {
+      if (path !== '/api/houseplan/assets/upload') return base.fetchWithAuth(path, request);
+      const file = request.body.get('file');
+      const data = [...new Uint8Array(await file.arrayBuffer())];
+      transport.upload.push({ method: request.method, name: file.name, same: data.join(',') === bytes.join(',') });
+      transport.assets = [row];
+      return new Response(JSON.stringify({ asset: row, reused: false }), { headers: { 'content-type': 'application/json' } });
+    } };
+    c._haModelAssetsApi = 1;
+    c._commitSpace('model-floor');
+    await window.__hpTest.setMode('decor');
+  }, { row, bytes: [...bytes] });
+  await modelTool.click();
+  await catalog.waitFor();
+  await catalog.locator('input[type=file]').setInputFiles({ name: row.name, mimeType: row.mime, buffer: bytes });
+  await catalog.getByText(row.name, { exact: true }).waitFor();
+  await page.waitForFunction(() => window.__modelTransport.signs > 0);
+  await field(catalog, 'length').fill('118.5');
+  await field(catalog, 'width').fill('62.5');
+  await field(catalog, 'height').fill('91.5');
+  await catalog.locator('[data-model-action="place"]').click();
+  await catalog.waitFor({ state: 'hidden' });
+  await placeAt([[.44,.39],[.28,.55],[.63,.64]]);
+  const first = await saved();
+  assert.equal(first.placements.length, 1);
+  const a = first.placements[0];
+  near(a.w * first.cmPerNorm, 118.5);
+  near(a.h * first.cmPerNorm, 62.5);
+  near(a.height_cm, 91.5);
+  assert.equal(a.elevation_cm, 0);
+  assert.equal(a.asset_id, row.asset_id);
+  assert.equal(first.writes.at(-1).api, 1);
+  await painted(a.id).waitFor();
+  assert.match(await painted(a.id).getAttribute('href'), /^data:image\/png;base64,/);
+
+  await modelTool.click();
+  await catalog.waitFor();
+  await catalog.getByText(row.name, { exact: true }).waitFor();
+  await field(catalog, 'length').fill('154');
+  await field(catalog, 'height').fill('102');
+  await catalog.locator('[data-model-action="place"]').click();
+  await catalog.waitFor({ state: 'hidden' });
+  await placeAt([[.34,.65],[.65,.3],[.2,.7]]);
+  const second = await saved();
+  assert.equal(second.placements.length, 2);
+  const b = second.placements[1];
+  assert.notEqual(b.id, a.id);
+  assert.equal(b.asset_id, a.asset_id);
+  assert.deepEqual(second.placements[0], a);
+  near(b.w * second.cmPerNorm, 154);
+  near(b.height_cm, 102);
+
+  await painted(b.id).dblclick({ force: true });
+  await settings.waitFor();
+  await field(settings, 'rotation').fill('31');
+  await field(settings, 'elevation').fill('41');
+  await settings.locator('[data-model-action="save"]').click();
+  await settings.waitFor({ state: 'hidden' });
+  await settle();
+  const final = await saved();
+  assert.deepEqual(final.placements[0], a);
+  assert.deepEqual(final.placements[1], { ...b, angle: 31, elevation_cm: 41 });
+  assert.deepEqual(await page.evaluate(() => window.__modelTransport.upload), [
+    { method: 'POST', name: row.name, same: true },
+  ]);
+  assert.equal(await reportPageErrors(), false);
+  console.log('#1627 GLB upload, signed preview, catalog reuse, independent dimensions and saved transform passed');
+} finally {
+  await browser.close();
+}
