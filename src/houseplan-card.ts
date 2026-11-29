@@ -352,7 +352,9 @@ import { renderIsoPerspectiveFloor } from './iso-perspective-floor';
 import { ISO_LAB_FLOOR_MARKERS, ISO_LAB_FURNITURE } from './iso-lab-camera';
 import type { PlanLightFieldSource } from './plan-3d-light-field';
 import {acceptedViewFrame, canonicalPhysicalCamera, hasMeasuredViewSize, physicalViewCamera, presentedView, presentedViewPlane, shouldRebaseViewFrame, type ProjectionViewFrame, type ViewPlane} from './projection-view-camera';
-import { furnitureParts, tvCabinetSurfaceCm } from './iso-lab-furniture';
+import { FURNITURE_HEIGHT_SCALE, furnitureParts, tvCabinetSurfaceCm } from './iso-lab-furniture';
+import { furnitureVerticalSize } from './furniture-height';
+import type { Plan3dFitPoint } from './iso-scene-geometry';
 import { tvCabinet, tvOnCabinet } from './tv-mount';
 import {desktopSurface, TOWER_BOX} from './iso-lab-workstation';
 import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
@@ -8693,6 +8695,32 @@ export class HouseplanCard extends LitElement {
       if (key.startsWith(prefix) && key !== active) this._isoFallback.delete(key);
   }
 
+  private _decorFitPoints(frame: Rect): Plan3dFitPoint[] {
+    const points: Plan3dFitPoint[] = [];
+    const scale = this._gridPitch / this._cellCm;
+    for (const item of this._decorList) {
+      let top: number, box: DecorBox;
+      if (item.kind === 'model3d') {
+        box = item;
+        top = (item.elevation_cm + item.height_cm) * scale;
+      } else if (item.kind === 'furniture' && (item.height_cm != null || item.elevation_cm != null)) {
+        const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
+        const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
+        const { height, elevation } = furnitureVerticalSize(shape);
+        const lift = cabinet && shape.elevation_cm == null
+          ? tvCabinetSurfaceCm() * FURNITURE_HEIGHT_SCALE * gridVisualScale(this._cellCm) : 0;
+        box = shape;
+        top = (height + elevation) * scale + lift;
+      } else continue;
+      if (!(top > 0 && Number.isFinite(top))) continue;
+      const corners = boxCorners({ ...box, x: box.x * NORM_W, y: box.y * this._decorH, w: box.w * NORM_W, h: box.h * this._decorH });
+      if (corners.every(([x]) => x < frame.x) || corners.every(([x]) => x > frame.x + frame.w)
+          || corners.every(([, y]) => y < frame.y) || corners.every(([, y]) => y > frame.y + frame.h)) continue;
+      for (const [x, y] of corners) points.push([x, y, top]);
+    }
+    return points;
+  }
+
   private _isoScene(source: IsoStructuralSource | null = this._isoSource()): IsoRenderScene | null {
     const runtime = this._isoSceneRuntime;
     if (!runtime || !source) return null;
@@ -8708,6 +8736,7 @@ export class HouseplanCard extends LitElement {
     const cfgSize = this._config?.icon_size ?? 2.5, iconPct = cfgSize > 8 ? 2.5 : cfgSize;
     return runtime.resolveIsoFitScene({
       source, cache: this._isoGeometryCache, cellCm: this._cellCm, liveFrame, contentFrame: content.all,
+      fitPoints: disp.hideDecor ? [] : this._decorFitPoints(content.rect),
       rotation: this._rotationForProjection('iso'),
       overlays: space && disp.showBorders ? (scene) => this._isoOverlayScene(
         space, this._renderDevices.filter((device) => device.space === space.id && !device.hidden),
@@ -14220,7 +14249,7 @@ export class HouseplanCard extends LitElement {
       this._spatial.presentation = {
         preset: isoCameraFor(this._rotationForProjection('iso')),
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
-        sectionHeight: gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm),
+        sectionHeight: gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm), cameraHeight: isoScene.cameraHeight,
         lightScope: [this.planHost.authorityKey, isoScene.key, this._space].join('|'),
         animateLights: !this._reducedMotion && !this._modeTransitionBusy && !this._floorPassive,
         labelShadows: disp.showNames ? space.rooms.flatMap((room): import('./plan-3d-world').Plan3dContactShadow[] => {
