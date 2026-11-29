@@ -2,6 +2,7 @@
 import { html, svg, nothing, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { roomPoly } from './logic';
+import { contentFingerprint } from './visual-continuity';
 import { turnPoint } from './view-frame';
 import { gridVisualUnits } from './grid-scale';
 import { columnBody, partitionBody } from './physical-geometry';
@@ -75,8 +76,8 @@ export class RoofWindowRuntime {
   private floor(room: RoomCfg, space: SpaceModel): number[][] {
     return this.host._innerRoomContour(space, room.id || '') ?? roomPoly(room) ?? [];
   }
-  private masonryBodies(space: SpaceModel): number[][][] {
-    const cell = this.host._cellCm, pitch = this.host._gridPitch;
+  private masonryBodies(space: SpaceModel, cell = this.host._cellCm): number[][][] {
+    const pitch = this.host._gridPitch;
     if (this.masonry?.space === space && this.masonry.cell === cell && this.masonry.pitch === pitch)
       return this.masonry.bodies;
     // An ordinary opening in a wall is not a skylight placement surface.
@@ -114,6 +115,26 @@ export class RoofWindowRuntime {
     const windows = items.filter(window => this.valid(window, space, bodies));
     this.visible = { space, items, epoch, windows };
     return windows;
+  }
+
+  /** History can put back a removed pane only if the ordinary writer can
+   * validate it as a new placement in the currently authored floor. */
+  public canRestoreHistory(before: SpaceGeometryState, target: SpaceGeometryState, space?: SpaceModel): boolean {
+    if (!target.roof_windows?.length) return true;
+    const previous = new Map(before.roof_windows?.map(window => [window.id, window]));
+    const changed = target.roof_windows.filter(window =>
+      contentFingerprint(window) !== contentFingerprint(previous.get(window.id)));
+    if (!changed.length) return true;
+    if (!space) return false;
+    const cell = space.cellCm ?? 5, cmPerCanvas = 1000 * cell / this.host._gridPitch;
+    const masonry = this.masonryBodies(space, cell);
+    const allowedSize = (span: number) => span * cmPerCanvas >= MIN_SIZE_CM - 1e-9
+      && span * cmPerCanvas <= MAX_SIZE_CM + 1e-9;
+    return changed.every(window => {
+      const room = space.rooms.find(room => room.id === window.room_id);
+      const contour = room && roomPoly(room);
+      return !!contour && allowedSize(window.width) && allowedSize(window.height) && roofFits(window, contour, masonry);
+    });
   }
 
   private defaultAt([x, y]: number[]): RoofWindow {

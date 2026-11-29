@@ -103,6 +103,13 @@ try {
   await page.mouse.up();
   await writesIdle();
   assert.deepEqual(await state(), edited, 'Esc cancels the pointer draft without committing');
+  await panel.locator('.hp-prop-action.delete').click();
+  await writesIdle();
+  assert.deepEqual((await storedSpace()).roof_windows, []);
+  await page.keyboard.press('Control+z');
+  await writesIdle();
+  assert.deepEqual(await state(), edited, 'Undo can always restore a valid deleted skylight');
+
 
   await card.locator('[data-hp="editor-close"].closex:visible').click();
   await settled();
@@ -162,6 +169,11 @@ try {
   await writesIdle();
   const final = await storedSpace();
   assert.deepEqual(final.roof_windows, []);
+  await page.keyboard.press('Control+z');
+  await card.locator('[data-hp="toast"][data-id="history.removed_undo"]').waitFor();
+  assert.equal(await card.locator(windowSelector).count(), 0, 'rejected Undo never paints a ghost');
+  await writesIdle();
+  assert.deepEqual(await storedSpace(), final, 'orphan deletion Undo performs no write');
   assert.deepEqual(final.wall_segments, before.wall_segments);
   assert.deepEqual(final.partitions, before.partitions);
   assert.deepEqual(final.openings, before.openings);

@@ -2541,6 +2541,9 @@ public _applyGeometryState(
         host._layout, Object.keys(target.roomLabelPositions));
       const physicalChanged = spacePhysicalGeometryFingerprint(before)
         !== spacePhysicalGeometryFingerprint(target);
+      if (!physicalChanged && target.roof_windows?.length
+          && !host._roofWindows.canRestoreHistory(before, target, host._spaceModelById(target.spaceId)))
+        return 'geometry';
       const decorOnly = !host._pendingPhysicalWrites.size && restoreDecorOnlyHistory(config, before, target);
       const presentationOnly = decorOnly || (!physicalChanged && !host._pendingPhysicalWrites.size
         && restoreNonPhysicalHistory(config, before, target));
