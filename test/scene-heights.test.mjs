@@ -66,6 +66,16 @@ test('place-on performs a one-time elevation edit and preserves existing geometr
   assert.equal(placed.elevation_cm, 96.125);
 });
 
+test('imported models can be placed on furniture and can support other objects', () => {
+  const model = { kind: 'model3d', id: 'model', asset_id: 'a'.repeat(64), name: 'Fixture model',
+    x: .2, y: .2, w: .2, h: .2, flip_h: true, angle: 12, height_cm: 22, elevation_cm: 12 };
+  const table = furniture('desk', 'desk', { height_cm: 75, elevation_cm: 0 });
+  assert.deepEqual(decorSupports([table, model], model, 1000, 750), [table]);
+  assert.deepEqual(decorSupports([table, model], table, 1000, 750), [model]);
+  assert.deepEqual(placeDecorOnSupport(model, table), { ...model, elevation_cm: 75 });
+  assert.deepEqual(placeDecorOnSupport(table, model), { ...table, elevation_cm: 34 });
+});
+
 test('support eligibility uses the centre in a rotated, mirrored L-shaped footprint', () => {
   const width = 1200, depth = 700;
   const support = furniture('corner', 'desk_corner', { angle: 37, flip_h: true, flip_v: true });

@@ -46,9 +46,7 @@ export function placeDecorOnSupport(
     return { ...shape, elevation_cm: elevation };
   }
   if (shape.kind === 'furniture' && shape.elevation_cm !== elevation) {
-    const next = { ...shape, elevation_cm: elevation };
-    delete next.tv_cabinet_id;
-    return next;
+    return { ...shape, elevation_cm: elevation };
   }
   return shape;
 }
