@@ -10,13 +10,7 @@ export class RoofWindowWorld {
     const key = JSON.stringify([windows, wallHeight, cellCm, ink]);
     if (key === this.key) return;
     this.key = key;
-    this.group.traverse(object => {
-      if (object instanceof Mesh) {
-        object.geometry.dispose();
-        for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.dispose();
-      }
-    });
-    this.group.clear();
+    this.clearMeshes();
     const rail = gridVisualUnits(3, cellCm);
     for (const window of windows) {
       const width = window.width * 1000, depth = window.height * 1000, frame = new Group();
@@ -37,5 +31,20 @@ export class RoofWindowWorld {
       frame.rotation.y = -window.angle * Math.PI / 180;
       this.group.add(frame);
     }
+  }
+
+  dispose(): void {
+    this.key = '';
+    this.clearMeshes();
+  }
+
+  private clearMeshes(): void {
+    this.group.traverse(object => {
+      if (object instanceof Mesh) {
+        object.geometry.dispose();
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.dispose();
+      }
+    });
+    this.group.clear();
   }
 }

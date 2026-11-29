@@ -11585,7 +11585,7 @@ export class HouseplanCard extends LitElement {
           role: 'tool', invoke: () => this._activateOpeningPlacement('window'),
         },
         {
-          id: 'skylight', label: 'Мансардное окно', icon: 'mdi:window-closed',
+          id: 'skylight', label: this._t('roof.title'), icon: 'mdi:window-closed',
           role: 'tool', invoke: () => this._roofWindows.activate(),
         },
         {
@@ -14224,7 +14224,7 @@ export class HouseplanCard extends LitElement {
           floorInk: floorInk(false),
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
-          panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : (this._curSpaceCfg as any)?.roof_windows ?? [], rooms: rooms3d(roomFills), furniture: furniture3d, labModels:disp.hideDecor?[]:this._decorList.filter(sh=>sh.labModel), stairs: this._stairsView.physicalItems(),
+          panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems, rooms: rooms3d(roomFills), furniture: furniture3d, labModels:disp.hideDecor?[]:this._decorList.filter(sh=>sh.labModel), stairs: this._stairsView.physicalItems(),
           ribbons: this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
           decorWidth: NORM_W, decorHeight: this._decorH,
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
@@ -14751,7 +14751,7 @@ export class HouseplanCard extends LitElement {
               : disp.showNames || this._markup
                 ? space.rooms.map(r => this._renderRoomLabel(r, space, view, disp, isoOverlays?.rooms.get(r)))
                 : nothing}
-            ${planInk ? this._editorRuntime?._renderRoomGears(space, view) : nothing}
+            ${planInk && this._tool !== 'skylight' ? this._editorRuntime?._renderRoomGears(space, view) : nothing}
             ${this._renderHaZigbeeTopology(space.id, view)}
           </div></div></div>
           ${this._roofWindows.renderView(view, disp.hideOpenings, disp.color)}

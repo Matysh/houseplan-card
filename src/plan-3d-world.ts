@@ -1161,6 +1161,7 @@ export class Plan3dWorld {
     this.replace(this.contacts, []);
     this.contactTexture?.dispose();
     this.replace(this.openings, []);
+    this.roofWindows.dispose();
     this.replace(this.furniture, []);
     this.replace(this.stairs, []);
     this.updateRibbons([], 0);
