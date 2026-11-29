@@ -1,6 +1,7 @@
 import { Box3, Camera, Color, DataTexture, DepthTexture, DoubleSide, FloatType, Matrix4, Mesh,
   MeshBasicMaterial, NearestFilter, NoBlending, OrthographicCamera, PerspectiveCamera, RGBAFormat,
-  Scene, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, type Group, type WebGLRenderer } from 'three';
+  Scene, Texture, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, type Group,
+  type Material, type WebGLRenderer } from 'three';
 import type { Plan3dLight } from './plan-3d-light-field';
 
 const WIDTH = 1024;
@@ -8,8 +9,7 @@ const AXES = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const UPS = [[0,-1,0],[0,-1,0],[0,0,1],[0,0,-1],[0,-1,0],[0,-1,0]];
 type Shot = { camera: Camera; sun?: boolean };
 
-/** UI Lab: one geometry-based shadow test for point and parallel emitters.
- * Depth maps are world data; moving the view never rerenders them. */
+/** Geometry-based shadows for point and parallel emitters. Camera gestures reuse their depth maps. */
 export class Plan3dPhysicalShadows {
   private scene = new Scene();
   private box = new Box3();
@@ -38,16 +38,25 @@ export class Plan3dPhysicalShadows {
     const meshes: Mesh[] = [];
     for (const group of groups) {
       group.updateWorldMatrix(true, true);
-      group.traverse(o => { if (o instanceof Mesh && o.visible && !o.userData.hpLightTransparent) meshes.push(o); });
+      group.traverseVisible(object => {
+        if (object instanceof Mesh && !object.userData.hpLightTransparent) meshes.push(object);
+      });
     }
     const key = meshes.map(o => `${o.uuid}:${o.geometry.uuid}:${o.matrixWorld.elements.join(',')}`).join('|');
     if (key === this.geometryKey) return;
     this.geometryKey = key;
     this.clearCasters(); this.box.makeEmpty();
     for (const mesh of meshes) {
-      const toDepth = (m: any) => new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide,
-        map: m.alphaTest > 0 ? m.map : null, alphaMap: m.alphaMap, alphaTest: m.alphaTest,
-        depthTest: true, depthWrite: true, blending: NoBlending, toneMapped: false });
+      const toDepth = (source: Material): MeshBasicMaterial => {
+        const map = 'map' in source && source.map instanceof Texture ? source.map : null;
+        const alphaMap = 'alphaMap' in source && source.alphaMap instanceof Texture ? source.alphaMap : null;
+        return new MeshBasicMaterial({
+          color: 0xffffff, side: DoubleSide, map: source.alphaTest > 0 ? map : null,
+          alphaMap: source.alphaTest > 0 ? alphaMap : null, alphaTest: source.alphaTest,
+          opacity: source.opacity, vertexColors: source.vertexColors, visible: source.visible && source.opacity > 0,
+          depthTest: true, depthWrite: true, blending: NoBlending, toneMapped: false,
+        });
+      };
       const copy = new Mesh(mesh.geometry, Array.isArray(mesh.material) ? mesh.material.map(toDepth) : toDepth(mesh.material));
       copy.matrixAutoUpdate = false; copy.matrix.copy(mesh.matrixWorld);
       this.scene.add(copy); this.box.expandByObject(copy);
@@ -61,14 +70,31 @@ export class Plan3dPhysicalShadows {
     this.scene.clear();
   }
 
+  invalidate(): void {
+    this.dirty = true;
+    this.uniforms.uHpShadowsReady.value = false;
+  }
+
+  private clearAtlas(): void {
+    this.target?.dispose();
+    this.data?.dispose();
+    this.target = undefined;
+    this.data = undefined;
+    this.uniforms.uHpShadowAtlas.value = null;
+    this.uniforms.uHpShadowData.value = null;
+    this.uniforms.uHpShadowsReady.value = false;
+    this.dirty = false;
+  }
+
   prepare(renderer: WebGLRenderer): void {
-    if (!this.dirty || this.box.isEmpty()) return;
+    if (!this.dirty) return;
+    if (this.box.isEmpty()) { this.clearAtlas(); return; }
     const center = this.box.getCenter(new Vector3()), extent = this.box.getSize(new Vector3());
     const diagonal = Math.max(1, extent.length());
     const shots: Shot[] = [], starts: Array<[number,number]> = [], suns = new Map<string,number>();
     for (const source of this.sources) {
-      if (source.intensity <= .001 || source.ribbon) { starts.push([-1,0]); continue; }
-      if (source.sun?.direction) {
+      if (!(source.intensity > .001) || source.ribbon || !source.points.length) { starts.push([-1, 0]); continue; }
+      if (source.sun) {
         // A house-wide map makes a narrow window only a handful of texels.
         // Parallel rays preserve their light-space XY through the aperture:
         // crop to that aperture while retaining the whole scene's depth range.
@@ -82,7 +108,7 @@ export class Plan3dPhysicalShadows {
           if (Math.abs(direction.y) > .99) camera.up.set(0,0,1);
           camera.lookAt(center); camera.updateMatrixWorld(true);
           const corners: Vector3[] = [];
-          for (const [x,z] of source.points) for (const y of [source.sun.bottom ?? 0,source.sun.top ?? source.radius])
+          for (const [x,z] of source.points) for (const y of [source.sun.bottom, source.sun.top])
             corners.push(new Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));
           const width=Math.max(...corners.map(p=>p.x))-Math.min(...corners.map(p=>p.x));
           const height=Math.max(...corners.map(p=>p.y))-Math.min(...corners.map(p=>p.y));
@@ -103,28 +129,15 @@ export class Plan3dPhysicalShadows {
         }
       }
     }
+    if (!shots.length) { this.clearAtlas(); return; }
+
     // Aperture tiles spend resolution on the rays that enter the building,
     // not empty space around the house. Keep the shared atlas bounded.
-    const area = shots.reduce((n,shot)=>n+(shot.sun?16:1),0);
-    let dim = Math.max(shots.some(shot=>shot.sun)?4:1,Math.ceil(Math.sqrt(area)));
-    let placements: Array<[number,number,number]> = [];
-    for (;;) {
-      const used = new Set<number>(); placements=[];
-      let fit=true;
-      for (const i of shots.map((_,i)=>i).sort((a,b)=>Number(!!shots[b].sun)-Number(!!shots[a].sun))) {
-        const span=shots[i].sun?4:1; let found=false;
-        for (let y=0;y<=dim-span && !found;y++) for (let x=0;x<=dim-span && !found;x++) {
-          const cells:number[]=[];
-          for (let v=0;v<span;v++) for (let u=0;u<span;u++) cells.push((y+v)*dim+x+u);
-          if (cells.some(cell=>used.has(cell))) continue;
-          cells.forEach(cell=>used.add(cell)); placements[i]=[x,y,span];found=true;
-        }
-        if (!found) {fit=false;break;}
-      }
-      if (fit) break; dim++;
-    }
-    const max = Math.min(4096,renderer.capabilities.maxTextureSize);
-    const tile = Math.min(512,2**Math.floor(Math.log2(max/dim))), edge = dim*tile;
+    const { dimension, tiles } = packShadowAtlas(shots.map(shot => !!shot.sun));
+    const maximumEdge = Math.min(4096, renderer.capabilities.maxTextureSize);
+    if (dimension > maximumEdge) { this.clearAtlas(); return; }
+    const tile = Math.min(512, 2 ** Math.floor(Math.log2(maximumEdge / dimension)));
+    const edge = dimension * tile;
     if (!this.target || this.target.width !== edge) {
       this.target?.dispose();
       this.target = new WebGLRenderTarget(edge,edge,{minFilter:NearestFilter,magFilter:NearestFilter,depthBuffer:true});
@@ -135,8 +148,8 @@ export class Plan3dPhysicalShadows {
     for (const [first,count] of starts) values.push(first < 0 ? -1 : starts.length+first*9,count,0,0);
     for (const [i,{camera}] of shots.entries()) {
       const projection=new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-      const [x,y,span]=placements[i];
-      values.push(...projection.elements,x/dim,y/dim,span/dim,span/dim,
+      const [x, y, span] = tiles[i];
+      values.push(...projection.elements, x / dimension, y / dimension, span / dimension, span / dimension,
         ...projection.clone().invert().transpose().elements);
     }
     const pixels = new Float32Array(WIDTH*Math.max(1,Math.ceil(values.length/(WIDTH*4)))*4); pixels.set(values);
@@ -149,7 +162,7 @@ export class Plan3dPhysicalShadows {
       renderer.setRenderTarget(this.target); renderer.autoClear=false; renderer.setScissorTest(false);
       renderer.setClearColor(0xffffff,1); renderer.clear(true,true,true); renderer.setScissorTest(true);
       for (const [i,{camera}] of shots.entries()) {
-        const [column,row,span]=placements[i],x=column*tile,y=row*tile,size=span*tile;
+        const [column, row, span] = tiles[i], x = column * tile, y = row * tile, size = span * tile;
         renderer.setViewport(x,y,size,size); renderer.setScissor(x,y,size,size);
         renderer.render(this.scene,camera);
       }
@@ -163,7 +176,35 @@ export class Plan3dPhysicalShadows {
     this.uniforms.uHpShadowsReady.value=true; this.dirty=false;
   }
 
-  dispose(): void { this.clearCasters(); this.target?.dispose(); this.data?.dispose(); }
+  dispose(): void { this.clearCasters(); this.clearAtlas(); }
+}
+
+/** Place aperture tiles in a regular grid, then fill free cells with cube faces. */
+export function packShadowAtlas(solar: readonly boolean[]) {
+  const solarCount = solar.filter(Boolean).length;
+  const span = 4;
+  let dimension = Math.max(1, Math.ceil(Math.sqrt(solar.length + (span ** 2 - 1) * solarCount)));
+  while (Math.floor(dimension / span) ** 2 < solarCount) dimension++;
+  const apertureColumns = Math.floor(dimension / span);
+  const filled = new Uint8Array(dimension ** 2);
+  const tiles: Array<readonly [number, number, number]> = [];
+  let aperture = 0;
+  for (const [index, sun] of solar.entries()) {
+    if (!sun) continue;
+    const x = (aperture % apertureColumns) * span;
+    const y = Math.floor(aperture / apertureColumns) * span;
+    tiles[index] = [x, y, span];
+    aperture++;
+    for (let row = y; row < y + span; row++) filled.fill(1, row * dimension + x, row * dimension + x + span);
+  }
+  let cell = 0;
+  for (const [index, sun] of solar.entries()) {
+    if (sun) continue;
+    while (filled[cell]) cell++;
+    tiles[index] = [cell % dimension, Math.floor(cell / dimension), 1];
+    cell++;
+  }
+  return { dimension, tiles };
 }
 
 // Fixed disk samples keep the penumbra stable while the view moves. Bilinear

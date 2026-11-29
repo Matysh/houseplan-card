@@ -9,7 +9,7 @@
  */
 import { sunDirOnPlan, windowLit, windowWallInfo, type SunRoom, type SunWindow } from './sun';
 import { directionalOccluders, floorMinusBodies, geometryOuterRings } from './physical-geometry';
-import { intersection, union } from 'polyclip-ts';
+import { intersection } from 'polyclip-ts';
 import { resolveSunAccess, type SunAccess } from './sun-access';
 
 /** Lab `min(910, max(215, 408·(0.55 + 1.4·(1 − e/90)^1.6)))` in wall heights. */
@@ -25,7 +25,7 @@ export interface IsoSunBeam {
   openingId: string;
   roomId: string;
   lightFloor: boolean;
-  /** Near corners of the floor footprint, after the opening's sill offset. */
+  /** Inner-face corners of the opening. */
   a: [number, number];
   b: [number, number];
   /** Parallelogram offset: `a + shift` is the far corner (along the sun). */
@@ -46,14 +46,8 @@ export interface IsoSunInput {
   elevation: number;
   northDeg: number;
   wallHeight: number;
-  /** Physical sill height in plan units; independent of the visible wall cut. */
-  sillHeightByOpening?: Record<string, number>;
-  /** Physical top of each aperture above the floor, before the wall cut. */
-  topHeightByOpening?: Record<string, number>;
   innerByRoom?: Record<string, number[][]>;
   wallDepthByOpening?: Record<string, number>;
-  /** Actual floor inside transparent door tunnels; never window masonry. */
-  doorFloorByOpening?: Record<string, number[][][]>;
   occluders?: number[][][];
   lightFloorRooms?: ReadonlySet<string>;
 }
@@ -66,7 +60,13 @@ export interface IsoSunLight {
 
 /** A finite glass aperture illuminated by one infinitely distant sun.
  * Receivers and geometry, rather than a floor decal, determine the lit area. */
-export function computeIsoSunLights(input: IsoSunInput): IsoSunLight[] {
+export type IsoSunLightInput = Pick<IsoSunInput, 'rooms' | 'windows' | 'access' | 'azimuth' | 'elevation'
+  | 'northDeg' | 'wallHeight' | 'wallDepthByOpening'> & {
+    sillHeightByOpening: Readonly<Record<string, number>>;
+    topHeightByOpening: Readonly<Record<string, number>>;
+  };
+
+export function computeIsoSunLights(input: IsoSunLightInput): IsoSunLight[] {
   if (!(input.elevation > 0) || !(input.wallHeight > 0)) return [];
   const toward = sunDirOnPlan(input.azimuth,input.northDeg);
   const elevation = Math.min(90,input.elevation)*Math.PI/180;
@@ -76,8 +76,8 @@ export function computeIsoSunLights(input: IsoSunInput): IsoSunLight[] {
     const info=windowWallInfo(w,input.rooms,6,access);
     if (!info || !windowLit(info.normal,toward,input.elevation) || !(w.length>0)) return [];
     const normal: [number,number]=[-info.normal[0],-info.normal[1]];
-    const bottom=Math.max(0,input.sillHeightByOpening?.[w.id]??0);
-    const top=Math.min(input.wallHeight,input.topHeightByOpening?.[w.id]??input.wallHeight);
+    const bottom = Math.max(0, input.sillHeightByOpening[w.id] ?? 0);
+    const top = Math.min(input.wallHeight, input.topHeightByOpening[w.id] ?? 0);
     if (!(top>bottom)) return [];
     const rad=w.angle*Math.PI/180, ux=Math.cos(rad),uy=Math.sin(rad);
     const halfDepth=Math.max(0,input.wallDepthByOpening?.[w.id]??0)/2;
@@ -110,9 +110,7 @@ export function computeIsoSunBeams(input: IsoSunInput): IsoSunBeam[] {
   if (!(input.elevation > 0) || !(input.wallHeight > 0)) return [];
   const toSun = sunDirOnPlan(input.azimuth, input.northDeg);
   const away: [number, number] = [-toSun[0], -toSun[1]];
-  // UI Lab #1631: project the visible vertical aperture onto the floor.
-  // The upper edge is limited by the wall section; no arbitrary length factor.
-  const sunSlope = Math.tan(Math.min(90, input.elevation) * Math.PI / 180);
+  const depth = isoSunDepth(input.elevation, input.wallHeight);
   const out: IsoSunBeam[] = [];
   const access = input.access ?? resolveSunAccess(input.rooms);
   for (const w of input.windows) {
@@ -131,16 +129,10 @@ export function computeIsoSunBeams(input: IsoSunInput): IsoSunBeam[] {
     const d = Math.max(0, input.wallDepthByOpening?.[w.id] || 0) / 2;
     const cx = w.x + normal[0] * d;
     const cy = w.y + normal[1] * d;
-    const sill = Math.max(0, input.sillHeightByOpening?.[w.id] || 0);
-    const top = Math.min(input.wallHeight, input.topHeightByOpening?.[w.id] ?? input.wallHeight);
-    if (!(top > sill)) continue;
-    const farTravel = top / sunSlope;
-    const nearTravel = sill / sunSlope;
-    const travel = farTravel - nearTravel;
-    if (!(travel > 0)) continue;
-    const depth = travel * cos;
-    const a: [number, number] = [cx - hx + away[0] * nearTravel, cy - hy + away[1] * nearTravel];
-    const b: [number, number] = [cx + hx + away[0] * nearTravel, cy + hy + away[1] * nearTravel];
+    const a: [number, number] = [cx - hx, cy - hy];
+    const b: [number, number] = [cx + hx, cy + hy];
+    // Travel along the sun until the light is `depth` deep under the wall.
+    const travel = depth / cos;
     const shift: [number, number] = [away[0] * travel, away[1] * travel];
     const intervals = w.mask ?? [[0, 1]];
     const masked = !(intervals.length === 1 && intervals[0][0] === 0 && intervals[0][1] === 1);
@@ -150,24 +142,11 @@ export function computeIsoSunBeams(input: IsoSunInput): IsoSunBeam[] {
       if (![lo, hi].every(Number.isFinite) || lo < 0 || hi > 1 || !(hi > lo)) return [];
       const start = lo === 0 ? a : [a[0] + 2 * hx * lo, a[1] + 2 * hy * lo];
       const end = hi === 1 ? b : [a[0] + 2 * hx * hi, a[1] + 2 * hy * hi];
-      const roomBeam = intersectRings([start, end, [end[0] + shift[0], end[1] + shift[1]],
+      return intersectRings([start, end, [end[0] + shift[0], end[1] + shift[1]],
         [start[0] + shift[0], start[1] + shift[1]]], clip);
-      const tunnel = input.doorFloorByOpening?.[w.id] ?? [];
-      if (!tunnel.length) return roomBeam;
-      // The door floor reaches back through the wall, behind the inner-face
-      // source. Use its canonical footprint, retaining any aperture mask.
-      const reach = Math.max(...tunnel.flat().map(p => Math.abs(
-        (p[0] - a[0]) * normal[0] + (p[1] - a[1]) * normal[1]))) + 1e-6;
-      const side = (p: number[], k: number) => [p[0] + normal[0] * reach * k, p[1] + normal[1] * reach * k];
-      const strip = [side(start, -1), side(end, -1), side(end, 1), side(start, 1)];
-      const rings = [...roomBeam, ...tunnel.flatMap(poly => intersectRings(poly, strip))];
-      if (!rings.length) return [];
-      // One mask contour avoids a feathered seam at the inner wall face.
-      const shapes = rings.map(ring => [ring.map(p => [p[0], p[1]] as [number, number])]);
-      return union(shapes[0], ...shapes.slice(1)).map(poly => poly[0].slice(0, -1));
     });
     if (polys.length && input.occluders?.length) {
-      const shadows = directionalOccluders(input.occluders, away, farTravel);
+      const shadows = directionalOccluders(input.occluders, away, travel);
       polys = polys.flatMap((poly) => geometryOuterRings(floorMinusBodies(poly, shadows)));
     }
     if (!polys.length) continue;

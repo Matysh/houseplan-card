@@ -40,7 +40,7 @@ export interface Plan3dLight {
   automaticRibbon?: boolean;
   rule?: CanvasFillRule;
   floorClip?: readonly string[] | null;
-  sun?: { inward: PlanPoint; depth: number; direction?: [number,number,number]; bottom?: number; top?: number };
+  sun?: { inward: PlanPoint; direction: [number, number, number]; bottom: number; top: number };
 }
 
 const TILE = 128;
@@ -426,7 +426,7 @@ export class Plan3dLightField {
       }
       values.push(...bounds[index], source.radius, source.height, pointStart,
         source.points.length, color.r, color.g, color.b, source.intensity,
-        sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun?.depth ?? 0, source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
+        sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? 1 : 0, source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
         ...this.wallBounds[index], firstHead, heads.length, heads.length ? lowest : 0, 0,
         ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, 0, 0, 0);
     }

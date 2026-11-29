@@ -26,9 +26,10 @@ try {
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
   if (requirePinnedBrowser()) await enforcePinnedBrowser(browser, chromium);
   const page = watchPage(await browser.newPage());
-  const errors = [];
+  const errors = [], warnings = [];
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'warning') warnings.push(message.text());
   });
   await page.route('http://plan-3d.test/**', async route => {
     const { pathname } = new URL(route.request().url());
@@ -53,7 +54,7 @@ try {
     let gpu;
     HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
       const context = getContext.call(this, kind, ...options);
-      if (context && kind === 'webgl2') { contexts++; gpu = context; }
+      if (context && kind === "webgl2") { contexts++; gpu ??= context; }
       return context;
     };
 
@@ -246,14 +247,14 @@ try {
       const plan = new Plan3dWorld(document, .005);
       const rect = (left, right) => [[[left, -5], [right, -5], [right, 5], [left, 5]]];
       const window = buildIsoOpeningBasis({ id: 'sun-window', sourceIndex: 0, type: 'window', x: 0, y: 0,
-        angle: 0, length: 48, flipH: false, flipV: false, face: { ox: 0, oy: 5, cm: 12, side: 1 } }, 50);
+        angle: 0, length: 48, sill_height_cm: 19, height_cm: 31,
+        flipH: false, flipV: false, face: { ox: 0, oy: 5, cm: 12, side: 1 } }, 50);
       const physical = { ...input.physical, walls: [rect(-65, -24), rect(24, 65)], openings: [window],
         openingSurfaces: projectIsoOpeningStructure(window, undefined, true)
           .map(surface => ({ ...surface, id: window.id })) };
       const sun = { points: [[-24, 5], [24, 5]], height: 50, radius: 160, color: '#ffe9b4', intensity: .62,
         visible: ['M -24 5 L 24 5 L 68 100 L 20 100 Z'],
-        // Legacy tilt also lets this same fixture expose the leak on the old shader.
-        sun: { inward: [0, 1], depth: 95, tilt: 50 / 95 } };
+        sun: { inward: [0, 1], direction: [-44, 50, -95], bottom: 19, top: 50 } };
       const render = p => new Promise(resolve => {
         painted = resolve;
         lit.present({ scene: plan.scene, camera: p });
@@ -277,8 +278,8 @@ try {
           for (const lights of [[], [sun]]) {
             plan.present({ ...input, display, physical, lights });
             await render(wall);
-            readings.push([sample(wall, 0, 8, 5), sample(wall, 0, 0, 22),
-              sample(wall, 46, 0, 22), sample(wall, 4, 8, 32)]);
+            readings.push([sample(wall, 0, 8, 5), sample(wall, 14, 0, 52),
+              sample(wall, 46, 0, 22), sample(wall, 4, 8, 32), sample(wall, 0, 0, 22)]);
           }
         }
         const edges = [];
@@ -370,7 +371,7 @@ try {
       }
     })();
     const motion = new Plan3dLightMotion();
-    const solar = { ...lamp, id: 'window', intensity: .4, sun: { inward: [1, 0], depth: 10 } };
+    const solar = { ...lamp, id: 'window', intensity: .4, sun: { inward: [1, 0], direction: [-1, 1, 0], bottom: 0, top: 10 } };
     motion.set([{ ...lamp, id: 'lamp' }, solar], 'scene-a', 10, true);
     motion.set([solar], 'scene-a', 20, true);
     const fading = motion.frame(270);
@@ -585,6 +586,9 @@ try {
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
       failures: cards.map(card => card.failures()), held, recoveringFailures };
+  }).catch(error => {
+    for (const message of [...new Set([...errors, ...warnings])].slice(0, 12)) console.error(message);
+    throw error;
   });
   assert.deepEqual(errors, []);
   assert.equal(evidence.contexts, 1);
@@ -682,15 +686,16 @@ try {
   const { readings, edges } = evidence.windowLight;
   console.log('Window sunlight:', JSON.stringify(evidence.windowLight));
   for (let i = 0; i < readings.length; i += 2) {
-    const [darkWall, darkFloor, outside, darkRaised] = readings[i];
-    const [wall, floor, unlit, raised] = readings[i + 1];
+    const [darkWall, darkFloor, outside, darkRaised, darkNear] = readings[i];
+    const [wall, floor, unlit, raised, near] = readings[i + 1];
     assert.ok(floor[0] > darkFloor[0] + 30, 'the window still casts a distinct spot on the floor');
     assert.deepEqual(wall, darkWall, 'sunlight does not brighten the wall under the sill');
     assert.deepEqual(unlit, outside, 'the beam stays within the floor footprint');
     assert.equal(darkRaised[0], 100, 'the raised-surface probe hits its own paint');
-    assert.deepEqual(raised, darkRaised, 'the floor beam stays below a raised horizontal surface');
+    assert.ok(raised[0] > darkRaised[0] + 20, 'an elevated surface receives the same direct sunlight');
+    assert.deepEqual(near, darkNear, 'the physical sill leaves an unlit floor strip under the window');
   }
-  assert.ok(edges.every(({ rms, width }) => rms < 1.0 && width > 1.65),
+  assert.ok(edges.every(({ rms, width }) => rms < 1.0 && width > 0.75),
     'ordinary and high-zoom footprints have a straight soft edge');
   const { baseline, lamp, ribbon, raisedRibbon, legacyFloorEnvelope, raisedAgain, disabled, back, blocked } = evidence.wallLighting;
   assert.ok(lamp[0][0] > baseline[0][0] + 20 && lamp[2][0] > baseline[2][0] + 20,

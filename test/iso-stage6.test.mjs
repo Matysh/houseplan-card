@@ -12,7 +12,8 @@ import { IsoFirstFrameState, isoPaperContext } from '../test-build/iso-first-fra
 import {
   ISO_ICON_SCALE, ISO_STATE_BODIES, ISO_TILE, isoEdgeColor, isoTileShadow, isoTileStateCss,
 } from '../test-build/iso-tiles.js';
-import { computeIsoSunBeams, isoSunDepth } from '../test-build/iso-sun.js';
+import { computeIsoSunBeams, computeIsoSunLights, isoSunDepth } from '../test-build/iso-sun.js';
+import { packShadowAtlas } from '../test-build/plan-3d-physical-shadows.js';
 import { volumetricViewOf } from '../test-build/logic.js';
 
 test('#649 п.4 volumetric_view: only an explicit true enables 2.5D', () => {
@@ -356,4 +357,47 @@ test('#649 AC7 the 2.5D beam is cut by the same physical bodies as Flat, on the 
   assert.ok(!lit(cut, [200, 250]), 'behind the body, away from the sun, the floor is in shadow');
   assert.ok(lit(cut, [170, 250]), 'beside the shadow the beam goes on');
   assert.ok(area(cut) < area(open) - 20 * 50, 'the shadow runs along the whole remaining beam');
+});
+
+
+test('#1631 sunlight uses the visible vertical span and real direction of the aperture', () => {
+  const rooms = [{ id: 'r', poly: [[0, 0], [400, 0], [400, 400], [0, 400]] },
+    { id: 'n', poly: [[400, 0], [800, 0], [800, 400], [400, 400]] }];
+  const windows = [
+    { id: 'south', x: 200, y: 400, angle: 0, length: 80, mask: [[0, .25], [.75, 1]] },
+    { id: 'door', x: 310, y: 400, angle: 0, length: 40 },
+    { id: 'internal', x: 400, y: 200, angle: 90, length: 80 },
+  ];
+  const base = { rooms, windows, azimuth: 200, elevation: 30, northDeg: 0, wallHeight: 84,
+    sillHeightByOpening: { south: 34, door: 0, internal: 10 },
+    topHeightByOpening: { south: 91, door: 70, internal: 90 },
+    wallDepthByOpening: { south: 20, door: 20 } };
+  const beams = computeIsoSunLights(base);
+  assert.deepEqual(beams.map(b => [b.openingId, b.interval, b.bottom, b.top]),
+    [['south', 0, 34, 84], ['south', 1, 34, 84], ['door', 0, 0, 70]]);
+  assert.deepEqual(beams.map(b => [b.a, b.b]), [
+    [[160, 410], [180, 410]], [[220, 410], [240, 410]], [[290, 410], [330, 410]],
+  ], 'the rays start at the exterior face so that the glazed doorway is lit throughout');
+  assert.deepEqual(beams[0].direction, beams[2].direction);
+  assert.ok(Math.abs(beams[0].direction[1] - .5) < 1e-6);
+  assert.deepEqual(computeIsoSunLights({ ...base, wallHeight: 30 }).map(b => b.openingId), ['door']);
+  assert.deepEqual(computeIsoSunLights({ ...base, elevation: -1 }), []);
+  assert.deepEqual(computeIsoSunLights({ ...base, azimuth: 20 }), []);
+});
+
+test('#1631 shadow atlas keeps source indices without overlapping aperture tiles and cube faces', () => {
+  const solar = [false, true, false, true, ...Array(35).fill(false), true];
+  const { dimension, tiles } = packShadowAtlas(solar);
+  const occupied = new Set();
+  assert.equal(tiles.length, solar.length);
+  for (const [index, [x, y, span]] of tiles.entries()) {
+    assert.equal(span, solar[index] ? 4 : 1);
+    assert.ok(x >= 0 && y >= 0 && x + span <= dimension && y + span <= dimension);
+    for (let row = y; row < y + span; row++) for (let column = x; column < x + span; column++) {
+      const cell = row * dimension + column;
+      assert.ok(!occupied.has(cell));
+      occupied.add(cell);
+    }
+  }
+  assert.deepEqual(packShadowAtlas(solar), { dimension, tiles });
 });

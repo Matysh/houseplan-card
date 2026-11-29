@@ -58,6 +58,7 @@ export class Plan3dHost {
         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
           onPaint(this.markerIds, this.outlineMembers, !!frame.complete, frame.stamp);
       }, () => this.draw(), (event) => {
+        if (event === 'webgl-lost') this.world.invalidatePhysicalShadows();
         if (event === 'webgl-lost' || event === 'canvas-lost') {
           document.defaultView?.cancelAnimationFrame(this.animate);
           this.animate = 0;

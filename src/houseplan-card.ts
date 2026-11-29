@@ -3598,7 +3598,8 @@ export class HouseplanCard extends LitElement {
   } | null = null;
   /** Wedge memo: recomputed only when (azimuth, elevation, north, cfg rev) change (docs/SUN.md). */
   private _sunRaysCache: { key: string; rays: SunRay[]; rims: number[][][][] } | null = null;
-  private _isoSunCache: { key: string; wallHeight: number; beams: import('./iso-sun').IsoSunLight[] } | null = null;
+  private _isoSunCache: { key: string; openings: readonly import('./iso-openings').IsoOpeningBasis[];
+    beams: import('./iso-sun').IsoSunLight[] } | null = null;
   /** Browser-local fallback lifecycle; real sun updates arrive through hass. */
   private _dayCycleTimer = 0;
   private _dayCycleClockKey = '';
@@ -12860,11 +12861,14 @@ export class HouseplanCard extends LitElement {
    * ONLY when the memo key changes — sun attributes tick every ~30-120 s and
    * everything else in `hass` must not trigger the polygon clipping.
    */
-  /** Window-light inputs shared by the Flat wedges and the 2.5D soft light (#649). */
-  private _sunInputs(space: SpaceModel, zeroWalls: ReturnType<HouseplanCard['_zeroWalls']>, windows: SunWindow[]) {
-    const rooms = space.rooms
-      .map((r) => ({ id: r.id || '', poly: roomPoly(r), sunTransparent: r.settings?.sun_transparent === true }))
+  private _sunRooms(space: SpaceModel) {
+    return space.rooms
+      .map(r => ({ id: r.id || '', poly: roomPoly(r), sunTransparent: r.settings?.sun_transparent === true }))
       .filter((r): r is { id: string; poly: number[][]; sunTransparent: boolean } => !!r.id && !!r.poly);
+  }
+
+  private _sunInputs(space: SpaceModel, zeroWalls: ReturnType<HouseplanCard['_zeroWalls']>, windows: SunWindow[]) {
+    const rooms = this._sunRooms(space);
     const access = resolveSunAccess(rooms);
     const walls = this._spaceWalls;
     const openCuts = zeroWalls.contour;
@@ -12901,7 +12905,10 @@ export class HouseplanCard extends LitElement {
     };
   }
 
-  private _renderSunRays(space: SpaceModel, capture3d?: (beams: readonly import('./iso-sun').IsoSunLight[]) => void): TemplateResult {
+  private _renderSunRays(space: SpaceModel, capture3d?: {
+    physical: { wallHeight?: number; openings: readonly import('./iso-openings').IsoOpeningBasis[] };
+    accept: (beams: readonly import('./iso-sun').IsoSunLight[]) => void;
+  }): TemplateResult {
     const empty = svg`` as unknown as TemplateResult;
     // HARD gates — the feature is simply not on: leaving an editor, a space
     // with rays off, or night. Those never fade, they just are not there.
@@ -12951,25 +12958,22 @@ export class HouseplanCard extends LitElement {
     const key = sunGeometryKey(this._openingWallIndexFor(space, zeroWalls.contour).key,
       physicalBodiesKey(this._floorKey(space.id), this._cellCm, this._gridPitch), windows,
       [sun.azimuth, sun.elevation, north, origin, sunRoomSettingsKey(space.rooms)], zeroWalls);
-    const isoSun = this._renderProjection === 'iso' ? this._isoSceneRuntime : null;
-    if (isoSun) { // #649 п.2: the 2.5D View paints soft light along the sun instead of the Flat wedges
-      // UI Lab #1631: use the same physical aperture and section as 3D geometry.
-      const wallHeight = gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm);
-      const cmToUnits = this._gridPitch / this._cellCm;
-      const sillHeightByOpening = Object.fromEntries(this._openingsR.map(o => [o.id,
-        o.type === 'window' ? (o.sill_height_cm ?? 53.2) * cmToUnits : 0]));
-      const topHeightByOpening = Object.fromEntries(this._openingsR.map(o => [o.id,
-        sillHeightByOpening[o.id] + (o.height_cm ?? (o.type === 'window' ? 86.8 : o.type === 'gate' ? 140 : 128.8)) * cmToUnits]));
-      const isoKey = `${key}|${this._cellCm}|${wallHeight}|${JSON.stringify(sillHeightByOpening)}|${JSON.stringify(topHeightByOpening)}|${[...(this._isoLightFloors ?? [])].join(',')}`;
-      if (this._isoSunCache?.key !== isoKey) {
+    if (this._renderProjection === 'iso') {
+      const isoRuntime = this._isoSceneRuntime;
+      if (!isoRuntime || !capture3d) return empty;
+      const { openings, wallHeight = gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm) } = capture3d.physical;
+      if (this._isoSunCache?.key !== key || this._isoSunCache.openings !== openings) {
+        const rooms = this._sunRooms(space);
         this._floorCacheBuilds.isoSun++;
-        const inputs = this._sunInputs(space, zeroWalls, windows);
-        this._isoSunCache = { key: isoKey, wallHeight, beams: isoSun.computeIsoSunLights({ ...inputs,
-          azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight,
-          sillHeightByOpening, topHeightByOpening }) };
+        this._isoSunCache = { key, openings, beams: isoRuntime.computeIsoSunLights({
+          rooms, windows, azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight,
+          sillHeightByOpening: Object.fromEntries(openings.map(o => [o.id, o.windowProfile?.glassBottom ?? 0])),
+          topHeightByOpening: Object.fromEntries(openings.map(o => [o.id, o.hiddenByCut ? 0 : o.apertureTop])),
+          wallDepthByOpening: Object.fromEntries(openings.map(o => [o.id, o.face.depth])),
+        }) };
       }
-      capture3d?.(this._isoSunCache.beams);
-      return svg``;
+      capture3d.accept(this._isoSunCache.beams);
+      return empty;
     }
     if (!this._sunRaysCache || this._sunRaysCache.key !== key) {
       this._floorCacheBuilds.sunRays++;
@@ -14125,7 +14129,7 @@ export class HouseplanCard extends LitElement {
     const spatial = isoFrame?.layers.structural === true;
     const roomHover = this._roomHoverPaths(space);
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
-    if (iso) this._renderSunRays(space, beams => { sun3d = beams; });
+    if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, accept: beams => { sun3d = beams; } });
     // Eager pattern for the flat wall layer (#689).
     const hatchStep = wallHatchStepUnits(this._cellCm);
     const stripe = 2 * (hatchStep / HATCH_BASE_STEP_UNITS);
@@ -14231,7 +14235,7 @@ export class HouseplanCard extends LitElement {
             radius: Math.max(1,beam.top), color: '#fff0ce',
             intensity: this._sunOut ? 0 : .72,
             visible: [],
-            sun: { inward: beam.normal, depth: 1, direction: beam.direction, bottom: beam.bottom, top: beam.top },
+            sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top },
           }))],
         },
       };

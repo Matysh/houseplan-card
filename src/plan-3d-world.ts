@@ -346,6 +346,8 @@ export class Plan3dWorld {
     };
   }
 
+  invalidatePhysicalShadows(): void { this.light.shadows.invalidate(); }
+
   presentMarkers(markers: readonly Plan3dMarker[], density: number, raster?: MarkerRaster): void {
     this.markers.present(markers, density, raster);
   }
