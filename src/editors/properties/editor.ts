@@ -32,6 +32,7 @@ import { openingPropertiesCore, selectOpeningReference, refreshOpeningReference,
 import { motionOpeningFeatures } from '../../opening-features';
 import { swingDoorPositionInBasis } from '../../opening-symbol-placement';
 import { patchPropertiesTarget, propertiesColor } from './patch';
+import { sceneHeightInput, sceneHeightText } from '../scene-height-input';
 import { renderPropertiesSelection } from './selection';
 import { PropertiesSectionMotion } from './section-motion';
 import { wallDimensionHint } from './dimension-hint';
@@ -535,8 +536,11 @@ export class PropertiesEditor {
       ? { ok: true, value: raw === 'true' } : { ok: false, error: { key: 'geometry_error' } };
     if (field.control === 'select' || field.control === 'choices') return field.options?.some(o => o.value === raw)
       ? { ok: true, value: raw } : { ok: false, error: { key: 'geometry_error' } };
-    if (field.placeholder !== undefined && !raw.trim()) return { ok: true, value: undefined };
     const imperial = field.unit === 'cm' && this.host._imperial;
+    if (field.placeholder !== undefined && field.min !== undefined && field.max !== undefined) {
+      const height = sceneHeightInput(raw, imperial, [field.min, field.max]);
+      if (height.ok) return { ok: true, value: height.value };
+    }
     const result = parsePropertiesNumber(raw, { min: field.min === undefined ? undefined : field.min / (imperial ? 2.54 : 1),
       max: field.max === undefined ? undefined : field.max / (imperial ? 2.54 : 1), unit: field.unit === 'cm' ? this.t(imperial ? 'inch' : 'cm') : field.unit,
       convert: input => imperial ? input * 2.54 : input });
@@ -605,7 +609,8 @@ export class PropertiesEditor {
     try { await waitForPriorConfigWrite(host); } catch { return failure('save_error'); }
     if (!current() || !this.allowed) return failure('external_change');
     const target = this.target(identity);
-    if (!target || this.field(identity, field)?.mode) return failure('external_change');
+    const currentField = this.field(identity, field);
+    if (!target || !currentField || currentField.mode) return failure('external_change');
     if (target.kind === 'device') return this.commitDevice(identity, target.value, target.marker, field, value, current);
     const previous: ServerConfig = structuredClone(host._serverCfg!);
     const previousStyle = { ...host._decorStyle };
@@ -780,7 +785,9 @@ export class PropertiesEditor {
       decorShortcuts: this.host._mode === 'decor', controller: this.fields, pickerLabels: this.host._colorPickerLabels,
       action: key => { if (current()) void this.fields.finishThen(() => this.action(key)); },
       edit: (field, raw, finish) => { if (current()) this.edit(field, raw, finish); },
-      number: (field, value) => field.unit === 'cm' ? cmToField(value, this.host._imperial) : String(Number(value.toFixed(4))),
+      number: (field, value) => field.unit === 'cm'
+        ? field.placeholder === undefined ? cmToField(value, this.host._imperial) : sceneHeightText(value, this.host._imperial)
+        : String(Number(value.toFixed(4))),
       textSelection: input => { this.textCaret = { start: input.selectionStart, end: input.selectionEnd }; },
       insertVariable: () => { if (current()) this.openVariable(); },
       enterField: key => {

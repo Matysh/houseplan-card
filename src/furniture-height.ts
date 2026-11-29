@@ -1,7 +1,8 @@
-import type { DecorFurniture, DecorShape } from './editors/decor/types';
+import type { DecorBoxBase, DecorFurniture, DecorShape } from './editors/decor/types';
 import { GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
-import { FURNITURE_HEIGHT_SCALE, furnitureParts } from './iso-lab-furniture';
+import { FURNITURE_HEIGHT_SCALE, furnitureParts, tvCabinetSurfaceCm } from './iso-lab-furniture';
 import { workstationParts } from './iso-lab-workstation';
+import { tvCabinet, tvOnCabinet } from './tv-mount';
 
 const legacyCm = FURNITURE_HEIGHT_SCALE * GRID_VISUAL_REFERENCE_CELL_CM / GRID_PITCH;
 const valid = (value: unknown, min: number): value is number =>
@@ -21,35 +22,58 @@ export function furnitureVerticalSize(shape: Pick<DecorFurniture, 'symbol' | 'wo
 }
 
 export function decorVerticalSize(shape: DecorShape) {
-  if (shape.labModel) return { height: shape.labModel.height_cm, elevation: shape.labModel.elevation_cm };
+  if (shape.labModel && valid(shape.labModel.height_cm, .1) && valid(shape.labModel.elevation_cm, 0)) {
+    return { height: shape.labModel.height_cm, elevation: shape.labModel.elevation_cm };
+  }
   return shape.kind === 'furniture' ? furnitureVerticalSize(shape) : null;
 }
 
+function supportTop(shape: DecorShape, items: readonly DecorShape[]): number | undefined {
+  const size = decorVerticalSize(shape);
+  if (!size) return;
+  const lift = shape.kind === 'furniture' && shape.elevation_cm == null && tvCabinet(items, shape)
+    ? tvCabinetSurfaceCm() * legacyCm : 0;
+  const top = Math.round((size.elevation + size.height + lift) * 1000) / 1000;
+  if (valid(top, 0)) return top;
+}
+
 /** An explicit one-shot height assignment; it creates no dependency on the support. */
-export function placeDecorOnSupport(shape: DecorShape, support: DecorShape): DecorShape {
-  const size = decorVerticalSize(support);
-  if (!size || shape.id === support.id) return shape;
-  const elevation = Math.round((size.elevation + size.height) * 1000) / 1000;
-  if (!valid(elevation, 0)) return shape;
-  if (shape.labModel) return { ...shape, labModel: { ...shape.labModel, elevation_cm: elevation } };
-  if (shape.kind === 'furniture') {
-    const next = { ...shape, elevation_cm: elevation };
-    delete next.tv_cabinet_id;
-    return next;
+export function placeDecorOnSupport(
+  shape: DecorShape, support: DecorShape, items: readonly DecorShape[] = [],
+): DecorShape {
+  if (shape.id === support.id) return shape;
+  const elevation = supportTop(support, items);
+  if (elevation === undefined) return shape;
+  if (shape.labModel && shape.labModel.elevation_cm !== elevation) {
+    return { ...shape, labModel: { ...shape.labModel, elevation_cm: elevation } };
   }
+  if (shape.kind === 'furniture' && shape.elevation_cm !== elevation) return { ...shape, elevation_cm: elevation };
   return shape;
+}
+
+function supportBox(shape: DecorShape, items: readonly DecorShape[]): DecorBoxBase | undefined {
+  const cabinet = shape.kind === 'furniture' ? tvCabinet(items, shape) : undefined;
+  const box = cabinet && shape.kind === 'furniture' ? tvOnCabinet(shape, cabinet) : shape;
+  if (!('w' in box) || ![box.x, box.y, box.w, box.h, box.angle ?? 0].every(Number.isFinite)
+      || box.w <= 0 || box.h <= 0) return;
+  return box;
 }
 
 /** Offer objects underneath the selected centre, respecting the support's rotation. */
 export function decorSupports(items: readonly DecorShape[], selected: DecorShape, width: number, depth: number) {
-  if (!decorVerticalSize(selected) || !('w' in selected)) return [];
-  const cx = (selected.x + selected.w / 2) * width, cy = (selected.y + selected.h / 2) * depth;
+  if (!Number.isFinite(width) || !Number.isFinite(depth) || width <= 0 || depth <= 0
+      || !decorVerticalSize(selected)) return [];
+  const selection = supportBox(selected, items);
+  if (!selection) return [];
+  const cx = (selection.x + selection.w / 2) * width, cy = (selection.y + selection.h / 2) * depth;
   return items.filter(item => {
-    if (item.id === selected.id || !decorVerticalSize(item) || !('w' in item)) return false;
-    const angle = -(item.angle ?? 0) * Math.PI / 180;
-    const dx = cx - (item.x + item.w / 2) * width, dy = cy - (item.y + item.h / 2) * depth;
-    const x = .5 + (dx * Math.cos(angle) - dy * Math.sin(angle)) / (item.w * width);
-    const y = .5 + (dx * Math.sin(angle) + dy * Math.cos(angle)) / (item.h * depth);
+    if (item.id === selected.id || supportTop(item, items) === undefined) return false;
+    const box = supportBox(item, items);
+    if (!box) return false;
+    const angle = -(box.angle ?? 0) * Math.PI / 180;
+    const dx = cx - (box.x + box.w / 2) * width, dy = cy - (box.y + box.h / 2) * depth;
+    const x = .5 + (dx * Math.cos(angle) - dy * Math.sin(angle)) / (box.w * width);
+    const y = .5 + (dx * Math.sin(angle) + dy * Math.cos(angle)) / (box.h * depth);
     if (x < 0 || x > 1 || y < 0 || y > 1) return false;
     // The missing quadrant of an L-shaped desk is not a support surface.
     if (item.kind === 'furniture' && item.symbol === 'desk_corner'

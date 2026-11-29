@@ -63,12 +63,12 @@ from .junction_limits import JunctionLimitError, validate_junction_limits
 from .led_strips import led_strip_link_report, preserve_led_strips
 from .marker_placement import repair_marker_spaces
 from .opening_features import guard_opening_features_write
-from .scene_heights import SCENE_HEIGHTS_API
 from .plan_graph_exact import GraphError
 from .plans import content_retirement
 from .projection import project_config, project_layout
 from .radar_validation import RadarValidationError, validate_marker_radars
 from .room_appearance import config_appearance_materialized, normalize_room_appearance
+from .scene_heights import SCENE_HEIGHTS_API
 from .space_copy import is_saved_space_copy
 from .space_delete import _space_delete_target
 from .validation import (

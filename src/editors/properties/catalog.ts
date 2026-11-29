@@ -286,7 +286,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         if (shape.kind === 'furniture') {
           featureTitle = 'furniture'; reflection(shape);
           if (context.sceneHeightsEditable) {
-            const vertical = furnitureVerticalSize(shape);
+            const vertical = furnitureVerticalSize({symbol:shape.symbol,workstation:shape.workstation});
             features.push(
               {key:'furniture_height',label:'model_height',value:shape.height_cm ?? null,unit:'cm',
                 min:.1,max:10000,placeholder:vertical.height,wide:true},

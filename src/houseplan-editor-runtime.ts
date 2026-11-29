@@ -28,7 +28,7 @@ import { sendHouseplanWrite } from './large-write-transport';
 import { resolveOpeningVisual, openingWindowHandleSides, motionOpeningFeatures, assertOpeningFeatures } from './opening-features';
 import { acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type OpeningDialogDraft } from './opening-dialog-model';
 import { openingHeightBounds, openingHeightDefault, openingHeightDraftInvalid, openingVerticalFields } from './opening-dialog-model';
-import { sceneHeightInput, sceneHeightText } from './editors/scene-height-input';
+import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid, type FurnitureHeightDraft } from './editors/scene-height-input';
 import { openingFeatureFields, type OpeningFeatureFieldOptions } from './editors/opening-features-fields';
 import { transportOpeningOrientations } from './opening-orientation';
 import { openingPropertiesCore, propertiesOpeningSides, openingPlacementSideLabels } from './editors/properties/physical';
@@ -653,7 +653,7 @@ export interface HouseplanEditorHostPort {
   _decorMove: { id: string; start: number[]; orig: DecorShape; pid: number; moved: boolean; before: SpaceGeometryState | null; selection?: DecorSelectionPress } | null;
   _decorResolvedStyle: (shape?: DecorShape | null) => DecorStyle;
   _decorSel: string | null;
-  _decorShapeDialog: { id: string; kind: "line" | "rect" | "ellipse" | "furniture" | "image"; color: string; opacity: number; widthCm: number; lineStyle?: "solid" | "dashed"; fill?: boolean; fillColor?: string; fillOpacity?: number; lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string; symbol?: string; furnitureHeightCm?: number; furnitureElevationCm?: number; assetId?: string; sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean; } | null;
+  _decorShapeDialog: { id: string; kind: "line" | "rect" | "ellipse" | "furniture" | "image"; color: string; opacity: number; widthCm: number; lineStyle?: "solid" | "dashed"; fill?: boolean; fillColor?: string; fillOpacity?: number; lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string; symbol?: string; furnitureHeightCm?: number; furnitureElevationCm?: number; furnitureHeightInput?: FurnitureHeightDraft; assetId?: string; sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean; } | null;
   _decorSmallCm: (value: number) => number;
   _decorSmallField: (cm: number) => number;
   _decorSnapCache: { epoch: number; space: string; height: number; exclude: string; geometry: SnapGeometry; } | null;
@@ -4560,6 +4560,8 @@ public _decorSaveText(): void {
 public _decorSaveShape(): void {
     const d = this.host._decorShapeDialog;
     if (!d) return;
+    const writesVertical = d.kind === 'furniture' && this.host._haSceneHeightsApi === 1;
+    if (writesVertical && furnitureHeightDraftInvalid(d.furnitureHeightInput, this.host._imperial)) return;
     const before = this._geometrySnapshot();
     const style: DecorStyle = {
       color: d.color, opacity: clamp01(d.opacity),
@@ -4604,10 +4606,12 @@ public _decorSaveShape(): void {
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
         const { width: _legacyWidth, angle: _oldAngle, flip_h: _oldFlipH,
-          flip_v: _oldFlipV, ...rest } = shape;
+          flip_v: _oldFlipV, height_cm, elevation_cm, ...rest } = shape;
+        const height = writesVertical ? d.furnitureHeightCm : height_cm;
+        const elevation = writesVertical ? d.furnitureElevationCm : elevation_cm;
         return { ...rest, ...visual,
-          ...(d.furnitureHeightCm == null ? {} : { height_cm: d.furnitureHeightCm }),
-          ...(d.furnitureElevationCm == null ? {} : { elevation_cm: d.furnitureElevationCm, tv_cabinet_id: undefined }),
+          ...(height === undefined ? {} : { height_cm: height }),
+          ...(elevation === undefined ? {} : { elevation_cm: elevation }),
           x: clampCanvasN((cx - w / 2) / NORM_W),
           y: clampCanvasN((cy - h / 2) / this.host._decorH),
           w: w / NORM_W, h: h / this.host._decorH,
@@ -5390,7 +5394,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
     const selected = this.host._dtSel;
     if (selected) {
       if (selected.kind === 'furniture' || selected.labModel) void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
-      const supports = this.host._haSceneHeightsApi === 1
+      const supports = this.host._haSceneHeightsApi === 1 && FURNITURE_VOLUME_RUNTIME.state() === 'ready'
         ? decorSupports(this.host._decorList, selected, NORM_W, this.host._decorH) : [];
       const label = selected.labModel ? selected.labModel.name : this.host._t((`decor.${selected.kind}`) as any);
       const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
@@ -5406,14 +5410,14 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
         content: html`
           <div class="decor-selection-actions">
             ${supports.map(support => {
-              const name = support.labModel?.name ?? (support.kind === 'furniture' ? this._toolsT(`furn.sym_${support.symbol}` as ToolsI18nKey) : 'предмет');
+              const name = support.labModel?.name ?? (support.kind === 'furniture' ? this._toolsT(`furn.sym_${support.symbol}` as ToolsI18nKey) : this.host._t(('decor.' + support.kind) as any));
               const label = settingsCopy(this.host).st('decor.place_on', {name});
               return html`<button class="btn ghost" data-hp="action" data-action="decor-place-on" @click=${() => this._runEditorContext(contextId, () => {
                 const current = this.host._dtSel, space = this.host._curSpaceCfg;
                 if (!current || current.id !== selected.id || !space || !this.host._canEdit || this.host._haSceneHeightsApi !== 1) return;
                 const target = decorSupports(this.host._decorList, current, NORM_W, this.host._decorH).find(item => item.id === support.id);
                 if (!target) return;
-                const next = placeDecorOnSupport(current, target);
+                const next = placeDecorOnSupport(current, target, this.host._decorList);
                 if (next === current) return;
                 const before = this._geometrySnapshot();
                 space.decor = this.host._decorList.map(item => item.id === current.id ? next : item);
@@ -11259,7 +11263,7 @@ public _renderOpeningDialog(): TemplateResult {
                     this.host._openingDialog = {...d,heightInput:{...d.heightInput,[key]:{text,badInput}},
                       ...(parsed.ok && !badInput ? {[key]:parsed.value} : {})};
                   }})}
-                ${invalid ? html`<p class="hpf-error" role="alert">${st('opening.height_3d.error')}</p>` : nothing}`;
+                ${invalid ? html`<p class="hpf-error" role="alert">${st('scene.height.error')}</p>` : nothing}`;
             })}
           ` : nothing}
           ${featureFields}

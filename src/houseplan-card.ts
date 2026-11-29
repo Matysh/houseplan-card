@@ -1578,6 +1578,7 @@ export class HouseplanCard extends LitElement {
     lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string;
     symbol?: string;
     furnitureHeightCm?: number; furnitureElevationCm?: number;
+    furnitureHeightInput?: import("./editors/scene-height-input").FurnitureHeightDraft;
     assetId?: string;
     sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean;
   } | null = null;

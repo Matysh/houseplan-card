@@ -19,7 +19,9 @@ import { CANVAS_LIMIT, NORM_W, clampCanvasN } from './space-geometry';
 import type { DecorShape } from './editors/decor/types';
 import { decorCmToUnits } from './editors/decor/geometry';
 import { ensureSettingsDialogStyles } from './editors/settings-styles';
-import { toggleRow, helpLabel } from './editors/form-kit';
+import { toggleRow, helpLabel, unitInput } from './editors/form-kit';
+import { settingsCopy } from './editors/settings-copy';
+import { furnitureHeightBounds, furnitureHeightDraftInvalid, sceneHeightDraftInvalid, sceneHeightInput, sceneHeightText } from './editors/scene-height-input';
 import { furnitureVerticalSize } from './furniture-height';
 
 interface DecorImageEditorHooks<Snapshot> {
@@ -431,7 +433,11 @@ export class DecorImageEditor<Snapshot> {
     const dialog = this.host._decorShapeDialog!;
     const kit = dialog.kind === 'furniture';
     const furniture = this.host._decorList.find(item => item.id === dialog.id);
-    const vertical = furniture?.kind === 'furniture' ? furnitureVerticalSize({ ...furniture, symbol: dialog.symbol ?? furniture.symbol }) : null;
+    const vertical = furniture?.kind === 'furniture' && this.host._haSceneHeightsApi === 1
+      ? furnitureVerticalSize({ symbol: dialog.symbol ?? furniture.symbol, workstation: furniture.workstation })
+      : null;
+    const invalidVertical = !!vertical && furnitureHeightDraftInvalid(dialog.furnitureHeightInput, this.host._imperial);
+    const { st } = settingsCopy(this.host);
     ensureSettingsDialogStyles(this.host);
     const inputClass = 'namein hpf-input';
     const canFill = dialog.kind === 'rect' || dialog.kind === 'ellipse';
@@ -585,15 +591,24 @@ export class DecorImageEditor<Snapshot> {
               ...dialog, angle: (event.target as HTMLInputElement).value,
             })} />
           ${vertical ? html`<div class="hpf-section-title">3D</div>
-            ${([['furnitureHeightCm', 'Высота', vertical.height, .1, 'Физическая высота мебели. Изменение не поднимает нижнюю грань.'],
-              ['furnitureElevationCm', 'Высота над полом', vertical.elevation, 0, 'Расстояние от пола до нижней грани мебели. 0 — мебель стоит на полу.']] as const).map(([key, label, fallback, min, hint]) => html`
-              <label for=${`decor-${key}`}>${helpLabel(label, html`<hp-help instant .ariaLabel=${label} .text=${hint}></hp-help>`)}</label>
-              <div class="colorrow"><input id=${`decor-${key}`} class=${inputClass} type="number" min=${min} max="10000" step="any"
-                .value=${String(dialog[key] ?? Number(fallback.toFixed(3)))} @input=${(event: Event) => {
-                  const raw = (event.target as HTMLInputElement).value, value = Number(raw);
-                  if (raw && Number.isFinite(value) && value >= min && value <= 10000) this.host._decorShapeDialog = { ...dialog, [key]: value };
-                }}/><span>см</span></div>`)}
-            <p class="rhint">Высота и подъём влияют только на 3D. Размеры на плане не меняются.</p>` : nothing}
+            ${([['furnitureHeightCm', 'decor.height_3d', 'decor.height_3d.help', vertical.height],
+              ['furnitureElevationCm', 'decor.elevation_3d', 'decor.elevation_3d.help', vertical.elevation]] as const).map(([key, labelKey, hintKey, fallback]) => {
+              const id = `decor-${key}`, imperial = this.host._imperial, bounds = furnitureHeightBounds(key);
+              const label = st(labelKey), input = dialog.furnitureHeightInput?.[key];
+              const invalid = sceneHeightDraftInvalid(input, imperial, bounds);
+              return html`<label for=${id}>${helpLabel(label, html`<hp-help instant
+                .ariaLabel=${label} .text=${st(hintKey)}></hp-help>`)}</label>
+                ${unitInput({id,fieldId:id, unit:this.host._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+                  min:Number(sceneHeightText(bounds[0],imperial)),max:Number(sceneHeightText(bounds[1],imperial)),step:'any',
+                  value:input?.text ?? sceneHeightText(dialog[key],imperial),placeholder:sceneHeightText(fallback,imperial),
+                  invalid,preserveBadInput:input?.badInput,
+                  onInput:(text, el) => {
+                    const parsed = sceneHeightInput(text,imperial,bounds), badInput = el.validity.badInput;
+                    this.host._decorShapeDialog = {...dialog,furnitureHeightInput:{...dialog.furnitureHeightInput,[key]:{text,badInput}},
+                      ...(parsed.ok && !badInput ? {[key]:parsed.value} : {})};
+                  }})}
+                ${invalid ? html`<p class="hpf-error" role="alert">${st('scene.height.error')}</p>` : nothing}`;
+            })}` : nothing}
           ${canFill ? html`<label class="dfill"><input data-hp="field" data-field="decor-fill" type="checkbox" .checked=${!!dialog.fill}
             @change=${(event: Event) => (this.host._decorShapeDialog = {
               ...dialog, fill: (event.target as HTMLInputElement).checked,
@@ -611,7 +626,7 @@ export class DecorImageEditor<Snapshot> {
           <span class="spacer"></span>
           <button class="btn ghost" data-hp="dialog-cancel"
             @click=${() => (this.host._decorShapeDialog = null)}>${this.host._t('btn.cancel')}</button>
-          <button class=${kit ? 'btn on' : 'btn on'} data-hp="dialog-confirm" ?disabled=${invalidFurnitureSize}
+          <button class=${kit ? 'btn on' : 'btn on'} data-hp="dialog-confirm" ?disabled=${invalidFurnitureSize || invalidVertical}
             @click=${this.hooks.saveShape}>${this.host._t('btn.save')}</button>
         </div>
     </hp-dialog>`;

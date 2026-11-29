@@ -41,18 +41,17 @@ from .content_index import (
     FilesystemContentIndex,
     internal_reference,
 )
+from .furniture_workstation import merge_repair_reports as merge_workstation_reports
 from .furniture_workstation import (
-    required_workstation_api,
     remap_workstation_items,
     repair_workstations,
+    required_workstation_api,
 )
-from .furniture_workstation import merge_repair_reports as merge_workstation_reports
 from .geometry_migration import migrate_layout as migrate_layout
 from .geometry_migration import pending_from_config as pending_from_config
 from .input_policy import InputLimit, check_json_bounds, checkpoint, finite_json_float
 from .led_strips import led_strip_link_report as led_strip_link_report
 from .led_strips import plan_only_strips as plan_only_strips
-from .scene_heights import opening_height_fields
 from .led_strips import unbind_strips as unbind_strips
 from .opening_features import clear_opening_bindings as clear_opening_bindings
 from .opening_features import validate_opening_features as validate_opening_features
@@ -64,6 +63,7 @@ from .portable_recovery import prepare_portable_markers as prepare_portable_mark
 from .ports import PortableIdentity
 from .ports import PortableRuntime as PortableRuntime
 from .room_appearance import normalize_room_appearance as normalize_room_appearance
+from .scene_heights import opening_height_fields
 from .validation import CONFIG_SCHEMA as CONFIG_SCHEMA
 from .validation import LAYOUT_SCHEMA as LAYOUT_SCHEMA
 from .validation import MAX_CONFIG_BYTES as MAX_CONFIG_BYTES

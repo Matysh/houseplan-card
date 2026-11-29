@@ -1,7 +1,7 @@
 /** Detached opening dialog; nested Done never writes the parent configuration. */
 import type { OpeningCfg, OpeningFeatures, OpeningHost, OpeningLeaf, WindowOpeningFeatures } from './types';
 import { materializeWindowFeatures, windowOpeningFeatures } from './opening-features';
-import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightInput } from './editors/scene-height-input';
+import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightDraftInvalid, type SceneHeightDraftInput } from './editors/scene-height-input';
 
 export type OpeningVerticalField = 'height_cm' | 'sill_height_cm';
 export const openingVerticalFields = (type: OpeningCfg['type']): readonly OpeningVerticalField[] =>
@@ -16,7 +16,7 @@ export interface OpeningDialogDraft {
   lengthCm: number;
   height_cm?: number;
   sill_height_cm?: number;
-  heightInput?: Partial<Record<OpeningVerticalField, { text: string; badInput: boolean }>>;
+  heightInput?: Partial<Record<OpeningVerticalField, SceneHeightDraftInput>>;
   lengthTouched?: boolean;
   contact: string;
   lock: string;
@@ -37,8 +37,7 @@ export interface OpeningDialogDraft {
 }
 
 export function openingHeightDraftInvalid(draft: OpeningDialogDraft, field: OpeningVerticalField, imperial: boolean): boolean {
-  const input = draft.heightInput?.[field];
-  return !!input && (input.badInput || !sceneHeightInput(input.text, imperial, openingHeightBounds(field)).ok);
+  return sceneHeightDraftInvalid(draft.heightInput?.[field], imperial, openingHeightBounds(field));
 }
 
 export function openingDraftObject(draft: OpeningDialogDraft): OpeningCfg {
