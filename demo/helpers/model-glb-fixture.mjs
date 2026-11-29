@@ -1,27 +1,38 @@
 import { createHash } from 'node:crypto';
 
 /** A small asymmetric solid, without externally sourced geometry or textures. */
-export function modelGlbFixture({ repetitions = 1, materials } = {}) {
+export function modelGlbFixture({ repetitions = 1, materials, rgba } = {}) {
   const vertices = new Float32Array([
     0,0,0, 1.5,0,0, 0,0,.75,
     0,0,0, .3,1.2,.2, 1.5,0,0,
     1.5,0,0, .3,1.2,.2, 0,0,.75,
     0,0,.75, .3,1.2,.2, 0,0,0,
   ]);
-  const raw = Buffer.from(vertices.buffer);
+  const position = Buffer.from(vertices.buffer);
+  const colors = rgba ? Buffer.from(Array.from({ length: vertices.length / 3 }, () => rgba).flat()) : null;
+  const raw = colors ? Buffer.concat([position, colors]) : position;
+  const extensionsUsed = [...new Set((materials ?? []).flatMap(material => Object.keys(material.extensions ?? {})))];
   const model = { min: [0,0,0], max: [1.5,1.2,.75], triangles: 4 * repetitions, packets: 1, texels: 0 };
   const json = {
     asset: { version: '2.0' },
     scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
     buffers: [{ byteLength: raw.length }],
-    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: raw.length }],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: position.length }],
     accessors: [{ bufferView: 0, componentType: 5126, count: vertices.length / 3, type: 'VEC3',
       min: model.min, max: model.max }],
     materials: materials ?? [{ doubleSided: true, pbrMetallicRoughness: {
       baseColorFactor: [.85,.18,.05,1], metallicFactor: 0, roughnessFactor: 1,
     } }],
-    meshes: [{ primitives: Array.from({ length: repetitions }, () => ({ attributes: { POSITION: 0 }, material: 0 })) }],
+    meshes: [{ primitives: Array.from({ length: repetitions }, () => ({
+      attributes: { POSITION: 0, ...(colors ? { COLOR_0: 1 } : {}) }, material: 0,
+    })) }],
+    ...(extensionsUsed.length ? { extensionsUsed } : {}),
   };
+  if (colors) {
+    json.bufferViews.push({ buffer: 0, byteOffset: position.length, byteLength: colors.length });
+    json.accessors.push({ bufferView: 1, componentType: 5121, normalized: true, count: colors.length / 4, type: 'VEC4' });
+    model.packets = repetitions;
+  }
   if (materials?.[0]?.alphaMode === 'BLEND') model.packets = repetitions * (materials[0].doubleSided ? 2 : 1);
   let text = JSON.stringify(json);
   text = text.padEnd(Math.ceil(text.length / 4) * 4, ' ');

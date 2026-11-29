@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { MeshBasicMaterial } from 'three';
 import { modelBudget, readModelAssets } from '../test-build/model-assets.js';
-import { decodeModelAsset } from '../test-build/lab-models.js';
+import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 
 test('#1627 the catalog accepts exact GLB paths and bounded canonical metrics', () => {
@@ -48,4 +49,46 @@ test('#1627 actual GLB decode merges compatible triangle lists and leaves BLEND 
     assert.equal(geometry.length, draws);
     assert.equal(geometry.reduce((count, mesh) => count + mesh.getAttribute('position').count / 3, 0), row.model.triangles);
   }
+});
+
+test('#1627 unlit vertex RGBA bypasses scene shading while MASK and BLEND keep distinct caster behavior', async () => {
+  const make = async (alphaMode, unlit) => {
+    const { bytes, row } = modelGlbFixture({ rgba: [127, 95, 207, 128], materials: [{
+      alphaMode, alphaCutoff: .32,
+      pbrMetallicRoughness: { baseColorFactor: [.7, .05, .33, .42] },
+      ...(unlit ? { extensions: { KHR_materials_unlit: {} } } : {}),
+    }] });
+    const asset = await decodeModelAsset(row, Uint8Array.from(bytes).buffer);
+    let lightCalls = 0, mesh;
+    const view = new LabModelWorld(undefined, params => {
+      lightCalls++;
+      return new MeshBasicMaterial(params);
+    });
+    view.present([{ id: 'm', kind: 'model3d', name: row.name, asset_id: row.asset_id,
+      w: .1, h: .15, x: .5, y: .5, height_cm: 70, elevation_cm: 0 }], 1000, 1000, 5,
+    new Map([[row.asset_id, asset]]));
+    view.group.traverse(node => { if (node.isMesh) mesh = node; });
+    const material = mesh.material, channels = mesh.geometry.getAttribute('color');
+    const result = { lightCalls, rgba: [channels.getX(0), channels.getY(0), channels.getZ(0), channels.getW(0)],
+      color: material.color.toArray(), alpha: material.opacity, threshold: material.alphaTest,
+      blended: mesh.userData.hpLightTransparent, depthWrite: material.depthWrite };
+    view.dispose();
+    return result;
+  };
+  const [unlit, masked, blended] = await Promise.all([make('BLEND', true), make('MASK', false), make('BLEND', false)]);
+  assert.equal(unlit.lightCalls, 0);
+  assert.deepEqual(unlit.rgba, [127, 95, 207, 128].map(channel => channel / 255));
+  assert.deepEqual(unlit.color, [.7, .05, .33]);
+  assert.equal(unlit.alpha, .42);
+  assert.equal(unlit.blended, true);
+  assert.equal(unlit.depthWrite, false);
+  assert.equal(masked.lightCalls, 1);
+  assert.equal(masked.threshold, .32);
+  assert.ok(Math.abs(masked.rgba[3] - 128 / 255) < 1e-6);
+  assert.equal(masked.blended, false);
+  assert.equal(masked.depthWrite, true);
+  assert.equal(blended.lightCalls, 1);
+  assert.equal(blended.threshold, 0);
+  assert.equal(blended.blended, true);
+  assert.equal(blended.depthWrite, false);
 });
