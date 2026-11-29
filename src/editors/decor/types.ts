@@ -5,12 +5,11 @@
  * presentation (`width_cm`) is deliberately separate from geometry: resizing
  * an object must never make its outline thicker.
  */
-export const DECOR_BOX_KINDS = ['rect', 'ellipse', 'furniture', 'image'] as const;
+export const DECOR_BOX_KINDS = ['rect', 'ellipse', 'furniture', 'image', 'model3d'] as const;
 export type DecorBoxKind = (typeof DECOR_BOX_KINDS)[number];
 export type DecorKind = 'line' | 'text' | DecorBoxKind;
 
 export interface DecorBase {
-  labModel?: {asset:string;name:string;height_cm:number;elevation_cm:number};
   id: string;
   kind: DecorKind;
   color?: string;
@@ -95,7 +94,18 @@ export interface DecorImage extends DecorBoxBase {
   flip_v?: boolean;
 }
 
-export type DecorShape = DecorLine | DecorRect | DecorEllipse | DecorText | DecorFurniture | DecorImage;
+export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
+  kind: 'model3d';
+  name: string;
+  height_cm: number;
+  elevation_cm: number;
+}
+
+export type DecorShape = DecorLine | DecorRect | DecorEllipse | DecorText | DecorFurniture | DecorImage | DecorModel3d;
+
+export function isImageBox(shape: DecorShape): shape is DecorImage | DecorModel3d {
+  return shape.kind === 'image' || shape.kind === 'model3d';
+}
 
 /** Session default / resolved per-object visual style. */
 export interface DecorStyle {

@@ -57,21 +57,24 @@ export class DecorImageEditor<Snapshot> {
   public place(raw: number[], pointerType = 'mouse'): void {
     const asset = this.host._decorImagePalette;
     const sp = this.host._curSpaceCfg;
-    if (!asset || !sp) return;
+    if (!asset || !sp || !this.host._canEdit) return;
     const at = this.hooks.decorSnap(raw, pointerType);
-    const size = (asset as any).__size ?? initialDecorImageCm(asset.width, asset.height);
+    const model = asset.modelPlacement;
+    const size = model ? { w: model.widthCm, h: model.depthCm } : initialDecorImageCm(asset.width, asset.height);
     const w = decorCmToUnits(size.w, this.host._cellCm, this.host._gridPitch) / NORM_W;
     const h = decorCmToUnits(size.h, this.host._cellCm, this.host._gridPitch)
       / this.host._decorH;
     const id = 'di' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const before = this.hooks.geometrySnapshot();
-    sp.decor = [...this.host._decorList, {
-      id, kind: (asset as any).__labModel ? 'rect' : 'image', asset_id: asset.asset_id,
-      ...((asset as any).__labModel ? {labModel:{...(asset as any).__labModel},color:'#03a9f4',width_cm:.5,fill:false} : {}),
+    const box = {
+      id, asset_id: asset.asset_id,
       x: clampCanvasN(at[0] / NORM_W - w / 2),
       y: clampCanvasN(at[1] / this.host._decorH - h / 2),
-      w, h, opacity: 1,
-    } as DecorShape];
+      w, h,
+    };
+    sp.decor = [...this.host._decorList, model
+      ? { ...box, kind: 'model3d', name: asset.name, height_cm: model.heightCm, elevation_cm: 0 }
+      : { ...box, kind: 'image', opacity: 1 }];
     this.host._decorSel = id;
     this.host._decorTool = 'select';
     this.host._decorImagePalette = null;
@@ -89,7 +92,8 @@ export class DecorImageEditor<Snapshot> {
       return nothing;
     }
     const at = this.hooks.decorSnap(input.raw, 'mouse');
-    const cm = (asset as any).__size ?? initialDecorImageCm(asset.width, asset.height);
+    const model = asset.modelPlacement;
+    const cm = model ? { w: model.widthCm, h: model.depthCm } : initialDecorImageCm(asset.width, asset.height);
     const w = decorCmToUnits(cm.w, this.host._cellCm, this.host._gridPitch) / NORM_W;
     const h = decorCmToUnits(cm.h, this.host._cellCm, this.host._gridPitch)
       / this.host._decorH;
@@ -248,7 +252,7 @@ export class DecorImageEditor<Snapshot> {
 
   public renderImagePalette(): TemplateResult {
     const armed = this.host._decorImagePalette;
-    if((armed as any)?.__labModel) return html`<div style="padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap"><strong>${armed!.name}</strong><p style="margin:0;font-size:12px;color:var(--secondary-text-color)">Клик — разместить. Перетаскивание — двигать план. Esc — отменить.</p></div>`;
+    if (armed?.modelPlacement) return html`<div style="padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap"><strong>${armed!.name}</strong><p style="margin:0;font-size:12px;color:var(--secondary-text-color)">Клик — разместить. Перетаскивание — двигать план. Esc — отменить.</p></div>`;
     return html`<div class="furnpalette imagepalette" role="dialog"
       aria-label=${this.host._t('decor.image_title')}
       @pointerdown=${(event: Event) => event.stopPropagation()}>

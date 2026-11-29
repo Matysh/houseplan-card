@@ -54,7 +54,7 @@ export function translateDecorSelection(
 
 function supports(members: readonly DecorShape[], channel: DecorGroupChannel): boolean {
   const kind = homogeneousDecorKind(members);
-  return !!kind && (channel === 'stroke' || channel === 'fill' && (kind === 'rect' || kind === 'ellipse'));
+  return !!kind && kind !== 'model3d' && (channel === 'stroke' || channel === 'fill' && (kind === 'rect' || kind === 'ellipse'));
 }
 
 /** Group fill properties remain meaningful while individual fill flags stay off. */

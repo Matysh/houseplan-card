@@ -1,4 +1,4 @@
-import type { DecorShape } from './editors/decor/types';
+import type { DecorImage, DecorModel3d, DecorShape } from './editors/decor/types';
 import { clamp01, normalizeAngle } from './editors/decor/geometry';
 import { planHostFrom } from './ha-plan-host';
 
@@ -14,6 +14,7 @@ export interface DecorAsset {
   height: number;
   bytes: number;
   url: string;
+  modelPlacement?: { widthCm: number; depthCm: number; heightCm: number };
   used_by?: { space_id: string; decor_id: string }[];
 }
 
@@ -39,7 +40,7 @@ export function decorAssetIds(config: DecorAssetConfig | null | undefined): stri
 
 /** One projection contract shared by the full and static renderers. */
 export function projectDecorImage(
-  shape: Extract<DecorShape, { kind: 'image' }>,
+  shape: DecorImage | DecorModel3d,
   canvasWidth: number,
   canvasHeight: number,
 ): DecorImageProjection | null {

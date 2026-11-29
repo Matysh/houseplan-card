@@ -2,7 +2,7 @@ import { CANVAS_LIMIT, GRID_N, GRID_PITCH, NORM_W } from '../../canvas-constants
 import { fitInSquare, planRect, PLAN_SCALE_MAX, PLAN_SCALE_MIN } from '../../space-geometry';
 import { normalizeAngle } from '../decor/geometry';
 import { snapToGrid } from '../../logic';
-import type { DecorShape } from '../decor/types';
+import { isImageBox, type DecorShape } from '../decor/types';
 import type { Stair } from '../../stairs';
 
 /** Values are physical cm, not normalized storage or screen pixels. */
@@ -62,7 +62,7 @@ export function patchDecorProperties(
   }
   if (shape.kind === 'text' || (field !== 'w' && field !== 'h') || !(value > 0)) return null;
   let w = field === 'w' ? value : shape.w, h = field === 'h' ? value : shape.h;
-  if (shape.kind === 'image' && ratio !== null) {
+  if (isImageBox(shape) && ratio !== null) {
     if (!(ratio > 0) || !Number.isFinite(ratio)) return null;
     if (field === 'w') h = w / ratio; else w = h * ratio;
   }

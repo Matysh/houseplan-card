@@ -285,6 +285,7 @@ export interface StaticRenderOpts {
   displayUrl?: (raw: string) => string;
   /** Resolve a persisted decor image id to its authenticated content path. */
   decorAssetUrl?: (assetId: string) => string;
+  decorModelTopView?: (assetId: string, instanceId: string) => string | undefined;
   /** Marks a protected backdrop as loaded/paintable for continuity barriers. */
   assetLoaded?: (raw: string, paintedUrl: string) => void;
   /** Recovery overlay owns input while an atomic candidate is being painted. */
@@ -416,7 +417,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   }
   const spCfg = o.cfg.spaces.find((space) => space.id === o.spaceId) || {};
   if (!disp.hideDecor) for (const shape of spCfg.decor || []) {
-    if (shape?.kind !== 'image' || !o.decorAssetUrl?.(String(shape.asset_id || ''))) continue;
+    if (shape?.kind !== 'model3d' && (shape?.kind !== 'image' || !o.decorAssetUrl?.(String(shape.asset_id || '')))) continue;
     const item = decorBoxItem(shape);
     if (item) placed.push(item);
   }
@@ -755,17 +756,23 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   const bgHref = space.bg ? (o.displayUrl ? o.displayUrl(space.bg.href) : space.bg.href) : '';
   const backdropPaint = space.bg ? backdropPaintBox(space.bg,cellCm) : null;
   const decorImages = (spCfg.decor || []).flatMap((shape: DecorShape) => {
-    if (shape?.kind !== 'image' || disp.hideDecor) return [];
-    const raw = o.decorAssetUrl?.(String(shape.asset_id || '')) || '';
-    const href = raw && o.displayUrl ? o.displayUrl(raw) : raw;
-    if (!href) return [];
+    if (disp.hideDecor || (shape?.kind !== 'image' && shape?.kind !== 'model3d')) return [];
     const projection = projectDecorImage(shape, NORM_W, NORM_W);
     if (!projection) return [];
     const [x, y, w, h, opacity, transform] = projection;
-    return [svg`<image class="dimage" data-hp="decor" data-id=${shape.id} data-kind="image"
+    const raw = shape.kind === 'image' ? o.decorAssetUrl?.(shape.asset_id) ?? '' : '';
+    const href = shape.kind === 'model3d' ? o.decorModelTopView?.(shape.asset_id, shape.id)
+      : raw && o.displayUrl ? o.displayUrl(raw) : raw;
+    if (!href) return shape.kind === 'model3d' ? [
+      svg`<rect class="dmodel-contour" data-hp="decor" data-id=${shape.id} data-kind="model3d"
+        x=${x} y=${y} width=${w} height=${h} transform=${transform}
+        fill="none" stroke="var(--secondary-text-color)" stroke-dasharray="4 3"
+        vector-effect="non-scaling-stroke" pointer-events="none"><title>${shape.name}</title></rect>`,
+    ] : [];
+    return [svg`<image class="dimage" data-hp="decor" data-id=${shape.id} data-kind=${shape.kind}
       href=${href} x=${x} y=${y} width=${w} height=${h}
       opacity=${opacity}
-      @load=${() => o.assetLoaded?.(raw, href)}
+      @load=${raw ? () => o.assetLoaded?.(raw, href) : nothing}
       preserveAspectRatio="none" transform=${transform} pointer-events="none"></image>`];
   });
   // The static card paints the same four-phase environment as full View.

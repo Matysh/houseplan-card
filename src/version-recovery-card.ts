@@ -43,6 +43,7 @@ export interface ConfigCapabilitiesCardPort extends PlanHostProvider {
   _haSupportApi: number | null;
   _haSupportPackageVersions?: readonly number[];
   _haDecorAssetsApi: number | null;
+  _haModelAssetsApi?: number | null;
   _haSummaryPanelApi: number | null;
   _haExternalScreensApi?: number | null;
   _haExternalScreensEventsApi?: number | null;
@@ -58,6 +59,7 @@ export interface ConfigCapabilitiesCardPort extends PlanHostProvider {
   _haSceneHeightsApi?: number | null;
   _haHouseTransferApi?: number | null;
   _haFurnitureWorkstationApi?: number | null;
+  _haModelAssetsApi?: number | null;
   _haVacuumDockRestartApi?: number | null;
   _haVacuumHistoryApi?: number | null;
   _haDeviceHistoryApi?: number | null;
@@ -78,6 +80,7 @@ export interface AuthoritativeConfigResponse {
   readonly support_api?: unknown;
   readonly support_package_versions?: unknown;
   readonly decor_assets_api?: unknown;
+  readonly model_assets_api?: unknown;
   readonly summary_panel_api?: unknown;
   readonly external_screens_api?: unknown;
   readonly external_screens_events_api?: unknown;
@@ -106,7 +109,7 @@ export function adoptCardConfigCapabilities(
 ): void {
   const capabilities = response && typeof response === 'object'
     ? response as Partial<Record<
-        'integration_version' | 'frontend_fingerprint' | 'build' | 'support_api' | 'decor_assets_api'
+        'integration_version' | 'frontend_fingerprint' | 'build' | 'support_api' | 'decor_assets_api' | 'model_assets_api'
         | 'summary_panel_api' | 'external_screens_api' | 'external_screens_events_api' | 'radar_stage1_api' | 'wall_node_move_api' | 'wall_node_delete_api' | 'wall_node_merge_api' | 'wall_node_attach_api' | 'plan_graph_api' | 'room_label_layout_api' | 'graph_change_api' | 'opening_features_api' | 'scene_heights_api' | 'house_transfer_api' | 'furniture_workstation_api' | 'furniture_tv_mount_api' | 'vacuum_dock_restart_api' | 'vacuum_history_api' | 'device_history_api' | 'support_package_versions', unknown
       >> : {};
   host._haIntegrationVersion = normalizeRuntimeVersion(capabilities.integration_version);
@@ -141,6 +144,7 @@ export function adoptCardConfigCapabilities(
   host._haHouseTransferApi = capabilities.house_transfer_api === 1 ? 1 : null;
   host._haFurnitureWorkstationApi = capabilities.furniture_workstation_api !== 1
     ? null : capabilities.furniture_tv_mount_api === 1 ? 2 : 1;
+  host._haModelAssetsApi = capabilities.model_assets_api === 1 ? 1 : null;
   host._haVacuumDockRestartApi = capabilities.vacuum_dock_restart_api === 1 ? 1 : null;
   host._haVacuumHistoryApi = capabilities.vacuum_history_api === 1 ? 1 : null;
   host._haDeviceHistoryApi = capabilities.device_history_api === 1 ? 1 : null;

@@ -68,6 +68,7 @@ export function propertiesIcon(kind: string): TemplateResult {
     ${kind === 'copy' ? svg`<rect x="8" y="8" width="13" height="13" rx="2"></rect>` : nothing}
     ${kind === 'appearance' ? svg`<circle cx="12" cy="12" r="9"></circle><circle cx="8" cy="8" r="1"></circle><circle cx="15" cy="7" r="1"></circle><circle cx="7" cy="14" r="1"></circle>` : nothing}
     ${kind === 'settings' ? svg`<circle cx="12" cy="12" r="4"></circle>` : nothing}
+    ${kind === 'model_3d' ? svg`<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>` : nothing}
     ${kind === 'image' ? svg`<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="1.5"></circle>` : nothing}
   </svg>`;
 }

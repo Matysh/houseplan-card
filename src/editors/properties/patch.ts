@@ -2,7 +2,7 @@ import { CANVAS_LIMIT } from '../../canvas-constants';
 import { windowOpeningFeatures } from '../../opening-features';
 import { effectiveSwingDoorPosition, swingDoorPosition } from '../../opening-symbol-placement';
 import { normalizeHexColor } from '../../color-picker';
-import type { DecorShape } from '../decor/types';
+import { isImageBox, type DecorShape } from '../decor/types';
 import { styleDecorSelection, type DecorGroupStylePatch } from '../decor/group-edit';
 import type { PropertiesSpace, PropertiesTarget } from './catalog';
 import { cmPerNorm, patchBackdropProperties, patchDecorProperties, patchStairProperties, type GeometryField } from './transforms';
@@ -125,27 +125,33 @@ export function patchPropertiesTarget(
   if (shape.kind === 'furniture' && (field === 'furniture_height' || field === 'furniture_elevation')) {
     const key = field === 'furniture_height' ? 'height_cm' : 'elevation_cm';
     const bounds = key === 'height_cm' ? FURNITURE_HEIGHT_BOUNDS : FURNITURE_ELEVATION_BOUNDS;
-    if (value !== undefined && !sceneHeightContains(value,bounds)) return false;
+    if (value !== undefined && !sceneHeightContains(value, bounds)) return false;
     patch = { ...shape };
     if (value === undefined) delete patch[key];
-    else patch[key] = value as number;
-  } else if(shape.labModel && finite(value) && (field==='model_height'||field==='model_elevation')) {
-    patch={...shape,labModel:{...shape.labModel,[field==='model_height'?'height_cm':'elevation_cm']:value}};
+    else {
+      patch[key] = value as number;
+      if (key === 'elevation_cm') delete patch.tv_cabinet_id;
+    }
+  } else if (shape.kind === 'model3d' && (field === 'model_height' || field === 'model_elevation')) {
+    const key = field === 'model_height' ? 'height_cm' : 'elevation_cm';
+    const bounds = key === 'height_cm' ? FURNITURE_HEIGHT_BOUNDS : FURNITURE_ELEVATION_BOUNDS;
+    if (!sceneHeightContains(value, bounds)) return false;
+    patch = { ...shape, [key]: value };
   } else if (finite(value) && geometries.has(field)) {
     const changed = patchDecorProperties(shape, field as GeometryField, value, cellCm, context.ratio);
     if (!changed) return false; patch = changed;
-  } else if (field === 'stroke' && shape.kind !== 'image' && propertiesColor(value)) patch = { ...shape, color: value.color, opacity: value.opacity };
+  } else if (field === 'stroke' && !isImageBox(shape) && propertiesColor(value)) patch = { ...shape, color: value.color, opacity: value.opacity };
   else if (field === 'fill' && (shape.kind === 'rect' || shape.kind === 'ellipse') && propertiesColor(value))
     patch = { ...shape, fill: value.noFill !== true, fill_color: value.color, fill_opacity: value.opacity };
   else if (field === 'opacity' && shape.kind === 'image' && finite(value) && value >= 0 && value <= 1) patch = { ...shape, opacity: value };
-  else if (field === 'width_cm' && shape.kind !== 'text' && shape.kind !== 'image' && finite(value) && value >= .1 && value <= 100) {
+  else if (field === 'width_cm' && shape.kind !== 'text' && !isImageBox(shape) && finite(value) && value >= .1 && value <= 100) {
     patch = { ...shape, width_cm: value }; delete patch.width;
   } else if (field === 'size_cm' && shape.kind === 'text' && finite(value) && value >= .1 && value <= 2000) {
     patch = { ...shape, size_cm: value }; delete patch.size; delete patch.scale;
   } else if (field === 'text' && shape.kind === 'text' && typeof value === 'string' && value.trim() && value.length <= 200)
     patch = { ...shape, text: value.replace(/\r\n?/g, '\n') };
   else if (field === 'line_style' && shape.kind === 'line' && (value === 'solid' || value === 'dashed')) patch = { ...shape, line_style: value };
-  else if ((field === 'flip_h' || field === 'flip_v') && (shape.kind === 'image' || shape.kind === 'furniture') && typeof value === 'boolean') patch = { ...shape, [field]: value };
+  else if ((field === 'flip_h' || field === 'flip_v') && (isImageBox(shape) || shape.kind === 'furniture') && typeof value === 'boolean') patch = { ...shape, [field]: value };
   else return false;
   space.decor = space.decor?.map(s => s.id === patch.id ? patch : s); return true;
 }

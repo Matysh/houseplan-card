@@ -238,7 +238,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       if (sameKind === 'line') geometry[0] = single(disabled('length', 'length'));
       if (sameKind === 'text') geometry[3] = single(disabled('size_cm', 'font'));
       appearance = appearance.map(field => ({ ...single(field), reason: sameKind ? 'group_single_only' : 'group_incompatible' }));
-      if (sameKind && sameKind !== 'image') appearance[2] = single(disabled('width_cm', 'stroke_width'));
+      if (sameKind && sameKind !== 'image' && sameKind !== 'model3d') appearance[2] = single(disabled('width_cm', 'stroke_width'));
       for (const channel of ['stroke', 'fill'] as const) {
         const state = decorGroupColorState(members, channel, cellCm);
         if (!state) continue;
@@ -246,18 +246,18 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         appearance[index] = { key: channel, label: state.alphaOnly ? 'opacity' : sameKind === 'text' ? 'text_color' : channel,
           value: state, control: 'group-color', wide: true };
       }
-      featureTitle = sameKind ?? undefined;
+      featureTitle = sameKind === 'model3d' ? 'model_3d' : sameKind ?? undefined;
       if (sameKind === 'rect' || sameKind === 'ellipse') features.push(single({ key: 'fill_enabled', label: 'fill', value: null, control: 'toggle' }));
       if (sameKind === 'text') features.push(single({ key: 'text', label: 'text', value: null, control: 'text', wide: true }));
-      if (sameKind === 'furniture' || sameKind === 'image') {
+      if (sameKind === 'furniture' || sameKind === 'image' || sameKind === 'model3d') {
         reflection({}); features.splice(0, features.length, ...features.map(single));
       }
-      if (sameKind === 'image') features.push(single({key:'ratio',label:'keep_ratio',value:null,control:'toggle',icon:'link',section:'proportions',wide:true}));
+      if (sameKind === 'image' || sameKind === 'model3d') features.push(single({key:'ratio',label:'keep_ratio',value:null,control:'toggle',icon:'link',section:'proportions',wide:true}));
       actions = [action('decor-front', 'bring_front', 'front', 'group_single_only'),
         action('decor-back', 'send_back', 'back', 'group_single_only'), action('delete', 'delete', 'delete', 'group_single_only')];
       if (sameKind === 'image') actions.unshift(action('replace', 'replace', 'image', 'group_single_only'));
     } else if (target.kind === 'decor') {
-      const shape = target.value, box = decorPropertiesBox(shape, context.textBox(shape)); kind = shape.kind;
+      const shape = target.value, box = decorPropertiesBox(shape, context.textBox(shape)); kind = shape.kind === 'model3d' ? 'model_3d' : shape.kind;
       position = [numericPos('x', box.x), numericPos('y', box.y)];
       geometry[2] = angle(box.angle);
       if (shape.kind === 'line') geometry[0] = number('length', 'length', box.w * factor, 'cm', { min: cellCm, max: bounds * 2 });
@@ -275,6 +275,16 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         title = context.imageName(shape.asset_id) || t('image'); featureTitle = 'image_features'; positionHint = 'image_hint';
         reflection(shape); features.push({ key: 'ratio', label: 'keep_ratio', value: context.ratioLocked, control: 'toggle', icon: 'link', section: 'proportions', wide: true });
         actions = [action('replace', 'replace', 'image'), action('delete', 'delete', 'delete')];
+      } else if (shape.kind === 'model3d') {
+        title = shape.name; featureTitle = 'model_3d';
+        reflection(shape);
+        features.push(
+          { key: 'ratio', label: 'keep_ratio', value: context.ratioLocked, control: 'toggle', icon: 'link', section: 'proportions', wide: true },
+          number('model_height', 'model_height', shape.height_cm, 'cm', { min: .1, max: 10000, wide: true }),
+          number('model_elevation', 'model_elevation', shape.elevation_cm, 'cm', { min: 0, max: 10000, wide: true }),
+        );
+        appearance = [];
+        geometry[0].label = 'length'; geometry[1].label = 'width';
       } else {
         const visual = decorStyleOf(shape, cellCm, GRID_PITCH);
         appearance[0] = color('stroke', shape.kind === 'text' ? 'text_color' : 'stroke', visual.color, visual.opacity);
@@ -296,14 +306,6 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           }
         }
       }
-      if(shape.labModel) {
-        title=shape.labModel.name;featureTitle='model_3d';
-        features.splice(0,features.length,
-          number('model_height','model_height',shape.labModel.height_cm,'cm',{min:.1,max:10000,wide:true}),
-          number('model_elevation','model_elevation',shape.labModel.elevation_cm,'cm',{min:0,max:10000,wide:true}));
-        appearance=[];
-        geometry[0].label='length';geometry[1].label='width';
-      }
       const atFront = space.decor?.[space.decor.length - 1]?.id === shape.id, atBack = space.decor?.[0]?.id === shape.id;
       actions = [
         ...actions.filter(item => item.key !== 'delete').map(item => ({ ...item, wide: true })),
@@ -320,7 +322,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
     { key: 'appearance', title: 'appearance', fields: appearance },
   ];
   if (features.length || featureHint) groups.push({ key: 'features', title: featureTitle,
-    icon: target?.kind==='opening' ? target.value.type : target?.kind==='decor' ? target.value.kind : undefined,
+    icon: target?.kind==='opening' ? target.value.type : target?.kind==='decor' ? (target.value.kind === 'model3d' ? 'model_3d' : target.value.kind) : undefined,
     fields: features, hint: featureHint });
   if (target?.kind === 'opening' && target.value.opening_features
       && (context.openingFeaturesEditable === false || target.value.opening_features.version !== 1)) {

@@ -37,7 +37,7 @@ import { renderPropertiesSelection } from './selection';
 import { PropertiesSectionMotion } from './section-motion';
 import { wallDimensionHint } from './dimension-hint';
 import { parsePropertiesColor, propertiesColorDraft } from './color-draft';
-import type { DecorShape, DecorStyle } from '../decor/types';
+import { isImageBox, type DecorShape, type DecorStyle } from '../decor/types';
 import type { DecorSelectionPress } from '../decor/group-press';
 import type { SpaceGeometryState } from '../../geometry-history-state';
 import { DecorGroupTextBoxes } from '../decor/group-selection';
@@ -294,7 +294,7 @@ export class PropertiesEditor {
     if (!identity && this.host._decorTool === 'backdrop') this.host._decorTool = 'select';
     this.ratioLocked = true;
     const target = this.target();
-    this.ratio = target?.kind === 'decor' && target.value.kind === 'image' ? target.value.w / target.value.h : null;
+    this.ratio = target?.kind === 'decor' && isImageBox(target.value) ? target.value.w / target.value.h : null;
     this.nativeSelection(identity); this.host.requestUpdate();
   }
   /** False consumes a dirty-field press. A delayed success selects, never replays a drag. */
@@ -559,7 +559,7 @@ export class PropertiesEditor {
     if (field.key === 'ratio') {
       if (!this.fields.draft) {
         this.ratioLocked = raw === 'true'; const target = this.target();
-        this.ratio = target?.kind === 'decor' && target.value.kind === 'image' && this.ratioLocked ? target.value.w / target.value.h : null;
+        this.ratio = target?.kind === 'decor' && isImageBox(target.value) && this.ratioLocked ? target.value.w / target.value.h : null;
         this.host.requestUpdate();
       }
       return;

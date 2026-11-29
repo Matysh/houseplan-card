@@ -361,7 +361,7 @@ import {
 import { type RenderDeviceSnapshot } from './render-device-snapshot';
 import { type HouseplanMode, type ModeVisualState } from './mode-transition';
 import { type HaBindingStatus, type HaRegistrySnapshot } from './ha-binding-status';
-import type { DecorShape, DecorStyle } from './editors/decor/types';
+import { isImageBox, type DecorShape, type DecorStyle } from './editors/decor/types';
 import {
   DECOR_ASSETS_API_VERSION, type DecorAsset,
 } from './decor-assets';
@@ -724,6 +724,7 @@ export interface HouseplanEditorHostPort {
   readonly _renderDeviceSnapshot: RenderDeviceSnapshot | null;
   readonly _summary?: { supportFacts(): Record<string, unknown> };
   _haDecorAssetsApi: number | null;
+  readonly _haModelAssetsApi: number | null;
   _haRegistry: HaRegistrySnapshot;
   _hasFixedFloor: boolean;
   _hiddenWallDiagnosticCache: { key: string; value: HiddenWallDiagnosticGeometry; } | null;
@@ -4387,7 +4388,10 @@ public _openDecorProperties(shape: DecorShape): void {
     }, true)) return;
     if (this.host._mode !== 'decor' || this.host._decorTool !== 'select') return;
     if (!this.properties.select(shape.kind, shape.id)) return;
-    if(shape.labModel){openLabModelProperties(this,shape);return;}
+    if (shape.kind === 'model3d') {
+      openLabModelProperties(this, shape);
+      return;
+    }
     if (shape.kind === 'text') {
       this._decorOpenText(shape);
       return;
@@ -4679,7 +4683,7 @@ public _dtPivot(sh: DecorShape): number[] {
       ((sh.x1 + sh.x2) / 2) * NORM_W,
       ((sh.y1 + sh.y2) / 2) * this.host._decorH,
     ];
-    if (sh.kind === 'furniture' || sh.kind === 'image'
+    if (sh.kind === 'furniture' || isImageBox(sh)
         || sh.kind === 'rect' || sh.kind === 'ellipse')
       return [(sh.x + sh.w / 2) * NORM_W, (sh.y + sh.h / 2) * this.host._decorH];
     return [sh.x * NORM_W, sh.y * this.host._decorH];
@@ -4751,7 +4755,7 @@ public _decorRotationKey(ev:KeyboardEvent):void {
 private _dtRotate(pointerAngle:number,shift:boolean):void {
     const d=this.host._dtDrag;if(!d||d.kind!=='rotate')return;
     this._decorRotationInput={drag:d,pointerAngle};
-    const free=d.origShape.kind==='furniture'||d.origShape.kind==='image';
+    const free = d.origShape.kind === 'furniture' || isImageBox(d.origShape);
     const ang=rotationAngle(d.angle0,d.a0,pointerAngle,shift,free?0:5);
     const changed=Math.abs(ang-d.angle0)>1e-6;
     if(!changed&&!d.moved)return;
@@ -4774,7 +4778,7 @@ public _dtMove(ev: PointerEvent): void {
       return;
     }
     if (d.kind === 'scale' && d.orig) {
-      if (d.origShape.kind === 'furniture' || d.origShape.kind === 'image') {
+      if (d.origShape.kind === 'furniture' || isImageBox(d.origShape)) {
         const box = resizeFurnitureTransform(
           { ...d.orig, flip_h: d.origShape.flip_h, flip_v: d.origShape.flip_v },
           d.sgx ?? 1, d.sgy ?? 1, p[0], p[1],
@@ -5146,7 +5150,7 @@ public _decorApplyBox(id: string, box: { x: number; y: number; w: number; h: num
     const W = NORM_W, H = this.host._decorH;
     const minUnits = decorCmToUnits(0.1, this.host._cellCm, this.host._gridPitch);
     sp.decor = this.host._decorList.map((shape) => {
-      if (shape.id !== id || (shape.kind !== 'furniture' && shape.kind !== 'image')) return shape;
+      if (shape.id !== id || (shape.kind !== 'furniture' && !isImageBox(shape))) return shape;
       const { flip_h: _oldFlipH, flip_v: _oldFlipV, ...rest } = shape;
       return {
         ...rest,
@@ -5394,10 +5398,10 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
     }
     const selected = this.host._dtSel;
     if (selected) {
-      if (selected.kind === 'furniture' || selected.labModel) void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
+      if (selected.kind === 'furniture' || selected.kind === 'model3d') void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
       const supports = this.host._haSceneHeightsApi === 1 && FURNITURE_VOLUME_RUNTIME.state() === 'ready'
         ? decorSupports(this.host._decorList, selected, NORM_W, this.host._decorH) : [];
-      const label = selected.labModel ? selected.labModel.name : this.host._t((`decor.${selected.kind}`) as any);
+      const label = selected.kind === 'model3d' ? selected.name : this.host._t((`decor.${selected.kind}`) as any);
       const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
         ? workstationTarget(this.host._decorList, selected) : null;
       const tvMount = this.host._canEdit && this.host._haFurnitureWorkstationApi === 2
@@ -5411,8 +5415,10 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
         content: html`
           <div class="decor-selection-actions">
             ${supports.map(support => {
-              const name = support.labModel?.name ?? (support.kind === 'furniture' ? this._toolsT(`furn.sym_${support.symbol}` as ToolsI18nKey) : this.host._t(('decor.' + support.kind) as any));
-              const label = settingsCopy(this.host).st('decor.place_on', {name});
+              const name = support.kind === 'model3d' ? support.name
+                : support.kind === 'furniture' ? this._toolsT(`furn.sym_${support.symbol}` as ToolsI18nKey)
+                  : this.host._t(('decor.' + support.kind) as any);
+              const label = settingsCopy(this.host).st('decor.place_on', { name });
               return html`<button class="btn ghost" data-hp="action" data-action="decor-place-on" @click=${() => this._runEditorContext(contextId, () => {
                 const current = this.host._dtSel, space = this.host._curSpaceCfg;
                 if (!current || current.id !== selected.id || !space || !this.host._canEdit || this.host._haSceneHeightsApi !== 1) return;

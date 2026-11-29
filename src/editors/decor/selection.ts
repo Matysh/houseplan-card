@@ -1,7 +1,7 @@
 import { tvCabinet } from '../../tv-mount';
-import type { DecorKind, DecorShape } from './types';
+import { DECOR_BOX_KINDS, type DecorKind, type DecorShape } from './types';
 
-const kinds = new Set<DecorKind>(['line', 'rect', 'ellipse', 'text', 'furniture', 'image']);
+const kinds = new Set<DecorKind>(['line', 'text', ...DECOR_BOX_KINDS]);
 
 /** Resolve all requested IDs in paint order. Missing/ambiguous IDs never form a subset. */
 export function decorSelectionMembers(items: readonly DecorShape[], ids: readonly string[]): DecorShape[] | null {

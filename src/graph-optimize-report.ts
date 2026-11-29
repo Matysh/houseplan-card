@@ -144,7 +144,7 @@ export function measureGraphOptimizeEffects(
     }
     const decor = byId(next.decor);
     for (const shape of before.decor || []) {
-      if (shape.kind === 'furniture' || shape.kind === 'image') continue;
+      if (shape.kind === 'furniture' || shape.kind === 'image' || shape.kind === 'model3d') continue;
       const written = decor.get(shape.id);
       if (!written) continue;
       const corners = (item: any): number[][] => item.kind === 'line'

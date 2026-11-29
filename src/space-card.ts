@@ -1,3 +1,5 @@
+import { planHostFrom } from './ha-plan-host';
+import { ensureModelViews, modelTopView, modelStatus, type ModelAssetHost } from './model-assets';
 import { unsafeCSS } from 'lit';
 import { settingsActionsCss } from './styles/settings-action.styles';
 import { acquireButtonTabFocus } from './ui-button-tab-focus';
@@ -47,7 +49,7 @@ import {
   createRenderDeviceSnapshot, presentationSnapshotKey, selectRenderDeviceSnapshot,
   type RenderDeviceSnapshot,
 } from './render-device-snapshot';
-import type { DevItem } from './types';
+import type { DevItem, ServerConfig } from './types';
 import {
   VisualContinuityController,
   contentFingerprint,
@@ -917,6 +919,13 @@ class HouseplanSpaceCard extends LitElement {
    * while `render()` rebuilt its own from the config, so the <image> kept
    * asking for the raw protected path and got a 401 on every render.
    */
+  private readonly _modelHost: ModelAssetHost = (() => {
+    const thisCard = this;
+    return {
+      get planHost() { return planHostFrom(thisCard.hass); },
+      requestUpdate: () => this.requestUpdate(),
+    };
+  })();
   private _signer = new ContentSigner(() => this.requestUpdate());
 
   private _referenced(): Set<string> {
@@ -958,7 +967,7 @@ class HouseplanSpaceCard extends LitElement {
     );
     if (localeGate === 'cold') return languageLoadingTemplate();
     if (localeGate === 'warm') return noChange;
-    const cfg = this._snap?.config;
+    const cfg = this._snap?.config as ServerConfig | undefined;
     if (!cfg) {
       // still loading and no snapshot yet
       return this._errorCard(t(this._lang, 'space_card.loading'));
@@ -967,6 +976,8 @@ class HouseplanSpaceCard extends LitElement {
     const sp = spaceModels(cfg).find((s) => s.id === spaceId);
     const title = this._config.title !== undefined ? this._config.title : sp?.title || '';
     const deviceSnapshot = this._renderDeviceSnapshot;
+    const models = cfg.spaces.find(space => space.id === spaceId)?.decor?.filter(shape => shape.kind === 'model3d') ?? [];
+    ensureModelViews(this._modelHost, models);
     const stage = renderSpaceStatic({
       contactFrame: (frame) => { this._deviceContactFrame = frame; },
       contactPosition: (id,point)=>this._deviceContacts?.position(id,point)??point,
@@ -985,6 +996,8 @@ class HouseplanSpaceCard extends LitElement {
       // resolved at render time: a url baked in earlier would be the unsigned one
       displayUrl: (raw) => this._signer.display(this.hass, raw),
       decorAssetUrl: (assetId) => this._decorAssets.get(assetId)?.url || '',
+      decorModelTopView: (assetId, instanceId) => modelStatus(this._modelHost, instanceId) === 'visible'
+        ? modelTopView(this._modelHost, assetId) : undefined,
       assetLoaded: this._onAssetLoaded,
       registry: deviceSnapshot
         ? {

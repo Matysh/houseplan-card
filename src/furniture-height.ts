@@ -22,9 +22,7 @@ export function furnitureVerticalSize(shape: Pick<DecorFurniture, 'symbol' | 'wo
 }
 
 export function decorVerticalSize(shape: DecorShape) {
-  if (shape.labModel && valid(shape.labModel.height_cm, .1) && valid(shape.labModel.elevation_cm, 0)) {
-    return { height: shape.labModel.height_cm, elevation: shape.labModel.elevation_cm };
-  }
+  if (shape.kind === 'model3d') return { height: shape.height_cm, elevation: shape.elevation_cm };
   return shape.kind === 'furniture' ? furnitureVerticalSize(shape) : null;
 }
 
@@ -44,10 +42,14 @@ export function placeDecorOnSupport(
   if (shape.id === support.id) return shape;
   const elevation = supportTop(support, items);
   if (elevation === undefined) return shape;
-  if (shape.labModel && shape.labModel.elevation_cm !== elevation) {
-    return { ...shape, labModel: { ...shape.labModel, elevation_cm: elevation } };
+  if (shape.kind === 'model3d' && shape.elevation_cm !== elevation) {
+    return { ...shape, elevation_cm: elevation };
   }
-  if (shape.kind === 'furniture' && shape.elevation_cm !== elevation) return { ...shape, elevation_cm: elevation };
+  if (shape.kind === 'furniture' && shape.elevation_cm !== elevation) {
+    const next = { ...shape, elevation_cm: elevation };
+    delete next.tv_cabinet_id;
+    return next;
+  }
   return shape;
 }
 
