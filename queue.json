@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 30671,
+  "revision": 30672,
   "nextTicket": 815,
   "nextFence": 815,
   "tasks": {
@@ -6338,7 +6338,7 @@
       "ownerDecision": null,
       "ticket": 814,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1795949265853,
       "reviewEntry": 1,
       "patchId": "30d3b3360bf0321bdb728201cbd36fdf55c308e5",
@@ -6349,7 +6349,16 @@
         "docs/CHANGELOG.ru.md",
         "docs/testing-notes/mutation-browser-guards.md",
         "scripts/mutation-registry.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261129T104801491-87a556a6",
+        "name": "Тесты для задачи #1634 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1634-linux/.git/process-next/runs/20261129T104801491-87a556a6/report.json",
+        "materialSha": "dbbd8f7c84f0caf3ba596600e9a62c798808b066",
+        "status": "passed",
+        "finishedAt": "2026-11-29T10:50:30.952Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7125,9 +7134,9 @@
     "fence": 814,
     "materialSha": "dbbd8f7c84f0caf3ba596600e9a62c798808b066",
     "expectedBase": "08d74090286e0fcd69be8d002978bfb6b889b502",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1795949269772,
-    "expiresAt": 1795949688422,
+    "expiresAt": 1795953031863,
     "patchId": "30d3b3360bf0321bdb728201cbd36fdf55c308e5"
   },
   "events": {
@@ -7342,6 +7351,34 @@
         "materialSha": "dbbd8f7c84f0caf3ba596600e9a62c798808b066",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:4088a325-8f5a-4854-ae91-50a1bf2ff4d6:finish:3:s6-complete": {
+      "digest": "d246faa033d0a8356ba88446018030faa9b6763c83236447f2785f4747985c0e",
+      "issue": 1634,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1634,
+        "at": 1795949431863,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "dbbd8f7c84f0caf3ba596600e9a62c798808b066",
+        "phase": "review",
+        "evidence": {
+          "id": "20261129T104801491-87a556a6",
+          "name": "Тесты для задачи #1634 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1634-linux/.git/process-next/runs/20261129T104801491-87a556a6/report.json",
+          "materialSha": "dbbd8f7c84f0caf3ba596600e9a62c798808b066",
+          "status": "passed",
+          "finishedAt": "2026-11-29T10:50:30.952Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Изменены только браузерные свидетели, реестр мутаций и технические записи. Логика продукта и golden-эталоны без изменений.\n\n- Оптимизация: проверяем сохранённый реальным GUI-предпросмотром claim и его инвалидирование на новой учётной записи/соединении, не полагаясь на параллельную защиту записи.\n- Zigbee: вместо старого CSS проверяем пиксели реального WebGL-контура неперехваченного курсором соседнего значка, с показанной и скрытой связью.\n- Скрытые стены: типобезопасный мутант делает лишний запрос 3D-геометрии, но не ломает готовность Flat. Падает конкретный инвариант отсутствия такой подготовки.\n\nWSL, база 08d74090286e, ветка codex/1634-mutation-witnesses: все три чистых smoke прошли; три мутанта на текущих определениях пойманы ожидаемыми поведенческими assertions. Для W6 в доказательство засчитан только повтор на dbbd8f7c84f0 с отказом noBordersSkipsHiddenTopology и noBordersHideOpeningsKeepsOnlyFloorSemantics, не промежуточный таймаут. Полный ночной шард не запускался. Отдельный HA E2E не нужен: поведение и интеграция не менялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
