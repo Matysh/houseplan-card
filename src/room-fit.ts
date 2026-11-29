@@ -8,6 +8,7 @@ import { canonicalView, turnRect, type PlanRotation } from './view-frame';
 
 export function roomFitPlanBounds(input: {
   room: RoomCfg; space: SpaceModel; walls: WallEntry[]; openCuts: number[][];
+  rawSpace?: { settings?: Record<string, unknown> };
   innerFloor(): number[][] | null; wallNodes?: MultiWallNodeMap | null;
   borders: boolean; wallKeyPitch: number; cellCm: number; gridPitch: number;
   coordinateScale: number; projection: 'flat' | 'iso'; rotation: PlanRotation; camera?: IsoCamera;
@@ -25,7 +26,7 @@ export function roomFitPlanBounds(input: {
   }
   const bounds = roomFitGeometryBounds({
     camera: input.camera ?? isoCameraFor(rotation), floor, wall, projection,
-    wallHeight: projection === 'iso' && borders ? gridVisualUnits(isoDisplayWallHeight(), cellCm) : 0,
+    wallHeight: projection === 'iso' && borders ? gridVisualUnits(isoDisplayWallHeight(input.rawSpace), cellCm) : 0,
     floorDepth: projection === 'iso' && borders ? gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, cellCm) : 0,
     padding: borders ? gridVisualUnits(1.25, cellCm) : 0,
   });

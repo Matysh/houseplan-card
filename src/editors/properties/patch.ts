@@ -128,10 +128,7 @@ export function patchPropertiesTarget(
     if (value !== undefined && !sceneHeightContains(value, bounds)) return false;
     patch = { ...shape };
     if (value === undefined) delete patch[key];
-    else {
-      patch[key] = value as number;
-      if (key === 'elevation_cm') delete patch.tv_cabinet_id;
-    }
+    else patch[key] = value as number;
   } else if (shape.kind === 'model3d' && (field === 'model_height' || field === 'model_elevation')) {
     const key = field === 'model_height' ? 'height_cm' : 'elevation_cm';
     const bounds = key === 'height_cm' ? FURNITURE_HEIGHT_BOUNDS : FURNITURE_ELEVATION_BOUNDS;

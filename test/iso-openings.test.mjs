@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {
   ISO_OPENING_FRAME_THICKNESS_RATIO, ISO_OPENING_GEOMETRY_POLICY,
   ISO_OPENING_LEAF_THICKNESS_RATIO,
-  buildIsoOpeningBasis, isoOpeningBounds, projectIsoOpening,
+  buildIsoOpeningBasis, isoOpeningBounds, isoOpeningMasonry, projectIsoOpening,
   projectIsoOpeningStructure, resolveIsoDecoration,
 } from '../test-build/iso-openings.js';
 import { openingAmount } from '../test-build/logic.js';
 import { ISO_CAMERA, ISO_WALL_HEIGHT, projectPlanPoint, isoCameraDepth } from '../test-build/iso-projection.js';
+import { GRID_PITCH } from '../test-build/canvas-constants.js';
 
 // This reference fixture represents 20 cm as 12 plan units at the 140 cm wall cut.
 const opening = (patch = {}) => ({
@@ -194,7 +195,7 @@ test('window and gate retain two leaves with reviewed height and turn policies',
   assert.equal(windowBasis.leaves.every((leaf) => leaf.bottom === 53.2 * .6
     && leaf.top === ISO_WALL_HEIGHT && Math.abs(leaf.turnDeg) === 65), true);
   assert.deepEqual(gateBasis.leaves.map((leaf) => Math.abs(leaf.turnDeg)), [10, 10]);
-  assert.equal(gateBasis.leaves.every((leaf) => leaf.top === ISO_WALL_HEIGHT), true);
+  assert.equal(gateBasis.leaves.every((leaf) => leaf.top === ISO_WALL_HEIGHT * .88), true);
   assert.equal(projectIsoOpening(gateBasis, 1).length, 2);
 });
 
@@ -214,6 +215,31 @@ test('paired window leaves open toward their resolved exterior face in every ori
           + (leaf.quarterVector[1] * Math.sin(turn)) * normal[1];
         assert.ok(swingNormal * side > 0,
           `angle=${angle} flipH=${flipH} flipV=${flipV} leaf=${leaf.leaf}`);
+      }
+    }
+  }
+});
+
+test('#1629 section cuts preserve legacy swing and slide gate height and open masonry', () => {
+  const unitsPerCm = GRID_PITCH / 5;
+  const legacyGateHeight = 123.2;
+  const motion = direction => ({ version: 1, mechanism: 'slide', slide_direction: direction });
+  for (const opening_features of [undefined, motion('start'), motion('end')]) {
+    const input = opening({ type: 'gate', topShift: 20 * unitsPerCm, opening_features });
+    for (const heightCm of [95, 140, 220]) {
+      const wallHeight = heightCm * unitsPerCm;
+      const basis = buildIsoOpeningBasis(input, wallHeight, undefined, ISO_WALL_HEIGHT);
+      assert.equal(isoOpeningMasonry(basis), null);
+      const structure = projectIsoOpeningStructure(basis, ISO_CAMERA, true);
+      assert.deepEqual(structure.map(surface => surface.kind), ['jamb-reveal', 'jamb-reveal']);
+      for (const reveal of structure) assert.equal(Math.max(...reveal.points.map(point => point.z)), wallHeight);
+      const [closed, open] = [0, 1].map(amount => projectIsoOpening(basis, amount, ISO_CAMERA, true));
+      assert.equal(closed.length, opening_features ? 1 : 2);
+      assert.notDeepEqual(open.map(panel => panel.d), closed.map(panel => panel.d));
+      for (const panel of [...closed, ...open]) {
+        const renderedTop = Math.max(...panel.surfaces.flatMap(surface => surface.points.map(point => point.z)));
+        assert.ok(Math.abs(renderedTop / unitsPerCm - Math.min(heightCm, legacyGateHeight)) < 1e-9,
+          'the displayed gate leaf retains its legacy natural height below the cut');
       }
     }
   }

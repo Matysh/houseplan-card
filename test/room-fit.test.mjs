@@ -18,6 +18,9 @@ import {
   validRoomFitBounds,
 } from '../test-build/room-fit.js';
 import { projectPlanPoint } from '../test-build/iso-projection.js';
+import { GRID_PITCH } from '../test-build/canvas-constants.js';
+import { gridVisualUnits } from '../test-build/grid-scale.js';
+import { wallKey } from '../test-build/wall-thickness.js';
 
 const close = (actual, expected, epsilon = 1e-9) => {
   assert.ok(Math.abs(actual - expected) <= epsilon,
@@ -71,6 +74,36 @@ test('#152 isometric bounds project every floor, floor-depth and wall-height ver
   }), expected);
   const withoutHeight = roomFitGeometryBounds({ floor, wall, projection: 'iso' });
   assert.ok(expected.y < withoutHeight.y, 'wall tops must extend the projected room upward');
+});
+
+test('#1629 room fit follows the current floor wall cut only in 3D', () => {
+  const poly = [[100, 200], [300, 200], [300, 500], [100, 500]];
+  const room = { id: 'room', name: 'Room', area: null, poly };
+  const wallCm = 20;
+  const cellCm = 10;
+  const walls = poly.map((a, index) => ({ key: wallKey(a, poly[(index + 1) % poly.length], 1), cm: wallCm }));
+  const input = { room, space: { id: 'floor', rooms: [room] }, walls, openCuts: [],
+    innerFloor: () => poly, borders: true, wallKeyPitch: 1, cellCm,
+    gridPitch: GRID_PITCH, coordinateScale: 1, projection: 'iso', rotation: 0 };
+  const halfWall = wallCm * GRID_PITCH / cellCm / 2;
+  const wall = [[100 - halfWall, 200 - halfWall], [300 + halfWall, 200 - halfWall],
+    [300 + halfWall, 500 + halfWall], [100 - halfWall, 500 + halfWall]];
+  const checkBounds = (actual, expected) => {
+    assert.ok(actual && expected);
+    for (const key of ['x', 'y', 'w', 'h']) close(actual[key], expected[key]);
+  };
+  const legacy = roomFitPlanBounds(input);
+  const flat = roomFitPlanBounds({ ...input, projection: 'flat', rotation: 90 });
+  for (const heightCm of [80, 140, 250]) {
+    const rawSpace = { settings: { wall_section_height_cm: heightCm } };
+    const bounds = roomFitPlanBounds({ ...input, rawSpace });
+    checkBounds(bounds, roomFitGeometryBounds({
+      floor: poly, wall, projection: 'iso', wallHeight: heightCm * GRID_PITCH / cellCm,
+      floorDepth: gridVisualUnits(10, cellCm), padding: gridVisualUnits(1.25, cellCm),
+    }));
+    assert.equal(Math.sign(bounds.y - legacy.y), Math.sign(140 - heightCm));
+    assert.deepEqual(roomFitPlanBounds({ ...input, rawSpace, projection: 'flat', rotation: 90 }), flat);
+  }
 });
 
 test('#152 camera target gives exact 10% fields for the 2000x1000 square example', () => {

@@ -16,6 +16,9 @@ authored.spaces.push(secondFloor);
 authored.spaces[0].decor = [
   { id: 'desk', kind: 'furniture', symbol: 'desk', x: .3, y: .31, w: .16, h: .11, height_cm: 84, elevation_cm: 12 },
   { id: 'tv', kind: 'furniture', symbol: 'tv', x: .34, y: .345, w: .08, h: .04 },
+  { id: 'cabinet', kind: 'furniture', symbol: 'cabinet_tv', x: .43, y: .41, w: .14, h: .07, angle: 35 },
+  { id: 'mounted-tv', kind: 'furniture', symbol: 'tv', x: .68, y: .7, w: .08, h: .04,
+    angle: 8, tv_cabinet_id: 'cabinet', elevation_cm: 15, color: '#607d8b', opacity: 1, width_cm: 3.6 },
 ];
 const fixture = currentGraphFixture(authored);
 const { page, browser } = await launch({ width: 1280, height: 960 });
@@ -63,6 +66,10 @@ try {
     await window.__hpTest.switchSpace('f1');
   }, fixture);
 
+  const enterMode = mode => page.evaluate(async mode => {
+    await window.__hpTest.setMode(mode);
+    await window.__hpTest.settled();
+  }, mode);
   const space = dialog('space');
   await page.evaluate(async () => {
     window.__card._openSpaceDialog('edit', 'f1');
@@ -84,6 +91,28 @@ try {
   await space.locator('button[data-hp="dialog-cancel"]:not(.close)').click();
   await page.evaluate(() => window.__hpTest.switchSpace('f1'));
   results.wallCutWritesPerSpace = true;
+
+  const roomBounds = id => page.evaluate(async id => {
+    await window.__hpTest.switchSpace(id);
+    const card = window.__card;
+    const model = card._spaceModel();
+    return card._roomFitBounds(model.rooms.find(room => room.id === 'Alpha'), model);
+  }, id);
+  await enterMode('view');
+  const highFlat = await roomBounds('f1');
+  const lowFlat = await roomBounds('f2');
+  assert.ok(highFlat && lowFlat);
+  assert.deepEqual(highFlat, lowFlat);
+  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  const high3d = await roomBounds('f1');
+  const low3d = await roomBounds('f2');
+  assert.ok(high3d.y < low3d.y && high3d.h > low3d.h, 'fitting includes each floor’s actual wall tops');
+  await page.evaluate(async () => {
+    await window.__hpTest.setVolumetricView(false);
+    await window.__hpTest.switchSpace('f1');
+  });
+  results.roomFitFollowsActiveFloorCutIn3d = true;
+
 
   const opening = dialog('opening');
   const editOpening = id => page.evaluate(async id => {
@@ -150,6 +179,54 @@ try {
   for (let attempts = 0; attempts < 120 && actor(await savedSpace()).elevation_cm !== 96; attempts++) await delay(50);
   assert.deepEqual(actor(await savedSpace()), { ...furnitureSaved, elevation_cm: 96 });
   results.furnitureSupportChangesHeightOnce = true;
+  const mountedTv = space => space.decor.find(item => item.id === 'mounted-tv');
+  const mountedBefore = mountedTv(await savedSpace());
+  const mountedDrawing = page.locator('path.dfurn[data-id="mounted-tv"]');
+  const planarBefore = await mountedDrawing.getAttribute('transform');
+  assert.ok(planarBefore && planarBefore.includes('rotate(35'), 'render uses the cabinet angle');
+  const readVolumetricTv = async () => {
+    await enterMode('view');
+    await page.waitForFunction(() => window.__card._plan3dHost?.world.furniture.children
+      .some(mesh => mesh.name.startsWith('furniture:mounted-tv:')));
+    return page.evaluate(() => {
+      const card = window.__card;
+      const { shape } = card._plan3dPresentation.world.furniture.find(item => item.record.id === 'mounted-tv');
+      const meshes = card._plan3dHost.world.furniture.children
+        .filter(mesh => mesh.name.startsWith('furniture:mounted-tv:'));
+      const bottoms = meshes.map(mesh => {
+        mesh.geometry.computeBoundingBox();
+        return mesh.geometry.boundingBox.min.y;
+      });
+      return { pose: [shape.x, shape.y, shape.angle], bottom: Math.min(...bottoms),
+        unitsPerCm: card._gridPitch / card._cellCm };
+    });
+  };
+  await enterMode('view');
+  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  const volumetricBefore = await readVolumetricTv();
+  assert.notDeepEqual(volumetricBefore.pose, [mountedBefore.x, mountedBefore.y, mountedBefore.angle]);
+  const expectMountedElevation = async elevation => {
+    assert.deepEqual(mountedTv(await savedSpace()), { ...mountedBefore, elevation_cm: elevation });
+    assert.equal(await mountedDrawing.getAttribute('transform'), planarBefore);
+    const { pose, bottom, unitsPerCm } = await readVolumetricTv();
+    assert.deepEqual(pose, volumetricBefore.pose);
+    assert.ok(Math.abs(bottom - elevation * unitsPerCm) < 1e-4, 'native meshes use the saved elevation');
+  };
+  await enterMode('decor');
+  assert.equal(await page.evaluate(() => window.__card._editorRuntime.properties.select('furniture', 'mounted-tv')), true);
+  const panelElevation = page.locator('[data-hp="properties-panel"] [data-property="furniture_elevation"] input');
+  await panelElevation.fill('37.5');
+  await panelElevation.press('Enter');
+  await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
+  await expectMountedElevation(37.5);
+
+  await enterMode('decor');
+  await editFurniture('mounted-tv');
+  await furnitureElevation.fill('52.5');
+  await save(furniture, space => mountedTv(space).elevation_cm === 52.5, 'Mounted TV dialog elevation did not save');
+  await expectMountedElevation(52.5);
+  results.mountedTvElevationPreservesPoseInBothEditors = true;
+
   const writes = await page.evaluate(() => window.__heightWriteRequests);
   assert.ok(writes.length >= 5 && writes.every(request => request.scene_heights_api === 1));
   results.writesDeclareSceneHeightSupport = true;

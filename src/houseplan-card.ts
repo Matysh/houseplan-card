@@ -8867,7 +8867,7 @@ export class HouseplanCard extends LitElement {
   private _roomFitBounds(room: RoomCfg, space: SpaceModel, rotation: PlanRotation = 0) {
     if (!room.id || !roomPoly(room)) return null;
     return roomFitPlanBounds({
-      room, space, walls: this._spaceWalls, openCuts: this._openCuts(),
+      room, space, rawSpace: this._curSpaceCfg, walls: this._spaceWalls, openCuts: this._openCuts(),
       innerFloor: () => this._innerRoomContour(space, room.id!),
       wallNodes: this._wallUnionGeometry()?.multiWallNodes, borders: this._spaceDisplayForRender().showBorders,
       wallKeyPitch: this._wallKeyPitch, cellCm: this._cellCm, gridPitch: this._gridPitch,

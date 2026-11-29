@@ -5,6 +5,7 @@ import {
 import { openingLeafOriginOffset } from './opening-symbol-placement';
 import type { OpeningFeatures } from './types';
 import { openingSlideDirection } from './opening-features';
+import { ISO_VIEW_PROFILE } from './iso-lab-camera';
 
 export type IsoOpeningType = 'door' | 'window' | 'gate' | 'passage';
 
@@ -317,7 +318,11 @@ export function buildIsoOpeningBasis(
   }
   const unit=(input.topShift ?? 20)/20;
   const bottom=input.type==='window' ? (input.sill_height_cm ?? 53.2)*unit : 0;
-  const actualTop=bottom+(input.height_cm ?? (input.type==='window'?86.8:input.type==='gate'?140:128.8))*unit;
+  // Retain the gate recipe from the default section when the floor uses another cut.
+  const heightCm = input.type === 'gate'
+    ? ISO_VIEW_PROFILE.sectionHeightCm * policy.gateTopRatio
+    : input.height_cm ?? (input.type === 'window' ? 86.8 : 128.8);
+  const actualTop = bottom + heightCm * unit;
   const visibleTop=Math.min(wallHeight,actualTop), hiddenByCut=visibleTop<=bottom;
   const profileHeight=Math.max(.001,visibleTop-bottom);
   const half = input.length / 2;
