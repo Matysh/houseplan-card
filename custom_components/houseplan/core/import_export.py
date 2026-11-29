@@ -1368,30 +1368,30 @@ def _repair_target_space_refs(
         source = badge.get("source") if isinstance(badge, dict) else None
         if isinstance(source, dict) and source.get("kind") == "derived_marker_state":
             ref = source.get("ref")
-            old_target = ref[len("marker:"):] \
+            badge_target = ref[len("marker:"):] \
                 if isinstance(ref, str) and ref.startswith("marker:") else None
             mapped = replace(
-                marker_id, "marker.value_badge", old_target, resolve_marker_link,
+                marker_id, "marker.value_badge", badge_target, resolve_marker_link,
             )
             if mapped is not None:
                 source["ref"] = "marker:" + mapped
             else:
                 preserve_related(
-                    marker_id, "marker.value_badge", old_target, resolve_marker,
+                    marker_id, "marker.value_badge", badge_target, resolve_marker,
                 )
         source = marker.get("value_source")
         if isinstance(source, dict) and source.get("kind") == "derived_marker_state":
             ref = source.get("ref")
-            old_target = ref[len("marker:"):] \
+            source_target = ref[len("marker:"):] \
                 if isinstance(ref, str) and ref.startswith("marker:") else None
             mapped = replace(
-                marker_id, "marker.value_source", old_target, resolve_marker_link,
+                marker_id, "marker.value_source", source_target, resolve_marker_link,
             )
             if mapped is not None:
                 source["ref"] = "marker:" + mapped
             else:
                 preserve_related(
-                    marker_id, "marker.value_source", old_target, resolve_marker,
+                    marker_id, "marker.value_source", source_target, resolve_marker,
                 )
         radar = marker.get("radar")
         if isinstance(radar, dict):
@@ -1752,7 +1752,7 @@ def build_space_merge(
             marker["controls"] = remapped or None
         badge = marker.get("value_badge")
         source = badge.get("source") if isinstance(badge, dict) else None
-        if isinstance(source, dict) and source.get("kind") == "derived_marker_state":
+        if isinstance(badge, dict) and isinstance(source, dict) and source.get("kind") == "derived_marker_state":
             ref = source.get("ref")
             old_target = ref[len("marker:"):] if isinstance(ref, str) and ref.startswith("marker:") else ""
             target = None if old_target in virtualized_targets else marker_map.get(old_target)
@@ -2142,8 +2142,8 @@ def _materialize_import_candidate(
 
 
 def _document_opening_repairs(document: dict[str, Any]) -> dict[str, Any]:
-    transfer = document.get("transfer") if isinstance(document.get("transfer"), dict) else {}
-    return merge_repair_reports(transfer.get("opening_repairs"))
+    transfer = document.get("transfer")
+    return merge_repair_reports(transfer.get("opening_repairs") if isinstance(transfer, dict) else None)
 
 
 def _openings_need_confirmation(document: dict[str, Any]) -> bool:
@@ -2239,10 +2239,11 @@ def prepare_preview(
     )
     token = secrets.token_urlsafe(32)
     now = time.time()
+    expires = now + IMPORT_PREVIEW_TTL_S
     candidate = {
         "owner_id": owner_id,
         "created": now,
-        "expires": now + IMPORT_PREVIEW_TTL_S,
+        "expires": expires,
         "document": document,
         "duplicate_policy": duplicate_policy,
         "config_rev": int(current_config_data.get("rev", 0)),
@@ -2287,7 +2288,7 @@ def prepare_preview(
         "preview": preview,
         "expected_config_rev": candidate["config_rev"],
         "expected_layout_rev": candidate["layout_rev"],
-        "expires_at": datetime.fromtimestamp(candidate["expires"], UTC).isoformat().replace("+00:00", "Z"),
+        "expires_at": datetime.fromtimestamp(expires, UTC).isoformat().replace("+00:00", "Z"),
     }, candidate
 
 
