@@ -1,9 +1,23 @@
 {
   "schema": 1,
-  "revision": 30857,
-  "nextTicket": 816,
+  "revision": 30858,
+  "nextTicket": 817,
   "nextFence": 816,
   "tasks": {
+    "934": {
+      "issue": 934,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/ui-lab-r2-product",
+      "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 816,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1795994977674,
+      "reviewEntry": 1
+    },
     "1001": {
       "issue": 1001,
       "branch": "codex/1001-ha-automation-alerts",
@@ -7166,7 +7180,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    934
+  ],
   "active": null,
   "events": {
     "github:46116303186:1:label:spec-request": {
@@ -7392,6 +7408,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:bf385f13-61d6-4bdc-b4b5-85665f680fd3": {
+      "digest": "3bdb8de2318bca88f45627fc95f52b4588ad42a71740a10197e48548457fc2ef",
+      "issue": 934,
+      "message": {
+        "kind": "queued",
+        "issue": 934,
+        "at": 1795994977674,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd"
       }
     }
   },
