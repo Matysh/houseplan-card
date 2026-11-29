@@ -1,5 +1,5 @@
 import { Box3, Camera, Color, DataTexture, DepthTexture, DoubleSide, FloatType, Matrix4, Mesh,
-  MeshBasicMaterial, NearestFilter, NoBlending, OrthographicCamera, PerspectiveCamera, RGBAFormat,
+  MeshBasicMaterial, NearestFilter, NoBlending, OrthographicCamera, PerspectiveCamera, RedFormat, RGBAFormat,
   Scene, Texture, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, type Group,
   type Material, type WebGLRenderer } from 'three';
 import type { Plan3dLight } from './plan-3d-light-field';
@@ -134,13 +134,16 @@ export class Plan3dPhysicalShadows {
     // Aperture tiles spend resolution on the rays that enter the building,
     // not empty space around the house. Keep the shared atlas bounded.
     const { dimension, tiles } = packShadowAtlas(shots.map(shot => !!shot.sun));
-    const maximumEdge = Math.min(4096, renderer.capabilities.maxTextureSize);
+    // Depth32 + the unused R8 color attachment stay within 20 MiB per view.
+    const maximumEdge = Math.min(2048, renderer.capabilities.maxTextureSize);
     if (dimension > maximumEdge) { this.clearAtlas(); return; }
     const tile = Math.min(512, 2 ** Math.floor(Math.log2(maximumEdge / dimension)));
     const edge = dimension * tile;
     if (!this.target || this.target.width !== edge) {
       this.target?.dispose();
-      this.target = new WebGLRenderTarget(edge,edge,{minFilter:NearestFilter,magFilter:NearestFilter,depthBuffer:true});
+      this.target = new WebGLRenderTarget(edge, edge, {
+        format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true,
+      });
       this.target.depthTexture = new DepthTexture(edge,edge,UnsignedIntType);
       this.target.depthTexture.minFilter = this.target.depthTexture.magFilter = NearestFilter;
     }
