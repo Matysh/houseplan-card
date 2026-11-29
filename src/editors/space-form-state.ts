@@ -21,7 +21,7 @@ import { dialogDirty, forgetDialogBaseline, rememberDialogBaseline, stableKey } 
  */
 const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
   'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect', 'cellCmInput',
-  'tempMinInput', 'tempMaxInput', 'northDegInput',
+  'tempMinInput', 'tempMaxInput', 'northDegInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
   'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy',
 ]);
 
@@ -76,7 +76,7 @@ export interface SpaceDialogProblem {
   field: string;
   /** Ключ i18n сообщения. */
   message: 'space.error_title' | 'space.error_plan' | 'space.error_scale'
-    | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north';
+    | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north' | 'space.error_wall_section_height';
 }
 
 /**
@@ -98,6 +98,9 @@ export function spaceDialogProblems(
   }
   if (d.source === 'file' && !(d.planFile || d.planUrl)) {
     problems.push({ field: `${idPrefix}-plan`, message: 'space.error_plan' });
+  }
+  if (d.wallSectionHeightInvalid) {
+    problems.push({ field: `${idPrefix}-wall-section-height`, message: 'space.error_wall_section_height' });
   }
   if (d.fillMode === 'temp') {
     const min = strictNumber(d.tempMinInput ?? String(d.tempMin));

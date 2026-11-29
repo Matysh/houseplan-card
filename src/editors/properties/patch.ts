@@ -7,6 +7,8 @@ import { styleDecorSelection, type DecorGroupStylePatch } from '../decor/group-e
 import type { PropertiesSpace, PropertiesTarget } from './catalog';
 import { cmPerNorm, patchBackdropProperties, patchDecorProperties, patchStairProperties, type GeometryField } from './transforms';
 import { openingPropertiesCore, patchOpeningProperties, patchPartitionEndpoint } from './physical';
+import { openingHeightBounds, openingVerticalFields } from '../../opening-dialog-model';
+import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, sceneHeightContains } from '../scene-height-input';
 import type { OpeningDimension } from '../../opening-dimensions';
 import type { WallColumnCfg } from '../../types';
 
@@ -75,7 +77,13 @@ export function patchPropertiesTarget(
   if (target.kind === 'opening') {
     const opening = target.value;
     let patch = opening;
-    if ((field==='height_cm'||field==='sill_height_cm') && finite(value)) patch={...opening,[field]:value};
+    if (field === 'height_cm' || field === 'sill_height_cm') {
+      if (!openingVerticalFields(opening.type).includes(field)
+        || (value !== undefined && !sceneHeightContains(value, openingHeightBounds(field)))) return false;
+      patch = { ...opening };
+      if (value === undefined) delete patch[field];
+      else patch[field] = value as number;
+    }
     else if (field === 'flip_v' && typeof value === 'boolean' && windowOpeningFeatures(opening)) {
       patch = structuredClone(opening);
       windowOpeningFeatures(patch)!.side = value ? 'positive' : 'negative';
@@ -114,10 +122,13 @@ export function patchPropertiesTarget(
   }
   const shape = target.value;
   let patch: DecorShape = shape;
-  if (shape.kind === 'furniture' && finite(value) && (field === 'furniture_height' || field === 'furniture_elevation')) {
-    if (value < (field === 'furniture_height' ? .1 : 0) || value > 10000) return false;
-    patch = { ...shape, [field === 'furniture_height' ? 'height_cm' : 'elevation_cm']: value };
-    if (field === 'furniture_elevation') delete patch.tv_cabinet_id;
+  if (shape.kind === 'furniture' && (field === 'furniture_height' || field === 'furniture_elevation')) {
+    const key = field === 'furniture_height' ? 'height_cm' : 'elevation_cm';
+    const bounds = key === 'height_cm' ? FURNITURE_HEIGHT_BOUNDS : FURNITURE_ELEVATION_BOUNDS;
+    if (value !== undefined && !sceneHeightContains(value,bounds)) return false;
+    patch = { ...shape };
+    if (value === undefined) delete patch[key];
+    else patch[key] = value as number;
   } else if(shape.labModel && finite(value) && (field==='model_height'||field==='model_elevation')) {
     patch={...shape,labModel:{...shape.labModel,[field==='model_height'?'height_cm':'elevation_cm']:value}};
   } else if (finite(value) && geometries.has(field)) {

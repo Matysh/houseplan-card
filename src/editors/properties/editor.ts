@@ -515,7 +515,8 @@ export class PropertiesEditor {
         return entity ? String(host.planHost.environment.states[entity]?.attributes?.friendly_name || this.t('text')) : shape.text.split('\n')[0];
       },
       openingReference: this.reference(target), openingSides: openingSides.labels, openingPlacementSides: placementSides, openingRooms: openingSides.rooms,
-      openingFeaturesEditable: host._haOpeningFeaturesApi === 1, ratioLocked: this.ratioLocked,
+      openingFeaturesEditable: host._haOpeningFeaturesApi === 1, sceneHeightsEditable: host._haSceneHeightsApi === 1,
+      ratioLocked: this.ratioLocked,
       stairFallback: { color: host._decorStyle.color, opacity: host._decorStyle.opacity, fillColor: host._decorStyle.color, fillOpacity: 0 },
     });
   }
@@ -534,6 +535,7 @@ export class PropertiesEditor {
       ? { ok: true, value: raw === 'true' } : { ok: false, error: { key: 'geometry_error' } };
     if (field.control === 'select' || field.control === 'choices') return field.options?.some(o => o.value === raw)
       ? { ok: true, value: raw } : { ok: false, error: { key: 'geometry_error' } };
+    if (field.placeholder !== undefined && !raw.trim()) return { ok: true, value: undefined };
     const imperial = field.unit === 'cm' && this.host._imperial;
     const result = parsePropertiesNumber(raw, { min: field.min === undefined ? undefined : field.min / (imperial ? 2.54 : 1),
       max: field.max === undefined ? undefined : field.max / (imperial ? 2.54 : 1), unit: field.unit === 'cm' ? this.t(imperial ? 'inch' : 'cm') : field.unit,

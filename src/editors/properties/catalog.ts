@@ -15,6 +15,7 @@ import { cmPerNorm, decorPropertiesBox, canonicalPropertiesAngle, type Propertie
 import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
 import { furnitureVerticalSize } from '../../furniture-height';
+import { openingHeightDefault, openingVerticalFields } from '../../opening-dialog-model';
 
 export interface PropertiesSpace extends PropertiesBackdrop {
   id: string; title: string; plan_url?: string;
@@ -85,6 +86,7 @@ export interface PropertiesCatalogContext {
   openingPlacementSides?: [string, string];
   openingRooms?: readonly string[];
   openingFeaturesEditable?: boolean;
+  sceneHeightsEditable?: boolean;
   stairFallback?: StairVisualStyle;
   ratioLocked: boolean;
 }
@@ -158,9 +160,16 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       positionHint = ref ? 'gap_hint' : 'gap_unavailable';
       geometry = [number('length', 'opening_width', opening.length * factor, 'cm', { min: 20, max: 600, step: 5 }), disabled('h', 'height'), angle(opening.angle, true), disabled('scale', 'scale', '%')];
       geometryHint = 'opening_hint';
-      if(opening.type==='window'||opening.type==='door') {
-        geometry[1]=number('height_cm','vertical_height',opening.height_cm ?? (opening.type==='window'?86.8:128.8),'cm',{min:1,max:600});
-        if(opening.type==='window') geometry.push(number('sill_height_cm','sill_height',opening.sill_height_cm ?? 53.2,'cm',{min:0,max:600,wide:true}));
+      if (context.sceneHeightsEditable) {
+        for (const field of openingVerticalFields(opening.type)) {
+          const vertical: PropertiesField = {
+            key:field,label:field === 'height_cm' ? 'vertical_height' : 'sill_height',
+            value:opening[field] ?? null,unit:'cm',min:field === 'height_cm' ? 1 : 0,max:600,
+            placeholder:openingHeightDefault(opening.type,field),wide:field === 'sill_height_cm',
+          };
+          if (field === 'height_cm') geometry[1] = vertical;
+          else geometry.push(vertical);
+        }
       }
       if (opening.type !== 'passage') {
         featureTitle = opening.type === 'door' ? 'door_features' : opening.type;
@@ -276,9 +285,15 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         if (shape.kind === 'line') appearance[3] = { key: 'line_style', label: 'line_style', value: shape.line_style ?? 'solid', control: 'select', options: ['solid', 'dashed'].map(value => ({ value, label: t(value as PropertiesString) })) };
         if (shape.kind === 'furniture') {
           featureTitle = 'furniture'; reflection(shape);
-          const vertical = furnitureVerticalSize(shape);
-          features.push(number('furniture_height','model_height',vertical.height,'cm',{min:.1,max:10000,wide:true}),
-            number('furniture_elevation','model_elevation',vertical.elevation,'cm',{min:0,max:10000,wide:true}));
+          if (context.sceneHeightsEditable) {
+            const vertical = furnitureVerticalSize(shape);
+            features.push(
+              {key:'furniture_height',label:'model_height',value:shape.height_cm ?? null,unit:'cm',
+                min:.1,max:10000,placeholder:vertical.height,wide:true},
+              {key:'furniture_elevation',label:'model_elevation',value:shape.elevation_cm ?? null,unit:'cm',
+                min:0,max:10000,placeholder:vertical.elevation,wide:true},
+            );
+          }
         }
       }
       if(shape.labModel) {

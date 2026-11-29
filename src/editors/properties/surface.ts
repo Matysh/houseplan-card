@@ -13,7 +13,7 @@ export interface PropertiesField {
   key: string; label: PropertiesString;
   value: number | string | boolean | { color: string; opacity: number; noFill?: boolean } | DecorGroupColorState | null;
   mode?: 'readonly' | 'disabled'; unit?: 'cm' | '%' | '°' | '';
-  min?: number; max?: number; step?: number;
+  min?: number; max?: number; step?: number; placeholder?: number;
   control?: 'color' | 'group-color' | 'select' | 'text' | 'toggle' | 'action' | 'choices';
   wide?: boolean; action?: string; icon?: string;
   options?: { value: string; label: string }[];
@@ -149,8 +149,9 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
       @select=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}
       @keyup=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}
       @click=${(e: Event) => port.textSelection(e.target as HTMLTextAreaElement)}></textarea>`;
-  else control = disabled || field.value === null ? html`<div class="hp-prop-control" aria-disabled="true"><span>—</span><span class="hp-prop-unit hpf-unit-label">${field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit}</span></div>`
-    : unitInput({ id, fieldId: `properties-${field.key}`, value, unit: field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit ?? '',
+  else control = disabled || (field.value === null && field.placeholder === undefined) ? html`<div class="hp-prop-control" aria-disabled="true"><span>—</span><span class="hp-prop-unit hpf-unit-label">${field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit}</span></div>`
+    : unitInput({ id, fieldId: `properties-${field.key}`, value,
+      placeholder: field.placeholder === undefined ? undefined : port.number(field, field.placeholder), unit: field.unit === 'cm' ? t(port.imperial ? 'inch' : 'cm') : field.unit ?? '',
       min: field.min === undefined ? undefined : field.min / (port.imperial && field.unit === 'cm' ? 2.54 : 1),
       max: field.max === undefined ? undefined : field.max / (port.imperial && field.unit === 'cm' ? 2.54 : 1),
       step: field.step === undefined ? 'any' : field.step / (port.imperial && field.unit === 'cm' ? 2.54 : 1), ariaLabel: label,

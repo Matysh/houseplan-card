@@ -19,6 +19,7 @@ export interface PlanOptimizeWriteHost extends PlanHostProvider {
   readonly _haPlanGraphApi?: number | null;
   readonly _haGraphChangeApi?: number | null;
   readonly _haOpeningFeaturesApi?: number | null;
+  readonly _haSceneHeightsApi?: number | null;
   readonly _haFurnitureWorkstationApi?: number | null;
   /** #500: identity owner — bodies and revisions of the pair land through it. */
   readonly _adoption: ConfigAdoption;
@@ -65,6 +66,7 @@ export async function commitPlanOptimization(
   const response = await sendHouseplanWrite<Record<string, unknown>>(writeHost, {
     type: 'houseplan/plan/optimize',
     ...(host._haOpeningFeaturesApi === 1 ? { opening_features_api: 1 } : {}),
+    ...(host._haSceneHeightsApi === 1 ? { scene_heights_api: 1 } : {}),
     ...(host._haFurnitureWorkstationApi ? { furniture_workstation_api: host._haFurnitureWorkstationApi } : {}),
     config,
     layout,

@@ -30,6 +30,7 @@ import type { I18nKey } from '../i18n';
 import type { SettingsI18nKey } from '../i18n/settings';
 import type { HouseplanEditorHostPort } from '../houseplan-editor-runtime';
 import { settingsCopy } from './settings-copy';
+import { WALL_CUT_BOUNDS, sceneHeightInput, sceneHeightText } from './scene-height-input';
 import { globalSignalVisibleOf, type SignalVisibilityMode } from '../signal-visibility';
 import { spaceDraftAppearanceOf } from '../room-appearance';
 /* #592: границы шага сетки живут рядом с полем, которое их показывает; кламп
@@ -353,11 +354,22 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
       onChange:v => set(port,{...d,zeroWallStyle:v})})}),
           color('border'),
           color('wall-fill'),
-          field({label:'Высота среза стен',hint:'3D · Высота от пола. Часть проёмов выше среза не отображается.',
-            control:html`<div class="colorrow"><input class="hpf-input" data-field="wall-section-height" type="number"
-              min="1" max="600" step="1" placeholder="140" .value=${d.wallSectionHeight == null ? '' : String(d.wallSectionHeight)}
-              @input=${(e:Event)=>{const raw=(e.target as HTMLInputElement).value; const n=Number(raw);
-                if(!raw || Number.isFinite(n)&&n>=1&&n<=600) set(port,{...d,wallSectionHeight:raw?n:undefined});}} /><span>см</span></div>`}),
+          host._haSceneHeightsApi === 1 ? field({label:st('space.wall_section_height'),
+            htmlFor:id('wall-section-height'),help:shelp('space.wall_section_height.help'),
+            error:d.wallSectionHeightInvalid ? st('space.error_wall_section_height') : undefined,
+            control:unitInput({id:id('wall-section-height'),fieldId:'wall-section-height',
+              value:d.wallSectionHeightInput ?? sceneHeightText(d.wallSectionHeight, host._imperial),
+              unit:t(host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+              min:Number(sceneHeightText(WALL_CUT_BOUNDS[0], host._imperial)),
+              max:Number(sceneHeightText(WALL_CUT_BOUNDS[1], host._imperial)),
+              placeholder:sceneHeightText(140, host._imperial),step:'any',
+              invalid:!!d.wallSectionHeightInvalid,preserveBadInput:d.wallSectionHeightInvalid && d.wallSectionHeightInput === '',
+              onInput:(raw, input) => {
+                const parsed = sceneHeightInput(raw, host._imperial, WALL_CUT_BOUNDS);
+                const valid = parsed.ok && !input.validity.badInput;
+                set(port,{...d,wallSectionHeightInput:raw,wallSectionHeightInvalid:!valid,
+                  ...(valid ? {wallSectionHeight:parsed.value} : {})});
+              }})}) : nothing,
           toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
             caption:st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
             onChange:v => set(port,{...d,transparentWalls3d:v})}),

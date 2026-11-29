@@ -3571,6 +3571,7 @@ export class HouseplanCard extends LitElement {
   private _haRoomLabelLayoutApi: number | null = null;
   private _haGraphChangeApi: number | null = null;
   private _haOpeningFeaturesApi: number | null = null;
+  private _haSceneHeightsApi: number | null = null;
   private _haHouseTransferApi: number | null = null;
   private _haFurnitureWorkstationApi: number | null = null;
   private _haVacuumDockRestartApi: number | null = null;
@@ -10661,6 +10662,7 @@ export class HouseplanCard extends LitElement {
       const response = await sendHouseplanWrite<any>(writeHass, {
         type: 'houseplan/config/set', config: canonicalCandidate, expected_rev: expectedRev,
         ...(this._haOpeningFeaturesApi === 1 ? { opening_features_api: 1 } : {}),
+        ...(this._haSceneHeightsApi === 1 ? { scene_heights_api: 1 } : {}),
         ...(this._haFurnitureWorkstationApi ? { furniture_workstation_api: this._haFurnitureWorkstationApi } : {}),
         ...(graph_change ? {graph_change} : {}),
         ...(contactLayout?{contact_layout:contactLayout}:{}),
