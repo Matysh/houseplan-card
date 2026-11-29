@@ -1939,7 +1939,7 @@ cycle: 30
 
 *The 3D view shows the depth of walls, openings, furniture and devices.*
 
-&emsp;&emsp;Walls are cut at 140 cm by default. Set **Wall cut height in 3D** in a space’s room appearance settings to change where the cut sits. A window’s properties let you set its height and the bottom edge above the floor. A door’s properties let you set its height. Opening dimensions stay the same when you move the wall cut. The scene uses the same saved plan. Device markers and LED strips can have an explicit [height above the floor](#device-height-in-3d). Opaque walls can cover bodies and outlines behind them. Room labels and readings use their own readable overlays.
+&emsp;&emsp;Walls are cut at 140 cm by default. Set **Wall cut height** in a space’s room appearance settings to change where the cut sits. A window’s properties let you set its height and the bottom edge above the floor. A door’s properties let you set its height. Opening dimensions stay the same when you move the wall cut. The scene uses the same saved plan. Device markers and LED strips can have an explicit [height above the floor](#device-height-in-3d). Opaque walls can cover bodies and outlines behind them. Room labels and readings use their own readable overlays.
 
 &emsp;&emsp;Open **Space settings → Room appearance** to set separate colours for the wall's top cut and sides. **Wall hatching color** sets the top and **Wall fill color** sets the sides. Enable **Allow transparent walls in 3D** to use the opacity selected in those colours. By default the colours are painted over an opaque white base. **Accent color for 3D windows and doors** tints frames, door panels, reveals and sills. White or 0% restores the original colour.
 
