@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1718,
+  "revision": 1719,
   "active": "v2.0.1-beta.1-20261129",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -372108,7 +372108,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.0.1-beta.1",
         "candidate": "ab089321e2b9c335e26491a16460f00e69da4225",
         "base": "49cef71352d216ef6121e045d877967e414442fb",
         "issues": [
@@ -383903,6 +383903,61 @@
         "selectionDigest": "1702b4c9c6401c11be6786a4f4808388d9d621d6fd7743e73b967b47bac7006a",
         "status": "accepted",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.0.1-beta.1",
+          "candidate": "ab089321e2b9c335e26491a16460f00e69da4225",
+          "base": "49cef71352d216ef6121e045d877967e414442fb",
+          "issues": [
+            {
+              "number": 1628,
+              "commits": [
+                "84206bbce58724957c459b3ca332ac97af4d63d2"
+              ]
+            },
+            {
+              "number": 1630,
+              "commits": [
+                "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02"
+              ]
+            },
+            {
+              "number": 1632,
+              "commits": [
+                "7074511190d8cc67705b39b3cb960dea36ba8618"
+              ]
+            },
+            {
+              "number": 1633,
+              "commits": [
+                "08d74090286e0fcd69be8d002978bfb6b889b502"
+              ]
+            },
+            {
+              "number": 1634,
+              "commits": [
+                "8528b3c2807bb468bf804a01b77ab062a50e2138",
+                "dbbd8f7c84f0caf3ba596600e9a62c798808b066"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1628,
+          1630,
+          1632,
+          1633,
+          1634
+        ],
+        "version": "2.0.1-beta.1",
+        "body": "<!-- release: v2.0.1-beta.1 -->\n\n### Русский\n\n- В 3D подсветка комнаты при наведении следует верхнему внутреннему краю стен, а область наведения совпадает с ним (#1632).\n- Обновили руководство House Plan 2.0.0 и иллюстрации к нему (#1628).\n\n### English\n\n- In 3D, the room hover highlight and hit area align with the upper inside edge of the walls (#1632).\n- Updated the House Plan 2.0.0 guide and its illustrations (#1628).\n",
+        "technical": {
+          "ru": "## v2.0.1-beta.1 — 2026-11-29\n\n- Восстановить ночные мутационные проверки предпросмотра оптимизации, порядка отрисовки Zigbee-связей в 3D и плоского вида при скрытых стенах (#1634).\n\n- Обновлён согласованный визуальный эталон обводки комнаты в 3D (#1633).\n- В 3D наведение на комнату определяется на высоте среза стен, а обводка проходит по её верхним внутренним рёбрам (#1632).\n- Обновлено руководство House Plan 2.0.0 и уточнена документация по отрисовке в 3D (#1628).",
+          "en": "## v2.0.1-beta.1 — 2026-11-29\n\n- Restore the nightly mutation witnesses for Optimize preview ownership, Zigbee routes over 3D devices, and Flat View with hidden borders (#1634).\n\n- Update the reviewed visual reference for the 3D room outline (#1633).\n- In 3D, detect room hover at the wall cut and highlight the upper inner edges of the selected room (#1632).\n- Refresh the House Plan 2.0.0 guide and clarify the 3D rendering documentation (#1628)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -390015,7 +390070,8 @@
     "ship-review:prepare:d12a599f-8e60-4fd3-a10d-d255a3720ff7": "ac066d8bfa929d32c92230033c2346220f62930816000d0b093e9fb0b69cf04c",
     "ship-review:result:20cc4786-55a7-45d2-b458-3a8b7105e47b": "3ce77e18d4fc1806ac4428ec4c620ac91dbf2fae1cf1cfcc0c3aa0ad6434fcbe",
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:runner-report": "3cab9b439cd64c56a88e5a26c095e3d12ddeb4d5744ad28f5bf81b2440d2a066",
-    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:metrics": "10faa3b3462164cb3b0f4a3754eb6c4cf17689e460c2388c765adfa300590de2"
+    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:metrics": "10faa3b3462164cb3b0f4a3754eb6c4cf17689e460c2388c765adfa300590de2",
+    "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:prepared:1e83aa85-0383-4088-aa83-1207e327d426": "0bfa274f26152cbd3207810dae81331e9746bb8c03a0d6411455786cdf6ed05e"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
