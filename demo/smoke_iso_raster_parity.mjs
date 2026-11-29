@@ -74,14 +74,31 @@ try {
   await browser.close();
 }
 
-// Exercise the installed integration to the light shader. The scene-level
+// Exercise the production card through the native light shader. The scene-level
 // GPU smoke separately checks individual sun and lamp fades and occlusion.
+const shadeId = 'cover.raster_solar_shade';
 async function solarFrame(enabled) {
   const scene = await startIsoPaintScene({
     width: 1000, height: 760,
     configureFixture({ config, states }) {
       Object.assign(config.settings, { sun_rays: enabled, north_deg: 0, bg_mode: 'solid', bg_color: '#17242e' });
-      Object.assign(config.spaces[0].settings, { fill_mode: 'custom', custom_fill: { c: '#263e52', a: 1 } });
+      const floor = config.spaces[0];
+      Object.assign(floor.settings, { fill_mode: 'custom', custom_fill: { c: '#263e52', a: 1 }, show_names: false });
+      floor.decor = [];
+      config.markers = [];
+      for (const id of Object.keys(states)) if (id.startsWith('light.')) states[id].state = 'off';
+      for (const opening of floor.openings.filter(item => item.type === 'window')) {
+        if (opening.angle === 0) opening.length = .13;
+        opening.height_cm = 112;
+        opening.sill_height_cm = 12;
+        opening.opening_features = {
+          version: 1, side: 'negative',
+          leaves: ['start', 'end'].map(hinge => ({
+            id: hinge, hinge, manual: 'closed', shade: { enabled: true, contact: shadeId },
+          })),
+        };
+      }
+      states[shadeId] = { entity_id: shadeId, state: 'open', attributes: { current_position: 100 } };
       states['sun.sun'] = { entity_id: 'sun.sun', state: 'above_horizon',
         attributes: { azimuth: 0, elevation: 28 } };
     },
@@ -90,25 +107,90 @@ async function solarFrame(enabled) {
     const card = scene.page.locator('houseplan-card');
     const canvas = card.locator('canvas[data-hp-plan-3d-ready]');
     await canvas.waitFor({ state: 'attached' });
-    await scene.page.waitForFunction(() => window.__isoPaint._plan3dHost.world.furniture.children.length > 0);
     await settleIsoPaint(scene.page);
-    const solar = await card.evaluate(node => node._plan3dPresentation.world.lights.filter(light => light.sun));
-    if (enabled) assert.ok(solar.some(light => light.intensity > 0 && light.visible.length > 0));
-    else assert.equal(solar.length, 0);
+    const readSolar = () => card.evaluate(node => {
+      const world = node._plan3dPresentation.world;
+      return world.lights.filter(light => light.sun).map(light => {
+        const opening = world.physical.openings.find(basis => light.id.startsWith('sun:' + basis.id + ':'));
+        return { light, opening };
+      });
+    });
+    const solar = await readSolar();
+    if (enabled) {
+      assert.deepEqual(solar.map(({ opening }) => opening?.id).sort(),
+        ['perf-opening-0-0', 'perf-opening-0-7'], 'only the north-facing windows transmit sunlight');
+      for (const { light, opening } of solar) {
+        assert.ok(light.intensity > 0 && opening.face.depth > 0);
+        assert.equal(light.sun.bottom, opening.windowProfile.glassBottom);
+        assert.equal(light.sun.top, opening.apertureTop);
+        assert.ok(light.sun.top > light.sun.bottom);
+        const [a, b] = light.points;
+        assert.ok(Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1])
+          - Math.hypot(opening.axis.start[0] - opening.axis.end[0], opening.axis.start[1] - opening.axis.end[1])) < 1e-6,
+        'fully raised shades transmit across the physical window span');
+        assert.ok(Math.abs(light.sun.direction[1] - Math.sin(28 * Math.PI / 180)) < 1e-9);
+      }
+    } else assert.deepEqual(solar, []);
     const frame = PNG.sync.read(await canvas.screenshot());
+    const floorTargets = enabled ? await card.evaluate((node, lights) => {
+      const camera = node._plan3dHost.viewport.painted.camera;
+      const point = camera.position.clone();
+      return lights.map(({ points: [a, b], sun }) => {
+        const [dx, up, dy] = sun.direction;
+        return [[a, sun.bottom], [b, sun.bottom], [b, sun.top], [a, sun.top]].map(([plan, height]) => {
+          const distance = height / up;
+          point.set(plan[0] - distance * dx, 0, plan[1] - distance * dy).project(camera);
+          return [(point.x + 1) / 2, (1 - point.y) / 2];
+        });
+      });
+    }, solar.map(({ light }) => light)) : [];
+    let shaded;
+    if (enabled) {
+      await card.evaluate((node, entity) => {
+        const { hass } = node;
+        window.__rasterSunBeforeShade = node._plan3dHost.viewport.painted;
+        node.hass = { ...hass, states: { ...hass.states,
+          [entity]: { entity_id: entity, state: 'closed', attributes: { current_position: 0 } },
+        } };
+      }, shadeId);
+      await settleIsoPaint(scene.page);
+      await scene.page.waitForFunction(() => {
+        const host = window.__isoPaint._plan3dHost;
+        return host.viewport.painted && host.viewport.painted !== window.__rasterSunBeforeShade
+          && host.light.frame(performance.now()).sources.every(source => !source.sun);
+      });
+      assert.deepEqual(await readSolar(), [], 'closing the shades removes the native apertures');
+      shaded = PNG.sync.read(await canvas.screenshot());
+    }
     if (await reportPageErrors()) throw new Error('Uncaught browser exception in the solar scene');
-    return frame;
+    return { frame, shaded, floorTargets };
   } finally {
     await scene.browser.close();
   }
 }
 
-const daylight = await solarFrame(true);
-const control = await solarFrame(false);
-let litArea = 0;
-for (let offset = 0; offset < daylight.data.length; offset += 4) {
-  const difference = [0, 1, 2].reduce((sum, channel) => sum + daylight.data[offset + channel] - control.data[offset + channel], 0);
-  if (difference >= 18) litArea++;
+const { frame: daylight, shaded, floorTargets } = await solarFrame(true);
+const { frame: control } = await solarFrame(false);
+assert.deepEqual([daylight.width, daylight.height], [control.width, control.height]);
+assert.deepEqual([shaded.width, shaded.height], [control.width, control.height]);
+let litArea = 0, blockedArea = 0;
+const luminanceDelta = (frame, offset) => [0, 1, 2]
+  .reduce((sum, channel) => sum + frame.data[offset + channel] - control.data[offset + channel], 0);
+const inBeam = (x, y, corners) => {
+  const sides = corners.map(([ax, ay], i) => {
+    const [bx, by] = corners[(i + 1) % corners.length];
+    return (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+  });
+  return sides.every(value => value >= 0) || sides.every(value => value <= 0);
+};
+for (let y = 0; y < daylight.height; y++) for (let x = 0; x < daylight.width; x++) {
+  if (!floorTargets.some(corners => inBeam((x + .5) / daylight.width, (y + .5) / daylight.height, corners))) continue;
+  const offset = 4 * (y * daylight.width + x);
+  if (luminanceDelta(daylight, offset) < 18) continue;
+  litArea++;
+  if (luminanceDelta(shaded, offset) < 9) blockedArea++;
 }
-assert.ok(litArea > 1000, `Sun must illuminate a visible area of the real frame (${litArea} pixels)`);
-console.log(`OK: visible sunlight on ${litArea} pixels of the production 3D scene`);
+assert.ok(litArea > 1000, 'Sun must illuminate a visible area of the real frame (' + litArea + ' pixels)');
+assert.ok(blockedArea > litArea * .85,
+  'Closing shades must return the illuminated area to its unlit level (' + blockedArea + '/' + litArea + ' pixels)');
+console.log('OK: sunlight reaches ' + litArea + ' pixels of the production 3D scene; closed shades block ' + blockedArea);
