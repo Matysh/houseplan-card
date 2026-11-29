@@ -57,8 +57,9 @@ try {
           return { assets: transport.assets.filter(asset => command.asset_ids.includes(asset.asset_id)) };
         case 'houseplan/content/sign': {
           const result = await base.callWS(command);
-          if (command.paths.includes(row.url)) { transport.signs++; result.urls[row.url] = signed; }
-          return result;
+          if (!command.paths.includes(row.url)) return result;
+          transport.signs++;
+          return { urls: { ...(result?.urls ?? {}), [row.url]: signed } };
         }
         default: return base.callWS(command);
       }
@@ -127,8 +128,42 @@ try {
   assert.deepEqual(await page.evaluate(() => window.__modelTransport.upload), [
     { method: 'POST', name: row.name, same: true },
   ]);
+  // Mount a fresh product card, reading only the config this editor sent to
+  // the writer and the original signed bytes. No JS scene survives the mount.
+  await page.evaluate(async ({ config }) => {
+    const previous = window.__card;
+    const restored = document.createElement('houseplan-card');
+    restored.setConfig({ type: 'custom:houseplan-card', space: 'model-floor', view: 'iso' });
+    restored.hass = { ...previous.hass, callWS: async command => {
+      if (command.type === 'houseplan/config/get')
+        return { ...(await previous.hass.callWS(command)), config: structuredClone(config) };
+      return previous.hass.callWS(command);
+    } };
+    previous.replaceWith(restored);
+    window.__restoredModelCard = restored;
+  }, final.writes.at(-1));
+  await page.waitForFunction(() => {
+    const restored = window.__restoredModelCard;
+    return restored?._plan3dHost?.world?.labModels?.group.children.length === 2 && !!restored._plan3dHost.viewport.painted;
+  }, null, { timeout: 15000 });
+  const restored = await page.evaluate(() => {
+    const c = window.__restoredModelCard;
+    return {
+      scale: c._gridPitch / c._cellCm,
+      placements: c._decorList.filter(shape => shape.kind === 'model3d'),
+      models: c._plan3dHost.world.labModels.group.children.map(wrapper => ({
+        position: wrapper.position.toArray(), rotation: wrapper.rotation.y,
+        meshes: wrapper.children[0].children.length,
+      })),
+    };
+  });
+  assert.deepEqual(restored.placements, final.placements);
+  assert.equal(restored.models.length, 2);
+  assert.equal(restored.models[1].meshes, 1);
+  near(restored.models[1].position[1], 41 * restored.scale);
+  near(restored.models[1].rotation, -31 * Math.PI / 180);
   assert.equal(await reportPageErrors(), false);
-  console.log('#1627 GLB upload, signed preview, catalog reuse, independent dimensions and saved transform passed');
+  console.log('#1627 GLB upload, signed 2D preview, reuse, saved transforms and fresh native 3D mount passed');
 } finally {
   await browser.close();
 }

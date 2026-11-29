@@ -12,7 +12,7 @@ import pytest
 from voluptuous import Invalid
 
 from custom_components.houseplan.core.backup_archive import build_archive, read_archive
-from custom_components.houseplan.core.backup_files import plan_files
+from custom_components.houseplan.core.backup_files import check_files, plan_files
 from custom_components.houseplan.core.decor_assets import (
     DecorAssetError, asset_refs, physical_asset_usage, public_asset, read_asset, validate_asset,
 )
@@ -127,6 +127,11 @@ def test_glb_deduplication_and_zip_restore_recompute_catalog_metrics(tmp_path):
     assert {file["kind"] for file in files} == {"decor_asset", "decor_meta"}
     meta = next(f for f in files if f["kind"] == "decor_meta")
     assert json.loads((staging / meta["stage"]).read_bytes())["model"] == asset.model.wire()
+    check_files(target, {"session": session, "files": files}, publish=True)
+    restored = target / "houseplan" / "assets"
+    assert (restored / f"{asset.asset_id}.glb").read_bytes() == raw
+    assert read_asset(restored, asset.asset_id)["model"] == asset.model.wire()
+
 
 
 def test_draw_packet_limit_counts_compatible_batches_and_blended_surfaces():
