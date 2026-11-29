@@ -11,8 +11,9 @@ import secrets
 import tempfile
 import time
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -43,6 +44,13 @@ from .const import (
 from .contact_basis import validate_contact_bases
 from .core.command_ports import PairCommitFailure
 from .core.command_state import layout_metadata as _layout_metadata
+from .core.plans import (
+    TMP_PREFIX,
+    QuotaError,
+    attachment_directory,
+    check_quota,
+    publish_attachment,
+)
 from .core.space_delete import (
     _delete_plan_markers as _delete_plan_markers,
 )
@@ -62,13 +70,6 @@ from .import_export import (
 from .marker_copy import marker_copy_candidate
 from .marker_history import HistoryError
 from .marker_history_websocket import HISTORY_FIELDS
-from .plans import (
-    TMP_PREFIX,
-    QuotaError,
-    attachment_directory,
-    check_quota,
-    publish_attachment,
-)
 from .radar_validation import (
     RadarValidationError,
     radar_registry_evidence,
@@ -151,8 +152,9 @@ async def _release_space_delete_snapshot(
     """
     previous = previous_metadata.get(_OPTIMIZE_BACKUP)
     replacement = metadata.get(_OPTIMIZE_BACKUP)
+    hass = getattr(rt, "hass", None)
     if (not isinstance(previous, dict) or previous.get("kind") != "space_delete"
-            or previous == replacement or getattr(rt, "hass", None) is None):
+            or previous == replacement or hass is None):
         return
     try:
         from .plans import attachment_refs
@@ -167,13 +169,13 @@ async def _release_space_delete_snapshot(
             refs |= rt.marker_history.refs()
         live = {marker["id"] for marker in config.get("markers") or [] if not marker.get("removed")}
         retired = {marker["id"] for marker in previous.get("config", {}).get("markers") or []} - live
-        files_dir = Path(rt.hass.config.path(FILES_DIR))
+        files_dir = Path(hass.config.path(FILES_DIR))
 
         def collect() -> None:
             for marker_id in retired:
                 _drop_unreferenced_marker_files(files_dir, marker_id, refs)
 
-        await rt.hass.async_add_executor_job(collect)
+        await hass.async_add_executor_job(collect)
     except Exception:  # noqa: BLE001 - the accepting transaction is already durable
         _LOGGER.exception("House Plan: releasing expired space-delete attachments failed")
 
@@ -497,6 +499,7 @@ async def ws_marker_copy(hass: HomeAssistant, connection, msg: dict[str, Any]) -
                 copy_accept,
                 copy_begin,
                 copy_prepare,
+                history,
                 replay_pair,
             )
             session, replay = copy_begin(rt, connection, msg)
@@ -552,10 +555,12 @@ async def ws_marker_copy(hass: HomeAssistant, connection, msg: dict[str, Any]) -
                 return candidate, positions
 
             target, positions = await hass.async_add_executor_job(validate)
-            command = await hass.async_add_executor_job(copy_prepare, rt, hass, previous, layout,
-                target, positions, msg["marker"]["id"]) if session is not None else None
+            command = None
             if session is not None:
-                rt.marker_history.check_bytes(session, command, msg.get("retained_tokens"))
+                command = await hass.async_add_executor_job(
+                    copy_prepare, rt, hass, previous, layout, target, positions, msg["marker"]["id"]
+                )
+                history(rt).check_bytes(session, command, msg.get("retained_tokens"))
             # The lock spans validation and the commit. Recheck authority after CPU I/O.
             if not _check_write(hass, connection):
                 connection.send_error(msg["id"], "unauthorized", "Editing permission was lost")
@@ -959,7 +964,8 @@ async def ws_content_sign(hass: HomeAssistant, connection, msg: dict[str, Any]) 
             try:
                 signed = async_sign_path(hass, clean, timedelta(hours=24), refresh_token_id=token_id)
             except TypeError:  # older HA signature: (hass, refresh_token_id, path, expiration)
-                signed = async_sign_path(hass, token_id, clean, timedelta(hours=24))
+                sign_legacy_path = cast(Callable[[HomeAssistant, str | None, str, timedelta], str], async_sign_path)
+                signed = sign_legacy_path(hass, token_id, clean, timedelta(hours=24))
         except Exception as err:  # noqa: BLE001 — signing must never break the card
             _LOGGER.warning("House Plan: could not sign %s: %s", clean, err)
             continue
@@ -1714,7 +1720,8 @@ async def ws_support_submit(
         _send_support_error(connection, msg["id"], "unauthorized")
         return
     attachment = preview.get("bytes") if preview else None
-    versions = preview.get("versions") if preview else {
+    preview_versions = preview.get("versions") if preview else None
+    versions: dict[str, Any] = preview_versions if isinstance(preview_versions, dict) else {
         "card": VERSION,
         "integration": VERSION,
         "home_assistant": HA_VERSION,
