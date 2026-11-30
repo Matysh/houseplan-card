@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31510,
+  "revision": 31511,
   "nextTicket": 829,
   "nextFence": 828,
   "tasks": {
@@ -6634,146 +6634,26 @@
     },
     "1641": {
       "issue": 1641,
+      "branch": "codex/1641-toast-identity-witness",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1641-toast-identity-witness",
-      "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 827,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796031667339,
-      "reviewEntry": 1,
-      "patchId": "434c3747765a1c25e070daa7ed21a3913517ab9f",
-      "changedFiles": [
-        "demo/smoke_roof_windows.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.0.0/1641.json",
-        "src/roof-windows.ts"
-      ],
-      "s6": {
-        "id": "20261130T094429341-8e7ee2da",
-        "name": "Тесты для задачи #1641 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261130T094429341-8e7ee2da/report.json",
-        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "status": "passed",
-        "finishedAt": "2026-11-30T09:45:39.879Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
+      "mergedSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
+      "mergedAt": 1796032136250,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1641:1:434c3747765a1c25e070daa7ed21a3913517ab9f:6a00c5d6f081c294ed48c41c07730f43515fc7fe",
-      "reviewMaterial": {
-        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "expectedBase": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
-        "patchId": "434c3747765a1c25e070daa7ed21a3913517ab9f"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1641:1:434c3747765a1c25e070daa7ed21a3913517ab9f:6a00c5d6f081c294ed48c41c07730f43515fc7fe",
-        "eventId": "github:46393596041:1:tick:0:review-retry",
-        "at": 1796031965604,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1641,
-        "requestId": "review:1641:1:434c3747765a1c25e070daa7ed21a3913517ab9f:6a00c5d6f081c294ed48c41c07730f43515fc7fe",
-        "kind": "code",
-        "base": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
-        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "patchId": "434c3747765a1c25e070daa7ed21a3913517ab9f",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1641,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1641",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "На dev 6a00c5d6f081 guard #1011 находил три вызова в редакторе мансардных окон без постоянного data-id. Все три предупреждения теперь передают тот же ключ, который используется для перевода: roof.limit или roof.fit. Текст, условия отказа, отрисовка и сохранение не меняются. Сканер не изменён. Браузерный smoke дополнительно ждёт реальное уведомление roof.fit на уже существующем сценарии отказа размещения. Классификация infra: исправлен только тестовый контракт из docs/STYLING-HOOKS.md, новую пользовательскую запись не добавляем.\n\nНа чистом кандидате guard прошёл. Все три зарегистрированных мутанта этого guard завершились assertion-killed / ERR_ASSERTION: потеря ключа, обрыв передачи id и потеря распознавания обёртки. Полный ночной шард не перезапускался. Новый HA E2E не нужен: продуктовый исход операции и HA API не меняются, новый DOM-свидетель добавлен в синтетический браузерный тест."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Можно принимать. Ночной guard #1011 упал на исправном коде: три вызова `_showToast` в `src/roof-windows.ts` передавали только переведённый текст. Без идентификатора карточка ставила уведомлению запасной `data-id=\"message\"`. Теперь каждый вызов передаёт тот же ключ, по которому берётся перевод (`roof.limit` / `roof.fit`). Видимый текст, условия отказа и сохранение не изменились. Браузерный smoke теперь проверяет реальное уведомление `roof.fit` в DOM. Блокеров не нашёл.",
-          "understanding": "Проблема: `test/toast-identity-source.test.mjs` проходит по всем `src/**/*.ts` и требует, чтобы у каждого вызова `_showToast` с переведённым текстом был стабильный идентификатор. Это тестовый контракт из `docs/STYLING-HOOKS.md`. Редактор мансардных окон (#934) добавил три вызова без идентификатора: при достижении `MAX_WINDOWS`, при размещении вне комнаты и при перетаскивании за пределы комнаты. В `houseplan-card.ts:10073` у `_showToast(msg, id = 'message', context?)` есть значение по умолчанию, поэтому до исправления эти уведомления получали обобщённый `data-id=\"message\"`, и guard справедливо их находил. После исправления интерфейс `RoofWindowHost._showToast` принимает необязательный `id?: I18nKey`, а все три вызова передают ключ из соседнего `_t(...)`. Карточка реализует этот хост напрямую: `new RoofWindowRuntime(this as unknown as RoofWindowHost)` в `houseplan-card.ts:672`. Поэтому второй аргумент без промежуточных адаптеров доходит до `_toastPresentation.show(text, id, ...)`. Разобранные пути: вызовы в `roof-windows.ts` (строки 186, 192, 326), реализация `_showToast` в карточке, сам guard и его негативные кейсы, smoke-сценарий `demo/smoke_roof_windows.mjs`, порядок записей в changelog и ledger.",
-          "analysis": [
-            {
-              "topic": "Корректность и полнота исправления",
-              "assessment": "Исправление минимальное и точное. В `roof-windows.ts` больше нет вызовов `_showToast`: поиск находит только объявление и три исправленных места. Ключ всегда совпадает с ключом перевода — именно этого требует guard (см. негативный кейс `host._showToast(host._t('toast.failure'))` в тесте). Сканер не ослаблен и не изменён.",
-              "evidence": "`src/roof-windows.ts:186,192,326`; поиск `_showToast` по файлу; `test/toast-identity-source.test.mjs:8-27`."
-            },
-            {
-              "topic": "Типы и связь с хостом",
-              "assessment": "В интерфейсе `id?: I18nKey` строже, чем `id: string` в реализации карточки, но это сужение безопасно: модуль может передавать только ключи перевода. Хост подключён через `as unknown as`, поэтому типы проверяются лишь со стороны модуля. Это прежнее решение, задача его не меняет. Тестовые заглушки `_showToast(text)` в других тестах не затронуты.",
-              "evidence": "`src/roof-windows.ts:33`; `src/houseplan-card.ts:672,10073`."
-            },
-            {
-              "topic": "Проверка поведения в браузере",
-              "assessment": "Ожидание `[data-hp=\"toast\"][data-id=\"roof.fit\"]` стоит после клика в точку, где окно задевает стену или край комнаты. Сценарий не новый: дальше он уже проверял, что окно не сохраняется. Такой же селектор уже используется для `history.removed_undo` в этом файле и в других smoke-тестах, значит DOM-контракт рабочий. Проверка подтверждает, что идентификатор действительно доходит до DOM, а не только проходит статический сканер. Ветки `roof.limit` и drag-отказа браузерный тест не покрывает. Для них остаются guard и мутанты; при одинаковой схеме передачи этого достаточно.",
-              "evidence": "`demo/smoke_roof_windows.mjs:58-60,174`; `demo/smoke_e2e_hooks.mjs:388`."
-            },
-            {
-              "topic": "Документация и классификация",
-              "assessment": "Категория infra в ledger и записи в changelog согласуются с прежней практикой для восстановления ночных проверок (например, #1634 и #1633 в `v2.0.1-beta.1`). В контексте исполнителя сказано «новую пользовательскую запись не добавляем», хотя в `CHANGELOG.md`/`CHANGELOG.ru.md` запись есть. Видимо, имеется в виду отсутствие продуктовой (feature/fix) категории. Это не дефект.",
-              "evidence": "`docs/release-ledger/v2.0.0/1641.json`; `docs/CHANGELOG.md:3-5` (head) и строки 11-17 (base)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Тесты, сборку и smoke не запускал. Ориентируюсь на квитанцию S6 `20261130T094429341-8e7ee2da` (passed, материал `63d0e575`) и на слова исполнителя о трёх мутантах с результатом assertion-killed; отдельных отчётов по мутантам я не видел. Полный ночной шард 5/7 не перезапускался, поэтому другие возможные отказы в этом шарде остаются непроверенными. Исходники изучены по снимку head: `roof-windows.ts`, `_showToast` в `houseplan-card.ts`, guard-тест, smoke. Отрисовку `_toastPresentation.show` с атрибутом `data-id` подробно не читал; работоспособность селектора подтверждают другие smoke-тесты с тем же селектором."
-        },
-        "usage": {
-          "input_tokens": 18,
-          "cache_creation_input_tokens": 40196,
-          "cache_read_input_tokens": 154980,
-          "output_tokens": 4440,
-          "output_tokens_details": {
-            "thinking_tokens": 592
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 40196,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 615,
-              "cache_read_input_tokens": 33333,
-              "cache_creation_input_tokens": 6863,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 6863
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nМожно принимать. Ночной guard #1011 упал на исправном коде: три вызова `_showToast` в `src/roof-windows.ts` передавали только переведённый текст. Без идентификатора карточка ставила уведомлению запасной `data-id=\"message\"`. Теперь каждый вызов передаёт тот же ключ, по которому берётся перевод (`roof.limit` / `roof.fit`). Видимый текст, условия отказа и сохранение не изменились. Браузерный smoke теперь проверяет реальное уведомление `roof.fit` в DOM. Блокеров не нашёл.\n\n## Понимание решения\n\nПроблема: `test/toast-identity-source.test.mjs` проходит по всем `src/**/*.ts` и требует, чтобы у каждого вызова `_showToast` с переведённым текстом был стабильный идентификатор. Это тестовый контракт из `docs/STYLING-HOOKS.md`. Редактор мансардных окон (#934) добавил три вызова без идентификатора: при достижении `MAX_WINDOWS`, при размещении вне комнаты и при перетаскивании за пределы комнаты. В `houseplan-card.ts:10073` у `_showToast(msg, id = 'message', context?)` есть значение по умолчанию, поэтому до исправления эти уведомления получали обобщённый `data-id=\"message\"`, и guard справедливо их находил. После исправления интерфейс `RoofWindowHost._showToast` принимает необязательный `id?: I18nKey`, а все три вызова передают ключ из соседнего `_t(...)`. Карточка реализует этот хост напрямую: `new RoofWindowRuntime(this as unknown as RoofWindowHost)` в `houseplan-card.ts:672`. Поэтому второй аргумент без промежуточных адаптеров доходит до `_toastPresentation.show(text, id, ...)`. Разобранные пути: вызовы в `roof-windows.ts` (строки 186, 192, 326), реализация `_showToast` в карточке, сам guard и его негативные кейсы, smoke-сценарий `demo/smoke_roof_windows.mjs`, порядок записей в changelog и ledger.\n\n## Разбор решения\n\n### Корректность и полнота исправления\n\nИсправление минимальное и точное. В `roof-windows.ts` больше нет вызовов `_showToast`: поиск находит только объявление и три исправленных места. Ключ всегда совпадает с ключом перевода — именно этого требует guard (см. негативный кейс `host._showToast(host._t('toast.failure'))` в тесте). Сканер не ослаблен и не изменён.\n\nОснование: `src/roof-windows.ts:186,192,326`; поиск `_showToast` по файлу; `test/toast-identity-source.test.mjs:8-27`.\n\n### Типы и связь с хостом\n\nВ интерфейсе `id?: I18nKey` строже, чем `id: string` в реализации карточки, но это сужение безопасно: модуль может передавать только ключи перевода. Хост подключён через `as unknown as`, поэтому типы проверяются лишь со стороны модуля. Это прежнее решение, задача его не меняет. Тестовые заглушки `_showToast(text)` в других тестах не затронуты.\n\nОснование: `src/roof-windows.ts:33`; `src/houseplan-card.ts:672,10073`.\n\n### Проверка поведения в браузере\n\nОжидание `[data-hp=\"toast\"][data-id=\"roof.fit\"]` стоит после клика в точку, где окно задевает стену или край комнаты. Сценарий не новый: дальше он уже проверял, что окно не сохраняется. Такой же селектор уже используется для `history.removed_undo` в этом файле и в других smoke-тестах, значит DOM-контракт рабочий. Проверка подтверждает, что идентификатор действительно доходит до DOM, а не только проходит статический сканер. Ветки `roof.limit` и drag-отказа браузерный тест не покрывает. Для них остаются guard и мутанты; при одинаковой схеме передачи этого достаточно.\n\nОснование: `demo/smoke_roof_windows.mjs:58-60,174`; `demo/smoke_e2e_hooks.mjs:388`.\n\n### Документация и классификация\n\nКатегория infra в ledger и записи в changelog согласуются с прежней практикой для восстановления ночных проверок (например, #1634 и #1633 в `v2.0.1-beta.1`). В контексте исполнителя сказано «новую пользовательскую запись не добавляем», хотя в `CHANGELOG.md`/`CHANGELOG.ru.md` запись есть. Видимо, имеется в виду отсутствие продуктовой (feature/fix) категории. Это не дефект.\n\nОснование: `docs/release-ledger/v2.0.0/1641.json`; `docs/CHANGELOG.md:3-5` (head) и строки 11-17 (base).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nТесты, сборку и smoke не запускал. Ориентируюсь на квитанцию S6 `20261130T094429341-8e7ee2da` (passed, материал `63d0e575`) и на слова исполнителя о трёх мутантах с результатом assertion-killed; отдельных отчётов по мутантам я не видел. Полный ночной шард 5/7 не перезапускался, поэтому другие возможные отказы в этом шарде остаются непроверенными. Исходники изучены по снимку head: `roof-windows.ts`, `_showToast` в `houseplan-card.ts`, guard-тест, smoke. Отрисовку `_toastPresentation.show` с атрибутом `data-id` подробно не читал; работоспособность селектора подтверждают другие smoke-тесты с тем же селектором.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 6a00c5d6f081c294ed48c41c07730f43515fc7fe → 63d0e575226a299a97d3ebdca89b86aa825cd611\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1641, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nНа dev 6a00c5d6f081 guard #1011 находил три вызова в редакторе мансардных окон без постоянного data-id. Все три предупреждения теперь передают тот же ключ, который используется для перевода: roof.limit или roof.fit. Текст, условия отказа, отрисовка и сохранение не меняются. Сканер не изменён. Браузерный smoke дополнительно ждёт реальное уведомление roof.fit на уже существующем сценарии отказа размещения. Классификация infra: исправлен только тестовый контракт из docs/STYLING-HOOKS.md, новую пользовательскую запись не добавляем.\n\nНа чистом кандидате guard прошёл. Все три зарегистрированных мутанта этого guard завершились assertion-killed / ERR_ASSERTION: потеря ключа, обрыв передачи id и потеря распознавания обёртки. Полный ночной шард не перезапускался. Новый HA E2E не нужен: продуктовый исход операции и HA API не меняются, новый DOM-свидетель добавлен в синтетический браузерный тест.\n```\n\n</details>\n",
-        "createdAt": "2026-11-30T09:48:04.783Z",
-        "artifactId": 15365627921,
-        "runId": 46393645537,
-        "runAttempt": 1,
-        "completedAt": "2026-11-30T09:48:10Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46393645537",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "6a00c5d6f081c294ed48c41c07730f43515fc7fe"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796032127871,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1642": {
       "issue": 1642,
@@ -7610,19 +7490,7 @@
   "waiting": [
     1642
   ],
-  "active": {
-    "issue": 1641,
-    "worker": "finish",
-    "token": "827:finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:1:admit",
-    "fence": 827,
-    "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-    "expectedBase": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796031856973,
-    "expiresAt": 1796035722056,
-    "patchId": "434c3747765a1c25e070daa7ed21a3913517ab9f",
-    "reviewRequest": "review:1641:1:434c3747765a1c25e070daa7ed21a3913517ab9f:6a00c5d6f081c294ed48c41c07730f43515fc7fe"
-  },
+  "active": null,
   "events": {
     "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:2:synchronized": {
       "digest": "a64546ebb1c9246c347f40ce1144a200fe4133f728277f055e3058cce41b1cd2",
@@ -7656,57 +7524,9 @@
       "digest": "27f389cc5e3c8872a8dfcf6b220e7d969a8c5c9161db8ebc2dd805a59d8224df",
       "issue": 1642
     },
-    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:2:synchronized": {
-      "digest": "650d091c2d592b80531901d2a5d50680067207fb768ab31aa08321fe395e1b1d",
-      "issue": 1641
-    },
-    "finish:60a24863-404f-4944-8904-f2d1203c9a7e": {
-      "digest": "f7e45e51dfac76ec030a78fea41bca2da4179028f8880f44382c89e25fcc8d07",
-      "issue": 1641
-    },
-    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:3:s6-label": {
-      "digest": "2abda625788162403a5c99f8ebd855263070cfa4f430fcaf4ae0674a2f309754",
-      "issue": 1641
-    },
-    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:4:review-requested": {
-      "digest": "ebe47c9414b5f737fa08256ba65390052de04e8efccbd73170d52893e1d27d37",
-      "issue": 1641
-    },
-    "github:46393596041:1:tick:0:review-retry": {
-      "digest": "e2b4f43ec688cf7f2363c46cc0ce6b2fcf9506d6f1d93798b3fadd5f944df636",
-      "issue": 1641
-    },
     "github:46393596041:1:completions:notice:3e3a823b9e91c0ea8907de1ccd9d5ce5135c1e262c6b9c1d02da21d803705c87": {
       "digest": "f49b5845c82546d01e0be4cd4766bc39efb6103b229e22afea72ac0fc35a9bc0",
       "issue": 1642
-    },
-    "github:46393596041:1:completions:message:3e3a823b9e91c0ea8907de1ccd9d5ce5135c1e262c6b9c1d02da21d803705c87": {
-      "digest": "8e6bddad68bb0129a975054a59162acd820f6f5e107859d537efddd287950db7",
-      "issue": 1641
-    },
-    "github:46393596041:1:completions:message:6005cdf1837c6a1c9973aee0bdd5c40be5d928d5202f8e1dd575f25eda512c50": {
-      "digest": "61b2487b15f0de1213f7b670f761869153ab92eae0974c30afa40663273bd671",
-      "issue": 1641
-    },
-    "github:46393596041:1:completions:message:7ca615d0d51c8ef890be32db345776e3b4ee61fba4b9642d0dbfed848df892e8": {
-      "digest": "c6ee48b9e8ac112fb93dbf6f23a6c20aeaf5fc9946578d2241d87fb388de8639",
-      "issue": 1641
-    },
-    "github:46393596041:1:completions:message:cd1e3e5ae033e1f964641243490a459c0e7c2789f2f3898172e8a652d726dd11": {
-      "digest": "151ae2ce28c0ac2b3ba8b7d67d056536863329b1cb3b050064d33c46da510f12",
-      "issue": 1641
-    },
-    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:6:review-presentation": {
-      "digest": "23700b2beac7c1bf075f266b43ef070572674f45832a8566c3766d6bd11d0440",
-      "issue": 1641
-    },
-    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:6:review-complete": {
-      "digest": "78d4da4b998623329a81c53cd38516abe1da7dceb9de108a2274172e341e5e25",
-      "issue": 1641
-    },
-    "github:46393986607:1:tick:0:automation-pending": {
-      "digest": "4a87a925e086f124d4b0366f23626314798e5663f5cd08626809c18567d303e1",
-      "issue": 1641
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -7766,20 +7586,6 @@
         "delivered": true
       }
     },
-    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928": {
-      "digest": "afedcfd3eac6beab9d46e21c5b8572a6bae498affc545c5980c93fb19b480a47",
-      "issue": 1641,
-      "message": {
-        "kind": "queued",
-        "issue": 1641,
-        "at": 1796031667339,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "delivered": true
-      }
-    },
     "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return:return:1642": {
       "digest": "27f389cc5e3c8872a8dfcf6b220e7d969a8c5c9161db8ebc2dd805a59d8224df",
       "issue": 1642,
@@ -7800,21 +7606,6 @@
         "delivered": true
       }
     },
-    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:1:admit": {
-      "digest": "8e46ebe44b3187d412ede0b38cca4cbb6fef3b8531433d3cc93e87b7ee17f6ab",
-      "issue": 1641,
-      "message": {
-        "kind": "admitted",
-        "issue": 1641,
-        "at": 1796031856973,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "finish:26d1adc9-1c9e-4991-8b91-976175a5581e": {
       "digest": "efae2c8c1b9b54f0f4a318ed9fcb2095dcba46bdf4f4e861f4476d92602dc9cb",
       "issue": 1642,
@@ -7826,36 +7617,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "b22c9030ee1c532f84d29f108abcff68bb87002a",
-        "delivered": true
-      }
-    },
-    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:3:s6-complete": {
-      "digest": "2c00a237b042310d9a537f89b5cc409c4af798d5360ec8d75258a8debe00c734",
-      "issue": 1641,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1641,
-        "at": 1796031941163,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "phase": "review",
-        "evidence": {
-          "id": "20261130T094429341-8e7ee2da",
-          "name": "Тесты для задачи #1641 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261130T094429341-8e7ee2da/report.json",
-          "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-          "status": "passed",
-          "finishedAt": "2026-11-30T09:45:39.879Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "На dev 6a00c5d6f081 guard #1011 находил три вызова в редакторе мансардных окон без постоянного data-id. Все три предупреждения теперь передают тот же ключ, который используется для перевода: roof.limit или roof.fit. Текст, условия отказа, отрисовка и сохранение не меняются. Сканер не изменён. Браузерный smoke дополнительно ждёт реальное уведомление roof.fit на уже существующем сценарии отказа размещения. Классификация infra: исправлен только тестовый контракт из docs/STYLING-HOOKS.md, новую пользовательскую запись не добавляем.\n\nНа чистом кандидате guard прошёл. Все три зарегистрированных мутанта этого guard завершились assertion-killed / ERR_ASSERTION: потеря ключа, обрыв передачи id и потеря распознавания обёртки. Полный ночной шард не перезапускался. Новый HA E2E не нужен: продуктовый исход операции и HA API не меняются, новый DOM-свидетель добавлен в синтетический браузерный тест.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
