@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31563,
+  "revision": 31564,
   "nextTicket": 829,
   "nextFence": 829,
   "tasks": {
@@ -7618,6 +7618,10 @@
       "digest": "50a302e042ef72b568a8bf0a9eb87e0fddd7747fd315b308515f4e2166351d9f",
       "issue": 1642
     },
+    "github:46394840682:1:completions:message:687c2eee6cc905f4ce40ebb300d099fc1ebf34b125aa4bfcc531ded974243396": {
+      "digest": "936cb63b47c34f6e30b133391a536f5cba8f9cf852d01d6da99741c5287d7612",
+      "issue": 1642
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7751,7 +7755,8 @@
         "reviewChanges": "",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
