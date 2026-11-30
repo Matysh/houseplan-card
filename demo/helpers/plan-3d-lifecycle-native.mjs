@@ -44,7 +44,42 @@ async function boot(mount, data, gpuModule, report) {
     await send('covered', { masked: !view || getComputedStyle(view).visibility === 'hidden',
       inert: !view || stage().inert, neutral: !stage().querySelector('.hp-startup-view'),
       noCopy: !stage().querySelector('canvas[data-hp-plan-3d-ready]') });
-    window.__tabResume.releaseOpeningGpu();
+    const audit = window.__tabResume;
+    const frames = [];
+    const sample = () => {
+      const current = stage(), wrap = current?.querySelector('.zoomwrap');
+      const visible = !!wrap && getComputedStyle(wrap).visibility === 'visible';
+      frames.push({
+        visible,
+        complete: card()._spatial.hasCurrentPaint() && !!wrap?.querySelector('.dev[data-hp-3d-native]'),
+        status: !!current?.querySelector('.floor-preparation-status'),
+        entering: current?.hasAttribute('data-hp-3d-recovery-entering'),
+      });
+      if (frames.length < 240) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+    audit.connection.connected = false;
+    audit.connection.dispatchEvent(new Event('disconnected'));
+    let releaseConfig, releaseLayout;
+    audit.gate.config = new Promise(resolve => { releaseConfig = resolve; });
+    audit.gate.layout = new Promise(resolve => { releaseLayout = resolve; });
+    audit.connection.connected = true;
+    audit.connection.dispatchEvent(new Event('ready'));
+    await until(() => audit.calls.filter(type => type === 'houseplan/layout/get').length === 2);
+    releaseConfig();
+    audit.releaseOpeningGpu();
+    await until(() => card()._spatial.hasCurrentPaint());
+    // Leave enough presentation opportunities to catch a premature reveal.
+    for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+    const during = frames.slice();
+    releaseLayout();
+    await until(() => frames.some(frame => frame.visible));
+    const first = frames.findIndex(frame => frame.visible);
+    for (let frame = 0; frame < 5; frame++) await new Promise(requestAnimationFrame);
+    const exposed = frames.slice(first);
+    await send('reconnect', { stayedCovered: during.length >= 3 && during.every(frame => !frame.visible && frame.status),
+      fullyRevealed: exposed.every(frame => frame.visible && frame.complete && !frame.status),
+      entered: exposed[0]?.entering === true });
   }
   await until(() => !card()?._booting && !stage()?.inert
     && stage()?.querySelector('canvas[data-hp-plan-3d-ready]')
@@ -161,11 +196,16 @@ try {
   const covered = await until(() => reports.find(report => report.phase === 'covered' && report.discarded), 'fresh document reports discarded branch');
   assert.deepEqual({ masked: covered.masked, inert: covered.inert, neutral: covered.neutral, noCopy: covered.noCopy },
     { masked: true, inert: true, neutral: true, noCopy: true });
+  const reconnect = await until(() => reports.find(report => report.id === covered.id && report.phase === 'reconnect'),
+    'frame sequence after native discard and delayed reconnect');
+  assert.deepEqual({ stayedCovered: reconnect.stayedCovered, fullyRevealed: reconnect.fullyRevealed, entered: reconnect.entered },
+    { stayedCovered: true, fullyRevealed: true, entered: true });
   const next = await until(() => reports.find(report => report.id === covered.id && report.phase === 'complete'), 'complete scene after native discard');
   assert.notEqual(next.id, first.id);
   assert.notEqual(next.idFromLoad, first.idFromLoad);
   assert.equal(next.scale, first.scale);
-  assert.ok(next.ink > 3000 && next.recovery.includes('3d-discard') && next.recovery.includes('3d-recovery-complete'));
+  assert.ok(next.ink > 3000 && next.recovery.includes('3d-discard'));
+  assert.equal(next.recovery.filter(event => event === '3d-recovery-complete').length, 1);
 
   browser = await chromium.connectOverCDP(endpoint);
   const page = browser.contexts()[0].pages().find(page => page.url() === target);

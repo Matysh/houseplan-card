@@ -38,11 +38,15 @@ export function mountResumeFixture({ data, deferGpu, Host }) {
     callService: (...args) => { writes.push(args[1]); },
     callWS: async request => {
       calls.push(request.type);
-      if (request.type === 'houseplan/config/get' || request.type === 'houseplan/layout/get')
-        await gate.reads;
-      if (request.type === 'houseplan/config/get') return { config: structuredClone(data.config), rev: 1,
-        can_write: true, device_contact_api: 1, plan_graph_api: 1 };
-      if (request.type === 'houseplan/layout/get') return { layout: structuredClone(data.layout), rev: 1 };
+      if (request.type === 'houseplan/config/get') {
+        await (gate.config ?? gate.reads);
+        return { config: structuredClone(data.config), rev: 1,
+          can_write: true, device_contact_api: 1, plan_graph_api: 1 };
+      }
+      if (request.type === 'houseplan/layout/get') {
+        await (gate.layout ?? gate.reads);
+        return { layout: structuredClone(data.layout), rev: 1 };
+      }
       if (request.type === 'houseplan/content/sign') return {
         urls: Object.fromEntries(request.paths.map(path => [path, path + '?authSig=resume-fixture'])),
       };

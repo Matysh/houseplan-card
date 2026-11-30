@@ -830,7 +830,8 @@ export class HouseplanCard extends LitElement {
     frameScope: () => this._plan3dFrameScope(),
     continuityToken: () => this._continuity.token,
     needsPaintProof: () => !this._continuity.hasCompleteFrame || this._continuity.state !== 'steady',
-    recoverySceneReady: () => this._loadOk && this._model.length > 0 && this._continuityStageValid()
+    recoverySceneReady: () => this._loadOk && this._continuityDataReady
+      && this._model.length > 0 && this._continuityStageValid()
       && !this._floorPreparation?.pending && !this._floorPreparation?.failed && !this._floorPassive
       && (!this._usesScreenCamera || !this._screenReferencePending),
     recoveryAssetsReady: () => this._continuityAssetsReady(),
@@ -6278,7 +6279,7 @@ export class HouseplanCard extends LitElement {
     this._captureRenderDeviceSnapshot();
   }
   protected updated(changed: PropertyValues): void {
-    if (this._spatial.holding) return;
+    if (this._spatial.holding || this._holdingSuspended3dFrame) return;
     this._cfgPass.run(() => this._updatedModeReadScope(changed));
     this._spatial.sync();
     this._syncFloorSwitch();
@@ -7110,10 +7111,14 @@ export class HouseplanCard extends LitElement {
   };
   private _onConnLost = (): void => {
     if (!this.isConnected) { this._connectionWasLost = true; this._read.defer(); return; }
-    if (this._booting && !this._continuity.hasCompleteFrame) return;
-    if (this._desiredProjection === 'iso') this._continuity.note('3d-ha-disconnect');
     this._connectionWasLost = true;
     this._continuityDataReady = false;
+    if (this._desiredProjection === 'iso') {
+      this._continuity.note('3d-ha-disconnect');
+      if (!this._continuity.hasCompleteFrame || !this._spatial.canRetainFrame())
+        this._spatial.startConnectionRecovery();
+    }
+    if (this._booting && !this._continuity.hasCompleteFrame) return;
     this._continuity.connectionLost();
   };
   private _hookConnection(): void { this._connectPlanHost(); }
@@ -13940,9 +13945,11 @@ export class HouseplanCard extends LitElement {
     `);
   }
   private _discardedPanel?: boolean;
+  private _holdingSuspended3dFrame = false;
 
   private _renderBody(): TemplateResult | typeof nothing | typeof noChange {
     this._floorHolding = false; this._floorPassive = false;
+    this._holdingSuspended3dFrame = false;
     if (this._discardedPanel === undefined && this.panelHost && this.panelRoutePrefix)
       this._discardedPanel = takeDiscardedPanel(this.ownerDocument, this.panelRoutePrefix);
     if (this._discardedPanel && this._desiredProjection === 'iso') {
@@ -13957,8 +13964,20 @@ export class HouseplanCard extends LitElement {
       this._cancelFloorSwitch();
     this._startupSource = undefined;
     this._observeStartupFloor();
-    if (!this._config || !this.planHost.environment.ready) {
-      this._floorPreparation?.invalidate(); this._floorPendingMode = null; return nothing;
+    const environment = this.planHost.environment;
+    if (!this._config || !environment.ready) {
+      const suspended3d = this._config && this._loadOk && environment.permissions.read && this._desiredProjection === 'iso';
+      if (suspended3d && !this._spatial.recovering && this._continuity.hasCompleteFrame && this._spatial.canRetainFrame()) {
+        // A withdrawn HA snapshot can still belong to the owner of the canvas.
+        // Keep the matching DOM as well as its pixels until HA can drive it again.
+        this._holdingSuspended3dFrame = true;
+        this._stageEl?.setAttribute('inert', '');
+        return noChange;
+      }
+      this._floorPreparation?.invalidate(); this._floorPendingMode = null;
+      if (!suspended3d) return nothing;
+      this._spatial.startConnectionRecovery();
+      return this._renderPendingFloor();
     }
     if (!this.planHost.environment.permissions.read) this._floorPreparation?.invalidate();
     this._floorPreparation?.ensure();

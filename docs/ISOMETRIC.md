@@ -84,6 +84,12 @@ The texture loader also bounds the wait before publishing a copy without
 a stalled backdrop. A late decode can update the current scene normally
 but cannot install a texture into a superseded floor or renderer.
 
+During an HA reconnect (#1642), a temporary withdrawal of the HA snapshot
+keeps a matching complete 3D frame and its DOM. A recovered scene without
+retained pixels stays covered until the pending config/layout read settles
+and there is a complete copy for the current scene. A delayed recovery uses
+the existing Updating plan status.
+
 After Chromium discards the document, the main 3D panel suppresses neutral
 preview paint once, only when its initial navigation URL proves that it was
 the original route. It waits for a complete live frame, using the existing
@@ -93,7 +99,7 @@ root retain ordinary startup behavior. No extra full-frame cache is saved.
 The normal Chromium smoke is `node demo/smoke_plan_3d_resume.mjs`. After
 `npm run bundle:sync`, run
 `xvfb-run -a node demo/helpers/plan-3d-lifecycle-native.mjs` on Linux for the
-separate headed discard/BFCache witness with a disposable browser profile.
+headed discard/reconnect and BFCache witness with a disposable browser profile.
 
 Warm startup can show a neutral WebP from the browser or server cache for
 the same camera and viewport. It contains the physical plan and decor with

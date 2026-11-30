@@ -80,8 +80,13 @@ export class CardPlan3d {
 
   get recovering(): boolean { return !!this.recovery; }
   get holding(): boolean {
-    const owner = this.recovery?.retained;
-    return !!owner && owner === this.port.frameScope() && this.authority === this.port.authority()
+    return this.matchesRetainedFrame(this.recovery?.retained);
+  }
+  canRetainFrame(): boolean {
+    return this.matchesRetainedFrame(this.lastScope);
+  }
+  private matchesRetainedFrame(scope: string | undefined): boolean {
+    return !!scope && scope === this.port.frameScope() && this.authority === this.port.authority()
       && !!this.host?.keepsFullPixels;
   }
   get statusVisible(): boolean { return !!this.recovery?.showStatus && !this.holding; }
@@ -116,6 +121,10 @@ export class CardPlan3d {
     if (!this.recovery) this.startRecovery('3d-discard');
   }
 
+  startConnectionRecovery(): void {
+    if (!this.recovery) this.startRecovery('3d-ha-await-frame');
+  }
+
   coverChangedCandidate(): void {
     const scope = this.port.structureScope();
     if (!this.recovery && this.lastStructure && scope && scope !== this.lastStructure)
@@ -123,9 +132,9 @@ export class CardPlan3d {
   }
 
   invalidateHeldFrame(): void {
-    if (!this.recovery) return;
-    this.recovery.retained = undefined;
-    this.paintedStamp = undefined;
+    if (!this.recovery && !this.lastScope) return;
+    if (this.recovery) this.recovery.retained = undefined;
+    this.lastScope = this.paintedStamp = undefined;
     this.port.protectScene(false);
   }
 

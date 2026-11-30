@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { launchColdView, reportPageErrors, requirePinnedBrowser } from './serve.mjs';
 import { fixture, mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
 
-requirePinnedBrowser('#1609 frame sequence');
+requirePinnedBrowser('3D recovery frame sequence');
 const entry = readFileSync(new URL('./srv/demo.html', import.meta.url));
 const manifest = JSON.parse(readFileSync(new URL('./srv/assets/houseplan-assets.json', import.meta.url), 'utf8'));
 const runtimePath = manifest.files.find(file => /(?:^|\/)plan-3d-runtime-[^/]+\.js$/.test(file.path))?.path;
@@ -261,6 +261,60 @@ try {
   }
   await complete();
 
+  phase = 'background return while HA snapshot is unavailable';
+  const suspendedFrames = await page.evaluate(async () => {
+    const audit = window.__tabResume;
+    const hass = audit.panel.hass;
+    let hidden = true;
+    const now = Date.now;
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => hidden ? 'hidden' : 'visible' });
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const samples = [];
+    const acrossFrames = async () => {
+      for (let index = 0; index < 3; index++) {
+        await new Promise(requestAnimationFrame);
+        samples.push(audit.sample());
+      }
+    };
+    try {
+      audit.gate.reads = new Promise(resolve => { audit.gate.release = resolve; });
+      audit.block = true;
+      audit.connection.connected = false;
+      audit.connection.dispatchEvent(new Event('disconnected'));
+      audit.panel.hass = undefined;
+      Date.now = () => now() + 16_000;
+      hidden = false;
+      document.dispatchEvent(new Event('visibilitychange'));
+      await acrossFrames();
+      audit.panel.hass = hass;
+      audit.connection.connected = true;
+      audit.connection.dispatchEvent(new Event('ready'));
+      await acrossFrames();
+      audit.gate.release();
+      await acrossFrames();
+      return samples;
+    } finally {
+      delete document.visibilityState;
+      delete document.hidden;
+      Date.now = now;
+      audit.gate.release?.();
+      audit.block = false;
+      audit.card()._plan3dHost?.viewport.paint();
+    }
+  });
+  assert.ok(suspendedFrames.slice(0, 3).every(frame => frame.inert), 'the retained view is inert while HA is absent');
+  for (const frame of suspendedFrames) {
+    assert.equal(frame.hidden, false, 'the submitted floor must remain visible across the HA snapshot gap');
+    assert.equal(frame.retained, true);
+    assert.equal(frame.ink, before.ink);
+    assert.equal(frame.view, before.view);
+    assert.equal(frame.scope, before.scope);
+    assert.equal(frame.markers, before.markers);
+    assert.equal(frame.status, false);
+  }
+  await complete();
+
   phase = 'live device state after reconnection';
   const changedLight = Object.values(fixture.entities).find(entity => entity.entity_id.startsWith('light.')
     && fixture.layout[entity.device_id]?.s === before.scope);
@@ -357,7 +411,22 @@ try {
       inert: !wrap || stage.inert, noCopy: !stage?.querySelector('canvas[data-hp-plan-3d-ready]') };
   });
   assert.deepEqual(discardWaiting, { noPreview: true, notRevealed: true, inert: true, noCopy: true });
+  phase = 'discarded document reconnects before the first GPU copy';
+  await page.evaluate(() => {
+    const audit = window.__tabResume;
+    audit.connection.connected = false;
+    audit.connection.dispatchEvent(new Event('disconnected'));
+    audit.gate.reads = new Promise(resolve => { audit.gate.release = resolve; });
+    audit.connection.connected = true;
+    audit.connection.dispatchEvent(new Event('ready'));
+  });
+  await wait(() => window.__tabResume.calls.filter(type => type === 'houseplan/layout/get').length >= 2);
   await page.evaluate(() => window.__tabResume.releaseOpeningGpu());
+  await wait(() => window.__tabResume.card()._spatial.hasCurrentPaint());
+  assert.equal(await stage.evaluate(element =>
+    element.inert && getComputedStyle(element.querySelector('.zoomwrap')).visibility === 'hidden'), true,
+  'a discarded document must wait for the reconnect read even when its pending GPU frame completes first');
+  await page.evaluate(() => window.__tabResume.gate.release());
   await complete();
   assert.equal(await stage.getAttribute('data-hp-3d-recovery-entering'), null);
   phase = 'discarded document same-route remount';
