@@ -15,6 +15,7 @@ const bundle = await rollup({
     viewport: 'test-build/plan-3d-viewport.js',
     world: 'test-build/plan-3d-world.js',
     openings: 'test-build/iso-openings.js',
+    solar: 'test-build/iso-sun.js',
     transparency: 'test-build/plan-3d-transparency.js',
     volumes: 'test-build/furniture-volume-runtime.js',
     motion: 'test-build/plan-3d-light-motion.js',
@@ -35,16 +36,19 @@ try {
     if (message.type() === 'error') errors.push(message.text());
     if (message.type() === 'warning') warnings.push(message.text());
   });
-  await page.route('http://plan-3d.test/**', async route => {
-    const { pathname } = new URL(route.request().url());
-    if (pathname === '/') {
-      await route.fulfill({ contentType: 'text/html', body: '<!doctype html><style>canvas{width:200px;height:200px}</style>' });
-      return;
-    }
-    const javascript = modules.get(pathname);
-    await route.fulfill(javascript ? { contentType: 'text/javascript', body: javascript } : { status: 404 });
-  });
-  await page.goto('http://plan-3d.test/');
+  const serveModules = async page => {
+    await page.route('http://plan-3d.test/**', async route => {
+      const { pathname } = new URL(route.request().url());
+      if (pathname === '/') {
+        await route.fulfill({ contentType: 'text/html', body: '<!doctype html><style>canvas{width:200px;height:200px}</style>' });
+        return;
+      }
+      const javascript = modules.get(pathname);
+      await route.fulfill(javascript ? { contentType: 'text/javascript', body: javascript } : { status: 404 });
+    });
+    await page.goto('http://plan-3d.test/');
+  };
+  await serveModules(page);
   const { bytes, row } = blendGlbFixture();
   const evidence = await page.evaluate(async ({ blendBytes, row }) => {
     const T = await import('http://plan-3d.test/engine.js');
@@ -849,6 +853,97 @@ try {
   assert.deepEqual(red[3], unlit[3], 'the saved radius bounds the floor footprint');
   assert.ok(red[4][1] > 100, 'the LED lights the floor along its path');
   assert.ok(blue[0][2] > 160 && blue[0][0] === unlit[0][0], 'changing the state recolors the lit area');
+  const highDpi = watchPage(await browser.newPage({ deviceScaleFactor: 2 }));
+  await serveModules(highDpi);
+  const receiverEdge = await highDpi.evaluate(async () => {
+    const T = await import('http://plan-3d.test/engine.js');
+    const { Plan3dViewport } = await import('http://plan-3d.test/viewport.js');
+    const { Plan3dWorld } = await import('http://plan-3d.test/world.js');
+    const { computeIsoSunLights } = await import('http://plan-3d.test/solar.js');
+    // The sun illuminates toward +Z. The receiving boundary slopes across
+    // that beam, well away from its lateral edge and the aperture height cut.
+    const slope = -44 / 120, edgeAt = z => 60 + slope * z, z = 55;
+    const [beam] = computeIsoSunLights({
+      rooms: [{ id: 'host', poly: [[-90, 0], [60, 0], [16, 120], [-90, 120]] }],
+      windows: [{ id: 'window', x: -15, y: 0, angle: 0, length: 150 }],
+      azimuth: 0, elevation: 30, northDeg: 0, wallHeight: 70,
+      sillHeightByOpening: { window: 0 }, topHeightByOpening: { window: 70 },
+    });
+    const light = { id: beam.openingId, points: [beam.a, beam.b], height: 0, radius: 70,
+      color: '#fff0ce', intensity: .72, visible: beam.receiverPaths,
+      sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top } };
+    const input = {
+      physical: { walls: [], floor: [[[[-100, -30], [100, -30], [100, 145], [-100, 145]]]],
+        openings: [], openingSurfaces: [] },
+      display: { color: '#888888', opacity: 1, wallFill: { c: '#888888', a: 1 } },
+      paper: '#252525', rooms: [], panels: [], furniture: [], cellCm: 5, visualScale: 1, decorWidth: 1000, decorHeight: 1000,
+    };
+    const plan = new Plan3dWorld(document, .005);
+    const canvas = document.createElement('canvas');
+    document.body.append(canvas);
+    let painted;
+    const viewport = new Plan3dViewport(canvas, () => { throw new Error('Solar receiver viewport failed'); }, () => painted());
+    const context = canvas.getContext('2d');
+    const render = (camera, lights) => new Promise(resolve => {
+      plan.present({ ...input, lights });
+      painted = resolve;
+      viewport.present({ camera, scene: plan.scene });
+    });
+    try {
+      const scales = [];
+      for (const zoom of [1, 8]) {
+        const half = 32 / zoom;
+        const camera = new T.OrthographicCamera(-half, half, half, -half, 1, 400);
+        camera.position.set(edgeAt(z), 150, z);
+        camera.up.set(0, 0, -1);
+        camera.lookAt(edgeAt(z), 0, z);
+        const sample = (x, y) => [...context.getImageData(x, y, 1, 1).data];
+        await render(camera, []);
+        const outsideX = Math.round((.5 + Math.min(6, half * .8) / (2 * half)) * canvas.width);
+        const outsideBefore = sample(outsideX, canvas.height >> 1);
+        await render(camera, [light]);
+        const outsideAfter = sample(outsideX, canvas.height >> 1);
+        const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        const red = (col, row) => data[(row * canvas.width + col) * 4];
+        const crossings = [];
+        for (let row = Math.floor(canvas.height * .34); row < canvas.height * .66; row++) {
+          const high = red(6, row), low = red(canvas.width - 7, row);
+          if (high - low < 40) throw Error('Diagonal solar receiver lacks contrast');
+          const crossing = f => {
+            const target = low + f * (high - low);
+            for (let col = 7; col < canvas.width - 6; col++) {
+              const a = red(col - 1, row), b = red(col, row);
+              if (a > target && b <= target) return col - 1 + (a - target) / (a - b);
+            }
+            throw Error('Diagonal solar receiver edge is missing');
+          };
+          crossings.push([row, crossing(.5), crossing(.1) - crossing(.9)]);
+        }
+        const average = column => crossings.reduce((sum, point) => sum + point[column], 0) / crossings.length;
+        const rowMean = average(0), colMean = average(1);
+        const fit = crossings.reduce((sum, [row, col]) => sum + (row - rowMean) * (col - colMean), 0)
+          / crossings.reduce((sum, [row]) => sum + (row - rowMean) ** 2, 0);
+        const rms = Math.sqrt(crossings.reduce((sum, [row, col]) =>
+          sum + (col - colMean - fit * (row - rowMean)) ** 2, 0) / crossings.length);
+        scales.push({ zoom, rms, width: average(2) * 2 * half / canvas.width / Math.hypot(1, slope),
+          outsideBefore, outsideAfter, pixels: [canvas.width, canvas.height] });
+      }
+      return { dpr: devicePixelRatio, scales };
+    } finally {
+      viewport.dispose();
+      plan.dispose();
+    }
+  });
+  await highDpi.close();
+  console.log('Diagonal solar receiver:', JSON.stringify(receiverEdge));
+  assert.equal(receiverEdge.dpr, 2);
+  for (const { rms, width, outsideBefore, outsideAfter, pixels } of receiverEdge.scales) {
+    assert.deepEqual(pixels, [400, 400]);
+    assert.deepEqual(outsideAfter, outsideBefore, 'solar receiver leaves the exterior floor dark');
+    assert.ok(rms < 1 && width > .75, 'diagonal receiver has a straight soft edge: ' + JSON.stringify(receiverEdge));
+  }
+  assert.ok(Math.abs(receiverEdge.scales[0].width - receiverEdge.scales[1].width) < .35,
+    'receiver softness stays in world units across zoom levels: ' + JSON.stringify(receiverEdge));
   if (await reportPageErrors()) throw new Error('Uncaught browser exception in the GPU scene');
   console.log('OK: shared WebGL2 output, covered picking, stairs, backdrop, context loss, and world-space lamp/LED light');
 } finally {

@@ -133,6 +133,47 @@ const LIGHT_GLSL = `
     vec2 tile = vec2(mod(float(light),uHpTileCount),floor(float(light)/uHpTileCount));
     return (tile + (${PAD}.0 + uv * ${TILE - PAD * 2}.0) / ${TILE}.0) / uHpTileCount;
   }
+  float hpSolarReceiver(int light, vec4 bounds, vec2 probe, vec2 probeDx, vec2 probeDy, float softness) {
+    vec2 uv = (probe - bounds.xy) / bounds.zw;
+    if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) return 0.0;
+    vec2 sampleUv = hpMaskUv(light,uv);
+    float encoded = texture2D(uHpMasks,sampleUv).r;
+    if (encoded <= .5) return 0.0;
+    if (encoded >= 1.0) return 1.0;
+
+    // The distance band is in tile texels. Convert along the actual edge
+    // normal because the rectangular receiver can stretch the tile.
+    float distance = (encoded - .5) * (2.0 * ${SOLAR_FEATHER_TEXELS}.0);
+    vec2 worldPerTexel = bounds.zw / ${TILE - PAD * 2}.0;
+    float minWorldPerTexel = min(worldPerTexel.x,worldPerTexel.y);
+    float worldFade = 2.0 * softness;
+    float maxFootprint = 1.25 * (length(probeDx) + length(probeDy));
+    if (distance * minWorldPerTexel >= max(worldFade,maxFootprint)) return 1.0;
+
+    float stepSize = 1.0 / (uHpTileCount * ${TILE}.0);
+    vec2 du = vec2(stepSize,0.0), dv = vec2(0.0,stepSize);
+    vec2 tileGradient = vec2(
+      texture2D(uHpMasks,sampleUv+du).r - texture2D(uHpMasks,sampleUv-du).r,
+      texture2D(uHpMasks,sampleUv+dv).r - texture2D(uHpMasks,sampleUv-dv).r);
+    float tileLength = length(tileGradient);
+    float unit = minWorldPerTexel, footprint = maxFootprint;
+    if (tileLength > .00001) {
+      vec2 worldGradient = tileGradient / worldPerTexel;
+      float worldLength = length(worldGradient);
+      vec2 normal = worldGradient / worldLength;
+      unit = tileLength / worldLength;
+      footprint = 1.25 * (abs(dot(normal,probeDx)) + abs(dot(normal,probeDy)));
+      // Filter the raster contour along its tangent to suppress sub-texel
+      // ripples without widening the transition normal to the edge.
+      vec2 tangent = vec2(-tileGradient.y,tileGradient.x) * (stepSize * 1.25 / tileLength);
+      float alongEdge = (2.0 * encoded + texture2D(uHpMasks,sampleUv+tangent).r
+        + texture2D(uHpMasks,sampleUv-tangent).r) * .25;
+      distance = (alongEdge - .5) * (2.0 * ${SOLAR_FEATHER_TEXELS}.0);
+    }
+    // Feather entirely on the receiving side, with no glow in the next room.
+    float fade = min(max(worldFade,footprint), ${SOLAR_FEATHER_TEXELS}.0 * unit);
+    return smoothstep(0.0,fade,distance * unit);
+  }
   float hpFalloff(float r) {
     ${falloff}
     return 0.0;
@@ -178,6 +219,8 @@ const LIGHT_GLSL = `
     bool floorReceiver = vHpWorld.y == 0.0 && N.y > .999;
     vec2 position = vHpWorld.xz;
     vec2 probe = position + N.xz * uHpNormalOffset;
+    // Derivatives are taken before the per-light visibility branches.
+    vec2 probeDx = dFdx(probe), probeDy = dFdy(probe);
     vec3 remaining = vec3(1.0);
     vec3 reflected = vec3(1.0);
     for (int i = 0; i < uHpLightCount; i++) {
@@ -214,10 +257,8 @@ const LIGHT_GLSL = `
         visible = smoothstep(-softness,softness,edgeDistance);
         if (visible < .001) continue;
         if (sun.z > 1.5) {
-          vec4 bounds = hpData(index);
-          vec2 uv = (probe - bounds.xy) / bounds.zw;
-          if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))
-              || texture2D(uHpMasks,hpMaskUv(i,uv)).g < .5) continue;
+          visible *= hpSolarReceiver(i,hpData(index),probe,probeDx,probeDy,solarSoftness);
+          if (visible < .001) continue;
         }
         delta = direction;
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
