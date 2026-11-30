@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31566,
+  "revision": 31567,
   "nextTicket": 829,
   "nextFence": 829,
   "tasks": {
@@ -6671,167 +6671,25 @@
     },
     "1642": {
       "issue": 1642,
+      "branch": "codex/1642-3d-reconnect",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1642-3d-reconnect",
-      "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 828,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796031884008,
-      "reviewEntry": 2,
-      "patchId": "72328f96d23dec709e9897efc636992e80931b8b",
-      "changedFiles": [
-        "demo/helpers/plan-3d-lifecycle-native.mjs",
-        "demo/helpers/plan-3d-resume-fixture.mjs",
-        "demo/smoke_plan_3d_resume.mjs",
-        "docs/ISOMETRIC.md",
-        "src/card-plan-3d.ts",
-        "src/houseplan-card.ts"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1796031839414,
-        "entry": 1,
-        "eventId": "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return:return:1642"
-      },
-      "s6": {
-        "id": "20261130T095018183-9869b0b9",
-        "name": "Тесты для задачи #1642 (перед ревью)",
-        "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261130T095018183-9869b0b9/report.json",
-        "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-        "status": "passed",
-        "finishedAt": "2026-11-30T09:53:37.828Z",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "63d0e575226a299a97d3ebdca89b86aa825cd611",
+      "mergedSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
+      "mergedAt": 1796032890456,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1642:2:72328f96d23dec709e9897efc636992e80931b8b:63d0e575226a299a97d3ebdca89b86aa825cd611",
-      "reviewMaterial": {
-        "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-        "expectedBase": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "patchId": "72328f96d23dec709e9897efc636992e80931b8b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1642:2:72328f96d23dec709e9897efc636992e80931b8b:63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "eventId": "github:46394840682:1:tick:0:review-retry",
-        "at": 1796032453534,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1642,
-        "requestId": "review:1642:2:72328f96d23dec709e9897efc636992e80931b8b:63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "kind": "code",
-        "base": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-        "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-        "patchId": "72328f96d23dec709e9897efc636992e80931b8b",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1642,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1642",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокеров нет, принимаю. Исправление устраняет оба механизма, которые могли дать сценарий из записи. Первый: при временном отзыве HA-снапшота `!environment.ready` раньше давал `return nothing`, и весь план исчезал. Теперь подходящий полный 3D-кадр удерживается вместе с DOM в состоянии `inert`. Если кадр удержать нельзя, остаётся фон, при заметной задержке появляется `Updating plan`, затем идёт одно полное раскрытие. Второй: раньше восстанавливаемая 3D-сцена раскрывалась ещё до прихода авторитетной пары config/layout. Теперь `recoverySceneReady` ждёт соединения, окончания `_loading` и `_continuityDataReady`. Регрессионные проверки покрывают удержание кадра при разрыве снапшота HA, сохранённый документ, холодный discard с задержанным reconnect и уменьшенное движение. Пробелы, которые стоит учесть: ветка «снапшот отозван и кадр удержать нельзя» тестами не покрыта. Условие `!canRetainFrame()` в `_onConnLost` может скрыть живую сцену, если разрыв совпал с ещё не отрисованным изменением камеры или размера. Во время долгого отключения HA любое восстановление без удержанного кадра ждёт переподключения. Это необязательные улучшения, а не блокеры.",
-          "understanding": "Проблема (#1642, продолжение #1609). Главная панель была открыта в 3D и оставалась в фоне. При возврате HA переподключается. На записи план появляется по слоям (сначала значки, потом геометрия), затем целиком исчезает, всплывает `Updating plan`, после чего план снова собирается по слоям.\n\nДо изменения:\n1) `_renderBody` при `!this.planHost.environment.ready` (HA временно отзывает `hass`, `HaPlanHost.update(null)` → `suspended`) возвращал `nothing`. Lit удалял всю панель вместе с canvas, затем сцена строилась заново.\n2) `_onConnLost` во время загрузки без полного кадра выходил сразу и не отмечал потерю. 3D-восстановление (discard) раскрывалось по `recoverySceneReady`. В нём не было условий на соединение и незавершённое чтение пары. Поэтому сцену можно было раскрыть на устаревших данных или после отдельного обновления одного layout, а затем переподключение её сносило.\n\nПосле изменения:\n- `CardPlan3d.canRetainFrame()` переиспользует проверку удержания (`matchesRetainedFrame`) для `lastScope`: совпадение scope кадра, authority и `keepsFullPixels`.\n- В `_renderBody` при отозванном снапшоте, если сцена 3D, `_loadOk`, полный кадр есть, восстановления нет и `canRetainFrame()`, ставится `_holdingSuspended3dFrame`. Stage получает `inert`, тело возвращает `noChange`, `updated()` пропускает `sync()`. Иначе запускается `startConnectionRecovery()` и рендерится `_renderPendingFloor()`: фон и при задержке статус.\n- `_onConnLost` теперь всегда отмечает `_connectionWasLost` и `_continuityDataReady=false`. Для 3D без удерживаемого кадра он запускает восстановление `3d-ha-await-frame`.\n- `recoverySceneReady` дополнительно требует `environment.connected && !_loading && _continuityDataReady`. Отдельное обновление layout (`_reloadLayoutOnly` в finally ставит `_continuityDataReady=true`) больше не раскрывает сцену, пока пара config/layout не прочитана.\n- `invalidateHeldFrame` теперь сбрасывает `lastScope` и вне восстановления, чтобы после смены authority или прав кадр не считался удерживаемым.\n\nРазобранные пути:\n- `_intakePlanEnvironment` (стр. 1142–1237): при `before.connected && !environment.connected` чтения инвалидируются, ставится `_loading=false` и вызывается `_onConnLost`; при возврате — `_onConnReady`.\n- `_loadFromServer`: finally выставляет `_continuityDataReady` и снимает `_loading`.\n- Шаблон stage: `?inert=${live(...)}` и `?data-hp-3d-recovery-waiting=${live(...)}` снимают вручную выставленный `inert` при первом обычном рендере.\n- `CardPlan3d.revealRecovery`/`finishRecovery`: entering учитывает `reducedMotion`.\n- `abandonRecovery` в плоском fallback (стр. 14099, 14122): восстановление не зависает.\n- `configReloadContext`/`CardReadLifecycle`: зависшего `_loading` после разрыва нет.\n- Оба смоука и фикстура.",
-          "analysis": [
-            {
-              "topic": "Удержание кадра при отзыве снапшота HA",
-              "assessment": "Это главное и удачное исправление. Раньше `!ready` → `nothing` полностью удалял тело, что и давало «план целиком исчезает». Теперь при `noChange` сохраняются DOM, canvas и пиксели. `updated()` не синхронизирует хост без HA, а `inert` блокирует ввод. Пересчитывать authority/permissions при `null` не нужно: `HaPlanHost.update(null)` не меняет `source`, поэтому `permissions.read` и `authorityKey` стабильны и `frameScope` совпадает. Снятие `inert` надёжно: атрибут привязан через `live()`, первый обычный рендер сверит его с DOM. Если за время отсутствия HA изменился размер или этаж, `canRetainFrame()` станет false, и следующий рендер уйдёт в путь «фон + восстановление». Это соответствует пункту 2 приёмки.",
-              "evidence": "src/houseplan-card.ts:13969-13983, 6284, 14705-14707; src/ha-plan-host.ts:147-154, 199; смоук «background return while HA snapshot is unavailable» в demo/smoke_plan_3d_resume.mjs проверяет ink/view/markers и отсутствие статуса во всех кадрах."
-            },
-            {
-              "topic": "Раскрытие восстановления только после авторитетной пары",
-              "assessment": "Условия `environment.connected && !_loading && _continuityDataReady` закрывают преждевременное раскрытие, которое затем ломалось переподключением. Комментарий в коде объясняет неочевидную причину: обновление одного layout ставит `_continuityDataReady=true`, пока пара ещё летит. Именно это проверяет смоук с `_reloadLayoutOnly()`. Риска вечного ожидания не нашёл. Разрыв сбрасывает `_loading` (стр. 1219). `_onConnReady` и отложенное чтение (стр. 1228) запускают `_loadFromServer`. Его finally ставит флаг готовности, в том числе при ошибке, когда `_serverCfg` уже есть. Компромисс: при долгом отключении HA (например, перезапуск сервера) любое 3D-восстановление без удержанного кадра (потеря Canvas2D, WebGL без пикселей, discard) показывает фон и статус до переподключения. Раньше сцену раскрывали со старыми данными. Для приёмки это допустимо, но поведение стоит явно отметить в документации.",
-              "evidence": "src/houseplan-card.ts:833-838, 6694-6712, 7236-7279, 1212-1228; demo/smoke_plan_3d_resume.mjs фаза «discarded document reconnects before the first GPU copy»."
-            },
-            {
-              "topic": "Новая логика `_onConnLost`",
-              "assessment": "Перенос раннего выхода `_booting && !hasCompleteFrame` после установки флагов корректен. `_connectionWasLost` и `_continuityDataReady` и так переустанавливались в `_onConnReady`, а `_beginContinuityCandidate` по-прежнему не трогает загрузку без кадра. Слабое место — условие `!this._continuity.hasCompleteFrame || !this._spatial.canRetainFrame()`. `canRetainFrame()` требует, чтобы `lastScope` совпадал с текущим `frameScope`, а в него входят view, rotation и размер stage. Между фиксацией нового view или размера и следующей GPU-копией это ложно, хотя на canvas лежит полноценный кадр, а среда HA остаётся ready и продолжает его вести. Если `disconnected` придёт в этот промежуток, живая сцена будет скрыта до переподключения и чтения пары. Это противоречит пункту 1 приёмки. Это гипотеза о маловероятном совпадении по времени, а не воспроизведённый дефект. Подтвердить можно смоуком: изменить `_view` и отправить `disconnected` до paint.",
-              "evidence": "src/houseplan-card.ts:7114-7125, 2283-2292; src/card-plan-3d.ts:85-91, 384-390."
-            },
-            {
-              "topic": "Регрессионные проверки и уменьшенное движение",
-              "assessment": "Проверки содержательные и соответствуют пункту 3 приёмки. Нативный headed-сценарий покадрово проверяет discard, разрыв и восстановление с раздельно задержанными config/layout. Во время ожидания кадры скрыты и показан статус. После первого видимого кадра все кадры полные, без статуса и с entering. Событие `3d-recovery-complete` ровно одно, повторного исчезновения нет. Обычный смоук покрывает удержание при разрыве снапшота и обычный возврат. Уменьшенное движение проверяется тем, что основной смоук идёт с `reducedMotion: 'reduce'`, а нативный — без него, с entering. Пробел: ветку `!ready` без удерживаемого кадра (`startConnectionRecovery(); return this._renderPendingFloor()`) не проверяет ни один тест, хотя это новое поведение.",
-              "evidence": "demo/helpers/plan-3d-lifecycle-native.mjs (sample/during/exposed, `filter(... '3d-recovery-complete').length === 1`); demo/smoke_plan_3d_resume.mjs:12-15, 83-84; src/houseplan-card.ts:13979-13982."
-            },
-            {
-              "topic": "Расширение `invalidateHeldFrame`",
-              "assessment": "Сброс `lastScope`/`paintedStamp` при смене authority или прав оправдан: кадр с чужими правами не должен считаться удерживаемым. Но вне восстановления метод теперь вызывает и `port.protectScene(false)`, то есть ставит `inert` и `data-hp-3d-recovery-waiting` (zoomwrap скрыт) на живой stage. Обычно следующий рендер сверит атрибуты через `live()`. Однако `_intakePlanEnvironment` может завершиться без `requestUpdate`: ветка `!revoked`, если `_liveRt.environment(...)` вернул false. Тогда скрытие держится до случайного рендера. Практически этого не наблюдал, поэтому это не блокер, а улучшение.",
-              "evidence": "src/card-plan-3d.ts:134-139; src/houseplan-card.ts:840-843, 1151-1155, 1229-1236."
-            },
-            {
-              "topic": "Сложность и сопровождение",
-              "assessment": "Решение компактное и встроено в существующие механизмы: восстановление в `CardPlan3d`, флаги готовности continuity, плашка `Updating plan`. Нового кеша кадров или отдельного гейта не добавлено. `matchesRetainedFrame` убирает дублирование между `holding` и `canRetainFrame`. Небольшой минус — появился второй флаг удержания (`_holdingSuspended3dFrame`) рядом со `_spatial.holding` и `_floorHolding`. Его семантика (вне `CardPlan3d`, только на один рендер) понятна из комментария, но число параллельных «hold»-состояний растёт.",
-              "evidence": "src/card-plan-3d.ts:82-91; src/houseplan-card.ts:13950-13978; docs/ISOMETRIC.md:+86-91."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "В `_onConnLost` запускать `startConnectionRecovery()` только когда удерживать на самом деле нечего: нет полного кадра или у хоста нет пикселей (`!this._spatial.host?.keepsFullPixels`). Решение об удержании при отозванном снапшоте уже принимает `_renderBody`. Пока среда ready, сцену продолжает вести обычный continuity, и временное расхождение `lastScope` и `frameScope` (камера или размер ещё не отрисованы) не будет скрывать живой план до конца переподключения. Цена — переписать одно условие и добавить смоук «изменение view + disconnected до paint».",
-            "В `CardPlan3d.invalidateHeldFrame` вызывать `this.port.protectScene(false)` только при активном `this.recovery`. Сброс `lastScope`/`paintedStamp` вне восстановления достаточен, чтобы кадр не считался удерживаемым. Скрывать и блокировать живой stage вне восстановления не нужно. Это убирает зависимость от того, вызовет ли `_intakePlanEnvironment` повторный рендер.",
-            "Добавить смоук для ветки «снапшот HA отозван, а кадр удержать нельзя»: например, сменить размер stage или этаж, пока `hass` отсутствует. Ожидание: фон, через задержку `Updating plan`, после возврата HA одно полное раскрытие без послойных кадров. Сейчас эта новая ветка (`src/houseplan-card.ts:13979-13982`) не проверяется ни одним тестом.",
-            "Учесть, что при разрыве во время загрузки 3D без полного кадра теперь стартует `3d-ha-await-frame`, а шаблон при `_spatial.recovering` заменяет `_renderStartupFloor` на статус или ничего. Видимое тёплое WebP-превью при таком разрыве пропадёт до полного кадра. Если это задумано (одно полное раскрытие важнее превью), стоит одной фразой отметить это в docs/ISOMETRIC.md рядом с абзацем про #1642. Там же стоит отметить, что при долгом отключении HA восстановление без удержанного кадра ждёт переподключения."
-          ],
-          "boundaries": "Код, тесты и документацию не запускал: S7 — только чтение. Использовал результат S6: набор «Тесты для задачи #1642 (перед ревью)» на материале 8b8af78d прошёл без отказов. Какие именно скрипты в него вошли (обычный смоук и/или headed-проверка через `xvfb-run`), по снимку не видно, поэтому отдельного доказательства прогона нативного сценария discard/reconnect у меня нет. Контекст исполнителя не был предоставлен. По исходникам изучил:\n- изменённые места в `src/card-plan-3d.ts` и `src/houseplan-card.ts`: `_renderBody`, `_renderPendingFloor`, `_renderPreparedFloorFrame`, `updated`, `_onConnLost`/`_onConnReady`, `_intakePlanEnvironment`, `_loadFromServer`, `_reloadLayoutOnly`, `_settleContinuityFrame`, `_plan3dFrameScope`, шаблон stage;\n- `src/ha-plan-host.ts` (`update`/`publish`/`connected`), `src/card-read-lifecycle.ts`, `src/config-reload-authority.ts`, `src/config-write-context.ts`, CSS-селектор ожидания восстановления;\n- оба тестовых сценария и фикстуру.\nНе проверял: реальное поведение HA frontend при отзыве `hass` и закрытии websocket в фоне. Внешних источников в снимке нет, исходная причина двойного показа в issue указана как открытая. Гипотеза об уязвимом окне в `_onConnLost` не воспроизведена."
-        },
-        "usage": {
-          "input_tokens": 76,
-          "cache_creation_input_tokens": 129408,
-          "cache_read_input_tokens": 2788819,
-          "output_tokens": 33247,
-          "output_tokens_details": {
-            "thinking_tokens": 21521
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 129408,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 1076,
-              "cache_read_input_tokens": 113384,
-              "cache_creation_input_tokens": 20228,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 20228
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокеров нет, принимаю. Исправление устраняет оба механизма, которые могли дать сценарий из записи. Первый: при временном отзыве HA-снапшота `!environment.ready` раньше давал `return nothing`, и весь план исчезал. Теперь подходящий полный 3D-кадр удерживается вместе с DOM в состоянии `inert`. Если кадр удержать нельзя, остаётся фон, при заметной задержке появляется `Updating plan`, затем идёт одно полное раскрытие. Второй: раньше восстанавливаемая 3D-сцена раскрывалась ещё до прихода авторитетной пары config/layout. Теперь `recoverySceneReady` ждёт соединения, окончания `_loading` и `_continuityDataReady`. Регрессионные проверки покрывают удержание кадра при разрыве снапшота HA, сохранённый документ, холодный discard с задержанным reconnect и уменьшенное движение. Пробелы, которые стоит учесть: ветка «снапшот отозван и кадр удержать нельзя» тестами не покрыта. Условие `!canRetainFrame()` в `_onConnLost` может скрыть живую сцену, если разрыв совпал с ещё не отрисованным изменением камеры или размера. Во время долгого отключения HA любое восстановление без удержанного кадра ждёт переподключения. Это необязательные улучшения, а не блокеры.\n\n## Понимание решения\n\nПроблема (#1642, продолжение #1609). Главная панель была открыта в 3D и оставалась в фоне. При возврате HA переподключается. На записи план появляется по слоям (сначала значки, потом геометрия), затем целиком исчезает, всплывает `Updating plan`, после чего план снова собирается по слоям.\n\nДо изменения:\n1) `_renderBody` при `!this.planHost.environment.ready` (HA временно отзывает `hass`, `HaPlanHost.update(null)` → `suspended`) возвращал `nothing`. Lit удалял всю панель вместе с canvas, затем сцена строилась заново.\n2) `_onConnLost` во время загрузки без полного кадра выходил сразу и не отмечал потерю. 3D-восстановление (discard) раскрывалось по `recoverySceneReady`. В нём не было условий на соединение и незавершённое чтение пары. Поэтому сцену можно было раскрыть на устаревших данных или после отдельного обновления одного layout, а затем переподключение её сносило.\n\nПосле изменения:\n- `CardPlan3d.canRetainFrame()` переиспользует проверку удержания (`matchesRetainedFrame`) для `lastScope`: совпадение scope кадра, authority и `keepsFullPixels`.\n- В `_renderBody` при отозванном снапшоте, если сцена 3D, `_loadOk`, полный кадр есть, восстановления нет и `canRetainFrame()`, ставится `_holdingSuspended3dFrame`. Stage получает `inert`, тело возвращает `noChange`, `updated()` пропускает `sync()`. Иначе запускается `startConnectionRecovery()` и рендерится `_renderPendingFloor()`: фон и при задержке статус.\n- `_onConnLost` теперь всегда отмечает `_connectionWasLost` и `_continuityDataReady=false`. Для 3D без удерживаемого кадра он запускает восстановление `3d-ha-await-frame`.\n- `recoverySceneReady` дополнительно требует `environment.connected && !_loading && _continuityDataReady`. Отдельное обновление layout (`_reloadLayoutOnly` в finally ставит `_continuityDataReady=true`) больше не раскрывает сцену, пока пара config/layout не прочитана.\n- `invalidateHeldFrame` теперь сбрасывает `lastScope` и вне восстановления, чтобы после смены authority или прав кадр не считался удерживаемым.\n\nРазобранные пути:\n- `_intakePlanEnvironment` (стр. 1142–1237): при `before.connected && !environment.connected` чтения инвалидируются, ставится `_loading=false` и вызывается `_onConnLost`; при возврате — `_onConnReady`.\n- `_loadFromServer`: finally выставляет `_continuityDataReady` и снимает `_loading`.\n- Шаблон stage: `?inert=${live(...)}` и `?data-hp-3d-recovery-waiting=${live(...)}` снимают вручную выставленный `inert` при первом обычном рендере.\n- `CardPlan3d.revealRecovery`/`finishRecovery`: entering учитывает `reducedMotion`.\n- `abandonRecovery` в плоском fallback (стр. 14099, 14122): восстановление не зависает.\n- `configReloadContext`/`CardReadLifecycle`: зависшего `_loading` после разрыва нет.\n- Оба смоука и фикстура.\n\n## Разбор решения\n\n### Удержание кадра при отзыве снапшота HA\n\nЭто главное и удачное исправление. Раньше `!ready` → `nothing` полностью удалял тело, что и давало «план целиком исчезает». Теперь при `noChange` сохраняются DOM, canvas и пиксели. `updated()` не синхронизирует хост без HA, а `inert` блокирует ввод. Пересчитывать authority/permissions при `null` не нужно: `HaPlanHost.update(null)` не меняет `source`, поэтому `permissions.read` и `authorityKey` стабильны и `frameScope` совпадает. Снятие `inert` надёжно: атрибут привязан через `live()`, первый обычный рендер сверит его с DOM. Если за время отсутствия HA изменился размер или этаж, `canRetainFrame()` станет false, и следующий рендер уйдёт в путь «фон + восстановление». Это соответствует пункту 2 приёмки.\n\nОснование: src/houseplan-card.ts:13969-13983, 6284, 14705-14707; src/ha-plan-host.ts:147-154, 199; смоук «background return while HA snapshot is unavailable» в demo/smoke_plan_3d_resume.mjs проверяет ink/view/markers и отсутствие статуса во всех кадрах.\n\n### Раскрытие восстановления только после авторитетной пары\n\nУсловия `environment.connected && !_loading && _continuityDataReady` закрывают преждевременное раскрытие, которое затем ломалось переподключением. Комментарий в коде объясняет неочевидную причину: обновление одного layout ставит `_continuityDataReady=true`, пока пара ещё летит. Именно это проверяет смоук с `_reloadLayoutOnly()`. Риска вечного ожидания не нашёл. Разрыв сбрасывает `_loading` (стр. 1219). `_onConnReady` и отложенное чтение (стр. 1228) запускают `_loadFromServer`. Его finally ставит флаг готовности, в том числе при ошибке, когда `_serverCfg` уже есть. Компромисс: при долгом отключении HA (например, перезапуск сервера) любое 3D-восстановление без удержанного кадра (потеря Canvas2D, WebGL без пикселей, discard) показывает фон и статус до переподключения. Раньше сцену раскрывали со старыми данными. Для приёмки это допустимо, но поведение стоит явно отметить в документации.\n\nОснование: src/houseplan-card.ts:833-838, 6694-6712, 7236-7279, 1212-1228; demo/smoke_plan_3d_resume.mjs фаза «discarded document reconnects before the first GPU copy».\n\n### Новая логика `_onConnLost`\n\nПеренос раннего выхода `_booting && !hasCompleteFrame` после установки флагов корректен. `_connectionWasLost` и `_continuityDataReady` и так переустанавливались в `_onConnReady`, а `_beginContinuityCandidate` по-прежнему не трогает загрузку без кадра. Слабое место — условие `!this._continuity.hasCompleteFrame || !this._spatial.canRetainFrame()`. `canRetainFrame()` требует, чтобы `lastScope` совпадал с текущим `frameScope`, а в него входят view, rotation и размер stage. Между фиксацией нового view или размера и следующей GPU-копией это ложно, хотя на canvas лежит полноценный кадр, а среда HA остаётся ready и продолжает его вести. Если `disconnected` придёт в этот промежуток, живая сцена будет скрыта до переподключения и чтения пары. Это противоречит пункту 1 приёмки. Это гипотеза о маловероятном совпадении по времени, а не воспроизведённый дефект. Подтвердить можно смоуком: изменить `_view` и отправить `disconnected` до paint.\n\nОснование: src/houseplan-card.ts:7114-7125, 2283-2292; src/card-plan-3d.ts:85-91, 384-390.\n\n### Регрессионные проверки и уменьшенное движение\n\nПроверки содержательные и соответствуют пункту 3 приёмки. Нативный headed-сценарий покадрово проверяет discard, разрыв и восстановление с раздельно задержанными config/layout. Во время ожидания кадры скрыты и показан статус. После первого видимого кадра все кадры полные, без статуса и с entering. Событие `3d-recovery-complete` ровно одно, повторного исчезновения нет. Обычный смоук покрывает удержание при разрыве снапшота и обычный возврат. Уменьшенное движение проверяется тем, что основной смоук идёт с `reducedMotion: 'reduce'`, а нативный — без него, с entering. Пробел: ветку `!ready` без удерживаемого кадра (`startConnectionRecovery(); return this._renderPendingFloor()`) не проверяет ни один тест, хотя это новое поведение.\n\nОснование: demo/helpers/plan-3d-lifecycle-native.mjs (sample/during/exposed, `filter(... '3d-recovery-complete').length === 1`); demo/smoke_plan_3d_resume.mjs:12-15, 83-84; src/houseplan-card.ts:13979-13982.\n\n### Расширение `invalidateHeldFrame`\n\nСброс `lastScope`/`paintedStamp` при смене authority или прав оправдан: кадр с чужими правами не должен считаться удерживаемым. Но вне восстановления метод теперь вызывает и `port.protectScene(false)`, то есть ставит `inert` и `data-hp-3d-recovery-waiting` (zoomwrap скрыт) на живой stage. Обычно следующий рендер сверит атрибуты через `live()`. Однако `_intakePlanEnvironment` может завершиться без `requestUpdate`: ветка `!revoked`, если `_liveRt.environment(...)` вернул false. Тогда скрытие держится до случайного рендера. Практически этого не наблюдал, поэтому это не блокер, а улучшение.\n\nОснование: src/card-plan-3d.ts:134-139; src/houseplan-card.ts:840-843, 1151-1155, 1229-1236.\n\n### Сложность и сопровождение\n\nРешение компактное и встроено в существующие механизмы: восстановление в `CardPlan3d`, флаги готовности continuity, плашка `Updating plan`. Нового кеша кадров или отдельного гейта не добавлено. `matchesRetainedFrame` убирает дублирование между `holding` и `canRetainFrame`. Небольшой минус — появился второй флаг удержания (`_holdingSuspended3dFrame`) рядом со `_spatial.holding` и `_floorHolding`. Его семантика (вне `CardPlan3d`, только на один рендер) понятна из комментария, но число параллельных «hold»-состояний растёт.\n\nОснование: src/card-plan-3d.ts:82-91; src/houseplan-card.ts:13950-13978; docs/ISOMETRIC.md:+86-91.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В `_onConnLost` запускать `startConnectionRecovery()` только когда удерживать на самом деле нечего: нет полного кадра или у хоста нет пикселей (`!this._spatial.host?.keepsFullPixels`). Решение об удержании при отозванном снапшоте уже принимает `_renderBody`. Пока среда ready, сцену продолжает вести обычный continuity, и временное расхождение `lastScope` и `frameScope` (камера или размер ещё не отрисованы) не будет скрывать живой план до конца переподключения. Цена — переписать одно условие и добавить смоук «изменение view + disconnected до paint».\n- В `CardPlan3d.invalidateHeldFrame` вызывать `this.port.protectScene(false)` только при активном `this.recovery`. Сброс `lastScope`/`paintedStamp` вне восстановления достаточен, чтобы кадр не считался удерживаемым. Скрывать и блокировать живой stage вне восстановления не нужно. Это убирает зависимость от того, вызовет ли `_intakePlanEnvironment` повторный рендер.\n- Добавить смоук для ветки «снапшот HA отозван, а кадр удержать нельзя»: например, сменить размер stage или этаж, пока `hass` отсутствует. Ожидание: фон, через задержку `Updating plan`, после возврата HA одно полное раскрытие без послойных кадров. Сейчас эта новая ветка (`src/houseplan-card.ts:13979-13982`) не проверяется ни одним тестом.\n- Учесть, что при разрыве во время загрузки 3D без полного кадра теперь стартует `3d-ha-await-frame`, а шаблон при `_spatial.recovering` заменяет `_renderStartupFloor` на статус или ничего. Видимое тёплое WebP-превью при таком разрыве пропадёт до полного кадра. Если это задумано (одно полное раскрытие важнее превью), стоит одной фразой отметить это в docs/ISOMETRIC.md рядом с абзацем про #1642. Там же стоит отметить, что при долгом отключении HA восстановление без удержанного кадра ждёт переподключения.\n\n## Границы анализа\n\nКод, тесты и документацию не запускал: S7 — только чтение. Использовал результат S6: набор «Тесты для задачи #1642 (перед ревью)» на материале 8b8af78d прошёл без отказов. Какие именно скрипты в него вошли (обычный смоук и/или headed-проверка через `xvfb-run`), по снимку не видно, поэтому отдельного доказательства прогона нативного сценария discard/reconnect у меня нет. Контекст исполнителя не был предоставлен. По исходникам изучил:\n- изменённые места в `src/card-plan-3d.ts` и `src/houseplan-card.ts`: `_renderBody`, `_renderPendingFloor`, `_renderPreparedFloorFrame`, `updated`, `_onConnLost`/`_onConnReady`, `_intakePlanEnvironment`, `_loadFromServer`, `_reloadLayoutOnly`, `_settleContinuityFrame`, `_plan3dFrameScope`, шаблон stage;\n- `src/ha-plan-host.ts` (`update`/`publish`/`connected`), `src/card-read-lifecycle.ts`, `src/config-reload-authority.ts`, `src/config-write-context.ts`, CSS-селектор ожидания восстановления;\n- оба тестовых сценария и фикстуру.\nНе проверял: реальное поведение HA frontend при отзыве `hass` и закрытии websocket в фоне. Внешних источников в снимке нет, исходная причина двойного показа в issue указана как открытая. Гипотеза об уязвимом окне в `_onConnLost` не воспроизведена.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 63d0e575226a299a97d3ebdca89b86aa825cd611 → 8b8af78d85e5a520035cfc9913b0e2d5bd8bd967\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-11-30T10:00:43.043Z",
-        "artifactId": 15368150145,
-        "runId": 46394892049,
-        "runAttempt": 1,
-        "completedAt": "2026-11-30T10:00:47Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46394892049",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "63d0e575226a299a97d3ebdca89b86aa825cd611"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7635,112 +7493,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1642,
-    "worker": "finish",
-    "token": "828:finish:26d1adc9-1c9e-4991-8b91-976175a5581e:finish:1:admit",
-    "fence": 828,
-    "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-    "expectedBase": "63d0e575226a299a97d3ebdca89b86aa825cd611",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796032195132,
-    "expiresAt": 1796036487422,
-    "patchId": "72328f96d23dec709e9897efc636992e80931b8b",
-    "reviewRequest": "review:1642:2:72328f96d23dec709e9897efc636992e80931b8b:63d0e575226a299a97d3ebdca89b86aa825cd611"
-  },
+  "active": null,
   "events": {
-    "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:2:synchronized": {
-      "digest": "a64546ebb1c9246c347f40ce1144a200fe4133f728277f055e3058cce41b1cd2",
-      "issue": 1642
-    },
-    "github:46392697758:1:completions:message:8a85d6812cc3e6f1d400219e4fef75bfc29a6be1bf5668bdb5e0024c6d464277": {
-      "digest": "6d7c9ebc1e6eb1fa1d04f121d5d5f172e0ea8e0643ba5f6d4a0320ff01317d70",
-      "issue": 1642
-    },
-    "github:46392697758:1:completions:message:eeaf13c722a724fc6e042dd72d13f00105e37f29d7bca2d9994da1618baa0bc3": {
-      "digest": "f0c7d0ed36bd0b4d0776bbc28a5bf9255a185a6fe7ab9d4eb5d7622133d6f24e",
-      "issue": 1642
-    },
-    "finish:0951ffe5-2ad1-4100-8be8-3e7a2a086bb8": {
-      "digest": "80c1256aa21adb6a55766c3495ee0a88cf6bc1d5fa0024a7eec63dd8abe90a56",
-      "issue": 1642
-    },
-    "github:46392851579:1:completions:message:ba9886803ddc9a18e81d22ad4f50038e47272c2b0bd333522dc4ffbd515bbbc7": {
-      "digest": "2a1a09cb19bf4e9355484a5e963125e97664879f584dc711ca1c77313c80b74c",
-      "issue": 1642
-    },
-    "finish:0f446760-83e0-4eca-933c-39dbc4f9570f": {
-      "digest": "b3ab53308de03eb5a8641c9ca59717fc55dc01f7131c9307ee9f84047368a501",
-      "issue": 1642
-    },
-    "finish:d6f41256-54ec-4523-b497-c3f10e3fde88": {
-      "digest": "60d79d2621ce66c5b3a759329cc67ee8323d9c909e10869a6909b8ef24151a03",
-      "issue": 1642
-    },
-    "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return": {
-      "digest": "27f389cc5e3c8872a8dfcf6b220e7d969a8c5c9161db8ebc2dd805a59d8224df",
-      "issue": 1642
-    },
-    "github:46393596041:1:completions:notice:3e3a823b9e91c0ea8907de1ccd9d5ce5135c1e262c6b9c1d02da21d803705c87": {
-      "digest": "f49b5845c82546d01e0be4cd4766bc39efb6103b229e22afea72ac0fc35a9bc0",
-      "issue": 1642
-    },
-    "finish:26d1adc9-1c9e-4991-8b91-976175a5581e:finish:2:synchronized": {
-      "digest": "c60be59bd2777ac259194c19dc0abf4f78a865278ca08e047e3a7ade493636ba",
-      "issue": 1642
-    },
-    "github:46394182375:1:completions:message:a517a86e8db3e8611cdf6de28cbfa54bf8310921c5022f4c8c6672a1268a29e4": {
-      "digest": "a23a594bd2223b3a06e0fc6ec52d027ef9f6aa2e0aa8c8fef6589479ed8d2e33",
-      "issue": 1642
-    },
-    "finish:a921975c-ad5f-4687-9da8-c45b19ec885e": {
-      "digest": "c134042ecdcfb0177f78354f7167f8fce321c757cd3ee753e6659abec3093f64",
-      "issue": 1642
-    },
-    "dev-build:46393986607:1:webhook": {
-      "digest": "6a7bf52ae246d2acd19eded017a36766fc20edac973a6f5ea8d596b693f51c15",
-      "issue": 1642
-    },
-    "dev-build:46393986607:1:webhook:04a06f5f-0868-48a2-abfa-86d32459acf2:delivered": {
-      "digest": "8108e016e2a2ce25b14269891748795b0628cd33de6604493d72a91b11043787",
-      "issue": 1642
-    },
-    "finish:3c1efa7c-aef4-4a86-a3db-cccad35b5c42": {
-      "digest": "e5944dce38f0120b9ea2bcb6d1d2d6791ada5eaf5a5c9cfd017e557bcb9760ab",
-      "issue": 1642
-    },
-    "finish:26d1adc9-1c9e-4991-8b91-976175a5581e:finish:3:s6-label": {
-      "digest": "ab1c838a8bb62e5b98649fb20b7b174d17ed8efb427832994d82b5fdfd1c9688",
-      "issue": 1642
-    },
-    "finish:926d9a63-b319-4255-a831-48c89bf629f0": {
-      "digest": "a3db5d80c803f9d4c2f2e456de0bcb9d587d094d0bdc82f34edad830f51a7021",
-      "issue": 1642
-    },
-    "finish:26d1adc9-1c9e-4991-8b91-976175a5581e:finish:4:review-requested": {
-      "digest": "1c0cd978e2432d8d95426d7b103c587ff5b9cd4a5721c1fa3a065824f25a3f26",
-      "issue": 1642
-    },
-    "github:46394840682:1:tick:0:review-retry": {
-      "digest": "30babd91b58d139ce332f8fdd57963b48c7d955f47ae3452ea61727ba6c9b6e6",
-      "issue": 1642
-    },
-    "github:46394840682:1:completions:message:8d6b5f8924dd2647dc7ed2971e0134af4683244928f10f5c04e6ca1d9a440225": {
-      "digest": "50a302e042ef72b568a8bf0a9eb87e0fddd7747fd315b308515f4e2166351d9f",
-      "issue": 1642
-    },
-    "github:46394840682:1:completions:message:687c2eee6cc905f4ce40ebb300d099fc1ebf34b125aa4bfcc531ded974243396": {
-      "digest": "936cb63b47c34f6e30b133391a536f5cba8f9cf852d01d6da99741c5287d7612",
-      "issue": 1642
-    },
-    "github:46395945455:1:tick:0:review-presentation": {
-      "digest": "82409c1b620ea8a5a1cb9d40947273fad6fb73e65a5dbf1704aded0324ff3c9e",
-      "issue": 1642
-    },
-    "github:46395945455:1:tick:0:review-complete": {
-      "digest": "1831831c3c33c6878778d5cb7290795c77dd40ae5fcc944ce9b9c8908c111438",
-      "issue": 1642
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7767,114 +7521,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0": {
-      "digest": "fe6d3b736f7923a68455cff53fcfab98d7e54809865701d923270eaffb52d25e",
-      "issue": 1642,
-      "message": {
-        "kind": "queued",
-        "issue": 1642,
-        "at": 1796031611196,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6f4b851ef06b5405c119fb1e2629b1bccd22d042",
-        "delivered": true
-      }
-    },
-    "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:1:admit": {
-      "digest": "d3ce5180266685d4715864659a8326d9f142355b483112411dccd5ba2da40a5d",
-      "issue": 1642,
-      "message": {
-        "kind": "admitted",
-        "issue": 1642,
-        "at": 1796031615385,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6f4b851ef06b5405c119fb1e2629b1bccd22d042",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return:return:1642": {
-      "digest": "27f389cc5e3c8872a8dfcf6b220e7d969a8c5c9161db8ebc2dd805a59d8224df",
-      "issue": 1642,
-      "message": {
-        "kind": "return",
-        "issue": 1642,
-        "at": 1796031839414,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1796031839414,
-          "entry": 1,
-          "eventId": "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return:return:1642"
-        },
-        "delivered": true
-      }
-    },
-    "finish:26d1adc9-1c9e-4991-8b91-976175a5581e": {
-      "digest": "efae2c8c1b9b54f0f4a318ed9fcb2095dcba46bdf4f4e861f4476d92602dc9cb",
-      "issue": 1642,
-      "message": {
-        "kind": "queued",
-        "issue": 1642,
-        "at": 1796031884008,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "b22c9030ee1c532f84d29f108abcff68bb87002a",
-        "delivered": true
-      }
-    },
-    "finish:26d1adc9-1c9e-4991-8b91-976175a5581e:finish:1:admit": {
-      "digest": "57ad9ae5b3f76f20f3ad8bb238ad3a0f915b4184d66f1a85c9ad8d6614784690",
-      "issue": 1642,
-      "message": {
-        "kind": "admitted",
-        "issue": 1642,
-        "at": 1796032195132,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "b22c9030ee1c532f84d29f108abcff68bb87002a",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:26d1adc9-1c9e-4991-8b91-976175a5581e:finish:3:s6-complete": {
-      "digest": "dbfc4d991be327aa2acd4b6e0e5cec8d4cb87aafffd7b7e390147f2eff3a8c8d",
-      "issue": 1642,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1642,
-        "at": 1796032419131,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-        "phase": "review",
-        "evidence": {
-          "id": "20261130T095018183-9869b0b9",
-          "name": "Тесты для задачи #1642 (перед ревью)",
-          "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261130T095018183-9869b0b9/report.json",
-          "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-          "status": "passed",
-          "finishedAt": "2026-11-30T09:53:37.828Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
