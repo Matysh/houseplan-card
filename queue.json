@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31402,
+  "revision": 31403,
   "nextTicket": 826,
   "nextFence": 826,
   "tasks": {
@@ -6639,7 +6639,17 @@
         "demo/golden/baselines/plan-rotation-iso-180-1070.png",
         "demo/golden/baselines/plan-rotation-iso-270-1070.png",
         "demo/golden/baselines/plan-rotation-iso-90-1070.png"
-      ]
+      ],
+      "s6": {
+        "id": "20261130T065644426-8666eb0f",
+        "requestId": "s6:1640:bc31d11a4d8a40cc52b5b7e0833e10bb",
+        "runId": 46369867810,
+        "materialSha": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
+        "status": "passed",
+        "finishedAt": "2026-11-30T07:01:12.390Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46369867810",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7435,14 +7445,18 @@
     "fence": 825,
     "materialSha": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
     "expectedBase": "27c4f9a7eca7d1241a4ffc8c1d6dc5ebcd900916",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796022117772,
-    "expiresAt": 1796022424351,
+    "expiresAt": 1796025731180,
     "patchId": "d766930209b6cc89cb3ab3a5b7e205b4b5fc9e70"
   },
   "events": {
     "finish:20b66366-c992-4157-8689-17d920e39a60:finish:2:synchronized": {
       "digest": "e0953aa053566eaea941b91483b20b75dd3e2b723a429c0dd3b38c25ddc133e1",
+      "issue": 1640
+    },
+    "finish:20b66366-c992-4157-8689-17d920e39a60:finish:3:s6-complete": {
+      "digest": "2ec5aec67a596142b01492b96df91e2048cc315bb03d587f638d85f7807dd1cf",
       "issue": 1640
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
