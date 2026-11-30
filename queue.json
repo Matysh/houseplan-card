@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 31496,
-  "nextTicket": 828,
+  "revision": 31497,
+  "nextTicket": 829,
   "nextFence": 828,
   "tasks": {
     "934": {
@@ -6659,14 +6659,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1642-3d-reconnect",
-      "materialSha": "6f4b851ef06b5405c119fb1e2629b1bccd22d042",
+      "materialSha": "b22c9030ee1c532f84d29f108abcff68bb87002a",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 826,
-      "queued": false,
+      "ticket": 828,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796031611196,
-      "reviewEntry": 1,
+      "readyAt": 1796031884008,
+      "reviewEntry": 2,
       "patchId": "08bee6a56b070952198875ca216608feb049158d",
       "changedFiles": [
         "demo/helpers/plan-3d-lifecycle-native.mjs",
@@ -6676,7 +6676,6 @@
         "src/card-plan-3d.ts",
         "src/houseplan-card.ts"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -7473,7 +7472,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1642
+  ],
   "active": {
     "issue": 1641,
     "worker": "finish",
@@ -7626,6 +7627,19 @@
         "layer": "product",
         "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
         "phase": "sync"
+      }
+    },
+    "finish:26d1adc9-1c9e-4991-8b91-976175a5581e": {
+      "digest": "efae2c8c1b9b54f0f4a318ed9fcb2095dcba46bdf4f4e861f4476d92602dc9cb",
+      "issue": 1642,
+      "message": {
+        "kind": "queued",
+        "issue": 1642,
+        "at": 1796031884008,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b22c9030ee1c532f84d29f108abcff68bb87002a"
       }
     }
   },
