@@ -8,9 +8,10 @@
  * Flat rays feed it, so both views agree on WHERE light can fall.
  */
 import { sunDirOnPlan, windowLit, windowWallInfo, type SunRoom, type SunWindow } from './sun';
-import { directionalOccluders, floorMinusBodies, geometryOuterRings } from './physical-geometry';
+import { directionalOccluders, floorMinusBodies, geometryOuterRings, polyclipPathD } from './physical-geometry';
 import { intersection } from 'polyclip-ts';
-import { resolveSunAccess, type SunAccess } from './sun-access';
+import { resolveSunAccess, sunBarrierLines, type SunAccess } from './sun-access';
+import type { ZeroWallResolution } from './zero-walls';
 
 /** Lab `min(910, max(215, 408·(0.55 + 1.4·(1 − e/90)^1.6)))` in wall heights. */
 export const ISO_SUN_LENGTH = Object.freeze({ base: 408 / 218.8, min: 215 / 218.8, max: 910 / 218.8 });
@@ -56,6 +57,7 @@ export interface IsoSunLight {
   openingId: string; roomId: string; interval: number;
   a: [number, number]; b: [number, number]; normal: [number, number];
   direction: [number, number, number]; bottom: number; top: number;
+  receiverPaths: readonly string[];
 }
 
 /** A finite glass aperture illuminated by one infinitely distant sun.
@@ -64,7 +66,44 @@ export type IsoSunLightInput = Pick<IsoSunInput, 'rooms' | 'windows' | 'access' 
   | 'northDeg' | 'wallHeight' | 'wallDepthByOpening'> & {
     sillHeightByOpening: Readonly<Record<string, number>>;
     topHeightByOpening: Readonly<Record<string, number>>;
+    zeroWalls?: Pick<ZeroWallResolution, 'barriers' | 'contour'>;
   };
+
+type SolarHost = {
+  center: readonly [number, number];
+  normal: readonly [number, number];
+  tangent: readonly [number, number];
+  halfDepth: number;
+  halfLength: number;
+};
+
+/** These two-dimensional domains apply at every height. A ray between the
+ * aperture and an indoor receiver cannot pass over a bodyless wall of the
+ * same cut height as the aperture. Real masonry and furniture use GPU depth. */
+function solarReceivers(room: SunRoom, host: SolarHost, barriers: readonly number[][],
+  direction: readonly [number, number, number], top: number): string[] {
+  const { center: [x, y], normal: [nx, ny], tangent: [ux, uy], halfDepth, halfLength } = host;
+  const domains = [room.poly];
+  if (halfDepth > 0) {
+    // Keep the exterior half of a thick reveal and the whole floor under a
+    // glass door. The shader still tests the exact vertical or shaded span.
+    const left = [x - ux * halfLength, y - uy * halfLength];
+    const right = [x + ux * halfLength, y + uy * halfLength];
+    domains.push([left, right, [right[0] + nx * 2 * halfDepth, right[1] + ny * 2 * halfDepth],
+      [left[0] + nx * 2 * halfDepth, left[1] + ny * 2 * halfDepth]]);
+  }
+  const blockers = barriers.flatMap(([ax, ay, bx, by]) => {
+    const a = (ax - x) * nx + (ay - y) * ny, b = (bx - x) * nx + (by - y) * ny;
+    // A barrier behind the emitting plane cannot shadow the aperture itself.
+    if (Math.max(a, b) <= 1e-7) return [];
+    if (Math.min(a, b) >= 0) return [[[ax, ay], [bx, by]]];
+    const t = a / (a - b), intersection = [ax + (bx - ax) * t, ay + (by - ay) * t];
+    return [a < 0 ? [intersection, [bx, by]] : [[ax, ay], intersection]];
+  });
+  const shadows = blockers.length
+    ? directionalOccluders(blockers, [-direction[0], -direction[2]], top / direction[1]) : [];
+  return domains.map(domain => polyclipPathD(floorMinusBodies(domain, shadows))).filter(Boolean);
+}
 
 export function computeIsoSunLights(input: IsoSunLightInput): IsoSunLight[] {
   if (!(input.elevation > 0) || !(input.wallHeight > 0)) return [];
@@ -72,9 +111,13 @@ export function computeIsoSunLights(input: IsoSunLightInput): IsoSunLight[] {
   const elevation = Math.min(90,input.elevation)*Math.PI/180;
   const direction: [number,number,number] = [toward[0]*Math.cos(elevation),Math.sin(elevation),toward[1]*Math.cos(elevation)];
   const access = input.access ?? resolveSunAccess(input.rooms);
+  const walls = input.zeroWalls;
+  const barriers = walls ? sunBarrierLines(input.rooms, access, walls.barriers, walls.contour) : [];
+  const roomsById = new Map(input.rooms.map(room => [room.id, room]));
   return input.windows.flatMap(w => {
     const info=windowWallInfo(w,input.rooms,6,access);
-    if (!info || !windowLit(info.normal,toward,input.elevation) || !(w.length>0)) return [];
+    const room = info && roomsById.get(info.roomId);
+    if (!room || !info || !windowLit(info.normal,toward,input.elevation) || !(w.length>0)) return [];
     const normal: [number,number]=[-info.normal[0],-info.normal[1]];
     const bottom = Math.max(0, input.sillHeightByOpening[w.id] ?? 0);
     const top = Math.min(input.wallHeight, input.topHeightByOpening[w.id] ?? 0);
@@ -84,11 +127,15 @@ export function computeIsoSunLights(input: IsoSunLightInput): IsoSunLight[] {
     // Start on the outside of the host so the whole transparent-door tunnel
     // is a receiver. Actual frames, sills and jambs are shadow casters.
     const x=w.x-normal[0]*halfDepth,y=w.y-normal[1]*halfDepth;
+    const receiverPaths = solarReceivers(room, {
+      center: [x, y], normal, tangent: [ux, uy], halfDepth, halfLength: w.length / 2,
+    }, barriers, direction, top);
+    if (!receiverPaths.length) return [];
     return (w.mask??[[0,1]]).flatMap(([lo,hi],interval) => {
       if (![lo,hi].every(Number.isFinite)||lo<0||hi>1||!(hi>lo)) return [];
       const a: [number,number]=[x+ux*w.length*(lo-.5),y+uy*w.length*(lo-.5)];
       const b: [number,number]=[x+ux*w.length*(hi-.5),y+uy*w.length*(hi-.5)];
-      return [{openingId:w.id,roomId:info.roomId,interval,a,b,normal,direction,bottom,top}];
+      return [{openingId:w.id,roomId:info.roomId,interval,a,b,normal,direction,bottom,top,receiverPaths}];
     });
   });
 }

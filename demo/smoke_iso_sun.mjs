@@ -1,5 +1,8 @@
 // Live 3D sunlight uses a physical aperture and sun direction. The projected 2D wedges remain independent.
+import assert from 'node:assert/strict';
 import { launch, checkAll, finish } from './serve.mjs';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { fixtureWallKey } from './fixtures/wall-key.mjs';
 
 const { page, browser } = await launch({ width: 900, height: 900 }, 1, [], { reducedMotion: 'no-preference' });
 await page.clock.install();
@@ -163,5 +166,82 @@ const res = await page.evaluate(async () => {
   out.flatWedgesUnchanged = solar().length === 0 && (sr().querySelector('.sunlayer')?.outerHTML ?? '') === flatMarkup;
   return out;
 });
+async function paintedRoomBoundary(page, style, transparentSource = false) {
+  const left = [[.1, .2], [.325, .2], [.325, .8], [.1, .8]];
+  const right = [[.325, .2], [.725, .2], [.725, .8], [.325, .8]];
+  const walls = [
+    ['west', left[3], left[0], 24],
+    ['north', left[0], left[1], 0],
+    ['south', left[2], left[3], 0],
+    ['between', left[1], left[2], transparentSource ? 24 : 0],
+    ['upper', right[0], right[1], 0],
+    ['lower', right[2], right[3], 0],
+    ['east', right[1], right[2], 0],
+  ].map(([id, a, b, cm]) => ({ id, a, b, cm, key: fixtureWallKey(a, b) }));
+  const config = currentGraphFixture({
+    model_version: 10, markers: [], settings: { volumetric_view: false, sun_rays: true, north_deg: 0 },
+    spaces: [{
+      id: 'f1', title: 'Solar boundary', view_box: [0, 0, 1, 1], cell_cm: 5,
+      zero_wall_style: style, walls, wall_segments: walls.map(({ key, ...wall }) => wall),
+      settings: { show_borders: true, show_names: false, glow_enabled: false,
+        fill_mode: 'custom', custom_fill: { c: '#252525', a: 1 } },
+      rooms: [
+        { id: 'left', name: 'Left', poly: left, wall_ids: ['north', 'between', 'south', 'west'],
+          ...(transparentSource ? { settings: { sun_transparent: true } } : {}) },
+        { id: 'right', name: 'Right', poly: right, wall_ids: ['upper', 'east', 'lower', 'between'] },
+      ],
+      openings: [{ id: 'west-facing', type: 'window', x: transparentSource ? .325 : .1, y: .5,
+        angle: 90, length: .25, host: { kind: 'wall', id: transparentSource ? 'between' : 'west', t: .5 } }],
+    }],
+  });
+  await page.evaluate(config => window.__hpTest.setServerConfig(config), config);
+  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  const frames = [];
+  for (const on of [false, true]) {
+    await page.evaluate(async on => {
+      const c = window.__card;
+      c.hass = { ...c.hass, states: { ...c.hass.states, 'sun.sun': {
+        entity_id: 'sun.sun', state: on ? 'above_horizon' : 'below_horizon',
+        attributes: { azimuth: 270, elevation: on ? 20 : -8, rising: false },
+      } } };
+      await window.__hpTest.settled();
+    }, on);
+    await page.waitForFunction(on => {
+      const c = window.__card, frame = c._plan3dHost?.viewport.painted;
+      return !!frame && c._plan3dHost.light.frame(performance.now()).sources.some(light => light.sun && light.intensity > 0) === on;
+    }, on);
+    frames.push(await page.evaluate(transparentSource => {
+      const host = window.__card._plan3dHost;
+      const { camera } = host.viewport.painted, canvas = host.canvas;
+      const ctx = canvas.getContext('2d');
+      const floorPixel = x => {
+        // The centre mullion correctly casts a narrow shadow at y = 500.
+        const p = camera.position.clone().set(x, 0, 465).project(camera);
+        const at = [Math.round((p.x + 1) * canvas.width / 2), Math.round((1 - p.y) * canvas.height / 2)];
+        return [...ctx.getImageData(...at, 1, 1).data];
+      };
+      return { left: floorPixel(295), right: floorPixel(transparentSource ? 530 : 375),
+        aperture: host.presentation.world.lights.filter(light => light.sun)
+          .map(({ id, sun: { bottom, top } }) => ({ id, bottom, top })) };
+    }, transparentSource));
+  }
+  const [dark, sun] = frames;
+  const receiver = transparentSource ? 'right' : 'left', neighbour = transparentSource ? 'left' : 'right';
+  const changed = sun[receiver].slice(0, 3).reduce((sum, value, i) => sum + value - dark[receiver][i], 0);
+  const samples = { style, transparentSource, dark, sun };
+  assert.ok(changed > 25, 'actual floor in the host room is lit: ' + JSON.stringify(samples));
+  assert.deepEqual(sun[neighbour], dark[neighbour], 'the other room keeps its exact unlit pixel: ' + JSON.stringify(samples));
+  return samples;
+}
+
 checkAll(res);
 await finish(browser, res);
+
+for (const fixture of [['solid', false], ['dashed', false], ['solid', true]]) {
+  const proof = await launch({ width: 900, height: 900 }, 1, [], { reducedMotion: 'reduce' });
+  try {
+    console.log(JSON.stringify(await paintedRoomBoundary(proof.page, ...fixture)));
+  } finally {
+    await finish(proof.browser);
+  }
+}

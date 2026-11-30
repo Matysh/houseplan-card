@@ -129,6 +129,10 @@ const LIGHT_GLSL = `
   vec4 hpData(int index) {
     return texelFetch(uHpLights, ivec2(index % ${STRIDE}, index / ${STRIDE}), 0);
   }
+  vec2 hpMaskUv(int light, vec2 uv) {
+    vec2 tile = vec2(mod(float(light),uHpTileCount),floor(float(light)/uHpTileCount));
+    return (tile + (${PAD}.0 + uv * ${TILE - PAD * 2}.0) / ${TILE}.0) / uHpTileCount;
+  }
   float hpFalloff(float r) {
     ${falloff}
     return 0.0;
@@ -209,6 +213,12 @@ const LIGHT_GLSL = `
         float softness = max(solarSoftness, fwidth(edgeDistance)*1.25);
         visible = smoothstep(-softness,softness,edgeDistance);
         if (visible < .001) continue;
+        if (sun.z > 1.5) {
+          vec4 bounds = hpData(index);
+          vec2 uv = (probe - bounds.xy) / bounds.zw;
+          if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))
+              || texture2D(uHpMasks,hpMaskUv(i,uv)).g < .5) continue;
+        }
         delta = direction;
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
       } else {
@@ -226,8 +236,7 @@ const LIGHT_GLSL = `
         }
         vec2 uv = (samplePoint - bounds.xy) / bounds.zw;
         if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) continue;
-        vec2 tile = vec2(mod(float(i),uHpTileCount),floor(float(i)/uHpTileCount));
-        vec2 maskUv = (tile + (${PAD}.0 + uv * ${TILE - PAD * 2}.0) / ${TILE}.0) / uHpTileCount;
+        vec2 maskUv = hpMaskUv(i,uv);
         if (wall) visible = texture2D(uHpWallMasks,maskUv).a;
         else {
           vec2 mask = texture2D(uHpMasks,maskUv).rg;
@@ -426,7 +435,8 @@ export class Plan3dLightField {
       }
       values.push(...bounds[index], source.radius, source.height, pointStart,
         source.points.length, color.r, color.g, color.b, source.intensity,
-        sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? 1 : 0, source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
+        sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? (source.visible.length ? 2 : 1) : 0,
+        source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
         ...this.wallBounds[index], firstHead, heads.length, heads.length ? lowest : 0, 0,
         ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, 0, 0, 0);
     }

@@ -13010,7 +13010,7 @@ export class HouseplanCard extends LitElement {
         const rooms = this._sunRooms(space);
         this._floorCacheBuilds.isoSun++;
         this._isoSunCache = { key, openings, beams: isoRuntime.computeIsoSunLights({
-          rooms, windows, azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight,
+          rooms, windows, azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight, zeroWalls,
           sillHeightByOpening: Object.fromEntries(openings.map(o => [o.id, o.windowProfile?.glassBottom ?? 0])),
           topHeightByOpening: Object.fromEntries(openings.map(o => [o.id, o.hiddenByCut ? 0 : o.apertureTop])),
           wallDepthByOpening: Object.fromEntries(openings.map(o => [o.id, o.face.depth])),
@@ -14285,7 +14285,7 @@ export class HouseplanCard extends LitElement {
             id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,
             radius: Math.max(1,beam.top), color: '#fff0ce',
             intensity: this._sunOut ? 0 : .72,
-            visible: [],
+            visible: beam.receiverPaths,
             sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top },
           }))],
         },

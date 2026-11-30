@@ -23,11 +23,12 @@ const inside=async iso=>page.evaluate(iso=>{
  const point=(p,poly)=>{let yes=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
  const a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;};
  const beams=iso?c._isoSunCache?.beams:c._sunRaysCache?.rays;
- const geometry=beams?.some(r=>r.polys.some(poly=>point(p,poly)))??false;
+ const ctx=iso&&document.createElement('canvas').getContext('2d');
+ const inMask=path=>ctx.isPointInPath(new Path2D(path),...p,'evenodd');
+ const geometry=beams?.some(r=>iso?r.receiverPaths.some(inMask):r.polys.some(poly=>point(p,poly)))??false;
  const lights=iso&&c.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]')
    ? c._plan3dPresentation.world.lights.filter(light=>light.sun&&light.intensity>0) : null;
- const ctx=lights&&document.createElement('canvas').getContext('2d');
- const rendered=lights?lights.some(light=>light.visible.some(path=>ctx.isPointInPath(new Path2D(path),...p)))
+ const rendered=lights?lights.some(light=>light.visible.some(inMask))
    : [...c.renderRoot.querySelectorAll('.sunlayer path,.sunlayer polygon')].some(el=>el.isPointInFill?.(new DOMPoint(...p)));
  const sourceCount=lights?lights.length:c.renderRoot.querySelectorAll('.sunlayer path,.sunlayer polygon').length;
  return {geometry,rendered,sourceCount,symbol:c._openingAmt(door),p,beams:beams?.map(r=>[r.openingId,r.roomId])};

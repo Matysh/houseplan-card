@@ -391,8 +391,10 @@ part from the lower edge of the glass to the lower of the glass top and the
 wall cut. A fully cut-off pane contributes zero light.
 
 Opaque geometry in the room occludes those rays and point lights in the
-shared WebGL shadow renderer. The aperture extent and painted room mask bound
-the contribution. The flat plan keeps its existing sun wedge calculation.
+shared WebGL shadow renderer. Solar receivers are limited to the room owning
+the window and the opening's reveal. A solid zero-thickness divider inside
+that area also casts a solar shadow. The flat plan keeps its existing sun
+wedge calculation.
 
 <a id="25d-the-soft-sun-wash-649"></a>
 

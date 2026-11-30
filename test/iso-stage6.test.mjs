@@ -14,7 +14,7 @@ import {
 } from '../test-build/iso-tiles.js';
 import { computeIsoSunBeams, computeIsoSunLights, isoSunDepth } from '../test-build/iso-sun.js';
 import { packShadowAtlas } from '../test-build/plan-3d-physical-shadows.js';
-import { volumetricViewOf } from '../test-build/logic.js';
+import { pointInPolygon, volumetricViewOf } from '../test-build/logic.js';
 
 test('#649 п.4 volumetric_view: only an explicit true enables 2.5D', () => {
   assert.equal(volumetricViewOf({ volumetric_view: true }), true);
@@ -383,6 +383,28 @@ test('#1631 sunlight uses the visible vertical span and real direction of the ap
   assert.deepEqual(computeIsoSunLights({ ...base, wallHeight: 30 }).map(b => b.openingId), ['door']);
   assert.deepEqual(computeIsoSunLights({ ...base, elevation: -1 }), []);
   assert.deepEqual(computeIsoSunLights({ ...base, azimuth: 20 }), []);
+});
+
+test('#1631 room receivers include a thick reveal and respect local bodyless barriers', () => {
+  const rooms = [
+    { id: 'inside', poly: [[0, 0], [350, 0], [350, 400], [0, 400]] },
+    { id: 'neighbour', poly: [[350, 0], [600, 0], [600, 400], [350, 400]] },
+  ];
+  const windows = [{ id: 'glazing', x: 0, y: 250, angle: 90, length: 160 }];
+  const [source] = computeIsoSunLights({ rooms, windows, azimuth: 270, elevation: 20, northDeg: 0,
+    wallHeight: 140, wallDepthByOpening: { glazing: 20 }, sillHeightByOpening: { glazing: 40 },
+    topHeightByOpening: { glazing: 110 },
+    zeroWalls: { barriers: [[150, 200, 150, 310], [-25, 100, -25, 375]], contour: [] } });
+  assert.ok(source);
+  // Paths are polygon-clipping rings encoded with M/L/Z and rendered even/odd.
+  const lit = point => source.receiverPaths.some(path => [...path.matchAll(/M ([^Z]+)Z/g)]
+    .filter(([, ring]) => pointInPolygon(point, ring.trim().split(' L ').map(pair => pair.split(' ').map(Number))))
+    .length % 2 === 1);
+  assert.ok(lit([-5, 250]), 'the reveal remains a receiver');
+  assert.ok(lit([130, 250]), 'the wall outside the emitting plane cannot darken the room');
+  assert.ok(!lit([220, 250]), 'a solid zero-thickness barrier casts its shadow in the host room');
+  assert.ok(lit([220, 140]), 'the shadow does not darken points beside the barrier');
+  assert.ok(!lit([375, 250]), 'the host domain stops at the adjacent room');
 });
 
 test('#1631 shadow atlas keeps source indices without overlapping aperture tiles and cube faces', () => {
