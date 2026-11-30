@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31493,
+  "revision": 31494,
   "nextTicket": 828,
   "nextFence": 827,
   "tasks": {
@@ -6667,7 +6667,17 @@
         "docs/ISOMETRIC.md",
         "src/card-plan-3d.ts",
         "src/houseplan-card.ts"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796031839414,
+        "entry": 1,
+        "eventId": "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return:return:1642"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7458,18 +7468,7 @@
   "waiting": [
     1641
   ],
-  "active": {
-    "issue": 1642,
-    "worker": "finish",
-    "token": "826:finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:1:admit",
-    "fence": 826,
-    "materialSha": "6f4b851ef06b5405c119fb1e2629b1bccd22d042",
-    "expectedBase": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
-    "phase": "testing",
-    "admittedAt": 1796031615385,
-    "expiresAt": 1796032094226,
-    "patchId": "08bee6a56b070952198875ca216608feb049158d"
-  },
+  "active": null,
   "events": {
     "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:2:synchronized": {
       "digest": "a64546ebb1c9246c347f40ce1144a200fe4133f728277f055e3058cce41b1cd2",
@@ -7497,6 +7496,10 @@
     },
     "finish:d6f41256-54ec-4523-b497-c3f10e3fde88": {
       "digest": "60d79d2621ce66c5b3a759329cc67ee8323d9c909e10869a6909b8ef24151a03",
+      "issue": 1642
+    },
+    "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return": {
+      "digest": "27f389cc5e3c8872a8dfcf6b220e7d969a8c5c9161db8ebc2dd805a59d8224df",
       "issue": 1642
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7569,6 +7572,25 @@
         "layer": "product",
         "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
         "delivered": true
+      }
+    },
+    "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return:return:1642": {
+      "digest": "27f389cc5e3c8872a8dfcf6b220e7d969a8c5c9161db8ebc2dd805a59d8224df",
+      "issue": 1642,
+      "message": {
+        "kind": "return",
+        "issue": 1642,
+        "at": 1796031839414,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796031839414,
+          "entry": 1,
+          "eventId": "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:3:return:return:1642"
+        }
       }
     }
   },
