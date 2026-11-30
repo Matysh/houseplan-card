@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 31479,
-  "nextTicket": 827,
+  "revision": 31480,
+  "nextTicket": 828,
   "nextFence": 827,
   "tasks": {
     "934": {
@@ -6632,6 +6632,20 @@
         "sourceSha": "6a00c5d6f081c294ed48c41c07730f43515fc7fe"
       }
     },
+    "1641": {
+      "issue": 1641,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1641-toast-identity-witness",
+      "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 827,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796031667339,
+      "reviewEntry": 1
+    },
     "1642": {
       "issue": 1642,
       "track": "show",
@@ -7441,7 +7455,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1641
+  ],
   "active": {
     "issue": 1642,
     "worker": "finish",
@@ -7523,6 +7539,19 @@
         "materialSha": "6f4b851ef06b5405c119fb1e2629b1bccd22d042",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928": {
+      "digest": "afedcfd3eac6beab9d46e21c5b8572a6bae498affc545c5980c93fb19b480a47",
+      "issue": 1641,
+      "message": {
+        "kind": "queued",
+        "issue": 1641,
+        "at": 1796031667339,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611"
       }
     }
   },
