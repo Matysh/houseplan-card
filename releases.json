@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1749,
+  "revision": 1750,
   "active": "v2.0.1-beta.2-20261130",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -384753,7 +384753,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.0.1-beta.2",
         "candidate": "7c99bdd759aed6006f2fb95a2f44cea31d1009dc",
         "base": "49cef71352d216ef6121e045d877967e414442fb",
         "issues": [
@@ -396891,6 +396891,168 @@
         "selectionDigest": "1702b4c9c6401c11be6786a4f4808388d9d621d6fd7743e73b967b47bac7006a",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.0.1-beta.2",
+          "candidate": "7c99bdd759aed6006f2fb95a2f44cea31d1009dc",
+          "base": "49cef71352d216ef6121e045d877967e414442fb",
+          "issues": [
+            {
+              "number": 934,
+              "commits": [
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "181c09b4c35e986b7bbd3e3cb0a2a394354d1957",
+                "2311a320d9ec3a9489317a8ebc8ad74a3e191eed",
+                "38be59bdab5eea7ff09d0a7090136c10cc3def19",
+                "3bf2c6f9e903587cf24a26e537b557254aa8f400",
+                "67feb8c05b0f2db43c729afc994aba4cb5791d9f",
+                "7ae0e70f6b34a237fe984d8a4a67c963c3e69da2",
+                "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
+                "a894524caa231451f55dc8c52f3deb995c7602ab",
+                "b8f35e8253d0201b488d9ffc12341aef1bcffaf6",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "f6352113341bdd4fadc815693dfc6dac043ed796"
+              ]
+            },
+            {
+              "number": 1627,
+              "commits": [
+                "05e900edeaaee8ec8b1c522c38d392164e1191a1",
+                "0dc671cdcb546441006ef67988a9cdc93892a673",
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "16f2605d97ce2769354a34114d0fb0df7f537e41",
+                "1cf6038a0b3dec87e181b5cc6bf4b5c7af2e5046",
+                "2b8230b73715b885c780cc76be2ef8794860149c",
+                "2f314f1ec9593929b30e856b471094c29dd7ab93",
+                "3241a120ba6150f01f51c1354854b072cad29f89",
+                "42e3c98223cd5fe2ee498ff79817a0b5d96c8a9a",
+                "485ac59b7fb2879f3cd80c75b56fcc2993be22c3",
+                "55d88197e2c0cf52872c9023ce644ae191d47a3c",
+                "57dba6ede72c8909ffa31015fd8b96369f85c896",
+                "67c033b4b9921febb4f7c9a0ac1160c2fbb0a2bf",
+                "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
+                "8b3ee098834a029d79b1ab1aa31b4f15486d7a32",
+                "9f8d13291bff75e750fc4c5dc5a00c226dab7891",
+                "abd6b3a65d059f39093edeef20c8b9e6484eca18",
+                "b4a6c13d800c0b39b57f615a732345daabd6b462",
+                "c8b5d406f332a83675cfbee4d3ec2033b6a1514b",
+                "d10aa1a3b875190c09c72289eff458a0e59aaf66",
+                "d29317e4d054eb08caa18d715e53572dabc39d36",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "de9533e727e7caa32721f1d4c1b1909a8bab155f",
+                "e569dff7ecea09351fdf4a9b471f26d01e053e71",
+                "f466f5e46db519d666cede880cc5adc9e857e112",
+                "f672bdecbca4dae1bc5feaa5a54365671bf0450e",
+                "fbedc0d0246244594256e8e86985385aca056232"
+              ]
+            },
+            {
+              "number": 1628,
+              "commits": [
+                "84206bbce58724957c459b3ca332ac97af4d63d2"
+              ]
+            },
+            {
+              "number": 1629,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "0cc82bc36301c5d3b3a215bf1311cb674d3b082f",
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "312a1362e03a2380da0aea1672132ed40cd1ab01",
+                "41bdf55ec140f76fab7df2d0a2d92a58db080c04",
+                "67c033b4b9921febb4f7c9a0ac1160c2fbb0a2bf",
+                "6c1d5521a2a2f29a8e9b816514084e8fa8f5f13e",
+                "7ae0e70f6b34a237fe984d8a4a67c963c3e69da2",
+                "85aa792cd9fa2b571446d4705208a17ecf022cea",
+                "8e780e42bab0e19d1d020485be453ce06cf690a6",
+                "900663f5a2410d9cf42081b6d89c6f3a212f0eac",
+                "9783e0707e8cbbd048f00bf4e3d15b38a8b4a48e",
+                "c278b06742fcef66a0c9c38fcc06acedaac5be24",
+                "c5dcf56779afd0dfbe42a2ab8ba0a9578a10d1a7",
+                "c607e78a1713ca8e46251b1f3b7686b1d6aa8892",
+                "d45a918acc39e9dda66ee25c9e63b8cb74a5ddd9",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "ea19f7fa9451654fa737293257020c4876a9332b",
+                "f466f5e46db519d666cede880cc5adc9e857e112"
+              ]
+            },
+            {
+              "number": 1630,
+              "commits": [
+                "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02"
+              ]
+            },
+            {
+              "number": 1631,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "06575fe6efd3a77e0a29049b4b89fac25e68baf0",
+                "37c07a70ed7c4f5feab9ce75333c9a6bf942e0ba",
+                "48689b9f995132831d37ebdccfa8ac2e41e1ea7a",
+                "57e75db072cadefa7274ccd1276e5095baae6904",
+                "57ecae71c79a117d3654696dfc6402bf0d9422a2",
+                "87845c8159be4b1b6fa0604c1bbb7165d9dead4c",
+                "c32897e1e84603d08844f5ff61b40df6871563b8",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "dfe2b4c1b6e7854eb51b44076e18bc067da79f4a",
+                "e18e6016929a06c6f1af96cb7f48604ea68f5e0a",
+                "ffbdd97afb47aa470af6049b31f8ff8a53a5558d"
+              ]
+            },
+            {
+              "number": 1632,
+              "commits": [
+                "7074511190d8cc67705b39b3cb960dea36ba8618"
+              ]
+            },
+            {
+              "number": 1633,
+              "commits": [
+                "08d74090286e0fcd69be8d002978bfb6b889b502"
+              ]
+            },
+            {
+              "number": 1634,
+              "commits": [
+                "8528b3c2807bb468bf804a01b77ab062a50e2138",
+                "dbbd8f7c84f0caf3ba596600e9a62c798808b066"
+              ]
+            },
+            {
+              "number": 1635,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "2cc762e7067bb666382966d69126a4815f45acdc",
+                "2f314f1ec9593929b30e856b471094c29dd7ab93",
+                "57ecae71c79a117d3654696dfc6402bf0d9422a2",
+                "970ca7ea2cd499201595fcbf86c947dbf29ba24e",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "ff774478d49e32ffe43e08de18c9b5d318e45e48"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          934,
+          1627,
+          1628,
+          1629,
+          1630,
+          1631,
+          1632,
+          1633,
+          1634,
+          1635
+        ],
+        "version": "2.0.1-beta.2",
+        "body": "<!-- release: v2.0.1-beta.2 -->\n\n### Русский\n\n- Размещайте и редактируйте мансардные окна на плане. Они видны в 2D и 3D (#934).\n- Загружайте свои модели GLB в редакторе подложки. Один файл можно размещать несколько раз с разными размерами, поворотом и высотой (#1627).\n- Для каждого этажа можно задать высоту среза стен. У проёмов настраиваются размеры, мебель можно поднять над полом или поставить на опору (#1629).\n- В 3D солнце и лампы отбрасывают тени от стен, мебели и импортированных моделей (#1631).\n- Петли и сторону открывания можно менять из меню проёма. Пересекающиеся устройства и их тени отрисовываются устойчиво (#1635).\n\n### English\n\n- Place and edit skylights on the plan and see them in 2D and 3D (#934).\n- Import custom GLB models in the background editor. Reuse a file with independent dimensions, rotation, and elevation for each placement (#1627).\n- Set the wall cut for each floor, change opening sizes, and raise furniture or place it on a support (#1629).\n- In 3D, sunlight and lamps cast shadows from walls, furniture, and imported models (#1631).\n- Change hinges and opening direction from the opening menu. Overlapping devices and their shadows render consistently (#1635).\n",
+        "technical": {
+          "ru": "## v2.0.1-beta.2 — 2026-11-30\n\n- Мансардные окна в редакторе плана, на плане 2D и в 3D (#934).\n- Загрузка и размещение своих GLB-моделей в редакторе подложки (#1627).\n- Настраиваемый срез стен, размеры проёмов и высоты мебели в 3D (#1629).\n- В 3D солнечный свет и точечные лампы отбрасывают тени от геометрии плана (#1631).\n- Настройки и поворот проёмов из контекстного меню. Устойчивое перекрытие устройств и теней в 3D (#1635).",
+          "en": "## v2.0.1-beta.2 — 2026-11-30\n\n- Place and edit room skylights on the 2D and WebGL 3D plan (#934).\n- Import and place custom GLB models from the decor editor (#1627).\n- Set the wall cut, opening dimensions and furniture elevations in 3D (#1629).\n- In 3D, sunlight and point lights cast shadows from plan geometry (#1631).\n- Open and change opening settings from the context menu. Overlapping devices and shadows render consistently in 3D (#1635)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -403017,7 +403179,8 @@
     "ship-review:prepare:e1bd11bd-d3d4-4dcd-8bb8-06390471e528": "2be05fc2797ab035309939d0e41bc67b72c06184790c8473d8588baab23ce6c4",
     "ship-review:result:c835f0ea-e21a-41dc-a29f-fa7d09a35ca1": "d46cb103990d51559eec68b02b92a6194e5946d177ec03b03b405d6770884b16",
     "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:runner-report": "a72217af6756aca9baf0d5bad995fed7372fcbf68cd213680ff16b1e36067e80",
-    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:metrics": "5527606b591acceaf167450cc845670820d28388b912d6cd0c6421402ac8efe6"
+    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:metrics": "5527606b591acceaf167450cc845670820d28388b912d6cd0c6421402ac8efe6",
+    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:prepared:01cae219-ea43-44e2-91d1-79cf463d17b2": "617bc8f60a78550eb2ce8096e793a2d2a7b112b74edab87ef6fe98ddcc14484e"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
