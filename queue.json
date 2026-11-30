@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 31399,
-  "nextTicket": 825,
+  "revision": 31400,
+  "nextTicket": 826,
   "nextFence": 825,
   "tasks": {
     "934": {
@@ -6597,6 +6597,20 @@
         "status": "published",
         "sourceSha": "27c4f9a7eca7d1241a4ffc8c1d6dc5ebcd900916"
       }
+    },
+    "1640": {
+      "issue": 1640,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/beta2-stable-goldens",
+      "materialSha": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 825,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796022113100,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7384,7 +7398,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1640
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7414,6 +7430,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:20b66366-c992-4157-8689-17d920e39a60": {
+      "digest": "712ced002a2ea229a40c88d5964e959dfb1a0cc62b5b3a22a257275d986a7165",
+      "issue": 1640,
+      "message": {
+        "kind": "queued",
+        "issue": 1640,
+        "at": 1796022113100,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "6a00c5d6f081c294ed48c41c07730f43515fc7fe"
       }
     }
   },
