@@ -225,6 +225,20 @@ export const PHYSICAL_SHADOW_GLSL = `
   uniform bool uHpShadowsReady;
   vec4 hpShadowData(int i) { return texelFetch(uHpShadowData, ivec2(i % ${WIDTH}, i / ${WIDTH}),0); }
   const vec2 hpSolarFilter[32]=vec2[32](${SOLAR_FILTER});
+  float hpBilinearShadow(vec4 tile, vec2 uv, vec2 offset, vec2 slope, float depth, float bias) {
+    vec2 pixel=(uv+offset)/uHpShadowTexel-.5;
+    vec2 origin=floor(pixel), fraction=fract(pixel);
+    float result=0.0;
+    for (int y=0;y<2;y++) for (int x=0;x<2;x++) {
+      vec2 corner=vec2(float(x),float(y));
+      vec2 weights=mix(1.0-fraction,fraction,corner);
+      vec2 tap=clamp((origin+corner+.5)*uHpShadowTexel,
+        tile.xy+uHpShadowTexel*.5,tile.xy+tile.zw-uHpShadowTexel*.5);
+      float receiverDepth=depth+dot(slope,(tap-uv)/tile.zw);
+      result+=weights.x*weights.y*step(receiverDepth-bias,texture2D(uHpShadowAtlas,tap).r);
+    }
+    return result;
+  }
   float hpPhysicalVisibility(int light, vec3 position, vec3 normal, vec3 emitter, float softness) {
     if (!uHpShadowsReady) return 1.0;
     vec4 meta=hpShadowData(light); if (meta.x < 0.0) return 1.0;
@@ -250,35 +264,24 @@ export const PHYSICAL_SHADOW_GLSL = `
     slope=clamp(slope,vec2(-10.0),vec2(10.0));
     float bias=(meta.y>1.0 ? .000004 : .00002)
       +dot(abs(slope),vec2(uHpShadowTexel)/tile.zw)*.5;
+    vec2 projectedScale=.5*vec2(length(vec3(projection[0].x,projection[1].x,projection[2].x)),
+      length(vec3(projection[0].y,projection[1].y,projection[2].y)));
     float result=0.0;
     if (meta.y < 1.5) {
-      // Softness is a physical distance, independent of atlas resolution.
-      // Sharpening the aperture map must not also sharpen the light edge.
-      vec2 worldScale=.5*vec2(length(vec3(projection[0].x,projection[1].x,projection[2].x)),
-        length(vec3(projection[0].y,projection[1].y,projection[2].y)));
-      vec2 radius=max(worldScale*softness*tile.zw,vec2(uHpShadowTexel));
+      // Preserve the same world-space penumbra independently of atlas size.
+      vec2 radius=max(projectedScale*softness*tile.zw,vec2(uHpShadowTexel));
       for (int sampleIndex=0;sampleIndex<32;sampleIndex++) {
-        vec2 pixel=(uv+hpSolarFilter[sampleIndex]*radius)/uHpShadowTexel-.5;
-        vec2 origin=floor(pixel), fraction=fract(pixel);
-        for (int y=0;y<2;y++) for (int x=0;x<2;x++) {
-          vec2 offset=vec2(float(x),float(y));
-          vec2 weights=mix(1.0-fraction,fraction,offset);
-          vec2 tap=clamp((origin+offset+.5)*uHpShadowTexel,
-            tile.xy+uHpShadowTexel*.5,tile.xy+tile.zw-uHpShadowTexel*.5);
-          float depth=q.z+dot(slope,(tap-uv)/tile.zw);
-          result+=weights.x*weights.y*step(depth-bias,texture2D(uHpShadowAtlas,tap).r);
-        }
+        result+=hpBilinearShadow(tile,uv,hpSolarFilter[sampleIndex]*radius,slope,q.z,bias);
       }
       return result/32.0;
     }
-    for (int y=-1;y<=1;y++) for (int x=-1;x<=1;x++) {
-      vec2 tap=clamp(uv+vec2(float(x),float(y))*uHpShadowTexel,
-        tile.xy+uHpShadowTexel*.5,tile.xy+tile.zw-uHpShadowTexel*.5);
-      tap=(floor(tap/uHpShadowTexel)+.5)*uHpShadowTexel;
-      float stored=texture2D(uHpShadowAtlas,tap).r;
-      float depth=q.z+dot(slope,(tap-uv)/tile.zw);
-      result+=step(depth-bias,stored);
+    // Point faces are perspective projections. A two-unit world penumbra
+    // projects more narrowly with distance. Bilinear comparisons also blend
+    // adjacent depths on small cube faces instead of stepping per atlas texel.
+    vec2 radius=max(projectedScale*(2.0/clip.w)*tile.zw,vec2(uHpShadowTexel));
+    for (int y=-1;y<=1;y+=2) for (int x=-1;x<=1;x+=2) {
+      result+=hpBilinearShadow(tile,uv,vec2(float(x),float(y))*radius*.5,slope,q.z,bias);
     }
-    return result/9.0;
+    return result*.25;
   }
 `;
