@@ -1,6 +1,6 @@
 {
   "decimals": 9,
-  "boxKinds": ["rect", "ellipse", "furniture", "image"],
+  "boxKinds": ["rect", "ellipse", "furniture", "image", "model3d"],
   "configInput": {
     "spaces": [
       {
@@ -132,6 +132,24 @@
             "flip_h": true,
             "flip_v": false,
             "future": {"numeric": 0.1234567896}
+          },
+          {
+            "id": "model",
+            "kind": "model3d",
+            "asset_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "x": 0.5000000004,
+            "y": 0.5000000006,
+            "w": 0.2000000004,
+            "h": 0.3000000006,
+            "angle": 45.1234567896,
+            "flip_h": true,
+            "flip_v": false,
+            "future": {
+              "numeric": 0.1234567896
+            },
+            "name": "Sample model",
+            "height_cm": 175.3500000004,
+            "elevation_cm": 25.3500000004
           }
         ],
         "room_drafts": [
@@ -354,6 +372,24 @@
             "flip_h": true,
             "flip_v": false,
             "future": {"numeric": 0.1234567896}
+          },
+          {
+            "id": "model",
+            "kind": "model3d",
+            "asset_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "x": 0.5,
+            "y": 0.5,
+            "w": 0.2,
+            "h": 0.3,
+            "angle": 45.12345679,
+            "flip_h": true,
+            "flip_v": false,
+            "future": {
+              "numeric": 0.1234567896
+            },
+            "name": "Sample model",
+            "height_cm": 175.3500000004,
+            "elevation_cm": 25.3500000004
           }
         ],
         "room_drafts": [

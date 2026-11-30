@@ -297,31 +297,6 @@ export const editorDialogsStyles = unsafeCSS(css`
       vector-effect: non-scaling-stroke;
       pointer-events: none;
     }
-    .candlist {
-      max-height: 160px;
-      overflow-y: auto;
-      border-top: 1px solid var(--hp-line);
-      /* A scrollable box is a flex item that HAPPILY collapses: inside the
-         dialog body (a flex column) this list rendered its rows into a 1px
-         sliver — the DOM had 26 candidates and the user saw nothing. In the
-         binding dropdown it sits inside .droppanel (block context) and never
-         showed the bug. Field report, 2026-07-30. */
-      flex: 0 0 auto;
-      min-height: 2.6em;
-    }
-    .opening-entity-candidate {
-      width: 100%;
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      text-align: left;
-    }
-    .opening-entity-candidate.sel {
-      background: var(--hp-accent);
-      color: var(--text-primary-color, #fff);
-    }
-    .opening-entity-empty { cursor: default; }
     .opening-leaf-list-section { margin-top:24px; border-top:1px solid var(--divider-color); padding-top:20px; }
     .opening-leaf-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
     .opening-leaf-list { display:grid; gap:10px; }

@@ -40,7 +40,7 @@ test('frontend and backend share the scalar+lattice fixture contract (#291)', ()
   assert.equal(Object.is(layout['rl:poly'].x, -0), false, 'negative zero becomes positive');
 });
 
-test('decor box catalog canonicalizes every box kind and preserves image metadata (#431)', () => {
+test('decor box catalog canonicalizes every box kind and preserves asset metadata (#431, #1627)', () => {
   assert.deepEqual(DECOR_BOX_KINDS, fixture.boxKinds);
 
   const inputBoxes = fixture.configInput.spaces[0].decor
@@ -67,6 +67,12 @@ test('decor box catalog canonicalizes every box kind and preserves image metadat
   const actualImage = outputById.get('image');
   for (const field of ['asset_id', 'opacity', 'flip_h', 'flip_v', 'future']) {
     assert.deepEqual(actualImage[field], inputImage[field], `image.${field} is preserved`);
+  }
+
+  const inputModel = inputBoxes.find(item => item.kind === 'model3d');
+  const actualModel = outputById.get('model');
+  for (const field of ['asset_id', 'name', 'height_cm', 'elevation_cm', 'flip_h', 'flip_v', 'future']) {
+    assert.deepEqual(actualModel[field], inputModel[field], 'model.' + field + ' is preserved');
   }
 
   const futureBox = {

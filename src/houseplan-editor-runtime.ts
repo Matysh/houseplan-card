@@ -365,7 +365,7 @@ import { isImageBox, type DecorShape, type DecorStyle } from './editors/decor/ty
 import {
   DECOR_ASSETS_API_VERSION, type DecorAsset,
 } from './decor-assets';
-import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-models';
+import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-model-editor';
 import { DecorImageEditor } from './decor-image-editor';
 import {
   boxAnchors, clamp01, decorCmToUnits, decorStylePatch, decorUnitsToCm, mergeSnapGeometry,
