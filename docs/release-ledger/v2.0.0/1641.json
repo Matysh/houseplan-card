@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1641,
+  "baseStable": "v2.0.0",
+  "category": "infra",
+  "rationale": "Restores the existing test-only data-id contract for skylight warnings; the visible messages and behavior are unchanged.",
+  "summary": {
+    "ru": "Восстановлены тестовые идентификаторы предупреждений редактора мансардных окон.",
+    "en": "Restore test identifiers for skylight editor warnings."
+  }
+}

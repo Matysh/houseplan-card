@@ -30,7 +30,7 @@ export interface RoofWindowHost {
   _svgPoint(event: MouseEvent): number[];
   _geometrySnapshot(): SpaceGeometryState | null;
   _recordGeometry(label: string, before: SpaceGeometryState | null): void;
-  _saveConfigDebounced(): void; _showToast(text: string): void;
+  _saveConfigDebounced(): void; _showToast(text: string, id?: I18nKey): void;
   _t(key: I18nKey): string;
   _activateMarkupTool(tool: MarkupTool): void; requestUpdate(): void;
 }
@@ -183,13 +183,13 @@ export class RoofWindowRuntime {
       return false;
     }
     if (this.items.length >= MAX_WINDOWS) {
-      this.host._showToast(this.host._t('roof.limit'));
+      this.host._showToast(this.host._t('roof.limit'), 'roof.limit');
       return true;
     }
     const window = this.defaultAt(this.host._svgPoint(event));
     const owner = this.owner(window);
     if (!owner?.id) {
-      this.host._showToast(this.host._t('roof.fit'));
+      this.host._showToast(this.host._t('roof.fit'), 'roof.fit');
       return true;
     }
     const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -323,7 +323,7 @@ export class RoofWindowRuntime {
     if (!cancel && drag?.moved) {
       const owner = this.owner(drag.next);
       if (owner?.id) this.replace(drag.window, { ...drag.next, room_id: owner.id });
-      else this.host._showToast(this.host._t('roof.fit'));
+      else this.host._showToast(this.host._t('roof.fit'), 'roof.fit');
     }
     this.changed();
   }

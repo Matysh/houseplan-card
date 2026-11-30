@@ -56,6 +56,7 @@ try {
   await card.locator('[data-group-item="skylight"]').click();
   await panel.waitFor();
   await clickPlan(170, 170);
+  await card.locator('[data-hp="toast"][data-id="roof.fit"]').waitFor({ timeout: 5000 });
   assert.equal(await state(), undefined, 'a footprint crossing masonry is refused');
   await clickPlan(500, 500);
   await writesIdle();

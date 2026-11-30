@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preserve stable test identifiers for skylight placement and drag warnings (#1641).
+
 ## v2.0.1-beta.2 — 2026-11-30
 
 - Place and edit room skylights on the 2D and WebGL 3D plan (#934).
