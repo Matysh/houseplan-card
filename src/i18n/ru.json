@@ -1215,6 +1215,7 @@
   "decor.workstation_unmount": "Снять со стола",
   "decor.image": "Изображение",
   "decor.image_title": "Свои изображения",
+  "decor.model_placement_hint": "Клик — разместить. Перетаскивание — двигать план. Esc — отменить.",
   "decor.image_upload": "Загрузить изображение",
   "decor.image_replace": "Заменить изображение",
   "decor.image_uploading": "Загрузка…",

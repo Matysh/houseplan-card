@@ -1061,7 +1061,7 @@ export class Plan3dWorld {
     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
     const previousModels = this.labModels.shadowKey;
     this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
-      input.modelAssets, input.modelAssetRevision);
+      input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
     if (this.labModels.shadowKey !== previousModels) {
       const glass: typeof this.modelGlass = [];
       this.labModels.group.traverseVisible(object => {

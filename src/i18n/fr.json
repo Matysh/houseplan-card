@@ -1215,6 +1215,7 @@
   "decor.workstation_unmount": "Retirer du bureau",
   "decor.image": "Image",
   "decor.image_title": "Images personnalisées",
+  "decor.model_placement_hint": "Cliquez pour placer. Faites glisser pour déplacer le plan. Échap pour annuler.",
   "decor.image_upload": "Importer une image",
   "decor.image_replace": "Remplacer l’image",
   "decor.image_uploading": "Importation…",

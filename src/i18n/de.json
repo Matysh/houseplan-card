@@ -1215,6 +1215,7 @@
   "decor.workstation_unmount": "Vom Schreibtisch nehmen",
   "decor.image": "Bild",
   "decor.image_title": "Eigene Bilder",
+  "decor.model_placement_hint": "Klicken zum Platzieren. Ziehen zum Verschieben des Plans. Esc zum Abbrechen.",
   "decor.image_upload": "Bild hochladen",
   "decor.image_replace": "Bild ersetzen",
   "decor.image_uploading": "Wird hochgeladen…",

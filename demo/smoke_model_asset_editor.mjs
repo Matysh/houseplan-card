@@ -112,6 +112,7 @@ try {
   await field(catalog, 'height').fill('91.5');
   await catalog.locator('[data-model-action="place"]').click();
   await catalog.waitFor({ state: 'hidden' });
+  await page.getByText('Click to place. Drag to pan the plan. Press Esc to cancel.', { exact: true }).waitFor();
   await panWithModelArmed();
   await placeAt([[.44,.39],[.28,.55],[.63,.64]]);
   const first = await saved();
@@ -143,16 +144,37 @@ try {
   near(b.w * second.cmPerNorm, 154);
   near(b.height_cm, 102);
 
+  await page.evaluate(() => {
+    const c = window.__card;
+    c.hass = { ...c.hass, config: { ...c.hass.config, unit_system: { ...c.hass.config?.unit_system, length: 'mi' } } };
+  });
   await painted(b.id).dblclick({ force: true });
   await settings.waitFor();
+  await settings.getByText('in', { exact: true }).first().waitFor();
+  near(Number(await field(settings, 'length').inputValue()), 154 / 2.54);
+  const save = settings.locator('[data-model-action="save"]');
+  await field(settings, 'height').fill('0.001');
+  await save.click();
+  await settings.getByRole('alert').waitFor();
+  assert.deepEqual((await saved()).placements, second.placements, 'invalid input never reaches the server');
+  await field(settings, 'length').fill('65');
+  await field(settings, 'width').fill('33');
+  await field(settings, 'height').fill('40');
   await field(settings, 'rotation').fill('31');
-  await field(settings, 'elevation').fill('41');
-  await settings.locator('[data-model-action="save"]').click();
+  await field(settings, 'elevation').fill('16');
+  await save.click();
   await settings.waitFor({ state: 'hidden' });
   await settle();
   const final = await saved();
   assert.deepEqual(final.placements[0], a);
-  assert.deepEqual(final.placements[1], { ...b, angle: 31, elevation_cm: 41 });
+  const changed = final.placements[1];
+  near(changed.w * final.cmPerNorm, 65 * 2.54);
+  near(changed.h * final.cmPerNorm, 33 * 2.54);
+  near(changed.x + changed.w / 2, b.x + b.w / 2);
+  near(changed.y + changed.h / 2, b.y + b.h / 2);
+  near(changed.height_cm, 40 * 2.54);
+  near(changed.elevation_cm, 16 * 2.54);
+  assert.equal(changed.angle, 31);
   assert.deepEqual(await page.evaluate(() => window.__modelTransport.upload), [
     { method: 'POST', name: row.name, same: true },
   ]);
@@ -188,7 +210,7 @@ try {
   assert.deepEqual(restored.placements, final.placements);
   assert.equal(restored.models.length, 2);
   assert.equal(restored.models[1].meshes, 1);
-  near(restored.models[1].position[1], 41 * restored.scale);
+  near(restored.models[1].position[1], changed.elevation_cm * restored.scale);
   near(restored.models[1].rotation, -31 * Math.PI / 180);
   assert.equal(await reportPageErrors(), false);
   console.log('#1627 GLB upload, signed 2D preview, reuse, saved transforms and fresh native 3D mount passed');

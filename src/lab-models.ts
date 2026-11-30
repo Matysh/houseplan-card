@@ -6,13 +6,16 @@ import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
-import {GRID_PITCH, NORM_W} from './canvas-constants';
+import {CANVAS_LIMIT, GRID_PITCH} from './canvas-constants';
 import {ensureSettingsDialogStyles} from './editors/settings-styles';
 import {dialogPresence} from './dialog-presence';
 
 import { captureWriteAuthority } from './config-write-context';
 import { langOf } from './i18n';
 import type { DecorModel3d } from './editors/decor/types';
+import { cmPerNorm, patchDecorProperties } from './editors/properties/transforms';
+import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, sceneHeightContains,
+  sceneHeightInput, sceneHeightText, type SceneHeightBounds } from './editors/scene-height-input';
 import { loadModelAsset, loadModelThumbnail, ownModelAsset, modelSize, modelStatus, readModelAssets, rememberModelAsset, MAX_MODEL_BYTES,
   type LoadedModelAsset, type ModelAssetRow } from './model-assets';
 
@@ -289,6 +292,9 @@ const strings = (host: any) => {
   return (key: Label) => dictionary[keys.indexOf(key)];
 };
 
+type ModelMeasure = 'length' | 'width' | 'height' | 'elevation';
+type MeasureInputs = Partial<Record<ModelMeasure, string>>;
+
 interface EditorState {
   authority: object;
   open: boolean;
@@ -305,7 +311,8 @@ interface EditorState {
   total: number;
   count: number;
   size: { w: number; d: number; h: number };
-  dialog?: { space: string; draft: DecorModel3d };
+  sizeInputs: MeasureInputs;
+  dialog?: { space: string; draft: DecorModel3d; inputs: MeasureInputs };
 }
 const editors = new WeakMap<object, EditorState>();
 function editor(host: any): EditorState {
@@ -314,7 +321,7 @@ function editor(host: any): EditorState {
   if (!state || state.authority !== authority) {
     state?.observer?.disconnect();
     state = { authority, open: false, busy: false, selected: '', assets: [], art: new Map(), visible: new Map(), previewQueue: new Map(), previewing: new Set(),
-      error: '', total: 0, count: 0, size: { w: 0, d: 0, h: 0 } };
+      error: '', total: 0, count: 0, size: { w: 0, d: 0, h: 0 }, sizeInputs: {} };
     editors.set(host, state);
   }
   return state;
@@ -323,11 +330,12 @@ function select(state: EditorState, row: ModelAssetRow) {
   const [w, h, d] = modelSize(row);
   state.selected = row.asset_id;
   state.size = { w: w * 100, h: h * 100, d: d * 100 };
+  state.sizeInputs = {};
 }
 export function openLabModelProperties(runtime: any, shape: DecorModel3d) {
   const host = runtime.host;
   const state = editor(host);
-  state.dialog = { space: host._space, draft: { ...shape } };
+  state.dialog = { space: host._space, draft: { ...shape }, inputs: {} };
   state.error = '';
   ensureSettingsDialogStyles(host);
   host.requestUpdate();
@@ -406,8 +414,9 @@ export function renderLabModels(runtime: any) {
     state.visible.clear();
     state.previewQueue.clear();
   }
-  const dialog = state.dialog?.space === host._space && host._canEdit && host._mode === 'decor'
-    ? state.dialog?.draft : undefined;
+  const active = state.dialog?.space === host._space && host._canEdit && host._mode === 'decor'
+    ? state.dialog : undefined;
+  const dialog = active?.draft;
   const close = () => {
     state.open = false;
     state.observer?.disconnect();
@@ -416,12 +425,24 @@ export function renderLabModels(runtime: any) {
     host.requestUpdate();
   };
   const closeProperties = () => { state.dialog = undefined; host.requestUpdate(); };
-  const input = (name: Label, value: number, change: (n: number) => void, min = .001, help?: Label) =>
+  const imperial = Boolean(host._imperial), unit = imperial ? 'in' : 'cm';
+  const cellCm = host._cellCm, factor = cmPerNorm(cellCm);
+  const planBounds: SceneHeightBounds = [.1, CANVAS_LIMIT * cellCm];
+  const display = (value: number) => sceneHeightText(Number(value.toFixed(2)), imperial);
+  const measure = (inputs: MeasureInputs, name: ModelMeasure, value: number, bounds: SceneHeightBounds) => {
+    const raw = inputs[name];
+    if (raw === undefined) return sceneHeightContains(value, bounds) ? value : undefined;
+    const parsed = sceneHeightInput(raw, imperial, bounds);
+    return parsed.ok ? parsed.value : undefined;
+  };
+  const input = (inputs: MeasureInputs, name: ModelMeasure, value: number, bounds: SceneHeightBounds, help?: Label) =>
     html`<div class="hpf-field"><label class="hpf-label">${label(name)}${help ?
       html`<hp-help .text=${label(help)}></hp-help>` : nothing}</label><div class="colorrow">
-      <input class="hpf-input namein" data-model-field=${name} type="number" min=${min} step="any"
-        .value=${Number.isFinite(value) ? Number(value.toFixed(2)).toString() : ''}
-        @input=${(event: Event) => { change((event.target as HTMLInputElement).valueAsNumber); host.requestUpdate(); }}/><span>cm</span>
+      <input class="hpf-input namein" data-model-field=${name} type="number"
+        min=${sceneHeightText(bounds[0], imperial)} max=${sceneHeightText(bounds[1], imperial)} step="any"
+        .value=${inputs[name] ?? display(value)}
+        @input=${(event: Event) => { inputs[name] = (event.target as HTMLInputElement).value; host.requestUpdate(); }}/>
+      <span>${unit}</span>
     </div></div>`;
   const used = (row: ModelAssetRow) => row.used_by?.length ?? 0;
   const upload = async (event: Event, replace: boolean) => {
@@ -481,27 +502,40 @@ export function renderLabModels(runtime: any) {
       if (live()) host.requestUpdate();
     }
   };
-  const factor = host._cellCm / host._gridPitch, valid = (values: number[]) => values.every(n => Number.isFinite(n) && n > 0);
+  const placementSize = {
+    w: measure(state.sizeInputs, 'length', state.size.w, planBounds),
+    d: measure(state.sizeInputs, 'width', state.size.d, planBounds),
+    h: measure(state.sizeInputs, 'height', state.size.h, FURNITURE_HEIGHT_BOUNDS),
+  };
   const save = () => {
-    if (!dialog || !host._curSpaceCfg || !host._canEdit) return;
-    if (!valid([dialog.w, dialog.h, dialog.height_cm]) || !Number.isFinite(dialog.elevation_cm)
-        || dialog.elevation_cm < 0 || !Number.isFinite(dialog.height_cm + dialog.elevation_cm)
-        || !Number.isFinite(dialog.angle ?? 0)) {
+    if (!active || !dialog || !host._curSpaceCfg || !host._canEdit) return;
+    const w = measure(active.inputs, 'length', dialog.w * factor, planBounds);
+    const h = measure(active.inputs, 'width', dialog.h * factor, planBounds);
+    const height = measure(active.inputs, 'height', dialog.height_cm, FURNITURE_HEIGHT_BOUNDS);
+    const elevation = measure(active.inputs, 'elevation', dialog.elevation_cm, FURNITURE_ELEVATION_BOUNDS);
+    const angle = dialog.angle ?? 0;
+    const wide = w === undefined || active.inputs.length === undefined
+      ? dialog : patchDecorProperties(dialog, 'w', w, cellCm);
+    const sized = !wide || h === undefined || active.inputs.width === undefined
+      ? wide : patchDecorProperties(wide, 'h', h, cellCm);
+    if (w === undefined || h === undefined || height === undefined || elevation === undefined
+        || !sized || sized.kind !== 'model3d' || !sceneHeightContains(angle, [-360, 360])) {
       state.error = label('invalidNumber');
       host.requestUpdate();
       return;
     }
+    const changed = { ...sized, height_cm: height, elevation_cm: elevation };
     const before = runtime._geometrySnapshot();
-    host._curSpaceCfg.decor = host._decorList.map((shape: DecorModel3d) => shape.id === dialog.id ? dialog : shape);
+    host._curSpaceCfg.decor = host._decorList.map((shape: DecorModel3d) => shape.id === dialog.id ? changed : shape);
     closeProperties();
     runtime._recordGeometry(label('changed'), before);
     runtime._saveConfig();
   };
   const place = async () => {
     const row = state.assets.find(asset => asset.asset_id === state.selected);
-    if (!row || !host._canEdit || !valid([state.size.w, state.size.d, state.size.h])) return;
+    const { w, d, h } = placementSize;
+    if (!row || !host._canEdit || w === undefined || d === undefined || h === undefined) return;
     const live = captureWriteAuthority(host), space = host._space;
-    const { w, d, h } = state.size;
     state.busy = true;
     host.requestUpdate();
     try {
@@ -541,7 +575,7 @@ export function renderLabModels(runtime: any) {
                 ${ref(element => observePreview(host, state, row, element))}
                 style="display:block;flex:0 0 96px;object-fit:contain;background:var(--secondary-background-color,#f5f5f5)"/>
               <span style="display:grid;gap:4px"><strong>${row.name}</strong>
-              <small>${[w, d, h].map(v => (v * 100).toFixed(0)).join(' × ')} cm ·
+              <small>${[w, d, h].map(v => display(v * 100)).join(' × ')} ${unit} ·
                 ${row.model.triangles} ${label('triangles')} ${used(row) ? `· ${used(row)} ${label('placements')}` : ''}</small></span></button>
             <button class="btn ghost" aria-label=${label('remove')} data-hp-tooltip=${label(used(row) ? 'inUse' : 'remove')}
               ?disabled=${!!used(row)} @click=${() => remove(row)}><ha-icon icon="mdi:delete-outline"></ha-icon></button>
@@ -549,28 +583,28 @@ export function renderLabModels(runtime: any) {
         })}</div>
         ${state.selected ? html`<div class="hpf-section-title">${label('dimensions')}</div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
-            ${input('length', state.size.w, value => state.size.w = value)}
-            ${input('width', state.size.d, value => state.size.d = value)}
-            ${input('height', state.size.h, value => state.size.h = value)}
+            ${input(state.sizeInputs, 'length', state.size.w, planBounds)}
+            ${input(state.sizeInputs, 'width', state.size.d, planBounds)}
+            ${input(state.sizeInputs, 'height', state.size.h, FURNITURE_HEIGHT_BOUNDS)}
           </div>
-          ${[state.size.w, state.size.d, state.size.h].some(v => v < 1 || v > 1000) ?
+          ${Object.values(placementSize).some(v => v !== undefined && (v < 1 || v > 1000)) ?
             html`<p class="habindingbanner">${label('units')}</p>` : nothing}` : nothing}
       </div><div class="row" slot="footer"><button class="btn ghost" @click=${close}>${label('close')}</button>
-        <span class="spacer"></span><button class="btn on" ?disabled=${!state.selected || state.busy || !valid(Object.values(state.size))}
+        <span class="spacer"></span><button class="btn on" ?disabled=${!state.selected || state.busy || Object.values(placementSize).some(v => v === undefined)}
           data-model-action="place" @click=${place}><ha-icon icon="mdi:cursor-default-click-outline"></ha-icon>${label('place')}</button></div>
     </hp-dialog>` : nothing)}
-    ${dialogPresence(dialog ? html`<hp-dialog form-shell settings-layout compact wide class="ui-dialog" data-model-dialog="properties" .hass=${host._presentation}
+    ${dialogPresence(dialog && active ? html`<hp-dialog form-shell settings-layout compact wide class="ui-dialog" data-model-dialog="properties" .hass=${host._presentation}
       .title=${dialog.name} icon="mdi:cube-outline" @hp-close=${closeProperties}>
       <div class="body hpf-form" style="padding:20px;display:grid;gap:16px">
         <div class="hpf-section-title">${label('properties')}</div>
-        ${input('length', dialog.w * NORM_W * factor, value => dialog.w = value / factor / NORM_W)}
-        ${input('width', dialog.h * host._decorH * factor, value => dialog.h = value / factor / host._decorH)}
+        ${input(active.inputs, 'length', dialog.w * factor, planBounds)}
+        ${input(active.inputs, 'width', dialog.h * factor, planBounds)}
         <div class="hpf-field"><label>${label('rotation')}</label><div class="colorrow">
           <input class="hpf-input" data-model-field="rotation" type="number" min="-360" max="360" .value=${String(dialog.angle ?? 0)}
             @input=${(event: Event) => dialog.angle = (event.target as HTMLInputElement).valueAsNumber}/><span>°</span></div></div>
         <div class="hpf-section-title">3D</div>
-        ${input('height', dialog.height_cm, value => dialog.height_cm = value, .001, 'heightHelp')}
-        ${input('elevation', dialog.elevation_cm, value => dialog.elevation_cm = value, 0, 'elevationHelp')}
+        ${input(active.inputs, 'height', dialog.height_cm, FURNITURE_HEIGHT_BOUNDS, 'heightHelp')}
+        ${input(active.inputs, 'elevation', dialog.elevation_cm, FURNITURE_ELEVATION_BOUNDS, 'elevationHelp')}
         ${modelStatus(host, dialog.id) === 'over-budget' ? html`<p class="rhint">${label('budget')}</p>` : nothing}
         ${['missing', 'decode-error'].includes(modelStatus(host, dialog.id) ?? '') ?
           html`<p class="rhint">${label('missing')}</p>${uploadControl(true)}` : nothing}
@@ -590,8 +624,8 @@ export class LabModelWorld {
   get shadowKey(){return this.key;}
   constructor(_changed?: () => void, private litMaterial?: (params: MeshBasicMaterialParameters) => MeshBasicMaterial) {}
   present(shapes: readonly DecorModel3d[], width: number, depth: number, cellCm: number,
-    assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision = 0) {
-    const key = JSON.stringify([revision, shapes, width, depth, cellCm]);
+    assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision = 0, contrastInk?: string) {
+    const key = JSON.stringify([revision, shapes, width, depth, cellCm, contrastInk]);
     if (key === this.key) return;
     const sources = new Set(shapes.flatMap(shape => {
       const asset = assets.get(shape.asset_id);
@@ -616,7 +650,14 @@ export class LabModelWorld {
         const materials = Array.isArray(source) ? source : [source];
         const lit = materials.some(material => !(material instanceof MeshBasicMaterial));
         object.geometry = object.geometry.clone();
-        if (lit) {
+        const vertexColor = object.geometry.getAttribute('color');
+        const contrastVertexAlpha = contrastInk !== undefined && vertexColor?.itemSize === 4;
+        if (contrastVertexAlpha) {
+          const rgba = new Float32BufferAttribute(new Float32Array(vertexColor.count * 4).fill(1), 4);
+          for (let i = 0; i < vertexColor.count; i++) rgba.setW(i, vertexColor.getW(i));
+          object.geometry.setAttribute('color', rgba);
+        }
+        if (lit && contrastInk === undefined) {
           if (!object.geometry.hasAttribute('normal')) object.geometry.computeVertexNormals();
           const normals = object.geometry.getAttribute('normal');
           const previous = object.geometry.getAttribute('color');
@@ -631,7 +672,7 @@ export class LabModelWorld {
           }
           object.geometry.setAttribute('color', new Float32BufferAttribute(colors, channels));
         }
-        const display = materials.map(material => this.displayMaterial(material));
+        const display = materials.map(material => this.displayMaterial(material, contrastInk, contrastVertexAlpha));
         object.material = Array.isArray(source) ? display : display[0];
         // GLTFLoader marks only BLEND as transparent. OPAQUE and MASK remain
         // shadow casters and the latter keeps its texture/vertex alpha cutoff.
@@ -641,7 +682,23 @@ export class LabModelWorld {
     }
   }
 
-  private displayMaterial(source: ModelMaterial): MeshBasicMaterial {
+  private displayMaterial(source: ModelMaterial, contrastInk?: string, vertexAlpha = false): MeshBasicMaterial {
+    if (contrastInk !== undefined) {
+      const material = new MeshBasicMaterial({
+        color: contrastInk, map: source.map, alphaMap: source.alphaMap, vertexColors: vertexAlpha,
+        transparent: source.transparent, opacity: source.opacity, alphaTest: source.alphaTest,
+        side: source.side, depthWrite: source.depthWrite, toneMapped: false,
+      });
+      material.forceSinglePass = source.forceSinglePass;
+      if (source.map) {
+        material.onBeforeCompile = shader => {
+          shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
+            'diffuseColor.a *= texture2D(map, vMapUv).a;');
+        };
+        material.customProgramCacheKey = () => 'houseplan-model-contrast';
+      }
+      return material;
+    }
     if (source instanceof MeshBasicMaterial) {
       // GLTFLoader uses MeshBasicMaterial for KHR_materials_unlit. Keep its
       // vertex channels and alpha untouched and bypass the scene light shader.

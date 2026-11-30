@@ -552,10 +552,10 @@ try {
       const wall = [[[-90, -2], [90, -2], [90, 2], [-90, 2]]];
       const assetMap = new Map([[row.asset_id, model]]);
       const camera = new T.OrthographicCamera(-85, 85, 85, -85, 1, 380);
-      const frame = (includeModel, walls) => {
+      const frame = (includeModel, walls, contrastColors, modelAssetRevision) => {
         plan.present({ ...input, physical: { ...input.physical, floor: [], walls, wallHeight: 58 },
           lights: [], display, furniture: [], decorWidth: 100, decorHeight: 100,
-          modelShapes: includeModel ? [shape] : [], modelAssets: assetMap });
+          modelShapes: includeModel ? [shape] : [], modelAssets: assetMap, contrastColors, modelAssetRevision });
         lit.present({ scene: plan.scene, camera }, true);
       };
       const choosePoints = () => {
@@ -582,10 +582,21 @@ try {
           const composited = sample(points);
           const mesh = plan.transparency.mesh;
           const source = plan.labModels.group.children[0].getObjectByProperty('isMesh', true);
-          views.push({ bare, masonry, composited, partitioned: !!mesh && source.layers.mask === 0,
+          const facts = { bare, masonry, composited, partitioned: !!mesh && source.layers.mask === 0,
             shader: mesh?.material.includes(source.material), texture: source.material.map?.channel,
             vertexAlpha: mesh?.geometry.getAttribute('color')?.itemSize,
-            shadowExcluded: source.userData.hpLightTransparent === true });
+            shadowExcluded: source.userData.hpLightTransparent === true };
+          const contrast = { paper: '#131313', ink: '#007bee' };
+          frame(true, [], contrast);
+          const inkBlend = sample(points);
+          const authored = scene.getObjectByProperty('isMesh', true).material;
+          authored.transparent = false;
+          authored.alphaTest = (bare[0][3] + bare[1][3]) / 510;
+          frame(true, [], contrast, 1);
+          const inkMask = sample(points);
+          authored.transparent = true;
+          authored.alphaTest = 0;
+          views.push({ ...facts, inkBlend, inkMask });
         }
         return views;
       } finally {
@@ -780,6 +791,14 @@ try {
     const [red, amber] = view.bare;
     assert.ok(amber[1] - red[1] > 65 && amber[3] - red[3] > 20,
       'both decoded texels and the vertex alpha gradient reach the canvas: ' + JSON.stringify(view));
+    for (let i = 0; i < view.inkBlend.length; i++) {
+      const pixel = view.inkBlend[i];
+      assert.ok(pixel[2] > pixel[1] + 70 && pixel[1] > pixel[0] + 70 && Math.abs(pixel[3] - view.bare[i][3]) <= 2,
+        'contrast replaces texture and vertex RGB while retaining both alpha channels: ' + JSON.stringify(view));
+    }
+    assert.deepEqual(view.inkMask[0], [0, 0, 0, 0], 'contrast preserves the authored cutout');
+    assert.ok(view.inkMask[1][2] > view.inkMask[1][1] + 70 && view.inkMask[1][3] > 120,
+      'contrast paints the surviving cutout with the line color');
     for (let side = 0; side < 2; side++) {
       const [model, wall, mixed] = [view.bare[side], view.masonry[side], view.composited[side]];
       const near = side !== angle;

@@ -252,7 +252,7 @@ export class DecorImageEditor<Snapshot> {
 
   public renderImagePalette(): TemplateResult {
     const armed = this.host._decorImagePalette;
-    if (armed?.modelPlacement) return html`<div style="padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap"><strong>${armed!.name}</strong><p style="margin:0;font-size:12px;color:var(--secondary-text-color)">Клик — разместить. Перетаскивание — двигать план. Esc — отменить.</p></div>`;
+    if (armed?.modelPlacement) return html`<div style="padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap"><strong>${armed!.name}</strong><p style="margin:0;font-size:12px;color:var(--secondary-text-color)">${this.host._t('decor.model_placement_hint')}</p></div>`;
     return html`<div class="furnpalette imagepalette" role="dialog"
       aria-label=${this.host._t('decor.image_title')}
       @pointerdown=${(event: Event) => event.stopPropagation()}>
