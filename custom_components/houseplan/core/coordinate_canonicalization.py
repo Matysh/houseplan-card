@@ -14,7 +14,7 @@ COORDINATE_DECIMALS = 9
 COORDINATE_FACTOR = 10**COORDINATE_DECIMALS
 LATTICE_GRID_N = 240
 LATTICE_NOISE_STEPS = 1e-4
-DECOR_BOX_KINDS = ("rect", "ellipse", "furniture", "image")
+DECOR_BOX_KINDS = ("rect", "ellipse", "furniture", "image", "model3d")
 
 
 def canonicalize_number(value: Any) -> Any:

@@ -430,7 +430,7 @@ import {
 } from './iso-floor-shadows';
 import { displayVersion } from './card-version';
 import { ConfigFingerprintPass } from './config-fingerprint-pass';
-const CARD_VERSION = '2.0.1-beta.1';
+const CARD_VERSION = '2.0.1-beta.2';
 const TOAST_DURATION_MS = 3500;
 const EDITOR_RETRY_ASSET = '__HOUSEPLAN_EDITOR_RETRY_ASSET__';
 const PDF_RETRY_ASSET = '__HOUSEPLAN_PDF_RETRY_ASSET__';

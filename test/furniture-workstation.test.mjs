@@ -16,16 +16,18 @@ const towerCenter = shape => {
   return [shape.x+shape.w/2+dx*Math.cos(a),shape.y+shape.h/2+dx*Math.sin(a)];
 };
 
-test('#1451 workstation context command records decoration history without becoming a physical geometry writer',async()=>{
+test('Detaching a legacy workstation from the context menu records decoration history only',async()=>{
   globalThis.window ??= {customCards:[]};
   const {HouseplanEditorRuntime}=await import('../test-build/houseplan-editor-runtime.js');
+  const [legacyDesk, legacyComputer] = structuredClone([desk, computer]);
+  const legacy = toggleWorkstation([legacyDesk, legacyComputer], legacyDesk, legacyComputer);
   const space={id:'workstation-floor',rooms:[{id:'room',poly:[[0,0],[1,0],[1,1],[0,1]],
     wall_ids:['top','right','bottom','left']}],
     wall_segments:[{id:'top',a:[0,0],b:[1,0],cm:15},{id:'right',a:[1,0],b:[1,1],cm:15},
       {id:'bottom',a:[1,1],b:[0,1],cm:15},{id:'left',a:[0,1],b:[0,0],cm:15}],
     walls:[],partitions:[],wall_columns:[],open_spans:[],
     openings:[{id:'door',host:{kind:'wall',id:'top'},type:'door',x:.5,y:0,length:.1,angle:0}],
-    decor:structuredClone([desk,computer])};
+    decor:legacy};
   const config={model_version:11,spaces:[space],markers:[],settings:{}};
   const history=new CommandStack(), physicalHistory=new PhysicalWriteHistory();
   let saves=0;
@@ -48,24 +50,23 @@ test('#1451 workstation context command records decoration history without becom
     return null;
   };
   const original=runtime._geometrySnapshot();
-  for(const mounted of [true,false]){
-    const model=runtime._renderDecorSecondary(),action=findAction(model.content);
-    assert.equal(typeof action,'function','the real context menu exposes mount/detach');
-    action();
-    const command=history.peekUndo();
-    assert.notDeepEqual(command.before.decor,command.after.decor,'a genuine decoration transaction was recorded');
-    assert.equal(physicalHistoryChanged(command.before,command.after),false);
-    for(const key of ['plan_graph','rooms','openings','walls','wall_segments','open_spans','partitions','wall_columns'])
-      assert.deepEqual(command.after[key],command.before[key],key+' is not rewritten by mounting');
-    assert.equal(physicalHistory.capture(command.before).size,0,'no physical write batch owns the decoration command');
-    assert.equal(space.decor[0].workstation,mounted?'mounted':undefined);
-  }
-  assert.equal(history.size,2);assert.equal(saves,2);
-  assert.deepEqual(history.commands()[0].before,original,'Undo retains the exact complete original canonical record');
-  const detached=runtime._geometrySnapshot();
-  assert.equal(physicalHistoryChanged(original,detached),false,'the complete mount/detach sequence leaves physical geometry unchanged');
-  for(const [index,item] of detached.decor.entries())for(const key of ['x','y','w','h'])
-    near(item[key],original.decor[index][key]);
+  const model = runtime._renderDecorSecondary(), action = findAction(model.content);
+  assert.equal(typeof action, 'function', 'the legacy pair can be detached from the real context menu');
+  action();
+  const command = history.peekUndo();
+  assert.notDeepEqual(command.before.decor, command.after.decor, 'a genuine decoration transaction was recorded');
+  assert.equal(physicalHistoryChanged(command.before, command.after), false);
+  for (const key of ['plan_graph','rooms','openings','walls','wall_segments','open_spans','partitions','wall_columns'])
+    assert.deepEqual(command.after[key], command.before[key], key + ' is not rewritten by detaching');
+  assert.equal(physicalHistory.capture(command.before).size, 0, 'no physical write batch owns the decoration command');
+  assert.ok(space.decor.every(shape => shape.workstation === undefined));
+  assert.equal(findAction(runtime._renderDecorSecondary().content), null, 'new legacy pairs cannot be created from the menu');
+  assert.equal(history.size, 1); assert.equal(saves, 1);
+  assert.deepEqual(history.commands()[0].before, original, 'Undo retains the exact mounted record');
+  const detached = runtime._geometrySnapshot(), priorUnlinked = [desk, computer];
+  assert.equal(physicalHistoryChanged(original, detached), false, 'detaching leaves physical geometry unchanged');
+  for (const [index, item] of detached.decor.entries()) for (const key of ['x', 'y', 'w', 'h'])
+    near(item[key], priorUnlinked[index][key]);
   const damaged=structuredClone(original);damaged.wall_segments[0].b[0]+=.01;
   assert.equal(physicalHistoryChanged(original,damaged),true,'the comparator still rejects an actual wall edit');
 });

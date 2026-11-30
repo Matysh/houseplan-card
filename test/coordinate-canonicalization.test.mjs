@@ -40,20 +40,23 @@ test('frontend and backend share the scalar+lattice fixture contract (#291)', ()
   assert.equal(Object.is(layout['rl:poly'].x, -0), false, 'negative zero becomes positive');
 });
 
-test('decor box catalog canonicalizes every box kind and preserves image metadata (#431)', () => {
+test('decor box catalog canonicalizes every box kind and preserves asset metadata (#431, #1627)', () => {
   assert.deepEqual(DECOR_BOX_KINDS, fixture.boxKinds);
 
-  const inputBoxes = fixture.configInput.spaces[0].decor
-    .filter((item) => fixture.boxKinds.includes(item.kind));
+  const configInput = structuredClone(fixture.configInput);
+  configInput.spaces[0].decor.push(fixture.modelBox.input);
+  const inputBoxes = configInput.spaces[0].decor.filter((item) => fixture.boxKinds.includes(item.kind));
   assert.deepEqual(
     inputBoxes.map((item) => item.kind).sort(),
     [...fixture.boxKinds].sort(),
     'the shared fixture covers the exact runtime box catalog',
   );
 
-  const output = canonicalizeConfigGeometry(fixture.configInput);
+  const output = canonicalizeConfigGeometry(configInput);
   const outputById = new Map(output.spaces[0].decor.map((item) => [item.id, item]));
   const expectedById = new Map(fixture.configExpected.spaces[0].decor.map((item) => [item.id, item]));
+  const { input: inputModel, canonicalScalars } = fixture.modelBox;
+  expectedById.set(inputModel.id, { ...inputModel, ...canonicalScalars });
   for (const input of inputBoxes) {
     const actual = outputById.get(input.id);
     const expected = expectedById.get(input.id);
@@ -68,6 +71,9 @@ test('decor box catalog canonicalizes every box kind and preserves image metadat
   for (const field of ['asset_id', 'opacity', 'flip_h', 'flip_v', 'future']) {
     assert.deepEqual(actualImage[field], inputImage[field], `image.${field} is preserved`);
   }
+
+  assert.deepEqual(outputById.get(inputModel.id), expectedById.get(inputModel.id),
+    'model asset metadata and vertical dimensions survive coordinate canonicalization');
 
   const futureBox = {
     id: 'future', kind: 'future-box', x: 0.1000000004, y: 0.2000000006,

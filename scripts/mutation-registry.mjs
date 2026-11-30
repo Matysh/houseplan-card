@@ -9945,8 +9945,8 @@ const MUTANT_DEFINITIONS = [
       + 'catalog instead of accepting image floating-point tails from older clients (#431 AC4)',
     patches: [{
       file: "custom_components/houseplan/core/coordinate_canonicalization.py",
-      find: 'DECOR_BOX_KINDS = ("rect", "ellipse", "furniture", "image")',
-      replace: 'DECOR_BOX_KINDS = ("rect", "ellipse", "furniture")',
+      find: 'DECOR_BOX_KINDS = ("rect", "ellipse", "furniture", "image", "model3d")',
+      replace: 'DECOR_BOX_KINDS = ("rect", "ellipse", "furniture", "model3d")',
     }],
   },
   {

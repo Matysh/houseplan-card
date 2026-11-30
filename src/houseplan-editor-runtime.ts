@@ -365,7 +365,7 @@ import { isImageBox, type DecorShape, type DecorStyle } from './editors/decor/ty
 import {
   DECOR_ASSETS_API_VERSION, type DecorAsset,
 } from './decor-assets';
-import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-models';
+import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-model-editor';
 import { DecorImageEditor } from './decor-image-editor';
 import {
   boxAnchors, clamp01, decorCmToUnits, decorStylePatch, decorUnitsToCm, mergeSnapGeometry,
@@ -402,7 +402,7 @@ import {
   rewriteMarkerRoomReferences,
 } from './room-reference-transaction';
 
-const CARD_VERSION = '2.0.1-beta.1';
+const CARD_VERSION = '2.0.1-beta.2';
 
 // #474: the editor imports the furniture artwork statically and hands it to
 // the page runtime the moment this chunk evaluates — before the loader's

@@ -12,7 +12,7 @@ globalThis.window ??= { customCards: [] };
 globalThis.window.customCards ??= [];
 globalThis.window.setTimeout ??= globalThis.setTimeout;
 const { HouseplanEditorRuntime } = await import('../test-build/houseplan-editor-runtime.js');
-const event = (x = 0, y = 0, type = 'pointermove', pointerId = 1) => ({ clientX: x, clientY: y, pointerId, type, preventDefault() { }, stopPropagation() { } });
+const event = (x = 0, y = 0, type = 'pointermove', pointerId = 1, button = 0) => ({ button, clientX: x, clientY: y, pointerId, type, preventDefault() { }, stopPropagation() { } });
 const fixture = (partition = false) => {
     const opening = { id: 'o', type: 'window', x: .4, y: .1, angle: 0, length: .05,
         ...(partition ? { x: .42, y: .3, length: .08, host: { kind: 'partition', id: 'p', t: .4 } } : {}) };
@@ -86,6 +86,8 @@ test('#1097 cancel retires queued moves, stale pointer and late up cannot write'
 });
 test('#1097 <=3px is a tap; replaced source or epoch cannot receive a held draft', () => {
     const { runtime, host, opening, commits } = fixture(), before = structuredClone(opening);
+    runtime._opPointerDown(event(400, 100, 'pointerdown', 1, 2), opening);
+    assert.equal(host._opDrag, undefined, 'secondary button leaves the opening available for its context menu');
     runtime._opPointerDown(event(400, 100, 'pointerdown'), opening);
     runtime._opPointerMove(event(402, 101), opening);
     flushHouseplanPointerMove(host, 'opening');
