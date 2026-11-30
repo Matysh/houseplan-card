@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.0.1-beta.2 — 2026-11-30
 
 - Place and edit room skylights on the 2D and WebGL 3D plan (#934).
 - Import and place custom GLB models from the decor editor (#1627).
