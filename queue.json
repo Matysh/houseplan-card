@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 31354,
-  "nextTicket": 824,
+  "revision": 31355,
+  "nextTicket": 825,
   "nextFence": 824,
   "tasks": {
     "934": {
@@ -6574,6 +6574,20 @@
         "status": "published",
         "sourceSha": "c06be2429bd02fb23d76595c05692838ee492cae"
       }
+    },
+    "1639": {
+      "issue": 1639,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/beta2-legacy-tv-test",
+      "materialSha": "27c4f9a7eca7d1241a4ffc8c1d6dc5ebcd900916",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 824,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796021013996,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7361,7 +7375,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1639
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7391,6 +7407,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:8109ed79-e2c3-47e2-a1ef-2f9e3efbcdac": {
+      "digest": "baa7df89e05d6936e51ae7b74adcd9818fcd924d4ac6f36fc0914a329424b70d",
+      "issue": 1639,
+      "message": {
+        "kind": "queued",
+        "issue": 1639,
+        "at": 1796021013996,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "27c4f9a7eca7d1241a4ffc8c1d6dc5ebcd900916"
       }
     }
   },
