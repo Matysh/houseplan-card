@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31531,
+  "revision": 31532,
   "nextTicket": 829,
   "nextFence": 829,
   "tasks": {
@@ -6673,7 +6673,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1642-3d-reconnect",
-      "materialSha": "b22c9030ee1c532f84d29f108abcff68bb87002a",
+      "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 828,
@@ -6681,7 +6681,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796031884008,
       "reviewEntry": 2,
-      "patchId": "08bee6a56b070952198875ca216608feb049158d",
+      "patchId": "72328f96d23dec709e9897efc636992e80931b8b",
       "changedFiles": [
         "demo/helpers/plan-3d-lifecycle-native.mjs",
         "demo/helpers/plan-3d-resume-fixture.mjs",
@@ -7492,11 +7492,12 @@
     "worker": "finish",
     "token": "828:finish:26d1adc9-1c9e-4991-8b91-976175a5581e:finish:1:admit",
     "fence": 828,
-    "materialSha": "b22c9030ee1c532f84d29f108abcff68bb87002a",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
+    "expectedBase": "63d0e575226a299a97d3ebdca89b86aa825cd611",
+    "phase": "testing",
     "admittedAt": 1796032195132,
-    "expiresAt": 1796032495132
+    "expiresAt": 1796032510959,
+    "patchId": "72328f96d23dec709e9897efc636992e80931b8b"
   },
   "events": {
     "finish:c6da152d-c04d-4ccf-a55e-db15a414dbc0:finish:2:synchronized": {
@@ -7533,6 +7534,10 @@
     },
     "github:46393596041:1:completions:notice:3e3a823b9e91c0ea8907de1ccd9d5ce5135c1e262c6b9c1d02da21d803705c87": {
       "digest": "f49b5845c82546d01e0be4cd4766bc39efb6103b229e22afea72ac0fc35a9bc0",
+      "issue": 1642
+    },
+    "finish:26d1adc9-1c9e-4991-8b91-976175a5581e:finish:2:synchronized": {
+      "digest": "c60be59bd2777ac259194c19dc0abf4f78a865278ca08e047e3a7ade493636ba",
       "issue": 1642
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
