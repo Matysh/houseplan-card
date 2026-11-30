@@ -53,15 +53,21 @@ def test_decor_box_catalog_matches_shared_contract() -> None:
     fixture = _fixture()
     assert list(DECOR_BOX_KINDS) == fixture["boxKinds"]
 
-    input_decor = fixture["configInput"]["spaces"][0]["decor"]
+    config_input = copy.deepcopy(fixture["configInput"])
+    input_decor = config_input["spaces"][0]["decor"]
+    model_box = fixture["modelBox"]
+    input_model = model_box["input"]
+    input_decor.append(input_model)
     input_boxes = [item for item in input_decor if item["kind"] in DECOR_BOX_KINDS]
     assert sorted(item["kind"] for item in input_boxes) == sorted(fixture["boxKinds"])
 
-    result = canonicalize_config_geometry(fixture["configInput"])
+    result = canonicalize_config_geometry(config_input)
     output_by_id = {item["id"]: item for item in result["spaces"][0]["decor"]}
     expected_by_id = {
         item["id"]: item for item in fixture["configExpected"]["spaces"][0]["decor"]
     }
+    expected_by_id[input_model["id"]] = {**input_model, **model_box["canonicalScalars"]}
+    assert output_by_id[input_model["id"]] == expected_by_id[input_model["id"]]
     for source in input_boxes:
         actual = output_by_id[source["id"]]
         expected = expected_by_id[source["id"]]
