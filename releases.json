@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1737,
+  "revision": 1738,
   "active": "v2.0.1-beta.2-20261130",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -384391,14 +384391,14 @@
       "kind": "beta",
       "branch": "release/2.0.1-beta.2",
       "sourceSha": "b4a6c13d800c0b39b57f615a732345daabd6b462",
-      "sha": "b4a6c13d800c0b39b57f615a732345daabd6b462",
+      "sha": "2ab8797c83e9c44e0c05eeb5fbeaeed80974b72e",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
-        "tag": "v2.0.1-beta.2",
-        "candidate": "b4a6c13d800c0b39b57f615a732345daabd6b462",
+        "tag": null,
+        "candidate": "2ab8797c83e9c44e0c05eeb5fbeaeed80974b72e",
         "base": "49cef71352d216ef6121e045d877967e414442fb",
         "issues": [
           {
@@ -384551,7 +384551,14 @@
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
-      "portToDev": [],
+      "portToDev": [
+        {
+          "from": "b4a6c13d800c0b39b57f615a732345daabd6b462",
+          "to": "2ab8797c83e9c44e0c05eeb5fbeaeed80974b72e",
+          "syncMode": "merge",
+          "status": "pending"
+        }
+      ],
       "diagnostics": []
     }
   },
@@ -390666,7 +390673,8 @@
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:5c325101-fbb2-47b1-a215-feabdb6184ed": "4b4d5b75ac1093b2862c50eec656d5a35e2da0f0f649977bc6e24703507379e2",
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:09317294-64fe-4055-9295-c495ee24a4c6": "06d27fac90a831253e99a2494fe8d8f88191e944254fd5350752293c9f831d1b",
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:91b7d9a7-e27e-413a-8e79-ec2be1ba2636": "68aef9d4fd6799124f336292fe38e7b35a02831d1393d913236cfe931ea77c0c",
-    "create:v2-0-1-beta-2:b4a6c13d800c0b39b57f615a732345daabd6b462": "883b92e80f5d1e1c12cfb40f467c17d58da558330270ec9be1692c8d91f592fc"
+    "create:v2-0-1-beta-2:b4a6c13d800c0b39b57f615a732345daabd6b462": "883b92e80f5d1e1c12cfb40f467c17d58da558330270ec9be1692c8d91f592fc",
+    "fix:v2-0-1-beta-2:2ab8797c83e9c44e0c05eeb5fbeaeed80974b72e": "939d779ec0aa25e51a540af53c27eb1385347622da5d0fe1cf77ff1b59b3aca9"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
