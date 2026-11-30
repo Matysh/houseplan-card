@@ -260,7 +260,9 @@ try {
         openingSurfaces: projectIsoOpeningStructure(window, undefined, true)
           .map(surface => ({ ...surface, id: window.id })) };
       const sun = { points: [[-24, 5], [24, 5]], height: 50, radius: 160, color: '#ffe9b4', intensity: .62,
-        visible: ['M -24 5 L 24 5 L 68 100 L 20 100 Z'],
+        // The receiver covers the room and the reveal. The aperture and
+        // depth pass still produce the diagonal beam and its soft edge.
+        visible: ['M -65 -5 L 95 -5 L 95 115 L -65 115 Z'],
         sun: { inward: [0, 1], direction: [-44, 50, -95], bottom: 19, top: 50 } };
       const render = p => new Promise(resolve => {
         painted = resolve;
