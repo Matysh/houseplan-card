@@ -830,8 +830,10 @@ export class HouseplanCard extends LitElement {
     frameScope: () => this._plan3dFrameScope(),
     continuityToken: () => this._continuity.token,
     needsPaintProof: () => !this._continuity.hasCompleteFrame || this._continuity.state !== 'steady',
-    recoverySceneReady: () => this._loadOk && this._continuityDataReady
-      && this._model.length > 0 && this._continuityStageValid()
+    // A layout-only refresh can settle the generic continuity flag while
+    // the authoritative reconnect pair is still in flight.
+    recoverySceneReady: () => this._loadOk && this.planHost.environment.connected
+      && !this._loading && this._continuityDataReady && this._model.length > 0 && this._continuityStageValid()
       && !this._floorPreparation?.pending && !this._floorPreparation?.failed && !this._floorPassive
       && (!this._usesScreenCamera || !this._screenReferencePending),
     recoveryAssetsReady: () => this._continuityAssetsReady(),

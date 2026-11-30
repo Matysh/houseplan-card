@@ -416,16 +416,21 @@ try {
     const audit = window.__tabResume;
     audit.connection.connected = false;
     audit.connection.dispatchEvent(new Event('disconnected'));
-    audit.gate.reads = new Promise(resolve => { audit.gate.release = resolve; });
+    audit.gate.config = new Promise(resolve => { audit.gate.release = resolve; });
     audit.connection.connected = true;
     audit.connection.dispatchEvent(new Event('ready'));
   });
   await wait(() => window.__tabResume.calls.filter(type => type === 'houseplan/layout/get').length >= 2);
-  await page.evaluate(() => window.__tabResume.releaseOpeningGpu());
+  await page.evaluate(async () => {
+    const audit = window.__tabResume;
+    // An independent layout update may finish before the reconnect pair.
+    await audit.card()._reloadLayoutOnly();
+    audit.releaseOpeningGpu();
+  });
   await wait(() => window.__tabResume.card()._spatial.hasCurrentPaint());
   assert.equal(await stage.evaluate(element =>
     element.inert && getComputedStyle(element.querySelector('.zoomwrap')).visibility === 'hidden'), true,
-  'a discarded document must wait for the reconnect read even when its pending GPU frame completes first');
+  'a discarded document must wait for the reconnect pair after both a layout-only refresh and a GPU copy');
   await page.evaluate(() => window.__tabResume.gate.release());
   await complete();
   assert.equal(await stage.getAttribute('data-hp-3d-recovery-entering'), null);
