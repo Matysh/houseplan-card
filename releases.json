@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1765,
+  "revision": 1766,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -397450,6 +397450,11 @@
             1631,
             1635
           ]
+        },
+        "retire-beta": {
+          "status": "completed",
+          "branch": "release/2.0.1-beta.1",
+          "sha": "ab089321e2b9c335e26491a16460f00e69da4225"
         }
       }
     }
@@ -403612,7 +403617,8 @@
     "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:completion:d2e7d20f-a7e9-4023-b312-7820ac7aef78": "77359e49d9daf325267ec696aa5284b03cc134128cab5c5dd82f6c78ae376bab",
     "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:completion:53060012-0198-40f7-ab2d-fd1885fce6a6": "bb595d0edda25cb2d39908456e2b57a5d2dd6a0e5fb7979060afd5a1fb22b5b1",
     "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:completion:fb72984c-dea8-479d-b610-8509ce5efc69": "ead52bfb5d2051d21e163777abeb2ab4e2c494155d5ba046c0fe9205d22d206c",
-    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:completion:6d66b2b6-b51d-4bfb-8ab4-3e05ee129a49": "def3a7ae9484763eca257957cd4826754d2be37d0a94821c8acbc2595edd88ad"
+    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:completion:6d66b2b6-b51d-4bfb-8ab4-3e05ee129a49": "def3a7ae9484763eca257957cd4826754d2be37d0a94821c8acbc2595edd88ad",
+    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:completion:53b67691-ef00-434e-9888-46b97bf42dae": "78b7d9257fa1012f36fb5cf70976a3bc444f0952896cebbf9894c0c9bd4eef95"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
