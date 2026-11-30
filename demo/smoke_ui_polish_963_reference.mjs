@@ -133,7 +133,13 @@ try{
    const addedKeys=mode==='decor'?['properties-decor-front','properties-decor-back']:[];
    const added=actual.actions.filter(a=>addedKeys.includes(a.key));
    const semantic=actions=>actions.map(({text,disabled})=>({text,disabled}));
-   out[prefix+'_action_semantics']=JSON.stringify(semantic(approved.actions))===JSON.stringify(semantic(actual.actions.filter(a=>!addedKeys.includes(a.key))));
+   if(scene==='window'||scene==='door'){
+    // The current opening properties expose the full dialog alongside the
+    // original Delete action. Keep the immutable reference for its state.
+    expected.actions.unshift({key:'properties-opening-settings',text:'Настройки проёма',disabled:false});
+    out[prefix+'_opening_settings_action']=actual.actions[0]?.key==='properties-opening-settings';
+   }
+   out[prefix+'_action_semantics']=JSON.stringify(semantic(expected.actions))===JSON.stringify(semantic(actual.actions.filter(a=>!addedKeys.includes(a.key))));
    out[prefix+'_action_paint']=actual.actions.filter(a=>!addedKeys.includes(a.key)).every(a=>kitAction(a,colors));
    if(mode==='decor')out[prefix+'_order_action_paint']=JSON.stringify(added.map(a=>a.key))===JSON.stringify(addedKeys)
      &&added.every(a=>kitAction(a,colors));

@@ -5,8 +5,6 @@ page.setDefaultTimeout(10000);
 const mount = page.locator('button[data-action="tv-mount"]:visible');
 const undo = page.locator('button[data-action="geometry-undo"]:visible');
 const redo = page.locator('button[data-action="geometry-redo"]:visible');
-const television = '[data-hp-furniture-volume][data-id="tv"]';
-const tvStand = television + ' [data-furniture-part="stand-base"] path[fill="#f7fbfc"]';
 const furniture = '.stage.mode-decor .decorlayer path.dfurniturehit[data-id="cabinet"][data-symbol="cabinet_tv"]:visible';
 
 async function savedDecor() {
@@ -18,19 +16,19 @@ async function savedDecor() {
 }
 
 async function viewStand() {
-  await page.waitForFunction(selector=>{
-    const c=window.__card;
-    return c.renderRoot.querySelector(selector) || (c.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]')
-      && c._plan3dHost?.world.furniture.children.some(mesh=>mesh.name==='furniture:tv:stand-base'
-        && mesh.geometry.getAttribute('position').count>0));
-  },tvStand);
-  const native=await page.evaluate(()=>{
-    const host=window.__card._plan3dHost;
-    const camera=host?.viewport.painted?.camera;
-    if(!camera)return null;
-    const all=host.world.furniture.children;
-    const stand=all.find(mesh=>mesh.name==='furniture:tv:stand-base'&&mesh.geometry.getAttribute('position').count>0);
-    if(!stand)return null;
+  await page.waitForFunction(() => {
+    const card = window.__card;
+    return card.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]')
+      && card._plan3dHost?.viewport.painted?.camera
+      && card._plan3dHost.world.furniture.children.some(mesh => mesh.name === 'furniture:tv:stand-base'
+        && mesh.geometry.getAttribute('position').count > 0);
+  });
+  return page.evaluate(() => {
+    const host = window.__card._plan3dHost;
+    const camera = host.viewport.painted.camera;
+    const all = host.world.furniture.children;
+    const stand = all.find(mesh => mesh.name === 'furniture:tv:stand-base'
+      && mesh.geometry.getAttribute('position').count > 0);
     const geometry=stand.geometry;
     geometry.computeBoundingBox();
     const p=geometry.boundingBox.getCenter(camera.position.clone()).project(camera);
@@ -41,13 +39,8 @@ async function viewStand() {
       const box=mesh.geometry.boundingBox;return [box.min.y,box.max.y].filter(Number.isFinite);
     });
     const tvBottom=Math.min(...heights(all.filter(mesh=>mesh.name==='furniture:tv:stand-base')));
-    return {x:box.left+(1+p.x)*box.width/2,y:box.top+(1-p.y)*box.height/2,native:true,
+    return {x:box.left+(1+p.x)*box.width/2,y:box.top+(1-p.y)*box.height/2,
       tvBottom,cabinetTop:Math.max(...heights(cabinet))};
-  });
-  if(native)return native;
-  return page.locator(tvStand).first().evaluate(path => {
-    const point = path.getPointAtLength(0).matrixTransform(path.getCTM());
-    return { x:point.x, y:point.y };
   });
 }
 
@@ -58,6 +51,8 @@ async function selectCabinet() {
     return { x:center.x, y:center.y };
   });
   await page.mouse.click(point.x, point.y);
+  await page.evaluate(() => window.__hpTest.settled());
+  check('cabinet selection owns the context actions', await page.evaluate(() => window.__card._decorSel), 'cabinet');
 }
 
 try {
@@ -75,25 +70,22 @@ try {
   const floor = await viewStand();
   await page.evaluate(() => window.__hpTest.setMode('decor'));
   await selectCabinet();
-  check('cabinet context offers the mount command', (await mount.textContent()).trim(), 'Place on TV cabinet');
-  await mount.click();
-  check('mount writes the selected cabinet ID to backend', (await savedDecor())[0].tv_cabinet_id, 'cabinet');
-  await undo.click();
-  check('undo restores the free television', !Object.hasOwn((await savedDecor())[0], 'tv_cabinet_id'));
-  await redo.click();
-  check('redo restores the link', (await savedDecor())[0].tv_cabinet_id, 'cabinet');
+  check('a free cabinet offers no new legacy TV link', await mount.count(), 0);
 
-  await page.evaluate(() => window.__hpTest.setMode('view'));
+  // A restored plan may still contain the legacy binding. Load that storage
+  // shape through the real config facade and exercise its remaining controls.
+  await page.evaluate(async () => {
+    await window.__hpTest.setServerConfig(cfg => {
+      const floor = cfg.spaces.find(space => space.id === 'f1');
+      floor.decor.find(shape => shape.id === 'tv').tv_cabinet_id = 'cabinet';
+    });
+    await window.__hpTest.setMode('view');
+  });
+  check('the stored plan retains the legacy cabinet ID', (await savedDecor())[0].tv_cabinet_id, 'cabinet');
   const raised = await viewStand();
   check('mounted stand is projected above its former position', raised.y < floor.y - 5);
-  if(raised.native)check('the native stand starts at the top of the cabinet',
-    Number.isFinite(raised.cabinetTop)&&Math.abs(raised.tvBottom-raised.cabinetTop)<.05);
-  else check('the cabinet paints before its raised TV even though the TV is stored first', await page.evaluate(() => {
-    const root = window.__card.renderRoot;
-    const cabinet = root.querySelector('[data-hp-furniture-volume][data-id="cabinet"]');
-    const tv = root.querySelector('[data-hp-furniture-volume][data-id="tv"]');
-    return !!(cabinet?.compareDocumentPosition(tv) & Node.DOCUMENT_POSITION_FOLLOWING);
-  }));
+  check('the WebGL stand starts at the top of the cabinet',
+    Number.isFinite(raised.cabinetTop) && Math.abs(raised.tvBottom - raised.cabinetTop) < .05);
   await page.evaluate(() => window.__hpTest.setMode('decor'));
   await selectCabinet();
   const originalX = (await savedDecor())[1].x;
@@ -105,7 +97,7 @@ try {
 
   await page.evaluate(() => window.__hpTest.setMode('view'));
   const translated = await viewStand();
-  check('the raised TV follows the cabinet in 2.5D', translated.x > raised.x);
+  check('the raised TV follows the cabinet in WebGL 3D', translated.x > raised.x);
   await page.evaluate(() => window.__hpTest.setMode('decor'));
   await selectCabinet();
   check('linked cabinet offers the remove command', (await mount.textContent()).trim(), 'Remove from TV cabinet');

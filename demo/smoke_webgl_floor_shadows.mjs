@@ -29,25 +29,44 @@ try {
     return h?.world.light.uniforms.uHpLightCount.value === 1 && h.viewport.painted === h.viewport.frame;
   });
   await settled();
-  const measure = () => page.evaluate(() => {
+  const measure = () => page.evaluate(async () => {
     const host = window.__goldenCard._plan3dHost;
     const { canvas } = host, { camera } = host.viewport.painted;
-    const ctx = canvas.getContext('2d');
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    // Wall faces can cover the floor in this camera. Hide only their visible
+    // meshes during readback. The independent physical depth atlas still casts
+    // the door, jamb and wall shadows onto the floor receiver.
+    const foreground = [...host.world.structure.children.slice(1), host.world.openings];
+    const previous = foreground.map(object => object.visible);
+    const shadowAtlas = host.world.light.shadows.uniforms.uHpShadowAtlas.value;
+    if (!shadowAtlas) throw Error('missing physical depth atlas for the doorway');
+    let pixels;
+    try {
+      foreground.forEach(object => { object.visible = false; });
+      host.draw();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (host.world.light.shadows.uniforms.uHpShadowAtlas.value !== shadowAtlas)
+        throw Error('floor readback replaced the physical depth atlas');
+      pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    } finally {
+      foreground.forEach((object, index) => { object.visible = previous[index]; });
+      host.draw();
+    }
     const warm = (x, y) => {
       const at = (y * canvas.width + x) * 4;
       return pixels[at] - pixels[at + 2];
     };
     // The edge runs from the lamp at (600, 540) through the upper jamb
     // of the receiving face of a 25 cm wall centred on x=500. Sample a
-    // stretch of that floor edge through the camera which painted it.
+    // stretch where the ray from the 250 cm emitter clears the lintel.
+    // Farther from the jamb the ray strikes the lintel, giving a second edge
+    // across the probe. That intersection is not a straight jamb contour.
     const jambX = 500 - 25 / (2 * 5) * 1000 / 240, jambY = 465;
     const projectEdge = x => {
       const y = 540 + (x - 600) * (jambY - 540) / (jambX - 600);
       const point = camera.position.clone().set(x, 0, y).project(camera);
       return [(point.x + 1) * canvas.width / 2, (1 - point.y) * canvas.height / 2];
     };
-    const [x0, y0] = projectEdge(366), [x1, y1] = projectEdge(450);
+    const [x0, y0] = projectEdge(440), [x1, y1] = projectEdge(486);
     const firstRow = Math.ceil(y0);
     if (!(y1 >= firstRow + 63)) throw Error('projected floor shadow does not span 64 rows');
     const edges = [];
@@ -72,10 +91,12 @@ try {
     return { count: edges.length, rms, slope };
   });
   const shadow = await measure();
+  await settled();
   await page.screenshot({ path: resolve(output, 'floor-350.png') });
   const atlas = () => page.evaluate(() => {
-    const { masks, wallMasks } = window.__goldenCard._plan3dHost.world.light;
-    return [masks, wallMasks].map(texture => [texture.uuid, texture.version]);
+    const { masks, wallMasks, shadows } = window.__goldenCard._plan3dHost.world.light;
+    return [masks, wallMasks, shadows.uniforms.uHpShadowAtlas.value]
+      .map(texture => [texture.uuid, texture.version]);
   });
   const initialAtlas = await atlas();
   const max = await page.evaluate(async () => {
@@ -88,7 +109,7 @@ try {
   await settled();
   await page.screenshot({ path: resolve(output, 'floor-800.png') });
   assert.equal(await reportPageErrors(), false, 'no uncaught errors while rendering the floor shadow');
-  assert.deepEqual(await atlas(), initialAtlas, 'real camera zoom does not rebuild either mask texture');
+  assert.deepEqual(await atlas(), initialAtlas, 'real camera zoom preserves all light and shadow atlas textures');
   console.log(JSON.stringify({ ...shadow, max }));
   assert.equal(max, 8, 'exercise the real maximum zoom');
   assert.ok(shadow.count === 64 && shadow.rms < .5, `jagged floor contour: ${JSON.stringify(shadow)}`);
