@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1738,
+  "revision": 1739,
   "active": "v2.0.1-beta.2-20261130",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -384559,7 +384559,14 @@
           "status": "pending"
         }
       ],
-      "diagnostics": []
+      "diagnostics": [],
+      "shipReview": {
+        "sha": "2ab8797c83e9c44e0c05eeb5fbeaeed80974b72e",
+        "requestId": "ship-review:5a4b424ebd911b3c87271a0693fd2d8817bb76df4b1af745b603e6b5ad85e569",
+        "selectionDigest": "1702b4c9c6401c11be6786a4f4808388d9d621d6fd7743e73b967b47bac7006a",
+        "status": "pending",
+        "inventoryComplete": true
+      }
     }
   },
   "published": {
@@ -390674,7 +390681,8 @@
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:09317294-64fe-4055-9295-c495ee24a4c6": "06d27fac90a831253e99a2494fe8d8f88191e944254fd5350752293c9f831d1b",
     "publish:v2-0-1-beta-1:ab089321e2b9c335e26491a16460f00e69da4225:completion:91b7d9a7-e27e-413a-8e79-ec2be1ba2636": "68aef9d4fd6799124f336292fe38e7b35a02831d1393d913236cfe931ea77c0c",
     "create:v2-0-1-beta-2:b4a6c13d800c0b39b57f615a732345daabd6b462": "883b92e80f5d1e1c12cfb40f467c17d58da558330270ec9be1692c8d91f592fc",
-    "fix:v2-0-1-beta-2:2ab8797c83e9c44e0c05eeb5fbeaeed80974b72e": "939d779ec0aa25e51a540af53c27eb1385347622da5d0fe1cf77ff1b59b3aca9"
+    "fix:v2-0-1-beta-2:2ab8797c83e9c44e0c05eeb5fbeaeed80974b72e": "939d779ec0aa25e51a540af53c27eb1385347622da5d0fe1cf77ff1b59b3aca9",
+    "ship-review:prepare:3a30b3be-4551-4531-b55f-74d5cfd45342": "0d15cb8defe9e467e6e5a3ba84f65757b0c41384efa0d515378d0c94ea4b2c46"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -414391,6 +414399,41 @@
         "completedAt": "2026-11-29T20:48:04Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46308367571"
       }
+    },
+    "ship-review:5a4b424ebd911b3c87271a0693fd2d8817bb76df4b1af745b603e6b5ad85e569": {
+      "packet": {
+        "schema": 1,
+        "candidateId": "v2.0.1-beta.2-20261130",
+        "base": "49cef71352d216ef6121e045d877967e414442fb",
+        "head": "2ab8797c83e9c44e0c05eeb5fbeaeed80974b72e",
+        "version": "v2.0.1-beta.2",
+        "selectionDigest": "1702b4c9c6401c11be6786a4f4808388d9d621d6fd7743e73b967b47bac7006a",
+        "requestId": "ship-review:5a4b424ebd911b3c87271a0693fd2d8817bb76df4b1af745b603e6b5ad85e569",
+        "tasks": [
+          {
+            "issue": 1633,
+            "title": "Обновить принятый визуальный эталон обводки комнат в 3D",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1633",
+            "body": "Продолжение #1632. Владелец принял новый кадр в чате 28 ноября 2026 г.\n\nОбновить `panel-isometric-stage3-overlays-dark` и его запись происхождения через `golden-accept`. На кадре обводка перенесена с пола на верхние внутренние рёбра стен. Исходный снимок сделан на `7074511190d8cc67705b39b3cb960dea36ba8618`, SHA‑256 PNG `92dec60c7053fbca6f67cd712755f40b7cce82ef7bd02ce9fed2ff3b978b8c95`.\n\nАдресная проверка после обновления прошла в Chromium: 0 отличающихся пикселей.",
+            "commits": [
+              "08d74090286e0fcd69be8d002978bfb6b889b502"
+            ],
+            "fingerprint": "8c53e596186f55157db8d0256e46b9fa0ba04f37be20ff831450aa9201a8e367",
+            "track": "ship"
+          }
+        ],
+        "pending": [],
+        "reused": [
+          {
+            "issue": 1633,
+            "fingerprint": "8c53e596186f55157db8d0256e46b9fa0ba04f37be20ff831450aa9201a8e367",
+            "requestId": "ship-review:11b2093dbef2a00829ecac5953517f2fa4e73bd1dafc074596c5617baf19725d",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46308367571"
+          }
+        ],
+        "unclassified": []
+      },
+      "result": null
     }
   }
 }
