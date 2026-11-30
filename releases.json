@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1750,
+  "revision": 1751,
   "active": "v2.0.1-beta.2-20261130",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -384750,7 +384750,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.0.1-beta.2",
@@ -397053,7 +397053,8 @@
           "en": "## v2.0.1-beta.2 — 2026-11-30\n\n- Place and edit room skylights on the 2D and WebGL 3D plan (#934).\n- Import and place custom GLB models from the decor editor (#1627).\n- Set the wall cut, opening dimensions and furniture elevations in 3D (#1629).\n- In 3D, sunlight and point lights cast shadows from plan geometry (#1631).\n- Open and change opening settings from the context menu. Overlapping devices and shadows render consistently in 3D (#1635)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.0.1-beta.2"
     }
   },
   "published": {
@@ -403180,7 +403181,8 @@
     "ship-review:result:c835f0ea-e21a-41dc-a29f-fa7d09a35ca1": "d46cb103990d51559eec68b02b92a6194e5946d177ec03b03b405d6770884b16",
     "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:runner-report": "a72217af6756aca9baf0d5bad995fed7372fcbf68cd213680ff16b1e36067e80",
     "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:metrics": "5527606b591acceaf167450cc845670820d28388b912d6cd0c6421402ac8efe6",
-    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:prepared:01cae219-ea43-44e2-91d1-79cf463d17b2": "617bc8f60a78550eb2ce8096e793a2d2a7b112b74edab87ef6fe98ddcc14484e"
+    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:prepared:01cae219-ea43-44e2-91d1-79cf463d17b2": "617bc8f60a78550eb2ce8096e793a2d2a7b112b74edab87ef6fe98ddcc14484e",
+    "publish:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc:started:1750": "1218be9f631794f2e54a9cb958d9a84d20b61014f24350504333e9ff2e8ab839"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
