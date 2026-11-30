@@ -79,6 +79,7 @@ await page.evaluate(async () => {
     await new Promise((resolve) => setTimeout(resolve, 150));
   };
   window.__applyGridScaleFixture = async (cellCm, mode = 'view', projection = 'flat') => {
+    await window.__hpTest.setMode(mode);
     const { space, factor } = scaledFixture(cellCm);
     card._serverCfg.spaces.splice(0, card._serverCfg.spaces.length, space);
     card._space = 'f1';
@@ -94,9 +95,6 @@ await page.evaluate(async () => {
     card._showFar = false;
     card._regSignature = '';
     card._maybeRebuildDevices();
-    card._mode = mode;
-    card._tool = mode === 'plan' ? 'draw' : null;
-    card._decorTool = mode === 'decor' ? 'backdrop' : 'select';
     // Grid density is the one allowed difference. Mask it in every editor
     // raster pair and prove the precision ratio separately below.
     runtime._gridLevels = mode === 'view' ? originalGridLevels : () => null;
@@ -105,6 +103,8 @@ await page.evaluate(async () => {
     card._isoFallback.clear();
     card._isoGeometryCache.clear();
     await settle();
+    if (mode === 'decor') await window.__hpTest.setTool('backdrop');
+    if (mode === 'plan') await window.__hpTest.setTool('draw');
     card._fitAll();
     await settle();
   };
@@ -499,7 +499,7 @@ const devicesDiff = await pixelDiff(devices.reference.pixels, devices.detailed.p
 const backgroundDiff = await pixelDiff(background.reference.pixels, background.detailed.pixels);
 const isoLightDiff = await pixelDiff(isoLight.reference.pixels, isoLight.detailed.pixels);
 const isoDarkDiff = await pixelDiff(isoDark.reference.pixels, isoDark.detailed.pixels);
-// #1363: owner-approved equivalent-grid edge AA calibration for 2.5D only.
+// #1363: owner-approved equivalent-grid edge AA calibration for the volume comparison.
 const isoPixelLimit = 300;
 const pixelEquivalent = (diff, changedLimit = 150) => diff.sameSize
   && diff.changed <= changedLimit && diff.maxDelta <= 40 && diff.meanDelta <= 0.05;
@@ -539,7 +539,7 @@ const out = {
     && isoLightShiftDiff.changed > isoPixelLimit && !pixelEquivalent(isoLightShiftDiff, isoPixelLimit),
   isoDarkRejectsOnePixelSceneShift: isoDarkShiftDiff.sameSize
     && isoDarkShiftDiff.changed > isoPixelLimit && !pixelEquivalent(isoDarkShiftDiff, isoPixelLimit),
-  // #649: 2.5D is the General settings switch; the card never shows a toggle.
+  // #649: the 3D preference lives in General settings; the card never shows a toggle.
   isoHasNoCardToggle: referenceView.metrics.projectionToggleCount === 0
     && isoLight.reference.metrics.projection === 'iso'
     && isoLight.reference.metrics.projectionToggleCount === 0,

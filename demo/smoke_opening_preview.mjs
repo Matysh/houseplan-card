@@ -68,7 +68,8 @@ const res = await page.evaluate(async () => {
   const epochBeforeMenu = card._cfgEpoch;
   launcher().click();
   await settle();
-  out.menuHasFourTypes = root().querySelectorAll('.editor-group-item').length === 4;
+  const openingTools = [...root().querySelectorAll('.editor-group-item')].map(item => item.dataset.groupItem);
+  out.menuOffersCurrentOpeningTools = openingTools.join(',') === 'window,skylight,door,passage,gate';
   out.launcherStillDoesNotArm = card._tool !== 'opening' && card._openingPreset == null;
   out.menuDoesNotResizeStage = Math.abs(
     root().querySelector('.stage').getBoundingClientRect().height - stageHeightBeforeMenu,

@@ -1,28 +1,38 @@
 import { launch, checkAll, finish } from './serve.mjs';
-const { page, browser } = await launch();
-const res = await page.evaluate(async () => {
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+
+const fixture = (locked = false) => currentGraphFixture({
+  spaces: [{
+    id: 'f1', title: 'Inert door', cell_cm: 5, settings: { show_borders: true },
+    rooms: [{ id: 'r1', poly: [[.1, .1], [.9, .1], [.9, .85], [.1, .85]], wall_thickness_cm: 15 }],
+    openings: [{
+      id: 'op1', type: 'door', x: .55, y: .1, angle: 0, length: 90 / 1200,
+      ...(locked ? { lock: 'lock.front_door' } : {}),
+    }],
+  }],
+  markers: [], settings: { filter_seeded: true },
+});
+const { page, browser } = await launch({ width: 1500, height: 860 });
+const res = await page.evaluate(async ({ unlocked, locked }) => {
   const out = {};
   const c = window.__card;
   const sr = () => c.shadowRoot || c.renderRoot;
-  // добавить открывание на f1
-  c._serverCfg = { ...c._serverCfg, spaces: c._serverCfg.spaces.map((s) => s.id !== 'f1' ? s : ({
-    ...s, settings: { ...s.settings, show_borders: true }, openings: [{ id: 'op1', type: 'door', rx: 550, ry: 200, angle: 90, len_cm: 90 }] })) };
-  c.requestUpdate(); await window.__hpTest.settled();
+  // Prove device cursors on the seeded demo, before installing the isolated door.
+  out.viewDevCursor = getComputedStyle(sr().querySelector('.dev')).cursor;
+  await window.__hpTest.setMode('devices');
+  out.devModeCursor = getComputedStyle(sr().querySelector('.dev')).cursor;
+  await window.__hpTest.setMode('view');
+  await window.__hpTest.setServerConfig(unlocked);
   const hit = sr().querySelector('.op-hit');
   out.hasOpening = !!hit;
   const cs = hit ? getComputedStyle(hit) : null;
   out.viewInert = cs ? cs.pointerEvents === 'none' && cs.cursor === 'default' : null;
   out.lockBadgeInert = (() => { const l = sr().querySelector('.oplock'); return l ? getComputedStyle(l).pointerEvents === 'none' : 'no-badge'; })();
   // View: клик по открыванию ничего не открывает
-  c._opClick({ stopPropagation(){} }, { id: 'op1', rx: 550, ry: 200, rlen: 90 });
+  c._opClick({ stopPropagation(){} }, c._openingsR.find(item => item.id === 'op1'));
   out.viewClickNoop = !c._openingInfo && !c._openingDialog;
-  // курсор устройств в Просмотре — pointer, в Устройствах — grab
-  const dev = sr().querySelector('.dev');
-  out.viewDevCursor = getComputedStyle(dev).cursor;
   // бейдж замка: замок привязан → бейдж кликабелен и открывает инфо
-  c._serverCfg = { ...c._serverCfg, spaces: c._serverCfg.spaces.map((s2) => s2.id !== 'f1' ? s2 : ({
-    ...s2, openings: [{ id: 'op1', type: 'door', rx: 550, ry: 200, angle: 90, len_cm: 90, lock: 'lock.front_door' }] })) };
-  c.requestUpdate(); await window.__hpTest.settled();
+  await window.__hpTest.setServerConfig(locked);
   const badge = sr().querySelector('.oplock');
   out.badgeShown = !!badge;
   const bcs = badge ? getComputedStyle(badge) : null;
@@ -30,19 +40,25 @@ const res = await page.evaluate(async () => {
   badge?.click(); await window.__hpTest.settled();
   out.badgeOpensInfo = !!c._openingInfo;
   c._openingInfo = null;
-  // Plan: op-hit интерактивен, клик редактирует
-  await window.__hpTest.setMode('devices'); await window.__hpTest.settled();
-  out.devModeCursor = getComputedStyle(sr().querySelector('.dev')).cursor;
-  await window.__hpTest.setMode('plan'); await window.__hpTest.settled();
+  // Plan: the opening is selectable and its dialog opens on a double click.
+  await window.__hpTest.setMode('plan');
+  await window.__hpTest.setTool('select');
   out.badgeInertInPlan = (() => { const b = sr().querySelector('.oplock'); return b ? getComputedStyle(b).pointerEvents === 'none' : 'no-badge'; })();
   const cs2 = getComputedStyle(sr().querySelector('.op-hit'));
   out.planInteractive = cs2.pointerEvents === 'auto' && cs2.cursor === 'grab';
-  const op = c._spaceModel().openings?.[0] || { id: 'op1', rx: 550, ry: 200, rlen: 90 };
-  c._opClick({ stopPropagation(){} }, op);
-  out.planClickEdits = !!c._openingDialog;
-  c._openingDialog = null; await window.__hpTest.setMode('view');
   return out;
+}, { unlocked: fixture(), locked: fixture(true) });
+const opening = page.locator('houseplan-card [data-id="op1"] .op-hit');
+await opening.click();
+await page.evaluate(() => window.__hpTest.settled());
+res.planSingleClickSelects = await page.evaluate(() => {
+  const card = window.__card;
+  const selection = card._editorRuntime.properties.identity;
+  return selection?.kind === 'opening' && selection.objectId === 'op1' && !card._openingDialog;
 });
+await opening.dblclick();
+await page.evaluate(() => window.__hpTest.settled());
+res.planDoubleClickEdits = await page.evaluate(() => window.__card._openingDialog?.id === 'op1');
 // значения зафиксированы прогоном на v1.43.1 и сверены с кодом (audit T1)
 checkAll(res, {
   "lockBadgeInert": "no-badge",
