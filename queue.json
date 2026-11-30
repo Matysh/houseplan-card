@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31506,
+  "revision": 31507,
   "nextTicket": 829,
   "nextFence": 828,
   "tasks": {
@@ -7593,6 +7593,10 @@
       "digest": "c6ee48b9e8ac112fb93dbf6f23a6c20aeaf5fc9946578d2241d87fb388de8639",
       "issue": 1641
     },
+    "github:46393596041:1:completions:message:cd1e3e5ae033e1f964641243490a459c0e7c2789f2f3898172e8a652d726dd11": {
+      "digest": "151ae2ce28c0ac2b3ba8b7d67d056536863329b1cb3b050064d33c46da510f12",
+      "issue": 1641
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7740,7 +7744,8 @@
         "reviewChanges": "На dev 6a00c5d6f081 guard #1011 находил три вызова в редакторе мансардных окон без постоянного data-id. Все три предупреждения теперь передают тот же ключ, который используется для перевода: roof.limit или roof.fit. Текст, условия отказа, отрисовка и сохранение не меняются. Сканер не изменён. Браузерный smoke дополнительно ждёт реальное уведомление roof.fit на уже существующем сценарии отказа размещения. Классификация infra: исправлен только тестовый контракт из docs/STYLING-HOOKS.md, новую пользовательскую запись не добавляем.\n\nНа чистом кандидате guard прошёл. Все три зарегистрированных мутанта этого guard завершились assertion-killed / ERR_ASSERTION: потеря ключа, обрыв передачи id и потеря распознавания обёртки. Полный ночной шард не перезапускался. Новый HA E2E не нужен: продуктовый исход операции и HA API не меняются, новый DOM-свидетель добавлен в синтетический браузерный тест.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
