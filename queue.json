@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31498,
+  "revision": 31499,
   "nextTicket": 829,
   "nextFence": 828,
   "tasks": {
@@ -6642,7 +6642,7 @@
       "ownerDecision": null,
       "ticket": 827,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796031667339,
       "reviewEntry": 1,
       "patchId": "434c3747765a1c25e070daa7ed21a3913517ab9f",
@@ -6652,7 +6652,16 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.0.0/1641.json",
         "src/roof-windows.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261130T094429341-8e7ee2da",
+        "name": "Тесты для задачи #1641 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261130T094429341-8e7ee2da/report.json",
+        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
+        "status": "passed",
+        "finishedAt": "2026-11-30T09:45:39.879Z",
+        "failures": []
+      }
     },
     "1642": {
       "issue": 1642,
@@ -7482,9 +7491,9 @@
     "fence": 827,
     "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
     "expectedBase": "6a00c5d6f081c294ed48c41c07730f43515fc7fe",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796031856973,
-    "expiresAt": 1796032210476,
+    "expiresAt": 1796035541163,
     "patchId": "434c3747765a1c25e070daa7ed21a3913517ab9f"
   },
   "events": {
@@ -7644,6 +7653,34 @@
         "track": "show",
         "layer": "product",
         "materialSha": "b22c9030ee1c532f84d29f108abcff68bb87002a"
+      }
+    },
+    "finish:4bd6e5b5-de92-4f44-82a7-2c6880631928:finish:3:s6-complete": {
+      "digest": "2c00a237b042310d9a537f89b5cc409c4af798d5360ec8d75258a8debe00c734",
+      "issue": 1641,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1641,
+        "at": 1796031941163,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
+        "phase": "review",
+        "evidence": {
+          "id": "20261130T094429341-8e7ee2da",
+          "name": "Тесты для задачи #1641 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261130T094429341-8e7ee2da/report.json",
+          "materialSha": "63d0e575226a299a97d3ebdca89b86aa825cd611",
+          "status": "passed",
+          "finishedAt": "2026-11-30T09:45:39.879Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "На dev 6a00c5d6f081 guard #1011 находил три вызова в редакторе мансардных окон без постоянного data-id. Все три предупреждения теперь передают тот же ключ, который используется для перевода: roof.limit или roof.fit. Текст, условия отказа, отрисовка и сохранение не меняются. Сканер не изменён. Браузерный smoke дополнительно ждёт реальное уведомление roof.fit на уже существующем сценарии отказа размещения. Классификация infra: исправлен только тестовый контракт из docs/STYLING-HOOKS.md, новую пользовательскую запись не добавляем.\n\nНа чистом кандидате guard прошёл. Все три зарегистрированных мутанта этого guard завершились assertion-killed / ERR_ASSERTION: потеря ключа, обрыв передачи id и потеря распознавания обёртки. Полный ночной шард не перезапускался. Новый HA E2E не нужен: продуктовый исход операции и HA API не меняются, новый DOM-свидетель добавлен в синтетический браузерный тест.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
