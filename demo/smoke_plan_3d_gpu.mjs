@@ -345,6 +345,59 @@ try {
         plan.dispose();
       }
     })();
+    const revealSunlight = await (async () => {
+      const { computeIsoSunLights } = await import('http://plan-3d.test/solar.js');
+      const plan = new Plan3dWorld(document, .005);
+      const window = buildIsoOpeningBasis({ id: 'window', sourceIndex: 0, type: 'window', x: 0, y: 0,
+        angle: 0, length: 48, sill_height_cm: 19, height_cm: 31, flipH: false, flipV: false,
+        face: { ox: 0, oy: 12, cm: 28.8, side: 1 } }, 50);
+      const masonry = (left, right) => [[[left, -12], [right, -12], [right, 12], [left, 12]]];
+      const physical = { ...input.physical, walls: [masonry(-65, -24), masonry(24, 65)], openings: [window],
+        openingSurfaces: projectIsoOpeningStructure(window, undefined, true).map(surface => ({ ...surface, id: window.id })) };
+      const illuminator = azimuth => {
+        const [beam] = computeIsoSunLights({
+          rooms: [{ id: 'interior', poly: [[-65, 0], [65, 0], [65, 100], [-65, 100]] }],
+          windows: [{ id: window.id, x: 0, y: 0, angle: 0, length: 48 }],
+          azimuth, elevation: 25, northDeg: 0, wallHeight: window.wallHeight,
+          sillHeightByOpening: { window: window.windowProfile.glassBottom },
+          topHeightByOpening: { window: window.apertureTop }, wallDepthByOpening: { window: window.face.depth },
+        });
+        return { id: window.id, points: [beam.a, beam.b], height: 0, radius: beam.top,
+          color: '#fff0ce', intensity: .72, visible: beam.receiverPaths,
+          sun: { inward: beam.normal, direction: beam.direction, bottom: beam.bottom, top: beam.top } };
+      };
+      const height = (window.windowProfile.glassBottom + window.apertureTop) / 2;
+      const p = new T.OrthographicCamera(-28, 28, 28, -28, 1, 400);
+      const render = lights => new Promise(resolve => {
+        plan.present({ ...input, physical, lights });
+        painted = resolve;
+        lit.present({ scene: plan.scene, camera: p });
+      });
+      const sample = (x, z) => {
+        const v = new T.Vector3(x, height, z).project(p);
+        return pixel(canvas, Math.floor((v.x + 1) * canvas.width / 2), Math.floor((1 - v.y) * canvas.height / 2));
+      };
+      try {
+        const samples = [];
+        for (const side of [-1, 1]) {
+          const jamb = side < 0 ? window.axis.start[0] : window.axis.end[0];
+          p.position.set(-side * 100, 66, -95);
+          p.lookAt(jamb, height, 0);
+          p.updateMatrixWorld(true);
+          const read = () => ({
+            outsideHalf: sample(jamb, -6),
+            fascia: sample(jamb + side * 10, -12),
+          });
+          await render([]);
+          const dark = read();
+          await render([illuminator(side * 35)]);
+          const reverse = read();
+          await render([illuminator(-side * 35)]);
+          samples.push({ side, dark, reverse, direct: read() });
+        }
+        return samples;
+      } finally { plan.dispose(); }
+    })();
     const restoredLight = await (async () => {
       const canvas = document.createElement('canvas');
       canvas.style.cssText = 'position:fixed;top:220px;right:0';
@@ -685,7 +738,7 @@ try {
     const deadline = performance.now() + 6500;
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
-    return { contexts, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, restoredLight, staticSize, backdropReady, backdropPixel,
+    return { contexts, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, modelPriority, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
@@ -828,6 +881,13 @@ try {
     'interior partition casts a sunlight shadow: ' + JSON.stringify({ litFloor, shadowedFloor }));
   assert.ok(edges.every(({ rms, width }) => rms < 1.0 && width > 0.75),
     'ordinary and high-zoom footprints have a straight soft edge');
+  console.log('Oblique sunlight on window jambs:', JSON.stringify(evidence.revealSunlight));
+  for (const { dark, direct, reverse } of evidence.revealSunlight) {
+    assert.ok(direct.outsideHalf[0] - dark.outsideHalf[0] > 22,
+      'oblique sunlight reaches the exterior half of its facing jamb');
+    assert.deepEqual(reverse.outsideHalf, dark.outsideHalf, 'the same jamb stays dark with sun from the back');
+    assert.deepEqual(direct.fascia, dark.fascia, 'the facade beside the opening stays dark');
+  }
   const { baseline, lamp, ribbon, raisedRibbon, legacyFloorEnvelope, raisedAgain, disabled, back, blocked } = evidence.wallLighting;
   assert.ok(lamp[0][0] > baseline[0][0] + 20 && lamp[2][0] > baseline[2][0] + 20,
     'a lamp reaches the wall and floor: ' + JSON.stringify(evidence.wallLighting));

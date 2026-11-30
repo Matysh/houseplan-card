@@ -85,10 +85,19 @@ function solarReceivers(room: SunRoom, host: SolarHost, barriers: readonly numbe
   const { center: [x, y], normal: [nx, ny], tangent: [ux, uy], halfDepth, halfLength } = host;
   const domains = [room.poly];
   if (halfDepth > 0) {
-    // Keep the exterior half of a thick reveal and the whole floor under a
-    // glass door. The shader still tests the exact vertical or shaded span.
-    const left = [x - ux * halfLength, y - uy * halfLength];
-    const right = [x + ux * halfLength, y + uy * halfLength];
+    let leftX = x, rightX = x, topY = y, bottomY = y;
+    for (const [roomX, roomY] of room.poly) {
+      leftX = Math.min(leftX, roomX); rightX = Math.max(rightX, roomX);
+      topY = Math.min(topY, roomY); bottomY = Math.max(bottomY, roomY);
+    }
+    // Reserve about four mask texels along the opening tangent, bounded
+    // to the adjacent jamb. A minimum of three units or half the wall
+    // depth also covers thick reveals in small rooms. Only the receiver
+    // mask widens; the exact aperture, room contour and reveal depth stay.
+    const tileFeather = Math.hypot((rightX - leftX) * ux, (bottomY - topY) * uy) / 30;
+    const reach = halfLength + Math.max(3, halfDepth, Math.min(halfLength, tileFeather));
+    const left = [x - ux * reach, y - uy * reach];
+    const right = [x + ux * reach, y + uy * reach];
     domains.push([left, right, [right[0] + nx * 2 * halfDepth, right[1] + ny * 2 * halfDepth],
       [left[0] + nx * 2 * halfDepth, left[1] + ny * 2 * halfDepth]]);
   }
