@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1744,
+  "revision": 1745,
   "active": "v2.0.1-beta.2-20261130",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -384391,14 +384391,14 @@
       "kind": "beta",
       "branch": "release/2.0.1-beta.2",
       "sourceSha": "b4a6c13d800c0b39b57f615a732345daabd6b462",
-      "sha": "3241a120ba6150f01f51c1354854b072cad29f89",
+      "sha": "7c99bdd759aed6006f2fb95a2f44cea31d1009dc",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
         "tag": null,
-        "candidate": "3241a120ba6150f01f51c1354854b072cad29f89",
+        "candidate": "7c99bdd759aed6006f2fb95a2f44cea31d1009dc",
         "base": "49cef71352d216ef6121e045d877967e414442fb",
         "issues": [
           {
@@ -384548,11 +384548,8 @@
         1634,
         1635
       ],
-      "reviewRequired": true,
-      "review": {
-        "sha": "3241a120ba6150f01f51c1354854b072cad29f89",
-        "report": "https://github.com/Matysh/houseplan-card/actions/runs/46359065655"
-      },
+      "reviewRequired": false,
+      "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
       "portToDev": [
@@ -384567,16 +384564,15 @@
           "to": "3241a120ba6150f01f51c1354854b072cad29f89",
           "syncMode": "merge",
           "status": "pending"
+        },
+        {
+          "from": "3241a120ba6150f01f51c1354854b072cad29f89",
+          "to": "7c99bdd759aed6006f2fb95a2f44cea31d1009dc",
+          "syncMode": "merge",
+          "status": "pending"
         }
       ],
-      "diagnostics": [],
-      "shipReview": {
-        "sha": "3241a120ba6150f01f51c1354854b072cad29f89",
-        "requestId": "ship-review:8251d3dc79b3c6c8c9b73e247b71a2cf6c78c4667ac6a7334601a98153daa737",
-        "selectionDigest": "1702b4c9c6401c11be6786a4f4808388d9d621d6fd7743e73b967b47bac7006a",
-        "status": "not-required",
-        "inventoryComplete": true
-      }
+      "diagnostics": []
     }
   },
   "published": {
@@ -390697,7 +390693,8 @@
     "fix:v2-0-1-beta-2:3241a120ba6150f01f51c1354854b072cad29f89": "2f14c85703e65b6fc4e0b9d8cdaa725a5d67b4610a1745a66af2938d787fb105",
     "review-accepted:v2-0-1-beta-2:3241a120ba6150f01f51c1354854b072cad29f89": "a6621c1115d4e1c3f1db0b0462bc8eec50300812cc8a0b83c33e50c1b2c170d5",
     "ship-review:prepare:35f19fcd-16a7-437b-9f0a-fbdc40856b7a": "dde2c17198c89e1f16208a09c08bd593064c6b5e30913efc2bf1f52d7f8c671b",
-    "ship-review:result:ac36c48e-2201-4610-b989-a274558328ef": "1c4cc82c3b94ad58958caa78b20c6eb990a33fae3d6abfa995b79d2b1dd0a047"
+    "ship-review:result:ac36c48e-2201-4610-b989-a274558328ef": "1c4cc82c3b94ad58958caa78b20c6eb990a33fae3d6abfa995b79d2b1dd0a047",
+    "fix:v2-0-1-beta-2:7c99bdd759aed6006f2fb95a2f44cea31d1009dc": "6779431025aa32960ed9b0093aae8cedec6433ce8cfba739b599bbe3b05ecd21"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
