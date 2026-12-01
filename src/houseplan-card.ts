@@ -321,7 +321,7 @@ import {
 } from './viewport-transition'; import { measuredCardHeaderHeight, settleSoftStageLayout } from './boot-soft-layout';
 import {
   PlanTapGestureController, roomFitPlanTarget, roomFitClampFrame,
-  roomFitPlanBounds, roomFitOwnerFromPath, planGestureOwnerFromPath, STAGE_TAP_DISTANCE_PX,
+  roomFitPlanBounds, planGestureOwnerAtSection, planGestureOwnerFromPath, STAGE_TAP_DISTANCE_PX,
   type RoomFitGestureCandidate,
 } from './room-fit';
 import type { FurniturePlacementPress } from './furniture-placement-press';
@@ -834,6 +834,7 @@ export class HouseplanCard extends LitElement {
     // the authoritative reconnect pair is still in flight.
     recoverySceneReady: () => this._loadOk && this.planHost.environment.connected
       && !this._loading && this._continuityDataReady && this._model.length > 0 && this._continuityStageValid()
+      && this._floorModelsReady()
       && !this._floorPreparation?.pending && !this._floorPreparation?.failed && !this._floorPassive
       && (!this._usesScreenCamera || !this._screenReferencePending),
     recoveryAssetsReady: () => this._continuityAssetsReady(),
@@ -1734,6 +1735,7 @@ export class HouseplanCard extends LitElement {
   private _modeTransitionRequest = 0;
   private _modeTransitionTargetZoom = 1;
   private readonly _modeTransition = new ModeTransitionController({
+    progress: (state, elapsed) => this._modePresenter.progress(state, elapsed),
     frame: (state) => this._applyModeTransitionFrame(state),
     settled: (state) => this._modePresenter.settle(state),
   });
@@ -1924,6 +1926,8 @@ export class HouseplanCard extends LitElement {
       set panelHeaderChoice(value) { card._panelHeaderChoice = value; },
       get reducedMotion() { return card._reducedMotion; },
       get renderProjection() { return card._renderProjection; },
+      projectionPaintReady: () => card._renderProjection !== 'iso'
+        || card._floorModelsReady() && card._spatial.hasCurrentPaint(),
       get rotation() { return card._rotation; },
       get spaceSelectLoad() { return card._spaceSelectLoad; },
       get modeSceneRevision() { return card._modeSceneRevision; },
@@ -2250,6 +2254,8 @@ export class HouseplanCard extends LitElement {
     this._editorRuntime?.physicalGesture.resetMove();
     // Restoring the camera also selects and starts preparation for this floor.
     this._restoreZoom(carousel);
+    ensureModelViews(this, this._spaceDisplayForRender().hideDecor ? []
+      : this._decorList.filter(item => item.kind === 'model3d'));
     if (this._mode === 'view' && !this._floorHasPresentedFrame()) {
       this._slide = '';
       clearTimeout(this._slideTimer);
@@ -2288,6 +2294,7 @@ export class HouseplanCard extends LitElement {
     return JSON.stringify([
       structure, this._rotation, view?.x, view?.y, view?.w, view?.h,
       size?.clientWidth, size?.clientHeight, this.ownerDocument.defaultView?.devicePixelRatio,
+      modelRevision(this),
     ]);
   }
 
@@ -2302,9 +2309,17 @@ export class HouseplanCard extends LitElement {
 
   private _floorHasPresentedFrame(): boolean {
     if (this._floorPreparation?.pending || this._floorPreparation?.failed) return false;
+    // Warm room/wall geometry does not keep decoded models resident. Returning
+    // to that floor still owes a complete model frame before it can enter.
+    if (!this._floorModelsReady()) return false;
     this._syncPresentedFloorScope();
     const key = this._floorPreparation?.preparedGeometryKey;
     return !key || this._presentedFloors.get(this._space) === key;
+  }
+
+  private _floorModelsReady(): boolean {
+    return this._spaceDisplayForRender().hideDecor
+      || modelViewsReady(this, this._decorList.filter(item => item.kind === 'model3d'));
   }
 
   private _startFloorSwitch(node: HTMLElement | null, opacity: number): void {
@@ -2359,7 +2374,9 @@ export class HouseplanCard extends LitElement {
       && !this._startupPending && !this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)
       && (!this._usesScreenCamera || !this._screenReferencePending)
       && this._continuity.state === 'steady' && this._continuityStageValid()
-      && (this._renderProjection !== 'iso' || this._plan3dPaintedFloor === this._floorPaintKey());
+      && this._floorModelsReady()
+      && (this._renderProjection !== 'iso' || this._plan3dPaintedFloor === this._floorPaintKey()
+        && this._spatial.hasCurrentPaint());
     if (ready) {
       if (key) this._presentedFloors.set(this._space, key);
       if (floor?.phase !== 'waiting') return;
@@ -3052,9 +3069,7 @@ export class HouseplanCard extends LitElement {
       || this._usesScreenCamera && (!this._screenReference || this._screenReferencePending)
       || this._plan3dPresentation && !this._plan3dHost?.canvas.hasAttribute('data-hp-plan-3d-ready')
       || this._mode !== 'view' || this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)) return;
-    const modelsReady = this._spaceDisplayForRender().hideDecor
-      || modelViewsReady(this, this._decorList.filter(item => item.kind === 'model3d'));
-    const complete = this._continuity.hasCompleteFrame && this._continuityAssetsReady() && modelsReady;
+    const complete = this._continuity.hasCompleteFrame && this._continuityAssetsReady() && this._floorModelsReady();
     if (store.awaitsLive) {
       if (!this._continuityStageValid()) return;
       if (!complete && this._startupAssetWait !== null) {
@@ -3396,6 +3411,7 @@ export class HouseplanCard extends LitElement {
   /** Pointer owner captured from the actually painted event path. */
   private _roomPointer: RoomFitGestureCandidate | null = null;
   private readonly _planTaps = new PlanTapGestureController({
+    ownerOf: event => this._planGestureOwner(event),
     current: () => ({ spaceId: this._space, enabled: this._doubleFitEnabled }),
     fitAll: () => this._fitAll('double-tap'),
     fitRoom: (roomId) => this._fitRoom(roomId),
@@ -6283,7 +6299,7 @@ export class HouseplanCard extends LitElement {
   protected updated(changed: PropertyValues): void {
     if (this._spatial.holding || this._holdingSuspended3dFrame) return;
     this._cfgPass.run(() => this._updatedModeReadScope(changed));
-    this._spatial.sync();
+    if (!this._modeProjectionSource) this._spatial.sync();
     this._syncFloorSwitch();
   }
   private _updatedModeReadScope(changed: PropertyValues): void {
@@ -6329,10 +6345,17 @@ export class HouseplanCard extends LitElement {
     this._observeFloorPaint();
     this._publishFloorCacheAfterPaint();
     this._modePresenter.adoptRenderedStyles();
-    this._syncModeRoomHooks();
-    this._syncModeMarkerInput();
-    this._syncFlatMarkerGeometry();
-    this._stairsView.updated();
+    if (!this._modeProjectionSource) {
+      this._syncModeRoomHooks();
+      this._syncModeMarkerInput();
+      // The keyed markers survive a projection change. Replace their retained
+      // 3D glass/contact ink while the destination is hidden, before fade-in.
+      // Ordinary mode motion still defers contact work to its terminal commit.
+      if (this._modeProjectionCrossing && this._renderProjection === 'flat')
+        this._liveRt?.syncContacts();
+      this._syncFlatMarkerGeometry();
+      this._stairsView.updated();
+    }
     this._toastPresentation.refresh();
     if (this._tip?.room && this._hoverRoom) this._tip.co2 = this._roomCo2(this._hoverRoom.room);
     this._syncCycleTimer();
@@ -9567,8 +9590,9 @@ export class HouseplanCard extends LitElement {
     this._bootSoftCancel();
     const nativeVacuum = ev.isPrimary && ev.button === 0 && this._mode === 'view'
       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
+    const owner = this._planGestureOwner(ev);
     const roomId = !nativeVacuum && ev.isPrimary && ev.button === 0 && this._mode === 'view'
-      ? roomFitOwnerFromPath(ev.composedPath()) : null;
+      && owner.kind === 'room' ? owner.roomId : null;
     this._roomPointer = roomId
       ? { pointerId: ev.pointerId, spaceId: this._space, roomId }
       : null;
@@ -9655,7 +9679,7 @@ export class HouseplanCard extends LitElement {
     const path = ev.composedPath();
     const sceneInput = sceneGestureFromPath(path);
     if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
-      if (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive') this._moveSpatialRoomHover(ev);
+      if (sceneInput && this._planGestureOwner(ev).kind !== 'interactive') this._moveSpatialRoomHover(ev);
       else this._clearSpatialRoomHover();
     }
     if (!this._pointers.has(ev.pointerId) && !sceneInput) {
@@ -10357,6 +10381,17 @@ export class HouseplanCard extends LitElement {
     this._setRoomHover(space, room);
     const showLqi = effectiveShowLqi(this._settings, this._spaceDisplayForRender().showLqi, this._config?.show_signal);
     this._showRoomPointerTip(event, room, showLqi, () => this._roomArea(room));
+  }
+
+  private _planGestureOwner(event: { clientX: number; clientY: number; composedPath(): readonly unknown[] }) {
+    const path = event.composedPath();
+    if (this._mode !== 'view' || !this._plan3dPresentation) return planGestureOwnerFromPath(path);
+    return planGestureOwnerAtSection(path, () => {
+      const point = this._plan3dHost?.pointOnSection(event.clientX, event.clientY);
+      const space = point && this._spaceModel();
+      if (!point || !space) return undefined;
+      return this._roomInSection(space, [...point])?.id || null;
+    }, () => !!this._plan3dHost?.pick(event.clientX, event.clientY));
   }
 
   private _spatialRoomHoverPaint(paths: { fillD: string; outlineD: string } | null, bounds: FrameRect) {
@@ -11179,7 +11214,7 @@ export class HouseplanCard extends LitElement {
 
   private _decorBoxOf(shape: DecorShape): DecorBox | null {
     if (shape.kind !== 'rect' && shape.kind !== 'ellipse'
-        && shape.kind !== 'furniture' && shape.kind !== 'image') return null;
+        && shape.kind !== 'furniture' && shape.kind !== 'image' && shape.kind !== 'model3d') return null;
     return {
       x: shape.x * NORM_W, y: shape.y * this._decorH,
       w: shape.w * NORM_W, h: shape.h * this._decorH,
@@ -11372,31 +11407,41 @@ export class HouseplanCard extends LitElement {
     const corners: [number, number, string][] = [
       [-1, -1, 'nwse'], [1, -1, 'nesw'], [1, 1, 'nwse'], [-1, 1, 'nesw'],
     ];
-    const arm = this._editorRuntime?.properties.wide
-      ? 24 * view.w / (this._stageEl?.clientWidth || 1) : hr * 2.2;
-    const furniture = sh.kind === 'furniture' || sh.kind === 'image';
-    const sides: [number, number, string][] = furniture ? [
+    const px = Math.max(1e-6, this._renderPixelsPerUnit(view));
+    const hitRadius = (this._pointerModality.hoverEnabled ? 10 : 20) / px;
+    // Keep neighbouring hits disjoint, including on small objects. The
+    // rotation handle has its own gap beyond the top midpoint's hit area.
+    const resizeRadius = Math.min(hitRadius, b.w * .22, b.h * .22);
+    const knobRadius = Math.min(4 / px, resizeRadius * .65);
+    const arm = Math.max(32 / px, hitRadius + resizeRadius + 6 / px);
+    const furniture = sh.kind === 'furniture' || sh.kind === 'image' || sh.kind === 'model3d';
+    const sides: [number, number, string][] = sh.kind !== 'text' ? [
       [0, -1, 'ns'], [1, 0, 'ew'], [0, 1, 'ns'], [-1, 0, 'ew'],
     ] : [];
+    const cursor = (sx: number, sy: number) => {
+      const bearing = ang + Math.atan2(sy, sx) * 180 / Math.PI;
+      const sector = ((Math.round(bearing / 45) % 4) + 4) % 4;
+      return ['ew', 'nwse', 'ns', 'nesw'][sector];
+    };
     return svg`<g class="dtframe${furniture ? ' dtfurnitureframe' : ''}" transform=${ang ? `rotate(${ang} ${ax} ${ay})` : nothing}>
       <rect class="dtbox" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"></rect>
       <line class="dtstem" x1="${b.x + b.w / 2}" y1="${b.y}" x2="${b.x + b.w / 2}" y2="${b.y - arm}"></line>
-      <circle class="dthandle dtrot" data-hp-tooltip=${this._t('markup.shift_45')} cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${hr.toFixed(1)}"
+      <circle class="dthandle dtrot" data-hp-tooltip=${this._t('markup.shift_45')} cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${hitRadius.toFixed(2)}"
         @pointerdown=${(e: PointerEvent) => this._dtStart(e, 'rotate')}></circle>
-      <circle class="dtknob" cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${kr.toFixed(2)}"></circle>
+      <circle class="dtknob" cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${(4 / px).toFixed(2)}"></circle>
       ${HANDLE_PAINT_ORDER.map((role) => (role === 'edges'
-        ? sides.map(([sx, sy, cur]) => {
+        ? sides.map(([sx, sy]) => {
           const x = sx < 0 ? b.x : sx > 0 ? b.x + b.w : b.x + b.w / 2;
           const y = sy < 0 ? b.y : sy > 0 ? b.y + b.h : b.y + b.h / 2;
-          return svg`<circle class="dthandle dtedge dt-${cur}" cx="${x}" cy="${y}"
-            r="${hr.toFixed(1)}" @pointerdown=${(e: PointerEvent) =>
+          return svg`<circle class="dthandle dtedge dt-${cursor(sx, sy)}" cx="${x}" cy="${y}"
+            r="${resizeRadius.toFixed(2)}" @pointerdown=${(e: PointerEvent) =>
               this._dtStart(e, 'scale', [sx, sy])}></circle>
-            <circle class="dtknob dtedgeknob" cx="${x}" cy="${y}" r="${kr.toFixed(2)}"></circle>`;
+            <circle class="dtknob dtedgeknob" cx="${x}" cy="${y}" r="${knobRadius.toFixed(2)}"></circle>`;
         })
-        : corners.map(([sx, sy, cur]) => svg`<circle class="dthandle dt-${cur}"
-          cx="${sx < 0 ? b.x : b.x + b.w}" cy="${sy < 0 ? b.y : b.y + b.h}" r="${hr.toFixed(1)}"
+        : corners.map(([sx, sy]) => svg`<circle class="dthandle dt-${cursor(sx, sy)}"
+          cx="${sx < 0 ? b.x : b.x + b.w}" cy="${sy < 0 ? b.y : b.y + b.h}" r="${resizeRadius.toFixed(2)}"
           @pointerdown=${(e: PointerEvent) => this._dtStart(e, 'scale', [sx, sy])}></circle><circle class="dtknob"
-          cx="${sx < 0 ? b.x : b.x + b.w}" cy="${sy < 0 ? b.y : b.y + b.h}" r="${kr.toFixed(2)}"></circle>`)))}
+          cx="${sx < 0 ? b.x : b.x + b.w}" cy="${sy < 0 ? b.y : b.y + b.h}" r="${knobRadius.toFixed(2)}"></circle>`)))}
     </g>` as unknown as TemplateResult;
   }
 
@@ -12195,9 +12240,16 @@ export class HouseplanCard extends LitElement {
         midpoint, [point[0], point[1], ...poly[(index + 1) % poly.length]],
       ) <= eps * 4);
     });
-    // A hidden opening symbol is still a physical opening: never bridge a
-    // doorway/window with the hover stroke merely because its symbol is off.
-    const openingCuts = this._roomWallOpeningInputs(this._openingsR, space).map((o) => {
+    // Flat hover cuts every physical opening, including hidden symbols. In
+    // 3D the outline is at the wall section: masonry above a low opening is
+    // continuous. Reuse the actual opening basis, including sill and cut height.
+    const section = this._renderProjection === 'iso' ? this._renderIsoScene?.physical : null;
+    const sectionOpenings = section && new Map(section.openings.map(o => [o.id, o]));
+    const openings = this._openingsR.filter(o => {
+      const basis = sectionOpenings?.get(o.id);
+      return !basis || (!basis.hiddenByCut && basis.apertureTop >= basis.wallHeight - 1e-6);
+    });
+    const openingCuts = this._roomWallOpeningInputs(openings, space).map((o) => {
       const rad = (o.angle * Math.PI) / 180;
       const dx = (Math.cos(rad) * o.length) / 2;
       const dy = (Math.sin(rad) * o.length) / 2;
@@ -14138,6 +14190,8 @@ export class HouseplanCard extends LitElement {
     const disp = this._spaceDisplayForRender();
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
     ensureModelViews(this, models);
+    if (iso && models.length && !this._floorSwitch && !this._modeTransitionBusy && !this._floorModelsReady())
+      this._spatial.waitForInitialModels();
     const roomFills = this._resolvedRoomFills(space, disp);
     this._isoLightFloors = iso ? this._isoFirstFrame.lightFloors(roomFills.byId) : null;
     const showLqi = effectiveShowLqi(this._settings, disp.showLqi, this._config.show_signal);
@@ -14697,7 +14751,9 @@ export class HouseplanCard extends LitElement {
       ${this._stairsView.renderLayer(stairVolumes)}</g>`;
     const stage = html`
 
-        <div class=${this._modeTransitionPreparing && this._modePresenter.preparingStageClass ? this._modePresenter.preparingStageClass : stageClass}
+        <div class=${this._modeProjectionSource && this._modePresenter.sourceStageClass
+          ? this._modePresenter.sourceStageClass + ' mode-transition'
+          : this._modeTransitionPreparing && this._modePresenter.preparingStageClass ? this._modePresenter.preparingStageClass : stageClass}
           data-hp-plan-rotation=${this._rotation}
           data-hp-iso-floor-markers=${markerCamera ? 'true' : nothing}
           data-hp-iso-stage=${iso ? '4' : nothing} data-hp-iso-structural-builds=${iso ? this._isoStructuralBuildCount : nothing}

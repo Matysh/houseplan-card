@@ -139,11 +139,12 @@ function openingPaint(surface: IsoOpeningSurface, palette: Record<string, string
   const paint = (name: string, color: string, opacity = 1): Paint => ({ color: palette['--iso-opening-' + name] ?? color, opacity, lit: true });
   if (surface.kind === 'door-frame') return paint('door-frame', '#e9ece8');
   if (surface.kind === 'window-sill') return paint('sill-top', '#fffefa');
+  if (surface.kind === 'opening-lintel-underside') return paint('reveal', '#8b8d8c', side.opacity);
   if (surface.kind === 'leaf-edge' || surface.kind === 'leaf-top') return paint('edge', '#bec5c5');
   switch (surface.material) {
     case 'wall-top': return top;
     case 'wall-side': return side;
-    case 'reveal': return paint('reveal', '#8b8d8c');
+    case 'reveal': return paint('reveal', '#8b8d8c', side.opacity);
     case 'matte-leaf': return paint('leaf', '#f1f2ef');
     case 'light-frame': return paint(surface.kind.startsWith('window-') ? 'window-frame' : 'frame', '#c2cfd2');
     case 'light-sill': return paint('sill-side', '#e6e8e3');
@@ -198,6 +199,17 @@ function wallInk(shell: ReturnType<typeof plan3dWallShell>, top: Paint, side: Pa
   if (side.opacity > 0 && (base.length || vertical.length))
     inks.push(lineInk(positions([...base, ...vertical]), edgeTone(side.color), .4 * side.opacity));
   return inks;
+}
+
+function revealInk(surfaces: readonly IsoOpeningSurface[], side: Paint): LineSegments[] {
+  if (side.opacity <= 0) return [];
+  const faces: Face[] = surfaces
+    .filter(surface => surface.kind === 'jamb-reveal' || surface.kind === 'opening-lintel-underside')
+    .filter(surface => surface.points?.length)
+    .map(surface => [surface.points!.map(({ point: [x, y], z }): Plan3dVertex => [x, y, z])]);
+  // Extract the joined planes together: keep the physical corners and borders,
+  // without drawing triangulation diagonals or doubling their shared edges.
+  return faces.length ? [faceInk(faces, edgeTone(side.color), .4 * side.opacity)] : [];
 }
 
 function ribbonFloor({ points, closed }: Plan3dLedRibbon['path'], width: number): Polygon[] {
@@ -346,12 +358,13 @@ export class Plan3dWorld {
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
       this.light.shadows.prepare(_renderer);
+      this.labModels.prepareAmbient(_renderer);
       this.syncTransparency();
       this.transparency.prepare(camera);
     };
   }
 
-  invalidatePhysicalShadows(): void { this.light.shadows.invalidate(); }
+  invalidatePhysicalShadows(): void { this.light.shadows.invalidate(); this.labModels.invalidateAmbient(); }
 
   presentMarkers(markers: readonly Plan3dMarker[], density: number, raster?: MarkerRaster): void {
     this.markers.present(markers, density, raster);
@@ -544,9 +557,12 @@ export class Plan3dWorld {
     const translucentMasonry = top.opacity < 1 || side.opacity < 1;
     for (const surface of surfaces) {
       if (!surface.points?.length) continue;
-      const useFacing = translucentMasonry && surface.masonrySide !== undefined;
+      // Reveals are exposed aperture planes, visible through translucent walls
+      // from either side. They must not inherit the wall body's back-face cull.
+      const reveal = surface.kind === 'jamb-reveal' || surface.kind === 'opening-lintel-underside';
+      const useFacing = translucentMasonry && !reveal && surface.masonrySide !== undefined;
       if (translucentMasonry && (surface.masonrySide === 'join'
-        || (!useFacing && surface.hiddenInTranslucentMasonry))) continue;
+        || (!reveal && !useFacing && surface.hiddenInTranslucentMasonry))) continue;
       const color = openingPaint(surface, palette, top, side);
       const paint = useFacing ? { ...color, front: true } : color;
       const points = surface.points.map(({ point: [x, y], z }): Plan3dVertex => [x, y, z]);
@@ -1128,7 +1144,7 @@ export class Plan3dWorld {
       // The floor receives light; it cannot occlude an above-floor source.
       meshes[0].userData.hpLightTransparent = true;
       this.replace(this.structure, meshes);
-      const edges = wallInk(shell, top, side);
+      const edges = [...wallInk(shell, top, side), ...revealInk(surfaces, side)];
       if (contrastColors) for (const edge of edges) {
         const material = edge.material as LineBasicMaterial;
         material.color.set(paper); material.opacity = 1;

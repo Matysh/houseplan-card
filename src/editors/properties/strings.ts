@@ -7,6 +7,8 @@ const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cance
   swing_center:'opening.features.swing_center', placement_side:'opening.features.placement_side',
   light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture'} as const satisfies Record<string,I18nKey>;
 const en = {
+  stair_height: 'Stair height · 3D',
+  stair_height_hint: 'Height from the floor to the top tread. Leave blank to use the wall cut height.',
   opening_settings: 'Opening settings',
   change_opening_side: 'Change opening direction',
   vertical_height:'Opening height · 3D', sill_height:'Bottom edge above floor · 3D', model_height:'Height', model_elevation:'Height above floor', model_3d:'3D',
@@ -70,6 +72,8 @@ const en = {
 };
 type Key = keyof typeof en;
 const ru: Record<Key, string> = {
+  stair_height: 'Высота лестницы · 3D',
+  stair_height_hint: 'От пола до верхней ступени. Если поле пустое, используется высота среза стен.',
   opening_settings: 'Настройки проёма',
   change_opening_side: 'Изменить сторону открывания',
   vertical_height:'Высота проёма · 3D', sill_height:'Высота нижней грани · 3D', model_height:'Высота', model_elevation:'Высота над полом', model_3d:'3D',

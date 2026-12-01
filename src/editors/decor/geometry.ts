@@ -263,7 +263,7 @@ export function nudgeDecorShape(
   return { ...shape, x: shape.x + dx, y: shape.y + dy };
 }
 
-/** Resize an oriented box about the opposite corner. */
+/** Resize an oriented box about the opposite corner or edge midpoint. */
 export function resizeDecorBox(
   orig: DecorBox,
   sgx: number,
@@ -278,13 +278,14 @@ export function resizeDecorBox(
   const ux = Math.cos(a), uy = Math.sin(a);
   const vx = -Math.sin(a), vy = Math.cos(a);
   const cx = orig.x + orig.w / 2, cy = orig.y + orig.h / 2;
-  const flx = sgx > 0 ? -orig.w / 2 : orig.w / 2;
-  const fly = sgy > 0 ? -orig.h / 2 : orig.h / 2;
+  const flx = sgx ? -sgx * orig.w / 2 : 0;
+  const fly = sgy ? -sgy * orig.h / 2 : 0;
   const fx = cx + flx * ux + fly * vx;
   const fy = cy + flx * uy + fly * vy;
   const rx = px - fx, ry = py - fy;
-  let w = (rx * ux + ry * uy) * (sgx > 0 ? 1 : -1);
-  let h = (rx * vx + ry * vy) * (sgy > 0 ? 1 : -1);
+  let w = sgx ? (rx * ux + ry * uy) * sgx : orig.w;
+  let h = sgy ? (rx * vx + ry * vy) * sgy : orig.h;
+  keepAspect = keepAspect && !!sgx && !!sgy;
   let proportionalScale: number | null = null;
   if (keepAspect) {
     const kx = w / Math.max(orig.w, minSize);
@@ -334,14 +335,14 @@ export function resizeDecorBox(
         }
       }
     } else {
-      w = Math.round(w / step) * step;
-      h = Math.round(h / step) * step;
+      if (sgx) w = Math.round(w / step) * step;
+      if (sgy) h = Math.round(h / step) * step;
     }
   }
-  w = Math.max(minSize, w);
-  h = Math.max(minSize, h);
-  const ncx = fx + (sgx > 0 ? w / 2 : -w / 2) * ux + (sgy > 0 ? h / 2 : -h / 2) * vx;
-  const ncy = fy + (sgx > 0 ? w / 2 : -w / 2) * uy + (sgy > 0 ? h / 2 : -h / 2) * vy;
+  if (sgx) w = Math.max(minSize, w);
+  if (sgy) h = Math.max(minSize, h);
+  const ncx = fx + sgx * w / 2 * ux + sgy * h / 2 * vx;
+  const ncy = fy + sgx * w / 2 * uy + sgy * h / 2 * vy;
   return { x: ncx - w / 2, y: ncy - h / 2, w, h, angle: normalizeAngle(orig.angle) || undefined };
 }
 

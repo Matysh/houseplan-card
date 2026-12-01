@@ -16,6 +16,7 @@ import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
 import { furnitureVerticalSize } from '../../furniture-height';
 import { openingHeightDefault, openingVerticalFields } from '../../opening-dialog-model';
+import { isoDisplayWallHeight } from '../../iso-projection';
 
 export interface PropertiesSpace extends PropertiesBackdrop {
   id: string; title: string; plan_url?: string;
@@ -200,6 +201,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       featureTitle = kind;
       const directions = stair.kind === 'straight' ? [['forward', 'up'], ['backward', 'down']] : [['clockwise', 'clockwise'], ['counterclockwise', 'counterclockwise']];
       features.push(choice('direction', 'direction', stair.direction, directions.map(([value, key]) => ({ value, label: t(key as PropertiesString) }))));
+      if (stair.kind === 'spiral' || stair.direction === 'forward') {
+        features.push({key:'stair_height',label:'stair_height',value:stair.height_cm ?? null,unit:'cm',
+          min:1,max:10000,reason:'stair_height_hint',placeholder:isoDisplayWallHeight(space as Parameters<typeof isoDisplayWallHeight>[0]) / isoDisplayWallHeight() * 140,wide:true});
+      }
     } else if (target.kind === 'device') {
       kind = 'device'; title = target.value.name;
       const pos = context.position(target.value);

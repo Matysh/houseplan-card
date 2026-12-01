@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MeshBasicMaterial } from 'three';
-import { modelBudget, readModelAssets } from '../test-build/model-assets.js';
+import { modelBudget, readModelAssets, ensureModelViews, modelViewsReady, loadedModelAssets, modelStatus,
+  clearModelViews, ownModelAsset } from '../test-build/model-assets.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 
@@ -34,6 +35,99 @@ test('#1627 saved placement order charges every draw and counts shared textures 
     ['first', 'pending'], ['same', 'pending'], ['over', 'over-budget'], ['later', 'pending'],
     ['last', 'pending'], ['missing', 'missing'],
   ]);
+});
+
+test('returning to a floor reuses decoded models synchronously and clears them with authority', async t => {
+  const { row, bytes } = modelGlbFixture();
+  let fetches = 0, updated;
+  t.mock.method(globalThis, 'fetch', async () => { fetches++; return new Response(bytes); });
+  const documentBefore = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const locationBefore = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { baseURI: 'http://lab/' } });
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'http://lab' } });
+  t.after(() => {
+    if (documentBefore) Object.defineProperty(globalThis, 'document', documentBefore); else delete globalThis.document;
+    if (locationBefore) Object.defineProperty(globalThis, 'location', locationBefore); else delete globalThis.location;
+  });
+  const host = { planHost: { authorityKey: 'session-a',
+    environment: { ready: true, permissions: { read: true } },
+    content: { resolveAssets: async () => ({ assets: [row] }), resolve: async () => ({ [row.url]: row.url }) },
+  }, requestUpdate: () => updated?.() };
+  t.after(() => clearModelViews(host));
+  const shapes = [{ id: 'm', asset_id: row.asset_id }];
+  const firstPaint = new Promise(resolve => { updated = resolve; });
+  ensureModelViews(host, shapes);
+  assert.equal(modelViewsReady(host, shapes), false);
+  await firstPaint;
+  const asset = loadedModelAssets(host).get(row.asset_id);
+  assert.ok(asset);
+  let disposals = 0;
+  asset.scene.traverse(mesh => { if (mesh.isMesh) mesh.geometry.addEventListener('dispose', () => disposals++); });
+  const releaseRenderer = ownModelAsset(asset);
+  ensureModelViews(host, []);
+  assert.equal(disposals, 0, 'leaving the floor keeps its decoded content warm');
+  ensureModelViews(host, shapes);
+  assert.equal(modelViewsReady(host, shapes), true, 'no late decode/update on warm entry');
+  assert.equal(loadedModelAssets(host).get(row.asset_id), asset);
+  assert.equal(fetches, 1);
+  ensureModelViews(host, []);
+  host.planHost.authorityKey = 'session-b';
+  assert.equal(modelViewsReady(host, shapes), false, 'a different authority cannot reuse this cache');
+  assert.equal(disposals, 0, 'an outgoing renderer keeps its own reference');
+  releaseRenderer();
+  assert.equal(disposals, 1, 'last owner releases the old geometry');
+
+  // Three inactive 8M-texel assets exceed the 16M cache allowance. The oldest
+  // one must leave while the two recent models remain immediately reusable.
+  const rows = ['a', 'b', 'c'].map(char => {
+    const asset_id = char.repeat(64);
+    return { ...row, asset_id, url: `/api/houseplan/content/assets/_/${asset_id}.glb`,
+      model: { ...row.model, texels: 8_000_000 } };
+  });
+  host.planHost.content.resolveAssets = async () => ({ assets: rows });
+  host.planHost.content.resolve = async paths => Object.fromEntries(paths.map(path => [path, path]));
+  const released = [0, 0, 0];
+  for (const [i, record] of rows.entries()) {
+    const ready = new Promise(resolve => { updated = resolve; });
+    ensureModelViews(host, [{ id: `m${i}`, asset_id: record.asset_id }]);
+    await ready;
+    loadedModelAssets(host).get(record.asset_id).scene.traverse(mesh => {
+      if (mesh.isMesh) mesh.geometry.addEventListener('dispose', () => released[i]++);
+    });
+    ensureModelViews(host, []);
+  }
+  assert.deepEqual(released, [1, 0, 0], 'inactive cache evicts oldest decoded content at its budget');
+  const recent = [{ id: 'm2', asset_id: rows[2].asset_id }];
+  ensureModelViews(host, recent);
+  assert.equal(modelViewsReady(host, recent), true);
+  assert.equal(fetches, 4, 'recent model does not fetch again');
+});
+
+test('#1644 a stalled asset catalog finishes the current model frame and discards a late result', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { row } = modelGlbFixture({});
+  const shapes = [{ id: 'm', asset_id: row.asset_id }];
+  let resolveCatalog;
+  let updates = 0;
+  let signedRequests = 0;
+  const host = { planHost: { authorityKey: 'stall',
+    environment: { ready: true, permissions: { read: true } },
+    content: {
+      resolveAssets: () => new Promise(resolve => { resolveCatalog = resolve; }),
+      resolve: async () => { signedRequests++; return {}; },
+    },
+  }, requestUpdate: () => { updates++; } };
+  t.after(() => clearModelViews(host));
+  ensureModelViews(host, shapes);
+  assert.equal(modelViewsReady(host, shapes), false);
+  t.mock.timers.tick(8_000);
+  await new Promise(setImmediate);
+  assert.equal(modelViewsReady(host, shapes), true);
+  assert.equal(modelStatus(host, 'm'), 'missing');
+  resolveCatalog({ assets: [row] });
+  await new Promise(setImmediate);
+  assert.equal(updates, 1);
+  assert.equal(signedRequests, 0);
 });
 
 test('#1627 actual GLB decode merges compatible triangle lists and leaves BLEND draw packets sortable', async () => {

@@ -50,6 +50,7 @@ interface ModeTransitionPresentationHost {
   panelHeaderChoice: PanelHeaderMeasurement;
   readonly reducedMotion: boolean;
   readonly renderProjection: PlanProjection;
+  projectionPaintReady(): boolean;
   readonly rotation: PlanRotation;
   readonly spaceSelectLoad: Promise<unknown> | null;
   readonly modeSceneRevision: number;
@@ -85,12 +86,41 @@ export class ModeTransitionPresentation {
   preparingStageClass: string | null = null;
   preparedStageClass = '';
   private headerPositions = new Map<string, HeaderPosition>();
+  sourceStageClass: string | null = null;
+  private projectionWaiting = false;
+  private projectionRendered = false;
 
   constructor(private readonly host: ModeTransitionPresentationHost) {}
 
   adoptRenderedStyles(): void {
     this.nodeCache.clear();
     this.styles.adoptRenderedStyles();
+    if (this.projectionWaiting && !this.host.modeProjectionSource) this.projectionRendered = true;
+  }
+
+  progress(state: ModeTransitionState, elapsed: number): number {
+    if (!this.host.modeProjectionCrossing) return elapsed;
+    if (elapsed < .5 && this.host.modeProjectionSource) return elapsed;
+    if (this.host.modeProjectionSource) {
+      // Always publish a fully transparent frame, even when a slow RAF skips
+      // the midpoint. The outgoing DOM and GPU frame remain untouched until now.
+      this.projectionWaiting = true;
+      this.projectionRendered = false;
+      this.host.modeProjectionSource = null;
+      this.host.isoProjectionSnapshot = null;
+      this.projectionOpacity = 0;
+      this.host.requestUpdate();
+      return .5;
+    }
+    if (this.projectionWaiting) {
+      if (!this.projectionRendered || !this.host.projectionPaintReady()) return .5;
+      this.projectionWaiting = false;
+      // Give the destination its full fade-in after its first complete frame;
+      // asset loading is not allowed to consume the visible half of the motion.
+      state.startedAt = performance.now() - state.duration / 2;
+      return .5;
+    }
+    return elapsed;
   }
 
   current(mode = this.host.mode): ModeVisualState | null {
@@ -191,6 +221,9 @@ export class ModeTransitionPresentation {
     owner.set(stage, 'background', visual.stageColor);
     owner.setInert(stage, true);
     const plan = visual.planWeight ?? 0;
+    // A projection crossing fades the complete scene once. Mutating its
+    // internal layers would recolour/remove parts of the retained source.
+    if (!this.host.modeProjectionCrossing) {
     const surfaces = root.querySelector('.hp-mode-scene-svg');
     if (surfaces) {
       const layer = (id: string, weight: (value: ModeVisualState) => number): void => {
@@ -246,6 +279,7 @@ export class ModeTransitionPresentation {
     for (const device of devices)
       owner.filterOpacity(device, Math.max(0, 1 - .65 * plan / visual.architectureOpacity),
         moving || this.host.modeTransitionPreparing);
+    }
     const properties = root.querySelector<HTMLElement>('.hp-properties');
     owner.setInert(properties, true);
     owner.set(properties, 'transform', 'translateX(' + (1 - visual.editorWeight) * 100 + '%)');
@@ -305,6 +339,9 @@ export class ModeTransitionPresentation {
 
   clear(): void {
     this.origin = null;
+    this.sourceStageClass = null;
+    this.projectionWaiting = false;
+    this.projectionRendered = false;
     this.preparingStageClass = null;
     this.nodeCache.clear();
     this.styles.clear();
@@ -328,13 +365,7 @@ export class ModeTransitionPresentation {
   private paintFrame(state: ModeTransitionState): void {
     if (state.targetMode !== this.host.mode) return;
     if (this.host.modeProjectionCrossing) {
-      const progress = state.duration > 0 ? Math.min(1, Math.max(0, (performance.now() - state.startedAt) / state.duration)) : 1;
-      if (progress >= .5 && this.host.modeProjectionSource) {
-        // One projection commit while the real scene is transparent. No
-        // overlaid scenes or copied DOM, and no per-frame scene construction.
-        this.host.modeProjectionSource = null; this.host.isoProjectionSnapshot = null;
-        this.host.requestUpdate();
-      }
+      const progress = state.progress ?? 0;
       this.projectionOpacity = Math.abs(progress * 2 - 1);
       const scene = this.host.renderRoot.querySelector<HTMLElement>('.zoomwrap');
       if (scene) scene.style.opacity = String(this.projectionOpacity);
@@ -424,6 +455,8 @@ export class ModeTransitionPresentation {
       this.host.compactSpaces = layout.header.phase >= 3;
     }
     this.preparingStageClass = this.host.modeProjectionCrossing ? null : this.host.stageEl?.className.replace(/\s+mode-transition\b/g, '') ?? null;
+    this.sourceStageClass = this.host.modeProjectionCrossing
+      ? this.host.stageEl?.className.replace(/\s+mode-transition\b/g, '') ?? null : null;
     void this.host.updateComplete.then(async () => {
       if (!this.host.isConnected || request !== this.host.modeTransitionRequest || this.host.mode !== targetMode) {
         // Only clean the generation that still owns the preparing flag. A
@@ -503,7 +536,7 @@ export class ModeTransitionPresentation {
         // before any motion or rendering opportunity. Presentation retains it
         // until the final Lit commit, exactly like a prepared inert binding.
         if (this.host.stageEl) this.host.stageEl.inert = true;
-        if (this.host.stageEl) this.host.stageEl.className = this.preparedStageClass + ' mode-transition';
+        if (this.host.stageEl) this.host.stageEl.className = (this.sourceStageClass ?? this.preparedStageClass) + ' mode-transition';
         this.preparingStageClass = null;
         // Keep the already-rendered HTML and SVG raster coordinates fixed.
         // Enlarging only their parent here would stretch marker faces on Y.

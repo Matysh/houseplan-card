@@ -4,6 +4,20 @@ import type { DecorModel3d } from './editors/decor/types';
 import type { PlanHost } from './plan-host';
 
 const MIME = 'model/gltf-binary';
+const MODEL_WAIT_MS = 8_000;
+
+async function modelDeadline<T>(load: (signal: AbortSignal) => Promise<T>, delay = MODEL_WAIT_MS): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(Error('model_asset_timeout'));
+    }, delay);
+  });
+  try { return await Promise.race([timeout, load(controller.signal)]); }
+  finally { clearTimeout(timer!); }
+}
 export const MAX_MODEL_BYTES = 10 * 1024 * 1024;
 export const MODEL_ASSETS_API = 1;
 type Extent = [number, number, number];
@@ -44,6 +58,7 @@ interface FloorModels {
   statuses: Map<string, ModelStatus>;
   loaded: Map<string, LoadedModelAsset>;
   releases: Map<string, () => void>;
+  cached: Map<string, { asset: LoadedModelAsset; release: () => void }>;
   resolve: Map<string, ModelAssetRow>;
   loading: Map<string, Promise<LoadedModelAsset>>;
 }
@@ -91,19 +106,43 @@ export function disposeModelAsset(asset: LoadedModelAsset): void {
 }
 
 function retainFloorAssets(state: FloorModels, next: Map<string, LoadedModelAsset>): void {
-  for (const [id, asset] of next) if (!state.releases.has(id)) state.releases.set(id, ownModelAsset(asset));
+  for (const [id, asset] of next) if (!state.releases.has(id)) {
+    const cached = state.cached.get(id);
+    state.cached.delete(id);
+    state.releases.set(id, cached?.release ?? ownModelAsset(asset));
+  }
   for (const [id, release] of state.releases) {
     if (next.has(id)) continue;
     state.releases.delete(id);
-    release();
+    state.cached.set(id, { asset: state.loaded.get(id)!, release });
   }
   state.loaded = next;
+  trimModelCache(state);
+}
+
+function trimModelCache(state: FloorModels): void {
+  // Keep recently decoded, content-addressed models across floor changes.
+  // Bound inactive residency independently of the active floor's own budget.
+  let bytes = 0, texels = 0, triangles = 0, count = 0;
+  for (const [id, entry] of [...state.cached].reverse()) {
+    const row = entry.asset.record;
+    if (count >= 16 || bytes + row.bytes > 32 * 1024 * 1024
+        || texels + row.model.texels > 16_000_000 || triangles + row.model.triangles > 250_000) {
+      state.cached.delete(id); entry.release();
+    } else { count++; bytes += row.bytes; texels += row.model.texels; triangles += row.model.triangles; }
+  }
+}
+
+function releaseFloorAssets(state: FloorModels): void {
+  for (const release of state.releases.values()) release();
+  for (const entry of state.cached.values()) entry.release();
+  state.releases.clear(); state.cached.clear(); state.loaded.clear();
 }
 
 export function clearModelViews(host: ModelAssetHost): void {
   const state = floors.get(host);
   if (!state) return;
-  retainFloorAssets(state, new Map());
+  releaseFloorAssets(state);
   floors.delete(host);
 }
 
@@ -112,10 +151,10 @@ function floor(host: ModelAssetHost): FloorModels {
   const authority = host.planHost.authorityKey;
   let state = floors.get(host);
   if (!state || state.authority !== authority) {
-    if (state) retainFloorAssets(state, new Map());
+    if (state) releaseFloorAssets(state);
     state = {
       authority, revision: (state?.revision ?? 0) + 1, key: '', sequence: 0,
-      ready: true, statuses: new Map(), loaded: new Map(), releases: new Map(), resolve: new Map(), loading: new Map(),
+      ready: true, statuses: new Map(), loaded: new Map(), releases: new Map(), cached: new Map(), resolve: new Map(), loading: new Map(),
     };
     floors.set(host, state);
   }
@@ -184,13 +223,13 @@ export function rememberModelAsset(host: ModelAssetHost, row: ModelAssetRow): vo
   state.key = '';
 }
 
-async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow): Promise<ArrayBuffer> {
+async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<ArrayBuffer> {
   const content = await host.planHost.content.resolve([row.url]);
   const source = content[row.url];
   if (!source) throw Error('model_asset_unavailable');
   const url = new URL(source, document.baseURI);
   if (url.protocol !== 'blob:' && url.origin !== location.origin) throw Error('model_asset_unavailable');
-  const response = await fetch(url, { credentials: 'same-origin', redirect: 'error' });
+  const response = await fetch(url, { credentials: 'same-origin', redirect: 'error', signal });
   if (!response.ok || !response.body) throw Error('model_asset_unavailable');
   // Do not let an obsolete endpoint guess a different content type or load
   // more data than the catalog says is stored for this exact hash.
@@ -217,16 +256,23 @@ async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow): Promise<Arr
 
 export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promise<LoadedModelAsset> {
   const state = floor(host);
-  const loaded = state.loaded.get(row.asset_id);
+  const loaded = state.loaded.get(row.asset_id) ?? state.cached.get(row.asset_id)?.asset;
   if (loaded) return Promise.resolve(loaded);
   const pending = state.loading.get(row.asset_id);
   if (pending) return pending;
-  const request = (async () => {
-    const bytes = await fetchAsset(host, row);
+  const request = modelDeadline(async signal => {
+    const bytes = await fetchAsset(host, row, signal);
     const { decodeModelAsset } = await import('./lab-models');
-    if (!ownsFloor(host, state)) throw Error('context-changed');
-    return decodeModelAsset(row, bytes);
-  })();
+    if (signal.aborted || !ownsFloor(host, state)) throw Error('context-changed');
+    const asset = await decodeModelAsset(row, bytes);
+    if (signal.aborted || !ownsFloor(host, state)) {
+      disposeModelAsset(asset);
+      throw Error('context-changed');
+    }
+    state.cached.set(row.asset_id, { asset, release: ownModelAsset(asset) });
+    trimModelCache(state);
+    return asset;
+  });
   state.loading.set(row.asset_id, request);
   void request.finally(() => {
     if (state.loading.get(row.asset_id) === request) state.loading.delete(row.asset_id);
@@ -236,14 +282,16 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promis
 
 export async function loadModelThumbnail(host: ModelAssetHost, row: ModelAssetRow): Promise<string | undefined> {
   const state = floor(host);
-  const live = state.loaded.get(row.asset_id);
+  const live = state.loaded.get(row.asset_id) ?? state.cached.get(row.asset_id)?.asset;
   if (live) return live.preview;
-  const bytes = await fetchAsset(host, row);
-  const { decodeModelAsset } = await import('./lab-models');
-  if (!ownsFloor(host, state)) return undefined;
-  const asset = await decodeModelAsset(row, bytes, true);
-  try { return ownsFloor(host, state) ? asset.preview : undefined; }
-  finally { disposeModelAsset(asset); }
+  return modelDeadline(async signal => {
+    const bytes = await fetchAsset(host, row, signal);
+    const { decodeModelAsset } = await import('./lab-models');
+    if (signal.aborted || !ownsFloor(host, state)) return undefined;
+    const asset = await decodeModelAsset(row, bytes, true);
+    try { return !signal.aborted && ownsFloor(host, state) ? asset.preview : undefined; }
+    finally { disposeModelAsset(asset); }
+  });
 }
 
 export function modelBudget(
@@ -286,11 +334,37 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
     state.revision++;
     return;
   }
+  // A warm floor is complete in this render, without a Promise/missing-model
+  // frame between the tab change and the ordinary entrance animation.
+  if (shapes.every(shape => state.resolve.has(shape.asset_id))) {
+    const decisions = modelBudget(shapes, state.resolve);
+    const next = new Map<string, LoadedModelAsset>();
+    let warm = true;
+    for (const shape of shapes) {
+      if (decisions.get(shape.id) !== 'pending') continue;
+      const asset = state.loaded.get(shape.asset_id) ?? state.cached.get(shape.asset_id)?.asset;
+      if (!asset) { warm = false; break; }
+      next.set(shape.asset_id, asset); decisions.set(shape.id, 'visible');
+    }
+    if (warm) {
+      state.statuses = decisions;
+      retainFloorAssets(state, next);
+      state.ready = true; state.revision++;
+      return;
+    }
+  }
+  const deadline = Date.now() + MODEL_WAIT_MS;
+  const duringLoad = <T>(load: () => Promise<T>): Promise<T> => {
+    const remaining = deadline - Date.now();
+    return remaining > 0 ? modelDeadline(load, remaining) : Promise.reject(Error('model_asset_timeout'));
+  };
   void (async () => {
+    const owners: (() => void)[] = [];
     try {
       const ids = [...new Set(shapes.map(shape => shape.asset_id))].filter(id => !state.resolve.has(id));
       for (let begin = 0; begin < ids.length; begin += DECOR_ASSET_RESOLVE_BATCH) {
-        const rows = readModelAssets(await host.planHost.content.resolveAssets(ids.slice(begin, begin + DECOR_ASSET_RESOLVE_BATCH)));
+        const slice = ids.slice(begin, begin + DECOR_ASSET_RESOLVE_BATCH);
+        const rows = readModelAssets(await duringLoad(() => host.planHost.content.resolveAssets(slice)));
         if (!live()) return;
         for (const row of rows) state.resolve.set(row.asset_id, row);
       }
@@ -300,8 +374,9 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
         if (decisions.get(shape.id) !== 'pending') continue;
         if (!pending.has(shape.asset_id)) {
           try {
-            const asset = await loadModelAsset(host, state.resolve.get(shape.asset_id)!);
+            const asset = await duringLoad(() => loadModelAsset(host, state.resolve.get(shape.asset_id)!));
             if (!live()) return;
+            owners.push(ownModelAsset(asset));
             pending.set(shape.asset_id, asset);
           } catch {
             pending.set(shape.asset_id, null);
@@ -320,6 +395,7 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
         retainFloorAssets(state, new Map());
       }
     } finally {
+      for (const release of owners) release();
       if (live()) {
         state.ready = true;
         state.revision++;

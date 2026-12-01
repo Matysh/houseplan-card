@@ -1,4 +1,5 @@
 /** GLB decoding, previews and WebGL scene meshes. */
+import { LabModelAmbient } from './lab-model-ambient';
 import {LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, type BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -237,11 +238,18 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
 
 type ModelMaterial = MeshBasicMaterial | MeshStandardMaterial;
 
+// An atlas has 768² depth and red texels. Bound the total independently
+// of the geometry budget, including floors with many tiny imported meshes.
+const MAX_MODEL_AMBIENT_ATLASES = 8;
+
 export class LabModelWorld {
   readonly group = new Group();
   private key = '';
   shadows:LabModelFloorShadow[]=[];
   private assetOwners: (() => void)[] = [];
+  private ambient: LabModelAmbient[] = [];
+  prepareAmbient(renderer: WebGLRenderer): void { for (const ao of this.ambient) ao.prepare(renderer); }
+  invalidateAmbient(): void { for (const ao of this.ambient) ao.invalidate(); }
   get shadowKey(){return this.key;}
   constructor(_changed?: () => void, private litMaterial?: (params: MeshBasicMaterialParameters) => MeshBasicMaterial) {}
   present(shapes: readonly DecorModel3d[], width: number, depth: number, cellCm: number,
@@ -258,6 +266,7 @@ export class LabModelWorld {
     this.assetOwners = owners;
     const unit = GRID_PITCH / cellCm;
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
+      const ambientMaterials: MeshBasicMaterial[] = [];
       const sx=sh.w*width/s[0],sy=sh.height_cm*unit/s[1],sz=sh.h*depth/s[2];
       if(a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
         angle:(sh.angle??0)*Math.PI/180,elevation:Math.max(0,sh.elevation_cm),unit,
@@ -294,12 +303,21 @@ export class LabModelWorld {
           object.geometry.setAttribute('color', new Float32BufferAttribute(colors, channels));
         }
         const display = materials.map(material => this.displayMaterial(material, contrastInk, contrastVertexAlpha));
+        if (this.litMaterial && contrastInk === undefined)
+          display.forEach((material, i) => { if (!(materials[i] instanceof MeshBasicMaterial) && !materials[i].transparent) ambientMaterials.push(material); });
         object.material = Array.isArray(source) ? display : display[0];
         // GLTFLoader marks only BLEND as transparent. OPAQUE and MASK remain
         // shadow casters and the latter keeps its texture/vertex alpha cutoff.
         object.userData.hpLightTransparent = materials.every(material => material.transparent);
       });
       wrapper.add(root);wrapper.rotation.y=-(sh.angle??0)*Math.PI/180;wrapper.position.set((sh.x+sh.w/2)*width,sh.elevation_cm*unit,(sh.y+sh.h/2)*depth);this.group.add(wrapper);
+      if (ambientMaterials.length && this.ambient.length < MAX_MODEL_AMBIENT_ATLASES) {
+        const ao = new LabModelAmbient(wrapper);
+        for (const material of ambientMaterials) ao.apply(material);
+        this.ambient.push(ao);
+      } else {
+        for (const material of ambientMaterials) LabModelAmbient.baseLight(material);
+      }
     }
   }
 
@@ -338,6 +356,8 @@ export class LabModelWorld {
   }
 
   dispose(): void {
+    for (const ao of this.ambient) ao.dispose();
+    this.ambient = [];
     this.group.traverse(object => {
       if (object instanceof Mesh) {
         object.geometry.dispose();

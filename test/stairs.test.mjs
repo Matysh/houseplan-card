@@ -31,6 +31,7 @@ import {
   stairPhysicalSizeCm,
   stairTargetState,
 } from '../test-build/stairs-editor-model.js';
+import { isoDisplayWallHeight } from '../test-build/iso-projection.js';
 import { StairViewRuntime } from '../test-build/stairs-view.js';
 import { physicalStairVolume, straightStairInk } from '../test-build/stairs-volume.js';
 
@@ -68,6 +69,22 @@ test('straight stair ink follows step edges, not triangulation of the concave fl
     }
   }
   assert.equal(physicalStairVolume(spiral(), 5).kind, 'spiral');
+});
+
+test('#1644 stair cut and explicit height change the volume without moving the footprint', () => {
+  for (const create of [straight, spiral]) {
+    const stair = create();
+    const reference = physicalStairVolume(stair, 5);
+    const lowered = physicalStairVolume(stair, 5, isoDisplayWallHeight() / 2);
+    assert.ok(lowered.height < reference.height, 'cached automatic volume follows a changed wall cut');
+    const custom = create({ height_cm: 280 });
+    const first = physicalStairVolume(custom, 5);
+    assert.ok(Math.abs(first.height - reference.height * 2) < 1e-9);
+    assert.equal(physicalStairVolume(custom, 5, isoDisplayWallHeight() / 2), first);
+    assert.deepEqual(first.footprint, reference.footprint);
+    assert.ok(Math.abs(Math.max(...first.faces.flatMap(face => face.vertices.map(point => point[2]))) - first.height) < 1e-9);
+  }
+  assert.equal(physicalStairVolume(straight({ direction: 'backward', height_cm: 280 }), 5), null);
 });
 
 test('#688 all stair linework shares one physical 3.6 cm contract', () => {

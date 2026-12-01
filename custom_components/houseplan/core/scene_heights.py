@@ -1,4 +1,4 @@
-"""Physical centimetres for the 3D wall cut, openings and furniture."""
+"""Physical centimetres for the 3D wall cut, openings, furniture and stairs."""
 from __future__ import annotations
 
 import voluptuous as vol
@@ -16,6 +16,7 @@ WALL_SECTION_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=1, max=600))
 OPENING_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=1, max=600))
 SILL_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=0, max=600))
 FURNITURE_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=0.1, max=10000))
+STAIR_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=1, max=10000))
 FURNITURE_ELEVATION_CM = vol.All(_strict_number, vol.Range(min=0, max=10000))
 
 

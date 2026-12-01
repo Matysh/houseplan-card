@@ -16,7 +16,8 @@ function validateJson(value, depth = 0, budget = { nodes: 0 }) {
 }
 
 export function sessionIdentity(provenance) {
-  const { datasetId, productFingerprint } = provenance;
+  const { datasetId } = provenance;
+  const productFingerprint = provenance.sessionFingerprint || provenance.productFingerprint;
   if (typeof datasetId !== 'string' || !datasetId || typeof productFingerprint !== 'string' || !productFingerprint) fail('missing dataset provenance');
   return { datasetId, productFingerprint };
 }
@@ -156,7 +157,8 @@ export function installNetworkGuard(win) {
     const request = typeof input === 'object' && input !== null && 'url' in input;
     const url = request ? input.url : input;
     const method = String(options?.method || (request && input.method) || 'GET').toUpperCase();
-    if (!sameOrigin(url) || !['GET', 'HEAD'].includes(method)) {
+    // GLB textures are decoded from in-memory object URLs belonging to this lab.
+    if ((!sameOrigin(url) && !localBlob(url)) || !['GET', 'HEAD'].includes(method)) {
       recordBlock('fetch'); return Promise.reject(Error('UI Lab: external or write request blocked'));
     }
     return originalFetch(input, options);

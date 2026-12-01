@@ -107,10 +107,22 @@ neutral opening poses. Live readings, devices, lights and device-driven art
 arrive with the live frame. SVG export builds a separate flat vector view
 while the current 3D view stays on screen.
 
+Decoded GLB models are reused across floor changes within the same card and
+read authority. The inactive cache is bounded by 16 assets, 32 MiB of source
+data, 16 million texels and 250,000 triangles. Cold model loading shares an
+eight-second deadline. A waiting 3D floor requires the current frame stamp
+including the model revision before it enters. Missing assets release the
+wait without publishing an older floor. Imported lit opaque materials use
+model-space ambient shading, with up to eight depth atlases per scene.
+Further models use the same base ambient adjustment.
+
 In 3D View, room hover intersects the painted camera ray with the wall
 section plane. The room's inner contour determines both the tooltip and
 the highlight. The outline follows that contour at the wall cut, and the
-hover tint stays on the floor. Click and tap keep their floor-based targets.
+hover tint stays on the floor. Low openings leave the section outline intact.
+Click or tap to fit that same contour, including a wall inside it. Dedicated
+targets such as device faces and opening controls retain their actions.
+Double-clicking the scene still fits the whole plan.
 
 ### Device height
 

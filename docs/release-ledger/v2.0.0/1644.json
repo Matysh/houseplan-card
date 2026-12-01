@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1644,
+  "baseStable": "v2.0.0",
+  "category": "major",
+  "rationale": "Adds configurable 3D stair heights and improves imported model, room, opening and decor editing workflows.",
+  "summary": {
+    "ru": "Высота лестниц, улучшенное затенение и загрузка GLB, обновлённые инструменты декора и 3D-план.",
+    "en": "Set stair heights, see GLB details more clearly, and edit decor with improved 3D tools."
+  }
+}

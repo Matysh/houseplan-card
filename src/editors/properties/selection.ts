@@ -55,6 +55,8 @@ export function renderPropertiesSelection(target: PropertiesTarget | null, conte
     content = svg`<g transform=${box.angle ? `rotate(${box.angle} ${anchor[0]} ${anchor[1]})` : nothing}>
       <rect x=${box.x} y=${box.y} width=${box.w} height=${box.h}></rect>
       ${[box.x,box.x+box.w].flatMap(x=>[box.y,box.y+box.h].map(y=>handle(x,y)))}
+      ${target.kind === 'decor' && target.value.kind !== 'text'
+        ? svg`${handle(cx,box.y)}${handle(box.x+box.w,cy)}${handle(cx,box.y+box.h)}${handle(box.x,cy)}` : nothing}
       <path d="M${cx} ${box.y}v${-24*px}"></path><circle cx=${cx} cy=${box.y-24*px} r=${4*px} fill="white"></circle>
       ${pivot(cx,cy)}</g>`;
   } else if (target.kind === 'led') {

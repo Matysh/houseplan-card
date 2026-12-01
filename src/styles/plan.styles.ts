@@ -946,12 +946,12 @@ export const planStyles = css`
     .dtframe .dtrot { cursor: grab; }
     .dtframe .dt-ew { cursor: ew-resize; }
     .dtframe .dt-ns { cursor: ns-resize; }
-    .dtfurnitureframe .dtrot,
+    .dtframe .dtrot,
     .hp-stair-frame .dtrot,
     .hp-column-frame .dtrot {
       cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18.4 7.2A8 8 0 1 0 20 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='m15.5 3.8 3.2 3.5-4.6.8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12, grab;
     }
-    .dtfurnitureframe .dtrot:active,
+    .dtframe .dtrot:active,
     .hp-stair-frame .dtrot:active,
     .hp-column-frame .dtrot:active { cursor: grabbing; }
     .hp-column-frame { --hp-accent: #078a9e; }

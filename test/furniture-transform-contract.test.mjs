@@ -14,12 +14,12 @@ test('#383 furniture uses its continuous signed path without changing shared dec
   assert.match(move, /resizeDecorBox\([\s\S]*this\.host\._gridPitch, this\.host\._gridPitch/);
 });
 
-test('#383 furniture frame alone has four middle handles and a local rotation cursor', () => {
+test('decor boxes share four middle handles and a local rotation cursor', () => {
   const frame = card.slice(card.indexOf('private _renderTextFrame('), card.indexOf('private get _furniturePreviewPlacement'));
   assert.match(frame, /const sides:[\s\S]*\[0, -1, 'ns'\][\s\S]*\[-1, 0, 'ew'\]/);
   assert.match(frame, /sh\.kind === 'furniture'/);
   assert.match(frame, /dtfurnitureframe/);
-  assert.match(styles, /\.dtfurnitureframe \.dtrot[\s\S]*data:image\/svg\+xml/);
+  assert.match(styles, /\.dtframe \.dtrot[\s\S]*data:image\/svg\+xml/);
   assert.match(styles, /\.dtframe \.dt-ew \{ cursor: ew-resize; \}/);
 });
 

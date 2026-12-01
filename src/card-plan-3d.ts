@@ -121,6 +121,10 @@ export class CardPlan3d {
     if (!this.recovery) this.startRecovery('3d-discard');
   }
 
+  waitForInitialModels(): void {
+    if (!this.recovery && !this.lastScope) this.startRecovery('3d-model-frame');
+  }
+
   startConnectionRecovery(): void {
     if (!this.recovery) this.startRecovery('3d-ha-await-frame');
   }
@@ -382,15 +386,16 @@ export class CardPlan3d {
           if (this.host !== host || this.authority !== this.port.authority()) return;
           const submitted = this.submitted;
           if (complete && stamp && submitted?.stamp === stamp && stamp === this.stamp()) {
-            const floorChanged = this.paintedFloor !== submitted.floor;
             const frameChanged = this.paintedStamp !== stamp;
             this.paintedFloor = submitted.floor;
             this.lastScope = submitted.scope;
             this.lastStructure = submitted.structure;
             this.paintedStamp = stamp;
             const reveal = this.revealRecovery();
-            if (reveal || frameChanged && this.port.needsPaintProof()
-                || floorChanged && this.port.switchPhase() === 'waiting') this.port.redraw();
+            // Model decoding can finish after the floor geometry was copied.
+            // Its new stamp must wake the waiting reveal even on the same floor.
+            if (reveal || frameChanged && (this.port.needsPaintProof()
+                || this.port.switchPhase() === 'waiting')) this.port.redraw();
           }
           if (paintedMarkers === nativeMarkers) return;
           paintedMarkers = nativeMarkers;

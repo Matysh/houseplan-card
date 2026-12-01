@@ -26,6 +26,42 @@ const endpoint = (mode, chrome, stageHeight, viewBox, opacity = mode === 'view' 
   toolbarContentOpacity: opacity,
 });
 
+test('a late projection frame holds the midpoint instead of skipping its fade-in', () => {
+  let now = 0, sequence = 0, ready = false, resumed = false, finished = 0;
+  const callbacks = new Map(), progress = [];
+  const clock = { now: () => now,
+    requestFrame: cb => { callbacks.set(++sequence, cb); return sequence; },
+    cancelFrame: id => callbacks.delete(id) };
+  const controller = new ModeTransitionController({
+    progress: (state, elapsed) => {
+      if (elapsed < .5 || resumed) return elapsed;
+      if (ready) { resumed = true; state.startedAt = now - state.duration / 2; }
+      return .5;
+    },
+    frame: state => progress.push(state.progress),
+    settled: () => finished++,
+  }, clock);
+  const step = time => {
+    now = time;
+    const [id, cb] = callbacks.entries().next().value;
+    callbacks.delete(id); cb(time);
+  };
+  const from = endpoint('plan', 120, 480, { x: 0, y: 0, w: 800, h: 480 });
+  const to = endpoint('view', 0, 600, { x: 0, y: 0, w: 800, h: 600 });
+  controller.start(from, to, 'view', 220);
+  step(300); step(600); // both callbacks miss the nominal transition deadline
+  assert.equal(controller.state.phase, 'running');
+  assert.deepEqual(progress, [0, .5, .5]);
+  assert.equal(finished, 0);
+  ready = true; step(620); step(675);
+  assert.equal(progress.at(-1), .75);
+  step(730);
+  while (controller.active && now < 900) step(now + 16);
+  assert.equal(finished, 1);
+  assert.equal(controller.active, false);
+  assert.equal(callbacks.size, 0);
+});
+
 test('camera round-trip preserves center and uses the current stage aspect', () => {
   const view = { x: 10, y: 20, w: 400, h: 300 };
   const viewport = viewportFromViewBox(view, 800);

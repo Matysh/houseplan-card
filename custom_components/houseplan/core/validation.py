@@ -53,6 +53,7 @@ from .room_appearance import preserve_space_appearance as preserve_space_appeara
 from .scene_heights import (
     FURNITURE_ELEVATION_CM,
     FURNITURE_HEIGHT_CM,
+    STAIR_HEIGHT_CM,
     WALL_SECTION_HEIGHT_CM,
     normalize_opening_heights,
     preserve_scene_heights,
@@ -1944,6 +1945,7 @@ STAIR_SCHEMA = vol.All(
             vol.Optional("length"): _FURN_SIZE,
             vol.Optional("width"): _FURN_SIZE,
             vol.Optional("radius"): _FURN_SIZE,
+            vol.Optional("height_cm"): STAIR_HEIGHT_CM,
             vol.Optional("color"): _COLOR,
             vol.Optional("opacity"): vol.All(_finite, vol.Range(min=0.0, max=1.0)),
             vol.Optional("fill_color"): _COLOR,

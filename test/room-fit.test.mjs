@@ -8,6 +8,7 @@ import {
   PlanTapGestureController,
   DOUBLE_FIT_WINDOW_MS,
   planGestureOwnerFromPath,
+  planGestureOwnerAtSection,
   roomFitCameraTarget,
   roomFitClampFrame,
   roomFitGeometryBounds,
@@ -215,6 +216,57 @@ test('#152 release accepts only the same pointer, space and painted room', () =>
   assert.equal(acceptedRoomFitGesture(candidate, 7, 'floor-b', 'room-a', false), null);
   assert.equal(acceptedRoomFitGesture(candidate, 7, 'floor-a', 'room-b', false), null);
   assert.equal(acceptedRoomFitGesture(candidate, 7, 'floor-a', 'room-a', true), null);
+});
+
+test('3D section owns walls and floors inside its contour, while controls keep priority', () => {
+  const stage = pathNode(['.stage']);
+  const floor = pathNode(['[data-hp="room"][data-id]'], 'floor-room');
+  const native = pathNode(['.dev', '[data-hp-3d-native]']);
+  const section = () => 'section-room';
+  const resolve = (path, hit = false) => planGestureOwnerAtSection(path, section, () => hit);
+  assert.deepEqual(resolve([stage]), { kind: 'room', roomId: 'section-room' }, 'wall inside contour');
+  assert.deepEqual(resolve([floor, stage]), resolve([stage]), 'floor proxy may belong to another room');
+  assert.deepEqual(resolve([native, stage]), resolve([stage]), 'empty corner of native marker proxy');
+  assert.deepEqual(resolve([native, stage], true), { kind: 'interactive' });
+  for (const selector of ['.oplock', '.opening', '.rlgo', 'button', '[data-room-fit-block]'])
+    assert.deepEqual(resolve([pathNode([selector]), floor, stage]), { kind: 'interactive' });
+  assert.deepEqual(resolve([pathNode(['.rlfit[data-id]'], 'label-room'), stage]),
+    { kind: 'room', roomId: 'label-room' });
+  assert.deepEqual(planGestureOwnerAtSection([floor, stage], () => null, () => false),
+    { kind: 'background' }, 'outside highlighted contour is not the floor proxy room');
+  assert.deepEqual(planGestureOwnerAtSection([floor, stage], () => undefined, () => false),
+    { kind: 'room', roomId: 'floor-room' }, 'retain DOM fallback until a 3D frame is painted');
+});
+
+test('3D section taps share room-fit, double-tap and release cancellation', () => {
+  const stage = pathNode(['.stage']);
+  const pointer = (id, x = 20) => ({ pointerId: id, pointerType: 'mouse', isPrimary: true,
+    button: 0, clientX: x, clientY: 30, composedPath: () => [stage] });
+  let roomId = 'room-a', pending;
+  const calls = [];
+  const controller = new PlanTapGestureController({
+    current: () => ({ spaceId: 's', enabled: true }),
+    ownerOf: event => planGestureOwnerAtSection(event.composedPath(), () => roomId, () => false),
+    fitRoom: id => calls.push(id), fitAll: () => calls.push('all'),
+  }, { set: callback => { pending = callback; return 1; }, clear: () => { pending = undefined; } });
+  const press = id => controller.pointerDown(pointer(id), 's', true);
+  const release = (id, now, blocked = false) => controller.pointerUp(pointer(id),
+    { pointerId: id, spaceId: 's', roomId: 'room-a' }, 's', true, blocked, now);
+  press(1); release(1, 1000);
+  assert.deepEqual(calls, [], 'wait for possible double tap');
+  pending();
+  assert.deepEqual(calls, ['room-a']);
+  controller.clear(); calls.length = 0;
+  press(2); release(2, 2000);
+  press(3); release(3, 2100);
+  assert.deepEqual(calls, ['all']);
+  assert.equal(pending, undefined);
+  calls.length = 0;
+  press(4); release(4, 3000, true);
+  assert.equal(pending, undefined, 'pan cannot fit a room');
+  press(5); roomId = 'room-b'; release(5, 4000);
+  assert.equal(pending, undefined, 'release in another room is rejected');
+  assert.deepEqual(calls, []);
 });
 
 const background = { kind: 'background' };

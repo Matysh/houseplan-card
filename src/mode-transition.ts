@@ -46,6 +46,7 @@ export interface ModeTransitionState {
   startedAt: number;
   duration: number;
   targetMode: HouseplanMode;
+  progress?: number;
 }
 
 /** Camera endpoints use the same integer client-height basis as the settled
@@ -88,6 +89,8 @@ export function modeRasterExposureClip(
 }
 
 export interface ModeTransitionHooks {
+  /** A projection handoff may hold the shared clock until its pixels exist. */
+  progress?: (state: ModeTransitionState, elapsed: number) => number;
   frame: (state: ModeTransitionState) => void;
   settled: (state: ModeTransitionState) => void;
 }
@@ -237,6 +240,7 @@ export class ModeTransitionController {
       token, phase: duration <= 0 ? 'settling' : 'running', from, to,
       presented: duration <= 0 ? to : from,
       startedAt: now, duration: Math.max(0, duration), targetMode,
+      progress: duration <= 0 ? 1 : 0,
     };
     if (duration <= 0) {
       const terminal = this._state;
@@ -258,7 +262,9 @@ export class ModeTransitionController {
       observeFrame(time);
       const current = this._state;
       if (!current || current.token !== token) return;
-      const raw = clamp01((time - current.startedAt) / current.duration);
+      const elapsed = clamp01((time - current.startedAt) / current.duration);
+      const raw = clamp01(this._hooks.progress?.(current, elapsed) ?? elapsed);
+      current.progress = raw;
       current.presented = raw >= 1 ? current.to
         : interpolateModeVisualState(current.from, current.to, raw);
       current.phase = raw >= 1 ? 'settling' : 'running';
@@ -304,6 +310,7 @@ export class ModeTransitionController {
     if (state && commitTarget) {
       state.phase = 'settling';
       state.presented = state.to;
+      state.progress = 1;
       this._hooks.frame(state);
       this._hooks.settled(state);
     }

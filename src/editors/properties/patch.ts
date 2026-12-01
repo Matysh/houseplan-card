@@ -108,7 +108,12 @@ export function patchPropertiesTarget(
   if (target.kind === 'stair') {
     const stair = target.value;
     let patch = stair;
-    if (finite(value) && geometries.has(field)) {
+    if (field === 'stair_height' && (stair.kind === 'spiral' || stair.direction === 'forward')) {
+      if (value !== undefined && !sceneHeightContains(value, [1, 10000])) return false;
+      patch = { ...stair };
+      if (value === undefined) delete patch.height_cm;
+      else patch.height_cm = value as number;
+    } else if (finite(value) && geometries.has(field)) {
       const changed = patchStairProperties(stair, field as GeometryField, value, cellCm); if (!changed) return false; patch = changed;
     } else if ((field === 'stroke' || field === 'fill') && propertiesColor(value)) {
       patch = field === 'stroke' ? { ...stair, color: value.color, opacity: value.opacity }

@@ -62,6 +62,23 @@ test('oriented resize preserves ratio by default and Shift-style mode separates 
   assert.equal(independent.h % 5, 0);
 });
 
+test('all four midpoint handles preserve the other axis and opposite edge at any rotation', () => {
+  for (const angle of [0, 30, 90, -135]) for (const [sx, sy] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+    const orig = { x: 10, y: 20, w: 40, h: 20, angle };
+    const a = angle * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]];
+    const cx = orig.x + orig.w / 2, cy = orig.y + orig.h / 2;
+    const px = cx + sx * (orig.w / 2 + 10) * u[0] + sy * (orig.h / 2 + 10) * v[0];
+    const py = cy + sx * (orig.w / 2 + 10) * u[1] + sy * (orig.h / 2 + 10) * v[1];
+    const box = resizeDecorBox(orig, sx, sy, px, py, true, 5, 5);
+    close(box.w, orig.w + (sx ? 10 : 0));
+    close(box.h, orig.h + (sy ? 10 : 0));
+    close(box.x + box.w / 2 - sx * box.w / 2 * u[0] - sy * box.h / 2 * v[0],
+      cx - sx * orig.w / 2 * u[0] - sy * orig.h / 2 * v[0]);
+    close(box.y + box.h / 2 - sx * box.w / 2 * u[1] - sy * box.h / 2 * v[1],
+      cy - sx * orig.w / 2 * u[1] - sy * orig.h / 2 * v[1]);
+  }
+});
+
 test('decor magnet may choose a point or edge but always returns a grid point', () => {
   const grid = ([x, y]) => [Math.round(x / 10) * 10, Math.round(y / 10) * 10];
   const geometry = { points: [[31, 39]], segments: [{ a: [0, 50], b: [100, 50] }] };

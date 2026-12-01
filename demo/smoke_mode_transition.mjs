@@ -163,9 +163,24 @@ for (const [name, width, reduced] of [['isoWide', 1440, false], ['isoNarrow', 38
     await ready();
     const scale=()=>{const svg=root.querySelector('.plan-svg');return svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;};
     const start=scale(), samples=[];
-    for(const mode of ['plan','devices','decor','view']) {
+    for(const mode of ['plan','devices','decor','view','devices','view','decor','view']) {
+      const expected = mode === 'view' ? 'iso' : 'flat';
       c._setMode(mode);
-      do {await frame();samples.push(scale());}while(c._modeTransitionBusy);
+      const started = performance.now();
+      do {
+        await frame();
+        if (performance.now() - started > 5_000) throw Error('Projection handoff did not settle: ' + mode);
+        samples.push(scale());
+        const scene = root.querySelector('.zoomwrap');
+        const visible = scene && Number(getComputedStyle(scene).opacity) > .02;
+        if (visible && c._renderProjection === expected) {
+          if (expected === 'flat' && scene.querySelector('[data-hp-3d-native], [data-hp-3d-native-outline]')) return false;
+          // The entrance animates stage size and camera after the first copy.
+          // Its original stamp can differ while those coordinates are moving.
+          if (expected === 'iso' && (!c._spatial.paintedStamp || !c._plan3dHost?.keepsFullPixels
+            || !scene.querySelector('canvas[data-hp-plan-3d-ready]'))) return false;
+        }
+      } while(c._modeTransitionBusy);
       await ready();
       if(root.querySelectorAll('.zoomwrap').length!==1)return false;
     }

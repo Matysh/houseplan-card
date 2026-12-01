@@ -214,7 +214,7 @@ const LIGHT_GLSL = `
     return false;
   }
   #endif
-  vec3 hpLit(vec3 base) {
+  vec3 hpLit(vec3 base, float ambientScale) {
     vec3 N = normalize(vHpNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     bool floorReceiver = vHpWorld.y == 0.0 && N.y > .999;
     vec2 position = vHpWorld.xz;
@@ -318,7 +318,7 @@ const LIGHT_GLSL = `
     // Keep it anchored in plan space so rotating the view doesn't recolor a wall.
     float ambient = mix(1.0, .78 + .21 * max(0.0, dot(N, normalize(vec3(-.9, .24, .55)))),
       uHpSideShade * (1.0 - abs(N.y)));
-    return (1.0 - (1.0 - base * ambient) * remaining) * mix(vec3(1.0), reflected, base);
+    return (1.0 - (1.0 - base * ambient * ambientScale) * remaining) * mix(vec3(1.0), reflected, base);
   }
 `;
 
@@ -508,7 +508,7 @@ export class Plan3dLightField {
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\n' + receiver + LIGHT_GLSL)
-        .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight);\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light';
     return material;

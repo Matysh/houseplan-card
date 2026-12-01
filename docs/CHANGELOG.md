@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improve 3D model lighting, floor loading, wall openings and room zoom. Set stair height, resize or rotate decor, and keep settings navigation in place when scrolling (#1644).
+
 - Preserve stable test identifiers for skylight placement and drag warnings (#1641).
 
 ## v2.0.1-beta.2 — 2026-11-30

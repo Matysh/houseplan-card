@@ -8,7 +8,7 @@ import {
 import { stairTargetState } from './stairs-editor-model';
 import type { SpaceModel } from './types';
 import { physicalStairVolume, stairVolume, type StairVolume } from './stairs-volume';
-import type { IsoCamera } from './iso-projection';
+import { isoDisplayWallHeight, type IsoCamera } from './iso-projection';
 
 export interface StairViewHostPort {
   _mode: 'view' | 'plan' | 'devices' | 'decor';
@@ -105,12 +105,14 @@ export class StairViewRuntime {
   }
 
   public volumeItems(camera:IsoCamera):Map<string,StairVolume> {
-    return new Map(this.stairs.flatMap(stair=>{const volume=stairVolume(stair,this.owner._cellCm,camera);return volume?[[stair.id,volume] as const]:[];}));
+    const height = isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0]);
+    return new Map(this.stairs.flatMap(stair=>{const volume=stairVolume(stair,this.owner._cellCm,camera,height);return volume?[[stair.id,volume] as const]:[];}));
   }
 
   public physicalItems() {
     return this.stairs.flatMap(stair => {
-      const volume = physicalStairVolume(stair, this.owner._cellCm);
+      const volume = physicalStairVolume(stair, this.owner._cellCm,
+        isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0]));
       const style = stairVisualStyle(stair, this.owner._decorStyle);
       return volume ? [{ id: stair.id, volume, color: style.color }] : [];
     });

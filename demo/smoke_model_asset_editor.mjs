@@ -144,6 +144,47 @@ try {
   near(b.w * second.cmPerNorm, 154);
   near(b.height_cm, 102);
 
+  // The actual transformed model, its rendered top view and the persisted
+  // value must all follow the shared decor rotation gesture and history.
+  await painted(a.id).click();
+  const transform = card.locator('.dtframe');
+  const rotation = transform.locator('.dtrot');
+  await rotation.waitFor();
+  assert.equal(await transform.locator('.dtedge').count(), 4);
+  const rotatePoints = await transform.evaluate(el => {
+    const box = el.querySelector('.dtbox');
+    const knob = el.querySelector('.dtrot');
+    const x = box.x.baseVal.value + box.width.baseVal.value / 2;
+    const y = box.y.baseVal.value + box.height.baseVal.value / 2;
+    const distance = y - knob.cy.baseVal.value;
+    const m = el.getScreenCTM();
+    const screen = (xx, yy) => {
+      const p = new DOMPoint(xx, yy).matrixTransform(m);
+      return { x: p.x, y: p.y };
+    };
+    return [screen(x, y - distance), screen(x + distance, y)];
+  });
+  const [start, end] = rotatePoints;
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 8 });
+  await page.mouse.up();
+  await settle();
+  const rotated = (await saved()).placements[0];
+  near(rotated.angle, 90);
+  assert.match(await transform.getAttribute('transform'), /^rotate\(90 /);
+  assert.equal((await saved()).writes.at(-1).config.spaces[0].decor[0].angle, 90);
+  await card.locator('[data-hp="zoom-fit"]').focus();
+  await page.keyboard.press('Control+z');
+  await settle();
+  assert.deepEqual((await saved()).placements[0], a);
+  await page.keyboard.press('Control+Shift+z');
+  await settle();
+  near((await saved()).placements[0].angle, 90);
+  await page.keyboard.press('Control+z');
+  await settle();
+  assert.deepEqual((await saved()).placements[0], a);
+
   await page.evaluate(() => {
     const c = window.__card;
     c.hass = { ...c.hass, config: { ...c.hass.config, unit_system: { ...c.hass.config?.unit_system, length: 'mi' } } };
@@ -191,10 +232,12 @@ try {
     } };
     previous.replaceWith(restored);
     window.__restoredModelCard = restored;
+    window.__modelMountStarted = performance.now();
   }, final.writes.at(-1));
   await page.waitForFunction(() => {
     const restored = window.__restoredModelCard;
-    return restored?._plan3dHost?.world?.labModels?.group.children.length === 2 && !!restored._plan3dHost.viewport.painted;
+    return restored?._plan3dHost?.world?.labModels?.group.children.length === 2
+      && restored._spatial.hasCurrentPaint() && !restored.renderRoot.querySelector('.stage')?.inert;
   }, null, { timeout: 15000 });
   const restored = await page.evaluate(() => {
     const c = window.__restoredModelCard;
@@ -212,6 +255,29 @@ try {
   assert.equal(restored.models[1].meshes, 1);
   near(restored.models[1].position[1], changed.elevation_cm * restored.scale);
   near(restored.models[1].rotation, -31 * Math.PI / 180);
+  const modelPerformance = await page.evaluate(async () => {
+    const card = window.__restoredModelCard, host = card._plan3dHost;
+    const atlases = host.world.labModels.ambient.map(item => item.target);
+    const coldVisibleMs = performance.now() - window.__modelMountStarted;
+    const frames = [];
+    const stage = card.renderRoot.querySelector('.stage');
+    const { left, top, width, height } = stage.getBoundingClientRect();
+    for (let index = 0; index < 6; index++) {
+      const start = performance.now();
+      stage.dispatchEvent(new WheelEvent('wheel', { deltaY: index % 2 ? 80 : -80,
+        clientX: left + width / 2, clientY: top + height / 2, bubbles: true, cancelable: true }));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      frames.push(performance.now() - start);
+    }
+    const current = host.world.labModels.ambient.map(item => item.target);
+    return { coldVisibleMs, frames, reused: current.every((texture, i) => texture === atlases[i]),
+      allocated: atlases.filter(Boolean).length,
+      atlasSourceBytes: atlases.reduce((sum, atlas) => sum + (atlas ? atlas.width * atlas.height * 5 : 0), 0),
+      rendererTextures: host.viewport.output.renderer.info.memory.textures };
+  });
+  assert.equal(modelPerformance.allocated, 2, 'lit opaque models receive a GPU depth atlas');
+  assert.equal(modelPerformance.reused, true, 'camera zoom reuses the already prepared model atlases');
+  console.log(JSON.stringify({ modelPerformance }));
   assert.equal(await reportPageErrors(), false);
   console.log('#1627 GLB upload, signed 2D preview, reuse, saved transforms and fresh native 3D mount passed');
 } finally {

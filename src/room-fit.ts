@@ -189,6 +189,29 @@ export function roomFitOwnerFromPath(path: readonly unknown[]): string | null {
   return owner.kind === 'room' ? owner.roomId : null;
 }
 
+/** 3D room input follows the visible section contour, not the hidden floor
+ * proxy. Labels and real controls still own their actions. A native marker's
+ * rectangular DOM proxy only blocks a room when its painted geometry is hit. */
+export function planGestureOwnerAtSection(
+  path: readonly unknown[], roomAt: () => string | null | undefined,
+  nativeDeviceHit: () => boolean,
+): PlanGestureOwner {
+  const owner = planGestureOwnerFromPath(path);
+  if (owner.kind === 'outside') return owner;
+  if (owner.kind === 'interactive') {
+    const native = path.some(node => pathMatches(node as RoomFitPathNode, '[data-hp-3d-native]'));
+    if (!native || nativeDeviceHit()) return owner;
+  }
+  if (path.some(node => pathMatches(node as RoomFitPathNode, '.roomlabel[data-id], .rlfit[data-id]')))
+    return owner;
+  const roomId = roomAt();
+  return roomId === undefined ? owner : roomId ? { kind: 'room', roomId } : { kind: 'background' };
+}
+
+const eventPlanOwner = (event: DoubleFitPointerEventLike): PlanGestureOwner => {
+  try { return planGestureOwnerFromPath(event.composedPath()); } catch { return { kind: 'outside' }; }
+};
+
 const pointerModality = (value: string): DoubleFitPointerModality | null =>
   value === 'mouse' || value === 'touch' || value === 'pen' ? value : null;
 
@@ -247,14 +270,15 @@ export class DoubleFitGestureRecognizer {
   private pointer: DoubleFitPointerCandidate | null = null;
   private sequence: DoubleFitTapSequence | null = null;
 
+  constructor(private readonly ownerOf = eventPlanOwner) {}
+
   clear(): void {
     this.pointer = null;
     this.sequence = null;
   }
 
   clearNonPlan(event: DoubleFitPointerEventLike): boolean {
-    let owner: PlanGestureOwner = { kind: 'outside' };
-    try { owner = planGestureOwnerFromPath(event.composedPath()); } catch { /* fail closed */ }
+    const owner = this.ownerOf(event);
     if (owner.kind !== 'background' && owner.kind !== 'room') {
       this.clear();
       return true;
@@ -263,8 +287,7 @@ export class DoubleFitGestureRecognizer {
   }
 
   pointerDown(event: DoubleFitPointerEventLike, spaceId: string, enabled: boolean): void {
-    let owner: PlanGestureOwner = { kind: 'outside' };
-    try { owner = planGestureOwnerFromPath(event.composedPath()); } catch { /* fail closed */ }
+    const owner = this.ownerOf(event);
     this.pointer = beginDoubleFitPointer({
       pointerId: event.pointerId, pointerType: event.pointerType,
       isPrimary: event.isPrimary, button: event.button, spaceId,
@@ -281,8 +304,7 @@ export class DoubleFitGestureRecognizer {
     blocked: boolean,
     now = Date.now(),
   ): DoubleFitResult {
-    let owner: PlanGestureOwner = { kind: 'outside' };
-    try { owner = planGestureOwnerFromPath(event.composedPath()); } catch { /* fail closed */ }
+    const owner = this.ownerOf(event);
     const result = completeDoubleFitPointer(this.sequence, this.pointer, {
       pointerId: event.pointerId, spaceId, mode: enabled ? 'view' : 'blocked', owner,
       blocked: blocked || !enabled, x: event.clientX, y: event.clientY, now,
@@ -300,6 +322,7 @@ export interface PlanTapTimerPort {
 
 export interface PlanTapGestureActions {
   current(): { spaceId: string; enabled: boolean };
+  ownerOf?(event: DoubleFitPointerEventLike): PlanGestureOwner;
   fitAll(): void;
   fitRoom(roomId: string): void;
 }
@@ -311,14 +334,14 @@ const browserPlanTapTimers: PlanTapTimerPort = {
 
 /** One owner for the double-fit recognizer and its sole delayed room command. */
 export class PlanTapGestureController {
-  private readonly recognizer = new DoubleFitGestureRecognizer();
+  private readonly recognizer: DoubleFitGestureRecognizer;
   private pending: { spaceId: string; roomId: string } | null = null;
   private timer: unknown;
 
   constructor(
     private readonly actions: PlanTapGestureActions,
     private readonly timers: PlanTapTimerPort = browserPlanTapTimers,
-  ) {}
+  ) { this.recognizer = new DoubleFitGestureRecognizer(actions.ownerOf); }
 
   cancelPending(): void {
     if (this.timer !== undefined) this.timers.clear(this.timer);
@@ -350,9 +373,10 @@ export class PlanTapGestureController {
     blocked: boolean,
     now = Date.now(),
   ): string | null {
+    const owner = (this.actions.ownerOf ?? eventPlanOwner)(event);
     const acceptedRoom = acceptedRoomFitGesture(
       roomCandidate, event.pointerId, spaceId,
-      roomCandidate && enabled ? roomFitOwnerFromPath(event.composedPath()) : null,
+      roomCandidate && enabled && owner.kind === 'room' ? owner.roomId : null,
       blocked,
     );
     const result = this.recognizer.pointerUp(event, spaceId, enabled, blocked, now);

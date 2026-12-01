@@ -133,7 +133,7 @@ def test_issue_663_stair_schema_is_discriminated_bounded_and_forward_compatible(
         "y": -0.25, "angle": 17.5, "direction": "forward",
         "length": 0.24, "width": 0.1, "target_space_id": "upper",
         "color": "#123456", "opacity": 0.75,
-        "fill_color": "#abcdef", "fill_opacity": 0.2,
+        "fill_color": "#abcdef", "fill_opacity": 0.2, "height_cm": 280,
         "future": {"keep": True},
     }
     spiral = {
@@ -152,6 +152,9 @@ def test_issue_663_stair_schema_is_discriminated_bounded_and_forward_compatible(
 
     broken = [
         {**straight, "width": 0},
+        {**straight, "height_cm": 0},
+        {**straight, "height_cm": "280"},
+        {**spiral, "height_cm": 10001},
         {**straight, "direction": "clockwise"},
         {**straight, "radius": 0.1},
         {key: value for key, value in straight.items() if key != "length"},

@@ -40,6 +40,8 @@ interface StairCommon {
   y: number;
   angle: number;
   target_space_id?: string | null;
+  /** Height of the upper tread in 3D; absent follows the space's wall cut. */
+  height_cm?: number;
   color?: string;
   opacity?: number;
   fill_color?: string;
