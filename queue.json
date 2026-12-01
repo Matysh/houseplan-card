@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31805,
+  "revision": 31806,
   "nextTicket": 833,
   "nextFence": 833,
   "tasks": {
@@ -6763,7 +6763,37 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796158377514,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "8efe7537000fa359706b2e5fd05741b2e389b002",
+      "review": {
+        "source": "published-release",
+        "sourceSha": "73a1559c7ccda8c3d36370d308ee450da17aa35a",
+        "tag": "v2.0.1-beta.3",
+        "verdict": "accepted",
+        "expectedBase": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb",
+        "patchId": "8efe7537000fa359706b2e5fd05741b2e389b002",
+        "materialSha": "482ca3c67784031a52eebd8fde57dbedaa66fbd8"
+      },
+      "changedFiles": [
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/manifest.json",
+        "demo/golden/baselines/baselines-index.json",
+        "demo/golden/baselines/device-alert-maintenance-iso.png",
+        "demo/golden/baselines/panel-isometric-geometry-view-light.png",
+        "demo/golden/baselines/panel-isometric-large-warm-remount-dark.png",
+        "demo/golden/baselines/panel-isometric-opening-symbol-parity-dark.png",
+        "demo/golden/baselines/panel-isometric-stage3-forced-colors-dark.png",
+        "demo/golden/baselines/panel-isometric-stage3-overlays-dark.png",
+        "demo/golden/baselines/panel-isometric-stage6-hover-light.png",
+        "demo/golden/baselines/panel-stairs-isometric-dark.png",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/RELEASE-NOTES.md",
+        "package-lock.json",
+        "package.json",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7558,12 +7588,17 @@
     "token": "832:release-return-finish:d3d6211b-9269-4995-950c-1d301d7f3b4d:finish:1:admit",
     "fence": 832,
     "materialSha": "482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb",
+    "phase": "testing",
     "admittedAt": 1796158383252,
-    "expiresAt": 1796158683252
+    "expiresAt": 1796158690362,
+    "patchId": "8efe7537000fa359706b2e5fd05741b2e389b002"
   },
   "events": {
+    "release-return-finish:d3d6211b-9269-4995-950c-1d301d7f3b4d:finish:2:synchronized": {
+      "digest": "576c88fd7e46d58575ea1d813c66dd5f82840e8832db4e8610ba5410c0a3c970",
+      "issue": 1646
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
