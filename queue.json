@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31654,
+  "revision": 31655,
   "nextTicket": 831,
   "nextFence": 831,
   "tasks": {
@@ -6719,11 +6719,13 @@
       "status": "S6-in-progress",
       "readyAt": 1796156541439,
       "reviewEntry": 2,
-      "patchId": "f24691395b28d4c5b71b57edbacdbc706c22d410",
+      "patchId": "acc272366ff23a4c6ce5b635709653250c0e5ac5",
       "changedFiles": [
         "custom_components/houseplan/core/import_export.py",
         "custom_components/houseplan/core/scene_heights.py",
         "custom_components/houseplan/core/validation.py",
+        "demo/smoke_editor_gestures.mjs",
+        "demo/smoke_iso_room_hover.mjs",
         "demo/smoke_mode_transition.mjs",
         "demo/smoke_model_asset_editor.mjs",
         "demo/smoke_plan_3d_gpu.mjs",
@@ -6737,6 +6739,7 @@
         "docs/release-ledger/cycle.json",
         "docs/release-ledger/v2.0.0/1644.json",
         "process-next/lib/source-dependencies.mjs",
+        "scripts/config-schema.json",
         "src/card-plan-3d.ts",
         "src/editors/decor/geometry.ts",
         "src/editors/properties/catalog.ts",
@@ -7594,10 +7597,11 @@
     "token": "830:finish:0cebfa66-1fc7-447c-91d4-9cd7d6992fa9:finish:1:admit",
     "fence": 830,
     "materialSha": "eb8d4b977b679c1d2ec38539adb403e8d858e4cf",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
+    "phase": "testing",
     "admittedAt": 1796156545884,
-    "expiresAt": 1796156845884
+    "expiresAt": 1796156852609,
+    "patchId": "acc272366ff23a4c6ce5b635709653250c0e5ac5"
   },
   "events": {
     "finish:3ae45117-6217-4244-a111-61a1a276a54b:finish:2:synchronized": {
@@ -7646,6 +7650,10 @@
     },
     "github:46733907204:1:completions:metadata:f43d1816-ea43-41a1-ac37-49e7fd9e2cca:task-notice:1644::": {
       "digest": "cdb1073d88601da1f331aaab56511cbfc24d8d5c3adb5fa0dca21f48cfef11e7",
+      "issue": 1644
+    },
+    "finish:0cebfa66-1fc7-447c-91d4-9cd7d6992fa9:finish:2:synchronized": {
+      "digest": "d5b618f86b8e9ace8ebb426c0f787b34dd207acf517304b445fb110d1a4d4c18",
       "issue": 1644
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
