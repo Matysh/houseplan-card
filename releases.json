@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1776,
+  "revision": 1777,
   "active": "v2.0.1-beta.3-20261201",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -397831,7 +397831,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.0.1-beta.3",
@@ -410162,7 +410162,8 @@
           "en": "## v2.0.1-beta.3 — 2026-12-01\n\n- Keep the complete 3D plan visible during HA reconnect and restore discarded tabs as one complete scene (#1642).\n\n- Improve 3D model lighting, floor loading, wall openings and room zoom. Set stair height, resize or rotate decor, and keep settings navigation in place when scrolling (#1644).\n\n- Preserve stable test identifiers for skylight placement and drag warnings (#1641)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.0.1-beta.3"
     }
   },
   "published": {
@@ -416334,7 +416335,8 @@
     "ship-review:result:d474604b-970d-4764-a28c-5ee0bb45eda3": "99801e06dceedea4dbca623b47e512cc3bcd63f6a8e3f793a2a907ca29e5cad5",
     "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:runner-report": "5ff0f0dbc5e44c1045a03e7585f1b30a8acf71564e02c0eb83d4fead8db2cf70",
     "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:metrics": "fb6b26931e79fcb8880c23f409712e95d5969d5d9647c292a06d6b4fbef74a16",
-    "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:prepared:01d1fe64-1c0c-4981-97fa-1974ec28794a": "ac14ce498c4202314a94bd3626bf6d5a6f9ae8c081a7606b5111d74cfcea6d2c"
+    "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:prepared:01d1fe64-1c0c-4981-97fa-1974ec28794a": "ac14ce498c4202314a94bd3626bf6d5a6f9ae8c081a7606b5111d74cfcea6d2c",
+    "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:started:1776": "bd8e837e18e883f82409a022468a8eedeb626f0dab20e1621a528b926d808815"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
