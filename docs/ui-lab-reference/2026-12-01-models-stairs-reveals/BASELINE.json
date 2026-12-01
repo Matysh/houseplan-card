@@ -1,0 +1,13 @@
+{
+  "base": "v2.0.1-beta.2",
+  "baseCommit": "7c99bdd759aed6006f2fb95a2f44cea31d1009dc",
+  "baseFingerprint": "f81faeb423ee8a76d94efcc33d48e0232f619b8df2bb1e27210bf5e89d87690b",
+  "acceptedOn": "2026-12-01",
+  "timezone": "Europe/Moscow",
+  "issue": 1644,
+  "prototypeFingerprint": "0a8f85cd2f912abbe01c1539ced9899270e50d651c64693611169cd2ee982d5e",
+  "status": "owner-approved-prototype-awaiting-product-port",
+  "productMerged": false,
+  "publicData": "three synthetic GLB models; recipe uses existing published default plan",
+  "privateModelIncluded": false
+}

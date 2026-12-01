@@ -1,0 +1,123 @@
+{
+  "placements": [
+    {
+      "id": "lab_model_sun_1",
+      "kind": "model3d",
+      "asset_id": "2e3cd8871523512c17355f915da8dba8c71eda07748241178fbe6e2e004260e7",
+      "name": "Synthetic chair",
+      "x": 0.49,
+      "y": 0.29,
+      "w": 0.041666666666666664,
+      "h": 0.041666666666666664,
+      "angle": 0,
+      "height_cm": 92.00000166893005,
+      "elevation_cm": 0,
+      "color": "#73818c",
+      "opacity": 1,
+      "width_cm": 1
+    },
+    {
+      "id": "lab_model_sun_2",
+      "kind": "model3d",
+      "asset_id": "c7a5942fb1f89e6ac62af00ce6310b0a2c76973f64eed06b16afb28d4fbd05b1",
+      "name": "Synthetic table",
+      "x": 0.56,
+      "y": 0.32,
+      "w": 0.09166666865348816,
+      "h": 0.054166664679845176,
+      "angle": 0,
+      "height_cm": 75.99999904632568,
+      "elevation_cm": 0,
+      "color": "#73818c",
+      "opacity": 1,
+      "width_cm": 1
+    },
+    {
+      "id": "lab_model_sun_3",
+      "kind": "model3d",
+      "asset_id": "702346f9cd26af15f7b1b2c8a47bbd5ea19a69e66ce246df91f3aa344e6bc3a6",
+      "name": "Synthetic shelf",
+      "x": 0.74,
+      "y": 0.25,
+      "w": 0.06666666766007741,
+      "h": 0.033333333830038704,
+      "angle": 0,
+      "height_cm": 120.00000476837158,
+      "elevation_cm": 0,
+      "color": "#73818c",
+      "opacity": 1,
+      "width_cm": 1
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "2e3cd8871523512c17355f915da8dba8c71eda07748241178fbe6e2e004260e7",
+      "mime": "model/gltf-binary",
+      "url": "/api/houseplan/content/assets/_/2e3cd8871523512c17355f915da8dba8c71eda07748241178fbe6e2e004260e7.glb",
+      "bytes": 4308,
+      "model": {
+        "min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          0.5,
+          0.9200000166893005,
+          0.5
+        ],
+        "triangles": 72,
+        "packets": 2,
+        "texels": 0
+      },
+      "name": "Synthetic chair.glb",
+      "used_by": []
+    },
+    {
+      "asset_id": "c7a5942fb1f89e6ac62af00ce6310b0a2c76973f64eed06b16afb28d4fbd05b1",
+      "mime": "model/gltf-binary",
+      "url": "/api/houseplan/content/assets/_/c7a5942fb1f89e6ac62af00ce6310b0a2c76973f64eed06b16afb28d4fbd05b1.glb",
+      "bytes": 3688,
+      "model": {
+        "min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          1.100000023841858,
+          0.7599999904632568,
+          0.6499999761581421
+        ],
+        "triangles": 60,
+        "packets": 2,
+        "texels": 0
+      },
+      "name": "Synthetic table.glb",
+      "used_by": []
+    },
+    {
+      "asset_id": "702346f9cd26af15f7b1b2c8a47bbd5ea19a69e66ce246df91f3aa344e6bc3a6",
+      "mime": "model/gltf-binary",
+      "url": "/api/houseplan/content/assets/_/702346f9cd26af15f7b1b2c8a47bbd5ea19a69e66ce246df91f3aa344e6bc3a6.glb",
+      "bytes": 5596,
+      "model": {
+        "min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          0.800000011920929,
+          1.2000000476837158,
+          0.4000000059604645
+        ],
+        "triangles": 96,
+        "packets": 2,
+        "texels": 0
+      },
+      "name": "Synthetic shelf.glb",
+      "used_by": []
+    }
+  ]
+}

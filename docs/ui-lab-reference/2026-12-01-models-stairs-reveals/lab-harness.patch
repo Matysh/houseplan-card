@@ -1,0 +1,67 @@
+diff --git a/demo/ui-lab/mock-ha.mjs b/demo/ui-lab/mock-ha.mjs
+index 58de1b300d..f1952e28c6 100644
+--- a/demo/ui-lab/mock-ha.mjs
++++ b/demo/ui-lab/mock-ha.mjs
+@@ -95,7 +95,7 @@ export async function createMockHa(notify) {
+       }
+       const result = store.handle(message, Object.values(runtime.entities));
+       if (result !== undefined) {
+-        if (type === 'houseplan/config/get') return { ...result, integration_version: provenance.productVersion, opening_features_api: 1, decor_assets_api: 1, summary_panel_api: 1, external_screens_api: 3, wall_node_move_api: 1, radar_stage1_api: 1, zigbee_scan_api: 1, zigbee_maps_api: 1, virtual_lights: { rev: virtualRev, config_rev: store.configRev, off: [...virtualOff] } };
++        if (type === 'houseplan/config/get') return { ...result, integration_version: provenance.productVersion, opening_features_api: 1, scene_heights_api: 1, decor_assets_api: 1, model_assets_api: 1, summary_panel_api: 1, external_screens_api: 3, wall_node_move_api: 1, radar_stage1_api: 1, zigbee_scan_api: 1, zigbee_maps_api: 1, virtual_lights: { rev: virtualRev, config_rev: store.configRev, off: [...virtualOff] } };
+         if (type !== 'houseplan/layout/get' && !await persist()) throw Error('Локальная сессия не сохранена');
+         return result;
+       }
+diff --git a/demo/ui-lab/server.mjs b/demo/ui-lab/server.mjs
+index 8575d1afa0..feffdedfb7 100644
+--- a/demo/ui-lab/server.mjs
++++ b/demo/ui-lab/server.mjs
+@@ -13,7 +13,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
+ const labFiles = new Set(['index.html', 'app.mjs', 'mock-ha.mjs', 'session.mjs', 'ha-bootstrap.mjs', 'theme.css', 'lab.css',
+   'plan-host.html', 'plan-host.mjs', 'furniture-gallery.html', 'furniture-gallery.css']);
+ const overrides = new Set(['houseplan-card.css', 'houseplan-panel.css', 'hp-dialog.css', 'ha-dialog.css']);
+-const csp = "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
++const csp = "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; font-src 'self' data:; img-src 'self' data: blob:; media-src 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
+ const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+   'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Security-Policy': csp };
+ const fileReply = (root, name) => {
+@@ -76,6 +76,7 @@ export function createLabServer(options = {}) {
+   const provenance = {
+     application: 'houseplan-offline-ui-lab', productVersion: JSON.parse(readFileSync(resolve(config.repoRoot, 'package.json'))).version,
+     productCommit: commit, productFingerprint: product.manifest.fingerprint, frontendVersion: runtime.lock.version,
++    sessionFingerprint: process.env.HP_UI_LAB_SESSION_FINGERPRINT || product.manifest.fingerprint,
+     frontendWheelSha256: runtime.lock.sha256, privateDataset: config.privateDataset,
+     // Path differentiates independently edited copies; neither it nor names leak to the browser.
+     datasetId: `${config.privateDataset ? 'private' : 'synthetic'}-${digest(Buffer.concat([
+@@ -123,7 +124,7 @@ export function createLabServer(options = {}) {
+         }
+       } else if (path === '/fixture-state.js') reply = fileReply(resolve(config.repoRoot, 'demo/srv'), 'fixture-state.js');
+       else if (path === '/plan-host-fixture.js') reply = fileReply(resolve(config.repoRoot, 'demo/srv'), 'plan-host-fixture.js');
+-      else if (config.assets && /^\/api\/houseplan\/content\/assets\/_\/[a-f0-9]{64}\.(png|jpg|webp|svg)$/.test(path)) reply = fileReply(config.assets, path.split('/').pop());
++      else if (config.assets && /^\/api\/houseplan\/content\/assets\/_\/[a-f0-9]{64}\.(png|jpg|webp|svg|glb)$/.test(path)) reply = fileReply(config.assets, path.split('/').pop());
+       else if (/^\/gallery-assets\/(?:chunks\/)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.js$/.test(path)) reply = fileReply(resolve(config.labRoot, 'gallery-dist'), path.slice('/gallery-assets/'.length));
+       else if (/^\/volume-source\/[a-z][a-z0-9_-]*\.svg$/.test(path)) reply = fileReply(resolve(config.repoRoot, 'assets/furniture/houseplan-0.4.1/svg/volume'), path.split('/').pop());
+       else if (path === '/') reply = fileReply(config.labRoot, 'index.html');
+diff --git a/demo/ui-lab/session.mjs b/demo/ui-lab/session.mjs
+index 21f065591c..e6f6e96e0a 100644
+--- a/demo/ui-lab/session.mjs
++++ b/demo/ui-lab/session.mjs
+@@ -16,7 +16,8 @@ function validateJson(value, depth = 0, budget = { nodes: 0 }) {
+ }
+ 
+ export function sessionIdentity(provenance) {
+-  const { datasetId, productFingerprint } = provenance;
++  const { datasetId } = provenance;
++  const productFingerprint = provenance.sessionFingerprint || provenance.productFingerprint;
+   if (typeof datasetId !== 'string' || !datasetId || typeof productFingerprint !== 'string' || !productFingerprint) fail('missing dataset provenance');
+   return { datasetId, productFingerprint };
+ }
+@@ -156,7 +157,8 @@ export function installNetworkGuard(win) {
+     const request = typeof input === 'object' && input !== null && 'url' in input;
+     const url = request ? input.url : input;
+     const method = String(options?.method || (request && input.method) || 'GET').toUpperCase();
+-    if (!sameOrigin(url) || !['GET', 'HEAD'].includes(method)) {
++    // GLB textures are decoded from in-memory object URLs belonging to this lab.
++    if ((!sameOrigin(url) && !localBlob(url)) || !['GET', 'HEAD'].includes(method)) {
+       recordBlock('fetch'); return Promise.reject(Error('UI Lab: external or write request blocked'));
+     }
+     return originalFetch(input, options);

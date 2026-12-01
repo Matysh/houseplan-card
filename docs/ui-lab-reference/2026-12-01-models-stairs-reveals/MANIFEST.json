@@ -1,0 +1,61 @@
+{
+  "baseCommit": "7c99bdd759aed6006f2fb95a2f44cea31d1009dc",
+  "issue": 1644,
+  "files": [
+    {
+      "path": "assets/2e3cd8871523512c17355f915da8dba8c71eda07748241178fbe6e2e004260e7.glb",
+      "bytes": 4308,
+      "sha256": "2e3cd8871523512c17355f915da8dba8c71eda07748241178fbe6e2e004260e7"
+    },
+    {
+      "path": "assets/702346f9cd26af15f7b1b2c8a47bbd5ea19a69e66ce246df91f3aa344e6bc3a6.glb",
+      "bytes": 5596,
+      "sha256": "702346f9cd26af15f7b1b2c8a47bbd5ea19a69e66ce246df91f3aa344e6bc3a6"
+    },
+    {
+      "path": "assets/c7a5942fb1f89e6ac62af00ce6310b0a2c76973f64eed06b16afb28d4fbd05b1.glb",
+      "bytes": 3688,
+      "sha256": "c7a5942fb1f89e6ac62af00ce6310b0a2c76973f64eed06b16afb28d4fbd05b1"
+    },
+    {
+      "path": "BASELINE.json",
+      "bytes": 576,
+      "sha256": "c2249de22ee74f6b44917e4aef12887e31fd7be5260075603e2888809e4d0829"
+    },
+    {
+      "path": "JOURNAL.md",
+      "bytes": 10030,
+      "sha256": "4a7d9f79bf4bfe23f685b1a0af780b1985064c161315ef121c1f5adf06021156"
+    },
+    {
+      "path": "lab-harness.patch",
+      "bytes": 6064,
+      "sha256": "3954bd57a2145fd37fc76805039a34a8ad44927458fac0ff1d156703d6796de4"
+    },
+    {
+      "path": "models.json",
+      "bytes": 3271,
+      "sha256": "c8f63d4f8accc8a473c35f10cad8a2f13b4d9d252db4d40ec2d9ec8708931bf4"
+    },
+    {
+      "path": "prepare-reference.mjs",
+      "bytes": 1837,
+      "sha256": "0f1d328a610d106f0414661d31042f9be03adb5793b2b08d47b55be997f417d9"
+    },
+    {
+      "path": "product-prototype.patch",
+      "bytes": 38594,
+      "sha256": "28399959695f6a7b522fe4416531821db58bf0da8bb4c65662d513f004228f13"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3911,
+      "sha256": "4ce1ad088ecdfe35840cb3b9d8c0617cf1df91519b61caacd523848e934fe82a"
+    },
+    {
+      "path": "VALIDATION.md",
+      "bytes": 2710,
+      "sha256": "50f4fb23da006f8c49c36e4abb28a034b00466cba7534aed8842ce040059e905"
+    }
+  ]
+}
