@@ -1981,6 +1981,12 @@
       "opaque": "<function _finite>",
       "required": false
     },
+    "config.spaces[].stairs[].height_cm": {
+      "max": 10000,
+      "min": 1,
+      "opaque": "<function _strict_number>",
+      "required": false
+    },
     "config.spaces[].stairs[].id": {
       "maxLength": 64,
       "minLength": 1,

@@ -8,7 +8,7 @@ const out = {};
 
 const pd = (c, id, x, y) => c._stagePointerDown({ pointerId: id, clientX: x, clientY: y, target: c._stageEl, composedPath: () => [c._stageEl], preventDefault() {} });
 const pm = (c, id, x, y) => c._stagePointerMove({ pointerId: id, clientX: x, clientY: y, composedPath: () => [c._stageEl] });
-const pu = (c, id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y });
+const pu = (c, id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y, composedPath: () => [c._stageEl] });
 
 // --- пинч-зум в редакторе плана -----------------------------------------
 out.pinchZoomsInPlanEditor = await page.evaluate(() => {
@@ -17,7 +17,7 @@ out.pinchZoomsInPlanEditor = await page.evaluate(() => {
   // Direct stage fixtures supply the path every real PointerEvent carries (#900).
   const pd = (id, x, y) => c._stagePointerDown({ pointerId: id, clientX: x, clientY: y, target: c._stageEl, composedPath: () => [c._stageEl], preventDefault() {} });
   const pm = (id, x, y) => c._stagePointerMove({ pointerId: id, clientX: x, clientY: y, composedPath: () => [c._stageEl] });
-  const pu = (id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y });
+  const pu = (id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y, composedPath: () => [c._stageEl] });
   c._resetZoom();
   const z0 = c._zoom;
   pd(1, 300, 300); pd(2, 400, 300);          // два пальца
@@ -392,7 +392,7 @@ out.panWorksAndDoesNotDraw = await page.evaluate(async () => {
   const c = window.__card;
   const pd = (id, x, y) => c._stagePointerDown({ pointerId: id, clientX: x, clientY: y, target: c._stageEl, composedPath: () => [c._stageEl], preventDefault() {} });
   const pm = (id, x, y) => c._stagePointerMove({ pointerId: id, clientX: x, clientY: y, composedPath: () => [c._stageEl] });
-  const pu = (id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y });
+  const pu = (id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y, composedPath: () => [c._stageEl] });
   const st = c._stageEl;
   c._zoomAt(st.clientWidth / 2, st.clientHeight / 2, 3); // есть куда панорамировать
   const v0 = { ...c._view };
@@ -411,7 +411,7 @@ out.panWorksAndDoesNotDraw = await page.evaluate(async () => {
 out.tapStillDraws = await page.evaluate(() => {
   const c = window.__card;
   const pd = (id, x, y) => c._stagePointerDown({ pointerId: id, clientX: x, clientY: y, target: c._stageEl, composedPath: () => [c._stageEl], preventDefault() {} });
-  const pu = (id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y });
+  const pu = (id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y, composedPath: () => [c._stageEl] });
   c._resetZoom();
   c._tool = 'draw';
   const before = c._path.length;
