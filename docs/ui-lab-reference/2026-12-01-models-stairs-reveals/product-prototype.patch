@@ -1,3 +1,80 @@
+diff --git a/src/card-plan-3d.ts b/src/card-plan-3d.ts
+index f83b6d9915..fcbe72d678 100644
+--- a/src/card-plan-3d.ts
++++ b/src/card-plan-3d.ts
+@@ -373,15 +373,16 @@ export class CardPlan3d {
+           if (this.host !== host || this.authority !== this.port.authority()) return;
+           const submitted = this.submitted;
+           if (complete && stamp && submitted?.stamp === stamp && stamp === this.stamp()) {
+-            const floorChanged = this.paintedFloor !== submitted.floor;
+             const frameChanged = this.paintedStamp !== stamp;
+             this.paintedFloor = submitted.floor;
+             this.lastScope = submitted.scope;
+             this.lastStructure = submitted.structure;
+             this.paintedStamp = stamp;
+             const reveal = this.revealRecovery();
+-            if (reveal || frameChanged && this.port.needsPaintProof()
+-                || floorChanged && this.port.switchPhase() === 'waiting') this.port.redraw();
++            // Model decoding can finish after the floor geometry was copied.
++            // Its new stamp must wake the waiting reveal even on the same floor.
++            if (reveal || frameChanged && (this.port.needsPaintProof()
++                || this.port.switchPhase() === 'waiting')) this.port.redraw();
+           }
+           if (paintedMarkers === nativeMarkers) return;
+           paintedMarkers = nativeMarkers;
+diff --git a/src/editors/decor/geometry.ts b/src/editors/decor/geometry.ts
+index 32f0b39fb5..4652809f76 100644
+--- a/src/editors/decor/geometry.ts
++++ b/src/editors/decor/geometry.ts
+@@ -263,7 +263,7 @@ export function nudgeDecorShape(
+   return { ...shape, x: shape.x + dx, y: shape.y + dy };
+ }
+ 
+-/** Resize an oriented box about the opposite corner. */
++/** Resize an oriented box about the opposite corner or edge midpoint. */
+ export function resizeDecorBox(
+   orig: DecorBox,
+   sgx: number,
+@@ -278,13 +278,14 @@ export function resizeDecorBox(
+   const ux = Math.cos(a), uy = Math.sin(a);
+   const vx = -Math.sin(a), vy = Math.cos(a);
+   const cx = orig.x + orig.w / 2, cy = orig.y + orig.h / 2;
+-  const flx = sgx > 0 ? -orig.w / 2 : orig.w / 2;
+-  const fly = sgy > 0 ? -orig.h / 2 : orig.h / 2;
++  const flx = sgx ? -sgx * orig.w / 2 : 0;
++  const fly = sgy ? -sgy * orig.h / 2 : 0;
+   const fx = cx + flx * ux + fly * vx;
+   const fy = cy + flx * uy + fly * vy;
+   const rx = px - fx, ry = py - fy;
+-  let w = (rx * ux + ry * uy) * (sgx > 0 ? 1 : -1);
+-  let h = (rx * vx + ry * vy) * (sgy > 0 ? 1 : -1);
++  let w = sgx ? (rx * ux + ry * uy) * sgx : orig.w;
++  let h = sgy ? (rx * vx + ry * vy) * sgy : orig.h;
++  keepAspect = keepAspect && !!sgx && !!sgy;
+   let proportionalScale: number | null = null;
+   if (keepAspect) {
+     const kx = w / Math.max(orig.w, minSize);
+@@ -334,14 +335,14 @@ export function resizeDecorBox(
+         }
+       }
+     } else {
+-      w = Math.round(w / step) * step;
+-      h = Math.round(h / step) * step;
++      if (sgx) w = Math.round(w / step) * step;
++      if (sgy) h = Math.round(h / step) * step;
+     }
+   }
+-  w = Math.max(minSize, w);
+-  h = Math.max(minSize, h);
+-  const ncx = fx + (sgx > 0 ? w / 2 : -w / 2) * ux + (sgy > 0 ? h / 2 : -h / 2) * vx;
+-  const ncy = fy + (sgx > 0 ? w / 2 : -w / 2) * uy + (sgy > 0 ? h / 2 : -h / 2) * vy;
++  if (sgx) w = Math.max(minSize, w);
++  if (sgy) h = Math.max(minSize, h);
++  const ncx = fx + sgx * w / 2 * ux + sgy * h / 2 * vx;
++  const ncy = fy + sgx * w / 2 * uy + sgy * h / 2 * vy;
+   return { x: ncx - w / 2, y: ncy - h / 2, w, h, angle: normalizeAngle(orig.angle) || undefined };
+ }
+ 
 diff --git a/src/editors/properties/catalog.ts b/src/editors/properties/catalog.ts
 index e2e250a0ba..1807190917 100644
 --- a/src/editors/properties/catalog.ts
@@ -39,6 +116,19 @@ index a30abf8367..2e58aace81 100644
        const changed = patchStairProperties(stair, field as GeometryField, value, cellCm); if (!changed) return false; patch = changed;
      } else if ((field === 'stroke' || field === 'fill') && propertiesColor(value)) {
        patch = field === 'stroke' ? { ...stair, color: value.color, opacity: value.opacity }
+diff --git a/src/editors/properties/selection.ts b/src/editors/properties/selection.ts
+index 75bf7e7b3e..ea4d12bad5 100644
+--- a/src/editors/properties/selection.ts
++++ b/src/editors/properties/selection.ts
+@@ -55,6 +55,8 @@ export function renderPropertiesSelection(target: PropertiesTarget | null, conte
+     content = svg`<g transform=${box.angle ? `rotate(${box.angle} ${anchor[0]} ${anchor[1]})` : nothing}>
+       <rect x=${box.x} y=${box.y} width=${box.w} height=${box.h}></rect>
+       ${[box.x,box.x+box.w].flatMap(x=>[box.y,box.y+box.h].map(y=>handle(x,y)))}
++      ${target.kind === 'decor' && target.value.kind !== 'text'
++        ? svg`${handle(cx,box.y)}${handle(box.x+box.w,cy)}${handle(cx,box.y+box.h)}${handle(box.x,cy)}` : nothing}
+       <path d="M${cx} ${box.y}v${-24*px}"></path><circle cx=${cx} cy=${box.y-24*px} r=${4*px} fill="white"></circle>
+       ${pivot(cx,cy)}</g>`;
+   } else if (target.kind === 'led') {
 diff --git a/src/editors/properties/strings.ts b/src/editors/properties/strings.ts
 index 6876857964..991808e3f5 100644
 --- a/src/editors/properties/strings.ts
@@ -60,10 +150,171 @@ index 6876857964..991808e3f5 100644
    change_opening_side: 'Изменить сторону открывания',
    vertical_height:'Высота проёма · 3D', sill_height:'Высота нижней грани · 3D', model_height:'Высота', model_elevation:'Высота над полом', model_3d:'3D',
 diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
-index 3ed1f587fb..f4bf587657 100644
+index 3ed1f587fb..420b63c996 100644
 --- a/src/houseplan-card.ts
 +++ b/src/houseplan-card.ts
-@@ -11172,7 +11172,7 @@ export class HouseplanCard extends LitElement {
+@@ -321,7 +321,7 @@ import {
+ } from './viewport-transition'; import { measuredCardHeaderHeight, settleSoftStageLayout } from './boot-soft-layout';
+ import {
+   PlanTapGestureController, roomFitPlanTarget, roomFitClampFrame,
+-  roomFitPlanBounds, roomFitOwnerFromPath, planGestureOwnerFromPath, STAGE_TAP_DISTANCE_PX,
++  roomFitPlanBounds, planGestureOwnerAtSection, planGestureOwnerFromPath, STAGE_TAP_DISTANCE_PX,
+   type RoomFitGestureCandidate,
+ } from './room-fit';
+ import type { FurniturePlacementPress } from './furniture-placement-press';
+@@ -1731,6 +1731,7 @@ export class HouseplanCard extends LitElement {
+   private _modeTransitionRequest = 0;
+   private _modeTransitionTargetZoom = 1;
+   private readonly _modeTransition = new ModeTransitionController({
++    progress: (state, elapsed) => this._modePresenter.progress(state, elapsed),
+     frame: (state) => this._applyModeTransitionFrame(state),
+     settled: (state) => this._modePresenter.settle(state),
+   });
+@@ -1921,6 +1922,7 @@ export class HouseplanCard extends LitElement {
+       set panelHeaderChoice(value) { card._panelHeaderChoice = value; },
+       get reducedMotion() { return card._reducedMotion; },
+       get renderProjection() { return card._renderProjection; },
++      projectionPaintReady: () => card._renderProjection !== 'iso' || card._spatial.hasCurrentPaint(),
+       get rotation() { return card._rotation; },
+       get spaceSelectLoad() { return card._spaceSelectLoad; },
+       get modeSceneRevision() { return card._modeSceneRevision; },
+@@ -2247,6 +2249,8 @@ export class HouseplanCard extends LitElement {
+     this._editorRuntime?.physicalGesture.resetMove();
+     // Restoring the camera also selects and starts preparation for this floor.
+     this._restoreZoom(carousel);
++    ensureModelViews(this, this._spaceDisplayForRender().hideDecor ? []
++      : this._decorList.filter(item => item.kind === 'model3d'));
+     if (this._mode === 'view' && !this._floorHasPresentedFrame()) {
+       this._slide = '';
+       clearTimeout(this._slideTimer);
+@@ -2285,6 +2289,7 @@ export class HouseplanCard extends LitElement {
+     return JSON.stringify([
+       structure, this._rotation, view?.x, view?.y, view?.w, view?.h,
+       size?.clientWidth, size?.clientHeight, this.ownerDocument.defaultView?.devicePixelRatio,
++      modelRevision(this),
+     ]);
+   }
+ 
+@@ -2299,11 +2304,19 @@ export class HouseplanCard extends LitElement {
+ 
+   private _floorHasPresentedFrame(): boolean {
+     if (this._floorPreparation?.pending || this._floorPreparation?.failed) return false;
++    // Warm room/wall geometry does not keep decoded models resident. Returning
++    // to that floor still owes a complete model frame before it can enter.
++    if (!this._floorModelsReady()) return false;
+     this._syncPresentedFloorScope();
+     const key = this._floorPreparation?.preparedGeometryKey;
+     return !key || this._presentedFloors.get(this._space) === key;
+   }
+ 
++  private _floorModelsReady(): boolean {
++    return this._spaceDisplayForRender().hideDecor
++      || modelViewsReady(this, this._decorList.filter(item => item.kind === 'model3d'));
++  }
++
+   private _startFloorSwitch(node: HTMLElement | null, opacity: number): void {
+     const floor: FloorSwitchPresentation = { floor: this._space, authority: this.planHost.authorityKey, phase: 'waiting' };
+     this._floorSwitch = floor;
+@@ -2356,7 +2369,9 @@ export class HouseplanCard extends LitElement {
+       && !this._startupPending && !this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)
+       && (!this._usesScreenCamera || !this._screenReferencePending)
+       && this._continuity.state === 'steady' && this._continuityStageValid()
+-      && (this._renderProjection !== 'iso' || this._plan3dPaintedFloor === this._floorPaintKey());
++      && this._floorModelsReady()
++      && (this._renderProjection !== 'iso' || this._plan3dPaintedFloor === this._floorPaintKey()
++        && this._spatial.hasCurrentPaint());
+     if (ready) {
+       if (key) this._presentedFloors.set(this._space, key);
+       if (floor?.phase !== 'waiting') return;
+@@ -3049,9 +3064,7 @@ export class HouseplanCard extends LitElement {
+       || this._usesScreenCamera && (!this._screenReference || this._screenReferencePending)
+       || this._plan3dPresentation && !this._plan3dHost?.canvas.hasAttribute('data-hp-plan-3d-ready')
+       || this._mode !== 'view' || this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)) return;
+-    const modelsReady = this._spaceDisplayForRender().hideDecor
+-      || modelViewsReady(this, this._decorList.filter(item => item.kind === 'model3d'));
+-    const complete = this._continuity.hasCompleteFrame && this._continuityAssetsReady() && modelsReady;
++    const complete = this._continuity.hasCompleteFrame && this._continuityAssetsReady() && this._floorModelsReady();
+     if (store.awaitsLive) {
+       if (!this._continuityStageValid()) return;
+       if (!complete && this._startupAssetWait !== null) {
+@@ -3393,6 +3406,7 @@ export class HouseplanCard extends LitElement {
+   /** Pointer owner captured from the actually painted event path. */
+   private _roomPointer: RoomFitGestureCandidate | null = null;
+   private readonly _planTaps = new PlanTapGestureController({
++    ownerOf: event => this._planGestureOwner(event),
+     current: () => ({ spaceId: this._space, enabled: this._doubleFitEnabled }),
+     fitAll: () => this._fitAll('double-tap'),
+     fitRoom: (roomId) => this._fitRoom(roomId),
+@@ -6280,7 +6294,7 @@ export class HouseplanCard extends LitElement {
+   protected updated(changed: PropertyValues): void {
+     if (this._spatial.holding) return;
+     this._cfgPass.run(() => this._updatedModeReadScope(changed));
+-    this._spatial.sync();
++    if (!this._modeProjectionSource) this._spatial.sync();
+     this._syncFloorSwitch();
+   }
+   private _updatedModeReadScope(changed: PropertyValues): void {
+@@ -6326,10 +6340,17 @@ export class HouseplanCard extends LitElement {
+     this._observeFloorPaint();
+     this._publishFloorCacheAfterPaint();
+     this._modePresenter.adoptRenderedStyles();
+-    this._syncModeRoomHooks();
+-    this._syncModeMarkerInput();
+-    this._syncFlatMarkerGeometry();
+-    this._stairsView.updated();
++    if (!this._modeProjectionSource) {
++      this._syncModeRoomHooks();
++      this._syncModeMarkerInput();
++      // The keyed markers survive a projection change. Replace their retained
++      // 3D glass/contact ink while the destination is hidden, before fade-in.
++      // Ordinary mode motion still defers contact work to its terminal commit.
++      if (this._modeProjectionCrossing && this._renderProjection === 'flat')
++        this._liveRt?.syncContacts();
++      this._syncFlatMarkerGeometry();
++      this._stairsView.updated();
++    }
+     this._toastPresentation.refresh();
+     if (this._tip?.room && this._hoverRoom) this._tip.co2 = this._roomCo2(this._hoverRoom.room);
+     this._syncCycleTimer();
+@@ -9560,8 +9581,9 @@ export class HouseplanCard extends LitElement {
+     this._bootSoftCancel();
+     const nativeVacuum = ev.isPrimary && ev.button === 0 && this._mode === 'view'
+       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
++    const owner = this._planGestureOwner(ev);
+     const roomId = !nativeVacuum && ev.isPrimary && ev.button === 0 && this._mode === 'view'
+-      ? roomFitOwnerFromPath(ev.composedPath()) : null;
++      && owner.kind === 'room' ? owner.roomId : null;
+     this._roomPointer = roomId
+       ? { pointerId: ev.pointerId, spaceId: this._space, roomId }
+       : null;
+@@ -9648,7 +9670,7 @@ export class HouseplanCard extends LitElement {
+     const path = ev.composedPath();
+     const sceneInput = sceneGestureFromPath(path);
+     if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
+-      if (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive') this._moveSpatialRoomHover(ev);
++      if (sceneInput && this._planGestureOwner(ev).kind !== 'interactive') this._moveSpatialRoomHover(ev);
+       else this._clearSpatialRoomHover();
+     }
+     if (!this._pointers.has(ev.pointerId) && !sceneInput) {
+@@ -10352,6 +10374,17 @@ export class HouseplanCard extends LitElement {
+     this._showRoomPointerTip(event, room, showLqi, () => this._roomArea(room));
+   }
+ 
++  private _planGestureOwner(event: { clientX: number; clientY: number; composedPath(): readonly unknown[] }) {
++    const path = event.composedPath();
++    if (this._mode !== 'view' || !this._plan3dPresentation) return planGestureOwnerFromPath(path);
++    return planGestureOwnerAtSection(path, () => {
++      const point = this._plan3dHost?.pointOnSection(event.clientX, event.clientY);
++      const space = point && this._spaceModel();
++      if (!point || !space) return undefined;
++      return this._roomInSection(space, [...point])?.id || null;
++    }, () => !!this._plan3dHost?.pick(event.clientX, event.clientY));
++  }
++
+   private _spatialRoomHoverPaint(paths: { fillD: string; outlineD: string } | null, bounds: FrameRect) {
+     return paths ? { ...paths, bounds,
+       accent: this._cssColor('var(--hp-accent, var(--primary-color, #039be5))', '#039be5') } : undefined;
+@@ -11172,7 +11205,7 @@ export class HouseplanCard extends LitElement {
  
    private _decorBoxOf(shape: DecorShape): DecorBox | null {
      if (shape.kind !== 'rect' && shape.kind !== 'ellipse'
@@ -72,15 +323,92 @@ index 3ed1f587fb..f4bf587657 100644
      return {
        x: shape.x * NORM_W, y: shape.y * this._decorH,
        w: shape.w * NORM_W, h: shape.h * this._decorH,
-@@ -11367,7 +11367,7 @@ export class HouseplanCard extends LitElement {
+@@ -11365,31 +11398,41 @@ export class HouseplanCard extends LitElement {
+     const corners: [number, number, string][] = [
+       [-1, -1, 'nwse'], [1, -1, 'nesw'], [1, 1, 'nwse'], [-1, 1, 'nesw'],
      ];
-     const arm = this._editorRuntime?.properties.wide
-       ? 24 * view.w / (this._stageEl?.clientWidth || 1) : hr * 2.2;
+-    const arm = this._editorRuntime?.properties.wide
+-      ? 24 * view.w / (this._stageEl?.clientWidth || 1) : hr * 2.2;
 -    const furniture = sh.kind === 'furniture' || sh.kind === 'image';
+-    const sides: [number, number, string][] = furniture ? [
++    const px = Math.max(1e-6, this._renderPixelsPerUnit(view));
++    const hitRadius = (this._pointerModality.hoverEnabled ? 10 : 20) / px;
++    // Keep neighbouring hits disjoint, including on small objects. The
++    // rotation handle has its own gap beyond the top midpoint's hit area.
++    const resizeRadius = Math.min(hitRadius, b.w * .22, b.h * .22);
++    const knobRadius = Math.min(4 / px, resizeRadius * .65);
++    const arm = Math.max(32 / px, hitRadius + resizeRadius + 6 / px);
 +    const furniture = sh.kind === 'furniture' || sh.kind === 'image' || sh.kind === 'model3d';
-     const sides: [number, number, string][] = furniture ? [
++    const sides: [number, number, string][] = sh.kind !== 'text' ? [
        [0, -1, 'ns'], [1, 0, 'ew'], [0, 1, 'ns'], [-1, 0, 'ew'],
      ] : [];
++    const cursor = (sx: number, sy: number) => {
++      const bearing = ang + Math.atan2(sy, sx) * 180 / Math.PI;
++      const sector = ((Math.round(bearing / 45) % 4) + 4) % 4;
++      return ['ew', 'nwse', 'ns', 'nesw'][sector];
++    };
+     return svg`<g class="dtframe${furniture ? ' dtfurnitureframe' : ''}" transform=${ang ? `rotate(${ang} ${ax} ${ay})` : nothing}>
+       <rect class="dtbox" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"></rect>
+       <line class="dtstem" x1="${b.x + b.w / 2}" y1="${b.y}" x2="${b.x + b.w / 2}" y2="${b.y - arm}"></line>
+-      <circle class="dthandle dtrot" data-hp-tooltip=${this._t('markup.shift_45')} cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${hr.toFixed(1)}"
++      <circle class="dthandle dtrot" data-hp-tooltip=${this._t('markup.shift_45')} cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${hitRadius.toFixed(2)}"
+         @pointerdown=${(e: PointerEvent) => this._dtStart(e, 'rotate')}></circle>
+-      <circle class="dtknob" cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${kr.toFixed(2)}"></circle>
++      <circle class="dtknob" cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${(4 / px).toFixed(2)}"></circle>
+       ${HANDLE_PAINT_ORDER.map((role) => (role === 'edges'
+-        ? sides.map(([sx, sy, cur]) => {
++        ? sides.map(([sx, sy]) => {
+           const x = sx < 0 ? b.x : sx > 0 ? b.x + b.w : b.x + b.w / 2;
+           const y = sy < 0 ? b.y : sy > 0 ? b.y + b.h : b.y + b.h / 2;
+-          return svg`<circle class="dthandle dtedge dt-${cur}" cx="${x}" cy="${y}"
+-            r="${hr.toFixed(1)}" @pointerdown=${(e: PointerEvent) =>
++          return svg`<circle class="dthandle dtedge dt-${cursor(sx, sy)}" cx="${x}" cy="${y}"
++            r="${resizeRadius.toFixed(2)}" @pointerdown=${(e: PointerEvent) =>
+               this._dtStart(e, 'scale', [sx, sy])}></circle>
+-            <circle class="dtknob dtedgeknob" cx="${x}" cy="${y}" r="${kr.toFixed(2)}"></circle>`;
++            <circle class="dtknob dtedgeknob" cx="${x}" cy="${y}" r="${knobRadius.toFixed(2)}"></circle>`;
+         })
+-        : corners.map(([sx, sy, cur]) => svg`<circle class="dthandle dt-${cur}"
+-          cx="${sx < 0 ? b.x : b.x + b.w}" cy="${sy < 0 ? b.y : b.y + b.h}" r="${hr.toFixed(1)}"
++        : corners.map(([sx, sy]) => svg`<circle class="dthandle dt-${cursor(sx, sy)}"
++          cx="${sx < 0 ? b.x : b.x + b.w}" cy="${sy < 0 ? b.y : b.y + b.h}" r="${resizeRadius.toFixed(2)}"
+           @pointerdown=${(e: PointerEvent) => this._dtStart(e, 'scale', [sx, sy])}></circle><circle class="dtknob"
+-          cx="${sx < 0 ? b.x : b.x + b.w}" cy="${sy < 0 ? b.y : b.y + b.h}" r="${kr.toFixed(2)}"></circle>`)))}
++          cx="${sx < 0 ? b.x : b.x + b.w}" cy="${sy < 0 ? b.y : b.y + b.h}" r="${knobRadius.toFixed(2)}"></circle>`)))}
+     </g>` as unknown as TemplateResult;
+   }
+ 
+@@ -12188,9 +12231,16 @@ export class HouseplanCard extends LitElement {
+         midpoint, [point[0], point[1], ...poly[(index + 1) % poly.length]],
+       ) <= eps * 4);
+     });
+-    // A hidden opening symbol is still a physical opening: never bridge a
+-    // doorway/window with the hover stroke merely because its symbol is off.
+-    const openingCuts = this._roomWallOpeningInputs(this._openingsR, space).map((o) => {
++    // Flat hover cuts every physical opening, including hidden symbols. In
++    // 3D the outline is at the wall section: masonry above a low opening is
++    // continuous. Reuse the actual opening basis, including sill and cut height.
++    const section = this._renderProjection === 'iso' ? this._renderIsoScene?.physical : null;
++    const sectionOpenings = section && new Map(section.openings.map(o => [o.id, o]));
++    const openings = this._openingsR.filter(o => {
++      const basis = sectionOpenings?.get(o.id);
++      return !basis || (!basis.hiddenByCut && basis.apertureTop >= basis.wallHeight - 1e-6);
++    });
++    const openingCuts = this._roomWallOpeningInputs(openings, space).map((o) => {
+       const rad = (o.angle * Math.PI) / 180;
+       const dx = (Math.cos(rad) * o.length) / 2;
+       const dy = (Math.sin(rad) * o.length) / 2;
+@@ -14676,7 +14726,9 @@ export class HouseplanCard extends LitElement {
+       ${this._stairsView.renderLayer(stairVolumes)}</g>`;
+     const stage = html`
+ 
+-        <div class=${this._modeTransitionPreparing && this._modePresenter.preparingStageClass ? this._modePresenter.preparingStageClass : stageClass}
++        <div class=${this._modeProjectionSource && this._modePresenter.sourceStageClass
++          ? this._modePresenter.sourceStageClass + ' mode-transition'
++          : this._modeTransitionPreparing && this._modePresenter.preparingStageClass ? this._modePresenter.preparingStageClass : stageClass}
+           data-hp-plan-rotation=${this._rotation}
+           data-hp-iso-floor-markers=${markerCamera ? 'true' : nothing}
+           data-hp-iso-stage=${iso ? '4' : nothing} data-hp-iso-structural-builds=${iso ? this._isoStructuralBuildCount : nothing}
 diff --git a/src/hp-dialog.ts b/src/hp-dialog.ts
 index f8ea7b6aec..1765b3fc4a 100644
 --- a/src/hp-dialog.ts
@@ -131,6 +459,168 @@ index c6ae7132ce..c0cce1679f 100644
    "stairs.type": "Тип",
    "stairs.length": "Длина",
    "stairs.width": "Ширина",
+diff --git a/src/lab-model-ambient.ts b/src/lab-model-ambient.ts
+new file mode 100644
+index 0000000000..8675e248b4
+--- /dev/null
++++ b/src/lab-model-ambient.ts
+@@ -0,0 +1,156 @@
++import { Box3, Color, DepthTexture, DoubleSide, Matrix4, Mesh, MeshBasicMaterial,
++  NearestFilter, NoBlending, OrthographicCamera, RedFormat, Scene, UnsignedIntType,
++  Vector3, Vector4, WebGLRenderTarget, type Group, type WebGLRenderer } from 'three';
++
++const SAMPLES = 16;
++const TILE = 192;
++const GRID = 4;
++
++/** UI Lab experiment: cached hemispherical visibility of the original model.
++ * Only ambient light is attenuated; authored textures and geometry are untouched.
++ * Capture directions live in model space, so camera motion cannot move the shading.
++ */
++export class LabModelAmbient {
++  private scene = new Scene();
++  private target?: WebGLRenderTarget;
++  private dirty = true;
++  private box = new Box3();
++  private directions = Array.from({ length: SAMPLES }, (_, i) => {
++    const y = 1 - 2 * (i + .5) / SAMPLES, a = i * Math.PI * (3 - Math.sqrt(5));
++    const r = Math.sqrt(1 - y * y);
++    return new Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
++  });
++  private uniforms = {
++    uLabAoReady: { value: false },
++    uLabAoDepth: { value: null as DepthTexture | null },
++    uLabAoMatrices: { value: Array.from({ length: SAMPLES }, () => new Matrix4()) },
++    uLabAoPlanes: { value: Array.from({ length: SAMPLES }, () => new Matrix4()) },
++    uLabAoDirections: { value: this.directions },
++    uLabAoRange: { value: 1 },
++    uLabAoBias: { value: .001 },
++    uLabAoDepthSpan: { value: 1 },
++    uLabAoWorldToModel: { value: new Matrix4() },
++  };
++
++  constructor(root: Group) {
++    root.updateWorldMatrix(true, true);
++    const inverse = root.matrixWorld.clone().invert();
++    this.uniforms.uLabAoWorldToModel.value.copy(inverse);
++    root.traverseVisible(object => {
++      if (!(object instanceof Mesh) || object.userData.hpLightTransparent) return;
++      const make = (source: MeshBasicMaterial) => new MeshBasicMaterial({
++        side: DoubleSide, map: source.alphaTest > 0 ? source.map : null,
++        alphaMap: source.alphaMap, alphaTest: source.alphaTest, opacity: source.opacity,
++        vertexColors: source.vertexColors, visible: source.visible && source.opacity > 0,
++        blending: NoBlending, toneMapped: false,
++      });
++      const source = object.material as MeshBasicMaterial | MeshBasicMaterial[];
++      const copy = new Mesh(object.geometry, Array.isArray(source) ? source.map(make) : make(source));
++      copy.matrixAutoUpdate = false;
++      copy.matrix.multiplyMatrices(inverse, object.matrixWorld);
++      copy.matrixWorldNeedsUpdate = true;
++      this.scene.add(copy); this.box.expandByObject(copy);
++    });
++  }
++
++  apply(material: MeshBasicMaterial): void {
++    const compile = material.onBeforeCompile.bind(material);
++    const key = material.customProgramCacheKey();
++    material.onBeforeCompile = (shader, renderer) => {
++      compile(shader, renderer);
++      Object.assign(shader.uniforms, this.uniforms);
++      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
++        uniform bool uLabAoReady;
++        uniform sampler2D uLabAoDepth;
++        uniform mat4 uLabAoMatrices[${SAMPLES}];
++        uniform mat4 uLabAoPlanes[${SAMPLES}];
++        uniform mat4 uLabAoWorldToModel;
++        uniform vec3 uLabAoDirections[${SAMPLES}];
++        uniform float uLabAoRange, uLabAoBias, uLabAoDepthSpan;
++        float labModelAmbient(vec3 world, vec3 worldNormal) {
++          if (!uLabAoReady) return .88;
++          vec3 p = (uLabAoWorldToModel * vec4(world, 1.0)).xyz;
++          vec3 n = normalize(transpose(inverse(mat3(uLabAoWorldToModel))) * worldNormal);
++          p += n * uLabAoBias;
++          float blocked = 0.0, total = 0.0;
++          for (int i = 0; i < ${SAMPLES}; i++) {
++            float weight = max(0.0, dot(n, uLabAoDirections[i]));
++            if (weight < .001) continue;
++            vec3 q = (uLabAoMatrices[i] * vec4(p, 1.0)).xyz * .5 + .5;
++            if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) continue;
++            vec2 tile = vec2(float(i % ${GRID}), float(i / ${GRID}));
++            vec4 plane = uLabAoPlanes[i] * vec4(n, -dot(n, p));
++            vec2 slope = -plane.xy / (abs(plane.z) > .00001 ? plane.z : .00001);
++            float visibility = 0.0;
++            // Wide, deterministic taps soften silhouettes without screen-space noise.
++            for (int j = 0; j < 8; j++) {
++              float angle = float(j) * 2.39996323;
++              vec2 offset = vec2(cos(angle), sin(angle)) * sqrt((float(j) + .5) / 8.0) * 2.5 / ${TILE}.0;
++              vec2 samplePoint = clamp(q.xy + offset, vec2(.5 / ${TILE}.0), vec2(1.0 - .5 / ${TILE}.0));
++              vec2 uv = (tile + samplePoint) / ${GRID}.0;
++              float receiverDepth = q.z + dot(slope, samplePoint - q.xy);
++              float gap = (receiverDepth - texture2D(uLabAoDepth, uv).r) * uLabAoDepthSpan;
++              float hit = smoothstep(uLabAoBias, uLabAoBias * 4.0, gap);
++              hit *= 1.0 - smoothstep(uLabAoRange * .5, uLabAoRange * 2.0, gap);
++              visibility += hit;
++            }
++            blocked += weight * visibility / 8.0;
++            total += weight;
++          }
++          return .88 * (1.0 - .42 * blocked / max(total, .001));
++        }
++      `).replace('outgoingLight = hpLit(outgoingLight);',
++        'outgoingLight = hpLit(outgoingLight * labModelAmbient(vHpWorld, normalize(vHpNormal) * (gl_FrontFacing ? 1.0 : -1.0)));');
++    };
++    material.customProgramCacheKey = () => key + ':lab-model-ambient-v1';
++  }
++
++  invalidate(): void { this.dirty = true; this.uniforms.uLabAoReady.value = false; }
++
++  prepare(renderer: WebGLRenderer): void {
++    if (!this.dirty || this.box.isEmpty()) return;
++    const center = this.box.getCenter(new Vector3()), size = this.box.getSize(new Vector3());
++    const radius = Math.max(.001, size.length() * .55);
++    const range = Math.max(size.x, size.y, size.z) * .38;
++    const bias = radius * .0007;
++    this.uniforms.uLabAoRange.value = range;
++    this.uniforms.uLabAoBias.value = bias;
++    this.uniforms.uLabAoDepthSpan.value = radius * 4;
++    if (!this.target) {
++      const edge = TILE * GRID;
++      this.target = new WebGLRenderTarget(edge, edge, { format: RedFormat,
++        minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
++      this.target.depthTexture = new DepthTexture(edge, edge, UnsignedIntType);
++    }
++    const previous = renderer.getRenderTarget(), viewport = renderer.getViewport(new Vector4());
++    const scissor = renderer.getScissor(new Vector4()), scissorTest = renderer.getScissorTest();
++    const autoClear = renderer.autoClear, color = renderer.getClearColor(new Color()), alpha = renderer.getClearAlpha();
++    try {
++      renderer.setRenderTarget(this.target); renderer.autoClear = false;
++      renderer.setScissorTest(false); renderer.setClearColor(0xffffff, 1); renderer.clear();
++      renderer.setScissorTest(true);
++      for (let i = 0; i < SAMPLES; i++) {
++        const camera = new OrthographicCamera(-radius, radius, radius, -radius, 0, radius * 4);
++        camera.position.copy(center).addScaledVector(this.directions[i], radius * 2);
++        camera.lookAt(center); camera.updateMatrixWorld(true);
++        this.uniforms.uLabAoMatrices.value[i].multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
++        this.uniforms.uLabAoPlanes.value[i].copy(this.uniforms.uLabAoMatrices.value[i]).invert().transpose();
++        const x = (i % GRID) * TILE, y = Math.floor(i / GRID) * TILE;
++        renderer.setViewport(x, y, TILE, TILE); renderer.setScissor(x, y, TILE, TILE);
++        renderer.render(this.scene, camera);
++      }
++    } finally {
++      renderer.setRenderTarget(previous); renderer.setViewport(viewport); renderer.setScissor(scissor);
++      renderer.setScissorTest(scissorTest); renderer.setClearColor(color, alpha); renderer.autoClear = autoClear;
++    }
++    this.uniforms.uLabAoDepth.value = this.target.depthTexture;
++    this.uniforms.uLabAoReady.value = true;
++    this.dirty = false;
++  }
++
++  dispose(): void {
++    for (const child of this.scene.children) if (child instanceof Mesh)
++      for (const material of Array.isArray(child.material) ? child.material : [child.material]) material.dispose();
++    this.scene.clear(); this.target?.dispose();
++  }
++}
 diff --git a/src/lab-models.ts b/src/lab-models.ts
 index b5948a2b5b..bc5774430b 100644
 --- a/src/lab-models.ts
@@ -188,6 +678,272 @@ index b5948a2b5b..bc5774430b 100644
      this.group.traverse(object => {
        if (object instanceof Mesh) {
          object.geometry.dispose();
+diff --git a/src/mode-transition-presentation.ts b/src/mode-transition-presentation.ts
+index 0102c2e273..33772241af 100644
+--- a/src/mode-transition-presentation.ts
++++ b/src/mode-transition-presentation.ts
+@@ -50,6 +50,7 @@ interface ModeTransitionPresentationHost {
+   panelHeaderChoice: PanelHeaderMeasurement;
+   readonly reducedMotion: boolean;
+   readonly renderProjection: PlanProjection;
++  projectionPaintReady(): boolean;
+   readonly rotation: PlanRotation;
+   readonly spaceSelectLoad: Promise<unknown> | null;
+   readonly modeSceneRevision: number;
+@@ -85,12 +86,41 @@ export class ModeTransitionPresentation {
+   preparingStageClass: string | null = null;
+   preparedStageClass = '';
+   private headerPositions = new Map<string, HeaderPosition>();
++  sourceStageClass: string | null = null;
++  private projectionWaiting = false;
++  private projectionRendered = false;
+ 
+   constructor(private readonly host: ModeTransitionPresentationHost) {}
+ 
+   adoptRenderedStyles(): void {
+     this.nodeCache.clear();
+     this.styles.adoptRenderedStyles();
++    if (this.projectionWaiting && !this.host.modeProjectionSource) this.projectionRendered = true;
++  }
++
++  progress(state: ModeTransitionState, elapsed: number): number {
++    if (!this.host.modeProjectionCrossing) return elapsed;
++    if (elapsed < .5 && this.host.modeProjectionSource) return elapsed;
++    if (this.host.modeProjectionSource) {
++      // Always publish a fully transparent frame, even when a slow RAF skips
++      // the midpoint. The outgoing DOM and GPU frame remain untouched until now.
++      this.projectionWaiting = true;
++      this.projectionRendered = false;
++      this.host.modeProjectionSource = null;
++      this.host.isoProjectionSnapshot = null;
++      this.projectionOpacity = 0;
++      this.host.requestUpdate();
++      return .5;
++    }
++    if (this.projectionWaiting) {
++      if (!this.projectionRendered || !this.host.projectionPaintReady()) return .5;
++      this.projectionWaiting = false;
++      // Give the destination its full fade-in after its first complete frame;
++      // asset loading is not allowed to consume the visible half of the motion.
++      state.startedAt = performance.now() - state.duration / 2;
++      return .5;
++    }
++    return elapsed;
+   }
+ 
+   current(mode = this.host.mode): ModeVisualState | null {
+@@ -191,6 +221,9 @@ export class ModeTransitionPresentation {
+     owner.set(stage, 'background', visual.stageColor);
+     owner.setInert(stage, true);
+     const plan = visual.planWeight ?? 0;
++    // A projection crossing fades the complete scene once. Mutating its
++    // internal layers would recolour/remove parts of the retained source.
++    if (!this.host.modeProjectionCrossing) {
+     const surfaces = root.querySelector('.hp-mode-scene-svg');
+     if (surfaces) {
+       const layer = (id: string, weight: (value: ModeVisualState) => number): void => {
+@@ -246,6 +279,7 @@ export class ModeTransitionPresentation {
+     for (const device of devices)
+       owner.filterOpacity(device, Math.max(0, 1 - .65 * plan / visual.architectureOpacity),
+         moving || this.host.modeTransitionPreparing);
++    }
+     const properties = root.querySelector<HTMLElement>('.hp-properties');
+     owner.setInert(properties, true);
+     owner.set(properties, 'transform', 'translateX(' + (1 - visual.editorWeight) * 100 + '%)');
+@@ -305,6 +339,9 @@ export class ModeTransitionPresentation {
+ 
+   clear(): void {
+     this.origin = null;
++    this.sourceStageClass = null;
++    this.projectionWaiting = false;
++    this.projectionRendered = false;
+     this.preparingStageClass = null;
+     this.nodeCache.clear();
+     this.styles.clear();
+@@ -328,13 +365,7 @@ export class ModeTransitionPresentation {
+   private paintFrame(state: ModeTransitionState): void {
+     if (state.targetMode !== this.host.mode) return;
+     if (this.host.modeProjectionCrossing) {
+-      const progress = state.duration > 0 ? Math.min(1, Math.max(0, (performance.now() - state.startedAt) / state.duration)) : 1;
+-      if (progress >= .5 && this.host.modeProjectionSource) {
+-        // One projection commit while the real scene is transparent. No
+-        // overlaid scenes or copied DOM, and no per-frame scene construction.
+-        this.host.modeProjectionSource = null; this.host.isoProjectionSnapshot = null;
+-        this.host.requestUpdate();
+-      }
++      const progress = state.progress ?? 0;
+       this.projectionOpacity = Math.abs(progress * 2 - 1);
+       const scene = this.host.renderRoot.querySelector<HTMLElement>('.zoomwrap');
+       if (scene) scene.style.opacity = String(this.projectionOpacity);
+@@ -424,6 +455,8 @@ export class ModeTransitionPresentation {
+       this.host.compactSpaces = layout.header.phase >= 3;
+     }
+     this.preparingStageClass = this.host.modeProjectionCrossing ? null : this.host.stageEl?.className.replace(/\s+mode-transition\b/g, '') ?? null;
++    this.sourceStageClass = this.host.modeProjectionCrossing
++      ? this.host.stageEl?.className.replace(/\s+mode-transition\b/g, '') ?? null : null;
+     void this.host.updateComplete.then(async () => {
+       if (!this.host.isConnected || request !== this.host.modeTransitionRequest || this.host.mode !== targetMode) {
+         // Only clean the generation that still owns the preparing flag. A
+@@ -503,7 +536,7 @@ export class ModeTransitionPresentation {
+         // before any motion or rendering opportunity. Presentation retains it
+         // until the final Lit commit, exactly like a prepared inert binding.
+         if (this.host.stageEl) this.host.stageEl.inert = true;
+-        if (this.host.stageEl) this.host.stageEl.className = this.preparedStageClass + ' mode-transition';
++        if (this.host.stageEl) this.host.stageEl.className = (this.sourceStageClass ?? this.preparedStageClass) + ' mode-transition';
+         this.preparingStageClass = null;
+         // Keep the already-rendered HTML and SVG raster coordinates fixed.
+         // Enlarging only their parent here would stretch marker faces on Y.
+diff --git a/src/mode-transition.ts b/src/mode-transition.ts
+index fdb1cac12e..5815addea7 100644
+--- a/src/mode-transition.ts
++++ b/src/mode-transition.ts
+@@ -46,6 +46,7 @@ export interface ModeTransitionState {
+   startedAt: number;
+   duration: number;
+   targetMode: HouseplanMode;
++  progress?: number;
+ }
+ 
+ /** Camera endpoints use the same integer client-height basis as the settled
+@@ -88,6 +89,8 @@ export function modeRasterExposureClip(
+ }
+ 
+ export interface ModeTransitionHooks {
++  /** A projection handoff may hold the shared clock until its pixels exist. */
++  progress?: (state: ModeTransitionState, elapsed: number) => number;
+   frame: (state: ModeTransitionState) => void;
+   settled: (state: ModeTransitionState) => void;
+ }
+@@ -237,6 +240,7 @@ export class ModeTransitionController {
+       token, phase: duration <= 0 ? 'settling' : 'running', from, to,
+       presented: duration <= 0 ? to : from,
+       startedAt: now, duration: Math.max(0, duration), targetMode,
++      progress: duration <= 0 ? 1 : 0,
+     };
+     if (duration <= 0) {
+       const terminal = this._state;
+@@ -258,7 +262,9 @@ export class ModeTransitionController {
+       observeFrame(time);
+       const current = this._state;
+       if (!current || current.token !== token) return;
+-      const raw = clamp01((time - current.startedAt) / current.duration);
++      const elapsed = clamp01((time - current.startedAt) / current.duration);
++      const raw = clamp01(this._hooks.progress?.(current, elapsed) ?? elapsed);
++      current.progress = raw;
+       current.presented = raw >= 1 ? current.to
+         : interpolateModeVisualState(current.from, current.to, raw);
+       current.phase = raw >= 1 ? 'settling' : 'running';
+@@ -304,6 +310,7 @@ export class ModeTransitionController {
+     if (state && commitTarget) {
+       state.phase = 'settling';
+       state.presented = state.to;
++      state.progress = 1;
+       this._hooks.frame(state);
+       this._hooks.settled(state);
+     }
+diff --git a/src/model-assets.ts b/src/model-assets.ts
+index 93920a8e96..6dd126d4e6 100644
+--- a/src/model-assets.ts
++++ b/src/model-assets.ts
+@@ -44,6 +44,7 @@ interface FloorModels {
+   statuses: Map<string, ModelStatus>;
+   loaded: Map<string, LoadedModelAsset>;
+   releases: Map<string, () => void>;
++  cached: Map<string, { asset: LoadedModelAsset; release: () => void }>;
+   resolve: Map<string, ModelAssetRow>;
+   loading: Map<string, Promise<LoadedModelAsset>>;
+ }
+@@ -91,19 +92,39 @@ export function disposeModelAsset(asset: LoadedModelAsset): void {
+ }
+ 
+ function retainFloorAssets(state: FloorModels, next: Map<string, LoadedModelAsset>): void {
+-  for (const [id, asset] of next) if (!state.releases.has(id)) state.releases.set(id, ownModelAsset(asset));
++  for (const [id, asset] of next) if (!state.releases.has(id)) {
++    const cached = state.cached.get(id);
++    state.cached.delete(id);
++    state.releases.set(id, cached?.release ?? ownModelAsset(asset));
++  }
+   for (const [id, release] of state.releases) {
+     if (next.has(id)) continue;
+     state.releases.delete(id);
+-    release();
++    state.cached.set(id, { asset: state.loaded.get(id)!, release });
+   }
+   state.loaded = next;
++  // Keep recently decoded, content-addressed models across floor changes.
++  // Bound inactive residency independently of the active floor's own budget.
++  let bytes = 0, texels = 0, triangles = 0, count = 0;
++  for (const [id, entry] of [...state.cached].reverse()) {
++    const row = entry.asset.record;
++    if (count >= 16 || bytes + row.bytes > 32 * 1024 * 1024
++        || texels + row.model.texels > 16_000_000 || triangles + row.model.triangles > 250_000) {
++      state.cached.delete(id); entry.release();
++    } else { count++; bytes += row.bytes; texels += row.model.texels; triangles += row.model.triangles; }
++  }
++}
++
++function releaseFloorAssets(state: FloorModels): void {
++  for (const release of state.releases.values()) release();
++  for (const entry of state.cached.values()) entry.release();
++  state.releases.clear(); state.cached.clear(); state.loaded.clear();
+ }
+ 
+ export function clearModelViews(host: ModelAssetHost): void {
+   const state = floors.get(host);
+   if (!state) return;
+-  retainFloorAssets(state, new Map());
++  releaseFloorAssets(state);
+   floors.delete(host);
+ }
+ 
+@@ -112,10 +133,10 @@ function floor(host: ModelAssetHost): FloorModels {
+   const authority = host.planHost.authorityKey;
+   let state = floors.get(host);
+   if (!state || state.authority !== authority) {
+-    if (state) retainFloorAssets(state, new Map());
++    if (state) releaseFloorAssets(state);
+     state = {
+       authority, revision: (state?.revision ?? 0) + 1, key: '', sequence: 0,
+-      ready: true, statuses: new Map(), loaded: new Map(), releases: new Map(), resolve: new Map(), loading: new Map(),
++      ready: true, statuses: new Map(), loaded: new Map(), releases: new Map(), cached: new Map(), resolve: new Map(), loading: new Map(),
+     };
+     floors.set(host, state);
+   }
+@@ -217,7 +238,7 @@ async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow): Promise<Arr
+ 
+ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promise<LoadedModelAsset> {
+   const state = floor(host);
+-  const loaded = state.loaded.get(row.asset_id);
++  const loaded = state.loaded.get(row.asset_id) ?? state.cached.get(row.asset_id)?.asset;
+   if (loaded) return Promise.resolve(loaded);
+   const pending = state.loading.get(row.asset_id);
+   if (pending) return pending;
+@@ -286,6 +307,25 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
+     state.revision++;
+     return;
+   }
++  // A warm floor is complete in this render, without a Promise/missing-model
++  // frame between the tab change and the ordinary entrance animation.
++  if (shapes.every(shape => state.resolve.has(shape.asset_id))) {
++    const decisions = modelBudget(shapes, state.resolve);
++    const next = new Map<string, LoadedModelAsset>();
++    let warm = true;
++    for (const shape of shapes) {
++      if (decisions.get(shape.id) !== 'pending') continue;
++      const asset = state.loaded.get(shape.asset_id) ?? state.cached.get(shape.asset_id)?.asset;
++      if (!asset) { warm = false; break; }
++      next.set(shape.asset_id, asset); decisions.set(shape.id, 'visible');
++    }
++    if (warm) {
++      state.statuses = decisions;
++      retainFloorAssets(state, next);
++      state.ready = true; state.revision++;
++      return;
++    }
++  }
+   void (async () => {
+     try {
+       const ids = [...new Set(shapes.map(shape => shape.asset_id))].filter(id => !state.resolve.has(id));
 diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
 index 8b3b89e9a4..47552e0950 100644
 --- a/src/plan-3d-world.ts
@@ -263,6 +1019,115 @@ index 8b3b89e9a4..47552e0950 100644
        if (contrastColors) for (const edge of edges) {
          const material = edge.material as LineBasicMaterial;
          material.color.set(paper); material.opacity = 1;
+diff --git a/src/room-fit.ts b/src/room-fit.ts
+index f743f43673..460f0a98bc 100644
+--- a/src/room-fit.ts
++++ b/src/room-fit.ts
+@@ -189,6 +189,29 @@ export function roomFitOwnerFromPath(path: readonly unknown[]): string | null {
+   return owner.kind === 'room' ? owner.roomId : null;
+ }
+ 
++/** 3D room input follows the visible section contour, not the hidden floor
++ * proxy. Labels and real controls still own their actions. A native marker's
++ * rectangular DOM proxy only blocks a room when its painted geometry is hit. */
++export function planGestureOwnerAtSection(
++  path: readonly unknown[], roomAt: () => string | null | undefined,
++  nativeDeviceHit: () => boolean,
++): PlanGestureOwner {
++  const owner = planGestureOwnerFromPath(path);
++  if (owner.kind === 'outside') return owner;
++  if (owner.kind === 'interactive') {
++    const native = path.some(node => pathMatches(node as RoomFitPathNode, '[data-hp-3d-native]'));
++    if (!native || nativeDeviceHit()) return owner;
++  }
++  if (path.some(node => pathMatches(node as RoomFitPathNode, '.roomlabel[data-id], .rlfit[data-id]')))
++    return owner;
++  const roomId = roomAt();
++  return roomId === undefined ? owner : roomId ? { kind: 'room', roomId } : { kind: 'background' };
++}
++
++const eventPlanOwner = (event: DoubleFitPointerEventLike): PlanGestureOwner => {
++  try { return planGestureOwnerFromPath(event.composedPath()); } catch { return { kind: 'outside' }; }
++};
++
+ const pointerModality = (value: string): DoubleFitPointerModality | null =>
+   value === 'mouse' || value === 'touch' || value === 'pen' ? value : null;
+ 
+@@ -247,14 +270,15 @@ export class DoubleFitGestureRecognizer {
+   private pointer: DoubleFitPointerCandidate | null = null;
+   private sequence: DoubleFitTapSequence | null = null;
+ 
++  constructor(private readonly ownerOf = eventPlanOwner) {}
++
+   clear(): void {
+     this.pointer = null;
+     this.sequence = null;
+   }
+ 
+   clearNonPlan(event: DoubleFitPointerEventLike): boolean {
+-    let owner: PlanGestureOwner = { kind: 'outside' };
+-    try { owner = planGestureOwnerFromPath(event.composedPath()); } catch { /* fail closed */ }
++    const owner = this.ownerOf(event);
+     if (owner.kind !== 'background' && owner.kind !== 'room') {
+       this.clear();
+       return true;
+@@ -263,8 +287,7 @@ export class DoubleFitGestureRecognizer {
+   }
+ 
+   pointerDown(event: DoubleFitPointerEventLike, spaceId: string, enabled: boolean): void {
+-    let owner: PlanGestureOwner = { kind: 'outside' };
+-    try { owner = planGestureOwnerFromPath(event.composedPath()); } catch { /* fail closed */ }
++    const owner = this.ownerOf(event);
+     this.pointer = beginDoubleFitPointer({
+       pointerId: event.pointerId, pointerType: event.pointerType,
+       isPrimary: event.isPrimary, button: event.button, spaceId,
+@@ -281,8 +304,7 @@ export class DoubleFitGestureRecognizer {
+     blocked: boolean,
+     now = Date.now(),
+   ): DoubleFitResult {
+-    let owner: PlanGestureOwner = { kind: 'outside' };
+-    try { owner = planGestureOwnerFromPath(event.composedPath()); } catch { /* fail closed */ }
++    const owner = this.ownerOf(event);
+     const result = completeDoubleFitPointer(this.sequence, this.pointer, {
+       pointerId: event.pointerId, spaceId, mode: enabled ? 'view' : 'blocked', owner,
+       blocked: blocked || !enabled, x: event.clientX, y: event.clientY, now,
+@@ -300,6 +322,7 @@ export interface PlanTapTimerPort {
+ 
+ export interface PlanTapGestureActions {
+   current(): { spaceId: string; enabled: boolean };
++  ownerOf?(event: DoubleFitPointerEventLike): PlanGestureOwner;
+   fitAll(): void;
+   fitRoom(roomId: string): void;
+ }
+@@ -311,14 +334,14 @@ const browserPlanTapTimers: PlanTapTimerPort = {
+ 
+ /** One owner for the double-fit recognizer and its sole delayed room command. */
+ export class PlanTapGestureController {
+-  private readonly recognizer = new DoubleFitGestureRecognizer();
++  private readonly recognizer: DoubleFitGestureRecognizer;
+   private pending: { spaceId: string; roomId: string } | null = null;
+   private timer: unknown;
+ 
+   constructor(
+     private readonly actions: PlanTapGestureActions,
+     private readonly timers: PlanTapTimerPort = browserPlanTapTimers,
+-  ) {}
++  ) { this.recognizer = new DoubleFitGestureRecognizer(actions.ownerOf); }
+ 
+   cancelPending(): void {
+     if (this.timer !== undefined) this.timers.clear(this.timer);
+@@ -350,9 +373,10 @@ export class PlanTapGestureController {
+     blocked: boolean,
+     now = Date.now(),
+   ): string | null {
++    const owner = (this.actions.ownerOf ?? eventPlanOwner)(event);
+     const acceptedRoom = acceptedRoomFitGesture(
+       roomCandidate, event.pointerId, spaceId,
+-      roomCandidate && enabled ? roomFitOwnerFromPath(event.composedPath()) : null,
++      roomCandidate && enabled && owner.kind === 'room' ? owner.roomId : null,
+       blocked,
+     );
+     const result = this.recognizer.pointerUp(event, spaceId, enabled, blocked, now);
 diff --git a/src/stairs-editor.ts b/src/stairs-editor.ts
 index f4a65794f0..c8b2540b07 100644
 --- a/src/stairs-editor.ts
@@ -451,6 +1316,25 @@ index b2c2d6a2af..900658b3f1 100644
    color?: string;
    opacity?: number;
    fill_color?: string;
+diff --git a/src/styles/plan.styles.ts b/src/styles/plan.styles.ts
+index b1af7ed872..bf92df4a8d 100644
+--- a/src/styles/plan.styles.ts
++++ b/src/styles/plan.styles.ts
+@@ -946,12 +946,12 @@ export const planStyles = css`
+     .dtframe .dtrot { cursor: grab; }
+     .dtframe .dt-ew { cursor: ew-resize; }
+     .dtframe .dt-ns { cursor: ns-resize; }
+-    .dtfurnitureframe .dtrot,
++    .dtframe .dtrot,
+     .hp-stair-frame .dtrot,
+     .hp-column-frame .dtrot {
+       cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M18.4 7.2A8 8 0 1 0 20 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='m15.5 3.8 3.2 3.5-4.6.8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12, grab;
+     }
+-    .dtfurnitureframe .dtrot:active,
++    .dtframe .dtrot:active,
+     .hp-stair-frame .dtrot:active,
+     .hp-column-frame .dtrot:active { cursor: grabbing; }
+     .hp-column-frame { --hp-accent: #078a9e; }
 diff --git a/src/styles/settings-dialogs.styles.ts b/src/styles/settings-dialogs.styles.ts
 index dad7858bcd..8d519b95df 100644
 --- a/src/styles/settings-dialogs.styles.ts
@@ -477,164 +1361,317 @@ index dad7858bcd..8d519b95df 100644
  .hpf-settings-nav{display:none;}
  .hpf-settings-mobile{display:block;position:sticky;top:0;z-index:2;padding:10px 14px;border-bottom:1px solid var(--hpf-line);background:var(--hpf-surface);}
  .hpf-settings-content{border:0;padding:18px 14px;}
-diff --git a/src/lab-model-ambient.ts b/src/lab-model-ambient.ts
+diff --git a/test/card-plan-3d-model-reveal.test.mjs b/test/card-plan-3d-model-reveal.test.mjs
 new file mode 100644
+index 0000000000..45b19ec46a
 --- /dev/null
-+++ b/src/lab-model-ambient.ts
-@@ -0,0 +1,156 @@
-+import { Box3, Color, DepthTexture, DoubleSide, Matrix4, Mesh, MeshBasicMaterial,
-+  NearestFilter, NoBlending, OrthographicCamera, RedFormat, Scene, UnsignedIntType,
-+  Vector3, Vector4, WebGLRenderTarget, type Group, type WebGLRenderer } from 'three';
++++ b/test/card-plan-3d-model-reveal.test.mjs
+@@ -0,0 +1,57 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { CardPlan3d } from '../test-build/card-plan-3d.js';
 +
-+const SAMPLES = 16;
-+const TILE = 192;
-+const GRID = 4;
-+
-+/** UI Lab experiment: cached hemispherical visibility of the original model.
-+ * Only ambient light is attenuated; authored textures and geometry are untouched.
-+ * Capture directions live in model space, so camera motion cannot move the shading.
-+ */
-+export class LabModelAmbient {
-+  private scene = new Scene();
-+  private target?: WebGLRenderTarget;
-+  private dirty = true;
-+  private box = new Box3();
-+  private directions = Array.from({ length: SAMPLES }, (_, i) => {
-+    const y = 1 - 2 * (i + .5) / SAMPLES, a = i * Math.PI * (3 - Math.sqrt(5));
-+    const r = Math.sqrt(1 - y * y);
-+    return new Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
-+  });
-+  private uniforms = {
-+    uLabAoReady: { value: false },
-+    uLabAoDepth: { value: null as DepthTexture | null },
-+    uLabAoMatrices: { value: Array.from({ length: SAMPLES }, () => new Matrix4()) },
-+    uLabAoPlanes: { value: Array.from({ length: SAMPLES }, () => new Matrix4()) },
-+    uLabAoDirections: { value: this.directions },
-+    uLabAoRange: { value: 1 },
-+    uLabAoBias: { value: .001 },
-+    uLabAoDepthSpan: { value: 1 },
-+    uLabAoWorldToModel: { value: new Matrix4() },
++test('a late model frame wakes the waiting floor only after its current copy', () => {
++  const attributes = new Set(['data-hp-plan-3d-ready']);
++  const canvas = {
++    hasAttribute: key => attributes.has(key),
++    setAttribute: key => attributes.add(key),
++    removeAttribute: key => attributes.delete(key),
 +  };
++  const view = {};
++  const root = {
++    querySelector: selector => selector.startsWith('canvas') ? canvas : view,
++    querySelectorAll: () => [],
++  };
++  let modelRevision = 1, redraws = 0;
++  const submitted = [];
++  const card = new CardPlan3d({
++    root: () => root, authority: () => 'local', pitch: () => 1,
++    switchPhase: () => 'waiting', floorKey: () => 'ground-floor|geometry',
++    frameScope: () => `ground-floor|camera|models:${modelRevision}`,
++    structureScope: () => 'ground-floor|geometry', continuityToken: () => 1,
++    needsPaintProof: () => false, contacts: () => undefined,
++    view: () => ({ x: 0, y: 0, w: 100, h: 100 }),
++    redraw: () => redraws++, connected: () => true,
++    failedPaint: () => assert.fail('unexpected renderer failure'),
++  });
++  card.runtime = { Plan3dHost: class {
++    keepsFullPixels = true;
++    outputBlocked = false;
++    constructor(canvas, view, offset, fail, paint) {
++      this.canvas = canvas; this.view = view; this.paint = paint;
++    }
++    present(presentation, crop, markers, outlines, stamp) { submitted.push(stamp); }
++    dispose() {}
++  } };
++  card.presentation = { preset: {}, sectionHeight: 10 };
++  const paintedMarkers = new Set();
++  const paint = stamp => card.host.paint(paintedMarkers, new Set(), true, stamp);
++  card.sync(); paint(submitted[0]);
++  assert.equal(card.hasCurrentPaint(), true);
++  redraws = 0;
 +
-+  constructor(root: Group) {
-+    root.updateWorldMatrix(true, true);
-+    const inverse = root.matrixWorld.clone().invert();
-+    this.uniforms.uLabAoWorldToModel.value.copy(inverse);
-+    root.traverseVisible(object => {
-+      if (!(object instanceof Mesh) || object.userData.hpLightTransparent) return;
-+      const make = (source: MeshBasicMaterial) => new MeshBasicMaterial({
-+        side: DoubleSide, map: source.alphaTest > 0 ? source.map : null,
-+        alphaMap: source.alphaMap, alphaTest: source.alphaTest, opacity: source.opacity,
-+        vertexColors: source.vertexColors, visible: source.visible && source.opacity > 0,
-+        blending: NoBlending, toneMapped: false,
-+      });
-+      const source = object.material as MeshBasicMaterial | MeshBasicMaterial[];
-+      const copy = new Mesh(object.geometry, Array.isArray(source) ? source.map(make) : make(source));
-+      copy.matrixAutoUpdate = false;
-+      copy.matrix.multiplyMatrices(inverse, object.matrixWorld);
-+      copy.matrixWorldNeedsUpdate = true;
-+      this.scene.add(copy); this.box.expandByObject(copy);
++  modelRevision++;
++  card.sync();
++  assert.equal(card.hasCurrentPaint(), false, 'geometry-only frame cannot reveal decoded models');
++  paint(submitted[0]);
++  assert.equal(card.hasCurrentPaint(), false, 'an obsolete copy cannot release the new frame');
++  assert.equal(redraws, 0);
++  paint(submitted[1]);
++  assert.equal(card.hasCurrentPaint(), true);
++  assert.equal(redraws, 1, 'same-floor model completion must wake the waiting reveal');
++  paint(submitted[1]);
++  assert.equal(redraws, 1, 'repeated copies do not restart the entrance');
++  card.dispose();
++});
+diff --git a/test/decor-geometry.test.mjs b/test/decor-geometry.test.mjs
+index 6564a0cd4b..c7fb0e9233 100644
+--- a/test/decor-geometry.test.mjs
++++ b/test/decor-geometry.test.mjs
+@@ -62,6 +62,23 @@ test('oriented resize preserves ratio by default and Shift-style mode separates
+   assert.equal(independent.h % 5, 0);
+ });
+ 
++test('all four midpoint handles preserve the other axis and opposite edge at any rotation', () => {
++  for (const angle of [0, 30, 90, -135]) for (const [sx, sy] of [[0,-1],[1,0],[0,1],[-1,0]]) {
++    const orig = { x: 10, y: 20, w: 40, h: 20, angle };
++    const a = angle * Math.PI / 180, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]];
++    const cx = orig.x + orig.w / 2, cy = orig.y + orig.h / 2;
++    const px = cx + sx * (orig.w / 2 + 10) * u[0] + sy * (orig.h / 2 + 10) * v[0];
++    const py = cy + sx * (orig.w / 2 + 10) * u[1] + sy * (orig.h / 2 + 10) * v[1];
++    const box = resizeDecorBox(orig, sx, sy, px, py, true, 5, 5);
++    close(box.w, orig.w + (sx ? 10 : 0));
++    close(box.h, orig.h + (sy ? 10 : 0));
++    close(box.x + box.w / 2 - sx * box.w / 2 * u[0] - sy * box.h / 2 * v[0],
++      cx - sx * orig.w / 2 * u[0] - sy * orig.h / 2 * v[0]);
++    close(box.y + box.h / 2 - sx * box.w / 2 * u[1] - sy * box.h / 2 * v[1],
++      cy - sx * orig.w / 2 * u[1] - sy * orig.h / 2 * v[1]);
++  }
++});
++
+ test('decor magnet may choose a point or edge but always returns a grid point', () => {
+   const grid = ([x, y]) => [Math.round(x / 10) * 10, Math.round(y / 10) * 10];
+   const geometry = { points: [[31, 39]], segments: [{ a: [0, 50], b: [100, 50] }] };
+diff --git a/test/furniture-transform-contract.test.mjs b/test/furniture-transform-contract.test.mjs
+index 1b23ba97f5..19cb5c0b8b 100644
+--- a/test/furniture-transform-contract.test.mjs
++++ b/test/furniture-transform-contract.test.mjs
+@@ -14,12 +14,12 @@ test('#383 furniture uses its continuous signed path without changing shared dec
+   assert.match(move, /resizeDecorBox\([\s\S]*this\.host\._gridPitch, this\.host\._gridPitch/);
+ });
+ 
+-test('#383 furniture frame alone has four middle handles and a local rotation cursor', () => {
++test('decor boxes share four middle handles and a local rotation cursor', () => {
+   const frame = card.slice(card.indexOf('private _renderTextFrame('), card.indexOf('private get _furniturePreviewPlacement'));
+   assert.match(frame, /const sides:[\s\S]*\[0, -1, 'ns'\][\s\S]*\[-1, 0, 'ew'\]/);
+   assert.match(frame, /sh\.kind === 'furniture'/);
+   assert.match(frame, /dtfurnitureframe/);
+-  assert.match(styles, /\.dtfurnitureframe \.dtrot[\s\S]*data:image\/svg\+xml/);
++  assert.match(styles, /\.dtframe \.dtrot[\s\S]*data:image\/svg\+xml/);
+   assert.match(styles, /\.dtframe \.dt-ew \{ cursor: ew-resize; \}/);
+ });
+ 
+diff --git a/test/mode-transition.test.mjs b/test/mode-transition.test.mjs
+index 6b7f4636d7..368e928b61 100644
+--- a/test/mode-transition.test.mjs
++++ b/test/mode-transition.test.mjs
+@@ -26,6 +26,42 @@ const endpoint = (mode, chrome, stageHeight, viewBox, opacity = mode === 'view'
+   toolbarContentOpacity: opacity,
+ });
+ 
++test('a late projection frame holds the midpoint instead of skipping its fade-in', () => {
++  let now = 0, sequence = 0, ready = false, resumed = false, finished = 0;
++  const callbacks = new Map(), progress = [];
++  const clock = { now: () => now,
++    requestFrame: cb => { callbacks.set(++sequence, cb); return sequence; },
++    cancelFrame: id => callbacks.delete(id) };
++  const controller = new ModeTransitionController({
++    progress: (state, elapsed) => {
++      if (elapsed < .5 || resumed) return elapsed;
++      if (ready) { resumed = true; state.startedAt = now - state.duration / 2; }
++      return .5;
++    },
++    frame: state => progress.push(state.progress),
++    settled: () => finished++,
++  }, clock);
++  const step = time => {
++    now = time;
++    const [id, cb] = callbacks.entries().next().value;
++    callbacks.delete(id); cb(time);
++  };
++  const from = endpoint('plan', 120, 480, { x: 0, y: 0, w: 800, h: 480 });
++  const to = endpoint('view', 0, 600, { x: 0, y: 0, w: 800, h: 600 });
++  controller.start(from, to, 'view', 220);
++  step(300); step(600); // both callbacks miss the nominal transition deadline
++  assert.equal(controller.state.phase, 'running');
++  assert.deepEqual(progress, [0, .5, .5]);
++  assert.equal(finished, 0);
++  ready = true; step(620); step(675);
++  assert.equal(progress.at(-1), .75);
++  step(730);
++  while (controller.active && now < 900) step(now + 16);
++  assert.equal(finished, 1);
++  assert.equal(controller.active, false);
++  assert.equal(callbacks.size, 0);
++});
++
+ test('camera round-trip preserves center and uses the current stage aspect', () => {
+   const view = { x: 10, y: 20, w: 400, h: 300 };
+   const viewport = viewportFromViewBox(view, 800);
+diff --git a/test/model-assets.test.mjs b/test/model-assets.test.mjs
+index b8b8413a0b..402b2a6d40 100644
+--- a/test/model-assets.test.mjs
++++ b/test/model-assets.test.mjs
+@@ -1,7 +1,8 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ import { MeshBasicMaterial } from 'three';
+-import { modelBudget, readModelAssets } from '../test-build/model-assets.js';
++import { modelBudget, readModelAssets, ensureModelViews, modelViewsReady, loadedModelAssets,
++  clearModelViews, ownModelAsset } from '../test-build/model-assets.js';
+ import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
+ import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
+ 
+@@ -36,6 +37,72 @@ test('#1627 saved placement order charges every draw and counts shared textures
+   ]);
+ });
+ 
++test('returning to a floor reuses decoded models synchronously and clears them with authority', async t => {
++  const { row, bytes } = modelGlbFixture();
++  let fetches = 0, updated;
++  t.mock.method(globalThis, 'fetch', async () => { fetches++; return new Response(bytes); });
++  const documentBefore = Object.getOwnPropertyDescriptor(globalThis, 'document');
++  const locationBefore = Object.getOwnPropertyDescriptor(globalThis, 'location');
++  Object.defineProperty(globalThis, 'document', { configurable: true, value: { baseURI: 'http://lab/' } });
++  Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'http://lab' } });
++  t.after(() => {
++    if (documentBefore) Object.defineProperty(globalThis, 'document', documentBefore); else delete globalThis.document;
++    if (locationBefore) Object.defineProperty(globalThis, 'location', locationBefore); else delete globalThis.location;
++  });
++  const host = { planHost: { authorityKey: 'session-a',
++    environment: { ready: true, permissions: { read: true } },
++    content: { resolveAssets: async () => ({ assets: [row] }), resolve: async () => ({ [row.url]: row.url }) },
++  }, requestUpdate: () => updated?.() };
++  t.after(() => clearModelViews(host));
++  const shapes = [{ id: 'm', asset_id: row.asset_id }];
++  const firstPaint = new Promise(resolve => { updated = resolve; });
++  ensureModelViews(host, shapes);
++  assert.equal(modelViewsReady(host, shapes), false);
++  await firstPaint;
++  const asset = loadedModelAssets(host).get(row.asset_id);
++  assert.ok(asset);
++  let disposals = 0;
++  asset.scene.traverse(mesh => { if (mesh.isMesh) mesh.geometry.addEventListener('dispose', () => disposals++); });
++  const releaseRenderer = ownModelAsset(asset);
++  ensureModelViews(host, []);
++  assert.equal(disposals, 0, 'leaving the floor keeps its decoded content warm');
++  ensureModelViews(host, shapes);
++  assert.equal(modelViewsReady(host, shapes), true, 'no late decode/update on warm entry');
++  assert.equal(loadedModelAssets(host).get(row.asset_id), asset);
++  assert.equal(fetches, 1);
++  ensureModelViews(host, []);
++  host.planHost.authorityKey = 'session-b';
++  assert.equal(modelViewsReady(host, shapes), false, 'a different authority cannot reuse this cache');
++  assert.equal(disposals, 0, 'an outgoing renderer keeps its own reference');
++  releaseRenderer();
++  assert.equal(disposals, 1, 'last owner releases the old geometry');
++
++  // Three inactive 8M-texel assets exceed the 16M cache allowance. The oldest
++  // one must leave while the two recent models remain immediately reusable.
++  const rows = ['a', 'b', 'c'].map(char => {
++    const asset_id = char.repeat(64);
++    return { ...row, asset_id, url: `/api/houseplan/content/assets/_/${asset_id}.glb`,
++      model: { ...row.model, texels: 8_000_000 } };
++  });
++  host.planHost.content.resolveAssets = async () => ({ assets: rows });
++  host.planHost.content.resolve = async paths => Object.fromEntries(paths.map(path => [path, path]));
++  const released = [0, 0, 0];
++  for (const [i, record] of rows.entries()) {
++    const ready = new Promise(resolve => { updated = resolve; });
++    ensureModelViews(host, [{ id: `m${i}`, asset_id: record.asset_id }]);
++    await ready;
++    loadedModelAssets(host).get(record.asset_id).scene.traverse(mesh => {
++      if (mesh.isMesh) mesh.geometry.addEventListener('dispose', () => released[i]++);
 +    });
++    ensureModelViews(host, []);
 +  }
++  assert.deepEqual(released, [1, 0, 0], 'inactive cache evicts oldest decoded content at its budget');
++  const recent = [{ id: 'm2', asset_id: rows[2].asset_id }];
++  ensureModelViews(host, recent);
++  assert.equal(modelViewsReady(host, recent), true);
++  assert.equal(fetches, 4, 'recent model does not fetch again');
++});
 +
-+  apply(material: MeshBasicMaterial): void {
-+    const compile = material.onBeforeCompile.bind(material);
-+    const key = material.customProgramCacheKey();
-+    material.onBeforeCompile = (shader, renderer) => {
-+      compile(shader, renderer);
-+      Object.assign(shader.uniforms, this.uniforms);
-+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
-+        uniform bool uLabAoReady;
-+        uniform sampler2D uLabAoDepth;
-+        uniform mat4 uLabAoMatrices[${SAMPLES}];
-+        uniform mat4 uLabAoPlanes[${SAMPLES}];
-+        uniform mat4 uLabAoWorldToModel;
-+        uniform vec3 uLabAoDirections[${SAMPLES}];
-+        uniform float uLabAoRange, uLabAoBias, uLabAoDepthSpan;
-+        float labModelAmbient(vec3 world, vec3 worldNormal) {
-+          if (!uLabAoReady) return .88;
-+          vec3 p = (uLabAoWorldToModel * vec4(world, 1.0)).xyz;
-+          vec3 n = normalize(transpose(inverse(mat3(uLabAoWorldToModel))) * worldNormal);
-+          p += n * uLabAoBias;
-+          float blocked = 0.0, total = 0.0;
-+          for (int i = 0; i < ${SAMPLES}; i++) {
-+            float weight = max(0.0, dot(n, uLabAoDirections[i]));
-+            if (weight < .001) continue;
-+            vec3 q = (uLabAoMatrices[i] * vec4(p, 1.0)).xyz * .5 + .5;
-+            if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) continue;
-+            vec2 tile = vec2(float(i % ${GRID}), float(i / ${GRID}));
-+            vec4 plane = uLabAoPlanes[i] * vec4(n, -dot(n, p));
-+            vec2 slope = -plane.xy / (abs(plane.z) > .00001 ? plane.z : .00001);
-+            float visibility = 0.0;
-+            // Wide, deterministic taps soften silhouettes without screen-space noise.
-+            for (int j = 0; j < 8; j++) {
-+              float angle = float(j) * 2.39996323;
-+              vec2 offset = vec2(cos(angle), sin(angle)) * sqrt((float(j) + .5) / 8.0) * 2.5 / ${TILE}.0;
-+              vec2 samplePoint = clamp(q.xy + offset, vec2(.5 / ${TILE}.0), vec2(1.0 - .5 / ${TILE}.0));
-+              vec2 uv = (tile + samplePoint) / ${GRID}.0;
-+              float receiverDepth = q.z + dot(slope, samplePoint - q.xy);
-+              float gap = (receiverDepth - texture2D(uLabAoDepth, uv).r) * uLabAoDepthSpan;
-+              float hit = smoothstep(uLabAoBias, uLabAoBias * 4.0, gap);
-+              hit *= 1.0 - smoothstep(uLabAoRange * .5, uLabAoRange * 2.0, gap);
-+              visibility += hit;
-+            }
-+            blocked += weight * visibility / 8.0;
-+            total += weight;
-+          }
-+          return .88 * (1.0 - .42 * blocked / max(total, .001));
-+        }
-+      `).replace('outgoingLight = hpLit(outgoingLight);',
-+        'outgoingLight = hpLit(outgoingLight * labModelAmbient(vHpWorld, normalize(vHpNormal) * (gl_FrontFacing ? 1.0 : -1.0)));');
-+    };
-+    material.customProgramCacheKey = () => key + ':lab-model-ambient-v1';
-+  }
+ test('#1627 actual GLB decode merges compatible triangle lists and leaves BLEND draw packets sortable', async () => {
+   const fixtures = [
+     [modelGlbFixture({ repetitions: 130 }), 1],
+diff --git a/test/room-fit.test.mjs b/test/room-fit.test.mjs
+index 922ba5c8c3..9494a9e21d 100644
+--- a/test/room-fit.test.mjs
++++ b/test/room-fit.test.mjs
+@@ -8,6 +8,7 @@ import {
+   PlanTapGestureController,
+   DOUBLE_FIT_WINDOW_MS,
+   planGestureOwnerFromPath,
++  planGestureOwnerAtSection,
+   roomFitCameraTarget,
+   roomFitClampFrame,
+   roomFitGeometryBounds,
+@@ -217,6 +218,57 @@ test('#152 release accepts only the same pointer, space and painted room', () =>
+   assert.equal(acceptedRoomFitGesture(candidate, 7, 'floor-a', 'room-a', true), null);
+ });
+ 
++test('3D section owns walls and floors inside its contour, while controls keep priority', () => {
++  const stage = pathNode(['.stage']);
++  const floor = pathNode(['[data-hp="room"][data-id]'], 'floor-room');
++  const native = pathNode(['.dev', '[data-hp-3d-native]']);
++  const section = () => 'section-room';
++  const resolve = (path, hit = false) => planGestureOwnerAtSection(path, section, () => hit);
++  assert.deepEqual(resolve([stage]), { kind: 'room', roomId: 'section-room' }, 'wall inside contour');
++  assert.deepEqual(resolve([floor, stage]), resolve([stage]), 'floor proxy may belong to another room');
++  assert.deepEqual(resolve([native, stage]), resolve([stage]), 'empty corner of native marker proxy');
++  assert.deepEqual(resolve([native, stage], true), { kind: 'interactive' });
++  for (const selector of ['.oplock', '.opening', '.rlgo', 'button', '[data-room-fit-block]'])
++    assert.deepEqual(resolve([pathNode([selector]), floor, stage]), { kind: 'interactive' });
++  assert.deepEqual(resolve([pathNode(['.rlfit[data-id]'], 'label-room'), stage]),
++    { kind: 'room', roomId: 'label-room' });
++  assert.deepEqual(planGestureOwnerAtSection([floor, stage], () => null, () => false),
++    { kind: 'background' }, 'outside highlighted contour is not the floor proxy room');
++  assert.deepEqual(planGestureOwnerAtSection([floor, stage], () => undefined, () => false),
++    { kind: 'room', roomId: 'floor-room' }, 'retain DOM fallback until a 3D frame is painted');
++});
 +
-+  invalidate(): void { this.dirty = true; this.uniforms.uLabAoReady.value = false; }
++test('3D section taps share room-fit, double-tap and release cancellation', () => {
++  const stage = pathNode(['.stage']);
++  const pointer = (id, x = 20) => ({ pointerId: id, pointerType: 'mouse', isPrimary: true,
++    button: 0, clientX: x, clientY: 30, composedPath: () => [stage] });
++  let roomId = 'room-a', pending;
++  const calls = [];
++  const controller = new PlanTapGestureController({
++    current: () => ({ spaceId: 's', enabled: true }),
++    ownerOf: event => planGestureOwnerAtSection(event.composedPath(), () => roomId, () => false),
++    fitRoom: id => calls.push(id), fitAll: () => calls.push('all'),
++  }, { set: callback => { pending = callback; return 1; }, clear: () => { pending = undefined; } });
++  const press = id => controller.pointerDown(pointer(id), 's', true);
++  const release = (id, now, blocked = false) => controller.pointerUp(pointer(id),
++    { pointerId: id, spaceId: 's', roomId: 'room-a' }, 's', true, blocked, now);
++  press(1); release(1, 1000);
++  assert.deepEqual(calls, [], 'wait for possible double tap');
++  pending();
++  assert.deepEqual(calls, ['room-a']);
++  controller.clear(); calls.length = 0;
++  press(2); release(2, 2000);
++  press(3); release(3, 2100);
++  assert.deepEqual(calls, ['all']);
++  assert.equal(pending, undefined);
++  calls.length = 0;
++  press(4); release(4, 3000, true);
++  assert.equal(pending, undefined, 'pan cannot fit a room');
++  press(5); roomId = 'room-b'; release(5, 4000);
++  assert.equal(pending, undefined, 'release in another room is rejected');
++  assert.deepEqual(calls, []);
++});
 +
-+  prepare(renderer: WebGLRenderer): void {
-+    if (!this.dirty || this.box.isEmpty()) return;
-+    const center = this.box.getCenter(new Vector3()), size = this.box.getSize(new Vector3());
-+    const radius = Math.max(.001, size.length() * .55);
-+    const range = Math.max(size.x, size.y, size.z) * .38;
-+    const bias = radius * .0007;
-+    this.uniforms.uLabAoRange.value = range;
-+    this.uniforms.uLabAoBias.value = bias;
-+    this.uniforms.uLabAoDepthSpan.value = radius * 4;
-+    if (!this.target) {
-+      const edge = TILE * GRID;
-+      this.target = new WebGLRenderTarget(edge, edge, { format: RedFormat,
-+        minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
-+      this.target.depthTexture = new DepthTexture(edge, edge, UnsignedIntType);
-+    }
-+    const previous = renderer.getRenderTarget(), viewport = renderer.getViewport(new Vector4());
-+    const scissor = renderer.getScissor(new Vector4()), scissorTest = renderer.getScissorTest();
-+    const autoClear = renderer.autoClear, color = renderer.getClearColor(new Color()), alpha = renderer.getClearAlpha();
-+    try {
-+      renderer.setRenderTarget(this.target); renderer.autoClear = false;
-+      renderer.setScissorTest(false); renderer.setClearColor(0xffffff, 1); renderer.clear();
-+      renderer.setScissorTest(true);
-+      for (let i = 0; i < SAMPLES; i++) {
-+        const camera = new OrthographicCamera(-radius, radius, radius, -radius, 0, radius * 4);
-+        camera.position.copy(center).addScaledVector(this.directions[i], radius * 2);
-+        camera.lookAt(center); camera.updateMatrixWorld(true);
-+        this.uniforms.uLabAoMatrices.value[i].multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-+        this.uniforms.uLabAoPlanes.value[i].copy(this.uniforms.uLabAoMatrices.value[i]).invert().transpose();
-+        const x = (i % GRID) * TILE, y = Math.floor(i / GRID) * TILE;
-+        renderer.setViewport(x, y, TILE, TILE); renderer.setScissor(x, y, TILE, TILE);
-+        renderer.render(this.scene, camera);
-+      }
-+    } finally {
-+      renderer.setRenderTarget(previous); renderer.setViewport(viewport); renderer.setScissor(scissor);
-+      renderer.setScissorTest(scissorTest); renderer.setClearColor(color, alpha); renderer.autoClear = autoClear;
-+    }
-+    this.uniforms.uLabAoDepth.value = this.target.depthTexture;
-+    this.uniforms.uLabAoReady.value = true;
-+    this.dirty = false;
-+  }
-+
-+  dispose(): void {
-+    for (const child of this.scene.children) if (child instanceof Mesh)
-+      for (const material of Array.isArray(child.material) ? child.material : [child.material]) material.dispose();
-+    this.scene.clear(); this.target?.dispose();
-+  }
-+}
+ const background = { kind: 'background' };
+ const roomOwner = { kind: 'room', roomId: 'room-a' };
+ const down = (overrides = {}) => beginDoubleFitPointer({
