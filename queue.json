@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31727,
+  "revision": 31728,
   "nextTicket": 832,
   "nextFence": 832,
   "tasks": {
@@ -3659,40 +3659,6 @@
         "sourceSha": "d1f1ba4f226bc1c0a15b605e97530c098b45ce5b"
       }
     },
-    "1548": {
-      "issue": 1548,
-      "branch": "issue/1548-release-return-3d959edbc213",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "f01f24eebfac9e6964d9865530368b9cddcf1f6e",
-      "mergedSha": "3e883db04d9ed6689cf6bfe5352175c5c9166572",
-      "mergedAt": 1795520286809,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v1.86.1-beta.7",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "3e883db04d9ed6689cf6bfe5352175c5c9166572"
-      }
-    },
     "1549": {
       "issue": 1549,
       "branch": "codex/1549-current-optimize-preview",
@@ -6720,10 +6686,25 @@
       "removedToRelease": false,
       "reviewRequest": "review:1644:2:acc272366ff23a4c6ce5b635709653250c0e5ac5:8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": true,
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "milestoneTarget": {
+          "milestone": 20,
+          "cycleMilestone": 20
+        },
+        "milestoneTitle": "2.0.1",
+        "commentCurrent": true,
+        "commentDigest": "2fc9a3375f406495dd21",
+        "commentFacts": {
+          "labels": true,
+          "milestone": true,
+          "target": 20
+        }
       },
       "devBuild": {
         "status": "published",
