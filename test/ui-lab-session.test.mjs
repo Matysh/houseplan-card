@@ -208,11 +208,15 @@ test('network isolation allows only local static reads and blocks writes and tra
   const safety = installNetworkGuard(win);
   assert.equal(await win.fetch('/fixture.json'), 'ok');
   assert.equal(await win.fetch('/assets/houseplan-panel.js', { method: 'HEAD' }), 'ok');
-  for (const [url, options] of [['https://example.test/api'], ['//other.test/a'], ['data:text/plain,hi'], ['/api', { method: 'POST' }]]) {
+  assert.equal(await win.fetch('blob:http://localhost:8891/model-texture'), 'ok');
+  for (const [url, options] of [
+    ['https://example.test/api'], ['//other.test/a'], ['data:text/plain,hi'], ['blob:https://example.test/model-texture'],
+    ['blob:http://localhost:8891/model-texture', { method: 'POST' }], ['/api', { method: 'POST' }],
+  ]) {
     await assert.rejects(win.fetch(url, options));
   }
   await assert.rejects(win.fetch({ url: 'http://localhost:8891/api', method: 'PUT' }));
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, 3);
   new win.XMLHttpRequest().open('GET', '/fixture.json');
   assert.throws(() => new win.XMLHttpRequest().open('GET', 'https://example.test/api'));
   assert.throws(() => new win.XMLHttpRequest().open('POST', '/api'));

@@ -868,9 +868,12 @@ try {
   assert.equal(evidence.configuredRibbon?.automaticRibbon, false, 'an authored height switches the optical mode immediately');
   const [unlit, red, blue] = evidence.frames;
   assert.deepEqual(evidence.paperHeight, [0,0], 'the floor has no exposed side under exterior walls');
-  const revealColor = evidence.windowJamb[0].center;
-  assert.ok(revealColor[0] > 75 && revealColor[3] === 255, 'the reveal stays visible and distinct from the dark wall: ' + JSON.stringify(evidence.windowJamb[0]));
+  const revealColors = new Map();
   for (const frame of evidence.windowJamb) {
+    const revealColor = revealColors.get(frame.opacity) ?? frame.center;
+    revealColors.set(frame.opacity, revealColor);
+    assert.ok(revealColor[0] > 75, 'the reveal stays distinct from the dark wall');
+    assert.equal(revealColor[3], Math.round(255 * frame.opacity), 'the reveal inherits wall opacity');
     assert.deepEqual([frame.center, ...frame.adjacent], [revealColor, revealColor, revealColor],
       'finish at both jambs has the same fill throughout zoom: ' + JSON.stringify(frame));
   }
