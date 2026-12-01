@@ -8217,7 +8217,11 @@ export class HouseplanCard extends LitElement {
   private _nativeDeviceForAction(ev: Event, fallback: DevItem): DevItem | undefined {
     if (!(ev instanceof MouseEvent) || ev.type === 'click' && ev.detail === 0
       || !this._nativeDeviceTarget(ev.currentTarget)) return fallback;
-    const id = this._plan3dHost?.pick(ev.clientX, ev.clientY);
+    return this._nativeDeviceAt(ev.clientX, ev.clientY);
+  }
+
+  private _nativeDeviceAt(x: number, y: number): DevItem | undefined {
+    const id = this._plan3dHost?.pick(x, y);
     return id ? this._renderDevices.find(device => device.id === id && device.space === this._space) : undefined;
   }
 
@@ -9679,7 +9683,7 @@ export class HouseplanCard extends LitElement {
     const path = ev.composedPath();
     const sceneInput = sceneGestureFromPath(path);
     if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
-      if (sceneInput && this._planGestureOwner(ev).kind !== 'interactive') this._moveSpatialRoomHover(ev);
+      if (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive') this._moveSpatialRoomHover(ev);
       else this._clearSpatialRoomHover();
     }
     if (!this._pointers.has(ev.pointerId) && !sceneInput) {
@@ -10391,7 +10395,7 @@ export class HouseplanCard extends LitElement {
       const space = point && this._spaceModel();
       if (!point || !space) return undefined;
       return this._roomInSection(space, [...point])?.id || null;
-    }, () => !!this._plan3dHost?.pick(event.clientX, event.clientY));
+    }, () => !!this._nativeDeviceAt(event.clientX, event.clientY));
   }
 
   private _spatialRoomHoverPaint(paths: { fillD: string; outlineD: string } | null, bounds: FrameRect) {

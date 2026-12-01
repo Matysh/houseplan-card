@@ -69,11 +69,38 @@ try {
   const left = await hover(p.left), right = await hover(p.right);
   result.leftRoom = left.room === 'left' && left.title === 'Source' && left.outline && left.tint;
   result.rightRoom = right.room === 'right' && right.title === 'Receiving room' && right.outline && right.tint;
-  const device = await page.locator('[data-hp="device"][data-id="d_light1"]').first().boundingBox();
-  assert.ok(device, 'the real device hit target is visible');
-  await page.mouse.move(device.x + device.width / 2, device.y + device.height / 2);
+  const deviceTarget = page.locator('[data-hp="device"][data-id="d_light1"][data-hp-3d-native]').first();
+  const device = await deviceTarget.boundingBox();
+  assert.ok(device, 'the native 3D device hit target is visible');
+  await page.evaluate(() => {
+    const host = window.__card._plan3dHost;
+    const pick = host.pick;
+    window.__hoverPickCalls = 0;
+    host.pick = function (...args) {
+      window.__hoverPickCalls += 1;
+      return pick.apply(this, args);
+    };
+  });
+  const deviceCenter = { x: device.x + device.width / 2, y: device.y + device.height / 2 };
+  await page.mouse.move(deviceCenter.x, deviceCenter.y, { steps: 8 });
   await page.waitForFunction(() => window.__card._tip?.deviceId === 'd_light1');
   result.deviceWinsOverRoom = await page.evaluate(() => !window.__card._tip.room && !window.__card._hoverRoom);
+  result.deviceHoverDoesNotPickOnGpu = await page.evaluate(() => window.__hoverPickCalls === 0);
+  result.roomGestureOnlyDefersToDevicePick = await deviceTarget.evaluate((target, point) => {
+    const card = window.__card, host = card._plan3dHost;
+    const pick = host.pick, pointOnSection = host.pointOnSection;
+    const event = { clientX: point.x, clientY: point.y, composedPath: () => [target, card._stageEl] };
+    try {
+      host.pointOnSection = () => [260, 280];
+      host.pick = () => 'stair:test';
+      if (card._planGestureOwner(event).roomId !== 'left') return false;
+      host.pick = () => 'd_light1';
+      return card._planGestureOwner(event).kind === 'interactive';
+    } finally {
+      host.pick = pick;
+      host.pointOnSection = pointOnSection;
+    }
+  }, deviceCenter);
 
   await page.evaluate(async () => {
     await window.__hpTest.setServerConfig(cfg => {
