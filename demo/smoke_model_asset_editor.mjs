@@ -70,9 +70,14 @@ try {
       config.markers = [];
       return config;
     });
-    const base = c.hass, transport = { assets: [], upload: [], writes: [], signs: 0 };
+    const base = c.hass, transport = { assets: [], upload: [], writes: [], signs: 0, downloads: 0 };
     window.__modelTransport = transport;
     const signed = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'model/gltf-binary' }));
+    const fetch = window.fetch;
+    window.fetch = function (url, init) {
+      if (String(url) === signed) transport.downloads++;
+      return fetch.call(this, url, init);
+    };
     c.hass = { ...base, callWS: async command => {
       switch (command.type) {
         case 'houseplan/config/get': return { ...(await base.callWS(command)), model_assets_api: 1 };
@@ -224,7 +229,9 @@ try {
   await page.evaluate(async ({ config }) => {
     const previous = window.__card;
     const restored = document.createElement('houseplan-card');
-    restored.setConfig({ type: 'custom:houseplan-card', space: 'model-floor', view: 'iso' });
+    restored.setConfig({ type: 'custom:houseplan-card', view: 'iso' });
+    const upstairs = { ...structuredClone(config.spaces[0]), id: 'cache-other-floor', title: 'Other floor', decor: [] };
+    config.spaces.push(upstairs);
     restored.hass = { ...previous.hass, callWS: async command => {
       if (command.type === 'houseplan/config/get')
         return { ...(await previous.hass.callWS(command)), config: structuredClone(config) };
@@ -277,7 +284,21 @@ try {
   });
   assert.equal(modelPerformance.allocated, 2, 'lit opaque models receive a GPU depth atlas');
   assert.equal(modelPerformance.reused, true, 'camera zoom reuses the already prepared model atlases');
-  console.log(JSON.stringify({ modelPerformance }));
+  const downloads = await page.evaluate(() => window.__modelTransport.downloads);
+  const switchFloor = async (id, modelCount) => {
+    await page.evaluate(floor => window.__restoredModelCard._commitSpace(floor), id);
+    await page.waitForFunction(({ floor, count }) => {
+      const card = window.__restoredModelCard, stage = card.renderRoot.querySelector('.stage');
+      return card._space === floor && !stage?.inert && card._spatial.hasCurrentPaint()
+        && card._plan3dHost.world.labModels.group.children.length === count;
+    }, { floor: id, count: modelCount });
+  };
+  await switchFloor('cache-other-floor', 0);
+  const warmStarted = Date.now();
+  await switchFloor('model-floor', 2);
+  assert.equal(await page.evaluate(() => window.__modelTransport.downloads), downloads,
+    'warm return reuses decoded models across the actual floor change');
+  console.log(JSON.stringify({ modelPerformance, warmReturnMs: Date.now() - warmStarted }));
   assert.equal(await reportPageErrors(), false);
   console.log('#1627 GLB upload, signed 2D preview, reuse, saved transforms and fresh native 3D mount passed');
 } finally {
