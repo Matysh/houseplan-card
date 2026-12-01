@@ -59,7 +59,8 @@ async function observe({ volumetric = true, kiosk = false, delay = 0, fail = fal
       const painted = iso ? gpu : !!wrap?.querySelector('path, polygon, polyline, rect, circle, ellipse, line, image');
       const visible = painted && getComputedStyle(wrap).visibility === 'visible' && +getComputedStyle(wrap).opacity > 0;
       const light = !!stage?.querySelector('.dev.iso-floor-light');
-      records.push({ visible, iso, light, gpu, readiness: stage?.dataset.hpIsoReadiness || '',
+      records.push({ visible, painted, iso, light, gpu, readiness: stage?.dataset.hpIsoReadiness || '',
+        booting: stage?.classList.contains('hpboot') ?? false,
         status: !!stage?.querySelector('.floor-preparation-status'),
         waitsForLive: stage?.hasAttribute('data-hp-startup-pending') ?? false,
         fallback: !!stage?.querySelector('.plan-3d-fallback button'),
@@ -91,7 +92,7 @@ const out = {
     && ordinary.firstVisible.light === true && ordinary.firstVisible.readiness === 'ready'
     && ordinary.firstVisible.gpu,
   ordinaryPendingOutlivesBootCap: ordinary.records.some((row) =>
-    !row.visible && row.readiness === 'pending' && row.status),
+    row.painted && !row.iso && !row.booting && !row.visible && row.readiness === 'pending' && row.status),
   kioskNeverShowsIntermediateFlat: kiosk.records
     .filter((row) => row.visible).every((row) => row.iso),
   kioskFirstVisibleIsSettledIso: kiosk.firstVisible?.iso === true

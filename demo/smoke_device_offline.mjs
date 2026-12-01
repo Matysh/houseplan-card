@@ -168,7 +168,7 @@ try {
     const host = window.__card._plan3dHost;
     if (!host?.canvas.hasAttribute('data-hp-plan-3d-ready')) return null;
     const markers = host.world.markers.markers;
-    const id = 'offline-down', body = markers.get(id + ':0')?.body;
+    const id = 'offline-down', paint = markers.get(id + ':0'), body = paint?.body;
     if (!body || !host.frame) return null;
     const size = host.canvas.getBoundingClientRect();
     const camera = host.frame.camera, ctx = host.canvas.getContext('2d');
@@ -177,6 +177,20 @@ try {
     const p = body.position.clone();
     p.x += (face.left + face.right) / 2 * shape.diameter;
     p.z += (face.top + face.bottom) / 2 * shape.diameter;
+    const shadowMaterial = host.world.contacts.children[0]?.material;
+    const shadowCanvas = shadowMaterial?.map?.image;
+    const bounds = host.presentation.bounds;
+    const sx = Math.floor((p.x - bounds.x) / bounds.w * (shadowCanvas?.width ?? 0));
+    const sy = Math.floor((p.z - bounds.y) / bounds.h * (shadowCanvas?.height ?? 0));
+    const shadow = shadowCanvas && [shadowMaterial.opacity,
+      ...shadowCanvas.getContext('2d').getImageData(sx, sy, 1, 1).data];
+    // Sample the opaque background texel of the actual WebGL cap atlas, away
+    // from the glyph, and the same prism's side/bottom materials.
+    const cell = paint.cell;
+    const atlas = cell?.page;
+    const offset = atlas && ((Math.floor(cell.index / atlas.row) * atlas.side + cell.index % atlas.row) * atlas.cell) * 4;
+    const bodyInk = atlas && [...atlas.bytes.slice(offset, offset + 4),
+      ...body.material.slice(1).map(material => material.color.getHex())];
     p.project(camera);
     const x = (p.x + 1) / 2, y = (1 - p.y) / 2;
     return {
@@ -184,7 +198,7 @@ try {
         .map(([, { body }]) => body.material.map(material => [material.opacity, material.transparent, material.depthTest])),
       normalOpaque: markers.get('offline-icon:0')?.body.material.every(material => material.opacity === 1),
       unknownOpaque: markers.get('offline-unknown:0')?.body.material.every(material => material.opacity === 1),
-      shadow: host.world.contacts.children[0]?.material.map?.image?.toDataURL(),
+      shadow, bodyInk,
       mesh: body.id,
       pixel: [...ctx.getImageData(Math.floor(x * host.canvas.width), Math.floor(y * host.canvas.height), 1, 1).data],
       pick: host.pick(size.left + x * size.width, size.top + y * size.height),
@@ -220,7 +234,12 @@ try {
     if (native) {
       await setDeviceOfflineStates(page, { 'media_player.offline_down': 'off' });
       const recovered = await nativePaint();
-      out.isoShadowKeepsOrdinaryPaint = !!native.shadow && native.shadow === recovered.shadow;
+      out.isoShadowKeepsOrdinaryPaint = (recovered.shadow?.[4] ?? 0) > 0
+        && JSON.stringify(native.shadow) === JSON.stringify(recovered.shadow);
+      out.isoOfflineKeepsOrdinaryBodyInk = recovered.bodyInk?.[3] === 255
+        && JSON.stringify(native.bodyInk) === JSON.stringify(recovered.bodyInk);
+      observations.isoNativePaint = { offline: { shadow: native.shadow, bodyInk: native.bodyInk },
+        live: { shadow: recovered.shadow, bodyInk: recovered.bodyInk } };
       out.isoRecoveryRepaintsTheSamePickableMarker = native.pick === 'offline-down' && recovered.pick === native.pick
         && JSON.stringify(native.pixel) !== JSON.stringify(recovered.pixel)
         && recovered.offline.every(face => face.every(([opacity, transparent]) => opacity === 1 && !transparent));
@@ -231,13 +250,7 @@ try {
         && initiallyLive.pixel.every((value, i) => Math.abs(value - recovered.pixel[i]) <= 2)
         && offlineAgain.pixel.every((value, i) => Math.abs(value - native.pixel[i]) <= 2)
         && offlineAgain.pixel.some((value, i) => Math.abs(value - recovered.pixel[i]) >= 8);
-    } else if (profile === 'iso') out.isoShadowKeepsOrdinaryPaint = await page.evaluate(() => {
-      const root = window.__card.renderRoot;
-      const shadow = id => root.querySelector(`.iso-tile-shadow[data-shadow-of="${id}"]`);
-      const down = shadow('offline-down'), normal = shadow('offline-icon');
-      return !!down && !!normal && Number(getComputedStyle(down).opacity) === 1
-        && getComputedStyle(down).boxShadow === getComputedStyle(normal).boxShadow;
-    });
+    } else if (profile === 'iso') out.isoNativePaintIsReachable = false;
   }
   const final = await readDeviceOfflinePaint(page, ['offline-down']);
   out.haUpdatesAndCancelledPreviewHaveNoWriters = final.writes === 0 && final.services === 0;

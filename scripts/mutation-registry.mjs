@@ -11538,12 +11538,17 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'device-own-offline-restores-iso-grey-body',
     guard: 'node demo/smoke_device_offline.mjs',
-    because: '#1026 keeps the neutral 2.5D body and edge; native computed paint must detect '
-      + 'restoring the former grey state table even though glyph opacity still passes',
+    because: '#1026/#1119: the same WebGL marker keeps native cap and edge ink across own availability; '
+      + 'the prescribed whole-marker fade must not restore the former grey body',
     patches: [{
-      file: 'src/iso-tiles.ts',
-      find: "  'lock-unlocked': '#F0410C',",
-      replace: "  'lock-unlocked': '#F0410C',\n  unavail: '#B5BAC1',",
+      file: 'src/plan-3d-markers.ts',
+      find: '    const glyphKey = JSON.stringify([face.glyph, face.foreground, face.color, face.inkOpacity]);\n'
+        + '    if (paint.glyphKey !== glyphKey) {\n'
+        + '      this.atlas.paint(paint.cell, face.glyph, face.foreground, face.color, w / h, face.inkOpacity ?? 1);',
+      replace: "    const color = opacity === .35 ? '#B5BAC1' : face.color;\n"
+        + '    const glyphKey = JSON.stringify([face.glyph, face.foreground, color, face.inkOpacity]);\n'
+        + '    if (paint.glyphKey !== glyphKey) {\n'
+        + '      this.atlas.paint(paint.cell, face.glyph, face.foreground, color, w / h, face.inkOpacity ?? 1);',
     }],
   },
   {
@@ -17262,13 +17267,14 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'iso-first-frame-reveals-flat-during-lazy-load',
     guard: 'node demo/smoke_iso_first_frame.mjs',
-    because: '#654 AC1/AC3: removing the pending class exposes the effective Flat projection '
-      + 'while the 2.5D chunk is still loading, most visibly in kiosk mode after the ordinary '
-      + 'boot window has elapsed',
+    because: '#654 AC1/AC3: a visibility regression must not reveal the assembled Flat scene '
+      + 'while the WebGL chunk is still pending. Startup and projection covers now overlap; '
+      + 'removing only the legacy class no longer reproduces the visible flash.',
     patches: [{
-      file: 'src/houseplan-card.ts',
-      find: "${isoFirstFramePending ? ' hpiso-pending' : ''}",
-      replace: "${isoFirstFramePending ? '' : ''}",
+      file: 'src/styles/plan.styles.ts',
+      find: '    /* AUD-1552-02: post-startup grace',
+      replace: '    .stage[data-hp-iso-readiness="pending"]:not(.hpboot) > .zoomwrap { visibility: visible; }\n'
+        + '    /* AUD-1552-02: post-startup grace',
     }],
   },
   {
@@ -19599,8 +19605,12 @@ const approvedUi1119Cases = [
     because:'#1119 AC6: a real on-source positive control remains visible in View/Devices and is hidden only in Plan/Background.',
     patches:[{file:'src/styles/plan.styles.ts',find:'.stage.mode-decor:not(.mode-transition) .glow-pools-frame,',replace:'.stage:not(.stage) .glow-pools-frame,'}]},
   {id:'ordinary-offline-fades-floor-shadow-1119',guard:'node demo/smoke_device_offline.mjs',
-    because:'#1119 AC7: the real marker fades while its SVG floor shadow retains ordinary opacity and ink.',
-    patches:[{file:'src/iso-floor-shadows.ts',find:'transform=${shadowPlane(placement, shadow.camera)}>',replace:'transform=${shadowPlane(placement, shadow.camera)} opacity=${presentation?.offline ? .35 : 1}>'}]},
+    because:'#1119 AC7: the real marker fades but its independent WebGL floor contact texture keeps ordinary opacity and ink.',
+    patches:[{file:'src/plan-3d-world.ts',
+      find:'for (const { center, diameter, faces, contactShadow } of markers)',
+      replace:'for (const { center, diameter, faces, contactShadow, opacity } of markers)'}, {
+      file:'src/plan-3d-world.ts', find:'(face.bottom - face.top + .42) * diameter, .28, angle]',
+      replace:'(face.bottom - face.top + .42) * diameter, .28 * (opacity ?? 1), angle]'}]},
   {id:'ordinary-offline-content-only-1119',guard:'node demo/smoke_device_offline.mjs',
     because:'#1119 AC7: ordinary own-unavailable fades the whole marker once while LED and foreign-quality gates remain distinct.',
     patches:[{file:'src/styles/devices.styles.ts',find:'.dev.unavail:not(.led-badge) { --hp-device-offline-opacity: 0.35; opacity:var(--hp-device-offline-opacity); }',replace:'.dev.unavail:not(.led-badge) { --hp-device-offline-opacity: 1; opacity:var(--hp-device-offline-opacity); }'}]},

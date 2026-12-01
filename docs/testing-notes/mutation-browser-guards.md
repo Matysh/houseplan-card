@@ -227,8 +227,9 @@ Registered for background; no development-time mutation execution.
 content fades, badge framing stays opaque with one effective content fade, and
 ordinary white inactive LED paint survives unavailable/unknown input. Pure
 policy tests cannot prove these cascade and native SVG composition properties.
-The 2.5D table and the full/static LED badge adapters are separate real paint
-owners, so each has its own registered restoration witness in the same smoke.
+The WebGL cap atlas and the full/static LED badge adapters are separate paint
+owners. The native body witness compares the same marker's cap and edge ink
+before and after own recovery, not the hidden legacy SVG paint (#1645).
 
 - `zigbee-led-halo-below-body-1004`
 
@@ -399,6 +400,11 @@ cold View is unchanged and no source-level check sees the unstyled editor.
 - `stage3-w5-runtime-nudge-writes-storage`
 - `stage3-w6-no-borders-keeps-raised-plates`
 - `stage3-w7-sun-state-enters-structural-key`
+
+#1645 makes the first-frame replay test the current visibility boundary:
+under a deliberately delayed WebGL chunk it witnesses assembled Flat paint
+after the ordinary boot veil is gone. That paint must remain hidden until 3D
+is ready; a failed chunk still releases the usable Flat fallback.
 - `sun-ray-origin-cache-ignored`
 - `sun-ray-origin-save-forced-inner`
 - `value-static-icon-keeps-live-vacuum`
@@ -1361,14 +1367,16 @@ ordinary browser guards and static readiness, without executing mutants.
 
 #1119 adds four browser witnesses because real on-source paint visibility across
 four modes, whole-marker versus inner-content opacity (including the preserved
-LED exception), the separate 2.5D floor-shadow paint, and actual-container responsive properties routing require
+LED exception), the separate 3D floor-shadow paint, and actual-container responsive properties routing require
 computed paint or ResizeObserver/custom-element layout. The existing historical
 `device-own-offline-fades-whole-marker` and `device-own-offline-fades-badge-frame`
 IDs now protect the explicitly preserved LED exception: ordinary whole-marker
 fade is the new accepted UI-007 contract. Their IDs/history are retained, not
 claimed as evidence against the superseding owner decision. Contact identical-
 geometry reuse keeps the same native build-count guard with its updated anchor.
-All declarations are static readiness only; development does not execute mutants.
+In WebGL, the floor-shadow witness samples a nonzero texel at the recovering
+marker in the independent contact texture; the texel and material opacity
+must be the same before and after recovery (#1645).
 
 Historical #1120 initially registered a phone-gear/two-row cascade witness;
 #1132 and #1184 supersede that UI. The current shared-header witness keeps all
