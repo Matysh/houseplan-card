@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31655,
+  "revision": 31656,
   "nextTicket": 831,
   "nextFence": 831,
   "tasks": {
@@ -6716,7 +6716,7 @@
       "ownerDecision": null,
       "ticket": 830,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796156541439,
       "reviewEntry": 2,
       "patchId": "acc272366ff23a4c6ce5b635709653250c0e5ac5",
@@ -6779,20 +6779,16 @@
         "tests_backend/test_validation.py"
       ],
       "s6": {
-        "id": "20261201T194400409-097ae25a",
-        "requestId": "s6:1644:1de5b37c81ebffa7a06f4ac4da1bd0dc",
-        "runId": 46728266667,
-        "materialSha": "bb9cefd579d8b689b3fde422a0ba86e70e95d73f",
+        "id": "20261201T201307670-fb0030f0",
+        "requestId": "s6:1644:d667f4641d6950a219563934171c73e9",
+        "runId": 46734607816,
+        "materialSha": "eb8d4b977b679c1d2ec38539adb403e8d858e4cf",
         "status": "passed",
-        "finishedAt": "2026-12-01T19:53:37.845Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46728266667",
+        "finishedAt": "2026-12-01T20:21:58.890Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46734607816",
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1644:1:f24691395b28d4c5b71b57edbacdbc706c22d410:8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-        "at": 1796155608231
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -7598,9 +7594,9 @@
     "fence": 830,
     "materialSha": "eb8d4b977b679c1d2ec38539adb403e8d858e4cf",
     "expectedBase": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796156545884,
-    "expiresAt": 1796156852609,
+    "expiresAt": 1796160158803,
     "patchId": "acc272366ff23a4c6ce5b635709653250c0e5ac5"
   },
   "events": {
@@ -7790,6 +7786,35 @@
           "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46728266667",
           "execution": "github"
         }
+      }
+    },
+    "finish:0cebfa66-1fc7-447c-91d4-9cd7d6992fa9:finish:3:s6-complete": {
+      "digest": "f159fbc93dd7b72adf8219afebe05423e0cd2aa6b64f5c964053b1c592d1ae07",
+      "issue": 1644,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1644,
+        "at": 1796156558803,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "eb8d4b977b679c1d2ec38539adb403e8d858e4cf",
+        "phase": "review",
+        "evidence": {
+          "id": "20261201T201307670-fb0030f0",
+          "requestId": "s6:1644:d667f4641d6950a219563934171c73e9",
+          "runId": 46734607816,
+          "materialSha": "eb8d4b977b679c1d2ec38539adb403e8d858e4cf",
+          "status": "passed",
+          "finishedAt": "2026-12-01T20:21:58.890Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46734607816",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Исправления по предыдущему ревью\n\n[Отчёт первого раунда](https://github.com/Matysh/houseplan-card/issues/1644#issuecomment-7324076812).\n\n- Синхронный GPU-pick в горячем пути hover → движение указателя проверяет только владельца по DOM-пути. Нажатия сохраняют точное попадание. Для приоритета устройства результат pick должен соответствовать отображаемому устройству текущего этажа. Pick лестницы не перехватывает выбор комнаты.\n- Адресная браузерная проверка фиксирует ноль вызовов pick серией движений над нативным 3D-устройством, сохранение его подсказки и арбитраж между попаданием по устройству и лестнице.\n- Бета выявила рассинхронизацию сгенерированного манифеста схемы и неполные имитации pointerup в smoke. Добавлена запись высоты лестницы с диапазоном 1–10 000 см, тестовые события содержат composedPath как браузерные.\n\nМатериал: eb8d4b977b679c1d2ec38539adb403e8d858e4cf поверх bb9cefd579. В пройденном [S6 на предыдущем материале](https://github.com/Matysh/houseplan-card/actions/runs/46728266667) 67 проверок выполнены, 19 зачтены. Smoke с двумя синтетическими GLB в GitHub показал холодный старт около 3528 мс и тёплый возврат 649 мс, 59–109 мс между шестью кадрами, оба атласа переиспользованы при зуме. Ёмкость двух атласов по формату 5 898 240 байт, рендерер сообщал девять текстур суммарно. Это числа конкретного CI-прогона без оценки всей видеопамяти. Замер на слабом физическом GPU отдельно не выполнялся. HA E2E на предыдущем кандидате прошёл, включая отдельный сценарий высоты лестницы с Undo/Redo, перезагрузкой и сбросом.\n\nАдресные повторы на текущем материале: браузерный smoke комнаты в 3D прошёл 12 проверок, smoke жестов редактора — 18. Проверка свежести манифеста прошла в Node и в тестах Python (5 тестов).",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
