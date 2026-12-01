@@ -14190,8 +14190,13 @@ export class HouseplanCard extends LitElement {
     const disp = this._spaceDisplayForRender();
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
     ensureModelViews(this, models);
-    if (iso && models.length && !this._floorSwitch && !this._modeTransitionBusy && !this._floorModelsReady())
-      this._spatial.waitForInitialModels();
+    if (iso && this._loadOk && !this._floorSwitch && !this._modeTransitionBusy) {
+      // A reduced-motion return has no fade to hide the destination until its
+      // native copy exists. The same mask also covers a cold floor with models.
+      if (models.length && !this._floorModelsReady()) this._spatial.waitForInitialFrame('3d-model-frame');
+      else if (this._reducedMotion && this._continuity.hasCompleteFrame)
+        this._spatial.waitForInitialFrame('3d-reduced-motion');
+    }
     const roomFills = this._resolvedRoomFills(space, disp);
     this._isoLightFloors = iso ? this._isoFirstFrame.lightFloors(roomFills.byId) : null;
     const showLqi = effectiveShowLqi(this._settings, disp.showLqi, this._config.show_signal);

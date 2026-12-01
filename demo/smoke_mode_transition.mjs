@@ -172,7 +172,8 @@ for (const [name, width, reduced] of [['isoWide', 1440, false], ['isoNarrow', 38
         if (performance.now() - started > 5_000) throw Error('Projection handoff did not settle: ' + mode);
         samples.push(scale());
         const scene = root.querySelector('.zoomwrap');
-        const visible = scene && Number(getComputedStyle(scene).opacity) > .02;
+        const ink = scene && getComputedStyle(scene);
+        const visible = ink?.visibility === 'visible' && Number(ink.opacity) > .02;
         if (visible && c._renderProjection === expected) {
           if (expected === 'flat' && scene.querySelector('[data-hp-3d-native], [data-hp-3d-native-outline]')) return false;
           // The entrance animates stage size and camera after the first copy.

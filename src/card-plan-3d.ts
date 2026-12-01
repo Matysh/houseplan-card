@@ -121,8 +121,8 @@ export class CardPlan3d {
     if (!this.recovery) this.startRecovery('3d-discard');
   }
 
-  waitForInitialModels(): void {
-    if (!this.recovery && !this.lastScope) this.startRecovery('3d-model-frame');
+  waitForInitialFrame(reason: '3d-model-frame' | '3d-reduced-motion'): void {
+    if (!this.recovery && !this.lastScope) this.startRecovery(reason);
   }
 
   startConnectionRecovery(): void {
