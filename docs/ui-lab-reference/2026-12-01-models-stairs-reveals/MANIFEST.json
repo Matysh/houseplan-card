@@ -19,8 +19,8 @@
     },
     {
       "path": "BASELINE.json",
-      "bytes": 576,
-      "sha256": "c2249de22ee74f6b44917e4aef12887e31fd7be5260075603e2888809e4d0829"
+      "bytes": 563,
+      "sha256": "cffe7a3075b5138508d342a75b0c5cd8f7aff377358abfcf8075fd28a8f1c33d"
     },
     {
       "path": "JOURNAL.md",
@@ -29,13 +29,13 @@
     },
     {
       "path": "lab-harness.patch",
-      "bytes": 6064,
-      "sha256": "3954bd57a2145fd37fc76805039a34a8ad44927458fac0ff1d156703d6796de4"
+      "bytes": 5997,
+      "sha256": "36c3ea8fdd2a6ccd33eb5bfc8839caee852b8609381f8eb59163cafbf276ff96"
     },
     {
       "path": "models.json",
-      "bytes": 3271,
-      "sha256": "c8f63d4f8accc8a473c35f10cad8a2f13b4d9d252db4d40ec2d9ec8708931bf4"
+      "bytes": 3148,
+      "sha256": "6ba48d4e4a6f31e54e723d9f4761c7c455167d92d19ed106470dec8fdf31c2c8"
     },
     {
       "path": "prepare-reference.mjs",
@@ -44,8 +44,8 @@
     },
     {
       "path": "product-prototype.patch",
-      "bytes": 38594,
-      "sha256": "28399959695f6a7b522fe4416531821db58bf0da8bb4c65662d513f004228f13"
+      "bytes": 37954,
+      "sha256": "160ffd1b5556c160ff48b8127433b41ab61efe6345163504cc2e3537e9d5b672"
     },
     {
       "path": "README.md",
