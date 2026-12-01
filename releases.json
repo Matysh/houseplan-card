@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1775,
+  "revision": 1776,
   "active": "v2.0.1-beta.3-20261201",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -397834,7 +397834,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.0.1-beta.3",
         "candidate": "73a1559c7ccda8c3d36370d308ee450da17aa35a",
         "base": "49cef71352d216ef6121e045d877967e414442fb",
         "issues": [
@@ -409952,6 +409952,216 @@
         "selectionDigest": "a69e6def517fe8649a9b749b6dcaaf84a228a0c73361c4970be9e4cc78855c00",
         "status": "accepted",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.0.1-beta.3",
+          "candidate": "73a1559c7ccda8c3d36370d308ee450da17aa35a",
+          "base": "49cef71352d216ef6121e045d877967e414442fb",
+          "issues": [
+            {
+              "number": 934,
+              "commits": [
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "181c09b4c35e986b7bbd3e3cb0a2a394354d1957",
+                "2311a320d9ec3a9489317a8ebc8ad74a3e191eed",
+                "38be59bdab5eea7ff09d0a7090136c10cc3def19",
+                "3bf2c6f9e903587cf24a26e537b557254aa8f400",
+                "67feb8c05b0f2db43c729afc994aba4cb5791d9f",
+                "7ae0e70f6b34a237fe984d8a4a67c963c3e69da2",
+                "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
+                "a894524caa231451f55dc8c52f3deb995c7602ab",
+                "b8f35e8253d0201b488d9ffc12341aef1bcffaf6",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "f6352113341bdd4fadc815693dfc6dac043ed796"
+              ]
+            },
+            {
+              "number": 1627,
+              "commits": [
+                "05e900edeaaee8ec8b1c522c38d392164e1191a1",
+                "0dc671cdcb546441006ef67988a9cdc93892a673",
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "16f2605d97ce2769354a34114d0fb0df7f537e41",
+                "1cf6038a0b3dec87e181b5cc6bf4b5c7af2e5046",
+                "2b8230b73715b885c780cc76be2ef8794860149c",
+                "2f314f1ec9593929b30e856b471094c29dd7ab93",
+                "3241a120ba6150f01f51c1354854b072cad29f89",
+                "42e3c98223cd5fe2ee498ff79817a0b5d96c8a9a",
+                "485ac59b7fb2879f3cd80c75b56fcc2993be22c3",
+                "55d88197e2c0cf52872c9023ce644ae191d47a3c",
+                "57dba6ede72c8909ffa31015fd8b96369f85c896",
+                "67c033b4b9921febb4f7c9a0ac1160c2fbb0a2bf",
+                "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
+                "8b3ee098834a029d79b1ab1aa31b4f15486d7a32",
+                "9f8d13291bff75e750fc4c5dc5a00c226dab7891",
+                "abd6b3a65d059f39093edeef20c8b9e6484eca18",
+                "b4a6c13d800c0b39b57f615a732345daabd6b462",
+                "c8b5d406f332a83675cfbee4d3ec2033b6a1514b",
+                "d10aa1a3b875190c09c72289eff458a0e59aaf66",
+                "d29317e4d054eb08caa18d715e53572dabc39d36",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "de9533e727e7caa32721f1d4c1b1909a8bab155f",
+                "e569dff7ecea09351fdf4a9b471f26d01e053e71",
+                "f466f5e46db519d666cede880cc5adc9e857e112",
+                "f672bdecbca4dae1bc5feaa5a54365671bf0450e",
+                "fbedc0d0246244594256e8e86985385aca056232"
+              ]
+            },
+            {
+              "number": 1628,
+              "commits": [
+                "84206bbce58724957c459b3ca332ac97af4d63d2"
+              ]
+            },
+            {
+              "number": 1629,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "0cc82bc36301c5d3b3a215bf1311cb674d3b082f",
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "312a1362e03a2380da0aea1672132ed40cd1ab01",
+                "41bdf55ec140f76fab7df2d0a2d92a58db080c04",
+                "67c033b4b9921febb4f7c9a0ac1160c2fbb0a2bf",
+                "6c1d5521a2a2f29a8e9b816514084e8fa8f5f13e",
+                "7ae0e70f6b34a237fe984d8a4a67c963c3e69da2",
+                "85aa792cd9fa2b571446d4705208a17ecf022cea",
+                "8e780e42bab0e19d1d020485be453ce06cf690a6",
+                "900663f5a2410d9cf42081b6d89c6f3a212f0eac",
+                "9783e0707e8cbbd048f00bf4e3d15b38a8b4a48e",
+                "c278b06742fcef66a0c9c38fcc06acedaac5be24",
+                "c5dcf56779afd0dfbe42a2ab8ba0a9578a10d1a7",
+                "c607e78a1713ca8e46251b1f3b7686b1d6aa8892",
+                "d45a918acc39e9dda66ee25c9e63b8cb74a5ddd9",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "ea19f7fa9451654fa737293257020c4876a9332b",
+                "f466f5e46db519d666cede880cc5adc9e857e112"
+              ]
+            },
+            {
+              "number": 1630,
+              "commits": [
+                "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02"
+              ]
+            },
+            {
+              "number": 1631,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "06575fe6efd3a77e0a29049b4b89fac25e68baf0",
+                "37c07a70ed7c4f5feab9ce75333c9a6bf942e0ba",
+                "48689b9f995132831d37ebdccfa8ac2e41e1ea7a",
+                "57e75db072cadefa7274ccd1276e5095baae6904",
+                "57ecae71c79a117d3654696dfc6402bf0d9422a2",
+                "87845c8159be4b1b6fa0604c1bbb7165d9dead4c",
+                "c32897e1e84603d08844f5ff61b40df6871563b8",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "dfe2b4c1b6e7854eb51b44076e18bc067da79f4a",
+                "e18e6016929a06c6f1af96cb7f48604ea68f5e0a",
+                "ffbdd97afb47aa470af6049b31f8ff8a53a5558d"
+              ]
+            },
+            {
+              "number": 1632,
+              "commits": [
+                "7074511190d8cc67705b39b3cb960dea36ba8618"
+              ]
+            },
+            {
+              "number": 1633,
+              "commits": [
+                "08d74090286e0fcd69be8d002978bfb6b889b502"
+              ]
+            },
+            {
+              "number": 1634,
+              "commits": [
+                "8528b3c2807bb468bf804a01b77ab062a50e2138",
+                "dbbd8f7c84f0caf3ba596600e9a62c798808b066"
+              ]
+            },
+            {
+              "number": 1635,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "2cc762e7067bb666382966d69126a4815f45acdc",
+                "2f314f1ec9593929b30e856b471094c29dd7ab93",
+                "57ecae71c79a117d3654696dfc6402bf0d9422a2",
+                "970ca7ea2cd499201595fcbf86c947dbf29ba24e",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "ff774478d49e32ffe43e08de18c9b5d318e45e48"
+              ]
+            },
+            {
+              "number": 1638,
+              "commits": [
+                "c06be2429bd02fb23d76595c05692838ee492cae"
+              ]
+            },
+            {
+              "number": 1639,
+              "commits": [
+                "27c4f9a7eca7d1241a4ffc8c1d6dc5ebcd900916"
+              ]
+            },
+            {
+              "number": 1640,
+              "commits": [
+                "6a00c5d6f081c294ed48c41c07730f43515fc7fe"
+              ]
+            },
+            {
+              "number": 1641,
+              "commits": [
+                "63d0e575226a299a97d3ebdca89b86aa825cd611"
+              ]
+            },
+            {
+              "number": 1642,
+              "commits": [
+                "831d8d30508574d97bd3384acf957a5443debd8c",
+                "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967"
+              ]
+            },
+            {
+              "number": 1644,
+              "commits": [
+                "557655c00cacfb8780f4eac38d0dd68bbb326126",
+                "691fb7acdb99e8efb205cb172b48a2b1f00265d5",
+                "715ab3c07d74d373cbc0e965f9eee281a456a3f3",
+                "bb9cefd579d8b689b3fde422a0ba86e70e95d73f",
+                "be5cb1ed57389c71cdd62bc81ed994b84d06e1a6",
+                "eb8d4b977b679c1d2ec38539adb403e8d858e4cf"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          934,
+          1627,
+          1628,
+          1629,
+          1630,
+          1631,
+          1632,
+          1633,
+          1634,
+          1635,
+          1638,
+          1639,
+          1640,
+          1641,
+          1642,
+          1644
+        ],
+        "version": "2.0.1-beta.3",
+        "body": "<!-- release: v2.0.1-beta.3 -->\n\n## Что изменилось\n\n- Импортированные GLB-модели лучше показывают глубину, а при возврате на недавно открытый этаж появляются вместе с планом. У моделей, мебели и фигур обновлены ручки поворота и изменения размеров. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)\n- У лестницы наверх можно задать высоту до верхней ступени. В 3D уточнены откосы и контуры комнат. Клик по подсвеченному контуру, в том числе по стене внутри него, приближает комнату. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)\n- Меню разделов настроек остаётся на месте при прокрутке полей. Переходы между 3D и редакторами показывают сцену целиком. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)\n- При переподключении Home Assistant сохраняется готовый 3D-план. После выгрузки браузером вкладка дожидается полного кадра. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)\n\n## What's changed\n\n- Imported GLB models show depth more clearly. Recently opened floors display their models together with the plan. Rotation and resize handles work consistently for models, furniture and shapes.\n- Set an ascending stair's height to its top tread. Opening reveals and room outlines are more consistent in 3D. Click inside a highlighted room outline, including on a wall, to zoom to the room.\n- Settings navigation stays in place while you scroll the fields. Transitions between 3D and editors show the whole scene together.\n- Home Assistant reconnection preserves the last complete 3D view. After the browser discards a tab, the plan waits for the full frame.\n",
+        "technical": {
+          "ru": "## v2.0.1-beta.3 — 2026-12-01\n\n- При переподключении HA сохраняется готовый 3D-план. После выгрузки вкладки сцена появляется целиком (#1642).\n\n- Улучшены затенение 3D-моделей, загрузка этажей, вид проёмов и приближение комнат. Добавлена высота лестницы, обновлены ручки декора, меню настроек закреплено при прокрутке (#1644).\n\n- Восстановить постоянные тестовые идентификаторы предупреждений при размещении и перетаскивании мансардных окон (#1641).",
+          "en": "## v2.0.1-beta.3 — 2026-12-01\n\n- Keep the complete 3D plan visible during HA reconnect and restore discarded tabs as one complete scene (#1642).\n\n- Improve 3D model lighting, floor loading, wall openings and room zoom. Set stair height, resize or rotate decor, and keep settings navigation in place when scrolling (#1644).\n\n- Preserve stable test identifiers for skylight placement and drag warnings (#1641)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -416123,7 +416333,8 @@
     "ship-review:prepare:4aa1f42f-55d0-4a2f-aeb8-1fbfe3994f10": "bce2589ea29eca3513667dcd5bb5df7df9d895701dd71a14ad9ef2be587c667d",
     "ship-review:result:d474604b-970d-4764-a28c-5ee0bb45eda3": "99801e06dceedea4dbca623b47e512cc3bcd63f6a8e3f793a2a907ca29e5cad5",
     "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:runner-report": "5ff0f0dbc5e44c1045a03e7585f1b30a8acf71564e02c0eb83d4fead8db2cf70",
-    "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:metrics": "fb6b26931e79fcb8880c23f409712e95d5969d5d9647c292a06d6b4fbef74a16"
+    "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:metrics": "fb6b26931e79fcb8880c23f409712e95d5969d5d9647c292a06d6b4fbef74a16",
+    "publish:v2-0-1-beta-3:73a1559c7ccda8c3d36370d308ee450da17aa35a:prepared:01d1fe64-1c0c-4981-97fa-1974ec28794a": "ac14ce498c4202314a94bd3626bf6d5a6f9ae8c081a7606b5111d74cfcea6d2c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
