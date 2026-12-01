@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31721,
+  "revision": 31722,
   "nextTicket": 832,
   "nextFence": 832,
   "tasks": {
@@ -6740,7 +6740,7 @@
       "ownerDecision": null,
       "ticket": 831,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796157143722,
       "reviewEntry": 1,
       "patchId": "5a7c947e432504e91930dd508d218b89b3503b2c",
@@ -6751,7 +6751,16 @@
         "docs/CHANGELOG.ru.md",
         "docs/testing-notes/mutation-browser-guards.md",
         "scripts/mutation-registry.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261201T203242219-bfd8dc62",
+        "name": "Тесты для задачи #1645 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261201T203242219-bfd8dc62/report.json",
+        "materialSha": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb",
+        "status": "passed",
+        "finishedAt": "2026-12-01T20:34:53.979Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7561,9 +7570,9 @@
     "fence": 831,
     "materialSha": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb",
     "expectedBase": "eb8d4b977b679c1d2ec38539adb403e8d858e4cf",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796157148574,
-    "expiresAt": 1796157567000,
+    "expiresAt": 1796160895208,
     "patchId": "5a7c947e432504e91930dd508d218b89b3503b2c"
   },
   "events": {
@@ -7647,6 +7656,34 @@
         "materialSha": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:8009d7b1-ed5a-4e95-8996-65ff5e0794d9:finish:3:s6-complete": {
+      "digest": "bddd3a44c0c4fe04d7fbda1466eb949923fe4526788a0fe5c77b4d93246a07a6",
+      "issue": 1645,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1645,
+        "at": 1796157295208,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb",
+        "phase": "review",
+        "evidence": {
+          "id": "20261201T203242219-bfd8dc62",
+          "name": "Тесты для задачи #1645 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261201T203242219-bfd8dc62/report.json",
+          "materialSha": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb",
+          "status": "passed",
+          "finishedAt": "2026-12-01T20:34:53.979Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nВосстановлены три свидетеля ночного шарда 6/7. Продуктовый код, эталоны и расписание не меняются.\n\n### Решение\nМутации цвета корпуса и затухания тени перенесены с неиспользуемого в 3D SVG на действующий WebGL. Браузер сверяет окраску капа и граней одного устройства и ненулевой пиксель его отдельной тени до и после восстановления доступности. Мутация первого кадра теперь заставляет проявиться собранный 2D-план в период ожидания WebGL: одного снятия старого CSS-класса недостаточно, его перекрывает защитный слой старта. Смок отдельно подтверждает, что обычный boot уже завершён, а 2D по-прежнему скрыт; реальная ошибка импорта модуля должна оставить рабочий плоский fallback.\n\n### Проверки и ограничения\nЛокальный WSL, Chromium с закреплённой версией. На 9844e1d99 оба чистых браузерных гварда PASS; все три адресных мутанта пойманы проверками (assertion-killed), не ошибкой подготовки. Полный ночной шард не запускался.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
