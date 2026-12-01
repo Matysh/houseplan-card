@@ -1,17 +1,15 @@
-<!-- release: v2.0.1-beta.2 -->
+<!-- release: v2.0.1-beta.3 -->
 
-### Русский
+## Что изменилось
 
-- Размещайте и редактируйте мансардные окна на плане. Они видны в 2D и 3D (#934).
-- Загружайте свои модели GLB в редакторе подложки. Один файл можно размещать несколько раз с разными размерами, поворотом и высотой (#1627).
-- Для каждого этажа можно задать высоту среза стен. У проёмов настраиваются размеры, мебель можно поднять над полом или поставить на опору (#1629).
-- В 3D солнце и лампы отбрасывают тени от стен, мебели и импортированных моделей (#1631).
-- Петли и сторону открывания можно менять из меню проёма. Пересекающиеся устройства и их тени отрисовываются устойчиво (#1635).
+- Импортированные GLB-модели лучше показывают глубину, а при возврате на недавно открытый этаж появляются вместе с планом. У моделей, мебели и фигур обновлены ручки поворота и изменения размеров. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)
+- У лестницы наверх можно задать высоту до верхней ступени. В 3D уточнены откосы и контуры комнат. Клик по подсвеченному контуру, в том числе по стене внутри него, приближает комнату. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)
+- Меню разделов настроек остаётся на месте при прокрутке полей. Переходы между 3D и редакторами показывают сцену целиком. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)
+- При переподключении Home Assistant сохраняется готовый 3D-план. После выгрузки браузером вкладка дожидается полного кадра. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)
 
-### English
+## What's changed
 
-- Place and edit skylights on the plan and see them in 2D and 3D (#934).
-- Import custom GLB models in the background editor. Reuse a file with independent dimensions, rotation, and elevation for each placement (#1627).
-- Set the wall cut for each floor, change opening sizes, and raise furniture or place it on a support (#1629).
-- In 3D, sunlight and lamps cast shadows from walls, furniture, and imported models (#1631).
-- Change hinges and opening direction from the opening menu. Overlapping devices and their shadows render consistently (#1635).
+- Imported GLB models show depth more clearly. Recently opened floors display their models together with the plan. Rotation and resize handles work consistently for models, furniture and shapes.
+- Set an ascending stair's height to its top tread. Opening reveals and room outlines are more consistent in 3D. Click inside a highlighted room outline, including on a wall, to zoom to the room.
+- Settings navigation stays in place while you scroll the fields. Transitions between 3D and editors show the whole scene together.
+- Home Assistant reconnection preserves the last complete 3D view. After the browser discards a tab, the plan waits for the full frame.
