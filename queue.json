@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 31632,
-  "nextTicket": 829,
+  "revision": 31633,
+  "nextTicket": 830,
   "nextFence": 829,
   "tasks": {
     "934": {
@@ -6705,6 +6705,20 @@
         "status": "published",
         "sourceSha": "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967"
       }
+    },
+    "1644": {
+      "issue": 1644,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1644-ui-lab-product",
+      "materialSha": "bb9cefd579d8b689b3fde422a0ba86e70e95d73f",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 829,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796154841086,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7492,7 +7506,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1644
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7522,6 +7538,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:3ae45117-6217-4244-a111-61a1a276a54b": {
+      "digest": "7b5f7b3a830cd4748e6afc04446f62bbcae592e52038d1454fbd0cc45806ccc0",
+      "issue": 1644,
+      "message": {
+        "kind": "queued",
+        "issue": 1644,
+        "at": 1796154841086,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "bb9cefd579d8b689b3fde422a0ba86e70e95d73f"
       }
     }
   },
