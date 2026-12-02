@@ -21,7 +21,7 @@ Object.assign(out, await page.evaluate(async () => {
   const o = {};
   const pd = (id, x, y) => c._stagePointerDown({ composedPath: () => [c._stageEl], pointerId: id, clientX: x, clientY: y, target: c._stageEl, preventDefault() {} });
   const pm = (id, x, y) => c._stagePointerMove({ composedPath: () => [c._stageEl], pointerId: id, clientX: x, clientY: y });
-  const pu = (id, x, y) => c._stagePointerUp({ pointerId: id, clientX: x, clientY: y });
+  const pu = (id, x, y) => c._stagePointerUp({ composedPath: () => [c._stageEl], pointerId: id, clientX: x, clientY: y });
   let pid = 100;
   /** Drag 80x60 px across the middle of the scene; did the view follow? */
   const drag = async (zoom) => {
@@ -69,7 +69,7 @@ out.panStillWorksZoomedIn = await page.evaluate(async () => {
   c._stagePointerDown({ composedPath: () => [c._stageEl], pointerId: 7, clientX: 300, clientY: 300, target: c._stageEl, preventDefault() {} });
   c._stagePointerMove({ composedPath: () => [c._stageEl], pointerId: 7, clientX: 380, clientY: 360 });
   const moved = Math.abs(c._view.x - v0.x) > 1;
-  c._stagePointerUp({ pointerId: 7, clientX: 380, clientY: 360 });
+  c._stagePointerUp({ composedPath: () => [c._stageEl], pointerId: 7, clientX: 380, clientY: 360 });
   c._applyView(1);
   return moved;
 });
@@ -87,7 +87,7 @@ Object.assign(out, await page.evaluate(async () => {
   c._stagePointerDown({ composedPath: () => [c._stageEl], pointerId: 8, clientX: 700, clientY: 400, target: c._stageEl, preventDefault() {} });
   c._stagePointerMove({ composedPath: () => [c._stageEl], pointerId: 8, clientX: -40000, clientY: 400 }); // shove it into the void
   const far = { ...c._view };
-  c._stagePointerUp({ pointerId: 8, clientX: -40000, clientY: 400 });
+  c._stagePointerUp({ composedPath: () => [c._stageEl], pointerId: 8, clientX: -40000, clientY: 400 });
   o.panLeavesTheContent = far.x > fit.x + fit.w * 0.5;
   o.panStopsAtTheSlack = far.x <= fit.x + fit.w + 1;
   c.requestUpdate(); await c.updateComplete;
@@ -100,7 +100,7 @@ Object.assign(out, await page.evaluate(async () => {
   c._stagePointerDown({ composedPath: () => [c._stageEl], pointerId: 9, clientX: 700, clientY: 400, target: c._stageEl, preventDefault() {} });
   c._stagePointerMove({ composedPath: () => [c._stageEl], pointerId: 9, clientX: -40000, clientY: 400 });
   const far2 = { ...c._view };
-  c._stagePointerUp({ pointerId: 9, clientX: -40000, clientY: 400 });
+  c._stagePointerUp({ composedPath: () => [c._stageEl], pointerId: 9, clientX: -40000, clientY: 400 });
   o.panStopsAtTheSlackZoomedOut = far2.x <= fit2.x + fit2.w + 1 && far2.x > fit2.x;
   c._applyView(1, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2); await c.updateComplete;
   return o;
@@ -198,8 +198,8 @@ Object.assign(out, await page.evaluate(async () => {
   c._stagePointerMove({ composedPath: () => [c._stageEl], pointerId: 31, clientX: 250, clientY: 300 });
   c._stagePointerMove({ composedPath: () => [c._stageEl], pointerId: 32, clientX: 450, clientY: 300 });
   o.pinchStillZooms = c._zoom > z0 * 1.5;
-  c._stagePointerUp({ pointerId: 31, clientX: 250, clientY: 300 });
-  c._stagePointerUp({ pointerId: 32, clientX: 450, clientY: 300 });
+  c._stagePointerUp({ composedPath: () => [c._stageEl], pointerId: 31, clientX: 250, clientY: 300 });
+  c._stagePointerUp({ composedPath: () => [c._stageEl], pointerId: 32, clientX: 450, clientY: 300 });
   c._path = [];
   c._setMode('view'); c._applyView(1); await c.updateComplete;
   return o;

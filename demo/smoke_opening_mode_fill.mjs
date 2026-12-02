@@ -73,9 +73,23 @@ for (const reduced of [false, true]) {
         await settle();
         const samples = await page.evaluate(() => window.__openingModeSamples);
         const active = samples.filter(s => s.busy && !s.source && s.projection === 'flat' && s.weight < .995);
-        const failures = active.filter(s => !s.present || Math.abs(s.opacity - s.architecture * (1 - s.weight)) > .015);
-        out[name] = { frames: samples.length, active: active.length, failures: failures.slice(0, 3) };
-        check(`${name}: floor continuation follows the common mode weight`, failures.length === 0);
+        const intoFlatEditor = iso && entering;
+        const visibleTarget = intoFlatEditor
+          ? samples.filter(s => !s.source && s.projection === 'flat' && s.sceneOpacity > .001)
+          : [];
+        const destinationOpacity = { plan: 0, devices: 1, decor: .35 }[editor];
+        const failures = intoFlatEditor
+          ? visibleTarget.filter(s => (destinationOpacity > 0 && !s.present) || Math.abs(s.opacity - destinationOpacity) > .015)
+          : active.filter(s => !s.present || Math.abs(s.opacity - s.architecture * (1 - s.weight)) > .015);
+        out[name] = { frames: samples.length, active: active.length, visibleTarget: visibleTarget.length, failures: failures.slice(0, 3) };
+        if (intoFlatEditor) {
+          check(`${name}: incoming Flat tunnel is ready before the scene appears`, visibleTarget.length > 0 && failures.length === 0);
+          if (!reduced) {
+            check(`${name}: samples a partly visible Flat target`, visibleTarget.some(s => s.busy && s.sceneOpacity < .995));
+          }
+        } else {
+          check(`${name}: floor continuation follows the common mode weight`, failures.length === 0);
+        }
         check(`${name}: no phantom contact animation`, !samples.some(s => s.phantomLeafMotion));
         if (!reduced && !iso && editor === 'plan') {
           check(`${name}: observes intermediate dark-floor frames`, active.some(s => s.weight > .05 && s.weight < .8));
