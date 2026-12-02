@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31886,
+  "revision": 31887,
   "nextTicket": 834,
   "nextFence": 834,
   "tasks": {
@@ -7654,6 +7654,10 @@
       "digest": "9148b479dc46924f70796f688f9f0ea72db6f369f235909312296007f87c83fb",
       "issue": 1647
     },
+    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:3:s6-label": {
+      "digest": "72de90a41941b7819afd1a6181d098eacde172011bd5f1022537bf92bf4018de",
+      "issue": 1647
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7736,7 +7740,8 @@
         "resubmission": false,
         "reviewChanges": "[Первый прогон S6](https://github.com/Matysh/houseplan-card/actions/runs/46815472405) прошёл 33 из 34 проверок. Смоук мобильного WebGL имитировал смену видимости вкладки через 230 мс после возврата на этаж. При замедлении Chromium в 3 раза к этому моменту canvas уже присутствовал, а актуальный кадр ещё не был предъявлен. Для самостоятельных проверок переключения этажа и восстановления вкладки тест теперь ждёт готовности этажа и текущего WebGL-кадра. Обе проверки прошли локально в обычном Chromium и с трёхкратным замедлением CPU. Поведение продукта и эталоны не менялись при этой правке теста.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
