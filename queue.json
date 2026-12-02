@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32168,
+  "revision": 32169,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -7522,7 +7522,7 @@
       "reportUrl": null,
       "notice": {
         "key": "spec:1650:3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39",
-        "status": "pending",
+        "status": "delivered",
         "at": 1796235732723,
         "eventId": "github:46938598178:1:spec:1650:spec-attention:spec-attention:1650"
       }
@@ -7649,6 +7649,10 @@
     },
     "github:46938598178:1:completions:report:ae0c2a29ddb2f4232a2a4b790663a52fbea50d15787cbc76071407bff172f46d": {
       "digest": "cc387909418b5896e007418fd479fb7681d7507735bedac03748a0e1d1b9165a",
+      "issue": 1650
+    },
+    "github:46938598178:1:completions:spec-notice:1113ae8479d9360ac8c9f96b1bf1443ca11f3914567a021d0d4bb9619c12ab49": {
+      "digest": "e6364e60fd7e0e77e749c6a8570024273e41cf8a2f30ffaec69cfe9b7d8a31aa",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
