@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32187,
+  "revision": 32188,
   "nextTicket": 838,
   "nextFence": 838,
   "tasks": {
@@ -6752,61 +6752,24 @@
     "1652": {
       "issue": 1652,
       "branch": "issue/1652-release-return-d8bc83a861e0",
-      "layer": "product",
       "track": "show",
-      "ownerAssigned": false,
-      "syncMode": "merge",
-      "mergeSourceSha": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
-      "releaseTag": "v2.0.1-beta.4",
-      "materialSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c",
-      "ownerDecision": null,
-      "ticket": 837,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1796240034414,
-      "reviewEntry": 1,
-      "patchId": "cd95b0c85f451a718c119f23a24bbd342b6eef94",
-      "review": {
-        "source": "published-release",
-        "sourceSha": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
-        "tag": "v2.0.1-beta.4",
-        "verdict": "accepted",
-        "expectedBase": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-        "patchId": "cd95b0c85f451a718c119f23a24bbd342b6eef94",
-        "materialSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c"
+      "layer": "product",
+      "status": "S8-merged",
+      "expectedBase": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
+      "mergedSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c",
+      "mergedAt": 1796240059058,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/manifest.json",
-        "demo/golden/baselines/baselines-index.json",
-        "demo/golden/baselines/device-alert-maintenance-iso.png",
-        "demo/golden/baselines/panel-compact-ui-1132.png",
-        "demo/golden/baselines/panel-isometric-geometry-view-light.png",
-        "demo/golden/baselines/panel-isometric-large-warm-remount-dark.png",
-        "demo/golden/baselines/panel-isometric-opening-symbol-parity-dark.png",
-        "demo/golden/baselines/panel-isometric-stage3-forced-colors-dark.png",
-        "demo/golden/baselines/panel-isometric-stage3-overlays-dark.png",
-        "demo/golden/baselines/panel-isometric-stage6-hover-light.png",
-        "demo/golden/baselines/panel-stairs-isometric-dark.png",
-        "demo/golden/baselines/panel-wide-view-light-en.png",
-        "demo/smoke_isometric_live_touch.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/RELEASE-NOTES.md",
-        "package-lock.json",
-        "package.json",
-        "scripts/config-schema.json",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts"
-      ],
-      "s6": {
-        "id": "20261202T193411660-7123b997",
-        "name": "Короткий S6: возврат опубликованного тега · #1652",
-        "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261202T193411660-7123b997/report.json",
-        "materialSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c",
-        "status": "passed",
-        "finishedAt": "2026-12-02T19:34:12.371Z",
-        "failures": []
+      "releaseTag": "v2.0.1-beta.4",
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7617,18 +7580,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1652,
-    "worker": "finish",
-    "token": "837:release-return-finish:7e61d389-7c84-45dd-bf8d-335c6310e505:finish:1:admit",
-    "fence": 837,
-    "materialSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c",
-    "expectedBase": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796240040091,
-    "expiresAt": 1796243653283,
-    "patchId": "cd95b0c85f451a718c119f23a24bbd342b6eef94"
-  },
+  "active": null,
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
       "digest": "9525ec8b9d9fa1b343675219ddb65930c1ad72a30b0767bc2bf8c087a046b1f8",
@@ -7745,14 +7697,6 @@
     "owner-chat:1650:spec-review:round5:spec-request": {
       "digest": "83e49486857abcfa6aa71b1ad0c48d5e1aa2023a90cbb47c298797dec4fa9234",
       "issue": 1650
-    },
-    "release-return-finish:7e61d389-7c84-45dd-bf8d-335c6310e505:finish:2:synchronized": {
-      "digest": "a73d7c360d42f715ccdfe850629feefcd18737e52b2c4d901c92d8e6c678b0a9",
-      "issue": 1652
-    },
-    "release-return-finish:7e61d389-7c84-45dd-bf8d-335c6310e505:finish:3:s6-complete": {
-      "digest": "32a048d9e3a090893ee1e998a14766dab0fba662bb9df4473a9d61ccedee4e6a",
-      "issue": 1652
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
