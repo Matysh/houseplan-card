@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32140,
+  "revision": 32141,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -7547,25 +7547,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "spec:1650:spec:1650:40a848113f4efb47f4c0440372d1b83a1b146500e934f6f29cbdc8731238b2dd": {
-      "issue": 1650,
-      "kind": "spec",
-      "requestId": "spec:1650:40a848113f4efb47f4c0440372d1b83a1b146500e934f6f29cbdc8731238b2dd",
-      "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-      "expectedBase": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-      "patchId": "40a848113f4efb47f4c0440372d1b83a1b146500e934f6f29cbdc8731238b2dd",
-      "status": "pending",
-      "presentation": {
-        "round": 2,
-        "occurredAt": "2026-12-02T17:17:08.209Z",
-        "transition": {
-          "from": "S4-spec-review",
-          "to": "S3-spec",
-          "confirmed": true
-        }
-      },
-      "runId": 46932706542
     }
   },
   "waiting": [],
@@ -7621,6 +7602,10 @@
     },
     "owner-chat:1650:recover-existing-run-46932706542:label:spec-label": {
       "digest": "a6d1b7b69e04015e558360f481ba32654708082d118b103388cb9f38372fcc0f",
+      "issue": 1650
+    },
+    "owner-chat:1650:recover-existing-run-46932706542:reconcile-completions:report:c1b30cc434ebe654c22711c1d5d38f7144ab966c79e405d0e205603824841777": {
+      "digest": "0e3f2576680f6010b773b2149d1af312c9f5d7639150f4876268e5ca7871685c",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
