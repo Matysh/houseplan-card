@@ -111,13 +111,13 @@ const res = await page.evaluate(async () => {
 
   // --- визуал в 4 раза меньше, хит-зона прежняя (docs/DECOR-EDITOR.md §5.3) ---
   out.fiveVisibleKnobs = frame()?.querySelectorAll('.dtknob').length === 5;
-  const rOf = (sel) => { const e = frame()?.querySelector(sel); return e ? +e.getAttribute('r') : NaN; };
-  const hitR = rOf('.dthandle.dtrot');
-  const knobR = rOf('.dtknob');
+  const hitR = Number(frame().querySelector('.dthandle.dtrot').getAttribute('r'));
   const vw = c._viewOr(c._baseVb());
   const expectHit = Math.max(vw.w, vw.h) * 0.018;
-  out.hitRadiusUnchanged = Math.abs(hitR - expectHit) < 0.1;       // прежние 1.8 %
-  out.knobIsAQuarterOfTheHit = Math.abs(knobR * 4 - hitR) / Math.max(hitR, 1e-9) < 0.05;
+  out.hitRadiusUnchanged = [...frame().querySelectorAll('.dthandle')]
+    .every(handle => Math.abs(Number(handle.getAttribute('r')) - expectHit) < 0.1);
+  out.knobIsAQuarterOfTheHit = [...frame().querySelectorAll('.dtknob')]
+    .every(knob => Math.abs(Number(knob.getAttribute('r')) * 4 - hitR) / hitR < 0.05);
   out.knobTakesNoPointer = getComputedStyle(frame().querySelector('.dtknob')).pointerEvents === 'none';
   out.handleTakesThePointer = getComputedStyle(frame().querySelector('.dthandle')).pointerEvents !== 'none';
   // …и палец, попавший МИМО бусины, но внутрь прежнего круга, всё ещё берёт ручку
