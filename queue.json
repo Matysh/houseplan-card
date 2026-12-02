@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32230,
+  "revision": 32231,
   "nextTicket": 838,
   "nextFence": 838,
   "tasks": {
@@ -3732,45 +3732,6 @@
         "sourceSha": "74a1f34a97cb4e307401db06ad9a96d1ef88966a"
       }
     },
-    "1555": {
-      "issue": 1555,
-      "branch": "codex/1555-iso-wall-base-seams",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "5d66d02c75b2e4f453d2d351157ba0b3025136c7",
-      "mergedSha": "978d5cade9349fb9d4b286de5a2a6ccf8b3dca6c",
-      "mergedAt": 1795556195966,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1555:4:75a022dd3f765d2ce265b9ae4e192d86a004bbf1:5d66d02c75b2e4f453d2d351157ba0b3025136c7",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 19,
-          "cycleMilestone": 19
-        },
-        "milestoneTitle": "1.86.1",
-        "commentCurrent": true,
-        "commentDigest": "10f515bc1fa6aff29eea",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 19
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "978d5cade9349fb9d4b286de5a2a6ccf8b3dca6c"
-      }
-    },
     "1556": {
       "issue": 1556,
       "branch": "issue/1556-release-return-f20873dc6bae",
@@ -6779,7 +6740,8 @@
       },
       "releaseTag": "v2.0.1-beta.4",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c"
       }
     }
   },
@@ -7818,6 +7780,18 @@
           "eventId": "github:46938598178:1:spec:1650:spec-attention:spec-attention:1650"
         },
         "delivered": true
+      }
+    },
+    "dev-build:46953464710:1:1652": {
+      "digest": "0c308961cb0028021fae6ed22ec7fa5f3ade5b5c20dea7da3aa4fb6c54124364",
+      "issue": 1652,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1652,
+        "at": 1796240297467,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c"
       }
     }
   },
