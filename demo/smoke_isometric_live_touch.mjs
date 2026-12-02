@@ -459,16 +459,21 @@ const out = await page.evaluate(async () => {
     original._closeInfoCard();
   } else result.touchLongPressHitsDevice = false;
 
-  // #649: one installation-wide switch — every space is 2.5D, no per-space choice.
+  // #649: all spaces share the View projection preference.
   original._pickSpace('garden');
-  await wait(230);
   await window.__hpTest.settled();
   const gardenIso = original._space === 'garden'
     && (original._spaceDisplayForRender().showBorders ? !!canvas() : original._effectiveProjection() === 'flat');
   original._pickSpace('f1');
-  await wait(230);
-  result.touchSpaceSwitchKeepsIso = gardenIso && original._space === 'f1'
-    && !!root(original).querySelector('canvas[data-hp-plan-3d]');
+  await window.__hpTest.settled();
+  // Exercise tab recovery from an already presented floor. The canvas can
+  // exist while a first WebGL frame for this floor is still pending.
+  const floorPaintDeadline = performance.now() + 5000;
+  while (!original._spatial.hasCurrentPaint()) {
+    if (performance.now() >= floorPaintDeadline) throw Error('The active 3D floor did not paint after switching back');
+    await frame();
+  }
+  result.touchSpaceSwitchKeepsIso = gardenIso && original._space === 'f1' && !!canvas();
 
   const ownVisibilityState = Object.getOwnPropertyDescriptor(document, 'visibilityState');
   Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
