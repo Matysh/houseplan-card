@@ -43,7 +43,7 @@ try {
     assert.ok(row.scroll <= row.width + 1, JSON.stringify(row));
     assert.ok(row.controls.every(c => c.inside && c.width >= 43.99 && c.height >= 43.99), JSON.stringify(row));
     assert.ok(!row.legacy && !row.haMenu && row.titleCount === 0, JSON.stringify(row));
-    if(row.phase===5) assert.deepEqual(row.controls.map(c=>c.id),['header-actions-trigger']);
+    if(row.phase===6) assert.deepEqual(row.controls.map(c=>c.id),['header-actions-trigger']);
     else for (const id of ['mode-tab','settings','pdf','support','hidden-devices','space-add'])
       assert.ok(row.controls.some(c => c.id === id), id + ' at ' + width);
     assert.equal(row.metricTrees, 0); assert.ok(row.stageHeight > 100);
@@ -110,7 +110,7 @@ try {
   assert.equal(row.titleCount, 0, 'read-only full card also omits its configured heading');
   assert.ok(!row.controls.some(c => ['mode-tab','settings','pdf','support','space-add','space-settings'].includes(c.id)), JSON.stringify(row));
   const readOnlyEye = await headerActionTarget(card(),'hidden-devices');
-  if(row.phase===5) assert.equal(await card().locator('[data-hp="header-actions-menu"] [data-action="mode-plan"],[data-hp="header-actions-menu"] [data-action="settings"],[data-hp="header-actions-menu"] [data-action="space-add"]').count(),0);
+  if(row.phase===6) assert.equal(await card().locator('[data-hp="header-actions-menu"] [data-action="mode-plan"],[data-hp="header-actions-menu"] [data-action="settings"],[data-hp="header-actions-menu"] [data-action="space-add"]').count(),0);
   const beforeReadOnlyEye = await card().locator('.head [data-hp="hidden-devices"]').getAttribute('aria-pressed');
   await readOnlyEye.tap(); await settle();
   assert.notEqual(await card().locator('.head [data-hp="hidden-devices"]').getAttribute('aria-pressed'),beforeReadOnlyEye);

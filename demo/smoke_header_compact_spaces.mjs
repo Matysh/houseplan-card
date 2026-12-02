@@ -125,7 +125,7 @@ try {
   for (const width of [481, 768, 1024]) {
     await size(width);
     const s = await snapshot();
-    check(`header.${width}.settings-and-add`, s.phase===5 ? !s.gear&&!s.add : s.gear&&s.add);
+    check(`header.${width}.settings-and-add`, s.phase===6 ? !s.gear&&!s.add : s.gear&&s.add);
     await clickHeaderAction(card,'space-settings');
     await card.locator('hp-dialog[data-kind="space"]').waitFor();
     check(`header.${width}.settings-real-dialog`, await card.locator('hp-dialog[data-kind="space"]').count(), 1);
@@ -150,7 +150,7 @@ try {
   await size(390, 390, 844);
   let s = await snapshot();
   check('header.phone.field-44px', s.fieldHeight, 44);
-  check('header.phone.actions-reachable', !s.headerMenu&&(s.phase===5 ? !s.gear&&!s.add : s.gear&&s.add));
+  check('header.phone.actions-reachable', !s.headerMenu&&(s.phase===6 ? !s.gear&&!s.add : s.gear&&s.add));
   check('header.phone.no-legacy-gear', !s.headerMenu);
   const touch = await button.boundingBox();
   await page.touchscreen.tap(touch.x + touch.width / 2, touch.y + touch.height / 2);

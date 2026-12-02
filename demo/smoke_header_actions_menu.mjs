@@ -24,22 +24,22 @@ const singleResizeMatrix=async label=>{
  const rows=[];
  for(const width of [1800,1400,1100,1000,900,780,600,320,600,780,900,1000,1100,1400,1800]){
   await size(width);const row=await read();rows.push({width,...row});
-  if(row.phase===5)check(label+'-'+width+'-plain-name',!row.picker&&row.name===row.expectedName&&row.spaceBeside&&row.rows===1);
-  if(row.phase===3)check(label+'-'+width+'-ordinary-compact-picker',row.picker&&row.name===undefined&&row.rows===1);
+  if(row.phase===6)check(label+'-'+width+'-plain-name',!row.picker&&row.name===row.expectedName&&row.spaceBeside&&row.rows===1);
+  if(row.phase===4)check(label+'-'+width+'-ordinary-compact-picker',row.picker&&row.name===undefined&&row.rows===1);
  }
- check(label+'-crosses-3-and-5',rows.some(r=>r.phase===3)&&rows.some(r=>r.phase===5));
+ check(label+'-crosses-4-and-6',rows.some(r=>r.phase===4)&&rows.some(r=>r.phase===6));
  await size(320);
 };
 try {
  await page.evaluate(()=>{window.__card.setConfig({...window.__card._config,language:'ru'});});await settle();
  const widths=[];
  for(const width of [1800,1400,1100,900,780,700,600,500,480,400,360,320]){await size(width);widths.push({width,...await read()});}
- const narrow=widths.filter(r=>r.phase===5),normal=widths.filter(r=>r.phase<5);
+ const narrow=widths.filter(r=>r.phase===6),normal=widths.filter(r=>r.phase<6);
  check('measured-transition-exists',narrow.length>0&&normal.length>0);
  check('normal-before-extreme',widths.every((r,i)=>!i||r.phase>=widths[i-1].phase));
  check('space-beside-actions',narrow.every(r=>r.spaceBeside&&r.rows===1));
- check('ordinary-states-fit-two-rows',widths.every(r=>r.rows<=(r.phase===4?2:1)));
- check('ordinary-second-row-is-preserved',widths.some(r=>r.phase===4&&r.rows===2));
+ check('ordinary-states-fit-two-rows',widths.every(r=>r.rows<=(r.phase===5?2:1)));
+ check('ordinary-second-row-is-preserved',widths.some(r=>r.phase===5&&r.rows===2));
  check('icon-only-vertical-actions',narrow.every(r=>r.triggerGlyph==='mdi:dots-vertical'&&r.triggerText===''));
  check('extreme-only-one-button',narrow.every(r=>r.buttons.length===1&&r.buttons[0].hp==='header-actions-trigger'));
  check('no-overflow',widths.every(r=>r.scroll<=r.width+1&&r.metrics===0));
@@ -80,7 +80,7 @@ try {
  // invent a viewport threshold to force the menu back into that state.
  await size(1024);
  const propertiesHeader=await read();
- check('properties-case-keeps-ordinary-header',propertiesHeader.phase<5&&propertiesHeader.rows<=2);
+ check('properties-case-keeps-ordinary-header',propertiesHeader.phase<6&&propertiesHeader.rows<=2);
  check('properties-case-has-real-panel',await card.locator('[data-hp="properties-panel"]').isVisible());
  const propertiesClose=await headerActionTarget(card,'mode-view');
  await propertiesClose.click({timeout:5000});await settle();
@@ -109,7 +109,7 @@ try {
   await page.evaluate(async language=>{window.__card.setConfig({...window.__card._config,language});await window.__hpTest.setServerConfig(cfg=>{
    cfg.spaces[0].title='A very long ground floor space name '.repeat(5);cfg.spaces[1].title='Second floor';
   });},language);await settle();
-  for(const width of [480,390,320,180]){await size(width);const row=await read();check(language+'-'+width+'-bounded-rows',row.scroll<=row.width+1&&(row.phase===5?row.rows===1&&row.spaceBeside:row.rows<=2));}
+  for(const width of [480,390,320,180]){await size(width);const row=await read();check(language+'-'+width+'-bounded-rows',row.scroll<=row.width+1&&(row.phase===6?row.rows===1&&row.spaceBeside:row.rows<=2));}
  }
  await size(320);
  const originalSpace=await page.evaluate(()=>window.__card._space);
@@ -153,7 +153,7 @@ try {
  await menu.waitFor({state:'hidden'});await size(180);await trigger.click();
  check('readonly-omits-edit-commands',await menu.locator('[data-action="mode-plan"],[data-action="settings"],[data-action="space-add"]').count(),0);
  await page.keyboard.press('Escape');await size(1800);
- check('widening-restores-original-layout',(await read()).phase<5);
+ check('widening-restores-original-layout',(await read()).phase<6);
  await size(180);await trigger.click();await menu.waitFor();
  check('kiosk-hides-detached-header-menu',await page.evaluate(async()=>{
   const c=window.__card;c.setConfig({...c._config,kiosk:true,cycle:0});await c.updateComplete;

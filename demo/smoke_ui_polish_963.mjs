@@ -230,10 +230,10 @@ try {
       });
       headerLayouts[width]=layout;
       out[`header_${width}_controls_do_not_overlap`]=layout.controls.length>0&&!layout.overlaps;
-      out[`header_${width}_actions_reachable`]=layout.phase===5
+      out[`header_${width}_actions_reachable`]=layout.phase===6
         ? layout.controls.length===1&&layout.controls[0].id==='header-actions-trigger'
         : ['settings','pdf','support','hidden-devices','space-add','mode-tab'].every(id=>layout.controls.some(c=>c.id===id));
-      if(layout.phase===5){
+      if(layout.phase===6){
         await card.locator('[data-hp=header-actions-trigger]').click();
         const sheet=card.locator('[data-hp=header-actions-menu]:not([inert])');await sheet.waitFor();
         const commands=await sheet.locator('button').evaluateAll(nodes=>nodes.map(n=>({id:n.dataset.action,label:n.textContent.trim(),rect:n.getBoundingClientRect().toJSON()})));
