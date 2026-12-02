@@ -38,7 +38,7 @@ import { roomNameColorOf, spaceDraftAppearanceOf } from './room-appearance';
 import { decorTextElementId } from './decor-text-element';
 import { headerContentWidth, renderHeaderSpaceNavigation } from './header-space-select';
 import { capabilityHost, hasMarkers } from './plan-capabilities';
-import { PanelHeaderMemo, measurePanelHeader, applyPanelHeaderChoice, panelHeaderWidth,
+import { PANEL_HEADER_COMPACT_SPACES_PHASE, PanelHeaderMemo, measurePanelHeader, applyPanelHeaderChoice, panelHeaderWidth,
   type PanelHeaderMeasurement, type PanelHeaderSpaces } from './panel-header-flow';
 import { panelMenuKey, panelMenuState, renderPanelMenu } from './panel-header-menu';
 import type { HeaderActionsMenu } from './header-actions-menu';
@@ -6525,7 +6525,7 @@ export class HouseplanCard extends LitElement {
             () => measurePanelHeader(hdr, head, available, this._panelHeaderSpaces, this._mode));
           this._panelHeaderChoice = choice;
           applyPanelHeaderChoice(hdr, choice);
-          compact = choice.phase >= 4;
+          compact = choice.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE;
           if (previous.phase !== choice.phase || previous.phone !== choice.phone || compact !== this._compactSpaces)
             this._retainPanelHeaderFocus(head, active, ownsHeader);
         }

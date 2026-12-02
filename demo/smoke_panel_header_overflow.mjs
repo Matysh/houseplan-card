@@ -212,6 +212,49 @@ try {
     const restored=await card.locator('.plan-svg').getAttribute('viewBox');
     check('wideEditor'+mode+'restoresViewCamera',restored.split(/\s+/).every((v,i)=>Math.abs(+v-+savedView.split(/\s+/)[i])<1e-5));
   }
+  // The hide-3D phase still renders ordinary space tabs. Exercise the
+  // premeasured return from a real editor and observe the actual painted header.
+  const tabsWidth=evidence.widths.find(row=>row.phase===3)?.width;
+  if(!tabsWidth) throw Error('missing width with ordinary tabs and hidden 3D control');
+  await page.evaluate(async width=>{
+    document.getElementById('host').style.width=width+'px';
+    await window.__overflowSettle();
+  },tabsWidth);
+  const tabsInTransition=await card.evaluate(async element=>{
+    await element._editorRuntime.prepareModeLayouts();
+    const root=element.shadowRoot;
+    const read=()=>({
+      phase:root.querySelector('.hdr').dataset.panelFlow,
+      mode:root.querySelector('ha-card').dataset.hpMode,
+      moving:element._modeTransitionBusy,
+      picker:!!root.querySelector('.head [data-hp=space-select]')?.getClientRects().length,
+      tabs:[...root.querySelectorAll('.head [data-hp=space-tab]')].filter(tab=>tab.getClientRects().length).map(tab=>tab.dataset.space),
+    });
+    const expected=read();
+    const frames=[];
+    let next;
+    const record=()=>{ frames.push(read()); next=requestAnimationFrame(record); };
+    record();
+    window.__overflowTabFrames=()=>{
+      cancelAnimationFrame(next);
+      return {expected,frames:[...frames,read()]};
+    };
+    return element._editorRuntime.modeLayoutFor('view')?.header.phase===3;
+  });
+  check('phase3ViewLayoutPrepared',tabsInTransition);
+  await clickHeaderAction(card,'mode-plan');
+  await page.waitForFunction(()=>window.__overflowRead()?.mode==='plan'&&!window.__overflowPanel.shadowRoot
+    .querySelector('houseplan-card')._modeTransitionBusy);
+  await clickHeaderAction(card,'mode-view');
+  await page.waitForFunction(()=>window.__overflowRead()?.mode==='view'&&!window.__overflowPanel.shadowRoot
+    .querySelector('houseplan-card')._modeTransitionBusy);
+  const tabFrames=await page.evaluate(()=>window.__overflowTabFrames());
+  const phase3Frames=tabFrames.frames.filter(frame=>frame.phase==='3');
+  evidence.phase3Transitions={width:tabsWidth,...tabFrames,frames:phase3Frames};
+  check('phase3ReturnActuallyAnimated',phase3Frames.some(frame=>frame.mode==='view'&&frame.moving));
+  check('phase3KeepsVisibleTabsDuringModeTransition',tabFrames.expected.tabs.length===3&&phase3Frames.every(frame=>
+    !frame.picker&&JSON.stringify(frame.tabs)===JSON.stringify(tabFrames.expected.tabs)));
+
   await page.evaluate(async()=>{document.getElementById('host').style.width='320px';await window.__overflowSettle();});
   // A real dirty dialog retains its text and focus across layout changes and
   // Keep; Discard closes without writing the server plan.

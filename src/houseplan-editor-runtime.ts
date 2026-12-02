@@ -9,7 +9,7 @@ import { hasMarkers } from './plan-capabilities';
 import { ModeChromeLayouts, type ModeChromeProbe } from './mode-chrome-layout';
 import {WallSideDimensionEditor} from './wall-side-dimension-editor';
 import {paintHouseplanMeasurements} from './live-editor';
-import type { PanelHeaderMeasurement } from './panel-header-flow';
+import { PANEL_HEADER_COMPACT_SPACES_PHASE, type PanelHeaderMeasurement } from './panel-header-flow';
 let nodeEditorFactory: typeof import('./wall-node-card-adapter').createWallNodeEditor | null = null;
 let nodeEditorLoading: Promise<void> | null = null;
 let nodeEditorFailed = false;
@@ -990,7 +990,7 @@ export class HouseplanEditorRuntime {
       if(!header)return;
       plans.push({mode,width:width-reserved,header,chromeHeight:0,content:mode==='view'?nothing:mode==='plan'?this._renderMarkupBar():mode==='devices'?this._renderDevicesBar():this._renderDecorBar()});
     }
-    await host._prepareModeHeaderSelect(plans.some(plan=>plan.header.phase>=3));
+    await host._prepareModeHeaderSelect(plans.some(plan => plan.header.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE));
     if(key!==host._modeChromeKey(this.properties.cardWidth)||!host.isConnected||host._modeTransitionBusy)return;
     await this.chromeLayouts.prepare(key,card,plans);
     } catch(error) { this.chromeLayouts.clear(); this.chromeLayouts.error=String(error); }

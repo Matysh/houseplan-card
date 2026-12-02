@@ -11,7 +11,7 @@ import { ModePresentation } from './mode-presentation';
 import { modeStageHeight, modeRasterExposureClip, modeRasterOriginBias,
   type HouseplanMode, type ModeTransitionController, type ModeTransitionState, type ModeVisualState, type ModeViewBox,
 } from './mode-transition';
-import type { PanelHeaderMeasurement } from './panel-header-flow';
+import { PANEL_HEADER_COMPACT_SPACES_PHASE, type PanelHeaderMeasurement } from './panel-header-flow';
 import { physicalViewCamera, type ProjectionViewFrame } from './projection-view-camera';
 import type { LoadedSummaryPanelRuntime } from './summary-panel-runtime-loaded';
 import type { SpaceModel } from './types';
@@ -454,7 +454,7 @@ export class ModeTransitionPresentation {
     const layout = this.host.editorRuntime?.modeLayoutFor(targetMode);
     if (layout) {
       this.host.panelHeaderChoice = layout.header;
-      this.host.compactSpaces = layout.header.phase >= 3;
+      this.host.compactSpaces = layout.header.phase >= PANEL_HEADER_COMPACT_SPACES_PHASE;
     }
     this.preparingStageClass = this.host.modeProjectionCrossing ? null : this.host.stageEl?.className.replace(/\s+mode-transition\b/g, '') ?? null;
     this.sourceStageClass = this.host.modeProjectionCrossing
