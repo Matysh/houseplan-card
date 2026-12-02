@@ -61,7 +61,7 @@ try {
         && Math.abs(value.close.y - value.slot.y) < .5
         && Math.abs(value.glyphCentre - value.tab.y - value.tab.height / 2) < .5;
       const idle = await geometry();
-      if (idle.phase !== 5) {
+      if (idle.phase !== 6) {
         const close = card.locator('.head [data-hp="editor-close"]');
         check(`${width}-${mode}-header-close-aligned`, idle.close !== null && aligned(idle));
         await close.hover();

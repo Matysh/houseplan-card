@@ -2965,7 +2965,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       const menuExpected = !scenario.panelKioskUrl && panel?.hass?.kioskMode !== true
         && panel?.hass?.auth?.external?.config?.hasSidebar !== true
         && (panel?.narrow === true || panel?.hass?.dockedSidebar === 'always_hidden');
-      const actionsOnly = card.renderRoot.querySelector('.hdr')?.dataset.panelFlow === '5';
+      const actionsOnly = card.renderRoot.querySelector('.hdr')?.dataset.panelFlow === '6';
       // #1371 keeps the native HA control separate from the disclosure.
       const menuTarget = menu;
       const firstVisible = [...card.renderRoot.querySelectorAll('.head button')].find(node => node.getBoundingClientRect().width > 0);
@@ -3277,7 +3277,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
         ?.querySelector('[data-hp="select-trigger"]');
       const shown = element => element && element.getBoundingClientRect().width > 0;
       const targets = [floor, ...head.querySelectorAll('button')].filter(shown);
-      const actionsOnly = head.parentElement.dataset.panelFlow === '5';
+      const actionsOnly = head.parentElement.dataset.panelFlow === '6';
       const trigger = head.querySelector('[data-hp="header-actions-trigger"]');
       const controls = [...head.querySelectorAll('button')].filter(shown);
       if (!floor || !shown(floor) || !head.querySelector('[data-hp="rotate-right"]')
@@ -3336,7 +3336,7 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       const field = host.querySelector('select'), root = host.shadowRoot;
       const button = root.querySelector('[data-hp="select-trigger"]');
       const bounds = button.getBoundingClientRect(), style = getComputedStyle(button);
-      const standalone = host.closest('.hdr')?.dataset.panelFlow === '5';
+      const standalone = host.closest('.hdr')?.dataset.panelFlow === '6';
       const rightRadius = standalone ? '7px' : '0px';
       if (field.value !== scenario.space || !button.textContent.includes(scenario.headerSpaces.title)
           || Math.abs(bounds.height - 44) > .5 || host.getAttribute('variant') !== 'header'

@@ -19,6 +19,8 @@ try {
   await reference.setContent('<!doctype html><html><body style="margin:0;color-scheme:light">'+readFileSync('docs/design/settings-dialogs-944/space-settings-v7.html','utf8')+'</body></html>');
   await reference.locator('.hp-after h2').waitFor();
   const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,nav:el.querySelector('[data-nav]').getBoundingClientRect().width,labels:[...el.querySelectorAll('[data-nav] button')].map(n=>n.textContent.trim())}));
+  // #1649 adds a dedicated 3D section after the original room appearance pane.
+  expected.labels.splice(2, 0, 'Настройки 3D');
   await open();
   const original=await saved(), initial=await read();
   out.approvedStructure=await dialog.evaluate((el,expected)=>{const box=el.shadowRoot.querySelector('.surface').getBoundingClientRect(),nav=el.querySelector('.hpf-settings-nav');return Math.abs(box.width-expected.width)<2&&Math.abs(box.height-expected.height)<8&&Math.abs(nav.getBoundingClientRect().width-expected.nav)<2&&JSON.stringify([...nav.querySelectorAll('button')].map(n=>n.textContent.trim()))===JSON.stringify(expected.labels);},expected);
@@ -27,7 +29,9 @@ try {
   out.singlePlanSource=await dialog.locator('select[name="space-plan-source"]').count()===1&&await dialog.locator('input[name="plansrc"]').count()===0;
   out.savedStatusFirst=await dialog.locator('.hpf-footer').evaluate(el=>el.firstElementChild.classList.contains('hpf-status')&&el.firstElementChild.textContent.includes('Все изменения сохранены'));
   out.legacyRawStillPreservedBeforeSave=original.settings.hide_openings===true&&initial.hideOpenings===false;
-  out.fourSections=await dialog.locator('.hpf-settings-pane').count()===4;
+  out.sectionOrder=await dialog.locator('.hpf-settings-pane').evaluateAll(panes =>
+    panes.map(pane => pane.dataset.settingsSection).join(' ')
+      === 'basics appearance 3d room-cards sun');
   out.cleanSaveDisabled=await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
   await dialog.locator('#space-cell-cm').fill('');await tick();
   out.rawInvalidBlocksSave=(await read()).cellCmInput==='' && await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();

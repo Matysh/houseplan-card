@@ -34,10 +34,10 @@ const readHeader=()=>page.evaluate(()=>{const r=window.__card.renderRoot,h=r.que
 for(const width of [1800,1440,1100,900,800,650,500,390,320,500,800,1100,1800]){
  await resize(width);const row=await readHeader();evidence.widths.push(row);
  assert.equal(row.overflow,false);assert.ok(row.rows<=2);
- if(row.phase===5)assert.deepEqual(row.buttons,['panel-menu','header-actions-trigger']);
+ if(row.phase===6)assert.deepEqual(row.buttons,['panel-menu','header-actions-trigger']);
 }
-assert.ok(evidence.widths.some(r=>r.phase===4&&r.rows===2),'ordinary second row must remain available');
-assert.ok(evidence.widths.some(r=>r.phase===5));
+assert.ok(evidence.widths.some(r=>r.phase===5&&r.rows===2),'ordinary second row must remain available');
+assert.ok(evidence.widths.some(r=>r.phase===6));
 assert.equal(evidence.widths.at(-1).phase,evidence.widths[0].phase);
 check('intrinsicOneTwoCompactAndReverse',true);
 await resize(390);await trigger.click();await menu.waitFor();
