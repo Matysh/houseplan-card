@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32048,
+  "revision": 32049,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -6750,200 +6750,25 @@
     },
     "1649": {
       "issue": 1649,
+      "branch": "issue/1649-3d-settings-transition",
       "track": "show",
       "layer": "product",
-      "branch": "issue/1649-3d-settings-transition",
-      "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 836,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796230050098,
-      "reviewEntry": 2,
-      "patchId": "b8fe9c3b9373eac2990c29d55ebdd9632c34e947",
-      "changedFiles": [
-        "custom_components/houseplan/core/import_export.py",
-        "custom_components/houseplan/core/plan_commands.py",
-        "custom_components/houseplan/core/scene_heights.py",
-        "custom_components/houseplan/core/validation.py",
-        "demo/golden/harness.mjs",
-        "demo/smoke_compact_header_polish.mjs",
-        "demo/smoke_editor_chrome_alignment.mjs",
-        "demo/smoke_header_actions_menu.mjs",
-        "demo/smoke_header_compact_spaces.mjs",
-        "demo/smoke_mobile_view_header.mjs",
-        "demo/smoke_mode_transition.mjs",
-        "demo/smoke_panel_header_overflow.mjs",
-        "demo/smoke_scene_heights.mjs",
-        "demo/smoke_space_settings_form.mjs",
-        "demo/smoke_toolbar_stable_width.mjs",
-        "demo/smoke_ui_polish_963.mjs",
-        "demo/smoke_volumetric_setting.mjs",
-        "demo/smoke_webgl_door_lintel.mjs",
-        "demo/ui-lab/mock-ha.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY.md",
-        "docs/ISOMETRIC.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/data-hp-contract.json",
-        "docs/release-ledger/v2.0.0/1649.json",
-        "scripts/mutation-registry.mjs",
-        "src/editors/properties/catalog.ts",
-        "src/editors/space-dialog-draft.ts",
-        "src/editors/space-form-state.ts",
-        "src/editors/space-form.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/i18n/settings/de.json",
-        "src/i18n/settings/en.json",
-        "src/i18n/settings/fr.json",
-        "src/i18n/settings/ru.json",
-        "src/iso-openings.ts",
-        "src/iso-scene-geometry.ts",
-        "src/lab-model-editor.ts",
-        "src/mode-transition-presentation.ts",
-        "src/opening-dialog-model.ts",
-        "src/opening-height-defaults.ts",
-        "src/panel-header-flow.ts",
-        "src/plan-3d-light-field.ts",
-        "src/plan-3d-light-quality.ts",
-        "src/plan-3d-physical-shadows.ts",
-        "src/plan-3d-world.ts",
-        "src/plan-optimize-write.ts",
-        "src/space-dialog.ts",
-        "src/styles/panel-header.styles.ts",
-        "src/version-recovery-card.ts",
-        "test/i18n-dead-keys.test.mjs",
-        "test/iso-opening-masonry.test.mjs",
-        "test/isometric-contract.test.mjs",
-        "test/panel-header-flow.test.mjs",
-        "test/plan-3d-light-quality.test.mjs",
-        "test/styles-split.test.mjs",
-        "tests_backend/test_scene_heights.py"
-      ],
-      "s6": {
-        "id": "20261202T163051499-637e241d",
-        "requestId": "s6:1649:3ead8a58cc2a1229dbbac4b81c54cbc8",
-        "runId": 46925545107,
-        "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-        "status": "passed",
-        "finishedAt": "2026-12-02T16:46:41.038Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46925545107",
-        "execution": "github"
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-retry-exhausted",
-        "reason": "review-retry-exhausted",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1796228356336,
-        "entry": 1,
-        "requestId": "review:1649:1:65daf0e2d4966b705380e86bbc2b4f269ec4d89e:310f6edd2f25118411fdd6af0eea444f3f62ba98",
-        "eventId": "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:7:return:return:1649",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
+      "mergedSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
+      "mergedAt": 1796230290342,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1649:2:b8fe9c3b9373eac2990c29d55ebdd9632c34e947:310f6edd2f25118411fdd6af0eea444f3f62ba98",
-      "reviewMaterial": {
-        "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-        "expectedBase": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
-        "patchId": "b8fe9c3b9373eac2990c29d55ebdd9632c34e947"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "review": {
-        "version": 1,
-        "issue": 1649,
-        "requestId": "review:1649:2:b8fe9c3b9373eac2990c29d55ebdd9632c34e947:310f6edd2f25118411fdd6af0eea444f3f62ba98",
-        "kind": "code",
-        "base": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
-        "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-        "patchId": "b8fe9c3b9373eac2990c29d55ebdd9632c34e947",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1649,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1649",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- Применён точный накопительный патч из принятого снимка. Три высоты пространства прошли строгую валидацию и экспорт. Новый клиент передаёт writer v2, когда сервер объявляет поддержку. Клиент v1 по-прежнему управляет прежними высотами, а новые значения сохраняются при его обычной записи.\n- Браузерные проверки подтвердили порядок скрытия кнопок, совместное значение в тулбаре и общих настройках, откат отказанной записи, Lovelace с фиксированным видом и kiosk. В обоих переходах наблюдали реальный DOM и видимый кадр. Обводки присутствовали с первого видимого 3D-кадра.\n- В физическом пиксельном тесте на сетке 1 см перепад на каждом из двух краёв проёма составил 0 в принятой метрике. Отдельно прошли открытая, полуоткрытая и закрытая дверь, перекрытие перемычкой, LED с лицевой и обратной стороны, солнечный свет через стекло. При 800% зуме на Intel Arc отклонение диагонали тени 0,113 px (DPR 1) и 0,110 px (DPR 2), допуск 0,5 px.\n- Сравнение dev 310f6edd2f с кандидатом 7feb262690 через одинаковый нативный Chromium и одинаковую последовательность камер. Две серии по 36 кадров, чередование исходной и новой сборок. Intel Arc / D3D11, медиана синхронного кадра с чтением canvas: 8,90 → 8,45 мс с одной лампой и 8,95 → 8,35 мс с четырьмя. Это измерение кадра, а не наблюдение частоты показа экрана. На программном SwiftShader медианы выросли 135,75 → 205,00 мс и 597,60 → 704,95 мс. Память двух масок выросла 96 КиБ → 1,5 МиБ и 384 КиБ → 6 МиБ. Камера не перестраивает атлас. Другого физического GPU в этом замере не было.\n- Состав затронутых тестов включает актуализацию номера фазы компактной шапки и восьми ранее отсутствовавших data-hp записей, двух инструментов и типа диалога моделей. Отсутствие этих записей отдельно воспроизведено на исходном dev 310f6edd2f.\n\n\n[Первый расширенный S6](https://github.com/Matysh/houseplan-card/actions/runs/46910374754) прошёл 87/90 шагов. Три смоука ссылались на прежнюю нумерацию компактной шапки и четыре секции настройки пространства. Актуализированы ожидания существующих тестов и golden-харнесса. Все три сценария и проверка выравнивания редактора прошли локальный повтор. Код продукта между двумя кандидатами не менялся.\n\n\n[Первое код-ревью](https://github.com/Matysh/houseplan-card/actions/runs/46923823680) обнаружило скачок навигации по пространствам во время анимации. Порог компактного списка теперь общий для измерения, подготовки редакторов и перехода. Добавлен браузерный тест: на ширине, где кнопка 3D скрыта, при возврате из редактора Плана должны остаться три вкладки. На прежнем коде наблюдался список во всех 13 кадрах активного возврата. После исправления во всех 13 кадрах видны те же три вкладки. Расширенный S6 до этой правки прошёл 103 из 103 шагов."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Единственный блокер прошлого раунда устранён, причём системно, а не только в одной строке. Раньше порог компактной навигации пространств был размазан по четырём местам, и `ModeTransitionPresentation.prepare` использовал устаревший `>= 3`. Теперь порог задаётся константой `PANEL_HEADER_COMPACT_SPACES_PHASE = 4` в `panel-header-flow.ts`. Её используют `measurePanelHeader`, `measure()` в `houseplan-card.ts`, `prepare` в presenter-е перехода и предзагрузка select в `prepareModeLayouts`. Устаревших сравнений номеров фаз в `src` не осталось. Новый браузерный сценарий проверяет все кадры возврата из редактора на ширине фазы 3. S6 на текущем материале 2718b1c4 прошёл. Других существенных проблем в остальном объёме, разобранном в прошлом раунде, нет: после ревью в продукт добавлен только этот коммит. Работу можно принимать.",
-          "understanding": "Задача переносит прототип UI Lab в продукт:\n- раздел «Настройки 3D» с тремя высотами проёмов по умолчанию на уровне пространства (сервер с writer v2, клиент, геометрия, подсказки);\n- кнопку 3D в тулбаре, общую с глобальной настройкой и с оптимистичной записью и откатом;\n- плавную смену 2D↔3D через общий presenter переходов;\n- подготовку обводок до первого 3D-кадра;\n- снятие нулевой перемычки над окном;\n- переработку масок света и фильтра теней.\n\nВ прошлом раунде (материал e465ffbd) весь объём был разобран по исходникам. Найден один дефект: после вставки новой фазы шапки 3 (кнопка 3D скрыта, вкладки ещё обычные) presenter перехода ставил `compactSpaces` по старому порогу `>= 3`. Из-за этого на ширинах фазы 3 вкладки во время анимации подменялись компактным списком.\n\nВ этом раунде между e465ffbd и 2718b1c4 есть один коммит: «Keep ordinary space tabs through premeasured mode transitions». Что в нём сделано:\n- введена экспортируемая константа `PANEL_HEADER_COMPACT_SPACES_PHASE`;\n- константа применена в `measurePanelHeader` (перебор кандидатов и итоговый выбор), в `houseplan-card.ts:6528`, в `mode-transition-presentation.ts:457` и в `houseplan-editor-runtime.ts:993`;\n- в `smoke_panel_header_overflow` добавлен покадровый сценарий: на ширине фазы 3 раскладки готовятся заранее, выполняется вход в редактор Плана и возврат, на каждом кадре фиксируются вкладки и select.\n\nПроверены поиском и чтением: все вхождения константы, отсутствие остаточных `phase >= 3` / `phase>=` в `src`, логика `measure()` и `prepareModeLayouts`, новый смоук.",
-          "analysis": [
-            {
-              "topic": "Исправление прежнего блокера: порог компактной навигации",
-              "assessment": "Устранено полностью. Вместо точечной замены на `>= 4` порог стал единым источником истины. Это закрывает и сам дефект, и его причину: при следующей перенумерации фаз потребитель уже не отстанет от измерения. Порог предзагрузки `hp-settings-select` теперь тоже согласован, поэтому лишний динамический импорт на фазе 3 не выполняется. Сравнения `=== 6` (фаза только меню действий) остались литералами. Они относятся к другому понятию и согласованы между `measure()`, `_headerActionsRequest` и стилями, так что это не дефект.",
-              "evidence": "src/panel-header-flow.ts:5, 200, 212; src/houseplan-card.ts:6528; src/mode-transition-presentation.ts:14, 457; src/houseplan-editor-runtime.ts:12, 993. Поиск `phase >= 3` и `phase>=` по head ничего не находит."
-            },
-            {
-              "topic": "Регрессионная проверка исправления",
-              "assessment": "Тест проверяет результат, а не исходник. Он берёт реальную ширину, на которой `measure()` выбрал фазу 3, вызывает `prepareModeLayouts()` и убеждается, что раскладка для view действительно имеет фазу 3. Затем выполняется реальный вход в Plan и выход из него. На каждом rAF-кадре фиксируется отсутствие видимого `space-select` и неизменный набор видимых `space-tab`. Отдельная проверка `phase3ReturnActuallyAnimated` не даёт тесту пройти вхолостую, если анимации не было. По словам автора, на прежнем коде список появлялся во всех 13 кадрах возврата. Сам я этого не воспроизводил, но схема теста позволяет поймать именно этот дефект.",
-              "evidence": "demo/smoke_panel_header_overflow.mjs: блок после `wideEditor…restoresViewCamera` (`phase3ViewLayoutPrepared`, `phase3ReturnActuallyAnimated`, `phase3KeepsVisibleTabsDuringModeTransition`). Квиток S6 46925545107 со статусом passed на материале 2718b1c4."
-            },
-            {
-              "topic": "Остальной объём задачи",
-              "assessment": "Вне шапки после прошлого ревью продуктовый код не менялся, поэтому прежние выводы остаются в силе. Хранение и совместимость высот по умолчанию (writer v1/v2, строгая валидация, экспорт), их применение в `isoSourceOpenings` и в структурных ключах кэша, кнопка 3D с ограничениями прав, kiosk и явного `view`, переход через общий presenter с ожиданием `_isoFirstFrame`, синхронизация contact-геометрии до первого 3D-кадра, относительный допуск перемычки, адаптивные маски и 32-точечный дисковый фильтр — всё это разобрано в прошлом раунде, существенных проблем не найдено. Изменение параметра `duration` в `prepare` (360 мс для смены проекции) локально, и по умолчанию сохраняется `controlMotion.mode.duration`.",
-              "evidence": "git_log: после e465ffbd есть только коммит 2718b1c4. Diff `src/mode-transition-presentation.ts` отличается от прошлого раунда только строками 14 и 457."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Необязательные пожелания прошлого раунда остаются в силе. Выгода у каждого своя, блокером ни одно не является. (1) Брать фолбэки 86.8/128.8/53.2 в `iso-openings.ts` из `OPENING_HEIGHT_DEFAULTS[...].fallback`, чтобы значения не расходились. (2) Осознанно решить, нужна ли кнопка 3D в редакторах, где проекция всегда 2D. (3) Добавить в смоук перехода из тулбара проверку неизменности физического масштаба и центра камеры (AC5).",
-            "По аналогии с новой константой можно вынести номер фазы «только меню действий» (сейчас литерал `6` в `houseplan-card.ts` и смоуках) в именованную константу рядом с `PANEL_HEADER_COMPACT_SPACES_PHASE`. Тогда следующая вставка фазы не потребует массовой правки строк в тестах и golden-харнессе, как в этой задаче. Цена — небольшая правка импортов. Делать это не обязательно."
-          ],
-          "boundaries": "Сборку, тесты, смоуки и Validate я не запускал. В этом раунде я прочитал по исходникам head единственный новый коммит 2718b1c4: константу и все места её использования, `measure()`, `prepareModeLayouts`, presenter, новый блок смоука. Поиском проверил, что старых порогов в `src` не осталось. Из результатов S6 использован квиток 46925545107 (passed, материал 2718b1c4). Наблюдение о 13 кадрах до и после исправления взято из контекста исполнителя, я его не воспроизводил. Выводы по остальному объёму перенесены из моего анализа прошлого раунда (материал e465ffbd), потому что продуктовый код вне шапки с тех пор не менялся. Ограничения прошлого раунда остаются: производительность на слабых и мобильных GPU не измерялась, корректность шейдеров оценена аналитически, пиксельные результаты взяты со слов автора."
-        },
-        "usage": {
-          "input_tokens": 14,
-          "cache_creation_input_tokens": 99291,
-          "cache_read_input_tokens": 529250,
-          "output_tokens": 5166,
-          "output_tokens_details": {
-            "thinking_tokens": 439
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 99291,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 867,
-              "cache_read_input_tokens": 92940,
-              "cache_creation_input_tokens": 10555,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 10555
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nЕдинственный блокер прошлого раунда устранён, причём системно, а не только в одной строке. Раньше порог компактной навигации пространств был размазан по четырём местам, и `ModeTransitionPresentation.prepare` использовал устаревший `>= 3`. Теперь порог задаётся константой `PANEL_HEADER_COMPACT_SPACES_PHASE = 4` в `panel-header-flow.ts`. Её используют `measurePanelHeader`, `measure()` в `houseplan-card.ts`, `prepare` в presenter-е перехода и предзагрузка select в `prepareModeLayouts`. Устаревших сравнений номеров фаз в `src` не осталось. Новый браузерный сценарий проверяет все кадры возврата из редактора на ширине фазы 3. S6 на текущем материале 2718b1c4 прошёл. Других существенных проблем в остальном объёме, разобранном в прошлом раунде, нет: после ревью в продукт добавлен только этот коммит. Работу можно принимать.\n\n## Понимание решения\n\nЗадача переносит прототип UI Lab в продукт:\n- раздел «Настройки 3D» с тремя высотами проёмов по умолчанию на уровне пространства (сервер с writer v2, клиент, геометрия, подсказки);\n- кнопку 3D в тулбаре, общую с глобальной настройкой и с оптимистичной записью и откатом;\n- плавную смену 2D↔3D через общий presenter переходов;\n- подготовку обводок до первого 3D-кадра;\n- снятие нулевой перемычки над окном;\n- переработку масок света и фильтра теней.\n\nВ прошлом раунде (материал e465ffbd) весь объём был разобран по исходникам. Найден один дефект: после вставки новой фазы шапки 3 (кнопка 3D скрыта, вкладки ещё обычные) presenter перехода ставил `compactSpaces` по старому порогу `>= 3`. Из-за этого на ширинах фазы 3 вкладки во время анимации подменялись компактным списком.\n\nВ этом раунде между e465ffbd и 2718b1c4 есть один коммит: «Keep ordinary space tabs through premeasured mode transitions». Что в нём сделано:\n- введена экспортируемая константа `PANEL_HEADER_COMPACT_SPACES_PHASE`;\n- константа применена в `measurePanelHeader` (перебор кандидатов и итоговый выбор), в `houseplan-card.ts:6528`, в `mode-transition-presentation.ts:457` и в `houseplan-editor-runtime.ts:993`;\n- в `smoke_panel_header_overflow` добавлен покадровый сценарий: на ширине фазы 3 раскладки готовятся заранее, выполняется вход в редактор Плана и возврат, на каждом кадре фиксируются вкладки и select.\n\nПроверены поиском и чтением: все вхождения константы, отсутствие остаточных `phase >= 3` / `phase>=` в `src`, логика `measure()` и `prepareModeLayouts`, новый смоук.\n\n## Разбор решения\n\n### Исправление прежнего блокера: порог компактной навигации\n\nУстранено полностью. Вместо точечной замены на `>= 4` порог стал единым источником истины. Это закрывает и сам дефект, и его причину: при следующей перенумерации фаз потребитель уже не отстанет от измерения. Порог предзагрузки `hp-settings-select` теперь тоже согласован, поэтому лишний динамический импорт на фазе 3 не выполняется. Сравнения `=== 6` (фаза только меню действий) остались литералами. Они относятся к другому понятию и согласованы между `measure()`, `_headerActionsRequest` и стилями, так что это не дефект.\n\nОснование: src/panel-header-flow.ts:5, 200, 212; src/houseplan-card.ts:6528; src/mode-transition-presentation.ts:14, 457; src/houseplan-editor-runtime.ts:12, 993. Поиск `phase >= 3` и `phase>=` по head ничего не находит.\n\n### Регрессионная проверка исправления\n\nТест проверяет результат, а не исходник. Он берёт реальную ширину, на которой `measure()` выбрал фазу 3, вызывает `prepareModeLayouts()` и убеждается, что раскладка для view действительно имеет фазу 3. Затем выполняется реальный вход в Plan и выход из него. На каждом rAF-кадре фиксируется отсутствие видимого `space-select` и неизменный набор видимых `space-tab`. Отдельная проверка `phase3ReturnActuallyAnimated` не даёт тесту пройти вхолостую, если анимации не было. По словам автора, на прежнем коде список появлялся во всех 13 кадрах возврата. Сам я этого не воспроизводил, но схема теста позволяет поймать именно этот дефект.\n\nОснование: demo/smoke_panel_header_overflow.mjs: блок после `wideEditor…restoresViewCamera` (`phase3ViewLayoutPrepared`, `phase3ReturnActuallyAnimated`, `phase3KeepsVisibleTabsDuringModeTransition`). Квиток S6 46925545107 со статусом passed на материале 2718b1c4.\n\n### Остальной объём задачи\n\nВне шапки после прошлого ревью продуктовый код не менялся, поэтому прежние выводы остаются в силе. Хранение и совместимость высот по умолчанию (writer v1/v2, строгая валидация, экспорт), их применение в `isoSourceOpenings` и в структурных ключах кэша, кнопка 3D с ограничениями прав, kiosk и явного `view`, переход через общий presenter с ожиданием `_isoFirstFrame`, синхронизация contact-геометрии до первого 3D-кадра, относительный допуск перемычки, адаптивные маски и 32-точечный дисковый фильтр — всё это разобрано в прошлом раунде, существенных проблем не найдено. Изменение параметра `duration` в `prepare` (360 мс для смены проекции) локально, и по умолчанию сохраняется `controlMotion.mode.duration`.\n\nОснование: git_log: после e465ffbd есть только коммит 2718b1c4. Diff `src/mode-transition-presentation.ts` отличается от прошлого раунда только строками 14 и 457.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Необязательные пожелания прошлого раунда остаются в силе. Выгода у каждого своя, блокером ни одно не является. (1) Брать фолбэки 86.8/128.8/53.2 в `iso-openings.ts` из `OPENING_HEIGHT_DEFAULTS[...].fallback`, чтобы значения не расходились. (2) Осознанно решить, нужна ли кнопка 3D в редакторах, где проекция всегда 2D. (3) Добавить в смоук перехода из тулбара проверку неизменности физического масштаба и центра камеры (AC5).\n- По аналогии с новой константой можно вынести номер фазы «только меню действий» (сейчас литерал `6` в `houseplan-card.ts` и смоуках) в именованную константу рядом с `PANEL_HEADER_COMPACT_SPACES_PHASE`. Тогда следующая вставка фазы не потребует массовой правки строк в тестах и golden-харнессе, как в этой задаче. Цена — небольшая правка импортов. Делать это не обязательно.\n\n## Границы анализа\n\nСборку, тесты, смоуки и Validate я не запускал. В этом раунде я прочитал по исходникам head единственный новый коммит 2718b1c4: константу и все места её использования, `measure()`, `prepareModeLayouts`, presenter, новый блок смоука. Поиском проверил, что старых порогов в `src` не осталось. Из результатов S6 использован квиток 46925545107 (passed, материал 2718b1c4). Наблюдение о 13 кадрах до и после исправления взято из контекста исполнителя, я его не воспроизводил. Выводы по остальному объёму перенесены из моего анализа прошлого раунда (материал e465ffbd), потому что продуктовый код вне шапки с тех пор не менялся. Ограничения прошлого раунда остаются: производительность на слабых и мобильных GPU не измерялась, корректность шейдеров оценена аналитически, пиксельные результаты взяты со слов автора.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 310f6edd2f25118411fdd6af0eea444f3f62ba98 → 2718b1c4a591d9310e1342742ed60c2b368a09c0\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1649, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- Применён точный накопительный патч из принятого снимка. Три высоты пространства прошли строгую валидацию и экспорт. Новый клиент передаёт writer v2, когда сервер объявляет поддержку. Клиент v1 по-прежнему управляет прежними высотами, а новые значения сохраняются при его обычной записи.\n- Браузерные проверки подтвердили порядок скрытия кнопок, совместное значение в тулбаре и общих настройках, откат отказанной записи, Lovelace с фиксированным видом и kiosk. В обоих переходах наблюдали реальный DOM и видимый кадр. Обводки присутствовали с первого видимого 3D-кадра.\n- В физическом пиксельном тесте на сетке 1 см перепад на каждом из двух краёв проёма составил 0 в принятой метрике. Отдельно прошли открытая, полуоткрытая и закрытая дверь, перекрытие перемычкой, LED с лицевой и обратной стороны, солнечный свет через стекло. При 800% зуме на Intel Arc отклонение диагонали тени 0,113 px (DPR 1) и 0,110 px (DPR 2), допуск 0,5 px.\n- Сравнение dev 310f6edd2f с кандидатом 7feb262690 через одинаковый нативный Chromium и одинаковую последовательность камер. Две серии по 36 кадров, чередование исходной и новой сборок. Intel Arc / D3D11, медиана синхронного кадра с чтением canvas: 8,90 → 8,45 мс с одной лампой и 8,95 → 8,35 мс с четырьмя. Это измерение кадра, а не наблюдение частоты показа экрана. На программном SwiftShader медианы выросли 135,75 → 205,00 мс и 597,60 → 704,95 мс. Память двух масок выросла 96 КиБ → 1,5 МиБ и 384 КиБ → 6 МиБ. Камера не перестраивает атлас. Другого физического GPU в этом замере не было.\n- Состав затронутых тестов включает актуализацию номера фазы компактной шапки и восьми ранее отсутствовавших data-hp записей, двух инструментов и типа диалога моделей. Отсутствие этих записей отдельно воспроизведено на исходном dev 310f6edd2f.\n\n\n[Первый расширенный S6](https://github.com/Matysh/houseplan-card/actions/runs/46910374754) прошёл 87/90 шагов. Три смоука ссылались на прежнюю нумерацию компактной шапки и четыре секции настройки пространства. Актуализированы ожидания существующих тестов и golden-харнесса. Все три сценария и проверка выравнивания редактора прошли локальный повтор. Код продукта между двумя кандидатами не менялся.\n\n\n[Первое код-ревью](https://github.com/Matysh/houseplan-card/actions/runs/46923823680) обнаружило скачок навигации по пространствам во время анимации. Порог компактного списка теперь общий для измерения, подготовки редакторов и перехода. Добавлен браузерный тест: на ширине, где кнопка 3D скрыта, при возврате из редактора Плана должны остаться три вкладки. На прежнем коде наблюдался список во всех 13 кадрах активного возврата. После исправления во всех 13 кадрах видны те же три вкладки. Расширенный S6 до этой правки прошёл 103 из 103 шагов.\n```\n\n</details>\n",
-        "createdAt": "2026-12-02T16:51:12.518Z",
-        "artifactId": 15633136410,
-        "runId": 46928811305,
-        "runAttempt": 1,
-        "completedAt": "2026-12-02T16:48:29Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46928811305",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "310f6edd2f25118411fdd6af0eea444f3f62ba98"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7774,52 +7599,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1649,
-    "worker": "finish",
-    "token": "836:finish:ab948be9-386a-48d7-8969-e7931289d79e:finish:1:admit",
-    "fence": 836,
-    "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-    "expectedBase": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796230055387,
-    "expiresAt": 1796233883039,
-    "patchId": "b8fe9c3b9373eac2990c29d55ebdd9632c34e947",
-    "reviewRequest": "review:1649:2:b8fe9c3b9373eac2990c29d55ebdd9632c34e947:310f6edd2f25118411fdd6af0eea444f3f62ba98"
-  },
+  "active": null,
   "events": {
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:2:synchronized": {
-      "digest": "a53fd6a42444e9d917e2da822c68e4bb6dce0a5cf58303b6a13d6d9ed490b834",
-      "issue": 1649
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:3:s6-label": {
-      "digest": "b9e2cfe9190f79e2ae6722bee4fe0290ff36d115b72c74437992648413b5a20e",
-      "issue": 1649
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:4:review-requested": {
-      "digest": "a7025b591fb6de22596ba0fe416560b2ec17ae5a1be5d517567deb5b9ddbe127",
-      "issue": 1649
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:5:review-retry": {
-      "digest": "646c4afc956aec70d64f4ddafbc0d8b9cbdc083eb9e609e3ee6f2c902e109d76",
-      "issue": 1649
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:7:return": {
-      "digest": "ce9a9a1969ae8f71ac4dec497ca211b887f0974bd6220787ef2a42a922881ba0",
-      "issue": 1649
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:7:return-label": {
-      "digest": "6a6503418c8d104638baea0919867770f633ae0b22ba84ac14aaeb0ee632d948",
-      "issue": 1649
-    },
-    "github:46924447658:1:completions:report:f67f456dda9b179c1d649137c50dd5c2378efd0b0fce028acb53a991712544f1": {
-      "digest": "b21fc9bb7ed06770e440d368614df47a687caa3ced825d04eed84eaca9baf1d4",
-      "issue": 1649
-    },
-    "github:46924447658:1:completions:notice:3abc9da057dba85c7b75271f94fee36f7a8fc44fb63f1f7d561273baa986838c": {
-      "digest": "f6cc03d3e6d5466edd5d2d5820642bc4fa8682bcccf364bdf856defc7a50a18b",
-      "issue": 1649
-    },
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
       "digest": "9525ec8b9d9fa1b343675219ddb65930c1ad72a30b0767bc2bf8c087a046b1f8",
       "issue": 1650
@@ -7827,26 +7608,6 @@
     "github:46927848232:1:label:spec-retry": {
       "digest": "5a61d60f431decd6af5c8a67b6f50a9b7108f550c1d756792fa2db2750f3b6a4",
       "issue": 1650
-    },
-    "finish:ab948be9-386a-48d7-8969-e7931289d79e:finish:2:synchronized": {
-      "digest": "b798d7010a24129bfe02a83dfeb5c15e61443df13a61508032eaf125449b4cb3",
-      "issue": 1649
-    },
-    "finish:ab948be9-386a-48d7-8969-e7931289d79e:finish:3:s6-label": {
-      "digest": "7f62d91cae16482f71274e104387166d452bf2c986911420f3c82c9a22ba9f1b",
-      "issue": 1649
-    },
-    "finish:ab948be9-386a-48d7-8969-e7931289d79e:finish:4:review-requested": {
-      "digest": "22d9de6b983fde453423254048527b326045bc49414d7f534bf36d74acc4cedb",
-      "issue": 1649
-    },
-    "finish:ab948be9-386a-48d7-8969-e7931289d79e:finish:6:review-presentation": {
-      "digest": "30d08b60fe761f4baf1a57f7f520975e714180320a879160017608f6e6e9590a",
-      "issue": 1649
-    },
-    "finish:ab948be9-386a-48d7-8969-e7931289d79e:finish:6:review-complete": {
-      "digest": "2f389c7e23c01965d6e5065065ea699ce25c516e7395980f726d72fbffb55bbf",
-      "issue": 1649
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -7874,91 +7635,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676": {
-      "digest": "2ea9eaee5cd3a62255fbed6b9f9ac041c5363c779151dfc03c4b16c229bc3de8",
-      "issue": 1649,
-      "message": {
-        "kind": "queued",
-        "issue": 1649,
-        "at": 1796228061898,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e465ffbdf0d42b679cbc2c6849ed2f8522046bc5",
-        "delivered": true
-      }
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:1:admit": {
-      "digest": "396bc0d853cb567006404d8883cfe6c19b663eb28fc1a6514e258ddb5b453cbb",
-      "issue": 1649,
-      "message": {
-        "kind": "admitted",
-        "issue": 1649,
-        "at": 1796228066274,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e465ffbdf0d42b679cbc2c6849ed2f8522046bc5",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:3:s6-complete": {
-      "digest": "fb1b4aba0ba3289e0b19ab107b89dff355ed8e2ee7c778248ae4e26cfe6198e2",
-      "issue": 1649,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1649,
-        "at": 1796228080003,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e465ffbdf0d42b679cbc2c6849ed2f8522046bc5",
-        "phase": "review",
-        "evidence": {
-          "id": "20261202T160053494-2b95e914",
-          "requestId": "s6:1649:8e6b513d25db95e99f8aec216e16cd1c",
-          "runId": 46917858236,
-          "materialSha": "e465ffbdf0d42b679cbc2c6849ed2f8522046bc5",
-          "status": "passed",
-          "finishedAt": "2026-12-02T16:13:31.560Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46917858236",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- Применён точный накопительный патч из принятого снимка. Три высоты пространства прошли строгую валидацию и экспорт. Новый клиент передаёт writer v2, когда сервер объявляет поддержку. Клиент v1 по-прежнему управляет прежними высотами, а новые значения сохраняются при его обычной записи.\n- Браузерные проверки подтвердили порядок скрытия кнопок, совместное значение в тулбаре и общих настройках, откат отказанной записи, Lovelace с фиксированным видом и kiosk. В обоих переходах наблюдали реальный DOM и видимый кадр. Обводки присутствовали с первого видимого 3D-кадра.\n- В физическом пиксельном тесте на сетке 1 см перепад на каждом из двух краёв проёма составил 0 в принятой метрике. Отдельно прошли открытая, полуоткрытая и закрытая дверь, перекрытие перемычкой, LED с лицевой и обратной стороны, солнечный свет через стекло. При 800% зуме на Intel Arc отклонение диагонали тени 0,113 px (DPR 1) и 0,110 px (DPR 2), допуск 0,5 px.\n- Сравнение dev 310f6edd2f с кандидатом 7feb262690 через одинаковый нативный Chromium и одинаковую последовательность камер. Две серии по 36 кадров, чередование исходной и новой сборок. Intel Arc / D3D11, медиана синхронного кадра с чтением canvas: 8,90 → 8,45 мс с одной лампой и 8,95 → 8,35 мс с четырьмя. Это измерение кадра, а не наблюдение частоты показа экрана. На программном SwiftShader медианы выросли 135,75 → 205,00 мс и 597,60 → 704,95 мс. Память двух масок выросла 96 КиБ → 1,5 МиБ и 384 КиБ → 6 МиБ. Камера не перестраивает атлас. Другого физического GPU в этом замере не было.\n- Состав затронутых тестов включает актуализацию номера фазы компактной шапки и восьми ранее отсутствовавших data-hp записей, двух инструментов и типа диалога моделей. Отсутствие этих записей отдельно воспроизведено на исходном dev 310f6edd2f.\n\n\n[Первый расширенный S6](https://github.com/Matysh/houseplan-card/actions/runs/46910374754) прошёл 87/90 шагов. Три смоука ссылались на прежнюю нумерацию компактной шапки и четыре секции настройки пространства. Актуализированы ожидания существующих тестов и golden-харнесса. Все три сценария и проверка выравнивания редактора прошли локальный повтор. Код продукта между двумя кандидатами не менялся.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:7:return:return:1649": {
-      "digest": "ce9a9a1969ae8f71ac4dec497ca211b887f0974bd6220787ef2a42a922881ba0",
-      "issue": 1649,
-      "message": {
-        "kind": "return",
-        "issue": 1649,
-        "at": 1796228356336,
-        "entry": 1,
-        "notice": {
-          "key": "1:review-retry-exhausted",
-          "reason": "review-retry-exhausted",
-          "status": "pending",
-          "fromStatus": "S7-code-review",
-          "at": 1796228356336,
-          "entry": 1,
-          "requestId": "review:1649:1:65daf0e2d4966b705380e86bbc2b4f269ec4d89e:310f6edd2f25118411fdd6af0eea444f3f62ba98",
-          "eventId": "finish:f224908a-39ec-4d37-a574-7960ba0a3676:finish:7:return:return:1649",
-          "transitionConfirmed": true
-        },
-        "fromStatus": "S7-code-review",
-        "toStatus": "S6-in-progress",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
