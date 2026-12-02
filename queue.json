@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32142,
+  "revision": 32143,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -7553,7 +7553,8 @@
       "presentation": {
         "round": 3,
         "occurredAt": "2026-12-02T17:28:19.639Z"
-      }
+      },
+      "runId": 46933446418
     }
   },
   "waiting": [],
@@ -7617,6 +7618,10 @@
     },
     "owner-chat:1650:spec-review:round3:spec-request": {
       "digest": "f40f9f624692a4556233a798ce67bdf48d53750f493f685baccb12b52eeb958d",
+      "issue": 1650
+    },
+    "owner-chat:1650:recover-existing-run-46933446418:label:spec-presentation": {
+      "digest": "867b4aff30ad9014b912c8d1923c1476861bb526d2027c48572304f139bd2fbd",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
