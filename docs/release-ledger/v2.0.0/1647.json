@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1647,
+  "baseStable": "v2.0.0",
+  "category": "line-fix",
+  "rationale": "Corrects two regressions introduced by the editor and floor transition changes in #1644, after v2.0.0.",
+  "summary": {
+    "ru": "Вернуть ручки изменения размера и поворота текстовых надписей и сохранять ожидание полного кадра при переходе на этаж с лестницей.",
+    "en": "Restore the resize and rotation handles on text decorations and wait for a complete 3D frame when switching to a floor with stairs."
+  }
+}

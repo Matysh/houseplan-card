@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Restore the resize and rotation handles for text decorations and wait for the complete 3D frame when opening a floor with stairs. Update the browser checks and 37 approved visual references (#1647).
+
 ## v2.0.1-beta.3 — 2026-12-01
 
 - Keep the complete 3D plan visible during HA reconnect and restore discarded tabs as one complete scene (#1642).
