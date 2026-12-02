@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31885,
+  "revision": 31886,
   "nextTicket": 834,
   "nextFence": 834,
   "tasks": {
@@ -6782,7 +6782,7 @@
       "ownerDecision": null,
       "ticket": 833,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796190011245,
       "reviewEntry": 1,
       "patchId": "b00651e4383737b79a0909fac215bfb38710761f",
@@ -6838,7 +6838,17 @@
         "src/card-plan-3d.ts",
         "src/houseplan-card.ts",
         "test/card-plan-3d-model-reveal.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261202T053223655-71937da9",
+        "requestId": "s6:1647:c2158ca18369a790afe4e95266daa05c",
+        "runId": 46817668789,
+        "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
+        "status": "passed",
+        "finishedAt": "2026-12-02T05:39:48.242Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46817668789",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7634,9 +7644,9 @@
     "fence": 833,
     "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
     "expectedBase": "482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796190015536,
-    "expiresAt": 1796190321868,
+    "expiresAt": 1796193629053,
     "patchId": "b00651e4383737b79a0909fac215bfb38710761f"
   },
   "events": {
@@ -7698,6 +7708,35 @@
         "layer": "product",
         "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
         "phase": "sync"
+      }
+    },
+    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:3:s6-complete": {
+      "digest": "feeebcdb68091c63ca33e086f5df1d707700c429453370c40aedb7bc176bfc1c",
+      "issue": 1647,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1647,
+        "at": 1796190029053,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
+        "phase": "review",
+        "evidence": {
+          "id": "20261202T053223655-71937da9",
+          "requestId": "s6:1647:c2158ca18369a790afe4e95266daa05c",
+          "runId": 46817668789,
+          "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
+          "status": "passed",
+          "finishedAt": "2026-12-02T05:39:48.242Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46817668789",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "[Первый прогон S6](https://github.com/Matysh/houseplan-card/actions/runs/46815472405) прошёл 33 из 34 проверок. Смоук мобильного WebGL имитировал смену видимости вкладки через 230 мс после возврата на этаж. При замедлении Chromium в 3 раза к этому моменту canvas уже присутствовал, а актуальный кадр ещё не был предъявлен. Для самостоятельных проверок переключения этажа и восстановления вкладки тест теперь ждёт готовности этажа и текущего WebGL-кадра. Обе проверки прошли локально в обычном Chromium и с трёхкратным замедлением CPU. Поведение продукта и эталоны не менялись при этой правке теста.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
