@@ -1,0 +1,839 @@
+diff --git a/src/editors/properties/catalog.ts b/src/editors/properties/catalog.ts
+index 54886231ce70f538ae810129f6d59b6b68892d49..f8633544a4bedbf00cd5a10515355b576a6c192c 100644
+--- a/src/editors/properties/catalog.ts
++++ b/src/editors/properties/catalog.ts
+@@ -19,7 +19,7 @@ import { openingHeightDefault, openingVerticalFields } from '../../opening-dialo
+ import { isoDisplayWallHeight } from '../../iso-projection';
+ 
+ export interface PropertiesSpace extends PropertiesBackdrop {
+-  id: string; title: string; plan_url?: string;
++  id: string; title: string; plan_url?: string; settings?: Record<string, unknown>;
+   rooms?: RoomCfg[];
+   partitions?: PartitionCfg[]; wall_segments?: WallSegmentEntry[]; wall_columns?: WallColumnCfg[];
+   openings?: OpeningCfg[]; decor?: DecorShape[]; stairs?: Stair[]; led_strips?: LedStripModel[];
+@@ -166,7 +166,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+           const vertical: PropertiesField = {
+             key:field,label:field === 'height_cm' ? 'vertical_height' : 'sill_height',
+             value:opening[field] ?? null,unit:'cm',min:field === 'height_cm' ? 1 : 0,max:600,
+-            placeholder:openingHeightDefault(opening.type,field),wide:field === 'sill_height_cm',
++            placeholder:openingHeightDefault(opening.type,field,space.settings),wide:field === 'sill_height_cm',
+           };
+           if (field === 'height_cm') geometry[1] = vertical;
+           else geometry.push(vertical);
+diff --git a/src/editors/space-dialog-draft.ts b/src/editors/space-dialog-draft.ts
+index 1c2c5167f206b7ccfecf016d8a784a812866d485..916cbedd4c72983556d06129ae7264e1d2727262 100644
+--- a/src/editors/space-dialog-draft.ts
++++ b/src/editors/space-dialog-draft.ts
+@@ -9,6 +9,7 @@ import { northDegOf } from '../sun';
+ import { signalVisibilityModeOf, writeSpaceSignalVisibility, type SignalSpaceSettings } from '../signal-visibility';
+ import { zeroWallStyleOf } from '../zero-walls';
+ import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL, spaceDraftAppearanceOf } from '../room-appearance';
++import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
+ 
+ interface SavedSpace {
+   id: string; title: string; plan_url?: string | null; cell_cm?: number;
+@@ -45,6 +46,8 @@ export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalM
+     nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d,
+     openingAccent3d: disp.openingAccent3d,
+     wallSectionHeight: typeof sp.settings?.wall_section_height_cm === 'number' ? sp.settings.wall_section_height_cm : undefined,
++    ...Object.fromEntries(Object.entries(OPENING_HEIGHT_DEFAULTS).map(([key, spec]) =>
++      [key, typeof sp.settings?.[spec.setting] === 'number' ? sp.settings[spec.setting] : undefined])),
+     fillMode: disp.fill === 'none' ? 'custom' : disp.fill,
+     customFill: disp.fill === 'none' ? { ...(storedCustom || DEFAULT_CUSTOM_FILL), a: 0 } : storedCustom,
+     glowEnabled: disp.glow, bgColor: disp.bgColor,
+@@ -85,6 +88,11 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
+   };
+   if (d.wallSectionHeight !== undefined) settings.wall_section_height_cm = d.wallSectionHeight;
+   else delete settings.wall_section_height_cm;
++  for (const [key, spec] of Object.entries(OPENING_HEIGHT_DEFAULTS)) {
++    const value = d[key as OpeningHeightDefaultKey];
++    if (value !== undefined) settings[spec.setting] = value;
++    else delete settings[spec.setting];
++  }
+   if (d.transparentWalls3d) settings.transparent_walls_3d = true;
+   else delete settings.transparent_walls_3d;
+   writeSpaceDeviceBatterySetting(settings, d.deviceBatteryMode);
+diff --git a/src/editors/space-form-state.ts b/src/editors/space-form-state.ts
+index fd4d1f19d61f90ae836a9845f0cd257c58163546..7f2a0f46126e8554a76f5e86b69e739d63049f38 100644
+--- a/src/editors/space-form-state.ts
++++ b/src/editors/space-form-state.ts
+@@ -14,6 +14,8 @@ import type { SpaceDialogState } from '../space-dialog';
+ import { strictNumber } from '../space-dialog';
+ import { GRID_CELL_CM_MAX, GRID_CELL_CM_MIN, gridCellFieldToCm } from '../grid-scale';
+ import { dialogDirty, forgetDialogBaseline, rememberDialogBaseline, stableKey } from './dialog-baseline';
++import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
++import { sceneHeightDraftInvalid } from './scene-height-input';
+ 
+ /**
+  * Ключи, которые не являются настройками: транзиентные поля пикера файлов,
+@@ -22,7 +24,7 @@ import { dialogDirty, forgetDialogBaseline, rememberDialogBaseline, stableKey }
+ const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
+   'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect', 'cellCmInput',
+   'tempMinInput', 'tempMaxInput', 'northDegInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
+-  'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy',
++  'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput',
+ ]);
+ 
+ /** Нормализованный отпечаток черновика: только настройки, ключи по алфавиту. */
+@@ -76,7 +78,7 @@ export interface SpaceDialogProblem {
+   field: string;
+   /** Ключ i18n сообщения. */
+   message: 'space.error_title' | 'space.error_plan' | 'space.error_scale'
+-    | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north' | 'space.error_wall_section_height';
++    | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north' | 'space.error_wall_section_height' | 'scene.height.error';
+ }
+ 
+ /**
+@@ -102,6 +104,10 @@ export function spaceDialogProblems(
+   if (d.wallSectionHeightInvalid) {
+     problems.push({ field: `${idPrefix}-wall-section-height`, message: 'space.error_wall_section_height' });
+   }
++  for (const [key, spec] of Object.entries(OPENING_HEIGHT_DEFAULTS)) {
++    if (sceneHeightDraftInvalid(d.openingDefaultsInput?.[key as OpeningHeightDefaultKey], imperial, [spec.min, 600]))
++      problems.push({ field: `${idPrefix}-${key}`, message: 'scene.height.error' });
++  }
+   if (d.fillMode === 'temp') {
+     const min = strictNumber(d.tempMinInput ?? String(d.tempMin));
+     const max = strictNumber(d.tempMaxInput ?? String(d.tempMax));
+diff --git a/src/editors/space-form.ts b/src/editors/space-form.ts
+index a0b7fb42147daad458675a0a2b79dfb791189c8a..41f1cf7942249589f6bc7608b8db78c2dafe42d9 100644
+--- a/src/editors/space-form.ts
++++ b/src/editors/space-form.ts
+@@ -30,7 +30,8 @@ import type { I18nKey } from '../i18n';
+ import type { SettingsI18nKey } from '../i18n/settings';
+ import type { HouseplanEditorHostPort } from '../houseplan-editor-runtime';
+ import { settingsCopy } from './settings-copy';
+-import { WALL_CUT_BOUNDS, sceneHeightInput, sceneHeightText } from './scene-height-input';
++import { WALL_CUT_BOUNDS, sceneHeightInput, sceneHeightText, sceneHeightDraftInvalid } from './scene-height-input';
++import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
+ import { globalSignalVisibleOf, type SignalVisibilityMode } from '../signal-visibility';
+ import { spaceDraftAppearanceOf } from '../room-appearance';
+ /* #592: границы шага сетки живут рядом с полем, которое их показывает; кламп
+@@ -153,6 +154,7 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
+   const sections = [
+     { id: 'basics', title: st('space.section_plan'), body: renderBasics(port, d, id, problemFor) },
+     { id: 'appearance', title: st('space.section_rooms'), body: renderAppearance(port, d, id, problemFor) },
++    { id: '3d', title: st('space.section_3d'), body: render3dSettings(port, d, id) },
+     { id: 'room-cards', title: st('space.section_metrics'), body: renderRoomCards(port, d, id) },
+     { id: 'sun', title: st('space.section_background'), body: renderSunAndLight(port, d, id, problemFor) },
+   ];
+@@ -354,6 +356,44 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
+       onChange:v => set(port,{...d,zeroWallStyle:v})})}),
+           color('border'),
+           color('wall-fill'),
++          field({label:t('space.fill_label'),help:port.help('space.fill_mode.help'),control:selectControl({
++      name:id('fill-mode'),value:d.fillMode === 'none' ? 'custom' : d.fillMode,ariaLabel:t('space.fill_label'),
++      options:SPACE_FILL_UI_MODES.filter(value => permitsRoomFill(planHostOf(host).capabilities,value) || value === d.fillMode)
++        .map(value => ({value,label:st(`space.fill_${value}`),disabled:!permitsRoomFill(planHostOf(host).capabilities,value)})),
++      onChange:v => set(port,{...d,fillMode:v})})}),
++          d.fillMode === 'custom' || d.fillMode === 'none' ? color('fill') : nothing,
++          planHostOf(host).capabilities.devices && d.fillMode === 'temp' ? html`<div class="hpf-field">
++      <span class="hpf-label hpf-labelrow">${st('space.temp_range')}${shelp('space.comfort.help')}</span>
++      <div class="hpf-temperature-range">${temperature('min')}${temperature('max')}</div>
++    </div>` : nothing,
++        ])});
++}
++
++function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:string) => string): TemplateResult {
++  const { host } = port, t = host._t.bind(host), { st, shelp } = settingsCopy(host);
++  const labels = {
++    doorHeightDefault: 'space.default_door_height',
++    windowSillDefault: 'space.default_window_sill',
++    windowHeightDefault: 'space.default_window_height',
++  } as const;
++  const defaults = (Object.keys(OPENING_HEIGHT_DEFAULTS) as OpeningHeightDefaultKey[]).map(key => {
++    const spec = OPENING_HEIGHT_DEFAULTS[key], input = d.openingDefaultsInput?.[key];
++    const bounds = [spec.min, 600] as const;
++    const invalid = sceneHeightDraftInvalid(input, host._imperial, bounds);
++    return field({ label:st(labels[key]), htmlFor:id(key), help:shelp('space.default_opening_height.help'),
++      error:invalid ? st('scene.height.error') : undefined,
++      control:unitInput({id:id(key), fieldId:key, value:input?.text ?? sceneHeightText(d[key], host._imperial),
++        unit:t(host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
++        min:Number(sceneHeightText(spec.min, host._imperial)), max:Number(sceneHeightText(600, host._imperial)),
++        placeholder:sceneHeightText(spec.fallback, host._imperial), step:'any', invalid,
++        preserveBadInput:input?.badInput,
++        onInput:(raw, element) => {
++          const parsed = sceneHeightInput(raw, host._imperial, bounds);
++          set(port,{...d, openingDefaultsInput:{...d.openingDefaultsInput,[key]:{text:raw,badInput:element.validity.badInput}},
++            ...(parsed.ok && !element.validity.badInput ? {[key]:parsed.value} : {})});
++        }})});
++  });
++  return formCard({id:'3d',title:st('space.section_3d'),body:spaceFormSections(port,[
+           host._haSceneHeightsApi === 1 ? field({label:st('space.wall_section_height'),
+             htmlFor:id('wall-section-height'),help:shelp('space.wall_section_height.help'),
+             error:d.wallSectionHeightInvalid ? st('space.error_wall_section_height') : undefined,
+@@ -380,17 +420,8 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
+                 .pickerLabels=${host._colorPickerLabels} .color=${d.openingAccent3d?.c || '#ffffff'} .opacity=${d.openingAccent3d?.a ?? 1}
+                 @hp-color-opacity-change=${(e:CustomEvent<{color:string;opacity:number}>)=>set(port,{...d,openingAccent3d:{c:e.detail.color,a:e.detail.opacity}})}
+               ></hp-color-opacity>`})}),
+-          field({label:t('space.fill_label'),help:port.help('space.fill_mode.help'),control:selectControl({
+-      name:id('fill-mode'),value:d.fillMode === 'none' ? 'custom' : d.fillMode,ariaLabel:t('space.fill_label'),
+-      options:SPACE_FILL_UI_MODES.filter(value => permitsRoomFill(planHostOf(host).capabilities,value) || value === d.fillMode)
+-        .map(value => ({value,label:st(`space.fill_${value}`),disabled:!permitsRoomFill(planHostOf(host).capabilities,value)})),
+-      onChange:v => set(port,{...d,fillMode:v})})}),
+-          d.fillMode === 'custom' || d.fillMode === 'none' ? color('fill') : nothing,
+-          planHostOf(host).capabilities.devices && d.fillMode === 'temp' ? html`<div class="hpf-field">
+-      <span class="hpf-label hpf-labelrow">${st('space.temp_range')}${shelp('space.comfort.help')}</span>
+-      <div class="hpf-temperature-range">${temperature('min')}${temperature('max')}</div>
+-    </div>` : nothing,
+-        ])});
++          ...(host._haSceneHeightsApi === 1 ? defaults : []),
++  ])});
+ }
+ 
+ function renderRoomCards(port: SpaceFormPort, d: SpaceDialogState, id: (n:string) => string): TemplateResult {
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index a0909297765ff8e34f73472c36687e31d9ed7109..7d76975781dea9096fe73e30b83638dcb7680d16 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -1316,7 +1316,7 @@ export class HouseplanCard extends LitElement {
+     const key = this._panelHeaderContentKey(head);
+     const current = () => request === this._headerActionsRequest && this.isConnected && !this._kiosk
+       && this._config === config && this._space === space && this._mode === mode
+-      && head.parentElement?.getAttribute('data-panel-flow') === '5'
++      && head.parentElement?.getAttribute('data-panel-flow') === '6'
+       && trigger.isConnected && this._panelHeaderContentKey(head) === key;
+     try {
+       const module = await (this._headerActionsLoad ??= import('./header-actions-menu').catch(error => {
+@@ -1927,8 +1927,8 @@ export class HouseplanCard extends LitElement {
+       set panelHeaderChoice(value) { card._panelHeaderChoice = value; },
+       get reducedMotion() { return card._reducedMotion; },
+       get renderProjection() { return card._renderProjection; },
+-      projectionPaintReady: () => card._renderProjection !== 'iso'
+-        || card._floorModelsReady() && card._spatial.hasCurrentPaint(),
++      projectionPaintReady: () => !card._isoFirstFrame.pending(card._desiredProjection, !!card._isoSceneRuntime)
++        && (card._renderProjection !== 'iso' || card._floorModelsReady() && card._spatial.hasCurrentPaint()),
+       get rotation() { return card._rotation; },
+       get spaceSelectLoad() { return card._spaceSelectLoad; },
+       get modeSceneRevision() { return card._modeSceneRevision; },
+@@ -4130,6 +4130,27 @@ export class HouseplanCard extends LitElement {
+     return validPlanView(view) ? view === 'iso' : volumetricViewOf(this._settings);
+   }
+ 
++  private _view3dWriting = false;
++  private async _toggle3dView(): Promise<void> {
++    const cfg = this._serverCfg;
++    if (!cfg || !this._canEdit || this._kiosk || this._view3dWriting || this._modeTransitionBusy) return;
++    const settings = { ...cfg.settings };
++    if (volumetricViewOf(settings)) delete settings.volumetric_view;
++    else settings.volumetric_view = true;
++    const next = { ...cfg, settings };
++    const attempt = this._adoption.beginOptimistic(cfg, next);
++    const showToast = this._captureToast();
++    this._view3dWriting = true;
++    this._serverCfg = next;
++    this._cfgEpoch++;
++    this.requestUpdate();
++    try { await this._writeConfig(attempt, showToast); }
++    catch (error) {
++      this._rollbackOptimistic(attempt);
++      showToast(this._t('toast.error', { err:this._errText(error) }), 'toast.error');
++    } finally { this._view3dWriting = false; this.requestUpdate(); }
++  }
++
+   private readonly _furnitureVolumeObserver = ((owner: HouseplanCard) => ({
+     get isConnected() { return owner.isConnected; },
+     requestUpdate() {
+@@ -4261,6 +4282,31 @@ export class HouseplanCard extends LitElement {
+       this._isoFallback.delete(`${this._space}|no-borders`); this._clearIsoInvalidFallback();
+     }
+     this._isoProjectionSnapshot = null;
++    // The setting can change from either the header or General settings. Keep
++    // the last complete scene while fading out, then let the shared handoff
++    // wait for the destination's first paint before fading back in.
++    if (this._mode === 'view' && from !== this._desiredProjection
++      && this._projectionShown === from && this._modeProjectionScene
++      && !this._reducedMotion && !document.hidden && !this._booting && this._loadOk
++      && !this._modeTransitionBusy && !this._floorSwitch && !this._floorPassive
++      && !this._floorPreparation?.pending && !this._spatial.recovering) {
++      this._cancelCameraTransition(false);
++      this._modeProjectionSource = from;
++      const visual = this._currentModeVisual('view');
++      if (visual) {
++        this._clearRoomFocus(true);
++        this._clearTransientHover(true);
++        this._cancelDevicePressFeedback();
++        this._modeProjectionCrossing = true;
++        this._modeTransitionPreparing = true;
++        this._modeTransitionVisual = visual;
++        this._modeTransitionTargetZoom = this._zoom;
++        this._modePresenter.prepare(++this._modeTransitionRequest, visual, 'view', 360);
++        return;
++      }
++      this._modeProjectionSource = null;
++      this._isoProjectionSnapshot = null;
++    }
+     this._convertProjectionView(from, this._effectiveProjection());
+   }
+ 
+@@ -6349,10 +6395,11 @@ export class HouseplanCard extends LitElement {
+     if (!this._modeProjectionSource) {
+       this._syncModeRoomHooks();
+       this._syncModeMarkerInput();
+-      // The keyed markers survive a projection change. Replace their retained
+-      // 3D glass/contact ink while the destination is hidden, before fade-in.
++      // Prepare contacts in both directions while the destination is hidden.
++      // The first native 3D submission needs raised outlines as well as faces;
++      // retaining the flat contact plane would add those outlines after fade-in.
+       // Ordinary mode motion still defers contact work to its terminal commit.
+-      if (this._modeProjectionCrossing && this._renderProjection === 'flat')
++      if (this._modeProjectionCrossing)
+         this._liveRt?.syncContacts();
+       this._syncFlatMarkerGeometry();
+       this._stairsView.updated();
+@@ -6459,7 +6506,7 @@ export class HouseplanCard extends LitElement {
+         if (!ownsHeader() || this._modeTransition.active) return;
+         const head = hdr.querySelector(':scope > .head') as HTMLElement | null;
+         let compact = this._compactSpaces;
+-        const wasCollapsed = this._panelHeaderChoice.phase === 5;
++        const wasCollapsed = this._panelHeaderChoice.phase === 6;
+         if (head && headerWidth > 0) {
+           const previous = this._panelHeaderChoice;
+           const active = (this.renderRoot as ShadowRoot).activeElement;
+@@ -6468,7 +6515,7 @@ export class HouseplanCard extends LitElement {
+             () => measurePanelHeader(hdr, head, available, this._panelHeaderSpaces, this._mode));
+           this._panelHeaderChoice = choice;
+           applyPanelHeaderChoice(hdr, choice);
+-          compact = choice.phase >= 3;
++          compact = choice.phase >= 4;
+           if (previous.phase !== choice.phase || previous.phone !== choice.phone || compact !== this._compactSpaces)
+             this._retainPanelHeaderFocus(head, active, ownsHeader);
+         }
+@@ -6477,7 +6524,7 @@ export class HouseplanCard extends LitElement {
+             if (ownsHeader()) { this.requestUpdate(); schedule(); }
+           }).catch(() => { this._spaceSelectLoad = null; });
+         }
+-        if (compact !== this._compactSpaces || wasCollapsed !== (this._panelHeaderChoice.phase === 5)) {
++        if (compact !== this._compactSpaces || wasCollapsed !== (this._panelHeaderChoice.phase === 6)) {
+           this._compactSpaces = compact; this.requestUpdate();
+           void this.updateComplete.then(() => {
+             if (ownsHeader()) schedule();
+@@ -13880,7 +13927,7 @@ export class HouseplanCard extends LitElement {
+             <ha-icon icon="mdi:dots-vertical"></ha-icon>
+           </button>
+           ${renderHeaderSpaceNavigation({
+-            spaces: navigationSpaces, current: this._space, mode: this._mode, compact: compactSpaces, collapsed: this._panelHeaderChoice.phase === 5,
++            spaces: navigationSpaces, current: this._space, mode: this._mode, compact: compactSpaces, collapsed: this._panelHeaderChoice.phase === 6,
+             labels: { spaces: this._t('nav.spaces'), configure: this._t('title.configure_space'), add: this._t('title.add_space') },
+             reorderable: this._canReorderTabs && navigationSpaces.length > 1 && this._mode !== 'view', drag: this._tabDrag,
+             pick: id => this._pickSpace(id), tabClick: id => this._tabClick(id),
+@@ -13918,6 +13965,12 @@ export class HouseplanCard extends LitElement {
+               data-hp-tooltip=${this._t('title.zoom_fit')} aria-label=${this._t('title.zoom_fit')}><ha-icon icon="mdi:fit-to-page-outline"></ha-icon></button>
+             <button class="btn zb hpf-icon-action" data-hp="zoom-in" @click=${() => this._stepZoom(1)} data-hp-tooltip=${this._t('title.zoom_in')} aria-label=${this._t('title.zoom_in')}><ha-icon icon="mdi:plus"></ha-icon></button>
+           </div>
++          ${!this._kiosk && this._canEdit ? html`<button
++            class="btn hpf-icon-action header-action view-3d-button ${volumetricViewOf(this._settings) ? 'on' : ''}"
++            data-hp="view-3d" aria-pressed=${String(volumetricViewOf(this._settings))}
++            aria-label=${this._t('gs.volumetric_view')} data-hp-tooltip=${this._t('gs.volumetric_view')}
++            ?disabled=${this._view3dWriting} @click=${() => this._toggle3dView()}>
++            <ha-icon icon="mdi:cube-outline"></ha-icon></button>` : nothing}
+           ${this._kiosk || !hasMarkers(this.planHost.capabilities) ? nothing : renderHiddenDevicesToggle((k) => this._t(k), this._showHidden, () => this._setShowHidden(!this._showHidden))}
+           ${this._norm && this._canEdit ? renderHeaderActions((k) => this._t(k), { settings: this._openSettingsDialog, pdf: this.planHost.capabilities.printing ? this._openPdfDialog : undefined, support: this._openSupportDialog }) : nothing}
+           ${!this._kiosk && this.planHost.capabilities.summary ? this._summary?.renderControls() : nothing}
+diff --git a/src/houseplan-editor-runtime.ts b/src/houseplan-editor-runtime.ts
+index 0cc91020181370f8278db7ae7d2001637aedeeda..713fa5ab9b584662dc506780d4882e35e14f7f55 100644
+--- a/src/houseplan-editor-runtime.ts
++++ b/src/houseplan-editor-runtime.ts
+@@ -11280,7 +11280,7 @@ public _renderOpeningDialog(): TemplateResult {
+                 .ariaLabel=${label} .text=${st('opening.height_3d.help')}></hp-help>`)}</label>
+                 ${unitInput({id,fieldId:key, unit:this.host._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+                   min:Number(sceneHeightText(bounds[0],imperial)),max:Number(sceneHeightText(bounds[1],imperial)),step:'any',
+-                  value:input?.text ?? sceneHeightText(d[key],imperial),placeholder:sceneHeightText(openingHeightDefault(d.type,key),imperial),
++                  value:input?.text ?? sceneHeightText(d[key],imperial),placeholder:sceneHeightText(openingHeightDefault(d.type,key,this.host._serverCfg?.spaces?.find(space => space.id === this.host._space)?.settings),imperial),
+                   invalid,preserveBadInput:input?.badInput,
+                   onInput:(text, el) => {
+                     const parsed = sceneHeightInput(text,imperial,bounds), badInput = el.validity.badInput;
+diff --git a/src/i18n/settings/de.json b/src/i18n/settings/de.json
+index 6c994c0f0caa6120a2ad4b46819a1cff72263030..72d5783fef2f7925f1a5cf90abc93a906a67740c 100644
+--- a/src/i18n/settings/de.json
++++ b/src/i18n/settings/de.json
+@@ -74,9 +74,9 @@
+   "space.transparent_walls_3d": "Transparente Wände in 3D erlauben",
+   "space.transparent_walls_3d.help": "In 3D gilt die gewählte Deckkraft der Farben für Seitenflächen und obere Schnittflächen. Ohne diese Option liegen beide Farben auf einem deckend weißen Untergrund.",
+   "space.wall_fill.help.aria": "Hilfe: Wandfüllfarbe",
+-  "space.wall_section_height": "Wandschnitthöhe",
++  "space.wall_section_height": "Wandhöhe",
+   "space.wall_section_height.help": "Höhe der sichtbaren Wand über dem Boden. In 3D bleiben Teile von Öffnungen über dem Schnitt verborgen.",
+-  "space.wall_section_height.help.aria": "Wandschnitthöhe",
++  "space.wall_section_height.help.aria": "Wandhöhe",
+   "space.error_wall_section_height": "Geben Sie 1 bis 600 cm (0,39 bis 236,22 Zoll) ein oder lassen Sie das Feld leer.",
+   "opening.height_3d": "Höhe der Öffnung",
+   "opening.sill_3d": "Unterkante über dem Boden",
+@@ -563,5 +563,11 @@
+   "marker.error_link_length": "Der Link darf höchstens 2000 Zeichen enthalten.",
+   "marker.error_description_length": "Die Beschreibung darf höchstens 4000 Zeichen enthalten.",
+   "marker.error_glow_radius": "Geben Sie einen Radius von 0,1 bis 100 Metern (etwa 0,33 bis 328 Fuß) ein oder leeren Sie das Feld für den gemeinsamen Radius.",
+-  "marker.error_numeric_range": "Wählen Sie eine Zahl im zulässigen Bereich."
++  "marker.error_numeric_range": "Wählen Sie eine Zahl im zulässigen Bereich.",
++  "space.section_3d": "3D-Einstellungen",
++  "space.default_door_height": "Standard-Türhöhe",
++  "space.default_window_sill": "Standard-Fensterhöhe über dem Boden",
++  "space.default_window_height": "Standard-Fensterhöhe",
++  "space.default_opening_height.help": "Für Öffnungen ohne individuellen Wert. Leer lassen, um die ursprüngliche Höhe zu verwenden. Gilt nur für 3D.",
++  "space.default_opening_height.help.aria": "Hilfe: Standardhöhen der Öffnungen"
+ }
+diff --git a/src/i18n/settings/en.json b/src/i18n/settings/en.json
+index 1976dfa62f9669c57ffe48ad0c57009db511b8c1..d9000b8632dd845128002bf8f82594dc17963f2f 100644
+--- a/src/i18n/settings/en.json
++++ b/src/i18n/settings/en.json
+@@ -74,9 +74,9 @@
+   "space.transparent_walls_3d": "Allow transparent walls in 3D",
+   "space.transparent_walls_3d.help": "Applies the selected colour opacity to wall sides and top cuts in 3D. With this option off, both colours are painted over an opaque white base.",
+   "space.wall_fill.help.aria": "Help: wall fill colour",
+-  "space.wall_section_height": "Wall cut height",
++  "space.wall_section_height": "Wall height",
+   "space.wall_section_height.help": "Height of the visible wall above the floor. In 3D, parts of openings above the cut are hidden.",
+-  "space.wall_section_height.help.aria": "Wall cut height",
++  "space.wall_section_height.help.aria": "Wall height",
+   "space.error_wall_section_height": "Enter a height from 1 to 600 cm (0.39 to 236.22 in), or leave it empty for the default.",
+   "opening.height_3d": "Opening height",
+   "opening.sill_3d": "Bottom edge above floor",
+@@ -563,5 +563,11 @@
+   "marker.error_link_length": "Use a link of no more than 2000 characters.",
+   "marker.error_description_length": "Use a description of no more than 4000 characters.",
+   "marker.error_glow_radius": "Enter a radius from 0.1 to 100 metres (about 0.33 to 328 feet), or clear the field to use the shared radius.",
+-  "marker.error_numeric_range": "Choose a number within the allowed range."
++  "marker.error_numeric_range": "Choose a number within the allowed range.",
++  "space.section_3d": "3D settings",
++  "space.default_door_height": "Default door height",
++  "space.default_window_sill": "Default window height above floor",
++  "space.default_window_height": "Default window height",
++  "space.default_opening_height.help": "Used for openings without an individual value. Leave empty to restore the original height. Applies only to 3D.",
++  "space.default_opening_height.help.aria": "Help: default opening heights"
+ }
+diff --git a/src/i18n/settings/fr.json b/src/i18n/settings/fr.json
+index 8f054a0035e363f29f4d2818ad8cd7fb68bae61a..48fc4ff73a6fecb6dc520986190de86a731187ac 100644
+--- a/src/i18n/settings/fr.json
++++ b/src/i18n/settings/fr.json
+@@ -74,9 +74,9 @@
+   "space.transparent_walls_3d": "Autoriser les murs transparents en 3D",
+   "space.transparent_walls_3d.help": "En 3D, l’opacité des couleurs choisies s’applique aux faces latérales et à la coupe supérieure. Lorsque l’option est désactivée, les deux couleurs sont appliquées sur un fond blanc opaque.",
+   "space.wall_fill.help.aria": "Aide : remplissage des murs",
+-  "space.wall_section_height": "Hauteur de coupe des murs",
++  "space.wall_section_height": "Hauteur des murs",
+   "space.wall_section_height.help": "Hauteur du mur visible au-dessus du sol. En 3D, les parties des ouvertures au-dessus de la coupe sont masquées.",
+-  "space.wall_section_height.help.aria": "Hauteur de coupe des murs",
++  "space.wall_section_height.help.aria": "Hauteur des murs",
+   "space.error_wall_section_height": "Saisissez de 1 à 600 cm (0,39 à 236,22 po) ou laissez le champ vide.",
+   "opening.height_3d": "Hauteur de l’ouverture",
+   "opening.sill_3d": "Bord inférieur au-dessus du sol",
+@@ -563,5 +563,11 @@
+   "marker.error_link_length": "Le lien doit contenir au maximum 2000 caractères.",
+   "marker.error_description_length": "La description doit contenir au maximum 4000 caractères.",
+   "marker.error_glow_radius": "Saisissez un rayon de 0,1 à 100 mètres (environ 0,33 à 328 pieds), ou videz le champ pour utiliser le rayon commun.",
+-  "marker.error_numeric_range": "Choisissez un nombre dans la plage autorisée."
++  "marker.error_numeric_range": "Choisissez un nombre dans la plage autorisée.",
++  "space.section_3d": "Réglages 3D",
++  "space.default_door_height": "Hauteur des portes par défaut",
++  "space.default_window_sill": "Hauteur des fenêtres au-dessus du sol par défaut",
++  "space.default_window_height": "Hauteur des fenêtres par défaut",
++  "space.default_opening_height.help": "Pour les ouvertures sans valeur individuelle. Laisser vide pour rétablir la hauteur initiale. Uniquement en 3D.",
++  "space.default_opening_height.help.aria": "Aide : hauteurs des ouvertures par défaut"
+ }
+diff --git a/src/i18n/settings/ru.json b/src/i18n/settings/ru.json
+index 22011b97bdc4ee97cac3d49fa86a8d0c649e682c..45cee9a593f7dd0d056088a209b05d2f37edf596 100644
+--- a/src/i18n/settings/ru.json
++++ b/src/i18n/settings/ru.json
+@@ -74,9 +74,9 @@
+   "space.transparent_walls_3d": "Стены могут быть прозрачными в 3D",
+   "space.transparent_walls_3d.help": "В 3D разрешает прозрачность боковых граней и верхнего среза стен, заданную в их цветах. Когда опция выключена, оба цвета накладываются на непрозрачную белую основу.",
+   "space.wall_fill.help.aria": "Подсказка: цвет заливки стен",
+-  "space.wall_section_height": "Высота среза стен",
++  "space.wall_section_height": "Высота стен",
+   "space.wall_section_height.help": "Высота видимой стены от пола. В 3D части проёмов выше среза скрыты.",
+-  "space.wall_section_height.help.aria": "Высота среза стен",
++  "space.wall_section_height.help.aria": "Высота стен",
+   "space.error_wall_section_height": "Введите от 1 до 600 см (от 0,39 до 236,22 дюйма) или оставьте поле пустым.",
+   "opening.height_3d": "Высота проёма",
+   "opening.sill_3d": "Высота нижней грани над полом",
+@@ -563,5 +563,11 @@
+   "marker.error_link_length": "Ссылка должна содержать не более 2000 символов.",
+   "marker.error_description_length": "Описание должно содержать не более 4000 символов.",
+   "marker.error_glow_radius": "Введите радиус от 0,1 до 100 метров (примерно от 0,33 до 328 футов) или очистите поле для общего радиуса.",
+-  "marker.error_numeric_range": "Выберите число в допустимом диапазоне."
++  "marker.error_numeric_range": "Выберите число в допустимом диапазоне.",
++  "space.section_3d": "Настройки 3D",
++  "space.default_door_height": "Высота дверей по умолчанию",
++  "space.default_window_sill": "Высота окон от пола по умолчанию",
++  "space.default_window_height": "Высота окон по умолчанию",
++  "space.default_opening_height.help": "Для проёмов без индивидуального значения. Пустое поле возвращает исходную высоту. Влияет только на 3D.",
++  "space.default_opening_height.help.aria": "Подсказка: высота проёмов по умолчанию"
+ }
+diff --git a/src/iso-openings.ts b/src/iso-openings.ts
+index 2e87d3f69431a1437bf234f439a0da174d2253d5..302142e1f10130b2975ac38c93eda449186a1644 100644
+--- a/src/iso-openings.ts
++++ b/src/iso-openings.ts
+@@ -323,7 +323,12 @@ export function buildIsoOpeningBasis(
+     ? ISO_VIEW_PROFILE.sectionHeightCm * policy.gateTopRatio
+     : input.height_cm ?? (input.type === 'window' ? 86.8 : 128.8);
+   const actualTop = bottom + heightCm * unit;
+-  const visibleTop=Math.min(wallHeight,actualTop), hiddenByCut=visibleTop<=bottom;
++  // The cut and opening use different centimetre-to-plan conversions. Snap
++  // rounding noise at their shared height before it creates a zero-height lintel.
++  const atCut = Math.abs(actualTop - wallHeight)
++    <= Number.EPSILON * 8 * Math.max(wallHeight, actualTop);
++  const visibleTop = atCut ? wallHeight : Math.min(wallHeight, actualTop);
++  const hiddenByCut=visibleTop<=bottom;
+   const profileHeight=Math.max(.001,visibleTop-bottom);
+   const half = input.length / 2;
+   const angle = input.angle * Math.PI / 180;
+diff --git a/src/iso-scene-geometry.ts b/src/iso-scene-geometry.ts
+index d20fd869e3461b0b151d041eaf99aa25919de4e8..e45b631edbfe8e0ad8a8bab17fe5713955bae2a1 100644
+--- a/src/iso-scene-geometry.ts
++++ b/src/iso-scene-geometry.ts
+@@ -3,6 +3,7 @@
+  * the geometry worker and the interactive controls.
+  */
+ import { markerHeightGeometry } from './marker-height';
++import { spaceOpeningHeightDefault } from './opening-height-defaults';
+ import { ISO_ICON_SCALE } from './iso-tiles';
+ import { ISO_LAB_OPENINGS } from './iso-lab-camera';
+ import { isoMarkerOccluded } from './iso-marker-context';
+@@ -369,13 +370,16 @@ export type IsoSourceOpening = {
+ };
+ 
+ export function isoSourceOpenings(
+-  openings: readonly RenderOpening[], coordinateScale: number,
++  openings: readonly RenderOpening[], coordinateScale: number, settings?: Record<string, unknown>,
+ ): IsoSourceOpening[] {
+   return openings.flatMap((opening, sourceIndex) => opening.orphanReason ? [] : [{
+     id: String(opening.id || sourceIndex),
+     sourceIndex,
+     type: opening.type,
+-    height_cm: opening.height_cm, sill_height_cm: opening.sill_height_cm,
++    height_cm: opening.height_cm ?? (opening.type === 'window' || opening.type === 'door'
++      ? spaceOpeningHeightDefault(opening.type, 'height_cm', settings) : undefined),
++    sill_height_cm: opening.sill_height_cm ?? (opening.type === 'window'
++      ? spaceOpeningHeightDefault(opening.type, 'sill_height_cm', settings) : undefined),
+     x: opening.rx,
+     y: opening.ry,
+     angle: Number(opening.angle) || 0,
+@@ -447,7 +451,7 @@ export function createIsoStructuralSource(
+   input: IsoStructuralSourceInput,
+   openingGeometryPolicy: Readonly<IsoOpeningGeometryPolicy> = ISO_OPENING_GEOMETRY_POLICY,
+ ): IsoStructuralSource {
+-  const openings = isoSourceOpenings(input.openings, input.coordinateScale);
++  const openings = isoSourceOpenings(input.openings, input.coordinateScale, input.rawSpace?.settings);
+   const openingHosts = openings.map((opening) =>
+     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
+   const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
+diff --git a/src/mode-transition-presentation.ts b/src/mode-transition-presentation.ts
+index 33772241af3eb2eca5bab98a5cdcc5ee6a5711ff..4fe07eb9ef1c62299e6b0c9c05a458767e041746 100644
+--- a/src/mode-transition-presentation.ts
++++ b/src/mode-transition-presentation.ts
+@@ -366,7 +366,8 @@ export class ModeTransitionPresentation {
+     if (state.targetMode !== this.host.mode) return;
+     if (this.host.modeProjectionCrossing) {
+       const progress = state.progress ?? 0;
+-      this.projectionOpacity = Math.abs(progress * 2 - 1);
++      const opacity = Math.abs(progress * 2 - 1);
++      this.projectionOpacity = opacity * opacity * (3 - 2 * opacity);
+       const scene = this.host.renderRoot.querySelector<HTMLElement>('.zoomwrap');
+       if (scene) scene.style.opacity = String(this.projectionOpacity);
+     }
+@@ -448,6 +449,7 @@ export class ModeTransitionPresentation {
+     request: number,
+     from: ModeVisualState,
+     targetMode: HouseplanMode,
++    duration: number = controlMotion.mode.duration,
+   ): void {
+     const layout = this.host.editorRuntime?.modeLayoutFor(targetMode);
+     if (layout) {
+@@ -557,7 +559,7 @@ export class ModeTransitionPresentation {
+           commitHouseplanViewport(this.host.owner, true);
+         } else scheduleHouseplanViewport(this.host.owner, true, true);
+         this.host.modeTransition.start(from, to, targetMode,
+-          this.host.reducedMotion || forceAtomic ? 0 : controlMotion.mode.duration);
++          this.host.reducedMotion || forceAtomic ? 0 : duration);
+       });
+     });
+   }
+diff --git a/src/opening-dialog-model.ts b/src/opening-dialog-model.ts
+index f16c487695a3a91e7ba9683f1ddbe704702ca045..8ce74b3cfe0bf02df78aa8df954ce79ec03e8a28 100644
+--- a/src/opening-dialog-model.ts
++++ b/src/opening-dialog-model.ts
+@@ -1,14 +1,14 @@
+ /** Detached opening dialog; nested Done never writes the parent configuration. */
+ import type { OpeningCfg, OpeningFeatures, OpeningHost, OpeningLeaf, WindowOpeningFeatures } from './types';
+ import { materializeWindowFeatures, windowOpeningFeatures } from './opening-features';
++import { spaceOpeningHeightDefault } from './opening-height-defaults';
+ import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightDraftInvalid, type SceneHeightDraftInput } from './editors/scene-height-input';
+ 
+ export type OpeningVerticalField = 'height_cm' | 'sill_height_cm';
+ export const openingVerticalFields = (type: OpeningCfg['type']): readonly OpeningVerticalField[] =>
+   type === 'window' ? ['height_cm', 'sill_height_cm'] : type === 'door' ? ['height_cm'] : [];
+ export const openingHeightBounds = (field: OpeningVerticalField) => field === 'sill_height_cm' ? OPENING_SILL_BOUNDS : OPENING_HEIGHT_BOUNDS;
+-export const openingHeightDefault = (type: OpeningCfg['type'], field: OpeningVerticalField) =>
+-  field === 'sill_height_cm' ? 53.2 : type === 'window' ? 86.8 : 128.8;
++export const openingHeightDefault = spaceOpeningHeightDefault;
+ 
+ export interface OpeningDialogDraft {
+   id?: string;
+diff --git a/src/opening-height-defaults.ts b/src/opening-height-defaults.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e1e5b8ffa7b53a67b6b1c437ed54c7dafdff3b8
+--- /dev/null
++++ b/src/opening-height-defaults.ts
+@@ -0,0 +1,15 @@
++/** Space defaults apply only when an opening has no individual height. */
++export const OPENING_HEIGHT_DEFAULTS = {
++  doorHeightDefault: { setting: 'door_height_default_cm', fallback: 128.8, min: 1 },
++  windowSillDefault: { setting: 'window_sill_default_cm', fallback: 53.2, min: 0 },
++  windowHeightDefault: { setting: 'window_height_default_cm', fallback: 86.8, min: 1 },
++} as const;
++export type OpeningHeightDefaultKey = keyof typeof OPENING_HEIGHT_DEFAULTS;
++
++export function spaceOpeningHeightDefault(type: string, field: 'height_cm' | 'sill_height_cm', settings?: Record<string, unknown>): number {
++  const key = field === 'sill_height_cm' ? 'windowSillDefault'
++    : type === 'window' ? 'windowHeightDefault' : 'doorHeightDefault';
++  const spec = OPENING_HEIGHT_DEFAULTS[key];
++  const value = settings?.[spec.setting];
++  return typeof value === 'number' && value >= spec.min && value <= 600 ? value : spec.fallback;
++}
+diff --git a/src/panel-header-flow.ts b/src/panel-header-flow.ts
+index 53d436f04c7b78bf827d8020f1d2c001701f91d8..62b2a33af87c84c83faf5b4214dd181e55c68b3d 100644
+--- a/src/panel-header-flow.ts
++++ b/src/panel-header-flow.ts
+@@ -1,7 +1,7 @@
+ import { headerControls, type HeaderPosition } from './header-motion';
+ import { headerNavigationGroup, headerNavigationItem, headerNavigationIconSize } from './header-navigation-kit';
+ 
+-export type PanelHeaderPhase = 0 | 1 | 2 | 3 | 4 | 5;
++export type PanelHeaderPhase = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+ export interface PanelHeaderChoice { phase: PanelHeaderPhase; phone: boolean }
+ export interface PanelHeaderMeasurement extends PanelHeaderChoice { height: number; positions?: ReadonlyMap<string,HeaderPosition> }
+ export interface PanelHeaderSpaces {
+@@ -15,11 +15,11 @@ export interface PanelHeaderSpaces {
+ export function choosePanelHeader(
+   available: number, widths: readonly number[], wrappedFirstRow: number,
+ ): PanelHeaderChoice {
+-  for (let phase = 0; phase < 4; phase++) {
++  for (let phase = 0; phase < 5; phase++) {
+     if (Number.isFinite(widths[phase]) && widths[phase] <= available)
+       return { phase: phase as PanelHeaderPhase, phone: false };
+   }
+-  return { phase: 4, phone: wrappedFirstRow > available };
++  return { phase: 5, phone: wrappedFirstRow > available };
+ }
+ 
+ /** Count occupied control rows by overlapping vertical intervals, independent of
+@@ -194,9 +194,9 @@ export function measurePanelHeader(
+   const widths: number[] = [];
+   header.parentElement?.appendChild(probe);
+   try {
+-    for (let phase = 0; phase < 4; phase++) {
++    for (let phase = 0; phase < 5; phase++) {
+       probe.setAttribute('data-panel-flow', String(phase));
+-      replaceTabs(phase >= 3);
++      replaceTabs(phase >= 4);
+       widths.push(outerSize(copy, 'width'));
+     }
+     const actions = copy.querySelector(':scope > .header-actions') as HTMLElement | null;
+@@ -208,10 +208,10 @@ export function measurePanelHeader(
+     let choice = choosePanelHeader(available, widths, wrappedFirstRow);
+     probe.setAttribute('data-panel-flow', String(choice.phase));
+     probe.toggleAttribute('data-panel-phone', choice.phone);
+-    replaceTabs(choice.phase >= 3);
++    replaceTabs(choice.phase >= 4);
+     copy.style.width = available + 'px';
+-    if (choice.phase === 4 && panelHeaderRows(headerControls(copy).map(([,element]) => element.getBoundingClientRect())) >= 3) {
+-      choice = { phase: 5, phone: false };
++    if (choice.phase === 5 && panelHeaderRows(headerControls(copy).map(([,element]) => element.getBoundingClientRect())) >= 3) {
++      choice = { phase: 6, phone: false };
+       applyPanelHeaderChoice(probe, choice);
+       replaceTabs(true, true);
+     }
+diff --git a/src/space-dialog.ts b/src/space-dialog.ts
+index 746ac67936e48e76fce828d59c272e8687f008b1..b80f54d03fe166bc0e05f5ae1de7bdfae69a4265 100644
+--- a/src/space-dialog.ts
++++ b/src/space-dialog.ts
+@@ -3,6 +3,7 @@ import type { SpaceDeviceBatteryMode } from './device-battery-settings';
+ import type { ZeroWallStyle } from './types';
+ import type { SignalVisibilityMode } from './signal-visibility';
+ import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL } from './room-appearance';
++import type { OpeningHeightDefaultKey } from './opening-height-defaults';
+ 
+ export type SpacePlanSource = 'file' | 'draw';
+ 
+@@ -42,6 +43,10 @@ export interface SpaceDialogState {
+   wallSectionHeight?: number;
+   wallSectionHeightInput?: string;
+   wallSectionHeightInvalid?: boolean;
++  doorHeightDefault?: number;
++  windowSillDefault?: number;
++  windowHeightDefault?: number;
++  openingDefaultsInput?: Partial<Record<OpeningHeightDefaultKey, { text: string; badInput: boolean }>>;
+   openingAccent3d?: FillColorEntry;
+   bgColor: string | null;
+   bgMode: 'static' | 'daynight' | null;
+diff --git a/src/styles/panel-header.styles.ts b/src/styles/panel-header.styles.ts
+index 20828e84ee5bb49006ee712d58709a292701621a..f2b8aeb05f3205c05c5b6e745daecb487c32ff34 100644
+--- a/src/styles/panel-header.styles.ts
++++ b/src/styles/panel-header.styles.ts
+@@ -39,36 +39,38 @@ export const panelHeaderStyles = css`
+ .hdr[data-panel-flow='2'] .zoomctl [data-hp='zoom-out'],
+ .hdr[data-panel-flow='2'] .zoomctl [data-hp='zoom-fit'],
+ .hdr[data-panel-flow='2'] .zoomctl [data-hp='zoom-in'],
+-.hdr[data-panel-flow='3'] .zoomctl [data-hp='zoom-out'],
+-.hdr[data-panel-flow='3'] .zoomctl [data-hp='zoom-fit'],
+-.hdr[data-panel-flow='3'] .zoomctl [data-hp='zoom-in'],
+ .hdr[data-panel-flow='4'] .zoomctl [data-hp='zoom-out'],
+ .hdr[data-panel-flow='4'] .zoomctl [data-hp='zoom-fit'],
+-.hdr[data-panel-flow='4'] .zoomctl [data-hp='zoom-in'] { display:none; }
++.hdr[data-panel-flow='4'] .zoomctl [data-hp='zoom-in'],
++.hdr[data-panel-flow='5'] .zoomctl [data-hp='zoom-out'],
++.hdr[data-panel-flow='5'] .zoomctl [data-hp='zoom-fit'],
++.hdr[data-panel-flow='5'] .zoomctl [data-hp='zoom-in'] { display:none; }
++.hdr[data-panel-flow='3'] .zoomctl :is([data-hp='zoom-out'],[data-hp='zoom-fit'],[data-hp='zoom-in']) { display:none; }
++.hdr:is([data-panel-flow='3'],[data-panel-flow='4'],[data-panel-flow='5']) .header-actions > .view-3d-button { display:none; }
+ /* Cancel the spacer's second gap so the physical minimum is one10px gap. */
+-.hdr[data-panel-flow='3'] .head > .spacer {
++.hdr[data-panel-flow='4'] .head > .spacer {
+   flex:1 0 0; margin-inline-start:-10px;
+ }
+-.hdr[data-panel-flow='4'] > .head { flex-wrap:wrap; }
+-.hdr[data-panel-flow='4'] .head > .spacer { display:none; }
+-.hdr[data-panel-flow='4'] .head > .header-actions { flex:1 0 100%; }
++.hdr[data-panel-flow='5'] > .head { flex-wrap:wrap; }
++.hdr[data-panel-flow='5'] .head > .spacer { display:none; }
++.hdr[data-panel-flow='5'] .head > .header-actions { flex:1 0 100%; }
+ /* The wrapped candidate is measured before selecting the single-row menu. */
+-.hdr[data-panel-flow='4'] .head > .modes { min-width:0; max-width:100%; flex-wrap:wrap; }
+-.hdr[data-panel-flow='4'] .head > .tabs { max-width:100%; flex-shrink:1; }
+-.hdr[data-panel-flow='4'] .compact-space-select { flex:1 1 180px; min-width:44px; }
+-.hdr[data-panel-flow='4'] .head > .header-actions { min-width:0; max-width:100%; flex-wrap:wrap; }
++.hdr[data-panel-flow='5'] .head > .modes { min-width:0; max-width:100%; flex-wrap:wrap; }
++.hdr[data-panel-flow='5'] .head > .tabs { max-width:100%; flex-shrink:1; }
++.hdr[data-panel-flow='5'] .compact-space-select { flex:1 1 180px; min-width:44px; }
++.hdr[data-panel-flow='5'] .head > .header-actions { min-width:0; max-width:100%; flex-wrap:wrap; }
+ /* This existing intrinsic signal selects row ordering, not a viewport breakpoint. */
+-.hdr[data-panel-flow='4'][data-panel-phone] .head > .header-actions { display:contents; }
+-.hdr[data-panel-flow='4'][data-panel-phone] .head > .modes,
+-.hdr[data-panel-flow='4'][data-panel-phone] .header-actions > .zoomctl { order:1; flex:0 0 auto; }
+-.hdr[data-panel-flow='4'][data-panel-phone] > .head::after { content:''; order:2; flex:0 0 100%; height:0; margin-block:-5px; pointer-events:none; }
+-.hdr[data-panel-flow='4'][data-panel-phone] .header-actions > .header-action,
+-.hdr[data-panel-flow='4'][data-panel-phone] .header-actions > .summary-control { order:3; flex:0 0 auto; }
++.hdr[data-panel-flow='5'][data-panel-phone] .head > .header-actions { display:contents; }
++.hdr[data-panel-flow='5'][data-panel-phone] .head > .modes,
++.hdr[data-panel-flow='5'][data-panel-phone] .header-actions > .zoomctl { order:1; flex:0 0 auto; }
++.hdr[data-panel-flow='5'][data-panel-phone] > .head::after { content:''; order:2; flex:0 0 100%; height:0; margin-block:-5px; pointer-events:none; }
++.hdr[data-panel-flow='5'][data-panel-phone] .header-actions > .header-action,
++.hdr[data-panel-flow='5'][data-panel-phone] .header-actions > .summary-control { order:3; flex:0 0 auto; }
+ /* Fixed bounds also apply in the max-content metrics tree. */
+ .hdr[data-panel-flow] .head > .title { display:flex; flex:0 1 auto; min-width:0; max-width:180px; }
+ .hdr[data-panel-flow] .head > .title > ha-icon { flex:none; }
+ .hdr[data-panel-flow] .head > .title > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+-.hdr[data-panel-flow='4'] .head > .title { flex:1 0 100%; max-width:100%; }
++.hdr[data-panel-flow='5'] .head > .title { flex:1 0 100%; max-width:100%; }
+ .panel-menu { flex:0 0 44px; }
+ .hdr[data-panel-flow] .head > .header-actions-trigger { display:none; }
+ .hdr[data-panel-flow] .head > button.header-actions-trigger[aria-expanded='true'] {
+@@ -98,19 +100,19 @@ export const panelHeaderStyles = css`
+ @media(prefers-reduced-motion:reduce) {
+   .hdr[data-panel-flow] .head > button.panel-menu,.hdr[data-panel-flow] .head > button.panel-menu > ha-icon { transition:none; }
+ }
+-.hdr[data-panel-flow='5'] > .head { flex-direction:row; align-items:center; flex-wrap:nowrap; }
+-.hdr[data-panel-flow='5'] .head > :is(.panel-menu,.modes,.spacer,.header-actions,.title) { display:none; }
+-.hdr[data-panel-flow='5'] > .head > button.panel-menu { display:inline-flex; order:-1; flex:0 0 44px; width:44px; height:44px; }
+-.hdr[data-panel-flow='5'] .editbar-end { flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:10px 8px; }
+-.hdr[data-panel-flow='5'] .editbar-end > .btn { flex:0 0 40px; width:40px; min-width:40px; height:40px; min-height:40px; padding:0; }
+-.hdr[data-panel-flow='5'] .editbar-end > .barclose { order:-1; }
+-.hdr[data-panel-flow='5'] .head > .tabs { display:flex; flex:1 1 0; width:0; min-width:0; max-width:none; }
+-.hdr[data-panel-flow='5'] .head > .tabs > :not(.compact-space-select):not(.compact-space-title) { display:none; }
+-.hdr[data-panel-flow='5'] .compact-space-select { flex:1 1 0; width:0; min-width:44px; max-width:100%; }
+-.hdr[data-panel-flow='5'] .compact-space-select::part(control) { border-radius:7px; }
+-.hdr[data-panel-flow='5'] .compact-space-title { display:flex; align-items:center; flex:1 1 0; min-width:0; height:44px; padding:0 12px; box-sizing:border-box; font-size:13px; font-weight:600; line-height:20px; }
+-.hdr[data-panel-flow='5'] .compact-space-title > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+-.hdr[data-panel-flow='5'] .head > .header-actions-trigger {
++.hdr[data-panel-flow='6'] > .head { flex-direction:row; align-items:center; flex-wrap:nowrap; }
++.hdr[data-panel-flow='6'] .head > :is(.panel-menu,.modes,.spacer,.header-actions,.title) { display:none; }
++.hdr[data-panel-flow='6'] > .head > button.panel-menu { display:inline-flex; order:-1; flex:0 0 44px; width:44px; height:44px; }
++.hdr[data-panel-flow='6'] .editbar-end { flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:10px 8px; }
++.hdr[data-panel-flow='6'] .editbar-end > .btn { flex:0 0 40px; width:40px; min-width:40px; height:40px; min-height:40px; padding:0; }
++.hdr[data-panel-flow='6'] .editbar-end > .barclose { order:-1; }
++.hdr[data-panel-flow='6'] .head > .tabs { display:flex; flex:1 1 0; width:0; min-width:0; max-width:none; }
++.hdr[data-panel-flow='6'] .head > .tabs > :not(.compact-space-select):not(.compact-space-title) { display:none; }
++.hdr[data-panel-flow='6'] .compact-space-select { flex:1 1 0; width:0; min-width:44px; max-width:100%; }
++.hdr[data-panel-flow='6'] .compact-space-select::part(control) { border-radius:7px; }
++.hdr[data-panel-flow='6'] .compact-space-title { display:flex; align-items:center; flex:1 1 0; min-width:0; height:44px; padding:0 12px; box-sizing:border-box; font-size:13px; font-weight:600; line-height:20px; }
++.hdr[data-panel-flow='6'] .compact-space-title > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
++.hdr[data-panel-flow='6'] .head > .header-actions-trigger {
+   display:inline-flex; flex:0 0 44px; order:1; width:44px; min-width:44px; height:44px; padding:0; margin:0;
+ }
+ `;
+diff --git a/test/iso-opening-masonry.test.mjs b/test/iso-opening-masonry.test.mjs
+index ac69fbf251fdcee5f5afed5e09fdc3713e1a138d..761de20cde7ff4cda62df5d6cce6f10c6cd022c6 100644
+--- a/test/iso-opening-masonry.test.mjs
++++ b/test/iso-opening-masonry.test.mjs
+@@ -1,7 +1,9 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { buildIsoOpeningBasis, isoOpeningMasonry, projectIsoOpeningStructure, projectIsoOpening } from '../test-build/iso-openings.js';
+-import { projectPlanPoint } from '../test-build/iso-projection.js';
++import { buildIsoOpeningBasis, isoOpeningMasonry, isoOpeningMasonryBands, projectIsoOpeningStructure, projectIsoOpening } from '../test-build/iso-openings.js';
++import { projectPlanPoint, isoDisplayWallHeight } from '../test-build/iso-projection.js';
++import { GRID_PITCH } from '../test-build/canvas-constants.js';
++import { gridVisualUnits } from '../test-build/grid-scale.js';
+ import { isoMarkerBehindWall } from '../test-build/iso-marker-context.js';
+ import { planFaceMesh } from '../test-build/plan-3d-mesh.js';
+ import { plan3dCladWallSides, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
+@@ -11,6 +13,29 @@ const opening = (patch={}) => ({id:'one',sourceIndex:0,type:'window',x:100,y:80,
+   flipH:false,flipV:false,topShift:12,face:{ox:0,oy:5,cm:20,side:1},...patch});
+ const camera = yaw => ({rotDeg:yaw,tiltDeg:50,xyScale:1,zScale:1,origin:[0,0],floorScaleY:Math.sin(40*Math.PI/180)});
+ 
++test('windows at the wall cut have no rounding-induced lintel, while lower windows retain one', () => {
++  for (const cellCm of [5, 10, 2.54, 1, 1000]) {
++    const wallHeight = gridVisualUnits(isoDisplayWallHeight(), cellCm);
++    const topShift = 20 / cellCm * GRID_PITCH;
++    for (const dimensions of [{}, { sill_height_cm: 53.2, height_cm: 86.8 },
++      { sill_height_cm: 53.2, height_cm: 86.9 }]) {
++      const basis = buildIsoOpeningBasis(opening({ topShift, ...dimensions }), wallHeight);
++      assert.equal(basis.apertureTop, wallHeight, `window meets the cut at cell size ${cellCm}`);
++      assert.equal(isoOpeningMasonryBands(basis).length, 1, 'only masonry below the sill');
++      assert.ok(!projectIsoOpeningStructure(basis, camera(35), true)
++        .some(surface => surface.kind.startsWith('opening-lintel')));
++    }
++    const lower = buildIsoOpeningBasis(opening({ topShift, sill_height_cm: 53.2, height_cm: 86.7 }), wallHeight);
++    const bands = isoOpeningMasonryBands(lower);
++    assert.equal(bands.length, 2, 'a real height difference creates a lintel');
++    assert.equal(bands[1].bottom, lower.actualTop);
++    assert.equal(bands[1].top, wallHeight);
++    const surfaces = projectIsoOpeningStructure(lower, camera(35), true);
++    for (const kind of ['opening-lintel-side', 'opening-lintel-top', 'opening-lintel-underside'])
++      assert.ok(surfaces.some(surface => surface.kind === kind), `solid lintel includes ${kind}`);
++  }
++});
++
+ test('a taller section preserves opening dimensions, plan anchors, poses and profile thickness', () => {
+   const cases = [
+     {type:'door'}, {type:'window'}, {type:'gate'}, {type:'passage'},
+diff --git a/test/panel-header-flow.test.mjs b/test/panel-header-flow.test.mjs
+index 83cf8ecf401d0126b599a9d674b260dec295ef51..67ad7e26fb327c12155fde9c8ed9eaa82d3667a1 100644
+--- a/test/panel-header-flow.test.mjs
++++ b/test/panel-header-flow.test.mjs
+@@ -3,11 +3,11 @@ import test from 'node:test';
+ import { choosePanelHeader, PanelHeaderMemo, panelHeaderWidth, panelHeaderRows } from '../test-build/panel-header-flow.js';
+ 
+ test('#1120 intrinsic candidates keep strict order and reverse from the full candidate', () => {
+-  const widths = [970.5, 811.25, 679.75, 599.5];
++  const widths = [970.5, 811.25, 679.75, 625.75, 599.5];
+   const cases = [[1000,0,false], [970.5,0,false], [970.49,1,false],
+     [811.25,1,false], [811.24,2,false], [679.75,2,false],
+-    [679.74,3,false], [599.5,3,false], [599.49,4,false],
+-    [410.25,4,false], [410.24,4,true]];
++    [679.74,3,false], [625.75,3,false], [625.74,4,false], [599.5,4,false], [599.49,5,false],
++    [410.25,5,false], [410.24,5,true]];
+   for (const [available,phase,phone] of [...cases,...cases.toReversed()])
+     assert.deepEqual(choosePanelHeader(available,widths,410.25),{phase,phone});
+ });
+@@ -16,8 +16,8 @@ test('#1120 widths depend on real content, including nonmonotone candidates and
+   assert.deepEqual(choosePanelHeader(800,[900,780,790,600],500),{phase:1,phone:false});
+   assert.deepEqual(choosePanelHeader(800,[790,780,700,600],500),{phase:0,phone:false});
+   assert.deepEqual(choosePanelHeader(800,[NaN,Infinity,800.0001,800],500),{phase:3,phone:false});
+-  assert.deepEqual(choosePanelHeader(320,[1000,900,800,700],321),{phase:4,phone:true});
+-  assert.deepEqual(choosePanelHeader(359,[1000,900,800,700],359),{phase:4,phone:false});
++  assert.deepEqual(choosePanelHeader(320,[1000,900,800,750,700],321),{phase:5,phone:true});
++  assert.deepEqual(choosePanelHeader(359,[1000,900,800,750,700],359),{phase:5,phone:false});
+ });
+ 
+ test('#1120 memo measures only changed owner, semantic content, fractional width or font invalidation', () => {

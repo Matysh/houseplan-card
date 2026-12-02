@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02",
+  "source": "Selected observations from CUA read-only DOM inspection during the approved prototype iteration; not a full frame recording",
+  "scene": "Repository synthetic default-plan / Ground floor",
+  "viewport": {
+    "width": 1400,
+    "height": 950
+  },
+  "before": [
+    {
+      "moving": true,
+      "native": 0,
+      "opacity": "0.0301362",
+      "outlines": 0,
+      "projection": "flat"
+    },
+    {
+      "moving": true,
+      "native": 76,
+      "opacity": "0.001184",
+      "outlines": 0,
+      "projection": "iso"
+    },
+    {
+      "moving": false,
+      "native": 76,
+      "opacity": "",
+      "outlines": 76,
+      "projection": "iso"
+    }
+  ],
+  "after": [
+    {
+      "moving": true,
+      "native": 0,
+      "opacity": "0.0144512",
+      "outlines": 0,
+      "projection": "flat"
+    },
+    {
+      "moving": true,
+      "native": 76,
+      "opacity": "0.0160313",
+      "outlines": 76,
+      "projection": "iso"
+    },
+    {
+      "moving": false,
+      "native": 76,
+      "opacity": "",
+      "outlines": 76,
+      "projection": "iso"
+    }
+  ],
+  "visible3dMissingOutlinesInObservedAfterSamples": 0,
+  "consoleErrorsAfterReload": []
+}
+

@@ -74,9 +74,9 @@
   "space.transparent_walls_3d": "Autoriser les murs transparents en 3D",
   "space.transparent_walls_3d.help": "En 3D, l’opacité des couleurs choisies s’applique aux faces latérales et à la coupe supérieure. Lorsque l’option est désactivée, les deux couleurs sont appliquées sur un fond blanc opaque.",
   "space.wall_fill.help.aria": "Aide : remplissage des murs",
-  "space.wall_section_height": "Hauteur de coupe des murs",
+  "space.wall_section_height": "Hauteur des murs",
   "space.wall_section_height.help": "Hauteur du mur visible au-dessus du sol. En 3D, les parties des ouvertures au-dessus de la coupe sont masquées.",
-  "space.wall_section_height.help.aria": "Hauteur de coupe des murs",
+  "space.wall_section_height.help.aria": "Hauteur des murs",
   "space.error_wall_section_height": "Saisissez de 1 à 600 cm (0,39 à 236,22 po) ou laissez le champ vide.",
   "opening.height_3d": "Hauteur de l’ouverture",
   "opening.sill_3d": "Bord inférieur au-dessus du sol",
@@ -563,5 +563,11 @@
   "marker.error_link_length": "Le lien doit contenir au maximum 2000 caractères.",
   "marker.error_description_length": "La description doit contenir au maximum 4000 caractères.",
   "marker.error_glow_radius": "Saisissez un rayon de 0,1 à 100 mètres (environ 0,33 à 328 pieds), ou videz le champ pour utiliser le rayon commun.",
-  "marker.error_numeric_range": "Choisissez un nombre dans la plage autorisée."
+  "marker.error_numeric_range": "Choisissez un nombre dans la plage autorisée.",
+  "space.section_3d": "Réglages 3D",
+  "space.default_door_height": "Hauteur des portes par défaut",
+  "space.default_window_sill": "Hauteur des fenêtres au-dessus du sol par défaut",
+  "space.default_window_height": "Hauteur des fenêtres par défaut",
+  "space.default_opening_height.help": "Pour les ouvertures sans valeur individuelle. Laisser vide pour rétablir la hauteur initiale. Uniquement en 3D.",
+  "space.default_opening_height.help.aria": "Aide : hauteurs des ouvertures par défaut"
 }

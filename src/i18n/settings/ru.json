@@ -74,9 +74,9 @@
   "space.transparent_walls_3d": "Стены могут быть прозрачными в 3D",
   "space.transparent_walls_3d.help": "В 3D разрешает прозрачность боковых граней и верхнего среза стен, заданную в их цветах. Когда опция выключена, оба цвета накладываются на непрозрачную белую основу.",
   "space.wall_fill.help.aria": "Подсказка: цвет заливки стен",
-  "space.wall_section_height": "Высота среза стен",
+  "space.wall_section_height": "Высота стен",
   "space.wall_section_height.help": "Высота видимой стены от пола. В 3D части проёмов выше среза скрыты.",
-  "space.wall_section_height.help.aria": "Высота среза стен",
+  "space.wall_section_height.help.aria": "Высота стен",
   "space.error_wall_section_height": "Введите от 1 до 600 см (от 0,39 до 236,22 дюйма) или оставьте поле пустым.",
   "opening.height_3d": "Высота проёма",
   "opening.sill_3d": "Высота нижней грани над полом",
@@ -563,5 +563,11 @@
   "marker.error_link_length": "Ссылка должна содержать не более 2000 символов.",
   "marker.error_description_length": "Описание должно содержать не более 4000 символов.",
   "marker.error_glow_radius": "Введите радиус от 0,1 до 100 метров (примерно от 0,33 до 328 футов) или очистите поле для общего радиуса.",
-  "marker.error_numeric_range": "Выберите число в допустимом диапазоне."
+  "marker.error_numeric_range": "Выберите число в допустимом диапазоне.",
+  "space.section_3d": "Настройки 3D",
+  "space.default_door_height": "Высота дверей по умолчанию",
+  "space.default_window_sill": "Высота окон от пола по умолчанию",
+  "space.default_window_height": "Высота окон по умолчанию",
+  "space.default_opening_height.help": "Для проёмов без индивидуального значения. Пустое поле возвращает исходную высоту. Влияет только на 3D.",
+  "space.default_opening_height.help.aria": "Подсказка: высота проёмов по умолчанию"
 }

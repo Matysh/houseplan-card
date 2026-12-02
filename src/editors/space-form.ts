@@ -30,7 +30,8 @@ import type { I18nKey } from '../i18n';
 import type { SettingsI18nKey } from '../i18n/settings';
 import type { HouseplanEditorHostPort } from '../houseplan-editor-runtime';
 import { settingsCopy } from './settings-copy';
-import { WALL_CUT_BOUNDS, sceneHeightInput, sceneHeightText } from './scene-height-input';
+import { WALL_CUT_BOUNDS, sceneHeightInput, sceneHeightText, sceneHeightDraftInvalid } from './scene-height-input';
+import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 import { globalSignalVisibleOf, type SignalVisibilityMode } from '../signal-visibility';
 import { spaceDraftAppearanceOf } from '../room-appearance';
 /* #592: границы шага сетки живут рядом с полем, которое их показывает; кламп
@@ -153,6 +154,7 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
   const sections = [
     { id: 'basics', title: st('space.section_plan'), body: renderBasics(port, d, id, problemFor) },
     { id: 'appearance', title: st('space.section_rooms'), body: renderAppearance(port, d, id, problemFor) },
+    { id: '3d', title: st('space.section_3d'), body: render3dSettings(port, d, id) },
     { id: 'room-cards', title: st('space.section_metrics'), body: renderRoomCards(port, d, id) },
     { id: 'sun', title: st('space.section_background'), body: renderSunAndLight(port, d, id, problemFor) },
   ];
@@ -354,6 +356,44 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
       onChange:v => set(port,{...d,zeroWallStyle:v})})}),
           color('border'),
           color('wall-fill'),
+          field({label:t('space.fill_label'),help:port.help('space.fill_mode.help'),control:selectControl({
+      name:id('fill-mode'),value:d.fillMode === 'none' ? 'custom' : d.fillMode,ariaLabel:t('space.fill_label'),
+      options:SPACE_FILL_UI_MODES.filter(value => permitsRoomFill(planHostOf(host).capabilities,value) || value === d.fillMode)
+        .map(value => ({value,label:st(`space.fill_${value}`),disabled:!permitsRoomFill(planHostOf(host).capabilities,value)})),
+      onChange:v => set(port,{...d,fillMode:v})})}),
+          d.fillMode === 'custom' || d.fillMode === 'none' ? color('fill') : nothing,
+          planHostOf(host).capabilities.devices && d.fillMode === 'temp' ? html`<div class="hpf-field">
+      <span class="hpf-label hpf-labelrow">${st('space.temp_range')}${shelp('space.comfort.help')}</span>
+      <div class="hpf-temperature-range">${temperature('min')}${temperature('max')}</div>
+    </div>` : nothing,
+        ])});
+}
+
+function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:string) => string): TemplateResult {
+  const { host } = port, t = host._t.bind(host), { st, shelp } = settingsCopy(host);
+  const labels = {
+    doorHeightDefault: 'space.default_door_height',
+    windowSillDefault: 'space.default_window_sill',
+    windowHeightDefault: 'space.default_window_height',
+  } as const;
+  const defaults = (Object.keys(OPENING_HEIGHT_DEFAULTS) as OpeningHeightDefaultKey[]).map(key => {
+    const spec = OPENING_HEIGHT_DEFAULTS[key], input = d.openingDefaultsInput?.[key];
+    const bounds = [spec.min, 600] as const;
+    const invalid = sceneHeightDraftInvalid(input, host._imperial, bounds);
+    return field({ label:st(labels[key]), htmlFor:id(key), help:shelp('space.default_opening_height.help'),
+      error:invalid ? st('scene.height.error') : undefined,
+      control:unitInput({id:id(key), fieldId:key, value:input?.text ?? sceneHeightText(d[key], host._imperial),
+        unit:t(host._imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+        min:Number(sceneHeightText(spec.min, host._imperial)), max:Number(sceneHeightText(600, host._imperial)),
+        placeholder:sceneHeightText(spec.fallback, host._imperial), step:'any', invalid,
+        preserveBadInput:input?.badInput,
+        onInput:(raw, element) => {
+          const parsed = sceneHeightInput(raw, host._imperial, bounds);
+          set(port,{...d, openingDefaultsInput:{...d.openingDefaultsInput,[key]:{text:raw,badInput:element.validity.badInput}},
+            ...(parsed.ok && !element.validity.badInput ? {[key]:parsed.value} : {})});
+        }})});
+  });
+  return formCard({id:'3d',title:st('space.section_3d'),body:spaceFormSections(port,[
           host._haSceneHeightsApi === 1 ? field({label:st('space.wall_section_height'),
             htmlFor:id('wall-section-height'),help:shelp('space.wall_section_height.help'),
             error:d.wallSectionHeightInvalid ? st('space.error_wall_section_height') : undefined,
@@ -380,17 +420,8 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
                 .pickerLabels=${host._colorPickerLabels} .color=${d.openingAccent3d?.c || '#ffffff'} .opacity=${d.openingAccent3d?.a ?? 1}
                 @hp-color-opacity-change=${(e:CustomEvent<{color:string;opacity:number}>)=>set(port,{...d,openingAccent3d:{c:e.detail.color,a:e.detail.opacity}})}
               ></hp-color-opacity>`})}),
-          field({label:t('space.fill_label'),help:port.help('space.fill_mode.help'),control:selectControl({
-      name:id('fill-mode'),value:d.fillMode === 'none' ? 'custom' : d.fillMode,ariaLabel:t('space.fill_label'),
-      options:SPACE_FILL_UI_MODES.filter(value => permitsRoomFill(planHostOf(host).capabilities,value) || value === d.fillMode)
-        .map(value => ({value,label:st(`space.fill_${value}`),disabled:!permitsRoomFill(planHostOf(host).capabilities,value)})),
-      onChange:v => set(port,{...d,fillMode:v})})}),
-          d.fillMode === 'custom' || d.fillMode === 'none' ? color('fill') : nothing,
-          planHostOf(host).capabilities.devices && d.fillMode === 'temp' ? html`<div class="hpf-field">
-      <span class="hpf-label hpf-labelrow">${st('space.temp_range')}${shelp('space.comfort.help')}</span>
-      <div class="hpf-temperature-range">${temperature('min')}${temperature('max')}</div>
-    </div>` : nothing,
-        ])});
+          ...(host._haSceneHeightsApi === 1 ? defaults : []),
+  ])});
 }
 
 function renderRoomCards(port: SpaceFormPort, d: SpaceDialogState, id: (n:string) => string): TemplateResult {

@@ -323,7 +323,12 @@ export function buildIsoOpeningBasis(
     ? ISO_VIEW_PROFILE.sectionHeightCm * policy.gateTopRatio
     : input.height_cm ?? (input.type === 'window' ? 86.8 : 128.8);
   const actualTop = bottom + heightCm * unit;
-  const visibleTop=Math.min(wallHeight,actualTop), hiddenByCut=visibleTop<=bottom;
+  // The cut and opening use different centimetre-to-plan conversions. Snap
+  // rounding noise at their shared height before it creates a zero-height lintel.
+  const atCut = Math.abs(actualTop - wallHeight)
+    <= Number.EPSILON * 8 * Math.max(wallHeight, actualTop);
+  const visibleTop = atCut ? wallHeight : Math.min(wallHeight, actualTop);
+  const hiddenByCut=visibleTop<=bottom;
   const profileHeight=Math.max(.001,visibleTop-bottom);
   const half = input.length / 2;
   const angle = input.angle * Math.PI / 180;

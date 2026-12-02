@@ -3,6 +3,7 @@
  * the geometry worker and the interactive controls.
  */
 import { markerHeightGeometry } from './marker-height';
+import { spaceOpeningHeightDefault } from './opening-height-defaults';
 import { ISO_ICON_SCALE } from './iso-tiles';
 import { ISO_LAB_OPENINGS } from './iso-lab-camera';
 import { isoMarkerOccluded } from './iso-marker-context';
@@ -369,13 +370,16 @@ export type IsoSourceOpening = {
 };
 
 export function isoSourceOpenings(
-  openings: readonly RenderOpening[], coordinateScale: number,
+  openings: readonly RenderOpening[], coordinateScale: number, settings?: Record<string, unknown>,
 ): IsoSourceOpening[] {
   return openings.flatMap((opening, sourceIndex) => opening.orphanReason ? [] : [{
     id: String(opening.id || sourceIndex),
     sourceIndex,
     type: opening.type,
-    height_cm: opening.height_cm, sill_height_cm: opening.sill_height_cm,
+    height_cm: opening.height_cm ?? (opening.type === 'window' || opening.type === 'door'
+      ? spaceOpeningHeightDefault(opening.type, 'height_cm', settings) : undefined),
+    sill_height_cm: opening.sill_height_cm ?? (opening.type === 'window'
+      ? spaceOpeningHeightDefault(opening.type, 'sill_height_cm', settings) : undefined),
     x: opening.rx,
     y: opening.ry,
     angle: Number(opening.angle) || 0,
@@ -447,7 +451,7 @@ export function createIsoStructuralSource(
   input: IsoStructuralSourceInput,
   openingGeometryPolicy: Readonly<IsoOpeningGeometryPolicy> = ISO_OPENING_GEOMETRY_POLICY,
 ): IsoStructuralSource {
-  const openings = isoSourceOpenings(input.openings, input.coordinateScale);
+  const openings = isoSourceOpenings(input.openings, input.coordinateScale, input.rawSpace?.settings);
   const openingHosts = openings.map((opening) =>
     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
   const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);

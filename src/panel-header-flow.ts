@@ -1,7 +1,7 @@
 import { headerControls, type HeaderPosition } from './header-motion';
 import { headerNavigationGroup, headerNavigationItem, headerNavigationIconSize } from './header-navigation-kit';
 
-export type PanelHeaderPhase = 0 | 1 | 2 | 3 | 4 | 5;
+export type PanelHeaderPhase = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export interface PanelHeaderChoice { phase: PanelHeaderPhase; phone: boolean }
 export interface PanelHeaderMeasurement extends PanelHeaderChoice { height: number; positions?: ReadonlyMap<string,HeaderPosition> }
 export interface PanelHeaderSpaces {
@@ -15,11 +15,11 @@ export interface PanelHeaderSpaces {
 export function choosePanelHeader(
   available: number, widths: readonly number[], wrappedFirstRow: number,
 ): PanelHeaderChoice {
-  for (let phase = 0; phase < 4; phase++) {
+  for (let phase = 0; phase < 5; phase++) {
     if (Number.isFinite(widths[phase]) && widths[phase] <= available)
       return { phase: phase as PanelHeaderPhase, phone: false };
   }
-  return { phase: 4, phone: wrappedFirstRow > available };
+  return { phase: 5, phone: wrappedFirstRow > available };
 }
 
 /** Count occupied control rows by overlapping vertical intervals, independent of
@@ -194,9 +194,9 @@ export function measurePanelHeader(
   const widths: number[] = [];
   header.parentElement?.appendChild(probe);
   try {
-    for (let phase = 0; phase < 4; phase++) {
+    for (let phase = 0; phase < 5; phase++) {
       probe.setAttribute('data-panel-flow', String(phase));
-      replaceTabs(phase >= 3);
+      replaceTabs(phase >= 4);
       widths.push(outerSize(copy, 'width'));
     }
     const actions = copy.querySelector(':scope > .header-actions') as HTMLElement | null;
@@ -208,10 +208,10 @@ export function measurePanelHeader(
     let choice = choosePanelHeader(available, widths, wrappedFirstRow);
     probe.setAttribute('data-panel-flow', String(choice.phase));
     probe.toggleAttribute('data-panel-phone', choice.phone);
-    replaceTabs(choice.phase >= 3);
+    replaceTabs(choice.phase >= 4);
     copy.style.width = available + 'px';
-    if (choice.phase === 4 && panelHeaderRows(headerControls(copy).map(([,element]) => element.getBoundingClientRect())) >= 3) {
-      choice = { phase: 5, phone: false };
+    if (choice.phase === 5 && panelHeaderRows(headerControls(copy).map(([,element]) => element.getBoundingClientRect())) >= 3) {
+      choice = { phase: 6, phone: false };
       applyPanelHeaderChoice(probe, choice);
       replaceTabs(true, true);
     }

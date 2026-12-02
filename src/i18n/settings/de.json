@@ -74,9 +74,9 @@
   "space.transparent_walls_3d": "Transparente Wände in 3D erlauben",
   "space.transparent_walls_3d.help": "In 3D gilt die gewählte Deckkraft der Farben für Seitenflächen und obere Schnittflächen. Ohne diese Option liegen beide Farben auf einem deckend weißen Untergrund.",
   "space.wall_fill.help.aria": "Hilfe: Wandfüllfarbe",
-  "space.wall_section_height": "Wandschnitthöhe",
+  "space.wall_section_height": "Wandhöhe",
   "space.wall_section_height.help": "Höhe der sichtbaren Wand über dem Boden. In 3D bleiben Teile von Öffnungen über dem Schnitt verborgen.",
-  "space.wall_section_height.help.aria": "Wandschnitthöhe",
+  "space.wall_section_height.help.aria": "Wandhöhe",
   "space.error_wall_section_height": "Geben Sie 1 bis 600 cm (0,39 bis 236,22 Zoll) ein oder lassen Sie das Feld leer.",
   "opening.height_3d": "Höhe der Öffnung",
   "opening.sill_3d": "Unterkante über dem Boden",
@@ -563,5 +563,11 @@
   "marker.error_link_length": "Der Link darf höchstens 2000 Zeichen enthalten.",
   "marker.error_description_length": "Die Beschreibung darf höchstens 4000 Zeichen enthalten.",
   "marker.error_glow_radius": "Geben Sie einen Radius von 0,1 bis 100 Metern (etwa 0,33 bis 328 Fuß) ein oder leeren Sie das Feld für den gemeinsamen Radius.",
-  "marker.error_numeric_range": "Wählen Sie eine Zahl im zulässigen Bereich."
+  "marker.error_numeric_range": "Wählen Sie eine Zahl im zulässigen Bereich.",
+  "space.section_3d": "3D-Einstellungen",
+  "space.default_door_height": "Standard-Türhöhe",
+  "space.default_window_sill": "Standard-Fensterhöhe über dem Boden",
+  "space.default_window_height": "Standard-Fensterhöhe",
+  "space.default_opening_height.help": "Für Öffnungen ohne individuellen Wert. Leer lassen, um die ursprüngliche Höhe zu verwenden. Gilt nur für 3D.",
+  "space.default_opening_height.help.aria": "Hilfe: Standardhöhen der Öffnungen"
 }

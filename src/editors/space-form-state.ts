@@ -14,6 +14,8 @@ import type { SpaceDialogState } from '../space-dialog';
 import { strictNumber } from '../space-dialog';
 import { GRID_CELL_CM_MAX, GRID_CELL_CM_MIN, gridCellFieldToCm } from '../grid-scale';
 import { dialogDirty, forgetDialogBaseline, rememberDialogBaseline, stableKey } from './dialog-baseline';
+import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
+import { sceneHeightDraftInvalid } from './scene-height-input';
 
 /**
  * Ключи, которые не являются настройками: транзиентные поля пикера файлов,
@@ -22,7 +24,7 @@ import { dialogDirty, forgetDialogBaseline, rememberDialogBaseline, stableKey } 
 const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
   'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect', 'cellCmInput',
   'tempMinInput', 'tempMaxInput', 'northDegInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
-  'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy',
+  'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput',
 ]);
 
 /** Нормализованный отпечаток черновика: только настройки, ключи по алфавиту. */
@@ -76,7 +78,7 @@ export interface SpaceDialogProblem {
   field: string;
   /** Ключ i18n сообщения. */
   message: 'space.error_title' | 'space.error_plan' | 'space.error_scale'
-    | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north' | 'space.error_wall_section_height';
+    | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north' | 'space.error_wall_section_height' | 'scene.height.error';
 }
 
 /**
@@ -101,6 +103,10 @@ export function spaceDialogProblems(
   }
   if (d.wallSectionHeightInvalid) {
     problems.push({ field: `${idPrefix}-wall-section-height`, message: 'space.error_wall_section_height' });
+  }
+  for (const [key, spec] of Object.entries(OPENING_HEIGHT_DEFAULTS)) {
+    if (sceneHeightDraftInvalid(d.openingDefaultsInput?.[key as OpeningHeightDefaultKey], imperial, [spec.min, 600]))
+      problems.push({ field: `${idPrefix}-${key}`, message: 'scene.height.error' });
   }
   if (d.fillMode === 'temp') {
     const min = strictNumber(d.tempMinInput ?? String(d.tempMin));
