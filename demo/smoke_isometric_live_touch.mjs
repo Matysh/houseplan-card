@@ -565,6 +565,7 @@ out.kioskSettingOffIsFlat = await page.evaluate(async () => {
       state: shell?.getAttribute('data-hp-state') ?? null,
       floorCache: shell?.getAttribute('data-hp-floor-cache') ?? null,
       projection: stage?.getAttribute('data-projection') ?? null,
+      transitionBusy: card._modeTransitionBusy,
       stageClass: stage?.getAttribute('class') ?? null });
   };
   snapshot('push-delivered');
@@ -576,14 +577,15 @@ out.kioskSettingOffIsFlat = await page.evaluate(async () => {
   if (card._cfgRev < rev || card._serverCfg?.settings?.volumetric_view !== false)
     throw new Error('kiosk setting push was not adopted: ' + JSON.stringify(diagnostics));
   // Revision acknowledgement is not scene readiness: asynchronous floor work
-  // can deliberately retain the previous complete ISO frame. Wait for this
-  // mounted kiosk's public ready terminal, never for the desired projection.
+  // can deliberately retain the previous complete 3D frame. The floor can
+  // become ready during the fade, so wait for the mode transition to settle.
   // The global test facade still addresses the removed original card here.
   const ready = () => {
     const shell = card.renderRoot.querySelector('ha-card[data-hp-state]');
+    const stage = card.renderRoot.querySelector('.stage:not([data-hp-floor-cache])');
     return shell?.getAttribute('data-hp-state') === 'ready'
       && !shell.hasAttribute('data-hp-floor-cache')
-      && !!card.renderRoot.querySelector('.stage:not([data-hp-floor-cache])');
+      && !!stage && !stage.inert && !card._modeTransitionBusy;
   };
   const readinessStarted = performance.now();
   while (!ready() && performance.now() - readinessStarted < 5000)
