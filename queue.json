@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32046,
+  "revision": 32047,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -7676,7 +7676,8 @@
       "presentation": {
         "round": 2,
         "occurredAt": "2026-12-02T16:48:00.680Z"
-      }
+      },
+      "runId": 46928811305
     }
   },
   "waiting": [],
@@ -7744,6 +7745,10 @@
     },
     "finish:ab948be9-386a-48d7-8969-e7931289d79e:finish:4:review-requested": {
       "digest": "22d9de6b983fde453423254048527b326045bc49414d7f534bf36d74acc4cedb",
+      "issue": 1649
+    },
+    "finish:ab948be9-386a-48d7-8969-e7931289d79e:finish:6:review-presentation": {
+      "digest": "30d08b60fe761f4baf1a57f7f520975e714180320a879160017608f6e6e9590a",
       "issue": 1649
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
