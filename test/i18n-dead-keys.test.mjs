@@ -79,8 +79,8 @@ test('help accessibility copy is derived from every literal help consumer', () =
   // отображения, размер и поворот) — 34 → 38.
   // #948 removes the three redundant fill/backup/maintenance help popups.
   // #945 v7 restores field-specific help; keep every accessible name counted.
-  assert.equal(consumers.derivedHelpAria.size, 38, '#1629 adds the wall-cut height explanation');
-  for (const key of ['marker.height.help.aria', 'space.wall_section_height.help.aria']) {
+  assert.equal(consumers.derivedHelpAria.size, 39, '#1649 adds an explanation of the space opening defaults');
+  for (const key of ['marker.height.help.aria', 'space.wall_section_height.help.aria', 'space.default_opening_height.help.aria']) {
     assert.ok(consumers.derivedHelpAria.has(key), 'expected a literal help consumer for ' + key);
   }
   for (const key of consumers.derivedHelpAria) {

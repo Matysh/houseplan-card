@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIsoOpeningBasis, isoOpeningMasonry, projectIsoOpeningStructure, projectIsoOpening } from '../test-build/iso-openings.js';
-import { projectPlanPoint } from '../test-build/iso-projection.js';
+import { buildIsoOpeningBasis, isoOpeningMasonry, isoOpeningMasonryBands, projectIsoOpeningStructure, projectIsoOpening } from '../test-build/iso-openings.js';
+import { projectPlanPoint, isoDisplayWallHeight } from '../test-build/iso-projection.js';
+import { GRID_PITCH } from '../test-build/canvas-constants.js';
+import { gridVisualUnits } from '../test-build/grid-scale.js';
 import { isoMarkerBehindWall } from '../test-build/iso-marker-context.js';
 import { planFaceMesh } from '../test-build/plan-3d-mesh.js';
 import { plan3dCladWallSides, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
@@ -10,6 +12,29 @@ import { plan3dCladWallSides, plan3dWallInk, plan3dWallShell, plan3dWallSideFace
 const opening = (patch={}) => ({id:'one',sourceIndex:0,type:'window',x:100,y:80,angle:0,length:120,
   flipH:false,flipV:false,topShift:12,face:{ox:0,oy:5,cm:20,side:1},...patch});
 const camera = yaw => ({rotDeg:yaw,tiltDeg:50,xyScale:1,zScale:1,origin:[0,0],floorScaleY:Math.sin(40*Math.PI/180)});
+
+test('windows at the wall cut have no rounding-induced lintel, while lower windows retain one', () => {
+  for (const cellCm of [5, 10, 2.54, 1, 1000]) {
+    const wallHeight = gridVisualUnits(isoDisplayWallHeight(), cellCm);
+    const topShift = 20 / cellCm * GRID_PITCH;
+    for (const dimensions of [{}, { sill_height_cm: 53.2, height_cm: 86.8 },
+      { sill_height_cm: 53.2, height_cm: 86.9 }]) {
+      const basis = buildIsoOpeningBasis(opening({ topShift, ...dimensions }), wallHeight);
+      assert.equal(basis.apertureTop, wallHeight, `window meets the cut at cell size ${cellCm}`);
+      assert.equal(isoOpeningMasonryBands(basis).length, 1, 'only masonry below the sill');
+      assert.ok(!projectIsoOpeningStructure(basis, camera(35), true)
+        .some(surface => surface.kind.startsWith('opening-lintel')));
+    }
+    const lower = buildIsoOpeningBasis(opening({ topShift, sill_height_cm: 53.2, height_cm: 86.7 }), wallHeight);
+    const bands = isoOpeningMasonryBands(lower);
+    assert.equal(bands.length, 2, 'a real height difference creates a lintel');
+    assert.equal(bands[1].bottom, lower.actualTop);
+    assert.equal(bands[1].top, wallHeight);
+    const surfaces = projectIsoOpeningStructure(lower, camera(35), true);
+    for (const kind of ['opening-lintel-side', 'opening-lintel-top', 'opening-lintel-underside'])
+      assert.ok(surfaces.some(surface => surface.kind === kind), `solid lintel includes ${kind}`);
+  }
+});
 
 test('a taller section preserves opening dimensions, plan anchors, poses and profile thickness', () => {
   const cases = [

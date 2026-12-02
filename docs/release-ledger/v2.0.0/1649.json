@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1649,
+  "baseStable": "v2.0.0",
+  "category": "major",
+  "rationale": "Adds a toolbar control and editable per-space opening dimensions, and improves the visible 3D transition and lighting.",
+  "summary": {
+    "ru": "Кнопка 3D на панели, плавная смена вида, высоты проёмов по умолчанию для пространства и более плавные тени.",
+    "en": "Switch 3D from the toolbar, transition smoothly, set opening heights per space and render smoother shadows."
+  }
+}

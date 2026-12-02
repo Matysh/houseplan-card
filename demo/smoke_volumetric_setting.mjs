@@ -1,11 +1,10 @@
-// #649 п.4 (docs/ISOMETRIC.md, Stage 6): 2.5D is the installation-wide switch
-// «General settings › Appearance and background», first as approved in v10.
-// Saving it changes the View in floors with visible borders and in the kiosk;
-// editors stay Flat; «Reset» turns it off; there is no card toggle or alpha entry.
+// The installation-wide 3D preference is shared by the toolbar and General
+// settings. Explicit View overrides and kiosk cannot write that preference.
 import { launch, checkAll, finish } from './serve.mjs';
 
-const { page, browser } = await launch({ width: 1280, height: 900 });
+const { page, browser } = await launch({ width: 1660, height: 900 });
 const res = await page.evaluate(async () => {
+  document.getElementById("host").style.width = "100%";
   const out = {};
   const c = window.__card;
   const t = window.__hpTest;
@@ -35,7 +34,9 @@ const res = await page.evaluate(async () => {
   await t.setServerConfig(cfg=>{
     for(const space of cfg.spaces)space.settings={...space.settings,show_borders:true};
   });
-  out.noCardToggle = !sr().querySelector('[data-hp="projection-toggle"], .projection-toggle');
+  const toolbar = () => sr().querySelector('[data-hp="view-3d"]');
+  out.toolbarOffByDefault = await waitFor(() => toolbar()?.getAttribute('aria-pressed') === 'false'
+    && toolbar().getBoundingClientRect().width > 0);
   out.startsFlat = !iso();
   out.dialogOpens = await openSettings();
   const display = q('.hpf-card[data-card="display"]');
@@ -61,6 +62,8 @@ const res = await page.evaluate(async () => {
   await save();
   out.saveSwitchesAtOnce = await waitFor(() => iso());
   out.storedAsTrue = c._serverCfg.settings.volumetric_view === true;
+  out.generalUpdateReachesToolbar = await waitFor(() => toolbar()?.getAttribute('aria-pressed') === 'true'
+    && !toolbar().disabled);
 
   // Every space follows the one setting.
   await t.switchSpace('garden');
@@ -84,6 +87,7 @@ const res = await page.evaluate(async () => {
   document.body.appendChild(kiosk);
   out.kioskIso = await waitFor(() => !!kiosk.renderRoot?.querySelector('.stage')
     && iso(kiosk.renderRoot), 10000);
+  out.kioskDoesNotOfferToolbarToggle = !kiosk.renderRoot.querySelector('[data-hp="view-3d"]');
   kiosk.remove();
 
   // Reset turns it off; saving returns Flat without a reload.
@@ -96,6 +100,34 @@ const res = await page.evaluate(async () => {
   await save();
   out.resetSavesFlat = await waitFor(() => !iso());
   out.falseNotStored = !('volumetric_view' in (c._serverCfg.settings || {}));
+
+  // Fixed card View retains its own projection even with a different default.
+  const inherited = {...c._config};
+  c.setConfig({...inherited, view: 'iso'});
+  out.fixedCardViewKeepsItsProjection = await waitFor(() => iso() && !toolbar());
+  c.setConfig(inherited);
+  await waitFor(() => !iso() && toolbar() && !toolbar().disabled);
+
+  // The actual write path must roll the toolbar back after a failed save.
+  const hass = c.hass;
+  let refused = false;
+  c.hass = {...hass, callWS: request => {
+    if (request.type === 'houseplan/config/set') {
+      refused = true;
+      return Promise.reject(Error('Fixture refused 3D preference'));
+    }
+    return hass.callWS(request);
+  }};
+  toolbar().click();
+  out.refusedToolbarWriteRestoresFlat = await waitFor(() => refused && !toolbar().disabled
+    && toolbar().getAttribute('aria-pressed') === 'false' && !iso());
+  c.hass = hass;
+
+  toolbar().click();
+  out.toolbarWritesGlobalOn = await waitFor(() => iso() && !toolbar().disabled);
+  await openSettings();
+  out.toolbarUpdateReachesGeneral = q('#gs-volumetric-view').checked;
+
   return out;
 });
 checkAll(res);

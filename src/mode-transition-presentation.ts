@@ -366,7 +366,8 @@ export class ModeTransitionPresentation {
     if (state.targetMode !== this.host.mode) return;
     if (this.host.modeProjectionCrossing) {
       const progress = state.progress ?? 0;
-      this.projectionOpacity = Math.abs(progress * 2 - 1);
+      const opacity = Math.abs(progress * 2 - 1);
+      this.projectionOpacity = opacity * opacity * (3 - 2 * opacity);
       const scene = this.host.renderRoot.querySelector<HTMLElement>('.zoomwrap');
       if (scene) scene.style.opacity = String(this.projectionOpacity);
     }
@@ -448,6 +449,7 @@ export class ModeTransitionPresentation {
     request: number,
     from: ModeVisualState,
     targetMode: HouseplanMode,
+    duration: number = controlMotion.mode.duration,
   ): void {
     const layout = this.host.editorRuntime?.modeLayoutFor(targetMode);
     if (layout) {
@@ -557,7 +559,7 @@ export class ModeTransitionPresentation {
           commitHouseplanViewport(this.host.owner, true);
         } else scheduleHouseplanViewport(this.host.owner, true, true);
         this.host.modeTransition.start(from, to, targetMode,
-          this.host.reducedMotion || forceAtomic ? 0 : controlMotion.mode.duration);
+          this.host.reducedMotion || forceAtomic ? 0 : duration);
       });
     });
   }

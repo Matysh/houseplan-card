@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { launch, reportPageErrors } from './serve.mjs';
 import { prepareGoldenScenario } from './golden/harness.mjs';
 import { GOLDEN_SCENARIOS } from './golden/matrix.mjs';
+import { fixtureWallKey } from './fixtures/wall-key.mjs';
 
 const root = resolve(process.argv[2] ?? '.');
 const output = resolve(process.argv[3] ?? 'artifacts/process-next/webgl-light-edge');
@@ -12,13 +13,14 @@ const base = GOLDEN_SCENARIOS.find(scene => scene.id === 'lighting-opaque-glow-t
 const { page, browser } = await launch(viewport, 1, ['--force-color-profile=srgb'],
   { reducedMotion: 'reduce', colorScheme: 'dark', locale: 'en-US' }, resolve(root, 'demo/srv'), root);
 try {
-  const samplePair = async (name, door, led = false, back = false) => {
+  const samplePair = async (name, door, led = false, back = false, fineGrid = false) => {
+    const planScale = fineGrid ? 5 : 1;
     const images = [];
     for (const active of [false, true]) {
       const initial = door == null;
       await prepareGoldenScenario(page, { ...base, panelHost: true, projection: 'iso',
         extraOpenings: [], warmPixelRegion: undefined, showNames: false,
-        zoom: initial ? 3.5 : 1.4, zoomCenter: [505, 482],
+        zoom: fineGrid ? 1 : initial ? 3.5 : 1.4, zoomCenter: [505, 482],
         ...(back ? { rotation: 180, decorOverride: [{ id: 'rotation-witness',
           kind: 'line', x1: .13, y1: .19, x2: .26, y2: .19, width_cm: 1,
           color: '#71808c', opacity: .5 }] } : {}),
@@ -31,8 +33,30 @@ try {
             attributes: { current_position: door } } } : {}),
         },
       }, (fixture, scenario) => {
-        if (initial) return;
         const space = fixture.config.spaces.find(space => space.id === scenario.space);
+        if (fineGrid) {
+          // Preserve the physical floor width and light placement at a 1 cm cell.
+          const scalePoint = point => point.map(value => value * planScale);
+          const scaleWall = wall => ({...wall, a: scalePoint(wall.a), b: scalePoint(wall.b)});
+          space.cell_cm = 1;
+          space.view_box = scalePoint(space.view_box);
+          space.settings.wall_section_height_cm = 240;
+          for (const room of space.rooms) room.poly = room.poly.map(scalePoint);
+          space.walls = space.walls.map(row => {
+            const wall = scaleWall(row);
+            return {...wall, key: fixtureWallKey(wall.a, wall.b)};
+          });
+          space.partitions = space.partitions.map(scaleWall);
+          for (const column of space.wall_columns) column.center = scalePoint(column.center);
+          for (const opening of space.openings) {
+            opening.x *= planScale; opening.y *= planScale; opening.length *= planScale;
+          }
+          for (const marker of Object.values(fixture.layout)) {
+            if (marker.s !== space.id) continue;
+            marker.x *= planScale; marker.y *= planScale;
+          }
+        }
+        if (initial) return;
         space.wall_columns = [];
         space.partitions = [{ id: 'far-wall-receiver', a: [.32,.37], b: [.32,.78], cm: 18 }];
         space.openings.find(opening => opening.id === 'light-door').contact = 'cover.golden_door_half';
@@ -46,7 +70,7 @@ try {
       const card = window.__goldenCard;
       return !!card._plan3dHost?.viewport.painted && !!card._plan3dPresentation.world.lights.length === active;
     }, active);
-    const result = await page.evaluate(async (back) => {
+    const result = await page.evaluate(async ({back, planScale}) => {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const card = window.__goldenCard, h = card._plan3dHost, { canvas } = h;
       const { camera } = h.viewport.painted;
@@ -70,17 +94,18 @@ try {
         center[0] + tangent[0] * offset + side * face.depth / 2 * normal[0],
         center[1] + tangent[1] * offset + side * face.depth / 2 * normal[1], height);
       const z = (wallHeight + apertureTop) / 2;
+      const jamb = [-16, -12, -7, -4, 1, 20].map(step => -span + step * planScale);
       return { center, start, end, tangent, face: face.offset, wallHeight, camera: camera.position.toArray(),
         lights: h.presentation.world.lights.map(({ id, points, height, ribbon }) => ({ id, points, height, ribbon })),
-        lintel: [-span-16,-span-12,-span-7,-span-4,-span+1,-span+20,-28,0,28,
-          span-20,span-1,span+4,span+7,span+12,span+16].map(offset => receiver(offset,z)),
+        lintel: [...jamb, -28 * planScale, 0, 28 * planScale, ...jamb.slice().reverse().map(offset => -offset)]
+          .map(offset => receiver(offset, z)),
         floor: [[520,540],[480,540],[458,564],[390,615],[390,653],[380,699]]
           .map(([x,y]) => sample(x,y,0)),
         // The separate far wall has its face 9 cm from its 320-unit axis.
         opposite: [sample(327.5,540,12), sample(327.5,540,87), sample(327.5,620,12), sample(327.5,575,12)],
         wallWash: [receiver(145,10), receiver(160,10), receiver(175,10)],
       };
-      }, back);
+      }, {back, planScale});
       images.push(result);
       await page.screenshot({path: resolve(output, `${name}-${active ? 'on' : 'off'}.png`)});
     }
@@ -96,12 +121,15 @@ try {
     return result;
   };
   const initial = await samplePair('lintel', null);
+  const fine = await samplePair('lintel-fine-grid', null, false, false, true);
   const open = await samplePair('open', 100), partial = await samplePair('partial', 50), closed = await samplePair('closed', 0);
   const led = await samplePair('led-front', 0, true), ledBack = await samplePair('led-back', 0, true, true);
-  const { lintel, floor } = initial;
-  assert.ok(lintel[7] > 24, 'the light is still visible on the masonry');
-  assert.ok(Math.abs(lintel[3] - lintel[4]) <= 2 && Math.abs(lintel[10] - lintel[11]) <= 2,
-    `sharp glow boundary at the jamb projected onto the lintel: ${lintel}`);
+  const { floor } = initial;
+  for (const {name, lintel: samples} of [initial, fine]) {
+    assert.ok(samples[7] > 24, `${name}: the light is still visible on the masonry: ${samples}`);
+    assert.ok(Math.abs(samples[3] - samples[4]) <= 2 && Math.abs(samples[10] - samples[11]) <= 2,
+      `${name}: sharp glow boundary at the jamb projected onto the lintel: ${samples}`);
+  }
   assert.ok(floor[0] > 70 && floor[1] > 70 && floor.at(-1) <= 6,
     `keep the bright passage and dark side behind masonry: ${floor}`);
   assert.ok(open.opposite[0] > 8 && open.opposite[1] <= 4 && open.opposite[2] > 6,

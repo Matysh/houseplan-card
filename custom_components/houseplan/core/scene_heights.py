@@ -4,6 +4,11 @@ from __future__ import annotations
 import voluptuous as vol
 
 SCENE_HEIGHTS_API = 1
+OPENING_HEIGHT_DEFAULTS_API = 1
+SCENE_HEIGHTS_WITH_DEFAULTS_WRITER = 2
+SPACE_OPENING_HEIGHT_DEFAULT_FIELDS = (
+    "door_height_default_cm", "window_sill_default_cm", "window_height_default_cm",
+)
 
 
 def _strict_number(value: object) -> int | float:
@@ -58,18 +63,26 @@ def _records(parent: dict, field: str) -> dict[str, dict]:
 
 def preserve_scene_heights(candidate: dict, previous: dict | None, writer: object) -> None:
     """Keep omitted heights from earlier ordinary writers; new writers own resets."""
-    if not previous or (type(writer) is int and writer == SCENE_HEIGHTS_API):
+    if not previous or (type(writer) is int and writer == SCENE_HEIGHTS_WITH_DEFAULTS_WRITER):
         return
+    preserve_existing_dimensions = type(writer) is not int or writer != SCENE_HEIGHTS_API
+    fields: tuple[str, ...] = SPACE_OPENING_HEIGHT_DEFAULT_FIELDS
+    if preserve_existing_dimensions:
+        fields += ("wall_section_height_cm",)
     old = _records(previous, "spaces")
     for identity, space in _records(candidate, "spaces").items():
         before = old.get(identity)
         if before is None:
             continue
         old_settings = before.get("settings")
-        if isinstance(old_settings, dict) and "wall_section_height_cm" in old_settings:
+        if isinstance(old_settings, dict) and any(field in old_settings for field in fields):
             settings = space.setdefault("settings", {})
             if isinstance(settings, dict):
-                settings.setdefault("wall_section_height_cm", old_settings["wall_section_height_cm"])
+                for field in fields:
+                    if field in old_settings:
+                        settings.setdefault(field, old_settings[field])
+        if not preserve_existing_dimensions:
+            continue
         old_openings = _records(before, "openings")
         for opening_id, opening in _records(space, "openings").items():
             previous_opening = old_openings.get(opening_id, {})

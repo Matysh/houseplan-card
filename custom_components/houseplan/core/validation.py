@@ -53,6 +53,8 @@ from .room_appearance import preserve_space_appearance as preserve_space_appeara
 from .scene_heights import (
     FURNITURE_ELEVATION_CM,
     FURNITURE_HEIGHT_CM,
+    OPENING_HEIGHT_CM,
+    SILL_HEIGHT_CM,
     STAIR_HEIGHT_CM,
     WALL_SECTION_HEIGHT_CM,
     normalize_opening_heights,
@@ -1751,6 +1753,9 @@ SPACE_DISPLAY_SCHEMA = vol.Schema(
         vol.Optional("wall_fill"): _APPEARANCE_COLOR,
         vol.Optional("transparent_walls_3d"): bool,
         vol.Optional("wall_section_height_cm"): WALL_SECTION_HEIGHT_CM,
+        vol.Optional("door_height_default_cm"): OPENING_HEIGHT_CM,
+        vol.Optional("window_sill_default_cm"): SILL_HEIGHT_CM,
+        vol.Optional("window_height_default_cm"): OPENING_HEIGHT_CM,
         vol.Optional("opening_accent_3d"): _APPEARANCE_COLOR,
         # per-space background around the plan; absent = inherit the global one
         vol.Optional("bg_color"): _COLOR,

@@ -74,9 +74,9 @@
   "space.transparent_walls_3d": "Allow transparent walls in 3D",
   "space.transparent_walls_3d.help": "Applies the selected colour opacity to wall sides and top cuts in 3D. With this option off, both colours are painted over an opaque white base.",
   "space.wall_fill.help.aria": "Help: wall fill colour",
-  "space.wall_section_height": "Wall cut height",
+  "space.wall_section_height": "Wall height",
   "space.wall_section_height.help": "Height of the visible wall above the floor. In 3D, parts of openings above the cut are hidden.",
-  "space.wall_section_height.help.aria": "Wall cut height",
+  "space.wall_section_height.help.aria": "Wall height",
   "space.error_wall_section_height": "Enter a height from 1 to 600 cm (0.39 to 236.22 in), or leave it empty for the default.",
   "opening.height_3d": "Opening height",
   "opening.sill_3d": "Bottom edge above floor",
@@ -563,5 +563,11 @@
   "marker.error_link_length": "Use a link of no more than 2000 characters.",
   "marker.error_description_length": "Use a description of no more than 4000 characters.",
   "marker.error_glow_radius": "Enter a radius from 0.1 to 100 metres (about 0.33 to 328 feet), or clear the field to use the shared radius.",
-  "marker.error_numeric_range": "Choose a number within the allowed range."
+  "marker.error_numeric_range": "Choose a number within the allowed range.",
+  "space.section_3d": "3D settings",
+  "space.default_door_height": "Default door height",
+  "space.default_window_sill": "Default window height above floor",
+  "space.default_window_height": "Default window height",
+  "space.default_opening_height.help": "Used for openings without an individual value. Leave empty to restore the original height. Applies only to 3D.",
+  "space.default_opening_height.help.aria": "Help: default opening heights"
 }

@@ -218,6 +218,66 @@ result.hiddenProjectionRecovery=await page.evaluate(async()=>{
 });
 
 
+// #1649: use the actual toolbar switch and inspect the first visible frame.
+await page.setViewportSize({width: 2080, height: 900});
+await page.evaluate(() => { document.getElementById('host').style.width = '100%'; });
+await page.evaluate(async () => {
+  await window.__hpTest.setVolumetricView(false);
+  await window.__hpTest.setServerConfig(config => {
+    const space = config.spaces.find(row => row.id === window.__card._space);
+    space.settings = { ...space.settings, show_borders: true };
+    return config;
+  });
+  await window.__hpTest.settled();
+});
+const projectionButton = page.locator('houseplan-card').first().locator('[data-hp=view-3d]');
+await projectionButton.waitFor({state: 'visible'});
+const transitions = await page.evaluate(async () => {
+  const card = window.__card, root = card.renderRoot;
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const read = () => {
+    const scene = root.querySelector('.zoomwrap'), style = getComputedStyle(scene);
+    return {
+      visible: style.visibility === 'visible' && Number(style.opacity) > .002,
+      busy: card._modeTransitionBusy,
+      projection: card._renderProjection,
+      native: scene.querySelectorAll('[data-hp-3d-native]').length,
+      outlines: scene.querySelectorAll('[data-hp-3d-native-outline]').length,
+      full: !!card._spatial.paintedStamp && !!card._plan3dHost?.keepsFullPixels,
+      inert: card._stageEl.inert,
+      header: root.querySelector('.hdr .head').getBoundingClientRect().height,
+    };
+  };
+  const button = root.querySelector('[data-hp=view-3d]');
+  const rows = [];
+  for (const target of ['iso', 'flat']) {
+    const samples = [], deadline = performance.now() + 10000;
+    button.click();
+    do {
+      await frame();
+      samples.push(read());
+      if (performance.now() > deadline) throw Error('Toolbar projection handoff did not settle: ' + target);
+    } while (samples.at(-1).busy || samples.at(-1).projection !== target);
+    await frame();
+    // The preference must be persisted as well as painted.
+    const { config } = await card.hass.callWS({type: 'houseplan/config/get'});
+    rows.push({ target, samples, last: read(), saved: config.settings?.volumetric_view === true,
+      pressed: button.getAttribute('aria-pressed') === 'true' });
+  }
+  return rows;
+});
+for (const {target, samples, last, saved, pressed} of transitions) {
+  const ascending = target === 'iso';
+  const visibleDestination = samples.filter(row => row.projection === target && row.visible);
+  result['toolbarProjectionVisibility-' + target] = samples.some(row => row.busy && row.inert)
+    && samples.some(row => !row.visible) && samples.every(row => row.header > 0)
+    && visibleDestination.some(row => row.busy) && last.visible && !last.inert && saved === ascending && pressed === ascending;
+  result['toolbarFirstFrameContacts-' + target] = visibleDestination.length > 0 && (ascending
+    ? last.native > 0 && last.outlines > 0 && visibleDestination.every(row => row.full
+      && row.native === last.native && row.outlines === last.outlines)
+    : visibleDestination.every(row => row.native === 0 && row.outlines === 0));
+}
+
 // #1344: both owned hold phases remain busy/inert; host consumers can cancel them.
 await page.evaluate(async()=>{await window.__hpTest.setVolumetricView(false);await window.__card._viewRuntimes.live.ensure();await window.__hpTest.settled();});
 for(const phase of [0,1])for(const action of ['ha','camera','reduced']){

@@ -35,12 +35,13 @@ const styleBodiesFor = (...selectorParts) => [...styles.matchAll(/([^{}]+)\{([^{
   .join('\n');
 
 test('#649/#1516 the full plan surfaces share the saved 3D preference and static space cards stay flat', () => {
-  const preference = section(card, 'private get _isoEnabled()', 'private readonly _furnitureVolumeObserver');
+  const preference = section(card, 'private get _viewOverride()', 'private readonly _furnitureVolumeObserver');
   assert.match(preference, /this\.panelHost \? this\._externalScreen\.view : this\._config\?\.view/);
-  assert.match(preference, /return validPlanView\(view\) \? view === 'iso' : volumetricViewOf\(this\._settings\);/);
+  assert.match(preference, /return validPlanView\(view\) \? view : undefined;/);
+  assert.match(preference, /return view === undefined \? volumetricViewOf\(this\._settings\) : view === 'iso';/);
   assert.match(card, /return this\._mode === 'view' && this\._isoEnabled && this\._spaceDisplayForRender\(\)\.showBorders \? 'iso' : 'flat';/);
   assert.doesNotMatch(card, /data-hp="projection-toggle"|_viewPreference|houseplan_card_view_v1|_labsIso/,
-    'no browser-wide projection preference, header button or alpha gate');
+    'no retired browser-local projection preference or alpha gate');
   assert.doesNotMatch(labs, /id: 'iso'/, 'the alpha registry no longer ships 2.5D');
   assert.match(card, /iso \? `projection-iso \$\{deviceThemeClass\(this\._renderPlanHass\)\}` : ''/);
   assert.doesNotMatch(card, /projection-\$\{projection\}/,

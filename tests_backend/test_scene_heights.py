@@ -20,7 +20,12 @@ def _config() -> dict:
         "title": "Ground floor",
         "view_box": [0, 0, 1, 1],
         "rooms": [{"id": "r1", "name": "Room", "poly": [[0, 0], [1, 0], [1, 1], [0, 1]]}],
-        "settings": {"wall_section_height_cm": 90},
+        "settings": {
+            "wall_section_height_cm": 90,
+            "door_height_default_cm": 150,
+            "window_sill_default_cm": 0,
+            "window_height_default_cm": 100.5,
+        },
         "openings": [{"id": "o1", "type": "window", "x": 0.5, "y": 0.0, "angle": 0,
                       "length": 0.2, "height_cm": 120, "sill_height_cm": 0, "contact": "binary_sensor.test"}],
         "decor": [{"kind": "furniture", "id": "desk", "symbol": "desk", "x": 0.1, "y": 0.1,
@@ -37,7 +42,10 @@ def _ordinary(doc: dict, previous: dict, writer=None) -> dict:
 def test_plan_only_projects_physical_dimensions_but_not_device_binding():
     original = SPACE_SCHEMA(_config()["spaces"][0])
     projected = _project_plan_only_space(original)
-    assert projected["settings"]["wall_section_height_cm"] == 90
+    assert all(projected["settings"][field] == original["settings"][field] for field in (
+        "wall_section_height_cm", "door_height_default_cm",
+        "window_sill_default_cm", "window_height_default_cm",
+    ))
     assert projected["openings"][0]["sill_height_cm"] == 0
     assert projected["openings"][0]["height_cm"] == 120
     assert "contact" not in projected["openings"][0]
@@ -46,7 +54,7 @@ def test_plan_only_projects_physical_dimensions_but_not_device_binding():
     assert _project_plan_only_space(SPACE_SCHEMA(projected)) == projected
 
 
-@pytest.mark.parametrize("writer", [None, False, True, "1", 2])
+@pytest.mark.parametrize("writer", [None, False, True, "1", 3])
 def test_previous_writer_keeps_known_dimensions_by_record_id(writer):
     original = _config()
     doc = deepcopy(original)
@@ -60,7 +68,10 @@ def test_previous_writer_keeps_known_dimensions_by_record_id(writer):
     desk.pop("elevation_cm")
     desk["x"] = 0.2
     checked = _ordinary(doc, original, writer)["spaces"][0]
-    assert checked["settings"]["wall_section_height_cm"] == 90
+    assert all(checked["settings"][field] == original["spaces"][0]["settings"][field] for field in (
+        "wall_section_height_cm", "door_height_default_cm",
+        "window_sill_default_cm", "window_height_default_cm",
+    ))
     assert checked["openings"][0]["height_cm"] == 120
     assert checked["openings"][0]["sill_height_cm"] == 0
     assert checked["openings"][0]["length"] == 0.3
@@ -83,6 +94,23 @@ def test_current_writer_can_restore_defaults_and_does_not_revive_deleted_height(
     assert "wall_section_height_cm" not in checked["settings"]
     assert not checked["openings"][0].keys() & {"height_cm", "sill_height_cm"}
     assert not checked["decor"][0].keys() & {"height_cm", "elevation_cm"}
+
+
+@pytest.mark.parametrize("writer", [1, 2])
+def test_opening_defaults_reset_requires_a_writer_that_knows_them(writer):
+    original = _config()
+    doc = deepcopy(original)
+    space = doc["spaces"][0]
+    space["settings"].clear()
+    space["openings"][0].pop("height_cm")
+    checked = _ordinary(doc, original, writer)["spaces"][0]
+    assert "wall_section_height_cm" not in checked["settings"]
+    assert "height_cm" not in checked["openings"][0]
+    for key in ("door_height_default_cm", "window_sill_default_cm", "window_height_default_cm"):
+        if writer == 1:
+            assert checked["settings"][key] == original["spaces"][0]["settings"][key]
+        else:
+            assert key not in checked["settings"]
 
 
 @pytest.mark.parametrize("kind, keys", [
@@ -109,6 +137,9 @@ def test_opening_dimensions_follow_result_type_even_when_old_client_preserves_ex
                          ids=["bool", "str", "null", "nan", "inf", "huge", "negative", "out_of_range"])
 @pytest.mark.parametrize("record, field", [
     ("settings", "wall_section_height_cm"),
+    ("settings", "door_height_default_cm"),
+    ("settings", "window_sill_default_cm"),
+    ("settings", "window_height_default_cm"),
     ("openings", "height_cm"),
     ("openings", "sill_height_cm"),
     ("decor", "height_cm"),

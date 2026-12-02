@@ -60,7 +60,7 @@ try {
       if (request.type === 'houseplan/config/set') window.__heightWriteRequests.push(structuredClone(request));
       const result = await callWS(request);
       return request.type === 'houseplan/config/get'
-        ? { ...result, opening_features_api: 1, scene_heights_api: 1 } : result;
+        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1 } : result;
     } };
     await window.__hpTest.setServerConfig(config);
     await window.__hpTest.switchSpace('f1');
@@ -75,19 +75,33 @@ try {
     window.__card._openSpaceDialog('edit', 'f1');
     await window.__hpTest.settled();
   });
-  await space.locator('[data-hp="settings-section"][data-section="appearance"]').click();
+  await space.locator('[data-hp="settings-section"][data-section="3d"]').click();
   const cut = field(space, 'wall-section-height');
+  const doorDefault = field(space, 'doorHeightDefault');
+  const sillDefault = field(space, 'windowSillDefault');
+  const windowDefault = field(space, 'windowHeightDefault');
+  assert.equal(await doorDefault.getAttribute('placeholder'), '128.8');
+  assert.equal(await sillDefault.getAttribute('placeholder'), '53.2');
+  assert.equal(await windowDefault.getAttribute('placeholder'), '86.8');
+  await expectInvalid(space, doorDefault, '0');
+  await doorDefault.fill('175');
+  await sillDefault.fill('35');
+  await expectInvalid(space, windowDefault, '601');
+  await windowDefault.fill('105');
   assert.equal(await cut.getAttribute('placeholder'), '140');
   await expectInvalid(space, cut, '0');
   await cut.fill('225');
-  await save(space, value => value.settings.wall_section_height_cm === 225, 'The wall cut did not save');
+  await save(space, ({settings}) => settings.wall_section_height_cm === 225
+    && settings.door_height_default_cm === 175 && settings.window_sill_default_cm === 35
+    && settings.window_height_default_cm === 105, 'The wall cut or opening defaults did not save');
   assert.equal((await savedSpace('f2')).settings.wall_section_height_cm, 110);
   await page.evaluate(async () => {
     await window.__hpTest.switchSpace('f2');
     window.__card._openSpaceDialog('edit', 'f2');
   });
-  await space.locator('[data-hp="settings-section"][data-section="appearance"]').click();
+  await space.locator('[data-hp="settings-section"][data-section="3d"]').click();
   assert.equal(await cut.inputValue(), '110');
+  assert.equal(await windowDefault.inputValue(), '');
   await space.locator('button[data-hp="dialog-cancel"]:not(.close)').click();
   await page.evaluate(() => window.__hpTest.switchSpace('f1'));
   results.wallCutWritesPerSpace = true;
@@ -129,6 +143,8 @@ try {
   await editOpening('shared-window');
   const openingHeight = field(opening, 'height_cm');
   const sill = field(opening, 'sill_height_cm');
+  assert.equal(await openingHeight.getAttribute('placeholder'), '105');
+  assert.equal(await sill.getAttribute('placeholder'), '35');
   await expectInvalid(opening, sill, '601');
   await openingHeight.fill('141.25');
   await sill.fill('0');
@@ -147,6 +163,22 @@ try {
   assert.equal(await openingHeight.count(), 0);
   await opening.locator('button[data-hp="dialog-cancel"]:not(.close)').click();
   results.windowHeightIndependentAndResettable = true;
+
+  await page.evaluate(async () => {
+    window.__card._openSpaceDialog('edit', 'f1');
+    await window.__hpTest.settled();
+  });
+  await space.locator('[data-hp="settings-section"][data-section="3d"]').click();
+  assert.equal(await windowDefault.inputValue(), '105');
+  await windowDefault.fill('');
+  await save(space, ({settings}) => !('window_height_default_cm' in settings)
+    && settings.door_height_default_cm === 175 && settings.window_sill_default_cm === 35,
+    'Clearing the default height did not restore automatic windows');
+  await editOpening('shared-window');
+  assert.equal(await openingHeight.getAttribute('placeholder'), '86.8');
+  assert.equal(await sill.inputValue(), '0');
+  await opening.locator('button[data-hp="dialog-cancel"]:not(.close)').click();
+  results.openingDefaultsPersistAndResetIndependently = true;
 
   const furniture = dialog('decor');
   const editFurniture = id => page.evaluate(async id => {
@@ -228,7 +260,7 @@ try {
   results.mountedTvElevationPreservesPoseInBothEditors = true;
 
   const writes = await page.evaluate(() => window.__heightWriteRequests);
-  assert.ok(writes.length >= 5 && writes.every(request => request.scene_heights_api === 1));
+  assert.ok(writes.length >= 5 && writes.every(request => request.scene_heights_api === 2));
   results.writesDeclareSceneHeightSupport = true;
   checkAll(results);
 } finally {

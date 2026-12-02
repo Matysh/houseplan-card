@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the 3D toolbar switch, smooth 2D and 3D handoffs, per-floor opening defaults and more stable opening lighting and shadows (#1649).
+
 - Prioritize first merge comments over older milestone retries in the coordinator (#1648).
 
 - Restore the resize and rotation handles for text decorations and wait for the complete 3D frame when opening a floor with stairs. Update the browser checks and 37 approved visual references (#1647).

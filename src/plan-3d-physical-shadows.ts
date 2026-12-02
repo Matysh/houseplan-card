@@ -24,6 +24,7 @@ export class Plan3dPhysicalShadows {
     uHpShadowData: { value: null as DataTexture | null },
     uHpShadowTexel: { value: 1 },
     uHpShadowBias: { value: .01 },
+    uHpShadowSoftness: { value: 2 },
     uHpShadowsReady: { value: false },
   };
 
@@ -212,7 +213,7 @@ export function packShadowAtlas(solar: readonly boolean[]) {
 
 // Fixed disk samples keep the penumbra stable while the view moves. Bilinear
 // depth comparisons at each sample retain the fine aperture-map resolution.
-const SOLAR_FILTER = Array.from({length:32},(_,i)=>{
+const SHADOW_FILTER = Array.from({length:32},(_,i)=>{
   const angle=i*2.399963229728653, radius=Math.sqrt((i+.5)/32);
   return `vec2(${(Math.cos(angle)*radius).toFixed(8)},${(Math.sin(angle)*radius).toFixed(8)})`;
 }).join(',');
@@ -222,9 +223,10 @@ export const PHYSICAL_SHADOW_GLSL = `
   uniform sampler2D uHpShadowData;
   uniform float uHpShadowTexel;
   uniform float uHpShadowBias;
+  uniform float uHpShadowSoftness;
   uniform bool uHpShadowsReady;
   vec4 hpShadowData(int i) { return texelFetch(uHpShadowData, ivec2(i % ${WIDTH}, i / ${WIDTH}),0); }
-  const vec2 hpSolarFilter[32]=vec2[32](${SOLAR_FILTER});
+  const vec2 hpShadowFilter[32]=vec2[32](${SHADOW_FILTER});
   float hpBilinearShadow(vec4 tile, vec2 uv, vec2 offset, vec2 slope, float depth, float bias) {
     vec2 pixel=(uv+offset)/uHpShadowTexel-.5;
     vec2 origin=floor(pixel), fraction=fract(pixel);
@@ -239,7 +241,7 @@ export const PHYSICAL_SHADOW_GLSL = `
     }
     return result;
   }
-  float hpPhysicalVisibility(int light, vec3 position, vec3 normal, vec3 emitter, float softness) {
+  float hpPhysicalVisibility(int light, vec3 position, vec3 normal, vec3 emitter, float softness, float receiverPixel) {
     if (!uHpShadowsReady) return 1.0;
     vec4 meta=hpShadowData(light); if (meta.x < 0.0) return 1.0;
     int face=0;
@@ -266,22 +268,15 @@ export const PHYSICAL_SHADOW_GLSL = `
       +dot(abs(slope),vec2(uHpShadowTexel)/tile.zw)*.5;
     vec2 projectedScale=.5*vec2(length(vec3(projection[0].x,projection[1].x,projection[2].x)),
       length(vec3(projection[0].y,projection[1].y,projection[2].y)));
+    // Both light types use the same disk reconstruction. Cover at least the
+    // depth texel footprint, even at high zoom; four square taps exposed its
+    // stair steps. Physical softness is in centimetres, not editor units.
+    float worldRadius=max(meta.y < 1.5 ? softness : uHpShadowSoftness,receiverPixel);
+    vec2 radius=max(projectedScale*(worldRadius/clip.w)*tile.zw,vec2(uHpShadowTexel*1.75));
     float result=0.0;
-    if (meta.y < 1.5) {
-      // Preserve the same world-space penumbra independently of atlas size.
-      vec2 radius=max(projectedScale*softness*tile.zw,vec2(uHpShadowTexel));
-      for (int sampleIndex=0;sampleIndex<32;sampleIndex++) {
-        result+=hpBilinearShadow(tile,uv,hpSolarFilter[sampleIndex]*radius,slope,q.z,bias);
-      }
-      return result/32.0;
+    for (int sampleIndex=0;sampleIndex<32;sampleIndex++) {
+      result+=hpBilinearShadow(tile,uv,hpShadowFilter[sampleIndex]*radius,slope,q.z,bias);
     }
-    // Point faces are perspective projections. A two-unit world penumbra
-    // projects more narrowly with distance. Bilinear comparisons also blend
-    // adjacent depths on small cube faces instead of stepping per atlas texel.
-    vec2 radius=max(projectedScale*(2.0/clip.w)*tile.zw,vec2(uHpShadowTexel));
-    for (int y=-1;y<=1;y+=2) for (int x=-1;x<=1;x+=2) {
-      result+=hpBilinearShadow(tile,uv,vec2(float(x),float(y))*radius*.5,slope,q.z,bias);
-    }
-    return result*.25;
+    return result/32.0;
   }
 `;

@@ -19,7 +19,7 @@ import { openingHeightDefault, openingVerticalFields } from '../../opening-dialo
 import { isoDisplayWallHeight } from '../../iso-projection';
 
 export interface PropertiesSpace extends PropertiesBackdrop {
-  id: string; title: string; plan_url?: string;
+  id: string; title: string; plan_url?: string; settings?: Record<string, unknown>;
   rooms?: RoomCfg[];
   partitions?: PartitionCfg[]; wall_segments?: WallSegmentEntry[]; wall_columns?: WallColumnCfg[];
   openings?: OpeningCfg[]; decor?: DecorShape[]; stairs?: Stair[]; led_strips?: LedStripModel[];
@@ -166,7 +166,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           const vertical: PropertiesField = {
             key:field,label:field === 'height_cm' ? 'vertical_height' : 'sill_height',
             value:opening[field] ?? null,unit:'cm',min:field === 'height_cm' ? 1 : 0,max:600,
-            placeholder:openingHeightDefault(opening.type,field),wide:field === 'sill_height_cm',
+            placeholder:openingHeightDefault(opening.type,field,space.settings),wide:field === 'sill_height_cm',
           };
           if (field === 'height_cm') geometry[1] = vertical;
           else geometry.push(vertical);

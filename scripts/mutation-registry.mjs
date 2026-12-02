@@ -19656,8 +19656,8 @@ const panelHeader1120Cases = [
     patches:[
   {
     "file": "src/styles/panel-header.styles.ts",
-    "find": ".hdr[data-panel-flow='4'] > .head { flex-wrap:wrap; }",
-    "replace": ".hdr[data-panel-flow='4'] > .head { flex-wrap:nowrap; }"
+    "find": ".hdr[data-panel-flow='5'] > .head { flex-wrap:wrap; }",
+    "replace": ".hdr[data-panel-flow='5'] > .head { flex-wrap:nowrap; }"
   }
 ]},
 ];

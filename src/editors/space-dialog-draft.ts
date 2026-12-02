@@ -9,6 +9,7 @@ import { northDegOf } from '../sun';
 import { signalVisibilityModeOf, writeSpaceSignalVisibility, type SignalSpaceSettings } from '../signal-visibility';
 import { zeroWallStyleOf } from '../zero-walls';
 import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL, spaceDraftAppearanceOf } from '../room-appearance';
+import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 
 interface SavedSpace {
   id: string; title: string; plan_url?: string | null; cell_cm?: number;
@@ -45,6 +46,8 @@ export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalM
     nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d,
     openingAccent3d: disp.openingAccent3d,
     wallSectionHeight: typeof sp.settings?.wall_section_height_cm === 'number' ? sp.settings.wall_section_height_cm : undefined,
+    ...Object.fromEntries(Object.entries(OPENING_HEIGHT_DEFAULTS).map(([key, spec]) =>
+      [key, typeof sp.settings?.[spec.setting] === 'number' ? sp.settings[spec.setting] : undefined])),
     fillMode: disp.fill === 'none' ? 'custom' : disp.fill,
     customFill: disp.fill === 'none' ? { ...(storedCustom || DEFAULT_CUSTOM_FILL), a: 0 } : storedCustom,
     glowEnabled: disp.glow, bgColor: disp.bgColor,
@@ -85,6 +88,11 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
   };
   if (d.wallSectionHeight !== undefined) settings.wall_section_height_cm = d.wallSectionHeight;
   else delete settings.wall_section_height_cm;
+  for (const [key, spec] of Object.entries(OPENING_HEIGHT_DEFAULTS)) {
+    const value = d[key as OpeningHeightDefaultKey];
+    if (value !== undefined) settings[spec.setting] = value;
+    else delete settings[spec.setting];
+  }
   if (d.transparentWalls3d) settings.transparent_walls_3d = true;
   else delete settings.transparent_walls_3d;
   writeSpaceDeviceBatterySetting(settings, d.deviceBatteryMode);

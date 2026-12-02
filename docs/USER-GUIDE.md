@@ -1933,15 +1933,15 @@ cycle: 30
 
 ### 3D view
 
-&emsp;&emsp;To enable 3D, open **General settings → Appearance and background → Show the plan in 3D**. You need House Plan editing permission to change the shared default. The panel, full Lovelace cards and external screen profiles can show 3D. It uses eight fixed viewpoints, with 45° rotation steps where the controls are available. The flat view uses 90° steps. Returning to 2D rounds an intermediate angle clockwise to the nearest quarter turn.
+&emsp;&emsp;To enable 3D, use the cube button on the toolbar or open **General settings → Appearance and background → Show the plan in 3D**. You need House Plan editing permission to change the shared default. The panel, full Lovelace cards and external screen profiles can show 3D. It uses eight fixed viewpoints, with 45° rotation steps where the controls are available. The flat view uses 90° steps. Returning to 2D rounds an intermediate angle clockwise to the nearest quarter turn.
 
 ![The same home shown in the WebGL 3D view.](images/guide-v2.0.0/en/view-3d.png)
 
 *The 3D view shows the depth of walls, openings, furniture and devices.*
 
-&emsp;&emsp;Walls are cut at 140 cm by default. Set **Wall cut height** in a space’s room appearance settings to change where the cut sits. A window’s properties let you set its height and the bottom edge above the floor. A door’s properties let you set its height. Opening dimensions stay the same when you move the wall cut. The scene uses the same saved plan. Device markers and LED strips can have an explicit [height above the floor](#device-height-in-3d). Opaque walls can cover bodies and outlines behind them. Room labels and readings use their own readable overlays.
+&emsp;&emsp;Walls are cut at 140 cm by default. Open **Space settings → 3D settings → Wall height** to move the cut. The same section lets you set default door height, window height and window sill height. A value set on the individual opening takes priority; clearing that value restores the space default. Opening dimensions stay the same when you move the wall cut. The scene uses the same saved plan. Device markers and LED strips can have an explicit [height above the floor](#device-height-in-3d). Opaque walls can cover bodies and outlines behind them. Room labels and readings use their own readable overlays.
 
-&emsp;&emsp;Open **Space settings → Room appearance** to set separate colours for the wall's top cut and sides. **Wall hatching color** sets the top and **Wall fill color** sets the sides. Enable **Allow transparent walls in 3D** to use the opacity selected in those colours. By default the colours are painted over an opaque white base. **Accent color for 3D windows and doors** tints frames, door panels, reveals and sills. White or 0% restores the original colour.
+&emsp;&emsp;Open **Space settings → Room appearance** to set separate colours for the wall's top cut and sides. **Wall hatching color** sets the top and **Wall fill color** sets the sides. In **3D settings**, enable **Allow transparent walls in 3D** to use the opacity selected in those colours. By default the colours are painted over an opaque white base. **Accent color for 3D windows and doors** tints frames, door panels, reveals and sills. White or 0% restores the original colour.
 
 &emsp;&emsp;Furniture properties let you set its height and the bottom edge above the floor. If the centre of the selected object is over another object, **Place on…** sets the selected object’s bottom to the top of that support. Its floor-plan position and dimensions stay the same. Moving the support later leaves the selected object in place.
 

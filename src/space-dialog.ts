@@ -3,6 +3,7 @@ import type { SpaceDeviceBatteryMode } from './device-battery-settings';
 import type { ZeroWallStyle } from './types';
 import type { SignalVisibilityMode } from './signal-visibility';
 import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL } from './room-appearance';
+import type { OpeningHeightDefaultKey } from './opening-height-defaults';
 
 export type SpacePlanSource = 'file' | 'draw';
 
@@ -42,6 +43,10 @@ export interface SpaceDialogState {
   wallSectionHeight?: number;
   wallSectionHeightInput?: string;
   wallSectionHeightInvalid?: boolean;
+  doorHeightDefault?: number;
+  windowSillDefault?: number;
+  windowHeightDefault?: number;
+  openingDefaultsInput?: Partial<Record<OpeningHeightDefaultKey, { text: string; badInput: boolean }>>;
   openingAccent3d?: FillColorEntry;
   bgColor: string | null;
   bgMode: 'static' | 'daynight' | null;

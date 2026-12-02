@@ -56,6 +56,7 @@ export interface ConfigCapabilitiesCardPort extends PlanHostProvider {
   _haGraphChangeApi?: number | null;
   _haOpeningFeaturesApi?: number | null;
   _haSceneHeightsApi?: number | null;
+  _haOpeningHeightDefaultsApi?: number | null;
   _haHouseTransferApi?: number | null;
   _haFurnitureWorkstationApi?: number | null;
   _haModelAssetsApi?: number | null;
@@ -93,6 +94,7 @@ export interface AuthoritativeConfigResponse {
   readonly graph_change_api?: unknown;
   readonly opening_features_api?: unknown;
   readonly scene_heights_api?: unknown;
+  readonly opening_height_defaults_api?: unknown;
   readonly house_transfer_api?: unknown;
   readonly furniture_workstation_api?: unknown;
   readonly furniture_tv_mount_api?: unknown;
@@ -109,7 +111,7 @@ export function adoptCardConfigCapabilities(
   const capabilities = response && typeof response === 'object'
     ? response as Partial<Record<
         'integration_version' | 'frontend_fingerprint' | 'build' | 'support_api' | 'decor_assets_api' | 'model_assets_api'
-        | 'summary_panel_api' | 'external_screens_api' | 'external_screens_events_api' | 'radar_stage1_api' | 'wall_node_move_api' | 'wall_node_delete_api' | 'wall_node_merge_api' | 'wall_node_attach_api' | 'plan_graph_api' | 'room_label_layout_api' | 'graph_change_api' | 'opening_features_api' | 'scene_heights_api' | 'house_transfer_api' | 'furniture_workstation_api' | 'furniture_tv_mount_api' | 'vacuum_dock_restart_api' | 'vacuum_history_api' | 'device_history_api' | 'support_package_versions', unknown
+        | 'summary_panel_api' | 'external_screens_api' | 'external_screens_events_api' | 'radar_stage1_api' | 'wall_node_move_api' | 'wall_node_delete_api' | 'wall_node_merge_api' | 'wall_node_attach_api' | 'plan_graph_api' | 'room_label_layout_api' | 'graph_change_api' | 'opening_features_api' | 'scene_heights_api' | 'opening_height_defaults_api' | 'house_transfer_api' | 'furniture_workstation_api' | 'furniture_tv_mount_api' | 'vacuum_dock_restart_api' | 'vacuum_history_api' | 'device_history_api' | 'support_package_versions', unknown
       >> : {};
   host._haIntegrationVersion = normalizeRuntimeVersion(capabilities.integration_version);
   host._haBackendBuild = {
@@ -140,6 +142,8 @@ export function adoptCardConfigCapabilities(
   host._haGraphChangeApi = capabilities.graph_change_api === 2 ? 2 : null;
   host._haOpeningFeaturesApi = capabilities.opening_features_api === 1 ? 1 : null;
   host._haSceneHeightsApi = capabilities.scene_heights_api === 1 ? 1 : null;
+  host._haOpeningHeightDefaultsApi = host._haSceneHeightsApi === 1
+    && capabilities.opening_height_defaults_api === 1 ? 1 : null;
   host._haHouseTransferApi = capabilities.house_transfer_api === 1 ? 1 : null;
   host._haFurnitureWorkstationApi = capabilities.furniture_workstation_api !== 1
     ? null : capabilities.furniture_tv_mount_api === 1 ? 2 : 1;

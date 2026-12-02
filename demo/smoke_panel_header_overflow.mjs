@@ -4,7 +4,7 @@ import { assertFreshDemoBundleUnlessAllowed } from './bundle-freshness.mjs';
 import { requirePinnedBrowser } from '../scripts/browser-attestation.mjs';
 
 requirePinnedBrowser('#1120 panel content overflow and public HA menu');
-const { page, browser } = await launchPanelCold({width:1800,height:900});
+const { page, browser } = await launchPanelCold({width:2000,height:900});
 const evidence = { widths: [], menu: [] };
 try {
   await page.evaluate(async () => {
@@ -39,7 +39,7 @@ try {
       return {phase:Number(head.parentElement.dataset.panelFlow),haEligible:!!head.querySelector('[data-hp=panel-menu]'),head:box(head),stage:box(root.querySelector('.stage')),panel:box(panel),scroll:head.scrollWidth,
         menu:menu?box(menu):null,menuName:menu?.getAttribute('aria-label'),
         first:find('button')?.dataset.hp, picker:!!picker,spaceSettings:!!find('.tabedit,[data-hp=space-settings]'),
-        labels:!!find('.panel-mode-full'),zoom:[...head.querySelectorAll('[data-hp^=zoom-]')].filter(visible).length,
+        labels:!!find('.panel-mode-full'),view3d:!!find('[data-hp=view-3d]'),zoom:[...head.querySelectorAll('[data-hp^=zoom-]')].filter(visible).length,
         rotations:[...head.querySelectorAll('[data-hp^=rotate-]')].filter(visible).map(e=>box(e)),
         gear:!!find('[data-hp=header-menu]'),rows:new Set([...head.querySelectorAll('button,hp-settings-select')].filter(visible).map(e=>Math.round(box(e).y))).size,
         gap:modes&&actions?box(actions).x-box(modes).right:null,
@@ -74,8 +74,8 @@ try {
     window.__overflowCallBaseline=JSON.stringify(window.__panelHeaderCalls.filter(t=>/houseplan\/(config|layout)\/(get|set)/.test(t)));
   });
   // Resize the actual host at a fixed viewport: policy cannot use window breakpoints.
-  for(const width of [1800,1750,1700,1650,1600,1500,1400,1300,1200,1100,1050,1000,950,900,850,800,700,600,480,359,320,
-    359,480,600,700,800,850,900,950,1000,1050,1100,1200,1300,1400,1500,1600,1800]) {
+  for(const width of [2000,1900,1800,1750,1700,1650,1600,1500,1400,1300,1200,1100,1050,1000,950,900,850,800,700,600,480,359,320,
+    359,480,600,700,800,850,900,950,1000,1050,1100,1200,1300,1400,1500,1600,1800,1900,2000]) {
     const row=await page.evaluate(async width=>{
       document.getElementById('host').style.width=width+'px';
       return await window.__overflowSettle();
@@ -86,28 +86,30 @@ try {
     check('width'+row.width+'noOuterReserve',!row.outer&&Math.abs(row.head.y-row.panel.y)<=1);
     check('width'+row.width+'noHorizontalOverflow',row.scroll<=row.head.width+1);
     check('width'+row.width+'allControlsWithinHeader',row.controls.every(c=>c.rect.x>=row.head.x-1&&c.rect.right<=row.head.right+1&&c.rect.y>=row.head.y&&c.rect.bottom<=row.head.bottom+1));
-    check('width'+row.width+'actionsAvailable',row.phase===5 ? row.controls.length===2&&row.first==='panel-menu'&&row.controls[1].kind==='header-actions-trigger' : !row.gear&&row.spaceSettings&&['mode-tab','settings','pdf','support','hidden-devices','space-add'].every(kind=>row.controls.some(c=>c.kind===kind)));
-    check('width'+row.width+'menuFirst44',row.phase===5 ? row.controls.every(c=>c.rect.width>=44&&c.rect.height>=44) : row.first==='panel-menu'&&row.menu?.width>=44&&row.menu?.height>=44);
-    check('width'+row.width+'rotationRetained',row.phase===5 ? row.rotations.length===0 : row.rotations.length===2&&row.rotations.every(r=>r.width>=44&&r.height>=44));
+    check('width'+row.width+'actionsAvailable',row.phase===6 ? row.controls.length===2&&row.first==='panel-menu'&&row.controls[1].kind==='header-actions-trigger' : !row.gear&&row.spaceSettings&&['mode-tab','settings','pdf','support','hidden-devices','space-add'].every(kind=>row.controls.some(c=>c.kind===kind)));
+    check('width'+row.width+'menuFirst44',row.phase===6 ? row.controls.every(c=>c.rect.width>=44&&c.rect.height>=44) : row.first==='panel-menu'&&row.menu?.width>=44&&row.menu?.height>=44);
+    check('width'+row.width+'rotationRetained',row.phase===6 ? row.rotations.length===0 : row.rotations.length===2&&row.rotations.every(r=>r.width>=44&&r.height>=44));
     check('width'+row.width+'metricTreeRetired',row.metrics===0);
-    check('width'+row.width+'ordinaryRowsFit',row.rows<=(row.phase===4?2:1));
-    if(row.phase!==5&&row.zoom===0) check('width'+row.width+'rotationEndRounded',parseFloat(row.rightRadius)>=6);
+    check('width'+row.width+'ordinaryRowsFit',row.rows<=(row.phase===5?2:1));
+    if(row.phase!==6&&row.zoom===0) check('width'+row.width+'rotationEndRounded',parseFloat(row.rightRadius)>=6);
   }
   const classify=row=>row.phase;
   const pivot=evidence.widths.findIndex(row=>row.width===320)+1;
   const down=evidence.widths.slice(0,pivot).map(classify), up=evidence.widths.slice(pivot).map(classify);
-  check('allOrderedObservableStages',JSON.stringify([...new Set(down)]),JSON.stringify([0,1,2,3,4,5]));
+  check('allOrderedObservableStages',JSON.stringify([...new Set(down)]),JSON.stringify([0,1,2,3,4,5,6]));
   check('orderedReduction',down.every((phase,i)=>i===0||phase>=down[i-1]));
   check('reverseRestoration',up.every((phase,i)=>i===0||phase<=up[i-1])&&up.at(-1)===0);
+  check('zoomHidesBefore3d',evidence.widths.some(row=>row.phase===2&&row.zoom===0&&row.view3d)
+    && evidence.widths.some(row=>row.phase===3&&row.zoom===0&&!row.view3d));
   // Find the final single-row physical minimum: no guessed product threshold.
-  const compact=evidence.widths.find(row=>classify(row)===3);
+  const compact=evidence.widths.find(row=>classify(row)===4);
   if(compact) {
     let last=null;
     for(let width=compact.width;width>=320;width--) {
       const row=await page.evaluate(async width=>{
         document.getElementById('host').style.width=width+'px';return await window.__overflowSettle();
       },width);
-      if(row.phase>=4) break;
+      if(row.phase>=5) break;
       last={width,...row};
     }
     evidence.lastSingleRow=last;
@@ -132,7 +134,7 @@ try {
     },mode);
     const state=await page.evaluate(()=>window.__overflowSettle());
     evidence['phoneEditor'+mode]=state;
-    check('phoneEditor'+mode+'singleRowControlsFit',state.phase===5&&state.rows===1&&state.scroll<=state.head.width+1);
+    check('phoneEditor'+mode+'singleRowControlsFit',state.phase===6&&state.rows===1&&state.scroll<=state.head.width+1);
     const close=await headerActionTarget(card,'mode-view');
     check('phoneEditor'+mode+'close44',await close.evaluate(e=>{
       const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44;

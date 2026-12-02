@@ -20,7 +20,7 @@ try{
     await page.evaluate(language=>window.__card.setConfig({...window.__card._config,language}),lang);await settle();
     for(const width of [1800,1000,768,390,320]){
       await page.evaluate(width=>document.getElementById('host').style.cssText=`width:${width}px!important;max-width:none!important;padding:0!important;margin:0!important`,width);await settle();
-      const menuPhase=await card.locator('.hdr').getAttribute('data-panel-flow')==='5';
+      const menuPhase=await card.locator('.hdr').getAttribute('data-panel-flow')==='6';
       const add=card.locator(menuPhase ? '[data-hp="header-actions-trigger"]' : '[data-hp="space-add"]');
       await add.focus(); await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
       await waitForUiKitPaint(page);
@@ -38,7 +38,7 @@ try{
         assert.equal(await tab.getAttribute('aria-label'),words[lang][`mode.${mode}`]);
         assert.equal(await tab.getAttribute('data-hp-tooltip'),words[lang][`mode.${mode}_tip`]);
         await clickHeaderAction(card,'mode-'+mode);await settle();
-        if(await card.locator('.hdr').getAttribute('data-panel-flow')!=='5')
+        if(await card.locator('.hdr').getAttribute('data-panel-flow')!=='6')
           assert.ok(await card.locator('.head [data-hp="editor-close"]').isVisible(),
             `allocated ${width}px header must retain its visible editor close action`);
         await headerActionTarget(card,'mode-view');
@@ -46,7 +46,7 @@ try{
         const state=await card.evaluate(c=>{
           const root=c.shadowRoot,head=root.querySelector('.head'),group=head.querySelector('.modes');
           const slot=group.querySelector('.editor-close-slot'),active=group.querySelector('.modetab.active');
-          const actionsOnly=head.parentElement.dataset.panelFlow==='5';
+          const actionsOnly=head.parentElement.dataset.panelFlow==='6';
           const originalClose=slot.querySelector('.closex');
           const close=actionsOnly ? root.querySelector('[data-hp="header-actions-menu"]:not([inert]) [data-action="mode-view"]') : originalClose;
           const rect=close.getBoundingClientRect();

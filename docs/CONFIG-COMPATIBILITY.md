@@ -142,6 +142,20 @@ ingress. No existing files are removed or sanitized. See
 [audit and exact limits](security/1395-input-audit.md), including the requirement
 for separate worker isolation/quotas before exposing a public server.
 
+## Space opening defaults (#1649)
+
+Optional space settings store centimetres in `door_height_default_cm`,
+`window_sill_default_cm` and `window_height_default_cm`. Empty fields remove
+their keys. Heights accept 1–600 cm and sills accept 0–600 cm. A missing key
+keeps the existing baseline (128.8, 53.2 and 86.8 cm, respectively); dimensions
+set on an individual opening override the space settings. Plan-only and full
+exports carry these settings.
+
+A server advertising `opening_height_defaults_api: 1` accepts
+`scene_heights_api: 2` on config writes, including Optimize Plans. Clients that
+send writer version 1 can still clear the older height fields; ordinary writes
+from older clients preserve omitted opening defaults.
+
 ## Opening features v1 (#1024)
 
 Optional spaces[].openings[].opening_features version1 does not bump model11,

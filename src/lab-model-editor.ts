@@ -326,7 +326,7 @@ export function renderLabModels(runtime: any) {
     <input type="file" accept=".glb,model/gltf-binary" ?disabled=${state.busy} @change=${(event: Event) => upload(event, replace)}/></label>`;
   const error = state.error ? html`<div role="alert" class="habindingbanner">${state.error}</div>` : nothing;
   return html`
-    ${dialogPresence(state.open ? html`<hp-dialog form-shell settings-layout class="ui-dialog" wide data-model-dialog="catalog" .hass=${host._presentation}
+    ${dialogPresence(state.open ? html`<hp-dialog form-shell settings-layout class="ui-dialog" wide data-kind="model" data-model-dialog="catalog" .hass=${host._presentation}
       .title=${label('title')} icon="mdi:cube-outline" @hp-close=${close}>
       <div class="body hpf-form" style="display:grid;gap:16px;padding:20px">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">${uploadControl(false)}
@@ -361,7 +361,7 @@ export function renderLabModels(runtime: any) {
         <span class="spacer"></span><button class="btn on" ?disabled=${!state.selected || state.busy || Object.values(placementSize).some(v => v === undefined)}
           data-model-action="place" @click=${place}><ha-icon icon="mdi:cursor-default-click-outline"></ha-icon>${label('place')}</button></div>
     </hp-dialog>` : nothing)}
-    ${dialogPresence(dialog && active ? html`<hp-dialog form-shell settings-layout compact wide class="ui-dialog" data-model-dialog="properties" .hass=${host._presentation}
+    ${dialogPresence(dialog && active ? html`<hp-dialog form-shell settings-layout compact wide class="ui-dialog" data-kind="model" data-model-dialog="properties" .hass=${host._presentation}
       .title=${dialog.name} icon="mdi:cube-outline" @hp-close=${closeProperties}>
       <div class="body hpf-form" style="padding:20px;display:grid;gap:16px">
         <div class="hpf-section-title">${label('properties')}</div>

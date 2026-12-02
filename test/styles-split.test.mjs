@@ -181,8 +181,10 @@ test('#1184 the appended header sheet owns shared intrinsic-flow roots and its n
   for (const rule of rules) for (const candidate of rule.selectors) {
     const gate = ':host([data-pointer-hover]) ';
     const selector = candidate.startsWith(gate) ? candidate.slice(gate.length) : candidate;
+    const variants = selector.match(/^\.hdr:is\(([^)]+)\)/)?.[1].split(',');
     assert.ok(selector.startsWith('.hdr[data-panel-flow]')
-      || /^\.hdr\[data-panel-flow=['"][0-5]['"]\]/.test(selector)
+      || /^\.hdr\[data-panel-flow=['"][0-6]['"]\]/.test(selector)
+      || (variants?.every(variant => /^\[data-panel-flow=['"][0-6]['"]\]$/.test(variant)))
       || selector === '.panel-menu'
       || selector === '.panel-header-metrics .panel-icon-metric', `unscoped shared-header rule: ${candidate}`);
   }

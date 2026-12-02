@@ -603,6 +603,7 @@ export interface HouseplanEditorHostPort {
   readonly _haPlanGraphApi: number | null;
   readonly _haOpeningFeaturesApi: number | null;
   readonly _haSceneHeightsApi?: number | null;
+  readonly _haOpeningHeightDefaultsApi?: number | null;
   readonly _haHouseTransferApi: number | null;
   readonly _haFurnitureWorkstationApi: number | null;
   _haWallNodeDeleteApi: number | null;
@@ -11280,7 +11281,7 @@ public _renderOpeningDialog(): TemplateResult {
                 .ariaLabel=${label} .text=${st('opening.height_3d.help')}></hp-help>`)}</label>
                 ${unitInput({id,fieldId:key, unit:this.host._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
                   min:Number(sceneHeightText(bounds[0],imperial)),max:Number(sceneHeightText(bounds[1],imperial)),step:'any',
-                  value:input?.text ?? sceneHeightText(d[key],imperial),placeholder:sceneHeightText(openingHeightDefault(d.type,key),imperial),
+                  value:input?.text ?? sceneHeightText(d[key],imperial),placeholder:sceneHeightText(openingHeightDefault(d.type,key,this.host._serverCfg?.spaces?.find(space => space.id === this.host._space)?.settings),imperial),
                   invalid,preserveBadInput:input?.badInput,
                   onInput:(text, el) => {
                     const parsed = sceneHeightInput(text,imperial,bounds), badInput = el.validity.badInput;

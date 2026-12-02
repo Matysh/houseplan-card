@@ -1316,7 +1316,7 @@ export class HouseplanCard extends LitElement {
     const key = this._panelHeaderContentKey(head);
     const current = () => request === this._headerActionsRequest && this.isConnected && !this._kiosk
       && this._config === config && this._space === space && this._mode === mode
-      && head.parentElement?.getAttribute('data-panel-flow') === '5'
+      && head.parentElement?.getAttribute('data-panel-flow') === '6'
       && trigger.isConnected && this._panelHeaderContentKey(head) === key;
     try {
       const module = await (this._headerActionsLoad ??= import('./header-actions-menu').catch(error => {
@@ -1927,8 +1927,8 @@ export class HouseplanCard extends LitElement {
       set panelHeaderChoice(value) { card._panelHeaderChoice = value; },
       get reducedMotion() { return card._reducedMotion; },
       get renderProjection() { return card._renderProjection; },
-      projectionPaintReady: () => card._renderProjection !== 'iso'
-        || card._floorModelsReady() && card._spatial.hasCurrentPaint(),
+      projectionPaintReady: () => !card._isoFirstFrame.pending(card._desiredProjection, !!card._isoSceneRuntime)
+        && (card._renderProjection !== 'iso' || card._floorModelsReady() && card._spatial.hasCurrentPaint()),
       get rotation() { return card._rotation; },
       get spaceSelectLoad() { return card._spaceSelectLoad; },
       get modeSceneRevision() { return card._modeSceneRevision; },
@@ -3599,6 +3599,7 @@ export class HouseplanCard extends LitElement {
   private _haGraphChangeApi: number | null = null;
   private _haOpeningFeaturesApi: number | null = null;
   private _haSceneHeightsApi: number | null = null;
+  private _haOpeningHeightDefaultsApi: number | null = null;
   private _haHouseTransferApi: number | null = null;
   private _haFurnitureWorkstationApi: number | null = null;
   private _haVacuumDockRestartApi: number | null = null;
@@ -4125,9 +4126,39 @@ export class HouseplanCard extends LitElement {
 
   /** The positional-`floor` warning is worth saying once, not on every drop. */
   private _tabOrderWarned = false;
-  private get _isoEnabled(): boolean {
+  private get _viewOverride(): 'flat' | 'iso' | undefined {
     const view = this.panelHost ? this._externalScreen.view : this._config?.view;
-    return validPlanView(view) ? view === 'iso' : volumetricViewOf(this._settings);
+    return validPlanView(view) ? view : undefined;
+  }
+
+  private get _isoEnabled(): boolean {
+    const view = this._viewOverride;
+    return view === undefined ? volumetricViewOf(this._settings) : view === 'iso';
+  }
+
+  private get _canToggle3dView(): boolean {
+    return this._canEdit && !this._kiosk && this._viewOverride === undefined;
+  }
+
+  private _view3dWriting = false;
+  private async _toggle3dView(): Promise<void> {
+    const cfg = this._serverCfg;
+    if (!cfg || !this._canToggle3dView || this._view3dWriting || this._modeTransitionBusy) return;
+    const settings = { ...cfg.settings };
+    if (volumetricViewOf(settings)) delete settings.volumetric_view;
+    else settings.volumetric_view = true;
+    const next = { ...cfg, settings };
+    const attempt = this._adoption.beginOptimistic(cfg, next);
+    const showToast = this._captureToast();
+    this._view3dWriting = true;
+    this._adoption.stageLocalConfig(next);
+    this._cfgEpoch++;
+    this.requestUpdate();
+    try { await this._writeConfig(attempt, showToast); }
+    catch (error) {
+      this._rollbackOptimistic(attempt);
+      showToast(this._t('toast.error', { err:this._errText(error) }), 'toast.error');
+    } finally { this._view3dWriting = false; this.requestUpdate(); }
   }
 
   private readonly _furnitureVolumeObserver = ((owner: HouseplanCard) => ({
@@ -4261,6 +4292,31 @@ export class HouseplanCard extends LitElement {
       this._isoFallback.delete(`${this._space}|no-borders`); this._clearIsoInvalidFallback();
     }
     this._isoProjectionSnapshot = null;
+    // The setting can change from either the header or General settings. Keep
+    // the last complete scene while fading out, then let the shared handoff
+    // wait for the destination's first paint before fading back in.
+    if (this._mode === 'view' && from !== this._desiredProjection
+      && this._projectionShown === from && this._modeProjectionScene
+      && !this._reducedMotion && !document.hidden && !this._booting && this._loadOk
+      && !this._modeTransitionBusy && !this._floorSwitch && !this._floorPassive
+      && !this._floorPreparation?.pending && !this._spatial.recovering) {
+      this._cancelCameraTransition(false);
+      this._modeProjectionSource = from;
+      const visual = this._currentModeVisual('view');
+      if (visual) {
+        this._clearRoomFocus(true);
+        this._clearTransientHover(true);
+        this._cancelDevicePressFeedback();
+        this._modeProjectionCrossing = true;
+        this._modeTransitionPreparing = true;
+        this._modeTransitionVisual = visual;
+        this._modeTransitionTargetZoom = this._zoom;
+        this._modePresenter.prepare(++this._modeTransitionRequest, visual, 'view', 360);
+        return;
+      }
+      this._modeProjectionSource = null;
+      this._isoProjectionSnapshot = null;
+    }
     this._convertProjectionView(from, this._effectiveProjection());
   }
 
@@ -6349,10 +6405,11 @@ export class HouseplanCard extends LitElement {
     if (!this._modeProjectionSource) {
       this._syncModeRoomHooks();
       this._syncModeMarkerInput();
-      // The keyed markers survive a projection change. Replace their retained
-      // 3D glass/contact ink while the destination is hidden, before fade-in.
+      // Prepare contacts in both directions while the destination is hidden.
+      // The first native 3D submission needs raised outlines as well as faces;
+      // retaining the flat contact plane would add those outlines after fade-in.
       // Ordinary mode motion still defers contact work to its terminal commit.
-      if (this._modeProjectionCrossing && this._renderProjection === 'flat')
+      if (this._modeProjectionCrossing)
         this._liveRt?.syncContacts();
       this._syncFlatMarkerGeometry();
       this._stairsView.updated();
@@ -6459,7 +6516,7 @@ export class HouseplanCard extends LitElement {
         if (!ownsHeader() || this._modeTransition.active) return;
         const head = hdr.querySelector(':scope > .head') as HTMLElement | null;
         let compact = this._compactSpaces;
-        const wasCollapsed = this._panelHeaderChoice.phase === 5;
+        const wasCollapsed = this._panelHeaderChoice.phase === 6;
         if (head && headerWidth > 0) {
           const previous = this._panelHeaderChoice;
           const active = (this.renderRoot as ShadowRoot).activeElement;
@@ -6468,7 +6525,7 @@ export class HouseplanCard extends LitElement {
             () => measurePanelHeader(hdr, head, available, this._panelHeaderSpaces, this._mode));
           this._panelHeaderChoice = choice;
           applyPanelHeaderChoice(hdr, choice);
-          compact = choice.phase >= 3;
+          compact = choice.phase >= 4;
           if (previous.phase !== choice.phase || previous.phone !== choice.phone || compact !== this._compactSpaces)
             this._retainPanelHeaderFocus(head, active, ownsHeader);
         }
@@ -6477,7 +6534,7 @@ export class HouseplanCard extends LitElement {
             if (ownsHeader()) { this.requestUpdate(); schedule(); }
           }).catch(() => { this._spaceSelectLoad = null; });
         }
-        if (compact !== this._compactSpaces || wasCollapsed !== (this._panelHeaderChoice.phase === 5)) {
+        if (compact !== this._compactSpaces || wasCollapsed !== (this._panelHeaderChoice.phase === 6)) {
           this._compactSpaces = compact; this.requestUpdate();
           void this.updateComplete.then(() => {
             if (ownsHeader()) schedule();
@@ -10744,7 +10801,8 @@ export class HouseplanCard extends LitElement {
       const response = await sendHouseplanWrite<any>(writeHass, {
         type: 'houseplan/config/set', config: canonicalCandidate, expected_rev: expectedRev,
         ...(this._haOpeningFeaturesApi === 1 ? { opening_features_api: 1 } : {}),
-        ...(this._haSceneHeightsApi === 1 ? { scene_heights_api: 1 } : {}),
+        ...(this._haSceneHeightsApi === 1
+          ? { scene_heights_api: this._haOpeningHeightDefaultsApi === 1 ? 2 : 1 } : {}),
         ...(this._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
         ...(this._haFurnitureWorkstationApi ? { furniture_workstation_api: this._haFurnitureWorkstationApi } : {}),
         ...(graph_change ? {graph_change} : {}),
@@ -13880,7 +13938,7 @@ export class HouseplanCard extends LitElement {
             <ha-icon icon="mdi:dots-vertical"></ha-icon>
           </button>
           ${renderHeaderSpaceNavigation({
-            spaces: navigationSpaces, current: this._space, mode: this._mode, compact: compactSpaces, collapsed: this._panelHeaderChoice.phase === 5,
+            spaces: navigationSpaces, current: this._space, mode: this._mode, compact: compactSpaces, collapsed: this._panelHeaderChoice.phase === 6,
             labels: { spaces: this._t('nav.spaces'), configure: this._t('title.configure_space'), add: this._t('title.add_space') },
             reorderable: this._canReorderTabs && navigationSpaces.length > 1 && this._mode !== 'view', drag: this._tabDrag,
             pick: id => this._pickSpace(id), tabClick: id => this._tabClick(id),
@@ -13918,6 +13976,12 @@ export class HouseplanCard extends LitElement {
               data-hp-tooltip=${this._t('title.zoom_fit')} aria-label=${this._t('title.zoom_fit')}><ha-icon icon="mdi:fit-to-page-outline"></ha-icon></button>
             <button class="btn zb hpf-icon-action" data-hp="zoom-in" @click=${() => this._stepZoom(1)} data-hp-tooltip=${this._t('title.zoom_in')} aria-label=${this._t('title.zoom_in')}><ha-icon icon="mdi:plus"></ha-icon></button>
           </div>
+          ${this._canToggle3dView ? html`<button type="button"
+            class="btn hpf-icon-action header-action view-3d-button ${volumetricViewOf(this._settings) ? 'on' : ''}"
+            data-hp="view-3d" aria-pressed=${String(volumetricViewOf(this._settings))}
+            aria-label=${this._t('gs.volumetric_view')} data-hp-tooltip=${this._t('gs.volumetric_view')}
+            ?disabled=${this._view3dWriting || this._modeTransitionBusy} @click=${() => this._toggle3dView()}>
+            <ha-icon icon="mdi:cube-outline"></ha-icon></button>` : nothing}
           ${this._kiosk || !hasMarkers(this.planHost.capabilities) ? nothing : renderHiddenDevicesToggle((k) => this._t(k), this._showHidden, () => this._setShowHidden(!this._showHidden))}
           ${this._norm && this._canEdit ? renderHeaderActions((k) => this._t(k), { settings: this._openSettingsDialog, pdf: this.planHost.capabilities.printing ? this._openPdfDialog : undefined, support: this._openSupportDialog }) : nothing}
           ${!this._kiosk && this.planHost.capabilities.summary ? this._summary?.renderControls() : nothing}

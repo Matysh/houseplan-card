@@ -3,11 +3,11 @@ import test from 'node:test';
 import { choosePanelHeader, PanelHeaderMemo, panelHeaderWidth, panelHeaderRows } from '../test-build/panel-header-flow.js';
 
 test('#1120 intrinsic candidates keep strict order and reverse from the full candidate', () => {
-  const widths = [970.5, 811.25, 679.75, 599.5];
+  const widths = [970.5, 811.25, 679.75, 625.75, 599.5];
   const cases = [[1000,0,false], [970.5,0,false], [970.49,1,false],
     [811.25,1,false], [811.24,2,false], [679.75,2,false],
-    [679.74,3,false], [599.5,3,false], [599.49,4,false],
-    [410.25,4,false], [410.24,4,true]];
+    [679.74,3,false], [625.75,3,false], [625.74,4,false], [599.5,4,false], [599.49,5,false],
+    [410.25,5,false], [410.24,5,true]];
   for (const [available,phase,phone] of [...cases,...cases.toReversed()])
     assert.deepEqual(choosePanelHeader(available,widths,410.25),{phase,phone});
 });
@@ -16,8 +16,8 @@ test('#1120 widths depend on real content, including nonmonotone candidates and 
   assert.deepEqual(choosePanelHeader(800,[900,780,790,600],500),{phase:1,phone:false});
   assert.deepEqual(choosePanelHeader(800,[790,780,700,600],500),{phase:0,phone:false});
   assert.deepEqual(choosePanelHeader(800,[NaN,Infinity,800.0001,800],500),{phase:3,phone:false});
-  assert.deepEqual(choosePanelHeader(320,[1000,900,800,700],321),{phase:4,phone:true});
-  assert.deepEqual(choosePanelHeader(359,[1000,900,800,700],359),{phase:4,phone:false});
+  assert.deepEqual(choosePanelHeader(320,[1000,900,800,750,700],321),{phase:5,phone:true});
+  assert.deepEqual(choosePanelHeader(359,[1000,900,800,750,700],359),{phase:5,phone:false});
 });
 
 test('#1120 memo measures only changed owner, semantic content, fractional width or font invalidation', () => {

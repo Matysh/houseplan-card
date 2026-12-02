@@ -1,14 +1,14 @@
 /** Detached opening dialog; nested Done never writes the parent configuration. */
 import type { OpeningCfg, OpeningFeatures, OpeningHost, OpeningLeaf, WindowOpeningFeatures } from './types';
 import { materializeWindowFeatures, windowOpeningFeatures } from './opening-features';
+import { spaceOpeningHeightDefault } from './opening-height-defaults';
 import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightDraftInvalid, type SceneHeightDraftInput } from './editors/scene-height-input';
 
 export type OpeningVerticalField = 'height_cm' | 'sill_height_cm';
 export const openingVerticalFields = (type: OpeningCfg['type']): readonly OpeningVerticalField[] =>
   type === 'window' ? ['height_cm', 'sill_height_cm'] : type === 'door' ? ['height_cm'] : [];
 export const openingHeightBounds = (field: OpeningVerticalField) => field === 'sill_height_cm' ? OPENING_SILL_BOUNDS : OPENING_HEIGHT_BOUNDS;
-export const openingHeightDefault = (type: OpeningCfg['type'], field: OpeningVerticalField) =>
-  field === 'sill_height_cm' ? 53.2 : type === 'window' ? 86.8 : 128.8;
+export const openingHeightDefault = spaceOpeningHeightDefault;
 
 export interface OpeningDialogDraft {
   id?: string;

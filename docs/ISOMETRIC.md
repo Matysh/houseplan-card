@@ -8,6 +8,15 @@ configuration value select it. Editors, static space cards and spaces with
 hidden borders use the flat representation. 3D uses the canonical plan model
 and its existing device bindings, controls, room settings and light sources.
 
+The toolbar cube and General settings share the installation's view
+preference. Profiles and full cards with an explicit view keep that view.
+When the projection changes, the outgoing frame fades out and the complete
+incoming frame fades in at the same camera scale and centre. A WebGL entrance
+includes device contacts and outlines in its first paint. Space settings
+provide the wall cut and optional door height, window sill and window height
+defaults in physical centimetres. Individual opening values have priority.
+An opening that touches or exceeds the cut leaves no masonry above it.
+
 `plan-3d-runtime.ts` prepares physical walls, floor, opening poses, stairs,
 furniture, LED strips and device markers for one world-space scene. All eight
 presets use the same tilted perspective. Pan and zoom crop its image. The saved
@@ -45,6 +54,13 @@ complete original scene for unusually complex input rather than dropping geometr
 High zoom can refine the glyph raster on each visible device cap without
 moving any scene objects. The soft device and label shadows are
 non-interactive floor paint and do not enter neutral previews.
+
+Floor and wall light masks choose power-of-two tile sizes from their physical
+extent and source count, up to 512 texels per tile and a 2048-pixel atlas edge.
+Lamp and solar depth maps use a shared bilinear 32-tap disk filter with physical
+softness and a receiver-pixel footprint. Camera motion reuses the masks.
+The wall mask samples inside the lit face while physical shadow and lintel
+occlusion are evaluated at the actual receiver.
 
 For floors with uploaded decor images, the live host also refines the visible
 portion of the floor paint after the camera settles. It reuses the already
