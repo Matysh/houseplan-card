@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31895,
+  "revision": 31896,
   "nextTicket": 834,
   "nextFence": 834,
   "tasks": {
@@ -6774,197 +6774,26 @@
     },
     "1647": {
       "issue": 1647,
+      "branch": "issue/1647-beta3-stable-audit",
       "track": "show",
       "layer": "product",
-      "branch": "issue/1647-beta3-stable-audit",
-      "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 833,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796190011245,
-      "reviewEntry": 1,
-      "patchId": "b00651e4383737b79a0909fac215bfb38710761f",
-      "changedFiles": [
-        "demo/golden/baselines/baselines-index.json",
-        "demo/golden/baselines/device-alert-alarm-iso.png",
-        "demo/golden/baselines/device-alert-attention-iso.png",
-        "demo/golden/baselines/direct-zigbee-lqi-iso-dark.png",
-        "demo/golden/baselines/isometric-geometry-view-dark.png",
-        "demo/golden/baselines/isometric-live-layers-dark.png",
-        "demo/golden/baselines/isometric-stage3-no-filter-dark.png",
-        "demo/golden/baselines/isometric-stage3-openings-dark.png",
-        "demo/golden/baselines/isometric-stage3-overlays-light.png",
-        "demo/golden/baselines/isometric-stage6-dark-darkfloor.png",
-        "demo/golden/baselines/isometric-stage6-dark-lightfloor.png",
-        "demo/golden/baselines/isometric-stage6-light-darkfloor.png",
-        "demo/golden/baselines/isometric-stage6-light-lightfloor.png",
-        "demo/golden/baselines/isometric-touch-kiosk-dark.png",
-        "demo/golden/baselines/lighting-interior-window-iso-dark.png",
-        "demo/golden/baselines/lighting-sun-transparent-chain-iso.png",
-        "demo/golden/baselines/panel-context-menu-decor-dark-hover-first-1608.png",
-        "demo/golden/baselines/panel-context-menu-decor-dark-hover-middle-1608.png",
-        "demo/golden/baselines/panel-context-menu-decor-dark-idle-1608.png",
-        "demo/golden/baselines/panel-context-menu-decor-light-hover-first-1608.png",
-        "demo/golden/baselines/panel-context-menu-decor-light-hover-middle-1608.png",
-        "demo/golden/baselines/panel-context-menu-decor-light-idle-1608.png",
-        "demo/golden/baselines/panel-iso-straight-perspective-1526.png",
-        "demo/golden/baselines/panel-iso-value-badge-depth-0-1504.png",
-        "demo/golden/baselines/panel-iso-value-badge-depth-180-1504.png",
-        "demo/golden/baselines/panel-iso-value-badge-depth-270-1504.png",
-        "demo/golden/baselines/panel-iso-value-badge-depth-90-1504.png",
-        "demo/golden/baselines/plan-rotation-iso-0-1070.png",
-        "demo/golden/baselines/plan-rotation-iso-180-1070.png",
-        "demo/golden/baselines/plan-rotation-iso-270-1070.png",
-        "demo/golden/baselines/plan-rotation-iso-90-1070.png",
-        "demo/golden/baselines/room-co2-iso-dark.png",
-        "demo/golden/baselines/space-room-color-popover-desktop-ru.png",
-        "demo/golden/baselines/ui-1051-menu-dark.png",
-        "demo/golden/baselines/ui-1051-menu-light.png",
-        "demo/golden/baselines/ui-1081-space-blocker-narrow-dark.png",
-        "demo/golden/baselines/ui-1081-space-blocker-narrow-light.png",
-        "demo/golden/baselines/view-device-menu-iso-edge-dark.png",
-        "demo/smoke_decor_text.mjs",
-        "demo/smoke_furniture.mjs",
-        "demo/smoke_isometric_live_touch.mjs",
-        "demo/smoke_opening_mode_fill.mjs",
-        "demo/smoke_pan_any_zoom.mjs",
-        "demo/smoke_room_fit.mjs",
-        "demo/smoke_space_delete_with_devices.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.0.0/1647.json",
-        "src/card-plan-3d.ts",
-        "src/houseplan-card.ts",
-        "test/card-plan-3d-model-reveal.test.mjs"
-      ],
-      "s6": {
-        "id": "20261202T053223655-71937da9",
-        "requestId": "s6:1647:c2158ca18369a790afe4e95266daa05c",
-        "runId": 46817668789,
-        "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-        "status": "passed",
-        "finishedAt": "2026-12-02T05:39:48.242Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46817668789",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "482ca3c67784031a52eebd8fde57dbedaa66fbd8",
+      "mergedSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
+      "mergedAt": 1796190298551,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1647:1:b00651e4383737b79a0909fac215bfb38710761f:482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-      "reviewMaterial": {
-        "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-        "expectedBase": "482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-        "patchId": "b00651e4383737b79a0909fac215bfb38710761f"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1647:1:b00651e4383737b79a0909fac215bfb38710761f:482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-        "eventId": "github:46818841780:1:tick:0:review-retry",
-        "at": 1796190059027,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1647,
-        "requestId": "review:1647:1:b00651e4383737b79a0909fac215bfb38710761f:482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-        "kind": "code",
-        "base": "482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-        "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-        "patchId": "b00651e4383737b79a0909fac215bfb38710761f",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1647,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1647",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "[Первый прогон S6](https://github.com/Matysh/houseplan-card/actions/runs/46815472405) прошёл 33 из 34 проверок. Смоук мобильного WebGL имитировал смену видимости вкладки через 230 мс после возврата на этаж. При замедлении Chromium в 3 раза к этому моменту canvas уже присутствовал, а актуальный кадр ещё не был предъявлен. Для самостоятельных проверок переключения этажа и восстановления вкладки тест теперь ждёт готовности этажа и текущего WebGL-кадра. Обе проверки прошли локально в обычном Chromium и с трёхкратным замедлением CPU. Поведение продукта и эталоны не менялись при этой правке теста."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокеров не нашёл, работу можно принимать. Обе правки продукта узкие и закрывают обе регрессии из stable-прогона beta.3. У текстовых надписей снова прежние ручки: одинаковые области захвата `hr` во всех ручках, видимые точки `kr = hr/4` и прежнее плечо ручки поворота. Ширина этого плеча, как и раньше, зависит от режима редактора `wide`. Мебель и прочий декор сохраняют новую геометрию ручек из #1644. Ожидающий этаж в 3D теперь снимается прямо в колбэке полной копии кадра. Это происходит, только если штамп копии совпадает с текущей сценой. Прежний косвенный путь требовал смены штампа и выполнялся через лишнюю перерисовку. Изменения смоук-тестов отражают одобренное в #1644 поведение. Тест мобильного WebGL больше не ждёт фиксированные 230 мс, а ждёт фактический кадр этажа. Обновление 37 эталонов и их происхождения соответствует решению владельца от 2 декабря. Адресные проверки S6 прошли (run 46817668789).",
-          "understanding": "Задача исправляет регрессии, которые выявил полный stable-прогон v2.0.1-beta.3.\n1) Коммит 691fb7ac (#1644) ввёл для рамки выделения декора общие радиусы. Они зависят от модальности указателя и размера объекта: `min(hitRadius, b.w*.22, b.h*.22)`. Плечо ручки поворота считалось как `max(32/px, …)`. Под эти правила попали и текстовые надписи. На маленьком тексте области захвата сжимались, а видимые точки переставали быть четвертью области захвата. До #1644 (8b8af78d) у текста было `hr = 1.8 %` видимой области, `kr = hr/4` и плечо `wide ? 24*view.w/clientWidth : hr*2.2`. После правки в `_renderTextFrame` для `isText` восстановлены ровно эти величины. У нетекстовых объектов осталась новая геометрия, в том числе боковые ручки и разведённые зоны поворота и верхней стороны.\n2) Ожидающий переход на этаж в 3D раньше будился через `port.redraw()`, и только когда менялся штамп кадра (`frameChanged`). Если полная копия становилась актуальной повторно без нового штампа, этаж мог зависнуть в фазе `waiting` до случайного следующего рендера. Теперь порт `CardPlan3dPort` получил метод `floorPainted()`, связанный с `_syncFloorSwitch()`. Колбэк отрисовки вызывает его при каждой полной копии с совпадающими `submitted.stamp` и `this.stamp()`, если фаза `waiting`. Сами условия готовности остаются в `_syncFloorSwitch`: `_plan3dPaintedFloor === _floorPaintKey()`, `hasCurrentPaint()`, состояние continuity `steady`, готовые модели и т. д. Поэтому отпустить ожидание может только полный кадр актуальной сцены. `redraw` остаётся для восстановления (`reveal`) и для `needsPaintProof`.\nРазобранные пути: колбэк Plan3dHost в `sync()` (card-plan-3d.ts:386–414), `updated()` → `_spatial.sync()` → `_syncFloorSwitch()` (houseplan-card.ts:6300–6305), `_startFloorSwitch`, `_finishLeavingFloor`, `_cancelFloorSwitch`, `_syncFloorSwitch` (2326–2400), `holding` и `revealRecovery`, текст `_renderTextFrame` в base, в 8b8af78d и в head, юнит-тест model-reveal и семь изменённых смоук-тестов.",
-          "analysis": [
-            {
-              "topic": "Восстановление ручек текстовых надписей",
-              "assessment": "Ветвление по `isText` возвращает тексту прежние величины: область захвата `hr` у ручки поворота и угловых ручек, видимые точки `kr`, прежнее плечо. Нетекстовые объекты затронуты только переименованием `knobRadius` → `rotationKnobRadius` для точки поворота. Их числа не изменились: раньше было `4/px`, сейчас то же самое. Набор `sides` для текста по-прежнему пустой. Отличия от 8b8af78d есть, но регрессией не являются. Радиус `hr` форматируется с `toFixed(2)` вместо `toFixed(1)`. Курсоры углов теперь вычисляет `cursor(sx,sy)` с учётом поворота. Оба изменения пришли из одобренного #1644. Решение локальное и понятное. Комментарий «Objects with side handles need disjoint hit areas» точно объясняет, почему правило для текста отличается.",
-              "evidence": "src/houseplan-card.ts:11417–11424 и 11437–11452 в head; в версии 8b8af78d это строки 11375–11399. demo/smoke_decor_text.mjs теперь проверяет все `.dthandle` на `expectHit` и все `.dtknob` на четверть, а не только первую ручку. Это закрывает именно ту регрессию, которую пропускала прежняя проверка одного элемента."
-            },
-            {
-              "topic": "Снятие ожидания этажа по полной копии кадра",
-              "assessment": "Механизм стал проще и прямее. Готовность этажа проверяется сразу на событии, которое её меняет, то есть на полной копии кадра. Раньше для этого запускался полный рендер, и только при смене штампа. Защита от раскрытия старого кадра сохранена тремя слоями. Первый — условие `complete && submitted.stamp === stamp === this.stamp()` в колбэке. Второй — `_plan3dPaintedFloor === _floorPaintKey()` и `hasCurrentPaint()` внутри `_syncFloorSwitch`. Третий — проверка `floor?.phase !== 'waiting'`, из-за которой повторная копия не перезапускает вход. Вызов при каждой полной копии в фазе waiting дешёвый: в неготовом состоянии `_syncFloorSwitch` планирует только один rAF статуса. Если готовность не наступила, rAF статуса вызывает `requestUpdate`, и проверка повторится через `updated()`.",
-              "evidence": "src/card-plan-3d.ts:389–401; src/houseplan-card.ts:829, 2362–2400. В test/card-plan-3d-model-reveal.test.mjs покрыто: устаревшая копия не вызывает `floorPainted`; повтор того же штампа может отпустить этаж; третья копия уже не вызывает `floorPainted`; безусловного `redraw` нет."
-            },
-            {
-              "topic": "Смоук-тесты с устаревшими ожиданиями",
-              "assessment": "Правки отражают поведение, одобренное в #1644, а не ослабляют проверки. В smoke_furniture вместо соотношения «точка = 1/4 захвата» проверяются одинаковые видимые точки на 8 ручках и разведённые цели поворота и верхней стороны. В smoke_pan_any_zoom к `pointerup` добавлен `composedPath`, потому что обработчик теперь его читает. smoke_opening_mode_fill отдельно проверяет вход в плоский редактор из 3D. smoke_room_fit делает тап по проецированной точке пола комнаты и дополнительно проверяет `roomFocus === 'room-a'`. smoke_space_delete проверяет видимость предупреждения внутри `.surface` при прокрутке полей, а не факт прокрутки. В smoke_isometric_live_touch фиксированные `wait(230)` заменены ожиданием `settled()` и `hasCurrentPaint()`. Это устраняет гонку, которую автор описал при трёхкратном замедлении CPU, и не маскирует дефект продукта: ожидание ограничено 5 с и при превышении выбрасывает ошибку.",
-              "evidence": "Диффы demo/smoke_*.mjs; описание первого прогона S6 (33/34) в контексте автора."
-            },
-            {
-              "topic": "Эталоны и происхождение",
-              "assessment": "Изменены ровно 37 записей. У всех одинаковые `decision`, `sourceSha` fa6f932da5 и `buildFingerprint`. `matrixVersion` для давних записей поднят до 117. Это соответствует решению владельца от 02.12. Содержимое PNG я визуально не сравнивал.",
-              "evidence": "demo/golden/baselines/baselines-index.json; тело задачи: 377/377, 37 кадров воспроизведены побайтно."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Это гипотеза, она не подтверждена. `updated()` не вызывает `_syncFloorSwitch()` при `_spatial.holding || _holdingSuspended3dFrame` (houseplan-card.ts:6301). Новый путь `floorPainted` из колбэка отрисовки этот фильтр обходит. Отпустить ожидание всё равно мешают условия готовности: continuity `steady`, `hasCurrentPaint` и другие. Поэтому реальный сценарий неверного раскрытия я не нашёл. Если такое расхождение не задумано, проще и явнее добавить в колбэке то же условие (`!this.holding`). Тогда у функции не будет двух точек входа с разными предусловиями.",
-            "Ещё одна гипотеза: у части условий готовности значение пересчитывается только при рендере, например `_floorPassive` (сбрасывается в `_renderBody`) и `_isoFirstFrame.prepare` в `willUpdate`. Если полная копия пришла, а такой флаг ещё устарел и статус ожидания уже показан (`showStatus` выставлен, поэтому rAF не планируется), этаж проснётся только при следующем внешнем рендере. Подтвердить или опровергнуть это может тест, где копия кадра приходит при `showStatus = true` и `_floorPassive`, оставшемся с предыдущего рендера. Если сценарий реален, в неготовой ветке при `phase === 'waiting'` стоит запрашивать одно обновление."
-          ],
-          "boundaries": "Выводы основаны на чтении исходников и истории: base, head и 8b8af78d для `_renderTextFrame`, а также журнала коммитов card-plan-3d.ts и houseplan-card.ts. Сборку, юнит-тесты, смоук-тесты и визуальный набор я не запускал. Опирался на результат S6 (run 46817668789, status passed) и на заявления в задаче (377/377, адресные повторы на fa6f932da5). Сами журналы этих прогонов не открывал. Содержимое PNG-эталонов визуально не сравнивал. Утверждение о 37 кадрах проверено только по индексу и происхождению, само принятие кадров владельцем — по тексту задачи. Существование полей `_plan3dHost.viewport.painted` и других внутренних полей, которые используют смоук-тесты, подтверждается только тем, что S6 прошёл. Отдельно я их не проверял.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 40,
-          "cache_creation_input_tokens": 135101,
-          "cache_read_input_tokens": 1827155,
-          "output_tokens": 11506,
-          "output_tokens_details": {
-            "thinking_tokens": 3830
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 135101,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 858,
-              "cache_read_input_tokens": 120481,
-              "cache_creation_input_tokens": 14620,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 14620
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокеров не нашёл, работу можно принимать. Обе правки продукта узкие и закрывают обе регрессии из stable-прогона beta.3. У текстовых надписей снова прежние ручки: одинаковые области захвата `hr` во всех ручках, видимые точки `kr = hr/4` и прежнее плечо ручки поворота. Ширина этого плеча, как и раньше, зависит от режима редактора `wide`. Мебель и прочий декор сохраняют новую геометрию ручек из #1644. Ожидающий этаж в 3D теперь снимается прямо в колбэке полной копии кадра. Это происходит, только если штамп копии совпадает с текущей сценой. Прежний косвенный путь требовал смены штампа и выполнялся через лишнюю перерисовку. Изменения смоук-тестов отражают одобренное в #1644 поведение. Тест мобильного WebGL больше не ждёт фиксированные 230 мс, а ждёт фактический кадр этажа. Обновление 37 эталонов и их происхождения соответствует решению владельца от 2 декабря. Адресные проверки S6 прошли (run 46817668789).\n\n## Понимание решения\n\nЗадача исправляет регрессии, которые выявил полный stable-прогон v2.0.1-beta.3.\n1) Коммит 691fb7ac (#1644) ввёл для рамки выделения декора общие радиусы. Они зависят от модальности указателя и размера объекта: `min(hitRadius, b.w*.22, b.h*.22)`. Плечо ручки поворота считалось как `max(32/px, …)`. Под эти правила попали и текстовые надписи. На маленьком тексте области захвата сжимались, а видимые точки переставали быть четвертью области захвата. До #1644 (8b8af78d) у текста было `hr = 1.8 %` видимой области, `kr = hr/4` и плечо `wide ? 24*view.w/clientWidth : hr*2.2`. После правки в `_renderTextFrame` для `isText` восстановлены ровно эти величины. У нетекстовых объектов осталась новая геометрия, в том числе боковые ручки и разведённые зоны поворота и верхней стороны.\n2) Ожидающий переход на этаж в 3D раньше будился через `port.redraw()`, и только когда менялся штамп кадра (`frameChanged`). Если полная копия становилась актуальной повторно без нового штампа, этаж мог зависнуть в фазе `waiting` до случайного следующего рендера. Теперь порт `CardPlan3dPort` получил метод `floorPainted()`, связанный с `_syncFloorSwitch()`. Колбэк отрисовки вызывает его при каждой полной копии с совпадающими `submitted.stamp` и `this.stamp()`, если фаза `waiting`. Сами условия готовности остаются в `_syncFloorSwitch`: `_plan3dPaintedFloor === _floorPaintKey()`, `hasCurrentPaint()`, состояние continuity `steady`, готовые модели и т. д. Поэтому отпустить ожидание может только полный кадр актуальной сцены. `redraw` остаётся для восстановления (`reveal`) и для `needsPaintProof`.\nРазобранные пути: колбэк Plan3dHost в `sync()` (card-plan-3d.ts:386–414), `updated()` → `_spatial.sync()` → `_syncFloorSwitch()` (houseplan-card.ts:6300–6305), `_startFloorSwitch`, `_finishLeavingFloor`, `_cancelFloorSwitch`, `_syncFloorSwitch` (2326–2400), `holding` и `revealRecovery`, текст `_renderTextFrame` в base, в 8b8af78d и в head, юнит-тест model-reveal и семь изменённых смоук-тестов.\n\n## Разбор решения\n\n### Восстановление ручек текстовых надписей\n\nВетвление по `isText` возвращает тексту прежние величины: область захвата `hr` у ручки поворота и угловых ручек, видимые точки `kr`, прежнее плечо. Нетекстовые объекты затронуты только переименованием `knobRadius` → `rotationKnobRadius` для точки поворота. Их числа не изменились: раньше было `4/px`, сейчас то же самое. Набор `sides` для текста по-прежнему пустой. Отличия от 8b8af78d есть, но регрессией не являются. Радиус `hr` форматируется с `toFixed(2)` вместо `toFixed(1)`. Курсоры углов теперь вычисляет `cursor(sx,sy)` с учётом поворота. Оба изменения пришли из одобренного #1644. Решение локальное и понятное. Комментарий «Objects with side handles need disjoint hit areas» точно объясняет, почему правило для текста отличается.\n\nОснование: src/houseplan-card.ts:11417–11424 и 11437–11452 в head; в версии 8b8af78d это строки 11375–11399. demo/smoke_decor_text.mjs теперь проверяет все `.dthandle` на `expectHit` и все `.dtknob` на четверть, а не только первую ручку. Это закрывает именно ту регрессию, которую пропускала прежняя проверка одного элемента.\n\n### Снятие ожидания этажа по полной копии кадра\n\nМеханизм стал проще и прямее. Готовность этажа проверяется сразу на событии, которое её меняет, то есть на полной копии кадра. Раньше для этого запускался полный рендер, и только при смене штампа. Защита от раскрытия старого кадра сохранена тремя слоями. Первый — условие `complete && submitted.stamp === stamp === this.stamp()` в колбэке. Второй — `_plan3dPaintedFloor === _floorPaintKey()` и `hasCurrentPaint()` внутри `_syncFloorSwitch`. Третий — проверка `floor?.phase !== 'waiting'`, из-за которой повторная копия не перезапускает вход. Вызов при каждой полной копии в фазе waiting дешёвый: в неготовом состоянии `_syncFloorSwitch` планирует только один rAF статуса. Если готовность не наступила, rAF статуса вызывает `requestUpdate`, и проверка повторится через `updated()`.\n\nОснование: src/card-plan-3d.ts:389–401; src/houseplan-card.ts:829, 2362–2400. В test/card-plan-3d-model-reveal.test.mjs покрыто: устаревшая копия не вызывает `floorPainted`; повтор того же штампа может отпустить этаж; третья копия уже не вызывает `floorPainted`; безусловного `redraw` нет.\n\n### Смоук-тесты с устаревшими ожиданиями\n\nПравки отражают поведение, одобренное в #1644, а не ослабляют проверки. В smoke_furniture вместо соотношения «точка = 1/4 захвата» проверяются одинаковые видимые точки на 8 ручках и разведённые цели поворота и верхней стороны. В smoke_pan_any_zoom к `pointerup` добавлен `composedPath`, потому что обработчик теперь его читает. smoke_opening_mode_fill отдельно проверяет вход в плоский редактор из 3D. smoke_room_fit делает тап по проецированной точке пола комнаты и дополнительно проверяет `roomFocus === 'room-a'`. smoke_space_delete проверяет видимость предупреждения внутри `.surface` при прокрутке полей, а не факт прокрутки. В smoke_isometric_live_touch фиксированные `wait(230)` заменены ожиданием `settled()` и `hasCurrentPaint()`. Это устраняет гонку, которую автор описал при трёхкратном замедлении CPU, и не маскирует дефект продукта: ожидание ограничено 5 с и при превышении выбрасывает ошибку.\n\nОснование: Диффы demo/smoke_*.mjs; описание первого прогона S6 (33/34) в контексте автора.\n\n### Эталоны и происхождение\n\nИзменены ровно 37 записей. У всех одинаковые `decision`, `sourceSha` fa6f932da5 и `buildFingerprint`. `matrixVersion` для давних записей поднят до 117. Это соответствует решению владельца от 02.12. Содержимое PNG я визуально не сравнивал.\n\nОснование: demo/golden/baselines/baselines-index.json; тело задачи: 377/377, 37 кадров воспроизведены побайтно.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Это гипотеза, она не подтверждена. `updated()` не вызывает `_syncFloorSwitch()` при `_spatial.holding || _holdingSuspended3dFrame` (houseplan-card.ts:6301). Новый путь `floorPainted` из колбэка отрисовки этот фильтр обходит. Отпустить ожидание всё равно мешают условия готовности: continuity `steady`, `hasCurrentPaint` и другие. Поэтому реальный сценарий неверного раскрытия я не нашёл. Если такое расхождение не задумано, проще и явнее добавить в колбэке то же условие (`!this.holding`). Тогда у функции не будет двух точек входа с разными предусловиями.\n- Ещё одна гипотеза: у части условий готовности значение пересчитывается только при рендере, например `_floorPassive` (сбрасывается в `_renderBody`) и `_isoFirstFrame.prepare` в `willUpdate`. Если полная копия пришла, а такой флаг ещё устарел и статус ожидания уже показан (`showStatus` выставлен, поэтому rAF не планируется), этаж проснётся только при следующем внешнем рендере. Подтвердить или опровергнуть это может тест, где копия кадра приходит при `showStatus = true` и `_floorPassive`, оставшемся с предыдущего рендера. Если сценарий реален, в неготовой ветке при `phase === 'waiting'` стоит запрашивать одно обновление.\n\n## Границы анализа\n\nВыводы основаны на чтении исходников и истории: base, head и 8b8af78d для `_renderTextFrame`, а также журнала коммитов card-plan-3d.ts и houseplan-card.ts. Сборку, юнит-тесты, смоук-тесты и визуальный набор я не запускал. Опирался на результат S6 (run 46817668789, status passed) и на заявления в задаче (377/377, адресные повторы на fa6f932da5). Сами журналы этих прогонов не открывал. Содержимое PNG-эталонов визуально не сравнивал. Утверждение о 37 кадрах проверено только по индексу и происхождению, само принятие кадров владельцем — по тексту задачи. Существование полей `_plan3dHost.viewport.painted` и других внутренних полей, которые используют смоук-тесты, подтверждается только тем, что S6 прошёл. Отдельно я их не проверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 482ca3c67784031a52eebd8fde57dbedaa66fbd8 → 6b91cb69373658f8fc69da0a45143d343287c0f7\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1647, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n[Первый прогон S6](https://github.com/Matysh/houseplan-card/actions/runs/46815472405) прошёл 33 из 34 проверок. Смоук мобильного WebGL имитировал смену видимости вкладки через 230 мс после возврата на этаж. При замедлении Chromium в 3 раза к этому моменту canvas уже присутствовал, а актуальный кадр ещё не был предъявлен. Для самостоятельных проверок переключения этажа и восстановления вкладки тест теперь ждёт готовности этажа и текущего WebGL-кадра. Обе проверки прошли локально в обычном Chromium и с трёхкратным замедлением CPU. Поведение продукта и эталоны не менялись при этой правке теста.\n```\n\n</details>\n",
-        "createdAt": "2026-12-02T05:44:22.147Z",
-        "artifactId": 15575275490,
-        "runId": 46818881787,
-        "runAttempt": 1,
-        "completedAt": "2026-12-02T05:44:25Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46818881787",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "482ca3c67784031a52eebd8fde57dbedaa66fbd8"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796190290978,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7767,60 +7596,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1647,
-    "worker": "finish",
-    "token": "833:finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:1:admit",
-    "fence": 833,
-    "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-    "expectedBase": "482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796190015536,
-    "expiresAt": 1796193883823,
-    "patchId": "b00651e4383737b79a0909fac215bfb38710761f",
-    "reviewRequest": "review:1647:1:b00651e4383737b79a0909fac215bfb38710761f:482ca3c67784031a52eebd8fde57dbedaa66fbd8"
-  },
+  "active": null,
   "events": {
-    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:2:synchronized": {
-      "digest": "9148b479dc46924f70796f688f9f0ea72db6f369f235909312296007f87c83fb",
-      "issue": 1647
-    },
-    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:3:s6-label": {
-      "digest": "72de90a41941b7819afd1a6181d098eacde172011bd5f1022537bf92bf4018de",
-      "issue": 1647
-    },
-    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:4:review-requested": {
-      "digest": "88ecec44b8d73f03638226ec72b72370ffd7e0f168687477d9a7a01dfdebf21d",
-      "issue": 1647
-    },
-    "github:46818841780:1:tick:0:review-retry": {
-      "digest": "3d267ffa0fc57fa2ec13dff1f8ca36de1f7e8796b3e79ede6238c1099f054b01",
-      "issue": 1647
-    },
-    "github:46818841780:1:completions:message:3651b242d43c35d6311839d39781eebe994754ee2f28de1e7816d36ff2234d34": {
-      "digest": "bb1c1f0b2198719cf229ce9883fa922bac17ae94ebf509aff27e6569601f5919",
-      "issue": 1647
-    },
-    "github:46818841780:1:completions:message:e6ff09893111e7d8f4667b49e0b4e49d3567e91364be842e07e30baa0321e950": {
-      "digest": "c2a0bbd933e1b12dcb19d4631d15c16f6d9df63337f0902a4b6460121dff554c",
-      "issue": 1647
-    },
-    "github:46818841780:1:completions:message:d6b7a199530f5d7f42cdc31a13d9514daba1bdc8148182e0b464fe038a93be09": {
-      "digest": "987c2b1f7c39e77baed517850d60be52c084f5e47ea8e42e0059c1ac0f347520",
-      "issue": 1647
-    },
-    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:7:review-presentation": {
-      "digest": "d44a0f25df6025febf4197122941f33061c601a3afb78b01d75b88643977819d",
-      "issue": 1647
-    },
-    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:7:review-complete": {
-      "digest": "51e6c7b2c7e5b02475c10572904fa268b5aae57dfda9a53b0a89c0301966b7ee",
-      "issue": 1647
-    },
-    "github:46819318136:1:tick:0:automation-pending": {
-      "digest": "3ec7070341e01216097966f06c48ffdbb8c04713ebb32f6232b1690d15834e83",
-      "issue": 1647
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7847,66 +7624,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018": {
-      "digest": "d9f80d3b406929e847fc522b3f902a8bc3e9904411a7777d0aaaff8b106f0c25",
-      "issue": 1647,
-      "message": {
-        "kind": "queued",
-        "issue": 1647,
-        "at": 1796190011245,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-        "delivered": true
-      }
-    },
-    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:1:admit": {
-      "digest": "c5bae0fc6ebf70b1c13d3a3399f1d334383c81d8420ef4dc569a54753aa82193",
-      "issue": 1647,
-      "message": {
-        "kind": "admitted",
-        "issue": 1647,
-        "at": 1796190015536,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:b251b2eb-6e54-467b-b73f-d4e4a3fda018:finish:3:s6-complete": {
-      "digest": "feeebcdb68091c63ca33e086f5df1d707700c429453370c40aedb7bc176bfc1c",
-      "issue": 1647,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1647,
-        "at": 1796190029053,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-        "phase": "review",
-        "evidence": {
-          "id": "20261202T053223655-71937da9",
-          "requestId": "s6:1647:c2158ca18369a790afe4e95266daa05c",
-          "runId": 46817668789,
-          "materialSha": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-          "status": "passed",
-          "finishedAt": "2026-12-02T05:39:48.242Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46817668789",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "[Первый прогон S6](https://github.com/Matysh/houseplan-card/actions/runs/46815472405) прошёл 33 из 34 проверок. Смоук мобильного WebGL имитировал смену видимости вкладки через 230 мс после возврата на этаж. При замедлении Chromium в 3 раза к этому моменту canvas уже присутствовал, а актуальный кадр ещё не был предъявлен. Для самостоятельных проверок переключения этажа и восстановления вкладки тест теперь ждёт готовности этажа и текущего WebGL-кадра. Обе проверки прошли локально в обычном Chromium и с трёхкратным замедлением CPU. Поведение продукта и эталоны не менялись при этой правке теста.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
