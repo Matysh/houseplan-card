@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32055,
+  "revision": 32056,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -7656,7 +7656,8 @@
           "status": "pending",
           "at": 1796230433357,
           "eventId": "github:46929559506:1:spec:1650:spec-attention:spec-attention:1650"
-        }
+        },
+        "delivered": true
       }
     }
   },
