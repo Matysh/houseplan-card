@@ -1066,7 +1066,7 @@ async function preparePlanKeyboardCapture(page, scenario) {
   const guard = await page.evaluateHandle(({ space, tool }) => {
     const card = window.__goldenCard, root = card.renderRoot;
     const activePlan = root.querySelector('[data-hp="mode-tab"][data-mode="plan"].active');
-    const collapsed = root.querySelector('.hdr')?.getAttribute('data-panel-flow') === '5';
+    const collapsed = root.querySelector('.hdr')?.getAttribute('data-panel-flow') === '6';
     const tab = collapsed ? root.querySelector('[data-hp="header-actions-trigger"]') : activePlan;
     const deepActive = () => {
       let node = document.activeElement;
