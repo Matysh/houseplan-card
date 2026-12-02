@@ -826,6 +826,7 @@ export class HouseplanCard extends LitElement {
     pitch: () => this._gridPitch,
     switchPhase: () => this._floorSwitch?.phase,
     floorKey: () => this._floorPaintKey(),
+    floorPainted: () => this._syncFloorSwitch(),
     structureScope: () => this._plan3dStructureScope(),
     frameScope: () => this._plan3dFrameScope(),
     continuityToken: () => this._continuity.token,

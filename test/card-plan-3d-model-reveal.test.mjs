@@ -14,11 +14,16 @@ test('a late model frame wakes the waiting floor only after its current copy', (
     querySelector: selector => selector.startsWith('canvas') ? canvas : view,
     querySelectorAll: () => [],
   };
-  let modelRevision = 1, redraws = 0;
+  let modelRevision = 1, floorPaints = 0, redraws = 0;
+  let phase = 'waiting', floorCanEnter = false;
   const submitted = [];
   const card = new CardPlan3d({
     root: () => root, authority: () => 'local', pitch: () => 1,
-    switchPhase: () => 'waiting', floorKey: () => 'ground-floor|geometry',
+    switchPhase: () => phase, floorKey: () => 'ground-floor|geometry',
+    floorPainted: () => {
+      floorPaints++;
+      if (floorCanEnter && card.hasCurrentPaint()) phase = 'entering';
+    },
     frameScope: () => `ground-floor|camera|models:${modelRevision}`,
     structureScope: () => 'ground-floor|geometry', continuityToken: () => 1,
     needsPaintProof: () => false, contacts: () => undefined,
@@ -40,18 +45,23 @@ test('a late model frame wakes the waiting floor only after its current copy', (
   const paint = stamp => card.host.paint(paintedMarkers, new Set(), true, stamp);
   card.sync(); paint(submitted[0]);
   assert.equal(card.hasCurrentPaint(), true);
-  redraws = 0;
+  assert.equal(floorPaints, 1);
 
   modelRevision++;
   card.sync();
   assert.equal(card.hasCurrentPaint(), false, 'geometry-only frame cannot reveal decoded models');
   paint(submitted[0]);
   assert.equal(card.hasCurrentPaint(), false, 'an obsolete copy cannot release the new frame');
-  assert.equal(redraws, 0);
+  assert.equal(floorPaints, 1);
   paint(submitted[1]);
   assert.equal(card.hasCurrentPaint(), true);
-  assert.equal(redraws, 1, 'same-floor model completion must wake the waiting reveal');
+  assert.equal(floorPaints, 2, 'same-floor model completion must offer the current copy');
+  floorCanEnter = true;
   paint(submitted[1]);
-  assert.equal(redraws, 1, 'repeated copies do not restart the entrance');
+  assert.equal(phase, 'entering', 'a repeat of the same stamp can release a waiting floor');
+  assert.equal(floorPaints, 3);
+  paint(submitted[1]);
+  assert.equal(floorPaints, 3, 'a repeated copy cannot restart the entrance');
+  assert.equal(redraws, 0, 'floor readiness does not schedule an unconditional redraw');
   card.dispose();
 });

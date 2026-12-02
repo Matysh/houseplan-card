@@ -29,6 +29,7 @@ interface CardPlan3dPort {
   pitch(): number;
   switchPhase(): 'leaving' | 'waiting' | 'entering' | undefined;
   floorKey(): string;
+  floorPainted(): void;
   structureScope(): string | undefined;
   frameScope(): string | undefined;
   continuityToken(): number;
@@ -392,10 +393,11 @@ export class CardPlan3d {
             this.lastStructure = submitted.structure;
             this.paintedStamp = stamp;
             const reveal = this.revealRecovery();
-            // Model decoding can finish after the floor geometry was copied.
-            // Its new stamp must wake the waiting reveal even on the same floor.
-            if (reveal || frameChanged && (this.port.needsPaintProof()
-                || this.port.switchPhase() === 'waiting')) this.port.redraw();
+            // A full copy can become current again without changing its stamp.
+            // Let the waiting floor commit from the copy rather than depend on
+            // another render waking it up.
+            if (this.port.switchPhase() === 'waiting') this.port.floorPainted();
+            if (reveal || frameChanged && this.port.needsPaintProof()) this.port.redraw();
           }
           if (paintedMarkers === nativeMarkers) return;
           paintedMarkers = nativeMarkers;
