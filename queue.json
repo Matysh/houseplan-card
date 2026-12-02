@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32189,
+  "revision": 32190,
   "nextTicket": 838,
   "nextFence": 838,
   "tasks": {
@@ -7808,20 +7808,6 @@
           "eventId": "github:46938598178:1:spec:1650:spec-attention:spec-attention:1650"
         },
         "delivered": true
-      }
-    },
-    "release-return-finish:7e61d389-7c84-45dd-bf8d-335c6310e505:finish:1:admit": {
-      "digest": "d046ae0003460d8f4c3c8d3c263474ea71638b3da867a51e27815a9d7bf78fce",
-      "issue": 1652,
-      "message": {
-        "kind": "admitted",
-        "issue": 1652,
-        "at": 1796240040091,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c",
-        "phase": "sync"
       }
     }
   },
