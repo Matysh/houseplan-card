@@ -11384,8 +11384,9 @@ export class HouseplanCard extends LitElement {
   private _renderTextFrame(view: { x: number; y: number; w: number; h: number }): TemplateResult | typeof nothing {
     const sh = this._dtSel;
     if (!sh) return nothing;
-    if (sh.kind === 'text' && this._dtBox?.id !== sh.id) return nothing;
-    const b = sh.kind === 'text' ? this._dtBox : this._decorBoxOf(sh);
+    const isText = sh.kind === 'text';
+    if (isText && this._dtBox?.id !== sh.id) return nothing;
+    const b = isText ? this._dtBox : this._decorBoxOf(sh);
     if (sh.kind !== 'line' && !b) return nothing;
     // Two radii, one gesture (owner 2026-08-05: «уменьшить в 4 раза»). `hr`
     // is the HIT radius — unchanged, still 1.8 % of the visible view, still
@@ -11412,16 +11413,18 @@ export class HouseplanCard extends LitElement {
       [-1, -1, 'nwse'], [1, -1, 'nesw'], [1, 1, 'nwse'], [-1, 1, 'nesw'],
     ];
     const px = Math.max(1e-6, this._renderPixelsPerUnit(view));
-    const hitRadius = (this._pointerModality.hoverEnabled ? 10 : 20) / px;
-    // Keep neighbouring hits disjoint, including on small objects. The
-    // rotation handle has its own gap beyond the top midpoint's hit area.
-    const resizeRadius = Math.min(hitRadius, b.w * .22, b.h * .22);
-    const knobRadius = Math.min(4 / px, resizeRadius * .65);
-    const arm = Math.max(32 / px, hitRadius + resizeRadius + 6 / px);
+    const hitRadius = isText ? hr : (this._pointerModality.hoverEnabled ? 10 : 20) / px;
+    // Objects with side handles need disjoint hit areas along each edge.
+    const resizeRadius = isText ? hr : Math.min(hitRadius, b.w * .22, b.h * .22);
+    const rotationKnobRadius = isText ? kr : 4 / px;
+    const knobRadius = isText ? kr : Math.min(rotationKnobRadius, resizeRadius * .65);
+    const textArm = this._editorRuntime?.properties.wide
+      ? 24 * view.w / (this._stageEl?.clientWidth || 1) : hr * 2.2;
+    const arm = isText ? textArm : Math.max(32 / px, hitRadius + resizeRadius + 6 / px);
     const furniture = sh.kind === 'furniture' || sh.kind === 'image' || sh.kind === 'model3d';
-    const sides: [number, number, string][] = sh.kind !== 'text' ? [
+    const sides: [number, number, string][] = isText ? [] : [
       [0, -1, 'ns'], [1, 0, 'ew'], [0, 1, 'ns'], [-1, 0, 'ew'],
-    ] : [];
+    ];
     const cursor = (sx: number, sy: number) => {
       const bearing = ang + Math.atan2(sy, sx) * 180 / Math.PI;
       const sector = ((Math.round(bearing / 45) % 4) + 4) % 4;
@@ -11432,7 +11435,7 @@ export class HouseplanCard extends LitElement {
       <line class="dtstem" x1="${b.x + b.w / 2}" y1="${b.y}" x2="${b.x + b.w / 2}" y2="${b.y - arm}"></line>
       <circle class="dthandle dtrot" data-hp-tooltip=${this._t('markup.shift_45')} cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${hitRadius.toFixed(2)}"
         @pointerdown=${(e: PointerEvent) => this._dtStart(e, 'rotate')}></circle>
-      <circle class="dtknob" cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${(4 / px).toFixed(2)}"></circle>
+      <circle class="dtknob" cx="${b.x + b.w / 2}" cy="${b.y - arm}" r="${rotationKnobRadius.toFixed(2)}"></circle>
       ${HANDLE_PAINT_ORDER.map((role) => (role === 'edges'
         ? sides.map(([sx, sy]) => {
           const x = sx < 0 ? b.x : sx > 0 ? b.x + b.w : b.x + b.w / 2;
