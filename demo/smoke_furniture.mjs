@@ -461,9 +461,15 @@ const res = await page.evaluate(async () => {
   out.sideHandlesExposeAxisCursors = [...frame().querySelectorAll('.dthandle.dtedge')]
     .every((handle) => ['ew-resize', 'ns-resize'].includes(getComputedStyle(handle).cursor));
   out.rotationHandleUsesCircularCursor = getComputedStyle(frame().querySelector('.dtrot')).cursor.includes('url(');
-  const rOf = (sel) => { const e = frame()?.querySelector(sel); return e ? +e.getAttribute('r') : NaN; };
-  out.handleSizeIsTheTaskOneSize = Math.abs(rOf('.dtknob') * 4 - rOf('.dthandle.dtrot'))
-    / Math.max(rOf('.dthandle.dtrot'), 1e-9) < 0.05;
+  const radius = element => Number(element?.getAttribute('r'));
+  const resizeKnobs = [...frame().querySelectorAll('.dthandle:not(.dtrot) + .dtknob')];
+  const firstRadius = radius(resizeKnobs[0]);
+  out.sideAndCornerKnobsHaveTheSameVisibleSize = resizeKnobs.length === 8 && firstRadius > 0
+    && resizeKnobs.every(knob => radius(knob) === firstRadius && getComputedStyle(knob).pointerEvents === 'none');
+  const rotationHandle = frame().querySelector('.dtrot');
+  const topHandle = frame().querySelector('.dtedge.dt-ns');
+  out.rotationAndTopSideHaveIndependentTargets = !!topHandle && !!rotationHandle
+    && Number(topHandle.getAttribute('cy')) - Number(rotationHandle.getAttribute('cy')) > radius(topHandle) + radius(rotationHandle);
   const frameBox = frame()?.querySelector('.dtbox');
   out.frameBoxIsTheShapeBox = !!frameBox
     && near(+frameBox.getAttribute('width'), sofaNow().w * 1000, 1e-6)
