@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32095,
+  "revision": 32096,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -7622,18 +7622,6 @@
           "eventId": "github:46929559506:1:spec:1650:spec-attention:spec-attention:1650"
         },
         "delivered": true
-      }
-    },
-    "dev-build:46929559506:1:1649": {
-      "digest": "eb5129c82d125b9e320353189838fbb395033defd4b50acb77580c189aab1792",
-      "issue": 1649,
-      "message": {
-        "kind": "dev-build",
-        "issue": 1649,
-        "at": 1796230660961,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0"
       }
     }
   },
