@@ -5,6 +5,7 @@ import type { PlanPoint } from './iso-projection';
 import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
 import { packFloorMask } from './plan-3d-floor-mask';
 import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL } from './plan-3d-physical-shadows';
+import { lightMaskTileSize, LIGHT_MASK_PAD, POINT_SHADOW_SOFTNESS_CM } from './plan-3d-light-quality';
 
 export interface PlanLightFieldSource {
   key: string;
@@ -43,8 +44,8 @@ export interface Plan3dLight {
   sun?: { inward: PlanPoint; direction: [number, number, number]; bottom: number; top: number };
 }
 
-const TILE = 128;
-const PAD = 2;
+const INITIAL_TILE = 128;
+const PAD = LIGHT_MASK_PAD;
 const SOLAR_FEATHER_TEXELS = 4;
 const STRIDE = 1024;
 const LIGHT_TEXELS = 8;
@@ -122,6 +123,8 @@ const LIGHT_GLSL = `
   uniform sampler2D uHpLights;
   uniform int uHpLightCount;
   uniform float uHpTileCount;
+  uniform float uHpMaskSize;
+  uniform float uHpCentimeter;
   uniform float uHpNormalOffset;
   uniform float uHpSideShade;
   uniform bool uHpFloorPaint;
@@ -131,7 +134,7 @@ const LIGHT_GLSL = `
   }
   vec2 hpMaskUv(int light, vec2 uv) {
     vec2 tile = vec2(mod(float(light),uHpTileCount),floor(float(light)/uHpTileCount));
-    return (tile + (${PAD}.0 + uv * ${TILE - PAD * 2}.0) / ${TILE}.0) / uHpTileCount;
+    return (tile + (${PAD}.0 + uv * (uHpMaskSize - ${PAD * 2}.0)) / uHpMaskSize) / uHpTileCount;
   }
   float hpSolarReceiver(int light, vec4 bounds, vec2 probe, vec2 probeDx, vec2 probeDy, float softness) {
     vec2 uv = (probe - bounds.xy) / bounds.zw;
@@ -144,13 +147,13 @@ const LIGHT_GLSL = `
     // The distance band is in tile texels. Convert along the actual edge
     // normal because the rectangular receiver can stretch the tile.
     float distance = (encoded - .5) * (2.0 * ${SOLAR_FEATHER_TEXELS}.0);
-    vec2 worldPerTexel = bounds.zw / ${TILE - PAD * 2}.0;
+    vec2 worldPerTexel = bounds.zw / (uHpMaskSize - ${PAD * 2}.0);
     float minWorldPerTexel = min(worldPerTexel.x,worldPerTexel.y);
     float worldFade = 2.0 * softness;
     float maxFootprint = 1.25 * (length(probeDx) + length(probeDy));
     if (distance * minWorldPerTexel >= max(worldFade,maxFootprint)) return 1.0;
 
-    float stepSize = 1.0 / (uHpTileCount * ${TILE}.0);
+    float stepSize = 1.0 / (uHpTileCount * uHpMaskSize);
     vec2 du = vec2(stepSize,0.0), dv = vec2(0.0,stepSize);
     vec2 tileGradient = vec2(
       texture2D(uHpMasks,sampleUv+du).r - texture2D(uHpMasks,sampleUv-du).r,
@@ -221,6 +224,7 @@ const LIGHT_GLSL = `
     vec2 probe = position + N.xz * uHpNormalOffset;
     // Derivatives are taken before the per-light visibility branches.
     vec2 probeDx = dFdx(probe), probeDy = dFdy(probe);
+    float receiverPixel = .5 * (length(dFdx(vHpWorld)) + length(dFdy(vHpWorld)));
     vec3 remaining = vec3(1.0);
     vec3 reflected = vec3(1.0);
     for (int i = 0; i < uHpLightCount; i++) {
@@ -252,7 +256,7 @@ const LIGHT_GLSL = `
           min(apertureHit.y-solarData.w,hpData(index+7).x-apertureHit.y));
         // A small penumbra grows with travel from the glass. Screen-space
         // coverage also antialiases the aperture at low zoom and high DPI.
-        solarSoftness = .7 + max(0.0,distanceToPlane)*.004;
+        solarSoftness = .7 * uHpCentimeter + max(0.0,distanceToPlane)*.004;
         float softness = max(solarSoftness, fwidth(edgeDistance)*1.25);
         visible = smoothstep(-softness,softness,edgeDistance);
         if (visible < .001) continue;
@@ -266,7 +270,7 @@ const LIGHT_GLSL = `
         vec4 bounds = hpData(index + (wall ? 4 : 0));
         vec2 samplePoint = probe;
         if (wall) {
-          float texel = 1.0 / max(length(N.xz / bounds.zw) * ${TILE - PAD * 2}.0, .0001);
+          float texel = 1.0 / max(length(N.xz / bounds.zw) * (uHpMaskSize - ${PAD * 2}.0), .0001);
           #ifdef HP_ARCHITECTURAL_RECEIVER
             // Sample beyond the filtered boundary of the plan mask. A grid-pitch
             // cap can leave this probe inside a partial texel on fine-scale
@@ -314,7 +318,7 @@ const LIGHT_GLSL = `
       if (fall*incidence*visible < .001) continue;
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
-      visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness);
+      visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness,receiverPixel);
       float energy = clamp(1.20*pigment.a*visible*fall*incidence,0.0,1.0);
       remaining *= 1.0-pigment.rgb*energy;
       reflected *= 1.0-(1.0-pigment.rgb)*energy*.48;
@@ -333,7 +337,8 @@ export class Plan3dLightField {
   private readonly floorMaskContext: CanvasRenderingContext2D;
   private readonly wallContext: CanvasRenderingContext2D;
   private readonly floorContext: CanvasRenderingContext2D;
-  private readonly floorDistances = new Float32Array(TILE * TILE);
+  private tile = INITIAL_TILE;
+  private floorDistances = new Float32Array(INITIAL_TILE * INITIAL_TILE);
   private masks: DataTexture;
   private wallMasks: CanvasTexture;
   private texture: DataTexture | undefined;
@@ -349,17 +354,17 @@ export class Plan3dLightField {
 
   constructor(document: Document, normalOffset: number) {
     const floorMask = document.createElement('canvas');
-    floorMask.width = floorMask.height = TILE;
+    floorMask.width = floorMask.height = this.tile;
     const context = floorMask.getContext('2d', { willReadFrequently: true });
     const wallContext = document.createElement('canvas').getContext('2d');
     const floorTile = document.createElement('canvas');
-    floorTile.width = floorTile.height = TILE;
+    floorTile.width = floorTile.height = this.tile;
     const floorContext = floorTile.getContext('2d');
     if (!context || !wallContext || !floorContext) throw new Error('Unable to prepare the plan light mask');
     this.floorMaskContext = context;
     this.wallContext = wallContext;
     this.floorContext = floorContext;
-    this.masks = this.floorMaskTexture(TILE);
+    this.masks = this.floorMaskTexture(this.tile);
     this.wallMasks = this.maskTexture(wallContext.canvas);
     this.uniforms = {
       ...this.shadows.uniforms,
@@ -368,8 +373,17 @@ export class Plan3dLightField {
       uHpLights: { value: null as DataTexture | null },
       uHpLightCount: { value: 0 },
       uHpTileCount: { value: 1 },
+      uHpMaskSize: { value: this.tile },
+      uHpCentimeter: { value: 1 },
       uHpNormalOffset: { value: normalOffset },
     };
+  }
+
+  setUnitsPerCm(units: number): void {
+    if (units === this.uniforms.uHpCentimeter.value) return;
+    this.uniforms.uHpCentimeter.value = units;
+    this.shadows.uniforms.uHpShadowSoftness.value = POINT_SHADOW_SOFTNESS_CM * units;
+    this.maskKey = undefined;
   }
 
   private floorMaskTexture(size: number): DataTexture {
@@ -390,8 +404,8 @@ export class Plan3dLightField {
 
   private drawMask(ctx: CanvasRenderingContext2D, paths: readonly string[], rule: CanvasFillRule,
     clip: readonly string[] | null | undefined, [x, y, w, h]: MaskBounds, column: number, row: number): void {
-    const left = column * TILE + PAD, top = row * TILE + PAD;
-    const span = TILE - 2 * PAD;
+    const left = column * this.tile + PAD, top = row * this.tile + PAD;
+    const span = this.tile - 2 * PAD;
     ctx.save();
     ctx.beginPath(); ctx.rect(left, top, span, span); ctx.clip();
     ctx.translate(left, top); ctx.scale(span / w, span / h); ctx.translate(-x, -y);
@@ -400,7 +414,7 @@ export class Plan3dLightField {
     if (clip) {
       // Entries union; holes within each room are respected.
       const floor = this.floorContext;
-      floor.resetTransform(); floor.clearRect(0, 0, TILE, TILE);
+      floor.resetTransform(); floor.clearRect(0, 0, this.tile, this.tile);
       floor.translate(PAD, PAD); floor.scale(span / w, span / h); floor.translate(-x, -y);
       floor.fillStyle = '#fff';
       for (const path of clip) floor.fill(new Path2D(path), 'evenodd');
@@ -435,7 +449,15 @@ export class Plan3dLightField {
     const bounds = this.bounds;
     const dim = Math.max(1, Math.ceil(Math.sqrt(usable.length)));
     if (!sameMask) {
-      const edge = dim * TILE;
+      const tile = lightMaskTileSize([...bounds, ...this.wallBounds].flatMap(b => [b[2], b[3]]),
+        this.uniforms.uHpCentimeter.value, usable.length);
+      if (tile !== this.tile) {
+        this.tile = tile;
+        this.floorDistances = new Float32Array(tile * tile);
+        for (const ctx of [this.floorMaskContext, this.floorContext]) ctx.canvas.width = ctx.canvas.height = tile;
+        this.uniforms.uHpMaskSize.value = tile;
+      }
+      const edge = dim * tile;
       if (this.masks.image.width !== edge) {
         // WebGL's immutable texture allocation must match the new atlas size.
         this.masks.dispose();
@@ -454,9 +476,9 @@ export class Plan3dLightField {
       const context = this.floorMaskContext, pixels = this.masks.image.data as Uint8Array;
       for (const [index, source] of usable.entries()) {
         const column = index % dim, row = Math.floor(index / dim), rule = source.rule ?? 'evenodd';
-        context.clearRect(0, 0, TILE, TILE);
+        context.clearRect(0, 0, tile, tile);
         this.drawMask(context, source.visible, rule, source.floorClip, bounds[index], 0, 0);
-        packFloorMask(context.getImageData(0, 0, TILE, TILE).data, TILE, pixels, edge, column, row,
+        packFloorMask(context.getImageData(0, 0, tile, tile).data, tile, pixels, edge, column, row,
           this.floorDistances, source.sun ? SOLAR_FEATHER_TEXELS : undefined);
         if (!source.sun) this.drawMask(this.wallContext, source.wallVisible ?? source.visible, rule,
           source.wallClip, this.wallBounds[index], column, row);

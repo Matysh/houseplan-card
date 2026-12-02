@@ -6,7 +6,7 @@
   "baselineCommit": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
   "sourceVersion": "2.0.1-beta.3",
   "prototypeBranch": "codex/ui-lab-dev-20261202",
-  "productFingerprint": "1bfac0f73138f9e1f9566f570bb85428d0d9041ff59b01f2c808676a730e5ee4",
+  "productFingerprint": "9b1915f910f98f0f91b9c3f2291bdc2d386ae274c3c7419748ecfd2e9649e2bb",
   "status": "owner-approved-ui-prototype-awaiting-product-port",
   "fixture": "repository default synthetic Ground floor / 2nd floor",
   "sourceFiles": [
@@ -27,10 +27,14 @@
     "src/opening-height-defaults.ts",
     "src/panel-header-flow.ts",
     "src/plan-3d-light-field.ts",
+    "src/plan-3d-light-quality.ts",
+    "src/plan-3d-physical-shadows.ts",
+    "src/plan-3d-world.ts",
     "src/space-dialog.ts",
     "src/styles/panel-header.styles.ts",
     "test/iso-opening-masonry.test.mjs",
-    "test/panel-header-flow.test.mjs"
+    "test/panel-header-flow.test.mjs",
+    "test/plan-3d-light-quality.test.mjs"
   ],
   "files": [
     {
@@ -40,29 +44,30 @@
     },
     {
       "path": "JOURNAL.md",
-      "bytes": 5021,
-      "sha256": "90e7f2fe0b5edb7505f3101c8dbbcf2ec6019afeabef3697edbb9557e64dcea0"
+      "bytes": 5930,
+      "sha256": "a4f2dfc4549ec5db6fe6b54d89aa1a9c7558c4fc76b954dfbe53544ef24cc965"
     },
     {
       "path": "prototype.patch",
-      "bytes": 58730,
-      "sha256": "938306ed2b531a80a5e759225d4bad023fe27620e481395c61a520fa251d13fd"
+      "bytes": 75897,
+      "sha256": "b70f504766ba730e00b106a4b94956b2edaa1abc9d0151929f686cccb514cd89"
     },
     {
       "path": "README.md",
-      "bytes": 4488,
-      "sha256": "c95e25e13f666d268084d22df3df057f3284219dfe297d88843e4b9891dd195e"
+      "bytes": 5034,
+      "sha256": "ce673e01965efefc3cc3f48fa609bea438dbb725b30c2bc033f19c70bb6fa4dd"
     },
     {
       "path": "SPEC.md",
-      "bytes": 15294,
-      "sha256": "53979e7b0a0703128976bb335af6d6d211e315dfd4062226edddab1cbb65b3bc"
+      "bytes": 20019,
+      "sha256": "3ba267a52c8f2534d82e57666c03c0766fb8796e9f179f809b07b024de87e4c1"
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 5541,
-      "sha256": "eefef4511bbd870f21b3d1cf970095c666b88d71d5fca0ecfe587fa7572f8ada"
+      "bytes": 8196,
+      "sha256": "57b682024c2dfa2146e08d6504a27c46bb683ac3d933725ebd439ee0755d9e7a"
     }
   ],
-  "revision": 2
+  "revision": 3,
+  "hashBasis": "Repository blob bytes (LF, as defined by .gitattributes)"
 }
