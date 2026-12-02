@@ -30,28 +30,19 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
     return active;
   };
-  // The one scrolling ancestor of the warning in the flat tree (slots included).
-  const scrollerOf = (node) => {
-    let element = node;
-    while (element) {
-      element = element.assignedSlot || element.parentElement
-        || (element.parentNode instanceof ShadowRoot ? element.parentNode.host : null);
-      if (element instanceof Element && /(auto|scroll)/.test(getComputedStyle(element).overflowY)
-        && element.scrollHeight > element.clientHeight) return element;
-    }
-    return null;
-  };
   const spaceDialog = () => root().querySelector('hp-dialog[data-kind="space"]');
   const warning = () => spaceDialog()?.querySelector('.hpf-callout[role="alert"]');
   const withDevices = () => warning()?.querySelector('button.btn.danger');
   const footerDelete = () => spaceDialog()?.querySelector('.dialog-action-danger button');
   const fullyVisible = (node) => {
-    const scroller = scrollerOf(node);
-    if (!node || !scroller) return false;
+    const surface = spaceDialog()?.shadowRoot?.querySelector('.surface');
+    if (!node || !surface) return false;
     const box = node.getBoundingClientRect();
-    const port = scroller.getBoundingClientRect();
-    return box.height > 0 && box.top >= port.top - 1 && box.bottom <= port.bottom + 1
-      && box.bottom <= innerHeight + 1 && box.left >= -1 && box.right <= innerWidth + 1;
+    const port = surface.getBoundingClientRect();
+    const body = node.parentElement.getBoundingClientRect();
+    return box.height > 0 && box.top >= Math.max(0, port.top, body.top) - 1
+      && box.bottom <= Math.min(innerHeight, port.bottom, body.bottom) + 1
+      && box.left >= Math.max(0, port.left) - 1 && box.right <= Math.min(innerWidth, port.right) + 1;
   };
   const confirmUi = () => {
     const dialog = root().querySelector('hp-confirm hp-dialog');
@@ -172,7 +163,7 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
   await hp.settled();
   const writes = () => [...structural, ...calls.filter((call) => call.type === 'houseplan/space/delete')];
 
-  // ---- AC1: the block scrolls the warning into view and focuses it --------
+  // ---- AC1: the blocked action shows the warning and focuses it --------
   await hp.switchSpace('f1');
   await hp.openSpaceDialog('edit', 'f1');
   await settle();
@@ -180,21 +171,22 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
   footerDelete().click();
   await until(() => !!warning() && deepActive() === warning());
   await frames();
-  const scroller = scrollerOf(warning());
-  result.blockScrollsTheWarningIntoView = !!scroller && scroller.scrollTop > 0 && fullyVisible(warning());
+  const scroller = spaceDialog()?.querySelector('.hpf-settings-content');
+  result.blockShowsEntireWarning = fullyVisible(warning());
   result.blockFocusesTheWarning = deepActive() === warning() && warning().tabIndex === -1;
   result.warningNamesTheCount = warning()?.textContent.includes('still used by 3 device');
   result.scrollIsInstant = !!scroller && getComputedStyle(scroller).scrollBehavior !== 'smooth';
   result.blockWritesNothing = writes().length === 0;
 
-  if (scroller) scroller.scrollTop = 0;
+  if (scroller) scroller.scrollTop = scroller.scrollHeight;
   footerDelete().focus();
   await frames();
-  const scrolledAway = !fullyVisible(warning()) && deepActive() === footerDelete();
+  const stillVisibleWhileFieldsScroll = !!scroller && scroller.scrollTop > 0
+    && fullyVisible(warning()) && deepActive() === footerDelete();
   footerDelete().click();
   await until(() => deepActive() === warning());
   await frames();
-  result.repeatAfterManualScrollRevealsAgain = scrolledAway && fullyVisible(warning())
+  result.repeatAfterFieldScrollKeepsWarningVisible = stillVisibleWhileFieldsScroll && fullyVisible(warning())
     && deepActive() === warning();
 
   // ---- AC1/contract 2: the way out sits in the warning, danger style ------
