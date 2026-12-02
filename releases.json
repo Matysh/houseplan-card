@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1806,
+  "revision": 1807,
   "active": "v2.0.1-beta.4-20261202",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -410864,7 +410864,14 @@
           "status": "pending"
         }
       ],
-      "diagnostics": []
+      "diagnostics": [],
+      "shipReview": {
+        "sha": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
+        "requestId": "ship-review:013ac363262b35cc31704a2f9563ac87aa2356b35636f0b70b7c57dbed667f9f",
+        "selectionDigest": "ade267681117112a1764363b41704512911e311ff8731d8ff20bca53dac32f1f",
+        "status": "pending",
+        "inventoryComplete": true
+      }
     }
   },
   "published": {
@@ -417064,7 +417071,8 @@
     "fix:v2-0-1-beta-4:7ff722b7a9dc9f7bd8a8311815eade75a6db4872": "a06546022fabdabc1ac82776f0ea92ec61f79c1e6ef2a61d8d6b29fe4cbe8336",
     "ship-review:prepare:4ef49c8c-1992-4a08-9316-c5f8460c917d": "dbcdd65bf4e21224a5d5a8321a5b0877eba9a56b44730807110240282dbfe641",
     "ship-review:result:dd0a6b06-4cca-4176-935f-7a4af003db10": "36db39fcdc002b37a4d79af94f5759728de0e6b9d4a5ad26138c4ca1dde59666",
-    "fix:v2-0-1-beta-4:d8bc83a861e0a99ec4e72c28efaac53f44771cb4": "2f4b6f3e4e79a69d6bc45785402cfb4a04c26471722e0c10ee7a7ec33dbb6cbc"
+    "fix:v2-0-1-beta-4:d8bc83a861e0a99ec4e72c28efaac53f44771cb4": "2f4b6f3e4e79a69d6bc45785402cfb4a04c26471722e0c10ee7a7ec33dbb6cbc",
+    "ship-review:prepare:3724f59b-db06-4e5f-a9a4-8d6eb54e28a7": "65446f40397aeb55c38722ce2027440ef7af630c6350eacd8a8b43c2d7c0c3c1"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -441385,6 +441393,109 @@
         "createdAt": "2026-12-02T17:27:42.119Z",
         "markdown": "Пакетное ревью ship перед v2.0.1-beta.4: новых непросмотренных изменений нет.\n\nЗадач ship в кандидате: 5; засчитано прежних принятых результатов: 5."
       }
+    },
+    "ship-review:013ac363262b35cc31704a2f9563ac87aa2356b35636f0b70b7c57dbed667f9f": {
+      "packet": {
+        "schema": 1,
+        "candidateId": "v2.0.1-beta.4-20261202",
+        "base": "49cef71352d216ef6121e045d877967e414442fb",
+        "head": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
+        "version": "v2.0.1-beta.4",
+        "selectionDigest": "ade267681117112a1764363b41704512911e311ff8731d8ff20bca53dac32f1f",
+        "requestId": "ship-review:013ac363262b35cc31704a2f9563ac87aa2356b35636f0b70b7c57dbed667f9f",
+        "tasks": [
+          {
+            "issue": 1633,
+            "title": "Обновить принятый визуальный эталон обводки комнат в 3D",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1633",
+            "body": "Продолжение #1632. Владелец принял новый кадр в чате 28 ноября 2026 г.\n\nОбновить `panel-isometric-stage3-overlays-dark` и его запись происхождения через `golden-accept`. На кадре обводка перенесена с пола на верхние внутренние рёбра стен. Исходный снимок сделан на `7074511190d8cc67705b39b3cb960dea36ba8618`, SHA‑256 PNG `92dec60c7053fbca6f67cd712755f40b7cce82ef7bd02ce9fed2ff3b978b8c95`.\n\nАдресная проверка после обновления прошла в Chromium: 0 отличающихся пикселей.",
+            "commits": [
+              "08d74090286e0fcd69be8d002978bfb6b889b502"
+            ],
+            "fingerprint": "8c53e596186f55157db8d0256e46b9fa0ba04f37be20ff831450aa9201a8e367",
+            "track": "ship"
+          },
+          {
+            "issue": 1638,
+            "title": "Актуализировать браузерные проверки подложки и проёмов после beta.2",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1638",
+            "body": "Полный stable-профиль на опубликованной v2.0.1-beta.2 обнаружил устаревшую подготовку трёх браузерных проверок редактора.\n\n- Проверка сетки включает инструмент подложки через тулбар и отменяет захваченный Chromium touch-указатель. Сравнение обоих масштабов, численные допуски и отрицательная проверка сдвига сохранены.\n- Проверка проёма использует корректный хост в графе. Штатный клик выбирает его в плане, двойной открывает диалог. Проверки инертности в просмотре и отдельного бейджа замка сохранены.\n- Меню проёмов проверяет пять актуальных инструментов, включая зенитное окно.\n\nГотово, когда все три проверки проходят с неизменными исходниками продукта. Первоначальные отказы относятся к запуску 20261130T055418600-4bf11772 на коммите 7c99bdd759.\n",
+            "commits": [
+              "c06be2429bd02fb23d76595c05692838ee492cae"
+            ],
+            "fingerprint": "17e3ad413b13a772fca1c49f769648c0e8e8eabf32eed1b27ba9195c83ef6659",
+            "track": "ship"
+          },
+          {
+            "issue": 1639,
+            "title": "Актуализировать stable-проверки ТВ, свойств проёмов и тени WebGL",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1639",
+            "body": "В stable-прогоне опубликованной v2.0.1-beta.2 (20261130T055418600-4bf11772) ещё три браузерных проверки использовали прежние ожидания.\n\n- Тест ТВ загружает сохранённую связь tv_cabinet_id через фикстуру. Он проверяет высоту WebGL, следование за тумбой, отсоединение и историю. Контекст свободной тумбы не предлагает создавать старую связь.\n- Проверка свойств дверей и окон ожидает «Настройки проёма» в точной позиции перед прежней кнопкой удаления. Допуск геометрии и критерии оформления остаются прежними.\n- Проба тени читает 64 строки на прямом крае за дверью, где луч проходит ниже перемычки. Временное скрытие передних граней позволяет читать пол без пересборки атласа. Достигнуто 0,33 px RMS при исходном допуске 0,5 px. На зуме 800% сохранены все текстуры освещения.\n\nВсе три проверки прошли на том же коде продукта. Изменяются только проверки.\n",
+            "commits": [
+              "27c4f9a7eca7d1241a4ffc8c1d6dc5ebcd900916"
+            ],
+            "fingerprint": "1a82fd9d055e464d21769c1c5c3ed03965109fe787cf15ad2b4cd5c01ddb1241",
+            "track": "ship"
+          },
+          {
+            "issue": 1640,
+            "title": "Обновить 25 проверенных эталонов полного stable-профиля beta.2",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1640",
+            "body": "Stable-профиль на опубликованной v2.0.1-beta.2, коммит 7c99bdd759, захватил все 299 дополнительных кадров. 274 прошли сравнение. В 25 изменились перемычки окон, световые пятна и контактные тени WebGL. Снимки проверены в попарной галерее, владелец принял все 25 ответом на call_637f7ee3c11f4f609dbfac83254d0f43 в Codex 30 ноября 2026.\n\nОбновить только принятые PNG по SHA-256 из отчёта, сохранив пороги. Повторить сравнение всех 299 дополнительных кадров. Изменения попадут в dev, опубликованные тег и ZIP остаются исходными.\n",
+            "commits": [
+              "6a00c5d6f081c294ed48c41c07730f43515fc7fe"
+            ],
+            "fingerprint": "e699ac4d009b416d920af4a941e3e0f8a6aef6d6e4ad4e2c42464cee1f49e937",
+            "track": "ship"
+          },
+          {
+            "issue": 1648,
+            "title": "Публиковать комментарий о слиянии раньше повторов оформления milestone",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1648",
+            "body": "После слияния #1647 координатор успел выставить S8 и доставить dev-build, а итоговый комментарий с принятым код-ревью остался в ожидании. На снимке очереди после слияния было 119 записей S8 с незавершённым оформлением. У 117 комментарий уже опубликован, а общий проход выбирал 20 записей без учёта этого признака. Задача #1647 в выборку не попала.\n\n- В существующем ограниченном проходе сначала обрабатывать S8-задачи, ожидающие первого комментария о слиянии. Оставшиеся места использовать для фонового повторного оформления.\n- Сохранить публикацию из одного координатора, порядок сообщений по задаче и объединение с уже принятым отчётом ревью.\n- Добавить регрессионную проверку на 117 старых задач и один новый комментарий. Первый проход публикует его, повтор не создаёт дубликат.\n- После слияния проверить штатную доставку комментария #1647.",
+            "commits": [
+              "310f6edd2f25118411fdd6af0eea444f3f62ba98"
+            ],
+            "fingerprint": "1f4df6c945d1bcb340ec14a2ef93f3e321a7efbcb6b24d5053b7b74d5ffad896",
+            "track": "ship"
+          }
+        ],
+        "pending": [],
+        "reused": [
+          {
+            "issue": 1633,
+            "fingerprint": "8c53e596186f55157db8d0256e46b9fa0ba04f37be20ff831450aa9201a8e367",
+            "requestId": "ship-review:11b2093dbef2a00829ecac5953517f2fa4e73bd1dafc074596c5617baf19725d",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46308367571"
+          },
+          {
+            "issue": 1638,
+            "fingerprint": "17e3ad413b13a772fca1c49f769648c0e8e8eabf32eed1b27ba9195c83ef6659",
+            "requestId": "ship-review:b797c19c5521e4c7ec0c880226aef8f6aed57691af3c6a382efc0650ca4c285f",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46738915226"
+          },
+          {
+            "issue": 1639,
+            "fingerprint": "1a82fd9d055e464d21769c1c5c3ed03965109fe787cf15ad2b4cd5c01ddb1241",
+            "requestId": "ship-review:b797c19c5521e4c7ec0c880226aef8f6aed57691af3c6a382efc0650ca4c285f",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46738915226"
+          },
+          {
+            "issue": 1640,
+            "fingerprint": "e699ac4d009b416d920af4a941e3e0f8a6aef6d6e4ad4e2c42464cee1f49e937",
+            "requestId": "ship-review:b797c19c5521e4c7ec0c880226aef8f6aed57691af3c6a382efc0650ca4c285f",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46738915226"
+          },
+          {
+            "issue": 1648,
+            "fingerprint": "1f4df6c945d1bcb340ec14a2ef93f3e321a7efbcb6b24d5053b7b74d5ffad896",
+            "requestId": "ship-review:b93b74b4fcc6724e6d6f5deae0338dd27a978d5b1227066f7e8275b16b1c69ff",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46932678897"
+          }
+        ],
+        "unclassified": []
+      },
+      "result": null
     }
   }
 }
