@@ -276,13 +276,30 @@ const out = await page.evaluate(async () => {
   c._clearRoomFocus(true);
   await window.__hpHarnessProjection(c, 'iso');
   await window.__hpEnsureHarnessIsoRuntime(c);
-  await c.updateComplete;
-  pointer(roomNode(), 'pointerdown', 15207);
-  pointer(roomNode(), 'pointerup', 15207);
+  const isoDeadline = performance.now() + 5000;
+  while (!c._plan3dHost?.canvas.hasAttribute('data-hp-plan-3d-ready') || !c._plan3dHost.viewport.painted) {
+    if (performance.now() > isoDeadline) throw new Error('section fixture never painted 3D');
+    await new Promise(requestAnimationFrame);
+  }
+  const host = c._plan3dHost;
+  const { camera } = host.viewport.painted;
+  const canvas = host.canvas.getBoundingClientRect();
+  const height = c._plan3dPresentation.sectionHeight;
+  // Authored points inside room-a at the visible wall section. Avoid label
+  // controls so this tap exercises the spatial room query and its real DOM path.
+  const roomTap = [[820, 210], [590, 190], [800, 390]].map(([x, y]) => {
+    const point = camera.position.clone().set(x, height, y).project(camera);
+    const clientX = canvas.left + (point.x + 1) * canvas.width / 2;
+    const clientY = canvas.top + (1 - point.y) * canvas.height / 2;
+    return { clientX, clientY, target: root.elementFromPoint(clientX, clientY) };
+  }).find(({ target }) => target?.closest('.stage') && !target.closest('.roomlabel,.rlfit,.opening,.dev,button'));
+  if (!roomTap) throw new Error('no visible surface point inside the fixture room');
+  pointer(roomTap.target, 'pointerdown', 15207, roomTap.clientX, roomTap.clientY);
+  pointer(roomTap.target, 'pointerup', 15207, roomTap.clientX, roomTap.clientY);
   await waitRoomDecision();
   await waitCamera();
   const isoMargins = margins();
-  result.isoUsesProjectedBounds = c._effectiveProjection() === 'iso'
+  result.isoUsesProjectedBounds = c._effectiveProjection() === 'iso' && c._roomFocus?.roomId === 'room-a'
     && Object.values(isoMargins).every((value) => value >= 0.099)
     && (c._zoom === 8 || Math.min(...Object.values(isoMargins)) <= 0.102);
 
