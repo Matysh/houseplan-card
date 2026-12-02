@@ -162,4 +162,4 @@ from .core.constants import (
     SUPPORT_RELAY_URL as SUPPORT_RELAY_URL,
 )
 
-VERSION = '2.0.1-beta.3'
+VERSION = '2.0.1-beta.4'
