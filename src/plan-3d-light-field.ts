@@ -268,8 +268,13 @@ const LIGHT_GLSL = `
         if (wall) {
           float texel = 1.0 / max(length(N.xz / bounds.zw) * ${TILE - PAD * 2}.0, .0001);
           #ifdef HP_ARCHITECTURAL_RECEIVER
-            float cap = ribbon ? max(.8, uHpNormalOffset * 48.0) : max(.8, uHpNormalOffset * 500.0);
-            float inward = max(uHpNormalOffset, min((ribbon ? .84 : 1.45) * texel, cap));
+            // Sample beyond the filtered boundary of the plan mask. A grid-pitch
+            // cap can leave this probe inside a partial texel on fine-scale
+            // plans: solid walls then dim while the aperture's lintel stays lit.
+            // Actual obstruction at the receiver still comes from 3D shadows
+            // and the physical door-head test, at the unshifted world position.
+            float inward = max(uHpNormalOffset, ribbon
+              ? min(.84 * texel, max(.8, uHpNormalOffset * 48.0)) : 1.45 * texel);
           #else
             float inward = max(uHpNormalOffset, min(.84 * texel, max(.8, uHpNormalOffset * 48.0)));
           #endif

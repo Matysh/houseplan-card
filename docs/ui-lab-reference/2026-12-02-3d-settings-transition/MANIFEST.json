@@ -6,7 +6,7 @@
   "baselineCommit": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
   "sourceVersion": "2.0.1-beta.3",
   "prototypeBranch": "codex/ui-lab-dev-20261202",
-  "productFingerprint": "acde2a8430f8efbfee9b87f8b0fd58ef47e701917c180bbd6b4052605aa19b7a",
+  "productFingerprint": "1bfac0f73138f9e1f9566f570bb85428d0d9041ff59b01f2c808676a730e5ee4",
   "status": "owner-approved-ui-prototype-awaiting-product-port",
   "fixture": "repository default synthetic Ground floor / 2nd floor",
   "sourceFiles": [
@@ -26,6 +26,7 @@
     "src/opening-dialog-model.ts",
     "src/opening-height-defaults.ts",
     "src/panel-header-flow.ts",
+    "src/plan-3d-light-field.ts",
     "src/space-dialog.ts",
     "src/styles/panel-header.styles.ts",
     "test/iso-opening-masonry.test.mjs",
@@ -39,28 +40,29 @@
     },
     {
       "path": "JOURNAL.md",
-      "bytes": 4079,
-      "sha256": "559a7617594aafe722901ac9c692f256b53e2adc5e8df580be79236ff0297e08"
+      "bytes": 5021,
+      "sha256": "90e7f2fe0b5edb7505f3101c8dbbcf2ec6019afeabef3697edbb9557e64dcea0"
     },
     {
       "path": "prototype.patch",
-      "bytes": 57427,
-      "sha256": "96ca030e271f268244023c3a4ef50ce286da177aa08566fab0f4c97c44e2cdcb"
+      "bytes": 58730,
+      "sha256": "938306ed2b531a80a5e759225d4bad023fe27620e481395c61a520fa251d13fd"
     },
     {
       "path": "README.md",
-      "bytes": 4075,
-      "sha256": "0d90bf7b3d076ad84fbefd4f5a87219b80282765b70a26ffe06795748190c98c"
+      "bytes": 4488,
+      "sha256": "c95e25e13f666d268084d22df3df057f3284219dfe297d88843e4b9891dd195e"
     },
     {
       "path": "SPEC.md",
-      "bytes": 11837,
-      "sha256": "f10c6e3183373d483ff31106ba8cf193a8139be387abf6e62bb4579ce41443f2"
+      "bytes": 15294,
+      "sha256": "53979e7b0a0703128976bb335af6d6d211e315dfd4062226edddab1cbb65b3bc"
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 4113,
-      "sha256": "08603bb3b3603a03b13d1c842fa4e58385852c4d41423b77b1d8c3b08c6fff83"
+      "bytes": 5541,
+      "sha256": "eefef4511bbd870f21b3d1cf970095c666b88d71d5fca0ecfe587fa7572f8ada"
     }
-  ]
+  ],
+  "revision": 2
 }

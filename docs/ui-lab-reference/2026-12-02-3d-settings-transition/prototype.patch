@@ -643,6 +643,26 @@ index 53d436f04c7b78bf827d8020f1d2c001701f91d8..62b2a33af87c84c83faf5b4214dd181e
        applyPanelHeaderChoice(probe, choice);
        replaceTabs(true, true);
      }
+diff --git a/src/plan-3d-light-field.ts b/src/plan-3d-light-field.ts
+index 055611bebaa4603ccdd907e2d16a1385e7432f77..5902971030e3d98fbeeda60be93c506125764524 100644
+--- a/src/plan-3d-light-field.ts
++++ b/src/plan-3d-light-field.ts
+@@ -268,8 +268,13 @@ const LIGHT_GLSL = `
+         if (wall) {
+           float texel = 1.0 / max(length(N.xz / bounds.zw) * ${TILE - PAD * 2}.0, .0001);
+           #ifdef HP_ARCHITECTURAL_RECEIVER
+-            float cap = ribbon ? max(.8, uHpNormalOffset * 48.0) : max(.8, uHpNormalOffset * 500.0);
+-            float inward = max(uHpNormalOffset, min((ribbon ? .84 : 1.45) * texel, cap));
++            // Sample beyond the filtered boundary of the plan mask. A grid-pitch
++            // cap can leave this probe inside a partial texel on fine-scale
++            // plans: solid walls then dim while the aperture's lintel stays lit.
++            // Actual obstruction at the receiver still comes from 3D shadows
++            // and the physical door-head test, at the unshifted world position.
++            float inward = max(uHpNormalOffset, ribbon
++              ? min(.84 * texel, max(.8, uHpNormalOffset * 48.0)) : 1.45 * texel);
+           #else
+             float inward = max(uHpNormalOffset, min(.84 * texel, max(.8, uHpNormalOffset * 48.0)));
+           #endif
 diff --git a/src/space-dialog.ts b/src/space-dialog.ts
 index 746ac67936e48e76fce828d59c272e8687f008b1..b80f54d03fe166bc0e05f5ae1de7bdfae69a4265 100644
 --- a/src/space-dialog.ts
