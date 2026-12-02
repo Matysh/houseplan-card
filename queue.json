@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 31932,
+  "revision": 31933,
   "nextTicket": 835,
   "nextFence": 835,
   "tasks": {
@@ -6815,7 +6815,16 @@
         "docs/CHANGELOG.ru.md",
         "process-next/lib/task-completion.mjs",
         "process-next/test/task-completion.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261202T065552928-bd7df301",
+        "name": "Тесты для задачи #1648 (перед слиянием)",
+        "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261202T065552928-bd7df301/report.json",
+        "materialSha": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
+        "status": "passed",
+        "finishedAt": "2026-12-02T06:55:57.803Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7625,14 +7634,18 @@
     "fence": 834,
     "materialSha": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
     "expectedBase": "6b91cb69373658f8fc69da0a45143d343287c0f7",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796194539316,
-    "expiresAt": 1796194846389,
+    "expiresAt": 1796198160233,
     "patchId": "65b1cdad437b5c7bf5b70b5c3202c37ddc18d699"
   },
   "events": {
     "finish:30d1b327-db6c-4e8b-a9d2-471e4649d4e5:finish:2:synchronized": {
       "digest": "ac361ee17d8181bdca1b71681f7ebd67140f3da0f1c1020aa0b7fa5e8cb2dbc8",
+      "issue": 1648
+    },
+    "finish:30d1b327-db6c-4e8b-a9d2-471e4649d4e5:finish:3:s6-complete": {
+      "digest": "0e9649f1bc70461d5bd61f789736b492576537513befcd7a5caf97ff01107946",
       "issue": 1648
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
