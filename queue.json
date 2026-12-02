@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 31996,
-  "nextTicket": 835,
+  "revision": 31997,
+  "nextTicket": 836,
   "nextFence": 835,
   "tasks": {
     "934": {
@@ -6747,6 +6747,20 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1649": {
+      "issue": 1649,
+      "track": "show",
+      "layer": "product",
+      "branch": "issue/1649-3d-settings-transition",
+      "materialSha": "e465ffbdf0d42b679cbc2c6849ed2f8522046bc5",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 835,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796228061898,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7534,7 +7548,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1649
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7564,6 +7580,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:f224908a-39ec-4d37-a574-7960ba0a3676": {
+      "digest": "2ea9eaee5cd3a62255fbed6b9f9ac041c5363c779151dfc03c4b16c229bc3de8",
+      "issue": 1649,
+      "message": {
+        "kind": "queued",
+        "issue": 1649,
+        "at": 1796228061898,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e465ffbdf0d42b679cbc2c6849ed2f8522046bc5"
       }
     }
   },
