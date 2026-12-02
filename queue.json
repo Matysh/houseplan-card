@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32111,
+  "revision": 32112,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -7554,6 +7554,17 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1650:spec:1650:4c38a00b61fd7682a3345761b20b74217cad8297ad262a860bfbca38f63cf8ed": {
+      "issue": 1650,
+      "kind": "spec",
+      "requestId": "spec:1650:4c38a00b61fd7682a3345761b20b74217cad8297ad262a860bfbca38f63cf8ed",
+      "materialSha": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
+      "expectedBase": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
+      "patchId": "4c38a00b61fd7682a3345761b20b74217cad8297ad262a860bfbca38f63cf8ed",
+      "runId": 46927910123,
+      "presentation": {},
+      "status": "pending"
     }
   },
   "waiting": [],
@@ -7577,6 +7588,10 @@
     },
     "github:46929559506:1:completions:spec-notice:021ea5ad859adc08efbb87375771df8bf11f86689029a13a7baec06d4f4e5990": {
       "digest": "3e4ae279efcb797e7a1dc2b0055c8aeaa2802151a34a3911e2ec3505526b16ac",
+      "issue": 1650
+    },
+    "owner-chat:1650:recover-existing-run-46927910123:label:spec-presentation": {
+      "digest": "db494313a9adb53b165c039bf1f248811cc8f6016156755e5f454a7b4b903ab7",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
