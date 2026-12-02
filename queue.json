@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32179,
+  "revision": 32180,
   "nextTicket": 837,
   "nextFence": 837,
   "tasks": {
@@ -7511,24 +7511,29 @@
       "contextDigest": "3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39",
       "base": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
       "round": 4,
-      "status": "attention",
-      "updatedAt": 1796235732723,
+      "status": "accepted",
+      "updatedAt": 1796239919537,
       "retry": {
         "eventId": "github:46938109805:1:label:spec-retry",
         "at": 1796235501600,
         "runId": null,
         "runAttempt": null
       },
-      "reportUrl": null,
-      "notice": {
-        "key": "spec:1650:3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39",
-        "status": "delivered",
-        "at": 1796235732723,
-        "eventId": "github:46938598178:1:spec:1650:spec-attention:spec-attention:1650"
-      }
+      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/46938319960"
     }
   },
   "reviewPublications": {
+    "spec:1650:spec:1650:3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39": {
+      "issue": 1650,
+      "kind": "spec",
+      "requestId": "spec:1650:3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39",
+      "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
+      "expectedBase": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
+      "patchId": "3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39",
+      "runId": 46938319960,
+      "presentation": {},
+      "status": "pending"
+    },
     "code:1210:review:1210:1:aa94e3f8ef0c9844428bd6e9a0390d4909f610ac:16dc19dbd1e6258815c4227d1a6233dadd769236": {
       "issue": 1210,
       "kind": "code",
@@ -7554,17 +7559,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "spec:1650:spec:1650:3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39": {
-      "issue": 1650,
-      "kind": "spec",
-      "requestId": "spec:1650:3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39",
-      "materialSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-      "expectedBase": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-      "patchId": "3361069f3659c83b08326c2915710f4ed178d59156195040b52537f6b8fcdd39",
-      "runId": 46938319960,
-      "presentation": {},
-      "status": "pending"
     }
   },
   "waiting": [],
@@ -7668,6 +7662,10 @@
     },
     "owner-chat:1650:recover-existing-run-46938319960:label:spec-presentation": {
       "digest": "c7f77c9692a17a25848565aee23e3088609143b04b640c8c87feea568d1d96e4",
+      "issue": 1650
+    },
+    "owner-chat:1650:recover-existing-run-46938319960:label:spec-complete": {
+      "digest": "fae80bc66ce1f0f3adde53190a84310c3adbe78231b7f40456cd4de66023b7a6",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
