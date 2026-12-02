@@ -423,6 +423,41 @@ test('current accepted report is published once inside actual merge and acknowle
   assert.deepEqual(f.writes, writes); assert.equal(f.calls(), 1);
 });
 
+test('first merge comment is delivered before old milestone retries fill the batch', async () => {
+  const f = await acceptedFixture();
+  const snapshot = await f.queue.store.read();
+  for (let issue = 100; issue < 217; issue++) {
+    snapshot.state.tasks[issue] = {
+      issue, layer: 'product', track: 'ship', status: 'S8-merged', mergedSha: B,
+      completion: {
+        status: 'pending', labels: true, milestone: false, comment: true, commentCurrent: true,
+        classificationAt: B, errors: { milestone: 'classification is absent' },
+      },
+    };
+  }
+  await f.queue.store.compareAndSwap(snapshot.version, snapshot.state);
+  f.queue.clock = () => 600_000;
+  f.git.remoteHead = async () => B;
+  const complete = eventId => reconcileTaskCompletions({
+    queue: f.queue, api: f.api, git: f.git, eventId, activated: true, publishMergedReview: f.publish,
+  });
+
+  const first = await complete('with-milestone-backlog');
+  assert.deepEqual(first.completed.map(result => result.issue), [9]);
+  assert.equal(first.pending.length, 19);
+  assert.equal(f.calls(), 1);
+  assert.equal(f.comments.size, 1);
+  const body = [...f.comments.values()][0];
+  assert.match(body, /Задача #9 слита в dev/);
+  assert.ok(body.includes(f.receipt.markdown));
+
+  const repeated = await complete('retry-with-milestone-backlog');
+  assert.deepEqual(repeated.completed, []);
+  assert.equal(repeated.pending.length, 20);
+  assert.equal(f.calls(), 1);
+  assert.equal(f.comments.size, 1);
+});
+
 test('lost combined comment response retries only delivery and preserves its original metadata snapshot', async () => {
   const f = await acceptedFixture(); f.loseCommentResponse();
   const complete = eventId => reconcileTaskCompletions({ ...f, issue: 9, eventId, activated: true, publishMergedReview: f.publish });

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prioritize first merge comments over older milestone retries in the coordinator (#1648).
+
 - Restore the resize and rotation handles for text decorations and wait for the complete 3D frame when opening a floor with stairs. Update the browser checks and 37 approved visual references (#1647).
 
 ## v2.0.1-beta.3 — 2026-12-01

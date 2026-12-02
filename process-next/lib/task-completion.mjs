@@ -51,10 +51,10 @@ export async function reconcileTaskCompletions({ queue, api, git, eventId, issue
   const save = event => queue.dispatch({ id: `${eventId}:${event.type}:${event.issue}:${event.kind ?? ''}:${event.requestId ? keyHash(`${event.requestId}:${event.resultKey ?? ''}`) : ''}`, ...event });
   // Rotate bounded work using the existing ten-minute scheduler window. An old
   // failure cannot starve newer work, and visiting a row needs no persisted timestamp.
-  const batch = rows => {
-    if (!rows.length || limit < 1) return [];
-    const start = Math.floor(queue.clock() / 600_000) * limit % rows.length;
-    return [...rows.slice(start), ...rows.slice(0, start)].slice(0, limit);
+  const batch = (rows, size = limit) => {
+    if (!rows.length || size < 1) return [];
+    const start = Math.floor(queue.clock() / 600_000) * size % rows.length;
+    return [...rows.slice(start), ...rows.slice(0, start)].slice(0, size);
   };
   let devHeadRequest;
   const devHead = () => devHeadRequest ??= git.remoteHead ? git.remoteHead(git.dev ?? 'dev') : Promise.resolve(null);
@@ -135,9 +135,11 @@ export async function reconcileTaskCompletions({ queue, api, git, eventId, issue
       outcomes.notices.push({ issue: Number(number), kind: 'spec', status: 'delivered' });
     } catch (error) { outcomes.notices.push({ issue: Number(number), kind: 'spec', status: 'pending', reason: error.message }); }
   }
-  const tasks = batch(all.filter(task => task.status === 'S8-merged' && (task.completion?.status !== 'complete'
-    || pendingPresentations.some(record => canEmbedAcceptedReview(record, task)))));
-  for (const task of tasks) {
+  const pendingCompletions = all.filter(task => task.status === 'S8-merged' && (task.completion?.status !== 'complete'
+    || pendingPresentations.some(record => canEmbedAcceptedReview(record, task))));
+  const firstComments = batch(pendingCompletions.filter(task => !task.completion?.comment));
+  const retries = batch(pendingCompletions.filter(task => task.completion?.comment), limit - firstComments.length);
+  for (const task of [...firstComments, ...retries]) {
     const mergedReview = pendingPresentations.find(record => canEmbedAcceptedReview(record, task));
     const result = { labels: false, milestone: false, comment: false, ...task.completion,
       status: 'pending', errors: { ...task.completion?.errors } };
