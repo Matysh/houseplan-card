@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.0.1-beta.4 — 2026-12-02
 
 - Add the 3D toolbar switch, smooth 2D and 3D handoffs, per-floor opening defaults and more stable opening lighting and shadows (#1649).
 

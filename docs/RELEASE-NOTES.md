@@ -1,15 +1,13 @@
-<!-- release: v2.0.1-beta.3 -->
+<!-- release: v2.0.1-beta.4 -->
 
-## Что изменилось
+## Русский
 
-- Импортированные GLB-модели лучше показывают глубину, а при возврате на недавно открытый этаж появляются вместе с планом. У моделей, мебели и фигур обновлены ручки поворота и изменения размеров. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)
-- У лестницы наверх можно задать высоту до верхней ступени. В 3D уточнены откосы и контуры комнат. Клик по подсвеченному контуру, в том числе по стене внутри него, приближает комнату. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)
-- Меню разделов настроек остаётся на месте при прокрутке полей. Переходы между 3D и редакторами показывают сцену целиком. [#1644](https://github.com/Matysh/houseplan-card/issues/1644)
-- При переподключении Home Assistant сохраняется готовый 3D-план. После выгрузки браузером вкладка дожидается полного кадра. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)
+Переключайте 2D и 3D кнопкой на панели плана. При смене вида план появляется плавно, а обводки устройств видны с первого 3D-кадра. В разделе «Настройки 3D» можно задать для каждого пространства высоту дверей, высоту окон и расстояние от пола до окна. Индивидуальные размеры проёма имеют приоритет.
 
-## What's changed
+Исправлен свет над дверными проёмами и сглажены края теней. При переходе на этаж с лестницей сразу отображается готовая 3D-сцена. У текстовых надписей снова доступны ручки изменения размера и поворота.
 
-- Imported GLB models show depth more clearly. Recently opened floors display their models together with the plan. Rotation and resize handles work consistently for models, furniture and shapes.
-- Set an ascending stair's height to its top tread. Opening reveals and room outlines are more consistent in 3D. Click inside a highlighted room outline, including on a wall, to zoom to the room.
-- Settings navigation stays in place while you scroll the fields. Transitions between 3D and editors show the whole scene together.
-- Home Assistant reconnection preserves the last complete 3D view. After the browser discards a tab, the plan waits for the full frame.
+## English
+
+Switch between 2D and 3D from the plan toolbar. The view fades smoothly and device outlines are present from the first visible 3D frame. Use 3D Settings to set the default door height, window height and sill height for each space. Individual opening dimensions take precedence.
+
+Lighting stays consistent above doorways, and shadow edges are smoother. Floors with stairs open with the complete 3D scene, and text decorations have their resize and rotation handles back.
