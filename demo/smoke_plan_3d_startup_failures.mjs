@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { launchColdView, requirePinnedBrowser } from './serve.mjs';
+import { finish, launchColdView, requirePinnedBrowser } from './serve.mjs';
 import { fixture, mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
 
 requirePinnedBrowser('first complete WebGL frame and startup faults');
@@ -129,5 +129,5 @@ try {
   assert.deepEqual((await facts()).pending, [], 'orderly navigation clears an unfinished mark');
   console.log('Context, compile, link, resource and first-frame failures fall back to interactive 2D; explicit retry and startup guard passed.');
 } finally {
-  await browser.close();
+  await finish(browser, {});
 }

@@ -8886,8 +8886,9 @@ export class HouseplanCard extends LitElement {
       void FURNITURE_VOLUME_RUNTIME.ensure(this._furnitureVolumeObserver);
       if (FURNITURE_VOLUME_RUNTIME.state() === 'fallback') return fallback();
     }
-    if (!this._spaceDisplayForRender().showBorders
-      || this._spatial.failure?.space === this._space && this._spatial.failure.phase) return fallback();
+    if (!this._spaceDisplayForRender().showBorders)
+      return fallback();
+    if (this._spatial.failure?.space === this._space && this._spatial.failure.phase) return fallback();
     let key = this._isoInvalidKey();
     this._clearIsoInvalidFallback(key);
     if (this._isoFallback.has(key)) return fallback();

@@ -416,12 +416,13 @@ export class CardPlan3d {
         host = new runtime.Plan3dHost(canvas, view, this.port.pitch() * .002, fail, (nativeMarkers, outlines, complete, stamp) => {
           if (this.host !== host || this.authority !== this.port.authority()) return;
           const submitted = this.submitted;
-          const ready = complete && !!stamp && submitted?.stamp === stamp && stamp === this.stamp();
-          if (!ready && !canvas.hasAttribute('data-hp-plan-3d-ready')) return;
-          if (ready && submitted) {
-            this.finishStartup();
-            const booting = !canvas.hasAttribute('data-hp-plan-3d-ready');
-            if (booting) canvas.setAttribute('data-hp-plan-3d-ready', '');
+          const booting = !canvas.hasAttribute('data-hp-plan-3d-ready');
+          if (booting && !complete) return;
+          if (complete) this.finishStartup();
+          if (booting) canvas.setAttribute('data-hp-plan-3d-ready', '');
+          // Canvas readiness proves a complete GPU copy. Floor admission and
+          // HA recovery additionally require the current presentation stamp.
+          if (complete && stamp && submitted?.stamp === stamp && stamp === this.stamp()) {
             const frameChanged = this.paintedStamp !== stamp;
             this.paintedFloor = submitted.floor;
             this.lastScope = submitted.scope;
@@ -432,8 +433,9 @@ export class CardPlan3d {
             // Let the waiting floor commit from the copy rather than depend on
             // another render waking it up.
             if (this.port.switchPhase() === 'waiting') this.port.floorPainted();
-            if (booting || reveal || frameChanged && this.port.needsPaintProof()) this.port.redraw();
+            if (reveal || frameChanged && this.port.needsPaintProof()) this.port.redraw();
           }
+          if (booting) this.port.redraw();
           if (paintedMarkers === nativeMarkers) return;
           paintedMarkers = nativeMarkers;
           for (const element of this.port.root().querySelectorAll<HTMLElement>('.dev[data-hp-3d-device]')) {

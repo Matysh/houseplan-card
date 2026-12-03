@@ -5,6 +5,7 @@ import { CardPlan3d } from '../test-build/card-plan-3d.js';
 test('a late model frame wakes the waiting floor only after its current copy', () => {
   const attributes = new Set(['data-hp-plan-3d-ready']);
   const canvas = {
+    ownerDocument: { defaultView: null },
     hasAttribute: key => attributes.has(key),
     setAttribute: key => attributes.add(key),
     removeAttribute: key => attributes.delete(key),
@@ -18,7 +19,7 @@ test('a late model frame wakes the waiting floor only after its current copy', (
   let phase = 'waiting', floorCanEnter = false;
   const submitted = [];
   const card = new CardPlan3d({
-    root: () => root, authority: () => 'local', pitch: () => 1,
+    root: () => root, authority: () => 'local', pitch: () => 1, space: () => 'ground-floor',
     switchPhase: () => phase, floorKey: () => 'ground-floor|geometry',
     floorPainted: () => {
       floorPaints++;
@@ -29,7 +30,7 @@ test('a late model frame wakes the waiting floor only after its current copy', (
     needsPaintProof: () => false, contacts: () => undefined,
     view: () => ({ x: 0, y: 0, w: 100, h: 100 }),
     redraw: () => redraws++, connected: () => true,
-    failedPaint: () => assert.fail('unexpected renderer failure'),
+    report: () => {}, failedPaint: phase => assert.fail('unexpected renderer failure: ' + phase),
   });
   card.runtime = { Plan3dHost: class {
     keepsFullPixels = true;

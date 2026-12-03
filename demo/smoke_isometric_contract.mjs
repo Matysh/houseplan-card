@@ -20,6 +20,14 @@ const out = await page.evaluate(async () => {
   const card = window.__card;
   const root = () => card.renderRoot;
   const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  const waitForModeTransition = async () => {
+    const started = performance.now();
+    while (card._modeTransitionBusy && performance.now() - started < 12_000) await frame();
+    if (card._modeTransitionBusy) throw new Error(JSON.stringify({
+      reason: 'mode transition did not settle', target: card._mode, actual: card._renderProjection,
+      failure: card._spatial.failure?.phase, ready: !!root().querySelector('[data-hp-plan-3d-ready]'),
+    }));
+  };
   const isoRuntimeRequests = () => [...performance.getEntriesByType('resource')]
     .filter((entry) => /\/plan-3d-runtime-[^/]+\.js(?:$|\?)/.test(entry.name)).length;
   const ensureIsoRuntime = async () => {
@@ -395,7 +403,7 @@ const out = await page.evaluate(async () => {
 
   card._setMode('plan');
   await window.__hpTest.settled();
-  while (card._modeTransitionBusy) await frame();
+  await waitForModeTransition();
   result.editorIsFlat = card._mode === 'plan'
     && !root().querySelector('[data-hp="projection-toggle"]')
     && !root().querySelector('canvas[data-hp-plan-3d]')
@@ -403,7 +411,7 @@ const out = await page.evaluate(async () => {
       .some((name) => name.startsWith('projection-'));
   card._setMode('view');
   await window.__hpTest.settled();
-  while (card._modeTransitionBusy) await frame();
+  await waitForModeTransition();
   result.viewRestoresIso = !!root().querySelector('.stage.projection-iso')
     && !!root().querySelector('canvas[data-hp-plan-3d]');
 
