@@ -134,6 +134,16 @@ def test_opening_dimensions_follow_result_type_even_when_old_client_preserves_ex
     assert checked.keys() & {"height_cm", "sill_height_cm"} == keys
 
 
+@pytest.mark.parametrize("writer", [1, 2])
+def test_older_height_writers_can_set_a_door_height_after_changing_the_opening_type(writer):
+    original = _config()
+    original["spaces"][0]["openings"][0].update(type="gate", height_cm=160)
+    doc = deepcopy(original)
+    doc["spaces"][0]["openings"][0].update(type="door", height_cm=145)
+    checked = _ordinary(doc, original, writer)["spaces"][0]["openings"][0]
+    assert checked["height_cm"] == 145
+
+
 @pytest.mark.parametrize("kind", ["gate", "passage"])
 def test_fixed_opening_height_saves_exports_and_resets_independently_of_the_wall_cut(kind):
     original = _config()
