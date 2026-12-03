@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32323,
+  "revision": 32324,
   "nextTicket": 840,
   "nextFence": 840,
   "tasks": {
@@ -7858,19 +7858,6 @@
           "eventId": "github:46938598178:1:spec:1650:spec-attention:spec-attention:1650"
         },
         "delivered": true
-      }
-    },
-    "finish:3dada7a0-33fa-49da-b94a-dc92b3ecbe70": {
-      "digest": "284b2bf78b1b62cd023d8c159895e0fb7f2041c1db747df385d44cc1f4f5f39d",
-      "issue": 1655,
-      "message": {
-        "kind": "queued",
-        "issue": 1655,
-        "at": 1796277774804,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "b5b9ed0eeca9be275dac6101eabe457823d840cc"
       }
     },
     "finish:3dada7a0-33fa-49da-b94a-dc92b3ecbe70:finish:1:admit": {
