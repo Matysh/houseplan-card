@@ -78,7 +78,6 @@ try{
   evidence.checks.push('standalone-mdi-catalog-search-and-paint');
   await clickHeaderAction(card,'mode-plan');
   await card.locator('[data-hp="tool"][data-tool="select"]').click();
-  await card.locator('[data-hp="zoom-fit"]').click();
   await waitForUiKitPaint(page);
   await card.locator('[data-hp="partition"][data-id="wall"]').click();
   const properties=card.locator('[data-hp="properties-panel"]');

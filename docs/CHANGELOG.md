@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Align browser checks with the compact toolbar and 3D transitions, and update 31 approved visual references (#1655).
 - Keep the 3D solar isolation test on visible floor pixels rather than a window reveal (#1654).
 
 ## v2.0.1-beta.4 — 2026-12-02

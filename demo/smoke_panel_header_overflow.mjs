@@ -338,8 +338,12 @@ try {
   }
   check('resizeAndHATicksDoNotReadOrWriteConfig',await page.evaluate(()=>JSON.stringify(
     window.__panelHeaderCalls.filter(t=>/houseplan\/(config|layout)\/(get|set)/.test(t)))===window.__overflowCallBaseline));
-  // Observe native probe nodes from the test, without replacing product
-  // methods or constructors. Unchanged HA values must reuse the settled memo.
+  // The locale change also schedules idle measurements for all editor modes.
+  // Wait for that layout key to be prepared before sending unchanged HA values.
+  await card.evaluate(element=>element._editorRuntime.scheduleModeLayouts());
+  await page.waitForFunction(()=>window.__overflowPanel.shadowRoot
+    .querySelector('houseplan-card')._editorRuntime?.modeLayoutFor('view'));
+  // Any new native probe now belongs to the unchanged HA ticks.
   const probes=await page.evaluate(async()=>{
     const panel=window.__overflowPanel,root=panel.shadowRoot.querySelector('houseplan-card').shadowRoot;
     let measurements=0;
