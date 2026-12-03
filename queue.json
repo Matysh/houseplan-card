@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32748,
+  "revision": 32749,
   "nextTicket": 849,
   "nextFence": 849,
   "tasks": {
@@ -6794,7 +6794,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1659-opening-height",
-      "materialSha": "53e0f3927ff11e6c8afabeb55b7ee0b293977b13",
+      "materialSha": "e3579f94ed1b98ef780c2509b0541a11ae0b5eb6",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 848,
@@ -6802,9 +6802,34 @@
       "status": "S6-in-progress",
       "readyAt": 1796322223344,
       "reviewEntry": 1,
-      "automationError": "automation-error",
-      "automationSince": 1796322314353,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      "patchId": "c11b34320460a846c75979d67a4f442361ed2348",
+      "changedFiles": [
+        "custom_components/houseplan/core/plan_commands.py",
+        "custom_components/houseplan/core/scene_heights.py",
+        "demo/smoke_plan_3d_gpu.mjs",
+        "demo/smoke_scene_heights.mjs",
+        "demo/ui-lab/mock-ha.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/CONFIG-COMPATIBILITY.md",
+        "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
+        "docs/release-ledger/v2.0.1/1659.json",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts",
+        "src/i18n/settings/de.json",
+        "src/i18n/settings/en.json",
+        "src/i18n/settings/fr.json",
+        "src/i18n/settings/ru.json",
+        "src/iso-openings.ts",
+        "src/opening-dialog-model.ts",
+        "src/plan-3d-light-field.ts",
+        "src/plan-optimize-write.ts",
+        "src/version-recovery-card.ts",
+        "test/iso-opening-masonry.test.mjs",
+        "test/iso-openings.test.mjs",
+        "tests_backend/test_scene_heights.py"
+      ]
     },
     "1660": {
       "issue": 1660,
@@ -7656,11 +7681,12 @@
     "worker": "github-coordinator",
     "token": "848:github:47173248430:1:tick:1:admit",
     "fence": 848,
-    "materialSha": "53e0f3927ff11e6c8afabeb55b7ee0b293977b13",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "e3579f94ed1b98ef780c2509b0541a11ae0b5eb6",
+    "expectedBase": "03900d93af9c0437065b88f90351a112d625b8d4",
+    "phase": "testing",
     "admittedAt": 1796322236870,
-    "expiresAt": 1796322646790
+    "expiresAt": 1796322671079,
+    "patchId": "c11b34320460a846c75979d67a4f442361ed2348"
   },
   "events": {
     "github:47173248430:1:completions:message:b76e48db5ebc1680ff144a0b7d8adc04a001be3ebe23107e9f27280113b2ae51": {
@@ -7677,6 +7703,10 @@
     },
     "finish:5300858d-856d-4437-859a-9ce03db2a04f": {
       "digest": "0f33984bdffcf88d42a96f53c0ca40e1fb98967589682577c9915b61e2378e2e",
+      "issue": 1659
+    },
+    "finish:51434d3e-5be0-4a59-ae38-045887a8f46c:finish:1:synchronized": {
+      "digest": "2e3f08f8cb7fe878d38ac40570747934e4f3e06831d7f200d28aef27f3b02271",
       "issue": 1659
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
