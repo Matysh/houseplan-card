@@ -23,7 +23,7 @@ const snapshot=()=>page.evaluate(()=>{
         opacity:names?getComputedStyle(names).opacity:null};
     }),builds:card._isoStructuralBuildCount,lightMaskVersion:world?.light.masks.version,
     wallLights:world?.structure.children.slice(1).some(mesh=>[mesh.material].flat()
-      .some(material=>material.customProgramCacheKey()==='houseplan-world-light'))&&world?.light.uniforms.uHpLightCount.value>0};
+      .some(material=>material.customProgramCacheKey().startsWith('houseplan-wall-light:')))&&world?.light.uniforms.uHpLightCount.value>0};
 });
 const aligned=({labels,native,atlas})=>native&&atlas.captions>=8&&atlas.sideTriangles>0&&labels.length===8
   &&labels.every(row=>row.error<.01&&row.worldPlane.startsWith('matrix3d(')&&row.ink&&row.opacity==='0'

@@ -58,7 +58,7 @@ async function toggle(reducedMotion = false, zoomDuringFade = false) {
   }
   if (zoomDuringFade) {
     const stage = card.locator('.stage'), box = await stage.boundingBox();
-    const before = await card.evaluate(c => c._plan3dHost.crop.w);
+    const before = await card.evaluate(c => c._plan3dHost.viewport.painted.camera.position.toArray());
     // Start the reverse transition on the live clock, then move the same world
     // by browser input. Do not rely on SwiftShader to finish within 500 ms.
     await card.evaluate(async c => {
@@ -78,12 +78,14 @@ async function toggle(reducedMotion = false, zoomDuringFade = false) {
     await settleIsoPaint(page);
     const after = await card.evaluate(c => {
       const host = c._plan3dHost;
-      const result = { width: host.crop.w, fading: host.light.blends.size > 0,
+      const result = { position: host.viewport.painted.camera.position.toArray(), free: host.freeCamera,
+        fading: host.light.blends.size > 0,
         sameCamera: host.viewport.painted.camera === host.frame.camera };
       host.now = window.__hpLightClock;
       return result;
     });
-    assert.notEqual(after.width, before);
+    assert.ok(after.free && after.position.some((value, index) => Math.abs(value - before[index]) > 1e-6),
+      'wheel input changes the painted 3D camera during the fade');
     assert.ok(after.fading && after.sameCamera, 'animated light stays on the current camera');
     await page.waitForFunction(() => window.__isoPaint._plan3dHost.light.blends.size === 0);
   }

@@ -32,12 +32,15 @@ async function measure(gesture) {
   await page.evaluate(gesture => {
     const card = window.__isoPaint, root = card.renderRoot;
     const host = card._plan3dHost;
-    const label = root.querySelector('.roomlabel[data-hp-iso-visual]');
-    const room = card._spaceModel().rooms.find(room => room.id === label.dataset.id);
-    const point = card._labelPos(room, card._space);
+    const roomId = root.querySelector('.roomlabel[data-hp-world]').dataset.id;
     const model = host.world.structure.children[0].geometry;
-    const initial = { ...card._viewOr(card._baseVb()) };
-    const result = { initial, gaps: [], activeFrames: 0, errorPx: 0, reused: true };
+    window.__isoDirectPose = () => {
+      const camera = host.viewport.painted.camera;
+      return { free: host.freeCamera, eye: camera.position.toArray(), orientation: camera.quaternion.toArray(),
+        forward: camera.getWorldDirection(camera.position.clone()).toArray() };
+    };
+    const initial = window.__isoDirectPose();
+    const result = { initial, gaps: [], activeFrames: 0, alignedFrames: 0, errorPx: 0, reused: true };
     let previous, frame;
     const sample = time => {
       if (gesture === 'pinch' ? card._pinchStart : card._panLock === 'pan') {
@@ -45,11 +48,18 @@ async function measure(gesture) {
         if (previous !== undefined) result.gaps.push(time - previous);
         previous = time;
         const camera = host.viewport.painted.camera;
-        const gpu = camera.position.clone().set(point.x, host.presentation.sectionHeight, point.y).project(camera);
-        const box = host.canvas.getBoundingClientRect(), layer = label.offsetParent.getBoundingClientRect();
-        const dx = box.x + (gpu.x + 1) * box.width / 2 - layer.x - layer.width * parseFloat(label.style.left) / 100;
-        const dy = box.y + (1 - gpu.y) * box.height / 2 - layer.y - layer.height * parseFloat(label.style.top) / 100;
-        result.errorPx = Math.max(result.errorPx, Math.hypot(dx, dy));
+        const label = root.querySelector('.roomlabel[data-hp-world][data-id="' + roomId + '"]');
+        if (host.freeCamera && label?.offsetParent) {
+          const [x, z, y] = label.dataset.hpWorld.split(',').map(Number);
+          const gpu = camera.position.clone().set(x, y, z).project(camera);
+          const canvas = host.canvas.getBoundingClientRect(), layer = label.offsetParent.getBoundingClientRect();
+          const domX = layer.x + layer.width * parseFloat(label.style.getPropertyValue('--hp-free-x')) / 100;
+          const domY = layer.y + layer.height * parseFloat(label.style.getPropertyValue('--hp-free-y')) / 100;
+          const dx = canvas.x + (gpu.x + 1) * canvas.width / 2 - domX;
+          const dy = canvas.y + (1 - gpu.y) * canvas.height / 2 - domY;
+          result.alignedFrames++;
+          result.errorPx = Math.max(result.errorPx, Math.hypot(dx, dy));
+        }
         result.reused &&= host.world.structure.children[0].geometry === model;
       }
       frame = requestAnimationFrame(sample);
@@ -57,7 +67,7 @@ async function measure(gesture) {
     frame = requestAnimationFrame(sample);
     window.__stopIsoDirectInput = () => {
       cancelAnimationFrame(frame);
-      return { ...result, presented: { ...card._viewOr(card._baseVb()) } };
+      return { ...result, presented: window.__isoDirectPose() };
     };
   }, gesture);
 
@@ -93,19 +103,23 @@ async function measure(gesture) {
   if (output && !pinch) await stage.screenshot({ path: join(output, 'drag-settled.png') });
   const settled = await page.evaluate(() => {
     const card = window.__isoPaint;
-    const view = card._viewOr(card._baseVb());
     const host = card._plan3dHost, box = host.canvas.getBoundingClientRect();
     const fullDensity = Math.abs(host.canvas.width - box.width * devicePixelRatio) <= 1;
-    const exact = ['x', 'y', 'w', 'h'].every(key => Math.abs(view[key] - host.crop[key]) < 1e-5);
-    return { view, exact, fullDensity };
+    return { pose: window.__isoDirectPose(), fullDensity, current: host.viewport.painted.camera === host.frame.camera };
   });
-  const moved = view => pinch ? view.w < result.initial.w * .8 :
-    result.initial.x - view.x > result.initial.w * .2;
-  const restored = settled.exact && moved(settled.view);
+  const dot = (a, b) => a.reduce((sum, value, index) => sum + value * b[index], 0);
+  const moved = pose => {
+    if (!pose.free) return false;
+    if (pinch) return dot(pose.eye.map((value, index) => value - result.initial.eye[index]), result.initial.forward) > 1;
+    return Math.abs(dot(pose.orientation, result.initial.orientation)) < .9999;
+  };
+  const same = (a, b) => a.every((value, index) => Math.abs(value - b[index]) < 1e-5);
+  const restored = settled.current && moved(settled.pose) && same(settled.pose.eye, result.presented.eye)
+    && same(settled.pose.orientation, result.presented.orientation);
   const durationMs = result.gaps.reduce((sum, gap) => sum + gap, 0);
   check(gesture + ' activates through browser input', result.activeFrames > 2);
   check(gesture + ' changes the camera', moved(result.presented));
-  check(gesture + ' paints WebGL and the DOM together', result.errorPx <= 1);
+  check(gesture + ' paints WebGL and the DOM together', result.alignedFrames > 2 && result.errorPx <= 1);
   check(gesture + ' retains geometry', result.reused);
   check(gesture + ' keeps the exact end pose', restored);
   check(gesture + ' restores full density at rest', settled.fullDensity);
