@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32480,
-  "nextTicket": 841,
+  "revision": 32481,
+  "nextTicket": 842,
   "nextFence": 841,
   "tasks": {
     "934": {
@@ -6638,6 +6638,20 @@
         "sourceSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0"
       }
     },
+    "1650": {
+      "issue": 1650,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1650-free-camera",
+      "materialSha": "b62da5aeca5769732924f952a2ac4ef92f0536d5",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 841,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796316867083,
+      "reviewEntry": 1
+    },
     "1652": {
       "issue": 1652,
       "branch": "issue/1652-release-return-d8bc83a861e0",
@@ -7587,7 +7601,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1650
+  ],
   "active": null,
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
@@ -7836,6 +7852,19 @@
           "eventId": "github:46938598178:1:spec:1650:spec-attention:spec-attention:1650"
         },
         "delivered": true
+      }
+    },
+    "finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5": {
+      "digest": "38a62d269eb2c8bbd9049eb192d17cb0dba724c8003f73d3f2d80af4d645be45",
+      "issue": 1650,
+      "message": {
+        "kind": "queued",
+        "issue": 1650,
+        "at": 1796316867083,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "b62da5aeca5769732924f952a2ac4ef92f0536d5"
       }
     }
   },
