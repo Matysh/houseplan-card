@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "baseStable": "v2.0.0",
-  "targetStable": "v2.0.1",
+  "baseStable": "v2.0.1",
+  "targetStable": "v2.1.0",
   "milestone": {
-    "number": 20,
-    "title": "2.0.1"
+    "number": 21,
+    "title": "2.1.0"
   }
 }
