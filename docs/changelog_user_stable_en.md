@@ -10,6 +10,22 @@ English. It does not rewrite the published release.
 Each entry's final link opens the milestone page by number with closed issues
 (`…/milestone/N?closed=1`), so it does not depend on the milestone title.
 
+<!-- release: v2.0.1 -->
+<!-- base: v2.0.0 -->
+## Houseplan 2.0.1 release
+
+📐 **3D controls on the toolbar.** The 3D button switches smoothly between plan views. Set the wall cut height and default window, sill, and door heights for each space. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
+
+🪟 **Skylights and openings.** Place skylights in the Plan editor and see them in both 2D and 3D. Edit or rotate openings from their context menu. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)
+
+🛋️ **Import your own 3D models.** Upload GLB models in the Decor editor and place them at the desired height. You can also set the height of stairs. [#1627](https://github.com/Matysh/houseplan-card/issues/1627), [#1644](https://github.com/Matysh/houseplan-card/issues/1644)
+
+☀️ **Lighting and shadows in 3D.** Walls, furniture, and other objects cast shadows from sunlight and point lights. Shadows have softer edges, and lighting around openings accounts for lintels. [#1631](https://github.com/Matysh/houseplan-card/issues/1631), [#1649](https://github.com/Matysh/houseplan-card/issues/1649)
+
+The 3D plan keeps its last complete frame while Home Assistant reconnects. A discarded browser tab restores the scene as a whole. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)
+
+[Full list of changes](https://github.com/Matysh/houseplan-card/milestone/20?closed=1)
+
 <!-- release: v2.0.0 -->
 <!-- base: v1.86.1 -->
 ## Houseplan 2.0.0 release
