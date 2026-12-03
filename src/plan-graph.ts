@@ -111,6 +111,9 @@ export function validateGraph(input: unknown, context: ValidationContext = {}):
       if (typeof e.cm !== 'number' || !Number.isFinite(e.cm) || e.cm < 0 || e.cm > 100) fail('thickness', edgeKey(e));
       if (e.props !== undefined && (!record(e.props) || ['id', 'a', 'b', 'cm', 'from', 'to', 'kind'].some(k => k in e.props!)))
         fail('props', edgeKey(e));
+      const height = e.props?.height_cm;
+      if (height !== undefined && (typeof height !== 'number' || !(height >= 1 && height <= 600)))
+        fail('wall-height', edgeKey(e));
     }
     const allowed = context.roomIds && new Set(context.roomIds);
     for (const room of graph.rooms) {

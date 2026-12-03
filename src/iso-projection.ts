@@ -86,9 +86,13 @@ export const ISO_WALL_HEIGHT = 84;
 // to these reference-scale units for the current space's centimetres per cell.
 const ISO_SECTION_WALL_HEIGHT = ISO_VIEW_PROFILE.sectionHeightCm * GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM;
 /** Physical section height, independent of the furniture recipe reference. */
+export function isoWallSectionHeightCm(space?: {settings?: Record<string, unknown>}): number {
+  const cm = Number(space?.settings?.wall_section_height_cm);
+  return cm >= 1 && cm <= 600 ? cm : ISO_VIEW_PROFILE.sectionHeightCm;
+}
+
 export function isoDisplayWallHeight(space?: {settings?: Record<string, unknown>}): number {
-  const cm=Number(space?.settings?.wall_section_height_cm);
-  return Number.isFinite(cm)&&cm>=1&&cm<=600 ? cm/140*ISO_SECTION_WALL_HEIGHT : ISO_SECTION_WALL_HEIGHT;
+  return isoWallSectionHeightCm(space) / ISO_VIEW_PROFILE.sectionHeightCm * ISO_SECTION_WALL_HEIGHT;
 }
 export const ISO_FLOOR_EDGE_HEIGHT = 10;
 /** Low visual lift above the floor; callers scale it with the same grid policy. */

@@ -373,8 +373,8 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
     ]
     collections: tuple[tuple[str, tuple[str, ...]], ...] = (
         ("walls", ("key", "cm", "a", "b")),
-        ("wall_segments", ("id", "a", "b", "cm")),
-        ("partitions", ("id", "a", "b", "cm")),
+        ("wall_segments", ("id", "a", "b", "cm", "height_cm")),
+        ("partitions", ("id", "a", "b", "cm", "height_cm")),
         ("wall_columns", ("id", "shape", "center", "cm", "angle")),
         ("open_spans", ("a", "b")),
         ("roof_windows", ("id", "room_id", "x", "y", "width", "height", "angle", "appearance", "light")),
@@ -392,7 +392,9 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
         # arbitrary future/private edge properties just like the carriers.
         graph = _json_copy(space["plan_graph"])
         for edge in graph["edges"]:
-            edge.pop("props", None)
+            props = _pick_fields(edge.pop("props", {}), ("height_cm",))
+            if props:
+                edge["props"] = props
         projected["plan_graph"] = graph
     if "openings" in space:
         projected["openings"] = [

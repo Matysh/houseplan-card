@@ -13,6 +13,12 @@ from .plan_graph_exact import project_parameter as project_parameter
 from .plan_graph_exact import squared_distance as squared_distance
 
 
+def _plan_properties(edge):
+    # Height affects the vertical opening on its anchor, not its 2D host run.
+    properties = {key: value for key, value in edge.get("props", {}).items() if key != "height_cm"}
+    return json.dumps(properties, sort_keys=True, separators=(",", ":"))
+
+
 class GraphHostContinuity:
     def __init__(self, space):
         self.index = validate_graph(space["plan_graph"])
@@ -26,7 +32,7 @@ class GraphHostContinuity:
         a, b = self.index.points[edge["from"]], self.index.points[edge["to"]]
         if key not in self.runs:
             seen = {key}
-            props = json.dumps(edge.get("props", {}), sort_keys=True, separators=(",", ":"))
+            props = _plan_properties(edge)
             for initial, direction in ((edge["from"], -1), (edge["to"], 1)):
                 node, previous = initial, key
                 while True:
@@ -39,7 +45,7 @@ class GraphHostContinuity:
                         other = candidate["to"] if candidate["from"] == node else candidate["from"]
                         point = self.index.points[other]
                         if (candidate["kind"] != edge["kind"] or candidate["cm"] != edge["cm"]
-                                or json.dumps(candidate.get("props", {}), sort_keys=True, separators=(",", ":")) != props
+                                or _plan_properties(candidate) != props
                                 or cross(a, b, point)):
                             continue
                         t = project_parameter(point, a, b)
@@ -54,7 +60,7 @@ class GraphHostContinuity:
                         other_node = other_edge["to"] if other_edge["from"] == node else other_edge["from"]
                         point = self.index.points[other_node]
                         if (other_edge["kind"] == edge["kind"] and other_edge["cm"] == edge["cm"]
-                                and json.dumps(other_edge.get("props", {}), sort_keys=True, separators=(",", ":")) == props
+                                and _plan_properties(other_edge) == props
                                 and not cross(a, b, point)
                                 and (project_parameter(point, a, b)-at)*direction < 0):
                             reverse.append(other_key)

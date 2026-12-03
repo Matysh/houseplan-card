@@ -56,6 +56,7 @@ export interface WallSegmentEntry {
   a: number[];
   b: number[];
   cm: number;
+  height_cm?: number;
   [key: string]: unknown;
 }
 
@@ -70,6 +71,7 @@ export interface PartitionCfg {
   a: number[];
   b: number[];
   cm: number;
+  height_cm?: number;
 }
 
 /** A physical column. `cm` is the outer side/diameter. */

@@ -729,6 +729,7 @@ lovelace:
 | Split | Cuts a room from one wall to another; the larger part keeps the original room |
 | Resize | Moves one eligible horizontal/vertical wall without changing room topology. The common dimension layer reports changing physical intervals on both sides of both rooms' side walls; each room retains its area beside the moving wall |
 | Thickness | Changes one span or every wall of a room, including zero-thickness walls |
+| Height | Set the 3D height of the selected room wall segment or independent wall. Clear the field to inherit the space wall cut. An opening follows the segment it is attached to. |
 | Delete room | Deletes the room after choosing whether its exclusive physical walls remain; shared walls always remain |
 
 &emsp;&emsp;Right-click a room's empty floor area for **Room settings…**, **Resize**, **Split…**, **Merge with adjacent room…**, and **Delete room…**. Resize and Split start with that room selected; Merge waits for a neighbour with a shared wall. Clicking a node, wall, opening or staircase keeps that object's own interaction. **Esc** or an outside click closes the menu without changing the plan.

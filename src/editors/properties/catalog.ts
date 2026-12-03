@@ -16,7 +16,8 @@ import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
 import { furnitureVerticalSize } from '../../furniture-height';
 import { openingHeightDefault, openingVerticalFields } from '../../opening-dialog-model';
-import { isoDisplayWallHeight } from '../../iso-projection';
+import { isoDisplayWallHeight, isoWallSectionHeightCm } from '../../iso-projection';
+import { WALL_CUT_BOUNDS } from '../scene-height-input';
 
 export interface PropertiesSpace extends PropertiesBackdrop {
   id: string; title: string; plan_url?: string; settings?: Record<string, unknown>;
@@ -88,6 +89,7 @@ export interface PropertiesCatalogContext {
   openingRooms?: readonly string[];
   openingFeaturesEditable?: boolean;
   sceneHeightsEditable?: boolean;
+  wallSegmentHeightEditable?: boolean;
   stairFallback?: StairVisualStyle;
   ratioLocked: boolean;
 }
@@ -139,6 +141,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           { min: -bounds, max: bounds, ...(freedom[index] ? {} : { mode: 'readonly', reason: target.kind === 'contour' ? 'contour_hint' : 'connected_hint' }) })));
       geometry = [number('length', 'length', Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]) * factor, 'cm', { mode: 'readonly' }),
         number('cm', 'thickness', wall.cm, 'cm', { min: 0, max: 100 }),
+        ...(context.wallSegmentHeightEditable ? [{
+          key: 'height_cm', label: 'height', value: wall.height_cm ?? null, unit: 'cm',
+          min: WALL_CUT_BOUNDS[0], max: WALL_CUT_BOUNDS[1], placeholder: isoWallSectionHeightCm(space),
+        } as const] : []),
         angle(canonicalPropertiesAngle(Math.atan2(wall.b[1] - wall.a[1], wall.b[0] - wall.a[0]) * 180 / Math.PI), true), disabled('scale', 'scale', '%')];
       positionHint = target.kind === 'contour' ? 'contour_context' : freedom.every(Boolean) ? undefined : 'connected_hint';
       geometryHint = target.kind === 'contour' ? 'contour_geometry_hint' : 'wall_hint';

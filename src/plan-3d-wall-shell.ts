@@ -1,4 +1,4 @@
-import { union, type Geom } from 'polyclip-ts';
+import { difference, union, type Geom } from 'polyclip-ts';
 import { isoOpeningMasonryBands, type IsoOpeningBasis, type IsoOpeningSurface } from './iso-openings';
 import type { Plan3dVertex } from './plan-3d-mesh';
 import type { PlanPoint } from './iso-projection';
@@ -53,34 +53,43 @@ function cleanRing(raw: readonly PlanPoint[], tolerance: number): PlanPoint[] {
 /** A slab sees only the masonry present at its height. Its boundary never
  * contains the hidden interface where an opening's apron or header meets
  * the rest of the wall. No camera-dependent geometry or pixels enter here. */
-export function plan3dWallShell(walls: readonly Polygon[], openings: readonly IsoOpeningBasis[], height: number) {
+export function plan3dWallShell(
+  walls: readonly Polygon[], openings: readonly IsoOpeningBasis[], height: number,
+  heightFootprints?: readonly { height: number; polygons: readonly Polygon[] }[],
+) {
   const masonry = openings.flatMap(opening => {
     return isoOpeningMasonryBands(opening).filter(body=>body.top>body.bottom);
   });
-  const junctions = masonryJunctions([...walls.flat(2), ...masonry.flatMap(body => body.ring)]);
-  const joinedWalls: readonly Polygon[] = walls.map(polygon => polygon.map(ring => ring.map(junctions.point)));
+  const varied = !!heightFootprints?.length;
+  const footprints = varied ? heightFootprints : [{ polygons: walls, height }];
+  const junctions = masonryJunctions([...footprints.flatMap(footprint => footprint.polygons.flat(2)),
+    ...masonry.flatMap(body => body.ring)]);
   const bodies = masonry.map(body => ({ ...body, ring: body.ring.map(junctions.point) }));
   const base: Band = { polygons: walls, low: 0, high: height };
-  const levels = [...new Set([0, height, ...masonry.flatMap(body => [body.bottom, body.top])])]
-    .filter(level => level >= 0 && level <= height).sort((a, b) => a - b);
+  const levels = [...new Set([0, ...footprints.map(footprint => footprint.height),
+    ...masonry.flatMap(body => [body.bottom, body.top])])].sort((a, b) => a - b);
   const bands: Band[] = [];
   try {
     for (let i = 1; i < levels.length; i++) {
       const low = levels[i - 1], high = levels[i];
       const cores = bodies.filter(body => body.bottom <= low && body.top >= high)
         .map(body => [[...body.ring, body.ring[0]]] as Geom);
-      const merged = cores.length ? union(cores[0], ...cores.slice(1), ...joinedWalls as readonly Geom[]) : walls;
+      const footprint = footprints.find(item => item.height >= high)?.polygons ?? [];
+      const joinedWalls = cores.length ? footprint.map(polygon => polygon.map(ring => ring.map(junctions.point))) : [];
+      const merged = cores.length ? union(cores[0], ...cores.slice(1), ...joinedWalls as unknown as readonly Geom[]) : footprint;
       const geometry = merged.flatMap(polygon => {
         const [outer, ...holes] = polygon.map(ring => cleanRing(ring, junctions.tolerance));
         return outer?.length ? [[outer, ...holes.filter(ring => ring.length)]] : [];
       });
       bands.push({ polygons: geometry, low, high });
     }
-    return { bands, joined: masonry.length > 0 };
+    return { bands, joined: masonry.length > 0, varied };
   } catch {
     // Keep the original host and separate opening solids on unusual invalid
     // geometry; this is not a reason to fail the 3D view.
-    return { bands: [base], joined: false };
+    const fallback = varied ? footprints.map(({ polygons, height }, index) =>
+      ({ polygons, low: footprints[index - 1]?.height ?? 0, high: height })) : [base];
+    return { bands: fallback, joined: false, varied };
   }
 }
 
@@ -159,7 +168,25 @@ export function plan3dCladWallSides(
   });
 }
 
-export function plan3dWallInk(bands: readonly Band[]) {
+/** The higher slab owns any area still covered at the height step. */
+export function plan3dWallCaps(bands: readonly Band[], varied = false): Band[] {
+  const top = bands[bands.length - 1];
+  if (!top) return [];
+  if (!varied) return [top];
+  return bands.flatMap((band, index) => {
+    const higher = bands[index + 1];
+    if (!higher?.polygons.length || !band.polygons.length) return [band];
+    const [base, ...rest] = band.polygons;
+    try {
+      const area = rest.length ? union(base as Geom, ...rest as unknown as readonly Geom[]) : base;
+      return [{ ...band, polygons: difference(area as Geom, ...higher.polygons as unknown as readonly Geom[]) }];
+    } catch {
+      return [];
+    }
+  });
+}
+
+export function plan3dWallInk(bands: readonly Band[], varied = false) {
   const contour = (band: Band | undefined, height: number): number[] => band ? rings(band.polygons).flatMap(ring =>
     ring.flatMap(([x, y], i) => {
       const [bx, by] = ring[(i + 1) % ring.length];
@@ -184,6 +211,6 @@ export function plan3dWallInk(bands: readonly Band[]) {
     });
   }
   for (const run of corners.values()) push(run);
-  const top = bands[bands.length - 1];
-  return { cap: contour(top, top?.high ?? 0), base: contour(bands[0], 0), vertical };
+  return { cap: plan3dWallCaps(bands, varied).flatMap(band => contour(band, band.high)),
+    base: contour(bands[0], 0), vertical };
 }

@@ -22,7 +22,7 @@ import type { SpaceDisplay } from './logic';
 import { straightStairInk, type PhysicalStairVolume } from './stairs-volume';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
-import { plan3dCladWallSides, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
+import { plan3dCladWallSides, plan3dWallCaps, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
 import { Plan3dTransparency } from './plan-3d-transparency';
 import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
 import { markerContactChains } from './iso-marker-outline';
@@ -194,7 +194,7 @@ function faceInk(faces: readonly Face[], color: string, opacity: number): LineSe
 
 function wallInk(shell: ReturnType<typeof plan3dWallShell>, top: Paint, side: Paint): LineSegments[] {
   const positions = (points: number[]) => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
-  const { cap, base, vertical } = plan3dWallInk(shell.bands);
+  const { cap, base, vertical } = plan3dWallInk(shell.bands, shell.varied);
   const inks: LineSegments[] = [];
   if (top.opacity > 0 && cap.length) inks.push(lineInk(positions(cap), edgeTone(top.color), .54 * top.opacity));
   if (side.opacity > 0 && (base.length || vertical.length))
@@ -612,7 +612,7 @@ export class Plan3dWorld {
     surfaces: readonly IsoOpeningSurface[], top: Paint, side: Paint): Mesh[] {
     // Do not split plain opaque walls into separate cap and side batches.
     // A gate has no joined masonry but still needs the shared jamb clipping.
-    if (top.opacity >= 1 && side.opacity >= 1 && !shell.joined
+    if (top.opacity >= 1 && side.opacity >= 1 && !shell.joined && !shell.varied
       && !surfaces.some(surface => surface.kind === 'jamb-reveal')) {
       return [this.mesh(planPrismMesh(walls, 0, height), [top, side, side])];
     }
@@ -625,8 +625,8 @@ export class Plan3dWorld {
     // The highest masonry band already includes every lintel at the cut.
     // Triangulate it once: separate host/lintel caps expose their internal
     // antialiased boundary when seen from above, especially with translucency.
-    const cap = shell.bands[shell.bands.length - 1];
-    append((cap?.polygons ?? walls).map(wall => horizontal(wall, height)), top);
+    append(plan3dWallCaps(shell.bands, shell.varied)
+      .flatMap(cap => cap.polygons.map(wall => horizontal(wall, cap.high))), top);
     append(plan3dCladWallSides(shell.bands, surfaces).map(face => [face]), side);
     return meshes;
   }
@@ -1237,10 +1237,12 @@ export class Plan3dWorld {
       const walls = polygons(physical.walls);
       const authoredMasonry = new Set(physical.openingSurfaces.filter(surface =>
         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
-      const shell = plan3dWallShell(walls, physical.openings.filter(opening => authoredMasonry.has(opening.id)), wallHeight);
+      const shell = plan3dWallShell(walls, physical.openings.filter(opening => authoredMasonry.has(opening.id)), wallHeight,
+        physical.wallHeightFootprints?.map(footprint => ({ ...footprint, polygons: polygons(footprint.geometry) })));
       const surfaces = physical.openingSurfaces.filter(surface =>
         !(shell.joined && (surface.kind === 'window-apron-side' || surface.kind === 'opening-lintel-side'
-          || surface.material === 'wall-top' && surface.points?.every(({ z }) => Math.abs(z-wallHeight)<1e-8)))
+          || (shell.varied ? surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top'
+            : surface.material === 'wall-top' && surface.points?.every(({ z }) => Math.abs(z-wallHeight)<1e-8))))
         && (!display.hideOpenings || surface.material === 'wall-top'
           || surface.material === 'wall-side' || surface.material === 'reveal'));
       const meshes = [

@@ -4,6 +4,7 @@
  */
 import { markerHeightGeometry } from './marker-height';
 import { spaceOpeningHeightDefault } from './opening-height-defaults';
+import { directWallHeightFootprints } from './direct-wall-geometry';
 import { ISO_ICON_SCALE } from './iso-tiles';
 import { ISO_LAB_OPENINGS } from './iso-lab-camera';
 import { isoMarkerOccluded } from './iso-marker-context';
@@ -297,6 +298,7 @@ export type IsoStructuralSource = {
   wallHeight?: number;
   build: () => {
     wallHeight?: number;
+    wallHeightFootprints?: ReturnType<typeof directWallHeightFootprints>;
     walls: unknown;
     roundColumnRings?: number[][][];
     floor: unknown;
@@ -455,6 +457,15 @@ export function createIsoStructuralSource(
   const openingHosts = openings.map((opening) =>
     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
   const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
+  const segmentHeights = new Map<string, number>();
+  for (const [kind, segments] of [['wall', input.space.wall_segments], ['partition', input.space.partitions]] as const) {
+    for (const segment of segments ?? []) {
+      if (segment.cm > 0 && segment.height_cm !== undefined) {
+        const height = segment.height_cm * input.gridPitch / input.cellCm;
+        if (height !== wallHeight) segmentHeights.set(kind + ':' + segment.id, height);
+      }
+    }
+  }
   const referenceHeight = gridVisualUnits(ISO_WALL_HEIGHT, input.cellCm);
   const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);
   const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);
@@ -464,6 +475,13 @@ export function createIsoStructuralSource(
     openCuts: input.openCuts,
     openings,
     openingHosts,
+    ...(segmentHeights.size ? {
+      segmentHeights: [...segmentHeights],
+      openingCarriers: openings.map(opening => {
+        const host = input.openings[opening.sourceIndex].host;
+        return host ? [host.kind, host.id] : null;
+      }),
+    } : {}),
     openingGeometryPolicy,
     ...(ISO_LAB_OPENINGS ? { openingMasonryRevision: 4 } : {}),
     partitions: input.space.partitions,
@@ -522,13 +540,18 @@ export function createIsoStructuralSource(
             : { ox: 0, oy: 0, cm: 0, side: -1 as -1 | 1 };
         const handleSides = opening.type === 'window' ? openingWindowHandleSides(
           input.openings[opening.sourceIndex], input.space.rooms, face.cm, input.cellCm, input.gridPitch) : undefined;
-        const swingDepth = openingSwingDepth(input.openings[opening.sourceIndex], openingIndex);
+        const source = input.openings[opening.sourceIndex];
+        const swingDepth = openingSwingDepth(source, openingIndex);
+        const carrierHeight = source.host && segmentHeights.get(source.host.kind + ':' + source.host.id);
         return buildIsoOpeningBasis({ ...opening, face, handleSides, swingDepth,
-          topShift: 20 / input.cellCm * input.gridPitch }, wallHeight, openingGeometryPolicy, referenceHeight);
+          topShift: 20 / input.cellCm * input.gridPitch }, carrierHeight ?? wallHeight, openingGeometryPolicy, referenceHeight);
       });
       const frozenBases = Object.freeze(openingBases);
+      const wallHeightFootprints = united?.roomGeom && segmentHeights.size
+        ? directWallHeightFootprints(united.roomGeom, segmentHeights, wallHeight) : [];
       return {
         wallHeight,
+        ...(wallHeightFootprints.length ? { wallHeightFootprints } : {}),
         walls: united?.components.flatMap((component) => component.geom) || [],
         roundColumnRings,
         floor,
@@ -579,7 +602,9 @@ export function resolveIsoScene(input: ResolveIsoSceneInput): IsoRenderScene {
     lruWrite(input.cache, input.source.key, value, 8);
   }
   const fitPoints = input.fitPoints?.filter(point => point.every(Number.isFinite) && point[2] >= 0);
-  const cameraHeight = fitPoints?.reduce((height, point) => Math.max(height, point[2]), wallHeight) ?? wallHeight;
+  const footprints = structural.wallHeightFootprints;
+  const structureHeight = footprints?.[footprints.length - 1]?.height ?? wallHeight;
+  const cameraHeight = fitPoints?.reduce((height, point) => Math.max(height, point[2]), structureHeight) ?? structureHeight;
   const nextCamera = isoPerspectiveCamera(isoCameraFor(rotation), lensBounds(structural) ?? input.liveFrame,
     input.contentFrame, cameraHeight);
   // Carry the camera with the worker projection, then reuse that same object

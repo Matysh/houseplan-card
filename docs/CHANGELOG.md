@@ -7,6 +7,8 @@
 - Add a stepped open underside for straight ascending stairs in WebGL 3D. Configure it in Properties or the stair dialog (#1653).
 - Show which GLB models were skipped on the current floor and why, with a specific warning when only the 2D preview fails (#1658).
 - Sliding gates can lift vertically. The open gate leaves a clear opening in 2D and 3D. (#1662)
+- Set a separate 3D height for any room wall segment or independent wall (#1661).
+
 - Make gates and open passages reach the full 3D wall cut by default, with an optional fixed height (#1659).
 - Orbit, pan and move through the 3D plan, return smoothly to a preset, and set device height using the actual wall cut of its floor (#1650).
 

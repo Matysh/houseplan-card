@@ -61,7 +61,7 @@ try {
       if (request.type === 'houseplan/config/set') window.__heightWriteRequests.push(structuredClone(request));
       const result = await callWS(request);
       return request.type === 'houseplan/config/get'
-        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1 } : result;
+        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1 } : result;
     } };
     await window.__hpTest.setServerConfig(config);
     await window.__hpTest.switchSpace('f1');
@@ -304,6 +304,38 @@ try {
   await save(furniture, space => mountedTv(space).elevation_cm === 52.5, 'Mounted TV dialog elevation did not save');
   await expectMountedElevation(52.5);
   results.mountedTvElevationPreservesPoseInBothEditors = true;
+
+  await enterMode('plan');
+  await page.evaluate(() => window.__hpTest.setTool('select'));
+  const wallHeight = page.locator('[data-hp="properties-panel"] [data-property="height_cm"] input');
+  const selectWall = (kind, id) => page.evaluate(({ kind, id }) =>
+    window.__card._editorRuntime.properties.select(kind, id), { kind, id });
+  for (const [kind, fieldName, id, height] of [
+    ['contour', 'wall_segments', 'south-east', 240], ['partition', 'partitions', 'divider', 75],
+  ]) {
+    const wall = document => document[fieldName].find(row => row.id === id);
+    const baseline = await savedSpace();
+    assert.equal(await selectWall(kind, id), true);
+    assert.equal(await wallHeight.inputValue(), '');
+    assert.equal(await wallHeight.getAttribute('placeholder'), '225');
+    await wallHeight.fill(String(height));
+    await wallHeight.press('Enter');
+    await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
+    const saved = await savedSpace();
+    assert.deepEqual(wall(saved), { ...wall(baseline), height_cm: height });
+    const kindInGraph = kind === 'contour' ? 'wall' : kind;
+    assert.equal(saved.plan_graph.edges.find(edge => edge.kind === kindInGraph && edge.id === id).props.height_cm, height);
+    await enterMode('view');
+    await enterMode('plan');
+    await page.evaluate(() => window.__hpTest.setTool('select'));
+    assert.equal(await selectWall(kind, id), true);
+    assert.equal(await wallHeight.inputValue(), String(height));
+    await wallHeight.fill('');
+    await wallHeight.press('Enter');
+    await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
+    assert.deepEqual(wall(await savedSpace()), wall(baseline));
+  }
+  results.segmentHeightSavesReopensAndClearsInPlanProperties = true;
 
   const writes = await page.evaluate(() => window.__heightWriteRequests);
   assert.ok(writes.length >= 5 && writes.every(request => request.scene_heights_api === 3));

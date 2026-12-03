@@ -519,7 +519,8 @@ def _segments_cover_target(segments: list[tuple[list, list]], target_a: list, ta
     return False
 
 
-_OPTIMIZE_PARTITION_KEYS = {"id", "a", "b", "cm"}
+_OPTIMIZE_PARTITION_REQUIRED = {"id", "a", "b", "cm"}
+_OPTIMIZE_PARTITION_KEYS = _OPTIMIZE_PARTITION_REQUIRED | {"height_cm"}
 
 
 def _known_optimize_partition(partition: dict) -> bool:
@@ -578,7 +579,8 @@ def _exact_partition_align(before: dict, after: dict, old_space: dict, space: di
     Unknown semantics, changed identity/thickness and collapsed axes cannot use
     this exception; their structural loss still needs the original full proof.
     """
-    if set(before) != _OPTIMIZE_PARTITION_KEYS or set(after) != _OPTIMIZE_PARTITION_KEYS:
+    if (not _OPTIMIZE_PARTITION_REQUIRED <= before.keys() <= _OPTIMIZE_PARTITION_KEYS
+            or before.keys() != after.keys()):
         return False
     if not isinstance(before["id"], str) or not before["id"]:
         return False
@@ -2003,6 +2005,7 @@ WALL_SEGMENT_SCHEMA = vol.All(
             vol.Required("a"): POINT,
             vol.Required("b"): POINT,
             vol.Required("cm"): vol.All(_finite, vol.Range(min=0, max=100)),
+            vol.Optional("height_cm"): WALL_SECTION_HEIGHT_CM,
         },
         extra=vol.ALLOW_EXTRA,
     ),
@@ -2051,6 +2054,7 @@ PARTITION_SCHEMA = vol.All(
             vol.Required("a"): POINT,
             vol.Required("b"): POINT,
             vol.Required("cm"): vol.All(_finite, vol.Range(min=0, max=100)),
+            vol.Optional("height_cm"): WALL_SECTION_HEIGHT_CM,
         },
         extra=vol.ALLOW_EXTRA,
     ),

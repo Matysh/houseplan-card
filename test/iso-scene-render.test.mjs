@@ -1,5 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { makeStaticWallOpeningsFixture } from '../demo/fixtures/static-wall-openings.mjs';
+import { spaceModels } from '../test-build/space-geometry.js';
+import { GRID_PITCH, NORM_W } from '../test-build/canvas-constants.js';
+import { plan3dWallCaps, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
 
 import {
   ISO_RAISED_FOOTPRINT,
@@ -637,6 +642,59 @@ const structuralInput = ({
   walls, openCuts: [], openings,
   partitionCuts: () => [], roomOpenings: () => [],
   cellCm: 5, gridPitch: 5, wallKeyPitch, coordinateScale, onBuild,
+});
+
+test('individual wall heights build stepped masonry and size only their hosted openings', () => {
+  const build = (cut, override) => {
+    const fixture = makeStaticWallOpeningsFixture();
+    const raw = fixture.spaces[0];
+    raw.settings.wall_section_height_cm = cut;
+    if (override) {
+      raw.wall_segments.find(wall => wall.id === 'south-east').height_cm = 240;
+      raw.partitions.find(wall => wall.id === 'divider').height_cm = 75;
+    }
+    const saved = currentGraphFixture(fixture);
+    const space = spaceModels(saved)[0];
+    const openings = saved.spaces[0].openings.filter(opening => opening.host?.kind === 'wall').map(opening => ({
+      ...opening, rx: opening.x * NORM_W, ry: opening.y * NORM_W, rlen: opening.length * NORM_W,
+    }));
+    const source = createIsoStructuralSource({
+      ...structuralInput({ openings, walls: saved.spaces[0].walls }), space,
+      rawSpace: saved.spaces[0], gridPitch: GRID_PITCH,
+      roomOpenings: () => openings.map(opening => ({
+        x: opening.rx, y: opening.ry, angle: opening.angle, length: opening.rlen, host: opening.host,
+      })),
+    });
+    return { key: source.key, scene: source.build() };
+  };
+  const top = cm => cm * GRID_PITCH / 5;
+  const baseline = build(140, false), first = build(140, true), raised = build(185, true);
+  assert.notEqual(first.key, baseline.key);
+  assert.notEqual(first.key, raised.key);
+  assert.deepEqual(baseline.scene.walls, first.scene.walls, 'the planar masonry footprint is unchanged');
+  const round = values => values.map(value => Math.round(value));
+  for (const [cut, result] of [[140, first], [185, raised]]) {
+    const physical = result.scene;
+    const footprint = physical.wallHeightFootprints;
+    assert.ok(footprint);
+    assert.deepEqual(round(footprint.map(step => step.height)), round([top(75), top(cut), top(240)]));
+    const maxY = step => Math.max(...step.geometry.flat(2).map(point => point[1]));
+    assert.ok(maxY(footprint[2]) > 800, 'the tall material is located on the gate wall');
+    const [gate, passage] = ['outer-gate', 'shared-passage'].map(id => physical.openings.find(opening => opening.id === id));
+    assert.ok(gate && passage);
+    assert.equal(gate.apertureTop, top(240), 'the gate keeps the independently authored wall height');
+    assert.equal(passage.apertureTop, physical.wallHeight, 'the adjacent opening still follows the space cut');
+    const shell = plan3dWallShell(physical.walls, physical.openings, physical.wallHeight,
+      footprint.map(step => ({ height: step.height, polygons: step.geometry })));
+    const caps = plan3dWallCaps(shell.bands, shell.varied).filter(step => step.polygons.length);
+    assert.ok(caps.some(step => step.high === gate.apertureTop), 'the tall outer wall has a top face');
+    assert.ok(caps.some(step => step.high === passage.apertureTop), 'the lower wall has a visible top face');
+    const sides = plan3dWallSideFaces(shell.bands);
+    assert.ok(sides.some(face => face[0][2] >= top(75) && face[2][2] === gate.apertureTop),
+      'the height step contributes an upper vertical face');
+  }
+  assert.equal(baseline.scene.wallHeightFootprints, undefined);
+  assert.equal(baseline.scene.openings.find(row => row.id === 'outer-gate')?.apertureTop, baseline.scene.wallHeight);
 });
 
 test('physical wall cut and floor depth follow a finer 3D plan grid', () => {

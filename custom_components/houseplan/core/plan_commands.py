@@ -117,7 +117,7 @@ PLAN_APIS = {"wall_node_move_api": 1, "wall_node_merge_api": 1, "wall_node_attac
              "wall_node_delete_api": 1, "plan_graph_api": 1, "room_label_layout_api": 1,
              "graph_change_api": 2, "opening_features_api": 1, "structural_upload_api": 1,
              "scene_heights_api": SCENE_HEIGHTS_API, "opening_height_defaults_api": OPENING_HEIGHT_DEFAULTS_API,
-             "opening_span_height_api": OPENING_SPAN_HEIGHT_API,
+             "opening_span_height_api": OPENING_SPAN_HEIGHT_API, "wall_segment_height_api": 1,
              "decor_assets_api": DECOR_ASSETS_API_VERSION, "furniture_workstation_api": 1, "furniture_tv_mount_api": 1,
              "model_assets_api": MODEL_ASSETS_API}
 

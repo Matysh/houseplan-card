@@ -126,7 +126,11 @@ export function annotateGraphOpeningRuns<T extends Record<string, any>>(
   const points = new Map(graph.nodes.map(node => [node.id, decodePoint(node.p)]));
   const graphPoints = new Map(graph.nodes.map(node => [node.id, node.p]));
   const edges = graph.edges.filter(edge => edge.kind === kind && edge.cm > 0);
-  const signatures = new Map(edges.map(edge => [edge.id, canonical(edge.props || {})]));
+  const signatures = new Map(edges.map(edge => {
+    // A height step does not narrow an existing 2D opening or retire its host run.
+    const { height_cm: _height, ...planProperties } = edge.props || {};
+    return [edge.id, canonical(planProperties)];
+  }));
   const incident = new Map<string, GraphEdge[]>();
   for (const edge of edges) for (const node of [edge.from, edge.to]) {
     const list = incident.get(node) || []; list.push(edge); incident.set(node, list);

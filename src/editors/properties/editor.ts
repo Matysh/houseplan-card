@@ -517,6 +517,7 @@ export class PropertiesEditor {
       },
       openingReference: this.reference(target), openingSides: openingSides.labels, openingPlacementSides: placementSides, openingRooms: openingSides.rooms,
       openingFeaturesEditable: host._haOpeningFeaturesApi === 1, sceneHeightsEditable: host._haSceneHeightsApi === 1,
+      wallSegmentHeightEditable: host._haWallSegmentHeightApi === 1,
       ratioLocked: this.ratioLocked,
       stairFallback: { color: host._decorStyle.color, opacity: host._decorStyle.opacity, fillColor: host._decorStyle.color, fillOpacity: 0 },
     });
@@ -621,7 +622,8 @@ export class PropertiesEditor {
     // No asynchronous work here: a rejected preparer must not leave its local
     // candidate (or a newly picked default style) visible without a writer.
     try {
-    if (target.kind === 'contour') {
+    const wallHeightEdit = field === 'height_cm' && (target.kind === 'contour' || target.kind === 'partition');
+    if (target.kind === 'contour' && !wallHeightEdit) {
       if (field !== 'cm' || typeof value !== 'number' || value < 0 || value > 100
         || value === 0 && space.openings?.some(o => o.host?.kind === 'wall' && o.host.id === target.value.id)) return failure('geometry_error');
       const a = target.value.a.map(n => n * NORM_W), b = target.value.b.map(n => n * NORM_W);
@@ -641,7 +643,8 @@ export class PropertiesEditor {
     const authored = target.kind === 'partition' && /^[ab][01]$/.test(field)
       ? [(space.partitions?.find(w => w.id === target.value.id) ?? target.value)[field[0] as 'a' | 'b']] : [];
     if (physical && !this.runtime._commitPhysicalGeometry(name, snapshot, authored, false,
-      target.kind === 'partition' ? { kind: 'partitions', ids: [target.value.id] }
+      wallHeightEdit ? { kind: 'metadata' }
+        : target.kind === 'partition' ? { kind: 'partitions', ids: [target.value.id] }
         : target.kind === 'contour' ? { kind: 'thickness', edges: [{ kind: 'wall', id: target.value.id }], cm: value as number }
           : target.kind === 'opening' ? { kind: 'openings', ids: [target.value.id] }
             : { kind: 'metadata' })) return failure('geometry_error');

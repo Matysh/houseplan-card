@@ -30,7 +30,7 @@ import { acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type O
 import {
   hasOpeningSpanHeight, openingDialogVerticalFields, openingHeightBounds, openingHeightDefault, openingHeightDraftInvalid,
 } from './opening-dialog-model';
-import { ISO_VIEW_PROFILE } from './iso-lab-camera';
+import { isoWallSectionHeightCm } from './iso-projection';
 import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid, type FurnitureHeightDraft } from './editors/scene-height-input';
 import { openingFeatureFields, type OpeningFeatureFieldOptions } from './editors/opening-features-fields';
 import { transportOpeningOrientations } from './opening-orientation';
@@ -608,6 +608,7 @@ export interface HouseplanEditorHostPort {
   readonly _haSceneHeightsApi?: number | null;
   readonly _haOpeningHeightDefaultsApi?: number | null;
   readonly _haOpeningSpanHeightApi?: number | null;
+  readonly _haWallSegmentHeightApi?: number | null;
   readonly _haHouseTransferApi: number | null;
   readonly _haFurnitureWorkstationApi: number | null;
   _haWallNodeDeleteApi: number | null;
@@ -11133,7 +11134,10 @@ public _renderOpeningDialog(): TemplateResult {
     const fixedSpanHeight = spanHeight && d.fixedSpanHeight === true;
     const verticalFields = openingDialogVerticalFields(d.type, this.host._haOpeningSpanHeightApi === 1);
     const spaceSettings = this.host._serverCfg?.spaces?.find(space => space.id === this.host._space)?.settings;
-    const wallHeightCm = Number(spaceSettings?.wall_section_height_cm ?? ISO_VIEW_PROFILE.sectionHeightCm);
+    const openingCarrier: readonly PartitionCfg[] | undefined = d.host?.kind === 'partition' ? this.host._curSpaceCfg?.partitions
+      : this.host._curSpaceCfg?.wall_segments;
+    const wallHeightCm = openingCarrier?.find(wall => wall.id === d.host?.id)?.height_cm
+      ?? isoWallSectionHeightCm(this.host._curSpaceCfg);
     const partitions = this.host._spaceModel()?.partitions || [];
     const previous = d.id
       ? this.host._curSpaceCfg?.openings?.find((item: OpeningCfg) => item.id === d.id)

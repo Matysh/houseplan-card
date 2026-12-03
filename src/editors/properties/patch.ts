@@ -8,9 +8,9 @@ import type { PropertiesSpace, PropertiesTarget } from './catalog';
 import { cmPerNorm, patchBackdropProperties, patchDecorProperties, patchStairProperties, type GeometryField } from './transforms';
 import { openingPropertiesCore, patchOpeningProperties, patchPartitionEndpoint } from './physical';
 import { openingHeightBounds, openingVerticalFields } from '../../opening-dialog-model';
-import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, sceneHeightContains } from '../scene-height-input';
+import { FURNITURE_ELEVATION_BOUNDS, FURNITURE_HEIGHT_BOUNDS, WALL_CUT_BOUNDS, sceneHeightContains } from '../scene-height-input';
 import type { OpeningDimension } from '../../opening-dimensions';
-import type { WallColumnCfg } from '../../types';
+import type { PartitionCfg, WallColumnCfg } from '../../types';
 
 export interface PropertiesColor { color: string; opacity: number; noFill?: boolean }
 export const propertiesColor = (value: unknown): value is PropertiesColor => {
@@ -37,6 +37,19 @@ export function patchPropertiesTarget(
     const result = styleDecorSelection(space.decor ?? [], target.value.map(item => item.id), value as DecorGroupStylePatch, cellCm);
     if (!result.ok) return false;
     if (result.changed) space.decor = result.decor;
+    return true;
+  }
+  if ((target.kind === 'contour' || target.kind === 'partition') && field === 'height_cm') {
+    if (value !== undefined && !sceneHeightContains(value, WALL_CUT_BOUNDS)) return false;
+    const setHeight = <Wall extends PartitionCfg>(wall: Wall): Wall => {
+      if (wall.id !== target.value.id) return wall;
+      const next = { ...wall };
+      if (value === undefined) delete next.height_cm;
+      else next.height_cm = value;
+      return next;
+    };
+    if (target.kind === 'contour') space.wall_segments = space.wall_segments?.map(setHeight);
+    else space.partitions = space.partitions?.map(setHeight);
     return true;
   }
   if (target.kind === 'device' || target.kind === 'led' || target.kind === 'contour') return false;

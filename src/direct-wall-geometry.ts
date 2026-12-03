@@ -341,6 +341,29 @@ export function directWallGeometry(source:WallGraphSource,cellCm:number,gridPitc
   const failures=failedExtras+failedComponents;
   return{status:failures?'degraded-extra':'ok',...(failures?{failurePhase:failedComponents?'direct-arrangement' as const:'direct-extra' as const}:{}),coordinateScale:source.scale,geom,components:geom.length?[{id:'primary',geom}]:[],roomGeom,roomComponents:roomGeom.length?[{id:'room-primary',geom:roomGeom}]:[],paperGeom,depthUnits:structure.depth,openingIndex:null,multiWallNodes:structure.nodes,degradedExtraCount:failures};
 }
+/** Exact wall footprints at the tops of the successive vertical slabs.
+ * Junction pieces remain with the tallest of their material owners. Opening
+ * slots are cut from exactly the same bodies as in the ordinary floor plan. */
+export function directWallHeightFootprints(
+  roomGeom: object, heights: ReadonlyMap<string, number>, inherited: number,
+): { height: number; geometry: number[][][][] }[] {
+  const base = retained.get(roomGeom);
+  if (!base || !heights.size) return [];
+  const levels = [...new Set([inherited, ...heights.values()])].sort((a, b) => a - b);
+  const materials = cutMaterials(base.structure, base.openings, base.extra).map(material => ({
+    ...material, height: Math.max(...material.owners.map(owner => heights.get(owner) ?? inherited)),
+  }));
+  const columns = base.extra.columns.map(A.polygon);
+  return levels.flatMap(height => {
+    const pieces = materials.filter(material => material.height >= height).map(material => material.poly);
+    if (inherited >= height) pieces.push(...columns);
+    if (!pieces.length) return [];
+    const result = A.arrangeComponents(pieces, base.structure.componentCache);
+    if (result.failures) throw new Error('wall height geometry failed');
+    return [{ height, geometry: result.geom }];
+  });
+}
+
 /** Inner floors use the same exact material domains as direct masonry. Feeding
  * their rounded boundary back into a floating boolean can invent intersections. */
 export function directRoomFloor(source:WallGraphSource,cellCm:number,gridPitch:number,room:readonly (readonly number[])[]):number[][][][] {

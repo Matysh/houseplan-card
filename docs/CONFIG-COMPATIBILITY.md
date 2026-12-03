@@ -168,6 +168,14 @@ A server advertising `opening_span_height_api: 1` accepts
 on unchanged passage and gate records. Writer versions 1 and 2 still own the
 height fields they support.
 
+## Wall segment height (#1661)
+
+Optional `height_cm` (1–600 cm) is an edge property of both room walls and
+independent walls. The graph projects it to `wall_segments` and `partitions`.
+Both plan-only and full exports carry the value. When absent, the segment
+inherits the space wall section height. A server advertising
+`wall_segment_height_api: 1` supports editing or clearing this property.
+
 ## Opening features v1 (#1024)
 
 Optional spaces[].openings[].opening_features version1 does not bump model11,

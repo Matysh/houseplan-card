@@ -158,6 +158,7 @@ export function spaceModels(cfg: ServerConfig | null): SpaceModel[] {
         a: [p.a[0] * NORM_W, p.a[1] * H],
         b: [p.b[0] * NORM_W, p.b[1] * H],
         cm: Number(p.cm),
+        ...(p.height_cm === undefined ? {} : { height_cm: p.height_cm }),
       })),
       wall_columns: (s.wall_columns || []).map((c: any) => ({
         id: c.id,

@@ -3615,6 +3615,7 @@ export class HouseplanCard extends LitElement {
   private _haSceneHeightsApi: number | null = null;
   private _haOpeningHeightDefaultsApi: number | null = null;
   private _haOpeningSpanHeightApi: number | null = null;
+  private _haWallSegmentHeightApi: number | null = null;
   private _haHouseTransferApi: number | null = null;
   private _haFurnitureWorkstationApi: number | null = null;
   private _haVacuumDockRestartApi: number | null = null;

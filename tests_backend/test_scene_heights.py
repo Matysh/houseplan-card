@@ -6,7 +6,9 @@ from copy import deepcopy
 import pytest
 import voluptuous as vol
 
+from custom_components.houseplan.core.graph_write import normalize_graph_config
 from custom_components.houseplan.core.import_export import _project_plan_only_space
+from custom_components.houseplan.core.plan_graph import project_graph_space
 from custom_components.houseplan.core.validation import (
     CONFIG_SCHEMA,
     SPACE_SCHEMA,
@@ -142,6 +144,27 @@ def test_older_height_writers_can_set_a_door_height_after_changing_the_opening_t
     doc["spaces"][0]["openings"][0].update(type="door", height_cm=145)
     checked = _ordinary(doc, original, writer)["spaces"][0]["openings"][0]
     assert checked["height_cm"] == 145
+
+
+def test_individual_wall_height_persists_in_graph_and_plan_only_export():
+    config = _config()
+    space = config["spaces"][0]
+    space["wall_segments"] = [{"id": "north", "a": [0, 0], "b": [1, 0], "cm": 20, "height_cm": 175}]
+    space["partitions"] = [{"id": "middle", "a": [.25, .6], "b": [.75, .6], "cm": 12, "height_cm": 65}]
+    space["openings"] = []
+    normalized = CONFIG_SCHEMA(normalize_graph_config(config))
+    saved = normalized["spaces"][0]
+    assert saved["wall_segments"][0]["height_cm"] == 175
+    assert saved["partitions"][0]["height_cm"] == 65
+    exported = _project_plan_only_space(saved)
+    assert SPACE_SCHEMA(exported)["plan_graph"] == exported["plan_graph"]
+    assert any(edge.get("props") == {"height_cm": 175} for edge in exported["plan_graph"]["edges"])
+    edited_graph = deepcopy(saved["plan_graph"])
+    partition = next(edge for edge in edited_graph["edges"] if edge["kind"] == "partition")
+    partition.pop("props")
+    reset = project_graph_space(saved, edited_graph)["space"]
+    assert "height_cm" not in SPACE_SCHEMA(reset)["partitions"][0]
+    assert SPACE_SCHEMA(reset)["settings"]["wall_section_height_cm"] == 90
 
 
 @pytest.mark.parametrize("kind", ["gate", "passage"])
