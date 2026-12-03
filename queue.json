@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32693,
+  "revision": 32694,
   "nextTicket": 848,
   "nextFence": 848,
   "tasks": {
@@ -6761,7 +6761,7 @@
       "ownerDecision": null,
       "ticket": 847,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796321250580,
       "reviewEntry": 1,
       "patchId": "1cfea16a5010449f341464455d7bbf1e0144048c",
@@ -6781,7 +6781,16 @@
         "src/space-card.ts",
         "src/styles/chrome.styles.ts",
         "test/model-assets.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261203T181504838-c1a47fce",
+        "name": "Тесты для задачи #1658 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261203T181504838-c1a47fce/report.json",
+        "materialSha": "03900d93af9c0437065b88f90351a112d625b8d4",
+        "status": "passed",
+        "finishedAt": "2026-12-03T18:17:58.666Z",
+        "failures": []
+      }
     },
     "1660": {
       "issue": 1660,
@@ -7635,9 +7644,9 @@
     "fence": 847,
     "materialSha": "03900d93af9c0437065b88f90351a112d625b8d4",
     "expectedBase": "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796321645712,
-    "expiresAt": 1796322154133,
+    "expiresAt": 1796325480012,
     "patchId": "1cfea16a5010449f341464455d7bbf1e0144048c"
   },
   "events": {
@@ -7737,6 +7746,34 @@
         "track": "show",
         "layer": "product",
         "materialSha": "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09"
+      }
+    },
+    "finish:c239e69c-8999-4eb3-b1b9-ac7672512492:finish:2:s6-complete": {
+      "digest": "4fa1305c8fc209209976f8671fe9c47511a32981b22a7416bf74580f422154d7",
+      "issue": 1658,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1658,
+        "at": 1796321880012,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "03900d93af9c0437065b88f90351a112d625b8d4",
+        "phase": "review",
+        "evidence": {
+          "id": "20261203T181504838-c1a47fce",
+          "name": "Тесты для задачи #1658 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261203T181504838-c1a47fce/report.json",
+          "materialSha": "03900d93af9c0437065b88f90351a112d625b8d4",
+          "status": "passed",
+          "finishedAt": "2026-12-03T18:17:58.666Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Просмотр показывает одно сворачиваемое предупреждение с числом пропущенных размещений и сгруппированными названиями для текущего этажа. Ошибка 2D-превью учитывается в 2D, при этом декодированная модель рисуется в 3D.\n- Состояния получены из фактической фазы загрузки. Учитываются область текущего этажа, завершение подготовки, сохранение успешных моделей, поздние ответы, HA-обновления и повторный вход. Действующие пределы времени и сложности сохранены.\n- Прошли проверка типов и Rollup, восемь Node-кейсов GLB, новый браузерный сценарий в 2D и нативном WebGL 3D под SwiftShader, существующий браузерный сценарий импорта/редактирования/повторного открытия. Постоянные визуальные эталоны не затронуты. Отдельный HA E2E не требуется, причины воспроизводятся на границах подписанного файла, декодера, WebGL-превью и управления этажами в браузере.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
