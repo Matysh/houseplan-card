@@ -71,8 +71,6 @@ export const READS = Object.freeze(['_cfgRev', '_layoutRev', '_serverCfg', '_lay
 export function installHpTest(selectors) {
   const preinstalled = typeof window.__hpTest !== 'undefined';
   const WAIT_MS = 5000;
-  // A first software-rendered WebGL frame can finish after the ordinary UI wait.
-  const PROJECTION_WAIT_MS = 15000;
   const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const card = () => window.__card
@@ -125,7 +123,7 @@ export function installHpTest(selectors) {
   const mode = (c) => rootOf(c)?.querySelector(selectors.modeRoot)?.getAttribute('data-hp-mode') || '?';
   const missing = (op, c, name, params) => new Error(
     `__hpTest.${op}: ${sel(name, params)} не отрисован (режим ${mode(c)})`);
-  const settled = async (sceneTimeout = WAIT_MS) => {
+  const settled = async () => {
     const c = card();
     if (c?.updateComplete) await c.updateComplete;
     // Public readiness/input surfaces also cover asynchronous floor work.
@@ -135,7 +133,7 @@ export function installHpTest(selectors) {
       const root = rootOf(c);
       return !root?.querySelector('ha-card[data-hp-floor-cache="pending"]')
         && (!!root?.querySelector('hp-dialog') || !root?.querySelector('.stage[inert]'));
-    }, () => 'выбранный этаж ещё готовится или не принимает ввод', sceneTimeout);
+    }, () => 'выбранный этаж ещё готовится или не принимает ввод');
     // An accepted close intentionally retains inert presentation until its
     // bounded exit terminal. "Settled" includes that terminal, not just Lit's
     // state update; tests must not act through an old modal still animating.
@@ -351,7 +349,7 @@ export function installHpTest(selectors) {
     },
 
     /** «Конфиг изменили на сервере» (F2): событие houseplan_config_updated, карточка перечитывает сама. */
-    async setServerConfig(next, { sceneTimeout } = {}) {
+    async setServerConfig(next) {
       const c = need('setServerConfig');
       if (typeof window.__pushServerConfig !== 'function') throw new Error('__hpTest.setServerConfig: фикстура без __pushServerConfig');
       const current = structuredClone(c._serverCfg);
@@ -360,7 +358,7 @@ export function installHpTest(selectors) {
       await waitFor('setServerConfig',
         () => window.__servedRevision.config >= rev && c._cfgRev >= rev,
         () => `карточка не приняла ревизию конфига: ожидалась ${rev}, у карточки ${c._cfgRev}, отдано ${window.__servedRevision.config}`);
-      await settled(sceneTimeout);
+      await settled();
       return rev;
     },
 
@@ -391,13 +389,13 @@ export function installHpTest(selectors) {
           }
         }
         return cfg;
-      }, { sceneTimeout: PROJECTION_WAIT_MS });
+      });
       const stage = () => rootOf(c)?.querySelector('.stage');
       await waitFor('setVolumetricView',
         () => !!stage() && stage().classList.contains('projection-iso') === !!on,
         () => `вид не стал ${on ? '3D' : 'Flat'} (.stage: ${stage()?.className || 'нет'})`,
-        PROJECTION_WAIT_MS);
-      await settled(PROJECTION_WAIT_MS);
+        10000);
+      await settled();
     },
 
     /** То же для раскладки: событие houseplan_layout_updated (у карточки дебаунс 200 мс). */
