@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32271,
+  "revision": 32272,
   "nextTicket": 839,
   "nextFence": 839,
   "tasks": {
@@ -6754,7 +6754,7 @@
       "ownerDecision": null,
       "ticket": 838,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796274917687,
       "reviewEntry": 1,
       "patchId": "6c1132e1ffbc87f76509b8acbfb7ad84a3c3c1b9",
@@ -6762,7 +6762,16 @@
         "demo/smoke_iso_sun.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md"
-      ]
+      ],
+      "s6": {
+        "id": "20261203T051534463-942e5e8a",
+        "name": "Тесты для задачи #1654 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T051534463-942e5e8a/report.json",
+        "materialSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
+        "status": "passed",
+        "finishedAt": "2026-12-03T05:16:48.326Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7578,9 +7587,9 @@
     "fence": 838,
     "materialSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
     "expectedBase": "fc1f4c60561d8b729f83c567dc770d5d228b130c",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796274921894,
-    "expiresAt": 1796275280917,
+    "expiresAt": 1796278609656,
     "patchId": "6c1132e1ffbc87f76509b8acbfb7ad84a3c3c1b9"
   },
   "events": {
@@ -7875,6 +7884,34 @@
         "materialSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:0b2f55e0-4d37-4dbc-9f72-613e507d3fd3:finish:3:s6-complete": {
+      "digest": "bc4b7b0d476f1b97126e2a5fe26a586615a59964b911d6194cb14f994cba9e7f",
+      "issue": 1654,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1654,
+        "at": 1796275009656,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
+        "phase": "review",
+        "evidence": {
+          "id": "20261203T051534463-942e5e8a",
+          "name": "Тесты для задачи #1654 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T051534463-942e5e8a/report.json",
+          "materialSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
+          "status": "passed",
+          "finishedAt": "2026-12-03T05:16:48.326Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Причина и исправление\nОтказ ночного 7/7 повторён локально на fc1f4c605. В сцене с пропускающей солнце комнатой проекция точки x=295 попадала на оконную перегородку перед полом: [255,254,250,255] без солнца → [255,254,249,255] с солнцем, хотя цвет пола #252525. Локальный ряд проб подтвердил видимый пол в x=180; после переноса там [37,37,37,255] в обоих состояниях. Добавлена проверка, что обе пробы до включения солнца видят цвет пола из конфигурации. Допуск в сравнении не добавлен, положительный контроль освещённого пола сохранён. Другие сценарии, продукт и golden неизменны.\n\n### Проверки\nЛокальный WSL, Chromium с закреплённой версией. Чистый smoke_iso_sun.mjs — PASS, включая три сцены границ освещения. Два зарегистрированных мутанта (длина луча и 2D-клинья в 3D) пойманы проверками. Временное локальное отключение маски комнаты-получателя также поймано именно точным сравнением пола соседней комнаты. Полный ночной шард не запускался.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
