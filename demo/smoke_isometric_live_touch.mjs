@@ -160,10 +160,12 @@ const out = await page.evaluate(async () => {
   const floorLayoutBeforeLive = JSON.stringify(original._layout);
   const forbiddenWrites = [];
   const storageWrites = [];
+  const startupLeases = new Set();
   const nativeCallWs = original.hass.callWS.bind(original.hass);
   const nativeStorageSet = Storage.prototype.setItem;
   Storage.prototype.setItem = function instrumentedStorageSet(key, value) {
-    storageWrites.push({ key: String(key), value: String(value) });
+    if (this === sessionStorage && String(key).startsWith('houseplan:3d-start:')) startupLeases.add(String(key));
+    else storageWrites.push({ key: String(key), value: String(value) });
     return nativeStorageSet.call(this, key, value);
   };
   original.hass = {
@@ -367,6 +369,10 @@ const out = await page.evaluate(async () => {
     && original._renderIsoScene?.key === wallFingerprint
     && original._isoGeometryCache.get(wallFingerprint)?.geometry === cachedGeometry
     && original._isoGeometryCache.size === 1;
+  const restartDeadline = performance.now() + 5000;
+  while (!window.__hp3dInputReady(original) && performance.now() < restartDeadline) await frame();
+  result.runtimeStartupLeaseCleared = window.__hp3dInputReady(original)
+    && startupLeases.size > 0 && [...startupLeases].every(key => sessionStorage.getItem(key) === null);
   result.runtimeLiftNeverPersists = JSON.stringify(original._layout) === floorLayoutBeforeLive
     && forbiddenWrites.length === 0 && storageWrites.length === 0
     && !!root(original).querySelector('[data-hp-iso-raised="true"][data-hp-iso-nudged="false"]')
