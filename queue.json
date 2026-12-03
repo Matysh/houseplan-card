@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32396,
+  "revision": 32397,
   "nextTicket": 841,
   "nextFence": 841,
   "tasks": {
@@ -6797,7 +6797,7 @@
       "ownerDecision": null,
       "ticket": 840,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796285602097,
       "reviewEntry": 1,
       "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82",
@@ -6814,7 +6814,16 @@
         "package.json",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261203T081344888-1df7a3ef",
+        "name": "Тесты для задачи #1656 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261203T081344888-1df7a3ef/report.json",
+        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
+        "status": "passed",
+        "finishedAt": "2026-12-03T08:23:34.081Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7630,9 +7639,9 @@
     "fence": 840,
     "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
     "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796285608118,
-    "expiresAt": 1796286515696,
+    "expiresAt": 1796289818995,
     "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82"
   },
   "events": {
@@ -7953,6 +7962,34 @@
         "layer": "product",
         "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
         "phase": "sync"
+      }
+    },
+    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:3:s6-complete": {
+      "digest": "07addde18eed4d75fb0439c31d04d3fee54df3b8610e94b3ea80ff36bebabd8e",
+      "issue": 1656,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1656,
+        "at": 1796286218995,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
+        "phase": "review",
+        "evidence": {
+          "id": "20261203T081344888-1df7a3ef",
+          "name": "Тесты для задачи #1656 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261203T081344888-1df7a3ef/report.json",
+          "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
+          "status": "passed",
+          "finishedAt": "2026-12-03T08:23:34.081Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
