@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32759,
+  "revision": 32760,
   "nextTicket": 850,
   "nextFence": 850,
   "tasks": {
@@ -7784,6 +7784,10 @@
       "digest": "bb8573f62be0e4ab2985b7c705a7b802a2b35a6258db3ec36f7ed4a7ceba630e",
       "issue": 1659
     },
+    "github:47175953613:1:completions:message:89329589280e9cf577c316a4eef2116978b8d13eceff333fd1b4b4f680f8268b": {
+      "digest": "8f936d3d07cf8ca381a1c7ad94493cf2ee56a23b3e964d1867f07f7d578ed2bd",
+      "issue": 1662
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7859,7 +7863,8 @@
           "entry": 1,
           "detail": "48 обязательных запусков при лимите 36",
           "eventId": "finish:51434d3e-5be0-4a59-ae38-045887a8f46c:finish:2:return:return:1659"
-        }
+        },
+        "delivered": true
       }
     },
     "dev-build:47173248430:1:1658": {
