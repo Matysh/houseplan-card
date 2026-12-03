@@ -70,9 +70,12 @@ for (const projection of ['flat', 'iso']) {
     for (const rotation of [0, 90, 180, 270]) {
       await page.evaluate(async rotation => {
         const c = window.__motionCard;
-        while (c._rotation !== rotation) {
+        for (let step = 0; c._rotation !== rotation || c._plan3dHost?.freeCamera; step++) {
+          if (step === 9) throw Error('Toolbar rotation did not reach the fixed preset ' + rotation);
+          const yaw = c._rotation, wasFree = c._plan3dHost?.freeCamera;
           c.renderRoot.querySelector('[data-hp="rotate-right"]').click();
-          await window.__motionUntil(() => !c._rotationMotion.active);
+          await window.__motionUntil(() => !c._rotationMotion.active && !c._plan3dHost?.freeCamera
+            && (wasFree || c._rotation !== yaw));
         }
         c._fitAll(); await window.__motionUntil(() => !c._screenFitRequest && !c._cameraTransition.active);
       }, rotation);
@@ -114,16 +117,28 @@ await page.evaluate(async () => {
   c.renderRoot.querySelector('[data-hp="summary-toggle"]').click();
   await window.__motionUntil(() => c._cameraTransition.active);
 });
-const stage = await page.evaluate(() => { const r = window.__motionCard._stageEl.getBoundingClientRect();
-  return { x: r.x + r.width * .4, y: r.y + r.height * .4 }; });
+const stage = await page.evaluate(() => {
+  const c = window.__motionCard, r = c._stageEl.getBoundingClientRect();
+  window.__summaryWheelStart = c._plan3dHost.viewport.painted.camera.position.clone();
+  return { x: r.x + r.width * .4, y: r.y + r.height * .4 };
+});
 await page.mouse.move(stage.x, stage.y); await page.mouse.wheel(0, -80);
 Object.assign(out, await page.evaluate(async () => {
-  const c = window.__motionCard; await window.__motionUntil(() => !c._cameraTransition.active);
-  const manual = c._cameraState(), stoppedAutomatic = !c._screenCameraAutomatic;
+  const c = window.__motionCard, host = c._plan3dHost;
+  await window.__motionUntil(() => !c._cameraTransition.active && host.freeCamera);
+  const manual = host.viewport.painted.camera.clone();
+  const stoppedAutomatic = !c._screenCameraAutomatic;
   const key = c._screenReferenceKey; c.renderRoot.querySelector('[data-hp="summary-toggle"]').click();
   await window.__motionUntil(() => key !== c._screenReferenceKey);
   await new Promise(resolve => setTimeout(resolve, 250));
-  return { wheelInterruptsAutomatic: stoppedAutomatic,
-    manualCameraStaysManual: window.__motionSame(manual, c._cameraState()) };
+  const settled = host.viewport.painted.camera;
+  let lensMatches = true;
+  for (const [i, value] of manual.projectionMatrix.elements.entries()) {
+    // Near and far clips can be refreshed without changing the displayed lens.
+    if (i !== 10 && i !== 14) lensMatches &&= Math.abs(value - settled.projectionMatrix.elements[i]) < 1e-6;
+  }
+  return { wheelInterruptsAutomatic: stoppedAutomatic && manual.position.distanceTo(window.__summaryWheelStart) > 1,
+    manualCameraStaysManual: host.freeCamera && manual.position.distanceTo(settled.position) < 1e-5
+      && 1 - Math.abs(manual.quaternion.dot(settled.quaternion)) < 1e-6 && lensMatches };
 }));
 checkAll(out); await finish(browser, out);
