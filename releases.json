@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1843,
+  "revision": 1844,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -441081,6 +441081,21 @@
         },
         "retire-beta": {
           "status": "not-required"
+        },
+        "return-to-dev": {
+          "status": "running",
+          "issue": 1656,
+          "branch": "issue/1656-release-return-70950b0ec2c4",
+          "worktree": "/home/matysh/hp-beta4-stable-fixes/artifacts/process-next/return-worktrees/70950b0ec2c4",
+          "nextCycle": {
+            "schema": 1,
+            "baseStable": "v2.0.1",
+            "targetStable": "v2.1.0",
+            "milestone": {
+              "number": 21,
+              "title": "2.1.0"
+            }
+          }
         }
       }
     }
@@ -447961,7 +447976,8 @@
     "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:completion:53934333-5d4d-4acc-9b46-e86356a8f5a0": "651be6ec1ea04c97bcc36ac66aedf73759ed39eed1725e6170f9f71e1e244387",
     "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:completion:14dd3ea5-9aaa-4edc-9d99-08465a1a55cd": "0636af2dd553e3ccb9cd5cf153f8c9e7681e896789fabde7d8eaa0ccdd779857",
     "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:completion:e0f65344-540c-44e0-9a6d-cdf319a65613": "9aaa719c3a9abcc6185b2e86fca66f1a216495a02b1710e47a56fad47e8a0c61",
-    "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:completion:7186f758-d63f-4799-81f7-b285ebd9edd9": "58cfaee18c65bd5293e55dd267f75fae8f0adc5d838badaa920685336ec8fbe8"
+    "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:completion:7186f758-d63f-4799-81f7-b285ebd9edd9": "58cfaee18c65bd5293e55dd267f75fae8f0adc5d838badaa920685336ec8fbe8",
+    "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:completion:2ea6f5bd-ba19-4df4-b6fb-2e41ea6d62cb": "b60050c04ade916d0eb1e7de6146048b375dc4d76c186958c8c6fbea2fec7116"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
