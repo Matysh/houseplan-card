@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32873,
+  "revision": 32874,
   "nextTicket": 852,
   "nextFence": 852,
   "tasks": {
@@ -6787,6 +6787,108 @@
         "at": 1796325112880,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1659,
+        "requestId": "review:1659:3:492ab7955b3f57c8e76321763c998ce4d3527a24:1f4243dc471fb989ae9c2025bff2f95f9d8c19ff",
+        "kind": "code",
+        "base": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff",
+        "materialSha": "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+        "patchId": "492ab7955b3f57c8e76321763c998ce4d3527a24",
+        "verdict": "accepted",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1659,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1659",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Работу можно принять. Блокер прошлого раунда устранён. Раньше состояние флажка «Проём не до потолка» вычислялось из `height_cm`, поэтому при стирании значения в поле флажок снимался сам, поле блокировалось, а «Сохранить» молча возвращал проём до среза. Теперь при открытии сохранённого проёма (`_editOpening`) и при перепривязке флажок берёт исходное состояние из сохранённой высоты и дальше от поля не зависит. Если флажок включён, а поле пустое, это ошибка ввода, и кнопка сохранения недоступна. В smoke добавлен этот сценарий: сохранённая высота → пустое поле → поле активно, ошибка показана.\n\nЗакрыты и необязательные замечания прошлого раунда. Если старый клиент переносит `height_cm` при смене типа на ворота или проход, сервер это значение отбрасывает, и тест снова это проверяет. Для пустого поля ворот и прохода теперь показывается отдельный текст ошибки. Лишняя пустая строка в CHANGELOG убрана. Новых существенных рисков в правках не нашёл.",
+          "understanding": "Задача: в 3D открытый проход и ворота по умолчанию доходят до среза стены, без перемычки. Флажок в диалоге позволяет задать высоту от пола. Если эта высота ниже среза, над проёмом появляется участок стены; если она равна срезу или выше, проём остаётся открытым до среза.\n\nУстройство, которое проверял прошлый раунд, не изменилось. В `buildIsoOpeningBasis` при отсутствии `height_cm` у gate/passage `actualTop = wallHeight`. Перемычка и стойки, а у ворот ещё полотна и рама, строятся от `apertureTop`. Сервер разрешает `height_cm` для gate/passage и добавляет writer 3 (`opening_span_height_api`). Клиент получает эту возможность только поверх `opening_height_defaults_api`.\n\nЧто изменилось в этом раунде (b1915d81 → 4d468e7e):\n- Диалог. `fixedSpanHeight` явно задаётся в `_editOpening` и при перепривязке как `hasOpeningSpanHeight(type) && height_cm !== undefined`. При отрисовке используется строгое `d.fixedSpanHeight === true` без вычисления из `height_cm`. `openingHeightDraftInvalid` считает пустую высоту при включённом флажке ошибкой.\n- Сервер, `preserve_scene_heights`. Для writer None/1/2/неизвестного: если хотя бы один из старого и нового типов — gate или passage и тип изменился, высота не переносится. Если новый тип — gate/passage, `height_cm` удаляется из кандидата. При неизменном типе ворот или прохода высота сохраняется. Для двери и окна поведение прежнее.\n- Отдельный ключ ошибки `opening.fixed_span_height.error` на четырёх языках. Тесты бэкенда параметризованы по writer, добавлен тест смены gate→door для writers 1 и 2.\n\nРазобранные пути: `_editOpening`, перепривязка в `_openingClick`, `_changeOpeningType` (единственный вызов — из диалога), `_saveOpening` (включая ветку клиента без span API), `_renderOpeningDialog` (флажок, `disabled`, подстановка среза), `openingHeightDraftInvalid`. На сервере: `preserve_scene_heights` с `normalize_opening_heights` и вызов из `validation.py:3026`. Плюс экспорт через `opening_height_fields`, передача `height_cm` в `isoSourceOpenings`, а также сверка: значение, которое подставляет диалог, совпадает со срезом по умолчанию в `isoDisplayWallHeight` (140 см).",
+          "analysis": [
+            {
+              "topic": "Блокер прошлого раунда: флажок при стирании высоты",
+              "assessment": "Устранён. Состояние флажка больше не выводится из `height_cm`: исходное значение задаётся при создании черновика, менять его могут только щелчок по флажку и смена типа. После стирания поле остаётся активным, `openingHeightDraftInvalid` возвращает true, показывается ошибка и кнопка «Сохранить» недоступна. Так пустое поле не может молча вернуть проём до среза. Снятие флажка сбрасывает `height_cm` и `heightInput`, а включение подставляет текущий срез. Это соответствует ТЗ: высота, равная срезу, не даёт перемычки.",
+              "evidence": "src/houseplan-editor-runtime.ts:6411-6412 (перепривязка), 6447 (`_editOpening`), 11133 (`d.fixedSpanHeight === true`), 11296-11301 (переключатель); src/opening-dialog-model.ts:49-55. Сценарий в smoke: demo/smoke_scene_heights.mjs, для outer-gate и shared-passage: сохранение 150 → повторное открытие → `expectInvalid(..., '')` → `isEnabled()` → сохранение 160 → снятие флажка → без `height_cm` и с исходной формой записи."
+            },
+            {
+              "topic": "Совместимость со старыми клиентами при смене типа",
+              "assessment": "Предложение прошлого раунда реализовано, и проще, чем было предложено. Правило для gate/passage вынесено перед проверкой `preserve_existing_dimensions`, поэтому одинаково действует для writer None/1/2. Значение `height_cm`, ошибочно перенесённое клиентом в ворота или проход, отбрасывается. При обратной смене типа (gate→door) старая высота ворот не становится высотой двери, а явно заданная клиентом высота двери сохраняется. Writer 3 сам отвечает за сброс, а клиент при смене типа очищает черновик высоты в `_changeOpeningType`. Есть побочный эффект: новый gate/passage от старого клиента всегда сохраняется без `height_cm`. Это верно, потому что такие клиенты не умеют задавать эту высоту.",
+              "evidence": "custom_components/houseplan/core/scene_heights.py:88-104; tests_backend/test_scene_heights.py: `test_opening_dimensions_follow_result_type_even_when_old_client_preserves_extensions` параметризован по writer [None,1,2] и снова передаёт `height_cm=\"inapplicable\"` для gate/passage; `test_older_height_writers_can_set_a_door_height_after_changing_the_opening_type`."
+            },
+            {
+              "topic": "Клиент без `opening_span_height_api`",
+              "assessment": "Ветка продумана. Если клиент новый, а сервер старый (scene heights 1 или 2), блок «3D» для ворот не показывается, потому что `openingDialogVerticalFields` возвращает []. При сохранении ворот того же типа `height_cm` из предыдущей записи не удаляется, так что фиксированную высоту, заданную другим клиентом, такой клиент не сотрёт. Если тип изменился, поле удаляется.",
+              "evidence": "src/houseplan-editor-runtime.ts:6767-6797 (строка 6790 — `continue` для того же типа); src/opening-dialog-model.ts:13-17; src/version-recovery-card.ts (`_haOpeningSpanHeightApi` требует `_haOpeningHeightDefaultsApi === 1`)."
+            },
+            {
+              "topic": "Значение, подставляемое при включении флажка",
+              "assessment": "Совпадает с тем, что рисует 3D. Диалог берёт `wall_section_height_cm` пространства или `ISO_VIEW_PROFILE.sectionHeightCm` (140), а `isoDisplayWallHeight` использует тот же срез по умолчанию — 140 см. Поэтому сразу после включения флажка перемычки нет, и проём меняется только после того, как пользователь уменьшит высоту.",
+              "evidence": "src/houseplan-editor-runtime.ts:11135-11136; src/iso-projection.ts:87-91; src/iso-lab-camera.ts:6 (`sectionHeightCm: 140`)."
+            },
+            {
+              "topic": "Геометрия 3D (без изменений с прошлого раунда)",
+              "assessment": "Подход стоит сохранить. Перемычка, стойки и полотна ворот строятся от одного значения `apertureTop`. Смена среза меняет только `wallHeight`, а заданная высота хранится в данных и не меняется. Источник проёмов не подставляет высоту по умолчанию для gate/passage.",
+              "evidence": "src/iso-openings.ts:325-332, 621-629, 680; src/iso-scene-geometry.ts:379-380; test/iso-openings.test.mjs — перебор passage/gate (распашные и откатные), height_cm ∈ {undefined,140}, срез ∈ {95,140,220}, closed/open."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "Панель свойств (`editors/properties/catalog.ts:165`, `patch.ts:80-86`) по-прежнему не показывает высоту ворот и прохода. ТЗ этого не требует, поэтому замечание остаётся необязательным, как и в прошлом раунде. Для равных возможностей с дверью там понадобится представление «до среза / число», а не простое числовое поле."
+          ],
+          "boundaries": "Сборку, тесты и smoke не запускал. Использовал квитанцию S6 (run 47180647834, status passed, материал 4d468e7e) и прочитал исходники и тесты на head, сопоставив их с прошлым отчётом по b1915d81. Исправление блокера установлено по коду и по новым шагам smoke; в браузере его не воспроизводил. Визуальную проверку 3D (GPU smoke) не делал. Прочитаны: `preserve_scene_heights`/`normalize_opening_heights`, место вызова в validation.py, экспорт через `opening_height_fields`, `_editOpening`, перепривязка, `_saveOpening`, `_changeOpeningType`, `_renderOpeningDialog`, opening-dialog-model, `isoSourceOpenings`, `isoDisplayWallHeight`, patch.ts панели свойств. PDF и 2D не менялись, отдельно их не проверял."
+        },
+        "usage": {
+          "input_tokens": 32,
+          "cache_creation_input_tokens": 76654,
+          "cache_read_input_tokens": 930863,
+          "output_tokens": 9785,
+          "output_tokens_details": {
+            "thinking_tokens": 3175
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 76654,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 806,
+              "cache_read_input_tokens": 69440,
+              "cache_creation_input_tokens": 11418,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 11418
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Блокер прошлого раунда устранён. Раньше состояние флажка «Проём не до потолка» вычислялось из `height_cm`, поэтому при стирании значения в поле флажок снимался сам, поле блокировалось, а «Сохранить» молча возвращал проём до среза. Теперь при открытии сохранённого проёма (`_editOpening`) и при перепривязке флажок берёт исходное состояние из сохранённой высоты и дальше от поля не зависит. Если флажок включён, а поле пустое, это ошибка ввода, и кнопка сохранения недоступна. В smoke добавлен этот сценарий: сохранённая высота → пустое поле → поле активно, ошибка показана.\n\nЗакрыты и необязательные замечания прошлого раунда. Если старый клиент переносит `height_cm` при смене типа на ворота или проход, сервер это значение отбрасывает, и тест снова это проверяет. Для пустого поля ворот и прохода теперь показывается отдельный текст ошибки. Лишняя пустая строка в CHANGELOG убрана. Новых существенных рисков в правках не нашёл.\n\n## Понимание решения\n\nЗадача: в 3D открытый проход и ворота по умолчанию доходят до среза стены, без перемычки. Флажок в диалоге позволяет задать высоту от пола. Если эта высота ниже среза, над проёмом появляется участок стены; если она равна срезу или выше, проём остаётся открытым до среза.\n\nУстройство, которое проверял прошлый раунд, не изменилось. В `buildIsoOpeningBasis` при отсутствии `height_cm` у gate/passage `actualTop = wallHeight`. Перемычка и стойки, а у ворот ещё полотна и рама, строятся от `apertureTop`. Сервер разрешает `height_cm` для gate/passage и добавляет writer 3 (`opening_span_height_api`). Клиент получает эту возможность только поверх `opening_height_defaults_api`.\n\nЧто изменилось в этом раунде (b1915d81 → 4d468e7e):\n- Диалог. `fixedSpanHeight` явно задаётся в `_editOpening` и при перепривязке как `hasOpeningSpanHeight(type) && height_cm !== undefined`. При отрисовке используется строгое `d.fixedSpanHeight === true` без вычисления из `height_cm`. `openingHeightDraftInvalid` считает пустую высоту при включённом флажке ошибкой.\n- Сервер, `preserve_scene_heights`. Для writer None/1/2/неизвестного: если хотя бы один из старого и нового типов — gate или passage и тип изменился, высота не переносится. Если новый тип — gate/passage, `height_cm` удаляется из кандидата. При неизменном типе ворот или прохода высота сохраняется. Для двери и окна поведение прежнее.\n- Отдельный ключ ошибки `opening.fixed_span_height.error` на четырёх языках. Тесты бэкенда параметризованы по writer, добавлен тест смены gate→door для writers 1 и 2.\n\nРазобранные пути: `_editOpening`, перепривязка в `_openingClick`, `_changeOpeningType` (единственный вызов — из диалога), `_saveOpening` (включая ветку клиента без span API), `_renderOpeningDialog` (флажок, `disabled`, подстановка среза), `openingHeightDraftInvalid`. На сервере: `preserve_scene_heights` с `normalize_opening_heights` и вызов из `validation.py:3026`. Плюс экспорт через `opening_height_fields`, передача `height_cm` в `isoSourceOpenings`, а также сверка: значение, которое подставляет диалог, совпадает со срезом по умолчанию в `isoDisplayWallHeight` (140 см).\n\n## Разбор решения\n\n### Блокер прошлого раунда: флажок при стирании высоты\n\nУстранён. Состояние флажка больше не выводится из `height_cm`: исходное значение задаётся при создании черновика, менять его могут только щелчок по флажку и смена типа. После стирания поле остаётся активным, `openingHeightDraftInvalid` возвращает true, показывается ошибка и кнопка «Сохранить» недоступна. Так пустое поле не может молча вернуть проём до среза. Снятие флажка сбрасывает `height_cm` и `heightInput`, а включение подставляет текущий срез. Это соответствует ТЗ: высота, равная срезу, не даёт перемычки.\n\nОснование: src/houseplan-editor-runtime.ts:6411-6412 (перепривязка), 6447 (`_editOpening`), 11133 (`d.fixedSpanHeight === true`), 11296-11301 (переключатель); src/opening-dialog-model.ts:49-55. Сценарий в smoke: demo/smoke_scene_heights.mjs, для outer-gate и shared-passage: сохранение 150 → повторное открытие → `expectInvalid(..., '')` → `isEnabled()` → сохранение 160 → снятие флажка → без `height_cm` и с исходной формой записи.\n\n### Совместимость со старыми клиентами при смене типа\n\nПредложение прошлого раунда реализовано, и проще, чем было предложено. Правило для gate/passage вынесено перед проверкой `preserve_existing_dimensions`, поэтому одинаково действует для writer None/1/2. Значение `height_cm`, ошибочно перенесённое клиентом в ворота или проход, отбрасывается. При обратной смене типа (gate→door) старая высота ворот не становится высотой двери, а явно заданная клиентом высота двери сохраняется. Writer 3 сам отвечает за сброс, а клиент при смене типа очищает черновик высоты в `_changeOpeningType`. Есть побочный эффект: новый gate/passage от старого клиента всегда сохраняется без `height_cm`. Это верно, потому что такие клиенты не умеют задавать эту высоту.\n\nОснование: custom_components/houseplan/core/scene_heights.py:88-104; tests_backend/test_scene_heights.py: `test_opening_dimensions_follow_result_type_even_when_old_client_preserves_extensions` параметризован по writer [None,1,2] и снова передаёт `height_cm=\"inapplicable\"` для gate/passage; `test_older_height_writers_can_set_a_door_height_after_changing_the_opening_type`.\n\n### Клиент без `opening_span_height_api`\n\nВетка продумана. Если клиент новый, а сервер старый (scene heights 1 или 2), блок «3D» для ворот не показывается, потому что `openingDialogVerticalFields` возвращает []. При сохранении ворот того же типа `height_cm` из предыдущей записи не удаляется, так что фиксированную высоту, заданную другим клиентом, такой клиент не сотрёт. Если тип изменился, поле удаляется.\n\nОснование: src/houseplan-editor-runtime.ts:6767-6797 (строка 6790 — `continue` для того же типа); src/opening-dialog-model.ts:13-17; src/version-recovery-card.ts (`_haOpeningSpanHeightApi` требует `_haOpeningHeightDefaultsApi === 1`).\n\n### Значение, подставляемое при включении флажка\n\nСовпадает с тем, что рисует 3D. Диалог берёт `wall_section_height_cm` пространства или `ISO_VIEW_PROFILE.sectionHeightCm` (140), а `isoDisplayWallHeight` использует тот же срез по умолчанию — 140 см. Поэтому сразу после включения флажка перемычки нет, и проём меняется только после того, как пользователь уменьшит высоту.\n\nОснование: src/houseplan-editor-runtime.ts:11135-11136; src/iso-projection.ts:87-91; src/iso-lab-camera.ts:6 (`sectionHeightCm: 140`).\n\n### Геометрия 3D (без изменений с прошлого раунда)\n\nПодход стоит сохранить. Перемычка, стойки и полотна ворот строятся от одного значения `apertureTop`. Смена среза меняет только `wallHeight`, а заданная высота хранится в данных и не меняется. Источник проёмов не подставляет высоту по умолчанию для gate/passage.\n\nОснование: src/iso-openings.ts:325-332, 621-629, 680; src/iso-scene-geometry.ts:379-380; test/iso-openings.test.mjs — перебор passage/gate (распашные и откатные), height_cm ∈ {undefined,140}, срез ∈ {95,140,220}, closed/open.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Панель свойств (`editors/properties/catalog.ts:165`, `patch.ts:80-86`) по-прежнему не показывает высоту ворот и прохода. ТЗ этого не требует, поэтому замечание остаётся необязательным, как и в прошлом раунде. Для равных возможностей с дверью там понадобится представление «до среза / число», а не простое числовое поле.\n\n## Границы анализа\n\nСборку, тесты и smoke не запускал. Использовал квитанцию S6 (run 47180647834, status passed, материал 4d468e7e) и прочитал исходники и тесты на head, сопоставив их с прошлым отчётом по b1915d81. Исправление блокера установлено по коду и по новым шагам smoke; в браузере его не воспроизводил. Визуальную проверку 3D (GPU smoke) не делал. Прочитаны: `preserve_scene_heights`/`normalize_opening_heights`, место вызова в validation.py, экспорт через `opening_height_fields`, `_editOpening`, перепривязка, `_saveOpening`, `_changeOpeningType`, `_renderOpeningDialog`, opening-dialog-model, `isoSourceOpenings`, `isoDisplayWallHeight`, patch.ts панели свойств. PDF и 2D не менялись, отдельно их не проверял.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 1f4243dc471fb989ae9c2025bff2f95f9d8c19ff → 4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-03T19:15:25.791Z",
+        "artifactId": 15764251052,
+        "runId": 47182289005,
+        "runAttempt": 1,
+        "completedAt": "2026-12-03T19:11:55Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47182289005",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
       }
     },
     "1660": {
@@ -7694,9 +7796,9 @@
     "fence": 851,
     "materialSha": "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
     "expectedBase": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1796325072369,
-    "expiresAt": 1796328685236,
+    "expiresAt": 1796328944357,
     "patchId": "492ab7955b3f57c8e76321763c998ce4d3527a24",
     "reviewRequest": "review:1659:3:492ab7955b3f57c8e76321763c998ce4d3527a24:1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
   },
@@ -7811,6 +7913,10 @@
     },
     "finish:8dd5be8e-5f2f-4087-962b-8fe937076b99:finish:7:review-presentation": {
       "digest": "1a84879ffa0523b7186b2e5990f1322f93d0a3163ace87e161782883b3d5f9d5",
+      "issue": 1659
+    },
+    "finish:8dd5be8e-5f2f-4087-962b-8fe937076b99:finish:7:review-complete": {
+      "digest": "feecc064e0627f0f2817fcab75addc060d3b7e8505fa83b6a8b0c98a090eff37",
       "issue": 1659
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
