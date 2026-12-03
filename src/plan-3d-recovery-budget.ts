@@ -14,12 +14,13 @@ export class Plan3dRestoreBudget {
   private timer?: number;
   private active = false;
 
-  constructor(private readonly clock: RestoreClock, private readonly expired: () => void) {}
+  constructor(private readonly clock: RestoreClock, private readonly expired: () => void,
+    private readonly duration = PLAN_3D_RESTORE_VISIBLE_MS) {}
 
   begin(visible: boolean): void {
     if (this.active) return;
     this.active = true;
-    this.remaining = PLAN_3D_RESTORE_VISIBLE_MS;
+    this.remaining = this.duration;
     this.visibility(visible);
   }
 

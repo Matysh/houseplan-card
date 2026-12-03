@@ -3,6 +3,7 @@ import { AlwaysStencilFunc, Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMate
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { plan3dPointAtHeight } from './plan-3d-camera';
+import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError, type Plan3dFailurePhase } from './plan-3d-failure';
 
 export interface Plan3dFrame {
   scene: Scene;
@@ -39,18 +40,29 @@ class Plan3dOutput {
   private readonly pending = new Set<Plan3dViewport>();
   private request = 0;
   private lost = false;
+  private shaderFailure?: Plan3dFailurePhase;
+  private hadShaderFailure = false;
+  private readonly failedPrograms = new WeakMap<WebGLProgram, Plan3dFailurePhase>();
   private readonly restoreBudget: Plan3dRestoreBudget;
 
   constructor(private readonly document: Document) {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true, stencil: true });
-    if (!context) throw new Error('Plan 3D requires WebGL2');
+    if (!context) throw new Plan3dRenderError('context');
     try {
       this.renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true, stencil: true });
     } catch (error) {
       context.getExtension('WEBGL_lose_context')?.loseContext();
-      throw error;
+      throw new Plan3dRenderError(plan3dFailurePhase(error, 'context'));
     }
+    this.renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+      if (gl.isContextLost()) return;
+      const phase = gl.getShaderParameter(vertex, gl.COMPILE_STATUS) && gl.getShaderParameter(fragment, gl.COMPILE_STATUS)
+        ? 'shader-link' : 'shader-compile';
+      this.failedPrograms.set(program, phase);
+      this.hadShaderFailure = true;
+      this.shaderFailure = phase;
+    };
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.setClearColor(0, 0);
     this.pickTarget.texture.colorSpace = NoColorSpace;
@@ -58,7 +70,7 @@ class Plan3dOutput {
       now: () => document.defaultView!.performance.now(),
       setTimeout: (callback, delay) => document.defaultView!.setTimeout(callback, delay),
       clearTimeout: (id) => document.defaultView!.clearTimeout(id),
-    }, () => { for (const view of [...this.views]) view.fail(); });
+    }, () => { for (const view of [...this.views]) view.fail('webgl-lost'); });
     canvas.addEventListener('webglcontextlost', this.contextLost);
     canvas.addEventListener('webglcontextrestored', this.contextRestored);
     document.addEventListener('visibilitychange', this.visibility);
@@ -126,16 +138,31 @@ class Plan3dOutput {
     if (!this.document.hidden) view.paint();
   }
 
-  draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size): boolean {
+  draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false): boolean {
     if (this.unavailable || context.isContextLost?.()) return false;
     const source = this.renderer.domElement;
-    if (source.width !== size.width || source.height !== size.height) {
-      this.renderer.setSize(size.width, size.height, false);
-    }
+    const resized = source.width !== size.width || source.height !== size.height;
+    if (resized) this.renderer.setSize(size.width, size.height, false);
+    this.shaderFailure = undefined;
     if (frame.prioritizeMarkers) this.drawWithMarkerPriority(frame);
     else this.renderer.render(frame.scene, frame.camera);
     if (this.unavailable || context.isContextLost?.()) return false;
 
+    if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
+    if (this.hadShaderFailure) {
+      // Three reports compilation only once per program. Another card can
+      // reuse it on this shared output; check only materials in this frame.
+      frame.scene.traverseVisible(object => {
+        if (!(object instanceof Mesh)) return;
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+          const { currentProgram } = this.renderer.properties.get(material) as
+            { currentProgram?: { program: WebGLProgram } };
+          const failed = currentProgram && this.failedPrograms.get(currentProgram.program);
+          if (failed) throw new Plan3dRenderError(failed);
+        }
+      });
+    }
+    if (initial || resized) assertPlan3dResources(this.renderer.getContext());
     const target = context.canvas;
     if (target.width !== size.width) target.width = size.width;
     if (target.height !== size.height) target.height = size.height;
@@ -317,14 +344,16 @@ export class Plan3dViewport {
   private recoveryPending = false;
   private fullCopy = false;
   private readonly displayBudget: Plan3dRestoreBudget;
+  private readonly initialBudget: Plan3dRestoreBudget;
+  private initialComplete = false;
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly failure: () => void,
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly failure: (phase: Plan3dFailurePhase) => void,
     private readonly onPaint: (frame: Plan3dFrame) => void, private readonly onResume?: () => void,
     private readonly onOutput?: (event: Plan3dOutputEvent) => void) {
     const document = canvas.ownerDocument;
     const window = document.defaultView;
     const context = canvas.getContext('2d');
-    if (!window?.ResizeObserver || !context) throw new Error('Plan 3D output cannot be measured');
+    if (!window?.ResizeObserver || !context) throw new Plan3dRenderError('context');
     this.context = context;
     let output = sharedByDocument.get(document);
     if (!output) {
@@ -332,11 +361,13 @@ export class Plan3dViewport {
       sharedByDocument.set(document, output);
     }
     this.output = output;
-    this.displayBudget = new Plan3dRestoreBudget({
+    const clock = {
       now: () => window.performance.now(),
-      setTimeout: (callback, delay) => window.setTimeout(callback, delay),
-      clearTimeout: (id) => window.clearTimeout(id),
-    }, () => this.fail());
+      setTimeout: (callback: () => void, delay: number) => window.setTimeout(callback, delay),
+      clearTimeout: (id: number) => window.clearTimeout(id),
+    };
+    this.displayBudget = new Plan3dRestoreBudget(clock, () => this.fail('canvas-lost'));
+    this.initialBudget = new Plan3dRestoreBudget(clock, () => this.fail('first-frame'), 12_000);
     canvas.addEventListener('contextlost', this.canvasLost);
     canvas.addEventListener('contextrestored', this.canvasRestored);
     this.resize = new window.ResizeObserver(([entry]) => {
@@ -352,6 +383,7 @@ export class Plan3dViewport {
     if (window.IntersectionObserver) {
       this.intersection = new window.IntersectionObserver(([entry]) => {
         this.visible = entry?.isIntersecting === true;
+        this.initialBudget.visibility(this.visible && !document.hidden);
         if (this.visible) this.output.queue(this);
       });
       this.intersection.observe(canvas);
@@ -362,19 +394,29 @@ export class Plan3dViewport {
   get blocked(): boolean { return this.output.unavailable || this.displayLost || !!this.context.isContextLost?.(); }
   get keepsFullPixels(): boolean { return this.fullCopy && !this.displayLost && !this.context.isContextLost?.(); }
 
-  gpuLost(): void { this.recoveryPending = true; this.onOutput?.('webgl-lost'); }
+  gpuLost(): void {
+    this.initialBudget.finish();
+    this.recoveryPending = true;
+    this.onOutput?.('webgl-lost');
+  }
 
   gpuRestored(): void {
     this.painted = undefined;
     this.onOutput?.('webgl-restored');
+    this.initialBudget.begin(this.visible && !this.canvas.ownerDocument.hidden);
     this.resume();
   }
 
-  visibilityChanged(): void { this.displayBudget.visibility(!this.canvas.ownerDocument.hidden); }
+  visibilityChanged(): void {
+    const visible = !this.canvas.ownerDocument.hidden;
+    this.displayBudget.visibility(visible);
+    this.initialBudget.visibility(visible && this.visible);
+  }
 
   private readonly canvasLost = () => {
     if (this.displayLost || this.disposed) return;
     this.displayLost = this.recoveryPending = true;
+    this.initialBudget.finish();
     this.fullCopy = false;
     this.painted = undefined;
     // Unlike WebGL, cancelling the Canvas2D event prevents its restoration.
@@ -386,12 +428,15 @@ export class Plan3dViewport {
     if (!this.displayLost || this.disposed) return;
     this.displayLost = false;
     this.onOutput?.('canvas-restored');
+    this.initialBudget.begin(this.visible && !this.canvas.ownerDocument.hidden);
     this.resume();
   };
 
   present(frame: Plan3dFrame, immediate = false): void {
     if (this.disposed || this.frame === frame) return;
     this.frame = frame;
+    if (!this.initialComplete && !this.recoveryPending)
+      this.initialBudget.begin(this.visible && !this.canvas.ownerDocument.hidden);
     if (immediate) this.output.paintNow(this);
     else this.output.queue(this);
   }
@@ -425,7 +470,7 @@ export class Plan3dViewport {
     else if (this.drawMs > 36) this.motionScale = .5;
     try {
       const start = window?.performance.now() ?? 0;
-      if (!this.output.draw(frame, this.context, this.pixelSize(this.motionScale))) {
+      if (!this.output.draw(frame, this.context, this.pixelSize(this.motionScale), !this.initialComplete || this.recoveryPending)) {
         if (this.context.isContextLost?.()) this.canvasLost();
         return;
       }
@@ -433,13 +478,15 @@ export class Plan3dViewport {
       this.painted = frame;
       this.fullCopy = frame.complete !== false;
       if (this.fullCopy) {
+        this.initialComplete = true;
+        this.initialBudget.finish();
         this.recoveryPending = false;
         this.output.completePaint();
         this.displayBudget.finish();
       }
       this.onPaint(frame);
-    } catch {
-      this.fail();
+    } catch (error) {
+      this.fail(plan3dFailurePhase(error, this.initialComplete ? 'resource' : 'first-frame'));
     }
   }
 
@@ -481,16 +528,17 @@ export class Plan3dViewport {
     }, 'image/webp', .85)).then(startupWebpFromCanvas);
   }
 
-  fail(): void {
+  fail(phase: Plan3dFailurePhase = 'resource'): void {
     if (this.disposed) return;
     this.dispose();
-    this.failure();
+    this.failure(phase);
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.displayBudget.finish();
+    this.initialBudget.finish();
     this.canvas.removeEventListener('contextlost', this.canvasLost);
     this.canvas.removeEventListener('contextrestored', this.canvasRestored);
     this.resize.disconnect();

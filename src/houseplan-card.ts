@@ -861,8 +861,10 @@ export class HouseplanCard extends LitElement {
       this._convertProjectionView(from, this._effectiveProjection());
     },
     failedLoad: () => this._isoFirstFrame.runtimeFailure(),
-    failedPaint: () => {
-      this._latchIsoFallback(this._renderIsoScene?.key ?? this._isoInvalidKey(), '3d-render');
+    failedPaint: (phase) => {
+      const key = this._renderIsoScene?.key ?? this._isoInvalidKey();
+      this._latchIsoFallback(key, phase);
+      if (this._space) this._spatial.failure = { key, space: this._space, phase };
       this._isoProjectionSnapshot = null;
     },
     retry: (key) => {
@@ -8884,8 +8886,8 @@ export class HouseplanCard extends LitElement {
       void FURNITURE_VOLUME_RUNTIME.ensure(this._furnitureVolumeObserver);
       if (FURNITURE_VOLUME_RUNTIME.state() === 'fallback') return fallback();
     }
-    if (!this._spaceDisplayForRender().showBorders)
-      return fallback();
+    if (!this._spaceDisplayForRender().showBorders
+      || this._spatial.failure?.space === this._space && this._spatial.failure.phase) return fallback();
     let key = this._isoInvalidKey();
     this._clearIsoInvalidFallback(key);
     if (this._isoFallback.has(key)) return fallback();
@@ -15091,10 +15093,13 @@ export class HouseplanCard extends LitElement {
             : this._spatial.recovering ? this._spatial.statusVisible ? this._startupStatus() : nothing
             : this._renderStartupFloor(this._startupPending)}
           ${this._spatial.failure?.space === this._space && this._desiredProjection === 'iso' && !iso && !this._startupPending
-            ? html`<div class="plan-3d-fallback hpf-loading-pill" role="status">
-                <span>${this._t('plan.3d_fallback')}</span>
+            ? html`<div class="plan-3d-fallback hpf-loading-pill" role="status"
+                data-hp-3d-failure=${this._spatial.failure.phase ?? nothing}>
+                <span>${this._t('plan.3d_fallback')}
+                  ${this._spatial.failure.phase ? this._t(`plan.3d_reason_${this._spatial.failure.phase}`) : nothing}</span>
                 <button type="button" class="btn" @click=${this._spatial.retry}>${this._t(
-                  this._spatial.failure.load === 'reload' ? 'view.runtime_reload' : 'continuity.retry')}</button>
+                  this._spatial.failure.load === 'reload' ? 'view.runtime_reload'
+                    : this._spatial.failure.phase ? 'plan.3d_retry' : 'continuity.retry')}</button>
               </div>` : nothing}
           ${this._editorRuntime ? this._renderEditorSecondary() : nothing}
           ${this._ledEditor?.chrome() ?? nothing}

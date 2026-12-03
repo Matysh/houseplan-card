@@ -36,6 +36,8 @@ const DECLARED_SOURCE_SCOPES = new Map([
     'src/houseplan-card.ts', 'demo/helpers/iso-paint-scene.mjs']],
   ['demo/smoke_plan_3d_resume.mjs', ['src/card-plan-3d.ts', 'src/plan-3d-host.ts', 'src/plan-3d-viewport.ts',
     'src/plan-3d-recovery-budget.ts', 'src/plan-3d-discard.ts', 'src/visual-continuity.ts', 'src/styles/plan.styles.ts']],
+  ['demo/smoke_plan_3d_startup_failures.mjs', ['src/card-plan-3d.ts', 'src/plan-3d-host.ts',
+    'src/plan-3d-viewport.ts', 'src/plan-3d-failure.ts', 'src/plan-3d-startup-guard.ts', 'src/plan-3d-recovery-budget.ts']],
   ['demo/smoke_isometric_contract.mjs', ['src/card-plan-3d.ts', 'src/plan-3d-host.ts']],
   ['demo/smoke_startup_floor.mjs', ['src/card-plan-3d.ts', 'src/startup-floor.ts']],
   ['demo/smoke_iso_flat_parity.mjs', ['src/card-plan-3d.ts', 'src/mode-transition-presentation.ts', 'src/iso-projection.ts', 'src/projection-view-camera.ts', 'src/screen-camera.ts']],

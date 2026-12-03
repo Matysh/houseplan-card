@@ -10,6 +10,7 @@ import { Plan3dLightMotion } from './plan-3d-light-motion';
 import { Plan3dCaptionLayer } from './plan-3d-captions';
 import { plan3dLabelPlane } from './plan-3d-label-plane';
 import type { IsoCamera, PlanPoint, ViewRect } from './iso-projection';
+import { plan3dFailurePhase, type Plan3dFailurePhase } from './plan-3d-failure';
 
 export interface Plan3dPresentation {
   world: Plan3dWorldInput;
@@ -227,7 +228,7 @@ export class Plan3dHost {
   }
 
   constructor(readonly canvas: HTMLCanvasElement, readonly view: SVGSVGElement,
-    normalOffset: number, private readonly onFailure: () => void,
+    normalOffset: number, private readonly onFailure: (phase: Plan3dFailurePhase) => void,
     onPaint: (markers: ReadonlySet<string>, outlines: ReadonlySet<string>, complete: boolean, stamp?: string) => void,
     onOutput?: (event: Plan3dOutputEvent) => void) {
     const document = canvas.ownerDocument;
@@ -235,7 +236,7 @@ export class Plan3dHost {
     this.captions = new Plan3dCaptionLayer(document);
     this.world.scene.add(this.captions.group);
     try {
-      this.viewport = new Plan3dViewport(canvas, () => this.fail(), (frame) => {
+      this.viewport = new Plan3dViewport(canvas, phase => this.fail(phase), (frame) => {
         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
           onPaint(this.markerIds, this.outlineMembers, !!frame.complete, frame.stamp);
       }, () => this.draw(), (event) => {
@@ -300,8 +301,8 @@ export class Plan3dHost {
       this.stamp = stamp;
       this.beginReturn();
       this.draw(true);
-    } catch {
-      this.fail();
+    } catch (error) {
+      this.fail(plan3dFailurePhase(error, 'resource'));
     }
   }
 
@@ -406,8 +407,8 @@ export class Plan3dHost {
         if(this.cameraFrameTimes.length>60)this.cameraFrameTimes.shift();
         stage?.setAttribute('data-hp-camera-frame-ms',JSON.stringify(this.cameraFrameTimes));
       }
-    } catch {
-      this.fail();
+    } catch (error) {
+      this.fail(plan3dFailurePhase(error, 'first-frame'));
     }
   }
 
@@ -574,10 +575,10 @@ export class Plan3dHost {
     }
   }
 
-  private fail(): void {
+  private fail(phase: Plan3dFailurePhase = 'resource'): void {
     if (this.disposed) return;
     this.dispose();
-    this.onFailure();
+    this.onFailure(phase);
   }
 
   dispose(): void {

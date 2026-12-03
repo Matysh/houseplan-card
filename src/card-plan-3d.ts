@@ -9,6 +9,8 @@ import { markerHeightGeometry } from './marker-height';
 import type { FrameRect } from './view-frame';
 import { PAINT_BARRIER_MAX_MS, RECOVERY_OVERLAY_DELAY_MS } from './visual-continuity';
 import type { Plan3dOutputEvent } from './plan-3d-viewport';
+import { plan3dFailurePhase, type Plan3dFailurePhase } from './plan-3d-failure';
+import { beginPlan3dStartup } from './plan-3d-startup-guard';
 
 export type Plan3dRuntime = typeof import('./plan-3d-runtime');
 const ISO_RETRY_ASSET = '__HOUSEPLAN_ISO_RETRY_ASSET__';
@@ -48,7 +50,7 @@ interface CardPlan3dPort {
   loading(): void;
   install(installRuntime: () => void): void;
   failedLoad(): void;
-  failedPaint(): void;
+  failedPaint(phase: Plan3dFailurePhase): void;
   retry(key: string): void;
   reload(): void;
 }
@@ -75,7 +77,9 @@ export class CardPlan3d {
   host?: Plan3dHost;
   paintedFloor = '';
   presentation?: Plan3dPresentation;
-  failure?: { key: string; space: string; load?: 'retry' | 'reload' };
+  failure?: { key: string; space: string; load?: 'retry' | 'reload'; phase?: Plan3dFailurePhase };
+  private startupLease?: { finish(): void };
+  private retrySpace?: string;
   devices?: ReadonlyMap<string, IsoOverlayPlacement>;
   vacuumFrame?: Plan3dVacuumFrame;
   startupSource?: () => Plan3dPresentation;
@@ -264,6 +268,7 @@ export class CardPlan3d {
     const failed = this.failure;
     if (!failed || failed.space !== this.port.space()) return;
     if (failed.load === 'reload') { this.port.reload(); return; }
+    if (failed.phase) this.retrySpace = failed.space;
     this.failure = undefined;
     this.port.retry(failed.key);
     if (failed.load === 'retry') void this.ensure();
@@ -297,6 +302,7 @@ export class CardPlan3d {
   }
 
   private disposeHost(): void {
+    this.finishStartup();
     if (this.host) for (const marker of this.port.root().querySelectorAll('[data-hp-3d-native],[data-hp-3d-native-outline]')) {
       marker.removeAttribute('data-hp-3d-native');
       marker.removeAttribute('data-hp-3d-native-outline');
@@ -308,6 +314,11 @@ export class CardPlan3d {
     this.paintedFloor = '';
     this.submitted = undefined;
     this.lastScope = this.lastStructure = this.paintedStamp = undefined;
+  }
+
+  private finishStartup(): void {
+    this.startupLease?.finish();
+    this.startupLease = undefined;
   }
 
   private vacuumCenter(puck: HTMLElement, frame: Plan3dVacuumFrame): PlanPoint | undefined {
@@ -383,8 +394,9 @@ export class CardPlan3d {
       else this.disposeHost();
       return;
     }
-    const fail = () => {
-      this.port.failedPaint();
+    const fail = (phase: Plan3dFailurePhase) => {
+      this.port.report('3d-failed-' + phase, this.generation);
+      this.port.failedPaint(phase);
       this.dispose();
       if (this.port.connected()) this.port.redraw();
     };
@@ -392,13 +404,24 @@ export class CardPlan3d {
       if (this.host?.canvas !== canvas || this.host?.view !== view || this.authority !== authority) {
         this.disposeHost();
         this.authority = authority;
+        const window = canvas.ownerDocument.defaultView;
+        const space = this.port.space();
+        const startup = window && beginPlan3dStartup(window, ENTRY_BUILD_FINGERPRINT, space, this.retrySpace === space);
+        this.retrySpace = undefined;
+        if (startup === 'interrupted') { fail('interrupted-start'); return; }
+        this.startupLease = startup ?? undefined;
         let host: Plan3dHost | undefined;
         let openingEvent: Plan3dOutputEvent | undefined;
         let paintedMarkers: ReadonlySet<string> | undefined;
         host = new runtime.Plan3dHost(canvas, view, this.port.pitch() * .002, fail, (nativeMarkers, outlines, complete, stamp) => {
           if (this.host !== host || this.authority !== this.port.authority()) return;
           const submitted = this.submitted;
-          if (complete && stamp && submitted?.stamp === stamp && stamp === this.stamp()) {
+          const ready = complete && !!stamp && submitted?.stamp === stamp && stamp === this.stamp();
+          if (!ready && !canvas.hasAttribute('data-hp-plan-3d-ready')) return;
+          if (ready && submitted) {
+            this.finishStartup();
+            const booting = !canvas.hasAttribute('data-hp-plan-3d-ready');
+            if (booting) canvas.setAttribute('data-hp-plan-3d-ready', '');
             const frameChanged = this.paintedStamp !== stamp;
             this.paintedFloor = submitted.floor;
             this.lastScope = submitted.scope;
@@ -409,7 +432,7 @@ export class CardPlan3d {
             // Let the waiting floor commit from the copy rather than depend on
             // another render waking it up.
             if (this.port.switchPhase() === 'waiting') this.port.floorPainted();
-            if (reveal || frameChanged && this.port.needsPaintProof()) this.port.redraw();
+            if (booting || reveal || frameChanged && this.port.needsPaintProof()) this.port.redraw();
           }
           if (paintedMarkers === nativeMarkers) return;
           paintedMarkers = nativeMarkers;
@@ -420,9 +443,6 @@ export class CardPlan3d {
           }
           for (const puck of this.port.root().querySelectorAll<HTMLElement>(vacuumSelector))
             puck.toggleAttribute('data-hp-3d-native', !!puck.dataset.mid && nativeMarkers.has(vacuumPickId(puck.dataset.mid)));
-          if (canvas.hasAttribute('data-hp-plan-3d-ready')) return;
-          canvas.setAttribute('data-hp-plan-3d-ready', '');
-          this.port.redraw();
         }, (event) => {
           if (!host) openingEvent = event;
           else if (this.host === host) this.onOutput(event);
@@ -451,8 +471,8 @@ export class CardPlan3d {
       }));
       this.submitted = this.prepareScope();
       this.host.present(presentation, this.port.view(), [...markers, ...this.vacuumMarkers(root, presentation)], outlines, this.submitted?.stamp);
-    } catch {
-      fail();
+    } catch (error) {
+      fail(plan3dFailurePhase(error, 'context'));
     }
   }
 
