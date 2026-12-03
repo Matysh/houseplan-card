@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32525,
+  "revision": 32526,
   "nextTicket": 844,
   "nextFence": 844,
   "tasks": {
@@ -6651,7 +6651,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796319060929,
       "reviewEntry": 3,
-      "patchId": "433fcedb37e8fab78406f19264f4edff702fae29",
+      "patchId": "5f485883e4f65a4909a7d50cc39b758830eb7f77",
       "changedFiles": [
         "custom_components/houseplan/core/marker_height.py",
         "custom_components/houseplan/core/plan_commands.py",
@@ -6691,7 +6691,8 @@
         "src/styles/iso-lab-markers.styles.ts",
         "test/plan-3d-free-camera.test.mjs",
         "tests_backend/test_ha_marker_copy.py",
-        "tests_backend/test_marker_height.py"
+        "tests_backend/test_marker_height.py",
+        "tests_backend/test_validation.py"
       ],
       "notice": {
         "key": "2:review-findings",
@@ -7674,10 +7675,11 @@
     "token": "843:finish:1f389587-18fe-478c-9b6c-94f7590be4e5:finish:1:admit",
     "fence": 843,
     "materialSha": "1d937f1030439bffdd651997c5ba4103a2063dcc",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
+    "phase": "testing",
     "admittedAt": 1796319066392,
-    "expiresAt": 1796319366392
+    "expiresAt": 1796319373765,
+    "patchId": "5f485883e4f65a4909a7d50cc39b758830eb7f77"
   },
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
@@ -7938,6 +7940,10 @@
     },
     "github:47162147589:1:completions:metadata:1024ff1e-1e3e-4e03-89a1-16190c4f4b57:task-notice:1650::": {
       "digest": "3ba18b4171fcb1bd02792557edf4c03881d5416323689ca07fd933a0d2bb0278",
+      "issue": 1650
+    },
+    "finish:1f389587-18fe-478c-9b6c-94f7590be4e5:finish:2:synchronized": {
+      "digest": "3b91be70687e237834f250d452d9e73307b613662fe3b001ea0c0c0b59feada2",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
