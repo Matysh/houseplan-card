@@ -61,9 +61,14 @@ try {
     const getContext = HTMLCanvasElement.prototype.getContext;
     let contexts = 0;
     let gpu;
+    const replaced = [];
     HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
       const context = getContext.call(this, kind, ...options);
-      if (context && kind === "webgl2") { contexts++; gpu ??= context; }
+      if (context && kind === 'webgl2') {
+        if (gpu) replaced.push(gpu.isContextLost());
+        contexts++;
+        gpu = context;
+      }
       return context;
     };
 
@@ -85,6 +90,7 @@ try {
       const painted = new Promise(resolve => { paint = resolve; viewport.present(frame); });
       return { viewport, canvas, frame, painted, failures: () => failures };
     });
+    const contextsBeforePaint = contexts;
     await Promise.all(cards.map(card => card.painted));
     const pixel = (canvas, x, y) => Array.from(canvas.getContext('2d').getImageData(x, y, 1, 1).data);
     const pixels = cards.map(card => pixel(card.canvas, 150, 100));
@@ -675,7 +681,8 @@ try {
         if (!(object instanceof T.Mesh)) return;
         const before = object.onBeforeRender;
         object.onBeforeRender = function (...args) {
-          buffers.push([gpu.getParameter(gpu.STENCIL_BITS), gpu.getParameter(gpu.SAMPLES)]);
+          const gl = args[0].getContext();
+          buffers.push([gl.getParameter(gl.STENCIL_BITS), gl.getParameter(gl.SAMPLES)]);
           before.apply(this, args);
         };
       };
@@ -684,24 +691,25 @@ try {
         plan.presentMarkers([marker], 1);
         plan.labModels.group.traverseVisible(measureBuffers);
         const ordinary = look(false);
-        const lazy = lit.output.markerSurface === undefined;
+        const firstCard = cards[0];
+        const withoutStencil = lit.output.renderer;
         const prioritized = look(true);
         const attachment = buffers.slice(0, 2);
-        const surface = lit.output.markerSurface;
-        const firstCard = cards[0];
+        const withStencil = lit.output.renderer;
+        const retained = { pixel: pixel(firstCard.canvas, 150, 100), hit: firstCard.viewport.pick(.75, .5) };
         firstCard.viewport.present({ scene: plan.scene, camera, prioritizeMarkers: true }, true);
-        const shared = firstCard.viewport.output === lit.output && surface === lit.output.markerSurface;
+        const shared = firstCard.viewport.output.renderer === withStencil;
         const ordinaryAgain = look(false);
-        const retained = surface === lit.output.markerSurface;
         const otherMarker = pixel(firstCard.canvas, 150, 145);
         firstCard.viewport.present({ ...firstCard.frame }, true);
-        const released = lit.output.markerSurface === undefined;
         const otherRestored = pixel(firstCard.canvas, 150, 100);
+        const upgradedWithoutOverlap = withoutStencil !== withStencil && withoutStencil.getContext().isContextLost();
+        const stickyStencil = withStencil === lit.output.renderer && firstCard.viewport.output.renderer === withStencil;
         const physical = { ...input.physical, wallHeight: 95, walls: [[[[30,30],[70,30],[70,60],[30,60]]]] };
         plan.present({ ...options, physical });
         const covered = look(true);
-        return { ordinary, prioritized, covered, ordinaryAgain, attachment, lazy, shared, retained, released,
-          otherMarker, otherRestored };
+        return { ordinary, prioritized, covered, ordinaryAgain, attachment, shared, retained, stickyStencil,
+          upgradedWithoutOverlap, otherMarker, otherRestored };
       } finally { plan.dispose(); }
     })();
     const atlas = (() => {
@@ -775,7 +783,7 @@ try {
     const deadline = performance.now() + 6500;
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
-    return { contexts, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
+    return { contexts, contextsBeforePaint, replaced, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
       invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, modelPriority, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
@@ -785,7 +793,9 @@ try {
     throw error;
   });
   assert.deepEqual(errors, []);
-  assert.equal(evidence.contexts, 1);
+  assert.equal(evidence.contextsBeforePaint, 0, 'mounting viewports does not allocate WebGL');
+  assert.equal(evidence.contexts, 2, 'six cards share one viewport renderer and one stencil upgrade');
+  assert.deepEqual(evidence.replaced, [true], 'the ordinary context is lost before acquiring the stencil context');
   assert.deepEqual(evidence.picking, Array.from({ length: 6 }, (_, i) => [null, 'card-' + i]));
   assert.deepEqual(evidence.pixels, [[255, 0, 0, 255], ...Array.from({ length: 5 }, () => [0, 255, 0, 255])]);
   assert.deepEqual(evidence.held, evidence.pixels);
@@ -860,13 +870,15 @@ try {
     upperOnly: true, sameWhenReordered: true, physicalHeightWins: true, hits: ['upper', 'upper', 'lower'],
   },
     'coincident devices show and pick exactly one cap with its own glyph, never a blend of both');
-  const { ordinary, prioritized, covered, ordinaryAgain, attachment, lazy, shared, retained, released,
-    otherMarker, otherRestored } = evidence.modelPriority;
+  const { ordinary, prioritized, covered, ordinaryAgain, attachment, shared, retained, stickyStencil,
+    upgradedWithoutOverlap, otherMarker, otherRestored } = evidence.modelPriority;
   assert.equal(attachment[0][0], 0, 'ordinary native 3D leaves the shared drawing buffer without stencil');
   assert.ok(attachment[1][0] > 0 && attachment[1][1] === attachment[0][1],
     'GLB and markers get stencil with the same sample count: ' + JSON.stringify(attachment));
-  assert.ok(lazy && shared && retained && released, 'one lazy stencil surface serves all marker frames in a document');
-  assert.deepEqual(ordinaryAgain, ordinary, 'ordinary frames stay intact while another card uses stencil');
+  assert.ok(shared && stickyStencil && upgradedWithoutOverlap, 'cards reuse the upgraded stencil renderer in all modes');
+  assert.deepEqual(retained, { pixel: evidence.pixels[0], hit: 'card-0' },
+    'a card keeps its presented pixels and GPU picking during the upgrade');
+  assert.deepEqual(ordinaryAgain, ordinary, 'the ordinary draw clears the previous frame stencil');
   assert.deepEqual(otherMarker, prioritized.center, 'the second card reuses the same marker mask behavior');
   assert.deepEqual(otherRestored, evidence.pixels[0], 'the second card can go back to an ordinary frame');
   assert.ok(ordinary.center[0] > ordinary.center[1] + 80 && prioritized.center.every(channel => channel === 255)
