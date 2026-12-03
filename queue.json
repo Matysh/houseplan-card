@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32658,
+  "revision": 32659,
   "nextTicket": 848,
   "nextFence": 847,
   "tasks": {
@@ -6725,6 +6725,13 @@
         "status": "passed",
         "finishedAt": "2026-12-03T18:07:34.354Z",
         "failures": []
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1653:1:cd1a249da52b3ada17c5d2a51fbf550507960b13:7289e83c8e63b75ac6a56d250c829484115c70bd",
+      "reviewMaterial": {
+        "materialSha": "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09",
+        "expectedBase": "7289e83c8e63b75ac6a56d250c829484115c70bd",
+        "patchId": "cd1a249da52b3ada17c5d2a51fbf550507960b13"
       }
     },
     "1654": {
@@ -7691,6 +7698,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1653:review:1653:1:cd1a249da52b3ada17c5d2a51fbf550507960b13:7289e83c8e63b75ac6a56d250c829484115c70bd": {
+      "issue": 1653,
+      "kind": "code",
+      "requestId": "review:1653:1:cd1a249da52b3ada17c5d2a51fbf550507960b13:7289e83c8e63b75ac6a56d250c829484115c70bd",
+      "materialSha": "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09",
+      "expectedBase": "7289e83c8e63b75ac6a56d250c829484115c70bd",
+      "patchId": "cd1a249da52b3ada17c5d2a51fbf550507960b13",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-03T18:08:48.385Z"
+      }
     }
   },
   "waiting": [
@@ -7706,7 +7726,8 @@
     "phase": "review",
     "admittedAt": 1796321141660,
     "expiresAt": 1796324859688,
-    "patchId": "cd1a249da52b3ada17c5d2a51fbf550507960b13"
+    "patchId": "cd1a249da52b3ada17c5d2a51fbf550507960b13",
+    "reviewRequest": "review:1653:1:cd1a249da52b3ada17c5d2a51fbf550507960b13:7289e83c8e63b75ac6a56d250c829484115c70bd"
   },
   "events": {
     "finish:0a257082-204f-4aa9-bed4-d1ea1064789f:finish:2:synchronized": {
@@ -7739,6 +7760,10 @@
     },
     "finish:0a257082-204f-4aa9-bed4-d1ea1064789f:finish:3:s6-label": {
       "digest": "a44665c1c370e09e55d77db91657a70124346a3bf1b266162b777158763aa398",
+      "issue": 1653
+    },
+    "github:47170242801:1:tick:0:review-requested": {
+      "digest": "dc031c2f6a892e509da0c3b541891dd141134803243a86f7df2258fc973bd56e",
       "issue": 1653
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
