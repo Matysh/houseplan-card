@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MeshBasicMaterial } from 'three';
 import { modelBudget, readModelAssets, ensureModelViews, modelViewsReady, loadedModelAssets, modelStatus,
-  clearModelViews, ownModelAsset } from '../test-build/model-assets.js';
+  clearModelViews, modelViewFailures, ownModelAsset } from '../test-build/model-assets.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 
@@ -123,11 +123,80 @@ test('#1644 a stalled asset catalog finishes the current model frame and discard
   t.mock.timers.tick(8_000);
   await new Promise(setImmediate);
   assert.equal(modelViewsReady(host, shapes), true);
-  assert.equal(modelStatus(host, 'm'), 'missing');
+  assert.equal(modelStatus(host, 'm'), 'timeout');
   resolveCatalog({ assets: [row] });
   await new Promise(setImmediate);
   assert.equal(updates, 1);
   assert.equal(signedRequests, 0);
+});
+
+test('#1658 a successful HTTP response can time out while reading the GLB', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { row, bytes } = modelGlbFixture();
+  const shapes = [{ id: 'm', asset_id: row.asset_id, name: 'Stalled model.glb' }];
+  const open = Promise.withResolvers();
+  const ready = Promise.withResolvers();
+  const documentBefore = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const locationBefore = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { baseURI: 'http://lab/' } });
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'http://lab' } });
+  t.after(() => {
+    if (documentBefore) Object.defineProperty(globalThis, 'document', documentBefore); else delete globalThis.document;
+    if (locationBefore) Object.defineProperty(globalThis, 'location', locationBefore); else delete globalThis.location;
+  });
+  t.mock.method(globalThis, 'fetch', async (_url, { signal }) => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(Uint8Array.from(bytes.subarray(0, 4)));
+        signal.addEventListener('abort', () => controller.error(signal.reason), { once: true });
+      },
+    });
+    const response = new Response(body, { status: 200 });
+    open.resolve();
+    return response;
+  });
+  const host = { planHost: { authorityKey: 'stall',
+    environment: { ready: true, permissions: { read: true } },
+    content: {
+      resolveAssets: async () => ({ assets: [row] }),
+      resolve: async () => ({ [row.url]: row.url }),
+    },
+  }, requestUpdate: ready.resolve };
+  t.after(() => clearModelViews(host));
+  ensureModelViews(host, shapes, 'lower');
+  await open.promise;
+  assert.equal(modelViewsReady(host, shapes, 'lower'), false);
+  assert.deepEqual([...modelViewFailures(host, shapes, 'lower', true)], []);
+  t.mock.timers.tick(8_000);
+  await ready.promise;
+  assert.equal(modelViewsReady(host, shapes, 'lower'), true);
+  assert.deepEqual([...modelViewFailures(host, shapes, 'lower', true)], [['timeout', ['Stalled model.glb']]]);
+  assert.deepEqual([...modelViewFailures(host, shapes, 'upper', false)], []);
+});
+
+test('#1658 unexpected catalog errors use a neutral reason and retry on floor entry', async t => {
+  const shape = { id: 'm', asset_id: 'a'.repeat(64), name: 'Unresolved model.glb' };
+  let fail = true;
+  let updated = Promise.withResolvers();
+  const host = { planHost: { authorityKey: 'catalog',
+    environment: { ready: true, permissions: { read: true } },
+    content: { resolveAssets: async () => {
+      if (fail) throw Error('unexpected catalog error');
+      return { assets: [] };
+    } },
+  }, requestUpdate: () => updated.resolve() };
+  t.after(() => clearModelViews(host));
+  ensureModelViews(host, [shape], 'lower');
+  await updated.promise;
+  assert.deepEqual([...modelViewFailures(host, [shape], 'lower', false)],
+    [['prepare-error', ['Unresolved model.glb']]]);
+  fail = false;
+  updated = Promise.withResolvers();
+  ensureModelViews(host, [shape], 'upper');
+  await updated.promise;
+  assert.deepEqual([...modelViewFailures(host, [shape], 'lower', false)], []);
+  assert.deepEqual([...modelViewFailures(host, [shape], 'upper', false)],
+    [['missing', ['Unresolved model.glb']]]);
 });
 
 test('#1627 actual GLB decode merges compatible triangle lists and leaves BLEND draw packets sortable', async () => {

@@ -150,6 +150,21 @@ const chromeCoreStyles = unsafeCSS(css`
       pointer-events: none;
       z-index: 60;
     }
+    .model-view-notice-anchor { position: relative; z-index: 6; block-size: 0; flex: none; }
+    .model-view-notice {
+      position: absolute;
+      inset-block-start: 8px;
+      inset-inline-end: 8px;
+      max-inline-size: min(340px, calc(100% - 16px));
+      max-block-size: min(236px, 40dvh);
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding-block: 0;
+      border-color: var(--warning-color, #e0a127);
+    }
+    .model-view-notice summary { min-block-size: 44px; align-content: center; cursor: pointer; }
+    .model-view-notice ul { padding-inline-start: 20px; margin-block: 0 8px; }
+    .model-view-notice li > ul { margin-block: 2px 6px; }
     .view-runtime-notice {
       position: absolute;
       inset-inline: 8px;

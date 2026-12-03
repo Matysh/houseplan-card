@@ -374,7 +374,7 @@ export function renderLabModels(runtime: any) {
         ${input(active.inputs, 'height', dialog.height_cm, FURNITURE_HEIGHT_BOUNDS, 'heightHelp')}
         ${input(active.inputs, 'elevation', dialog.elevation_cm, FURNITURE_ELEVATION_BOUNDS, 'elevationHelp')}
         ${modelStatus(host, dialog.id) === 'over-budget' ? html`<p class="rhint">${label('budget')}</p>` : nothing}
-        ${['missing', 'decode-error'].includes(modelStatus(host, dialog.id) ?? '') ?
+        ${['missing', 'decode-error', 'timeout', 'prepare-error'].includes(modelStatus(host, dialog.id) ?? '') ?
           html`<p class="rhint">${label('missing')}</p>${uploadControl(true)}` : nothing}
         ${error}
       </div><div class="row" slot="footer"><button class="btn ghost" @click=${closeProperties}>${label('cancel')}</button>

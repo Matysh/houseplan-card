@@ -6,13 +6,25 @@ import type { PlanHost } from './plan-host';
 const MIME = 'model/gltf-binary';
 const MODEL_WAIT_MS = 8_000;
 
+type AssetFailure = 'missing' | 'timeout' | 'decode-error' | 'prepare-error';
+type ModelStatus = 'pending' | 'visible' | 'over-budget' | AssetFailure;
+export type ModelFailure = Exclude<ModelStatus, 'pending' | 'visible'> | 'preview-error';
+
+class ModelLoadError extends Error {
+  constructor(readonly reason: AssetFailure) { super(reason); }
+}
+
+function failureReason(error: unknown): AssetFailure {
+  return error instanceof ModelLoadError ? error.reason : 'prepare-error';
+}
+
 async function modelDeadline<T>(load: (signal: AbortSignal) => Promise<T>, delay = MODEL_WAIT_MS): Promise<T> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout>;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
+      reject(new ModelLoadError('timeout'));
       controller.abort();
-      reject(Error('model_asset_timeout'));
     }, delay);
   });
   try { return await Promise.race([timeout, load(controller.signal)]); }
@@ -46,8 +58,6 @@ export interface ModelAssetHost {
   readonly planHost: PlanHost;
   requestUpdate(): unknown;
 }
-
-type ModelStatus = 'pending' | 'visible' | 'missing' | 'over-budget' | 'decode-error';
 
 interface FloorModels {
   authority: PlanHost['authorityKey'];
@@ -205,16 +215,37 @@ export function modelTopView(host: ModelAssetHost, id: string): string | undefin
 export function loadedModelAssets(host: ModelAssetHost): ReadonlyMap<string, LoadedModelAsset> {
   return floor(host).loaded;
 }
-export function modelViewsReady(host: ModelAssetHost, shapes: readonly DecorModel3d[]): boolean {
+export function modelViewsReady(host: ModelAssetHost, shapes: readonly DecorModel3d[], spaceId = ''): boolean {
   const current = floor(host);
-  return !shapes.length || (current.key === modelKey(shapes) && current.ready);
+  return !shapes.length || (current.key === modelKey(shapes, spaceId) && current.ready);
+}
+
+export function modelViewFailures(
+  host: ModelAssetHost, shapes: readonly DecorModel3d[], spaceId: string, preview: boolean,
+): Map<ModelFailure, string[]> {
+  const state = floor(host);
+  const failures = new Map<ModelFailure, string[]>();
+  if (state.key !== modelKey(shapes, spaceId) || !state.ready) return failures;
+  for (const shape of shapes) {
+    const status = state.statuses.get(shape.id);
+    if (!status || status === 'pending') continue;
+    const failure = status === 'visible'
+      ? preview && !state.loaded.get(shape.asset_id)?.topView ? 'preview-error' : null
+      : status;
+    if (!failure) continue;
+    const name = shape.name || state.resolve.get(shape.asset_id)?.name || shape.asset_id;
+    const names = failures.get(failure);
+    if (names) names.push(name);
+    else failures.set(failure, [name]);
+  }
+  return failures;
 }
 export function visibleModelShapes(host: ModelAssetHost, shapes: readonly DecorModel3d[]): DecorModel3d[] {
   return shapes.filter(shape => floor(host).statuses.get(shape.id) === 'visible');
 }
 
-const modelKey = (shapes: readonly DecorModel3d[]): string => JSON.stringify(
-  shapes.map(({ id, asset_id }) => [id, asset_id]),
+const modelKey = (shapes: readonly DecorModel3d[], spaceId: string): string => JSON.stringify(
+  [spaceId, shapes.map(({ id, asset_id }) => [id, asset_id])],
 );
 
 export function rememberModelAsset(host: ModelAssetHost, row: ModelAssetRow): void {
@@ -226,11 +257,14 @@ export function rememberModelAsset(host: ModelAssetHost, row: ModelAssetRow): vo
 async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<ArrayBuffer> {
   const content = await host.planHost.content.resolve([row.url]);
   const source = content[row.url];
-  if (!source) throw Error('model_asset_unavailable');
+  if (!source) throw new ModelLoadError('missing');
   const url = new URL(source, document.baseURI);
-  if (url.protocol !== 'blob:' && url.origin !== location.origin) throw Error('model_asset_unavailable');
-  const response = await fetch(url, { credentials: 'same-origin', redirect: 'error', signal });
-  if (!response.ok || !response.body) throw Error('model_asset_unavailable');
+  if (url.protocol !== 'blob:' && url.origin !== location.origin) throw new ModelLoadError('missing');
+  const response = await fetch(url, { credentials: 'same-origin', redirect: 'error', signal }).catch(() => {
+    throw new ModelLoadError('missing');
+  });
+  if (!response.ok) throw new ModelLoadError('missing');
+  if (!response.body) throw new ModelLoadError('decode-error');
   // Do not let an obsolete endpoint guess a different content type or load
   // more data than the catalog says is stored for this exact hash.
   const reader = response.body.getReader();
@@ -242,15 +276,17 @@ async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: Abor
       if (done) break;
       if (offset + value.byteLength > bytes.byteLength) {
         await reader.cancel();
-        throw Error('model_asset_unavailable');
+        throw new ModelLoadError('decode-error');
       }
       bytes.set(value, offset);
       offset += value.byteLength;
     }
+  } catch {
+    throw new ModelLoadError('decode-error');
   } finally {
     reader.releaseLock();
   }
-  if (offset !== row.bytes) throw Error('model_asset_unavailable');
+  if (offset !== row.bytes) throw new ModelLoadError('decode-error');
   return bytes.buffer;
 }
 
@@ -264,7 +300,9 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promis
     const bytes = await fetchAsset(host, row, signal);
     const { decodeModelAsset } = await import('./lab-models');
     if (signal.aborted || !ownsFloor(host, state)) throw Error('context-changed');
-    const asset = await decodeModelAsset(row, bytes);
+    const asset = await decodeModelAsset(row, bytes).catch(() => {
+      throw new ModelLoadError('decode-error');
+    });
     if (signal.aborted || !ownsFloor(host, state)) {
       disposeModelAsset(asset);
       throw Error('context-changed');
@@ -320,9 +358,9 @@ export function modelBudget(
   return statuses;
 }
 
-export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorModel3d[]): void {
+export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorModel3d[], spaceId = ''): void {
   if (!host.planHost.environment.ready || !host.planHost.environment.permissions.read) return;
-  const state = floor(host), key = modelKey(shapes);
+  const state = floor(host), key = modelKey(shapes, spaceId);
   if (key === state.key) return;
   state.key = key;
   state.statuses = new Map(shapes.map(shape => [shape.id, 'pending']));
@@ -356,44 +394,49 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
   const deadline = Date.now() + MODEL_WAIT_MS;
   const duringLoad = <T>(load: () => Promise<T>): Promise<T> => {
     const remaining = deadline - Date.now();
-    return remaining > 0 ? modelDeadline(load, remaining) : Promise.reject(Error('model_asset_timeout'));
+    return remaining > 0 ? modelDeadline(load, remaining) : Promise.reject(new ModelLoadError('timeout'));
   };
   void (async () => {
     const owners: (() => void)[] = [];
     try {
+      const catalogFailures = new Map<string, AssetFailure>();
       const ids = [...new Set(shapes.map(shape => shape.asset_id))].filter(id => !state.resolve.has(id));
       for (let begin = 0; begin < ids.length; begin += DECOR_ASSET_RESOLVE_BATCH) {
         const slice = ids.slice(begin, begin + DECOR_ASSET_RESOLVE_BATCH);
-        const rows = readModelAssets(await duringLoad(() => host.planHost.content.resolveAssets(slice)));
-        if (!live()) return;
-        for (const row of rows) state.resolve.set(row.asset_id, row);
+        try {
+          const rows = readModelAssets(await duringLoad(() => host.planHost.content.resolveAssets(slice)));
+          if (!live()) return;
+          for (const row of rows) state.resolve.set(row.asset_id, row);
+        } catch (error) {
+          if (!live()) return;
+          for (const id of slice) catalogFailures.set(id, failureReason(error));
+        }
       }
       const decisions = modelBudget(shapes, state.resolve);
-      const pending = new Map<string, LoadedModelAsset | null>();
+      const failures = new Map<string, AssetFailure>();
+      const complete = new Map<string, LoadedModelAsset>();
       for (const shape of shapes) {
-        if (decisions.get(shape.id) !== 'pending') continue;
-        if (!pending.has(shape.asset_id)) {
+        const { id, asset_id: assetId } = shape;
+        const catalogFailure = catalogFailures.get(assetId);
+        if (catalogFailure) decisions.set(id, catalogFailure);
+        if (decisions.get(id) !== 'pending') continue;
+        if (!complete.has(assetId) && !failures.has(assetId)) {
           try {
-            const asset = await duringLoad(() => loadModelAsset(host, state.resolve.get(shape.asset_id)!));
+            const cached = state.loaded.get(assetId) ?? state.cached.get(assetId)?.asset;
+            const asset = cached ?? await duringLoad(() => loadModelAsset(host, state.resolve.get(assetId)!));
             if (!live()) return;
             owners.push(ownModelAsset(asset));
-            pending.set(shape.asset_id, asset);
-          } catch {
-            pending.set(shape.asset_id, null);
+            complete.set(assetId, asset);
+          } catch (error) {
+            if (!live()) return;
+            failures.set(assetId, failureReason(error));
           }
         }
-        decisions.set(shape.id, pending.get(shape.asset_id) ? 'visible' : 'decode-error');
+        decisions.set(id, failures.get(assetId) ?? 'visible');
       }
       if (!live()) return;
       state.statuses = decisions;
-      const complete = new Map<string, LoadedModelAsset>();
-      for (const [id, asset] of pending) if (asset) complete.set(id, asset);
       retainFloorAssets(state, complete);
-    } catch {
-      if (live()) {
-        state.statuses = new Map(shapes.map(shape => [shape.id, 'missing']));
-        retainFloorAssets(state, new Map());
-      }
     } finally {
       for (const release of owners) release();
       if (live()) {

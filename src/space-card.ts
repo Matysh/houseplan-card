@@ -980,7 +980,7 @@ class HouseplanSpaceCard extends LitElement {
     const deviceSnapshot = this._renderDeviceSnapshot;
     const decor: readonly DecorShape[] = cfg.spaces.find(space => space.id === spaceId)?.decor ?? [];
     const models = decor.filter(shape => shape.kind === 'model3d');
-    ensureModelViews(this._modelHost, models);
+    ensureModelViews(this._modelHost, models, spaceId);
     const stage = renderSpaceStatic({
       contactFrame: (frame) => { this._deviceContactFrame = frame; },
       contactPosition: (id,point)=>this._deviceContacts?.position(id,point)??point,

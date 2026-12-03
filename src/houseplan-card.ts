@@ -1,6 +1,6 @@
 import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
 import { architecturalFloorTone } from './iso-architectural-tone';
-import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewsReady,
+import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady,
   visibleModelShapes } from './model-assets';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
@@ -383,7 +383,7 @@ import {
   resolveHaBindingStatus,
   type HaBindingStatus, type HaRegistrySnapshot,
 } from './ha-binding-status';
-import type { DecorShape, DecorStyle } from './editors/decor/types';
+import type { DecorModel3d, DecorShape, DecorStyle } from './editors/decor/types';
 import { StairViewRuntime, type StairViewHostPort } from './stairs-view';
 import { cleanFloorForRoom, type CleanFloorResult } from './clean-floor';
 import {
@@ -2256,7 +2256,7 @@ export class HouseplanCard extends LitElement {
     // Restoring the camera also selects and starts preparation for this floor.
     this._restoreZoom(carousel);
     ensureModelViews(this, this._spaceDisplayForRender().hideDecor ? []
-      : this._decorList.filter(item => item.kind === 'model3d'));
+      : this._decorList.filter(item => item.kind === 'model3d'), this._space);
     if (this._mode === 'view' && !this._floorHasPresentedFrame()) {
       this._slide = '';
       clearTimeout(this._slideTimer);
@@ -2320,7 +2320,7 @@ export class HouseplanCard extends LitElement {
 
   private _floorModelsReady(): boolean {
     return this._spaceDisplayForRender().hideDecor
-      || modelViewsReady(this, this._decorList.filter(item => item.kind === 'model3d'));
+      || modelViewsReady(this, this._decorList.filter(item => item.kind === 'model3d'), this._space);
   }
 
   private _startFloorSwitch(node: HTMLElement | null, opacity: number): void {
@@ -14220,6 +14220,22 @@ export class HouseplanCard extends LitElement {
     return `calc(100dvh - ${this._hdrH}px)`;
   }
 
+  private _renderModelViewWarning(models: readonly DecorModel3d[], spaceId: string, preview: boolean) {
+    if (this._mode !== 'view' || !models.length) return nothing;
+    const failures = modelViewFailures(this, models, spaceId, preview);
+    if (!failures.size) return nothing;
+    const count = [...failures.values()].reduce((total, names) => total + names.length, 0);
+    return keyed(spaceId, html`<div class="model-view-notice-anchor">
+      <details class="hpf-notice model-view-notice" data-hp="model-view-notice">
+        <summary><span role="status">${this._t('plan.model_omitted', { count })}</span></summary>
+        <ul>${[...failures].map(([reason, names]) => html`<li data-model-failure=${reason}>
+          <strong>${this._t(`plan.model_failure_${reason}`)}</strong>
+          <ul>${names.map(name => html`<li>${name}</li>`)}</ul>
+        </li>`)}</ul>
+      </details>
+    </div>`);
+  }
+
   private _renderPendingFloor(): TemplateResult {
     const failed = !!this._floorPreparation?.failed;
     this._floorPassive = !failed;
@@ -14450,7 +14466,7 @@ export class HouseplanCard extends LitElement {
     const ledDevs = leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
     const disp = this._spaceDisplayForRender();
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
-    ensureModelViews(this, models);
+    ensureModelViews(this, models, space.id);
     if (iso && this._loadOk && !this._floorSwitch && !this._modeTransitionBusy) {
       // A reduced-motion return has no fade to hide the destination until its
       // native copy exists. The same mask also covers a cold floor with models.
@@ -15171,13 +15187,13 @@ export class HouseplanCard extends LitElement {
           ${this.planHost.capabilities.summary ? this._summary?.renderPanel() : nothing}
           ${this._renderKioskNavigation()}
         </div>`;
-    return this._renderPreparedFloorFrame(stage, diagnostics);
+    return this._renderPreparedFloorFrame(stage, diagnostics, this._renderModelViewWarning(models, space.id, !iso));
   }
 
   private _renderPreparedFloorFrame(stage: TemplateResult | typeof noChange,
     diagnostics = this._renderLife.diagnostics(
       this._planHass, this._markers, (binding) => this._bindingStatus(binding), this._haRegistry,
-    )): TemplateResult {
+    ), modelWarning: ReturnType<HouseplanCard['_renderModelViewWarning']> = nothing): TemplateResult {
     const pending = !!this._floorPreparation?.pending || this._floorPassive || this._startupPending
       || this._floorSwitch?.phase === 'waiting' || this._floorSwitch?.phase === 'leaving';
     const failed = !!this._floorPreparation?.failed;
@@ -15207,6 +15223,7 @@ export class HouseplanCard extends LitElement {
         @contextmenu=${this._touchGestureGuard}
         @click=${this._touchGestureGuard}>
         ${this._renderPlanHeader()}
+        ${pending || failed ? nothing : modelWarning}
         ${stage}
 
         ${this._headerActionsMenu?.render() ?? nothing}

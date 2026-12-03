@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1658,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "Explains GLB models silently skipped in 2D or 3D in the released version.",
+  "summary": {
+    "ru": "Одно предупреждение на этаж с названиями пропущенных GLB-моделей и причинами.",
+    "en": "One warning per floor shows which GLB models were skipped and why."
+  }
+}
