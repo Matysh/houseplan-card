@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32949,
+  "revision": 32950,
   "nextTicket": 854,
   "nextFence": 854,
   "tasks": {
@@ -6804,9 +6804,10 @@
       "status": "S6-in-progress",
       "readyAt": 1796329550848,
       "reviewEntry": 2,
-      "patchId": "c160a94fa988f730348229f9afa83ef60f79a9cf",
+      "patchId": "bdf5a56ac54fbcb74f22606f8fb777a8091982d5",
       "changedFiles": [
         "demo/smoke_isometric_contract.mjs",
+        "demo/smoke_plan_3d_furniture_ink.mjs",
         "demo/smoke_plan_3d_gpu.mjs",
         "demo/smoke_plan_3d_startup_failures.mjs",
         "docs/CHANGELOG.md",
@@ -6814,6 +6815,7 @@
         "docs/release-ledger/v2.0.1/1663.json",
         "process-next/lib/source-dependencies.mjs",
         "src/card-plan-3d.ts",
+        "src/furniture-volume-runtime.ts",
         "src/houseplan-card.ts",
         "src/i18n/de.json",
         "src/i18n/en.json",
@@ -7670,10 +7672,11 @@
     "token": "853:finish:c0ba6b61-6035-4848-85ad-f280fce004ca:finish:1:admit",
     "fence": 853,
     "materialSha": "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+    "phase": "testing",
     "admittedAt": 1796329556373,
-    "expiresAt": 1796329856373
+    "expiresAt": 1796329863200,
+    "patchId": "bdf5a56ac54fbcb74f22606f8fb777a8091982d5"
   },
   "events": {
     "finish:6cc6c78f-ebfb-4290-be4f-86d53d503820:finish:2:synchronized": {
@@ -7726,6 +7729,10 @@
     },
     "github:47191092475:1:completions:metadata:55b935b0-7d10-4e40-81f5-e44e7d7f2d9d:task-notice:1663::": {
       "digest": "9a6c5405880980983746b4fdfb88d689a28019c4ec9cbd4d44e558a4136b3d8b",
+      "issue": 1663
+    },
+    "finish:c0ba6b61-6035-4848-85ad-f280fce004ca:finish:2:synchronized": {
+      "digest": "dbeed919e5c01528243b677112acf580762960b08f8e5b213ca104fcda1ddf8d",
       "issue": 1663
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
