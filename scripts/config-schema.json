@@ -1420,6 +1420,12 @@
       "opaque": "<function _finite>",
       "required": true
     },
+    "config.spaces[].partitions[].height_cm": {
+      "max": 600,
+      "min": 1,
+      "opaque": "<function _strict_number>",
+      "required": false
+    },
     "config.spaces[].partitions[].id": {
       "maxLength": 64,
       "minLength": 1,
@@ -2139,6 +2145,12 @@
       "min": 0,
       "opaque": "<function _finite>",
       "required": true
+    },
+    "config.spaces[].wall_segments[].height_cm": {
+      "max": 600,
+      "min": 1,
+      "opaque": "<function _strict_number>",
+      "required": false
     },
     "config.spaces[].wall_segments[].id": {
       "maxLength": 64,
