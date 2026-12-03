@@ -44,6 +44,7 @@ from .const import (
 from .contact_basis import validate_contact_bases
 from .core.command_ports import PairCommitFailure
 from .core.command_state import layout_metadata as _layout_metadata
+from .core.marker_height import validate_marker_height_changes
 from .core.plans import (
     TMP_PREFIX,
     QuotaError,
@@ -543,6 +544,7 @@ async def ws_marker_copy(hass: HomeAssistant, connection, msg: dict[str, Any]) -
                     msg["position"], own_entities,
                 )
                 candidate = CONFIG_SCHEMA(candidate)
+                validate_marker_height_changes(candidate, previous)
                 positions = LAYOUT_SCHEMA(positions)
                 if len(json.dumps(candidate, separators=(",", ":"))) > MAX_CONFIG_BYTES:
                     raise vol.Invalid("Configuration is too large")

@@ -3129,7 +3129,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private async _captureStartupSvg(stage: HTMLElement, source: () => TemplateResult[], view: FrameRect, signal: AbortSignal,
-    portable?: (nodes: StartupVector[]) => void, stretch = false): Promise<Blob | null> {
+    portable?: (nodes: StartupVector[]) => void, floorTexture = false): Promise<Blob | null> {
     const container = this.ownerDocument.createElement('div'), shell = this.ownerDocument.createElement('div');
     // Resolve the same styles on a connected tree without publishing a second
     // .stage to card observers, native selectors, or the accessibility tree.
@@ -3155,7 +3155,7 @@ export class HouseplanCard extends LitElement {
     scene.classList.add('plan-svg');
     scene.setAttribute('width', String(rect.width)); scene.setAttribute('height', String(rect.height));
     scene.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
-    scene.setAttribute('preserveAspectRatio', stretch ? 'none' : original.getAttribute('preserveAspectRatio') || 'xMidYMid meet');
+    scene.setAttribute('preserveAspectRatio', floorTexture ? 'none' : original.getAttribute('preserveAspectRatio') || 'xMidYMid meet');
     if (stage.hasAttribute('data-hp-iso-floor-markers')) shell.setAttribute('data-hp-iso-floor-markers','true');
     wrap.append(scene); shell.append(wrap); isolated.append(shell); this.renderRoot.appendChild(container);
     try {
@@ -3170,7 +3170,12 @@ export class HouseplanCard extends LitElement {
         const target = new URL(url, this.ownerDocument.baseURI);
         const owned = target.origin === location.origin && target.pathname.startsWith('/api/houseplan/content/');
         if (!owned && target.protocol !== 'blob:' && target.protocol !== 'data:') return null;
-        const resource = await fetch(target, owned ? { signal: abort, mode: 'same-origin', cache: 'only-if-cached' } : { signal: abort });
+        // A live 3D floor is the first consumer of an image: unlike a startup
+        // snapshot it cannot assume that the browser has already cached it.
+        // A cache miss previously rejected the entire texture, including the
+        // unrelated downstairs symbol. Only owned same-origin assets may load.
+        const resource = await fetch(target, owned ? { signal: abort, mode: 'same-origin',
+          cache: floorTexture ? 'force-cache' : 'only-if-cached' } : { signal: abort });
         return resource.ok ? resource.blob() : null;
       }, signal, portable);
     } finally { container.remove(); }
@@ -3422,6 +3427,13 @@ export class HouseplanCard extends LitElement {
   }); private _deviceHitScrollUnsub?: () => void;
   private _pointers = new Map<number, { x: number; y: number }>();
   private _panStart: { sx: number; sy: number; vx: number; vy: number } | null = null;
+  private _freeDrag: {x:number;y:number;button:number}|null=null;
+  private _freePinch: {x:number;y:number;dist:number;initial:number;zooming:boolean}|null=null;
+  private _freeContextUntil=0;
+  private _spatialPinchFrame = 0;
+  private get _navigation3d() {
+    return this._mode === 'view' && this._effectiveProjection() === 'iso' ? this._plan3dHost : undefined;
+  }
   /**
    * What the current one-finger drag turned out to be, decided ONCE on the
    * first real movement and held until the finger lifts (see
@@ -3803,6 +3815,7 @@ export class HouseplanCard extends LitElement {
         this._cameraTransition.active || this._pointers.size > 0 || !!this._pinchStart || !!this._panStart);
   }
   private get _zoomBadge(): { percent: number; hidden: boolean } {
+    if(this._plan3dHost?.freeCamera)return {percent:100,hidden:true};
     // The fixed raster box is an implementation detail; show the physical
     // camera of the presented stage, including the retained frame(to).
     const visual = this._modeTransitionVisual;
@@ -4089,6 +4102,8 @@ export class HouseplanCard extends LitElement {
     if (!event.composedPath().includes(this) && this._touchClickGuard.hasPointer(event.pointerId)) {
       this._guardTouchGesture(event);
     }
+    if (!event.composedPath().includes(this) && this._navigation3d && this._pointers.has(event.pointerId))
+      this._stagePointerCancel(event);
   };
   private _cyclePausedUntil = 0;
   private readonly _kioskCarousel = new KioskCarousel({
@@ -4099,7 +4114,11 @@ export class HouseplanCard extends LitElement {
       ...cardInteractionIdleSnapshot(this as unknown as VersionRecoveryCardPort),
     }),
     pause: (until) => { this._cyclePausedUntil = until; },
-    fitAll: () => this._hasScreenProfile ? this._restoreScreenReference() : this._fitAll(),
+    fitAll: () => {
+      this._navigation3d?.resetFree();
+      if (this._hasScreenProfile) this._restoreScreenReference();
+      else this._fitAll();
+    },
     advance: () => this._cycleTick(),
   });
   private _kioskInteraction = (event: Event): void => {
@@ -8197,6 +8216,9 @@ export class HouseplanCard extends LitElement {
    * normally request it. This is intentionally separate from editor geometry.
    */
   private _interruptViewGesture(pointerId?: number, source?: Element | null): void {
+    this._plan3dHost?.stopCameraMotion();
+    this._cancelSpatialPinchFrame();
+    this._freeDrag=null;this._freePinch=null;
     this._viewHold.cancel();
     this._kioskHold.cancel();
     if (pointerId !== undefined) {
@@ -8307,6 +8329,10 @@ export class HouseplanCard extends LitElement {
     ev.preventDefault();
     ev.stopPropagation();
     if (this._kiosk) { this._openMarkerDialog(d, true); return; }
+    this._openViewDeviceMenuAt(d, ev.currentTarget as Element | null, ev.clientX, ev.clientY);
+  }
+
+  private _openViewDeviceMenuAt(d: DevItem, target: Element | null, x: number, y: number): void {
     this._interruptViewGesture();
     const request = ++this._viewDeviceMenuRequest, cardConfig = this._config;
     const epoch = this._adoption.adoptionEpoch, cr = this._cfgRev, lr = this._layoutRev;
@@ -8317,7 +8343,7 @@ export class HouseplanCard extends LitElement {
       && cardConfig === this._config && modeRequest === this._editorModeRequest
       && epoch === this._adoption.adoptionEpoch && cr === this._cfgRev && lr === this._layoutRev
       ? currentMarkerSettingsDevice(this._displayDevices, this._space, context, binding) : null;
-    this._viewRuntimes.openDeviceMenu({ current, target: ev.currentTarget as Element | null, x: ev.clientX, y: ev.clientY });
+    this._viewRuntimes.openDeviceMenu({ current, target, x, y });
   }
 
   private _clickDevice(ev: Event, d: DevItem): void {
@@ -8956,14 +8982,15 @@ export class HouseplanCard extends LitElement {
   }
 
   /** Exact finite room geometry in the current camera coordinate system. */
-  private _roomFitBounds(room: RoomCfg, space: SpaceModel, rotation: PlanRotation = 0) {
+  private _roomFitBounds(room: RoomCfg, space: SpaceModel, rotation: PlanRotation = 0,
+    projection: 'flat'|'iso' = this._effectiveProjection()) {
     if (!room.id || !roomPoly(room)) return null;
     return roomFitPlanBounds({
       room, space, rawSpace: this._curSpaceCfg, walls: this._spaceWalls, openCuts: this._openCuts(),
       innerFloor: () => this._innerRoomContour(space, room.id!),
       wallNodes: this._wallUnionGeometry()?.multiWallNodes, borders: this._spaceDisplayForRender().showBorders,
       wallKeyPitch: this._wallKeyPitch, cellCm: this._cellCm, gridPitch: this._gridPitch,
-      coordinateScale: NORM_W, projection: this._effectiveProjection(), rotation,
+      coordinateScale: NORM_W, projection, rotation,
       camera: rotation === this._rotation ? this._isoFloorCamera : undefined,
     });
   }
@@ -8977,6 +9004,17 @@ export class HouseplanCard extends LitElement {
     if (!space || !room) {
       this._clearRoomFocus();
       return false;
+    }
+    if(this._effectiveProjection()==='iso' && this._plan3dHost) {
+      // The physical camera fits world coordinates, not the legacy projected
+      // envelope of the fixed preset. Seed from the live pose even on first tap.
+      const worldBounds=this._roomFitBounds(room,space,0,'flat');
+      if(worldBounds) {
+        this._cancelCameraTransition(false);
+        if(this._plan3dHost.fitRoom(worldBounds,animate,this._spatialFitViewport())) {
+          this._roomFocus={spaceId:space.id,roomId};return true;
+        }
+      }
     }
     const canonicalBounds = this._roomFitBounds(room, space);
     let bounds = this._rotation ? this._roomFitBounds(room, space, this._rotation) : canonicalBounds;
@@ -9166,6 +9204,21 @@ export class HouseplanCard extends LitElement {
   private _rotatePlan(direction: -1 | 1): void {
     ++this._viewDeviceMenuRequest;
     if (this._kiosk || !this._space) return;
+    const host=this._isoFloorCamera ? this._plan3dHost : undefined;
+    if(host) {
+      const yaw=host.freeAzimuth;
+      const next=yaw===undefined ? stepPlanRotation(this._rotation,direction,'iso')
+        : ([0,45,90,135,180,225,270,315] as PlanRotation[]).map(rotation=>{
+        const azimuth=isoCameraFor(rotation).rotDeg;
+        const delta=direction===1 ? (azimuth-yaw+360)%360 : (yaw-azimuth+360)%360;
+        return {rotation,delta:Math.min(delta,360-delta)<.1?0:delta};
+      }).sort((a,b)=>a.delta-b.delta)[0].rotation;
+      this._rotationMotion.cancel();
+      this._cancelCameraTransition(false);this._clearRoomFocus(true);
+      host.returnToPreset(()=>this.requestUpdate());
+      this._rememberPlanRotation(next);
+      this.requestUpdate();return;
+    }
     this._rotationMotion.rotate(direction);
   }
   private _displayBase(vb = this._baseVb()): FrameRect {
@@ -9523,6 +9576,14 @@ export class HouseplanCard extends LitElement {
 
   private _onWheel(ev: WheelEvent): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
+    const host = this._navigation3d;
+    if (host) {
+      ev.preventDefault();this._clearRoomFocus();this._clearPointerHover();this._cancelCameraTransition(false);
+      const box=host.canvas.getBoundingClientRect();
+      const amount=-Math.sign(ev.deltaY)*Math.min(3,Math.abs(ev.deltaY)/(ev.deltaMode===0?100:3));
+      if (amount && box.width && box.height) host.navigate('dolly',amount,0,(ev.clientX-box.left)/box.width,(ev.clientY-box.top)/box.height);
+      return;
+    }
     this._clearRoomFocus();
     this._prepareCameraCommand();
     if (this._cameraTransition.state?.reason !== 'wheel') this._gestureStage = null;
@@ -9540,6 +9601,9 @@ export class HouseplanCard extends LitElement {
   }
 
   private _stepZoom(delta: number): void {
+    if (this._navigation3d) {
+      this._clearRoomFocus();this._navigation3d.navigate('dolly',delta>0?1:-1);return;
+    }
     this._clearRoomFocus();
     this._prepareCameraCommand();
     this._gestureStage = null;
@@ -9561,6 +9625,13 @@ export class HouseplanCard extends LitElement {
    *  old "reset zoom" in one: frame the content at zoom 1, centred. With
    *  `all` it also takes in the far strays the opening view leaves out. */
   private _resetZoom(reason: 'fit' | 'home' | 'double-tap' = 'fit'): void {
+    if (this._navigation3d?.freeCamera) {
+      if (this._kiosk) {
+        this._navigation3d.resetFree();
+        if (this._hasScreenProfile) { this._restoreScreenReference(); return; }
+      } else if (this._plan3dPresentation
+        && this._navigation3d.fitFree(this._plan3dPresentation.content, this._spatialFitViewport())) return;
+    }
     this._clearRoomFocus();
     this._prepareCameraCommand();
     if (this._usesScreenCamera) { this._screenFitRequest = reason; this._screenRestoreZoom = null; this.requestUpdate(); return; }
@@ -9576,6 +9647,7 @@ export class HouseplanCard extends LitElement {
 
   /** Save the current space zoom to localStorage (view mode only). */
   private _saveZoom(): void {
+    if(this._plan3dHost?.freeCamera)return;
     // Intermediate editor gestures are session-only. Exiting commits the
     // current floor's working camera as the new View preference (#1207).
     if (this._mode !== 'view' || this._hasScreenProfile) return;
@@ -9588,6 +9660,63 @@ export class HouseplanCard extends LitElement {
   }
 
   private _markPinchZoomDirty(): void { this._pinchZoomDirty = true; }
+
+  private _spatialFitViewport(): FrameRect | undefined {
+    const stage = this._stageEl;
+    const panel = this._centerSummary ? this._summary?.screenGeometry(false)?.panel : null;
+    if (!stage || !panel || stage.clientWidth < 1 || stage.clientHeight < 1) return;
+    const width = stage.clientWidth, height = stage.clientHeight;
+    const free = screenFreeArea(width, height, panel);
+    if (free.w >= 1 && free.h >= 1) return { x: free.x / width, y: free.y / height, w: free.w / width, h: free.h / height };
+  }
+  private _rebaseSpatialPinch(a: { x: number; y: number }, b: { x: number; y: number }): void {
+    if (!this._navigation3d) return;
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    this._freePinch = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+      dist, initial: dist, zooming: this._freePinch?.zooming ?? false };
+    this._freeDrag = null;
+  }
+
+  private _cancelSpatialPinchFrame(): void {
+    if (!this._spatialPinchFrame) return;
+    this.ownerDocument.defaultView?.cancelAnimationFrame(this._spatialPinchFrame);
+    this._spatialPinchFrame = 0;
+  }
+
+  private _flushSpatialPinch(): void {
+    this._cancelSpatialPinchFrame();
+    const [a, b] = this._touchContacts.values(), rect = this._measureGestureStage()?.rect;
+    if (a && b && rect) this._moveSpatialPinch((a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(a.x - b.x, a.y - b.y), rect);
+  }
+
+  /** Capture owns multi-touch even when a child consumes the stage event. */
+  private _moveSpatialPinch(x: number, y: number, dist: number, rect: DOMRect): boolean {
+    const host = this._navigation3d, state = this._freePinch;
+    if (!host || !state) return false;
+    const dx = x - state.x, dy = y - state.y;
+    const threshold = Math.max(3, state.initial * .03);
+    let change = dist - state.dist;
+    if (!state.zooming) {
+      const spread = dist - state.initial;
+      state.zooming = Math.abs(spread) >= threshold;
+      change = state.zooming ? spread - Math.sign(spread) * threshold : 0;
+    }
+    if (dx || dy) {
+      if (host.freeCamera) host.navigate('pan', dx, dy);
+      else {
+        const vb = this._baseVb(), current = this._cameraView(vb);
+        const display = this._presentationView(current);
+        const [px, py] = this._planScreenDelta(dx / rect.width * display.w, dy / rect.height * display.h);
+        this._view = this._clampView({ ...current, x: current.x - px, y: current.y - py }, fitView(vb, this._stageAspect()));
+        this._liveVp();
+      }
+    }
+    if (change) host.navigate('dolly', change / Math.max(30, state.dist * .15), 0,
+      (x - rect.left) / rect.width, (y - rect.top) / rect.height);
+    state.x = x; state.y = y; state.dist = dist;
+    this._viewportGestureDirty = true; this._suppressClick = true;
+    return true;
+  }
 
   /** Both capture and stage see terminal events; clearing first makes this idempotent. */
   private _finishViewportGesture(): void {
@@ -9671,7 +9800,7 @@ export class HouseplanCard extends LitElement {
     if (this._kiosk) {
       if (this._pointers.size === 0) {
         const rect = this._stageEl?.getBoundingClientRect();
-        this._swipeStart = rect ? beginSpaceSwipePointer(
+        this._swipeStart = rect && (!this._navigation3d || ev.pointerType === 'touch') ? beginSpaceSwipePointer(
           this._swipeZone, ev.clientX, ev.clientY, ev.pointerId, rect.left, rect.width,
           this._model.map((space) => space.id), this._space,
         ) : null;
@@ -9704,6 +9833,9 @@ export class HouseplanCard extends LitElement {
     if (this._pointers.size === 1) {
       ++this._viewDeviceMenuRequest;
       this._panStart = { sx: ev.clientX, sy: ev.clientY, vx: v.x, vy: v.y };
+      this._freeDrag = this._navigation3d ? { x: ev.clientX, y: ev.clientY, button: ev.button } : null;
+      this._freePinch = null;
+      if (ev.button === 0) this._navigation3d?.beginOrbit(ev.clientX, ev.clientY, ev.timeStamp);
       this._panLock = null; // undecided until the finger moves
       this._suppressClick = false;
     } else if (this._pointers.size === 2) {
@@ -9721,6 +9853,7 @@ export class HouseplanCard extends LitElement {
       const pts = [...this._pointers.values()];
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       this._pinchStart = { dist, zoom: this._zoom };
+      if (ev.pointerType !== 'touch') this._rebaseSpatialPinch(pts[0], pts[1]);
       this._panStart = null;
       this._panLock = null;
     }
@@ -9733,7 +9866,9 @@ export class HouseplanCard extends LitElement {
    * competes with panning.
    */
   private get _swipeZone(): boolean {
-    return !this._hasFixedFloor && this._kiosk && (this._screenAtReference ?? this._zoom <= 1.001) && this._model.length > 1;
+    return !this._hasFixedFloor && this._kiosk
+      && (this._navigation3d?.freeCamera || (this._screenAtReference ?? this._zoom <= 1.001))
+      && this._model.length > 1;
   }
 
   private _stagePointerMove(ev: PointerEvent): void {
@@ -9794,6 +9929,7 @@ export class HouseplanCard extends LitElement {
       return;
     }
     this._pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (ev.pointerType === 'touch' && this._touchSequenceMultitouch && this._navigation3d) return;
     // the tool preview (snap dot, measure label) keeps following the finger
     if (this._markup && this._pointers.size === 1) this._markupMove(ev);
     if (this._pinchStart && this._pointers.size >= 2) {
@@ -9811,6 +9947,7 @@ export class HouseplanCard extends LitElement {
       if (!r) return;
       const cx = (pts[0].x + pts[1].x) / 2 - r.left;
       const cy = (pts[0].y + pts[1].y) / 2 - r.top;
+      if (this._moveSpatialPinch(cx + r.left, cy + r.top, dist, r)) return;
       this._zoomAt(cx, cy, this._pinchStart.zoom * scale);
       this._viewportGestureDirty = true;
       this._markPinchZoomDirty();
@@ -9819,6 +9956,7 @@ export class HouseplanCard extends LitElement {
       const ddx = ev.clientX - this._panStart.sx;
       const ddy = ev.clientY - this._panStart.sy;
       if (Math.abs(ddx) + Math.abs(ddy) > 4) {
+        if(this._freeDrag?.button===2&&this._plan3dHost)this._freeContextUntil=performance.now()+500;
         this._roomPointer = null;
         this._clearPlanTapSequence();
         this._suppressClick = true;
@@ -9842,6 +9980,10 @@ export class HouseplanCard extends LitElement {
         const edge = this._swipeStart?.id === ev.pointerId ? this._swipeStart.edge : null;
         const owner = classifySpaceDrag(edge, ddx, ddy, STAGE_TAP_DISTANCE_PX);
         this._panLock = owner === 'swipe' ? 'swipe' : 'pan';
+        if (this._navigation3d && ev.isTrusted && ev.pointerType === 'mouse') {
+          const stage = this._stageEl;
+          if (stage?.isConnected && !stage.hasPointerCapture(ev.pointerId)) stage.setPointerCapture(ev.pointerId);
+        }
         if (this._kioskHold.pointerId === ev.pointerId) this._kioskHold.cancel();
         if (this._panLock === 'pan') {
           this._activateSafeDayCycleOutline();
@@ -9852,6 +9994,15 @@ export class HouseplanCard extends LitElement {
       const stage = this._panLock === 'pan' ? this._measureGestureStage() : null;
       if (stage) {
         this._deferCameraHover(ev);
+        const host = this._navigation3d;
+        if (host && this._freeDrag && (this._freeDrag.button === 0 || this._freeDrag.button === 2 && host.freeCamera)) {
+          const drag=this._freeDrag;
+          if (drag.button === 0) host.sampleOrbit(ev.clientX,ev.clientY,ev.timeStamp);
+          host.navigate(drag.button===2?'pan':'orbit',ev.clientX-drag.x,ev.clientY-drag.y);
+          drag.x=ev.clientX;drag.y=ev.clientY;
+          if(drag.button===2)this._freeContextUntil=performance.now()+500;
+          this._viewportGestureDirty=true;return;
+        }
         const vb = this._baseVb();
         const v = this._cameraView(vb), displayed = this._presentationView(v);
         const [dx, dy] = this._planScreenDelta(
@@ -9913,7 +10064,7 @@ export class HouseplanCard extends LitElement {
         // floor change merely because its final vector looks horizontal.
         const target = spaceSwipeTargetForOwner(
           this._panLock, dx, dy, this._zoom, this._model.map((m) => m.id), this._space,
-          this._hasScreenProfile ? this._panLock === 'swipe' : undefined,
+          this._hasScreenProfile || this._navigation3d?.freeCamera ? this._panLock === 'swipe' : undefined,
         );
         if (target) {
           // the plan follows the finger: swiping left brings the next one in
@@ -9953,15 +10104,28 @@ export class HouseplanCard extends LitElement {
       return;
     }
     if (this._editorRuntime?._furnPointerUp(ev)) return;
+    const rightClick = this._navigation3d && ev.button === 2 && this._freeDrag?.button === 2
+      && this._pointers.has(ev.pointerId);
+    const menuDevice = rightClick && !this._kiosk && !this._suppressClick && this._panLock === null
+      ? this._nativeDeviceAt(ev.clientX, ev.clientY) : undefined;
+    if (rightClick) this._freeContextUntil = performance.now() + 500;
+    if(this._mode==='view'&&this._pointers.size===1&&this._pointers.has(ev.pointerId)
+      &&this._panLock==='pan'&&this._freeDrag?.button===0&&!this._pinchStart&&!this._touchSequenceMultitouch)
+      this._plan3dHost?.releaseOrbit(ev.timeStamp);
     this._pointers.delete(ev.pointerId);
     if (this._pointers.size < 2) this._pinchStart = null;
     if (this._pointers.size === 0) {
       this._panStart = null;
+      this._freeDrag=null;this._freePinch=null;
       this._panLock = null;
       // reset click suppression on the next tick (so that a click right after a pan does not fire)
       if (this._suppressClick) setTimeout(() => (this._suppressClick = false), 0);
     }
     if (this._pointers.size === 0 && !acceptedRoom) this._finishViewportGesture();
+    if (menuDevice) {
+      const target = this.renderRoot.querySelector(`.dev[data-id="${CSS.escape(menuDevice.id)}"]`);
+      this._openViewDeviceMenuAt(menuDevice, target, ev.clientX, ev.clientY);
+    }
   }
 
   private _clickRoom(r: RoomCfg): void {
@@ -10267,6 +10431,9 @@ export class HouseplanCard extends LitElement {
    * only a new pointerdown/keyboard event proves a new deliberate sequence.
    */
   private _guardTouchGesture(ev: Event): void {
+    if(ev.type==='pointerdown'||ev.type==='keydown')this._plan3dHost?.stopCameraMotion();
+    if((ev.type==='pointercancel'||ev.type==='lostpointercapture')&&this._pointers.has((ev as PointerEvent).pointerId))
+      this._plan3dHost?.stopCameraMotion();
     if (this._viewRuntimes.deviceMenu.state === 'loading' && (ev.type === 'pointerdown' || ev.type === 'keydown')) ++this._viewDeviceMenuRequest;
     if (ev.type === 'keydown') this._deviceDragRetirement.key((ev as KeyboardEvent).key);
     if (this._editorSecondary?.handleOutsideDismiss(ev)) return;
@@ -10277,6 +10444,10 @@ export class HouseplanCard extends LitElement {
     if (rightMouseDown) this._touchClickGuard.pointerDown((ev as PointerEvent).pointerId, 'mouse');
     // Touch owns pinch compatibility before any node-menu activation.
     if (ev.type === 'contextmenu') {
+      if (this._navigation3d && (ev as MouseEvent).button === 2 && sceneGestureFromPath(ev.composedPath())
+        && (this._suppressClick || performance.now() < this._freeContextUntil || this._freeDrag?.button === 2)) {
+        ev.preventDefault();ev.stopImmediatePropagation();return;
+      }
       this._touchClickGuard.handleActivation(ev, this._suppressClick);
       if (ev.defaultPrevented) return;
     }
@@ -10326,6 +10497,7 @@ export class HouseplanCard extends LitElement {
           ]));
           const [a, b] = contacts;
           this._pinchStart = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom: this._zoom };
+          this._rebaseSpatialPinch(a, b);
           this._panStart = null;
           this._panLock = null;
         } else if (this._vacFit) {
@@ -10349,7 +10521,15 @@ export class HouseplanCard extends LitElement {
         const rect = contacts.length >= 2 ? this._measureGestureStage()?.rect : null;
         if (rect) {
           const [a, b] = contacts;
-          const scale = Math.hypot(a.x - b.x, a.y - b.y) / (this._pinchStart.dist || 1);
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (this._navigation3d && this._freePinch) {
+            // A single native touch sample can deliver one pointermove per
+            // finger. A partial sample turns a normal pan into a false pinch.
+            if (!this._spatialPinchFrame) this._spatialPinchFrame =
+              this.ownerDocument.defaultView?.requestAnimationFrame(() => this._flushSpatialPinch()) ?? 0;
+            return;
+          }
+          const scale = dist / (this._pinchStart.dist || 1);
           this._zoomAt((a.x + b.x) / 2 - rect.left, (a.y + b.y) / 2 - rect.top,
             this._pinchStart.zoom * scale);
           this._viewportGestureDirty = true;
@@ -10360,6 +10540,8 @@ export class HouseplanCard extends LitElement {
     }
     if (ev.type !== 'pointerup' && ev.type !== 'pointercancel'
         && ev.type !== 'lostpointercapture') return;
+    if (ev.type === 'pointerup' && this._spatialPinchFrame) this._flushSpatialPinch();
+    else this._cancelSpatialPinchFrame();
     this._clearTransientHover();
     // Capture is routing, not a physical release (F84). Keep this contact so a
     // second finger cannot become a clean marker tap while the first is down.
@@ -10370,10 +10552,12 @@ export class HouseplanCard extends LitElement {
       if (!this._vacFit && this._pointers.size >= 2) {
         const [a, b] = [...this._pointers.values()];
         this._pinchStart = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom: this._zoom };
+        this._rebaseSpatialPinch(a, b);
       } else {
         this._pinchStart = null;
       }
       if (this._pointers.size === 0) {
+        this._freePinch = null;
         this._panStart = null;
         this._panLock = null;
         this._finishViewportGesture();
@@ -10947,6 +11131,9 @@ export class HouseplanCard extends LitElement {
 
   /** Browser/OS cancellation is an aborted transaction, never a commit. */
   private _stagePointerCancel(ev: PointerEvent): void {
+    if (this._pointers.has(ev.pointerId)) this._navigation3d?.stopCameraMotion();
+    this._freeDrag = null;
+    if (this._pointers.size < 2) this._freePinch = null;
     this._kioskHold.cancel(); // #813: the cold kiosk has no editor runtime to clear it
     this._deviceHits.cancel(ev.pointerId);
     this._flushHa();
@@ -14358,7 +14545,9 @@ export class HouseplanCard extends LitElement {
           useFurnitureVolume, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
-        const detail = !neutral && !disp.hideDecor && decor.some(shape => shape.kind === 'image');
+        // All flat ink needs projected detail, including down stairs, shapes
+        // and text in spaces without an imported image.
+        const detail = !neutral;
         return { scope, key, bounds, detail, capture: async signal => {
           // The same catalogue decides which furniture belongs to the
           // volume pass and which stays SVG. Capturing during the load
@@ -14399,6 +14588,7 @@ export class HouseplanCard extends LitElement {
           lightRooms.filter(other => other !== entry).map(other => other.poly))]
           .map(points => 'M ' + points.map(point => point.join(' ')).join(' L ') + ' Z').join(' ') ] : []);
       this._spatial.presentation = {
+        navigation: this._spatial.navigationFor(this._space, this.planHost.authorityKey, this._kiosk),
         preset: isoCameraFor(this._rotationForProjection('iso')),
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
         sectionHeight: gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm), cameraHeight: isoScene.cameraHeight,
@@ -14442,7 +14632,7 @@ export class HouseplanCard extends LitElement {
           }))],
         },
       };
-      if (this._mode === 'view' && projection === this._desiredProjection && !this._modeTransitionBusy) {
+      if (this._mode === 'view' && projection === this._desiredProjection && !this._modeTransitionBusy && !this._plan3dHost?.freeCamera) {
         const { layers } = isoFrame, scene = isoScene;
         this._spatial.prepareStartupPreview({
           floorInk: () => floorInk(true),
@@ -14864,7 +15054,8 @@ export class HouseplanCard extends LitElement {
           @click=${(e: MouseEvent) => this._markupClick(e)}
           @wheel=${(e: WheelEvent) => this._onWheel(e)}
           @contextmenu=${this._mode === 'decor' ? (e: MouseEvent) => this._editorRuntime?.decorOrder.open(e)
-            : this._mode === 'plan' ? (e: MouseEvent) => { this._editorRuntime?.openingMenu.open(e); this._editorRuntime?.roomMenu.open(e); } : nothing}
+            : this._mode === 'plan' ? (e: MouseEvent) => { this._editorRuntime?.openingMenu.open(e); this._editorRuntime?.roomMenu.open(e); }
+            : this._plan3dPresentation ? (e: MouseEvent) => { if (e.button === 2) e.preventDefault(); } : nothing}
           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
           @pointermove=${(e: PointerEvent) => this._stagePointerMove(e)}
           @pointerleave=${(e: PointerEvent) => { this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
@@ -14966,6 +15157,11 @@ export class HouseplanCard extends LitElement {
           <div class="zoombadge hpf-floating-badge hpf-floating-badge-scale" data-hp-live-zoom ?hidden=${this._zoomBadge.hidden}><span data-hp-live-zoom-value .textContent=${`${this._zoomBadge.percent}%`}></span></div>
           ${this._renderFarHint()}
           ${this._renderHomeArrow(this._baseVb(projection, isoScene))}
+          ${this._plan3dPresentation ? html`<button hidden data-hp-3d-home class="homearrow hpf-icon-action hpf-icon-navigation"
+            aria-label=${this._t('canvas.home_tip')} data-hp-tooltip=${this._t('canvas.home_tip')}
+            @click=${(event: Event) => { event.stopPropagation(); this._fitAll('home'); }}>
+            <ha-icon icon="mdi:arrow-right-thick"></ha-icon>
+          </button>` : nothing}
           ${this._renderEditorRuntimeLoading()}
           ${this._renderRecoveryOverlay()}
           ${this._renderEmptyViewSpace()}
@@ -15747,6 +15943,7 @@ export class HouseplanCard extends LitElement {
       data-hp-iso-nudged=${isoPlacement?.plane === 'raised' ? 'false' : nothing}
       data-hp-iso-occluded=${isoPlacement?.occluded ? 'true' : nothing}
       data-hp-iso-floor=${isoPlacement ? `${isoPlacement.floorScene[0]},${isoPlacement.floorScene[1]}` : nothing}
+      data-hp-world=${isoPlacement ? `${isoPlacement.floorAnchor[0]},${isoPlacement.floorAnchor[1]},${isoPlacement.deviceHeight??this._plan3dPresentation?.sectionHeight??0}` : nothing}
       data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
       aria-label=${deviceAriaLabel}
       class="dev ${deviceThemeClass(this._renderPlanHass)} ${presentation.classes.join(' ')} ${this._selId === d.id ? 'sel' : ''} ${d.virtual ? 'virtual' : ''} ${d.hidden ? 'ghost' : ''} ${presentation.haDisabled ? 'ha-disabled' : ''} ${presentation.valueText != null ? 'valonly' : ''} ${floorLight}"
@@ -16052,6 +16249,7 @@ export class HouseplanCard extends LitElement {
       data-hp-iso-raised=${isoPlacement?.plane === 'raised' ? 'true' : nothing}
       data-hp-iso-nudged=${isoPlacement?.plane === 'raised' ? 'false' : nothing}
       data-hp-iso-floor=${isoPlacement ? `${isoPlacement.floorScene[0]},${isoPlacement.floorScene[1]}` : nothing}
+      data-hp-world=${isoPlacement ? `${p.x},${p.y},${30 / this._cellCm * this._gridPitch}` : nothing}
       data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
       role=${this._mode === 'view' && !separateAreaAction ? 'button' : nothing}
       tabindex=${this._mode === 'view' && !separateAreaAction ? '0' : nothing}
@@ -16427,6 +16625,7 @@ export class HouseplanCard extends LitElement {
         data-hp-iso-raised=${isoPlacement?.plane === 'raised' ? 'true' : nothing}
         data-hp-iso-nudged=${isoPlacement?.plane === 'raised' ? 'false' : nothing}
         data-hp-iso-floor=${isoPlacement ? `${isoPlacement.floorScene[0]},${isoPlacement.floorScene[1]}` : nothing}
+        data-hp-world=${isoPlacement ? `${isoPlacement.floorAnchor[0]},${isoPlacement.floorAnchor[1]},${this._plan3dPresentation?.sectionHeight??0}` : nothing}
         data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
         style="left:${left}%;top:${top}%;${isoPlacement?.localPlaneStyles ?? ''}"
         @click=${(e: MouseEvent) => {

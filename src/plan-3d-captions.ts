@@ -1,0 +1,267 @@
+import {
+  BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, Mesh,
+  MeshBasicMaterial, SRGBColorSpace,
+} from 'three';
+import { iconGlyph } from './plan-3d-markers';
+import { captionSides } from './plan-3d-caption-depth';
+
+const SATELLITES = '.lqi,.device-battery,.device-maintenance,.device-attention,.newdot,.activity-dot,.habadge,.vacwarn';
+const PAGE = 2048;
+type Rect = { x: number; y: number; w: number; h: number };
+type Paint = { rect: Rect; opacity: number; color: string } & (
+  { kind: 'text'; text: string; font: string; spacing: number } |
+  { kind: 'icon'; paths: readonly { d: string; rule: CanvasFillRule }[]; bounds: readonly number[] } |
+  { kind: 'box'; radius: number; border: number; stroke: string }
+);
+interface Caption {
+  anchor: number[];
+  planar?: boolean;
+  depth?: number;
+  bounds: Rect;
+  paint: Paint[];
+  pulse?: [number, number, number, number];
+}
+interface Page {
+  canvas: HTMLCanvasElement;
+  context: CanvasRenderingContext2D;
+  texture: CanvasTexture;
+  x: number; y: number; row: number;
+  positions: number[]; offsets: number[]; uv: number[]; pulses: number[];
+  sides: number[];
+  mesh?: Mesh<BufferGeometry, MeshBasicMaterial>;
+  sideMesh?: Mesh<BufferGeometry, MeshBasicMaterial>;
+}
+
+function union(rects: Rect[]): Rect {
+  const x = Math.min(...rects.map(r => r.x)), y = Math.min(...rects.map(r => r.y));
+  return { x: x - 1, y: y - 1, w: Math.max(...rects.map(r => r.x + r.w)) - x + 2,
+    h: Math.max(...rects.map(r => r.y + r.h)) - y + 2 };
+}
+
+/** These are ordinary depth-tested 3D surfaces. DOM is read only when the
+ * authored presentation changes. Camera movement updates four uniforms;
+ * it neither rasterizes text nor intersects walls for each label. */
+export class Plan3dCaptionLayer {
+  readonly group = new Group();
+  private pages: Page[] = [];
+  private signature = '';
+  private pulseUntil = 0;
+  private builds = 0;
+  private readonly uniforms = {
+    hpHeight: { value: 1 }, hpDensity: { value: 1 }, hpTime: { value: 0 },
+  };
+
+  constructor(private readonly document: Document) { this.group.visible = false; }
+
+  update(height: number, density: number, now: number): void {
+    this.uniforms.hpHeight.value = height;
+    this.uniforms.hpDensity.value = density;
+    this.uniforms.hpTime.value = now / 1000;
+  }
+
+  animated(now: number): boolean { return this.group.visible && now < this.pulseUntil; }
+
+  present(stage: Element, unit: number, now: number): void {
+    const captions: Caption[] = [], win = this.document.defaultView;
+    if (!win || !(unit > 0)) return;
+    for (const root of stage.querySelectorAll<HTMLElement>('[data-hp-world]')) {
+      const planar = root.matches('.roomlabel');
+      const [x, z, y] = root.dataset.hpWorld!.split(',').map(Number);
+      if (!Number.isFinite(x + y + z)) continue;
+      // Measure the authored 2D layout, before camera projection. Restore the
+      // hit plane synchronously so its links keep the same visible positions.
+      const transform = root.style.getPropertyValue('transform');
+      const priority = root.style.getPropertyPriority('transform');
+      if (planar) root.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
+      const scale = planar ? 1 : Number(root.style.getPropertyValue('--hp-free-scale')) || 1;
+      const box = root.getBoundingClientRect();
+      const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+      const rect = (r: DOMRect): Rect => ({ x: (r.left - cx) / scale, y: (r.top - cy) / scale,
+        w: r.width / scale, h: r.height / scale });
+      const paint: Paint[] = [];
+      const visit = (node: Element, alpha: number) => {
+        const style = win.getComputedStyle(node);
+        if (style.display === 'none') return;
+        // The native paint flag hides only the duplicate DOM ink, not its
+        // source appearance. Authored opacity still belongs to the texture.
+        const hiddenByNative = node.hasAttribute('data-hp-caption-ink');
+        const opacity = alpha * (hiddenByNative ? Number(node.getAttribute('data-hp-caption-opacity') ?? 1) : Number(style.opacity));
+        const r = rect(node.getBoundingClientRect());
+        if (r.w <= 0 || r.h <= 0) return;
+        if (node.localName === 'ha-icon' || node.localName === 'ha-svg-icon') {
+          const glyph = iconGlyph(node, 0);
+          if (glyph?.kind === 'icon') paint.push({ kind: 'icon', rect: r, opacity, color: style.color,
+            paths: glyph.paths, bounds: glyph.bounds });
+          return;
+        }
+        const border = parseFloat(style.borderTopWidth) || 0;
+        if (style.backgroundColor !== 'rgba(0, 0, 0, 0)' || border > 0) {
+          const radius = parseFloat(style.borderTopLeftRadius) || 0;
+          paint.push({ kind: 'box', rect: r, opacity, color: style.backgroundColor, border,
+            radius: style.borderTopLeftRadius.includes('%') ? Math.min(r.w, r.h) * radius / 100 : radius,
+            stroke: style.borderTopColor });
+        }
+        for (const child of node.childNodes) {
+          if (child.nodeType === 1) visit(child as Element, opacity);
+          else if (child.nodeType === 3 && child.textContent?.trim()) {
+            const range = this.document.createRange(); range.selectNodeContents(child);
+            const tr = rect(range.getBoundingClientRect());
+            if (tr.w > 0 && tr.h > 0) paint.push({ kind: 'text', rect: tr, opacity, color: style.color,
+              text: child.textContent, font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+              spacing: parseFloat(style.letterSpacing) || 0 });
+          }
+        }
+      };
+      const nodes = root.matches('.roomlabel') ? [...root.children] : root.matches('.oplock')
+        ? [...root.querySelectorAll('.oplock-core')] : [...root.querySelectorAll(SATELLITES)];
+      const alpha = Number(win.getComputedStyle(root).opacity);
+      for (const node of nodes) visit(node, alpha);
+      if (paint.length) captions.push({ anchor: [x, y, z], planar,
+        depth: planar ? .15 * parseFloat(win.getComputedStyle(root.querySelector('.rlname') ?? root).fontSize) : 0,
+        paint, bounds: union(paint.map(p => p.rect)) });
+      // Reuse the activity timeline; rings also obey the depth buffer.
+      for (const pulse of root.querySelectorAll<HTMLElement>('.device-pulse')) {
+        if (win.getComputedStyle(pulse).display === 'none') continue;
+        const ring = pulse.querySelector('i'); if (!ring) continue;
+        const style = win.getComputedStyle(ring), r = rect(pulse.getBoundingClientRect());
+        const short = pulse.classList.contains('short'), alarm = pulse.classList.contains('alarm');
+        const period = short ? 1.1 : alarm ? 2.4 : 3.6;
+        const elapsed = Number(ring.getAnimations()[0]?.currentTime ?? 0) / 1000;
+        const start = now / 1000 - elapsed;
+        const count = short ? 3 : alarm ? 2 : 1;
+        for (let i = 0; i < count; i++) captions.push({ anchor: [x, y, z], bounds: union([r]),
+          pulse: [short ? 1 : 2, start + i * (short ? 1.1 : 1.2), period, alarm ? .72 : .55],
+          paint: [{ kind: 'box', rect: r, opacity: alpha, color: 'transparent', border: parseFloat(style.borderTopWidth),
+            stroke: style.borderTopColor, radius: r.w / 2 }] });
+      }
+      for (const node of nodes) {
+        if (!node.hasAttribute('data-hp-caption-ink')) node.setAttribute('data-hp-caption-opacity', win.getComputedStyle(node).opacity);
+        node.setAttribute('data-hp-caption-ink', '');
+      }
+      if (planar) {
+        if (transform) root.style.setProperty('transform', transform, priority);
+        else root.style.removeProperty('transform');
+      }
+    }
+    // Positions are world units, so a dolly never changes the atlas key.
+    const signature = JSON.stringify([unit, captions]);
+    if (signature === this.signature) return;
+    this.clear(); this.signature = signature; this.pulseUntil = 0;
+    this.builds++;
+    for (const caption of captions) {
+      if (caption.pulse) this.pulseUntil = caption.pulse[0] === 2 ? Infinity
+        : Math.max(this.pulseUntil, (caption.pulse[1] + caption.pulse[2]) * 1000);
+      this.add(caption, unit);
+    }
+    for (const page of this.pages) this.finish(page);
+    stage.setAttribute('data-hp-caption-cache', JSON.stringify({ builds: this.builds, captions: captions.length,
+      batches: this.pages.length, sideTriangles: this.pages.reduce((sum, page) => sum + page.sides.length / 9, 0) }));
+  }
+
+  private add(caption: Caption, unit: number): void {
+    const bounds = caption.bounds;
+    const density = Math.min(4, 1020 / Math.max(bounds.w, bounds.h));
+    const w = Math.ceil(bounds.w * density), h = Math.ceil(bounds.h * density);
+    if (!(w > 0 && h > 0)) return;
+    let page = this.pages[this.pages.length - 1];
+    if (page && page.x + w + 4 > PAGE) { page.x = 2; page.y += page.row; page.row = 0; }
+    if (!page || page.y + h + 4 > PAGE) {
+      const canvas = this.document.createElement('canvas'); canvas.width = canvas.height = PAGE;
+      const context = canvas.getContext('2d', { willReadFrequently: true }); if (!context) return;
+      const texture = new CanvasTexture(canvas); texture.colorSpace = SRGBColorSpace;
+      texture.minFilter = texture.magFilter = LinearFilter; texture.generateMipmaps = false;
+      page = { canvas, context, texture, x: 2, y: 2, row: 0, positions: [], offsets: [], uv: [], pulses: [], sides: [] };
+      this.pages.push(page);
+    }
+    const px = page.x, py = page.y, ctx = page.context;
+    ctx.save(); ctx.translate(px, py); ctx.scale(w / bounds.w, h / bounds.h); ctx.translate(-bounds.x, -bounds.y);
+    for (const p of caption.paint) {
+      const r = p.rect; ctx.save(); ctx.globalAlpha = p.opacity; ctx.fillStyle = p.color;
+      if (p.kind === 'text') {
+        ctx.font = p.font; ctx.textBaseline = 'middle';
+        (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${p.spacing}px`;
+        ctx.fillText(p.text, r.x, r.y + r.h / 2);
+      } else if (p.kind === 'icon') {
+        ctx.translate(r.x, r.y); ctx.scale(r.w / p.bounds[2], r.h / p.bounds[3]); ctx.translate(-p.bounds[0], -p.bounds[1]);
+        for (const path of p.paths) ctx.fill(new Path2D(path.d), path.rule);
+      } else {
+        const b = p.border / 2;
+        ctx.beginPath(); ctx.roundRect(r.x + b, r.y + b, Math.max(0, r.w - p.border), Math.max(0, r.h - p.border),
+          Math.max(0, p.radius - b)); ctx.fill();
+        if (p.border > 0) { ctx.lineWidth = p.border; ctx.strokeStyle = p.stroke; ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+    if (caption.planar && caption.depth) captionSides(ctx.getImageData(px, py, w, h),
+      bounds, caption.anchor, unit, caption.depth, page.sides);
+    for (const [u, v] of [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) {
+      const dx = (bounds.x + u * bounds.w) / unit, dz = (bounds.y + v * bounds.h) / unit;
+      if (caption.planar) {
+        page.positions.push(caption.anchor[0] + dx, caption.anchor[1], caption.anchor[2] + dz);
+        page.offsets.push(0, 0);
+      } else {
+        page.positions.push(...caption.anchor);
+        page.offsets.push(dx, -dz);
+      }
+      page.uv.push((px + u * w) / PAGE, 1 - (py + v * h) / PAGE);
+      page.pulses.push(...caption.pulse ?? [0, 0, 1, 1]);
+    }
+    page.x += w + 4; page.row = Math.max(page.row, h + 4);
+  }
+
+  private finish(page: Page): void {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute(page.positions, 3));
+    geometry.setAttribute('hpOffset', new Float32BufferAttribute(page.offsets, 2));
+    geometry.setAttribute('hpPulse', new Float32BufferAttribute(page.pulses, 4));
+    geometry.setAttribute('uv', new Float32BufferAttribute(page.uv, 2));
+    const material = new MeshBasicMaterial({ map: page.texture, transparent: true, depthTest: true,
+      depthWrite: false, alphaTest: .015, toneMapped: false });
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, this.uniforms);
+      shader.vertexShader = `attribute vec2 hpOffset; attribute vec4 hpPulse;
+        uniform float hpHeight; uniform float hpDensity; uniform float hpTime; varying float hpAlpha;\n` + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `
+        vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+        float density = hpHeight * projectionMatrix[1][1] / max(.001, -2.0 * mvPosition.z);
+        float resize = clamp(density / hpDensity, .05, 1.5) * hpDensity / max(.001, density);
+        float growth = 1.0; hpAlpha = 1.0;
+        if(hpPulse.x > 0.0) {
+          float elapsed = (hpTime - hpPulse.y) / hpPulse.z;
+          float phase = fract(max(0.0, elapsed));
+          growth += .5 * (1.0 - pow(1.0 - phase, 2.0));
+          hpAlpha = hpPulse.w * (1.0 - phase);
+          if(elapsed < 0.0 || (hpPulse.x < 1.5 && elapsed >= 1.0)) hpAlpha = 0.0;
+        }
+        mvPosition.xy += hpOffset * resize * growth;
+        gl_Position = projectionMatrix * mvPosition;
+      `);
+      shader.fragmentShader = 'varying float hpAlpha;\n' + shader.fragmentShader;
+      shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>',
+        'diffuseColor.a *= hpAlpha;\n#include <alphatest_fragment>');
+    };
+    material.customProgramCacheKey = () => 'houseplan-caption-billboard-v1';
+    const mesh = new Mesh(geometry, material); mesh.frustumCulled = false;
+    mesh.userData.plan3dPick = { occludes: false }; mesh.userData.plan3dCaption = true;
+    this.group.add(mesh); page.mesh = mesh; page.texture.needsUpdate = true;
+    if (page.sides.length) {
+      const sideGeometry = new BufferGeometry();
+      sideGeometry.setAttribute('position', new Float32BufferAttribute(page.sides, 3));
+      const sides = new Mesh(sideGeometry, new MeshBasicMaterial({ color: '#808080',
+        side: DoubleSide, depthTest: true, depthWrite: true, toneMapped: false }));
+      sides.userData.plan3dPick = { occludes: false }; sides.userData.plan3dCaption = true;
+      this.group.add(sides); page.sideMesh = sides;
+    }
+  }
+
+  private clear(): void {
+    for (const page of this.pages) {
+      page.mesh?.geometry.dispose(); page.mesh?.material.dispose(); page.texture.dispose();
+      page.sideMesh?.geometry.dispose(); page.sideMesh?.material.dispose();
+    }
+    this.pages = []; this.group.clear();
+  }
+
+  dispose(): void { this.clear(); this.group.removeFromParent(); }
+}

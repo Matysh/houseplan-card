@@ -1151,6 +1151,8 @@ lovelace:
 
 &emsp;&emsp;Open **Display on plan → Height above floor (3D only)**. Enter the distance from the floor to the underside of the marker or LED strip. Zero places it on the floor. Leave the field empty for automatic placement, with the top at the wall cut. The field shows the allowed range in your selected units. Changing the height of an LED strip also changes its lighting in 3D. Its position and lighting in the flat view stay the same.
 
+&emsp;&emsp;The upper limit is the wall cut height on the device’s floor minus the thickness of the marker or strip.
+
 ![The height field for a device marker in 3D.](images/guide-v2.0.0/en/device-height.png)
 
 *Height is measured from the floor to the underside of the marker.*
@@ -1933,7 +1935,9 @@ cycle: 30
 
 ### 3D view
 
-&emsp;&emsp;To enable 3D, use the cube button on the toolbar or open **General settings → Appearance and background → Show the plan in 3D**. You need House Plan editing permission to change the shared default. The panel, full Lovelace cards and external screen profiles can show 3D. It uses eight fixed viewpoints, with 45° rotation steps where the controls are available. The flat view uses 90° steps. Returning to 2D rounds an intermediate angle clockwise to the nearest quarter turn.
+&emsp;&emsp;To enable 3D, use the cube button on the toolbar or open **General settings → Appearance and background → Show the plan in 3D**. The panel, full Lovelace cards and external screen profiles can show 3D. Drag with the left mouse button or one finger to orbit; use the right button or two fingers to pan. Scroll or pinch to move into or away from the plan. A short click or tap still acts on the object.
+
+&emsp;&emsp;The rotation buttons smoothly return to one of eight exact viewpoints. In free 3D the zoom percentage is hidden and the saved exact-view zoom stays unchanged. **Fit all** in a fixed viewpoint resets that saved zoom to 100%; in free 3D it fits the plan without replacing it. In kiosk, fitting or double-tapping returns to the screen profile viewpoint. The flat view and editors keep their existing controls.
 
 ![The same home shown in the WebGL 3D view.](images/guide-v2.0.0/en/view-3d.png)
 

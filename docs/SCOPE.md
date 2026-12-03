@@ -130,12 +130,15 @@ the file — and if a future version wants to reclaim that space, it asks.
   View remains current-only. This does not authorize a general history dashboard.
 - Camera streams, media controls → their own cards; our more-info opens HA's.
 - Energy monitoring/analytics → HA Energy.
-- Photorealistic rendering, a free 3D camera, a separate 3D model and 3D
+- Photorealistic rendering, a separate 3D model and 3D
   furniture/interior editing → niche tools (easy-floorplan et al.); we are a
   live spatial map. The 3D view approved in
   [#1514](https://github.com/Matysh/houseplan-card/issues/1514) renders the
   canonical plan and its existing state, actions, objects and lights. Users
-  navigate with fixed presets and continue to edit the plan in 2D.
+  navigate with fixed presets or the above-floor orbit, pan and physical zoom
+  approved in [#1650](https://github.com/Matysh/houseplan-card/issues/1650).
+  They continue to edit the plan in 2D. Free flight, walking simulation and
+  camera navigation below the floor are outside this scope.
 - General CAD, architectural drafting and construction-document tooling →
   specialised applications. A narrow read-only exception approved on
   2026-08-15 and scoped on 2026-09-07 for

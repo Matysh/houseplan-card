@@ -1,0 +1,125 @@
+/** #1650: real mouse and touch input reach the physical camera and leave fixed gestures intact. */
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { launch, finish } from './serve.mjs';
+
+const canvas = 'canvas[data-hp-plan-3d-ready]';
+const coords = (box, x, y) => [box.x + box.width * x, box.y + box.height * y];
+const distance = (a, b) => Math.hypot(...a.map((value, i) => value - b[i]));
+const evidence = process.env.HOUSEPLAN_FREE_CAMERA_SCREENSHOTS;
+if (evidence) mkdirSync(evidence, { recursive: true });
+const capture = async (page, name) => {
+  if (evidence) await page.screenshot({ path: join(evidence, name + '.png') });
+};
+
+async function show3d(page) {
+  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  const view = page.locator(canvas);
+  await view.waitFor({ state: 'visible' });
+  return view;
+}
+
+async function read(page) {
+  return page.evaluate(() => {
+    const card = window.__card, host = card._plan3dHost, frame = host?.viewport.painted, stage = host?.canvas.closest('.stage');
+    return {
+      free: host?.freeCamera, position: frame?.camera.position.toArray(),
+      orientation: frame?.camera.quaternion.toArray(), zoom: card._zoom,
+      crop: [host?.crop?.x, host?.crop?.y, host?.crop?.w, host?.crop?.h],
+      preset: card._rotation, coasting: host?.coasting,
+      captionGroup: host?.captions.group.id, captionCount: host?.captions.group.children.length,
+      stageOwnsCaptions: stage?.hasAttribute('data-hp-3d-room-captions'),
+      frameTimes: JSON.parse(stage?.dataset.hpCameraFrameMs ?? '[]'),
+    };
+  });
+}
+
+const desktop = await launch({ width: 1220, height: 900 }, 2, [], { reducedMotion: 'no-preference' });
+try {
+  const { page } = desktop;
+  const view = await show3d(page), box = await view.boundingBox();
+  assert.ok(box);
+  const [x, y] = coords(box, .47, .58);
+  const initial = await read(page);
+  assert.ok(initial.position && initial.stageOwnsCaptions && initial.captionCount > 0);
+  await capture(page, 'desktop-fixed');
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 135, y - 60, { steps: 8 });
+  const orbit = await read(page);
+  assert.ok(orbit.free && distance(orbit.orientation, initial.orientation) > .05);
+  assert.equal(orbit.captionGroup, initial.captionGroup);
+  assert.equal(orbit.captionCount, initial.captionCount);
+  await page.mouse.up();
+
+  const [px, py] = coords(box, .5, .55);
+  await page.mouse.move(px, py);
+  await page.mouse.down({ button: 'right' });
+  const beforePan = await read(page);
+  await page.mouse.move(px - 85, py + 30, { steps: 6 });
+  await page.mouse.up({ button: 'right' });
+  const pan = await read(page);
+  assert.ok(distance(pan.position, beforePan.position) > 10);
+  assert.ok(distance(pan.orientation, beforePan.orientation) < 1e-8, 'pan does not turn the eye');
+  await page.mouse.move(...coords(box, .48, .54));
+  await page.mouse.wheel(0, -180);
+  const approach = await read(page);
+  assert.ok(distance(approach.position, pan.position) > 5);
+  assert.equal(approach.zoom, initial.zoom, 'free dolly does not overwrite the stored preset scalar');
+  await capture(page, 'desktop-free');
+
+  for (const turn of [-1, 1]) {
+    await page.evaluate(turn => window.__card._rotatePlan(turn), turn);
+    await page.waitForFunction(() => window.__card._plan3dHost?.returning);
+    const moving = await read(page);
+    assert.equal(moving.captionGroup, initial.captionGroup);
+    await page.waitForFunction(() => window.__card._plan3dHost?.freeCamera === false);
+    const exact = await read(page);
+    assert.equal(exact.zoom, initial.zoom);
+    assert.equal(exact.captionGroup, initial.captionGroup);
+  }
+  console.log(JSON.stringify({ case: 'desktop-orbit-pan-dolly-presets', samples: approach.frameTimes }));
+} finally {
+  await finish(desktop.browser);
+}
+
+const mobile = await launch({ width: 430, height: 850 }, 2, [], { isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+try {
+  const { page } = mobile;
+  const view = await show3d(page), box = await view.boundingBox();
+  assert.ok(box);
+  const pointer = await page.context().newCDPSession(page);
+  const touch = (type, points) => pointer.send('Input.dispatchTouchEvent', {
+    type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i + 1 })),
+  });
+  const [x, y] = coords(box, .5, .58);
+  const before = await read(page);
+  await touch('touchStart', [[x - 55, y], [x + 55, y]]);
+  // Both contacts move together; their separation does not open the lens.
+  await touch('touchMove', [[x - 55, y + 32], [x + 55, y + 32]]);
+  await page.waitForFunction(([x, y]) => {
+    const crop = window.__card._plan3dHost?.crop;
+    return crop && Math.hypot(crop.x - x, crop.y - y) > 1e-5;
+  }, before.crop, { timeout: 5000 });
+  const panned = await read(page);
+  assert.equal(panned.free, false);
+  assert.equal(panned.zoom, before.zoom);
+  await touch('touchMove', [[x - 100, y + 32], [x + 100, y + 32]]);
+  await page.waitForFunction(() => window.__card._plan3dHost?.freeCamera === true);
+  const pinched = await read(page);
+  await touch('touchEnd', [[x - 100, y + 32]]);
+  await touch('touchMove', [[x - 115, y + 62]]);
+  assert.ok(distance((await read(page)).orientation, pinched.orientation) < 1e-8, 'lifting one finger does not start orbit');
+  await touch('touchEnd', []);
+  await touch('touchStart', [[x, y]]);
+  await touch('touchMove', [[x + 70, y - 50]]);
+  await touch('touchEnd', []);
+  const orbit = await read(page);
+  assert.ok(distance(orbit.orientation, pinched.orientation) > .05, 'the next one-finger gesture orbits');
+  assert.equal(orbit.zoom, before.zoom);
+  await capture(page, 'touch-free');
+  console.log(JSON.stringify({ case: 'touch-pan-pinch-orbit' }));
+} finally {
+  await finish(mobile.browser);
+}

@@ -11,6 +11,45 @@ const signedArea = (ring: readonly PlanPoint[]) => ring.reduce((area, [x, y], i)
   return area + x * by - bx * y;
 }, 0);
 
+/** Wall cuts and opening bands compute the same junction via different floating
+ * point expressions. Share those vertices before union: otherwise an invisible
+ * crack becomes a full-height internal face in translucent masonry. This is
+ * limited to arithmetic roundoff in the derived 3D mesh, not a plan/grid snap. */
+function masonryJunctions(points: readonly PlanPoint[]) {
+  const magnitude = points.reduce((m, [x, y]) => Math.max(m, Math.abs(x), Math.abs(y)), 1);
+  const tolerance = magnitude * Number.EPSILON * 64;
+  const buckets = new Map<string, PlanPoint[]>();
+  const point = (p: PlanPoint): PlanPoint => {
+    const ix = Math.floor(p[0] / tolerance), iy = Math.floor(p[1] / tolerance);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const found = buckets.get(`${ix + dx},${iy + dy}`)?.find(q =>
+        Math.hypot(p[0] - q[0], p[1] - q[1]) <= tolerance);
+      if (found) return found;
+    }
+    const key = `${ix},${iy}`, bucket = buckets.get(key) ?? [];
+    bucket.push(p); buckets.set(key, bucket);
+    return p;
+  };
+  return { point, tolerance };
+}
+
+function cleanRing(raw: readonly PlanPoint[], tolerance: number): PlanPoint[] {
+  const ring = raw.filter((p, i) => !i || Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]) > tolerance);
+  if (ring.length > 1 && Math.hypot(ring[0][0] - ring[ring.length - 1][0], ring[0][1] - ring[ring.length - 1][1]) <= tolerance) ring.pop();
+  // Boolean intersections can introduce another roundoff-sized step on an
+  // otherwise straight face. It must not be interpreted as a vertical corner.
+  for (let i = 0; ring.length >= 3 && i < ring.length; i++) {
+    const a = ring[(i + ring.length - 1) % ring.length], b = ring[i], c = ring[(i + 1) % ring.length];
+    const dx = c[0] - a[0], dy = c[1] - a[1], length = Math.hypot(dx, dy);
+    const along = (b[0] - a[0]) * dx + (b[1] - a[1]) * dy;
+    if (length > tolerance && along >= 0 && along <= length * length
+        && Math.abs((b[0] - a[0]) * dy - (b[1] - a[1]) * dx) <= tolerance * length) {
+      ring.splice(i, 1); i = Math.max(-1, i - 2);
+    }
+  }
+  return ring.length >= 3 ? [...ring, ring[0]] : [];
+}
+
 /** A slab sees only the masonry present at its height. Its boundary never
  * contains the hidden interface where an opening's apron or header meets
  * the rest of the wall. No camera-dependent geometry or pixels enter here. */
@@ -18,6 +57,9 @@ export function plan3dWallShell(walls: readonly Polygon[], openings: readonly Is
   const masonry = openings.flatMap(opening => {
     return isoOpeningMasonryBands(opening).filter(body=>body.top>body.bottom);
   });
+  const junctions = masonryJunctions([...walls.flat(2), ...masonry.flatMap(body => body.ring)]);
+  const joinedWalls: readonly Polygon[] = walls.map(polygon => polygon.map(ring => ring.map(junctions.point)));
+  const bodies = masonry.map(body => ({ ...body, ring: body.ring.map(junctions.point) }));
   const base: Band = { polygons: walls, low: 0, high: height };
   const levels = [...new Set([0, height, ...masonry.flatMap(body => [body.bottom, body.top])])]
     .filter(level => level >= 0 && level <= height).sort((a, b) => a - b);
@@ -25,9 +67,13 @@ export function plan3dWallShell(walls: readonly Polygon[], openings: readonly Is
   try {
     for (let i = 1; i < levels.length; i++) {
       const low = levels[i - 1], high = levels[i];
-      const cores = masonry.filter(body => body.bottom <= low && body.top >= high)
+      const cores = bodies.filter(body => body.bottom <= low && body.top >= high)
         .map(body => [[...body.ring, body.ring[0]]] as Geom);
-      const geometry = cores.length ? union(cores[0], ...cores.slice(1), ...walls as readonly Geom[]) : walls;
+      const merged = cores.length ? union(cores[0], ...cores.slice(1), ...joinedWalls as readonly Geom[]) : walls;
+      const geometry = merged.flatMap(polygon => {
+        const [outer, ...holes] = polygon.map(ring => cleanRing(ring, junctions.tolerance));
+        return outer?.length ? [[outer, ...holes.filter(ring => ring.length)]] : [];
+      });
       bands.push({ polygons: geometry, low, high });
     }
     return { bands, joined: masonry.length > 0 };

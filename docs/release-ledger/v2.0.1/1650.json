@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1650,
+  "baseStable": "v2.0.1",
+  "category": "major",
+  "rationale": "Adds free 3D navigation, physical camera transitions, scene-depth captions, and per-floor device elevation limits.",
+  "summary": {
+    "ru": "Свободный обзор 3D, приближение внутрь комнат, плавный возврат к ракурсам и высота устройств по срезу стен.",
+    "en": "Explore the 3D plan freely, move into rooms, return smoothly to presets, and set device height using the floor’s wall cut."
+  }
+}

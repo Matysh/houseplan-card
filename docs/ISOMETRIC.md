@@ -1,5 +1,20 @@
 # 3D View
 
+## Free 3D navigation (#1650)
+
+The fixed crop and its saved zoom are separate from an in-memory physical
+camera per floor. Left drag orbits, right drag pans, and the wheel or pinch
+moves along a ray in the displayed frame. A deliberate flick coasts; new
+input stops it. Preset turns interpolate the physical pose and lens rather
+than rotating the DOM surface. Kiosk fits restore the profile camera. The
+free camera is not written to configuration or to a startup snapshot.
+
+Marker glyphs and values stay on their upper faces; room captions retain
+their authored world orientation at 30 cm above the floor. GPU captions
+share scene depth and the same owner across preset transitions. Geometry
+and atlas resources stay resident during motion. Raster detail is reconciled
+at the physical camera and device pixel ratio when the motion settles.
+
 ## Current renderer
 
 The House Plan panel, full Lovelace cards and external screen profiles share

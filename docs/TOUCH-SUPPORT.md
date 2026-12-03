@@ -15,6 +15,13 @@ Approved by the owner on **2026-08-08**. This document is the source of truth
 for product scope, implementation trade-offs, documentation and release
 acceptance on touch devices.
 
+In live 3D (#1650), a single finger orbits after the movement threshold.
+Use two fingers to pan; a deliberate spread or pinch moves the camera through
+the plan. Lifting only one contact does not start a fresh orbit or activate
+an object. The enabled outside edge of the kiosk keeps its floor swipe, and
+Fit all or double tap restores the configured kiosk viewpoint. This does not
+change the 2D or editor gestures.
+
 ## Product contract
 
 House Plan is a **touch-first product in View and kiosk**, but its editors are

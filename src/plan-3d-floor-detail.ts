@@ -1,4 +1,4 @@
-import { Vector3, type Camera } from 'three';
+import { Frustum, Matrix4, Vector3, type Camera } from 'three';
 import type { ViewRect } from './iso-projection';
 
 export interface FloorDetail extends ViewRect { width: number; height: number }
@@ -8,14 +8,23 @@ const MAX_EDGE = 2048;
 /** One bounded tile in world coordinates. The quiet camera is the only consumer. */
 export function plan3dFloorDetail(camera: Camera, bounds: ViewRect,
   pixels: { width: number; height: number }, baseDensity: number): FloorDetail | null {
-  const corners: Vector3[] = [];
-  for (const x of [-1, 1]) for (const y of [-1, 1]) {
-    const near = new Vector3(x, y, -1).unproject(camera), far = new Vector3(x, y, 1).unproject(camera);
-    const drop = near.y - far.y;
-    if (!(drop > 0 && near.y >= 0)) return null;
-    const point = near.lerp(far, near.y / drop);
-    if (!Number.isFinite(point.x + point.z)) return null;
-    corners.push(point);
+  // Clip the authored floor against the actual camera frustum. At a low free
+  // angle the upper screen rays miss the floor; that must not disable detail
+  // for the floor which is still visible in the lower part of the screen.
+  const frustum = new Frustum().setFromProjectionMatrix(
+    new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  let corners = [new Vector3(bounds.x, 0, bounds.y), new Vector3(bounds.x + bounds.w, 0, bounds.y),
+    new Vector3(bounds.x + bounds.w, 0, bounds.y + bounds.h), new Vector3(bounds.x, 0, bounds.y + bounds.h)];
+  for (const plane of frustum.planes) {
+    const clipped: Vector3[] = [];
+    for (let i = 0; i < corners.length; i++) {
+      const a = corners[i], b = corners[(i + 1) % corners.length];
+      const da = plane.distanceToPoint(a), db = plane.distanceToPoint(b);
+      if (da >= 0) clipped.push(a);
+      if ((da >= 0) !== (db >= 0)) clipped.push(a.clone().lerp(b, da / (da - db)));
+    }
+    corners = clipped;
+    if (corners.length < 3) return null;
   }
   const left = Math.min(...corners.map(p => p.x)), right = Math.max(...corners.map(p => p.x));
   const top = Math.min(...corners.map(p => p.z)), bottom = Math.max(...corners.map(p => p.z));

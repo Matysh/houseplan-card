@@ -1,9 +1,14 @@
-import { Box3, Mesh, type Scene } from 'three';
-import { plan3dCamera, plan3dPaintBounds } from './plan-3d-camera';
+import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector3, type Camera, type Scene } from 'three';
+import { plan3dCamera, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
+import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
+import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
+import { GRID_PITCH } from './canvas-constants';
 import { Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
 import { Plan3dViewport, type Plan3dFrame, type Plan3dOutputEvent } from './plan-3d-viewport';
 import { readPlan3dMarkerFaces, type Plan3dMarker } from './plan-3d-markers';
 import { Plan3dLightMotion } from './plan-3d-light-motion';
+import { Plan3dCaptionLayer } from './plan-3d-captions';
+import { plan3dLabelPlane } from './plan-3d-label-plane';
 import type { IsoCamera, PlanPoint, ViewRect } from './iso-projection';
 
 export interface Plan3dPresentation {
@@ -16,6 +21,7 @@ export interface Plan3dPresentation {
   lightScope?: string;
   animateLights?: boolean;
   labelShadows?: readonly Plan3dContactShadow[];
+  navigation?: Plan3dNavigation;
 }
 
 function* snapshotBoxes(scene: Scene): Iterable<Box3> {
@@ -35,6 +41,9 @@ function* snapshotBoxes(scene: Scene): Iterable<Box3> {
 export class Plan3dHost {
   private readonly world: Plan3dWorld;
   private readonly viewport: Plan3dViewport;
+  private readonly captions: Plan3dCaptionLayer;
+  private captionsDirty = true;
+  private readonly cameraFrameTimes: number[] = [];
   private presentation: Plan3dPresentation | undefined;
   private crop: ViewRect | undefined;
   private markers: readonly Plan3dMarker[] = [];
@@ -47,6 +56,173 @@ export class Plan3dHost {
   private paintedMarkers?: readonly Plan3dMarker[];
   private disposed = false;
   private stamp?: string;
+  private free?: Plan3dFreeCamera;
+  private freeNavigation?: Plan3dNavigation;
+  private settle = 0;
+  private returnFrame = 0;
+  private returnPending?: () => void;
+  private returning?: { from: FreeCameraState; to: FreeCameraState; start: number; done: () => void };
+  private orbitSamples: OrbitSample[] = [];
+  private coasting = false;
+  private readonly ray = new Raycaster();
+  private occluders: Mesh[] = [];
+  private readonly depthBounds = new Box3();
+  private readonly cameraFrustum = new Frustum();
+  private readonly viewProjection = new Matrix4();
+
+  get freeCamera(): boolean { return !!this.free; }
+  get freeAzimuth(): number | undefined { return this.free?.azimuth; }
+
+  stopCameraMotion(): void {
+    const active=!!this.returnFrame;
+    this.cancelReturn();this.orbitSamples=[];
+    if(active)this.draw(true);
+  }
+
+  beginOrbit(x:number,y:number,at:number): void {
+    this.stopCameraMotion();this.sampleOrbit(x,y,at);
+  }
+
+  sampleOrbit(x:number,y:number,at:number): void {
+    const box=this.canvas.getBoundingClientRect();
+    this.orbitSamples.push({x:x/Math.max(1,box.width)*Math.PI*2,y:y/Math.max(1,box.height)*Math.PI,at});
+    while(this.orbitSamples.length>2 && (this.orbitSamples.length>16 || at-this.orbitSamples[1].at>120))
+      this.orbitSamples.shift();
+  }
+
+  releaseOrbit(at:number): void {
+    let velocity=orbitReleaseVelocity(this.orbitSamples,at);
+    this.orbitSamples=[];
+    const win=this.canvas.ownerDocument.defaultView;
+    if(!velocity||!this.free||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    this.cancelReturn();win.clearTimeout(this.settle);this.coasting=true;
+    let last=this.now();const started=last;
+    const tick=(now:number)=>{
+      this.returnFrame=0;
+      if(!this.coasting||!this.free||this.disposed)return;
+      if(this.canvas.ownerDocument.hidden||this.viewport.blocked||now-last>500||now-started>3000) {
+        this.coasting=false;this.draw(true);return;
+      }
+      const step=orbitCoastStep(velocity!,Math.max(0,now-last)/1000);last=now;velocity=step.velocity;
+      const box=this.canvas.getBoundingClientRect();
+      this.free.orbit(step.x*box.width/(Math.PI*2),step.y*box.height/Math.PI,box.width,box.height);
+      if(this.free.altitude<=0&&velocity.y<0 || this.free.altitude>=90&&velocity.y>0)velocity.y=0;
+      if(this.freeNavigation)this.freeNavigation.pose=this.free.state();
+      if(Math.hypot(velocity.x,velocity.y)<.02) {this.coasting=false;this.draw(true);return;}
+      this.draw(true,true);this.returnFrame=win.requestAnimationFrame(tick);
+    };
+    this.returnFrame=win.requestAnimationFrame(tick);
+  }
+
+  private startFree(): Plan3dFreeCamera | undefined {
+    if (!this.free && this.frame && this.presentation) {
+      const box=this.canvas.getBoundingClientRect();
+      this.free=new Plan3dFreeCamera(this.frame.camera,GRID_PITCH/this.presentation.world.cellCm,
+        this.presentation.content,box.width/box.height);
+      this.freeNavigation=this.presentation.navigation;
+    }
+    return this.free;
+  }
+
+  navigate(kind:'orbit'|'pan'|'dolly',a:number,b:number=0,x=.5,y=.5): boolean {
+    this.cancelReturn();
+    if(kind!=='orbit')this.orbitSamples=[];
+    const free=this.startFree();if(!free)return false;
+    const box=this.canvas.getBoundingClientRect();
+    if(kind==='orbit') free.orbit(a,b,box.width,box.height);
+    else if(kind==='pan') free.pan(a,b,box.width,box.height);
+    else free.dolly(a,x,y);
+    if(this.freeNavigation)this.freeNavigation.pose=free.state();
+    this.draw(true,true);
+    const win=this.canvas.ownerDocument.defaultView;
+    win?.clearTimeout(this.settle);
+    this.settle=win?.setTimeout(()=>this.draw(true),160)??0;
+    return true;
+  }
+
+  resetFree(): void {
+    this.cancelReturn();
+    if(this.freeNavigation)delete this.freeNavigation.pose;
+    this.free=undefined;this.draw(true);
+  }
+
+  /** Keep the live pose until the next render supplies the destination preset
+   * and its final crop. Never flash the old fixed camera before that render. */
+  returnToPreset(done: () => void): void {
+    this.cancelReturn();
+    // Fixed-to-fixed turns use the same physical camera animation. A CSS
+    // rotation of the canvas also distorts DOM measurements of 3D captions.
+    if(this.startFree())this.returnPending=done;
+  }
+
+  private cancelReturn(): void {
+    this.canvas.ownerDocument.defaultView?.cancelAnimationFrame(this.returnFrame);
+    this.returnFrame=0;
+    this.returnPending=undefined;
+    this.returning=undefined;
+    this.coasting=false;
+  }
+
+  private beginReturn(): void {
+    const {free,presentation,crop,returnPending:done}=this;
+    if(!free||!presentation||!crop||!done)return;
+    this.returnPending=undefined;
+    const box=this.canvas.getBoundingClientRect();
+    const target=plan3dCamera(presentation.preset,presentation.bounds,presentation.content,
+      presentation.cameraHeight??presentation.sectionHeight,crop);
+    const destination=new Plan3dFreeCamera(target,GRID_PITCH/presentation.world.cellCm,
+      presentation.content,box.width/box.height);
+    this.animateFreeTo(destination.state(),()=>{this.resetFree();done();});
+  }
+
+  /** One interruptible pose animation for room focus and preset restoration. */
+  private animateFreeTo(to:FreeCameraState,done:()=>void,animate=true): void {
+    const free=this.free;if(!free)return;
+    const win=this.canvas.ownerDocument.defaultView;
+    win?.clearTimeout(this.settle);
+    const motion=this.returning={from:free.state(),to,start:this.now(),done};
+    const paint=(progress:number)=>{
+      const size=this.canvas.getBoundingClientRect();
+      free.interpolate(motion.from,motion.to,progress,size.width/size.height);
+      if(this.freeNavigation)this.freeNavigation.pose=free.state();
+      this.draw(true,progress<1);
+    };
+    if(!animate||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      paint(1);this.returning=undefined;done();return;
+    }
+    const tick=(now:number)=>{
+      this.returnFrame=0;
+      if(this.disposed||this.returning!==motion||!this.free)return;
+      const progress=Math.min(1,Math.max(0,(now-motion.start)/650));
+      if(progress>=1) {
+        paint(1);this.returning=undefined;motion.done();return;
+      }
+      const eased=progress*progress*(3-2*progress);
+      paint(eased);
+      this.returnFrame=win.requestAnimationFrame(tick);
+    };
+    this.returnFrame=win.requestAnimationFrame(tick);
+  }
+
+  fitRoom(bounds:ViewRect,animate=true,viewport?:ViewRect): boolean {
+    if(!this.presentation)return false;
+    this.cancelReturn();
+    const free=this.startFree();if(!free)return false;
+    const box=this.canvas.getBoundingClientRect(),aspect=box.width/box.height;
+    const destination=new Plan3dFreeCamera(free.camera,GRID_PITCH/this.presentation.world.cellCm,
+      this.presentation.content,aspect,free.state());
+    destination.fit(bounds,this.presentation.sectionHeight,true,aspect,viewport);
+    this.animateFreeTo(destination.state(),()=>{},animate);
+    return true;
+  }
+
+  fitFree(bounds:ViewRect,viewport?:ViewRect): boolean {
+    if(!this.free||!this.presentation)return false;
+    this.cancelReturn();
+    this.free.fit(bounds,this.presentation.sectionHeight,false,undefined,viewport);
+    if(this.freeNavigation)this.freeNavigation.pose=this.free.state();
+    this.draw(true);return true;
+  }
 
   constructor(readonly canvas: HTMLCanvasElement, readonly view: SVGSVGElement,
     normalOffset: number, private readonly onFailure: () => void,
@@ -54,6 +230,8 @@ export class Plan3dHost {
     onOutput?: (event: Plan3dOutputEvent) => void) {
     const document = canvas.ownerDocument;
     this.world = new Plan3dWorld(document, normalOffset, () => this.draw());
+    this.captions = new Plan3dCaptionLayer(document);
+    this.world.scene.add(this.captions.group);
     try {
       this.viewport = new Plan3dViewport(canvas, () => this.fail(), (frame) => {
         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
@@ -67,6 +245,7 @@ export class Plan3dHost {
         onOutput?.(event);
       });
     } catch (error) {
+      this.captions.dispose();
       this.world.dispose();
       throw error;
     }
@@ -92,10 +271,29 @@ export class Plan3dHost {
         contrast ? [] : markers, contrast ? [] : presentation.labelShadows ?? []);
       this.outlineMembers = new Set(outlines.filter(outline => outline.outline).flatMap(outline => outline.members));
       this.presentation = presentation;
+      this.captionsDirty = true;
+      if(this.freeNavigation!==presentation.navigation) {
+        this.cancelReturn();
+        this.freeNavigation=presentation.navigation;this.free=undefined;
+        if(presentation.navigation?.pose) {
+          const box=this.canvas.getBoundingClientRect();
+          this.free=new Plan3dFreeCamera(plan3dCamera(presentation.preset,presentation.bounds,presentation.content,
+            presentation.cameraHeight??presentation.sectionHeight,crop),GRID_PITCH/presentation.world.cellCm,
+            presentation.content,box.width/box.height,presentation.navigation.pose);
+        }
+      }
+      this.occluders=[];
+      this.world.scene.traverseVisible(object=>{
+        if(object instanceof Mesh && !object.userData.plan3dPick?.id && object.userData.plan3dPick?.occludes !== false) {
+          const materials=Array.isArray(object.material)?object.material:[object.material];
+          if(materials.some(material=>material.visible&&(!material.transparent||material.opacity>=1)))this.occluders.push(object);
+        }
+      });
       this.markers = markers;
       this.markerIds = new Set(markers.map(marker => marker.id));
       this.crop = crop;
       this.stamp = stamp;
+      this.beginReturn();
       this.draw(true);
     } catch {
       this.fail();
@@ -145,39 +343,113 @@ export class Plan3dHost {
   }
 
   private draw(immediate = false, cameraOnly = false): void {
+    const started=this.now();
     const { presentation, crop } = this;
     if (this.disposed || !presentation || !crop) return;
     try {
       if (!(crop.w > 0 && crop.h > 0)) return;
       const { bounds, content, preset, sectionHeight, cameraHeight = sectionHeight } = presentation;
-      const camera = plan3dCamera(preset, bounds, content, cameraHeight, crop);
+      const box=this.canvas.getBoundingClientRect();
+      if(!cameraOnly) {
+        // Geometry bounds are retained through navigation; only eight box
+        // corners are transformed per camera frame, never the model vertices.
+        this.depthBounds.makeEmpty();
+        for(const bounds of snapshotBoxes(this.world.scene))this.depthBounds.union(bounds);
+      }
+      const camera = this.free?.update(box.width/box.height,this.depthBounds) ?? plan3dCamera(preset, bounds, content, cameraHeight, crop);
       if (presentation.world.floorInk?.detail && !this.viewport.blocked) {
         const pixels = this.viewport.pixelSize();
-        this.world.scheduleFloorDetail(camera, pixels, [pixels.width, pixels.height, crop.x, crop.y, crop.w, crop.h,
-          preset.rotDeg, preset.tiltDeg, cameraHeight, bounds.x, bounds.y, bounds.w, bounds.h,
-          content.x, content.y, content.w, content.h].join('|'));
+        this.world.scheduleFloorDetail(camera, pixels, [pixels.width, pixels.height,
+          ...camera.projectionMatrix.elements, ...camera.matrixWorldInverse.elements].join('|'));
       }
-      // The gesture moves existing meshes. Reconcile glyph raster density on
-      // the next authored frame instead of touching every marker each tick.
+      // Reconcile projected glyph density after motion settles, not on every
+      // gesture tick. Free-camera pose is independent of the authored crop.
       if (!cameraOnly) {
         const { width, height } = this.viewport.pixelSize();
-        const markerFrame = [width, height, crop.x, crop.y, crop.w, crop.h, preset.rotDeg, preset.tiltDeg, cameraHeight].join('|');
+        const markerFrame = [width, height, ...camera.projectionMatrix.elements, ...camera.matrixWorldInverse.elements].join('|');
         if (markerFrame !== this.markerFrame || this.markers !== this.paintedMarkers) {
           this.markerFrame = markerFrame;
           this.paintedMarkers = this.markers;
           this.world.presentMarkers(this.markers, width / crop.w, { camera, width, height });
         }
-        this.updateLights();
       }
+      const stage=this.canvas.closest('.stage');
+      // One caption owner in presets, during animation and in free orbit.
+      // Switching back to DOM ink at a preset boundary caused LQI flashes.
+      stage?.setAttribute('data-hp-3d-captions','');
+      this.projectOverlays(camera,cameraOnly);
+      this.positionHomeArrow(stage, camera);
+      stage?.setAttribute('data-hp-floor-ink',JSON.stringify(this.world.floorInkDiagnostic));
+      this.captions.group.visible=true;
+      if(stage) {
+        if(this.captionsDirty) {
+          this.captions.present(stage,box.width/crop.w,this.now());
+          this.captionsDirty=false;
+        }
+        this.captions.update(box.height,box.width/crop.w,this.now());
+      }
+      stage?.setAttribute('data-hp-3d-room-captions','');
+      if(!cameraOnly)this.updateLights();
       this.frame = {
-        scene: this.world.scene, camera, motion: cameraOnly, sectionHeight,
+        scene: this.world.scene, camera, motion: cameraOnly, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
         prioritizeMarkers: this.world.hasModels && this.markers.length > 0,
         complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
       };
       this.viewport.present(this.frame, immediate);
+      if(cameraOnly&&immediate&&this.free) {
+        this.cameraFrameTimes.push(Math.round((this.now()-started)*10)/10);
+        if(this.cameraFrameTimes.length>60)this.cameraFrameTimes.shift();
+        stage?.setAttribute('data-hp-camera-frame-ms',JSON.stringify(this.cameraFrameTimes));
+      }
     } catch {
       this.fail();
     }
+  }
+
+  private projectOverlays(camera:Camera,cameraOnly=false): void {
+    const stage=this.canvas.closest('.stage');
+    stage?.toggleAttribute('data-hp-free-camera',!!this.free);
+    if(!this.presentation||!this.crop)return;
+    const box=this.canvas.getBoundingClientRect(),point=new Vector3(),target=new Vector3();
+    const unit=box.width/this.crop.w;
+    for(const element of stage?.querySelectorAll<HTMLElement>('[data-hp-world]')??[]) {
+      const room=element.classList.contains('roomlabel');
+      const [x,z,worldHeight]=element.dataset.hpWorld!.split(',').map(Number);
+      if(!Number.isFinite(x+z+worldHeight))continue;
+      target.set(x,worldHeight,z);point.copy(target).project(camera);
+      const depth=target.clone().applyMatrix4(camera.matrixWorldInverse).z;
+      let visible=depth < 0 && point.z>=-1 && point.z<=1 && Math.abs(point.x)<1.2 && Math.abs(point.y)<1.2;
+      // Only settle the invisible DOM hit targets. Visible caption fragments
+      // use the GPU depth buffer, including partial occlusion below the anchor.
+      if(visible && !cameraOnly && !element.classList.contains('dev')) {
+        const direction=target.clone().sub(camera.position),distance=direction.length();
+        this.ray.set(camera.position,direction.normalize());this.ray.far=Math.max(0,distance-.5);
+        visible=!this.ray.intersectObjects(this.occluders,false).length;
+      }
+      element.toggleAttribute('data-hp-free-hidden',!visible);
+      element.style.setProperty('--hp-free-x',`${(point.x+1)*50}%`);
+      element.style.setProperty('--hp-free-y',`${(1-point.y)*50}%`);
+      const scale=Math.max(.05,Math.min(1.5,box.height*camera.projectionMatrix.elements[5]/(-2*depth)/unit));
+      element.style.setProperty('--hp-free-scale',String(scale));
+      if(room) element.style.setProperty('--hp-room-world-plane',
+        `matrix3d(${plan3dLabelPlane(camera,[x,worldHeight,z],unit,box.width,box.height).join(',')})`);
+    }
+  }
+
+  private positionHomeArrow(stage: Element | null, camera: Camera): void {
+    const arrow = stage?.querySelector<HTMLButtonElement>('[data-hp-3d-home]');
+    if (!arrow) return;
+    if (!this.free || this.depthBounds.isEmpty()) { arrow.hidden = true; return; }
+    this.cameraFrustum.setFromProjectionMatrix(this.viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    arrow.hidden = this.cameraFrustum.intersectsBox(this.depthBounds);
+    if (arrow.hidden) return;
+    const eye = this.depthBounds.getCenter(new Vector3()).applyMatrix4(camera.matrixWorldInverse);
+    const x = eye.x * camera.projectionMatrix.elements[0], y = -eye.y * camera.projectionMatrix.elements[5];
+    const scale = 45 / Math.max(Math.abs(x), Math.abs(y), 1e-8);
+    arrow.style.left = `${50 + (x || y ? x * scale : -45)}%`;
+    arrow.style.top = `${50 + y * scale}%`;
+    const icon = arrow.firstElementChild as HTMLElement | null;
+    if (icon) icon.style.transform = `rotate(${(x || y ? Math.atan2(y, x) : Math.PI) * 180 / Math.PI}deg)`;
   }
 
   private now(): number { return this.canvas.ownerDocument.defaultView?.performance.now() ?? 0; }
@@ -185,11 +457,12 @@ export class Plan3dHost {
   private updateLights(): void {
     const state = this.light.frame(this.now());
     this.world.presentLights(state.sources);
-    if (state.active && !this.animate && !this.canvas.ownerDocument.hidden && !this.viewport.blocked) {
+    if ((state.active || this.captions.animated(this.now())) && !this.animate && !this.canvas.ownerDocument.hidden && !this.viewport.blocked) {
       this.animate = this.canvas.ownerDocument.defaultView?.requestAnimationFrame(() => {
         this.animate = 0;
         if (this.disposed || !this.frame) return;
         try {
+          this.captions.update(this.canvas.clientHeight,this.canvas.clientWidth/(this.crop?.w??1),this.now());
           this.updateLights();
           this.viewport.present({ ...this.frame });
         } catch { this.fail(); }
@@ -199,13 +472,55 @@ export class Plan3dHost {
 
   pick(clientX: number, clientY: number): string | undefined {
     const box = this.canvas.getBoundingClientRect();
-    return this.viewport.pick((clientX - box.left) / box.width, (clientY - box.top) / box.height);
+    const x = (clientX - box.left) / box.width, y = (clientY - box.top) / box.height;
+    const exact = this.viewport.pick(x, y);
+    const frame = this.viewport.interactiveFrame(x, y);
+    if (exact || !frame) return exact;
+    // Keep an accessible fallback around tiny bodies, only after the actual
+    // visible output had no other target. Do not extend hits through masonry.
+    const { camera } = frame;
+    const candidates = this.markers.flatMap(marker => {
+      const top = marker.height;
+      const p = new Vector3(marker.center[0], top, marker.center[1]).project(camera);
+      if (p.z < -1 || p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1) return [];
+      const u = (p.x + 1) / 2, v = (1 - p.y) / 2;
+      const dx = (u - x) * box.width, dy = (v - y) * box.height;
+      return Math.abs(dx) <= 22 && Math.abs(dy) <= 22 ? [{ id: marker.id, top, u, v, distance: dx * dx + dy * dy }] : [];
+    }).sort((a, b) => a.distance - b.distance);
+    for (const candidate of candidates) {
+      const at = plan3dPointAtHeight(camera, x, y, candidate.top);
+      if (!at || this.occludedAt(camera, new Vector3(at[0], candidate.top, at[1]))) continue;
+      if (this.viewport.pick(candidate.u, candidate.v) === candidate.id) return candidate.id;
+    }
+    return undefined;
   }
 
   pointOnSection(clientX: number, clientY: number): PlanPoint | undefined {
     if (!this.canvas.hasAttribute('data-hp-plan-3d-ready')) return undefined;
     const box = this.canvas.getBoundingClientRect();
-    return this.viewport.pointOnSection((clientX - box.left) / box.width, (clientY - box.top) / box.height);
+    const x = (clientX - box.left) / box.width, y = (clientY - box.top) / box.height;
+    if (!this.free) return this.viewport.pointOnSection(x, y);
+    const frame = this.viewport.interactiveFrame(x, y);
+    if (!frame) return undefined;
+    const { camera, sectionHeight } = frame;
+    if (sectionHeight && camera.position.y > sectionHeight) {
+      const top = plan3dPointAtHeight(camera, x, y, sectionHeight);
+      if (top) return top;
+    }
+    const floor = plan3dPointAtHeight(camera, x, y, 0);
+    if (!floor) return undefined;
+    return this.occludedAt(camera, new Vector3(floor[0], 0, floor[1])) ? undefined : floor;
+  }
+
+  private occludedAt(camera: Camera, target: Vector3): boolean {
+    const delta = target.sub(camera.position);
+    this.ray.set(camera.position, delta.clone().normalize());
+    this.ray.far = Math.max(0, delta.length() - .5);
+    return this.ray.intersectObjects(this.occluders, false).some(hit => {
+      const mesh = hit.object as Mesh;
+      const material = Array.isArray(mesh.material) ? mesh.material[hit.face?.materialIndex ?? 0] : mesh.material;
+      return material?.visible && (!material.transparent || material.opacity >= 1);
+    });
   }
 
   presentRoomHover(input: Plan3dRoomHover | undefined): void {
@@ -257,8 +572,14 @@ export class Plan3dHost {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.cancelReturn();
     this.canvas.ownerDocument.defaultView?.cancelAnimationFrame(this.animate);
+    this.canvas.ownerDocument.defaultView?.clearTimeout(this.settle);
+    this.canvas.closest('.stage')?.removeAttribute('data-hp-free-camera');
+    this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-captions');
+    this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-room-captions');
     this.viewport.dispose();
+    this.captions.dispose();
     this.world.dispose();
     this.presentation = undefined;
     this.crop = undefined;

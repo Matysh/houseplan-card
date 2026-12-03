@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Orbit, pan and move through the 3D plan, return smoothly to a preset, and set device height using the actual wall cut of its floor (#1650).
+
 ## v2.0.1 — 2026-12-03
 
 - Add skylights, GLB import, and height settings for stairs, furniture, and wall cuts (#934, #1627, #1629, #1644).

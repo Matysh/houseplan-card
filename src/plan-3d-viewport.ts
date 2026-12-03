@@ -444,7 +444,7 @@ export class Plan3dViewport {
   }
 
   /** Coordinates are fractions of the visible canvas, from its top left. */
-  private interactiveFrame(x: number, y: number): Plan3dFrame | undefined {
+  interactiveFrame(x: number, y: number): Plan3dFrame | undefined {
     if (this.disposed || !this.visible || !this.painted || this.recoveryPending || this.blocked || this.canvas.ownerDocument.hidden
       || !(x >= 0 && x < 1 && y >= 0 && y < 1)) return undefined;
     return this.painted;

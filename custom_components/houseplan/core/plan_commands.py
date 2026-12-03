@@ -61,6 +61,7 @@ from .import_export import live_layout
 from .input_policy import HA_INPUT_POLICY, STRICT_INPUT_POLICY, InputLimit
 from .junction_limits import JunctionLimitError, validate_junction_limits
 from .led_strips import led_strip_link_report, preserve_led_strips
+from .marker_height import validate_marker_height_changes
 from .marker_placement import repair_marker_spaces
 from .model_asset_features import MODEL_ASSETS_API, guard_model_assets_write
 from .opening_features import guard_opening_features_write
@@ -561,6 +562,7 @@ class PlanCommands:
                 )
                 validate_roof_window_edits(checked, previous)
                 repair_marker_spaces(checked)
+                validate_marker_height_changes(checked, previous)
                 copied = is_saved_space_copy(checked, previous)
                 geometry_previous = checked if copied else previous
                 validate_active_marker_ids(checked, previous)
@@ -823,6 +825,7 @@ class PlanCommands:
                 )
                 validate_roof_window_edits(checked, previous)
                 repair_marker_spaces(checked)
+                validate_marker_height_changes(checked, previous)
                 if len(json.dumps(checked, separators=(",", ":"))) > MAX_CONFIG_BYTES:
                     raise CommandError("too_large", "Configuration exceeds the store limit")
                 validate_active_marker_ids(checked, previous)

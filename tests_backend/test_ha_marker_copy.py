@@ -314,3 +314,22 @@ async def test_issue_1608_config_rejects_invalid_marker_heights_without_losing_z
     accepted = await _send(client, {"type": "houseplan/config/set", "config": changed, "expected_rev": before[0]["rev"]})
     assert accepted["success"], accepted
     assert "height_cm" not in (await _pair(client))[0]["config"]["markers"][0]
+
+
+@pytest.mark.parametrize(("active_strip", "limit"), [(False, 273.52), (True, 277.975)])
+async def test_issue_1650_config_saves_height_at_tall_wall_cut(hass, hass_ws_client, active_strip, limit):
+    client, before = await _seed(hass, hass_ws_client, active_strip=active_strip)
+    cfg = copy.deepcopy(before[0]["config"])
+    cfg["spaces"][0].setdefault("settings", {})["wall_section_height_cm"] = 280
+    cfg["markers"][0]["height_cm"] = limit
+    request = {"type": "houseplan/config/set", "config": cfg, "expected_rev": before[0]["rev"],
+               "scene_heights_api": 2}
+    accepted = await _send(client, request)
+    assert accepted["success"], accepted
+    saved = await _pair(client)
+    assert saved[0]["config"]["markers"][0]["height_cm"] == limit
+
+    cfg["markers"][0]["height_cm"] = limit + 0.001
+    refused = await _send(client, {**request, "expected_rev": saved[0]["rev"]})
+    assert not refused["success"], refused
+    assert await _pair(client) == saved

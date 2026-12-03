@@ -96,22 +96,30 @@ export async function runWebglBenchmark({ profile, samples, warmups, iterations,
         };
         const stage = card.renderRoot.querySelector('.stage');
         const rect = stage.getBoundingClientRect();
+        const physicalCamera = typeof host().navigate === 'function';
+        const pose = () => host().viewport.painted?.camera.position.toArray() ?? [];
+        const moved = (before, after) => before.some((value, i) => Math.abs(value - after[i]) > 1e-6);
+        const eyeBeforeZoom = pose();
         const cropBefore = { ...host().crop };
         const zoom3dMs = await duration(async () => {
           stage.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, clientX: rect.left + rect.width / 2,
             clientY: rect.top + rect.height / 2, bubbles: true, cancelable: true }));
           await card.updateComplete;
         }, 'zoom', true);
-        if (host().crop.w === cropBefore.w) throw Error(profile + ': wheel did not change 3D camera');
+        if (physicalCamera ? !moved(eyeBeforeZoom, pose()) : host().crop.w === cropBefore.w)
+          throw Error(profile + ': wheel did not change 3D camera');
+        const eyeBeforePan = pose();
         const panBefore = { ...host().crop };
         const pan3dMs = await duration(async () => {
           const x = rect.left + rect.width * .8, y = rect.top + rect.height * .8;
-          stage.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 91, button: 0, buttons: 1, clientX: x, clientY: y, bubbles: true }));
-          stage.dispatchEvent(new PointerEvent('pointermove', { pointerId: 91, buttons: 1, clientX: x + 40, clientY: y + 30, bubbles: true }));
-          stage.dispatchEvent(new PointerEvent('pointerup', { pointerId: 91, button: 0, clientX: x + 40, clientY: y + 30, bubbles: true }));
+          const button = physicalCamera ? 2 : 0, buttons = physicalCamera ? 2 : 1;
+          stage.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 91, button, buttons, clientX: x, clientY: y, bubbles: true }));
+          stage.dispatchEvent(new PointerEvent('pointermove', { pointerId: 91, buttons, clientX: x + 40, clientY: y + 30, bubbles: true }));
+          stage.dispatchEvent(new PointerEvent('pointerup', { pointerId: 91, button, clientX: x + 40, clientY: y + 30, bubbles: true }));
           await card.updateComplete;
         }, 'pan', true);
-        if (host().crop.x === panBefore.x && host().crop.y === panBefore.y) throw Error(profile + ': pointer did not pan 3D camera');
+        if (physicalCamera ? !moved(eyeBeforePan, pose()) : host().crop.x === panBefore.x && host().crop.y === panBefore.y)
+          throw Error(profile + ': pointer did not pan 3D camera');
         const deviceIds = new Set(Object.entries(fixture.layout).filter(([, point]) => point.s === card._space).map(([id]) => id));
         const entityId = Object.keys(fixture.states).find(id => id.startsWith('light.') && deviceIds.has(fixture.entities[id]?.device_id));
         if (!entityId) throw Error('No on-floor light in benchmark fixture');
