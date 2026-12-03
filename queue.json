@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32265,
-  "nextTicket": 838,
+  "revision": 32266,
+  "nextTicket": 839,
   "nextFence": 838,
   "tasks": {
     "934": {
@@ -6743,6 +6743,20 @@
         "status": "published",
         "sourceSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c"
       }
+    },
+    "1654": {
+      "issue": 1654,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1654-iso-sun-witness",
+      "materialSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 838,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796274917687,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7550,7 +7564,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1654
+  ],
   "active": null,
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
@@ -7799,6 +7815,19 @@
           "eventId": "github:46938598178:1:spec:1650:spec-attention:spec-attention:1650"
         },
         "delivered": true
+      }
+    },
+    "finish:0b2f55e0-4d37-4dbc-9f72-613e507d3fd3": {
+      "digest": "a227e0a635ef595eb3d634b5cb2275577cd574ce2c683d30fe708c835ed6048b",
+      "issue": 1654,
+      "message": {
+        "kind": "queued",
+        "issue": 1654,
+        "at": 1796274917687,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
       }
     }
   },
