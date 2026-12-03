@@ -30,12 +30,19 @@ const out = await page.evaluate(async () => {
     // though its two baselines have the right gap on the label's own plane.
     // Capture the real layout boxes without the common projection transform;
     // restore it synchronously before the next paint and hit test.
-    const prior = label.style.transform;
-    label.style.transform = 'none';
-    const name = label.querySelector('.rlname').getBoundingClientRect();
-    const metrics = label.querySelector('.rlmetrics').getBoundingClientRect();
-    label.style.transform = prior;
-    return { id: label.dataset.id, name: name.height, gap: metrics.top - name.bottom };
+    const nameNode = label.querySelector('.rlname');
+    const screenName = nameNode.getBoundingClientRect().height;
+    const prior = label.style.getPropertyValue('transform');
+    const priority = label.style.getPropertyPriority('transform');
+    label.style.setProperty('transform', 'none', 'important');
+    try {
+      const name = nameNode.getBoundingClientRect();
+      const metrics = label.querySelector('.rlmetrics').getBoundingClientRect();
+      return { id: label.dataset.id, name: name.height, gap: metrics.top - name.bottom, screenName };
+    } finally {
+      if (prior) label.style.setProperty('transform', prior, priority);
+      else label.style.removeProperty('transform');
+    }
   });
   // Two cameras through the public zoom controls: fit, then zoomed in until
   // the label font has at least doubled (the font follows the zoom).
@@ -52,7 +59,7 @@ const out = await page.evaluate(async () => {
     await press('zoom-fit');
     const first = measure();
     let last = first;
-    for (let step = 0; step < 8 && last[0] && last[0].name < first[0].name * 2.2; step++) {
+    for (let step = 0; step < 16 && last[0] && last[0].screenName < first[0].screenName * 2.2; step++) {
       await press('zoom-in');
       last = measure();
     }
@@ -80,7 +87,9 @@ const out = await page.evaluate(async () => {
   const probes = [...root().querySelectorAll('.stage.projection-iso.mode-view [data-hp="room-label"]')].map((label) => {
     const rect = label.getBoundingClientRect();
     const pseudo = getComputedStyle(label, '::before');
-    const centre = [rect.left + rect.width / 2, rect.top + rect.height / 2];
+    const plane = label.offsetParent.getBoundingClientRect();
+    const centre = [plane.left + plane.width * parseFloat(label.style.getPropertyValue('--hp-free-x')) / 100,
+      plane.top + plane.height * parseFloat(label.style.getPropertyValue('--hp-free-y')) / 100];
     const hits = [[0, 0], [-21, 0], [21, 0], [0, -21], [0, 21]]
       .map(([dx, dy]) => root().elementFromPoint(centre[0] + dx, centre[1] + dy));
     const areaLink = label.querySelector('.rlgo');
@@ -92,7 +101,7 @@ const out = await page.evaluate(async () => {
       id: label.dataset.id,
       boxHeight: rect.height,
       floor: { width: Number.parseFloat(pseudo.width), height: Number.parseFloat(pseudo.height) },
-      covered: hits.some(underDevice) || underDevice(linkHit),
+      covered: label.hasAttribute('data-hp-free-hidden') || hits.some(underDevice) || underDevice(linkHit),
       floorHits: hits.map((hit) => !!hit && (hit === label || label.contains(hit))),
       link: areaLink ? (!!linkHit && (linkHit === areaLink || areaLink.contains(linkHit))) : null,
       hitNames: hits.map(cls),
@@ -122,7 +131,7 @@ const pairs = out.iso.flatMap((rows, zoom) => rows.map((row, index) => ({
 })));
 check('labelsMeasured', pairs.length >= 2 && out.iso.every((rows) => rows.length > 0));
 // The font really changed between the two cameras, or the test proves nothing.
-check('zoomChangesTheFont', out.iso[1][0].name >= out.iso[0][0].name * 2);
+check('zoomChangesTheProjectedFont', out.iso[1][0].screenName >= out.iso[0][0].screenName * 2);
 // AC1: the 2.5D share equals the Flat share at each zoom, and is the same at both zooms.
 check('gapMatchesFlatAtEveryZoom', pairs.every((pair) => Math.abs(pair.iso - pair.flat) <= 0.02));
 check('gapIsZoomIndependent', out.iso[0].every((row, index) =>

@@ -70,6 +70,7 @@ export class Plan3dHost {
   private readonly depthBounds = new Box3();
   private readonly cameraFrustum = new Frustum();
   private readonly viewProjection = new Matrix4();
+  private readonly roomHitProjection = new Matrix4();
   private orbiting = false;
   private routesMoving = false;
   private readonly routeView = new Matrix4();
@@ -476,8 +477,18 @@ export class Plan3dHost {
       element.style.setProperty('--hp-free-y',`${(1-point.y)*50}%`);
       const scale=Math.max(.05,Math.min(1.5,box.height*camera.projectionMatrix.elements[5]/(-2*depth)/unit));
       element.style.setProperty('--hp-free-scale',String(scale));
-      if(room) element.style.setProperty('--hp-room-world-plane',
-        `matrix3d(${plan3dLabelPlane(camera,[x,worldHeight,z],unit,box.width,box.height).join(',')})`);
+      if (room) {
+        const plane = plan3dLabelPlane(camera, [x, worldHeight, z], unit, box.width, box.height);
+        element.style.setProperty('--hp-room-world-plane', `matrix3d(${plane.join(',')})`);
+        // Cancel the label plane on its invisible hit floor. The label and
+        // its actions stay on the physical plane, but the touch floor does not shrink.
+        const hit = this.roomHitProjection.fromArray(plane);
+        if (Math.abs(hit.determinant()) > 1e-8) {
+          element.style.setProperty('--hp-room-world-hit-plane', `matrix3d(${hit.invert().elements.join(',')})`);
+        } else {
+          element.style.removeProperty('--hp-room-world-hit-plane');
+        }
+      }
     }
   }
 
