@@ -141,3 +141,17 @@ test('#1650: the same space-dependent icon and LED bounds apply to metric, imper
     }
   }
 });
+
+test('#1650: a lower cut uses automatic rendering without discarding the authored elevation', () => {
+  const draft = { originalHeightCm: 250 };
+  const low = { settings: { wall_section_height_cm: 140 } };
+  const high = { settings: { wall_section_height_cm: 280 } };
+  for (const strip of [false,true]) {
+    const limit = markerHeightLimitCm(strip,low);
+    assert.ok(markerHeightDraftValid(draft,false,limit));
+    assert.deepEqual(markerHeightFields(draft,false,limit),{height_cm:250});
+    assert.equal(markerHeightGeometry(250,5,isoDisplayWallHeight(low),50,strip).level,'auto');
+    assert.equal(markerHeightGeometry(250,5,isoDisplayWallHeight(high),50,strip).level,'250');
+    assert.equal(markerHeightDraftValid({...draft,heightTouched:true,heightText:'245'},false,limit),false);
+  }
+});

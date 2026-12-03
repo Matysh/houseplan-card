@@ -52,14 +52,18 @@ def _assert_limit(height: float, index: int, strip: bool, section: float) -> Non
 
 
 def validate_marker_height_representations(config: dict) -> dict:
-    """Keep reading backups authored before the limit followed a low wall cut."""
-    placement = _placement(config)
+    """Read retained elevations independently of today's cut or representation."""
     for index, marker in enumerate(config.get("markers", [])):
         height = marker.get("height_cm")
         if height is not None and not marker.get("removed"):
-            _, strip, section = _marker_range(marker, placement)
-            _assert_limit(height, index, strip, max(section, _DEFAULT_SECTION_CM))
+            # The thinnest possible representation supplies the absolute bound.
+            # Contextual limits belong to authored writes, not loading/restoring.
+            _assert_limit(height, index, True, _MAX_SECTION_CM)
     return config
+
+
+def _attachment(marker: dict, strips: dict) -> tuple:
+    return (*[marker.get(name) for name in ("binding", "space", "area", "room_id")], strips.get(marker["id"]))
 
 
 def validate_marker_height_changes(config: dict, previous: dict | None) -> None:
@@ -71,8 +75,8 @@ def validate_marker_height_changes(config: dict, previous: dict | None) -> None:
         if height is None or marker.get("removed"):
             continue
         old_marker = old.get(marker["id"])
-        physical_range = _marker_range(marker, placement)
-        if old_marker and old_marker.get("height_cm") == height and _marker_range(old_marker, old_placement) == physical_range:
+        if (old_marker and old_marker.get("height_cm") == height
+                and _attachment(old_marker, old_placement[2]) == _attachment(marker, placement[2])):
             continue
-        _, strip, section = physical_range
+        _, strip, section = _marker_range(marker, placement)
         _assert_limit(height, index, strip, section)

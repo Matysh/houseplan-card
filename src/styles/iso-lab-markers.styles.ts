@@ -9,7 +9,7 @@ export const isoLabMarkersStyles = css`
     --hp-iso-content-turn:0deg;--hp-iso-marker-hit-plane:matrix(1,0,0,1,0,0);
     --hp-iso-room-hit-plane:matrix(1,0,0,1,0,0);
   }
-  .stage[data-hp-free-camera] [data-hp-free-hidden] {visibility:hidden!important;pointer-events:none!important;}
+  .stage[data-hp-free-camera] [data-hp-free-hidden]:not(.roomlabel) {visibility:hidden!important;pointer-events:none!important;}
   .stage[data-hp-3d-captions] [data-hp-caption-ink],
   .stage[data-hp-3d-captions] .device-pulse {opacity:0!important;}
   .stage[data-hp-3d-room-captions] .roomlabel[data-hp-world] {
@@ -18,7 +18,7 @@ export const isoLabMarkersStyles = css`
     --hp-iso-room-hit-plane:matrix(1,0,0,1,0,0);
   }
   .stage[data-hp-3d-room-captions] .roomlabel [data-hp-caption-ink] {opacity:0!important;}
-  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden] {visibility:hidden!important;pointer-events:none!important;}
+  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden] {pointer-events:none!important;}
   .stage[data-hp-free-camera] .zoombadge,
   .stage[data-hp-free-camera] .iso-scene-surface,
   .stage[data-hp-3d-captions] .oplock .iso-marker-glass {visibility:hidden;pointer-events:none;}

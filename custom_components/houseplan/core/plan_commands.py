@@ -561,8 +561,8 @@ class PlanCommands:
                     scene_heights_writer=message.get("scene_heights_api"),
                 )
                 validate_roof_window_edits(checked, previous)
-                repair_marker_spaces(checked)
                 validate_marker_height_changes(checked, previous)
+                repair_marker_spaces(checked)
                 copied = is_saved_space_copy(checked, previous)
                 geometry_previous = checked if copied else previous
                 validate_active_marker_ids(checked, previous)
@@ -824,8 +824,8 @@ class PlanCommands:
                     scene_heights_writer=message.get("scene_heights_api"),
                 )
                 validate_roof_window_edits(checked, previous)
-                repair_marker_spaces(checked)
                 validate_marker_height_changes(checked, previous)
+                repair_marker_spaces(checked)
                 if len(json.dumps(checked, separators=(",", ":"))) > MAX_CONFIG_BYTES:
                     raise CommandError("too_large", "Configuration exceeds the store limit")
                 validate_active_marker_ids(checked, previous)

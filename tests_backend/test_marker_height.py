@@ -65,6 +65,22 @@ def test_legacy_low_wall_remains_readable_but_new_writes_are_bounded():
     validate_marker_height_changes(edited, config)
 
 
+def test_shorter_cut_or_room_migration_preserves_existing_height_but_not_new_edits():
+    config = _plan()
+    lowered = copy.deepcopy(config)
+    lowered["spaces"][1]["settings"]["wall_section_height_cm"] = 140
+    assert validate_marker_height_representations(lowered) == lowered
+    validate_marker_height_changes(lowered, config)
+    assert lowered["markers"] == config["markers"]
+    migrated = copy.deepcopy(config)
+    migrated["spaces"][0]["rooms"] = migrated["spaces"][1].pop("rooms")
+    validate_marker_height_changes(migrated, config)
+    changed = copy.deepcopy(migrated)
+    changed["markers"][0]["height_cm"] = 100
+    with pytest.raises(vol.Invalid, match="space's limit"):
+        validate_marker_height_changes(changed, migrated)
+
+
 @pytest.mark.parametrize("height", [True, float("nan"), float("inf"), -0.01, 600.01, "275"])
 def test_marker_height_scalar_rejects_nonphysical_input(height):
     with pytest.raises(vol.Invalid):

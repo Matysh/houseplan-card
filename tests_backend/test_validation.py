@@ -293,7 +293,7 @@ def test_issue_1096_config_schema_is_idempotent_on_its_own_output(name):
       canonicalize_config_geometry   lattice/scalar rounding is a projection
       _config_wall_segment_invariants a check, returns its input
       config_led_strip_links         unbound/adopted links are already normal
-      validate_marker_height_representations checks the resolved marker kind
+      validate_marker_height_representations checks the absolute stored height bound
       normalize_space_display        hide_openings/bg_mode are already normal
     """
     assert tuple(v.CONFIG_SCHEMA.validators) == (

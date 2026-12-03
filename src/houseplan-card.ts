@@ -9776,6 +9776,7 @@ export class HouseplanCard extends LitElement {
 
   private _stagePointerDown(ev: PointerEvent): void {
     if (!sceneGestureFromPath(ev.composedPath())) return;
+    if (this._navigation3d && ev.pointerType === 'mouse' && ev.button === 1) return;
     this._editorRuntime?._clearRoomFaceHover();
     if ((this._mode === 'decor' || this._mode === 'plan') && ev.button === 2) return;
     this._bootSoftCancel();
@@ -10431,7 +10432,7 @@ export class HouseplanCard extends LitElement {
    * only a new pointerdown/keyboard event proves a new deliberate sequence.
    */
   private _guardTouchGesture(ev: Event): void {
-    if(ev.type==='pointerdown'||ev.type==='keydown')this._plan3dHost?.stopCameraMotion();
+    if(ev.type==='pointerdown'||ev.type==='keydown')this._plan3dHost?.stopCameraMotion(false);
     if((ev.type==='pointercancel'||ev.type==='lostpointercapture')&&this._pointers.has((ev as PointerEvent).pointerId))
       this._plan3dHost?.stopCameraMotion();
     if (this._viewRuntimes.deviceMenu.state === 'loading' && (ev.type === 'pointerdown' || ev.type === 'keydown')) ++this._viewDeviceMenuRequest;

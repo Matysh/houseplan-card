@@ -333,3 +333,15 @@ async def test_issue_1650_config_saves_height_at_tall_wall_cut(hass, hass_ws_cli
     refused = await _send(client, {**request, "expected_rev": saved[0]["rev"]})
     assert not refused["success"], refused
     assert await _pair(client) == saved
+
+    lowered = copy.deepcopy(saved[0]["config"])
+    lowered["spaces"][0]["settings"].pop("wall_section_height_cm")
+    accepted = await _send(client, {**request, "config": lowered, "expected_rev": saved[0]["rev"]})
+    assert accepted["success"], accepted
+    after_cut = await _pair(client)
+    assert "wall_section_height_cm" not in after_cut[0]["config"]["spaces"][0]["settings"]
+    assert after_cut[0]["config"]["markers"][0]["height_cm"] == limit
+    lowered["markers"][0]["height_cm"] = 150
+    refused = await _send(client, {**request, "config": lowered, "expected_rev": after_cut[0]["rev"]})
+    assert not refused["success"], refused
+    assert await _pair(client) == after_cut

@@ -1151,7 +1151,7 @@ lovelace:
 
 &emsp;&emsp;Open **Display on plan → Height above floor (3D only)**. Enter the distance from the floor to the underside of the marker or LED strip. Zero places it on the floor. Leave the field empty for automatic placement, with the top at the wall cut. The field shows the allowed range in your selected units. Changing the height of an LED strip also changes its lighting in 3D. Its position and lighting in the flat view stay the same.
 
-&emsp;&emsp;The upper limit is the wall cut height on the device’s floor minus the thickness of the marker or strip.
+&emsp;&emsp;The upper limit is the wall cut height on the device’s floor minus the thickness of the marker or strip. If you lower the cut, an existing height that no longer fits is kept and shown at the automatic height until it fits again or you edit it.
 
 ![The height field for a device marker in 3D.](images/guide-v2.0.0/en/device-height.png)
 

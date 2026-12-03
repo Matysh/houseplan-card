@@ -40,7 +40,7 @@ export function markerHeightDraftText(draft: MarkerHeightDraft, imperial: boolea
 }
 
 export function markerHeightDraftValid(draft: MarkerHeightDraft, imperial: boolean, maxCm: number): boolean {
-  if (!draft.heightTouched) return draft.originalHeightCm == null || storedHeight(draft.originalHeightCm, maxCm) != null;
+  if (!draft.heightTouched) return true;
   const raw = draft.heightText?.trim() ?? '';
   return !draft.heightBadInput && (!raw || enteredHeight(raw, imperial, maxCm) != null);
 }
@@ -48,7 +48,7 @@ export function markerHeightDraftValid(draft: MarkerHeightDraft, imperial: boole
 export function markerHeightFields(draft: MarkerHeightDraft, imperial: boolean, maxCm: number): { height_cm?: number } {
   const height = draft.heightTouched
     ? enteredHeight(draft.heightText ?? '', imperial, maxCm)
-    : storedHeight(draft.originalHeightCm, maxCm);
+    : draft.originalHeightCm;
   return height == null ? {} : { height_cm: height };
 }
 

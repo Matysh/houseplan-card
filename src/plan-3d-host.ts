@@ -73,14 +73,16 @@ export class Plan3dHost {
   get freeCamera(): boolean { return !!this.free; }
   get freeAzimuth(): number | undefined { return this.free?.azimuth; }
 
-  stopCameraMotion(): void {
+  stopCameraMotion(interruptTransition = true): void {
+    this.orbitSamples=[];
+    if (!interruptTransition && !this.coasting) return;
     const active=!!this.returnFrame;
-    this.cancelReturn();this.orbitSamples=[];
+    this.cancelReturn();
     if(active)this.draw(true);
   }
 
   beginOrbit(x:number,y:number,at:number): void {
-    this.stopCameraMotion();this.sampleOrbit(x,y,at);
+    this.stopCameraMotion(false);this.sampleOrbit(x,y,at);
   }
 
   sampleOrbit(x:number,y:number,at:number): void {

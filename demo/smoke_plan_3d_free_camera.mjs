@@ -74,13 +74,22 @@ try {
   assert.ok(distance(approach.position, pan.position) > 5);
   assert.equal(approach.zoom, initial.zoom, 'free dolly does not overwrite the stored preset scalar');
   await capture(page, 'desktop-free');
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(...coords(box, .53, .59), { steps: 4 });
+  await page.mouse.up({ button: 'middle' });
+  const middle = await read(page);
+  assert.deepEqual(middle.crop, approach.crop, 'middle drag does not change the stored preset crop');
+  assert.ok(distance(middle.position,approach.position)<1e-8, 'middle drag does not move the free eye');
 
   await page.evaluate(() => {
     const host = window.__isoPaint._plan3dHost, animate = host.animateFreeTo;
     window.__freeCameraReturnOwners = [];
+    window.__freeCameraReturnSurvivesTab = [];
     host.animateFreeTo = function (...args) {
       window.__freeCameraReturnOwners.push(this.captions.group.id);
-      return animate.apply(this, args);
+      animate.apply(this, args);
+      this.canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true,composed:true}));
+      window.__freeCameraReturnSurvivesTab.push(Boolean(this.returning));
     };
   });
   for (const turn of [-1, 1]) {
@@ -92,6 +101,7 @@ try {
     assert.equal(exact.captionGroup, initial.captionGroup);
   }
   assert.deepEqual(await page.evaluate(() => window.__freeCameraReturnOwners), [initial.captionGroup, initial.captionGroup]);
+  assert.deepEqual(await page.evaluate(() => window.__freeCameraReturnSurvivesTab), [true,true]);
   console.log(JSON.stringify({ case: 'desktop-orbit-pan-dolly-presets', samples: approach.frameTimes }));
 } finally {
   await finish(desktop.browser);
