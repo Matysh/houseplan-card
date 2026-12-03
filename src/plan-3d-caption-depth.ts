@@ -17,9 +17,10 @@ export function captionSides(image: Pick<ImageData, 'data' | 'width' | 'height'>
       bx, top, bz, bx, bottom, bz, ax, bottom, az);
   };
   for (let y = 0; y < height - 1; y++) for (let x = 0; x < width - 1; x++) {
-    const values = [alpha(x, y), alpha(x + 1, y), alpha(x + 1, y + 1), alpha(x, y + 1)];
-    const mask = values.reduce((bits, value, i) => bits | (value >= cut ? 1 << i : 0), 0);
+    const a = alpha(x, y), b = alpha(x + 1, y), c = alpha(x + 1, y + 1), d = alpha(x, y + 1);
+    const mask = Number(a >= cut) | (Number(b >= cut) << 1) | (Number(c >= cut) << 2) | (Number(d >= cut) << 3);
     if (mask === 0 || mask === 15) continue;
+    const values = [a, b, c, d];
     const points = [[x + .5, y + .5], [x + 1.5, y + .5], [x + 1.5, y + 1.5], [x + .5, y + 1.5]];
     const crossings: number[][] = [];
     for (let edge = 0; edge < 4; edge++) {

@@ -464,7 +464,9 @@ export class Plan3dHost {
         try {
           this.captions.update(this.canvas.clientHeight,this.canvas.clientWidth/(this.crop?.w??1),this.now());
           this.updateLights();
-          this.viewport.present({ ...this.frame });
+          // An idle indicator must not queue a second full render while the
+          // physical camera already paints its shader time on every tick.
+          if (state.active || !this.frame.motion) this.viewport.present({ ...this.frame });
         } catch { this.fail(); }
       }) ?? 0;
     }

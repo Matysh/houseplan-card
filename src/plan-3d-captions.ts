@@ -64,15 +64,23 @@ export class Plan3dCaptionLayer {
   present(stage: Element, unit: number, now: number): void {
     const captions: Caption[] = [], win = this.document.defaultView;
     if (!win || !(unit > 0)) return;
-    for (const root of stage.querySelectorAll<HTMLElement>('[data-hp-world]')) {
+    const roots = [...stage.querySelectorAll<HTMLElement>('[data-hp-world]')];
+    const restores: (() => void)[] = [], nativeInk: { node: Element; opacity: string }[] = [];
+    // Measure authored planes in one layout pass. Alternating transform/ink
+    // writes and layout reads per caption forces a reflow for every marker.
+    for (const room of roots.filter(root => root.matches('.roomlabel'))) {
+      const transform = room.style.getPropertyValue('transform');
+      const priority = room.style.getPropertyPriority('transform');
+      room.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
+      restores.push(() => {
+        if (transform) room.style.setProperty('transform', transform, priority);
+        else room.style.removeProperty('transform');
+      });
+    }
+    try { for (const root of roots) {
       const planar = root.matches('.roomlabel');
       const [x, z, y] = root.dataset.hpWorld!.split(',').map(Number);
       if (!Number.isFinite(x + y + z)) continue;
-      // Measure the authored 2D layout, before camera projection. Restore the
-      // hit plane synchronously so its links keep the same visible positions.
-      const transform = root.style.getPropertyValue('transform');
-      const priority = root.style.getPropertyPriority('transform');
-      if (planar) root.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
       const scale = planar ? 1 : Number(root.style.getPropertyValue('--hp-free-scale')) || 1;
       const box = root.getBoundingClientRect();
       const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
@@ -135,13 +143,14 @@ export class Plan3dCaptionLayer {
             stroke: style.borderTopColor, radius: r.w / 2 }] });
       }
       for (const node of nodes) {
-        if (!node.hasAttribute('data-hp-caption-ink')) node.setAttribute('data-hp-caption-opacity', win.getComputedStyle(node).opacity);
-        node.setAttribute('data-hp-caption-ink', '');
+        if (!node.hasAttribute('data-hp-caption-ink')) nativeInk.push({ node, opacity: win.getComputedStyle(node).opacity });
       }
-      if (planar) {
-        if (transform) root.style.setProperty('transform', transform, priority);
-        else root.style.removeProperty('transform');
-      }
+    } } finally {
+      for (const restore of restores) restore();
+    }
+    for (const { node, opacity } of nativeInk) {
+      node.setAttribute('data-hp-caption-opacity', opacity);
+      node.setAttribute('data-hp-caption-ink', '');
     }
     // Positions are world units, so a dolly never changes the atlas key.
     const signature = JSON.stringify([unit, captions]);
