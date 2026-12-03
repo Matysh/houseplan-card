@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1832,
+  "revision": 1833,
   "active": "v2.0.1-20261203",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -428545,7 +428545,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.0.1",
         "candidate": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
         "base": "49cef71352d216ef6121e045d877967e414442fb",
         "issues": [
@@ -440779,6 +440779,267 @@
         "selectionDigest": "ade267681117112a1764363b41704512911e311ff8731d8ff20bca53dac32f1f",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.0.1",
+          "candidate": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+          "base": "49cef71352d216ef6121e045d877967e414442fb",
+          "issues": [
+            {
+              "number": 934,
+              "commits": [
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "181c09b4c35e986b7bbd3e3cb0a2a394354d1957",
+                "2311a320d9ec3a9489317a8ebc8ad74a3e191eed",
+                "38be59bdab5eea7ff09d0a7090136c10cc3def19",
+                "3bf2c6f9e903587cf24a26e537b557254aa8f400",
+                "67feb8c05b0f2db43c729afc994aba4cb5791d9f",
+                "7ae0e70f6b34a237fe984d8a4a67c963c3e69da2",
+                "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
+                "a894524caa231451f55dc8c52f3deb995c7602ab",
+                "b8f35e8253d0201b488d9ffc12341aef1bcffaf6",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "f6352113341bdd4fadc815693dfc6dac043ed796"
+              ]
+            },
+            {
+              "number": 1627,
+              "commits": [
+                "05e900edeaaee8ec8b1c522c38d392164e1191a1",
+                "0dc671cdcb546441006ef67988a9cdc93892a673",
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "16f2605d97ce2769354a34114d0fb0df7f537e41",
+                "1cf6038a0b3dec87e181b5cc6bf4b5c7af2e5046",
+                "2b8230b73715b885c780cc76be2ef8794860149c",
+                "2f314f1ec9593929b30e856b471094c29dd7ab93",
+                "3241a120ba6150f01f51c1354854b072cad29f89",
+                "42e3c98223cd5fe2ee498ff79817a0b5d96c8a9a",
+                "485ac59b7fb2879f3cd80c75b56fcc2993be22c3",
+                "55d88197e2c0cf52872c9023ce644ae191d47a3c",
+                "57dba6ede72c8909ffa31015fd8b96369f85c896",
+                "67c033b4b9921febb4f7c9a0ac1160c2fbb0a2bf",
+                "8598b2f4f310e1c562cb4b5ac2e8bf9e3f48f1fd",
+                "8b3ee098834a029d79b1ab1aa31b4f15486d7a32",
+                "9f8d13291bff75e750fc4c5dc5a00c226dab7891",
+                "abd6b3a65d059f39093edeef20c8b9e6484eca18",
+                "b4a6c13d800c0b39b57f615a732345daabd6b462",
+                "c8b5d406f332a83675cfbee4d3ec2033b6a1514b",
+                "d10aa1a3b875190c09c72289eff458a0e59aaf66",
+                "d29317e4d054eb08caa18d715e53572dabc39d36",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "de9533e727e7caa32721f1d4c1b1909a8bab155f",
+                "e569dff7ecea09351fdf4a9b471f26d01e053e71",
+                "f466f5e46db519d666cede880cc5adc9e857e112",
+                "f672bdecbca4dae1bc5feaa5a54365671bf0450e",
+                "fbedc0d0246244594256e8e86985385aca056232"
+              ]
+            },
+            {
+              "number": 1628,
+              "commits": [
+                "84206bbce58724957c459b3ca332ac97af4d63d2"
+              ]
+            },
+            {
+              "number": 1629,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "0cc82bc36301c5d3b3a215bf1311cb674d3b082f",
+                "15e21df20378df74fcdc65ba91c003334ad0c001",
+                "312a1362e03a2380da0aea1672132ed40cd1ab01",
+                "41bdf55ec140f76fab7df2d0a2d92a58db080c04",
+                "67c033b4b9921febb4f7c9a0ac1160c2fbb0a2bf",
+                "6c1d5521a2a2f29a8e9b816514084e8fa8f5f13e",
+                "7ae0e70f6b34a237fe984d8a4a67c963c3e69da2",
+                "85aa792cd9fa2b571446d4705208a17ecf022cea",
+                "8e780e42bab0e19d1d020485be453ce06cf690a6",
+                "900663f5a2410d9cf42081b6d89c6f3a212f0eac",
+                "9783e0707e8cbbd048f00bf4e3d15b38a8b4a48e",
+                "c278b06742fcef66a0c9c38fcc06acedaac5be24",
+                "c5dcf56779afd0dfbe42a2ab8ba0a9578a10d1a7",
+                "c607e78a1713ca8e46251b1f3b7686b1d6aa8892",
+                "d45a918acc39e9dda66ee25c9e63b8cb74a5ddd9",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "ea19f7fa9451654fa737293257020c4876a9332b",
+                "f466f5e46db519d666cede880cc5adc9e857e112"
+              ]
+            },
+            {
+              "number": 1630,
+              "commits": [
+                "71dfabc09f0ba09366007fe4d4b27fefbe1cbf02"
+              ]
+            },
+            {
+              "number": 1631,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "06575fe6efd3a77e0a29049b4b89fac25e68baf0",
+                "37c07a70ed7c4f5feab9ce75333c9a6bf942e0ba",
+                "48689b9f995132831d37ebdccfa8ac2e41e1ea7a",
+                "57e75db072cadefa7274ccd1276e5095baae6904",
+                "57ecae71c79a117d3654696dfc6402bf0d9422a2",
+                "87845c8159be4b1b6fa0604c1bbb7165d9dead4c",
+                "c32897e1e84603d08844f5ff61b40df6871563b8",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "dfe2b4c1b6e7854eb51b44076e18bc067da79f4a",
+                "e18e6016929a06c6f1af96cb7f48604ea68f5e0a",
+                "ffbdd97afb47aa470af6049b31f8ff8a53a5558d"
+              ]
+            },
+            {
+              "number": 1632,
+              "commits": [
+                "7074511190d8cc67705b39b3cb960dea36ba8618"
+              ]
+            },
+            {
+              "number": 1633,
+              "commits": [
+                "08d74090286e0fcd69be8d002978bfb6b889b502"
+              ]
+            },
+            {
+              "number": 1634,
+              "commits": [
+                "8528b3c2807bb468bf804a01b77ab062a50e2138",
+                "dbbd8f7c84f0caf3ba596600e9a62c798808b066"
+              ]
+            },
+            {
+              "number": 1635,
+              "commits": [
+                "0459f3bb469312d99eb22237a2c6be1fb9b1168a",
+                "2cc762e7067bb666382966d69126a4815f45acdc",
+                "2f314f1ec9593929b30e856b471094c29dd7ab93",
+                "57ecae71c79a117d3654696dfc6402bf0d9422a2",
+                "970ca7ea2cd499201595fcbf86c947dbf29ba24e",
+                "d9d9548ff4818d715640b2f8f13a1501e378e78f",
+                "ff774478d49e32ffe43e08de18c9b5d318e45e48"
+              ]
+            },
+            {
+              "number": 1638,
+              "commits": [
+                "c06be2429bd02fb23d76595c05692838ee492cae"
+              ]
+            },
+            {
+              "number": 1639,
+              "commits": [
+                "27c4f9a7eca7d1241a4ffc8c1d6dc5ebcd900916"
+              ]
+            },
+            {
+              "number": 1640,
+              "commits": [
+                "6a00c5d6f081c294ed48c41c07730f43515fc7fe"
+              ]
+            },
+            {
+              "number": 1641,
+              "commits": [
+                "63d0e575226a299a97d3ebdca89b86aa825cd611"
+              ]
+            },
+            {
+              "number": 1642,
+              "commits": [
+                "831d8d30508574d97bd3384acf957a5443debd8c",
+                "8b8af78d85e5a520035cfc9913b0e2d5bd8bd967"
+              ]
+            },
+            {
+              "number": 1644,
+              "commits": [
+                "557655c00cacfb8780f4eac38d0dd68bbb326126",
+                "691fb7acdb99e8efb205cb172b48a2b1f00265d5",
+                "715ab3c07d74d373cbc0e965f9eee281a456a3f3",
+                "bb9cefd579d8b689b3fde422a0ba86e70e95d73f",
+                "be5cb1ed57389c71cdd62bc81ed994b84d06e1a6",
+                "eb8d4b977b679c1d2ec38539adb403e8d858e4cf"
+              ]
+            },
+            {
+              "number": 1645,
+              "commits": [
+                "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb"
+              ]
+            },
+            {
+              "number": 1647,
+              "commits": [
+                "6b91cb69373658f8fc69da0a45143d343287c0f7",
+                "75f3b1ab90a42de5397f344f6cb2b404c6649097"
+              ]
+            },
+            {
+              "number": 1648,
+              "commits": [
+                "310f6edd2f25118411fdd6af0eea444f3f62ba98"
+              ]
+            },
+            {
+              "number": 1649,
+              "commits": [
+                "2718b1c4a591d9310e1342742ed60c2b368a09c0",
+                "7feb2626901980e4f1356201cc5cfe971bb472c8",
+                "e465ffbdf0d42b679cbc2c6849ed2f8522046bc5",
+                "ee3a86ff41fad78662c789c52036e376f1f8ed1c"
+              ]
+            },
+            {
+              "number": 1654,
+              "commits": [
+                "9997304926f7b79ed92dddf04a4be1c736186c0a"
+              ]
+            },
+            {
+              "number": 1655,
+              "commits": [
+                "0610c380955365a20ee84f6ab42be5afa06e029a",
+                "466bac08d31901f885647b1b52f1b71db328cc28",
+                "5c347a8264eac7c9ec4dd5a7c93b9a4d2e27e462"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          934,
+          1627,
+          1628,
+          1629,
+          1630,
+          1631,
+          1632,
+          1633,
+          1634,
+          1635,
+          1638,
+          1639,
+          1640,
+          1641,
+          1642,
+          1644,
+          1645,
+          1647,
+          1648,
+          1649,
+          1654,
+          1655
+        ],
+        "version": "2.0.1",
+        "body": "<!-- release: v2.0.1 -->\n<!-- stable-notes: 1 -->\n<!-- base: v2.0.0 -->\n<!-- language: ru -->\n## Релиз Houseplan 2.0.1\n\n📐 **Управление 3D с панели.** Кнопка 3D плавно переключает вид на плане. В настройках пространства можно задать высоту среза стен и высоту окон, подоконников и дверей по умолчанию. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)\n\n🪟 **Мансардные окна и проёмы.** В редакторе плана можно размещать мансардные окна и видеть их в 2D и 3D. Настройки и поворот проёмов доступны в контекстном меню. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)\n\n🛋️ **Свои 3D-модели.** Загружайте модели в формате GLB в редакторе подложки и размещайте их на плане на нужной высоте. Для лестниц тоже можно задать высоту. [#1627](https://github.com/Matysh/houseplan-card/issues/1627), [#1644](https://github.com/Matysh/houseplan-card/issues/1644)\n\n☀️ **Свет и тени в 3D.** Стены, мебель и другие объекты отбрасывают тени от солнца и точечных ламп. Края теней мягче, а свет в проёмах учитывает перемычки. [#1631](https://github.com/Matysh/houseplan-card/issues/1631), [#1649](https://github.com/Matysh/houseplan-card/issues/1649)\n\nПри переподключении Home Assistant 3D-план сохраняет последний готовый кадр. После возврата на выгруженную вкладку сцена появляется целиком. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)\n\n[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/20?closed=1)\n<!-- language: en -->\n## Houseplan 2.0.1 release\n\n📐 **3D controls on the toolbar.** The 3D button switches smoothly between plan views. Set the wall cut height and default window, sill, and door heights for each space. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)\n\n🪟 **Skylights and openings.** Place skylights in the Plan editor and see them in both 2D and 3D. Edit or rotate openings from their context menu. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)\n\n🛋️ **Import your own 3D models.** Upload GLB models in the Decor editor and place them at the desired height. You can also set the height of stairs. [#1627](https://github.com/Matysh/houseplan-card/issues/1627), [#1644](https://github.com/Matysh/houseplan-card/issues/1644)\n\n☀️ **Lighting and shadows in 3D.** Walls, furniture, and other objects cast shadows from sunlight and point lights. Shadows have softer edges, and lighting around openings accounts for lintels. [#1631](https://github.com/Matysh/houseplan-card/issues/1631), [#1649](https://github.com/Matysh/houseplan-card/issues/1649)\n\nThe 3D plan keeps its last complete frame while Home Assistant reconnects. A discarded browser tab restores the scene as a whole. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)\n\n[Full list of changes](https://github.com/Matysh/houseplan-card/milestone/20?closed=1)\n",
+        "technical": {
+          "ru": "## v2.0.1 — 2026-12-03\n\n- Добавлены мансардные окна, импорт GLB и настройки высоты лестниц, мебели и среза стен (#934, #1627, #1629, #1644).\n- Улучшено освещение в WebGL 3D. Солнце и точечные лампы отбрасывают тени от геометрии плана, а настройки проёмов доступны из контекстного меню (#1631, #1635).\n- Переключение 2D и 3D перенесено в шапку. Переходы плавные, высота окон, подоконников и дверей по умолчанию задаётся для пространства (#1649).\n- Готовый 3D-кадр сохраняется при переподключении Home Assistant. Исправлены ручки текстового декора и ожидание полного кадра при переходе на этаж с лестницей (#1642, #1647).\n- Обновлены браузерные проверки компактной шапки и переходов 3D, а также 31 согласованный визуальный эталон (#1655).\n- Проверять границы солнечного света в 3D на видимых пикселях пола, а не на оконном откосе (#1654).",
+          "en": "## v2.0.1 — 2026-12-03\n\n- Add skylights, GLB import, and height settings for stairs, furniture, and wall cuts (#934, #1627, #1629, #1644).\n- Improve WebGL lighting. Sunlight and point lights cast shadows from plan geometry, and opening settings are available from the context menu (#1631, #1635).\n- Switch 2D and 3D from the toolbar with smoother transitions, and set default window, sill, and door heights per space (#1649).\n- Retain the complete 3D frame during Home Assistant reconnects. Restore text decor handles and wait for a complete frame when opening a floor with stairs (#1642, #1647).\n- Align browser checks with the compact toolbar and 3D transitions, and update 31 approved visual references (#1655).\n- Keep the 3D solar isolation test on visible floor pixels rather than a window reveal (#1654)."
+        },
+        "userChangelog": {
+          "ru": "<!-- release: v2.0.1 -->\n<!-- base: v2.0.0 -->\n## Релиз Houseplan 2.0.1\n\n📐 **Управление 3D с панели.** Кнопка 3D плавно переключает вид на плане. В настройках пространства можно задать высоту среза стен и высоту окон, подоконников и дверей по умолчанию. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)\n\n🪟 **Мансардные окна и проёмы.** В редакторе плана можно размещать мансардные окна и видеть их в 2D и 3D. Настройки и поворот проёмов доступны в контекстном меню. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)\n\n🛋️ **Свои 3D-модели.** Загружайте модели в формате GLB в редакторе подложки и размещайте их на плане на нужной высоте. Для лестниц тоже можно задать высоту. [#1627](https://github.com/Matysh/houseplan-card/issues/1627), [#1644](https://github.com/Matysh/houseplan-card/issues/1644)\n\n☀️ **Свет и тени в 3D.** Стены, мебель и другие объекты отбрасывают тени от солнца и точечных ламп. Края теней мягче, а свет в проёмах учитывает перемычки. [#1631](https://github.com/Matysh/houseplan-card/issues/1631), [#1649](https://github.com/Matysh/houseplan-card/issues/1649)\n\nПри переподключении Home Assistant 3D-план сохраняет последний готовый кадр. После возврата на выгруженную вкладку сцена появляется целиком. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)\n\n[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/20?closed=1)\n",
+          "en": "<!-- release: v2.0.1 -->\n<!-- base: v2.0.0 -->\n## Houseplan 2.0.1 release\n\n📐 **3D controls on the toolbar.** The 3D button switches smoothly between plan views. Set the wall cut height and default window, sill, and door heights for each space. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)\n\n🪟 **Skylights and openings.** Place skylights in the Plan editor and see them in both 2D and 3D. Edit or rotate openings from their context menu. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)\n\n🛋️ **Import your own 3D models.** Upload GLB models in the Decor editor and place them at the desired height. You can also set the height of stairs. [#1627](https://github.com/Matysh/houseplan-card/issues/1627), [#1644](https://github.com/Matysh/houseplan-card/issues/1644)\n\n☀️ **Lighting and shadows in 3D.** Walls, furniture, and other objects cast shadows from sunlight and point lights. Shadows have softer edges, and lighting around openings accounts for lintels. [#1631](https://github.com/Matysh/houseplan-card/issues/1631), [#1649](https://github.com/Matysh/houseplan-card/issues/1649)\n\nThe 3D plan keeps its last complete frame while Home Assistant reconnects. A discarded browser tab restores the scene as a whole. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)\n\n[Full list of changes](https://github.com/Matysh/houseplan-card/milestone/20?closed=1)\n"
+        }
       }
     }
   },
@@ -447002,7 +447263,8 @@
     "fix:v2-0-1:6d55339657252a6529101ad1a0a6075318ecc0d9": "c7ac09656577097fbd5de5d148a114d5ea13e9b7abe81e60b491d754352bfd94",
     "fix:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd": "2d71e53ff55dcf50ead6c663ee37cf6e07ace0e33a0bf3ffd5a63d903017b4f4",
     "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:runner-report": "efa35e5b8ab4c9690b4db5572f90d954897bd067067f156cda80609df95bf2a9",
-    "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:metrics": "e4f8aef767302ca8dabf25e0f827c6b8470bfec159f5a3b1df64b094ecea3094"
+    "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:metrics": "e4f8aef767302ca8dabf25e0f827c6b8470bfec159f5a3b1df64b094ecea3094",
+    "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:prepared:4d494c84-1298-44eb-bd04-499fe51f2e45": "426d85b2ab527da1ba5390e042d2f65a7c9b9ac71f687fd861da52ddbd15d24a"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
