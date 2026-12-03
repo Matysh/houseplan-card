@@ -4,7 +4,7 @@
 <!-- language: ru -->
 ## Релиз Houseplan 2.0.1
 
-📐 **Управление 3D с панели.** Кнопка 3D плавно переключает вид на плане. В настройках пространства можно задать высоту среза стен и размеры окон и дверей по умолчанию. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
+📐 **Управление 3D с панели.** Кнопка 3D плавно переключает вид на плане. В настройках пространства можно задать высоту среза стен и высоту окон, подоконников и дверей по умолчанию. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
 
 🪟 **Мансардные окна и проёмы.** В редакторе плана можно размещать мансардные окна и видеть их в 2D и 3D. Настройки и поворот проёмов доступны в контекстном меню. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)
 
@@ -18,7 +18,7 @@
 <!-- language: en -->
 ## Houseplan 2.0.1 release
 
-📐 **3D controls on the toolbar.** The 3D button switches smoothly between plan views. Set the wall cut height and default window and door dimensions for each space. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
+📐 **3D controls on the toolbar.** The 3D button switches smoothly between plan views. Set the wall cut height and default window, sill, and door heights for each space. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
 
 🪟 **Skylights and openings.** Place skylights in the Plan editor and see them in both 2D and 3D. Edit or rotate openings from their context menu. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)
 

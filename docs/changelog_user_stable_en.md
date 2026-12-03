@@ -14,7 +14,7 @@ Each entry's final link opens the milestone page by number with closed issues
 <!-- base: v2.0.0 -->
 ## Houseplan 2.0.1 release
 
-📐 **3D controls on the toolbar.** The 3D button switches smoothly between plan views. Set the wall cut height and default window and door dimensions for each space. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
+📐 **3D controls on the toolbar.** The 3D button switches smoothly between plan views. Set the wall cut height and default window, sill, and door heights for each space. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
 
 🪟 **Skylights and openings.** Place skylights in the Plan editor and see them in both 2D and 3D. Edit or rotate openings from their context menu. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)
 

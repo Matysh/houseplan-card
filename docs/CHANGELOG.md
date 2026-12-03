@@ -6,7 +6,7 @@
 
 - Add skylights, GLB import, and height settings for stairs, furniture, and wall cuts (#934, #1627, #1629, #1644).
 - Improve WebGL lighting. Sunlight and point lights cast shadows from plan geometry, and opening settings are available from the context menu (#1631, #1635).
-- Switch 2D and 3D from the toolbar with smoother transitions, and set default window and door dimensions per space (#1649).
+- Switch 2D and 3D from the toolbar with smoother transitions, and set default window, sill, and door heights per space (#1649).
 - Retain the complete 3D frame during Home Assistant reconnects. Restore text decor handles and wait for a complete frame when opening a floor with stairs (#1642, #1647).
 - Align browser checks with the compact toolbar and 3D transitions, and update 31 approved visual references (#1655).
 - Keep the 3D solar isolation test on visible floor pixels rather than a window reveal (#1654).

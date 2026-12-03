@@ -14,7 +14,7 @@ issue (`…/milestone/N?closed=1`) и не зависит от названия 
 <!-- base: v2.0.0 -->
 ## Релиз Houseplan 2.0.1
 
-📐 **Управление 3D с панели.** Кнопка 3D плавно переключает вид на плане. В настройках пространства можно задать высоту среза стен и размеры окон и дверей по умолчанию. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
+📐 **Управление 3D с панели.** Кнопка 3D плавно переключает вид на плане. В настройках пространства можно задать высоту среза стен и высоту окон, подоконников и дверей по умолчанию. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
 
 🪟 **Мансардные окна и проёмы.** В редакторе плана можно размещать мансардные окна и видеть их в 2D и 3D. Настройки и поворот проёмов доступны в контекстном меню. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)
 
