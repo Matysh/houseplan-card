@@ -56,11 +56,22 @@ try {
       }, { expected, grouped });
       for (const zoomed of [false, true]) {
         if (zoomed) {
-          const before = await page.evaluate(() => window.__card._zoom);
+          const before = await page.evaluate(() => {
+            const card = window.__card;
+            return { zoom: card._zoom, position: card._plan3dHost?.viewport.painted?.camera.position.toArray() };
+          });
+          if (iso && !before.position) throw Error('A painted 3D frame is required before zooming');
           const stage = await page.locator('houseplan-card .stage').first().boundingBox();
           await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
           await page.mouse.wheel(0, -120);
-          await page.waitForFunction((before) => window.__card._zoom > before, before);
+          await page.waitForFunction(({ iso, before }) => {
+            const card = window.__card;
+            if (!iso) return card._zoom > before.zoom;
+            const host = card._plan3dHost, after = host?.viewport.painted?.camera.position.toArray();
+            // Physical 3D zoom changes the painted camera, preserving the saved preset scale.
+            return host?.freeCamera === true && card._zoom === before.zoom
+              && after?.some((part, index) => Math.abs(part - before.position[index]) > 1e-6);
+          }, { iso, before });
         }
         const measured = await page.evaluate(({ iso, grouped, expected }) => {
           const card = window.__card;

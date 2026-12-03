@@ -187,7 +187,14 @@ try {
   // (hovering d_leak, the line ends in d_light1). Both markers are endpoints.
   for (const iso of [false, true]) {
     const mode = iso ? 'iso' : 'flat';
-    await page.evaluate(iso => window.__hpTest.setVolumetricView(iso), iso);
+    await page.evaluate(async iso => {
+      await window.__hpTest.setVolumetricView(iso);
+      // Line up the endpoints with the screen-aligned battery in the default 35° 3D preset.
+      // The unchanged flat fixture uses equal floor y coordinates.
+      await window.__hpTest.setLayout(layout => ({ ...layout,
+        d_leak: { ...layout.d_leak, y: iso ? .524 : .72 } }));
+      await window.__hpTest.settled();
+    }, iso);
     for (const [hovered, neighbor, role] of [['d_light1', 'd_leak', 'own'], ['d_leak', 'd_light1', 'neighbour']]) {
       const owner = 'd_light1';
       const start = await batteryGeometry(page, hovered);
@@ -196,6 +203,16 @@ try {
         ?.querySelector('[data-hp="zigbee-topology-line"]'));
       await page.evaluate(() => window.__hpTest.settled());
       const battery = (await batteryGeometry(page, owner)).battery;
+      let batteryProbe = battery;
+      if (iso) {
+        const silhouette = await page.evaluate(id => window.__card._plan3dHost?.screenCoreSilhouettes(new Set([id]))[0], owner);
+        if (!silhouette?.length) throw Error('The local link owner must have a painted 3D core');
+        const xs = silhouette.map(point => point[0]), ys = silhouette.map(point => point[1]);
+        const right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+        const size = right - Math.min(...xs);
+        // Sample green ink beside the painted core. The hidden DOM icon is just the texture source.
+        batteryProbe = { x: right - size / 2, right: right + size, y: top - size / 2, bottom: bottom + size / 2 };
+      }
       // #809 AC1: the unhovered neighbour endpoint (d_light1 while d_leak is
       // hovered) and the hovered core, both measured after the hover settled.
       const ends = role === 'neighbour' ? { core: (await batteryGeometry(page, neighbor)).core,
@@ -236,7 +253,7 @@ try {
       await toggleRoutes(false);
       await page.evaluate(() => window.__card.shadowRoot.querySelector('[data-hp-live-tip]')
         ?.style.removeProperty('visibility'));
-      const evidence = await page.evaluate(async ({ active, routesHidden, route, battery, ends }) => {
+      const evidence = await page.evaluate(async ({ active, routesHidden, route, battery, batteryProbe, ends }) => {
         const decode = async data => {
           const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
           const canvas = new OffscreenCanvas(bitmap.width, bitmap.height), ctx = canvas.getContext('2d');
@@ -255,7 +272,7 @@ try {
         let ink = 0, over = 0;
         for (let step = 0; step <= length * 2; step++) {
           const x = p.x + (q.x - p.x) * step / (length * 2), y = p.y + (q.y - p.y) * step / (length * 2);
-          if (x < battery.x + 1 || x > battery.right - 1 || y < battery.y + 1 || y > battery.bottom - 1) continue;
+          if (x < batteryProbe.x + 1 || x > batteryProbe.right - 1 || y < batteryProbe.y + 1 || y > batteryProbe.bottom - 1) continue;
           const key = `${Math.floor(x)},${Math.floor(y)}`;
           if (seen.has(key)) continue;
           seen.add(key);
@@ -305,13 +322,17 @@ try {
             paintsOver: inside >= 6 && insideChanged <= 2 && exposed >= 3 };
         }
         return { ink, over, covers: ink >= 6 && over / ink >= 0.8, core };
-      }, { active: active.toString('base64'), routesHidden: routesHidden.toString('base64'), route, battery, ends });
+      }, { active: active.toString('base64'), routesHidden: routesHidden.toString('base64'), route, battery, batteryProbe, ends });
       console.log(`Battery Zigbee ${mode} local ${role} route evidence:`, evidence);
       out[`${mode}_localRoutePaintsOver${role === 'own' ? 'Own' : 'Neighbour'}Battery`] = evidence.covers;
       if (ends) out[`${mode}_neighbourCorePaintsOverRoutes`] = evidence.core.paintsOver;
       await page.mouse.move(10, 10);
     }
   }
+  await page.evaluate(async () => {
+    await window.__hpTest.setLayout(layout => ({ ...layout, d_leak: { ...layout.d_leak, y: .72 } }));
+    await window.__hpTest.settled();
+  });
   // #809 AC2: the endpoint lift must not reach other markers in 2.5D. A plug
   // outside the Zigbee topology is the hovered non-endpoint (z-index 5); the
   // unlinked d_temp stays on the base 2.5D layer (2) in both hovers.
