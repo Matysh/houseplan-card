@@ -144,7 +144,39 @@ try {
   const yawByRotation = new Map([[0,35],[45,90],[90,125],[135,180],[180,215],[225,270],[270,305],[315,0]]);
   const labelByYaw = new Map([[0,0],[35,35],[90,0],[125,-55],[180,0],[215,35],[270,0],[305,-55]]);
   const readingAxes = () => stage.evaluate(stage => {
-    const room = stage.querySelector('.iso-room-label-plane .roomlabel');
+    const card = window.__card, host = card._plan3dHost;
+    const camera = host.viewport.painted?.camera;
+    const bounds = host.canvas.getBoundingClientRect();
+    const rooms = [...stage.querySelectorAll('.iso-room-label-plane .roomlabel')];
+    const nativeRooms = stage.hasAttribute('data-hp-3d-room-captions') && host.captions.group.visible
+      && host.captions.group.children.some(mesh => mesh.material.map && mesh.material.depthTest)
+      && JSON.parse(stage.dataset.hpCaptionCache ?? '{}').sideTriangles > 0;
+    const roomPlanes = camera ? rooms.map(room => {
+      const [x, z, height] = room.dataset.hpWorld?.split(',').map(Number) ?? [];
+      const project = (dx, dz) => {
+        const point = camera.position.clone().set(x + dx, height, z + dz).project(camera);
+        return [point.x * bounds.width, -point.y * bounds.height];
+      };
+      const transform = new DOMMatrixReadOnly(getComputedStyle(room).transform);
+      const screen = (dx, dy) => {
+        const point = transform.transformPoint(new DOMPoint(dx, dy));
+        return [point.x / point.w, point.y / point.w];
+      };
+      const delta = (a, b) => [a[0] - b[0], a[1] - b[1]];
+      const origin = project(0, 0), centre = screen(0, 0);
+      // The room's two authored axes stay in the plan while the camera turns.
+      // Compare the DOM hit plane against the actual painted perspective.
+      const expected = [[.001, 0], [0, .001]].map(([dx, dz]) => delta(project(dx, dz), origin));
+      const actual = [[1, 0], [0, 1]].map(([dx, dy]) => delta(screen(dx, dy), centre));
+      const aligned = actual.every(([ax, ay], index) => {
+        const [ex, ey] = expected[index];
+        const dot = ax * ex + ay * ey;
+        return dot > 0 && Math.abs(ax * ey - ay * ex) < .005 * dot;
+      });
+      const name = room.querySelector('.rlname');
+      return { aligned, heightCm: height * card._cellCm / card._gridPitch,
+        nativeInk: !!name?.hasAttribute('data-hp-caption-ink') && getComputedStyle(name).opacity === '0' };
+    }) : [];
     const axis = matrix => [matrix.a, matrix.b];
     const glyph = selector => {
       const element = stage.querySelector(selector);
@@ -156,13 +188,12 @@ try {
       const local = new DOMMatrixReadOnly(getComputedStyle(carrier).getPropertyValue('--hp-iso-marker-plane'));
       return axis(local.rotate(inherited + angle(element)));
     };
-    return [
-      room ? axis(new DOMMatrixReadOnly(getComputedStyle(room).transform)) : null,
+    return { nativeRooms, roomPlanes, glyphs: [
       glyph('.dev[data-id="plain"] .device-core > ha-icon'),
       glyph('.dev[data-id="plain"] .value-badge'),
       glyph('.dev[data-id="plain"] .value-badge-content'),
       glyph('.oplock[data-opening-id="lock-door"] .oplock-core > ha-icon'),
-    ];
+    ] };
   });
   for (let n = 0; n < 8; n++) {
     const state = await snapshot(), logical = (90 + n * 45) % 360;
@@ -195,9 +226,12 @@ try {
       Number(await card.locator('svg.plan-svg').first().getAttribute('data-yaw')) === yaw);
     const labelAngle = labelByYaw.get(yaw) * Math.PI / 180;
     const baseline = [Math.cos(labelAngle), Math.sin(labelAngle) * Math.sin(40 * Math.PI / 180)];
-    const axes = await readingAxes();
-    check('room caption, device icon, badge with its text, and lock read along the expected axis at ' + logical,
-      axes.every(axis => {
+    const { nativeRooms, roomPlanes, glyphs } = await readingAxes();
+    check('native room captions keep their world axes at 30 cm at ' + logical,
+      nativeRooms && roomPlanes.length === 2
+      && roomPlanes.every(room => room.aligned && room.nativeInk && Math.abs(room.heightCm - 30) < 1e-6));
+    check('device icon, badge with its text, and lock read along the expected axis at ' + logical,
+      glyphs.every(axis => {
         if (!axis) return false;
         const dot = axis[0] * baseline[0] + axis[1] * baseline[1];
         const cross = axis[0] * baseline[1] - axis[1] * baseline[0];
@@ -223,7 +257,7 @@ try {
     }
     await rotate();
   }
-  check('2.5D renders eight distinct projected sides', new Set(sides).size === 8);
+  check('WebGL 3D renders eight distinct projected sides', new Set(sides).size === 8);
   const isoAfter = await snapshot();
   check('rotation preserves physical floor/sun/body build counts', JSON.stringify(isoAfter.floorBuilds) === JSON.stringify(isoInitial.floorBuilds)
     && isoAfter.isoStructuralBuilds === isoInitial.isoStructuralBuilds);
