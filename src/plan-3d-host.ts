@@ -70,9 +70,34 @@ export class Plan3dHost {
   private readonly depthBounds = new Box3();
   private readonly cameraFrustum = new Frustum();
   private readonly viewProjection = new Matrix4();
+  private routeInput = false;
+  private routesMoving = false;
+  private readonly routeView = new Matrix4();
+  private readonly routeLens = new Matrix4();
 
   get freeCamera(): boolean { return !!this.free; }
   get freeAzimuth(): number | undefined { return this.free?.azimuth; }
+  get routeMotionActive(): boolean { return this.routesMoving; }
+
+  private holdRoutes(): void {
+    if (this.routesMoving) return;
+    this.routesMoving = true;
+    const stage = this.canvas.closest('.stage');
+    stage?.setAttribute('data-hp-3d-routes-moving', '');
+    stage?.dispatchEvent(new CustomEvent('hp-3d-route-frame', { detail: 'moving' }));
+  }
+
+  private routesPainted(camera: Camera): void {
+    if (this.routeInput || this.coasting || this.returning || this.returnPending) return;
+    const ended = this.routesMoving;
+    if (!ended && this.routeView.equals(camera.matrixWorldInverse) && this.routeLens.equals(camera.projectionMatrix)) return;
+    this.routeView.copy(camera.matrixWorldInverse);
+    this.routeLens.copy(camera.projectionMatrix);
+    this.routesMoving = false;
+    const stage = this.canvas.closest('.stage');
+    if (ended) stage?.removeAttribute('data-hp-3d-routes-moving');
+    stage?.dispatchEvent(new CustomEvent('hp-3d-route-frame', { detail: ended ? 'settled' : 'paint' }));
+  }
 
   stopCameraMotion(interruptTransition = true): void {
     this.orbitSamples=[];
@@ -98,7 +123,8 @@ export class Plan3dHost {
     this.orbitSamples=[];
     const win=this.canvas.ownerDocument.defaultView;
     if(!velocity||!this.free||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    this.cancelReturn();win.clearTimeout(this.settle);this.coasting=true;
+    this.cancelReturn();win.clearTimeout(this.settle);this.routeInput=false;this.coasting=true;
+    this.holdRoutes();
     let last=this.now();const started=last;
     const tick=(now:number)=>{
       this.returnFrame=0;
@@ -132,19 +158,20 @@ export class Plan3dHost {
     if(kind!=='orbit')this.orbitSamples=[];
     const free=this.startFree();if(!free)return false;
     const box=this.canvas.getBoundingClientRect();
-    if(kind==='orbit') free.orbit(a,b,box.width,box.height);
+    if(kind==='orbit') { this.routeInput=true; this.holdRoutes(); free.orbit(a,b,box.width,box.height); }
     else if(kind==='pan') free.pan(a,b,box.width,box.height);
     else free.dolly(a,x,y);
     if(this.freeNavigation)this.freeNavigation.pose=free.state();
     this.draw(true,true);
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
-    this.settle=win?.setTimeout(()=>this.draw(true),160)??0;
+    this.settle=win?.setTimeout(()=>{ this.routeInput=false; this.draw(true); },160)??0;
     return true;
   }
 
   resetFree(): void {
     this.cancelReturn();
+    this.routeInput=false;
     if(this.freeNavigation)delete this.freeNavigation.pose;
     this.free=undefined;this.draw(true);
   }
@@ -155,7 +182,7 @@ export class Plan3dHost {
     this.cancelReturn();
     // Fixed-to-fixed turns use the same physical camera animation. A CSS
     // rotation of the canvas also distorts DOM measurements of 3D captions.
-    if(this.startFree())this.returnPending=done;
+    if(this.startFree()) { this.holdRoutes(); this.returnPending=done; }
   }
 
   private cancelReturn(): void {
@@ -183,6 +210,7 @@ export class Plan3dHost {
     const free=this.free;if(!free)return;
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
+    this.routeInput=false;
     const motion=this.returning={from:free.state(),to,start:this.now(),done};
     const paint=(progress:number)=>{
       const size=this.canvas.getBoundingClientRect();
@@ -191,14 +219,15 @@ export class Plan3dHost {
       this.draw(true,progress<1);
     };
     if(!animate||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      paint(1);this.returning=undefined;done();return;
+      this.returning=undefined;paint(1);done();return;
     }
+    this.holdRoutes();
     const tick=(now:number)=>{
       this.returnFrame=0;
       if(this.disposed||this.returning!==motion||!this.free)return;
       const progress=Math.min(1,Math.max(0,(now-motion.start)/650));
       if(progress>=1) {
-        paint(1);this.returning=undefined;motion.done();return;
+        this.returning=undefined;paint(1);motion.done();return;
       }
       const eased=progress*progress*(3-2*progress);
       paint(eased);
@@ -239,6 +268,7 @@ export class Plan3dHost {
       this.viewport = new Plan3dViewport(canvas, phase => this.fail(phase), (frame) => {
         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
           onPaint(this.markerIds, this.outlineMembers, !!frame.complete, frame.stamp);
+        if (canvas.hasAttribute('data-hp-plan-3d-ready')) this.routesPainted(frame.camera);
       }, () => this.draw(), (event) => {
         if (event === 'webgl-lost') this.world.invalidatePhysicalShadows();
         if (event === 'webgl-lost' || event === 'canvas-lost') {
@@ -543,9 +573,44 @@ export class Plan3dHost {
   }
 
   screenCoreSilhouettes(ids: ReadonlySet<string>): readonly (readonly (readonly [number, number])[])[] {
-    const camera = this.frame?.camera;
+    const camera = this.viewport.interactiveFrame(.5, .5)?.camera;
     if (!camera || !this.canvas.hasAttribute('data-hp-plan-3d-ready')) return [];
     return this.world.screenCoreSilhouettes(ids, camera, this.canvas.getBoundingClientRect());
+  }
+
+  screenRouteAnchor(id: string, led: boolean): PlanPoint | undefined {
+    const camera = this.viewport.interactiveFrame(.5, .5)?.camera;
+    const presentation = this.presentation;
+    if (!camera || !presentation || !this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
+    const point = new Vector3();
+    if (led) {
+      const ribbon = presentation.world.ribbons?.find(item => item.owner === id);
+      if (!ribbon) return;
+      const { points, closed } = ribbon.path;
+      const segments = points.slice(0, closed ? points.length : -1).map((a, index) => {
+        const b = points[(index + 1) % points.length];
+        return { a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]) };
+      });
+      let half = segments.reduce((sum, segment) => sum + segment.length, 0) / 2;
+      const segment = segments.find(({ length }) => {
+        if (length > 0 && half <= length) return true;
+        half -= length;
+        return false;
+      });
+      if (!segment) return;
+      const { a, b, length } = segment, t = half / length;
+      point.set(a[0] + (b[0] - a[0]) * t, ribbon.height ?? presentation.sectionHeight, a[1] + (b[1] - a[1]) * t);
+    } else {
+      const marker = this.paintedMarkers?.find(item => item.id === id);
+      const face = marker?.faces[0];
+      if (!marker || !face) return;
+      point.set(marker.center[0] + (face.left + face.right) * marker.diameter / 2, marker.height,
+        marker.center[1] + (face.top + face.bottom) * marker.diameter / 2);
+    }
+    point.project(camera);
+    if (![point.x, point.y, point.z].every(Number.isFinite) || point.z < -1 || point.z > 1) return;
+    const box = this.canvas.getBoundingClientRect();
+    return [box.left + (point.x + 1) * box.width / 2, box.top + (1 - point.y) * box.height / 2];
   }
 
   async snapshot(presentation: Plan3dPresentation, view: ViewRect, size: readonly [number, number],
@@ -590,6 +655,7 @@ export class Plan3dHost {
     this.canvas.closest('.stage')?.removeAttribute('data-hp-free-camera');
     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-captions');
     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-room-captions');
+    this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-routes-moving');
     this.viewport.dispose();
     this.captions.dispose();
     this.world.dispose();

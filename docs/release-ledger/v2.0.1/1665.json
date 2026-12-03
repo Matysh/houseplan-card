@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1665,
+  "baseStable": "v2.0.1",
+  "category": "line-fix",
+  "rationale": "Fixes the Zigbee overlay during free 3D navigation introduced in the current release line.",
+  "summary": {
+    "ru": "Связи Zigbee скрываются при повороте 3D-плана и возвращаются на правильные позиции после остановки камеры.",
+    "en": "Zigbee connections fade during 3D rotation and return at the correct positions after the camera settles."
+  }
+}

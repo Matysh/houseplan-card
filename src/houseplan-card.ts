@@ -3971,9 +3971,11 @@ export class HouseplanCard extends LitElement {
   private _lastValidStageSize: [number, number] | null = null;
   private _gestureStage: { rect: DOMRect; width: number; height: number } | null = null;
   private _gestureHover: PointerEvent | WheelEvent | null = null;
+  private _nativeHoverPointer: PointerEvent | null = null;
 
   private get _cameraGestureActive(): boolean {
-    return this._cameraTransition.active || this._panLock === 'pan' || !!this._pinchStart;
+    return this._cameraTransition.active || this._panLock === 'pan' || !!this._pinchStart
+      || this._navigation3d?.routeMotionActive === true;
   }
 
   private _deferCameraHover(event: PointerEvent): boolean {
@@ -3983,14 +3985,17 @@ export class HouseplanCard extends LitElement {
   }
 
   private _resumeCameraHover(): void {
+    if (this._navigation3d?.routeMotionActive) return;
     const pointer = this._gestureHover;
     this._gestureHover = null;
     this._invalidateDeviceHitGeometry();
     if (!pointer || this._mode !== 'view') return;
     void this.updateComplete.then(() => {
       if (!this.isConnected || this._cameraGestureActive || this._mode !== 'view') return;
-      const device = this._deviceHitOwnerAt(pointer.clientX, pointer.clientY);
+      const device = this._navigation3d ? this._nativeDeviceAt(pointer.clientX, pointer.clientY)
+        : this._deviceHitOwnerAt(pointer.clientX, pointer.clientY);
       if (device) this._showDeviceTip(pointer, device);
+      else if (this._navigation3d) this._clearPointerHover();
     });
   }
   private _pendingRefitSize: [number, number] | null = null;
@@ -7250,10 +7255,12 @@ export class HouseplanCard extends LitElement {
       registry: this._haRegistry, currentSpace: spaceId, spaces: this._serverCfg?.spaces, viewKey: view,
       zoom: this._zoom, view: this._mode === 'view', kiosk: this._kiosk,
       nativeCores: this._plan3dPresentation ? this._zigbeeNativeCoreSilhouettes : undefined,
+      nativeAnchor: this._plan3dPresentation ? this._zigbeeNativeAnchor : undefined,
       ready: this._viewRuntimes.zigbee.state === 'ready', onLayout: () => this._liveRt?.hover() });
   }
   private readonly _zigbeeNativeCoreSilhouettes = (ids: ReadonlySet<string>) =>
     this._plan3dHost?.screenCoreSilhouettes(ids) ?? [];
+  private readonly _zigbeeNativeAnchor = (id: string, led: boolean) => this._plan3dHost?.screenRouteAnchor(id, led);
   private _registerHaSmartHomeEvents(subscribe: (
     current: () => (() => void) | null | undefined, adopt: (release: () => void) => void,
     event: string, receive: (event: any) => void | Promise<void>,
@@ -8253,6 +8260,7 @@ export class HouseplanCard extends LitElement {
 
   private _abandonViewInput(): void {
     ++this._viewDeviceMenuRequest;
+    this._nativeHoverPointer = null;
     this._touchClickGuard.abandon();
     this._touchContacts.clear();
     this._roomGearTouchNavigation = false;
@@ -9881,6 +9889,9 @@ export class HouseplanCard extends LitElement {
     this._roofWindows.hover(ev);
     const path = ev.composedPath();
     const sceneInput = sceneGestureFromPath(path);
+    this._nativeHoverPointer = this._navigation3d && ev.pointerType === 'mouse'
+      && (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive' || this._pointers.has(ev.pointerId))
+      ? ev : null;
     if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
       if (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive') this._moveSpatialRoomHover(ev);
       else this._clearSpatialRoomHover();
@@ -10033,6 +10044,7 @@ export class HouseplanCard extends LitElement {
   private _stagePointerLeave(ev: PointerEvent): void {
     this._roofWindows.leave();
     this._gestureHover = null;
+    this._nativeHoverPointer = null;
     if (this._plan3dPresentation) this._clearSpatialRoomHover();
     this._editorRuntime?.stairs.clearPlacementPreview();
     this._editorRuntime?._cancelPointerMove('markup-hover');
@@ -15076,6 +15088,11 @@ export class HouseplanCard extends LitElement {
             '--hp-slide-opacity': iso && disp.transparentWalls3d && (disp.opacity < 1 || disp.wallFill.a < 1) ? '1' : undefined,
           })}
           @click=${(e: MouseEvent) => this._markupClick(e)}
+          @hp-3d-route-frame=${(event: CustomEvent) => {
+            if (event.detail !== 'settled' || this._cameraGestureActive || !this._pointerModality.hoverEnabled) return;
+            this._gestureHover ??= this._nativeHoverPointer;
+            if (this._gestureHover) this._resumeCameraHover();
+          }}
           @wheel=${(e: WheelEvent) => this._onWheel(e)}
           @contextmenu=${this._mode === 'decor' ? (e: MouseEvent) => this._editorRuntime?.decorOrder.open(e)
             : this._mode === 'plan' ? (e: MouseEvent) => { this._editorRuntime?.openingMenu.open(e); this._editorRuntime?.roomMenu.open(e); }

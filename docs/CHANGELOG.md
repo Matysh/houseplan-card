@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fade Zigbee connections out while the 3D plan rotates and restore them at the new positions once the camera settles. (#1665)
+
 ## v2.1.0-beta.1 — 2026-12-04
 
 - Allocate WebGL stencil and shadows on demand. Recover from graphics startup failures in interactive 2D with an explicit 3D retry. (#1663)
