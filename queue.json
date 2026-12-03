@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32953,
+  "revision": 32954,
   "nextTicket": 854,
   "nextFence": 854,
   "tasks": {
@@ -6859,6 +6859,13 @@
         "materialSha": "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba",
         "expectedBase": "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
         "patchId": "bdf5a56ac54fbcb74f22606f8fb777a8091982d5"
+      },
+      "reviewRetry": {
+        "requestId": "review:1663:2:bdf5a56ac54fbcb74f22606f8fb777a8091982d5:4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+        "eventId": "github:47195920168:1:tick:0:review-retry",
+        "at": 1796329597960,
+        "runId": null,
+        "runAttempt": null
       }
     }
   },
@@ -7757,6 +7764,10 @@
     },
     "finish:c0ba6b61-6035-4848-85ad-f280fce004ca:finish:4:review-requested": {
       "digest": "10aa65a6cbac71de8a2d9b0cc9d5f35dc78cead487dc7aaef7d8e00d28dd2043",
+      "issue": 1663
+    },
+    "github:47195920168:1:tick:0:review-retry": {
+      "digest": "5fbbd8bb41dd35a89ede213378daa32f377851d31ea17fa2360b5117afc2e100",
       "issue": 1663
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
