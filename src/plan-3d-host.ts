@@ -420,7 +420,7 @@ export class Plan3dHost {
     const box=this.canvas.getBoundingClientRect(),point=new Vector3(),target=new Vector3();
     if (this.free && stage) {
       for (const plane of stage.querySelectorAll<HTMLElement>('.vactrail[data-hp-iso-perspective-floor],[data-hp-3d-led-plane]')) {
-        this.projectPlanSvg(plane, camera, box.width, box.height, Number(plane.dataset.hp3dLedPlane || 0));
+        this.projectPlanSvg(plane, camera, box.width, box.height, Number(plane.getAttribute('data-hp-3d-led-plane')));
       }
     }
     const unit=box.width/this.crop.w;

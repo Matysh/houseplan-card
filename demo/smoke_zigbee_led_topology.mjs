@@ -203,7 +203,9 @@ try {
   await page.evaluate(() => window.__hpTest.settled());
 
   const inspect = () => root.locator('hp-zigbee-topology-overlay').evaluate(overlay => {
-    const cardRoot = window.__card.renderRoot;
+    const card = window.__card, cardRoot = card.renderRoot;
+    const host = card._plan3dHost, camera = host?.viewport.painted?.camera;
+    const canvas = camera && host.canvas.getBoundingClientRect();
     const project = (node, x, y) => {
       if (node.closest('[data-hp-iso-perspective-floor]')) {
         const probe = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -223,11 +225,19 @@ try {
       const half = path.getPointAtLength(path.getTotalLength() / 2);
       const expected = project(path, half.x, half.y), r = halo.getBoundingClientRect();
       const centre = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      const ribbon = host?.presentation.world.ribbons.find(item => item.owner === halo.dataset.id);
+      // Independent witness: the native ribbon model fixes the world height.
+      const native = camera && ribbon && camera.position.clone()
+        .set(half.x, ribbon.height ?? host.presentation.sectionHeight, half.y).project(camera);
+      const physicalError = native && distance(centre, {
+        x: canvas.left + (native.x + 1) * canvas.width / 2,
+        y: canvas.top + (1 - native.y) * canvas.height / 2,
+      });
       const paint = [...overlay.shadowRoot.querySelectorAll('[data-hp="zigbee-topology-led-participant"]')]
         .find(n => n.dataset.id === halo.dataset.id);
       const body = path.closest('[data-led-strip]');
       const nativeOutline = body.querySelector('.led-topology-outline');
-      return { id: halo.dataset.id, expected, centre, aligned: distance(expected, centre) < .8,
+      return { id: halo.dataset.id, expected, centre, physicalError, aligned: distance(expected, centre) < .8,
         width: r.width, height: r.height,
         realShape: !!paint && [...paint.querySelectorAll(':scope > path')].every(n => n.getAttribute('d') === path.getAttribute('d')),
         inert: !!paint && [...paint.querySelectorAll('path')].every(n => getComputedStyle(n).pointerEvents === 'none')
@@ -301,7 +311,7 @@ try {
   const orbited = await inspect(), afterOrbit = orbited.anchors.find(a => a.id === 'd_light1')?.centre;
   check('free 3D orbit keeps native LED paths and their route endpoints aligned',
     await page.evaluate(() => window.__card._plan3dHost.freeCamera)
-    && orbited.lines === 2 && orbited.anchors.length === 2 && orbited.anchors.every(a => a.aligned)
+    && orbited.lines === 2 && orbited.anchors.length === 2 && orbited.anchors.every(a => a.aligned && a.physicalError < .8)
     && !!afterOrbit && Math.hypot(afterOrbit.x - beforeOrbit.x, afterOrbit.y - beforeOrbit.y) > 5);
   await page.mouse.move(950, 740);
   await page.mouse.down({ button: 'right' });
@@ -310,7 +320,7 @@ try {
   await hover('d_light1', true);
   const panned = await inspect(), afterPan = panned.anchors.find(a => a.id === 'd_light1')?.centre;
   check('free 3D pan keeps native LED paths and their route endpoints aligned',
-    panned.lines === 2 && panned.anchors.length === 2 && panned.anchors.every(a => a.aligned)
+    panned.lines === 2 && panned.anchors.length === 2 && panned.anchors.every(a => a.aligned && a.physicalError < .8)
     && !!afterOrbit && !!afterPan && Math.hypot(afterPan.x - afterOrbit.x, afterPan.y - afterOrbit.y) > 5);
   await page.setViewportSize({ width: 1100, height: 900 });
   await page.evaluate(() => window.__hpTest.setVolumetricView(false));
