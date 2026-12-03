@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32523,
-  "nextTicket": 843,
+  "revision": 32524,
+  "nextTicket": 844,
   "nextFence": 843,
   "tasks": {
     "934": {
@@ -6643,14 +6643,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1650-free-camera",
-      "materialSha": "0c79dff44cb0529e588e5d99172060418809bb42",
+      "materialSha": "1d937f1030439bffdd651997c5ba4103a2063dcc",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 842,
-      "queued": false,
+      "ticket": 843,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796317771809,
-      "reviewEntry": 2,
+      "readyAt": 1796319060929,
+      "reviewEntry": 3,
       "patchId": "433fcedb37e8fab78406f19264f4edff702fae29",
       "changedFiles": [
         "custom_components/houseplan/core/marker_height.py",
@@ -6713,13 +6713,6 @@
         "failures": []
       },
       "reviewRound": null,
-      "reviewRequest": "review:1650:2:433fcedb37e8fab78406f19264f4edff702fae29:df4732bcc3d4df0cad4a528ee97b8187116f0062",
-      "reviewMaterial": {
-        "materialSha": "0c79dff44cb0529e588e5d99172060418809bb42",
-        "expectedBase": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-        "patchId": "433fcedb37e8fab78406f19264f4edff702fae29"
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1650:2:433fcedb37e8fab78406f19264f4edff702fae29:df4732bcc3d4df0cad4a528ee97b8187116f0062",
         "at": 1796318752799
@@ -7674,7 +7667,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1650
+  ],
   "active": null,
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
@@ -8156,6 +8151,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:1f389587-18fe-478c-9b6c-94f7590be4e5": {
+      "digest": "2ddf594df0671aa8731c8c67a99147eea6eaa20f225661914364a944d2319671",
+      "issue": 1650,
+      "message": {
+        "kind": "queued",
+        "issue": 1650,
+        "at": 1796319060929,
+        "entry": 3,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "1d937f1030439bffdd651997c5ba4103a2063dcc",
+        "evidence": {
+          "id": "20261203T170955590-1b626850",
+          "name": "Тесты для задачи #1650 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T170955590-1b626850/report.json",
+          "materialSha": "0c79dff44cb0529e588e5d99172060418809bb42",
+          "status": "passed",
+          "finishedAt": "2026-12-03T17:16:43.269Z",
+          "failures": []
+        }
       }
     }
   },
