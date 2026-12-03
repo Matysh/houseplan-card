@@ -1,0 +1,173 @@
+import { Box3, PerspectiveCamera, Vector3, WebGLCoordinateSystem, type Camera } from 'three';
+import type { ViewRect } from './iso-projection';
+
+/** Document-local navigation. Never serialized into the plan or preset zoom. */
+export interface FreeCameraState {
+  position: number[]; focus: number[]; yaw: number; elevation: number;
+  lens: number[]; aspect: number; minimum: number;
+}
+export interface Plan3dNavigation { pose?: FreeCameraState }
+
+/** Reserve depth precision for the visible scene. A centimetre near plane is
+ * useful inside a room, but loses thin surfaces when the eye is above a house. */
+export function freeCameraClipRange(camera:Camera,bounds:Box3,cm:number): {near:number;far:number} | undefined {
+  if(bounds.isEmpty())return;
+  const point=new Vector3();let closest=Infinity,farthest=-Infinity;
+  for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])
+    for(const z of [bounds.min.z,bounds.max.z]) {
+      const depth=-point.set(x,y,z).applyMatrix4(camera.matrixWorldInverse).z;
+      closest=Math.min(closest,depth);farthest=Math.max(farthest,depth);
+    }
+  if(!Number.isFinite(closest+farthest))return;
+  // Half the free approach to the scene leaves room for camera-facing glyphs
+  // and approaching a wall. Inside/crossing its bounds we keep the 1 cm near.
+  const near=Math.max(cm,closest*.5);
+  return {near,far:Math.max(near*2,farthest+cm*50)};
+}
+
+export class Plan3dFreeCamera {
+  readonly camera = new PerspectiveCamera();
+  private readonly focus = new Vector3();
+  private yaw = 0;
+  private elevation = 0;
+  private lens: number[] = [];
+  private aspect = 1;
+  private minimum = 0;
+  private clipBounds?: Box3;
+
+  constructor(seed: Camera, private readonly cm: number, private readonly bounds: ViewRect,
+    aspect: number, pose?: FreeCameraState) {
+    this.camera.position.copy(seed.position);
+    const forward = seed.getWorldDirection(new Vector3());
+    const distance = Math.max(cm * 25, forward.y < -.0001 ? -seed.position.y / forward.y : Math.hypot(bounds.w,bounds.h));
+    this.focus.copy(seed.position).addScaledVector(forward,distance);
+    this.yaw = Math.atan2(-forward.x,-forward.z);
+    this.elevation = Math.asin(Math.max(0,Math.min(1,-forward.y)));
+    this.minimum = Math.min(cm * 120,Math.max(cm,seed.position.y));
+    this.lens = Array.from(seed.projectionMatrix.elements);
+    this.aspect = aspect;
+    if (pose) {
+      this.camera.position.fromArray(pose.position); this.focus.fromArray(pose.focus);
+      this.yaw=pose.yaw; this.elevation=pose.elevation; this.lens=pose.lens; this.aspect=pose.aspect; this.minimum=pose.minimum;
+    }
+    this.update(aspect);
+  }
+
+  state(): FreeCameraState {
+    return { position:this.camera.position.toArray(),focus:this.focus.toArray(),yaw:this.yaw,elevation:this.elevation,
+      lens:this.lens,aspect:this.aspect,minimum:this.minimum };
+  }
+
+  get azimuth(): number { return (this.yaw * 180/Math.PI + 360) % 360; }
+  get altitude(): number { return this.elevation * 180/Math.PI; }
+
+  /** Blend the physical pose and off-axis lens, so the last animated frame
+   * projects exactly like the restored preset (including its saved crop). */
+  interpolate(from: FreeCameraState, to: FreeCameraState, progress: number, aspect: number): void {
+    const t=Math.max(0,Math.min(1,progress));
+    const mix=(a:number,b:number)=>a+(b-a)*t;
+    this.camera.position.fromArray(from.position).lerp(new Vector3().fromArray(to.position),t);
+    const turn=Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw));
+    this.yaw=from.yaw+turn*t;
+    this.elevation=mix(from.elevation,to.elevation);
+    const distance=(pose:FreeCameraState)=>new Vector3().fromArray(pose.position).distanceTo(new Vector3().fromArray(pose.focus));
+    const radius=mix(distance(from),distance(to));
+    this.focus.set(this.camera.position.x-Math.sin(this.yaw)*Math.cos(this.elevation)*radius,
+      this.camera.position.y-Math.sin(this.elevation)*radius,
+      this.camera.position.z-Math.cos(this.yaw)*Math.cos(this.elevation)*radius);
+    this.lens=from.lens.map((value,index)=>mix(value,to.lens[index]));
+    this.lens[0]=mix(from.lens[0]*from.aspect/aspect,to.lens[0]*to.aspect/aspect);
+    this.aspect=aspect;
+    this.minimum=mix(from.minimum,to.minimum);
+  }
+
+  orbit(dx: number, dy: number, width: number, height: number): void {
+    const radius=this.camera.position.distanceTo(this.focus);
+    this.yaw -= dx / Math.max(1,width) * Math.PI*2;
+    this.elevation = Math.max(0,Math.min(Math.PI/2,this.elevation + dy / Math.max(1,height)*Math.PI));
+    const horizontal=Math.cos(this.elevation)*radius;
+    this.camera.position.set(this.focus.x+Math.sin(this.yaw)*horizontal,
+      this.focus.y+Math.sin(this.elevation)*radius,this.focus.z+Math.cos(this.yaw)*horizontal);
+    if(this.camera.position.y<this.minimum) {
+      this.focus.y+=this.minimum-this.camera.position.y; this.camera.position.y=this.minimum;
+    }
+    this.minimum=Math.min(this.cm*120,Math.max(this.minimum,this.camera.position.y));
+  }
+
+  pan(dx: number,dy: number,width:number,height:number): void {
+    const distance=this.camera.position.distanceTo(this.focus),m=this.camera.projectionMatrix.elements;
+    const right=new Vector3(1,0,0).applyQuaternion(this.camera.quaternion);
+    const up=new Vector3(0,1,0).applyQuaternion(this.camera.quaternion);
+    const delta=right.multiplyScalar(-2*distance*dx/Math.max(1,width)/m[0])
+      .addScaledVector(up,2*distance*dy/Math.max(1,height)/m[5]);
+    delta.y=Math.max(delta.y,this.minimum-this.camera.position.y);
+    this.camera.position.add(delta);this.focus.add(delta);
+    this.minimum=Math.min(this.cm*120,Math.max(this.minimum,this.camera.position.y));
+  }
+
+  dolly(amount:number,x:number,y:number): void {
+    const forward=this.camera.getWorldDirection(new Vector3()),distance=this.camera.position.distanceTo(this.focus);
+    const camera=this.camera,p=camera.position;
+    const outside=Math.hypot(Math.max(this.bounds.x-p.x,0,p.x-this.bounds.x-this.bounds.w),
+      Math.max(this.bounds.y-p.z,0,p.z-this.bounds.y-this.bounds.h));
+    const max=Math.max(150*this.cm,Math.min(Math.hypot(this.bounds.w,this.bounds.h)*.1,outside*.25));
+    const step=Math.max(25*this.cm,Math.min(max,distance*.15))*amount;
+    const ray=new Vector3(x*2-1,1-y*2,.5).unproject(camera).sub(p).normalize();
+    const delta=ray.multiplyScalar(step);
+    delta.y=Math.max(delta.y,this.minimum-p.y);
+    p.add(delta);
+    const longitudinal=delta.dot(forward);
+    this.focus.add(delta.clone().addScaledVector(forward,-longitudinal));
+    // Keep an optical focus ahead even after walking through its old position.
+    this.focus.copy(p).addScaledVector(forward,Math.max(25*this.cm,distance-longitudinal));
+    if(p.y<=this.minimum+1e-6 && step>0 && this.elevation<Math.PI/2-.001) {
+      this.elevation=Math.max(0,this.elevation-Math.min(.12,Math.abs(amount)*.035));
+      const d=p.distanceTo(this.focus);
+      this.focus.set(p.x-Math.sin(this.yaw)*Math.cos(this.elevation)*d,
+        p.y-Math.sin(this.elevation)*d,p.z-Math.cos(this.yaw)*Math.cos(this.elevation)*d);
+    }
+    this.minimum=Math.min(this.cm*120,Math.max(this.minimum,p.y));
+  }
+
+  fit(bounds: ViewRect,wallHeight:number,preserveAngle=false,aspect=this.aspect): void {
+    if(!preserveAngle)this.elevation=Math.max(40*Math.PI/180,this.elevation);
+    // At a horizontal viewing angle the focus must be at eye height. Keep
+    // the current yaw/elevation, including exactly overhead and level views.
+    const focusHeight=preserveAngle?Math.max(wallHeight*.5,this.minimum):wallHeight*.5;
+    this.focus.set(bounds.x+bounds.w/2,focusHeight,bounds.y+bounds.h/2);
+    // Fit centres the content while keeping the current focal length.
+    this.lens=[...this.lens];this.lens[8]=this.lens[9]=0;
+    const corners=[bounds.x,bounds.x+bounds.w].flatMap(x=>[bounds.y,bounds.y+bounds.h]
+      .flatMap(z=>[0,wallHeight].map(y=>new Vector3(x,y,z))));
+    const place=(distance:number)=>{
+      this.camera.position.set(this.focus.x+Math.sin(this.yaw)*Math.cos(this.elevation)*distance,
+        this.focus.y+Math.sin(this.elevation)*distance,this.focus.z+Math.cos(this.yaw)*Math.cos(this.elevation)*distance);
+      this.update(aspect);
+      return corners.every(p=>{const v=p.clone().project(this.camera);return v.z>=-1&&v.z<=1&&Math.abs(v.x)<=.88&&Math.abs(v.y)<=.88;});
+    };
+    let low=Math.max(this.cm,(this.minimum-this.focus.y)/Math.max(1e-8,Math.sin(this.elevation)));
+    let high=Math.max(low*2,Math.hypot(bounds.w,bounds.h));
+    for(let i=0;i<20&&!place(high);i++)high*=2;
+    for(let i=0;i<32;i++){const middle=(low+high)/2;if(place(middle))high=middle;else low=middle;}
+    place(high);
+  }
+
+  update(aspect:number,clipBounds?:Box3): PerspectiveCamera {
+    const camera=this.camera;
+    if(clipBounds)this.clipBounds=clipBounds;
+    // Explicit up vector remains stable at the pole, including its azimuth.
+    camera.up.set(-Math.sin(this.yaw)*Math.sin(this.elevation),Math.cos(this.elevation),-Math.cos(this.yaw)*Math.sin(this.elevation));
+    camera.lookAt(this.focus);camera.updateMatrixWorld(true);
+    const distance=camera.position.distanceTo(this.focus);
+    const clip=this.clipBounds&&freeCameraClipRange(camera,this.clipBounds,this.cm);
+    const near=clip?.near??this.cm;
+    const far=clip?.far??Math.max(near*100,distance*4+Math.hypot(this.bounds.w,this.bounds.h)*4);
+    camera.near=near;camera.far=far;
+    const m=this.lens,e0=m[0]*this.aspect/aspect,e5=m[5];
+    const left=near*(m[8]-1)/e0,right=near*(m[8]+1)/e0;
+    const bottom=near*(m[9]-1)/e5,top=near*(m[9]+1)/e5;
+    camera.projectionMatrix.makePerspective(left,right,top,bottom,near,far,WebGLCoordinateSystem);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    return camera;
+  }
+}

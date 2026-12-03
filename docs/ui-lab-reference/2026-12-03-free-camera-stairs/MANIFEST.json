@@ -1,0 +1,218 @@
+{
+  "baseTag": "v2.0.1-beta.4",
+  "baseCommit": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4",
+  "approvedOn": "2026-12-03",
+  "issues": [
+    1650,
+    1653
+  ],
+  "kind": "accepted-ui-prototype-not-product-merge",
+  "buildFingerprint": "e0d3eb52684e41feda825fd5db542ed0dd76c46c811d28c63b88e636643a7be0",
+  "files": [
+    {
+      "path": "src/card-plan-3d.ts",
+      "bytes": 20143,
+      "sha256": "55794fc122c490c2b2d0e574f74aec7e456ff6b0d8600ba2e966889eb0da660a"
+    },
+    {
+      "path": "src/editors/marker-form-state.ts",
+      "bytes": 5949,
+      "sha256": "1b4ce94bbce2ee9a62a266f58b25bb64a00f24ad8e9217ba295e3d7e07e0068a"
+    },
+    {
+      "path": "src/editors/properties/catalog.ts",
+      "bytes": 27311,
+      "sha256": "674ccc5cb0f1901bc848fbfcaafc3f16a68efe011e421c66b3288125dc69a065"
+    },
+    {
+      "path": "src/editors/properties/patch.ts",
+      "bytes": 10795,
+      "sha256": "cd759bcf53730ce37c9d8d0cc3b317eeab03af2f8e15b5d758d8767e426669f3"
+    },
+    {
+      "path": "src/editors/properties/strings.ts",
+      "bytes": 19813,
+      "sha256": "ace87ff0feb0a14e329f521de2b5a6701418ee7663786d432ba12e178d8fbbba"
+    },
+    {
+      "path": "src/houseplan-card.ts",
+      "bytes": 890983,
+      "sha256": "4fb6ed785c8490f637e0e5d2914eeff3243577f3f59e82e984e16f2242c568e6"
+    },
+    {
+      "path": "src/houseplan-editor-runtime.ts",
+      "bytes": 661336,
+      "sha256": "df0c7ec7bcdfbe88c4663460c727143c6df6a1ec95f466031889ec303df73f8f"
+    },
+    {
+      "path": "src/led-strip-editor.ts",
+      "bytes": 45321,
+      "sha256": "0973b814d52aa54ef73390defe7fa2106ebdeacd299e0f784a5020cb35e5fdbf"
+    },
+    {
+      "path": "src/marker-height.ts",
+      "bytes": 3339,
+      "sha256": "339ad39d62e15f716659ddfbbb401d0782a734bf4e3a253a060a4eccede87bfa"
+    },
+    {
+      "path": "src/plan-3d-caption-depth.ts",
+      "bytes": 2231,
+      "sha256": "813e6dc895940eabf574ee7bfad8d22956c3dafd6625e23eafb83f984bf38f42"
+    },
+    {
+      "path": "src/plan-3d-captions.ts",
+      "bytes": 14495,
+      "sha256": "ee6380e186c813656daf62dff69fcccddd5af67cfe8456c3a8186af3dd7be96a"
+    },
+    {
+      "path": "src/plan-3d-floor-detail.ts",
+      "bytes": 4401,
+      "sha256": "3320ace1d6bf755399fafdef4afe0398ca0e16d889ef2e1d5822a1216b7a12a9"
+    },
+    {
+      "path": "src/plan-3d-free-camera.ts",
+      "bytes": 9778,
+      "sha256": "22bf6475695342760ca35238513555b0a39bf712ea39c37306365fbd344a267e"
+    },
+    {
+      "path": "src/plan-3d-host.ts",
+      "bytes": 25938,
+      "sha256": "cb43f8bde1537f9cf60e6c210d21c33ac9c9cbb4c9ad270e1e25737ba21522b2"
+    },
+    {
+      "path": "src/plan-3d-inertia.ts",
+      "bytes": 1233,
+      "sha256": "f827f4c2e3d904edb3c6a6d38b5a2b70ed52541b699be5086679ecb2f400a6a5"
+    },
+    {
+      "path": "src/plan-3d-label-plane.ts",
+      "bytes": 986,
+      "sha256": "4f22516c40258d16b27a71259b1a46e9939e0670c7044f8baa1aac7e59b9d064"
+    },
+    {
+      "path": "src/plan-3d-markers.ts",
+      "bytes": 23225,
+      "sha256": "b245f82fc0c66962123b460c35d234918b50f7b0ab20a0184f887b31f17f61c0"
+    },
+    {
+      "path": "src/plan-3d-wall-shell.ts",
+      "bytes": 9741,
+      "sha256": "61e43bcf43e64e28bc09f0e9a834b3199109de0bd9c2b6a5694e243610e1889c"
+    },
+    {
+      "path": "src/plan-3d-world.ts",
+      "bytes": 61889,
+      "sha256": "d972cf059e9eea16248349b18fa8e73635a853bf54de5728a43c7159345b02ba"
+    },
+    {
+      "path": "src/stairs-editor.ts",
+      "bytes": 36177,
+      "sha256": "7a93c3cc685aca286404a14e749595f6975c98cff6aa710e64f711e70d4922f4"
+    },
+    {
+      "path": "src/stairs-volume.ts",
+      "bytes": 8521,
+      "sha256": "d57aed67e49fe85614dae4062c1efc79160aaa2fc7442bb6ee19745eb896a988"
+    },
+    {
+      "path": "src/stairs.ts",
+      "bytes": 18181,
+      "sha256": "d9f11471c7f1e94d9709d076a56e7a05d725f9a1b7c2726b0034a08286cdf2e8"
+    },
+    {
+      "path": "src/styles/iso-lab-markers.styles.ts",
+      "bytes": 15424,
+      "sha256": "c524fcc4b542fc41042d53b07577395dd1464f63f1f8420d2e5d73736ec86e6b"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/ACCEPTED-1650.md",
+      "bytes": 9095,
+      "sha256": "0e0c266d76421c6c46d2a48bccfc215c44ede8984b451a66ada605f4db66ea0a"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/ACCEPTED-1653.md",
+      "bytes": 2814,
+      "sha256": "4b651c913892c09db5d165696d5c6ed8a5f3c1b9c1ba073ebabbe54b20309cdb"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-1650-1653-check.mjs",
+      "bytes": 3264,
+      "sha256": "94ccacf294badf613b50ec74db779e401cf8435fd44dfc4cddda702f3f992684"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-caption-depth-check.mjs",
+      "bytes": 1359,
+      "sha256": "3560ef7256bd89e9a1a93e112aad0840291da218a160372e71d95f359530a6da"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-dynamic-marker-height-check.mjs",
+      "bytes": 1572,
+      "sha256": "818fe605fce79f2c2fde243c2a8d30e324cc214ecf2c36c569f1a7d883b5a8f2"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-floor-detail-check.mjs",
+      "bytes": 2156,
+      "sha256": "49c75c09ab758c3c29624798334a9a335f744724fa3661650bdcc729b822cc9f"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-free-depth-check.mjs",
+      "bytes": 1725,
+      "sha256": "fe256f0cc952bd0e96225e150695b56f5c5dab663b2489f9ed7968a91fb86ca1"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-free-fit-check.mjs",
+      "bytes": 768,
+      "sha256": "28b58024c58734f9b2fc7edace58e35d06f213f275ff8787b36f82610dbc3d7c"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-free-return-check.mjs",
+      "bytes": 2072,
+      "sha256": "5393293c6ab9919fa2e1a549dfb0513dd375ea359595d442fd08a39cc2862188"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-marker-zoom-check.mjs",
+      "bytes": 2282,
+      "sha256": "9d5e72e8c2a0d4a3e07df93c0138acc8f9986d7aeff7a6d1fb31a0627c858b85"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-opening-seams-check.mjs",
+      "bytes": 3058,
+      "sha256": "0c51fce0161feaf7e9a04316ee9c4586e90f93fba033bf1b79893daa37db2418"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-orbit-inertia-check.mjs",
+      "bytes": 1375,
+      "sha256": "ac4cb2c85c2e2dce35bb6d9baf1a037af0d4f4d73666e033ae77226aec963704"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-room-camera-check.mjs",
+      "bytes": 2139,
+      "sha256": "84ec970b67190c23738bac0625ef56d0cf159afd75a6aa59526fafccda3f6534"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-room-plane-check.mjs",
+      "bytes": 1328,
+      "sha256": "c7f72318abe90c99dd04a8d7c60c2b14d639ebd97c03c0227ea558264f5007f4"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/CHECKS.md",
+      "bytes": 3900,
+      "sha256": "792b50e72ab153a33b895e304e7ca034169c4e0911464d3588b20340be521e83"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/JOURNAL.md",
+      "bytes": 12923,
+      "sha256": "6151dc14dfcd6a085f6ea6dfd5c20e2e4b5e16b7b0aa5a2bfaa08807778e7e9c"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/README.md",
+      "bytes": 5234,
+      "sha256": "aee832d97ef6ab4fe775f45eae0ae3b1373dab921e10d2c6bc80079524f82e49"
+    },
+    {
+      "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/runtime-prototypes.patch",
+      "bytes": 112131,
+      "sha256": "dd9c23d734418b250f4a9142cd986efb523c7c2f607ddbaed444573ec4f0546b"
+    }
+  ]
+}

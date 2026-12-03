@@ -2,6 +2,29 @@
 import { css } from 'lit';
 
 export const isoLabMarkersStyles = css`
+  .stage[data-hp-3d-captions] [data-hp-world] {
+    left:var(--hp-free-x)!important;top:var(--hp-free-y)!important;
+    transform:translate(-50%,-50%) scale(var(--hp-free-scale,1))!important;
+    --hp-iso-marker-plane:matrix(1,0,0,1,0,0);--hp-iso-room-plane:matrix(1,0,0,1,0,0);
+    --hp-iso-content-turn:0deg;--hp-iso-marker-hit-plane:matrix(1,0,0,1,0,0);
+    --hp-iso-room-hit-plane:matrix(1,0,0,1,0,0);
+  }
+  .stage[data-hp-3d-captions] [data-hp-free-hidden] {visibility:hidden!important;pointer-events:none!important;}
+  .stage[data-hp-3d-captions] [data-hp-caption-ink],
+  .stage[data-hp-3d-captions] .device-pulse {opacity:0!important;}
+  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-world] {
+    left:var(--hp-free-x)!important;top:var(--hp-free-y)!important;
+    transform:translate(-50%,-50%) var(--hp-room-world-plane)!important;
+    --hp-iso-room-hit-plane:matrix(1,0,0,1,0,0);
+  }
+  .stage[data-hp-3d-room-captions] .roomlabel [data-hp-caption-ink] {opacity:0!important;}
+  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden] {visibility:hidden!important;pointer-events:none!important;}
+  .stage[data-hp-free-camera] .zoombadge,
+  .stage[data-hp-free-camera] .iso-scene-surface,
+  .stage[data-hp-3d-captions] .oplock .iso-marker-glass {visibility:hidden;pointer-events:none;}
+  .stage[data-hp-3d-captions] .roomlabel *,
+  .stage[data-hp-3d-captions] .dev .lqi,
+  .stage[data-hp-3d-captions] .dev .device-battery-icon {text-shadow:none!important;filter:none!important;rotate:0deg!important;}
   /* Keep the name centred on its saved anchor. Its metrics and Area action
      share the same scene plane; the invisible touch floor stays screen-sized. */
   .stage.projection-iso.mode-view[data-hp-iso-floor-markers] .roomlabel {

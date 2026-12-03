@@ -68,6 +68,8 @@ export const DEFAULT_STAIR_VISUAL_STYLE: StairVisualStyle = {
 
 export interface StraightStair extends StairCommon {
   kind: 'straight';
+  /** Stepped open underside; absent keeps the original solid stair. */
+  undercut?: boolean;
   direction: StraightStairDirection;
   length: number;
   width: number;

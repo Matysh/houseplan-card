@@ -36,6 +36,7 @@ type StairDialog = {
   angle: string;
   height: string;
   heightBadInput?: boolean;
+  undercut: boolean;
   direction: Stair['direction'];
   targetSpaceId: string;
   color: string;
@@ -372,6 +373,7 @@ export class StairEditorRuntime {
       kind: stair.kind,
       ...fields,
       direction: stair.direction,
+      undercut: stair.kind === 'straight' && stair.undercut === true,
       targetSpaceId: stair.target_space_id || '',
       ...visual,
       opened: fields,
@@ -404,6 +406,7 @@ export class StairEditorRuntime {
       next = {
         ...next, length, width,
         direction: dialog.direction === 'backward' ? 'backward' : 'forward',
+        undercut: dialog.undercut || undefined,
       };
     } else {
       const radius = stairSizeFromField(dialog.radius, dialog.opened.radius, next.radius, cellCm, imperial);
@@ -750,6 +753,15 @@ export class StairEditorRuntime {
             unit:this.owner._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
             onInput:(height,input)=>this.updateDialog({height,heightBadInput:input.validity.badInput})})}
           ${invalidHeight ? html`<p class="hpf-error" role="alert">${this.owner._t('stairs.height_3d_error')}</p>` : nothing}
+          ${dialog.kind === 'straight' ? html`
+            <label>Форма лестницы в 3D</label>
+            <hp-settings-select><select class="areasel" data-hp="stair-underside"
+              @change=${(event: Event) => this.updateDialog({undercut:(event.target as HTMLSelectElement).value === 'open'})}>
+              <option value="solid" ?selected=${!dialog.undercut}>Сплошная</option>
+              <option value="open" ?selected=${dialog.undercut}>С вырезом снизу</option>
+            </select></hp-settings-select>
+            <p class="hpf-hint">Ступенчатый низ оставляет свободное пространство под лестницей.</p>
+          ` : nothing}
         ` : nothing}
         <hp-color-opacity .label=${this.owner._t('stairs.line_color')}
           .color=${dialog.color} .opacity=${dialog.opacity}

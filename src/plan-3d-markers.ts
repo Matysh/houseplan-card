@@ -31,7 +31,7 @@ export interface Plan3dMarker {
   faces: readonly Plan3dMarkerFace[];
 }
 
-function iconGlyph(icon: Element, angle: number): Plan3dMarkerGlyph | undefined {
+export function iconGlyph(icon: Element, angle: number): Plan3dMarkerGlyph | undefined {
   const nodes = icon.shadowRoot ?? icon;
   const inner = nodes.querySelector('ha-svg-icon');
   const svg = (inner?.shadowRoot ?? inner ?? nodes).querySelector('svg');
@@ -159,8 +159,10 @@ class MarkerAtlas {
     // Bake the ink onto its opaque cap using actual coverage. Detached ink
     // planes can all pass the same depth test for coincident devices and
     // show the icons of several different markers on one visible plate.
-    context.fillStyle = new Color(background).getStyle();
-    context.fillRect(0, 0, size, size);
+    if(background) {
+      context.fillStyle = new Color(background).getStyle();
+      context.fillRect(0, 0, size, size);
+    }
     context.globalAlpha = inkOpacity;
     context.fillStyle = foreground;
     context.translate(size / 2, size / 2);
@@ -227,14 +229,20 @@ function capPixels(marker: Plan3dMarker, face: Plan3dMarkerFace, raster: MarkerR
   const c = Math.cos(angle), s = Math.sin(angle), point = new Vector3();
   const tx = (left + right) / 2, ty = (top + bottom) / 2;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  let inFront = 0;
   const corners: PlanPoint[] = [];
   for (const [a, b] of [[left,top],[right,top],[right,bottom],[left,bottom]]) {
     const u = a - tx, v = b - ty;
-    point.set(x + (tx + c*u - s*v) * diameter, height, z + (ty + s*u + c*v) * diameter).project(raster.camera);
+    point.set(x + (tx + c*u - s*v) * diameter, height, z + (ty + s*u + c*v) * diameter);
+    if (point.clone().applyMatrix4(raster.camera.matrixWorldInverse).z < 0) inFront++;
+    point.project(raster.camera);
     x0 = Math.min(x0,point.x); y0 = Math.min(y0,point.y);
     x1 = Math.max(x1,point.x); y1 = Math.max(y1,point.y);
     corners.push([point.x * raster.width / 2, point.y * raster.height / 2]);
   }
+  if (!inFront) return { pixels: 0, priority: Infinity };
+  if (inFront < 4 || corners.some(p => !p.every(Number.isFinite)))
+    return { pixels: Math.max(raster.width, raster.height) * 2, priority: 0 };
   if (x1 < -1 || x0 > 1 || y1 < -1 || y0 > 1) return { pixels: 0, priority: Infinity };
   const distance = Math.hypot((x0 + x1) * raster.width, (y0 + y1) * raster.height);
   const pixels = Math.max(...corners.map(([x, y], i) => {
@@ -250,13 +258,14 @@ function cellSize(pixels: number): number {
   return pixels > 56 ? 128 : 64;
 }
 
-function ring(face: Plan3dMarkerFace, diameter: number): PlanPoint[] {
+function ring(face: Plan3dMarkerFace, diameter: number, arcSteps = 8): PlanPoint[] {
   const width = face.right - face.left, height = face.bottom - face.top;
   const x = (face.left + face.right) / 2, y = (face.top + face.bottom) / 2;
   const rx = Math.max(0, Math.min(width / 2, face.rx)), ry = Math.max(0, Math.min(height / 2, face.ry));
   const turn = face.angle ?? 0, cos = Math.cos(turn), sin = Math.sin(turn);
-  return Array.from({ length: 32 }, (_, i) => {
-    const corner = Math.floor(i / 8), t = (corner + i % 8 / 7) * Math.PI / 2;
+  const samples = arcSteps + 1;
+  return Array.from({ length: samples * 4 }, (_, i) => {
+    const corner = Math.floor(i / samples), t = (corner + i % samples / arcSteps) * Math.PI / 2;
     const dx = (corner === 0 || corner === 3 ? 1 : -1) * (width / 2 - rx) + rx * Math.cos(t);
     const dy = (corner < 2 ? 1 : -1) * (height / 2 - ry) + ry * Math.sin(t);
     return [(x + dx * cos - dy * sin) * diameter, (y + dx * sin + dy * cos) * diameter];
@@ -305,16 +314,22 @@ export class Plan3dMarkerLayer {
   present(markers: readonly Plan3dMarker[], devicePixelsPerUnit: number, raster?: MarkerRaster): void {
     const live = new Set<string>();
     const work: { key: string; marker: Plan3dMarker; face: Plan3dMarkerFace;
-      size: number; priority: number; order: number; depthRank: number }[] = [];
+      size: number; arcSteps: number; priority: number; order: number; depthRank: number }[] = [];
     for (const marker of markers) marker.faces.forEach((face, index) => {
       const key = marker.id + ':' + index;
       if (!(face.left < face.right && face.top < face.bottom && marker.diameter > 0)) return;
       live.add(key);
       const nominal = Math.max(face.right - face.left, face.bottom - face.top) * marker.diameter * devicePixelsPerUnit;
-      const measured = raster && nominal > 80 ? capPixels(marker, face, raster) : undefined;
+      // Free-camera dolly changes the projection without changing the 2D crop.
+      // Always measure that projection, including the viewport's device pixels.
+      const measured = raster ? capPixels(marker, face, raster) : undefined;
       const baseline = Math.min(BASE_CELL_LIMIT, cellSize(nominal));
       const size = Math.max(baseline, measured ? cellSize(measured.pixels) : 0);
-      work.push({ key, marker, face, size, priority: measured?.priority ?? Infinity, order: work.length + 1, depthRank: 0 });
+      // Aim below a quarter-pixel chord error; quantize to retain geometry
+      // between nearby zoom levels and cap the cost for extreme close-ups.
+      const pixels = measured?.pixels ?? nominal;
+      const arcSteps = Math.min(64, Math.max(8, 2 ** Math.ceil(Math.log2(Math.sqrt(pixels) * Math.PI / 4))));
+      work.push({ key, marker, face, size, arcSteps, priority: measured?.priority ?? Infinity, order: work.length + 1, depthRank: 0 });
     });
     // A renderOrder alone cannot resolve coplanar triangles: interpolation
     // still differs by a few depth-buffer units. Give intersecting caps a
@@ -371,7 +386,7 @@ export class Plan3dMarkerLayer {
       if (paint.cell && spare.has(paint.cell.page)) this.clearInk(paint);
     // Allocation order follows focus priority; draw/pick order stays in the
     // original marker order regardless of which pages were compacted.
-    const update = ({ key, marker, face, size, order, depthRank }: typeof work[number]) => this.update(key, marker, face, size, order, depthRank);
+    const update = ({ key, marker, face, size, arcSteps, order, depthRank }: typeof work[number]) => this.update(key, marker, face, size, arcSteps, order, depthRank);
     for (const row of nearest) if (row.size > BASE_CELL_LIMIT) update(row);
     for (const row of work) if (row.size <= BASE_CELL_LIMIT || !row.face.glyph) update(row);
   }
@@ -380,16 +395,16 @@ export class Plan3dMarkerLayer {
     this.markers.get(id + ':0')?.body.position.setX(x).setZ(y);
   }
 
-  private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, order: number, depthRank: number): void {
+  private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, arcSteps: number, order: number, depthRank: number): void {
     const { center: [x, y], diameter, height } = marker;
     const { left, right, top, bottom, rx, ry, angle = 0 } = face;
     const w = (right - left) * diameter, h = (bottom - top) * diameter;
     const thickness = marker.thickness ?? diameter * ICON_DEPTH_RATIO;
-    const geometryKey = [left, right, top, bottom, rx, ry, angle, diameter, thickness].join('|');
+    const geometryKey = [left, right, top, bottom, rx, ry, angle, diameter, thickness, arcSteps].join('|');
     let paint = this.markers.get(key);
     if (paint?.key !== geometryKey) {
       if (paint) this.retire(paint);
-      const prism = planPrismMesh([[ring(face, diameter)]], -thickness, 0);
+      const prism = planPrismMesh([[ring(face, diameter, arcSteps)]], -thickness, 0);
       const body = new Mesh(prism, [face.color, face.edge, face.edge].map(color => new MeshBasicMaterial({ color, toneMapped: false })));
       body.userData.plan3dPick = { id: marker.id, geometryOnly: true };
       this.group.add(body);

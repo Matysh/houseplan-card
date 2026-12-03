@@ -105,7 +105,7 @@ export interface LedEditorRuntime {
   _openMarkerDialog(d?: DevItem): void;
 }
 
-type Strips = { id: string; led_strips?: LedStripModel[] };
+type Strips = { id: string; led_strips?: LedStripModel[]; settings?: Record<string, unknown> };
 
 const CLICK_SLOP_PX = 6;
 const MAGNET_PX = 12;
@@ -483,7 +483,7 @@ export class LedStripEditor {
     if (same(before, after)) return true; // a no-op is no command
     if (before?.marker && before.active !== false && (after?.marker !== before.marker || after.active === false)) {
       const height = cfg.markers?.find(marker => marker.id === before.marker && !marker.removed)?.height_cm;
-      if (height != null && height > markerHeightLimitCm(false)) {
+      if (height != null && height > markerHeightLimitCm(false, space)) {
         showToast(this.t('led.icon_height_conflict'), 'led.icon_height_conflict');
         return false;
       }

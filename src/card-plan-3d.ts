@@ -60,6 +60,11 @@ type Recovery = { retained?: string; showStatus: boolean; timer?: number; assets
 /** Owns the optional renderer and its canvas. Imports of the renderer are
  * deferred until the card asks for an isometric View. */
 export class CardPlan3d {
+  private readonly navigation = new Map<string,import('./plan-3d-free-camera').Plan3dNavigation>();
+  navigationFor(floor:string):import('./plan-3d-free-camera').Plan3dNavigation {
+    let value=this.navigation.get(floor);
+    if(!value){value={};this.navigation.set(floor,value);}return value;
+  }
   runtime: Plan3dRuntime | null = null;
   host?: Plan3dHost;
   paintedFloor = '';
@@ -276,6 +281,7 @@ export class CardPlan3d {
   }
 
   snapshot(source: () => Plan3dPresentation, view: FrameRect, size: readonly [number, number], signal: AbortSignal, portable: boolean) {
+    if(this.host?.freeCamera)return Promise.resolve({image:null,full:undefined});
     return this.host?.snapshot(source(), view, size, signal, portable);
   }
 

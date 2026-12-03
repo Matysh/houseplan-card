@@ -1,7 +1,7 @@
 import { GRID_N, GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 import { DEFAULT_DEVICE_BASE_SIZE } from './device-marker-geometry';
 import { GRID_IMPERIAL_CELL_CM, gridVisualScale } from './grid-scale';
-import { ISO_VIEW_PROFILE } from './iso-lab-camera';
+import { isoDisplayWallHeight } from './iso-projection';
 import { strictNumber } from './space-dialog';
 
 export const ICON_DEPTH_RATIO = .24;
@@ -17,16 +17,14 @@ export interface MarkerHeightDraft {
   heightBadInput?: boolean;
 }
 
-export function markerHeightMaxCm(bodyHeightCm = MARKER_BODY_HEIGHT_CM, wallHeightCm = ISO_VIEW_PROFILE.sectionHeightCm): number {
-  return Math.max(0, wallHeightCm - bodyHeightCm);
-}
-
-export function markerHeightLimitCm(strip: boolean): number {
-  return markerHeightMaxCm(strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM);
+export function markerHeightLimitCm(strip = false, space?: { settings?: Record<string, unknown> }): number {
+  const wallHeight = isoDisplayWallHeight(space) * GRID_VISUAL_REFERENCE_CELL_CM / GRID_PITCH;
+  return Math.max(0, wallHeight - (strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM));
 }
 
 function storedHeight(value: unknown, maxCm: number): number | null {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maxCm ? value : null;
+  const roundoff = Number.EPSILON * 8 * Math.max(1, maxCm);
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maxCm + roundoff ? value : null;
 }
 
 function enteredHeight(value: string, imperial: boolean, maxCm: number): number | null {
@@ -57,11 +55,11 @@ export function markerHeightFields(draft: MarkerHeightDraft, imperial: boolean, 
 export function markerHeightGeometry(
   value: unknown, cellCm: number, automaticTop: number, diameter: number, strip = false,
 ): { top: number; thickness: number; level: string } {
-  const height = storedHeight(value, markerHeightLimitCm(strip));
+  const units = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * gridVisualScale(cellCm);
+  const bodyHeight = strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM;
+  const height = storedHeight(value, Math.max(0, automaticTop / units - bodyHeight));
   if (height == null) {
     return { top: automaticTop, thickness: Math.min(automaticTop, diameter * (strip ? LED_DEPTH_RATIO : ICON_DEPTH_RATIO)), level: 'auto' };
   }
-  const units = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * gridVisualScale(cellCm);
-  const bodyHeight = strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM;
   return { top: (height + bodyHeight) * units, thickness: bodyHeight * units, level: String(height) };
 }

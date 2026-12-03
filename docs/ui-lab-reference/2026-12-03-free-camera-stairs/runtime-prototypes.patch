@@ -1,0 +1,1963 @@
+diff --git a/src/card-plan-3d.ts b/src/card-plan-3d.ts
+index d8d46fb392..e3f897d61b 100644
+--- a/src/card-plan-3d.ts
++++ b/src/card-plan-3d.ts
+@@ -60,6 +60,11 @@ type Recovery = { retained?: string; showStatus: boolean; timer?: number; assets
+ /** Owns the optional renderer and its canvas. Imports of the renderer are
+  * deferred until the card asks for an isometric View. */
+ export class CardPlan3d {
++  private readonly navigation = new Map<string,import('./plan-3d-free-camera').Plan3dNavigation>();
++  navigationFor(floor:string):import('./plan-3d-free-camera').Plan3dNavigation {
++    let value=this.navigation.get(floor);
++    if(!value){value={};this.navigation.set(floor,value);}return value;
++  }
+   runtime: Plan3dRuntime | null = null;
+   host?: Plan3dHost;
+   paintedFloor = '';
+@@ -276,6 +281,7 @@ export class CardPlan3d {
+   }
+ 
+   snapshot(source: () => Plan3dPresentation, view: FrameRect, size: readonly [number, number], signal: AbortSignal, portable: boolean) {
++    if(this.host?.freeCamera)return Promise.resolve({image:null,full:undefined});
+     return this.host?.snapshot(source(), view, size, signal, portable);
+   }
+ 
+diff --git a/src/editors/marker-form-state.ts b/src/editors/marker-form-state.ts
+index 2984215723..cab85f22b8 100644
+--- a/src/editors/marker-form-state.ts
++++ b/src/editors/marker-form-state.ts
+@@ -68,7 +68,7 @@ export interface MarkerProblem {
+ }
+ 
+ /** Validate the complete draft, including fields in inactive settings sections. */
+-export function markerProblems(d: MarkerDialogDraft, effectiveTapAction = d.tapAction, moreInfoInvalid = false, imperial = false, heightMaxCm = markerHeightLimitCm(false)): MarkerProblem[] {
++export function markerProblems(d: MarkerDialogDraft, effectiveTapAction = d.tapAction, moreInfoInvalid = false, imperial = false, heightMaxCm = markerHeightLimitCm()): MarkerProblem[] {
+   const problems: MarkerProblem[] = [];
+   if (!markerHeightDraftValid(d, imperial, heightMaxCm)) problems.push({ field: 'marker-height', message: 'marker.error_numeric_range' });
+   if (moreInfoInvalid) problems.push({ field: 'marker-more-info-entity', message: 'marker.more_info_invalid' });
+diff --git a/src/editors/properties/catalog.ts b/src/editors/properties/catalog.ts
+index f8633544a4..93bcc491b5 100644
+--- a/src/editors/properties/catalog.ts
++++ b/src/editors/properties/catalog.ts
+@@ -202,6 +202,8 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+       const directions = stair.kind === 'straight' ? [['forward', 'up'], ['backward', 'down']] : [['clockwise', 'clockwise'], ['counterclockwise', 'counterclockwise']];
+       features.push(choice('direction', 'direction', stair.direction, directions.map(([value, key]) => ({ value, label: t(key as PropertiesString) }))));
+       if (stair.kind === 'spiral' || stair.direction === 'forward') {
++        if(stair.kind==='straight')features.push({key:'stair_undercut',label:'stair_shape',value:stair.undercut?'open':'solid',control:'select',wide:true,
++          options:[{value:'solid',label:t('stair_solid')},{value:'open',label:t('stair_undercut')}]});
+         features.push({key:'stair_height',label:'stair_height',value:stair.height_cm ?? null,unit:'cm',
+           min:1,max:10000,reason:'stair_height_hint',placeholder:isoDisplayWallHeight(space as Parameters<typeof isoDisplayWallHeight>[0]) / isoDisplayWallHeight() * 140,wide:true});
+       }
+diff --git a/src/editors/properties/patch.ts b/src/editors/properties/patch.ts
+index 2e58aace81..50d8d82ece 100644
+--- a/src/editors/properties/patch.ts
++++ b/src/editors/properties/patch.ts
+@@ -108,7 +108,9 @@ export function patchPropertiesTarget(
+   if (target.kind === 'stair') {
+     const stair = target.value;
+     let patch = stair;
+-    if (field === 'stair_height' && (stair.kind === 'spiral' || stair.direction === 'forward')) {
++    if(field==='stair_undercut' && stair.kind==='straight' && (value==='open'||value==='solid')) {
++      patch={...stair,undercut:value==='open'||undefined};
++    } else if (field === 'stair_height' && (stair.kind === 'spiral' || stair.direction === 'forward')) {
+       if (value !== undefined && !sceneHeightContains(value, [1, 10000])) return false;
+       patch = { ...stair };
+       if (value === undefined) delete patch.height_cm;
+diff --git a/src/editors/properties/strings.ts b/src/editors/properties/strings.ts
+index 4b5593c35d..83088582d5 100644
+--- a/src/editors/properties/strings.ts
++++ b/src/editors/properties/strings.ts
+@@ -7,6 +7,7 @@ const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cance
+   swing_center:'opening.features.swing_center', placement_side:'opening.features.placement_side',
+   light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture'} as const satisfies Record<string,I18nKey>;
+ const en = {
++  stair_shape:'Stair shape · 3D',stair_solid:'Solid',stair_undercut:'Open stepped underside',
+   stair_height: 'Stair height · 3D',
+   stair_height_hint: 'Height from the floor to the top tread. Leave blank to use the wall cut height.',
+   opening_settings: 'Opening settings',
+@@ -72,6 +73,7 @@ const en = {
+ };
+ type Key = keyof typeof en;
+ const ru: Record<Key, string> = {
++  stair_shape:'Форма лестницы · 3D',stair_solid:'Сплошная',stair_undercut:'С вырезом снизу',
+   stair_height: 'Высота лестницы · 3D',
+   stair_height_hint: 'От пола до верхней ступени. Если поле пустое, используется высота среза стен.',
+   opening_settings: 'Настройки проёма',
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 2c00d5c601..7791752d5e 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -3129,7 +3129,7 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   private async _captureStartupSvg(stage: HTMLElement, source: () => TemplateResult[], view: FrameRect, signal: AbortSignal,
+-    portable?: (nodes: StartupVector[]) => void, stretch = false): Promise<Blob | null> {
++    portable?: (nodes: StartupVector[]) => void, floorTexture = false): Promise<Blob | null> {
+     const container = this.ownerDocument.createElement('div'), shell = this.ownerDocument.createElement('div');
+     // Resolve the same styles on a connected tree without publishing a second
+     // .stage to card observers, native selectors, or the accessibility tree.
+@@ -3155,7 +3155,7 @@ export class HouseplanCard extends LitElement {
+     scene.classList.add('plan-svg');
+     scene.setAttribute('width', String(rect.width)); scene.setAttribute('height', String(rect.height));
+     scene.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+-    scene.setAttribute('preserveAspectRatio', stretch ? 'none' : original.getAttribute('preserveAspectRatio') || 'xMidYMid meet');
++    scene.setAttribute('preserveAspectRatio', floorTexture ? 'none' : original.getAttribute('preserveAspectRatio') || 'xMidYMid meet');
+     if (stage.hasAttribute('data-hp-iso-floor-markers')) shell.setAttribute('data-hp-iso-floor-markers','true');
+     wrap.append(scene); shell.append(wrap); isolated.append(shell); this.renderRoot.appendChild(container);
+     try {
+@@ -3170,7 +3170,12 @@ export class HouseplanCard extends LitElement {
+         const target = new URL(url, this.ownerDocument.baseURI);
+         const owned = target.origin === location.origin && target.pathname.startsWith('/api/houseplan/content/');
+         if (!owned && target.protocol !== 'blob:' && target.protocol !== 'data:') return null;
+-        const resource = await fetch(target, owned ? { signal: abort, mode: 'same-origin', cache: 'only-if-cached' } : { signal: abort });
++        // A live 3D floor is the first consumer of an image: unlike a startup
++        // snapshot it cannot assume that the browser has already cached it.
++        // A cache miss previously rejected the entire texture, including the
++        // unrelated downstairs symbol. Only owned same-origin assets may load.
++        const resource = await fetch(target, owned ? { signal: abort, mode: 'same-origin',
++          cache: floorTexture ? 'force-cache' : 'only-if-cached' } : { signal: abort });
+         return resource.ok ? resource.blob() : null;
+       }, signal, portable);
+     } finally { container.remove(); }
+@@ -3422,6 +3427,9 @@ export class HouseplanCard extends LitElement {
+   }); private _deviceHitScrollUnsub?: () => void;
+   private _pointers = new Map<number, { x: number; y: number }>();
+   private _panStart: { sx: number; sy: number; vx: number; vy: number } | null = null;
++  private _freeDrag: {x:number;y:number;button:number}|null=null;
++  private _freePinch: {x:number;y:number;dist:number;initial:number;zooming:boolean}|null=null;
++  private _freeContextUntil=0;
+   /**
+    * What the current one-finger drag turned out to be, decided ONCE on the
+    * first real movement and held until the finger lifts (see
+@@ -3803,6 +3811,7 @@ export class HouseplanCard extends LitElement {
+         this._cameraTransition.active || this._pointers.size > 0 || !!this._pinchStart || !!this._panStart);
+   }
+   private get _zoomBadge(): { percent: number; hidden: boolean } {
++    if(this._plan3dHost?.freeCamera)return {percent:100,hidden:true};
+     // The fixed raster box is an implementation detail; show the physical
+     // camera of the presented stage, including the retained frame(to).
+     const visual = this._modeTransitionVisual;
+@@ -8197,6 +8206,8 @@ export class HouseplanCard extends LitElement {
+    * normally request it. This is intentionally separate from editor geometry.
+    */
+   private _interruptViewGesture(pointerId?: number, source?: Element | null): void {
++    this._plan3dHost?.stopCameraMotion();
++    this._freeDrag=null;this._freePinch=null;
+     this._viewHold.cancel();
+     this._kioskHold.cancel();
+     if (pointerId !== undefined) {
+@@ -8956,14 +8967,15 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   /** Exact finite room geometry in the current camera coordinate system. */
+-  private _roomFitBounds(room: RoomCfg, space: SpaceModel, rotation: PlanRotation = 0) {
++  private _roomFitBounds(room: RoomCfg, space: SpaceModel, rotation: PlanRotation = 0,
++    projection: 'flat'|'iso' = this._effectiveProjection()) {
+     if (!room.id || !roomPoly(room)) return null;
+     return roomFitPlanBounds({
+       room, space, rawSpace: this._curSpaceCfg, walls: this._spaceWalls, openCuts: this._openCuts(),
+       innerFloor: () => this._innerRoomContour(space, room.id!),
+       wallNodes: this._wallUnionGeometry()?.multiWallNodes, borders: this._spaceDisplayForRender().showBorders,
+       wallKeyPitch: this._wallKeyPitch, cellCm: this._cellCm, gridPitch: this._gridPitch,
+-      coordinateScale: NORM_W, projection: this._effectiveProjection(), rotation,
++      coordinateScale: NORM_W, projection, rotation,
+       camera: rotation === this._rotation ? this._isoFloorCamera : undefined,
+     });
+   }
+@@ -8978,6 +8990,17 @@ export class HouseplanCard extends LitElement {
+       this._clearRoomFocus();
+       return false;
+     }
++    if(this._effectiveProjection()==='iso' && this._plan3dHost) {
++      // The physical camera fits world coordinates, not the legacy projected
++      // envelope of the fixed preset. Seed from the live pose even on first tap.
++      const worldBounds=this._roomFitBounds(room,space,0,'flat');
++      if(worldBounds) {
++        this._cancelCameraTransition(false);
++        if(this._plan3dHost.fitRoom(worldBounds,animate)) {
++          this._roomFocus={spaceId:space.id,roomId};return true;
++        }
++      }
++    }
+     const canonicalBounds = this._roomFitBounds(room, space);
+     let bounds = this._rotation ? this._roomFitBounds(room, space, this._rotation) : canonicalBounds;
+     if (!bounds) {
+@@ -9166,6 +9189,21 @@ export class HouseplanCard extends LitElement {
+   private _rotatePlan(direction: -1 | 1): void {
+     ++this._viewDeviceMenuRequest;
+     if (this._kiosk || !this._space) return;
++    const host=this._isoFloorCamera ? this._plan3dHost : undefined;
++    if(host) {
++      const yaw=host.freeAzimuth;
++      const next=yaw===undefined ? stepPlanRotation(this._rotation,direction,'iso')
++        : ([0,45,90,135,180,225,270,315] as PlanRotation[]).map(rotation=>{
++        const azimuth=isoCameraFor(rotation).rotDeg;
++        const delta=direction===1 ? (azimuth-yaw+360)%360 : (yaw-azimuth+360)%360;
++        return {rotation,delta:Math.min(delta,360-delta)<.1?0:delta};
++      }).sort((a,b)=>a.delta-b.delta)[0].rotation;
++      this._rotationMotion.cancel();
++      this._cancelCameraTransition(false);this._clearRoomFocus(true);
++      host.returnToPreset(()=>this.requestUpdate());
++      this._rememberPlanRotation(next);
++      this.requestUpdate();return;
++    }
+     this._rotationMotion.rotate(direction);
+   }
+   private _displayBase(vb = this._baseVb()): FrameRect {
+@@ -9523,6 +9561,13 @@ export class HouseplanCard extends LitElement {
+ 
+   private _onWheel(ev: WheelEvent): void {
+     if (!sceneGestureFromPath(ev.composedPath())) return;
++    if(this._mode==='view'&&this._plan3dHost) {
++      ev.preventDefault();this._clearRoomFocus();this._clearPointerHover();this._cancelCameraTransition(false);
++      const box=this._plan3dHost.canvas.getBoundingClientRect();
++      const amount=-Math.sign(ev.deltaY)*Math.min(3,Math.abs(ev.deltaY)/(ev.deltaMode===0?100:3));
++      this._plan3dHost.navigate('dolly',amount,0,(ev.clientX-box.left)/box.width,(ev.clientY-box.top)/box.height);
++      return;
++    }
+     this._clearRoomFocus();
+     this._prepareCameraCommand();
+     if (this._cameraTransition.state?.reason !== 'wheel') this._gestureStage = null;
+@@ -9540,6 +9585,9 @@ export class HouseplanCard extends LitElement {
+   }
+ 
+   private _stepZoom(delta: number): void {
++    if(this._mode==='view'&&this._plan3dHost) {
++      this._clearRoomFocus();this._plan3dHost.navigate('dolly',delta>0?1:-1);return;
++    }
+     this._clearRoomFocus();
+     this._prepareCameraCommand();
+     this._gestureStage = null;
+@@ -9561,6 +9609,10 @@ export class HouseplanCard extends LitElement {
+    *  old "reset zoom" in one: frame the content at zoom 1, centred. With
+    *  `all` it also takes in the far strays the opening view leaves out. */
+   private _resetZoom(reason: 'fit' | 'home' | 'double-tap' = 'fit'): void {
++    if(this._mode==='view'&&this._plan3dHost?.freeCamera) {
++      if(this._kiosk)this._plan3dHost.resetFree();
++      else if(this._plan3dPresentation&&this._plan3dHost.fitFree(this._plan3dPresentation.content))return;
++    }
+     this._clearRoomFocus();
+     this._prepareCameraCommand();
+     if (this._usesScreenCamera) { this._screenFitRequest = reason; this._screenRestoreZoom = null; this.requestUpdate(); return; }
+@@ -9576,6 +9628,7 @@ export class HouseplanCard extends LitElement {
+ 
+   /** Save the current space zoom to localStorage (view mode only). */
+   private _saveZoom(): void {
++    if(this._plan3dHost?.freeCamera)return;
+     // Intermediate editor gestures are session-only. Exiting commits the
+     // current floor's working camera as the new View preference (#1207).
+     if (this._mode !== 'view' || this._hasScreenProfile) return;
+@@ -9704,6 +9757,8 @@ export class HouseplanCard extends LitElement {
+     if (this._pointers.size === 1) {
+       ++this._viewDeviceMenuRequest;
+       this._panStart = { sx: ev.clientX, sy: ev.clientY, vx: v.x, vy: v.y };
++      this._freeDrag={x:ev.clientX,y:ev.clientY,button:ev.button};this._freePinch=null;
++      if(this._mode==='view'&&ev.button===0)this._plan3dHost?.beginOrbit(ev.clientX,ev.clientY,ev.timeStamp);
+       this._panLock = null; // undecided until the finger moves
+       this._suppressClick = false;
+     } else if (this._pointers.size === 2) {
+@@ -9721,6 +9776,8 @@ export class HouseplanCard extends LitElement {
+       const pts = [...this._pointers.values()];
+       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+       this._pinchStart = { dist, zoom: this._zoom };
++      this._freePinch={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2,dist,initial:dist,zooming:false};
++      this._freeDrag=null;
+       this._panStart = null;
+       this._panLock = null;
+     }
+@@ -9811,6 +9868,20 @@ export class HouseplanCard extends LitElement {
+       if (!r) return;
+       const cx = (pts[0].x + pts[1].x) / 2 - r.left;
+       const cy = (pts[0].y + pts[1].y) / 2 - r.top;
++      if(this._mode==='view'&&this._plan3dHost&&this._freePinch) {
++        const state=this._freePinch,x=cx+r.left,y=cy+r.top;
++        this._plan3dHost.navigate('pan',x-state.x,y-state.y);
++        const threshold=Math.max(3,state.initial*.03);
++        let change=dist-state.dist;
++        if(!state.zooming) {
++          if(Math.abs(dist-state.initial)>threshold) {
++            state.zooming=true;change=dist-state.initial-Math.sign(dist-state.initial)*threshold;
++          } else change=0;
++        }
++        if(change)this._plan3dHost.navigate('dolly',change/Math.max(30,state.dist*.15),0,cx/r.width,cy/r.height);
++        state.x=x;state.y=y;state.dist=dist;
++        this._viewportGestureDirty=true;this._suppressClick=true;return;
++      }
+       this._zoomAt(cx, cy, this._pinchStart.zoom * scale);
+       this._viewportGestureDirty = true;
+       this._markPinchZoomDirty();
+@@ -9819,6 +9890,7 @@ export class HouseplanCard extends LitElement {
+       const ddx = ev.clientX - this._panStart.sx;
+       const ddy = ev.clientY - this._panStart.sy;
+       if (Math.abs(ddx) + Math.abs(ddy) > 4) {
++        if(this._freeDrag?.button===2&&this._plan3dHost)this._freeContextUntil=performance.now()+500;
+         this._roomPointer = null;
+         this._clearPlanTapSequence();
+         this._suppressClick = true;
+@@ -9852,6 +9924,15 @@ export class HouseplanCard extends LitElement {
+       const stage = this._panLock === 'pan' ? this._measureGestureStage() : null;
+       if (stage) {
+         this._deferCameraHover(ev);
++        if(this._mode==='view'&&this._plan3dHost&&this._freeDrag
++          && (this._freeDrag.button!==2||this._plan3dHost.freeCamera)) {
++          const drag=this._freeDrag;
++          if(drag.button===0)this._plan3dHost.sampleOrbit(ev.clientX,ev.clientY,ev.timeStamp);
++          this._plan3dHost.navigate(drag.button===2?'pan':'orbit',ev.clientX-drag.x,ev.clientY-drag.y);
++          drag.x=ev.clientX;drag.y=ev.clientY;
++          if(drag.button===2)this._freeContextUntil=performance.now()+500;
++          this._viewportGestureDirty=true;return;
++        }
+         const vb = this._baseVb();
+         const v = this._cameraView(vb), displayed = this._presentationView(v);
+         const [dx, dy] = this._planScreenDelta(
+@@ -9953,10 +10034,14 @@ export class HouseplanCard extends LitElement {
+       return;
+     }
+     if (this._editorRuntime?._furnPointerUp(ev)) return;
++    if(this._mode==='view'&&this._pointers.size===1&&this._pointers.has(ev.pointerId)
++      &&this._panLock==='pan'&&this._freeDrag?.button===0&&!this._pinchStart&&!this._touchSequenceMultitouch)
++      this._plan3dHost?.releaseOrbit(ev.timeStamp);
+     this._pointers.delete(ev.pointerId);
+     if (this._pointers.size < 2) this._pinchStart = null;
+     if (this._pointers.size === 0) {
+       this._panStart = null;
++      this._freeDrag=null;this._freePinch=null;
+       this._panLock = null;
+       // reset click suppression on the next tick (so that a click right after a pan does not fire)
+       if (this._suppressClick) setTimeout(() => (this._suppressClick = false), 0);
+@@ -10267,6 +10352,9 @@ export class HouseplanCard extends LitElement {
+    * only a new pointerdown/keyboard event proves a new deliberate sequence.
+    */
+   private _guardTouchGesture(ev: Event): void {
++    if(ev.type==='pointerdown'||ev.type==='keydown')this._plan3dHost?.stopCameraMotion();
++    if((ev.type==='pointercancel'||ev.type==='lostpointercapture')&&this._pointers.has((ev as PointerEvent).pointerId))
++      this._plan3dHost?.stopCameraMotion();
+     if (this._viewRuntimes.deviceMenu.state === 'loading' && (ev.type === 'pointerdown' || ev.type === 'keydown')) ++this._viewDeviceMenuRequest;
+     if (ev.type === 'keydown') this._deviceDragRetirement.key((ev as KeyboardEvent).key);
+     if (this._editorSecondary?.handleOutsideDismiss(ev)) return;
+@@ -10277,6 +10365,10 @@ export class HouseplanCard extends LitElement {
+     if (rightMouseDown) this._touchClickGuard.pointerDown((ev as PointerEvent).pointerId, 'mouse');
+     // Touch owns pinch compatibility before any node-menu activation.
+     if (ev.type === 'contextmenu') {
++      if(this._mode==='view'&&this._plan3dHost&&sceneGestureFromPath(ev.composedPath())
++        && (this._suppressClick||performance.now()<this._freeContextUntil||this._pointers.size>0)) {
++        ev.preventDefault();ev.stopImmediatePropagation();return;
++      }
+       this._touchClickGuard.handleActivation(ev, this._suppressClick);
+       if (ev.defaultPrevented) return;
+     }
+@@ -10947,6 +11039,7 @@ export class HouseplanCard extends LitElement {
+ 
+   /** Browser/OS cancellation is an aborted transaction, never a commit. */
+   private _stagePointerCancel(ev: PointerEvent): void {
++    this._plan3dHost?.stopCameraMotion();this._freeDrag=null;this._freePinch=null;
+     this._kioskHold.cancel(); // #813: the cold kiosk has no editor runtime to clear it
+     this._deviceHits.cancel(ev.pointerId);
+     this._flushHa();
+@@ -14358,7 +14451,9 @@ export class HouseplanCard extends LitElement {
+           useFurnitureVolume, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
+           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
+             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
+-        const detail = !neutral && !disp.hideDecor && decor.some(shape => shape.kind === 'image');
++        // All flat ink needs projected detail, including down stairs, shapes
++        // and text in spaces without an imported image.
++        const detail = !neutral;
+         return { scope, key, bounds, detail, capture: async signal => {
+           // The same catalogue decides which furniture belongs to the
+           // volume pass and which stays SVG. Capturing during the load
+@@ -14399,6 +14494,7 @@ export class HouseplanCard extends LitElement {
+           lightRooms.filter(other => other !== entry).map(other => other.poly))]
+           .map(points => 'M ' + points.map(point => point.join(' ')).join(' L ') + ' Z').join(' ') ] : []);
+       this._spatial.presentation = {
++        navigation:this._spatial.navigationFor(this._space),
+         preset: isoCameraFor(this._rotationForProjection('iso')),
+         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
+         sectionHeight: gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm), cameraHeight: isoScene.cameraHeight,
+@@ -14442,7 +14538,7 @@ export class HouseplanCard extends LitElement {
+           }))],
+         },
+       };
+-      if (this._mode === 'view' && projection === this._desiredProjection && !this._modeTransitionBusy) {
++      if (this._mode === 'view' && projection === this._desiredProjection && !this._modeTransitionBusy && !this._plan3dHost?.freeCamera) {
+         const { layers } = isoFrame, scene = isoScene;
+         this._spatial.prepareStartupPreview({
+           floorInk: () => floorInk(true),
+@@ -14864,7 +14960,8 @@ export class HouseplanCard extends LitElement {
+           @click=${(e: MouseEvent) => this._markupClick(e)}
+           @wheel=${(e: WheelEvent) => this._onWheel(e)}
+           @contextmenu=${this._mode === 'decor' ? (e: MouseEvent) => this._editorRuntime?.decorOrder.open(e)
+-            : this._mode === 'plan' ? (e: MouseEvent) => { this._editorRuntime?.openingMenu.open(e); this._editorRuntime?.roomMenu.open(e); } : nothing}
++            : this._mode === 'plan' ? (e: MouseEvent) => { this._editorRuntime?.openingMenu.open(e); this._editorRuntime?.roomMenu.open(e); }
++            : this._plan3dPresentation ? (e:MouseEvent)=>e.preventDefault() : nothing}
+           @pointerdown=${(e: PointerEvent) => { this._notePointer(e); this._stagePointerDown(e); }}
+           @pointermove=${(e: PointerEvent) => this._stagePointerMove(e)}
+           @pointerleave=${(e: PointerEvent) => { this._editorRuntime?.properties.clearPlanHover(); this._stagePointerLeave(e); }}
+@@ -15747,6 +15844,7 @@ export class HouseplanCard extends LitElement {
+       data-hp-iso-nudged=${isoPlacement?.plane === 'raised' ? 'false' : nothing}
+       data-hp-iso-occluded=${isoPlacement?.occluded ? 'true' : nothing}
+       data-hp-iso-floor=${isoPlacement ? `${isoPlacement.floorScene[0]},${isoPlacement.floorScene[1]}` : nothing}
++      data-hp-world=${isoPlacement ? `${isoPlacement.floorAnchor[0]},${isoPlacement.floorAnchor[1]},${isoPlacement.deviceHeight??this._plan3dPresentation?.sectionHeight??0}` : nothing}
+       data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
+       aria-label=${deviceAriaLabel}
+       class="dev ${deviceThemeClass(this._renderPlanHass)} ${presentation.classes.join(' ')} ${this._selId === d.id ? 'sel' : ''} ${d.virtual ? 'virtual' : ''} ${d.hidden ? 'ghost' : ''} ${presentation.haDisabled ? 'ha-disabled' : ''} ${presentation.valueText != null ? 'valonly' : ''} ${floorLight}"
+@@ -16052,6 +16150,7 @@ export class HouseplanCard extends LitElement {
+       data-hp-iso-raised=${isoPlacement?.plane === 'raised' ? 'true' : nothing}
+       data-hp-iso-nudged=${isoPlacement?.plane === 'raised' ? 'false' : nothing}
+       data-hp-iso-floor=${isoPlacement ? `${isoPlacement.floorScene[0]},${isoPlacement.floorScene[1]}` : nothing}
++      data-hp-world=${isoPlacement ? `${p.x},${p.y},${30 / this._cellCm * this._gridPitch}` : nothing}
+       data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
+       role=${this._mode === 'view' && !separateAreaAction ? 'button' : nothing}
+       tabindex=${this._mode === 'view' && !separateAreaAction ? '0' : nothing}
+@@ -16427,6 +16526,7 @@ export class HouseplanCard extends LitElement {
+         data-hp-iso-raised=${isoPlacement?.plane === 'raised' ? 'true' : nothing}
+         data-hp-iso-nudged=${isoPlacement?.plane === 'raised' ? 'false' : nothing}
+         data-hp-iso-floor=${isoPlacement ? `${isoPlacement.floorScene[0]},${isoPlacement.floorScene[1]}` : nothing}
++        data-hp-world=${isoPlacement ? `${isoPlacement.floorAnchor[0]},${isoPlacement.floorAnchor[1]},${this._plan3dPresentation?.sectionHeight??0}` : nothing}
+         data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
+         style="left:${left}%;top:${top}%;${isoPlacement?.localPlaneStyles ?? ''}"
+         @click=${(e: MouseEvent) => {
+diff --git a/src/houseplan-editor-runtime.ts b/src/houseplan-editor-runtime.ts
+index 114b736aef..f96c6f706a 100644
+--- a/src/houseplan-editor-runtime.ts
++++ b/src/houseplan-editor-runtime.ts
+@@ -8455,10 +8455,12 @@ public _markerToggleEntityFields(
+   }
+ 
+ public _markerHeightLimit(draft: MarkerHeightDraft & { devId?: string }): number {
+-    const id = draft.devId;
+-    return markerHeightLimitCm(id
+-      ? (this.host._model?.some(space => ledStripsByMarker(space).has(id)) ?? false)
+-      : !!this.host._ledEditor?.pendingBind);
++    const device = draft.devId ? this.host._devices.find(item => item.id === draft.devId) : undefined;
++    const space = device ? this.host._serverCfg?.spaces.find(item => item.id === device.space) : undefined;
++    const strip = draft.devId
++      ? (this.host._model?.some(item => ledStripsByMarker(item).has(draft.devId!)) ?? false)
++      : !!this.host._ledEditor?.pendingBind;
++    return markerHeightLimitCm(strip, space ?? this.host._curSpaceCfg);
+   }
+ 
+ public async _saveMarker(): Promise<void> {
+diff --git a/src/led-strip-editor.ts b/src/led-strip-editor.ts
+index 1fda5df6b5..a504d37c63 100755
+--- a/src/led-strip-editor.ts
++++ b/src/led-strip-editor.ts
+@@ -105,7 +105,7 @@ export interface LedEditorRuntime {
+   _openMarkerDialog(d?: DevItem): void;
+ }
+ 
+-type Strips = { id: string; led_strips?: LedStripModel[] };
++type Strips = { id: string; led_strips?: LedStripModel[]; settings?: Record<string, unknown> };
+ 
+ const CLICK_SLOP_PX = 6;
+ const MAGNET_PX = 12;
+@@ -483,7 +483,7 @@ export class LedStripEditor {
+     if (same(before, after)) return true; // a no-op is no command
+     if (before?.marker && before.active !== false && (after?.marker !== before.marker || after.active === false)) {
+       const height = cfg.markers?.find(marker => marker.id === before.marker && !marker.removed)?.height_cm;
+-      if (height != null && height > markerHeightLimitCm(false)) {
++      if (height != null && height > markerHeightLimitCm(false, space)) {
+         showToast(this.t('led.icon_height_conflict'), 'led.icon_height_conflict');
+         return false;
+       }
+diff --git a/src/marker-height.ts b/src/marker-height.ts
+index 95344626df..252c4efbf4 100644
+--- a/src/marker-height.ts
++++ b/src/marker-height.ts
+@@ -1,7 +1,7 @@
+ import { GRID_N, GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
+ import { DEFAULT_DEVICE_BASE_SIZE } from './device-marker-geometry';
+ import { GRID_IMPERIAL_CELL_CM, gridVisualScale } from './grid-scale';
+-import { ISO_VIEW_PROFILE } from './iso-lab-camera';
++import { isoDisplayWallHeight } from './iso-projection';
+ import { strictNumber } from './space-dialog';
+ 
+ export const ICON_DEPTH_RATIO = .24;
+@@ -17,16 +17,14 @@ export interface MarkerHeightDraft {
+   heightBadInput?: boolean;
+ }
+ 
+-export function markerHeightMaxCm(bodyHeightCm = MARKER_BODY_HEIGHT_CM, wallHeightCm = ISO_VIEW_PROFILE.sectionHeightCm): number {
+-  return Math.max(0, wallHeightCm - bodyHeightCm);
+-}
+-
+-export function markerHeightLimitCm(strip: boolean): number {
+-  return markerHeightMaxCm(strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM);
++export function markerHeightLimitCm(strip = false, space?: { settings?: Record<string, unknown> }): number {
++  const wallHeight = isoDisplayWallHeight(space) * GRID_VISUAL_REFERENCE_CELL_CM / GRID_PITCH;
++  return Math.max(0, wallHeight - (strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM));
+ }
+ 
+ function storedHeight(value: unknown, maxCm: number): number | null {
+-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maxCm ? value : null;
++  const roundoff = Number.EPSILON * 8 * Math.max(1, maxCm);
++  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maxCm + roundoff ? value : null;
+ }
+ 
+ function enteredHeight(value: string, imperial: boolean, maxCm: number): number | null {
+@@ -57,11 +55,11 @@ export function markerHeightFields(draft: MarkerHeightDraft, imperial: boolean,
+ export function markerHeightGeometry(
+   value: unknown, cellCm: number, automaticTop: number, diameter: number, strip = false,
+ ): { top: number; thickness: number; level: string } {
+-  const height = storedHeight(value, markerHeightLimitCm(strip));
++  const units = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * gridVisualScale(cellCm);
++  const bodyHeight = strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM;
++  const height = storedHeight(value, Math.max(0, automaticTop / units - bodyHeight));
+   if (height == null) {
+     return { top: automaticTop, thickness: Math.min(automaticTop, diameter * (strip ? LED_DEPTH_RATIO : ICON_DEPTH_RATIO)), level: 'auto' };
+   }
+-  const units = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * gridVisualScale(cellCm);
+-  const bodyHeight = strip ? LED_BODY_HEIGHT_CM : MARKER_BODY_HEIGHT_CM;
+   return { top: (height + bodyHeight) * units, thickness: bodyHeight * units, level: String(height) };
+ }
+diff --git a/src/plan-3d-floor-detail.ts b/src/plan-3d-floor-detail.ts
+index f3f652f0bf..f8fa04fafa 100644
+--- a/src/plan-3d-floor-detail.ts
++++ b/src/plan-3d-floor-detail.ts
+@@ -1,4 +1,4 @@
+-import { Vector3, type Camera } from 'three';
++import { Frustum, Matrix4, Vector3, type Camera } from 'three';
+ import type { ViewRect } from './iso-projection';
+ 
+ export interface FloorDetail extends ViewRect { width: number; height: number }
+@@ -8,14 +8,23 @@ const MAX_EDGE = 2048;
+ /** One bounded tile in world coordinates. The quiet camera is the only consumer. */
+ export function plan3dFloorDetail(camera: Camera, bounds: ViewRect,
+   pixels: { width: number; height: number }, baseDensity: number): FloorDetail | null {
+-  const corners: Vector3[] = [];
+-  for (const x of [-1, 1]) for (const y of [-1, 1]) {
+-    const near = new Vector3(x, y, -1).unproject(camera), far = new Vector3(x, y, 1).unproject(camera);
+-    const drop = near.y - far.y;
+-    if (!(drop > 0 && near.y >= 0)) return null;
+-    const point = near.lerp(far, near.y / drop);
+-    if (!Number.isFinite(point.x + point.z)) return null;
+-    corners.push(point);
++  // Clip the authored floor against the actual camera frustum. At a low free
++  // angle the upper screen rays miss the floor; that must not disable detail
++  // for the floor which is still visible in the lower part of the screen.
++  const frustum = new Frustum().setFromProjectionMatrix(
++    new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
++  let corners = [new Vector3(bounds.x, 0, bounds.y), new Vector3(bounds.x + bounds.w, 0, bounds.y),
++    new Vector3(bounds.x + bounds.w, 0, bounds.y + bounds.h), new Vector3(bounds.x, 0, bounds.y + bounds.h)];
++  for (const plane of frustum.planes) {
++    const clipped: Vector3[] = [];
++    for (let i = 0; i < corners.length; i++) {
++      const a = corners[i], b = corners[(i + 1) % corners.length];
++      const da = plane.distanceToPoint(a), db = plane.distanceToPoint(b);
++      if (da >= 0) clipped.push(a);
++      if ((da >= 0) !== (db >= 0)) clipped.push(a.clone().lerp(b, da / (da - db)));
++    }
++    corners = clipped;
++    if (corners.length < 3) return null;
+   }
+   const left = Math.min(...corners.map(p => p.x)), right = Math.max(...corners.map(p => p.x));
+   const top = Math.min(...corners.map(p => p.z)), bottom = Math.max(...corners.map(p => p.z));
+diff --git a/src/plan-3d-host.ts b/src/plan-3d-host.ts
+index 1a870a6ea4..6fa32ddc63 100644
+--- a/src/plan-3d-host.ts
++++ b/src/plan-3d-host.ts
+@@ -1,9 +1,14 @@
+-import { Box3, Mesh, type Scene } from 'three';
+-import { plan3dCamera, plan3dPaintBounds } from './plan-3d-camera';
++import { Box3, Mesh, Raycaster, Vector3, type Camera, type Scene } from 'three';
++import { plan3dCamera, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
++import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
++import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
++import { GRID_PITCH } from './canvas-constants';
+ import { Plan3dWorld, type Plan3dContactShadow, type Plan3dOutline, type Plan3dRoomHover, type Plan3dWorldInput } from './plan-3d-world';
+ import { Plan3dViewport, type Plan3dFrame, type Plan3dOutputEvent } from './plan-3d-viewport';
+ import { readPlan3dMarkerFaces, type Plan3dMarker } from './plan-3d-markers';
+ import { Plan3dLightMotion } from './plan-3d-light-motion';
++import { Plan3dCaptionLayer } from './plan-3d-captions';
++import { plan3dLabelPlane } from './plan-3d-label-plane';
+ import type { IsoCamera, PlanPoint, ViewRect } from './iso-projection';
+ 
+ export interface Plan3dPresentation {
+@@ -16,6 +21,7 @@ export interface Plan3dPresentation {
+   lightScope?: string;
+   animateLights?: boolean;
+   labelShadows?: readonly Plan3dContactShadow[];
++  navigation?: Plan3dNavigation;
+ }
+ 
+ function* snapshotBoxes(scene: Scene): Iterable<Box3> {
+@@ -35,6 +41,9 @@ function* snapshotBoxes(scene: Scene): Iterable<Box3> {
+ export class Plan3dHost {
+   private readonly world: Plan3dWorld;
+   private readonly viewport: Plan3dViewport;
++  private readonly captions: Plan3dCaptionLayer;
++  private captionsDirty = true;
++  private readonly cameraFrameTimes: number[] = [];
+   private presentation: Plan3dPresentation | undefined;
+   private crop: ViewRect | undefined;
+   private markers: readonly Plan3dMarker[] = [];
+@@ -47,6 +56,171 @@ export class Plan3dHost {
+   private paintedMarkers?: readonly Plan3dMarker[];
+   private disposed = false;
+   private stamp?: string;
++  private free?: Plan3dFreeCamera;
++  private freeNavigation?: Plan3dNavigation;
++  private settle = 0;
++  private returnFrame = 0;
++  private returnPending?: () => void;
++  private returning?: { from: FreeCameraState; to: FreeCameraState; start: number; done: () => void };
++  private orbitSamples: OrbitSample[] = [];
++  private coasting = false;
++  private readonly ray = new Raycaster();
++  private occluders: Mesh[] = [];
++  private readonly depthBounds = new Box3();
++
++  get freeCamera(): boolean { return !!this.free; }
++  get freeAzimuth(): number | undefined { return this.free?.azimuth; }
++
++  stopCameraMotion(): void {
++    const active=!!this.returnFrame;
++    this.cancelReturn();this.orbitSamples=[];
++    if(active)this.draw(true);
++  }
++
++  beginOrbit(x:number,y:number,at:number): void {
++    this.stopCameraMotion();this.sampleOrbit(x,y,at);
++  }
++
++  sampleOrbit(x:number,y:number,at:number): void {
++    const box=this.canvas.getBoundingClientRect();
++    this.orbitSamples.push({x:x/Math.max(1,box.width)*Math.PI*2,y:y/Math.max(1,box.height)*Math.PI,at});
++    while(this.orbitSamples.length>2 && (this.orbitSamples.length>16 || at-this.orbitSamples[1].at>120))
++      this.orbitSamples.shift();
++  }
++
++  releaseOrbit(at:number): void {
++    let velocity=orbitReleaseVelocity(this.orbitSamples,at);
++    this.orbitSamples=[];
++    const win=this.canvas.ownerDocument.defaultView;
++    if(!velocity||!this.free||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
++    this.cancelReturn();win.clearTimeout(this.settle);this.coasting=true;
++    let last=this.now();const started=last;
++    const tick=(now:number)=>{
++      this.returnFrame=0;
++      if(!this.coasting||!this.free||this.disposed)return;
++      if(this.canvas.ownerDocument.hidden||this.viewport.blocked||now-last>500||now-started>3000) {
++        this.coasting=false;this.draw(true);return;
++      }
++      const step=orbitCoastStep(velocity!,Math.max(0,now-last)/1000);last=now;velocity=step.velocity;
++      const box=this.canvas.getBoundingClientRect();
++      this.free.orbit(step.x*box.width/(Math.PI*2),step.y*box.height/Math.PI,box.width,box.height);
++      if(this.free.altitude<=0&&velocity.y<0 || this.free.altitude>=90&&velocity.y>0)velocity.y=0;
++      if(this.freeNavigation)this.freeNavigation.pose=this.free.state();
++      if(Math.hypot(velocity.x,velocity.y)<.02) {this.coasting=false;this.draw(true);return;}
++      this.draw(true,true);this.returnFrame=win.requestAnimationFrame(tick);
++    };
++    this.returnFrame=win.requestAnimationFrame(tick);
++  }
++
++  private startFree(): Plan3dFreeCamera | undefined {
++    if (!this.free && this.frame && this.presentation) {
++      const box=this.canvas.getBoundingClientRect();
++      this.free=new Plan3dFreeCamera(this.frame.camera,GRID_PITCH/this.presentation.world.cellCm,
++        this.presentation.content,box.width/box.height);
++      this.freeNavigation=this.presentation.navigation;
++    }
++    return this.free;
++  }
++
++  navigate(kind:'orbit'|'pan'|'dolly',a:number,b:number=0,x=.5,y=.5): boolean {
++    this.cancelReturn();
++    if(kind!=='orbit')this.orbitSamples=[];
++    const free=this.startFree();if(!free)return false;
++    const box=this.canvas.getBoundingClientRect();
++    if(kind==='orbit') free.orbit(a,b,box.width,box.height);
++    else if(kind==='pan') free.pan(a,b,box.width,box.height);
++    else free.dolly(a,x,y);
++    if(this.freeNavigation)this.freeNavigation.pose=free.state();
++    this.draw(true,true);
++    const win=this.canvas.ownerDocument.defaultView;
++    win?.clearTimeout(this.settle);
++    this.settle=win?.setTimeout(()=>this.draw(true),160)??0;
++    return true;
++  }
++
++  resetFree(): void {
++    this.cancelReturn();
++    if(this.freeNavigation)delete this.freeNavigation.pose;
++    this.free=undefined;this.draw(true);
++  }
++
++  /** Keep the live pose until the next render supplies the destination preset
++   * and its final crop. Never flash the old fixed camera before that render. */
++  returnToPreset(done: () => void): void {
++    this.cancelReturn();
++    // Fixed-to-fixed turns use the same physical camera animation. A CSS
++    // rotation of the canvas also distorts DOM measurements of 3D captions.
++    if(this.startFree())this.returnPending=done;
++  }
++
++  private cancelReturn(): void {
++    this.canvas.ownerDocument.defaultView?.cancelAnimationFrame(this.returnFrame);
++    this.returnFrame=0;
++    this.returnPending=undefined;
++    this.returning=undefined;
++    this.coasting=false;
++  }
++
++  private beginReturn(): void {
++    const {free,presentation,crop,returnPending:done}=this;
++    if(!free||!presentation||!crop||!done)return;
++    this.returnPending=undefined;
++    const box=this.canvas.getBoundingClientRect();
++    const target=plan3dCamera(presentation.preset,presentation.bounds,presentation.content,
++      presentation.cameraHeight??presentation.sectionHeight,crop);
++    const destination=new Plan3dFreeCamera(target,GRID_PITCH/presentation.world.cellCm,
++      presentation.content,box.width/box.height);
++    this.animateFreeTo(destination.state(),()=>{this.resetFree();done();});
++  }
++
++  /** One interruptible pose animation for room focus and preset restoration. */
++  private animateFreeTo(to:FreeCameraState,done:()=>void,animate=true): void {
++    const free=this.free;if(!free)return;
++    const win=this.canvas.ownerDocument.defaultView;
++    win?.clearTimeout(this.settle);
++    const motion=this.returning={from:free.state(),to,start:this.now(),done};
++    const paint=(progress:number)=>{
++      const size=this.canvas.getBoundingClientRect();
++      free.interpolate(motion.from,motion.to,progress,size.width/size.height);
++      if(this.freeNavigation)this.freeNavigation.pose=free.state();
++      this.draw(true,progress<1);
++    };
++    if(!animate||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches) {
++      paint(1);this.returning=undefined;done();return;
++    }
++    const tick=(now:number)=>{
++      this.returnFrame=0;
++      if(this.disposed||this.returning!==motion||!this.free)return;
++      const progress=Math.min(1,Math.max(0,(now-motion.start)/650));
++      if(progress>=1) {
++        paint(1);this.returning=undefined;motion.done();return;
++      }
++      const eased=progress*progress*(3-2*progress);
++      paint(eased);
++      this.returnFrame=win.requestAnimationFrame(tick);
++    };
++    this.returnFrame=win.requestAnimationFrame(tick);
++  }
++
++  fitRoom(bounds:ViewRect,animate=true): boolean {
++    if(!this.presentation)return false;
++    this.cancelReturn();
++    const free=this.startFree();if(!free)return false;
++    const box=this.canvas.getBoundingClientRect(),aspect=box.width/box.height;
++    const destination=new Plan3dFreeCamera(free.camera,GRID_PITCH/this.presentation.world.cellCm,
++      this.presentation.content,aspect,free.state());
++    destination.fit(bounds,this.presentation.sectionHeight,true,aspect);
++    this.animateFreeTo(destination.state(),()=>{},animate);
++    return true;
++  }
++
++  fitFree(bounds:ViewRect): boolean {
++    if(!this.free||!this.presentation)return false;
++    this.cancelReturn();
++    this.free.fit(bounds,this.presentation.sectionHeight);
++    if(this.freeNavigation)this.freeNavigation.pose=this.free.state();
++    this.draw(true);return true;
++  }
+ 
+   constructor(readonly canvas: HTMLCanvasElement, readonly view: SVGSVGElement,
+     normalOffset: number, private readonly onFailure: () => void,
+@@ -54,6 +228,8 @@ export class Plan3dHost {
+     onOutput?: (event: Plan3dOutputEvent) => void) {
+     const document = canvas.ownerDocument;
+     this.world = new Plan3dWorld(document, normalOffset, () => this.draw());
++    this.captions = new Plan3dCaptionLayer(document);
++    this.world.scene.add(this.captions.group);
+     try {
+       this.viewport = new Plan3dViewport(canvas, () => this.fail(), (frame) => {
+         if (canvas.hasAttribute('data-hp-plan-3d-ready') || frame.complete)
+@@ -67,6 +243,7 @@ export class Plan3dHost {
+         onOutput?.(event);
+       });
+     } catch (error) {
++      this.captions.dispose();
+       this.world.dispose();
+       throw error;
+     }
+@@ -92,10 +269,29 @@ export class Plan3dHost {
+         contrast ? [] : markers, contrast ? [] : presentation.labelShadows ?? []);
+       this.outlineMembers = new Set(outlines.filter(outline => outline.outline).flatMap(outline => outline.members));
+       this.presentation = presentation;
++      this.captionsDirty = true;
++      if(this.freeNavigation!==presentation.navigation) {
++        this.cancelReturn();
++        this.freeNavigation=presentation.navigation;this.free=undefined;
++        if(presentation.navigation?.pose) {
++          const box=this.canvas.getBoundingClientRect();
++          this.free=new Plan3dFreeCamera(plan3dCamera(presentation.preset,presentation.bounds,presentation.content,
++            presentation.cameraHeight??presentation.sectionHeight,crop),GRID_PITCH/presentation.world.cellCm,
++            presentation.content,box.width/box.height,presentation.navigation.pose);
++        }
++      }
++      this.occluders=[];
++      this.world.scene.traverseVisible(object=>{
++        if(object instanceof Mesh && !object.userData.plan3dPick?.id && object.userData.plan3dPick?.occludes !== false) {
++          const materials=Array.isArray(object.material)?object.material:[object.material];
++          if(materials.some(material=>material.visible&&(!material.transparent||material.opacity>=1)))this.occluders.push(object);
++        }
++      });
+       this.markers = markers;
+       this.markerIds = new Set(markers.map(marker => marker.id));
+       this.crop = crop;
+       this.stamp = stamp;
++      this.beginReturn();
+       this.draw(true);
+     } catch {
+       this.fail();
+@@ -145,51 +341,109 @@ export class Plan3dHost {
+   }
+ 
+   private draw(immediate = false, cameraOnly = false): void {
++    const started=this.now();
+     const { presentation, crop } = this;
+     if (this.disposed || !presentation || !crop) return;
+     try {
+       if (!(crop.w > 0 && crop.h > 0)) return;
+       const { bounds, content, preset, sectionHeight, cameraHeight = sectionHeight } = presentation;
+-      const camera = plan3dCamera(preset, bounds, content, cameraHeight, crop);
++      const box=this.canvas.getBoundingClientRect();
++      if(!cameraOnly) {
++        // Geometry bounds are retained through navigation; only eight box
++        // corners are transformed per camera frame, never the model vertices.
++        this.depthBounds.makeEmpty();
++        for(const bounds of snapshotBoxes(this.world.scene))this.depthBounds.union(bounds);
++      }
++      const camera = this.free?.update(box.width/box.height,this.depthBounds) ?? plan3dCamera(preset, bounds, content, cameraHeight, crop);
+       if (presentation.world.floorInk?.detail && !this.viewport.blocked) {
+         const pixels = this.viewport.pixelSize();
+-        this.world.scheduleFloorDetail(camera, pixels, [pixels.width, pixels.height, crop.x, crop.y, crop.w, crop.h,
+-          preset.rotDeg, preset.tiltDeg, cameraHeight, bounds.x, bounds.y, bounds.w, bounds.h,
+-          content.x, content.y, content.w, content.h].join('|'));
++        this.world.scheduleFloorDetail(camera, pixels, [pixels.width, pixels.height,
++          ...camera.projectionMatrix.elements, ...camera.matrixWorldInverse.elements].join('|'));
+       }
+-      // The gesture moves existing meshes. Reconcile glyph raster density on
+-      // the next authored frame instead of touching every marker each tick.
++      // Reconcile projected glyph density after motion settles, not on every
++      // gesture tick. Free-camera pose is independent of the authored crop.
+       if (!cameraOnly) {
+         const { width, height } = this.viewport.pixelSize();
+-        const markerFrame = [width, height, crop.x, crop.y, crop.w, crop.h, preset.rotDeg, preset.tiltDeg, cameraHeight].join('|');
++        const markerFrame = [width, height, ...camera.projectionMatrix.elements, ...camera.matrixWorldInverse.elements].join('|');
+         if (markerFrame !== this.markerFrame || this.markers !== this.paintedMarkers) {
+           this.markerFrame = markerFrame;
+           this.paintedMarkers = this.markers;
+           this.world.presentMarkers(this.markers, width / crop.w, { camera, width, height });
+         }
+-        this.updateLights();
+       }
++      const stage=this.canvas.closest('.stage');
++      // One caption owner in presets, during animation and in free orbit.
++      // Switching back to DOM ink at a preset boundary caused LQI flashes.
++      stage?.setAttribute('data-hp-3d-captions','');
++      this.projectOverlays(camera,cameraOnly);
++      stage?.setAttribute('data-hp-floor-ink',JSON.stringify(this.world.floorInkDiagnostic));
++      this.captions.group.visible=true;
++      if(stage) {
++        if(this.captionsDirty) {
++          this.captions.present(stage,box.width/crop.w,this.now());
++          this.captionsDirty=false;
++        }
++        this.captions.update(box.height,box.width/crop.w,this.now());
++      }
++      stage?.setAttribute('data-hp-3d-room-captions','');
++      if(!cameraOnly)this.updateLights();
+       this.frame = {
+-        scene: this.world.scene, camera, motion: cameraOnly, sectionHeight,
++        scene: this.world.scene, camera, motion: cameraOnly, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
+         prioritizeMarkers: this.world.hasModels && this.markers.length > 0,
+         complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
+       };
+       this.viewport.present(this.frame, immediate);
++      if(cameraOnly&&immediate&&this.free) {
++        this.cameraFrameTimes.push(Math.round((this.now()-started)*10)/10);
++        if(this.cameraFrameTimes.length>60)this.cameraFrameTimes.shift();
++        stage?.setAttribute('data-hp-camera-frame-ms',JSON.stringify(this.cameraFrameTimes));
++      }
+     } catch {
+       this.fail();
+     }
+   }
+ 
++  private projectOverlays(camera:Camera,cameraOnly=false): void {
++    const stage=this.canvas.closest('.stage');
++    stage?.toggleAttribute('data-hp-free-camera',!!this.free);
++    if(!this.presentation||!this.crop)return;
++    const box=this.canvas.getBoundingClientRect(),point=new Vector3(),target=new Vector3();
++    const unit=box.width/this.crop.w;
++    for(const element of stage?.querySelectorAll<HTMLElement>('[data-hp-world]')??[]) {
++      const room=element.classList.contains('roomlabel');
++      const [x,z,worldHeight]=element.dataset.hpWorld!.split(',').map(Number);
++      if(!Number.isFinite(x+z+worldHeight))continue;
++      target.set(x,worldHeight,z);point.copy(target).project(camera);
++      const depth=target.clone().applyMatrix4(camera.matrixWorldInverse).z;
++      let visible=depth < 0 && point.z>=-1 && point.z<=1 && Math.abs(point.x)<1.2 && Math.abs(point.y)<1.2;
++      // Only settle the invisible DOM hit targets. Visible caption fragments
++      // use the GPU depth buffer, including partial occlusion below the anchor.
++      if(visible && !cameraOnly && !element.classList.contains('dev')) {
++        const direction=target.clone().sub(camera.position),distance=direction.length();
++        this.ray.set(camera.position,direction.normalize());this.ray.far=Math.max(0,distance-.5);
++        visible=!this.ray.intersectObjects(this.occluders,false).length;
++      }
++      element.toggleAttribute('data-hp-free-hidden',!visible);
++      element.style.setProperty('--hp-free-x',`${(point.x+1)*50}%`);
++      element.style.setProperty('--hp-free-y',`${(1-point.y)*50}%`);
++      const scale=Math.max(.05,Math.min(1.5,box.height*camera.projectionMatrix.elements[5]/(-2*depth)/unit));
++      element.style.setProperty('--hp-free-scale',String(scale));
++      if(room) element.style.setProperty('--hp-room-world-plane',
++        `matrix3d(${plan3dLabelPlane(camera,[x,worldHeight,z],unit,box.width,box.height).join(',')})`);
++    }
++  }
++
+   private now(): number { return this.canvas.ownerDocument.defaultView?.performance.now() ?? 0; }
+ 
+   private updateLights(): void {
+     const state = this.light.frame(this.now());
+     this.world.presentLights(state.sources);
+-    if (state.active && !this.animate && !this.canvas.ownerDocument.hidden && !this.viewport.blocked) {
++    if ((state.active || this.captions.animated(this.now())) && !this.animate && !this.canvas.ownerDocument.hidden && !this.viewport.blocked) {
+       this.animate = this.canvas.ownerDocument.defaultView?.requestAnimationFrame(() => {
+         this.animate = 0;
+         if (this.disposed || !this.frame) return;
+         try {
++          this.captions.update(this.canvas.clientHeight,this.canvas.clientWidth/(this.crop?.w??1),this.now());
+           this.updateLights();
+           this.viewport.present({ ...this.frame });
+         } catch { this.fail(); }
+@@ -205,6 +459,15 @@ export class Plan3dHost {
+   pointOnSection(clientX: number, clientY: number): PlanPoint | undefined {
+     if (!this.canvas.hasAttribute('data-hp-plan-3d-ready')) return undefined;
+     const box = this.canvas.getBoundingClientRect();
++    if(this.free&&this.frame&&this.presentation) {
++      const camera=this.frame.camera;
++      const height=camera.position.y<this.presentation.sectionHeight ? 0 : this.presentation.sectionHeight;
++      const point=plan3dPointAtHeight(camera,(clientX-box.left)/box.width,(clientY-box.top)/box.height,height);
++      if(!point||height>0)return point;
++      const target=new Vector3(point[0],0,point[1]),delta=target.clone().sub(camera.position);
++      this.ray.set(camera.position,delta.clone().normalize());this.ray.far=delta.length()-.5;
++      return this.ray.intersectObjects(this.occluders,false).length ? undefined : point;
++    }
+     return this.viewport.pointOnSection((clientX - box.left) / box.width, (clientY - box.top) / box.height);
+   }
+ 
+@@ -257,8 +520,14 @@ export class Plan3dHost {
+   dispose(): void {
+     if (this.disposed) return;
+     this.disposed = true;
++    this.cancelReturn();
+     this.canvas.ownerDocument.defaultView?.cancelAnimationFrame(this.animate);
++    this.canvas.ownerDocument.defaultView?.clearTimeout(this.settle);
++    this.canvas.closest('.stage')?.removeAttribute('data-hp-free-camera');
++    this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-captions');
++    this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-room-captions');
+     this.viewport.dispose();
++    this.captions.dispose();
+     this.world.dispose();
+     this.presentation = undefined;
+     this.crop = undefined;
+diff --git a/src/plan-3d-markers.ts b/src/plan-3d-markers.ts
+index 47bfe4d44f..840a91c07b 100644
+--- a/src/plan-3d-markers.ts
++++ b/src/plan-3d-markers.ts
+@@ -31,7 +31,7 @@ export interface Plan3dMarker {
+   faces: readonly Plan3dMarkerFace[];
+ }
+ 
+-function iconGlyph(icon: Element, angle: number): Plan3dMarkerGlyph | undefined {
++export function iconGlyph(icon: Element, angle: number): Plan3dMarkerGlyph | undefined {
+   const nodes = icon.shadowRoot ?? icon;
+   const inner = nodes.querySelector('ha-svg-icon');
+   const svg = (inner?.shadowRoot ?? inner ?? nodes).querySelector('svg');
+@@ -159,8 +159,10 @@ class MarkerAtlas {
+     // Bake the ink onto its opaque cap using actual coverage. Detached ink
+     // planes can all pass the same depth test for coincident devices and
+     // show the icons of several different markers on one visible plate.
+-    context.fillStyle = new Color(background).getStyle();
+-    context.fillRect(0, 0, size, size);
++    if(background) {
++      context.fillStyle = new Color(background).getStyle();
++      context.fillRect(0, 0, size, size);
++    }
+     context.globalAlpha = inkOpacity;
+     context.fillStyle = foreground;
+     context.translate(size / 2, size / 2);
+@@ -227,14 +229,20 @@ function capPixels(marker: Plan3dMarker, face: Plan3dMarkerFace, raster: MarkerR
+   const c = Math.cos(angle), s = Math.sin(angle), point = new Vector3();
+   const tx = (left + right) / 2, ty = (top + bottom) / 2;
+   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
++  let inFront = 0;
+   const corners: PlanPoint[] = [];
+   for (const [a, b] of [[left,top],[right,top],[right,bottom],[left,bottom]]) {
+     const u = a - tx, v = b - ty;
+-    point.set(x + (tx + c*u - s*v) * diameter, height, z + (ty + s*u + c*v) * diameter).project(raster.camera);
++    point.set(x + (tx + c*u - s*v) * diameter, height, z + (ty + s*u + c*v) * diameter);
++    if (point.clone().applyMatrix4(raster.camera.matrixWorldInverse).z < 0) inFront++;
++    point.project(raster.camera);
+     x0 = Math.min(x0,point.x); y0 = Math.min(y0,point.y);
+     x1 = Math.max(x1,point.x); y1 = Math.max(y1,point.y);
+     corners.push([point.x * raster.width / 2, point.y * raster.height / 2]);
+   }
++  if (!inFront) return { pixels: 0, priority: Infinity };
++  if (inFront < 4 || corners.some(p => !p.every(Number.isFinite)))
++    return { pixels: Math.max(raster.width, raster.height) * 2, priority: 0 };
+   if (x1 < -1 || x0 > 1 || y1 < -1 || y0 > 1) return { pixels: 0, priority: Infinity };
+   const distance = Math.hypot((x0 + x1) * raster.width, (y0 + y1) * raster.height);
+   const pixels = Math.max(...corners.map(([x, y], i) => {
+@@ -250,13 +258,14 @@ function cellSize(pixels: number): number {
+   return pixels > 56 ? 128 : 64;
+ }
+ 
+-function ring(face: Plan3dMarkerFace, diameter: number): PlanPoint[] {
++function ring(face: Plan3dMarkerFace, diameter: number, arcSteps = 8): PlanPoint[] {
+   const width = face.right - face.left, height = face.bottom - face.top;
+   const x = (face.left + face.right) / 2, y = (face.top + face.bottom) / 2;
+   const rx = Math.max(0, Math.min(width / 2, face.rx)), ry = Math.max(0, Math.min(height / 2, face.ry));
+   const turn = face.angle ?? 0, cos = Math.cos(turn), sin = Math.sin(turn);
+-  return Array.from({ length: 32 }, (_, i) => {
+-    const corner = Math.floor(i / 8), t = (corner + i % 8 / 7) * Math.PI / 2;
++  const samples = arcSteps + 1;
++  return Array.from({ length: samples * 4 }, (_, i) => {
++    const corner = Math.floor(i / samples), t = (corner + i % samples / arcSteps) * Math.PI / 2;
+     const dx = (corner === 0 || corner === 3 ? 1 : -1) * (width / 2 - rx) + rx * Math.cos(t);
+     const dy = (corner < 2 ? 1 : -1) * (height / 2 - ry) + ry * Math.sin(t);
+     return [(x + dx * cos - dy * sin) * diameter, (y + dx * sin + dy * cos) * diameter];
+@@ -305,16 +314,22 @@ export class Plan3dMarkerLayer {
+   present(markers: readonly Plan3dMarker[], devicePixelsPerUnit: number, raster?: MarkerRaster): void {
+     const live = new Set<string>();
+     const work: { key: string; marker: Plan3dMarker; face: Plan3dMarkerFace;
+-      size: number; priority: number; order: number; depthRank: number }[] = [];
++      size: number; arcSteps: number; priority: number; order: number; depthRank: number }[] = [];
+     for (const marker of markers) marker.faces.forEach((face, index) => {
+       const key = marker.id + ':' + index;
+       if (!(face.left < face.right && face.top < face.bottom && marker.diameter > 0)) return;
+       live.add(key);
+       const nominal = Math.max(face.right - face.left, face.bottom - face.top) * marker.diameter * devicePixelsPerUnit;
+-      const measured = raster && nominal > 80 ? capPixels(marker, face, raster) : undefined;
++      // Free-camera dolly changes the projection without changing the 2D crop.
++      // Always measure that projection, including the viewport's device pixels.
++      const measured = raster ? capPixels(marker, face, raster) : undefined;
+       const baseline = Math.min(BASE_CELL_LIMIT, cellSize(nominal));
+       const size = Math.max(baseline, measured ? cellSize(measured.pixels) : 0);
+-      work.push({ key, marker, face, size, priority: measured?.priority ?? Infinity, order: work.length + 1, depthRank: 0 });
++      // Aim below a quarter-pixel chord error; quantize to retain geometry
++      // between nearby zoom levels and cap the cost for extreme close-ups.
++      const pixels = measured?.pixels ?? nominal;
++      const arcSteps = Math.min(64, Math.max(8, 2 ** Math.ceil(Math.log2(Math.sqrt(pixels) * Math.PI / 4))));
++      work.push({ key, marker, face, size, arcSteps, priority: measured?.priority ?? Infinity, order: work.length + 1, depthRank: 0 });
+     });
+     // A renderOrder alone cannot resolve coplanar triangles: interpolation
+     // still differs by a few depth-buffer units. Give intersecting caps a
+@@ -371,7 +386,7 @@ export class Plan3dMarkerLayer {
+       if (paint.cell && spare.has(paint.cell.page)) this.clearInk(paint);
+     // Allocation order follows focus priority; draw/pick order stays in the
+     // original marker order regardless of which pages were compacted.
+-    const update = ({ key, marker, face, size, order, depthRank }: typeof work[number]) => this.update(key, marker, face, size, order, depthRank);
++    const update = ({ key, marker, face, size, arcSteps, order, depthRank }: typeof work[number]) => this.update(key, marker, face, size, arcSteps, order, depthRank);
+     for (const row of nearest) if (row.size > BASE_CELL_LIMIT) update(row);
+     for (const row of work) if (row.size <= BASE_CELL_LIMIT || !row.face.glyph) update(row);
+   }
+@@ -380,16 +395,16 @@ export class Plan3dMarkerLayer {
+     this.markers.get(id + ':0')?.body.position.setX(x).setZ(y);
+   }
+ 
+-  private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, order: number, depthRank: number): void {
++  private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, arcSteps: number, order: number, depthRank: number): void {
+     const { center: [x, y], diameter, height } = marker;
+     const { left, right, top, bottom, rx, ry, angle = 0 } = face;
+     const w = (right - left) * diameter, h = (bottom - top) * diameter;
+     const thickness = marker.thickness ?? diameter * ICON_DEPTH_RATIO;
+-    const geometryKey = [left, right, top, bottom, rx, ry, angle, diameter, thickness].join('|');
++    const geometryKey = [left, right, top, bottom, rx, ry, angle, diameter, thickness, arcSteps].join('|');
+     let paint = this.markers.get(key);
+     if (paint?.key !== geometryKey) {
+       if (paint) this.retire(paint);
+-      const prism = planPrismMesh([[ring(face, diameter)]], -thickness, 0);
++      const prism = planPrismMesh([[ring(face, diameter, arcSteps)]], -thickness, 0);
+       const body = new Mesh(prism, [face.color, face.edge, face.edge].map(color => new MeshBasicMaterial({ color, toneMapped: false })));
+       body.userData.plan3dPick = { id: marker.id, geometryOnly: true };
+       this.group.add(body);
+diff --git a/src/plan-3d-wall-shell.ts b/src/plan-3d-wall-shell.ts
+index 8bd7c48439..50ce40225a 100644
+--- a/src/plan-3d-wall-shell.ts
++++ b/src/plan-3d-wall-shell.ts
+@@ -11,6 +11,45 @@ const signedArea = (ring: readonly PlanPoint[]) => ring.reduce((area, [x, y], i)
+   return area + x * by - bx * y;
+ }, 0);
+ 
++/** Wall cuts and opening bands compute the same junction via different floating
++ * point expressions. Share those vertices before union: otherwise an invisible
++ * crack becomes a full-height internal face in translucent masonry. This is
++ * limited to arithmetic roundoff in the derived 3D mesh, not a plan/grid snap. */
++function masonryJunctions(points: readonly PlanPoint[]) {
++  const magnitude = points.reduce((m, [x, y]) => Math.max(m, Math.abs(x), Math.abs(y)), 1);
++  const tolerance = magnitude * Number.EPSILON * 64;
++  const buckets = new Map<string, PlanPoint[]>();
++  const point = (p: PlanPoint): PlanPoint => {
++    const ix = Math.floor(p[0] / tolerance), iy = Math.floor(p[1] / tolerance);
++    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
++      const found = buckets.get(`${ix + dx},${iy + dy}`)?.find(q =>
++        Math.hypot(p[0] - q[0], p[1] - q[1]) <= tolerance);
++      if (found) return found;
++    }
++    const key = `${ix},${iy}`, bucket = buckets.get(key) ?? [];
++    bucket.push(p); buckets.set(key, bucket);
++    return p;
++  };
++  return { point, tolerance };
++}
++
++function cleanRing(raw: readonly PlanPoint[], tolerance: number): PlanPoint[] {
++  const ring = raw.filter((p, i) => !i || Math.hypot(p[0] - raw[i - 1][0], p[1] - raw[i - 1][1]) > tolerance);
++  if (ring.length > 1 && Math.hypot(ring[0][0] - ring[ring.length - 1][0], ring[0][1] - ring[ring.length - 1][1]) <= tolerance) ring.pop();
++  // Boolean intersections can introduce another roundoff-sized step on an
++  // otherwise straight face. It must not be interpreted as a vertical corner.
++  for (let i = 0; ring.length >= 3 && i < ring.length; i++) {
++    const a = ring[(i + ring.length - 1) % ring.length], b = ring[i], c = ring[(i + 1) % ring.length];
++    const dx = c[0] - a[0], dy = c[1] - a[1], length = Math.hypot(dx, dy);
++    const along = (b[0] - a[0]) * dx + (b[1] - a[1]) * dy;
++    if (length > tolerance && along >= 0 && along <= length * length
++        && Math.abs((b[0] - a[0]) * dy - (b[1] - a[1]) * dx) <= tolerance * length) {
++      ring.splice(i, 1); i = Math.max(-1, i - 2);
++    }
++  }
++  return ring.length >= 3 ? [...ring, ring[0]] : [];
++}
++
+ /** A slab sees only the masonry present at its height. Its boundary never
+  * contains the hidden interface where an opening's apron or header meets
+  * the rest of the wall. No camera-dependent geometry or pixels enter here. */
+@@ -18,6 +57,9 @@ export function plan3dWallShell(walls: readonly Polygon[], openings: readonly Is
+   const masonry = openings.flatMap(opening => {
+     return isoOpeningMasonryBands(opening).filter(body=>body.top>body.bottom);
+   });
++  const junctions = masonryJunctions([...walls.flat(2), ...masonry.flatMap(body => body.ring)]);
++  const joinedWalls: readonly Polygon[] = walls.map(polygon => polygon.map(ring => ring.map(junctions.point)));
++  const bodies = masonry.map(body => ({ ...body, ring: body.ring.map(junctions.point) }));
+   const base: Band = { polygons: walls, low: 0, high: height };
+   const levels = [...new Set([0, height, ...masonry.flatMap(body => [body.bottom, body.top])])]
+     .filter(level => level >= 0 && level <= height).sort((a, b) => a - b);
+@@ -25,9 +67,13 @@ export function plan3dWallShell(walls: readonly Polygon[], openings: readonly Is
+   try {
+     for (let i = 1; i < levels.length; i++) {
+       const low = levels[i - 1], high = levels[i];
+-      const cores = masonry.filter(body => body.bottom <= low && body.top >= high)
++      const cores = bodies.filter(body => body.bottom <= low && body.top >= high)
+         .map(body => [[...body.ring, body.ring[0]]] as Geom);
+-      const geometry = cores.length ? union(cores[0], ...cores.slice(1), ...walls as readonly Geom[]) : walls;
++      const merged = cores.length ? union(cores[0], ...cores.slice(1), ...joinedWalls as readonly Geom[]) : walls;
++      const geometry = merged.flatMap(polygon => {
++        const [outer, ...holes] = polygon.map(ring => cleanRing(ring, junctions.tolerance));
++        return outer?.length ? [[outer, ...holes.filter(ring => ring.length)]] : [];
++      });
+       bands.push({ polygons: geometry, low, high });
+     }
+     return { bands, joined: masonry.length > 0 };
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index 97ac94e790..bfaa2ef269 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -332,6 +332,7 @@ export class Plan3dWorld {
+   private floorInkScope?: string;
+   private floorInkTexture?: Texture;
+   private floorInkLoading = false;
++  floorInkDiagnostic: Record<string, unknown> = {};
+   private floorInkWork?: { controller: AbortController; ready: Promise<boolean> };
+   private floorDetailSource?: { svg: Blob; bounds: ViewRect; density: number };
+   private floorDetail?: { area: FloorDetail; texture: Texture };
+@@ -600,7 +601,11 @@ export class Plan3dWorld {
+       if (paint.opacity >= 1) meshes.push(this.mesh(planFaceMesh(faces), [paint]));
+       else for (const face of faces) meshes.push(this.mesh(planFaceMesh([face]), [paint]));
+     };
+-    append(walls.map(wall => horizontal(wall, height)), top);
++    // The highest masonry band already includes every lintel at the cut.
++    // Triangulate it once: separate host/lintel caps expose their internal
++    // antialiased boundary when seen from above, especially with translucency.
++    const cap = shell.bands[shell.bands.length - 1];
++    append((cap?.polygons ?? walls).map(wall => horizontal(wall, height)), top);
+     append(plan3dCladWallSides(shell.bands, surfaces).map(face => [face]), side);
+     return meshes;
+   }
+@@ -984,6 +989,7 @@ export class Plan3dWorld {
+         return;
+       }
+       const tile = plan3dFloorDetail(camera, source.bounds, pixels, source.density);
++      this.floorInkDiagnostic.detail = tile;
+       if (!tile) {
+         if (this.floorDetail) {
+           this.floorDetail.texture.dispose();
+@@ -1010,6 +1016,7 @@ export class Plan3dWorld {
+           if (signal.aborted || this.floorDetailSource !== source) return;
+           const texture = new Texture(image);
+           texture.colorSpace = SRGBColorSpace;
++          texture.anisotropy = 8;
+           texture.needsUpdate = true;
+           this.floorDetail?.texture.dispose();
+           this.floorDetail = { area: tile, texture };
+@@ -1038,17 +1045,30 @@ export class Plan3dWorld {
+     }
+     this.floorInkScope = input?.scope;
+     if (!input) return;
++    this.floorInkDiagnostic = { state: 'capture', bounds: input.bounds };
+     const controller = new AbortController(), { signal } = controller;
+     this.floorInkLoading = true;
+     const ready = input.capture(signal).then(async blob => {
+-      if (!blob || signal.aborted) return false;
++      if (!blob || signal.aborted) {
++        if(!signal.aborted)this.floorInkDiagnostic.state='empty';
++        return false;
++      }
++      this.floorInkDiagnostic.state='decode';
++      this.floorInkDiagnostic.bytes=blob.size;
+       const image = this.document.createElement('img'), url = URL.createObjectURL(blob);
+       try {
+         image.src = url;
+         await image.decode();
+         if (signal.aborted) return false;
++        const probe=this.document.createElement('canvas');probe.width=probe.height=128;
++        const probeContext=probe.getContext('2d',{willReadFrequently:true})!;
++        probeContext.drawImage(image,0,0,128,128);
++        const rgba=probeContext.getImageData(0,0,128,128).data;
++        let painted=0;for(let i=3;i<rgba.length;i+=4)if(rgba[i])painted++;
++        this.floorInkDiagnostic={...this.floorInkDiagnostic,state:'ready',size:[image.naturalWidth,image.naturalHeight],painted};
+         const texture = new Texture(image);
+         texture.colorSpace = SRGBColorSpace;
++        texture.anisotropy = 8;
+         texture.needsUpdate = true;
+         this.floorInkTexture?.dispose();
+         this.floorInkTexture = texture;
+@@ -1059,7 +1079,10 @@ export class Plan3dWorld {
+         this.renderFloorInk(input.bounds);
+         return true;
+       } finally { URL.revokeObjectURL(url); }
+-    }).catch(() => false).finally(() => {
++    }).catch(error => {
++      if(!signal.aborted)this.floorInkDiagnostic={...this.floorInkDiagnostic,state:'failed',error:String(error)};
++      return false;
++    }).finally(() => {
+       if (!signal.aborted) {
+         this.floorInkLoading = false;
+         this.changed?.();
+@@ -1134,7 +1157,8 @@ export class Plan3dWorld {
+         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
+       const shell = plan3dWallShell(walls, physical.openings.filter(opening => authoredMasonry.has(opening.id)), wallHeight);
+       const surfaces = physical.openingSurfaces.filter(surface =>
+-        !(shell.joined && (surface.kind === 'window-apron-side' || surface.kind === 'opening-lintel-side'))
++        !(shell.joined && (surface.kind === 'window-apron-side' || surface.kind === 'opening-lintel-side'
++          || surface.material === 'wall-top' && surface.points?.every(({ z }) => Math.abs(z-wallHeight)<1e-8)))
+         && (!display.hideOpenings || surface.material === 'wall-top'
+           || surface.material === 'wall-side' || surface.material === 'reveal'));
+       const meshes = [
+diff --git a/src/stairs-editor.ts b/src/stairs-editor.ts
+index c8b2540b07..e8437c7967 100644
+--- a/src/stairs-editor.ts
++++ b/src/stairs-editor.ts
+@@ -36,6 +36,7 @@ type StairDialog = {
+   angle: string;
+   height: string;
+   heightBadInput?: boolean;
++  undercut: boolean;
+   direction: Stair['direction'];
+   targetSpaceId: string;
+   color: string;
+@@ -372,6 +373,7 @@ export class StairEditorRuntime {
+       kind: stair.kind,
+       ...fields,
+       direction: stair.direction,
++      undercut: stair.kind === 'straight' && stair.undercut === true,
+       targetSpaceId: stair.target_space_id || '',
+       ...visual,
+       opened: fields,
+@@ -404,6 +406,7 @@ export class StairEditorRuntime {
+       next = {
+         ...next, length, width,
+         direction: dialog.direction === 'backward' ? 'backward' : 'forward',
++        undercut: dialog.undercut || undefined,
+       };
+     } else {
+       const radius = stairSizeFromField(dialog.radius, dialog.opened.radius, next.radius, cellCm, imperial);
+@@ -750,6 +753,15 @@ export class StairEditorRuntime {
+             unit:this.owner._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
+             onInput:(height,input)=>this.updateDialog({height,heightBadInput:input.validity.badInput})})}
+           ${invalidHeight ? html`<p class="hpf-error" role="alert">${this.owner._t('stairs.height_3d_error')}</p>` : nothing}
++          ${dialog.kind === 'straight' ? html`
++            <label>Форма лестницы в 3D</label>
++            <hp-settings-select><select class="areasel" data-hp="stair-underside"
++              @change=${(event: Event) => this.updateDialog({undercut:(event.target as HTMLSelectElement).value === 'open'})}>
++              <option value="solid" ?selected=${!dialog.undercut}>Сплошная</option>
++              <option value="open" ?selected=${dialog.undercut}>С вырезом снизу</option>
++            </select></hp-settings-select>
++            <p class="hpf-hint">Ступенчатый низ оставляет свободное пространство под лестницей.</p>
++          ` : nothing}
+         ` : nothing}
+         <hp-color-opacity .label=${this.owner._t('stairs.line_color')}
+           .color=${dialog.color} .opacity=${dialog.opacity}
+diff --git a/src/stairs-volume.ts b/src/stairs-volume.ts
+index 98e532950c..054d984f23 100644
+--- a/src/stairs-volume.ts
++++ b/src/stairs-volume.ts
+@@ -19,7 +19,7 @@ export interface StairVolume {
+   mesh: FurnitureMesh; footprint: PlanPoint[]; height: number; hit: string; steps: number;
+ }
+ const cache=new WeakMap<PhysicalStairVolume,Map<IsoCamera,StairVolume>>();
+-const physicalCache = new WeakMap<object, { height: number; volume: PhysicalStairVolume }>();
++const physicalCache = new WeakMap<object, { height: number; undercut: boolean; volume: PhysicalStairVolume }>();
+ const path=(points:readonly PlanPoint[])=>`M ${points.map(p=>p.map(v=>+v.toFixed(5)).join(' ')).join(' L ')} Z`;
+ 
+ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = isoDisplayWallHeight()): PhysicalStairVolume | null {
+@@ -29,7 +29,8 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
+     && stair.height_cm >= 1 && stair.height_cm <= 10000;
+   const height = gridVisualUnits(explicit ? isoDisplayWallHeight() * stair.height_cm! / 140 : wallHeight, cellCm);
+   const previous = physicalCache.get(geometry);
+-  if (previous?.height === height) return previous.volume;
++  const undercut = stair.kind === 'straight' && stair.undercut === true;
++  if (previous?.height === height && previous.undercut === undercut) return previous.volume;
+   const faces:StairVolumeFace[]=[];
+   const angle=stair.angle*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+   const world=(x:number,y:number,z:number):Vertex=>[stair.x*NORM_W+x*c-y*s,stair.y*NORM_W+x*s+y*c,z];
+@@ -38,18 +39,34 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
+   if(stair.kind==='straight'){
+     steps=geometry.treads.length+1;
+     const length=stair.length*NORM_W,width=stair.width*NORM_W,dx=length/steps,dz=height/steps;
++    // The lower contour repeats the treads, with enough overlap at every
++    // riser to remain a connected solid rather than isolated floating steps.
++    const slab = Math.max(dz * 1.5, height * .08);
++    const bottom = (i: number) => undercut ? Math.max(0, (i+1)*dz-slab) : 0;
+     for(let i=0;i<steps;i++){
+       const x=-length/2+i*dx,next=x+dx,z=(i+1)*dz;
+       add(`tread-${i+1}`,[world(x,-width/2,z),world(next,-width/2,z),world(next,width/2,z),world(x,width/2,z)],true);
+       add(`riser-${i+1}`,[world(x,width/2,i*dz),world(x,-width/2,i*dz),world(x,-width/2,z),world(x,width/2,z)]);
++      const b=bottom(i),before=i ? bottom(i-1) : 0;
++      // The floor closes the grounded part. A second horizontal surface at
++      // height zero would fight its depth during camera rotation.
++      if(undercut && b>0) add(`underside-${i+1}`,[world(x,width/2,b),world(next,width/2,b),world(next,-width/2,b),world(x,-width/2,b)]);
++      if(b>before) add(`underside-riser-${i+1}`,[world(x,-width/2,before),world(x,width/2,before),world(x,width/2,b),world(x,-width/2,b)]);
+     }
+     // Each flank is one stepped face, without vertical seams between blocks.
+     for(const side of [-1,1]){
+-      const y=side*width/2,profile:Vertex[]=[world(-length/2,y,0),world(length/2,y,0)];
++      const y=side*width/2,profile:Vertex[]=[];
++      if(undercut) {
++        for(let i=0;i<steps;i++){
++          const x=-length/2+i*dx,b=bottom(i),start=world(x,y,b),last=profile[profile.length-1];
++          if(!last||last.some((v,j)=>Math.abs(v-start[j])>1e-8))profile.push(start);
++          profile.push(world(x+dx,y,b));
++        }
++      } else profile.push(world(-length/2,y,0),world(length/2,y,0));
+       for(let i=steps-1;i>=0;i--){const x=-length/2+i*dx,z=(i+1)*dz;profile.push(world(x+dx,y,z),world(x,y,z));}
+       add(side<0?'left-flank':'right-flank',side<0?profile:profile.reverse());
+     }
+-    add('upper-end',[world(length/2,-width/2,0),world(length/2,width/2,0),world(length/2,width/2,height),world(length/2,-width/2,height)]);
++    add('upper-end',[world(length/2,-width/2,bottom(steps-1)),world(length/2,width/2,bottom(steps-1)),world(length/2,width/2,height),world(length/2,-width/2,height)]);
+   } else {
+     steps=geometry.treads.length;
+     const radius=stair.radius*NORM_W,sign=stair.direction==='clockwise'?1:-1;
+@@ -68,7 +85,7 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
+     prism('centre-post',Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)*radius*.18,Math.sin(i*Math.PI/16)*radius*.18]),0,height);
+   }
+   const result = { kind: stair.kind, faces, height, steps, footprint: geometry.outline.map(p => [p[0], p[1]] as PlanPoint) };
+-  physicalCache.set(geometry, { height, volume: result });
++  physicalCache.set(geometry, { height, undercut, volume: result });
+   return result;
+ }
+ 
+diff --git a/src/stairs.ts b/src/stairs.ts
+index 900658b3f1..39f00f6352 100644
+--- a/src/stairs.ts
++++ b/src/stairs.ts
+@@ -68,6 +68,8 @@ export const DEFAULT_STAIR_VISUAL_STYLE: StairVisualStyle = {
+ 
+ export interface StraightStair extends StairCommon {
+   kind: 'straight';
++  /** Stepped open underside; absent keeps the original solid stair. */
++  undercut?: boolean;
+   direction: StraightStairDirection;
+   length: number;
+   width: number;
+diff --git a/src/styles/iso-lab-markers.styles.ts b/src/styles/iso-lab-markers.styles.ts
+index 40c1b6027b..a2f7751915 100644
+--- a/src/styles/iso-lab-markers.styles.ts
++++ b/src/styles/iso-lab-markers.styles.ts
+@@ -2,6 +2,29 @@
+ import { css } from 'lit';
+ 
+ export const isoLabMarkersStyles = css`
++  .stage[data-hp-3d-captions] [data-hp-world] {
++    left:var(--hp-free-x)!important;top:var(--hp-free-y)!important;
++    transform:translate(-50%,-50%) scale(var(--hp-free-scale,1))!important;
++    --hp-iso-marker-plane:matrix(1,0,0,1,0,0);--hp-iso-room-plane:matrix(1,0,0,1,0,0);
++    --hp-iso-content-turn:0deg;--hp-iso-marker-hit-plane:matrix(1,0,0,1,0,0);
++    --hp-iso-room-hit-plane:matrix(1,0,0,1,0,0);
++  }
++  .stage[data-hp-3d-captions] [data-hp-free-hidden] {visibility:hidden!important;pointer-events:none!important;}
++  .stage[data-hp-3d-captions] [data-hp-caption-ink],
++  .stage[data-hp-3d-captions] .device-pulse {opacity:0!important;}
++  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-world] {
++    left:var(--hp-free-x)!important;top:var(--hp-free-y)!important;
++    transform:translate(-50%,-50%) var(--hp-room-world-plane)!important;
++    --hp-iso-room-hit-plane:matrix(1,0,0,1,0,0);
++  }
++  .stage[data-hp-3d-room-captions] .roomlabel [data-hp-caption-ink] {opacity:0!important;}
++  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden] {visibility:hidden!important;pointer-events:none!important;}
++  .stage[data-hp-free-camera] .zoombadge,
++  .stage[data-hp-free-camera] .iso-scene-surface,
++  .stage[data-hp-3d-captions] .oplock .iso-marker-glass {visibility:hidden;pointer-events:none;}
++  .stage[data-hp-3d-captions] .roomlabel *,
++  .stage[data-hp-3d-captions] .dev .lqi,
++  .stage[data-hp-3d-captions] .dev .device-battery-icon {text-shadow:none!important;filter:none!important;rotate:0deg!important;}
+   /* Keep the name centred on its saved anchor. Its metrics and Area action
+      share the same scene plane; the invisible touch floor stays screen-sized. */
+   .stage.projection-iso.mode-view[data-hp-iso-floor-markers] .roomlabel {
+diff --git a/src/plan-3d-caption-depth.ts b/src/plan-3d-caption-depth.ts
+new file mode 100644
+--- /dev/null
++++ b/src/plan-3d-caption-depth.ts
+@@ -0,0 +1,42 @@
++type Rect = { x: number; y: number; w: number; h: number };
++
++/** Extrude the antialiased glyph contour, including holes. The cached sides
++ * are world geometry, so orbiting needs neither DOM shadows nor new rasters. */
++export function captionSides(image: Pick<ImageData, 'data' | 'width' | 'height'>,
++  bounds: Rect, anchor: readonly number[], unit: number, depth: number, out: number[]): void {
++  const { data, width, height } = image;
++  const cut = 127.5;
++  const alpha = (x: number, y: number) => data[(y * width + x) * 4 + 3];
++  const segment = (a: number[], b: number[]) => {
++    const ax = anchor[0] + (bounds.x + a[0] * bounds.w / width) / unit;
++    const az = anchor[2] + (bounds.y + a[1] * bounds.h / height) / unit;
++    const bx = anchor[0] + (bounds.x + b[0] * bounds.w / width) / unit;
++    const bz = anchor[2] + (bounds.y + b[1] * bounds.h / height) / unit;
++    const top = anchor[1], bottom = top - depth / unit;
++    out.push(ax, top, az, bx, top, bz, ax, bottom, az,
++      bx, top, bz, bx, bottom, bz, ax, bottom, az);
++  };
++  for (let y = 0; y < height - 1; y++) for (let x = 0; x < width - 1; x++) {
++    const values = [alpha(x, y), alpha(x + 1, y), alpha(x + 1, y + 1), alpha(x, y + 1)];
++    const mask = values.reduce((bits, value, i) => bits | (value >= cut ? 1 << i : 0), 0);
++    if (mask === 0 || mask === 15) continue;
++    const points = [[x + .5, y + .5], [x + 1.5, y + .5], [x + 1.5, y + 1.5], [x + .5, y + 1.5]];
++    const crossings: number[][] = [];
++    for (let edge = 0; edge < 4; edge++) {
++      const next = (edge + 1) % 4, a = values[edge], b = values[next];
++      if ((a >= cut) === (b >= cut)) continue;
++      const t = (cut - a) / (b - a);
++      crossings.push([points[edge][0] + t * (points[next][0] - points[edge][0]),
++        points[edge][1] + t * (points[next][1] - points[edge][1])]);
++    }
++    if (crossings.length === 2) segment(crossings[0], crossings[1]);
++    else {
++      const connected = values.reduce((sum, value) => sum + value, 0) / 4 >= cut;
++      if ((mask === 5) === connected) {
++        segment(crossings[0], crossings[1]); segment(crossings[2], crossings[3]);
++      } else {
++        segment(crossings[0], crossings[3]); segment(crossings[1], crossings[2]);
++      }
++    }
++  }
++}
+diff --git a/src/plan-3d-captions.ts b/src/plan-3d-captions.ts
+new file mode 100644
+--- /dev/null
++++ b/src/plan-3d-captions.ts
+@@ -0,0 +1,267 @@
++import {
++  BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, Mesh,
++  MeshBasicMaterial, SRGBColorSpace,
++} from 'three';
++import { iconGlyph } from './plan-3d-markers';
++import { captionSides } from './plan-3d-caption-depth';
++
++const SATELLITES = '.lqi,.device-battery,.device-maintenance,.device-attention,.newdot,.activity-dot,.habadge,.vacwarn';
++const PAGE = 2048;
++type Rect = { x: number; y: number; w: number; h: number };
++type Paint = { rect: Rect; opacity: number; color: string } & (
++  { kind: 'text'; text: string; font: string; spacing: number } |
++  { kind: 'icon'; paths: readonly { d: string; rule: CanvasFillRule }[]; bounds: readonly number[] } |
++  { kind: 'box'; radius: number; border: number; stroke: string }
++);
++interface Caption {
++  anchor: number[];
++  planar?: boolean;
++  depth?: number;
++  bounds: Rect;
++  paint: Paint[];
++  pulse?: [number, number, number, number];
++}
++interface Page {
++  canvas: HTMLCanvasElement;
++  context: CanvasRenderingContext2D;
++  texture: CanvasTexture;
++  x: number; y: number; row: number;
++  positions: number[]; offsets: number[]; uv: number[]; pulses: number[];
++  sides: number[];
++  mesh?: Mesh<BufferGeometry, MeshBasicMaterial>;
++  sideMesh?: Mesh<BufferGeometry, MeshBasicMaterial>;
++}
++
++function union(rects: Rect[]): Rect {
++  const x = Math.min(...rects.map(r => r.x)), y = Math.min(...rects.map(r => r.y));
++  return { x: x - 1, y: y - 1, w: Math.max(...rects.map(r => r.x + r.w)) - x + 2,
++    h: Math.max(...rects.map(r => r.y + r.h)) - y + 2 };
++}
++
++/** These are ordinary depth-tested 3D surfaces. DOM is read only when the
++ * authored presentation changes. Camera movement updates four uniforms;
++ * it neither rasterizes text nor intersects walls for each label. */
++export class Plan3dCaptionLayer {
++  readonly group = new Group();
++  private pages: Page[] = [];
++  private signature = '';
++  private pulseUntil = 0;
++  private builds = 0;
++  private readonly uniforms = {
++    hpHeight: { value: 1 }, hpDensity: { value: 1 }, hpTime: { value: 0 },
++  };
++
++  constructor(private readonly document: Document) { this.group.visible = false; }
++
++  update(height: number, density: number, now: number): void {
++    this.uniforms.hpHeight.value = height;
++    this.uniforms.hpDensity.value = density;
++    this.uniforms.hpTime.value = now / 1000;
++  }
++
++  animated(now: number): boolean { return this.group.visible && now < this.pulseUntil; }
++
++  present(stage: Element, unit: number, now: number): void {
++    const captions: Caption[] = [], win = this.document.defaultView;
++    if (!win || !(unit > 0)) return;
++    for (const root of stage.querySelectorAll<HTMLElement>('[data-hp-world]')) {
++      const planar = root.matches('.roomlabel');
++      const [x, z, y] = root.dataset.hpWorld!.split(',').map(Number);
++      if (!Number.isFinite(x + y + z)) continue;
++      // Measure the authored 2D layout, before camera projection. Restore the
++      // hit plane synchronously so its links keep the same visible positions.
++      const transform = root.style.getPropertyValue('transform');
++      const priority = root.style.getPropertyPriority('transform');
++      if (planar) root.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
++      const scale = planar ? 1 : Number(root.style.getPropertyValue('--hp-free-scale')) || 1;
++      const box = root.getBoundingClientRect();
++      const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
++      const rect = (r: DOMRect): Rect => ({ x: (r.left - cx) / scale, y: (r.top - cy) / scale,
++        w: r.width / scale, h: r.height / scale });
++      const paint: Paint[] = [];
++      const visit = (node: Element, alpha: number) => {
++        const style = win.getComputedStyle(node);
++        if (style.display === 'none') return;
++        // The native paint flag hides only the duplicate DOM ink, not its
++        // source appearance. Authored opacity still belongs to the texture.
++        const hiddenByNative = node.hasAttribute('data-hp-caption-ink');
++        const opacity = alpha * (hiddenByNative ? Number(node.getAttribute('data-hp-caption-opacity') ?? 1) : Number(style.opacity));
++        const r = rect(node.getBoundingClientRect());
++        if (r.w <= 0 || r.h <= 0) return;
++        if (node.localName === 'ha-icon' || node.localName === 'ha-svg-icon') {
++          const glyph = iconGlyph(node, 0);
++          if (glyph?.kind === 'icon') paint.push({ kind: 'icon', rect: r, opacity, color: style.color,
++            paths: glyph.paths, bounds: glyph.bounds });
++          return;
++        }
++        const border = parseFloat(style.borderTopWidth) || 0;
++        if (style.backgroundColor !== 'rgba(0, 0, 0, 0)' || border > 0) {
++          const radius = parseFloat(style.borderTopLeftRadius) || 0;
++          paint.push({ kind: 'box', rect: r, opacity, color: style.backgroundColor, border,
++            radius: style.borderTopLeftRadius.includes('%') ? Math.min(r.w, r.h) * radius / 100 : radius,
++            stroke: style.borderTopColor });
++        }
++        for (const child of node.childNodes) {
++          if (child.nodeType === 1) visit(child as Element, opacity);
++          else if (child.nodeType === 3 && child.textContent?.trim()) {
++            const range = this.document.createRange(); range.selectNodeContents(child);
++            const tr = rect(range.getBoundingClientRect());
++            if (tr.w > 0 && tr.h > 0) paint.push({ kind: 'text', rect: tr, opacity, color: style.color,
++              text: child.textContent, font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
++              spacing: parseFloat(style.letterSpacing) || 0 });
++          }
++        }
++      };
++      const nodes = root.matches('.roomlabel') ? [...root.children] : root.matches('.oplock')
++        ? [...root.querySelectorAll('.oplock-core')] : [...root.querySelectorAll(SATELLITES)];
++      const alpha = Number(win.getComputedStyle(root).opacity);
++      for (const node of nodes) visit(node, alpha);
++      if (paint.length) captions.push({ anchor: [x, y, z], planar,
++        depth: planar ? .15 * parseFloat(win.getComputedStyle(root.querySelector('.rlname') ?? root).fontSize) : 0,
++        paint, bounds: union(paint.map(p => p.rect)) });
++      // Reuse the activity timeline; rings also obey the depth buffer.
++      for (const pulse of root.querySelectorAll<HTMLElement>('.device-pulse')) {
++        if (win.getComputedStyle(pulse).display === 'none') continue;
++        const ring = pulse.querySelector('i'); if (!ring) continue;
++        const style = win.getComputedStyle(ring), r = rect(pulse.getBoundingClientRect());
++        const short = pulse.classList.contains('short'), alarm = pulse.classList.contains('alarm');
++        const period = short ? 1.1 : alarm ? 2.4 : 3.6;
++        const elapsed = Number(ring.getAnimations()[0]?.currentTime ?? 0) / 1000;
++        const start = now / 1000 - elapsed;
++        const count = short ? 3 : alarm ? 2 : 1;
++        for (let i = 0; i < count; i++) captions.push({ anchor: [x, y, z], bounds: union([r]),
++          pulse: [short ? 1 : 2, start + i * (short ? 1.1 : 1.2), period, alarm ? .72 : .55],
++          paint: [{ kind: 'box', rect: r, opacity: alpha, color: 'transparent', border: parseFloat(style.borderTopWidth),
++            stroke: style.borderTopColor, radius: r.w / 2 }] });
++      }
++      for (const node of nodes) {
++        if (!node.hasAttribute('data-hp-caption-ink')) node.setAttribute('data-hp-caption-opacity', win.getComputedStyle(node).opacity);
++        node.setAttribute('data-hp-caption-ink', '');
++      }
++      if (planar) {
++        if (transform) root.style.setProperty('transform', transform, priority);
++        else root.style.removeProperty('transform');
++      }
++    }
++    // Positions are world units, so a dolly never changes the atlas key.
++    const signature = JSON.stringify([unit, captions]);
++    if (signature === this.signature) return;
++    this.clear(); this.signature = signature; this.pulseUntil = 0;
++    this.builds++;
++    for (const caption of captions) {
++      if (caption.pulse) this.pulseUntil = caption.pulse[0] === 2 ? Infinity
++        : Math.max(this.pulseUntil, (caption.pulse[1] + caption.pulse[2]) * 1000);
++      this.add(caption, unit);
++    }
++    for (const page of this.pages) this.finish(page);
++    stage.setAttribute('data-hp-caption-cache', JSON.stringify({ builds: this.builds, captions: captions.length,
++      batches: this.pages.length, sideTriangles: this.pages.reduce((sum, page) => sum + page.sides.length / 9, 0) }));
++  }
++
++  private add(caption: Caption, unit: number): void {
++    const bounds = caption.bounds;
++    const density = Math.min(4, 1020 / Math.max(bounds.w, bounds.h));
++    const w = Math.ceil(bounds.w * density), h = Math.ceil(bounds.h * density);
++    if (!(w > 0 && h > 0)) return;
++    let page = this.pages[this.pages.length - 1];
++    if (page && page.x + w + 4 > PAGE) { page.x = 2; page.y += page.row; page.row = 0; }
++    if (!page || page.y + h + 4 > PAGE) {
++      const canvas = this.document.createElement('canvas'); canvas.width = canvas.height = PAGE;
++      const context = canvas.getContext('2d', { willReadFrequently: true }); if (!context) return;
++      const texture = new CanvasTexture(canvas); texture.colorSpace = SRGBColorSpace;
++      texture.minFilter = texture.magFilter = LinearFilter; texture.generateMipmaps = false;
++      page = { canvas, context, texture, x: 2, y: 2, row: 0, positions: [], offsets: [], uv: [], pulses: [], sides: [] };
++      this.pages.push(page);
++    }
++    const px = page.x, py = page.y, ctx = page.context;
++    ctx.save(); ctx.translate(px, py); ctx.scale(w / bounds.w, h / bounds.h); ctx.translate(-bounds.x, -bounds.y);
++    for (const p of caption.paint) {
++      const r = p.rect; ctx.save(); ctx.globalAlpha = p.opacity; ctx.fillStyle = p.color;
++      if (p.kind === 'text') {
++        ctx.font = p.font; ctx.textBaseline = 'middle';
++        (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${p.spacing}px`;
++        ctx.fillText(p.text, r.x, r.y + r.h / 2);
++      } else if (p.kind === 'icon') {
++        ctx.translate(r.x, r.y); ctx.scale(r.w / p.bounds[2], r.h / p.bounds[3]); ctx.translate(-p.bounds[0], -p.bounds[1]);
++        for (const path of p.paths) ctx.fill(new Path2D(path.d), path.rule);
++      } else {
++        const b = p.border / 2;
++        ctx.beginPath(); ctx.roundRect(r.x + b, r.y + b, Math.max(0, r.w - p.border), Math.max(0, r.h - p.border),
++          Math.max(0, p.radius - b)); ctx.fill();
++        if (p.border > 0) { ctx.lineWidth = p.border; ctx.strokeStyle = p.stroke; ctx.stroke(); }
++      }
++      ctx.restore();
++    }
++    ctx.restore();
++    if (caption.planar && caption.depth) captionSides(ctx.getImageData(px, py, w, h),
++      bounds, caption.anchor, unit, caption.depth, page.sides);
++    for (const [u, v] of [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) {
++      const dx = (bounds.x + u * bounds.w) / unit, dz = (bounds.y + v * bounds.h) / unit;
++      if (caption.planar) {
++        page.positions.push(caption.anchor[0] + dx, caption.anchor[1], caption.anchor[2] + dz);
++        page.offsets.push(0, 0);
++      } else {
++        page.positions.push(...caption.anchor);
++        page.offsets.push(dx, -dz);
++      }
++      page.uv.push((px + u * w) / PAGE, 1 - (py + v * h) / PAGE);
++      page.pulses.push(...caption.pulse ?? [0, 0, 1, 1]);
++    }
++    page.x += w + 4; page.row = Math.max(page.row, h + 4);
++  }
++
++  private finish(page: Page): void {
++    const geometry = new BufferGeometry();
++    geometry.setAttribute('position', new Float32BufferAttribute(page.positions, 3));
++    geometry.setAttribute('hpOffset', new Float32BufferAttribute(page.offsets, 2));
++    geometry.setAttribute('hpPulse', new Float32BufferAttribute(page.pulses, 4));
++    geometry.setAttribute('uv', new Float32BufferAttribute(page.uv, 2));
++    const material = new MeshBasicMaterial({ map: page.texture, transparent: true, depthTest: true,
++      depthWrite: false, alphaTest: .015, toneMapped: false });
++    material.onBeforeCompile = shader => {
++      Object.assign(shader.uniforms, this.uniforms);
++      shader.vertexShader = `attribute vec2 hpOffset; attribute vec4 hpPulse;
++        uniform float hpHeight; uniform float hpDensity; uniform float hpTime; varying float hpAlpha;\n` + shader.vertexShader;
++      shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `
++        vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
++        float density = hpHeight * projectionMatrix[1][1] / max(.001, -2.0 * mvPosition.z);
++        float resize = clamp(density / hpDensity, .05, 1.5) * hpDensity / max(.001, density);
++        float growth = 1.0; hpAlpha = 1.0;
++        if(hpPulse.x > 0.0) {
++          float elapsed = (hpTime - hpPulse.y) / hpPulse.z;
++          float phase = fract(max(0.0, elapsed));
++          growth += .5 * (1.0 - pow(1.0 - phase, 2.0));
++          hpAlpha = hpPulse.w * (1.0 - phase);
++          if(elapsed < 0.0 || (hpPulse.x < 1.5 && elapsed >= 1.0)) hpAlpha = 0.0;
++        }
++        mvPosition.xy += hpOffset * resize * growth;
++        gl_Position = projectionMatrix * mvPosition;
++      `);
++      shader.fragmentShader = 'varying float hpAlpha;\n' + shader.fragmentShader;
++      shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>',
++        'diffuseColor.a *= hpAlpha;\n#include <alphatest_fragment>');
++    };
++    material.customProgramCacheKey = () => 'houseplan-caption-billboard-v1';
++    const mesh = new Mesh(geometry, material); mesh.frustumCulled = false;
++    mesh.userData.plan3dPick = { occludes: false }; mesh.userData.plan3dCaption = true;
++    this.group.add(mesh); page.mesh = mesh; page.texture.needsUpdate = true;
++    if (page.sides.length) {
++      const sideGeometry = new BufferGeometry();
++      sideGeometry.setAttribute('position', new Float32BufferAttribute(page.sides, 3));
++      const sides = new Mesh(sideGeometry, new MeshBasicMaterial({ color: '#808080',
++        side: DoubleSide, depthTest: true, depthWrite: true, toneMapped: false }));
++      sides.userData.plan3dPick = { occludes: false }; sides.userData.plan3dCaption = true;
++      this.group.add(sides); page.sideMesh = sides;
++    }
++  }
++
++  private clear(): void {
++    for (const page of this.pages) {
++      page.mesh?.geometry.dispose(); page.mesh?.material.dispose(); page.texture.dispose();
++      page.sideMesh?.geometry.dispose(); page.sideMesh?.material.dispose();
++    }
++    this.pages = []; this.group.clear();
++  }
++
++  dispose(): void { this.clear(); this.group.removeFromParent(); }
++}
+diff --git a/src/plan-3d-free-camera.ts b/src/plan-3d-free-camera.ts
+new file mode 100644
+--- /dev/null
++++ b/src/plan-3d-free-camera.ts
+@@ -0,0 +1,173 @@
++import { Box3, PerspectiveCamera, Vector3, WebGLCoordinateSystem, type Camera } from 'three';
++import type { ViewRect } from './iso-projection';
++
++/** Document-local navigation. Never serialized into the plan or preset zoom. */
++export interface FreeCameraState {
++  position: number[]; focus: number[]; yaw: number; elevation: number;
++  lens: number[]; aspect: number; minimum: number;
++}
++export interface Plan3dNavigation { pose?: FreeCameraState }
++
++/** Reserve depth precision for the visible scene. A centimetre near plane is
++ * useful inside a room, but loses thin surfaces when the eye is above a house. */
++export function freeCameraClipRange(camera:Camera,bounds:Box3,cm:number): {near:number;far:number} | undefined {
++  if(bounds.isEmpty())return;
++  const point=new Vector3();let closest=Infinity,farthest=-Infinity;
++  for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])
++    for(const z of [bounds.min.z,bounds.max.z]) {
++      const depth=-point.set(x,y,z).applyMatrix4(camera.matrixWorldInverse).z;
++      closest=Math.min(closest,depth);farthest=Math.max(farthest,depth);
++    }
++  if(!Number.isFinite(closest+farthest))return;
++  // Half the free approach to the scene leaves room for camera-facing glyphs
++  // and approaching a wall. Inside/crossing its bounds we keep the 1 cm near.
++  const near=Math.max(cm,closest*.5);
++  return {near,far:Math.max(near*2,farthest+cm*50)};
++}
++
++export class Plan3dFreeCamera {
++  readonly camera = new PerspectiveCamera();
++  private readonly focus = new Vector3();
++  private yaw = 0;
++  private elevation = 0;
++  private lens: number[] = [];
++  private aspect = 1;
++  private minimum = 0;
++  private clipBounds?: Box3;
++
++  constructor(seed: Camera, private readonly cm: number, private readonly bounds: ViewRect,
++    aspect: number, pose?: FreeCameraState) {
++    this.camera.position.copy(seed.position);
++    const forward = seed.getWorldDirection(new Vector3());
++    const distance = Math.max(cm * 25, forward.y < -.0001 ? -seed.position.y / forward.y : Math.hypot(bounds.w,bounds.h));
++    this.focus.copy(seed.position).addScaledVector(forward,distance);
++    this.yaw = Math.atan2(-forward.x,-forward.z);
++    this.elevation = Math.asin(Math.max(0,Math.min(1,-forward.y)));
++    this.minimum = Math.min(cm * 120,Math.max(cm,seed.position.y));
++    this.lens = Array.from(seed.projectionMatrix.elements);
++    this.aspect = aspect;
++    if (pose) {
++      this.camera.position.fromArray(pose.position); this.focus.fromArray(pose.focus);
++      this.yaw=pose.yaw; this.elevation=pose.elevation; this.lens=pose.lens; this.aspect=pose.aspect; this.minimum=pose.minimum;
++    }
++    this.update(aspect);
++  }
++
++  state(): FreeCameraState {
++    return { position:this.camera.position.toArray(),focus:this.focus.toArray(),yaw:this.yaw,elevation:this.elevation,
++      lens:this.lens,aspect:this.aspect,minimum:this.minimum };
++  }
++
++  get azimuth(): number { return (this.yaw * 180/Math.PI + 360) % 360; }
++  get altitude(): number { return this.elevation * 180/Math.PI; }
++
++  /** Blend the physical pose and off-axis lens, so the last animated frame
++   * projects exactly like the restored preset (including its saved crop). */
++  interpolate(from: FreeCameraState, to: FreeCameraState, progress: number, aspect: number): void {
++    const t=Math.max(0,Math.min(1,progress));
++    const mix=(a:number,b:number)=>a+(b-a)*t;
++    this.camera.position.fromArray(from.position).lerp(new Vector3().fromArray(to.position),t);
++    const turn=Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw));
++    this.yaw=from.yaw+turn*t;
++    this.elevation=mix(from.elevation,to.elevation);
++    const distance=(pose:FreeCameraState)=>new Vector3().fromArray(pose.position).distanceTo(new Vector3().fromArray(pose.focus));
++    const radius=mix(distance(from),distance(to));
++    this.focus.set(this.camera.position.x-Math.sin(this.yaw)*Math.cos(this.elevation)*radius,
++      this.camera.position.y-Math.sin(this.elevation)*radius,
++      this.camera.position.z-Math.cos(this.yaw)*Math.cos(this.elevation)*radius);
++    this.lens=from.lens.map((value,index)=>mix(value,to.lens[index]));
++    this.lens[0]=mix(from.lens[0]*from.aspect/aspect,to.lens[0]*to.aspect/aspect);
++    this.aspect=aspect;
++    this.minimum=mix(from.minimum,to.minimum);
++  }
++
++  orbit(dx: number, dy: number, width: number, height: number): void {
++    const radius=this.camera.position.distanceTo(this.focus);
++    this.yaw -= dx / Math.max(1,width) * Math.PI*2;
++    this.elevation = Math.max(0,Math.min(Math.PI/2,this.elevation + dy / Math.max(1,height)*Math.PI));
++    const horizontal=Math.cos(this.elevation)*radius;
++    this.camera.position.set(this.focus.x+Math.sin(this.yaw)*horizontal,
++      this.focus.y+Math.sin(this.elevation)*radius,this.focus.z+Math.cos(this.yaw)*horizontal);
++    if(this.camera.position.y<this.minimum) {
++      this.focus.y+=this.minimum-this.camera.position.y; this.camera.position.y=this.minimum;
++    }
++    this.minimum=Math.min(this.cm*120,Math.max(this.minimum,this.camera.position.y));
++  }
++
++  pan(dx: number,dy: number,width:number,height:number): void {
++    const distance=this.camera.position.distanceTo(this.focus),m=this.camera.projectionMatrix.elements;
++    const right=new Vector3(1,0,0).applyQuaternion(this.camera.quaternion);
++    const up=new Vector3(0,1,0).applyQuaternion(this.camera.quaternion);
++    const delta=right.multiplyScalar(-2*distance*dx/Math.max(1,width)/m[0])
++      .addScaledVector(up,2*distance*dy/Math.max(1,height)/m[5]);
++    delta.y=Math.max(delta.y,this.minimum-this.camera.position.y);
++    this.camera.position.add(delta);this.focus.add(delta);
++    this.minimum=Math.min(this.cm*120,Math.max(this.minimum,this.camera.position.y));
++  }
++
++  dolly(amount:number,x:number,y:number): void {
++    const forward=this.camera.getWorldDirection(new Vector3()),distance=this.camera.position.distanceTo(this.focus);
++    const camera=this.camera,p=camera.position;
++    const outside=Math.hypot(Math.max(this.bounds.x-p.x,0,p.x-this.bounds.x-this.bounds.w),
++      Math.max(this.bounds.y-p.z,0,p.z-this.bounds.y-this.bounds.h));
++    const max=Math.max(150*this.cm,Math.min(Math.hypot(this.bounds.w,this.bounds.h)*.1,outside*.25));
++    const step=Math.max(25*this.cm,Math.min(max,distance*.15))*amount;
++    const ray=new Vector3(x*2-1,1-y*2,.5).unproject(camera).sub(p).normalize();
++    const delta=ray.multiplyScalar(step);
++    delta.y=Math.max(delta.y,this.minimum-p.y);
++    p.add(delta);
++    const longitudinal=delta.dot(forward);
++    this.focus.add(delta.clone().addScaledVector(forward,-longitudinal));
++    // Keep an optical focus ahead even after walking through its old position.
++    this.focus.copy(p).addScaledVector(forward,Math.max(25*this.cm,distance-longitudinal));
++    if(p.y<=this.minimum+1e-6 && step>0 && this.elevation<Math.PI/2-.001) {
++      this.elevation=Math.max(0,this.elevation-Math.min(.12,Math.abs(amount)*.035));
++      const d=p.distanceTo(this.focus);
++      this.focus.set(p.x-Math.sin(this.yaw)*Math.cos(this.elevation)*d,
++        p.y-Math.sin(this.elevation)*d,p.z-Math.cos(this.yaw)*Math.cos(this.elevation)*d);
++    }
++    this.minimum=Math.min(this.cm*120,Math.max(this.minimum,p.y));
++  }
++
++  fit(bounds: ViewRect,wallHeight:number,preserveAngle=false,aspect=this.aspect): void {
++    if(!preserveAngle)this.elevation=Math.max(40*Math.PI/180,this.elevation);
++    // At a horizontal viewing angle the focus must be at eye height. Keep
++    // the current yaw/elevation, including exactly overhead and level views.
++    const focusHeight=preserveAngle?Math.max(wallHeight*.5,this.minimum):wallHeight*.5;
++    this.focus.set(bounds.x+bounds.w/2,focusHeight,bounds.y+bounds.h/2);
++    // Fit centres the content while keeping the current focal length.
++    this.lens=[...this.lens];this.lens[8]=this.lens[9]=0;
++    const corners=[bounds.x,bounds.x+bounds.w].flatMap(x=>[bounds.y,bounds.y+bounds.h]
++      .flatMap(z=>[0,wallHeight].map(y=>new Vector3(x,y,z))));
++    const place=(distance:number)=>{
++      this.camera.position.set(this.focus.x+Math.sin(this.yaw)*Math.cos(this.elevation)*distance,
++        this.focus.y+Math.sin(this.elevation)*distance,this.focus.z+Math.cos(this.yaw)*Math.cos(this.elevation)*distance);
++      this.update(aspect);
++      return corners.every(p=>{const v=p.clone().project(this.camera);return v.z>=-1&&v.z<=1&&Math.abs(v.x)<=.88&&Math.abs(v.y)<=.88;});
++    };
++    let low=Math.max(this.cm,(this.minimum-this.focus.y)/Math.max(1e-8,Math.sin(this.elevation)));
++    let high=Math.max(low*2,Math.hypot(bounds.w,bounds.h));
++    for(let i=0;i<20&&!place(high);i++)high*=2;
++    for(let i=0;i<32;i++){const middle=(low+high)/2;if(place(middle))high=middle;else low=middle;}
++    place(high);
++  }
++
++  update(aspect:number,clipBounds?:Box3): PerspectiveCamera {
++    const camera=this.camera;
++    if(clipBounds)this.clipBounds=clipBounds;
++    // Explicit up vector remains stable at the pole, including its azimuth.
++    camera.up.set(-Math.sin(this.yaw)*Math.sin(this.elevation),Math.cos(this.elevation),-Math.cos(this.yaw)*Math.sin(this.elevation));
++    camera.lookAt(this.focus);camera.updateMatrixWorld(true);
++    const distance=camera.position.distanceTo(this.focus);
++    const clip=this.clipBounds&&freeCameraClipRange(camera,this.clipBounds,this.cm);
++    const near=clip?.near??this.cm;
++    const far=clip?.far??Math.max(near*100,distance*4+Math.hypot(this.bounds.w,this.bounds.h)*4);
++    camera.near=near;camera.far=far;
++    const m=this.lens,e0=m[0]*this.aspect/aspect,e5=m[5];
++    const left=near*(m[8]-1)/e0,right=near*(m[8]+1)/e0;
++    const bottom=near*(m[9]-1)/e5,top=near*(m[9]+1)/e5;
++    camera.projectionMatrix.makePerspective(left,right,top,bottom,near,far,WebGLCoordinateSystem);
++    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
++    return camera;
++  }
++}
+diff --git a/src/plan-3d-inertia.ts b/src/plan-3d-inertia.ts
+new file mode 100644
+--- /dev/null
++++ b/src/plan-3d-inertia.ts
+@@ -0,0 +1,25 @@
++export interface OrbitSample { x:number; y:number; at:number }
++export interface OrbitVelocity { x:number; y:number }
++
++/** Positions are viewport-normalized angles; timestamps come from input, not
++ * render completion. A held pointer or a slow adjustment does not launch. */
++export function orbitReleaseVelocity(samples:readonly OrbitSample[],at:number):OrbitVelocity|undefined {
++  const last=samples[samples.length-1];
++  if(!last||at-last.at>120||at<last.at)return;
++  const recent=samples.filter(sample=>last.at-sample.at<=120);
++  const first=recent.length>=2?recent[0]:samples[samples.length-2];
++  if(!first||last.at-first.at>250)return;
++  const elapsed=Math.max(16,at-first.at)/1000;
++  const x=(last.x-first.x)/elapsed,y=(last.y-first.y)/elapsed;
++  const speed=Math.hypot(x,y);
++  if(!Number.isFinite(speed)||speed<.45)return;
++  const limit=Math.min(1,6/speed);
++  return {x:x*limit,y:y*limit};
++}
++
++/** Exact exponential displacement is independent of the display frame rate. */
++export function orbitCoastStep(velocity:OrbitVelocity,seconds:number) {
++  const decay=Math.exp(-Math.max(0,seconds)/.5),distance=.5*(1-decay);
++  return {x:velocity.x*distance,y:velocity.y*distance,
++    velocity:{x:velocity.x*decay,y:velocity.y*decay}};
++}
+diff --git a/src/plan-3d-label-plane.ts b/src/plan-3d-label-plane.ts
+new file mode 100644
+--- /dev/null
++++ b/src/plan-3d-label-plane.ts
+@@ -0,0 +1,17 @@
++import { Matrix4, Vector4, type Camera } from 'three';
++
++/** Project a horizontal, world-sized label into its matching DOM hit plane.
++ * Local CSS x/y follow the unrotated 2D plan axes; the label never billboards. */
++export function plan3dLabelPlane(camera: Camera, anchor: readonly [number, number, number],
++  unit: number, width: number, height: number): number[] {
++  const matrix = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
++  const origin = new Vector4(...anchor, 1).applyMatrix4(matrix);
++  const x = new Vector4(1 / unit, 0, 0, 0).applyMatrix4(matrix);
++  const y = new Vector4(0, 0, 1 / unit, 0).applyMatrix4(matrix);
++  const w = Math.abs(origin.w) > 1e-8 ? origin.w : 1e-8;
++  return [
++    (x.x - origin.x / w * x.w) * width / (2 * w), -(x.y - origin.y / w * x.w) * height / (2 * w), 0, x.w / w,
++    (y.x - origin.x / w * y.w) * width / (2 * w), -(y.y - origin.y / w * y.w) * height / (2 * w), 0, y.w / w,
++    0, 0, 1, 0, 0, 0, 0, 1,
++  ];
++}

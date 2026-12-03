@@ -108,7 +108,9 @@ export function patchPropertiesTarget(
   if (target.kind === 'stair') {
     const stair = target.value;
     let patch = stair;
-    if (field === 'stair_height' && (stair.kind === 'spiral' || stair.direction === 'forward')) {
+    if(field==='stair_undercut' && stair.kind==='straight' && (value==='open'||value==='solid')) {
+      patch={...stair,undercut:value==='open'||undefined};
+    } else if (field === 'stair_height' && (stair.kind === 'spiral' || stair.direction === 'forward')) {
       if (value !== undefined && !sceneHeightContains(value, [1, 10000])) return false;
       patch = { ...stair };
       if (value === undefined) delete patch.height_cm;

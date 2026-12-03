@@ -332,6 +332,7 @@ export class Plan3dWorld {
   private floorInkScope?: string;
   private floorInkTexture?: Texture;
   private floorInkLoading = false;
+  floorInkDiagnostic: Record<string, unknown> = {};
   private floorInkWork?: { controller: AbortController; ready: Promise<boolean> };
   private floorDetailSource?: { svg: Blob; bounds: ViewRect; density: number };
   private floorDetail?: { area: FloorDetail; texture: Texture };
@@ -600,7 +601,11 @@ export class Plan3dWorld {
       if (paint.opacity >= 1) meshes.push(this.mesh(planFaceMesh(faces), [paint]));
       else for (const face of faces) meshes.push(this.mesh(planFaceMesh([face]), [paint]));
     };
-    append(walls.map(wall => horizontal(wall, height)), top);
+    // The highest masonry band already includes every lintel at the cut.
+    // Triangulate it once: separate host/lintel caps expose their internal
+    // antialiased boundary when seen from above, especially with translucency.
+    const cap = shell.bands[shell.bands.length - 1];
+    append((cap?.polygons ?? walls).map(wall => horizontal(wall, height)), top);
     append(plan3dCladWallSides(shell.bands, surfaces).map(face => [face]), side);
     return meshes;
   }
@@ -984,6 +989,7 @@ export class Plan3dWorld {
         return;
       }
       const tile = plan3dFloorDetail(camera, source.bounds, pixels, source.density);
+      this.floorInkDiagnostic.detail = tile;
       if (!tile) {
         if (this.floorDetail) {
           this.floorDetail.texture.dispose();
@@ -1010,6 +1016,7 @@ export class Plan3dWorld {
           if (signal.aborted || this.floorDetailSource !== source) return;
           const texture = new Texture(image);
           texture.colorSpace = SRGBColorSpace;
+          texture.anisotropy = 8;
           texture.needsUpdate = true;
           this.floorDetail?.texture.dispose();
           this.floorDetail = { area: tile, texture };
@@ -1038,17 +1045,30 @@ export class Plan3dWorld {
     }
     this.floorInkScope = input?.scope;
     if (!input) return;
+    this.floorInkDiagnostic = { state: 'capture', bounds: input.bounds };
     const controller = new AbortController(), { signal } = controller;
     this.floorInkLoading = true;
     const ready = input.capture(signal).then(async blob => {
-      if (!blob || signal.aborted) return false;
+      if (!blob || signal.aborted) {
+        if(!signal.aborted)this.floorInkDiagnostic.state='empty';
+        return false;
+      }
+      this.floorInkDiagnostic.state='decode';
+      this.floorInkDiagnostic.bytes=blob.size;
       const image = this.document.createElement('img'), url = URL.createObjectURL(blob);
       try {
         image.src = url;
         await image.decode();
         if (signal.aborted) return false;
+        const probe=this.document.createElement('canvas');probe.width=probe.height=128;
+        const probeContext=probe.getContext('2d',{willReadFrequently:true})!;
+        probeContext.drawImage(image,0,0,128,128);
+        const rgba=probeContext.getImageData(0,0,128,128).data;
+        let painted=0;for(let i=3;i<rgba.length;i+=4)if(rgba[i])painted++;
+        this.floorInkDiagnostic={...this.floorInkDiagnostic,state:'ready',size:[image.naturalWidth,image.naturalHeight],painted};
         const texture = new Texture(image);
         texture.colorSpace = SRGBColorSpace;
+        texture.anisotropy = 8;
         texture.needsUpdate = true;
         this.floorInkTexture?.dispose();
         this.floorInkTexture = texture;
@@ -1059,7 +1079,10 @@ export class Plan3dWorld {
         this.renderFloorInk(input.bounds);
         return true;
       } finally { URL.revokeObjectURL(url); }
-    }).catch(() => false).finally(() => {
+    }).catch(error => {
+      if(!signal.aborted)this.floorInkDiagnostic={...this.floorInkDiagnostic,state:'failed',error:String(error)};
+      return false;
+    }).finally(() => {
       if (!signal.aborted) {
         this.floorInkLoading = false;
         this.changed?.();
@@ -1134,7 +1157,8 @@ export class Plan3dWorld {
         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
       const shell = plan3dWallShell(walls, physical.openings.filter(opening => authoredMasonry.has(opening.id)), wallHeight);
       const surfaces = physical.openingSurfaces.filter(surface =>
-        !(shell.joined && (surface.kind === 'window-apron-side' || surface.kind === 'opening-lintel-side'))
+        !(shell.joined && (surface.kind === 'window-apron-side' || surface.kind === 'opening-lintel-side'
+          || surface.material === 'wall-top' && surface.points?.every(({ z }) => Math.abs(z-wallHeight)<1e-8)))
         && (!display.hideOpenings || surface.material === 'wall-top'
           || surface.material === 'wall-side' || surface.material === 'reveal'));
       const meshes = [

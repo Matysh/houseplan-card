@@ -8455,10 +8455,12 @@ public _markerToggleEntityFields(
   }
 
 public _markerHeightLimit(draft: MarkerHeightDraft & { devId?: string }): number {
-    const id = draft.devId;
-    return markerHeightLimitCm(id
-      ? (this.host._model?.some(space => ledStripsByMarker(space).has(id)) ?? false)
-      : !!this.host._ledEditor?.pendingBind);
+    const device = draft.devId ? this.host._devices.find(item => item.id === draft.devId) : undefined;
+    const space = device ? this.host._serverCfg?.spaces.find(item => item.id === device.space) : undefined;
+    const strip = draft.devId
+      ? (this.host._model?.some(item => ledStripsByMarker(item).has(draft.devId!)) ?? false)
+      : !!this.host._ledEditor?.pendingBind;
+    return markerHeightLimitCm(strip, space ?? this.host._curSpaceCfg);
   }
 
 public async _saveMarker(): Promise<void> {
