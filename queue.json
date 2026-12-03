@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32421,
+  "revision": 32422,
   "nextTicket": 841,
   "nextFence": 841,
   "tasks": {
@@ -6787,151 +6787,25 @@
     "1656": {
       "issue": 1656,
       "branch": "issue/1656-release-return-70950b0ec2c4",
-      "layer": "product",
       "track": "show",
-      "ownerAssigned": false,
-      "syncMode": "merge",
-      "mergeSourceSha": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
-      "releaseTag": "v2.0.1",
-      "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-      "ownerDecision": null,
-      "ticket": 840,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796285602097,
-      "reviewEntry": 1,
-      "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82",
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/manifest.json",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/RELEASE-NOTES.md",
-        "docs/changelog_user_stable_en.md",
-        "docs/changelog_user_stable_ru.md",
-        "docs/release-ledger/cycle.json",
-        "package-lock.json",
-        "package.json",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts"
-      ],
-      "s6": {
-        "id": "20261203T081344888-1df7a3ef",
-        "name": "Тесты для задачи #1656 (перед ревью)",
-        "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261203T081344888-1df7a3ef/report.json",
-        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-        "status": "passed",
-        "finishedAt": "2026-12-03T08:23:34.081Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "layer": "product",
+      "status": "S8-merged",
+      "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
+      "mergedSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
+      "mergedAt": 1796286407311,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1656:1:c2e7e622402e2a098b8d1fa8238ac6219f586c82:b5b9ed0eeca9be275dac6101eabe457823d840cc",
-      "reviewMaterial": {
-        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-        "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-        "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1656:1:c2e7e622402e2a098b8d1fa8238ac6219f586c82:b5b9ed0eeca9be275dac6101eabe457823d840cc",
-        "eventId": "github:47066121419:1:tick:0:review-retry",
-        "at": 1796286254914,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1656,
-        "requestId": "review:1656:1:c2e7e622402e2a098b8d1fa8238ac6219f586c82:b5b9ed0eeca9be275dac6101eabe457823d840cc",
-        "kind": "code",
-        "base": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-        "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1656,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1656",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Служебный возврат опубликованного v2.0.1 в `dev` выполнен корректно. Тег возвращён merge-коммитом `ab9660e` без изменения содержимого. Затем отдельный коммит `df4732b` открывает следующий цикл stable по правилу `PROCESS.md:140`. Версии во всех источниках согласованы, тексты changelog и release notes совпадают с опубликованным тегом. S6 пройден, receipt `20261203T081344888-1df7a3ef` выдан для `df4732b`. Блокеров нет.",
-          "understanding": "Задача #1656 возвращает выпущенный stable `70950b0` (v2.0.1) в `dev`, сохраняя опубликованную историю. До изменения в `dev` (`b5b9ed0`) были версия `2.0.1-beta.4`, раздел «Unreleased» с записями #1654/#1655 и цикл v2.0.0→v2.0.1 (milestone 20).\n\nПосле изменения история состоит из двух коммитов. Первый, `ab9660e`, — merge `b5b9ed0` и `70950b0`. Он переносит в `dev` версию 2.0.1 (`package.json`, `package-lock.json`, `manifest.json`, `const.py`, `CARD_VERSION` в `houseplan-card.ts` и `houseplan-editor-runtime.ts`), раздел v2.0.1 в `CHANGELOG.md` и `CHANGELOG.ru.md`, а также stable notes в `RELEASE-NOTES.md` и `changelog_user_stable_*`. Второй, `df4732b`, обновляет `docs/release-ledger/cycle.json`: база — v2.0.1, цель — v2.1.0, milestone 21.\n\nВ `dev` до возврата и на ветке релиза есть коммиты для #1654/#1655 с одинаковыми сообщениями и разными SHA. Поэтому diff base→head сводится к релизной подготовке (`a428684`, `6d55339`) и обновлению цикла. Разобрал состав коммитов, сверил файлы на теге с head, проверил `cycle.json` по правилу процесса и логике `process-next/lib/release-cycle.mjs`.",
-          "analysis": [
-            {
-              "topic": "Соответствие опубликованному тегу",
-              "assessment": "Возвращённое содержимое совпадает с тегом. Записи #1654/#1655, которые в `dev` были в «Unreleased», теперь стоят под заголовком v2.0.1. В опубликованном релизе они тоже там, так что история не переписана.",
-              "evidence": "`docs/CHANGELOG.md@70950b0` строки 5–12 совпадают с head. `docs/RELEASE-NOTES.md@70950b0` начинается с `<!-- release: v2.0.1 -->`, `<!-- stable-notes: 1 -->`, `<!-- base: v2.0.0 -->`, как в diff. `cycle.json` в merge-коммите `ab9660e` остаётся v2.0.0→v2.0.1, то есть merge сам по себе цикл не менял."
-            },
-            {
-              "topic": "Согласованность версии",
-              "assessment": "Все источники версии переведены на `2.0.1`. Строки `2.0.1-beta.4'` в коде head не осталось, расхождения версий карточки и редактора с интеграцией нет.",
-              "evidence": "Diff затрагивает `package.json`, `package-lock.json` (оба места), `manifest.json`, `const.py`, `src/houseplan-card.ts:433`, `src/houseplan-editor-runtime.ts:405`. Поиск `2.0.1-beta.4'` по head ничего не нашёл."
-            },
-            {
-              "topic": "Открытие следующего цикла stable",
-              "assessment": "Обновление следует правилу: база — опубликованный stable, цель — ближайший открытый milestone с большей версией. Новый цикл проходит структурные проверки `verifyReleaseCycle`: версия цели больше базы, название milestone совпадает с целью, номер положительный. Что milestone 21 «2.1.0» на GitHub открыт и действительно ближайший, по pinned-материалу проверить нельзя.",
-              "evidence": "`PROCESS.md:140`. `process-next/lib/release-cycle.mjs:13-46` (`planStableCycle` выбирает `upcoming[0]` либо сохраняет запланированный milestone; `verifyReleaseCycle`). `docs/release-ledger/cycle.json`: `baseStable: v2.0.1`, `targetStable: v2.1.0`, milestone 21 / `2.1.0`."
-            },
-            {
-              "topic": "Структура истории",
-              "assessment": "Обновление цикла вынесено отдельным коммитом после merge. Это хорошее решение, его стоит сохранить: «чистый» возврат тега отделён от изменения, которое по тексту задачи проходит обычное ревью.",
-              "evidence": "`git_log`: `ab9660e` «Return published v2.0.1 to dev», затем `df4732b` «Open release cycle after v2.0.1»."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку и тесты я не запускал. Использован результат S6: receipt `20261203T081344888-1df7a3ef` со статусом passed для `df4732bcc3`. Сам `report.json` по локальному пути недоступен, поэтому опирался только на этот статус.\n\nСостав milestone на GitHub (открыт ли milestone 21 и ближайший ли он) проверить не удалось. Вывод о корректности цикла сделан по правилу процесса и коду `release-cycle.mjs`.\n\nТег `70950b0` сверил с head по `CHANGELOG.md`, `RELEASE-NOTES.md` и `cycle.json`. Остальные файлы diff сверял через сам diff и историю коммитов."
-        },
-        "usage": {
-          "input_tokens": 12,
-          "cache_creation_input_tokens": 46408,
-          "cache_read_input_tokens": 148454,
-          "output_tokens": 4451,
-          "output_tokens_details": {
-            "thinking_tokens": 1083
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 46408,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 535,
-              "cache_read_input_tokens": 40784,
-              "cache_creation_input_tokens": 5624,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 5624
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nСлужебный возврат опубликованного v2.0.1 в `dev` выполнен корректно. Тег возвращён merge-коммитом `ab9660e` без изменения содержимого. Затем отдельный коммит `df4732b` открывает следующий цикл stable по правилу `PROCESS.md:140`. Версии во всех источниках согласованы, тексты changelog и release notes совпадают с опубликованным тегом. S6 пройден, receipt `20261203T081344888-1df7a3ef` выдан для `df4732b`. Блокеров нет.\n\n## Понимание решения\n\nЗадача #1656 возвращает выпущенный stable `70950b0` (v2.0.1) в `dev`, сохраняя опубликованную историю. До изменения в `dev` (`b5b9ed0`) были версия `2.0.1-beta.4`, раздел «Unreleased» с записями #1654/#1655 и цикл v2.0.0→v2.0.1 (milestone 20).\n\nПосле изменения история состоит из двух коммитов. Первый, `ab9660e`, — merge `b5b9ed0` и `70950b0`. Он переносит в `dev` версию 2.0.1 (`package.json`, `package-lock.json`, `manifest.json`, `const.py`, `CARD_VERSION` в `houseplan-card.ts` и `houseplan-editor-runtime.ts`), раздел v2.0.1 в `CHANGELOG.md` и `CHANGELOG.ru.md`, а также stable notes в `RELEASE-NOTES.md` и `changelog_user_stable_*`. Второй, `df4732b`, обновляет `docs/release-ledger/cycle.json`: база — v2.0.1, цель — v2.1.0, milestone 21.\n\nВ `dev` до возврата и на ветке релиза есть коммиты для #1654/#1655 с одинаковыми сообщениями и разными SHA. Поэтому diff base→head сводится к релизной подготовке (`a428684`, `6d55339`) и обновлению цикла. Разобрал состав коммитов, сверил файлы на теге с head, проверил `cycle.json` по правилу процесса и логике `process-next/lib/release-cycle.mjs`.\n\n## Разбор решения\n\n### Соответствие опубликованному тегу\n\nВозвращённое содержимое совпадает с тегом. Записи #1654/#1655, которые в `dev` были в «Unreleased», теперь стоят под заголовком v2.0.1. В опубликованном релизе они тоже там, так что история не переписана.\n\nОснование: `docs/CHANGELOG.md@70950b0` строки 5–12 совпадают с head. `docs/RELEASE-NOTES.md@70950b0` начинается с `<!-- release: v2.0.1 -->`, `<!-- stable-notes: 1 -->`, `<!-- base: v2.0.0 -->`, как в diff. `cycle.json` в merge-коммите `ab9660e` остаётся v2.0.0→v2.0.1, то есть merge сам по себе цикл не менял.\n\n### Согласованность версии\n\nВсе источники версии переведены на `2.0.1`. Строки `2.0.1-beta.4'` в коде head не осталось, расхождения версий карточки и редактора с интеграцией нет.\n\nОснование: Diff затрагивает `package.json`, `package-lock.json` (оба места), `manifest.json`, `const.py`, `src/houseplan-card.ts:433`, `src/houseplan-editor-runtime.ts:405`. Поиск `2.0.1-beta.4'` по head ничего не нашёл.\n\n### Открытие следующего цикла stable\n\nОбновление следует правилу: база — опубликованный stable, цель — ближайший открытый milestone с большей версией. Новый цикл проходит структурные проверки `verifyReleaseCycle`: версия цели больше базы, название milestone совпадает с целью, номер положительный. Что milestone 21 «2.1.0» на GitHub открыт и действительно ближайший, по pinned-материалу проверить нельзя.\n\nОснование: `PROCESS.md:140`. `process-next/lib/release-cycle.mjs:13-46` (`planStableCycle` выбирает `upcoming[0]` либо сохраняет запланированный milestone; `verifyReleaseCycle`). `docs/release-ledger/cycle.json`: `baseStable: v2.0.1`, `targetStable: v2.1.0`, milestone 21 / `2.1.0`.\n\n### Структура истории\n\nОбновление цикла вынесено отдельным коммитом после merge. Это хорошее решение, его стоит сохранить: «чистый» возврат тега отделён от изменения, которое по тексту задачи проходит обычное ревью.\n\nОснование: `git_log`: `ab9660e` «Return published v2.0.1 to dev», затем `df4732b` «Open release cycle after v2.0.1».\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты я не запускал. Использован результат S6: receipt `20261203T081344888-1df7a3ef` со статусом passed для `df4732bcc3`. Сам `report.json` по локальному пути недоступен, поэтому опирался только на этот статус.\n\nСостав milestone на GitHub (открыт ли milestone 21 и ближайший ли он) проверить не удалось. Вывод о корректности цикла сделан по правилу процесса и коду `release-cycle.mjs`.\n\nТег `70950b0` сверил с head по `CHANGELOG.md`, `RELEASE-NOTES.md` и `cycle.json`. Остальные файлы diff сверял через сам diff и историю коммитов.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: b5b9ed0eeca9be275dac6101eabe457823d840cc → df4732bcc3d4df0cad4a528ee97b8187116f0062\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-03T08:26:27.960Z",
-        "artifactId": 15699178349,
-        "runId": 47066174196,
-        "runAttempt": 1,
-        "completedAt": "2026-12-03T08:24:11Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47066174196",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc"
+      "releaseTag": "v2.0.1",
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7755,19 +7629,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1656,
-    "worker": "finish",
-    "token": "840:release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:1:admit",
-    "fence": 840,
-    "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-    "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796285608118,
-    "expiresAt": 1796290001178,
-    "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82",
-    "reviewRequest": "review:1656:1:c2e7e622402e2a098b8d1fa8238ac6219f586c82:b5b9ed0eeca9be275dac6101eabe457823d840cc"
-  },
+  "active": null,
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
       "digest": "9525ec8b9d9fa1b343675219ddb65930c1ad72a30b0767bc2bf8c087a046b1f8",
@@ -7905,82 +7767,6 @@
       "digest": "f24caf7f6985b93e0bdab9f1b6da9dfd1fdb88b4e617a57b81e05418c659987b",
       "issue": 1650
     },
-    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:2:synchronized": {
-      "digest": "4407b366ddc6a84765753e47b1c44f887b277a8b0d806d7aa38fced082e4895a",
-      "issue": 1656
-    },
-    "finish:34eb85bc-548e-4764-ad87-f7133f09fed0": {
-      "digest": "c315c2cc39c32591a35e4d60d81621a2509d25de2f3a29b638295ebc98b3a773",
-      "issue": 1656
-    },
-    "finish:bd2b6b29-c789-48f4-b7a3-0b6f665ea44f": {
-      "digest": "fbc66d20e14732ed3ccae31e17d58b8948e435a648d8f62abafdbad2c2158e62",
-      "issue": 1656
-    },
-    "finish:ea34a736-f959-4fa8-a8dc-712984598b15": {
-      "digest": "be4cd6bf466e497c90e225763bf903ebd92412801b7efe97377e72f77591b788",
-      "issue": 1656
-    },
-    "finish:cfcc0fc9-b181-406f-8f20-0d6e41cac730": {
-      "digest": "c71e45e8db54adf9eede04bc8d9044bb97a900c13bcec003811d39c5c44b7f1e",
-      "issue": 1656
-    },
-    "finish:399211bf-400a-408f-b625-aabe33c83ec2": {
-      "digest": "2b1d42d4f7f2a31853a6290883d0e6f055e111a2a0c04fb4fea42cde4dc77f94",
-      "issue": 1656
-    },
-    "finish:55e8358b-4b61-4ea5-b1f1-ac0e20e59618": {
-      "digest": "a6b2466123262dccc70fcb85b56bed7ac2fe03a4b6814b32dcd0c6d18285d3bf",
-      "issue": 1656
-    },
-    "finish:c3e38fdc-dbde-4d09-a9e2-822840424b3f": {
-      "digest": "f49f491c268a4fe489892b8c778dc8eb41bdc5f8035742728ad1aa0f54875122",
-      "issue": 1656
-    },
-    "finish:423ee8f3-475e-4794-8274-af3026abccb0": {
-      "digest": "e2b242236c83f07f5fb1cac05f4d7c71ee5c398720959cc7cf58049dc6782ba3",
-      "issue": 1656
-    },
-    "finish:b8de6ca6-8610-4532-8164-3a7c1e344379": {
-      "digest": "f9cf71063ea2b3e4b99089179013c4ef2fd603e4095824a59d51beacd293d65b",
-      "issue": 1656
-    },
-    "finish:c68a47f5-9d98-4ce0-acea-92743c0fda39": {
-      "digest": "37d4eed5f83815b80837ac44ee37ca4503dbc60647de24d31113dbc17e17ee04",
-      "issue": 1656
-    },
-    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:3:s6-label": {
-      "digest": "d57a4052c516e897bd34fdf1b9132221788ef4655387b385860ddb61ba64f649",
-      "issue": 1656
-    },
-    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:4:review-requested": {
-      "digest": "ec20083de913fdeaf4da23a3b7e3cf68881ace9229e1dc0b708172d707998f20",
-      "issue": 1656
-    },
-    "github:47066121419:1:tick:0:review-retry": {
-      "digest": "cdb6470d3c29bd5d05b926762cebe8597bd7d760ded8c9c6515edfa047e936b0",
-      "issue": 1656
-    },
-    "github:47066121419:1:completions:message:9f311b2e762d852d17e4b5bfd06fa31939ec4ad2d4a92d86f67f1dd355d12024": {
-      "digest": "28b36af5d601aacf0f0da12afbbef4b78742093cbcc25ca4756232587da58c38",
-      "issue": 1656
-    },
-    "github:47066121419:1:completions:message:171f035d7da8b8ce81f933d0df0e62b2a6b8263d562449c57ad5ca6fd3900142": {
-      "digest": "5061b675bb2ec6f6aad8ba9ff8630ae3e0549ad8e95a130c98ca84ae98bf1d55",
-      "issue": 1656
-    },
-    "github:47066121419:1:completions:message:efee215a9dd8d40a54500b4ec0528e9f1433692124cbcd3ee8e800ca93a402b2": {
-      "digest": "b03a7207614692efd6178cd224cf224a5c913c698ccc76bdb8c98180a0d97e59",
-      "issue": 1656
-    },
-    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:6:review-presentation": {
-      "digest": "82ddcf7225740d7bf8f512e6b395b81ef2f13c898cf6552b989a9ad75fa5c805",
-      "issue": 1656
-    },
-    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:6:review-complete": {
-      "digest": "da7e9aab5a7b6395cacd04bf6e6260d9d855562ca8e8879293eb88b56dc55ce1",
-      "issue": 1656
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8090,65 +7876,6 @@
           "at": 1796235732723,
           "eventId": "github:46938598178:1:spec:1650:spec-attention:spec-attention:1650"
         },
-        "delivered": true
-      }
-    },
-    "release-return:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad": {
-      "digest": "23b49f438a8e7c749117789da098e66bfc4e6ecc5fe73eabc1a2e83915f2c3e0",
-      "issue": 1656,
-      "message": {
-        "kind": "queued",
-        "issue": 1656,
-        "at": 1796285602097,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-        "delivered": true
-      }
-    },
-    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:1:admit": {
-      "digest": "5d9e11e0aede28f8f27c02f00bc904f2732d12750f4ba7d31f928f46acc254e5",
-      "issue": 1656,
-      "message": {
-        "kind": "admitted",
-        "issue": 1656,
-        "at": 1796285608118,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:3:s6-complete": {
-      "digest": "07addde18eed4d75fb0439c31d04d3fee54df3b8610e94b3ea80ff36bebabd8e",
-      "issue": 1656,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1656,
-        "at": 1796286218995,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-        "phase": "review",
-        "evidence": {
-          "id": "20261203T081344888-1df7a3ef",
-          "name": "Тесты для задачи #1656 (перед ревью)",
-          "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261203T081344888-1df7a3ef/report.json",
-          "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-          "status": "passed",
-          "finishedAt": "2026-12-03T08:23:34.081Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
