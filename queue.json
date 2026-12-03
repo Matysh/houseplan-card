@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32758,
+  "revision": 32759,
   "nextTicket": 850,
   "nextFence": 850,
   "tasks": {
@@ -6796,7 +6796,7 @@
       "notice": {
         "key": "1:s6-budget-expansion",
         "reason": "s6-budget-expansion",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S6-in-progress",
         "at": 1796322381532,
         "entry": 1,
@@ -7779,6 +7779,10 @@
     "finish:b12aa811-d796-48a9-9bba-0b7b0a45594a:finish:4:review-requested": {
       "digest": "0523f814e28db8d65216c71c2566b7b594d70259b98aef79e5d4ce6872f00506",
       "issue": 1662
+    },
+    "github:47175953613:1:completions:notice:89329589280e9cf577c316a4eef2116978b8d13eceff333fd1b4b4f680f8268b": {
+      "digest": "bb8573f62be0e4ab2985b7c705a7b802a2b35a6258db3ec36f7ed4a7ceba630e",
+      "issue": 1659
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
