@@ -54,7 +54,7 @@ def test_plan_only_projects_physical_dimensions_but_not_device_binding():
     assert _project_plan_only_space(SPACE_SCHEMA(projected)) == projected
 
 
-@pytest.mark.parametrize("writer", [None, False, True, "1", 3])
+@pytest.mark.parametrize("writer", [None, False, True, "1", 99])
 def test_previous_writer_keeps_known_dimensions_by_record_id(writer):
     original = _config()
     doc = deepcopy(original)
@@ -96,7 +96,7 @@ def test_current_writer_can_restore_defaults_and_does_not_revive_deleted_height(
     assert not checked["decor"][0].keys() & {"height_cm", "elevation_cm"}
 
 
-@pytest.mark.parametrize("writer", [1, 2])
+@pytest.mark.parametrize("writer", [1, 2, 3])
 def test_opening_defaults_reset_requires_a_writer_that_knows_them(writer):
     original = _config()
     doc = deepcopy(original)
@@ -128,9 +128,29 @@ def test_opening_dimensions_follow_result_type_even_when_old_client_preserves_ex
     if kind != "window":
         opening["sill_height_cm"] = "inapplicable"
     if kind in {"gate", "passage"}:
-        opening["height_cm"] = "inapplicable"
+        opening.pop("height_cm")
     checked = _ordinary(doc, original)["spaces"][0]["openings"][0]
     assert checked.keys() & {"height_cm", "sill_height_cm"} == keys
+
+
+@pytest.mark.parametrize("kind", ["gate", "passage"])
+def test_fixed_opening_height_saves_exports_and_resets_independently_of_the_wall_cut(kind):
+    original = _config()
+    opening = original["spaces"][0]["openings"][0]
+    opening.update(type=kind, height_cm=160)
+    checked = SPACE_SCHEMA(original["spaces"][0])
+    assert checked["openings"][0]["height_cm"] == 160
+    assert "sill_height_cm" not in checked["openings"][0]
+    assert _project_plan_only_space(checked)["openings"][0]["height_cm"] == 160
+
+    doc = deepcopy(original)
+    doc["spaces"][0]["settings"]["wall_section_height_cm"] = 220
+    del doc["spaces"][0]["openings"][0]["height_cm"]
+    for writer in (None, 1, 2, 99):
+        older_result = _ordinary(deepcopy(doc), original, writer)["spaces"][0]
+        assert older_result["settings"]["wall_section_height_cm"] == 220
+        assert older_result["openings"][0]["height_cm"] == 160
+    assert "height_cm" not in _ordinary(doc, original, 3)["spaces"][0]["openings"][0]
 
 
 @pytest.mark.parametrize("bad_value", [True, "140", None, float("nan"), float("inf"), 10**1000, -1, 10001],

@@ -54,7 +54,7 @@ type MaskBounds = readonly [number, number, number, number];
 type DoorHead = { data: readonly number[]; bounds: MaskBounds };
 function doorHeads(openings: readonly IsoOpeningBasis[]): DoorHead[] {
   return openings.flatMap(basis => {
-    if (basis.type !== 'door' && basis.type !== 'passage') return [];
+    if (basis.type === 'window') return [];
     const body = isoOpeningMasonry(basis);
     if (!body || body.top <= body.bottom) return [];
     const { center, tangent, start, end } = basis.axis;

@@ -217,7 +217,7 @@ test('window and gate retain two leaves with reviewed height and turn policies',
   assert.equal(windowBasis.leaves.every((leaf) => leaf.bottom === 53.2 * .6
     && leaf.top === ISO_WALL_HEIGHT && Math.abs(leaf.turnDeg) === 65), true);
   assert.deepEqual(gateBasis.leaves.map((leaf) => Math.abs(leaf.turnDeg)), [10, 10]);
-  assert.equal(gateBasis.leaves.every((leaf) => leaf.top === ISO_WALL_HEIGHT * .88), true);
+  assert.equal(gateBasis.leaves.every((leaf) => leaf.top === ISO_WALL_HEIGHT), true);
   assert.equal(projectIsoOpening(gateBasis, 1).length, 2);
 });
 
@@ -242,26 +242,37 @@ test('paired window leaves open toward their resolved exterior face in every ori
   }
 });
 
-test('#1629 section cuts preserve legacy swing and slide gate height and open masonry', () => {
+test('passages and swing or slide gates follow the cut unless the opening height is fixed', () => {
   const unitsPerCm = GRID_PITCH / 5;
-  const legacyGateHeight = 123.2;
   const motion = direction => ({ version: 1, mechanism: 'slide', slide_direction: direction });
-  for (const opening_features of [undefined, motion('start'), motion('end')]) {
-    const input = opening({ type: 'gate', topShift: 20 * unitsPerCm, opening_features });
-    for (const heightCm of [95, 140, 220]) {
-      const wallHeight = heightCm * unitsPerCm;
-      const basis = buildIsoOpeningBasis(input, wallHeight, undefined, ISO_WALL_HEIGHT);
-      assert.equal(isoOpeningMasonry(basis), null);
-      const structure = projectIsoOpeningStructure(basis, ISO_CAMERA, true);
-      assert.deepEqual(structure.map(surface => surface.kind), ['jamb-reveal', 'jamb-reveal']);
-      for (const reveal of structure) assert.equal(Math.max(...reveal.points.map(point => point.z)), wallHeight);
-      const [closed, open] = [0, 1].map(amount => projectIsoOpening(basis, amount, ISO_CAMERA, true));
-      assert.equal(closed.length, opening_features ? 1 : 2);
-      assert.notDeepEqual(open.map(panel => panel.d), closed.map(panel => panel.d));
-      for (const panel of [...closed, ...open]) {
-        const renderedTop = Math.max(...panel.surfaces.flatMap(surface => surface.points.map(point => point.z)));
-        assert.ok(Math.abs(renderedTop / unitsPerCm - Math.min(heightCm, legacyGateHeight)) < 1e-9,
-          'the displayed gate leaf retains its legacy natural height below the cut');
+  for (const [type, opening_features] of [['passage'], ['gate'], ['gate', motion('start')], ['gate', motion('end')]]) {
+    for (const height_cm of [undefined, 140]) {
+      const input = opening({ type, height_cm, topShift: 20 * unitsPerCm, opening_features });
+      for (const cut of [95, 140, 220]) {
+        const wallHeight = cut * unitsPerCm;
+        const basis = buildIsoOpeningBasis(input, wallHeight, undefined, ISO_WALL_HEIGHT);
+        const apertureTop = Math.min(height_cm ?? cut, cut) * unitsPerCm;
+        assert.equal(basis.apertureTop, apertureTop);
+        assert.equal(basis.actualTop, (height_cm ?? cut) * unitsPerCm);
+        const masonry = isoOpeningMasonry(basis);
+        if (height_cm !== undefined && height_cm < cut) {
+          assert.equal(masonry.bottom, apertureTop);
+          assert.equal(masonry.top, wallHeight);
+        } else {
+          assert.equal(masonry, null);
+        }
+        const structure = projectIsoOpeningStructure(basis, ISO_CAMERA, true);
+        assert.equal(structure.some(surface => surface.kind === 'opening-lintel-underside'), !!masonry);
+        const jambs = structure.filter(surface => surface.kind === 'jamb-reveal');
+        assert.equal(jambs.length, 2);
+        for (const jamb of jambs) assert.equal(Math.max(...jamb.points.map(point => point.z)), apertureTop);
+        const [closed, open] = [0, 1].map(amount => projectIsoOpening(basis, amount, ISO_CAMERA, true));
+        assert.equal(closed.length, type === 'passage' ? 0 : opening_features ? 1 : 2);
+        if (type !== 'passage') assert.notDeepEqual(open.map(panel => panel.d), closed.map(panel => panel.d));
+        for (const panel of [...closed, ...open]) {
+          const renderedTop = Math.max(...panel.surfaces.flatMap(surface => surface.points.map(point => point.z)));
+          assert.equal(renderedTop, apertureTop);
+        }
       }
     }
   }

@@ -3612,6 +3612,7 @@ export class HouseplanCard extends LitElement {
   private _haOpeningFeaturesApi: number | null = null;
   private _haSceneHeightsApi: number | null = null;
   private _haOpeningHeightDefaultsApi: number | null = null;
+  private _haOpeningSpanHeightApi: number | null = null;
   private _haHouseTransferApi: number | null = null;
   private _haFurnitureWorkstationApi: number | null = null;
   private _haVacuumDockRestartApi: number | null = null;
@@ -10988,7 +10989,7 @@ export class HouseplanCard extends LitElement {
         type: 'houseplan/config/set', config: canonicalCandidate, expected_rev: expectedRev,
         ...(this._haOpeningFeaturesApi === 1 ? { opening_features_api: 1 } : {}),
         ...(this._haSceneHeightsApi === 1
-          ? { scene_heights_api: this._haOpeningHeightDefaultsApi === 1 ? 2 : 1 } : {}),
+          ? { scene_heights_api: this._haOpeningSpanHeightApi === 1 ? 3 : this._haOpeningHeightDefaultsApi === 1 ? 2 : 1 } : {}),
         ...(this._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
         ...(this._haFurnitureWorkstationApi ? { furniture_workstation_api: this._haFurnitureWorkstationApi } : {}),
         ...(graph_change ? {graph_change} : {}),

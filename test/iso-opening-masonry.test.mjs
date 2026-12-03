@@ -38,8 +38,9 @@ test('windows at the wall cut have no rounding-induced lintel, while lower windo
 
 test('a taller section preserves opening dimensions, plan anchors, poses and profile thickness', () => {
   const cases = [
-    {type:'door'}, {type:'window'}, {type:'gate'}, {type:'passage'},
-    {type:'gate', opening_features:{version:1, mechanism:'slide', slide_direction:'end'}},
+    {type:'door'}, {type:'window'},
+    {type:'gate', height_cm:120}, {type:'passage', height_cm:120},
+    {type:'gate', height_cm:120, opening_features:{version:1, mechanism:'slide', slide_direction:'end'}},
     {type:'window', opening_features:{version:1, side:'positive', leaves:[{hinge:'top'}, {hinge:'end'}]}},
   ];
   for (const features of cases) {
@@ -58,8 +59,8 @@ test('a taller section preserves opening dimensions, plan anchors, poses and pro
       assert.ok(surfaces.some(surface => surface.kind === 'opening-lintel-top'));
       assert.equal(tall.windowProfile.frameTop, current.wallHeight);
     }
-    if (input.type === 'gate') {
-      assert.ok(!surfaces.some(surface => surface.kind.startsWith('opening-lintel')));
+    if (input.type === 'gate' || input.type === 'passage') {
+      assert.ok(surfaces.some(surface => surface.kind === 'opening-lintel-underside'));
     }
   }
 });
@@ -114,7 +115,7 @@ test('#1451 opening volumes preserve canonical inputs and all leaf poses in ever
     for(const yaw of [35,125,215,305]) {
       const surfaces=projectIsoOpeningStructure(basis,camera(yaw),true);
       assert.ok(surfaces.every(s=>!/(NaN|Infinity)/.test(s.d)));
-      if(type==='gate') assert.ok(!surfaces.some(s=>s.kind.includes('lintel')));
+      if(type==='gate'||type==='passage') assert.ok(!surfaces.some(s=>s.kind.includes('lintel')));
       else {
         const volume=isoOpeningMasonry(basis);
         assert.deepEqual(volume.ring,[basis.face.selectedStart,basis.face.selectedEnd,basis.face.oppositeEnd,basis.face.oppositeStart]);
@@ -171,8 +172,9 @@ test('#1566 translucent window aprons keep outside normals and omit only the hos
 
 test('#1566 wall sides and ink have no joints behind an apron or lintel', () => {
   const rect = (x0, x1) => [[[x0, 5], [x1, 5], [x1, -5], [x0, -5], [x0, 5]]];
-  for (const type of ['door', 'window', 'passage']) {
-    const basis = buildIsoOpeningBasis(opening({type, y: 0}), 84);
+  for (const type of ['door', 'window', 'passage', 'gate']) {
+    const height_cm = type === 'passage' || type === 'gate' ? 120 : undefined;
+    const basis = buildIsoOpeningBasis(opening({type, y: 0, height_cm}), 84);
     const shell = plan3dWallShell([rect(0, 40), rect(160, 200)], [basis], 84);
     const body = isoOpeningMasonry(basis);
     const expected = type === 'window' ? [body.top, 84] : [0, body.bottom];
@@ -217,7 +219,7 @@ test('#1569 opening finish owns the shared jamb region, preserving the uncoated 
     const basis = buildIsoOpeningBasis(opening({ type, x, y, angle, face: { ox, oy, cm: 20, side: 1 } }), 84);
     const surfaces = projectIsoOpeningStructure(basis, camera(35), true);
     const shell = plan3dWallShell([rect(0, 40), rect(160, 200)], [basis], 84);
-    assert.equal(shell.joined, type !== 'gate');
+    assert.equal(shell.joined, type !== 'gate' && type !== 'passage');
     const boundary = plan3dWallSideFaces(shell.bands);
     const length = face => Math.hypot(face[1][0] - face[0][0], face[1][1] - face[0][1]);
     const area = face => length(face) * (face[2][2] - face[0][2]);

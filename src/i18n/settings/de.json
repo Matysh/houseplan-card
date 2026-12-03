@@ -78,6 +78,8 @@
   "space.wall_section_height.help": "Höhe der sichtbaren Wand über dem Boden. In 3D bleiben Teile von Öffnungen über dem Schnitt verborgen.",
   "space.wall_section_height.help.aria": "Wandhöhe",
   "space.error_wall_section_height": "Geben Sie 1 bis 600 cm (0,39 bis 236,22 Zoll) ein oder lassen Sie das Feld leer.",
+  "opening.fixed_span_height": "Öffnung endet unter der Decke",
+  "opening.fixed_span_height.help": "Legt die Höhe der Öffnung ab dem Boden in 3D fest. Der Wandschnitt begrenzt den sichtbaren Teil.",
   "opening.height_3d": "Höhe der Öffnung",
   "opening.sill_3d": "Unterkante über dem Boden",
   "opening.height_3d.help": "Gilt in 3D. Ein leeres Feld verwendet die Ausgangsgröße. Der Wandschnitt begrenzt den sichtbaren Teil.",

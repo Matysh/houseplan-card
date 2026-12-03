@@ -7,6 +7,15 @@ import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightDraftInvalid, ty
 export type OpeningVerticalField = 'height_cm' | 'sill_height_cm';
 export const openingVerticalFields = (type: OpeningCfg['type']): readonly OpeningVerticalField[] =>
   type === 'window' ? ['height_cm', 'sill_height_cm'] : type === 'door' ? ['height_cm'] : [];
+export const hasOpeningSpanHeight = (type: OpeningCfg['type']): boolean =>
+  type === 'passage' || type === 'gate';
+
+export function openingDialogVerticalFields(
+  type: OpeningCfg['type'], supportsSpanHeight: boolean,
+): readonly OpeningVerticalField[] {
+  return supportsSpanHeight && hasOpeningSpanHeight(type) ? ['height_cm'] : openingVerticalFields(type);
+}
+
 export const openingHeightBounds = (field: OpeningVerticalField) => field === 'sill_height_cm' ? OPENING_SILL_BOUNDS : OPENING_HEIGHT_BOUNDS;
 export const openingHeightDefault = spaceOpeningHeightDefault;
 
@@ -16,6 +25,7 @@ export interface OpeningDialogDraft {
   lengthCm: number;
   height_cm?: number;
   sill_height_cm?: number;
+  fixedSpanHeight?: boolean;
   heightInput?: Partial<Record<OpeningVerticalField, SceneHeightDraftInput>>;
   lengthTouched?: boolean;
   contact: string;
@@ -37,6 +47,11 @@ export interface OpeningDialogDraft {
 }
 
 export function openingHeightDraftInvalid(draft: OpeningDialogDraft, field: OpeningVerticalField, imperial: boolean): boolean {
+  if (hasOpeningSpanHeight(draft.type)) {
+    const fixed = draft.fixedSpanHeight ?? draft.height_cm !== undefined;
+    if (!fixed) return false;
+    if (draft.height_cm === undefined) return true;
+  }
   return sceneHeightDraftInvalid(draft.heightInput?.[field], imperial, openingHeightBounds(field));
 }
 

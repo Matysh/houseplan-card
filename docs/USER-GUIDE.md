@@ -894,6 +894,7 @@ lovelace:
 | Width and position | Every opening; positive host thickness and physical jamb limits still apply. |
 | Contact / inversion / manual position | Doors and gates, and individual window leaves. A valid bound sensor takes priority over manual position. |
 | Mechanism and direction | Door/gate swing or sliding panel; windows use their common side and each leaf’s hinges. No irrelevant mirror command is needed. |
+| Opening stops below the ceiling | Gates and open passages reach the wall cut in 3D by default. Enable this setting to set their height from the floor. The wall cut limits how much is visible. |
 | Shades | Per window leaf: optional source and manual setting, independent from its glass leaf. |
 | Lock | Door/gate only; an open passage has neither contact nor lock. |
 

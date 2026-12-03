@@ -60,7 +60,7 @@ try {
       if (request.type === 'houseplan/config/set') window.__heightWriteRequests.push(structuredClone(request));
       const result = await callWS(request);
       return request.type === 'houseplan/config/get'
-        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1 } : result;
+        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1 } : result;
     } };
     await window.__hpTest.setServerConfig(config);
     await window.__hpTest.switchSpace('f1');
@@ -159,10 +159,45 @@ try {
   await openingHeight.fill('');
   await save(opening, value => !('height_cm' in findOpening(value, 'shared-window')),
     'Clearing an opening dimension did not restore its default');
-  await editOpening('outer-gate');
-  assert.equal(await openingHeight.count(), 0);
-  await opening.locator('button[data-hp="dialog-cancel"]:not(.close)').click();
   results.windowHeightIndependentAndResettable = true;
+
+  const fixedHeight = opening.locator('[data-field="opening-fixed-span-height"]');
+  for (const id of ['outer-gate', 'shared-passage']) {
+    const before = findOpening(await savedSpace(), id);
+    await editOpening(id);
+    assert.equal(await openingHeight.isDisabled(), true);
+    assert.equal(await openingHeight.inputValue(), '');
+    await fixedHeight.click();
+    assert.equal(await openingHeight.isEnabled(), true);
+    assert.equal(await openingHeight.inputValue(), '225');
+    await expectInvalid(opening, openingHeight, '');
+    await openingHeight.fill('150');
+    const changed = await save(opening, value => findOpening(value, id).height_cm === 150,
+      'Opening span height did not save');
+    assert.deepEqual(findOpening(changed, id), { ...before, height_cm: 150 });
+    await editOpening(id);
+    assert.equal(await openingHeight.inputValue(), '150');
+    await fixedHeight.click();
+    assert.equal(await openingHeight.isDisabled(), true);
+    const reset = await save(opening, value => !('height_cm' in findOpening(value, id)),
+      'Turning off the fixed span did not reset the opening height');
+    assert.deepEqual(findOpening(reset, id), before);
+  }
+  for (const [type, x, y] of [['passage', .38, .8125], ['gate', .125, .5]]) {
+    const ids = new Set((await savedSpace()).openings.map(row => row.id));
+    await page.evaluate(async ({ type, x, y }) => {
+      const card = window.__card;
+      card._activateOpeningPlacement(type);
+      card._openingClick([x * 1000, y * card._spaceH]);
+      await card.updateComplete;
+    }, { type, x, y });
+    assert.equal(await openingHeight.isDisabled(), true);
+    const created = await save(opening, space => space.openings.some(row => !ids.has(row.id)),
+      'The opening with its inherited height did not save');
+    assert.equal(created.openings.find(row => !ids.has(row.id)).type, type);
+    assert.ok(!('height_cm' in created.openings.find(row => !ids.has(row.id))));
+  }
+  results.gatesAndPassagesFollowWallCutOrKeepFixedHeight = true;
 
   await page.evaluate(async () => {
     window.__card._openSpaceDialog('edit', 'f1');
@@ -260,7 +295,7 @@ try {
   results.mountedTvElevationPreservesPoseInBothEditors = true;
 
   const writes = await page.evaluate(() => window.__heightWriteRequests);
-  assert.ok(writes.length >= 5 && writes.every(request => request.scene_heights_api === 2));
+  assert.ok(writes.length >= 5 && writes.every(request => request.scene_heights_api === 3));
   results.writesDeclareSceneHeightSupport = true;
   checkAll(results);
 } finally {

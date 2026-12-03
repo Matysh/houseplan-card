@@ -5,7 +5,10 @@ import voluptuous as vol
 
 SCENE_HEIGHTS_API = 1
 OPENING_HEIGHT_DEFAULTS_API = 1
+OPENING_SPAN_HEIGHT_API = 1
 SCENE_HEIGHTS_WITH_DEFAULTS_WRITER = 2
+SCENE_HEIGHTS_WITH_SPAN_WRITER = 3
+VARIABLE_SPAN_OPENINGS = ("passage", "gate")
 SPACE_OPENING_HEIGHT_DEFAULT_FIELDS = (
     "door_height_default_cm", "window_sill_default_cm", "window_height_default_cm",
 )
@@ -29,7 +32,7 @@ def opening_height_fields(opening: dict) -> tuple[str, ...]:
     kind = opening.get("type")
     if kind == "window":
         return "height_cm", "sill_height_cm"
-    if kind == "door":
+    if kind == "door" or kind in VARIABLE_SPAN_OPENINGS:
         return ("height_cm",)
     return ()
 
@@ -63,10 +66,11 @@ def _records(parent: dict, field: str) -> dict[str, dict]:
 
 def preserve_scene_heights(candidate: dict, previous: dict | None, writer: object) -> None:
     """Keep omitted heights from earlier ordinary writers; new writers own resets."""
-    if not previous or (type(writer) is int and writer == SCENE_HEIGHTS_WITH_DEFAULTS_WRITER):
+    writer_version = writer if type(writer) is int else None
+    if not previous or writer_version == SCENE_HEIGHTS_WITH_SPAN_WRITER:
         return
-    preserve_existing_dimensions = type(writer) is not int or writer != SCENE_HEIGHTS_API
-    fields: tuple[str, ...] = SPACE_OPENING_HEIGHT_DEFAULT_FIELDS
+    preserve_existing_dimensions = writer_version not in (SCENE_HEIGHTS_API, SCENE_HEIGHTS_WITH_DEFAULTS_WRITER)
+    fields: tuple[str, ...] = () if writer_version == SCENE_HEIGHTS_WITH_DEFAULTS_WRITER else SPACE_OPENING_HEIGHT_DEFAULT_FIELDS
     if preserve_existing_dimensions:
         fields += ("wall_section_height_cm",)
     old = _records(previous, "spaces")
@@ -81,14 +85,21 @@ def preserve_scene_heights(candidate: dict, previous: dict | None, writer: objec
                 for field in fields:
                     if field in old_settings:
                         settings.setdefault(field, old_settings[field])
-        if not preserve_existing_dimensions:
-            continue
         old_openings = _records(before, "openings")
         for opening_id, opening in _records(space, "openings").items():
             previous_opening = old_openings.get(opening_id, {})
+            kind = opening.get("type")
+            previous_kind = previous_opening.get("type")
+            if kind in VARIABLE_SPAN_OPENINGS or previous_kind in VARIABLE_SPAN_OPENINGS:
+                if kind != previous_kind:
+                    continue
+            elif not preserve_existing_dimensions:
+                continue
             for field in opening_height_fields(opening):
                 if field in previous_opening:
                     opening.setdefault(field, previous_opening[field])
+        if not preserve_existing_dimensions:
+            continue
         old_decor = _records(before, "decor")
         for decor_id, item in _records(space, "decor").items():
             previous_item = old_decor.get(decor_id, {})

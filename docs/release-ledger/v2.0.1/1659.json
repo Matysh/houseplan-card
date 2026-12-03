@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1659,
+  "baseStable": "v2.0.1",
+  "category": "major",
+  "rationale": "Adds optional physical height for gates and open passages and makes their opening follow the wall cut by default.",
+  "summary": {
+    "ru": "Ворота и проходы доходят до среза стены в 3D. При необходимости можно задать фиксированную высоту проёма.",
+    "en": "Gates and open passages reach the 3D wall cut by default, and can have a fixed opening height."
+  }
+}

@@ -5,7 +5,6 @@ import {
 import { openingLeafOriginOffset } from './opening-symbol-placement';
 import type { OpeningFeatures } from './types';
 import { openingSlideDirection } from './opening-features';
-import { ISO_VIEW_PROFILE } from './iso-lab-camera';
 
 export type IsoOpeningType = 'door' | 'window' | 'gate' | 'passage';
 
@@ -323,11 +322,9 @@ export function buildIsoOpeningBasis(
   }
   const unit=(input.topShift ?? 20)/20;
   const bottom=input.type==='window' ? (input.sill_height_cm ?? 53.2)*unit : 0;
-  // Retain the gate recipe from the default section when the floor uses another cut.
-  const heightCm = input.type === 'gate'
-    ? ISO_VIEW_PROFILE.sectionHeightCm * policy.gateTopRatio
-    : input.height_cm ?? (input.type === 'window' ? 86.8 : 128.8);
-  const actualTop = bottom + heightCm * unit;
+  const heightCm = input.height_cm ?? (input.type === 'window' ? 86.8
+    : input.type === 'door' ? 128.8 : undefined);
+  const actualTop = heightCm === undefined ? wallHeight : bottom + heightCm * unit;
   // The cut and opening use different centimetre-to-plan conversions. Snap
   // rounding noise at their shared height before it creates a zero-height lintel.
   const atCut = Math.abs(actualTop - wallHeight)
@@ -622,7 +619,8 @@ function cutDoorFrame(
 /** Local #1451: real masonry below a window / above a door or passage.
  * Gates and zero-depth hosts deliberately never acquire a floating lintel. */
 export function isoOpeningMasonry(basis: IsoOpeningBasis) {
-  if (!(basis.face.depth > 1e-9) || basis.type === 'gate') return null;
+  if (!(basis.face.depth > 1e-9)
+      || (basis.type !== 'window' && basis.apertureTop >= basis.wallHeight)) return null;
   return Object.freeze({
     ring: Object.freeze([basis.face.selectedStart, basis.face.selectedEnd,
       basis.face.oppositeEnd, basis.face.oppositeStart]),
@@ -679,8 +677,7 @@ export function projectIsoOpeningStructure(
     surfaces.push(...openingPrism(ring,basis.apertureTop,basis.wallHeight,'opening-lintel-side','opening-lintel-top','wall-side','wall-top',camera,'opening-lintel-underside'));
   }
   const lower = masonry && basis.windowProfile ? basis.windowProfile.frameBottom : 0;
-  const upper = masonry && (basis.type === 'door' || basis.type === 'passage')
-    ? basis.apertureTop : basis.windowProfile?.frameTop ?? basis.wallHeight;
+  const upper = basis.apertureTop;
   if (basis.face.depth > 1e-9) {
     const reveals = basis.type === 'passage' ? [
       {jamb:0 as const,selected:basis.face.selectedStart,opposite:basis.face.oppositeStart},

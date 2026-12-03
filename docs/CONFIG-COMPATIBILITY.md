@@ -156,6 +156,18 @@ A server advertising `opening_height_defaults_api: 1` accepts
 send writer version 1 can still clear the older height fields; ordinary writes
 from older clients preserve omitted opening defaults.
 
+## Passage and gate heights (#1659)
+
+Passages and gates accept the optional `height_cm` field (1–600 cm). When
+absent, their opening and any gate leaves reach the current 3D wall cut. A
+stored height remains in the plan even when a lower wall cut limits what is
+visible. Plan-only and full exports carry the value.
+
+A server advertising `opening_span_height_api: 1` accepts
+`scene_heights_api: 3` on config writes. Previous writers keep omitted heights
+on unchanged passage and gate records. Writer versions 1 and 2 still own the
+height fields they support.
+
 ## Opening features v1 (#1024)
 
 Optional spaces[].openings[].opening_features version1 does not bump model11,

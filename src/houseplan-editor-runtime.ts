@@ -27,7 +27,10 @@ import { translateAuthoredCoordinate } from './authored-grid';
 import { sendHouseplanWrite } from './large-write-transport';
 import { resolveOpeningVisual, openingWindowHandleSides, motionOpeningFeatures, assertOpeningFeatures } from './opening-features';
 import { acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type OpeningDialogDraft } from './opening-dialog-model';
-import { openingHeightBounds, openingHeightDefault, openingHeightDraftInvalid, openingVerticalFields } from './opening-dialog-model';
+import {
+  hasOpeningSpanHeight, openingDialogVerticalFields, openingHeightBounds, openingHeightDefault, openingHeightDraftInvalid,
+} from './opening-dialog-model';
+import { ISO_VIEW_PROFILE } from './iso-lab-camera';
 import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid, type FurnitureHeightDraft } from './editors/scene-height-input';
 import { openingFeatureFields, type OpeningFeatureFieldOptions } from './editors/opening-features-fields';
 import { transportOpeningOrientations } from './opening-orientation';
@@ -604,6 +607,7 @@ export interface HouseplanEditorHostPort {
   readonly _haOpeningFeaturesApi: number | null;
   readonly _haSceneHeightsApi?: number | null;
   readonly _haOpeningHeightDefaultsApi?: number | null;
+  readonly _haOpeningSpanHeightApi?: number | null;
   readonly _haHouseTransferApi: number | null;
   readonly _haFurnitureWorkstationApi: number | null;
   _haWallNodeDeleteApi: number | null;
@@ -6404,6 +6408,7 @@ public _openingClick(raw: number[]): void {
         invert: !!rebound.invert, lightTransparent: rebound.light_transparent === true, flipH: !!rebound.flip_h, flipV: !!rebound.flip_v,
         ...(rebound.opening_features ? { openingFeatures: structuredClone(rebound.opening_features) } : {}),
         swingPosition: rebound.swing_position,
+        height_cm: rebound.height_cm, sill_height_cm: rebound.sill_height_cm,
       } : {
         type: place.type, lengthCm: place.lengthCm, contact: '', lock: '',
         invert: false, lightTransparent: false, flipH: place.flipH, flipV: place.flipV,
@@ -6757,7 +6762,8 @@ public _saveOpening(): void {
       this.host._openingDialog = acceptOpeningLeafDraft(d);
       return;
     }
-    const verticalFields = openingVerticalFields(d.type);
+    const supportsSpanHeight = this.host._haOpeningSpanHeightApi === 1;
+    const verticalFields = openingDialogVerticalFields(d.type, supportsSpanHeight);
     if (verticalFields.some(field => openingHeightDraftInvalid(d, field, this.host._imperial))) return;
     if ((d.featuresTouched || d.openingFeatures) && this.host._haOpeningFeaturesApi !== 1) {
       this.host._showToast(this.host._t('opening.features.unavailable'), 'opening.features.unavailable');
@@ -6779,6 +6785,7 @@ public _saveOpening(): void {
       ...(d.host ? { host: { ...d.host } } : {}),
     };
     for (const field of ['height_cm', 'sill_height_cm'] as const) {
+      if (field === 'height_cm' && hasOpeningSpanHeight(d.type) && !supportsSpanHeight && previous?.type === d.type) continue;
       if (!verticalFields.includes(field)) delete o[field];
       else if (this.host._haSceneHeightsApi === 1) {
         const value = d[field];
@@ -6907,6 +6914,9 @@ private async _changeOpeningType(type: OpeningCfg['type']): Promise<void> {
     this.host._openingDialog = { ...d, type, lengthCm: d.id ? d.lengthCm : openingDefaultLengthCm(type),
       openingFeatures,
       swingPosition: type === 'door' ? d.swingPosition : undefined,
+      ...(hasOpeningSpanHeight(type) !== hasOpeningSpanHeight(d.type)
+        ? { height_cm: undefined, fixedSpanHeight: undefined, heightInput: undefined }
+        : {}),
       featuresTouched: d.featuresTouched || !!d.openingFeatures,
       ...(type === 'gate' ? { flipH: false } : {}), contactOpen: false, lockOpen: false };
   }
@@ -11117,6 +11127,11 @@ private _swingDoorPositionField(draft: OpeningDialogDraft, model: SpaceModel | u
 public _renderOpeningDialog(): TemplateResult {
     const d = this.host._openingDialog!;
     const leafEdit = d.editingLeaf;
+    const spanHeight = hasOpeningSpanHeight(d.type);
+    const fixedSpanHeight = spanHeight && (d.fixedSpanHeight ?? d.height_cm !== undefined);
+    const verticalFields = openingDialogVerticalFields(d.type, this.host._haOpeningSpanHeightApi === 1);
+    const spaceSettings = this.host._serverCfg?.spaces?.find(space => space.id === this.host._space)?.settings;
+    const wallHeightCm = Number(spaceSettings?.wall_section_height_cm ?? ISO_VIEW_PROFILE.sectionHeightCm);
     const partitions = this.host._spaceModel()?.partitions || [];
     const previous = d.id
       ? this.host._curSpaceCfg?.openings?.find((item: OpeningCfg) => item.id === d.id)
@@ -11275,9 +11290,18 @@ public _renderOpeningDialog(): TemplateResult {
             }} />
 
           ` : nothing}
-          ${!leafEdit && this.host._haSceneHeightsApi === 1 && openingVerticalFields(d.type).length ? html`
+          ${!leafEdit && this.host._haSceneHeightsApi === 1 && verticalFields.length ? html`
             <div class="hpf-section-title">3D</div>
-            ${openingVerticalFields(d.type).map(key => {
+            ${spanHeight ? html`<label class="hpf-check hpf-check-wrap srcrow">
+              ${this._boolInput(fixedSpanHeight, fixed => {
+                this.host._openingDialog = {
+                  ...d, fixedSpanHeight: fixed, heightInput: undefined,
+                  height_cm: fixed ? wallHeightCm : undefined,
+                };
+              }, false, 'opening-fixed-span-height')}
+              <span>${settingsCopy(this.host).st('opening.fixed_span_height')}</span>
+            </label>` : nothing}
+            ${verticalFields.map(key => {
               const id = `opening-${key}`, imperial = this.host._imperial;
               const bounds = openingHeightBounds(key);
               const input = d.heightInput?.[key];
@@ -11285,11 +11309,12 @@ public _renderOpeningDialog(): TemplateResult {
               const {st} = settingsCopy(this.host);
               const label = st(key === 'height_cm' ? 'opening.height_3d' : 'opening.sill_3d');
               return html`<label for=${id}>${helpLabel(label, html`<hp-help instant
-                .ariaLabel=${label} .text=${st('opening.height_3d.help')}></hp-help>`)}</label>
+                .ariaLabel=${label} .text=${st(spanHeight ? 'opening.fixed_span_height.help' : 'opening.height_3d.help')}></hp-help>`)}</label>
                 ${unitInput({id,fieldId:key, unit:this.host._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
                   min:Number(sceneHeightText(bounds[0],imperial)),max:Number(sceneHeightText(bounds[1],imperial)),step:'any',
-                  value:input?.text ?? sceneHeightText(d[key],imperial),placeholder:sceneHeightText(openingHeightDefault(d.type,key,this.host._serverCfg?.spaces?.find(space => space.id === this.host._space)?.settings),imperial),
-                  invalid,preserveBadInput:input?.badInput,
+                  value: input?.text ?? sceneHeightText(d[key], imperial),
+                  placeholder: sceneHeightText(spanHeight ? wallHeightCm : openingHeightDefault(d.type, key, spaceSettings), imperial),
+                  disabled: spanHeight && !fixedSpanHeight, invalid, preserveBadInput: input?.badInput,
                   onInput:(text, el) => {
                     const parsed = sceneHeightInput(text,imperial,bounds), badInput = el.validity.badInput;
                     this.host._openingDialog = {...d,heightInput:{...d.heightInput,[key]:{text,badInput}},
@@ -11355,7 +11380,7 @@ public _renderOpeningDialog(): TemplateResult {
             <button class="btn ghost" data-hp="dialog-cancel" @click=${() => this._closeOpeningDialog()}>${this.host._t('btn.cancel')}</button>
             <button class="btn on" data-hp="dialog-confirm"
               ?disabled=${!!d.openingFeatures && (d.openingFeatures.version !== 1 || this.host._haOpeningFeaturesApi !== 1)
-                || !leafEdit && openingVerticalFields(d.type).some(field => openingHeightDraftInvalid(d,field,this.host._imperial))}
+                || !leafEdit && verticalFields.some(field => openingHeightDraftInvalid(d,field,this.host._imperial))}
               @click=${() => this._saveOpening()}>
               <ha-icon icon="mdi:check"></ha-icon>${this.host._t(leafEdit ? 'opening.features.done' : 'btn.save')}
             </button>

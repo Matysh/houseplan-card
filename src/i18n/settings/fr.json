@@ -78,6 +78,8 @@
   "space.wall_section_height.help": "Hauteur du mur visible au-dessus du sol. En 3D, les parties des ouvertures au-dessus de la coupe sont masquées.",
   "space.wall_section_height.help.aria": "Hauteur des murs",
   "space.error_wall_section_height": "Saisissez de 1 à 600 cm (0,39 à 236,22 po) ou laissez le champ vide.",
+  "opening.fixed_span_height": "L’ouverture s’arrête sous le plafond",
+  "opening.fixed_span_height.help": "Définit la hauteur de l’ouverture depuis le sol en 3D. La coupe des murs limite la partie visible.",
   "opening.height_3d": "Hauteur de l’ouverture",
   "opening.sill_3d": "Bord inférieur au-dessus du sol",
   "opening.height_3d.help": "S’applique en 3D. Laissez le champ vide pour retrouver la taille initiale. La coupe des murs limite la partie visible.",
