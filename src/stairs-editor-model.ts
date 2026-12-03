@@ -45,7 +45,7 @@ export function defaultStair(
 export function convertStairKind(stair: Stair, kind: Stair['kind']): Stair {
   if (stair.kind === kind) return { ...stair };
   if (stair.kind === 'straight') {
-    const { kind: _kind, direction: _direction, length, width, ...common } = stair;
+    const { kind: _kind, direction: _direction, length, width, undercut: _undercut, ...common } = stair;
     return {
       ...common, kind: 'spiral',
       direction: stair.direction === 'backward' ? 'counterclockwise' : 'clockwise',

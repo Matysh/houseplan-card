@@ -19,7 +19,7 @@ export interface StairVolume {
   mesh: FurnitureMesh; footprint: PlanPoint[]; height: number; hit: string; steps: number;
 }
 const cache=new WeakMap<PhysicalStairVolume,Map<IsoCamera,StairVolume>>();
-const physicalCache = new WeakMap<object, { height: number; volume: PhysicalStairVolume }>();
+const physicalCache = new WeakMap<object, { height: number; undercut: boolean; volume: PhysicalStairVolume }>();
 const path=(points:readonly PlanPoint[])=>`M ${points.map(p=>p.map(v=>+v.toFixed(5)).join(' ')).join(' L ')} Z`;
 
 export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = isoDisplayWallHeight()): PhysicalStairVolume | null {
@@ -29,7 +29,8 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
     && stair.height_cm >= 1 && stair.height_cm <= 10000;
   const height = gridVisualUnits(explicit ? isoDisplayWallHeight() * stair.height_cm! / 140 : wallHeight, cellCm);
   const previous = physicalCache.get(geometry);
-  if (previous?.height === height) return previous.volume;
+  const undercut = stair.kind === 'straight' && stair.undercut === true;
+  if (previous?.height === height && previous.undercut === undercut) return previous.volume;
   const faces:StairVolumeFace[]=[];
   const angle=stair.angle*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
   const world=(x:number,y:number,z:number):Vertex=>[stair.x*NORM_W+x*c-y*s,stair.y*NORM_W+x*s+y*c,z];
@@ -38,18 +39,44 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
   if(stair.kind==='straight'){
     steps=geometry.treads.length+1;
     const length=stair.length*NORM_W,width=stair.width*NORM_W,dx=length/steps,dz=height/steps;
-    for(let i=0;i<steps;i++){
-      const x=-length/2+i*dx,next=x+dx,z=(i+1)*dz;
-      add(`tread-${i+1}`,[world(x,-width/2,z),world(next,-width/2,z),world(next,width/2,z),world(x,width/2,z)],true);
-      add(`riser-${i+1}`,[world(x,width/2,i*dz),world(x,-width/2,i*dz),world(x,-width/2,z),world(x,width/2,z)]);
+    // Keep an overlap at every riser so the stepped lower profile is connected.
+    const slab = Math.max(dz * 1.5, height * .08);
+    const bottom = (i: number) => undercut ? Math.max(0, (i + 1) * dz - slab) : 0;
+    for (let i = 0; i < steps; i++) {
+      const x = -length / 2 + i * dx, next = x + dx, z = (i + 1) * dz;
+      add(`tread-${i + 1}`, [world(x, -width / 2, z), world(next, -width / 2, z), world(next, width / 2, z), world(x, width / 2, z)], true);
+      add(`riser-${i + 1}`, [world(x, width / 2, i * dz), world(x, -width / 2, i * dz), world(x, -width / 2, z), world(x, width / 2, z)]);
+      const lower = bottom(i), previousLower = bottom(i - 1);
+      // The floor already closes the grounded part. A second face there
+      // competes with the floor depth as the camera moves.
+      if (lower > 0) {
+        add(`underside-${i + 1}`, [world(x, width / 2, lower), world(next, width / 2, lower),
+          world(next, -width / 2, lower), world(x, -width / 2, lower)]);
+        add(`underside-riser-${i + 1}`, [world(x, -width / 2, previousLower), world(x, width / 2, previousLower),
+          world(x, width / 2, lower), world(x, -width / 2, lower)]);
+      }
     }
-    // Each flank is one stepped face, without vertical seams between blocks.
-    for(const side of [-1,1]){
-      const y=side*width/2,profile:Vertex[]=[world(-length/2,y,0),world(length/2,y,0)];
-      for(let i=steps-1;i>=0;i--){const x=-length/2+i*dx,z=(i+1)*dz;profile.push(world(x+dx,y,z),world(x,y,z));}
-      add(side<0?'left-flank':'right-flank',side<0?profile:profile.reverse());
+    // Each flank is a single stepped face, without internal seams.
+    for (const side of [-1, 1]) {
+      const y = side * width / 2;
+      const profile: Vertex[] = [world(-length / 2, y, 0)];
+      for (let i = 0; i < steps; i++) {
+        const lower = bottom(i);
+        if (lower > 0) {
+          const x = -length / 2 + i * dx;
+          profile.push(world(x, y, bottom(i - 1)), world(x, y, lower));
+        }
+      }
+      profile.push(world(length / 2, y, bottom(steps - 1)));
+      for (let i = steps - 1; i >= 0; i--) {
+        const x = -length / 2 + i * dx, z = (i + 1) * dz;
+        profile.push(world(x + dx, y, z), world(x, y, z));
+      }
+      add(side < 0 ? 'left-flank' : 'right-flank', side < 0 ? profile : profile.reverse());
     }
-    add('upper-end',[world(length/2,-width/2,0),world(length/2,width/2,0),world(length/2,width/2,height),world(length/2,-width/2,height)]);
+    const lastBottom = bottom(steps - 1);
+    add('upper-end', [world(length / 2, -width / 2, lastBottom), world(length / 2, width / 2, lastBottom),
+      world(length / 2, width / 2, height), world(length / 2, -width / 2, height)]);
   } else {
     steps=geometry.treads.length;
     const radius=stair.radius*NORM_W,sign=stair.direction==='clockwise'?1:-1;
@@ -68,7 +95,7 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
     prism('centre-post',Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)*radius*.18,Math.sin(i*Math.PI/16)*radius*.18]),0,height);
   }
   const result = { kind: stair.kind, faces, height, steps, footprint: geometry.outline.map(p => [p[0], p[1]] as PlanPoint) };
-  physicalCache.set(geometry, { height, volume: result });
+  physicalCache.set(geometry, { height, undercut, volume: result });
   return result;
 }
 

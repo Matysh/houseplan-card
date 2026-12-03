@@ -419,7 +419,7 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
         projected["stairs"] = [
             _pick_fields(stair, (
                 "id", "kind", "x", "y", "angle", "direction",
-                "target_space_id", "length", "width", "radius", "height_cm",
+                "target_space_id", "length", "width", "radius", "height_cm", "undercut",
                 "color", "opacity", "fill_color", "fill_opacity",
             ))
             for stair in space.get("stairs") or []

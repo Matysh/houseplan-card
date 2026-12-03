@@ -1915,6 +1915,8 @@ def _strict_stair(value: dict) -> dict:
         if value["direction"] not in ("forward", "backward"):
             raise vol.Invalid("straight stair direction must be forward or backward")
     else:
+        if "undercut" in value:
+            raise vol.Invalid("undercut is allowed only for straight stairs")
         if "length" in value or "width" in value:
             raise vol.Invalid("length and width are allowed only for straight stairs")
         if value["direction"] not in ("clockwise", "counterclockwise"):
@@ -1951,6 +1953,7 @@ STAIR_SCHEMA = vol.All(
             vol.Optional("width"): _FURN_SIZE,
             vol.Optional("radius"): _FURN_SIZE,
             vol.Optional("height_cm"): STAIR_HEIGHT_CM,
+            vol.Optional("undercut"): bool,
             vol.Optional("color"): _COLOR,
             vol.Optional("opacity"): vol.All(_finite, vol.Range(min=0.0, max=1.0)),
             vol.Optional("fill_color"): _COLOR,

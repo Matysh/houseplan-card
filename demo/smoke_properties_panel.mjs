@@ -21,6 +21,8 @@ try {
         partitions: [{ id: 'wall', a: [.2,.35], b: [.5,.35], cm: 12 }],
         wall_columns: [{ id: 'column', shape: 'square', center: [.7,.3], cm: 30, angle: 0 }],
         openings: [{ id: 'door', type: 'door', x: .3, y: .35, angle: 0, length: .075, host: { kind: 'partition', id: 'wall', t: 1/3 } }],
+        stairs: [{ id: 'stair', kind: 'straight', x: .79, y: .50, angle: 90,
+          length: .18, width: .075, direction: 'forward', height_cm: 250 }],
         decor: [
           { id: 'rect', kind: 'rect', x: .15, y: .5, w: .25, h: .125, angle: 15, color: '#718B82', opacity: 1, fill: true, fill_color: '#C4D5CF', fill_opacity: .65, width_cm: 2 },
           { id: 'text', kind: 'text', x: .5, y: .65, text: 'На кухне {sensor.kitchen_temperature}', color: '#526871', size_cm: 22.5 },
@@ -202,6 +204,44 @@ try {
   check('properties.pending_native_dialog_inert_after_ack',await panel.getAttribute('inert'),'');
   await page.keyboard.press('Escape');await card.locator('hp-dialog').waitFor({state:'hidden'});
   check('properties.pending_text_saved_once',(await savedSpace()).decor.find(s=>s.id==='text').text,'Сохранение с задержкой');
+
+  // #1653: both controls edit one real stored record. Reopen after reloading the
+  // accepted packet; changing the 3D profile leaves the Plan symbol and height intact.
+  await page.evaluate(async () => {
+    await window.__hpTest.setMode('plan');
+    await window.__hpTest.setTool('select');
+  });
+  const stairHit = card.locator('[data-hp="stair"][data-id="stair"] .hp-stair-hit');
+  await stairHit.click();
+  const propertyShape = panel.locator('[data-field="properties-stair_undercut"]');
+  const readStair = async () => (await savedSpace()).stairs[0];
+  const initialStair = await readStair();
+  check('stairs1653_legacy_solid_in_properties', await propertyShape.inputValue(), 'solid');
+  await propertyShape.selectOption('open');
+  await page.waitForFunction(() => !window.__card._editorRuntime.properties.fields.draft);
+  check('stairs1653_property_write', await readStair(), { ...initialStair, undercut: true });
+  await page.evaluate(() => window.__card._reloadConfigOnly(true));
+  await stairHit.dblclick();
+  const stairDialog = card.locator('hp-dialog[data-kind="stairs"]');
+  const dialogShape = stairDialog.locator('[data-hp="stair-underside"]');
+  check('stairs1653_dialog_shows_saved_shape', await dialogShape.inputValue(), 'open');
+  await dialogShape.selectOption('solid');
+  await stairDialog.locator('.dialog-action-footer .btn.on').click();
+  await page.evaluate(() => window.__hpTest.waitForWrites());
+  const solidAgain = await readStair();
+  check('stairs1653_dialog_removes_field', Object.hasOwn(solidAgain, 'undercut'), false);
+  check('stairs1653_height_and_footprint', [solidAgain.height_cm, solidAgain.x, solidAgain.y, solidAgain.length, solidAgain.width],
+    [initialStair.height_cm, initialStair.x, initialStair.y, initialStair.length, initialStair.width]);
+  await stairHit.click();
+  await panel.locator('[data-field="properties-direction"][data-value="backward"]').click();
+  await propertyShape.waitFor({ state: 'hidden' });
+  await stairHit.dblclick();
+  await stairDialog.waitFor();
+  check('stairs1653_descending_has_no_shape_control', await dialogShape.count(), 0);
+  await page.keyboard.press('Escape');
+  await stairDialog.waitFor({ state: 'hidden' });
+  await page.evaluate(() => window.__hpTest.setMode('decor'));
+
   await select('decor','backdrop','properties');await finishField('opacity',0);
   check('properties.reset_uses_reference_glyph',await panel.locator('[data-property="reset"] path').getAttribute('d'),'M3 8h11a7 7 0 0 1 0 14M3 8l5-5M3 8l5 5');
   await panel.locator('.delete').hover();

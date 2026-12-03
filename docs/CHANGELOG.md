@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Show wall binding details in opening settings only when the host is missing or the opening is too close to an end (#1660).
+- Add a stepped open underside for straight ascending stairs in WebGL 3D. Configure it in Properties or the stair dialog (#1653).
 - Orbit, pan and move through the 3D plan, return smoothly to a preset, and set device height using the actual wall cut of its floor (#1650).
 
 ## v2.0.1 — 2026-12-03

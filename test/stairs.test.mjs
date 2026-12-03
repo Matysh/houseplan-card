@@ -24,6 +24,8 @@ import {
 } from '../test-build/stairs.js';
 import { geometryArea } from '../test-build/physical-geometry.js';
 import { difference } from 'polyclip-ts';
+import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { planFaceMesh } from '../test-build/plan-3d-mesh.js';
 import {
   convertStairKind,
   defaultStair,
@@ -48,8 +50,8 @@ const spiral = (extra = {}) => ({
 });
 
 test('straight stair ink follows step edges, not triangulation of the concave flanks (#1576)', () => {
-  for (const angle of [0, 29, 90, 147]) {
-    const volume = physicalStairVolume(straight({ angle }), 5);
+  for (const angle of [0, 29, 90, 147]) for (const undercut of [false, true]) {
+    const volume = physicalStairVolume(straight({ angle, undercut }), 5);
     assert.equal(volume.kind, 'straight');
     const ink = straightStairInk(volume.faces);
     const outline = new Set();
@@ -85,6 +87,45 @@ test('#1644 stair cut and explicit height change the volume without moving the f
     assert.ok(Math.abs(Math.max(...first.faces.flatMap(face => face.vertices.map(point => point[2]))) - first.height) < 1e-9);
   }
   assert.equal(physicalStairVolume(straight({ direction: 'backward', height_cm: 280 }), 5), null);
+});
+
+test('#1653 the shared WebGL mesh leaves real clearance under straight stairs', () => {
+  const stair = straight({ height_cm: 250 });
+  const symbol = cachedStairRenderGeometry(stair, 5);
+  const solid = physicalStairVolume(stair, 5);
+  assert.deepEqual(physicalStairVolume({ ...stair, undercut: false }, 5), solid);
+  stair.undercut = true;
+  const open = physicalStairVolume(stair, 5);
+  assert.notEqual(open, solid, 'the physical cache sees an in-place style change');
+  assert.equal(physicalStairVolume(stair, 5), open);
+  assert.equal(cachedStairRenderGeometry(stair, 5), symbol);
+  assert.deepEqual(open.footprint, solid.footprint);
+  assert.equal(open.height, solid.height);
+  assert.deepEqual(open.faces.filter(face => face.cap), solid.faces.filter(face => face.cap));
+  assert.equal(open.faces.some(({ vertices }) => vertices.every(point => point[2] === 0)), false,
+    'there is no face coincident with the floor at the first stair');
+  const underside = open.faces.filter(({ name }) => /^underside-\d/.test(name));
+  assert.ok(underside.length >= 2);
+  assert.ok(underside.every(({ vertices }, index) => vertices[0][2] > 0
+    && vertices.every(point => point[2] === vertices[0][2])
+    && (index === 0 || vertices[0][2] > underside[index - 1].vertices[0][2])));
+  const lastBottom = underside.at(-1).vertices[0][2];
+  const lastTread = open.faces.find(({ name }) => name === `tread-${open.steps}`).vertices;
+  const x = (lastTread[0][0] + lastTread[1][0]) / 2;
+  const outsideY = lastTread[0][1] - 100;
+  const material = new MeshBasicMaterial({ side: DoubleSide });
+  const mesh = volume => new Mesh(planFaceMesh(volume.faces.map(face => [face.vertices])), material);
+  const openMesh = mesh(open), solidMesh = mesh(solid);
+  const below = new Raycaster(new Vector3(x, lastBottom / 2, outsideY), new Vector3(0, 0, 1));
+  assert.ok(below.intersectObject(solidMesh).length > 0, 'the original solid would block this light or sightline');
+  assert.equal(below.intersectObject(openMesh).length, 0, 'the cutout lets light and sightlines pass below the last tread');
+  const y = (lastTread[0][1] + lastTread[2][1]) / 2;
+  const above = new Raycaster(new Vector3(x, open.height + 30, y), new Vector3(0, -1, 0));
+  assert.ok(above.intersectObject(openMesh).length >= 2, 'the upper tread and its underside both still exist');
+  assert.equal(physicalStairVolume({ ...stair, direction: 'backward' }, 5), null);
+  const curved = convertStairKind(stair, 'spiral');
+  assert.equal('undercut' in curved, false);
+  assert.equal(physicalStairVolume(curved, 5).kind, 'spiral');
 });
 
 test('#688 all stair linework shares one physical 3.6 cm contract', () => {

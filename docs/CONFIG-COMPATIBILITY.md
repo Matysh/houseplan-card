@@ -437,6 +437,15 @@ global wall-fill field is accepted for read compatibility, not ongoing inheritan
 Old versions cannot reproduce separate captions/per-floor wall fills after
 downgrade; keep the original backup for an exact old appearance.
 
+## Straight stair underside (#1653)
+
+The optional boolean `spaces[].stairs[].undercut` belongs to straight stairs.
+Only `true` on an ascending stair selects the stepped underside in 3D. Missing
+or false means solid. Reversing a straight stair keeps the saved choice, while
+converting to spiral removes it. Full backups and both kinds of single-space
+transfer carry the field. No schema, Store or archive version changes, and
+existing plans do not require a rewrite.
+
 ## Marker ordinary state source (#977)
 
 Optional `markers[].state_source = {entity_id, active_states?}`; absent/null

@@ -36,6 +36,7 @@ type StairDialog = {
   angle: string;
   height: string;
   heightBadInput?: boolean;
+  undercut: boolean;
   direction: Stair['direction'];
   targetSpaceId: string;
   color: string;
@@ -372,6 +373,7 @@ export class StairEditorRuntime {
       kind: stair.kind,
       ...fields,
       direction: stair.direction,
+      undercut: stair.kind === 'straight' && stair.undercut === true,
       targetSpaceId: stair.target_space_id || '',
       ...visual,
       opened: fields,
@@ -405,6 +407,8 @@ export class StairEditorRuntime {
         ...next, length, width,
         direction: dialog.direction === 'backward' ? 'backward' : 'forward',
       };
+      if (dialog.undercut) next.undercut = true;
+      else if (next.undercut === true) delete next.undercut;
     } else {
       const radius = stairSizeFromField(dialog.radius, dialog.opened.radius, next.radius, cellCm, imperial);
       if (radius == null) return;
@@ -750,6 +754,16 @@ export class StairEditorRuntime {
             unit:this.owner._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
             onInput:(height,input)=>this.updateDialog({height,heightBadInput:input.validity.badInput})})}
           ${invalidHeight ? html`<p class="hpf-error" role="alert">${this.owner._t('stairs.height_3d_error')}</p>` : nothing}
+        ` : nothing}
+        ${dialog.kind === 'straight' && ascending ? html`
+          <label for="stair-underside">${this.owner._t('stairs.shape_3d')}</label>
+          <hp-settings-select><select id="stair-underside" class="areasel" data-hp="stair-underside"
+            aria-describedby="stair-underside-hint"
+            @change=${(event: Event) => this.updateDialog({ undercut: (event.target as HTMLSelectElement).value === 'open' })}>
+            <option value="solid" ?selected=${!dialog.undercut}>${this.owner._t('stairs.solid')}</option>
+            <option value="open" ?selected=${dialog.undercut}>${this.owner._t('stairs.undercut')}</option>
+          </select></hp-settings-select>
+          <p id="stair-underside-hint" class="hpf-hint">${this.owner._t('stairs.undercut_hint')}</p>
         ` : nothing}
         <hp-color-opacity .label=${this.owner._t('stairs.line_color')}
           .color=${dialog.color} .opacity=${dialog.opacity}

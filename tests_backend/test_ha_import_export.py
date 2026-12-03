@@ -1326,7 +1326,7 @@ def _plan_only_source() -> tuple[dict[str, Any], dict[str, Any]]:
             "angle": 12.5, "direction": "forward", "length": 0.2, "width": 0.1, "height_cm": 280,
             "color": "#123456", "opacity": 0.75,
             "fill_color": "#abcdef", "fill_opacity": 0.2,
-            "target_space_id": "upper", "future_stair": "drop",
+            "target_space_id": "upper", "undercut": True, "future_stair": "drop",
         }],
         "decor": [
             {
@@ -1431,7 +1431,7 @@ def test_plan_only_export_projects_geometry_and_round_trips_room_labels(tmp_path
     assert exported["stairs"] == [{
         "id": "stairs", "kind": "straight", "x": 0.35, "y": 0.45,
         "angle": 12.5, "direction": "forward", "target_space_id": "upper",
-        "length": 0.2, "width": 0.1, "height_cm": 280,
+        "length": 0.2, "width": 0.1, "height_cm": 280, "undercut": True,
         "color": "#123456", "opacity": 0.75,
         "fill_color": "#abcdef", "fill_opacity": 0.2,
     }]
@@ -1467,6 +1467,7 @@ def test_plan_only_export_projects_geometry_and_round_trips_room_labels(tmp_path
     assert imported_room.get("area") is None
     assert merged["spaces"][0]["stairs"][0]["target_space_id"] is None
     assert merged["spaces"][0]["stairs"][0]["height_cm"] == 280
+    assert merged["spaces"][0]["stairs"][0]["undercut"] is True
     assert merged_layout == {
         "rl_" + imported_room["id"]: {
             "x": 0.45, "y": 0.55, "s": details["space_id"], "k": 1.4,

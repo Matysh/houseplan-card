@@ -5,8 +5,12 @@ const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cance
   opening_features_unavailable:'opening.features.unavailable',
   swing_position:'opening.features.swing_position', swing_auto:'opening.features.swing_auto',
   swing_center:'opening.features.swing_center', placement_side:'opening.features.placement_side',
-  light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture'} as const satisfies Record<string,I18nKey>;
+  light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture',
+  stair_shape:'stairs.shape_3d',stair_solid:'stairs.solid',stair_undercut:'stairs.undercut'} as const satisfies Record<string,I18nKey>;
 const en = {
+  stair_shape: 'Stair shape · 3D',
+  stair_solid: 'Solid',
+  stair_undercut: 'Open stepped underside',
   stair_height: 'Stair height · 3D',
   stair_height_hint: 'Height from the floor to the top tread. Leave blank to use the wall cut height.',
   opening_settings: 'Opening settings',
@@ -72,6 +76,9 @@ const en = {
 };
 type Key = keyof typeof en;
 const ru: Record<Key, string> = {
+  stair_shape: 'Форма лестницы · 3D',
+  stair_solid: 'Сплошная',
+  stair_undercut: 'С вырезом снизу',
   stair_height: 'Высота лестницы · 3D',
   stair_height_hint: 'От пола до верхней ступени. Если поле пустое, используется высота среза стен.',
   opening_settings: 'Настройки проёма',

@@ -2042,6 +2042,10 @@
       "required": false,
       "type": "str"
     },
+    "config.spaces[].stairs[].undercut": {
+      "required": false,
+      "type": "bool"
+    },
     "config.spaces[].stairs[].width": {
       "max": 5000.0,
       "min": 1e-07,

@@ -201,6 +201,13 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       featureTitle = kind;
       const directions = stair.kind === 'straight' ? [['forward', 'up'], ['backward', 'down']] : [['clockwise', 'clockwise'], ['counterclockwise', 'counterclockwise']];
       features.push(choice('direction', 'direction', stair.direction, directions.map(([value, key]) => ({ value, label: t(key as PropertiesString) }))));
+      if (stair.kind === 'straight' && stair.direction === 'forward') {
+        features.push({
+          key: 'stair_undercut', label: 'stair_shape', value: stair.undercut === true ? 'open' : 'solid',
+          control: 'select', wide: true,
+          options: [{ value: 'solid', label: t('stair_solid') }, { value: 'open', label: t('stair_undercut') }],
+        });
+      }
       if (stair.kind === 'spiral' || stair.direction === 'forward') {
         features.push({key:'stair_height',label:'stair_height',value:stair.height_cm ?? null,unit:'cm',
           min:1,max:10000,reason:'stair_height_hint',placeholder:isoDisplayWallHeight(space as Parameters<typeof isoDisplayWallHeight>[0]) / isoDisplayWallHeight() * 140,wide:true});

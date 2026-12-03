@@ -149,12 +149,16 @@ def test_issue_663_stair_schema_is_discriminated_bounded_and_forward_compatible(
     })
     assert validated["spaces"][0]["stairs"][0] == straight
     assert validated["spaces"][0]["stairs"][1] == spiral
+    with_cut = v.CONFIG_SCHEMA({"spaces": [_stair_space([{**straight, "undercut": True}])]})
+    assert with_cut["spaces"][0]["stairs"][0]["undercut"] is True
 
     broken = [
         {**straight, "width": 0},
         {**straight, "height_cm": 0},
         {**straight, "height_cm": "280"},
         {**spiral, "height_cm": 10001},
+        {**straight, "undercut": "true"},
+        {**spiral, "undercut": True},
         {**straight, "direction": "clockwise"},
         {**straight, "radius": 0.1},
         {key: value for key, value in straight.items() if key != "length"},
