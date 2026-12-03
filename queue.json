@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32611,
-  "nextTicket": 846,
+  "revision": 32612,
+  "nextTicket": 847,
   "nextFence": 846,
   "tasks": {
     "934": {
@@ -6677,6 +6677,20 @@
         "sourceSha": "fc1f4c60561d8b729f83c567dc770d5d228b130c"
       }
     },
+    "1653": {
+      "issue": 1653,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1653-stair-under-cut",
+      "materialSha": "c12873282f0d9f7ebea206ca21d62d8f389314de",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 846,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796321136999,
+      "reviewEntry": 1
+    },
     "1654": {
       "issue": 1654,
       "branch": "codex/1654-iso-sun-witness",
@@ -7614,7 +7628,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1653
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7671,6 +7687,19 @@
         "layer": "product",
         "materialSha": "7289e83c8e63b75ac6a56d250c829484115c70bd",
         "phase": "sync"
+      }
+    },
+    "finish:0a257082-204f-4aa9-bed4-d1ea1064789f": {
+      "digest": "8cf934fc9b54f0240e106d9f0b9bff4b252a8ba688e44ab102a4af111ff991ac",
+      "issue": 1653,
+      "message": {
+        "kind": "queued",
+        "issue": 1653,
+        "at": 1796321136999,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c12873282f0d9f7ebea206ca21d62d8f389314de"
       }
     }
   },
