@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32549,
+  "revision": 32550,
   "nextTicket": 845,
   "nextFence": 845,
   "tasks": {
@@ -7654,28 +7654,6 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
-      }
-    },
-    "finish:1f389587-18fe-478c-9b6c-94f7590be4e5": {
-      "digest": "2ddf594df0671aa8731c8c67a99147eea6eaa20f225661914364a944d2319671",
-      "issue": 1650,
-      "message": {
-        "kind": "queued",
-        "issue": 1650,
-        "at": 1796319060929,
-        "entry": 3,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "1d937f1030439bffdd651997c5ba4103a2063dcc",
-        "evidence": {
-          "id": "20261203T170955590-1b626850",
-          "name": "Тесты для задачи #1650 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T170955590-1b626850/report.json",
-          "materialSha": "0c79dff44cb0529e588e5d99172060418809bb42",
-          "status": "passed",
-          "finishedAt": "2026-12-03T17:16:43.269Z",
-          "failures": []
-        }
       }
     },
     "finish:1f389587-18fe-478c-9b6c-94f7590be4e5:finish:1:admit": {
