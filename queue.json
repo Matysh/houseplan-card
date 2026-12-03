@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32924,
+  "revision": 32925,
   "nextTicket": 853,
   "nextFence": 853,
   "tasks": {
@@ -6867,7 +6867,8 @@
         "fromStatus": "S7-code-review",
         "at": 1796327983071,
         "entry": 1,
-        "requestId": "review:1663:1:c160a94fa988f730348229f9afa83ef60f79a9cf:4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5"
+        "requestId": "review:1663:1:c160a94fa988f730348229f9afa83ef60f79a9cf:4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+        "transitionConfirmed": true
       }
     }
   },
@@ -7685,7 +7686,12 @@
       "status": "pending",
       "presentation": {
         "round": 1,
-        "occurredAt": "2026-12-03T19:50:07.242Z"
+        "occurredAt": "2026-12-03T19:50:07.242Z",
+        "transition": {
+          "from": "S7-code-review",
+          "to": "S6-in-progress",
+          "confirmed": true
+        }
       },
       "runId": 47189415540
     }
@@ -7731,6 +7737,10 @@
     },
     "finish:6cc6c78f-ebfb-4290-be4f-86d53d503820:finish:11:return": {
       "digest": "2aaee28ff91e1f9932ed4da4169c089879ff8a53c0a98e988c8988ac5e12d2aa",
+      "issue": 1663
+    },
+    "finish:6cc6c78f-ebfb-4290-be4f-86d53d503820:finish:11:return-label": {
+      "digest": "784c03fdd0dd9966bfcad30de73c09019ea4cae4b4509f081cabc46e9d376b67",
       "issue": 1663
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
