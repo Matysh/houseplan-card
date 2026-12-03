@@ -92,6 +92,8 @@ def preserve_scene_heights(candidate: dict, previous: dict | None, writer: objec
             previous_kind = previous_opening.get("type")
             if kind in VARIABLE_SPAN_OPENINGS or previous_kind in VARIABLE_SPAN_OPENINGS:
                 if kind != previous_kind:
+                    # Older clients may copy a height from the prior opening type.
+                    opening.pop("height_cm", None)
                     continue
             elif not preserve_existing_dimensions:
                 continue

@@ -79,6 +79,7 @@
   "space.wall_section_height.help.aria": "Wall height",
   "space.error_wall_section_height": "Enter a height from 1 to 600 cm (0.39 to 236.22 in), or leave it empty for the default.",
   "opening.fixed_span_height": "Opening stops below the ceiling",
+  "opening.fixed_span_height.error": "Enter the opening height within the specified range.",
   "opening.fixed_span_height.help": "Set the opening height from the floor in 3D. The wall cut limits the visible part.",
   "opening.height_3d": "Opening height",
   "opening.sill_3d": "Bottom edge above floor",

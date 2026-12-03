@@ -48,8 +48,7 @@ export interface OpeningDialogDraft {
 
 export function openingHeightDraftInvalid(draft: OpeningDialogDraft, field: OpeningVerticalField, imperial: boolean): boolean {
   if (hasOpeningSpanHeight(draft.type)) {
-    const fixed = draft.fixedSpanHeight ?? draft.height_cm !== undefined;
-    if (!fixed) return false;
+    if (!draft.fixedSpanHeight) return false;
     if (draft.height_cm === undefined) return true;
   }
   return sceneHeightDraftInvalid(draft.heightInput?.[field], imperial, openingHeightBounds(field));

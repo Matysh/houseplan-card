@@ -7,7 +7,6 @@
 - Show which GLB models were skipped on the current floor and why, with a specific warning when only the 2D preview fails (#1658).
 - Sliding gates can lift vertically. The open gate leaves a clear opening in 2D and 3D. (#1662)
 - Make gates and open passages reach the full 3D wall cut by default, with an optional fixed height (#1659).
-
 - Orbit, pan and move through the 3D plan, return smoothly to a preset, and set device height using the actual wall cut of its floor (#1650).
 
 ## v2.0.1 — 2026-12-03

@@ -79,6 +79,7 @@
   "space.wall_section_height.help.aria": "Hauteur des murs",
   "space.error_wall_section_height": "Saisissez de 1 à 600 cm (0,39 à 236,22 po) ou laissez le champ vide.",
   "opening.fixed_span_height": "L’ouverture s’arrête sous le plafond",
+  "opening.fixed_span_height.error": "Saisissez une hauteur d’ouverture dans la plage indiquée.",
   "opening.fixed_span_height.help": "Définit la hauteur de l’ouverture depuis le sol en 3D. La coupe des murs limite la partie visible.",
   "opening.height_3d": "Hauteur de l’ouverture",
   "opening.sill_3d": "Bord inférieur au-dessus du sol",

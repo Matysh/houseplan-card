@@ -119,7 +119,8 @@ def test_opening_defaults_reset_requires_a_writer_that_knows_them(writer):
     ("gate", set()),
     ("passage", set()),
 ])
-def test_opening_dimensions_follow_result_type_even_when_old_client_preserves_extensions(kind, keys):
+@pytest.mark.parametrize("writer", [None, 1, 2])
+def test_opening_dimensions_follow_result_type_even_when_old_client_preserves_extensions(kind, keys, writer):
     original = _config()
     doc = deepcopy(original)
     opening = doc["spaces"][0]["openings"][0]
@@ -128,8 +129,8 @@ def test_opening_dimensions_follow_result_type_even_when_old_client_preserves_ex
     if kind != "window":
         opening["sill_height_cm"] = "inapplicable"
     if kind in {"gate", "passage"}:
-        opening.pop("height_cm")
-    checked = _ordinary(doc, original)["spaces"][0]["openings"][0]
+        opening["height_cm"] = "inapplicable"
+    checked = _ordinary(doc, original, writer)["spaces"][0]["openings"][0]
     assert checked.keys() & {"height_cm", "sill_height_cm"} == keys
 
 

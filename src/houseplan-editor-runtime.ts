@@ -6409,6 +6409,7 @@ public _openingClick(raw: number[]): void {
         ...(rebound.opening_features ? { openingFeatures: structuredClone(rebound.opening_features) } : {}),
         swingPosition: rebound.swing_position,
         height_cm: rebound.height_cm, sill_height_cm: rebound.sill_height_cm,
+        fixedSpanHeight: hasOpeningSpanHeight(rebound.type) && rebound.height_cm !== undefined,
       } : {
         type: place.type, lengthCm: place.lengthCm, contact: '', lock: '',
         invert: false, lightTransparent: false, flipH: place.flipH, flipV: place.flipV,
@@ -6443,6 +6444,7 @@ public _editOpening(o: RenderOpening): void {
       id: o.id,
       type: o.type,
       height_cm: o.height_cm, sill_height_cm: o.sill_height_cm,
+      fixedSpanHeight: hasOpeningSpanHeight(o.type) && o.height_cm !== undefined,
       lengthCm: Math.round((o.rlen / this.host._gridPitch) * this.host._cellCm),
       lengthTouched: false,
       contact: o.contact || '',
@@ -11128,7 +11130,7 @@ public _renderOpeningDialog(): TemplateResult {
     const d = this.host._openingDialog!;
     const leafEdit = d.editingLeaf;
     const spanHeight = hasOpeningSpanHeight(d.type);
-    const fixedSpanHeight = spanHeight && (d.fixedSpanHeight ?? d.height_cm !== undefined);
+    const fixedSpanHeight = spanHeight && d.fixedSpanHeight === true;
     const verticalFields = openingDialogVerticalFields(d.type, this.host._haOpeningSpanHeightApi === 1);
     const spaceSettings = this.host._serverCfg?.spaces?.find(space => space.id === this.host._space)?.settings;
     const wallHeightCm = Number(spaceSettings?.wall_section_height_cm ?? ISO_VIEW_PROFILE.sectionHeightCm);
@@ -11320,7 +11322,7 @@ public _renderOpeningDialog(): TemplateResult {
                     this.host._openingDialog = {...d,heightInput:{...d.heightInput,[key]:{text,badInput}},
                       ...(parsed.ok && !badInput ? {[key]:parsed.value} : {})};
                   }})}
-                ${invalid ? html`<p class="hpf-error" role="alert">${st('scene.height.error')}</p>` : nothing}`;
+                ${invalid ? html`<p class="hpf-error" role="alert">${st(spanHeight ? 'opening.fixed_span_height.error' : 'scene.height.error')}</p>` : nothing}`;
             })}
           ` : nothing}
           ${featureFields}

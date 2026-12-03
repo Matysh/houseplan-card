@@ -181,6 +181,13 @@ try {
     assert.deepEqual(openingShape(findOpening(changed, id)), openingShape({ ...before, height_cm: 150 }));
     await editOpening(id);
     assert.equal(await openingHeight.inputValue(), '150');
+    await expectInvalid(opening, openingHeight, '');
+    assert.equal(await openingHeight.isEnabled(), true);
+    await openingHeight.fill('160');
+    await save(opening, value => findOpening(value, id).height_cm === 160,
+      'Replacing a saved opening span height did not save');
+    await editOpening(id);
+    assert.equal(await openingHeight.inputValue(), '160');
     await fixedHeight.click();
     assert.equal(await openingHeight.isDisabled(), true);
     const reset = await save(opening, value => !('height_cm' in findOpening(value, id)),

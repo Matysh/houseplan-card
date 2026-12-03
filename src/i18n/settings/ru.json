@@ -79,6 +79,7 @@
   "space.wall_section_height.help.aria": "Высота стен",
   "space.error_wall_section_height": "Введите от 1 до 600 см (от 0,39 до 236,22 дюйма) или оставьте поле пустым.",
   "opening.fixed_span_height": "Проём не до потолка",
+  "opening.fixed_span_height.error": "Введите высоту проёма в указанном диапазоне.",
   "opening.fixed_span_height.help": "Задаёт высоту проёма от пола в 3D. Срез стены ограничивает видимую часть.",
   "opening.height_3d": "Высота проёма",
   "opening.sill_3d": "Высота нижней грани над полом",
