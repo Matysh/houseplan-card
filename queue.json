@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32535,
+  "revision": 32536,
   "nextTicket": 845,
   "nextFence": 845,
   "tasks": {
@@ -6651,7 +6651,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796319531282,
       "reviewEntry": 4,
-      "patchId": "5f485883e4f65a4909a7d50cc39b758830eb7f77",
+      "patchId": "9410c11b1afe676b87748484adf67aa21faf70b7",
       "changedFiles": [
         "custom_components/houseplan/core/marker_height.py",
         "custom_components/houseplan/core/plan_commands.py",
@@ -7675,10 +7675,11 @@
     "token": "844:finish:4550291f-ebf2-45f5-8c8f-8f1603f8096e:finish:1:admit",
     "fence": 844,
     "materialSha": "1eed7dca8df5cb2577b10d7c089d2b0922979909",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
+    "phase": "testing",
     "admittedAt": 1796319537068,
-    "expiresAt": 1796319837068
+    "expiresAt": 1796319844037,
+    "patchId": "9410c11b1afe676b87748484adf67aa21faf70b7"
   },
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
@@ -7971,6 +7972,10 @@
     },
     "finish:1f389587-18fe-478c-9b6c-94f7590be4e5:finish:3:return": {
       "digest": "6f7845e30f11317fe4e035e838c0f6bdb300fd251344753146e3afd68294b842",
+      "issue": 1650
+    },
+    "finish:4550291f-ebf2-45f5-8c8f-8f1603f8096e:finish:2:synchronized": {
+      "digest": "8e9ff30cf82bdb1dea9a4e999dc53635853a9c929556b8877a722e76481de9c7",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
