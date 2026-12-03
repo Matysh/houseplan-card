@@ -23,7 +23,10 @@ const { page, browser } = await startIsoPaintScene({ configureFixture(fixture) {
     fixture.devices[id] = { id, name: 'Fictional leak sensor' };
     fixture.entities[entity] = { entity_id: entity, device_id: id };
     fixture.states[entity] = { entity_id: entity, state: 'off', attributes: { device_class: 'moisture', linkquality: 255 } };
-    fixture.layout[id] = { s: space.id, x: .2 + i * .1, y: .52 - (.013 + i * .005) };
+    // Keep one marker behind the near wall and two far enough inside the room
+    // for the depth-tested captions themselves to be visible.
+    const offset = i === 2 ? .023 : .068 + (i - 3) * .016;
+    fixture.layout[id] = { s: space.id, x: .2 + i * .1, y: .52 - offset };
     return { ...marker, id, binding: 'device:' + id, icon: 'mdi:water-alert', size: 2,
       display: 'icon', value_badge: { enabled: false } };
   });
@@ -60,11 +63,14 @@ try {
       const card = window.__isoPaint;
       return [...card.renderRoot.querySelectorAll('.dev[data-id^="fixture-leak-"] .lqi')].map(label => {
         const marker = label.closest('.dev');
-        const rect = label.getBoundingClientRect();
-        return { id: marker.dataset.id, text: label.textContent.trim(), bounds: rect.toJSON(),
+        const silhouette = card._plan3dHost?.screenCoreSilhouettes(new Set([marker.dataset.id]))[0];
+        if (!silhouette?.length) throw Error('A painted core is required for ' + marker.dataset.id);
+        const xs = silhouette.map(point => point[0]);
+        const x = (Math.min(...xs) + Math.max(...xs)) / 2;
+        return { id: marker.dataset.id, text: label.textContent.trim(), x,
           native: marker.hasAttribute('data-hp-3d-native'),
           insideMask: !!label.closest('.device-occlusion-body') };
-      });
+      }).sort((a, b) => a.x - b.x);
     });
     const painted = await page.screenshot();
     const probe = async (depthTest, visible = true) => {
@@ -88,8 +94,14 @@ try {
     const label = `${view}/${zoom}`;
     const maskDelta = (await compareInPage(page, painted, unmasked)).differing;
     check(`${label}: wall depth still covers part of the native markers`, signals.every(row => row.native) && maskDelta > 30);
-    const readings = signals.map(row => {
-      const actual = signalPixels(painted, row.bounds), expected = signalPixels(reference, row.bounds);
+    const { width, height } = page.viewportSize();
+    const readings = signals.map((row, index) => {
+      // Captions are now painted in WebGL. Each sensor owns a separate column
+      // of this fixture, divided halfway between the painted cores.
+      const left = index ? (row.x + signals[index - 1].x) / 2 : 0;
+      const right = index + 1 < signals.length ? (row.x + signals[index + 1].x) / 2 : width;
+      const bounds = { x: left, y: 0, width: right - left, height };
+      const actual = signalPixels(painted, bounds), expected = signalPixels(reference, bounds);
       return { ...row, pixels: actual.length, reference: expected.length,
         intact: actual.length === expected.length && actual.every((offset, i) => offset === expected[i]) };
     });

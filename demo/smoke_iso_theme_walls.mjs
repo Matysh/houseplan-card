@@ -69,21 +69,23 @@ try {
   await zoomIsoPaint(page, 1.2);
   const beforeWheel = await frame();
   assert.notEqual(beforeWheel, initial);
-  const during = await stage.evaluate(element => {
-    const card = window.__isoPaint;
-    const previous = element.querySelector('canvas[data-hp-plan-3d-ready]');
-    const { x, y, width, height } = element.getBoundingClientRect();
-    element.dispatchEvent(new WheelEvent('wheel', {
-      clientX: x + width / 2, clientY: y + height / 2,
-      deltaY: -80, bubbles: true, cancelable: true,
-    }));
-    // With reduced motion the first live camera sample is painted in this
-    // wheel task. A later rAF can run after the wheel lease on a loaded host.
-    const canvas = element.querySelector('canvas[data-hp-plan-3d-ready]');
-    return { active: card._cameraTransition.active, sameCanvas: !!canvas && canvas === previous, image: canvas?.toDataURL() };
+  const initialEye = await canvas.evaluate(node => {
+    window.__wallThemeCanvas = node;
+    return window.__isoPaint._plan3dHost.viewport.painted.camera.position.toArray();
   });
-  assert.ok(during.active && during.sameCanvas && during.image, 'The live canvas stays mounted through wheel input');
-  assert.notEqual(during.image, beforeWheel, 'The live canvas presents the new wheel crop before the settled render');
+  const { x, y, width, height } = await stage.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.wheel(0, -80);
+  await page.waitForFunction(previous => {
+    const host = window.__isoPaint._plan3dHost;
+    return host?.freeCamera && host.viewport.painted.camera.position.toArray()
+      .some((value, index) => Math.abs(value - previous[index]) > 1e-6);
+  }, initialEye);
+  const during = await canvas.evaluate(node => ({
+    sameCanvas: node === window.__wallThemeCanvas, image: node.toDataURL(),
+  }));
+  assert.ok(during.sameCanvas, 'The live canvas stays mounted through wheel input');
+  assert.notEqual(during.image, beforeWheel, 'The live canvas shows the physical wheel movement');
   assert.ok(solidColour(during.image, opaqueCap) > 30, 'Opaque caps remain visible during motion');
   await settleIsoPaint(page);
   assert.ok(solidColour(await frame(), opaqueCap) > 30);

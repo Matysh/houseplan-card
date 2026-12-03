@@ -116,18 +116,22 @@ try {
   await ready();
   const transformed = await probes();
   const room = await hover(transformed.right);
-  const previousZoom = await page.evaluate(() => window.__card._zoom);
+  const previousEye = await page.evaluate(() => window.__card._plan3dHost.viewport.painted.camera.position.toArray());
   await page.mouse.wheel(0, -130);
-  await page.waitForFunction(previous => window.__card._zoom > previous && !window.__card._cameraGestureActive, previousZoom);
+  await page.waitForFunction(previous => {
+    const card = window.__card, host = card._plan3dHost;
+    return host?.freeCamera === true && !card._cameraGestureActive
+      && host.viewport.painted.camera.position.toArray().some((part, index) => Math.abs(part - previous[index]) > 1e-6);
+  }, previousEye);
   const zoomed = await probes();
   const afterZoom = await hover(zoomed.left);
   result.rotatedTransparentWall = !room.tipRoom && room.room === 'right' && room.outline;
   result.zoomKeepsSectionAlignment = afterZoom.room === 'left' && afterZoom.outline;
   const beforePan = (await probes()).right;
   await page.mouse.move(zoomed.left.x, zoomed.left.y);
-  await page.mouse.down();
+  await page.mouse.down({ button: 'right' });
   await page.mouse.move(zoomed.left.x - 80, zoomed.left.y + 40, { steps: 6 });
-  await page.mouse.up();
+  await page.mouse.up({ button: 'right' });
   await page.waitForFunction(() => !window.__card._cameraGestureActive);
   const panned = await probes();
   const afterPan = await hover(panned.right);
