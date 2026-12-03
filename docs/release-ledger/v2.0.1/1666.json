@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1666,
+  "baseStable": "v2.0.1",
+  "category": "line-fix",
+  "rationale": "Restores the accepted 2.1 beta behavior for WebGL room controls, vacuum trails and Zigbee overlays. The issues arose in the 2.1 development line.",
+  "summary": {
+    "ru": "Восстановлены зоны нажатия и вписывание комнат в 3D, привязки маршрута пылесоса и отображение Zigbee.",
+    "en": "Restore 3D room controls, vacuum trail alignment and Zigbee overlays."
+  }
+}
