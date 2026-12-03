@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1883,
+  "revision": 1884,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -453565,13 +453565,15 @@
           "from": "ee1e6bfc0f5c6b969884165d40022c921e3ebb58",
           "to": "4911909b342e5d42d34546be3c826a24e50618db",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "6af9fa7cf604b07fa12bc86bdab8f03a4dded029"
         },
         {
           "from": "4911909b342e5d42d34546be3c826a24e50618db",
           "to": "6af9fa7cf604b07fa12bc86bdab8f03a4dded029",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff"
         }
       ],
       "diagnostics": [],
@@ -454119,7 +454121,8 @@
           "sha": "d8bc83a861e0a99ec4e72c28efaac53f44771cb4"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
           "issue": 1664,
           "branch": "issue/1664-release-return-6af9fa7cf604",
           "worktree": "/home/matysh/hp-934-r2/artifacts/process-next/return-worktrees/6af9fa7cf604",
@@ -461032,7 +461035,8 @@
     "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:completion:37c38b31-b509-4975-a3db-e4119331bf9f": "97e5b5be03eaa7e49d5696cdea255673acf13de74d3b83bdf5a3f54d318e454a",
     "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:completion:82eb01ff-405e-4e0c-86b9-4c09c0d52426": "a93d8b94eb789514edd49b7d2b262e2f2963650ba5ab0fdb225af6aa5da24550",
     "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:completion:60a8c6b3-80c4-49b7-8063-04cc8b08a2ca": "51d4af7a317ef08be9dc4f2976b5982e309551c812be14c9b1923daa2c8d7b20",
-    "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:completion:6546dc4f-ce7c-44ee-a5ec-e7fea6e4c517": "0876bf26fd5034200bbc55168d305f61dd728bf0b8e86f4afece055f8c875c50"
+    "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:completion:6546dc4f-ce7c-44ee-a5ec-e7fea6e4c517": "0876bf26fd5034200bbc55168d305f61dd728bf0b8e86f4afece055f8c875c50",
+    "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:completion:01b15791-1507-4469-965e-59f91d876308": "1795c8e20be811ac2c29ebfd401bf6f064b5c3efd5910af54f9ace4d5a4cc971"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
