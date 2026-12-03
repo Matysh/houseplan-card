@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32482,
+  "revision": 32483,
   "nextTicket": 842,
   "nextFence": 842,
   "tasks": {
@@ -6650,7 +6650,45 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796316867083,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "d068d0887affdcc726fded5c2f3335cf903d442c",
+      "changedFiles": [
+        "custom_components/houseplan/core/marker_height.py",
+        "custom_components/houseplan/core/plan_commands.py",
+        "custom_components/houseplan/websocket_api.py",
+        "demo/performance/webgl-benchmark.mjs",
+        "demo/smoke_iso_label_bounds.mjs",
+        "demo/smoke_plan_3d_free_camera.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/ISOMETRIC.md",
+        "docs/SCOPE.md",
+        "docs/TOUCH-SUPPORT.md",
+        "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
+        "docs/release-ledger/v2.0.1/1650.json",
+        "src/card-plan-3d.ts",
+        "src/editors/marker-form-state.ts",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts",
+        "src/led-strip-editor.ts",
+        "src/marker-height.ts",
+        "src/plan-3d-caption-depth.ts",
+        "src/plan-3d-captions.ts",
+        "src/plan-3d-floor-detail.ts",
+        "src/plan-3d-free-camera.ts",
+        "src/plan-3d-host.ts",
+        "src/plan-3d-inertia.ts",
+        "src/plan-3d-label-plane.ts",
+        "src/plan-3d-markers.ts",
+        "src/plan-3d-viewport.ts",
+        "src/plan-3d-wall-shell.ts",
+        "src/plan-3d-world.ts",
+        "src/styles/iso-lab-markers.styles.ts",
+        "test/plan-3d-free-camera.test.mjs",
+        "tests_backend/test_ha_marker_copy.py",
+        "tests_backend/test_marker_height.py"
+      ]
     },
     "1652": {
       "issue": 1652,
@@ -7608,10 +7646,11 @@
     "token": "841:finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5:finish:1:admit",
     "fence": 841,
     "materialSha": "b62da5aeca5769732924f952a2ac4ef92f0536d5",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
+    "phase": "testing",
     "admittedAt": 1796316871512,
-    "expiresAt": 1796317171512
+    "expiresAt": 1796317178082,
+    "patchId": "d068d0887affdcc726fded5c2f3335cf903d442c"
   },
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
@@ -7748,6 +7787,10 @@
     },
     "github:46955142503:1:completions:report:49a530f770560b381f135b74d88b53e4a52543ef5706e84419820fb5617b2421": {
       "digest": "f24caf7f6985b93e0bdab9f1b6da9dfd1fdb88b4e617a57b81e05418c659987b",
+      "issue": 1650
+    },
+    "finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5:finish:2:synchronized": {
+      "digest": "84d1fcd8b220fbb2ba0a57879847774e4dc04fe687462b1c5fa2638503b6341b",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
