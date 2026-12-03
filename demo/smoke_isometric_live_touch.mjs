@@ -2,6 +2,7 @@
 import { launch, checkAll, finish } from './serve.mjs';
 import {commitWallSegmentModel} from '../test-build/wall-segment-model.js';
 import {editGraphFixture} from './helpers/graph-fixture.mjs';
+import { testSurfaceReady } from './helpers/test-surface-ready.mjs';
 
 const { page, browser } = await launch(
   { width: 430, height: 820 }, 1, [], { hasTouch: true, isMobile: true },
@@ -12,6 +13,7 @@ const solidConfig=commitWallSegmentModel(await page.evaluate(()=>structuredClone
 editGraphFixture(solidConfig,'f1',{kind:'thickness',rooms:solidConfig.spaces.find(space=>space.id==='f1').rooms.map(room=>room.id),cm:15},
   draft=>{for(const wall of draft.wall_segments)wall.cm=15;});
 await page.evaluate(config=>window.__hpTest.setServerConfig(()=>config),solidConfig);
+await page.addScriptTag({ content: `window.__hp3dInputReady = ${testSurfaceReady.toString()};` });
 const out = await page.evaluate(async () => {
   const original = window.__card;
   const root = (card) => card.renderRoot;
@@ -128,8 +130,20 @@ const out = await page.evaluate(async () => {
   const stableLayers = ({verticalOpenings,rawDecor,rawFlatFurniture,rawVolumeFurniture,...stable}) => stable;
   const flat = layers();
   const flatVacuumTrailD = root(original).querySelector('.vactrail path.core[data-vacuum-owner="iso-vacuum"]')?.getAttribute('d') || '';
-  // #649: the General settings switch, delivered as a server config push.
-  await window.__hpTest.setVolumetricView(true);
+  // Deliver the Display setting through the real config subscription. Wait
+  // for both its revision and an interactive 3D frame on the software GPU.
+  const next = structuredClone(original._serverCfg);
+  next.settings = { ...next.settings, volumetric_view: true };
+  const revision = window.__pushServerConfig(next);
+  const ready = () => original._cfgRev >= revision && window.__servedRevision.config >= revision
+    && !!root(original).querySelector('.stage.projection-iso') && window.__hp3dInputReady(original);
+  const deadline = performance.now() + 15000;
+  while (!ready()) {
+    if (performance.now() > deadline) {
+      throw new Error(`The first 3D frame did not accept input (revision ${original._cfgRev}/${revision}, transition ${original._modeTransitionBusy})`);
+    }
+    await wait(20);
+  }
   configSpace = original._serverCfg.spaces.find((space) => space.id === 'f1');
   await ensureIsoRuntime(original);
   await window.__hpTest.settled();
