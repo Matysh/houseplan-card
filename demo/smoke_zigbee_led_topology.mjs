@@ -292,13 +292,26 @@ try {
   await hover('d_light1', true);
   check('container resize updates the projected endpoints and fixed-screen halos', (await inspect()).anchors.every(a => a.aligned
     && Math.abs(a.width - 14) < .25 && Math.abs(a.height - 14) < .25));
+  const beforeOrbit = (await inspect()).anchors.find(a => a.id === 'd_light1').centre;
   await page.mouse.move(950, 740);
   await page.mouse.down();
   await page.mouse.move(910, 715, { steps: 5 });
   await page.mouse.up();
   await hover('d_light1', true);
-  check('native camera pan preserves current-path endpoint geometry', (await inspect()).lines === 2
-    && (await inspect()).anchors.every(a => a.aligned));
+  const orbited = await inspect(), afterOrbit = orbited.anchors.find(a => a.id === 'd_light1')?.centre;
+  check('free 3D orbit keeps native LED paths and their route endpoints aligned',
+    await page.evaluate(() => window.__card._plan3dHost.freeCamera)
+    && orbited.lines === 2 && orbited.anchors.length === 2 && orbited.anchors.every(a => a.aligned)
+    && !!afterOrbit && Math.hypot(afterOrbit.x - beforeOrbit.x, afterOrbit.y - beforeOrbit.y) > 5);
+  await page.mouse.move(950, 740);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(920, 730, { steps: 5 });
+  await page.mouse.up({ button: 'right' });
+  await hover('d_light1', true);
+  const panned = await inspect(), afterPan = panned.anchors.find(a => a.id === 'd_light1')?.centre;
+  check('free 3D pan keeps native LED paths and their route endpoints aligned',
+    panned.lines === 2 && panned.anchors.length === 2 && panned.anchors.every(a => a.aligned)
+    && !!afterOrbit && !!afterPan && Math.hypot(afterPan.x - afterOrbit.x, afterPan.y - afterOrbit.y) > 5);
   await page.setViewportSize({ width: 1100, height: 900 });
   await page.evaluate(() => window.__hpTest.setVolumetricView(false));
   await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {

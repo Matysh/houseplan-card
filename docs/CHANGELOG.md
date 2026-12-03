@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep LED strips interactive and their Zigbee routes aligned during free 3D navigation (#1650).
 - Draw visible Zigbee readings above overlapping room captions in 3D (#1132, #1650).
 - Keep vacuum trails aligned with the floor and the robot while moving the free 3D camera (#1650).
 - Keep room labels easy to tap in 3D and preserve the fixed camera when fitting a room (#1650).
