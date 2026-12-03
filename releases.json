@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1858,
+  "revision": 1859,
   "active": "v2.1.0-beta.1-20261204",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -441463,7 +441463,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.0-beta.1",
         "candidate": "6af9fa7cf604b07fa12bc86bdab8f03a4dded029",
         "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
         "issues": [
@@ -453581,6 +453581,117 @@
         "selectionDigest": "c99ed04fd20003288a37e5e00095ec9c6f100006fb1023a6914500a3ff946770",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.0-beta.1",
+          "candidate": "6af9fa7cf604b07fa12bc86bdab8f03a4dded029",
+          "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+          "issues": [
+            {
+              "number": 1650,
+              "commits": [
+                "0c79dff44cb0529e588e5d99172060418809bb42",
+                "1d937f1030439bffdd651997c5ba4103a2063dcc",
+                "1eed7dca8df5cb2577b10d7c089d2b0922979909",
+                "499d4699431535153cfd20463bf7c41ef5b4fba0",
+                "4b5d1cb49c9492f2889b8eee2d29eff77be1f07e",
+                "b62da5aeca5769732924f952a2ac4ef92f0536d5"
+              ]
+            },
+            {
+              "number": 1653,
+              "commits": [
+                "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09"
+              ]
+            },
+            {
+              "number": 1654,
+              "commits": [
+                "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
+              ]
+            },
+            {
+              "number": 1655,
+              "commits": [
+                "281fab657500935911f2b2f32f83d7f686740dae",
+                "567a48f885d36ef02cd7593777344b29b7a057bd",
+                "b5b9ed0eeca9be275dac6101eabe457823d840cc"
+              ]
+            },
+            {
+              "number": 1658,
+              "commits": [
+                "03900d93af9c0437065b88f90351a112d625b8d4"
+              ]
+            },
+            {
+              "number": 1659,
+              "commits": [
+                "42bcb638dbbbf2e7e79e386de06bd5d2ccdbaee5",
+                "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+                "55a56670b0d23a53665c9f12edbdebb1e0dacbcf",
+                "b1915d814e964b99142ae03f1d8f3e79e4f2e170",
+                "d3d22bc3dc9bdaf5d4ef9790b7f9bafa2e87e4cc"
+              ]
+            },
+            {
+              "number": 1660,
+              "commits": [
+                "7289e83c8e63b75ac6a56d250c829484115c70bd"
+              ]
+            },
+            {
+              "number": 1661,
+              "commits": [
+                "015823ac713eaaf2e104447d54a5ac71ec4c2240",
+                "6ff41a013711bd071d14b7f10de3becab26cfb9e",
+                "b681d68a2571565332b33e4fa802ba968d9409a2",
+                "bb258fed909996d6a184353bd109c149a3ccacaa",
+                "ee1e6bfc0f5c6b969884165d40022c921e3ebb58"
+              ]
+            },
+            {
+              "number": 1662,
+              "commits": [
+                "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
+              ]
+            },
+            {
+              "number": 1663,
+              "commits": [
+                "17e95e734425d33de56103acb320b3d638acdfcd",
+                "1c91d065a17d32ec34cea1a16519ecdb1387230b",
+                "337631c4fa955c3de4e781c8046154e23990e106",
+                "58c5db8ee80e60404e075125541816a77f2eeb69",
+                "5a4f6c40470763f573c10baa721f036efefe7d02",
+                "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba",
+                "db96ee466d7a3e26025bc49615c7e686291a4595",
+                "f5de741f24db8a39449f34a0214fb24b88d36647"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1650,
+          1653,
+          1654,
+          1655,
+          1658,
+          1659,
+          1660,
+          1661,
+          1662,
+          1663
+        ],
+        "version": "2.1.0-beta.1",
+        "body": "<!-- release: v2.1.0-beta.1 -->\n\n## House Plan 2.1.0-beta.1\n\n### Что нового\n\n- Свободная камера в 3D позволяет вращать, перемещать и приближать план и плавно возвращаться к готовым ракурсам. [#1650](https://github.com/Matysh/houseplan-card/issues/1650)\n- Для отдельных участков стен и перегородок можно задать свою высоту. Ворота и проходы по умолчанию доходят до верхнего среза стены, поддерживают фиксированную высоту, а откатные ворота могут открываться вверх. [#1659](https://github.com/Matysh/houseplan-card/issues/1659) · [#1661](https://github.com/Matysh/houseplan-card/issues/1661) · [#1662](https://github.com/Matysh/houseplan-card/issues/1662)\n- У прямых лестниц можно включить ступенчатый вырез снизу. Для пропущенных GLB-моделей видна причина, включая отдельный сбой 2D-превью. [#1653](https://github.com/Matysh/houseplan-card/issues/1653) · [#1658](https://github.com/Matysh/houseplan-card/issues/1658)\n- После ошибки запуска 3D план остаётся доступен в 2D и позволяет повторить запуск. Тени и трафаретный буфер WebGL готовятся по мере необходимости. [#1663](https://github.com/Matysh/houseplan-card/issues/1663)\n\n### What’s new\n\n- Orbit, pan and zoom freely in 3D, then return smoothly to a preset. [#1650](https://github.com/Matysh/houseplan-card/issues/1650)\n- Set a custom height for any wall segment or partition. Gates and open passages reach the wall cut by default and support a fixed height. Sliding gates can also lift vertically. [#1659](https://github.com/Matysh/houseplan-card/issues/1659) · [#1661](https://github.com/Matysh/houseplan-card/issues/1661) · [#1662](https://github.com/Matysh/houseplan-card/issues/1662)\n- Straight stairs can have a stepped open underside. The plan explains why a GLB model was skipped, including failures limited to the 2D preview. [#1653](https://github.com/Matysh/houseplan-card/issues/1653) · [#1658](https://github.com/Matysh/houseplan-card/issues/1658)\n- After a 3D startup failure, the plan stays interactive in 2D and offers a retry. WebGL prepares shadows and stencil only when needed. [#1663](https://github.com/Matysh/houseplan-card/issues/1663)\n\n[Полный список изменений / Full changelog](https://github.com/Matysh/houseplan-card/compare/v2.0.1...v2.1.0-beta.1)\n",
+        "technical": {
+          "ru": "## v2.1.0-beta.1 — 2026-12-04\n\n- WebGL выделяет трафаретный буфер и готовит тени по потребности. После сбоя запуска план остаётся интерактивным в 2D с кнопкой «Повторить 3D». (#1663)\n- В настройках проёмов блок привязки к стене появляется при потерянной привязке или недостаточном отступе от торца (#1660).\n- У прямой лестницы вверх появился ступенчатый вырез снизу в WebGL 3D. Настройка доступна в свойствах и диалоге лестницы (#1653).\n- Показывать на текущем этаже, какие GLB-модели пропущены и почему, с отдельной причиной сбоя 2D-превью (#1658).\n- Откатные ворота могут открываться вверх. В открытом положении проём свободен в 2D и 3D. (#1662)\n- Задавайте отдельную высоту в 3D отрезку стены комнаты или независимой стены (#1661).\n- Ворота и проходы по умолчанию доходят до среза стены в 3D. Можно задать фиксированную высоту (#1659).\n- Свободно вращайте и приближайте 3D-план, плавно возвращайтесь к готовым ракурсам и задавайте высоту устройств с учётом среза стен их этажа (#1650).",
+          "en": "## v2.1.0-beta.1 — 2026-12-04\n\n- Allocate WebGL stencil and shadows on demand. Recover from graphics startup failures in interactive 2D with an explicit 3D retry. (#1663)\n- Show wall binding details in opening settings only when the host is missing or the opening is too close to an end (#1660).\n- Add a stepped open underside for straight ascending stairs in WebGL 3D. Configure it in Properties or the stair dialog (#1653).\n- Show which GLB models were skipped on the current floor and why, with a specific warning when only the 2D preview fails (#1658).\n- Sliding gates can lift vertically. The open gate leaves a clear opening in 2D and 3D. (#1662)\n- Set a separate 3D height for any room wall segment or independent wall (#1661).\n- Make gates and open passages reach the full 3D wall cut by default, with an optional fixed height (#1659).\n- Orbit, pan and move through the 3D plan, return smoothly to a preset, and set device height using the actual wall cut of its floor (#1650)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -460475,7 +460586,8 @@
     "ship-review:prepare:bbab1815-26d9-487e-8519-3bf25aeb69f7": "b2bf33fbbd16442bc74e53c56c3967ab8a00f0f67d417d60f70c21c3186314e9",
     "ship-review:result:1a4ce2a9-afc8-4948-809e-61d1a035b02a": "c4054a7a402766e5b13e58fbb66b08ae248ee1132f5756890473a94c9ee2a3ad",
     "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:runner-report": "352492ce67ef614710f48ac4a356ee196f538f9d4a060932bc1859b9114817a8",
-    "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:metrics": "0c4f6822caf7fd0b48aef226a0f62fe32a81e7c0112a6cf5ba875c2c639404da"
+    "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:metrics": "0c4f6822caf7fd0b48aef226a0f62fe32a81e7c0112a6cf5ba875c2c639404da",
+    "publish:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029:prepared:4630fb9c-75f9-4034-9063-378a695d1d27": "56634b4f133c40112b30618bc028161cf22875c2c937d95a05748a5122e90794"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
