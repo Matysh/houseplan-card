@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32769,
+  "revision": 32770,
   "nextTicket": 850,
   "nextFence": 850,
   "tasks": {
@@ -7804,6 +7804,10 @@
       "digest": "275aca46b7eed563b4532dd75a4183c9eb074019c7fd38a9e38acac69ee8e015",
       "issue": 1662
     },
+    "github:47175953613:1:dev-webhook:e80d2243-c32e-4733-ad01-64f65889326c:delivered": {
+      "digest": "e2691c310d483d79dbb5a2a9f5ac655775ef8b7f9c1732457253a9258d331748",
+      "issue": 1662
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7946,7 +7950,7 @@
   },
   "devWebhook": {
     "sourceSha": "03900d93af9c0437065b88f90351a112d625b8d4",
-    "status": "pending",
+    "status": "delivered",
     "integrationTree": "9a9df81b32efd0067211fe05519a11c9431b9e37"
   }
 }
