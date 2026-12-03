@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32810,
-  "nextTicket": 850,
+  "revision": 32811,
+  "nextTicket": 851,
   "nextFence": 850,
   "tasks": {
     "934": {
@@ -6718,14 +6718,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1659-opening-height",
-      "materialSha": "e3579f94ed1b98ef780c2509b0541a11ae0b5eb6",
+      "materialSha": "b1915d814e964b99142ae03f1d8f3e79e4f2e170",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 848,
-      "queued": false,
+      "ticket": 850,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796322223344,
-      "reviewEntry": 1,
+      "readyAt": 1796323947548,
+      "reviewEntry": 2,
       "patchId": "c11b34320460a846c75979d67a4f442361ed2348",
       "changedFiles": [
         "custom_components/houseplan/core/plan_commands.py",
@@ -6754,7 +6754,6 @@
         "test/iso-openings.test.mjs",
         "tests_backend/test_scene_heights.py"
       ],
-      "reason": "s6-budget-expansion",
       "notice": {
         "key": "1:s6-budget-expansion",
         "reason": "s6-budget-expansion",
@@ -7649,7 +7648,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1659
+  ],
   "active": null,
   "events": {
     "github:47173248430:1:completions:message:b76e48db5ebc1680ff144a0b7d8adc04a001be3ebe23107e9f27280113b2ae51": {
@@ -7769,6 +7770,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
+      }
+    },
+    "finish:2cd09d3e-9b29-4e6f-bd4c-5517161a3ad5": {
+      "digest": "55bad4f6ac0e779bab5ff13e69241ec718465709c0e414c7734cca05bd045e18",
+      "issue": 1659,
+      "message": {
+        "kind": "queued",
+        "issue": 1659,
+        "at": 1796323947548,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b1915d814e964b99142ae03f1d8f3e79e4f2e170"
       }
     }
   },
