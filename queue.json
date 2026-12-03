@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32635,
+  "revision": 32636,
   "nextTicket": 848,
   "nextFence": 847,
   "tasks": {
@@ -6687,7 +6687,7 @@
       "ownerDecision": null,
       "ticket": 846,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796321136999,
       "reviewEntry": 1,
       "patchId": "cd1a249da52b3ada17c5d2a51fbf550507960b13",
@@ -6716,7 +6716,16 @@
         "test/stairs.test.mjs",
         "tests_backend/test_ha_import_export.py",
         "tests_backend/test_validation.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261203T180558991-028d39cd",
+        "name": "Тесты для задачи #1653 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261203T180558991-028d39cd/report.json",
+        "materialSha": "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09",
+        "status": "passed",
+        "finishedAt": "2026-12-03T18:07:34.354Z",
+        "failures": []
+      }
     },
     "1654": {
       "issue": 1654,
@@ -7694,9 +7703,9 @@
     "fence": 846,
     "materialSha": "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09",
     "expectedBase": "7289e83c8e63b75ac6a56d250c829484115c70bd",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796321141660,
-    "expiresAt": 1796321516237,
+    "expiresAt": 1796324855599,
     "patchId": "cd1a249da52b3ada17c5d2a51fbf550507960b13"
   },
   "events": {
@@ -7793,6 +7802,34 @@
         "track": "show",
         "layer": "product",
         "materialSha": "a09279973e1247dbc6856d1e3a234646cb240325"
+      }
+    },
+    "finish:0a257082-204f-4aa9-bed4-d1ea1064789f:finish:3:s6-complete": {
+      "digest": "0e72b37d7c6cb2c3c44e852a97f3c3cff17efdb38cb6f1e647299026b4bd73fb",
+      "issue": 1653,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1653,
+        "at": 1796321255599,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09",
+        "phase": "review",
+        "evidence": {
+          "id": "20261203T180558991-028d39cd",
+          "name": "Тесты для задачи #1653 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1096-scoped-validation-20261027/.git/process-next/runs/20261203T180558991-028d39cd/report.json",
+          "materialSha": "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09",
+          "status": "passed",
+          "finishedAt": "2026-12-03T18:07:34.354Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и решение\n\nПеренесён согласованный вариант прямого марша с настоящим ступенчатым вырезом из UI Lab. Свойства и полный диалог используют одно необязательное поле `undercut`. Старые планы и новые лестницы показывают сплошной марш. При смене направления выбор сохраняется для последующего возврата вверх. При преобразовании в винтовую лестницу поле удаляется.\n\n### Что проверить\n\nОдин физический меш определяет видимые поверхности и отбрасываемую тень. Выше пола у выреза есть ступенчатые горизонтали и вертикальные подступенки. На высоте пола нижняя поверхность отсутствует. Контуры берутся из граней, поэтому диагонали триангуляции в них не попадают. Пределы марша, высота, верхние ступени, 2D-символ и ссылка на этаж сохраняются.\n\n### Проверки\n\n- Сборка и адресные Node-тесты прошли. Тест лучами проверяет свободный проход под вырезом и перекрытие сплошным маршом, видимый верх и отсутствие нижнего полигона в плоскости пола.\n- Проверки backend, переносов и манифеста: 524 прошли, 1 пропущена штатно. Browser smoke на пиновом Chromium прошёл: свойства → сохранённый пакет → повторное открытие диалога → обратная запись сплошного профиля.\n- В пиновом Chromium сопоставил обе формы в одной синтетической сцене с предметами под маршами и одним действующим источником света. Просмотрены верхний ракурс, полный круг низких ракурсов и увеличенный вырез. Подтверждена активная карта теней. Новые эталоны не добавлялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
