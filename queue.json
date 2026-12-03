@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32390,
+  "revision": 32391,
   "nextTicket": 841,
   "nextFence": 841,
   "tasks": {
@@ -7632,7 +7632,7 @@
     "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
     "phase": "testing",
     "admittedAt": 1796285608118,
-    "expiresAt": 1796286146881,
+    "expiresAt": 1796286206922,
     "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82"
   },
   "events": {
@@ -7790,6 +7790,10 @@
     },
     "finish:cfcc0fc9-b181-406f-8f20-0d6e41cac730": {
       "digest": "c71e45e8db54adf9eede04bc8d9044bb97a900c13bcec003811d39c5c44b7f1e",
+      "issue": 1656
+    },
+    "finish:399211bf-400a-408f-b625-aabe33c83ec2": {
+      "digest": "2b1d42d4f7f2a31853a6290883d0e6f055e111a2a0c04fb4fea42cde4dc77f94",
       "issue": 1656
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
