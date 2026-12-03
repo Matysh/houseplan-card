@@ -18,7 +18,11 @@ export const isoLabMarkersStyles = css`
     --hp-iso-room-hit-plane:matrix(1,0,0,1,0,0);
   }
   .stage[data-hp-3d-room-captions] .roomlabel [data-hp-caption-ink] {opacity:0!important;}
-  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden] {pointer-events:none!important;}
+  /* The keyboard can still fit a room whose name is behind a wall. Disable
+     both independent child actions and the pseudo-element touch target. */
+  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden],
+  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden]::before,
+  .stage[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden] * {pointer-events:none!important;}
   .stage[data-hp-free-camera] .zoombadge,
   .stage[data-hp-free-camera] .iso-scene-surface,
   .stage[data-hp-3d-captions] .oplock .iso-marker-glass {visibility:hidden;pointer-events:none;}

@@ -70,6 +70,17 @@ try {
   await roomFit.focus();
   check('room-fit remains keyboard focusable',await roomFit.evaluate(
     target=>target.getRootNode().activeElement===target));
+  check('occluded room keeps its keyboard action but no pointer or touch target',await roomFit.evaluate(target=>{
+    const label=target.closest('.roomlabel');
+    label.setAttribute('data-hp-free-hidden','');
+    try {
+      target.focus();
+      const pointerless=[label,...label.querySelectorAll('button,a,[role="button"]')]
+        .every(node=>getComputedStyle(node).pointerEvents==='none');
+      return pointerless&&getComputedStyle(label,'::before').pointerEvents==='none'
+        &&target.getRootNode().activeElement===target;
+    } finally { label.removeAttribute('data-hp-free-hidden'); }
+  }));
   await page.keyboard.press('Tab');await page.mouse.move(5,5);
   await page.evaluate(async()=>{const c=window.__isoPaint,next=structuredClone(c._serverCfg);next.spaces[0].rooms[0].name='Room 1.1';c._serverCfg=next;await c.updateComplete;});
   await settleIsoPaint(page);
