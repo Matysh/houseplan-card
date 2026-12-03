@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fade Zigbee connections out while the 3D plan rotates and restore them at the new positions once the camera settles. (#1665)
+- Keep room labels easy to tap in 3D and preserve the fixed camera when fitting a room (#1650).
 
 ## v2.1.0-beta.1 — 2026-12-04
 
