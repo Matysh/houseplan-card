@@ -15,7 +15,9 @@ export const isoLabMarkersStyles = css`
   .stage.projection-iso.mode-view[data-hp-3d-room-captions] .roomlabel[data-hp-world] {
     left:var(--hp-free-x)!important;top:var(--hp-free-y)!important;
     transform:translate(-50%,-50%) var(--hp-room-world-plane)!important;
-    --hp-iso-room-hit-plane:matrix(1,0,0,1,0,0);
+  }
+  .stage.projection-iso.mode-view[data-hp-3d-room-captions] .roomlabel[data-hp-world]::before {
+    transform:translate(-50%,-50%) var(--hp-room-world-hit-plane, matrix(1,0,0,1,0,0));
   }
   .stage.projection-iso.mode-view[data-hp-3d-room-captions] .roomlabel [data-hp-caption-ink] {opacity:0!important;}
   /* The keyboard can still fit a room whose name is behind a wall. Disable
