@@ -131,7 +131,8 @@ export async function runWebglBenchmark({ profile, samples, warmups, iterations,
           await until(() => { fadeObserved ||= host().light.blends.size > 0; return fadeObserved; }, 'light fade starts');
         }, 'light state');
         const fadeStart = performance.now();
-        await until(() => host().light.blends.size === 0 && !host().animate, 'light fade completion');
+        // The shared RAF can keep animating a marker after the light has settled.
+        await until(() => host().light.blends.size === 0, 'light fade completion');
         await ready();
         const lightFade3dMs = performance.now() - fadeStart + stateUpdate3dMs;
         const gpuValues = [];

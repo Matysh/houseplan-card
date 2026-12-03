@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, finish } from './serve.mjs';
+import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
 
 const canvas = 'canvas[data-hp-plan-3d-ready]';
 const coords = (box, x, y) => [box.x + box.width * x, box.y + box.height * y];
@@ -14,7 +15,7 @@ const capture = async (page, name) => {
 };
 
 async function show3d(page) {
-  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  await page.evaluate(() => { if (!window.__isoPaint) window.__hpTest.setVolumetricView(true); });
   const view = page.locator(canvas);
   await view.waitFor({ state: 'visible' });
   return view;
@@ -22,27 +23,32 @@ async function show3d(page) {
 
 async function read(page) {
   return page.evaluate(() => {
-    const card = window.__card, host = card._plan3dHost, frame = host?.viewport.painted, stage = host?.canvas.closest('.stage');
+    const card = window.__isoPaint ?? window.__card;
+    const host = card._plan3dHost, frame = host?.viewport.painted, stage = host?.canvas.closest('.stage');
     return {
       free: host?.freeCamera, position: frame?.camera.position.toArray(),
       orientation: frame?.camera.quaternion.toArray(), zoom: card._zoom,
       crop: [host?.crop?.x, host?.crop?.y, host?.crop?.w, host?.crop?.h],
       preset: card._rotation, coasting: host?.coasting,
+      returning: Boolean(host?.returning), returnPending: Boolean(host?.returnPending),
       captionGroup: host?.captions.group.id, captionCount: host?.captions.group.children.length,
+      wallCount: host?.presentation.world.physical.walls.length,
+      floorCount: host?.presentation.world.physical.floor.length,
       stageOwnsCaptions: stage?.hasAttribute('data-hp-3d-room-captions'),
       frameTimes: JSON.parse(stage?.dataset.hpCameraFrameMs ?? '[]'),
     };
   });
 }
 
-const desktop = await launch({ width: 1220, height: 900 }, 2, [], { reducedMotion: 'no-preference' });
+const desktop = await startIsoPaintScene({ width: 1220, height: 900, dpr: 2, reducedMotion: 'no-preference' });
 try {
   const { page } = desktop;
   const view = await show3d(page), box = await view.boundingBox();
   assert.ok(box);
   const [x, y] = coords(box, .47, .58);
   const initial = await read(page);
-  assert.ok(initial.position && initial.stageOwnsCaptions && initial.captionCount > 0);
+  assert.ok(initial.position && initial.stageOwnsCaptions && initial.captionCount > 0 && initial.wallCount > 2 && initial.floorCount > 0,
+    JSON.stringify(initial));
   await capture(page, 'desktop-fixed');
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -69,16 +75,23 @@ try {
   assert.equal(approach.zoom, initial.zoom, 'free dolly does not overwrite the stored preset scalar');
   await capture(page, 'desktop-free');
 
+  await page.evaluate(() => {
+    const host = window.__isoPaint._plan3dHost, animate = host.animateFreeTo;
+    window.__freeCameraReturnOwners = [];
+    host.animateFreeTo = function (...args) {
+      window.__freeCameraReturnOwners.push(this.captions.group.id);
+      return animate.apply(this, args);
+    };
+  });
   for (const turn of [-1, 1]) {
-    await page.evaluate(turn => window.__card._rotatePlan(turn), turn);
-    await page.waitForFunction(() => window.__card._plan3dHost?.returning);
-    const moving = await read(page);
-    assert.equal(moving.captionGroup, initial.captionGroup);
-    await page.waitForFunction(() => window.__card._plan3dHost?.freeCamera === false);
+    await page.evaluate(async turn => { window.__isoPaint._rotatePlan(turn); await window.__isoPaint.updateComplete; }, turn);
+    try { await page.waitForFunction(() => window.__isoPaint._plan3dHost?.freeCamera === false, null, { timeout: 5000 }); }
+    catch (error) { throw new Error(JSON.stringify({ turn, camera: await read(page) }), { cause: error }); }
     const exact = await read(page);
     assert.equal(exact.zoom, initial.zoom);
     assert.equal(exact.captionGroup, initial.captionGroup);
   }
+  assert.deepEqual(await page.evaluate(() => window.__freeCameraReturnOwners), [initial.captionGroup, initial.captionGroup]);
   console.log(JSON.stringify({ case: 'desktop-orbit-pan-dolly-presets', samples: approach.frameTimes }));
 } finally {
   await finish(desktop.browser);
