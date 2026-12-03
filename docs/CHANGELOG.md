@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Allocate WebGL stencil and shadows on demand. Recover from graphics startup failures in interactive 2D with an explicit 3D retry. (#1663)
 - Show wall binding details in opening settings only when the host is missing or the opening is too close to an end (#1660).
 - Add a stepped open underside for straight ascending stairs in WebGL 3D. Configure it in Properties or the stair dialog (#1653).
 - Show which GLB models were skipped on the current floor and why, with a specific warning when only the 2D preview fails (#1658).
