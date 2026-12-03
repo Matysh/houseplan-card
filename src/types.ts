@@ -342,7 +342,7 @@ export interface WindowOpeningFeatures {
 export interface MotionOpeningFeatures {
   version: 1;
   mechanism?: 'swing' | 'slide';
-  slide_direction?: 'start' | 'end';
+  slide_direction?: 'start' | 'end' | 'up';
   manual?: OpeningManualPosition;
 }
 export type OpeningFeatures = WindowOpeningFeatures | MotionOpeningFeatures;

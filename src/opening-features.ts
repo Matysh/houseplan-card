@@ -6,8 +6,8 @@ import type {
 import { openingAmount, pointInPolygon, roomPoly } from './logic';
 
 export const OPENING_FEATURES_API = 1;
-export const openingSlideDirection = (features?: MotionOpeningFeatures | null): 'start' | 'end' =>
-  features?.slide_direction === 'start' ? 'start' : 'end';
+export const openingSlideDirection = (features?: MotionOpeningFeatures | null): NonNullable<MotionOpeningFeatures['slide_direction']> =>
+  features?.slide_direction === 'start' || features?.slide_direction === 'up' ? features.slide_direction : 'end';
 export interface OpeningEntityState { state: string; attributes?: { current_position?: unknown } }
 export type OpeningStateReader = (entity: string) => OpeningEntityState | null | undefined;
 export interface OpeningPosition {
@@ -26,7 +26,7 @@ export interface ResolvedOpeningLeaf {
 }
 export interface ResolvedOpeningVisual {
   readonly mechanism: 'swing' | 'slide';
-  readonly direction: 'start' | 'end';
+  readonly direction: ReturnType<typeof openingSlideDirection>;
   readonly side: 'negative' | 'positive';
   readonly leaves?: readonly ResolvedOpeningLeaf[];
   readonly unsupported: boolean;
@@ -72,7 +72,10 @@ export function assertOpeningFeatures(opening: Pick<OpeningCfg, 'type'> & { open
   } else if (opening.type === 'door' || opening.type === 'gate') {
     keys(f, ['version', 'mechanism', 'slide_direction', 'manual']);
     if (own(f, 'mechanism') && (typeof f.mechanism !== 'string' || !['swing', 'slide'].includes(f.mechanism))) fail();
-    if (own(f, 'slide_direction') && (typeof f.slide_direction !== 'string' || !['start', 'end'].includes(f.slide_direction))) fail();
+    if (own(f, 'slide_direction')) {
+      const upwards = f.slide_direction === 'up' && opening.type === 'gate' && f.mechanism === 'slide';
+      if (f.slide_direction !== 'start' && f.slide_direction !== 'end' && !upwards) fail();
+    }
     positionFields(f);
   } else fail();
 }
@@ -220,7 +223,7 @@ export function reparameterizeOpeningFeatures(opening: OpeningCfg, intendedAngle
   }
   const motion = motionOpeningFeatures(result);
   // Retained inactive direction also changes. Physical face is resolved by the carrier caller.
-  if (motion && (motion.mechanism === 'slide' || motion.slide_direction))
+  if (motion && motion.slide_direction !== 'up' && (motion.mechanism === 'slide' || motion.slide_direction))
     motion.slide_direction = openingSlideDirection(motion) === 'start' ? 'end' : 'start';
   return result;
 }

@@ -1,6 +1,8 @@
 """Opening-features v1: lossless data contract, not another wall model."""
 from __future__ import annotations
 
+from typing import Any
+
 import voluptuous as vol
 
 from .opening_features_model import clear_opening_bindings as clear_opening_bindings
@@ -23,7 +25,7 @@ def _text(value):
     return value
 
 
-POSITION_FIELDS = {
+POSITION_FIELDS: dict[vol.Marker, Any] = {
     vol.Optional("manual"): vol.In(("open", "closed")),
     vol.Optional("contact"): vol.Any(None, _text),
     vol.Optional("invert"): bool,
@@ -43,7 +45,7 @@ WINDOW_FEATURES_SCHEMA = vol.Schema({
 MOTION_FEATURES_SCHEMA = vol.Schema({
     vol.Required("version"): vol.All(_version, vol.In((1,))),
     vol.Optional("mechanism"): vol.In(("swing", "slide")),
-    vol.Optional("slide_direction"): vol.In(("start", "end")),
+    vol.Optional("slide_direction"): vol.In(("start", "end", "up")),
     vol.Optional("manual"): vol.In(("open", "closed")),
 })
 OPENING_FEATURES_SCHEMA = vol.Any(WINDOW_FEATURES_SCHEMA, MOTION_FEATURES_SCHEMA)
@@ -72,6 +74,8 @@ def validate_opening_features(opening: dict) -> dict:
             raise vol.Invalid("Window leaf IDs must be unique inside the opening")
     elif kind in ("door", "gate"):
         MOTION_FEATURES_SCHEMA(features)
+        if features.get("slide_direction") == "up" and (kind != "gate" or features.get("mechanism") != "slide"):
+            raise vol.Invalid("Upward motion requires a sliding gate")
     else:
         raise vol.Invalid("Opening features are not applicable to this opening type")
     return opening

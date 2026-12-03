@@ -867,6 +867,8 @@ lovelace:
 
 &emsp;&emsp;Doors and gates offer swing or one full-width sliding panel with an axis-local direction. These settings never send commands. Sensor-driven guides use the HA accent; manual guides use the symbol colour. Merely opening or saving an old window does not materialize independent-leaf settings.
 
+&emsp;&emsp;For a sliding gate, choose **Up** under **Sliding direction** to lift the panel vertically in 3D. A fully open gate leaves a clear opening on the flat plan. The manual position or the assigned contact controls both views.
+
 &emsp;&emsp;Nested **Done** changes only the draft; outer **Save** writes it. Cancel, close and Escape discard the current nested draft. Space Copy clears all leaf/shade bindings, including disabled shades, but keeps manual positions. Backup transfer preserves bindings. Update both the card and integration and reload before editing.
 
 &emsp;&emsp;An opening belongs to one room-wall segment or one completed independent Walls segment. Door and open passage default to 90 cm, window to 120 cm and gate to 300 cm; the UI accepts 20–600 cm in 5 cm steps. **Opening** first opens a compact Window / Door / Open passage / Gate menu. Hover a physical wall: door, window and gate show the exact translucent symbol and opening side, while a passage shows the future wall-coloured cut and two orange boundary marks.

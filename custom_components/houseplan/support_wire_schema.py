@@ -12,7 +12,7 @@ import math
 import re
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any
+from typing import Any, cast
 
 
 class WireRejected(ValueError):
@@ -489,7 +489,7 @@ SPACE = Object(
                     "opening_features": Object({
                         "version": enum(1),
                         "mechanism": enum("swing", "slide"),
-                        "slide_direction": enum("start", "end"),
+                        "slide_direction": enum("start", "end", "up"),
                         "manual": enum("open", "closed"),
                         "side": enum("negative", "positive"),
                         "leaves": Array(Object({
@@ -1121,7 +1121,7 @@ def validate(
         else:
             validate(value, REF, depth=depth, _remaining=remaining)
             kinds = ("entity", "marker") if rule.kind == "target" else (rule.kind,)
-            if not any(value.startswith(kind + "-") for kind in kinds):
+            if not isinstance(value, str) or not any(value.startswith(kind + "-") for kind in kinds):
                 raise WireRejected("support_rejected")
         return
     if isinstance(rule, Choice):
@@ -1228,7 +1228,7 @@ def validate(
             raise WireRejected("support_rejected")
     elif rule == NUMBER:
         try:
-            valid = type(value) in (int, float) and math.isfinite(value)
+            valid = type(value) in (int, float) and math.isfinite(cast(int | float, value))
         except OverflowError:
             valid = False
         if not valid:
@@ -1259,24 +1259,25 @@ def canonical_bytes(value: object, maximum: int) -> bytes:
 def validate_client(value: object) -> dict:
     validate(value, CLIENT_INPUT, max_depth=12, _remaining=[300_000])
     canonical_bytes(value, 512 * 1024)
-    return value
+    return cast(dict, value)
 
 
 def anonymize_client(value: object, ids, rule=CLIENT):
     """Only schema-identified references can carry raw strings into this step."""
     if isinstance(rule, Reference):
         kind = rule.kind
+        reference = cast(str, value)
         if kind == "binding":
             if value in ("virtual", "unknown"):
                 return value
-            binding_kind, separator, raw = value.partition(":")
+            binding_kind, separator, raw = reference.partition(":")
             if not separator or binding_kind not in ("device", "entity"):
                 raise WireRejected("support_rejected")
             return binding_kind + ":" + ids.get(binding_kind, raw)
         if kind == "marker_ref":
-            return "marker:" + ids.get("marker", value.removeprefix("marker:"))
+            return "marker:" + ids.get("marker", reference.removeprefix("marker:"))
         if kind == "target":
-            prefix, separator, raw = value.partition(":")
+            prefix, separator, raw = reference.partition(":")
             return (
                 ids.get("marker", raw)
                 if separator and prefix == "marker"
@@ -1294,17 +1295,17 @@ def anonymize_client(value: object, ids, rule=CLIENT):
     if isinstance(rule, Object):
         return {
             key: anonymize_client(child, ids, rule.fields[key])
-            for key, child in value.items()
+            for key, child in cast(dict, value).items()
         }
     if isinstance(rule, Array):
-        return [anonymize_client(child, ids, rule.item) for child in value]
+        return [anonymize_client(child, ids, rule.item) for child in cast(list, value)]
     return value
 
 
 def validate_package(value: object) -> None:
     validate(value, PACKAGE)
     canonical_bytes(value, 8 * 1024 * 1024)
-    diagnostic = value["diagnostics"]
+    diagnostic = cast(dict, value)["diagnostics"]
     canonical_bytes(diagnostic, 2 * 1024 * 1024)
     categories = [row["category"] for row in diagnostic["coverage"]]
     if len(set(categories)) != 4:

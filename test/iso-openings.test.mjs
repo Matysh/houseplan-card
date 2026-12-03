@@ -52,6 +52,28 @@ test('#1024 slide volume uses one full panel on the already resolved physical fa
   }
 });
 
+test('#1662 a lift gate keeps its physical aperture and clips its translating assembly vertically', () => {
+  const basis = buildIsoOpeningBasis(opening({ type: 'gate', opening_features: {
+    version: 1, mechanism: 'slide', slide_direction: 'up',
+  } }));
+  const [closed] = projectIsoOpening(basis, 0, ISO_CAMERA, true);
+  const [halfOpen] = projectIsoOpening(basis, .5, ISO_CAMERA, true);
+  const [open] = projectIsoOpening(basis, 1, ISO_CAMERA, true);
+  const from = closed.surfaces.find(surface => surface.kind === 'leaf-front').points;
+  const half = halfOpen.surfaces.find(surface => surface.kind === 'leaf-front').points;
+  const after = closed.lift.surfacesAt(.25).find(surface => surface.kind === 'leaf-front').points;
+  const top = basis.leaves[0].top;
+  assert.equal(closed.lift.amount, 0);
+  assert.equal(open.lift.amount, 1);
+  assert.deepEqual(open.surfaces, []);
+  assert.deepEqual(from.map(({point}) => point), half.map(({point}) => point));
+  assert.equal(Math.min(...half.map(({z}) => z)), top / 2);
+  assert.equal(Math.max(...half.map(({z}) => z)), top);
+  assert.equal(Math.min(...after.map(({z}) => z)), top / 4);
+  assert.equal(basis.apertureTop, top);
+  assert.deepEqual(basis.axis.center, [100, 80]);
+});
+
 test('door basis is immutable and live amount preserves the exact jamb anchor', () => {
   const basis = buildIsoOpeningBasis(opening());
   assert.equal(Object.isFrozen(basis.leaves), true);

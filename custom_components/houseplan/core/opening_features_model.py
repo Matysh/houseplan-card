@@ -26,7 +26,7 @@ def reparameterize_opening_features(opening: dict, intended_angle: float) -> dic
                 leaf["hinge"] = "end" if leaf["hinge"] == "start" else "start"
         features["side"] = "positive" if features["side"] == "negative" else "negative"
     elif result.get("type") in ("door", "gate") and (
-        features.get("mechanism") == "slide" or "slide_direction" in features
+        features.get("slide_direction") != "up" and (features.get("mechanism") == "slide" or "slide_direction" in features)
     ):
         features["slide_direction"] = "end" if features.get("slide_direction", "end") == "start" else "start"
     return result

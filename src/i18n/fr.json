@@ -291,6 +291,7 @@
   "opening.features.swing": "Battant",
   "opening.features.slide": "Coulissant",
   "opening.features.slide_direction": "Sens du coulissement",
+  "opening.features.up": "Vers le haut",
   "opening.features.start": "← Le long du mur vers le début",
   "opening.features.end": "Le long du mur vers la fin →",
   "opening.features.direction": "Sens d’ouverture",

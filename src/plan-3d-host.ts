@@ -265,7 +265,10 @@ export class Plan3dHost {
     if (this.disposed) return;
     try {
       this.light.set(presentation.world.lights, presentation.lightScope ?? '', this.now(), presentation.animateLights === true);
-      this.world.present({ ...presentation.world, lights: this.light.frame(this.now()).sources });
+      const animateGates = !!this.presentation && this.presentation.navigation === presentation.navigation
+        && presentation.animateLights !== false
+        && !this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.world.present({ ...presentation.world, lights: this.light.frame(this.now()).sources }, this.now(), animateGates);
       this.world.presentRoomHover(presentation.world.roomHover, presentation.world.visualScale, presentation.sectionHeight);
       this.world.presentOutlines(outlines, presentation.sectionHeight);
       const contrast = !!presentation.world.contrastColors;
@@ -286,7 +289,7 @@ export class Plan3dHost {
       }
       this.occluders=[];
       this.world.scene.traverseVisible(object=>{
-        if(object instanceof Mesh && !object.userData.plan3dPick?.id && object.userData.plan3dPick?.occludes !== false) {
+        if(object instanceof Mesh && object.parent?.parent !== this.world.gateLifts && !object.userData.plan3dPick?.id && object.userData.plan3dPick?.occludes !== false) {
           const materials=Array.isArray(object.material)?object.material:[object.material];
           if(materials.some(material=>material.visible&&(!material.transparent||material.opacity>=1)))this.occluders.push(object);
         }
@@ -426,7 +429,8 @@ export class Plan3dHost {
       if(visible && !cameraOnly && !element.classList.contains('dev')) {
         const direction=target.clone().sub(camera.position),distance=direction.length();
         this.ray.set(camera.position,direction.normalize());this.ray.far=Math.max(0,distance-.5);
-        visible=!this.ray.intersectObjects(this.occluders,false).length;
+        visible = !this.ray.intersectObjects(this.occluders, false).length
+          && !this.ray.intersectObject(this.world.gateLifts, true).length;
       }
       element.toggleAttribute('data-hp-free-hidden',!visible);
       element.style.setProperty('--hp-free-x',`${(point.x+1)*50}%`);
@@ -459,7 +463,8 @@ export class Plan3dHost {
   private updateLights(): void {
     const state = this.light.frame(this.now());
     this.world.presentLights(state.sources);
-    if ((state.active || this.captions.animated(this.now())) && !this.animate && !this.canvas.ownerDocument.hidden && !this.viewport.blocked) {
+    const gatesMoving = this.world.drawGateLifts(this.now());
+    if ((state.active || gatesMoving || this.captions.animated(this.now())) && !this.animate && !this.canvas.ownerDocument.hidden && !this.viewport.blocked) {
       this.animate = this.canvas.ownerDocument.defaultView?.requestAnimationFrame(() => {
         this.animate = 0;
         if (this.disposed || !this.frame) return;
@@ -468,7 +473,7 @@ export class Plan3dHost {
           this.updateLights();
           // An idle indicator must not queue a second full render while the
           // physical camera already paints its shader time on every tick.
-          if (state.active || !this.frame.motion) this.viewport.present({ ...this.frame });
+          if (state.active || gatesMoving || !this.frame.motion) this.viewport.present({ ...this.frame });
         } catch { this.fail(); }
       }) ?? 0;
     }
@@ -520,7 +525,9 @@ export class Plan3dHost {
     const delta = target.sub(camera.position);
     this.ray.set(camera.position, delta.clone().normalize());
     this.ray.far = Math.max(0, delta.length() - .5);
-    return this.ray.intersectObjects(this.occluders, false).some(hit => {
+    const intersections = this.ray.intersectObjects(this.occluders, false);
+    this.ray.intersectObject(this.world.gateLifts, true, intersections);
+    return intersections.some(hit => {
       const mesh = hit.object as Mesh;
       const material = Array.isArray(mesh.material) ? mesh.material[hit.face?.materialIndex ?? 0] : mesh.material;
       return material?.visible && (!material.transparent || material.opacity >= 1);

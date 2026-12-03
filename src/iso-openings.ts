@@ -45,6 +45,7 @@ export interface IsoOpeningLeafBasis {
   bottom: number;
   top: number;
   translation?: PlanPoint;
+  lifts?: boolean;
   /** Local detailed view only; the ordinary dev/Flat contract stays intact. */
   detailedTurnDeg?: number;
   tiltSash?: { readonly outward: PlanPoint; readonly turnDeg: number };
@@ -236,6 +237,10 @@ export interface IsoOpeningPanel {
   thickness: number;
   /** Stage 4 prism/frame faces. The legacy d remains the centre face for compatibility. */
   surfaces: readonly IsoOpeningSurface[];
+  lift?: {
+    readonly amount: number;
+    readonly surfacesAt: (amount: number) => readonly IsoOpeningSurface[];
+  };
 }
 
 export interface IsoOpeningBounds { x: number; y: number; w: number; h: number; }
@@ -395,7 +400,9 @@ export function buildIsoOpeningBasis(
     const basis = leafBasis({ ...input, flipH: false, flipV: false }, 0,
       [-half, 0], [input.length, 0], 0, 0,
       wallHeight * (input.type === 'gate' ? policy.gateTopRatio : policy.doorTopRatio));
-    basis.translation = transformVector([input.length * (openingSlideDirection(motion) === 'end' ? 1 : -1), 0], input.angle, 1, 1);
+    const direction = openingSlideDirection(motion);
+    if (input.type === 'gate' && direction === 'up') basis.lifts = true;
+    else basis.translation = transformVector([input.length * (direction === 'end' ? 1 : -1), 0], input.angle, 1, 1);
     leaves = [basis];
   } else if (input.type === 'gate') {
     const turn = input.face.side * policy.gateTurnDeg;
@@ -985,6 +992,32 @@ function openingHardware(basis:IsoOpeningBasis,leaf:IsoOpeningLeafBasis,tip:Plan
   return out;
 }
 
+/** Move the closed assembly up and clip it to the same cut as the aperture. */
+function liftedGateSurfaces(surfaces: readonly IsoOpeningSurface[], camera: IsoCamera,
+  bottom: number, top: number, amount: number): readonly IsoOpeningSurface[] {
+  if (amount <= 0) return surfaces;
+  if (amount >= 1) return [];
+  const lift = (top - bottom) * amount;
+  return surfaces.flatMap(surface => {
+    const points = surface.points?.map(({ point, z }) => ({ point, z: z + lift }));
+    if (!points?.length) return [];
+    if (surface.kind === 'leaf-top') {
+      return [projectedSurface(surface.kind, surface.material, points.map(({ point }) => ({ point, z: top })), camera)];
+    }
+    const clipped: IsoSpatialPoint[] = [];
+    for (let i = 0; i < points.length; i++) {
+      const current = points[i], next = points[(i + 1) % points.length];
+      if (current.z <= top) clipped.push(current);
+      if ((current.z < top && next.z > top) || (current.z > top && next.z < top)) {
+        const part = (top - current.z) / (next.z - current.z);
+        clipped.push({ point: add(current.point, scaled(subtract(next.point, current.point), part)), z: top });
+      }
+    }
+    return clipped.length < 3 ? [] : [projectedSurface(surface.kind, surface.material, clipped, camera,
+      { ...(surface.edge ? { edge: surface.edge } : {}) })];
+  });
+}
+
 /** Apply live state after the structural cache: O(leaves), no topology work. */
 export function projectIsoOpening(
   basis: IsoOpeningBasis,
@@ -1019,7 +1052,8 @@ export function projectIsoOpening(
     };
     const bottom = tilted ? basis.windowProfile!.frameBottom : leaf.bottom;
     const top = tilted ? basis.windowProfile!.frameTop : leaf.top;
-    const bottomHinge = pose({point:leaf.hinge,z:bottom}), bottomTip = pose({point:tip,z:bottom});
+    const visibleBottom = storedLeaf.lifts ? bottom + (top - bottom) * liveAmount : bottom;
+    const bottomHinge = pose({point:leaf.hinge,z:visibleBottom}), bottomTip = pose({point:tip,z:visibleBottom});
     const project = (vertex:IsoSpatialPoint)=>projectPlanPoint(vertex.point,vertex.z,camera);
     const floorHinge = project(bottomHinge), floorTip = project(bottomTip);
     const topTip = project(pose({point:tip,z:top}));
@@ -1040,6 +1074,10 @@ export function projectIsoOpening(
       if(basis.type==='gate') surfaces=surfaces.map(surface=>surface.material==='matte-leaf'
         ? {...surface,material:surface.kind==='leaf-front'||surface.kind==='leaf-back'?'gate-panel' as const:'gate-metal' as const}:surface);
     }
+    const lift = storedLeaf.lifts ? {
+      amount: liveAmount,
+      surfacesAt: (value: number) => liftedGateSurfaces(surfaces, camera, bottom, top, value),
+    } : undefined;
     return Object.freeze({
       id: basis.id,
       sourceIndex: basis.sourceIndex,
@@ -1050,7 +1088,8 @@ export function projectIsoOpening(
       depth: Math.max(floorHinge[1], floorTip[1]),
       material,
       thickness: basis.type === 'window' ? 0 : basis.leafThickness,
-      surfaces,
+      surfaces: lift ? lift.surfacesAt(liveAmount) : surfaces,
+      ...(lift ? { lift } : {}),
     });
   });
 }

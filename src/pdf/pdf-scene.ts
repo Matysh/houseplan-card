@@ -201,9 +201,12 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
   if (motion?.mechanism === 'slide') {
     // PDF is intentionally state-free architectural notation: depict the
     // full opening movement, not an HA snapshot or a new light layer.
-    const panel = openingSlidePlacement(opening.angle, opening.rlen, openingSlideDirection(motion), 1, face);
-    local.push([[-half, -depth], [-half, depth]], [[half, -depth], [half, depth]],
-      [[-half + panel.x + panel.shift, panel.y], [half + panel.x + panel.shift, panel.y]]);
+    const direction = openingSlideDirection(motion);
+    local.push([[-half, -depth], [-half, depth]], [[half, -depth], [half, depth]]);
+    if (direction !== 'up') {
+      const panel = openingSlidePlacement(opening.angle, opening.rlen, direction, 1, face);
+      local.push([[-half + panel.x + panel.shift, panel.y], [half + panel.x + panel.shift, panel.y]]);
+    }
   } else if (opening.type === 'window') {
     local.push([[-half, -depth], [half, -depth]], [[-half, depth], [half, depth]],
       [[-half, -depth], [-half, depth]], [[half, -depth], [half, depth]]);

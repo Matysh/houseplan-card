@@ -1334,7 +1334,8 @@
     "config.spaces[].openings[].opening_features<var1>.slide_direction": {
       "enum": [
         "end",
-        "start"
+        "start",
+        "up"
       ],
       "required": false
     },

@@ -165,6 +165,11 @@ enabled/manual/contact/invert. Explicit windows forbid parent contact/invert/
 flip_h/flip_v. Doors/gates hold swing/slide, retained slide_direction and manual;
 their parent contact/invert/lock remain authoritative.
 
+Sliding gates additionally accept `slide_direction: up` (#1662).
+The stored value survives rotation, while the older start/end directions
+still follow the opening axis. The new value is valid only on gates with
+the slide mechanism. Existing start/end values stay valid.
+
 Doors may also store the optional top-level visual field
 swing_position (#1475). The values are auto, negative, positive and center.
 With no field the swing leaf follows its opening direction. A manual sign

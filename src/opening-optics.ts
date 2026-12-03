@@ -59,6 +59,8 @@ export function maskProvenWindowPassages(
 export function opticalOpeningPosition(opening: GeometryOpeningProjection, amount: number): GeometryOpeningProjection {
   const motion = motionOpeningFeatures(opening);
   if (motion?.mechanism !== 'slide') return opening;
-  const offset = (openingSlideDirection(motion) === 'end' ? -1 : 1) * opening.rlen * (1 - amount) / 2;
+  const direction = openingSlideDirection(motion);
+  if (direction === 'up') return opening;
+  const offset = (direction === 'end' ? -1 : 1) * opening.rlen * (1 - amount) / 2;
   return offsetOpeningProjection(opening, offset);
 }

@@ -291,6 +291,7 @@
   "opening.features.swing": "Swing",
   "opening.features.slide": "Sliding",
   "opening.features.slide_direction": "Sliding direction",
+  "opening.features.up": "Up",
   "opening.features.start": "← Along the wall toward the start",
   "opening.features.end": "Along the wall toward the end →",
   "opening.features.direction": "Opening direction",

@@ -6901,8 +6901,11 @@ private async _changeOpeningType(type: OpeningCfg['type']): Promise<void> {
         confirmLabel: this.host._t('btn.save'), cancelLabel: this.host._t('btn.cancel') });
       if (!accepted || this.host._openingDialog !== d) return;
     }
+    const openingFeatures = compatibleMotion && d.openingFeatures ? { ...d.openingFeatures } : undefined;
+    if (type !== 'gate' && openingFeatures && 'slide_direction' in openingFeatures
+        && openingFeatures.slide_direction === 'up') delete openingFeatures.slide_direction;
     this.host._openingDialog = { ...d, type, lengthCm: d.id ? d.lengthCm : openingDefaultLengthCm(type),
-      openingFeatures: compatibleMotion ? d.openingFeatures : undefined,
+      openingFeatures,
       swingPosition: type === 'door' ? d.swingPosition : undefined,
       featuresTouched: d.featuresTouched || !!d.openingFeatures,
       ...(type === 'gate' ? { flipH: false } : {}), contactOpen: false, lockOpen: false };

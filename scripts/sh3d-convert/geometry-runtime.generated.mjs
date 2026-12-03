@@ -3915,7 +3915,7 @@ function openingInnerFaceOffsetFromIndex(index, opening) {
     };
 }
 
-const openingSlideDirection = (features) => features?.slide_direction === 'start' ? 'start' : 'end';
+const openingSlideDirection = (features) => features?.slide_direction === 'start' || features?.slide_direction === 'up' ? features.slide_direction : 'end';
 function windowOpeningFeatures(opening) {
     const f = opening.opening_features;
     return opening.type === 'window' && f?.version === 1 && 'leaves' in f ? f : null;
@@ -3945,7 +3945,7 @@ function reparameterizeOpeningFeatures(opening, intendedAngle) {
     }
     const motion = motionOpeningFeatures(result);
     // Retained inactive direction also changes. Physical face is resolved by the carrier caller.
-    if (motion && (motion.mechanism === 'slide' || motion.slide_direction))
+    if (motion && motion.slide_direction !== 'up' && (motion.mechanism === 'slide' || motion.slide_direction))
         motion.slide_direction = openingSlideDirection(motion) === 'start' ? 'end' : 'start';
     return result;
 }

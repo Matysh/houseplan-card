@@ -229,7 +229,7 @@ export function openingVisibleBounds(
         ? 20 / spec.cellCm * spec.gridPitch : width)) + 8 * scale;
       if (spec.visual.side === 'negative') local.minY = Math.min(local.minY, -depth);
       else local.maxY = Math.max(local.maxY, depth);
-    } else {
+    } else if (spec.visual.direction !== 'up') {
       const rad = spec.angle * Math.PI / 180;
       const faceX = spec.face.ox * Math.cos(rad) + spec.face.oy * Math.sin(rad);
       const faceY = -spec.face.ox * Math.sin(rad) + spec.face.oy * Math.cos(rad);
@@ -312,16 +312,18 @@ export function renderOpeningVisibleGeometry(spec: OpeningVisibleSpec): Template
   const visualScale = gridVisualScale(spec.cellCm);
   const leafHalf = 1.75 * visualScale;
   if (spec.visual?.mechanism === 'slide' && (spec.type === 'door' || spec.type === 'gate')) {
-    const { x:tx, y:ty, shift } = openingSlidePlacement(spec.angle, spec.length, spec.visual.direction, amount, spec.face);
+    const direction = spec.visual.direction;
+    const { x:tx, y:ty, shift } = direction === 'up' ? { x: 0, y: 0, shift: 0 }
+      : openingSlidePlacement(spec.angle, spec.length, direction, amount, spec.face);
     return svg`<g stroke-linecap="round" stroke-linejoin="round">
       <line x1=${-half} y1=${-jambHalf} x2=${-half} y2=${jambHalf} stroke=${spec.base} stroke-width=${2.5 * visualScale}></line>
       <line x1=${half} y1=${-jambHalf} x2=${half} y2=${jambHalf} stroke=${spec.base} stroke-width=${2.5 * visualScale}></line>
-      <g transform="translate(${tx} ${ty})"><g class="op-leaf" style="transform:translateX(${shift}px)">
+      ${direction === 'up' && amount === 1 ? svg`` : svg`<g transform="translate(${tx} ${ty})"><g class="op-leaf" style="transform:translateX(${shift}px)">
         <rect rx=${.6 * visualScale} x=${-half} y=${-leafHalf} width=${spec.length} height=${leafHalf * 2} fill=${spec.base}></rect>
         ${spec.type === 'door' ? openingHandle(spec,
           spec.visual.direction === 'end' ? -half + Math.min(spec.length * .15, 6 * visualScale) * 1.5
             : half - Math.min(spec.length * .15, 6 * visualScale) * 1.5) : svg``}
-      </g></g>
+      </g></g>`}
     </g>`;
   }
   const sx = spec.flipH ? -1 : 1;

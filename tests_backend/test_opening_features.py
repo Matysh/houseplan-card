@@ -48,6 +48,18 @@ def test_absent_active_slide_direction_defaults_to_end_and_transfers_on_half_tur
     assert "slide_direction" not in opening["opening_features"]
 
 
+def test_upward_direction_round_trips_only_for_sliding_gates():
+    gate = {"id": "gate", "type": "gate", "angle": 89, "opening_features": {
+        "version": 1, "mechanism": "slide", "slide_direction": "up", "manual": "closed",
+    }}
+    assert validate_opening_features(copy.deepcopy(gate)) == gate
+    assert reparameterize_opening_features(gate, 91)["opening_features"] == gate["opening_features"]
+    with pytest.raises(vol.Invalid, match="requires a sliding gate"):
+        validate_opening_features({**gate, "type": "door"})
+    with pytest.raises(vol.Invalid, match="requires a sliding gate"):
+        validate_opening_features({**gate, "opening_features": {**gate["opening_features"], "mechanism": "swing"}})
+
+
 @pytest.mark.parametrize("count", [1, 2, 3, 4])
 def test_v1_window_is_lossless(count):
     original = window(count)

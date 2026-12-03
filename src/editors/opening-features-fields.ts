@@ -54,8 +54,11 @@ export function openingFeatureFields(o: OpeningFeatureFieldOptions): TemplateRes
   };
   if (d.type === 'door' || d.type === 'gate') {
     const features: MotionOpeningFeatures = { version: 1, ...d.openingFeatures };
-    const change = (patch: Partial<MotionOpeningFeatures>) => o.setDraft({ ...d,
-      openingFeatures: { ...features, ...patch }, featuresTouched: true });
+    const change = (patch: Partial<MotionOpeningFeatures>) => {
+      const next = { ...features, ...patch };
+      if (next.mechanism !== 'slide' && next.slide_direction === 'up') delete next.slide_direction;
+      o.setDraft({ ...d, openingFeatures: next, featuresTouched: true });
+    };
     if (o.part === 'position') return html`${manualField({ contact:d.contact, invert:d.invert, manual:features.manual },
       'open', 'opening-position', manual=>change({manual}))}`;
     return html`${label('mechanism')}${selectControl({ name: 'opening-mechanism', value: features.mechanism || 'swing',
@@ -63,8 +66,9 @@ export function openingFeatureFields(o: OpeningFeatureFieldOptions): TemplateRes
       disabled: o.disabled, onChange: mechanism => change({ mechanism: mechanism as 'swing' | 'slide' }) })}
       ${features.mechanism === 'slide' ? html`${label('slide_direction')}${selectControl({
         name: 'opening-slide-direction', value: openingSlideDirection(features),
-        options: ['start', 'end'].map(value => ({ value, label: t(`opening.features.${value}`) })),
-        disabled: o.disabled, onChange: direction => change({ slide_direction: direction as 'start' | 'end' }),
+        options: (d.type === 'gate' ? ['start', 'end', 'up'] : ['start', 'end'])
+          .map(value => ({ value, label: t(`opening.features.${value}`) })),
+        disabled: o.disabled, onChange: direction => change({ slide_direction: direction as MotionOpeningFeatures['slide_direction'] }),
       })}` : nothing}
       ${o.part === 'mechanism' ? nothing : manualField({ contact: d.contact, invert: d.invert, manual: features.manual }, 'open', 'opening-position', manual => change({ manual }))}`;
   }

@@ -8233,8 +8233,8 @@ const MUTANT_DEFINITIONS = [
     patches: [
       {
         "file": "src/plan-3d-world.ts",
-        "find": "    this.light.shadows.setGeometry([this.structure,this.openings,this.furniture,this.stairs,this.labModels.group]);",
-        "replace": "    this.light.shadows.setGeometry([this.openings,this.furniture,this.stairs,this.labModels.group]);"
+        "find": "    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group]);",
+        "replace": "    this.light.shadows.setGeometry([this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group]);"
       }
     ],
   },

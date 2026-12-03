@@ -304,6 +304,18 @@ export class Plan3dWorld {
   private contactTexture?: CanvasTexture;
   private contactKey: readonly unknown[] = [];
   private readonly openings = new Group();
+  readonly gateLifts = new Group();
+  private readonly liftingGates = new Map<string, {
+    group: Group;
+    key: string;
+    lift: NonNullable<IsoOpeningPanel['lift']>;
+    from: number;
+    start: number;
+    shown?: number;
+    palette: Record<string, string>;
+    top: Paint;
+    side: Paint;
+  }>();
   private readonly furniture = new Group();
   private labModels:LabModelWorld;
   private roofWindows = new RoofWindowWorld();
@@ -355,7 +367,7 @@ export class Plan3dWorld {
     this.light = new Plan3dLightField(document, normalOffset);
     this.labModels=new LabModelWorld(changed, params => this.light.material(params));this.scene.add(this.labModels.group);this.scene.add(this.roofWindows.group);
     this.markers = new Plan3dMarkerLayer(document);
-    this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.furniture, this.stairs, this.rooms, this.contacts,
+    this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
       this.light.shadows.prepare(_renderer);
@@ -1096,7 +1108,68 @@ export class Plan3dWorld {
     return !this.backdropFailed && floor !== false;
   }
 
-  present(input: Plan3dWorldInput): void {
+  private gatePosition(gate: { from: number; lift: { amount: number }; start: number }, time: number): number {
+    const target = gate.lift.amount;
+    const distance = Math.abs(target - gate.from);
+    const progress = Math.min(1, Math.max(0, time - gate.start) / (320 * distance || 1));
+    return progress === 1 ? target : gate.from + (target - gate.from) * progress;
+  }
+
+  private prepareGateLifts(panels: readonly IsoOpeningPanel[], palette: Record<string, string>,
+    top: Paint, side: Paint, time: number, animate: boolean): void {
+    const ids = new Set<string>();
+    for (const { id, lift } of panels) {
+      if (!lift) continue;
+      ids.add(id);
+      const key = JSON.stringify([top, side, palette,
+        lift.surfacesAt(0).map(surface => [surface.kind, surface.points])]);
+      const previous = this.liftingGates.get(id);
+      if (previous?.key === key && animate) {
+        if (previous.lift.amount !== lift.amount) {
+          previous.from = this.gatePosition(previous, time);
+          previous.start = time;
+          previous.lift = lift;
+        }
+        continue;
+      }
+      const group = previous?.group ?? new Group();
+      if (!previous) this.gateLifts.add(group);
+      this.liftingGates.set(id, { group, key, lift, from: lift.amount, start: time, palette, top, side,
+        shown: previous?.key === key ? previous.shown : undefined });
+    }
+    for (const [id, gate] of this.liftingGates) {
+      if (ids.has(id)) continue;
+      this.replace(gate.group, []);
+      gate.group.removeFromParent();
+      this.liftingGates.delete(id);
+    }
+    this.drawGateLifts(time);
+  }
+
+  drawGateLifts(time: number): boolean {
+    let active = false;
+    let changed = false;
+    for (const gate of this.liftingGates.values()) {
+      const amount = this.gatePosition(gate, time);
+      active ||= amount !== gate.lift.amount;
+      if (amount === gate.shown) continue;
+      changed = true;
+      gate.shown = amount;
+      this.replace(gate.group, this.openingMeshes(gate.lift.surfacesAt(amount), gate.palette, gate.top, gate.side));
+    }
+    if (changed) {
+      this.gateLifts.updateWorldMatrix(true, true);
+      // Rebuild the shadow atlas when the motion settles, once per operation.
+      if (!active) this.updateShadowGeometry();
+    }
+    return active;
+  }
+
+  private updateShadowGeometry(): void {
+    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group]);
+  }
+
+  present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
     const previousModels = this.labModels.shadowKey;
     this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
@@ -1178,11 +1251,13 @@ export class Plan3dWorld {
       this.structureKey = structureKey;
     }
 
-    const openingKey = [physical, ...styleKey, ...panels.map(panel => JSON.stringify(
+    const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
+      ? panels.filter(panel => !panel.lift) : panels;
+    const openingKey = [physical, ...styleKey, ...staticPanels.map(panel => JSON.stringify(
       panel.surfaces.map(surface => [surface.kind, surface.material, surface.points])))];
     if (!same(this.openingKey, openingKey)) {
       this.replace(this.openings, display.hideOpenings ? [] :
-        this.openingMeshes(panels.flatMap(panel => panel.surfaces), palette, top, side));
+        this.openingMeshes(staticPanels.flatMap(panel => panel.surfaces), palette, top, side));
       this.openingKey = openingKey;
     }
     const furnitureKey = [decorWidth, decorHeight, visualScale,
@@ -1192,7 +1267,8 @@ export class Plan3dWorld {
       this.replace(this.furniture, furniture.flatMap(item => this.furnitureMeshes(item, decorWidth, decorHeight, visualScale)));
       this.furnitureKey = furnitureKey;
     }
-    this.light.shadows.setGeometry([this.structure,this.openings,this.furniture,this.stairs,this.labModels.group]);
+    this.prepareGateLifts(display.hideOpenings ? [] : panels, palette, top, side, time, animateGates);
+    this.updateShadowGeometry();
     const enabled = display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
       && Array.isArray(physical.walls) && physical.walls.length > 0
       && (this.furniture.children.length > 0 || this.modelGlass.length > 0);
@@ -1232,6 +1308,9 @@ export class Plan3dWorld {
     this.replace(this.contacts, []);
     this.contactTexture?.dispose();
     this.replace(this.openings, []);
+    for (const gate of this.liftingGates.values()) this.replace(gate.group, []);
+    this.liftingGates.clear();
+    this.gateLifts.clear();
     this.roofWindows.dispose();
     this.labModels.dispose();
     this.modelGlass = [];

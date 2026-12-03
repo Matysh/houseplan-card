@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "beb997d6636e8f0815c9cbff07950282f663be281a16cb3911e20efebd6b8f25",
+  "matchesSha256": "d735e6c946a61d58678f85a7022820ca86a7caf0686ff0d971c1f8831361a7e1",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -5519,10 +5519,10 @@
       "reason": "#1024 preserves the compatible door/gate v1 draft on a type switch, confirming before discarding incompatible current settings; this is not a superseded storage decoder."
     },
     {
-      "id": "328859aace1f82e66775e79b",
+      "id": "c6ccb3afab5e7536e1e16b34",
       "path": "src/houseplan-editor-runtime.ts",
-      "line": 6764,
-      "text": "openingFeatures: compatibleMotion ? d.openingFeatures : undefined,",
+      "line": 6904,
+      "text": "const openingFeatures = compatibleMotion && d.openingFeatures ? { ...d.openingFeatures } : undefined;",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",

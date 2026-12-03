@@ -12,7 +12,7 @@ export const CONFIG_FIELD_REGISTRY = Object.freeze([
   {
     id: 'spaces[].openings[].opening_features', selector: { path: ['spaces', '*', 'openings', '*', 'opening_features'] },
     enforcedBy: 'opening-features.ts + opening_features.py strict type-specific v1 schemas and locked writer guard',
-    storage: 'House Plan server config', type: 'version1 window side/leaves[1..4] with stable local id/hinge/manual/contact/invert/shade; or door/gate mechanism/slide_direction/manual',
+    storage: 'House Plan server config', type: 'version1 window side/leaves[1..4] with stable local id/hinge/manual/contact/invert/shade; or door/gate mechanism/slide_direction/manual (upward direction only for sliding gates)',
     default: 'absent (implicit old opening)', level: 'opening',
     ui: 'Opening settings; detached nested leaf form', runtime: 'entity-over-manual resolver; normalized shade intervals; physical basis transfer',
     introduced: '#1024; 6057dcd21148e9992229e6151f4baa4681ef0052; stable publication pending', status: 'current',
