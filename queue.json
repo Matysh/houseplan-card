@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32522,
+  "revision": 32523,
   "nextTicket": 843,
   "nextFence": 843,
   "tasks": {
@@ -6696,7 +6696,7 @@
       "notice": {
         "key": "2:review-findings",
         "reason": "review-findings",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S7-code-review",
         "at": 1796318752799,
         "entry": 2,
@@ -7931,6 +7931,10 @@
     },
     "github:47162147589:1:completions:report:8c0b26ea844bb518022b8da4f049fb1a8e31e35237c4cf24d9a5d5fc75401330": {
       "digest": "7a5c5a30ff821244e2d6894b08b067d9882556a78046c9b9f27e06a5b91b6c42",
+      "issue": 1650
+    },
+    "github:47162147589:1:completions:metadata:1024ff1e-1e3e-4e03-89a1-16190c4f4b57:task-notice:1650::": {
+      "digest": "3ba18b4171fcb1bd02792557edf4c03881d5416323689ca07fd933a0d2bb0278",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
