@@ -3,7 +3,18 @@ import { launch, checkAll, finish } from './serve.mjs';
 import { raisedIsoOverlaysReady } from './helpers/test-surface-ready.mjs';
 
 const { page, browser } = await launch({ width: 1000, height: 850 });
-await page.exposeFunction('__isoClickOpeningLock', () => page.locator('houseplan-card .oplock[role="button"]').click());
+await page.exposeFunction('__isoClickOpeningLock', async () => {
+  const lock=page.locator('houseplan-card .oplock[role="button"]');
+  try { await lock.click({timeout:5000}); }
+  catch (error) {
+    const state=await lock.evaluate(node=>{
+      const card=window.__card,host=card._plan3dHost;
+      return { free:host?.free?.state(), content:host?.presentation?.content,
+        lock:node.getBoundingClientRect().toJSON(), stage:host?.canvas.getBoundingClientRect().toJSON(), style:node.getAttribute('style') };
+    });
+    throw new Error(JSON.stringify(state),{ cause:error });
+  }
+});
 await page.addScriptTag({ content: 'window.__hpRaisedIsoOverlaysReady=' + raisedIsoOverlaysReady.toString() });
 const out = await page.evaluate(async () => {
   const card = window.__card;
@@ -180,10 +191,19 @@ const out = await page.evaluate(async () => {
   result.anchorsFinite = [device, roomLabel, openingLock].every((node) => node
     && center(node).every((value) => Number.isFinite(value)));
   card._fitAll();
-  for (let guard = 0; card._cameraTransition.active && guard < 90; guard++) await frame();
+  for (let guard = 0; (card._cameraTransition.active || card._plan3dHost?.returning) && guard < 90; guard++) await frame();
   const raisedNodes = [...root().querySelectorAll('[data-hp-iso-raised="true"]')]
     .filter((node) => node.closest('.devlayer'));
   const raisedGeometryMatches = (node) => {
+    if (node.matches('.roomlabel')) {
+      const camera=card._plan3dHost?.viewport.painted?.camera;
+      const [x,z,height]=node.dataset.hpWorld.split(',').map(Number);
+      if (!camera || Math.abs(height*card._cellCm/card._gridPitch-30)>1e-6) return false;
+      const p=camera.position.clone().set(x,height,z).project(camera);
+      return Math.hypot(parseFloat(node.style.getPropertyValue('--hp-free-x'))-(p.x+1)*50,
+        parseFloat(node.style.getPropertyValue('--hp-free-y'))-(1-p.y)*50)<.01
+        && node.style.getPropertyValue('--hp-room-world-plane').startsWith('matrix3d(');
+    }
     const visual = (node.getAttribute('data-hp-iso-visual') || '').split(',').map(Number);
     const floorPoint = (node.getAttribute('data-hp-iso-floor') || '').split(',').map(Number);
     if (visual.length !== 2 || floorPoint.length !== 2) return false;
@@ -535,8 +555,9 @@ const out = await page.evaluate(async () => {
     && !isoDiagnostics.some((text) => /private_identifier|private\.invalid|sensor\.|token=|stack/i.test(text));
   isoDiagnostics.length = 0;
   fallbackWarnings.length = 0;
-  card._stepZoom(1);
-  const lateTransitionStarted = card._cameraTransition.active;
+  const retiringHost=card._plan3dHost;
+  card._rotatePlan(1);
+  const lateTransitionStarted = !!(retiringHost?.returnPending || retiringHost?.returning);
   card._isoSceneRuntime = {
     ...runtime,
     buildIsoOverlayRenderScene: () => {
@@ -548,7 +569,8 @@ const out = await page.evaluate(async () => {
   await window.__hpTest.settled();
   card.hass = { ...card.hass, states: { ...card.hass.states } };
   await window.__hpTest.settled();
-  result.lateFailureIsRedactedAndLatched = lateTransitionStarted && !card._cameraTransition.active
+  result.lateFailureIsRedactedAndLatched = lateTransitionStarted && retiringHost.disposed
+    && !retiringHost.returnPending && !retiringHost.returning
     && lateAttempts === 1 && fallbackWarnings.length === 1
     && /"kind":"structural"/.test(fallbackWarnings[0])
     && /"fingerprint":"[a-z0-9]+"/.test(fallbackWarnings[0])

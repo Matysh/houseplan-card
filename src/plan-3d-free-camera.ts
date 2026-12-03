@@ -145,8 +145,15 @@ export class Plan3dFreeCamera {
       this.camera.position.set(this.focus.x+Math.sin(this.yaw)*Math.cos(this.elevation)*distance,
         this.focus.y+Math.sin(this.elevation)*distance,this.focus.z+Math.cos(this.yaw)*Math.cos(this.elevation)*distance);
       this.update(aspect);
-      return corners.every(p=>{const v=p.clone().project(this.camera);return v.z>=-1&&v.z<=1
-        &&Math.abs(v.x-centerX)<=.88*viewport.w&&Math.abs(v.y-centerY)<=.88*viewport.h;});
+      // Framing bounds can contain empty margin outside the much tighter
+      // geometry clip range. Test what the lens frames, not that empty
+      // space satisfies the renderer's near/far depth cut.
+      return corners.every(p=>{
+        const view=p.clone().applyMatrix4(this.camera.matrixWorldInverse);
+        if(view.z>=-this.cm)return false;
+        const v=view.applyMatrix4(this.camera.projectionMatrix);
+        return Math.abs(v.x-centerX)<=.88*viewport.w&&Math.abs(v.y-centerY)<=.88*viewport.h;
+      });
     };
     let low=Math.max(this.cm,(this.minimum-this.focus.y)/Math.max(1e-8,Math.sin(this.elevation)));
     let high=Math.max(low*2,Math.hypot(bounds.w,bounds.h));

@@ -14,8 +14,8 @@ const capture = async (page, name) => {
   if (evidence) await page.screenshot({ path: join(evidence, name + '.png') });
 };
 
-async function show3d(page) {
-  await page.evaluate(() => { if (!window.__isoPaint) window.__hpTest.setVolumetricView(true); });
+async function show3d(page, select = false) {
+  if (select) await page.evaluate(() => window.__hpTest.setVolumetricView(true));
   const view = page.locator(canvas);
   await view.waitFor({ state: 'visible' });
   return view;
@@ -100,7 +100,7 @@ try {
 const mobile = await launch({ width: 430, height: 850 }, 2, [], { isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
 try {
   const { page } = mobile;
-  const view = await show3d(page), box = await view.boundingBox();
+  const view = await show3d(page, true), box = await view.boundingBox();
   assert.ok(box);
   const pointer = await page.context().newCDPSession(page);
   const touch = (type, points) => pointer.send('Input.dispatchTouchEvent', {

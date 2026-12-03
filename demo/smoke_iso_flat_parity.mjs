@@ -137,7 +137,9 @@ const snapshot = page => page.evaluate(()=>{
   const stageBounds = stage.getBoundingClientRect();
   const inverseHit = card._screenToVb(hitPoint.x-stageBounds.left-stage.clientLeft,
     hitPoint.y-stageBounds.top-stage.clientTop);
+  const liveCamera=card._plan3dHost?.viewport.painted?.camera;
   return {rotation:card._rotation,projection:card._renderProjection,mode:card._mode,
+    free:card._plan3dHost?.freeCamera,pose:liveCamera?[...liveCamera.position.toArray(),...liveCamera.quaternion.toArray()]:[],
     camera:camera?{yaw:camera.rotDeg,depth:camera.floorScaleY,tilt:camera.tiltDeg}:null,
     worldCenter:[point.x,point.y],view:{...card._view},zoom:card._zoom,
     stageSize:[stage.clientWidth,stage.clientHeight],pixelsPerSceneUnit:Math.hypot(sceneMatrix.a,sceneMatrix.b),
@@ -154,6 +156,17 @@ const close = (a,b,eps=.02)=>a.length===b.length && a.every((value,index)=>Math.
 const equal = (a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const fit = async page => { await page.locator('[data-hp="zoom-fit"]').first().click(); await settled(page); };
 const rotate = async page => { await page.locator('[data-hp="rotate-right"]').first().click(); await settled(page); };
+// Set up a saved preset crop without the '+' command, which now dollies the
+// physical 3D camera. Exercise that camera separately with native input.
+const zoomPreset = async page => {
+  await page.evaluate(async () => { const c = window.__card; c._applyView(1.4); c.requestUpdate(); await c.updateComplete; });
+  await settled(page);
+};
+const panPreset = async page => {
+  const stage = await page.locator('.stage:not([inert])').first().boundingBox();
+  await page.mouse.move(stage.x+24,stage.y+24);await page.mouse.down({button:'right'});
+  await page.mouse.move(stage.x+111,stage.y+66,{steps:6});await page.mouse.up({button:'right'});await settled(page);
+};
 const out = {}, detail = {};
 
 if(!screenOnly) {
@@ -168,10 +181,8 @@ if(!screenOnly) {
       if((await snapshot(page)).rotation!==rotation)await rotate(page);
       await fit(page);
       const home = await snapshot(page);
-      await page.locator('[data-hp="zoom-in"]').first().click(); await settled(page);
-      const stage = await page.locator('.stage:not([inert])').first().boundingBox();
-      await page.mouse.move(stage.x+24,stage.y+24);await page.mouse.down();
-      await page.mouse.move(stage.x+111,stage.y+66,{steps:6});await page.mouse.up();await settled(page);
+      await zoomPreset(page);
+      await panPreset(page);
       const before = await snapshot(page);
       assert.equal(before.rotation,rotation);
       const moved = !close(before.worldCenter,home.worldCenter,1);
@@ -199,6 +210,23 @@ if(!screenOnly) {
         scales:[before,flat,restored,editor,back].map(state=>state.pixelsPerSceneUnit)});
     }
     detail.roundtrips = turns;
+    if (!hiddenOnly) {
+      const box=await page.locator('canvas[data-hp-plan-3d-ready]').boundingBox();
+      await page.mouse.move(box.x+box.width*.55,box.y+box.height*.58);
+      await page.mouse.wheel(0,-120);
+      const free=await snapshot(page);
+      await iso(page,false);
+      await iso(page,true);
+      await page.waitForFunction(()=>window.__card._plan3dHost?.freeCamera===true);
+      const fromFlat=await snapshot(page);
+      await page.evaluate(()=>window.__hpTest.setMode('plan'));await settled(page);
+      await page.evaluate(()=>window.__hpTest.setMode('view'));await settled(page);
+      await page.waitForFunction(()=>window.__card._plan3dHost?.freeCamera===true);
+      const fromEditor=await snapshot(page);
+      out.freeWarmRoundtrip=free.free&&free.pose.length===7&&[fromFlat,fromEditor]
+        .every(frame=>frame.free&&close(frame.pose,free.pose,1e-7)&&frame.zoom===free.zoom&&equal(frame.stored,free.stored));
+      await rotate(page);
+    }
     if(!roundtripOnly) {
     await page.evaluate(()=>window.__hpTest.setServerConfig(cfg=>{
       const space = cfg.spaces.find(space=>space.id==='f1');space.settings={...space.settings,show_borders:false};return cfg;
@@ -256,10 +284,8 @@ if(screenOnly || (!roundtripOnly && !hiddenOnly)) {
         return {present:true,actual:[p.x-bounds.left-stage.clientLeft,p.y-bounds.top-stage.clientTop],
           expected:[free.w/2,free.h/2]};
       });
-      await page.locator('[data-hp="zoom-in"]').first().click();await settled(page);
-      const bounds=await page.locator('.stage:not([inert])').first().boundingBox();
-      await page.mouse.move(bounds.x+24,bounds.y+24);await page.mouse.down();
-      await page.mouse.move(bounds.x+111,bounds.y+66,{steps:6});await page.mouse.up();await settled(page);
+      await zoomPreset(page);
+      await panPreset(page);
       const before=await snapshot(page);
       await iso(page,false);const flat=await snapshot(page);
       await iso(page,true);const back=await snapshot(page);

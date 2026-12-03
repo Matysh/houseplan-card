@@ -345,6 +345,7 @@ try {
       const c = window.__startupFixture(), sel = c._startupSelection();
       const packet = await c._startupFloor.store.read(sel);
       return { view:c._view, zoom:c._zoom, saved:c._zoomBySpace[c._space], variant:sel.variant,
+        spatial: c._plan3dHost?.viewport.painted?.camera.position.toArray(), free: c._plan3dHost?.freeCamera,
         packet:packet && {view:packet.view,zoom:packet.zoom,zoomHint:packet.zoomHint},
         svg:c.renderRoot.querySelector('.stage svg.plan-svg')?.getAttribute('viewBox'),
         facts:c.houseplanStartupFloorDiagnostics() };
@@ -366,6 +367,39 @@ try {
       const box = await stage.boundingBox();
       await page.mouse.move(box.x+box.width*.77,box.y+box.height*.79);
       await page.mouse.wheel(0,-175);
+      if (projection === 'iso') {
+        await page.waitForFunction(() => window.__startupFixture()._plan3dHost?.freeCamera === true);
+        const free = await camera();
+        assert.ok(free.spatial.some((value, i) => Math.abs(value-initial.spatial[i]) > 1e-6));
+        assert.equal(free.zoom,initial.zoom);
+        assert.equal(free.saved,initial.saved);
+        await page.waitForTimeout(1250);
+        assert.deepEqual((await camera()).packet,initial.packet,'dolly cannot replace the canonical startup image');
+
+        for (const zoom of [.75,1.5]) {
+          await page.evaluate(value=>{
+            const c=window.__startupFixture(), key='houseplan_card_zoom_v1';
+            localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)??'{}'),[c._space]:value}));
+          },zoom);
+          await mount({projection,surface,user});await ready(projection,surface);
+          const centred=await storedZoom(zoom);
+          assert.equal(centred.free,false);
+          assert.equal(centred.zoom,zoom);
+          assert.equal(centred.variant,initial.variant);
+          await mount({projection,surface,user,hold:true});
+          await page.evaluate(() => window.__releaseStartupFixture());
+          await snapshot.waitFor({state:'visible',timeout:6000});
+          const previewView=await snapshot.evaluate(readPreviewView);
+          await ready(projection,surface);
+          const restored=await camera();
+          assert.equal(restored.free,false);
+          assert.deepEqual(restored.spatial,centred.spatial);
+          assert.ok(cmp(previewView,centred.svg) && cmp(previewView,restored.svg),
+            'saved centred camera matches the passive image and repaint at zoom '+zoom);
+        }
+        check('iso free navigation leaves both saved-preset previews and camera intact',true);
+        continue;
+      }
       await page.waitForFunction(() => {
         const c = window.__startupFixture(); return c._zoomBySpace[c._space] > 1.1 && !c._cameraTransition.active;
       });

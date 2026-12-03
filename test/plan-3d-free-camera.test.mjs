@@ -83,6 +83,22 @@ test('#1650: room fit preserves the live yaw and altitude', () => {
   }
 });
 
+test('#1650: overview fit does not try to include empty framing margin in the depth buffer', () => {
+  const free = make();
+  const structure = new Box3(new Vector3(430, 0, 340), new Vector3(570, section, 490));
+  free.update(aspect, structure);
+  const available = { x: 0, y: 0, w: .73, h: 1 };
+  free.fit(bounds, section, false, aspect, available);
+  const control = make();
+  control.fit(bounds, section, false, aspect, available);
+  assert.ok(free.camera.position.distanceTo(control.camera.position) < 1e-6,
+    'near/far clipping of empty margin must not send the camera far outside the plan');
+  for (const x of [bounds.x,bounds.x+bounds.w]) for (const z of [bounds.y,bounds.y+bounds.h]) {
+    const p = new Vector3(x,0,z).project(free.camera);
+    assert.ok(p.x >= -1 && p.x <= 2*available.w-1 && Math.abs(p.y) < 1);
+  }
+});
+
 test('#1650: a flick releases inertia; a hold or fine adjustment does not', () => {
   const flick = [{ x: 0, y: 0, at: 0 }, { x: .3, y: .1, at: 50 }, { x: .7, y: .2, at: 100 }];
   const velocity = orbitReleaseVelocity(flick, 105);

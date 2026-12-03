@@ -429,6 +429,7 @@ const out = await page.evaluate(async () => {
     node.getAttribute('data-hp-iso-visual'),
   ].join('|')).sort();
   const overlaysBeforePinch = overlaySceneSnapshot();
+  const eyeBeforePinch = original._plan3dHost?.viewport.painted?.camera.position.toArray();
   const pointer = (type, id, x, y, buttons) => new PointerEvent(type, {
     bubbles: true, composed: true, pointerId: id, pointerType: 'touch',
     clientX: x, clientY: y, button: type === 'pointerdown' ? 0 : -1, buttons,
@@ -442,7 +443,9 @@ const out = await page.evaluate(async () => {
   stage.dispatchEvent(pointer('pointerup', 8903, stageRect.left + 305, cy, 0));
   await window.__hpTest.settled();
   await frame();
-  result.touchPinchKeepsIso = original._zoom > zoomBefore
+  const eyeAfterPinch = original._plan3dHost?.viewport.painted?.camera.position.toArray();
+  result.touchPinchKeepsIso = original._zoom === zoomBefore && original._plan3dHost?.freeCamera === true
+    && !!eyeBeforePinch && !!eyeAfterPinch && eyeAfterPinch.some((value, i) => Math.abs(value-eyeBeforePinch[i]) > 1e-6)
     && !!root(original).querySelector('canvas[data-hp-plan-3d]');
   result.touchPinchKeepsOverlayScene = overlaysBeforePinch.length >= 2
     && JSON.stringify(overlaySceneSnapshot()) === JSON.stringify(overlaysBeforePinch);
@@ -538,7 +541,7 @@ const out = await page.evaluate(async () => {
   result.kioskHasNoToggle = !root(kiosk).querySelector('[data-hp="projection-toggle"]');
   const kioskStage = root(kiosk).querySelector('.stage');
   const kioskRect = kioskStage?.getBoundingClientRect();
-  const kioskViewBefore = JSON.stringify(kiosk._view);
+  const kioskBefore = kiosk._plan3dHost?.viewport.painted?.camera.quaternion.toArray();
   if (kioskStage && kioskRect) {
     const x = kioskRect.left + kioskRect.width / 2;
     const y = kioskRect.top + kioskRect.height / 2;
@@ -548,7 +551,9 @@ const out = await page.evaluate(async () => {
     await kiosk.updateComplete;
     await frame();
   }
-  result.kioskTouchPanKeepsIso = JSON.stringify(kiosk._view) !== kioskViewBefore
+  const kioskAfter = kiosk._plan3dHost?.viewport.painted?.camera.quaternion.toArray();
+  result.kioskTouchOrbitKeepsIso = kiosk._plan3dHost?.freeCamera === true && !!kioskBefore && !!kioskAfter
+    && kioskAfter.some((value, i) => Math.abs(value-kioskBefore[i]) > 1e-6)
     && !!root(kiosk).querySelector('canvas[data-hp-plan-3d]')
     && !root(kiosk).querySelector('[data-hp="projection-toggle"]');
   return result;

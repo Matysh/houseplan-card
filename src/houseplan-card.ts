@@ -9006,7 +9006,7 @@ export class HouseplanCard extends LitElement {
       return false;
     }
     if(this._effectiveProjection()==='iso' && this._plan3dHost) {
-      // The physical camera fits world coordinates, not the legacy projected
+      // The physical camera fits world coordinates, not the projected
       // envelope of the fixed preset. Seed from the live pose even on first tap.
       const worldBounds=this._roomFitBounds(room,space,0,'flat');
       if(worldBounds) {
@@ -10442,12 +10442,13 @@ export class HouseplanCard extends LitElement {
     // A node consumes this down before pan, but it is still fresh physical
     // evidence that retires the previous touch compatibility tail.
     if (rightMouseDown) this._touchClickGuard.pointerDown((ev as PointerEvent).pointerId, 'mouse');
+    if (ev.type === 'contextmenu' && this._navigation3d && (ev as MouseEvent).button === 2
+      && sceneGestureFromPath(ev.composedPath())
+      && (this._suppressClick || performance.now() < this._freeContextUntil || this._freeDrag?.button === 2)) {
+      ev.preventDefault();ev.stopImmediatePropagation();return;
+    }
     // Touch owns pinch compatibility before any node-menu activation.
     if (ev.type === 'contextmenu') {
-      if (this._navigation3d && (ev as MouseEvent).button === 2 && sceneGestureFromPath(ev.composedPath())
-        && (this._suppressClick || performance.now() < this._freeContextUntil || this._freeDrag?.button === 2)) {
-        ev.preventDefault();ev.stopImmediatePropagation();return;
-      }
       this._touchClickGuard.handleActivation(ev, this._suppressClick);
       if (ev.defaultPrevented) return;
     }

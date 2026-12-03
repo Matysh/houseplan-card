@@ -68,6 +68,7 @@ export class Plan3dCaptionLayer {
     const restores: (() => void)[] = [], nativeInk: { node: Element; opacity: string }[] = [];
     // Measure authored planes in one layout pass. Alternating transform/ink
     // writes and layout reads per caption forces a reflow for every marker.
+    stage.setAttribute('data-hp-measure-captions', '');
     for (const room of roots.filter(root => root.matches('.roomlabel'))) {
       const transform = room.style.getPropertyValue('transform');
       const priority = room.style.getPropertyPriority('transform');
@@ -147,6 +148,7 @@ export class Plan3dCaptionLayer {
       }
     } } finally {
       for (const restore of restores) restore();
+      stage.removeAttribute('data-hp-measure-captions');
     }
     for (const { node, opacity } of nativeInk) {
       node.setAttribute('data-hp-caption-opacity', opacity);
