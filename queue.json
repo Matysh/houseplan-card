@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33179,
+  "revision": 33180,
   "nextTicket": 857,
   "nextFence": 857,
   "tasks": {
@@ -6799,7 +6799,7 @@
       "ownerDecision": null,
       "ticket": 856,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796342177525,
       "reviewEntry": 1,
       "patchId": "15aee64a2abc7fca133f1fb02f3d05e2fa7133ab",
@@ -6812,7 +6812,16 @@
         "src/hp-zigbee-topology-overlay.ts",
         "src/plan-3d-host.ts",
         "src/zigbee-topology-overlay-bridge.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261203T235639795-977497cd",
+        "name": "Тесты для задачи #1665 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T235639795-977497cd/report.json",
+        "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
+        "status": "passed",
+        "finishedAt": "2026-12-03T23:59:32.368Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7628,9 +7637,9 @@
     "fence": 856,
     "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
     "expectedBase": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796342181723,
-    "expiresAt": 1796342660408,
+    "expiresAt": 1796345973533,
     "patchId": "15aee64a2abc7fca133f1fb02f3d05e2fa7133ab"
   },
   "events": {
@@ -7704,6 +7713,34 @@
         "layer": "product",
         "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
         "phase": "sync"
+      }
+    },
+    "finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:3:s6-complete": {
+      "digest": "39612b028916ee1f8d6e9064ecd4e9415a9e38a5180288000554a4ed61e1d995",
+      "issue": 1665,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1665,
+        "at": 1796342373533,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
+        "phase": "review",
+        "evidence": {
+          "id": "20261203T235639795-977497cd",
+          "name": "Тесты для задачи #1665 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T235639795-977497cd/report.json",
+          "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
+          "status": "passed",
+          "finishedAt": "2026-12-03T23:59:32.368Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Раньше SVG-связи читали `left/top` DOM-маркеров фиксированного ракурса, в то время как WebGL рисовал уже свободную камеру. Теперь источник координат — действительно скопированный интерактивный кадр: верхняя грань значка или середина 3D-ленты на её высоте; плоский SVG-путь не менялся. Признак движения включает инерцию и переходы; обе SVG-копии линий затухают вместе. После финального кадра заново проверяется действующая точка наведения, а появление ждёт свежих координат, масок и размещения. При повторном повороте переход opacity разворачивается.\n\nКлючевые места: первый кадр при возврате к фиксированной камере; порядок pointerout и начала drag; удержание до завершения инерции; отсутствие возвращения связи, если указатель ушёл с устройства; отсутствие изменений в настройках и HA-транспорте. Адресный браузерный свидетель использует реальные мышь и WebGL и независимо вычисляет позиции по фактически показанному кадру; эталоны не обновляются.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
