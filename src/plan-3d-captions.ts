@@ -159,7 +159,10 @@ export class Plan3dCaptionLayer {
     if (signature === this.signature) return;
     this.clear(); this.signature = signature; this.pulseUntil = 0;
     this.builds++;
-    for (const caption of captions) {
+    // Like the 2D stacking order, device indicators sit above room text
+    // where both are visible. They still depth-test against the scene.
+    const paintOrder = [...captions.filter(caption => caption.planar), ...captions.filter(caption => !caption.planar)];
+    for (const caption of paintOrder) {
       if (caption.pulse) this.pulseUntil = caption.pulse[0] === 2 ? Infinity
         : Math.max(this.pulseUntil, (caption.pulse[1] + caption.pulse[2]) * 1000);
       this.add(caption, unit);
