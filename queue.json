@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32614,
+  "revision": 32615,
   "nextTicket": 847,
   "nextFence": 847,
   "tasks": {
@@ -7673,6 +7673,10 @@
       "digest": "82f35c3764fab843f7ac4944a32128153534eaeedc8a2bbca2e9495bb240a58b",
       "issue": 1653
     },
+    "github:47169799632:1:completions:message:e1ceb1cadcf39311b34775c24070956c42c79eed4ad973d7e4096bba2cb59350": {
+      "digest": "de7c4710668f183cd512c0ef298e756d06873ae034fd9e1803788a5e914a656d",
+      "issue": 1653
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7700,19 +7704,6 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
-      }
-    },
-    "finish:1cb1fb1b-5be2-4264-b162-9aeac815408e": {
-      "digest": "f5e31be8d6d16df86aaa9fe822a2435c54dfe0b373ec3931de47f2c66f54f42b",
-      "issue": 1660,
-      "message": {
-        "kind": "queued",
-        "issue": 1660,
-        "at": 1796321083504,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "7289e83c8e63b75ac6a56d250c829484115c70bd"
       }
     },
     "finish:1cb1fb1b-5be2-4264-b162-9aeac815408e:finish:1:admit": {
