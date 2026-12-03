@@ -133,9 +133,9 @@ try {
       const rect = (x0, x1) => [[[x0, 5], [x1, 5], [x1, -5], [x0, -5], [x0, 5]]];
       const height = 50;
       const frames = [];
-      for (const type of ['window', 'gate']) {
+      for (const [type, height_cm] of [['window', 40], ['gate', undefined], ['gate', 40]]) {
         const basis = buildIsoOpeningBasis({ id: type, sourceIndex: 0, type, x: 100, y: 0,
-          angle: 0, length: 120, sill_height_cm: 10, height_cm: 40,
+          angle: 0, length: 120, sill_height_cm: 10, height_cm,
           flipH: false, flipV: false, face: { ox: 0, oy: 5, cm: 50, side: 1 } }, height);
         const physical = { floor: [], wallHeight: height, walls: [rect(0, 40), rect(160, 200)], openings: [basis],
           openingSurfaces: projectIsoOpeningStructure(basis, undefined, true).map(surface => ({ ...surface, id: basis.id })) };
@@ -144,7 +144,9 @@ try {
             display: { color: '#282828', opacity, wallFill: { c: '#282828', a: opacity }, transparentWalls3d: opacity < 1 } });
           for (const x of [40, 160]) for (const angle of [0, 35]) {
             const radians = angle * Math.PI / 180, direction = x === 40 ? 1 : -1;
-            const look = new T.Vector3(x, 28, 0);
+            // The higher probe looks through a fixed gate's lintel on the
+            // way to the jamb. Probe under it to measure just the wall finish.
+            const look = new T.Vector3(x, type === 'gate' && height_cm !== undefined ? 12 : 28, 0);
             const p = new T.OrthographicCamera(-12, 12, 12, -12, 1, 300);
             p.position.copy(look).add(new T.Vector3(95 * direction * Math.cos(radians), 19, 95 * Math.sin(radians)));
             p.lookAt(look);
@@ -158,7 +160,7 @@ try {
               p.updateProjectionMatrix();
               await render();
               // Probe inside the finish, away from frame members, ink, and edges.
-              frames.push({ type, opacity, x, angle, zoom, center: pixel(canvas, 100, 100),
+              frames.push({ type, height_cm, opacity, x, angle, zoom, center: pixel(canvas, 100, 100),
                 adjacent: [pixel(canvas, 97, 97), pixel(canvas, 103, 103)] });
             }
           }
