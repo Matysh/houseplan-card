@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32634,
-  "nextTicket": 847,
+  "revision": 32635,
+  "nextTicket": 848,
   "nextFence": 847,
   "tasks": {
     "934": {
@@ -6827,6 +6827,20 @@
         "sourceSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062"
       }
     },
+    "1658": {
+      "issue": 1658,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1658-glb-failure-details",
+      "materialSha": "a09279973e1247dbc6856d1e3a234646cb240325",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 847,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796321250580,
+      "reviewEntry": 1
+    },
     "1660": {
       "issue": 1660,
       "branch": "codex/1660-opening-host-warning",
@@ -7670,7 +7684,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1658
+  ],
   "active": {
     "issue": 1653,
     "worker": "finish",
@@ -7764,6 +7780,19 @@
         "materialSha": "c12873282f0d9f7ebea206ca21d62d8f389314de",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:c239e69c-8999-4eb3-b1b9-ac7672512492": {
+      "digest": "507638123aa5d769b84d27b0e53c89b768344982e01dc019c9334c95509ddbd8",
+      "issue": 1658,
+      "message": {
+        "kind": "queued",
+        "issue": 1658,
+        "at": 1796321250580,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "a09279973e1247dbc6856d1e3a234646cb240325"
       }
     }
   },
