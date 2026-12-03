@@ -11251,15 +11251,12 @@ public _renderOpeningDialog(): TemplateResult {
           : d.id ? this.host._t('opening.edit') : this.host._t('opening.new')} icon=${icon}
       @hp-close=${() => this._closeOpeningDialog()}>
         <div class="body">
-          ${!leafEdit ? html`${d.host ? html`<label>${this.host._t('opening.host_partition')}</label>
-            <div class=${orphan || jambInvalid ? 'habindingbanner' : 'rhint'}
-              role=${orphan || jambInvalid ? 'status' : nothing}>
-              ${orphan || jambInvalid ? html`<ha-icon icon="mdi:alert-outline"></ha-icon>` : nothing}
+          ${!leafEdit ? html`${orphan || jambInvalid ? html`<label>${this.host._t('opening.host_partition')}</label>
+            <div class="habindingbanner" role="status">
+              <ha-icon icon="mdi:alert-outline"></ha-icon>
               <span>${orphan
                 ? this.host._t('opening.partition_orphan')
-                : jambInvalid
-                  ? this.host._t('opening.partition_jamb_margin', { distance: jambDistance })
-                  : this.host._t('opening.host_partition')}</span>
+                : this.host._t('opening.partition_jamb_margin', { distance: jambDistance })}</span>
             </div>` : nothing}
           <label for="optype">${this.host._t('opening.type_label')}</label>
           ${selectControl({ name: 'optype', value: d.type,

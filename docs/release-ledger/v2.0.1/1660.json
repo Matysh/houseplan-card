@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1660,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "Removes duplicate host information in the stable opening dialog while preserving actionable warnings.",
+  "summary": {
+    "ru": "В настройках проёмов предупреждения о привязке видны при потерянной стене или недостаточном отступе от торца.",
+    "en": "Opening settings show host warnings when a wall is missing or the end margin is insufficient."
+  }
+}

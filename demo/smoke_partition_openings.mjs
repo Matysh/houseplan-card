@@ -102,6 +102,25 @@ const out = await page.evaluate(async () => {
     && Math.abs(saved.y - 0.5) < 1e-9
     && !!root().querySelector(`[data-hp="opening"][data-id="${saved.id}"]`);
 
+  const openingDialog = () => root().querySelector('hp-dialog[data-kind="opening"]');
+  const hostedOpening = card._openingsR.find(opening => opening.id === saved.id);
+  for (const [name, type, features] of [
+    ['swingGate', 'gate', { version: 1, mechanism: 'swing' }],
+    ['slidingGate', 'gate', { version: 1, mechanism: 'slide', slide_direction: 'end' }],
+    ['door', 'door'],
+    ['window', 'window'],
+    ['passage', 'passage'],
+  ]) {
+    card._editOpening({ ...hostedOpening, type, opening_features: features });
+    await update();
+    const dialog = openingDialog();
+    result[`healthyHostStartsWithOpeningType_${name}`] =
+      dialog?.querySelector('.body')?.firstElementChild?.matches('label[for="optype"]') === true
+      && !dialog.querySelector('[data-action="opening-rebind"]');
+    card._openingDialog = null;
+    await update();
+  }
+
   const endpointCandidate = card._resolveOpeningPlacement([250, 500]);
   const endpointJamb = endpointCandidate?.target?.physicalHalfWidth || 0;
   const endpointX = 250 + (endpointCandidate?.renderedLength || 0) / 2 + endpointJamb;
@@ -135,9 +154,9 @@ const out = await page.evaluate(async () => {
   const writesBeforeRejectedDialog = writes;
   const historyBeforeRejectedDialog = card._geometryHistory.size;
   await update();
-  const dialogGuidance = root().querySelector('.habindingbanner')?.textContent || '';
-  result.dialogShowsJambSpecificGuidance = dialogGuidance.includes('Leave at least')
-    || dialogGuidance.includes('Оставьте');
+  const jambWarning = openingDialog()?.querySelector('.habindingbanner[role="status"]');
+  result.dialogShowsJambSpecificGuidance = !!jambWarning?.querySelector('ha-icon')
+    && /Leave at least|Оставьте/.test(jambWarning.textContent);
   card._saveOpening();
   result.invalidLengthWritesNeitherConfigNorHistory = JSON.stringify(space.openings)
       === beforeRejectedDialog
@@ -223,7 +242,15 @@ const out = await page.evaluate(async () => {
     card._saveConfig();
     await update();
     card._editOpening(card._openingsR[0]);
-    card._rebindPartitionOpening();
+    await update();
+    const dialog = openingDialog();
+    const rebind = dialog?.querySelector('[data-action="opening-rebind"]');
+    const warning = dialog?.querySelector('.habindingbanner[role="status"]');
+    result[`orphanShowsWarningAndRepair_${position}`] =
+      warning?.querySelector('span')?.textContent === card._t('opening.partition_orphan')
+      && !!rebind && !rebind.disabled;
+    if (!rebind) throw new Error('Missing repair action in orphaned opening dialog');
+    rebind.click();
     const preview = card._resolveOpeningPlacement([500, 600]);
     const depth = position === 'center' ? 0 : -15 / 2 / card._cellCm * card._gridPitch;
     const savedPosition = position === 'center' ? 'center' : 'negative';
