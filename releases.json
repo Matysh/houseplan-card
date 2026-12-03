@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1853,
+  "revision": 1854,
   "active": "v2.1.0-beta.1-20261204",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -441225,7 +441225,16 @@
         1663
       ],
       "reviewRequired": true,
-      "review": null,
+      "review": {
+        "sha": "6af9fa7cf604b07fa12bc86bdab8f03a4dded029",
+        "report": {
+          "url": "https://github.com/Matysh/houseplan-card/actions/runs/47204366932",
+          "runId": 47204366932,
+          "verdict": "accepted",
+          "materialSha": "cdba764d6997427fe05168cf354a73640bb2ca69",
+          "summary": "Это небольшая доработка после слияния #1650. Меняется только `src/styles/iso-lab-markers.styles.ts`: правила свободной камеры и единого WebGL-слоя подписей раньше срабатывали по одним служебным атрибутам `.stage` (`data-hp-free-camera`, `data-hp-measure-captions`, `data-hp-3d-captions`, `data-hp-3d-room-captions`). Теперь они дополнительно требуют классов `.projection-iso.mode-view`, как и остальные правила этого файла. Причина правки подтверждается исходниками. Атрибуты снимает хост 3D: `Plan3dHost.dispose()` вызывается из `CardPlan3d.sync()` уже после рендера Lit. В фазе `leaving` или при `holding` `sync()` вообще ничего не делает. Поэтому после перехода из 3D в 2D или редактор на `.stage` могли остаться атрибуты 3D, а с ними `opacity:0` для подписей, LQI и пульса, перенос `[data-hp-world]` в свободные координаты и скрытие бейджа масштаба. Класс `.stage` выводится из текущего состояния рендера и меняется в том же коммите DOM, поэтому такая проверка надёжнее атрибутов, которые снимаются с задержкой. Блокеров нет. Правка узкая, в 3D View поведение не меняется. Собственной проверки S6 для этого изменения в материале нет, это указано в границах."
+        }
+      },
       "metrics": null,
       "metricsAcceptedSha": null,
       "portToDev": [
@@ -448131,7 +448140,8 @@
     "prepare:v2-1-0-beta-1:4911909b342e5d42d34546be3c826a24e50618db": "997fb9416867f77243c5d93b46754c9a009e1867a566ac18549c7635640175f9",
     "ship-review:prepare:56b8d013-0830-4f67-860b-2c6ec6e04250": "b1c6db0d2540cc489e3b4d5135ae9fa1520e50823b23b23108417c946ce9f89f",
     "ship-review:result:794f636e-c6aa-4812-874a-87516df9f79f": "262aeec5ef25ef0baa545fbcc1a1d7ad697eb5eb8eda65852bd05b9f5e6e9acc",
-    "fix:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029": "ead2e6f3c13d9d23067a47e310fcea27c7b170d67e698b07faf65538dc80e398"
+    "fix:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029": "ead2e6f3c13d9d23067a47e310fcea27c7b170d67e698b07faf65538dc80e398",
+    "fix-review:v2-1-0-beta-1:6af9fa7cf604b07fa12bc86bdab8f03a4dded029": "cd12d59f761e02ff2a82bfe1ca9ec8ae1e8e698091057b75a9e380c6fd3576d8"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
