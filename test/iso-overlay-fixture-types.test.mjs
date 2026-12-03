@@ -125,8 +125,16 @@ function fixtureProgram({ path = nodePath, root = ROOT, sys = ts.sys } = {}) {
   // только JSDoc-импорты `../src/*` и файлы фикстур для зонда. Остальное не
   // разрешается — компилятор не тянет test-build и @types/node.
   const testDirKey = key(at.testDir);
+  const runtimeBuildKey = key(path.join(at.root, 'test-build'));
   host.resolveModuleNameLiterals = (literals, containing, _redirect, opts) => literals.map((literal) => {
     const spec = literal.text;
+    // Fixture helpers can themselves import the compiled runtime.
+    if (spec.startsWith('./') || spec.startsWith('../')) {
+      const target = key(path.resolve(path.dirname(containing), spec));
+      if (target === runtimeBuildKey || target.startsWith(runtimeBuildKey + '/')) {
+        return { resolvedModule: undefined };
+      }
+    }
     if (key(path.dirname(containing)) === testDirKey && !spec.startsWith('../src/') && !spec.startsWith('./')) {
       return { resolvedModule: undefined };
     }
