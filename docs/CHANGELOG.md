@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep the 3D solar isolation test on visible floor pixels rather than a window reveal (#1654).
+
 ## v2.0.1-beta.4 — 2026-12-02
 
 - Add the 3D toolbar switch, smooth 2D and 3D handoffs, per-floor opening defaults and more stable opening lighting and shadows (#1649).
