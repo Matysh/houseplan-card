@@ -10,6 +10,22 @@
 Итоговая ссылка каждой записи ведёт на страницу milestone по номеру с закрытыми
 issue (`…/milestone/N?closed=1`) и не зависит от названия milestone.
 
+<!-- release: v2.0.1 -->
+<!-- base: v2.0.0 -->
+## Релиз Houseplan 2.0.1
+
+📐 **Управление 3D с панели.** Кнопка 3D плавно переключает вид на плане. В настройках пространства можно задать высоту среза стен и размеры окон и дверей по умолчанию. [#1649](https://github.com/Matysh/houseplan-card/issues/1649), [#1629](https://github.com/Matysh/houseplan-card/issues/1629)
+
+🪟 **Мансардные окна и проёмы.** В редакторе плана можно размещать мансардные окна и видеть их в 2D и 3D. Настройки и поворот проёмов доступны в контекстном меню. [#934](https://github.com/Matysh/houseplan-card/issues/934), [#1635](https://github.com/Matysh/houseplan-card/issues/1635)
+
+🛋️ **Свои 3D-модели.** Загружайте модели в формате GLB в редакторе подложки и размещайте их на плане на нужной высоте. Для лестниц тоже можно задать высоту. [#1627](https://github.com/Matysh/houseplan-card/issues/1627), [#1644](https://github.com/Matysh/houseplan-card/issues/1644)
+
+☀️ **Свет и тени в 3D.** Стены, мебель и другие объекты отбрасывают тени от солнца и точечных ламп. Края теней мягче, а свет в проёмах учитывает перемычки. [#1631](https://github.com/Matysh/houseplan-card/issues/1631), [#1649](https://github.com/Matysh/houseplan-card/issues/1649)
+
+При переподключении Home Assistant 3D-план сохраняет последний готовый кадр. После возврата на выгруженную вкладку сцена появляется целиком. [#1642](https://github.com/Matysh/houseplan-card/issues/1642)
+
+[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/20?closed=1)
+
 <!-- release: v2.0.0 -->
 <!-- base: v1.86.1 -->
 ## Релиз Houseplan 2.0.0
