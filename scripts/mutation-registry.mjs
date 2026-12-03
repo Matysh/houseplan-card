@@ -19254,7 +19254,7 @@ const roomContact1061Cases = [
     guard: 'python3 -m pytest tests_backend/test_room_contact_grid.py -q',
     because: '#1061: unknown carrier semantics are not proved by the known Align/storage formula, even when retained identically in before and after.',
     patches: [{file:"custom_components/houseplan/core/validation.py",
-      find:'    if set(before) != _OPTIMIZE_PARTITION_KEYS or set(after) != _OPTIMIZE_PARTITION_KEYS:',
+      find:'    if (not _OPTIMIZE_PARTITION_REQUIRED <= before.keys() <= _OPTIMIZE_PARTITION_KEYS\n            or before.keys() != after.keys()):',
       replace:'    if False:'}],
   },
   {

@@ -457,6 +457,7 @@ export function createIsoStructuralSource(
   const openingHosts = openings.map((opening) =>
     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
   const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
+  const referenceHeight = gridVisualUnits(ISO_WALL_HEIGHT, input.cellCm);
   const segmentHeights = new Map<string, number>();
   for (const [kind, segments] of [['wall', input.space.wall_segments], ['partition', input.space.partitions]] as const) {
     for (const segment of segments ?? []) {
@@ -466,7 +467,6 @@ export function createIsoStructuralSource(
       }
     }
   }
-  const referenceHeight = gridVisualUnits(ISO_WALL_HEIGHT, input.cellCm);
   const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);
   const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);
   const key = `${input.space.id}|${isoGeometryFingerprint({
