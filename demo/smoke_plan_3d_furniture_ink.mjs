@@ -5,6 +5,7 @@ import { reportPageErrors } from './serve.mjs';
 let releaseCatalogue;
 const catalogueGate = new Promise(resolve => { releaseCatalogue = resolve; });
 let sawCatalogue = false;
+let readyBeforeCatalogue = false;
 const scene = startIsoPaintScene({
   width: 1080, height: 800,
   referenceRoot: process.env.HP_FURNITURE_INK_REFERENCE,
@@ -14,14 +15,17 @@ const scene = startIsoPaintScene({
       await catalogueGate;
       await route.fallback();
     });
-    // Keep the production import pending until the card can start its
-    // independent floor capture. Always release the route on failure.
+    // Keep the production import pending through the first native copy,
+    // then verify that the late catalogue replaces temporary floor ink.
     const gate = (async () => {
       try {
         await page.waitForFunction(() => {
-          const world = window.__isoPaint?._plan3dHost?.world;
-          return world?.floorInkLoading || world?.floorInkTexture;
-        }, null, { timeout: 4000 });
+          const card = window.__isoPaint, host = card?._plan3dHost;
+          return host?.canvas.hasAttribute('data-hp-plan-3d-ready')
+            && host.world.floorInkTexture?.image?.naturalWidth > 0
+            && !host.world.furniture.children.some(mesh => mesh.name.startsWith('furniture:ink-sofa:'));
+        }, null, { timeout: 10_000 });
+        readyBeforeCatalogue = true;
       } finally {
         releaseCatalogue();
       }
@@ -52,9 +56,10 @@ try {
   assert.ok(sawCatalogue, 'the WebGL furniture catalogue must be loaded during this fixture');
   await page.waitForFunction(() => {
     const host = window.__isoPaint?._plan3dHost, world = host?.world;
-    return host?.viewport.painted && world?.floorInkTexture?.image?.naturalWidth > 0
+    return host?.viewport.painted && !world?.floorInkLoading && world?.floorInkTexture?.image?.naturalWidth > 0
       && world.furniture.children.some(mesh => mesh.name.startsWith('furniture:ink-sofa:'));
   }, null, { timeout: 10000 });
+  assert.equal(readyBeforeCatalogue, true, 'a pending furniture catalogue does not block the first 3D frame');
   const evidence = await page.evaluate(() => {
     const host = window.__isoPaint._plan3dHost, { world } = host;
     const { image } = world.floorInkTexture, { bounds } = host.presentation.world.floorInk;

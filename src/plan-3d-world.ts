@@ -3,7 +3,7 @@ import { LabModelWorld } from './lab-models';
 import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
-  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera } from 'three';
+  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera, type WebGLRenderer } from 'three';
 import { union, type Geom } from 'polyclip-ts';
 import { gridVisualUnits } from './grid-scale';
 import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
@@ -362,6 +362,7 @@ export class Plan3dWorld {
   private openingKey: readonly unknown[] = [];
   private furnitureKey: readonly unknown[] = [];
   private furnitureLoading = false;
+  private renderedBy?: WebGLRenderer;
   private stairKey: readonly unknown[] = [];
   private readonly ribbonMeshes = new Map<string, { geometry: readonly unknown[]; body: Mesh; core: Mesh<BufferGeometry, MeshBasicMaterial> }>();
 
@@ -372,6 +373,10 @@ export class Plan3dWorld {
     this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+      // Reconfiguring the shared context keeps CPU scenes and presentation
+      // canvases, but a new renderer has none of their GPU-generated maps.
+      if (this.renderedBy && this.renderedBy !== _renderer) this.invalidatePhysicalShadows();
+      this.renderedBy = _renderer;
       // A geometry-only bootstrap frame would allocate a depth atlas and
       // immediately replace its contents when the furniture catalogue arrives.
       if (!this.furnitureLoading) this.light.shadows.prepare(_renderer);
@@ -1304,6 +1309,7 @@ export class Plan3dWorld {
   }
 
   dispose(): void {
+    this.renderedBy = undefined;
     this.transparency.clear();
     this.presentRoomHover(undefined, 1, 0);
     this.replace(this.structure, []);

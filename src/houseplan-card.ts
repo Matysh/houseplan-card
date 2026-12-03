@@ -14552,6 +14552,7 @@ export class HouseplanCard extends LitElement {
       const floorInk = (neutral: boolean): import('./plan-3d-world').Plan3dFloorInk | undefined => {
         const bounds = content.all, decor = this._decorList;
         const volumeCatalog = useFurnitureVolume && !disp.hideDecor && decor.some(shape => shape.kind === 'furniture');
+        const catalogueState = volumeCatalog ? FURNITURE_VOLUME_RUNTIME.state() : undefined;
         const strokes = !disp.hideDecor && decor.some(shape => shape.kind === 'model3d'
           ? modelStatus(this, shape.id) !== 'visible'
           : shape.kind !== 'furniture' || !useFurnitureVolume || !furnitureParts(shape.symbol));
@@ -14564,18 +14565,18 @@ export class HouseplanCard extends LitElement {
         // redraw. Key the captured ink by value so a frame-settle update
         // cannot repeatedly cancel the same in-flight decode.
         const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, this._cellCm, decor, disp.hideDecor, modelRevision(this),
-          useFurnitureVolume, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
+          useFurnitureVolume, catalogueState, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
         // All flat ink needs projected detail, including down stairs, shapes
         // and text in spaces without an imported image.
         const detail = !neutral;
         return { scope, key, bounds, detail, capture: async signal => {
-          // The same catalogue decides which furniture belongs to the
-          // volume pass and which stays SVG. Capturing during the load
-          // would bake a flat copy into a texture that outlives the load.
-          if (volumeCatalog && FURNITURE_VOLUME_RUNTIME.state() === 'pending')
-            await FURNITURE_VOLUME_RUNTIME.ensure(this._furnitureVolumeObserver);
+          // Wait briefly so the first frame uses the volume catalogue when
+          // it can. Its state is in the key: late volumes replace the
+          // temporary floor ink instead of leaving duplicate furniture.
+          if (catalogueState === 'pending')
+            await FURNITURE_VOLUME_RUNTIME.waitForFirstFrame(this._furnitureVolumeObserver);
           const stage = this._stageEl;
           if (!stage || signal.aborted || this.planHost.authorityKey !== authority || this._space !== scope) return null;
           return this._captureStartupSvg(stage, () => [
