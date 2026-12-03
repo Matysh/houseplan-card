@@ -8,6 +8,7 @@ import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 const authored = makeStaticWallOpeningsFixture();
 Object.assign(authored.spaces[0].openings.find(opening => opening.id === 'shared-window'),
   { angle: -90, contact: null, lock: null });
+Object.assign(authored.spaces[0].openings.find(opening => opening.id === 'shared-passage'), { angle: -90 });
 const secondFloor = structuredClone(authored.spaces[0]);
 secondFloor.id = 'f2';
 secondFloor.title = 'Second floor';
@@ -162,6 +163,9 @@ try {
   results.windowHeightIndependentAndResettable = true;
 
   const fixedHeight = opening.locator('[data-field="opening-fixed-span-height"]');
+  const openingShape = ({ contact, lock, ...rest }) => ({
+    ...rest, contact: contact ?? null, lock: lock ?? null,
+  });
   for (const id of ['outer-gate', 'shared-passage']) {
     const before = findOpening(await savedSpace(), id);
     await editOpening(id);
@@ -174,14 +178,14 @@ try {
     await openingHeight.fill('150');
     const changed = await save(opening, value => findOpening(value, id).height_cm === 150,
       'Opening span height did not save');
-    assert.deepEqual(findOpening(changed, id), { ...before, height_cm: 150 });
+    assert.deepEqual(openingShape(findOpening(changed, id)), openingShape({ ...before, height_cm: 150 }));
     await editOpening(id);
     assert.equal(await openingHeight.inputValue(), '150');
     await fixedHeight.click();
     assert.equal(await openingHeight.isDisabled(), true);
     const reset = await save(opening, value => !('height_cm' in findOpening(value, id)),
       'Turning off the fixed span did not reset the opening height');
-    assert.deepEqual(findOpening(reset, id), before);
+    assert.deepEqual(openingShape(findOpening(reset, id)), openingShape(before));
   }
   for (const [type, x, y] of [['passage', .38, .8125], ['gate', .125, .5]]) {
     const ids = new Set((await savedSpace()).openings.map(row => row.id));
