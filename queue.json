@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32553,
+  "revision": 32554,
   "nextTicket": 845,
   "nextFence": 845,
   "tasks": {
@@ -7654,26 +7654,6 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
-      }
-    },
-    "finish:1f389587-18fe-478c-9b6c-94f7590be4e5:finish:3:return:return:1650": {
-      "digest": "6f7845e30f11317fe4e035e838c0f6bdb300fd251344753146e3afd68294b842",
-      "issue": 1650,
-      "message": {
-        "kind": "return",
-        "issue": 1650,
-        "at": 1796319476210,
-        "entry": 3,
-        "notice": {
-          "key": "3:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1796319476210,
-          "entry": 3,
-          "detail": "Браузер: selective invalidation: cancelled; Браузер: startup floor: cancelled; Браузер: vacuum 3d floor: Подготовка не завершена успешно; Браузер: view edit permissions: Подготовка не завершена успешно; Браузер: view recovery: Подготовка не завершена успешно",
-          "eventId": "finish:1f389587-18fe-478c-9b6c-94f7590be4e5:finish:3:return:return:1650"
-        }
       }
     },
     "finish:4550291f-ebf2-45f5-8c8f-8f1603f8096e:finish:3:s6-complete": {
