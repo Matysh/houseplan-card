@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33175,
+  "revision": 33176,
   "nextTicket": 857,
   "nextFence": 857,
   "tasks": {
@@ -6801,7 +6801,18 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796342177525,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "15aee64a2abc7fca133f1fb02f3d05e2fa7133ab",
+      "changedFiles": [
+        "demo/smoke_zigbee_3d_rotation.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.0.1/1665.json",
+        "src/houseplan-card.ts",
+        "src/hp-zigbee-topology-overlay.ts",
+        "src/plan-3d-host.ts",
+        "src/zigbee-topology-overlay-bridge.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7616,12 +7627,17 @@
     "token": "856:finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:1:admit",
     "fence": 856,
     "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
+    "phase": "testing",
     "admittedAt": 1796342181723,
-    "expiresAt": 1796342481723
+    "expiresAt": 1796342488528,
+    "patchId": "15aee64a2abc7fca133f1fb02f3d05e2fa7133ab"
   },
   "events": {
+    "finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:2:synchronized": {
+      "digest": "d25eacd7fc042afa6616897c719359a4f31a622811a859040ce56912e352a764",
+      "issue": 1665
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
