@@ -97,6 +97,19 @@ test('#1663 depth reuses at rest and batches only compatible surfaces', () => {
   shadows.dispose();
 });
 
+test('#1663 an incomplete shadow framebuffer never marks the atlas ready', () => {
+  const { shadows, group, renderer, passes } = shadowFixture();
+  const gl = renderer.getContext();
+  gl.checkFramebufferStatus = () => gl.FRAMEBUFFER_INCOMPLETE_ATTACHMENT;
+  group.add(shadowTriangle());
+  shadows.setGeometry([group]);
+  shadows.setSources([point]);
+  assert.throws(() => shadows.prepare(renderer), error => error.phase === 'resource');
+  assert.equal(passes.length, 0);
+  assert.equal(shadows.uniforms.uHpShadowsReady.value, false);
+  shadows.dispose();
+});
+
 const point = { points: [[0, 0]], height: 20, color: '#ffffff', radius: 50, intensity: 1 };
 
 function shadowTriangle(material = new MeshBasicMaterial()) {
@@ -109,7 +122,12 @@ function shadowFixture() {
   const group = new Group();
   const passes = [];
   const noop = () => {};
-  const renderer = { capabilities: { maxTextureSize: 4096 }, getRenderTarget: () => null,
+  const gl = {
+    OUT_OF_MEMORY: 0x0505, INVALID_FRAMEBUFFER_OPERATION: 0x0506,
+    FRAMEBUFFER: 0x8d40, FRAMEBUFFER_COMPLETE: 0x8cd5, FRAMEBUFFER_INCOMPLETE_ATTACHMENT: 0x8cd6,
+    isContextLost: () => false, getError: () => 0, checkFramebufferStatus: () => 0x8cd5,
+  };
+  const renderer = { capabilities: { maxTextureSize: 4096 }, getContext: () => gl, getRenderTarget: () => null,
     getViewport: value => value, getScissor: value => value, getScissorTest: () => false,
     getClearColor: value => value, getClearAlpha: () => 1,
     setRenderTarget: noop, setViewport: noop, setScissor: noop, setScissorTest: noop, setClearColor: noop, clear: noop,

@@ -4,7 +4,7 @@ import { AlwaysStencilFunc, Camera, Color, Frustum, GLSL3, Matrix4, Mesh, MeshBa
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { plan3dPointAtHeight } from './plan-3d-camera';
-import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError, type Plan3dFailurePhase } from './plan-3d-failure';
+import { assertPlan3dFramebuffer, assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError, type Plan3dFailurePhase } from './plan-3d-failure';
 
 export interface Plan3dFrame {
   scene: Scene;
@@ -220,12 +220,7 @@ class Plan3dOutput {
     surface.target.setSize(size.width, size.height);
     try {
       this.renderer.setRenderTarget(surface.target);
-      if (allocate) {
-        const gl = this.renderer.getContext();
-        assertPlan3dResources(gl);
-        if (!gl.isContextLost() && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
-          throw new Plan3dRenderError('resource');
-      }
+      if (allocate) assertPlan3dFramebuffer(this.renderer.getContext());
       this.drawWithMarkerPriority(frame);
     } finally {
       this.renderer.setRenderTarget(null);

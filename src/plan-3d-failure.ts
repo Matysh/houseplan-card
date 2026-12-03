@@ -17,3 +17,9 @@ export function assertPlan3dResources(gl: WebGLRenderingContext | WebGL2Renderin
   if (error === gl.OUT_OF_MEMORY || error === gl.INVALID_FRAMEBUFFER_OPERATION)
     throw new Plan3dRenderError('resource');
 }
+
+export function assertPlan3dFramebuffer(gl: WebGLRenderingContext | WebGL2RenderingContext): void {
+  assertPlan3dResources(gl);
+  if (!gl.isContextLost() && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+    throw new Plan3dRenderError('resource');
+}

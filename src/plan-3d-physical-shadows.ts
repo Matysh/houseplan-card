@@ -3,6 +3,7 @@ import { Box3, BufferAttribute, BufferGeometry, Camera, Color, DataTexture, Dept
   RedFormat, RGBAFormat, Scene, Texture, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget,
   type Group, type Material, type WebGLRenderer } from 'three';
 import type { Plan3dLight } from './plan-3d-light-field';
+import { assertPlan3dFramebuffer, Plan3dRenderError } from './plan-3d-failure';
 
 const WIDTH = 1024;
 const AXES = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -246,7 +247,7 @@ export class Plan3dPhysicalShadows {
     const { dimension, tiles } = packShadowAtlas(shots.map(shot => !!shot.sun));
     // Depth32 + the unused R8 color attachment stay within 20 MiB per view.
     const maximumEdge = Math.min(2048, renderer.capabilities.maxTextureSize);
-    if (dimension > maximumEdge) { this.clearAtlas(); return; }
+    if (dimension > maximumEdge) throw new Plan3dRenderError('resource');
     const tile = Math.min(512, 2 ** Math.floor(Math.log2(maximumEdge / dimension)));
     const edge = dimension * tile;
     if (!this.target || this.target.width !== edge) {
@@ -272,7 +273,9 @@ export class Plan3dPhysicalShadows {
     const scissorTest=renderer.getScissorTest(), autoClear=renderer.autoClear;
     const clearColor=renderer.getClearColor(new Color()), clearAlpha=renderer.getClearAlpha();
     try {
-      renderer.setRenderTarget(this.target); renderer.autoClear=false; renderer.setScissorTest(false);
+      renderer.setRenderTarget(this.target);
+      assertPlan3dFramebuffer(renderer.getContext());
+      renderer.autoClear=false; renderer.setScissorTest(false);
       renderer.setClearColor(0xffffff,1); renderer.clear(true,true,true); renderer.setScissorTest(true);
       for (const [i,{camera}] of shots.entries()) {
         const [column, row, span] = tiles[i], x = column * tile, y = row * tile, size = span * tile;
