@@ -1,5 +1,6 @@
-import { AlwaysStencilFunc, Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, ReplaceStencilOp, Scene, SRGBColorSpace,
-  WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
+import { AlwaysStencilFunc, Camera, Color, Frustum, GLSL3, Matrix4, Mesh, MeshBasicMaterial, NoBlending, NoColorSpace,
+  PlaneGeometry, RawShaderMaterial, ReplaceStencilOp, Scene, SRGBColorSpace, WebGLRenderer, WebGLRenderTarget,
+  type Material, type Object3D } from 'three';
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { plan3dPointAtHeight } from './plan-3d-camera';
@@ -36,6 +37,7 @@ class Plan3dOutput {
   private readonly pickCrop = new Matrix4();
   private readonly pickFrustum = new Frustum();
   private readonly pixel = new Uint8Array(4);
+  private markerSurface: ReturnType<Plan3dOutput['createMarkerSurface']> | undefined;
   private readonly views = new Set<Plan3dViewport>();
   private readonly pending = new Set<Plan3dViewport>();
   private request = 0;
@@ -47,10 +49,10 @@ class Plan3dOutput {
 
   constructor(private readonly document: Document) {
     const canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: true, stencil: true });
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true, stencil: false });
     if (!context) throw new Plan3dRenderError('context');
     try {
-      this.renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true, stencil: true });
+      this.renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true, stencil: false });
     } catch (error) {
       context.getExtension('WEBGL_lose_context')?.loseContext();
       throw new Plan3dRenderError(plan3dFailurePhase(error, 'context'));
@@ -65,6 +67,7 @@ class Plan3dOutput {
     };
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.setClearColor(0, 0);
+    this.renderer.autoClearStencil = false;
     this.pickTarget.texture.colorSpace = NoColorSpace;
     this.restoreBudget = new Plan3dRestoreBudget({
       now: () => document.defaultView!.performance.now(),
@@ -144,8 +147,11 @@ class Plan3dOutput {
     const resized = source.width !== size.width || source.height !== size.height;
     if (resized) this.renderer.setSize(size.width, size.height, false);
     this.shaderFailure = undefined;
-    if (frame.prioritizeMarkers) this.drawWithMarkerPriority(frame);
-    else this.renderer.render(frame.scene, frame.camera);
+    if (frame.prioritizeMarkers) this.drawMarkerSurface(frame, size, initial);
+    else {
+      this.releaseUnusedMarkerSurface();
+      this.renderer.render(frame.scene, frame.camera);
+    }
     if (this.unavailable || context.isContextLost?.()) return false;
 
     if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
@@ -173,6 +179,68 @@ class Plan3dOutput {
     try { context.drawImage(source, 0, 0); }
     finally { context.globalCompositeOperation = compositing; }
     return !context.isContextLost?.();
+  }
+
+  private createMarkerSurface({ width, height }: Size) {
+    const gl = this.renderer.getContext();
+    const target = Object.assign(new WebGLRenderTarget(width, height, {
+      samples: gl.getParameter(gl.SAMPLES), depthBuffer: true, stencilBuffer: true,
+      resolveDepthBuffer: false, resolveStencilBuffer: false, internalFormat: 'RGBA8',
+      colorSpace: SRGBColorSpace,
+    }), { isXRRenderTarget: true });
+    // Three uses the display transfer function for XR presentation targets.
+    // Our detached presentation surface likewise stores the encoded canvas
+    // colors, including blending and MSAA resolve. Copy the resolved texels
+    // unchanged to the drawing buffer instead of encoding or filtering again.
+    const material = new RawShaderMaterial({
+      glslVersion: GLSL3, uniforms: { frame: { value: target.texture } },
+      blending: NoBlending, depthTest: false, depthWrite: false,
+      vertexShader: `
+        in vec3 position;
+        void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform sampler2D frame;
+        out vec4 paint;
+        void main() { paint = texelFetch(frame, ivec2(gl_FragCoord.xy), 0); }
+      `,
+    });
+    const mesh = new Mesh(new PlaneGeometry(2, 2), material);
+    mesh.frustumCulled = false;
+    const scene = new Scene();
+    scene.add(mesh);
+    return { target, scene, mesh, camera: new Camera() };
+  }
+
+  private drawMarkerSurface(frame: Plan3dFrame, size: Size, initial: boolean): void {
+    const allocate = initial || !this.markerSurface
+      || this.markerSurface.target.width !== size.width || this.markerSurface.target.height !== size.height;
+    const surface = this.markerSurface ??= this.createMarkerSurface(size);
+    surface.target.setSize(size.width, size.height);
+    try {
+      this.renderer.setRenderTarget(surface.target);
+      if (allocate) {
+        const gl = this.renderer.getContext();
+        assertPlan3dResources(gl);
+        if (!gl.isContextLost() && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+          throw new Plan3dRenderError('resource');
+      }
+      this.drawWithMarkerPriority(frame);
+    } finally {
+      this.renderer.setRenderTarget(null);
+    }
+    this.renderer.render(surface.scene, surface.camera);
+  }
+
+  private releaseUnusedMarkerSurface(): void {
+    const surface = this.markerSurface;
+    if (!surface) return;
+    for (const view of this.views) if (view.needsMarkerPriority) return;
+    this.markerSurface = undefined;
+    surface.target.dispose();
+    surface.mesh.geometry.dispose();
+    surface.mesh.material.dispose();
   }
 
   private drawWithMarkerPriority({ scene, camera }: Plan3dFrame): void {
@@ -218,14 +286,17 @@ class Plan3dOutput {
       mask.add(copy);
     });
     const oldAutoClear = this.renderer.autoClear;
+    const oldAutoClearStencil = this.renderer.autoClearStencil;
     try {
       this.renderer.autoClear = true;
+      this.renderer.autoClearStencil = true;
       this.renderer.render(mask, camera);
       this.renderer.clearDepth();
       this.renderer.autoClear = false;
       this.renderer.render(scene, camera);
     } finally {
       this.renderer.autoClear = oldAutoClear;
+      this.renderer.autoClearStencil = oldAutoClearStencil;
       for (const pair of materials.values()) for (const material of pair) material.dispose();
     }
   }
@@ -315,6 +386,7 @@ class Plan3dOutput {
   detach(view: Plan3dViewport): void {
     this.views.delete(view);
     this.pending.delete(view);
+    this.releaseUnusedMarkerSurface();
     if (this.views.size) return;
     this.document.defaultView?.cancelAnimationFrame(this.request);
     this.document.removeEventListener('visibilitychange', this.visibility);
@@ -393,6 +465,7 @@ export class Plan3dViewport {
 
   get blocked(): boolean { return this.output.unavailable || this.displayLost || !!this.context.isContextLost?.(); }
   get keepsFullPixels(): boolean { return this.fullCopy && !this.displayLost && !this.context.isContextLost?.(); }
+  get needsMarkerPriority(): boolean { return !!this.frame?.prioritizeMarkers; }
 
   gpuLost(): void {
     this.initialBudget.finish();

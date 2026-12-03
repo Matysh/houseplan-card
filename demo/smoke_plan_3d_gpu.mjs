@@ -81,8 +81,9 @@ try {
       const wall = new T.Mesh(new T.PlaneGeometry(1, 2), new T.MeshBasicMaterial({ color: 0 }));
       wall.position.set(-.5, 0, 1);
       scene.add(wall, marker);
-      const painted = new Promise(resolve => { paint = resolve; viewport.present({ camera, scene }); });
-      return { viewport, canvas, painted, failures: () => failures };
+      const frame = { camera, scene };
+      const painted = new Promise(resolve => { paint = resolve; viewport.present(frame); });
+      return { viewport, canvas, frame, painted, failures: () => failures };
     });
     await Promise.all(cards.map(card => card.painted));
     const pixel = (canvas, x, y) => Array.from(canvas.getContext('2d').getImageData(x, y, 1, 1).data);
@@ -669,15 +670,38 @@ try {
         lit.present({ scene: plan.scene, camera, prioritizeMarkers: enabled }, true);
         return { center: pixel(canvas, 150,145), side: pixel(canvas, 175,145), hit: lit.pick(.75,.725) ?? null };
       };
+      const buffers = [];
+      const measureBuffers = object => {
+        if (!(object instanceof T.Mesh)) return;
+        const before = object.onBeforeRender;
+        object.onBeforeRender = function (...args) {
+          buffers.push([gpu.getParameter(gpu.STENCIL_BITS), gpu.getParameter(gpu.SAMPLES)]);
+          before.apply(this, args);
+        };
+      };
       try {
         plan.present(options);
         plan.presentMarkers([marker], 1);
+        plan.labModels.group.traverseVisible(measureBuffers);
         const ordinary = look(false);
+        const lazy = lit.output.markerSurface === undefined;
         const prioritized = look(true);
+        const attachment = buffers.slice(0, 2);
+        const surface = lit.output.markerSurface;
+        const firstCard = cards[0];
+        firstCard.viewport.present({ scene: plan.scene, camera, prioritizeMarkers: true }, true);
+        const shared = firstCard.viewport.output === lit.output && surface === lit.output.markerSurface;
+        const ordinaryAgain = look(false);
+        const retained = surface === lit.output.markerSurface;
+        const otherMarker = pixel(firstCard.canvas, 150, 145);
+        firstCard.viewport.present({ ...firstCard.frame }, true);
+        const released = lit.output.markerSurface === undefined;
+        const otherRestored = pixel(firstCard.canvas, 150, 100);
         const physical = { ...input.physical, wallHeight: 95, walls: [[[[30,30],[70,30],[70,60],[30,60]]]] };
         plan.present({ ...options, physical });
         const covered = look(true);
-        return { ordinary, prioritized, covered };
+        return { ordinary, prioritized, covered, ordinaryAgain, attachment, lazy, shared, retained, released,
+          otherMarker, otherRestored };
       } finally { plan.dispose(); }
     })();
     const atlas = (() => {
@@ -836,7 +860,15 @@ try {
     upperOnly: true, sameWhenReordered: true, physicalHeightWins: true, hits: ['upper', 'upper', 'lower'],
   },
     'coincident devices show and pick exactly one cap with its own glyph, never a blend of both');
-  const { ordinary, prioritized, covered } = evidence.modelPriority;
+  const { ordinary, prioritized, covered, ordinaryAgain, attachment, lazy, shared, retained, released,
+    otherMarker, otherRestored } = evidence.modelPriority;
+  assert.equal(attachment[0][0], 0, 'ordinary native 3D leaves the shared drawing buffer without stencil');
+  assert.ok(attachment[1][0] > 0 && attachment[1][1] === attachment[0][1],
+    'GLB and markers get stencil with the same sample count: ' + JSON.stringify(attachment));
+  assert.ok(lazy && shared && retained && released, 'one lazy stencil surface serves all marker frames in a document');
+  assert.deepEqual(ordinaryAgain, ordinary, 'ordinary frames stay intact while another card uses stencil');
+  assert.deepEqual(otherMarker, prioritized.center, 'the second card reuses the same marker mask behavior');
+  assert.deepEqual(otherRestored, evidence.pixels[0], 'the second card can go back to an ordinary frame');
   assert.ok(ordinary.center[0] > ordinary.center[1] + 80 && prioritized.center.every(channel => channel === 255)
     && prioritized.hit === 'thermometer' && covered.hit === null
     && covered.center[0] === covered.center[1] && prioritized.side[0] > prioritized.side[1] + 80,
