@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lightMaskTileSize, LIGHT_MASK_MAX_EDGE, LIGHT_MASK_PAD } from '../test-build/plan-3d-light-quality.js';
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
+import { Plan3dPhysicalShadows } from '../test-build/plan-3d-physical-shadows.js';
 import { gridVisualUnits } from '../test-build/grid-scale.js';
 
 test('a physically identical room gets the same light detail on centimetre, imperial and coarse grids', () => {
@@ -28,3 +30,89 @@ test('mask quality follows physical coverage with stable power-of-two allocation
   assert.ok(large > small);
   assert.equal(lightMaskTileSize([421, 311], 1, 1), large, 'small geometric changes do not churn textures');
 });
+
+test('#1663 LED-only scenes skip caster preparation and atlas allocation', () => {
+  const { shadows, group, renderer, passes } = shadowFixture();
+  let visits = 0;
+  const traverse = group.traverseVisible.bind(group);
+  group.traverseVisible = visit => { visits++; traverse(visit); };
+  group.add(shadowTriangle());
+  shadows.setGeometry([group]);
+  shadows.prepare(renderer);
+  shadows.setSources([{ ...point, ribbon: true }]);
+  shadows.prepare(renderer);
+  assert.equal(visits, 0);
+  assert.equal(passes.length, 0);
+  assert.equal(shadows.active, false);
+  assert.equal(shadows.uniforms.uHpShadowAtlas.value, null);
+
+  shadows.setSources([point, { ...point, ribbon: true }]);
+  shadows.prepare(renderer);
+  assert.equal(visits, 1);
+  assert.equal(passes.length, 6);
+  assert.equal(shadows.uniforms.uHpShadowsReady.value, true);
+
+  shadows.setSources([{ ...point, ribbon: true }]);
+  shadows.prepare(renderer);
+  assert.equal(visits, 1);
+  assert.equal(shadows.uniforms.uHpShadowAtlas.value, null);
+  shadows.dispose();
+});
+
+test('#1663 depth reuses at rest and batches only compatible surfaces', () => {
+  const { shadows, group, renderer, passes } = shadowFixture();
+  const ordinary = shadowTriangle();
+  const translucentInView = shadowTriangle(new MeshBasicMaterial({ opacity: .4, transparent: true }));
+  const shifted = shadowTriangle();
+  shifted.position.x = 2;
+  const cutout = shadowTriangle(new MeshBasicMaterial({ map: new Texture(), alphaTest: .5 }));
+  const transparentModel = shadowTriangle();
+  transparentModel.userData.hpLightTransparent = true;
+  group.add(ordinary, translucentInView, shifted, cutout, transparentModel);
+  shadows.setGeometry([group]);
+  const led = { ...point, ribbon: true, height: 75 };
+  shadows.setSources([point, led]);
+  shadows.prepare(renderer);
+  assert.equal(passes.length, 6);
+  assert.equal(passes[0].length, 3, 'two ordinary depth surfaces share one draw; transforms and cutouts keep individual draws');
+  const combined = passes[0].find(mesh => mesh.geometry.getAttribute('position').count === 6);
+  assert.ok(combined);
+  const original = ordinary.geometry.getAttribute('position').array;
+  assert.deepEqual(combined.geometry.getAttribute('position').array, new Float32Array([...original, ...original]));
+  assert.equal(passes[0].find(mesh => mesh.geometry === cutout.geometry).material.map, cutout.material.map);
+
+  const atlas = shadows.uniforms.uHpShadowAtlas.value;
+  shadows.setSources([{ ...point, intensity: .4, color: '#ff00aa' }, { ...led, height: 150 }]);
+  shadows.setGeometry([group]);
+  shadows.prepare(renderer);
+  assert.equal(shadows.uniforms.uHpShadowAtlas.value, atlas);
+  assert.equal(passes.length, 6);
+  shifted.position.x = 3;
+  shadows.setGeometry([group]);
+  shadows.prepare(renderer);
+  assert.equal(passes.length, 12, 'a changed transform invalidates the existing map');
+  shadows.invalidate();
+  shadows.prepare(renderer);
+  assert.equal(passes.length, 18, 'context restoration renders a new atlas before exposing it');
+  shadows.dispose();
+});
+
+const point = { points: [[0, 0]], height: 20, color: '#ffffff', radius: 50, intensity: 1 };
+
+function shadowTriangle(material = new MeshBasicMaterial()) {
+  const geometry = new BufferGeometry().setAttribute('position',
+    new Float32BufferAttribute([0, 0, 0, .1, 0, 0, 0, .1, 0], 3));
+  return new Mesh(geometry, material);
+}
+
+function shadowFixture() {
+  const group = new Group();
+  const passes = [];
+  const noop = () => {};
+  const renderer = { capabilities: { maxTextureSize: 4096 }, getRenderTarget: () => null,
+    getViewport: value => value, getScissor: value => value, getScissorTest: () => false,
+    getClearColor: value => value, getClearAlpha: () => 1,
+    setRenderTarget: noop, setViewport: noop, setScissor: noop, setScissorTest: noop, setClearColor: noop, clear: noop,
+    render: scene => passes.push([...scene.children]) };
+  return { shadows: new Plan3dPhysicalShadows(), group, renderer, passes };
+}

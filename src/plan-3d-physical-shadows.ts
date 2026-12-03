@@ -1,22 +1,60 @@
-import { Box3, Camera, Color, DataTexture, DepthTexture, DoubleSide, FloatType, Matrix4, Mesh,
-  MeshBasicMaterial, NearestFilter, NoBlending, OrthographicCamera, PerspectiveCamera, RedFormat, RGBAFormat,
-  Scene, Texture, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, type Group,
-  type Material, type WebGLRenderer } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Camera, Color, DataTexture, DepthTexture, DoubleSide,
+  FloatType, Matrix4, Mesh, MeshBasicMaterial, NearestFilter, NoBlending, OrthographicCamera, PerspectiveCamera,
+  RedFormat, RGBAFormat, Scene, Texture, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget,
+  type Group, type Material, type WebGLRenderer } from 'three';
 import type { Plan3dLight } from './plan-3d-light-field';
 
 const WIDTH = 1024;
 const AXES = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const UPS = [[0,-1,0],[0,-1,0],[0,0,1],[0,0,-1],[0,-1,0],[0,-1,0]];
+const IDENTITY = new Matrix4();
 type Shot = { camera: Camera; sun?: boolean };
+
+function activeCaster(source: Plan3dLight): boolean {
+  return source.intensity > .001 && !source.ribbon && source.points.length > 0;
+}
+
+function cutoutTexture(source: Material, key: 'map' | 'alphaMap'): Texture | null {
+  const texture = (source as MeshBasicMaterial)[key];
+  return source.alphaTest > 0 && texture instanceof Texture ? texture : null;
+}
+
+function depthMaterial(source?: Material): MeshBasicMaterial {
+  return new MeshBasicMaterial({
+    color: 0xffffff, side: DoubleSide, map: source ? cutoutTexture(source, 'map') : null,
+    alphaMap: source ? cutoutTexture(source, 'alphaMap') : null, alphaTest: source?.alphaTest ?? 0,
+    opacity: source?.opacity ?? 1, vertexColors: source?.vertexColors ?? false,
+    visible: !source || source.visible && source.opacity > 0,
+    depthTest: true, depthWrite: true, blending: NoBlending, toneMapped: false,
+  });
+}
+
+/** Only triangle lists with identical depth semantics can share a draw.
+ * Procedural plan surfaces already have final world coordinates. Leave
+ * transformed, indexed, multi-material and alpha-tested objects to Three's
+ * original individual draw so group ranges and cutout UVs stay intact. */
+function batchPosition(mesh: Mesh): BufferAttribute | undefined {
+  const { material, geometry } = mesh;
+  if (mesh.type !== 'Mesh' || Array.isArray(material) || !material.visible || !(material.opacity > 0)
+    || material.alphaTest !== 0 || material.vertexColors || !mesh.matrixWorld.equals(IDENTITY)
+    || geometry.index || geometry.drawRange.start !== 0 || geometry.drawRange.count !== Infinity
+    || geometry.morphAttributes.position?.length) return;
+  const position = geometry.getAttribute('position');
+  if (position instanceof BufferAttribute && position.array instanceof Float32Array
+    && position.itemSize === 3 && position.count > 0 && position.count % 3 === 0) return position;
+}
 
 /** Geometry-based shadows for point and parallel emitters. Camera gestures reuse their depth maps. */
 export class Plan3dPhysicalShadows {
   private scene = new Scene();
   private box = new Box3();
+  private groups: readonly Group[] = [];
+  private geometryRequested = true;
   private geometryKey = '';
   private sourceKey = '';
   private dirty = true;
   private sources: readonly Plan3dLight[] = [];
+  private readonly ownedGeometry = new Set<BufferGeometry>();
   private target?: WebGLRenderTarget;
   private data?: DataTexture;
   readonly uniforms = {
@@ -28,39 +66,104 @@ export class Plan3dPhysicalShadows {
     uHpShadowsReady: { value: false },
   };
 
+  get active(): boolean { return this.sourceKey !== ''; }
+
   setSources(sources: readonly Plan3dLight[]): void {
-    const key = JSON.stringify(sources.map(s => [s.points,s.height,s.radius,s.sun?.direction,
-      s.sun?.bottom,s.sun?.top,s.intensity > .001,!!s.ribbon]));
-    this.sources = sources;
-    if (key !== this.sourceKey) { this.sourceKey = key; this.dirty = true; }
+    // Metadata is indexed by the light shader's source order. Other emitters
+    // reserve a slot, but changes to their optical state don't affect depth.
+    const recipes = sources.map(s => activeCaster(s) ?
+      [s.points, s.height, s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
+    const key = recipes.some(Boolean) ? JSON.stringify(recipes) : '';
+    if (key === this.sourceKey) return;
+    this.sourceKey = key;
+    this.sources = key ? sources : [];
+    if (!key) {
+      this.clearCasters();
+      this.clearAtlas();
+      this.geometryRequested = true;
+    } else {
+      this.dirty = true;
+    }
   }
 
   setGeometry(groups: readonly Group[]): void {
+    // Keep references only. The first active source sees the latest world
+    // matrices even when all preceding scene updates had no physical light.
+    this.groups = groups;
+    this.geometryRequested = true;
+  }
+
+  private prepareGeometry(): void {
+    this.geometryRequested = false;
     const meshes: Mesh[] = [];
-    for (const group of groups) {
+    for (const group of this.groups) {
       group.updateWorldMatrix(true, true);
       group.traverseVisible(object => {
         if (object instanceof Mesh && !object.userData.hpLightTransparent) meshes.push(object);
       });
     }
-    const key = meshes.map(o => `${o.uuid}:${o.geometry.uuid}:${o.matrixWorld.elements.join(',')}`).join('|');
-    if (key === this.geometryKey) return;
-    this.geometryKey = key;
-    this.clearCasters(); this.box.makeEmpty();
-    for (const mesh of meshes) {
-      const toDepth = (source: Material): MeshBasicMaterial => {
-        const map = 'map' in source && source.map instanceof Texture ? source.map : null;
-        const alphaMap = 'alphaMap' in source && source.alphaMap instanceof Texture ? source.alphaMap : null;
-        return new MeshBasicMaterial({
-          color: 0xffffff, side: DoubleSide, map: source.alphaTest > 0 ? map : null,
-          alphaMap: source.alphaTest > 0 ? alphaMap : null, alphaTest: source.alphaTest,
-          opacity: source.opacity, vertexColors: source.vertexColors, visible: source.visible && source.opacity > 0,
-          depthTest: true, depthWrite: true, blending: NoBlending, toneMapped: false,
-        });
+    const key = meshes.map(({ uuid, geometry, material, matrixWorld }) => {
+      const paint = (source: Material) => {
+        const map = cutoutTexture(source, 'map'), alphaMap = cutoutTexture(source, 'alphaMap');
+        return [source.visible, source.opacity, source.alphaTest, source.vertexColors,
+          map?.id, map?.version, alphaMap?.id, alphaMap?.version].join(',');
       };
-      const copy = new Mesh(mesh.geometry, Array.isArray(mesh.material) ? mesh.material.map(toDepth) : toDepth(mesh.material));
-      copy.matrixAutoUpdate = false; copy.matrix.copy(mesh.matrixWorld);
-      this.scene.add(copy); this.box.expandByObject(copy);
+      const position = geometry.getAttribute('position');
+      return [uuid, geometry.uuid, position instanceof BufferAttribute ? position.version : position?.data.version,
+        geometry.index?.version, geometry.drawRange.start, geometry.drawRange.count,
+        ...matrixWorld.elements, ...(Array.isArray(material) ? material.map(paint) : [paint(material)])].join(':');
+    }).join('|');
+    if (key === this.geometryKey) return;
+    this.clearCasters();
+    this.geometryKey = key;
+    const transformed = new Box3();
+    for (const { geometry, matrixWorld } of meshes) {
+      if (geometry.boundingBox === null) geometry.computeBoundingBox();
+      if (geometry.boundingBox) this.box.union(transformed.copy(geometry.boundingBox).applyMatrix4(matrixWorld));
+    }
+    // Keep similar nearby objects together. A single house-wide batch would
+    // submit out-of-frustum furniture to every cube face or aperture.
+    const extent = this.box.getSize(new Vector3());
+    const cell = Math.max(extent.x, extent.z) / 8;
+    const buckets = new Map<string, { mesh: Mesh; position: BufferAttribute }[]>();
+    const individual = (mesh: Mesh) => {
+      const copy = new Mesh(mesh.geometry, Array.isArray(mesh.material)
+        ? mesh.material.map(depthMaterial) : depthMaterial(mesh.material));
+      copy.matrixAutoUpdate = false;
+      copy.matrix.copy(mesh.matrixWorld);
+      this.scene.add(copy);
+    };
+    for (const mesh of meshes) {
+      const position = cell > 0 ? batchPosition(mesh) : undefined;
+      const bounds = mesh.geometry.boundingBox;
+      if (!position || !bounds || bounds.isEmpty()
+        || bounds.max.x - bounds.min.x > cell || bounds.max.z - bounds.min.z > cell) {
+        individual(mesh);
+        continue;
+      }
+      const x = Math.floor(((bounds.max.x + bounds.min.x) / 2 - this.box.min.x) / cell);
+      const z = Math.floor(((bounds.max.z + bounds.min.z) / 2 - this.box.min.z) / cell);
+      const id = `${x}:${z}`;
+      const bucket = buckets.get(id);
+      if (bucket) bucket.push({ mesh, position });
+      else buckets.set(id, [{ mesh, position }]);
+    }
+    for (const bucket of buckets.values()) {
+      if (bucket.length < 2) {
+        individual(bucket[0].mesh);
+        continue;
+      }
+      const values = new Float32Array(bucket.reduce((size, { position }) => size + position.array.length, 0));
+      let offset = 0;
+      for (const { position } of bucket) {
+        values.set(position.array, offset);
+        offset += position.array.length;
+      }
+      const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(values, 3));
+      this.ownedGeometry.add(geometry);
+      const batch = new Mesh(geometry, depthMaterial());
+      batch.matrixAutoUpdate = false;
+      this.scene.add(batch);
     }
     this.dirty = true;
   }
@@ -68,7 +171,11 @@ export class Plan3dPhysicalShadows {
   private clearCasters(): void {
     for (const child of this.scene.children) if (child instanceof Mesh)
       for (const material of Array.isArray(child.material) ? child.material : [child.material]) material.dispose();
+    for (const geometry of this.ownedGeometry) geometry.dispose();
+    this.ownedGeometry.clear();
     this.scene.clear();
+    this.box.makeEmpty();
+    this.geometryKey = '';
   }
 
   invalidate(): void {
@@ -88,13 +195,15 @@ export class Plan3dPhysicalShadows {
   }
 
   prepare(renderer: WebGLRenderer): void {
+    if (!this.active) return;
+    if (this.geometryRequested) this.prepareGeometry();
     if (!this.dirty) return;
     if (this.box.isEmpty()) { this.clearAtlas(); return; }
     const center = this.box.getCenter(new Vector3()), extent = this.box.getSize(new Vector3());
     const diagonal = Math.max(1, extent.length());
     const shots: Shot[] = [], starts: Array<[number,number]> = [], suns = new Map<string,number>();
     for (const source of this.sources) {
-      if (!(source.intensity > .001) || source.ribbon || !source.points.length) { starts.push([-1, 0]); continue; }
+      if (!activeCaster(source)) { starts.push([-1, 0]); continue; }
       if (source.sun) {
         // A house-wide map makes a narrow window only a handful of texels.
         // Parallel rays preserve their light-space XY through the aperture:

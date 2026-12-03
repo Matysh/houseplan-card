@@ -115,7 +115,6 @@ const falloff = GLOW_FALLOFF.slice(1).map(([right, value], index) => {
 }).join('\n');
 
 const LIGHT_GLSL = `
-  ${PHYSICAL_SHADOW_GLSL}
   varying vec3 vHpWorld;
   varying vec3 vHpNormal;
   uniform sampler2D uHpMasks;
@@ -318,7 +317,9 @@ const LIGHT_GLSL = `
       if (fall*incidence*visible < .001) continue;
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
-      visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness,receiverPixel);
+      #ifdef HP_PHYSICAL_SHADOWS
+        visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness,receiverPixel);
+      #endif
       float energy = clamp(1.20*pigment.a*visible*fall*incidence,0.0,1.0);
       remaining *= 1.0-pigment.rgb*energy;
       reflected *= 1.0-(1.0-pigment.rgb)*energy*.48;
@@ -350,6 +351,7 @@ export class Plan3dLightField {
   private apertureHeads: readonly DoorHead[] = [];
   private nearbyHeads: readonly (readonly DoorHead[])[] = [];
   readonly shadows = new Plan3dPhysicalShadows();
+  private readonly materials = new Set<MeshBasicMaterial>();
   private readonly uniforms;
 
   constructor(document: Document, normalOffset: number) {
@@ -426,7 +428,11 @@ export class Plan3dLightField {
 
   set(sources: readonly Plan3dLight[], openings = this.openings): void {
     const usable = sources.filter(source => source.radius > 0 && source.points.length && (source.sun || source.visible.length || source.wallVisible?.length));
+    const hadShadows = this.shadows.active;
     this.shadows.setSources(usable);
+    if (hadShadows !== this.shadows.active) {
+      for (const material of this.materials) material.needsUpdate = true;
+    }
     const maskKey = JSON.stringify(usable.map(({ points, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
       [points, radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
     const opticalKey = JSON.stringify(usable.map(({ color, height, intensity, sun, ribbon, automaticRibbon }) =>
@@ -522,6 +528,7 @@ export class Plan3dLightField {
     const material = new MeshBasicMaterial({ ...params, toneMapped: false });
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
+      const shadows = this.shadows.active ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '';
       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
       shader.uniforms.uHpFloorPaint = { value: floorPaint };
       shader.uniforms.uHpGlassReceiver = { value: glass };
@@ -534,15 +541,19 @@ export class Plan3dLightField {
       // Keep its texture reads and loop out of the high-coverage floor pass.
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\n' + receiver + LIGHT_GLSL)
+        .replace('#include <common>', '#include <common>\n' + receiver + shadows + LIGHT_GLSL)
         .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n#include <opaque_fragment>');
     };
-    material.customProgramCacheKey = () => shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light';
+    material.customProgramCacheKey = () => [shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
+      this.shadows.active ? 'depth' : 'direct'].join(':');
+    this.materials.add(material);
+    material.addEventListener('dispose', () => this.materials.delete(material));
     return material;
   }
 
   dispose(): void {
     this.shadows.dispose();
+    this.materials.clear();
     this.masks.dispose();
     this.wallMasks.dispose();
     this.texture?.dispose();

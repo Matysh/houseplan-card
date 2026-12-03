@@ -10,6 +10,7 @@ import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
 import type { IsoWallBaseEntry } from './floor-geometry-frame';
 import { colorLuma, isoOpeningMaterialVars, isoWallMaterial, parseCssColor } from './iso-materials';
 import { FURNITURE_HEIGHT_SCALE, furnitureParts, furniturePlanPoint, furnitureVolumeFaces } from './iso-lab-furniture';
+import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
 import { furnitureVerticalSize } from './furniture-height';
 import { GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 import { workstationParts } from './iso-lab-workstation';
@@ -360,6 +361,7 @@ export class Plan3dWorld {
   private structureKey: readonly unknown[] = [];
   private openingKey: readonly unknown[] = [];
   private furnitureKey: readonly unknown[] = [];
+  private furnitureLoading = false;
   private stairKey: readonly unknown[] = [];
   private readonly ribbonMeshes = new Map<string, { geometry: readonly unknown[]; body: Mesh; core: Mesh<BufferGeometry, MeshBasicMaterial> }>();
 
@@ -370,7 +372,9 @@ export class Plan3dWorld {
     this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
-      this.light.shadows.prepare(_renderer);
+      // A geometry-only bootstrap frame would allocate a depth atlas and
+      // immediately replace its contents when the furniture catalogue arrives.
+      if (!this.furnitureLoading) this.light.shadows.prepare(_renderer);
       this.labModels.prepareAmbient(_renderer);
       this.syncTransparency();
       this.transparency.prepare(camera);
@@ -534,7 +538,7 @@ export class Plan3dWorld {
 
   presentLights(lights: readonly Plan3dLight[]): void { this.light.set(lights); }
 
-  get loading(): boolean { return this.backdropLoading || this.floorInkLoading; }
+  get loading(): boolean { return this.backdropLoading || this.floorInkLoading || this.furnitureLoading; }
 
   private material(paint: Paint): MeshBasicMaterial {
     const options = { color: paint.color, opacity: paint.opacity, transparent: paint.opacity < 1,
@@ -1105,7 +1109,7 @@ export class Plan3dWorld {
 
   async ready(): Promise<boolean> {
     const [, floor] = await Promise.all([this.backdropReady, this.floorInkWork?.ready]);
-    return !this.backdropFailed && floor !== false;
+    return !this.backdropFailed && !this.furnitureLoading && floor !== false;
   }
 
   private gatePosition(gate: { from: number; lift: { amount: number }; start: number }, time: number): number {
@@ -1260,6 +1264,7 @@ export class Plan3dWorld {
         this.openingMeshes(staticPanels.flatMap(panel => panel.surfaces), palette, top, side));
       this.openingKey = openingKey;
     }
+    this.furnitureLoading = furniture.length > 0 && FURNITURE_VOLUME_RUNTIME.state() === 'pending';
     const furnitureKey = [decorWidth, decorHeight, visualScale,
       ...furniture.flatMap(item => [item.record, item.cabinet, item.liftCm, item.color, item.opacity,
         furnitureParts(item.shape.symbol), item.shape.workstation ? furnitureParts('computer') : null])];
