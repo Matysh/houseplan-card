@@ -136,8 +136,8 @@
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-1650-1653-check.mjs",
-      "bytes": 3264,
-      "sha256": "94ccacf294badf613b50ec74db779e401cf8435fd44dfc4cddda702f3f992684"
+      "bytes": 3263,
+      "sha256": "80da84325d8203d0634fba176e111b5aaf3d55ce797e3fd63df61020fe69108c"
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-caption-depth-check.mjs",
@@ -146,8 +146,8 @@
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-dynamic-marker-height-check.mjs",
-      "bytes": 1572,
-      "sha256": "818fe605fce79f2c2fde243c2a8d30e324cc214ecf2c36c569f1a7d883b5a8f2"
+      "bytes": 1571,
+      "sha256": "4517cc792e616d2a628b5032dba52b4420726a636be8eebcbf58955d96d95187"
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-floor-detail-check.mjs",
@@ -161,8 +161,8 @@
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-free-fit-check.mjs",
-      "bytes": 768,
-      "sha256": "28b58024c58734f9b2fc7edace58e35d06f213f275ff8787b36f82610dbc3d7c"
+      "bytes": 767,
+      "sha256": "6a5a2b81c2e837a6004a7be759968cf20fbbc625494c0c92c14f916fb6415b01"
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-free-return-check.mjs",
@@ -176,8 +176,8 @@
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-opening-seams-check.mjs",
-      "bytes": 3058,
-      "sha256": "0c51fce0161feaf7e9a04316ee9c4586e90f93fba033bf1b79893daa37db2418"
+      "bytes": 3056,
+      "sha256": "969b7298b1518821f89c67c96db729b834fa6209665b174e7991ddac79cc5ae4"
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/checks/prototype-orbit-inertia-check.mjs",
@@ -201,8 +201,8 @@
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/JOURNAL.md",
-      "bytes": 12923,
-      "sha256": "6151dc14dfcd6a085f6ea6dfd5c20e2e4b5e16b7b0aa5a2bfaa08807778e7e9c"
+      "bytes": 12866,
+      "sha256": "36aaa400fa5a74b0e09526207913f5190d4411abcbceaf174a9a12503e134d36"
     },
     {
       "path": "docs/ui-lab-reference/2026-12-03-free-camera-stairs/README.md",
@@ -214,5 +214,6 @@
       "bytes": 112131,
       "sha256": "dd9c23d734418b250f4a9142cd986efb523c7c2f607ddbaed444573ec4f0546b"
     }
-  ]
+  ],
+  "hashDomain": "Git blob bytes (LF-normalized), independent of checkout line endings"
 }
