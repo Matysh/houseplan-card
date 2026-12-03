@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep room labels easy to tap in 3D and preserve the fixed camera when fitting a room (#1650).
+
 ## v2.1.0-beta.1 — 2026-12-04
 
 - Allocate WebGL stencil and shadows on demand. Recover from graphics startup failures in interactive 2D with an explicit 3D retry. (#1663)
