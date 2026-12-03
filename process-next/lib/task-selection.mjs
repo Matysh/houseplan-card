@@ -340,7 +340,8 @@ export async function selectTaskTests({ root, inventory, track, layer, changedFi
 }
 export function planRequirements(plan) {
     const steps = plan.steps || [], commands = steps.flatMap(s => s.command || []);
-    const needsBackend = steps.some(s => /backend/.test(s.id) || s.command?.includes('pytest'));
+    const needsBackend = steps.some(s => /backend/.test(s.id) || s.command?.includes('pytest')
+        || s.inputs?.includes('tests_backend/requirements.txt'));
     return { needsBrowser: steps.some(s => s.id === 'demo-assets' || /^smoke:|^golden-|^e2e-/.test(s.id)), needsBackend, needsPython: needsBackend || commands.some(x => /^python/.test(x)) || steps.some(s => s.inputs?.includes('.python-version') || s.id === 'infra-syntax' && s.command?.some(x => x.endsWith('.py'))), needsE2E: steps.some(s => /^e2e-|^converters-/.test(s.id)) };
 }
 export function selectionText(selection, report) {

@@ -315,6 +315,18 @@ test('automatically selected backend controls fallback preparation from the actu
     assert.equal(hosted.needsBackend, local.needsBackend);
     assert.equal(hosted.needsBrowser, local.needsBrowser);
 }));
+test('standalone browser smoke prepares its isolated Python core dependencies', async () => {
+    const smoke = 'demo/smoke_standalone_entry.mjs';
+    await fixture({ [smoke]: '' }, async dir => {
+        const request = { event: 'task', track: 'ship', changedFiles: [smoke] };
+        const plan = await planProfile({ ...request, root: dir });
+        assert.ok(plan.steps.some(step => step.command?.includes(smoke)));
+        assert.ok(!plan.steps.some(step => step.command?.includes('pytest')));
+        const hosted = normalizeFallbackRequest(request, { workspace: dir, candidate: 'a'.repeat(40), plan });
+        assert.equal(hosted.needsPython, true);
+        assert.equal(hosted.needsBackend, true);
+    });
+});
 test('Python static imports provide reverse links without a TS build', async () => fixture({
     'custom_components/houseplan/vacuum_helper.py': 'def value(): return 1',
     'tests_backend/test_robot.py': 'from custom_components.houseplan.vacuum_helper import value',
