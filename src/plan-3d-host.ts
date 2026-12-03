@@ -456,8 +456,11 @@ export class Plan3dHost {
     stage?.toggleAttribute('data-hp-free-camera',!!this.free);
     if(!this.presentation||!this.crop)return;
     const box=this.canvas.getBoundingClientRect(),point=new Vector3(),target=new Vector3();
-    const vacuumTrail = this.free && stage?.querySelector<HTMLElement>('.vactrail[data-hp-iso-perspective-floor]');
-    if (vacuumTrail) this.projectVacuumTrail(vacuumTrail, camera, box.width, box.height);
+    if (this.free && stage) {
+      for (const plane of stage.querySelectorAll<HTMLElement>('.vactrail[data-hp-iso-perspective-floor],[data-hp-3d-led-plane]')) {
+        this.projectPlanSvg(plane, camera, box.width, box.height, Number(plane.dataset.hp3dLedPlane || 0));
+      }
+    }
     const unit=box.width/this.crop.w;
     for(const element of stage?.querySelectorAll<HTMLElement>('[data-hp-world]')??[]) {
       const room=element.classList.contains('roomlabel');
@@ -494,21 +497,21 @@ export class Plan3dHost {
     }
   }
 
-  private projectVacuumTrail(trail: HTMLElement, camera: Camera, width: number, height: number): void {
-    const svg = trail.querySelector<SVGSVGElement>('svg');
-    const transforms = svg?.querySelector<SVGGElement>('[data-hp-plan-rotation-frame]')?.transform.baseVal;
+  private projectPlanSvg(plane: HTMLElement, camera: Camera, width: number, height: number, elevation: number): void {
+    const svg = plane.querySelector<SVGSVGElement>('svg');
+    const transforms = svg?.querySelector<SVGGElement>(':scope > g')?.transform.baseVal;
     if (!svg || !transforms?.numberOfItems || width <= 0 || height <= 0) return;
     const view = svg.viewBox.baseVal;
     if (!(view.width > 0 && view.height > 0)) return;
 
     // The existing SVG keeps the preset's affine floor coordinates, which
-    // also drive its live tip. Replace only the outer projection, undoing
-    // that affine step before sending the same world points to the 3D camera.
+    // also drive the live trail tip and SVG inputs. Replace the outer lens,
+    // undoing the affine step before applying the physical camera.
     const { a, b, c, d, e, f } = transforms.getItem(0).matrix.inverse();
     const sx = view.width / width, sy = view.height / height;
     const localToWorld = new Matrix4().set(
       a * sx, c * sy, 0, a * view.x + c * view.y + e,
-      0, 0, 1, 0,
+      0, 0, 1, elevation,
       b * sx, d * sy, 0, b * view.x + d * view.y + f,
       0, 0, 0, 1,
     );
@@ -518,7 +521,7 @@ export class Plan3dHost {
     const column = (i: number) => [(m[i] + m[i + 3]) * width / (2 * normal),
       (m[i + 3] - m[i + 1]) * height / (2 * normal), 0, m[i + 3] / normal];
     const css = [...column(0), ...column(4), 0, 0, 1, 0, ...column(12)];
-    trail.style.setProperty('--hp-vacuum-world-floor', 'matrix3d(' + css.join(',') + ')');
+    plane.style.setProperty('--hp-plan-3d-svg-plane', 'matrix3d(' + css.join(',') + ')');
   }
 
   private positionHomeArrow(stage: Element | null, camera: Camera): void {

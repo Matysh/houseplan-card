@@ -18,7 +18,7 @@ export function renderIsoPerspectiveFloor(camera: IsoCamera, content: TemplateRe
   return html`${layer === 'vacuum' ? svg`<svg data-hp-perspective-reference aria-hidden="true"
     data-hp-live-inherited-scene="camera" viewBox=${viewBox} preserveAspectRatio="none"
     style="position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none"></svg>` : nothing}
-    <div data-hp-iso-perspective-floor data-lens=${[x,y,rate,lift,heightDepth].join(' ')}
+    <div data-hp-iso-perspective-floor data-hp-3d-led-plane=${layer === 'led' ? height : nothing} data-lens=${[x,y,rate,lift,heightDepth].join(' ')}
     class=${layer === 'vacuum' ? 'vactrail' : nothing} data-hp=${layer === 'vacuum' ? 'vacuum-trail' : nothing}
     style=${'position:absolute;inset:0;pointer-events:none;transform-origin:' + origin + ';transform:' + matrix
       + (layer === 'led' ? ';z-index:2' : '')}>

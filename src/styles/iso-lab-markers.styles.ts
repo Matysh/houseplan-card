@@ -25,10 +25,11 @@ export const isoLabMarkersStyles = css`
   .stage.projection-iso.mode-view[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden],
   .stage.projection-iso.mode-view[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden]::before,
   .stage.projection-iso.mode-view[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden] * {pointer-events:none!important;}
-  .stage.projection-iso.mode-view[data-hp-free-camera] .vactrail[data-hp-iso-perspective-floor] {
-    transform:var(--hp-vacuum-world-floor, none)!important;
+  .stage.projection-iso.mode-view[data-hp-free-camera] :is(.vactrail[data-hp-iso-perspective-floor],[data-hp-3d-led-plane]) {
+    transform:var(--hp-plan-3d-svg-plane, none)!important;
     transform-origin:0 0!important;
   }
+  .stage.projection-iso.mode-view[data-hp-free-camera] [data-hp-3d-led-plane] {visibility:visible;}
   .stage.projection-iso.mode-view[data-hp-free-camera] .zoombadge,
   .stage.projection-iso.mode-view[data-hp-free-camera] .iso-scene-surface,
   .stage.projection-iso.mode-view[data-hp-3d-captions] .oplock .iso-marker-glass {visibility:hidden;pointer-events:none;}
