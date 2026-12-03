@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 1848,
-  "active": null,
+  "revision": 1849,
+  "active": "v2.1.0-beta.1-20261204",
   "candidates": {
     "v1.84.0-beta.2": {
       "id": "v1.84.0-beta.2",
@@ -441112,6 +441112,124 @@
         "messageId": 1134,
         "finishedAt": "2026-12-03T08:29:17.014Z"
       }
+    },
+    "v2.1.0-beta.1-20261204": {
+      "id": "v2.1.0-beta.1-20261204",
+      "kind": "beta",
+      "branch": "release/2.1.0-beta.1",
+      "sourceSha": "ee1e6bfc0f5c6b969884165d40022c921e3ebb58",
+      "sha": "ee1e6bfc0f5c6b969884165d40022c921e3ebb58",
+      "runner": null,
+      "running": null,
+      "status": "prepared",
+      "membership": {
+        "schema": 1,
+        "tag": "v2.1.0-beta.1",
+        "candidate": "ee1e6bfc0f5c6b969884165d40022c921e3ebb58",
+        "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+        "issues": [
+          {
+            "number": 1650,
+            "commits": [
+              "0c79dff44cb0529e588e5d99172060418809bb42",
+              "1d937f1030439bffdd651997c5ba4103a2063dcc",
+              "1eed7dca8df5cb2577b10d7c089d2b0922979909",
+              "499d4699431535153cfd20463bf7c41ef5b4fba0",
+              "4b5d1cb49c9492f2889b8eee2d29eff77be1f07e",
+              "b62da5aeca5769732924f952a2ac4ef92f0536d5"
+            ]
+          },
+          {
+            "number": 1653,
+            "commits": [
+              "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09"
+            ]
+          },
+          {
+            "number": 1654,
+            "commits": [
+              "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
+            ]
+          },
+          {
+            "number": 1655,
+            "commits": [
+              "281fab657500935911f2b2f32f83d7f686740dae",
+              "567a48f885d36ef02cd7593777344b29b7a057bd",
+              "b5b9ed0eeca9be275dac6101eabe457823d840cc"
+            ]
+          },
+          {
+            "number": 1658,
+            "commits": [
+              "03900d93af9c0437065b88f90351a112d625b8d4"
+            ]
+          },
+          {
+            "number": 1659,
+            "commits": [
+              "42bcb638dbbbf2e7e79e386de06bd5d2ccdbaee5",
+              "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+              "55a56670b0d23a53665c9f12edbdebb1e0dacbcf",
+              "b1915d814e964b99142ae03f1d8f3e79e4f2e170",
+              "d3d22bc3dc9bdaf5d4ef9790b7f9bafa2e87e4cc"
+            ]
+          },
+          {
+            "number": 1660,
+            "commits": [
+              "7289e83c8e63b75ac6a56d250c829484115c70bd"
+            ]
+          },
+          {
+            "number": 1661,
+            "commits": [
+              "015823ac713eaaf2e104447d54a5ac71ec4c2240",
+              "6ff41a013711bd071d14b7f10de3becab26cfb9e",
+              "b681d68a2571565332b33e4fa802ba968d9409a2",
+              "bb258fed909996d6a184353bd109c149a3ccacaa",
+              "ee1e6bfc0f5c6b969884165d40022c921e3ebb58"
+            ]
+          },
+          {
+            "number": 1662,
+            "commits": [
+              "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
+            ]
+          },
+          {
+            "number": 1663,
+            "commits": [
+              "17e95e734425d33de56103acb320b3d638acdfcd",
+              "1c91d065a17d32ec34cea1a16519ecdb1387230b",
+              "337631c4fa955c3de4e781c8046154e23990e106",
+              "58c5db8ee80e60404e075125541816a77f2eeb69",
+              "5a4f6c40470763f573c10baa721f036efefe7d02",
+              "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba",
+              "db96ee466d7a3e26025bc49615c7e686291a4595",
+              "f5de741f24db8a39449f34a0214fb24b88d36647"
+            ]
+          }
+        ]
+      },
+      "includedIssues": [
+        1650,
+        1653,
+        1654,
+        1655,
+        1658,
+        1659,
+        1660,
+        1661,
+        1662,
+        1663
+      ],
+      "reviewRequired": false,
+      "review": null,
+      "metrics": null,
+      "metricsAcceptedSha": null,
+      "portToDev": [],
+      "diagnostics": []
     }
   },
   "published": {
@@ -447995,7 +448113,8 @@
     "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:completion:67b2a343-e3ae-4f37-ae1f-fb1fd1d27c85": "c3c433c4fc58536558e22204f3620329ca66ce2ee960310caa71a86bc932ca0a",
     "publish:v2-0-1:70950b0ec2c40bd040c23298752584bc8fd2cbcd:completion:53b5fcc6-2781-4311-9ce2-5a1324fe40e2": "b00bca30c7cbee6e42bf299fa3a17407d0f14344a7b6624d25740702cd777584",
     "github:47066743756:1:complete:completion:50628f05-0eee-484c-83e4-cc2f4c0ab60e": "821220f575d00d95eb8c3193b0afe1e392171d8b23d26615785ae9ade09ecab0",
-    "github:47066743756:1:complete:completion:4546fc4e-fa34-4db9-bf65-7ef67d01aeaf": "c3a3efa2c8491a59b19e274888b31ff847cd0cd72602112d523bd91427398d14"
+    "github:47066743756:1:complete:completion:4546fc4e-fa34-4db9-bf65-7ef67d01aeaf": "c3a3efa2c8491a59b19e274888b31ff847cd0cd72602112d523bd91427398d14",
+    "create:v2-1-0-beta-1:ee1e6bfc": "623c40dfc0b76b27cdeec889fa29b23762e3c8d27afc48bbfc4e320b2f2707c3"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
