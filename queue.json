@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32755,
+  "revision": 32756,
   "nextTicket": 850,
   "nextFence": 850,
   "tasks": {
@@ -6852,7 +6852,7 @@
       "ownerDecision": null,
       "ticket": 849,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796323044541,
       "reviewEntry": 1,
       "patchId": "e5557ef27dbbaf70b70273020020a24a1881c72c",
@@ -6891,7 +6891,17 @@
         "src/types.ts",
         "test/iso-openings.test.mjs",
         "tests_backend/test_opening_features.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261203T182821128-968d0e32",
+        "requestId": "s6:1662:0e444abb32e3cd5e23af16e4599464a2",
+        "runId": 47173556893,
+        "materialSha": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff",
+        "status": "passed",
+        "finishedAt": "2026-12-03T18:36:31.550Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47173556893",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7707,9 +7717,9 @@
     "fence": 849,
     "materialSha": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff",
     "expectedBase": "03900d93af9c0437065b88f90351a112d625b8d4",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796323048986,
-    "expiresAt": 1796323355671,
+    "expiresAt": 1796326661928,
     "patchId": "e5557ef27dbbaf70b70273020020a24a1881c72c"
   },
   "events": {
@@ -7856,6 +7866,35 @@
         "layer": "product",
         "materialSha": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff",
         "phase": "sync"
+      }
+    },
+    "finish:b12aa811-d796-48a9-9bba-0b7b0a45594a:finish:3:s6-complete": {
+      "digest": "6b783fabf2bd6a06048b8e5628af3029b5bfd7bec6728a78cb84c068bd625227",
+      "issue": 1662,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1662,
+        "at": 1796323061928,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff",
+        "phase": "review",
+        "evidence": {
+          "id": "20261203T182821128-968d0e32",
+          "requestId": "s6:1662:0e444abb32e3cd5e23af16e4599464a2",
+          "runId": 47173556893,
+          "materialSha": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff",
+          "status": "passed",
+          "finishedAt": "2026-12-03T18:36:31.550Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47173556893",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
