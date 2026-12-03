@@ -167,6 +167,7 @@ const res = await page.evaluate(async () => {
   return out;
 });
 async function paintedRoomBoundary(page, style, transparentSource = false) {
+  const floorColor = '#252525';
   const left = [[.1, .2], [.325, .2], [.325, .8], [.1, .8]];
   const right = [[.325, .2], [.725, .2], [.725, .8], [.325, .8]];
   const walls = [
@@ -184,7 +185,7 @@ async function paintedRoomBoundary(page, style, transparentSource = false) {
       id: 'f1', title: 'Solar boundary', view_box: [0, 0, 1, 1], cell_cm: 5,
       zero_wall_style: style, walls, wall_segments: walls.map(({ key, ...wall }) => wall),
       settings: { show_borders: true, show_names: false, glow_enabled: false,
-        fill_mode: 'custom', custom_fill: { c: '#252525', a: 1 } },
+        fill_mode: 'custom', custom_fill: { c: floorColor, a: 1 } },
       rooms: [
         { id: 'left', name: 'Left', poly: left, wall_ids: ['north', 'between', 'south', 'west'],
           ...(transparentSource ? { settings: { sun_transparent: true } } : {}) },
@@ -220,7 +221,9 @@ async function paintedRoomBoundary(page, style, transparentSource = false) {
         const at = [Math.round((p.x + 1) * canvas.width / 2), Math.round((1 - p.y) * canvas.height / 2)];
         return [...ctx.getImageData(...at, 1, 1).data];
       };
-      return { left: floorPixel(295), right: floorPixel(transparentSource ? 530 : 375),
+      // The thick partition projects over x = 295 on the source side. Probe
+      // the exposed floor there, not the visible window frame or wall reveal.
+      return { left: floorPixel(transparentSource ? 180 : 295), right: floorPixel(transparentSource ? 530 : 375),
         aperture: host.presentation.world.lights.filter(light => light.sun)
           .map(({ id, sun: { bottom, top } }) => ({ id, bottom, top })) };
     }, transparentSource));
@@ -229,6 +232,9 @@ async function paintedRoomBoundary(page, style, transparentSource = false) {
   const receiver = transparentSource ? 'right' : 'left', neighbour = transparentSource ? 'left' : 'right';
   const changed = sun[receiver].slice(0, 3).reduce((sum, value, i) => sum + value - dark[receiver][i], 0);
   const samples = { style, transparentSource, dark, sun };
+  const unlitFloor = [...floorColor.slice(1).match(/../g).map(channel => Number.parseInt(channel, 16)), 255];
+  assert.deepEqual([dark.left, dark.right], [unlitFloor, unlitFloor],
+    'both probes see the configured floor before sunlight: ' + JSON.stringify(samples));
   assert.ok(changed > 25, 'actual floor in the host room is lit: ' + JSON.stringify(samples));
   assert.deepEqual(sun[neighbour], dark[neighbour], 'the other room keeps its exact unlit pixel: ' + JSON.stringify(samples));
   return samples;
