@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32997,
-  "nextTicket": 854,
+  "revision": 32998,
+  "nextTicket": 855,
   "nextFence": 854,
   "tasks": {
     "934": {
@@ -6714,6 +6714,20 @@
         "sourceSha": "7289e83c8e63b75ac6a56d250c829484115c70bd"
       }
     },
+    "1661": {
+      "issue": 1661,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1661-wall-heights",
+      "materialSha": "ee1e6bfc0f5c6b969884165d40022c921e3ebb58",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 854,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796331014255,
+      "reviewEntry": 1
+    },
     "1662": {
       "issue": 1662,
       "branch": "codex/1662-upward-sliding-gates",
@@ -7598,7 +7612,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1661
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7640,6 +7656,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba"
+      }
+    },
+    "finish:5873216b-82c3-441c-8c10-92a298ad4b41": {
+      "digest": "6b42cfcaf7a7059109159a4eb627add6c6b61946960c093913801fc5d9a19b9a",
+      "issue": 1661,
+      "message": {
+        "kind": "queued",
+        "issue": 1661,
+        "at": 1796331014255,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "ee1e6bfc0f5c6b969884165d40022c921e3ebb58"
       }
     }
   },
