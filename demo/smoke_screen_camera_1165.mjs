@@ -111,15 +111,26 @@ out.bottomSummaryUsesFreeHeight=await page.evaluate(()=>{
   return Math.abs((b.x+b.w/2-v.x)*ppu-s.width/2)<1
     &&Math.abs((b.y+b.h/2-v.y)*ppu-(p.top-s.top)/2)<1;
 });
-out.isometricReference=await page.evaluate(async()=>{
-  const c=window.__screenCameraCard,cfg=structuredClone(c._serverCfg);cfg.settings.volumetric_view=true;
-  const floor=cfg.spaces.find(space=>space.id===c._space);
-  floor.settings={...floor.settings,show_borders:true};
-  const rev=window.__pushServerConfig(cfg),end=performance.now()+10000;
-  while(c._cfgRev!==rev&&performance.now()<end)await new Promise(r=>setTimeout(r,20));
-  if(!await c._ensureIsoSceneRuntime())return false;
-  c._restoreScreenReference();
-  while((!c._screenAtReference||!c.renderRoot.querySelector('.stage.projection-iso')||c._isoFirstFrame.pending(c._desiredProjection,!!c._isoSceneRuntime))&&performance.now()<end)await new Promise(r=>setTimeout(r,20));
+const isoRevision = await page.evaluate(() => {
+  const c = window.__screenCameraCard;
+  const cfg = structuredClone(c._serverCfg);
+  // The next config revision can restart the real carousel after its tick test.
+  cfg.settings.external_screens.screens[0].cycle = 0;
+  cfg.settings.volumetric_view = true;
+  const floor = cfg.spaces.find(space => space.id === c._space);
+  floor.settings = { ...floor.settings, show_borders: true };
+  return window.__pushServerConfig(cfg);
+});
+await page.waitForFunction(rev => {
+  const c = window.__screenCameraCard;
+  return c._cfgRev === rev && c.renderRoot.querySelector('.stage.projection-iso')
+    && !c._modeTransitionBusy
+    && !c._isoFirstFrame.pending(c._desiredProjection, !!c._isoSceneRuntime);
+}, isoRevision, { timeout: 10000 });
+await page.evaluate(() => window.__screenCameraCard._restoreScreenReference());
+await page.waitForFunction(() => window.__screenCameraCard._screenAtReference, null, { timeout: 10000 });
+out.isometricReference = await page.evaluate(() => {
+  const c = window.__screenCameraCard;
   const s=c._stageEl.getBoundingClientRect(),p=c.renderRoot.querySelector('.summary-overlay').getBoundingClientRect();
   const vb=c._baseVb(),b=c._displayBase(vb),v=c._viewOr(vb),ppu=s.width/v.w;
   return c._screenAtReference&&!!c.renderRoot.querySelector('.stage.projection-iso')

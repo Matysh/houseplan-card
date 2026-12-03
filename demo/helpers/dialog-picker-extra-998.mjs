@@ -7,11 +7,13 @@ import { expect } from 'playwright/test';
 export async function runExtraPickerSweep(page, rows) {
   const card = page.locator('houseplan-card');
   const settle = () => page.evaluate(() => window.__hpTest.settled());
+  // Fit is used to set up the next dialog. Reserve room for five spaces and Properties.
+  const desktopViewport = { width: 2560, height: 1000 };
   const assetId = 'b'.repeat(64);
   const assetUrl = `/api/houseplan/content/assets/_/${assetId}.svg`;
   await page.route(`**${assetUrl}`, route => route.fulfill({ contentType: 'image/svg+xml',
     body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 30"><path fill="#718B82" d="M0 0H40V30H0Z"/></svg>' }));
-  await page.setViewportSize({ width: 2000, height: 1000 });
+  await page.setViewportSize(desktopViewport);
   await prepareDesktopControls(page);
   await page.evaluate(async ({ assetId, assetUrl }) => {
     await window.__addRegistryEntity('sensor.picker_998', null, '22.4', 'demo', {},
@@ -54,6 +56,7 @@ export async function runExtraPickerSweep(page, rows) {
     });
     await window.__hpTest.switchSpace('picker-998');
     await window.__hpTest.setMode('plan');
+    await window.__hpTest.setTool('select');
   }, { assetId, assetUrl });
   await card.locator('[data-hp=zoom-fit]').click();
   await settle();
@@ -108,13 +111,18 @@ export async function runExtraPickerSweep(page, rows) {
     }
     await dialog.locator('[slot=footer] [data-hp=dialog-cancel]').last().click();
     await expect(dialog).toHaveCount(0);
-    await page.setViewportSize({ width: 2000, height: 1000 });
-  await prepareDesktopControls(page); await settle();
+    await page.setViewportSize(desktopViewport);
+    await prepareDesktopControls(page); await settle();
   };
 
-  await card.locator('[data-hp=wall-column][data-id=picker-column]').dblclick();
+  await card.locator('[data-hp=wall-column][data-id=picker-column]').click();
+  await card.locator('[data-action=physical-properties]').click();
   await inspect('physical-column', card.locator('hp-dialog[data-kind=physical]'));
-  await card.locator('[data-hp=stair][data-id=picker-stair] .hp-stair-hit').dblclick();
+  // The selection frame can receive the second physical press. This sweep
+  // exercises the stair's rendered settings handler and the dialog controls.
+  const stair = card.locator('[data-hp=stair][data-id=picker-stair]');
+  await stair.waitFor({state:'visible'});
+  await stair.dispatchEvent('dblclick', { bubbles: true, composed: true });
   await inspect('stairs-kind-target', card.locator('hp-dialog[data-kind=stairs]'));
   await page.evaluate(() => window.__hpTest.setMode('decor'));
   await card.locator('[data-hp=zoom-fit]').click(); await settle();

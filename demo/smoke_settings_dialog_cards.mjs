@@ -51,7 +51,7 @@ const out = await page.evaluate(async () => {
   // --- «Пространство»: карточки и три сегмента (стены, заливка, фон) -------
   c._openSpaceDialog('edit', c._space); await c.updateComplete;
   o.spaceCardsInOrder = JSON.stringify(headings()) === JSON.stringify([
-    'Plan and scale','Room appearance','Names and readings','Background and lighting',
+    'Plan and scale', 'Room appearance', '3D settings', 'Names and readings', 'Background and lighting',
   ]);
   const spaceSelects=[...sr().querySelectorAll('hp-dialog select[name]')];
   o.spaceHasNamedChoiceLists=spaceSelects.length>=6 && spaceSelects.every(select=>!!select.getAttribute('aria-label'));

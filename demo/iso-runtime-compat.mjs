@@ -35,6 +35,11 @@ export async function installHarnessIsoRuntimeHelper(page) {
       }
       await card.updateComplete;
       if (projection === 'iso') await window.__hpEnsureHarnessIsoRuntime(card);
+      const deadline = performance.now() + 8000;
+      while (card._modeTransitionBusy) {
+        if (performance.now() >= deadline) throw new Error('Projection transition did not settle');
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
       await card.updateComplete;
     };
   });

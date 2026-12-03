@@ -86,12 +86,18 @@ const kio = await page.evaluate(() => {
 for (const [k, v] of Object.entries(kio)) check(k, v);
 
 // #997: compact navigation has one separate gear for the selected space.
-await page.setViewportSize({width:600,height:900});
 const compact={};
 for(const mode of ['view','plan','devices','decor']) {
   await page.evaluate(mode=>window.__hpTest.setMode(mode),mode);
-  await page.waitForFunction(()=>window.__card.renderRoot.querySelector('[data-hp="space-select"]'));
-  await page.evaluate(()=>window.__hpTest.settled());
+  let phase;
+  for (const width of [600, 640, 680, 720, 760, 800, 840, 880, 920]) {
+    await page.setViewportSize({width,height:900});
+    await page.evaluate(()=>window.__hpTest.settled());
+    phase=await page.locator('houseplan-card .hdr').getAttribute('data-panel-flow');
+    if (phase==='4'||phase==='5') break;
+  }
+  if (phase!=='4'&&phase!=='5') throw Error('Compact navigation phase was not observed in '+mode);
+  await page.locator('houseplan-card [data-hp="space-select"]').waitFor({state:'visible'});
   compact[`compactGear_${mode}`]=await page.locator('houseplan-card [data-hp="space-settings"]').evaluate(el=>{
     const r=el.getBoundingClientRect();return el.classList.contains('compact-space-settings')&&r.width===44&&r.height===44;
   });
