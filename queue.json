@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32891,
-  "nextTicket": 852,
+  "revision": 32892,
+  "nextTicket": 853,
   "nextFence": 852,
   "tasks": {
     "934": {
@@ -6790,6 +6790,20 @@
         "status": "published",
         "sourceSha": "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
       }
+    },
+    "1663": {
+      "issue": 1663,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1663-webgl-startup-recovery",
+      "materialSha": "337631c4fa955c3de4e781c8046154e23990e106",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 852,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796327376473,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7597,7 +7611,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1663
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7639,6 +7655,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5"
+      }
+    },
+    "finish:6cc6c78f-ebfb-4290-be4f-86d53d503820": {
+      "digest": "1061c3a9876b1138a01cfa7dfa32b6f42069fe9e3b2a1b068f3f4b07b10b91d3",
+      "issue": 1663,
+      "message": {
+        "kind": "queued",
+        "issue": 1663,
+        "at": 1796327376473,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "337631c4fa955c3de4e781c8046154e23990e106"
       }
     }
   },
