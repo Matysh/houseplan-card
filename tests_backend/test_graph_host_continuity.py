@@ -37,6 +37,17 @@ def test_shared_atom_boundary_preserves_fit_jambs_and_namespace():
     assert first[1:] == (1, .5)
 
 
+def test_wall_height_does_not_split_the_openings_planar_carrier():
+    before = space()
+    graph = copy.deepcopy(before["plan_graph"])
+    graph["edges"][0]["props"] = {"height_cm": 90}
+    graph["edges"][1]["props"] = {"height_cm": 140}
+    after = project_graph_space(before, graph)["space"]
+    assert CONFIG_SCHEMA(_config(after)) == _config(after)
+    assert GraphHostContinuity(after).interval(after["openings"][0]["host"])[1:] == (1, .5)
+    validate_partition_opening_hosts(_config(after), _config(before))
+
+
 @pytest.mark.parametrize("change", ["detached", "thickness", "props", "zero", "ambiguous"])
 def test_no_implicit_continuity_across_semantic_or_identity_boundaries(change):
     current = space()

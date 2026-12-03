@@ -81,6 +81,20 @@ test('full window slot cuts both graph children; far masonry remains present', (
   assert.equal(pointInPhysicalGeometry([425, 500], half), true);
 });
 
+test('an opening keeps its planar cut across partition segments of different heights', () => {
+  const before = fixture(), graph = clone(before.plan_graph);
+  const anchor = before.openings[0].host.id;
+  graph.edges.find(edge => edge.kind === 'partition' && edge.id === anchor).props = { height_cm: 90 };
+  const joined = projectGraphSpace(before, graph).space, parts = annotated(joined);
+  const result = resolve(joined, parts, joined.openings[0], true).resolved;
+  assert.ok(result);
+  assert.deepEqual(result.host, before.openings[0].host);
+  const cut = partitionOpeningCut(result), masonry = solid(parts, [cut]);
+  assert.equal(graphOpeningRun(cut).members.length, 2);
+  assert.equal(pointInPhysicalGeometry([450, 500], masonry), false);
+  assert.equal(pointInPhysicalGeometry([550, 500], masonry), false);
+});
+
 test('run annotation is ephemeral, immutable and refreshed for each carrier scale', () => {
   const space = fixture(), raw = carriers(space, 1), before = JSON.stringify(raw), graphBefore = clone(space.plan_graph);
   annotateGraphOpeningRuns(space.plan_graph, raw, 'partition', 1);
