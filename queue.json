@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32420,
+  "revision": 32421,
   "nextTicket": 841,
   "nextFence": 841,
   "tasks": {
@@ -6837,6 +6837,101 @@
         "at": 1796286254914,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1656,
+        "requestId": "review:1656:1:c2e7e622402e2a098b8d1fa8238ac6219f586c82:b5b9ed0eeca9be275dac6101eabe457823d840cc",
+        "kind": "code",
+        "base": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
+        "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
+        "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82",
+        "verdict": "accepted",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1656,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1656",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Служебный возврат опубликованного v2.0.1 в `dev` выполнен корректно. Тег возвращён merge-коммитом `ab9660e` без изменения содержимого. Затем отдельный коммит `df4732b` открывает следующий цикл stable по правилу `PROCESS.md:140`. Версии во всех источниках согласованы, тексты changelog и release notes совпадают с опубликованным тегом. S6 пройден, receipt `20261203T081344888-1df7a3ef` выдан для `df4732b`. Блокеров нет.",
+          "understanding": "Задача #1656 возвращает выпущенный stable `70950b0` (v2.0.1) в `dev`, сохраняя опубликованную историю. До изменения в `dev` (`b5b9ed0`) были версия `2.0.1-beta.4`, раздел «Unreleased» с записями #1654/#1655 и цикл v2.0.0→v2.0.1 (milestone 20).\n\nПосле изменения история состоит из двух коммитов. Первый, `ab9660e`, — merge `b5b9ed0` и `70950b0`. Он переносит в `dev` версию 2.0.1 (`package.json`, `package-lock.json`, `manifest.json`, `const.py`, `CARD_VERSION` в `houseplan-card.ts` и `houseplan-editor-runtime.ts`), раздел v2.0.1 в `CHANGELOG.md` и `CHANGELOG.ru.md`, а также stable notes в `RELEASE-NOTES.md` и `changelog_user_stable_*`. Второй, `df4732b`, обновляет `docs/release-ledger/cycle.json`: база — v2.0.1, цель — v2.1.0, milestone 21.\n\nВ `dev` до возврата и на ветке релиза есть коммиты для #1654/#1655 с одинаковыми сообщениями и разными SHA. Поэтому diff base→head сводится к релизной подготовке (`a428684`, `6d55339`) и обновлению цикла. Разобрал состав коммитов, сверил файлы на теге с head, проверил `cycle.json` по правилу процесса и логике `process-next/lib/release-cycle.mjs`.",
+          "analysis": [
+            {
+              "topic": "Соответствие опубликованному тегу",
+              "assessment": "Возвращённое содержимое совпадает с тегом. Записи #1654/#1655, которые в `dev` были в «Unreleased», теперь стоят под заголовком v2.0.1. В опубликованном релизе они тоже там, так что история не переписана.",
+              "evidence": "`docs/CHANGELOG.md@70950b0` строки 5–12 совпадают с head. `docs/RELEASE-NOTES.md@70950b0` начинается с `<!-- release: v2.0.1 -->`, `<!-- stable-notes: 1 -->`, `<!-- base: v2.0.0 -->`, как в diff. `cycle.json` в merge-коммите `ab9660e` остаётся v2.0.0→v2.0.1, то есть merge сам по себе цикл не менял."
+            },
+            {
+              "topic": "Согласованность версии",
+              "assessment": "Все источники версии переведены на `2.0.1`. Строки `2.0.1-beta.4'` в коде head не осталось, расхождения версий карточки и редактора с интеграцией нет.",
+              "evidence": "Diff затрагивает `package.json`, `package-lock.json` (оба места), `manifest.json`, `const.py`, `src/houseplan-card.ts:433`, `src/houseplan-editor-runtime.ts:405`. Поиск `2.0.1-beta.4'` по head ничего не нашёл."
+            },
+            {
+              "topic": "Открытие следующего цикла stable",
+              "assessment": "Обновление следует правилу: база — опубликованный stable, цель — ближайший открытый milestone с большей версией. Новый цикл проходит структурные проверки `verifyReleaseCycle`: версия цели больше базы, название milestone совпадает с целью, номер положительный. Что milestone 21 «2.1.0» на GitHub открыт и действительно ближайший, по pinned-материалу проверить нельзя.",
+              "evidence": "`PROCESS.md:140`. `process-next/lib/release-cycle.mjs:13-46` (`planStableCycle` выбирает `upcoming[0]` либо сохраняет запланированный milestone; `verifyReleaseCycle`). `docs/release-ledger/cycle.json`: `baseStable: v2.0.1`, `targetStable: v2.1.0`, milestone 21 / `2.1.0`."
+            },
+            {
+              "topic": "Структура истории",
+              "assessment": "Обновление цикла вынесено отдельным коммитом после merge. Это хорошее решение, его стоит сохранить: «чистый» возврат тега отделён от изменения, которое по тексту задачи проходит обычное ревью.",
+              "evidence": "`git_log`: `ab9660e` «Return published v2.0.1 to dev», затем `df4732b` «Open release cycle after v2.0.1»."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Сборку и тесты я не запускал. Использован результат S6: receipt `20261203T081344888-1df7a3ef` со статусом passed для `df4732bcc3`. Сам `report.json` по локальному пути недоступен, поэтому опирался только на этот статус.\n\nСостав milestone на GitHub (открыт ли milestone 21 и ближайший ли он) проверить не удалось. Вывод о корректности цикла сделан по правилу процесса и коду `release-cycle.mjs`.\n\nТег `70950b0` сверил с head по `CHANGELOG.md`, `RELEASE-NOTES.md` и `cycle.json`. Остальные файлы diff сверял через сам diff и историю коммитов."
+        },
+        "usage": {
+          "input_tokens": 12,
+          "cache_creation_input_tokens": 46408,
+          "cache_read_input_tokens": 148454,
+          "output_tokens": 4451,
+          "output_tokens_details": {
+            "thinking_tokens": 1083
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 46408,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 535,
+              "cache_read_input_tokens": 40784,
+              "cache_creation_input_tokens": 5624,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 5624
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nСлужебный возврат опубликованного v2.0.1 в `dev` выполнен корректно. Тег возвращён merge-коммитом `ab9660e` без изменения содержимого. Затем отдельный коммит `df4732b` открывает следующий цикл stable по правилу `PROCESS.md:140`. Версии во всех источниках согласованы, тексты changelog и release notes совпадают с опубликованным тегом. S6 пройден, receipt `20261203T081344888-1df7a3ef` выдан для `df4732b`. Блокеров нет.\n\n## Понимание решения\n\nЗадача #1656 возвращает выпущенный stable `70950b0` (v2.0.1) в `dev`, сохраняя опубликованную историю. До изменения в `dev` (`b5b9ed0`) были версия `2.0.1-beta.4`, раздел «Unreleased» с записями #1654/#1655 и цикл v2.0.0→v2.0.1 (milestone 20).\n\nПосле изменения история состоит из двух коммитов. Первый, `ab9660e`, — merge `b5b9ed0` и `70950b0`. Он переносит в `dev` версию 2.0.1 (`package.json`, `package-lock.json`, `manifest.json`, `const.py`, `CARD_VERSION` в `houseplan-card.ts` и `houseplan-editor-runtime.ts`), раздел v2.0.1 в `CHANGELOG.md` и `CHANGELOG.ru.md`, а также stable notes в `RELEASE-NOTES.md` и `changelog_user_stable_*`. Второй, `df4732b`, обновляет `docs/release-ledger/cycle.json`: база — v2.0.1, цель — v2.1.0, milestone 21.\n\nВ `dev` до возврата и на ветке релиза есть коммиты для #1654/#1655 с одинаковыми сообщениями и разными SHA. Поэтому diff base→head сводится к релизной подготовке (`a428684`, `6d55339`) и обновлению цикла. Разобрал состав коммитов, сверил файлы на теге с head, проверил `cycle.json` по правилу процесса и логике `process-next/lib/release-cycle.mjs`.\n\n## Разбор решения\n\n### Соответствие опубликованному тегу\n\nВозвращённое содержимое совпадает с тегом. Записи #1654/#1655, которые в `dev` были в «Unreleased», теперь стоят под заголовком v2.0.1. В опубликованном релизе они тоже там, так что история не переписана.\n\nОснование: `docs/CHANGELOG.md@70950b0` строки 5–12 совпадают с head. `docs/RELEASE-NOTES.md@70950b0` начинается с `<!-- release: v2.0.1 -->`, `<!-- stable-notes: 1 -->`, `<!-- base: v2.0.0 -->`, как в diff. `cycle.json` в merge-коммите `ab9660e` остаётся v2.0.0→v2.0.1, то есть merge сам по себе цикл не менял.\n\n### Согласованность версии\n\nВсе источники версии переведены на `2.0.1`. Строки `2.0.1-beta.4'` в коде head не осталось, расхождения версий карточки и редактора с интеграцией нет.\n\nОснование: Diff затрагивает `package.json`, `package-lock.json` (оба места), `manifest.json`, `const.py`, `src/houseplan-card.ts:433`, `src/houseplan-editor-runtime.ts:405`. Поиск `2.0.1-beta.4'` по head ничего не нашёл.\n\n### Открытие следующего цикла stable\n\nОбновление следует правилу: база — опубликованный stable, цель — ближайший открытый milestone с большей версией. Новый цикл проходит структурные проверки `verifyReleaseCycle`: версия цели больше базы, название milestone совпадает с целью, номер положительный. Что milestone 21 «2.1.0» на GitHub открыт и действительно ближайший, по pinned-материалу проверить нельзя.\n\nОснование: `PROCESS.md:140`. `process-next/lib/release-cycle.mjs:13-46` (`planStableCycle` выбирает `upcoming[0]` либо сохраняет запланированный milestone; `verifyReleaseCycle`). `docs/release-ledger/cycle.json`: `baseStable: v2.0.1`, `targetStable: v2.1.0`, milestone 21 / `2.1.0`.\n\n### Структура истории\n\nОбновление цикла вынесено отдельным коммитом после merge. Это хорошее решение, его стоит сохранить: «чистый» возврат тега отделён от изменения, которое по тексту задачи проходит обычное ревью.\n\nОснование: `git_log`: `ab9660e` «Return published v2.0.1 to dev», затем `df4732b` «Open release cycle after v2.0.1».\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты я не запускал. Использован результат S6: receipt `20261203T081344888-1df7a3ef` со статусом passed для `df4732bcc3`. Сам `report.json` по локальному пути недоступен, поэтому опирался только на этот статус.\n\nСостав milestone на GitHub (открыт ли milestone 21 и ближайший ли он) проверить не удалось. Вывод о корректности цикла сделан по правилу процесса и коду `release-cycle.mjs`.\n\nТег `70950b0` сверил с head по `CHANGELOG.md`, `RELEASE-NOTES.md` и `cycle.json`. Остальные файлы diff сверял через сам diff и историю коммитов.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: b5b9ed0eeca9be275dac6101eabe457823d840cc → df4732bcc3d4df0cad4a528ee97b8187116f0062\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-03T08:26:27.960Z",
+        "artifactId": 15699178349,
+        "runId": 47066174196,
+        "runAttempt": 1,
+        "completedAt": "2026-12-03T08:24:11Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47066174196",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc"
       }
     }
   },
@@ -7667,9 +7762,9 @@
     "fence": 840,
     "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
     "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1796285608118,
-    "expiresAt": 1796289818995,
+    "expiresAt": 1796290001178,
     "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82",
     "reviewRequest": "review:1656:1:c2e7e622402e2a098b8d1fa8238ac6219f586c82:b5b9ed0eeca9be275dac6101eabe457823d840cc"
   },
@@ -7880,6 +7975,10 @@
     },
     "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:6:review-presentation": {
       "digest": "82ddcf7225740d7bf8f512e6b395b81ef2f13c898cf6552b989a9ad75fa5c805",
+      "issue": 1656
+    },
+    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:6:review-complete": {
+      "digest": "da7e9aab5a7b6395cacd04bf6e6260d9d855562ca8e8879293eb88b56dc55ce1",
       "issue": 1656
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
