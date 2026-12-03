@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32519,
+  "revision": 32520,
   "nextTicket": 843,
   "nextFence": 843,
   "tasks": {
@@ -6648,7 +6648,7 @@
       "ownerDecision": null,
       "ticket": 842,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1796317771809,
       "reviewEntry": 2,
       "patchId": "433fcedb37e8fab78406f19264f4edff702fae29",
@@ -6694,14 +6694,13 @@
         "tests_backend/test_marker_height.py"
       ],
       "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1796317299070,
-        "entry": 1,
-        "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/isometric-contract.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Браузер: iso device presentation: failed; Браузер: iso flat parity: failed; Браузер: isometric contract: failed; Браузер: isometric live touch: failed; Браузер: startup floor: failed",
-        "eventId": "finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5:finish:3:return:return:1650"
+        "key": "2:review-findings",
+        "reason": "review-findings",
+        "status": "pending",
+        "fromStatus": "S7-code-review",
+        "at": 1796318752799,
+        "entry": 2,
+        "requestId": "review:1650:2:433fcedb37e8fab78406f19264f4edff702fae29:df4732bcc3d4df0cad4a528ee97b8187116f0062"
       },
       "s6": {
         "id": "20261203T170955590-1b626850",
@@ -6718,6 +6717,11 @@
         "materialSha": "0c79dff44cb0529e588e5d99172060418809bb42",
         "expectedBase": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
         "patchId": "433fcedb37e8fab78406f19264f4edff702fae29"
+      },
+      "reason": "review-findings",
+      "reviewCorrection": {
+        "requestId": "review:1650:2:433fcedb37e8fab78406f19264f4edff702fae29:df4732bcc3d4df0cad4a528ee97b8187116f0062",
+        "at": 1796318752799
       }
     },
     "1652": {
@@ -7684,19 +7688,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1650,
-    "worker": "finish",
-    "token": "842:finish:3ffee58d-f47e-4e7c-b145-f39ed1035f8d:finish:1:admit",
-    "fence": 842,
-    "materialSha": "0c79dff44cb0529e588e5d99172060418809bb42",
-    "expectedBase": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-    "phase": "review",
-    "admittedAt": 1796317776520,
-    "expiresAt": 1796321808328,
-    "patchId": "433fcedb37e8fab78406f19264f4edff702fae29",
-    "reviewRequest": "review:1650:2:433fcedb37e8fab78406f19264f4edff702fae29:df4732bcc3d4df0cad4a528ee97b8187116f0062"
-  },
+  "active": null,
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
       "digest": "9525ec8b9d9fa1b343675219ddb65930c1ad72a30b0767bc2bf8c087a046b1f8",
@@ -7940,6 +7932,10 @@
     },
     "github:47162147589:1:tick:0:review-presentation": {
       "digest": "210c6e011c3c206c1f79c32d5659be4cb0d9132a1dcb539a769f53c1228bbb16",
+      "issue": 1650
+    },
+    "github:47162147589:1:tick:0:return": {
+      "digest": "cbaaedce127b72936b9d8bc2cc36732f97af92694905cc2d9a1cd8bae5734332",
       "issue": 1650
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
