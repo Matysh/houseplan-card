@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1655,
+  "baseStable": "v2.0.0",
+  "category": "infra",
+  "rationale": "Browser test fixtures, approved golden images and hosted test dependencies only.",
+  "summary": {
+    "ru": "Перенести исправления stable-проверок, подготовку Python в резервном CI и 31 согласованный эталон.",
+    "en": "Carry over the stable audit test fixes, Python setup for hosted verification and 31 approved visual references."
+  }
+}
