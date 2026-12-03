@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32322,
+  "revision": 32323,
   "nextTicket": 840,
   "nextFence": 840,
   "tasks": {
@@ -6783,75 +6783,24 @@
     },
     "1655": {
       "issue": 1655,
+      "branch": "codex/1655-beta4-stable-audit",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1655-beta4-stable-audit",
-      "materialSha": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 839,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1796277774804,
-      "reviewEntry": 1,
-      "patchId": "3027748ffc771718780bbc8e5b399e9893351fa7",
-      "changedFiles": [
-        "demo/golden/baselines/approved-ui-info-dark-1119.png",
-        "demo/golden/baselines/approved-ui-info-light-1119.png",
-        "demo/golden/baselines/baselines-index.json",
-        "demo/golden/baselines/device-alert-alarm-iso.png",
-        "demo/golden/baselines/device-alert-attention-iso.png",
-        "demo/golden/baselines/direct-zigbee-lqi-iso-dark.png",
-        "demo/golden/baselines/isometric-geometry-view-dark.png",
-        "demo/golden/baselines/isometric-live-layers-dark.png",
-        "demo/golden/baselines/isometric-stage3-no-filter-dark.png",
-        "demo/golden/baselines/isometric-stage3-openings-dark.png",
-        "demo/golden/baselines/isometric-stage3-overlays-light.png",
-        "demo/golden/baselines/isometric-stage6-dark-darkfloor.png",
-        "demo/golden/baselines/isometric-stage6-dark-lightfloor.png",
-        "demo/golden/baselines/isometric-stage6-light-darkfloor.png",
-        "demo/golden/baselines/isometric-stage6-light-lightfloor.png",
-        "demo/golden/baselines/lighting-closed-door-panel-iso-dark.png",
-        "demo/golden/baselines/lighting-interior-window-iso-dark.png",
-        "demo/golden/baselines/lighting-sun-transparent-chain-iso.png",
-        "demo/golden/baselines/panel-iso-straight-perspective-1526.png",
-        "demo/golden/baselines/panel-iso-value-badge-depth-0-1504.png",
-        "demo/golden/baselines/panel-iso-value-badge-depth-180-1504.png",
-        "demo/golden/baselines/panel-iso-value-badge-depth-270-1504.png",
-        "demo/golden/baselines/panel-iso-value-badge-depth-90-1504.png",
-        "demo/golden/baselines/plan-rotation-iso-0-1070.png",
-        "demo/golden/baselines/plan-rotation-iso-180-1070.png",
-        "demo/golden/baselines/plan-rotation-iso-270-1070.png",
-        "demo/golden/baselines/plan-rotation-iso-90-1070.png",
-        "demo/golden/baselines/space-room-color-popover-desktop-ru.png",
-        "demo/golden/baselines/space-tab-drop-after-dark.png",
-        "demo/golden/baselines/space-tab-drop-before-light.png",
-        "demo/golden/baselines/ui-1081-new-space-dark.png",
-        "demo/golden/baselines/ui-1081-new-space-light.png",
-        "demo/helpers/dialog-picker-extra-998.mjs",
-        "demo/iso-runtime-compat.mjs",
-        "demo/smoke_gear_tabs.mjs",
-        "demo/smoke_isometric_live_touch.mjs",
-        "demo/smoke_panel_header_overflow.mjs",
-        "demo/smoke_screen_camera_1165.mjs",
-        "demo/smoke_settings_dialog_cards.mjs",
-        "demo/smoke_standalone_entry.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.0.0/1655.json",
-        "process-next/lib/catalog.mjs",
-        "process-next/lib/task-selection.mjs",
-        "process-next/test/task-selection.test.mjs"
-      ],
-      "s6": {
-        "id": "20261203T055153783-a10def5e",
-        "requestId": "s6:1655:8e857c4fde3d4e57ed44e1361b86dd5e",
-        "runId": 47045291048,
-        "materialSha": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-        "status": "passed",
-        "finishedAt": "2026-12-03T06:01:47.630Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47045291048",
-        "execution": "github"
+      "status": "S8-merged",
+      "expectedBase": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
+      "mergedSha": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
+      "mergedAt": 1796277798054,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7661,18 +7610,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1655,
-    "worker": "finish",
-    "token": "839:finish:3dada7a0-33fa-49da-b94a-dc92b3ecbe70:finish:1:admit",
-    "fence": 839,
-    "materialSha": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-    "expectedBase": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796277779396,
-    "expiresAt": 1796281392694,
-    "patchId": "3027748ffc771718780bbc8e5b399e9893351fa7"
-  },
+  "active": null,
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
       "digest": "9525ec8b9d9fa1b343675219ddb65930c1ad72a30b0767bc2bf8c087a046b1f8",
@@ -7809,14 +7747,6 @@
     "github:46955142503:1:completions:report:49a530f770560b381f135b74d88b53e4a52543ef5706e84419820fb5617b2421": {
       "digest": "f24caf7f6985b93e0bdab9f1b6da9dfd1fdb88b4e617a57b81e05418c659987b",
       "issue": 1650
-    },
-    "finish:3dada7a0-33fa-49da-b94a-dc92b3ecbe70:finish:2:synchronized": {
-      "digest": "279d64f6bb176c30ced6d16839e3a97b5117d9921233def9e8eba4351666e62e",
-      "issue": 1655
-    },
-    "finish:3dada7a0-33fa-49da-b94a-dc92b3ecbe70:finish:3:s6-complete": {
-      "digest": "41e168615578c2c2e5168a2fd52490dda0251b6adbdc81ad192a3be085cd2963",
-      "issue": 1655
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
