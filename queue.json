@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32497,
+  "revision": 32498,
   "nextTicket": 842,
   "nextFence": 842,
   "tasks": {
@@ -6688,7 +6688,18 @@
         "test/plan-3d-free-camera.test.mjs",
         "tests_backend/test_ha_marker_copy.py",
         "tests_backend/test_marker_height.py"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796317299070,
+        "entry": 1,
+        "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/isometric-contract.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Браузер: iso device presentation: failed; Браузер: iso flat parity: failed; Браузер: isometric contract: failed; Браузер: isometric live touch: failed; Браузер: startup floor: failed",
+        "eventId": "finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5:finish:3:return:return:1650"
+      }
     },
     "1652": {
       "issue": 1652,
@@ -7640,18 +7651,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1650,
-    "worker": "finish",
-    "token": "841:finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5:finish:1:admit",
-    "fence": 841,
-    "materialSha": "b62da5aeca5769732924f952a2ac4ef92f0536d5",
-    "expectedBase": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-    "phase": "testing",
-    "admittedAt": 1796316871512,
-    "expiresAt": 1796317595709,
-    "patchId": "d068d0887affdcc726fded5c2f3335cf903d442c"
-  },
+  "active": null,
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
       "digest": "9525ec8b9d9fa1b343675219ddb65930c1ad72a30b0767bc2bf8c087a046b1f8",
@@ -7829,6 +7829,10 @@
       "digest": "dcf767bbc28c00f1f7874182fa1268efc16c8c166bb7651c6b0d3710116c359a",
       "issue": 1650
     },
+    "finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5:finish:3:return": {
+      "digest": "1d54d9178b7daad11d433e83268bd4c5714f8a663b89564fac75fcb43b29c680",
+      "issue": 1650
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7968,6 +7972,26 @@
         "materialSha": "b62da5aeca5769732924f952a2ac4ef92f0536d5",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5:finish:3:return:return:1650": {
+      "digest": "1d54d9178b7daad11d433e83268bd4c5714f8a663b89564fac75fcb43b29c680",
+      "issue": 1650,
+      "message": {
+        "kind": "return",
+        "issue": 1650,
+        "at": 1796317299070,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796317299070,
+          "entry": 1,
+          "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/isometric-contract.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Браузер: iso device presentation: failed; Браузер: iso flat parity: failed; Браузер: isometric contract: failed; Браузер: isometric live touch: failed; Браузер: startup floor: failed",
+          "eventId": "finish:b993c023-c7b9-4248-9e74-3ebd2122b9b5:finish:3:return:return:1650"
+        }
       }
     }
   },
