@@ -91,19 +91,30 @@ try {
         const c=window.__card,r=c.renderRoot,e=window.__vacCameraEvidence;
         const plan=r.querySelector('.plan-svg'), paths=[...r.querySelectorAll('.vactrail path.core')];
         const host=c._plan3dHost, camera=host?.viewport.painted?.camera, frame=host?.canvas.getBoundingClientRect();
+        const projectFloor = (x, y) => {
+          const q = camera.position.clone().set(x, 0, y).project(camera);
+          return { x: frame.left + (q.x + 1) * frame.width / 2, y: frame.top + (1 - q.y) * frame.height / 2 };
+        };
         const pathErrors=paths.map(path=>{
           const p=path.getPointAtLength(0), a=window.__hpPaintedSvgPoint(path,p.x,p.y);
-          const q=camera&&camera.position.clone().set(p.x,0,p.y).project(camera);
-          const b=q?{x:frame.left+(q.x+1)*frame.width/2,y:frame.top+(1-q.y)*frame.height/2}
-            :p.matrixTransform(plan.getScreenCTM());
+          const b=camera ? projectFloor(p.x,p.y) : p.matrixTransform(plan.getScreenCTM());
           return a ? Math.hypot(a.x-b.x,a.y-b.y) : Infinity;
         });
         const tipErrors=[...r.querySelectorAll('.vactrail line.tip.core')].map(tip=>{
           const puck=[...r.querySelectorAll('.vacpuck')].find(p=>p.dataset.mid===tip.dataset.mid);
           if(!puck)return Infinity;
           const p=window.__hpPaintedSvgPoint(tip,+tip.getAttribute('x2'),+tip.getAttribute('y2'));
+          if (!p) return Infinity;
+          if (camera) {
+            // The invisible DOM puck retains the authored preset for
+            // interpolation. Its native marker and tip share the floor anchor.
+            const marker = host.markers.find(m => m.id === '\0vacuum:' + tip.dataset.mid);
+            if (!marker) return Infinity;
+            const expected = projectFloor(...marker.center);
+            return Math.hypot(p.x - expected.x, p.y - expected.y);
+          }
           const box=puck.getBoundingClientRect();
-          return p ? Math.hypot(p.x-box.left-box.width/2,p.y-box.top-box.height/2) : Infinity;
+          return Math.hypot(p.x-box.left-box.width/2,p.y-box.top-box.height/2);
         });
         const svg=r.querySelector('svg.vactrail, .vactrail > svg');
         const parent=svg?.parentElement;
