@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32893,
+  "revision": 32894,
   "nextTicket": 853,
   "nextFence": 853,
   "tasks": {
@@ -6803,7 +6803,34 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796327376473,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "c160a94fa988f730348229f9afa83ef60f79a9cf",
+      "changedFiles": [
+        "demo/smoke_isometric_contract.mjs",
+        "demo/smoke_plan_3d_gpu.mjs",
+        "demo/smoke_plan_3d_startup_failures.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.0.1/1663.json",
+        "process-next/lib/source-dependencies.mjs",
+        "src/card-plan-3d.ts",
+        "src/houseplan-card.ts",
+        "src/i18n/de.json",
+        "src/i18n/en.json",
+        "src/i18n/fr.json",
+        "src/i18n/ru.json",
+        "src/plan-3d-failure.ts",
+        "src/plan-3d-host.ts",
+        "src/plan-3d-light-field.ts",
+        "src/plan-3d-physical-shadows.ts",
+        "src/plan-3d-recovery-budget.ts",
+        "src/plan-3d-startup-guard.ts",
+        "src/plan-3d-viewport.ts",
+        "src/plan-3d-world.ts",
+        "test/card-plan-3d-model-reveal.test.mjs",
+        "test/plan-3d-light-quality.test.mjs",
+        "test/plan-3d-startup-guard.test.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7618,12 +7645,17 @@
     "token": "852:finish:6cc6c78f-ebfb-4290-be4f-86d53d503820:finish:1:admit",
     "fence": 852,
     "materialSha": "337631c4fa955c3de4e781c8046154e23990e106",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+    "phase": "testing",
     "admittedAt": 1796327382432,
-    "expiresAt": 1796327682432
+    "expiresAt": 1796327689478,
+    "patchId": "c160a94fa988f730348229f9afa83ef60f79a9cf"
   },
   "events": {
+    "finish:6cc6c78f-ebfb-4290-be4f-86d53d503820:finish:2:synchronized": {
+      "digest": "fc56153043cc574664951df1a80cbce551963a4dae690bb329571a260349e5b7",
+      "issue": 1663
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
