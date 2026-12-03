@@ -18,24 +18,32 @@ async function startTrace(page) {
   await page.evaluate(delay => {
     const c = window.__isoPaint, host = c._plan3dHost;
     const root = c.renderRoot;
-    const label = [...root.querySelectorAll('.roomlabel[data-hp-iso-visual]')]
+    const label = [...root.querySelectorAll('.roomlabel[data-hp-world]')]
       .find(element => element.textContent.includes('Room 1.3'));
     if (!label) throw new Error('Fixture room label is missing');
-    const room = c._spaceModel().rooms.find(room => room.id === label.dataset.id);
-    const p = c._labelPos(room, c._space);
+    const [x, z, y] = label.dataset.hpWorld.split(',').map(Number);
     const mesh = host.world.structure.children[0].geometry;
+    const viewport = host.viewport;
+    if (window.hpCameraWitness?.host !== host) {
+      // The free camera object is reused. Clone on the actual copy so a
+      // delayed raster cannot be mistaken for the latest requested pose.
+      const witness = { host, camera: viewport.painted?.camera.clone() };
+      const onPaint = viewport.onPaint.bind(viewport);
+      viewport.onPaint = frame => { witness.camera = frame.camera.clone(); onPaint(frame); };
+      window.hpCameraWitness = witness;
+    }
     const sample = () => {
-      const camera = host.viewport.painted?.camera;
-      if (!camera) return;
-      const layer = label.offsetParent.getBoundingClientRect(), box = host.canvas.getBoundingClientRect();
-      // DOM-owned CSS percentages include the actual live transformation.
-      // The GPU side uses the matrix that drew the pixels and an independent
-      // known model point, not the desired view or the pending GPU frame.
-      const html = [layer.left + layer.width * parseFloat(label.style.left) / 100,
-        layer.top + layer.height * parseFloat(label.style.top) / 100];
-      const point = camera.position.clone().set(p.x, host.presentation.sectionHeight, p.y).project(camera);
+      const current = root.querySelector('.roomlabel[data-id="' + label.dataset.id + '"]');
+      const camera = window.hpCameraWitness.camera;
+      if (!current || !camera) return;
+      const layer = current.offsetParent.getBoundingClientRect(), box = host.canvas.getBoundingClientRect();
+      // Compare the actual DOM anchor and an independent projection by the
+      // camera that painted the canvas, including while it moves.
+      const html = [layer.left + layer.width * parseFloat(current.style.getPropertyValue('--hp-free-x')) / 100,
+        layer.top + layer.height * parseFloat(current.style.getPropertyValue('--hp-free-y')) / 100];
+      const point = camera.position.clone().set(x, y, z).project(camera);
       const gpu = [box.left + (point.x + 1) * box.width / 2, box.top + (1 - point.y) * box.height / 2];
-      const floor = camera.position.clone().set(p.x, 0, p.y).project(camera);
+      const floor = camera.position.clone().set(x, 0, z).project(camera);
       const cx = box.left + (floor.x + 1) * box.width / 2, cy = box.top + (1 - floor.y) * box.height / 2;
       const inFrame = cx > box.left + 2 && cx < box.right - 2 && cy > box.top + 2 && cy < box.bottom - 2;
       // In the direct view the empty anchor SVG is not the input surface.
@@ -46,8 +54,11 @@ async function startTrace(page) {
         reused: host.world.structure.children[0].geometry === mesh };
     };
     if (delay && !host.delayWitness) {
-      const paint = host.paintCamera.bind(host);
-      host.paintCamera = view => requestAnimationFrame(() => paint(view));
+      const present = viewport.present.bind(viewport);
+      viewport.present = (frame, immediate) => {
+        if (frame.motion && immediate) requestAnimationFrame(() => present(frame, true));
+        else present(frame, immediate);
+      };
       host.delayWitness = true;
     }
     window.hpCameraTrace = [];
@@ -99,16 +110,19 @@ try {
   await zoomIsoPaint(page, 1.8);
   const rect = await stage.boundingBox();
   const x = rect.x + rect.width * .20, y = rect.y + rect.height * .69;
-  await startTrace(page);
   await page.mouse.move(x, y);
-  await page.mouse.down();
+  await page.mouse.wheel(0, -40);
+  await page.waitForFunction(() => window.__isoPaint._plan3dHost.freeCamera);
+  await settleIsoPaint(page);
+  await startTrace(page);
+  await page.mouse.down({ button: 'right' });
   for (let step = 1; step <= 6; step++) {
-    await page.mouse.move(x + step * 22, y + step * 8);
+    await page.mouse.move(x + step * 28, y + step * 8);
     await twoFrames(page);
   }
   await finishTrace(page, 'held pan', { fast: true });
   const lastHeld = await page.evaluate(() => window.hpCameraTrace.at(-1).html);
-  await page.mouse.up();
+  await page.mouse.up({ button: 'right' });
   const pickedImmediately = await card.evaluate(c => [...c.renderRoot.querySelectorAll('.dev[data-hp-3d-native]')]
     .some(element => {
       const bounds = element.querySelector('.device-core').getBoundingClientRect();
@@ -134,8 +148,13 @@ try {
   };
   await wheel('wheel in near center', -40, .55);
   await wheel('wheel out near edge', 40, .85);
+  // Free azimuth is already aligned with the saved preset. The first
+  // command returns to that preset; the next command advances to 45°.
   await clickHeaderAction(card, 'rotate-right');
-  await page.waitForFunction(() => window.__isoPaint._rotation === 45);
+  await page.waitForFunction(() => !window.__isoPaint._plan3dHost.freeCamera);
+  assert.equal(await card.evaluate(c => c._rotation), 0);
+  await clickHeaderAction(card, 'rotate-right');
+  await page.waitForFunction(() => window.__isoPaint._rotation === 45 && !window.__isoPaint._plan3dHost.freeCamera);
   await settleIsoPaint(page);
   const iconReading = await card.evaluate(c => {
     const root = c.renderRoot;
@@ -159,10 +178,9 @@ try {
   await startTrace(page);
   await clickHeaderAction(card, 'zoom-in');
   await settleIsoPaint(page);
-  // A short discrete tween can paint only one intermediate frame on a
-  // contended software GPU. Still require an intermediate and a terminal
-  // movement, and check each one's registration with the native canvas.
-  await finishTrace(page, 'zoom button', { minimum: 2 });
+  // In 3D the button requests one physical dolly step and then repaints
+  // at full fidelity in the same pose.
+  await finishTrace(page, 'zoom button', { minimum: 1 });
   await clickHeaderAction(card, 'zoom-fit');
   await settleIsoPaint(page);
   const hits = await card.evaluate(c => [...c.renderRoot.querySelectorAll('.dev[data-hp-3d-native]')]
@@ -173,9 +191,10 @@ try {
   assert.ok(hits >= 8, `the visible frame must receive its device hits, saw ${hits}`);
   await startTrace(page);
   await card.locator('.roomlabel .rlfit', { hasText: 'Room 1.3' }).press('Enter');
-  await page.waitForFunction(() => Boolean(window.__isoPaint._roomFocus));
+  await page.waitForFunction(() => window.__isoPaint._roomFocus?.roomId
+    && !window.__isoPaint._plan3dHost.returning);
   await settleIsoPaint(page);
-  await finishTrace(page, 'room focus', { minimum: 2 });
+  await finishTrace(page, 'room focus', { minimum: 1 });
   await page.setViewportSize({ width: 1060, height: 800 });
   await settleIsoPaint(page);
   await startTrace(page);
