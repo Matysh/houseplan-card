@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32551,
+  "revision": 32552,
   "nextTicket": 845,
   "nextFence": 845,
   "tasks": {
@@ -7673,28 +7673,6 @@
           "entry": 3,
           "detail": "Браузер: selective invalidation: cancelled; Браузер: startup floor: cancelled; Браузер: vacuum 3d floor: Подготовка не завершена успешно; Браузер: view edit permissions: Подготовка не завершена успешно; Браузер: view recovery: Подготовка не завершена успешно",
           "eventId": "finish:1f389587-18fe-478c-9b6c-94f7590be4e5:finish:3:return:return:1650"
-        }
-      }
-    },
-    "finish:4550291f-ebf2-45f5-8c8f-8f1603f8096e": {
-      "digest": "c83a5268b07d841e81c15f300718ee80afe375a72cb120da3569c2eac23b9249",
-      "issue": 1650,
-      "message": {
-        "kind": "queued",
-        "issue": 1650,
-        "at": 1796319531282,
-        "entry": 4,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "1eed7dca8df5cb2577b10d7c089d2b0922979909",
-        "evidence": {
-          "id": "20261203T170955590-1b626850",
-          "name": "Тесты для задачи #1650 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T170955590-1b626850/report.json",
-          "materialSha": "0c79dff44cb0529e588e5d99172060418809bb42",
-          "status": "passed",
-          "finishedAt": "2026-12-03T17:16:43.269Z",
-          "failures": []
         }
       }
     },
