@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 32385,
+  "revision": 32386,
   "nextTicket": 841,
   "nextFence": 841,
   "tasks": {
@@ -6799,7 +6799,22 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796285602097,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82",
+      "changedFiles": [
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/manifest.json",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/RELEASE-NOTES.md",
+        "docs/changelog_user_stable_en.md",
+        "docs/changelog_user_stable_ru.md",
+        "docs/release-ledger/cycle.json",
+        "package-lock.json",
+        "package.json",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7614,10 +7629,11 @@
     "token": "840:release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:1:admit",
     "fence": 840,
     "materialSha": "df4732bcc3d4df0cad4a528ee97b8187116f0062",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
+    "phase": "testing",
     "admittedAt": 1796285608118,
-    "expiresAt": 1796285908118
+    "expiresAt": 1796285915380,
+    "patchId": "c2e7e622402e2a098b8d1fa8238ac6219f586c82"
   },
   "events": {
     "owner-chat:1650:spec-review:20261202-1:spec-request": {
@@ -7755,6 +7771,10 @@
     "github:46955142503:1:completions:report:49a530f770560b381f135b74d88b53e4a52543ef5706e84419820fb5617b2421": {
       "digest": "f24caf7f6985b93e0bdab9f1b6da9dfd1fdb88b4e617a57b81e05418c659987b",
       "issue": 1650
+    },
+    "release-return-finish:696fb96d-c9e1-4d72-ba60-6fc64a63c4ad:finish:2:synchronized": {
+      "digest": "4407b366ddc6a84765753e47b1c44f887b277a8b0d806d7aa38fced082e4895a",
+      "issue": 1656
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
