@@ -195,11 +195,10 @@ const configureEffectMatrix = ({ dayCycle, glow }) => page.evaluate(async (varia
   await new Promise((done) => setTimeout(done, 250));
 }, { dayCycle, glow });
 
-const runPan = async ({ name, kind, dx, dy, edge, parity = false, effects = null }) => {
+const runPan = async ({ name, kind, dx, dy, edge, effects = null }) => {
   await resetCamera();
   await preparePointerCapture();
   const origin = await pointerCentre();
-  const before = parity ? await liveState() : null;
   if (kind === 'mouse') {
     await page.mouse.move(origin.x, origin.y);
     await page.mouse.down();
@@ -226,15 +225,6 @@ const runPan = async ({ name, kind, dx, dy, edge, parity = false, effects = null
   const background = await backgroundRgb();
   const immediateCoverage = await compareCoverage(immediate, reference, edge, background);
   const heldCoverage = await compareCoverage(held, reference, edge, background);
-  const parityPx = parity && before?.marker && before?.room
-    && immediateState.marker && immediateState.room
-    ? Math.max(
-      Math.abs((immediateState.marker[0] - before.marker[0])
-        - (immediateState.room[0] - before.room[0])),
-      Math.abs((immediateState.marker[1] - before.marker[1])
-        - (immediateState.room[1] - before.room[1])),
-    )
-    : null;
   diagnostics[name] = {
     immediateCoverage,
     heldCoverage,
@@ -249,7 +239,6 @@ const runPan = async ({ name, kind, dx, dy, edge, parity = false, effects = null
     temporaryStylesCleared: settledState.allTemporaryStylesCleared,
     effectsImmediate: immediateState.effects,
     effectsHeld: heldState.effects,
-    parityPx,
   };
   checks[`${name}ImmediateCoverage`] = immediateCoverage.sameSize
     && immediateCoverage.referenceScenePixels > 500 && immediateCoverage.missing === 0;
@@ -269,7 +258,6 @@ const runPan = async ({ name, kind, dx, dy, edge, parity = false, effects = null
     checks[`${name}EffectsVisible`] = expected(immediateState.effects)
       && expected(heldState.effects);
   }
-  if (parity) checks[`${name}MarkerParity`] = parityPx !== null && parityPx <= 1;
 };
 
 const runTouchZoomOut = async ({ name }) => {
@@ -492,12 +480,105 @@ await page.waitForFunction(() => {
     && card._continuityPaintReady();
 }, null, { timeout: 12000 });
 checks.isoEnabled = true;
-await runPan({ name: 'isoMouseRightEdge', kind: 'mouse', dx: -65, dy: 0, edge: 'right', parity: true });
-await runTouchZoomOut({ name: 'isoTouchZoomOut' });
-// #1478: budgeted SVG re-anchoring must restore the markers even when the
-// terminal attributes equal the old template. The native raster pan above
-// can hold the same SVG anchor, so exercise the vector fallback here.
-await page.evaluate(() => { window.__card._liveIsoRasterInput = () => undefined; });
+const resetNativeCamera = async () => {
+  await page.evaluate(() => window.__card._plan3dHost.resetFree());
+  await resetCamera();
+  await page.evaluate(() => {
+    window.__nativePanCanvas = window.__card._plan3dHost.canvas;
+  });
+};
+
+const enterFreeCamera = async ({ x, y }) => {
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, -40);
+  await page.waitForFunction(() => window.__card._plan3dHost.freeCamera);
+  await settle();
+};
+
+const nativeState = () => page.evaluate(() => {
+  const host = window.__card._plan3dHost, canvas = host.canvas, stage = canvas.closest('.stage');
+  const box = canvas.getBoundingClientRect(), stageBox = stage.getBoundingClientRect();
+  const camera = host.viewport.painted.camera;
+  const points = {};
+  for (const marker of stage.querySelectorAll('.dev[data-hp-world],.roomlabel[data-hp-world]')) {
+    const [x, z, y] = marker.dataset.hpWorld.split(',').map(Number);
+    const point = camera.position.clone().set(x, y, z).project(camera);
+    const sx = (point.x + 1) * box.width / 2, sy = (1 - point.y) * box.height / 2;
+    const px = parseFloat(marker.style.getPropertyValue('--hp-free-x')) * box.width / 100;
+    const py = parseFloat(marker.style.getPropertyValue('--hp-free-y')) * box.height / 100;
+    points[marker.getAttribute('data-hp') + ':' + marker.dataset.id] = {
+      x: px, y: py, error: Math.hypot(sx - px, sy - py),
+      visible: point.z >= -1 && point.z <= 1 && sx >= 0 && sx <= box.width && sy >= 0 && sy <= box.height,
+    };
+  }
+  return { eye: camera.position.toArray(), facing: camera.getWorldDirection(camera.position.clone()).toArray(),
+    orientation: camera.quaternion.toArray(), points, free: host.freeCamera,
+    fullCanvas: canvas === window.__nativePanCanvas && canvas.hasAttribute('data-hp-plan-3d-ready')
+      && Math.abs(box.width - stageBox.width) <= 1 && Math.abs(box.height - stageBox.height) <= 1,
+  };
+});
+
+const samePose = (left, right) => left.eye.every((value, i) => Math.abs(value - right.eye[i]) < 1e-5)
+  && left.orientation.every((value, i) => Math.abs(value - right.orientation[i]) < 1e-5);
+
+const runNativeMotion = async (name, pinch) => {
+  await resetNativeCamera();
+  await preparePointerCapture();
+  const origin = await pointerCentre();
+  if (!pinch) await enterFreeCamera(origin);
+  const before = await nativeState();
+  if (pinch) {
+    await dispatchTouch('pointerdown', 711, origin.x - 80, origin.y);
+    await dispatchTouch('pointerdown', 712, origin.x + 80, origin.y);
+    for (const radius of [76, 68]) {
+      await dispatchTouch('pointermove', 711, origin.x - radius, origin.y);
+      await dispatchTouch('pointermove', 712, origin.x + radius, origin.y);
+      await frame();
+    }
+  } else {
+    await page.mouse.move(origin.x, origin.y);
+    await page.mouse.down({ button: 'right' });
+    await page.mouse.move(origin.x - 12, origin.y);
+    await frame();
+    await page.mouse.move(origin.x - 65, origin.y);
+  }
+  await frame();
+  const immediate = await stage().screenshot({ animations: 'disabled' });
+  const first = await nativeState();
+  await page.waitForTimeout(160);
+  const held = await stage().screenshot({ animations: 'disabled' });
+  const heldState = await nativeState();
+  if (pinch) {
+    await dispatchTouch('pointerup', 711, origin.x - 68, origin.y, 0);
+    await dispatchTouch('pointerup', 712, origin.x + 68, origin.y, 0);
+  } else {
+    await page.mouse.up({ button: 'right' });
+  }
+  await settle();
+  const after = await nativeState();
+  const reference = await stage().screenshot({ animations: 'disabled' });
+  const background = await backgroundRgb(), edge = pinch ? 'all' : 'right';
+  const immediateCoverage = await compareCoverage(immediate, reference, edge, background);
+  const heldCoverage = await compareCoverage(held, reference, edge, background);
+  const minScene = pinch ? 5000 : 500;
+  const move = after.eye.map((part, index) => part - before.eye[index]);
+  const alongView = move.reduce((sum, part, index) => sum + part * before.facing[index], 0);
+  const markerErrors = Object.entries(first.points)
+    .filter(([id, point]) => id.startsWith('device:') && point.visible).map(([, point]) => point.error);
+  diagnostics[name] = { immediateCoverage, heldCoverage, alongView, markerErrors, move };
+  checks[name + 'ImmediateCoverage'] = immediateCoverage.sameSize
+    && immediateCoverage.referenceScenePixels > minScene && immediateCoverage.missing === 0;
+  checks[name + 'HeldCoverage'] = heldCoverage.sameSize
+    && heldCoverage.referenceScenePixels > minScene && heldCoverage.missing === 0;
+  checks[name + 'KeepsTheFullViewport'] = first.fullCanvas && heldState.fullCanvas && after.fullCanvas;
+  checks[name + 'HoldsThePhysicalPose'] = first.free && samePose(first, heldState) && samePose(heldState, after);
+  checks[name + 'MarkerParity'] = markerErrors.length > 0 && markerErrors.every(error => error <= 1);
+  checks[name + 'MovesTheCamera'] = pinch ? alongView < -1 : Math.hypot(...move) > 1 && Math.abs(alongView) < .01;
+};
+
+await runNativeMotion('isoMouseRightEdge', false);
+await runNativeMotion('isoTouchZoomOut', true);
+
 await page.evaluate(async () => {
   const spaceId = window.__card._space;
   await window.__hpTest.setServerConfig(config => {
@@ -512,60 +593,37 @@ await page.evaluate(async () => {
   }));
   await window.__hpTest.settled();
 });
-await resetCamera();
+await resetNativeCamera();
 const panRect = await stage().boundingBox();
 const panX = Math.floor(panRect.x + panRect.width / 2);
 const panY = Math.floor(panRect.y + panRect.height * .4);
-const panSnapshot = () => page.evaluate(() => {
-  const card = window.__card;
-  const root = card.renderRoot;
-  const scene = root.querySelector('.iso-scene-surface > .plan-svg');
-  const rect = root.querySelector('.stage').getBoundingClientRect();
-  const points = {};
-  for (const marker of root.querySelectorAll('.dev[data-hp-iso-visual],.roomlabel[data-hp-iso-visual]')) {
-    const bounds = marker.getBoundingClientRect();
-    const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
-    points[`${marker.getAttribute('data-hp')}:${marker.dataset.id}`] = {
-      x, y, visible: bounds.width > 0 && bounds.height > 0
-        && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom,
-    };
-  }
-  const { x, y, w, h } = card._view;
-  return { view: [x, y, w, h], anchor: scene?.getAttribute('viewBox'), points };
-});
-const samePanView = (left, right) => left.view.every((value, i) => Math.abs(value - right.view[i]) < 1e-7);
-const beforeRoundtrip = await panSnapshot();
+await enterFreeCamera({ x: panX, y: panY });
+const beforeRoundtrip = await nativeState();
 await page.mouse.move(panX, panY);
-await page.mouse.down();
-const panAnchors = [];
+await page.mouse.down({ button: 'right' });
+const panSamples = [];
 for (const step of [-.12, -.47, -.05, 0]) {
   await page.mouse.move(panX + Math.round(panRect.width * step), panY);
   await frame();
-  panAnchors.push(await panSnapshot());
+  panSamples.push(await nativeState());
 }
-await page.mouse.up();
+await page.waitForTimeout(160);
+await page.mouse.up({ button: 'right' });
 await settle();
-const afterRoundtrip = await panSnapshot();
-await page.evaluate(() => { delete window.__card._liveIsoRasterInput; });
-const heldRoundtrip = panAnchors.at(-1);
+const afterRoundtrip = await nativeState();
 const visiblePoints = Object.entries(beforeRoundtrip.points).filter(([, point]) => point.visible);
 const settledErrors = visiblePoints.map(([id, point]) => {
   const after = afterRoundtrip.points[id];
   return { id, distance: after?.visible ? Math.hypot(point.x - after.x, point.y - after.y) : null };
 });
 diagnostics.isoPanRoundtrip = {
-  before: beforeRoundtrip.anchor, anchors: panAnchors.map(sample => sample.anchor),
-  after: afterRoundtrip.anchor, settledErrors,
+  before: beforeRoundtrip.eye, eyes: panSamples.map(sample => sample.eye), after: afterRoundtrip.eye, settledErrors,
 };
-checks.isoPanRoundtripExercisesNewAnchor = !!beforeRoundtrip.anchor
-  && panAnchors[1].anchor !== beforeRoundtrip.anchor
-  && heldRoundtrip.anchor !== beforeRoundtrip.anchor && samePanView(heldRoundtrip, beforeRoundtrip);
-checks.isoPanRoundtripSceneRestored = afterRoundtrip.anchor === beforeRoundtrip.anchor
-  && samePanView(afterRoundtrip, beforeRoundtrip);
+checks.isoPanRoundtripExercisesANewPose = panSamples[1].free && !samePose(beforeRoundtrip, panSamples[1]);
+checks.isoPanRoundtripSceneRestored = samePose(afterRoundtrip, beforeRoundtrip) && afterRoundtrip.fullCanvas;
 checks.isoPanRoundtripOverlaysRestored = settledErrors.some(({ id }) => id.startsWith('device:'))
   && settledErrors.some(({ id }) => id.startsWith('room-label:'))
   && settledErrors.every(({ distance }) => distance !== null && distance <= .5);
-
 
 await page.evaluate(async () => {
   const card = document.querySelector('houseplan-card');

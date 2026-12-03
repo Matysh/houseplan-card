@@ -160,12 +160,27 @@ const out = await page.evaluate(async () => {
   await card.updateComplete;
   for (let i=0;i<120&&!window.__hpRenderedIsoReady(card);i++) await frame();
   const projectedFrameReady=window.__hpRenderedIsoReady(card);
-  const isoExpected = card._cameraTargetAt(
-    stage().clientWidth / 2, stage().clientHeight / 2, card._zoom * 1.4,
-  ).target;
+  const host = card._plan3dHost;
+  const isoPreset = camera();
+  const isoStart = host.viewport.painted.camera.clone();
+  const centreRay = isoStart.position.clone().set(0, 0, .5).unproject(isoStart)
+    .sub(isoStart.position).normalize();
   card._stepZoom(1);
+  const isoImmediate = host.viewport.painted.camera.position.clone();
+  const activeSvgTween = card._cameraTransition.active;
   await settle();
+  await wait(240);
+  await frame();
+  const isoEnd = host.viewport.painted.camera;
   const isoFinal = camera();
+  const displacement = isoEnd.position.clone().sub(isoStart.position);
+  const isoMotion = { distance: displacement.length(), towardsCentre: displacement.clone().normalize().dot(centreRay),
+    orientationDelta: 1 - Math.abs(isoEnd.quaternion.dot(isoStart.quaternion)),
+    terminalDrift: isoEnd.position.distanceTo(isoImmediate), activeSvgTween };
+  const zoomSavedThePreset = close(isoFinal.zoom, isoPreset.zoom) && sameView(isoFinal.view, isoPreset.view);
+  const isoMovedInFreeCamera = host.freeCamera && isoMotion.distance > 1
+    && isoMotion.towardsCentre > .9999 && isoMotion.orientationDelta < 1e-6
+    && isoMotion.terminalDrift < 1e-4 && !activeSvgTween;
   await window.__hpHarnessProjection(card, 'flat');
 
   // Hidden commits the user's target and no old RAF resumes later.
@@ -311,9 +326,8 @@ const out = await page.evaluate(async () => {
       && close(farFitFinal, 1),
     reducedMotionIsImmediate: !reducedBefore.active && close(reducedBefore.zoom, 1.4)
       && !reducedDuring.active && close(reducedDuring.zoom, 1.4),
-    projectionCancelsAndIsoSettlesExactly: projectionCancelled && projectedFrameReady
-      && close(isoFinal.zoom, isoExpected.zoom)
-      && sameView(isoFinal.view, isoExpected.viewBox),
+    projectionCancelsOldTweenBeforeThe3dDolly: projectionCancelled && projectedFrameReady
+      && isoMovedInFreeCamera && zoomSavedThePreset,
     hiddenCommitsTargetOnce: !hiddenCommitted.active && close(hiddenCommitted.zoom, 1.4)
       && close(hiddenAfterDeadline, hiddenCommitted.zoom),
     exactLimitsAndFitAreNoops: !fitNoop.active && fitNoop.saves === 0
@@ -331,7 +345,7 @@ const out = await page.evaluate(async () => {
       && close(structuralStored, structuralStoredBefore, 1e-9),
     // #396 AC3: the anchor under the pointer survives a fast wheel series.
     fastWheelKeepsTheAnchor: anchorDriftPx < 0.5,
-    diagnostics: { projectionCancelled, isoExpected, isoFinal, glowBefore, glowAfter,
+    diagnostics: { projectionCancelled, isoMotion, isoFinal, glowBefore, glowAfter,
       interruptedShown, interruptedStored, interruptedFroze, structuralSaves,
       structuralStored, structuralStoredBefore, anchorDriftPx },
   };

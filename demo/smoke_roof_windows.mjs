@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { launch, reportPageErrors } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
+import { clickHeaderAction } from './helpers/header-actions.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 
 const fixture = currentGraphFixture({ settings: { volumetric_view: false }, markers: [], spaces: [{
@@ -135,14 +136,20 @@ try {
   const originalYaw = await page.evaluate(() => window.__card._rotation);
   const targetYaw = (originalYaw + 180) % 360;
   const turnTo = async target => {
-    for (let step = 0; step < 8; step++) {
-      const yaw = await page.evaluate(() => window.__card._rotation);
-      if (yaw === target) return;
-      await card.locator('[data-hp="rotate-right"]:visible').click();
-      await page.waitForFunction(yaw => window.__card._rotation !== yaw, yaw);
+    const pose = () => page.evaluate(() => ({
+      yaw: window.__card._rotation, free: window.__card._plan3dHost.freeCamera,
+    }));
+    for (let step = 0; step < 9; step++) {
+      const before = await pose();
+      if (before.yaw === target && !before.free) return;
+      await clickHeaderAction(card, 'rotate-right');
+      await page.waitForFunction(({ free, yaw }) => {
+        const card = window.__card;
+        return !card._plan3dHost.freeCamera && (free || card._rotation !== yaw);
+      }, before);
       await settled();
     }
-    assert.fail('Rotation did not reach the target angle');
+    assert.fail('Rotation did not reach the target preset');
   };
   await turnTo(targetYaw);
   const reversed = await page.evaluate(() => {
