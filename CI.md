@@ -1,8 +1,8 @@
 # CI: проверенный продукт в main
 
-**Passing:** продукт в main соответствует подтверждённому выпуску.
+**Не подтверждено.** Продукт или входы его сборки в main отличаются от подтверждённого выпуска.
 
-Main: [`ab37c48dfb673b6103560388f5984231cd91b107`](https://github.com/Matysh/houseplan-card/commit/ab37c48dfb673b6103560388f5984231cd91b107).
+Main: [`70950b0ec2c40bd040c23298752584bc8fd2cbcd`](https://github.com/Matysh/houseplan-card/commit/70950b0ec2c40bd040c23298752584bc8fd2cbcd).
 Статус использует уже завершённые проверки выпуска. Новых тестов, сборок или гейтов этот отчёт не запускает.
 
 Проверенный коммит: [`49cef71352d216ef6121e045d877967e414442fb`](https://github.com/Matysh/houseplan-card/commit/49cef71352d216ef6121e045d877967e414442fb).
