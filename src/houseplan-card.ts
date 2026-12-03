@@ -9018,9 +9018,9 @@ export class HouseplanCard extends LitElement {
       this._clearRoomFocus();
       return false;
     }
-    if(this._effectiveProjection()==='iso' && this._plan3dHost) {
-      // The physical camera fits world coordinates, not the projected
-      // envelope of the fixed preset. Seed from the live pose even on first tap.
+    if (this._effectiveProjection() === 'iso' && this._plan3dHost?.freeCamera) {
+      // Free room focus fits world coordinates from the current live pose.
+      // The fixed preset keeps its existing projected crop and saved zoom.
       const worldBounds=this._roomFitBounds(room,space,0,'flat');
       if(worldBounds) {
         this._cancelCameraTransition(false);

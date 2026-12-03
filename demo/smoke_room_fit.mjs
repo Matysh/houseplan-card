@@ -299,7 +299,8 @@ const out = await page.evaluate(async () => {
   await waitRoomDecision();
   await waitCamera();
   const isoMargins = margins();
-  result.isoUsesProjectedBounds = c._effectiveProjection() === 'iso' && c._roomFocus?.roomId === 'room-a'
+  result.isoUsesProjectedBounds = c._effectiveProjection() === 'iso' && !host.freeCamera
+    && c._roomFocus?.roomId === 'room-a'
     && Object.values(isoMargins).every((value) => value >= 0.099)
     && (c._zoom === 8 || Math.min(...Object.values(isoMargins)) <= 0.102);
 
