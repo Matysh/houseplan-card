@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33235,
+  "revision": 33236,
   "nextTicket": 858,
   "nextFence": 858,
   "tasks": {
@@ -6791,157 +6791,25 @@
     },
     "1665": {
       "issue": 1665,
+      "branch": "codex/1665-zigbee-3d",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1665-zigbee-3d",
-      "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 857,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796343111093,
-      "reviewEntry": 2,
-      "patchId": "4b9b0f6dba6d0ca7ece5cdc12c806c8c4ed1e2bd",
-      "changedFiles": [
-        "demo/smoke_zigbee_3d_rotation.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.0.1/1665.json",
-        "src/houseplan-card.ts",
-        "src/hp-zigbee-topology-overlay.ts",
-        "src/plan-3d-host.ts",
-        "src/zigbee-topology-overlay-bridge.ts"
-      ],
-      "s6": {
-        "id": "20261204T001212352-c4b8fe29",
-        "name": "Тесты для задачи #1665 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261204T001212352-c4b8fe29/report.json",
-        "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "status": "passed",
-        "finishedAt": "2026-12-04T00:14:45.411Z",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1796342869607,
-        "entry": 1,
-        "requestId": "review:1665:1:15aee64a2abc7fca133f1fb02f3d05e2fa7133ab:39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
+      "mergedSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
+      "mergedAt": 1796343668711,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1665:2:4b9b0f6dba6d0ca7ece5cdc12c806c8c4ed1e2bd:39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
-      "reviewMaterial": {
-        "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "expectedBase": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
-        "patchId": "4b9b0f6dba6d0ca7ece5cdc12c806c8c4ed1e2bd"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "review": {
-        "version": 1,
-        "issue": 1665,
-        "requestId": "review:1665:2:4b9b0f6dba6d0ca7ece5cdc12c806c8c4ed1e2bd:39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
-        "kind": "code",
-        "base": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
-        "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "patchId": "4b9b0f6dba6d0ca7ece5cdc12c806c8c4ed1e2bd",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1665,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1665",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Раньше SVG-связи читали `left/top` DOM-маркеров фиксированного ракурса, в то время как WebGL рисовал уже свободную камеру. Теперь источник координат — действительно скопированный интерактивный кадр: верхняя грань значка или середина 3D-ленты на её высоте; плоский SVG-путь не менялся. Признак движения включает инерцию и переходы; обе SVG-копии линий затухают вместе. После финального кадра заново проверяется действующая точка наведения, а появление ждёт свежих координат, масок и размещения. При повторном повороте переход opacity разворачивается.\n\nКлючевые места: первый кадр при возврате к фиксированной камере; порядок pointerout и начала drag; удержание до завершения инерции; отсутствие возвращения связи, если указатель ушёл с устройства; отсутствие изменений в настройках и HA-транспорте. Адресный браузерный свидетель использует реальные мышь и WebGL и независимо вычисляет позиции по фактически показанному кадру; эталоны не обновляются.\n\nРаунд 1, блокер «пауза с зажатой кнопкой»: ручная орбита завершается явным отпусканием или отменой, а не таймером качества кадра. Таймер восстанавливает детализацию, не выдавая settled. При переходе в pinch ручная орбита завершается; инерция по-прежнему удерживает связи. Overlay после остановки больше не снимает подавление при пустом hover: свежий SVG сначала получает маски и нулевую opacity, затем начинается fade-in. Уход на другой интерактивный элемент не возвращает устаревшую цель наведения.\n\nСвидетель в Chromium: орбита с паузой 320 мс при зажатой кнопке, отпускание над тем же значком без нового движения мыши, проверка обеих свежих координат, масок и opacity 0 в кадре появления. На сборке первого раунда этот же сценарий воспроизвёл преждевременное появление старых точек; на обновлённой сборке весь адресный сценарий прошёл. Вне скоупа: внешний вид подсветок/подписей и отдельная обработка восстановления прежнего кадра после сбоя GPU."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокер первого раунда устранён в самом механизме, а не дополнительной проверкой поверх него. Раньше ручная орбита считалась законченной по таймеру качества кадра (160 мс). Теперь у хоста есть явный флаг `orbiting`. Он снимается только в `releaseOrbit`, `stopCameraMotion` (pointercancel, lostpointercapture, прерывание жеста, переход в pinch) и `resetFree`. Таймер `settle` только возвращает полное качество кадра и не выдаёт `settled`. Поэтому пауза с зажатой кнопкой больше не проявляет старые линии. Overlay перестал снимать `data-hp-routes-suspended` при пустом наведении. Атрибут снимается только в rAF раскладки, когда свежий SVG уже получил маски и вычисленную opacity 0. Это закрыло и гипотезу первого раунда о появлении без перехода после орбиты. Остальное поведение по-прежнему согласовано с ТЗ: координаты берутся из показанного кадра, обе SVG-копии затухают вместе, удержание длится через инерцию и переходы между ракурсами, новый поворот во время появления разворачивает затухание. Новых существенных дефектов по коду не нашёл. Остались мелкие замечания, они ниже в улучшениях.",
-          "understanding": "Проблема: в 3D SVG-связи Zigbee брали концы из `left/top` DOM-маркеров фиксированного ракурса, а WebGL уже показывал свободную или анимируемую камеру. После поворота линии указывали в пустоту.\n\nРешение (база не менялась с раунда 1):\n1) `Plan3dHost.screenRouteAnchor` проецирует камерой `viewport.interactiveFrame()` (кадр, который реально скопирован на экран) верх значка или середину LED-ленты на её высоте. Маски ядер берутся из той же камеры.\n2) Хост ведёт `routesMoving`. `holdRoutes()` срабатывает при ручной орбите, инерции, `returnToPreset` и анимированном `animateFreeTo`. `routesPainted` в onPaint выдаёт `settled`, если нет `orbiting/coasting/returning/returnPending`, а при изменении матриц без удержания выдаёт `paint`.\n3) Overlay по `moving` ставит атрибут подавления (opacity 0, 120 мс). Пока камера движется, он держит старое содержимое через `noChange`. После `settled` он перерисовывает линии по новым якорям, а атрибут снимает только в rAF после clip и масок, когда opacity слоёв уже 0.\n4) Карточка во время движения откладывает наведение. После `settled` или `_finishViewportGesture` она через WebGL-pick заново определяет устройство под указателем, а если устройства нет, снимает наведение.\n\nИзменения раунда 2: флаг `orbiting` в хосте (выставляется в `navigate('orbit')`, снимается в `releaseOrbit`/`stopCameraMotion`/`resetFree`, блокирует `routesPainted`); `releaseOrbit` без скорости делает `draw(true)`, чтобы пришёл `settled`; в `_rebaseSpatialPinch` добавлен `stopCameraMotion` для левой кнопки; overlay больше не снимает атрибут в `updated`, это делает только `_scheduleLayout` после проверки computed opacity; `_stagePointerMove` в 3D сбрасывает `_gestureHover`, если указатель ушёл на интерактивный элемент; в smoke добавлен сценарий паузы 320 мс с зажатой кнопкой и отпускания без нового hover.\n\nРазобранные пути: все места, где заканчивается орбита (`_stagePointerUp` с условиями вызова `releaseOrbit`, `_stagePointerCancel`, `lostpointercapture` в `_guardTouchGesture`, `_interruptViewGesture`, мышиный и сенсорный pinch через `_rebaseSpatialPinch`, `resetFree`); единственный источник `navigate('orbit')` (src/houseplan-card.ts:10021); `draw(true)` → `viewport.present` → `paint` (каждый вызов создаёт новый frame, поэтому onPaint гарантирован, если canvas видим и не заблокирован); порядок `_pointerEnd` и `_stagePointerUp` на stage; инерция, отпускание без скорости, пауза; возврат наведения через `_finishViewportGesture` и через обработчик `settled`; pan и dolly во время инерции; повторное появление при уже затухающем слое.",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 1: пауза с зажатой кнопкой",
-              "assessment": "Устранён правильно, на уровне хоста. `orbiting` удерживает `routesPainted` от `settled` всё время, пока кнопка зажата, независимо от таймера. Тем самым убран и ложный `settled` для карточки, о котором писали в раунде 1. Я проверил, что флаг не может зависнуть при обычных путях завершения. Pointerup вызывает `releaseOrbit` при тех же условиях, при которых орбита могла начаться: `_mode==='view'`, `_panLock==='pan'`, `_freeDrag.button===0`. Pointercancel и lostpointercapture вызывают `stopCameraMotion()`. Второй палец или второй указатель ведут в `_rebaseSpatialPinch` → `stopCameraMotion()`, причём для сенсора этот путь идёт из `_guardTouchGesture`, а не из `_stagePointerDown`, где touch исключён. Модальные прерывания идут через `_interruptViewGesture`. Если бы флаг всё-таки завис, связи остались бы скрытыми, а наведение отложенным до следующей орбиты. Поэтому полнота этих путей — главная граница надёжности решения, и она соблюдена.",
-              "evidence": "src/plan-3d-host.ts:90-109, 122-131, 163-186; src/houseplan-card.ts:10133-10135, 11155-11157, 10455-10457, 8229-8232, 9685-9692, 9872, 10504-10524. В demo/smoke_zigbee_3d_rotation.mjs:155-176 есть пауза 320 мс без `up` и проверка `moving && suspended && alpha==0`. По S6 этот сценарий прошёл на `69dc316b`."
-            },
-            {
-              "topic": "Гарантия `settled` после отпускания без скорости",
-              "assessment": "`releaseOrbit` теперь сам вызывает `draw(true)`, если орбита была. `draw` каждый раз создаёт новый объект `frame`, а `viewport.present(..., true)` → `paint()` пропускает кадр только при `frame === painted`, невидимом canvas или блокировке. Поэтому `settled` приходит сразу после последнего кадра, снятого во время паузы. Если вывод заблокирован, `settled` придёт с ближайшим кадром после восстановления. Возврат наведения работает при любом порядке событий. Если `settled` пришёл синхронно, пока `_panLock` ещё 'pan', обработчик выйдет рано, но наведение затем вернёт `_finishViewportGesture` → `_resumeCameraHover`. Если `settled` придёт позже, сработает обработчик `hp-3d-route-frame`.",
-              "evidence": "src/plan-3d-host.ts:389-451 (`this.frame = {...}` на каждый вызов), src/plan-3d-viewport.ts:487-543; src/houseplan-card.ts:9737-9745, 10133-10145, 15094-15098."
-            },
-            {
-              "topic": "Появление только после свежих координат и масок",
-              "assessment": "Теперь переход у всех остановок один и надёжнее прежнего. Атрибут подавления снимается только в rAF `_scheduleLayout` после `_clipRouteCopies` и `_maskNativeCores`, когда computed opacity обоих слоёв равна '0'. Новый `<svg>`, вставленный под уже стоящим атрибутом, сразу получает opacity 0 без перехода от 1, поэтому первый видимый кадр уже с масками. Если затухание ещё идёт (`settled` пришёл быстрее 120 мс), раскладка ждёт следующих кадров. Видимые в этот момент линии уже перерисованы по новому кадру, так что старые точки не проявятся. Это закрывает и гипотезу раунда 1 о мгновенном появлении после орбиты.",
-              "evidence": "src/hp-zigbee-topology-overlay.ts:206-251 (проверка `getComputedStyle(layer).opacity`), 434-441, 677-683 (`holdInk`); в smoke: проверка `masked && alpha==0` в кадре снятия атрибута (demo/smoke_zigbee_3d_rotation.mjs:177-180)."
-            },
-            {
-              "topic": "Возврат наведения и устаревшая цель",
-              "assessment": "Остаток из раунда 1 (`??=` подбирал старый `_gestureHover` после ухода на интерактивный элемент) закрыт. В 3D, если последнее движение мыши было не над сценой и не в рамках захваченного жеста, `_gestureHover` обнуляется вместе с `_nativeHoverPointer`. Пока камера движется, `_resumeCameraHover` выходит рано и не теряет отложенный указатель. После остановки устройство определяется WebGL-pick по показанному кадру. Если устройства нет, наведение снимается, и связь не возвращается.",
-              "evidence": "src/houseplan-card.ts:3981-4000, 9894-9897, 10047-10050, 15094-15098."
-            },
-            {
-              "topic": "Сложность и сопровождение",
-              "assessment": "Решение распределено по трём модулям: хост, overlay и карточка. Связь между ними узкая: атрибут на `.stage` и событие `hp-3d-route-frame` с тремя значениями. Комментарии в коде объясняют неочевидные причины: почему таймер не завершает орбиту, зачем `holdInk` в промежутке между pointerout и началом drag, почему ждём computed opacity 0. Это оправданная сложность. Есть хрупкое место. Корректность `orbiting` зависит от того, что каждый будущий путь завершения жеста вызовет `releaseOrbit` или `stopCameraMotion`. Сейчас все пути покрыты, но новый терминальный обработчик легко забыть.",
-              "evidence": "src/plan-3d-host.ts:73-109; src/hp-zigbee-topology-overlay.ts:237-248, 677-682."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "После поворота, закончившегося не над устройством, `data-hp-routes-suspended` остаётся на overlay до следующего наведения, потому что `_scheduleLayout` молчит при пустом `_hovered`. В итоге первое обычное наведение после такого поворота появляется плавно, а последующие — сразу. Это безвредно и соответствует ТЗ, но поведение неоднородно. Если оно нежелательно, можно снимать атрибут в `updated` при `!_hovered && !_cameraMoving` и отсутствии `svg[data-hp-route-layer]` в DOM. Это безопасно: удерживать нечего, а новый SVG и так пройдёт через rAF-раскладку.",
-            "`_orbitPress` снимается только по pointerup/pointercancel того же pointerId на stage или по pointerleave. Если нажатие на наведённом устройстве завершится вне stage без захвата и без pointerleave (например, отпускание ушло в модальное окно), то после ухода наведения `holdInk` удержит последние линии через `noChange` до следующего отпускания мыши. Камера при этом не двигалась, так что точки верные, но линия может задержаться. Дешёвая страховка: сбрасывать `_orbitPress` в `_clear()`, если `!_cameraMoving` и drag не начинался, либо при `moving`/`settled` без активной кнопки. Это не блокер: сценарий редкий, и я его не подтверждал.",
-            "Чтобы будущие обработчики окончания жеста не оставили `orbiting` зависшим, стоит добавить короткий комментарий у `orbiting` в хосте с перечнем путей, которые обязаны его снимать: `releaseOrbit`, `stopCameraMotion`, `resetFree`. Альтернатива — снимать его в `_finishViewportGesture` при `_pointers.size===0` как страховку."
-          ],
-          "boundaries": "Ревью выполнено только чтением зафиксированного (pinned) материала. Прочитаны diff base→head; src/plan-3d-host.ts (жизненный цикл орбиты, инерции, возврата к ракурсу, `draw`, `routesPainted`, якоря); src/plan-3d-viewport.ts (`present`, `paint`, `interactiveFrame`); в src/hp-zigbee-topology-overlay.ts — `updated`, `_scheduleLayout`, обработчики указателя, `_cameraFrame`, `render`; в src/houseplan-card.ts — `_cameraGestureActive`, `_resumeCameraHover`, `_stagePointerDown/Move/Up/Cancel/Leave`, `_guardTouchGesture`, `_interruptViewGesture`, `_rebaseSpatialPinch`, `_moveSpatialPinch`, `_finishViewportGesture`, обработчик `hp-3d-route-frame`; новый smoke. Сборку, тесты и браузер я не запускал. Использован результат S6 «Тесты для задачи #1665 (перед ревью)»: passed на `69dc316b`. По словам исполнителя, в Chromium адресный сценарий с паузой 320 мс воспроизводил дефект на сборке раунда 1 и проходит на текущей. Этот вывод я принимаю как результат проверки, но не перепроверял. Падение `smoke_zigbee_led_topology`, по комментарию исполнителя, воспроизводится на базе `39df4d14`. Я его не проверял и к задаче не отношу. Визуальное совпадение формулы якоря со значком независимо не подтверждено: smoke повторяет ту же формулу, ограничение из раунда 1 остаётся. Восстановление после сбоя GPU и внешний вид подсветок и подписей во время движения исполнитель явно вывел из объёма задачи, я их не оценивал как требования."
-        },
-        "usage": {
-          "input_tokens": 50,
-          "cache_creation_input_tokens": 122039,
-          "cache_read_input_tokens": 2023433,
-          "output_tokens": 22717,
-          "output_tokens_details": {
-            "thinking_tokens": 13580
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 122039,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 899,
-              "cache_read_input_tokens": 108626,
-              "cache_creation_input_tokens": 17617,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 17617
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокер первого раунда устранён в самом механизме, а не дополнительной проверкой поверх него. Раньше ручная орбита считалась законченной по таймеру качества кадра (160 мс). Теперь у хоста есть явный флаг `orbiting`. Он снимается только в `releaseOrbit`, `stopCameraMotion` (pointercancel, lostpointercapture, прерывание жеста, переход в pinch) и `resetFree`. Таймер `settle` только возвращает полное качество кадра и не выдаёт `settled`. Поэтому пауза с зажатой кнопкой больше не проявляет старые линии. Overlay перестал снимать `data-hp-routes-suspended` при пустом наведении. Атрибут снимается только в rAF раскладки, когда свежий SVG уже получил маски и вычисленную opacity 0. Это закрыло и гипотезу первого раунда о появлении без перехода после орбиты. Остальное поведение по-прежнему согласовано с ТЗ: координаты берутся из показанного кадра, обе SVG-копии затухают вместе, удержание длится через инерцию и переходы между ракурсами, новый поворот во время появления разворачивает затухание. Новых существенных дефектов по коду не нашёл. Остались мелкие замечания, они ниже в улучшениях.\n\n## Понимание решения\n\nПроблема: в 3D SVG-связи Zigbee брали концы из `left/top` DOM-маркеров фиксированного ракурса, а WebGL уже показывал свободную или анимируемую камеру. После поворота линии указывали в пустоту.\n\nРешение (база не менялась с раунда 1):\n1) `Plan3dHost.screenRouteAnchor` проецирует камерой `viewport.interactiveFrame()` (кадр, который реально скопирован на экран) верх значка или середину LED-ленты на её высоте. Маски ядер берутся из той же камеры.\n2) Хост ведёт `routesMoving`. `holdRoutes()` срабатывает при ручной орбите, инерции, `returnToPreset` и анимированном `animateFreeTo`. `routesPainted` в onPaint выдаёт `settled`, если нет `orbiting/coasting/returning/returnPending`, а при изменении матриц без удержания выдаёт `paint`.\n3) Overlay по `moving` ставит атрибут подавления (opacity 0, 120 мс). Пока камера движется, он держит старое содержимое через `noChange`. После `settled` он перерисовывает линии по новым якорям, а атрибут снимает только в rAF после clip и масок, когда opacity слоёв уже 0.\n4) Карточка во время движения откладывает наведение. После `settled` или `_finishViewportGesture` она через WebGL-pick заново определяет устройство под указателем, а если устройства нет, снимает наведение.\n\nИзменения раунда 2: флаг `orbiting` в хосте (выставляется в `navigate('orbit')`, снимается в `releaseOrbit`/`stopCameraMotion`/`resetFree`, блокирует `routesPainted`); `releaseOrbit` без скорости делает `draw(true)`, чтобы пришёл `settled`; в `_rebaseSpatialPinch` добавлен `stopCameraMotion` для левой кнопки; overlay больше не снимает атрибут в `updated`, это делает только `_scheduleLayout` после проверки computed opacity; `_stagePointerMove` в 3D сбрасывает `_gestureHover`, если указатель ушёл на интерактивный элемент; в smoke добавлен сценарий паузы 320 мс с зажатой кнопкой и отпускания без нового hover.\n\nРазобранные пути: все места, где заканчивается орбита (`_stagePointerUp` с условиями вызова `releaseOrbit`, `_stagePointerCancel`, `lostpointercapture` в `_guardTouchGesture`, `_interruptViewGesture`, мышиный и сенсорный pinch через `_rebaseSpatialPinch`, `resetFree`); единственный источник `navigate('orbit')` (src/houseplan-card.ts:10021); `draw(true)` → `viewport.present` → `paint` (каждый вызов создаёт новый frame, поэтому onPaint гарантирован, если canvas видим и не заблокирован); порядок `_pointerEnd` и `_stagePointerUp` на stage; инерция, отпускание без скорости, пауза; возврат наведения через `_finishViewportGesture` и через обработчик `settled`; pan и dolly во время инерции; повторное появление при уже затухающем слое.\n\n## Разбор решения\n\n### Блокер раунда 1: пауза с зажатой кнопкой\n\nУстранён правильно, на уровне хоста. `orbiting` удерживает `routesPainted` от `settled` всё время, пока кнопка зажата, независимо от таймера. Тем самым убран и ложный `settled` для карточки, о котором писали в раунде 1. Я проверил, что флаг не может зависнуть при обычных путях завершения. Pointerup вызывает `releaseOrbit` при тех же условиях, при которых орбита могла начаться: `_mode==='view'`, `_panLock==='pan'`, `_freeDrag.button===0`. Pointercancel и lostpointercapture вызывают `stopCameraMotion()`. Второй палец или второй указатель ведут в `_rebaseSpatialPinch` → `stopCameraMotion()`, причём для сенсора этот путь идёт из `_guardTouchGesture`, а не из `_stagePointerDown`, где touch исключён. Модальные прерывания идут через `_interruptViewGesture`. Если бы флаг всё-таки завис, связи остались бы скрытыми, а наведение отложенным до следующей орбиты. Поэтому полнота этих путей — главная граница надёжности решения, и она соблюдена.\n\nОснование: src/plan-3d-host.ts:90-109, 122-131, 163-186; src/houseplan-card.ts:10133-10135, 11155-11157, 10455-10457, 8229-8232, 9685-9692, 9872, 10504-10524. В demo/smoke_zigbee_3d_rotation.mjs:155-176 есть пауза 320 мс без `up` и проверка `moving && suspended && alpha==0`. По S6 этот сценарий прошёл на `69dc316b`.\n\n### Гарантия `settled` после отпускания без скорости\n\n`releaseOrbit` теперь сам вызывает `draw(true)`, если орбита была. `draw` каждый раз создаёт новый объект `frame`, а `viewport.present(..., true)` → `paint()` пропускает кадр только при `frame === painted`, невидимом canvas или блокировке. Поэтому `settled` приходит сразу после последнего кадра, снятого во время паузы. Если вывод заблокирован, `settled` придёт с ближайшим кадром после восстановления. Возврат наведения работает при любом порядке событий. Если `settled` пришёл синхронно, пока `_panLock` ещё 'pan', обработчик выйдет рано, но наведение затем вернёт `_finishViewportGesture` → `_resumeCameraHover`. Если `settled` придёт позже, сработает обработчик `hp-3d-route-frame`.\n\nОснование: src/plan-3d-host.ts:389-451 (`this.frame = {...}` на каждый вызов), src/plan-3d-viewport.ts:487-543; src/houseplan-card.ts:9737-9745, 10133-10145, 15094-15098.\n\n### Появление только после свежих координат и масок\n\nТеперь переход у всех остановок один и надёжнее прежнего. Атрибут подавления снимается только в rAF `_scheduleLayout` после `_clipRouteCopies` и `_maskNativeCores`, когда computed opacity обоих слоёв равна '0'. Новый `<svg>`, вставленный под уже стоящим атрибутом, сразу получает opacity 0 без перехода от 1, поэтому первый видимый кадр уже с масками. Если затухание ещё идёт (`settled` пришёл быстрее 120 мс), раскладка ждёт следующих кадров. Видимые в этот момент линии уже перерисованы по новому кадру, так что старые точки не проявятся. Это закрывает и гипотезу раунда 1 о мгновенном появлении после орбиты.\n\nОснование: src/hp-zigbee-topology-overlay.ts:206-251 (проверка `getComputedStyle(layer).opacity`), 434-441, 677-683 (`holdInk`); в smoke: проверка `masked && alpha==0` в кадре снятия атрибута (demo/smoke_zigbee_3d_rotation.mjs:177-180).\n\n### Возврат наведения и устаревшая цель\n\nОстаток из раунда 1 (`??=` подбирал старый `_gestureHover` после ухода на интерактивный элемент) закрыт. В 3D, если последнее движение мыши было не над сценой и не в рамках захваченного жеста, `_gestureHover` обнуляется вместе с `_nativeHoverPointer`. Пока камера движется, `_resumeCameraHover` выходит рано и не теряет отложенный указатель. После остановки устройство определяется WebGL-pick по показанному кадру. Если устройства нет, наведение снимается, и связь не возвращается.\n\nОснование: src/houseplan-card.ts:3981-4000, 9894-9897, 10047-10050, 15094-15098.\n\n### Сложность и сопровождение\n\nРешение распределено по трём модулям: хост, overlay и карточка. Связь между ними узкая: атрибут на `.stage` и событие `hp-3d-route-frame` с тремя значениями. Комментарии в коде объясняют неочевидные причины: почему таймер не завершает орбиту, зачем `holdInk` в промежутке между pointerout и началом drag, почему ждём computed opacity 0. Это оправданная сложность. Есть хрупкое место. Корректность `orbiting` зависит от того, что каждый будущий путь завершения жеста вызовет `releaseOrbit` или `stopCameraMotion`. Сейчас все пути покрыты, но новый терминальный обработчик легко забыть.\n\nОснование: src/plan-3d-host.ts:73-109; src/hp-zigbee-topology-overlay.ts:237-248, 677-682.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- После поворота, закончившегося не над устройством, `data-hp-routes-suspended` остаётся на overlay до следующего наведения, потому что `_scheduleLayout` молчит при пустом `_hovered`. В итоге первое обычное наведение после такого поворота появляется плавно, а последующие — сразу. Это безвредно и соответствует ТЗ, но поведение неоднородно. Если оно нежелательно, можно снимать атрибут в `updated` при `!_hovered && !_cameraMoving` и отсутствии `svg[data-hp-route-layer]` в DOM. Это безопасно: удерживать нечего, а новый SVG и так пройдёт через rAF-раскладку.\n- `_orbitPress` снимается только по pointerup/pointercancel того же pointerId на stage или по pointerleave. Если нажатие на наведённом устройстве завершится вне stage без захвата и без pointerleave (например, отпускание ушло в модальное окно), то после ухода наведения `holdInk` удержит последние линии через `noChange` до следующего отпускания мыши. Камера при этом не двигалась, так что точки верные, но линия может задержаться. Дешёвая страховка: сбрасывать `_orbitPress` в `_clear()`, если `!_cameraMoving` и drag не начинался, либо при `moving`/`settled` без активной кнопки. Это не блокер: сценарий редкий, и я его не подтверждал.\n- Чтобы будущие обработчики окончания жеста не оставили `orbiting` зависшим, стоит добавить короткий комментарий у `orbiting` в хосте с перечнем путей, которые обязаны его снимать: `releaseOrbit`, `stopCameraMotion`, `resetFree`. Альтернатива — снимать его в `_finishViewportGesture` при `_pointers.size===0` как страховку.\n\n## Границы анализа\n\nРевью выполнено только чтением зафиксированного (pinned) материала. Прочитаны diff base→head; src/plan-3d-host.ts (жизненный цикл орбиты, инерции, возврата к ракурсу, `draw`, `routesPainted`, якоря); src/plan-3d-viewport.ts (`present`, `paint`, `interactiveFrame`); в src/hp-zigbee-topology-overlay.ts — `updated`, `_scheduleLayout`, обработчики указателя, `_cameraFrame`, `render`; в src/houseplan-card.ts — `_cameraGestureActive`, `_resumeCameraHover`, `_stagePointerDown/Move/Up/Cancel/Leave`, `_guardTouchGesture`, `_interruptViewGesture`, `_rebaseSpatialPinch`, `_moveSpatialPinch`, `_finishViewportGesture`, обработчик `hp-3d-route-frame`; новый smoke. Сборку, тесты и браузер я не запускал. Использован результат S6 «Тесты для задачи #1665 (перед ревью)»: passed на `69dc316b`. По словам исполнителя, в Chromium адресный сценарий с паузой 320 мс воспроизводил дефект на сборке раунда 1 и проходит на текущей. Этот вывод я принимаю как результат проверки, но не перепроверял. Падение `smoke_zigbee_led_topology`, по комментарию исполнителя, воспроизводится на базе `39df4d14`. Я его не проверял и к задаче не отношу. Визуальное совпадение формулы якоря со значком независимо не подтверждено: smoke повторяет ту же формулу, ограничение из раунда 1 остаётся. Восстановление после сбоя GPU и внешний вид подсветок и подписей во время движения исполнитель явно вывел из объёма задачи, я их не оценивал как требования.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff → 69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1665, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nРаньше SVG-связи читали `left/top` DOM-маркеров фиксированного ракурса, в то время как WebGL рисовал уже свободную камеру. Теперь источник координат — действительно скопированный интерактивный кадр: верхняя грань значка или середина 3D-ленты на её высоте; плоский SVG-путь не менялся. Признак движения включает инерцию и переходы; обе SVG-копии линий затухают вместе. После финального кадра заново проверяется действующая точка наведения, а появление ждёт свежих координат, масок и размещения. При повторном повороте переход opacity разворачивается.\n\nКлючевые места: первый кадр при возврате к фиксированной камере; порядок pointerout и начала drag; удержание до завершения инерции; отсутствие возвращения связи, если указатель ушёл с устройства; отсутствие изменений в настройках и HA-транспорте. Адресный браузерный свидетель использует реальные мышь и WebGL и независимо вычисляет позиции по фактически показанному кадру; эталоны не обновляются.\n\nРаунд 1, блокер «пауза с зажатой кнопкой»: ручная орбита завершается явным отпусканием или отменой, а не таймером качества кадра. Таймер восстанавливает детализацию, не выдавая settled. При переходе в pinch ручная орбита завершается; инерция по-прежнему удерживает связи. Overlay после остановки больше не снимает подавление при пустом hover: свежий SVG сначала получает маски и нулевую opacity, затем начинается fade-in. Уход на другой интерактивный элемент не возвращает устаревшую цель наведения.\n\nСвидетель в Chromium: орбита с паузой 320 мс при зажатой кнопке, отпускание над тем же значком без нового движения мыши, проверка обеих свежих координат, масок и opacity 0 в кадре появления. На сборке первого раунда этот же сценарий воспроизвёл преждевременное появление старых точек; на обновлённой сборке весь адресный сценарий прошёл. Вне скоупа: внешний вид подсветок/подписей и отдельная обработка восстановления прежнего кадра после сбоя GPU.\n```\n\n</details>\n",
-        "createdAt": "2026-12-04T00:20:35.644Z",
-        "artifactId": 15789096687,
-        "runId": 47234671166,
-        "runAttempt": 1,
-        "completedAt": "2026-12-04T00:20:39Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47234671166",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7765,120 +7633,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1665,
-    "worker": "finish",
-    "token": "857:finish:98089b25-0759-443c-a736-5b04a4e729b0:finish:1:admit",
-    "fence": 857,
-    "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-    "expectedBase": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796343115472,
-    "expiresAt": 1796347265838,
-    "patchId": "4b9b0f6dba6d0ca7ece5cdc12c806c8c4ed1e2bd",
-    "reviewRequest": "review:1665:2:4b9b0f6dba6d0ca7ece5cdc12c806c8c4ed1e2bd:39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff"
-  },
+  "active": null,
   "events": {
-    "finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:2:synchronized": {
-      "digest": "d25eacd7fc042afa6616897c719359a4f31a622811a859040ce56912e352a764",
-      "issue": 1665
-    },
-    "finish:9e2ecdec-11ec-4653-8c64-5430d5e92407": {
-      "digest": "3eb4df581c927f2eeb087ece99d8d5c6613dbc13e638ea7c339a0318d073ea35",
-      "issue": 1665
-    },
-    "finish:2ff77eda-d2f6-4da7-90ac-f4bbbdb70a80": {
-      "digest": "ba572fc387c8e4311993c909cc7c445920cd12d4ef2dcfbfff03f3bdcf4738b4",
-      "issue": 1665
-    },
-    "finish:e5190e8c-5431-4f6d-8ea7-b3e868d8c3a2": {
-      "digest": "a6b39860cd4958ada2c83d6580f001a26455c5ad75916a92083cc4a3a37dd6d1",
-      "issue": 1665
-    },
-    "finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:3:s6-label": {
-      "digest": "42049ebb62a533633a72b97246dafc7c4b0a56a3d7b7e2d04d5c150f6f3c55dd",
-      "issue": 1665
-    },
-    "github:47232332251:1:tick:0:review-requested": {
-      "digest": "57bb2d7621ef2113112483ff07b3e23c2ea8f2163895eede92ad9f5a25d0cee6",
-      "issue": 1665
-    },
-    "github:47232332251:1:completions:message:cbf8db4835cba41a298865d3e9b437dc4624a1822291142de1776050c90e43ed": {
-      "digest": "39cd098e69d70ea84d311e0d738a1a62d4fc22eeb002aeae7d86eb0924330f10",
-      "issue": 1665
-    },
-    "github:47232332251:1:completions:message:a9ba80b68a9f283544442ce1fce3a3af27cc5c21a4dc411394d34fa07cd22504": {
-      "digest": "230ec8bcbbe341952d350dd6ad65c2b5ed2770180c33b2417c957cf6bd9ae5e8",
-      "issue": 1665
-    },
-    "github:47232332251:1:completions:message:bc2e6ae050d007370e0821b8b2ee03c1d2da7ad7cecce71d73bc4c8f225c6e6e": {
-      "digest": "83ea16ffe298914f75bbf46ef38f8e86c5a320fcf8f2ff2f64167b745741bbca",
-      "issue": 1665
-    },
-    "github:47233513131:1:tick:0:review-presentation": {
-      "digest": "451457a5219928169e202294e9e6f563b7e2470c775aeed1aa05a728a7283da1",
-      "issue": 1665
-    },
-    "github:47233513131:1:tick:0:return": {
-      "digest": "b138d6fdfd35c4f58a55c890cde922a6c1089de85a2183e9fc68194ef0c8f8d7",
-      "issue": 1665
-    },
-    "github:47233513131:1:tick:0:return-label": {
-      "digest": "5866985879f76de29d94c296add39603dca27904721be7955666fa9509df6b20",
-      "issue": 1665
-    },
-    "github:47233513131:1:completions:report:3d0cd6986c46e0ef38119216126a2cd145674cf052c3e952dec290808b66d964": {
-      "digest": "9d3cea0d326c791d775a349d37f914250d777ec179c32c192c4423d625a70aec",
-      "issue": 1665
-    },
-    "github:47233513131:1:completions:metadata:221f3f11-fa63-4a72-8fd6-1685adabfb3f:task-notice:1665::": {
-      "digest": "f41bb0861df2830c9075f2e8799848dd5d9f0b26674e42b90d87250952e06660",
-      "issue": 1665
-    },
-    "finish:98089b25-0759-443c-a736-5b04a4e729b0:finish:2:synchronized": {
-      "digest": "9383528e9d249e39cb3cf5782507c18cd162fa72cf17a606f241cba7c8da57d0",
-      "issue": 1665
-    },
-    "finish:99f7e678-14f4-41da-b15a-cb8a947f8b8e": {
-      "digest": "db35c3d448bad1f8b5a417be1ea2a15637f4eca576704832d8acc3693d8e484d",
-      "issue": 1665
-    },
-    "finish:47bf3a28-84e7-408d-bc1a-2501aba6c996": {
-      "digest": "290dd4d134ccb1112fb199ef5ef1ba7bf5db54fa96ef8de96db7acf039c580fd",
-      "issue": 1665
-    },
-    "finish:98089b25-0759-443c-a736-5b04a4e729b0:finish:3:s6-label": {
-      "digest": "7e38264ff8f2bce12d77d4b82fa453da47ebe148dc9949082cfad4e16321ad81",
-      "issue": 1665
-    },
-    "finish:b4023ffe-894f-4325-8f33-af6ed936f0bf": {
-      "digest": "7c8ed2d222f7db82f5b01feab731fb4eae7d38fee916543081fe3b51d66691cd",
-      "issue": 1665
-    },
-    "github:47234614211:1:tick:0:review-requested": {
-      "digest": "68fc88e248fc6931c50bb3edc52e9d2d840246474ba78170de51493988d1f8f2",
-      "issue": 1665
-    },
-    "github:47234614211:1:completions:message:7957141c200c5e58c68efd7db098ee9c114c857b946e816d35b5411e6e677e41": {
-      "digest": "1bd71b489aecac0783dba19245182175ddb283dba5be4532598dcff95b6e89ab",
-      "issue": 1665
-    },
-    "github:47234614211:1:completions:message:7ff6186404e7451a4e22a27327714911cf7ca291d683ac9829425bd29df859f1": {
-      "digest": "ae4c8151307cdb0368eb93cede88913ebdfc36445d17cfab2108294ff179d549",
-      "issue": 1665
-    },
-    "github:47234614211:1:completions:message:03bf46b4d8708be39625b000a53bb0a5a4e651e5681e8ddd69a21d2d8dfac40f": {
-      "digest": "2aa3431bb310f6e3cb574e30ac6b25b0841132cd0708591c0f3cd2a18c9c8b50",
-      "issue": 1665
-    },
-    "github:47235456987:1:tick:0:review-presentation": {
-      "digest": "1431ac11a6b2e1019a846469951e1ad16a398bcc6a596200594e91093517cd07",
-      "issue": 1665
-    },
-    "github:47235456987:1:tick:0:review-complete": {
-      "digest": "8e5edcd6b1945a3182a474ec3fc11839b20831b22b05226d158a6e6b9a75672f",
-      "issue": 1665
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7905,142 +7661,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef": {
-      "digest": "3763b3051a69105574e3533e7056c62d97a2d33c29714cb5c382dc20daea2f50",
-      "issue": 1665,
-      "message": {
-        "kind": "queued",
-        "issue": 1665,
-        "at": 1796342177525,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
-        "delivered": true
-      }
-    },
-    "finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:1:admit": {
-      "digest": "7b08749735ea3b5b5c60c22224adc54baacbc22fc841aa454129bbdecf73b332",
-      "issue": 1665,
-      "message": {
-        "kind": "admitted",
-        "issue": 1665,
-        "at": 1796342181723,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:3:s6-complete": {
-      "digest": "39612b028916ee1f8d6e9064ecd4e9415a9e38a5180288000554a4ed61e1d995",
-      "issue": 1665,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1665,
-        "at": 1796342373533,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
-        "phase": "review",
-        "evidence": {
-          "id": "20261203T235639795-977497cd",
-          "name": "Тесты для задачи #1665 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T235639795-977497cd/report.json",
-          "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
-          "status": "passed",
-          "finishedAt": "2026-12-03T23:59:32.368Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Раньше SVG-связи читали `left/top` DOM-маркеров фиксированного ракурса, в то время как WebGL рисовал уже свободную камеру. Теперь источник координат — действительно скопированный интерактивный кадр: верхняя грань значка или середина 3D-ленты на её высоте; плоский SVG-путь не менялся. Признак движения включает инерцию и переходы; обе SVG-копии линий затухают вместе. После финального кадра заново проверяется действующая точка наведения, а появление ждёт свежих координат, масок и размещения. При повторном повороте переход opacity разворачивается.\n\nКлючевые места: первый кадр при возврате к фиксированной камере; порядок pointerout и начала drag; удержание до завершения инерции; отсутствие возвращения связи, если указатель ушёл с устройства; отсутствие изменений в настройках и HA-транспорте. Адресный браузерный свидетель использует реальные мышь и WebGL и независимо вычисляет позиции по фактически показанному кадру; эталоны не обновляются.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:98089b25-0759-443c-a736-5b04a4e729b0": {
-      "digest": "447743babedb1c87d2e3d5f27951929deaa20414bdebff1009a915d529cb3e71",
-      "issue": 1665,
-      "message": {
-        "kind": "queued",
-        "issue": 1665,
-        "at": 1796343111093,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "evidence": {
-          "id": "20261203T235639795-977497cd",
-          "name": "Тесты для задачи #1665 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T235639795-977497cd/report.json",
-          "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
-          "status": "passed",
-          "finishedAt": "2026-12-03T23:59:32.368Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:98089b25-0759-443c-a736-5b04a4e729b0:finish:1:admit": {
-      "digest": "c9ed04af491df7553591190bb0232e6e84b5e64adc663eccc3487fbde30fa439",
-      "issue": 1665,
-      "message": {
-        "kind": "admitted",
-        "issue": 1665,
-        "at": 1796343115472,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261203T235639795-977497cd",
-          "name": "Тесты для задачи #1665 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261203T235639795-977497cd/report.json",
-          "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
-          "status": "passed",
-          "finishedAt": "2026-12-03T23:59:32.368Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:98089b25-0759-443c-a736-5b04a4e729b0:finish:3:s6-complete": {
-      "digest": "8542be3dcc693d7c7b903c226265ecac40cd8814b34e3653d0db241ee47ee410",
-      "issue": 1665,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1665,
-        "at": 1796343286618,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "phase": "review",
-        "evidence": {
-          "id": "20261204T001212352-c4b8fe29",
-          "name": "Тесты для задачи #1665 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261204T001212352-c4b8fe29/report.json",
-          "materialSha": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-          "status": "passed",
-          "finishedAt": "2026-12-04T00:14:45.411Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "Раньше SVG-связи читали `left/top` DOM-маркеров фиксированного ракурса, в то время как WebGL рисовал уже свободную камеру. Теперь источник координат — действительно скопированный интерактивный кадр: верхняя грань значка или середина 3D-ленты на её высоте; плоский SVG-путь не менялся. Признак движения включает инерцию и переходы; обе SVG-копии линий затухают вместе. После финального кадра заново проверяется действующая точка наведения, а появление ждёт свежих координат, масок и размещения. При повторном повороте переход opacity разворачивается.\n\nКлючевые места: первый кадр при возврате к фиксированной камере; порядок pointerout и начала drag; удержание до завершения инерции; отсутствие возвращения связи, если указатель ушёл с устройства; отсутствие изменений в настройках и HA-транспорте. Адресный браузерный свидетель использует реальные мышь и WebGL и независимо вычисляет позиции по фактически показанному кадру; эталоны не обновляются.\n\nРаунд 1, блокер «пауза с зажатой кнопкой»: ручная орбита завершается явным отпусканием или отменой, а не таймером качества кадра. Таймер восстанавливает детализацию, не выдавая settled. При переходе в pinch ручная орбита завершается; инерция по-прежнему удерживает связи. Overlay после остановки больше не снимает подавление при пустом hover: свежий SVG сначала получает маски и нулевую opacity, затем начинается fade-in. Уход на другой интерактивный элемент не возвращает устаревшую цель наведения.\n\nСвидетель в Chromium: орбита с паузой 320 мс при зажатой кнопке, отпускание над тем же значком без нового движения мыши, проверка обеих свежих координат, масок и opacity 0 в кадре появления. На сборке первого раунда этот же сценарий воспроизвёл преждевременное появление старых точек; на обновлённой сборке весь адресный сценарий прошёл. Вне скоупа: внешний вид подсветок/подписей и отдельная обработка восстановления прежнего кадра после сбоя GPU.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
