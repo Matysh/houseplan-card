@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33266,
+  "revision": 33267,
   "nextTicket": 859,
   "nextFence": 859,
   "tasks": {
@@ -6799,7 +6799,7 @@
       "ownerDecision": null,
       "ticket": 858,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796348420959,
       "reviewEntry": 1,
       "patchId": "673b5cfb6b0be6af04c9f5a97884b441aa069c48",
@@ -6832,7 +6832,17 @@
         "src/plan-3d-host.ts",
         "src/styles/iso-lab-markers.styles.ts",
         "src/svg-perspective-coordinates.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261204T012535556-80151314",
+        "requestId": "s6:1666:fea11b7a8b9e6d47ec30f98f53da1e41",
+        "runId": 47243073000,
+        "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
+        "status": "passed",
+        "finishedAt": "2026-12-04T01:39:56.593Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47243073000",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7648,9 +7658,9 @@
     "fence": 858,
     "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
     "expectedBase": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796348425439,
-    "expiresAt": 1796348731666,
+    "expiresAt": 1796352039044,
     "patchId": "673b5cfb6b0be6af04c9f5a97884b441aa069c48"
   },
   "events": {
@@ -7724,6 +7734,35 @@
         "layer": "product",
         "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
         "phase": "sync"
+      }
+    },
+    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:3:s6-complete": {
+      "digest": "d9dbd5e72e28eeb53e9e05c54e10c960a2fb3e6c6eca925a87b1d3e43e675068",
+      "issue": 1666,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1666,
+        "at": 1796348439044,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
+        "phase": "review",
+        "evidence": {
+          "id": "20261204T012535556-80151314",
+          "requestId": "s6:1666:fea11b7a8b9e6d47ec30f98f53da1e41",
+          "runId": 47243073000,
+          "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
+          "status": "passed",
+          "finishedAt": "2026-12-04T01:39:56.593Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47243073000",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Связано с #1650 и #1132. Стартовый материал аудита: [v2.1.0-beta.1](https://github.com/Matysh/houseplan-card/releases/tag/v2.1.0-beta.1). Ветка аудита: [b8dfe96f403](https://github.com/Matysh/houseplan-card/commit/b8dfe96f403b5cbe29b48d311e882eb68f84e09a).\n\nНа опубликованном ZIP прошли 123 сценария HA E2E и четыре импорта. После разбора успешно повторены 19 браузерных отказов. Пять исправлений продукта дополнительно проверены независимым ревью: [подпись](https://github.com/Matysh/houseplan-card/actions/runs/47221252472), [вписывание комнаты](https://github.com/Matysh/houseplan-card/actions/runs/47222073473), [пылесос](https://github.com/Matysh/houseplan-card/actions/runs/47226293588), [порядок подписей](https://github.com/Matysh/houseplan-card/actions/runs/47227122941) и [высота лент](https://github.com/Matysh/houseplan-card/actions/runs/47229316133). В проверке лент координаты SVG сравниваются с независимой проекцией модели WebGL на её фактической высоте.\n\n25 кадров из расширенного визуального набора ждут отдельного принятия.\n\nНа пересечении с #1665 сохранены отдельные поля состояния движения маршрутов и матрица зоны нажатия подписи. На итоговой базе 69dc316b прошли адресные сценарии удержания связей во время вращения и совпадения целей LED с пространственной моделью после орбиты и панорамирования. В проверку слияния включена проверка вращения из #1665.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
