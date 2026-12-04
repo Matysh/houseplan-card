@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 33630,
+  "revision": 33631,
   "nextTicket": 864,
-  "nextFence": 863,
+  "nextFence": 864,
   "tasks": {
     "934": {
       "issue": 934,
@@ -6804,7 +6804,7 @@
       "materialSha": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
       "ownerDecision": null,
       "ticket": 863,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796384897581,
       "reviewEntry": 1
@@ -7629,10 +7629,18 @@
       }
     }
   },
-  "waiting": [
-    1671
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1671,
+    "worker": "finish",
+    "token": "863:release-return-finish:5b465a48-0cd0-478e-840b-667ddf2af83d:finish:1:admit",
+    "fence": 863,
+    "materialSha": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1796384903217,
+    "expiresAt": 1796385203217
+  },
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -7674,6 +7682,20 @@
         "track": "show",
         "layer": "product",
         "materialSha": "29d2183418f0b51f62c4931c26394d57e9c63fa1"
+      }
+    },
+    "release-return-finish:5b465a48-0cd0-478e-840b-667ddf2af83d:finish:1:admit": {
+      "digest": "a89cc3ab069274f614d226ef1d5a7f64811f3f5236d5899d85fbfe4422c610c5",
+      "issue": 1671,
+      "message": {
+        "kind": "admitted",
+        "issue": 1671,
+        "at": 1796384903217,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
+        "phase": "sync"
       }
     }
   },
