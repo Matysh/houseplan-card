@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33937,
+  "revision": 33938,
   "nextTicket": 868,
   "nextFence": 868,
   "tasks": {
@@ -3873,44 +3873,6 @@
         "sourceSha": "4aebd7d64bf688073a224e985402863948f667b6"
       }
     },
-    "1577": {
-      "issue": 1577,
-      "branch": "codex/1577-webgl-door-light",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "f1cbf09ed5611deb66507c8e2cfbba50b07bbad9",
-      "mergedSha": "8efe705401730d83e9ffbfa4a6053fe2752ed90c",
-      "mergedAt": 1795679979919,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1577:5:30b2e49aa787ab91a072eacb00337f83287c10ce:f1cbf09ed5611deb66507c8e2cfbba50b07bbad9",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        },
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 18
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "8efe705401730d83e9ffbfa4a6053fe2752ed90c"
-      }
-    },
     "1579": {
       "issue": 1579,
       "branch": "codex/1579-cold-floor-switch",
@@ -6634,7 +6596,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "5bea394a0ddd3700522564788be69a650d796fb8"
       }
     },
     "1669": {
@@ -7677,6 +7640,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:47359047753:1:1668": {
+      "digest": "d80914101e01ce5fd75678f6a300755c66b071abb5ec746fddcd1d11d783b986",
+      "issue": 1668,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1668,
+        "at": 1796396364019,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "5bea394a0ddd3700522564788be69a650d796fb8"
       }
     }
   },
