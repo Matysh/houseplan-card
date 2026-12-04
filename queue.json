@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33632,
+  "revision": 33633,
   "nextTicket": 864,
   "nextFence": 864,
   "tasks": {
@@ -6832,7 +6832,16 @@
         "src/standalone-icons.generated.ts",
         "src/styles/form-kit.styles.ts",
         "test/fixtures/845-wall-corpus-current-identities.json"
-      ]
+      ],
+      "s6": {
+        "id": "20261204T114833700-8e4f4cca",
+        "name": "Короткий S6: возврат опубликованного тега · #1671",
+        "reportPath": "/home/matysh/hp-beta21b2-fixes/.git/process-next/runs/20261204T114833700-8e4f4cca/report.json",
+        "materialSha": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
+        "status": "passed",
+        "finishedAt": "2026-12-04T11:48:34.465Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7662,14 +7671,18 @@
     "fence": 863,
     "materialSha": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
     "expectedBase": "d48e94892ad8b9aa18b0b29b3934429ff07018ef",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796384903217,
-    "expiresAt": 1796385209500,
+    "expiresAt": 1796388515202,
     "patchId": "fb2773da4a864d3d730f561c74f9337702476dcd"
   },
   "events": {
     "release-return-finish:5b465a48-0cd0-478e-840b-667ddf2af83d:finish:2:synchronized": {
       "digest": "78c8d907717d3e8532fa2182c8a6d6ca42cb7a0c21a5a96ac0d18d12776a9f09",
+      "issue": 1671
+    },
+    "release-return-finish:5b465a48-0cd0-478e-840b-667ddf2af83d:finish:3:s6-complete": {
+      "digest": "3307c41423d15b87ebd1e7a8872613289ffe6edc0ae91afea55e4eca73ea01ab",
       "issue": 1671
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
