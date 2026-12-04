@@ -156,6 +156,16 @@ try {
   // #1669: the same shared-wall opening carries three unequal sections.
   // Check real SVG and WebGL transport, then hide the windows with a cut
   // below their sill without losing the door on either wall.
+  await page.setViewportSize({width:1320,height:840});
+  const waitForMixedVolume = (revision, lowCut) => page.waitForFunction(({revision,lowCut}) => {
+    const card = window.__card, root = card.renderRoot;
+    const sections = card._renderIsoScene?.physical.openings.find(row => row.id === 'inner-glass')?.sections;
+    return card._cfgRev >= revision && root.querySelector('canvas[data-hp-plan-3d-ready]')
+      && !root.querySelector('ha-card[data-hp-floor-cache="pending"], .stage[inert]')
+      && sections?.length === 3 && !!sections[1].hiddenByCut === lowCut
+      && card._plan3dPresentation?.world.lights.filter(light => light.id?.startsWith('sun:outer-glass:')).length
+        === (lowCut ? 1 : 3);
+  }, {revision,lowCut}, {timeout:20_000});
   await seed();
   await page.evaluate(async () => {
     const c = window.__card;
@@ -192,10 +202,16 @@ try {
     [['inner-glass-door','start'], ['inner-glass-fixed','fixed'], ['inner-glass-window','end']]);
   assert.ok(visibleSashes[0][2] > visibleSashes[2][2] && visibleSashes[2][2] > visibleSashes[1][2]);
   await page.screenshot({path:new URL('mixed-sections-flat.png',dir).pathname});
-  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
-  await page.waitForFunction(() => window.__card.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]')
-    && window.__card._renderIsoScene?.physical.openings.some(row => row.id === 'inner-glass' && row.sections?.length === 3));
-  await settle();
+  // The generic facade has a five-second interaction deadline. The first
+  // mixed, sunlit WebGL frame can take longer on software rendering in CI.
+  // Wait on that actual frame (including config adoption and usable input)
+  // after the same server update instead of timing a generic settle phase.
+  const volumeRev = await page.evaluate(() => {
+    const cfg = structuredClone(window.__card._serverCfg);
+    cfg.settings.volumetric_view = true;
+    return window.__pushServerConfig(cfg);
+  });
+  await waitForMixedVolume(volumeRev, false);
   const mixedIso = await inspect(mixedProbes);
   assert.ok(mixedIso.target && !mixedIso.shadow, 'WebGL uses the same opaque and glazed widths');
   const inspectVolume = () => page.evaluate(() => {
@@ -214,14 +230,12 @@ try {
   assert.deepEqual([volume.head, volume.sills], [1, 1]);
   assert.deepEqual(volume.sunHeights, volume.floors);
   await page.screenshot({path:new URL('mixed-sections-webgl.png',dir).pathname});
-  await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
+  const cutRev = await page.evaluate(() => {
+    const cfg = structuredClone(window.__card._serverCfg);
     cfg.spaces.find(row => row.id === 'f1').settings.wall_section_height_cm = 40;
-  }));
-  await page.waitForFunction(() => {
-    const c = window.__card, sections = c._renderIsoScene?.physical.openings.find(row => row.id === 'inner-glass')?.sections;
-    return sections?.[1].hiddenByCut && c._plan3dPresentation.world.lights.filter(light =>
-      light.id?.startsWith('sun:outer-glass:')).length === 1;
+    return window.__pushServerConfig(cfg);
   });
+  await waitForMixedVolume(cutRev, true);
   assert.deepEqual(await inspectVolume(), { floors:[0,null,null], head:0, sills:0, sunHeights:[0] });
   await page.screenshot({path:new URL('mixed-sections-webgl-low-cut.png',dir).pathname});
   evidence.checks.push('1669-mixed-svg-and-webgl', '1669-opaque-shared-wall-mask', '1669-solar-cut-below-sill');

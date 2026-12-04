@@ -2155,8 +2155,8 @@ const MUTANT_DEFINITIONS = [
     "patches": [
       {
         "file": "src/houseplan-card.ts",
-        "find": "  private _abandonViewInput(): void {\n    ++this._viewDeviceMenuRequest;\n    this._touchClickGuard.abandon();\n    this._touchContacts.clear();",
-        "replace": "  private _abandonViewInput(): void {\n    ++this._viewDeviceMenuRequest;\n    this._touchClickGuard.interrupt();\n    // mutant: retain physical contacts"
+        "find": "  private _abandonViewInput(): void {\n    ++this._viewDeviceMenuRequest;\n    this._nativeHoverPointer = null;\n    this._touchClickGuard.abandon();\n    this._touchContacts.clear();",
+        "replace": "  private _abandonViewInput(): void {\n    ++this._viewDeviceMenuRequest;\n    this._nativeHoverPointer = null;\n    this._touchClickGuard.interrupt();\n    // mutant: retain physical contacts"
       }
     ]
   },
@@ -2167,8 +2167,8 @@ const MUTANT_DEFINITIONS = [
     "patches": [
       {
         "file": "src/houseplan-card.ts",
-        "find": "  private _abandonViewInput(): void {\n    ++this._viewDeviceMenuRequest;\n    this._touchClickGuard.abandon();",
-        "replace": "  private _abandonViewInput(): void {\n    ++this._viewDeviceMenuRequest;\n    this._touchClickGuard.reset();"
+        "find": "  private _abandonViewInput(): void {\n    ++this._viewDeviceMenuRequest;\n    this._nativeHoverPointer = null;\n    this._touchClickGuard.abandon();",
+        "replace": "  private _abandonViewInput(): void {\n    ++this._viewDeviceMenuRequest;\n    this._nativeHoverPointer = null;\n    this._touchClickGuard.reset();"
       }
     ]
   },
@@ -12930,10 +12930,9 @@ const MUTANT_DEFINITIONS = [
     because: 'the rounded imperial field is presentation only; saving it without an edit must '
       + 'not replace the exact canonical centimetre value (#239)',
     patches: [{
-      file: 'src/houseplan-card.ts',
-      find: '      sp.cell_cm = Number.isFinite(d.cellCm) && d.cellCm > 0\n'
-        + '        ? Math.max(CELL_CM_MIN, Math.min(CELL_CM_MAX, d.cellCm)) : 5;',
-      replace: '      sp.cell_cm = gridCellFieldToCm(Number(d.cellCmInput), this._imperial);',
+      file: 'src/houseplan-editor-runtime.ts',
+      find: '      sp.cell_cm = cellCm;',
+      replace: '      sp.cell_cm = Number(d.cellCmInput) * (this.host._imperial ? 2.54 : 1);',
     }],
   },
   {
