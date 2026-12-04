@@ -22,7 +22,7 @@ import type { SpaceDisplay } from './logic';
 import { straightStairInk, type PhysicalStairVolume } from './stairs-volume';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
-import { plan3dCladWallSides, plan3dWallCaps, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
+import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
 import { Plan3dTransparency } from './plan-3d-transparency';
 import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
 import { markerContactChains } from './iso-marker-outline';
@@ -1239,12 +1239,12 @@ export class Plan3dWorld {
         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
       const shell = plan3dWallShell(walls, physical.openings.filter(opening => authoredMasonry.has(opening.id)), wallHeight,
         physical.wallHeightFootprints?.map(footprint => ({ ...footprint, polygons: polygons(footprint.geometry) })));
-      const surfaces = physical.openingSurfaces.filter(surface =>
+      const surfaces = plan3dOpeningSurfaces(shell.bands, physical.openingSurfaces.filter(surface =>
         !(shell.joined && (surface.kind === 'window-apron-side' || surface.kind === 'opening-lintel-side'
           || (shell.varied ? surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top'
             : surface.material === 'wall-top' && surface.points?.every(({ z }) => Math.abs(z-wallHeight)<1e-8))))
         && (!display.hideOpenings || surface.material === 'wall-top'
-          || surface.material === 'wall-side' || surface.material === 'reveal'));
+          || surface.material === 'wall-side' || surface.material === 'reveal')));
       const meshes = [
         this.mesh(planFaceMesh(base.map(polygon => horizontal(polygon, 0))), [floor]),
         ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }),

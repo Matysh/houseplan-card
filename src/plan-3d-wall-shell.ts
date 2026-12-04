@@ -1,11 +1,13 @@
 import { difference, union, type Geom } from 'polyclip-ts';
 import { isoOpeningMasonryBands, type IsoOpeningBasis, type IsoOpeningSurface } from './iso-openings';
 import type { Plan3dVertex } from './plan-3d-mesh';
+import type { IsoOpeningRenderSurface } from './iso-scene-geometry';
 import type { PlanPoint } from './iso-projection';
 
 type Polygon = readonly (readonly PlanPoint[])[];
 type Band = Readonly<{ polygons: readonly Polygon[]; low: number; high: number }>;
 type Side = { a: PlanPoint; b: PlanPoint; low: number; high: number };
+const SIDE_TOLERANCE = 1e-6;
 const signedArea = (ring: readonly PlanPoint[]) => ring.reduce((area, [x, y], i) => {
   const [bx, by] = ring[(i + 1) % ring.length];
   return area + x * by - bx * y;
@@ -125,6 +127,39 @@ export function plan3dWallSideFaces(bands: readonly Band[]): Plan3dVertex[][] {
   return faces;
 }
 
+/** An open passage has no finish on a neighbouring wall that continues
+ * beyond the cut. Only the exposed ends of its host own jamb material. */
+export function plan3dOpeningSurfaces(
+  bands: readonly Band[], surfaces: readonly IsoOpeningRenderSurface[],
+): readonly IsoOpeningRenderSurface[] {
+  const isPassageJamb = (surface: IsoOpeningRenderSurface) =>
+    surface.type === 'passage' && surface.kind === 'jamb-reveal' && surface.points?.length === 4;
+  if (!surfaces.some(isPassageJamb)) return surfaces;
+  const sides = plan3dWallSideFaces(bands);
+  return surfaces.flatMap(surface => {
+    if (!isPassageJamb(surface)) return [surface];
+    const [{ point: [ax, ay], z: bottom }, { point: [bx, by] }, { z: top }] = surface.points!;
+    const width = Math.hypot(bx - ax, by - ay);
+    if (width <= SIDE_TOLERANCE) return [];
+    const dx = (bx - ax) / width, dy = (by - ay) / width;
+    const pointAt = (distance: number, z: number) => ({
+      point: [ax + distance * dx, ay + distance * dy] as PlanPoint, z,
+    });
+    return sides.flatMap(([a, b, [, , high]]) => {
+      if ([a, b].some(([x, y]) => Math.abs((x - ax) * dy - (y - ay) * dx) > SIDE_TOLERANCE)) return [];
+      const along = ([x, y]: Plan3dVertex) => (x - ax) * dx + (y - ay) * dy;
+      const start = Math.min(along(a), along(b)), end = Math.max(along(a), along(b));
+      const low = Math.max(bottom, a[2]), cut = Math.min(top, high);
+      if (start < -SIDE_TOLERANCE || end > width + SIDE_TOLERANCE
+          || end - start <= SIDE_TOLERANCE || cut - low <= SIDE_TOLERANCE) return [];
+      if (start <= SIDE_TOLERANCE && end >= width - SIDE_TOLERANCE && low === bottom && cut === top)
+        return [surface];
+      const left = Math.max(0, start), right = Math.min(width, end);
+      return [{ ...surface, points: [pointAt(left, low), pointAt(right, low), pointAt(right, cut), pointAt(left, cut)] }];
+    });
+  });
+}
+
 /** Cladding owns the area it covers on a masonry side. Split that side in
  * (distance along the edge, height), keeping both non-overlapping remainders.
  * This is a geometry rule, not a camera-dependent depth bias. */
@@ -135,7 +170,7 @@ export function plan3dCladWallSides(
     ? [surface.points] : []);
   const faces = plan3dWallSideFaces(bands);
   if (!jambs.length) return faces;
-  const gap = 1e-6; // plan/height units; absorb construction roundoff only
+  const gap = SIDE_TOLERANCE; // plan/height units; absorb construction roundoff only
   const between = (low: number, high: number, value: number) => Math.max(low, Math.min(high, value));
   type Region = [left: number, right: number, bottom: number, top: number];
   return faces.flatMap(face => {

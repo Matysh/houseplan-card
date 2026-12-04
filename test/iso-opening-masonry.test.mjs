@@ -6,7 +6,7 @@ import { GRID_PITCH } from '../test-build/canvas-constants.js';
 import { gridVisualUnits } from '../test-build/grid-scale.js';
 import { isoMarkerBehindWall } from '../test-build/iso-marker-context.js';
 import { planFaceMesh } from '../test-build/plan-3d-mesh.js';
-import { plan3dCladWallSides, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
+import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallInk, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
 
 // This reference fixture represents 20 cm as 12 plan units at the 140 cm wall cut.
 const opening = (patch={}) => ({id:'one',sourceIndex:0,type:'window',x:100,y:80,angle:0,length:120,
@@ -244,5 +244,43 @@ test('#1569 opening finish owns the shared jamb region, preserving the uncoated 
       })) };
       assert.deepEqual(plan3dCladWallSides(shell.bands, [detached]), boundary, 'a separate plane remains separate');
     }
+  }
+});
+
+test('#1668 a flush passage leaves the adjacent face intact and clads only a real pier', () => {
+  for (const angle of [0, 27, 90]) for (const pierAtStart of [false, true]) {
+    const radians = angle * Math.PI / 180;
+    const cos = Math.cos(radians), sin = Math.sin(radians);
+    const rotate = ([x, y]) => [x * cos - y * sin, x * sin + y * cos];
+    const wall = (outer, inner, tip) => [[
+      [outer, -40], [inner, -40], [inner, -5], [tip, -5], [tip, 5],
+      [inner, 5], [inner, 40], [outer, 40], [outer, -40],
+    ].map(rotate)];
+
+    const start = pierAtStart ? 50 : 40;
+    const end = pierAtStart ? 160 : 150;
+    const [x, y] = rotate([(start + end) / 2, 0]);
+    const [ox, oy] = rotate([0, 5]);
+    const basis = buildIsoOpeningBasis(opening({ type: 'passage', x, y, angle, length: end - start,
+      face: { ox, oy, cm: 20, side: 1 } }), 84);
+    const walls = [wall(30, 40, start), wall(170, 160, end)];
+    const shell = plan3dWallShell(walls, [basis], 84);
+    const candidates = projectIsoOpeningStructure(basis, camera(35), true)
+      .map(surface => ({ ...surface, type: basis.type, id: basis.id, sourceIndex: basis.sourceIndex }));
+    const surfaces = plan3dOpeningSurfaces(shell.bands, candidates);
+    const jambs = candidates.filter(surface => surface.kind === 'jamb-reveal');
+    const real = jambs[pierAtStart ? 0 : 1];
+    assert.equal(jambs.length, 2, 'the opening supplies two potential jambs');
+    assert.deepEqual(surfaces, [real], 'only the genuine end of the pier owns an opening finish');
+
+    const wallSides = plan3dWallSideFaces(shell.bands);
+    const clad = plan3dCladWallSides(shell.bands, surfaces);
+    const onPlane = at => face => face.every(([px, py]) => Math.abs(px * cos + py * sin - at) < 1e-6);
+    const flush = onPlane(pierAtStart ? end : start);
+    const pier = onPlane(pierAtStart ? start : end);
+    assert.equal(wallSides.filter(flush).length, 1, 'a continuous adjacent face is present');
+    assert.deepEqual(clad.filter(flush), wallSides.filter(flush), 'the wall material keeps the whole face');
+    assert.equal(wallSides.filter(pier).length, 1, 'the pier has an exposed end');
+    assert.deepEqual(clad.filter(pier), [], 'the real jamb finish owns the exposed end');
   }
 });
