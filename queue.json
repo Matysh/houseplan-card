@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33876,
+  "revision": 33877,
   "nextTicket": 867,
   "nextFence": 867,
   "tasks": {
@@ -6598,44 +6598,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce"
-      }
-    },
-    "1668": {
-      "issue": 1668,
-      "branch": "codex/1668-passage-jambs",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-      "mergedSha": "87096919eaa6a85d7548c9a75a3ca49f98734af4",
-      "mergedAt": 1796361006944,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 21,
-          "cycleMilestone": 21
-        },
-        "milestoneTitle": "2.1.0",
-        "commentCurrent": true,
-        "commentDigest": "91bd41893f060c401af2",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 21
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "87096919eaa6a85d7548c9a75a3ca49f98734af4"
       }
     },
     "1669": {
