@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33592,
+  "revision": 33593,
   "nextTicket": 863,
   "nextFence": 863,
   "tasks": {
@@ -3911,43 +3911,6 @@
         "sourceSha": "6560b865829e17fcc46247d422c7ec2dc1752945"
       }
     },
-    "1576": {
-      "issue": 1576,
-      "branch": "codex/1576-webgl-stair-edges",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "751db20d7e3ab8b1b047536f34e4946b24aa5b8c",
-      "mergedSha": "d1419a1c50a6c05de40065f2af66e72728ecf570",
-      "mergedAt": 1795670967132,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        },
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 18
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "d1419a1c50a6c05de40065f2af66e72728ecf570"
-      }
-    },
     "1577": {
       "issue": 1577,
       "branch": "codex/1577-webgl-door-light",
@@ -6786,7 +6749,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "d48e94892ad8b9aa18b0b29b3934429ff07018ef"
       }
     },
     "1670": {
@@ -7678,6 +7642,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:47320687439:1:1669": {
+      "digest": "374ab83b466af2a3ffda6fa6ce8b8cb2c0ec422864c933ab39de1c60ae58ad75",
+      "issue": 1669,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1669,
+        "at": 1796382062347,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "d48e94892ad8b9aa18b0b29b3934429ff07018ef"
       }
     }
   },
