@@ -14286,8 +14286,8 @@ const MUTANT_DEFINITIONS = [
       + 'builds and 4 config epochs against 18/3/3 (#520 AC6)',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '          this._loadOk = true;\n          rebuildDevices();',
-      replace: '          this._loadOk = true;',
+      find: '          rebuildDevices();\n          // The optional browser presentation cache',
+      replace: '          // The optional browser presentation cache',
     }],
   },
   {
@@ -15191,8 +15191,8 @@ const MUTANT_DEFINITIONS = [
       replace: '  onBuild(): void;\n  liveFingerprint?: string;\n}',
     }, {
       file: 'src/iso-scene-geometry.ts',
-      find: '    algorithm: 7, // #1451: fixed orthographic cutaway and physical opening masonry\n  })}`;',
-      replace: '    algorithm: 7, // #1451: fixed orthographic cutaway and physical opening masonry\n  })}|${input.liveFingerprint ?? \'\'}`;',
+      find: '  })}`;\n  return {\n    key, wallHeight,',
+      replace: '  })}|${input.liveFingerprint ?? \'\'}`;\n  return {\n    key, wallHeight,',
     }, {
       file: 'src/houseplan-card.ts',
       find: '      onBuild: () => { this._isoStructuralBuildCount += 1; },',

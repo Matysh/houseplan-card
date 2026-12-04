@@ -1,17 +1,17 @@
-<!-- release: v2.1.0-beta.2 -->
+<!-- release: v2.1.0-beta.3 -->
 
-## House Plan 2.1.0-beta.2
+## House Plan 2.1.0-beta.3
 
-### Что нового
+### Что изменилось
 
-В одном проёме можно собрать балконную дверь, глухое и открываемое окно. Задайте ширину секций вручную или оставьте «Авто», затем перетащите их в нужном порядке. Датчики и шторы сохраняют привязки. [#1669](https://github.com/Matysh/houseplan-card/issues/1669)
+- При возврате на вкладку после переподключения Home Assistant стены, пол, подписи и устройства снова появляются вместе. [#1673](https://github.com/Matysh/houseplan-card/issues/1673)
+- Сглажена полосатая граница солнечного пятна на полу у двери при низком солнце. [#1672](https://github.com/Matysh/houseplan-card/issues/1672)
+- Убраны лишние торцы в 3D у открытых проёмов с отступом от соседней стены менее половины миллиметра. [#1668](https://github.com/Matysh/houseplan-card/issues/1668)
 
-Исправлена совместимость шейдера теней с некоторыми GPU Mali и убраны лишние полосы в открытых проёмах. Связи Zigbee плавно скрываются во время вращения и возвращаются на новые позиции после остановки. Исправлены зоны нажатия подписей комнат, маршруты пылесосов и положение светодиодных лент в свободной 3D-камере. [#1670](https://github.com/Matysh/houseplan-card/issues/1670) · [#1668](https://github.com/Matysh/houseplan-card/issues/1668) · [#1665](https://github.com/Matysh/houseplan-card/issues/1665) · [#1666](https://github.com/Matysh/houseplan-card/issues/1666)
+### What's changed
 
-### What's new
+- Walls, floors, captions and devices reappear together when returning to the tab after Home Assistant reconnects. [#1673](https://github.com/Matysh/houseplan-card/issues/1673)
+- Low-angle sunlight now has a smoother edge on the floor beside a door. [#1672](https://github.com/Matysh/houseplan-card/issues/1672)
+- Removed stray jambs in 3D where an open passage comes within half a millimetre of an adjoining wall. [#1668](https://github.com/Matysh/houseplan-card/issues/1668)
 
-Build a balcony door, a fixed window and an opening window as a single opening. Set each section's width or leave it on Auto, then drag the sections into order. Sensors and shades keep their assignments. [#1669](https://github.com/Matysh/houseplan-card/issues/1669)
-
-Fixed a shadow shader compatibility issue on some Mali GPUs and removed stray stripes at open passages. Zigbee connections fade during rotation and return in their new positions when the camera settles. Room label hit targets, vacuum trails and LED strips now align with the free 3D camera. [#1670](https://github.com/Matysh/houseplan-card/issues/1670) · [#1668](https://github.com/Matysh/houseplan-card/issues/1668) · [#1665](https://github.com/Matysh/houseplan-card/issues/1665) · [#1666](https://github.com/Matysh/houseplan-card/issues/1666)
-
-[Полный список изменений / Full changelog](https://github.com/Matysh/houseplan-card/compare/v2.1.0-beta.1...v2.1.0-beta.2)
+[Полный список изменений / Full changelog](https://github.com/Matysh/houseplan-card/compare/v2.1.0-beta.2...v2.1.0-beta.3)
