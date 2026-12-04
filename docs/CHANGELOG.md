@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.0-beta.2 — 2026-12-04
+
 - Create a balcony block as a single opening: combine fixed windows, opening windows and doors, set individual widths or use Auto, and reorder sections without losing their bindings (#1669).
 
 - Avoid a shader construct rejected by some Mali GPUs when lighting first adds shadows in 3D; keep the same shadow appearance and include driver diagnostics on failure. (#1670)
@@ -12,6 +14,7 @@
 - Draw visible Zigbee readings above overlapping room captions in 3D (#1132, #1650).
 - Keep vacuum trails aligned with the floor and the robot while moving the free 3D camera (#1650).
 - Keep room labels easy to tap in 3D and preserve the fixed camera when fitting a room (#1650).
+- Update the 3D browser checks to use the rendered WebGL frame and test the camera after remounting the scene (#1666).
 
 ## v2.1.0-beta.1 — 2026-12-04
 

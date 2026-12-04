@@ -327,6 +327,10 @@
       "configs": 0
     },
     {
+      "file": "test/fixtures/window-sections-1669.json",
+      "configs": 0
+    },
+    {
       "file": "test/fixtures/zigbee2mqtt-networkmap-real-anonymized.json",
       "configs": 0
     },

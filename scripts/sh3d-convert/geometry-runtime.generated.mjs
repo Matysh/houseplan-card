@@ -3918,7 +3918,7 @@ function openingInnerFaceOffsetFromIndex(index, opening) {
 const openingSlideDirection = (features) => features?.slide_direction === 'start' || features?.slide_direction === 'up' ? features.slide_direction : 'end';
 function windowOpeningFeatures(opening) {
     const f = opening.opening_features;
-    return opening.type === 'window' && f?.version === 1 && 'leaves' in f ? f : null;
+    return opening.type === 'window' && (f?.version === 1 || f?.version === 2) && 'leaves' in f ? f : null;
 }
 function motionOpeningFeatures(opening) {
     const f = opening.opening_features;
@@ -3939,7 +3939,7 @@ function reparameterizeOpeningFeatures(opening, intendedAngle) {
     if (window) {
         window.leaves.reverse();
         for (const leaf of window.leaves)
-            if (leaf.hinge !== 'top')
+            if (leaf.hinge === 'start' || leaf.hinge === 'end')
                 leaf.hinge = leaf.hinge === 'start' ? 'end' : 'start';
         window.side = window.side === 'negative' ? 'positive' : 'negative';
     }
@@ -4000,7 +4000,7 @@ function transportOpeningOrientations(before, after, rotations = new Map()) {
         const features = source.opening_features;
         const swingPosition = source.type === 'door' ? source.swing_position : undefined;
         const manualSide = swingPosition === 'negative' || swingPosition === 'positive';
-        const extended = features?.version === 1;
+        const extended = features?.version === 1 || (source.type === 'window' && features?.version === 2);
         if (!extended && !manualSide)
             continue;
         // Malformed imported extensions belong to schema validation.
@@ -4121,6 +4121,7 @@ function canonicalizeConfigGeometryInPlace(config) {
             }
         }
         const openingBasis = records(space.openings).some(opening => opening.opening_features?.version === 1
+            || opening.opening_features?.version === 2
             || opening.type === 'door' && (opening.swing_position === 'negative' || opening.swing_position === 'positive'))
             ? cloneJson(space) : null;
         let openingAngleChanged = false;
@@ -4128,7 +4129,12 @@ function canonicalizeConfigGeometryInPlace(config) {
             const previousAngle = opening.angle;
             if (!exactGraph)
                 latticeFields(opening, ['x', 'y']);
-            scalarFields(opening, ['angle', 'length']);
+            // The persisted normalized length is the physical width of a v2
+            // layout. Rounding it can invalidate an exact all-manual allocation.
+            if (opening.type === 'window' && opening.opening_features?.version === 2)
+                scalarFields(opening, ['angle']);
+            else
+                scalarFields(opening, ['angle', 'length']);
             openingAngleChanged ||= previousAngle !== opening.angle;
             const host = record$1(opening.host);
             if (host && !exactGraph)
