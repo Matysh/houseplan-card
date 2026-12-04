@@ -43,6 +43,11 @@ marker bodies share the depth buffer. The pointer can request an identifier
 pass at the current position. Keyboard focus, room labels and HA controls
 stay in the DOM. GPU or runtime failure switches the card to interactive 2D
 and offers recovery while preserving the saved 3D preference.
+When a shader fails to compile or link, the browser console warning
+`HOUSEPLAN 3D shader failure` contains both shader compile statuses and
+bounded driver logs, plus link status and log. It does not collect shader
+source, uniform values or plan data. The physical-shadow filter sends its
+unchanged 32-sample disk as a uniform, avoiding GLSL array constructors.
 
 The live viewport publishes both the DOM projection and the visible WebGL
 crop in the same frame. Thin edges follow the physical cuts and corners.

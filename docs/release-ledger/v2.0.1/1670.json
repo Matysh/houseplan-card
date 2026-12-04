@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1670,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "The array constructor in the physical shadow shader already ships in the stable baseline and is rejected by some Mali drivers.",
+  "summary": {
+    "ru": "Повышена совместимость 3D-теней с GPU Mali без изменения внешнего вида.",
+    "en": "Improve 3D shadow compatibility with Mali GPUs without changing their appearance."
+  }
+}

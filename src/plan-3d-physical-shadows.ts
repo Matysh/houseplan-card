@@ -11,6 +11,17 @@ const UPS = [[0,-1,0],[0,-1,0],[0,0,1],[0,0,-1],[0,-1,0],[0,-1,0]];
 const IDENTITY = new Matrix4();
 type Shot = { camera: Camera; sun?: boolean };
 
+// Keep the original eight-decimal GLSL samples, then round to the float32
+// values the shader sees. Uploading the shared kernel as a uniform avoids
+// array constructors in the generated GLSL (rejected by some Mali drivers).
+const SHADOW_FILTER_SIZE = 32;
+const SHADOW_FILTER = new Float32Array(SHADOW_FILTER_SIZE * 2);
+for (let i = 0; i < SHADOW_FILTER_SIZE; i++) {
+  const angle = i * 2.399963229728653, radius = Math.sqrt((i + .5) / SHADOW_FILTER_SIZE);
+  SHADOW_FILTER[i * 2] = Number((Math.cos(angle) * radius).toFixed(8));
+  SHADOW_FILTER[i * 2 + 1] = Number((Math.sin(angle) * radius).toFixed(8));
+}
+
 function activeCaster(source: Plan3dLight): boolean {
   return source.intensity > .001 && !source.ribbon && source.points.length > 0;
 }
@@ -65,6 +76,7 @@ export class Plan3dPhysicalShadows {
     uHpShadowBias: { value: .01 },
     uHpShadowSoftness: { value: 2 },
     uHpShadowsReady: { value: false },
+    uHpShadowFilter: { value: SHADOW_FILTER },
   };
 
   get active(): boolean { return this.sourceKey !== ''; }
@@ -323,13 +335,6 @@ export function packShadowAtlas(solar: readonly boolean[]) {
   return { dimension, tiles };
 }
 
-// Fixed disk samples keep the penumbra stable while the view moves. Bilinear
-// depth comparisons at each sample retain the fine aperture-map resolution.
-const SHADOW_FILTER = Array.from({length:32},(_,i)=>{
-  const angle=i*2.399963229728653, radius=Math.sqrt((i+.5)/32);
-  return `vec2(${(Math.cos(angle)*radius).toFixed(8)},${(Math.sin(angle)*radius).toFixed(8)})`;
-}).join(',');
-
 export const PHYSICAL_SHADOW_GLSL = `
   uniform sampler2D uHpShadowAtlas;
   uniform sampler2D uHpShadowData;
@@ -337,8 +342,8 @@ export const PHYSICAL_SHADOW_GLSL = `
   uniform float uHpShadowBias;
   uniform float uHpShadowSoftness;
   uniform bool uHpShadowsReady;
+  uniform vec2 uHpShadowFilter[${SHADOW_FILTER_SIZE}];
   vec4 hpShadowData(int i) { return texelFetch(uHpShadowData, ivec2(i % ${WIDTH}, i / ${WIDTH}),0); }
-  const vec2 hpShadowFilter[32]=vec2[32](${SHADOW_FILTER});
   float hpBilinearShadow(vec4 tile, vec2 uv, vec2 offset, vec2 slope, float depth, float bias) {
     vec2 pixel=(uv+offset)/uHpShadowTexel-.5;
     vec2 origin=floor(pixel), fraction=fract(pixel);
@@ -386,9 +391,9 @@ export const PHYSICAL_SHADOW_GLSL = `
     float worldRadius=max(meta.y < 1.5 ? softness : uHpShadowSoftness,receiverPixel);
     vec2 radius=max(projectedScale*(worldRadius/clip.w)*tile.zw,vec2(uHpShadowTexel*1.75));
     float result=0.0;
-    for (int sampleIndex=0;sampleIndex<32;sampleIndex++) {
-      result+=hpBilinearShadow(tile,uv,hpShadowFilter[sampleIndex]*radius,slope,q.z,bias);
+    for (int sampleIndex=0;sampleIndex<${SHADOW_FILTER_SIZE};sampleIndex++) {
+      result+=hpBilinearShadow(tile,uv,uHpShadowFilter[sampleIndex]*radius,slope,q.z,bias);
     }
-    return result/32.0;
+    return result/${SHADOW_FILTER_SIZE}.0;
   }
 `;

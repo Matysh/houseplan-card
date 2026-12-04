@@ -3,7 +3,8 @@ import { AlwaysStencilFunc, Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMate
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { plan3dPointAtHeight } from './plan-3d-camera';
-import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError, type Plan3dFailurePhase } from './plan-3d-failure';
+import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError,
+  readPlan3dShaderDiagnostic, type Plan3dFailurePhase } from './plan-3d-failure';
 
 export interface Plan3dFrame {
   scene: Scene;
@@ -72,11 +73,13 @@ class Plan3dOutput {
     }
     renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
       if (gl.isContextLost()) return;
-      const phase = gl.getShaderParameter(vertex, gl.COMPILE_STATUS) && gl.getShaderParameter(fragment, gl.COMPILE_STATUS)
+      const diagnostic = readPlan3dShaderDiagnostic(gl, program, vertex, fragment);
+      const phase = diagnostic.vertex.compiled && diagnostic.fragment.compiled
         ? 'shader-link' : 'shader-compile';
       this.failedPrograms.set(program, phase);
       this.hadShaderFailure = true;
       this.shaderFailure = phase;
+      console.warn('HOUSEPLAN 3D shader failure', { phase, ...diagnostic });
     };
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setClearColor(0, 0);

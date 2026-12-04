@@ -17,6 +17,11 @@ try {
   await page.route('**/houseplan?panel-cold=1', route => route.fulfill({ contentType: 'text/html', body: html }));
   await page.addInitScript(() => {
     window.__gpuStarts = 0;
+    const warn = console.warn.bind(console);
+    console.warn = (message, ...args) => {
+      if (message === 'HOUSEPLAN 3D shader failure') window.__shaderDiagnostic = args[0];
+      warn(message, ...args);
+    };
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
       if (kind !== 'webgl2') return getContext.call(this, kind, ...args);
@@ -28,10 +33,14 @@ try {
       if (!gl) return gl;
       const shaderSource = gl.shaderSource.bind(gl);
       gl.shaderSource = (shader, source) => shaderSource(shader,
-        window.__startupFault === 'shader-compile' ? source + '\n#error test_compile_failure\n' : source);
+        window.__startupFault === 'shader-compile' && gl.getShaderParameter(shader, gl.SHADER_TYPE) === gl.FRAGMENT_SHADER
+          ? source + '\n#error test_compile_failure\n' : source);
       const getProgramParameter = gl.getProgramParameter.bind(gl);
       gl.getProgramParameter = (program, kind) => window.__startupFault === 'shader-link' && kind === gl.LINK_STATUS
         ? false : getProgramParameter(program, kind);
+      const getProgramInfoLog = gl.getProgramInfoLog.bind(gl);
+      gl.getProgramInfoLog = program => window.__startupFault === 'shader-link'
+        ? 'test_link_failure ' + 'x'.repeat(3000) : getProgramInfoLog(program);
       const getError = gl.getError.bind(gl);
       gl.getError = () => window.__startupFault === 'resource' ? gl.OUT_OF_MEMORY : getError();
       return gl;
@@ -75,6 +84,7 @@ try {
       projection: card._renderProjection, preference: card._serverCfg.settings.volumetric_view,
       armed: window.__armed, pending: Object.keys(sessionStorage).filter(key => key.startsWith('houseplan:3d-start:')),
       wrote: window.__tabResume.calls.includes('houseplan/config/set'),
+      diagnosis: window.__shaderDiagnostic,
     };
   });
 
@@ -90,6 +100,22 @@ try {
     assert.equal(details.readyDuringFault, false, phase);
     assert.equal(details.wrote, false, phase);
     assert.equal(await panel.locator('[data-hp-plan-3d-ready]').count(), 0, phase);
+    if (phase === 'shader-compile' || phase === 'shader-link') {
+      const shader = details.diagnosis;
+      assert.deepEqual(Object.keys(shader).sort(), ['fragment', 'linkLog', 'linked', 'phase', 'vertex'], 'only driver diagnostics');
+      assert.equal(shader.phase, phase);
+      assert.equal(shader.linked, false);
+      assert.equal(shader.vertex.compiled, true);
+      assert.deepEqual(Object.keys(shader.fragment).sort(), ['compiled', 'log']);
+      if (phase === 'shader-compile') {
+        assert.equal(shader.fragment.compiled, false);
+        assert.match(shader.fragment.log, /test_compile_failure/);
+      } else {
+        assert.equal(shader.fragment.compiled, true);
+        assert.match(shader.linkLog, /^test_link_failure/);
+        assert.equal(shader.linkLog.length, 2048);
+      }
+    } else assert.equal(details.diagnosis, undefined, 'no shader details for ' + phase);
     return status;
   }
 

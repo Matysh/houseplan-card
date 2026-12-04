@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Avoid a shader construct rejected by some Mali GPUs when lighting first adds shadows in 3D; keep the same shadow appearance and include driver diagnostics on failure. (#1670)
+
 - Fix false jamb stripes where an open passage meets an adjoining wall in 3D (#1668).
 - Fade Zigbee connections out while the 3D plan rotates and restore them at the new positions once the camera settles. (#1665)
 - Keep LED strips interactive and their Zigbee routes aligned during free 3D navigation (#1650).

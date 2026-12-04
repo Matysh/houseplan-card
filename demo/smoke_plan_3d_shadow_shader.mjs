@@ -1,0 +1,164 @@
+/** #1670: inspect the GLSL passed to WebGL and compare both shadow renders. */
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { rollup } from 'rollup';
+import json from '@rollup/plugin-json';
+import { nodeResolve } from '@rollup/plugin-node-resolve';
+import { enforcePinnedBrowser, requirePinnedBrowser } from '../scripts/browser-attestation.mjs';
+import { finish, watchPage } from './serve.mjs';
+
+const bundle = await rollup({ input: {
+  engine: 'node_modules/three/build/three.module.js',
+  world: 'test-build/plan-3d-world.js',
+  openings: 'test-build/iso-openings.js',
+}, plugins: [nodeResolve(), json()] });
+const { output } = await bundle.generate({ format: 'es', entryFileNames: '[name].js' });
+await bundle.close();
+const modules = new Map(output.filter(entry => entry.type === 'chunk').map(entry => ['/' + entry.fileName, entry.code]));
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+try {
+  if (requirePinnedBrowser('GLSL shadow parity')) await enforcePinnedBrowser(browser, chromium);
+  const page = watchPage(await browser.newPage());
+  await page.route('http://shadow-shader.test/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+    const body = modules.get(path);
+    return route.fulfill(body ? { contentType: 'text/javascript', body } : { status: 404 });
+  });
+  await page.goto('http://shadow-shader.test/');
+  const evidence = await page.evaluate(async () => {
+    const T = await import('http://shadow-shader.test/engine.js');
+    const { Plan3dWorld } = await import('http://shadow-shader.test/world.js');
+    const { buildIsoOpeningBasis, projectIsoOpeningStructure } = await import('http://shadow-shader.test/openings.js');
+    const size = 256;
+    const window = buildIsoOpeningBasis({ id: 'sun-window', sourceIndex: 0, type: 'window', x: 0, y: 0,
+      angle: 0, length: 48, sill_height_cm: 19, height_cm: 31,
+      flipH: false, flipV: false, face: { ox: 0, oy: 5, cm: 12, side: 1 } }, 50);
+    const rect = (x1, z1, x2, z2) => [[[x1, z1], [x2, z1], [x2, z2], [x1, z2]]];
+    const worldInput = {
+      physical: { walls: [rect(-65, -5, -24, 5), rect(24, -5, 65, 5), rect(-25, 27, 25, 33)],
+        floor: [rect(-100, -100, 100, 100)], openings: [window],
+        openingSurfaces: projectIsoOpeningStructure(window, undefined, true).map(face => ({ ...face, id: window.id })) },
+      display: { color: '#888888', opacity: 1, transparentWalls3d: false, wallFill: { c: '#515151', a: .6 } },
+      paper: '#101010', rooms: [], panels: [], furniture: [], cellCm: 5, visualScale: 1, decorWidth: 1000, decorHeight: 1000,
+    };
+    const lamp = { points: [[-16, 48]], height: 65, radius: 150, color: '#ffac50', intensity: .8,
+      visible: ['M -100 -100 H 100 V 100 H -100 Z'] };
+    const sun = { points: [[-24, 5], [24, 5]], height: 50, radius: 160, color: '#ffe9b4', intensity: .62,
+      visible: ['M -65 -5 L 95 -5 L 95 115 L -65 115 Z'],
+      sun: { inward: [0, 1], direction: [-44, 50, -95], bottom: 19, top: 50 } };
+    const camera = new T.OrthographicCamera(-63, 63, 63, -63, 1, 400);
+    camera.position.set(48, 105, 163);
+    camera.lookAt(0, 9, 28);
+    const disk = Array.from({ length: 32 }, (_, i) => {
+      const a = i * 2.399963229728653, r = Math.sqrt((i + .5) / 32);
+      return `vec2(${(Math.cos(a) * r).toFixed(8)},${(Math.sin(a) * r).toFixed(8)})`;
+    }).join(',');
+    const arrayConstructor = /\b[a-z_]\w*\s*\[\s*\d*\s*\]\s*\(/i;
+    const has = (source, name) => new RegExp(`^\\s*#define ${name}\\b`, 'm').test(source);
+
+    function render(reference) {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2', { antialias: false, alpha: true });
+      if (!gl) throw Error('WebGL2 required for shader proof');
+      let constructors = 0, rewritten = 0;
+      const variants = new Set(), shaderFailures = [];
+      const shaderSource = gl.shaderSource.bind(gl);
+      gl.shaderSource = (shader, source) => {
+        const depth = has(source, 'HP_PHYSICAL_SHADOWS');
+        if (reference && depth) {
+          // Re-create the previous static kernel declaration in the final
+          // shader only. All other code, data, camera and passes stay equal.
+          const uniform = 'uniform vec2 uHpShadowFilter[32];';
+          if (!source.includes(uniform)) throw Error('missing 32-point kernel uniform');
+          source = source.replace(uniform, `const vec2 uHpShadowFilter[32]=vec2[32](${disk});`);
+          rewritten++;
+        }
+        if (arrayConstructor.test(source)) constructors++;
+        if (source.includes('vec3 hpLit(')) {
+          variants.add([depth ? 'depth' : 'direct', has(source, 'HP_ARCHITECTURAL_RECEIVER') ? 'wall' : 'surface',
+            has(source, 'USE_MAP') ? 'map' : 'untextured', has(source, 'OPAQUE') ? 'opaque' : 'transparent'].join(':'));
+        }
+        shaderSource(shader, source);
+      };
+      const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: true });
+      renderer.debug.onShaderError = (g, program, vertex, fragment) => shaderFailures.push(
+        [g.getShaderInfoLog(vertex), g.getShaderInfoLog(fragment), g.getProgramInfoLog(program)]);
+      renderer.setSize(size, size, false);
+      const world = new Plan3dWorld(document, .005);
+      const texture = new T.DataTexture(new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255,
+        0, 0, 255, 255, 255, 255, 255, 255]), 2, 2, T.RGBAFormat);
+      texture.needsUpdate = true;
+      const a = new T.Mesh(new T.BoxGeometry(15, 11, 12), world.light.material({ map: texture }));
+      const b = new T.Mesh(new T.BoxGeometry(14, 17, 15),
+        world.light.material({ color: '#8faabb', opacity: .6, transparent: true }));
+      a.position.set(-15, 5.5, 25);
+      b.position.set(20, 8.5, 42);
+      world.scene.add(a, b);
+      const pixels = () => {
+        renderer.render(world.scene, camera);
+        const rgba = new Uint8Array(size ** 2 * 4);
+        gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+        if (gl.getError() !== gl.NO_ERROR) throw Error('WebGL render/read failed');
+        return rgba;
+      };
+      const frames = {};
+      try {
+        for (const [mode, lights] of [['dark', []], ['lamp', [lamp]], ['sun', [sun]]]) {
+          world.present({ ...worldInput, lights });
+          frames[mode] = pixels();
+          if (lights.length) {
+            const ready = world.light.shadows.uniforms.uHpShadowsReady;
+            if (!ready.value) throw Error(mode + ' did not prepare a depth atlas');
+            ready.value = false;
+            frames[`${mode}WithoutShadows`] = pixels();
+            ready.value = true;
+          }
+        }
+        return { frames, variants: [...variants], constructors, rewritten, shaderFailures };
+      } finally {
+        for (const mesh of [a, b]) { mesh.geometry.dispose(); mesh.material.dispose(); }
+        texture.dispose();
+        world.dispose();
+        renderer.dispose();
+        renderer.forceContextLoss();
+      }
+    }
+
+    const actual = render(false);
+    // Fail on the shipped shader before constructing the reference, so this
+    // assertion is also a readable pre-fix regression witness.
+    if (actual.constructors) return { rejectedConstructors: actual.constructors, actual: actual.variants };
+    const reference = render(true);
+    const diff = (a, b) => {
+      let count = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        if (a[i] !== b[i] || a[i+1] !== b[i+1] || a[i+2] !== b[i+2] || a[i+3] !== b[i+3]) count++;
+      }
+      return count;
+    };
+    return { rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
+      rewritten: reference.rewritten, referenceConstructors: reference.constructors,
+      errors: [...actual.shaderFailures, ...reference.shaderFailures],
+      different: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
+        [mode, diff(actual.frames[mode], reference.frames[mode])])),
+      shadowPixels: Object.fromEntries(['lamp', 'sun'].map(mode =>
+        [mode, diff(actual.frames[mode], actual.frames[`${mode}WithoutShadows`])])) };
+  });
+  assert.equal(evidence.rejectedConstructors, 0, 'GLSL sent to WebGL must contain no array constructor');
+  assert.deepEqual(evidence.errors, []);
+  for (const mode of ['direct', 'depth']) {
+    for (const receiver of ['surface:untextured:opaque', 'wall:untextured:opaque',
+      'surface:map:opaque', 'surface:untextured:transparent']) {
+      assert.ok(evidence.actual.includes(`${mode}:${receiver}`), JSON.stringify(evidence));
+    }
+  }
+  assert.deepEqual(evidence.actual, evidence.reference);
+  assert.ok(evidence.rewritten >= 4);
+  assert.equal(evidence.referenceConstructors, evidence.rewritten);
+  assert.deepEqual(evidence.different, { dark: 0, lamp: 0, sun: 0 }, 'previous and new kernels paint the same pixels');
+  assert.ok(evidence.shadowPixels.lamp > 100 && evidence.shadowPixels.sun > 100, JSON.stringify(evidence));
+  console.log(JSON.stringify(evidence));
+} finally {
+  await finish(browser);
+}
