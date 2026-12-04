@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33515,
+  "revision": 33516,
   "nextTicket": 862,
   "nextFence": 862,
   "tasks": {
@@ -6761,7 +6761,7 @@
       "ownerDecision": null,
       "ticket": 861,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796378844089,
       "reviewEntry": 1,
       "patchId": "0df0e449438a8b03db190d8db73cbe68b41e7a3a",
@@ -6828,7 +6828,17 @@
         "tests_backend/test_ha_import_export.py",
         "tests_backend/test_ha_space_copy.py",
         "tests_backend/test_opening_features.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261204T095618205-5c7d11fd",
+        "requestId": "s6:1669:3566c370240de1316f40de7c5d6fe7ae",
+        "runId": 47310690234,
+        "materialSha": "837a4463f3824647411420e1efa3ff6f5860579a",
+        "status": "passed",
+        "finishedAt": "2026-12-04T10:06:37.910Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47310690234",
+        "execution": "github"
+      }
     },
     "1670": {
       "issue": 1670,
@@ -7697,9 +7707,9 @@
     "fence": 861,
     "materialSha": "837a4463f3824647411420e1efa3ff6f5860579a",
     "expectedBase": "ac17367b264b1a76d50c467f835462a9eb566cca",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796378848330,
-    "expiresAt": 1796379154970,
+    "expiresAt": 1796382462266,
     "patchId": "0df0e449438a8b03db190d8db73cbe68b41e7a3a"
   },
   "events": {
@@ -7781,6 +7791,35 @@
         "layer": "product",
         "materialSha": "837a4463f3824647411420e1efa3ff6f5860579a",
         "phase": "sync"
+      }
+    },
+    "finish:a06ba12b-47ce-43cd-9f4a-c5560c498183:finish:3:s6-complete": {
+      "digest": "235097602d18cbab5b11f2fef355274461750aca7869a5013a3bf09957de7ec4",
+      "issue": 1669,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1669,
+        "at": 1796378862266,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "837a4463f3824647411420e1efa3ff6f5860579a",
+        "phase": "review",
+        "evidence": {
+          "id": "20261204T095618205-5c7d11fd",
+          "requestId": "s6:1669:3566c370240de1316f40de7c5d6fe7ae",
+          "runId": 47310690234,
+          "materialSha": "837a4463f3824647411420e1efa3ff6f5860579a",
+          "status": "passed",
+          "finishedAt": "2026-12-04T10:06:37.910Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47310690234",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Принятый дизайн e701d94188 и рабочий патч — визуальная основа. Патч применим на текущем dev ac17367b2 без конфликтов; это проверка применимости, не интеграция. Визуальные решения не переоткрываем. Основные открытые инженерные стыки: общий расчёт ширин/высот и свет, строгий v2 без потери v1/legacy, прежние полномочия записи и импорт. Прошу проверить, что критерии различают черновик/записанный план, цифровую эмуляцию touch/физическое устройство и доказательство повторного открытия/совместимости. Формат ТЗ проверен локальной командой spec-check; вердикта этот шаг не даёт.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
