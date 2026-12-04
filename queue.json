@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33296,
+  "revision": 33297,
   "nextTicket": 859,
   "nextFence": 859,
   "tasks": {
@@ -6791,188 +6791,26 @@
     },
     "1666": {
       "issue": 1666,
+      "branch": "codex/1666-stable-audit-2-1",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1666-stable-audit-2-1",
-      "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 858,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796348420959,
-      "reviewEntry": 1,
-      "patchId": "673b5cfb6b0be6af04c9f5a97884b441aa069c48",
-      "changedFiles": [
-        "demo/smoke_device_battery_zigbee.mjs",
-        "demo/smoke_device_contact_mixed_radius.mjs",
-        "demo/smoke_iso_device_signal.mjs",
-        "demo/smoke_iso_direct_input.mjs",
-        "demo/smoke_iso_label_bounds.mjs",
-        "demo/smoke_iso_light_fade.mjs",
-        "demo/smoke_iso_room_hover.mjs",
-        "demo/smoke_iso_room_label_metrics.mjs",
-        "demo/smoke_iso_theme_walls.mjs",
-        "demo/smoke_live_pan_coverage.mjs",
-        "demo/smoke_plan_3d_live_camera.mjs",
-        "demo/smoke_roof_windows.mjs",
-        "demo/smoke_room_fit.mjs",
-        "demo/smoke_room_metrics_alignment.mjs",
-        "demo/smoke_smooth_zoom.mjs",
-        "demo/smoke_summary_camera_motion.mjs",
-        "demo/smoke_ui_polish_1132.mjs",
-        "demo/smoke_vacuum_camera.mjs",
-        "demo/smoke_zigbee_led_topology.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.0.1/1666.json",
-        "src/houseplan-card.ts",
-        "src/iso-perspective-floor.ts",
-        "src/plan-3d-captions.ts",
-        "src/plan-3d-host.ts",
-        "src/styles/iso-lab-markers.styles.ts",
-        "src/svg-perspective-coordinates.ts"
-      ],
-      "s6": {
-        "id": "20261204T012535556-80151314",
-        "requestId": "s6:1666:fea11b7a8b9e6d47ec30f98f53da1e41",
-        "runId": 47243073000,
-        "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-        "status": "passed",
-        "finishedAt": "2026-12-04T01:39:56.593Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47243073000",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
+      "mergedSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
+      "mergedAt": 1796348852886,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1666:1:673b5cfb6b0be6af04c9f5a97884b441aa069c48:69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-      "reviewMaterial": {
-        "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-        "expectedBase": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "patchId": "673b5cfb6b0be6af04c9f5a97884b441aa069c48"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1666:1:673b5cfb6b0be6af04c9f5a97884b441aa069c48:69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "eventId": "github:47245493003:1:tick:0:review-retry",
-        "at": 1796348467719,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1666,
-        "requestId": "review:1666:1:673b5cfb6b0be6af04c9f5a97884b441aa069c48:69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "kind": "code",
-        "base": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-        "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-        "patchId": "673b5cfb6b0be6af04c9f5a97884b441aa069c48",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1666,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1666",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Связано с #1650 и #1132. Стартовый материал аудита: [v2.1.0-beta.1](https://github.com/Matysh/houseplan-card/releases/tag/v2.1.0-beta.1). Ветка аудита: [b8dfe96f403](https://github.com/Matysh/houseplan-card/commit/b8dfe96f403b5cbe29b48d311e882eb68f84e09a).\n\nНа опубликованном ZIP прошли 123 сценария HA E2E и четыре импорта. После разбора успешно повторены 19 браузерных отказов. Пять исправлений продукта дополнительно проверены независимым ревью: [подпись](https://github.com/Matysh/houseplan-card/actions/runs/47221252472), [вписывание комнаты](https://github.com/Matysh/houseplan-card/actions/runs/47222073473), [пылесос](https://github.com/Matysh/houseplan-card/actions/runs/47226293588), [порядок подписей](https://github.com/Matysh/houseplan-card/actions/runs/47227122941) и [высота лент](https://github.com/Matysh/houseplan-card/actions/runs/47229316133). В проверке лент координаты SVG сравниваются с независимой проекцией модели WebGL на её фактической высоте.\n\n25 кадров из расширенного визуального набора ждут отдельного принятия.\n\nНа пересечении с #1665 сохранены отдельные поля состояния движения маршрутов и матрица зоны нажатия подписи. На итоговой базе 69dc316b прошли адресные сценарии удержания связей во время вращения и совпадения целей LED с пространственной моделью после орбиты и панорамирования. В проверку слияния включена проверка вращения из #1665."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокеров нет, работу можно принять. Все четыре пункта ТЗ закрыты небольшими продуктовыми правками, браузерные тесты переведены на измерение фактического кадра WebGL.\n1. Вписывание комнаты: физический путь теперь срабатывает только в свободной камере, поэтому в фиксированном ракурсе пресет сохраняется.\n2. Зона нажатия подписи комнаты: экранный размер возвращён обратной матрицей плоскости.\n3. Маршрут пылесоса и LED-плоскости: в свободной камере их проецирует та же матрица view-projection, что и WebGL, на фактической высоте ленты.\n4. Zigbee-числа: подписи устройств рисуются после подписей комнат.\nЯ сверил математику проекции, CSS-композицию, вызывающие пути и жизненный цикл обновления. Существенных дефектов не нашёл. Остаются необязательные пожелания по надёжности допущений в `projectPlanSvg`. Поведение WebKit/iOS не проверено.",
-          "understanding": "Проблема. В dev вошла свободная 3D-камера из #1650. Stable-прогон v2.1.0-beta.1 выявил регрессии:\n- нажатие «вписать комнату» в фиксированном ракурсе переводило камеру в свободный режим и теряло пресет;\n- невидимая зона нажатия подписи комнаты наследовала мировую плоскость подписи и сжималась с расстоянием;\n- маршрут пылесоса и LED-плоскости в свободной камере оставались на аффинной линзе пресета и отставали от пола WebGL; концы связей Zigbee для LED считались по той же старой линзе;\n- после переноса подписей в WebGL число LQI могло закрываться текстом комнаты.\n\nКак теперь устроено.\n1) `_fitRoom` идёт в `fitRoom` хоста только при `freeCamera`. Иначе работает прежний путь через проецированный crop и `_zoom`; от этого crop строится пресетная камера `plan3dCamera`.\n2) `projectOverlays` для каждой подписи комнаты считает `--hp-room-world-hit-plane` — обратную матрицу к `--hp-room-world-plane`. Новое правило `::before` обладает большей специфичностью (6 против 5) и применяет её. Матрица `plan3dLabelPlane` — чистая гомография: третья строка и столбец единичные. Поэтому уплощение дочернего 3D-преобразования не ломает компенсацию, и центр зоны остаётся на якоре.\n3) `projectPlanSvg` берёт локальные пиксели плоскости и через `viewBox` и обратную аффинную матрицу пола (единственный `matrix(...)` из `isoFloorMatrixCss`) переводит их в мир на высоте `elevation`. Затем применяется VP камеры, и результат пишется как CSS `matrix3d` с `transform-origin:0 0`. Столбцы я пересчитал: формулы `(m[i]+m[i+3])*w/2` и `(m[i+3]-m[i+1])*h/2` соответствуют переходу NDC→пиксели. Для LED высота передаётся через `data-hp-3d-led-plane`, у пылесоса `Number(null)` даёт 0, то есть пол. CSS `!important` применяется только под `[data-hp-free-camera]`. Поэтому при возврате к пресету снова работает инлайновая линза, а устаревшая переменная игнорируется — `readIsoPerspectiveSvg` тоже проверяет атрибут стадии.\n4) В `readIsoPerspectiveSvg` добавлена ветка для LED-плоскости в свободной камере: прямая и обратная гомография по той же переменной. Ею пользуются `zigbee-topology-endpoint` (концы связей) и `led-strip-runtime.nearestOwner` (выбор ленты под указателем). Пылесос намеренно остаётся на линзе пресета. DOM-шайба по-прежнему стоит в координатах пресета, а `syncVacuumTips` переводит её экранный центр обратно в координаты пола плоскости. Затем новая физическая проекция плоскости рисует кончик в той же точке пола, что и нативный маркер.\n5) `Plan3dCaptionLayer` добавляет сначала планарные подписи (комнаты), затем остальные (устройства). В одном меше с `depthWrite:false` треугольники рисуются в порядке буфера. Страницы атласа создаются по порядку, а при равной глубине прозрачные объекты three сортируются по id. Значит, LQI ложится поверх текста комнаты, а тест глубины против стен сохраняется.\n\nРазобранные пути: `draw`→`projectOverlays`; `updated()`→`_spatial.sync()`→`host.present()`→`draw`. По этому пути новые DOM-плоскости, созданные Lit, получают переменную до отрисовки кадра. Также проверены `syncVacuumTips`, `nearestOwner`, специфичность CSS и путь вписывания комнаты в пресете.",
-          "analysis": [
-            {
-              "topic": "Вписывание комнаты в фиксированном ракурсе",
-              "assessment": "Минимальное и точное исправление: одно условие на `freeCamera` возвращает пресетному режиму проверенный путь через crop. Свободный режим сохраняет физическое вписывание от живой позы. Отдельной логики не добавлено.",
-              "evidence": "src/houseplan-card.ts:9021–9031. Тест smoke_room_fit.mjs теперь требует `!host.freeCamera` вместе с отступами. smoke_iso_label_bounds.mjs и smoke_plan_3d_live_camera.mjs явно входят в свободную камеру, чтобы проверять нативное вписывание."
-            },
-            {
-              "topic": "Экранная зона нажатия подписи комнаты",
-              "assessment": "Обратная матрица корректна, потому что `plan3dLabelPlane` — плоская гомография со столбцом z = (0,0,1,0), так что уплощение `::before` в плоскость родителя её не искажает. Translate и transform-origin компенсируются: центр зоны остаётся на якоре `--hp-free-x/y`. При вырожденной матрице переменная снимается, срабатывает fallback на identity, и зона просто сжимается, как раньше. Правило действует и в пресете, где тоже выставлен `data-hp-3d-room-captions`, — это соответствует ТЗ.",
-              "evidence": "src/plan-3d-host.ts:485–496; src/plan-3d-label-plane.ts:12–16; src/styles/iso-lab-markers.styles.ts:19–21 против :49–51 (специфичность 6 против 5)."
-            },
-            {
-              "topic": "Физическая проекция SVG-плоскостей пылесоса и LED",
-              "assessment": "Удачное решение: SVG-содержимое и его входные координаты остаются в аффинной системе пресета, меняется только внешняя линза. Благодаря этому не тронуты генерация путей, синхронизация кончика и hit-тесты. Математика столбцов и нормировка совпадают с NDC→пиксели. Вызывается на каждом кадре, включая `cameraOnly`, а `present()` после каждого Lit-обновления вызывает `draw`, поэтому новые плоскости не остаются без переменной. Слабое место — неявное допущение, что бокс плоскости (inset:0 внутри `.iso-scene-surface`/devlayer) совпадает по началу и размеру с боксом canvas: расчёт ведётся по `canvas.getBoundingClientRect()`. Тесты сейчас его подтверждают (`fullCanvas`), но в коде оно не зафиксировано.",
-              "evidence": "src/plan-3d-host.ts:459–463, 500–525; src/iso-perspective-floor.ts:21; src/houseplan-card.ts:15042–15050, 15906–15912; src/card-plan-3d.ts:475; src/houseplan-card.ts:6387."
-            },
-            {
-              "topic": "Привязка концов маршрута пылесоса и маркера",
-              "assessment": "Обратный перевод шайбы по линзе пресета в `syncVacuumTips` и физическая проекция той же плоскости дают кончик в точке пола, где стоит нативный маркер. Это и есть общая пространственная привязка из ТЗ. Тест проверяет её независимо: точку, измеренную браузером через probe-rect, сравнивает с проекцией `marker.center` камерой WebGL.",
-              "evidence": "src/vacuum-view.ts:33–53; demo/smoke_vacuum_camera.mjs:93–118; demo/helpers/painted-svg-point.mjs."
-            },
-            {
-              "topic": "Концы связей Zigbee для LED на фактической высоте",
-              "assessment": "Новая ветка `readIsoPerspectiveSvg` повторяет матрицу из `projectPlanSvg` и согласована с ней. Высота берётся из `ribbon.height ?? sectionHeight` — того же источника, что у WebGL-ленты. Тест сравнивает DOM-центр гало с независимой проекцией модели после орбиты и после панорамирования (`physicalError < .8`).",
-              "evidence": "src/svg-perspective-coordinates.ts:14–34; src/zigbee-topology-endpoint.ts:61; demo/smoke_zigbee_led_topology.mjs:227–235, 305–325."
-            },
-            {
-              "topic": "Порядок подписей WebGL",
-              "assessment": "Перестановка при сборке — самый дешёвый способ получить 2D-порядок наложения без отдельного прохода рендера. Сигнатура кэша не меняется. Тест на пикселях честный: позицию пересечения выбирают по изолированным снимкам, затем требуют `preserved === ink`.",
-              "evidence": "src/plan-3d-captions.ts:162–169, 233–234; demo/smoke_ui_polish_1132.mjs:28–125, 160–169."
-            },
-            {
-              "topic": "Изменения браузерных тестов",
-              "assessment": "Большая часть правок адаптирует тесты к поведению #1650: колесо и кнопки зума в 3D двигают физическую камеру, правая кнопка — панорамирование, первый поворот возвращает к пресету. Измерения перенесены с `_view`/`crop` на фактическую позу `viewport.painted.camera`. Удалённый сценарий векторного fallback #1478 опирался на `_liveIsoRasterInput`, которого в `src` уже нет, так что потери покрытия нет. Правки фикстур (смещения датчиков в smoke_iso_device_signal, `d_leak.y` в smoke_device_battery_zigbee) оправданы тем, что подписи теперь подчиняются тесту глубины. Проверяемые утверждения при этом не ослаблены. Сценарий с батареей восстанавливает раскладку после цикла.",
-              "evidence": "demo/smoke_live_pan_coverage.mjs:483–627; demo/smoke_iso_device_signal.mjs:25–29, 96–108; demo/smoke_device_battery_zigbee.mjs:189–216, 332–335; поиск `_liveIsoRasterInput` по src пуст."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "`projectPlanSvg` и новая ветка `readIsoPerspectiveSvg` переводят локальные пиксели плоскости по боксу canvas. Если плоскость когда-нибудь окажется не той же ширины или не в том же начале координат, что canvas (другой контейнер, отступ zoomwrap, переходный размер сцены), невидимые hit-пути LED разойдутся с WebGL, хотя концы Zigbee останутся верными. Дешёвое усиление: брать `offsetWidth/offsetHeight` самой плоскости для `sx/sy` и учитывать смещение её `offsetParent` относительно canvas. Альтернатива — короткий комментарий с этим инвариантом. Цена — пара строк; выгода — защита от тихого расхождения при будущих правках разметки.",
-            "Высота для пылесоса сейчас получается из `Number(null) === 0`. Явный параметр (`layer === 'led' ? Number(attr) : 0`) или атрибут высоты у обеих плоскостей сделал бы намерение очевидным. Это мелочь, на поведение не влияет."
-          ],
-          "boundaries": "Сборку и тесты не запускал (S7). Использованы итоги S6: run 47243073000 со статусом passed на материале 5f3e28b5, а также ссылки исполнителя на адресные прогоны и ревью пяти исправлений. Их содержимое я не открывал, поэтому прохождение конкретных проверок подтверждаю только этими данными.\n\nИзучено по исходникам: plan-3d-host.ts (draw, projectOverlays, projectPlanSvg, present), plan-3d-label-plane.ts, svg-perspective-coordinates.ts, iso-perspective-floor.ts, vacuum-view.ts, plan-3d-captions.ts, нужные участки houseplan-card.ts (`_fitRoom`, `_floorTransform`, рендер LED и пылесоса, updated), card-plan-3d.ts, стили iso-lab-markers, хелпер painted-svg-point и изменённые smoke-тесты.\n\nНе проверено:\n- как WebKit/iOS рисует матрицы `matrix3d` для плоскостей, которые в свободной камере пересекают плоскость камеры (w≤0), например когда камера внутри дома;\n- визуальные кадры: 25 кадров расширенного набора, по словам автора, ждут отдельного принятия и в этот вердикт не входят."
-        },
-        "usage": {
-          "input_tokens": 70,
-          "cache_creation_input_tokens": 139330,
-          "cache_read_input_tokens": 3274571,
-          "output_tokens": 25722,
-          "output_tokens_details": {
-            "thinking_tokens": 16256
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 139330,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 1032,
-              "cache_read_input_tokens": 123745,
-              "cache_creation_input_tokens": 15585,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 15585
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокеров нет, работу можно принять. Все четыре пункта ТЗ закрыты небольшими продуктовыми правками, браузерные тесты переведены на измерение фактического кадра WebGL.\n1. Вписывание комнаты: физический путь теперь срабатывает только в свободной камере, поэтому в фиксированном ракурсе пресет сохраняется.\n2. Зона нажатия подписи комнаты: экранный размер возвращён обратной матрицей плоскости.\n3. Маршрут пылесоса и LED-плоскости: в свободной камере их проецирует та же матрица view-projection, что и WebGL, на фактической высоте ленты.\n4. Zigbee-числа: подписи устройств рисуются после подписей комнат.\nЯ сверил математику проекции, CSS-композицию, вызывающие пути и жизненный цикл обновления. Существенных дефектов не нашёл. Остаются необязательные пожелания по надёжности допущений в `projectPlanSvg`. Поведение WebKit/iOS не проверено.\n\n## Понимание решения\n\nПроблема. В dev вошла свободная 3D-камера из #1650. Stable-прогон v2.1.0-beta.1 выявил регрессии:\n- нажатие «вписать комнату» в фиксированном ракурсе переводило камеру в свободный режим и теряло пресет;\n- невидимая зона нажатия подписи комнаты наследовала мировую плоскость подписи и сжималась с расстоянием;\n- маршрут пылесоса и LED-плоскости в свободной камере оставались на аффинной линзе пресета и отставали от пола WebGL; концы связей Zigbee для LED считались по той же старой линзе;\n- после переноса подписей в WebGL число LQI могло закрываться текстом комнаты.\n\nКак теперь устроено.\n1) `_fitRoom` идёт в `fitRoom` хоста только при `freeCamera`. Иначе работает прежний путь через проецированный crop и `_zoom`; от этого crop строится пресетная камера `plan3dCamera`.\n2) `projectOverlays` для каждой подписи комнаты считает `--hp-room-world-hit-plane` — обратную матрицу к `--hp-room-world-plane`. Новое правило `::before` обладает большей специфичностью (6 против 5) и применяет её. Матрица `plan3dLabelPlane` — чистая гомография: третья строка и столбец единичные. Поэтому уплощение дочернего 3D-преобразования не ломает компенсацию, и центр зоны остаётся на якоре.\n3) `projectPlanSvg` берёт локальные пиксели плоскости и через `viewBox` и обратную аффинную матрицу пола (единственный `matrix(...)` из `isoFloorMatrixCss`) переводит их в мир на высоте `elevation`. Затем применяется VP камеры, и результат пишется как CSS `matrix3d` с `transform-origin:0 0`. Столбцы я пересчитал: формулы `(m[i]+m[i+3])*w/2` и `(m[i+3]-m[i+1])*h/2` соответствуют переходу NDC→пиксели. Для LED высота передаётся через `data-hp-3d-led-plane`, у пылесоса `Number(null)` даёт 0, то есть пол. CSS `!important` применяется только под `[data-hp-free-camera]`. Поэтому при возврате к пресету снова работает инлайновая линза, а устаревшая переменная игнорируется — `readIsoPerspectiveSvg` тоже проверяет атрибут стадии.\n4) В `readIsoPerspectiveSvg` добавлена ветка для LED-плоскости в свободной камере: прямая и обратная гомография по той же переменной. Ею пользуются `zigbee-topology-endpoint` (концы связей) и `led-strip-runtime.nearestOwner` (выбор ленты под указателем). Пылесос намеренно остаётся на линзе пресета. DOM-шайба по-прежнему стоит в координатах пресета, а `syncVacuumTips` переводит её экранный центр обратно в координаты пола плоскости. Затем новая физическая проекция плоскости рисует кончик в той же точке пола, что и нативный маркер.\n5) `Plan3dCaptionLayer` добавляет сначала планарные подписи (комнаты), затем остальные (устройства). В одном меше с `depthWrite:false` треугольники рисуются в порядке буфера. Страницы атласа создаются по порядку, а при равной глубине прозрачные объекты three сортируются по id. Значит, LQI ложится поверх текста комнаты, а тест глубины против стен сохраняется.\n\nРазобранные пути: `draw`→`projectOverlays`; `updated()`→`_spatial.sync()`→`host.present()`→`draw`. По этому пути новые DOM-плоскости, созданные Lit, получают переменную до отрисовки кадра. Также проверены `syncVacuumTips`, `nearestOwner`, специфичность CSS и путь вписывания комнаты в пресете.\n\n## Разбор решения\n\n### Вписывание комнаты в фиксированном ракурсе\n\nМинимальное и точное исправление: одно условие на `freeCamera` возвращает пресетному режиму проверенный путь через crop. Свободный режим сохраняет физическое вписывание от живой позы. Отдельной логики не добавлено.\n\nОснование: src/houseplan-card.ts:9021–9031. Тест smoke_room_fit.mjs теперь требует `!host.freeCamera` вместе с отступами. smoke_iso_label_bounds.mjs и smoke_plan_3d_live_camera.mjs явно входят в свободную камеру, чтобы проверять нативное вписывание.\n\n### Экранная зона нажатия подписи комнаты\n\nОбратная матрица корректна, потому что `plan3dLabelPlane` — плоская гомография со столбцом z = (0,0,1,0), так что уплощение `::before` в плоскость родителя её не искажает. Translate и transform-origin компенсируются: центр зоны остаётся на якоре `--hp-free-x/y`. При вырожденной матрице переменная снимается, срабатывает fallback на identity, и зона просто сжимается, как раньше. Правило действует и в пресете, где тоже выставлен `data-hp-3d-room-captions`, — это соответствует ТЗ.\n\nОснование: src/plan-3d-host.ts:485–496; src/plan-3d-label-plane.ts:12–16; src/styles/iso-lab-markers.styles.ts:19–21 против :49–51 (специфичность 6 против 5).\n\n### Физическая проекция SVG-плоскостей пылесоса и LED\n\nУдачное решение: SVG-содержимое и его входные координаты остаются в аффинной системе пресета, меняется только внешняя линза. Благодаря этому не тронуты генерация путей, синхронизация кончика и hit-тесты. Математика столбцов и нормировка совпадают с NDC→пиксели. Вызывается на каждом кадре, включая `cameraOnly`, а `present()` после каждого Lit-обновления вызывает `draw`, поэтому новые плоскости не остаются без переменной. Слабое место — неявное допущение, что бокс плоскости (inset:0 внутри `.iso-scene-surface`/devlayer) совпадает по началу и размеру с боксом canvas: расчёт ведётся по `canvas.getBoundingClientRect()`. Тесты сейчас его подтверждают (`fullCanvas`), но в коде оно не зафиксировано.\n\nОснование: src/plan-3d-host.ts:459–463, 500–525; src/iso-perspective-floor.ts:21; src/houseplan-card.ts:15042–15050, 15906–15912; src/card-plan-3d.ts:475; src/houseplan-card.ts:6387.\n\n### Привязка концов маршрута пылесоса и маркера\n\nОбратный перевод шайбы по линзе пресета в `syncVacuumTips` и физическая проекция той же плоскости дают кончик в точке пола, где стоит нативный маркер. Это и есть общая пространственная привязка из ТЗ. Тест проверяет её независимо: точку, измеренную браузером через probe-rect, сравнивает с проекцией `marker.center` камерой WebGL.\n\nОснование: src/vacuum-view.ts:33–53; demo/smoke_vacuum_camera.mjs:93–118; demo/helpers/painted-svg-point.mjs.\n\n### Концы связей Zigbee для LED на фактической высоте\n\nНовая ветка `readIsoPerspectiveSvg` повторяет матрицу из `projectPlanSvg` и согласована с ней. Высота берётся из `ribbon.height ?? sectionHeight` — того же источника, что у WebGL-ленты. Тест сравнивает DOM-центр гало с независимой проекцией модели после орбиты и после панорамирования (`physicalError < .8`).\n\nОснование: src/svg-perspective-coordinates.ts:14–34; src/zigbee-topology-endpoint.ts:61; demo/smoke_zigbee_led_topology.mjs:227–235, 305–325.\n\n### Порядок подписей WebGL\n\nПерестановка при сборке — самый дешёвый способ получить 2D-порядок наложения без отдельного прохода рендера. Сигнатура кэша не меняется. Тест на пикселях честный: позицию пересечения выбирают по изолированным снимкам, затем требуют `preserved === ink`.\n\nОснование: src/plan-3d-captions.ts:162–169, 233–234; demo/smoke_ui_polish_1132.mjs:28–125, 160–169.\n\n### Изменения браузерных тестов\n\nБольшая часть правок адаптирует тесты к поведению #1650: колесо и кнопки зума в 3D двигают физическую камеру, правая кнопка — панорамирование, первый поворот возвращает к пресету. Измерения перенесены с `_view`/`crop` на фактическую позу `viewport.painted.camera`. Удалённый сценарий векторного fallback #1478 опирался на `_liveIsoRasterInput`, которого в `src` уже нет, так что потери покрытия нет. Правки фикстур (смещения датчиков в smoke_iso_device_signal, `d_leak.y` в smoke_device_battery_zigbee) оправданы тем, что подписи теперь подчиняются тесту глубины. Проверяемые утверждения при этом не ослаблены. Сценарий с батареей восстанавливает раскладку после цикла.\n\nОснование: demo/smoke_live_pan_coverage.mjs:483–627; demo/smoke_iso_device_signal.mjs:25–29, 96–108; demo/smoke_device_battery_zigbee.mjs:189–216, 332–335; поиск `_liveIsoRasterInput` по src пуст.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- `projectPlanSvg` и новая ветка `readIsoPerspectiveSvg` переводят локальные пиксели плоскости по боксу canvas. Если плоскость когда-нибудь окажется не той же ширины или не в том же начале координат, что canvas (другой контейнер, отступ zoomwrap, переходный размер сцены), невидимые hit-пути LED разойдутся с WebGL, хотя концы Zigbee останутся верными. Дешёвое усиление: брать `offsetWidth/offsetHeight` самой плоскости для `sx/sy` и учитывать смещение её `offsetParent` относительно canvas. Альтернатива — короткий комментарий с этим инвариантом. Цена — пара строк; выгода — защита от тихого расхождения при будущих правках разметки.\n- Высота для пылесоса сейчас получается из `Number(null) === 0`. Явный параметр (`layer === 'led' ? Number(attr) : 0`) или атрибут высоты у обеих плоскостей сделал бы намерение очевидным. Это мелочь, на поведение не влияет.\n\n## Границы анализа\n\nСборку и тесты не запускал (S7). Использованы итоги S6: run 47243073000 со статусом passed на материале 5f3e28b5, а также ссылки исполнителя на адресные прогоны и ревью пяти исправлений. Их содержимое я не открывал, поэтому прохождение конкретных проверок подтверждаю только этими данными.\n\nИзучено по исходникам: plan-3d-host.ts (draw, projectOverlays, projectPlanSvg, present), plan-3d-label-plane.ts, svg-perspective-coordinates.ts, iso-perspective-floor.ts, vacuum-view.ts, plan-3d-captions.ts, нужные участки houseplan-card.ts (`_fitRoom`, `_floorTransform`, рендер LED и пылесоса, updated), card-plan-3d.ts, стили iso-lab-markers, хелпер painted-svg-point и изменённые smoke-тесты.\n\nНе проверено:\n- как WebKit/iOS рисует матрицы `matrix3d` для плоскостей, которые в свободной камере пересекают плоскость камеры (w≤0), например когда камера внутри дома;\n- визуальные кадры: 25 кадров расширенного набора, по словам автора, ждут отдельного принятия и в этот вердикт не входят.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1 → 5f3e28b5c26c7efc5509bd35d4e1da602981d7ce\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1666, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nСвязано с #1650 и #1132. Стартовый материал аудита: [v2.1.0-beta.1](https://github.com/Matysh/houseplan-card/releases/tag/v2.1.0-beta.1). Ветка аудита: [b8dfe96f403](https://github.com/Matysh/houseplan-card/commit/b8dfe96f403b5cbe29b48d311e882eb68f84e09a).\n\nНа опубликованном ZIP прошли 123 сценария HA E2E и четыре импорта. После разбора успешно повторены 19 браузерных отказов. Пять исправлений продукта дополнительно проверены независимым ревью: [подпись](https://github.com/Matysh/houseplan-card/actions/runs/47221252472), [вписывание комнаты](https://github.com/Matysh/houseplan-card/actions/runs/47222073473), [пылесос](https://github.com/Matysh/houseplan-card/actions/runs/47226293588), [порядок подписей](https://github.com/Matysh/houseplan-card/actions/runs/47227122941) и [высота лент](https://github.com/Matysh/houseplan-card/actions/runs/47229316133). В проверке лент координаты SVG сравниваются с независимой проекцией модели WebGL на её фактической высоте.\n\n25 кадров из расширенного визуального набора ждут отдельного принятия.\n\nНа пересечении с #1665 сохранены отдельные поля состояния движения маршрутов и матрица зоны нажатия подписи. На итоговой базе 69dc316b прошли адресные сценарии удержания связей во время вращения и совпадения целей LED с пространственной моделью после орбиты и панорамирования. В проверку слияния включена проверка вращения из #1665.\n```\n\n</details>\n",
-        "createdAt": "2026-12-04T01:46:46.212Z",
-        "artifactId": 15794816121,
-        "runId": 47245542261,
-        "runAttempt": 1,
-        "completedAt": "2026-12-04T01:46:51Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47245542261",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796348848128,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7795,64 +7633,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1666,
-    "worker": "finish",
-    "token": "858:finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:1:admit",
-    "fence": 858,
-    "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-    "expectedBase": "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796348425439,
-    "expiresAt": 1796352442425,
-    "patchId": "673b5cfb6b0be6af04c9f5a97884b441aa069c48",
-    "reviewRequest": "review:1666:1:673b5cfb6b0be6af04c9f5a97884b441aa069c48:69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1"
-  },
+  "active": null,
   "events": {
-    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:2:synchronized": {
-      "digest": "cb43ee429719a6d35847f3ff8240dd351aa13a45dfde4aecfe7247f507f0adcb",
-      "issue": 1666
-    },
-    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:3:s6-label": {
-      "digest": "6f7f39515cb35620d566edd2e75af166426e8792590b0bf988ceb2b12c738c77",
-      "issue": 1666
-    },
-    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:4:review-requested": {
-      "digest": "d1ff4e814296dc857832206b34ec907d17f3c8a249fda5a8cbfe917ff10511c9",
-      "issue": 1666
-    },
-    "github:47245493003:1:tick:0:review-retry": {
-      "digest": "8d6cff838bceb7467bd1c66d3b8c4aa460c89fc9aea358712c2f07eaba042c52",
-      "issue": 1666
-    },
-    "github:47245493003:1:completions:message:c90505168e817a3013e85ad95736a5627d4eb50f1a761f8c7c6d76fa81392500": {
-      "digest": "62195078b88f750d0a2266d0ad2aa0408629e7a28524fe35b3607297ed0b7f90",
-      "issue": 1666
-    },
-    "github:47245493003:1:completions:message:d0ec127130fb3198eab01ae88ca36aa25a7b9421e8c824299477b75a112ec753": {
-      "digest": "50eb9e971afe154f50ffeedb7668a759e9926be9f2a6c2ffc92561b6bd6c0771",
-      "issue": 1666
-    },
-    "github:47245493003:1:completions:message:84b964826a194b44dbd8294a1638a6053e90c09065653563be18b8a0d7080b09": {
-      "digest": "465701e68d957cb695c61ce4d7e0f459f34a732cc8a357a1a741acef7120433b",
-      "issue": 1666
-    },
-    "github:47245493003:1:completions:message:8c286c9816caa45fc7a0a13e45cda89019d974c0c1a65af42f799645161a823e": {
-      "digest": "116949759e25365fc9e5ff31df2c0e57c7df6b1be7df60a7ba17a8972629e695",
-      "issue": 1666
-    },
-    "github:47246369512:1:tick:0:review-presentation": {
-      "digest": "9342b275a20a86895abb892364f20d6042bbbcab654f38916b4d5826f50687c4",
-      "issue": 1666
-    },
-    "github:47246369512:1:tick:0:review-complete": {
-      "digest": "cacfc9e616fe865ef13fed2dde37c6d48b92a896aa9f6efb969e55f67b9a8dfc",
-      "issue": 1666
-    },
-    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:9:automation-pending": {
-      "digest": "86adfb278de65a64ff8b2371700eecebdcac183220d7ca5d84269e733d112937",
-      "issue": 1666
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7879,66 +7661,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed": {
-      "digest": "619e10137aba8118d225ae2ada100027854f260365b5190ea6a3766874501bb7",
-      "issue": 1666,
-      "message": {
-        "kind": "queued",
-        "issue": 1666,
-        "at": 1796348420959,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-        "delivered": true
-      }
-    },
-    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:1:admit": {
-      "digest": "4b77ec6c7f30e1f9cdd6774a5cd65648a78c26cc8db03cda50e7a2dedca04a42",
-      "issue": 1666,
-      "message": {
-        "kind": "admitted",
-        "issue": 1666,
-        "at": 1796348425439,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:3:s6-complete": {
-      "digest": "d9dbd5e72e28eeb53e9e05c54e10c960a2fb3e6c6eca925a87b1d3e43e675068",
-      "issue": 1666,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1666,
-        "at": 1796348439044,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-        "phase": "review",
-        "evidence": {
-          "id": "20261204T012535556-80151314",
-          "requestId": "s6:1666:fea11b7a8b9e6d47ec30f98f53da1e41",
-          "runId": 47243073000,
-          "materialSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
-          "status": "passed",
-          "finishedAt": "2026-12-04T01:39:56.593Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47243073000",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Связано с #1650 и #1132. Стартовый материал аудита: [v2.1.0-beta.1](https://github.com/Matysh/houseplan-card/releases/tag/v2.1.0-beta.1). Ветка аудита: [b8dfe96f403](https://github.com/Matysh/houseplan-card/commit/b8dfe96f403b5cbe29b48d311e882eb68f84e09a).\n\nНа опубликованном ZIP прошли 123 сценария HA E2E и четыре импорта. После разбора успешно повторены 19 браузерных отказов. Пять исправлений продукта дополнительно проверены независимым ревью: [подпись](https://github.com/Matysh/houseplan-card/actions/runs/47221252472), [вписывание комнаты](https://github.com/Matysh/houseplan-card/actions/runs/47222073473), [пылесос](https://github.com/Matysh/houseplan-card/actions/runs/47226293588), [порядок подписей](https://github.com/Matysh/houseplan-card/actions/runs/47227122941) и [высота лент](https://github.com/Matysh/houseplan-card/actions/runs/47229316133). В проверке лент координаты SVG сравниваются с независимой проекцией модели WebGL на её фактической высоте.\n\n25 кадров из расширенного визуального набора ждут отдельного принятия.\n\nНа пересечении с #1665 сохранены отдельные поля состояния движения маршрутов и матрица зоны нажатия подписи. На итоговой базе 69dc316b прошли адресные сценарии удержания связей во время вращения и совпадения целей LED с пространственной моделью после орбиты и панорамирования. В проверку слияния включена проверка вращения из #1665.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
