@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 33900,
-  "nextTicket": 867,
+  "revision": 33901,
+  "nextTicket": 868,
   "nextFence": 867,
   "tasks": {
     "934": {
@@ -6600,6 +6600,20 @@
         "sourceSha": "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce"
       }
     },
+    "1668": {
+      "issue": 1668,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1668-passage-jambs",
+      "materialSha": "5bea394a0ddd3700522564788be69a650d796fb8",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 867,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796396059735,
+      "reviewEntry": 1
+    },
     "1669": {
       "issue": 1669,
       "branch": "codex/1669-window-sections",
@@ -7610,7 +7624,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1668
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7652,6 +7668,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "b4387bc9bded7a93e77cad495cb22816c9237d7d"
+      }
+    },
+    "finish:72c0d4fd-487d-4812-8b82-a0155b2ddfa4": {
+      "digest": "3cdfea59e72aa958188ed4774223cb0fcd0f0ebbf71c08bf95dd88871e5f1b87",
+      "issue": 1668,
+      "message": {
+        "kind": "queued",
+        "issue": 1668,
+        "at": 1796396059735,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "5bea394a0ddd3700522564788be69a650d796fb8"
       }
     }
   },
