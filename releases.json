@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1945,
+  "revision": 1946,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -479676,13 +479676,15 @@
           "from": "5bea394a0ddd3700522564788be69a650d796fb8",
           "to": "96a8008f5cfa79ea5e3631406f825c699dc5883c",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "cd6c4c06bb5f5b39ed517fbb3c8b948ed89a3ae3"
         },
         {
           "from": "96a8008f5cfa79ea5e3631406f825c699dc5883c",
           "to": "cd6c4c06bb5f5b39ed517fbb3c8b948ed89a3ae3",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "b5c1ae5cd70fbff0bfa163498c2e24bd4ebf5120"
         }
       ],
       "diagnostics": [],
@@ -480262,7 +480264,8 @@
           "sha": "95133612144d48e9022e3db122678c731715e2d1"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "b5c1ae5cd70fbff0bfa163498c2e24bd4ebf5120",
           "issue": 1675,
           "branch": "issue/1675-release-return-cd6c4c06bb5f",
           "worktree": "/home/matysh/hp-beta21-preparation/artifacts/process-next/return-worktrees/cd6c4c06bb5f",
@@ -487236,7 +487239,8 @@
     "beta21b3:publish:completion:51104e0b-3de5-45e7-ad58-7517b217b79f": "a778dfeedbc205c2094cf222fda3ff8e7724c2571bf433ac6648e353eb9b8802",
     "beta21b3:publish:completion:adb59998-c891-4862-8464-0515b5dc88f4": "4203585d5caa73db25c89830a030e61203c4e299a42877b3249f21c5c34054df",
     "beta21b3:publish:completion:5ad1fc3e-e70c-4825-9184-9be54254d6b7": "e5ada94270f80e5cd23426779576325f592dd67f3c09333875d3d157fe935a52",
-    "beta21b3:publish:completion:55d364c0-36bd-43fe-88e1-0a4521c61d21": "84cdbb28078bfa4b088f85a63635cfb222bdd9b8d43f67bb86d541a8507280ad"
+    "beta21b3:publish:completion:55d364c0-36bd-43fe-88e1-0a4521c61d21": "84cdbb28078bfa4b088f85a63635cfb222bdd9b8d43f67bb86d541a8507280ad",
+    "beta21b3:publish:completion:95ce439a-fcca-47b5-abef-041f540eaf1c": "f1d423d1b1165d7d21046c946fa76c272fba344836fc7fc9fbc33c8e706f67a0"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
