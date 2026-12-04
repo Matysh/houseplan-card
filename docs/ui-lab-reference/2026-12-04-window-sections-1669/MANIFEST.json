@@ -1,0 +1,30 @@
+{
+  "BASELINE.json": {
+    "bytes": 637,
+    "sha256": "0f43c792d3bd7668fdd132fe1f464b08b95c16bda903425249f160ff9012a282"
+  },
+  "JOURNAL.md": {
+    "bytes": 5991,
+    "sha256": "1003d5188838dc2996dce75d3ad58c53047c0461f541750a33a09a096a87456b"
+  },
+  "README.md": {
+    "bytes": 4377,
+    "sha256": "409e81d070f2cdef87b949a1a9108101286f3f36672d1238e6b12e2ae80caa2a"
+  },
+  "runtime-prototype.patch": {
+    "bytes": 81203,
+    "sha256": "39bdb73bbf4ba563ef2bd35e6c2bac2294ee73532caa0dd7e46e2871fd0353b9"
+  },
+  "screenshots/01-preview.jpg": {
+    "bytes": 35064,
+    "sha256": "a7a567c27a93177053342355d862426f65ca6a4d7033693a711638056ebbe7f6"
+  },
+  "screenshots/02-sections.jpg": {
+    "bytes": 37487,
+    "sha256": "ab208f81ec8114ef2a69aecd35f7dbacb37e56742e398c093376309d2fa6e84b"
+  },
+  "screenshots/03-door-width-focus.jpg": {
+    "bytes": 33260,
+    "sha256": "4cbc4cc46734be8b8338c2d3f3ef5dcf2f41e28e37cc8d63e4b0efd585aab194"
+  }
+}

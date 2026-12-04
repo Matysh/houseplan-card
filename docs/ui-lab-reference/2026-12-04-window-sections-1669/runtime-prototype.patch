@@ -1,0 +1,1102 @@
+diff --git a/demo/ui-lab/default-plan/fixture.json b/demo/ui-lab/default-plan/fixture.json
+index ced38943f2..4677a53f51 100644
+--- a/demo/ui-lab/default-plan/fixture.json
++++ b/demo/ui-lab/default-plan/fixture.json
+@@ -1083,12 +1083,18 @@
+                 {
+                   "id": "lab_object_1965",
+                   "hinge": "start",
+-                  "manual": "closed"
++                  "manual": "closed",
++                  "door": true
+                 },
+                 {
+                   "id": "lab_object_1966",
+-                  "hinge": "end",
++                  "hinge": "fixed",
+                   "manual": "closed"
++                },
++                {
++                  "id": "lab_1669_third",
++                  "hinge": "end",
++                  "manual": "open"
+                 }
+               ]
+             }
+diff --git a/src/editors/opening-features-fields.ts b/src/editors/opening-features-fields.ts
+index 56b044ebc3..913206a993 100644
+--- a/src/editors/opening-features-fields.ts
++++ b/src/editors/opening-features-fields.ts
+@@ -1,11 +1,71 @@
+ /** UI-059 using the shared form controls, with no persistence or global lab state. */
+-import { html, nothing, type TemplateResult } from 'lit';
++import { html, svg, nothing, type TemplateResult } from 'lit';
++import { windowLeafLayout } from '../window-leaf-layout';
+ import { selectControl } from '../settings-select-control';
+-import { helpLabel } from './form-kit';
++import { helpLabel, unitInput } from './form-kit';
+ import { draftWindowFeatures, type OpeningDialogDraft } from '../opening-dialog-model';
+ import { openingSlideDirection, resolveOpeningPosition, type OpeningStateReader } from '../opening-features';
+ import type { MotionOpeningFeatures, OpeningLeaf, OpeningManualPosition } from '../types';
+ 
++// Transient drag paint belongs to the mounted dialog, never to the saved draft.
++const leafDrags = new WeakMap<HTMLElement, { id: string; slot: number | null }>();
++const leafDragHost = (event: DragEvent) => (event.currentTarget as Element).closest<HTMLElement>('.opening-leaf-list-section')!;
++function paintLeafDrop(host: HTMLElement, slot: number | null): void {
++  const drag = leafDrags.get(host);
++  const rows = [...host.querySelectorAll<HTMLElement>('.opening-leaf-row')];
++  const source = rows.findIndex(row => row.dataset.sectionId === drag?.id);
++  if (slot === source || slot === source + 1) slot = null;
++  if (drag) drag.slot = slot;
++  rows.forEach((row, i) => {
++    row.classList.toggle('leaf-drag-source', !!drag && i === source);
++    row.classList.toggle('leaf-drop-before', slot === i);
++    row.classList.toggle('leaf-drop-after', slot === rows.length && i === rows.length - 1);
++  });
++  const drawing = host.querySelector<HTMLElement>('.opening-section-drawing')!;
++  const targets = [...drawing.querySelectorAll<HTMLElement>('.opening-preview-drag')];
++  drawing.querySelectorAll('[data-preview-leaf]').forEach((group, i) => group.classList.toggle('leaf-drag-source', !!drag && i === source));
++  const marker = drawing.querySelector<HTMLElement>('.opening-preview-insertion')!;
++  marker.hidden = slot === null;
++  if (slot !== null) {
++    const target = targets[Math.min(slot, targets.length - 1)];
++    marker.style.left = `${target.offsetLeft + (slot === targets.length ? target.offsetWidth : 0)}px`;
++  }
++}
++function startLeafDrag(event: DragEvent, id: string, disabled: boolean): void {
++  const host = leafDragHost(event);
++  if (disabled || host.querySelectorAll('.opening-leaf-row').length < 2) { event.preventDefault(); return; }
++  leafDrags.set(host, { id, slot: null });
++  event.dataTransfer?.setData('text/plain', id);
++  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
++  paintLeafDrop(host, null);
++}
++function overLeafDrag(event: DragEvent): void {
++  const host = leafDragHost(event);
++  if (!leafDrags.has(host)) return;
++  const drawing = host.querySelector<HTMLElement>('.opening-section-drawing')!;
++  const list = host.querySelector<HTMLElement>('.opening-leaf-list')!;
++  const contains = (element: HTMLElement) => {
++    const r = element.getBoundingClientRect();
++    return event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
++  };
++  const horizontal = contains(drawing), vertical = contains(list);
++  if (!horizontal && !vertical) { paintLeafDrop(host, null); return; }
++  const targets = [...(horizontal ? drawing.querySelectorAll<HTMLElement>('.opening-preview-drag') : list.querySelectorAll<HTMLElement>('.opening-leaf-row'))];
++  let slot = targets.findIndex(element => {
++    const r = element.getBoundingClientRect();
++    return horizontal ? event.clientX < (r.left + r.right) / 2 : event.clientY < (r.top + r.bottom) / 2;
++  });
++  if (slot < 0) slot = targets.length;
++  event.preventDefault();
++  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
++  paintLeafDrop(host, slot);
++}
++function endLeafDrag(event: DragEvent): void {
++  const host = leafDragHost(event);
++  leafDrags.delete(host);
++  paintLeafDrop(host, null);
++}
++
+ export interface OpeningFeatureFieldOptions {
+   sensors?: boolean;
+   part?: 'all' | 'mechanism' | 'position';
+@@ -19,6 +79,8 @@ export interface OpeningFeatureFieldOptions {
+   sourceName(entity: string): string;
+   bool(value: boolean, change: (value: boolean) => void, disabled: boolean, field: string): TemplateResult;
+   preview?: TemplateResult;
++  sillCm?: number;
++  heightCm?: number;
+   disabled: boolean;
+   confirmRemove(leaf: OpeningLeaf, index: number): Promise<boolean>;
+ }
+@@ -75,11 +137,54 @@ export function openingFeatureFields(o: OpeningFeatureFieldOptions): TemplateRes
+   if (d.type !== 'window') return html``;
+   const features = draftWindowFeatures(d), edit = d.editingLeaf;
+   const publish = () => o.setDraft({ ...d, openingFeatures: features, featuresTouched: true });
++  const layout = windowLeafLayout(features.leaves,d.lengthCm);
++  const number = (n:number) => Number(n.toFixed(1)).toLocaleString();
++  const error = layout.deficit > .000001 ? t('opening.features.width_deficit',{value:number(layout.deficit)})
++    : layout.remainder > .000001 ? t('opening.features.width_remainder',{value:number(layout.remainder)})
++    : layout.fixedInvalid ? t('opening.features.width_minimum') : '';
++  const move = (id:string, before:number) => {
++    const from = features.leaves.findIndex(leaf=>leaf.id===id);
++    if(from<0 || before<0 || before>=features.leaves.length || from===before) return;
++    const [leaf]=features.leaves.splice(from,1); features.leaves.splice(before,0,leaf); publish();
++  };
++  const sectionName=(leaf:OpeningLeaf)=>t(leaf.door?'opening.features.section_door':'opening.features.section_window');
++  const fullHeight=(o.sillCm ?? 53.2)+(o.heightCm ?? 86.8);
++  const topDiagram=html`<figure class="opening-section-preview"><div class="opening-section-drawing">
++    <svg viewBox="0 0 400 124" role="img" aria-label=${t('opening.features.section_preview')}>
++      ${features.leaves.map((leaf,i)=>{
++        const box=layout.sections[i], x=4+box.start*392, w=(box.end-box.start)*392;
++        const h=leaf.door?92:92*(o.heightCm ?? 86.8)/fullHeight;
++        return svg`<g data-preview-leaf=${leaf.id}><rect x=${x+1} y="4" width=${Math.max(1,w-2)} height=${h} rx="1"
++          fill=${leaf.door&&leaf.opaque?'var(--secondary-text-color)':'#7fc5e1'} fill-opacity=".24" stroke="var(--secondary-text-color)" stroke-width="1.5"></rect>
++          ${leaf.hinge==='fixed'?nothing:svg`<path d=${leaf.hinge==='top'?`M ${x+4} 7 L ${x+w/2} ${h} L ${x+w-4} 7`:
++            leaf.hinge==='end'?`M ${x+w-4} 7 L ${x+4} ${h/2+4} L ${x+w-4} ${h}`:`M ${x+4} 7 L ${x+w-4} ${h/2+4} L ${x+4} ${h}`}
++            fill="none" stroke="var(--secondary-text-color)" stroke-width="1" opacity=".55"></path>`}
++          <text x=${x+w/2} y="114" text-anchor="middle" fill="var(--primary-text-color)" font-size="12">${number(box.widthCm)} ${t('opening.features.cm')}</text>
++        </g>`;
++      })}
++      <line x1="2" y1="98" x2="398" y2="98" stroke="var(--divider-color)"></line>
++    </svg>${features.leaves.map((leaf,index)=>html`<button type="button" class="opening-preview-drag"
++      style=${`left:${1+layout.sections[index].start*98}%;width:${(layout.sections[index].end-layout.sections[index].start)*98}%`}
++      draggable=${!o.disabled && features.leaves.length>1} ?disabled=${o.disabled || features.leaves.length<2}
++      aria-label=${t('opening.features.reorder',{number:index+1})} data-hp-tooltip=${t('opening.features.reorder_hint')}
++      @dragstart=${(event:DragEvent)=>startLeafDrag(event,leaf.id,o.disabled)}
++      @keydown=${(event:KeyboardEvent)=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();move(leaf.id,index+(event.key==='ArrowLeft'?-1:1));}}}></button>`)}
++      <span class="opening-preview-insertion" hidden aria-hidden="true"></span>
++    </div><figcaption>${t('opening.features.total_width',{value:number(d.lengthCm)})}</figcaption></figure>`;
+   if (!edit) return html`
+     ${label('direction')}${selectControl({ name: 'opening-window-side', value: features.side,
+       options: [...o.directionOptions], disabled: o.disabled,
+       onChange: side => { features.side = side; publish(); } })}
+-    <section class="opening-leaf-list-section">
++    <section class="opening-leaf-list-section" @dragenter=${overLeafDrag} @dragover=${overLeafDrag} @dragend=${endLeafDrag}
++      @dragleave=${overLeafDrag}
++      @drop=${(event:DragEvent)=>{
++        // Resolve the release point too: crossing nested controls may emit a
++        // dragleave after their last dragover, without leaving this section.
++        overLeafDrag(event);
++        event.preventDefault();const host=leafDragHost(event), drag=leafDrags.get(host);
++        endLeafDrag(event);
++        if(!o.disabled && drag?.slot!=null){const from=features.leaves.findIndex(leaf=>leaf.id===drag.id);move(drag.id,drag.slot-(from<drag.slot?1:0));}
++      }}>${topDiagram}
+       <div class="opening-leaf-heading"><strong>${t('opening.features.leaves')}</strong>
+         <span class="hpf-action-help"><button type="button" class="btn ghost hpf-action-icon"
+           data-hp="action" data-action="opening-leaf-add" aria-label=${t('opening.features.add')}
+@@ -90,15 +195,25 @@ export function openingFeatureFields(o: OpeningFeatureFieldOptions): TemplateRes
+           }}><ha-icon icon="mdi:plus"></ha-icon></button>
+           <hp-help .ariaLabel=${t('opening.features.add')} .text=${t('opening.features.help_leaves')}></hp-help></span>
+       </div>
++      ${error?html`<div class="rhint opening-width-error" role="alert">${error}</div>`:nothing}
++      ${features.leaves.some(leaf=>leaf.width_cm!==undefined)?html`<button type="button" class="btn ghost opening-auto-reset"
++        ?disabled=${o.disabled} @click=${()=>{features.leaves.forEach(leaf=>delete leaf.width_cm);publish();}}>${t('opening.features.all_auto')}</button>`:nothing}
+       <div class="opening-leaf-list">${features.leaves.map((leaf, index) => {
+         const state = resolveOpeningPosition(leaf, 'closed', o.read);
+-        return html`<div class="opening-leaf-row">
++        return html`<div class="opening-leaf-row" data-section-id=${leaf.id}>
++          <button type="button" class="btn ghost hpf-action-icon opening-leaf-drag" draggable=${!o.disabled}
++            aria-label=${t('opening.features.reorder',{number:index+1})} data-hp-tooltip=${t('opening.features.reorder_hint')}
++            ?disabled=${o.disabled || features.leaves.length<2} @dragstart=${(event:DragEvent)=>startLeafDrag(event,leaf.id,o.disabled)}
++            @keydown=${(event:KeyboardEvent)=>{if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();move(leaf.id,index+(event.key==='ArrowUp'?-1:1));}}}>
++            <ha-icon icon="mdi:drag-vertical"></ha-icon></button>
+           <button type="button" class="btn ghost hpf-action-option opening-leaf-open" data-hp="action"
+             data-action="opening-leaf-edit" data-leaf-id=${leaf.id} ?disabled=${o.disabled}
+             @click=${() => o.setDraft({ ...d, editingLeaf: { id: leaf.id, value: structuredClone(leaf), dirty: false } })}>
+-            <ha-icon icon=${state.amount ? 'mdi:window-open-variant' : 'mdi:window-closed-variant'}></ha-icon>
++            <ha-icon icon=${leaf.door ? 'mdi:door' : 'mdi:window-closed-variant'}></ha-icon>
+             <span class="opening-leaf-copy"><strong>${t('opening.features.leaf', { number: index + 1 })}</strong>
+-              <small>${positionLabel(state.amount)} · ${leaf.contact ? o.sourceName(leaf.contact) : t('opening.features.manual')}</small></span>
++              <small>${sectionName(leaf)} · ${t(`opening.features.hinge_${leaf.hinge}`)}</small>
++              <small>${number(layout.sections[index].widthCm)} ${t('opening.features.cm')} · ${t(leaf.width_cm===undefined?'opening.features.width_auto':'opening.features.width_fixed')}
++                ${leaf.hinge==='fixed'?nothing:html` · ${positionLabel(state.amount)}`}</small></span>
+             ${leaf.shade?.enabled ? html`<ha-icon icon=${shadeStatus(leaf).icon}
+               data-hp-tooltip=${shadeStatus(leaf).text} aria-label=${shadeStatus(leaf).text}></ha-icon>` : nothing}
+             <ha-icon icon="mdi:chevron-right"></ha-icon>
+@@ -114,8 +229,13 @@ export function openingFeatureFields(o: OpeningFeatureFieldOptions): TemplateRes
+       ${features.leaves.length === 4 ? html`<p class="rhint opening-leaf-limit">${t('opening.features.limit')}</p>` : nothing}
+     </section>`;
+   const leaf = edit.value;
+-  const change = (patch: Partial<OpeningLeaf>) => o.setDraft({ ...d,
+-    editingLeaf: { ...edit, value: { ...leaf, ...patch }, dirty: true } });
++  const fixed = leaf.hinge === 'fixed';
++  const change = (patch: Partial<OpeningLeaf>) => {
++    const value={...leaf,...patch};
++    if(value.door && value.hinge!=='start' && value.hinge!=='end') value.hinge='start';
++    if(value.width_cm===undefined) delete value.width_cm;
++    o.setDraft({...d,editingLeaf:{...edit,value,dirty:true}});
++  };
+   const shade = leaf.shade || { enabled: false, manual: 'open' as const };
+   const choose = (key: string, value: string, options: readonly { value: string; label: string }[], onChange: (value: string) => void) =>
+     html`<div class="opening-leaf-field">${label(key)}${selectControl({ name: `opening-leaf-${key}`, value,
+@@ -124,13 +244,27 @@ export function openingFeatureFields(o: OpeningFeatureFieldOptions): TemplateRes
+       disabled: o.disabled, onChange })}</div>`;
+   return html`<div class="opening-leaf-form" data-kind="window-leaf">${o.preview || nothing}
+     <div class="opening-leaf-group">
+-      ${o.sensors === false ? nothing : choose('contact', leaf.contact || '', o.contacts, contact => change({ contact: contact || null }))}
+-      ${o.sensors !== false && leaf.contact ? html`<label class="hpf-check hpf-check-wrap srcrow">${o.bool(!!leaf.invert,
++      <div class="opening-leaf-field">${label('hinge')}${selectControl({ name:'opening-leaf-hinge',value:leaf.hinge,
++        options:(leaf.door?['start','end']:['start','end','top','fixed']).map(value=>({value,label:t(`opening.features.hinge_${value}`)})),
++        disabled:o.disabled,onChange:hinge=>change({hinge:hinge as OpeningLeaf['hinge']}) })}</div>
++      <label class="hpf-check hpf-check-wrap srcrow">${o.bool(!!leaf.door,door=>change({door}),o.disabled,'opening-leaf-door')}
++        <span>${caption('is_door')}</span></label>
++      ${leaf.door?html`<div class="opening-leaf-field">${label('door_material')}${selectControl({name:'opening-leaf-material',value:leaf.opaque?'opaque':'glass',
++        options:['glass','opaque'].map(value=>({value,label:t(`opening.features.material_${value}`)})),disabled:o.disabled,onChange:value=>change({opaque:value==='opaque'})})}</div>
++        <div class="rhint">${t('opening.features.door_height',{value:number(fullHeight)})}</div>
++        ${leaf.hinge!=='start' && leaf.hinge!=='end'?html`<div class="rhint opening-width-error" role="alert">${t('opening.features.door_hinge_required')}</div>`:nothing}`:nothing}
++      <div class="opening-leaf-field"><label for="opening-leaf-width">${caption('width')}</label>
++        ${unitInput({id:'opening-leaf-width',unit:t('opening.features.cm'),min:leaf.door?60:20,max:d.lengthCm,step:.1,wide:true,
++          placeholder:t('opening.features.width_auto'),value:features.leaves.length===1?String(d.lengthCm):leaf.width_cm===undefined?'':String(leaf.width_cm),
++          disabled:o.disabled||features.leaves.length===1,
++          onInput:text=>change({width_cm:text===''?undefined:Number(text)})})}
++        <div class="rhint">${features.leaves.length===1?t('opening.features.single_width'):t('opening.features.width_hint',{min:leaf.door?60:20})}</div>
++      </div>
++      ${fixed?html`<div class="rhint">${t('opening.features.fixed_hint')}</div>`:nothing}
++      ${fixed || o.sensors === false ? nothing : choose('contact', leaf.contact || '', o.contacts, contact => change({ contact: contact || null }))}
++      ${!fixed && o.sensors !== false && leaf.contact ? html`<label class="hpf-check hpf-check-wrap srcrow">${o.bool(!!leaf.invert,
+         invert => change({ invert }), o.disabled, 'opening-leaf-invert')}<span>${caption('invert')}</span></label>` : nothing}
+-      ${manualField(leaf, 'closed', 'opening-leaf-position', manual => change({ manual }))}
+-      <div class="opening-leaf-field">${label('hinge')}${selectControl({ name: 'opening-leaf-hinge', value: leaf.hinge,
+-        options: ['start', 'end', 'top'].map(value => ({ value, label: t(`opening.features.hinge_${value}`) })),
+-        disabled: o.disabled, onChange: hinge => change({ hinge: hinge as OpeningLeaf['hinge'] }) })}</div>
++      ${fixed ? nothing : manualField(leaf, 'closed', 'opening-leaf-position', manual => change({ manual }))}
+     </div>
+     <div class="opening-leaf-group">
+       <label class="hpf-check hpf-check-wrap srcrow">${o.bool(shade.enabled, enabled => change({ shade: { ...shade, enabled } }),
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 329aa7c1a8..73ab83a234 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -3228,7 +3228,7 @@ export class HouseplanCard extends LitElement {
+       closedDoorPlacement: projection === 'iso' && this._spaceDisplayForRender().showBorders ? 'iso-volume' : 'flat',
+       openingAmount: opening => this._openingAmtForProjection(opening, projection),
+       openingIntervals: opening => openingTransmissionIntervals(opening,
+-        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null),
++        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm),
+       geometryFingerprint: this._liveRt?.geometry(raw),
+       }) };
+       this._floorLightMemo.set(raw, lightMemo);
+@@ -13332,7 +13332,7 @@ export class HouseplanCard extends LitElement {
+     // carrier. Only an independent partition window is excluded from exterior
+     // sunlight (#132, ADR 282 Stage 1).
+     const windows = solarWindowOpenings(this._openingsR, opening => openingTransmissionIntervals(opening,
+-      eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null));
++      eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm));
+     const key = sunGeometryKey(this._openingWallIndexFor(space, zeroWalls.contour).key,
+       physicalBodiesKey(this._floorKey(space.id), this._cellCm, this._gridPitch), windows,
+       [sun.azimuth, sun.elevation, north, origin, sunRoomSettingsKey(space.rooms)], zeroWalls);
+@@ -13345,7 +13345,12 @@ export class HouseplanCard extends LitElement {
+         this._floorCacheBuilds.isoSun++;
+         this._isoSunCache = { key, openings, beams: isoRuntime.computeIsoSunLights({
+           rooms, windows, azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight, zeroWalls,
+-          sillHeightByOpening: Object.fromEntries(openings.map(o => [o.id, o.windowProfile?.glassBottom ?? 0])),
++          sillHeightByOpening: Object.fromEntries(openings.map(o => [o.id, Math.min(...(o.sections??[o]).map(s=>s.windowProfile?.glassBottom??0))])),
++          aperturesByOpening: Object.fromEntries(openings.filter(o=>o.sections).map(o=>{
++            const length=Math.hypot(o.axis.end[0]-o.axis.start[0],o.axis.end[1]-o.axis.start[1]);
++            const fraction=(p:readonly number[])=>((p[0]-o.axis.start[0])*o.axis.tangent[0]+(p[1]-o.axis.start[1])*o.axis.tangent[1])/length;
++            return [o.id,o.sections!.map(s=>({start:fraction(s.axis.start),end:fraction(s.axis.end),bottom:s.windowProfile?.glassBottom??0,top:s.hiddenByCut?0:s.apertureTop}))];
++          })),
+           topHeightByOpening: Object.fromEntries(openings.map(o => [o.id, o.hiddenByCut ? 0 : o.apertureTop])),
+           wallDepthByOpening: Object.fromEntries(openings.map(o => [o.id, o.face.depth])),
+         }) };
+@@ -13783,7 +13788,7 @@ export class HouseplanCard extends LitElement {
+       gridPitch: this._gridPitch,
+       openingAmount: opening => this._openingAmtForProjection(opening, this._renderProjection),
+       openingIntervals: opening => openingTransmissionIntervals(opening,
+-        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null),
++        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm),
+       geometryFingerprint: this._liveRt?.geometry(raw), // #850: once per record, epoch and scale
+     });
+     const cacheKey = `${space.id}|${revision.fingerprint}`;
+diff --git a/src/houseplan-editor-runtime.ts b/src/houseplan-editor-runtime.ts
+index 39482e9382..985de9adac 100644
+--- a/src/houseplan-editor-runtime.ts
++++ b/src/houseplan-editor-runtime.ts
+@@ -26,7 +26,7 @@ import { graphOpeningRun, graphOpeningRunTarget } from './graph-opening-run';
+ import { translateAuthoredCoordinate } from './authored-grid';
+ import { sendHouseplanWrite } from './large-write-transport';
+ import { resolveOpeningVisual, openingWindowHandleSides, motionOpeningFeatures, assertOpeningFeatures } from './opening-features';
+-import { acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type OpeningDialogDraft } from './opening-dialog-model';
++import { openingWidthDraftInvalid, openingLeafDraftInvalid, acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type OpeningDialogDraft } from './opening-dialog-model';
+ import {
+   hasOpeningSpanHeight, openingDialogVerticalFields, openingHeightBounds, openingHeightDefault, openingHeightDraftInvalid,
+ } from './opening-dialog-model';
+@@ -6762,9 +6762,11 @@ public _saveOpening(): void {
+     const model = this.host._spaceModel();
+     if (!d || !sp || !model) return;
+     if (d.editingLeaf) {
++      if (openingLeafDraftInvalid(d)) return;
+       this.host._openingDialog = acceptOpeningLeafDraft(d);
+       return;
+     }
++    if (openingWidthDraftInvalid(d)) return;
+     const supportsSpanHeight = this.host._haOpeningSpanHeightApi === 1;
+     const verticalFields = openingDialogVerticalFields(d.type, supportsSpanHeight);
+     if (verticalFields.some(field => openingHeightDraftInvalid(d, field, this.host._imperial))) return;
+@@ -11228,10 +11230,12 @@ public _renderOpeningDialog(): TemplateResult {
+       read: eid => this.host._openingEntityAvailable(eid) ? this.host.planHost.environment.states[eid] : null,
+       sourceName: eid => String(this.host.planHost.environment.states[eid]?.attributes?.friendly_name || eid),
+       contacts, shadeContacts, directionOptions, preview,
++      sillCm:d.sill_height_cm ?? openingHeightDefault('window','sill_height_cm',spaceSettings),
++      heightCm:d.height_cm ?? openingHeightDefault('window','height_cm',spaceSettings),
+       bool: (value, change, disabled, field) => this._boolInput(value, change, disabled, field),
+       disabled: this.host._haOpeningFeaturesApi !== 1,
+       confirmRemove: async (leaf, index) => {
+-        const configured = !!(leaf.contact || leaf.invert || leaf.shade || leaf.manual === 'open' || leaf.hinge === 'top');
++        const configured = !!(leaf.contact || leaf.invert || leaf.shade || leaf.manual === 'open' || leaf.hinge === 'top' || leaf.door || leaf.width_cm !== undefined || leaf.hinge === 'fixed');
+         const accepted = !configured || await this.host._confirmDanger({ key: 'opening-leaf-remove', kind: 'destructive',
+           title: this.host._t('opening.features.confirm_remove_title'),
+           message: this.host._t('opening.features.confirm_remove_body', { number: index + 1 }),
+@@ -11386,7 +11390,7 @@ public _renderOpeningDialog(): TemplateResult {
+             <button class="btn ghost" data-hp="dialog-cancel" @click=${() => this._closeOpeningDialog()}>${this.host._t('btn.cancel')}</button>
+             <button class="btn on" data-hp="dialog-confirm"
+               ?disabled=${!!d.openingFeatures && (d.openingFeatures.version !== 1 || this.host._haOpeningFeaturesApi !== 1)
+-                || !leafEdit && verticalFields.some(field => openingHeightDraftInvalid(d,field,this.host._imperial))}
++                || openingLeafDraftInvalid(d) || !leafEdit && (openingWidthDraftInvalid(d) || verticalFields.some(field => openingHeightDraftInvalid(d,field,this.host._imperial)))}
+               @click=${() => this._saveOpening()}>
+               <ha-icon icon="mdi:check"></ha-icon>${this.host._t(leafEdit ? 'opening.features.done' : 'btn.save')}
+             </button>
+diff --git a/src/i18n/de.json b/src/i18n/de.json
+index 7440fd5c6f..9dc8aa4156 100644
+--- a/src/i18n/de.json
++++ b/src/i18n/de.json
+@@ -330,7 +330,7 @@
+   "opening.features.side": "Zur Seite {side}",
+   "opening.features.contact": "Öffnungs-/Schließsensor",
+   "opening.features.invert": "Zustand umkehren",
+-  "opening.features.hinge": "Scharniere",
++  "opening.features.hinge": "Opening",
+   "opening.features.hinge_start": "Links",
+   "opening.features.hinge_end": "Rechts",
+   "opening.features.hinge_top": "Öffnet nach oben",
+@@ -345,7 +345,7 @@
+   "opening.features.help_position": "Ohne Sensor wird eine manuelle Position gespeichert. Ein zugeordneter Sensor hat Vorrang; fehlende Daten bleiben unbekannt.",
+   "opening.features.help_contact": "Den genauen Sensor oder ein kompatibles Cover wählen. Das Entfernen seines Symbols löst diese Zuordnung nicht.",
+   "opening.features.help_invert": "Kehrt eine bekannte Sensorposition um. Unbekannte oder nicht verfügbare Zustände bleiben unbekannt.",
+-  "opening.features.help_hinge": "Anfang und Ende beziehen sich auf das Fenster. In 3D kippt die obere Öffnung um die feste Unterkante; das flache Symbol bleibt unverändert.",
++  "opening.features.help_hinge": "Choose left/right hinges, upward opening or a fixed section. Fixed sections ignore the opening sensor. Doors only support left or right hinges.",
+   "opening.features.help_shade": "Lichtblockierung nur für diesen Flügel. Keine physischen Rollladenblätter werden gezeichnet.",
+   "opening.features.help_shade_contact": "Ein zugeordneter Sensor oder ein Cover bestimmt die Position. Ohne Zuordnung gilt die manuelle Position.",
+   "opening.features.confirm_remove_title": "Flügel entfernen?",
+@@ -1496,5 +1496,32 @@
+   "view.menu_disabled": "Das Gerät oder die Entität ist in Home Assistant deaktiviert.",
+   "view.menu_unverified": "Die Zuordnung in Home Assistant wurde nicht bestätigt.",
+   "backup.error.invalid_alert_sources": "Ungültige Alarmbedingungen für das Gerät.",
+-  "kiosk.profile_locked": "Durch Bildschirmprofil oder Link vorgegeben"
++  "kiosk.profile_locked": "Durch Bildschirmprofil oder Link vorgegeben",
++  "opening.features.hinge_fixed": "Fixed",
++  "opening.features.width_auto": "Auto",
++  "opening.features.width_fixed": "Manual",
++  "opening.features.cm": "cm",
++  "opening.features.section_window": "Window",
++  "opening.features.section_door": "Door",
++  "opening.features.is_door": "This is a door",
++  "opening.features.help_is_door": "The section starts at floor level and shares the window top and opening direction.",
++  "opening.features.door_material": "Panel",
++  "opening.features.help_door_material": "Glass transmits light while closed. An opaque panel blocks light when closed.",
++  "opening.features.material_glass": "Glazed",
++  "opening.features.material_opaque": "Opaque",
++  "opening.features.door_height": "Door height: {value} cm · from floor to the shared opening top.",
++  "opening.features.door_hinge_required": "Choose left or right hinges for this door.",
++  "opening.features.width": "Section width",
++  "opening.features.help_width": "Leave empty for automatic width. Fixed widths are preserved; Auto sections share the remaining space.",
++  "opening.features.width_hint": "Empty means Auto. Minimum: {min} cm. Manual widths remain unchanged when adding sections.",
++  "opening.features.fixed_hint": "Fixed sections stay closed. Sensor and manual position are inactive but retained for later use. Shades still work.",
++  "opening.features.width_deficit": "Missing {value} cm. Increase the opening or adjust section widths.",
++  "opening.features.width_remainder": "{value} cm remains unassigned. Adjust a width or set a section to Auto.",
++  "opening.features.width_minimum": "Minimum window width is 20 cm; door width is 60 cm. Adjust the widths.",
++  "opening.features.all_auto": "Reset all to Auto",
++  "opening.features.total_width": "Total opening width: {value} cm",
++  "opening.features.section_preview": "Opening section layout",
++  "opening.features.reorder": "Move section {number}",
++  "opening.features.reorder_hint": "Drag to reorder. Up and Down arrow keys also reorder sections.",
++  "opening.features.single_width": "A single section occupies the entire opening width."
+ }
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index b392577d21..2daa1eacfc 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -330,7 +330,7 @@
+   "opening.features.side": "Toward side {side}",
+   "opening.features.contact": "Open/close sensor",
+   "opening.features.invert": "Invert state",
+-  "opening.features.hinge": "Hinges",
++  "opening.features.hinge": "Opening",
+   "opening.features.hinge_start": "Left",
+   "opening.features.hinge_end": "Right",
+   "opening.features.hinge_top": "Opens upward",
+@@ -345,7 +345,7 @@
+   "opening.features.help_position": "Without a sensor, choose a saved open or closed position. An assigned sensor always has priority; missing data stays unknown.",
+   "opening.features.help_contact": "Choose the exact sensor or compatible cover. Removing its marker from the plan does not remove this binding.",
+   "opening.features.help_invert": "Reverses a known sensor position. Unknown or unavailable remains unknown.",
+-  "opening.features.help_hinge": "Start and end are relative to this window. In 3D, upward opening tilts around the fixed lower edge; the Flat symbol stays unchanged.",
++  "opening.features.help_hinge": "Choose left/right hinges, upward opening or a fixed section. Fixed sections ignore the opening sensor. Doors only support left or right hinges.",
+   "opening.features.help_shade": "A light-blocking option for this leaf only. No physical shutter panels are drawn.",
+   "opening.features.help_shade_contact": "An assigned sensor or cover sets the shade position. Without one, use the manual position.",
+   "opening.features.confirm_remove_title": "Remove leaf?",
+@@ -1496,5 +1496,32 @@
+   "view.menu_disabled": "The device or entity is disabled in Home Assistant.",
+   "view.menu_unverified": "Home Assistant ownership has not been verified.",
+   "backup.error.invalid_alert_sources": "Invalid device alarm conditions.",
+-  "kiosk.profile_locked": "Set by a screen profile or link"
++  "kiosk.profile_locked": "Set by a screen profile or link",
++  "opening.features.hinge_fixed": "Fixed",
++  "opening.features.width_auto": "Auto",
++  "opening.features.width_fixed": "Manual",
++  "opening.features.cm": "cm",
++  "opening.features.section_window": "Window",
++  "opening.features.section_door": "Door",
++  "opening.features.is_door": "This is a door",
++  "opening.features.help_is_door": "The section starts at floor level and shares the window top and opening direction.",
++  "opening.features.door_material": "Panel",
++  "opening.features.help_door_material": "Glass transmits light while closed. An opaque panel blocks light when closed.",
++  "opening.features.material_glass": "Glazed",
++  "opening.features.material_opaque": "Opaque",
++  "opening.features.door_height": "Door height: {value} cm · from floor to the shared opening top.",
++  "opening.features.door_hinge_required": "Choose left or right hinges for this door.",
++  "opening.features.width": "Section width",
++  "opening.features.help_width": "Leave empty for automatic width. Fixed widths are preserved; Auto sections share the remaining space.",
++  "opening.features.width_hint": "Empty means Auto. Minimum: {min} cm. Manual widths remain unchanged when adding sections.",
++  "opening.features.fixed_hint": "Fixed sections stay closed. Sensor and manual position are inactive but retained for later use. Shades still work.",
++  "opening.features.width_deficit": "Missing {value} cm. Increase the opening or adjust section widths.",
++  "opening.features.width_remainder": "{value} cm remains unassigned. Adjust a width or set a section to Auto.",
++  "opening.features.width_minimum": "Minimum window width is 20 cm; door width is 60 cm. Adjust the widths.",
++  "opening.features.all_auto": "Reset all to Auto",
++  "opening.features.total_width": "Total opening width: {value} cm",
++  "opening.features.section_preview": "Opening section layout",
++  "opening.features.reorder": "Move section {number}",
++  "opening.features.reorder_hint": "Drag to reorder. Up and Down arrow keys also reorder sections.",
++  "opening.features.single_width": "A single section occupies the entire opening width."
+ }
+diff --git a/src/i18n/fr.json b/src/i18n/fr.json
+index b732745062..9b004a4901 100644
+--- a/src/i18n/fr.json
++++ b/src/i18n/fr.json
+@@ -330,7 +330,7 @@
+   "opening.features.side": "Vers le côté {side}",
+   "opening.features.contact": "Capteur d’ouverture/fermeture",
+   "opening.features.invert": "Inverser l’état",
+-  "opening.features.hinge": "Charnières",
++  "opening.features.hinge": "Opening",
+   "opening.features.hinge_start": "À gauche",
+   "opening.features.hinge_end": "À droite",
+   "opening.features.hinge_top": "Ouverture vers le haut",
+@@ -345,7 +345,7 @@
+   "opening.features.help_position": "Sans capteur, choisissez une position enregistrée. Un capteur affecté est prioritaire ; l’absence de données reste inconnue.",
+   "opening.features.help_contact": "Choisissez le capteur exact ou un cover compatible. Supprimer son icône ne supprime pas cette liaison.",
+   "opening.features.help_invert": "Inverse une position connue. Un état inconnu ou indisponible reste inconnu.",
+-  "opening.features.help_hinge": "Le début et la fin sont relatifs à la fenêtre. En 3D, l’ouverture vers le haut bascule autour du bord inférieur fixe ; le symbole à plat reste inchangé.",
++  "opening.features.help_hinge": "Choose left/right hinges, upward opening or a fixed section. Fixed sections ignore the opening sensor. Doors only support left or right hinges.",
+   "opening.features.help_shade": "Option de blocage de lumière pour ce vantail uniquement. Aucun panneau physique n’est dessiné.",
+   "opening.features.help_shade_contact": "Un capteur ou cover affecté définit la position. Sans liaison, utilisez la position manuelle.",
+   "opening.features.confirm_remove_title": "Supprimer le vantail ?",
+@@ -1496,5 +1496,32 @@
+   "view.menu_disabled": "L’appareil ou l’entité est désactivé dans Home Assistant.",
+   "view.menu_unverified": "L’appartenance dans Home Assistant n’a pas été confirmée.",
+   "backup.error.invalid_alert_sources": "Conditions d’alarme de l’appareil non valides.",
+-  "kiosk.profile_locked": "Défini par un profil écran ou un lien"
++  "kiosk.profile_locked": "Défini par un profil écran ou un lien",
++  "opening.features.hinge_fixed": "Fixed",
++  "opening.features.width_auto": "Auto",
++  "opening.features.width_fixed": "Manual",
++  "opening.features.cm": "cm",
++  "opening.features.section_window": "Window",
++  "opening.features.section_door": "Door",
++  "opening.features.is_door": "This is a door",
++  "opening.features.help_is_door": "The section starts at floor level and shares the window top and opening direction.",
++  "opening.features.door_material": "Panel",
++  "opening.features.help_door_material": "Glass transmits light while closed. An opaque panel blocks light when closed.",
++  "opening.features.material_glass": "Glazed",
++  "opening.features.material_opaque": "Opaque",
++  "opening.features.door_height": "Door height: {value} cm · from floor to the shared opening top.",
++  "opening.features.door_hinge_required": "Choose left or right hinges for this door.",
++  "opening.features.width": "Section width",
++  "opening.features.help_width": "Leave empty for automatic width. Fixed widths are preserved; Auto sections share the remaining space.",
++  "opening.features.width_hint": "Empty means Auto. Minimum: {min} cm. Manual widths remain unchanged when adding sections.",
++  "opening.features.fixed_hint": "Fixed sections stay closed. Sensor and manual position are inactive but retained for later use. Shades still work.",
++  "opening.features.width_deficit": "Missing {value} cm. Increase the opening or adjust section widths.",
++  "opening.features.width_remainder": "{value} cm remains unassigned. Adjust a width or set a section to Auto.",
++  "opening.features.width_minimum": "Minimum window width is 20 cm; door width is 60 cm. Adjust the widths.",
++  "opening.features.all_auto": "Reset all to Auto",
++  "opening.features.total_width": "Total opening width: {value} cm",
++  "opening.features.section_preview": "Opening section layout",
++  "opening.features.reorder": "Move section {number}",
++  "opening.features.reorder_hint": "Drag to reorder. Up and Down arrow keys also reorder sections.",
++  "opening.features.single_width": "A single section occupies the entire opening width."
+ }
+diff --git a/src/i18n/ru.json b/src/i18n/ru.json
+index 0581960d91..3002e75e74 100644
+--- a/src/i18n/ru.json
++++ b/src/i18n/ru.json
+@@ -330,7 +330,7 @@
+   "opening.features.side": "К стороне {side}",
+   "opening.features.contact": "Датчик открытия",
+   "opening.features.invert": "Инвертировать состояние",
+-  "opening.features.hinge": "Петли",
++  "opening.features.hinge": "Открывание",
+   "opening.features.hinge_start": "Слева",
+   "opening.features.hinge_end": "Справа",
+   "opening.features.hinge_top": "Открывается вверх",
+@@ -345,7 +345,7 @@
+   "opening.features.help_position": "Без датчика выберите сохранённое открытое или закрытое положение. Назначенный датчик всегда приоритетнее; отсутствие данных остаётся неизвестностью.",
+   "opening.features.help_contact": "Выберите точный датчик или совместимый cover. Удаление его значка с плана не удаляет эту привязку.",
+   "opening.features.help_invert": "Меняет известное положение датчика на противоположное. Недоступное или неизвестное остаётся неизвестным.",
+-  "opening.features.help_hinge": "Начало и конец — относительно самого окна. В объёмном виде верхнее открывание показано откидной створкой с неподвижным нижним краем; плоское обозначение не меняется.",
++  "opening.features.help_hinge": "Выберите сторону петель, открывание вверх или глухую секцию. Глухая секция не открывается и не использует датчик. Для двери доступны только петли слева или справа.",
+   "opening.features.help_shade": "Световая опция только этой створки. Физические полотна штор или ставней не рисуются.",
+   "opening.features.help_shade_contact": "Назначенный датчик или cover задаёт положение штор. Без привязки используется ручное положение.",
+   "opening.features.confirm_remove_title": "Удалить створку?",
+@@ -1496,5 +1496,32 @@
+   "view.menu_disabled": "Устройство или сущность отключены в Home Assistant.",
+   "view.menu_unverified": "Принадлежность в Home Assistant не подтверждена.",
+   "backup.error.invalid_alert_sources": "Некорректные условия тревог устройства.",
+-  "kiosk.profile_locked": "Задано профилем экрана или ссылкой"
++  "kiosk.profile_locked": "Задано профилем экрана или ссылкой",
++  "opening.features.hinge_fixed": "Глухая",
++  "opening.features.width_auto": "Авто",
++  "opening.features.width_fixed": "Вручную",
++  "opening.features.cm": "см",
++  "opening.features.section_window": "Окно",
++  "opening.features.section_door": "Дверь",
++  "opening.features.is_door": "Это дверь",
++  "opening.features.help_is_door": "Секция начинается от пола и доходит до общего верха окна. Направление открывания общее для всех секций.",
++  "opening.features.door_material": "Полотно",
++  "opening.features.help_door_material": "Стекло пропускает свет при закрытой двери. Непрозрачное полотно перекрывает свет, пока дверь закрыта.",
++  "opening.features.material_glass": "Остеклённое",
++  "opening.features.material_opaque": "Непрозрачное",
++  "opening.features.door_height": "Высота двери: {value} см · от пола до общего верха проёма.",
++  "opening.features.door_hinge_required": "Для двери выберите петли слева или справа.",
++  "opening.features.width": "Ширина секции",
++  "opening.features.help_width": "Пустое поле — автоматическая ширина. Фиксированные ширины сохраняются; оставшееся место делится между секциями «Авто».",
++  "opening.features.width_hint": "Пусто — авто. Минимум: {min} см. Заданные вручную размеры не меняются при добавлении секций.",
++  "opening.features.fixed_hint": "Глухая секция всегда закрыта. Датчик и ручное положение не используются; их настройки сохранятся при возврате к открываемой створке. Шторы продолжают работать.",
++  "opening.features.width_deficit": "Не хватает {value} см. Увеличьте проём или измените ширины секций.",
++  "opening.features.width_remainder": "Осталось распределить {value} см. Измените ширину или верните одной из секций «Авто».",
++  "opening.features.width_minimum": "Минимальная ширина окна — 20 см, двери — 60 см. Исправьте размеры секций.",
++  "opening.features.all_auto": "Вернуть всем авто",
++  "opening.features.total_width": "Общая ширина проёма: {value} см",
++  "opening.features.section_preview": "Распределение секций проёма",
++  "opening.features.reorder": "Переместить створку {number}",
++  "opening.features.reorder_hint": "Перетащите для изменения порядка. Клавиши ↑ и ↓ тоже меняют порядок.",
++  "opening.features.single_width": "Единственная секция занимает всю ширину проёма."
+ }
+diff --git a/src/iso-openings.ts b/src/iso-openings.ts
+index c3641eb484..b94251f071 100644
+--- a/src/iso-openings.ts
++++ b/src/iso-openings.ts
+@@ -4,6 +4,7 @@ import {
+ } from './iso-projection';
+ import { openingLeafOriginOffset } from './opening-symbol-placement';
+ import type { OpeningFeatures } from './types';
++import { windowLeafLayout } from './window-leaf-layout';
+ import { openingSlideDirection } from './opening-features';
+ 
+ export type IsoOpeningType = 'door' | 'window' | 'gate' | 'passage';
+@@ -37,6 +38,9 @@ export interface IsoOpeningInput {
+ 
+ export interface IsoOpeningLeafBasis {
+   leaf: number;
++  fixed?: boolean;
++  door?: boolean;
++  opaque?: boolean;
+   hinge: PlanPoint;
+   closedVector: PlanPoint;
+   quarterVector: PlanPoint;
+@@ -154,6 +158,7 @@ export interface IsoOpeningBasis {
+   face: IsoOpeningFaceBasis;
+   reveals: readonly IsoOpeningRevealBasis[];
+   leaves: readonly IsoOpeningLeafBasis[];
++  sections?: readonly IsoOpeningBasis[];
+ }
+ 
+ export type IsoOpeningSurfaceKind =
+@@ -311,6 +316,7 @@ export function buildIsoOpeningBasis(
+   wallHeight = ISO_WALL_HEIGHT,
+   policy: Readonly<IsoOpeningGeometryPolicy> = ISO_OPENING_GEOMETRY_POLICY,
+   profileReferenceHeight = wallHeight,
++  splitSections = true,
+ ): IsoOpeningBasis {
+   const faceCm = input.face.cm ?? 0;
+   if (!finite([
+@@ -376,14 +382,17 @@ export function buildIsoOpeningBasis(
+   if (input.type === 'passage') {
+     leaves = [];
+   } else if (explicitWindow) {
+-    const width = input.length / explicitWindow.leaves.length;
++    const layout = windowLeafLayout(explicitWindow.leaves,input.length/unit).sections;
+     const side = explicitWindow.side === 'negative' ? 1 : -1;
+     const neutral = { ...input, flipH: false, flipV: false };
+     leaves = explicitWindow.leaves.map((leaf, index) => {
++      const section=layout[index], width=(section.end-section.start)*input.length;
+       const end = leaf.hinge === 'end', top = leaf.hinge === 'top';
+-      const basis = leafBasis(neutral, index, [-half + index * width + (end ? width : 0), 0],
++      const basis = leafBasis(neutral, index, [-half + section.start*input.length + (end ? width : 0), 0],
+         [end ? -width : width, 0], top ? 0 : (end ? 1 : -1) * side * policy.windowTurnDeg,
+         wallHeight * policy.windowSashBottomRatio, wallHeight * policy.windowSashTopRatio);
++      basis.fixed=leaf.hinge==='fixed'; basis.door=leaf.door; basis.opaque=leaf.door && leaf.opaque;
++      if (basis.fixed) basis.turnDeg=0;
+       if (top) {
+         basis.translation = transformVector([0, -side * (input.topShift ?? 20)], input.angle, 1, 1);
+         basis.tiltSash = Object.freeze({
+@@ -424,8 +433,8 @@ export function buildIsoOpeningBasis(
+     leaves = [leafBasis(input, 0, [-half, 0], [input.length, 0], -policy.doorTurnDeg, 0,
+       wallHeight * policy.doorTopRatio, depth)];
+   }
+-  leaves = hiddenByCut ? [] : leaves.map(leaf=>({...leaf,
+-    bottom:input.type==='window'?bottom:0, top:visibleTop}));
++  leaves = leaves.filter(leaf=>visibleTop>(leaf.door?0:bottom)).map(leaf=>({...leaf,
++    bottom:input.type==='window'&&!leaf.door?bottom:0, top:visibleTop}));
+   const windowProfile = input.type === 'window' ? Object.freeze({
+     handleSides: Object.freeze([...(input.handleSides ?? [false,false])]) as readonly [boolean, boolean],
+     frameBottom: Math.min(bottom,wallHeight),
+@@ -436,12 +445,24 @@ export function buildIsoOpeningBasis(
+     glassTop: visibleTop,
+     member: profileReferenceHeight * policy.frameThicknessRatio,
+   }) : null;
++  const sections = splitSections && explicitWindow && explicitWindow.leaves.some(leaf=>leaf.door || leaf.width_cm!==undefined)
++    ? windowLeafLayout(explicitWindow.leaves,input.length/unit).sections.map((section,index)=>{
++      const config=explicitWindow.leaves[index], width=(section.end-section.start)*input.length;
++      const delta=(-.5+(section.start+section.end)/2)*input.length;
++      const child=buildIsoOpeningBasis({...input,x:input.x+tangent[0]*delta,y:input.y+tangent[1]*delta,length:width,
++        sill_height_cm:config.door?0:input.sill_height_cm,
++        height_cm:config.door?actualTop/unit:input.height_cm,
++        opening_features:{...explicitWindow,leaves:[{...config,width_cm:undefined}]}},wallHeight,policy,profileReferenceHeight,false);
++      return Object.freeze({...child,leaves:child.leaves.map(leaf=>Object.freeze({...leaf,leaf:index})),
++        reveals:child.reveals.filter(reveal=>reveal.jamb===0?index===0:index===explicitWindow.leaves.length-1)});
++    }) : undefined;
+   return Object.freeze({
++    ...(sections?{sections}:{}),
+     id: input.id,
+     sourceIndex: input.sourceIndex,
+     type: input.type,
+     wallHeight,
+-    apertureTop: visibleTop, hiddenByCut, actualTop,
++    apertureTop: visibleTop, hiddenByCut: sections ? sections.every(s=>s.hiddenByCut) : hiddenByCut, actualTop,
+     leafThickness: profileReferenceHeight * policy.leafThicknessRatio,
+     frameThickness: Math.min(profileReferenceHeight * policy.frameThicknessRatio,profileHeight/4),
+     windowProfile,
+@@ -629,7 +650,8 @@ export function isoOpeningMasonry(basis: IsoOpeningBasis) {
+   });
+ }
+ 
+-export function isoOpeningMasonryBands(basis:IsoOpeningBasis) {
++export function isoOpeningMasonryBands(basis:IsoOpeningBasis): {ring:readonly PlanPoint[];bottom:number;top:number}[] {
++  if(basis.sections) return basis.sections.flatMap(section=>isoOpeningMasonryBands(section));
+   const body=isoOpeningMasonry(basis); if(!body) return [];
+   const bands=[body];
+   if(basis.type==='window'&&!basis.hiddenByCut&&basis.apertureTop<basis.wallHeight)
+@@ -641,6 +663,7 @@ export function projectIsoOpeningMasonry(
+   basis: IsoOpeningBasis, camera: IsoCamera = ISO_CAMERA,
+   joins?: readonly [start: number, end: number],
+ ): readonly IsoOpeningSurface[] {
++  if(basis.sections) return basis.sections.flatMap(section=>projectIsoOpeningMasonry(section,camera));
+   const volume = isoOpeningMasonry(basis);
+   if (!volume) return [];
+   const {bottom, top} = volume;
+@@ -669,6 +692,7 @@ export function projectIsoOpeningStructure(
+   camera: IsoCamera = ISO_CAMERA,
+   masonry = false,
+ ): readonly IsoOpeningSurface[] {
++  if(basis.sections) return basis.sections.flatMap(section=>projectIsoOpeningStructure(section,camera,masonry));
+   if (basis.type === 'passage' && !masonry) return Object.freeze([]);
+   const surfaces: IsoOpeningSurface[] = masonry ? [...projectIsoOpeningMasonry(basis,camera)] : [];
+   if(basis.hiddenByCut) return surfaces;
+@@ -782,7 +806,7 @@ export function projectIsoOpeningStructure(
+       ),
+     );
+   }
+-  if (basis.face.depth > 1e-9) {
++  if (basis.face.depth > 1e-9 && bottom > 1e-9) {
+     if (masonry) {
+       const overhang = scaled(basis.face.offset, 1 + Math.min(member*.4,basis.face.depth*.2)/(basis.face.depth/2));
+       surfaces.push(...openingPrism([add(basis.axis.start,overhang),add(basis.axis.end,overhang),
+@@ -871,7 +895,7 @@ function windowSashSurfaces(
+     } else result.push(projectedSurface('window-glass','glass-side',inner(0),camera));
+     // Map each occupied side of the closed opening into the moving sash's
+     // local normal. A right-hand hinge reverses that normal.
+-    if (length >= profile.member * 5 && top - bottom >= profile.member * 5) {
++    if (!leaf.fixed && length >= profile.member * 5 && top - bottom >= profile.member * 5) {
+       const x = tilt ? length / 2 : length - (rail + insetX) / 2;
+       const z = tilt ? top - (rail + insetZ) / 2 : (bottom + top) / 2;
+       const grip = Math.min(profile.member * 1.65, length * .22, (top - bottom) * .22);
+@@ -1024,8 +1048,9 @@ export function projectIsoOpening(
+   lightTransparent = false,
+   shadeAmounts?: readonly (number | null | undefined)[],
+ ): IsoOpeningPanel[] {
++  if(basis.sections) return basis.sections.flatMap(section=>projectIsoOpening(section,amount,camera,detailed,lightTransparent,shadeAmounts));
+   return basis.leaves.map((storedLeaf) => {
+-    const sourceAmount = typeof amount === 'number' ? amount : amount[storedLeaf.leaf] ?? 0;
++    const sourceAmount = storedLeaf.fixed ? 0 : typeof amount === 'number' ? amount : amount[storedLeaf.leaf] ?? 0;
+     const liveAmount = Math.max(0, Math.min(1, Number.isFinite(sourceAmount) ? sourceAmount : 0));
+     const tilted = detailed && !!storedLeaf.tiltSash && !!basis.windowProfile;
+     const leaf = { ...storedLeaf,
+@@ -1058,7 +1083,7 @@ export function projectIsoOpening(
+     const glazed = detailed && basis.type === 'door' && lightTransparent;
+     const stileWidth = glazed ? Math.min(Math.hypot(...leaf.closedVector) * .09, (top - bottom) * .065) : 0;
+     const material = basis.type === 'window' ? 'light-window' : glazed ? 'glass-side' : 'matte-leaf';
+-    let surfaces = basis.type === 'window'
++    let surfaces = storedLeaf.opaque ? leafPrismSurfaces(leaf,tip,basis.leafThickness,camera) : basis.type === 'window'
+       ? windowSashSurfaces(basis, leaf, tip, camera, detailed, shadeAmounts?.[storedLeaf.leaf])
+       : glazed ? glazedDoorSurfaces(basis, leaf, tip, camera, stileWidth)
+       : leafPrismSurfaces(leaf, tip, basis.leafThickness, camera);
+@@ -1066,7 +1091,7 @@ export function projectIsoOpening(
+       surface.kind,surface.material,surface.points!.map(pose),camera,
+       { ...(surface.edge ? {edge:surface.edge} : {}), ...(surface.jamb !== undefined ? {jamb:surface.jamb} : {}) },
+     ));
+-    if (detailed && (basis.type==='door'||basis.type==='gate')) {
++    if (detailed && !storedLeaf.fixed && (basis.type==='door'||basis.type==='gate'||storedLeaf.opaque)) {
+       surfaces = [...surfaces,...openingHardware(basis,leaf,tip,camera,stileWidth)];
+       if(basis.type==='gate') surfaces=surfaces.map(surface=>surface.material==='matte-leaf'
+         ? {...surface,material:surface.kind==='leaf-front'||surface.kind==='leaf-back'?'gate-panel' as const:'gate-metal' as const}:surface);
+diff --git a/src/iso-sun.ts b/src/iso-sun.ts
+index d466129767..b9ee9d36f8 100644
+--- a/src/iso-sun.ts
++++ b/src/iso-sun.ts
+@@ -64,6 +64,7 @@ export interface IsoSunLight {
+  * Receivers and geometry, rather than a floor decal, determine the lit area. */
+ export type IsoSunLightInput = Pick<IsoSunInput, 'rooms' | 'windows' | 'access' | 'azimuth' | 'elevation'
+   | 'northDeg' | 'wallHeight' | 'wallDepthByOpening'> & {
++    aperturesByOpening?: Readonly<Record<string, readonly {start:number;end:number;bottom:number;top:number}[]>>;
+     sillHeightByOpening: Readonly<Record<string, number>>;
+     topHeightByOpening: Readonly<Record<string, number>>;
+     zeroWalls?: Pick<ZeroWallResolution, 'barriers' | 'contour'>;
+@@ -140,7 +141,10 @@ export function computeIsoSunLights(input: IsoSunLightInput): IsoSunLight[] {
+       center: [x, y], normal, tangent: [ux, uy], halfDepth, halfLength: w.length / 2,
+     }, barriers, direction, top);
+     if (!receiverPaths.length) return [];
+-    return (w.mask??[[0,1]]).flatMap(([lo,hi],interval) => {
++    const spans=(w.mask??[[0,1]]).flatMap(([lo,hi])=>(input.aperturesByOpening?.[w.id]??[{start:0,end:1,bottom,top}])
++      .map(section=>({lo:Math.max(lo,section.start),hi:Math.min(hi,section.end),bottom:section.bottom,top:section.top}))
++      .filter(section=>section.hi>section.lo && section.top>section.bottom));
++    return spans.flatMap(({lo,hi,bottom,top},interval) => {
+       if (![lo,hi].every(Number.isFinite)||lo<0||hi>1||!(hi>lo)) return [];
+       const a: [number,number]=[x+ux*w.length*(lo-.5),y+uy*w.length*(lo-.5)];
+       const b: [number,number]=[x+ux*w.length*(hi-.5),y+uy*w.length*(hi-.5)];
+diff --git a/src/opening-dialog-model.ts b/src/opening-dialog-model.ts
+index 539ff57d4b..fa6a132dca 100644
+--- a/src/opening-dialog-model.ts
++++ b/src/opening-dialog-model.ts
+@@ -1,6 +1,7 @@
+ /** Detached opening dialog; nested Done never writes the parent configuration. */
+ import type { OpeningCfg, OpeningFeatures, OpeningHost, OpeningLeaf, WindowOpeningFeatures } from './types';
+ import { materializeWindowFeatures, windowOpeningFeatures } from './opening-features';
++import { windowLeafLayout } from './window-leaf-layout';
+ import { spaceOpeningHeightDefault } from './opening-height-defaults';
+ import { OPENING_HEIGHT_BOUNDS, OPENING_SILL_BOUNDS, sceneHeightDraftInvalid, type SceneHeightDraftInput } from './editors/scene-height-input';
+ 
+@@ -81,3 +82,10 @@ export function acceptOpeningLeafDraft(draft: OpeningDialogDraft): OpeningDialog
+   features.leaves[index] = structuredClone(editing.value);
+   return { ...result, openingFeatures: features, featuresTouched: true };
+ }
++
++export function openingLeafDraftInvalid(d: OpeningDialogDraft): boolean {
++  return !!d.editingLeaf?.value.door && !['start', 'end'].includes(d.editingLeaf.value.hinge);
++}
++export function openingWidthDraftInvalid(d: OpeningDialogDraft): boolean {
++  return d.type === 'window' && !windowLeafLayout(draftWindowFeatures(d).leaves,d.lengthCm).valid;
++}
+diff --git a/src/opening-features.ts b/src/opening-features.ts
+index ea2a1719b7..6dd25d976f 100644
+--- a/src/opening-features.ts
++++ b/src/opening-features.ts
+@@ -3,6 +3,7 @@ import type {
+   MotionOpeningFeatures, OpeningCfg, OpeningLeaf, OpeningManualPosition,
+   OpeningShade, WindowOpeningFeatures,
+ } from './types';
++import { windowLeafLayout } from './window-leaf-layout';
+ import { openingAmount, pointInPolygon, roomPoly } from './logic';
+ 
+ export const OPENING_FEATURES_API = 1;
+@@ -19,6 +20,9 @@ export type OpeningInterval = readonly [number, number];
+ export interface ResolvedOpeningLeaf {
+   readonly id: string;
+   readonly hinge: OpeningLeaf['hinge'];
++  readonly door?: boolean;
++  readonly opaque?: boolean;
++  readonly width_cm?: number;
+   readonly amount: number;
+   readonly unknown: boolean;
+   readonly sensorDriven: boolean;
+@@ -57,11 +61,15 @@ export function assertOpeningFeatures(opening: Pick<OpeningCfg, 'type'> & { open
+     if (['contact', 'invert', 'flip_h', 'flip_v'].some(key => own(opening, key))) fail();
+     const ids = new Set<string>();
+     for (const leaf of f.leaves as unknown[]) {
+-      keys(leaf, ['id', 'hinge', 'manual', 'contact', 'invert', 'shade']);
++      keys(leaf, ['id', 'hinge', 'manual', 'contact', 'invert', 'shade', 'door', 'opaque', 'width_cm']);
+       const id = leaf.id;
+       if (typeof id !== 'string' || !id.trim() || id.length > 120 || ids.has(id)) return fail();
+       ids.add(id);
+-      if (typeof leaf.hinge !== 'string' || !['start', 'end', 'top'].includes(leaf.hinge)) fail();
++      if (typeof leaf.hinge !== 'string' || !['start', 'end', 'top', 'fixed'].includes(leaf.hinge)) fail();
++      if (own(leaf, 'door') && typeof leaf.door !== 'boolean') fail();
++      if (own(leaf, 'opaque') && typeof leaf.opaque !== 'boolean') fail();
++      if (own(leaf, 'width_cm') && (typeof leaf.width_cm !== 'number' || !Number.isFinite(leaf.width_cm) || leaf.width_cm <= 0)) fail();
++      if (leaf.door && leaf.hinge !== 'start' && leaf.hinge !== 'end') fail();
+       positionFields(leaf);
+       if (own(leaf, 'shade')) {
+         keys(leaf.shade, ['enabled', 'manual', 'contact', 'invert']);
+@@ -183,23 +191,25 @@ export function resolveOpeningVisual(opening: OpeningCfg, read: OpeningStateRead
+     { id: 'legacy-end', hinge: 'end', contact: opening.contact, invert: opening.invert },
+   ];
+   return { ...result, leaves: leaves.map(leaf => {
+-    const position = f ? resolveOpeningPosition(leaf, 'closed', read) : null;
+-    return { id: leaf.id, hinge: leaf.hinge, amount: position?.amount ?? (f ? 0 : implicitAmount),
+-      unknown: !!position && position.amount === null, sensorDriven: !!leaf.contact,
++    const position = leaf.hinge === 'fixed' ? {amount:0,source:'manual' as const} : f ? resolveOpeningPosition(leaf, 'closed', read) : null;
++    return { id: leaf.id, hinge: leaf.hinge, door:leaf.door, opaque:leaf.opaque, width_cm:leaf.width_cm, amount: position?.amount ?? (f ? 0 : implicitAmount),
++      unknown: !!position && position.amount === null, sensorDriven: leaf.hinge !== 'fixed' && !!leaf.contact,
+       ...(leaf.shade?.enabled ? { shade: resolveOpeningPosition(leaf.shade, 'open', read) } : {}),
+     };
+   }) };
+ }
+ 
+ /** Merge allowed neighbours BEFORE optical geometry, retaining the full parent aperture. */
+-export function openingTransmissionIntervals(opening: OpeningCfg, read: OpeningStateReader): OpeningInterval[] {
++export function openingTransmissionIntervals(opening: OpeningCfg, read: OpeningStateReader, totalCm?: number): OpeningInterval[] {
+   const f = windowOpeningFeatures(opening);
+   if (!f) return opening.type === 'window' && opening.opening_features !== undefined ? [] : [[0, 1]];
+   const intervals: [number, number][] = [];
++  const layout = windowLeafLayout(f.leaves, totalCm ?? 100 * f.leaves.length);
+   for (let i = 0; i < f.leaves.length; i++) {
+-    const shade = f.leaves[i].shade;
++    const leaf = f.leaves[i], shade = leaf.shade;
++    if (leaf.door && leaf.opaque && (leaf.hinge === 'fixed' || !(resolveOpeningPosition(leaf,'closed',read).amount! > 0))) continue;
+     if (shade?.enabled && resolveOpeningPosition(shade, 'open', read).amount === 0) continue;
+-    const start = i / f.leaves.length, end = (i + 1) / f.leaves.length;
++    const { start, end } = layout.sections[i];
+     const last = intervals[intervals.length - 1];
+     if (last && last[1] === start) last[1] = end;
+     else intervals.push([start, end]);
+@@ -218,7 +228,7 @@ export function reparameterizeOpeningFeatures(opening: OpeningCfg, intendedAngle
+   const window = windowOpeningFeatures(result);
+   if (window) {
+     window.leaves.reverse();
+-    for (const leaf of window.leaves) if (leaf.hinge !== 'top') leaf.hinge = leaf.hinge === 'start' ? 'end' : 'start';
++    for (const leaf of window.leaves) if (leaf.hinge === 'start' || leaf.hinge === 'end') leaf.hinge = leaf.hinge === 'start' ? 'end' : 'start';
+     window.side = window.side === 'negative' ? 'positive' : 'negative';
+   }
+   const motion = motionOpeningFeatures(result);
+diff --git a/src/render/opening-symbol.ts b/src/render/opening-symbol.ts
+index 7230bed8b5..be977f5178 100644
+--- a/src/render/opening-symbol.ts
++++ b/src/render/opening-symbol.ts
+@@ -1,4 +1,5 @@
+ import { svg, type TemplateResult } from 'lit';
++import { windowLeafLayout } from '../window-leaf-layout';
+ import { mdiWeatherSunny, mdiWeatherSunnyOff } from '@mdi/js';
+ import type { OpeningCfg } from '../types';
+ import { resolveOpeningVisual, type ResolvedOpeningVisual } from '../opening-features';
+@@ -68,41 +69,43 @@ function openingHandle(spec: OpeningVisibleSpec, x: number, y = 0, localSide = 1
+ 
+ /** UI-059 plan symbol. All parts consume the same resolved source; no stored live state. */
+ function renderWindowLeaves(spec: OpeningVisibleSpec): TemplateResult {
+-  const leaves = spec.visual!.leaves!, count = leaves.length, width = spec.length / count;
++  const leaves = spec.visual!.leaves!;
++  const layout = windowLeafLayout(leaves, spec.length / spec.gridPitch * spec.cellCm).sections;
+   const { half, jambHalf } = openingVisibleMetrics(spec), scale = gridVisualScale(spec.cellCm);
+   const side = spec.visual!.side === 'negative' ? 1 : -1;
+-  const lift = 20 / spec.cellCm * spec.gridPitch, arcLen = Math.PI / 2 * width;
+-  const shrink = Math.min(3 / spec.cellCm * spec.gridPitch, Math.max(0, (width - 4 * scale) / 2));
+-  const capInset = Math.min(1.35 * scale, (width - 2 * shrink) * .2), openX = shrink + capInset;
+-  // Accepted final top sketch: 3cm per side, diagonals ten degrees closer to perpendicular.
+-  const run = lift * Math.tan(Math.max(Math.PI / 360, Math.atan(width * .10 / lift) - 10 * Math.PI / 180));
+-  const inset = Math.min(width / 2, openX + run);
+-  const plane = `M ${inset} 0 L ${openX} ${-lift} L ${width - openX} ${-lift} L ${width - inset} 0 Z`;
+   const pieces = leaves.map((leaf, i) => {
++    const {start,end}=layout[i], width=(end-start)*spec.length;
++    const lift = 20 / spec.cellCm * spec.gridPitch, arcLen = Math.PI / 2 * width;
++    const shrink = Math.min(3 / spec.cellCm * spec.gridPitch, Math.max(0, (width - 4 * scale) / 2));
++    const capInset = Math.min(1.35 * scale, (width - 2 * shrink) * .2), openX = shrink + capInset;
++    // Accepted final top sketch: 3cm per side, diagonals ten degrees closer to perpendicular.
++    const run = lift * Math.tan(Math.max(Math.PI / 360, Math.atan(width * .10 / lift) - 10 * Math.PI / 180));
++    const inset = Math.min(width / 2, openX + run);
++    const plane = `M ${inset} 0 L ${openX} ${-lift} L ${width - openX} ${-lift} L ${width - inset} 0 Z`;
+     const right = leaf.hinge === 'end', direction = right ? -1 : 1;
+-    const origin = -half + i * width + (right ? width : 0);
++    const origin = -half + layout[i].start * spec.length + (right ? width : 0);
+     const transform = `translate(${origin} 0) scale(${direction} ${side})`;
+     const amount = Math.max(0, Math.min(1, leaf.amount)), top = leaf.hinge === 'top';
+     const color = openingGuideColor(spec.base, leaf.sensorDriven);
+-    const indicatorX = -half + (i + .5) * width, indicatorY = side * (jambHalf + 12 * scale);
++    const indicatorX = -half + (layout[i].start + layout[i].end) / 2 * spec.length, indicatorY = side * (jambHalf + 12 * scale);
+     return {
+       plane: top ? svg`<g transform=${transform}><g class="op-leaf" style="transform:scaleY(${amount})">
+         <path class="op-top-plane" d=${plane} fill="#42bfff" fill-opacity=".20" stroke="none"></path>
+       </g></g>` : svg``,
+-      guides: svg`<g transform=${transform}>${top ? svg`<g class="op-leaf" style="transform:scaleY(${amount})">
++      guides: svg`<g transform=${transform}>${leaf.hinge === 'fixed' ? svg`` : top ? svg`<g class="op-leaf" style="transform:scaleY(${amount})">
+         <path class="op-arc op-top-connector" d="M ${inset} 0 L ${openX} ${-lift}" fill="none" stroke=${color} stroke-width=${1.5 * scale}></path>
+         <path class="op-arc op-top-connector" d="M ${width - inset} 0 L ${width - openX} ${-lift}" fill="none" stroke=${color} stroke-width=${1.5 * scale}></path>
+       </g>` : svg`<path class="op-arc" d="M ${width} 0 A ${width} ${width} 0 0 0 0 ${-width}" fill="none" stroke=${color}
+         stroke-dasharray=${arcLen} stroke-dashoffset=${arcLen * (1 - amount)}></path>`}</g>
+-        ${i > 0 && spec.face.cm > 0 ? svg`<line class="op-glass" x1=${-half + i * width} y1=${-jambHalf}
+-          x2=${-half + i * width} y2=${jambHalf} stroke=${spec.base} stroke-width=${1.5 * scale}></line>` : svg``}`,
++        ${i > 0 && spec.face.cm > 0 ? svg`<line class="op-glass" x1=${-half + layout[i].start * spec.length} y1=${-jambHalf}
++          x2=${-half + layout[i].start * spec.length} y2=${jambHalf} stroke=${spec.base} stroke-width=${1.5 * scale}></line>` : svg``}`,
+       baseline: top ? svg`<g transform=${transform}><line class="op-arc op-top-closed-position" x1="0" y1="0"
+         x2=${width} y2="0" stroke=${spec.base} stroke-width=${1.5 * scale}></line></g>` : svg``,
+       leaf: svg`<g data-opening-leaf=${leaf.id} data-hinge=${leaf.hinge} transform=${transform}>
+         <g class="op-leaf" style=${top ? `transform:translateY(${-lift * amount}px)` : `transform:rotate(${-90 * amount}deg)`}>
+           <rect rx=${.6 * scale} x=${top ? shrink * amount : 0} y=${-1.5 * scale}
+             width=${width - (top ? 2 * shrink * amount : 0)} height=${3 * scale} fill=${spec.base}></rect>
+-          ${openingHandle(spec, top ? width / 2 : width - Math.min(width * .15, 6 * scale) * 1.5, 0, side)}
++          ${leaf.hinge === 'fixed' ? svg`` : openingHandle(leaf.door ? {...spec,type:'door'} : spec, top ? width / 2 : width - Math.min(width * .15, 6 * scale) * 1.5, 0, side)}
+         </g></g>`,
+       indicator: svg`${leaf.shade ? svg`<g class="op-shade-indicator" data-opening-leaf=${leaf.id}
+           transform="translate(${indicatorX} ${indicatorY}) scale(${.55 * scale})" fill=${spec.base} pointer-events="none">
+@@ -110,20 +113,23 @@ function renderWindowLeaves(spec: OpeningVisibleSpec): TemplateResult {
+             ? svg`<text text-anchor="middle" dominant-baseline="central" font-size="19">?</text>`
+             : svg`<path data-icon=${leaf.shade.amount === 0 ? 'mdi:weather-sunny-off' : 'mdi:weather-sunny'}
+                 d=${leaf.shade.amount === 0 ? mdiWeatherSunnyOff : mdiWeatherSunny} transform="translate(-12 -12)"></path>`}
+-        </g>` : svg``}${leaf.unknown ? svg`<text class="op-leaf-unknown" data-opening-leaf=${leaf.id}
++        </g>` : svg``}${leaf.hinge !== 'fixed' && leaf.unknown ? svg`<text class="op-leaf-unknown" data-opening-leaf=${leaf.id}
+           x=${indicatorX} y=${-indicatorY} text-anchor="middle" dominant-baseline="central"
+           font-size=${11 * scale} fill=${spec.base} pointer-events="none">?</text>` : svg``}`,
+     };
+   });
+   return svg`<g stroke-linecap="round" stroke-linejoin="round">
+     ${spec.selectedLeaf ? leaves.map((leaf, index) => leaf.id === spec.selectedLeaf
+-      ? svg`<rect x=${-half + index * width} y=${-jambHalf - 4 * scale} width=${width}
++      ? svg`<rect x=${-half + layout[index].start * spec.length} y=${-jambHalf - 4 * scale} width=${(layout[index].end-layout[index].start)*spec.length}
+           height=${2 * jambHalf + 8 * scale} rx=${2 * scale} fill="var(--hp-accent, var(--primary-color))" fill-opacity=".12" pointer-events="none"></rect>` : svg``) : svg``}
+     <g class="op-window-glass" stroke="none" pointer-events="none">
+-      <rect class="op-window-tint" x=${-half} y=${-jambHalf} width=${spec.length} height=${jambHalf * 2}
+-        rx=${.6 * scale} fill="#42bfff" fill-opacity=".20"></rect>
+-      <path class="op-window-glint" d="M ${-half + spec.length * .16} ${-jambHalf} L ${-half + spec.length * .32} ${-jambHalf} L ${-half + spec.length * .50} ${jambHalf} L ${-half + spec.length * .34} ${jambHalf} Z" fill="#ffffff" fill-opacity=".26"></path>
+-      <path class="op-window-glint" d="M ${-half + spec.length * .57} ${-jambHalf} L ${-half + spec.length * .61} ${-jambHalf} L ${-half + spec.length * .79} ${jambHalf} L ${-half + spec.length * .75} ${jambHalf} Z" fill="#ffffff" fill-opacity=".32"></path>
++      ${leaves.map((leaf,i)=>{
++        if(leaf.door && leaf.opaque) return svg``;
++        const x=-half+layout[i].start*spec.length, w=(layout[i].end-layout[i].start)*spec.length;
++        return svg`<rect class="op-window-tint" x=${x} y=${-jambHalf} width=${w} height=${jambHalf*2}
++          rx=${.6*scale} fill="#42bfff" fill-opacity=".20"></rect>
++          <path class="op-window-glint" d="M ${x+w*.16} ${-jambHalf} L ${x+w*.32} ${-jambHalf} L ${x+w*.50} ${jambHalf} L ${x+w*.34} ${jambHalf} Z" fill="#fff" fill-opacity=".26"></path>`;
++      })}
+     </g>
+     <line x1=${-half} y1=${-jambHalf} x2=${-half} y2=${jambHalf} stroke=${spec.base} stroke-width=${2.5 * scale}></line>
+     <line x1=${half} y1=${-jambHalf} x2=${half} y2=${jambHalf} stroke=${spec.base} stroke-width=${2.5 * scale}></line>
+@@ -224,9 +230,9 @@ export function openingVisibleBounds(
+     const local = { minX: -half - 8 * scale, maxX: half + 8 * scale,
+       minY: -jambHalf - 24 * scale, maxY: jambHalf + 24 * scale };
+     if (spec.visual.leaves) {
+-      const width = spec.length / spec.visual.leaves.length;
+-      const depth = Math.max(...spec.visual.leaves.map(leaf => leaf.hinge === 'top'
+-        ? 20 / spec.cellCm * spec.gridPitch : width)) + 8 * scale;
++      const layout = windowLeafLayout(spec.visual.leaves, spec.length / spec.gridPitch * spec.cellCm).sections;
++      const depth = Math.max(...spec.visual.leaves.map((leaf,i) => leaf.hinge === 'top'
++        ? 20 / spec.cellCm * spec.gridPitch : (layout[i].end-layout[i].start)*spec.length)) + 8 * scale;
+       if (spec.visual.side === 'negative') local.minY = Math.min(local.minY, -depth);
+       else local.maxY = Math.max(local.maxY, depth);
+     } else if (spec.visual.direction !== 'up') {
+diff --git a/src/space-render.ts b/src/space-render.ts
+index a2873dc27a..9cc87f3dec 100644
+--- a/src/space-render.ts
++++ b/src/space-render.ts
+@@ -821,7 +821,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
+           ? planHass.states?.[eid] : null);
+       },
+       openingIntervals: opening => openingTransmissionIntervals(opening,
+-        eid => renderOpeningEntityAvailable(planHass, eid) ? planHass.states?.[eid] : null),
++        eid => renderOpeningEntityAvailable(planHass, eid) ? planHass.states?.[eid] : null, opening.rlen / GRID_PITCH * cellCm),
+     });
+     const scene = cachedStaticLightBarriers(
+       o.cfg,
+diff --git a/src/styles/editor-dialogs.styles.ts b/src/styles/editor-dialogs.styles.ts
+index 2159d0da64..0d7bd271e0 100644
+--- a/src/styles/editor-dialogs.styles.ts
++++ b/src/styles/editor-dialogs.styles.ts
+@@ -297,6 +297,29 @@ export const editorDialogsStyles = unsafeCSS(css`
+       vector-effect: non-scaling-stroke;
+       pointer-events: none;
+     }
++    .opening-section-preview { margin:0 0 18px; padding:12px 16px; background:var(--secondary-background-color); border-radius:var(--hp-radius,8px); }
++    .opening-section-drawing { position:relative; width:100%; max-width:468px; margin-inline:auto; }
++    .opening-section-preview svg { display:block; width:100%; height:auto; }
++    .opening-preview-drag { position:absolute; top:0; height:100%; margin:0; padding:0; border:0!important;
++      background:transparent!important; border-radius:0!important; box-shadow:none!important; cursor:grab; }
++    .opening-preview-drag:disabled { cursor:default; }
++    .opening-preview-drag:active { cursor:grabbing; }
++    .opening-preview-drag:focus-visible { outline:2px solid var(--hp-accent); outline-offset:2px; }
++    .opening-preview-insertion { position:absolute; top:0; bottom:0; width:3px; transform:translateX(-50%);
++      background:var(--hp-accent); pointer-events:none; border-radius:2px; }
++    .opening-preview-insertion[hidden] { display:none; }
++    .opening-leaf-row { position:relative; }
++    .opening-leaf-row.leaf-drop-before::before, .opening-leaf-row.leaf-drop-after::after {
++      content:''; position:absolute; left:0; right:0; height:3px; background:var(--hp-accent); border-radius:2px; pointer-events:none; }
++    .opening-leaf-row.leaf-drop-before::before { top:-6px; }
++    .opening-leaf-row.leaf-drop-after::after { bottom:-6px; }
++    .leaf-drag-source { opacity:.4; }
++    .opening-section-preview figcaption { text-align:center; font-size:12px; color:var(--secondary-text-color); margin-top:4px; }
++    .opening-leaf-drag { cursor:grab!important; padding:4px!important; flex:none; }
++    .opening-leaf-drag > ha-icon { pointer-events:none; }
++    .opening-leaf-drag:active { cursor:grabbing!important; }
++    .opening-width-error { color:var(--error-color,#db4437)!important; margin-bottom:12px; }
++    .opening-auto-reset { margin-bottom:12px; }
+     .opening-leaf-list-section { margin-top:24px; border-top:1px solid var(--divider-color); padding-top:20px; }
+     .opening-leaf-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+     .opening-leaf-list { display:grid; gap:10px; }
+diff --git a/src/styles/form-kit.styles.ts b/src/styles/form-kit.styles.ts
+index d530f608de..d62764c234 100644
+--- a/src/styles/form-kit.styles.ts
++++ b/src/styles/form-kit.styles.ts
+@@ -212,6 +212,7 @@ export function unitFieldsCss(options: FormKitCssOptions, selector?: string, den
+     return textFieldsCss(options, unit, density) + `
+   ${unit} { display:flex; align-items:center; gap:7px; flex-wrap:nowrap; font-variant-numeric:tabular-nums; }
+   ${unit} > input { box-sizing:border-box; width:100%; min-width:0; height:34px; padding:0; border:0; border-radius:0; background:none; color:inherit; font:inherit; font-size:14px; appearance:textfield; outline:none; box-shadow:none; }
++  ${unit} > input:is(:focus,:focus-visible) { border:0; outline:none; box-shadow:none; }
+   ${unit} > input::-webkit-inner-spin-button, ${unit} > input::-webkit-outer-spin-button { appearance:none; margin:0; }
+   ${unit} > span, .${p}-unit-label { color:var(${tokens.muted}); margin-left:auto; font-size:11px; padding:0; white-space:nowrap; }
+   ${unit}:focus-within { border-color:var(${tokens.accent}); outline:1px solid var(${tokens.accent}); outline-offset:-1px; }
+@@ -222,9 +223,14 @@ export function unitFieldsCss(options: FormKitCssOptions, selector?: string, den
+   }
+   return `  .${p}-unit { ${options.parameterized ? 'box-sizing:border-box; ' : ''}display: inline-flex; align-items: center; height: 44px; border: 1px solid var(${tokens.line}); border-radius: 7px; background: var(${tokens.surface}); }
+   .${p}-unit > input { box-sizing: border-box; width: 5.5em; min-width: 5.5em; height: 100%; padding: 8px 9px; border: 0; border-radius: 7px; background: none; color: var(--primary-text-color); font: inherit; font-size: .875rem; font-variant-numeric: tabular-nums; }
+-  ${form} .${p}-unit > input:focus { outline: 0; }
++${options.parameterized ? `  .${p}-unit > input:is(:focus,:focus-visible), ${form} .${p}-unit > input:is(:focus,:focus-visible) { border:0; outline:none; box-shadow:none; }
++` : `  ${form} .${p}-unit > input:focus { outline: 0; }
++`}
+   .${p}-unit > span { padding: 0 11px 0 3px; white-space: nowrap; color: var(${tokens.muted}); font-size: .875rem; }
+-  .${p}-unit:focus-within { outline: 2px solid var(${tokens.accent}); outline-offset: 2px; }
++${options.parameterized ? `  .${p}-unit:not(:has(> input:disabled)):hover { border-color:var(${tokens.accent}); }
++  .${p}-unit:focus-within { border-color:var(${tokens.accent}); outline:none; box-shadow:inset 0 0 0 1px var(${tokens.accent}); }
++` : `  .${p}-unit:focus-within { outline: 2px solid var(${tokens.accent}); outline-offset: 2px; }
++`}
+   .${p}-unit.${p}-unit-wide, .${p}-unit.${p}-unit-wide > input { width: 100%; min-width: 0; }
+   .${p}-field > .${p}-unit:not(.${p}-unit-wide) { justify-self: start; }
+ `;
+diff --git a/src/types.ts b/src/types.ts
+index d976a7738a..bfcefe95aa 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -330,7 +330,10 @@ export interface OpeningShade {
+ export interface OpeningLeaf {
+   /** Local to this parent opening; never an array index. */
+   id: string;
+-  hinge: 'start' | 'end' | 'top';
++  hinge: 'start' | 'end' | 'top' | 'fixed';
++  door?: boolean;
++  opaque?: boolean;
++  width_cm?: number;
+   manual?: OpeningManualPosition;
+   contact?: string | null;
+   invert?: boolean;
+diff --git a/src/window-leaf-layout.ts b/src/window-leaf-layout.ts
+new file mode 100644
+--- /dev/null
++++ b/src/window-leaf-layout.ts
+@@ -0,0 +1,34 @@
++import type { OpeningLeaf } from './types';
++
++/** One physical partition for the dialog, plan, volume and optical intervals. */
++export function windowLeafLayout(leaves: readonly Pick<OpeningLeaf, 'door' | 'width_cm'>[], totalCm: number) {
++  if(leaves.length===1) leaves=[{door:leaves[0].door}];
++  const explicit = leaves.some(leaf => leaf.door || leaf.width_cm !== undefined);
++  const minimums = leaves.map(leaf => explicit ? leaf.door ? 60 : 20 : 0);
++  const widths = leaves.map(leaf => leaf.width_cm ?? 0);
++  let auto = leaves.flatMap((leaf, i) => leaf.width_cm === undefined ? [i] : []);
++  let remaining = totalCm - widths.reduce((a, b) => a + b, 0);
++  const fixedInvalid = leaves.some((leaf, i) => leaf.width_cm !== undefined
++    && (!Number.isFinite(leaf.width_cm) || leaf.width_cm < minimums[i]));
++  const required = widths.reduce((a, b) => a + b, 0) + auto.reduce((sum, i) => sum + minimums[i], 0);
++  while (auto.length) {
++    const share = remaining / auto.length;
++    const pinned = auto.filter(i => minimums[i] > share);
++    if (!pinned.length) { for (const i of auto) widths[i] = share; break; }
++    for (const i of pinned) { widths[i] = minimums[i]; remaining -= widths[i]; }
++    auto = auto.filter(i => !pinned.includes(i));
++  }
++  const deficit = Math.max(0, required - totalCm);
++  const remainder = leaves.every(leaf => leaf.width_cm !== undefined)
++    ? Math.max(0, totalCm - widths.reduce((a, b) => a + b, 0)) : 0;
++  const valid = leaves.length > 0 && !fixedInvalid && deficit < .000001 && remainder < .000001;
++  // An invalid draft still has a bounded preview; its exact deficit remains visible.
++  const display = widths.map(w => Number.isFinite(w) ? Math.max(.001, w) : 1);
++  const sum = display.reduce((a, b) => a + b, 0);
++  let cursor = 0;
++  const sections = widths.map((widthCm, i) => {
++    const start = cursor; cursor += display[i] / sum;
++    return { widthCm, start, end: i === widths.length - 1 ? 1 : cursor, minimumCm: minimums[i] };
++  });
++  return { sections, valid, deficit, remainder, fixedInvalid };
++}

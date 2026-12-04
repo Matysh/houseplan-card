@@ -1,0 +1,14 @@
+{
+  "issue": 1669,
+  "acceptedOn": "2026-12-04",
+  "timezone": "Europe/Moscow",
+  "baseRef": "origin/dev",
+  "baseCommit": "87096919eaa6a85d7548c9a75a3ca49f98734af4",
+  "baseTree": "68c33cdf6fe34479a2d30ee17b12df1a28c142cc",
+  "productVersion": "2.1.0-beta.1",
+  "acceptedBuildFingerprint": "953facab8ea5ec6d114088855f415866b11c29c0d3593437c39462955226991d",
+  "scope": "approved local UI Lab prototype; product implementation remains open",
+  "fixture": "published default-plan with synthetic device bindings; changed kitchen window lab_object_1964",
+  "privateDataIncluded": false,
+  "restoredOnAnotherComputer": false
+}
