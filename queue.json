@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 33414,
-  "nextTicket": 860,
+  "revision": 33415,
+  "nextTicket": 861,
   "nextFence": 860,
   "tasks": {
     "934": {
@@ -6788,6 +6788,20 @@
         "status": "published",
         "sourceSha": "87096919eaa6a85d7548c9a75a3ca49f98734af4"
       }
+    },
+    "1670": {
+      "issue": 1670,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1670-mali-shadow",
+      "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 860,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796368845680,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7595,7 +7609,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1670
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7625,6 +7641,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:ce83d366-1265-4480-99e7-d2c9e0ed599a": {
+      "digest": "ff6b69ae211d8a7b29416c6d3e38375cf535a52c4138266a58955aa4982b7866",
+      "issue": 1670,
+      "message": {
+        "kind": "queued",
+        "issue": 1670,
+        "at": 1796368845680,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca"
       }
     }
   },
