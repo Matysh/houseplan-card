@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.0-beta.3 — 2026-12-04
+
 - Smooth the striped edge of sunlight on the floor by a door when the sun is low in 3D (#1672).
 - Reveal the complete 3D plan together when Home Assistant replaces its connection during a tab resume (#1673).
 - In 3D, open passages meet the adjoining wall when the gap rounds to 0.000 m. Lintels and jambs at real piers remain visible (#1668).
