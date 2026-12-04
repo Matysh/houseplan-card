@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33725,
+  "revision": 33726,
   "nextTicket": 865,
   "nextFence": 865,
   "tasks": {
@@ -6790,160 +6790,26 @@
     },
     "1673": {
       "issue": 1673,
+      "branch": "codex/1673-3d-reconnect",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1673-3d-reconnect",
-      "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 864,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796387308181,
-      "reviewEntry": 1,
-      "patchId": "0cffeaf59d7f8ad3e40e03fd029731339cdb4b42",
-      "changedFiles": [
-        "demo/smoke_plan_3d_resume.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/ISOMETRIC.md",
-        "docs/release-ledger/v2.0.1/1673.json",
-        "src/houseplan-card.ts"
-      ],
-      "s6": {
-        "id": "20261204T122845791-b89e74a9",
-        "name": "Тесты для задачи #1673 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1673-linux/.git/process-next/runs/20261204T122845791-b89e74a9/report.json",
-        "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-        "status": "passed",
-        "finishedAt": "2026-12-04T12:31:13.938Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
+      "mergedSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
+      "mergedAt": 1796387897917,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1673:1:0cffeaf59d7f8ad3e40e03fd029731339cdb4b42:29d2183418f0b51f62c4931c26394d57e9c63fa1",
-      "reviewMaterial": {
-        "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-        "expectedBase": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
-        "patchId": "0cffeaf59d7f8ad3e40e03fd029731339cdb4b42"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1673:1:0cffeaf59d7f8ad3e40e03fd029731339cdb4b42:29d2183418f0b51f62c4931c26394d57e9c63fa1",
-        "eventId": "github:47335011982:1:tick:0:review-retry",
-        "at": 1796387502212,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1673,
-        "requestId": "review:1673:1:0cffeaf59d7f8ad3e40e03fd029731339cdb4b42:29d2183418f0b51f62c4931c26394d57e9c63fa1",
-        "kind": "code",
-        "base": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
-        "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-        "patchId": "0cffeaf59d7f8ad3e40e03fd029731339cdb4b42",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1673,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1673",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- Барьер показа включается в `_loadFromServer.afterAdopt`, когда ранее готовая карта снова получает принятую пару config/layout и новая конфигурация выбирает 3D. На более раннем переходе `authorityChanged` желаемая проекция временно становится плоской и старый 3D-холст освобождается. Поэтому барьер, включённый только на разрыве, теряется ещё до принятия данных. Существующее синхронное скрытие старого контекста сохранено.\n- В `demo/smoke_plan_3d_resume.mjs` новый объект HA-соединения создаётся для прежнего пользователя. Тест отдельно задерживает layout и передачу кадра новому WebGL-холсту. Проверяет покрытие всего плана и плашку до готовности, а затем одну CSS-анимацию общего контейнера с текущим кадром, значками и подписями.\n- Новый тест падает на опубликованной v2.1.0-beta.2 по утверждению о скрытии слоя до первого кадра. На сборке с исправлением весь `node demo/smoke_plan_3d_resume.mjs` прошёл, включая прежние проверки изоляции и восстановления. Проверка использует синтетический HA."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Можно принимать. Исправление точечное и правильно привязано к моменту, когда раньше пропадала защита 3D. После `authorityChanged` старая конфигурация сбрасывается, и барьер, включённый при разрыве, не доживает до получения новых данных. Теперь барьер `startConnectionRecovery()` снова включается в `afterAdopt`, в той же задаче, где принимается пара config/layout, то есть до первой отрисовки Lit с новыми данными. Сцена открывается только при выполнении трёх условий: есть текущий GPU-кадр, `recoverySceneReady` (данные, этаж, модели, размер stage) и ресурсы. Пока условия не выполнены, SVG-значки и подписи не видны отдельно от стен и пола. Пути выхода из барьера (переход в 2D, сбой рантайма, сбой подготовки этажа) уже вызывают `abandonRecovery`, поэтому застрять под маской сцена не должна.\n\nБлокеров нет. Есть два замечания, которые стоит учесть. Первое: условие `!_loadOk && hasCompleteFrame` выводится косвенно, поэтому барьер включается и там, где о нём ничего не сказано, например при тёплом перемонтировании карточки. Второе: тест не проверяет плашку `Updating plan` при долгом ожидании данных, хотя ТЗ прямо этого требует.",
-          "understanding": "Проблема. HA заменяет объект соединения (`connection`) для того же пользователя. Ключ контекста HA (`authorityKey`) включает этот объект, поэтому в `_intakePlanEnvironment` срабатывает `authorityChanged`. Дальше `invalidateHeldFrame()`, `_loadOk = false`, `_adoption.resetContext()` (обнуляет `_serverCfg`) и новое парное чтение. Пока конфигурации нет, `_desiredProjection` считается по настройкам по умолчанию и временно становится `flat`. Барьер 3D, включённый при разрыве в `_onConnLost`, к моменту прихода данных уже снят. После принятия пары первая отрисовка показывает обычную стадию: SVG-слой со значками и подписями уже виден, а новый WebGL-холст ещё пуст.\n\nПосле исправления. В `_loadFromServer.afterAdopt` (src/houseplan-card.ts:6756-6760) запоминается `restoring = !this._loadOk && this._continuity.hasCompleteFrame`. Если это так и новая конфигурация выбирает 3D, вызывается `this._spatial.startConnectionRecovery()`. Это делается до `rebuildDevices()` и до отрисовки Lit. `CardPlan3d.startRecovery` увеличивает `generation`, сбрасывает `paintedStamp` и ставит `data-hp-3d-recovery-waiting` и `inert`. Сцена открывается в `revealRecovery` только после `hasCurrentPaint()` для нового штампа, `recoverySceneReady` (`_loadOk`, connected, `!_loading`, `_continuityDataReady`, готовность этажа и моделей) и ресурсов. При открытии один раз проигрывается анимация общего `.zoomwrap`. Плашка подчиняется таймеру `RECOVERY_OVERLAY_DELAY_MS` (150 мс).\n\nЧто разобрано: `_intakePlanEnvironment` (1147-1242), `_onConnReady` и `_onConnLost` (7200-7239), `_loadFromServer` целиком, `CardPlan3d` (жизненный цикл барьера, reveal, abandon, dispose), `_renderBody`, `_renderPendingFloor`, ветки статуса стадии (14291, 15128), `_desiredProjection` и `_isoEnabled`, `VisualContinuityController.hasCompleteFrame`, `_warmAdopt` и `_warmSnapshot`, `resetContext`, а также новый и соседние сценарии `demo/smoke_plan_3d_resume.mjs`.",
-          "analysis": [
-            {
-              "topic": "Выбор момента включения барьера",
-              "assessment": "Решение верное и минимальное. Барьер нельзя включить на `authorityChanged`: проекция ещё не известна, а `_serverCfg` обнулён. Нельзя и после `await` адаптации: Lit к этому моменту уже отрисовал бы принятые данные. `afterAdopt` выполняется синхронно внутри адаптации, в той же задаче. Комментарий #520 в этом же методе объясняет, что всё влияющее на первый кадр должно происходить именно здесь. Новый вызов этому соответствует. Новый механизм не добавлен, используется существующий барьер #1642 с его плашкой, таймерами и анимацией.",
-              "evidence": "src/houseplan-card.ts:6744-6771 (комментарий о #520 и новый блок 6756-6760); src/card-plan-3d.ts:119-146, 178-200; src/config-adoption.ts:332-339 (`resetContext` обнуляет config)."
-            },
-            {
-              "topic": "Изоляция аккаунтов и прежний кадр",
-              "assessment": "Не пострадала. Синхронное скрытие старого контекста (`invalidateHeldFrame` в `_intakePlanEnvironment`) не изменено. Его проверяют существующий сценарий 'authority change during WebGL loss' и новое утверждение 'revoking the old HA authority must synchronously hide its 3D pixels'. Удержание кадра при прежнем объекте соединения тоже не затронуто: там `_loadOk` не сбрасывается, и `restoring` остаётся ложным.",
-              "evidence": "src/houseplan-card.ts:1157-1161, 1186-1202; demo/smoke_plan_3d_resume.mjs:367-395, 468-472."
-            },
-            {
-              "topic": "Выход из барьера и риск зависания под маской",
-              "assessment": "Сценарии без 3D-кадра закрываются существующими путями. При переходе в 2D срабатывает `abandonRecovery` (14482-14483), при сбое подготовки этажа (14459-14460) и сбое загрузки рантайма (`loader.failed`) тоже. `dispose` также снимает барьер. Ресурсы ждут не дольше `PAINT_BARRIER_MAX_MS`, и только после того, как текущая геометрия уже скопирована. Новой ветки, где маска остаётся навсегда, по исходникам не видно.",
-              "evidence": "src/houseplan-card.ts:14458-14466, 14480-14483; src/card-plan-3d.ts:164-200, 248-256, 299-302."
-            },
-            {
-              "topic": "Условие `restoring` выведено косвенно и шире заявленного объёма",
-              "assessment": "`hasCompleteFrame` после первого готового кадра в экземпляре не сбрасывается. Его также выставляет `_warmAdopt` через `adoptCompleteFrame` для нового экземпляра карточки, у которого `_loadOk` изначально `false`. Поэтому барьер включится ещё в двух случаях: при восстановлении права чтения и при тёплом перемонтировании в 3D (новый элемент занимает слот warm-памяти, слот в режиме view не вытесняется). Для тёплого перемонтирования это, вероятно, улучшение: до адаптации `_serverCfg` пуст, видимой 3D-сцены нет, и раньше там возможна та же послойная отрисовка. Но поведение меняется без упоминания в ТЗ и документации. Появляется анимация входа без reduced motion, в трассе возникает `3d-ha-await-frame`, а сам путь тёплого перемонтирования задуман как «синхронное открытие». Комментарий в коде говорит только о смене соединения. Регрессии я не установил, это изменение области.",
-              "evidence": "src/visual-continuity.ts:169, 226-246 (флаг не сбрасывается); src/houseplan-card.ts:5267-5310 (`_warmAdopt` → `adoptCompleteFrame`), 5363-5365 (слот view не вытесняется), 1211 (сброс `_loadOk` при смене права чтения); demo/smoke_plan_3d_resume.mjs:537-542 и demo/smoke_isometric_live_touch.mjs:517-544 проверяют перемонтирование, но не мигание и не события восстановления."
-            },
-            {
-              "topic": "Регрессионный тест",
-              "assessment": "Тест полезный и адресный. Он воспроизводит подмену `connection` при том же пользователе, отдельно задерживает layout и передачу кадра новому холсту (`present` у нового host). Проверяется, что до готовности холст закрыт целиком и значков и подписей нет, а затем ровно одна анимация `hp-floor-switch-in` с `ready=true`, без плашки и с непустыми значками и подписями. Автор утверждает, что тест падает на v2.1.0-beta.2. Это согласуется с механизмом, но я этого не запускал. Пробел: в фазе `readPending` (данные ещё не пришли) проверяются только `covered`, `markers` и `labels`, а плашка нет. В фазе `gpuPending` используется `waitFor({state:'visible'})`, которое допускает любой промежуток без плашки. ТЗ требует при заметной задержке показывать `Updating plan` и не снимать его преждевременно.",
-              "evidence": "demo/smoke_plan_3d_resume.mjs:397-496, особенно 472-485 (readPending/gpuPending) и 487-495 (entrances)."
-            },
-            {
-              "topic": "Документация и release ledger",
-              "assessment": "Записи в CHANGELOG (en/ru), ISOMETRIC.md и `docs/release-ledger/v2.0.1/1673.json` соответствуют изменению. Категория stable-fix обоснована: тот же путь `authorityChanged` есть в стабильной ветке. Это утверждение я проверил только по тексту rationale, стабильную ветку не читал.",
-              "evidence": "docs/ISOMETRIC.md:123-130; docs/release-ledger/v2.0.1/1673.json."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Сделать условие явным. Сейчас `!_loadOk && hasCompleteFrame` косвенно описывает «ранее готовая карта перечитывает данные после сброса контекста» и при этом захватывает тёплое перемонтирование. Можно поднимать флаг вроде `_contextResetFrame = this._continuity.hasCompleteFrame` в ветках `authorityChanged` и смены права чтения в `_intakePlanEnvironment` и потреблять его в `afterAdopt`. Это одна строка состояния. Взамен условие будет соответствовать комментарию, тёплое перемонтирование не попадёт под барьер случайно, а будущие места со сбросом `_loadOk` не будут незаметно менять поведение. Если включение барьера при тёплом перемонтировании в 3D желательно (оно, вероятно, тоже устраняет послойный показ), лучше сказать об этом в комментарии и ISOMETRIC.md и добавить ассерт на одно открытие в сценарий 'discarded document same-route remount'.",
-            "Дополнить тест проверкой плашки в фазе ожидания данных. После задержки больше `RECOVERY_OVERLAY_DELAY_MS` при неотпущенном layout проверить, что `Updating plan` видна. До включения барьера стадия пуста (`_serverCfg` обнулён), и по исходникам не очевидно, что плашка там вообще есть. На переходе через принятие пары проверить, что видимая плашка не пропадает до готового кадра: новый барьер стартует с `showStatus: false`. Если окажется, что при долгом чтении после смены соединения плашки нет, это нарушение требования ТЗ («при заметной задержке ... появляется плашка»), и его стоит закрыть в этой же задаче. Например, сохранять видимость статуса при повторном включении барьера."
-          ],
-          "boundaries": "Ничего не запускал: ни сборку, ни smoke-тесты, ни браузер. Все выводы получены чтением закреплённых исходников base/head: src/houseplan-card.ts (жизненный цикл HA-контекста, `_loadFromServer`, рендер стадии, warm-память), src/card-plan-3d.ts, src/visual-continuity.ts, src/config-adoption.ts, demo/smoke_plan_3d_resume.mjs и соседние сценарии перемонтирования. Из S6 использован только квиток «Тесты для задачи #1673 (перед ревью)»: статус passed для 7c95ee5f. Состав набора и содержимое report.json мне недоступны. Утверждение автора о падении нового теста на v2.1.0-beta.2 не проверял. Не установлено по исходникам и требует прогона: есть ли плашка `Updating plan` при долгом ожидании пары после смены соединения и как визуально выглядит тёплое перемонтирование 3D после изменения. Поведение на реальном HA и на компьютере владельца, как и в ТЗ, не проверялось."
-        },
-        "usage": {
-          "input_tokens": 96,
-          "cache_creation_input_tokens": 146978,
-          "cache_read_input_tokens": 3703192,
-          "output_tokens": 24448,
-          "output_tokens_details": {
-            "thinking_tokens": 13605
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 146978,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 912,
-              "cache_read_input_tokens": 129184,
-              "cache_creation_input_tokens": 17794,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 17794
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nМожно принимать. Исправление точечное и правильно привязано к моменту, когда раньше пропадала защита 3D. После `authorityChanged` старая конфигурация сбрасывается, и барьер, включённый при разрыве, не доживает до получения новых данных. Теперь барьер `startConnectionRecovery()` снова включается в `afterAdopt`, в той же задаче, где принимается пара config/layout, то есть до первой отрисовки Lit с новыми данными. Сцена открывается только при выполнении трёх условий: есть текущий GPU-кадр, `recoverySceneReady` (данные, этаж, модели, размер stage) и ресурсы. Пока условия не выполнены, SVG-значки и подписи не видны отдельно от стен и пола. Пути выхода из барьера (переход в 2D, сбой рантайма, сбой подготовки этажа) уже вызывают `abandonRecovery`, поэтому застрять под маской сцена не должна.\n\nБлокеров нет. Есть два замечания, которые стоит учесть. Первое: условие `!_loadOk && hasCompleteFrame` выводится косвенно, поэтому барьер включается и там, где о нём ничего не сказано, например при тёплом перемонтировании карточки. Второе: тест не проверяет плашку `Updating plan` при долгом ожидании данных, хотя ТЗ прямо этого требует.\n\n## Понимание решения\n\nПроблема. HA заменяет объект соединения (`connection`) для того же пользователя. Ключ контекста HA (`authorityKey`) включает этот объект, поэтому в `_intakePlanEnvironment` срабатывает `authorityChanged`. Дальше `invalidateHeldFrame()`, `_loadOk = false`, `_adoption.resetContext()` (обнуляет `_serverCfg`) и новое парное чтение. Пока конфигурации нет, `_desiredProjection` считается по настройкам по умолчанию и временно становится `flat`. Барьер 3D, включённый при разрыве в `_onConnLost`, к моменту прихода данных уже снят. После принятия пары первая отрисовка показывает обычную стадию: SVG-слой со значками и подписями уже виден, а новый WebGL-холст ещё пуст.\n\nПосле исправления. В `_loadFromServer.afterAdopt` (src/houseplan-card.ts:6756-6760) запоминается `restoring = !this._loadOk && this._continuity.hasCompleteFrame`. Если это так и новая конфигурация выбирает 3D, вызывается `this._spatial.startConnectionRecovery()`. Это делается до `rebuildDevices()` и до отрисовки Lit. `CardPlan3d.startRecovery` увеличивает `generation`, сбрасывает `paintedStamp` и ставит `data-hp-3d-recovery-waiting` и `inert`. Сцена открывается в `revealRecovery` только после `hasCurrentPaint()` для нового штампа, `recoverySceneReady` (`_loadOk`, connected, `!_loading`, `_continuityDataReady`, готовность этажа и моделей) и ресурсов. При открытии один раз проигрывается анимация общего `.zoomwrap`. Плашка подчиняется таймеру `RECOVERY_OVERLAY_DELAY_MS` (150 мс).\n\nЧто разобрано: `_intakePlanEnvironment` (1147-1242), `_onConnReady` и `_onConnLost` (7200-7239), `_loadFromServer` целиком, `CardPlan3d` (жизненный цикл барьера, reveal, abandon, dispose), `_renderBody`, `_renderPendingFloor`, ветки статуса стадии (14291, 15128), `_desiredProjection` и `_isoEnabled`, `VisualContinuityController.hasCompleteFrame`, `_warmAdopt` и `_warmSnapshot`, `resetContext`, а также новый и соседние сценарии `demo/smoke_plan_3d_resume.mjs`.\n\n## Разбор решения\n\n### Выбор момента включения барьера\n\nРешение верное и минимальное. Барьер нельзя включить на `authorityChanged`: проекция ещё не известна, а `_serverCfg` обнулён. Нельзя и после `await` адаптации: Lit к этому моменту уже отрисовал бы принятые данные. `afterAdopt` выполняется синхронно внутри адаптации, в той же задаче. Комментарий #520 в этом же методе объясняет, что всё влияющее на первый кадр должно происходить именно здесь. Новый вызов этому соответствует. Новый механизм не добавлен, используется существующий барьер #1642 с его плашкой, таймерами и анимацией.\n\nОснование: src/houseplan-card.ts:6744-6771 (комментарий о #520 и новый блок 6756-6760); src/card-plan-3d.ts:119-146, 178-200; src/config-adoption.ts:332-339 (`resetContext` обнуляет config).\n\n### Изоляция аккаунтов и прежний кадр\n\nНе пострадала. Синхронное скрытие старого контекста (`invalidateHeldFrame` в `_intakePlanEnvironment`) не изменено. Его проверяют существующий сценарий 'authority change during WebGL loss' и новое утверждение 'revoking the old HA authority must synchronously hide its 3D pixels'. Удержание кадра при прежнем объекте соединения тоже не затронуто: там `_loadOk` не сбрасывается, и `restoring` остаётся ложным.\n\nОснование: src/houseplan-card.ts:1157-1161, 1186-1202; demo/smoke_plan_3d_resume.mjs:367-395, 468-472.\n\n### Выход из барьера и риск зависания под маской\n\nСценарии без 3D-кадра закрываются существующими путями. При переходе в 2D срабатывает `abandonRecovery` (14482-14483), при сбое подготовки этажа (14459-14460) и сбое загрузки рантайма (`loader.failed`) тоже. `dispose` также снимает барьер. Ресурсы ждут не дольше `PAINT_BARRIER_MAX_MS`, и только после того, как текущая геометрия уже скопирована. Новой ветки, где маска остаётся навсегда, по исходникам не видно.\n\nОснование: src/houseplan-card.ts:14458-14466, 14480-14483; src/card-plan-3d.ts:164-200, 248-256, 299-302.\n\n### Условие `restoring` выведено косвенно и шире заявленного объёма\n\n`hasCompleteFrame` после первого готового кадра в экземпляре не сбрасывается. Его также выставляет `_warmAdopt` через `adoptCompleteFrame` для нового экземпляра карточки, у которого `_loadOk` изначально `false`. Поэтому барьер включится ещё в двух случаях: при восстановлении права чтения и при тёплом перемонтировании в 3D (новый элемент занимает слот warm-памяти, слот в режиме view не вытесняется). Для тёплого перемонтирования это, вероятно, улучшение: до адаптации `_serverCfg` пуст, видимой 3D-сцены нет, и раньше там возможна та же послойная отрисовка. Но поведение меняется без упоминания в ТЗ и документации. Появляется анимация входа без reduced motion, в трассе возникает `3d-ha-await-frame`, а сам путь тёплого перемонтирования задуман как «синхронное открытие». Комментарий в коде говорит только о смене соединения. Регрессии я не установил, это изменение области.\n\nОснование: src/visual-continuity.ts:169, 226-246 (флаг не сбрасывается); src/houseplan-card.ts:5267-5310 (`_warmAdopt` → `adoptCompleteFrame`), 5363-5365 (слот view не вытесняется), 1211 (сброс `_loadOk` при смене права чтения); demo/smoke_plan_3d_resume.mjs:537-542 и demo/smoke_isometric_live_touch.mjs:517-544 проверяют перемонтирование, но не мигание и не события восстановления.\n\n### Регрессионный тест\n\nТест полезный и адресный. Он воспроизводит подмену `connection` при том же пользователе, отдельно задерживает layout и передачу кадра новому холсту (`present` у нового host). Проверяется, что до готовности холст закрыт целиком и значков и подписей нет, а затем ровно одна анимация `hp-floor-switch-in` с `ready=true`, без плашки и с непустыми значками и подписями. Автор утверждает, что тест падает на v2.1.0-beta.2. Это согласуется с механизмом, но я этого не запускал. Пробел: в фазе `readPending` (данные ещё не пришли) проверяются только `covered`, `markers` и `labels`, а плашка нет. В фазе `gpuPending` используется `waitFor({state:'visible'})`, которое допускает любой промежуток без плашки. ТЗ требует при заметной задержке показывать `Updating plan` и не снимать его преждевременно.\n\nОснование: demo/smoke_plan_3d_resume.mjs:397-496, особенно 472-485 (readPending/gpuPending) и 487-495 (entrances).\n\n### Документация и release ledger\n\nЗаписи в CHANGELOG (en/ru), ISOMETRIC.md и `docs/release-ledger/v2.0.1/1673.json` соответствуют изменению. Категория stable-fix обоснована: тот же путь `authorityChanged` есть в стабильной ветке. Это утверждение я проверил только по тексту rationale, стабильную ветку не читал.\n\nОснование: docs/ISOMETRIC.md:123-130; docs/release-ledger/v2.0.1/1673.json.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Сделать условие явным. Сейчас `!_loadOk && hasCompleteFrame` косвенно описывает «ранее готовая карта перечитывает данные после сброса контекста» и при этом захватывает тёплое перемонтирование. Можно поднимать флаг вроде `_contextResetFrame = this._continuity.hasCompleteFrame` в ветках `authorityChanged` и смены права чтения в `_intakePlanEnvironment` и потреблять его в `afterAdopt`. Это одна строка состояния. Взамен условие будет соответствовать комментарию, тёплое перемонтирование не попадёт под барьер случайно, а будущие места со сбросом `_loadOk` не будут незаметно менять поведение. Если включение барьера при тёплом перемонтировании в 3D желательно (оно, вероятно, тоже устраняет послойный показ), лучше сказать об этом в комментарии и ISOMETRIC.md и добавить ассерт на одно открытие в сценарий 'discarded document same-route remount'.\n- Дополнить тест проверкой плашки в фазе ожидания данных. После задержки больше `RECOVERY_OVERLAY_DELAY_MS` при неотпущенном layout проверить, что `Updating plan` видна. До включения барьера стадия пуста (`_serverCfg` обнулён), и по исходникам не очевидно, что плашка там вообще есть. На переходе через принятие пары проверить, что видимая плашка не пропадает до готового кадра: новый барьер стартует с `showStatus: false`. Если окажется, что при долгом чтении после смены соединения плашки нет, это нарушение требования ТЗ («при заметной задержке ... появляется плашка»), и его стоит закрыть в этой же задаче. Например, сохранять видимость статуса при повторном включении барьера.\n\n## Границы анализа\n\nНичего не запускал: ни сборку, ни smoke-тесты, ни браузер. Все выводы получены чтением закреплённых исходников base/head: src/houseplan-card.ts (жизненный цикл HA-контекста, `_loadFromServer`, рендер стадии, warm-память), src/card-plan-3d.ts, src/visual-continuity.ts, src/config-adoption.ts, demo/smoke_plan_3d_resume.mjs и соседние сценарии перемонтирования. Из S6 использован только квиток «Тесты для задачи #1673 (перед ревью)»: статус passed для 7c95ee5f. Состав набора и содержимое report.json мне недоступны. Утверждение автора о падении нового теста на v2.1.0-beta.2 не проверял. Не установлено по исходникам и требует прогона: есть ли плашка `Updating plan` при долгом ожидании пары после смены соединения и как визуально выглядит тёплое перемонтирование 3D после изменения. Поведение на реальном HA и на компьютере владельца, как и в ТЗ, не проверялось.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 29d2183418f0b51f62c4931c26394d57e9c63fa1 → 7c95ee5f00ffe019a4d2937ba1df8b335acf0199\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1673, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- Барьер показа включается в `_loadFromServer.afterAdopt`, когда ранее готовая карта снова получает принятую пару config/layout и новая конфигурация выбирает 3D. На более раннем переходе `authorityChanged` желаемая проекция временно становится плоской и старый 3D-холст освобождается. Поэтому барьер, включённый только на разрыве, теряется ещё до принятия данных. Существующее синхронное скрытие старого контекста сохранено.\n- В `demo/smoke_plan_3d_resume.mjs` новый объект HA-соединения создаётся для прежнего пользователя. Тест отдельно задерживает layout и передачу кадра новому WebGL-холсту. Проверяет покрытие всего плана и плашку до готовности, а затем одну CSS-анимацию общего контейнера с текущим кадром, значками и подписями.\n- Новый тест падает на опубликованной v2.1.0-beta.2 по утверждению о скрытии слоя до первого кадра. На сборке с исправлением весь `node demo/smoke_plan_3d_resume.mjs` прошёл, включая прежние проверки изоляции и восстановления. Проверка использует синтетический HA.\n```\n\n</details>\n",
-        "createdAt": "2026-12-04T12:37:27.497Z",
-        "artifactId": 15842051106,
-        "runId": 47335060955,
-        "runAttempt": 1,
-        "completedAt": "2026-12-04T12:37:32Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47335060955",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "29d2183418f0b51f62c4931c26394d57e9c63fa1"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796387890095,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7780,68 +7646,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1673,
-    "worker": "finish",
-    "token": "864:finish:ceb71b1d-6519-4e60-badd-39007146bb79:finish:1:admit",
-    "fence": 864,
-    "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-    "expectedBase": "29d2183418f0b51f62c4931c26394d57e9c63fa1",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796387312213,
-    "expiresAt": 1796391483966,
-    "patchId": "0cffeaf59d7f8ad3e40e03fd029731339cdb4b42",
-    "reviewRequest": "review:1673:1:0cffeaf59d7f8ad3e40e03fd029731339cdb4b42:29d2183418f0b51f62c4931c26394d57e9c63fa1"
-  },
+  "active": null,
   "events": {
-    "finish:ceb71b1d-6519-4e60-badd-39007146bb79:finish:2:synchronized": {
-      "digest": "09ec6df231c8a056da25510035b02ad7ce694ba3e37dbec65b240b709f938596",
-      "issue": 1673
-    },
-    "github:47334552569:1:completions:message:49d085718f694ecef1a533ebedf7f1d7fde01068d082d81c34102cbd8546463b": {
-      "digest": "21218a449c1577d5261cfb6d4412741a6607a6efa0f49d8f0f0d71efa038698b",
-      "issue": 1673
-    },
-    "github:47334552569:1:completions:message:95cc680dedd1c48d1326dc40cf68aa8bf57f4bbebce7e0d9e7f08f6c1ba319e9": {
-      "digest": "30db43fac6e5d30d35b15711cd77efe1405625c4038b554cbdc6072cf15415ec",
-      "issue": 1673
-    },
-    "finish:9b2d8bc2-81b5-4889-b1cd-86e836d256d4": {
-      "digest": "781658faa97685de25c1254ba7d94ce017359e358ce34ba45f78b1b65c957b5e",
-      "issue": 1673
-    },
-    "finish:a8329e8c-7a75-4bb8-8603-14dc7f9fc603": {
-      "digest": "49984bfd608d6dc34816d5b2070b6aebf3439bd7f20ff844f6753e3a9430379e",
-      "issue": 1673
-    },
-    "finish:ceb71b1d-6519-4e60-badd-39007146bb79:finish:3:s6-label": {
-      "digest": "566cfca1d66dfa0722c9083fc04373377bd1c61dd1d8317988b40c5971905b5b",
-      "issue": 1673
-    },
-    "finish:ceb71b1d-6519-4e60-badd-39007146bb79:finish:4:review-requested": {
-      "digest": "1461ae6cd44c9c6b15a85da53fb334f9cdbdc4918d322b1eb4dec1fd3440dd69",
-      "issue": 1673
-    },
-    "github:47335011982:1:tick:0:review-retry": {
-      "digest": "cc2387b5644d64eb67db83d7538350462aeae64dad7aa8c732f8f5c0bb85d0b3",
-      "issue": 1673
-    },
-    "github:47335011982:1:completions:message:844a0df066930bf774238dfa38293d69368831285b6529af5304e90ad31db391": {
-      "digest": "defda3c5775bda6bf059f2124adf3d90c3505586d1658b7ab944ead1eb3d0094",
-      "issue": 1673
-    },
-    "github:47335979367:1:tick:0:review-presentation": {
-      "digest": "c8538ca7d0e22af225d48c19cf3099c7cf3feaab6da5cabf7a03564cd2cf6473",
-      "issue": 1673
-    },
-    "github:47335979367:1:tick:0:review-complete": {
-      "digest": "fd31788602c1ff969ab59e0d00c5f3e71e5429ceb9a1150358ff1c4bffef9e1c",
-      "issue": 1673
-    },
-    "finish:ceb71b1d-6519-4e60-badd-39007146bb79:finish:9:automation-pending": {
-      "digest": "96e4fd1e6455bc2a23107d6f1edf2d44e89dd52072af86b5ced523b930f209df",
-      "issue": 1673
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7868,65 +7674,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ceb71b1d-6519-4e60-badd-39007146bb79": {
-      "digest": "79cbb7bebe9e3419f8ff97bc3223d33c7d6a803488ea907cee96da85d15ea5fd",
-      "issue": 1673,
-      "message": {
-        "kind": "queued",
-        "issue": 1673,
-        "at": 1796387308181,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-        "delivered": true
-      }
-    },
-    "finish:ceb71b1d-6519-4e60-badd-39007146bb79:finish:1:admit": {
-      "digest": "ec34a26682b6361d52ee4692242b429e4481f6a9f3aa5843126463a3d5a93d81",
-      "issue": 1673,
-      "message": {
-        "kind": "admitted",
-        "issue": 1673,
-        "at": 1796387312213,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ceb71b1d-6519-4e60-badd-39007146bb79:finish:3:s6-complete": {
-      "digest": "8ed4a4b28acd01deb04aa661ae3a1b89cf2f40e14864d5e1dcbf4e62da8e5a55",
-      "issue": 1673,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1673,
-        "at": 1796387475103,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-        "phase": "review",
-        "evidence": {
-          "id": "20261204T122845791-b89e74a9",
-          "name": "Тесты для задачи #1673 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1673-linux/.git/process-next/runs/20261204T122845791-b89e74a9/report.json",
-          "materialSha": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-          "status": "passed",
-          "finishedAt": "2026-12-04T12:31:13.938Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- Барьер показа включается в `_loadFromServer.afterAdopt`, когда ранее готовая карта снова получает принятую пару config/layout и новая конфигурация выбирает 3D. На более раннем переходе `authorityChanged` желаемая проекция временно становится плоской и старый 3D-холст освобождается. Поэтому барьер, включённый только на разрыве, теряется ещё до принятия данных. Существующее синхронное скрытие старого контекста сохранено.\n- В `demo/smoke_plan_3d_resume.mjs` новый объект HA-соединения создаётся для прежнего пользователя. Тест отдельно задерживает layout и передачу кадра новому WebGL-холсту. Проверяет покрытие всего плана и плашку до готовности, а затем одну CSS-анимацию общего контейнера с текущим кадром, значками и подписями.\n- Новый тест падает на опубликованной v2.1.0-beta.2 по утверждению о скрытии слоя до первого кадра. На сборке с исправлением весь `node demo/smoke_plan_3d_resume.mjs` прошёл, включая прежние проверки изоляции и восстановления. Проверка использует синтетический HA.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
