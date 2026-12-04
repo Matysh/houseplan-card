@@ -341,7 +341,7 @@
   "opening.features.help_mechanism": "Le battant reste sur ses charnières. Le coulissant déplace un panneau pleine largeur le long du côté choisi du mur.",
   "opening.features.help_slide_direction": "Le sens est relatif à l’ouverture, pas à l’écran.",
   "opening.features.help_direction": "Tous les vantaux s’ouvrent du même côté. Leur ordre et leurs capteurs restent inchangés.",
-  "opening.features.help_leaves": "Un à quatre vantaux égaux. La suppression d’un vantail configuré demande confirmation ; au moins un doit rester.",
+  "opening.features.help_leaves": "Une ouverture contient un à quatre éléments. La suppression d’un élément configuré demande confirmation ; au moins un doit rester.",
   "opening.features.help_position": "Sans capteur, choisissez une position enregistrée. Un capteur affecté est prioritaire ; l’absence de données reste inconnue.",
   "opening.features.help_contact": "Choisissez le capteur exact ou un cover compatible. Supprimer son icône ne supprime pas cette liaison.",
   "opening.features.help_invert": "Inverse une position connue. Un état inconnu ou indisponible reste inconnu.",

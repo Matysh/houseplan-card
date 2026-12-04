@@ -250,6 +250,9 @@ axis retains IDs, widths, fixed/upper hinges and bindings.
 `window_sections_api: 2` signals that sending `opening_features_api: 2` is safe.
 Writers without v2 can carry unchanged v2 records through unrelated writes,
 but cannot add, remove, modify or change the scale of these records.
+An older cached tab can still be refused even for an unrelated edit if its
+generic normalizer rounds an exact v2 length before sending it. Reloading the
+tab restores editing; the server does not accept a lossy rewrite.
 Authoritative geometry commands still preserve section meaning. Archives need
 no new envelope version; older readers refuse the unknown extension version.
 

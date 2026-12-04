@@ -7,6 +7,8 @@
   {"name":"all manual unassigned scope","totalCm":139,"leaves":[{"width_cm":80},{"width_cm":50}],"valid":false,"remainder":9},
   {"name":"all manual numerical noise below epsilon","totalCm":129.9999995,"leaves":[{"width_cm":80},{"width_cm":50}],"valid":true},
   {"name":"all manual error above epsilon","totalCm":130.000002,"leaves":[{"width_cm":80},{"width_cm":50}],"valid":false},
+  {"name":"legacy span has old coordinate noise at 20 cm per cell","totalCm":140.0000016,"leaves":[{"door":true,"width_cm":60},{"width_cm":80}],"valid":false},
+  {"name":"first v2 save restores the canonical 140 cm span","totalCm":140,"leaves":[{"door":true,"width_cm":60},{"width_cm":80}],"valid":true,"widths":[60,80]},
   {"name":"one narrow legacy window with four sections","totalCm":25,"leaves":[{"hinge":"top"},{"hinge":"fixed"},{"hinge":"start"},{"hinge":"end"}],"valid":true,"widths":[6.25,6.25,6.25,6.25]},
   {"name":"one automatic door","totalCm":100,"leaves":[{"door":true}],"valid":true,"widths":[100]},
   {"name":"one manual door mismatches width","totalCm":100,"leaves":[{"door":true,"width_cm":90}],"valid":false,"widths":[100],"remainder":10},

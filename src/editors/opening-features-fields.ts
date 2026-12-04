@@ -5,7 +5,7 @@ import { isSectionWidth, windowLeafLayout, WINDOW_SECTION_EPSILON_CM } from '../
 import { selectControl } from '../settings-select-control';
 import type { HpDialog } from '../hp-dialog';
 import { helpLabel, unitInput } from './form-kit';
-import { draftWindowFeatures, type OpeningDialogDraft } from '../opening-dialog-model';
+import { draftWindowFeatures, openingWidthFieldValue, type OpeningDialogDraft } from '../opening-dialog-model';
 import { openingSlideDirection, resolveOpeningPosition, WINDOW_SECTIONS_API, type OpeningStateReader } from '../opening-features';
 import type { MotionOpeningFeatures, OpeningLeaf, OpeningManualPosition } from '../types';
 
@@ -184,8 +184,9 @@ export function openingFeatureFields(o: OpeningFeatureFieldOptions): TemplateRes
   const publish = () => o.setDraft({ ...d, openingFeatures: features, featuresTouched: true });
   const layout = windowLeafLayout(features.leaves,d.lengthCm);
   const number = (n: number) => n.toLocaleString(o.locale, { maximumFractionDigits: 1 });
-  const error = layout.deficit > WINDOW_SECTION_EPSILON_CM ? t('opening.features.width_deficit',{value:number(layout.deficit)})
-    : layout.remainder > WINDOW_SECTION_EPSILON_CM ? t('opening.features.width_remainder',{value:number(layout.remainder)})
+  const nonzero = (n: number) => n < .05 ? `< ${number(.1)}` : number(n);
+  const error = layout.deficit > WINDOW_SECTION_EPSILON_CM ? t('opening.features.width_deficit',{value:nonzero(layout.deficit)})
+    : layout.remainder > WINDOW_SECTION_EPSILON_CM ? t('opening.features.width_remainder',{value:nonzero(layout.remainder)})
     : layout.fixedInvalid ? t('opening.features.width_minimum') : '';
   const move = (id:string, before:number) => {
     const from = features.leaves.findIndex(leaf=>leaf.id===id);
@@ -333,7 +334,7 @@ export function openingFeatureFields(o: OpeningFeatureFieldOptions): TemplateRes
       ${sectionsEnabled ? html`<div class="opening-leaf-field"><label for="opening-leaf-width">${caption('width')}</label>
         ${unitInput({id:'opening-leaf-width',unit:t('wallthick.unit_cm'),min:minimum,max:maximum,step:.1,wide:true,
           placeholder:t('opening.features.width_auto'),value:leaf.width_cm !== undefined ? String(leaf.width_cm)
-            : features.leaves.length === 1 && !edit.widthBadInput ? String(Number(d.lengthCm.toFixed(7))) : '',
+            : features.leaves.length === 1 && !edit.widthBadInput ? openingWidthFieldValue(d.lengthCm) : '',
           disabled: o.disabled || features.leaves.length === 1 && leaf.width_cm === undefined && !edit.widthBadInput,
           invalid: invalidWidth, preserveBadInput: edit.widthBadInput,
           onInput:(text, input)=>change({width_cm:text===''?undefined:Number(text)}, input.validity.badInput)})}

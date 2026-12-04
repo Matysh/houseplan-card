@@ -265,6 +265,39 @@ try {
   assert.equal(await confirm.isDisabled(), true, 'a backend advertising only v1 cannot edit stored sections');
   assert.equal(await dialog.locator('[data-action="opening-delete"]').isDisabled(), true);
   assert.equal((await writes()).length, 1);
+  await close.click(); await settle();
+  await page.evaluate(async () => {
+    window.__sectionsApi = 2;
+    await window.__hpTest.setServerConfig(cfg => {
+      const space = cfg.spaces.find(row => row.id === 'mixed');
+      space.cell_cm = 20;
+      const opening = space.openings[0];
+      opening.length = .029166667; // Exactly how the old writer rounded 140 / 4800.
+      opening.opening_features = {version:1,side:'negative',leaves:[
+        {id:'door',hinge:'start'}, {id:'fixed',hinge:'end'},
+      ]};
+    });
+  });
+  await open();
+  assert.equal(await length.inputValue(), '140');
+  await edit('door');
+  await dialog.locator('[data-field="opening-leaf-door"]').click(); await settle();
+  await width.fill('60'); await finishLeaf();
+  await edit('fixed'); await width.fill('80'); await finishLeaf();
+  assert.equal(await confirm.isEnabled(), true, 'old storage rounding cannot make a precise manual total fail');
+  await confirm.click(); await waitWrites(); await settle();
+  await dialog.waitFor({state:'hidden'});
+  assert.equal((await saved()).length, 140 / 4800);
+  assert.deepEqual((await saved()).opening_features.leaves.map(leaf => leaf.width_cm), [60,80]);
+  await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
+    const opening = cfg.spaces.find(row => row.id === 'mixed').openings[0];
+    delete opening.opening_features;
+    opening.type = 'door';
+    opening.length = .016666667;
+  }));
+  await open();
+  assert.equal(await length.inputValue(), '80', 'ordinary door width does not expose storage precision');
+  await close.click(); await settle();
   console.log('PASS #1669 window section editor: mixed widths, focus, HID + touch, reload and v1 gate');
 } finally {
   await finish(browser);

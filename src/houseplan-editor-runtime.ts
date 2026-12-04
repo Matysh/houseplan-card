@@ -27,10 +27,10 @@ import { translateAuthoredCoordinate } from './authored-grid';
 import { sendHouseplanWrite } from './large-write-transport';
 import { resolveOpeningVisual, openingWindowHandleSides, motionOpeningFeatures, assertOpeningFeatures,
   canEditOpeningFeatures, usesWindowSections, validOpeningSectionWidth } from './opening-features';
-import { openingLengthCm } from './window-leaf-layout';
 import { openingWidthDraftInvalid, openingLeafDraftInvalid, acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type OpeningDialogDraft } from './opening-dialog-model';
 import {
   hasOpeningSpanHeight, openingDialogVerticalFields, openingHeightBounds, openingHeightDefault, openingHeightDraftInvalid,
+  openingDialogLengthCm, openingDialogNormalizedLength, openingWidthFieldValue,
 } from './opening-dialog-model';
 import { isoWallSectionHeightCm } from './iso-projection';
 import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid, type FurnitureHeightDraft } from './editors/scene-height-input';
@@ -6405,7 +6405,7 @@ public _openingClick(raw: number[]): void {
       ...(rebound ? {
         id: rebound.id,
         type: rebound.type,
-        lengthCm: openingLengthCm(rebound.length, this.host._cellCm),
+        lengthCm: openingDialogLengthCm(rebound, this.host._cellCm),
         lengthTouched: false,
         contact: rebound.contact || '', lock: rebound.lock || '',
         invert: !!rebound.invert, lightTransparent: rebound.light_transparent === true, flipH: !!rebound.flip_h, flipV: !!rebound.flip_v,
@@ -6448,7 +6448,7 @@ public _editOpening(o: RenderOpening): void {
       type: o.type,
       height_cm: o.height_cm, sill_height_cm: o.sill_height_cm,
       fixedSpanHeight: hasOpeningSpanHeight(o.type) && o.height_cm !== undefined,
-      lengthCm: (o.rlen / this.host._gridPitch) * this.host._cellCm,
+      lengthCm: openingDialogLengthCm(o, this.host._cellCm),
       lengthTouched: false,
       contact: o.contact || '',
       lock: o.lock || '',
@@ -6790,9 +6790,7 @@ public _saveOpening(): void {
       x: d.x / NORM_W,
       y: d.y / H,
       angle: d.angle,
-      length: previous && !d.lengthTouched
-        ? previous.length
-        : this.host._cmToUnits(Math.max(20, d.lengthCm)) / NORM_W,
+      length: openingDialogNormalizedLength(d, previous, this.host._cellCm),
       ...(d.host ? { host: { ...d.host } } : {}),
     };
     for (const field of ['height_cm', 'sill_height_cm'] as const) {
@@ -11181,9 +11179,7 @@ public _renderOpeningDialog(): TemplateResult {
       id: d.id || 'preview', type: d.type,
       x: d.x / NORM_W, y: d.y / this.host._spaceH,
       angle: d.angle,
-      length: previous && !d.lengthTouched
-        ? previous.length
-        : this.host._cmToUnits(Math.max(20, d.lengthCm)) / NORM_W,
+      length: openingDialogNormalizedLength(d, previous, this.host._cellCm),
       ...(d.host ? { host: d.host } : {}),
     };
     const strict = partitionOpeningNeedsStrictValidation(previous, dialogOpening);
@@ -11235,8 +11231,9 @@ public _renderOpeningDialog(): TemplateResult {
       const face = rendered ? this.host._openingFace(rendered,
         this.host._openingWallIndexFor(model, this.host._openCuts()).value, !!d.flipV)
         : { ox: 0, oy: 0, cm: 0, side: -1 as const };
-      const spec: OpeningVisibleSpec = { type: 'window', length: previous && !d.lengthTouched
-          ? previous.length * NORM_W : this.host._cmToUnits(d.lengthCm), angle: d.angle,
+      const spec: OpeningVisibleSpec = { type: 'window',
+        length: openingDialogNormalizedLength({ ...d, openingFeatures: features }, previous, this.host._cellCm) * NORM_W,
+        angle: d.angle,
         amount: 0, flipH: false, flipV: false, base: 'var(--secondary-text-color)', tone: 'var(--secondary-text-color)',
         cellCm: this.host._cellCm, gridPitch: this.host._gridPitch, face,
         visual: resolveOpeningVisual(candidate, eid => this.host._openingEntityAvailable(eid)
@@ -11330,7 +11327,7 @@ public _renderOpeningDialog(): TemplateResult {
 
           <label>${this.host._t('opening.length_label')}</label>
           <input data-hp="field" data-field="opening-length" class="namein tempin" type="number" min="20" max="600" step="5"
-            ?disabled=${stale} .value=${String(d.lengthTouched ? d.lengthCm : Number(d.lengthCm.toFixed(7)))}
+            ?disabled=${stale} .value=${d.lengthTouched ? String(d.lengthCm) : openingWidthFieldValue(d.lengthCm)}
             @input=${(e: Event) => {
               const n = strictNumber((e.target as HTMLInputElement).value);
               if (n != null) this.host._openingDialog = { ...d, lengthCm: n, lengthTouched: true };

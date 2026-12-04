@@ -341,7 +341,7 @@
   "opening.features.help_mechanism": "Swing keeps the hinged leaf. Sliding moves one full-width panel along the selected wall face.",
   "opening.features.help_slide_direction": "The direction is relative to the opening, not the screen.",
   "opening.features.help_direction": "All leaves open toward the same side. This does not reorder leaves or their sensors.",
-  "opening.features.help_leaves": "One to four equal leaves. Removing a configured leaf requires confirmation; at least one must remain.",
+  "opening.features.help_leaves": "An opening has one to four sections. Removing a configured section requires confirmation; at least one must remain.",
   "opening.features.help_position": "Without a sensor, choose a saved open or closed position. An assigned sensor always has priority; missing data stays unknown.",
   "opening.features.help_contact": "Choose the exact sensor or compatible cover. Removing its marker from the plan does not remove this binding.",
   "opening.features.help_invert": "Reverses a known sensor position. Unknown or unavailable remains unknown.",

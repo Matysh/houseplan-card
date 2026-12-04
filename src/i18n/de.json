@@ -341,7 +341,7 @@
   "opening.features.help_mechanism": "Der Drehflügel bleibt am Scharnier. Der Schiebeflügel bewegt ein durchgehendes Blatt entlang der gewählten Wandseite.",
   "opening.features.help_slide_direction": "Die Richtung bezieht sich auf die Öffnung, nicht auf den Bildschirm.",
   "opening.features.help_direction": "Alle Flügel öffnen zur gleichen Seite. Reihenfolge und Sensoren bleiben unverändert.",
-  "opening.features.help_leaves": "Ein bis vier gleich breite Flügel. Das Entfernen eines konfigurierten Flügels erfordert eine Bestätigung; mindestens einer bleibt.",
+  "opening.features.help_leaves": "Eine Öffnung besteht aus ein bis vier Elementen. Das Entfernen eines konfigurierten Elements erfordert eine Bestätigung; mindestens eines muss bleiben.",
   "opening.features.help_position": "Ohne Sensor wird eine manuelle Position gespeichert. Ein zugeordneter Sensor hat Vorrang; fehlende Daten bleiben unbekannt.",
   "opening.features.help_contact": "Den genauen Sensor oder ein kompatibles Cover wählen. Das Entfernen seines Symbols löst diese Zuordnung nicht.",
   "opening.features.help_invert": "Kehrt eine bekannte Sensorposition um. Unbekannte oder nicht verfügbare Zustände bleiben unbekannt.",
