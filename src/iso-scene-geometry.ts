@@ -5,12 +5,14 @@
 import { markerHeightGeometry } from './marker-height';
 import { spaceOpeningHeightDefault } from './opening-height-defaults';
 import { directWallHeightFootprints } from './direct-wall-geometry';
+import { buildOpeningDimensionContext, resolveOpeningDimensions } from './opening-dimensions';
+import { geometryPartitionOpeningCuts, geometryRoomOpeningInputs } from './plan-geometry-preflight';
 import { ISO_ICON_SCALE } from './iso-tiles';
 import { ISO_LAB_OPENINGS } from './iso-lab-camera';
 import { isoMarkerOccluded } from './iso-marker-context';
 import type { ContactMasonry } from './device-contact-walls';
 import { openingWindowHandleSides, type ResolvedOpeningVisual } from './opening-features';
-import { clampScale, fitView, islandsOf, roomPoly, type SpaceDisplay } from './logic';
+import { clampScale, fitView, formatPlanDimension, islandsOf, roomPoly, type SpaceDisplay } from './logic';
 import {
   ISO_CAMERA, ISO_FLOOR_EDGE_HEIGHT,
   ISO_RAISED_OVERLAY_HEIGHT, ISO_WALL_HEIGHT, isoDisplayWallHeight,
@@ -448,6 +450,56 @@ export interface IsoStructuralSourceInput {
   onBuild(): void;
 }
 
+/** Use the same physical reference and metric precision as the editor's ruler.
+ * The cut and lintel share the adjusted endpoints in the 3D scene. */
+function flushPassages(
+  input: IsoStructuralSourceInput,
+  roomOpenings: ReturnType<IsoStructuralSourceInput['roomOpenings']>,
+  partitionCuts: ReturnType<IsoStructuralSourceInput['partitionCuts']>,
+): readonly RenderOpening[] {
+  const { space, cellCm, gridPitch, walls, openCuts, coordinateScale, wallKeyPitch } = input;
+  const passages = input.openings.filter(opening => opening.type === 'passage' && opening.host && !opening.orphanReason);
+  if (!passages.length) return input.openings;
+  const junctionEpsilon = 1e-6;
+  const context = buildOpeningDimensionContext({
+    rooms: space.rooms, walls, openCuts, partitions: space.partitions,
+    roomOpenings, partitionCuts, pitch: wallKeyPitch, cellCm, gridPitch, coordScale: coordinateScale,
+    // Measure the exact end before applying the editor's visible rounding.
+    epsilon: junctionEpsilon,
+  });
+  const adjusted = new Map<RenderOpening, RenderOpening>();
+  const zero = formatPlanDimension(0, false);
+  for (const opening of passages) {
+    const host = opening.host;
+    const target = host?.kind === 'partition' ? opening.partitionHost?.axis
+      : space.wall_segments?.find(wall => wall.id === host?.id);
+    if (!target) continue;
+    const dimensions = resolveOpeningDimensions({
+      x: opening.rx, y: opening.ry, angle: opening.angle, renderedLength: opening.rlen, host, target,
+    }, context);
+    let start = 0, end = 0;
+    for (const { from, to, axis, distance, source } of dimensions) {
+      if (source === 'host-end' || distance <= junctionEpsilon
+          || formatPlanDimension(distance * cellCm / gridPitch, false) !== zero) continue;
+      const along = (to[0] - from[0]) * axis[0] + (to[1] - from[1]) * axis[1];
+      if (along < 0) start = Math.max(start, distance);
+      else end = Math.max(end, distance);
+    }
+    if (!start && !end) continue;
+    const angle = opening.angle * Math.PI / 180;
+    const shift = (end - start) / 2;
+    const rx = opening.rx + Math.cos(angle) * shift;
+    const ry = opening.ry + Math.sin(angle) * shift;
+    const rlen = opening.rlen + start + end;
+    const partitionHost = opening.partitionHost;
+    adjusted.set(opening, {
+      ...opening, rx, ry, rlen,
+      ...(partitionHost && { partitionHost: { ...partitionHost, center: [rx, ry], length: rlen } }),
+    });
+  }
+  return adjusted.size ? input.openings.map(opening => adjusted.get(opening) ?? opening) : input.openings;
+}
+
 /** Build the structural key eagerly and the expensive booleans only on miss. */
 export function createIsoStructuralSource(
   input: IsoStructuralSourceInput,
@@ -475,8 +527,8 @@ export function createIsoStructuralSource(
     openCuts: input.openCuts,
     openings,
     openingHosts,
-    ...(segmentHeights.size ? {
-      segmentHeights: [...segmentHeights],
+    ...(segmentHeights.size ? { segmentHeights: [...segmentHeights] } : {}),
+    ...(segmentHeights.size || openings.some(opening => opening.type === 'passage') ? {
       openingCarriers: openings.map(opening => {
         const host = input.openings[opening.sourceIndex].host;
         return host ? [host.kind, host.id] : null;
@@ -493,20 +545,25 @@ export function createIsoStructuralSource(
     wallHeight,
     raisedHeight,
     floorEdgeHeight,
-    algorithm: 7, // #1451: fixed orthographic cutaway and physical opening masonry
+    algorithm: 8, // #1668: continuous wall faces for passages whose measured gap rounds to zero
   })}`;
   return {
     key, wallHeight,
     build: () => {
       input.onBuild();
+      const roomInputs = input.roomOpenings();
+      const partitionCuts = input.partitionCuts();
+      const renderOpenings = flushPassages(input, roomInputs, partitionCuts);
+      const adjusted = renderOpenings !== input.openings;
       const bodies = physicalBodyParts(
         input.space, input.cellCm, input.gridPitch, input.gridPitch * 0.0002,
-        input.partitionCuts(),
+        adjusted ? geometryPartitionOpeningCuts(renderOpenings) : partitionCuts,
       );
       const extras = bodies.all;
       const roundColumnRings = bodies.columns.filter((_, index) =>
         input.space.wall_columns?.[index]?.shape === 'circle');
-      const roomOpenings = input.roomOpenings();
+      const roomOpenings = adjusted ? geometryRoomOpeningInputs(renderOpenings, input.space, input.walls,
+        input.openCuts, input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordinateScale) : roomInputs;
       const united = input.walls.length || extras.length
         ? wallBodiesGeometry(
             input.space.rooms, input.walls, input.openCuts, roomOpenings,
@@ -526,24 +583,26 @@ export function createIsoStructuralSource(
       );
       const openingBases = openings.map((opening, index) => {
         const host = openingHosts[index];
+        const source = renderOpenings[opening.sourceIndex];
+        const { rx: x, ry: y, rlen } = source;
+        const length = rlen > 0 ? rlen : opening.length;
         const faceFlipV = opening.type === 'gate' ? !opening.flipV : opening.flipV;
         const face = host
           ? host.face
           : input.walls.length || opening.type === 'gate'
             ? openingInnerFaceOffsetFromIndex(openingIndex, {
-                x: opening.x,
-                y: opening.y,
+                x,
+                y,
                 angle: opening.angle,
-                length: opening.length,
+                length,
                 flip_v: faceFlipV,
               })
             : { ox: 0, oy: 0, cm: 0, side: -1 as -1 | 1 };
         const handleSides = opening.type === 'window' ? openingWindowHandleSides(
           input.openings[opening.sourceIndex], input.space.rooms, face.cm, input.cellCm, input.gridPitch) : undefined;
-        const source = input.openings[opening.sourceIndex];
         const swingDepth = openingSwingDepth(source, openingIndex);
         const carrierHeight = source.host && segmentHeights.get(source.host.kind + ':' + source.host.id);
-        return buildIsoOpeningBasis({ ...opening, face, handleSides, swingDepth,
+        return buildIsoOpeningBasis({ ...opening, x, y, length, face, handleSides, swingDepth,
           topShift: 20 / input.cellCm * input.gridPitch }, carrierHeight ?? wallHeight, openingGeometryPolicy, referenceHeight);
       });
       const frozenBases = Object.freeze(openingBases);

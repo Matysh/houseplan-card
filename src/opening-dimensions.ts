@@ -55,10 +55,9 @@ export interface BuildOpeningDimensionContextInput {
   epsilon?: number;
 }
 
-type DimensionCandidate = Pick<
-  OpeningPlacementCore,
-  'x' | 'y' | 'angle' | 'renderedLength' | 'target' | 'host'
->;
+type DimensionCandidate = Pick<OpeningPlacementCore, 'x' | 'y' | 'angle' | 'renderedLength' | 'host'> & {
+  target: { a: readonly number[]; b: readonly number[] };
+};
 
 const cross = (a: readonly number[], b: readonly number[]): number =>
   a[0] * b[1] - a[1] * b[0];

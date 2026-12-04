@@ -80,6 +80,9 @@ export function formatLength(cm: number, imperial: boolean, metricDigits = 2): s
   return `${(cm / 100).toFixed(metricDigits)} m`;
 }
 
+export const formatPlanDimension = (cm: number, imperial: boolean): string =>
+  formatLength(cm, imperial, 3);
+
 /**
  * Canonical key of a segment (independent of direction).
  * `prec` = decimals used to compare coordinates: the default 1 suits render units,

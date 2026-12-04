@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { makeStaticWallOpeningsFixture } from '../demo/fixtures/static-wall-openings.mjs';
 import { spaceModels } from '../test-build/space-geometry.js';
-import { GRID_PITCH, NORM_W } from '../test-build/canvas-constants.js';
-import { plan3dWallCaps, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
+import { GRID_PITCH, GRID_STEP_N, NORM_W } from '../test-build/canvas-constants.js';
+import { plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallShell, plan3dWallSideFaces } from '../test-build/plan-3d-wall-shell.js';
+import { prepareSpacePhysicalGeometryInputs } from '../test-build/plan-geometry-preflight.js';
+import { fixtureWallKey } from '../demo/fixtures/wall-key.mjs';
 
 import {
   ISO_RAISED_FOOTPRINT,
@@ -642,6 +644,61 @@ const structuralInput = ({
   walls, openCuts: [], openings,
   partitionCuts: () => [], roomOpenings: () => [],
   cellCm: 5, gridPitch: 5, wallKeyPitch, coordinateScale, onBuild,
+});
+
+test('#1668 a passage with a lintel renders a gap rounded to zero as flush', () => {
+  const left = [[.1, .2], [.5, .2], [.5, .7], [.1, .7]];
+  const right = [[.5, .2], [.9, .2], [.9, .7], [.5, .7]];
+  const edges = [
+    ...left.map((point, index) => [point, left[(index + 1) % left.length]]),
+    ...right.slice(0, -1).map((point, index) => [point, right[index + 1]]),
+  ];
+  const walls = edges.map(([a, b]) => ({ key: fixtureWallKey(a, b), a, b, cm: 20 }));
+  const build = (gapMm, nearEnd, partition = false) => {
+    const gap = gapMm / 10 * GRID_PITCH / 5 / NORM_W;
+    const inset = 10 * GRID_PITCH / 5 / NORM_W;
+    const start = nearEnd === 'start' ? .2 + inset + gap : .26;
+    const end = nearEnd === 'end' ? .7 - inset - gap : .64;
+    const config = currentGraphFixture({ spaces: [{
+      id: 'floor', cell_cm: 5, walls, settings: { wall_section_height_cm: 220 },
+      rooms: partition ? [{ id: 'whole', poly: [[.1, .2], [.9, .2], [.9, .7], [.1, .7]] }]
+        : [{ id: 'left', poly: left }, { id: 'right', poly: right }],
+      ...(partition ? { partitions: [{ id: 'divider', a: [.5, .2], b: [.5, .7], cm: 20 }] } : {}),
+      openings: [
+        { id: 'passage', type: 'passage', x: .5, y: (start + end) / 2, angle: 90, length: end - start, height_cm: 140,
+          ...(partition ? { host: { kind: 'partition', id: 'divider', t: ((start + end) / 2 - .2) / .5 } } : {}) },
+        { id: 'door', type: 'door', x: .56, y: .2, angle: 0, length: .07, height_cm: 210 },
+      ],
+    }] });
+    const raw = config.spaces[0], space = spaceModels(config)[0];
+    const { openings, roomOpenings, partitionCuts, openCuts } = prepareSpacePhysicalGeometryInputs(raw, space);
+    const saved = structuredClone(raw.openings);
+    const physical = createIsoStructuralSource({
+      ...structuralInput({ openings, walls: raw.walls, wallKeyPitch: GRID_STEP_N }), space,
+      rawSpace: raw, gridPitch: GRID_PITCH, openCuts,
+      roomOpenings: () => roomOpenings, partitionCuts: () => partitionCuts,
+    }).build();
+    const shell = plan3dWallShell(physical.walls, physical.openings, physical.wallHeight);
+    const surfaces = plan3dOpeningSurfaces(shell.bands, physical.openingSurfaces);
+    const lintel = surfaces.find(surface => surface.id === 'passage' && surface.kind === 'opening-lintel-underside');
+    assert.ok(lintel, 'the passage retains its lintel');
+    assert.ok(lintel.points.every(point => Math.abs(point.z - 140 * GRID_PITCH / 5) < 1e-8));
+    const jambs = surfaces.filter(surface => surface.id === 'passage' && surface.kind === 'jamb-reveal');
+    assert.deepEqual(raw.openings, saved, 'the rendered cut does not edit the saved opening');
+    return jambs.map(surface => surface.jamb).sort();
+  };
+  for (const [end, realJamb] of [['start', 1], ['end', 0]]) {
+    assert.deepEqual(build(0, end), [realJamb], 'an exactly flush end keeps only the opposite pier');
+    assert.deepEqual(build(.002, end), [realJamb], 'a subpixel pier also joins at the rounded zero');
+    assert.deepEqual(build(.2, end), [realJamb], 'a 0.000 m label keeps only the opposite pier');
+    assert.deepEqual(build(.4, end), [realJamb], 'a larger gap that still reads 0.000 m also stays flush');
+    assert.deepEqual(build(.6, end), [0, 1], 'a gap that reads 0.001 m keeps its jamb');
+    assert.deepEqual(build(1, end), [0, 1], 'both genuine pier ends retain their jambs');
+  }
+  for (const gap of [.002, .2]) {
+    assert.equal(build(gap, 'start', true).length, 1, 'a connected partition also renders a rounded-zero gap as flush');
+  }
+  assert.deepEqual(build(.6, 'start', true), [0, 1], 'both measurable partition jambs remain');
 });
 
 test('individual wall heights build stepped masonry and size only their hosted openings', () => {

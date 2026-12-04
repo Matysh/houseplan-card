@@ -7,7 +7,7 @@ import {NORM_W,GRID_PITCH} from './canvas-constants';
 import {encodePoint,readAuthoredPoint} from './plan-exact';
 import type {PlanGraph} from './plan-graph';
 import type {NodeMoveSpace} from './wall-node-move';
-import {formatLength} from './logic';
+import {formatPlanDimension} from './logic';
 import {roomPoly,spaceDisplayOf} from './logic';
 import {iconCqw} from './space-geometry';
 import {langOf} from './i18n';
@@ -308,7 +308,7 @@ export class WallSideDimensionEditor {
     }
     const language=langOf(host.hass,host._config?.language);
     const items=layoutWallSideDimensions({intervals,width,height,project,obstacles,lanes:this.lanes,numbers:this.numbers,
-      format:cm=>formatLength(cm,host._imperial,3),
+      format:cm=>formatPlanDimension(cm,host._imperial),
       unavailable:propertiesT(language,'wall_dimension_unavailable'),
       textWidth:text=>[...text].reduce((sum,c)=>sum+(this.widths.get(c)??7),0)});
     return renderWallSideDimensions(items,width,height,dimensionListBox(items,width,height,obstacles,reserved),
