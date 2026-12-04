@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33203,
+  "revision": 33204,
   "nextTicket": 857,
   "nextFence": 857,
   "tasks": {
@@ -6799,7 +6799,7 @@
       "ownerDecision": null,
       "ticket": 856,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1796342177525,
       "reviewEntry": 1,
       "patchId": "15aee64a2abc7fca133f1fb02f3d05e2fa7133ab",
@@ -6828,6 +6828,20 @@
         "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
         "expectedBase": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
         "patchId": "15aee64a2abc7fca133f1fb02f3d05e2fa7133ab"
+      },
+      "reason": "review-findings",
+      "reviewCorrection": {
+        "requestId": "review:1665:1:15aee64a2abc7fca133f1fb02f3d05e2fa7133ab:39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
+        "at": 1796342869607
+      },
+      "notice": {
+        "key": "1:review-findings",
+        "reason": "review-findings",
+        "status": "pending",
+        "fromStatus": "S7-code-review",
+        "at": 1796342869607,
+        "entry": 1,
+        "requestId": "review:1665:1:15aee64a2abc7fca133f1fb02f3d05e2fa7133ab:39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff"
       }
     }
   },
@@ -7651,19 +7665,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1665,
-    "worker": "finish",
-    "token": "856:finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:1:admit",
-    "fence": 856,
-    "materialSha": "00d6d29776762399be281c6fb8773167970c49b1",
-    "expectedBase": "39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff",
-    "phase": "review",
-    "admittedAt": 1796342181723,
-    "expiresAt": 1796345973533,
-    "patchId": "15aee64a2abc7fca133f1fb02f3d05e2fa7133ab",
-    "reviewRequest": "review:1665:1:15aee64a2abc7fca133f1fb02f3d05e2fa7133ab:39df4d14f22a1c6a7d6dd65c47d0d43c535aa2ff"
-  },
+  "active": null,
   "events": {
     "finish:ebd9dafb-7b51-4525-b077-c0947c5dc2ef:finish:2:synchronized": {
       "digest": "d25eacd7fc042afa6616897c719359a4f31a622811a859040ce56912e352a764",
@@ -7703,6 +7705,10 @@
     },
     "github:47233513131:1:tick:0:review-presentation": {
       "digest": "451457a5219928169e202294e9e6f563b7e2470c775aeed1aa05a728a7283da1",
+      "issue": 1665
+    },
+    "github:47233513131:1:tick:0:return": {
+      "digest": "b138d6fdfd35c4f58a55c890cde922a6c1089de85a2183e9fc68194ef0c8f8d7",
       "issue": 1665
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
