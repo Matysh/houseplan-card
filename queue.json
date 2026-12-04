@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33448,
+  "revision": 33449,
   "nextTicket": 861,
   "nextFence": 861,
   "tasks": {
@@ -6791,154 +6791,25 @@
     },
     "1670": {
       "issue": 1670,
+      "branch": "codex/1670-mali-shadow",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1670-mali-shadow",
-      "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 860,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796368845680,
-      "reviewEntry": 1,
-      "patchId": "60d3bc99e6c7469d2cc15f0f2f14f92e77286408",
-      "changedFiles": [
-        "demo/smoke_plan_3d_shadow_shader.mjs",
-        "demo/smoke_plan_3d_startup_failures.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/ISOMETRIC.md",
-        "docs/release-ledger/v2.0.1/1670.json",
-        "src/plan-3d-failure.ts",
-        "src/plan-3d-physical-shadows.ts",
-        "src/plan-3d-viewport.ts"
-      ],
-      "s6": {
-        "id": "20261204T072253370-3d81a44f",
-        "name": "Тесты для задачи #1670 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261204T072253370-3d81a44f/report.json",
-        "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-        "status": "passed",
-        "finishedAt": "2026-12-04T07:24:47.564Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "87096919eaa6a85d7548c9a75a3ca49f98734af4",
+      "mergedSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
+      "mergedAt": 1796369359433,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1670:1:60d3bc99e6c7469d2cc15f0f2f14f92e77286408:87096919eaa6a85d7548c9a75a3ca49f98734af4",
-      "reviewMaterial": {
-        "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-        "expectedBase": "87096919eaa6a85d7548c9a75a3ca49f98734af4",
-        "patchId": "60d3bc99e6c7469d2cc15f0f2f14f92e77286408"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1670:1:60d3bc99e6c7469d2cc15f0f2f14f92e77286408:87096919eaa6a85d7548c9a75a3ca49f98734af4",
-        "eventId": "github:47288995150:1:tick:0:review-retry",
-        "at": 1796369126107,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1670,
-        "requestId": "review:1670:1:60d3bc99e6c7469d2cc15f0f2f14f92e77286408:87096919eaa6a85d7548c9a75a3ca49f98734af4",
-        "kind": "code",
-        "base": "87096919eaa6a85d7548c9a75a3ca49f98734af4",
-        "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-        "patchId": "60d3bc99e6c7469d2cc15f0f2f14f92e77286408",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1670,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1670",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "GLSL-конструктор удалён: эти же 32 точки с исходным округлением до восьми десятичных знаков передаются через общий `Float32Array` в vec2-uniform. Алгоритм, число выборок, веса, смещение и версия без карты глубины неизменны. При отказе WebGL добавляется ограниченная запись `HOUSEPLAN 3D shader failure` в консоль: статусы compile обоих шейдеров, статусы и логи compile/link. Не читаем исходники шейдеров, uniform-значения и данные плана; формат существующего события отказа и 2D fallback не меняются.\n\nВ Chromium/WebGL проверены восемь реально скомпилированных вариантов (четыре с тенями и четыре без). Попиксельное сравнение с восстановленным старым конструктором на той же сцене — 0 различий с лампой и солнцем; отключение теней изменяет 16 801 и 6 496 пикселей соответственно. Отдельный smoke проверяет, что сведения компилятора доходят до диагностики при compile/link failure и сохраняется переход в интерактивный 2D. Физический Mali/vivo не измерен: запуск холодного и включение лампы на телефоне остаются проверкой из #1657."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Принимаю работу. В GLSL теней больше нет конструктора `vec2[32](…)`: те же 32 точки ядра передаются uniform-массивом `uHpShadowFilter[32]`. Алгоритм, число выборок, деление на 32 и вариант без карты глубины не менялись. Uniform-объект общий: он один раз передаётся из `Plan3dPhysicalShadows.uniforms` во все освещаемые материалы через `this.uniforms`, поэтому загрузка корректна. При ошибке компиляции или линковки в консоль пишется ограниченная запись: статусы обоих шейдеров, логи компилятора и линковщика. Тексты шейдеров и данные плана в неё не попадают. Существующие фаза отказа и переход в 2D не изменились. Блокеров не нашёл. Единственное существенное замечание касается сопровождения: в будущем новая smoke-проверка не будет автоматически выбираться при правках шейдера теней. Совместимость с Mali не доказана, проверка на устройстве остаётся в #1657, как и сказано в задаче.",
-          "understanding": "Проблема. Когда появляется первый источник с тенями, освещаемые материалы пересобираются с `#define HP_PHYSICAL_SHADOWS` и `PHYSICAL_SHADOW_GLSL`. Раньше в этом коде было `const vec2 hpShadowFilter[32]=vec2[32](…)`. По внешним источникам из issue, драйверы Mali отвергают такой конструктор с ошибкой S0032. Для vivo это пока предположение. Кроме того, своя функция `renderer.debug.onShaderError` подавляла стандартный console.error Three, поэтому текст ошибки драйвера никуда не попадал.\n\nПосле изменения:\n1) В `plan-3d-physical-shadows.ts` на уровне модуля создаётся один `Float32Array(64)`. Точки считаются по той же формуле и с тем же округлением `toFixed(8)`, затем записываются как float32. Массив добавлен в `uniforms` как `uHpShadowFilter`, в GLSL объявлен как `uniform vec2 uHpShadowFilter[32]`, в цикле используется `uHpShadowFilter[sampleIndex]`.\n2) В `plan-3d-failure.ts` добавлен `readPlan3dShaderDiagnostic`. Он собирает статусы и логи, обрезает каждый лог до 2048 символов, удаляет управляющие символы и замораживает результат. В `plan-3d-viewport.ts` фаза теперь вычисляется из этой записи, логика та же, что раньше. Дополнительно вызывается `console.warn('HOUSEPLAN 3D shader failure', …)`.\n\nРазобранные пути:\n- `Plan3dLightField.material()` → `onBeforeCompile` → `Object.assign(shader.uniforms, this.uniforms)`. Здесь `this.uniforms` получен распаковкой `shadows.uniforms`, поэтому объект `uHpShadowFilter` общий для всех материалов.\n- Переключение `needsUpdate` при изменении `shadows.active` и ключ кеша `depth`/`direct`.\n- Обработчик `onShaderError` → `failedPrograms` → `draw()` → `Plan3dRenderError`.\n- Выбор тестов в `process-next/lib/task-selection.mjs` и `source-dependencies.mjs`.",
-          "analysis": [
-            {
-              "topic": "Замена конструктора uniform-массивом",
-              "assessment": "Это самый надёжный вариант из возможных. Конструктора нет даже в исходном тексте, так что ANGLE нечего переписывать и передавать драйверу. Другое написание константы (поэлементная инициализация и т. п.) могло бы вернуться в конструктор после трансляции, о чём предупреждает issue. Значения совпадают с прежними литералами с точностью до float32. Теоретически двойное округление decimal→double→float32 может дать расхождение в 1 ULP, но на 8-значных значениях это пренебрежимо, и попиксельное сравнение из S6 расхождений не нашло. Объём uniform-данных вырос примерно на 32 вектора. Остальных uniform в шейдере около полутора десятков, так что с запасом укладываемся даже в минимум WebGL2 (224 вектора во фрагментном шейдере). Удачные решения, которые стоит сохранить: один общий `Float32Array` вместо копии на материал и константа `SHADOW_FILTER_SIZE`, связывающая длину массива, границу цикла и делитель.",
-              "evidence": "src/plan-3d-physical-shadows.ts:17-23, 79, 345, 394-397. src/plan-3d-light-field.ts:371-381, 529-531. Загрузку выполняет setValueV2fArray в Three: первый элемент 0.125 — число, поэтому flatten возвращает массив без копирования."
-            },
-            {
-              "topic": "Варианты шейдера и жизненный цикл",
-              "assessment": "Вариант без теней тоже получает `uHpShadowFilter` в `shader.uniforms`, но не объявляет его в GLSL. Three просто не находит такой активный uniform, и это безвредно, как и для остальных uniform теней в варианте `direct`. Холодный старт с уже включённой лампой и включение первой лампы в открытом 3D используют один и тот же вариант `depth`. Ключ кеша программы и `needsUpdate` при смене `shadows.active` не изменились.",
-              "evidence": "src/plan-3d-light-field.ts:431-435, 547-548."
-            },
-            {
-              "topic": "Диагностика отказа шейдера",
-              "assessment": "Требование ТЗ выполнено: в запись попадают статусы обоих шейдеров, `getShaderInfoLog` и, сверх требования, статус и лог линковки. Исходники шейдеров и значения uniform не читаются. Длина логов ограничена, управляющие символы удалены. Фаза для `Plan3dRenderError` считается так же, как раньше, поэтому событие отказа и переход в 2D не изменились. Запись делается один раз на программу, потому что Three вызывает `onShaderError` однократно. Канал `console.warn` с префиксом `HOUSEPLAN` согласуется с уже существующим `HOUSEPLAN ISO FALLBACK`. Смоук отказов проверяет набор ключей, обрезку до 2048 символов и отсутствие записи при других фазах отказа.",
-              "evidence": "src/plan-3d-failure.ts:4-23. src/plan-3d-viewport.ts:74-83. demo/smoke_plan_3d_startup_failures.mjs: ошибка внедряется только во фрагментный шейдер, проверки на строках 102-119 диффа."
-            },
-            {
-              "topic": "Доказательная smoke-проверка теней",
-              "assessment": "Конструкция удачная. Перехватывается именно текст, передаваемый в `gl.shaderSource`. Проверяется наличие всех восьми вариантов материала (depth/direct × поверхность, стена, текстура, прозрачный). Эталон получается подстановкой прежнего конструктора в тот же итоговый шейдер, и сравнение кадров с лампой и солнцем не зависит от других различий. Отдельная проверка, что отключение теней меняет больше 100 пикселей, защищает от ложного совпадения, когда теней в кадре вовсе нет. Регулярное выражение `\\[\\s*\\d*\\s*\\]\\s*\\(` не поймает конструктор с размером через макрос (`vec2[N](`), но сейчас таких в исходниках нет.",
-              "evidence": "demo/smoke_plan_3d_shadow_shader.mjs:55-56, 66-80, 105-117, 147-160. По результатам S6 из контекста автора: 0 различий с лампой и солнцем, при выключенных тенях — 16 801 и 6 496 отличающихся пикселей."
-            },
-            {
-              "topic": "Регрессионная защита при будущих правках",
-              "assessment": "Новый smoke ссылается на `test-build/plan-3d-world.js` строкой во входе rollup. `dependencyReader` такие строки не связывает с `src/` (связываются только префиксы src|demo|scripts…, а для `test-build/` — только относительные import). Адресный контракт для `plan-3d-light-field|plan-3d-physical-shadows` выбирает `test/iso-stage6.test.mjs` и `demo/smoke_plan_3d_gpu.mjs`, а этот файл — нет. В текущем раунде smoke выбирается как изменённый исполняемый файл. Но если позже кто-то вернёт в шейдер конструктор массива, адресный выбор S6 эту проверку не запустит.",
-              "evidence": "process-next/lib/task-selection.mjs:96-97, 227. process-next/lib/source-dependencies.mjs:104, 115-123."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Добавить `demo/smoke_plan_3d_shadow_shader.mjs` в адресный контракт `/^src\\/(?:iso-sun|plan-3d-light-field|plan-3d-physical-shadows|plan-3d-markers)\\.ts$/` в `process-next/lib/task-selection.mjs:96-97` либо объявить его входы в `DECLARED_SOURCE_SCOPES`. Сейчас единственная проверка «нет конструкторов массивов в итоговом GLSL» не будет выбираться при правках шейдера теней или света. Цена — ещё один браузерный smoke в адресных прогонах этих модулей.",
-            "В регулярном выражении smoke допускать идентификатор в размере (`\\[\\s*\\w*\\s*\\]\\s*\\(`), чтобы ловить и конструкторы вида `vec2[SIZE](…)`. Изменение дешёвое и делает проверку независимой от способа записи размера."
-          ],
-          "boundaries": "Изучено по исходникам на head: `src/plan-3d-physical-shadows.ts`, `src/plan-3d-light-field.ts` (сборка материала и uniform), `src/plan-3d-failure.ts`, `src/plan-3d-viewport.ts` (обработчик отказа и `draw`), оба smoke-файла, `process-next/lib/task-selection.mjs`, `process-next/lib/source-dependencies.mjs`. Поведение Three.js при загрузке uniform-массива (flatten/uniform2fv) оценено по известной реализации библиотеки, исходник `node_modules` не читался. Сам ничего не запускал. Использован результат S6 «Тесты для задачи #1670 (перед ревью)» на ac17367b — статус passed. Состав этого прогона по отчёту я не видел; по логике выбора изменённые smoke должны были в него войти. Числа попиксельного сравнения взяты из контекста автора, а не из моего прогона. Совместимость с Mali (S0032) и полный кадр на vivo X200 Pro не проверены и проверены быть не могли: это остаётся в #1657."
-        },
-        "usage": {
-          "input_tokens": 40,
-          "cache_creation_input_tokens": 80953,
-          "cache_read_input_tokens": 895315,
-          "output_tokens": 11843,
-          "output_tokens_details": {
-            "thinking_tokens": 4808
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 80953,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 774,
-              "cache_read_input_tokens": 65937,
-              "cache_creation_input_tokens": 15016,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 15016
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю работу. В GLSL теней больше нет конструктора `vec2[32](…)`: те же 32 точки ядра передаются uniform-массивом `uHpShadowFilter[32]`. Алгоритм, число выборок, деление на 32 и вариант без карты глубины не менялись. Uniform-объект общий: он один раз передаётся из `Plan3dPhysicalShadows.uniforms` во все освещаемые материалы через `this.uniforms`, поэтому загрузка корректна. При ошибке компиляции или линковки в консоль пишется ограниченная запись: статусы обоих шейдеров, логи компилятора и линковщика. Тексты шейдеров и данные плана в неё не попадают. Существующие фаза отказа и переход в 2D не изменились. Блокеров не нашёл. Единственное существенное замечание касается сопровождения: в будущем новая smoke-проверка не будет автоматически выбираться при правках шейдера теней. Совместимость с Mali не доказана, проверка на устройстве остаётся в #1657, как и сказано в задаче.\n\n## Понимание решения\n\nПроблема. Когда появляется первый источник с тенями, освещаемые материалы пересобираются с `#define HP_PHYSICAL_SHADOWS` и `PHYSICAL_SHADOW_GLSL`. Раньше в этом коде было `const vec2 hpShadowFilter[32]=vec2[32](…)`. По внешним источникам из issue, драйверы Mali отвергают такой конструктор с ошибкой S0032. Для vivo это пока предположение. Кроме того, своя функция `renderer.debug.onShaderError` подавляла стандартный console.error Three, поэтому текст ошибки драйвера никуда не попадал.\n\nПосле изменения:\n1) В `plan-3d-physical-shadows.ts` на уровне модуля создаётся один `Float32Array(64)`. Точки считаются по той же формуле и с тем же округлением `toFixed(8)`, затем записываются как float32. Массив добавлен в `uniforms` как `uHpShadowFilter`, в GLSL объявлен как `uniform vec2 uHpShadowFilter[32]`, в цикле используется `uHpShadowFilter[sampleIndex]`.\n2) В `plan-3d-failure.ts` добавлен `readPlan3dShaderDiagnostic`. Он собирает статусы и логи, обрезает каждый лог до 2048 символов, удаляет управляющие символы и замораживает результат. В `plan-3d-viewport.ts` фаза теперь вычисляется из этой записи, логика та же, что раньше. Дополнительно вызывается `console.warn('HOUSEPLAN 3D shader failure', …)`.\n\nРазобранные пути:\n- `Plan3dLightField.material()` → `onBeforeCompile` → `Object.assign(shader.uniforms, this.uniforms)`. Здесь `this.uniforms` получен распаковкой `shadows.uniforms`, поэтому объект `uHpShadowFilter` общий для всех материалов.\n- Переключение `needsUpdate` при изменении `shadows.active` и ключ кеша `depth`/`direct`.\n- Обработчик `onShaderError` → `failedPrograms` → `draw()` → `Plan3dRenderError`.\n- Выбор тестов в `process-next/lib/task-selection.mjs` и `source-dependencies.mjs`.\n\n## Разбор решения\n\n### Замена конструктора uniform-массивом\n\nЭто самый надёжный вариант из возможных. Конструктора нет даже в исходном тексте, так что ANGLE нечего переписывать и передавать драйверу. Другое написание константы (поэлементная инициализация и т. п.) могло бы вернуться в конструктор после трансляции, о чём предупреждает issue. Значения совпадают с прежними литералами с точностью до float32. Теоретически двойное округление decimal→double→float32 может дать расхождение в 1 ULP, но на 8-значных значениях это пренебрежимо, и попиксельное сравнение из S6 расхождений не нашло. Объём uniform-данных вырос примерно на 32 вектора. Остальных uniform в шейдере около полутора десятков, так что с запасом укладываемся даже в минимум WebGL2 (224 вектора во фрагментном шейдере). Удачные решения, которые стоит сохранить: один общий `Float32Array` вместо копии на материал и константа `SHADOW_FILTER_SIZE`, связывающая длину массива, границу цикла и делитель.\n\nОснование: src/plan-3d-physical-shadows.ts:17-23, 79, 345, 394-397. src/plan-3d-light-field.ts:371-381, 529-531. Загрузку выполняет setValueV2fArray в Three: первый элемент 0.125 — число, поэтому flatten возвращает массив без копирования.\n\n### Варианты шейдера и жизненный цикл\n\nВариант без теней тоже получает `uHpShadowFilter` в `shader.uniforms`, но не объявляет его в GLSL. Three просто не находит такой активный uniform, и это безвредно, как и для остальных uniform теней в варианте `direct`. Холодный старт с уже включённой лампой и включение первой лампы в открытом 3D используют один и тот же вариант `depth`. Ключ кеша программы и `needsUpdate` при смене `shadows.active` не изменились.\n\nОснование: src/plan-3d-light-field.ts:431-435, 547-548.\n\n### Диагностика отказа шейдера\n\nТребование ТЗ выполнено: в запись попадают статусы обоих шейдеров, `getShaderInfoLog` и, сверх требования, статус и лог линковки. Исходники шейдеров и значения uniform не читаются. Длина логов ограничена, управляющие символы удалены. Фаза для `Plan3dRenderError` считается так же, как раньше, поэтому событие отказа и переход в 2D не изменились. Запись делается один раз на программу, потому что Three вызывает `onShaderError` однократно. Канал `console.warn` с префиксом `HOUSEPLAN` согласуется с уже существующим `HOUSEPLAN ISO FALLBACK`. Смоук отказов проверяет набор ключей, обрезку до 2048 символов и отсутствие записи при других фазах отказа.\n\nОснование: src/plan-3d-failure.ts:4-23. src/plan-3d-viewport.ts:74-83. demo/smoke_plan_3d_startup_failures.mjs: ошибка внедряется только во фрагментный шейдер, проверки на строках 102-119 диффа.\n\n### Доказательная smoke-проверка теней\n\nКонструкция удачная. Перехватывается именно текст, передаваемый в `gl.shaderSource`. Проверяется наличие всех восьми вариантов материала (depth/direct × поверхность, стена, текстура, прозрачный). Эталон получается подстановкой прежнего конструктора в тот же итоговый шейдер, и сравнение кадров с лампой и солнцем не зависит от других различий. Отдельная проверка, что отключение теней меняет больше 100 пикселей, защищает от ложного совпадения, когда теней в кадре вовсе нет. Регулярное выражение `\\[\\s*\\d*\\s*\\]\\s*\\(` не поймает конструктор с размером через макрос (`vec2[N](`), но сейчас таких в исходниках нет.\n\nОснование: demo/smoke_plan_3d_shadow_shader.mjs:55-56, 66-80, 105-117, 147-160. По результатам S6 из контекста автора: 0 различий с лампой и солнцем, при выключенных тенях — 16 801 и 6 496 отличающихся пикселей.\n\n### Регрессионная защита при будущих правках\n\nНовый smoke ссылается на `test-build/plan-3d-world.js` строкой во входе rollup. `dependencyReader` такие строки не связывает с `src/` (связываются только префиксы src|demo|scripts…, а для `test-build/` — только относительные import). Адресный контракт для `plan-3d-light-field|plan-3d-physical-shadows` выбирает `test/iso-stage6.test.mjs` и `demo/smoke_plan_3d_gpu.mjs`, а этот файл — нет. В текущем раунде smoke выбирается как изменённый исполняемый файл. Но если позже кто-то вернёт в шейдер конструктор массива, адресный выбор S6 эту проверку не запустит.\n\nОснование: process-next/lib/task-selection.mjs:96-97, 227. process-next/lib/source-dependencies.mjs:104, 115-123.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавить `demo/smoke_plan_3d_shadow_shader.mjs` в адресный контракт `/^src\\/(?:iso-sun|plan-3d-light-field|plan-3d-physical-shadows|plan-3d-markers)\\.ts$/` в `process-next/lib/task-selection.mjs:96-97` либо объявить его входы в `DECLARED_SOURCE_SCOPES`. Сейчас единственная проверка «нет конструкторов массивов в итоговом GLSL» не будет выбираться при правках шейдера теней или света. Цена — ещё один браузерный smoke в адресных прогонах этих модулей.\n- В регулярном выражении smoke допускать идентификатор в размере (`\\[\\s*\\w*\\s*\\]\\s*\\(`), чтобы ловить и конструкторы вида `vec2[SIZE](…)`. Изменение дешёвое и делает проверку независимой от способа записи размера.\n\n## Границы анализа\n\nИзучено по исходникам на head: `src/plan-3d-physical-shadows.ts`, `src/plan-3d-light-field.ts` (сборка материала и uniform), `src/plan-3d-failure.ts`, `src/plan-3d-viewport.ts` (обработчик отказа и `draw`), оба smoke-файла, `process-next/lib/task-selection.mjs`, `process-next/lib/source-dependencies.mjs`. Поведение Three.js при загрузке uniform-массива (flatten/uniform2fv) оценено по известной реализации библиотеки, исходник `node_modules` не читался. Сам ничего не запускал. Использован результат S6 «Тесты для задачи #1670 (перед ревью)» на ac17367b — статус passed. Состав этого прогона по отчёту я не видел; по логике выбора изменённые smoke должны были в него войти. Числа попиксельного сравнения взяты из контекста автора, а не из моего прогона. Совместимость с Mali (S0032) и полный кадр на vivo X200 Pro не проверены и проверены быть не могли: это остаётся в #1657.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 87096919eaa6a85d7548c9a75a3ca49f98734af4 → ac17367b264b1a76d50c467f835462a9eb566cca\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1670, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nGLSL-конструктор удалён: эти же 32 точки с исходным округлением до восьми десятичных знаков передаются через общий `Float32Array` в vec2-uniform. Алгоритм, число выборок, веса, смещение и версия без карты глубины неизменны. При отказе WebGL добавляется ограниченная запись `HOUSEPLAN 3D shader failure` в консоль: статусы compile обоих шейдеров, статусы и логи compile/link. Не читаем исходники шейдеров, uniform-значения и данные плана; формат существующего события отказа и 2D fallback не меняются.\n\nВ Chromium/WebGL проверены восемь реально скомпилированных вариантов (четыре с тенями и четыре без). Попиксельное сравнение с восстановленным старым конструктором на той же сцене — 0 различий с лампой и солнцем; отключение теней изменяет 16 801 и 6 496 пикселей соответственно. Отдельный smoke проверяет, что сведения компилятора доходят до диагностики при compile/link failure и сохраняется переход в интерактивный 2D. Физический Mali/vivo не измерен: запуск холодного и включение лампы на телефоне остаются проверкой из #1657.\n```\n\n</details>\n",
-        "createdAt": "2026-12-04T07:28:52.804Z",
-        "artifactId": 15818861769,
-        "runId": 47289048291,
-        "runAttempt": 1,
-        "completedAt": "2026-12-04T07:25:20Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47289048291",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "87096919eaa6a85d7548c9a75a3ca49f98734af4"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7762,64 +7633,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1670,
-    "worker": "finish",
-    "token": "860:finish:2ee87414-acc1-451c-98c4-86a45a1b9b07:finish:1:admit",
-    "fence": 860,
-    "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-    "expectedBase": "87096919eaa6a85d7548c9a75a3ca49f98734af4",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796368893795,
-    "expiresAt": 1796372948637,
-    "patchId": "60d3bc99e6c7469d2cc15f0f2f14f92e77286408",
-    "reviewRequest": "review:1670:1:60d3bc99e6c7469d2cc15f0f2f14f92e77286408:87096919eaa6a85d7548c9a75a3ca49f98734af4"
-  },
+  "active": null,
   "events": {
-    "finish:2ee87414-acc1-451c-98c4-86a45a1b9b07:finish:3:synchronized": {
-      "digest": "947e10be4c62049c4987169f0dd38c9e5f7df996a6e600feb12b128007d47e14",
-      "issue": 1670
-    },
-    "finish:00caf114-f021-43a4-ae55-d0b19de57cbe": {
-      "digest": "556b5833581794772de7e946b290786e534e362fbd8c6da6f72e2d2b4a0b91ef",
-      "issue": 1670
-    },
-    "finish:1dded56c-d3ae-4742-85a8-37d821314582": {
-      "digest": "5ea2e07feecd49f9a54e31152bff1a9a32deca5a35b134d0574db601c9da24ce",
-      "issue": 1670
-    },
-    "finish:2ee87414-acc1-451c-98c4-86a45a1b9b07:finish:4:s6-label": {
-      "digest": "b4c5cf1bf4e4276a8a4aa04268c723301d82aa1f4ccff18c4146c9962b34f0e5",
-      "issue": 1670
-    },
-    "finish:2ee87414-acc1-451c-98c4-86a45a1b9b07:finish:5:review-requested": {
-      "digest": "116bbda087dc8e0b59743aeaa5aa0edbe7734e94d6b82184c0bf0b72cd5930ba",
-      "issue": 1670
-    },
-    "github:47288995150:1:tick:0:review-retry": {
-      "digest": "23341ef91ed85b4bb36acf4a513e91d1ec865bb5d4ad4195a0ef3e38f4648413",
-      "issue": 1670
-    },
-    "github:47288995150:1:completions:message:d6a3f303d0b45ad3e811fd0ceea9b7e3a64b473f711c565285efc0c22213e03d": {
-      "digest": "b79cd8562faabb2753a232553fc6e2d6c3a07b77c1a6e80c4bd60b3affbf8a06",
-      "issue": 1670
-    },
-    "github:47288995150:1:completions:message:ef3066bd84aac5cc016c0f3990a94622f39a674f5f3e7d601620a086c76c4029": {
-      "digest": "88f64a0252b52f24cea0e65affdf9446082178e00aefab49183261e838b150a0",
-      "issue": 1670
-    },
-    "github:47288995150:1:completions:message:3de1c92b05c008eb935f924cad8a89f3612270b5197beac5aa03567a2b993be8": {
-      "digest": "656f7bf478d8c65d88707a02a1ca861788a9ae2eb318c8a4ce8e720399ff4b70",
-      "issue": 1670
-    },
-    "finish:2ee87414-acc1-451c-98c4-86a45a1b9b07:finish:8:review-presentation": {
-      "digest": "8825a6ba8825d698d0bec37cf05f4b93b85911d72c1191e087ecf0a0dee1c81d",
-      "issue": 1670
-    },
-    "finish:2ee87414-acc1-451c-98c4-86a45a1b9b07:finish:8:review-complete": {
-      "digest": "bfde8a7257deb75ff009ae0fb8ed59ca60f927ec8d309bc68fe69ec741211336",
-      "issue": 1670
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7846,65 +7661,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ce83d366-1265-4480-99e7-d2c9e0ed599a": {
-      "digest": "ff6b69ae211d8a7b29416c6d3e38375cf535a52c4138266a58955aa4982b7866",
-      "issue": 1670,
-      "message": {
-        "kind": "queued",
-        "issue": 1670,
-        "at": 1796368845680,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-        "delivered": true
-      }
-    },
-    "finish:2ee87414-acc1-451c-98c4-86a45a1b9b07:finish:1:admit": {
-      "digest": "c3594880f21770a07712c1da67af4461964fe6e442bdfa27d0fe52044261b63a",
-      "issue": 1670,
-      "message": {
-        "kind": "admitted",
-        "issue": 1670,
-        "at": 1796368893795,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:2ee87414-acc1-451c-98c4-86a45a1b9b07:finish:4:s6-complete": {
-      "digest": "2a3fbf247eeec3f2995f580ec369fecb38fc56bddad988a0bb00c0c07154f573",
-      "issue": 1670,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1670,
-        "at": 1796369088925,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-        "phase": "review",
-        "evidence": {
-          "id": "20261204T072253370-3d81a44f",
-          "name": "Тесты для задачи #1670 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261204T072253370-3d81a44f/report.json",
-          "materialSha": "ac17367b264b1a76d50c467f835462a9eb566cca",
-          "status": "passed",
-          "finishedAt": "2026-12-04T07:24:47.564Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "GLSL-конструктор удалён: эти же 32 точки с исходным округлением до восьми десятичных знаков передаются через общий `Float32Array` в vec2-uniform. Алгоритм, число выборок, веса, смещение и версия без карты глубины неизменны. При отказе WebGL добавляется ограниченная запись `HOUSEPLAN 3D shader failure` в консоль: статусы compile обоих шейдеров, статусы и логи compile/link. Не читаем исходники шейдеров, uniform-значения и данные плана; формат существующего события отказа и 2D fallback не меняются.\n\nВ Chromium/WebGL проверены восемь реально скомпилированных вариантов (четыре с тенями и четыре без). Попиксельное сравнение с восстановленным старым конструктором на той же сцене — 0 различий с лампой и солнцем; отключение теней изменяет 16 801 и 6 496 пикселей соответственно. Отдельный smoke проверяет, что сведения компилятора доходят до диагностики при compile/link failure и сохраняется переход в интерактивный 2D. Физический Mali/vivo не измерен: запуск холодного и включение лампы на телефоне остаются проверкой из #1657.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
