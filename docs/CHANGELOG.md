@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Update four stable browser checks and 25 approved 3D visual references from the 2.1.0-beta.3 audit (#1676).
+
 ## v2.1.0-beta.3 — 2026-12-04
 
 - Smooth the striped edge of sunlight on the floor by a door when the sun is low in 3D (#1672).

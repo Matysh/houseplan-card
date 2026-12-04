@@ -94,8 +94,15 @@ try {
   });
   for (const turn of [-1, 1]) {
     await page.evaluate(async turn => { window.__isoPaint._rotatePlan(turn); await window.__isoPaint.updateComplete; }, turn);
-    try { await page.waitForFunction(() => window.__isoPaint._plan3dHost?.freeCamera === false, null, { timeout: 5000 }); }
-    catch (error) { throw new Error(JSON.stringify({ turn, camera: await read(page) }), { cause: error }); }
+    try {
+      // Read the settled camera independently of the software WebGL frame cadence.
+      await page.waitForFunction(() => {
+        const host = window.__isoPaint._plan3dHost;
+        return host?.freeCamera === false && !host.returning && !!host.viewport.painted;
+      }, null, { polling: 100, timeout: 10000 });
+    } catch (error) {
+      throw new Error(JSON.stringify({ turn, camera: await read(page) }), { cause: error });
+    }
     const exact = await read(page);
     assert.equal(exact.zoom, initial.zoom);
     assert.equal(exact.captionGroup, initial.captionGroup);

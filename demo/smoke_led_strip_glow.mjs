@@ -774,7 +774,11 @@ try {
     await window.__hpTest.setServerConfig(proof.savedConfig);
     delete proof.savedConfig;
   });
-  await page.waitForTimeout(750);
+  // Wait for the browser to deliver the completion events on the restored card.
+  // The event assertion still requires both opacity transitions to take 500 ms.
+  await page.waitForFunction(() => [0, 1].every(kind => window.__ledFadeProof.log.some(event =>
+    event.card === 1 && event.kind === kind && event.event === 'transitionend')),
+    null, { polling: 100, timeout: 5000 });
   const restoredSpace = await fadeSnapshot();
   checkFadeEvents('restored server space', restoredSpace, [1]);
   check('#789: restoring a server space starts fresh static LED and ordinary fields', restoredSpace.nodes[1].every(node =>
@@ -860,16 +864,31 @@ await evaluate(() => {
 });
 await evaluate(()=>window.__hpTest.settled());
 const visibleRadiusFocus = await evaluate(() => {
-  const input = window.__card.shadowRoot.querySelector('#marker-glow-radius');
+  const root = window.__card.shadowRoot;
+  const input = root.querySelector('#marker-glow-radius');
   const unit = input?.closest('.hpf-unit');
-  input?.focus();
-  return input && unit ? {
-    input: getComputedStyle(input).outlineStyle,
-    wrapper: getComputedStyle(unit).outlineStyle,
-  } : null;
+  if (!input || !unit) return null;
+  // The form kit can paint the wrapper ring with an outline or an inset shadow.
+  const focusPaint = element => {
+    const css = getComputedStyle(element);
+    return {
+      outline: css.outlineStyle !== 'none' && parseFloat(css.outlineWidth) > 0 ? css.outline : null,
+      shadow: css.boxShadow !== 'none' ? css.boxShadow : null,
+    };
+  };
+  const idle = focusPaint(unit);
+  input.focus();
+  const active = focusPaint(unit);
+  const inputPaint = focusPaint(input);
+  return {
+    focused: root.activeElement === input,
+    wrapperRing: Number(!!active.outline) + Number(!!active.shadow) === 1
+      && (active.outline !== idle.outline || active.shadow !== idle.shadow),
+    inputRing: !!inputPaint.outline || !!inputPaint.shadow,
+  };
 });
-check('the Glow radius has one wrapper focus outline', JSON.stringify(visibleRadiusFocus),
-  JSON.stringify({ input: 'none', wrapper: 'solid' }));
+check('the Glow radius paints one focus ring on the field wrapper', visibleRadiusFocus,
+  { focused: true, wrapperRing: true, inputRing: false });
 
 // The device dialog offers «Show as LED strip» before the tool is loaded:
 // a static section (no dialog shift), the press loads the tool and starts

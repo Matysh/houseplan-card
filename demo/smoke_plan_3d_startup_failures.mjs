@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { finish, launchColdView, requirePinnedBrowser } from './serve.mjs';
 import { fixture, mountResumeFixture } from './helpers/plan-3d-resume-fixture.mjs';
+import { evaluateRetainedAction } from './helpers/retained-page-action.mjs';
 
 requirePinnedBrowser('first complete WebGL frame and startup faults');
 const html = readFileSync(new URL('./srv/demo.html', import.meta.url));
@@ -55,7 +56,11 @@ try {
 
   async function mount(fault, stale) {
     await page.goto('http://demo.local/houseplan?panel-cold=1', { waitUntil: 'domcontentloaded' });
-    await page.evaluate(async ({ chunk, source, data, fault, stale }) => {
+    await page.evaluate(args => { window.__startupFaultMount = args; },
+      { chunk, source: mountResumeFixture.toString(), data: fixture, fault, stale });
+    await evaluateRetainedAction(page, async () => {
+      const { chunk, source, data, fault, stale } = window.__startupFaultMount;
+      delete window.__startupFaultMount;
       if (stale) sessionStorage.setItem(...stale);
       window.__startupFault = fault;
       await import('/assets/houseplan-panel.js');
@@ -72,7 +77,7 @@ try {
       };
       const mountResumeFixture = new Function('return (' + source + ')')();
       mountResumeFixture({ data });
-    }, { chunk, source: mountResumeFixture.toString(), data: fixture, fault, stale });
+    }, 'mount 3D startup fixture (' + (fault || 'healthy') + ')');
   }
 
   const panel = page.locator('houseplan-panel houseplan-card');

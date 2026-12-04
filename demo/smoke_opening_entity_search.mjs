@@ -119,7 +119,7 @@ const out = await page.evaluate(async (fixture) => {
     bothPickersShown: shownPickers() === 2,
     panelsInitiallyClosed: !panel('contact') && !panel('lock'),
     noUnrelatedLedFields: !sr().querySelector('hp-dialog[data-kind="opening"] [data-field^="led-"]'),
-    openingLengthIdentity: sr().querySelector('[data-hp="field"][data-field="opening-length"]')?.value === String(c._openingDialog.lengthCm),
+    openingLengthShowsCentimeters: sr().querySelector('[data-hp="field"][data-field="opening-length"]')?.value === '108',
     typeOptionsHaveIdentity: [...typeSelect().options].map(option => option.value).join(',') === 'window,door,passage,gate',
     typeUsesSharedSelect: !!typeSelect().closest('hp-settings-select') && !sr().querySelector('input[type="radio"][name="optype"]'),
     typeInitiallyReflectsOpening: typeSelect().value === 'door',
@@ -204,6 +204,7 @@ const out = await page.evaluate(async (fixture) => {
   const saved = c._curSpaceCfg.openings.find((item) => item.id === opening.id);
   result.savedSameFields = saved?.contact === 'binary_sensor.hp301_window'
     && saved?.lock === 'lock.hp301_front';
+  result.bindingSavePreservesStoredLength = saved?.length === initial.length;
   result.dialogClosedAfterSave = !c._openingDialog;
 
   c._editOpening(c._openingsR.find((item) => item.id === opening.id));
