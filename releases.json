@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1943,
+  "revision": 1944,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -487234,7 +487234,8 @@
     "github:47371543672:1:complete:completion:34eae0c5-dfa0-4ca7-8404-b0a366fe9913": "627f8b0ce253ed5951e14987639724fb2c0b9fd60748d0799b434a79ee8ad5fd",
     "github:47371543672:1:complete:completion:214f110d-ef9c-4d37-9276-c08257b35063": "63e7584c9692115e3a3e5cb8f70d887c4ab7811dfcdb849951a15428e3a65832",
     "beta21b3:publish:completion:51104e0b-3de5-45e7-ad58-7517b217b79f": "a778dfeedbc205c2094cf222fda3ff8e7724c2571bf433ac6648e353eb9b8802",
-    "beta21b3:publish:completion:adb59998-c891-4862-8464-0515b5dc88f4": "4203585d5caa73db25c89830a030e61203c4e299a42877b3249f21c5c34054df"
+    "beta21b3:publish:completion:adb59998-c891-4862-8464-0515b5dc88f4": "4203585d5caa73db25c89830a030e61203c4e299a42877b3249f21c5c34054df",
+    "beta21b3:publish:completion:5ad1fc3e-e70c-4825-9184-9be54254d6b7": "e5ada94270f80e5cd23426779576325f592dd67f3c09333875d3d157fe935a52"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
