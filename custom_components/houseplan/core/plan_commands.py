@@ -64,7 +64,8 @@ from .led_strips import led_strip_link_report, preserve_led_strips
 from .marker_height import validate_marker_height_changes
 from .marker_placement import repair_marker_spaces
 from .model_asset_features import MODEL_ASSETS_API, guard_model_assets_write
-from .opening_features import guard_opening_features_write
+from .opening_features import API_VERSION as OPENING_FEATURES_API
+from .opening_features import WINDOW_SECTIONS_API, guard_opening_features_write
 from .plan_graph_exact import GraphError
 from .plans import content_retirement
 from .projection import project_config, project_layout
@@ -115,7 +116,8 @@ _LOGGER = logging.getLogger(__name__)
 
 PLAN_APIS = {"wall_node_move_api": 1, "wall_node_merge_api": 1, "wall_node_attach_api": 1,
              "wall_node_delete_api": 1, "plan_graph_api": 1, "room_label_layout_api": 1,
-             "graph_change_api": 2, "opening_features_api": 1, "structural_upload_api": 1,
+             "graph_change_api": 2, "opening_features_api": OPENING_FEATURES_API,
+             "window_sections_api": WINDOW_SECTIONS_API, "structural_upload_api": 1,
              "scene_heights_api": SCENE_HEIGHTS_API, "opening_height_defaults_api": OPENING_HEIGHT_DEFAULTS_API,
              "opening_span_height_api": OPENING_SPAN_HEIGHT_API, "wall_segment_height_api": 1,
              "decor_assets_api": DECOR_ASSETS_API_VERSION, "furniture_workstation_api": 1, "furniture_tv_mount_api": 1,

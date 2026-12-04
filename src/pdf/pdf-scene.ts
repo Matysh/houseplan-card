@@ -5,6 +5,7 @@ import { canonicalFurnitureId } from '../furniture-id';
 import { formatArea } from '../area-format';
 import { roomPoly } from '../logic';
 import { windowOpeningFeatures, motionOpeningFeatures, openingSlideDirection } from '../opening-features';
+import { windowLeafLayout } from '../window-leaf-layout';
 import { openingSlidePlacement, openingSwingDepth, type OpeningFaceOffset } from '../opening-symbol-placement';
 import { partitionOpeningFace } from '../partition-openings';
 import { hasPaintableRingArea } from '../polygon-paint';
@@ -197,6 +198,15 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
   const half = opening.rlen / 2;
   const depth = face.cm > 0 ? face.cm / cellCm * GRID_PITCH / 2 : 2;
   const local: number[][][] = [];
+  const swing = (hinge: number, width: number, flipH: boolean, direction: number, y: number) => {
+    local.push([[hinge, y], [hinge, y + direction * width]]);
+    const arc: number[][] = [];
+    for (let index = 0; index <= 16; index++) {
+      const angle = direction * index / 16 * Math.PI / 2;
+      arc.push([hinge + (flipH ? -1 : 1) * Math.cos(angle) * width, y + Math.sin(angle) * width]);
+    }
+    local.push(arc);
+  };
   const motion = motionOpeningFeatures(opening);
   if (motion?.mechanism === 'slide') {
     // PDF is intentionally state-free architectural notation: depict the
@@ -208,12 +218,29 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
       local.push([[-half + panel.x + panel.shift, panel.y], [half + panel.x + panel.shift, panel.y]]);
     }
   } else if (opening.type === 'window') {
-    local.push([[-half, -depth], [half, -depth]], [[-half, depth], [half, depth]],
-      [[-half, -depth], [-half, depth]], [[half, -depth], [half, depth]]);
-    const count = windowOpeningFeatures(opening)?.leaves.length;
-    if (count) for (let index = 1; index < count; index++) {
-      const x = -half + opening.rlen * index / count;
-      local.push([[x, -depth], [x, depth]]);
+    const features = windowOpeningFeatures(opening);
+    if (features?.version === 2) {
+      local.push([[-half, -depth], [-half, depth]]);
+      const { sections } = windowLeafLayout(features.leaves, opening.rlen / GRID_PITCH * cellCm);
+      for (const [index, section] of sections.entries()) {
+        const leaf = features.leaves[index];
+        const start = -half + opening.rlen * section.start, end = -half + opening.rlen * section.end;
+        if (leaf.door) {
+          const direction = features.side === 'positive' ? 1 : -1;
+          swing(leaf.hinge === 'end' ? end : start, end - start, leaf.hinge === 'end', direction, direction * depth);
+        } else {
+          local.push([[start, -depth], [end, -depth]], [[start, depth], [end, depth]]);
+        }
+        local.push([[end, -depth], [end, depth]]);
+      }
+    } else {
+      local.push([[-half, -depth], [half, -depth]], [[-half, depth], [half, depth]],
+        [[-half, -depth], [-half, depth]], [[half, -depth], [half, depth]]);
+      const count = features?.leaves.length;
+      if (count) for (let index = 1; index < count; index++) {
+        const x = -half + opening.rlen * index / count;
+        local.push([[x, -depth], [x, depth]]);
+      }
     }
   } else if (opening.type === 'gate') {
     const turn = ((opening.flip_v ? -1 : 1) * 10) * Math.PI / 180;
@@ -235,15 +262,7 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
   } else {
     const direction = opening.flip_v ? 1 : -1;
     const hinge = opening.flip_h ? half : -half;
-    const leafEnd = [hinge, swingDepth + direction * opening.rlen];
-    local.push([[hinge, swingDepth], leafEnd]);
-    const arc: number[][] = [];
-    for (let index = 0; index <= 16; index++) {
-      const angle = direction * index / 16 * Math.PI / 2;
-      const sign = opening.flip_h ? -1 : 1;
-      arc.push([hinge + sign * Math.cos(angle) * opening.rlen, swingDepth + Math.sin(angle) * opening.rlen]);
-    }
-    local.push(arc);
+    swing(hinge, opening.rlen, !!opening.flip_h, direction, swingDepth);
   }
   const angle = opening.angle * Math.PI / 180;
   const c = Math.cos(angle), s = Math.sin(angle);

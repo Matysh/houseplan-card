@@ -297,6 +297,30 @@ export const editorDialogsStyles = unsafeCSS(css`
       vector-effect: non-scaling-stroke;
       pointer-events: none;
     }
+    .opening-section-preview { margin:0 0 18px; padding:12px 16px; background:var(--secondary-background-color); border-radius:var(--hp-radius,8px); }
+    .opening-section-drawing { position:relative; width:100%; max-width:468px; margin-inline:auto; }
+    .opening-section-preview svg { display:block; width:100%; height:auto; }
+    .opening-preview-drag { position:absolute; top:0; height:100%; margin:0; padding:0; border:0!important;
+      background:transparent!important; border-radius:0!important; box-shadow:none!important; cursor:grab; }
+    .opening-preview-drag:disabled { cursor:default; }
+    .opening-preview-drag:active { cursor:grabbing; }
+    .opening-preview-drag:focus-visible { outline:2px solid var(--hp-accent); outline-offset:2px; }
+    .opening-preview-insertion { position:absolute; top:0; bottom:0; width:3px; transform:translateX(-50%);
+      background:var(--hp-accent); pointer-events:none; border-radius:2px; }
+    .opening-preview-insertion[hidden] { display:none; }
+    .opening-leaf-row { position:relative; }
+    .opening-leaf-row.leaf-drop-before::before, .opening-leaf-row.leaf-drop-after::after {
+      content:''; position:absolute; left:0; right:0; height:3px; background:var(--hp-accent); border-radius:2px; pointer-events:none; }
+    .opening-leaf-row.leaf-drop-before::before { top:-6px; }
+    .opening-leaf-row.leaf-drop-after::after { bottom:-6px; }
+    .leaf-drag-source { opacity:.4; }
+    .opening-section-preview figcaption { text-align:center; font-size:12px; color:var(--secondary-text-color); margin-top:4px; }
+    .opening-leaf-drag { cursor:grab!important; padding:4px!important; flex:none; }
+    .opening-leaf-drag > ha-icon { pointer-events:none; }
+    .opening-preview-drag:not(:disabled), .opening-leaf-drag:not(:disabled) { touch-action:none; }
+    .opening-leaf-drag:active { cursor:grabbing!important; }
+    .opening-width-error { color:var(--error-color,#db4437)!important; margin-bottom:12px; }
+    .opening-auto-reset { margin-bottom:12px; }
     .opening-leaf-list-section { margin-top:24px; border-top:1px solid var(--divider-color); padding-top:20px; }
     .opening-leaf-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
     .opening-leaf-list { display:grid; gap:10px; }

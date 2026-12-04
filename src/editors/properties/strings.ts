@@ -3,6 +3,7 @@ import { subst } from '../../logic';
 import { t, langOf, type I18nKey } from '../../i18n';
 const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cancel:'btn.cancel',
   opening_features_unavailable:'opening.features.unavailable',
+  opening_sections_dont_fit:'opening.features.width_change_invalid',
   swing_position:'opening.features.swing_position', swing_auto:'opening.features.swing_auto',
   swing_center:'opening.features.swing_center', placement_side:'opening.features.placement_side',
   light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture',
@@ -17,6 +18,7 @@ const en = {
   change_opening_side: 'Change opening direction',
   vertical_height:'Opening height · 3D', sill_height:'Bottom edge above floor · 3D', model_height:'Height', model_elevation:'Height above floor', model_3d:'3D',
   opening_features_unavailable: 'Update House Plan and reload before editing an extended opening.',
+  opening_sections_dont_fit: 'The current sections do not fit. Adjust their widths in the opening settings.',
   wall_dimensions:'Dimensions', wall_dimension_unavailable:'Dimension unavailable',
   wall_dimensions_axis_fallback:'Some sections show their axis length.',
   wall_dimensions_boundary:'Boundary-line dimensions of a zero-thickness wall are shown.',
@@ -85,6 +87,7 @@ const ru: Record<Key, string> = {
   change_opening_side: 'Изменить сторону открывания',
   vertical_height:'Высота проёма · 3D', sill_height:'Высота нижней грани · 3D', model_height:'Высота', model_elevation:'Высота над полом', model_3d:'3D',
   opening_features_unavailable: 'Обновите House Plan и перезагрузите страницу перед редактированием расширенного проёма.',
+  opening_sections_dont_fit: 'Секции не помещаются. Измените их ширину в настройках проёма.',
   wall_dimensions:'Размеры', wall_dimension_unavailable:'Размер не определён',
   wall_dimensions_axis_fallback:'Для части участков показана длина по оси.',
   wall_dimensions_boundary:'Показаны размеры граничной линии стены нулевой толщины.',

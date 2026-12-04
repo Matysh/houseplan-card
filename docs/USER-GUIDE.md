@@ -854,11 +854,15 @@ lovelace:
 
 ### Independent leaves, shades and sliding openings (#1024)
 
-&emsp;&emsp;Window settings offer 1–4 equal leaves and one common opening side. Open a row to choose its sensor, manual position and left/right/top hinges. The preview follows plan orientation and highlights the selected leaf. In 3D, top opening is depicted as a tilted leaf with its lower edge fixed, up to 30°. This is a visual convention, not a measured angle; saved sensors and the Flat symbol stay unchanged.
+&emsp;&emsp;Window settings offer 1–4 sections and one common opening side. Open a row to choose its sensor, manual position and opening type: left/right hinges, upward opening, or **Fixed**. A fixed window keeps the saved sensor and manual settings inactive until it is made openable again; its shade still works. The section preview follows plan orientation and highlights the selected leaf. In 3D, an upward-opening leaf tilts up to 30° with a fixed lower edge; this is a visual convention, not a measured angle.
 
 ![Window settings: width, opening direction and individual leaves.](images/guide-v2.0.0/en/opening-settings.png)
 
 *Window settings: width, opening direction and individual leaves.*
+
+&emsp;&emsp;To make a balcony block, enable **This is a door** on a section and choose a glazed or opaque panel. The door runs from the floor to the window’s shared top and only supports left/right hinges. Closed glazing lets light through; an opaque door must be open to let light through its part of the opening. The adjoining window keeps its sill. These sections are still one hosted opening on the wall.
+
+&emsp;&emsp;Use **Section width** to set a width in centimetres or leave it blank for **Auto**. Automatic sections share the remaining width; for manual or mixed layouts, the minimum is 20 cm per window and 60 cm per door. Adding sections or editing the total width keeps manual values intact. If sections do not fit or would leave a gap, adjust the widths or set some sections to Auto before saving. To reorder, drag a row by its handle or drag a section on the preview; both show the same insertion point. The row handles also support Up/Down, and the preview supports Left/Right. Changing the order moves each section with its sensor, shade and width.
 
 &emsp;&emsp;A bound sensor takes precedence and disables manual position. An unavailable window sensor keeps a neutral closed pose with a separate `?`, never a saved manual fallback. Without a sensor, a window defaults to closed and a door/gate to open. Remove the binding to choose manually.
 

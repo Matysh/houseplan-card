@@ -2,6 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { adoptCardConfigCapabilities, cardVersionReloadSafetySnapshot, cardInteractionIdleSnapshot } from '../test-build/version-recovery-card.js';
+
+test('#1669 negotiates window section writes without breaking the v1 capability', () => {
+  const host = { _syncVersionRecovery() {} };
+  for (const [response, expected] of [
+    [{}, null], [{window_sections_api:2}, null], [{opening_features_api:1}, 1],
+    [{opening_features_api:1, window_sections_api:'2'}, 1], [{opening_features_api:1, window_sections_api:2}, 2],
+  ]) {
+    adoptCardConfigCapabilities(host, response);
+    assert.equal(host._haOpeningFeaturesApi, expected);
+  }
+});
 import { PhysicalBodyGestureRuntime } from '../test-build/physical-body-gesture.js';
 import { BackdropFrameGestureRuntime } from '../test-build/backdrop-frame-gesture.js';
 

@@ -79,7 +79,7 @@ def opening_face_normal(space, opening, flip_v=None):
     return [nx * side, ny * side]
 
 
-def transport_opening_orientations(before, after, rotations=None):
+def transport_opening_orientations(before: dict, after: dict, rotations: dict[str, float] | None = None) -> dict:
     rotations = rotations or {}
     # Repair also accepts damaged legacy documents. Leave malformed records to
     # that caller's validation/report rather than raising in this adapter.
@@ -99,7 +99,7 @@ def transport_opening_orientations(before, after, rotations=None):
             continue
         features = source.get("opening_features")
         extended = (isinstance(features, dict) and type(features.get("version")) is int
-                    and features["version"] == 1)
+                    and (features["version"] == 1 or source.get("type") == "window" and features["version"] == 2))
         swing_position = source.get("swing_position") if source.get("type") == "door" else None
         manual_side = swing_position in ("negative", "positive")
         if not extended and not manual_side:

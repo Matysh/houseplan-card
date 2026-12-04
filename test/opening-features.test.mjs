@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {
   assertOpeningFeatures, changeOpeningOrientation, clearOpeningBindings, openingOrientationActions, openingTransmissionIntervals,
-  reparameterizeOpeningFeatures, resolveOpeningPosition,
+  reparameterizeOpeningFeatures, resolveOpeningPosition, resolveOpeningVisual, validOpeningSectionWidth,
 } from '../test-build/opening-features.js';
+import {openingLengthCm, windowLeafLayout} from '../test-build/window-leaf-layout.js';
+import {openingEntityReferences} from '../test-build/logic.js';
+import {acceptOpeningLeafDraft, openingWidthDraftInvalid} from '../test-build/opening-dialog-model.js';
 import {transportOpeningOrientations} from '../test-build/opening-orientation.js';
 
 test('#1024 orientation adapter leaves malformed imported records to the existing validator',()=>{
@@ -126,4 +130,72 @@ test('#1635 opening menu changes only the selected orientation field', () => {
     assert.equal(changeOpeningOrientation(sliding, 'hinges', 1), null);
   }
   assert.equal(changeOpeningOrientation({ ...door, opening_features: { version: 99 } }, 'side', 1), null);
+});
+
+test('#1669 physical window widths agree with the backend vectors', () => {
+  const vectors = JSON.parse(readFileSync(new URL('./fixtures/window-sections-1669.json', import.meta.url), 'utf8'));
+  for (const {name, totalCm, leaves, valid, widths, deficit, remainder} of vectors) {
+    const layout = windowLeafLayout(leaves, totalCm);
+    assert.equal(layout.valid, valid, name);
+    assert.equal(layout.sections[0].start, 0, name);
+    assert.equal(layout.sections.at(-1).end, 1, name);
+    for (let i = 1; i < leaves.length; i++) assert.equal(layout.sections[i].start, layout.sections[i - 1].end, name);
+    if (widths) {
+      for (let i = 0; i < widths.length; i++)
+        assert.ok(Math.abs(layout.sections[i].widthCm - widths[i]) < 0.000001, name);
+    }
+    if (deficit) assert.equal(layout.deficit, deficit, name);
+    if (remainder) assert.equal(layout.remainder, remainder, name);
+  }
+  const leaves = [{width_cm:80}, {width_cm:50}, {}];
+  assert.deepEqual(windowLeafLayout(leaves, 180).sections.map(s => s.maximumCm), [110, 80, 50]);
+  assert.equal(openingLengthCm(.125, 6), 180);
+});
+
+test('#1669 v2 validates canonical flags, preserves fixed bindings on round trip, and does not downgrade', () => {
+  const original = window(3);
+  const [door, fixed, regular] = original.opening_features.leaves;
+  Object.assign(door, {door:true, opaque:true, width_cm:60});
+  Object.assign(fixed, {hinge:'fixed', width_cm:40});
+  assert.throws(() => assertOpeningFeatures(original));
+  original.opening_features.version = 2;
+  assert.doesNotThrow(() => assertOpeningFeatures(original));
+  for (const bad of [{door:false}, {opaque:false}, {hinge:'top'}, {width_cm:60.01}, {width_cm:Infinity}]) {
+    const malformed = structuredClone(original);
+    Object.assign(malformed.opening_features.leaves[0], bad);
+    assert.throws(() => assertOpeningFeatures(malformed));
+  }
+  const badWindow = structuredClone(original);
+  badWindow.opening_features.leaves[1].opaque = true;
+  assert.throws(() => assertOpeningFeatures(badWindow));
+  const reversed = reparameterizeOpeningFeatures(original, 180);
+  assert.deepEqual(reversed.opening_features.leaves.map(leaf => [leaf.id, leaf.hinge, leaf.width_cm]),
+    [[regular.id, 'end', undefined], [fixed.id, 'fixed', 40], [door.id, 'end', 60]]);
+  assert.deepEqual(reparameterizeOpeningFeatures(reversed, -180).opening_features, original.opening_features);
+  const moving = { openings: [{ ...structuredClone(original), angle: -85 }] };
+  transportOpeningOrientations({ openings: [{ ...original, angle: 85 }] }, moving,
+    new Map([[original.id, 10]]));
+  assert.deepEqual(moving.openings[0].opening_features, reversed.opening_features);
+  assert.equal(changeOpeningOrientation(original, 'side', 1), null);
+  assert.equal(changeOpeningOrientation(original, 'side', 2)?.opening_features.side, 'positive');
+  assert.equal(validOpeningSectionWidth(original, 2.5), true);
+  assert.equal(validOpeningSectionWidth(original, 2.4), false);
+
+  const visual = resolveOpeningVisual(original, () => ({state:'on'}), 1);
+  assert.deepEqual([visual.leaves[1].amount, visual.leaves[1].unknown, visual.leaves[1].sensorDriven], [0, false, false]);
+  const references = openingEntityReferences(original);
+  assert.ok(!references.includes(fixed.contact));
+  assert.ok(references.includes(fixed.shade.contact));
+  const copied = clearOpeningBindings(original);
+  assert.equal(copied.opening_features.leaves[1].contact, undefined);
+  assert.equal(copied.opening_features.leaves[1].width_cm, 40);
+  assert.equal(original.opening_features.leaves[1].contact, fixed.contact);
+
+  const legacy = window(2);
+  const saved = acceptOpeningLeafDraft({type:'window', openingFeatures:legacy.opening_features,
+    editingLeaf:{id:'leaf-0', value:{id:'leaf-0', hinge:'fixed'}, dirty:true}});
+  assert.equal(saved.openingFeatures.version, 2);
+  const reset = acceptOpeningLeafDraft({...saved, editingLeaf:{id:'leaf-0', value:{id:'leaf-0', hinge:'start'}, dirty:true}});
+  assert.equal(reset.openingFeatures.version, 2);
+  assert.equal(openingWidthDraftInvalid({...saved, openingFeatures:{version:99}}), true);
 });

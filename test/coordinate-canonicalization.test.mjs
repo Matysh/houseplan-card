@@ -17,6 +17,7 @@ import {
   formatLatticeShiftCm,
   latticeCanonicalizationReport,
 } from '../test-build/coordinate-canonicalization.js';
+import { validOpeningSectionWidth } from '../test-build/opening-features.js';
 
 const fixture = JSON.parse(readFileSync(
   new URL('./fixtures/coordinate-canonicalization.json', import.meta.url),
@@ -38,6 +39,21 @@ test('frontend and backend share the scalar+lattice fixture contract (#291)', ()
   assert.deepEqual(canonicalizeConfigGeometry(config), config, 'config is idempotent');
   assert.deepEqual(canonicalizeLayoutGeometry(layout), layout, 'layout is idempotent');
   assert.equal(Object.is(layout['rl:poly'].x, -0), false, 'negative zero becomes positive');
+});
+
+test('#1669 an exact manual width survives the canonical coordinate barrier', () => {
+  const cell_cm = 47;
+  const length = 137.1 / (240 * cell_cm);
+  const opening = { id:'mixed', type:'window', x:.2, y:.3, angle:0, length,
+    opening_features:{version:2,side:'positive',leaves:[
+      {id:'door',hinge:'start',door:true,width_cm:80}, {id:'fixed',hinge:'fixed',width_cm:57.1},
+    ]} };
+  assert.notEqual(canonicalizeNumber(length), length);
+  assert.equal(validOpeningSectionWidth({ ...opening, length:canonicalizeNumber(length) }, cell_cm), false);
+  const saved = canonicalizeConfigGeometry({ spaces:[{ id:'floor', cell_cm, openings:[opening] }] })
+    .spaces[0].openings[0];
+  assert.equal(saved.length, length);
+  assert.equal(validOpeningSectionWidth(saved, cell_cm), true);
 });
 
 test('decor box catalog canonicalizes every box kind and preserves asset metadata (#431, #1627)', () => {

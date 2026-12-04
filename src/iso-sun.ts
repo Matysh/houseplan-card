@@ -64,6 +64,9 @@ export interface IsoSunLight {
  * Receivers and geometry, rather than a floor decal, determine the lit area. */
 export type IsoSunLightInput = Pick<IsoSunInput, 'rooms' | 'windows' | 'access' | 'azimuth' | 'elevation'
   | 'northDeg' | 'wallHeight' | 'wallDepthByOpening'> & {
+    aperturesByOpening?: Readonly<Record<string, readonly {
+      start: number; end: number; bottom: number; top: number;
+    }[] | undefined>>;
     sillHeightByOpening: Readonly<Record<string, number>>;
     topHeightByOpening: Readonly<Record<string, number>>;
     zeroWalls?: Pick<ZeroWallResolution, 'barriers' | 'contour'>;
@@ -128,9 +131,15 @@ export function computeIsoSunLights(input: IsoSunLightInput): IsoSunLight[] {
     const room = info && roomsById.get(info.roomId);
     if (!room || !info || !windowLit(info.normal,toward,input.elevation) || !(w.length>0)) return [];
     const normal: [number,number]=[-info.normal[0],-info.normal[1]];
-    const bottom = Math.max(0, input.sillHeightByOpening[w.id] ?? 0);
-    const top = Math.min(input.wallHeight, input.topHeightByOpening[w.id] ?? 0);
-    if (!(top>bottom)) return [];
+    const apertures = input.aperturesByOpening?.[w.id] ?? [{
+      start: 0, end: 1, bottom: Math.max(0, input.sillHeightByOpening[w.id] ?? 0),
+      top: Math.min(input.wallHeight, input.topHeightByOpening[w.id] ?? 0),
+    }];
+    const spans = (w.mask ?? [[0, 1]]).flatMap(([lo, hi]) => apertures
+      .map(section => ({ lo: Math.max(lo, section.start), hi: Math.min(hi, section.end),
+        bottom: section.bottom, top: section.top }))
+      .filter(section => section.hi > section.lo && section.top > section.bottom));
+    if (!spans.length) return [];
     const rad=w.angle*Math.PI/180, ux=Math.cos(rad),uy=Math.sin(rad);
     const halfDepth=Math.max(0,input.wallDepthByOpening?.[w.id]??0)/2;
     // Start on the outside of the host so the whole transparent-door tunnel
@@ -138,9 +147,9 @@ export function computeIsoSunLights(input: IsoSunLightInput): IsoSunLight[] {
     const x=w.x-normal[0]*halfDepth,y=w.y-normal[1]*halfDepth;
     const receiverPaths = solarReceivers(room, {
       center: [x, y], normal, tangent: [ux, uy], halfDepth, halfLength: w.length / 2,
-    }, barriers, direction, top);
+    }, barriers, direction, Math.max(...spans.map(span => span.top)));
     if (!receiverPaths.length) return [];
-    return (w.mask??[[0,1]]).flatMap(([lo,hi],interval) => {
+    return spans.flatMap(({lo,hi,bottom,top},interval) => {
       if (![lo,hi].every(Number.isFinite)||lo<0||hi>1||!(hi>lo)) return [];
       const a: [number,number]=[x+ux*w.length*(lo-.5),y+uy*w.length*(lo-.5)];
       const b: [number,number]=[x+ux*w.length*(hi-.5),y+uy*w.length*(hi-.5)];

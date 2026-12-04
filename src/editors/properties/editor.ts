@@ -27,9 +27,9 @@ import { PropertiesFieldController, PropertiesCommandLane, parsePropertiesNumber
 import { propertiesCatalog, resolvePropertiesTarget, type PropertiesTarget, type PropertiesSpace } from './catalog';
 import { propertiesIcon, renderPropertiesSurface, type PropertiesField, type PropertiesSurface } from './surface';
 import { propertiesT, type PropertiesString } from './strings';
-import { canonicalPropertiesAngle } from './transforms';
+import { canonicalPropertiesAngle, cmPerNorm } from './transforms';
 import { openingPropertiesCore, selectOpeningReference, refreshOpeningReference, propertiesOpeningSides, openingPlacementSideLabels } from './physical';
-import { motionOpeningFeatures } from '../../opening-features';
+import { motionOpeningFeatures, validOpeningSectionWidth } from '../../opening-features';
 import { swingDoorPositionInBasis } from '../../opening-symbol-placement';
 import { patchPropertiesTarget, propertiesColor } from './patch';
 import { sceneHeightInput, sceneHeightText } from '../scene-height-input';
@@ -516,7 +516,7 @@ export class PropertiesEditor {
         return entity ? String(host.planHost.environment.states[entity]?.attributes?.friendly_name || this.t('text')) : shape.text.split('\n')[0];
       },
       openingReference: this.reference(target), openingSides: openingSides.labels, openingPlacementSides: placementSides, openingRooms: openingSides.rooms,
-      openingFeaturesEditable: host._haOpeningFeaturesApi === 1, sceneHeightsEditable: host._haSceneHeightsApi === 1,
+      openingFeaturesApi: host._haOpeningFeaturesApi, sceneHeightsEditable: host._haSceneHeightsApi === 1,
       wallSegmentHeightEditable: host._haWallSegmentHeightApi === 1,
       ratioLocked: this.ratioLocked,
       stairFallback: { color: host._decorStyle.color, opacity: host._decorStyle.opacity, fillColor: host._decorStyle.color, fillOpacity: 0 },
@@ -612,6 +612,10 @@ export class PropertiesEditor {
     const target = this.target(identity);
     const currentField = this.field(identity, field);
     if (!target || !currentField || currentField.mode) return failure('external_change');
+    if (target.kind === 'opening' && field === 'length' && typeof value === 'number'
+      && !validOpeningSectionWidth({ ...target.value, length: value / cmPerNorm(host._cellCm) }, host._cellCm)) {
+      return failure('opening_sections_dont_fit');
+    }
     if (target.kind === 'device') return this.commitDevice(identity, target.value, target.marker, field, value, current);
     const previous: ServerConfig = structuredClone(host._serverCfg!);
     const previousStyle = { ...host._decorStyle };

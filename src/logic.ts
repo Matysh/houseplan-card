@@ -400,10 +400,11 @@ export function openingEntityReferences(opening: {
   if (opening.type === 'passage') return [];
   const references = [opening.contact, opening.lock];
   const features = opening.opening_features;
-  if (opening.type === 'window' && features?.version === 1 && 'leaves' in features
+  if (opening.type === 'window' && (features?.version === 1 || features?.version === 2)
+      && 'leaves' in features && (features.side === 'negative' || features.side === 'positive')
       && Array.isArray(features.leaves)) {
     for (const leaf of features.leaves) {
-      references.push(leaf.contact);
+      if (leaf.hinge !== 'fixed') references.push(leaf.contact);
       if (leaf.shade?.enabled) references.push(leaf.shade.contact);
     }
   }

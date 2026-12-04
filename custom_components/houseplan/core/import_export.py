@@ -53,6 +53,7 @@ from .input_policy import InputLimit, check_json_bounds, checkpoint, finite_json
 from .led_strips import led_strip_link_report as led_strip_link_report
 from .led_strips import plan_only_strips as plan_only_strips
 from .led_strips import unbind_strips as unbind_strips
+from .opening_features import WINDOW_SECTIONS_API, validate_opening_section_widths
 from .opening_features import clear_opening_bindings as clear_opening_bindings
 from .opening_features import validate_opening_features as validate_opening_features
 from .opening_repair import MAX_REPAIR_EXAMPLES as MAX_REPAIR_EXAMPLES
@@ -852,9 +853,10 @@ def parse_document(
                     raise vol.Invalid("Opening must be an object")
                 features = opening.get("opening_features")
                 if (isinstance(features, dict) and type(features.get("version")) is int
-                        and features["version"] > 1):
+                        and features["version"] > WINDOW_SECTIONS_API):
                     raise ImportFailure("unsupported_opening_features_version", "This opening format needs a newer House Plan version")
                 validate_opening_features(opening)
+                validate_opening_section_widths(opening, space.get("cell_cm", 5))
                 if "opening_features" in opening and document["export_version"] < 3:
                     raise ImportFailure("unsupported_export_version", "Opening features require export version 3")
         # The envelope is authoritative. Export deliberately omits this field

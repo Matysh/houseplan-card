@@ -230,6 +230,28 @@ pseudonyms and shared entity references, never source labels or arbitrary fields
 Introduced in #1024 at `6057dcd21148e9992229e6151f4baa4681ef0052` and published
 in stable v1.85.2. Implicit readers and old-backend refusal remain supported.
 
+### Window sections v2 (#1669)
+
+The window parent and its wall host remain unchanged. Version 2 extends its
+stable-ID leaves with `hinge: fixed`, `door: true`, `opaque: true` (door only)
+and manual `width_cm` in tenths of a centimetre. Doors use side hinges only.
+Absent width means Auto; absent opacity means glazed. A fixed window retains
+its contact configuration without using it; its shade stays active.
+
+The parent's physical span is `length × 240 × cell_cm`. Manual widths and
+doors enable the 20 cm window and 60 cm door minima; fully automatic windows
+without a door retain their equal division and no new minimum. The sum and
+physical fit use a 0.000001 cm tolerance; canonical writes retain the exact
+normalized length of v2 windows. The first new feature upgrades to v2 without
+changing old records or silently downgrading an existing v2. Reversing the
+axis retains IDs, widths, fixed/upper hinges and bindings.
+
+`config/get` still reports `opening_features_api: 1` for old tabs. The additional
+`window_sections_api: 2` signals that sending `opening_features_api: 2` is safe.
+Writers without v2 can carry unchanged v2 records through unrelated writes,
+but cannot add, remove, modify or change the scale of these records.
+Authoritative geometry commands still preserve section meaning. Archives need
+no new envelope version; older readers refuse the unknown extension version.
 
 ## Exact structural graph, model 11 (#1167)
 

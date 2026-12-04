@@ -8,12 +8,91 @@ import { pointInPolygon } from '../test-build/logic.js';
 import { wallKey } from '../test-build/wall-thickness.js';
 import { buildLightBarrierScene, resolveLightBarrierRevision } from '../test-build/glow-scene.js';
 import { visibilityPolygon } from '../test-build/light-visibility.js';
+import { buildIsoOpeningBasis, isoOpeningSectionApertures } from '../test-build/iso-openings.js';
+import { computeIsoSunLights } from '../test-build/iso-sun.js';
 
 const opening = { id: 'glass', type: 'window', x: 0, y: .5, angle: 90, length: .1,
   rx: 0, ry: 200, rlen: 100 };
 const rooms = [{ id: 'room', poly: [[0, 0], [400, 0], [400, 400], [0, 400]] }];
 const window = { id: 'glass', x: 0, y: 200, angle: 90, length: 100 };
 const inner = { room: [[10, 10], [390, 10], [390, 390], [10, 390]] };
+
+const sections = { version: 2, side: 'negative', leaves: [
+  { id: 'door', hinge: 'start', width_cm: 60, door: true, opaque: true, contact: 'binary_sensor.door' },
+  { id: 'fixed', hinge: 'fixed', shade: { enabled: true, contact: 'cover.shade' } },
+  { id: 'window', hinge: 'end' },
+] };
+
+test('#1669 the Sun follows exact section intervals and the door remains lit below the window sill', () => {
+  const opening = { x: 0, y: 200, id: 'glass', length: 100, angle: 90, type: 'window',
+    topShift: 20 * 100 / 140, sill_height_cm: 50, height_cm: 75,
+    flipH: false, flipV: false, face: { ox: -5, oy: 0, cm: 10, side: 1 }, opening_features: sections };
+  const read = (door, shade) => id => ({ state: id === 'binary_sensor.door' ? door : shade });
+  const inspect = (opening, readState, wallHeight = 140) => {
+    const basis = buildIsoOpeningBasis(opening, wallHeight);
+    const mask = openingTransmissionIntervals(opening, readState, 140);
+    return computeIsoSunLights({ rooms, windows: [{ ...window, mask }], azimuth: 270, elevation: 30,
+      northDeg: 0, wallHeight, wallDepthByOpening: { glass: 10 },
+      // When the cut is below the sill this fallback has no aperture; only
+      // the actual door geometry can make a solar receiver in that test.
+      sillHeightByOpening: { glass: basis.windowProfile.frameBottom },
+      topHeightByOpening: { glass: basis.apertureTop },
+      aperturesByOpening: { glass: isoOpeningSectionApertures(basis) } });
+  };
+  const near = (seen, expected) => assert.ok(Math.abs(seen - expected) < 1e-8);
+  const all = inspect(opening, read('on', 'open'));
+  assert.equal(all.length, 3);
+  near(all[0].a[1], 150);
+  near(all[0].b[1], 150 + 60 / 140 * 100);
+  assert.equal(all[0].bottom, 0);
+  assert.equal(all[1].bottom, all[2].bottom);
+  assert.ok(all[1].bottom > 0);
+  assert.ok(all.every(light => light.top === all[0].top));
+  const onlyLast = inspect(opening, read('off', 'closed'));
+  assert.equal(onlyLast.length, 1);
+  near(onlyLast[0].a[1], 150 + 100 / 140 * 100);
+  near(onlyLast[0].b[1], 250);
+  assert.deepEqual(inspect(opening, read('unavailable', 'closed')), onlyLast);
+  const low = inspect(opening, read('on', 'open'), 30);
+  assert.equal(low.length, 1);
+  assert.equal(low[0].bottom, 0);
+  assert.equal(low[0].top, 30);
+  assert.deepEqual(inspect(opening, read('off', 'open'), 30), []);
+  const translucent = { ...opening, opening_features: { ...sections, leaves: [
+    { id: 'door', hinge: 'start', width_cm: 60, door: true, contact: 'binary_sensor.door' }, ...sections.leaves.slice(1),
+  ] } };
+  assert.deepEqual(inspect(translucent, read('off', 'open')), all);
+});
+
+test('#1669 artificial light crosses the independent mixed-window segments on an actual shared wall', () => {
+  const space = { id: 's', rooms: [
+    { id: 'left', poly: [[0, 0], [100, 0], [100, 100], [0, 100]] },
+    { id: 'right', poly: [[100, 0], [200, 0], [200, 100], [100, 100]] },
+  ], partitions: [], wall_columns: [], room_drafts: [] };
+  const walls = [...new Map(space.rooms.flatMap(room => room.poly.map((a, i) => {
+    const b = room.poly[(i + 1) % 4], key = wallKey(a, b, 1);
+    return [key, { a, b, key, cm: 10 }];
+  }))).values()];
+  const glass = { id: 'glow', type: 'window', x: 100, y: 50, length: 70, rx: 100, ry: 50, rlen: 70,
+    angle: 90, opening_features: sections };
+  const raw = { ...space, walls, openings: [glass] };
+  for (const closedDoorPlacement of ['flat', 'iso-volume']) {
+    const visible = (door, shade) => {
+      const readState = id => ({ state: id === 'binary_sensor.door' ? door : shade });
+      const revision = resolveLightBarrierRevision({ rawSpaceConfig: raw, space, openings: [glass],
+        cellCm: 10, gridPitch: 5, closedDoorPlacement, openingAmount: () => 0,
+        openingIntervals: o => openingTransmissionIntervals(o, readState, o.rlen / 5 * 10) });
+      const scene = buildLightBarrierScene({ space, walls, revision, zeroWalls: { contour: [], barriers: [], transmissive: [] },
+        wallKeyPitch: 1, cellCm: 10, gridPitch: 5, coordScale: 1, physicalBodies: () => [] });
+      const polygon = visibilityPolygon([50, 50], 200, scene.occluders, 96);
+      return [[150, 21], [150, 56], [150, 94]].map(point => pointInPolygon(point, polygon));
+    };
+    assert.deepEqual(visible('on', 'open'), [true, true, true]);
+    assert.deepEqual(visible('off', 'open'), [false, true, true]);
+    assert.deepEqual(visible('on', 'closed'), [true, false, true]);
+    assert.deepEqual(visible('unknown', 'closed'), [false, false, true]);
+  }
+});
 
 for (const origin of ['inner', 'outer']) {
   test(`#1024 ${origin}: masking retains parent reach/depth and no new neighbour seams`, () => {

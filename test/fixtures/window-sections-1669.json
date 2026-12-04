@@ -1,0 +1,17 @@
+[
+  {"name":"door pinned before even redistribution","totalCm":130,"leaves":[{"door":true},{},{}],"valid":true,"widths":[60,35,35]},
+  {"name":"explicit widths and Auto","totalCm":180,"leaves":[{"width_cm":80},{"width_cm":50},{}],"valid":true,"widths":[80,50,50]},
+  {"name":"five centimetres too narrow","totalCm":145,"leaves":[{"width_cm":80},{"width_cm":50},{}],"valid":false,"deficit":5},
+  {"name":"four automatic sections with two doors","totalCm":160,"leaves":[{"door":true},{},{"door":true},{}],"valid":true,"widths":[60,20,60,20]},
+  {"name":"all manual exact","totalCm":130,"leaves":[{"door":true,"width_cm":60},{"width_cm":21.1},{"width_cm":48.9}],"valid":true,"widths":[60,21.1,48.9]},
+  {"name":"all manual unassigned scope","totalCm":139,"leaves":[{"width_cm":80},{"width_cm":50}],"valid":false,"remainder":9},
+  {"name":"all manual numerical noise below epsilon","totalCm":129.9999995,"leaves":[{"width_cm":80},{"width_cm":50}],"valid":true},
+  {"name":"all manual error above epsilon","totalCm":130.000002,"leaves":[{"width_cm":80},{"width_cm":50}],"valid":false},
+  {"name":"one narrow legacy window with four sections","totalCm":25,"leaves":[{"hinge":"top"},{"hinge":"fixed"},{"hinge":"start"},{"hinge":"end"}],"valid":true,"widths":[6.25,6.25,6.25,6.25]},
+  {"name":"one automatic door","totalCm":100,"leaves":[{"door":true}],"valid":true,"widths":[100]},
+  {"name":"one manual door mismatches width","totalCm":100,"leaves":[{"door":true,"width_cm":90}],"valid":false,"widths":[100],"remainder":10},
+  {"name":"one manual door too small","totalCm":59,"leaves":[{"door":true,"width_cm":59}],"valid":false},
+  {"name":"one manual window too precise","totalCm":80.01,"leaves":[{"width_cm":80.01}],"valid":false},
+  {"name":"reset one section to Auto absorbs addition","totalCm":155,"leaves":[{"width_cm":80},{},{"width_cm":20}],"valid":true,"widths":[80,55,20]},
+  {"name":"removing the sole automatic section leaves a remainder","totalCm":155,"leaves":[{"width_cm":80},{"width_cm":20}],"valid":false,"remainder":55}
+]

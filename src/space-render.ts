@@ -821,7 +821,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
           ? planHass.states?.[eid] : null);
       },
       openingIntervals: opening => openingTransmissionIntervals(opening,
-        eid => renderOpeningEntityAvailable(planHass, eid) ? planHass.states?.[eid] : null),
+        eid => renderOpeningEntityAvailable(planHass, eid) ? planHass.states?.[eid] : null, opening.rlen / GRID_PITCH * cellCm),
     });
     const scene = cachedStaticLightBarriers(
       o.cfg,

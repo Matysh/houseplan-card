@@ -1,5 +1,5 @@
 import { CANVAS_LIMIT, GRID_PITCH, NORM_W } from '../../canvas-constants';
-import { windowOpeningFeatures, motionOpeningFeatures } from '../../opening-features';
+import { canEditOpeningFeatures, windowOpeningFeatures, motionOpeningFeatures } from '../../opening-features';
 import { effectiveSwingDoorPosition } from '../../opening-symbol-placement';
 import { planRect } from '../../space-geometry';
 import type { DevItem, LedStripModel, Marker, OpeningCfg, PartitionCfg, RoomCfg, WallColumnCfg, WallSegmentEntry } from '../../types';
@@ -87,7 +87,7 @@ export interface PropertiesCatalogContext {
   openingSides: [string, string];
   openingPlacementSides?: [string, string];
   openingRooms?: readonly string[];
-  openingFeaturesEditable?: boolean;
+  openingFeaturesApi?: number | null;
   sceneHeightsEditable?: boolean;
   wallSegmentHeightEditable?: boolean;
   stairFallback?: StairVisualStyle;
@@ -343,7 +343,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
     icon: target?.kind==='opening' ? target.value.type : target?.kind==='decor' ? (target.value.kind === 'model3d' ? 'model_3d' : target.value.kind) : undefined,
     fields: features, hint: featureHint });
   if (target?.kind === 'opening' && target.value.opening_features
-      && (context.openingFeaturesEditable === false || target.value.opening_features.version !== 1)) {
+      && !canEditOpeningFeatures(target.value.opening_features.version, context.openingFeaturesApi === undefined ? 1 : context.openingFeaturesApi)) {
     for (const group of groups) for (const field of group.fields) {
       field.mode = 'readonly'; field.reason = 'opening_features_unavailable';
     }

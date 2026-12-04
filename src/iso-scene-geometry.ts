@@ -23,7 +23,7 @@ import {
 } from './iso-walls';
 import {
   ISO_OPENING_GEOMETRY_POLICY, buildIsoOpeningBasis, isoOpeningBounds, projectIsoOpening,
-  projectIsoOpeningStructure, isoOpeningMasonry, resolveIsoDecoration,
+  projectIsoOpeningStructure, isoOpeningMasonry, isoOpeningMasonryBands, resolveIsoDecoration,
   type IsoDecorationLayers, type IsoOpeningBasis, type IsoOpeningPanel,
   type IsoOpeningGeometryPolicy, type IsoOpeningSurface,
 } from './iso-openings';
@@ -483,7 +483,7 @@ export function createIsoStructuralSource(
       }),
     } : {}),
     openingGeometryPolicy,
-    ...(ISO_LAB_OPENINGS ? { openingMasonryRevision: 4 } : {}),
+    ...(ISO_LAB_OPENINGS ? { openingMasonryRevision: 5 } : {}), // #1669: common masonry for mixed sections
     partitions: input.space.partitions,
     columns: input.space.wall_columns,
     cellCm: input.cellCm,
@@ -834,7 +834,8 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
   };
   const masonry = input.contactMasonry ?? [];
   const openingMasonry = ISO_LAB_OPENINGS
-    ? (input.openingBases ?? []).map(isoOpeningMasonry).filter(volume => volume !== null) : [];
+    ? (input.openingBases ?? []).flatMap(opening => opening.sections ? isoOpeningMasonryBands(opening)
+      : [isoOpeningMasonry(opening)].filter(volume => volume !== null)) : [];
   const devices = new Map<string, IsoOverlayPlacement>();
   const roomPlacements = new Map<RoomCfg, IsoOverlayPlacement>();
   const locks = new Map<string, IsoOverlayPlacement>();

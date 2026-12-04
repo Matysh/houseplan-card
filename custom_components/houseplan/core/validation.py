@@ -38,7 +38,7 @@ from .led_strips import preserve_led_strips as preserve_led_strips
 from .marker_alerts import valid_marker_alerts as valid_marker_alerts
 from .marker_height import marker_height_number, validate_marker_height_representations
 from .opening_features import OPENING_FEATURES_SCHEMA as OPENING_FEATURES_SCHEMA
-from .opening_features import SWING_POSITION_SCHEMA
+from .opening_features import SWING_POSITION_SCHEMA, validate_opening_section_widths
 from .opening_features import validate_opening_features as validate_opening_features
 from .partition_promotion import (
     same_partition_wall_chain_promotion as same_partition_wall_chain_promotion,
@@ -2233,6 +2233,7 @@ def _space_geometry_invariants(value: dict) -> dict:
         except GraphError as error:
             raise vol.Invalid(error.reason) from error
     for opening in value.get("openings", []):
+        validate_opening_section_widths(opening, value.get("cell_cm", 5))
         host = opening.get("host")
         if host is None:
             continue

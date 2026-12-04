@@ -51,19 +51,28 @@ const STRIDE = 1024;
 const LIGHT_TEXELS = 8;
 const NO_OPENINGS: readonly IsoOpeningBasis[] = [];
 type MaskBounds = readonly [number, number, number, number];
-type DoorHead = { data: readonly number[]; bounds: MaskBounds };
-function doorHeads(openings: readonly IsoOpeningBasis[]): DoorHead[] {
-  return openings.flatMap(basis => {
-    if (basis.type === 'window') return [];
-    const body = isoOpeningMasonry(basis);
-    if (!body || body.top <= body.bottom) return [];
+type PortalLimit = { data: readonly number[]; bounds: MaskBounds };
+/** Preserve the old door-head rule and add the actual sill/head of each
+ * sized section. The 2D light mask already decides which spans transmit. */
+export function openingLightPortalLimits(openings: readonly IsoOpeningBasis[]): PortalLimit[] {
+  function portal(basis: IsoOpeningBasis, lower: number, upper: number): PortalLimit[] {
+    if (!(basis.face.depth > 1e-9) || lower <= 0 && upper < 0) return [];
     const { center, tangent, start, end } = basis.axis;
     const halfSpan = Math.hypot(end[0] - start[0], end[1] - start[1]) / 2;
     const halfDepth = basis.face.depth / 2;
-    const xs = body.ring.map(point => point[0]), ys = body.ring.map(point => point[1]);
+    const ring = [basis.face.selectedStart, basis.face.selectedEnd, basis.face.oppositeStart, basis.face.oppositeEnd];
+    const xs = ring.map(point => point[0]), ys = ring.map(point => point[1]);
     const x = Math.min(...xs), y = Math.min(...ys);
-    return [{ data: [...center, ...tangent, halfSpan, halfDepth, body.bottom, 0],
+    return [{ data: [...center, ...tangent, halfSpan, halfDepth, upper, lower],
       bounds: [x, y, Math.max(...xs) - x, Math.max(...ys) - y] }];
+  }
+  return openings.flatMap(basis => {
+    if (basis.sections) return basis.sections.flatMap(section => portal(section,
+      section.hiddenByCut ? section.wallHeight : section.windowProfile?.frameBottom ?? 0,
+      section.apertureTop < section.wallHeight ? section.apertureTop : -1));
+    if (basis.type === 'window') return [];
+    const body = isoOpeningMasonry(basis);
+    return body && body.top > body.bottom ? portal(basis, 0, body.bottom) : [];
   });
 }
 
@@ -181,8 +190,9 @@ const LIGHT_GLSL = `
     return 0.0;
   }
   #ifdef HP_ARCHITECTURAL_RECEIVER
-  bool hpDoorHeadBlocks(vec2 from, vec2 to, float fromHeight, float toHeight, vec4 portals) {
-    if (portals.y <= 0.0 || max(fromHeight, toHeight) <= portals.z) return false;
+  bool hpOpeningBlocks(vec2 from, vec2 to, float fromHeight, float toHeight, vec4 portals) {
+    if (portals.y <= 0.0 || (max(fromHeight, toHeight) <= portals.z &&
+        (portals.w <= 0.0 || min(fromHeight, toHeight) >= portals.w))) return false;
     int first = int(portals.x);
     for (int door = 0; door < int(portals.y); door++) {
       vec4 axis = hpData(first + door * 2);
@@ -210,8 +220,9 @@ const LIGHT_GLSL = `
       if (enter > exit) continue;
       // Test the actual intersection interval, including a diagonal ray
       // that enters or exits the head through one of its jamb planes.
-      float highest = max(mix(fromHeight, toHeight, enter), mix(fromHeight, toHeight, exit));
-      if (highest > span.z + eps) return true;
+      vec2 height = mix(vec2(fromHeight), vec2(toHeight), vec2(enter, exit));
+      if (span.z >= 0.0 && max(height.x, height.y) > span.z + eps) return true;
+      if (span.w > 0.0 && min(height.x, height.y) < span.w - eps) return true;
     }
     return false;
   }
@@ -308,7 +319,7 @@ const LIGHT_GLSL = `
         if (wall) {
           if (dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
           #ifdef HP_ARCHITECTURAL_RECEIVER
-            if (fall>0.0 && hpDoorHeadBlocks(closest,position,optical.y,vHpWorld.y,hpData(index+5))) continue;
+            if (fall>0.0 && hpOpeningBlocks(closest,position,optical.y,vHpWorld.y,hpData(index+5))) continue;
           #endif
           angle=max(angle,ribbon ? .48 : .24);
         }
@@ -348,8 +359,8 @@ export class Plan3dLightField {
   private wallBounds: MaskBounds[] = [];
   private opticalKey: string | undefined;
   private openings: readonly IsoOpeningBasis[] = NO_OPENINGS;
-  private apertureHeads: readonly DoorHead[] = [];
-  private nearbyHeads: readonly (readonly DoorHead[])[] = [];
+  private apertureHeads: readonly PortalLimit[] = [];
+  private nearbyHeads: readonly (readonly PortalLimit[])[] = [];
   readonly shadows = new Plan3dPhysicalShadows();
   private readonly materials = new Set<MeshBasicMaterial>();
   private readonly uniforms;
@@ -442,7 +453,7 @@ export class Plan3dLightField {
     if (sameMask && !openingChanged && opticalKey === this.opticalKey) return;
     if (openingChanged) {
       this.openings = openings;
-      this.apertureHeads = doorHeads(openings);
+      this.apertureHeads = openingLightPortalLimits(openings);
     }
 
     if (!sameMask) {
@@ -503,15 +514,17 @@ export class Plan3dLightField {
       const firstHead = payloadBase + points.length / 4;
       const heads = sun ? [] : this.nearbyHeads[index];
       let lowest = Infinity;
+      let highestSill = 0;
       for (const head of heads) {
         points.push(...head.data);
-        lowest = Math.min(lowest, head.data[6]);
+        if (head.data[6] >= 0) lowest = Math.min(lowest, head.data[6]);
+        highestSill = Math.max(highestSill, head.data[7]);
       }
       values.push(...bounds[index], source.radius, source.height, pointStart,
         source.points.length, color.r, color.g, color.b, source.intensity,
         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? (source.visible.length ? 2 : 1) : 0,
         source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
-        ...this.wallBounds[index], firstHead, heads.length, heads.length ? lowest : 0, 0,
+        ...this.wallBounds[index], firstHead, heads.length, Number.isFinite(lowest) ? lowest : 1e10, highestSill,
         ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, 0, 0, 0);
     }
     const texture = dataTexture(values.concat(points), this.texture);

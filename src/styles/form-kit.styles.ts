@@ -212,6 +212,7 @@ export function unitFieldsCss(options: FormKitCssOptions, selector?: string, den
     return textFieldsCss(options, unit, density) + `
   ${unit} { display:flex; align-items:center; gap:7px; flex-wrap:nowrap; font-variant-numeric:tabular-nums; }
   ${unit} > input { box-sizing:border-box; width:100%; min-width:0; height:34px; padding:0; border:0; border-radius:0; background:none; color:inherit; font:inherit; font-size:14px; appearance:textfield; outline:none; box-shadow:none; }
+  ${unit} > input:is(:focus,:focus-visible) { border:0; outline:none; box-shadow:none; }
   ${unit} > input::-webkit-inner-spin-button, ${unit} > input::-webkit-outer-spin-button { appearance:none; margin:0; }
   ${unit} > span, .${p}-unit-label { color:var(${tokens.muted}); margin-left:auto; font-size:11px; padding:0; white-space:nowrap; }
   ${unit}:focus-within { border-color:var(${tokens.accent}); outline:1px solid var(${tokens.accent}); outline-offset:-1px; }
@@ -222,9 +223,14 @@ export function unitFieldsCss(options: FormKitCssOptions, selector?: string, den
   }
   return `  .${p}-unit { ${options.parameterized ? 'box-sizing:border-box; ' : ''}display: inline-flex; align-items: center; height: 44px; border: 1px solid var(${tokens.line}); border-radius: 7px; background: var(${tokens.surface}); }
   .${p}-unit > input { box-sizing: border-box; width: 5.5em; min-width: 5.5em; height: 100%; padding: 8px 9px; border: 0; border-radius: 7px; background: none; color: var(--primary-text-color); font: inherit; font-size: .875rem; font-variant-numeric: tabular-nums; }
-  ${form} .${p}-unit > input:focus { outline: 0; }
+${options.parameterized ? `  .${p}-unit > input:is(:focus,:focus-visible), ${form} .${p}-unit > input:is(:focus,:focus-visible) { border:0; outline:none; box-shadow:none; }
+` : `  ${form} .${p}-unit > input:focus { outline: 0; }
+`}
   .${p}-unit > span { padding: 0 11px 0 3px; white-space: nowrap; color: var(${tokens.muted}); font-size: .875rem; }
-  .${p}-unit:focus-within { outline: 2px solid var(${tokens.accent}); outline-offset: 2px; }
+${options.parameterized ? `  .${p}-unit:not(:has(> input:disabled)):hover { border-color:var(${tokens.accent}); }
+  .${p}-unit:focus-within { border-color:var(${tokens.accent}); outline:none; box-shadow:inset 0 0 0 1px var(${tokens.accent}); }
+` : `  .${p}-unit:focus-within { outline: 2px solid var(${tokens.accent}); outline-offset: 2px; }
+`}
   .${p}-unit.${p}-unit-wide, .${p}-unit.${p}-unit-wide > input { width: 100%; min-width: 0; }
   .${p}-field > .${p}-unit:not(.${p}-unit-wide) { justify-self: start; }
 `;

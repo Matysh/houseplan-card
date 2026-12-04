@@ -157,7 +157,7 @@ async def test_1024_space_delete_requires_a_current_opening_writer(hass, hass_ws
     layout = (await client.receive_json())["result"]
     request = {"type": "houseplan/space/delete", "space_id": source["spaces"][0]["id"],
                "expected_config_rev": before["rev"], "expected_layout_rev": layout["rev"]}
-    for marker in (None, True, 2):
+    for marker in (None, True, 3):
         await client.send_json_auto_id({**request, **({"opening_features_api": marker} if marker is not None else {})})
         answer = await client.receive_json()
         assert not answer["success"] and answer["error"]["code"] == "opening_features_client_outdated"
@@ -170,7 +170,103 @@ async def test_1024_space_delete_requires_a_current_opening_writer(hass, hass_ws
     assert (await read(client))["config"]["spaces"] == []
 
 
-async def test_1024_frontend_copy_matches_server_and_clears_nested_disabled_bindings(hass, hass_ws_client):
+async def test_1669_window_sections_capability_persistence_and_v1_write_guard(hass, hass_ws_client):
+    from tests_backend.test_opening_features import mixed_window
+
+    await setup_source(hass, "wall", 11)
+    client = await hass_ws_client(hass)
+    initial = await read(client)
+    assert (initial["opening_features_api"], initial["window_sections_api"]) == (1, 2)
+
+    async def save(config, rev, writer, failure=None):
+        await client.send_json_auto_id({"type": "houseplan/config/set", "config": config,
+                                       "expected_rev": rev, "opening_features_api": writer})
+        reply = await client.receive_json()
+        if failure is not None:
+            assert not reply["success"] and reply["error"]["code"] == failure, reply
+        else:
+            assert reply["success"], reply
+        return reply
+
+    changed = copy.deepcopy(initial["config"])
+    mixed = mixed_window()["opening_features"]
+    changed["spaces"][0]["openings"][0].update(type="window", opening_features=mixed)
+    await save(changed, initial["rev"], 1, "opening_features_client_outdated")
+    assert await read(client) == initial
+    await save(changed, initial["rev"], 2)
+    saved = await read(client)
+    assert saved["rev"] == initial["rev"] + 1
+    assert saved["config"]["spaces"][0]["openings"][0]["opening_features"] == mixed
+    assert (await get_data(hass).config_store.async_load())["config"]["spaces"][0]["openings"][0]["opening_features"] == mixed
+
+    renamed = copy.deepcopy(saved["config"])
+    renamed["spaces"][0]["title"] = "Unrelated change in old client"
+    await save(renamed, saved["rev"], 1)
+    saved = await read(client)
+    assert saved["config"]["spaces"][0]["openings"][0]["opening_features"] == mixed
+
+    impossible = copy.deepcopy(saved["config"])
+    impossible["spaces"][0]["cell_cm"] = 2
+    await save(impossible, saved["rev"], 1, "opening_features_client_outdated")
+    refused = await save(impossible, saved["rev"], 2, "invalid_format")
+    assert "sections do not fit" in refused["error"]["message"]
+    assert await read(client) == saved
+
+    reordered = copy.deepcopy(saved["config"])
+    reordered["spaces"][0]["openings"][0]["opening_features"]["leaves"].reverse()
+    await save(reordered, saved["rev"], 1, "opening_features_client_outdated")
+    await save(reordered, saved["rev"] - 1, 2, "conflict")
+    await save(reordered, saved["rev"], 2)
+    reopened = await read(client)
+    assert reopened["config"]["spaces"][0]["openings"][0]["opening_features"]["leaves"] == mixed["leaves"][::-1]
+
+
+async def test_1669_graph_write_reverses_v2_sections_and_cannot_forge_the_inverse(hass, hass_ws_client):
+    from test_wall_node_move import current_intent, raw_fixture
+
+    from tests_backend.test_opening_features import mixed_window
+
+    await setup_source(hass, "wall", 11)
+    raw = raw_fixture()
+    opening = raw["spaces"][0]["openings"][0]
+    opening.pop("flip_h")
+    mixed = mixed_window()
+    opening.update(type="window", length=mixed["length"], opening_features=mixed["opening_features"])
+    config = normalize_room_appearance(CONFIG_SCHEMA(normalize_graph_config(raw)))
+    await get_data(hass).config_store.async_save({"rev": 12, "config": config})
+    client = await hass_ws_client(hass)
+    before = await read(client)
+    original = copy.deepcopy(before["config"]["spaces"][0])
+    command = {"type": "houseplan/wall/node_move", "space_id": "f", "expected_rev": before["rev"],
+               "intent": current_intent(config, {"point": [0, 0], "target": [-0.25, 0],
+                                                   "axis": "partition:h", "split_ids": {}})}
+    await client.send_json_auto_id(command)
+    reply = await client.receive_json()
+    assert reply["success"], reply
+    after = await read(client)
+    result = after["config"]["spaces"][0]["openings"][0]
+    assert result["length"] == opening["length"] and result["angle"] > 75
+    expected = copy.deepcopy(mixed["opening_features"])
+    expected["side"] = "positive"
+    expected["leaves"].reverse()
+    expected["leaves"][0]["hinge"] = expected["leaves"][2]["hinge"] = "end"
+    assert result["opening_features"] == expected
+
+    forged = copy.deepcopy(original)
+    forged["openings"][0]["opening_features"]["leaves"][0]["width_cm"] = 65
+    inverse = {**command, "expected_rev": after["rev"], "direction": "undo"}
+    await client.send_json_auto_id({**inverse, "before_space": forged})
+    rejection = await client.receive_json()
+    assert not rejection["success"], rejection
+    assert await read(client) == after
+    await client.send_json_auto_id({**inverse, "before_space": original})
+    restored = await client.receive_json()
+    assert restored["success"], restored
+    assert (await read(client))["config"]["spaces"][0] == original
+
+
+@pytest.mark.parametrize("version", [1, 2])
+async def test_1024_frontend_copy_matches_server_and_clears_nested_disabled_bindings(hass, hass_ws_client, version):
     # The ordinary frontend copy starts from config/get's materialized appearance.
     source = normalize_room_appearance(await setup_source(hass, "wall", 11))
     accent = {"c": "#e08030", "a": .35}
@@ -182,6 +278,10 @@ async def test_1024_frontend_copy_matches_server_and_clears_nested_disabled_bind
          "shade": {"enabled": False, "contact": "cover.shade", "manual": "closed", "invert": True}},
         {"id": "upper", "hinge": "top", "contact": "binary_sensor.shared", "manual": "open"},
     ]}
+    if version == 2:
+        opening["opening_features"]["version"] = 2
+        opening["opening_features"]["leaves"][0].update(door=True, opaque=True, width_cm=65.5)
+        opening["opening_features"]["leaves"][1].update(hinge="fixed")
     before = copy.deepcopy(source)
     candidate = frontend_copy(source, seed="features")
     assert source == before
@@ -192,6 +292,9 @@ async def test_1024_frontend_copy_matches_server_and_clears_nested_disabled_bind
     assert [leaf["id"] for leaf in leaves] == ["first", "upper"]
     assert all("contact" not in leaf for leaf in leaves)
     assert leaves[0]["shade"] == {"enabled": False, "manual": "closed", "invert": True}
+    if version == 2:
+        assert leaves[0]["door"] and leaves[0]["opaque"] and leaves[0]["width_cm"] == 65.5
+        assert leaves[1]["hinge"] == "fixed"
 
 
 @pytest.mark.parametrize("kind", ["wall", "partition"])

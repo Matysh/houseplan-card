@@ -4,7 +4,8 @@ import {
 } from './iso-projection';
 import { openingLeafOriginOffset } from './opening-symbol-placement';
 import type { OpeningFeatures } from './types';
-import { openingSlideDirection } from './opening-features';
+import { windowLeafLayout } from './window-leaf-layout';
+import { openingSlideDirection, windowOpeningFeatures } from './opening-features';
 
 export type IsoOpeningType = 'door' | 'window' | 'gate' | 'passage';
 
@@ -37,6 +38,9 @@ export interface IsoOpeningInput {
 
 export interface IsoOpeningLeafBasis {
   leaf: number;
+  fixed?: boolean;
+  door?: boolean;
+  opaque?: boolean;
   hinge: PlanPoint;
   closedVector: PlanPoint;
   quarterVector: PlanPoint;
@@ -154,6 +158,20 @@ export interface IsoOpeningBasis {
   face: IsoOpeningFaceBasis;
   reveals: readonly IsoOpeningRevealBasis[];
   leaves: readonly IsoOpeningLeafBasis[];
+  sections?: readonly IsoOpeningSectionBasis[];
+}
+
+export interface IsoOpeningSectionBasis extends IsoOpeningBasis {
+  /** Exact fractions of the parent aperture produced by the shared width solver. */
+  interval: readonly [start: number, end: number];
+  doorSection: boolean;
+}
+
+export function isoOpeningSectionApertures(basis: IsoOpeningBasis) {
+  return basis.sections?.flatMap(section => section.hiddenByCut ? [] : [{
+    start: section.interval[0], end: section.interval[1],
+    bottom: section.windowProfile?.glassBottom ?? 0, top: section.apertureTop,
+  }]);
 }
 
 export type IsoOpeningSurfaceKind =
@@ -312,6 +330,13 @@ export function buildIsoOpeningBasis(
   policy: Readonly<IsoOpeningGeometryPolicy> = ISO_OPENING_GEOMETRY_POLICY,
   profileReferenceHeight = wallHeight,
 ): IsoOpeningBasis {
+  return buildBasis(input, wallHeight, policy, profileReferenceHeight, true);
+}
+
+function buildBasis(
+  input: IsoOpeningInput, wallHeight: number, policy: Readonly<IsoOpeningGeometryPolicy>,
+  profileReferenceHeight: number, splitSections: boolean, commonTop?: number,
+): IsoOpeningBasis {
   const faceCm = input.face.cm ?? 0;
   if (!finite([
     input.x, input.y, input.angle, input.length,
@@ -324,7 +349,7 @@ export function buildIsoOpeningBasis(
   const bottom=input.type==='window' ? (input.sill_height_cm ?? 53.2)*unit : 0;
   const heightCm = input.height_cm ?? (input.type === 'window' ? 86.8
     : input.type === 'door' ? 128.8 : undefined);
-  const actualTop = heightCm === undefined ? wallHeight : bottom + heightCm * unit;
+  const actualTop = commonTop ?? (heightCm === undefined ? wallHeight : bottom + heightCm * unit);
   // The cut and opening use different centimetre-to-plan conversions. Snap
   // rounding noise at their shared height before it creates a zero-height lintel.
   const atCut = Math.abs(actualTop - wallHeight)
@@ -371,19 +396,26 @@ export function buildIsoOpeningBasis(
   ];
   let leaves: IsoOpeningLeafBasis[];
   const features = input.opening_features;
-  const explicitWindow = input.type === 'window' && features?.version === 1 && 'leaves' in features ? features : null;
+  const explicitWindow = windowOpeningFeatures(input);
+  const layout = explicitWindow && windowLeafLayout(explicitWindow.leaves, input.length / unit).sections;
   const motion = (input.type === 'door' || input.type === 'gate') && features?.version === 1 && !('leaves' in features) ? features : null;
   if (input.type === 'passage') {
     leaves = [];
-  } else if (explicitWindow) {
-    const width = input.length / explicitWindow.leaves.length;
+  } else if (explicitWindow && layout) {
     const side = explicitWindow.side === 'negative' ? 1 : -1;
     const neutral = { ...input, flipH: false, flipV: false };
+    // Keep the published v1 transform bit-for-bit: converting equal
+    // fractions back to units can introduce roundoff at the last leaf.
+    const equal = explicitWindow.version === 1 ? input.length / explicitWindow.leaves.length : null;
     leaves = explicitWindow.leaves.map((leaf, index) => {
+      const section = layout[index], width = equal ?? (section.end - section.start) * input.length;
+      const fromStart = equal === null ? section.start * input.length : index * equal;
       const end = leaf.hinge === 'end', top = leaf.hinge === 'top';
-      const basis = leafBasis(neutral, index, [-half + index * width + (end ? width : 0), 0],
+      const basis = leafBasis(neutral, index, [-half + fromStart + (end ? width : 0), 0],
         [end ? -width : width, 0], top ? 0 : (end ? 1 : -1) * side * policy.windowTurnDeg,
         wallHeight * policy.windowSashBottomRatio, wallHeight * policy.windowSashTopRatio);
+      basis.fixed=leaf.hinge==='fixed'; basis.door=leaf.door; basis.opaque=leaf.door && leaf.opaque;
+      if (basis.fixed) basis.turnDeg=0;
       if (top) {
         basis.translation = transformVector([0, -side * (input.topShift ?? 20)], input.angle, 1, 1);
         basis.tiltSash = Object.freeze({
@@ -424,8 +456,8 @@ export function buildIsoOpeningBasis(
     leaves = [leafBasis(input, 0, [-half, 0], [input.length, 0], -policy.doorTurnDeg, 0,
       wallHeight * policy.doorTopRatio, depth)];
   }
-  leaves = hiddenByCut ? [] : leaves.map(leaf=>({...leaf,
-    bottom:input.type==='window'?bottom:0, top:visibleTop}));
+  leaves = leaves.filter(leaf=>visibleTop>(leaf.door?0:bottom)).map(leaf=>({...leaf,
+    bottom:input.type==='window'&&!leaf.door?bottom:0, top:visibleTop}));
   const windowProfile = input.type === 'window' ? Object.freeze({
     handleSides: Object.freeze([...(input.handleSides ?? [false,false])]) as readonly [boolean, boolean],
     frameBottom: Math.min(bottom,wallHeight),
@@ -436,19 +468,37 @@ export function buildIsoOpeningBasis(
     glassTop: visibleTop,
     member: profileReferenceHeight * policy.frameThicknessRatio,
   }) : null;
+  const sections = splitSections && explicitWindow && layout && explicitWindow.leaves.some(
+    leaf => leaf.door || leaf.width_cm !== undefined,
+  ) ? Object.freeze(layout.map(({ start, end }, index): IsoOpeningSectionBasis => {
+    const config = explicitWindow.leaves[index];
+    const delta = (-.5 + (start + end) / 2) * input.length;
+    const child = buildBasis({ ...input, x: input.x + tangent[0] * delta, y: input.y + tangent[1] * delta,
+      length: (end - start) * input.length,
+      sill_height_cm: config.door ? 0 : input.sill_height_cm,
+      ...(config.door ? { handleSides: [true, true] as const } : {}),
+      opening_features: { ...explicitWindow, leaves: [{ ...config, width_cm: undefined }] },
+    }, wallHeight, policy, profileReferenceHeight, false, actualTop);
+    return Object.freeze({ ...child, interval: Object.freeze([start, end] as const), doorSection: !!config.door,
+      leaves: Object.freeze(child.leaves.map(leaf => Object.freeze({ ...leaf, leaf: index }))),
+      reveals: Object.freeze(child.reveals.filter(reveal =>
+        reveal.jamb === 0 ? index === 0 : index === explicitWindow.leaves.length - 1)),
+    });
+  })) : undefined;
   return Object.freeze({
+    ...(sections?{sections}:{}),
     id: input.id,
     sourceIndex: input.sourceIndex,
     type: input.type,
     wallHeight,
-    apertureTop: visibleTop, hiddenByCut, actualTop,
+    apertureTop: visibleTop, hiddenByCut: sections ? sections.every(s=>s.hiddenByCut) : hiddenByCut, actualTop,
     leafThickness: profileReferenceHeight * policy.leafThicknessRatio,
     frameThickness: Math.min(profileReferenceHeight * policy.frameThicknessRatio,profileHeight/4),
     windowProfile,
     axis,
     face,
     reveals: Object.freeze(reveals),
-    leaves: Object.freeze(leaves.map((leaf) => Object.freeze({
+    leaves: sections ? Object.freeze(sections.flatMap(section => section.leaves)) : Object.freeze(leaves.map((leaf) => Object.freeze({
       ...leaf,
       hinge: frozenPoint(leaf.hinge[0], leaf.hinge[1]),
       closedVector: frozenPoint(leaf.closedVector[0], leaf.closedVector[1]),
@@ -521,6 +571,7 @@ function leafPrismSurfaces(
   tip: PlanPoint,
   thickness: number,
   camera: IsoCamera,
+  bevelJambs = false,
 ): readonly IsoOpeningSurface[] {
   const vector = subtract(tip, leaf.hinge);
   const length = Math.hypot(vector[0], vector[1]);
@@ -529,10 +580,15 @@ function leafPrismSurfaces(
     -vector[1] * thickness / (2 * length),
     vector[0] * thickness / (2 * length),
   );
-  const frontHinge = add(leaf.hinge, halfNormal);
-  const frontTip = add(tip, halfNormal);
-  const backHinge = subtract(leaf.hinge, halfNormal);
-  const backTip = subtract(tip, halfNormal);
+  const bevel = bevelJambs ? scaled(vector, Math.min(thickness * .12 / length, .08)) : [0, 0] as const;
+  const hingeRim = add(leaf.hinge, bevel), tipRim = subtract(tip, bevel);
+  const frontHinge = add(hingeRim, halfNormal);
+  const frontTip = add(tipRim, halfNormal);
+  const backHinge = subtract(hingeRim, halfNormal);
+  const backTip = subtract(tipRim, halfNormal);
+  const endFaces = (a: PlanPoint, b: PlanPoint, point: PlanPoint, edge: 'hinge' | 'tip') =>
+    (bevelJambs ? [[a, point], [point, b]] : [[a, b]]).map(([start, end]) =>
+      verticalSurface('leaf-edge', 'matte-leaf', start, end, leaf.bottom, leaf.top, camera, { edge }));
   const surfaces = [
     verticalSurface(
       'leaf-back', 'matte-leaf', backTip, backHinge,
@@ -542,20 +598,11 @@ function leafPrismSurfaces(
       'leaf-front', 'matte-leaf', frontHinge, frontTip,
       leaf.bottom, leaf.top, camera,
     ),
-    verticalSurface(
-      'leaf-edge', 'matte-leaf', backHinge, frontHinge,
-      leaf.bottom, leaf.top, camera, { edge: 'hinge' },
-    ),
-    verticalSurface(
-      'leaf-edge', 'matte-leaf', frontTip, backTip,
-      leaf.bottom, leaf.top, camera, { edge: 'tip' },
-    ),
-    projectedSurface('leaf-top', 'matte-leaf', [
-      { point: frontHinge, z: leaf.top },
-      { point: backHinge, z: leaf.top },
-      { point: backTip, z: leaf.top },
-      { point: frontTip, z: leaf.top },
-    ], camera),
+    ...endFaces(backHinge, frontHinge, leaf.hinge, 'hinge'),
+    ...endFaces(frontTip, backTip, tip, 'tip'),
+    projectedSurface('leaf-top', 'matte-leaf', (bevelJambs
+      ? [frontHinge, leaf.hinge, backHinge, backTip, tip, frontTip]
+      : [frontHinge, backHinge, backTip, frontTip]).map(point => ({ point, z: leaf.top })), camera),
   ];
   return Object.freeze(surfaces.sort((a, b) => a.depth - b.depth
     || a.kind.localeCompare(b.kind) || String(a.edge || '').localeCompare(String(b.edge || ''))));
@@ -569,16 +616,19 @@ function openingPrism(
   sideMaterial: IsoOpeningMaterial, topMaterial: IsoOpeningMaterial,
   camera: IsoCamera, undersideKind?: IsoOpeningSurfaceKind,
   visibleSides?: readonly boolean[],
+  exposedJambs?: readonly [start: boolean, end: boolean],
 ): IsoOpeningSurface[] {
   if (!(top > bottom)) return [];
   const winding = visibleSides ? ring.reduce((area, [x, y], i) => {
     const [bx, by] = ring[(i + 1) % ring.length];
     return area + x * by - bx * y;
   }, 0) : 0;
-  const result = ring.map((a,i) => verticalSurface(sideKind, sideMaterial,
-    a, ring[(i+1)%ring.length], bottom, top, camera,
-    visibleSides ? { ...(!visibleSides[i] ? { hiddenInTranslucentMasonry: true } : {}),
-      masonrySide: i % 2 ? 'join' : winding > 0 ? 'outward' : 'reverse' } : undefined));
+  const result = ring.map((a, i) => {
+    const join = i === 1 ? !exposedJambs?.[1] : i === 3 ? !exposedJambs?.[0] : false;
+    return verticalSurface(sideKind, sideMaterial, a, ring[(i + 1) % ring.length], bottom, top, camera,
+      visibleSides ? { ...(!visibleSides[i] ? { hiddenInTranslucentMasonry: true } : {}),
+        masonrySide: join ? 'join' : winding > 0 ? 'outward' : 'reverse' } : undefined);
+  });
   result.push(projectedSurface(topKind, topMaterial, ring.map(point=>({point,z:top})), camera));
   if (undersideKind) result.push(projectedSurface(undersideKind, sideMaterial,
     [...ring].reverse().map(point=>({point,z:bottom})), camera,
@@ -618,22 +668,55 @@ function cutDoorFrame(
 
 /** Local #1451: real masonry below a window / above a door or passage.
  * Gates and zero-depth hosts deliberately never acquire a floating lintel. */
+const openingFaceRing = (first: IsoOpeningBasis, last = first): readonly PlanPoint[] =>
+  [first.face.selectedStart, last.face.selectedEnd, last.face.oppositeEnd, first.face.oppositeStart];
+
 export function isoOpeningMasonry(basis: IsoOpeningBasis) {
   if (!(basis.face.depth > 1e-9)
       || (basis.type !== 'window' && basis.apertureTop >= basis.wallHeight)) return null;
   return Object.freeze({
-    ring: Object.freeze([basis.face.selectedStart, basis.face.selectedEnd,
-      basis.face.oppositeEnd, basis.face.oppositeStart]),
+    ring: Object.freeze(openingFaceRing(basis)),
     bottom: basis.type === 'window' ? 0 : basis.apertureTop,
     top: basis.windowProfile ? (basis.hiddenByCut ? basis.wallHeight : Math.max(0,basis.windowProfile.frameBottom - basis.frameThickness * .4)) : basis.wallHeight,
   });
 }
 
-export function isoOpeningMasonryBands(basis:IsoOpeningBasis) {
-  const body=isoOpeningMasonry(basis); if(!body) return [];
-  const bands=[body];
-  if(basis.type==='window'&&!basis.hiddenByCut&&basis.apertureTop<basis.wallHeight)
-    bands.push({...body,bottom:basis.apertureTop,top:basis.wallHeight});
+function windowSillRuns(sections: readonly IsoOpeningSectionBasis[]) {
+  const runs: { first: IsoOpeningSectionBasis; last: IsoOpeningSectionBasis }[] = [];
+  let active: (typeof runs)[number] | undefined;
+  for (const section of sections) {
+    if (section.doorSection) active = undefined;
+    else if (active) active.last = section;
+    else runs.push(active = { first: section, last: section });
+  }
+  return runs;
+}
+
+interface IsoOpeningMasonryBand {
+  ring: readonly PlanPoint[];
+  bottom: number;
+  top: number;
+  exposedJambs?: readonly [start: boolean, end: boolean];
+}
+
+export function isoOpeningMasonryBands(basis: IsoOpeningBasis): IsoOpeningMasonryBand[] {
+  const body = isoOpeningMasonry(basis);
+  if (!body) return [];
+  if (basis.sections) {
+    // Keep the entire lintel under one owner. Adjacent window sills form
+    // one run; only door sections cut down to the floor.
+    const bands: IsoOpeningMasonryBand[] = windowSillRuns(basis.sections).flatMap(({ first, last }) => {
+      const sill = isoOpeningMasonry(first);
+      return sill ? [{ ...sill, ring: openingFaceRing(first, last),
+        exposedJambs: [first.interval[0] > 0, last.interval[1] < 1] as const }] : [];
+    });
+    if (basis.apertureTop < basis.wallHeight)
+      bands.push({ ring: body.ring, bottom: basis.apertureTop, top: basis.wallHeight });
+    return bands;
+  }
+  const bands = [body];
+  if (basis.type === 'window' && !basis.hiddenByCut && basis.apertureTop < basis.wallHeight)
+    bands.push({ ...body, bottom: basis.apertureTop, top: basis.wallHeight });
   return bands;
 }
 
@@ -641,6 +724,18 @@ export function projectIsoOpeningMasonry(
   basis: IsoOpeningBasis, camera: IsoCamera = ISO_CAMERA,
   joins?: readonly [start: number, end: number],
 ): readonly IsoOpeningSurface[] {
+  if (basis.sections) {
+    const [cos, sin] = isoRotationBasis(camera);
+    const facing = basis.face.offset[0] * sin + basis.face.offset[1] * cos;
+    const along = basis.axis.tangent[0] * sin + basis.axis.tangent[1] * cos;
+    const visibleSides = [facing > 1e-9, false, facing < -1e-9, false];
+    return isoOpeningMasonryBands(basis).flatMap(({ ring, bottom, top, exposedJambs }) => bottom > 0
+      ? openingPrism(ring, bottom, top, 'opening-lintel-side', 'opening-lintel-top', 'wall-side', 'wall-top',
+        camera, 'opening-lintel-underside', visibleSides)
+      : openingPrism(ring, bottom, top, 'window-apron-side', 'window-apron-top', 'wall-side', 'wall-top',
+        camera, undefined, [visibleSides[0], !!exposedJambs?.[1] && along > 1e-9,
+          visibleSides[2], !!exposedJambs?.[0] && along < -1e-9], exposedJambs));
+  }
   const volume = isoOpeningMasonry(basis);
   if (!volume) return [];
   const {bottom, top} = volume;
@@ -659,6 +754,18 @@ export function projectIsoOpeningMasonry(
       'opening-lintel-side','opening-lintel-top','wall-side','wall-top',camera,'opening-lintel-underside',visibleSides));
 }
 
+function projectWindowSill(first: IsoOpeningBasis, last: IsoOpeningBasis, camera: IsoCamera,
+  masonry: boolean, bottom: number, member: number): IsoOpeningSurface[] {
+  if (!(first.face.depth > 1e-9 && bottom > 1e-9)) return [];
+  if (!masonry) return [projectedSurface('window-sill', 'light-sill',
+    openingFaceRing(first, last).map(point => ({ point, z: bottom })), camera)];
+  const overhang = scaled(first.face.offset, 1 + Math.min(member * .4, first.face.depth * .2) / (first.face.depth / 2));
+  return openingPrism([add(first.axis.start, overhang), add(last.axis.end, overhang),
+    subtract(last.axis.end, overhang), subtract(first.axis.start, overhang)],
+    bottom - first.frameThickness * .4, bottom, 'window-sill-side', 'window-sill',
+    'light-sill', 'light-sill', camera);
+}
+
 /**
  * Project state-independent Stage 4 jamb/reveal and window frame/sill surfaces.
  * Passage deliberately has no decorative volume. This function consumes only
@@ -669,10 +776,27 @@ export function projectIsoOpeningStructure(
   camera: IsoCamera = ISO_CAMERA,
   masonry = false,
 ): readonly IsoOpeningSurface[] {
+  if (basis.sections) {
+    const surfaces = masonry ? [...projectIsoOpeningMasonry(basis, camera)] : [];
+    for (const section of basis.sections) surfaces.push(...projectOpeningStructure(section, camera, masonry, false));
+    for (const { first, last } of windowSillRuns(basis.sections)) {
+      const profile = first.windowProfile!;
+      if (first.hiddenByCut) continue;
+      const member = Math.min(first.frameThickness, Math.hypot(...subtract(last.axis.end, first.axis.start)) / 4,
+        (profile.frameTop - profile.frameBottom) / 4);
+      surfaces.push(...projectWindowSill(first, last, camera, masonry, profile.frameBottom, member));
+    }
+    return surfaces;
+  }
+  return projectOpeningStructure(basis, camera, masonry, true);
+}
+
+function projectOpeningStructure(basis: IsoOpeningBasis, camera: IsoCamera, masonry: boolean,
+  ownMasonry: boolean): readonly IsoOpeningSurface[] {
   if (basis.type === 'passage' && !masonry) return Object.freeze([]);
-  const surfaces: IsoOpeningSurface[] = masonry ? [...projectIsoOpeningMasonry(basis,camera)] : [];
-  if(basis.hiddenByCut) return surfaces;
-  if(masonry&&basis.type==='window'&&basis.apertureTop<basis.wallHeight&&basis.face.depth>1e-9) {
+  const surfaces: IsoOpeningSurface[] = ownMasonry && masonry ? [...projectIsoOpeningMasonry(basis, camera)] : [];
+  if (basis.hiddenByCut) return surfaces;
+  if (ownMasonry && masonry && basis.type === 'window' && basis.apertureTop < basis.wallHeight && basis.face.depth > 1e-9) {
     const ring=[basis.face.selectedStart,basis.face.selectedEnd,basis.face.oppositeEnd,basis.face.oppositeStart];
     surfaces.push(...openingPrism(ring,basis.apertureTop,basis.wallHeight,'opening-lintel-side','opening-lintel-top','wall-side','wall-top',camera,'opening-lintel-underside'));
   }
@@ -782,20 +906,7 @@ export function projectIsoOpeningStructure(
       ),
     );
   }
-  if (basis.face.depth > 1e-9) {
-    if (masonry) {
-      const overhang = scaled(basis.face.offset, 1 + Math.min(member*.4,basis.face.depth*.2)/(basis.face.depth/2));
-      surfaces.push(...openingPrism([add(basis.axis.start,overhang),add(basis.axis.end,overhang),
-        subtract(basis.axis.end,overhang),subtract(basis.axis.start,overhang)],
-        bottom-basis.frameThickness*.4,bottom,'window-sill-side','window-sill',
-        'light-sill','light-sill',camera));
-    } else surfaces.push(projectedSurface('window-sill', 'light-sill', [
-      { point: basis.face.selectedStart, z: bottom },
-      { point: basis.face.selectedEnd, z: bottom },
-      { point: basis.face.oppositeEnd, z: bottom },
-      { point: basis.face.oppositeStart, z: bottom },
-    ], camera));
-  }
+  if (ownMasonry) surfaces.push(...projectWindowSill(basis, basis, camera, masonry, bottom, member));
   return Object.freeze(surfaces.sort((a, b) => a.depth - b.depth
     || a.kind.localeCompare(b.kind) || (a.jamb ?? 0) - (b.jamb ?? 0)));
 }
@@ -821,7 +932,9 @@ function windowSashSurfaces(
     const bottom = profile.frameBottom, top = profile.frameTop;
     const rail = Math.min(member * .65, length * .12);
     const tilt = leaf.tiltSash;
-    const slope = Math.tan(Math.abs(tilt?.turnDeg ?? leaf.turnDeg) * Math.PI / 180);
+    // At adjacent fixed sashes, bevel the seam too; otherwise the two
+    // full-depth closing faces coincide even when neither sash moves.
+    const slope = leaf.fixed ? .12 : Math.tan(Math.abs(tilt?.turnDeg ?? leaf.turnDeg) * Math.PI / 180);
     const halfDepth = Math.min(basis.frameThickness * .35, length * .025,
       basis.face.depth > 0 ? basis.face.depth * .16 : Infinity, rail / (1 + slope));
     const normal: PlanPoint = [-unit[1], unit[0]];
@@ -871,7 +984,7 @@ function windowSashSurfaces(
     } else result.push(projectedSurface('window-glass','glass-side',inner(0),camera));
     // Map each occupied side of the closed opening into the moving sash's
     // local normal. A right-hand hinge reverses that normal.
-    if (length >= profile.member * 5 && top - bottom >= profile.member * 5) {
+    if (!leaf.fixed && length >= profile.member * 5 && top - bottom >= profile.member * 5) {
       const x = tilt ? length / 2 : length - (rail + insetX) / 2;
       const z = tilt ? top - (rail + insetZ) / 2 : (bottom + top) / 2;
       const grip = Math.min(profile.member * 1.65, length * .22, (top - bottom) * .22);
@@ -960,7 +1073,8 @@ function openingHardware(basis:IsoOpeningBasis,leaf:IsoOpeningLeafBasis,tip:Plan
   const box=(x0:number,x1:number,y0:number,y1:number,z0:number,z1:number,kind:IsoOpeningSurfaceKind,mat:IsoOpeningMaterial)=>
     openingPrism([point(x0,y0),point(x1,y0),point(x1,y1),point(x0,y1)],z0,z1,kind,kind,mat,mat,camera);
   const out:IsoOpeningSurface[]=[];
-  if (basis.type === 'door' && !leaf.translation) {
+  const door = basis.type === 'door' || leaf.door;
+  if (door && !leaf.translation) {
     // Both pins share the actual pivot, independent of the opening angle.
     const radius = Math.min(t * .65, h * .025, length * .023);
     const ring = Array.from({length:8}, (_,i):PlanPoint => {
@@ -978,7 +1092,7 @@ function openingHardware(basis:IsoOpeningBasis,leaf:IsoOpeningLeafBasis,tip:Plan
     const x=stileWidth ? length-stileWidth/2 : length*.84,z=leaf.bottom+h*.47;
     const plateWidth=stileWidth ? Math.min(h*.012,stileWidth*.25) : h*.012;
     out.push(...box(x-plateWidth,x+plateWidth,face,outer,z-h*.04,z+h*.04,'door-handle','hardware'));
-    if(basis.type==='door') out.push(...box(x-Math.min(length*.12,h*.1),x+plateWidth,outer,outer+side*t*.35,
+    if(door) out.push(...box(x-Math.min(length*.12,h*.1),x+plateWidth,outer,outer+side*t*.35,
       z-h*.009,z+h*.009,'door-handle','hardware'));
     else {
       out.push(...box(x-h*.012,x+h*.012,outer,outer+side*t*.4,z-h*.05,z+h*.05,'door-handle','hardware'));
@@ -1024,8 +1138,10 @@ export function projectIsoOpening(
   lightTransparent = false,
   shadeAmounts?: readonly (number | null | undefined)[],
 ): IsoOpeningPanel[] {
+  if (basis.sections) return basis.sections.flatMap(section =>
+    projectIsoOpening(section, amount, camera, detailed, lightTransparent, shadeAmounts));
   return basis.leaves.map((storedLeaf) => {
-    const sourceAmount = typeof amount === 'number' ? amount : amount[storedLeaf.leaf] ?? 0;
+    const sourceAmount = storedLeaf.fixed ? 0 : typeof amount === 'number' ? amount : amount[storedLeaf.leaf] ?? 0;
     const liveAmount = Math.max(0, Math.min(1, Number.isFinite(sourceAmount) ? sourceAmount : 0));
     const tilted = detailed && !!storedLeaf.tiltSash && !!basis.windowProfile;
     const leaf = { ...storedLeaf,
@@ -1057,8 +1173,9 @@ export function projectIsoOpening(
     const topHinge = project(pose({point:leaf.hinge,z:top}));
     const glazed = detailed && basis.type === 'door' && lightTransparent;
     const stileWidth = glazed ? Math.min(Math.hypot(...leaf.closedVector) * .09, (top - bottom) * .065) : 0;
-    const material = basis.type === 'window' ? 'light-window' : glazed ? 'glass-side' : 'matte-leaf';
-    let surfaces = basis.type === 'window'
+    const material = storedLeaf.opaque ? 'matte-leaf' : basis.type === 'window' ? 'light-window'
+      : glazed ? 'glass-side' : 'matte-leaf';
+    let surfaces = storedLeaf.opaque ? leafPrismSurfaces(leaf, tip, basis.leafThickness, camera, true) : basis.type === 'window'
       ? windowSashSurfaces(basis, leaf, tip, camera, detailed, shadeAmounts?.[storedLeaf.leaf])
       : glazed ? glazedDoorSurfaces(basis, leaf, tip, camera, stileWidth)
       : leafPrismSurfaces(leaf, tip, basis.leafThickness, camera);
@@ -1066,7 +1183,7 @@ export function projectIsoOpening(
       surface.kind,surface.material,surface.points!.map(pose),camera,
       { ...(surface.edge ? {edge:surface.edge} : {}), ...(surface.jamb !== undefined ? {jamb:surface.jamb} : {}) },
     ));
-    if (detailed && (basis.type==='door'||basis.type==='gate')) {
+    if (detailed && !storedLeaf.fixed && (basis.type==='door'||basis.type==='gate'||storedLeaf.opaque)) {
       surfaces = [...surfaces,...openingHardware(basis,leaf,tip,camera,stileWidth)];
       if(basis.type==='gate') surfaces=surfaces.map(surface=>surface.material==='matte-leaf'
         ? {...surface,material:surface.kind==='leaf-front'||surface.kind==='leaf-back'?'gate-panel' as const:'gate-metal' as const}:surface);
@@ -1084,7 +1201,7 @@ export function projectIsoOpening(
       shadowD: `M ${pointText(projectPlanPoint(bottomHinge.point, 0, camera))} L ${pointText(projectPlanPoint(bottomTip.point, 0, camera))}`,
       depth: Math.max(floorHinge[1], floorTip[1]),
       material,
-      thickness: basis.type === 'window' ? 0 : basis.leafThickness,
+      thickness: basis.type === 'window' && !storedLeaf.opaque ? 0 : basis.leafThickness,
       surfaces: lift ? lift.surfacesAt(liveAmount) : surfaces,
       ...(lift ? { lift } : {}),
     });
@@ -1112,6 +1229,11 @@ export function isoOpeningBounds(
     include(basis.face.oppositeStart);
     include(basis.face.oppositeEnd);
     for (const leaf of basis.leaves) {
+      if (leaf.fixed) {
+        include(leaf.hinge, basis.leafThickness / 2);
+        include(add(leaf.hinge, leaf.closedVector), basis.leafThickness / 2);
+        continue;
+      }
       const radius = Math.hypot(leaf.closedVector[0], leaf.closedVector[1])
         + basis.leafThickness / 2;
       include(leaf.hinge, radius);

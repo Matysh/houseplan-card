@@ -215,6 +215,28 @@ test('#1024 PDF shows architectural leaf divisions and slide direction without l
   assert.notDeepEqual(buildRawPage(raw,options).commands,end.commands,'the chosen physical slide direction is retained');
 });
 
+test('#1669 architectural PDF places the mullion at the persisted physical width and shows a door swing', () => {
+  const options = { dimensions:false, roomNames:false, decor:false, backdrop:false };
+  const raw = structuredClone(sharedRaw);
+  raw.cell_cm = 5;
+  const opening = { id:'mixed', type:'window', x:.3, y:.1, angle:0, length:.125,
+    opening_features:{ version:2, side:'positive', leaves:[
+      {id:'door',hinge:'start',door:true,width_cm:60}, {id:'fixed',hinge:'fixed'},
+    ] } };
+  raw.openings = [opening];
+  const mixed = buildRawPage(raw, options);
+  const arc = mixed.commands.find(command => command.kind === 'line' && command.points.length === 17);
+  assert.ok(arc);
+  const jambX = arc.points[0][0];
+  assert.ok(mixed.commands.some(command => command.kind === 'line' && command.points.length === 2
+    && command.points[0][0] === jambX && command.points[1][0] === jambX));
+  opening.opening_features.leaves[0].width_cm = 70;
+  const resized = buildRawPage(raw, options);
+  assert.notDeepEqual(resized.commands, mixed.commands);
+  opening.opening_features.leaves[0].manual = 'open';
+  assert.deepEqual(buildRawPage(raw, options), resized);
+});
+
 test('#1035 PDF emits decor in stored order after bringing an object forward', async () => {
   const { reorderDecor } = await import('../test-build/editors/decor/order.js');
   const decor = ['A', 'B', 'C'].map((text,i)=>({id:text,kind:'text',text,x:.3+i*.1,y:.4,size_cm:25}));

@@ -156,7 +156,7 @@ def canonicalize_config_geometry(config: Any) -> Any:
 
         opening_basis = copy.deepcopy(space) if any(
             (isinstance(opening.get("opening_features"), dict)
-             and opening["opening_features"].get("version") == 1)
+             and opening["opening_features"].get("version") in (1, 2))
             or (opening.get("type") == "door" and opening.get("swing_position") in ("negative", "positive"))
             for opening in _records(space.get("openings"))
         ) else None
@@ -165,7 +165,13 @@ def canonicalize_config_geometry(config: Any) -> Any:
             previous_angle = opening.get("angle")
             if not graph_owned:
                 _lattice_fields(opening, ("x", "y"))
-            _scalar_fields(opening, ("angle", "length"))
+            features = _record(opening.get("opening_features"))
+            # At large cell scales, nine normalized decimal places can shift the
+            # span more than the physical tolerance of a fully manual layout.
+            if opening.get("type") == "window" and features is not None and features.get("version") == 2:
+                _scalar_fields(opening, ("angle",))
+            else:
+                _scalar_fields(opening, ("angle", "length"))
             opening_angle_changed |= previous_angle != opening.get("angle")
             host = _record(opening.get("host"))
             if host is not None and not graph_owned:

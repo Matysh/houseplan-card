@@ -330,14 +330,17 @@ export interface OpeningShade {
 export interface OpeningLeaf {
   /** Local to this parent opening; never an array index. */
   id: string;
-  hinge: 'start' | 'end' | 'top';
+  hinge: 'start' | 'end' | 'top' | 'fixed';
+  door?: boolean;
+  opaque?: boolean;
+  width_cm?: number;
   manual?: OpeningManualPosition;
   contact?: string | null;
   invert?: boolean;
   shade?: OpeningShade;
 }
 export interface WindowOpeningFeatures {
-  version: 1;
+  version: 1 | 2;
   side: 'negative' | 'positive';
   leaves: OpeningLeaf[];
 }

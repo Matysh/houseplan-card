@@ -179,12 +179,14 @@ def _config_with_decor_image(asset_id: str) -> tuple[dict, dict]:
 
 
 @pytest.mark.parametrize("kind,plan_only", [("full", False), ("space", False), ("space", True)])
-def test_issue1024_portable_v3_preserves_features_and_plan_only_clears_nested_sources(tmp_path, kind, plan_only):
-    from tests_backend.test_opening_features import window
+@pytest.mark.parametrize("version", [1, 2])
+def test_issue1024_portable_v3_preserves_features_and_plan_only_clears_nested_sources(tmp_path, kind, plan_only, version):
+    from tests_backend.test_opening_features import mixed_window, window
     config = _config()
-    opening = window(3)
+    opening = window(3) if version == 1 else mixed_window()
     opening.update(x=.5, y=0, length=.2)
-    opening["opening_features"]["leaves"][1]["hinge"] = "top"
+    if version == 1:
+        opening["opening_features"]["leaves"][1]["hinge"] = "top"
     opening["opening_features"]["leaves"][1]["shade"]["enabled"] = False
     config["spaces"][0]["openings"] = [opening]
     original = copy.deepcopy(config)
@@ -201,16 +203,31 @@ def test_issue1024_portable_v3_preserves_features_and_plan_only_clears_nested_so
             leaf["shade"].pop("contact")
     assert result["opening_features"] == expected
     assert config == original
-    for version in [1, 2]:
+    runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="same", import_previews={})
+    current = {"spaces": [], "markers": [], "settings": {}}
+    preview = create_preview(runtime, json.dumps(document).encode(), owner_id="alice", duplicate_policy="skip",
+        current_config_data={"config": current, "rev": 4}, current_layout_data={"layout": {}, "rev": 5},
+        config_root=tmp_path)
+    restored, _, _ = prepare_apply(get_candidate(runtime, preview["token"], "alice"),
+                                   current, {}, confirm_missing_content=True)
+    assert restored["spaces"][0]["openings"][0]["opening_features"] == expected
+    for envelope_version in [1, 2]:
         old = copy.deepcopy(document)
-        old["export_version"] = version
+        old["export_version"] = envelope_version
         with pytest.raises(ImportFailure):
             parse_document(json.dumps(old).encode())
     future = copy.deepcopy(document)
-    future["payload"]["config"]["spaces"][0]["openings"][0]["opening_features"]["version"] = 2
+    future["payload"]["config"]["spaces"][0]["openings"][0]["opening_features"]["version"] = 3
     with pytest.raises(ImportFailure, match="newer House Plan") as error:
         parse_document(json.dumps(future).encode())
     assert error.value.code == "unsupported_opening_features_version"
+    if version == 2:
+        invalid = copy.deepcopy(document)
+        # A broken v2 geometry is refused before an opening repair could hide it.
+        invalid["payload"]["config"]["spaces"][0]["openings"][0]["length"] = 0.01
+        with pytest.raises(ImportFailure, match="sections do not fit") as refused:
+            parse_document(json.dumps(invalid).encode())
+        assert refused.value.code == "invalid_config"
 
 
 @pytest.mark.parametrize("kind", ["full", "space"])

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Create a balcony block as a single opening: combine fixed windows, opening windows and doors, set individual widths or use Auto, and reorder sections without losing their bindings (#1669).
+
 - Avoid a shader construct rejected by some Mali GPUs when lighting first adds shadows in 3D; keep the same shadow appearance and include driver diagnostics on failure. (#1670)
 
 - Fix false jamb stripes where an open passage meets an adjoining wall in 3D (#1668).

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1669,
+  "baseStable": "v2.0.1",
+  "category": "major",
+  "rationale": "Adds fixed, manually sized and door sections in a single wall opening with an explicitly versioned persistence contract.",
+  "summary": {
+    "ru": "Комбинированные оконно-дверные проёмы с глухими секциями, индивидуальной шириной и перестановкой.",
+    "en": "Mixed window and door openings with fixed sections, individual widths and reordering."
+  }
+}

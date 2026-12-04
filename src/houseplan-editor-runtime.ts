@@ -25,8 +25,10 @@ import { decodePoint, pointToNumbers, microRadius, toNumber } from './plan-exact
 import { graphOpeningRun, graphOpeningRunTarget } from './graph-opening-run';
 import { translateAuthoredCoordinate } from './authored-grid';
 import { sendHouseplanWrite } from './large-write-transport';
-import { resolveOpeningVisual, openingWindowHandleSides, motionOpeningFeatures, assertOpeningFeatures } from './opening-features';
-import { acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type OpeningDialogDraft } from './opening-dialog-model';
+import { resolveOpeningVisual, openingWindowHandleSides, motionOpeningFeatures, assertOpeningFeatures,
+  canEditOpeningFeatures, usesWindowSections, validOpeningSectionWidth } from './opening-features';
+import { openingLengthCm } from './window-leaf-layout';
+import { openingWidthDraftInvalid, openingLeafDraftInvalid, acceptOpeningLeafDraft, openingDraftObject, draftWindowFeatures, type OpeningDialogDraft } from './opening-dialog-model';
 import {
   hasOpeningSpanHeight, openingDialogVerticalFields, openingHeightBounds, openingHeightDefault, openingHeightDraftInvalid,
 } from './opening-dialog-model';
@@ -6403,7 +6405,7 @@ public _openingClick(raw: number[]): void {
       ...(rebound ? {
         id: rebound.id,
         type: rebound.type,
-        lengthCm: Math.round((rebound.length * NORM_W / this.host._gridPitch) * this.host._cellCm),
+        lengthCm: openingLengthCm(rebound.length, this.host._cellCm),
         lengthTouched: false,
         contact: rebound.contact || '', lock: rebound.lock || '',
         invert: !!rebound.invert, lightTransparent: rebound.light_transparent === true, flipH: !!rebound.flip_h, flipV: !!rebound.flip_v,
@@ -6446,7 +6448,7 @@ public _editOpening(o: RenderOpening): void {
       type: o.type,
       height_cm: o.height_cm, sill_height_cm: o.sill_height_cm,
       fixedSpanHeight: hasOpeningSpanHeight(o.type) && o.height_cm !== undefined,
-      lengthCm: Math.round((o.rlen / this.host._gridPitch) * this.host._cellCm),
+      lengthCm: (o.rlen / this.host._gridPitch) * this.host._cellCm,
       lengthTouched: false,
       contact: o.contact || '',
       lock: o.lock || '',
@@ -6530,7 +6532,8 @@ public _opPointerDown(ev: PointerEvent, o: OpeningCfg): void {
       /* an inactive pointerId (synthetic events, some browsers) must not kill the drag */
     }
     const source = this.host._curSpaceCfg?.openings?.find((item: OpeningCfg) => item.id === o.id);
-    if (!source) return;
+    if (!source || (source.opening_features
+        && !canEditOpeningFeatures(source.opening_features.version, this.host._haOpeningFeaturesApi))) return;
     this._openingDragWalls = null;
     this.host._opDrag = {
       id: o.id, moved: false, sx: ev.clientX, sy: ev.clientY, dirty: false,
@@ -6723,6 +6726,7 @@ public _opPointerUp(ev: PointerEvent, o: OpeningCfg): void {
     // only write when the geometry actually changed (audit L4)
     if (moved && drag.dirty && drag.preview && drag.spaceId === this.host._space
         && drag.epoch === this.host._cfgEpoch
+        && validOpeningSectionWidth(drag.preview, this.host._cellCm)
         && this.host._curSpaceCfg?.openings?.find((item: OpeningCfg) => item.id === o.id) === drag.source) {
       const preview = drag.preview;
       drag.preview = null;
@@ -6762,19 +6766,23 @@ public _saveOpening(): void {
     const model = this.host._spaceModel();
     if (!d || !sp || !model) return;
     if (d.editingLeaf) {
+      if (openingLeafDraftInvalid(d)) return;
       this.host._openingDialog = acceptOpeningLeafDraft(d);
       return;
     }
+    if (openingWidthDraftInvalid(d) || d.lengthTouched && !(d.lengthCm >= 20 && d.lengthCm <= 600)) return;
     const supportsSpanHeight = this.host._haOpeningSpanHeightApi === 1;
     const verticalFields = openingDialogVerticalFields(d.type, supportsSpanHeight);
     if (verticalFields.some(field => openingHeightDraftInvalid(d, field, this.host._imperial))) return;
-    if ((d.featuresTouched || d.openingFeatures) && this.host._haOpeningFeaturesApi !== 1) {
+    const previous = (sp.openings || []).find((item: OpeningCfg) => item.id === d.id);
+    if ((d.featuresTouched || d.openingFeatures || previous?.opening_features)
+        && !canEditOpeningFeatures(d.openingFeatures?.version ?? previous?.opening_features?.version ?? 1,
+          this.host._haOpeningFeaturesApi)) {
       this.host._showToast(this.host._t('opening.features.unavailable'), 'opening.features.unavailable');
       return;
     }
     const before = this._geometrySnapshot();
     const H = this.host._spaceH;
-    const previous = (sp.openings || []).find((item: OpeningCfg) => item.id === d.id);
     const o: OpeningCfg = {
       ...(previous || {}),
       id: d.id || 'o' + Date.now().toString(36),
@@ -6903,7 +6911,8 @@ public _closeOpeningDialog(): void {
 
 private async _changeOpeningType(type: OpeningCfg['type']): Promise<void> {
     const d = this.host._openingDialog;
-    if (!d || type === d.type) return;
+    if (!d || type === d.type || (d.openingFeatures
+        && !canEditOpeningFeatures(d.openingFeatures.version, this.host._haOpeningFeaturesApi))) return;
     const compatibleMotion = ['door', 'gate'].includes(d.type) && ['door', 'gate'].includes(type);
     if (d.openingFeatures && !compatibleMotion) {
       const accepted = await this.host._confirmDanger({ key: 'opening-type-change', kind: 'warning',
@@ -6928,6 +6937,8 @@ public _deleteOpening(): void {
     const d = this.host._openingDialog;
     const sp = this.host._curSpaceCfg;
     if (!d?.id || !sp?.openings) return;
+    const stored = sp.openings.find((opening: OpeningCfg) => opening.id === d.id)?.opening_features;
+    if (stored && !canEditOpeningFeatures(stored.version, this.host._haOpeningFeaturesApi)) return;
     const before = this._geometrySnapshot();
     sp.openings = sp.openings.filter((x: OpeningCfg) => x.id !== d.id);
     this._commitPhysicalGeometry(this.host._t('history.delete_opening'), before, [], true,
@@ -6939,6 +6950,8 @@ public _deleteOpening(): void {
 public _rebindPartitionOpening = (): void => {
     const d = this.host._openingDialog;
     if (!d?.id) return;
+    const stored = this.host._curSpaceCfg?.openings?.find((opening: OpeningCfg) => opening.id === d.id)?.opening_features;
+    if (stored && !canEditOpeningFeatures(stored.version, this.host._haOpeningFeaturesApi)) return;
     const openingId = d.id;
     this._activateMarkupTool('opening');
     if (this.host._tool !== 'opening') return;
@@ -8986,6 +8999,25 @@ public async _saveSpaceDialog(): Promise<void> {
       showToast(this.host._t('toast.plan_required'), 'toast.plan_required');
       return;
     }
+    const cellCm = Number.isFinite(d.cellCm) && d.cellCm > 0
+      ? Math.max(CELL_CM_MIN, Math.min(CELL_CM_MAX, d.cellCm)) : 5;
+    const spaceToEdit = () => this.host._serverCfg?.spaces.find(space => space.id === d.spaceId);
+    const allowScale = (space: ReturnType<typeof spaceToEdit>): boolean => {
+      if (!space || (space.cell_cm ?? 5) === cellCm) return true;
+      const windows = (space.openings as OpeningCfg[] | undefined || []).filter(opening => opening.type === 'window');
+      const invalid = windows.findIndex(opening => !validOpeningSectionWidth(opening, cellCm));
+      if (invalid >= 0) {
+        showToast(this.host._t('opening.features.scale_invalid', { number: invalid + 1 }), 'opening.features.scale_invalid');
+        return false;
+      }
+      if (windows.some(opening => opening.opening_features?.version === 2)
+        && !canEditOpeningFeatures(2, this.host._haOpeningFeaturesApi)) {
+        showToast(this.host._t('opening.features.unavailable'), 'opening.features.unavailable');
+        return false;
+      }
+      return true;
+    };
+    if (d.mode !== 'create' && !allowScale(spaceToEdit())) return;
     const wasFirst = d.mode === 'create' && (this.host._serverCfg?.spaces.length || 0) === 0;
     this.host._spaceDialog = { ...d, busy: true };
     try {
@@ -9020,6 +9052,7 @@ public async _saveSpaceDialog(): Promise<void> {
 
       // Upload/aspect work may outlive a route, account or replaced form.
       if (!contextCurrent() || !ownsDialog()) return;
+      if (d.mode !== 'create' && !allowScale(spaceToEdit())) return;
       // from here on: no awaits until the save, so `sp` cannot be orphaned
       const cfg = this.host._serverCfg!;
       let sp: any;
@@ -9056,8 +9089,7 @@ public async _saveSpaceDialog(): Promise<void> {
       sp.settings = spaceDialogSettings(d, sp.settings, cfg.settings);
       // This is a geometry policy of the space, not a visual room setting.
       sp.zero_wall_style = d.zeroWallStyle;
-      sp.cell_cm = Number.isFinite(d.cellCm) && d.cellCm > 0
-        ? Math.max(CELL_CM_MIN, Math.min(CELL_CM_MAX, d.cellCm)) : 5;
+      sp.cell_cm = cellCm;
       // Nothing to clean up from here: the backend collects the superseded
       // file inside the same locked transaction that accepted this config
       // (review R3-1). A cleanup driven from the client could not be ordered
@@ -11142,6 +11174,9 @@ public _renderOpeningDialog(): TemplateResult {
     const previous = d.id
       ? this.host._curSpaceCfg?.openings?.find((item: OpeningCfg) => item.id === d.id)
       : null;
+    const writer = this.host._haOpeningFeaturesApi;
+    const featuresWritable = canEditOpeningFeatures(d.openingFeatures?.version ?? previous?.opening_features?.version ?? 1, writer);
+    const stale = !!(d.openingFeatures || previous?.opening_features || d.featuresTouched) && !featuresWritable;
     const dialogOpening: OpeningCfg = {
       id: d.id || 'preview', type: d.type,
       x: d.x / NORM_W, y: d.y / this.host._spaceH,
@@ -11194,6 +11229,7 @@ public _renderOpeningDialog(): TemplateResult {
       const features = draftWindowFeatures(d);
       const index = features.leaves.findIndex(leaf => leaf.id === leafEdit.id);
       if (index >= 0) features.leaves[index] = leafEdit.value;
+      if (usesWindowSections(leafEdit.value)) features.version = 2;
       const candidate = openingDraftObject({ ...d, openingFeatures: features });
       const rendered = this.host._openingsR.find(opening => opening.id === d.id);
       const face = rendered ? this.host._openingFace(rendered,
@@ -11228,10 +11264,13 @@ public _renderOpeningDialog(): TemplateResult {
       read: eid => this.host._openingEntityAvailable(eid) ? this.host.planHost.environment.states[eid] : null,
       sourceName: eid => String(this.host.planHost.environment.states[eid]?.attributes?.friendly_name || eid),
       contacts, shadeContacts, directionOptions, preview,
+      sillCm:d.sill_height_cm ?? openingHeightDefault('window','sill_height_cm',spaceSettings),
+      heightCm:d.height_cm ?? openingHeightDefault('window','height_cm',spaceSettings),
       bool: (value, change, disabled, field) => this._boolInput(value, change, disabled, field),
-      disabled: this.host._haOpeningFeaturesApi !== 1,
+      writer, disabled: !featuresWritable,
+      locale: langOf(this.host._presentation, this.host._config?.language),
       confirmRemove: async (leaf, index) => {
-        const configured = !!(leaf.contact || leaf.invert || leaf.shade || leaf.manual === 'open' || leaf.hinge === 'top');
+        const configured = !!(leaf.contact || leaf.invert || leaf.shade || leaf.manual === 'open' || leaf.hinge === 'top' || leaf.door || leaf.width_cm !== undefined || leaf.hinge === 'fixed');
         const accepted = !configured || await this.host._confirmDanger({ key: 'opening-leaf-remove', kind: 'destructive',
           title: this.host._t('opening.features.confirm_remove_title'),
           message: this.host._t('opening.features.confirm_remove_body', { number: index + 1 }),
@@ -11285,11 +11324,13 @@ public _renderOpeningDialog(): TemplateResult {
           <label for="optype">${this.host._t('opening.type_label')}</label>
           ${selectControl({ name: 'optype', value: d.type,
             options: (['window', 'door', 'passage', 'gate'] as const).map(type => ({ value: type, label: this.host._t(`opening.${type}` as I18nKey) })),
+            disabled: stale,
             onChange: type => { void this._changeOpeningType(type); },
           })}
 
           <label>${this.host._t('opening.length_label')}</label>
-          <input data-hp="field" data-field="opening-length" class="namein tempin" type="number" min="20" max="600" step="5" .value=${String(d.lengthCm)}
+          <input data-hp="field" data-field="opening-length" class="namein tempin" type="number" min="20" max="600" step="5"
+            ?disabled=${stale} .value=${String(d.lengthTouched ? d.lengthCm : Number(d.lengthCm.toFixed(7)))}
             @input=${(e: Event) => {
               const n = strictNumber((e.target as HTMLInputElement).value);
               if (n != null) this.host._openingDialog = { ...d, lengthCm: n, lengthTouched: true };
@@ -11320,7 +11361,7 @@ public _renderOpeningDialog(): TemplateResult {
                   min:Number(sceneHeightText(bounds[0],imperial)),max:Number(sceneHeightText(bounds[1],imperial)),step:'any',
                   value: input?.text ?? sceneHeightText(d[key], imperial),
                   placeholder: sceneHeightText(spanHeight ? wallHeightCm : openingHeightDefault(d.type, key, spaceSettings), imperial),
-                  disabled: spanHeight && !fixedSpanHeight, invalid, preserveBadInput: input?.badInput,
+                  disabled: stale || spanHeight && !fixedSpanHeight, invalid, preserveBadInput: input?.badInput,
                   onInput:(text, el) => {
                     const parsed = sceneHeightInput(text,imperial,bounds), badInput = el.validity.badInput;
                     this.host._openingDialog = {...d,heightInput:{...d.heightInput,[key]:{text,badInput}},
@@ -11330,7 +11371,7 @@ public _renderOpeningDialog(): TemplateResult {
             })}
           ` : nothing}
           ${featureFields}
-          ${this.host._haOpeningFeaturesApi !== 1 ? html`<div class="rhint">${this.host._t('opening.features.unavailable')}</div>` : nothing}
+          ${!featuresWritable && d.openingFeatures?.version !== 2 ? html`<div class="rhint">${this.host._t('opening.features.unavailable')}</div>` : nothing}
           ${!leafEdit && d.type === 'passage' && (d.contact || d.lock)
             ? html`<div class="habindingbanner" role="status" aria-live="polite">
                 <ha-icon icon="mdi:alert-outline"></ha-icon>
@@ -11372,21 +11413,22 @@ public _renderOpeningDialog(): TemplateResult {
         <div class="row dialog-action-footer" slot="footer">
           ${d.id && !leafEdit
             ? html`<div class="dialog-action-group dialog-action-danger">
-                <button data-hp="action" data-action="opening-delete" class="btn danger" @click=${() => this._deleteOpening()}>
+                <button data-hp="action" data-action="opening-delete" class="btn danger" ?disabled=${stale} @click=${() => this._deleteOpening()}>
                   <ha-icon icon="mdi:delete-outline"></ha-icon>${this.host._t('btn.delete')}
                 </button>
               </div>`
             : nothing}
           ${orphan
-            && !leafEdit ? html`<button data-hp="action" data-action="opening-rebind" class="btn ghost" @click=${() => this._rebindPartitionOpening()}>
+            && !leafEdit ? html`<button data-hp="action" data-action="opening-rebind" class="btn ghost" ?disabled=${stale} @click=${() => this._rebindPartitionOpening()}>
                 ${this.host._t('opening.rebind_partition')}
               </button>`
             : nothing}
           <div class="dialog-action-group dialog-action-commit">
             <button class="btn ghost" data-hp="dialog-cancel" @click=${() => this._closeOpeningDialog()}>${this.host._t('btn.cancel')}</button>
             <button class="btn on" data-hp="dialog-confirm"
-              ?disabled=${!!d.openingFeatures && (d.openingFeatures.version !== 1 || this.host._haOpeningFeaturesApi !== 1)
-                || !leafEdit && verticalFields.some(field => openingHeightDraftInvalid(d,field,this.host._imperial))}
+              ?disabled=${stale || openingLeafDraftInvalid(d) || !leafEdit && (openingWidthDraftInvalid(d)
+                || d.lengthTouched && !(d.lengthCm >= 20 && d.lengthCm <= 600)
+                || verticalFields.some(field => openingHeightDraftInvalid(d,field,this.host._imperial)))}
               @click=${() => this._saveOpening()}>
               <ha-icon icon="mdi:check"></ha-icon>${this.host._t(leafEdit ? 'opening.features.done' : 'btn.save')}
             </button>

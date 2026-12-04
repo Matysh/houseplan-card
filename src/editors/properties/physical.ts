@@ -6,6 +6,7 @@ import type { OpeningPlacementCore } from '../../opening-placement';
 import { materializePartitionOpening, resolvePartitionOpeningCompat, resolvePartitionOpeningStrict } from '../../partition-openings';
 import { resolveRoomOpeningHost } from '../../wall-segment-model';
 import { openingAxisRotation } from '../../opening-orientation';
+import { validOpeningSectionWidth } from '../../opening-features';
 import { resolveOpeningWallCandidates, type OpeningWallIndex } from '../../wall-thickness';
 import type { I18nKey } from '../../i18n';
 import type { ResolvedPartitionOpening } from '../../partition-openings';
@@ -190,6 +191,7 @@ export function patchOpeningProperties(
     candidate.x = (core.x + ux * delta) / NORM_W;
     candidate.y = (core.y + uy * delta) / NORM_W;
   }
+  if (!validOpeningSectionWidth(candidate, cellCm)) return null;
   if (candidate.host?.kind === 'partition') {
     const dx = core.target.b[0] - core.target.a[0], dy = core.target.b[1] - core.target.a[1];
     const t = ((candidate.x * NORM_W - core.target.a[0]) * dx + (candidate.y * NORM_W - core.target.a[1]) * dy) / (dx * dx + dy * dy);

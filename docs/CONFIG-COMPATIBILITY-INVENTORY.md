@@ -7,12 +7,16 @@ and real HA websocket tests; [contract](CONFIG-COMPATIBILITY.md#per-space-presen
 
 Historical #1015 provenance: reproduced from source base `e271b91b4c4419a4650531ff929e6442ac18f67c` plus the #1015 candidate. The bounded case-insensitive query is `legacy|deprecated|compat|fallback for old` over `src/**/*.ts` and `custom_components/houseplan/**/*.py`. The historical223 matches are not the current count.
 
-Current snapshot: **890 individually classified matching lines**, sha256:`9b2263f682d3f1cb856776af7119d4f01b222ed7543a352df40dce169b2b4fa0`. Each exact source hit, occurrence, stable content ID and disposition is in [the machine inventory](../scripts/config-compatibility-inventory.json). Line numbers are informational; text/occurrence IDs survive unrelated line insertions. New, missing, changed or duplicate hits fail the test; no filename catchall assigns future matches.
+Current snapshot: **903 individually classified matching lines**, sha256:`337edd9d3948970bec8051e40a26cae4b4f039130257bb8af1924e3a414b0c0b`. Each exact source hit, occurrence, stable content ID and disposition is in [the machine inventory](../scripts/config-compatibility-inventory.json). Line numbers are informational; text/occurrence IDs survive unrelated line insertions. New, missing, changed or duplicate hits fail the test; no filename catchall assigns future matches.
 
 #1024 adds the optional opening-features v1 reader/materialization branch. The
 three current door/gate type-switch records are current-feature exclusions,
 not new legacy migration permissions. The first stable publication was v1.85.2.
 No implicit-reader removal is assigned.
+
+#1669 extends the same opening-features branch with v2 window sections. The v1
+writer and implicit readers remain, but only a v2 writer may change or remove
+v2 records. No new archive envelope or automatic on-read rewrite is required.
 
 #1380 classifies three current graph-write/exact-coordinate safety comments as
 `current-feature` and the first-key-wins historical wall-overlay ABI as

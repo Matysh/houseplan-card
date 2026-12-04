@@ -152,6 +152,79 @@ try {
   assert.ok(changed.pool&&!changed.target,'removing the window restores the opaque wall');
   assert.equal(await page.evaluate(()=>window.__windowLightBeforeEdit===window.__card._lightBarrierCache),false);
   evidence.checks.push('geometry-invalidates-barriers');
+
+  // #1669: the same shared-wall opening carries three unequal sections.
+  // Check real SVG and WebGL transport, then hide the windows with a cut
+  // below their sill without losing the door on either wall.
+  await seed();
+  await page.evaluate(async () => {
+    const c = window.__card;
+    c.hass = { ...c.hass, states: { ...c.hass.states, 'sun.sun': {
+      entity_id: 'sun.sun', state: 'above_horizon', attributes: { azimuth: 270, elevation: 25 },
+    } } };
+    await window.__hpTest.setServerConfig(cfg => {
+      cfg.settings = { ...cfg.settings, sun_rays: true, north_deg: 0 };
+      const space = cfg.spaces.find(row => row.id === 'f1');
+      space.wall_columns = [];
+      space.settings = { ...space.settings, sun_rays: true, north_deg: 0, wall_section_height_cm: 140 };
+      for (const opening of space.openings) {
+        delete opening.contact;
+        opening.length = 140 / (240 * space.cell_cm);
+        opening.sill_height_cm = 55;
+        opening.height_cm = 65;
+        opening.opening_features = { version: 2, side: 'negative', leaves: [
+          { id: opening.id + '-door', hinge: 'start', door: true, width_cm: 60,
+            ...(opening.id === 'inner-glass' ? { opaque: true, contact: 'binary_sensor.window' } : {}) },
+          { id: opening.id + '-fixed', hinge: 'fixed', width_cm: 30 },
+          { id: opening.id + '-window', hinge: 'end' },
+        ] };
+      }
+    });
+  });
+  const mixedProbes = { target: [.64, .512], shadow: [.64, .43] };
+  await settle();
+  const mixedFlat = await inspect(mixedProbes);
+  assert.ok(mixedFlat.target && !mixedFlat.shadow, 'opaque door blocks its span in SVG yet the adjacent fixed window passes light');
+  const visibleSashes = await page.evaluate(() => Array.from(window.__card.renderRoot.querySelectorAll(
+    'g[data-hinge][data-opening-leaf^="inner-glass-"]'),
+  ).map(node => [node.dataset.openingLeaf, node.dataset.hinge, Number(node.querySelector('rect')?.getAttribute('width'))]));
+  assert.deepEqual(visibleSashes.map(([id, hinge]) => [id, hinge]),
+    [['inner-glass-door','start'], ['inner-glass-fixed','fixed'], ['inner-glass-window','end']]);
+  assert.ok(visibleSashes[0][2] > visibleSashes[2][2] && visibleSashes[2][2] > visibleSashes[1][2]);
+  await page.screenshot({path:new URL('mixed-sections-flat.png',dir).pathname});
+  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  await page.waitForFunction(() => window.__card.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]')
+    && window.__card._renderIsoScene?.physical.openings.some(row => row.id === 'inner-glass' && row.sections?.length === 3));
+  await settle();
+  const mixedIso = await inspect(mixedProbes);
+  assert.ok(mixedIso.target && !mixedIso.shadow, 'WebGL uses the same opaque and glazed widths');
+  const inspectVolume = () => page.evaluate(() => {
+    const c = window.__card;
+    const sections = c._renderIsoScene.physical.openings.find(row => row.id === 'inner-glass').sections;
+    const surfaces = c._renderIsoScene.physical.openingSurfaces.filter(row => row.id === 'inner-glass');
+    const sun = c._plan3dPresentation.world.lights.filter(light => light.id?.startsWith('sun:outer-glass:'));
+    return { floors: sections.map(s => s.leaves[0]?.bottom ?? null),
+      head: surfaces.filter(surface => surface.kind === 'opening-lintel-underside').length,
+      sills: surfaces.filter(surface => surface.kind === 'window-sill').length,
+      sunHeights: sun.map(light => light.sun.bottom) };
+  });
+  const volume = await inspectVolume();
+  assert.deepEqual(volume.floors, [0, volume.floors[1], volume.floors[1]]);
+  assert.ok(volume.floors[1] > 0);
+  assert.deepEqual([volume.head, volume.sills], [1, 1]);
+  assert.deepEqual(volume.sunHeights, volume.floors);
+  await page.screenshot({path:new URL('mixed-sections-webgl.png',dir).pathname});
+  await page.evaluate(() => window.__hpTest.setServerConfig(cfg => {
+    cfg.spaces.find(row => row.id === 'f1').settings.wall_section_height_cm = 40;
+  }));
+  await page.waitForFunction(() => {
+    const c = window.__card, sections = c._renderIsoScene?.physical.openings.find(row => row.id === 'inner-glass')?.sections;
+    return sections?.[1].hiddenByCut && c._plan3dPresentation.world.lights.filter(light =>
+      light.id?.startsWith('sun:outer-glass:')).length === 1;
+  });
+  assert.deepEqual(await inspectVolume(), { floors:[0,null,null], head:0, sills:0, sunHeights:[0] });
+  await page.screenshot({path:new URL('mixed-sections-webgl-low-cut.png',dir).pathname});
+  evidence.checks.push('1669-mixed-svg-and-webgl', '1669-opaque-shared-wall-mask', '1669-solar-cut-below-sill');
   evidence.completed=true;console.log(JSON.stringify(evidence));
 } finally {
   writeFileSync(new URL('evidence.json',dir),JSON.stringify(evidence,null,2));await finish(browser);

@@ -1346,6 +1346,88 @@
       "opaque": "<function _version>",
       "required": true
     },
+    "config.spaces[].openings[].opening_features<var2>.leaves": {
+      "required": true
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].contact": {
+      "nullable": true,
+      "opaque": "<function _text>",
+      "required": false
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].door": {
+      "opaque": "<function _only_true>",
+      "required": false
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].hinge": {
+      "enum": [
+        "end",
+        "fixed",
+        "start",
+        "top"
+      ],
+      "required": true
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].id": {
+      "maxLength": 120,
+      "opaque": "<function _text>",
+      "required": true
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].invert": {
+      "required": false,
+      "type": "bool"
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].manual": {
+      "enum": [
+        "closed",
+        "open"
+      ],
+      "required": false
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].opaque": {
+      "opaque": "<function _only_true>",
+      "required": false
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].shade": {
+      "required": false
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].shade.contact": {
+      "nullable": true,
+      "opaque": "<function _text>",
+      "required": false
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].shade.enabled": {
+      "required": true,
+      "type": "bool"
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].shade.invert": {
+      "required": false,
+      "type": "bool"
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].shade.manual": {
+      "enum": [
+        "closed",
+        "open"
+      ],
+      "required": false
+    },
+    "config.spaces[].openings[].opening_features<var2>.leaves[].width_cm": {
+      "opaque": "<function _section_width>",
+      "required": false
+    },
+    "config.spaces[].openings[].opening_features<var2>.side": {
+      "enum": [
+        "negative",
+        "positive"
+      ],
+      "required": true
+    },
+    "config.spaces[].openings[].opening_features<var2>.version": {
+      "enum": [
+        2
+      ],
+      "opaque": "<function _version>",
+      "required": true
+    },
     "config.spaces[].openings[].swing_position": {
       "required": false,
       "variants": [

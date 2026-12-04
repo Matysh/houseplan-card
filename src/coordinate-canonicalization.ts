@@ -357,13 +357,17 @@ export function canonicalizeConfigGeometryInPlace<T>(config: T): T {
     }
 
     const openingBasis = records(space.openings).some(opening => opening.opening_features?.version === 1
+      || opening.opening_features?.version === 2
       || opening.type === 'door' && (opening.swing_position === 'negative' || opening.swing_position === 'positive'))
       ? cloneJson(space) : null;
     let openingAngleChanged = false;
     for (const opening of records(space.openings)) {
       const previousAngle = opening.angle;
       if (!exactGraph) latticeFields(opening, ['x', 'y']);
-      scalarFields(opening, ['angle', 'length']);
+      // The persisted normalized length is the physical width of a v2
+      // layout. Rounding it can invalidate an exact all-manual allocation.
+      if (opening.type === 'window' && opening.opening_features?.version === 2) scalarFields(opening, ['angle']);
+      else scalarFields(opening, ['angle', 'length']);
       openingAngleChanged ||= previousAngle !== opening.angle;
       const host = record(opening.host);
       if (host && !exactGraph) scalarFields(host, ['t']);

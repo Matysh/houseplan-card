@@ -68,7 +68,7 @@ export async function commitPlanOptimization(
     ? (await import('./graph-write-change')).legacyGraphWriteChange(accepted, config, host._haGraphChangeApi===2?2:1) : undefined;
   const response = await sendHouseplanWrite<Record<string, unknown>>(writeHost, {
     type: 'houseplan/plan/optimize',
-    ...(host._haOpeningFeaturesApi === 1 ? { opening_features_api: 1 } : {}),
+    ...(host._haOpeningFeaturesApi ? { opening_features_api: host._haOpeningFeaturesApi } : {}),
     ...(host._haSceneHeightsApi === 1
       ? { scene_heights_api: host._haOpeningSpanHeightApi === 1 ? 3 : host._haOpeningHeightDefaultsApi === 1 ? 2 : 1 } : {}),
     ...(host._haFurnitureWorkstationApi ? { furniture_workstation_api: host._haFurnitureWorkstationApi } : {}),

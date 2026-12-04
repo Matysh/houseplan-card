@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildIsoOpeningBasis, isoOpeningMasonry, isoOpeningMasonryBands, projectIsoOpeningStructure, projectIsoOpening } from '../test-build/iso-openings.js';
+import { buildIsoOpeningBasis, isoOpeningMasonry, isoOpeningMasonryBands, isoOpeningSectionApertures,
+  projectIsoOpeningStructure, projectIsoOpening } from '../test-build/iso-openings.js';
+import { openingLightPortalLimits } from '../test-build/plan-3d-light-field.js';
 import { projectPlanPoint, isoDisplayWallHeight } from '../test-build/iso-projection.js';
 import { GRID_PITCH } from '../test-build/canvas-constants.js';
 import { gridVisualUnits } from '../test-build/grid-scale.js';
@@ -12,6 +14,87 @@ import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallInk, plan3dWallSh
 const opening = (patch={}) => ({id:'one',sourceIndex:0,type:'window',x:100,y:80,angle:0,length:120,
   flipH:false,flipV:false,topShift:12,face:{ox:0,oy:5,cm:20,side:1},...patch});
 const camera = yaw => ({rotDeg:yaw,tiltDeg:50,xyScale:1,zScale:1,origin:[0,0],floorScaleY:Math.sin(40*Math.PI/180)});
+
+test('#1669 closed neighbouring fixed sashes and opaque doors do not share coincident frame faces', () => {
+  for (const leaf of [{ hinge: 'fixed' }, { hinge: 'start', door: true, opaque: true }]) {
+    const basis = buildIsoOpeningBasis(opening({ opening_features: { version: 2, side: 'negative',
+      leaves: [{ id: 'one', ...leaf }, { id: 'two', ...leaf }] } }));
+    const [left, right] = projectIsoOpening(basis, 0, camera(0), true);
+    const frame = panel => panel.surfaces.filter(value => !value.kind.includes('handle') && !value.kind.includes('hinge')).map(
+      surface => surface.points.map(({ point, z }) => [...point, z].map(value => value.toFixed(7)).join(',')).sort().join('|'),
+    );
+    const first = new Set(frame(left));
+    assert.ok(first.size > 0);
+    assert.ok(frame(right).every(face => !first.has(face)));
+    assert.ok(right.surfaces.every(surface => surface.kind !== 'gate-rail'));
+  }
+});
+
+test('#1669 one door owns the floor cut, adjacent windows share one sill, and all sections share a single lintel', () => {
+  const leaves = [{ id: 'door', hinge: 'start', door: true, width_cm: 60 },
+    { id: 'fixed', hinge: 'fixed' }, { id: 'window', hinge: 'end' }];
+  for (const cellCm of [1, 2.54, 5]) {
+    const unit = GRID_PITCH / cellCm;
+    const input = opening({ x: 70 * unit, y: 0, topShift: 20 * unit, length: 140 * unit,
+      sill_height_cm: 50, height_cm: 40, face: { ox: 0, oy: 5 * unit, cm: 10, side: 1 },
+      opening_features: { version: 2, side: 'negative', leaves } });
+    const basis = buildIsoOpeningBasis(input, 140 * unit);
+    const almost = (seen, expected) => assert.ok(Math.abs(seen - expected) < 1e-8, `${seen} != ${expected}`);
+    const apertures = isoOpeningSectionApertures(basis);
+    assert.equal(apertures.length, 3);
+    for (const [i, section] of basis.sections.entries()) {
+      const { start, end, bottom, top } = apertures[i];
+      almost(section.axis.start[0] / unit, start * 140);
+      almost(section.axis.end[0] / unit, end * 140);
+      almost((end - start) * 140, [60, 40, 40][i]);
+      almost(top / unit, 90);
+      almost(bottom / unit, i ? 50 : 0);
+    }
+    const [apron, head] = isoOpeningMasonryBands(basis);
+    assert.equal(isoOpeningMasonryBands(basis).length, 2);
+    almost(apron.ring[0][0] / unit, 60);
+    almost(apron.ring[1][0] / unit, 140);
+    assert.deepEqual(apron.exposedJambs, [true, false]);
+    almost(head.ring[0][0] / unit, 0);
+    almost(head.ring[1][0] / unit, 140);
+    for (const yaw of [0, 35, 125, 215, 305]) {
+      const surfaces = projectIsoOpeningStructure(basis, camera(yaw), true);
+      assert.equal(surfaces.filter(value => value.kind === 'window-sill').length, 1);
+      assert.equal(surfaces.filter(value => value.kind === 'opening-lintel-underside').length, 1);
+      assert.equal(surfaces.filter(value => value.kind === 'jamb-reveal').length, 2);
+      const returns = surfaces.filter(surface => surface.kind === 'window-apron-side' &&
+        surface.masonrySide !== 'join' && surface.points.every(({ point }) => Math.abs(point[0] - 60 * unit) < 1e-8));
+      assert.equal(returns.length, 1, 'one fallback face closes the apron at the adjoining door');
+      assert.ok(surfaces.every(surface => surface.kind !== 'window-apron-side'
+        || surface.points.some(({ point }) => Math.abs(point[0] - 100 * unit) >= 1e-8)),
+      'adjacent window sills never emit a dividing wall');
+      const live = projectIsoOpening(basis, [1, 1, 0], camera(yaw), true);
+      const [door, fixed] = live;
+      assert.ok(door.surfaces.some(s => s.kind === 'window-glass'));
+      assert.ok(fixed.surfaces.every(s => s.kind !== 'window-handle'));
+      assert.deepEqual(fixed, projectIsoOpening(basis, 0, camera(yaw), true)[1]);
+    }
+    const bounds = openingLightPortalLimits([basis]).map(portal => portal.data.slice(6));
+    for (const [index, [hi, lo]] of bounds.entries()) {
+      almost(hi / unit, 90);
+      almost(lo / unit, index ? 50 : 0);
+    }
+    const cut = buildIsoOpeningBasis(input, 30 * unit);
+    const [clearDoor] = isoOpeningSectionApertures(cut);
+    assert.equal(isoOpeningSectionApertures(cut).length, 1);
+    almost(clearDoor.top / unit, 30);
+    assert.equal(clearDoor.bottom, 0);
+    assert.deepEqual(projectIsoOpening(cut, 0, camera(0), true).map(panel => panel.leaf), [0]);
+    const lowWall = isoOpeningMasonryBands(cut);
+    assert.equal(lowWall.length, 1);
+    almost(lowWall[0].top / unit, 30);
+    almost(lowWall[0].ring[0][0] / unit, 60);
+    const single = buildIsoOpeningBasis({ ...input, length: 60 * unit,
+      opening_features: { ...input.opening_features, leaves: [leaves[0]] } }, 30 * unit);
+    assert.deepEqual(single.sections[0].interval, [0, 1]);
+    assert.deepEqual(isoOpeningMasonryBands(single), []);
+  }
+});
 
 test('windows at the wall cut have no rounding-induced lintel, while lower windows retain one', () => {
   for (const cellCm of [5, 10, 2.54, 1, 1000]) {

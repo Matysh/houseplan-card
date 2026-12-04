@@ -1,11 +1,18 @@
-/** Persisted opening v1, shared by symbols, optics, dialogs and copy. No DOM or HA writes. */
+/** Persisted opening features, shared by symbols, optics, dialogs and copy. No DOM or HA writes. */
 import type {
   MotionOpeningFeatures, OpeningCfg, OpeningLeaf, OpeningManualPosition,
   OpeningShade, WindowOpeningFeatures,
 } from './types';
-import { openingAmount, pointInPolygon, roomPoly } from './logic';
+import { isSectionWidth, openingLengthCm, windowLeafLayout } from './window-leaf-layout';
+import { openingAmount, pointInPolygon, quantizeOpeningLightAmount, roomPoly } from './logic';
 
 export const OPENING_FEATURES_API = 1;
+export const WINDOW_SECTIONS_API = 2;
+export const canEditOpeningFeatures = (version: unknown, writer: number | null | undefined): boolean =>
+  version === 1 ? writer === OPENING_FEATURES_API || writer === WINDOW_SECTIONS_API
+    : version === 2 && writer === WINDOW_SECTIONS_API;
+export const usesWindowSections = (leaf: OpeningLeaf): boolean =>
+  leaf.hinge === 'fixed' || !!leaf.door || leaf.width_cm !== undefined;
 export const openingSlideDirection = (features?: MotionOpeningFeatures | null): NonNullable<MotionOpeningFeatures['slide_direction']> =>
   features?.slide_direction === 'start' || features?.slide_direction === 'up' ? features.slide_direction : 'end';
 export interface OpeningEntityState { state: string; attributes?: { current_position?: unknown } }
@@ -19,6 +26,9 @@ export type OpeningInterval = readonly [number, number];
 export interface ResolvedOpeningLeaf {
   readonly id: string;
   readonly hinge: OpeningLeaf['hinge'];
+  readonly door?: boolean;
+  readonly opaque?: boolean;
+  readonly width_cm?: number;
   readonly amount: number;
   readonly unknown: boolean;
   readonly sensorDriven: boolean;
@@ -49,7 +59,7 @@ function positionFields(value: Record<string, unknown>): void {
 export function assertOpeningFeatures(opening: Pick<OpeningCfg, 'type'> & { opening_features?: unknown }): void {
   if (!own(opening, 'opening_features')) return;
   const f = opening.opening_features;
-  if (!record(f) || f.version !== 1) fail();
+  if (!record(f) || (f.version !== 1 && f.version !== 2)) return fail();
   if (opening.type === 'window') {
     keys(f, ['version', 'side', 'leaves']);
     if (f.side !== 'negative' && f.side !== 'positive') fail();
@@ -57,11 +67,17 @@ export function assertOpeningFeatures(opening: Pick<OpeningCfg, 'type'> & { open
     if (['contact', 'invert', 'flip_h', 'flip_v'].some(key => own(opening, key))) fail();
     const ids = new Set<string>();
     for (const leaf of f.leaves as unknown[]) {
-      keys(leaf, ['id', 'hinge', 'manual', 'contact', 'invert', 'shade']);
+      keys(leaf, ['id', 'hinge', 'manual', 'contact', 'invert', 'shade',
+        ...(f.version === 2 ? ['door', 'opaque', 'width_cm'] : [])]);
       const id = leaf.id;
       if (typeof id !== 'string' || !id.trim() || id.length > 120 || ids.has(id)) return fail();
       ids.add(id);
-      if (typeof leaf.hinge !== 'string' || !['start', 'end', 'top'].includes(leaf.hinge)) fail();
+      if (leaf.hinge !== 'start' && leaf.hinge !== 'end' && leaf.hinge !== 'top'
+          && !(f.version === 2 && leaf.hinge === 'fixed')) fail();
+      if (own(leaf, 'door') && leaf.door !== true) fail();
+      if (own(leaf, 'opaque') && (leaf.opaque !== true || leaf.door !== true)) fail();
+      if (own(leaf, 'width_cm') && !isSectionWidth(leaf.width_cm)) fail();
+      if (leaf.door && leaf.hinge !== 'start' && leaf.hinge !== 'end') fail();
       positionFields(leaf);
       if (own(leaf, 'shade')) {
         keys(leaf.shade, ['enabled', 'manual', 'contact', 'invert']);
@@ -70,6 +86,7 @@ export function assertOpeningFeatures(opening: Pick<OpeningCfg, 'type'> & { open
       }
     }
   } else if (opening.type === 'door' || opening.type === 'gate') {
+    if (f.version !== 1) fail();
     keys(f, ['version', 'mechanism', 'slide_direction', 'manual']);
     if (own(f, 'mechanism') && (typeof f.mechanism !== 'string' || !['swing', 'slide'].includes(f.mechanism))) fail();
     if (own(f, 'slide_direction')) {
@@ -82,7 +99,11 @@ export function assertOpeningFeatures(opening: Pick<OpeningCfg, 'type'> & { open
 
 export function windowOpeningFeatures(opening: Pick<OpeningCfg, 'type' | 'opening_features'>): WindowOpeningFeatures | null {
   const f = opening.opening_features;
-  return opening.type === 'window' && f?.version === 1 && 'leaves' in f ? f : null;
+  return opening.type === 'window' && (f?.version === 1 || f?.version === 2) && 'leaves' in f ? f : null;
+}
+export function validOpeningSectionWidth(opening: OpeningCfg, cellCm: number): boolean {
+  const features = windowOpeningFeatures(opening);
+  return features?.version !== 2 || windowLeafLayout(features.leaves, openingLengthCm(opening.length, cellCm)).valid;
 }
 export function motionOpeningFeatures(opening: Pick<OpeningCfg, 'type' | 'opening_features'>): MotionOpeningFeatures | null {
   const f = opening.opening_features;
@@ -97,7 +118,7 @@ export function openingOrientationActions(opening?: OpeningCfg, featuresApi: num
     hinges: supported && opening?.type === 'door' && motion?.mechanism !== 'slide',
     side: supported && (opening?.type === 'window'
       || (opening?.type === 'door' || opening?.type === 'gate') && motion?.mechanism !== 'slide'),
-    disabled: !!opening?.opening_features && featuresApi !== 1,
+    disabled: !!opening?.opening_features && !canEditOpeningFeatures(opening.opening_features.version, featuresApi),
   };
 }
 
@@ -183,23 +204,35 @@ export function resolveOpeningVisual(opening: OpeningCfg, read: OpeningStateRead
     { id: 'legacy-end', hinge: 'end', contact: opening.contact, invert: opening.invert },
   ];
   return { ...result, leaves: leaves.map(leaf => {
-    const position = f ? resolveOpeningPosition(leaf, 'closed', read) : null;
-    return { id: leaf.id, hinge: leaf.hinge, amount: position?.amount ?? (f ? 0 : implicitAmount),
-      unknown: !!position && position.amount === null, sensorDriven: !!leaf.contact,
+    const position = leaf.hinge === 'fixed' ? {amount:0,source:'manual' as const} : f ? resolveOpeningPosition(leaf, 'closed', read) : null;
+    return { id: leaf.id, hinge: leaf.hinge, door:leaf.door, opaque:leaf.opaque, width_cm:leaf.width_cm, amount: position?.amount ?? (f ? 0 : implicitAmount),
+      unknown: !!position && position.amount === null, sensorDriven: leaf.hinge !== 'fixed' && !!leaf.contact,
       ...(leaf.shade?.enabled ? { shade: resolveOpeningPosition(leaf.shade, 'open', read) } : {}),
     };
   }) };
 }
 
 /** Merge allowed neighbours BEFORE optical geometry, retaining the full parent aperture. */
-export function openingTransmissionIntervals(opening: OpeningCfg, read: OpeningStateReader): OpeningInterval[] {
+export function openingTransmissionIntervals(opening: OpeningCfg, read: OpeningStateReader, totalCm?: number): OpeningInterval[] {
   const f = windowOpeningFeatures(opening);
   if (!f) return opening.type === 'window' && opening.opening_features !== undefined ? [] : [[0, 1]];
   const intervals: [number, number][] = [];
+  if (totalCm === undefined && f.leaves.some(leaf => leaf.door || leaf.width_cm !== undefined)) return [];
+  const layout = windowLeafLayout(f.leaves, totalCm ?? 100 * f.leaves.length);
+  if (!layout.valid) return [];
   for (let i = 0; i < f.leaves.length; i++) {
-    const shade = f.leaves[i].shade;
+    const leaf = f.leaves[i], shade = leaf.shade;
     if (shade?.enabled && resolveOpeningPosition(shade, 'open', read).amount === 0) continue;
-    const start = i / f.leaves.length, end = (i + 1) / f.leaves.length;
+    let { start, end } = layout.sections[i];
+    if (leaf.door && leaf.opaque) {
+      // Unknown position is fail-dark. Match existing interior doors for
+      // partial opening, but clip only this section, not the parent aperture.
+      const amount = quantizeOpeningLightAmount(resolveOpeningPosition(leaf, 'closed', read).amount ?? 0);
+      if (amount === 0) continue;
+      const inset = (end - start) * (1 - amount) / 2;
+      start += inset;
+      end -= inset;
+    }
     const last = intervals[intervals.length - 1];
     if (last && last[1] === start) last[1] = end;
     else intervals.push([start, end]);
@@ -218,7 +251,7 @@ export function reparameterizeOpeningFeatures(opening: OpeningCfg, intendedAngle
   const window = windowOpeningFeatures(result);
   if (window) {
     window.leaves.reverse();
-    for (const leaf of window.leaves) if (leaf.hinge !== 'top') leaf.hinge = leaf.hinge === 'start' ? 'end' : 'start';
+    for (const leaf of window.leaves) if (leaf.hinge === 'start' || leaf.hinge === 'end') leaf.hinge = leaf.hinge === 'start' ? 'end' : 'start';
     window.side = window.side === 'negative' ? 'positive' : 'negative';
   }
   const motion = motionOpeningFeatures(result);

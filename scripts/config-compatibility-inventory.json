@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "d735e6c946a61d58678f85a7022820ca86a7caf0686ff0d971c1f8831361a7e1",
+  "matchesSha256": "337edd9d3948970bec8051e40a26cae4b4f039130257bb8af1924e3a414b0c0b",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -517,6 +517,26 @@
       "kind": "branch",
       "owner": "opening-features",
       "reason": "#1024 explicitly materializes the old parent binding into two outer-hinged v1 leaves and rejects mixed representations; unchanged reads retain the implicit form."
+    },
+    {
+      "id": "0fbc521a3f9432ad6b623d7e",
+      "path": "custom_components/houseplan/core/opening_features.py",
+      "line": 133,
+      "text": "return True  # Legacy fully automatic windows never acquired a new minimum.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "opening-features",
+      "reason": "#1669 only applies the 20/60 cm minima to manual widths or a door; old small fully automatic windows remain readable."
+    },
+    {
+      "id": "031898951ed3124109746332",
+      "path": "custom_components/houseplan/core/opening_features.py",
+      "line": 158,
+      "text": "\"\"\"Validate after shape checks, including when legacy import repair would move the host.\"\"\"",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "opening-features",
+      "reason": "#1669 validates the archived v2 physical width before host repair can discard or move an opening."
     },
     {
       "id": "62d7a11546e2eb651ee81849",
@@ -4027,6 +4047,16 @@
       "kind": "exclusion",
       "owner": "session-state",
       "reason": "Browser localStorage, gesture/tool/UI state, session token or dialog state, outside server config/layout."
+    },
+    {
+      "id": "5b59c13a435bf25c84d8b966",
+      "path": "src/editors/opening-features-fields.ts",
+      "line": 299,
+      "text": "// Measure the manual mode even for a currently Auto-only legacy window.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "opening-features",
+      "reason": "#1669 previews the manual-mode limits before applying any new minimum to a saved equal-width window."
     },
     {
       "id": "467d2a4b11df95e10b648d8b",

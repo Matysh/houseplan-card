@@ -1,4 +1,5 @@
 import { svg, type TemplateResult } from 'lit';
+import { windowLeafLayout } from '../window-leaf-layout';
 import { mdiWeatherSunny, mdiWeatherSunnyOff } from '@mdi/js';
 import type { OpeningCfg } from '../types';
 import { resolveOpeningVisual, type ResolvedOpeningVisual } from '../opening-features';
@@ -68,41 +69,49 @@ function openingHandle(spec: OpeningVisibleSpec, x: number, y = 0, localSide = 1
 
 /** UI-059 plan symbol. All parts consume the same resolved source; no stored live state. */
 function renderWindowLeaves(spec: OpeningVisibleSpec): TemplateResult {
-  const leaves = spec.visual!.leaves!, count = leaves.length, width = spec.length / count;
+  const leaves = spec.visual!.leaves!;
+  const custom = leaves.some(leaf => leaf.hinge === 'fixed' || leaf.door || leaf.width_cm !== undefined);
+  const layout = windowLeafLayout(leaves, spec.length / spec.gridPitch * spec.cellCm).sections
+    .map(({ start, end }, i) => {
+      const equal = spec.length / leaves.length;
+      return custom ? { left: start * spec.length, center: (start + end) / 2 * spec.length,
+        width: (end - start) * spec.length } : { left: i * equal, center: (i + .5) * equal, width: equal };
+    });
   const { half, jambHalf } = openingVisibleMetrics(spec), scale = gridVisualScale(spec.cellCm);
   const side = spec.visual!.side === 'negative' ? 1 : -1;
-  const lift = 20 / spec.cellCm * spec.gridPitch, arcLen = Math.PI / 2 * width;
-  const shrink = Math.min(3 / spec.cellCm * spec.gridPitch, Math.max(0, (width - 4 * scale) / 2));
-  const capInset = Math.min(1.35 * scale, (width - 2 * shrink) * .2), openX = shrink + capInset;
-  // Accepted final top sketch: 3cm per side, diagonals ten degrees closer to perpendicular.
-  const run = lift * Math.tan(Math.max(Math.PI / 360, Math.atan(width * .10 / lift) - 10 * Math.PI / 180));
-  const inset = Math.min(width / 2, openX + run);
-  const plane = `M ${inset} 0 L ${openX} ${-lift} L ${width - openX} ${-lift} L ${width - inset} 0 Z`;
   const pieces = leaves.map((leaf, i) => {
+    const { left, center, width } = layout[i];
+    const lift = 20 / spec.cellCm * spec.gridPitch, arcLen = Math.PI / 2 * width;
+    const shrink = Math.min(3 / spec.cellCm * spec.gridPitch, Math.max(0, (width - 4 * scale) / 2));
+    const capInset = Math.min(1.35 * scale, (width - 2 * shrink) * .2), openX = shrink + capInset;
+    // Accepted final top sketch: 3cm per side, diagonals ten degrees closer to perpendicular.
+    const run = lift * Math.tan(Math.max(Math.PI / 360, Math.atan(width * .10 / lift) - 10 * Math.PI / 180));
+    const inset = Math.min(width / 2, openX + run);
+    const plane = `M ${inset} 0 L ${openX} ${-lift} L ${width - openX} ${-lift} L ${width - inset} 0 Z`;
     const right = leaf.hinge === 'end', direction = right ? -1 : 1;
-    const origin = -half + i * width + (right ? width : 0);
+    const origin = -half + left + (right ? width : 0);
     const transform = `translate(${origin} 0) scale(${direction} ${side})`;
     const amount = Math.max(0, Math.min(1, leaf.amount)), top = leaf.hinge === 'top';
     const color = openingGuideColor(spec.base, leaf.sensorDriven);
-    const indicatorX = -half + (i + .5) * width, indicatorY = side * (jambHalf + 12 * scale);
+    const indicatorX = -half + center, indicatorY = side * (jambHalf + 12 * scale);
     return {
       plane: top ? svg`<g transform=${transform}><g class="op-leaf" style="transform:scaleY(${amount})">
         <path class="op-top-plane" d=${plane} fill="#42bfff" fill-opacity=".20" stroke="none"></path>
       </g></g>` : svg``,
-      guides: svg`<g transform=${transform}>${top ? svg`<g class="op-leaf" style="transform:scaleY(${amount})">
+      guides: svg`<g transform=${transform}>${leaf.hinge === 'fixed' ? svg`` : top ? svg`<g class="op-leaf" style="transform:scaleY(${amount})">
         <path class="op-arc op-top-connector" d="M ${inset} 0 L ${openX} ${-lift}" fill="none" stroke=${color} stroke-width=${1.5 * scale}></path>
         <path class="op-arc op-top-connector" d="M ${width - inset} 0 L ${width - openX} ${-lift}" fill="none" stroke=${color} stroke-width=${1.5 * scale}></path>
       </g>` : svg`<path class="op-arc" d="M ${width} 0 A ${width} ${width} 0 0 0 0 ${-width}" fill="none" stroke=${color}
         stroke-dasharray=${arcLen} stroke-dashoffset=${arcLen * (1 - amount)}></path>`}</g>
-        ${i > 0 && spec.face.cm > 0 ? svg`<line class="op-glass" x1=${-half + i * width} y1=${-jambHalf}
-          x2=${-half + i * width} y2=${jambHalf} stroke=${spec.base} stroke-width=${1.5 * scale}></line>` : svg``}`,
+        ${i > 0 && spec.face.cm > 0 ? svg`<line class="op-glass" x1=${-half + left} y1=${-jambHalf}
+          x2=${-half + left} y2=${jambHalf} stroke=${spec.base} stroke-width=${1.5 * scale}></line>` : svg``}`,
       baseline: top ? svg`<g transform=${transform}><line class="op-arc op-top-closed-position" x1="0" y1="0"
         x2=${width} y2="0" stroke=${spec.base} stroke-width=${1.5 * scale}></line></g>` : svg``,
       leaf: svg`<g data-opening-leaf=${leaf.id} data-hinge=${leaf.hinge} transform=${transform}>
         <g class="op-leaf" style=${top ? `transform:translateY(${-lift * amount}px)` : `transform:rotate(${-90 * amount}deg)`}>
           <rect rx=${.6 * scale} x=${top ? shrink * amount : 0} y=${-1.5 * scale}
             width=${width - (top ? 2 * shrink * amount : 0)} height=${3 * scale} fill=${spec.base}></rect>
-          ${openingHandle(spec, top ? width / 2 : width - Math.min(width * .15, 6 * scale) * 1.5, 0, side)}
+          ${leaf.hinge === 'fixed' ? svg`` : openingHandle(leaf.door ? {...spec,type:'door'} : spec, top ? width / 2 : width - Math.min(width * .15, 6 * scale) * 1.5, 0, side)}
         </g></g>`,
       indicator: svg`${leaf.shade ? svg`<g class="op-shade-indicator" data-opening-leaf=${leaf.id}
           transform="translate(${indicatorX} ${indicatorY}) scale(${.55 * scale})" fill=${spec.base} pointer-events="none">
@@ -110,20 +119,27 @@ function renderWindowLeaves(spec: OpeningVisibleSpec): TemplateResult {
             ? svg`<text text-anchor="middle" dominant-baseline="central" font-size="19">?</text>`
             : svg`<path data-icon=${leaf.shade.amount === 0 ? 'mdi:weather-sunny-off' : 'mdi:weather-sunny'}
                 d=${leaf.shade.amount === 0 ? mdiWeatherSunnyOff : mdiWeatherSunny} transform="translate(-12 -12)"></path>`}
-        </g>` : svg``}${leaf.unknown ? svg`<text class="op-leaf-unknown" data-opening-leaf=${leaf.id}
+        </g>` : svg``}${leaf.hinge !== 'fixed' && leaf.unknown ? svg`<text class="op-leaf-unknown" data-opening-leaf=${leaf.id}
           x=${indicatorX} y=${-indicatorY} text-anchor="middle" dominant-baseline="central"
           font-size=${11 * scale} fill=${spec.base} pointer-events="none">?</text>` : svg``}`,
     };
   });
   return svg`<g stroke-linecap="round" stroke-linejoin="round">
     ${spec.selectedLeaf ? leaves.map((leaf, index) => leaf.id === spec.selectedLeaf
-      ? svg`<rect x=${-half + index * width} y=${-jambHalf - 4 * scale} width=${width}
+      ? svg`<rect x=${-half + layout[index].left} y=${-jambHalf - 4 * scale} width=${layout[index].width}
           height=${2 * jambHalf + 8 * scale} rx=${2 * scale} fill="var(--hp-accent, var(--primary-color))" fill-opacity=".12" pointer-events="none"></rect>` : svg``) : svg``}
     <g class="op-window-glass" stroke="none" pointer-events="none">
-      <rect class="op-window-tint" x=${-half} y=${-jambHalf} width=${spec.length} height=${jambHalf * 2}
-        rx=${.6 * scale} fill="#42bfff" fill-opacity=".20"></rect>
-      <path class="op-window-glint" d="M ${-half + spec.length * .16} ${-jambHalf} L ${-half + spec.length * .32} ${-jambHalf} L ${-half + spec.length * .50} ${jambHalf} L ${-half + spec.length * .34} ${jambHalf} Z" fill="#ffffff" fill-opacity=".26"></path>
-      <path class="op-window-glint" d="M ${-half + spec.length * .57} ${-jambHalf} L ${-half + spec.length * .61} ${-jambHalf} L ${-half + spec.length * .79} ${jambHalf} L ${-half + spec.length * .75} ${jambHalf} Z" fill="#ffffff" fill-opacity=".32"></path>
+      ${custom ? leaves.map((leaf, i) => {
+        if (leaf.door && leaf.opaque) return svg``;
+        const x = -half + layout[i].left, w = layout[i].width;
+        return svg`<rect class="op-window-tint" x=${x} y=${-jambHalf} width=${w} height=${jambHalf * 2}
+          rx=${.6 * scale} fill="#42bfff" fill-opacity=".20"></rect>
+          <path class="op-window-glint" d="M ${x + w * .16} ${-jambHalf} L ${x + w * .32} ${-jambHalf} L ${x + w * .50} ${jambHalf} L ${x + w * .34} ${jambHalf} Z" fill="#fff" fill-opacity=".26"></path>`;
+      }) : svg`
+        <rect class="op-window-tint" x=${-half} y=${-jambHalf} width=${spec.length} height=${jambHalf * 2}
+          rx=${.6 * scale} fill="#42bfff" fill-opacity=".20"></rect>
+        <path class="op-window-glint" d="M ${-half + spec.length * .16} ${-jambHalf} L ${-half + spec.length * .32} ${-jambHalf} L ${-half + spec.length * .50} ${jambHalf} L ${-half + spec.length * .34} ${jambHalf} Z" fill="#ffffff" fill-opacity=".26"></path>
+        <path class="op-window-glint" d="M ${-half + spec.length * .57} ${-jambHalf} L ${-half + spec.length * .61} ${-jambHalf} L ${-half + spec.length * .79} ${jambHalf} L ${-half + spec.length * .75} ${jambHalf} Z" fill="#ffffff" fill-opacity=".32"></path>`}
     </g>
     <line x1=${-half} y1=${-jambHalf} x2=${-half} y2=${jambHalf} stroke=${spec.base} stroke-width=${2.5 * scale}></line>
     <line x1=${half} y1=${-jambHalf} x2=${half} y2=${jambHalf} stroke=${spec.base} stroke-width=${2.5 * scale}></line>
@@ -224,9 +240,10 @@ export function openingVisibleBounds(
     const local = { minX: -half - 8 * scale, maxX: half + 8 * scale,
       minY: -jambHalf - 24 * scale, maxY: jambHalf + 24 * scale };
     if (spec.visual.leaves) {
-      const width = spec.length / spec.visual.leaves.length;
-      const depth = Math.max(...spec.visual.leaves.map(leaf => leaf.hinge === 'top'
-        ? 20 / spec.cellCm * spec.gridPitch : width)) + 8 * scale;
+      const layout = windowLeafLayout(spec.visual.leaves, spec.length / spec.gridPitch * spec.cellCm).sections;
+      const depth = Math.max(...spec.visual.leaves.map((leaf, i) => leaf.hinge === 'fixed' ? 0
+        : leaf.hinge === 'top' ? 20 / spec.cellCm * spec.gridPitch
+          : (layout[i].end - layout[i].start) * spec.length)) + 8 * scale;
       if (spec.visual.side === 'negative') local.minY = Math.min(local.minY, -depth);
       else local.maxY = Math.max(local.maxY, depth);
     } else if (spec.visual.direction !== 'up') {

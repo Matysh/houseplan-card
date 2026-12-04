@@ -27,6 +27,7 @@ import { liveRuntimeCode } from './view-runtime-code';
 import { callout, field, rangeLine, ensureFormKitStyles } from './editors/form-kit';
 import { sendHouseplanWrite } from './large-write-transport';
 import { resolvedOpeningAmount, resolveOpeningVisual, openingWindowHandleSides, openingTransmissionIntervals } from './opening-features';
+import { offsetOpeningProjection } from './opening-optics';
 import type { OpeningDialogDraft } from './opening-dialog-model';
 import { annotateSpaceGraphOpeningRuns } from './graph-opening-run';
 import { ensureCompactDialogStyles } from './compact-dialog-styles';
@@ -3228,7 +3229,7 @@ export class HouseplanCard extends LitElement {
       closedDoorPlacement: projection === 'iso' && this._spaceDisplayForRender().showBorders ? 'iso-volume' : 'flat',
       openingAmount: opening => this._openingAmtForProjection(opening, projection),
       openingIntervals: opening => openingTransmissionIntervals(opening,
-        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null),
+        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / pitch * cell),
       geometryFingerprint: this._liveRt?.geometry(raw),
       }) };
       this._floorLightMemo.set(raw, lightMemo);
@@ -11006,7 +11007,7 @@ export class HouseplanCard extends LitElement {
       const writeHass = this.planHost;
       const response = await sendHouseplanWrite<any>(writeHass, {
         type: 'houseplan/config/set', config: canonicalCandidate, expected_rev: expectedRev,
-        ...(this._haOpeningFeaturesApi === 1 ? { opening_features_api: 1 } : {}),
+        ...(this._haOpeningFeaturesApi ? { opening_features_api: this._haOpeningFeaturesApi } : {}),
         ...(this._haSceneHeightsApi === 1
           ? { scene_heights_api: this._haOpeningSpanHeightApi === 1 ? 3 : this._haOpeningHeightDefaultsApi === 1 ? 2 : 1 } : {}),
         ...(this._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
@@ -12520,9 +12521,14 @@ export class HouseplanCard extends LitElement {
     // continuous. Reuse the actual opening basis, including sill and cut height.
     const section = this._renderProjection === 'iso' ? this._renderIsoScene?.physical : null;
     const sectionOpenings = section && new Map(section.openings.map(o => [o.id, o]));
-    const openings = this._openingsR.filter(o => {
-      const basis = sectionOpenings?.get(o.id);
-      return !basis || (!basis.hiddenByCut && basis.apertureTop >= basis.wallHeight - 1e-6);
+    const openings = this._openingsR.flatMap(opening => {
+      const basis = sectionOpenings?.get(opening.id);
+      if (!basis) return [opening];
+      const reachesCut = ({ hiddenByCut, apertureTop, wallHeight }: typeof basis) =>
+        !hiddenByCut && apertureTop >= wallHeight - 1e-6;
+      if (!basis.sections) return reachesCut(basis) ? [opening] : [];
+      return basis.sections.filter(reachesCut).map(({ interval: [start, end] }) => offsetOpeningProjection(opening,
+        ((start + end) / 2 - .5) * opening.rlen, (end - start) * opening.rlen));
     });
     const openingCuts = this._roomWallOpeningInputs(openings, space).map((o) => {
       const rad = (o.angle * Math.PI) / 180;
@@ -13332,7 +13338,7 @@ export class HouseplanCard extends LitElement {
     // carrier. Only an independent partition window is excluded from exterior
     // sunlight (#132, ADR 282 Stage 1).
     const windows = solarWindowOpenings(this._openingsR, opening => openingTransmissionIntervals(opening,
-      eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null));
+      eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm));
     const key = sunGeometryKey(this._openingWallIndexFor(space, zeroWalls.contour).key,
       physicalBodiesKey(this._floorKey(space.id), this._cellCm, this._gridPitch), windows,
       [sun.azimuth, sun.elevation, north, origin, sunRoomSettingsKey(space.rooms)], zeroWalls);
@@ -13346,6 +13352,8 @@ export class HouseplanCard extends LitElement {
         this._isoSunCache = { key, openings, beams: isoRuntime.computeIsoSunLights({
           rooms, windows, azimuth: sun.azimuth, elevation: sun.elevation, northDeg: north!, wallHeight, zeroWalls,
           sillHeightByOpening: Object.fromEntries(openings.map(o => [o.id, o.windowProfile?.glassBottom ?? 0])),
+          aperturesByOpening: Object.fromEntries(openings.filter(o => o.sections)
+            .map(o => [o.id, isoRuntime.isoOpeningSectionApertures(o)])),
           topHeightByOpening: Object.fromEntries(openings.map(o => [o.id, o.hiddenByCut ? 0 : o.apertureTop])),
           wallDepthByOpening: Object.fromEntries(openings.map(o => [o.id, o.face.depth])),
         }) };
@@ -13783,7 +13791,7 @@ export class HouseplanCard extends LitElement {
       gridPitch: this._gridPitch,
       openingAmount: opening => this._openingAmtForProjection(opening, this._renderProjection),
       openingIntervals: opening => openingTransmissionIntervals(opening,
-        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null),
+        eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm),
       geometryFingerprint: this._liveRt?.geometry(raw), // #850: once per record, epoch and scale
     });
     const cacheKey = `${space.id}|${revision.fingerprint}`;

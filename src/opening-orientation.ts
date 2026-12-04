@@ -1,4 +1,4 @@
-/** Physical-operation adapter around the single v1 basis transform. */
+/** Physical-operation adapter around the shared opening basis transform. */
 import type { OpeningCfg, RoomCfg, WallEntry, PartitionCfg } from './types';
 import { roomPoly } from './logic';
 import { openingInnerFaceOffset } from './wall-thickness';
@@ -55,7 +55,7 @@ export function transportOpeningOrientations<T extends Space>(before: Space, aft
     const features = source.opening_features;
     const swingPosition = source.type === 'door' ? source.swing_position : undefined;
     const manualSide = swingPosition === 'negative' || swingPosition === 'positive';
-    const extended = features?.version === 1;
+    const extended = features?.version === 1 || (source.type === 'window' && features?.version === 2);
     if (!extended && !manualSide) continue;
     // Malformed imported extensions belong to schema validation.
     if (extended && source.type === 'window' && (!('leaves' in features)
