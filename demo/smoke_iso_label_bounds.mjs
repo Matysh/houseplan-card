@@ -110,11 +110,15 @@ try {
   const reconnected=await snapshot();
   check('reconnect restores the raised labels',aligned(reconnected));
 
-  // Keep the first settled frame witness for native room fit. The physical
-  // camera no longer runs the old SVG fit transition for spatial commands.
+  // Enter the free camera after reconnecting to exercise native room fit.
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.waitForFunction(()=>!window.__isoPaint._reducedMotion);
   await zoomIsoPaint(page,2.18);
+  const stage = await page.locator('.stage:not([inert])').first().boundingBox();
+  await page.mouse.move(stage.x + stage.width * .2, stage.y + stage.height * .69);
+  await page.mouse.wheel(0, -40);
+  await page.waitForFunction(()=>window.__isoPaint._plan3dHost.freeCamera);
+  await settleIsoPaint(page);
   const originalOwner=(await snapshot()).owner;
   await page.evaluate(()=>{
     const host=window.__isoPaint._plan3dHost,animate=host.animateFreeTo;
@@ -123,7 +127,7 @@ try {
       return animate.call(this,to,()=>{done();window.__isoRoomSettled=true;},animateMotion);
     };
   });
-  await roomFit.focus();await page.keyboard.press('Enter');
+  await roomFit.press('Enter');
   await page.waitForFunction(()=>window.__isoRoomSettled);
   const settled=await snapshot();
   check('animated room fit settles with eight aligned labels and retains their paint owner',aligned(settled)&&settled.owner===originalOwner);
