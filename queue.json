@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 33512,
-  "nextTicket": 861,
+  "revision": 33513,
+  "nextTicket": 862,
   "nextFence": 861,
   "tasks": {
     "934": {
@@ -6751,6 +6751,20 @@
         "sourceSha": "87096919eaa6a85d7548c9a75a3ca49f98734af4"
       }
     },
+    "1669": {
+      "issue": 1669,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1669-window-sections",
+      "materialSha": "837a4463f3824647411420e1efa3ff6f5860579a",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 861,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796378844089,
+      "reviewEntry": 1
+    },
     "1670": {
       "issue": 1670,
       "branch": "codex/1670-mali-shadow",
@@ -7610,7 +7624,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1669
+  ],
   "active": null,
   "events": {
     "github:47304042024:1:label:spec-request": {
@@ -7660,6 +7676,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:a06ba12b-47ce-43cd-9f4a-c5560c498183": {
+      "digest": "9356b4360bad232b820728387f8a904060125c0c9784458181e59f31597d2326",
+      "issue": 1669,
+      "message": {
+        "kind": "queued",
+        "issue": 1669,
+        "at": 1796378844089,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "837a4463f3824647411420e1efa3ff6f5860579a"
       }
     }
   },
