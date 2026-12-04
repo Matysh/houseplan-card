@@ -1,19 +1,17 @@
-<!-- release: v2.1.0-beta.1 -->
+<!-- release: v2.1.0-beta.2 -->
 
-## House Plan 2.1.0-beta.1
+## House Plan 2.1.0-beta.2
 
 ### Что нового
 
-- Свободная камера в 3D позволяет вращать, перемещать и приближать план и плавно возвращаться к готовым ракурсам. [#1650](https://github.com/Matysh/houseplan-card/issues/1650)
-- Для отдельных участков стен и перегородок можно задать свою высоту. Ворота и проходы по умолчанию доходят до верхнего среза стены, поддерживают фиксированную высоту, а откатные ворота могут открываться вверх. [#1659](https://github.com/Matysh/houseplan-card/issues/1659) · [#1661](https://github.com/Matysh/houseplan-card/issues/1661) · [#1662](https://github.com/Matysh/houseplan-card/issues/1662)
-- У прямых лестниц можно включить ступенчатый вырез снизу. Для пропущенных GLB-моделей видна причина, включая отдельный сбой 2D-превью. [#1653](https://github.com/Matysh/houseplan-card/issues/1653) · [#1658](https://github.com/Matysh/houseplan-card/issues/1658)
-- После ошибки запуска 3D план остаётся доступен в 2D и позволяет повторить запуск. Тени и трафаретный буфер WebGL готовятся по мере необходимости. [#1663](https://github.com/Matysh/houseplan-card/issues/1663)
+В одном проёме можно собрать балконную дверь, глухое и открываемое окно. Задайте ширину секций вручную или оставьте «Авто», затем перетащите их в нужном порядке. Датчики и шторы сохраняют привязки. [#1669](https://github.com/Matysh/houseplan-card/issues/1669)
 
-### What’s new
+Исправлена совместимость шейдера теней с некоторыми GPU Mali и убраны лишние полосы в открытых проёмах. Связи Zigbee плавно скрываются во время вращения и возвращаются на новые позиции после остановки. Исправлены зоны нажатия подписей комнат, маршруты пылесосов и положение светодиодных лент в свободной 3D-камере. [#1670](https://github.com/Matysh/houseplan-card/issues/1670) · [#1668](https://github.com/Matysh/houseplan-card/issues/1668) · [#1665](https://github.com/Matysh/houseplan-card/issues/1665) · [#1666](https://github.com/Matysh/houseplan-card/issues/1666)
 
-- Orbit, pan and zoom freely in 3D, then return smoothly to a preset. [#1650](https://github.com/Matysh/houseplan-card/issues/1650)
-- Set a custom height for any wall segment or partition. Gates and open passages reach the wall cut by default and support a fixed height. Sliding gates can also lift vertically. [#1659](https://github.com/Matysh/houseplan-card/issues/1659) · [#1661](https://github.com/Matysh/houseplan-card/issues/1661) · [#1662](https://github.com/Matysh/houseplan-card/issues/1662)
-- Straight stairs can have a stepped open underside. The plan explains why a GLB model was skipped, including failures limited to the 2D preview. [#1653](https://github.com/Matysh/houseplan-card/issues/1653) · [#1658](https://github.com/Matysh/houseplan-card/issues/1658)
-- After a 3D startup failure, the plan stays interactive in 2D and offers a retry. WebGL prepares shadows and stencil only when needed. [#1663](https://github.com/Matysh/houseplan-card/issues/1663)
+### What's new
 
-[Полный список изменений / Full changelog](https://github.com/Matysh/houseplan-card/compare/v2.0.1...v2.1.0-beta.1)
+Build a balcony door, a fixed window and an opening window as a single opening. Set each section's width or leave it on Auto, then drag the sections into order. Sensors and shades keep their assignments. [#1669](https://github.com/Matysh/houseplan-card/issues/1669)
+
+Fixed a shadow shader compatibility issue on some Mali GPUs and removed stray stripes at open passages. Zigbee connections fade during rotation and return in their new positions when the camera settles. Room label hit targets, vacuum trails and LED strips now align with the free 3D camera. [#1670](https://github.com/Matysh/houseplan-card/issues/1670) · [#1668](https://github.com/Matysh/houseplan-card/issues/1668) · [#1665](https://github.com/Matysh/houseplan-card/issues/1665) · [#1666](https://github.com/Matysh/houseplan-card/issues/1666)
+
+[Полный список изменений / Full changelog](https://github.com/Matysh/houseplan-card/compare/v2.1.0-beta.1...v2.1.0-beta.2)
