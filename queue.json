@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33544,
+  "revision": 33545,
   "nextTicket": 863,
   "nextFence": 863,
   "tasks": {
@@ -6764,7 +6764,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796381611930,
       "reviewEntry": 2,
-      "patchId": "0df0e449438a8b03db190d8db73cbe68b41e7a3a",
+      "patchId": "88a2a2810cc71c7210b9b636d1cea81223dab393",
       "changedFiles": [
         "custom_components/houseplan/core/coordinate_canonicalization.py",
         "custom_components/houseplan/core/import_export.py",
@@ -7721,10 +7721,11 @@
     "token": "862:finish:e5d02897-7aec-4fed-838e-3023066d2571:finish:1:admit",
     "fence": 862,
     "materialSha": "d48e94892ad8b9aa18b0b29b3934429ff07018ef",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "ac17367b264b1a76d50c467f835462a9eb566cca",
+    "phase": "testing",
     "admittedAt": 1796381616821,
-    "expiresAt": 1796381916821
+    "expiresAt": 1796381923029,
+    "patchId": "88a2a2810cc71c7210b9b636d1cea81223dab393"
   },
   "events": {
     "github:47304042024:1:label:spec-request": {
@@ -7793,6 +7794,10 @@
     },
     "github:47314305180:1:completions:metadata:24fc6048-d058-4cd1-b026-837a7b9a835c:task-notice:1669::": {
       "digest": "747c54442b2fd304d5ff28db1b76d132abe5347d396ab872d6bc73ccf00b0fa8",
+      "issue": 1669
+    },
+    "finish:e5d02897-7aec-4fed-838e-3023066d2571:finish:2:synchronized": {
+      "digest": "129678c7de579e121ad3322f862f99c2f7624aa9faaf272403a4348d1bbb8e37",
       "issue": 1669
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
