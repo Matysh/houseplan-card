@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1925,
+  "revision": 1926,
   "active": "beta21b3",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -467555,7 +467555,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.0-beta.3",
@@ -479863,7 +479863,8 @@
           "en": "## v2.1.0-beta.3 — 2026-12-04\n\n- Smooth the striped edge of sunlight on the floor by a door when the sun is low in 3D (#1672).\n- Reveal the complete 3D plan together when Home Assistant replaces its connection during a tab resume (#1673).\n- In 3D, open passages meet the adjoining wall when the gap rounds to 0.000 m. Lintels and jambs at real piers remain visible (#1668)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.0-beta.3"
     }
   },
   "published": {
@@ -486811,7 +486812,8 @@
     "ship-review:result:127633c4-8820-4695-87de-7c13505dbc03": "0089be73050b4761add5db0f81702b8b0bd22b08212b47c73e9981fb6915fc6b",
     "beta21b3:publish:runner-report": "ffa8f99ca3ecc4f111924ddc96b69ebfa7080335afa366096f7b54d9f2086354",
     "beta21b3:publish:metrics": "e6c3af85f4582ce8b07d1fce0181318123381803d36c435ec6badc9cb8d5a4b2",
-    "beta21b3:publish:prepared:c4f13a02-16eb-4842-b8a8-662e1cb3d45c": "6341a35f9ce7e2473f8ce68c9e3df0c51d5f51beb6fa8b0bf7eb37081bff721e"
+    "beta21b3:publish:prepared:c4f13a02-16eb-4842-b8a8-662e1cb3d45c": "6341a35f9ce7e2473f8ce68c9e3df0c51d5f51beb6fa8b0bf7eb37081bff721e",
+    "beta21b3:publish:started:1925": "24fd5aad93ef4c6df48bc7e59b963ec39da7dc7a451b5a2b210495d959edd746"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
