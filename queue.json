@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33545,
+  "revision": 33546,
   "nextTicket": 863,
   "nextFence": 863,
   "tasks": {
@@ -6761,7 +6761,7 @@
       "ownerDecision": null,
       "ticket": 862,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796381611930,
       "reviewEntry": 2,
       "patchId": "88a2a2810cc71c7210b9b636d1cea81223dab393",
@@ -6830,20 +6830,16 @@
         "tests_backend/test_opening_features.py"
       ],
       "s6": {
-        "id": "20261204T095618205-5c7d11fd",
-        "requestId": "s6:1669:3566c370240de1316f40de7c5d6fe7ae",
-        "runId": 47310690234,
-        "materialSha": "837a4463f3824647411420e1efa3ff6f5860579a",
+        "id": "20261204T104218844-82ef1590",
+        "requestId": "s6:1669:78892560419a1c81bad7c32bd2edb041",
+        "runId": 47317941663,
+        "materialSha": "d48e94892ad8b9aa18b0b29b3934429ff07018ef",
         "status": "passed",
-        "finishedAt": "2026-12-04T10:06:37.910Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47310690234",
+        "finishedAt": "2026-12-04T10:52:33.050Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47317941663",
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1669:1:0df0e449438a8b03db190d8db73cbe68b41e7a3a:ac17367b264b1a76d50c467f835462a9eb566cca",
-        "at": 1796379397849
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -7722,9 +7718,9 @@
     "fence": 862,
     "materialSha": "d48e94892ad8b9aa18b0b29b3934429ff07018ef",
     "expectedBase": "ac17367b264b1a76d50c467f835462a9eb566cca",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796381616821,
-    "expiresAt": 1796381923029,
+    "expiresAt": 1796385229775,
     "patchId": "88a2a2810cc71c7210b9b636d1cea81223dab393"
   },
   "events": {
@@ -7934,6 +7930,35 @@
           "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47310690234",
           "execution": "github"
         }
+      }
+    },
+    "finish:e5d02897-7aec-4fed-838e-3023066d2571:finish:3:s6-complete": {
+      "digest": "e4a902cb30052b5725aadeaa786d787b7ab37ccda04e883ad51dff0d47696acf",
+      "issue": 1669,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1669,
+        "at": 1796381629775,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "d48e94892ad8b9aa18b0b29b3934429ff07018ef",
+        "phase": "review",
+        "evidence": {
+          "id": "20261204T104218844-82ef1590",
+          "requestId": "s6:1669:78892560419a1c81bad7c32bd2edb041",
+          "runId": 47317941663,
+          "materialSha": "d48e94892ad8b9aa18b0b29b3934429ff07018ef",
+          "status": "passed",
+          "finishedAt": "2026-12-04T10:52:33.050Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47317941663",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "Принятый дизайн e701d94188 и рабочий патч — визуальная основа. Патч применим на текущем dev ac17367b2 без конфликтов; это проверка применимости, не интеграция. Визуальные решения не переоткрываем. Основные открытые инженерные стыки: общий расчёт ширин/высот и свет, строгий v2 без потери v1/legacy, прежние полномочия записи и импорт. Прошу проверить, что критерии различают черновик/записанный план, цифровую эмуляцию touch/физическое устройство и доказательство повторного открытия/совместимости. Формат ТЗ проверен локальной командой spec-check; вердикта этот шаг не даёт.\n\n### Исправления по предыдущему ревью\n\n- Шум в поле ширины → отображение общей ширины и ширины единственной автоматической секции округлено до десятых только при показе. Предыдущая точность хранится отдельно; обычная дверь 80 см не показывает хвост нормализации.\n- Ложный дефицит старого окна → при первом явном переходе на v2 восстанавливается точная длина, только если каноническое округление ширины до десятых даёт **ровно** исходное сохранённое normalized length. Несвязанный Save старого окна и фактические некратные размеры не переписываются. Shared-векторы доказывают, что старое 140,0000016 отклоняется строгой схемой, а восстановленное 140 проходит. Chromium проверяет 60+80 см при масштабе 20 см/клетку, сохранение и показ 80 см у обычной двери.\n- Малые расхождения и подсказки → ошибки менее 0,05 см показывают «< 0,1 см», справка больше не говорит о равных створках. В контракте указано возможное безопасное отклонение несвязанного Save из старой вкладки, если её общий нормализатор меняет точную длину v2; решение — перезагрузка вкладки, ослабления guard нет.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
