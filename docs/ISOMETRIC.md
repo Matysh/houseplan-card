@@ -124,7 +124,9 @@ During an HA reconnect (#1642), a temporary withdrawal of the HA snapshot
 keeps a matching complete 3D frame and its DOM. A recovered scene without
 retained pixels stays covered until the pending config/layout read settles
 and there is a complete copy for the current scene. A delayed recovery uses
-the existing Updating plan status.
+the existing Updating plan status. When HA replaces its connection, the new
+authority uses the same reveal barrier. Geometry, room captions and devices
+share the 3D entrance animation (#1673).
 
 After Chromium discards the document, the main 3D panel suppresses neutral
 preview paint once, only when its initial navigation URL proves that it was

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reveal the complete 3D plan together when Home Assistant replaces its connection during a tab resume (#1673).
 ## v2.1.0-beta.2 — 2026-12-04
 
 - Create a balcony block as a single opening: combine fixed windows, opening windows and doors, set individual widths or use Auto, and reorder sections without losing their bindings (#1669).

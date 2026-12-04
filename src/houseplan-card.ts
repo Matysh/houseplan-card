@@ -6753,7 +6753,11 @@ export class HouseplanCard extends LitElement {
           // `_syncNewDevices` and `_syncAreaRelocations` refuse to write
           // before the authoritative snapshot is usable, and it is usable
           // exactly here — the bodies are adopted.
+          const restoring = !this._loadOk && this._continuity.hasCompleteFrame;
           this._loadOk = true;
+          // The replacement authority clears the old scene before this paired
+          // read. Arm 3D recovery here when the new projection is known.
+          if (restoring && this._desiredProjection === 'iso') this._spatial.startConnectionRecovery();
           rebuildDevices();
           // The optional browser presentation cache cannot fail the accepted
           // pair, device seed, or the enrichment that follows this adoption.

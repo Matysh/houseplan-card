@@ -394,6 +394,106 @@ try {
     'a new HA authority must synchronously hide otherwise eligible pixels');
   assert.equal(await page.evaluate(() => window.__tabResume.writes.length), 0);
 
+  phase = 'HA replaces its connection while the 3D tab resumes';
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open();
+  await loadFixture();
+  await mount();
+  await complete();
+
+  await page.evaluate(() => {
+    const audit = window.__tabResume, card = audit.card();
+    const before = card._plan3dHost;
+    const proto = Object.getPrototypeOf(before);
+    const present = proto.present;
+    audit.oldCanvas = before.canvas;
+    audit.newSubmissions = 0;
+    proto.present = function (...args) {
+      if (this === before) return present.apply(this, args);
+      audit.newSubmissions++;
+    };
+    audit.releaseConnectionFrame = () => {
+      proto.present = present;
+      card.requestUpdate();
+    };
+    audit.connectionFrame = () => {
+      const stage = card.renderRoot.querySelector('.stage');
+      const wrap = stage?.querySelector('.zoomwrap');
+      const canvas = wrap?.querySelector('canvas[data-hp-plan-3d]');
+      const visible = node => !!node?.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+      return {
+        covered: !visible(wrap),
+        status: visible(stage?.querySelector('.floor-preparation-status')),
+        ready: !!canvas?.hasAttribute('data-hp-plan-3d-ready') && card._spatial.hasCurrentPaint(),
+        previous: canvas === audit.oldCanvas,
+        markers: Array.from(wrap?.querySelectorAll('.dev') ?? []).some(visible),
+        labels: Array.from(wrap?.querySelectorAll('.roomlabel, .room-label, [data-hp="room-label"]') ?? []).some(visible),
+      };
+    };
+    audit.connectionEntrances = [];
+    card.renderRoot.addEventListener('animationstart', event => {
+      if (event.animationName !== 'hp-floor-switch-in' || !event.target.matches('.stage > .zoomwrap')) return;
+      const frame = audit.connectionFrame();
+      audit.connectionEntrances.push({ ready: frame.ready, status: frame.status,
+        entering: event.target.parentElement.hasAttribute('data-hp-3d-recovery-entering'),
+        markers: event.target.querySelectorAll('.dev[data-hp-3d-native]').length,
+        labels: event.target.querySelectorAll('.roomlabel, .room-label, [data-hp="room-label"]').length });
+    });
+
+    const hass = audit.panel.hass;
+    const visibility = hidden => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: hidden ? 'hidden' : 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    visibility(true);
+    audit.connection.connected = false;
+    audit.connection.dispatchEvent(new Event('disconnected'));
+    audit.panel.hass = undefined;
+    visibility(false);
+    delete document.visibilityState;
+    audit.gate.config = new Promise(resolve => { audit.releaseConfig = resolve; });
+    audit.gate.layout = new Promise(resolve => { audit.releaseLayout = resolve; });
+    audit.replaceConnection = () => {
+      audit.panel.hass = { ...hass, connection: Object.assign(new EventTarget(), {
+        connected: true, subscribeEvents: async () => () => {}, subscribeMessage: async () => () => {},
+      }) };
+      return audit.connectionFrame();
+    };
+  });
+  assert.equal(await page.evaluate(async () => {
+    await window.__tabResume.card().updateComplete;
+    const frame = window.__tabResume.replaceConnection();
+    return frame.previous && !frame.covered;
+  }), false, 'revoking the old HA authority must synchronously hide its 3D pixels');
+
+  await wait(() => window.__tabResume.calls.filter(type => type === 'houseplan/layout/get').length >= 2);
+  await page.evaluate(() => window.__tabResume.releaseConfig());
+  const readPending = await page.evaluate(() => window.__tabResume.connectionFrame());
+  assert.deepEqual([readPending.covered, readPending.markers, readPending.labels], [true, false, false],
+    'only the background and status may be visible while the replacement layout is pending');
+
+  await page.evaluate(() => window.__tabResume.releaseLayout());
+  await wait(() => window.__tabResume.newSubmissions > 0);
+  const gpuPending = await page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return window.__tabResume.connectionFrame();
+  });
+  assert.deepEqual([gpuPending.covered, gpuPending.ready, gpuPending.markers, gpuPending.labels],
+    [true, false, false, false],
+    'keep the whole new scene covered even after both HA reads until its first complete 3D copy');
+  await stage.locator('.floor-preparation-status').waitFor({ state: 'visible' });
+
+  await page.evaluate(() => window.__tabResume.releaseConnectionFrame());
+  await complete();
+  await wait(() => window.__tabResume.connectionEntrances.length > 0);
+  const entrances = await page.evaluate(() => window.__tabResume.connectionEntrances);
+  assert.equal(entrances.length, 1, 'reveal the recovered scene once');
+  const [entrance] = entrances;
+  assert.deepEqual([entrance.ready, entrance.status, entrance.entering], [true, false, true]);
+  assert.ok(entrance.markers > 0 && entrance.labels > 0,
+    'the complete geometry, device markers and room captions share the recovery animation');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
   phase = 'discard branch';
   // The real Chromium discard is a separate headed check. Here inject only
   // the browser's read-only signal, at document creation, to regress all
@@ -565,7 +665,7 @@ try {
   }
 
   assert.equal(await reportPageErrors(), false);
-  console.log('OK: full panel resize, WebGL and Canvas2D recovery, delayed reconnect, floor and authority fences, discard, runtime retry and missing or stalled backdrop');
+  console.log('OK: full panel resize, WebGL and Canvas2D recovery, delayed reconnect, floor and authority fences, replacement connection entrance, discard, runtime retry and missing or stalled backdrop');
 } finally {
   clearTimeout(deadline);
   await browser.close();

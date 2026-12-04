@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1673,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "The stable renderer also invalidates a retained frame when HA replaces its connection without arming the 3D reveal barrier.",
+  "summary": {
+    "ru": "При смене соединения Home Assistant геометрия, подписи и значки появляются в 3D одновременно.",
+    "en": "When Home Assistant replaces its connection, 3D geometry, captions and device icons appear together."
+  }
+}
