@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33843,
+  "revision": 33844,
   "nextTicket": 866,
   "nextFence": 866,
   "tasks": {
@@ -6760,7 +6760,7 @@
       "ownerDecision": null,
       "ticket": 865,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1796394410646,
       "reviewEntry": 1,
       "patchId": "a97e092e7b0fa79054b547ab34af605a2af49d2c",
@@ -6908,7 +6908,8 @@
       },
       "automationError": "automation-error",
       "automationSince": 1796394838484,
-      "automationDetail": "Remote refs changed before merge"
+      "automationDetail": "Remote refs changed before merge",
+      "reason": "status-changed"
     },
     "1673": {
       "issue": 1673,
@@ -7784,19 +7785,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1672,
-    "worker": "finish",
-    "token": "865:finish:304404ab-1bf4-445f-933f-5f95d0eab299:finish:1:admit",
-    "fence": 865,
-    "materialSha": "6374578f33f484884132f280802715f65d78c416",
-    "expectedBase": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796394415357,
-    "expiresAt": 1796398433980,
-    "patchId": "a97e092e7b0fa79054b547ab34af605a2af49d2c",
-    "reviewRequest": "review:1672:1:a97e092e7b0fa79054b547ab34af605a2af49d2c:7c95ee5f00ffe019a4d2937ba1df8b335acf0199"
-  },
+  "active": null,
   "events": {
     "finish:304404ab-1bf4-445f-933f-5f95d0eab299:finish:2:synchronized": {
       "digest": "9750c52afc544fca466902a5c32dc4a9be2df37e8e1038c7eff2f8fe54acc0a2",
@@ -7844,6 +7833,10 @@
     },
     "github:47355166391:1:tick:1:automation-pending": {
       "digest": "9807d2244f8ca01c37392e7dc45de9e865f7b967a264b11728f13ef29231a6a2",
+      "issue": 1672
+    },
+    "finish:304404ab-1bf4-445f-933f-5f95d0eab299:finish:9:return": {
+      "digest": "ba2b77f7ab462c905e022716380bf6d8e4ebc1ca51face17dddcd56a9ab1de88",
       "issue": 1672
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
