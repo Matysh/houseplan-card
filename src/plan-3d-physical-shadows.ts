@@ -9,6 +9,8 @@ const WIDTH = 1024;
 const AXES = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const UPS = [[0,-1,0],[0,-1,0],[0,0,1],[0,0,-1],[0,-1,0],[0,-1,0]];
 const IDENTITY = new Matrix4();
+const SOLAR_FLOOR_FULL_ALIGNMENT_Y = Math.sin(12 * Math.PI / 180);
+const SOLAR_FLOOR_MAX_Y = Math.sin(20 * Math.PI / 180);
 type Shot = { camera: Camera; sun?: boolean };
 
 // Keep the original eight-decimal GLSL samples, then round to the float32
@@ -229,6 +231,22 @@ export class Plan3dPhysicalShadows {
           const camera = new OrthographicCamera(-diagonal,diagonal,diagonal,-diagonal,.01,diagonal*4);
           camera.position.copy(center).addScaledVector(direction, diagonal*2);
           if (Math.abs(direction.y) > .99) camera.up.set(0,0,1);
+          if (source.sun.bottom === 0 && direction.y < SOLAR_FLOOR_MAX_Y && source.points.length >= 2) {
+            // Oblique, low sunlight stretches a diagonal depth-texel
+            // staircase across the floor. Align the map's rows to the
+            // threshold/rail of this floor-level aperture. A camera roll
+            // changes sampling only, not the parallel rays or the casters.
+            const [a,b] = source.points;
+            const axis = new Vector3(b[0]-a[0],0,b[1]-a[1]);
+            const alignedUp = direction.clone().cross(axis);
+            if (alignedUp.lengthSq() > 1e-10) {
+              alignedUp.normalize();
+              if (alignedUp.dot(camera.up) < 0) alignedUp.negate();
+              const tilt = Math.max(0,
+                (direction.y-SOLAR_FLOOR_FULL_ALIGNMENT_Y)/(SOLAR_FLOOR_MAX_Y-SOLAR_FLOOR_FULL_ALIGNMENT_Y));
+              camera.up.lerp(alignedUp, 1-tilt*tilt*(3-2*tilt));
+            }
+          }
           camera.lookAt(center); camera.updateMatrixWorld(true);
           const corners: Vector3[] = [];
           for (const [x,z] of source.points) for (const y of [source.sun.bottom, source.sun.top])
@@ -358,7 +376,40 @@ export const PHYSICAL_SHADOW_GLSL = `
     }
     return result;
   }
-  float hpPhysicalVisibility(int light, vec3 position, vec3 normal, vec3 emitter, float softness, float receiverPixel) {
+  float hpDiskRowCdf(float y) {
+    float t=clamp(.5+.5*y,0.0,1.0);
+    return t*t*(3.0-2.0*t);
+  }
+  float hpSolarFloorShadow(vec4 tile, vec2 uv, vec2 radius, vec2 slope, float depth, float bias) {
+    vec2 pixel=uv/uHpShadowTexel-.5;
+    vec2 reach=radius/uHpShadowTexel;
+    float stride=max(1.0, (reach.y+.5)/15.0);
+    float halfStep=.5*stride/reach.y;
+    float result=0.0, total=0.0;
+    for (int row=0; row<${SHADOW_FILTER_SIZE}; row++) {
+      float y=floor(pixel.y)+float(row-15)*stride;
+      float offset=(y-pixel.y)/reach.y;
+      // Integrate the soft footprint over the depth-texel row, rather
+      // than jumping between individual point samples of the penumbra.
+      float weight=hpDiskRowCdf(offset+halfStep)-hpDiskRowCdf(offset-halfStep);
+      if (weight<=0.0) continue;
+      total+=weight;
+      float halfChord=sqrt(max(0.0,1.0-offset*offset))*reach.x;
+      for (int side=0; side<2; side++) {
+        float x=pixel.x+(float(side)-.5)*halfChord;
+        float start=floor(x), fraction=x-start;
+        for (int col=0; col<2; col++) {
+          vec2 tap=clamp((vec2(start+float(col),floor(y))+.5)*uHpShadowTexel,
+            tile.xy+uHpShadowTexel*.5,tile.xy+tile.zw-uHpShadowTexel*.5);
+          float receiverDepth=depth+dot(slope,(tap-uv)/tile.zw);
+          result+=.5*weight*mix(1.0-fraction,fraction,float(col))*step(receiverDepth-bias,texture2D(uHpShadowAtlas,tap).r);
+        }
+      }
+    }
+    return total>0.0 ? result/total : 1.0;
+  }
+  float hpPhysicalVisibility(int light, vec3 position, vec3 normal, vec3 emitter, float softness, float receiverPixel,
+    float floorSunY) {
     if (!uHpShadowsReady) return 1.0;
     vec4 meta=hpShadowData(light); if (meta.x < 0.0) return 1.0;
     int face=0;
@@ -390,6 +441,9 @@ export const PHYSICAL_SHADOW_GLSL = `
     // stair steps. Physical softness is in centimetres, not editor units.
     float worldRadius=max(meta.y < 1.5 ? softness : uHpShadowSoftness,receiverPixel);
     vec2 radius=max(projectedScale*(worldRadius/clip.w)*tile.zw,vec2(uHpShadowTexel*1.75));
+    // At low elevations sparse disk taps become widely separated along
+    // a floor. This replacement still has at most 128 depth comparisons.
+    if (floorSunY<${SOLAR_FLOOR_MAX_Y}) return hpSolarFloorShadow(tile,uv,radius,slope,q.z,bias);
     float result=0.0;
     for (int sampleIndex=0;sampleIndex<${SHADOW_FILTER_SIZE};sampleIndex++) {
       result+=hpBilinearShadow(tile,uv,uHpShadowFilter[sampleIndex]*radius,slope,q.z,bias);

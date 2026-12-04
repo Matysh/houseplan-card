@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Smooth the striped edge of sunlight on the floor by a door when the sun is low in 3D (#1672).
 - Reveal the complete 3D plan together when Home Assistant replaces its connection during a tab resume (#1673).
 ## v2.1.0-beta.2 — 2026-12-04
 

@@ -248,6 +248,7 @@ const LIGHT_GLSL = `
       vec3 emitter = vec3(next.x, optical.y, next.y);
       vec3 delta;
       float visible = 1.0, fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
+      float solarFloorY = 1.0;
       bool wall = abs(N.y) < .01;
       bool ribbon = sun.w < 0.0;
       if (solar) {
@@ -255,6 +256,7 @@ const LIGHT_GLSL = `
         // has no distance falloff: geometry alone bounds its reach.
         vec4 solarData = hpData(index + 6);
         vec3 direction = normalize(solarData.xyz);
+        if (floorReceiver && solarData.w == 0.0) solarFloorY = direction.y;
         float denominator = -dot(sun.xy,direction.xz);
         if (denominator <= .00001 || count < 2) continue;
         float distanceToPlane = dot(sun.xy, position-next) / denominator;
@@ -329,7 +331,7 @@ const LIGHT_GLSL = `
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
       #ifdef HP_PHYSICAL_SHADOWS
-        visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness,receiverPixel);
+        visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness,receiverPixel,solarFloorY);
       #endif
       float energy = clamp(1.20*pigment.a*visible*fall*incidence,0.0,1.0);
       remaining *= 1.0-pigment.rgb*energy;

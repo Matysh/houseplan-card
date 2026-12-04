@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1672,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "The stable renderer also uses a sparse disk filter for low-angle directional light through glazed floor-level openings.",
+  "summary": {
+    "ru": "Сглажена полосатая граница солнечного пятна на полу у двери в 3D при низком солнце.",
+    "en": "Smooth the striped edge of sunlight on the floor by a door when the sun is low in 3D."
+  }
+}
