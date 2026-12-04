@@ -12,6 +12,25 @@ await prepareDesktopControls(page);
 const evidence={checks:[]};
 try {
   const settle=async()=>{await page.evaluate(()=>window.__hpTest.settled());await page.waitForTimeout(650);};
+  // The fake config/get update is the same one used by the shared facade.
+  // Wait for this smoke's real rendered mode rather than the facade's fixed
+  // five-second deadline for switches on software WebGL in CI.
+  const setVolume = async on => {
+    const revision = await page.evaluate(on => {
+      const cfg = structuredClone(window.__card._serverCfg);
+      cfg.settings = { ...cfg.settings, volumetric_view:on };
+      return window.__pushServerConfig(cfg);
+    }, on);
+    await page.waitForFunction(({revision,on}) => {
+      const c = window.__card, root = c.renderRoot;
+      return c._cfgRev >= revision
+        && !root.querySelector('ha-card[data-hp-floor-cache="pending"], .stage[inert]')
+        && (on ? !!root.querySelector('canvas[data-hp-plan-3d-ready]')
+          : c._renderProjection === 'flat' && !!root.querySelector('svg.plan-svg')
+            && !root.querySelector('canvas[data-hp-plan-3d-ready]'));
+    }, {revision,on}, {timeout:20_000});
+    return revision;
+  };
   const seed=async options=>{
     const fixture=makeInteriorWindowFixture(options);
     await page.evaluate(async fixture=>{
@@ -98,12 +117,12 @@ try {
     for(const room of cfg.spaces[0].rooms)room.settings={...room.settings,sun_transparent:true};
   }));await settle();
   assert.deepEqual((await inspect(probes)).clip,flat.clip,'#1078 sunlight flags cannot change real artificial-light transport');
-  await page.evaluate(async()=>{await window.__hpTest.setVolumetricView(true);});await settle();
+  await setVolume(true);await settle();
   const isoLamp=await inspect(probes);
   assert.ok(isoLamp.pool&&isoLamp.paths>0&&isoLamp.target&&!isoLamp.shadow,
     `2.5D uses the same receiving-room and shadow transport: ${JSON.stringify({...isoLamp,clip:undefined})}`);
   await page.screenshot({path:new URL('lamp-iso.png',dir).pathname});
-  await page.evaluate(async()=>{await window.__hpTest.setVolumetricView(false);});await settle();
+  await setVolume(false);await settle();
   await mountStatic();
   await page.waitForFunction(()=>document.querySelector('houseplan-space-card')?.shadowRoot
     ?.querySelector('[data-glow-source="light.ceiling"] .glow-pool'));
@@ -126,10 +145,10 @@ try {
     for(const room of cfg.spaces[0].rooms)room.settings={...room.settings,sun_transparent:true};
   }));await settle();
   assert.deepEqual((await inspect(ledProbes,{led:true})).clip,led.clip,'#1078 sunlight flags cannot change real LED transport');
-  await page.evaluate(async()=>{await window.__hpTest.setVolumetricView(true);});await settle();
+  await setVolume(true);await settle();
   const isoLed=await inspect(ledProbes,{led:true});
   assert.ok(isoLed.target&&!isoLed.shadow,'2.5D LED shares the same transport');
-  await page.evaluate(async()=>{await window.__hpTest.setVolumetricView(false);});await settle();
+  await setVolume(false);await settle();
   await mountStatic();
   await page.waitForFunction(()=>document.querySelector('houseplan-space-card')?.shadowRoot?.querySelector('.led-field-bands'));
   const statLed=await inspect(ledProbes,{staticCard:true,led:true});
@@ -202,15 +221,7 @@ try {
     [['inner-glass-door','start'], ['inner-glass-fixed','fixed'], ['inner-glass-window','end']]);
   assert.ok(visibleSashes[0][2] > visibleSashes[2][2] && visibleSashes[2][2] > visibleSashes[1][2]);
   await page.screenshot({path:new URL('mixed-sections-flat.png',dir).pathname});
-  // The generic facade has a five-second interaction deadline. The first
-  // mixed, sunlit WebGL frame can take longer on software rendering in CI.
-  // Wait on that actual frame (including config adoption and usable input)
-  // after the same server update instead of timing a generic settle phase.
-  const volumeRev = await page.evaluate(() => {
-    const cfg = structuredClone(window.__card._serverCfg);
-    cfg.settings.volumetric_view = true;
-    return window.__pushServerConfig(cfg);
-  });
+  const volumeRev = await setVolume(true);
   await waitForMixedVolume(volumeRev, false);
   const mixedIso = await inspect(mixedProbes);
   assert.ok(mixedIso.target && !mixedIso.shadow, 'WebGL uses the same opaque and glazed widths');
