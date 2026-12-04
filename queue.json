@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 33811,
-  "nextTicket": 865,
+  "revision": 33812,
+  "nextTicket": 866,
   "nextFence": 865,
   "tasks": {
     "934": {
@@ -6750,6 +6750,20 @@
         "sourceSha": "29d2183418f0b51f62c4931c26394d57e9c63fa1"
       }
     },
+    "1672": {
+      "issue": 1672,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1672-solar-edge",
+      "materialSha": "6374578f33f484884132f280802715f65d78c416",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 865,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796394410646,
+      "reviewEntry": 1
+    },
     "1673": {
       "issue": 1673,
       "branch": "codex/1673-3d-reconnect",
@@ -7609,7 +7623,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1672
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7639,6 +7655,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:304404ab-1bf4-445f-933f-5f95d0eab299": {
+      "digest": "068066d78a8fbe6d69caf9a8c91e3aceed2709df7e3f72c35992203c386c15ef",
+      "issue": 1672,
+      "message": {
+        "kind": "queued",
+        "issue": 1672,
+        "at": 1796394410646,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6374578f33f484884132f280802715f65d78c416"
       }
     }
   },
