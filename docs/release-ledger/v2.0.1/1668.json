@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1668,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "The stable renderer also replaces part of an adjoining wall with a contrasting passage jamb when the two surfaces coincide.",
+  "summary": {
+    "ru": "Убраны ложные полосы на стыках открытых проёмов с соседними стенами в 3D.",
+    "en": "Remove false jamb stripes where open passages meet adjoining walls in 3D."
+  }
+}

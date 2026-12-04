@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix false jamb stripes where an open passage meets an adjoining wall in 3D (#1668).
 - Fade Zigbee connections out while the 3D plan rotates and restore them at the new positions once the camera settles. (#1665)
 - Keep LED strips interactive and their Zigbee routes aligned during free 3D navigation (#1650).
 - Draw visible Zigbee readings above overlapping room captions in 3D (#1132, #1650).
