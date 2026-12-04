@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1894,
+  "revision": 1895,
   "active": "beta21b2",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -454476,7 +454476,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.0-beta.2",
@@ -466792,7 +466792,8 @@
           "en": "## v2.1.0-beta.2 — 2026-12-04\n\n- Create a balcony block as a single opening: combine fixed windows, opening windows and doors, set individual widths or use Auto, and reorder sections without losing their bindings (#1669).\n\n- Avoid a shader construct rejected by some Mali GPUs when lighting first adds shadows in 3D; keep the same shadow appearance and include driver diagnostics on failure. (#1670)\n\n- Fix false jamb stripes where an open passage meets an adjoining wall in 3D (#1668).\n- Fade Zigbee connections out while the 3D plan rotates and restore them at the new positions once the camera settles. (#1665)\n- Keep LED strips interactive and their Zigbee routes aligned during free 3D navigation (#1650).\n- Draw visible Zigbee readings above overlapping room captions in 3D (#1132, #1650).\n- Keep vacuum trails aligned with the floor and the robot while moving the free 3D camera (#1650).\n- Keep room labels easy to tap in 3D and preserve the fixed camera when fitting a room (#1650).\n- Update the 3D browser checks to use the rendered WebGL frame and test the camera after remounting the scene (#1666)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.0-beta.2"
     }
   },
   "published": {
@@ -473710,7 +473711,8 @@
     "ship-review:result:eb8f864a-8159-4b35-adf7-cdb3b32bb81f": "ac2792571212a7787cc1169c1fd58cbb0ef6b53539ddc5572ec3eb964e4622b0",
     "beta21b2:publish:runner-report": "f0bdec29ea72aa6751cd50ad827eb29a9058ab39e51d79f95e44fefe5a970c62",
     "beta21b2:publish:metrics": "c8570b2a34ec659d460a29dce7b209e4504c2a39902f8c544b931f03fa46c45d",
-    "beta21b2:publish:prepared:d5e74ad1-3489-424d-b814-8a97889bae7c": "4b0e83b797437cad5f44cf8d5340920a98191852fe25be67b7dcbcd145a7fd13"
+    "beta21b2:publish:prepared:d5e74ad1-3489-424d-b814-8a97889bae7c": "4b0e83b797437cad5f44cf8d5340920a98191852fe25be67b7dcbcd145a7fd13",
+    "beta21b2:publish:started:1894": "9eefd20d657ed5ff781f26345ab8d4c99ecfc37db694e592963d3380f65b4954"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
