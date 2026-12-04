@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1889,
+  "revision": 1890,
   "active": "beta21b2",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -454302,7 +454302,14 @@
           "status": "pending"
         }
       ],
-      "diagnostics": []
+      "diagnostics": [],
+      "shipReview": {
+        "sha": "95133612144d48e9022e3db122678c731715e2d1",
+        "requestId": "ship-review:bc2ecdb5a2caefaeb8013ebdb1901f51667e03d5fb2ffa0a243d33b9d546499f",
+        "selectionDigest": "3b2e4b4af6a3011bf27cb7c01b600e5beb72be4a00cc9a10adc874af8cc13e70",
+        "status": "pending",
+        "inventoryComplete": true
+      }
     }
   },
   "published": {
@@ -461215,7 +461222,8 @@
     "beta21b2:prepare": "d7776b7faa558e5900dc00b4e1b9133888289af5f28683581311e161b4615a92",
     "ship-review:prepare:d3a7948a-c5a5-4db8-9767-a7e516dcbb8b": "7e12e2abdbcc34b30f1866c416c7507c0b490ac6621bf4613a11f0155db934d4",
     "ship-review:result:314a66c0-b0f0-45b6-9450-e10ad9e934f8": "146308c15772c981fad4cc30e4c9ae46068c51041f61e5950d7688e5a2ba13b7",
-    "beta21b2:build-inputs": "551e5c743cc297b31afec3194c7b8705468778dcccaec5e99bd31e2767aca313"
+    "beta21b2:build-inputs": "551e5c743cc297b31afec3194c7b8705468778dcccaec5e99bd31e2767aca313",
+    "ship-review:prepare:f6b81473-d6c5-4fb9-a0a2-9ad56ac1fafc": "83f9c46563932c133418c98a27c71d9af7297a01d6aa4f0e2b212497beef5422"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -486017,6 +486025,78 @@
         "completedAt": "2026-12-04T11:06:11Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47321594550"
       }
+    },
+    "ship-review:bc2ecdb5a2caefaeb8013ebdb1901f51667e03d5fb2ffa0a243d33b9d546499f": {
+      "packet": {
+        "schema": 1,
+        "candidateId": "beta21b2",
+        "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+        "head": "95133612144d48e9022e3db122678c731715e2d1",
+        "version": "v2.1.0-beta.2",
+        "selectionDigest": "3b2e4b4af6a3011bf27cb7c01b600e5beb72be4a00cc9a10adc874af8cc13e70",
+        "requestId": "ship-review:bc2ecdb5a2caefaeb8013ebdb1901f51667e03d5fb2ffa0a243d33b9d546499f",
+        "tasks": [
+          {
+            "issue": 1655,
+            "title": "Влить исправления stable-проверок 2.0.1-beta.4 и 31 принятый эталон",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1655",
+            "body": "Полный stable-прогон опубликованной `v2.0.1-beta.4` (`d8bc83a861e0a99ec4e72c28efaac53f44771cb4`) выявил 12 отказов браузерных проверок. Причины разобраны и повторы прошли. Проверки синхронизированы с адаптивной шапкой, секцией «Настройки 3D» и готовностью сцены при переходах. Проверку солнечного света на видимых пикселях пола уже актуализировали в #1654. HA E2E прошли 123 из 123.\n\nВладелец 3 декабря принял все 31 показанный кадр. Обновлены PNG и их происхождение. Повторный полный визуальный прогон прошёл 377 из 377. Все 31 принятый кадр переснят побайтно.\n\nПоручение владельца от 3 декабря — влить исправления тестов и обновлённые эталоны в `dev`. Связано с #1649.",
+            "commits": [
+              "281fab657500935911f2b2f32f83d7f686740dae",
+              "567a48f885d36ef02cd7593777344b29b7a057bd",
+              "b5b9ed0eeca9be275dac6101eabe457823d840cc"
+            ],
+            "fingerprint": "cb3ef2988ab449721aff08be2829306ab538a94338d59b4fd5d8aa750cf7c5b2",
+            "track": "ship"
+          },
+          {
+            "issue": 1660,
+            "title": "Убрать двойной блок «Independent wall» в настройках ворот и других проёмов",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1660",
+            "body": "## Как увидеть\n\n1. В редакторе плана нарисовать независимую стену достаточной длины.\n2. Разместить на ней ворота с допустимыми отступами от торцов.\n3. Открыть настройки ворот.\n\nВ начале диалога отдельный блок показывает **Independent wall** дважды. Код общего диалога выводит `opening.host_partition` в заголовке и в тексте блока, когда привязка к стене исправна. Этот путь общий для ворот, дверей, окон и открытых проёмов. [Шаблон диалога](https://github.com/Matysh/houseplan-card/blob/v2.0.1/src/houseplan-editor-runtime.ts#L11241-L11259)\n\n## Ожидание\n\nПри исправной привязке убрать весь информационный блок в начале диалога. Если стена отсутствует или проём стоит слишком близко к её торцу, сохранить соответствующее предупреждение и доступное действие для исправления.\n\n## Проверка\n\nПроверить настройки распашных и откатных ворот на независимой стене, а также двери, окна и открытого проёма с той же привязкой. Отдельно проверить предупреждения для потерянной привязки и недостаточного отступа от торца.",
+            "commits": [
+              "7289e83c8e63b75ac6a56d250c829484115c70bd"
+            ],
+            "fingerprint": "0da31289b90d393470f8d0899d1b009ae12ebf5b70d9779ada031149caa2f8b2",
+            "track": "ship"
+          },
+          {
+            "issue": 1668,
+            "title": "3D: убрать ложные торцы открытого проёма у соседней стены",
+            "url": "https://github.com/Matysh/houseplan-card/issues/1668",
+            "body": "## Проблема\n\nЕсли край открытого проёма без полотна начинается вплотную к плоскости соседней стены, на ровной стене в 3D появляется тёмная вертикальная полоса. Воспроизведено на синтетическом плане в Chromium с WebGL на dev `5f3e28b5c2`, без искусственного и солнечного света. В месте совпадения плоскостей рендерер вырезает участок боковой поверхности соседней стены и заменяет его материалом откоса. Для свободного торца при наличии простенка такое оформление корректно. Связано с обработкой совпадающих поверхностей из #1569.\n\n## Приёмка\n\n- У открытого проёма, начало или конец которого совпадает с плоскостью соседней стены, эта стена сохраняет цельную поверхность без полосы и искусственных рёбер.\n- Если существует простенок и его торец действительно ограничивает проём, он остаётся видимым и окрашенным как откос.\n- Добавить регрессионную проверку обоих случаев.",
+            "commits": [
+              "2906a7575061b54e8186062c4e0bb50c5592e833",
+              "87096919eaa6a85d7548c9a75a3ca49f98734af4"
+            ],
+            "fingerprint": "d495966cbb55113e39317f84a3de72f2e88118bb7f4cfa3bb65f7cac313bff2d",
+            "track": "ship"
+          }
+        ],
+        "pending": [],
+        "reused": [
+          {
+            "issue": 1655,
+            "fingerprint": "cb3ef2988ab449721aff08be2829306ab538a94338d59b4fd5d8aa750cf7c5b2",
+            "requestId": "ship-review:58dad3a1e0baf77903cf50ff027b09714534696b63026c2004ad5c0315fcdb4e",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47202796548"
+          },
+          {
+            "issue": 1660,
+            "fingerprint": "0da31289b90d393470f8d0899d1b009ae12ebf5b70d9779ada031149caa2f8b2",
+            "requestId": "ship-review:58dad3a1e0baf77903cf50ff027b09714534696b63026c2004ad5c0315fcdb4e",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47202796548"
+          },
+          {
+            "issue": 1668,
+            "fingerprint": "d495966cbb55113e39317f84a3de72f2e88118bb7f4cfa3bb65f7cac313bff2d",
+            "requestId": "ship-review:322ce32683929556cca06911079162f73945518f0645917548e5a56dfc6a2b3a",
+            "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47321594550"
+          }
+        ],
+        "unclassified": []
+      },
+      "result": null
     }
   }
 }
