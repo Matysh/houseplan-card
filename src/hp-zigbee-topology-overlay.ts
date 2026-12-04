@@ -191,10 +191,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     this.toggleAttribute('data-tooltip-owner', !!this._hovered);
     if (this._hovered) this.setAttribute('data-tooltip-owner', this._hovered);
     this._scheduleLayout();
-    if (!this._hovered) {
-      if (!this._cameraMoving) this.removeAttribute('data-hp-routes-suspended');
-      this.onLayout?.();
-    }
+    if (!this._hovered) this.onLayout?.();
   }
 
   private _stopLayout(): void {
@@ -238,7 +235,17 @@ export class HpZigbeeTopologyOverlay extends LitElement {
       this._maskNativeCores(width, height);
       this._fitParentCaptions();
       // The first visible frame uses the newly measured routes and masks.
-      this.removeAttribute('data-hp-routes-suspended');
+      // On release the hover owner can return later than the camera event;
+      // give newly mounted route layers an initial zero-opacity style, too.
+      if (this.hasAttribute('data-hp-routes-suspended')) {
+        for (const layer of this.renderRoot.querySelectorAll('svg[data-hp-route-layer]')) {
+          if (getComputedStyle(layer).opacity !== '0') {
+            this._scheduleLayout();
+            return;
+          }
+        }
+        this.removeAttribute('data-hp-routes-suspended');
+      }
       this.onLayout?.();
     });
   };

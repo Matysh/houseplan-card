@@ -70,7 +70,7 @@ export class Plan3dHost {
   private readonly depthBounds = new Box3();
   private readonly cameraFrustum = new Frustum();
   private readonly viewProjection = new Matrix4();
-  private routeInput = false;
+  private orbiting = false;
   private routesMoving = false;
   private readonly routeView = new Matrix4();
   private readonly routeLens = new Matrix4();
@@ -88,7 +88,7 @@ export class Plan3dHost {
   }
 
   private routesPainted(camera: Camera): void {
-    if (this.routeInput || this.coasting || this.returning || this.returnPending) return;
+    if (this.orbiting || this.coasting || this.returning || this.returnPending) return;
     const ended = this.routesMoving;
     if (!ended && this.routeView.equals(camera.matrixWorldInverse) && this.routeLens.equals(camera.projectionMatrix)) return;
     this.routeView.copy(camera.matrixWorldInverse);
@@ -102,7 +102,8 @@ export class Plan3dHost {
   stopCameraMotion(interruptTransition = true): void {
     this.orbitSamples=[];
     if (!interruptTransition && !this.coasting) return;
-    const active=!!this.returnFrame;
+    const active=!!this.returnFrame || this.orbiting;
+    this.orbiting=false;
     this.cancelReturn();
     if(active)this.draw(true);
   }
@@ -119,11 +120,17 @@ export class Plan3dHost {
   }
 
   releaseOrbit(at:number): void {
+    const orbiting=this.orbiting;
+    this.orbiting=false;
     let velocity=orbitReleaseVelocity(this.orbitSamples,at);
     this.orbitSamples=[];
     const win=this.canvas.ownerDocument.defaultView;
-    if(!velocity||!this.free||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    this.cancelReturn();win.clearTimeout(this.settle);this.routeInput=false;this.coasting=true;
+    win?.clearTimeout(this.settle);
+    if(!velocity||!this.free||!win||win.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if(orbiting)this.draw(true);
+      return;
+    }
+    this.cancelReturn();this.coasting=true;
     this.holdRoutes();
     let last=this.now();const started=last;
     const tick=(now:number)=>{
@@ -158,20 +165,22 @@ export class Plan3dHost {
     if(kind!=='orbit')this.orbitSamples=[];
     const free=this.startFree();if(!free)return false;
     const box=this.canvas.getBoundingClientRect();
-    if(kind==='orbit') { this.routeInput=true; this.holdRoutes(); free.orbit(a,b,box.width,box.height); }
+    if(kind==='orbit') { this.orbiting=true; this.holdRoutes(); free.orbit(a,b,box.width,box.height); }
     else if(kind==='pan') free.pan(a,b,box.width,box.height);
     else free.dolly(a,x,y);
     if(this.freeNavigation)this.freeNavigation.pose=free.state();
     this.draw(true,true);
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
-    this.settle=win?.setTimeout(()=>{ this.routeInput=false; this.draw(true); },160)??0;
+    // This timer only restores full rendering quality. An idle interval
+    // while the pointer is still held does not end a manual orbit.
+    this.settle=win?.setTimeout(()=>this.draw(true),160)??0;
     return true;
   }
 
   resetFree(): void {
     this.cancelReturn();
-    this.routeInput=false;
+    this.orbiting=false;
     if(this.freeNavigation)delete this.freeNavigation.pose;
     this.free=undefined;this.draw(true);
   }
@@ -210,7 +219,6 @@ export class Plan3dHost {
     const free=this.free;if(!free)return;
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
-    this.routeInput=false;
     const motion=this.returning={from:free.state(),to,start:this.now(),done};
     const paint=(progress:number)=>{
       const size=this.canvas.getBoundingClientRect();

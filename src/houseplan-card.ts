@@ -9683,7 +9683,9 @@ export class HouseplanCard extends LitElement {
     if (free.w >= 1 && free.h >= 1) return { x: free.x / width, y: free.y / height, w: free.w / width, h: free.h / height };
   }
   private _rebaseSpatialPinch(a: { x: number; y: number }, b: { x: number; y: number }): void {
-    if (!this._navigation3d) return;
+    const host = this._navigation3d;
+    if (!host) return;
+    if (this._freeDrag?.button === 0) host.stopCameraMotion();
     const dist = Math.hypot(a.x - b.x, a.y - b.y);
     this._freePinch = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
       dist, initial: dist, zooming: this._freePinch?.zooming ?? false };
@@ -9892,6 +9894,7 @@ export class HouseplanCard extends LitElement {
     this._nativeHoverPointer = this._navigation3d && ev.pointerType === 'mouse'
       && (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive' || this._pointers.has(ev.pointerId))
       ? ev : null;
+    if (this._navigation3d && !this._nativeHoverPointer) this._gestureHover = null;
     if (this._mode === 'view' && this._plan3dPresentation && !this._pointers.has(ev.pointerId)) {
       if (sceneInput && planGestureOwnerFromPath(path).kind !== 'interactive') this._moveSpatialRoomHover(ev);
       else this._clearSpatialRoomHover();

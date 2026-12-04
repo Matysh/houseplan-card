@@ -81,7 +81,8 @@ try {
       const at = length && [[rail.left + length[0] * rail.width / node.clientWidth,
         rail.top + length[1] * rail.height / node.clientHeight],
       [rail.left + length[2] * rail.width / node.clientWidth, rail.top + length[3] * rail.height / node.clientHeight]];
-      return { origin, target, alpha, at, suspended: node.hasAttribute('data-hp-routes-suspended'),
+      const masked = depths.length === 2 && depths.every(layer => !!layer.querySelector('[data-hp-native-core-mask] polygon'));
+      return { origin, target, alpha, at, masked, suspended: node.hasAttribute('data-hp-routes-suspended'),
         coasting: host.coasting, returning: !!(host.returning || host.returnPending),
         moving: host.routeMotionActive, free: host.freeCamera, owner: node.getAttribute('data-tooltip-owner') };
     };
@@ -159,6 +160,27 @@ try {
   check('a new turn immediately reverses an in-flight fade-in', rapid.reversed && aligned(rapid.frame));
   await ready();
 
+  // A short orbit releases back over the same cap without a new hover
+  // event. The pause is longer than the old 160 ms raster-settle timer.
+  const [u, v] = (await read()).origin;
+  await page.mouse.move(u, v);
+  await page.mouse.down();
+  await page.mouse.move(u + 10, v, { steps: 2 });
+  const beforeRelease = await page.evaluate(async () => {
+    await new Promise(resolve => setTimeout(resolve, 320));
+    return { paused: window.__readZigbeeFrame(), revealCount: window.__zigbeeReveals.length };
+  });
+  check('a pause with the pointer down stays suspended after the raster-settle timeout',
+    beforeRelease.paused.moving && beforeRelease.paused.suspended
+      && beforeRelease.paused.alpha.length === 2 && beforeRelease.paused.alpha.every(a => a === 0));
+  await page.mouse.up();
+  await ready();
+  const resumedWithoutHover = await page.evaluate(n => window.__zigbeeReveals.slice(n),
+    beforeRelease.revealCount);
+  check('releasing over the same device fades in fresh, masked routes without new hover',
+    resumedWithoutHover.some(frame => aligned(frame) && frame.masked
+      && frame.alpha.length === 2 && frame.alpha.every(a => a === 0)));
+
   const [x, y] = (await read()).origin;
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -193,7 +215,7 @@ try {
   await line.waitFor({ state: 'detached' });
   check('leaving the device retires the normal hover overlay', !(await overlay.getAttribute('data-tooltip-owner')));
   const revealed = (await page.evaluate(() => window.__zigbeeReveals)).filter(frame => frame?.at);
-  check('release of the opacity transition never uses stale coordinates', revealed.length >= 3 && revealed.every(aligned));
+  check('release of the opacity transition never uses stale coordinates', revealed.length >= 4 && revealed.every(aligned));
   console.log(JSON.stringify({ initial, start, afterPreset, coast, afterOrbit, revealed }));
 } finally {
   await finish(browser);
