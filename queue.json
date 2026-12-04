@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33267,
+  "revision": 33268,
   "nextTicket": 859,
   "nextFence": 859,
   "tasks": {
@@ -7668,6 +7668,10 @@
       "digest": "cb43ee429719a6d35847f3ff8240dd351aa13a45dfde4aecfe7247f507f0adcb",
       "issue": 1666
     },
+    "finish:b98ba39a-967f-4f5f-a7a0-9e7e291a24ed:finish:3:s6-label": {
+      "digest": "6f7f39515cb35620d566edd2e75af166426e8792590b0bf988ceb2b12c738c77",
+      "issue": 1666
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7762,7 +7766,8 @@
         "resubmission": false,
         "reviewChanges": "Связано с #1650 и #1132. Стартовый материал аудита: [v2.1.0-beta.1](https://github.com/Matysh/houseplan-card/releases/tag/v2.1.0-beta.1). Ветка аудита: [b8dfe96f403](https://github.com/Matysh/houseplan-card/commit/b8dfe96f403b5cbe29b48d311e882eb68f84e09a).\n\nНа опубликованном ZIP прошли 123 сценария HA E2E и четыре импорта. После разбора успешно повторены 19 браузерных отказов. Пять исправлений продукта дополнительно проверены независимым ревью: [подпись](https://github.com/Matysh/houseplan-card/actions/runs/47221252472), [вписывание комнаты](https://github.com/Matysh/houseplan-card/actions/runs/47222073473), [пылесос](https://github.com/Matysh/houseplan-card/actions/runs/47226293588), [порядок подписей](https://github.com/Matysh/houseplan-card/actions/runs/47227122941) и [высота лент](https://github.com/Matysh/houseplan-card/actions/runs/47229316133). В проверке лент координаты SVG сравниваются с независимой проекцией модели WebGL на её фактической высоте.\n\n25 кадров из расширенного визуального набора ждут отдельного принятия.\n\nНа пересечении с #1665 сохранены отдельные поля состояния движения маршрутов и матрица зоны нажатия подписи. На итоговой базе 69dc316b прошли адресные сценарии удержания связей во время вращения и совпадения целей LED с пространственной моделью после орбиты и панорамирования. В проверку слияния включена проверка вращения из #1665.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
