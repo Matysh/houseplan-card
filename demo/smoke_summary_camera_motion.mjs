@@ -23,6 +23,14 @@ await page.evaluate(async () => {
   const c = panel.shadowRoot.querySelector('houseplan-card');
   window.__motionCard = c; window.__motionUntil = until;
   await until(() => !c._booting && c._continuity.state === 'steady' && !c._cameraTransition.active);
+  // Preserve real browser frame delivery and control only the camera clock.
+  // Slow software WebGL must still produce intermediate samples in this test.
+  let cameraTime = performance.now();
+  c._cameraTransition._clock = {
+    now: () => cameraTime,
+    requestFrame: callback => requestAnimationFrame(() => { cameraTime += 24; callback(cameraTime); }),
+    cancelFrame: handle => cancelAnimationFrame(handle),
+  };
   const same = (a, b) => Math.abs(a.zoom - b.zoom) < 1e-8
     && ['x', 'y', 'w', 'h'].every(k => Math.abs(a.viewBox[k] - b.viewBox[k]) < 1e-6);
   window.__motionSame = same;

@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { clickHeaderAction } from './helpers/header-actions.mjs';
 import { startIsoPaintScene, settleIsoPaint, zoomIsoPaint } from './helpers/iso-paint-scene.mjs';
 import { reportPageErrors } from './serve.mjs';
 
@@ -106,6 +105,9 @@ async function finishTrace(page, label, { fast = false, minimum = 3 } = {}) {
 const { page, browser } = await start(false);
 try {
   const card = page.locator('#host > houseplan-card');
+  // The wide desktop fixture has inline controls. Playwright waits for a
+  // stable click target even when software WebGL delays browser frames.
+  const clickAction = action => card.locator('.head [data-hp="' + action + '"]').click();
   const stage = card.locator('.stage');
   await zoomIsoPaint(page, 1.8);
   const rect = await stage.boundingBox();
@@ -150,10 +152,10 @@ try {
   await wheel('wheel out near edge', 40, .85);
   // Free azimuth is already aligned with the saved preset. The first
   // command returns to that preset; the next command advances to 45°.
-  await clickHeaderAction(card, 'rotate-right');
+  await clickAction('rotate-right');
   await page.waitForFunction(() => !window.__isoPaint._plan3dHost.freeCamera);
   assert.equal(await card.evaluate(c => c._rotation), 0);
-  await clickHeaderAction(card, 'rotate-right');
+  await clickAction('rotate-right');
   await page.waitForFunction(() => window.__isoPaint._rotation === 45 && !window.__isoPaint._plan3dHost.freeCamera);
   await settleIsoPaint(page);
   const iconReading = await card.evaluate(c => {
@@ -173,15 +175,15 @@ try {
     'direct 3D inks use the same reading rotation as the interactive SVG/CSS markers');
   await wheel('perspective wheel near edge', 39, .82);
 
-  await clickHeaderAction(card, 'zoom-fit');
+  await clickAction('zoom-fit');
   await settleIsoPaint(page);
   await startTrace(page);
-  await clickHeaderAction(card, 'zoom-in');
+  await clickAction('zoom-in');
   await settleIsoPaint(page);
   // In 3D the button requests one physical dolly step and then repaints
   // at full fidelity in the same pose.
   await finishTrace(page, 'zoom button', { minimum: 1 });
-  await clickHeaderAction(card, 'zoom-fit');
+  await clickAction('zoom-fit');
   await settleIsoPaint(page);
   const hits = await card.evaluate(c => [...c.renderRoot.querySelectorAll('.dev[data-hp-3d-native]')]
     .filter(element => {
