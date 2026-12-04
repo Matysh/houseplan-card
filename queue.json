@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33842,
+  "revision": 33843,
   "nextTicket": 866,
   "nextFence": 866,
   "tasks": {
@@ -6908,7 +6908,7 @@
       },
       "automationError": "automation-error",
       "automationSince": 1796394838484,
-      "automationDetail": "Independent accepted review required"
+      "automationDetail": "Remote refs changed before merge"
     },
     "1673": {
       "issue": 1673,
@@ -7840,6 +7840,10 @@
     },
     "finish:304404ab-1bf4-445f-933f-5f95d0eab299:finish:8:automation-pending": {
       "digest": "a32033b7c764cea5f8305096498257409f439536601aff13b0b1cc9e01bf5439",
+      "issue": 1672
+    },
+    "github:47355166391:1:tick:1:automation-pending": {
+      "digest": "9807d2244f8ca01c37392e7dc45de9e865f7b967a264b11728f13ef29231a6a2",
       "issue": 1672
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
