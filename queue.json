@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33968,
+  "revision": 33969,
   "nextTicket": 869,
   "nextFence": 869,
   "tasks": {
@@ -6793,53 +6793,25 @@
     "1675": {
       "issue": 1675,
       "branch": "issue/1675-release-return-cd6c4c06bb5f",
-      "layer": "product",
       "track": "show",
-      "ownerAssigned": false,
-      "syncMode": "merge",
-      "mergeSourceSha": "cd6c4c06bb5f5b39ed517fbb3c8b948ed89a3ae3",
+      "layer": "product",
+      "status": "S8-merged",
+      "expectedBase": "5bea394a0ddd3700522564788be69a650d796fb8",
+      "mergedSha": "b5c1ae5cd70fbff0bfa163498c2e24bd4ebf5120",
+      "mergedAt": 1796400608132,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
       "releaseTag": "v2.1.0-beta.3",
-      "materialSha": "b5c1ae5cd70fbff0bfa163498c2e24bd4ebf5120",
-      "ownerDecision": null,
-      "ticket": 868,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1796400083601,
-      "reviewEntry": 1,
-      "patchId": "181c761041e395b8b8de76ff8b1e3979bd15a167",
-      "review": {
-        "source": "published-release",
-        "sourceSha": "cd6c4c06bb5f5b39ed517fbb3c8b948ed89a3ae3",
-        "tag": "v2.1.0-beta.3",
-        "verdict": "accepted",
-        "expectedBase": "5bea394a0ddd3700522564788be69a650d796fb8",
-        "patchId": "181c761041e395b8b8de76ff8b1e3979bd15a167",
-        "materialSha": "b5c1ae5cd70fbff0bfa163498c2e24bd4ebf5120"
-      },
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/manifest.json",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/RELEASE-NOTES.md",
-        "package-lock.json",
-        "package.json",
-        "scripts/mutation-registry.mjs",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts"
-      ],
-      "s6": {
-        "id": "20261204T160141049-f7eff7a6",
-        "name": "Короткий S6: возврат опубликованного тега · #1675",
-        "reportPath": "/home/matysh/hp-beta21b3-fixes/.git/process-next/runs/20261204T160141049-f7eff7a6/report.json",
-        "materialSha": "b5c1ae5cd70fbff0bfa163498c2e24bd4ebf5120",
-        "status": "passed",
-        "finishedAt": "2026-12-04T16:01:41.794Z",
-        "failures": []
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796400116488,
-      "automationDetail": "Git fetch failed (exit 128)"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7662,31 +7634,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1675,
-    "worker": "finish",
-    "token": "868:release-return-finish:713fe4db-ba21-43f0-8f76-2eb7fc106130:finish:1:admit",
-    "fence": 868,
-    "materialSha": "b5c1ae5cd70fbff0bfa163498c2e24bd4ebf5120",
-    "expectedBase": "5bea394a0ddd3700522564788be69a650d796fb8",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796400089606,
-    "expiresAt": 1796403702708,
-    "patchId": "181c761041e395b8b8de76ff8b1e3979bd15a167"
-  },
+  "active": null,
   "events": {
-    "release-return-finish:713fe4db-ba21-43f0-8f76-2eb7fc106130:finish:2:synchronized": {
-      "digest": "0f692ebc66837e5873daa28f6c7a1e77b3c7092ab0d52899a949ce5c7f5322a5",
-      "issue": 1675
-    },
-    "release-return-finish:713fe4db-ba21-43f0-8f76-2eb7fc106130:finish:3:s6-complete": {
-      "digest": "3eeb0a1fce4a3f313fdd322bb2202bd6812bf8686ba547ff9ed2862676adeef5",
-      "issue": 1675
-    },
-    "release-return-finish:713fe4db-ba21-43f0-8f76-2eb7fc106130:finish:4:automation-pending": {
-      "digest": "e8a1766d88a3a1fd031654c4dc747e0f6c1a58fac032b1d40d3be43f611f1003",
-      "issue": 1675
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
