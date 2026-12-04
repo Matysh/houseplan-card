@@ -1,5 +1,6 @@
 /** #1669: saved mixed openings, real mouse/keyboard and Chromium touch. */
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 import { launch, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
@@ -130,6 +131,23 @@ try {
   await width.fill('50'); await finishLeaf();
   assert.equal((await writes()).length, 0, 'nested Done only updates the parent draft');
   assert.match((await rows.nth(2).innerText()), /50 cm/);
+  if (process.env.HP_1669_CAPTURE_DIR) {
+    // Diagnostic screenshots only; do not generate or replace golden frames.
+    // Reproduce the approved 140 cm allocation on this synthetic fixture.
+    await edit('door'); await width.fill('60'); await finishLeaf();
+    await edit('fixed'); await width.fill('40'); await finishLeaf();
+    await length.fill('140'); await settle();
+    await dialog.locator('.opening-leaf-list-section').screenshot({
+      path: join(process.env.HP_1669_CAPTURE_DIR, 'mixed-window-140cm.png'),
+    });
+    await edit('door');
+    await dialog.locator('.opening-leaf-form').screenshot({
+      path: join(process.env.HP_1669_CAPTURE_DIR, 'mixed-window-140cm-door.png'),
+    });
+    await width.fill('80'); await finishLeaf();
+    await edit('fixed'); await width.fill('50'); await finishLeaf();
+    await length.fill('180'); await settle();
+  }
   await length.fill('145'); await settle();
   assert.equal(await confirm.isDisabled(), true);
   assert.match(await dialog.locator('[role="alert"].opening-width-error').innerText(), /Missing 5 cm/);
@@ -249,5 +267,5 @@ try {
   assert.equal((await writes()).length, 1);
   console.log('PASS #1669 window section editor: mixed widths, focus, HID + touch, reload and v1 gate');
 } finally {
-  await finish(page, browser);
+  await finish(browser);
 }
