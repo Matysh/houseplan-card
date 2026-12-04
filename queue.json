@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 33845,
-  "nextTicket": 866,
+  "revision": 33846,
+  "nextTicket": 867,
   "nextFence": 866,
   "tasks": {
     "934": {
@@ -6755,14 +6755,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1672-solar-edge",
-      "materialSha": "6374578f33f484884132f280802715f65d78c416",
+      "materialSha": "b4387bc9bded7a93e77cad495cb22816c9237d7d",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 865,
-      "queued": false,
+      "ticket": 866,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796394410646,
-      "reviewEntry": 1,
+      "readyAt": 1796395022280,
+      "reviewEntry": 2,
       "patchId": "a97e092e7b0fa79054b547ab34af605a2af49d2c",
       "changedFiles": [
         "demo/smoke_solar_door_edge_1672.mjs",
@@ -6905,11 +6905,7 @@
         "runStatus": "completed",
         "publicationPending": true,
         "expectedBase": "7c95ee5f00ffe019a4d2937ba1df8b335acf0199"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796394838484,
-      "automationDetail": "Remote refs changed before merge",
-      "reason": "status-changed"
+      }
     },
     "1673": {
       "issue": 1673,
@@ -7770,7 +7766,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1672
+  ],
   "active": null,
   "events": {
     "finish:304404ab-1bf4-445f-933f-5f95d0eab299:finish:2:synchronized": {
@@ -7915,6 +7913,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:a7eed86e-dc3d-47d6-b14a-8ab0473d18e9": {
+      "digest": "76c430546f41a5d814d0a6e34f4a6d4654d98115426d62b7cbe490459a361087",
+      "issue": 1672,
+      "message": {
+        "kind": "queued",
+        "issue": 1672,
+        "at": 1796395022280,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b4387bc9bded7a93e77cad495cb22816c9237d7d",
+        "evidence": {
+          "id": "20261204T142708941-d4b4fcf6",
+          "name": "Тесты для задачи #1672 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1641-linux/.git/process-next/runs/20261204T142708941-d4b4fcf6/report.json",
+          "materialSha": "6374578f33f484884132f280802715f65d78c416",
+          "status": "passed",
+          "finishedAt": "2026-12-04T14:28:17.256Z",
+          "failures": []
+        }
       }
     }
   },
