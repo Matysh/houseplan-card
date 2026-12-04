@@ -114,8 +114,11 @@ try {
       const open = await frame(sun, true, projectIsoOpening(door, 1, undefined, true, true));
       const noRoomMask = diagnostic ? await frame({...sun, visible:[]}) : undefined;
       const zoomed = await frame(setup(8,22));
+      const rising = await frame(setup(15,22));
+      const below = await frame(setup(19.9,22));
+      const above = await frame(setup(20.1,22));
       const higher = await frame(setup(35,12));
-      return { closed, noShadow, dark, open, noRoomMask, zoomed, higher };
+      return { closed, noShadow, dark, open, noRoomMask, zoomed, rising, below, above, higher };
     } finally {
       viewport.dispose(); plan.dispose();
     }
@@ -137,7 +140,7 @@ try {
   assert.ok(colClosed[last] > colDark[last] + 8, 'sunlight reaches the floor beyond the rail');
   // The straight lower rail spans this crop. Score the stripe along the
   // rail and the abrupt brightness changes across its penumbra separately.
-  for (const [label, sample] of [['8°',result.closed], ['8° zoomed',result.zoomed]]) {
+  for (const [label, sample] of [['8°',result.closed], ['8° zoomed',result.zoomed], ['15°',result.rising]]) {
     assert.ok(sample.shoulder !== null && sample.shoulder < .7, `${label}: jagged penumbra (${sample.shoulder})`);
     assert.ok(sample.bands !== null && sample.bands < 1.15, `${label}: brightness bands (${sample.bands})`);
   }
@@ -145,6 +148,11 @@ try {
   assert.ok(Math.abs(edge - 268) <= 8, `the physical shadow edge must stay in place (${edge})`);
   assert.ok(result.closed.sideGradient !== null && result.closed.sideGradient < 20,
     `the side of the light must stay soft (${result.closed.sideGradient})`);
+  assert.ok(result.below.shoulder !== null && result.below.shoulder < .7, 'the low-sun range stays aligned up to 20°');
+  const railEdge = ({ center }) => center.findIndex((value, row) => row >= 220 && value >= (center[208] + center[440]) / 2);
+  const [beforeSwitch, afterSwitch] = [result.below, result.above].map(railEdge);
+  assert.ok(beforeSwitch > 220 && afterSwitch > 220 && Math.abs(beforeSwitch - afterSwitch) <= 4,
+    `switching filters must keep the rail shadow in place (${beforeSwitch}, ${afterSwitch})`);
   assert.ok(result.higher.center[440] > result.higher.center[200] + 8, 'ordinary sun elevation still casts the rail shadow');
   assert.equal(await reportPageErrors(), false);
   console.log('OK: low sunlight has a smooth penumbra at both zooms, while the rail still casts a shadow');

@@ -9,8 +9,8 @@ const WIDTH = 1024;
 const AXES = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const UPS = [[0,-1,0],[0,-1,0],[0,0,1],[0,0,-1],[0,-1,0],[0,-1,0]];
 const IDENTITY = new Matrix4();
-const SOLAR_FLOOR_FULL_ALIGNMENT_Y = Math.sin(12 * Math.PI / 180);
 const SOLAR_FLOOR_MAX_Y = Math.sin(20 * Math.PI / 180);
+const SOLAR_FLOOR_ALIGNMENT_END_Y = Math.sin(24 * Math.PI / 180);
 type Shot = { camera: Camera; sun?: boolean };
 
 // Keep the original eight-decimal GLSL samples, then round to the float32
@@ -231,7 +231,7 @@ export class Plan3dPhysicalShadows {
           const camera = new OrthographicCamera(-diagonal,diagonal,diagonal,-diagonal,.01,diagonal*4);
           camera.position.copy(center).addScaledVector(direction, diagonal*2);
           if (Math.abs(direction.y) > .99) camera.up.set(0,0,1);
-          if (source.sun.bottom === 0 && direction.y < SOLAR_FLOOR_MAX_Y && source.points.length >= 2) {
+          if (source.sun.bottom === 0 && direction.y < SOLAR_FLOOR_ALIGNMENT_END_Y && source.points.length >= 2) {
             // Oblique, low sunlight stretches a diagonal depth-texel
             // staircase across the floor. Align the map's rows to the
             // threshold/rail of this floor-level aperture. A camera roll
@@ -242,8 +242,10 @@ export class Plan3dPhysicalShadows {
             if (alignedUp.lengthSq() > 1e-10) {
               alignedUp.normalize();
               if (alignedUp.dot(camera.up) < 0) alignedUp.negate();
+              // Keep exact rows throughout the row filter's range and
+              // relax the roll only once the disk filter is in use again.
               const tilt = Math.max(0,
-                (direction.y-SOLAR_FLOOR_FULL_ALIGNMENT_Y)/(SOLAR_FLOOR_MAX_Y-SOLAR_FLOOR_FULL_ALIGNMENT_Y));
+                (direction.y-SOLAR_FLOOR_MAX_Y)/(SOLAR_FLOOR_ALIGNMENT_END_Y-SOLAR_FLOOR_MAX_Y));
               camera.up.lerp(alignedUp, 1-tilt*tilt*(3-2*tilt));
             }
           }
