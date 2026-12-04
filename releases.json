@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1893,
+  "revision": 1894,
   "active": "beta21b2",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -454479,7 +454479,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.0-beta.2",
         "candidate": "95133612144d48e9022e3db122678c731715e2d1",
         "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
         "issues": [
@@ -466638,6 +466638,160 @@
         "selectionDigest": "3b2e4b4af6a3011bf27cb7c01b600e5beb72be4a00cc9a10adc874af8cc13e70",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.0-beta.2",
+          "candidate": "95133612144d48e9022e3db122678c731715e2d1",
+          "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+          "issues": [
+            {
+              "number": 1650,
+              "commits": [
+                "08b71dea028d2bc9b7869330ec7a6c253b741527",
+                "0a1bc065fa0f2893a2ca6f666b1884779fd6e049",
+                "0c79dff44cb0529e588e5d99172060418809bb42",
+                "1d937f1030439bffdd651997c5ba4103a2063dcc",
+                "1eed7dca8df5cb2577b10d7c089d2b0922979909",
+                "43f20f55c12b1a2f6ce5167252a8b98546b2077e",
+                "499d4699431535153cfd20463bf7c41ef5b4fba0",
+                "4b5d1cb49c9492f2889b8eee2d29eff77be1f07e",
+                "6a77cc5dcff34a8ff89d4a259efdc038a482733b",
+                "915f026fb7c819fee9124f1f51443c2dfbd28c70",
+                "b62da5aeca5769732924f952a2ac4ef92f0536d5"
+              ]
+            },
+            {
+              "number": 1653,
+              "commits": [
+                "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09"
+              ]
+            },
+            {
+              "number": 1654,
+              "commits": [
+                "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
+              ]
+            },
+            {
+              "number": 1655,
+              "commits": [
+                "281fab657500935911f2b2f32f83d7f686740dae",
+                "567a48f885d36ef02cd7593777344b29b7a057bd",
+                "b5b9ed0eeca9be275dac6101eabe457823d840cc"
+              ]
+            },
+            {
+              "number": 1658,
+              "commits": [
+                "03900d93af9c0437065b88f90351a112d625b8d4"
+              ]
+            },
+            {
+              "number": 1659,
+              "commits": [
+                "42bcb638dbbbf2e7e79e386de06bd5d2ccdbaee5",
+                "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+                "55a56670b0d23a53665c9f12edbdebb1e0dacbcf",
+                "b1915d814e964b99142ae03f1d8f3e79e4f2e170",
+                "d3d22bc3dc9bdaf5d4ef9790b7f9bafa2e87e4cc"
+              ]
+            },
+            {
+              "number": 1660,
+              "commits": [
+                "7289e83c8e63b75ac6a56d250c829484115c70bd"
+              ]
+            },
+            {
+              "number": 1661,
+              "commits": [
+                "015823ac713eaaf2e104447d54a5ac71ec4c2240",
+                "6ff41a013711bd071d14b7f10de3becab26cfb9e",
+                "b681d68a2571565332b33e4fa802ba968d9409a2",
+                "bb258fed909996d6a184353bd109c149a3ccacaa",
+                "ee1e6bfc0f5c6b969884165d40022c921e3ebb58"
+              ]
+            },
+            {
+              "number": 1662,
+              "commits": [
+                "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
+              ]
+            },
+            {
+              "number": 1663,
+              "commits": [
+                "17e95e734425d33de56103acb320b3d638acdfcd",
+                "1c91d065a17d32ec34cea1a16519ecdb1387230b",
+                "337631c4fa955c3de4e781c8046154e23990e106",
+                "58c5db8ee80e60404e075125541816a77f2eeb69",
+                "5a4f6c40470763f573c10baa721f036efefe7d02",
+                "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba",
+                "db96ee466d7a3e26025bc49615c7e686291a4595",
+                "f5de741f24db8a39449f34a0214fb24b88d36647"
+              ]
+            },
+            {
+              "number": 1665,
+              "commits": [
+                "00d6d29776762399be281c6fb8773167970c49b1",
+                "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1"
+              ]
+            },
+            {
+              "number": 1666,
+              "commits": [
+                "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
+                "e98e46e8d99d1bf0d0355e963ff6e3ccd7ab7298"
+              ]
+            },
+            {
+              "number": 1668,
+              "commits": [
+                "2906a7575061b54e8186062c4e0bb50c5592e833",
+                "87096919eaa6a85d7548c9a75a3ca49f98734af4"
+              ]
+            },
+            {
+              "number": 1669,
+              "commits": [
+                "d48e94892ad8b9aa18b0b29b3934429ff07018ef"
+              ]
+            },
+            {
+              "number": 1670,
+              "commits": [
+                "ac17367b264b1a76d50c467f835462a9eb566cca"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1650,
+          1653,
+          1654,
+          1655,
+          1658,
+          1659,
+          1660,
+          1661,
+          1662,
+          1663,
+          1665,
+          1666,
+          1668,
+          1669,
+          1670
+        ],
+        "version": "2.1.0-beta.2",
+        "body": "<!-- release: v2.1.0-beta.2 -->\n\n## House Plan 2.1.0-beta.2\n\n### Что нового\n\nВ одном проёме можно собрать балконную дверь, глухое и открываемое окно. Задайте ширину секций вручную или оставьте «Авто», затем перетащите их в нужном порядке. Датчики и шторы сохраняют привязки. [#1669](https://github.com/Matysh/houseplan-card/issues/1669)\n\nИсправлена совместимость шейдера теней с некоторыми GPU Mali и убраны лишние полосы в открытых проёмах. Связи Zigbee плавно скрываются во время вращения и возвращаются на новые позиции после остановки. Исправлены зоны нажатия подписей комнат, маршруты пылесосов и положение светодиодных лент в свободной 3D-камере. [#1670](https://github.com/Matysh/houseplan-card/issues/1670) · [#1668](https://github.com/Matysh/houseplan-card/issues/1668) · [#1665](https://github.com/Matysh/houseplan-card/issues/1665) · [#1666](https://github.com/Matysh/houseplan-card/issues/1666)\n\n### What's new\n\nBuild a balcony door, a fixed window and an opening window as a single opening. Set each section's width or leave it on Auto, then drag the sections into order. Sensors and shades keep their assignments. [#1669](https://github.com/Matysh/houseplan-card/issues/1669)\n\nFixed a shadow shader compatibility issue on some Mali GPUs and removed stray stripes at open passages. Zigbee connections fade during rotation and return in their new positions when the camera settles. Room label hit targets, vacuum trails and LED strips now align with the free 3D camera. [#1670](https://github.com/Matysh/houseplan-card/issues/1670) · [#1668](https://github.com/Matysh/houseplan-card/issues/1668) · [#1665](https://github.com/Matysh/houseplan-card/issues/1665) · [#1666](https://github.com/Matysh/houseplan-card/issues/1666)\n\n[Полный список изменений / Full changelog](https://github.com/Matysh/houseplan-card/compare/v2.1.0-beta.1...v2.1.0-beta.2)\n",
+        "technical": {
+          "ru": "## v2.1.0-beta.2 — 2026-12-04\n\n- Создавайте балконный блок одним проёмом: объединяйте глухие и открываемые окна с дверями, задавайте ширину каждой секции вручную или автоматически и меняйте их порядок без потери привязок (#1669).\n\n- Убрана конструкция шейдера теней, несовместимая с некоторыми GPU Mali. Внешний вид теней не меняется, а при сбое 3D сохраняется диагностика драйвера. (#1670)\n\n- Убраны ложные полосы на стыках открытых проёмов с соседними стенами в 3D (#1668).\n- Связи Zigbee плавно скрываются при вращении 3D-плана и возвращаются на новые позиции, когда камера останавливается. (#1665)\n- Светодиодные ленты остаются интерактивными, а их маршруты Zigbee следуют за свободной 3D-камерой (#1650).\n- Видимые показания Zigbee рисуются поверх подписей комнат при пересечении в 3D (#1132, #1650).\n- Маршрут пылесоса следует за полом и маркером при движении свободной 3D-камеры (#1650).\n- Вернуть удобную зону нажатия на подписи комнат в 3D и сохранять фиксированный ракурс при вписывании комнаты (#1650).\n- Браузерные проверки 3D используют отрисованный кадр WebGL и проверяют камеру после переподключения сцены (#1666).",
+          "en": "## v2.1.0-beta.2 — 2026-12-04\n\n- Create a balcony block as a single opening: combine fixed windows, opening windows and doors, set individual widths or use Auto, and reorder sections without losing their bindings (#1669).\n\n- Avoid a shader construct rejected by some Mali GPUs when lighting first adds shadows in 3D; keep the same shadow appearance and include driver diagnostics on failure. (#1670)\n\n- Fix false jamb stripes where an open passage meets an adjoining wall in 3D (#1668).\n- Fade Zigbee connections out while the 3D plan rotates and restore them at the new positions once the camera settles. (#1665)\n- Keep LED strips interactive and their Zigbee routes aligned during free 3D navigation (#1650).\n- Draw visible Zigbee readings above overlapping room captions in 3D (#1132, #1650).\n- Keep vacuum trails aligned with the floor and the robot while moving the free 3D camera (#1650).\n- Keep room labels easy to tap in 3D and preserve the fixed camera when fitting a room (#1650).\n- Update the 3D browser checks to use the rendered WebGL frame and test the camera after remounting the scene (#1666)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -473555,7 +473709,8 @@
     "ship-review:prepare:f6b81473-d6c5-4fb9-a0a2-9ad56ac1fafc": "83f9c46563932c133418c98a27c71d9af7297a01d6aa4f0e2b212497beef5422",
     "ship-review:result:eb8f864a-8159-4b35-adf7-cdb3b32bb81f": "ac2792571212a7787cc1169c1fd58cbb0ef6b53539ddc5572ec3eb964e4622b0",
     "beta21b2:publish:runner-report": "f0bdec29ea72aa6751cd50ad827eb29a9058ab39e51d79f95e44fefe5a970c62",
-    "beta21b2:publish:metrics": "c8570b2a34ec659d460a29dce7b209e4504c2a39902f8c544b931f03fa46c45d"
+    "beta21b2:publish:metrics": "c8570b2a34ec659d460a29dce7b209e4504c2a39902f8c544b931f03fa46c45d",
+    "beta21b2:publish:prepared:d5e74ad1-3489-424d-b814-8a97889bae7c": "4b0e83b797437cad5f44cf8d5340920a98191852fe25be67b7dcbcd145a7fd13"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
