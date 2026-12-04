@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1912,
+  "revision": 1913,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -467201,7 +467201,7 @@
           "status": "running",
           "issue": 1671,
           "branch": "issue/1671-release-return-95133612144d",
-          "worktree": "/home/matysh/hp-beta21b2-fixes/artifacts/process-next/return-worktrees/95133612144d",
+          "worktree": "/home/runner/work/houseplan-card/houseplan-card/artifacts/process-next/return-worktrees/95133612144d",
           "nextCycle": null
         }
       }
@@ -474139,7 +474139,8 @@
     "beta21b2:publish:completion:d5f0696f-2b49-46d4-a8b3-2fb91a8e614d": "0a72c21d07db6dc2ebbf23e8dc58b633e434fe40788d32e454fb78edc55176c6",
     "beta21b2:publish:completion:47597804-e5f3-4416-8be3-29b67832d532": "aa180dd3ea31a6e27184def1dd7bf5edf282390695718f2fe42b4ca60eae65e7",
     "beta21b2:publish:completion:2f9b8b75-895b-4896-981d-1d4c421a0bd6": "9176d4d6a0649e46b5045d1837ee08a3e370125e241d5099afb6d910a686d590",
-    "beta21b2:publish:completion:b365f78b-47b9-4d12-8f12-7bcaa27605f4": "3f53ef7a40e8b815e7ef524988cbf508a0c817a312dd9088cf5e629d9a02789d"
+    "beta21b2:publish:completion:b365f78b-47b9-4d12-8f12-7bcaa27605f4": "3f53ef7a40e8b815e7ef524988cbf508a0c817a312dd9088cf5e629d9a02789d",
+    "github:47328834773:1:complete:completion:5cba2a22-71f6-4545-ba9d-acbcb0a50052": "bf46e699e5f306d0fd4ce8ed4c6407a433cfe7652a338e96e87d330433e9bf49"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
