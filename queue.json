@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33633,
+  "revision": 33634,
   "nextTicket": 864,
   "nextFence": 864,
   "tasks": {
@@ -6841,7 +6841,10 @@
         "status": "passed",
         "finishedAt": "2026-12-04T11:48:34.465Z",
         "failures": []
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1796384928001,
+      "automationDetail": "Git fetch failed (exit 128)"
     }
   },
   "ownerDecisions": {},
@@ -7683,6 +7686,10 @@
     },
     "release-return-finish:5b465a48-0cd0-478e-840b-667ddf2af83d:finish:3:s6-complete": {
       "digest": "3307c41423d15b87ebd1e7a8872613289ffe6edc0ae91afea55e4eca73ea01ab",
+      "issue": 1671
+    },
+    "release-return-finish:5b465a48-0cd0-478e-840b-667ddf2af83d:finish:4:automation-pending": {
+      "digest": "8f1ecdcda3e90bf832f01607fc621c71ab33980ca3f27d41dcde171f7d168fb8",
       "issue": 1671
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
