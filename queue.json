@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34024,
+  "revision": 34025,
   "nextTicket": 870,
   "nextFence": 870,
   "tasks": {
@@ -6798,7 +6798,42 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796421787349,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "9e10632c15950b5e697e03022a51b76522c09764",
+      "changedFiles": [
+        "demo/golden/baselines/baselines-index.json",
+        "demo/golden/baselines/device-alert-alarm-iso.png",
+        "demo/golden/baselines/device-alert-attention-iso.png",
+        "demo/golden/baselines/direct-zigbee-lqi-iso-dark.png",
+        "demo/golden/baselines/isometric-geometry-view-dark.png",
+        "demo/golden/baselines/isometric-live-layers-dark.png",
+        "demo/golden/baselines/isometric-stage3-no-filter-dark.png",
+        "demo/golden/baselines/isometric-stage3-openings-dark.png",
+        "demo/golden/baselines/isometric-stage3-overlays-light.png",
+        "demo/golden/baselines/isometric-stage6-dark-darkfloor.png",
+        "demo/golden/baselines/isometric-stage6-dark-lightfloor.png",
+        "demo/golden/baselines/isometric-stage6-light-darkfloor.png",
+        "demo/golden/baselines/isometric-stage6-light-lightfloor.png",
+        "demo/golden/baselines/isometric-touch-kiosk-dark.png",
+        "demo/golden/baselines/lighting-interior-window-iso-dark.png",
+        "demo/golden/baselines/lighting-sun-transparent-chain-iso.png",
+        "demo/golden/baselines/panel-iso-value-badge-depth-0-1504.png",
+        "demo/golden/baselines/panel-iso-value-badge-depth-180-1504.png",
+        "demo/golden/baselines/panel-iso-value-badge-depth-270-1504.png",
+        "demo/golden/baselines/panel-iso-value-badge-depth-90-1504.png",
+        "demo/golden/baselines/plan-rotation-iso-0-1070.png",
+        "demo/golden/baselines/plan-rotation-iso-180-1070.png",
+        "demo/golden/baselines/plan-rotation-iso-270-1070.png",
+        "demo/golden/baselines/plan-rotation-iso-90-1070.png",
+        "demo/golden/baselines/room-co2-iso-dark.png",
+        "demo/golden/baselines/view-device-menu-iso-edge-dark.png",
+        "demo/smoke_led_strip_glow.mjs",
+        "demo/smoke_opening_entity_search.mjs",
+        "demo/smoke_plan_3d_free_camera.mjs",
+        "demo/smoke_plan_3d_startup_failures.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7627,12 +7662,17 @@
     "token": "869:finish:fc004b7d-fbba-4eb9-9a78-bac79c8c58cc:finish:1:admit",
     "fence": 869,
     "materialSha": "42623ebbb5cc21abb6a5cd1db14dcac5e5accf54",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "b5c1ae5cd70fbff0bfa163498c2e24bd4ebf5120",
+    "phase": "testing",
     "admittedAt": 1796421791477,
-    "expiresAt": 1796422091477
+    "expiresAt": 1796422097495,
+    "patchId": "9e10632c15950b5e697e03022a51b76522c09764"
   },
   "events": {
+    "finish:fc004b7d-fbba-4eb9-9a78-bac79c8c58cc:finish:2:synchronized": {
+      "digest": "56620dcac42354be1548650dc32b7f9b9a11358e1b829e72cd15478a05db0356",
+      "issue": 1676
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
