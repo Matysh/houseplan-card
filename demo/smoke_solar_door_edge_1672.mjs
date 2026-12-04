@@ -94,8 +94,17 @@ try {
       const penumbra = center.slice(210,330).flatMap((value, i) => value > 49 && value < 105
         ? [Math.abs(center[210+i+4] - 2*value + center[210+i-4])]
         : []);
+      // Away from the rail, sample horizontally across the other edge of
+      // the same spot. Smoothing along the rail must not sharpen that edge.
+      const side = Array.from({length:35}, (_, i) => {
+        const row = Array.from({length:200}, (_, dx) => data[((344 + 4*i)*width + 280 + dx)*4]);
+        const mid = row.findIndex(value => value < 75);
+        if (mid < 12 || mid > row.length - 14) return null;
+        return Math.max(...row.slice(mid-12,mid+13).map((value, j) => Math.abs(row[mid-11+j] - value)));
+      }).filter(value => value !== null);
       return { center, shoulder: shoulder.length ? mean(shoulder.map(row => row.deviation)) : null,
-        bands: penumbra.length ? mean(penumbra) : null, image: diagnostic ? canvas.toDataURL() : undefined };
+        bands: penumbra.length ? mean(penumbra) : null, sideGradient: side.length > 25 ? mean(side) : null,
+        image: diagnostic ? canvas.toDataURL() : undefined };
     }
     try {
       const sun = setup(8,36);
@@ -117,7 +126,7 @@ try {
     for (const [name, sample] of Object.entries(result)) {
       if (!sample) continue;
       writeFileSync(join(dir, name + '.png'), Buffer.from(sample.image.split(',')[1], 'base64'));
-      console.log(name, sample.shoulder, sample.bands, JSON.stringify(sample.center.filter((_, i) => i % 4 === 0)));
+      console.log(name, sample.shoulder, sample.bands, sample.sideGradient, JSON.stringify(sample.center.filter((_, i) => i % 4 === 0)));
     }
   }
   const [colDark, colClear, colClosed, colOpen] = ['dark','noShadow','closed','open'].map(key => result[key].center);
@@ -134,6 +143,8 @@ try {
   }
   const edge = colClosed.findIndex(v => v >= (colClear[first] + colDark[first]) / 2);
   assert.ok(Math.abs(edge - 268) <= 8, `the physical shadow edge must stay in place (${edge})`);
+  assert.ok(result.closed.sideGradient !== null && result.closed.sideGradient < 20,
+    `the side of the light must stay soft (${result.closed.sideGradient})`);
   assert.ok(result.higher.center[440] > result.higher.center[200] + 8, 'ordinary sun elevation still casts the rail shadow');
   assert.equal(await reportPageErrors(), false);
   console.log('OK: low sunlight has a smooth penumbra at both zooms, while the rail still casts a shadow');

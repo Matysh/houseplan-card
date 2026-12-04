@@ -395,8 +395,11 @@ export const PHYSICAL_SHADOW_GLSL = `
       if (weight<=0.0) continue;
       total+=weight;
       float halfChord=sqrt(max(0.0,1.0-offset*offset))*reach.x;
+      // Stagger the horizontal taps by depth row. The wider coverage
+      // keeps the lateral penumbra soft without undoing row integration.
+      float spread=fract(floor(y)*.61803398875);
       for (int side=0; side<2; side++) {
-        float x=pixel.x+(float(side)-.5)*halfChord;
+        float x=pixel.x+(2.0*float(side)-1.0)*spread*halfChord;
         float start=floor(x), fraction=x-start;
         for (int col=0; col<2; col++) {
           vec2 tap=clamp((vec2(start+float(col),floor(y))+.5)*uHpShadowTexel,
