@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1955,
+  "revision": 1956,
   "active": "beta21b4",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -480618,7 +480618,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.0-beta.4",
@@ -493129,7 +493129,8 @@
           "en": "## v2.1.0-beta.4 — 2026-12-05\n\n- Keep real devices on their original floor when adding a backup space that uses the same Home Assistant areas (#1681).\n- Optionally copy a floor's devices as static virtual icons at their existing positions. Keep resolved MDI icons in current-space exports for static import copies (#1680).\n- Restore the nightly selector inventory check by registering two existing internal hooks (#1679).\n- Restore a recreated Home Assistant panel as one complete 3D frame from cache, then update it in place when the connection returns (#1677).\n- Keep the selected channel on existing markers when Home Assistant splits a device, and share the parent radio's Zigbee signal and links across its channels (#1678).\n- Update four stable browser checks and 25 approved 3D visual references from the 2.1.0-beta.3 audit (#1676)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.0-beta.4"
     }
   },
   "published": {
@@ -500107,7 +500108,8 @@
     "ship-review:result:876b3a0d-b97d-453c-a8d3-64e575f5f9f8": "1f9b30d5061ed42eaab16dda3b47b202b084fa25b5f2a0bbadf2163f9da45915",
     "beta21b4-20261205-publish-7b7d32899:runner-report": "0ea5b0d67dba1ad8fa02a4dd5b5be82d6e51317937f48a2f4bc2693d074655c3",
     "beta21b4-20261205-publish-7b7d32899:metrics": "4aaf078317e8c2add611a7b66732e4cc6503b69d2d24682b5af170b8ff23b927",
-    "beta21b4-20261205-publish-7b7d32899:prepared:dd91e7f9-1136-453b-9a12-2cba89fe8e45": "09f6255dafdf64ca1c0a7bccf5e19cf70bc32efbb306f355dce64727318b781f"
+    "beta21b4-20261205-publish-7b7d32899:prepared:dd91e7f9-1136-453b-9a12-2cba89fe8e45": "09f6255dafdf64ca1c0a7bccf5e19cf70bc32efbb306f355dce64727318b781f",
+    "beta21b4-20261205-publish-7b7d32899:started:1955": "c15e62f2df90512df9a70350308f83ed04ce56f159a6f83ac0de3e9def7d2af6"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
