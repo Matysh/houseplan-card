@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34360,
+  "revision": 34361,
   "nextTicket": 877,
   "nextFence": 877,
   "tasks": {
@@ -6851,7 +6851,16 @@
         "docs/CHANGELOG.ru.md",
         "docs/data-hp-contract.json",
         "docs/release-ledger/v2.0.1/1679.json"
-      ]
+      ],
+      "s6": {
+        "id": "20261205T092657759-8e4b0766",
+        "name": "Тесты для задачи #1679 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-1679-verify.QrkN1O/.git/process-next/runs/20261205T092657759-8e4b0766/report.json",
+        "materialSha": "22ca85438da88c5efc616d4067c4c42ff762a8a4",
+        "status": "passed",
+        "finishedAt": "2026-12-05T09:27:51.663Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7695,9 +7704,9 @@
     "fence": 876,
     "materialSha": "22ca85438da88c5efc616d4067c4c42ff762a8a4",
     "expectedBase": "0864fdc76d5b28897b8ea371da67499c6c809dfe",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796462806049,
-    "expiresAt": 1796463164894,
+    "expiresAt": 1796466472342,
     "patchId": "4bea307770aa9e30c47a18e63059fc0082a8e4e7"
   },
   "events": {
@@ -7707,6 +7716,10 @@
     },
     "finish:523aa38c-a928-4d7f-a8a0-842139b1fe75": {
       "digest": "ce825ca0e1fef8ce5b409673fc553620732e670024acc138efd3377d25381dfa",
+      "issue": 1679
+    },
+    "finish:25be8b6e-9cec-4c8b-8e52-9c285b6d797a:finish:3:s6-complete": {
+      "digest": "3c1cf5d4d2094423d5254c59f78228f7540c8f0f367234c56880053e581c4a43",
       "issue": 1679
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
