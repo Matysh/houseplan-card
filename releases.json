@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1957,
+  "revision": 1958,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -493490,6 +493490,17 @@
           "status": "not-required",
           "inventoryComplete": true
         }
+      },
+      "delivery": {
+        "status": "verified",
+        "attempts": 1,
+        "discoveryAvailable": true,
+        "source": "github-release-feed",
+        "tag": "v2.1.0-beta.4",
+        "artifactDigest": "c3d1a424798b1d073d9f6876fed981a4b998d879c767fe2b1a3879a3e8843804",
+        "assetName": "houseplan.zip",
+        "bytes": 4488290,
+        "observedAt": "2026-12-05T15:28:02.656Z"
       }
     }
   },
@@ -500469,7 +500480,8 @@
     "beta21b4-20261205-publish-7b7d32899:metrics": "4aaf078317e8c2add611a7b66732e4cc6503b69d2d24682b5af170b8ff23b927",
     "beta21b4-20261205-publish-7b7d32899:prepared:dd91e7f9-1136-453b-9a12-2cba89fe8e45": "09f6255dafdf64ca1c0a7bccf5e19cf70bc32efbb306f355dce64727318b781f",
     "beta21b4-20261205-publish-7b7d32899:started:1955": "c15e62f2df90512df9a70350308f83ed04ce56f159a6f83ac0de3e9def7d2af6",
-    "beta21b4-20261205-publish-7b7d32899:published": "9bcba1b8e2f84f91e38120d9a5f1f9586d4ed58c7dafb3c94a728aef2b998444"
+    "beta21b4-20261205-publish-7b7d32899:published": "9bcba1b8e2f84f91e38120d9a5f1f9586d4ed58c7dafb3c94a728aef2b998444",
+    "beta21b4-20261205-publish-7b7d32899:completion:20d45611-08c1-4509-ba77-61c96d386bd9": "ba5495c76e0ac9c9461859e0331d19a18d749b9caf429d362bf9017b7e4277e2"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
