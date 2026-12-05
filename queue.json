@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34641,
+  "revision": 34642,
   "nextTicket": 880,
   "nextFence": 880,
   "tasks": {
@@ -3907,38 +3907,6 @@
         "sourceSha": "55d6b21782f947114e40fcbfadcca1771a2869ed"
       }
     },
-    "1585": {
-      "issue": 1585,
-      "branch": "codex/1585-release-ledger",
-      "track": "ship",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "0cbebe62bf00edd3689b691be6fbaa71cd5f9a84",
-      "mergedSha": "ea3cfd012af67df72bab8a9ffadc86b2cd9c66af",
-      "mergedAt": 1795705027008,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1587": {
       "issue": 1587,
       "branch": "codex/1587-warm-floor-wall-base",
@@ -6872,7 +6840,8 @@
       },
       "releaseTag": "v2.1.0-beta.4",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "1ebe4236aeb61b6b7447e2234df7052e7e9e3a95"
       }
     }
   },
@@ -7739,6 +7708,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:47536914359:1:1682": {
+      "digest": "45af1742c6b88d72d5aaaa0177a9ac41cbf7f6bd81172fc75d8b508024612762",
+      "issue": 1682,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1682,
+        "at": 1796485032961,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "1ebe4236aeb61b6b7447e2234df7052e7e9e3a95"
       }
     }
   },
