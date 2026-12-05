@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34505,
+  "revision": 34506,
   "nextTicket": 879,
   "nextFence": 879,
   "tasks": {
@@ -7692,20 +7692,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "code:1680:review:1680:1:84d8cf844f2a13d54661fe17d013434d82f3becf:925ec732c2c9d73289775fecc4c2959b57049d69": {
-      "issue": 1680,
-      "kind": "code",
-      "requestId": "review:1680:1:84d8cf844f2a13d54661fe17d013434d82f3becf:925ec732c2c9d73289775fecc4c2959b57049d69",
-      "materialSha": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
-      "expectedBase": "925ec732c2c9d73289775fecc4c2959b57049d69",
-      "patchId": "84d8cf844f2a13d54661fe17d013434d82f3becf",
-      "status": "pending",
-      "presentation": {
-        "round": 1,
-        "occurredAt": "2026-12-05T14:36:28.786Z"
-      },
-      "runId": 47531508165
     }
   },
   "waiting": [],
