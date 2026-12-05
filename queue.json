@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34442,
+  "revision": 34443,
   "nextTicket": 878,
   "nextFence": 878,
   "tasks": {
@@ -7766,6 +7766,10 @@
       "digest": "7dc278f371b0b222cd1522769d30d13e9eb0a3300a787816a3d0266abf23881c",
       "issue": 1681
     },
+    "github:47530329983:1:completions:message:e27e83b47a1403df9ee50646912955425692a84181686c303e695d156727e1d1": {
+      "digest": "361d7f69b32419c65bbbf9124e74b2936006386d152744536750094206a22bce",
+      "issue": 1681
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7850,7 +7854,8 @@
         "reviewChanges": "`build_space_merge` строит одно и то же независимое пространство для JSON/ZIP preview и apply. При сборке берём множество зон из комнат уже сохранённого плана, удаляем только `area` у конфликтующей импортируемой комнаты. Все существующие комнаты, свободные входящие привязки и две политики дубликатов остаются неизменными. Полный импорт не проходит через этот участок. Существующие ошибочные дубли не редактируем задним числом.\n\nАдресный HA-профиль: `pytest -q tests_backend/test_ha_import_export.py -k keeps_occupied_areas`. До правки две проверки падают точно на перенесённой привязке; после — 2/2. Обе проходят export → preview → prepare_apply с занятой и свободной зонами, явно привязанным маркером и позицией устройства из реестра. Проверяются ненарушенные связи и координаты оригиналов и отсутствие живых привязок у статичных копий.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
