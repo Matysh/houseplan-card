@@ -217,6 +217,10 @@ test('frontend write paths adopt canonical candidates before persistence (#224)'
     new URL('../src/houseplan-card.ts', import.meta.url),
     'utf8',
   );
+  const editorSource = readFileSync(
+    new URL('../src/houseplan-editor-runtime.ts', import.meta.url),
+    'utf8',
+  );
   assert.match(source, /enqueueSerializedWrite\(this\._writeChain, async \(\) =>/);
   assert.match(
     source,
@@ -231,9 +235,17 @@ test('frontend write paths adopt canonical candidates before persistence (#224)'
     source,
     /const canonicalCandidate = canonicalizeConfigWrite\(candidate\);[\s\S]*config: canonicalCandidate/,
   );
-  // #500: the reactive root is replaced only when canonicalization changed
-  // content — the rule moved into the identity owner with the writers.
-  assert.match(source, /this\._adoption\.stageConfigCandidate\(candidate\);\s*const discoveryWrite = this\.roomDeviceDiscovery\?\.prepare\(candidate\);\s*try \{\s*const contactLayout=discoveryWrite\?\.placements\.length \? undefined\s*: await contactConfigPatch\(this\.host,discoveryWrite\?\.config \|\| candidate\);\s*if \(candidateCurrent && !candidateCurrent\(\)\) throw Object\.assign\(new Error\('candidate changed before dispatch'\), \{ code: 'conflict' \}\);\s*await this\._sendConfigCandidate\(discoveryWrite\?\.config \|\| candidate,contactLayout,acknowledgementCurrent,roomLabels\);/);
+  assert.match(
+    eagerCardSource,
+    /this\._adoption\.stageConfigCandidate\(candidate\);\s*await this\._sendConfigCandidate\(candidate\);/,
+    'the View writer stages the canonical candidate before sending it',
+  );
+  assert.match(
+    editorSource,
+    /this\.host\._adoption\.stageConfigCandidate\(candidate\);\s*const discoveryWrite = appendedPositions \? undefined : this\.roomDeviceDiscovery\?\.prepare\(candidate\);\s*try \{\s*const contactLayout\s*=\s*appendedPositions \?\? \(discoveryWrite\?\.placements\.length \? undefined\s*:\s*await contactConfigPatch\(this\.host,\s*discoveryWrite\?\.config \|\| candidate\)\);\s*if \(candidateCurrent && !candidateCurrent\(\)\) throw Object\.assign\(new Error\('candidate changed before dispatch'\), \{ code: 'conflict' \}\);\s*await this\.host\._sendConfigCandidate\(discoveryWrite\?\.config \|\| candidate,\s*contactLayout,\s*acknowledgementCurrent,\s*roomLabels\);/,
+    'the editor stages before dispatch and preserves explicit copy placements, the conflict guard and contact fallback',
+  );
+  // #500: replace the reactive root only if canonicalization changed content.
   assert.match(
     readFileSync(new URL('../src/config-adoption.ts', import.meta.url), 'utf8'),
     /stageConfigCandidate\(candidate: ServerConfig\): void \{\s*const fingerprint = contentFingerprint\(candidate\);\s*if \(fingerprint !== contentFingerprint\(this\.config\)\) this\.setConfig\(candidate\);/,
