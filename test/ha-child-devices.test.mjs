@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { areaLqi, buildDevices } from '../test-build/devices.js';
 import { deviceLqi } from '../test-build/device-signal.js';
-import { resolveToggleIntent, toggleCommandEntityIds, toggleEntityCandidates } from '../test-build/device-toggle.js';
+import {
+  projectedTapAction, resolveToggleIntent, toggleCommandEntityIds, toggleDefaultDomain, toggleEntityCandidates,
+} from '../test-build/device-toggle.js';
 import { mapTopologies, normalizeZhaTopology, resolveMappedTopologyHover } from '../test-build/zigbee-topology.js';
 
 const ieee = '00:12:4b:00:00:00:00:01';
@@ -37,9 +39,14 @@ function frame(split, markers, overrides = {}) {
   const reading = lqi => ({ lqi, provider: 'zha', available: true, observed_at: 1, measurement_at: null });
   const hass = {
     devices, entities, states: Object.fromEntries([left, right].map(id => [id, { state: 'off', attributes: {} }])),
-    services: { light: { turn_on: {}, turn_off: {} } },
+    services: { light: { turn_on: {}, turn_off: {} }, cover: { open_cover: {} } },
     zigbeeLqi: { relay: reading(180), coordinator: reading(60) },
   };
+  if (overrides.parentEntity) {
+    const { id, state, attributes = {} } = overrides.parentEntity;
+    entities[id] = { entity_id: id, device_id: 'relay', platform: 'zha' };
+    hass.states[id] = { state, attributes };
+  }
   const registry = { devices, entities, authoritative: true };
   const plan = buildDevices({
     hass, registry, markers, areaToSpace: { hall: 'floor' }, settings: { filter_seeded: true },
@@ -75,6 +82,37 @@ test('#1678 a parent with multiple channels needs a choice before any service ca
   assert.equal(view.intent('auto').noneReason, 'choose-channel');
   assert.deepEqual(view.targets('auto'), []);
   assert.deepEqual(frame(true, [{ ...automatic, toggle_entity: left }]).targets('auto'), [left]);
+});
+
+test('#1678 child channels preserve the parent action and default unless explicitly selected', () => {
+  const automatic = marker('auto', 'device:relay');
+  const explicit = { ...automatic, tap_action: 'toggle' };
+  const cover = { id: 'cover.blind', state: 'closed', attributes: { supported_features: 1 } };
+  const fixture = parentEntity => ({ parentEntity, channel: { disabled_by: 'user' } });
+
+  const closed = frame(true, [explicit], fixture(cover));
+  assert.equal(closed.intent('auto').command?.service, 'open_cover');
+  assert.deepEqual(closed.targets('auto'), [cover.id]);
+
+  const unavailable = frame(true, [explicit], fixture({ ...cover, state: 'unavailable' }));
+  assert.equal(unavailable.intent('auto').noneReason, 'unavailable');
+  assert.deepEqual(unavailable.targets('auto'), []);
+
+  const light = { id: 'light.own', state: 'off' };
+  assert.deepEqual(frame(true, [automatic], fixture(light)).targets('auto'), [light.id]);
+  assert.deepEqual(frame(true, [{ ...explicit, toggle_entity: left }], fixture(cover)).targets('auto'), [left]);
+  const stale = frame(true, [{ ...explicit, toggle_entity: right }], fixture(cover));
+  assert.equal(stale.intent('auto').noneReason, 'choose-channel');
+  assert.deepEqual(stale.targets('auto'), []);
+
+  const ownSwitch = frame(true, [automatic], fixture({ id: 'switch.own', state: 'off' })).byId('auto');
+  assert.equal(projectedTapAction(ownSwitch.tapAction, toggleDefaultDomain(ownSwitch)), 'info');
+
+  const measurement = { id: diagnostic, state: '180' };
+  const savedWithMeasurement = frame(true, [saved], { parentEntity: measurement });
+  assert.equal(savedWithMeasurement.byId(saved.id).primary, diagnostic);
+  assert.deepEqual(savedWithMeasurement.targets(saved.id), [right]);
+  assert.equal(frame(true, [explicit], { parentEntity: measurement }).intent('auto').noneReason, 'choose-channel');
 });
 
 test('#1678 all placed channels have one radio reading and route, with or without the parent marker', () => {

@@ -169,6 +169,11 @@ function domainOf(entityId: string): string {
   return entityId.slice(0, entityId.indexOf('.'));
 }
 
+function hasToggleRole(domain: string): boolean {
+  return domain === 'cover' || domain === 'valve' || domain === 'lock' || domain === 'alarm_control_panel'
+    || Object.prototype.hasOwnProperty.call(POWER_ADAPTERS, domain);
+}
+
 function serviceExists(hass: any, domain: string, service: string): boolean {
   if (!hass?.services || typeof hass.services !== 'object') return false;
   const services = hass.services?.[domain];
@@ -428,6 +433,9 @@ function resolveOwnEntity(
   let firstUnsupported: SingleResolution | null = null;
   let firstDisabled: SingleResolution | null = null;
   for (const entityId of role) {
+    // A diagnostic-only parent can use a child channel. A functional target
+    // still owns the action even if its command is temporarily unavailable.
+    if (device.childToggleEntities?.length && !hasToggleRole(domainOf(entityId))) continue;
     const result = resolveEntity(hass, registryHass, entityId, via);
     if (result.command) return result;
     const reason = result.skipped?.reason;
@@ -477,8 +485,14 @@ export function projectedTapAction(
 }
 
 export function toggleDefaultDomain(device: DevItem | undefined): string | undefined {
-  return device?.childToggleEntities?.some(id => id.startsWith('light.'))
-    ? 'light' : device?.primary?.split('.')[0];
+  const primaryDomain = device?.primary?.split('.')[0];
+  const channels = device?.childToggleEntities;
+  const selected = device?.marker?.toggle_entity;
+  // An exact saved light channel still works when the only remaining own
+  // primary is a read-only measurement. Keep the existing default otherwise.
+  if (selected?.startsWith('light.') && channels?.includes(selected)
+      && (!primaryDomain || !hasToggleRole(primaryDomain))) return 'light';
+  return primaryDomain ?? (channels?.some(id => id.startsWith('light.')) ? 'light' : undefined);
 }
 
 /** Same visibility contract as the editor's existing confirmation checkbox. */
@@ -748,12 +762,8 @@ export function resolveToggleIntent(options: ResolveToggleOptions): ResolvedTogg
   }
 
   const selected = selectedToggleEntity(device);
-  if (device.childToggleEntities?.length) {
-    const candidates = toggleEntityCandidates(device);
-    const target = selected ?? (!marker?.toggle_entity && candidates.length === 1 ? candidates[0] : null);
-    return target ? singleIntent(origin, resolveEntity(hass, registryHass, target, 'device-role'))
-      : emptyIntent(origin, 'choose-channel');
-  }
+  const channels = device.childToggleEntities;
+  if (!selected && marker?.toggle_entity && channels?.length) return emptyIntent(origin, 'choose-channel');
   const own = selected
     ? resolveEntity(
         hass,
@@ -762,11 +772,13 @@ export function resolveToggleIntent(options: ResolveToggleOptions): ResolvedTogg
         device.bindingKind === 'entity' ? 'binding' : 'device-role',
       )
     : resolveOwnEntity(hass, registryHass, device);
-  if (!own) {
-    return emptyIntent(origin, device.virtual || device.bindingKind === 'virtual'
-      ? 'no-actionable-entity' : 'no-binding');
+  if (own) return singleIntent(origin, own);
+  if (channels?.length) {
+    return channels.length === 1 ? singleIntent(origin, resolveEntity(hass, registryHass, channels[0], 'device-role'))
+      : emptyIntent(origin, 'choose-channel');
   }
-  return singleIntent(origin, own);
+  return emptyIntent(origin, device.virtual || device.bindingKind === 'virtual'
+    ? 'no-actionable-entity' : 'no-binding');
 }
 
 /** Entity which owns cover presentation, even while temporarily unavailable. */
