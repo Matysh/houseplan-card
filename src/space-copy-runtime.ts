@@ -192,7 +192,7 @@ export async function saveSpaceCopy(
     const positions = devices.length ? result.positions : undefined;
     if (positions && Object.keys(host._layout).length + devices.length > SPACE_COPY_LIMITS.positions)
       throw new SpaceCopyError('devices_limit');
-    if (positions && Object.keys(positions).some(id => Object.hasOwn(host._layout, id)))
+    if (positions && Object.keys(positions).some(id => Object.prototype.hasOwnProperty.call(host._layout, id)))
       throw new SpaceCopyError('source_invalid');
     const attempt = host._adoption.beginOptimistic(previous, result.config);
     host._adoption.stageLocalConfig(result.config);
