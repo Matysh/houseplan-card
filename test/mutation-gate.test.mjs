@@ -66,10 +66,10 @@ test('#1382 paired history guard keeps timing diagnostic and preserves the floor
 
 test('#899 invalid nightly definitions retain runtime branches and pre-ES2022 indexing', () => {
   const alias = definition('signal-topology-entity-choice-follows-last-alias');
-  assert.match(alias.patches[0].replace, /entities\[entities\.length - 1\]/);
+  assert.match(alias.patches[0].replace, /visible\[visible\.length - 1\]/);
   assert.doesNotMatch(alias.patches[0].replace, /\.at\(/);
   const roster = definition('signal-entity-reads-functional-roster-only');
-  assert.match(roster.patches[0].replace, /String\(binding\.kind\)/);
+  assert.match(roster.patches[0].replace, /binding\.kind === 'entity'/);
   assert.doesNotMatch(roster.patches[0].replace, /^\s*return device\.entities;/);
   const ack = definition('new-device-ack-forgets-rejection-ownership');
   assert.equal(ack.patches.length, 2);
