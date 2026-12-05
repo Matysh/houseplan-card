@@ -41,7 +41,7 @@ const result = await page.evaluate(async () => {
     ...base,
     tapAction: draft.tapActionTouched ? draft.tapAction : 'toggle',
     entities: splitIntoChildren ? [] : [primary, secondary],
-    ...(splitIntoChildren && { childToggleEntities: [primary, secondary] }),
+    ...(splitIntoChildren && { primary: undefined, childToggleEntities: [primary, secondary] }),
     marker: {
       ...(base.marker || {}),
       id: base.id,
@@ -112,6 +112,10 @@ const result = await page.evaluate(async () => {
     .toggle_entity === 'switch.issue178_removed';
 
   splitIntoChildren = true;
+  const runtime = card._editorRuntimeOrThrow();
+  const runtimePreview = runtime._markerPreviewDevice;
+  runtime._markerPreviewDevice = (draft) => draft.devId === base.id
+    ? card._markerPreviewDevice(draft) : runtimePreview.call(runtime, draft);
   card._markerDialog = null;
   card._openMarkerDialog({
     ...base,
@@ -130,6 +134,7 @@ const result = await page.evaluate(async () => {
   await card.updateComplete;
   out.childChannelChoiceRestoresAction = root().querySelector('#marker-toggle-hint')?.textContent.includes(secondary)
     && card._markerToggleEntityFields(card._markerDialog).toggle_entity === secondary;
+  runtime._markerPreviewDevice = runtimePreview;
 
   card._markerDialog = null;
   card._markerPreviewDevice = realPreview;
