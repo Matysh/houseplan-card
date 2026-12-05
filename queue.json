@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34490,
+  "revision": 34491,
   "nextTicket": 879,
   "nextFence": 879,
   "tasks": {
@@ -6808,7 +6808,7 @@
       "ownerDecision": null,
       "ticket": 878,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796481352701,
       "reviewEntry": 1,
       "patchId": "84d8cf844f2a13d54661fe17d013434d82f3becf",
@@ -6835,7 +6835,16 @@
         "test/space-copy-runtime.test.mjs",
         "tests_backend/test_ha_import_export.py",
         "tests_backend/test_ha_space_copy.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261205T143611975-a59d702c",
+        "name": "Тесты для задачи #1680 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1680-verify.9TJlOj/.git/process-next/runs/20261205T143611975-a59d702c/report.json",
+        "materialSha": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
+        "status": "passed",
+        "finishedAt": "2026-12-05T14:36:18.863Z",
+        "failures": []
+      }
     },
     "1681": {
       "issue": 1681,
@@ -7718,9 +7727,9 @@
     "fence": 878,
     "materialSha": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
     "expectedBase": "925ec732c2c9d73289775fecc4c2959b57049d69",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796481356953,
-    "expiresAt": 1796481663293,
+    "expiresAt": 1796484980087,
     "patchId": "84d8cf844f2a13d54661fe17d013434d82f3becf"
   },
   "events": {
@@ -7794,6 +7803,34 @@
         "layer": "product",
         "materialSha": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
         "phase": "sync"
+      }
+    },
+    "finish:cd7afc8f-5d5c-45fa-9609-6d07989f255d:finish:3:s6-complete": {
+      "digest": "279d0d742e63ca5857f64ef9bab0421f8cd678a76d8dbdf036d04c40c8426a73",
+      "issue": 1680,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1680,
+        "at": 1796481380087,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
+        "phase": "review",
+        "evidence": {
+          "id": "20261205T143611975-a59d702c",
+          "name": "Тесты для задачи #1680 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1680-verify.9TJlOj/.git/process-next/runs/20261205T143611975-a59d702c/report.json",
+          "materialSha": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
+          "status": "passed",
+          "finishedAt": "2026-12-05T14:36:18.863Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Реализация после #1681. Чекбокс выключен по умолчанию и независим от мебели/декора. В момент создания копии берём подготовленные позиции и итоговые MDI-иконки из текущей расстановки, включая автоматически добавленные устройства. У копий новые ID, витрина `static_icon` и `tap_action: none`, HA-данные и любые живые связи не копируются. Скрытые пользователем значки остаются скрытыми, выключенные HA устройства не копируются. Конфигурация и позиции фиксируются парно по обеим ревизиям. Действующая серверная проверка не ослаблена: полное совпадение исходной геометрии, оригинального конфига и метаданных всё ещё обязательно; разрешены только строго ограниченные новые статичные маркеры с новыми позициями.\n\nДля JSON «Текущее пространство» итоговые иконки записываются отдельной необязательной картой только для ID записей в экспорте. Импорт применяет валидную MDI-подсказку только когда превращает запись в статичную; явный override имеет приоритет. Полный backup, plan-only и живые маркеры не меняются.\n\nДоказательства локально: 45 Node-тестов (копирование, рантайм, архив), 6 адресных тестов в HA-харнессе (двойной CAS, реальное парное сохранение и повторное чтение, старые и новые JSON, обе политики #1681), ruff+mypy 3 изменённых Python-модулей. `node demo/smoke_space_copy_categories.mjs` прошёл в закреплённом Chromium: клавиатура и четыре комбинации опций, компактный и широкий диалоги, сохранённый MDI без ручного override и неизменная позиция, клик по копии без команды, клик по исходному значку отправляет команду. Эталонов не меняли.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
