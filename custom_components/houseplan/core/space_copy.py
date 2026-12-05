@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import re
+from typing import Any
 
 import voluptuous as vol
 
@@ -49,7 +50,8 @@ def space_copy_candidate(config: dict, source_id: str, title: str, seed: str,
         serial += 1
         return identity
 
-    walls, partitions = {}, {}
+    walls: dict[str, str] = {}
+    partitions: dict[str, str] = {}
     carriers = []
     for collection, prefix, mapping in (("wall_segments", "cw", walls), ("partitions", "cp", partitions)):
         for wall in source.get(collection, []):
@@ -85,7 +87,7 @@ def space_copy_candidate(config: dict, source_id: str, title: str, seed: str,
 
         graph = source["plan_graph"]
         nodes = {node["id"]: new_id("cn") for node in graph["nodes"]}
-        copied_graph = {
+        copied_graph: dict[str, Any] = {
             "version": 1,
             "nodes": [{"id": nodes[node["id"]], "p": copy.deepcopy(node["p"])} for node in graph["nodes"]],
             "edges": [{**copy.deepcopy(edge), "kind": "partition",
@@ -159,9 +161,9 @@ def is_saved_space_copy(candidate: dict, previous: dict | None, *,
     source_id = spaces[index - 1]["id"]
     try:
         from .graph_write import normalize_graph_config, preserve_legacy_structure
+        from .marker_placement import repair_marker_spaces
         from .room_appearance import normalize_room_appearance
         from .validation import CONFIG_SCHEMA
-        from .marker_placement import repair_marker_spaces
 
         additions = _static_marker_copies(candidate, previous, identity, added_positions or {}, previous_layout or {})
         if additions is None:

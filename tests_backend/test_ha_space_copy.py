@@ -16,7 +16,7 @@ from custom_components.houseplan.space_copy import (
     is_saved_space_copy,
     space_copy_candidate,
 )
-from custom_components.houseplan.store import get_data
+from custom_components.houseplan.store import async_save_layout_state, get_data
 from custom_components.houseplan.validation import CONFIG_SCHEMA
 from custom_components.houseplan.wall_segment_model import _wall_key
 
@@ -112,13 +112,13 @@ async def read(client):
 
 
 async def test_copy_with_static_devices_commits_positions_and_preserves_source(hass, hass_ws_client):
-    source = await setup_source(hass, "wall", 11)
+    source = normalize_room_appearance(await setup_source(hass, "wall", 11))
     source["markers"].append({"id": "original", "binding": "entity:switch.kitchen",
                               "space": "source", "tap_action": "toggle"})
     stored = {"original": {"x": .34, "y": .45, "s": "source"}}
     runtime = get_data(hass)
     await runtime.config_store.async_save({"rev": 7, "config": source})
-    await runtime.layout_store.async_save({"rev": 3, "layout": stored})
+    await async_save_layout_state(runtime, {}, stored, 3)
     client = await hass_ws_client(hass)
     config = frontend_copy(source, devices=[
         {"name": "Kitchen switch", "icon": "mdi:light-switch", "x": .34, "y": .45},
