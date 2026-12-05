@@ -700,8 +700,8 @@ const MUTANT_DEFINITIONS = [
     guard: 'node scripts/backend-test-guard.mjs area_entity_scope tests_backend/test_ha_zigbee_lqi.py',
     because: '#1029 AC11: a neighbour known only to the Zigbee network does not belong in a household read projection.',
     patches: [{ file: 'custom_components/houseplan/zigbee_lqi_model.py',
-      find: '    return {key for key in scope if (device := registry.async_get(key)) is not None\n            and getattr(device, "disabled_by", None) is None}',
-      replace: '    return {device.id for device in device_entries(registry)\n            if getattr(device, "disabled_by", None) is None}' }],
+      find: '    return {physical for key in scope if (physical := physical_device_id(registry, key)) is not None}',
+      replace: '    return {physical for device in device_entries(registry)\n            if (physical := physical_device_id(registry, device.id)) is not None}' }],
   },
   {
     id: 'zigbee-lqi-revoked-observer-1029',
@@ -2277,8 +2277,8 @@ const MUTANT_DEFINITIONS = [
     guard: 'node --test test/device-signal.test.mjs',
     because: '#867 AC1: exact own physical siblings supply diagnostics without changing the functional roster; missing parent and router controls remain negative cases.',
     patches: [{ file: 'src/device-signal.ts',
-      find: "  if (binding.kind !== 'entity') return device.entities;",
-      replace: "  if (binding.kind !== 'entity' || String(binding.kind) === 'entity') return device.entities;" }],
+      find: "  if (binding.kind === 'device' && physical === binding.ref) return device.entities;",
+      replace: "  if (binding.kind === 'entity' || (binding.kind === 'device' && physical === binding.ref)) return device.entities;" }],
   },
   {
     id: 'signal-registry-reindexed-on-every-state-frame',
@@ -2317,8 +2317,8 @@ const MUTANT_DEFINITIONS = [
     guard: 'node --test test/zigbee-provider-routes.test.mjs',
     because: '#867 AC4: the first eligible entity in configured marker order is canonical when no visible device marker exists; HA order and hover do not own the anchor.',
     patches: [{ file: 'src/zigbee-topology.ts',
-      find: '    const representative = physical.length === 1 ? physical[0] : !physical.length ? entities[0] : undefined;',
-      replace: '    const representative = physical.length === 1 ? physical[0] : !physical.length ? entities[entities.length - 1] : undefined;' }],
+      find: '    const representative = (physical.length === 1 ? physical[0] : !physical.length ? visible[0] : undefined)?.item;',
+      replace: '    const representative = (physical.length === 1 ? physical[0] : !physical.length ? visible[visible.length - 1] : undefined)?.item;' }],
   },
   {
     id: 'opening-popup-keeps-retained-config-object',
@@ -13787,8 +13787,8 @@ const MUTANT_DEFINITIONS = [
       + 'the deliberate first-own-entity fallback in #867 does not invent a physical device identity (#54 AC8)',
     patches: [{
       file: 'src/zigbee-topology.ts',
-      find: '    const representative = physical.length === 1 ? physical[0] : !physical.length ? entities[0] : undefined;',
-      replace: '    const representative = physical.length >= 1 ? physical[0] : entities[0];',
+      find: '    const representative = (physical.length === 1 ? physical[0] : !physical.length ? visible[0] : undefined)?.item;',
+      replace: '    const representative = (physical.length >= 1 ? physical[0] : visible[0])?.item;',
     }],
   },
   {
