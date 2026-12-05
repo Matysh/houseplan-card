@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the stable smoke check for 3D panel recovery and cover its first-frame barrier (#1683).
+
 ## v2.1.0-beta.4 — 2026-12-05
 
 - Keep real devices on their original floor when adding a backup space that uses the same Home Assistant areas (#1681).

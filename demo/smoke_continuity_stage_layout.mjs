@@ -5,6 +5,7 @@ const { page, browser } = await launch({ width: 960, height: 820 });
 const report = await page.evaluate(() => {
   const settle = window.__card._settleContinuityFrame;
   const paintReady = window.__card._continuityPaintReady;
+  const cachedPanel = window.__card._usingCached3dPanel;
   const out = {}, diagnostics = {};
   const verify = (name, run) => {
     try { run(); out[name] = true; }
@@ -12,11 +13,23 @@ const report = await page.evaluate(() => {
   };
   const expect = (value, message) => { if (!value) throw Error(message); };
   const host = ({ state = 'steady', complete = true, valid = true, assets = true,
-    projection = 'flat', webglCopied = true, booting = false, staged = false, refuseGeometryRead = false } = {}) => {
-    const calls = { geometry: 0, assets: 0, webgl: 0, complete: [], barriers: [], updates: 0 };
+    projection = 'flat', webglCopied = true, booting = false, staged = false, refuseGeometryRead = false,
+    scoped = false, firstFramePending = false } = {}) => {
+    const calls = { geometry: 0, assets: 0, webgl: 0, firstFrame: [], complete: [], barriers: [], updates: 0 };
+    const authority = {};
     const value = {
       isConnected: true, _booting: booting, _continuityDataReady: true,
-      _renderProjection: projection,
+      _mode: 'view', _space: 'floor', _renderProjection: projection, _desiredProjection: projection,
+      planHost: { authorityKey: authority, environment: { permissions: { read: true } } },
+      _scoped3dHintOwner: scoped ? authority : undefined,
+      _warmSlot: scoped ? { planAuthority: authority } : undefined,
+      _warmVp: scoped ? { mode: 'view', projection: 'iso', space: 'floor' } : undefined,
+      _usingCached3dPanel: cachedPanel,
+      _isoSceneRuntime: projection === 'iso' ? {} : null,
+      _isoFirstFrame: { pending(mode, nativeScene) {
+        calls.firstFrame.push([mode, nativeScene]);
+        return firstFramePending;
+      } },
       _spatial: { hasCurrentPaint() { calls.webgl++; return webglCopied; } },
       _candidateDeviceSnapshot: staged ? {} : null, _visibleDeviceSnapshot: null, _stagedToken: -1,
       _continuity: {
@@ -36,9 +49,9 @@ const report = await page.evaluate(() => {
       _visualFrameFingerprint() { return 'exact-frame'; },
       requestUpdate() { calls.updates++; },
     };
-    return { value, calls };
+    return { value, calls, releaseFirstFrame() { firstFramePending = false; } };
   };
-  verify('compiledHostMethodsAvailable', () => expect(typeof settle === 'function' && typeof paintReady === 'function', 'missing actual host methods'));
+  verify('compiledHostMethodsAvailable', () => expect([settle, paintReady, cachedPanel].every(fn => typeof fn === 'function'), 'missing actual host methods'));
   verify('completeSteadyDoesNotMeasureOrPaint', () => {
     const { value, calls } = host({ refuseGeometryRead: true });
     settle.call(value, true);
@@ -55,6 +68,21 @@ const report = await page.evaluate(() => {
         expect(calls.barriers.length === Number(state !== 'steady' && webglCopied), state + ': generic barrier started without a new WebGL frame');
       }
     }
+  });
+  verify('scopedCachedPanelWaitsForFirstFrameEvenAfterWebGLCopy', () => {
+    const { value, calls, releaseFirstFrame } = host({
+      complete: false, projection: 'iso', scoped: true, firstFramePending: true, webglCopied: true,
+    });
+    expect(cachedPanel.call(value), 'fixture did not enter the real scoped recovery branch');
+    settle.call(value, true);
+    expect(calls.firstFrame.length === 1 && calls.firstFrame[0][0] === 'iso' && calls.firstFrame[0][1] === true,
+      'the scoped recovery must consult the native first-frame barrier');
+    expect(calls.complete.length === 0 && calls.assets === 0 && calls.webgl === 0,
+      'a copied canvas must not publish the scoped cache while its first-frame barrier is pending');
+    releaseFirstFrame();
+    settle.call(value, true);
+    expect(calls.complete.length === 1 && calls.complete[0] === 'exact-frame' && calls.webgl === 1,
+      'the valid copied frame should become complete when the barrier opens');
   });
   verify('coldCompletionStillRequiresPositiveStageAndAssets', () => {
     for (const valid of [false, true]) for (const assets of [false, true]) {
