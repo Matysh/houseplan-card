@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 34270,
-  "nextTicket": 875,
+  "revision": 34271,
+  "nextTicket": 876,
   "nextFence": 875,
   "tasks": {
     "934": {
@@ -6833,14 +6833,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1678-device-children",
-      "materialSha": "177f9884e3628c27d813bb0c2d08566130118bf9",
+      "materialSha": "0864fdc76d5b28897b8ea371da67499c6c809dfe",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 874,
-      "queued": false,
+      "ticket": 875,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796454864886,
-      "reviewEntry": 3,
+      "readyAt": 1796455908007,
+      "reviewEntry": 4,
       "patchId": "65de27d57a383799019d4c7e73ec31b9272b91d5",
       "changedFiles": [
         "custom_components/houseplan/zigbee_lqi.py",
@@ -6893,13 +6893,6 @@
         "execution": "github"
       },
       "reviewRound": null,
-      "reviewRequest": "review:1678:3:65de27d57a383799019d4c7e73ec31b9272b91d5:cf5f087425f17da7d6a433822756aad866e06674",
-      "reviewMaterial": {
-        "materialSha": "177f9884e3628c27d813bb0c2d08566130118bf9",
-        "expectedBase": "cf5f087425f17da7d6a433822756aad866e06674",
-        "patchId": "65de27d57a383799019d4c7e73ec31b9272b91d5"
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1678:3:65de27d57a383799019d4c7e73ec31b9272b91d5:cf5f087425f17da7d6a433822756aad866e06674",
         "at": 1796455201219
@@ -7739,7 +7732,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1678
+  ],
   "active": null,
   "events": {
     "github:47489989525:1:completions:message:310dbc7bea58db8e9a67d439787683563710736f056b77ae8bf0dd8f8c4bb7a0": {
@@ -8103,6 +8098,29 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:88a6bc8f-fe6e-4605-a2db-d3db7e18403f": {
+      "digest": "cfd35e4060341651ee73af33ae61e360e7ea51666903cf4e21d1c4dc90a5dfb9",
+      "issue": 1678,
+      "message": {
+        "kind": "queued",
+        "issue": 1678,
+        "at": 1796455908007,
+        "entry": 4,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0864fdc76d5b28897b8ea371da67499c6c809dfe",
+        "evidence": {
+          "id": "20261205T070743973-551c5118",
+          "requestId": "s6:1678:363a2df31c4521ee5e2d525cf7552a19",
+          "runId": 47492228219,
+          "materialSha": "177f9884e3628c27d813bb0c2d08566130118bf9",
+          "status": "passed",
+          "finishedAt": "2026-12-05T07:14:10.298Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47492228219",
+          "execution": "github"
+        }
       }
     }
   },
