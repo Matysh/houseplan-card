@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 34194,
-  "nextTicket": 873,
+  "revision": 34195,
+  "nextTicket": 874,
   "nextFence": 873,
   "tasks": {
     "934": {
@@ -6836,11 +6836,11 @@
       "materialSha": "f63363291fbd5b5dd8fd4dc3bf9c9ca3a3db19ea",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 872,
-      "queued": false,
+      "ticket": 873,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796452711901,
-      "reviewEntry": 1,
+      "readyAt": 1796453562631,
+      "reviewEntry": 2,
       "patchId": "60f5f1ce2294f5d058e7a1db5f0fd4db62216e6e",
       "changedFiles": [
         "custom_components/houseplan/zigbee_lqi.py",
@@ -6872,7 +6872,6 @@
         "test/mutation-gate.test.mjs",
         "tests_backend/test_ha_zigbee_lqi.py"
       ],
-      "reason": "s6-budget-expansion",
       "notice": {
         "key": "1:s6-budget-expansion",
         "reason": "s6-budget-expansion",
@@ -7718,7 +7717,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1678
+  ],
   "active": null,
   "events": {
     "github:47489989525:1:completions:message:310dbc7bea58db8e9a67d439787683563710736f056b77ae8bf0dd8f8c4bb7a0": {
@@ -7849,6 +7850,19 @@
           "detail": "62 обязательных запусков при лимите 36",
           "eventId": "finish:3b3f1465-02d0-4dd8-9908-cdcfe2284213:finish:4:return:return:1678"
         }
+      }
+    },
+    "finish:9a6ecd33-a946-43ae-a0f3-2414e570af12": {
+      "digest": "d2b086f6fee3ea15387db852459f80267045f783c183153ada1fb48a4a0d6f20",
+      "issue": 1678,
+      "message": {
+        "kind": "queued",
+        "issue": 1678,
+        "at": 1796453562631,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f63363291fbd5b5dd8fd4dc3bf9c9ca3a3db19ea"
       }
     }
   },
