@@ -1196,6 +1196,8 @@
     "backup-recovery",
     "opening-orphan",
     "vacuum-route-missing-group",
-    "device-resize-status"
+    "device-resize-status",
+    "model-view-notice",
+    "stair-underside"
   ]
 }

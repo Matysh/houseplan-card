@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1679,
+  "baseStable": "v2.0.1",
+  "category": "infra",
+  "rationale": "Classifies two existing internal selectors in the machine-readable contract; no public hooks or runtime behavior change.",
+  "summary": {
+    "ru": "Восстановлена фоновая проверка реестра внутренних селекторов.",
+    "en": "Restore the background check of the internal selector inventory."
+  }
+}
