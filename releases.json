@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1974,
+  "revision": 1975,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -493505,7 +493505,7 @@
       },
       "completion": {
         "issues": {
-          "status": "pending",
+          "status": "running",
           "eligible": [
             1676,
             1677,
@@ -493528,13 +493528,8 @@
             1677,
             1678,
             1680,
-            1681
-          ],
-          "errors": [
-            {
-              "issue": 1679,
-              "reason": "GitHub PUT failed (400)"
-            }
+            1681,
+            1679
           ]
         },
         "retire-beta": {
@@ -500546,7 +500541,8 @@
     "beta21b4-20261205-publish-7b7d32899:completion:57592c10-6fde-4364-ad21-79e0c76d43e5": "7fc13032283f058beb7526dec62930ca4aa473e3953161da1429611878e833e0",
     "beta21b4-20261205-publish-7b7d32899:completion:5aa5516f-e0ff-4df0-b8f1-4aed4db499b8": "72262e3c2d68232d4e3c7588344b97d5eff5c776140dd4f748a791122bcafee6",
     "beta21b4-20261205-publish-7b7d32899:completion:d24e4945-bd3b-45f8-addb-f5e4d03058a1": "3b4d4d4be454ee9319f42999722298fc18afe3452c1260150223d20762081bdb",
-    "beta21b4-20261205-publish-7b7d32899:completion:fe4cdbb4-742d-489d-996f-d3ca1aac1f2c": "17e0bbfcf003c05396c954bc3aab79d74d4787fdc0e06e0dccfdd59a2787ee24"
+    "beta21b4-20261205-publish-7b7d32899:completion:fe4cdbb4-742d-489d-996f-d3ca1aac1f2c": "17e0bbfcf003c05396c954bc3aab79d74d4787fdc0e06e0dccfdd59a2787ee24",
+    "beta21b4-20261205-publish-7b7d32899-complete:completion:bf8b2c7c-e832-4300-8a8c-9fa0a88574e8": "a715945ead619bd118d6ad903228274150edecc60d663d69aa0898588e66ac93"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
