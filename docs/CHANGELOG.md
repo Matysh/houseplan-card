@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.0-beta.4 — 2026-12-05
+
 - Keep real devices on their original floor when adding a backup space that uses the same Home Assistant areas (#1681).
 - Optionally copy a floor's devices as static virtual icons at their existing positions. Keep resolved MDI icons in current-space exports for static import copies (#1680).
 - Restore the nightly selector inventory check by registering two existing internal hooks (#1679).
