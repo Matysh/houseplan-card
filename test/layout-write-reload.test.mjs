@@ -73,6 +73,7 @@ function harness() {
     _adoptInitialSpace: noop, _resumePendingNavMode: noop, _restoreZoom: noop, _restoreKioskViewport: () => false,
     _cacheSnapshot: event('cache'), _maybeRebuildDevices: event('devices'), _ensureLiveSyncSubscriptions: noop,
     _observeStartupFloor: noop, _primeStartupFloorRead: noop,
+    _usingCached3dPanel: () => proto._usingCached3dPanel.call(host),
     requestUpdate: event('update'), _showToast: message => events.push(message),
     // The port is card-only; execute the real capture method used by release/history.
     _toastPresentation: { captureContext: () => ({ owner: null }) },
