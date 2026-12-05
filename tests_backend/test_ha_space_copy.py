@@ -111,6 +111,49 @@ async def read(client):
     return result["result"]
 
 
+async def test_copy_with_static_devices_commits_positions_and_preserves_source(hass, hass_ws_client):
+    source = await setup_source(hass, "wall", 11)
+    source["markers"].append({"id": "original", "binding": "entity:switch.kitchen",
+                              "space": "source", "tap_action": "toggle"})
+    stored = {"original": {"x": .34, "y": .45, "s": "source"}}
+    runtime = get_data(hass)
+    await runtime.config_store.async_save({"rev": 7, "config": source})
+    await runtime.layout_store.async_save({"rev": 3, "layout": stored})
+    client = await hass_ws_client(hass)
+    config = frontend_copy(source, devices=[
+        {"name": "Kitchen switch", "icon": "mdi:light-switch", "x": .34, "y": .45},
+        {"name": "Auto sensor", "icon": "mdi:motion-sensor", "x": .7, "y": .8},
+    ])
+    copied = config["markers"][1:]
+    positions = {copied[0]["id"]: {"x": .34, "y": .45, "s": "sproof"},
+                 copied[1]["id"]: {"x": .7, "y": .8, "s": "sproof"}}
+    message = {"type": "houseplan/config/set", "config": config, "expected_rev": 7,
+               "expected_layout_rev": 2, "contact_layout": positions}
+    await client.send_json_auto_id(message)
+    refused = await client.receive_json()
+    assert not refused["success"] and refused["error"]["code"] == "conflict"
+    await client.send_json_auto_id({**message, "expected_layout_rev": 3})
+    accepted = await client.receive_json()
+    assert accepted["success"], accepted
+    pair = accepted["result"]
+    fresh_config = (await read(client))["config"]
+    assert fresh_config["spaces"][0] == source["spaces"][0]
+    assert fresh_config["markers"][0] == source["markers"][0]
+    assert fresh_config["markers"][1:] == copied
+    assert all(m["binding"] == "virtual" and m["tap_action"] == "none" and m["display"] == "static_icon" for m in copied)
+    assert pair["layout"] == {**stored, **positions}
+    await client.send_json_auto_id({"type": "houseplan/layout/get"})
+    reopened = await client.receive_json()
+    assert reopened["result"]["layout"] == pair["layout"]
+    assert is_saved_space_copy(fresh_config, source, added_positions=positions, previous_layout=stored)
+    assert not is_saved_space_copy(fresh_config, source, added_positions={}, previous_layout=stored)
+    unsafe = copy.deepcopy(fresh_config)
+    unsafe["markers"][1]["controls"] = ["switch.kitchen"]
+    assert not is_saved_space_copy(unsafe, source, added_positions=positions, previous_layout=stored)
+    incoming_old_layout = {**stored, copied[0]["id"]: {"x": 1, "y": 2, "s": "source"}}
+    assert not is_saved_space_copy(fresh_config, source, added_positions=positions, previous_layout=incoming_old_layout)
+
+
 async def test_1024_writer_guard_is_under_cas_and_preserves_extended_openings(hass, hass_ws_client):
     source = await setup_source(hass, "wall", 11)
     source["spaces"][0]["openings"][0]["opening_features"] = {

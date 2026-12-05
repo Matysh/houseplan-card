@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1680,
+  "baseStable": "v2.0.1",
+  "category": "major",
+  "rationale": "Adds an optional device copy workflow to the floor copy dialog, with safe static icons and resolved MDI appearance retained in space exports.",
+  "summary": {
+    "ru": "Копируйте расстановку устройств вместе с этажом: значки сохраняют имена и иконки, но не управляют оригиналами.",
+    "en": "Copy a floor's device arrangement as independent static icons, keeping names and the icons shown on the original floor."
+  }
+}

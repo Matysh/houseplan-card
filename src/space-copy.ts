@@ -1,16 +1,20 @@
-import type { ServerConfig, OpeningCfg } from './types';
+import type { ServerConfig, OpeningCfg, Marker } from './types';
 import { clearOpeningBindings } from './opening-features';
 import { transportOpeningOrientations, type OpeningOrientationSpace } from './opening-orientation';
 import { projectGraphSpace, type PlanGraph } from './plan-graph';
 import { commitWallSegmentModel } from './wall-segment-model';
 import { remapWorkstationItems } from './iso-lab-workstation';
 import type { DecorShape } from './editors/decor/types';
+import { canonicalizePosition } from './coordinate-canonicalization';
+import type { DeviceLayout } from './device-position-history';
 
 export const SPACE_COPY_LIMITS = Object.freeze({
   spaces: 50,
   partitions: 2000,
   openings: 500,
   decor: 1000,
+  markers: 2000,
+  positions: 5000,
   columns: 500,
   stairs: 250,
 });
@@ -22,6 +26,7 @@ export type SpaceCopyErrorCode =
   | 'partitions_limit'
   | 'openings_limit'
   | 'decor_limit'
+  | 'devices_limit'
   | 'columns_limit'
   | 'stairs_limit'
   | 'opening_host_missing'
@@ -41,12 +46,22 @@ type GeometryRecord = Record<string, unknown> & { id: string };
 export interface SpaceCopyOptions {
   furniture?: boolean;
   decor?: boolean;
+  devices?: readonly SpaceCopyDevice[];
+}
+
+export interface SpaceCopyDevice {
+  name: string;
+  icon: string;
+  x: number;
+  y: number;
+  hidden?: boolean;
 }
 
 export interface SpaceCopyResult {
   config: ServerConfig;
   space: SpaceRecord & { id: string; title: string };
   sourceIndex: number;
+  positions: DeviceLayout;
 }
 
 const own = (value: object, key: PropertyKey): boolean =>
@@ -105,7 +120,8 @@ const COPY_KEYS = [
 
 /**
  * Build an immutable full-config candidate. Room-owned walls become
- * independent partitions; markers and layout live outside the copied space.
+ * independent partitions. An optional roster snapshot creates independent
+ * virtual icons and a layout delta, never copies live HA bindings.
  */
 export function createSpaceCopyCandidate(
   input: ServerConfig,
@@ -240,5 +256,22 @@ export function createSpaceCopyCandidate(
   })) } as unknown as OpeningOrientationSpace, copiedSpace as unknown as OpeningOrientationSpace);
   const config = clone(input);
   config.spaces.splice(sourceIndex + 1, 0, copiedSpace);
-  return { config, space: copiedSpace, sourceIndex };
+  const positions: DeviceLayout = {};
+  const devices = options.devices || [];
+  if (devices.length) {
+    const markers = config.markers ||= [];
+    if (markers.length + devices.length > SPACE_COPY_LIMITS.markers) throw new SpaceCopyError('devices_limit');
+    const existing = new Set(markers.map(marker => marker.id));
+    for (const [index, device] of devices.entries()) {
+      const id = `v_${seed}_${index.toString(36)}`;
+      if (existing.has(id) || !point([device.x, device.y])) throw new SpaceCopyError('source_invalid');
+      const marker: Marker = {
+        id, binding: 'virtual', space: newSpaceId, name: device.name, icon: device.icon,
+        display: 'static_icon', tap_action: 'none', ...(device.hidden ? { hidden: true } : {}),
+      };
+      markers.push(marker);
+      positions[id] = canonicalizePosition({ x: device.x, y: device.y, s: newSpaceId });
+    }
+  }
+  return { config, space: copiedSpace, sourceIndex, positions };
 }

@@ -1854,6 +1854,33 @@ def test_issue1087_more_info_target_survives_real_transfer_and_virtual_copy_stri
         assert "more_info_entity" not in virtual["markers"][-1]
 
 
+@pytest.mark.parametrize("recorded_icon", ["mdi:motion-sensor", "custom:picture", None])
+def test_space_import_uses_recorded_automatic_icons_only_for_static_copies(tmp_path: Path, recorded_icon):
+    source = _config()
+    source["markers"].append({"id": "manual-icon", "binding": "entity:switch.kitchen", "space": "ground",
+                              "icon": "mdi:kettle"})
+    layout = {
+        "lamp": {"s": "ground", "x": .15, "y": .25},
+        "area-device": {"s": "ground", "x": .7, "y": .8},
+    }
+    runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="same", import_previews={})
+    document, _ = create_export(runtime, {"config": source}, {"layout": layout}, kind="space", space_id="ground",
+                                card_version="2.1.0", config_root=tmp_path)
+    if recorded_icon is not None:
+        document["static_device_icons"] = {"lamp": recorded_icon, "area-device": recorded_icon, "manual-icon": "mdi:door"}
+    persisted = parse_document(json.dumps(document).encode())
+    merged, positions, details = build_space_merge(persisted, source, layout, "virtual", same_source=True)
+    assert not merged["markers"][0].get("icon")
+    assert merged["markers"][1]["icon"] == "mdi:kettle"
+    copied = merged["markers"][2:]
+    assert all(marker["binding"] == "virtual" for marker in copied)
+    supported = recorded_icon == "mdi:motion-sensor"
+    assert copied[0].get("icon") == ("mdi:motion-sensor" if supported else None)
+    assert copied[1]["icon"] == "mdi:kettle"
+    assert copied[2]["icon"] == ("mdi:motion-sensor" if supported else "mdi:map-marker-outline")
+    assert positions[copied[2]["id"]] == {"s": details["space_id"], "x": .7, "y": .8}
+
+
 def test_space_import_remaps_owned_ids_and_duplicate_policy(tmp_path: Path) -> None:
     document = _document(tmp_path, "space")
     document["payload"]["config"]["markers"][0]["toggle_entity"] = "switch.channel_2"

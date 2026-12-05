@@ -1107,14 +1107,20 @@ def _fresh(prefix: str, old: str, used: set[str]) -> str:
             return value
 
 
-def _orphan_marker(key: str, manifest: dict[str, Any] | None, space_id: str, used: set[str]) -> dict[str, Any]:
+def _static_device_icon(hints: Any, marker_id: str) -> str | None:
+    icon = hints.get(marker_id) if isinstance(hints, dict) else None
+    return icon if isinstance(icon, str) and re.fullmatch(r"mdi:[a-z0-9-]{1,124}", icon) else None
+
+
+def _orphan_marker(key: str, manifest: dict[str, Any] | None, space_id: str, used: set[str],
+                   icon: str | None = None) -> dict[str, Any]:
     marker_id = _fresh("v_import", key, used)
     return {
         "id": marker_id,
         "binding": "virtual",
         "space": space_id,
         "name": (manifest or {}).get("label") or key,
-        "icon": (manifest or {}).get("icon") or "mdi:map-marker-outline",
+        "icon": icon or (manifest or {}).get("icon") or "mdi:map-marker-outline",
         "display": "static_icon",
     }
 
@@ -1629,6 +1635,7 @@ def build_space_merge(
     )
 
     incoming_layout = document["payload"].get("layout") or {}
+    static_icons = document.get("static_device_icons")
     manifest = {
         str(item.get("layout_id", item.get("key"))): item
         for item in document.get("placement_manifest") or []
@@ -1732,6 +1739,8 @@ def build_space_merge(
                 )
             marker["binding"] = "virtual"
             marker["display"] = "static_icon"
+            if not marker.get("icon") and (icon := _static_device_icon(static_icons, old_id)):
+                marker["icon"] = icon
             for field in (
                 "area", "controls", "tap_action", "tap_target", "tap_confirm",
                 "vacuum", "is_light", "use_climate_temp", "glow_color",
@@ -1840,7 +1849,7 @@ def build_space_merge(
             # the same target object and are materialised as virtual orphans.
             new_key = key
         if new_key is None:
-            orphan = _orphan_marker(key, manifest.get(key), new_space_id, used)
+            orphan = _orphan_marker(key, manifest.get(key), new_space_id, used, _static_device_icon(static_icons, key))
             output_markers.append(orphan)
             new_key = orphan["id"]
             if layout_binding in duplicate and duplicate_policy == "virtual":

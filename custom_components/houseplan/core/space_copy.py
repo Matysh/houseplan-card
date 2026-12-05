@@ -109,11 +109,37 @@ def space_copy_candidate(config: dict, source_id: str, title: str, seed: str,
     return result
 
 
-def is_saved_space_copy(candidate: dict, previous: dict | None) -> bool:
+_STATIC_COPY_FIELDS = {"id", "binding", "space", "name", "icon", "display", "tap_action", "hidden"}
+
+
+def _static_marker_copies(candidate: dict, previous: dict, identity: str, added_positions: dict,
+                          previous_layout: dict) -> list[dict] | None:
+    """Only independent static icons with new layout rows may accompany this geometry proof."""
+    old_markers = previous.get("markers") or []
+    additions = (candidate.get("markers") or [])[len(old_markers):]
+    if not additions:
+        return []
+    old_ids = {marker["id"] for marker in old_markers}
+    for index, marker in enumerate(additions):
+        key = marker.get("id")
+        if (key != f"v_{identity[1:]}_{_base36(index)}" or key in old_ids
+                or key in previous_layout or set(marker) - _STATIC_COPY_FIELDS
+                or marker.get("binding") != "virtual" or marker.get("space") != identity
+                or marker.get("display") != "static_icon" or marker.get("tap_action") != "none"):
+            return None
+        position = added_positions.get(key)
+        if not isinstance(position, dict) or set(position) != {"x", "y", "s"} or position["s"] != identity:
+            return None
+    return additions
+
+
+def is_saved_space_copy(candidate: dict, previous: dict | None, *,
+                        added_positions: dict | None = None, previous_layout: dict | None = None) -> bool:
     """Prove the whole write is one exact copy of its stored predecessor.
 
     No request flag is trusted. Altering the source, another space, metadata,
     markers or any copied coordinate makes this an ordinary strict write.
+    The only new markers allowed here are separately positioned static icons.
     The proof also handles the normal first-write migration to graph model11.
     """
     if not previous:
@@ -137,6 +163,9 @@ def is_saved_space_copy(candidate: dict, previous: dict | None) -> bool:
         from .validation import CONFIG_SCHEMA
         from .marker_placement import repair_marker_spaces
 
+        additions = _static_marker_copies(candidate, previous, identity, added_positions or {}, previous_layout or {})
+        if additions is None:
+            return False
         # Presence determines the selected categories; a partial category can
         # never match the complete source projection below.
         decoration = target.get("decor", [])
@@ -158,6 +187,8 @@ def is_saved_space_copy(candidate: dict, previous: dict | None) -> bool:
             # The ordinary writer repairs marker metadata before this exact proof.
             # Mirror only that trusted projection; rooms are never added by a copy.
             repair_marker_spaces(checked)
+            if additions:
+                checked.setdefault("markers", []).extend(additions)
             if candidate == normalize_room_appearance(checked):
                 return True
         return False

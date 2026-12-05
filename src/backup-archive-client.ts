@@ -7,6 +7,7 @@ import type { ToolsI18nKey } from './i18n/tools';
 import { planHostOf, type PlanHostProvider } from './ha-plan-host';
 import type { PlanHost, HouseplanHttpPath } from './plan-host';
 import { readHousePrefix } from './house-transfer-prefix';
+import type { DevItem } from './types';
 
 export type RecoveryKind = 'radar' | 'vacuum' | 'controls' | 'value';
 export interface RecoveryReport {
@@ -31,6 +32,7 @@ export interface BackupExportState {
 interface TransferHost extends PlanHostProvider {
   isConnected: boolean;
   _space: string;
+  readonly _devices?: readonly DevItem[];
   readonly _haHouseTransferApi?: number | null;
   _backupExportDialog: BackupExportState | null;
   _showToast(message: string, id?: string): void;
@@ -41,6 +43,21 @@ interface PreviewReply {
   token: string; preview: Record<string, unknown>; expected_config_rev: number; expected_layout_rev: number;
 }
 interface TransferOwner { port: PlanHost; key: object; revision: number; house?: boolean }
+
+/** Add appearance hints to a saved space, not overrides to live markers. */
+export function withSpaceExportIcons(document: unknown, icons: ReadonlyMap<string, string>): unknown {
+  const space = document as {
+    kind?: string; transfer?: { plan_only?: boolean };
+    payload?: { config?: { markers?: Array<{ id?: string }> }; layout?: Record<string, unknown> };
+  } | null;
+  if (space?.kind !== 'space' || space.transfer?.plan_only || !icons.size) return document;
+  const ids = new Set([
+    ...Object.keys(space.payload?.layout || {}),
+    ...(space.payload?.config?.markers || []).flatMap(marker => marker.id ? [marker.id] : []),
+  ]);
+  const entries = [...icons].filter(([id, icon]) => ids.has(id) && /^mdi:[a-z0-9-]{1,124}$/.test(icon));
+  return entries.length ? { ...space, static_device_icons: Object.fromEntries(entries) } : document;
+}
 
 function transferError(code: string): Error & { code: string } {
   return Object.assign(new Error(code), { code });
@@ -190,9 +207,12 @@ export class BackupArchiveClient {
     try {
       await this.cleanup;
       if (!owns()) return;
+      const spaceId = host._space;
+      const icons = new Map(state.kind === 'space' && !state.planOnly && owner.port.capabilities.installationBackup
+        ? (host._devices || []).filter(device => device.space === spaceId).map(device => [device.id, device.icon]) : []);
       const result = state.archive || state.preparedJson || await owner.port.request<ArchiveExport | LegacyExport>({
         type: 'houseplan/export/create', kind: state.kind,
-        ...(state.kind === 'space' ? { space_id: host._space, plan_only: !owner.port.capabilities.installationBackup || state.planOnly } : {}),
+        ...(state.kind === 'space' ? { space_id: spaceId, plan_only: !owner.port.capabilities.installationBackup || state.planOnly } : {}),
         ...(state.kind === 'house' ? { plan_only: true } : {}),
         ...(state.kind === 'full' && owner.port.environment.permissions.admin ? { archive: true } : {}),
         card_version: metadata.card_version,
@@ -225,11 +245,12 @@ export class BackupArchiveClient {
         blob = await response.blob();
         if (this.exportEpoch === epoch) this.exportToken = undefined;
       } else {
+        const document = state.preparedJson ? result.document : withSpaceExportIcons(result.document, icons);
         if (result.recovery?.total && !state.preparedJson) {
-          host._backupExportDialog = { ...state, preparedJson: result, busy: false, error: '' };
+          host._backupExportDialog = { ...state, preparedJson: { ...result, document }, busy: false, error: '' };
           return;
         }
-        blob = new Blob([JSON.stringify(result.document, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+        blob = new Blob([JSON.stringify(document, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
       }
       if (!owns()) return;
       const url = URL.createObjectURL(blob);

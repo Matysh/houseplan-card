@@ -146,6 +146,39 @@ test('#456 a manually entered duplicate title is accepted but an empty title is 
   assert.equal(empty.host._serverCfg.spaces.length, 1);
 });
 
+test('#1680 copies the effective roster positions without copying live fields', async () => {
+  const { host, services } = runtimeHarness({
+    _devices: [
+      { id: 'existing', space: 'source', name: 'Wall switch', icon: 'mdi:light-switch',
+        marker: { binding: 'entity:switch.wall', tap_action: 'toggle', value_source: {}, controls: ['switch.wall'] } },
+      { id: 'auto', space: 'source', name: 'Auto sensor', icon: 'mdi:motion-sensor' },
+      { id: 'hidden', space: 'source', name: 'Hidden', icon: 'mdi:eye-off', hidden: true, userHidden: true },
+      { id: 'disabled', space: 'source', bindingStatus: { kind: 'disabled' } },
+      { id: 'other', space: 'other' },
+    ],
+    _pos: ({ id }) => ({ x: id === 'auto' ? 350 : 210, y: 440 }),
+  });
+  host._spaceDialog.copy.devices = true;
+  const actualWrite = services.saveConfigNow;
+  let observed;
+  services.saveConfigNow = async (attempt, positions, current) => {
+    assert.equal(current(), true);
+    observed = positions;
+    return actualWrite(attempt);
+  };
+  await saveSpaceCopy(host, services);
+  assert.deepEqual(observed, {
+    v_seed_0: {x:.21, y:.44, s:'sseed'},
+    v_seed_1: {x:.35, y:.44, s:'sseed'},
+    v_seed_2: {x:.21, y:.44, s:'sseed'},
+  });
+  assert.deepEqual(host._serverCfg.markers, [
+    {id:'v_seed_0',binding:'virtual',space:'sseed',name:'Wall switch',icon:'mdi:light-switch',display:'static_icon',tap_action:'none'},
+    {id:'v_seed_1',binding:'virtual',space:'sseed',name:'Auto sensor',icon:'mdi:motion-sensor',display:'static_icon',tap_action:'none'},
+    {id:'v_seed_2',binding:'virtual',space:'sseed',name:'Hidden',icon:'mdi:eye-off',display:'static_icon',tap_action:'none',hidden:true},
+  ]);
+});
+
 test('#1156 category choices are captured before awaiting writes and copy busy prevents duplicate submission', async () => {
   const { host, services, events } = runtimeHarness();
   host._serverCfg.spaces[0].decor = [

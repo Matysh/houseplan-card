@@ -494,6 +494,8 @@
   "space.copy_name": "Nom du nouvel espace",
   "space.copy_furniture": "Copier les meubles",
   "space.copy_decor": "Copier le décor",
+  "space.copy_devices": "Copier les appareils",
+  "space.copy_error_devices_limit": "Pas assez de place pour les copies : le plan peut contenir jusqu’à 2 000 appareils.",
   "space.copy_fallback": "Espace",
   "space.copy_create": "Créer la copie",
   "space.copy_error_source_missing": "L’espace source n’existe plus. Rouvrez ses réglages et réessayez.",

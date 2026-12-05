@@ -1,7 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BackupArchiveClient } from '../test-build/backup-archive-client.js';
+import { BackupArchiveClient, withSpaceExportIcons } from '../test-build/backup-archive-client.js';
 import * as archiveModule from '../test-build/backup-archive-client.js';
+
+test('#1680 Current space export snapshots only MDI icons of exported devices', () => {
+  const document = {kind:'space', payload:{config:{markers:[{id:'bound'}]},
+    layout:{registryDevice:{x:.5},badIcon:{x:.7}}}, transfer:{}};
+  const icons = new Map([['bound','mdi:kettle'],['registryDevice','mdi:motion-sensor'],
+    ['otherFloor','mdi:door'],['badIcon','custom:picture']]);
+  const captured = withSpaceExportIcons(document, icons);
+  assert.deepEqual(captured.static_device_icons, {bound:'mdi:kettle',registryDevice:'mdi:motion-sensor'});
+  assert.equal(document.static_device_icons, undefined);
+  assert.deepEqual(captured.payload.config.markers, [{id:'bound'}]);
+  const planOnly = {...document,transfer:{plan_only:true}};
+  assert.equal(withSpaceExportIcons(planOnly,icons), planOnly);
+  const full = {...document,kind:'full'};
+  assert.equal(withSpaceExportIcons(full,icons), full);
+});
 import { LazyBackupArchiveClient } from '../test-build/backup-archive-lazy.js';
 import { HaPlanHost } from '../test-build/ha-plan-host.js';
 import { readFileSync } from 'node:fs';

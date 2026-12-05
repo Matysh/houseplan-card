@@ -494,6 +494,8 @@
   "space.copy_name": "Название нового пространства",
   "space.copy_furniture": "Копировать мебель",
   "space.copy_decor": "Копировать декор",
+  "space.copy_devices": "Копировать устройства",
+  "space.copy_error_devices_limit": "Не хватает места для копий устройств: в плане может быть не более 2000 устройств.",
   "space.copy_fallback": "Пространство",
   "space.copy_create": "Создать копию",
   "space.copy_error_source_missing": "Исходного пространства больше нет. Снова откройте его настройки и повторите попытку.",

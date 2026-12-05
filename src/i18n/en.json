@@ -494,6 +494,8 @@
   "space.copy_name": "New space name",
   "space.copy_furniture": "Copy furniture",
   "space.copy_decor": "Copy decor",
+  "space.copy_devices": "Copy devices",
+  "space.copy_error_devices_limit": "Not enough room for the copied devices: the plan supports up to 2,000 devices.",
   "space.copy_fallback": "Space",
   "space.copy_create": "Create copy",
   "space.copy_error_source_missing": "The source space no longer exists. Reopen its settings and try again.",

@@ -5,14 +5,16 @@ import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 import type { I18nKey } from './i18n';
 import {
   createSpaceCopyCandidate, newSpaceCopySeed, nextSpaceCopyTitle,
-  SpaceCopyError, type SpaceCopyErrorCode,
+  SPACE_COPY_LIMITS, SpaceCopyError, type SpaceCopyErrorCode,
 } from './space-copy';
 import type { OptimisticAttempt } from './serialized-write-queue';
 import type { ServerConfig } from './types';
+import type { DeviceLayout } from './device-position-history';
+import { NORM_W } from './canvas-constants';
 
 export interface SpaceCopyRuntimeServices {
   clearGeometryGesture(): void;
-  saveConfigNow(attempt: OptimisticAttempt<ServerConfig>): Promise<void>;
+  saveConfigNow(attempt: OptimisticAttempt<ServerConfig>, positions?: DeviceLayout, current?: () => boolean): Promise<void>;
   setMode(mode: 'plan'): void;
   newSeed?: () => string;
 }
@@ -24,6 +26,7 @@ const ERROR_KEYS: Record<SpaceCopyErrorCode, I18nKey> = {
   partitions_limit: 'space.copy_error_partitions_limit',
   openings_limit: 'space.copy_error_openings_limit',
   decor_limit: 'space.copy_error_decor_limit',
+  devices_limit: 'space.copy_error_devices_limit',
   stairs_limit: 'space.copy_error_stairs_limit',
   columns_limit: 'space.copy_error_columns_limit',
   opening_host_missing: 'space.copy_error_opening_host',
@@ -60,6 +63,7 @@ export function openSpaceCopyDialog(host: HouseplanEditorHostPort): void {
       title: nextSpaceCopyTitle(source.title, host._serverCfg.spaces, host._t('space.copy_fallback')),
       furniture: false,
       decor: false,
+      devices: false,
       busy: false,
       token: 0,
     },
@@ -79,7 +83,7 @@ export function renderSpaceCopyDialog(
   const dialog = host._spaceDialog!;
   const copy = dialog.copy!;
   const close = () => closeSpaceCopyDialog(host);
-  const choose = (key: 'furniture' | 'decor', event: Event) => {
+  const choose = (key: 'furniture' | 'decor' | 'devices', event: Event) => {
     const current = host._spaceDialog;
     if (current?.copy && !current.busy && !current.copy.busy) {
       host._spaceDialog = { ...current, copy: { ...current.copy, [key]: (event.target as HTMLInputElement).checked } };
@@ -117,6 +121,11 @@ export function renderSpaceCopyDialog(
           <input id="space-copy-decor" data-hp="field" data-field="space-copy-decor" type="checkbox"
             .checked=${copy.decor} ?disabled=${copy.busy} @change=${(event: Event) => choose('decor', event)} />
           ${host._t('space.copy_decor')}
+        </label>
+        <label class="hpf-check hpf-check-wrap">
+          <input id="space-copy-devices" data-hp="field" data-field="space-copy-devices" type="checkbox"
+            .checked=${copy.devices} ?disabled=${copy.busy} @change=${(event: Event) => choose('devices', event)} />
+          ${host._t('space.copy_devices')}
         </label>
       </div>
       <div class="row dialog-action-footer" slot="footer">
@@ -158,7 +167,7 @@ export async function saveSpaceCopy(
   const token = ++operationSequence;
   const sourceId = initial.spaceId;
   const title = initial.copy.title.trim();
-  const options = { furniture: initial.copy.furniture, decor: initial.copy.decor };
+  const { furniture, decor, devices: copyDevices } = initial.copy;
   host._spaceDialog = {
     ...initial,
     busy: true,
@@ -170,14 +179,27 @@ export async function saveSpaceCopy(
     if (!setBusy(host, token, true) || !host._serverCfg) return;
 
     const previous = host._serverCfg;
+    const layoutRev = host._layoutRev;
+    const devices = copyDevices ? host._devices
+      .filter(device => device.space === sourceId && (!device.bindingStatus || device.bindingStatus.kind === 'active'))
+      .map(device => {
+        const { x, y } = host._pos(device);
+        return { name: device.name, icon: device.icon, x: x / NORM_W, y: y / NORM_W, hidden: device.userHidden };
+      }) : [];
     const result = createSpaceCopyCandidate(
-      previous, sourceId, title, services.newSeed?.() ?? newSpaceCopySeed(), options,
+      previous, sourceId, title, services.newSeed?.() ?? newSpaceCopySeed(), { furniture, decor, devices },
     );
+    const positions = devices.length ? result.positions : undefined;
+    if (positions && Object.keys(host._layout).length + devices.length > SPACE_COPY_LIMITS.positions)
+      throw new SpaceCopyError('devices_limit');
+    if (positions && Object.keys(positions).some(id => Object.hasOwn(host._layout, id)))
+      throw new SpaceCopyError('source_invalid');
     const attempt = host._adoption.beginOptimistic(previous, result.config);
     host._adoption.stageLocalConfig(result.config);
     invalidateConfig(host);
     try {
-      await services.saveConfigNow(attempt);
+      await services.saveConfigNow(attempt, positions, positions ? () => host._layoutRev === layoutRev
+        && host._spaceDialog?.copy?.token === token : undefined);
     } catch (error) {
       if (host._rollbackOptimistic(attempt)) invalidateConfig(host);
       if ((error as { code?: unknown } | null)?.code !== 'conflict') {

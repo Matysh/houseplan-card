@@ -11,6 +11,7 @@ export interface SpaceCopyDraft {
   title: string;
   furniture: boolean;
   decor: boolean;
+  devices: boolean;
   busy: boolean;
   token: number;
 }

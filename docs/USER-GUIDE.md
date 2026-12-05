@@ -243,13 +243,16 @@ lovelace:
 
 <!-- docs-section: spaces -->
 
-### Copy a space without duplicating its devices
+<a id="copy-a-space-without-duplicating-its-devices"></a>
 
-&emsp;&emsp;In Space settings choose **Copy**, enter a name and optionally enable **Copy furniture** and **Copy decor**. Both boxes start off each time. Furniture is one option; lines, shapes, text and images are the other. Architecture, columns, openings, scale and display settings are copied; rooms and device placements are not. Room boundaries become independent walls ready for a new room layout.
+### Copy a space
+
+&emsp;&emsp;In Space settings choose **Copy** and enter a name. **Copy furniture**, **Copy decor** and **Copy devices** are independent and start off each time. Devices are copied as static virtual icons in the same positions, with their names and automatically chosen MDI icons. They do not show live states or control the original equipment. Hidden devices stay hidden. Room boundaries become independent walls; rooms and their Home Assistant area bindings are not copied.
 
 &emsp;&emsp;The source is unchanged. Copy preserves saved geometry without requiring Optimize or imposing new opening clearances. Cancel creates nothing.
 
 &emsp;&emsp;For an independent floor template from a file, use [space import](#backup). Restoring a full backup instead replaces the installation’s shared plan.
+New **Current space** exports retain resolved MDI icons for static copies on import. Older files may not contain the automatically chosen icon.
 
 ### Start with an existing plan
 

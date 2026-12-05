@@ -512,6 +512,7 @@ class PlanCommands:
             data, layout_data = pair.config_data, pair.layout_data
             current_rev, layout_rev = int(data.get("rev", 0)), int(layout_data.get("rev", 0))
             contact_layout = None
+            contacts: dict = {}
             if any(key in message for key in ("contact_layout", "room_label_layout", "expected_layout_rev")):
                 if (not any(key in message for key in ("contact_layout", "room_label_layout"))
                         or message.get("expected_layout_rev") != layout_rev):
@@ -570,7 +571,8 @@ class PlanCommands:
                 validate_roof_window_edits(checked, previous)
                 validate_marker_height_changes(checked, previous)
                 repair_marker_spaces(checked)
-                copied = is_saved_space_copy(checked, previous)
+                copied = is_saved_space_copy(checked, previous, added_positions=contacts,
+                                             previous_layout=layout_data.get("layout") or {})
                 geometry_previous = checked if copied else previous
                 validate_active_marker_ids(checked, previous)
                 validate_marker_controls(checked, previous)

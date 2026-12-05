@@ -1939,7 +1939,7 @@ public async _reloadRejectedPhysicalWrite(showToast = captureToast(this.host)): 
 
 public _prepareConfigCandidate(config: ServerConfig): ServerConfig { this._dropLegacySegments(config); return canonicalizeConfigWrite(config); }
 
-public _writeConfig(attempt: OptimisticAttempt<ServerConfig> | null = null, candidateCurrent?: () => boolean, acknowledgementCurrent?:()=>boolean, showToast = captureToast(this.host)): Promise<void> {
+public _writeConfig(attempt: OptimisticAttempt<ServerConfig> | null = null, candidateCurrent?: () => boolean, acknowledgementCurrent?:()=>boolean, showToast = captureToast(this.host), appendedPositions?: DeviceLayout): Promise<void> {
     this.host._writesPending++;
     const isCurrent = this.host._configWriteGuard?.() ?? (() => true);
     const ownsPending = this.host._configWriteGuard?.(true) ?? (() => true);
@@ -1985,10 +1985,10 @@ public _writeConfig(attempt: OptimisticAttempt<ServerConfig> | null = null, cand
       // A real coordinate change still adopts the exact object sent below;
       // willUpdate owns the corresponding geometry-epoch bump.
       this.host._adoption.stageConfigCandidate(candidate);
-      const discoveryWrite = this.roomDeviceDiscovery?.prepare(candidate);
+      const discoveryWrite = appendedPositions ? undefined : this.roomDeviceDiscovery?.prepare(candidate);
       try {
-        const contactLayout=discoveryWrite?.placements.length ? undefined
-          : await contactConfigPatch(this.host,discoveryWrite?.config || candidate);
+        const contactLayout=appendedPositions ?? (discoveryWrite?.placements.length ? undefined
+          : await contactConfigPatch(this.host,discoveryWrite?.config || candidate));
         if (candidateCurrent && !candidateCurrent()) throw Object.assign(new Error('candidate changed before dispatch'), { code: 'conflict' });
         await this.host._sendConfigCandidate(discoveryWrite?.config || candidate,contactLayout,acknowledgementCurrent,roomLabels);
       } catch (error) {
@@ -9188,12 +9188,12 @@ public async _deleteSpace(withDevices = false): Promise<void> {
     if (accepted) await completeSpaceDeletion(this.host, spaceId, dependencies, removeMarkers);
   }
 
-public async _saveConfigNow(attempt: OptimisticAttempt<ServerConfig> | null = null, candidateCurrent?: () => boolean, acknowledgementCurrent?:()=>boolean, showToast = captureToast(this.host)): Promise<void> {
+public async _saveConfigNow(attempt: OptimisticAttempt<ServerConfig> | null = null, candidateCurrent?: () => boolean, acknowledgementCurrent?:()=>boolean, showToast = captureToast(this.host), appendedPositions?: DeviceLayout): Promise<void> {
     this.host._cfgEpoch++;
     try {
       // same queue as the debounced writer: a dialog saving while a background
       // write is still out must not race it into a self-inflicted conflict
-      await this._writeConfig(attempt, candidateCurrent, acknowledgementCurrent, showToast);
+      await this._writeConfig(attempt, candidateCurrent, acknowledgementCurrent, showToast, appendedPositions);
     } catch (e: any) {
       if (e?.physicalGeometryRolledBack) await this._reloadRejectedPhysicalWrite(showToast);
       else if (e?.code === 'conflict') await this.host._reloadConfigOnly(false, undefined, undefined, showToast);
@@ -9204,7 +9204,7 @@ public async _saveConfigNow(attempt: OptimisticAttempt<ServerConfig> | null = nu
 public _saveSpaceCopy(): Promise<void> {
     return saveSpaceCopy(this.host, {
       clearGeometryGesture: () => this._clearGeometryGesture(),
-      saveConfigNow: (attempt) => this._saveConfigNow(attempt),
+      saveConfigNow: (attempt, positions, current) => this._saveConfigNow(attempt, current, undefined, undefined, positions),
       setMode: () => this._setMode('plan'),
     });
   }

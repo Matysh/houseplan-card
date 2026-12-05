@@ -494,6 +494,8 @@
   "space.copy_name": "Name des neuen Bereichs",
   "space.copy_furniture": "Möbel kopieren",
   "space.copy_decor": "Dekoration kopieren",
+  "space.copy_devices": "Geräte kopieren",
+  "space.copy_error_devices_limit": "Nicht genügend Platz für die Kopien: Der Plan unterstützt bis zu 2000 Geräte.",
   "space.copy_fallback": "Bereich",
   "space.copy_create": "Kopie erstellen",
   "space.copy_error_source_missing": "Der Quellbereich existiert nicht mehr. Öffnen Sie seine Einstellungen erneut.",
