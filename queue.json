@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34193,
+  "revision": 34194,
   "nextTicket": 873,
   "nextFence": 873,
   "tasks": {
@@ -6871,7 +6871,18 @@
         "test/ha-child-devices.test.mjs",
         "test/mutation-gate.test.mjs",
         "tests_backend/test_ha_zigbee_lqi.py"
-      ]
+      ],
+      "reason": "s6-budget-expansion",
+      "notice": {
+        "key": "1:s6-budget-expansion",
+        "reason": "s6-budget-expansion",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796452995641,
+        "entry": 1,
+        "detail": "62 обязательных запусков при лимите 36",
+        "eventId": "finish:3b3f1465-02d0-4dd8-9908-cdcfe2284213:finish:4:return:return:1678"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7708,18 +7719,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1678,
-    "worker": "github-coordinator",
-    "token": "872:github:47489989525:1:tick:2:admit",
-    "fence": 872,
-    "materialSha": "f63363291fbd5b5dd8fd4dc3bf9c9ca3a3db19ea",
-    "expectedBase": "cf5f087425f17da7d6a433822756aad866e06674",
-    "phase": "testing",
-    "admittedAt": 1796452750624,
-    "expiresAt": 1796453258152,
-    "patchId": "60f5f1ce2294f5d058e7a1db5f0fd4db62216e6e"
-  },
+  "active": null,
   "events": {
     "github:47489989525:1:completions:message:310dbc7bea58db8e9a67d439787683563710736f056b77ae8bf0dd8f8c4bb7a0": {
       "digest": "61c790ad407ade15f9685a93c497a362ef4ff5c6abcedafde580760802fff6ff",
@@ -7755,6 +7755,10 @@
     },
     "finish:3b3f1465-02d0-4dd8-9908-cdcfe2284213:finish:3:synchronized": {
       "digest": "3c22cfc5e929c055684f2050603511edd7111f8d960db8f6c3cd13d776c27ca4",
+      "issue": 1678
+    },
+    "finish:3b3f1465-02d0-4dd8-9908-cdcfe2284213:finish:4:return": {
+      "digest": "1f80c1b5d9657f9aa6054da96b0762fa181b5e1cf2427b6ce236384314ee2088",
       "issue": 1678
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7825,6 +7829,26 @@
         "track": "ask",
         "layer": "product",
         "materialSha": "cf5f087425f17da7d6a433822756aad866e06674"
+      }
+    },
+    "finish:3b3f1465-02d0-4dd8-9908-cdcfe2284213:finish:4:return:return:1678": {
+      "digest": "1f80c1b5d9657f9aa6054da96b0762fa181b5e1cf2427b6ce236384314ee2088",
+      "issue": 1678,
+      "message": {
+        "kind": "return",
+        "issue": 1678,
+        "at": 1796452995641,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-budget-expansion",
+          "reason": "s6-budget-expansion",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796452995641,
+          "entry": 1,
+          "detail": "62 обязательных запусков при лимите 36",
+          "eventId": "finish:3b3f1465-02d0-4dd8-9908-cdcfe2284213:finish:4:return:return:1678"
+        }
       }
     }
   },
