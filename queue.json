@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34113,
+  "revision": 34114,
   "nextTicket": 872,
   "nextFence": 872,
   "tasks": {
@@ -6835,7 +6835,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796452330233,
       "reviewEntry": 2,
-      "patchId": "0c4d7ea65ffb3979521dd4c1002835be4785f6c1",
+      "patchId": "a3442573aa2ea079d115b326788b71dcf98d5369",
       "changedFiles": [
         "demo/smoke_plan_3d_panel_remount.mjs",
         "docs/CHANGELOG.md",
@@ -6844,7 +6844,8 @@
         "docs/release-ledger/v2.0.1/1677.json",
         "src/card-plan-3d.ts",
         "src/card-runtime.ts",
-        "src/houseplan-card.ts"
+        "src/houseplan-card.ts",
+        "test/layout-write-reload.test.mjs"
       ],
       "notice": {
         "key": "1:checks-failed",
@@ -7698,10 +7699,11 @@
     "token": "871:finish:1f1e6666-c605-46a2-a6ad-bd1384d6fb7a:finish:1:admit",
     "fence": 871,
     "materialSha": "cf5f087425f17da7d6a433822756aad866e06674",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "42623ebbb5cc21abb6a5cd1db14dcac5e5accf54",
+    "phase": "testing",
     "admittedAt": 1796452334102,
-    "expiresAt": 1796452634102
+    "expiresAt": 1796452640143,
+    "patchId": "a3442573aa2ea079d115b326788b71dcf98d5369"
   },
   "events": {
     "github:47487066730:1:label:spec-request": {
@@ -7766,6 +7768,10 @@
     },
     "finish:1b18939e-ec19-47cb-b774-557eff2d9e34:finish:3:return": {
       "digest": "04b05f6fbd2d12c9083609a9e5441a0a98ea3b3c7aa606ee9196c62b8fda1a9b",
+      "issue": 1677
+    },
+    "finish:1f1e6666-c605-46a2-a6ad-bd1384d6fb7a:finish:2:synchronized": {
+      "digest": "7fcf12ecbfe0f7b580be3bbbb17c96dbcdf088b9b5f914b17865511ce9988cf3",
       "issue": 1677
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
