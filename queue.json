@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34445,
+  "revision": 34446,
   "nextTicket": 878,
   "nextFence": 878,
   "tasks": {
@@ -6832,145 +6832,25 @@
     },
     "1681": {
       "issue": 1681,
+      "branch": "codex/1681-import-area-conflict",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1681-import-area-conflict",
-      "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 877,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796480463104,
-      "reviewEntry": 1,
-      "patchId": "0fd69ed126e4efa1e567ff0118dfecc45b1f931d",
-      "changedFiles": [
-        "custom_components/houseplan/core/import_export.py",
-        "docs/ARCHITECTURE.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.0.1/1681.json",
-        "tests_backend/test_ha_import_export.py"
-      ],
-      "s6": {
-        "id": "20261205T142311447-bc741cb5",
-        "name": "Тесты для задачи #1681 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1681-verify.wdxMwm/.git/process-next/runs/20261205T142311447-bc741cb5/report.json",
-        "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-        "status": "passed",
-        "finishedAt": "2026-12-05T14:24:06.983Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "22ca85438da88c5efc616d4067c4c42ff762a8a4",
+      "mergedSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
+      "mergedAt": 1796480868448,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1681:1:0fd69ed126e4efa1e567ff0118dfecc45b1f931d:22ca85438da88c5efc616d4067c4c42ff762a8a4",
-      "reviewMaterial": {
-        "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-        "expectedBase": "22ca85438da88c5efc616d4067c4c42ff762a8a4",
-        "patchId": "0fd69ed126e4efa1e567ff0118dfecc45b1f931d"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1681:1:0fd69ed126e4efa1e567ff0118dfecc45b1f931d:22ca85438da88c5efc616d4067c4c42ff762a8a4",
-        "eventId": "github:47530329983:1:tick:0:review-retry",
-        "at": 1796480681519,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1681,
-        "requestId": "review:1681:1:0fd69ed126e4efa1e567ff0118dfecc45b1f931d:22ca85438da88c5efc616d4067c4c42ff762a8a4",
-        "kind": "code",
-        "base": "22ca85438da88c5efc616d4067c4c42ff762a8a4",
-        "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-        "patchId": "0fd69ed126e4efa1e567ff0118dfecc45b1f931d",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1681,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1681",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "`build_space_merge` строит одно и то же независимое пространство для JSON/ZIP preview и apply. При сборке берём множество зон из комнат уже сохранённого плана, удаляем только `area` у конфликтующей импортируемой комнаты. Все существующие комнаты, свободные входящие привязки и две политики дубликатов остаются неизменными. Полный импорт не проходит через этот участок. Существующие ошибочные дубли не редактируем задним числом.\n\nАдресный HA-профиль: `pytest -q tests_backend/test_ha_import_export.py -k keeps_occupied_areas`. До правки две проверки падают точно на перенесённой привязке; после — 2/2. Обе проходят export → preview → prepare_apply с занятой и свободной зонами, явно привязанным маркером и позицией устройства из реестра. Проверяются ненарушенные связи и координаты оригиналов и отсутствие живых привязок у статичных копий."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление закрывает проблему из issue с минимальной ценой. При добавлении пространства из файла `build_space_merge` снимает `area` только у тех импортируемых комнат, чья зона HA уже назначена комнате в целевом плане. Поэтому на клиенте `areaToSpace` больше не переводит реальные устройства на новый этаж. Остальные комнаты, свободные зоны, обе политики дубликатов и полный импорт не затронуты. Preview и apply используют один и тот же материализованный кандидат, поэтому расхождения между ними нет. Блокеров нет. Есть одно необязательное улучшение: сообщать в отчёте preview о снятых привязках.",
-          "understanding": "Проблема. На клиенте зона HA сопоставляется этажу в `src/space-render.ts:305-308`: проход идёт по всем пространствам и комнатам, `areaToSpace[room.area] = space.id`, и при повторе зоны побеждает последняя комната. Импорт одного пространства дописывает новое пространство в конец `spaces` (`import_export.py:1862`). Его комнаты сохраняли `area` из файла, поэтому копия «перехватывала» зону. Устройства, которые размещаются по зоне (`src/devices.ts:1111,1154,1192,1230`), уходили на копию, а их сохранённые координаты оставались привязаны к исходному этажу.\n\nПосле правки. В `build_space_merge` (`import_export.py:1545-1561`) из `current_config` собирается множество непустых `area` всех существующих комнат. В цикле по входящим комнатам `area` удаляется, если зона есть в этом множестве. Дальше всё работает по-прежнему: дубликаты маркеров виртуализуются или пропускаются, для позиций из реестра без маркера создаются orphan-маркеры, связи ремапятся.\n\nРазобранные пути:\n1) `_build_candidate` (`:2093-2102`): для `kind == \"space\"` сначала `commit_wall_segment_model(current_config)`, затем `build_space_merge`. Ветка `full` этот участок не проходит, что совпадает с контекстом автора.\n2) `plan_graph`: `project_graph_space` (`plan_graph.py:255-256`) берёт метаданные комнат из уже изменённого `base_space`, а в `graph.rooms` нет `area`. Поэтому снятая привязка не восстанавливается.\n3) `prepare_apply` (`:2434-2457`) возвращает кандидат, построенный при preview. Ревизии проверяет обработчик под блокировкой записи, так что устаревшее множество занятых зон в сохранение не попадает.\n4) Схема `ROOM_SCHEMA` (`validation.py:1693`): `area` строка или None, поле необязательное. Удаление ключа корректно. Значение `None` или пустая строка не попадает в множество, потому что там есть фильтр `if room.get(\"area\")`.",
-          "analysis": [
-            {
-              "topic": "Правильность места исправления",
-              "assessment": "Причина находится в данных, а не в рендере: две комнаты с одной зоной дают неоднозначный `areaToSpace`, и клиент выбирает последнюю. Чинить это при импорте в общем построителе правильно: один участок обслуживает JSON/ZIP preview и apply, а сохранённая конфигурация больше не содержит конфликта. Альтернатива на клиенте («первая комната побеждает») изменила бы поведение уже существующих планов и не исправила бы данные. Владелец явно решил не исправлять существующие дубли задним числом, и это осознанная граница.",
-              "evidence": "`src/space-render.ts:305-308` (last-wins); `import_export.py:1545-1561` (новое правило); `:1862` (новое пространство добавляется в конец)."
-            },
-            {
-              "topic": "Узость правила и отсутствие побочных изменений",
-              "assessment": "Множество строится по `current_config`, а не по `target_config` после ремапа. Это корректно, потому что `area` при ремапе не меняется. `current_config` не мутируется: тест проверяет `current == original_config`. Существующие комнаты не трогаются. Свободная входящая зона сохраняется (в тесте `Office`), что соответствует требованию «свободные зоны по действующим правилам». На чужом экземпляре совпадение id зоны (например, `living_room`) тоже означает реальный конфликт на целевом HA, так что снятие привязки и там уместно.",
-              "evidence": "Тест `test_space_import_keeps_occupied_areas_on_the_existing_floor`: `imported` → `{\"Living\": None, \"Office\": \"office\"}`, `original` → `[(\"Living\",\"living\"),(\"Office\",None)]`."
-            },
-            {
-              "topic": "Покрытие приёмки тестом",
-              "assessment": "Тест идёт по реальному маршруту `create_export → create_preview → get_candidate → prepare_apply`. В нём есть явно настроенный маркер с `tap_action`/`controls` и позиция устройства только из реестра (`area-device`), параметризация по `virtual`/`skip`, проверка неизменности исходных позиций и статичных копий в тех же координатах на новом этаже. Сценарий «одна зона занята, другая свободна» тоже покрыт. Клиентский эффект (`areaToSpace`) напрямую не тестируется, но он однозначно следует из данных конфигурации, которые тест проверяет. Для бэкенд-правки этого достаточно.",
-              "evidence": "`tests_backend/test_ha_import_export.py:1882-1942`; квитанция S6 `20261205T142311447-bc741cb5` — passed на `925ec732`."
-            },
-            {
-              "topic": "Документация и ledger",
-              "assessment": "Абзац в ARCHITECTURE и записи CHANGELOG (en/ru) точно описывают поведение. Запись ledger `stable-fix` для v2.0.1 обоснована: дефект воспроизведён на 2.0.1.",
-              "evidence": "`docs/ARCHITECTURE.md:156-157`, `docs/release-ledger/v2.0.1/1681.json`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Отчёт preview не показывает, что у части импортируемых комнат снята зона HA. Пользователь узнает об этом только по пустому полю в комнате. Можно добавить счётчик в `reference_report` (например, `droppedIncomingLinks[\"room.area\"]`) или в `details`, чтобы диалог предпросмотра мог об этом сказать. Цена — одна строка в построителе и, при желании, строка в UI. Требованием issue это не является, поэтому изменение необязательное."
-          ],
-          "boundaries": "Сборку и тесты я не запускал, как и положено на S7. Опирался на квитанцию S6 `20261205T142311447-bc741cb5` (passed, материал `925ec732`) и на описание автора: до правки адресный тест падал. По исходникам изучены `build_space_merge` целиком, `_build_candidate`, `prepare_apply`, `project_graph_space`, `ROOM_SCHEMA` и клиентская сборка `areaToSpace` в `src/space-render.ts` и `src/devices.ts`. Ручную приёмку на живом HA (перезагрузка, видимость устройств на исходном этаже) по материалу проверить нельзя. Связанная задача #1680 (диалог «Создать копию» на клиенте) в объём не входит."
-        },
-        "usage": {
-          "input_tokens": 24,
-          "cache_creation_input_tokens": 53011,
-          "cache_read_input_tokens": 335270,
-          "output_tokens": 6805,
-          "output_tokens_details": {
-            "thinking_tokens": 2165
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 53011,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 832,
-              "cache_read_input_tokens": 45437,
-              "cache_creation_input_tokens": 9295,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 9295
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление закрывает проблему из issue с минимальной ценой. При добавлении пространства из файла `build_space_merge` снимает `area` только у тех импортируемых комнат, чья зона HA уже назначена комнате в целевом плане. Поэтому на клиенте `areaToSpace` больше не переводит реальные устройства на новый этаж. Остальные комнаты, свободные зоны, обе политики дубликатов и полный импорт не затронуты. Preview и apply используют один и тот же материализованный кандидат, поэтому расхождения между ними нет. Блокеров нет. Есть одно необязательное улучшение: сообщать в отчёте preview о снятых привязках.\n\n## Понимание решения\n\nПроблема. На клиенте зона HA сопоставляется этажу в `src/space-render.ts:305-308`: проход идёт по всем пространствам и комнатам, `areaToSpace[room.area] = space.id`, и при повторе зоны побеждает последняя комната. Импорт одного пространства дописывает новое пространство в конец `spaces` (`import_export.py:1862`). Его комнаты сохраняли `area` из файла, поэтому копия «перехватывала» зону. Устройства, которые размещаются по зоне (`src/devices.ts:1111,1154,1192,1230`), уходили на копию, а их сохранённые координаты оставались привязаны к исходному этажу.\n\nПосле правки. В `build_space_merge` (`import_export.py:1545-1561`) из `current_config` собирается множество непустых `area` всех существующих комнат. В цикле по входящим комнатам `area` удаляется, если зона есть в этом множестве. Дальше всё работает по-прежнему: дубликаты маркеров виртуализуются или пропускаются, для позиций из реестра без маркера создаются orphan-маркеры, связи ремапятся.\n\nРазобранные пути:\n1) `_build_candidate` (`:2093-2102`): для `kind == \"space\"` сначала `commit_wall_segment_model(current_config)`, затем `build_space_merge`. Ветка `full` этот участок не проходит, что совпадает с контекстом автора.\n2) `plan_graph`: `project_graph_space` (`plan_graph.py:255-256`) берёт метаданные комнат из уже изменённого `base_space`, а в `graph.rooms` нет `area`. Поэтому снятая привязка не восстанавливается.\n3) `prepare_apply` (`:2434-2457`) возвращает кандидат, построенный при preview. Ревизии проверяет обработчик под блокировкой записи, так что устаревшее множество занятых зон в сохранение не попадает.\n4) Схема `ROOM_SCHEMA` (`validation.py:1693`): `area` строка или None, поле необязательное. Удаление ключа корректно. Значение `None` или пустая строка не попадает в множество, потому что там есть фильтр `if room.get(\"area\")`.\n\n## Разбор решения\n\n### Правильность места исправления\n\nПричина находится в данных, а не в рендере: две комнаты с одной зоной дают неоднозначный `areaToSpace`, и клиент выбирает последнюю. Чинить это при импорте в общем построителе правильно: один участок обслуживает JSON/ZIP preview и apply, а сохранённая конфигурация больше не содержит конфликта. Альтернатива на клиенте («первая комната побеждает») изменила бы поведение уже существующих планов и не исправила бы данные. Владелец явно решил не исправлять существующие дубли задним числом, и это осознанная граница.\n\nОснование: `src/space-render.ts:305-308` (last-wins); `import_export.py:1545-1561` (новое правило); `:1862` (новое пространство добавляется в конец).\n\n### Узость правила и отсутствие побочных изменений\n\nМножество строится по `current_config`, а не по `target_config` после ремапа. Это корректно, потому что `area` при ремапе не меняется. `current_config` не мутируется: тест проверяет `current == original_config`. Существующие комнаты не трогаются. Свободная входящая зона сохраняется (в тесте `Office`), что соответствует требованию «свободные зоны по действующим правилам». На чужом экземпляре совпадение id зоны (например, `living_room`) тоже означает реальный конфликт на целевом HA, так что снятие привязки и там уместно.\n\nОснование: Тест `test_space_import_keeps_occupied_areas_on_the_existing_floor`: `imported` → `{\"Living\": None, \"Office\": \"office\"}`, `original` → `[(\"Living\",\"living\"),(\"Office\",None)]`.\n\n### Покрытие приёмки тестом\n\nТест идёт по реальному маршруту `create_export → create_preview → get_candidate → prepare_apply`. В нём есть явно настроенный маркер с `tap_action`/`controls` и позиция устройства только из реестра (`area-device`), параметризация по `virtual`/`skip`, проверка неизменности исходных позиций и статичных копий в тех же координатах на новом этаже. Сценарий «одна зона занята, другая свободна» тоже покрыт. Клиентский эффект (`areaToSpace`) напрямую не тестируется, но он однозначно следует из данных конфигурации, которые тест проверяет. Для бэкенд-правки этого достаточно.\n\nОснование: `tests_backend/test_ha_import_export.py:1882-1942`; квитанция S6 `20261205T142311447-bc741cb5` — passed на `925ec732`.\n\n### Документация и ledger\n\nАбзац в ARCHITECTURE и записи CHANGELOG (en/ru) точно описывают поведение. Запись ledger `stable-fix` для v2.0.1 обоснована: дефект воспроизведён на 2.0.1.\n\nОснование: `docs/ARCHITECTURE.md:156-157`, `docs/release-ledger/v2.0.1/1681.json`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Отчёт preview не показывает, что у части импортируемых комнат снята зона HA. Пользователь узнает об этом только по пустому полю в комнате. Можно добавить счётчик в `reference_report` (например, `droppedIncomingLinks[\"room.area\"]`) или в `details`, чтобы диалог предпросмотра мог об этом сказать. Цена — одна строка в построителе и, при желании, строка в UI. Требованием issue это не является, поэтому изменение необязательное.\n\n## Границы анализа\n\nСборку и тесты я не запускал, как и положено на S7. Опирался на квитанцию S6 `20261205T142311447-bc741cb5` (passed, материал `925ec732`) и на описание автора: до правки адресный тест падал. По исходникам изучены `build_space_merge` целиком, `_build_candidate`, `prepare_apply`, `project_graph_space`, `ROOM_SCHEMA` и клиентская сборка `areaToSpace` в `src/space-render.ts` и `src/devices.ts`. Ручную приёмку на живом HA (перезагрузка, видимость устройств на исходном этаже) по материалу проверить нельзя. Связанная задача #1680 (диалог «Создать копию» на клиенте) в объём не входит.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 22ca85438da88c5efc616d4067c4c42ff762a8a4 → 925ec732c2c9d73289775fecc4c2959b57049d69\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1681, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n`build_space_merge` строит одно и то же независимое пространство для JSON/ZIP preview и apply. При сборке берём множество зон из комнат уже сохранённого плана, удаляем только `area` у конфликтующей импортируемой комнаты. Все существующие комнаты, свободные входящие привязки и две политики дубликатов остаются неизменными. Полный импорт не проходит через этот участок. Существующие ошибочные дубли не редактируем задним числом.\n\nАдресный HA-профиль: `pytest -q tests_backend/test_ha_import_export.py -k keeps_occupied_areas`. До правки две проверки падают точно на перенесённой привязке; после — 2/2. Обе проходят export → preview → prepare_apply с занятой и свободной зонами, явно привязанным маркером и позицией устройства из реестра. Проверяются ненарушенные связи и координаты оригиналов и отсутствие живых привязок у статичных копий.\n```\n\n</details>\n",
-        "createdAt": "2026-12-05T14:27:12.222Z",
-        "artifactId": 15936539603,
-        "runId": 47530357149,
-        "runAttempt": 1,
-        "completedAt": "2026-12-05T14:27:15Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47530357149",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "22ca85438da88c5efc616d4067c4c42ff762a8a4"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7822,60 +7702,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1681,
-    "worker": "github-coordinator",
-    "token": "877:github:47530017796:1:tick:0:admit",
-    "fence": 877,
-    "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-    "expectedBase": "22ca85438da88c5efc616d4067c4c42ff762a8a4",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796480468189,
-    "expiresAt": 1796484466228,
-    "patchId": "0fd69ed126e4efa1e567ff0118dfecc45b1f931d",
-    "reviewRequest": "review:1681:1:0fd69ed126e4efa1e567ff0118dfecc45b1f931d:22ca85438da88c5efc616d4067c4c42ff762a8a4"
-  },
+  "active": null,
   "events": {
-    "github:47530017796:1:completions:message:4a56d4eec5b7d6930b90fdbbcd5f57882c69ebb8afc8ff59585ca8d03512635b": {
-      "digest": "ebd818f0fc963e4c806d0a53fb6ab2fbef6cb416dc6a400b24033e9ed23be4f3",
-      "issue": 1681
-    },
-    "github:47530017796:1:completions:message:5eb3968e8ed20264e1ac1d3012725fbd672efc5b9a7904e7181234f5ed70f0e8": {
-      "digest": "d1159f1d1324458dc50f45576b338bddd1c587a4948f404e072a1839e063d9ba",
-      "issue": 1681
-    },
-    "finish:10e83cfe-26e9-486c-8207-9671883c237b:finish:1:synchronized": {
-      "digest": "8014f01a94b2d0deaeba771011ff95505cec60a08c1b8ec59f98ed0b2fb0dd23",
-      "issue": 1681
-    },
-    "finish:a2fb1b48-8de3-4d6c-9659-8c2bf1e93e03": {
-      "digest": "325b900fbca7f9fa4a51510464c493af48fd306b308f66ccf0fca6c5aa73534b",
-      "issue": 1681
-    },
-    "finish:10e83cfe-26e9-486c-8207-9671883c237b:finish:2:s6-label": {
-      "digest": "f92c9bfe0f48df9c810e96c3b73d0b4b16a9d6536c9236462c7ba7f10720cfcb",
-      "issue": 1681
-    },
-    "finish:10e83cfe-26e9-486c-8207-9671883c237b:finish:3:review-requested": {
-      "digest": "1412b08b78d85c792f83b4bd128459cc8c500970ffdc8830a86c67d8ec1ae24b",
-      "issue": 1681
-    },
-    "github:47530329983:1:tick:0:review-retry": {
-      "digest": "7dc278f371b0b222cd1522769d30d13e9eb0a3300a787816a3d0266abf23881c",
-      "issue": 1681
-    },
-    "github:47530329983:1:completions:message:e27e83b47a1403df9ee50646912955425692a84181686c303e695d156727e1d1": {
-      "digest": "361d7f69b32419c65bbbf9124e74b2936006386d152744536750094206a22bce",
-      "issue": 1681
-    },
-    "github:47530616779:1:tick:0:review-presentation": {
-      "digest": "94371876c92a3654fffb10f2a583ea74e57bd15ca94c332092bb55a2afcb73af",
-      "issue": 1681
-    },
-    "github:47530616779:1:tick:0:review-complete": {
-      "digest": "4301765aec9d575473950ef605f242cf53c012eea21bf2e206da345bd373d4f8",
-      "issue": 1681
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7902,65 +7730,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:37b27b41-b7d2-4f08-b7d0-65af120d0330": {
-      "digest": "b3253ebfd0065ff70cbef042fff16b3ef16f54efa939523174b047e2adb55cb4",
-      "issue": 1681,
-      "message": {
-        "kind": "queued",
-        "issue": 1681,
-        "at": 1796480463104,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-        "delivered": true
-      }
-    },
-    "github:47530017796:1:tick:0:admit": {
-      "digest": "0aa5f75cdbe80d66297be3c65c88168ed19c6c562077661973bf00d3da01d723",
-      "issue": 1681,
-      "message": {
-        "kind": "admitted",
-        "issue": 1681,
-        "at": 1796480468189,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:10e83cfe-26e9-486c-8207-9671883c237b:finish:2:s6-complete": {
-      "digest": "50e1edbd1c4303a0ba04ab1cabea2cfe0efa26ea460ad736b0471630e27d8e60",
-      "issue": 1681,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1681,
-        "at": 1796480647937,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-        "phase": "review",
-        "evidence": {
-          "id": "20261205T142311447-bc741cb5",
-          "name": "Тесты для задачи #1681 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1681-verify.wdxMwm/.git/process-next/runs/20261205T142311447-bc741cb5/report.json",
-          "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
-          "status": "passed",
-          "finishedAt": "2026-12-05T14:24:06.983Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "`build_space_merge` строит одно и то же независимое пространство для JSON/ZIP preview и apply. При сборке берём множество зон из комнат уже сохранённого плана, удаляем только `area` у конфликтующей импортируемой комнаты. Все существующие комнаты, свободные входящие привязки и две политики дубликатов остаются неизменными. Полный импорт не проходит через этот участок. Существующие ошибочные дубли не редактируем задним числом.\n\nАдресный HA-профиль: `pytest -q tests_backend/test_ha_import_export.py -k keeps_occupied_areas`. До правки две проверки падают точно на перенесённой привязке; после — 2/2. Обе проходят export → preview → prepare_apply с занятой и свободной зонами, явно привязанным маркером и позицией устройства из реестра. Проверяются ненарушенные связи и координаты оригиналов и отсутствие живых привязок у статичных копий.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
