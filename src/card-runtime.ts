@@ -54,6 +54,7 @@ export type WarmViewport = {
   volumePlane?: boolean;
   /** Exact source bounds/basis of the locally remembered painted viewport. */
   frame?: ProjectionViewFrame;
+  freeCamera?: import('./plan-3d-free-camera').FreeCameraState;
   activeLabsIso: boolean;
   logicalCenter: { x: number; y: number } | null;
   zoom: number;
@@ -107,6 +108,8 @@ export type WarmEntry = {
   stageH: number;
   vp: WarmViewport | null;
   frameFingerprint: string;
+  /** Scope of the main HA panel's remembered 3D viewport, not of its next canvas. */
+  planAuthority?: object;
   floorPreview?: { scope: string; floor: string; key: string; preview: import('./floor-cache-preview').FloorPreview };
   devices: readonly DevItem[] | null;
   dlg: WarmDialog | null;

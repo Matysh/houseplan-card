@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Restore a recreated Home Assistant panel as one complete 3D frame from cache, then update it in place when the connection returns (#1677).
 - Update four stable browser checks and 25 approved 3D visual references from the 2.1.0-beta.3 audit (#1676).
 
 ## v2.1.0-beta.3 — 2026-12-04

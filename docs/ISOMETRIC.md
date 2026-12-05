@@ -128,13 +128,26 @@ the existing Updating plan status. When HA replaces its connection, the new
 authority uses the same reveal barrier. Geometry, room captions and devices
 share the 3D entrance animation (#1673).
 
+When HA removes and recreates the main panel with the same connection and
+user (#1677), the scoped plan hint and trusted warm viewport can produce the
+first *native copy of the new canvas* offline, including the document-local
+free camera pose. The old viewport memo cannot
+prove that copy. The whole scene waits behind the usual background/status
+until its new pixels are ready; it stays inert until the paired config/layout
+read is accepted. A matching pair and confirmation of write access update the
+visible stage without dropping its canvas or restarting the entrance. Changes
+to the readable authority still quarantine the old frame; a real structural
+change still crosses the full-scene recovery path. No new persistent cache is
+needed.
+
 After Chromium discards the document, the main 3D panel suppresses neutral
 preview paint once, only when its initial navigation URL proves that it was
 the original route. It waits for a complete live frame, using the existing
 camera and floor restoration hints. BFCache keeps the live-document path.
 Remounts, navigation from another panel, and ambiguous rewrites from the HA
 root retain ordinary startup behavior. No extra full-frame cache is saved.
-The normal Chromium smoke is `node demo/smoke_plan_3d_resume.mjs`. After
+The Chromium witnesses are `node demo/smoke_plan_3d_resume.mjs` and
+`node demo/smoke_plan_3d_panel_remount.mjs`. After
 `npm run bundle:sync`, run
 `xvfb-run -a node demo/helpers/plan-3d-lifecycle-native.mjs` on Linux for the
 headed discard/reconnect and BFCache witness with a disposable browser profile.

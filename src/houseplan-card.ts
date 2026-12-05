@@ -835,10 +835,8 @@ export class HouseplanCard extends LitElement {
     // A layout-only refresh can settle the generic continuity flag while
     // the authoritative reconnect pair is still in flight.
     recoverySceneReady: () => this._loadOk && this.planHost.environment.connected
-      && !this._loading && this._continuityDataReady && this._model.length > 0 && this._continuityStageValid()
-      && this._floorModelsReady()
-      && !this._floorPreparation?.pending && !this._floorPreparation?.failed && !this._floorPassive
-      && (!this._usesScreenCamera || !this._screenReferencePending),
+      && !this._loading && this._continuityDataReady && this._renderable3dRecovery(),
+    cachedPanelSceneReady: () => !this._loadOk && this._usingCached3dPanel() && this._renderable3dRecovery(),
     recoveryAssetsReady: () => this._continuityAssetsReady(),
     protectScene: (hold) => {
       this._stageEl?.setAttribute('inert', '');
@@ -1155,8 +1153,14 @@ export class HouseplanCard extends LitElement {
     this._pendingPlanEnvironment = environment;
     const revoked = this._configWriteContext.observe(host);
     const authorityChanged = !!this._driverAuthority && this._driverAuthority !== host.authorityKey;
-    if (authorityChanged || before && (before.permissions.read !== environment.permissions.read
-        || before.permissions.write !== environment.permissions.write || before.permissions.admin !== environment.permissions.admin))
+    const readChanged = !!before && before.permissions.read !== environment.permissions.read;
+    if (authorityChanged || readChanged) {
+      if (before?.permissions.read && (this._loadOk || this._continuity.hasCompleteFrame))
+        this._awaiting3dAuthority = true;
+      this._scoped3dHintOwner = undefined;
+    }
+    if (authorityChanged || readChanged || before && (before.permissions.admin !== environment.permissions.admin
+        || before.permissions.write !== environment.permissions.write && !this._usingCached3dPanel()))
       this._spatial?.invalidateHeldFrame();
     this._driverAuthority = host.authorityKey;
     if (revoked) {
@@ -1205,7 +1209,7 @@ export class HouseplanCard extends LitElement {
     const waiting = this._read.busy || this._read.pending;
     if (this._read.observe(context)) { this._loading = false; if (waiting) this._read.defer(); }
     if (authorityChanged) this._read.defer();
-    if (before && before.permissions.read !== environment.permissions.read) {
+    if (readChanged) {
       this._retireStartupFloor();
       this._floorPreparation?.invalidate(); this._floorPendingMode = null;
       this._loadOk = false;
@@ -2286,8 +2290,9 @@ export class HouseplanCard extends LitElement {
   private _plan3dStructureScope(): string | undefined {
     const { permissions } = this.planHost.environment;
     if (!permissions.read || this._desiredProjection !== 'iso' || this._routeDepartureHandled) return;
-    return JSON.stringify([this._space, this._adoption.currentConfigFingerprint(),
-      this._adoption.currentLayoutFingerprint(), permissions.write, permissions.admin]);
+    // Transport authority and read rights fence visibility; write rights
+    // change controls, not the geometry already copied to the canvas.
+    return JSON.stringify([this._space, this._adoption.currentConfigFingerprint(), this._adoption.currentLayoutFingerprint()]);
   }
 
   private _plan3dFrameScope(): string | undefined {
@@ -3192,6 +3197,9 @@ export class HouseplanCard extends LitElement {
     if (!this.isConnected || !env.ready || !env.connected || !env.permissions.read || this._mode !== 'view'
       || !this._serverCfg || this._fixedFloorState().kind === 'pending'
       || this._fixedFloorState().kind === 'invalid') return null;
+    // A prepared offline scene already has a canonical model. Starting a
+    // second candidate on transport ready would evict it before the paired read.
+    if (!this._loadOk && this._usingCached3dPanel()) return null;
     const raw = this._curSpaceCfg, space = this._spaceModel();
     const model = this._renderCfg?.spaces.find(record => record.id === space?.id);
     if (!raw || !space || !model) return null;
@@ -4038,6 +4046,7 @@ export class HouseplanCard extends LitElement {
       } else {
         this._cancelModeTransition(true);
       }
+      if (this.panelHost && this._mode === 'view' && this._desiredProjection === 'iso') this._warmSnapshot();
       return;
     }
     this._vacJumpOnce = true;
@@ -4625,7 +4634,7 @@ export class HouseplanCard extends LitElement {
     }
     // If no card survived the document event, the placement tombstone still
     // carries its detach age and enters the same shared controller here.
-    if (this._warmLongReturn) this._beginResumeSettle();
+    if (this._warmLongReturn && !this._usingCached3dPanel()) this._beginResumeSettle();
     this._warmLongReturn = false;
     // Transient navigation/resume fields are intentionally not reactive. A
     // same-element reconnect keeps Lit's previous DOM, so explicitly repaint
@@ -5304,9 +5313,12 @@ export class HouseplanCard extends LitElement {
       slot.idx = idx;
       slot.live = true;
       this._warmSlot = slot;
-      this._warmVp = slot.vp; // adopted below, once the model is in hand
-      if (slot.frameFingerprint) this._continuity.adoptCompleteFrame(slot.frameFingerprint);
-      if (!this._devices.length && slot.devices?.length) this._devices = [...slot.devices];
+      const remounted3d = this.panelHost && slot.vp?.mode === 'view' && slot.vp.projection === 'iso';
+      const sameOwner = !remounted3d || slot.planAuthority === this.planHost.authorityKey;
+      this._warmVp = sameOwner ? slot.vp : null; // adopted below, once the model is in hand
+      // Remember the camera, not an imaginary copy in the new 3D canvas.
+      if (!remounted3d && slot.frameFingerprint) this._continuity.adoptCompleteFrame(slot.frameFingerprint);
+      if (sameOwner && !this._devices.length && slot.devices?.length) this._devices = [...slot.devices];
       this._warmAdoptViewport(this._config!);
     } else {
       // Two identical cards on one view and no way to tell which slot is ours:
@@ -5440,6 +5452,8 @@ export class HouseplanCard extends LitElement {
     // its destination. Missing lazy geometry is not a Flat presentation.
     this._screenRecoveredCamera = !!this._view && this._usesScreenCamera;
     this._floorRestoreZoom = null;
+    if (vp.freeCamera && this._warmSlot?.planAuthority === this.planHost.authorityKey)
+      this._spatial.navigationFor(vp.space, this.planHost.authorityKey, false).pose = vp.freeCamera;
     this._warmCameraAdopted = true;
     this._warmViewportPending = !sameProjection ? 'projection' : null;
     this._projectionShown = projection;
@@ -5500,6 +5514,8 @@ export class HouseplanCard extends LitElement {
       volumePlane: !!this._viewPlane,
       frame: this._viewFrame ? {...this._viewFrame, base: [...this._viewFrame.base],
         display: {...this._viewFrame.display}, size: [...this._viewFrame.size]} : undefined,
+      freeCamera: this.panelHost && projection === 'iso' && this._mode === 'view'
+        ? this._spatial.cameraPose(this._space, this.planHost.authorityKey) : undefined,
       activeLabsIso: this._isoEnabled,
       logicalCenter: this._logicalViewCenter(),
       zoom: this._zoom,
@@ -5565,6 +5581,7 @@ export class HouseplanCard extends LitElement {
       vp: this._warmViewportState(),
       frameFingerprint: this._continuity.frameFingerprint,
       devices: this._devices,
+      planAuthority: this.planHost.environment.permissions.read && this._serverCfg ? this.planHost.authorityKey : undefined,
     };
     // do not overwrite the snapshot we are about to revive FROM
     if (!this._warmRevivePending) patch.dlg = this._warmDialogState();
@@ -5703,6 +5720,15 @@ export class HouseplanCard extends LitElement {
       this._virtualLights = virtualLightSnapshot(hint.snapshot.virtual_lights, this._cfgRev);
       this._serverStorage = true;
       this._adoptInitialSpace(this._model, false);
+      if (this.panelHost) {
+        this._scoped3dHintOwner = this.planHost.authorityKey;
+        const slot = this._warmSlot;
+        // HA may deliver its first snapshot after the new card was attached.
+        if (slot?.planAuthority === this._scoped3dHintOwner && !this._warmVp && slot.vp?.projection === 'iso') {
+          this._warmVp = slot.vp;
+          this._warmAdoptViewport(this._config!);
+        }
+      }
     } catch { /* missing/private/legacy unscoped data is a one-time miss */ }
   }
 
@@ -5805,6 +5831,23 @@ export class HouseplanCard extends LitElement {
     return !!stage && stage.clientWidth > 0 && stage.clientHeight > 0;
   }
 
+  private _scoped3dHintOwner?: object;
+  private _awaiting3dAuthority = false;
+
+  private _usingCached3dPanel(): boolean {
+    const owner = this._scoped3dHintOwner, vp = this._warmVp;
+    return !!owner && this._warmSlot?.planAuthority === owner && owner === this.planHost.authorityKey
+      && this.planHost.environment.permissions.read && !this._kiosk && !this._routeDepartureHandled
+      && vp?.mode === 'view' && vp.projection === 'iso' && vp.space === this._space
+      && this._mode === 'view' && this._desiredProjection === 'iso';
+  }
+
+  private _renderable3dRecovery(): boolean {
+    return this._model.length > 0 && this._continuityStageValid() && this._floorModelsReady()
+      && !this._floorPreparation?.pending && !this._floorPreparation?.failed && !this._floorPassive
+      && (!this._usesScreenCamera || !this._screenReferencePending);
+  }
+
   private _versionReloadSafetySnapshot() {
     return cardVersionReloadSafetySnapshot(this as unknown as VersionRecoveryCardPort);
   }
@@ -5820,6 +5863,8 @@ export class HouseplanCard extends LitElement {
   }
 
   private _continuityPaintReady(): boolean {
+    if (this._usingCached3dPanel() && this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime))
+      return false;
     return this._continuityAssetsReady()
       && (this._renderProjection !== 'iso' || this._spatial.hasCurrentPaint());
   }
@@ -6383,9 +6428,11 @@ export class HouseplanCard extends LitElement {
     this._captureRenderDeviceSnapshot();
   }
   protected updated(changed: PropertyValues): void {
-    if (this._spatial.holding || this._holdingSuspended3dFrame) return;
+    if (this._spatial.holding || this._holdingUnchanged3dFrame) return;
     this._cfgPass.run(() => this._updatedModeReadScope(changed));
-    if (!this._modeProjectionSource) this._spatial.sync();
+    // A held stage still contains the previous presentation. It cannot
+    // certify the new structure while the floor worker is preparing it.
+    if (!this._modeProjectionSource && !(this._floorHolding && this._spatial.recovering)) this._spatial.sync();
     this._syncFloorSwitch();
   }
   private _updatedModeReadScope(changed: PropertyValues): void {
@@ -6753,11 +6800,13 @@ export class HouseplanCard extends LitElement {
           // `_syncNewDevices` and `_syncAreaRelocations` refuse to write
           // before the authoritative snapshot is usable, and it is usable
           // exactly here — the bodies are adopted.
-          const restoring = !this._loadOk && this._continuity.hasCompleteFrame;
+          const restoring = this._awaiting3dAuthority;
+          this._awaiting3dAuthority = false;
           this._loadOk = true;
           // The replacement authority clears the old scene before this paired
           // read. Arm 3D recovery here when the new projection is known.
           if (restoring && this._desiredProjection === 'iso') this._spatial.startConnectionRecovery();
+          else if (this._usingCached3dPanel()) this._spatial.coverChangedCandidate();
           rebuildDevices();
           // The optional browser presentation cache cannot fail the accepted
           // pair, device seed, or the enrichment that follows this adoption.
@@ -14308,11 +14357,11 @@ export class HouseplanCard extends LitElement {
     `);
   }
   private _discardedPanel?: boolean;
-  private _holdingSuspended3dFrame = false;
+  private _holdingUnchanged3dFrame = false;
 
   private _renderBody(): TemplateResult | typeof nothing | typeof noChange {
     this._floorHolding = false; this._floorPassive = false;
-    this._holdingSuspended3dFrame = false;
+    this._holdingUnchanged3dFrame = false;
     if (this._discardedPanel === undefined && this.panelHost && this.panelRoutePrefix)
       this._discardedPanel = takeDiscardedPanel(this.ownerDocument, this.panelRoutePrefix);
     if (this._discardedPanel && this._desiredProjection === 'iso') {
@@ -14329,11 +14378,12 @@ export class HouseplanCard extends LitElement {
     this._observeStartupFloor();
     const environment = this.planHost.environment;
     if (!this._config || !environment.ready) {
-      const suspended3d = this._config && this._loadOk && environment.permissions.read && this._desiredProjection === 'iso';
+      const suspended3d = this._config && (this._loadOk || this._usingCached3dPanel())
+        && environment.permissions.read && this._desiredProjection === 'iso';
       if (suspended3d && !this._spatial.recovering && this._continuity.hasCompleteFrame && this._spatial.canRetainFrame()) {
         // A withdrawn HA snapshot can still belong to the owner of the canvas.
         // Keep the matching DOM as well as its pixels until HA can drive it again.
-        this._holdingSuspended3dFrame = true;
+        this._holdingUnchanged3dFrame = true;
         this._stageEl?.setAttribute('inert', '');
         return noChange;
       }
@@ -14455,6 +14505,7 @@ export class HouseplanCard extends LitElement {
     const space = this._spaceModel();
     if (!space) return nothing;
     if (this._floorSwitch?.phase === 'leaving') return this._renderPreparedFloorFrame(noChange, diagnostics);
+    const cached3d = this._usingCached3dPanel();
     if (!this._ensureFloorPreparation()) {
       if (this._floorPreparation?.failed) {
         this._spatial.abandonRecovery();
@@ -14463,6 +14514,12 @@ export class HouseplanCard extends LitElement {
         this._finishStartupFade();
         this._startupStyle = undefined;
         return this._renderPendingFloor();
+      }
+      if (cached3d && this._spatial.canRetainFrame()) {
+        // Hydrate the now-authoritative model in the background. This canvas
+        // and its DOM belong to the same floor, structure, camera and reader.
+        this._holdingUnchanged3dFrame = true;
+        return noChange;
       }
       if (this._floorCompleteSpace === space.id && this._floorCompleteAuthority === this.planHost.authorityKey
         && this._loadOk && this._mode === 'view' && this.renderRoot.querySelector('.stage:not([data-hp-floor-cache])')) {
@@ -14488,6 +14545,13 @@ export class HouseplanCard extends LitElement {
     this._renderProjection = projection;
     if (this._labs.active.length) noteLabsRender();
     let iso = projection === 'iso';
+    if (cached3d) {
+      // This mount's native-copy barrier owns the first reveal, not a second
+      // startup image transition when the server pair finally arrives.
+      this._startupFloor?.skipImage();
+      if (iso) this._spatial.startCachedPanelFrame();
+      if (this._loadOk) this._scoped3dHintOwner = undefined;
+    }
     const isoRuntime = iso ? this._isoSceneRuntime : null;
     // Active user-hidden devices are ordinary projected rows. Only disabled
     // service ghosts remain exclusive to the Devices editor.
@@ -15077,7 +15141,8 @@ export class HouseplanCard extends LitElement {
           data-hp-iso-stage=${iso ? '4' : nothing} data-hp-iso-structural-builds=${iso ? this._isoStructuralBuildCount : nothing}
           data-hp-iso-readiness=${this._isoFirstFrame.readiness(this._desiredProjection, projection, !!this._isoSceneRuntime) ?? nothing}
           ?inert=${live(this._rotationMotion.blocksInput || this._modeTransition.active || this._startupPending
-            || this._floorSwitch?.phase === 'waiting' || this._spatial.recovering)}
+            || this._floorSwitch?.phase === 'waiting' || this._spatial.recovering
+            || iso && cached3d && (!this._loadOk || !environment.connected))}
           ?data-hp-3d-recovery-waiting=${live(this._spatial.recovering)}
           ?data-hp-3d-recovery-entering=${this._spatial.entering}
           ?data-hp-startup-pending=${this._startupPending}

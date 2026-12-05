@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1677,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "The scoped 3D panel remount exposes device and room overlays before the first native copy on the published stable 2.0.1 archive too.",
+  "summary": {
+    "ru": "3D-панель возвращается одним полным кадром и не исчезает при переподключении Home Assistant.",
+    "en": "Restore the 3D panel as a complete frame and keep it visible while Home Assistant reconnects."
+  }
+}

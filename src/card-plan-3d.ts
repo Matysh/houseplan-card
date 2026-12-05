@@ -37,6 +37,7 @@ interface CardPlan3dPort {
   continuityToken(): number;
   needsPaintProof(): boolean;
   recoverySceneReady(): boolean;
+  cachedPanelSceneReady(): boolean;
   recoveryAssetsReady(): boolean;
   protectScene(hold: boolean): void;
   report(event: string, generation: number): void;
@@ -57,7 +58,7 @@ interface CardPlan3dPort {
 
 type PreviewWorld = Pick<Plan3dPresentation['world'], 'floorInk' | 'rooms' | 'panels'>;
 type PreviewSources = { [K in keyof PreviewWorld]-?: () => PreviewWorld[K] };
-type Recovery = { retained?: string; showStatus: boolean; timer?: number; assetsTimer?: number; assetsTimedOut?: boolean };
+type Recovery = { retained?: string; cachedPanel?: boolean; showStatus: boolean; timer?: number; assetsTimer?: number; assetsTimedOut?: boolean };
 
 /** Owns the optional renderer and its canvas. Imports of the renderer are
  * deferred until the card asks for an isometric View. */
@@ -72,6 +73,9 @@ export class CardPlan3d {
     let value = this.navigation.get(floor);
     if (!value) this.navigation.set(floor, value = {});
     return value;
+  }
+  cameraPose(floor: string, authority: unknown) {
+    return authority === this.navigationAuthority ? this.navigation.get(floor)?.pose : undefined;
   }
   runtime: Plan3dRuntime | null = null;
   host?: Plan3dHost;
@@ -116,11 +120,11 @@ export class CardPlan3d {
     return scope === undefined ? undefined : JSON.stringify([scope, this.port.floorKey(), this.port.continuityToken(), this.generation]);
   }
 
-  private startRecovery(event: string, retained?: string): void {
+  private startRecovery(event: string, retained?: string, cachedPanel = false): void {
     this.entering = false;
     if (!this.recovery) {
       this.generation++;
-      const recovery: Recovery = this.recovery = { retained, showStatus: false };
+      const recovery: Recovery = this.recovery = { retained, cachedPanel, showStatus: false };
       recovery.timer = window.setTimeout(() => {
         if (this.recovery !== recovery) return;
         recovery.showStatus = true;
@@ -139,6 +143,10 @@ export class CardPlan3d {
 
   waitForInitialFrame(reason: '3d-model-frame' | '3d-reduced-motion'): void {
     if (!this.recovery && !this.lastScope) this.startRecovery(reason);
+  }
+
+  startCachedPanelFrame(): void {
+    if (!this.recovery && !this.lastScope) this.startRecovery('3d-cached-panel-frame', undefined, true);
   }
 
   startConnectionRecovery(): void {
@@ -179,7 +187,7 @@ export class CardPlan3d {
     const recovery = this.recovery;
     if (!recovery || !this.hasCurrentPaint()) return false;
     if (!this.holding) {
-      if (!this.port.recoverySceneReady()) return false;
+      if (!this.port.recoverySceneReady() && !(recovery.cachedPanel && this.port.cachedPanelSceneReady())) return false;
       if (!this.port.recoveryAssetsReady()) {
         if (!recovery.assetsTimedOut) {
           // Only optional assets get a deadline, after the current geometry
