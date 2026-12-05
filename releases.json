@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 1946,
-  "active": null,
+  "revision": 1947,
+  "active": "beta21b4",
   "candidates": {
     "v1.84.0-beta.2": {
       "id": "v1.84.0-beta.2",
@@ -480272,6 +480272,236 @@
           "nextCycle": null
         }
       }
+    },
+    "beta21b4": {
+      "id": "beta21b4",
+      "kind": "beta",
+      "branch": "release/2.1.0-beta.4",
+      "sourceSha": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
+      "sha": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
+      "runner": null,
+      "running": null,
+      "status": "prepared",
+      "membership": {
+        "schema": 1,
+        "tag": "v2.1.0-beta.4",
+        "candidate": "ea8cfcf8efed9126cb6f6118a6da8659b46dd185",
+        "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+        "issues": [
+          {
+            "number": 1650,
+            "commits": [
+              "08b71dea028d2bc9b7869330ec7a6c253b741527",
+              "0a1bc065fa0f2893a2ca6f666b1884779fd6e049",
+              "0c79dff44cb0529e588e5d99172060418809bb42",
+              "1d937f1030439bffdd651997c5ba4103a2063dcc",
+              "1eed7dca8df5cb2577b10d7c089d2b0922979909",
+              "43f20f55c12b1a2f6ce5167252a8b98546b2077e",
+              "499d4699431535153cfd20463bf7c41ef5b4fba0",
+              "4b5d1cb49c9492f2889b8eee2d29eff77be1f07e",
+              "6a77cc5dcff34a8ff89d4a259efdc038a482733b",
+              "915f026fb7c819fee9124f1f51443c2dfbd28c70",
+              "b62da5aeca5769732924f952a2ac4ef92f0536d5"
+            ]
+          },
+          {
+            "number": 1653,
+            "commits": [
+              "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09"
+            ]
+          },
+          {
+            "number": 1654,
+            "commits": [
+              "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
+            ]
+          },
+          {
+            "number": 1655,
+            "commits": [
+              "281fab657500935911f2b2f32f83d7f686740dae",
+              "567a48f885d36ef02cd7593777344b29b7a057bd",
+              "b5b9ed0eeca9be275dac6101eabe457823d840cc"
+            ]
+          },
+          {
+            "number": 1658,
+            "commits": [
+              "03900d93af9c0437065b88f90351a112d625b8d4"
+            ]
+          },
+          {
+            "number": 1659,
+            "commits": [
+              "42bcb638dbbbf2e7e79e386de06bd5d2ccdbaee5",
+              "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+              "55a56670b0d23a53665c9f12edbdebb1e0dacbcf",
+              "b1915d814e964b99142ae03f1d8f3e79e4f2e170",
+              "d3d22bc3dc9bdaf5d4ef9790b7f9bafa2e87e4cc"
+            ]
+          },
+          {
+            "number": 1660,
+            "commits": [
+              "7289e83c8e63b75ac6a56d250c829484115c70bd"
+            ]
+          },
+          {
+            "number": 1661,
+            "commits": [
+              "015823ac713eaaf2e104447d54a5ac71ec4c2240",
+              "6ff41a013711bd071d14b7f10de3becab26cfb9e",
+              "b681d68a2571565332b33e4fa802ba968d9409a2",
+              "bb258fed909996d6a184353bd109c149a3ccacaa",
+              "ee1e6bfc0f5c6b969884165d40022c921e3ebb58"
+            ]
+          },
+          {
+            "number": 1662,
+            "commits": [
+              "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
+            ]
+          },
+          {
+            "number": 1663,
+            "commits": [
+              "17e95e734425d33de56103acb320b3d638acdfcd",
+              "1c91d065a17d32ec34cea1a16519ecdb1387230b",
+              "337631c4fa955c3de4e781c8046154e23990e106",
+              "58c5db8ee80e60404e075125541816a77f2eeb69",
+              "5a4f6c40470763f573c10baa721f036efefe7d02",
+              "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba",
+              "db96ee466d7a3e26025bc49615c7e686291a4595",
+              "f5de741f24db8a39449f34a0214fb24b88d36647"
+            ]
+          },
+          {
+            "number": 1665,
+            "commits": [
+              "00d6d29776762399be281c6fb8773167970c49b1",
+              "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1"
+            ]
+          },
+          {
+            "number": 1666,
+            "commits": [
+              "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
+              "e98e46e8d99d1bf0d0355e963ff6e3ccd7ab7298"
+            ]
+          },
+          {
+            "number": 1668,
+            "commits": [
+              "2906a7575061b54e8186062c4e0bb50c5592e833",
+              "5bea394a0ddd3700522564788be69a650d796fb8",
+              "607fcaf79f3610c75afef4870a48cf68d498e18d",
+              "87096919eaa6a85d7548c9a75a3ca49f98734af4"
+            ]
+          },
+          {
+            "number": 1669,
+            "commits": [
+              "d48e94892ad8b9aa18b0b29b3934429ff07018ef"
+            ]
+          },
+          {
+            "number": 1670,
+            "commits": [
+              "ac17367b264b1a76d50c467f835462a9eb566cca"
+            ]
+          },
+          {
+            "number": 1672,
+            "commits": [
+              "66256a2eef7ea24fd97def9a7e2b3ce42fdab617",
+              "b4387bc9bded7a93e77cad495cb22816c9237d7d"
+            ]
+          },
+          {
+            "number": 1673,
+            "commits": [
+              "7c95ee5f00ffe019a4d2937ba1df8b335acf0199"
+            ]
+          },
+          {
+            "number": 1676,
+            "commits": [
+              "42623ebbb5cc21abb6a5cd1db14dcac5e5accf54"
+            ]
+          },
+          {
+            "number": 1677,
+            "commits": [
+              "74684811b90804407869338b63a2bcfd91cdbadc",
+              "cf5f087425f17da7d6a433822756aad866e06674"
+            ]
+          },
+          {
+            "number": 1678,
+            "commits": [
+              "0864fdc76d5b28897b8ea371da67499c6c809dfe",
+              "177f9884e3628c27d813bb0c2d08566130118bf9",
+              "369da1b7d263a55d20779850dec67f239bbc912c",
+              "8d18daedd2ab794ede5d6b9e456466ab13242101",
+              "b0d7fdc5b2d0f19f2ebf851b65de3df38ef78418",
+              "cbfe0d6af756e6dda93c5fdf2560298a52f9e997",
+              "f63363291fbd5b5dd8fd4dc3bf9c9ca3a3db19ea"
+            ]
+          },
+          {
+            "number": 1679,
+            "commits": [
+              "1eb06d70694722857cf35f1fe6d40480e76f87b1",
+              "22ca85438da88c5efc616d4067c4c42ff762a8a4"
+            ]
+          },
+          {
+            "number": 1680,
+            "commits": [
+              "450e9ab30efe5bb054b5743c97b1afa505766ea1",
+              "b23aac464863cd4f50f19a631e996fcc82270537",
+              "ea8cfcf8efed9126cb6f6118a6da8659b46dd185"
+            ]
+          },
+          {
+            "number": 1681,
+            "commits": [
+              "925ec732c2c9d73289775fecc4c2959b57049d69"
+            ]
+          }
+        ]
+      },
+      "includedIssues": [
+        1650,
+        1653,
+        1654,
+        1655,
+        1658,
+        1659,
+        1660,
+        1661,
+        1662,
+        1663,
+        1665,
+        1666,
+        1668,
+        1669,
+        1670,
+        1672,
+        1673,
+        1676,
+        1677,
+        1678,
+        1679,
+        1680,
+        1681
+      ],
+      "reviewRequired": false,
+      "review": null,
+      "metrics": null,
+      "metricsAcceptedSha": null,
+      "portToDev": [],
+      "diagnostics": []
     }
   },
   "published": {
@@ -487240,7 +487470,8 @@
     "beta21b3:publish:completion:adb59998-c891-4862-8464-0515b5dc88f4": "4203585d5caa73db25c89830a030e61203c4e299a42877b3249f21c5c34054df",
     "beta21b3:publish:completion:5ad1fc3e-e70c-4825-9184-9be54254d6b7": "e5ada94270f80e5cd23426779576325f592dd67f3c09333875d3d157fe935a52",
     "beta21b3:publish:completion:55d364c0-36bd-43fe-88e1-0a4521c61d21": "84cdbb28078bfa4b088f85a63635cfb222bdd9b8d43f67bb86d541a8507280ad",
-    "beta21b3:publish:completion:95ce439a-fcca-47b5-abef-041f540eaf1c": "f1d423d1b1165d7d21046c946fa76c272fba344836fc7fc9fbc33c8e706f67a0"
+    "beta21b3:publish:completion:95ce439a-fcca-47b5-abef-041f540eaf1c": "f1d423d1b1165d7d21046c946fa76c272fba344836fc7fc9fbc33c8e706f67a0",
+    "beta21b4-20261205-create-78ad85fe3": "80dc6bfd3b16752cb8473cc71e60b9c8dbb7eb9a0fb72593e689581353d0e225"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
