@@ -348,7 +348,10 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
     });
 
     // --------------------------------------------------------- Tap action
-    const toggleEntityField = effectiveTapAction === 'toggle' && (toggleEntities.length > 1 || staleToggleEntity)
+    const chooseChannel = automaticToggleIntent?.noneReason === 'choose-channel'
+      || (staleToggleEntity && !!previewDevice?.childToggleEntities?.length);
+    const toggleEntityField = effectiveTapAction === 'toggle'
+        && (toggleEntities.length > 1 || staleToggleEntity || chooseChannel)
       ? html`<div class="markertoggleentity">${field({
           label: t('marker.toggle_entity_label'), htmlFor: 'marker-toggle-entity', help: this._help('marker.toggle_entity.help'),
           control: html`<hp-settings-select><select data-hp="field" data-field="marker-toggle-entity" id="marker-toggle-entity" class="hpf-select"
@@ -361,7 +364,7 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
               this.host._markerDialog = this._announceToggleDraft(next);
             }}>
             <option value="" ?selected=${staleToggleEntity || !d.toggleEntity}>
-              ${t('marker.toggle_entity_auto', {
+              ${chooseChannel ? t('marker.toggle_choose_channel') : t('marker.toggle_entity_auto', {
                 entity: automaticToggleTarget || t('marker.toggle_entity_none'),
               })}
             </option>
@@ -370,7 +373,9 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
               ${entityName(eid)} · ${eid}
             </option>`)}
           </select></hp-settings-select>`,
-          hint: staleToggleEntity
+          hint: chooseChannel && staleToggleEntity
+            ? note(t('marker.toggle_none_choose_channel'), 'warning')
+            : staleToggleEntity
             ? note(t('marker.toggle_entity_missing', {
                 entity: d.toggleEntity,
                 fallback: automaticToggleTarget || t('marker.toggle_entity_none'),

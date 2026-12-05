@@ -361,13 +361,56 @@ export function isRegistryEntryEnabled(entry: any): boolean {
   return !!entry && entry.disabled_by == null;
 }
 
+type FamilyDevice = { readonly parent_device_id?: unknown; readonly disabled_by?: unknown };
+type FamilyDevices = Readonly<Record<string, FamilyDevice | undefined>>;
+
+/** HA child devices are one level deep. Routing through a hub is unrelated. */
+export function haParentDeviceId(devices: FamilyDevices, childId: string): string | null {
+  const parentId = devices[childId]?.parent_device_id;
+  return typeof parentId === 'string' && parentId !== childId && devices[parentId]
+    && devices[parentId].parent_device_id == null ? parentId : null;
+}
+
+export function registryDeviceEnabled(devices: FamilyDevices, id: string): boolean {
+  const parent = haParentDeviceId(devices, id);
+  return isRegistryEntryEnabled(devices[id]) && (!parent || isRegistryEntryEnabled(devices[parent]));
+}
+
+const childEntityIndices = new WeakMap<FamilyDevices, {
+  entities: HaRegistrySnapshot['entities']; enabled: ReadonlyMap<string, readonly string[]>;
+}>();
+
+/** Separate child channels from the parent's own roster. Index registry changes, not state ticks. */
+export function enabledHaChildEntities(snapshot: HaRegistrySnapshot, parent: string): readonly string[] {
+  const { devices, entities } = snapshot;
+  let index = childEntityIndices.get(devices);
+  if (index?.entities !== entities) {
+    const parents = new Map<string, string>();
+    for (const id of Object.keys(devices)) {
+      const owner = haParentDeviceId(devices, id);
+      if (owner && registryDeviceEnabled(devices, id)) parents.set(id, owner);
+    }
+    const enabled = new Map<string, string[]>();
+    if (parents.size) for (const [id, entity] of Object.entries(entities)) {
+      const parentId = parents.get(entity?.device_id);
+      if (!parentId || !isRegistryEntryEnabled(entity)) continue;
+      const channelIds = enabled.get(parentId) ?? [];
+      channelIds.push(id);
+      enabled.set(parentId, channelIds);
+    }
+    index = { entities, enabled };
+    childEntityIndices.set(devices, index);
+  }
+  return index.enabled.get(parent) ?? [];
+}
+
 /** The state filter is shared by full and incremental projections. */
 export function registryStateEnabled(snapshot: HaRegistrySnapshot, eid: string): boolean {
   const entity = snapshot.entities?.[eid];
   if (entity && !isRegistryEntryEnabled(entity)) return false;
   const parent = entity?.device_id ? snapshot.devices?.[entity.device_id] : null;
   if (snapshot.authoritative && entity?.device_id && !parent) return false;
-  return !parent || isRegistryEntryEnabled(parent);
+  return !parent || registryDeviceEnabled(snapshot.devices, entity.device_id);
 }
 
 /**
@@ -381,7 +424,7 @@ export function activeRegistryHass(hass: any, snapshot = haRegistrySnapshot(hass
   const states: Record<string, any> = {};
   if (!same) {
     for (const [id, device] of Object.entries(snapshot.devices || {})) {
-      if (isRegistryEntryEnabled(device)) devices[id] = device;
+      if (registryDeviceEnabled(snapshot.devices, id)) devices[id] = device;
     }
     for (const [eid, entity] of Object.entries(snapshot.entities || {})) {
       if (!isRegistryEntryEnabled(entity)) continue;
@@ -390,7 +433,7 @@ export function activeRegistryHass(hass: any, snapshot = haRegistrySnapshot(hass
       // Only an explicitly present disabled parent may suppress the entity.
       const parent = entity.device_id ? snapshot.devices?.[entity.device_id] : null;
       if (snapshot.authoritative && entity.device_id && !parent) continue;
-      if (parent && !isRegistryEntryEnabled(parent)) continue;
+      if (parent && !registryDeviceEnabled(snapshot.devices, entity.device_id)) continue;
       entities[eid] = entity;
     }
   }
@@ -487,11 +530,11 @@ export function resolveHaBindingStatus(
       const device = devices[ref];
       if (!device) return { kind: 'orphaned', reason: 'device_missing', enabledEntityIds: [], allEntityIds: [] };
       const allEntityIds = entityIdsForDevice(entities, ref);
-      if (!isRegistryEntryEnabled(device)) {
+      if (!registryDeviceEnabled(devices, ref)) {
         return { kind: 'ha_disabled', reason: 'device', enabledEntityIds: [], allEntityIds };
       }
       const enabledEntityIds = allEntityIds.filter((eid) => isRegistryEntryEnabled(entities[eid]));
-      if (allEntityIds.length && !enabledEntityIds.length) {
+      if (allEntityIds.length && !enabledEntityIds.length && !enabledHaChildEntities(snapshot, ref).length) {
         return { kind: 'ha_disabled', reason: 'all_entities', enabledEntityIds: [], allEntityIds };
       }
       return { kind: 'active', enabledEntityIds, allEntityIds };
@@ -507,7 +550,7 @@ export function resolveHaBindingStatus(
     if (entity?.device_id && !devices[entity.device_id]) {
       return { kind: 'orphaned', reason: 'device_missing', enabledEntityIds: [], allEntityIds: [ref] };
     }
-    if (entity?.device_id && !isRegistryEntryEnabled(devices[entity.device_id])) {
+    if (entity?.device_id && !registryDeviceEnabled(devices, entity.device_id)) {
       return { kind: 'ha_disabled', reason: 'device', enabledEntityIds: [], allEntityIds: [ref] };
     }
     if (!entity && !hass?.states?.[ref]) {
@@ -523,15 +566,15 @@ export function resolveHaBindingStatus(
   if (kind === 'device') {
     const device = devices[ref];
     const allEntityIds = entityIdsForDevice(entities, ref);
-    if (device?.disabled_by != null) {
+    if (device && !registryDeviceEnabled(devices, ref)) {
       return { kind: 'ha_disabled', reason: 'device', enabledEntityIds: [], allEntityIds };
     }
     const enabledEntityIds = allEntityIds.filter((eid) => {
-      const entity = entities[eid];
-      return entity?.disabled_by == null && (!entity.device_id || devices[entity.device_id]?.disabled_by == null);
+      return registryStateEnabled(snapshot, eid);
     });
     if (allEntityIds.length && !enabledEntityIds.length
-        && allEntityIds.every((eid) => entities[eid]?.disabled_by != null)) {
+        && allEntityIds.every((eid) => entities[eid]?.disabled_by != null)
+        && !enabledHaChildEntities(snapshot, ref).length) {
       return { kind: 'ha_disabled', reason: 'all_entities', enabledEntityIds: [], allEntityIds };
     }
     // A last authoritative disabled result remains the conservative answer
@@ -551,7 +594,7 @@ export function resolveHaBindingStatus(
     if (entity?.disabled_by != null) {
       return { kind: 'ha_disabled', reason: 'entity', enabledEntityIds: [], allEntityIds: [ref] };
     }
-    if (entity?.device_id && devices[entity.device_id]?.disabled_by != null) {
+    if (entity?.device_id && devices[entity.device_id] && !registryDeviceEnabled(devices, entity.device_id)) {
       return { kind: 'ha_disabled', reason: 'device', enabledEntityIds: [], allEntityIds: [ref] };
     }
     if (cached?.kind === 'ha_disabled') {

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1678,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "Existing device markers can lose their channel and radio diagnostics when the HA registry moves entities to child devices.",
+  "summary": {
+    "ru": "Сохранено управление каналами и отображение Zigbee-связей после разделения устройства в Home Assistant.",
+    "en": "Preserve channel controls and Zigbee diagnostics when Home Assistant splits a device."
+  }
+}

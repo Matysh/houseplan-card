@@ -1336,6 +1336,8 @@ lovelace:
 
 &emsp;&emsp;When a device-bound marker has two or more own `light.*`/`switch.*` entities, **Entity to toggle** appears below Toggle. It selects the exact own channel and updates the target hint before Save. **Automatic** keeps the previous binding / functional-role rules. If a saved entity is missing, its selection stays in the settings. A warning explains that House Plan is temporarily using the fallback; returning the same entity restores the choice.
 
+&emsp;&emsp;When Home Assistant moves channels to child devices, the existing marker keeps using its saved entity. If several channels are available and the target is unclear, select one under **Entity to toggle**. Channel markers show the Zigbee signal and links of their shared physical device.
+
 &emsp;&emsp;This setting is independent from **Leading light entity**. With an explicit external controls group, an explicitly selected own entity joins the group; without a selection existing groups remain external-only.
 
 &emsp;&emsp;Toggle remains selectable for every marker, including virtual ones. A marker with no suitable target clearly explains that tapping will send no command; House Plan does not silently replace it with a card. An exact entity binding never substitutes a sibling relay. With several controlled sources, any active source makes the next action turn all off; if all are off, it turns all on.

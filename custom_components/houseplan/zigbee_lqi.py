@@ -17,6 +17,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from .zigbee_lqi_model import (
     MAX_DEVICES,
     MAX_SNAPSHOT_BYTES,
+    child_device_entries,
     config_entry_ids,
     lqi_scope_key,
     registry_ieee,
@@ -64,7 +65,7 @@ class ZigbeeLqiCoordinator:
         def registry_changed(event):
             changes = event.data.get("changes") or {}
             identity_fields = {"area_id", "device_id", "disabled_by", "entity_id",
-                               "identifiers", "config_entries", "config_entry_id"}
+                               "identifiers", "config_entries", "config_entry_id", "parent_device_id"}
             if event.data.get("action") == "update" and identity_fields.isdisjoint(changes):
                 return
             # An unrelated slow subscribe must not keep revoked rows alive.
@@ -192,8 +193,10 @@ class ZigbeeLqiCoordinator:
         devices = dr.async_get(self.hass)
         entities = er.async_get(self.hass).entities
         scope = represented_devices(self.config, devices, entities)
-        self._entity_devices = {key: entity.device_id for key, entity in entities.items()
-                                if entity.device_id in scope}
+        owners = {child.id: child.parent_device_id for child in child_device_entries(devices)
+                  if child.parent_device_id in scope and child.disabled_by is None}
+        self._entity_devices = {key: owner for key, entity in entities.items()
+                                if (owner := owners.get(entity.device_id, entity.device_id)) in scope}
         candidates: dict = {}
         for device_id in scope:
             device = devices.async_get(device_id)

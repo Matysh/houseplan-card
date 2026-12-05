@@ -176,7 +176,7 @@ import type { CreatedAreaRoom } from './room-device-discovery';
 import {
   formatToggleConfirmation, infoCardTapConfirmationRequired, projectedTapAction,
   resolveInfoRowToggleIntent, resolveToggleIntent, sameToggleOperationTargets,
-  toggleIntentName, toggleOperation, unavailableToggleTargetNames, type ResolvedToggleIntent,
+  toggleDefaultDomain, toggleIntentName, toggleOperation, unavailableToggleTargetNames, type ResolvedToggleIntent,
   type ResolvedToggleTarget, type ToggleNextEffect,
 } from './device-toggle';
 import { resolveDeviceMoreInfoTarget } from './device-more-info';
@@ -8449,7 +8449,7 @@ export class HouseplanCard extends LitElement {
       return null;
     };
     const action = projectedTapAction(
-      actionDevice.tapAction, actionDevice.primary?.split('.')[0],
+      actionDevice.tapAction, toggleDefaultDomain(actionDevice),
     );
     // An explicit no-op still owns the click: propagation was stopped and the
     // current marker was resolved, but no capability, feedback or UI path runs.
@@ -8466,6 +8466,10 @@ export class HouseplanCard extends LitElement {
       const initial = this._toggleIntent(actionDevice);
       if (!initial) return;
       if (!toggleOperation(initial)) {
+        if (initial.noneReason === 'choose-channel') {
+          this._showToast(this._t('marker.toggle_none_choose_channel'), 'marker.toggle_none_choose_channel');
+          return;
+        }
         this._showUnavailableToggleTargets(initial);
         return; // other configured no-target outcomes remain intentional quiet no-ops
       }

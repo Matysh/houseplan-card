@@ -29,6 +29,7 @@ export type ToggleNextEffect = 'turn-on' | 'turn-off' | 'open' | 'close' | 'stop
 export type ToggleNoneReason =
   | 'no-binding'
   | 'no-actionable-entity'
+  | 'choose-channel'
   | 'configured-targets-missing'
   | 'ha-disabled'
   | 'unavailable'
@@ -400,7 +401,7 @@ export function toggleEntityCandidates(device: DevItem): string[] {
     return device.bindingRef && isControllable(device.bindingRef) ? [device.bindingRef] : [];
   }
   if (device.bindingKind === 'virtual') return [];
-  return ownControllableEntities(device);
+  return [...new Set([...ownControllableEntities(device), ...(device.childToggleEntities ?? [])])];
 }
 
 /** A stale explicit choice remains persisted but is never sent to a service. */
@@ -475,9 +476,14 @@ export function projectedTapAction(
     : 'info';
 }
 
+export function toggleDefaultDomain(device: DevItem | undefined): string | undefined {
+  return device?.childToggleEntities?.some(id => id.startsWith('light.'))
+    ? 'light' : device?.primary?.split('.')[0];
+}
+
 /** Same visibility contract as the editor's existing confirmation checkbox. */
 export function infoCardTapConfirmationRequired(device: DevItem): boolean {
-  const action = projectedTapAction(device.tapAction, device.primary?.split('.')[0]);
+  const action = projectedTapAction(device.tapAction, toggleDefaultDomain(device));
   return device.marker?.tap_confirm === true && (action === 'toggle' || action === 'run');
 }
 
@@ -492,7 +498,7 @@ export function resolveInfoRowToggleIntent(
 export function toggleOriginOf(device: DevItem): ToggleOrigin | null {
   if (device.tapAction === 'toggle') return 'explicit-toggle';
   if (device.tapAction === 'cover') return 'legacy-cover';
-  return !device.tapAction && device.primary?.startsWith('light.') ? 'default-light' : null;
+  return !device.tapAction && toggleDefaultDomain(device) === 'light' ? 'default-light' : null;
 }
 
 function singleIntent(
@@ -742,6 +748,12 @@ export function resolveToggleIntent(options: ResolveToggleOptions): ResolvedTogg
   }
 
   const selected = selectedToggleEntity(device);
+  if (device.childToggleEntities?.length) {
+    const candidates = toggleEntityCandidates(device);
+    const target = selected ?? (!marker?.toggle_entity && candidates.length === 1 ? candidates[0] : null);
+    return target ? singleIntent(origin, resolveEntity(hass, registryHass, target, 'device-role'))
+      : emptyIntent(origin, 'choose-channel');
+  }
   const own = selected
     ? resolveEntity(
         hass,

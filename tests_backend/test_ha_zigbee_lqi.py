@@ -15,13 +15,31 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.houseplan.const import DOMAIN
 from custom_components.houseplan.store import async_save_config_state
-from custom_components.houseplan.zigbee_lqi_model import MAX_STATE_BYTES
+from custom_components.houseplan.zigbee_lqi_model import MAX_STATE_BYTES, represented_devices
 from custom_components.houseplan.zigbee_lqi_z2m import mqtt
 
 
 @pytest.fixture(autouse=True)
 def _custom_integrations(enable_custom_integrations):
     yield
+
+
+def test_issue_1678_child_only_plan_subscribes_to_the_parent_radio():
+    root = SimpleNamespace(id="radio", area_id=None, disabled_by=None)
+    child = SimpleNamespace(id="channel", area_id="hall", disabled_by=None, parent_device_id=root.id)
+    nearby = SimpleNamespace(id="repeater", area_id=None, disabled_by=None, via_device_id=root.id)
+    devices = {device.id: device for device in (root, child, nearby)}
+    registry = SimpleNamespace(devices={root.id: root, nearby.id: nearby},
+                               child_devices=[child], async_get=devices.get)
+    entities = {"light.channel": SimpleNamespace(device_id=child.id, area_id=None, disabled_by=None)}
+    for binding in (f"device:{child.id}", "entity:light.channel"):
+        config = {"markers": [{"binding": binding}]}
+        assert represented_devices(config, registry, entities) == {root.id}
+    config = {"spaces": [{"rooms": [{"area": "hall"}]}]}
+    assert represented_devices(config, registry, entities) == {root.id}
+    assert represented_devices({"markers": [{"binding": f"device:{nearby.id}"}]}, registry, entities) == {nearby.id}
+    root.disabled_by = "user"
+    assert represented_devices(config, registry, entities) == set()
 
 
 async def until(predicate):

@@ -1097,6 +1097,8 @@
   "marker.toggle_none_ha_disabled": "Das Ziel ist in Home Assistant deaktiviert und kann im Plan nicht verwendet werden.",
   "marker.toggle_none_unavailable": "Das Ziel ist derzeit nicht verfügbar. Tippen bewirkt nichts.",
   "marker.toggle_none_unsupported": "Home Assistant bietet keine sichere Umschaltfunktion für dieses Gerät. Tippen bewirkt nichts.",
+  "marker.toggle_choose_channel": "Kanal auswählen",
+  "marker.toggle_none_choose_channel": "Wählen Sie in den Geräteeinstellungen den Kanal, den dieser Marker schalten soll.",
   "marker.toggle_none_secure": "Das Umschalten von Schlössern, Alarmen und gesicherten Toren über den Plan ist aus Sicherheitsgründen gesperrt.",
   "run.automation": "Automatisierung",
   "run.script": "Skript",

@@ -1,5 +1,5 @@
 import type { DevItem } from './types';
-import type { HaRegistrySnapshot } from './ha-binding-status';
+import { haParentDeviceId, type HaRegistrySnapshot } from './ha-binding-status';
 import { canRevealUserHidden } from './hidden-device-visibility';
 import {
   normalizeIeee, recordOf, resolveProviderUplinks, suppressUplinkCycles, topologyName,
@@ -50,19 +50,21 @@ function ieeeFromRegistryIdentifier(value: unknown): string | null {
   return match ? normalizeIeee(match[1]) : null;
 }
 function deviceIdsForNode(node: ZigbeeTopologyNode, registry: HaRegistrySnapshot): string[] {
-  if (node.deviceId && registry.devices[node.deviceId]) return [node.deviceId];
+  if (node.deviceId && registry.devices[node.deviceId])
+    return [haParentDeviceId(registry.devices, node.deviceId) ?? node.deviceId];
   const ids = new Set<string>();
   for (const [id, rawDevice] of Object.entries(registry.devices as Record<string, unknown>)) {
     const device = recordOf(rawDevice);
     const identifiers = Array.isArray(device?.identifiers) ? device.identifiers : [];
     if (identifiers.some((pair: unknown) => Array.isArray(pair)
-      && ieeeFromRegistryIdentifier(pair[1]) === node.ieee)) ids.add(id);
+      && ieeeFromRegistryIdentifier(pair[1]) === node.ieee)) ids.add(haParentDeviceId(registry.devices, id) ?? id);
   }
   if (ids.size) return [...ids];
   for (const rawEntity of Object.values(registry.entities as Record<string, unknown>)) {
     const entity = recordOf(rawEntity);
     if (typeof entity?.device_id !== 'string' || typeof entity.unique_id !== 'string') continue;
-    if (ieeeFromRegistryIdentifier(entity.unique_id) === node.ieee) ids.add(entity.device_id);
+    if (ieeeFromRegistryIdentifier(entity.unique_id) === node.ieee)
+      ids.add(haParentDeviceId(registry.devices, entity.device_id) ?? entity.device_id);
   }
   return [...ids];
 }
@@ -80,6 +82,17 @@ export function mapTopologyNodes(
   const hoverNodes: ZigbeeMappedTopology['hoverNodes'] = new Map();
   const warnings: ZigbeeTopologyWarning[] = [];
   const hiddenPlacements = new Map<string, 'hidden' | 'shown'>();
+  const owners = new Map<string, { item: DevItem; physical: boolean }[]>();
+  for (const item of devices) {
+    if (!item.bindingRef) continue;
+    const deviceId = item.bindingKind === 'device' ? item.bindingRef
+      : item.bindingKind === 'entity' ? registry.entities[item.bindingRef]?.device_id : null;
+    if (typeof deviceId !== 'string' || !deviceId) continue;
+    const owner = haParentDeviceId(registry.devices, deviceId) ?? deviceId;
+    const list = owners.get(owner) ?? [];
+    list.push({ item, physical: item.bindingKind === 'device' && deviceId === owner });
+    owners.set(owner, list);
+  }
   for (const node of topology.nodes) {
     if (node.available === false) { warnings.push({ code: 'provider_scan_failure', nodeKey: node.key }); continue; }
     const deviceIds = deviceIdsForNode(node, registry);
@@ -88,21 +101,17 @@ export function mapTopologyNodes(
         mappingReason: deviceIds.length ? 'registry-ambiguous' : 'registry-missing' }); continue;
     }
     const deviceId = deviceIds[0];
-    const physical = devices.filter((item) => drawable(item)
-      && item.bindingKind === 'device' && item.bindingRef === deviceId);
-    const entities = devices.filter((item) => drawable(item)
-      && item.bindingKind === 'entity' && !!item.bindingRef
-      && registry.entities[item.bindingRef]?.device_id === deviceId);
-    // buildDevices emits explicit entities in configured marker order, not HA
-    // registry/DOM order. Duplicate device placements remain genuinely ambiguous.
-    const representative = physical.length === 1 ? physical[0] : !physical.length ? entities[0] : undefined;
+    const candidates = owners.get(deviceId) ?? [];
+    const visible = candidates.filter(({ item }) => drawable(item));
+    const physical = visible.filter(alias => alias.physical);
+    // The physical marker wins. Otherwise configured channel/entity order gives
+    // the radio one stable endpoint, regardless of which alias is hovered.
+    const representative = (physical.length === 1 ? physical[0] : !physical.length ? visible[0] : undefined)?.item;
     if (!representative) {
       // User intent is not a missing placement or damaged provider data. Only
       // positively eligible hidden bindings qualify; lifecycle refusals remain.
-      const hidden = devices.filter(item => item.hidden && !item.virtual && canRevealUserHidden(item)
-        && (item.bindingKind === 'device' && item.bindingRef === deviceId
-          || item.bindingKind === 'entity' && !!item.bindingRef && registry.entities[item.bindingRef]?.device_id === deviceId));
-      const hiddenPhysical = hidden.filter(item => item.bindingKind === 'device');
+      const hidden = candidates.filter(({ item }) => item.hidden && !item.virtual && canRevealUserHidden(item));
+      const hiddenPhysical = hidden.filter(alias => alias.physical);
       if (!physical.length && hidden.length && hiddenPhysical.length <= 1) {
         hiddenPlacements.set(node.key, 'hidden');
         continue;
@@ -114,7 +123,7 @@ export function mapTopologyNodes(
     }
     if (canRevealUserHidden(representative)) hiddenPlacements.set(node.key, 'shown');
     placements.set(node.key, { markerId: representative.id, space: representative.space });
-    for (const alias of [...physical, ...entities]) {
+    for (const { item: alias } of visible) {
       const nodes = hoverNodes.get(alias.id) || [];
       nodes.push({ nodeKey: node.key, space: alias.space }); hoverNodes.set(alias.id, nodes);
     }

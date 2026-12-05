@@ -234,7 +234,7 @@ import {
 } from './device-inbox-batch';
 import { inboxT } from './device-inbox-i18n';
 import {
-  formatToggleIntent, projectedTapAction, type ResolvedToggleIntent, type ResolvedToggleTarget,
+  formatToggleIntent, projectedTapAction, toggleDefaultDomain, type ResolvedToggleIntent, type ResolvedToggleTarget,
   type ToggleNextEffect, type ToggleNoneReason, type ToggleSkipReason,
 } from './device-toggle';
 import { toggleEntityWriteFields } from './marker-toggle-entity';
@@ -8214,7 +8214,7 @@ public _openMarkerDialog(d?: DevItem, currentTarget?: () => DevItem | null): voi
         rippleSize: Number(d.marker?.ripple_size) > 0 ? Number(d.marker!.ripple_size) : 1.5,
         size: Number(d.marker?.size) > 0 ? Number(d.marker!.size) : 1,
         angle: Number(d.marker?.angle) || 0,
-        tapAction: projectedTapAction(d.marker?.tap_action, d.primary?.split('.')[0]),
+        tapAction: projectedTapAction(d.marker?.tap_action, toggleDefaultDomain(d)),
         tapActionTouched: false,
         originalHasTapAction: hasTapAction,
         originalTapAction: d.marker?.tap_action,
@@ -12549,7 +12549,7 @@ public _effectiveMarkerTapAction(
     d: NonNullable<HouseplanEditorHostPort['_markerDialog']>,
     preview = this._markerPreviewDevice(d),
   ): string {
-    return this._effectiveStoredTapAction(d, preview?.primary?.split('.')[0]);
+    return this._effectiveStoredTapAction(d, toggleDefaultDomain(preview ?? undefined));
   }
 
 public _announceToggleDraft(

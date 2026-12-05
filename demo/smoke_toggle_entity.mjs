@@ -36,10 +36,12 @@ const result = await page.evaluate(async () => {
   // Keep the browser smoke independent from registry loading order while the
   // production resolver, dialog and persistence helpers remain unmodified.
   const realPreview = card._markerPreviewDevice.bind(card);
+  let splitIntoChildren = false;
   card._markerPreviewDevice = (draft) => draft.devId === base.id ? {
     ...base,
     tapAction: draft.tapActionTouched ? draft.tapAction : 'toggle',
-    entities: [primary, secondary],
+    entities: splitIntoChildren ? [] : [primary, secondary],
+    ...(splitIntoChildren && { childToggleEntities: [primary, secondary] }),
     marker: {
       ...(base.marker || {}),
       id: base.id,
@@ -108,6 +110,26 @@ const result = await page.evaluate(async () => {
     && warning?.textContent?.includes('switch.issue178_removed');
   out.staleLiteralSurvives = card._markerToggleEntityFields(card._markerDialog)
     .toggle_entity === 'switch.issue178_removed';
+
+  splitIntoChildren = true;
+  card._markerDialog = null;
+  card._openMarkerDialog({
+    ...base,
+    tapAction: 'toggle',
+    marker: { ...(base.marker || {}), id: base.id, binding: `device:${base.bindingRef}`, tap_action: 'toggle' },
+  });
+  await card.updateComplete;
+  select = root().querySelector('#marker-toggle-entity');
+  out.childChannelChoiceVisible = select?.value === ''
+    && select.options[0]?.textContent.trim() === card._t('marker.toggle_choose_channel')
+    && [...select.options].some(option => option.value === secondary);
+  out.childChannelChoiceExplainsNoAction = root().querySelector('#marker-toggle-hint')?.textContent
+    .includes(card._t('marker.toggle_none_choose_channel'));
+  select.value = secondary;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  await card.updateComplete;
+  out.childChannelChoiceRestoresAction = root().querySelector('#marker-toggle-hint')?.textContent.includes(secondary)
+    && card._markerToggleEntityFields(card._markerDialog).toggle_entity === secondary;
 
   card._markerDialog = null;
   card._markerPreviewDevice = realPreview;

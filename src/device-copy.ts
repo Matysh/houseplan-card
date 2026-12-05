@@ -1,6 +1,6 @@
 /** Independent virtual templates; no writes, HA commands or source mutations (#935). */
 import { hasOwnSpatialSource, ownControllableEntities, persistedExternalControls, forcedLightEntityOf } from './devices';
-import { projectedTapAction } from './device-toggle';
+import { projectedTapAction, toggleDefaultDomain } from './device-toggle';
 import { resolveGlowValues } from './logic';
 import type { DevItem, Marker, PdfRef, ServerConfig } from './types';
 
@@ -33,7 +33,7 @@ export function virtualDeviceCopy(
     model: source.model || source.marker?.model || null,
     link: source.link ?? null, description: source.description ?? null,
     pdfs: structuredClone(source.pdfs || []),
-    tap_action: projectedTapAction(source.marker?.tap_action, source.primary?.split('.')[0]),
+    tap_action: projectedTapAction(source.marker?.tap_action, toggleDefaultDomain(source)),
   };
   delete marker.light_entity;
   delete marker.toggle_entity;

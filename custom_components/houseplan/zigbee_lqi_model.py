@@ -81,7 +81,25 @@ def inventory_of(payload: object) -> dict[str, str] | None:
 def device_entries(registry):
     """2024.6 exposes a mapping; current HA exposes an entry collection."""
     devices = registry.devices
-    return devices.values() if isinstance(devices, Mapping) else devices
+    yield from devices.values() if isinstance(devices, Mapping) else devices
+    yield from child_device_entries(registry)
+
+
+def child_device_entries(registry):
+    children = getattr(registry, "child_devices", ())
+    return children.values() if isinstance(children, Mapping) else children
+
+
+def physical_device_id(registry, device_id) -> str | None:
+    if not device_id or (device := registry.async_get(device_id)) is None or getattr(device, "disabled_by", None) is not None:
+        return None
+    parent_id = getattr(device, "parent_device_id", None)
+    if parent_id is None:
+        return device.id
+    parent = registry.async_get(parent_id)
+    if parent is None or getattr(parent, "disabled_by", None) is not None or getattr(parent, "parent_device_id", None) is not None:
+        return None
+    return parent.id
 
 
 def config_entry_ids(device):
@@ -136,5 +154,4 @@ def represented_devices(config: dict, registry, entities: dict) -> set[str]:
             scope.add(reference)
         elif kind == "entity" and (entity := entities.get(reference)) is not None and getattr(entity, "disabled_by", None) is None:
             scope.add(entity.device_id)
-    return {key for key in scope if (device := registry.async_get(key)) is not None
-            and getattr(device, "disabled_by", None) is None}
+    return {physical for key in scope if (physical := physical_device_id(registry, key)) is not None}

@@ -18,7 +18,7 @@ import {
   type VirtualLightSnapshot,
 } from './virtual-light-state';
 import {
-  activeRegistryHass, fullRegistryHass, haRegistrySnapshot, isRegistryEntryEnabled,
+  activeRegistryHass, enabledHaChildEntities, fullRegistryHass, haRegistrySnapshot, isRegistryEntryEnabled,
   resolveHaBindingStatus, type HaBindingStatus, type HaRegistrySnapshot,
 } from './ha-binding-status';
 
@@ -1169,6 +1169,8 @@ export function buildDevices(ctx: BuildCtx): DevItem[] {
   const groupedAreas = new Set(groups.map((g) => g.area));
   const entsBy = entitiesByDevice(h);
   const allEntsBy = allEntitiesByDevice(fullHass);
+  const childToggleEntities = (deviceId: string) => enabledHaChildEntities(registry, deviceId)
+    .filter(id => isControllable(id) && !isRemovedPlanEntity(fullHass, id, removed)).sort();
   const ownership = entityMarkerOwnership(markers, fullHass);
   const claimed = new Set<string>();
   for (const m of markers) {
@@ -1229,6 +1231,8 @@ export function buildDevices(ctx: BuildCtx): DevItem[] {
       bindingRef: dev.id,
       pdfs: [],
     };
+    const channels = childToggleEntities(dev.id);
+    if (channels.length) item.childToggleEntities = channels;
     item.primary = primaryEntity(h, entIds, icon);
     if (icon === 'mdi:thermometer' || icon === 'mdi:air-filter') item.temp = tempFor(h, entIds);
     if (item.primary && isHumEntity(h, item.primary)) item.hum = humFor(h, entIds);
@@ -1296,6 +1300,10 @@ export function buildDevices(ctx: BuildCtx): DevItem[] {
         bindingKind: 'device',
         bindingRef: ref,
       };
+      if (bindingStatus.kind === 'active') {
+        const channels = childToggleEntities(ref);
+        if (channels.length) item.childToggleEntities = channels;
+      }
       item.primary = primaryEntity(h, entIds, icon);
       if (icon === 'mdi:thermometer' || icon === 'mdi:air-filter') item.temp = tempFor(h, entIds);
       if (item.primary && isHumEntity(h, item.primary)) item.hum = humFor(h, entIds);

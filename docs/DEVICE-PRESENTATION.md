@@ -551,6 +551,9 @@ or saved positions; full and static cards share these rules.
   This does not enlarge the functional roster, primary or action targets. Existing
   battery inheritance is reused, including a live entity whose parent marker alone
   was removed from the plan. Unknown/disabled/missing parents do not lend data.
+  HA child devices (#1678) use the explicit `parent_device_id` for their radio
+  reading and share its topology endpoint. They keep separate functional rosters.
+  A parent's saved toggle entity may still reference its exact child channel.
   Exact `marker.hide_signal:true` hides only `lqiText`; `lqiTipText`, explicitly
   selected derived LQI and topology remain. LQI owners may sit above room captions;
   topology strokes remain above unrelated owners and below participating endpoints.

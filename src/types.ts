@@ -480,6 +480,8 @@ export interface DevItem {
   entities: string[];
   /** Registry metadata only; never use for states/actions/aggregates. */
   allEntities?: string[];
+  /** Eligible light/switch channels of HA child devices, used by the tap action. */
+  childToggleEntities?: readonly string[];
   primary?: string;
   temp?: number | null;
   hum?: number | null;

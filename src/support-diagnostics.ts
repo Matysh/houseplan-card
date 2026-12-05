@@ -5,7 +5,7 @@ import type { ResolvedDevicePresentation } from './device-presentation';
 import type { RenderDeviceSnapshot } from './render-device-snapshot';
 import { presentationSnapshotKey } from './render-device-snapshot';
 import { resolvedLightSources } from './devices';
-import { projectedTapAction, resolveToggleIntent } from './device-toggle';
+import { projectedTapAction, resolveToggleIntent, toggleDefaultDomain } from './device-toggle';
 import { roomFillModeOf, roomGlowOf, spaceDisplayOf, displayIsNeutral } from './logic';
 import { contentFingerprint } from './visual-continuity';
 import { sunRaysOn } from './sun';
@@ -140,7 +140,7 @@ export function collectSupportDiagnostics(host: Host): SupportDiagnosticInput {
     const p = snapshot?.presentations.get(presentationSnapshotKey(d.id, true))
       || snapshot?.presentations.get(presentationSnapshotKey(d.id, false));
     if (!p) { limited = true; continue; }
-    const action = projectedTapAction(d.tapAction, d.primary?.split('.')[0]);
+    const action = projectedTapAction(d.tapAction, toggleDefaultDomain(d));
     const intent = action === 'toggle' ? resolveToggleIntent({ hass, registryHass: host._fullRegistryHass,
       devices, device: d, lightSources, virtualLights: host._virtualLights }) : null;
     const row: Row = { id: d.id, binding: p.binding || 'unknown', area: d.area || null, space: d.space || null,
@@ -154,7 +154,9 @@ export function collectSupportDiagnostics(host: Host): SupportDiagnosticInput {
       badge: valueObservation(p.valueBadge?.source || null,
         !p.valueBadge ? 'none' : p.valueBadge.availability === 'available' ? 'value' : 'unavailable', states),
     };
-    if (intent) row.action = { kind: intent.kind, reason: intent.noneReason, next: intent.nextEffect,
+    if (intent) row.action = { kind: intent.kind,
+      reason: intent.noneReason === 'choose-channel' ? 'no-actionable-entity' : intent.noneReason,
+      next: intent.nextEffect,
       targets: intent.targets.map(t => t.entityId).slice(0, 512),
       skipped: intent.skippedTargets.slice(0, 512).map(t => ({ ref: t.entityId || t.ref || null, reason: t.reason })) };
     if (d.entities.length > 512 || p.visualSources.length > 512 || (intent?.targets.length || 0) > 512) limited = true;

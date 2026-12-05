@@ -1097,6 +1097,8 @@
   "marker.toggle_none_ha_disabled": "La cible est désactivée dans Home Assistant et ne peut pas être utilisée sur le plan.",
   "marker.toggle_none_unavailable": "La cible est actuellement indisponible. Un toucher ne fera rien.",
   "marker.toggle_none_unsupported": "Home Assistant n’expose aucune opération de basculement sûre pour cette entité. Un toucher ne fera rien.",
+  "marker.toggle_choose_channel": "Choisir un canal",
+  "marker.toggle_none_choose_channel": "Choisissez dans les paramètres de l’appareil le canal que ce marqueur doit commander.",
   "marker.toggle_none_secure": "Le basculement des serrures, alarmes et portails sécurisés depuis le plan est bloqué pour des raisons de sécurité.",
   "run.automation": "automatisation",
   "run.script": "script",

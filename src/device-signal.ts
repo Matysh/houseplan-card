@@ -1,6 +1,7 @@
 /** Own-radio diagnostics; never expands a marker's functional/action roster. */
 import { averageLqi } from './logic';
 import { directSignalReadings, type DirectSignalReadings, type SignalRuntimeHass } from './device-signal-runtime';
+import { haParentDeviceId, registryDeviceEnabled } from './ha-binding-status';
 
 interface SignalEntity {
   readonly device_id?: string | null;
@@ -13,7 +14,10 @@ interface SignalState {
 export interface DeviceSignalHass extends SignalRuntimeHass {
   readonly states?: Readonly<Record<string, SignalState | undefined>>;
   readonly entities?: Readonly<Record<string, SignalEntity | undefined>>;
-  readonly devices?: Readonly<Record<string, { readonly disabled_by?: unknown } | undefined>>;
+  readonly devices?: Readonly<Record<string, {
+    readonly disabled_by?: unknown;
+    readonly parent_device_id?: unknown;
+  } | undefined>>;
 }
 export interface DeviceSignalDevice {
   readonly entities: readonly string[];
@@ -62,25 +66,23 @@ function bindingOf(device: DeviceSignalDevice): { kind: string; ref: string } | 
   return { kind: device.bindingKind || kind, ref: device.bindingRef || ref.join(':') };
 }
 
-/** Exact registry ownership, not controls/via_device/names or a topology parent. */
 export function deviceSignalPhysicalId(device: DeviceSignalDevice, context: DeviceSignalContext): string | null {
   const binding = bindingOf(device);
   if (!binding) return null;
-  if (binding.kind === 'device') return binding.ref || null;
-  if (binding.kind !== 'entity') return null;
-  const entity = context.entities[binding.ref];
-  const parent = entity?.device_id;
-  return entity?.disabled_by == null && parent && context.devices[parent]
-    && context.devices[parent]?.disabled_by == null ? parent : null;
+  const entity = binding.kind === 'entity' ? context.entities[binding.ref] : undefined;
+  const owner = binding.kind === 'device' ? binding.ref : entity?.device_id;
+  if (!owner || entity?.disabled_by != null) return null;
+  if (binding.kind === 'entity' && !registryDeviceEnabled(context.devices, owner)) return null;
+  return haParentDeviceId(context.devices, owner) ?? owner;
 }
 
 /** Includes potential/missing rows so a sibling-only state tick invalidates. */
 export function deviceSignalEntityIds(device: DeviceSignalDevice, context: DeviceSignalContext): readonly string[] {
   const binding = bindingOf(device);
   if (!binding) return EMPTY_IDS;
-  if (binding.kind !== 'entity') return device.entities;
-  const parent = deviceSignalPhysicalId(device, context);
-  return parent ? context.entityIdsByDevice.get(parent) || EMPTY_IDS : EMPTY_IDS;
+  const physical = deviceSignalPhysicalId(device, context);
+  if (binding.kind === 'device' && physical === binding.ref) return device.entities;
+  return physical ? context.entityIdsByDevice.get(physical) || EMPTY_IDS : EMPTY_IDS;
 }
 
 /** Existing canonical dedicated-sensor/attribute selection and average. */
@@ -111,7 +113,8 @@ export function deviceLqi(
   const physical = deviceSignalPhysicalId(device, context);
   const direct = physical && context.devices[physical] && context.devices[physical]?.disabled_by == null ? context.direct[physical] : undefined;
   if (direct?.available) return Math.round(direct.lqi);
-  const inheritsDiagnostics = bindingOf(device)?.kind === 'entity';
+  const binding = bindingOf(device);
+  const inheritsDiagnostics = binding?.kind === 'entity' || physical !== binding?.ref;
   const ids = deviceSignalEntityIds(device, context).filter((id) => {
     const registry = context.entities[id];
     if (registry?.disabled_by != null || (registry?.device_id
