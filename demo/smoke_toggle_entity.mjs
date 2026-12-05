@@ -41,7 +41,7 @@ const result = await page.evaluate(async () => {
     ...base,
     tapAction: draft.tapActionTouched ? draft.tapAction : 'toggle',
     entities: splitIntoChildren ? [] : [primary, secondary],
-    ...(splitIntoChildren && { primary: undefined, childToggleEntities: [primary, secondary] }),
+    ...(splitIntoChildren && { primary: undefined, allEntities: [], childToggleEntities: [primary, secondary] }),
     marker: {
       ...(base.marker || {}),
       id: base.id,
