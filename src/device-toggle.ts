@@ -433,9 +433,10 @@ function resolveOwnEntity(
   let firstUnsupported: SingleResolution | null = null;
   let firstDisabled: SingleResolution | null = null;
   for (const entityId of role) {
-    // A diagnostic-only parent can use a child channel. A functional target
-    // still owns the action even if its command is temporarily unavailable.
-    if (device.childToggleEntities?.length && !hasToggleRole(domainOf(entityId))) continue;
+    // Configuration and diagnostics do not own an automatic action for a
+    // parent with channels. A functional target keeps priority when unavailable.
+    if (device.childToggleEntities?.length
+        && (!hasToggleRole(domainOf(entityId)) || entityRegistry(registryHass, entityId)?.entity_category)) continue;
     const result = resolveEntity(hass, registryHass, entityId, via);
     if (result.command) return result;
     const reason = result.skipped?.reason;
@@ -485,7 +486,7 @@ export function projectedTapAction(
 }
 
 export function toggleDefaultDomain(device: DevItem | undefined): string | undefined {
-  const primaryDomain = device?.primary?.split('.')[0];
+  const primaryDomain = device?.primaryEntityCategorized ? undefined : device?.primary?.split('.')[0];
   const channels = device?.childToggleEntities;
   const selected = device?.marker?.toggle_entity;
   // An exact saved light channel still works when the only remaining own

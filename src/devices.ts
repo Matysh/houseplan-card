@@ -1169,8 +1169,13 @@ export function buildDevices(ctx: BuildCtx): DevItem[] {
   const groupedAreas = new Set(groups.map((g) => g.area));
   const entsBy = entitiesByDevice(h);
   const allEntsBy = allEntitiesByDevice(fullHass);
-  const childToggleEntities = (deviceId: string) => enabledHaChildEntities(registry, deviceId)
-    .filter(id => isControllable(id) && !isRemovedPlanEntity(fullHass, id, removed)).sort();
+  const setChildChannels = (item: DevItem, deviceId: string): void => {
+    const channels = enabledHaChildEntities(registry, deviceId)
+      .filter(id => isControllable(id) && !isRemovedPlanEntity(fullHass, id, removed)).sort();
+    if (!channels.length) return;
+    item.childToggleEntities = channels;
+    if (item.primary && fullHass.entities[item.primary]?.entity_category) item.primaryEntityCategorized = true;
+  };
   const ownership = entityMarkerOwnership(markers, fullHass);
   const claimed = new Set<string>();
   for (const m of markers) {
@@ -1231,9 +1236,8 @@ export function buildDevices(ctx: BuildCtx): DevItem[] {
       bindingRef: dev.id,
       pdfs: [],
     };
-    const channels = childToggleEntities(dev.id);
-    if (channels.length) item.childToggleEntities = channels;
     item.primary = primaryEntity(h, entIds, icon);
+    setChildChannels(item, dev.id);
     if (icon === 'mdi:thermometer' || icon === 'mdi:air-filter') item.temp = tempFor(h, entIds);
     if (item.primary && isHumEntity(h, item.primary)) item.hum = humFor(h, entIds);
     rest.push(item);
@@ -1300,11 +1304,8 @@ export function buildDevices(ctx: BuildCtx): DevItem[] {
         bindingKind: 'device',
         bindingRef: ref,
       };
-      if (bindingStatus.kind === 'active') {
-        const channels = childToggleEntities(ref);
-        if (channels.length) item.childToggleEntities = channels;
-      }
       item.primary = primaryEntity(h, entIds, icon);
+      if (bindingStatus.kind === 'active') setChildChannels(item, ref);
       if (icon === 'mdi:thermometer' || icon === 'mdi:air-filter') item.temp = tempFor(h, entIds);
       if (item.primary && isHumEntity(h, item.primary)) item.hum = humFor(h, entIds);
       applyMarker(item, m, fullHass, removed, registry);

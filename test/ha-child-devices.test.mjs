@@ -39,12 +39,12 @@ function frame(split, markers, overrides = {}) {
   const reading = lqi => ({ lqi, provider: 'zha', available: true, observed_at: 1, measurement_at: null });
   const hass = {
     devices, entities, states: Object.fromEntries([left, right].map(id => [id, { state: 'off', attributes: {} }])),
-    services: { light: { turn_on: {}, turn_off: {} }, cover: { open_cover: {} } },
+    services: { light: { turn_on: {}, turn_off: {} }, cover: { open_cover: {} }, switch: { turn_on: {} } },
     zigbeeLqi: { relay: reading(180), coordinator: reading(60) },
   };
   if (overrides.parentEntity) {
-    const { id, state, attributes = {} } = overrides.parentEntity;
-    entities[id] = { entity_id: id, device_id: 'relay', platform: 'zha' };
+    const { id, state, attributes = {}, category } = overrides.parentEntity;
+    entities[id] = { entity_id: id, device_id: 'relay', platform: 'zha', entity_category: category };
     hass.states[id] = { state, attributes };
   }
   const registry = { devices, entities, authoritative: true };
@@ -113,6 +113,20 @@ test('#1678 child channels preserve the parent action and default unless explici
   assert.equal(savedWithMeasurement.byId(saved.id).primary, diagnostic);
   assert.deepEqual(savedWithMeasurement.targets(saved.id), [right]);
   assert.equal(frame(true, [explicit], { parentEntity: measurement }).intent('auto').noneReason, 'choose-channel');
+});
+
+test('#1678 a remaining configuration switch cannot replace a channel automatically', () => {
+  const auxiliary = { id: 'switch.relay_child_lock', state: 'off', category: 'config' };
+  const fixture = { parentEntity: auxiliary };
+  const automatic = marker('auto', 'device:relay', { tap_action: 'toggle' });
+  const view = frame(true, [automatic], fixture);
+  assert.equal(view.byId('auto').primary, auxiliary.id);
+  assert.equal(view.intent('auto').noneReason, 'choose-channel');
+  assert.deepEqual(view.targets('auto'), []);
+  assert.deepEqual(frame(true, [saved], fixture).targets(saved.id), [right]);
+
+  const explicit = { ...automatic, toggle_entity: auxiliary.id };
+  assert.deepEqual(frame(true, [explicit], fixture).targets('auto'), [auxiliary.id]);
 });
 
 test('#1678 all placed channels have one radio reading and route, with or without the parent marker', () => {

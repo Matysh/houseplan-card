@@ -482,6 +482,7 @@ export interface DevItem {
   allEntities?: string[];
   /** Eligible light/switch channels of HA child devices, used by the tap action. */
   childToggleEntities?: readonly string[];
+  primaryEntityCategorized?: boolean;
   primary?: string;
   temp?: number | null;
   hum?: number | null;
