@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34438,
+  "revision": 34439,
   "nextTicket": 878,
   "nextFence": 878,
   "tasks": {
@@ -6840,7 +6840,7 @@
       "ownerDecision": null,
       "ticket": 877,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796480463104,
       "reviewEntry": 1,
       "patchId": "0fd69ed126e4efa1e567ff0118dfecc45b1f931d",
@@ -6851,7 +6851,16 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.0.1/1681.json",
         "tests_backend/test_ha_import_export.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261205T142311447-bc741cb5",
+        "name": "Тесты для задачи #1681 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1681-verify.wdxMwm/.git/process-next/runs/20261205T142311447-bc741cb5/report.json",
+        "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
+        "status": "passed",
+        "finishedAt": "2026-12-05T14:24:06.983Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7695,9 +7704,9 @@
     "fence": 877,
     "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
     "expectedBase": "22ca85438da88c5efc616d4067c4c42ff762a8a4",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796480468189,
-    "expiresAt": 1796480942061,
+    "expiresAt": 1796484247937,
     "patchId": "0fd69ed126e4efa1e567ff0118dfecc45b1f931d"
   },
   "events": {
@@ -7773,6 +7782,34 @@
         "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:10e83cfe-26e9-486c-8207-9671883c237b:finish:2:s6-complete": {
+      "digest": "50e1edbd1c4303a0ba04ab1cabea2cfe0efa26ea460ad736b0471630e27d8e60",
+      "issue": 1681,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1681,
+        "at": 1796480647937,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
+        "phase": "review",
+        "evidence": {
+          "id": "20261205T142311447-bc741cb5",
+          "name": "Тесты для задачи #1681 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1681-verify.wdxMwm/.git/process-next/runs/20261205T142311447-bc741cb5/report.json",
+          "materialSha": "925ec732c2c9d73289775fecc4c2959b57049d69",
+          "status": "passed",
+          "finishedAt": "2026-12-05T14:24:06.983Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "`build_space_merge` строит одно и то же независимое пространство для JSON/ZIP preview и apply. При сборке берём множество зон из комнат уже сохранённого плана, удаляем только `area` у конфликтующей импортируемой комнаты. Все существующие комнаты, свободные входящие привязки и две политики дубликатов остаются неизменными. Полный импорт не проходит через этот участок. Существующие ошибочные дубли не редактируем задним числом.\n\nАдресный HA-профиль: `pytest -q tests_backend/test_ha_import_export.py -k keeps_occupied_areas`. До правки две проверки падают точно на перенесённой привязке; после — 2/2. Обе проходят export → preview → prepare_apply с занятой и свободной зонами, явно привязанным маркером и позицией устройства из реестра. Проверяются ненарушенные связи и координаты оригиналов и отсутствие живых привязок у статичных копий.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
