@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34123,
+  "revision": 34124,
   "nextTicket": 872,
   "nextFence": 872,
   "tasks": {
@@ -7843,6 +7843,10 @@
       "digest": "a194263fe02651fca8b529c3171f92e4edaae56a83650e74908de442a30faf79",
       "issue": 1677
     },
+    "github:47489490487:1:completions:message:98db65638152fc3a4461bd729ab811d3a716be140020ae09a261dbc2c8bb9426": {
+      "digest": "7fbc8e240a3fc61bd010501ac9a9d953110698a8da6f7b40e39d85cfb7b0d773",
+      "issue": 1677
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -7935,7 +7939,8 @@
           "entry": 1,
           "detail": "Критичные данные, сохранение и права: failed",
           "eventId": "finish:1b18939e-ec19-47cb-b774-557eff2d9e34:finish:3:return:return:1677"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:1f1e6666-c605-46a2-a6ad-bd1384d6fb7a": {
