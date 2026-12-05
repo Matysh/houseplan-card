@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34272,
+  "revision": 34273,
   "nextTicket": 876,
   "nextFence": 876,
   "tasks": {
@@ -6841,7 +6841,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796455908007,
       "reviewEntry": 4,
-      "patchId": "65de27d57a383799019d4c7e73ec31b9272b91d5",
+      "patchId": "b1bf0601cbe42f06636deb340532042250c3e983",
       "changedFiles": [
         "custom_components/houseplan/zigbee_lqi.py",
         "custom_components/houseplan/zigbee_lqi_model.py",
@@ -7739,10 +7739,11 @@
     "token": "875:finish:88a6bc8f-fe6e-4605-a2db-d3db7e18403f:finish:1:admit",
     "fence": 875,
     "materialSha": "0864fdc76d5b28897b8ea371da67499c6c809dfe",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "cf5f087425f17da7d6a433822756aad866e06674",
+    "phase": "testing",
     "admittedAt": 1796455911798,
-    "expiresAt": 1796456211798
+    "expiresAt": 1796456221180,
+    "patchId": "b1bf0601cbe42f06636deb340532042250c3e983"
   },
   "events": {
     "github:47489989525:1:completions:message:310dbc7bea58db8e9a67d439787683563710736f056b77ae8bf0dd8f8c4bb7a0": {
@@ -7887,6 +7888,10 @@
     },
     "github:47493459551:1:completions:metadata:c125a178-075e-49cc-bfab-fa1b4e845c24:task-notice:1678::": {
       "digest": "527da8215f3d621d3421d6acf939362f562c0a52f83cb8e37a34dec9f9024d4b",
+      "issue": 1678
+    },
+    "finish:88a6bc8f-fe6e-4605-a2db-d3db7e18403f:finish:2:synchronized": {
+      "digest": "4843df8883e7d641a79fb0335ba412f2d09094644a03c3386a8caebf4f3d8fa7",
       "issue": 1678
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
