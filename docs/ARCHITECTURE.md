@@ -153,6 +153,8 @@ Transfer is **one current space**, not the whole multi-floor home. The existing
 importer clears stair links to floors not in that document; the source home and
 full HA backup are unchanged. This limitation is shown beside standalone
 transfer and documented here. No multi-floor portable format is added.
+Adding a space also clears incoming room-to-HA-area bindings already owned by
+rooms in the destination. Free bindings follow the existing import policy.
 Touch editors remain desktop-first/best effort. These profiles are a runtime
 foundation, not a shipped standalone site: UI Kit/local SVG replacement and
 entry bootstrap remain #1422/#1423. The owner's running UI Lab is untouched.

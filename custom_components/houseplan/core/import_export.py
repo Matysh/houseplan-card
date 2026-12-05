@@ -1542,6 +1542,12 @@ def build_space_merge(
     if "decor" in space:
         space["decor"] = remap_workstation_items(space["decor"], id_maps["decor"])
     old_room_ids = id_maps["room"]
+    occupied_areas = {
+        room["area"]
+        for existing_space in current_config.get("spaces") or []
+        for room in existing_space.get("rooms") or []
+        if room.get("area")
+    }
     for roof_window in space.get("roof_windows") or []:
         owner = roof_window["room_id"]
         if owner in old_room_ids:
@@ -1549,6 +1555,10 @@ def build_space_merge(
         else:
             _report_reference(reference_report, "preservedUnresolved", "roof_window.room_id", roof_window["id"], owner)
     for room in space.get("rooms") or []:
+        # A room area also routes HA devices to its floor. Keep the existing
+        # floor's ownership when importing an independent copy.
+        if room.get("area") in occupied_areas:
+            room.pop("area", None)
         if room.get("open_to"):
             remapped_open_to = []
             for value in room["open_to"]:

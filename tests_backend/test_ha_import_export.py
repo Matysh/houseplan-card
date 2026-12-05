@@ -1879,6 +1879,67 @@ def test_space_import_remaps_owned_ids_and_duplicate_policy(tmp_path: Path) -> N
     assert vdetails["virtualized"] == 1
 
 
+@pytest.mark.parametrize("policy", ["virtual", "skip"])
+def test_space_import_keeps_occupied_areas_on_the_existing_floor(tmp_path: Path, policy: str):
+    source, _ = commit_wall_segment_model({
+        "spaces": [{
+            "id": "ground", "title": "Ground", "view_box": [0, 0, 3, 1],
+            "rooms": [
+                {"id": "living", "name": "Living", "area": "living",
+                 "poly": [[0, 0], [1, 0], [1, 1], [0, 1]]},
+                {"id": "office", "name": "Office", "area": "office",
+                 "poly": [[2, 0], [3, 0], [3, 1], [2, 1]]},
+            ],
+        }],
+        "markers": [{"id": "lamp", "binding": "entity:light.living", "space": "ground",
+                     "room_id": "living", "tap_action": "toggle", "controls": ["switch.wall"]}],
+        "settings": {},
+    })
+    current = copy.deepcopy(source)
+    # Office is free in the destination (but still bound in the exported document).
+    current["spaces"][0]["rooms"][1].pop("area")
+    layout = {
+        "lamp": {"s": "ground", "x": .15, "y": .25},
+        "area-device": {"s": "ground", "x": .7, "y": .8},
+    }
+    original_config, original_layout = copy.deepcopy(current), copy.deepcopy(layout)
+    runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="instance-a", import_previews={})
+    document, _ = create_export(
+        runtime, {"config": source}, {"layout": layout}, kind="space", space_id="ground",
+        card_version="2.0.1", config_root=tmp_path,
+    )
+    response = create_preview(
+        runtime, json.dumps(document).encode(), owner_id="alice", duplicate_policy=policy,
+        current_config_data={"config": current, "rev": 4},
+        current_layout_data={"layout": layout, "rev": 5}, config_root=tmp_path,
+    )
+    candidate = get_candidate(runtime, response["token"], "alice")
+    merged, positions, _ = prepare_apply(candidate, current, layout, confirm_missing_content=False)
+    assert current == original_config
+    assert layout == original_layout
+    original, imported = merged["spaces"]
+    assert [(room["name"], room.get("area")) for room in original["rooms"]] == [
+        ("Living", "living"), ("Office", None),
+    ]
+    assert {room["name"]: room.get("area") for room in imported["rooms"]} == {
+        "Living": None, "Office": "office",
+    }
+    assert merged["markers"][0]["binding"] == "entity:light.living"
+    assert merged["markers"][0]["tap_action"] == "toggle"
+    assert {key: positions[key] for key in layout} == layout
+    copied = merged["markers"][1:]
+    if policy == "virtual":
+        assert len(copied) == 2  # A configured marker and a registry-only device placement.
+        assert all(m["binding"] == "virtual" and m["display"] == "static_icon" for m in copied)
+        assert all(not m.get("controls") and not m.get("tap_action") for m in copied)
+        assert {(positions[m["id"]]["x"], positions[m["id"]]["y"], positions[m["id"]]["s"]) for m in copied} == {
+            (.15, .25, imported["id"]), (.7, .8, imported["id"]),
+        }
+    else:
+        assert copied == []
+        assert positions == layout
+
+
 def test_preview_is_owner_bound_and_foreign_full_drops_discovery_lists(tmp_path: Path) -> None:
     document = _document(tmp_path)
     document["payload"]["config"]["settings"]["marker_area_snapshot"] = {

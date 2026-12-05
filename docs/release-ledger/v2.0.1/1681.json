@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1681,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "A one-space import in 2.0.1 can displace real devices from existing area-bound rooms.",
+  "summary": {
+    "ru": "При импорте этажа занятые зоны Home Assistant остаются у исходных комнат.",
+    "en": "Keep assigned Home Assistant areas with existing rooms when importing a floor."
+  }
+}

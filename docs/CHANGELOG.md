@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep real devices on their original floor when adding a backup space that uses the same Home Assistant areas (#1681).
 - Restore the nightly selector inventory check by registering two existing internal hooks (#1679).
 - Restore a recreated Home Assistant panel as one complete 3D frame from cache, then update it in place when the connection returns (#1677).
 - Keep the selected channel on existing markers when Home Assistant splits a device, and share the parent radio's Zigbee signal and links across its channels (#1678).
