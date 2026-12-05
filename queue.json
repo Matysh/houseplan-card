@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 34111,
-  "nextTicket": 871,
+  "revision": 34112,
+  "nextTicket": 872,
   "nextFence": 871,
   "tasks": {
     "934": {
@@ -6827,14 +6827,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1677-3d-remount",
-      "materialSha": "74684811b90804407869338b63a2bcfd91cdbadc",
+      "materialSha": "cf5f087425f17da7d6a433822756aad866e06674",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 870,
-      "queued": false,
+      "ticket": 871,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796452031722,
-      "reviewEntry": 1,
+      "readyAt": 1796452330233,
+      "reviewEntry": 2,
       "patchId": "0c4d7ea65ffb3979521dd4c1002835be4785f6c1",
       "changedFiles": [
         "demo/smoke_plan_3d_panel_remount.mjs",
@@ -6846,7 +6846,6 @@
         "src/card-runtime.ts",
         "src/houseplan-card.ts"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -7692,7 +7691,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1677
+  ],
   "active": null,
   "events": {
     "github:47487066730:1:label:spec-request": {
@@ -7850,6 +7851,19 @@
           "detail": "Критичные данные, сохранение и права: failed",
           "eventId": "finish:1b18939e-ec19-47cb-b774-557eff2d9e34:finish:3:return:return:1677"
         }
+      }
+    },
+    "finish:1f1e6666-c605-46a2-a6ad-bd1384d6fb7a": {
+      "digest": "851ac1804efa1493a021548a698206d46ab07667e741fd0ae15abc4b7d418200",
+      "issue": 1677,
+      "message": {
+        "kind": "queued",
+        "issue": 1677,
+        "at": 1796452330233,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "cf5f087425f17da7d6a433822756aad866e06674"
       }
     }
   },
