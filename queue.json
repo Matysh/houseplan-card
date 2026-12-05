@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34192,
+  "revision": 34193,
   "nextTicket": 873,
   "nextFence": 873,
   "tasks": {
@@ -6833,7 +6833,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1678-device-children",
-      "materialSha": "ec21cc14e302fda5f3dd614dd132951bb90a9812",
+      "materialSha": "f63363291fbd5b5dd8fd4dc3bf9c9ca3a3db19ea",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 872,
@@ -6841,9 +6841,37 @@
       "status": "S6-in-progress",
       "readyAt": 1796452711901,
       "reviewEntry": 1,
-      "automationError": "automation-error",
-      "automationSince": 1796452803492,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      "patchId": "60f5f1ce2294f5d058e7a1db5f0fd4db62216e6e",
+      "changedFiles": [
+        "custom_components/houseplan/zigbee_lqi.py",
+        "custom_components/houseplan/zigbee_lqi_model.py",
+        "demo/smoke_toggle_entity.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/DEVICE-PRESENTATION.md",
+        "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
+        "docs/release-ledger/v2.0.1/1678.json",
+        "scripts/mutation-registry.mjs",
+        "src/device-copy.ts",
+        "src/device-signal.ts",
+        "src/device-toggle.ts",
+        "src/devices.ts",
+        "src/editors/marker-dialog.ts",
+        "src/ha-binding-status.ts",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts",
+        "src/i18n/de.json",
+        "src/i18n/en.json",
+        "src/i18n/fr.json",
+        "src/i18n/ru.json",
+        "src/support-diagnostics.ts",
+        "src/types.ts",
+        "src/zigbee-topology.ts",
+        "test/ha-child-devices.test.mjs",
+        "test/mutation-gate.test.mjs",
+        "tests_backend/test_ha_zigbee_lqi.py"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7685,11 +7713,12 @@
     "worker": "github-coordinator",
     "token": "872:github:47489989525:1:tick:2:admit",
     "fence": 872,
-    "materialSha": "ec21cc14e302fda5f3dd614dd132951bb90a9812",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "f63363291fbd5b5dd8fd4dc3bf9c9ca3a3db19ea",
+    "expectedBase": "cf5f087425f17da7d6a433822756aad866e06674",
+    "phase": "testing",
     "admittedAt": 1796452750624,
-    "expiresAt": 1796453254395
+    "expiresAt": 1796453258152,
+    "patchId": "60f5f1ce2294f5d058e7a1db5f0fd4db62216e6e"
   },
   "events": {
     "github:47489989525:1:completions:message:310dbc7bea58db8e9a67d439787683563710736f056b77ae8bf0dd8f8c4bb7a0": {
@@ -7722,6 +7751,10 @@
     },
     "finish:d7033ca8-2bdb-4a7d-afc4-4e23dc54d817": {
       "digest": "d46e6ebc17c4911982a5b5ebe7c40e4c87694e445306b20a6b83e998362ac831",
+      "issue": 1678
+    },
+    "finish:3b3f1465-02d0-4dd8-9908-cdcfe2284213:finish:3:synchronized": {
+      "digest": "3c22cfc5e929c055684f2050603511edd7111f8d960db8f6c3cd13d776c27ca4",
       "issue": 1678
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
