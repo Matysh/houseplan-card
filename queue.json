@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34164,
+  "revision": 34165,
   "nextTicket": 873,
   "nextFence": 873,
   "tasks": {
@@ -6872,7 +6872,10 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796452711901,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "automationError": "automation-error",
+      "automationSince": 1796452803492,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     }
   },
   "ownerDecisions": {},
@@ -7727,6 +7730,10 @@
     },
     "github:47489989525:1:completions:message:2cf809f264b7d6e8db197afaef1bfdbb8602e28c1cb15cbb9a8594db391a7327": {
       "digest": "d5d49d5c4189ac0ab948ccf9e3f626a60cc105b02b78a0020d86ca69d32bc2c9",
+      "issue": 1678
+    },
+    "finish:3b3f1465-02d0-4dd8-9908-cdcfe2284213:finish:1:automation-pending": {
+      "digest": "cb2f2addff6e4cd0a9fbd0f25e301d516d5612343b3d032d2f9197c1b37d4aca",
       "issue": 1678
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
