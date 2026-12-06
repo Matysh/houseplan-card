@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1986,
+  "revision": 1987,
   "active": "beta21b5",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -493893,7 +493893,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.0-beta.5",
@@ -506456,7 +506456,8 @@
           "en": "## v2.1.0-beta.5 — 2026-12-06\n\n- Fit the whole plan with a double-click or double-tap on empty editor canvas; repeat the fit gesture to restore the previous 3D view (#1687, #1688).\n- Move the 3D camera smoothly when fitting the whole plan (#1692).\n- Restore imported GLB models after returning to a tab or reconnecting to Home Assistant when loading was temporarily interrupted (#1691).\n- Align the nightly smooth zoom check with the one camera paint per frame introduced for 3D navigation (#1690).\n- Replace the built-in furniture appearance with a separate catalog of 3D models and 2D top views. Existing placements and dimensions are preserved (#1689).\n\n- Sharpen floor decor images in 3D at intermediate zoom levels (#1618).\n\n- Make 3D navigation and live updates lighter, reuse light and shadow work, and reduce furniture draw calls without lowering render quality (#1686).\n- Restore the stable smoke check for 3D panel recovery and cover its first-frame barrier (#1683).\n- Scope room-label hit targets during camera movement to 3D View, and inventory the furniture benchmark fixture (#1694)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.0-beta.5"
     }
   },
   "published": {
@@ -513464,7 +513465,8 @@
     "ship-review:result:b7c69c3f-d992-44f3-96fb-29400c0e365f": "7428f9030deec1d41652e8e9ef9af73066cb97cfaaafe44a18d6b3e3ae29a991",
     "beta21b5-20261206-publish-4639588da:runner-report": "63d874be38da516fa09cb8db176ae0cd932ae6e1bf99d8c4c03943b41a31bb45",
     "beta21b5-20261206-publish-4639588da:metrics": "5462e500fc6dda387d5ba1277d6d7c620f4f934b4f076932b4ff88f3f94bfac6",
-    "beta21b5-20261206-publish-4639588da:prepared:c2f59458-eac9-40c7-b892-b609c74ad67a": "93e43e74a6555073f3c46f454ec131d61b8e98dcf6cf23e33797d8bbc024cb9c"
+    "beta21b5-20261206-publish-4639588da:prepared:c2f59458-eac9-40c7-b892-b609c74ad67a": "93e43e74a6555073f3c46f454ec131d61b8e98dcf6cf23e33797d8bbc024cb9c",
+    "beta21b5-20261206-publish-4639588da:started:1986": "7af14fc9e099a7ea456d8d78e253647c0bb61a12c53bc08822b58a7d3ef2dacb"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
