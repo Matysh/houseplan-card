@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 35852,
-  "nextTicket": 899,
+  "revision": 35853,
+  "nextTicket": 900,
   "nextFence": 899,
   "tasks": {
     "934": {
@@ -6961,14 +6961,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1703-device-occlusion",
-      "materialSha": "88b4a69a36df2bddd4920c808ce0c6d790320b74",
+      "materialSha": "0c28d9864c45020568f07ba31175b819df986b8f",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 898,
-      "queued": false,
+      "ticket": 899,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796580528930,
-      "reviewEntry": 1,
+      "readyAt": 1796581300961,
+      "reviewEntry": 2,
       "patchId": "8f447f23218a51626ca4f1d60a9c3d943d328411",
       "changedFiles": [
         "demo/smoke_plan_3d_gpu.mjs",
@@ -6990,20 +6990,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1703:1:8f447f23218a51626ca4f1d60a9c3d943d328411:60b458e440bfa21425cba4ec23291d1b3dde6606",
-      "reviewMaterial": {
-        "materialSha": "88b4a69a36df2bddd4920c808ce0c6d790320b74",
-        "expectedBase": "60b458e440bfa21425cba4ec23291d1b3dde6606",
-        "patchId": "8f447f23218a51626ca4f1d60a9c3d943d328411"
-      },
-      "reviewRetry": {
-        "requestId": "review:1703:1:8f447f23218a51626ca4f1d60a9c3d943d328411:60b458e440bfa21425cba4ec23291d1b3dde6606",
-        "eventId": "github:47683837370:1:tick:0:review-retry",
-        "at": 1796580790963,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1703:1:8f447f23218a51626ca4f1d60a9c3d943d328411:60b458e440bfa21425cba4ec23291d1b3dde6606",
         "at": 1796581111468
@@ -7881,7 +7867,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1703
+  ],
   "active": null,
   "events": {
     "github:47683372836:1:completions:message:aab24ba2cccbb6d3593e572c627af1de52c1178be85c7e44f52f24cb58856a4d": {
@@ -8030,6 +8018,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:826571a8-9cd3-4b5e-a02f-4565c7f77ffd": {
+      "digest": "3c70823e0beafab0de455ffcc16733c9afce6da908afccf08907620d756f4d3d",
+      "issue": 1703,
+      "message": {
+        "kind": "queued",
+        "issue": 1703,
+        "at": 1796581300961,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0c28d9864c45020568f07ba31175b819df986b8f",
+        "evidence": {
+          "id": "20261206T181029692-460eaeba",
+          "name": "Тесты для задачи #1703 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1703-device-occlusion/.git/process-next/runs/20261206T181029692-460eaeba/report.json",
+          "materialSha": "88b4a69a36df2bddd4920c808ce0c6d790320b74",
+          "status": "passed",
+          "finishedAt": "2026-12-06T18:12:43.070Z",
+          "failures": []
+        }
       }
     }
   },
