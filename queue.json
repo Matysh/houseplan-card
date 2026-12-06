@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35279,
+  "revision": 35280,
   "nextTicket": 891,
   "nextFence": 891,
   "tasks": {
@@ -6957,7 +6957,7 @@
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47636687606",
         "execution": "github"
       },
-      "reviewRound": 1,
+      "reviewRound": 2,
       "notice": {
         "key": "2:rebase-conflict",
         "reason": "rebase-conflict",
@@ -6966,6 +6966,12 @@
         "at": 1796551463194,
         "entry": 2,
         "eventId": "finish:15674894-e69c-4972-87e5-ce1a4a74b2ef:finish:1:return:return:1689"
+      },
+      "reviewRequest": "review:1689:3:7b75a7161743a664364ca873214862be149ef3df:bc784868839b5f90323318ae3b461aa8e3ae8997",
+      "reviewMaterial": {
+        "materialSha": "9478f5842e81585d60ee5c06434cb67099c1513a",
+        "expectedBase": "bc784868839b5f90323318ae3b461aa8e3ae8997",
+        "patchId": "7b75a7161743a664364ca873214862be149ef3df"
       }
     },
     "1690": {
@@ -7904,6 +7910,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1689:review:1689:3:7b75a7161743a664364ca873214862be149ef3df:bc784868839b5f90323318ae3b461aa8e3ae8997": {
+      "issue": 1689,
+      "kind": "code",
+      "requestId": "review:1689:3:7b75a7161743a664364ca873214862be149ef3df:bc784868839b5f90323318ae3b461aa8e3ae8997",
+      "materialSha": "9478f5842e81585d60ee5c06434cb67099c1513a",
+      "expectedBase": "bc784868839b5f90323318ae3b461aa8e3ae8997",
+      "patchId": "7b75a7161743a664364ca873214862be149ef3df",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-06T10:17:46.075Z"
+      }
     }
   },
   "waiting": [],
@@ -7917,7 +7936,8 @@
     "phase": "review",
     "admittedAt": 1796552234501,
     "expiresAt": 1796555854176,
-    "patchId": "7b75a7161743a664364ca873214862be149ef3df"
+    "patchId": "7b75a7161743a664364ca873214862be149ef3df",
+    "reviewRequest": "review:1689:3:7b75a7161743a664364ca873214862be149ef3df:bc784868839b5f90323318ae3b461aa8e3ae8997"
   },
   "events": {
     "github:47623601310:1:label:spec-request": {
@@ -8050,6 +8070,10 @@
     },
     "finish:8b9211f0-76c8-49fe-b137-48b1672e118d:finish:3:s6-label": {
       "digest": "bb0bb07a418cf590b3c1fcc1f78b40778ee231327615f7c9d9e6074ada0c3c4c",
+      "issue": 1689
+    },
+    "finish:8b9211f0-76c8-49fe-b137-48b1672e118d:finish:4:review-requested": {
+      "digest": "8d5994efb8d44c036d02de630e2767a40c470fe45e104e8610dd5c0f6aad9422",
       "issue": 1689
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
