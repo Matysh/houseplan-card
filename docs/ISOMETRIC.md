@@ -60,6 +60,11 @@ The first visible 3D frame includes the prepared wall footprint while floor
 decor loads. Sliding onto a warm floor with translucent walls preserves its opacity.
 Translucent furniture renders its facing model surfaces, not a wireframe of
 the far and interior faces. Stairs retain thin depth-tested contours.
+With opaque masonry, adjacent furniture parts in the transparent paint order
+share a WebGL draw, including when their paints differ. The batch cannot
+cross a window, staircase, caption or other transparent sort entry. The
+original part centers and exact RGBA values remain the basis of the image;
+depth ties with a foreign surface fall back to the original draw order.
 When a plan has translucent masonry and furniture, the WebGL world partitions
 the affected faces at architectural planes. A furniture surface can lie in
 front of a wall on one side of that partition and behind it on the other.

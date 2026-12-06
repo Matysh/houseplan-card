@@ -2,9 +2,77 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
-  OrthographicCamera, Texture, Uint8BufferAttribute,
+  OrthographicCamera, Scene, Texture, Uint8BufferAttribute,
 } from 'three';
 import { Plan3dTransparency } from '../test-build/plan-3d-transparency.js';
+import { Plan3dFurnitureBatches } from '../test-build/plan-3d-furniture-batches.js';
+
+function furnitureSortFixture(depths, windowDepth) {
+  const scene = new Scene(), sourceGroup = new Group();
+  const createPart = (z, color) => {
+    const geometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([
+      -1, -1, z, 1, -1, z, 0, 1, z,
+    ], 3));
+    geometry.computeVertexNormals();
+    return new Mesh(geometry, new MeshBasicMaterial({ color, transparent: true, depthWrite: false, opacity: .43 }));
+  };
+  const furniture = depths.map((z, i) => createPart(z, i % 2 ? '#f00' : '#00f'));
+  const window = createPart(windowDepth, '#acc');
+  const batch = new Plan3dFurnitureBatches(() => new MeshBasicMaterial({ transparent: true, depthWrite: false }));
+  const camera = new OrthographicCamera(-4, 4, 4, -4, .1, 25);
+  sourceGroup.add(...furniture);
+  scene.add(sourceGroup, window, batch.group);
+  batch.setSources(furniture);
+  return {
+    furniture, batch, window,
+    prepare(z) {
+      camera.position.set(0, 0, z);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld(true);
+      scene.updateMatrixWorld(true);
+      batch.prepare(scene, camera);
+    },
+    dispose() {
+      batch.dispose();
+      for (const mesh of [...furniture, window]) { mesh.geometry.dispose(); mesh.material.dispose(); }
+    },
+  };
+}
+
+test('furniture batches preserve exact paint order across a foreign transparent surface and camera reversal', () => {
+  const fixture = furnitureSortFixture([-2, -1, 1, 2], 0);
+  try {
+    const { batch, furniture, window } = fixture;
+    fixture.prepare(8);
+    assert.equal(batch.group.children.length, 2, 'the window separates two furniture runs');
+    let [back, front] = batch.group.children;
+    assert.deepEqual(back.geometry.drawRange, { start: 0, count: 6 });
+    assert.deepEqual(front.geometry.drawRange, { start: 6, count: 6 });
+    assert.equal(back.geometry.boundingSphere.center.z, -1.5);
+    assert.equal(front.geometry.boundingSphere.center.z, 1.5);
+    assert.equal(back.userData.plan3dPick.occludes, false);
+    assert.equal(window.layers.mask, 1);
+    assert.ok(furniture.every(part => part.layers.mask === 0 && part.visible), 'originals keep their geometry for non-color passes');
+    assert.deepEqual([...back.geometry.index.array], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    assert.equal(back.geometry.getAttribute('hpFurniturePaint').itemSize, 4);
+    fixture.prepare(-8);
+    [back, front] = batch.group.children;
+    assert.equal(back.geometry.boundingSphere.center.z, 1.5);
+    assert.equal(front.geometry.boundingSphere.center.z, -1.5);
+    assert.deepEqual([...back.geometry.index.array], [9, 10, 11, 6, 7, 8, 3, 4, 5, 0, 1, 2]);
+    batch.clear();
+    assert.ok(furniture.every(part => part.layers.mask === 1), 'the next repaint can use the original BSP inputs');
+  } finally { fixture.dispose(); }
+});
+
+test('coincident foreign surface keeps the original stable Three object ordering', () => {
+  const fixture = furnitureSortFixture([0, 0], 0);
+  try {
+    fixture.prepare(8);
+    assert.equal(fixture.batch.group.children.length, 0);
+    assert.deepEqual(fixture.furniture.map(part => part.layers.mask), [1, 1]);
+  } finally { fixture.dispose(); }
+});
 
 test('a transformed BLEND mesh retains attributes at a translucent wall split', () => {
   const wallGeometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([

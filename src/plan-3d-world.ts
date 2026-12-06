@@ -24,6 +24,7 @@ import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
 import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
 import { Plan3dTransparency } from './plan-3d-transparency';
+import { installFurnitureBatchPaint, Plan3dFurnitureBatches } from './plan-3d-furniture-batches';
 import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-3d-markers';
 import { markerContactChains } from './iso-marker-outline';
 import { PAINT_BARRIER_MAX_MS } from './visual-continuity';
@@ -356,6 +357,7 @@ export class Plan3dWorld {
   private floorDetailWork?: AbortController;
   private readonly light: Plan3dLightField;
   private readonly transparency = new Plan3dTransparency();
+  private readonly furnitureBatches: Plan3dFurnitureBatches;
   private transparencyEnabled = false;
   private transparencyDirty = true;
   get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
@@ -370,10 +372,13 @@ export class Plan3dWorld {
 
   constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void) {
     this.light = new Plan3dLightField(document, normalOffset);
+    this.furnitureBatches = new Plan3dFurnitureBatches(() => installFurnitureBatchPaint(this.light.material({
+      transparent: true, depthWrite: false, side: FrontSide, forceSinglePass: true,
+    })));
     this.labModels=new LabModelWorld(changed, params => this.light.material(params));this.scene.add(this.labModels.group);this.scene.add(this.roofWindows.group);
     this.markers = new Plan3dMarkerLayer(document);
     this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.contacts,
-      this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass);
+      this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
       // Reconfiguring the shared context keeps CPU scenes and presentation
       // canvases, but a new renderer has none of their GPU-generated maps.
@@ -385,6 +390,7 @@ export class Plan3dWorld {
       this.labModels.prepareAmbient(_renderer);
       this.syncTransparency();
       this.transparency.prepare(camera);
+      if (!this.transparencyEnabled) this.furnitureBatches.prepare(this.scene, camera);
     };
   }
 
@@ -704,7 +710,10 @@ export class Plan3dWorld {
       // intentionally light materials into x-rays (including through walls).
       const painted = [this.mesh(planFaceMesh(split(true)), [{ color: top, opacity: opacity * .72, lit: true, front: true }]),
         this.mesh(planFaceMesh(split(false)), [{ color: side, opacity: opacity * .52, lit: true, front: true }])];
-      for (const mesh of painted) mesh.name = `furniture:${item.record.id}:${part.name}`;
+      for (const mesh of painted) {
+        mesh.name = `furniture:${item.record.id}:${part.name}`;
+        mesh.userData.plan3dPick = { occludes: false };
+      }
       return painted;
     });
   }
@@ -1299,8 +1308,13 @@ export class Plan3dWorld {
     this.transparencyDirty = false;
     if (!this.transparencyEnabled) {
       this.transparency.clear();
+      this.furnitureBatches.setSources(this.furniture.children.filter(
+        (object): object is Mesh<BufferGeometry, MeshBasicMaterial> =>
+          object instanceof Mesh && object.material instanceof MeshBasicMaterial && object.material.transparent,
+      ));
       return;
     }
+    this.furnitureBatches.clear();
     const transparentMeshes = (groups: Group[]) => groups.flatMap(group => group.children.filter(
       (object): object is Mesh<BufferGeometry, MeshBasicMaterial> => object instanceof Mesh && object.renderOrder === 0
         && object.material instanceof MeshBasicMaterial && object.material.transparent && object.material.visible
@@ -1316,6 +1330,7 @@ export class Plan3dWorld {
 
   dispose(): void {
     this.renderedBy = undefined;
+    this.furnitureBatches.dispose();
     this.transparency.clear();
     this.presentRoomHover(undefined, 1, 0);
     this.replace(this.structure, []);
