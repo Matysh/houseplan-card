@@ -79,6 +79,9 @@ export class Plan3dHost {
   private readonly cameraFrustum = new Frustum();
   private readonly viewProjection = new Matrix4();
   private readonly roomHitProjection = new Matrix4();
+  private readonly vacuumRasterClips = new WeakMap<HTMLElement, {
+    left: number; top: number; right: number; bottom: number; width: number; height: number;
+  }>();
   private orbiting = false;
   private routesMoving = false;
   private readonly routeView = new Matrix4();
@@ -648,20 +651,38 @@ export class Plan3dHost {
       (m[i + 3] - m[i + 1]) * height / (2 * normal), 0, m[i + 3] / normal];
     const css = [...column(0), ...column(4), 0, 0, 1, 0, ...column(12)];
     plane.style.setProperty('--hp-plan-3d-svg-plane', 'matrix3d(' + css.join(',') + ')');
-    if (plane.classList.contains('vactrail')) {
-      // The stage's screen-space overflow clip is too late to bound the
-      // browser's raster tiles for a very long projectively transformed trail.
-      // Use the physical camera's footprint in the untransformed SVG instead.
-      const footprint = plan3dFloorFrustum(camera, elevation, 8 / width, 8 / height)
-        .map(([x, y]) => [
-          (transform.a * x + transform.c * y + transform.e - view.x) / sx,
-          (transform.b * x + transform.d * y + transform.f - view.y) / sy,
-        ]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
-      const left = Math.min(...footprint.map(([x]) => x)), right = Math.max(...footprint.map(([x]) => x));
-      const top = Math.min(...footprint.map(([, y]) => y)), bottom = Math.max(...footprint.map(([, y]) => y));
-      plane.style.setProperty('--hp-plan-3d-vacuum-clip', right > left && bottom > top
-        ? `inset(${top}px ${width - right}px ${height - bottom}px ${left}px)` : 'inset(50%)');
+    if (!plane.classList.contains('vactrail')) return;
+    // The stage's screen-space clip is too late to bound the raster tiles of
+    // a projectively transformed trail. Work in the untransformed SVG instead.
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    for (const [x, y] of plan3dFloorFrustum(camera, elevation, 8 / width, 8 / height)) {
+      const lx = (transform.a * x + transform.c * y + transform.e - view.x) / sx;
+      const ly = (transform.b * x + transform.d * y + transform.f - view.y) / sy;
+      if (!Number.isFinite(lx) || !Number.isFinite(ly)) continue;
+      left = Math.min(left, lx); right = Math.max(right, lx);
+      top = Math.min(top, ly); bottom = Math.max(bottom, ly);
     }
+    const clipProperty = '--hp-plan-3d-vacuum-clip';
+    const spanX = right - left, spanY = bottom - top;
+    if (!(spanX > 0 && spanY > 0)) {
+      if (plane.style.getPropertyValue(clipProperty) !== 'inset(50%)') plane.style.setProperty(clipProperty, 'inset(50%)');
+      this.vacuumRasterClips.delete(plane);
+      return;
+    }
+    // Keep limited overscan so camera-only paints do not invalidate the SVG
+    // mask each frame. Shrink an old oversized raster when the camera zooms in.
+    const padX = Math.min(width, Math.max(32, spanX / 3));
+    const padY = Math.min(height, Math.max(32, spanY / 3));
+    const previous = this.vacuumRasterClips.get(plane);
+    if (previous?.width === width && previous.height === height
+      && left >= previous.left && top >= previous.top && right <= previous.right && bottom <= previous.bottom
+      && previous.right - previous.left <= 2 * spanX + 2 * padX
+      && previous.bottom - previous.top <= 2 * spanY + 2 * padY
+      && plane.style.getPropertyValue(clipProperty)) return;
+    left = Math.floor(left - padX); right = Math.ceil(right + padX);
+    top = Math.floor(top - padY); bottom = Math.ceil(bottom + padY);
+    this.vacuumRasterClips.set(plane, { left, top, right, bottom, width, height });
+    plane.style.setProperty(clipProperty, `inset(${top}px ${width - right}px ${height - bottom}px ${left}px)`);
   }
 
   private positionHomeArrow(stage: Element | null, camera: Camera): void {
