@@ -49,7 +49,21 @@ try {
     });
   },{top:TOP,side:SIDE});
   const settle=()=>page.evaluate(()=>window.__hpTest.settled());
-  const setIso=on=>page.evaluate(on=>window.__hpTest.setVolumetricView(on),on);
+  const setIso=async on=>{
+    const revision=await page.evaluate(on=>{
+      const cfg=structuredClone(window.__card._serverCfg);
+      cfg.settings={...cfg.settings,volumetric_view:on};
+      return window.__pushServerConfig(cfg);
+    },on);
+    // The first complete WebGL frame has its own 12 s budget. On a shared
+    // software renderer the generic 5 s editor/floor wait can expire first.
+    await page.waitForFunction(({on,revision})=>{
+      const card=window.__card, stage=card.renderRoot.querySelector('.stage');
+      return card._cfgRev>=revision && !!stage && !stage.inert
+        && stage.classList.contains('projection-iso')===on && (!on || card._spatial.hasCurrentPaint());
+    },{on,revision},{timeout:12_000});
+    await settle();
+  };
   const capture=async id=>{
     if(reviewDir) await page.locator('houseplan-card [data-hp="toast"]').waitFor({state:'hidden'});
     const buffer=await stage.screenshot({animations:'disabled'});
