@@ -180,6 +180,13 @@ if (addressedOnly) {
   assert.equal(tick.frames, 1, JSON.stringify(tick));
   assert.ok((tick.getComputedStyle ?? 0) <= 10 && (tick.getBoundingClientRect ?? 0) <= 10, JSON.stringify(tick));
   assert.equal(tick.contactRebuilt, false);
+  const idleAfterTick = await run(async () => {
+    const { card, frame } = window.__t;
+    window.__c.take();
+    card.requestUpdate(); await card.updateComplete; await frame(); await frame();
+    const counts = window.__c.take();
+    return [counts.frames ?? 0, counts.getComputedStyle ?? 0, counts.getBoundingClientRect ?? 0];
+  });
   const glyph = await run(async () => {
     const { card, host, frame } = window.__t;
     const children = [...card.renderRoot.querySelectorAll('.dev[data-hp-3d-native] .device-core ha-icon')];
@@ -204,6 +211,57 @@ if (addressedOnly) {
   assert.equal(glyph.actual, glyph.after);
   assert.equal(glyph.changed.frames, 1);
   assert.equal(glyph.idle, 0);
+  const freshness = await run(async () => {
+    const { card, host, frame } = window.__t;
+    const device = [...card.renderRoot.querySelectorAll('.dev[data-hp-3d-native]')]
+      .find(node => node.querySelector('.device-core ha-icon'));
+    const icon = device.querySelector('.device-core ha-icon');
+    const id = device.dataset.id;
+    const color = () => host().markers.find(marker => marker.id === id)?.faces[0]?.foreground;
+    const hasNativeMarker = () => host().markers.some(marker => marker.id === id);
+    const documentStyle = card.ownerDocument.documentElement.style;
+    const themeProperty = '--primary-text-color';
+    const previousThemeColor = documentStyle.getPropertyValue(themeProperty);
+    const previousPriority = documentStyle.getPropertyPriority(themeProperty);
+    const expectedColor = 'rgb(23, 149, 211)';
+    const flush = async () => { await frame(); await frame(); await frame(); };
+    const update = async () => { card.requestUpdate(); await card.updateComplete; await flush(); };
+    // The pinned Chromium uses the default light-dark() icon colors. Model
+    // an HA theme/card style that explicitly consumes the inherited variable.
+    icon.style.setProperty('color', `var(${themeProperty})`, 'important');
+    await update();
+    const initialColor = color(), initialDom = getComputedStyle(icon).color;
+    window.__c.take();
+    documentStyle.setProperty(themeProperty, expectedColor);
+    await flush();
+    const themeUpdate = { dom: getComputedStyle(icon).color, native: color(), ...window.__c.take() };
+    await flush();
+    const afterThemeIdle = window.__c.take().frames ?? 0;
+    if (previousThemeColor) documentStyle.setProperty(themeProperty, previousThemeColor, previousPriority);
+    else documentStyle.removeProperty(themeProperty);
+    await flush();
+    const restoredColor = color();
+    const raised = device.getAttribute('data-hp-3d-device');
+    device.removeAttribute('data-hp-3d-device');
+    await update();
+    const demoted = { marker: hasNativeMarker(), ink: device.hasAttribute('data-hp-3d-native'),
+      outline: device.hasAttribute('data-hp-3d-native-outline') };
+    device.setAttribute('data-hp-3d-device', raised);
+    await update();
+    const promoted = { sameElement: card.renderRoot.querySelector(`.dev[data-id="${CSS.escape(id)}"]`) === device,
+      marker: hasNativeMarker(), ink: device.hasAttribute('data-hp-3d-native') };
+    return { initialColor, initialDom, expectedColor, themeUpdate, restoredColor, afterThemeIdle, demoted, promoted };
+  });
+  console.log('3D live theme and marker eligibility:', JSON.stringify(freshness));
+  assert.equal(freshness.initialColor, freshness.initialDom);
+  assert.notEqual(freshness.initialColor, freshness.expectedColor);
+  assert.equal(freshness.themeUpdate.dom, freshness.expectedColor, 'fixture must change inherited icon ink');
+  assert.deepEqual({ native: freshness.themeUpdate.native, frames: freshness.themeUpdate.frames, idle: freshness.afterThemeIdle,
+    restored: freshness.restoredColor }, { native: freshness.expectedColor, frames: 1, idle: 0, restored: freshness.initialColor },
+  'an inherited theme change must repaint once without a new HA tick');
+  assert.deepEqual(freshness.demoted, { marker: false, ink: false, outline: false });
+  assert.deepEqual(freshness.promoted, { sameElement: true, marker: true, ink: true });
+  assert.deepEqual(idleAfterTick, [0, 0, 0], 'another empty update after a live tick should remain idle');
   console.table(rows);
 } else {
 // 3. Движение камеры: записи стилей и пересчёт стилей при CPU ×4, щипок.

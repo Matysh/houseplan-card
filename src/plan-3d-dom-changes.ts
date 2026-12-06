@@ -26,17 +26,62 @@ export function samePlan3dValues(a: unknown, b: unknown): boolean {
  * those neither invalidate the already measured glyph nor trigger a render. */
 export class Plan3dDomChanges {
   private readonly content: MutationObserver;
+  private readonly theme: MutationObserver;
+  private readonly colorScheme?: MediaQueryList;
   private readonly glyphs = new Map<HTMLElement, MutationObserver>();
   private readonly dirty = new Set<HTMLElement>();
   private whole = true;
-  private glyphQueued = false;
+  private wakeQueued = false;
   private disposed = false;
+  private readonly themeChanged = (): void => {
+    this.whole = true;
+    this.wakeChanged();
+  };
 
   constructor(readonly stage: Element, private readonly wake: () => void) {
     this.content = new MutationObserver(records => this.consume(records));
     this.content.observe(stage, {
       childList: true, subtree: true, attributes: true, characterData: true,
       attributeFilter: relevantAttrs, attributeOldValue: true,
+    });
+    this.theme = new MutationObserver(records => {
+      this.consumeTheme(records);
+      this.wakeChanged();
+    });
+    // HA can apply variables at the document root or at a scoped card/panel
+    // boundary, independently of `hass`. Follow inheritance across shadow
+    // hosts without watching siblings or measuring styles on no-op ticks.
+    for (let node = this.composedParent(stage); node; node = this.composedParent(node))
+      this.theme.observe(node, { attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style'] });
+    this.colorScheme = stage.ownerDocument.defaultView?.matchMedia('(prefers-color-scheme: dark)');
+    this.colorScheme?.addEventListener('change', this.themeChanged);
+  }
+
+  private composedParent(node: Element): Element | null {
+    return node.assignedSlot ?? node.parentElement ?? (node.getRootNode() as Partial<ShadowRoot>).host ?? null;
+  }
+
+  private consumeTheme(records: readonly MutationRecord[]): void {
+    const seen = new Map<Element, Set<string>>();
+    for (const record of records) {
+      const target = record.target as Element, attr = record.attributeName!;
+      let attrs = seen.get(target);
+      if (!attrs) seen.set(target, attrs = new Set());
+      if (attrs.has(attr)) continue;
+      attrs.add(attr);
+      if (record.oldValue !== target.getAttribute(attr)) {
+        this.whole = true;
+        return;
+      }
+    }
+  }
+
+  private wakeChanged(): void {
+    if (this.wakeQueued || this.disposed || !this.whole && !this.dirty.size) return;
+    this.wakeQueued = true;
+    queueMicrotask(() => {
+      this.wakeQueued = false;
+      if (!this.disposed && (this.whole || this.dirty.size)) this.wake();
     });
   }
 
@@ -69,6 +114,7 @@ export class Plan3dDomChanges {
 
   take(): true | ReadonlySet<HTMLElement> {
     this.consume(this.content.takeRecords());
+    this.consumeTheme(this.theme.takeRecords());
     const changed = this.whole ? true : new Set(this.dirty);
     this.dirty.clear();
     this.whole = false;
@@ -90,12 +136,7 @@ export class Plan3dDomChanges {
     const mark = () => {
       if (!live()) return;
       this.dirty.add(owner);
-      if (this.glyphQueued) return;
-      this.glyphQueued = true;
-      queueMicrotask(() => {
-        this.glyphQueued = false;
-        if (!this.disposed && this.dirty.size) this.wake();
-      });
+      this.wakeChanged();
     };
     const options: MutationObserverInit = {
       childList: true, subtree: true, attributes: true,
@@ -141,6 +182,8 @@ export class Plan3dDomChanges {
   dispose(): void {
     this.disposed = true;
     this.content.disconnect();
+    this.theme.disconnect();
+    this.colorScheme?.removeEventListener('change', this.themeChanged);
     for (const observer of this.glyphs.values()) observer.disconnect();
     this.glyphs.clear();
     this.dirty.clear();

@@ -389,7 +389,7 @@ export class Plan3dHost {
       this.presentation = presentation;
       if (this.captionsDirty !== true) this.captionsDirty = changed === true ? true
         : new Set([...(this.captionsDirty ?? []), ...changed]);
-      this.dirtyProjection = sceneChanged || this.navigationFrame || this.orbiting || this.coasting
+      this.dirtyProjection = sceneChanged || this.frame?.motion || this.navigationFrame || this.orbiting || this.coasting
         || this.returning || this.returnPending ? true : changed;
       if(this.freeNavigation!==presentation.navigation) {
         this.cancelReturn();

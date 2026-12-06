@@ -43,7 +43,7 @@ interface CardPlan3dPort {
   protectScene(hold: boolean): void;
   report(event: string, generation: number): void;
   reducedMotion(): boolean;
-  appearanceKey?(): string;
+  appearanceKey?(): readonly unknown[];
   contacts(): LiveRuntime['contacts'] | undefined;
   view(): FrameRect;
   redraw(): void;
@@ -115,7 +115,7 @@ export class CardPlan3d {
   private authored?: Plan3dDomChanges;
   private measured = new Map<HTMLElement, MarkerMeasurement>();
   private measuredVacuum: readonly Plan3dMarker[] = [];
-  private lastSync?: { presentation: Plan3dPresentation; stamp?: string; view: FrameRect; appearance: string; vacuum?: Plan3dVacuumFrame };
+  private lastSync?: { presentation: Plan3dPresentation; stamp?: string; view: FrameRect; appearance: readonly unknown[]; vacuum?: Plan3dVacuumFrame };
   private readonly fontsChanged = () => {
     this.lastSync = undefined;
     if (this.host && this.port.connected()) this.sync();
@@ -480,10 +480,13 @@ export class CardPlan3d {
           if (booting) this.port.redraw();
           if (paintedMarkers === nativeMarkers) return;
           paintedMarkers = nativeMarkers;
-          for (const element of this.port.root().querySelectorAll<HTMLElement>('.dev[data-hp-3d-device]')) {
+          for (const element of this.port.root().querySelectorAll<HTMLElement>(
+            '.dev[data-hp-3d-device],.dev[data-hp-3d-native],.dev[data-hp-3d-native-outline]'
+          )) {
             const id = element.dataset.id ?? '';
-            element.toggleAttribute('data-hp-3d-native', nativeMarkers.has(id));
-            element.toggleAttribute('data-hp-3d-native-outline', outlines.has(id));
+            const raised = element.hasAttribute('data-hp-3d-device');
+            element.toggleAttribute('data-hp-3d-native', raised && nativeMarkers.has(id));
+            element.toggleAttribute('data-hp-3d-native-outline', raised && outlines.has(id));
           }
           for (const puck of this.port.root().querySelectorAll<HTMLElement>(vacuumSelector))
             puck.toggleAttribute('data-hp-3d-native', !!puck.dataset.mid && nativeMarkers.has(vacuumPickId(puck.dataset.mid)));
@@ -503,22 +506,23 @@ export class CardPlan3d {
       const contacts = this.port.contacts();
       const stamp = this.stamp(), nextView = this.port.view();
       const size = this.host.layoutSize();
-      const appearance = [this.port.appearanceKey?.(), size.width, size.height, canvas.ownerDocument.defaultView?.devicePixelRatio,
-        presentation.world.visualScale, presentation.preset.rotDeg].join('|');
+      const appearance = [...this.port.appearanceKey?.() ?? [], size.width, size.height, canvas.ownerDocument.defaultView?.devicePixelRatio,
+        presentation.world.visualScale, presentation.preset.rotDeg];
       const previous = this.lastSync;
       const viewChanged = !previous || !samePlan3dValues(previous.view, nextView);
       const sceneChanged = !samePresentation(previous?.presentation, presentation);
       const observed = this.authored?.take() ?? true;
       const dirty = observed === true ? undefined : observed;
-      const all = !previous || !dirty || appearance !== previous.appearance || viewChanged;
+      const all = !previous || !dirty || !appearance.every((value, i) => Object.is(value, previous.appearance[i])) || viewChanged;
       const vacuumFrameChanged = !samePlan3dValues(previous?.vacuum, this.vacuumFrame);
       if (!all && !sceneChanged && !vacuumFrameChanged && !dirty.size
         && previous.stamp === stamp && this.host.keepsFullPixels && !this.host.outputBlocked
         // A return to the same preset can have the same backing values,
         // but the host must still receive the destination for interpolation.
         && !this.host.needsCameraSubmission && this.port.switchPhase() !== 'waiting' && !this.recovering) return;
-      const targets = all ? [...root.querySelectorAll<HTMLElement>('.dev[data-hp-3d-device]')]
-        : [...this.measured.keys()];
+      const raisedDevice = '.dev[data-hp-3d-device]';
+      const targets = all || sceneChanged ? [...root.querySelectorAll<HTMLElement>(raisedDevice)]
+        : [...new Set([...this.measured.keys(), ...dirty])].filter(element => element.matches(raisedDevice) && root.contains(element));
       if (all) {
         const owners = new Set(root.querySelectorAll<HTMLElement>('[data-hp-world],' + vacuumSelector));
         this.authored?.reconcileGlyphs(owners);
