@@ -8233,8 +8233,8 @@ const MUTANT_DEFINITIONS = [
     patches: [
       {
         "file": "src/plan-3d-world.ts",
-        "find": "    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group]);",
-        "replace": "    this.light.shadows.setGeometry([this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group]);"
+        "find": "    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.stockShadows]);",
+        "replace": "    this.light.shadows.setGeometry([this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.stockShadows]);"
       }
     ],
   },
@@ -8507,9 +8507,9 @@ const MUTANT_DEFINITIONS = [
       + 'exact drift the smoke pins (#369d)',
     patches: [{
       file: 'src/houseplan-editor-runtime.ts',
-      find: '    this.host._furnPalette = { symbol, w: d.w, h: d.h };\n'
+      find: '    this.host._furnPalette = { symbol, ...dimensions };\n'
         + '    this._furnShiftAttach();',
-      replace: '    this.host._furnPalette = { symbol, w: d.w, h: d.h };',
+      replace: '    this.host._furnPalette = { symbol, ...dimensions };',
     }],
   },
   {
@@ -14198,7 +14198,7 @@ const MUTANT_DEFINITIONS = [
       + 'room-focus cleanup, rather than resetting only camera zoom (#449 AC1, AC9)',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: "    fitAll: () => this._fitAll('double-tap'),",
+      find: "    fitAll: () => this._toggleDoubleFit(),",
       replace: "    fitAll: () => this._resetZoom('double-tap'), // mutant: bypass canonical fit-all",
     }],
   },
@@ -15006,11 +15006,11 @@ const MUTANT_DEFINITIONS = [
       + 'designer placement while the chunk is pending (#474 AC6)',
     patches: [{
       file: 'src/furniture-placement.ts',
-      find: '  if (!furnitureSymbol(symbol) || !(canvasW > 0) || !(canvasH > 0)',
+      find: '  if (!(catalogSymbol || furnitureSymbol(symbol)) || !(canvasW > 0) || !(canvasH > 0)',
       // #593: поля `g` у символа больше нет — примитивов не осталось, и мутант,
       // ссылавшийся на него, переставал компилироваться (setup-failure вместо
       // проверки). Ложь та же по смыслу: магнит начинает требовать арт.
-      replace: "  if (!(furnitureSymbol(symbol) && FURNITURE_ART_RUNTIME.art(symbol)) || !(canvasW > 0) || !(canvasH > 0)",
+      replace: "  if (!(catalogSymbol || furnitureSymbol(symbol) && FURNITURE_ART_RUNTIME.art(symbol)) || !(canvasW > 0) || !(canvasH > 0)",
     }, {
       file: 'src/furniture-placement.ts',
       find: "import { clampFurnSize, cmToNorm, furnitureSymbol } from './furniture';",
@@ -17310,8 +17310,8 @@ const MUTANT_DEFINITIONS = [
       + 'otherwise the latest virtual-light toggle and vacuum-trail points disappear on restart',
     patches: [{
       file: "custom_components/houseplan/ha_integration.py",
-      find: '        await _async_flush_runtime(hass, entry)\n\n    stop_listener = [',
-      replace: '        return  # mutant: shutdown drops both pending stores\n\n    stop_listener = [',
+      find: '        await _async_flush_runtime(hass, entry)\n\n    stop_listener: list[Callable[[], None] | None] = [',
+      replace: '        return  # mutant: shutdown drops both pending stores\n\n    stop_listener: list[Callable[[], None] | None] = [',
     }],
   },
   {

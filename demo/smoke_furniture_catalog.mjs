@@ -151,7 +151,7 @@ try {
     await page.screenshot({ path: join(out, '3d.png') });
     await writeFile(join(out, 'result.json'), JSON.stringify({ placements: count, unique, ...rendered }, null, 2));
   }
-  await reportPageErrors();
+  assert.equal(await reportPageErrors(), false);
   console.log('Furniture catalog: 2D previews and complete 3D replacement on ' + count + ' saved placements');
 } finally {
   await browser.close();

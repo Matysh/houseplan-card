@@ -66,7 +66,8 @@
 | HTTP | `/api/houseplan/upload` | POST, auth=true, W; метаданные bounded multipart | Staging вложения и атомарная публикация нового имени; `HouseplanUploadView` |
 | HTTP | `/api/houseplan/assets/upload` | POST, auth=true, W; один bounded asset, тип и декодирование | Уникальный по хэшу blob + метаданные; `upload_asset` |
 | HTTP | `/api/houseplan/plans/upload` | POST, auth=true, W; один bounded план | Staging и публикация; `upload_plan` |
-| HTTP | `/api/houseplan/content/{kind}/{sub}/{name}` | GET, auth=true, R или HA signed URL; только разрешённый нормализованный путь под root | Нет записи; потоковая выдача, integrity assets, SVG sandbox |
+| HTTP | `/api/houseplan/content/{kind}/{sub}/{name}` | GET, auth=true, R или HA signed URL; только разрешённый нормализованный путь под root | Нет записи; потоковая выдача, проверка SHA-256 декора и штатной мебели, SVG sandbox |
+| HTTP | `/api/houseplan/furniture/catalog` | GET, auth=true, R; POST, auth=true, A; ограниченный JSON или ZIP пакета | GET может начать фоновое скачивание с фиксированного источника при открытии 3D. POST меняет настройку доставки или устанавливает проверенный каталог отдельно от плана |
 | HTTP | `/api/houseplan/import/preview` | POST, auth=true, W; bounded JSON и принятая пара | Временный owner-bound preview; никакой записи плана |
 | HTTP | `/api/houseplan/structural/upload` | POST, auth=true, W; поточные байты поддерживаемых команд | Временный token/hash/scope, не право на commit |
 | HTTP | `/api/houseplan/backup/import/preview` | POST, auth=true, A; ZIP policy и отдельный scope | Изолированный tmp, owner lease, cancel/expiry; не меняет план |
