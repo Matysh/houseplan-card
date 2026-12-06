@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 34786,
-  "nextTicket": 882,
+  "revision": 34787,
+  "nextTicket": 883,
   "nextFence": 882,
   "tasks": {
     "934": {
@@ -6885,14 +6885,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1686-3d-performance",
-      "materialSha": "8b9fbdaf29320483af767f8e3d7dbf507ab9448d",
+      "materialSha": "547d8558b98d7fc073a2c7cad871c06e74482f3c",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 881,
-      "queued": false,
+      "ticket": 882,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796536258751,
-      "reviewEntry": 1,
+      "readyAt": 1796537999819,
+      "reviewEntry": 2,
       "patchId": "bade146e1ff21482e1c50685edeca997db7adb4d",
       "changedFiles": [
         "demo/fixtures/perf-3d-furniture.mjs",
@@ -6935,20 +6935,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1686:1:bade146e1ff21482e1c50685edeca997db7adb4d:2ac94d8714968c1bebceb392e0ba32d371979661",
-      "reviewMaterial": {
-        "materialSha": "8b9fbdaf29320483af767f8e3d7dbf507ab9448d",
-        "expectedBase": "2ac94d8714968c1bebceb392e0ba32d371979661",
-        "patchId": "bade146e1ff21482e1c50685edeca997db7adb4d"
-      },
-      "reviewRetry": {
-        "requestId": "review:1686:1:bade146e1ff21482e1c50685edeca997db7adb4d:2ac94d8714968c1bebceb392e0ba32d371979661",
-        "eventId": "github:47615157142:1:tick:0:review-retry",
-        "at": 1796536381951,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1686:1:bade146e1ff21482e1c50685edeca997db7adb4d:2ac94d8714968c1bebceb392e0ba32d371979661",
         "at": 1796537070651
@@ -7812,7 +7798,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1686
+  ],
   "active": null,
   "events": {
     "github:47584789462:1:label:spec-request": {
@@ -8010,6 +7998,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:95f39923-2f67-420b-8360-7302409c2974": {
+      "digest": "2bc670820e79cc7a44fa8c2ee24198bfefae6476bd6ef0d35a6993a4899f3a1b",
+      "issue": 1686,
+      "message": {
+        "kind": "queued",
+        "issue": 1686,
+        "at": 1796537999819,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "547d8558b98d7fc073a2c7cad871c06e74482f3c",
+        "evidence": {
+          "id": "20261206T055125371-a02b47d1",
+          "name": "Тесты для задачи #1686 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1686-3d-performance/.git/process-next/runs/20261206T055125371-a02b47d1/report.json",
+          "materialSha": "8b9fbdaf29320483af767f8e3d7dbf507ab9448d",
+          "status": "passed",
+          "finishedAt": "2026-12-06T05:52:32.815Z",
+          "failures": []
+        }
       }
     }
   },
