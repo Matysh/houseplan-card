@@ -75,7 +75,9 @@ try {
     await page.evaluate(() => window.__hpTest.settled());
     await page.waitForTimeout(160);
     const sample = await root.locator('hp-zigbee-topology-overlay').evaluate((node, point) => ({
-      lines: node.shadowRoot.querySelectorAll('[data-hp="zigbee-topology-line"]').length,
+      lines: window.__card._plan3dHost?.viewport.painted?.scene.getObjectByName('zigbee-routes')?.visible
+        ? window.__card._plan3dHost.viewport.painted.scene.getObjectByName('zigbee-routes').children.filter(arrow => arrow.visible).length
+        : node.shadowRoot.querySelectorAll('[data-hp="zigbee-topology-line"]').length,
       arrows: [...node.shadowRoot.querySelectorAll('[data-hp="zigbee-topology-arrow"]')].map(n => n.dataset.direction),
       hoverOwner: node.getAttribute('data-tooltip-owner'),
       markedOwner: window.__card.renderRoot.querySelector('[data-hp-device-hover]')?.getAttribute('data-id'),
@@ -220,25 +222,33 @@ try {
       return { x: p.x, y: p.y };
     };
     const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    const anchors = [...overlay.shadowRoot.querySelectorAll('[data-hp="zigbee-topology-led-anchor"]')].map(halo => {
-      const path = [...cardRoot.querySelectorAll('.led-hit')].find(n => n.dataset.id === halo.dataset.id);
+    const halos = [...overlay.shadowRoot.querySelectorAll('[data-hp="zigbee-topology-led-anchor"]')];
+    const paths = [...cardRoot.querySelectorAll('.led-hit')];
+    const endpoints = camera ? paths.filter(path => path.hasAttribute('data-hp-zigbee-topology-endpoint'))
+      : halos.map(halo => paths.find(path => path.dataset.id === halo.dataset.id));
+    const anchors = endpoints.map(path => {
+      const id = path.dataset.id;
       const half = path.getPointAtLength(path.getTotalLength() / 2);
-      const expected = project(path, half.x, half.y), r = halo.getBoundingClientRect();
-      const centre = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-      const ribbon = host?.presentation.world.ribbons.find(item => item.owner === halo.dataset.id);
+      const expected = project(path, half.x, half.y);
+      const rect = halos.find(halo => halo.dataset.id === id)?.getBoundingClientRect();
+      const nativePoint = camera && host.screenRouteAnchor(id);
+      const centre = camera ? { x: nativePoint?.[0], y: nativePoint?.[1] }
+        : { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+      const ribbon = host?.presentation.world.ribbons.find(item => item.owner === id);
       // Independent witness: the native ribbon model fixes the world height.
       const native = camera && ribbon && camera.position.clone()
         .set(half.x, ribbon.height ?? host.presentation.sectionHeight, half.y).project(camera);
+      const world = camera && ribbon && [half.x, ribbon.height ?? host.presentation.sectionHeight, half.y];
       const physicalError = native && distance(centre, {
         x: canvas.left + (native.x + 1) * canvas.width / 2,
         y: canvas.top + (1 - native.y) * canvas.height / 2,
       });
       const paint = [...overlay.shadowRoot.querySelectorAll('[data-hp="zigbee-topology-led-participant"]')]
-        .find(n => n.dataset.id === halo.dataset.id);
+        .find(n => n.dataset.id === id);
       const body = path.closest('[data-led-strip]');
       const nativeOutline = body.querySelector('.led-topology-outline');
-      return { id: halo.dataset.id, expected, centre, physicalError, aligned: distance(expected, centre) < .8,
-        width: r.width, height: r.height,
+      return { id, expected, centre, physicalError, world, aligned: (camera ? physicalError : distance(expected, centre)) < .8,
+        width: rect?.width, height: rect?.height,
         realShape: !!paint && [...paint.querySelectorAll(':scope > path')].every(n => n.getAttribute('d') === path.getAttribute('d')),
         inert: !!paint && [...paint.querySelectorAll('path')].every(n => getComputedStyle(n).pointerEvents === 'none')
           && !paint.querySelector('[data-hp="device"], [tabindex], [role="button"]'),
@@ -253,9 +263,20 @@ try {
     }));
     const arrows = [...overlay.shadowRoot.querySelectorAll('[data-hp="zigbee-topology-arrow"]')].map(arrow =>
       project(arrow, arrow.points[0].x, arrow.points[0].y));
-    return { anchors, lines: lines.length,
-      localEndpoints: anchors.every(a => lines.some(line => Math.min(distance(a.expected, line.start), distance(a.expected, line.end)) < .8)),
-      ledArrow: anchors.some(a => arrows.some(tip => Math.abs(distance(a.centre, tip) - 10) < .8)),
+    const group = host?.viewport.painted?.scene.getObjectByName('zigbee-routes');
+    const nativeArrows = group?.visible ? group.children.filter(arrow => arrow.visible).map(arrow => {
+      const [shaft, head] = arrow.children;
+      const at = (mesh, y) => mesh.localToWorld(mesh.position.clone().set(0, y, 0)).toArray();
+      return { source: at(shaft, -.5), tip: at(head, .5), directed: head.geometry.type === 'ConeGeometry' };
+    }) : [];
+    const reaches = (point, end) => point && Math.hypot(...point.map((coordinate, i) => coordinate - end[i])) < 1;
+    return { anchors, halos: halos.length, lines: camera ? nativeArrows.length : lines.length,
+      localEndpoints: anchors.every(a => camera
+        ? nativeArrows.some(arrow => reaches(a.world, arrow.source) || reaches(a.world, arrow.tip))
+        : lines.some(line => Math.min(distance(a.expected, line.start), distance(a.expected, line.end)) < .8)),
+      ledArrow: camera
+        ? nativeArrows.every(arrow => arrow.directed) && anchors.some(a => nativeArrows.some(arrow => reaches(a.world, arrow.tip)))
+        : anchors.some(a => arrows.some(tip => Math.abs(distance(a.centre, tip) - 10) < .8)),
       layers: [...overlay.shadowRoot.querySelectorAll('svg')].map(n => ({ name: n.className.baseVal, z: getComputedStyle(n).zIndex })),
     };
   });
@@ -281,11 +302,13 @@ try {
     samples.push({ name, geometry });
     check(`${name} LED-to-LED and LED-to-icon routes remain directed`, geometry.lines, 2);
     check(`${name} both real LED endpoints are aligned`, geometry.anchors.length === 2 && geometry.anchors.every(a => a.aligned));
-    check(`${name} halo remains fourteen screen pixels`, geometry.anchors.every(a => Math.abs(a.width - 14) < .25 && Math.abs(a.height - 14) < .25));
+    if (iso) check(`${name} no screen-space circles`, geometry.halos, 0);
+    else check(`${name} both halos remain fourteen screen pixels`,
+      geometry.halos === 2 && geometry.anchors.every(a => Math.abs(a.width - 14) < .25 && Math.abs(a.height - 14) < .25));
     check(name + ' visible LED paths are highlighted', geometry.anchors.every(a => mode !== 'flat'
       ? a.nativeHighlight && !a.bodyBorrowed : a.realShape && a.inert && a.bodyBorrowed));
     check(`${name} line ends reach real LED anchors`, geometry.localEndpoints);
-    check(`${name} incoming arrow stops at the fixed LED halo`, geometry.ledArrow);
+    check(`${name} incoming arrow ends at its LED endpoint`, geometry.ledArrow);
     await page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, artifacts)), scale: 'css' });
   }
   check('hover/camera/theme do not fetch topology, write or call services', await page.evaluate(() => window.__ledTopologyCalls), callsBeforeCamera);
@@ -300,8 +323,9 @@ try {
     && (await inspect()).anchors.every(a => a.aligned));
   await page.setViewportSize({ width: 1000, height: 820 });
   await hover('d_light1', true);
-  check('container resize updates the projected endpoints and fixed-screen halos', (await inspect()).anchors.every(a => a.aligned
-    && Math.abs(a.width - 14) < .25 && Math.abs(a.height - 14) < .25));
+  const resized = await inspect();
+  check('container resize updates both projected endpoints without screen-space halos',
+    resized.anchors.length === 2 && resized.anchors.every(a => a.aligned) && resized.halos === 0);
   const beforeOrbit = (await inspect()).anchors.find(a => a.id === 'd_light1').centre;
   await page.mouse.move(950, 740);
   await page.mouse.down();

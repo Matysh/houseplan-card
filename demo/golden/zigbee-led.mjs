@@ -57,12 +57,21 @@ export async function prepareZigbeeLed(page) {
   const point = await page.evaluate(() => {
     const path = window.__goldenCard.renderRoot.querySelector('.led-hit[data-id="led-router"]');
     if (!path) throw new Error('golden LED hit path missing');
+    const host = window.__goldenCard._plan3dHost;
+    const native = host?.screenRouteAnchor('led-router');
+    if (native) return { x: native[0], y: native[1] };
     const p = path.getPointAtLength(path.getTotalLength() * .25).matrixTransform(path.getScreenCTM());
     return { x: p.x, y: p.y };
   });
   await page.mouse.move(point.x, point.y);
-  await page.waitForFunction(() => window.__goldenCard.renderRoot.querySelector('hp-zigbee-topology-overlay')
-    ?.shadowRoot?.querySelectorAll('[data-hp="zigbee-topology-led-anchor"]').length === 2);
+  await page.waitForFunction(() => {
+    const card = window.__goldenCard, host = card._plan3dHost;
+    const overlay = card.renderRoot.querySelector('hp-zigbee-topology-overlay')?.shadowRoot;
+    if (!overlay) return false;
+    if (!host) return overlay.querySelectorAll('[data-hp="zigbee-topology-led-anchor"]').length === 2;
+    const routes = host.viewport.painted?.scene.getObjectByName('zigbee-routes');
+    return routes?.visible && routes.children.filter(arrow => arrow.visible).length === 2;
+  });
   // These scenes also witness the ordinary tooltip, which opens after dwell.
   await page.locator('[data-hp="live-tooltip"]').waitFor({ state: 'visible' });
   return page.evaluate(() => {
@@ -70,9 +79,15 @@ export async function prepareZigbeeLed(page) {
     const anchors = [...overlay.querySelectorAll('[data-hp="zigbee-topology-led-anchor"]')].map(n => {
       const r = n.getBoundingClientRect(); return { id: n.dataset.id, width: r.width, height: r.height };
     });
-    const lines = overlay.querySelectorAll('[data-hp="zigbee-topology-line"]').length;
-    if (lines !== 2 || anchors.some(a => Math.abs(a.width - 14) > .3 || Math.abs(a.height - 14) > .3))
-      throw new Error('golden LED scene lacks real fixed-size endpoints and routes');
+    const host = window.__goldenCard._plan3dHost;
+    const routes = host?.viewport.painted?.scene.getObjectByName('zigbee-routes');
+    const lines = host ? (routes?.visible ? routes.children.filter(arrow => arrow.visible).length : 0)
+      : overlay.querySelectorAll('[data-hp="zigbee-topology-line"]').length;
+    const validEndpoints = host
+      ? !anchors.length && window.__goldenCard.renderRoot
+        .querySelectorAll('.led-hit[data-hp-zigbee-topology-endpoint]').length === 2
+      : anchors.length === 2 && anchors.every(a => Math.abs(a.width - 14) <= .3 && Math.abs(a.height - 14) <= .3);
+    if (lines !== 2 || !validEndpoints) throw new Error('golden LED scene lacks routes or the expected endpoint presentation');
     return { anchors, lines };
   });
 }

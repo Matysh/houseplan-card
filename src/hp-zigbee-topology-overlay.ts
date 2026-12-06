@@ -1,4 +1,4 @@
-import { LitElement, css, html, svg, noChange, nothing, type PropertyValues } from 'lit';
+import { LitElement, css, html, svg, nothing, type PropertyValues } from 'lit';
 import { langOf } from './i18n';
 import { zigbeeLinkColor } from './zigbee-topology-style';
 import { TOPOLOGY_LANGUAGE_RUNTIME, topologyT } from './i18n/topology';
@@ -17,7 +17,7 @@ import type { HaRegistrySnapshot } from './ha-binding-status';
 import type { DevItem } from './types';
 import { placeDeviceTooltip, type TipRect } from './live-tip-placement';
 import { ViewRuntimeFingerprintMismatch } from './view-runtime-boundary';
-import type { ZigbeeCoreSilhouettes, ZigbeeNativeAnchor } from './zigbee-topology-overlay-bridge';
+import type { ZigbeeNativeLink, ZigbeeNativeOverlay } from './zigbee-topology-overlay-bridge';
 
 export const ZIGBEE_OVERLAY_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 
@@ -37,8 +37,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     viewKey: { attribute: false },
     zoom: { type: Number },
     onLayout: { attribute: false },
-    nativeCores: { attribute: false },
-    nativeAnchor: { attribute: false },
+    native: { attribute: false },
   };
 
   hass!: ZigbeeTopologyHass;
@@ -50,10 +49,12 @@ export class HpZigbeeTopologyOverlay extends LitElement {
   viewKey: unknown;
   zoom = 1;
   onLayout?: () => void;
-  nativeCores?: ZigbeeCoreSilhouettes;
-  nativeAnchor?: ZigbeeNativeAnchor;
+  native?: ZigbeeNativeOverlay;
   private _cameraMoving = false;
-  private _orbitPress?: number;
+  private _nativePointer?: readonly [number, number];
+  private _nativeHitFrame = 0;
+  private _nativeLinks: readonly ZigbeeNativeLink[] = [];
+  private _nativeParents: readonly ZigbeeParentTarget[] = [];
   private _runtime = EMPTY_RUNTIME;
   private _hovered = '';
   private _staleTimer?: ReturnType<typeof setTimeout>;
@@ -84,9 +85,6 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 7; }
     svg.over-battery { z-index: 9; }
     svg.led-participants { z-index: 8; }
-    svg[data-hp-route-layer] { transition: opacity 120ms ease-out; }
-    :host([data-hp-routes-suspended]) svg[data-hp-route-layer] { opacity: 0; }
-    @media (prefers-reduced-motion: reduce) { svg[data-hp-route-layer] { transition: none; } }
     .led-participants path { pointer-events: none; }
     line { vector-effect: non-scaling-stroke; stroke-linecap: round; }
     .route-arrow { vector-effect: non-scaling-stroke; }
@@ -125,7 +123,11 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     const root = this.getRootNode() as ShadowRoot;
     if (root.host && typeof MutationObserver !== 'undefined') {
       this._hoverGateObserver = new MutationObserver(() => {
-        if (!root.host.hasAttribute('data-pointer-hover')) this._clear();
+        if (root.host.hasAttribute('data-pointer-hover')) this._scheduleNativeHit();
+        else {
+          this._nativePointer = undefined;
+          this._clear();
+        }
       });
       this._hoverGateObserver.observe(root.host, { attributes: true, attributeFilter: ['data-pointer-hover'] });
     }
@@ -140,6 +142,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     this._owner = undefined;
     this._runtime = EMPTY_RUNTIME;
     this._mappedMemo = undefined;
+    this.native?.present([]);
     this._disconnectParent();
     this._hoverGateObserver?.disconnect();
     this._hoverGateObserver = undefined;
@@ -179,13 +182,12 @@ export class HpZigbeeTopologyOverlay extends LitElement {
       }
     }
     this._connectParent();
-    if (changed.has('nativeAnchor')) {
-      if (this.nativeAnchor) this._cameraFrame();
-      else {
-        this._cameraMoving = false;
-        this._orbitPress = undefined;
-        this.removeAttribute('data-hp-routes-suspended');
-      }
+    if (changed.has('native')) {
+      (changed.get('native') as ZigbeeNativeOverlay | undefined)?.present([]);
+      this._clear();
+      this._cameraMoving = false;
+      if (this.native) this._cameraFrame();
+      else this._adoptPointerHover();
     }
     if (this._endpointSetDirty || markerInputsChanged) this._syncEndpointOwnership();
     this.toggleAttribute('data-tooltip-owner', !!this._hovered);
@@ -216,7 +218,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     if (this._layoutFrame) return;
     this._layoutFrame = requestAnimationFrame(() => {
       this._layoutFrame = 0;
-      if (!this.isConnected || !this._hovered || this._cameraMoving) return;
+      if (!this.isConnected || !this._hovered || this._cameraMoving || this._nativeHitFrame) return;
       const width = this.clientWidth || this._parent?.clientWidth || 1;
       const height = this.clientHeight || this._parent?.clientHeight || 1;
       if (width !== this._renderSize.width || height !== this._renderSize.height) {
@@ -232,20 +234,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
         return;
       }
       this._clipRouteCopies();
-      this._maskNativeCores(width, height);
       this._fitParentCaptions();
-      // The first visible frame uses the newly measured routes and masks.
-      // On release the hover owner can return later than the camera event;
-      // give newly mounted route layers an initial zero-opacity style, too.
-      if (this.hasAttribute('data-hp-routes-suspended')) {
-        for (const layer of this.renderRoot.querySelectorAll('svg[data-hp-route-layer]')) {
-          if (getComputedStyle(layer).opacity !== '0') {
-            this._scheduleLayout();
-            return;
-          }
-        }
-        this.removeAttribute('data-hp-routes-suspended');
-      }
       this.onLayout?.();
     });
   };
@@ -253,11 +242,11 @@ export class HpZigbeeTopologyOverlay extends LitElement {
   /** DOM-only layout, not a card render or network refresh. */
   private _fitParentCaptions(): void {
     const stage = (this.getRootNode() as ShadowRoot).querySelector('.stage')?.getBoundingClientRect();
-    if (!stage) return;
+    if (!stage) { this.native?.present([]); return; }
     const layer = this.getBoundingClientRect();
     const scaleX = this.clientWidth ? layer.width / this.clientWidth : 1;
     const scaleY = this.clientHeight ? layer.height / this.clientHeight : 1;
-    if (scaleX <= 0 || scaleY <= 0) return;
+    if (scaleX <= 0 || scaleY <= 0) { this.native?.present([]); return; }
     const left = Math.max(0, stage.left) + 8;
     const right = Math.min(window.innerWidth, stage.right) - 8;
     const top = Math.max(0, stage.top) + 8;
@@ -270,6 +259,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     const blockers: TipRect[] = [...this.renderRoot.querySelectorAll<HTMLElement>('.remote,.route-status')]
       .map((node) => node.getBoundingClientRect());
     if (marker) blockers.push(marker);
+    const nativeLinks = [...this._nativeLinks];
     for (const caption of this.renderRoot.querySelectorAll<HTMLElement>('.parent-bubble')) {
       caption.style.marginLeft = '0px';
       caption.style.marginTop = '0px';
@@ -297,13 +287,18 @@ export class HpZigbeeTopologyOverlay extends LitElement {
       const line = this.renderRoot.querySelector<SVGLineElement>(
         `[data-parent-index="${caption.dataset.parentIndex}"][data-hp="zigbee-topology-parent-line"]`,
       );
-      if (!line) continue;
-      const origin = { x: Number(line.getAttribute('x1')), y: Number(line.getAttribute('y1')) };
+      const nativeParent = this._nativeParents[Number(caption.dataset.parentIndex)];
+      const origin = line ? { x: Number(line.getAttribute('x1')), y: Number(line.getAttribute('y1')) } : endpoint;
+      if (!origin || (!line && !nativeParent)) continue;
       const screenOrigin = { x: layer.left + origin.x * scaleX, y: layer.top + origin.y * scaleY };
-      const point = {
-        x: (Math.max(rect.left + dx, Math.min(screenOrigin.x, rect.right + dx)) - layer.left) / scaleX,
-        y: (Math.max(rect.top + dy, Math.min(screenOrigin.y, rect.bottom + dy)) - layer.top) / scaleY,
-      };
+      const x = Math.max(rect.left + dx, Math.min(screenOrigin.x, rect.right + dx));
+      const y = Math.max(rect.top + dy, Math.min(screenOrigin.y, rect.bottom + dy));
+      if (nativeParent) {
+        nativeLinks.push({ origin: this._originMarkerId, target: [x, y], direction: 'toward-neighbor',
+          color: zigbeeLinkColor(nativeParent.lqi) });
+        continue;
+      }
+      const point = { x: (x - layer.left) / scaleX, y: (y - layer.top) / scaleY };
       for (const part of this.renderRoot.querySelectorAll<SVGLineElement>(
         `line[data-parent-index="${caption.dataset.parentIndex}"]`,
       )) { part.setAttribute('x2', String(point.x)); part.setAttribute('y2', String(point.y)); }
@@ -313,6 +308,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
         `polygon[data-parent-index="${caption.dataset.parentIndex}"]`,
       )) polygon.setAttribute('points', arrow ? this._points(arrow.points) : '');
     }
+    this.native?.present(nativeLinks);
   }
 
   /** #808/#829: routes paint over the passive battery and the value badge of
@@ -342,28 +338,6 @@ export class HpZigbeeTopologyOverlay extends LitElement {
       for (const [name, value] of Object.entries({ x, y, width, height })) rect.setAttribute(name, value);
       return rect;
     }));
-  }
-
-  private _maskNativeCores(width: number, height: number): void {
-    if (!this.nativeCores) return;
-    const layer = this.getBoundingClientRect();
-    if (!(layer.width > 0 && layer.height > 0)) return;
-    const hulls = this.nativeCores(this._desiredEndpointIds);
-    const coordinates = hulls.map(hull => hull.map(([x, y]) =>
-      [(x-layer.left)*width/layer.width, (y-layer.top)*height/layer.height]
-        .map(n => n.toFixed(2)).join(',')).join(' '));
-    const signature = coordinates.join(';');
-    for (const mask of this.renderRoot.querySelectorAll<SVGMaskElement>('[data-hp-native-core-mask]')) {
-      if (mask.dataset.cores === signature) continue;
-      mask.dataset.cores = signature;
-      for (const old of mask.querySelectorAll('polygon')) old.remove();
-      for (const points of coordinates) {
-        const node = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        node.setAttribute('fill', 'black');
-        node.setAttribute('points', points);
-        mask.append(node);
-      }
-    }
   }
 
   private _acceptRuntime(next: ZigbeeTopologyRuntimeSnapshot): void {
@@ -399,11 +373,12 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     this._parent = parent;
     this._eventRoot = parent.closest<HTMLElement>('.stage') || parent;
     this._eventRoot.addEventListener('pointerover', this._pointerOver);
+    this._eventRoot.addEventListener('pointermove', this._pointerMove);
     this._eventRoot.addEventListener('pointerout', this._pointerOut);
     this._eventRoot.addEventListener('pointerleave', this._pointerLeave);
     this._eventRoot.addEventListener('pointerdown', this._pointerDown, true);
-    this._eventRoot.addEventListener('pointerup', this._pointerEnd, true);
-    this._eventRoot.addEventListener('pointercancel', this._pointerEnd, true);
+    this._eventRoot.addEventListener('pointerup', this._pointerMove);
+    this._eventRoot.addEventListener('pointercancel', this._pointerLeave, true);
     this._eventRoot.addEventListener('hp-3d-route-frame', this._cameraFrame);
     if (this._eventRoot.hasAttribute('data-hp-3d-routes-moving')) this._cameraFrame();
     if (typeof MutationObserver !== 'undefined') {
@@ -432,15 +407,40 @@ export class HpZigbeeTopologyOverlay extends LitElement {
   }
 
   private _cameraFrame = (): void => {
-    if (!this.nativeAnchor) return;
-    const moving = !!this._eventRoot?.hasAttribute('data-hp-3d-routes-moving');
-    const ended = this._cameraMoving && !moving;
-    this._cameraMoving = moving;
-    if (moving) this.setAttribute('data-hp-routes-suspended', '');
-    else if (ended || this._hovered) this.requestUpdate();
+    if (!this.native) return;
+    this._cameraMoving = !!this._eventRoot?.hasAttribute('data-hp-3d-routes-moving');
+    if (this._cameraMoving) this._clear();
+    else {
+      this._scheduleNativeHit();
+      if (this._hovered) this.requestUpdate();
+    }
+  };
+
+  private _scheduleNativeHit(): void {
+    if (!this.native || !this._nativePointer || this._cameraMoving || this._nativeHitFrame) return;
+    this._nativeHitFrame = requestAnimationFrame(() => {
+      this._nativeHitFrame = 0;
+      const root = this.getRootNode() as ShadowRoot;
+      const coords = this._nativePointer;
+      const id = this.isConnected && coords && !this._cameraMoving && root.host?.hasAttribute('data-pointer-hover')
+        ? this.native?.pick(...coords) : undefined;
+      if (!id) { this._clear(); return; }
+      if (id === this._hovered) { this._scheduleLayout(); return; }
+      this._clear();
+      this._hovered = id;
+      this.requestUpdate();
+    });
+  }
+
+  private _pointerMove = (event: PointerEvent): void => {
+    if (!this.native) return;
+    if (event.pointerType !== 'mouse') { this._pointerLeave(); return; }
+    this._nativePointer = [event.clientX, event.clientY];
+    this._scheduleNativeHit();
   };
 
   private _adoptPointerHover(): void {
+    if (this.native) return;
     const host = (this.getRootNode() as ShadowRoot).host;
     const id = host?.hasAttribute('data-pointer-hover')
       ? this._eventRoot?.querySelector<HTMLElement | SVGElement>('[data-hp-device-hover]')?.dataset.id || '' : '';
@@ -452,11 +452,12 @@ export class HpZigbeeTopologyOverlay extends LitElement {
 
   private _disconnectParent(): void {
     this._eventRoot?.removeEventListener('pointerover', this._pointerOver);
+    this._eventRoot?.removeEventListener('pointermove', this._pointerMove);
     this._eventRoot?.removeEventListener('pointerout', this._pointerOut);
     this._eventRoot?.removeEventListener('pointerleave', this._pointerLeave);
     this._eventRoot?.removeEventListener('pointerdown', this._pointerDown, true);
-    this._eventRoot?.removeEventListener('pointerup', this._pointerEnd, true);
-    this._eventRoot?.removeEventListener('pointercancel', this._pointerEnd, true);
+    this._eventRoot?.removeEventListener('pointerup', this._pointerMove);
+    this._eventRoot?.removeEventListener('pointercancel', this._pointerLeave, true);
     this._eventRoot?.removeEventListener('hp-3d-route-frame', this._cameraFrame);
     this._markerObserver?.disconnect();
     this._markerObserver = undefined;
@@ -464,8 +465,9 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     this._parent = undefined;
     this._eventRoot = undefined;
     this._cameraMoving = false;
-    this._orbitPress = undefined;
-    this.removeAttribute('data-hp-routes-suspended');
+    this._nativePointer = undefined;
+    cancelAnimationFrame(this._nativeHitFrame);
+    this._nativeHitFrame = 0;
   }
 
   private _deviceFromEvent(event: Event): HTMLElement | SVGElement | null {
@@ -481,6 +483,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
   }
 
   private _pointerOver = (event: PointerEvent): void => {
+    if (this.native) { this._pointerMove(event); return; }
     if (!this._mouseAllowed(event)) { this._clear(); return; }
     // The existing hit owner has already selected the nearest physical LED
     // under this native pointer; DOM paint order is not another hit resolver.
@@ -491,6 +494,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
   };
 
   private _pointerOut = (event: PointerEvent): void => {
+    if (this.native) return;
     const from = this._deviceFromEvent(event);
     if (!from || from.dataset.id !== this._hovered) return;
     const related = event.relatedTarget instanceof Element
@@ -500,27 +504,19 @@ export class HpZigbeeTopologyOverlay extends LitElement {
   };
 
   private _pointerDown = (event: PointerEvent): void => {
-    if (event.pointerType !== 'mouse') {
-      this._orbitPress = undefined;
-      this._clear();
-    } else if (this.nativeAnchor && this._hovered && event.button === 0) {
-      this._orbitPress = event.pointerId;
-    }
-  };
-
-  private _pointerEnd = (event: PointerEvent): void => {
-    if (event.pointerId !== this._orbitPress) return;
-    this._orbitPress = undefined;
-    this.requestUpdate();
+    if (event.pointerType !== 'mouse') this._pointerLeave();
   };
 
   private _pointerLeave = (): void => {
-    this._orbitPress = undefined;
+    this._nativePointer = undefined;
+    cancelAnimationFrame(this._nativeHitFrame);
+    this._nativeHitFrame = 0;
     this._clear();
-    this.requestUpdate();
   };
 
   private _clear(): void {
+    this.native?.present([]);
+    this._nativeLinks = this._nativeParents = [];
     this.removeAttribute('data-tooltip-owner');
     this._stopLayout();
     this._setDesiredEndpointIds([]);
@@ -582,9 +578,9 @@ export class HpZigbeeTopologyOverlay extends LitElement {
   private _position(id: string, width: number, height: number): MarkerPosition | null {
     const marker = this._marker(id);
     if (!marker) return null;
-    if (this.nativeAnchor) {
+    if (this.native) {
       const led = marker instanceof SVGPathElement;
-      const point = this.nativeAnchor(id, led);
+      const point = this.native.anchor(id);
       const layer = this.getBoundingClientRect();
       const scaleX = layer.width / width, scaleY = layer.height / height;
       if (!point || !(scaleX > 0 && scaleY > 0)) return null;
@@ -676,13 +672,11 @@ export class HpZigbeeTopologyOverlay extends LitElement {
 
   protected render() {
     const topology = this._renderTopology();
-    // A native pointerout can run before the first drag move starts the
-    // camera. Keep the route ink through that handoff, not its hover owner.
-    const holdInk = this.nativeAnchor && (this._cameraMoving || this._orbitPress !== undefined && !this._hovered);
-    return html`${holdInk ? noChange : topology?.routes ?? nothing}${topology?.details ?? nothing}`;
+    return html`${topology?.routes ?? nothing}${topology?.details ?? nothing}`;
   }
 
   private _renderTopology() {
+    this._nativeLinks = this._nativeParents = [];
     // Capture even an empty/loading render: an unchanged empty overlay must
     // not schedule RAF → requestUpdate forever while no provider data exists.
     const width = this.clientWidth || this._parent?.clientWidth || 1;
@@ -722,7 +716,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
     if (!origin) {
       // The first native render may not have copied yet. Keep the pointer
       // owner so the paint notification can resolve its actual location.
-      if (this.nativeAnchor) this._setDesiredEndpointIds([]);
+      if (this.native) this._setDesiredEndpointIds([]);
       else this._clear();
       return;
     }
@@ -730,7 +724,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
       ...line,
       point: this._position(line.neighborMarkerId, width, height),
     })).filter((line) => !!line.point).map((line) => {
-      const arrow = line.routeDirection ? zigbeeArrowGeometry(
+      const arrow = !this.native ? zigbeeArrowGeometry(
         origin, line.point!, this._markerClearance(origin, line.point!), this._markerClearance(line.point!, origin),
         line.routeDirection,
       ) : null;
@@ -744,7 +738,7 @@ export class HpZigbeeTopologyOverlay extends LitElement {
         x: origin.x + (placeLeft ? -bubbleGap : bubbleGap),
         y: Math.max(14, Math.min(height - 14, origin.y + offset)),
       };
-      return { target, point, arrow: zigbeeArrowGeometry(
+      return { target, point, arrow: this.native ? null : zigbeeArrowGeometry(
         origin, point, this._markerClearance(origin, point), 0, 'toward-neighbor',
       ) };
     });
@@ -778,25 +772,26 @@ export class HpZigbeeTopologyOverlay extends LitElement {
       ...(!originRemote ? bubbles : []).map((bubble, index) => this._route(origin, bubble.point, bubble.target.lqi, 'toward-neighbor',
         bubble.arrow, true, index, copy)),
     ];
-    const mask = (id: string) => this.nativeCores ? svg`<mask id=${id} data-hp-native-core-mask
-      maskUnits="userSpaceOnUse" x="0" y="0" width=${width} height=${height}>
-      <rect x="0" y="0" width=${width} height=${height} fill="white"></rect>
-    </mask>` : nothing;
-    const useMask = (id: string) => this.nativeCores ? `url(#${id})` : nothing;
-    return { routes: lines.length || bubbles.length ? svg`<svg data-hp-route-layer viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"
-        aria-hidden="true" data-hp="zigbee-topology-lines">${mask('hp-zigbee-native-core-mask')}
-        <g mask=${useMask('hp-zigbee-native-core-mask')}>${routes(false)}</g></svg>
+    if (this.native) {
+      this._nativeLinks = lines.map(line => ({
+        origin: this._originMarkerId, target: line.neighborMarkerId,
+        direction: line.routeDirection, color: zigbeeLinkColor(line.lqi),
+      }));
+      this._nativeParents = originRemote ? [] : hover.parentTargets;
+    }
+    return { routes: !this.native && (lines.length || bubbles.length)
+      ? svg`<svg data-hp-route-layer viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"
+        aria-hidden="true" data-hp="zigbee-topology-lines">${routes(false)}</svg>
       <svg class="over-battery" data-hp-route-layer viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"
         aria-hidden="true" data-hp="zigbee-topology-lines-over-battery">
         <clipPath id="hp-zigbee-route-clip"></clipPath>
-        ${mask('hp-zigbee-native-copy-core-mask')}
-        <g mask=${useMask('hp-zigbee-native-copy-core-mask')} clip-path="url(#hp-zigbee-route-clip)">${routes(true)}</g>
+        <g clip-path="url(#hp-zigbee-route-clip)">${routes(true)}</g>
       </svg>` : nothing, details: html`
       ${leds.length ? svg`<svg class="led-participants" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"
         aria-hidden="true">${leds.map(({ id, point }, index) => this._ledParticipant(id, point, index))}</svg>` : nothing}
-      ${leds.map(({ id, point }) => html`<div class="halo" data-hp="zigbee-topology-led-anchor" data-id=${id}
+      ${this.native ? nothing : leds.map(({ id, point }) => html`<div class="halo" data-hp="zigbee-topology-led-anchor" data-id=${id}
         style="left:${point.x}px;top:${point.y}px;width:${point.width}px;height:${point.height}px;transform:translate(-50%,-50%) scale(${1 / point.led!.scaleX},${1 / point.led!.scaleY})"></div>`)}
-      ${lines.filter(line => !line.point!.led).map((line) => html`<div class="halo" data-hp="zigbee-topology-neighbor"
+      ${this.native ? nothing : lines.filter(line => !line.point!.led).map((line) => html`<div class="halo" data-hp="zigbee-topology-neighbor"
         data-id=${line.neighborMarkerId} style="left:${line.point!.x}px;top:${line.point!.y}px;width:${line.point!.width * 1.22}px;height:${line.point!.height * 1.22}px"></div>`)}
       ${bubbles.map((bubble, index) => html`<div class="parent-bubble ${placeLeft ? 'left' : 'right'}"
         data-parent-index=${index} data-hp="zigbee-topology-parent-bubble" data-kind=${bubble.target.kind}

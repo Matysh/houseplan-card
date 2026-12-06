@@ -1,13 +1,13 @@
 /** #792 AC7: real caption pixels cover battery ink; route pixels stay below core.
  * #808 AC2: a local link's route pixels paint over the battery ink of the
- * hovered endpoint and of the neighbour endpoint, in Flat and 3D.
+ * hovered endpoint and of the neighbour endpoint in Flat.
  * #809: the core of the unhovered neighbour endpoint paints over the routes in
  * Flat and WebGL 3D; non-endpoints keep their DOM layers (2, hovered 5).
- * #813 AC5: keyboard focus in 2.5D lifts an ordinary marker to the hover layer
+ * #813 AC5: keyboard focus in 3D lifts an ordinary marker to the hover layer
  * (5) and never pulls a Zigbee endpoint, the #809 neighbour included, off 8;
  * focusing starts no scan, no service and no dialog.
  * #829 AC1: the line and the arrowhead paint over the value badge of the
- * neighbour and of the hovered endpoint, Flat and 2.5D; the core of that
+ * neighbour and of the hovered endpoint in Flat; the core of that
  * endpoint still paints over the route.
  * Controls hide only the rendered test layer for a differential raster probe.
  * Registry, settings, provider fetch and hover enter through public surfaces.
@@ -70,6 +70,19 @@ try {
     .querySelector('hp-zigbee-topology-settings')?.shadowRoot?.textContent || ''));
   await page.evaluate(() => window.__hpTest.close(undefined, { via: 'cancel' }));
 
+  const setRoutesVisible = visible => page.evaluate(async visible => {
+    const card = window.__card, host = card._plan3dHost;
+    const frame = host?.viewport.painted, routes = frame?.scene.getObjectByName('zigbee-routes');
+    if (routes) {
+      routes.visible = visible;
+      host.viewport.present({ ...frame }, true);
+    } else {
+      const layer = card.renderRoot.querySelector('hp-zigbee-topology-overlay').shadowRoot;
+      for (const svg of layer.querySelectorAll('[data-hp^="zigbee-topology-lines"]'))
+        svg.style.visibility = visible ? '' : 'hidden';
+    }
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  }, visible);
   for (const iso of [false, true]) {
     const mode = iso ? 'iso' : 'flat';
     await page.evaluate(iso => window.__hpTest.setVolumetricView(iso), iso);
@@ -121,15 +134,9 @@ try {
       caption.style.removeProperty('visibility');caption.style.removeProperty('translate');
     });
     const routeActive = probe.nativeCore ? await screenshot('route-active-control') : active;
-    await page.evaluate(() => {
-      const overlay = window.__card.shadowRoot.querySelector('hp-zigbee-topology-overlay').shadowRoot;
-      for (const layer of overlay.querySelectorAll('[data-hp^="zigbee-topology-lines"]')) layer.style.visibility = 'hidden';
-    });
+    await setRoutesVisible(false);
     const routesHidden = await screenshot('routes-hidden-control');
-    await page.evaluate(() => {
-      for (const layer of window.__card.shadowRoot.querySelector('hp-zigbee-topology-overlay').shadowRoot
-        .querySelectorAll('[data-hp^="zigbee-topology-lines"]')) layer.style.removeProperty('visibility');
-    });
+    await setRoutesVisible(true);
     const evidence = await page.evaluate(async ({ active, captionHidden, routesHidden, routeActive, probe }) => {
       const decode = async data => {
         const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
@@ -185,16 +192,13 @@ try {
   // #808 AC2: the line of a local link crosses a whole battery frame — the
   // hovered device's own (d_light1 -> d_leak) and a neighbour endpoint's
   // (hovering d_leak, the line ends in d_light1). Both markers are endpoints.
-  for (const iso of [false, true]) {
-    const mode = iso ? 'iso' : 'flat';
-    await page.evaluate(async iso => {
-      await window.__hpTest.setVolumetricView(iso);
-      // Line up the endpoints with the screen-aligned battery in the default 35° 3D preset.
-      // The unchanged flat fixture uses equal floor y coordinates.
-      await window.__hpTest.setLayout(layout => ({ ...layout,
-        d_leak: { ...layout.d_leak, y: iso ? .524 : .72 } }));
+  {
+    const mode = 'flat';
+    await page.evaluate(async () => {
+      await window.__hpTest.setVolumetricView(false);
+      await window.__hpTest.setLayout(layout => ({ ...layout, d_leak: { ...layout.d_leak, y: .72 } }));
       await window.__hpTest.settled();
-    }, iso);
+    });
     for (const [hovered, neighbor, role] of [['d_light1', 'd_leak', 'own'], ['d_leak', 'd_light1', 'neighbour']]) {
       const owner = 'd_light1';
       const start = await batteryGeometry(page, hovered);
@@ -203,31 +207,12 @@ try {
         ?.querySelector('[data-hp="zigbee-topology-line"]'));
       await page.evaluate(() => window.__hpTest.settled());
       const battery = (await batteryGeometry(page, owner)).battery;
-      let batteryProbe = battery;
-      if (iso) {
-        const silhouette = await page.evaluate(id => window.__card._plan3dHost?.screenCoreSilhouettes(new Set([id]))[0], owner);
-        if (!silhouette?.length) throw Error('The local link owner must have a painted 3D core');
-        const xs = silhouette.map(point => point[0]), ys = silhouette.map(point => point[1]);
-        const right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
-        const size = right - Math.min(...xs);
-        // Sample green ink beside the painted core. The hidden DOM icon is just the texture source.
-        batteryProbe = { x: right - size / 2, right: right + size, y: top - size / 2, bottom: bottom + size / 2 };
-      }
+      const batteryProbe = battery;
       // #809 AC1: the unhovered neighbour endpoint (d_light1 while d_leak is
       // hovered) and the hovered core, both measured after the hover settled.
       const ends = role === 'neighbour' ? { core: (await batteryGeometry(page, neighbor)).core,
         hoveredCore: (await batteryGeometry(page, hovered)).core } : null;
-      if (ends && iso) {
-        ends.nativeCore = await page.evaluate(id => {
-          const card = window.__card;
-          if (!card.renderRoot.querySelector('canvas[data-hp-plan-3d-ready]')) return null;
-          return card._plan3dHost?.screenCoreSilhouettes(new Set([id]))[0] ?? null;
-        }, neighbor);
-        out.iso_neighbourCoreHasNativeSilhouette = (ends.nativeCore?.length ?? 0) >= 3;
-      }
-      // The drawn route, not the lifted 2.5D cores: its endpoints in viewport px.
-      // The ordinary device tooltip may sit over the hovered battery; it is
-      // hidden in both frames, so only the route layers differ.
+      // Compare the same battery and endpoint with and without the Flat route layers.
       const route = await page.evaluate(() => {
         const root = window.__card.shadowRoot;
         root.querySelector('[data-hp-live-tip]')?.style.setProperty('visibility', 'hidden');
@@ -288,14 +273,6 @@ try {
         // inscribed ellipse; 3D samples the actual camera-projected contour.
         let core = null;
         if (ends) {
-          const nativePath = new Path2D();
-          ends.nativeCore?.forEach(([x, y], index) => {
-            if (index) nativePath.lineTo(x, y); else nativePath.moveTo(x, y);
-          });
-          nativePath.closePath();
-          const pathContext = new OffscreenCanvas(1, 1).getContext('2d');
-          const inNativeCore = (x, y) => [[-2, 0], [2, 0], [0, -2], [0, 2]].every(([dx, dy]) =>
-            pathContext.isPointInPath(nativePath, x + dx, y + dy));
           const near = (r, x, y, margin) => x >= r.x - margin && x <= r.right + margin
             && y >= r.y - margin && y <= r.bottom + margin;
           const inCore = (r, x, y) => {
@@ -310,7 +287,7 @@ try {
             if (visited.has(key) || near(battery, x, y, 4)) continue;
             visited.add(key);
             const routeShows = changed(at(a, x, y), at(hidden, x, y));
-            if (ends.nativeCore ? inNativeCore(x, y) : inCore(ends.core, x, y)) {
+            if (inCore(ends.core, x, y)) {
               inside++;
               if (routeShows) insideChanged++;
             } else if (!near(ends.core, x, y, 3) && !near(ends.hoveredCore, x, y, 3)) {
@@ -351,15 +328,21 @@ try {
       hovered: !!node?.hasAttribute('data-hp-device-hover') }];
   })));
   const hoverCore = async id => {
-    const { core } = await batteryGeometry(page, id);
-    await page.mouse.move(core.x + core.width / 2, core.y + core.height / 2);
+    const native = await page.evaluate(id => window.__card._plan3dHost?.screenRouteAnchor(id), id);
+    if (native) await page.mouse.move(...native);
+    else {
+      const { core } = await batteryGeometry(page, id);
+      await page.mouse.move(core.x + core.width / 2, core.y + core.height / 2);
+    }
     await page.waitForFunction(id => window.__card.shadowRoot
       .querySelector(`[data-hp="device"][data-id="${id}"][data-hp-device-hover]`), id);
     await page.evaluate(() => window.__hpTest.settled());
   };
   await hoverCore('d_leak');
-  await page.waitForFunction(() => window.__card.shadowRoot.querySelector('hp-zigbee-topology-overlay')?.shadowRoot
-    ?.querySelector('[data-hp="zigbee-topology-line"]'));
+  await page.waitForFunction(() => {
+    const routes = window.__card._plan3dHost?.viewport.painted?.scene.getObjectByName('zigbee-routes');
+    return routes?.visible && routes.children.some(arrow => arrow.visible && arrow.userData.target === 'd_light1');
+  });
   const linked = await layers();
   await hoverCore('d_kettle');
   await page.waitForFunction(() => !window.__card.shadowRoot.querySelector('[data-hp-zigbee-topology-endpoint]'));
@@ -411,8 +394,10 @@ try {
       })) };
   });
   await hoverCore('d_leak');
-  await page.waitForFunction(() => window.__card.shadowRoot.querySelector('hp-zigbee-topology-overlay')?.shadowRoot
-    ?.querySelector('[data-hp="zigbee-topology-line"]'));
+  await page.waitForFunction(() => {
+    const routes = window.__card._plan3dHost?.viewport.painted?.scene.getObjectByName('zigbee-routes');
+    return routes?.visible && routes.children.some(arrow => arrow.visible && arrow.userData.target === 'd_light1');
+  });
   await keyboardFocus('d_light1');
   const focusedEndpoint = await focusLayers();
   await keyboardFocus('d_temp');
@@ -436,7 +421,7 @@ try {
   // that badge: a neighbour endpoint's badge while d_light1 is hovered, the
   // hovered endpoint's own badge while d_leak is. Inside the shared area the
   // arrow pixels and, beyond the arrowhead, the line pixels must paint over
-  // the badge, in Flat and 2.5D (r2, owner 2026-10-08: lines too). The core of
+  // the badge in Flat. WebGL arrows use the physical scene depth. The core of
   // d_leak beside the badge still paints over the route.
   await page.evaluate(async () => {
     await window.__hpTest.setServerConfig(cfg => ({ ...cfg,
@@ -447,9 +432,9 @@ try {
   });
   await page.waitForFunction(() => window.__card.shadowRoot
     .querySelector('[data-hp="device"][data-id="d_leak"] .value-badge.pos-left.available'));
-  for (const iso of [false, true]) {
-    const mode = iso ? 'iso' : 'flat';
-    await page.evaluate(iso => window.__hpTest.setVolumetricView(iso), iso);
+  {
+    const mode = 'flat';
+    await page.evaluate(() => window.__hpTest.setVolumetricView(false));
     for (const [hovered, role, direction] of [['d_light1', 'Neighbour', 'toward-neighbor'],
       ['d_leak', 'Own', 'toward-origin']]) {
       await page.mouse.move(10, 10);

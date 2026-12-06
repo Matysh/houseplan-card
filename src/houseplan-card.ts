@@ -313,7 +313,7 @@ import type { HassRenderSnapshot } from './render-invalidation';
 import {
   deviceFaceStyle, deviceThemeClass, renderDeviceFace, renderDeviceShadowFace,
 } from './device-face';
-import { effectiveDeviceBaseSize } from './device-marker-geometry'; import { renderZigbeeTopologyOverlay } from './zigbee-topology-overlay-bridge';
+import { effectiveDeviceBaseSize } from './device-marker-geometry'; import { renderZigbeeTopologyOverlay, type ZigbeeNativeOverlay } from './zigbee-topology-overlay-bridge';
 import {
   ModeTransitionController, modeStageHeight,
   type HouseplanMode, type ModeTransitionState, type ModeVisualState, type ModeViewBox,
@@ -7340,13 +7340,25 @@ export class HouseplanCard extends LitElement {
     return renderZigbeeTopologyOverlay({ hass: this.hass, settings: this._settings, devices: this._renderDevices,
       registry: this._haRegistry, currentSpace: spaceId, spaces: this._serverCfg?.spaces, viewKey: view,
       zoom: this._zoom, view: this._mode === 'view', kiosk: this._kiosk,
-      nativeCores: this._plan3dPresentation ? this._zigbeeNativeCoreSilhouettes : undefined,
-      nativeAnchor: this._plan3dPresentation ? this._zigbeeNativeAnchor : undefined,
+      native: this._plan3dPresentation ? this._zigbeeNative : undefined,
       ready: this._viewRuntimes.zigbee.state === 'ready', onLayout: () => this._liveRt?.hover() });
   }
-  private readonly _zigbeeNativeCoreSilhouettes = (ids: ReadonlySet<string>) =>
-    this._plan3dHost?.screenCoreSilhouettes(ids) ?? [];
-  private readonly _zigbeeNativeAnchor = (id: string, led: boolean) => this._plan3dHost?.screenRouteAnchor(id, led);
+  private readonly _zigbeeNative: ZigbeeNativeOverlay = {
+    pick: (x, y) => {
+      if (this._cameraGestureActive || this._mode !== 'view') return;
+      const stage = this._stageEl;
+      const target = (this.renderRoot as ShadowRoot).elementFromPoint(x, y);
+      if (!stage || !target || !stage.contains(target)) return;
+      const path: Element[] = [];
+      for (let node: Element | null = target; node && node !== stage; node = node.parentElement) path.push(node);
+      path.push(stage);
+      if (!sceneGestureFromPath(path)
+        || (planGestureOwnerFromPath(path).kind === 'interactive' && !path.some(node => this._nativeDeviceTarget(node)))) return;
+      return this._plan3dHost?.pickPaintedDevice(x, y);
+    },
+    anchor: id => this._plan3dHost?.screenRouteAnchor(id),
+    present: links => this._plan3dHost?.presentZigbeeRoutes(links),
+  };
   private _registerHaSmartHomeEvents(subscribe: (
     current: () => (() => void) | null | undefined, adopt: (release: () => void) => void,
     event: string, receive: (event: any) => void | Promise<void>,

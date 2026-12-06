@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1704,
+  "baseStable": "v2.0.1",
+  "category": "line-fix",
+  "rationale": "The current-frame hover and native meshes correct route presentation in the free-camera 3D development line.",
+  "summary": {
+    "ru": "В 3D связи Zigbee следуют за устройством под указателем при движении камеры. Стрелки рисуются в сцене тонкими цилиндрами с конусами на концах.",
+    "en": "In 3D, Zigbee links follow the device under the pointer as the camera moves. Links are drawn as cylinders and cones in the scene."
+  }
+}

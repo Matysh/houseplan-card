@@ -1,4 +1,4 @@
-import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector3, type Camera, type Scene } from 'three';
+import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector3, type Camera, type Object3D, type Scene } from 'three';
 import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
 import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
 import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
@@ -11,6 +11,8 @@ import { Plan3dCaptionLayer } from './plan-3d-captions';
 import { plan3dLabelPlane } from './plan-3d-label-plane';
 import type { IsoCamera, PlanPoint, ViewRect } from './iso-projection';
 import { plan3dFailurePhase, type Plan3dFailurePhase } from './plan-3d-failure';
+import { Plan3dZigbeeRoutes, type ZigbeeWorldAnchor } from './plan-3d-zigbee';
+import type { ZigbeeNativeLink } from './zigbee-topology-overlay-bridge';
 import { spatialCameraTimeline, SPATIAL_CAMERA_TRANSITION_MS } from './viewport-transition';
 
 export interface Plan3dPresentation {
@@ -26,10 +28,12 @@ export interface Plan3dPresentation {
   navigation?: Plan3dNavigation;
 }
 
-function* snapshotBoxes(scene: Scene): Iterable<Box3> {
+function* snapshotBoxes(scene: Scene, transient?: Object3D): Iterable<Box3> {
   scene.updateMatrixWorld(true);
   const children: Mesh[] = [];
-  scene.traverseVisible(object => { if (object instanceof Mesh) children.push(object); });
+  scene.traverseVisible(object => {
+    if (object instanceof Mesh && (!transient || object.parent?.parent !== transient)) children.push(object);
+  });
   const box = new Box3();
   for (const mesh of children) {
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
@@ -86,12 +90,16 @@ export class Plan3dHost {
   private routesMoving = false;
   private readonly routeView = new Matrix4();
   private readonly routeLens = new Matrix4();
+  private routeSceneDirty = false;
+  private zigbeeRoutes?: Plan3dZigbeeRoutes;
+  private lastExactPick?: { frame: Plan3dFrame; x: number; y: number; id: string | null | undefined };
 
   private readonly viewportMoved = () => { this.wheelRect = undefined; };
   private readonly visibilityChanged = () => {
     if (!this.canvas.ownerDocument.hidden) return;
     this.cancelCameraDraw();
     this.cancelAnimation();
+    this.zigbeeRoutes?.hide();
     this.viewportMoved();
   };
 
@@ -121,6 +129,7 @@ export class Plan3dHost {
   private holdRoutes(): void {
     if (this.routesMoving) return;
     this.routesMoving = true;
+    this.zigbeeRoutes?.hide();
     const stage = this.canvas.closest('.stage');
     stage?.setAttribute('data-hp-3d-routes-moving', '');
     stage?.dispatchEvent(new CustomEvent('hp-3d-route-frame', { detail: 'moving' }));
@@ -129,13 +138,18 @@ export class Plan3dHost {
   private routesPainted(camera: Camera): void {
     if (this.orbiting || this.coasting || this.returning || this.returnPending) return;
     const ended = this.routesMoving;
-    if (!ended && this.routeView.equals(camera.matrixWorldInverse) && this.routeLens.equals(camera.projectionMatrix)) return;
+    if (!ended && !this.routeSceneDirty && this.routeCameraMatches(camera)) return;
+    this.routeSceneDirty = false;
     this.routeView.copy(camera.matrixWorldInverse);
     this.routeLens.copy(camera.projectionMatrix);
     this.routesMoving = false;
     const stage = this.canvas.closest('.stage');
     if (ended) stage?.removeAttribute('data-hp-3d-routes-moving');
     stage?.dispatchEvent(new CustomEvent('hp-3d-route-frame', { detail: ended ? 'settled' : 'paint' }));
+  }
+
+  private routeCameraMatches(camera: Camera): boolean {
+    return this.routeView.equals(camera.matrixWorldInverse) && this.routeLens.equals(camera.projectionMatrix);
   }
 
   stopCameraMotion(interruptTransition = true): void {
@@ -375,6 +389,8 @@ export class Plan3dHost {
       }, (event) => {
         if (event === 'webgl-lost') this.world.invalidatePhysicalShadows();
         if (event === 'webgl-lost' || event === 'canvas-lost') {
+          this.zigbeeRoutes?.hide();
+          this.routeSceneDirty = true;
           this.cancelAnimation();
           this.cancelCameraDraw();
         }
@@ -440,6 +456,8 @@ export class Plan3dHost {
           }
         });
       }
+      this.routeSceneDirty ||= sceneChanged || this.markers !== markers;
+      if (this.routeSceneDirty) this.zigbeeRoutes?.hide();
       this.markers = markers;
       this.markerIds = new Set(markers.map(marker => marker.id));
       this.crop = crop;
@@ -516,9 +534,11 @@ export class Plan3dHost {
         // Geometry bounds are retained through navigation; only eight box
         // corners are transformed per camera frame, never the model vertices.
         this.depthBounds.makeEmpty();
-        for(const bounds of snapshotBoxes(this.world.scene))this.depthBounds.union(bounds);
+        for(const bounds of snapshotBoxes(this.world.scene, this.zigbeeRoutes?.group))this.depthBounds.union(bounds);
       }
       const camera = this.free?.update(box.width/box.height,this.depthBounds) ?? plan3dCamera(preset, bounds, content, cameraHeight, crop);
+      // The next camera cannot carry the previous frame's hover into its first copy.
+      if (!this.routeCameraMatches(camera)) this.zigbeeRoutes?.hide();
       if (presentation.world.floorInk?.detail && !this.viewport.blocked) {
         const pixels = this.viewport.pixelSize();
         this.world.scheduleFloorDetail(camera, pixels, [pixels.width, pixels.height,
@@ -762,7 +782,7 @@ export class Plan3dHost {
   pick(clientX: number, clientY: number): string | undefined {
     const box = this.canvas.getBoundingClientRect();
     const x = (clientX - box.left) / box.width, y = (clientY - box.top) / box.height;
-    const exact = this.viewport.pick(x, y);
+    const exact = this.exactPick(x, y);
     const frame = this.viewport.interactiveFrame(x, y);
     if (typeof exact === 'string' || !frame) return exact ?? undefined;
     // Keep an accessible fallback around tiny bodies, only after the actual
@@ -786,6 +806,24 @@ export class Plan3dHost {
       return candidate.id;
     }
     return undefined;
+  }
+
+  /** Topology only follows a hit on the copied pixels. Keep the larger click
+   * target in pick() for accessibility and ordinary device actions. */
+  pickPaintedDevice(clientX: number, clientY: number): string | undefined {
+    if (!this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
+    const box = this.canvas.getBoundingClientRect();
+    return this.exactPick((clientX - box.left) / box.width, (clientY - box.top) / box.height) ?? undefined;
+  }
+
+  private exactPick(x: number, y: number): string | null | undefined {
+    const frame = this.viewport.interactiveFrame(x, y);
+    if (!frame) return;
+    const last = this.lastExactPick;
+    if (last?.frame === frame && last.x === x && last.y === y) return last.id;
+    const id = this.viewport.pick(x, y);
+    this.lastExactPick = { frame, x, y, id };
+    return id;
   }
 
   pointOnSection(clientX: number, clientY: number): PlanPoint | undefined {
@@ -831,39 +869,60 @@ export class Plan3dHost {
     return this.world.screenCoreSilhouettes(ids, camera, this.canvas.getBoundingClientRect());
   }
 
-  screenRouteAnchor(id: string, led: boolean): PlanPoint | undefined {
-    const camera = this.viewport.interactiveFrame(.5, .5)?.camera;
+  private zigbeeAnchor(id: string): ZigbeeWorldAnchor | undefined {
     const presentation = this.presentation;
-    if (!camera || !presentation || !this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
-    const point = new Vector3();
-    if (led) {
-      const ribbon = presentation.world.ribbons?.find(item => item.owner === id);
-      if (!ribbon) return;
+    if (!presentation) return;
+    const ribbon = presentation.world.ribbons?.find(item => item.owner === id);
+    if (ribbon) {
       const { points, closed } = ribbon.path;
       const segments = points.slice(0, closed ? points.length : -1).map((a, index) => {
         const b = points[(index + 1) % points.length];
         return { a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]) };
       });
       let half = segments.reduce((sum, segment) => sum + segment.length, 0) / 2;
-      const segment = segments.find(({ length }) => {
-        if (length > 0 && half <= length) return true;
+      for (const { a, b, length } of segments) {
+        if (length > 0 && half <= length) {
+          const t = half / length;
+          return { point: new Vector3(a[0] + (b[0] - a[0]) * t, ribbon.height ?? presentation.sectionHeight,
+            a[1] + (b[1] - a[1]) * t), clearance: 0 };
+        }
         half -= length;
-        return false;
-      });
-      if (!segment) return;
-      const { a, b, length } = segment, t = half / length;
-      point.set(a[0] + (b[0] - a[0]) * t, ribbon.height ?? presentation.sectionHeight, a[1] + (b[1] - a[1]) * t);
-    } else {
-      const marker = this.paintedMarkers?.find(item => item.id === id);
-      const face = marker?.faces[0];
-      if (!marker || !face) return;
-      point.set(marker.center[0] + (face.left + face.right) * marker.diameter / 2, marker.height,
-        marker.center[1] + (face.top + face.bottom) * marker.diameter / 2);
+      }
+      return;
     }
-    point.project(camera);
-    if (![point.x, point.y, point.z].every(Number.isFinite) || point.z < -1 || point.z > 1) return;
+    const marker = this.paintedMarkers?.find(item => item.id === id);
+    const face = marker?.faces[0];
+    if (!marker || !face) return;
+    return {
+      point: new Vector3(marker.center[0] + (face.left + face.right) * marker.diameter / 2, marker.height,
+        marker.center[1] + (face.top + face.bottom) * marker.diameter / 2),
+      clearance: Math.max(face.right - face.left, face.bottom - face.top) * marker.diameter / 2,
+    };
+  }
+
+  screenRouteAnchor(id: string): PlanPoint | undefined {
+    const camera = this.viewport.interactiveFrame(.5, .5)?.camera;
+    if (!camera || !this.canvas.hasAttribute('data-hp-plan-3d-ready')) return;
+    const point = this.zigbeeAnchor(id)?.point.project(camera);
+    if (!point || ![point.x, point.y, point.z].every(Number.isFinite) || point.z < -1 || point.z > 1) return;
     const box = this.canvas.getBoundingClientRect();
     return [box.left + (point.x + 1) * box.width / 2, box.top + (1 - point.y) * box.height / 2];
+  }
+
+  presentZigbeeRoutes(links: readonly ZigbeeNativeLink[]): void {
+    if (this.disposed || !this.frame) return;
+    const painted = this.viewport.interactiveFrame(.5, .5);
+    if (!links.length || this.routesMoving || this.routeSceneDirty || !painted || !this.routeCameraMatches(this.frame.camera)) {
+      if (this.zigbeeRoutes?.clear()) this.viewport.present({ ...this.frame });
+      return;
+    }
+    if (!this.zigbeeRoutes) {
+      this.zigbeeRoutes = new Plan3dZigbeeRoutes();
+      this.world.scene.add(this.zigbeeRoutes.group);
+    }
+    const box = this.canvas.getBoundingClientRect();
+    if (this.zigbeeRoutes.present(links, id => this.zigbeeAnchor(id), painted.camera, box,
+      this.presentation?.world.contrastColors?.ink)) this.viewport.present({ ...this.frame });
   }
 
   async snapshot(presentation: Plan3dPresentation, view: ViewRect, size: readonly [number, number],
@@ -914,6 +973,7 @@ export class Plan3dHost {
     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-routes-moving');
     this.canvas.closest('.stage')?.removeAttribute('data-hp-3d-overlay-motion');
     this.viewport.dispose();
+    this.zigbeeRoutes?.dispose();
     this.captions.dispose();
     this.world.dispose();
     this.presentation = undefined;

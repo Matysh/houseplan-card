@@ -10,8 +10,19 @@ export interface ZigbeeOverlayEligibility {
   view: boolean;
   kiosk: boolean;
 }
-export type ZigbeeCoreSilhouettes = (ids: ReadonlySet<string>) => readonly (readonly (readonly [number, number])[])[];
-export type ZigbeeNativeAnchor = (id: string, led: boolean) => readonly [number, number] | undefined;
+export interface ZigbeeNativeLink {
+  origin: string;
+  target: string | readonly [clientX: number, clientY: number];
+  direction: 'toward-neighbor' | 'toward-origin';
+  color: string;
+}
+
+export interface ZigbeeNativeOverlay {
+  pick(clientX: number, clientY: number): string | undefined;
+  anchor(id: string): readonly [number, number] | undefined;
+  present(links: readonly ZigbeeNativeLink[]): void;
+}
+
 export function zigbeeTopologyOverlayRequested(input: ZigbeeOverlayEligibility): boolean {
   return input.view && !input.kiosk && input.hass?.user?.is_admin === true
     && zigbeeTopologySettingsOf(input.settings).enabled;
@@ -25,8 +36,7 @@ export function renderZigbeeTopologyOverlay(input: ZigbeeOverlayEligibility & {
   viewKey: unknown;
   zoom: number;
   onLayout?: () => void;
-  nativeCores?: ZigbeeCoreSilhouettes;
-  nativeAnchor?: ZigbeeNativeAnchor;
+  native?: ZigbeeNativeOverlay;
   ready: boolean;
 }): TemplateResult | typeof nothing {
   if (!input.ready || !zigbeeTopologyOverlayRequested(input)) return nothing;
@@ -34,5 +44,5 @@ export function renderZigbeeTopologyOverlay(input: ZigbeeOverlayEligibility & {
     .registry=${input.registry} .currentSpace=${input.currentSpace} .spaces=${input.spaces}
     .z2mTopics=${zigbeeTopologySettingsOf(input.settings).z2mBaseTopics}
     .viewKey=${input.viewKey} .zoom=${input.zoom} .onLayout=${input.onLayout}
-    .nativeCores=${input.nativeCores} .nativeAnchor=${input.nativeAnchor}></hp-zigbee-topology-overlay>`;
+    .native=${input.native}></hp-zigbee-topology-overlay>`;
 }

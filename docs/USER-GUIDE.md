@@ -2132,9 +2132,11 @@ cycle: 30
 
 &emsp;&emsp;Confirmed incoming devices on other spaces are counted.
 
-&emsp;&emsp;Links also work when a device is represented by an LED strip. Highlighting follows its visible shape; a small halo marks half its path length and the arrow approaches that halo. There is no need to restore the icon or calibrate another point. Hovering the other end keeps the same anchor. This is a plan reference, not a claim about the LED controller's physical location.
+&emsp;&emsp;Links also work when a device is represented by an LED strip. Highlighting follows its visible shape. The arrow approaches the halfway point along the strip, which has a small halo in 2D. There is no need to restore the icon or calibrate another point. Hovering the other end keeps the same anchor. This is a plan reference, not a claim about the LED controller's physical location.
 
-&emsp;&emsp;The active diagnostic layer is deliberately drawn above room names and devices that are not part of the shown link, so a busy plan cannot hide the route. The complete source and locally connected device markers remain above the lines. All lines and arrows are solid and share a separate LQI scale: red at 0, yellow at 128, green at 255. Unknown quality is grey with a black outline that scales with the plan.
+&emsp;&emsp;In 3D, the current camera view determines which visible device is under the pointer, even if the pointer stays still. Links are thin cylinders with cone tips and follow the depth of the scene.
+
+&emsp;&emsp;In 2D, the active diagnostic layer is deliberately drawn above room names and devices that are not part of the shown link, so a busy plan cannot hide the route. The complete source and locally connected device markers remain above the lines. In both views, lines and arrows are solid and use a separate LQI scale: red at 0, yellow at 128, green at 255. Unknown quality is grey; in 2D it has a black outline that scales with the plan.
 
 &emsp;&emsp;Device LQI badges and room colours are unchanged. Clicks pass through this layer, so you can still use devices and rooms normally.
 
@@ -2144,7 +2146,7 @@ cycle: 30
 
 &emsp;&emsp;With a visible incoming link, **Incomplete data** remains when the snapshot is partial and this device's outgoing route is unknown. A coordinator never shows it, nor does a device with a known outgoing route, including remote or unplaced parents. The overall partial snapshot status in settings is unchanged. Staleness is marked separately: a snapshot older than one hour is stale, and a failed refresh marks the last snapshot stale at once.
 
-&emsp;&emsp;Lines and arrows pass over battery indicators and the value badges of the devices at the ends of a link but stay under device faces and captions. A recent read of ZHA's cache does not prove a recent radio scan. These records come from the integration. They do not trace live packets or confirm the whole route. The layer does not appear on touch/pen, in kiosk, in editors or in the static card, and hovering never starts a scan.
+&emsp;&emsp;In 2D, lines and arrows pass over battery indicators and the value badges of the devices at the ends of a link but stay under device faces and captions. A recent read of ZHA's cache does not prove a recent radio scan. These records come from the integration. They do not trace live packets or confirm the whole route. The layer does not appear on touch/pen, in kiosk, in editors or in the static card, and hovering never starts a scan.
 
 ### LED strip (#780)
 
