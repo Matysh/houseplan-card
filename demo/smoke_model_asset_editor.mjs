@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { launch, reportPageErrors } from './serve.mjs';
 import { modelGlbFixture } from './helpers/model-glb-fixture.mjs';
+import { expect } from 'playwright/test';
 
 const { bytes, row } = modelGlbFixture({ repetitions: 2 });
 const { page, browser } = await launch({ width: 1500, height: 1000 });
@@ -10,6 +11,13 @@ const catalog = card.locator('[data-model-dialog="catalog"]');
 const settings = card.locator('[data-model-dialog="properties"]');
 const painted = id => card.locator('[data-kind="model3d"][data-id="' + id + '"] [data-model-view="top"]');
 const field = (dialog, name) => dialog.locator('[data-model-field="' + name + '"]');
+const uploadFile = (dialog, name = row.name, buffer = bytes) =>
+  dialog.locator('input[type=file]').setInputFiles({ name, mimeType: row.mime, buffer });
+const failedUpload = async (dialog, response, text) => {
+  await page.evaluate(failure => { window.__modelTransport.nextUpload = failure; }, response);
+  await uploadFile(dialog);
+  await expect(dialog.getByRole('alert')).toHaveText(text);
+};
 const saved = () => page.evaluate(() => ({
   placements: structuredClone(window.__card._decorList.filter(shape => shape.kind === 'model3d')),
   cmPerNorm: window.__card._cellCm * 1000 / window.__card._gridPitch,
@@ -64,13 +72,17 @@ try {
   await page.evaluate(async ({ row, bytes }) => {
     const c = window.__card;
     await window.__hpTest.setServerConfig(config => {
-      config.spaces = [{ id: 'model-floor', title: 'Model floor', cell_cm: 5, view_box: [0,0,1,1],
+      const floor = { id: 'model-floor', title: 'Model floor', cell_cm: 5, view_box: [0,0,1,1],
         rooms: [{ id: 'r', name: 'Room', poly: [[.04,.04],[.96,.04],[.96,.96],[.04,.96]] }],
-        decor: [], settings: { show_names: false, hide_decor: false } }];
+        decor: [], settings: { show_names: false, hide_decor: false } };
+      config.spaces = [floor, { ...floor, id: 'repair-floor', title: 'Repair floor', decor: [
+        { id: 'missing-model', kind: 'model3d', name: 'Missing.glb', asset_id: 'e'.repeat(64),
+          x: .35, y: .4, w: .18, h: .15, height_cm: 80, elevation_cm: 10 },
+      ] }];
       config.markers = [];
       return config;
     });
-    const base = c.hass, transport = { assets: [], upload: [], writes: [], signs: 0, downloads: 0 };
+    const base = c.hass, transport = { assets: [], upload: [], writes: [], signs: 0, downloads: 0, uploadRequests: 0 };
     window.__modelTransport = transport;
     const signed = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'model/gltf-binary' }));
     const fetch = window.fetch;
@@ -97,6 +109,15 @@ try {
       }
     }, fetchWithAuth: async (path, request) => {
       if (path !== '/api/houseplan/assets/upload') return base.fetchWithAuth(path, request);
+      transport.uploadRequests++;
+      const failure = transport.nextUpload;
+      if (failure) {
+        delete transport.nextUpload;
+        if (failure.defer) await new Promise(resolve => { transport.releaseUpload = resolve; });
+        if (failure.network) throw new TypeError('Raw network failure');
+        return failure.raw ? new Response(failure.raw, { status: failure.status })
+          : Response.json(failure.body, { status: failure.status });
+      }
       const file = request.body.get('file');
       const data = [...new Uint8Array(await file.arrayBuffer())];
       transport.upload.push({ method: request.method, name: file.name, same: data.join(',') === bytes.join(',') });
@@ -109,8 +130,45 @@ try {
   }, { row, bytes: [...bytes] });
   await modelTool.click();
   await catalog.waitFor();
-  await catalog.locator('input[type=file]').setInputFiles({ name: row.name, mimeType: row.mime, buffer: bytes });
+  await uploadFile(catalog, 'chair.gltf');
+  await expect(catalog.getByRole('alert')).toHaveText('Choose a .glb file. Export the model as GLB 2.0.');
+  await uploadFile(catalog, 'empty.glb', Buffer.alloc(0));
+  await expect(catalog.getByRole('alert')).toHaveText('The file is empty. Export the model again and select the new file.');
+  await uploadFile(catalog, 'large.glb', Buffer.alloc(10 * 1024 ** 2 + 1));
+  await expect(catalog.getByRole('alert')).toHaveText(/too large \(maximum 10 MiB\).*export it again/);
+  assert.equal(await page.evaluate(() => window.__modelTransport.uploadRequests), 0);
+
+  await failedUpload(catalog,
+    { status: 400, body: { error: 'invalid_model', message: 'Raw validation detail must not be shown' } },
+    /could not be read.*export it again as GLB 2\.0/);
+  await failedUpload(catalog, { status: 400, body: { error: 'external_model_resource' } },
+    /refers to separate data or textures.*all textures embedded/);
+  await failedUpload(catalog, { status: 400, body: { error: 'unsupported_model', reason: 'mesh_compression' } },
+    /compression is unsupported.*Disable Draco and Meshopt/);
+  await failedUpload(catalog, { status: 400, body: { error: 'model_limit', reason: 'triangles', limit: 90001 } },
+    /too many triangles \(maximum 90,001\).*Simplify the mesh/);
+  await failedUpload(catalog, { status: 400, body: { error: 'model_limit', reason: 'texture_edge', limit: 2048 } },
+    /texture is too long \(maximum 2,048 px\).*Resize it/);
+  await failedUpload(catalog, { status: 507, body: { error: 'capacity_exceeded', reason: 'storage_files', limit: 200 } },
+    /file limit \(maximum 200\).*Remove unused files/);
+  await failedUpload(catalog, { status: 403, raw: 'Forbidden' }, /permission to edit the plan/);
+  await failedUpload(catalog, { status: 413, raw: 'Proxy error' }, /check the upload limit on your proxy/);
+  await failedUpload(catalog, { status: 503, raw: 'Service unavailable' }, /cannot accept uploads right now.*try again/);
+  await failedUpload(catalog, { network: true }, /upload was interrupted.*Check your connection/);
+  await page.evaluate(() => {
+    window.__modelTransport.nextUpload = { status: 400, body: { error: 'invalid_model' }, defer: true };
+  });
+  await uploadFile(catalog);
+  await page.waitForFunction(() => window.__modelTransport.releaseUpload);
+  await catalog.locator('[slot=footer]').getByRole('button', { name: 'Close', exact: true }).click();
+  await catalog.waitFor({ state: 'hidden' });
+  await modelTool.click();
+  await catalog.waitFor();
+  await page.evaluate(() => window.__modelTransport.releaseUpload());
+  await expect(catalog.getByRole('alert')).toHaveCount(0);
+  await uploadFile(catalog);
   await catalog.getByText(row.name, { exact: true }).waitFor();
+  await expect(catalog.getByRole('alert')).toHaveCount(0);
   await page.waitForFunction(() => window.__modelTransport.signs > 0);
   await field(catalog, 'length').fill('118.5');
   await field(catalog, 'width').fill('62.5');
@@ -224,6 +282,31 @@ try {
   assert.deepEqual(await page.evaluate(() => window.__modelTransport.upload), [
     { method: 'POST', name: row.name, same: true },
   ]);
+  await page.evaluate(async () => {
+    await window.__hpTest.switchSpace('repair-floor');
+    await window.__hpTest.setMode('decor');
+  });
+  const missing = card.locator('[data-id="missing-model"][data-model-state="missing"]');
+  await missing.waitFor();
+  await missing.dblclick();
+  await settings.waitFor();
+  await page.evaluate(async () => {
+    const c = window.__card, hass = c.hass;
+    c.hass = { ...hass, language: 'ru', locale: { ...hass.locale, language: 'ru' } };
+    await c.updateComplete;
+  });
+  await failedUpload(settings, { status: 400, body: { error: 'model_limit', reason: 'texture_pixels', limit: 8000000 } },
+    /суммарно слишком много пикселей \(не более 8\s000\s000\).*Уменьшите их разрешение/);
+  const beforeReplace = (await saved()).placements[0];
+  assert.equal(beforeReplace.asset_id, 'e'.repeat(64), 'rejected replacement leaves the model draft intact');
+  await uploadFile(settings);
+  await expect(settings.getByRole('alert')).toHaveCount(0);
+  await expect(save).toBeEnabled();
+  await save.click();
+  await settings.waitFor({ state: 'hidden' });
+  await settle();
+  assert.deepEqual((await saved()).placements[0], { ...beforeReplace, asset_id: row.asset_id, name: row.name });
+  await page.evaluate(() => window.__hpTest.switchSpace('model-floor'));
   // Mount a fresh product card, reading only the config this editor sent to
   // the writer and the original signed bytes. No JS scene survives the mount.
   await page.evaluate(async ({ config }) => {
@@ -300,6 +383,7 @@ try {
     'warm return reuses decoded models across the actual floor change');
   console.log(JSON.stringify({ modelPerformance, warmReturnMs: Date.now() - warmStarted }));
   assert.equal(await reportPageErrors(), false);
+  console.log('#1695 GLB upload failures explain the cause, then the corrected file can be added or used as a replacement');
   console.log('#1627 GLB upload, signed 2D preview, reuse, saved transforms and fresh native 3D mount passed');
 } finally {
   await browser.close();

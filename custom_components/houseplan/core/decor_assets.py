@@ -68,9 +68,12 @@ _SVG_UNIT_INTERVAL_ATTRS = frozenset({
 class DecorAssetError(ValueError):
     """Stable validation failure suitable for an API error response."""
 
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(self, code: str, message: str, *, reason: str | None = None,
+                 maximum: int | None = None) -> None:
         super().__init__(message)
         self.code = code
+        self.reason = reason
+        self.maximum = maximum
 
 
 @dataclass(frozen=True)
@@ -379,13 +382,15 @@ def validate_asset(
     if ext == ".glb":
         claimed = str(declared_mime or "").partition(";")[0].strip().lower()
         if claimed and claimed not in {MODEL_MIME, "application/octet-stream"}:
-            raise DecorAssetError("invalid_format", "The GLB filename and MIME type disagree")
+            raise DecorAssetError("invalid_format", "The GLB filename and MIME type disagree",
+                                  reason="file_format")
         if max_bytes is not None and len(data) > max_bytes:
-            raise DecorAssetError("too_large", "The GLB exceeds its storage limit")
+            raise DecorAssetError("too_large", "The GLB exceeds its storage limit",
+                                  reason="file_bytes", maximum=max_bytes)
         try:
             model = validate_model(data)
         except ModelAssetError as err:
-            raise DecorAssetError(err.code, str(err)) from err
+            raise DecorAssetError(err.code, str(err), reason=err.reason, maximum=err.maximum) from err
         return ValidatedAsset(data, MODEL_MIME, ".glb", 0, 0, model)
     _check_size(data, MAX_DECOR_ASSET_BYTES if max_bytes is None else max_bytes)
     if ext not in ASSET_EXTENSIONS:

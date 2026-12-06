@@ -77,7 +77,8 @@ def stage_asset(root: Path, validated: ValidatedAsset, filename: str) -> FileSta
     if existing is not None:
         blob = root / f"{aid}{existing['ext']}"
         if hashlib.sha256(blob.read_bytes()).hexdigest() != aid:
-            raise DecorAssetError("invalid_image", "The stored image failed its integrity check")
+            raise DecorAssetError("invalid_image", "The stored image failed its integrity check",
+                                  reason="stored_integrity")
         return FileStage(blob, None, {"asset": existing, "reused": True})
     blob, meta = root / f"{aid}{validated.ext}", asset_meta_path(root, aid)
     row = {
@@ -92,14 +93,19 @@ def stage_asset(root: Path, validated: ValidatedAsset, filename: str) -> FileSta
     exists = blob.exists()
     if exists:
         if not blob.is_file() or hashlib.sha256(blob.read_bytes()).hexdigest() != aid:
-            raise DecorAssetError("invalid_image", "The stored image failed its integrity check")
+            raise DecorAssetError("invalid_image", "The stored image failed its integrity check",
+                                  reason="stored_integrity")
     else:
         count, used = physical_asset_usage(root)
-        if count >= MAX_DECOR_ASSETS_COUNT or used + len(validated.data) > MAX_DECOR_ASSETS_BYTES:
-            raise DecorAssetError("capacity_exceeded", "The decor asset store is full")
+        if count >= MAX_DECOR_ASSETS_COUNT:
+            raise DecorAssetError("capacity_exceeded", "The decor asset store is full",
+                                  reason="storage_files", maximum=MAX_DECOR_ASSETS_COUNT)
+        if used + len(validated.data) > MAX_DECOR_ASSETS_BYTES:
+            raise DecorAssetError("capacity_exceeded", "The decor asset store is full",
+                                  reason="storage_bytes", maximum=MAX_DECOR_ASSETS_BYTES)
         try:
             if shutil.disk_usage(root).free - len(validated.data) < MIN_FREE_BYTES:
-                raise DecorAssetError("capacity_exceeded", "Not enough free disk space")
+                raise DecorAssetError("capacity_exceeded", "Not enough free disk space", reason="low_disk_space")
         except OSError:
             pass
     stage = FileStage(blob, None, {"asset": row, "reused": False}, meta)

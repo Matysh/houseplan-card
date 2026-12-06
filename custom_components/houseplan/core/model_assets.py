@@ -18,11 +18,13 @@ from .input_policy import (
 
 MODEL_MIME = "model/gltf-binary"
 MAX_MODEL_BYTES = 10 * 1024**2
+MAX_MODEL_GEOMETRY_BYTES = 40 * 1024**2
 MAX_MODEL_TRIANGLES = 100_000
 MAX_MODEL_PRIMITIVES = 512
 MAX_MODEL_PACKETS = 128
 MAX_MODEL_TEXELS = 8_000_000
 MAX_MODEL_TEXTURE_EDGE = 2048
+MAX_MODEL_NODE_DEPTH = 128
 _ALLOWED_EXTENSIONS = {"KHR_materials_unlit", "KHR_texture_transform", "KHR_materials_pbrSpecularGlossiness"}
 _FORBIDDEN_EXTENSIONS = {
     "KHR_draco_mesh_compression", "KHR_meshopt_compression", "EXT_meshopt_compression",
@@ -37,9 +39,12 @@ _MERGEABLE_ATTRIBUTES = frozenset(
 
 
 class ModelAssetError(ValueError):
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(self, code: str, message: str, *, reason: str | None = None,
+                 maximum: int | None = None) -> None:
         super().__init__(message)
         self.code = code
+        self.reason = reason
+        self.maximum = maximum
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,12 +60,22 @@ class ModelMetrics:
                 "packets": self.packets, "texels": self.texels}
 
 
-def invalid(reason: str) -> ModelAssetError:
-    return ModelAssetError("invalid_model", reason)
+def invalid(message: str, *, reason: str | None = None) -> ModelAssetError:
+    return ModelAssetError("invalid_model", message, reason=reason)
 
 
-def limit(reason: str) -> ModelAssetError:
-    return ModelAssetError("model_limit", reason)
+def limit(reason: str, maximum: int, message: str) -> ModelAssetError:
+    return ModelAssetError("model_limit", message, reason=reason, maximum=maximum)
+
+
+def _unsupported_extension(extension: str) -> ModelAssetError:
+    if extension in {"KHR_texture_basisu", "EXT_texture_webp"}:
+        reason = "texture_format"
+    elif extension in _FORBIDDEN_EXTENSIONS:
+        reason = "mesh_compression"
+    else:
+        reason = "extension"
+    return ModelAssetError("unsupported_model", f"Unsupported GLB extension: {extension[:120]}", reason=reason)
 
 
 def _object(value):
@@ -106,10 +121,13 @@ def _floats(value, count, name):
 
 
 def _decode(raw):
-    if not raw or len(raw) < 32:
+    if not raw:
+        raise invalid("The GLB file is empty", reason="empty_file")
+    if len(raw) < 32:
         raise invalid("Use a complete GLB 2.0 file with embedded data")
     if len(raw) > MAX_MODEL_BYTES:
-        raise ModelAssetError("too_large", "The GLB file exceeds 10 MiB")
+        raise ModelAssetError("too_large", "The GLB file exceeds 10 MiB",
+                              reason="file_bytes", maximum=MAX_MODEL_BYTES)
     magic, version, declared, json_bytes, json_type = struct.unpack_from("<4sIIII", raw)
     bin_offset = 20 + json_bytes
     if (magic != b"glTF" or version != 2 or declared != len(raw) or not json_bytes
@@ -136,9 +154,9 @@ def _check_features(doc):
             if not isinstance(extension, str):
                 raise invalid("Invalid glTF extension name")
             if extension in _FORBIDDEN_EXTENSIONS or (name == "extensionsRequired" and extension not in _ALLOWED_EXTENSIONS):
-                raise ModelAssetError("unsupported_model", f"Unsupported GLB extension: {extension[:120]}")
+                raise _unsupported_extension(extension)
     if any(_array(doc, name) for name in ("animations", "skins")):
-        raise ModelAssetError("unsupported_model", "Only static GLB geometry is supported")
+        raise ModelAssetError("unsupported_model", "Only static GLB geometry is supported", reason="static")
     # Detect compression declarations even if the exporter omitted extensionsUsed.
     entries = [doc]
     while entries:
@@ -148,7 +166,7 @@ def _check_features(doc):
                 if key == "extensions":
                     unsupported = _FORBIDDEN_EXTENSIONS.intersection(_object(value))
                     if unsupported:
-                        raise ModelAssetError("unsupported_model", "Unsupported GLB extension: " + min(unsupported))
+                        raise _unsupported_extension(min(unsupported))
                 if isinstance(value, (dict, list)):
                     entries.append(value)
         elif isinstance(item, list):
@@ -180,8 +198,8 @@ class Geometry:
         for accessor in self.accessors:
             fmt, count, _, _ = self._layout(accessor)
             decoded += count * struct.calcsize("<" + fmt)
-            if decoded > 40 * 1024**2:
-                raise limit("The GLB exceeds its total decoded geometry budget")
+            if decoded > MAX_MODEL_GEOMETRY_BYTES:
+                raise limit("geometry_bytes", MAX_MODEL_GEOMETRY_BYTES, "The GLB exceeds its total decoded geometry budget")
         self.cache: dict[int, list[tuple[Any, ...]]] = {}
 
     def _span(self, view_id, offset, step, count, item_size, width):
@@ -203,7 +221,7 @@ class Geometry:
         fmt, width = _COMPONENTS[component]
         item_size = arity * width
         if count * item_size > MAX_MODEL_BYTES:
-            raise limit("A GLB accessor exceeds its decoded byte budget")
+            raise limit("attribute_bytes", MAX_MODEL_BYTES, "A GLB accessor exceeds its decoded byte budget")
         span = (self._span(accessor["bufferView"], accessor.get("byteOffset", 0), True,
                            count, item_size, width) if "bufferView" in accessor else None)
         sparse = accessor.get("sparse")
@@ -257,7 +275,8 @@ class Geometry:
             raise ModelAssetError("external_model_resource", "Embed PNG or JPEG images in GLB buffer views without URIs")
         mime = image.get("mimeType")
         if mime not in ("image/png", "image/jpeg"):
-            raise ModelAssetError("unsupported_model", "GLB textures must be embedded PNG or JPEG images")
+            raise ModelAssetError("unsupported_model", "GLB textures must be embedded PNG or JPEG images",
+                                  reason="texture_format")
         view = _at(self.views, image.get("bufferView"), "texture view")
         start = view.get("byteOffset", 0)
         return mime, self.buffer[start:start + view["byteLength"]]
@@ -297,17 +316,20 @@ def _texture_texels(doc, geometry):
             with Image.open(BytesIO(view), formats=["PNG" if mime == "image/png" else "JPEG"]) as image:
                 width, height = image.size
                 if max(width, height) > MAX_MODEL_TEXTURE_EDGE:
-                    raise limit("A GLB texture is larger than 2048 pixels on one side")
+                    raise limit("texture_edge", MAX_MODEL_TEXTURE_EDGE, "A GLB texture is larger than 2048 pixels on one side")
                 texels += width * height
                 if texels > MAX_MODEL_TEXELS:
-                    raise limit("The GLB exceeds its 8 million texel budget")
+                    raise limit("texture_pixels", MAX_MODEL_TEXELS, "The GLB exceeds its 8 million texel budget")
                 if getattr(image, "is_animated", False):
-                    raise ModelAssetError("unsupported_model", "Animated GLB textures are unsupported")
+                    raise ModelAssetError("unsupported_model", "Animated GLB textures are unsupported",
+                                          reason="texture_animation")
                 image.load()
         except (ModelAssetError, InputLimit):
             raise
-        except (Image.DecompressionBombError, OSError, ValueError) as err:
-            raise invalid("An embedded GLB texture cannot be decoded") from err
+        except Image.DecompressionBombError as err:
+            raise limit("texture_edge", MAX_MODEL_TEXTURE_EDGE, "A GLB texture exceeds the size limit") from err
+        except (OSError, ValueError) as err:
+            raise invalid("An embedded GLB texture cannot be decoded", reason="invalid_texture") from err
     return texels
 
 
@@ -352,10 +374,10 @@ class Primitive:
 def _primitive(primitive, geometry, materials):
     data = _object(primitive)
     if _array(data, "targets"):
-        raise ModelAssetError("unsupported_model", "GLB morph targets are unsupported")
+        raise ModelAssetError("unsupported_model", "GLB morph targets are unsupported", reason="static")
     mode = _integer(data.get("mode", 4), "primitive mode")
     if mode not in (4, 5, 6):
-        raise ModelAssetError("unsupported_model", "Use triangles for GLB surface geometry")
+        raise ModelAssetError("unsupported_model", "Use triangles for GLB surface geometry", reason="primitive_mode")
     material_id = data.get("material")
     material = _object(_at(materials, data["material"], "material")) if "material" in data else {}
     alpha = material.get("alphaMode", "OPAQUE")
@@ -387,7 +409,7 @@ def _primitive(primitive, geometry, materials):
     if triangles < 1 or (mode == 4 and vertex_count % 3):
         raise invalid("A GLB primitive does not contain complete triangles")
     if triangles > MAX_MODEL_TRIANGLES:
-        raise limit("The GLB exceeds 100000 triangles")
+        raise limit("triangles", MAX_MODEL_TRIANGLES, "The GLB exceeds 100000 triangles")
     # Only triangle lists with identical native float attributes and material can
     # be batched inside the same node. BLEND needs each surface for depth ordering.
     batch = (material_id, indexed, tuple(sorted(signature))) if (
@@ -405,7 +427,7 @@ def _scene_bounds(doc, geometry):
         primitives = _array(_object(mesh), "primitives")
         primitive_count += len(primitives)
         if primitive_count > MAX_MODEL_PRIMITIVES:
-            raise limit("The GLB exceeds 512 source primitives")
+            raise limit("primitives", MAX_MODEL_PRIMITIVES, "The GLB exceeds 512 source primitives")
         meshes.append([_primitive(primitive, geometry, materials) for primitive in primitives])
     nodes = [_object(node) for node in _array(doc, "nodes")]
     scenes = [_object(scene) for scene in _array(doc, "scenes")]
@@ -416,12 +438,14 @@ def _scene_bounds(doc, geometry):
     packets = triangles = 0
     while pending:
         node_id, parent, depth = pending.pop()
-        if node_id in seen or depth > 128:
-            raise invalid("The GLB scene does not contain a bounded node tree")
+        if node_id in seen:
+            raise invalid("The GLB scene repeats a node in its tree")
+        if depth > MAX_MODEL_NODE_DEPTH:
+            raise limit("node_depth", MAX_MODEL_NODE_DEPTH, "The GLB contains too many levels of nested nodes")
         seen.add(node_id)
         node = _at(nodes, node_id, "node")
         if "skin" in node or "weights" in node:
-            raise ModelAssetError("unsupported_model", "Only static GLB geometry is supported")
+            raise ModelAssetError("unsupported_model", "Only static GLB geometry is supported", reason="static")
         world = _multiply(parent, _matrix(node))
         pending.extend((_integer(child, "node index"), world, depth + 1) for child in _array(node, "children"))
         primitives = _at(meshes, node["mesh"], "mesh") if "mesh" in node else []
@@ -432,8 +456,10 @@ def _scene_bounds(doc, geometry):
             if primitive.batch is not None:
                 batches.add(primitive.batch)
             triangles += primitive.triangles
-            if packets > MAX_MODEL_PACKETS or triangles > MAX_MODEL_TRIANGLES:
-                raise limit("The GLB exceeds 128 draw packets or 100000 instanced triangles")
+            if triangles > MAX_MODEL_TRIANGLES:
+                raise limit("triangles", MAX_MODEL_TRIANGLES, "The GLB exceeds 100000 instanced triangles")
+            if packets > MAX_MODEL_PACKETS:
+                raise limit("draw_packets", MAX_MODEL_PACKETS, "The GLB exceeds 128 draw packets")
             vertices = geometry.values(primitive.positions)
             indices = None if primitive.indices is None else {row[0] for row in geometry.values(primitive.indices)}
             if indices and max(indices) >= len(vertices):
@@ -447,7 +473,7 @@ def _scene_bounds(doc, geometry):
                     bounds_min[axis] = min(bounds_min[axis], point[axis])
                     bounds_max[axis] = max(bounds_max[axis], point[axis])
     if not packets or any(not 0 < high - low < math.inf for low, high in zip(bounds_min, bounds_max, strict=True)):
-        raise invalid("The selected GLB scene has no positive three-dimensional bounds")
+        raise invalid("The selected GLB scene has no positive three-dimensional bounds", reason="empty_geometry")
     return tuple(bounds_min), tuple(bounds_max), triangles, packets
 
 

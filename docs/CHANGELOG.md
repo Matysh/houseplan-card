@@ -5,6 +5,8 @@
 ## v2.1.0-beta.5 — 2026-12-06
 
 - Fit the whole plan with a double-click or double-tap on empty editor canvas; repeat the fit gesture to restore the previous 3D view (#1687, #1688).
+- Explain why a custom GLB upload was refused and what to change before trying again (#1695).
+
 - Move the 3D camera smoothly when fitting the whole plan (#1692).
 - Restore imported GLB models after returning to a tab or reconnecting to Home Assistant when loading was temporarily interrupted (#1691).
 - Align the nightly smooth zoom check with the one camera paint per frame introduced for 3D navigation (#1690).

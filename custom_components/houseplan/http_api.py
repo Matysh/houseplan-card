@@ -279,11 +279,13 @@ class HouseplanDecorAssetUploadView(HomeAssistantView):
                     return web.json_response({"error": "invalid_format"}, status=400)
                 filename = part.filename or "image"
                 declared_mime = part.headers.get("Content-Type")
-                cap = MAX_MODEL_BYTES if Path(filename).suffix.lower() == ".glb" else MAX_DECOR_ASSET_BYTES
+                is_model = Path(filename).suffix.lower() == ".glb"
+                cap = MAX_MODEL_BYTES if is_model else MAX_DECOR_ASSET_BYTES
                 while chunk := await part.read_chunk(_CHUNK):
                     size += len(chunk)
                     if size > cap:
-                        return web.json_response({"error": "too_large"}, status=413)
+                        detail = {"reason": "file_bytes", "limit": cap} if is_model else {}
+                        return web.json_response({"error": "too_large", **detail}, status=413)
                     blocks.append(chunk)
         except _MultipartLimit:
             return web.json_response({"error": "too_large"}, status=413)
@@ -307,7 +309,12 @@ class HouseplanDecorAssetUploadView(HomeAssistantView):
                 else 413 if err.code == "too_large"
                 else 400
             )
-            return web.json_response({"error": err.code, "message": str(err)}, status=status)
+            body: dict[str, str | int] = {"error": err.code, "message": str(err)}
+            if Path(filename).suffix.lower() == ".glb" and err.reason is not None:
+                body["reason"] = err.reason
+                if err.maximum is not None:
+                    body["limit"] = err.maximum
+            return web.json_response(body, status=status)
         except OSError as err:
             _LOGGER.warning("House Plan decor asset upload: store failed: %s", err)
             return web.json_response({"error": "io_error"}, status=500)

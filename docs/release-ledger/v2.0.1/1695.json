@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1695,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "In v2.0.1 the editor reports most GLB upload failures as an invalid file, with an untranslated server message.",
+  "summary": {
+    "ru": "При отказе загрузки пользовательской 3D-модели показана конкретная причина и способ исправления.",
+    "en": "Custom 3D model upload errors explain the reason and how to fix it."
+  }
+}

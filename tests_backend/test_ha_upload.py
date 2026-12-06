@@ -229,6 +229,62 @@ async def test_issue_498_decor_upload_refuses_a_deep_reference_chain_with_a_code
     assert accepted.status == 200, await accepted.text()
 
 
+async def test_issue_1695_glb_upload_explains_the_exact_limit_and_allows_retry(
+    hass: HomeAssistant, hass_client: ClientSessionGenerator, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from custom_components.houseplan.core import file_uploads, model_assets
+    from tests_backend.test_model_assets import VERTICES, glb
+
+    await _setup(hass)
+    client = await hass_client()
+
+    async def upload(raw, mime="model/gltf-binary"):
+        form = FormData()
+        form.add_field("file", raw, filename="chair.glb", content_type=mime)
+        result = await client.post("/api/houseplan/assets/upload", data=form)
+        return result.status, await result.json()
+
+    def copies(doc):
+        doc["nodes"].append({"mesh": 0})
+        doc["scenes"][0]["nodes"].append(1)
+
+    status, rejected = await upload(b"Invalid file")
+    assert (status, rejected["error"]) == (400, "invalid_model")
+
+    single = glb(lambda _: None, *VERTICES)
+    status, rejected = await upload(single, "image/png")
+    assert (status, rejected["error"], rejected["reason"]) == (400, "invalid_format", "file_format")
+
+    with monkeypatch.context() as limits:
+        limits.setattr(model_assets, "MAX_MODEL_TRIANGLES", 1)
+        status, rejected = await upload(glb(copies, *VERTICES))
+        assert (status, rejected["error"], rejected["reason"], rejected["limit"]) == (
+            400, "model_limit", "triangles", 1,
+        )
+    with monkeypatch.context() as limits:
+        limits.setattr(model_assets, "MAX_MODEL_PACKETS", 1)
+        status, rejected = await upload(glb(copies, *VERTICES))
+        assert (status, rejected["error"], rejected["reason"], rejected["limit"]) == (
+            400, "model_limit", "draw_packets", 1,
+        )
+    with monkeypatch.context() as limits:
+        limits.setattr(file_uploads, "MAX_DECOR_ASSETS_COUNT", 0)
+        status, rejected = await upload(single)
+        assert (status, rejected["error"], rejected["reason"], rejected["limit"]) == (
+            507, "capacity_exceeded", "storage_files", 0,
+        )
+    with monkeypatch.context() as limits:
+        limits.setattr(file_uploads, "MAX_DECOR_ASSETS_BYTES", len(single) - 1)
+        status, rejected = await upload(single)
+        assert (status, rejected["error"], rejected["reason"], rejected["limit"]) == (
+            507, "capacity_exceeded", "storage_bytes", len(single) - 1,
+        )
+    status, accepted = await upload(single)
+    assert status == 200
+    assert not accepted["reused"]
+    assert accepted["asset"]["model"]["triangles"] == 1
+
+
 # ---------------- #617: plan upload over HTTP ----------------
 
 
