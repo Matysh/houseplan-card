@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 35241,
+  "revision": 35242,
   "nextTicket": 890,
-  "nextFence": 889,
+  "nextFence": 890,
   "tasks": {
     "934": {
       "issue": 934,
@@ -6928,7 +6928,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 889,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796551082598,
       "reviewEntry": 2,
@@ -7948,10 +7948,18 @@
       "runId": 47635920941
     }
   },
-  "waiting": [
-    1689
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1689,
+    "worker": "github-coordinator",
+    "token": "889:github:47636363127:1:tick:1:admit",
+    "fence": 889,
+    "materialSha": "1c179bcb47cdd3ddede47da4a1d67d859cadb064",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1796551434837,
+    "expiresAt": 1796551734837
+  },
   "events": {
     "github:47623601310:1:label:spec-request": {
       "digest": "f6dff44ee8d55931e2a0d2b3a73a85be21e1be0d62067500f54eae3c6d84711b",
@@ -8210,6 +8218,30 @@
           "execution": "github"
         },
         "delivered": true
+      }
+    },
+    "github:47636363127:1:tick:1:admit": {
+      "digest": "038a1b7f6d9f6da5ef878519b6f93f402f45f3ad9f6482683b58870f768440b6",
+      "issue": 1689,
+      "message": {
+        "kind": "admitted",
+        "issue": 1689,
+        "at": 1796551434837,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "1c179bcb47cdd3ddede47da4a1d67d859cadb064",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261206T091927798-1e1073db",
+          "requestId": "s6:1689:468bc59a27459cf6a21692b917f370f9",
+          "runId": 47632250469,
+          "materialSha": "96f9ec928202e236657eb5ecfd2b67531151c71e",
+          "status": "passed",
+          "finishedAt": "2026-12-06T09:27:08.442Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47632250469",
+          "execution": "github"
+        }
       }
     }
   },
