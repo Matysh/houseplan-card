@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34772,
+  "revision": 34773,
   "nextTicket": 882,
   "nextFence": 882,
   "tasks": {
@@ -6892,7 +6892,39 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796536258751,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "bade146e1ff21482e1c50685edeca997db7adb4d",
+      "changedFiles": [
+        "demo/fixtures/perf-3d-furniture.mjs",
+        "demo/perf_3d_counters.mjs",
+        "demo/smoke_iso_label_bounds.mjs",
+        "demo/smoke_plan_3d_addressed_updates.mjs",
+        "demo/smoke_plan_3d_furniture_batches.mjs",
+        "demo/smoke_plan_3d_live_camera.mjs",
+        "demo/smoke_plan_3d_shadow_shader.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/ISOMETRIC.md",
+        "docs/release-ledger/v2.0.1/1686.json",
+        "process-next/lib/source-dependencies.mjs",
+        "process-next/lib/task-selection.mjs",
+        "src/card-plan-3d.ts",
+        "src/houseplan-card.ts",
+        "src/plan-3d-captions.ts",
+        "src/plan-3d-contact-shadow.ts",
+        "src/plan-3d-dom-changes.ts",
+        "src/plan-3d-furniture-batches.ts",
+        "src/plan-3d-host.ts",
+        "src/plan-3d-light-field.ts",
+        "src/plan-3d-physical-shadows.ts",
+        "src/plan-3d-viewport.ts",
+        "src/plan-3d-world.ts",
+        "src/styles/iso-lab-markers.styles.ts",
+        "test/card-plan-3d-model-reveal.test.mjs",
+        "test/plan-3d-contact-shadow.test.mjs",
+        "test/plan-3d-light-quality.test.mjs",
+        "test/plan-3d-transparency.test.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7749,10 +7781,11 @@
     "token": "881:finish:64bc9d10-7f5b-4ffa-af96-545d9557c58a:finish:1:admit",
     "fence": 881,
     "materialSha": "8b9fbdaf29320483af767f8e3d7dbf507ab9448d",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "2ac94d8714968c1bebceb392e0ba32d371979661",
+    "phase": "testing",
     "admittedAt": 1796536262850,
-    "expiresAt": 1796536562850
+    "expiresAt": 1796536569867,
+    "patchId": "bade146e1ff21482e1c50685edeca997db7adb4d"
   },
   "events": {
     "github:47584789462:1:label:spec-request": {
@@ -7793,6 +7826,10 @@
     },
     "github:47586189203:1:completions:report:ec3b19455b5546b1ec00b582cc2fb25fe89cd5065f247545241fc54f72ab65b9": {
       "digest": "f6566ea6a3cf2a4f2c1581a595f9fd0cb7c4e8a03bccf1627a34fe30e8d357a6",
+      "issue": 1686
+    },
+    "finish:64bc9d10-7f5b-4ffa-af96-545d9557c58a:finish:2:synchronized": {
+      "digest": "382167e24e64f07ac447cd09acd1d1b5a013999bc488fc4e2db913dd40f0b2e6",
       "issue": 1686
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
