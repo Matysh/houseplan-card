@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34826,
+  "revision": 34827,
   "nextTicket": 883,
   "nextFence": 883,
   "tasks": {
@@ -4814,44 +4814,6 @@
       "devBuild": {
         "status": "published",
         "sourceSha": "a998507d5e4b7c4d663ed9ae2979d55a58073142"
-      }
-    },
-    "1618": {
-      "issue": 1618,
-      "branch": "codex/1618-decor-image-sharpness",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "029bee4a997415765c278be12fd8334d82774e33",
-      "mergedSha": "5de5efc9693f5c203a13c12b03c89895a19f6551",
-      "mergedAt": 1795820093569,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1618:1:aa5be8d0e185ed8b431456348e912b1b3944b053:029bee4a997415765c278be12fd8334d82774e33",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 18
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "5de5efc9693f5c203a13c12b03c89895a19f6551"
       }
     },
     "1619": {
