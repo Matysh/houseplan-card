@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 35925,
-  "nextTicket": 900,
+  "revision": 35926,
+  "nextTicket": 901,
   "nextFence": 900,
   "tasks": {
     "934": {
@@ -6955,6 +6955,20 @@
         "status": "published",
         "sourceSha": "0c28d9864c45020568f07ba31175b819df986b8f"
       }
+    },
+    "1704": {
+      "issue": 1704,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1704-zigbee-3d",
+      "materialSha": "114e8e87a5a7ac549eb626b23c550263ea873194",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 900,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796583668790,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7818,7 +7832,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1704
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7848,6 +7864,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:fb576fd3-2fe4-44ca-80bf-3000a8162847": {
+      "digest": "82ccfeb3dce1e4dbbc232fa1f923f0aa2e55d68645921ddb94116cbe417a648e",
+      "issue": 1704,
+      "message": {
+        "kind": "queued",
+        "issue": 1704,
+        "at": 1796583668790,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "114e8e87a5a7ac549eb626b23c550263ea873194"
       }
     }
   },
