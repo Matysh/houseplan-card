@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34788,
+  "revision": 34789,
   "nextTicket": 883,
   "nextFence": 883,
   "tasks": {
@@ -6893,7 +6893,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796537999819,
       "reviewEntry": 2,
-      "patchId": "bade146e1ff21482e1c50685edeca997db7adb4d",
+      "patchId": "66b6d4d8edcc5b639dcc6baca245bfef5383bb74",
       "changedFiles": [
         "demo/fixtures/perf-3d-furniture.mjs",
         "demo/perf_3d_counters.mjs",
@@ -7805,10 +7805,11 @@
     "token": "882:finish:95f39923-2f67-420b-8360-7302409c2974:finish:1:admit",
     "fence": 882,
     "materialSha": "547d8558b98d7fc073a2c7cad871c06e74482f3c",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "2ac94d8714968c1bebceb392e0ba32d371979661",
+    "phase": "testing",
     "admittedAt": 1796538004962,
-    "expiresAt": 1796538304962
+    "expiresAt": 1796538311799,
+    "patchId": "66b6d4d8edcc5b639dcc6baca245bfef5383bb74"
   },
   "events": {
     "github:47584789462:1:label:spec-request": {
@@ -7901,6 +7902,10 @@
     },
     "github:47616096064:1:completions:metadata:49503a8f-102a-4e09-8d6c-9d556b26f5a1:task-notice:1686::": {
       "digest": "29cf25f8be0949bf1f36bb7c8c76ece0dc136add873b6d58d39e1d0f118250b5",
+      "issue": 1686
+    },
+    "finish:95f39923-2f67-420b-8360-7302409c2974:finish:2:synchronized": {
+      "digest": "0c110e4e3dc0d7ef6d889952da8d949cf3cb230a454b15eb7237b5407ee36ca2",
       "issue": 1686
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
