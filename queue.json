@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34839,
+  "revision": 34840,
   "nextTicket": 884,
   "nextFence": 884,
   "tasks": {
@@ -4826,7 +4826,7 @@
       "ownerDecision": null,
       "ticket": 883,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796538953280,
       "reviewEntry": 1,
       "patchId": "db25adaff2977dc18004ca3073aed90fe4366cee",
@@ -4839,7 +4839,16 @@
         "src/houseplan-card.ts",
         "src/plan-3d-floor-detail.ts",
         "src/plan-3d-world.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261206T063614980-0aa6e1d9",
+        "name": "Тесты для задачи #1618 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1618-mid-zoom-run.2bCjkW/.git/process-next/runs/20261206T063614980-0aa6e1d9/report.json",
+        "materialSha": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
+        "status": "passed",
+        "finishedAt": "2026-12-06T06:39:34.195Z",
+        "failures": []
+      }
     },
     "1619": {
       "issue": 1619,
@@ -7762,9 +7771,9 @@
     "fence": 883,
     "materialSha": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
     "expectedBase": "547d8558b98d7fc073a2c7cad871c06e74482f3c",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796538957452,
-    "expiresAt": 1796539436252,
+    "expiresAt": 1796542775312,
     "patchId": "db25adaff2977dc18004ca3073aed90fe4366cee"
   },
   "events": {
@@ -7852,6 +7861,34 @@
         "materialSha": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:43adbe94-5be4-4323-a297-7ccc56edc1a7:finish:3:s6-complete": {
+      "digest": "dc7e7ca5ae9e2ce1b23120f86c317f098ff0008811939ad0c8acdce610955b2a",
+      "issue": 1618,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1618,
+        "at": 1796539175312,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
+        "phase": "review",
+        "evidence": {
+          "id": "20261206T063614980-0aa6e1d9",
+          "name": "Тесты для задачи #1618 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1618-mid-zoom-run.2bCjkW/.git/process-next/runs/20261206T063614980-0aa6e1d9/report.json",
+          "materialSha": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
+          "status": "passed",
+          "finishedAt": "2026-12-06T06:39:34.195Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Причина подтверждена: при 800% весь этаж масштабировал растр исходной плотности. В WebGL сравнили один и тот же кадр до и после уточнения: контраст между 4-пиксельными полосами тестового PNG вырос с 10,2 до 82,6 при 0° и с 9,9 до 83,4 при 45° (разница канала G, шкала 0–255).\n\nЧерез 160 мс после остановки камеры загружаем только видимый участок (максимум 2048 px по длинной стороне), используя те же встроенные изображения, прозрачность, порядок и поворот. Базовый растр остаётся за пределами участка и виден до готовности. Поворот и зум не требуют пересборки общей текстуры; низкий зум освобождает область уточнения. Без сетевых запросов, записи плана, изменений 2D или стартового превью.\n\nЛокально: сборка и типы, новый `smoke_plan_3d_decor_detail.mjs` (реальные пиксели, PNG под 27°, 800%, прямой и диагональный ракурсы, перекрытие, прозрачность, лимит и переиспользование), существующий `smoke_decor_images.mjs` (2D, редактор и статичная карточка).",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
