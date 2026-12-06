@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35624,
+  "revision": 35625,
   "nextTicket": 897,
   "nextFence": 897,
   "tasks": {
@@ -6966,7 +6966,10 @@
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47651501724",
         "execution": "github"
       },
-      "reviewRound": null
+      "reviewRound": null,
+      "automationError": "automation-error",
+      "automationSince": 1796562055348,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     },
     "1696": {
       "issue": 1696,
@@ -8016,6 +8019,10 @@
     },
     "github:47652297844:1:completions:message:b5031b84c9dc2118194bdb4599f8174157530f2e7fd30fc3d2267cd4881940b9": {
       "digest": "ab4aa5e2f64a32e5944036a286b6621956abf8911f3fbc050728b92c24e17ed0",
+      "issue": 1695
+    },
+    "finish:d12fce35-b782-4012-9989-33bbb44ffa7f:finish:3:automation-pending": {
+      "digest": "15e78fef15352ff311a5fff66afef33cfd766a96f7dbbffd046d1aeac752e5d5",
       "issue": 1695
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
