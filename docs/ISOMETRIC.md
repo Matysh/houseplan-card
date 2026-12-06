@@ -100,12 +100,13 @@ softness and a receiver-pixel footprint. Camera motion reuses the masks.
 The wall mask samples inside the lit face while physical shadow and lintel
 occlusion are evaluated at the actual receiver.
 
-For floors with uploaded decor images, the live host also refines the visible
-portion of the floor paint after the camera settles. It reuses the already
-loaded images, their transforms and the full decor draw order. The crop is
-limited to a 2048-pixel edge and replaces, rather than covers, the corresponding
-part of the base texture. Motion, neutral previews and unavailable images
-continue to use the base paint; 2D decor is unchanged.
+After the camera settles, the live host can refine the visible portion of the
+floor paint. When the full visible area is too large to sharpen within the
+texture limit, it can focus the refinement on visible uploaded images that
+would otherwise be magnified from the base paint. It reuses the loaded images,
+their transforms and the full decor draw order. The crop is limited to a
+2048-pixel edge and replaces the corresponding part of the base texture.
+Neutral previews use the base paint. 2D decor uses its regular SVG renderer.
 
 The optional server startup preview (#1522) captures a bounded neutral WebP of
 the full projected 3D scene, including furniture, plus its rectangle in

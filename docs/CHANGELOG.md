@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sharpen floor decor images in 3D at intermediate zoom levels (#1618).
+
 - Make 3D navigation and live updates lighter, reuse light and shadow work, and reduce furniture draw calls without lowering render quality (#1686).
 - Restore the stable smoke check for 3D panel recovery and cover its first-frame barrier (#1683).
 

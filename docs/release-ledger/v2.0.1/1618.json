@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1618,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "The stable renderer can leave floor decor images on the base raster at intermediate zoom when the full visible area exceeds the detail texture budget.",
+  "summary": {
+    "ru": "Изображения напольного декора в 3D стали чётче при среднем приближении.",
+    "en": "Floor decor images in 3D are sharper at intermediate zoom levels."
+  }
+}

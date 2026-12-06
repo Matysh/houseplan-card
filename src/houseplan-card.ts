@@ -229,7 +229,7 @@ import { LightSegment } from './light-visibility';
 import { cardStyles } from './styles';
 import { type EditorSecondaryCopy, type EditorToolbarGroup } from './editor-secondary';
 import {
-  spaceModels, contentFrame, contentItems, spaceFrame, spaceCenter,
+  spaceModels, contentFrame, contentItems, decorBoxItem, spaceFrame, spaceCenter,
   iconUnit, iconCqw, itemOf, snapPt, MIN_ZOOM, PAN_SLACK, CANVAS_LIMIT, GRID_PITCH, GRID_STEP_N,
   clampCanvasR, clampCanvasN, type ContentItem, type Rect,
 } from './space-geometry';
@@ -14669,7 +14669,12 @@ export class HouseplanCard extends LitElement {
         // All flat ink needs projected detail, including down stairs, shapes
         // and text in spaces without an imported image.
         const detail = !neutral;
-        return { scope, key, bounds, detail, capture: async signal => {
+        const imageBounds = detail && strokes ? () => decor.flatMap(shape => {
+          if (shape.kind !== 'image' || shape.opacity === 0 || !this._decorAssets.has(shape.asset_id)) return [];
+          const item = decorBoxItem(shape);
+          return item ? [item] : [];
+        }) : undefined;
+        return { scope, key, bounds, detail, imageBounds, capture: async signal => {
           // Wait briefly so the first frame uses the volume catalogue when
           // it can. Its state is in the key: late volumes replace the
           // temporary floor ink instead of leaving duplicate furniture.

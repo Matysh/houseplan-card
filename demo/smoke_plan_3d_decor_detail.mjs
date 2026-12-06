@@ -4,8 +4,7 @@ import { reportPageErrors } from './serve.mjs';
 
 const assetId = '3'.repeat(64);
 const url = '/api/houseplan/content/assets/_/' + assetId + '.png';
-const cardWidth = 1050, cardHeight = 800;
-const { page, browser } = await startIsoPaintScene({ width: cardWidth, height: cardHeight,
+const openScene = (width, height) => startIsoPaintScene({ width, height,
   referenceRoot: process.env.HP_DECOR_DETAIL_REFERENCE,
   initScript: () => {
     const asset = document.createElement('canvas');
@@ -37,7 +36,7 @@ const { page, browser } = await startIsoPaintScene({ width: cardWidth, height: c
   },
 });
 
-const zoom = async scale => {
+const zoom = async (page, scale) => {
   await page.evaluate(async scale => {
     const card = window.__isoPaint;
     const vector = card._plan3dHost.frame.camera.position.clone().set(500, 0, 500).project(card._plan3dHost.frame.camera);
@@ -47,7 +46,7 @@ const zoom = async scale => {
   }, scale);
   await settleIsoPaint(page);
 };
-const inspect = () => page.evaluate(() => {
+const inspect = page => page.evaluate(() => {
   const card = window.__isoPaint, host = card._plan3dHost, { world, canvas } = host;
   const { camera } = host.viewport.painted;
   const context = canvas.getContext('2d');
@@ -71,17 +70,23 @@ const inspect = () => page.evaluate(() => {
     planes: world.floorInk.children.length, rotation: card._rotation, zoom: card._zoom };
 });
 
-async function compareAtMaximumZoom() {
+async function compareAtZoom(page, scale, minimumContrastGain) {
   // Compare the same zoom and camera against the full-floor fallback; delaying
   // the optional refinement is the real behaviour during a camera gesture.
   const initial = await page.evaluate(() => {
     const world = window.__isoPaint._plan3dHost.world;
+    const source = world.floorDetailSource;
     window.__scheduleDetail = world.scheduleFloorDetail;
+    world.cancelFloorDetail();
+    world.floorDetailSource = source;
+    world.floorDetail?.texture.dispose();
+    world.floorDetail = undefined;
+    world.renderFloorInk(source.bounds);
     world.scheduleFloorDetail = () => {};
     return world.floorInkTexture.uuid;
   });
-  await zoom(8);
-  const loose = await inspect();
+  await zoom(page, scale);
+  const loose = await inspect(page);
   await page.evaluate(() => {
     const card = window.__isoPaint;
     card._plan3dHost.world.scheduleFloorDetail = window.__scheduleDetail ?? (() => {});
@@ -90,36 +95,56 @@ async function compareAtMaximumZoom() {
   await page.waitForFunction(() => !!window.__isoPaint._plan3dHost.world.floorDetail,
     null, { timeout: 5000 });
   await settleIsoPaint(page);
-  const crisp = await inspect();
+  const crisp = await inspect(page);
   assert.ok(crisp.detail && crisp.planes > 1, JSON.stringify({ loose, crisp }));
   assert.ok(crisp.area.width <= 2048 && crisp.area.height <= 2048);
   assert.equal(loose.base, initial);
   assert.equal(crisp.base, initial, 'sharpening must not replace or hide the complete floor');
-  assert.ok(crisp.contrast > 23 && crisp.contrast > loose.contrast + 16, JSON.stringify({ loose, crisp }));
+  assert.ok(crisp.contrast > 23 && crisp.contrast > loose.contrast + minimumContrastGain, JSON.stringify({ loose, crisp }));
   assert.ok(crisp.overlap[0] > crisp.overlap[1] + 30, JSON.stringify(crisp.overlap));
   assert.ok(loose.corner[3] > 0 && crisp.corner.every((channel, index) => Math.abs(channel - loose.corner[index]) <= 2),
     'transparent margins must not receive a second layer of paint: ' + JSON.stringify({ loose, crisp }));
   await page.evaluate(() => window.__isoPaint._plan3dHost.draw(true));
   await settleIsoPaint(page);
-  assert.equal((await inspect()).detail, crisp.detail, 'an unchanged camera must reuse the same detail texture');
+  assert.equal((await inspect(page)).detail, crisp.detail, 'an unchanged camera must reuse the same detail texture');
   return { loose, crisp };
 }
 
-try {
+async function waitForFloorInk(page) {
   await page.waitForFunction(() => window.__isoPaint._plan3dHost?.world.floorInkTexture?.image?.naturalWidth > 0);
   await settleIsoPaint(page);
-  const first = await compareAtMaximumZoom();
-  await zoom(1);
+}
+
+const { page, browser } = await openScene(1050, 800);
+try {
+  await waitForFloorInk(page);
+  const first = await compareAtZoom(page, 8, 16);
+  await zoom(page, 1);
   await page.waitForFunction(() => !window.__isoPaint._plan3dHost.world.floorDetail);
   const previous = first.crisp.rotation;
   await page.locator('houseplan-card [data-hp="rotate-right"]').click();
   await page.waitForFunction(angle => window.__isoPaint._rotation !== angle, previous);
   await settleIsoPaint(page);
-  const second = await compareAtMaximumZoom();
+  const second = await compareAtZoom(page, 8, 16);
   assert.equal(Math.abs(first.crisp.rotation - second.crisp.rotation) % 90, 45);
   assert.deepEqual(await page.evaluate(() => window.__isoPaintWrites), []);
   assert.equal(await reportPageErrors(), false);
   console.log('3D decor real pixels:', JSON.stringify({ first, second }));
 } finally {
   await browser.close();
+}
+
+const wide = await openScene(3200, 1600);
+try {
+  await waitForFloorInk(wide.page);
+  const medium = await compareAtZoom(wide.page, 2.5, 6);
+  assert.ok(medium.crisp.area.w < 300 && medium.crisp.area.h < 300,
+    'intermediate zoom must spend the texture budget around the visible image');
+  await zoom(wide.page, 1);
+  await wide.page.waitForFunction(() => !window.__isoPaint._plan3dHost.world.floorDetail);
+  assert.deepEqual(await wide.page.evaluate(() => window.__isoPaintWrites), []);
+  assert.equal(await reportPageErrors(), false);
+  console.log('3D decor real pixels, intermediate zoom:', JSON.stringify(medium));
+} finally {
+  await wide.browser.close();
 }

@@ -30,6 +30,7 @@ import { markerContactChains } from './iso-marker-outline';
 import { PAINT_BARRIER_MAX_MS } from './visual-continuity';
 import { floorDetailSvg, floorOutsideDetail, plan3dFloorDetail, FLOOR_DETAIL_DELAY_MS, type FloorDetail } from './plan-3d-floor-detail';
 import { sameContactShadows, type Plan3dContactShadow } from './plan-3d-contact-shadow';
+import type { ContentItem } from './space-geometry';
 
 type Polygon = readonly (readonly PlanPoint[])[];
 type Paint = Readonly<{ color: string; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean; glass?: boolean }>;
@@ -76,6 +77,7 @@ export interface Plan3dFloorInk {
   key: readonly unknown[];
   bounds: ViewRect;
   detail?: boolean;
+  imageBounds?(): ContentItem[];
   capture(signal: AbortSignal): Promise<Blob | null>;
 }
 
@@ -350,7 +352,12 @@ export class Plan3dWorld {
   private floorInkLoading = false;
   floorInkDiagnostic: Record<string, unknown> = {};
   private floorInkWork?: { controller: AbortController; ready: Promise<boolean> };
-  private floorDetailSource?: { svg: Blob; bounds: ViewRect; density: number };
+  private floorDetailSource?: {
+    svg: Blob;
+    bounds: ViewRect;
+    density: { x: number; y: number };
+    imageBounds: readonly ContentItem[];
+  };
   private floorDetail?: { area: FloorDetail; texture: Texture };
   private floorDetailKey?: string;
   private floorDetailTimer?: ReturnType<typeof setTimeout>;
@@ -1022,7 +1029,7 @@ export class Plan3dWorld {
         this.floorDetailKey = undefined;
         return;
       }
-      const tile = plan3dFloorDetail(camera, source.bounds, pixels, source.density);
+      const tile = plan3dFloorDetail(camera, source.bounds, pixels, source.density, source.imageBounds);
       this.floorInkDiagnostic.detail = tile;
       if (!tile) {
         if (this.floorDetail) {
@@ -1109,7 +1116,8 @@ export class Plan3dWorld {
         this.floorDetail?.texture.dispose();
         this.floorDetail = undefined;
         if (input.detail) this.floorDetailSource = { svg: blob, bounds: input.bounds,
-          density: Math.max(image.naturalWidth / input.bounds.w, image.naturalHeight / input.bounds.h) };
+          density: { x: image.naturalWidth / input.bounds.w, y: image.naturalHeight / input.bounds.h },
+          imageBounds: input.imageBounds?.() ?? [] };
         this.renderFloorInk(input.bounds);
         return true;
       } finally { URL.revokeObjectURL(url); }
