@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2058,
+  "revision": 2059,
   "active": "beta21b7",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -520428,14 +520428,14 @@
       "kind": "beta",
       "branch": "release/2.1.0-beta.7",
       "sourceSha": "114e8e87a5a7ac549eb626b23c550263ea873194",
-      "sha": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
+      "sha": "34ef142aef594b6cda16d234f1174dd37e5e2a8c",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
         "tag": null,
-        "candidate": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
+        "candidate": "34ef142aef594b6cda16d234f1174dd37e5e2a8c",
         "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
         "issues": [
           {
@@ -520735,6 +520735,7 @@
             "number": 1704,
             "commits": [
               "114e8e87a5a7ac549eb626b23c550263ea873194",
+              "34ef142aef594b6cda16d234f1174dd37e5e2a8c",
               "3bdfd86fba4aacc6711624f23f3ee27739ddb0d1",
               "6ef79282f0dca6130d931f30b1ad1947ad114af9"
             ]
@@ -520793,16 +520794,15 @@
           "to": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
           "syncMode": "merge",
           "status": "pending"
+        },
+        {
+          "from": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
+          "to": "34ef142aef594b6cda16d234f1174dd37e5e2a8c",
+          "syncMode": "merge",
+          "status": "pending"
         }
       ],
-      "diagnostics": [],
-      "shipReview": {
-        "sha": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
-        "requestId": "ship-review:bcd3095b88e34659ee58ba76d81fab0127076be9bb0d194aed0796c4ac38f4e8",
-        "selectionDigest": "a286843989d7e2cd61247d25947a08ccacda1d3fa2e1297d6ac8fe278821b181",
-        "status": "not-required",
-        "inventoryComplete": true
-      }
+      "diagnostics": []
     }
   },
   "published": {
@@ -527883,7 +527883,8 @@
     "beta21b7-create": "6e5702dc57ade3142ab203326eff3778079b7201c01c920cd1e869101eba432a",
     "beta21b7-prepare-804c7b87": "d50d400f0c7ffa807c7f619e6f90078e033e3bcf8141b4e4456d98ee542f71db",
     "ship-review:prepare:42f3e539-04a6-404f-ac92-cf553f4fd2a2": "e38300cd9415d9f8e871462b366b4c3127c53c90fce4bf3b7e972934e86bcb27",
-    "ship-review:result:10091aec-9a80-49a5-b876-9bf588483c41": "c0f2fc1bb7f670f97ce82fcccce561656e3081dc12c1c5a9da02ef450a6feeb6"
+    "ship-review:result:10091aec-9a80-49a5-b876-9bf588483c41": "c0f2fc1bb7f670f97ce82fcccce561656e3081dc12c1c5a9da02ef450a6feeb6",
+    "beta21b7-test-fix-34ef142a": "2a71effda4041e3afc68b6f1d817e235301726d191e6c0c29ae8b84d60a00a4c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
