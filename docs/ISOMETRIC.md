@@ -182,7 +182,11 @@ read authority. The inactive cache is bounded by 16 assets, 32 MiB of source
 data, 16 million texels and 250,000 triangles. Cold model loading shares an
 eight-second deadline. A waiting 3D floor requires the current frame stamp
 including the model revision before it enters. Missing assets release the
-wait without publishing an older floor. Imported lit opaque materials use
+wait without publishing an older floor. On tab or transport recovery a
+transient GLB load failure can be retried on the current floor (#1691).
+Decoded neighbors stay resident; ordinary live ticks do not retry failed
+assets and permanent invalid or missing files keep their normal diagnosis.
+Imported lit opaque materials use
 model-space ambient shading, with up to eight depth atlases per scene.
 Further models use the same base ambient adjustment.
 

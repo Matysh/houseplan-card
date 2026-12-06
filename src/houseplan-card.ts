@@ -1,6 +1,6 @@
 import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
 import { architecturalFloorTone } from './iso-architectural-tone';
-import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady,
+import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady, resumeModelViews,
   visibleModelShapes } from './model-assets';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
@@ -4072,6 +4072,7 @@ export class HouseplanCard extends LitElement {
       if (this.panelHost && this._mode === 'view' && this._desiredProjection === 'iso') this._warmSnapshot();
       return;
     }
+    resumeModelViews(this);
     this._vacJumpOnce = true;
     if (this._hiddenRenderDeferred) {
       this._hiddenRenderDeferred = false;
@@ -7270,6 +7271,7 @@ export class HouseplanCard extends LitElement {
     if (!this.isConnected) {
       this._connectionWasLost = true; this._read.defer(); return;
     }
+    if (this.ownerDocument.visibilityState !== 'hidden') resumeModelViews(this);
     if (this._desiredProjection === 'iso') this._continuity.note('3d-ha-reconnect');
     if (this._externalConfigStreamRecovery.blocked) {
       this._externalConfigStreamRecovery.reset(); this._liveSyncConnection = null; this._liveSyncGeneration++;

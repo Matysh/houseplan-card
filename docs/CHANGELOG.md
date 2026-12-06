@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Restore imported GLB models after returning to a tab or reconnecting to Home Assistant when loading was temporarily interrupted (#1691).
 - Align the nightly smooth zoom check with the one camera paint per frame introduced for 3D navigation (#1690).
 - Sharpen floor decor images in 3D at intermediate zoom levels (#1618).
 

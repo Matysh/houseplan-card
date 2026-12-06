@@ -71,6 +71,8 @@ const DECLARED_SOURCE_SCOPES = new Map([
     'src/plan-3d-world.ts', 'src/space-card.ts', 'demo/helpers/model-glb-fixture.mjs']],
   ['demo/smoke_model_asset_failures.mjs', ['src/model-assets.ts', 'src/lab-models.ts', 'src/styles/chrome.styles.ts',
     'demo/helpers/model-glb-fixture.mjs']],
+  ['demo/smoke_plan_3d_model_resume.mjs', ['src/model-assets.ts', 'src/visual-continuity.ts',
+    'src/card-plan-3d.ts', 'demo/helpers/plan-3d-resume-fixture.mjs', 'demo/helpers/model-glb-fixture.mjs']],
   ['demo/smoke_editor_chrome_alignment.mjs', ['src/styles/navigation.styles.ts', 'src/styles/chrome.styles.ts', 'src/hp-color-opacity.ts']],
   ['demo/smoke_settings_scroll.mjs', ['src/hp-dialog.ts', 'src/styles/settings-dialogs.styles.ts']],
   ['demo/smoke_device_settings_scroll.mjs', ['src/hp-dialog.ts', 'src/styles/settings-dialogs.styles.ts']],

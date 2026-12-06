@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1691,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "In v2.0.1 a failed load is cached for the same floor and there is no asset retry on tab or transport recovery.",
+  "summary": {
+    "ru": "Импортированные GLB-модели снова отображаются после временного сбоя при возврате во вкладку.",
+    "en": "Imported GLB models recover after a temporary failure when returning to the tab."
+  }
+}

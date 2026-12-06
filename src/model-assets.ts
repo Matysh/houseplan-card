@@ -11,11 +11,11 @@ type ModelStatus = 'pending' | 'visible' | 'over-budget' | AssetFailure;
 export type ModelFailure = Exclude<ModelStatus, 'pending' | 'visible'> | 'preview-error';
 
 class ModelLoadError extends Error {
-  constructor(readonly reason: AssetFailure) { super(reason); }
+  constructor(readonly reason: AssetFailure, readonly retryable = false) { super(reason); }
 }
 
-function failureReason(error: unknown): AssetFailure {
-  return error instanceof ModelLoadError ? error.reason : 'prepare-error';
+function loadFailure(error: unknown): ModelLoadError {
+  return error instanceof ModelLoadError ? error : new ModelLoadError('prepare-error');
 }
 
 async function modelDeadline<T>(load: (signal: AbortSignal) => Promise<T>, delay = MODEL_WAIT_MS): Promise<T> {
@@ -23,7 +23,7 @@ async function modelDeadline<T>(load: (signal: AbortSignal) => Promise<T>, delay
   let timer: ReturnType<typeof setTimeout>;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
-      reject(new ModelLoadError('timeout'));
+      reject(new ModelLoadError('timeout', true));
       controller.abort();
     }, delay);
   });
@@ -71,6 +71,9 @@ interface FloorModels {
   cached: Map<string, { asset: LoadedModelAsset; release: () => void }>;
   resolve: Map<string, ModelAssetRow>;
   loading: Map<string, Promise<LoadedModelAsset>>;
+  retryable: Set<string>;
+  retryRequested: boolean;
+  retryWhenSettled: boolean;
 }
 
 const floors = new WeakMap<ModelAssetHost, FloorModels>();
@@ -165,6 +168,7 @@ function floor(host: ModelAssetHost): FloorModels {
     state = {
       authority, revision: (state?.revision ?? 0) + 1, key: '', sequence: 0,
       ready: true, statuses: new Map(), loaded: new Map(), releases: new Map(), cached: new Map(), resolve: new Map(), loading: new Map(),
+      retryable: new Set(), retryRequested: false, retryWhenSettled: false,
     };
     floors.set(host, state);
   }
@@ -255,15 +259,18 @@ export function rememberModelAsset(host: ModelAssetHost, row: ModelAssetRow): vo
 }
 
 async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<ArrayBuffer> {
-  const content = await host.planHost.content.resolve([row.url]);
+  const content = await host.planHost.content.resolve([row.url]).catch(() => {
+    throw new ModelLoadError('prepare-error', true);
+  });
   const source = content[row.url];
   if (!source) throw new ModelLoadError('missing');
   const url = new URL(source, document.baseURI);
   if (url.protocol !== 'blob:' && url.origin !== location.origin) throw new ModelLoadError('missing');
   const response = await fetch(url, { credentials: 'same-origin', redirect: 'error', signal }).catch(() => {
-    throw new ModelLoadError('missing');
+    throw new ModelLoadError('missing', true);
   });
-  if (!response.ok) throw new ModelLoadError('missing');
+  if (!response.ok) throw new ModelLoadError('missing',
+    [401, 403, 408, 429].includes(response.status) || response.status >= 500);
   if (!response.body) throw new ModelLoadError('decode-error');
   // Do not let an obsolete endpoint guess a different content type or load
   // more data than the catalog says is stored for this exact hash.
@@ -281,8 +288,9 @@ async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: Abor
       bytes.set(value, offset);
       offset += value.byteLength;
     }
-  } catch {
-    throw new ModelLoadError('decode-error');
+  } catch (error) {
+    if (error instanceof ModelLoadError) throw error;
+    throw new ModelLoadError('prepare-error', true);
   } finally {
     reader.releaseLock();
   }
@@ -358,13 +366,30 @@ export function modelBudget(
   return statuses;
 }
 
+/** Visibility or transport recovery can make an already admitted floor's
+ * failed requests usable again. A normal render/tick must never retry them. */
+export function resumeModelViews(host: ModelAssetHost): void {
+  const state = floors.get(host), env = host.planHost.environment;
+  if (!state?.key || state.authority !== host.planHost.authorityKey || !env.connected || !env.permissions.read) return;
+  if (!state.ready) state.retryWhenSettled = true;
+  else if (state.retryable.size && !state.retryRequested) {
+    state.retryRequested = true;
+    host.requestUpdate();
+  }
+}
+
 export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorModel3d[], spaceId = ''): void {
   if (!host.planHost.environment.ready || !host.planHost.environment.permissions.read) return;
   const state = floor(host), key = modelKey(shapes, spaceId);
-  if (key === state.key) return;
+  const retry = key === state.key ? state.retryable : undefined;
+  if (retry && (!state.retryRequested || !host.planHost.environment.connected)) return;
+  const previous = state.statuses;
   state.key = key;
-  state.statuses = new Map(shapes.map(shape => [shape.id, 'pending']));
+  state.statuses = new Map(shapes.map(shape => [shape.id,
+    retry && !retry.has(shape.asset_id) ? previous.get(shape.id)! : 'pending']));
   state.ready = !shapes.length;
+  state.retryable = new Set();
+  state.retryRequested = state.retryWhenSettled = false;
   const sequence = ++state.sequence;
   const live = () => ownsFloor(host, state) && sequence === state.sequence;
   if (!shapes.length) {
@@ -374,7 +399,7 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
   }
   // A warm floor is complete in this render, without a Promise/missing-model
   // frame between the tab change and the ordinary entrance animation.
-  if (shapes.every(shape => state.resolve.has(shape.asset_id))) {
+  if (!retry && shapes.every(shape => state.resolve.has(shape.asset_id))) {
     const decisions = modelBudget(shapes, state.resolve);
     const next = new Map<string, LoadedModelAsset>();
     let warm = true;
@@ -394,13 +419,14 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
   const deadline = Date.now() + MODEL_WAIT_MS;
   const duringLoad = <T>(load: () => Promise<T>): Promise<T> => {
     const remaining = deadline - Date.now();
-    return remaining > 0 ? modelDeadline(load, remaining) : Promise.reject(new ModelLoadError('timeout'));
+    return remaining > 0 ? modelDeadline(load, remaining) : Promise.reject(new ModelLoadError('timeout', true));
   };
   void (async () => {
     const owners: (() => void)[] = [];
     try {
-      const catalogFailures = new Map<string, AssetFailure>();
-      const ids = [...new Set(shapes.map(shape => shape.asset_id))].filter(id => !state.resolve.has(id));
+      const catalogFailures = new Map<string, ModelLoadError>();
+      const ids = [...new Set(shapes.map(shape => shape.asset_id))]
+        .filter(id => !state.resolve.has(id) && (!retry || retry.has(id)));
       for (let begin = 0; begin < ids.length; begin += DECOR_ASSET_RESOLVE_BATCH) {
         const slice = ids.slice(begin, begin + DECOR_ASSET_RESOLVE_BATCH);
         try {
@@ -409,16 +435,24 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
           for (const row of rows) state.resolve.set(row.asset_id, row);
         } catch (error) {
           if (!live()) return;
-          for (const id of slice) catalogFailures.set(id, failureReason(error));
+          const failure = error instanceof ModelLoadError ? error : new ModelLoadError('prepare-error', true);
+          for (const id of slice) catalogFailures.set(id, failure);
         }
       }
       const decisions = modelBudget(shapes, state.resolve);
-      const failures = new Map<string, AssetFailure>();
+      const failures = new Map<string, ModelLoadError>();
       const complete = new Map<string, LoadedModelAsset>();
       for (const shape of shapes) {
         const { id, asset_id: assetId } = shape;
         const catalogFailure = catalogFailures.get(assetId);
-        if (catalogFailure) decisions.set(id, catalogFailure);
+        if (catalogFailure) {
+          decisions.set(id, catalogFailure.reason);
+          if (catalogFailure.retryable) state.retryable.add(assetId);
+        }
+        if (retry && !retry.has(assetId) && previous.get(id) !== 'visible') {
+          decisions.set(id, previous.get(id)!);
+          continue;
+        }
         if (decisions.get(id) !== 'pending') continue;
         if (!complete.has(assetId) && !failures.has(assetId)) {
           try {
@@ -429,10 +463,12 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
             complete.set(assetId, asset);
           } catch (error) {
             if (!live()) return;
-            failures.set(assetId, failureReason(error));
+            const failure = loadFailure(error);
+            failures.set(assetId, failure);
+            if (failure.retryable) state.retryable.add(assetId);
           }
         }
-        decisions.set(id, failures.get(assetId) ?? 'visible');
+        decisions.set(id, failures.get(assetId)?.reason ?? 'visible');
       }
       if (!live()) return;
       state.statuses = decisions;
@@ -441,6 +477,9 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
       for (const release of owners) release();
       if (live()) {
         state.ready = true;
+        if (state.retryWhenSettled && state.retryable.size && host.planHost.environment.connected)
+          state.retryRequested = true;
+        state.retryWhenSettled = false;
         state.revision++;
         host.requestUpdate();
       }

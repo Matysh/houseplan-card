@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MeshBasicMaterial } from 'three';
 import { modelBudget, readModelAssets, ensureModelViews, modelViewsReady, loadedModelAssets, modelStatus,
-  clearModelViews, modelViewFailures, ownModelAsset } from '../test-build/model-assets.js';
+  clearModelViews, modelViewFailures, ownModelAsset, resumeModelViews } from '../test-build/model-assets.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 
@@ -197,6 +197,77 @@ test('#1658 unexpected catalog errors use a neutral reason and retry on floor en
   assert.deepEqual([...modelViewFailures(host, [shape], 'lower', false)], []);
   assert.deepEqual([...modelViewFailures(host, [shape], 'upper', false)],
     [['missing', ['Unresolved model.glb']]]);
+});
+
+test('#1691 resume retries temporary failures once and retains healthy GLBs and permanent diagnoses', async t => {
+  const { row, bytes } = modelGlbFixture();
+  const assets = ['healthy', 'temporary', 'gone', 'invalid'].map((name, i) => {
+    const asset_id = String(i + 1).repeat(64);
+    return { ...row, name, asset_id, url: `/api/houseplan/content/assets/_/${asset_id}.glb` };
+  });
+  const [healthy, temporary, gone, invalid] = assets;
+  const shapes = assets.map(({ asset_id, name }, i) => ({ id: 'm' + i, asset_id, name }));
+  for (const [name, value] of Object.entries({ document: { baseURI: 'http://lab/' }, location: { origin: 'http://lab' } })) {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => { if (saved) Object.defineProperty(globalThis, name, saved); else delete globalThis[name]; });
+  }
+  const attempts = [];
+  let temporaryResponse = () => new Response(null, { status: 503 });
+  t.mock.method(globalThis, 'fetch', async url => {
+    const path = new URL(url).pathname;
+    attempts.push(path);
+    if (path === temporary.url) return temporaryResponse();
+    if (path === gone.url) return new Response(null, { status: 404 });
+    return new Response(path === invalid.url ? new Uint8Array(bytes.length) : bytes);
+  });
+  let update = Promise.withResolvers();
+  const env = { ready: true, connected: true, permissions: { read: true } };
+  const host = { planHost: { authorityKey: 'same-home', environment: env, content: {
+    resolveAssets: async () => ({ assets }), resolve: async paths => Object.fromEntries(paths.map(path => [path, path])),
+  } }, requestUpdate: () => update.resolve() };
+  t.after(() => clearModelViews(host));
+  const ensure = () => ensureModelViews(host, shapes, 'floor');
+  ensure();
+  await update.promise;
+  const retained = loadedModelAssets(host).get(healthy.asset_id);
+  assert.ok(retained);
+  assert.equal(modelStatus(host, shapes[1].id), 'missing');
+  assert.equal(modelStatus(host, shapes[2].id), 'missing');
+  assert.equal(modelStatus(host, shapes[3].id), 'decode-error');
+  ensure();
+  assert.deepEqual(attempts, assets.map(asset => asset.url));
+
+  env.connected = false;
+  resumeModelViews(host); ensure();
+  assert.equal(attempts.length, 4, 'transport loss is not a retry signal');
+  env.connected = true;
+  resumeModelViews(host); resumeModelViews(host);
+  update = Promise.withResolvers();
+  ensure();
+  assert.equal(modelStatus(host, shapes[0].id), 'visible');
+  assert.equal(loadedModelAssets(host).get(healthy.asset_id), retained);
+  await update.promise;
+  ensure();
+  assert.deepEqual(attempts.slice(4), [temporary.url], 'one failed retry must not loop');
+
+  // A return while a request is still in flight is remembered exactly once.
+  const held = Promise.withResolvers();
+  temporaryResponse = () => held.promise;
+  resumeModelViews(host);
+  update = Promise.withResolvers();
+  ensure();
+  resumeModelViews(host);
+  held.resolve(new Response(null, { status: 503 }));
+  await update.promise;
+  temporaryResponse = () => new Response(bytes);
+  update = Promise.withResolvers();
+  ensure();
+  await update.promise;
+  assert.equal(modelStatus(host, shapes[1].id), 'visible');
+  assert.equal(loadedModelAssets(host).get(healthy.asset_id), retained);
+  assert.deepEqual([...modelViewFailures(host, shapes, 'floor', false)], [['missing', ['gone']], ['decode-error', ['invalid']]]);
+  assert.deepEqual(attempts.slice(4), [temporary.url, temporary.url, temporary.url]);
 });
 
 test('#1627 actual GLB decode merges compatible triangle lists and leaves BLEND draw packets sortable', async () => {
