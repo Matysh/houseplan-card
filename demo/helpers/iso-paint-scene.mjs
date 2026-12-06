@@ -68,7 +68,8 @@ export async function startIsoPaintScene({width=1480,height=1080,referenceRoot,b
 export async function settleIsoPaint(page) {
   await page.evaluate(async()=>{
     const card=window.__isoPaint,deadline=performance.now()+10000;
-    while(card._modeTransitionBusy||card._cameraTransition?.active||card._rotationTransition?.active||card._floorPreparation?.pending) {
+    while(card._modeTransitionBusy||card._cameraTransition?.active||card._plan3dHost?.returning
+      ||card._rotationTransition?.active||card._floorPreparation?.pending) {
       if(performance.now()>deadline)throw Error('Paint camera did not settle');
       await new Promise(resolve=>requestAnimationFrame(resolve));
     }

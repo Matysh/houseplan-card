@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, finish } from './serve.mjs';
-import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
+import { startIsoPaintScene, zoomIsoPaint } from './helpers/iso-paint-scene.mjs';
 
 const canvas = 'canvas[data-hp-plan-3d-ready]';
 const coords = (box, x, y) => [box.x + box.width * x, box.y + box.height * y];
@@ -43,37 +43,36 @@ async function read(page) {
 const freePose = page => page.evaluate(() => (window.__isoPaint ?? window.__card)._plan3dHost.freeCameraPose);
 
 async function traceFit(page, label, gesture, animated = true) {
-  const before = await freePose(page);
   await page.evaluate(() => {
     const host = (window.__isoPaint ?? window.__card)._plan3dHost;
     const { viewport } = host;
     const onPaint = viewport.onPaint;
-    window.__fitPaints = [];
+    const snapshot = ({ camera }) => [...camera.position.toArray(), ...camera.projectionMatrix.elements];
+    window.__fitPaints = [snapshot(viewport.painted)];
     window.__endFitTrace = () => { viewport.onPaint = onPaint; };
     viewport.onPaint = frame => {
-      window.__fitPaints.push({ position: frame.camera.position.toArray(), motion: frame.motion, time: performance.now() });
+      window.__fitPaints.push(snapshot(frame));
       onPaint(frame);
     };
   });
   await gesture();
   await page.waitForFunction(() => {
-    const host = (window.__isoPaint ?? window.__card)._plan3dHost;
-    return !host.returning && host.viewport.painted && !host.viewport.painted.motion;
+    const card = window.__isoPaint ?? window.__card, host = card._plan3dHost;
+    return !card._cameraTransition.active && !host.returning
+      && host.viewport.painted === host.frame && !host.viewport.painted?.motion;
   });
-  const after = await freePose(page);
   const frames = await page.evaluate(() => {
     window.__endFitTrace();
     return window.__fitPaints;
   });
-  const movement = distance(before.position, after.position);
-  assert.ok(movement > 5, label + ': the fit must move the camera');
-  const intermediates = frames.filter(({ position }) =>
-    distance(position, before.position) > movement * .02
-      && distance(position, after.position) > movement * .02);
+  const first = frames[0], last = frames.at(-1), movement = distance(first, last);
+  assert.ok(movement > .001, label + ': the fit must move the camera');
+  const intermediates = frames.filter(frame =>
+    distance(frame, first) > movement * .02 && distance(frame, last) > movement * .02);
   if (animated) assert.ok(intermediates.length > 0, label + ': no intermediate camera frame painted '
-    + JSON.stringify({ start: before.position, end: after.position, frames }));
+    + JSON.stringify({ frames: frames.length, movement }));
   else assert.equal(intermediates.length, 0, label + ': reduced motion must jump to the fitted pose');
-  return after;
+  return freePose(page);
 }
 
 function assertRestored(actual, expected) {
@@ -88,6 +87,16 @@ try {
   const view = await show3d(page), box = await view.boundingBox();
   assert.ok(box);
   const [x, y] = coords(box, .47, .58);
+  const [fitX, fitY] = coords(box, .12, .87);
+  const doubleClick = () => page.mouse.dblclick(fitX, fitY);
+  await zoomIsoPaint(page, 2.4);
+  await traceFit(page, 'fixed-camera double-click fit', doubleClick);
+  assert.equal((await read(page)).zoom, 1);
+  await traceFit(page, 'fixed-camera double-click return', doubleClick);
+  const fixedRestored = await read(page);
+  assert.equal(fixedRestored.zoom, 2.4);
+  assert.equal(fixedRestored.free, false);
+  await zoomIsoPaint(page, 1);
   const initial = await read(page);
   assert.ok(initial.position && initial.stageOwnsCaptions && initial.captionCount > 0 && initial.wallCount > 2 && initial.floorCount > 0,
     JSON.stringify(initial));
@@ -126,8 +135,6 @@ try {
   // The repeated native gesture restores the physical camera and lens, not
   // the retained scalar and crop of the underlying fixed preset.
   const beforeFit = await freePose(page);
-  const [fitX, fitY] = coords(box, .12, .87);
-  const doubleClick = () => page.mouse.dblclick(fitX, fitY);
   const fitted = await traceFit(page, 'double-click fit', doubleClick);
   assertRestored(await traceFit(page, 'double-click return', doubleClick), beforeFit);
   const buttonFit = () => page.locator('.head [data-hp="zoom-fit"]').click();

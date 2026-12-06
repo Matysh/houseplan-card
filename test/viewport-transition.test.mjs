@@ -21,8 +21,8 @@ function fakeClock() {
       cancelFrame: (handle) => callbacks.delete(handle),
     },
     callbacks,
-    step(time) {
-      now = time;
+    step(time, callbackTime = time) {
+      now = callbackTime;
       const entry = callbacks.entries().next().value;
       assert.ok(entry, 'one animation frame is scheduled');
       callbacks.delete(entry[0]);
@@ -80,6 +80,21 @@ test('controller settles exactly and owns one RAF', () => {
   assert.deepEqual(settled, [to]);
   assert.equal(controller.active, false);
   assert.equal(fake.callbacks.size, 0);
+});
+
+test('#1692 spatial fit starts after a slow paint ahead of its first callback', () => {
+  const fake = fakeClock();
+  const controller = new CameraTransitionController({ frame() {}, settled() {} }, fake.clock);
+  const from = camera(2, 200, 150, 400, 300);
+  const to = camera(1, 0, 0, 800, 600);
+  controller.start(from, to, 'fit', 650, 0, true);
+
+  fake.step(16, 1800);
+  assert.deepEqual(controller.presented, from);
+  fake.step(1816);
+  assert.ok(controller.presented.zoom < from.zoom && controller.presented.zoom > to.zoom);
+  fake.step(2450);
+  assert.equal(controller.active, false);
 });
 
 test('#1478 reduced-motion wheel steps publish immediately and settle once after the last input', () => {

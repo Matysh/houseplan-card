@@ -1,5 +1,7 @@
 import { easeTransitionProgress } from './mode-transition';
 
+export const SPATIAL_CAMERA_TRANSITION_MS = 650;
+
 export interface CameraViewBox { x: number; y: number; w: number; h: number }
 
 export interface CameraState {
@@ -137,6 +139,7 @@ export class CameraTransitionController {
     reason: CameraTransitionReason,
     duration: number,
     minimumSettleMs = 0,
+    startOnFrame = false,
   ): number {
     this.cancel(false);
     const token = ++this._token;
@@ -165,6 +168,11 @@ export class CameraTransitionController {
     const tick = (time: number): void => {
       const current = this._state;
       if (!current || current.token !== token) return;
+      if (startOnFrame) {
+        // Earlier callbacks may already have spent this frame drawing the scene.
+        current.startedAt = this._clock.now();
+        startOnFrame = false;
+      }
       const elapsed = time - current.startedAt;
       const settled = elapsed >= settleAfter;
       current.phase = settled ? 'settling' : 'running';

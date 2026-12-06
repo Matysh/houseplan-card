@@ -319,7 +319,7 @@ import {
   type HouseplanMode, type ModeTransitionState, type ModeVisualState, type ModeViewBox,
 } from './mode-transition';
 import {
-  CameraTransitionController, sameCameraState,
+  CameraTransitionController, sameCameraState, SPATIAL_CAMERA_TRANSITION_MS,
   type CameraState, type CameraTransitionReason, type CameraTransitionState,
 } from './viewport-transition'; import { measuredCardHeaderHeight, settleSoftStageLayout } from './boot-soft-layout';
 import {
@@ -1890,8 +1890,11 @@ export class HouseplanCard extends LitElement {
     this._cameraTransitionFit = { ...fit };
     const minimumSettleMs = reason !== 'wheel' ? 0 : this._renderProjection === 'iso'
       ? CAMERA_ISO_WHEEL_SETTLE_MS : CAMERA_WHEEL_MS;
+    const spatialFit = !!this._navigation3d && !this._kiosk && !this._screenCameraAutomatic
+      && (reason === 'fit' || reason === 'home' || reason === 'double-tap');
+    const motionMs = spatialFit ? SPATIAL_CAMERA_TRANSITION_MS : duration;
     this._cameraTransition.start(current, target, reason,
-      this._reducedMotion ? 0 : duration, minimumSettleMs);
+      this._reducedMotion ? 0 : motionMs, minimumSettleMs, spatialFit);
     return true;
   }
   private _cssColor(value: string | null | undefined, fallback: string): string {
