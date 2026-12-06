@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.0-beta.7 — 2026-12-07
+
 - In 3D, opaque built-in furniture and imported models hide the parts of devices behind them (#1703).
 - In 3D, Zigbee links follow the device under the pointer as the camera moves. Links are drawn as cylinders and cones in the scene. (#1704)
 
