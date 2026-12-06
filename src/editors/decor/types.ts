@@ -101,6 +101,11 @@ export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
   elevation_cm: number;
 }
 
+/** Presentation-only attributes for stock models synthesized from a furniture record. */
+export interface StockFurnitureModel extends DecorModel3d {
+  stock: { tint?: string; opacity: number };
+}
+
 export type DecorShape = DecorLine | DecorRect | DecorEllipse | DecorText | DecorFurniture | DecorImage | DecorModel3d;
 
 export function isImageBox(shape: DecorShape): shape is DecorImage | DecorModel3d {

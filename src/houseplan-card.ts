@@ -2,6 +2,8 @@ import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
 import { architecturalFloorTone } from './iso-architectural-tone';
 import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady, resumeModelViews,
   visibleModelShapes } from './model-assets';
+import { FurnitureCatalogClient } from './furniture-catalog';
+import type { StockFurnitureModel } from './editors/decor/types';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
 import { floorCacheKeys, cacheSha256 } from './floor-cache-key';
@@ -356,7 +358,7 @@ import { ISO_LAB_FLOOR_MARKERS, ISO_LAB_FURNITURE } from './iso-lab-camera';
 import type { PlanLightFieldSource } from './plan-3d-light-field';
 import {acceptedViewFrame, canonicalPhysicalCamera, hasMeasuredViewSize, physicalViewCamera, presentedView, presentedViewPlane, shouldRebaseViewFrame, type ProjectionViewFrame, type ViewPlane} from './projection-view-camera';
 import { FURNITURE_HEIGHT_SCALE, furnitureParts, tvCabinetSurfaceCm } from './iso-lab-furniture';
-import { furnitureVerticalSize } from './furniture-height';
+import { FURNITURE_NOMINAL_CM_SCALE, furnitureVerticalSize } from './furniture-height';
 import type { Plan3dFitPoint } from './iso-scene-geometry';
 import { tvCabinet, tvOnCabinet } from './tv-mount';
 import {desktopSurface, TOWER_BOX} from './iso-lab-workstation';
@@ -4672,6 +4674,8 @@ export class HouseplanCard extends LitElement {
   public disconnectedCallback(): void {
     this._spatial.dispose();
     clearModelViews(this);
+    clearModelViews(this._stockModelHost);
+    this._furnitureCatalog.release();
     this._spatial.startupSource = undefined;
     this._floorPreparation?.dispose(); this._floorPreparation = null; this._floorPendingMode = null;
     this._startupFloor?.dispose(); this._startupFloor = undefined; this._startupStyle = undefined;
@@ -7370,6 +7374,13 @@ export class HouseplanCard extends LitElement {
    * Bearer header or an `authSig` signed path, and an element sends neither.
    * So the card asks the backend to sign what it is about to display.
    */
+  public readonly _furnitureCatalog = new FurnitureCatalogClient(this);
+  private readonly _stockModelHost = {
+    get planHost() { return this.card.planHost; },
+    requestUpdate() { return this.card.requestUpdate(); },
+    card: this,
+  };
+
   private _signer = new ContentSigner(() => this.requestUpdate());
 
   /** Display url: a signature we hold and still trust, else nothing. */
@@ -7380,6 +7391,11 @@ export class HouseplanCard extends LitElement {
   private _referencedContentUrls(): Set<string> {
     const urls = referencedContentUrls(this._serverCfg);
     for (const asset of this._decorAssets.values()) urls.add(asset.url);
+    for (const shape of this._decorList) {
+      if (shape.kind !== 'furniture') continue;
+      const preview = this._furnitureCatalog.preview(shape);
+      if (preview) urls.add(preview);
+    }
     return urls;
   }
 
@@ -8919,7 +8935,7 @@ export class HouseplanCard extends LitElement {
       } else if (item.kind === 'furniture' && (item.height_cm != null || item.elevation_cm != null)) {
         const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
         const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
-        const { height, elevation } = furnitureVerticalSize(shape);
+        const { height, elevation } = furnitureVerticalSize(shape, this._furnitureCatalog.variant(shape));
         const lift = cabinet && shape.elevation_cm == null
           ? tvCabinetSurfaceCm() * FURNITURE_HEIGHT_SCALE * gridVisualScale(this._cellCm) : 0;
         box = shape;
@@ -11884,8 +11900,13 @@ export class HouseplanCard extends LitElement {
     if (paint !== 'all' && decorShapes.some(({shape})=>shape.kind==='furniture')) void FURNITURE_VOLUME_RUNTIME.ensure(this);
     // Tilted Lab furniture sits above floor light. Keep flat/unsupported decor
     // in its original slot; each object is painted exactly once.
-    if (paint === 'floor') decorShapes = decorShapes.filter(({ shape }) => shape.kind !== 'furniture' || !furnitureParts(shape.symbol));
-    const shapes = decorShapes.map(({record, shape: sh, owner, cabinet}) => guard([this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
+    if (paint === 'floor') decorShapes = decorShapes.filter(({ shape }) => shape.kind !== 'furniture'
+      || (!furnitureParts(shape.symbol) && !this._furnitureCatalog.variant(shape)));
+    const shapes = decorShapes.map(({record, shape: sh, owner, cabinet}) => {
+      const signedPreview = sh.kind === 'furniture' && paint === 'all' && !staticOnly
+        ? this._display(this._furnitureCatalog.preview(sh)) : '';
+      const preview = this._furnitureCatalog.previewAvailable(signedPreview) ? signedPreview : '';
+      return guard([preview, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
       editing && this._decorSel === owner.id, erasing, preparedSelect,
       sh.kind === 'image' && !this._decorAssets.has(sh.asset_id) && editing], () => {
       const cls = 'dshape' + (editing && this._decorSel === owner.id ? ' dsel' : '');
@@ -11978,8 +11999,8 @@ export class HouseplanCard extends LitElement {
         // physical plan zoom.
         // An unknown symbol renders as nothing: a plan from a newer card must
         // open in an older one, not break it.
-        const art = furnitureGraphic(sh.symbol, this);
-        if (!art) return nothing;
+        const original = furnitureGraphic(sh.symbol, this);
+        const art = original ?? { d: 'M0 0 H100 V100 H0 Z', viewW: 100, viewH: 100 };
         const tower = sh.symbol === 'computer' && sh.workstation === 'tower';
         const tr = furnitureRenderTransform(sh, W, H, tower ? TOWER_BOX.width : art.viewW,
           tower ? TOWER_BOX.height : art.viewH);
@@ -12005,8 +12026,25 @@ export class HouseplanCard extends LitElement {
             data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${d}" transform=${transform}
             vector-effect="non-scaling-stroke"
             @pointerdown=${down}></path>` : nothing}`;
+        if (preview) {
+          const tint = sh.color ? style.color : undefined;
+          const tintId = 'hp-furniture-tint-' + sh.id;
+          const factors = tint && [1, 3, 5].map(i => .78 + .22 * parseInt(tint.slice(i, i + 2), 16) / 255);
+          const width = tower ? TOWER_BOX.width : art.viewW;
+          const height = tower ? TOWER_BOX.height : art.viewH;
+          return svg`${factors ? svg`<defs><filter id=${tintId} color-interpolation-filters="sRGB">
+            <feComponentTransfer><feFuncR type="linear" slope=${factors[0]}></feFuncR>
+            <feFuncG type="linear" slope=${factors[1]}></feFuncG>
+            <feFuncB type="linear" slope=${factors[2]}></feFuncB></feComponentTransfer></filter></defs>` : nothing}
+            <image class="${cls}" data-hp="decor" data-id=${sh.id}
+            data-kind="furniture" data-symbol=${sh.symbol} data-furniture-preview="catalog"
+            href=${preview} width=${width} height=${height} preserveAspectRatio="none"
+            transform=${tr} opacity=${style.opacity} filter=${factors ? 'url(#' + tintId + ')' : nothing}
+            @error=${() => this._furnitureCatalog.failedPreview(preview)} @pointerdown=${down} @dblclick=${dbl}></image>
+            ${preparedSelect || erasing ? svg`<g opacity="0" pointer-events="none">${draw(art.d, tr)}</g>` : nothing}`;
+        }
         // Use the same crop of the original computer drawing as the volume model.
-        if (tower) return svg`<g transform=${tr}><svg width=${TOWER_BOX.width} height=${TOWER_BOX.height}
+        if (tower && original) return svg`<g transform=${tr}><svg width=${TOWER_BOX.width} height=${TOWER_BOX.height}
           viewBox=${`${TOWER_BOX.x} 0 ${TOWER_BOX.width} ${TOWER_BOX.height}`} overflow="hidden">${draw(art.d,nothing)}</svg></g>`;
         const surface = desktopSurface(sh.symbol);
         const pc = surface && sh.workstation === 'mounted' && furnitureGraphic('computer',this);
@@ -12039,7 +12077,8 @@ export class HouseplanCard extends LitElement {
           )}</text>`;
       }
       return nothing;
-    }));
+    });
+    });
     // живое превью рисуемой фигуры
     let draft: unknown = nothing;
     const d = staticOnly ? null : this._decorDraft;
@@ -14633,6 +14672,7 @@ export class HouseplanCard extends LitElement {
     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
     const ledDevs = leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
     const disp = this._spaceDisplayForRender();
+    this._furnitureCatalog.update(iso && this._mode === 'view');
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
     ensureModelViews(this, models, space.id);
     if (iso && this._loadOk && !this._floorSwitch && !this._modeTransitionBusy) {
@@ -14661,6 +14701,7 @@ export class HouseplanCard extends LitElement {
     let useFurnitureVolume = iso && disp.showBorders && ISO_LAB_FURNITURE && this._mode === 'view';
     let stairVolumes: ReturnType<StairViewRuntime['volumeItems']> | undefined;
     const furniture3d: import('./plan-3d-world').Plan3dFurniture[] = [];
+    const stock: StockFurnitureModel[] = [];
     try {
       if (isoScene && isoRuntime) {
         this._renderGlowLayer(space, disp, view, sources => currentWallLights.push(...sources));
@@ -14672,7 +14713,19 @@ export class HouseplanCard extends LitElement {
             const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
             const liftCm = cabinet ? tvCabinetSurfaceCm() : 0;
             const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
-            furniture3d.push({ record: item, cabinet, shape, liftCm, color: this._decorResolvedStyle(item).color, opacity: .65 });
+            const style = this._decorResolvedStyle(item);
+            const description = this._furnitureCatalog.variant(shape);
+            const parts = this._furnitureCatalog.fallback(shape);
+            const fallback = description && parts ? { parts, height: description.height, elevation: description.elevation } : undefined;
+            furniture3d.push({ record: item, cabinet, shape, liftCm, color: style.color, opacity: .65, fallback });
+            if (description && style.opacity > 0) {
+              const size = furnitureVerticalSize(shape, description);
+              stock.push({ id: item.id, kind: 'model3d', asset_id: description.model, name: item.symbol,
+                x: shape.x, y: shape.y, w: shape.w, h: shape.h, angle: shape.angle,
+                flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
+                elevation_cm: size.elevation + (shape.elevation_cm == null ? liftCm * FURNITURE_NOMINAL_CM_SCALE : 0),
+                stock: { tint: item.color ? style.color : undefined, opacity: style.opacity } });
+            }
           }
         }
         stairVolumes = this._stairsView.volumeItems(isoScene.camera);
@@ -14698,6 +14751,14 @@ export class HouseplanCard extends LitElement {
       view = this._authoredView(this._viewOr(this._baseVb('flat', null)), 'flat');
     }
     const spatial = isoFrame?.layers.structural === true;
+    const customAssets = loadedModelAssets(this);
+    const customShapes = visibleModelShapes(this, models);
+    const stockSelection = spatial && (!models.length || this._floorModelsReady())
+      ? this._furnitureCatalog.pickModels(stock, customShapes, customAssets) : [];
+    ensureModelViews(this._stockModelHost, stockSelection, space.id + ':' + this._furnitureCatalog.revision,
+      this._furnitureCatalog.models());
+    const stockShapes = visibleModelShapes(this._stockModelHost, stockSelection);
+    const stockIds = new Set(stockShapes.map(shape => shape.id));
     const roomHover = this._roomHoverPaths(space);
     let sun3d: readonly import('./iso-sun').IsoSunLight[] = [];
     if (isoScene) this._renderSunRays(space, { physical: isoScene.physical, accept: beams => { sun3d = beams; } });
@@ -14719,7 +14780,8 @@ export class HouseplanCard extends LitElement {
         const catalogueState = volumeCatalog ? FURNITURE_VOLUME_RUNTIME.state() : undefined;
         const strokes = !disp.hideDecor && decor.some(shape => shape.kind === 'model3d'
           ? modelStatus(this, shape.id) !== 'visible'
-          : shape.kind !== 'furniture' || !useFurnitureVolume || !furnitureParts(shape.symbol));
+          : shape.kind !== 'furniture' || !useFurnitureVolume
+            || (!furnitureParts(shape.symbol) && !this._furnitureCatalog.variant(shape)));
         const zeroWalls = this._zeroWalls();
         const stairs = this._curSpaceCfg?.stairs;
         if (!strokes && !zeroWalls.lines.length && !stairs?.length) return;
@@ -14729,7 +14791,7 @@ export class HouseplanCard extends LitElement {
         // redraw. Key the captured ink by value so a frame-settle update
         // cannot repeatedly cancel the same in-flight decode.
         const key = [scope, neutral, bounds.x, bounds.y, bounds.w, bounds.h, this._cellCm, decor, disp.hideDecor, modelRevision(this),
-          useFurnitureVolume, catalogueState, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
+          useFurnitureVolume, catalogueState, this._furnitureCatalog.revision, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
         // All flat ink needs projected detail, including down stairs, shapes
@@ -14804,9 +14866,12 @@ export class HouseplanCard extends LitElement {
           wallBase: wallBase && { paths: wallBase.paths, bounds: content.all },
           roomHover: this._spatialRoomHoverPaint(roomHover, content.all),
           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
-          rooms: rooms3d(roomFills), furniture: furniture3d, stairs: this._stairsView.physicalItems(),
-          modelShapes: visibleModelShapes(this, models),
-          modelAssets: loadedModelAssets(this), modelAssetRevision: modelRevision(this),
+          rooms: rooms3d(roomFills), furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
+          furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
+          stairs: this._stairsView.physicalItems(),
+          modelShapes: [...customShapes, ...stockShapes],
+          modelAssets: new Map([...customAssets, ...loadedModelAssets(this._stockModelHost)]),
+          modelAssetRevision: [modelRevision(this), modelRevision(this._stockModelHost)].join(':'),
           ribbons: this._ledRt(space)?.plan3dLedRibbons(this as never, space, disp.glow),
           decorWidth: NORM_W, decorHeight: this._decorH,
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({

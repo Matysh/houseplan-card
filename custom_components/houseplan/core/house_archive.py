@@ -33,8 +33,15 @@ from .backup_archive import (
 from .constants import MAX_EXPORT_BYTES
 from .content_index import internal_reference
 from .decor_assets import DecorAssetError, validate_asset
+from .furniture_catalog import CatalogError, validate_ref
 from .house_document import parse_document, sanitize_image_urls
-from .house_prefix import MIMETYPE, PREFIX_BYTES, canonical_prefix, classify_prefix
+from .house_prefix import (
+    MIMETYPE,
+    MIMETYPE_V2,
+    PREFIX_BYTES,
+    canonical_prefix,
+    classify_prefix,
+)
 from .import_export import ImportFailure
 from .input_policy import InputLimit, checkpoint, current_policy
 from .model_assets import MAX_MODEL_BYTES
@@ -42,6 +49,7 @@ from .validation import MAX_PLAN_BYTES
 
 FORMAT = "houseplan-plan-transfer"
 ARCHIVE_VERSION = 1
+CATALOG_ARCHIVE_VERSION = 2
 MAX_ARCHIVE_BYTES = 576 * 1024**2
 MAX_EXPANDED_BYTES = 576 * 1024**2
 MAX_ENTRIES = 512
@@ -77,7 +85,21 @@ def _validated_image(raw, extension, refs):
     return extension, mime
 
 
-def build_archive(path: Path, document: dict, read_image, reserve=None) -> dict:
+def _catalog_refs(value) -> list[dict]:
+    if not isinstance(value, list) or not 1 <= len(value) <= 16:
+        raise fail()
+    try:
+        refs = [validate_ref(row) for row in value]
+    except CatalogError as error:
+        raise fail() from error
+    if len({ref["sha256"] for ref in refs}) != len(refs):
+        raise fail()
+    return refs
+
+
+def build_archive(path: Path, document: dict, read_image, reserve=None, catalog_refs=None) -> dict:
+    version = CATALOG_ARCHIVE_VERSION if catalog_refs else ARCHIVE_VERSION
+    references = _catalog_refs(catalog_refs) if catalog_refs else []
     document = copy.deepcopy(document)
     sanitize_image_urls(document)
     document = parse_document(json_bytes(document, MAX_EXPORT_BYTES))
@@ -101,7 +123,7 @@ def build_archive(path: Path, document: dict, read_image, reserve=None) -> dict:
                 raise fail("zip_limit")
             return _entry(raw, name)
 
-        add("mimetype", MIMETYPE, stored=True)
+        add("mimetype", MIMETYPE_V2 if references else MIMETYPE, stored=True)
         for ref in image_refs(document["payload"]["config"]):
             row = {"ref": ref.record(), "name": ref.name}
             logical = internal_reference(str(ref.target[ref.key])) if ref.kind == "plan" else None
@@ -128,14 +150,17 @@ def build_archive(path: Path, document: dict, read_image, reserve=None) -> dict:
                     row["blob"] = name
             images.append(row)
         doc = add("document.json", json_bytes(document, MAX_EXPORT_BYTES))
-        manifest = {"format": FORMAT, "archive_version": ARCHIVE_VERSION,
+        manifest = {"format": FORMAT, "archive_version": version,
                     "complete": all("blob" in row for row in images), "document": doc,
                     "images": images, "blobs": blobs}
+        if references:
+            manifest["furniture_catalogs"] = references
         add("manifest.json", json_bytes(manifest, MAX_MANIFEST_BYTES))
     if path.stat().st_size > min(MAX_ARCHIVE_BYTES, current_policy().archive_bytes):
         raise fail("zip_limit")
     with path.open("rb") as source:
-        if source.read(len(canonical_prefix())) != canonical_prefix():
+        prefix = canonical_prefix(version)
+        if source.read(len(prefix)) != prefix:
             raise fail()
     return manifest
 
@@ -208,14 +233,21 @@ def read_archive(path: Path, check=None) -> HousePayload:
             if first.header_offset != 0 or first.extra or first.flag_bits or first.compress_type != zipfile.ZIP_STORED:
                 raise fail()
             reader = Reader(archive, check)
-            if reader.read("mimetype", PREFIX_BYTES) != MIMETYPE:
+            mime = reader.read("mimetype", PREFIX_BYTES)
+            if mime not in (MIMETYPE, MIMETYPE_V2):
                 raise fail()
+            version = CATALOG_ARCHIVE_VERSION if mime == MIMETYPE_V2 else ARCHIVE_VERSION
+            keys = {"format", "archive_version", "complete", "document", "images", "blobs"}
+            if version == CATALOG_ARCHIVE_VERSION:
+                keys.add("furniture_catalogs")
             manifest = strict_json(reader.read("manifest.json", MAX_MANIFEST_BYTES), MAX_MANIFEST_BYTES)
-            if (set(manifest) != {"format", "archive_version", "complete", "document", "images", "blobs"}
+            if (not isinstance(manifest, dict) or set(manifest) != keys
                     or manifest["format"] != FORMAT or type(manifest["archive_version"]) is not int
-                    or manifest["archive_version"] != ARCHIVE_VERSION or type(manifest["complete"]) is not bool
+                    or manifest["archive_version"] != version or type(manifest["complete"]) is not bool
                     or not isinstance(manifest["images"], list) or not isinstance(manifest["blobs"], dict)):
                 raise fail()
+            if version == CATALOG_ARCHIVE_VERSION:
+                _catalog_refs(manifest["furniture_catalogs"])
             document_meta = _descriptor(manifest["document"], "document.json", MAX_EXPORT_BYTES)
             workstation_repairs: dict[str, Any] = {}
             document = parse_document(reader.checked("document.json", document_meta, MAX_EXPORT_BYTES),

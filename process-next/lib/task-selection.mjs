@@ -62,6 +62,9 @@ const AGGREGATION_BOUNDARIES = new Map([
 const ADDRESS = [
     [/^custom_components\/houseplan\/websocket_api\.py$/, ['tests_backend/test_ha_websocket.py']],
     [/^custom_components\/houseplan\/core\/furniture_workstation\.py$/, ['tests_backend/test_furniture_workstation.py','test/furniture-workstation.test.mjs'], ['test/furniture-volume-generator.test.mjs']],
+    [/^(?:src\/furniture-catalog\.ts|custom_components\/houseplan\/(?:core\/)?furniture_catalog\.py|tools\/furniture-catalog\/)/,
+        ['tests_backend/test_furniture_catalog.py', 'test/furniture-catalog.test.mjs'],
+        ['demo/smoke_furniture_catalog.mjs']],
     [/^src\/editors\/hp-icon-picker\.ts$/, ['demo/smoke_device_icon_picker.mjs'], ['demo/smoke_standalone_entry.mjs']],
     [/^src\/editors\/space-dialog-draft\.ts$/, ['test/space-settings-945.test.mjs'], ['demo/smoke_space_settings_form.mjs']],
     [/^src\/standalone-icon-catalog\.ts$/, ['test/bundle-assets.test.mjs','demo/smoke_standalone_entry.mjs']],

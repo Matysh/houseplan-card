@@ -545,6 +545,7 @@ interface DeviceInboxDialogState {
 
 export interface HouseplanEditorHostPort {
   readonly planHost: PlanHost;
+  readonly _furnitureCatalog: import('./furniture-catalog').FurnitureCatalogClient;
   readonly _presentation: HostPresentationContext;
   readonly ownerDocument:Document;
   _modeChromeKey(width:number):string;
@@ -4917,8 +4918,9 @@ public _furnShiftDetach(): void {
 
 public _furnPick(symbol: string): void {
     this._clearFurniturePreview();
-    const d = furnitureDefaultCm(symbol);
-    this.host._furnPalette = { symbol, w: d.w, h: d.h };
+    const item = this.host._furnitureCatalog?.item(symbol);
+    const dimensions = item ? { w: item.width, h: item.depth } : furnitureDefaultCm(symbol);
+    this.host._furnPalette = { symbol, ...dimensions };
     this._furnShiftAttach();
 }
 
@@ -4937,6 +4939,7 @@ public _resolveFurniturePlacement(
     const snapped = this._decorSnap(raw, pointerType);
     return resolveFurniturePlacement({
       symbol: pal.symbol,
+      catalogSymbol: !!this.host._furnitureCatalog?.item(pal.symbol),
       widthCm: pal.w,
       depthCm: pal.h,
       point: [snapped[0], snapped[1]],
@@ -4965,12 +4968,15 @@ public _renderFurniturePlacementPreview(
 ): TemplateResult | typeof nothing {
   const placement = this._furniturePreviewPlacement();
   if (!placement) return nothing;
-  const art = furnitureGraphic(placement.symbol);
-  if (!art) return nothing;
+  const href = this.host._display(this.host._furnitureCatalog?.preview(placement.symbol));
+  const art = furnitureGraphic(placement.symbol) ?? { d: 'M0 0 H100 V100 H0 Z', viewW: 100, viewH: 100 };
   const transform = furnitureRenderTransform(
     placement, NORM_W, this.host._decorH, art.viewW, art.viewH,
   );
   const style = this.host._decorStyle;
+  if (href) return svg`<image class="furniture-placement-preview" data-symbol=${placement.symbol}
+    href=${href} width=${art.viewW} height=${art.viewH} transform=${transform} opacity=${style.opacity}
+    preserveAspectRatio="none" pointer-events="none" aria-hidden="true"></image>`;
   const strokeWidth = furnitureStrokePx(
     decorCmToUnits(style.widthCm, this.host._cellCm, this.host._gridPitch),
     furnitureScreenScale,

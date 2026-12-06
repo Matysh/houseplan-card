@@ -26,7 +26,7 @@ export function classifyHousePrefix(input: Uint8Array): HousePrefixKind {
   const body = bytes.subarray(38, 38 + size);
   const match = /^application\/vnd\.houseplan\.plan\+zip;version=([1-9][0-9]{0,5})$/.exec(decoder.decode(body));
   if (!match || crc32(body) !== view.getUint32(14, true)) return 'other';
-  return match[1] === '1' ? 'house' : 'unsupported';
+  return match[1] === '1' || match[1] === '2' ? 'house' : 'unsupported';
 }
 
 export async function readHousePrefix(file: Blob): Promise<{ kind: HousePrefixKind; zip: boolean }> {

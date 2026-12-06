@@ -1,4 +1,12 @@
 {
+  "gs.furniture_auto": "Download furniture catalog automatically",
+  "gs.furniture_hint": "Home Assistant checks for the official package when you open 3D and caches it locally.",
+  "gs.furniture_install": "Install furniture package from file",
+  "gs.furniture_loading": "Preparing furniture catalog…",
+  "gs.furniture_status": "Furniture catalog: {reason}",
+  "gs.furniture_unavailable": "The official package could not be downloaded.",
+  "gs.furniture_invalid": "The package could not be verified.",
+  "gs.furniture_ready": "Furniture catalog {version} is installed.",
   "gs.optimize_group_geometry": "Geometry and positions",
   "gs.optimize_group_model": "Model maintenance",
   "gs.optimize_group_references": "Bindings and records",

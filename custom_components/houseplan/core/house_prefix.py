@@ -7,6 +7,7 @@ import zlib
 
 PREFIX_BYTES = 1024
 MIMETYPE = b"application/vnd.houseplan.plan+zip;version=1"
+MIMETYPE_V2 = b"application/vnd.houseplan.plan+zip;version=2"
 _FAMILY = re.compile(rb"application/vnd\.houseplan\.plan\+zip;version=([1-9][0-9]{0,5})\Z")
 
 
@@ -36,4 +37,4 @@ def classify_prefix(raw: bytes) -> str:
     number = int(match[1])
     if raw[:38 + size] != canonical_prefix(number):
         return "other"
-    return "house" if number == 1 else "unsupported"
+    return "house" if number in (1, 2) else "unsupported"

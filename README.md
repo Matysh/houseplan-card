@@ -116,7 +116,11 @@ its link on the device.
   a sauna are plans of their own, just the same.
 - **Everything is drawn and set up in the browser.** One editor is for walls,
   rooms, doors and windows; another for devices and how they look; a third for
-  furniture, labels and lines. A plan you already have in Sweet Home 3D, Easy
+  furniture, labels and lines. Home Assistant downloads the official furniture catalog
+  from GitHub the first time you open 3D and keeps it locally. Once installed, the
+  catalog also supplies the 2D top views. In general settings admins can turn off
+  automatic downloads or install the catalog ZIP offline.
+  A plan you already have in Sweet Home 3D, Easy
   Floorplan or a picture-elements card can be brought over, and your own can be
   saved as PDF or SVG.
 

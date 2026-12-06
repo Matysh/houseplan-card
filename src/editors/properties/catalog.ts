@@ -82,6 +82,7 @@ export interface PropertiesCatalogContext {
   textBox(shape: DecorShape): { w: number; h: number };
   fontCm(shape: DecorShape): number;
   imageName(asset: string): string;
+  furnitureDimensions?(shape: Extract<DecorShape, { kind: 'furniture' }>): { height: number; elevation: number } | undefined;
   textName?(shape: DecorShape): string;
   openingReference: OpeningDimension | null;
   openingSides: [string, string];
@@ -314,7 +315,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         if (shape.kind === 'furniture') {
           featureTitle = 'furniture'; reflection(shape);
           if (context.sceneHeightsEditable) {
-            const vertical = furnitureVerticalSize({symbol:shape.symbol,workstation:shape.workstation});
+            const vertical = furnitureVerticalSize({symbol:shape.symbol,workstation:shape.workstation}, context.furnitureDimensions?.(shape));
             features.push(
               {key:'furniture_height',label:'model_height',value:shape.height_cm ?? null,unit:'cm',
                 min:.1,max:10000,placeholder:vertical.height,wide:true},

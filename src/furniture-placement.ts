@@ -26,6 +26,7 @@ export interface FurniturePlacement {
 
 export interface FurniturePlacementInput {
   symbol: string;
+  catalogSymbol?: boolean;
   widthCm: number;
   depthCm: number;
   /** Already resolved decor/grid snap point, in render units. */
@@ -165,11 +166,11 @@ export function snapFurnitureToWall(
 export function resolveFurniturePlacement(input: FurniturePlacementInput): FurniturePlacement | null {
   const {
     symbol, widthCm, depthCm, point, canvasW, canvasH, cellCm, gridPitch,
-    walls, wallReach, free = false, intentPoint = point, preferredNormal,
+    walls, wallReach, free = false, intentPoint = point, preferredNormal, catalogSymbol,
   } = input;
   // The magnet needs the catalogue (sizes), not the artwork: designer art is
   // lazy (#474) and must not refuse a placement while the chunk is pending.
-  if (!furnitureSymbol(symbol) || !(canvasW > 0) || !(canvasH > 0)
+  if (!(catalogSymbol || furnitureSymbol(symbol)) || !(canvasW > 0) || !(canvasH > 0)
       || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) return null;
   const safeIntent: readonly [number, number] = Number.isFinite(intentPoint[0])
     && Number.isFinite(intentPoint[1]) ? intentPoint : point;

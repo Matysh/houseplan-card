@@ -285,6 +285,8 @@ export interface StaticRenderOpts {
   displayUrl?: (raw: string) => string;
   /** Resolve a persisted decor image id to its authenticated content path. */
   decorAssetUrl?: (assetId: string) => string;
+  furniturePreview?: (shape: Extract<DecorShape, { kind: 'furniture' }>) => string;
+  furniturePreviewFailed?: (href: string) => void;
   decorModelTopView?: (assetId: string, instanceId: string) => string | undefined;
   /** Marks a protected backdrop as loaded/paintable for continuity barriers. */
   assetLoaded?: (raw: string, paintedUrl: string) => void;
@@ -756,12 +758,13 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   const bgHref = space.bg ? (o.displayUrl ? o.displayUrl(space.bg.href) : space.bg.href) : '';
   const backdropPaint = space.bg ? backdropPaintBox(space.bg,cellCm) : null;
   const decorImages = (spCfg.decor || []).flatMap((shape: DecorShape) => {
-    if (disp.hideDecor || (shape?.kind !== 'image' && shape?.kind !== 'model3d')) return [];
+    if (disp.hideDecor || (shape?.kind !== 'image' && shape?.kind !== 'model3d' && shape?.kind !== 'furniture')) return [];
     const projection = projectDecorImage(shape, NORM_W, NORM_W);
     if (!projection) return [];
     const [x, y, w, h, opacity, transform] = projection;
     const raw = shape.kind === 'image' ? o.decorAssetUrl?.(shape.asset_id) ?? '' : '';
     const href = shape.kind === 'model3d' ? o.decorModelTopView?.(shape.asset_id, shape.id)
+      : shape.kind === 'furniture' ? o.furniturePreview?.(shape)
       : raw && o.displayUrl ? o.displayUrl(raw) : raw;
     if (!href) return shape.kind === 'model3d' ? [
       svg`<rect class="dmodel-contour" data-hp="decor" data-id=${shape.id} data-kind="model3d"
@@ -773,6 +776,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
       href=${href} x=${x} y=${y} width=${w} height=${h}
       opacity=${opacity}
       @load=${raw ? () => o.assetLoaded?.(raw, href) : nothing}
+      @error=${shape.kind === 'furniture' ? () => o.furniturePreviewFailed?.(href) : nothing}
       preserveAspectRatio="none" transform=${transform} pointer-events="none"></image>`];
   });
   // The static card paints the same four-phase environment as full View.

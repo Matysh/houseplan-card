@@ -7,7 +7,7 @@ import {
   adoptDecorAssets, initialDecorImageCm, type DecorAsset,
 } from './decor-assets';
 import {
-  FURNITURE_GROUPS, furnitureGraphic, furnitureOfGroup,
+  FURNITURE_GROUPS, furnitureGraphic, furnitureOfGroup, type FurnitureSymbol,
   furnitureSignedFieldCm, furnitureSignedFieldValue, type FurnitureGroup,
 } from './furniture';
 import { GENERATED_FURNITURE_MENU } from './furniture-menu-art.generated';
@@ -299,18 +299,53 @@ export class DecorImageEditor<Snapshot> {
     </div>`;
   }
 
+  private furnitureSymbols(): FurnitureSymbol[] {
+    const published = this.host._furnitureCatalog?.symbols();
+    const merged = new Map(FURNITURE_GROUPS.flatMap(group => furnitureOfGroup(group)).map(item => [item.id, item]));
+    for (const id of merged.keys()) if (this.host._furnitureCatalog?.item(id)?.hidden) merged.delete(id);
+    for (const [id, item] of published ?? []) {
+      merged.set(id, { id, group: item.group, category: item.category, w: item.width, h: item.depth });
+    }
+    return [...merged.values()];
+  }
+
+  private furnitureName(id: string): string {
+    const item = this.host._furnitureCatalog?.item(id);
+    return item ? item.name[langOf(this.host._presentation, this.host._config?.language) === 'ru' ? 'ru' : 'en']
+      : this._tool(('furn.sym_' + id) as ToolsI18nKey);
+  }
+
+  private furnitureCategories(symbols: readonly FurnitureSymbol[]) {
+    const categories = new Map<string, { id: string; group: FurnitureGroup; art?: (typeof GENERATED_FURNITURE_MENU)[number]['art']; cover: string }>();
+    for (const symbol of symbols) {
+      if (categories.has(symbol.category)) continue;
+      const item = GENERATED_FURNITURE_MENU.find(category => category.id === symbol.category);
+      categories.set(symbol.category, { id: symbol.category, group: symbol.group, art: item?.art, cover: symbol.id });
+    }
+    const order: readonly string[] = GENERATED_FURNITURE_MENU.map(item => item.id);
+    return [...categories.values()].sort((a, b) => {
+      const first = order.indexOf(a.id), second = order.indexOf(b.id);
+      return (first < 0 ? order.length : first) - (second < 0 ? order.length : second);
+    });
+  }
+
+  private categoryName(item: ReturnType<DecorImageEditor<Snapshot>['furnitureCategories']>[number]): string {
+    return item.art ? this._tool(('furn.cat_' + item.id) as ToolsI18nKey) : this.furnitureName(item.cover);
+  }
+
   public renderFurniturePalette(): TemplateResult {
     const pal = this.host._furnPalette;
     const categoryId = this.host._furnCategory;
-    const allSymbols = FURNITURE_GROUPS.flatMap((group) => furnitureOfGroup(group));
-    const categories = GENERATED_FURNITURE_MENU.filter((item) =>
-      allSymbols.some((symbol) => symbol.category === item.id));
+    const allSymbols = this.furnitureSymbols();
+    const categories = this.furnitureCategories(allSymbols);
     const category = categories.find((item) => item.id === categoryId) || null;
     const variants = category
       ? allSymbols.filter((symbol) => symbol.category === category.id)
       : [];
     const unit = this.host._t(this.host._imperial ? 'gs.unit_ft' : 'gs.unit_m');
     const preview = (id: string): TemplateResult => {
+      const href = this.host._display(this.host._furnitureCatalog?.preview(id));
+      if (href) return html`<img class="furnprev hpf-tile-art" src=${href} alt="" draggable="false">`;
       const art = furnitureGraphic(id);
       if (!art) {
         return svg`<svg class="furnprev hpf-tile-art" aria-hidden="true"></svg>` as unknown as TemplateResult;
@@ -321,8 +356,8 @@ export class DecorImageEditor<Snapshot> {
         vector-effect="non-scaling-stroke" stroke-linecap="round"
         stroke-linejoin="round"></path></svg>` as unknown as TemplateResult;
     };
-    const categoryPreview = (item: (typeof GENERATED_FURNITURE_MENU)[number]): TemplateResult =>
-      svg`<svg class="furnprev furncatprev hpf-tile-art hpf-tile-art-large" viewBox=${`0 0 ${item.art.viewW} ${item.art.viewH}`}
+    const categoryPreview = (item: typeof categories[number]): TemplateResult =>
+      !item.art ? preview(item.cover) : svg`<svg class="furnprev furncatprev hpf-tile-art hpf-tile-art-large" viewBox=${`0 0 ${item.art.viewW} ${item.art.viewH}`}
         preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path
         d=${item.art.d} fill="none" stroke="currentColor" stroke-width="1.5"
         vector-effect="non-scaling-stroke" stroke-linecap="round"
@@ -353,14 +388,14 @@ export class DecorImageEditor<Snapshot> {
             <ha-icon icon="mdi:arrow-left"></ha-icon>${this._tool('furn.back_to_categories')}
           </button>
           <div class="furngroup" data-category=${category.id}>
-            ${this._tool(`furn.cat_${category.id}` as ToolsI18nKey)}
+            ${this.categoryName(category)}
           </div>
           <div class="furnrow furnvariants">
             ${variants.map((symbol) => html`<button
               data-hp="furniture-item" data-id=${symbol.id} class="furnitem ${pal?.symbol === symbol.id ? 'on' : ''}" data-symbol=${symbol.id}
-              title=${this._tool(`furn.sym_${symbol.id}` as ToolsI18nKey)}
+              title=${this.furnitureName(symbol.id)}
               @click=${() => this.hooks.furnPick(symbol.id)}>
-              ${preview(symbol.id)}<span>${this._tool(`furn.sym_${symbol.id}` as ToolsI18nKey)}</span>
+              ${preview(symbol.id)}<span>${this.furnitureName(symbol.id)}</span>
             </button>`)}
           </div>
         ` : FURNITURE_GROUPS.map((group) => html`
@@ -368,14 +403,14 @@ export class DecorImageEditor<Snapshot> {
           <div class="furnrow furncategories">
             ${categories.filter((item) => item.group === group).map((item) => html`<button
               data-hp="furniture-category" data-id=${item.id} class="furnitem furncategory" data-category=${item.id}
-              title=${this._tool(`furn.cat_${item.id}` as ToolsI18nKey)}
+              title=${this.categoryName(item)}
               @click=${() => {
                 this.hooks.clearFurniturePreview();
                 this.host._furnPalette = null;
                 this.hooks.furnShiftDetach();
                 this.host._furnCategory = item.id;
               }}>
-              ${categoryPreview(item)}<span>${this._tool(`furn.cat_${item.id}` as ToolsI18nKey)}</span>
+              ${categoryPreview(item)}<span>${this.categoryName(item)}</span>
             </button>`)}
           </div>`)}
       </div>
@@ -438,7 +473,8 @@ export class DecorImageEditor<Snapshot> {
     const kit = dialog.kind === 'furniture';
     const furniture = this.host._decorList.find(item => item.id === dialog.id);
     const vertical = furniture?.kind === 'furniture' && this.host._haSceneHeightsApi === 1
-      ? furnitureVerticalSize({ symbol: dialog.symbol ?? furniture.symbol, workstation: furniture.workstation })
+      ? furnitureVerticalSize({ symbol: dialog.symbol ?? furniture.symbol, workstation: furniture.workstation },
+        this.host._furnitureCatalog?.item(dialog.symbol ?? furniture.symbol))
       : null;
     const invalidVertical = !!vertical && furnitureHeightDraftInvalid(dialog.furnitureHeightInput, this.host._imperial);
     const { st } = settingsCopy(this.host);
@@ -472,15 +508,14 @@ export class DecorImageEditor<Snapshot> {
               @change=${(event: Event) => (this.host._decorShapeDialog = {
                 ...dialog, symbol: (event.target as HTMLSelectElement).value,
               })}>
-              ${GENERATED_FURNITURE_MENU.map((category) => ({
+              ${this.furnitureCategories(this.furnitureSymbols()).map(category => ({
                 category,
-                symbols: furnitureOfGroup(category.group as FurnitureGroup)
-                  .filter((symbol) => symbol.category === category.id),
-              })).filter((entry) => entry.symbols.length).map(({ category, symbols }) => html`
-                <optgroup label=${`${this._tool(`furn.group_${category.group}` as ToolsI18nKey)} · ${this._tool(`furn.cat_${category.id}` as ToolsI18nKey)}`}>
+                symbols: this.furnitureSymbols().filter(symbol => symbol.category === category.id),
+              })).map(({ category, symbols }) => html`
+                <optgroup label=${`${this._tool(`furn.group_${category.group}` as ToolsI18nKey)} · ${this.categoryName(category)}`}>
                 ${symbols.map((symbol) => html`<option value=${symbol.id}
                   ?selected=${symbol.id === canonicalFurnitureId(dialog.symbol || '')}>
-                  ${this._tool(`furn.sym_${symbol.id}` as ToolsI18nKey)}
+                  ${this.furnitureName(symbol.id)}
                 </option>`)}
               </optgroup>`)}
             </select></hp-settings-select>` : dialog.kind === 'image' && this.host.planHost.capabilities.decorAssets ? html`

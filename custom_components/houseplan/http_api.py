@@ -34,6 +34,7 @@ from .const import (
     PLANS_DIR,
 )
 from .core.command_ports import CommandError
+from .core.furniture_catalog import CATALOG_DIR, OBJECT_TYPES
 from .core.model_assets import MAX_MODEL_BYTES, MODEL_MIME
 from .core.plans import (
     TMP_PREFIX,
@@ -189,18 +190,20 @@ class HouseplanContentView(HomeAssistantView):
 
     async def get(self, request: web.Request, kind: str, sub: str, name: str) -> web.StreamResponse:
         hass: HomeAssistant = request.app[KEY_HASS]
-        if kind not in ("plans", "files", "assets"):
+        if kind not in ("plans", "files", "assets", "furniture"):
             return web.Response(status=404)
         safe_sub = sanitize_marker_id(sub)
         safe_name = sanitize_filename(name)
         if not safe_sub or not safe_name:
             return web.Response(status=404)
-        root_dir = PLANS_DIR if kind == "plans" else ASSETS_DIR if kind == "assets" else FILES_DIR
+        root_dir = {"plans": PLANS_DIR, "files": FILES_DIR, "assets": ASSETS_DIR,
+                    "furniture": f"{CATALOG_DIR}/objects"}[kind]
         base = Path(hass.config.path(root_dir)).resolve()
         # plans live flat in one directory: the sub segment is a placeholder ("_")
-        if kind == "assets":
+        if kind in ("assets", "furniture"):
             stem, suffix = Path(safe_name).stem, Path(safe_name).suffix.lower()
-            if safe_sub != "_" or not ASSET_ID_RE.fullmatch(stem) or suffix not in ASSET_EXTENSIONS:
+            extensions = {f".{key}" for key in OBJECT_TYPES} if kind == "furniture" else ASSET_EXTENSIONS
+            if safe_sub != "_" or not ASSET_ID_RE.fullmatch(stem) or suffix not in extensions:
                 return web.Response(status=404)
             path = (base / safe_name).resolve()
         elif kind == "files":
@@ -214,7 +217,7 @@ class HouseplanContentView(HomeAssistantView):
             return web.Response(status=404)
 
         suffix = path.suffix.lower()
-        if kind == "assets":
+        if kind in ("assets", "furniture"):
             verifier = get_asset_integrity_verifier(hass)
             if not await hass.async_add_executor_job(verifier.verify, path, path.stem):
                 return web.Response(status=404)
@@ -222,7 +225,7 @@ class HouseplanContentView(HomeAssistantView):
             return web.Response(status=404)
         headers = {
             "Cache-Control": "private, max-age=31536000, immutable"
-                if kind == "assets" else "private, max-age=3600",
+                if kind in ("assets", "furniture") else "private, max-age=3600",
             "Content-Type": _MIME.get(suffix, "application/octet-stream"),
             "X-Content-Type-Options": "nosniff",
         }

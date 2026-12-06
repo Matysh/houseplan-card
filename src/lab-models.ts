@@ -1,6 +1,6 @@
 /** GLB decoding, previews and WebGL scene meshes. */
 import { LabModelAmbient } from './lab-model-ambient';
-import {LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, type BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
+import {Color, LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, type BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
@@ -217,7 +217,8 @@ async function batchModelGeometry({ scene, parser }: GLTF): Promise<number> {
   return packets;
 }
 
-export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer, thumbnailOnly = false): Promise<LoadedModelAsset> {
+export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer, thumbnailOnly = false,
+  previews = true): Promise<LoadedModelAsset> {
   const loaderBytes = modelLoaderBytes(bytes);
   const manager = new LoadingManager();
   // GLTFLoader makes object URLs for the buffer-view PNGs/JPEGs. It never gets
@@ -232,7 +233,7 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
   const { scene } = gltf;
   scene.updateMatrixWorld(true);
   const asset: LoadedModelAsset = { record, scene, size: modelSize(record), min: record.model.min };
-  try { renderModelPreviews(asset, thumbnailOnly); } catch { /* Bounds remain available when the preview context is unavailable. */ }
+  if (previews) try { renderModelPreviews(asset, thumbnailOnly); } catch { /* Bounds remain available when the preview context is unavailable. */ }
   return asset;
 }
 
@@ -253,7 +254,7 @@ export class LabModelWorld {
   get shadowKey(){return this.key;}
   constructor(_changed?: () => void, private litMaterial?: (params: MeshBasicMaterialParameters) => MeshBasicMaterial) {}
   present(shapes: readonly DecorModel3d[], width: number, depth: number, cellCm: number,
-    assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision = 0, contrastInk?: string) {
+    assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision: number | string = 0, contrastInk?: string) {
     const key = JSON.stringify([revision, shapes, width, depth, cellCm, contrastInk]);
     if (key === this.key) return;
     const sources = new Set(shapes.flatMap(shape => {
@@ -266,6 +267,7 @@ export class LabModelWorld {
     this.assetOwners = owners;
     const unit = GRID_PITCH / cellCm;
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
+      const stock = 'stock' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).stock : undefined;
       const ambientMaterials: MeshBasicMaterial[] = [];
       const sx=sh.w*width/s[0],sy=sh.height_cm*unit/s[1],sz=sh.h*depth/s[2];
       if(a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
@@ -302,13 +304,25 @@ export class LabModelWorld {
           }
           object.geometry.setAttribute('color', new Float32BufferAttribute(colors, channels));
         }
-        const display = materials.map(material => this.displayMaterial(material, contrastInk, contrastVertexAlpha));
-        if (this.litMaterial && contrastInk === undefined)
+        const display = materials.map(material => {
+          const result = this.displayMaterial(material, contrastInk, contrastVertexAlpha);
+          if (stock && contrastInk === undefined) {
+            if (stock.tint) result.color.lerp(new Color(stock.tint), .22);
+            if (stock.opacity < 1) {
+              result.opacity *= stock.opacity;
+              result.transparent = true;
+              result.depthWrite = false;
+              if (!material.transparent) result.forceSinglePass = true;
+            }
+          }
+          return result;
+        });
+        if (!stock && this.litMaterial && contrastInk === undefined)
           display.forEach((material, i) => { if (!(materials[i] instanceof MeshBasicMaterial) && !materials[i].transparent) ambientMaterials.push(material); });
         object.material = Array.isArray(source) ? display : display[0];
         // GLTFLoader marks only BLEND as transparent. OPAQUE and MASK remain
         // shadow casters and the latter keeps its texture/vertex alpha cutoff.
-        object.userData.hpLightTransparent = materials.every(material => material.transparent);
+        object.userData.hpLightTransparent = !!stock || materials.every(material => material.transparent);
       });
       wrapper.add(root);wrapper.rotation.y=-(sh.angle??0)*Math.PI/180;wrapper.position.set((sh.x+sh.w/2)*width,sh.elevation_cm*unit,(sh.y+sh.h/2)*depth);this.group.add(wrapper);
       if (ambientMaterials.length && this.ambient.length < MAX_MODEL_AMBIENT_ATLASES) {

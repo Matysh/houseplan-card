@@ -17,7 +17,8 @@ def test_canonical_first_record_matches_independent_vector():
     assert canonical_prefix() == raw and len(raw) == VECTOR["length"] == 82
     assert classify_prefix(raw) == "house"
     assert classify_prefix(raw + b"opaque unread payload" * 10000) == "house"
-    assert classify_prefix(canonical_prefix(2)) == "unsupported"
+    assert classify_prefix(canonical_prefix(2)) == "house"
+    assert classify_prefix(canonical_prefix(3)) == "unsupported"
 
 
 @pytest.mark.parametrize("offset", [0, 4, 6, 8, 10, 12, 14, 18, 22, 26, 28, 30, 38, 81])

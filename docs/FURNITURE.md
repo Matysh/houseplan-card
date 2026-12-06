@@ -17,6 +17,19 @@ size, rotation, orientation and styling after an update.
 desk/computer relationship described below. They are absent on ordinary
 furniture; no relationship is inferred or saved by viewing a plan.
 
+## Downloadable catalog
+
+The integration downloads the official v1 package when a viewer enters 3D.
+It validates and caches files under <config>/houseplan/furniture_catalog,
+outside the integration and the user-uploaded decor directory. General settings
+allow admins to disable automatic downloads and install the full ZIP manually.
+2D uses the installed top views in View and in the editor. Without an installed
+catalog, the regular editor and interactive views use the built-in SVGs and
+3D volumes. The portable plan ZIP references catalog metadata by SHA-256.
+
+See [the catalog publishing guide](../tools/furniture-catalog/README.md) for
+the format, validation, and release procedure.
+
 ## Library and source
 
 The public library contains **60** top-view symbols, all of them designer

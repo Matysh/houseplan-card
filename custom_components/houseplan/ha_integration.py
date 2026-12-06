@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import inspect
 import logging
+from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
 
@@ -88,6 +89,7 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     register_external_alerts(hass)
     from .backup_http import HouseplanArchiveDownloadView, HouseplanArchivePreviewView
     from .frontend_assets import HouseplanFrontendAssetView
+    from .furniture_catalog import FurnitureCatalogView
     from .house_http import HouseplanHouseDownloadView, HouseplanHousePreviewView
     from .http_api import (
         HouseplanContentView,
@@ -109,6 +111,7 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     hass.http.register_view(HouseplanHousePreviewView())
     hass.http.register_view(HouseplanHouseDownloadView())
     hass.http.register_view(HouseplanFrontendAssetView())
+    hass.http.register_view(FurnitureCatalogView())
     return True
 
 
@@ -145,13 +148,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
     plans_path = Path(hass.config.path(PLANS_DIR))
     files_path = Path(hass.config.path(FILES_DIR))
     assets_path = Path(hass.config.path(ASSETS_DIR))
-    await hass.async_add_executor_job(
-        lambda: (
-            plans_path.mkdir(parents=True, exist_ok=True),
-            files_path.mkdir(parents=True, exist_ok=True),
-            assets_path.mkdir(parents=True, exist_ok=True),
-        )
-    )
+    def ensure_content_directories() -> None:
+        for directory in (plans_path, files_path, assets_path):
+            directory.mkdir(parents=True, exist_ok=True)
+
+    await hass.async_add_executor_job(ensure_content_directories)
 
     # NOTE (audit B1): plans and marker files are no longer static. They are
     # served by HouseplanContentView, which requires auth. Only the manifest-
@@ -302,7 +303,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
         stop_listener[0] = None
         await _async_flush_runtime(hass, entry)
 
-    stop_listener = [hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _flush_on_stop)]
+    stop_listener: list[Callable[[], None] | None] = [hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _flush_on_stop)]
 
     def _remove_stop_listener() -> None:
         if stop_listener[0] is not None:

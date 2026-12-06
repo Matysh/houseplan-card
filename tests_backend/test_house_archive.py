@@ -139,7 +139,7 @@ def test_entry_cap_is_checked_before_zipinfo_objects_are_constructed(tmp_path, m
 
 def test_known_future_prefix_and_nonhouse_fail_before_any_zip_read(tmp_path, monkeypatch):
     path = tmp_path / "not-house.zip"
-    path.write_bytes(canonical_prefix(2))
+    path.write_bytes(canonical_prefix(3))
     with pytest.raises(ImportFailure) as error:
         house_archive.read_archive(path)
     assert error.value.code == "unsupported-transfer"

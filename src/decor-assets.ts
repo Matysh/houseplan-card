@@ -1,4 +1,4 @@
-import type { DecorImage, DecorModel3d, DecorShape } from './editors/decor/types';
+import type { DecorImage, DecorShape } from './editors/decor/types';
 import { clamp01, normalizeAngle } from './editors/decor/geometry';
 import { planHostFrom } from './ha-plan-host';
 
@@ -40,7 +40,7 @@ export function decorAssetIds(config: DecorAssetConfig | null | undefined): stri
 
 /** One projection contract shared by the full and static renderers. */
 export function projectDecorImage(
-  shape: DecorImage | DecorModel3d,
+  shape: Pick<DecorImage, 'x' | 'y' | 'w' | 'h' | 'angle' | 'opacity' | 'flip_h' | 'flip_v'>,
   canvasWidth: number,
   canvasHeight: number,
 ): DecorImageProjection | null {

@@ -1,4 +1,12 @@
 {
+  "gs.furniture_auto": "Автоматически скачивать каталог мебели",
+  "gs.furniture_hint": "Home Assistant проверяет официальный пакет при открытии 3D и сохраняет его локально.",
+  "gs.furniture_install": "Установить пакет мебели из файла",
+  "gs.furniture_loading": "Подготавливаем каталог мебели…",
+  "gs.furniture_status": "Каталог мебели: {reason}",
+  "gs.furniture_unavailable": "Не удалось скачать официальный пакет.",
+  "gs.furniture_invalid": "Не удалось проверить пакет.",
+  "gs.furniture_ready": "Установлен каталог мебели {version}.",
   "gs.optimize_group_geometry": "Геометрия и положение",
   "gs.optimize_group_model": "Обслуживание модели",
   "gs.optimize_group_references": "Привязки и записи",

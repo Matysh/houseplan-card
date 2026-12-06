@@ -160,7 +160,7 @@ async def test_real_http_refuses_wrong_and_future_prefix_before_private_allocati
     _, runtime = await setup(hass)
     _, client = await http_user(hass, hass_client)
     for raw, code in ((b"PK\x03\x04ordinary full backup", "not_plan_transfer"),
-                      (canonical_prefix(2), "unsupported-transfer")):
+                      (canonical_prefix(3), "unsupported-transfer")):
         response = await client.post("/api/houseplan/transfer/import/preview", data=raw,
                                      headers={"X-Houseplan-Operation": "wrong-prefix"})
         assert response.status == 400 and (await response.json())["error"] == code

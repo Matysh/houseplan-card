@@ -16,11 +16,13 @@ import time
 from contextlib import asynccontextmanager
 from functools import partial
 from pathlib import Path
+from typing import Any
 
 from . import house_archive, house_files
 from .backup_archive import CHUNK, _source_image
 from .command_ports import CommandError
 from .constants import MIN_FREE_BYTES
+from .furniture_catalog import CATALOG_DIR, CatalogStore
 from .house_prefix import PREFIX_BYTES
 from .import_export import ImportFailure
 from .input_policy import InputLimit
@@ -30,14 +32,20 @@ MAX_STAGING_BYTES = house_archive.MAX_ARCHIVE_BYTES + 8 * 1024**2 + 64 * 1024
 
 
 class FilesystemHouseResources:
-    def __init__(self, root: Path, cpu, *, lock=None, clock=time.time):
+    def __init__(self, root: Path, cpu, *, lock=None, clock=time.time, catalog_restored=None):
         self.root, self.cpu, self.clock = root, cpu, clock
         self.content_lock = lock if lock is not None else asyncio.Lock()
         self.pool_lock = asyncio.Lock()
-        self.active = {}
-        self.tokens = {}
-        self.cancelled_operations = {}
+        self.active: dict[str, dict[str, Any]] = {}
+        self.tokens: dict[str, dict[str, Any]] = {}
+        self.cancelled_operations: dict[tuple[str, str, str], float] = {}
         self.transaction_owner = None
+        self.catalog = CatalogStore(root / CATALOG_DIR)
+        self.catalog_restored = catalog_restored
+
+    def _build(self, path, document, reserve):
+        return house_archive.build_archive(path, document, partial(_source_image, self.root), reserve,
+                                           self.catalog.for_document(document))
 
     async def _settle(self, function, *args, on_cancel=None):
         job = asyncio.create_task(self.cpu.run(function, *args))
@@ -207,8 +215,7 @@ class FilesystemHouseResources:
                 if reserved > MAX_STAGING_BYTES or shutil.disk_usage(self.root).free < MIN_FREE_BYTES + growth:
                     raise CommandError("zip_limit")
 
-            result = await self._settle(house_archive.build_archive, path, document,
-                                        partial(_source_image, self.root), reserve, on_cancel=lease["cancelled"].set)
+            result = await self._settle(self._build, path, document, reserve, on_cancel=lease["cancelled"].set)
             self._check(lease)
             return result
 

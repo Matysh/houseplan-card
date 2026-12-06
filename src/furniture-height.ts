@@ -4,20 +4,23 @@ import { FURNITURE_HEIGHT_SCALE, furnitureParts, tvCabinetSurfaceCm } from './is
 import { workstationParts } from './iso-lab-workstation';
 import { tvCabinet, tvOnCabinet } from './tv-mount';
 
-const legacyCm = FURNITURE_HEIGHT_SCALE * GRID_VISUAL_REFERENCE_CELL_CM / GRID_PITCH;
+export const FURNITURE_NOMINAL_CM_SCALE = FURNITURE_HEIGHT_SCALE * GRID_VISUAL_REFERENCE_CELL_CM / GRID_PITCH;
 const valid = (value: unknown, min: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= min && value <= 10000;
 
 /** The defaults describe the existing rendered volume, including hanging furniture. */
-export function furnitureVerticalSize(shape: Pick<DecorFurniture, 'symbol' | 'workstation' | 'height_cm' | 'elevation_cm'>) {
+export function furnitureVerticalSize(
+  shape: Pick<DecorFurniture, 'symbol' | 'workstation' | 'height_cm' | 'elevation_cm'>,
+  nominal?: { height: number; elevation: number },
+) {
   const base = furnitureParts(shape.symbol) ?? [];
   const parts = shape.workstation ? workstationParts(shape, base, furnitureParts('computer') ?? []) : base;
   const bottom = parts.length ? Math.min(...parts.map(p => p.bottom)) : 0;
   const top = parts.length ? Math.max(...parts.map(p => p.top)) : 100;
   return {
     bottom, top,
-    height: valid(shape.height_cm, .1) ? shape.height_cm : (top - bottom) * legacyCm,
-    elevation: valid(shape.elevation_cm, 0) ? shape.elevation_cm : bottom * legacyCm,
+    height: valid(shape.height_cm, .1) ? shape.height_cm : (nominal?.height ?? top - bottom) * FURNITURE_NOMINAL_CM_SCALE,
+    elevation: valid(shape.elevation_cm, 0) ? shape.elevation_cm : (nominal?.elevation ?? bottom) * FURNITURE_NOMINAL_CM_SCALE,
   };
 }
 
@@ -30,7 +33,7 @@ function supportTop(shape: DecorShape, items: readonly DecorShape[]): number | u
   const size = decorVerticalSize(shape);
   if (!size) return;
   const lift = shape.kind === 'furniture' && shape.elevation_cm == null && tvCabinet(items, shape)
-    ? tvCabinetSurfaceCm() * legacyCm : 0;
+    ? tvCabinetSurfaceCm() * FURNITURE_NOMINAL_CM_SCALE : 0;
   const top = Math.round((size.elevation + size.height + lift) * 1000) / 1000;
   if (valid(top, 0)) return top;
 }

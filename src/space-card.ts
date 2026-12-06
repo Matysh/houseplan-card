@@ -1,5 +1,6 @@
 import { planHostOf } from './ha-plan-host';
 import type { DecorShape } from './editors/decor/types';
+import { FurnitureCatalogClient } from './furniture-catalog';
 import { clearModelViews, ensureModelViews, modelTopView, modelStatus, type ModelAssetHost } from './model-assets';
 import { unsafeCSS } from 'lit';
 import { settingsActionsCss } from './styles/settings-action.styles';
@@ -412,6 +413,7 @@ class HouseplanSpaceCard extends LitElement {
 
   public disconnectedCallback(): void {
     clearModelViews(this._modelHost);
+    this._furnitureCatalog.release();
     this._buttonTabFocusRelease?.();
     this._buttonTabFocusRelease = null;
     window.removeEventListener(PLAN_ROTATION_EVENT, this._rotationChanged);
@@ -928,11 +930,17 @@ class HouseplanSpaceCard extends LitElement {
       requestUpdate: () => this.requestUpdate(),
     };
   })();
+  private readonly _furnitureCatalog = new FurnitureCatalogClient(this._modelHost);
   private _signer = new ContentSigner(() => this.requestUpdate());
 
   private _referenced(): Set<string> {
     const urls = referencedContentUrls(this._snap?.config);
     for (const asset of this._decorAssets.values()) urls.add(asset.url);
+    for (const shape of (this._snap?.config as ServerConfig | undefined)?.spaces.find(space => space.id === this._config?.space)?.decor ?? []) {
+      if (shape.kind !== 'furniture') continue;
+      const preview = this._furnitureCatalog.preview(shape);
+      if (preview) urls.add(preview);
+    }
     return urls;
   }
 
@@ -981,6 +989,7 @@ class HouseplanSpaceCard extends LitElement {
     const decor: readonly DecorShape[] = cfg.spaces.find(space => space.id === spaceId)?.decor ?? [];
     const models = decor.filter(shape => shape.kind === 'model3d');
     ensureModelViews(this._modelHost, models, spaceId);
+    this._furnitureCatalog.update(false);
     const stage = renderSpaceStatic({
       contactFrame: (frame) => { this._deviceContactFrame = frame; },
       contactPosition: (id,point)=>this._deviceContacts?.position(id,point)??point,
@@ -998,6 +1007,11 @@ class HouseplanSpaceCard extends LitElement {
       lang: this._lang,
       // resolved at render time: a url baked in earlier would be the unsigned one
       displayUrl: (raw) => this._signer.display(this.hass, raw),
+      furniturePreview: shape => {
+        const href = this._signer.display(this.hass, this._furnitureCatalog.preview(shape));
+        return this._furnitureCatalog.previewAvailable(href) ? href : '';
+      },
+      furniturePreviewFailed: href => this._furnitureCatalog.failedPreview(href),
       decorAssetUrl: (assetId) => this._decorAssets.get(assetId)?.url || '',
       decorModelTopView: (assetId, instanceId) => modelStatus(this._modelHost, instanceId) === 'visible'
         ? modelTopView(this._modelHost, assetId) : undefined,

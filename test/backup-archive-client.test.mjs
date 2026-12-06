@@ -32,7 +32,7 @@ function host(hass) {
 }
 
 const housePrefix = Buffer.from(JSON.parse(readFileSync(new URL('./fixtures/1464-house-prefix.json', import.meta.url))).prefixHex, 'hex');
-const futureHousePrefix = Buffer.from('504b030414000000000000002100d72f55482c0000002c000000080000006d696d65747970656170706c69636174696f6e2f766e642e686f757365706c616e2e706c616e2b7a69703b76657273696f6e3d32', 'hex');
+const futureHousePrefix = Buffer.from('504b030414000000000000002100411f523f2c0000002c000000080000006d696d65747970656170706c69636174696f6e2f766e642e686f757365706c616e2e706c616e2b7a69703b76657273696f6e3d33', 'hex');
 
 test('#1464 house routing reads only first KiB and uploads once through writer route', async () => {
   const calls = [], slices = [];

@@ -5,6 +5,7 @@ import type { PlanHost } from './plan-host';
 
 const MIME = 'model/gltf-binary';
 const MODEL_WAIT_MS = 8_000;
+const STOCK_WAIT_MS = 30_000;
 
 type AssetFailure = 'missing' | 'timeout' | 'decode-error' | 'prepare-error';
 type ModelStatus = 'pending' | 'visible' | 'over-budget' | AssetFailure;
@@ -65,6 +66,7 @@ interface FloorModels {
   key: string;
   sequence: number;
   ready: boolean;
+  stock?: boolean;
   statuses: Map<string, ModelStatus>;
   loaded: Map<string, LoadedModelAsset>;
   releases: Map<string, () => void>;
@@ -139,8 +141,8 @@ function trimModelCache(state: FloorModels): void {
   let bytes = 0, texels = 0, triangles = 0, count = 0;
   for (const [id, entry] of [...state.cached].reverse()) {
     const row = entry.asset.record;
-    if (count >= 16 || bytes + row.bytes > 32 * 1024 * 1024
-        || texels + row.model.texels > 16_000_000 || triangles + row.model.triangles > 250_000) {
+    if (count >= (state.stock ? 64 : 16) || bytes + row.bytes > 32 * 1024 * 1024
+        || texels + row.model.texels > 16_000_000 || triangles + row.model.triangles > (state.stock ? 500_000 : 250_000)) {
       state.cached.delete(id); entry.release();
     } else { count++; bytes += row.bytes; texels += row.model.texels; triangles += row.model.triangles; }
   }
@@ -298,7 +300,7 @@ async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: Abor
   return bytes.buffer;
 }
 
-export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promise<LoadedModelAsset> {
+export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow, previews = true): Promise<LoadedModelAsset> {
   const state = floor(host);
   const loaded = state.loaded.get(row.asset_id) ?? state.cached.get(row.asset_id)?.asset;
   if (loaded) return Promise.resolve(loaded);
@@ -308,7 +310,7 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promis
     const bytes = await fetchAsset(host, row, signal);
     const { decodeModelAsset } = await import('./lab-models');
     if (signal.aborted || !ownsFloor(host, state)) throw Error('context-changed');
-    const asset = await decodeModelAsset(row, bytes).catch(() => {
+    const asset = await decodeModelAsset(row, bytes, false, previews).catch(() => {
       throw new ModelLoadError('decode-error');
     });
     if (signal.aborted || !ownsFloor(host, state)) {
@@ -318,7 +320,7 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow): Promis
     state.cached.set(row.asset_id, { asset, release: ownModelAsset(asset) });
     trimModelCache(state);
     return asset;
-  });
+  }, previews ? MODEL_WAIT_MS : STOCK_WAIT_MS);
   state.loading.set(row.asset_id, request);
   void request.finally(() => {
     if (state.loading.get(row.asset_id) === request) state.loading.delete(row.asset_id);
@@ -378,9 +380,15 @@ export function resumeModelViews(host: ModelAssetHost): void {
   }
 }
 
-export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorModel3d[], spaceId = ''): void {
+export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorModel3d[], spaceId = '',
+  stock?: ReadonlyMap<string, ModelAssetRow>): void {
   if (!host.planHost.environment.ready || !host.planHost.environment.permissions.read) return;
   const state = floor(host), key = modelKey(shapes, spaceId);
+  state.stock = !!stock;
+  if (stock) for (const shape of shapes) {
+    const row = stock.get(shape.asset_id);
+    if (row) state.resolve.set(shape.asset_id, row);
+  }
   const retry = key === state.key ? state.retryable : undefined;
   if (retry && (!state.retryRequested || !host.planHost.environment.connected)) return;
   const previous = state.statuses;
@@ -416,7 +424,7 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
       return;
     }
   }
-  const deadline = Date.now() + MODEL_WAIT_MS;
+  const deadline = Date.now() + (stock ? STOCK_WAIT_MS : MODEL_WAIT_MS);
   const duringLoad = <T>(load: () => Promise<T>): Promise<T> => {
     const remaining = deadline - Date.now();
     return remaining > 0 ? modelDeadline(load, remaining) : Promise.reject(new ModelLoadError('timeout', true));
@@ -442,7 +450,7 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
       const decisions = modelBudget(shapes, state.resolve);
       const failures = new Map<string, ModelLoadError>();
       const complete = new Map<string, LoadedModelAsset>();
-      for (const shape of shapes) {
+      const prepare = async (shape: DecorModel3d) => {
         const { id, asset_id: assetId } = shape;
         const catalogFailure = catalogFailures.get(assetId);
         if (catalogFailure) {
@@ -451,13 +459,13 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
         }
         if (retry && !retry.has(assetId) && previous.get(id) !== 'visible') {
           decisions.set(id, previous.get(id)!);
-          continue;
+          return;
         }
-        if (decisions.get(id) !== 'pending') continue;
+        if (decisions.get(id) !== 'pending') return;
         if (!complete.has(assetId) && !failures.has(assetId)) {
           try {
             const cached = state.loaded.get(assetId) ?? state.cached.get(assetId)?.asset;
-            const asset = cached ?? await duringLoad(() => loadModelAsset(host, state.resolve.get(assetId)!));
+            const asset = cached ?? await duringLoad(() => loadModelAsset(host, state.resolve.get(assetId)!, !stock));
             if (!live()) return;
             owners.push(ownModelAsset(asset));
             complete.set(assetId, asset);
@@ -469,6 +477,20 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
           }
         }
         decisions.set(id, failures.get(assetId)?.reason ?? 'visible');
+      };
+      if (stock) {
+        const unique = [...new Map(shapes.map(shape => [shape.asset_id, shape])).values()];
+        // Each group shares one fetch and decoder promise per asset. A whole
+        // floor swaps in once after the bounded group jobs have settled.
+        for (let begin = 0; begin < unique.length && live(); begin += 4) {
+          const hashes = new Set(unique.slice(begin, begin + 4).map(shape => shape.asset_id));
+          await Promise.all(shapes.filter(shape => hashes.has(shape.asset_id)).map(prepare));
+        }
+      } else {
+        for (const shape of shapes) {
+          if (!live()) return;
+          await prepare(shape);
+        }
       }
       if (!live()) return;
       state.statuses = decisions;

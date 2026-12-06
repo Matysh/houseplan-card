@@ -252,10 +252,12 @@ def plan_commands(hass, connection, runtime):
 def house_resources(runtime):
     """One pool and upload lock for the installation, including startup recovery."""
     from .core.house_resources import FilesystemHouseResources
+    from .furniture_catalog import get_catalog
 
     if runtime.house_resources is None:
         runtime.house_resources = FilesystemHouseResources(Path(runtime.hass.config.path("")),
-            HaCpuExecutor(runtime.hass), lock=runtime.upload_lock)
+            HaCpuExecutor(runtime.hass), lock=runtime.upload_lock,
+            catalog_restored=lambda refs: get_catalog(runtime.hass).restored(refs))
     return runtime.house_resources
 
 
@@ -276,8 +278,9 @@ async def dispatch_plan_command(hass, connection, message: dict[str, Any]) -> No
 
             await export_special(hass, connection, message, runtime)
             return
-        if message.get("transfer_kind") != "house" and operation in {"houseplan/import/apply", "houseplan/import/revalidate"} and "archive" in (
-                runtime.import_previews.get(message.get("token")) or {}):
+        token = message.get("token")
+        if (message.get("transfer_kind") != "house" and operation in {"houseplan/import/apply", "houseplan/import/revalidate"}
+                and isinstance(token, str) and "archive" in (runtime.import_previews.get(token) or {})):
             if operation == "houseplan/import/apply":
                 from .backup_transaction import apply_archive
 

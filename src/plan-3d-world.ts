@@ -2,7 +2,7 @@ import { RoofWindowWorld } from './roof-window-world';
 import { LabModelWorld } from './lab-models';
 import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
-import { BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
+import { BoxGeometry, BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera, type WebGLRenderer } from 'three';
 import { union, type Geom } from 'polyclip-ts';
 import { gridVisualUnits } from './grid-scale';
@@ -44,6 +44,7 @@ export interface Plan3dFurniture {
   liftCm: number;
   color: string;
   opacity: number;
+  fallback?: { parts: import('./furniture-volume-types').FurniturePart[]; height: number; elevation: number };
 }
 
 export interface Plan3dRoom {
@@ -118,9 +119,10 @@ export interface Plan3dWorldInput {
   panels: readonly IsoOpeningPanel[];
   rooms: readonly Plan3dRoom[];
   furniture: readonly Plan3dFurniture[];
+  furnitureVolumeState?: ReturnType<typeof FURNITURE_VOLUME_RUNTIME.state>;
   modelShapes?: readonly DecorModel3d[];
   modelAssets?: ReadonlyMap<string, LoadedModelAsset>;
-  modelAssetRevision?: number;
+  modelAssetRevision?: string | number;
   roofWindows?: import('./roof-window-geometry').RoofWindow[];
   stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string }[];
   ribbons?: readonly Plan3dLedRibbon[];
@@ -368,6 +370,7 @@ export class Plan3dWorld {
   private transparencyEnabled = false;
   private transparencyDirty = true;
   get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
+  private readonly stockShadows = new Group();
   private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
   private structureKey: readonly unknown[] = [];
   private openingKey: readonly unknown[] = [];
@@ -693,20 +696,23 @@ export class Plan3dWorld {
   private furnitureMeshes(item: Plan3dFurniture, width: number, depth: number, visualScale: number): Mesh[] {
     const { shape, liftCm, color, opacity } = item;
     const base = furnitureParts(shape.symbol);
-    if (!base) return [];
-    const parts = shape.workstation ? workstationParts(shape, base, furnitureParts('computer') ?? []) : base;
+    const parts = base ? (shape.workstation ? workstationParts(shape, base, furnitureParts('computer') ?? []) : base)
+      : item.fallback?.parts;
+    if (!parts?.length) return [];
     const heightScale = FURNITURE_HEIGHT_SCALE * visualScale;
-    const size = furnitureVerticalSize(shape);
+    const size = furnitureVerticalSize(shape, item.fallback);
     const unit = GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM * visualScale;
-    const verticalScale = shape.height_cm == null ? heightScale : size.height * unit / (size.top - size.bottom);
-    const bottom = shape.elevation_cm == null ? size.elevation * unit + liftCm * heightScale : size.elevation * unit;
+    const bottomOfMesh = Math.min(...parts.map(part => part.bottom));
+    const topOfMesh = Math.max(...parts.map(part => part.top));
+    const verticalScale = size.height * unit / (topOfMesh - bottomOfMesh);
+    const bottom = size.elevation * unit + (shape.elevation_cm == null ? liftCm * heightScale : 0);
     const mirrored = Boolean(shape.flip_h) !== Boolean(shape.flip_v);
     const pigment = new Color(color);
     const top = colorString(new Color('#f7fbfc').lerp(pigment, .12));
     const side = colorString(new Color('#e4edf0').lerp(pigment, .16));
     const map = ([x, y, z]: Plan3dVertex): Plan3dVertex => {
       const [tx, ty] = furniturePlanPoint(shape, [x, y], width, depth);
-      return [tx, ty, (z - size.bottom) * verticalScale + bottom];
+      return [tx, ty, (z - bottomOfMesh) * verticalScale + bottom];
     };
     return parts.flatMap(part => {
       const faces = furnitureVolumeFaces(part, shape.w * width, shape.h * depth, verticalScale);
@@ -1196,7 +1202,7 @@ export class Plan3dWorld {
   }
 
   private updateShadowGeometry(): void {
-    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group]);
+    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.stockShadows]);
   }
 
   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
@@ -1205,6 +1211,17 @@ export class Plan3dWorld {
     this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
     if (this.labModels.shadowKey !== previousModels) {
+      const unit = GRID_PITCH / cellCm;
+      this.replace(this.stockShadows, (input.modelShapes ?? []).flatMap(shape => {
+        if (!('stock' in shape)) return [];
+        const height = shape.height_cm * unit;
+        const proxy = new Mesh(new BoxGeometry(shape.w * decorWidth, height, shape.h * decorHeight),
+          new MeshBasicMaterial());
+        proxy.position.set((shape.x + shape.w / 2) * decorWidth, shape.elevation_cm * unit + height / 2,
+          (shape.y + shape.h / 2) * decorHeight);
+        proxy.rotation.y = -(shape.angle ?? 0) * Math.PI / 180;
+        return [proxy];
+      }));
       const glass: typeof this.modelGlass = [];
       this.labModels.group.traverseVisible(object => {
         if (!(object instanceof Mesh)) return;
@@ -1292,10 +1309,11 @@ export class Plan3dWorld {
         this.openingMeshes(staticPanels.flatMap(panel => panel.surfaces), palette, top, side));
       this.openingKey = openingKey;
     }
-    this.furnitureLoading = furniture.length > 0 && FURNITURE_VOLUME_RUNTIME.state() === 'pending';
-    const furnitureKey = [decorWidth, decorHeight, visualScale,
+    this.furnitureLoading = furniture.some(item => !item.fallback)
+      && (input.furnitureVolumeState ?? FURNITURE_VOLUME_RUNTIME.state()) === 'pending';
+    const furnitureKey = [decorWidth, decorHeight, visualScale, input.furnitureVolumeState,
       ...furniture.flatMap(item => [item.record, item.cabinet, item.liftCm, item.color, item.opacity,
-        furnitureParts(item.shape.symbol), item.shape.workstation ? furnitureParts('computer') : null])];
+        item.fallback?.parts, furnitureParts(item.shape.symbol), item.shape.workstation ? furnitureParts('computer') : null])];
     if (!same(this.furnitureKey, furnitureKey)) {
       this.replace(this.furniture, furniture.flatMap(item => this.furnitureMeshes(item, decorWidth, decorHeight, visualScale)));
       this.furnitureKey = furnitureKey;
@@ -1353,6 +1371,7 @@ export class Plan3dWorld {
     this.gateLifts.clear();
     this.roofWindows.dispose();
     this.labModels.dispose();
+    this.replace(this.stockShadows, []);
     this.modelGlass = [];
     this.replace(this.furniture, []);
     this.replace(this.stairs, []);

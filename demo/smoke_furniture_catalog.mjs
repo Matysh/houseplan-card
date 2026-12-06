@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { launchColdView, reportPageErrors } from './serve.mjs';
+import { modelGlbFixture } from './helpers/model-glb-fixture.mjs';
+
+const preview = 'b'.repeat(64), reference = { format: 1, version: 'test-v1', sha256: 'c'.repeat(64) };
+const source = process.env.HP_FURNITURE_CATALOG_V1;
+const out = process.env.HP_FURNITURE_EVIDENCE;
+const local = source ? JSON.parse(await readFile(join(source, 'latest.json'), 'utf8')) : null;
+const makeFixture = () => {
+  const { row, bytes } = modelGlbFixture();
+  const item = { name: { en: 'Stock chair', ru: 'Stock chair' }, category: 'chair', group: 'furniture',
+    width: 50, depth: 50, height: 100, elevation: 0, model: row.asset_id, preview,
+    fallback: [{ x: 0, y: 0, w: 1, h: 1, radius: .04, bottom: 0, top: 100 }] };
+  return { manifest: { format: 1, version: reference.version, items: { chair: item, future_chair: item },
+    objects: { [row.asset_id]: { bytes: row.bytes, kind: 'glb', model: row.model } } },
+  files: { [row.asset_id]: [...bytes] } };
+};
+const fixture = local ? {
+  manifest: JSON.parse(await readFile(join(source, 'manifests', local.sha256 + '.json'), 'utf8')),
+  files: {},
+} : makeFixture();
+const publicSymbol = Object.entries(fixture.manifest.items).filter(([, item]) => !item.hidden).map(([id]) => id);
+const count = local ? 53 : 2;
+const decor = Array.from({ length: count }, (_, n) => ({
+  kind: 'furniture', id: 'stock-' + n, symbol: publicSymbol[n], x: .13 + n % 8 * .095,
+  y: .13 + Math.floor(n / 8) * .105, w: .055, h: .055, angle: n % 3 * 30, flip_h: n % 2 === 0,
+  ...(n === 0 ? { color: '#563a2c', opacity: .8, height_cm: 84, elevation_cm: 12 } : {}),
+}));
+const { page, browser } = await launchColdView({ width: 1280, height: 800 }, 1, ['--enable-unsafe-swiftshader'], { reducedMotion: 'reduce' });
+
+try {
+  let assetRequestCount = 0;
+  let firstRequestAt;
+  let delayAssets = true;
+  let releaseAssets;
+  const barrier = new Promise(resolve => { releaseAssets = resolve; });
+  await page.route(/\/fixture-catalog\/[a-f0-9]+\.(?:glb|webp)$/, async route => {
+    const name = new URL(route.request().url()).pathname.split('/').pop();
+    const [sha, ext] = name.split('.');
+    if (ext === 'glb') {
+      assetRequestCount++;
+      firstRequestAt ??= Date.now();
+      if (delayAssets) await barrier;
+    }
+    const body = local ? await readFile(join(source, 'objects', name))
+      : ext === 'glb' ? Buffer.from(fixture.files[sha])
+      : Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+    if (local) assert.equal(createHash('sha256').update(body).digest('hex'), sha);
+    await route.fulfill({ status: 200, contentType: ext === 'glb' ? 'model/gltf-binary' : local ? 'image/webp' : 'image/png', body });
+  });
+  const mount = view => page.evaluate(({ view, manifest, ref, decor }) => {
+    const previous = window.__card, base = window.__catalogHass ?? previous.hass;
+    window.__catalogHass = base;
+    window.__catalogCalls = [];
+    const card = document.createElement('houseplan-card');
+    card.setConfig({ type: 'custom:houseplan-card', default_floor: 'catalog-floor', view });
+    const room = { id: 'room', name: 'Room', poly: [[.04,.04],[.96,.04],[.96,.96],[.04,.96]] };
+    const first = { id: 'catalog-floor', title: 'Catalog floor', cell_cm: 5, view_box: [0,0,1,1],
+      rooms: [room], decor, settings: { show_names: false, hide_decor: false } };
+    const other = { ...first, id: 'catalog-second', title: 'Other floor', decor: [] };
+    localStorage.clear();
+    card.hass = { ...base, callWS: async command => {
+      if (command.type === 'houseplan/config/get') {
+        const response = await base.callWS(command);
+        return { ...response, config: { ...response.config, spaces: [first, other], markers: [],
+          settings: { ...response.config.settings, volumetric_view: true } } };
+      }
+      if (command.type === 'houseplan/content/sign') {
+        return { urls: Object.fromEntries(command.paths.filter(path => path.includes('/furniture/'))
+          .map(path => [path, '/fixture-catalog/' + path.split('/').pop()])) };
+      }
+      return base.callWS(command);
+    }, fetchWithAuth: async path => {
+      window.__catalogCalls.push(path);
+      if (path.startsWith('/api/houseplan/furniture/catalog')) {
+        return Response.json({ automatic: true, loading: false, error: null, reference: ref, manifest });
+      }
+      return new Response(null, { status: 404 });
+    } };
+    document.getElementById('host').replaceChildren(card);
+    window.__card = card;
+  }, { view, manifest: fixture.manifest, ref: local ? { format: 1, version: local.version, sha256: local.sha256 } : reference, decor });
+
+  await mount('flat');
+  await page.waitForFunction(count => {
+    const card = window.__card;
+    return !card._booting && !card._bootFading && !card._floorPreparation?.pending
+      && card.renderRoot.querySelectorAll('image[data-furniture-preview="catalog"]').length === count;
+  }, count);
+  assert.ok((await page.evaluate(() => window.__catalogCalls)).every(path => !path.includes('?view=3d')));
+  if (out) {
+    await mkdir(out, { recursive: true });
+    await page.screenshot({ path: join(out, '2d.png') });
+  }
+  await mount('iso');
+  await page.waitForFunction(() => {
+    const card = window.__card, host = card._plan3dHost;
+    return !card._booting && !card._bootFading && card._spatial.hasCurrentPaint()
+      && !!host?.viewport?.painted?.complete && host.world.furniture.children.length > 0
+      && host.world.labModels.group.children.length === 0;
+  }, null, { timeout: 15_000 }).catch(async error => {
+    console.log(await page.evaluate(() => {
+      const card = window.__card, host = card._plan3dHost;
+      return { render: card._renderProjection, calls: window.__catalogCalls, boot: card._booting,
+        ready: card._spatial.hasCurrentPaint(), failure: card._plan3dFailure, viewport: !!host?.viewport?.painted?.complete,
+        fallback: host?.world?.furniture.children.length, modelCount: host?.world?.labModels.group.children.length };
+    }), { assetRequestCount });
+    await reportPageErrors();
+    throw error;
+  });
+  assert.ok((await page.evaluate(() => window.__catalogCalls)).some(path => path.includes('?view=3d')));
+  if (out) await page.screenshot({ path: join(out, '3d-fallback.png') });
+  delayAssets = false;
+  const waited = firstRequestAt === undefined ? 0 : Date.now() - firstRequestAt;
+  releaseAssets();
+  await page.waitForFunction(count => {
+    const card = window.__card, host = card._plan3dHost;
+    return card._spatial.hasCurrentPaint() && !host?.viewport.blocked
+      && host?.viewport.painted === host?.frame && host?.world?.labModels.group.children.length === count;
+  }, count, { timeout: 15_000 }).catch(async error => {
+      console.log(await page.evaluate(() => {
+        const card = window.__card, host = card._plan3dHost;
+        return { calls: window.__catalogCalls, mode: card._mode, display: card._spaceDisplayForRender(),
+          catalog: card._furnitureCatalog.revision, decor: card._decorList.length,
+          fallbackCount: host?.world?.furniture.children.length, modelCount: host?.world?.labModels.group.children.length,
+          stockShapes: host?.presentation?.world?.modelShapes, render: card._renderProjection };
+      }), { assetRequestCount, waited });
+      await reportPageErrors();
+      throw error;
+    });
+  const rendered = await page.evaluate(() => {
+    const card = window.__card, { world, presentation } = card._plan3dHost;
+    const input = presentation.world;
+    return {
+      config: structuredClone(card._decorList),
+      stock: input?.modelShapes?.map(shape => [shape.id, shape.height_cm, shape.elevation_cm]),
+      proxies: world.stockShadows.children.length,
+      fallback: world.furniture.children.length,
+    };
+  });
+  assert.equal(rendered.proxies, count);
+  assert.equal(rendered.fallback, 0);
+  assert.deepEqual(rendered.stock?.[0], ['stock-0', 84, 12]);
+  assert.deepEqual(rendered.config, decor);
+  const unique = new Set(decor.map(shape => fixture.manifest.items[shape.symbol].model)).size;
+  assert.equal(assetRequestCount, unique);
+  if (out) {
+    await page.screenshot({ path: join(out, '3d.png') });
+    await writeFile(join(out, 'result.json'), JSON.stringify({ placements: count, unique, ...rendered }, null, 2));
+  }
+  await reportPageErrors();
+  console.log('Furniture catalog: 2D previews and complete 3D replacement on ' + count + ' saved placements');
+} finally {
+  await browser.close();
+}

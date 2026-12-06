@@ -34,6 +34,14 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
   const host = this.host;
   const c = planHostOf(host).capabilities;
   const d = host._settingsDialog!;
+  const furniture = host.planHost.environment.permissions.admin ? host._furnitureCatalog : undefined;
+  const changeFurniture = (value: boolean | File) => {
+    if (!furniture) return;
+    void furniture.change(value).catch(() => {
+      furniture.state = { ...furniture.state, error: 'catalog_unavailable' };
+      host.requestUpdate();
+    });
+  };
   const t = host._t.bind(host);
   const lang = langOf(host._presentation, host._config?.language);
   const st = (key: SettingsI18nKey, vars?: Record<string, string | number>) => settingsT(lang, key, vars);
@@ -162,6 +170,27 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
             caption: st('gs.volumetric_view_development'),
             checked: d.volumetricView, onChange: (v) => set({ volumetricView: v }),
           }),
+          furniture?.available ? toggleRow({
+            id: 'gs-furniture-automatic', icon: 'mdi:sofa-outline',
+            title: st('gs.furniture_auto'), help: help(st('gs.furniture_hint'), st('gs.furniture_auto')),
+            checked: furniture.state.automatic, onChange: changeFurniture,
+          }) : nothing,
+          furniture?.available ? field({
+            label: st('gs.furniture_install'),
+            control: html`<input data-hp="field" data-field="gs-furniture-install" type="file" accept=".zip,application/zip"
+              aria-label=${st('gs.furniture_install')} @change=${(event: Event) => {
+                const input = event.currentTarget as HTMLInputElement;
+                if (input.files?.[0]) changeFurniture(input.files[0]);
+                input.value = '';
+              }}>`,
+          }) : nothing,
+          furniture?.available && furniture.state.loading ? callout({ text: st('gs.furniture_loading') }) : nothing,
+          furniture?.state.reference && !furniture.state.loading && !furniture.state.error ? callout({
+            text: st('gs.furniture_ready', { version: furniture.state.reference.version }),
+          }) : nothing,
+          furniture?.available && furniture.state.error ? callout({ text: st('gs.furniture_status', {
+            reason: st(furniture.state.error === 'catalog_unavailable' ? 'gs.furniture_unavailable' : 'gs.furniture_invalid'),
+          }) }) : nothing,
           c.summary ? toggleRow({
             id: 'gs-center-summary', icon: 'mdi:align-horizontal-center',
             title: st('gs.center_summary'), help: help(st('gs.center_summary_hint'), st('gs.center_summary')),

@@ -222,6 +222,10 @@ async def apply(session, message):
     session.effects.emit("houseplan_config_updated", {"rev": cr + 1})
     session.effects.emit("houseplan_layout_updated", {"rev": lr + 1})
     session.effects.refresh_trails()
+    refs = record["payload"].manifest.get("furniture_catalogs", [])
+    callback = getattr(port, "catalog_restored", None)
+    if refs and callback is not None:
+        callback(refs)
     return {"ok": True, "kind": "house", "config_rev": cr + 1, "layout_rev": lr + 1,
             "counts": record["summary"]["counts"], "spaces": record["summary"]["spaces"], "can_undo": False}
 

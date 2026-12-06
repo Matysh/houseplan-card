@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { FurnitureCatalogClient } from '../test-build/furniture-catalog.js';
+import { furnitureVerticalSize } from '../test-build/furniture-height.js';
+import { resolveFurniturePlacement } from '../test-build/furniture-placement.js';
+
+const model = 'a'.repeat(64), preview = 'b'.repeat(64);
+const item = { name: { en: 'New chair', ru: 'New chair' }, group: 'furniture', category: 'chair',
+  width: 40, depth: 60, height: 100, elevation: 25, model, preview,
+  fallback: [{ x: 0, y: 0, w: 1, h: 1, radius: 0, bottom: 0, top: 100 }] };
+const state = { automatic: true, loading: false, error: null,
+  reference: { format: 1, version: 'v1', sha256: 'c'.repeat(64) },
+  manifest: { format: 1, version: 'v1', items: { future_chair: item }, objects: {
+    [model]: { bytes: 42, kind: 'glb', model: { triangles: 9000, packets: 3, texels: 0 } },
+  } } };
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('#1689 switching to 3D while reading 2D still triggers installation once', async t => {
+  const calls = [];
+  let releaseFlat;
+  const flat = new Promise(resolve => { releaseFlat = resolve; });
+  const client = new FurnitureCatalogClient({
+    planHost: { authorityKey: {}, environment: { connected: true, permissions: { read: true } },
+      http: { request: url => {
+        calls.push(url);
+        return url.endsWith('?view=3d') ? Promise.resolve(Response.json(state)) : flat;
+      } },
+    },
+    requestUpdate() {},
+  });
+  t.after(() => client.release());
+  client.update(false);
+  client.update(true);
+  assert.equal(calls.length, 1);
+  releaseFlat(Response.json({ ...state, manifest: null, reference: null }));
+  await flush();
+  assert.equal(calls.length, 2);
+  assert.ok(calls[1].endsWith('?view=3d'));
+  assert.equal(client.symbols()[0][0], 'future_chair');
+  assert.match(client.preview('future_chair'), /\/furniture\/_\/b{64}\.webp$/);
+  assert.deepEqual(client.fallback({ symbol: 'future_chair' }), [{ ...item.fallback[0], name: '0' }]);
+  assert.equal(client.item('constructor'), undefined);
+  const shapes = Array.from({ length: 60 }, (_, i) => ({ id: String(i), asset_id: model }));
+  assert.equal(client.pickModels(shapes, [], new Map()).length, 55);
+});
+
+test('#1689 future symbols use the normal placement path and legacy vertical scale', () => {
+  const box = resolveFurniturePlacement({ symbol: 'future_chair', catalogSymbol: true, widthCm: 40, depthCm: 60,
+    point: [50, 50], canvasW: 100, canvasH: 100, cellCm: 5, gridPitch: 4, walls: [], wallReach: 12, free: true });
+  assert.equal(box.symbol, 'future_chair');
+  assert.equal(box.w, .32);
+  assert.equal(box.h, .48);
+  const fallback = furnitureVerticalSize({ symbol: 'future_chair' }, item);
+  assert.equal(fallback.height, 67.2);
+  assert.equal(fallback.elevation, 16.8);
+  assert.equal(furnitureVerticalSize({ symbol: 'future_chair', height_cm: 125 }, item).height, 125);
+});
