@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35928,
+  "revision": 35929,
   "nextTicket": 901,
   "nextFence": 901,
   "tasks": {
@@ -6966,7 +6966,7 @@
       "ownerDecision": null,
       "ticket": 900,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796583668790,
       "reviewEntry": 1,
       "patchId": "dcca869a0d9ca3c3ee3cb67d0c953a29b09fe023",
@@ -6990,7 +6990,17 @@
         "src/plan-3d-host.ts",
         "src/plan-3d-zigbee.ts",
         "src/zigbee-topology-overlay-bridge.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261206T185613252-6a8bf50d",
+        "requestId": "s6:1704:9508bc770c7544feb0527c787cbc83d9",
+        "runId": 47688153059,
+        "materialSha": "114e8e87a5a7ac549eb626b23c550263ea873194",
+        "status": "passed",
+        "finishedAt": "2026-12-06T19:00:49.559Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47688153059",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7862,9 +7872,9 @@
     "fence": 900,
     "materialSha": "114e8e87a5a7ac549eb626b23c550263ea873194",
     "expectedBase": "0c28d9864c45020568f07ba31175b819df986b8f",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796583673758,
-    "expiresAt": 1796583980671,
+    "expiresAt": 1796587287992,
     "patchId": "dcca869a0d9ca3c3ee3cb67d0c953a29b09fe023"
   },
   "events": {
@@ -7926,6 +7936,35 @@
         "layer": "product",
         "materialSha": "114e8e87a5a7ac549eb626b23c550263ea873194",
         "phase": "sync"
+      }
+    },
+    "finish:fb576fd3-2fe4-44ca-80bf-3000a8162847:finish:3:s6-complete": {
+      "digest": "3e6cfbb0cc409d9a291c4753a74f293c8a67505002327b22a896ec3c3e22caff",
+      "issue": 1704,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1704,
+        "at": 1796583687992,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "114e8e87a5a7ac549eb626b23c550263ea873194",
+        "phase": "review",
+        "evidence": {
+          "id": "20261206T185613252-6a8bf50d",
+          "requestId": "s6:1704:9508bc770c7544feb0527c787cbc83d9",
+          "runId": 47688153059,
+          "materialSha": "114e8e87a5a7ac549eb626b23c550263ea873194",
+          "status": "passed",
+          "finishedAt": "2026-12-06T19:00:49.559Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47688153059",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Трек show. В 3D существующий захват для обычных действий допускал расширенную область, а Zigbee мог принять DOM-элемент за цель. Сейчас берём точный результат по пикселю показанного WebGL-кадра. При движении камеры скрываем старую связь и перепроверяем позицию неподвижной мыши в новом кадре. Широкая область обычного нажатия сохранена.\n- Arrow состоит из CylinderGeometry и ConeGeometry, которые стыкуются на основании конуса. Стрелка использует глубину сцены и не участвует в выборе устройства. Маршрут привязывается к фактической высоте маркеров и LED-лент. В 3D убраны экранные голубые круги, подсветка видимой формы LED сохранена. Правила 2D и источники маршрутов сохранены.\n- На что смотреть: точность наведения при переносе маркера под неподвижной мышью, первый кадр при движении камеры, направленность входящих стрелок и перекрытие маршрута непрозрачной геометрией. Пустой пиксель рядом со значком может оставаться удобной целью для щелчка, но не показывает связи.\n- Прошли `smoke_zigbee_3d_rotation`, `smoke_zigbee_led_topology`, `smoke_zigbee_topology_hover`, `smoke_device_battery_zigbee`. Отдельно проверен актуальный контракт глубины WebGL после #1703. Владелец принял только `zigbee-led-iso-dark` из исходника `6ef79282`, SHA PNG `60c87fb21f9269855ac059199ae9b0fc989ef0d6f0af8d910d5dd8336e6289d0`. Повтор совпал побайтно. Три смежных эталона совпали с существующими.\n- [Отдельный прогон HA E2E для #1704 не требуется](https://github.com/Matysh/houseplan-e2e/issues/176). Меняется поведение браузера с WebGL, API интеграции прежний.\n\n### Повтор S6\n\nВ [первом расширенном S6](https://github.com/Matysh/houseplan-card/actions/runs/47687327658) прошли 25 из 26 шагов. В реестре мутаций остался привязанный к удалённой SVG-маске якорь. Мутация теперь выключает проверку глубины на материале цилиндров и конусов. Браузерный свидетель проверяет её на обеих частях стрелки при реальном наведении. Проверка всех якорей прошла. Код продукта и принятый PNG между этими прогонами прежние.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
