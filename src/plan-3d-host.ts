@@ -764,7 +764,7 @@ export class Plan3dHost {
     const x = (clientX - box.left) / box.width, y = (clientY - box.top) / box.height;
     const exact = this.viewport.pick(x, y);
     const frame = this.viewport.interactiveFrame(x, y);
-    if (exact !== undefined || !frame) return exact ?? undefined;
+    if (typeof exact === 'string' || !frame) return exact ?? undefined;
     // Keep an accessible fallback around tiny bodies, only after the actual
     // visible output had no other target. Do not extend hits through masonry.
     const { camera } = frame;
@@ -778,8 +778,12 @@ export class Plan3dHost {
     }).sort((a, b) => a.distance - b.distance);
     for (const candidate of candidates) {
       const at = plan3dPointAtHeight(camera, x, y, candidate.top);
-      if (!at || this.occludedAt(camera, new Vector3(at[0], candidate.top, at[1]))) continue;
-      if (this.viewport.pick(candidate.u, candidate.v) === candidate.id) return candidate.id;
+      if (!at) continue;
+      const target = new Vector3(at[0], candidate.top, at[1]);
+      if (this.occludedAt(camera, target) || this.viewport.pick(candidate.u, candidate.v) !== candidate.id) continue;
+      // Furniture behind a visible device must not shrink its touch target.
+      if (exact === null && this.viewport.pick(x, y, target.project(camera).z) === null) continue;
+      return candidate.id;
     }
     return undefined;
   }
@@ -802,9 +806,9 @@ export class Plan3dHost {
   }
 
   private occludedAt(camera: Camera, target: Vector3): boolean {
-    const delta = target.sub(camera.position);
-    this.ray.set(camera.position, delta.clone().normalize());
+    const delta = target.clone().sub(camera.position);
     this.ray.far = Math.max(0, delta.length() - .5);
+    this.ray.set(camera.position, delta.normalize());
     const intersections = this.ray.intersectObjects(this.occluders, false);
     this.ray.intersectObject(this.world.gateLifts, true, intersections);
     return intersections.some(hit => {

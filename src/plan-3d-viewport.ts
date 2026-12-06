@@ -226,15 +226,18 @@ class Plan3dOutput {
     return !context.isContextLost?.();
   }
 
-  pick(frame: Plan3dFrame, x: number, y: number, size: Size): string | null | undefined {
+  pick(frame: Plan3dFrame, x: number, y: number, size: Size, depthLimit: number): string | null | undefined {
+    if (depthLimit <= -1) return undefined;
     const renderer = this.rendererFor(size);
     // Crop the same projection to the device pixel under the pointer. Meshes
     // below reuse the visible scene's world matrices and geometry.
     const px = Math.floor(x * size.width), py = Math.floor(y * size.height);
+    // Keep the near plane and map the requested NDC depth to the far plane.
+    const depthScale = 2 / (1 + Math.min(depthLimit, 1));
     this.pickCrop.set(
       size.width, 0, 0, size.width - 2 * px - 1,
       0, size.height, 0, 2 * py + 1 - size.height,
-      0, 0, 1, 0,
+      0, 0, depthScale, depthScale - 1,
       0, 0, 0, 1,
     );
     frame.camera.updateMatrixWorld(true);
@@ -516,11 +519,11 @@ export class Plan3dViewport {
   }
 
   /** A null result is a covered pixel with no device action. */
-  pick(x: number, y: number): string | null | undefined {
+  pick(x: number, y: number, depthLimit = 1): string | null | undefined {
     const frame = this.interactiveFrame(x, y);
     if (!frame) return undefined;
     try {
-      return this.output.pick(frame, x, y, this.canvas);
+      return this.output.pick(frame, x, y, this.canvas, depthLimit);
     } catch {
       this.fail();
       return undefined;

@@ -683,6 +683,13 @@ try {
       };
       const pickAt = (x, z) => lit.pick(...point(x, z));
       const paint = () => lit.present({ scene: plan.scene, camera: view }, true);
+      const host = Object.assign(Object.create(Plan3dHost.prototype), {
+        canvas, viewport: lit, world: plan, occluders: [], ray: new T.Raycaster(),
+      });
+      const hostPick = (x, z) => {
+        const [u, v] = point(x, z), rect = canvas.getBoundingClientRect();
+        return host.pick(rect.left + u * rect.width, rect.top + v * rect.height) ?? null;
+      };
       try {
         const opaque = ['imported', 'stock'].map(kind => {
           // A second stock object makes the opaque stock batch participate.
@@ -699,19 +706,23 @@ try {
           const behind = centers.map((center, i) => ({
             matchesModel: pixelAt(...center).every((channel, j) => channel === baseline[i][j]), hit: pickAt(...center),
           }));
-          plan.moveVacuumCore(robot.id, [86, -42]);
+          const movedRobot = { ...robot, center: [92, -42] };
+          host.markers = [movedRobot];
+          plan.moveVacuumCore(robot.id, movedRobot.center);
           paint();
-          const partial = [pickAt(78, -42), pickAt(94, -42)];
-          plan.presentMarkers([{ ...robot, height: 110 }, { ...reading, height: 110 }], 1);
+          const partial = [pickAt(78, -42), pickAt(94, -42), hostPick(78, -42)];
+          host.markers = [{ ...robot, height: 110 }, { ...reading, height: 110 }];
+          plan.presentMarkers(host.markers, 1);
           view.up.set(1, 0, 0);
           view.lookAt(0, 0, 0);
           view.updateMatrixWorld(true);
           paint();
           const inFront = centers.map(center => pickAt(...center));
+          const largerHit = [pickAt(30, -42), hostPick(30, -42)];
           view.up.set(0, 0, -1);
           view.lookAt(0, 0, 0);
           view.updateMatrixWorld(true);
-          return { kind, behind, partial, inFront, batches: plan.labModels.stockBatches.children.length };
+          return { kind, behind, partial, inFront, largerHit, batches: plan.labModels.stockBatches.children.length };
         });
         const masked = new T.DataTexture(new Uint8Array([255, 255, 255, 0, 255, 255, 255, 255]), 2, 1);
         masked.needsUpdate = true;
@@ -819,7 +830,7 @@ try {
   assert.deepEqual(errors, []);
   assert.deepEqual(evidence.furnitureOcclusion.opaque, ['imported', 'stock'].map(kind => ({
     kind, behind: Array.from({ length: 2 }, () => ({ matchesModel: true, hit: null })),
-    partial: [null, 'vacuum:robot'], inFront: ['vacuum:robot', 'thermometer'],
+    partial: [null, 'vacuum:robot', null], inFront: ['vacuum:robot', 'thermometer'], largerHit: [null, 'vacuum:robot'],
     batches: kind === 'stock' ? 1 : 0,
   })), 'opaque imported and batched stock models occlude both GPU markers and hits');
   assert.deepEqual(evidence.furnitureOcclusion.cutout, ['vacuum:robot', null], 'cutout holes and solid pixels have different hit targets');
