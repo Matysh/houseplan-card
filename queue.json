@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35129,
+  "revision": 35130,
   "nextTicket": 888,
   "nextFence": 888,
   "tasks": {
@@ -8014,6 +8014,10 @@
       "digest": "95cdfa22c9c620eb2343fecad43c4c99b0868c574cb6db33a90011427ba692c6",
       "issue": 1689
     },
+    "github:47633286264:1:completions:message:76c7d871923ae6ab8f2b4f7d84638510924dc2d0a0a306b4a0d1991044c0fad1": {
+      "digest": "04a34953c6b644fe6c6ee1ab6f5fd08b941af3d6f468170951979fb185d58127",
+      "issue": 1689
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8075,18 +8079,6 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
-      }
-    },
-    "dev-build:47631916007:1:1690": {
-      "digest": "218757ee09dc87d453b935e2772317bd46bb357b5fd5064a90bef46ae6d11766",
-      "issue": 1690,
-      "message": {
-        "kind": "dev-build",
-        "issue": 1690,
-        "at": 1796548637032,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "27578d5ff1ddeda5704972b1afb796258ac471e2"
       }
     },
     "finish:f6d95a3b-e723-4c85-af66-c33ccdc6f8c3": {
