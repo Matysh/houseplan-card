@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35572,
+  "revision": 35573,
   "nextTicket": 896,
   "nextFence": 896,
   "tasks": {
@@ -3907,38 +3907,6 @@
         "sourceSha": "55d6b21782f947114e40fcbfadcca1771a2869ed"
       }
     },
-    "1591": {
-      "issue": 1591,
-      "branch": "codex/1591-webgl-readme",
-      "track": "ship",
-      "layer": "docs",
-      "status": "S8-merged",
-      "expectedBase": "1a6660aec8bbd8012b4ad26f76982f0fa15d09dd",
-      "mergedSha": "e292b0c63a73c78a7841e5b16d292ef9b4b0ff31",
-      "mergedAt": 1795774737233,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1592": {
       "issue": 1592,
       "branch": "codex/1592-paired-release-timings",
@@ -7018,7 +6986,8 @@
       },
       "releaseTag": "v2.1.0-beta.5",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "a61f09e3b35783337961668d4dbc3959b65beb16"
       }
     }
   },
@@ -8071,6 +8040,18 @@
         "materialSha": "de9e206af4f6924e427d8393fb0a20752c7114eb",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:47651241006:1:1696": {
+      "digest": "95eee9cac6c23af904afed86e26a07a45284938c19065c77f5a4b9dbfab33b68",
+      "issue": 1696,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1696,
+        "at": 1796561455013,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "a61f09e3b35783337961668d4dbc3959b65beb16"
       }
     }
   },
