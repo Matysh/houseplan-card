@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1686,
+  "baseStable": "v2.0.1",
+  "category": "major",
+  "rationale": "Optimizes interaction, live updates and lighting on weak devices while preserving the original 3D fidelity.",
+  "summary": {
+    "ru": "3D-план требует меньше ресурсов при движении камеры, обновлении датчиков и переключении света. Качество изображения сохраняется.",
+    "en": "3D navigation, sensor updates and lighting use less work while retaining image quality."
+  }
+}

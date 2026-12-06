@@ -11,11 +11,15 @@ import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
 import { testSurfaceReady } from './helpers/test-surface-ready.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ringProof = process.env.HP_1686_RING_VIDEO;
+const viewport = ringProof ? { width: 520, height: 440 } : { width: 1280, height: 800 };
 // «Обычный дом»: 2 этажа по 12 комнат и 60 устройств, 52 предмета мебели на этаж.
-const fixture = makeLargeHouseFixture({ floors: 2, roomsPerFloor: 12, devices: 120, openings: 60, partitions: 20, columns: 8, decor: 120, stairs: 2 });
+const fixture = makeLargeHouseFixture(ringProof ? { floors: 2, roomsPerFloor: 1, devices: 7,
+  openings: 0, partitions: 0, columns: 0, decor: 0, stairs: 0 }
+  : { floors: 2, roomsPerFloor: 12, devices: 120, openings: 60, partitions: 20, columns: 8, decor: 120, stairs: 2 });
 const MIX = ['bed_double', 'nightstand', 'nightstand', 'wardrobe', 'sofa', 'armchair', 'coffee_table', 'cabinet_tv', 'table_dining', 'chair', 'chair', 'chair', 'chair',
   'kitchen_floor', 'kitchen_floor', 'kitchen_wall', 'fridge', 'dishwasher', 'desk', 'bookshelf', 'bed_single', 'wardrobe', 'cabinet_shoe', 'shelf_floor', 'sofa_three_seat', 'water_heater'];
-for (const space of fixture.config.spaces) for (let i = 0; i < 52; i++) space.decor.push({
+if (!ringProof) for (const space of fixture.config.spaces) for (let i = 0; i < 52; i++) space.decor.push({
   id: `perf-furn-${space.id}-${i}`, kind: 'furniture', symbol: MIX[i % MIX.length],
   x: .08 + (i % 8) * .105, y: .1 + Math.floor(i / 8) * .11, w: .06, h: .045, angle: (i % 4) * 90 });
 fixture.config.settings = { ...fixture.config.settings, volumetric_view: true };
@@ -24,7 +28,7 @@ const onFirst = id => fixture.layout[fixture.entities[id]?.device_id]?.s === fir
 const sensor = Object.keys(fixture.states).find(id => id.startsWith('sensor.') && onFirst(id));
 const sensorMarker = fixture.entities[sensor].device_id;
 fixture.config.markers.push({ id: sensorMarker, binding: `device:${sensorMarker}`, display: 'value' });
-const ripple = Object.keys(fixture.states).find(id => id.startsWith('binary_sensor.') && onFirst(id));
+const ripple = Object.keys(fixture.states).find(id => id.startsWith('binary_sensor.') && (ringProof || onFirst(id)));
 fixture.states[ripple] = { ...fixture.states[ripple], state: 'off', attributes: { ...fixture.states[ripple].attributes, device_class: 'occupancy' } };
 fixture.config.markers.push({ id: fixture.entities[ripple].device_id, binding: `device:${fixture.entities[ripple].device_id}`, display: 'icon_ripple' });
 
@@ -45,8 +49,9 @@ const INIT = () => {
   window.__c = { take() { const s = { ...c, times: times.splice(0) }; for (const k of Object.keys(c)) delete c[k]; return s; } };
 };
 
-const { page, browser } = await launchColdView({ width: 1280, height: 800 }, 1, [],
+const { page, browser } = await launchColdView(viewport, 1, [],
   { ...(process.env.HP_CHROME ? { launchOptions: { executablePath: process.env.HP_CHROME } } : {}),
+    ...(ringProof ? { recordVideo: { dir: resolve(ringProof, '..'), size: viewport } } : {}),
     createPage: async context => { const p = await context.newPage(); await p.addInitScript(INIT); return p; } },
   resolve(ROOT, 'demo/srv'), ROOT);
 const cdp = await page.context().newCDPSession(page);
@@ -55,7 +60,7 @@ const styleMs = async () => (await cdp.send('Performance.getMetrics')).metrics.f
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 await page.addScriptTag({ content: `window.__hpSurfaceReady=${testSurfaceReady.toString()};` });
 
-await page.evaluate(async ({ fixture, first }) => {
+await page.evaluate(async ({ fixture, first, recording }) => {
   const frame = () => new Promise(r => requestAnimationFrame(() => r()));
   const until = async (ok, label, timeout = 120000) => { const t = performance.now(); while (!ok()) { if (performance.now() - t > timeout) throw Error('timeout: ' + label); await frame(); } };
   window.__card?.remove(); localStorage.clear();
@@ -94,8 +99,8 @@ await page.evaluate(async ({ fixture, first }) => {
   const lamps = Object.keys(states).filter(id => id.startsWith('light.') && fixture.layout[fixture.entities[id]?.device_id]?.s === first);
   const lampsOn = n => Object.fromEntries(lamps.map((id, i) => [id, i < n ? 'on' : 'off']));
   window.__t = { card, host, frame, ready, settle, set, lamps, lampsOn, states: () => states };
-  await ready(); await new Promise(r => setTimeout(r, 4000)); await ready();
-}, { fixture, first });
+  await ready(); await new Promise(r => setTimeout(r, recording ? 350 : 4000)); await ready();
+}, { fixture, first: ringProof ? second : first, recording: !!ringProof });
 
 const rows = [];
 const row = (name, now, target) => { rows.push({ 'счётчик': name, 'сейчас': now, 'цель': target }); };
@@ -103,6 +108,29 @@ const run = (body, arg) => page.evaluate(body, arg);
 const addressedOnly = process.argv.includes('--addressed-only');
 
 try {
+if (ringProof) {
+  const record = await run(async id => {
+    const { card, host, set, frame } = window.__t;
+    await set({ [id]: 'on' });
+    const limit = performance.now() + 4000;
+    while (!host().captions.animated(performance.now()) && performance.now() < limit) await frame();
+    if (!host().captions.animated(performance.now())) throw Error('3D activity ring is not active');
+    const marker = card.renderRoot.querySelector('.dev .device-pulse:not(.short)');
+    if (!marker) throw Error('No continuous activity in view');
+    // Let asset delivery and the state-change paint complete; this window
+    // measures the steady ring, not an independent render coinciding with it.
+    await new Promise(r => setTimeout(r, 1400));
+    await host().canvas.ownerDocument.fonts.ready;
+    window.__c.take();
+    await new Promise(r => setTimeout(r, 4100));
+    const { frames, times } = window.__c.take();
+    return { frames, intervals: times.slice(1).map((time, i) => +(time - times[i]).toFixed(2)) };
+  }, ripple);
+  const video = page.video();
+  await page.context().close();
+  await video.saveAs(resolve(ringProof));
+  console.log(JSON.stringify(record));
+} else {
 
 // 1. Состав кадра.
 if (!addressedOnly) {
@@ -234,6 +262,7 @@ row('смена этажа: линковок (туда / обратно / туд
 
 console.table(rows);
 console.log(JSON.stringify({ rows }));
+}
 }
 } finally {
   await browser.close();

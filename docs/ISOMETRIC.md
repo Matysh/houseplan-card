@@ -51,6 +51,14 @@ unchanged 32-sample disk as a uniform, avoiding GLSL array constructors.
 
 The live viewport publishes both the DOM projection and the visible WebGL
 crop in the same frame. Thin edges follow the physical cuts and corners.
+Input events share one camera paint per animation frame. Moving device and
+room ink that is already in WebGL does not update its invisible DOM hit
+targets until settle; visible SVG layers and keyboard focus still follow
+the camera. An unchanged live snapshot does not measure or paint again.
+Changes, including asynchronously resolved HA glyphs, invalidate the
+affected measurement; theme, size and reattachment restore the full scope.
+With only an activity ring running, at least 50 ms separates ring-only
+paints. Light fades, gates and camera animation keep their ordinary cadence.
 When painting is slow, gestures can use a smaller raster of that same
 crop; the settled frame recovers the ordinary pixel density.
 Transparent masonry reveals the hatched wall footprint under windows, not
@@ -82,6 +90,10 @@ non-interactive floor paint and do not enter neutral previews.
 
 Floor and wall light masks choose power-of-two tile sizes from their physical
 extent and source count, up to 512 texels per tile and a 2048-pixel atlas edge.
+Within the same atlas format a changed source refreshes only its own mask
+and depth tiles. Format changes in either direction use the current source
+set, not history. A finite shared cache retains linked programs, but not
+retired scene materials or textures, until eviction or context retirement.
 Lamp and solar depth maps use a shared bilinear 32-tap disk filter with physical
 softness and a receiver-pixel footprint. Camera motion reuses the masks.
 The wall mask samples inside the lit face while physical shadow and lintel

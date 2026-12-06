@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Make 3D navigation and live updates lighter, reuse light and shadow work, and reduce furniture draw calls without lowering render quality (#1686).
 - Restore the stable smoke check for 3D panel recovery and cover its first-frame barrier (#1683).
 
 ## v2.1.0-beta.4 — 2026-12-05
