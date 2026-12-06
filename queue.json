@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35600,
+  "revision": 35601,
   "nextTicket": 896,
   "nextFence": 896,
   "tasks": {
@@ -6928,7 +6928,7 @@
       "ownerDecision": null,
       "ticket": 895,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796561277185,
       "reviewEntry": 2,
       "patchId": "af17261c2f07f095053e093d241f53030cd195a2",
@@ -6954,6 +6954,16 @@
         "entry": 1,
         "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Backend: tests_backend/test_content_commands.py: failed; Backend: tests_backend/test_core_distribution.py: failed; Backend: tests_backend/test_furniture_catalog.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed; Backend: tests_backend/test_ha_upload.py: failed; Backend: tests_backend/test_input_policy.py: failed; Backend: tests_backend/test_model_assets.py: failed",
         "eventId": "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:3:return:return:1695"
+      },
+      "s6": {
+        "id": "20261206T125301334-8ce208b6",
+        "requestId": "s6:1695:799e821c48da90b6614bf37da095e68a",
+        "runId": 47651501724,
+        "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
+        "status": "passed",
+        "finishedAt": "2026-12-06T12:55:16.643Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47651501724",
+        "execution": "github"
       }
     },
     "1696": {
@@ -7860,9 +7870,9 @@
     "fence": 895,
     "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
     "expectedBase": "a61f09e3b35783337961668d4dbc3959b65beb16",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796561283428,
-    "expiresAt": 1796562062573,
+    "expiresAt": 1796565386975,
     "patchId": "af17261c2f07f095053e093d241f53030cd195a2"
   },
   "events": {
@@ -8068,6 +8078,35 @@
         "materialSha": "de9e206af4f6924e427d8393fb0a20752c7114eb",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:e6e650a2-ca8e-45be-a0b0-bee451d543cb:finish:4:s6-complete": {
+      "digest": "b381c72f423c79fbad7efa0234dcb0f79345e8dcdb9a1bcc5e82d4becece1e5f",
+      "issue": 1695,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1695,
+        "at": 1796561786975,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
+        "phase": "review",
+        "evidence": {
+          "id": "20261206T125301334-8ce208b6",
+          "requestId": "s6:1695:799e821c48da90b6614bf37da095e68a",
+          "runId": 47651501724,
+          "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
+          "status": "passed",
+          "finishedAt": "2026-12-06T12:55:16.643Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47651501724",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Валидатор GLB передаёт стабильную причину и числовой предел для конкретных бюджетов. HTTP сохраняет поля error и message, добавляет reason и limit только для GLB. Для декора отдельно различаются число файлов, общий объём и свободное место на диске. Ограничения хранения и проверки формата остаются прежними.\n- Каталог и диалог замены показывают понятную причину и действие на четырёх языках интерфейса. Текст ответа сервера не вставляется в интерфейс. Неизвестный ответ, отказ прокси и потеря соединения отличаются от повреждённой модели. Поздний результат закрытой формы не публикуется в новой форме.\n- В WSL прошли 28 тестов валидатора, HTTP-загрузки и каталога мебели. Локально прошли typecheck и браузерный смок на локальные и серверные отказы, повторную загрузку, замену, отсутствие позднего предупреждения и прежнее повторное открытие 3D. Браузер дополнительно проверяет, что русский текст содержит число из ответа сервера.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
