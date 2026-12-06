@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34896,
+  "revision": 34897,
   "nextTicket": 885,
   "nextFence": 885,
   "tasks": {
@@ -6892,7 +6892,7 @@
       "ownerDecision": null,
       "ticket": 884,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796539482553,
       "reviewEntry": 1,
       "patchId": "5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f",
@@ -6906,7 +6906,16 @@
         "src/houseplan-editor-runtime.ts",
         "src/room-fit.ts",
         "test/room-fit.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261206T064515715-e7d8cfc2",
+        "name": "Тесты для задачи #1687 (перед ревью)",
+        "reportPath": "/home/sergey/houseplan-957-spec-material-retention/.git/process-next/runs/20261206T064515715-e7d8cfc2/report.json",
+        "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
+        "status": "passed",
+        "finishedAt": "2026-12-06T06:48:26.499Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7764,9 +7773,9 @@
     "fence": 884,
     "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
     "expectedBase": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796539488802,
-    "expiresAt": 1796539966565,
+    "expiresAt": 1796543307775,
     "patchId": "5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f"
   },
   "events": {
@@ -7870,6 +7879,34 @@
         "track": "show",
         "layer": "product",
         "materialSha": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc"
+      }
+    },
+    "finish:8d7f7e00-46ca-4d24-b4a5-dde945282318:finish:3:s6-complete": {
+      "digest": "1838042dde3b3cc0ec6d21bc32ee5c77896b03febe540571190b9b5b6f92537d",
+      "issue": 1687,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1687,
+        "at": 1796539707775,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
+        "phase": "review",
+        "evidence": {
+          "id": "20261206T064515715-e7d8cfc2",
+          "name": "Тесты для задачи #1687 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-957-spec-material-retention/.git/process-next/runs/20261206T064515715-e7d8cfc2/report.json",
+          "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
+          "status": "passed",
+          "finishedAt": "2026-12-06T06:48:26.499Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Переиспользован PlanTapGestureController и существующий вызов Fit all. В «Плане» и «Подложке» свободное место передаёт жест вписывания в инструменте «Выбрать». В «Устройствах» рисование и перетаскивание LED-ленты сохраняют приоритет. Контролы, объекты, ручки редактирования и точка выбора контура/предложения комнаты не могут сформировать пару. Пассивная заливка комнаты в редакторах не запускает вписывание комнаты. В Просмотре и киоске путь прежний.\n\nВ Chromium проверены 6 комбинаций: мышь и тач во всех 3 редакторах. Результат сравнен с камерой Fit all, при этом редактор, ревизия конфигурации и ревизия раскладки сохраняются. Проверены перетаскивание и жест рисования. Модульные тесты room-fit: 21/21. Обновлены руководства RU/EN и справка по жестам.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
