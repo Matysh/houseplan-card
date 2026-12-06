@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35609,
+  "revision": 35610,
   "nextTicket": 896,
   "nextFence": 896,
   "tasks": {
@@ -8169,7 +8169,8 @@
         },
         "fromStatus": "S7-code-review",
         "toStatus": "S6-in-progress",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
