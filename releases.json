@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1982,
+  "revision": 1983,
   "active": "beta21b5",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -493881,7 +493881,7 @@
         "sha": "4639588daaaf730a15216f2a2e7ac0728382485d",
         "requestId": "ship-review:f749da6369b58fc4e9fd8efe1391896db1b56193d4f92db8fa447640d752bd1a",
         "selectionDigest": "a286843989d7e2cd61247d25947a08ccacda1d3fa2e1297d6ac8fe278821b181",
-        "status": "pending",
+        "status": "not-required",
         "inventoryComplete": true
       }
     }
@@ -500887,7 +500887,8 @@
     "ship-review:result:4072e58d-5611-4dca-b676-8e857395d00d": "59e818c10a2cf4051cb4b463eb4d7a0eb70b2ea7c3893860de56f21e36b588c5",
     "beta21b5-20261206-fix-4639588da": "c31d1382e70f1487076ac070e19beac22e96e456def6610c259afe16144d4136",
     "beta21b5-20261206-fix-review-4639588da": "ffac5adca399c9ef6afaa750a3970cf1e9723e264461baa12ef0f632cd70351b",
-    "ship-review:prepare:f622c48b-4ea2-4972-bc9d-311522d22ece": "03e86a7ac492217ca46b9ee07e46f9fd84eac711638a0adde311e0ac9ccb6c29"
+    "ship-review:prepare:f622c48b-4ea2-4972-bc9d-311522d22ece": "03e86a7ac492217ca46b9ee07e46f9fd84eac711638a0adde311e0ac9ccb6c29",
+    "ship-review:result:b7c69c3f-d992-44f3-96fb-29400c0e365f": "7428f9030deec1d41652e8e9ef9af73066cb97cfaaafe44a18d6b3e3ae29a991"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -526752,7 +526753,17 @@
         ],
         "unclassified": []
       },
-      "result": null
+      "result": {
+        "kind": "ship-batch",
+        "requestId": "ship-review:f749da6369b58fc4e9fd8efe1391896db1b56193d4f92db8fa447640d752bd1a",
+        "candidateId": "beta21b5",
+        "materialSha": "4639588daaaf730a15216f2a2e7ac0728382485d",
+        "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+        "selectionDigest": "a286843989d7e2cd61247d25947a08ccacda1d3fa2e1297d6ac8fe278821b181",
+        "verdict": "not-required",
+        "createdAt": "2026-12-06T12:14:51.694Z",
+        "markdown": "Пакетное ревью ship перед beta21b5: новых непросмотренных изменений нет.\n\nЗадач ship в кандидате: 8; засчитано прежних принятых результатов: 8."
+      }
     }
   }
 }
