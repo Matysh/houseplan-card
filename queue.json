@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35121,
+  "revision": 35122,
   "nextTicket": 887,
   "nextFence": 887,
   "tasks": {
@@ -3946,43 +3946,6 @@
         "sourceSha": "8cdb00332d689571a68afd8b775ead4003bae24a"
       }
     },
-    "1590": {
-      "issue": 1590,
-      "branch": "codex/1590-summary-placeholder",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "828dafd96f4764c090bd07558a13f921c239bf4f",
-      "mergedSha": "9614fc9b14ddc2c8c7a79486e3c835d2b29a7be7",
-      "mergedAt": 1795728503118,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 18
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "9614fc9b14ddc2c8c7a79486e3c835d2b29a7be7"
-      }
-    },
     "1591": {
       "issue": 1591,
       "branch": "codex/1591-webgl-readme",
@@ -6989,7 +6952,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "27578d5ff1ddeda5704972b1afb796258ac471e2"
       }
     }
   },
@@ -7978,6 +7942,18 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "dev-build:47631916007:1:1690": {
+      "digest": "218757ee09dc87d453b935e2772317bd46bb357b5fd5064a90bef46ae6d11766",
+      "issue": 1690,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1690,
+        "at": 1796548637032,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "27578d5ff1ddeda5704972b1afb796258ac471e2"
       }
     }
   },
