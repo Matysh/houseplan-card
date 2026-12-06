@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 35092,
-  "nextTicket": 886,
+  "revision": 35093,
+  "nextTicket": 887,
   "nextFence": 886,
   "tasks": {
     "934": {
@@ -6955,6 +6955,20 @@
         "status": "published",
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
       }
+    },
+    "1690": {
+      "issue": 1690,
+      "track": "ship",
+      "layer": "product",
+      "branch": "claude/1690-smooth-zoom-guard",
+      "materialSha": "27578d5ff1ddeda5704972b1afb796258ac471e2",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 886,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796548350682,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7818,7 +7832,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1690
+  ],
   "active": null,
   "events": {
     "github:47623601310:1:label:spec-request": {
@@ -7942,6 +7958,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:d41bdfba-d5a1-4de2-97e7-6aa48df0173f": {
+      "digest": "2e6a2ecd617c0238a1c1830562679fc0d599cee7b5735e5953493aacb908ac47",
+      "issue": 1690,
+      "message": {
+        "kind": "queued",
+        "issue": 1690,
+        "at": 1796548350682,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "27578d5ff1ddeda5704972b1afb796258ac471e2"
       }
     }
   },
