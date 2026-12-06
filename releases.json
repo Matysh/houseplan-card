@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2018,
+  "revision": 2019,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -506877,11 +506877,12 @@
           "sha": "7b7d32899a4f29ec09faa7e0d86490986219d968"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "pending",
           "issue": 1696,
           "branch": "issue/1696-release-return-4639588daaaf",
           "worktree": "/home/sergey/hp-beta5-verify.jlQTCk/artifacts/process-next/return-worktrees/4639588daaaf",
-          "nextCycle": null
+          "nextCycle": null,
+          "reason": "GitHub PUT failed (502)"
         }
       }
     }
@@ -513924,7 +513925,8 @@
     "beta21b5-20261206-complete-return-a61f09e3:completion:c437914c-d440-4b06-b590-b9eca15e602e": "23bf59f1ad8c9d227d9b1dc662ce5326a283de76df9641ec52915f5ff06434ce",
     "beta21b5-20261206-complete-return-a61f09e3:completion:0999ef78-c055-4411-be9d-1c9899eca008": "c092cb390c6af691f9de55f9bf8d792ff8d95b844b5d02762fbe89cccc36ebf5",
     "beta21b5-20261206-complete-return-a61f09e3:completion:e945bd7f-6edb-4bcf-afdb-e9ccbb7cc011": "65ec7a1a54a2ca35a50ff2ac149e3f7856a2128dba605766db4c22baaed89f77",
-    "beta21b5-20261206-complete-return-a61f09e3:completion:5d4b4704-68d7-4d6c-b773-8ad0a6f3669b": "61f5dc5fed221435d803759394c4482fc8cd17cbeb4c4278d451040bb57be761"
+    "beta21b5-20261206-complete-return-a61f09e3:completion:5d4b4704-68d7-4d6c-b773-8ad0a6f3669b": "61f5dc5fed221435d803759394c4482fc8cd17cbeb4c4278d451040bb57be761",
+    "beta21b5-20261206-complete-return-a61f09e3:completion:777f30d5-f359-4599-be22-aec4f95a0421": "64cec176882bf21324fb6c5c57f17a8428be93449e902815d62cb034879f14fa"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
