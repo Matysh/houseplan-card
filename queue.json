@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35854,
+  "revision": 35855,
   "nextTicket": 900,
   "nextFence": 900,
   "tasks": {
@@ -6969,7 +6969,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796581300961,
       "reviewEntry": 2,
-      "patchId": "8f447f23218a51626ca4f1d60a9c3d943d328411",
+      "patchId": "c4d77f496b53b5a2394ce0f48906d3e585cb09a8",
       "changedFiles": [
         "demo/smoke_plan_3d_gpu.mjs",
         "docs/CHANGELOG.md",
@@ -7874,10 +7874,11 @@
     "token": "899:finish:826571a8-9cd3-4b5e-a02f-4565c7f77ffd:finish:1:admit",
     "fence": 899,
     "materialSha": "0c28d9864c45020568f07ba31175b819df986b8f",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "60b458e440bfa21425cba4ec23291d1b3dde6606",
+    "phase": "testing",
     "admittedAt": 1796581305668,
-    "expiresAt": 1796581605668
+    "expiresAt": 1796581613523,
+    "patchId": "c4d77f496b53b5a2394ce0f48906d3e585cb09a8"
   },
   "events": {
     "github:47683372836:1:completions:message:aab24ba2cccbb6d3593e572c627af1de52c1178be85c7e44f52f24cb58856a4d": {
@@ -7938,6 +7939,10 @@
     },
     "github:47684392773:1:completions:metadata:28799cdc-cbb0-4dc6-b8b2-ffc374ac568b:task-notice:1703::": {
       "digest": "82d7da52c231e9cebe2ecc62189c7eb579ce071ed7ff04c9ea930d9480a0195e",
+      "issue": 1703
+    },
+    "finish:826571a8-9cd3-4b5e-a02f-4565c7f77ffd:finish:2:synchronized": {
+      "digest": "1667ce0ab85758316a3d8db964af51d39b32f3ddfd02288c8703e11187b2a9de",
       "issue": 1703
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
