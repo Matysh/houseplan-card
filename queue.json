@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35822,
+  "revision": 35823,
   "nextTicket": 899,
   "nextFence": 899,
   "tasks": {
@@ -6966,7 +6966,7 @@
       "ownerDecision": null,
       "ticket": 898,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796580528930,
       "reviewEntry": 1,
       "patchId": "8f447f23218a51626ca4f1d60a9c3d943d328411",
@@ -6979,7 +6979,16 @@
         "src/plan-3d-host.ts",
         "src/plan-3d-viewport.ts",
         "src/plan-3d-world.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261206T181029692-460eaeba",
+        "name": "Тесты для задачи #1703 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1703-device-occlusion/.git/process-next/runs/20261206T181029692-460eaeba/report.json",
+        "materialSha": "88b4a69a36df2bddd4920c808ce0c6d790320b74",
+        "status": "passed",
+        "finishedAt": "2026-12-06T18:12:43.070Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7851,9 +7860,9 @@
     "fence": 898,
     "materialSha": "88b4a69a36df2bddd4920c808ce0c6d790320b74",
     "expectedBase": "60b458e440bfa21425cba4ec23291d1b3dde6606",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796580532934,
-    "expiresAt": 1796581036275,
+    "expiresAt": 1796584364441,
     "patchId": "8f447f23218a51626ca4f1d60a9c3d943d328411"
   },
   "events": {
@@ -7937,6 +7946,34 @@
         "materialSha": "88b4a69a36df2bddd4920c808ce0c6d790320b74",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:b33986f7-ec7a-4150-99ce-065f4eafb7de:finish:2:s6-complete": {
+      "digest": "638332051f589b5420ac072904a7576b5c26a09918d93bea7f1873d080d115f9",
+      "issue": 1703,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1703,
+        "at": 1796580764441,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "88b4a69a36df2bddd4920c808ce0c6d790320b74",
+        "phase": "review",
+        "evidence": {
+          "id": "20261206T181029692-460eaeba",
+          "name": "Тесты для задачи #1703 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1703-device-occlusion/.git/process-next/runs/20261206T181029692-460eaeba/report.json",
+          "materialSha": "88b4a69a36df2bddd4920c808ce0c6d790320b74",
+          "status": "passed",
+          "finishedAt": "2026-12-06T18:12:43.070Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
