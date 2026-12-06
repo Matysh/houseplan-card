@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35050,
+  "revision": 35051,
   "nextTicket": 886,
   "nextFence": 886,
   "tasks": {
@@ -7776,18 +7776,12 @@
       }
     },
     "1689": {
-      "requestId": "spec:1689:62b58c4c7ed15cfd5632bd8c335bc6784b4ebdf57308d4c86b68a55b8b952f8a",
-      "contextDigest": "62b58c4c7ed15cfd5632bd8c335bc6784b4ebdf57308d4c86b68a55b8b952f8a",
+      "requestId": "spec:1689:ab895c52ba51a341d163bcb768ee92d283fbc8bf7bdd1a3ffd964a516d4d911a",
+      "contextDigest": "ab895c52ba51a341d163bcb768ee92d283fbc8bf7bdd1a3ffd964a516d4d911a",
       "base": "f134863de54080e56968f54b57811bc1e8c20cd3",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1796542974396,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47623694135",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1796543052150
     }
   },
   "reviewPublications": {
@@ -7816,6 +7810,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1689:spec:1689:ab895c52ba51a341d163bcb768ee92d283fbc8bf7bdd1a3ffd964a516d4d911a": {
+      "issue": 1689,
+      "kind": "spec",
+      "requestId": "spec:1689:ab895c52ba51a341d163bcb768ee92d283fbc8bf7bdd1a3ffd964a516d4d911a",
+      "materialSha": "f134863de54080e56968f54b57811bc1e8c20cd3",
+      "expectedBase": "f134863de54080e56968f54b57811bc1e8c20cd3",
+      "patchId": "ab895c52ba51a341d163bcb768ee92d283fbc8bf7bdd1a3ffd964a516d4d911a",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-06T07:44:12.150Z"
+      }
     }
   },
   "waiting": [],
@@ -7839,6 +7846,10 @@
     },
     "github:47624175238:1:completions:report:26da4c6cb4100d9078ad02c59dd4df8bfdc9c4c9ef07cf658774f0313db7d7e2": {
       "digest": "1712b7e669b739b0873e3188e792a0f476c004927261acd11dbb214428bf1904",
+      "issue": 1689
+    },
+    "github:47624220290:1:label:spec-request": {
+      "digest": "7499767c4e829af65cda03d70e2f60f52dfdd39919958b697d4e5d1faa3ac635",
       "issue": 1689
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7868,6 +7879,22 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:47624220290:1:label:spec-request:spec-resubmitted:1689": {
+      "digest": "7499767c4e829af65cda03d70e2f60f52dfdd39919958b697d4e5d1faa3ac635",
+      "issue": 1689,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1689,
+        "at": 1796543052150,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1689:ab895c52ba51a341d163bcb768ee92d283fbc8bf7bdd1a3ffd964a516d4d911a",
+        "reviewChanges": "### Исправления по предыдущему ревью\n\n- Определены номинальные сантиметры манифеста и единый перевод высоты и подъёма для всех непереопределённых ID. Приёмка сравнивает штатный и новый предмет одинаковой высоты и сохранение ручных параметров.\n- Зафиксированы версия контейнера переносимого ZIP, условия записи ссылки, граница с полным бэкапом и прежнее поведение PDF.\n- Уточнены грамматика ID, независимый от штатных GLB первый кадр, замена набора одним обновлением и разделение ответственности за хранение между HA и браузером.\n- Установка из палитры не добавлена. Решение владельца запускает автоматическую загрузку при входе в 3D, пользователю 2D доступна ручная установка.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
