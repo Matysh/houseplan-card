@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35635,
+  "revision": 35636,
   "nextTicket": 897,
   "nextFence": 897,
   "tasks": {
@@ -6928,7 +6928,7 @@
       "ownerDecision": null,
       "ticket": 896,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796561992864,
       "reviewEntry": 3,
       "patchId": "af17261c2f07f095053e093d241f53030cd195a2",
@@ -6966,10 +6966,7 @@
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47651501724",
         "execution": "github"
       },
-      "reviewRound": null,
-      "automationError": "automation-error",
-      "automationSince": 1796562055348,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      "reviewRound": null
     },
     "1696": {
       "issue": 1696,
@@ -7875,9 +7872,9 @@
     "fence": 896,
     "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
     "expectedBase": "a61f09e3b35783337961668d4dbc3959b65beb16",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796561997552,
-    "expiresAt": 1796562415992,
+    "expiresAt": 1796565727139,
     "patchId": "af17261c2f07f095053e093d241f53030cd195a2"
   },
   "events": {
@@ -8240,6 +8237,35 @@
           "execution": "github"
         },
         "delivered": true
+      }
+    },
+    "finish:d12fce35-b782-4012-9989-33bbb44ffa7f:finish:4:s6-complete": {
+      "digest": "ea860e6a1a6442dd003fbb58ced0af7d4bd57378a012e7c6715c17b8d5a6abd0",
+      "issue": 1695,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1695,
+        "at": 1796562127139,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
+        "phase": "review",
+        "evidence": {
+          "id": "20261206T125301334-8ce208b6",
+          "requestId": "s6:1695:799e821c48da90b6614bf37da095e68a",
+          "runId": 47651501724,
+          "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
+          "status": "passed",
+          "finishedAt": "2026-12-06T12:55:16.643Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47651501724",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Валидатор GLB передаёт стабильную причину и числовой предел для конкретных бюджетов. HTTP сохраняет поля error и message, добавляет reason и limit только для GLB. Для декора отдельно различаются число файлов, общий объём и свободное место на диске. Ограничения хранения и проверки формата остаются прежними.\n- Каталог и диалог замены показывают понятную причину и действие на четырёх языках интерфейса. Текст ответа сервера не вставляется в интерфейс. Неизвестный ответ, отказ прокси и потеря соединения отличаются от повреждённой модели. Поздний результат закрытой формы не публикуется в новой форме.\n- В WSL прошли 28 тестов валидатора, HTTP-загрузки и каталога мебели. Локально прошли typecheck и браузерный смок на локальные и серверные отказы, повторную загрузку, замену, отсутствие позднего предупреждения и прежнее повторное открытие 3D. Браузер дополнительно проверяет, что русский текст содержит число из ответа сервера.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
