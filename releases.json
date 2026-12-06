@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2079,
+  "revision": 2080,
   "active": "stable210-20261207",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -533893,8 +533893,11 @@
       "sourceSha": "34ef142aef594b6cda16d234f1174dd37e5e2a8c",
       "sha": "6c3148aa5f0c45a5d388034246b1922461b09b23",
       "runner": null,
-      "running": null,
-      "status": "prepared",
+      "running": {
+        "id": "20261206T232534066-85fae119",
+        "sha": "6c3148aa5f0c45a5d388034246b1922461b09b23"
+      },
+      "status": "testing",
       "membership": {
         "schema": 1,
         "tag": null,
@@ -541383,7 +541386,8 @@
     "publish-v2-1-0-beta-7-34ef142a:completion:10911bde-fb7b-42ff-bfe2-83a1a5a473c7": "a5bb755146c4fdd2176179ec63db964cae839bee731891020b6b34abe69e5417",
     "complete-v2-1-0-beta-7-34ef142a:completion:668c81eb-30d2-4458-bca4-d024ba41501a": "4c8bdb477616e6bcadca6e535c4159396dc87a1a12571054a7c081ed2a72d6da",
     "stable210-20261207-create": "9b1800fdb2cf741f41e1513630816a41d02e47cb61db57505ab24e50a46c2348",
-    "stable210-20261207-material-1": "024ffe6dcdf0db5774acbc3ffc5f8b883fb35ba147dacecb52bd9a6213ce6d94"
+    "stable210-20261207-material-1": "024ffe6dcdf0db5774acbc3ffc5f8b883fb35ba147dacecb52bd9a6213ce6d94",
+    "stable210-20261207-run-1": "1d309df06fdb92421e412a0e90fb1caa227f1287f21bb033e39cbfe6d151f23e"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
