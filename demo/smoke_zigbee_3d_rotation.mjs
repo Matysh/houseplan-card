@@ -130,6 +130,12 @@ try {
   assert.ok(distance(arrow.joint, arrow.base) < .001, 'shaft ends exactly at the cone base');
   assert.ok(distance(arrow.start, anchors.led) < 1, 'direction starts at the physical LED height');
   assert.ok(distance(arrow.tip, anchors.lamp) < 25, 'the inbound arrow ends at the lamp face');
+  const checkAnchors = async movement => {
+    const [current] = (await read()).arrows;
+    assert.ok(current, `${movement}: the native arrow is visible`);
+    assert.ok(distance(current.start, arrow.start) < .001, `${movement}: the LED end stays at its world anchor`);
+    assert.ok(distance(current.tip, arrow.tip) < .001, `${movement}: the lamp end stays at its world anchor`);
+  };
   await capture('fixed');
 
   // Nearby pixels can still be valid for accessible clicks. They cannot own topology.
@@ -153,6 +159,7 @@ try {
   await pan(-145, -35);
   await routes('d_lamp');
   assert.equal(await page.evaluate(p => window.__zigbeePick(p), pointer), 'd_lamp');
+  await checkAnchors('pan');
 
   await page.evaluate(async ([x, y]) => {
     const host = window.__card._plan3dHost;
@@ -166,8 +173,7 @@ try {
   }, pointer);
   await routes('d_light1');
   assert.equal(await page.evaluate(p => window.__zigbeePick(p), pointer), 'd_light1');
-  assert.ok(distance((await read()).arrows[0].start, arrow.start) < .001,
-    'changing the hovered endpoint of the same inbound route does not move its world geometry');
+  await checkAnchors('hovered endpoint change');
   await capture('free-camera');
 
   // Zoom and fixed presets repaint the hit before the next arrow can appear.
@@ -176,6 +182,8 @@ try {
     const frame = window.__zigbeeFrame(), owner = window.__zigbeePick(p);
     return frame?.owner === owner && (owner ? frame.arrows.length === 1 : !frame.arrows.length);
   }, pointer);
+  const zoomedLamp = await hoverLamp();
+  await checkAnchors('zoom');
   await page.evaluate(() => window.__card._rotatePlan(1));
   await wait(() => {
     const frame = window.__zigbeeFrame();
@@ -184,9 +192,10 @@ try {
   await wait(p => {
     const frame = window.__zigbeeFrame(), owner = window.__zigbeePick(p);
     return frame && !frame.free && !frame.moving && frame.owner === owner;
-  }, pointer);
+  }, zoomedLamp);
 
   const lamp = await hoverLamp();
+  await checkAnchors('rotation');
   await page.mouse.down();
   await page.mouse.move(lamp[0] + 85, lamp[1] + 24, { steps: 4 });
   await wait(() => {
