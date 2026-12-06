@@ -16,6 +16,27 @@ export function plan3dPointAtHeight(camera: Camera, x: number, y: number, height
   return Number.isFinite(near.x) && Number.isFinite(near.z) ? [near.x, near.z] : undefined;
 }
 
+/** Vertices of the finite camera frustum's intersection with a floor plane.
+ * The near/far edges matter when some screen rays face above the horizon. */
+export function plan3dFloorFrustum(camera: Camera, height: number, padX = 0, padY = 0): PlanPoint[] {
+  const corners: Vector3[] = [];
+  for (const z of [-1, 1]) for (const y of [-1 - padY, 1 + padY])
+    for (const x of [-1 - padX, 1 + padX]) corners.push(new Vector3(x, y, z).unproject(camera));
+  const points: PlanPoint[] = [];
+  for (let i = 0; i < corners.length; i++) {
+    const a = corners[i];
+    if (a.y === height) points.push([a.x, a.z]);
+    for (const bit of [1, 2, 4]) {
+      if (i & bit) continue;
+      const b = corners[i | bit];
+      if ((a.y < height) === (b.y < height) || a.y === height || b.y === height) continue;
+      const p = (height - a.y) / (b.y - a.y);
+      points.push([a.x + (b.x - a.x) * p, a.z + (b.z - a.z) * p]);
+    }
+  }
+  return points;
+}
+
 /** The crop changes NDC but not the physical lens. Bound each visible
  * piece before projection so concave plans need not use one large box
  * with empty corners that may extend behind the perspective lens. */

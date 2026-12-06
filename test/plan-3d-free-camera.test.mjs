@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Box3, Vector3 } from 'three';
+import { Box3, PerspectiveCamera, Vector3 } from 'three';
 import { isoCameraFor, isoDisplayWallHeight } from '../test-build/iso-projection.js';
 import { gridVisualUnits } from '../test-build/grid-scale.js';
-import { plan3dCamera } from '../test-build/plan-3d-camera.js';
+import { plan3dCamera, plan3dFloorFrustum, plan3dPointAtHeight } from '../test-build/plan-3d-camera.js';
 import { Plan3dFreeCamera } from '../test-build/plan-3d-free-camera.js';
 import { orbitCoastStep, orbitReleaseVelocity } from '../test-build/plan-3d-inertia.js';
 import { markerHeightDraftValid, markerHeightFields, markerHeightGeometry, markerHeightLimitCm } from '../test-build/marker-height.js';
@@ -16,6 +16,39 @@ const eye = turn => plan3dCamera(isoCameraFor(turn), bounds, bounds, section, cr
 const make = (turn = 0, pose) => new Plan3dFreeCamera(eye(turn), cm, bounds, aspect, pose);
 const approximate = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
 const reference = [[110, 0, 90], [500, 70, 300], [950, 60, 650]];
+
+test('floor raster footprint reaches the real far plane even when the horizon crosses the view', () => {
+  const camera = new PerspectiveCamera(90, 1, 1, 80);
+  camera.position.set(123000, 20, -212000);
+  camera.updateMatrixWorld(true);
+  assert.equal(plan3dPointAtHeight(camera, 0, 0, 0), undefined, 'the top rays never meet the floor');
+  const footprint = plan3dFloorFrustum(camera, 0);
+  assert.equal(footprint.length, 4);
+  const xs = footprint.map(([x]) => x), zs = footprint.map(([, z]) => z);
+  approximate(Math.min(...xs), 122920);
+  approximate(Math.max(...xs), 123080);
+  approximate(Math.min(...zs), -212080);
+  approximate(Math.max(...zs), -212020);
+  assert.deepEqual(plan3dFloorFrustum(camera, -100), [], 'a wholly invisible plane needs no tiles');
+});
+
+test('floor raster footprint preserves every visible corner at presets and free-camera rotations', () => {
+  for (const turn of [0, 45, 90, 180, 270]) {
+    const free = make(turn);
+    free.orbit(37, -23, 900, 520);
+    for (const camera of [eye(turn), free.update(aspect)]) {
+      const footprint = plan3dFloorFrustum(camera, 0);
+      let visible = 0;
+      for (const x of [0, 1]) for (const y of [0, 1]) {
+        const expected = plan3dPointAtHeight(camera, x, y, 0);
+        if (!expected) continue;
+        visible++;
+        assert.ok(footprint.some(point => Math.hypot(point[0] - expected[0], point[1] - expected[1]) < 1e-6));
+      }
+      assert.ok(visible >= 2);
+    }
+  }
+});
 function sameScreenPoints(a, b) {
   for (const point of reference) {
     const first = new Vector3(...point).project(a), second = new Vector3(...point).project(b);

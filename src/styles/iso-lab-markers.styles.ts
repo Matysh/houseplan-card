@@ -34,6 +34,9 @@ export const isoLabMarkersStyles = css`
     transform:var(--hp-plan-3d-svg-plane, none)!important;
     transform-origin:0 0!important;
   }
+  .stage.projection-iso.mode-view[data-hp-free-camera] .vactrail[data-hp-iso-perspective-floor] {
+    clip-path:var(--hp-plan-3d-vacuum-clip, inset(50%));
+  }
   .stage.projection-iso.mode-view[data-hp-free-camera] [data-hp-3d-led-plane] {visibility:visible;}
   .stage.projection-iso.mode-view[data-hp-free-camera] .zoombadge,
   .stage.projection-iso.mode-view[data-hp-free-camera] .iso-scene-surface,

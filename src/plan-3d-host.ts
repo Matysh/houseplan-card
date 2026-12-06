@@ -1,5 +1,5 @@
 import { Box3, Frustum, Matrix4, Mesh, Raycaster, Vector3, type Camera, type Scene } from 'three';
-import { plan3dCamera, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
+import { plan3dCamera, plan3dFloorFrustum, plan3dPaintBounds, plan3dPointAtHeight } from './plan-3d-camera';
 import { Plan3dFreeCamera, type FreeCameraState, type Plan3dNavigation } from './plan-3d-free-camera';
 import { orbitCoastStep, orbitReleaseVelocity, type OrbitSample } from './plan-3d-inertia';
 import { GRID_PITCH } from './canvas-constants';
@@ -632,7 +632,8 @@ export class Plan3dHost {
     // The existing SVG keeps the preset's affine floor coordinates, which
     // also drive the live trail tip and SVG inputs. Replace the outer lens,
     // undoing the affine step before applying the physical camera.
-    const { a, b, c, d, e, f } = transforms.getItem(0).matrix.inverse();
+    const transform = transforms.getItem(0).matrix;
+    const { a, b, c, d, e, f } = transform.inverse();
     const sx = view.width / width, sy = view.height / height;
     const localToWorld = new Matrix4().set(
       a * sx, c * sy, 0, a * view.x + c * view.y + e,
@@ -647,6 +648,20 @@ export class Plan3dHost {
       (m[i + 3] - m[i + 1]) * height / (2 * normal), 0, m[i + 3] / normal];
     const css = [...column(0), ...column(4), 0, 0, 1, 0, ...column(12)];
     plane.style.setProperty('--hp-plan-3d-svg-plane', 'matrix3d(' + css.join(',') + ')');
+    if (plane.classList.contains('vactrail')) {
+      // The stage's screen-space overflow clip is too late to bound the
+      // browser's raster tiles for a very long projectively transformed trail.
+      // Use the physical camera's footprint in the untransformed SVG instead.
+      const footprint = plan3dFloorFrustum(camera, elevation, 8 / width, 8 / height)
+        .map(([x, y]) => [
+          (transform.a * x + transform.c * y + transform.e - view.x) / sx,
+          (transform.b * x + transform.d * y + transform.f - view.y) / sy,
+        ]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+      const left = Math.min(...footprint.map(([x]) => x)), right = Math.max(...footprint.map(([x]) => x));
+      const top = Math.min(...footprint.map(([, y]) => y)), bottom = Math.max(...footprint.map(([, y]) => y));
+      plane.style.setProperty('--hp-plan-3d-vacuum-clip', right > left && bottom > top
+        ? `inset(${top}px ${width - right}px ${height - bottom}px ${left}px)` : 'inset(50%)');
+    }
   }
 
   private positionHomeArrow(stage: Element | null, camera: Camera): void {

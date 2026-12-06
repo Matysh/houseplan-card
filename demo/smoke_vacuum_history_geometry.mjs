@@ -41,12 +41,19 @@ try{
   await window.__hpTest.setServerConfig(cfg=>({...cfg,markers:[{id:'quota999',binding:'entity:vacuum.quota999',space:'f1',
    vacuum:{source:route.source,trail_mode:'always',map_routes:[route]}},...cfg.markers]}));
   await window.__hpTest.setLayout(layout=>({...layout,quota999:{s:'f1',x:.4,y:.1}}));
-  // Turns remain above the shared simplifier's tolerance after calibration.
+  // Keep turns above the simplifier tolerance. The route deliberately extends
+  // far beyond the screen: #1700 must bound raster work, not change geometry.
   w.dense=n=>Array.from({length:n},(_,i)=>[i%2*1000,i*2000]);
   w.book.quota999={current:{map_id:'quota',route_id:route.id,path_format:2,paths:[w.dense(10000)],
    quality:{source:'native',reason:'ok',raw_points:10000},revision:'quota-10000'}};
   w.originalMaterial=w.material;w.material=id=>({...w.originalMaterial(id),paths:[w.dense(100000)]});
   await w.publish();
+ });
+ out.extreme_path_has_a_finite_3d_paint_clip=await page.evaluate(()=>{
+  const c=window.__card;
+  const plane=c.renderRoot.querySelector('.stage[data-hp-free-camera] .vactrail[data-hp-iso-perspective-floor]');
+  const clip=plane && getComputedStyle(plane).clipPath;
+  return Boolean(c._plan3dHost?.freeCamera && clip?.startsWith('inset(') && clip!=='inset(50%)');
  });
  const denseUi=await openVacuumHistory(page);await chooseVacuumHistory(page,denseUi.history,ids.a);await denseUi.show.click();
  await page.waitForFunction(()=>window.__card._vacHistory.visible);
