@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2023,
+  "revision": 2024,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -506831,7 +506831,7 @@
       },
       "completion": {
         "issues": {
-          "status": "running",
+          "status": "completed",
           "eligible": [
             1618,
             1683,
@@ -513932,7 +513932,8 @@
     "beta21b5-20261206-complete-after-return-1694:completion:c39718d0-3003-417f-9d31-7fbd025ea723": "ee7ad1e7f8c2d8f936a9aad3073edc4c0ecbc8b30c8c79e43f9d0887cddcca9e",
     "beta21b5-20261206-complete-after-return-1694:completion:67f0ad9a-335c-46b3-b00d-c268c12165a2": "b8a00f5feb54ffe6b3e6a2dd1b491edbed12635f7165f3bd0a4197c6644cb929",
     "beta21b5-20261206-complete-after-return-1694:completion:704c48ff-b709-4578-ae30-54c14c40d95a": "109e910d9934f09d64930782f4f83a54aa9e86bbd8eb436b4ce8edabc3ac9b92",
-    "beta21b5-20261206-complete-after-return-1694:completion:28616b32-9db9-40c8-acb0-7fc3d5a63420": "31a4632a37212246c692870abcfc94739981d150dfd7fe1382febb8e1383b4ec"
+    "beta21b5-20261206-complete-after-return-1694:completion:28616b32-9db9-40c8-acb0-7fc3d5a63420": "31a4632a37212246c692870abcfc94739981d150dfd7fe1382febb8e1383b4ec",
+    "beta21b5-20261206-complete-after-return-1694:completion:baffd8df-e546-40ec-9e9d-46a8aa5a6e02": "ac26405c939368b2bf56e576cdf3a956871335054bf50e3a9ee876eff97b0ed4"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
