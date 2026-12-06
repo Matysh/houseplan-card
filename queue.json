@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35264,
+  "revision": 35265,
   "nextTicket": 890,
   "nextFence": 890,
   "tasks": {
@@ -8264,7 +8264,8 @@
           "at": 1796551463194,
           "entry": 2,
           "eventId": "finish:15674894-e69c-4972-87e5-ce1a4a74b2ef:finish:1:return:return:1689"
-        }
+        },
+        "delivered": true
       }
     }
   },
