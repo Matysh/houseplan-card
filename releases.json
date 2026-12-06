@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1979,
+  "revision": 1980,
   "active": "beta21b5",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -493552,14 +493552,14 @@
       "kind": "beta",
       "branch": "release/2.1.0-beta.5",
       "sourceSha": "ff33c4a3599b95993e854caeaa5f08733b0b54ba",
-      "sha": "ff33c4a3599b95993e854caeaa5f08733b0b54ba",
+      "sha": "4639588daaaf730a15216f2a2e7ac0728382485d",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
-        "tag": "v2.1.0-beta.5",
-        "candidate": "ff33c4a3599b95993e854caeaa5f08733b0b54ba",
+        "tag": null,
+        "candidate": "4639588daaaf730a15216f2a2e7ac0728382485d",
         "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
         "issues": [
           {
@@ -493816,6 +493816,12 @@
             "commits": [
               "ff33c4a3599b95993e854caeaa5f08733b0b54ba"
             ]
+          },
+          {
+            "number": 1694,
+            "commits": [
+              "4639588daaaf730a15216f2a2e7ac0728382485d"
+            ]
           }
         ]
       },
@@ -493852,21 +493858,22 @@
         1690,
         1691,
         1692,
-        1693
+        1693,
+        1694
       ],
-      "reviewRequired": false,
+      "reviewRequired": true,
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
-      "portToDev": [],
-      "diagnostics": [],
-      "shipReview": {
-        "sha": "ff33c4a3599b95993e854caeaa5f08733b0b54ba",
-        "requestId": "ship-review:04a7a72e24203ff3e43d832f3d03367afb9636d2edc2dce433e5afaafe616838",
-        "selectionDigest": "a286843989d7e2cd61247d25947a08ccacda1d3fa2e1297d6ac8fe278821b181",
-        "status": "accepted",
-        "inventoryComplete": true
-      }
+      "portToDev": [
+        {
+          "from": "ff33c4a3599b95993e854caeaa5f08733b0b54ba",
+          "to": "4639588daaaf730a15216f2a2e7ac0728382485d",
+          "syncMode": "merge",
+          "status": "pending"
+        }
+      ],
+      "diagnostics": []
     }
   },
   "published": {
@@ -500867,7 +500874,8 @@
     "beta21b4-20261205-publish-7b7d32899-complete:completion:d5cd44ca-1fbe-40c0-8e2a-ff839bccc1c1": "9275b2d335409659ec269bd8a387af8ae119e08407dc25320b1c12288a8849b6",
     "beta21b5-20261206-create-20a8894": "3c695e561336c353e849a911c878375cf971584d27145bb4dca7810f40014964",
     "ship-review:prepare:3fdb4717-47f5-45de-8f92-33598b832836": "626e7817ba217e053cbf1c1f973abc72688c00e45ff33b2a9753a2029337b230",
-    "ship-review:result:4072e58d-5611-4dca-b676-8e857395d00d": "59e818c10a2cf4051cb4b463eb4d7a0eb70b2ea7c3893860de56f21e36b588c5"
+    "ship-review:result:4072e58d-5611-4dca-b676-8e857395d00d": "59e818c10a2cf4051cb4b463eb4d7a0eb70b2ea7c3893860de56f21e36b588c5",
+    "beta21b5-20261206-fix-4639588da": "c31d1382e70f1487076ac070e19beac22e96e456def6610c259afe16144d4136"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
