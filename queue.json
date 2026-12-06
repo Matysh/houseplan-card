@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35526,
+  "revision": 35527,
   "nextTicket": 895,
   "nextFence": 894,
   "tasks": {
@@ -6976,7 +6976,18 @@
         "src/lab-model-editor.ts",
         "src/model-upload-errors.ts",
         "tests_backend/test_ha_upload.py"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796561155567,
+        "entry": 1,
+        "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Backend: tests_backend/test_content_commands.py: failed; Backend: tests_backend/test_core_distribution.py: failed; Backend: tests_backend/test_furniture_catalog.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed; Backend: tests_backend/test_ha_upload.py: failed; Backend: tests_backend/test_input_policy.py: failed; Backend: tests_backend/test_model_assets.py: failed",
+        "eventId": "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:3:return:return:1695"
+      }
     },
     "1696": {
       "issue": 1696,
@@ -7860,18 +7871,7 @@
   "waiting": [
     1696
   ],
-  "active": {
-    "issue": 1695,
-    "worker": "finish",
-    "token": "893:finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:1:admit",
-    "fence": 893,
-    "materialSha": "de9e206af4f6924e427d8393fb0a20752c7114eb",
-    "expectedBase": "ff33c4a3599b95993e854caeaa5f08733b0b54ba",
-    "phase": "testing",
-    "admittedAt": 1796561027719,
-    "expiresAt": 1796561452184,
-    "patchId": "c3c167370210635be03537f793144d726082e6f7"
-  },
+  "active": null,
   "events": {
     "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:2:synchronized": {
       "digest": "ba0e38b0b1564b61fb28456c04d30a169a662c608f2d3fc641b62a8906a98ea9",
@@ -7891,6 +7891,10 @@
     },
     "finish:226c242a-5085-4848-ab02-2b2056dc3d44": {
       "digest": "237ec9d8d44d20bc28cab00d277ec6aaeefdb073bdac59e972596550774e1eff",
+      "issue": 1695
+    },
+    "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:3:return": {
+      "digest": "b5a74678c56c93fd8a7b17ad2ba254bc82b031ca195036a86ce4d85f33abf0ba",
       "issue": 1695
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7962,6 +7966,26 @@
         "track": "show",
         "layer": "product",
         "materialSha": "a61f09e3b35783337961668d4dbc3959b65beb16"
+      }
+    },
+    "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:3:return:return:1695": {
+      "digest": "b5a74678c56c93fd8a7b17ad2ba254bc82b031ca195036a86ce4d85f33abf0ba",
+      "issue": 1695,
+      "message": {
+        "kind": "return",
+        "issue": 1695,
+        "at": 1796561155567,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796561155567,
+          "entry": 1,
+          "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Backend: tests_backend/test_content_commands.py: failed; Backend: tests_backend/test_core_distribution.py: failed; Backend: tests_backend/test_furniture_catalog.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed; Backend: tests_backend/test_ha_upload.py: failed; Backend: tests_backend/test_input_policy.py: failed; Backend: tests_backend/test_model_assets.py: failed",
+          "eventId": "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:3:return:return:1695"
+        }
       }
     }
   },
