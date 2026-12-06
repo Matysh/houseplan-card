@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35682,
+  "revision": 35683,
   "nextTicket": 897,
   "nextFence": 897,
   "tasks": {
@@ -4051,38 +4051,6 @@
         "sourceSha": "379a1ee4f682c2735f0b96f5258166a23f3f923b"
       }
     },
-    "1597": {
-      "issue": 1597,
-      "branch": "codex/1597-release-notices",
-      "track": "ship",
-      "layer": "docs",
-      "status": "S8-merged",
-      "expectedBase": "e292b0c63a73c78a7841e5b16d292ef9b4b0ff31",
-      "mergedSha": "502258741f1753f27b35ee15c7264d196c2521f6",
-      "mergedAt": 1795775651343,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": true,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": true,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1598": {
       "issue": 1598,
       "branch": "codex/1598-release-snapshot",
@@ -6953,7 +6921,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa"
       }
     },
     "1696": {
@@ -7882,6 +7851,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:47653026787:1:1695": {
+      "digest": "028cb35c850866eee28d28a7510aa31c4d314e26d5e2092589a27f16fc9b130b",
+      "issue": 1695,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1695,
+        "at": 1796562652607,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa"
       }
     }
   },
