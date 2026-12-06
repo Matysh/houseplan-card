@@ -1773,7 +1773,15 @@ export class HouseplanCard extends LitElement {
     return this._modeTransitionPreparing || this._modeTransition.active;
   }
 
-  private get _doubleFitEnabled(): boolean { return this._mode === 'view' && !this._vacFit && !this._modeTransitionBusy && !this._touchSequenceMultitouch && this._continuity.state === 'steady' && !this._continuity.overlayBlocksInteraction; }
+  private get _doubleFitEnabled(): boolean {
+    if (this._vacFit || this._modeTransitionBusy || this._touchSequenceMultitouch
+        || this._continuity.state !== 'steady' || this._continuity.overlayBlocksInteraction) return false;
+    if (this._mode === 'view') return true;
+    if (this._editorSecondaryDialogBlocked) return false;
+    if (this._mode === 'plan') return this._tool === 'select';
+    if (this._mode === 'decor') return this._decorTool === 'select';
+    return !this._ledEditor?.tool && !this._ledEditor?.dragging;
+  }
 
   private _cameraState(): CameraState {
     const view = this._cameraView(this._baseVb());
@@ -9857,9 +9865,8 @@ export class HouseplanCard extends LitElement {
     this._bootSoftCancel();
     const nativeVacuum = ev.isPrimary && ev.button === 0 && this._mode === 'view'
       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
-    const owner = this._planGestureOwner(ev);
-    const roomId = !nativeVacuum && ev.isPrimary && ev.button === 0 && this._mode === 'view'
-      && owner.kind === 'room' ? owner.roomId : null;
+    const owner = this._mode === 'view' ? this._planGestureOwner(ev) : null;
+    const roomId = !nativeVacuum && ev.isPrimary && ev.button === 0 && owner?.kind === 'room' ? owner.roomId : null;
     this._roomPointer = roomId
       ? { pointerId: ev.pointerId, spaceId: this._space, roomId }
       : null;
@@ -10713,7 +10720,15 @@ export class HouseplanCard extends LitElement {
 
   private _planGestureOwner(event: { clientX: number; clientY: number; composedPath(): readonly unknown[] }) {
     const path = event.composedPath();
-    if (this._mode !== 'view' || !this._plan3dPresentation) return planGestureOwnerFromPath(path);
+    if (this._mode !== 'view') {
+      if (!sceneGestureFromPath(path)) return { kind: 'interactive' } as const;
+      const owner = planGestureOwnerFromPath(path, true);
+      if (owner.kind !== 'background' && owner.kind !== 'room') return owner;
+      if (this._mode === 'plan' && this._doubleFitEnabled && this._editorRuntime?.planSelectionOwnsPoint(event))
+        return { kind: 'interactive' } as const;
+      return { kind: 'background' } as const;
+    }
+    if (!this._plan3dPresentation) return planGestureOwnerFromPath(path);
     return planGestureOwnerAtSection(path, () => {
       const point = this._plan3dHost?.pointOnSection(event.clientX, event.clientY);
       const space = point && this._spaceModel();

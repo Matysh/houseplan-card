@@ -1684,7 +1684,7 @@ public _limitReached(kind: 'partition' | 'column'): boolean {
     return reached;
   }
 
-public _svgPoint(ev: MouseEvent): number[] {
+public _svgPoint(ev: Pick<MouseEvent, 'clientX' | 'clientY'>): number[] {
     const stage = this.host.renderRoot.querySelector('.stage') as HTMLElement;
     const r = stage.getBoundingClientRect();
     return this.host._screenToVb(ev.clientX - r.left, ev.clientY - r.top);
@@ -3095,6 +3095,11 @@ private _existingWallFaceAt(raw: number[]): WallFaceCandidate | null {
       cache.candidates.set(face.key, candidate);
     }
     return cache.candidates.get(face.key) || null;
+  }
+
+public planSelectionOwnsPoint(event: Pick<MouseEvent, 'clientX' | 'clientY'>): boolean {
+    const point = this._svgPoint(event);
+    return !!(this.properties.planHit(point) || this._existingWallFaceAt(point));
   }
 
 public _roomFaceObjectHit(raw: number[], path: readonly EventTarget[]): boolean {

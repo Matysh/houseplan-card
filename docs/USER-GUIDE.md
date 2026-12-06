@@ -432,11 +432,11 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 
 &emsp;&emsp;Rotation never changes saved coordinates or other browsers' choices.
 
-&emsp;&emsp;The canvas is effectively infinite: objects may be drawn outside the original plan square. **Fit all** frames the actual content. The View and kiosk touch gestures below are supported; editor touch is best effort, so use a desktop for precise drawing, Resize, keyboard modifiers and double-click properties.
+&emsp;&emsp;The canvas is effectively infinite: objects may be drawn outside the original plan square. **Fit all** frames the actual content. In an editor, double-click or double-tap a free spot on the canvas to fit the plan without leaving the editor. Use **Select** in Plan and Background. In Devices, finish drawing the LED strip first. The View and kiosk touch gestures below are supported; editor touch is best effort, so use a desktop for precise drawing, Resize, keyboard modifiers and double-click properties.
 
 | Scenario | Mouse | Touch View | Touch editors | Keyboard |
 |---|---|---|---|---|
-| Zoom and pan | Wheel; drag empty space; `−`/`+`; double-click background/room to Fit all | Pinch; drag; double-tap background/room to Fit all | Available but precision is not guaranteed; no Fit-all double-tap | — |
+| Zoom and pan | Wheel; drag empty space; `−`/`+`; double-click background/room to Fit all | Pinch; drag; double-tap background/room to Fit all | Double-tap free canvas space to Fit all in Select or in Devices outside LED drawing | — |
 | Room | One clean click fits the room after the 350 ms double-click window | One clean tap fits the room after the 350 ms double-tap window | — | Immediate `Enter`/`Space` on a visible room label |
 | Change space | Click a tab | Tap; in kiosk at 1:1, swipe inward from the 48 px edge that has a neighbour | Tap a tab | — |
 | Device | Click/double-click per mode | Tap; safe actions equal desktop | Drag/properties are best effort | `Esc` closes the top surface |

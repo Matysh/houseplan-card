@@ -145,6 +145,12 @@ const ROOM_FIT_INTERACTIVE_OWNER = [
   '[data-room-fit-block]', '[role="link"]', '[role="button"]',
 ].join(',');
 
+const EDITOR_FIT_INTERACTIVE_OWNER = [
+  '.roomlabel', '.rlhandle', '.rszhandle', '.physical-hit', '.dshape', '.dthandle',
+  '[data-hp="stair"]', '[data-hp="stair-frame"]', '[data-hp="wall-node"]',
+  '[data-led-select]', '[data-led-handle]',
+].join(',');
+
 export const DOUBLE_FIT_WINDOW_MS = 350;
 /** Existing kiosk clean-tap / stage pan-lock boundary. */
 export const STAGE_TAP_DISTANCE_PX = 8;
@@ -162,9 +168,10 @@ const pathMatches = (node: RoomFitPathNode, selector: string): boolean => {
  * The first independently interactive owner wins; otherwise a room surface or
  * the stage background may contribute one clean tap.
  */
-export function planGestureOwnerFromPath(path: readonly unknown[]): PlanGestureOwner {
+export function planGestureOwnerFromPath(path: readonly unknown[], editor = false): PlanGestureOwner {
   for (const raw of path) {
     const node = raw as RoomFitPathNode;
+    if (editor && pathMatches(node, EDITOR_FIT_INTERACTIVE_OWNER)) return { kind: 'interactive' };
     if (pathMatches(node, '.roomlabel[data-id], .rlfit[data-id]')) {
       const roomId = node.getAttribute?.('data-id');
       return roomId ? { kind: 'room', roomId } : { kind: 'interactive' };

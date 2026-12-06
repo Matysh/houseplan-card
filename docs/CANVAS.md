@@ -374,7 +374,7 @@ produce a zero-sized SVG `viewBox`.
 * **Zoom out** — `MIN_ZOOM = 1/3`: you can see three times the content
   frame and no further. Empty space beyond that is not information.
 * **Discrete camera motion** (#82) — wheel, `−`/`+`, Fit all, the home arrow
-  and the plan-surface double-click/tap in View or kiosk interpolate the
+  and the plan-surface double-click/tap interpolate the
   existing exact camera target for
   160–220 ms with `cubic-bezier(0.2, 0.7, 0.2, 1)`. Zoom is logarithmic and
   the world centre is linear; the final frame is the same clamped `viewBox`
@@ -448,7 +448,10 @@ produce a zero-sized SVG `viewBox`.
   control paths cancel both the sequence and any pending room fit; so do pan,
   pinch, swipe, long press, cancellation, editor/mode/space/projection changes
   and lifecycle adoption. Mouse, touch and pen share this contract but do not
-  pair with one another; editors do not expose the shortcut.
+  pair with one another. In the Plan and Background editors with Select active,
+  and in the Devices editor outside LED drawing, the same shortcut fits from
+  free canvas space. Objects and edit handles retain their gestures. The
+  camera stays in the editor and a single tap never fits a room there.
 * **The lock is final, at the release too** (audit DEV-1DA1-02). The
   release used to ask `swipeTarget()` again from the raw start→end
   vector, ignoring the lock — so a *curved* gesture (a short vertical

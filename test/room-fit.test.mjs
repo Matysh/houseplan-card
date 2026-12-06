@@ -209,6 +209,18 @@ test('#152 browser event path is the room authority and interactive children sup
   assert.deepEqual(planGestureOwnerFromPath([]), { kind: 'outside' });
 });
 
+test('#1687 editor handles and painted objects own their pointer path', () => {
+  const stage = pathNode(['.stage']);
+  const room = pathNode(['[data-hp-room-hit][data-id]'], 'room-a');
+  for (const type of ['.roomlabel', '.rlhandle', '.rszhandle', '.physical-hit',
+    '.dshape', '.dthandle', '[data-hp="stair"]', '[data-hp="wall-node"]',
+    '[data-led-select]', '[data-led-handle]']) {
+    assert.deepEqual(planGestureOwnerFromPath([pathNode([type]), room, stage], true), { kind: 'interactive' });
+  }
+  assert.deepEqual(planGestureOwnerFromPath([stage], true), { kind: 'background' });
+  assert.deepEqual(planGestureOwnerFromPath([room, stage], true), { kind: 'room', roomId: 'room-a' });
+});
+
 test('#152 release accepts only the same pointer, space and painted room', () => {
   const candidate = { pointerId: 7, spaceId: 'floor-a', roomId: 'room-a' };
   assert.equal(acceptedRoomFitGesture(candidate, 7, 'floor-a', 'room-a', false), 'room-a');

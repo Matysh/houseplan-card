@@ -242,16 +242,6 @@ const out = await page.evaluate(async () => {
   pointer(stage, 'pointerup', 44908, 400, 500, { pointerType: 'touch' });
   result.cancelDisarmsThePreviousTap = c._zoom === 2 && !c._cameraTransition.active;
 
-  c._mode = 'decor';
-  c._clearRoomFocus(true);
-  pointer(stage, 'pointerdown', 44909, 400, 500);
-  pointer(stage, 'pointerup', 44909, 400, 500);
-  pointer(stage, 'pointerdown', 44910, 400, 500);
-  pointer(stage, 'pointerup', 44910, 400, 500);
-  result.editorBackgroundDoesNotFit = c._zoom === 2 && !c._cameraTransition.active;
-  c._mode = 'view';
-  c._clearRoomFocus(true);
-
   pointer(roomNode(), 'pointerdown', 15205, 500, 300);
   pointer(roomNode(), 'pointermove', 15205, 520, 300);
   pointer(roomNode(), 'pointerup', 15205, 520, 300);
@@ -359,5 +349,93 @@ const out = await page.evaluate(async () => {
 
   return result;
 });
+
+// #1687: exercise the native event path for both inputs in every real editor.
+const editors = await launch({ width: 1180, height: 900 }, 1, [], { hasTouch: true });
+try {
+  const editorPage = editors.page;
+  const settled = () => editorPage.waitForFunction(() => {
+    const card = window.__card;
+    return !card._modeTransitionBusy && !card._cameraTransition.active
+      && !card._bootSoft && !card._booting && !card._refitRaf;
+  });
+  const point = () => editorPage.evaluate(() => {
+    const card = window.__card, stage = card._stageEl, rect = stage.getBoundingClientRect();
+    const svg = card.renderRoot.querySelector('svg.plan-svg');
+    const targets = new Set();
+    for (const fx of [.04, .20, .40, .60, .80, .96]) {
+      for (const fy of [.90, .75, .60, .45, .30, .15]) {
+        const x = Math.round(rect.left + rect.width * fx), y = Math.round(rect.top + rect.height * fy);
+        const target = card.renderRoot.elementFromPoint(x, y);
+        if (target === svg || target === stage || target?.matches('.zoomwrap,.hp-backdrop,.room-hit,[data-hp="room"]')) return { x, y };
+        if (target) targets.add(target.tagName + ':' + target.getAttribute('class'));
+      }
+    }
+    throw new Error(`editor fixture has no free space in ${card._mode}: ${[...targets].join(', ')}`);
+  });
+  const camera = () => editorPage.evaluate(() => {
+    const card = window.__card;
+    return { zoom: card._zoom, view: { ...card._view }, mode: card._mode,
+      room: card._roomFocus, rev: card._cfgRev, layout: card._layoutRev };
+  });
+  const zoomIn = () => editorPage.evaluate(async () => {
+    const card = window.__card;
+    card._applyView(2);
+    card.requestUpdate();
+    await card.updateComplete;
+  });
+  for (const mode of ['plan', 'devices', 'decor']) {
+    await editorPage.evaluate(async mode => {
+      await window.__hpTest.setMode(mode);
+      if (mode !== 'devices') await window.__hpTest.setTool('select');
+      await window.__hpTest.settled();
+    }, mode);
+    await settled();
+    await editorPage.evaluate(() => window.__card._fitAll());
+    await settled();
+    const fit = await camera();
+    out[`${mode}FixtureIsInEditor`] = fit.mode === mode && fit.zoom === 1;
+    for (const input of ['mouse', 'touch']) {
+      await zoomIn();
+      const p = await point();
+      if (input === 'mouse') await editorPage.mouse.dblclick(p.x, p.y);
+      else {
+        await editorPage.touchscreen.tap(p.x, p.y);
+        await editorPage.touchscreen.tap(p.x, p.y);
+      }
+      await settled();
+      const actual = await camera();
+      out[`${mode}-${input}FitMatchesCommand`] = actual.zoom === fit.zoom && actual.mode === mode
+        && actual.room === null && actual.rev === fit.rev && actual.layout === fit.layout
+        && ['x', 'y', 'w', 'h'].every(key => Math.abs(actual.view[key] - fit.view[key]) < 1e-8)
+        || JSON.stringify({ actual, fit });
+    }
+    if (mode === 'plan') {
+      await editorPage.evaluate(() => window.__hpTest.setTool('draw'));
+      await zoomIn();
+      const drawing = await point();
+      await editorPage.mouse.dblclick(drawing.x, drawing.y);
+      await settled();
+      out.editorDrawKeepsThePointerPair = await editorPage.evaluate(() => {
+        const card = window.__card;
+        return card._tool === 'draw' && card._path.length > 0 && card._zoom === 2;
+      });
+      await editorPage.evaluate(() => window.__hpTest.setTool('select'));
+    }
+  }
+
+  await zoomIn();
+  const p = await point();
+  await editorPage.mouse.click(p.x, p.y);
+  await editorPage.mouse.move(p.x, p.y);
+  await editorPage.mouse.down();
+  await editorPage.mouse.move(p.x + 55, p.y - 20);
+  await editorPage.mouse.up();
+  await settled();
+  out.editorPanDoesNotPairWithTap = (await camera()).zoom === 2;
+
+} finally {
+  await editors.browser.close();
+}
 
 await finish(browser, checkAll(out));

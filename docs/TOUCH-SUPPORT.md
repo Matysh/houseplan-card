@@ -229,6 +229,10 @@ only after this pointer-modality gate has enabled real mouse hover. Turning it
 off leaves the room highlight and device tooltips unchanged; it does not add a
 touch or pen replacement for the room window.
 
+A double tap on free canvas space fits the plan in Plan and Background with
+Select active, and in Devices when the LED drawing tool is inactive. Objects
+and edit handles keep their gestures.
+
 ## What “best-effort editors” means
 
 On a coarse-pointer or no-hover device, an editor operation may:
