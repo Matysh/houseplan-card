@@ -16,26 +16,9 @@ const z2mNetworkmapFixture = JSON.parse(readFileSync(
   new URL('./fixtures/zigbee2mqtt-networkmap-real-anonymized.json', import.meta.url),
   'utf8',
 ));
-const topologySmoke = readFileSync(
-  new URL('../demo/smoke_zigbee_topology_hover.mjs', import.meta.url), 'utf8',
-);
-
-test('Stage 3 topology smoke follows actual raised DOM centres before and after pan/zoom', () => {
-  // #649: 2.5D is the General settings switch; the harness applies it like a save.
-  assert.doesNotMatch(topologySmoke, /hp_alpha/);
-  assert.match(topologySmoke,
-    /window\.__hpHarnessProjection\(card, 'iso'\);\s*await window\.__hpEnsureHarnessIsoRuntime\(card\)/,
-    'the witness must enter real 2.5D and await its lazy runtime');
-  assert.match(topologySmoke, /data-hp-iso-overlay-kind/,
-    'the witness must prove both marker roots are raised');
-  assert.match(topologySmoke, /svg\?\.getScreenCTM\(\)/,
-    'SVG route endpoints must be compared in the same CSS-pixel coordinate space as DOM markers');
-  assert.match(topologySmoke, /distance\(lineStart, sourceCentre\) <= 1/);
-  assert.match(topologySmoke, /distance\(lineEnd, neighborCentre\) <= 1/);
-  assert.match(topologySmoke, /distance\(haloCentre, neighborCentre\) <= 1/);
-  assert.match(topologySmoke, /isoTopologyTracksRaisedDomCentresAfterPanZoom/,
-    'the same exact geometry witness must be repeated after a real pan/zoom');
-});
+// #1704: 3D routes are WebGL meshes, not SVG lines over raised DOM elements.
+// demo/smoke_zigbee_3d_rotation.mjs checks their physical anchors and the real
+// pointer hit before and after camera moves in Chromium.
 
 test('topology settings are default-off, bounded, normalized and preserved independently', () => {
   assert.deepEqual(zigbeeTopologySettingsOf(undefined), { enabled: false, z2mBaseTopics: [] });
