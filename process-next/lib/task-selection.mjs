@@ -34,7 +34,7 @@ export const DOMAINS = [
     ['isometry', 'Объёмный вид и проекции', /(?:isometric|isometry|iso-|plan-3d|projection-view-camera|scene-height|furniture-height)/, ['geometry', 'presentation', 'devices'], ['isometric_live_touch', 'iso_label_bounds', 'iso_device_contours']],
     ['pdf', 'Печать и векторный экспорт', /(?:pdf|svg-export|export-svg|print)/, ['geometry', 'presentation'], ['pdf_export']],
     ['i18n', 'Локализация', /(?:i18n|locale|translation|language|unit|format)/, ['presentation'], ['i18n_live']],
-    ['performance', 'Производительность и кеши', /(?:performance|benchmark|latency|cache|invalidation|memory|warm|measurement|budget|demand|identity|epoch|deferred|frame)/, ['presentation', 'navigation'], ['selective_invalidation']],
+    ['performance', 'Производительность и кеши', /(?:performance|benchmark|perf-3d-counters|latency|cache|invalidation|memory|warm|measurement|budget|demand|identity|epoch|deferred|frame)/, ['presentation', 'navigation'], ['selective_invalidation']],
 ];
 const companionInventory = JSON.parse(readFileSync(new URL('../catalog/companion-inventory.json', import.meta.url), 'utf8'));
 const ids = new Map(DOMAINS.map(row => [row[0], row]));

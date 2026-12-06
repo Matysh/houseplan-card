@@ -9794,6 +9794,7 @@ export class HouseplanCard extends LitElement {
 
   /** Both capture and stage see terminal events; clearing first makes this idempotent. */
   private _finishViewportGesture(): void {
+    this._navigation3d?.settleGesture();
     this._gestureStage = null;
     const saveZoom = this._pinchZoomDirty; this._pinchZoomDirty = false;
     if (saveZoom) this._saveZoom();

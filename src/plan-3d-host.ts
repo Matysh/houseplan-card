@@ -94,6 +94,7 @@ export class Plan3dHost {
   get freeCamera(): boolean { return !!this.free; }
   get freeAzimuth(): number | undefined { return this.free?.azimuth; }
   get routeMotionActive(): boolean { return this.routesMoving; }
+  get needsCameraSubmission(): boolean { return !!this.returnPending; }
 
   private holdRoutes(): void {
     if (this.routesMoving) return;
@@ -205,6 +206,19 @@ export class Plan3dHost {
       this.wheelRect = this.canvas.getBoundingClientRect();
     const box = this.wheelRect;
     if (box.width && box.height) this.navigate('dolly', amount, 0, (x - box.left) / box.width, (y - box.top) / box.height);
+  }
+
+  settleGesture(): void {
+    if (!this.free || this.orbiting || this.coasting || this.returning || this.returnPending
+      || !this.frame?.motion) return;
+    const painted = this.viewport.interactiveFrame(.5, .5);
+    // Restore the hit plane for the already visible camera immediately,
+    // without an extra WebGL draw inside pointerup. The scheduled settle
+    // additionally restores full raster/marker density and the latest pose.
+    if (painted) this.projectOverlays(painted.camera);
+    this.canvas.ownerDocument.defaultView?.clearTimeout(this.settle);
+    this.viewportMoved();
+    this.queueCameraDraw(false);
   }
 
   private queueCameraDraw(cameraOnly: boolean): void {
@@ -375,7 +389,8 @@ export class Plan3dHost {
       this.presentation = presentation;
       if (this.captionsDirty !== true) this.captionsDirty = changed === true ? true
         : new Set([...(this.captionsDirty ?? []), ...changed]);
-      this.dirtyProjection = sceneChanged ? true : changed;
+      this.dirtyProjection = sceneChanged || this.navigationFrame || this.orbiting || this.coasting
+        || this.returning || this.returnPending ? true : changed;
       if(this.freeNavigation!==presentation.navigation) {
         this.cancelReturn();
         this.freeNavigation=presentation.navigation;this.free=undefined;
@@ -453,6 +468,13 @@ export class Plan3dHost {
     const started=this.now();
     const { presentation, crop } = this;
     if (this.disposed || !presentation || !crop) return;
+    // Hover and asynchronous asset callbacks can arrive between input and
+    // the queued camera paint. They must not move visible fallback/SVG
+    // ink to the future pose while the canvas still shows the old one.
+    if (!immediate && this.free) {
+      this.queueCameraDraw(cameraOnly);
+      return;
+    }
     if (immediate) this.cancelCameraDraw();
     try {
       if (!(crop.w > 0 && crop.h > 0)) return;

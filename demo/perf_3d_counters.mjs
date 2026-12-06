@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { launchColdView } from './serve.mjs';
 import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
+import { addPerf3dFurniture } from './fixtures/perf-3d-furniture.mjs';
 import { testSurfaceReady } from './helpers/test-surface-ready.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -17,11 +18,7 @@ const viewport = ringProof ? { width: 520, height: 440 } : { width: 1280, height
 const fixture = makeLargeHouseFixture(ringProof ? { floors: 2, roomsPerFloor: 1, devices: 7,
   openings: 0, partitions: 0, columns: 0, decor: 0, stairs: 0 }
   : { floors: 2, roomsPerFloor: 12, devices: 120, openings: 60, partitions: 20, columns: 8, decor: 120, stairs: 2 });
-const MIX = ['bed_double', 'nightstand', 'nightstand', 'wardrobe', 'sofa', 'armchair', 'coffee_table', 'cabinet_tv', 'table_dining', 'chair', 'chair', 'chair', 'chair',
-  'kitchen_floor', 'kitchen_floor', 'kitchen_wall', 'fridge', 'dishwasher', 'desk', 'bookshelf', 'bed_single', 'wardrobe', 'cabinet_shoe', 'shelf_floor', 'sofa_three_seat', 'water_heater'];
-if (!ringProof) for (const space of fixture.config.spaces) for (let i = 0; i < 52; i++) space.decor.push({
-  id: `perf-furn-${space.id}-${i}`, kind: 'furniture', symbol: MIX[i % MIX.length],
-  x: .08 + (i % 8) * .105, y: .1 + Math.floor(i / 8) * .11, w: .06, h: .045, angle: (i % 4) * 90 });
+if (!ringProof) addPerf3dFurniture(fixture);
 fixture.config.settings = { ...fixture.config.settings, volumetric_view: true };
 const first = fixture.config.spaces[0].id, second = fixture.config.spaces[1].id;
 const onFirst = id => fixture.layout[fixture.entities[id]?.device_id]?.s === first;
@@ -38,7 +35,10 @@ const INIT = () => {
   for (const name of ['drawArrays', 'drawElements']) { const o = GL[name]; GL[name] = function (...a) { bump('draw'); return o.apply(this, a); }; }
   { const o = GL.linkProgram; GL.linkProgram = function (...a) { bump('link'); return o.apply(this, a); }; }
   const C2D = CanvasRenderingContext2D.prototype;
-  { const o = C2D.getImageData; C2D.getImageData = function (...a) { bump('imageDataPx', (a[2] | 0) * (a[3] | 0)); return o.apply(this, a); }; }
+  { const o = C2D.getImageData; C2D.getImageData = function (...a) {
+    if (this === window.__hp3dMask) bump('maskPixels', (a[2] | 0) * (a[3] | 0));
+    return o.apply(this, a);
+  }; }
   { const o = C2D.drawImage; C2D.drawImage = function (...a) {
     if (window.__hp3dSource && a[0] === window.__hp3dSource) { bump('frames'); times.push(performance.now()); }
     return o.apply(this, a);
@@ -87,6 +87,7 @@ await page.evaluate(async ({ fixture, first, recording }) => {
     await until(() => window.__hpSurfaceReady(card) && !card._floorSwitch && !card._cameraTransition?.state
       && host()?.canvas?.hasAttribute('data-hp-plan-3d-ready') && host().viewport.painted === host().viewport.frame, '3D ready');
     window.__hp3dSource = host().viewport.output.renderer.domElement;
+    window.__hp3dMask = host().world.light.floorMaskContext;
     if (!card._spatial.__wrapped) { const sync = card._spatial.sync; card._spatial.__wrapped = true;
       card._spatial.sync = function (...a) { window.__inSync = true; try { return sync.apply(this, a); } finally { window.__inSync = false; } }; }
     await frame();
@@ -238,7 +239,7 @@ row('выбор по клику: линковок на 2-й и 3-й вызов',
 const light = await run(async () => { const { set, settle, lampsOn } = window.__t; const take = async n => { window.__c.take(); await set(lampsOn(n)); await settle(); return window.__c.take(); };
   await take(0); await take(1); await take(0); const again = await take(1); await take(5);
   const sixthOn = await take(6), sixthOff = await take(5);
-  return { again: again.link ?? 0, on: sixthOn.imageDataPx ?? 0, off: sixthOff.imageDataPx ?? 0 }; });
+  return { again: again.link ?? 0, on: sixthOn.maskPixels ?? 0, off: sixthOff.maskPixels ?? 0 }; });
 row('повторное включение первой лампы: линковок', light.again, 0);
 row('6-я лампа при 5 включённых: пикселей масок прочитано, тыс.', Math.round(light.on / 1000), '≈ 262 (одна маска)');
 row('выключение 6-й лампы: пикселей масок прочитано, тыс.', Math.round(light.off / 1000), '≈ 0');

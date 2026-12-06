@@ -514,7 +514,9 @@ export class CardPlan3d {
       const vacuumFrameChanged = !samePlan3dValues(previous?.vacuum, this.vacuumFrame);
       if (!all && !sceneChanged && !vacuumFrameChanged && !dirty.size
         && previous.stamp === stamp && this.host.keepsFullPixels && !this.host.outputBlocked
-        && this.port.switchPhase() !== 'waiting' && !this.recovering) return;
+        // A return to the same preset can have the same backing values,
+        // but the host must still receive the destination for interpolation.
+        && !this.host.needsCameraSubmission && this.port.switchPhase() !== 'waiting' && !this.recovering) return;
       const targets = all ? [...root.querySelectorAll<HTMLElement>('.dev[data-hp-3d-device]')]
         : [...this.measured.keys()];
       if (all) {

@@ -93,7 +93,8 @@ extent and source count, up to 512 texels per tile and a 2048-pixel atlas edge.
 Within the same atlas format a changed source refreshes only its own mask
 and depth tiles. Format changes in either direction use the current source
 set, not history. A finite shared cache retains linked programs, but not
-retired scene materials or textures, until eviction or context retirement.
+retired scene materials or textures, until context retirement. Once full,
+new programs use the ordinary renderer lifetime.
 Lamp and solar depth maps use a shared bilinear 32-tap disk filter with physical
 softness and a receiver-pixel footprint. Camera motion reuses the masks.
 The wall mask samples inside the lit face while physical shadow and lintel

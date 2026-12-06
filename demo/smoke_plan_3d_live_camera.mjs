@@ -4,22 +4,39 @@ import { reportPageErrors } from './serve.mjs';
 
 const twoFrames = page => page.evaluate(() => new Promise(resolve =>
   requestAnimationFrame(() => requestAnimationFrame(resolve))));
+const fallbackId = 'perf-device-3';
 const start = async mobile => {
   const size = mobile ? { width: 520, height: 820 } : { width: 1280, height: 900 };
   const env = await startIsoPaintScene({ ...size, browserArgs: ['--enable-unsafe-swiftshader'],
     reducedMotion: 'no-preference', hasTouch: mobile, isMobile: mobile,
+    configureFixture: fixture => {
+      fixture.config.markers.push({ id: fallbackId, binding: `device:${fallbackId}`,
+        display: 'icon', icon: 'mdi:hp-1686-uncached' });
+    },
+    beforeFixture: page => page.evaluate(() => {
+      const prototype = customElements.get('ha-icon').prototype;
+      const render = prototype._r;
+      prototype._r = function () {
+        render.call(this);
+        if (this.getAttribute('icon') === 'mdi:hp-1686-uncached') this.shadowRoot?.querySelector('path')?.remove();
+      };
+    }),
   });
   await env.page.locator('houseplan-card canvas[data-hp-plan-3d-ready]').waitFor();
   return env;
 };
 
 async function startTrace(page) {
-  await page.evaluate(delay => {
+  await page.evaluate(({ delay, fallbackId }) => {
     const c = window.__isoPaint, host = c._plan3dHost;
     const root = c.renderRoot;
     const label = [...root.querySelectorAll('.roomlabel[data-hp-world]')]
       .find(element => element.textContent.includes('Room 1.3'));
     if (!label) throw new Error('Fixture room label is missing');
+    const fallback = root.querySelector(`.dev[data-id="${fallbackId}"][data-hp-world]`);
+    if (!fallback || fallback.hasAttribute('data-hp-3d-native')
+      || getComputedStyle(fallback.querySelector('.device-core')).opacity === '0')
+      throw new Error('The moving witness must use a real visible DOM fallback face');
     const [x, z, y] = label.dataset.hpWorld.split(',').map(Number);
     const mesh = host.world.structure.children[0].geometry;
     const viewport = host.viewport;
@@ -35,20 +52,29 @@ async function startTrace(page) {
       const current = root.querySelector('.roomlabel[data-id="' + label.dataset.id + '"]');
       const camera = window.hpCameraWitness.camera;
       if (!current || !camera) return;
-      const layer = current.offsetParent.getBoundingClientRect(), box = host.canvas.getBoundingClientRect();
-      // Compare the actual DOM anchor and an independent projection by the
-      // camera that painted the canvas, including while it moves.
-      const html = [layer.left + layer.width * parseFloat(current.style.getPropertyValue('--hp-free-x')) / 100,
-        layer.top + layer.height * parseFloat(current.style.getPropertyValue('--hp-free-y')) / 100];
-      const point = camera.position.clone().set(x, y, z).project(camera);
-      const gpu = [box.left + (point.x + 1) * box.width / 2, box.top + (1 - point.y) * box.height / 2];
+      const box = host.canvas.getBoundingClientRect();
+      const css = element => {
+        const layer = element.offsetParent.getBoundingClientRect();
+        return [layer.left + layer.width * parseFloat(element.style.getPropertyValue('--hp-free-x')) / 100,
+          layer.top + layer.height * parseFloat(element.style.getPropertyValue('--hp-free-y')) / 100];
+      };
+      const screen = (a, b, d) => {
+        const point = camera.position.clone().set(a, b, d).project(camera);
+        return [box.left + (point.x + 1) * box.width / 2, box.top + (1 - point.y) * box.height / 2];
+      };
+      const [dx, dz, dy] = fallback.dataset.hpWorld.split(',').map(Number);
+      const html = css(fallback), gpu = screen(dx, dy, dz);
+      const labelCss = css(current), labelGpu = screen(x, y, z);
+      const moving = current.closest('.stage').hasAttribute('data-hp-3d-overlay-motion');
       const floor = camera.position.clone().set(x, 0, z).project(camera);
       const cx = box.left + (floor.x + 1) * box.width / 2, cy = box.top + (1 - floor.y) * box.height / 2;
       const inFrame = cx > box.left + 2 && cx < box.right - 2 && cy > box.top + 2 && cy < box.bottom - 2;
       // In the direct view the empty anchor SVG is not the input surface.
       // Ask the browser for the actual interactive floor path instead.
       const hit = inFrame && root.elementsFromPoint(cx, cy).find(el => el.matches('[data-hp-room-hit]'));
-      return { time: performance.now(), html, mismatch: Math.hypot(html[0] - gpu[0], html[1] - gpu[1]),
+      return { time: performance.now(), html, moving, labelCss,
+        labelError: Math.hypot(labelCss[0] - labelGpu[0], labelCss[1] - labelGpu[1]),
+        mismatch: Math.hypot(html[0] - gpu[0], html[1] - gpu[1]),
         floorHit: hit ? hit.dataset.id === label.dataset.id : null,
         reused: host.world.structure.children[0].geometry === mesh };
     };
@@ -70,7 +96,7 @@ async function startTrace(page) {
     };
     trace();
     window.hpStopCameraTrace = () => cancelAnimationFrame(tick);
-  }, process.env.HP_1566_DELAY_WEBGL === '1');
+  }, { delay: process.env.HP_1566_DELAY_WEBGL === '1', fallbackId });
 }
 
 async function finishTrace(page, label, { fast = false, minimum = 3 } = {}) {
@@ -94,6 +120,13 @@ async function finishTrace(page, label, { fast = false, minimum = 3 } = {}) {
   if (fast) assert.ok(fastSamples >= 3, `${label}: witness must expose a one-frame lag`);
   const error = Math.max(...samples.map(fact => fact.mismatch));
   assert.ok(error <= 2, `${label}: GPU/DOM diverged by ${error.toFixed(2)} CSS px`);
+  assert.ok(samples.every(fact => fact.moving || fact.labelError <= 2),
+    `${label}: an invisible label target must match the painted position after settling`);
+  if (fast) {
+    const movingTargets = samples.filter(fact => fact.moving).map(fact => fact.labelCss.join(','));
+    assert.ok(movingTargets.some((target, i) => i > 0 && target === movingTargets[i - 1]),
+      `${label}: the invisible target must stay at rest during visible motion`);
+  }
   assert.ok(!samples.some(fact => fact.floorHit === false), `${label}: floor hit belongs to a different room`);
   assert.ok(samples.every(fact => fact.reused), `${label}: motion rebuilt the world mesh`);
   delays.sort((a, b) => a - b);
