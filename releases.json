@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2035,
+  "revision": 2036,
   "active": "beta21b6",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -507234,7 +507234,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.0-beta.6",
@@ -520010,7 +520010,8 @@
           "en": "## v2.1.0-beta.6 — 2026-12-06\n\n- Explain why a custom GLB upload was refused and what to change before trying again (#1695).\n- Update release checks for furniture fallback contours and for the WebGL camera's visible overlays and settled hit targets (#1698, #1699).\n- Keep extreme vacuum routes from overloading the browser when viewed in free-camera 3D (#1700)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.0-beta.6"
     }
   },
   "published": {
@@ -527068,7 +527069,8 @@
     "beta21b6-5a871943-independent-review-47675780435": "5da01107dba5c4f90248a30a71abd62da81a089884b8d22105f0f449ff1dc067",
     "publish-v2-1-0-beta-6-5a871943:runner-report": "1bd707f3b1a1adf3f8450f4a1487409e148d309a36e901016e18b004cfceb3c8",
     "publish-v2-1-0-beta-6-5a871943:metrics": "0460c275d80021d413fe60eab5d1782eb8f4c76fbc0b6308f626e2085d432889",
-    "publish-v2-1-0-beta-6-5a871943:prepared:0eb44053-8c6d-46cb-9d84-c7d8e53ace38": "6fc27eeb5cea6c60c62de8d120287bf09ea1c0154cc81758cc8907a707bbcb1f"
+    "publish-v2-1-0-beta-6-5a871943:prepared:0eb44053-8c6d-46cb-9d84-c7d8e53ace38": "6fc27eeb5cea6c60c62de8d120287bf09ea1c0154cc81758cc8907a707bbcb1f",
+    "publish-v2-1-0-beta-6-5a871943:started:2035": "ea00d7e4077c307bfe4f1e3a687b4850c2decd765fc060b13c1031b23f03bca8"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
