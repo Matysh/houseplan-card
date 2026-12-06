@@ -433,7 +433,8 @@ export class Plan3dHost {
       if (sceneChanged) {
         this.occluders=[];
         this.world.scene.traverseVisible(object=>{
-          if(object instanceof Mesh && object.parent?.parent !== this.world.gateLifts && !object.userData.plan3dPick?.id && object.userData.plan3dPick?.occludes !== false) {
+          // Model coverage comes from GPU picking, including texture cutouts.
+          if(object instanceof Mesh && !object.userData.plan3dModel && object.parent?.parent !== this.world.gateLifts && !object.userData.plan3dPick?.id && object.userData.plan3dPick?.occludes !== false) {
             const materials=Array.isArray(object.material)?object.material:[object.material];
             if(materials.some(material=>material.visible&&(!material.transparent||material.opacity>=1)))this.occluders.push(object);
           }
@@ -557,7 +558,6 @@ export class Plan3dHost {
       }
       this.frame = {
         scene: this.world.scene, camera, motion: cameraOnly, sectionHeight: this.free && camera.position.y<sectionHeight ? 0 : sectionHeight,
-        prioritizeMarkers: this.world.hasModels && this.markers.length > 0,
         complete: !this.world.loading, stamp: cameraOnly ? undefined : this.stamp,
       };
       this.viewport.present(this.frame, immediate);
@@ -764,7 +764,7 @@ export class Plan3dHost {
     const x = (clientX - box.left) / box.width, y = (clientY - box.top) / box.height;
     const exact = this.viewport.pick(x, y);
     const frame = this.viewport.interactiveFrame(x, y);
-    if (exact || !frame) return exact;
+    if (exact !== undefined || !frame) return exact ?? undefined;
     // Keep an accessible fallback around tiny bodies, only after the actual
     // visible output had no other target. Do not extend hits through masonry.
     const { camera } = frame;

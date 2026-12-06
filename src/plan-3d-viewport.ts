@@ -1,4 +1,4 @@
-import { AlwaysStencilFunc, Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, ReplaceStencilOp, REVISION,
+import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, REVISION,
   Scene, SRGBColorSpace, WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
@@ -13,7 +13,6 @@ export interface Plan3dFrame {
   complete?: boolean;
   stamp?: string;
   sectionHeight?: number;
-  prioritizeMarkers?: boolean;
 }
 
 export type Plan3dOutputEvent = 'webgl-lost' | 'webgl-restored' | 'canvas-lost' | 'canvas-restored' | 'display-geometry';
@@ -33,7 +32,6 @@ const sharedByDocument = new WeakMap<Document, Plan3dOutput>();
  * separate display canvas, while the document shares one WebGL context. */
 class Plan3dOutput {
   private renderer: WebGLRenderer | undefined;
-  private stencil = false;
   private readonly pickTarget = new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: false });
   private readonly pickCamera = new Camera();
   private readonly pickCrop = new Matrix4();
@@ -59,16 +57,15 @@ class Plan3dOutput {
     document.addEventListener('visibilitychange', this.visibility);
   }
 
-  private createRenderer(stencil: boolean, { width, height }: Size): WebGLRenderer {
+  private createRenderer({ width, height }: Size): WebGLRenderer {
     const canvas = this.document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: true, stencil });
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
     if (!context) throw new Plan3dRenderError('context');
     let renderer: WebGLRenderer;
     try {
-      if (stencil && !context.getContextAttributes()?.stencil) throw new Plan3dRenderError('context');
-      renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true, stencil });
+      renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
     } catch (error) {
       context.getExtension('WEBGL_lose_context')?.loseContext();
       throw new Plan3dRenderError(plan3dFailurePhase(error, 'context'));
@@ -85,7 +82,6 @@ class Plan3dOutput {
     };
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.setClearColor(0, 0);
-    renderer.autoClearStencil = stencil;
     canvas.addEventListener('webglcontextlost', this.contextLost);
     canvas.addEventListener('webglcontextrestored', this.contextRestored);
     return renderer;
@@ -109,7 +105,7 @@ class Plan3dOutput {
    * materials (which capture uniforms, textures and whole floors). The
    * renderer owns the internal key→program map and the output owns the GL
    * context; release the bounded cache as a unit by losing that context.
-   * A lost/restored or upgraded context gets a new cache. */
+   * A restored context gets a new cache. */
   private retainPrograms(renderer: WebGLRenderer): void {
     if (REVISION !== '187' || this.unavailable || this.residentPrograms.size >= RESIDENT_PROGRAM_LIMIT) return;
     for (const entry of renderer.info.programs ?? []) {
@@ -122,31 +118,8 @@ class Plan3dOutput {
     }
   }
 
-  private rendererFor(stencil: boolean, size: Size): WebGLRenderer {
-    const renderer = this.renderer;
-    if (renderer && (!stencil || this.stencil)) return renderer;
-    if (renderer) {
-      // The context's stencil attribute is immutable. Switch at most once
-      // after a successful upgrade, without keeping two live GPU canvases.
-      // Display copies and the picked frames are owned by the viewports.
-      const gl = renderer.getContext();
-      const release = gl.getExtension('WEBGL_lose_context');
-      if (!release) throw new Plan3dRenderError('context');
-      this.renderer = undefined;
-      try {
-        release.loseContext();
-        if (!gl.isContextLost()) throw new Plan3dRenderError('context');
-      } catch {
-        this.renderer = renderer;
-        throw new Plan3dRenderError('context');
-      }
-      this.retireRenderer(renderer);
-    }
-    this.renderer = this.createRenderer(stencil, size);
-    this.stencil = stencil;
-    this.shaderFailure = undefined;
-    this.hadShaderFailure = false;
-    return this.renderer;
+  private rendererFor(size: Size): WebGLRenderer {
+    return this.renderer ??= this.createRenderer(size);
   }
 
   private readonly contextLost = (event: Event) => {
@@ -217,13 +190,12 @@ class Plan3dOutput {
   draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false): boolean {
     if (this.unavailable || context.isContextLost?.()) return false;
     const previous = this.renderer;
-    const renderer = this.rendererFor(frame.prioritizeMarkers === true, size);
+    const renderer = this.rendererFor(size);
     const source = renderer.domElement;
     const resized = source.width !== size.width || source.height !== size.height;
     if (resized) renderer.setSize(size.width, size.height, false);
     this.shaderFailure = undefined;
-    if (frame.prioritizeMarkers) this.drawWithMarkerPriority(renderer, frame);
-    else renderer.render(frame.scene, frame.camera);
+    renderer.render(frame.scene, frame.camera);
     if (this.unavailable || context.isContextLost?.()) return false;
 
     if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
@@ -240,7 +212,7 @@ class Plan3dOutput {
         }
       });
     }
-    if (!frame.prioritizeMarkers) this.retainPrograms(renderer);
+    this.retainPrograms(renderer);
     if (initial || resized || renderer !== previous) assertPlan3dResources(renderer.getContext());
     const target = context.canvas;
     if (target.width !== size.width) target.width = size.width;
@@ -254,67 +226,8 @@ class Plan3dOutput {
     return !context.isContextLost?.();
   }
 
-  private drawWithMarkerPriority(renderer: WebGLRenderer, { scene, camera }: Plan3dFrame): void {
-    // Reserve only device pixels which pass the ordinary architectural
-    // depth test. GLB materials then skip these pixels in the normal color
-    // pass. Walls, openings and other device caps still share standard depth.
-    const mask = new Scene();
-    const materials = new Map<Material, [MeshBasicMaterial, MeshBasicMaterial]>();
-    const writesDepth = (source: Material) => source.visible && source.opacity > 0
-      && source.depthWrite && (!source.transparent || source.opacity >= 1);
-    const depthMaterial = (source: Material, marker: boolean): MeshBasicMaterial => {
-      let byRole = materials.get(source);
-      if (!byRole) {
-        byRole = [false, true].map(marked => new MeshBasicMaterial({
-          side: source.side, colorWrite: false, depthWrite: true,
-          visible: marked ? source.visible && source.opacity > 0 : writesDepth(source),
-          opacity: marked ? 1 : source.opacity,
-          map: !marked && source.alphaTest > 0 && source instanceof MeshBasicMaterial ? source.map : null,
-          alphaTest: marked ? 0 : source.alphaTest,
-          vertexColors: !marked && source.vertexColors,
-          polygonOffset: source.polygonOffset, polygonOffsetFactor: source.polygonOffsetFactor,
-          polygonOffsetUnits: source.polygonOffsetUnits,
-          stencilWrite: marked, stencilRef: 1, stencilFunc: AlwaysStencilFunc, stencilZPass: ReplaceStencilOp,
-        })) as [MeshBasicMaterial, MeshBasicMaterial];
-        materials.set(source, byRole);
-      }
-      return byRole[marker ? 1 : 0];
-    };
-    scene.updateMatrixWorld(true);
-    scene.traverseVisible(object => {
-      if (!(object instanceof Mesh) || object.userData.plan3dModel) return;
-      const policy = object.userData.plan3dPick as Plan3dPickSurface | undefined;
-      const marker = !!policy?.id && policy.geometryOnly === true;
-      const source = Array.isArray(object.material) ? object.material : [object.material];
-      if (!marker && (policy?.occludes === false || !source.some(writesDepth))) return;
-      const material = Array.isArray(object.material)
-        ? source.map(paint => depthMaterial(paint, marker))
-        : depthMaterial(object.material, marker);
-      const copy = new Mesh(object.geometry, material);
-      copy.matrixAutoUpdate = false;
-      copy.matrix.copy(object.matrixWorld);
-      copy.renderOrder = marker ? 1 : 0;
-      mask.add(copy);
-    });
-    const oldAutoClear = renderer.autoClear;
-    const oldAutoClearStencil = renderer.autoClearStencil;
-    try {
-      renderer.autoClear = true;
-      renderer.autoClearStencil = true;
-      renderer.render(mask, camera);
-      renderer.clearDepth();
-      renderer.autoClear = false;
-      renderer.render(scene, camera);
-      this.retainPrograms(renderer);
-    } finally {
-      renderer.autoClear = oldAutoClear;
-      renderer.autoClearStencil = oldAutoClearStencil;
-      for (const pair of materials.values()) for (const material of pair) material.dispose();
-    }
-  }
-
-  pick(frame: Plan3dFrame, x: number, y: number, size: Size): string | undefined {
-    const renderer = this.rendererFor(false, size);
+  pick(frame: Plan3dFrame, x: number, y: number, size: Size): string | null | undefined {
+    const renderer = this.rendererFor(size);
     // Crop the same projection to the device pixel under the pointer. Meshes
     // below reuse the visible scene's world matrices and geometry.
     const px = Math.floor(x * size.width), py = Math.floor(y * size.height);
@@ -336,29 +249,36 @@ class Plan3dOutput {
 
     const scene = new Scene();
     const ids = new Map<string, number>();
-    const keys = [''];
+    // Zero is background. One is opaque model geometry with no action.
+    const keys: (string | null)[] = ['', null];
     const materials = new Map<string, MeshBasicMaterial>();
-    const pickMaterial = (number: number, source: Material, policy: Plan3dPickSurface | undefined) => {
-      const visible = source.visible && source.opacity > 0 && (number !== 0
+    const opaqueModel = (paint: Material) => paint.visible && paint.depthWrite && !paint.transparent;
+    const pickMaterial = (number: number, source: Material, policy: Plan3dPickSurface | undefined, model: boolean) => {
+      const visible = model ? opaqueModel(source) : source.visible && source.opacity > 0 && (number !== 0
         || (policy?.occludes ?? (!source.transparent || source.opacity >= 1)));
-      const texture = !policy?.geometryOnly && source instanceof MeshBasicMaterial ? source.map : null;
-      const alphaTest = texture ? Math.max(.05, source.alphaTest) : source.alphaTest;
-      const key = [number, visible, source.side, texture?.id, alphaTest,
+      const textured = !policy?.geometryOnly && source instanceof MeshBasicMaterial && (!model || source.alphaTest > 0);
+      const map = textured ? source.map : null;
+      const alphaMap = model && textured ? source.alphaMap : null;
+      const alphaTest = !model && map ? Math.max(.05, source.alphaTest) : source.alphaTest;
+      const vertexColors = model && alphaTest > 0 && source.vertexColors;
+      const opacity = model && alphaTest > 0 ? source.opacity : 1;
+      const key = [number, visible, source.side, map?.id, alphaMap?.id, alphaTest, vertexColors, opacity,
         source.polygonOffset, source.polygonOffsetFactor, source.polygonOffsetUnits].join('/');
       let material = materials.get(key);
       if (material) return material;
       const color = new Color().setRGB((number & 255) / 255, ((number >> 8) & 255) / 255, ((number >> 16) & 255) / 255);
-      material = new MeshBasicMaterial({ color, visible, side: source.side, map: texture, alphaTest, toneMapped: false,
+      material = new MeshBasicMaterial({ color, visible, side: source.side, map, alphaMap, alphaTest, vertexColors, opacity, toneMapped: false,
         polygonOffset: source.polygonOffset, polygonOffsetFactor: source.polygonOffsetFactor,
         polygonOffsetUnits: source.polygonOffsetUnits });
-      if (texture) {
-        // Preserve cutout coverage, but keep the identifier independent of
-        // the tint and artwork painted over the marker's geometry.
+      if (map || vertexColors) {
+        // Keep texture and vertex coverage while writing an untinted identifier.
         material.onBeforeCompile = shader => {
           shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
-            'diffuseColor.a *= texture2D(map, vMapUv).a;');
+            '#ifdef USE_MAP\ndiffuseColor.a *= texture2D(map, vMapUv).a;\n#endif');
+          if (vertexColors) shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
+            '#ifdef USE_COLOR_ALPHA\ndiffuseColor.a *= vColor.a;\n#endif');
         };
-        material.customProgramCacheKey = () => 'houseplan-pick-alpha';
+        material.customProgramCacheKey = () => vertexColors ? 'houseplan-pick-vertex-alpha' : 'houseplan-pick-alpha';
       }
       materials.set(key, material);
       return material;
@@ -368,15 +288,18 @@ class Plan3dOutput {
       if (object.frustumCulled && !this.pickFrustum.intersectsObject(object)) return;
       const policy = object.userData.plan3dPick as Plan3dPickSurface | undefined;
       if (!policy?.id && policy?.occludes === false) return;
+      const model = object.userData.plan3dModel === true;
+      const paints = Array.isArray(object.material) ? object.material : [object.material];
+      if (model && !paints.some(opaqueModel)) return;
       const id = policy?.id;
-      let number = id ? ids.get(id) ?? 0 : 0;
+      let number = id ? ids.get(id) ?? 0 : model ? 1 : 0;
       if (id && !number) {
         number = keys.push(id) - 1;
         ids.set(id, number);
       }
       const material = Array.isArray(object.material)
-        ? object.material.map(source => pickMaterial(number, source, policy))
-        : pickMaterial(number, object.material, policy);
+        ? object.material.map(source => pickMaterial(number, source, policy, model))
+        : pickMaterial(number, object.material, policy, model);
       const mesh = new Mesh(object.geometry, material);
       mesh.renderOrder = object.renderOrder;
       mesh.matrixAutoUpdate = false;
@@ -390,7 +313,8 @@ class Plan3dOutput {
       renderer.render(scene, this.pickCamera);
       renderer.readRenderTargetPixels(this.pickTarget, 0, 0, 1, 1, this.pixel);
       this.retainPrograms(renderer);
-      return keys[this.pixel[0] | (this.pixel[1] << 8) | (this.pixel[2] << 16)] || undefined;
+      const number = this.pixel[0] | (this.pixel[1] << 8) | (this.pixel[2] << 16);
+      return number ? keys[number] : undefined;
     } finally {
       renderer.setRenderTarget(target);
       for (const material of materials.values()) material.dispose();
@@ -591,7 +515,8 @@ export class Plan3dViewport {
     return plan3dPointAtHeight(frame.camera, x, y, frame.sectionHeight);
   }
 
-  pick(x: number, y: number): string | undefined {
+  /** A null result is a covered pixel with no device action. */
+  pick(x: number, y: number): string | null | undefined {
     const frame = this.interactiveFrame(x, y);
     if (!frame) return undefined;
     try {

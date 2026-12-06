@@ -39,7 +39,10 @@ orientation remains compatible with existing profiles.
 
 Each document shares one WebGL2 context. Each card retains its own displayed
 canvas and updates it when a frame is needed. Walls, surfaces and device
-marker bodies share the depth buffer. The pointer can request an identifier
+marker bodies share the depth buffer. Opaque catalog furniture and imported
+models cover device fragments behind them. Alpha-cutout holes preserve visible
+device fragments and their hit targets. Blended glass participates in visible
+compositing and stays pass-through for device picking. The pointer can request an identifier
 pass at the current position. Keyboard focus, room labels and HA controls
 stay in the DOM. GPU or runtime failure switches the card to interactive 2D
 and offers recovery while preserving the saved 3D preference.

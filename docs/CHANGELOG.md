@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In 3D, opaque built-in furniture and imported models hide the parts of devices behind them (#1703).
+
 ## v2.1.0-beta.6 — 2026-12-06
 
 - Explain why a custom GLB upload was refused and what to change before trying again (#1695).

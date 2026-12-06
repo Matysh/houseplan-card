@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1703,
+  "baseStable": "v2.0.1",
+  "category": "stable-fix",
+  "rationale": "In v2.0.1 the GLB priority pass exposes devices through opaque imported models. The same issue affects catalog GLB furniture in the 2.1 development line.",
+  "summary": {
+    "ru": "В 3D непрозрачная мебель и импортированные модели закрывают устройства за ними.",
+    "en": "Opaque furniture and imported models cover devices behind them in 3D."
+  }
+}

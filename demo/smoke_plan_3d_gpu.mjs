@@ -61,11 +61,9 @@ try {
     const getContext = HTMLCanvasElement.prototype.getContext;
     let contexts = 0;
     let gpu;
-    const replaced = [];
     HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
       const context = getContext.call(this, kind, ...options);
       if (context && kind === 'webgl2') {
-        if (gpu) replaced.push(gpu.isContextLost());
         contexts++;
         gpu = context;
       }
@@ -663,53 +661,79 @@ try {
     const equality = (left, right) => left.pixels.every((value, i) => value === right.pixels[i]);
     const coincident = { upperOnly: equality(both, onlyUpper), sameWhenReordered: equality(reversed, onlyUpper),
       physicalHeightWins: equality(physicallyHigher, onlyHigher), hits: [both.hit, reversed.hit, physicallyHigher.hit] };
-    const modelPriority = (() => {
+    const furnitureOcclusion = (() => {
       const plan = new Plan3dWorld(document, .005);
+      const view = camera.clone();
+      const stock = { opacity: 1 };
+      const box = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: '#d21728' }));
       const scene = new T.Group();
-      const source = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: '#d21728' }));
-      scene.add(source);
-      const sh = { id: 'imported', kind: 'model3d', asset_id: 'glb', name: 'Red box',
-        x: .013, y: .008, w: .074, h: .074, height_cm: 72, elevation_cm: 0 };
-      const options = { ...input, lights: [], modelShapes: [sh],
-        modelAssets: new Map([['glb', { scene, size: [1,1,1], min: [-.5,-.5,-.5] }]]) };
-      const look = enabled => {
-        lit.present({ scene: plan.scene, camera, prioritizeMarkers: enabled }, true);
-        return { center: pixel(canvas, 150,145), side: pixel(canvas, 175,145), hit: lit.pick(.75,.725) ?? null };
+      scene.add(box);
+      const asset = { scene, size: [1, 1, 1], min: [-.5, -.5, -.5] };
+      const shape = { id: 'opaque', kind: 'model3d', asset_id: 'box', name: 'Opaque box',
+        x: .013, y: -.08, w: .074, h: .16, height_cm: 72, elevation_cm: 0 };
+      const robot = { ...marker, id: 'vacuum:robot', center: [50, -42] };
+      const reading = { ...upper, id: 'thermometer', center: [50, 42] };
+      const point = (x, z) => {
+        const p = new T.Vector3(x, marker.height, z).project(view);
+        return [(p.x + 1) / 2, (1 - p.y) / 2];
       };
-      const buffers = [];
-      const measureBuffers = object => {
-        if (!(object instanceof T.Mesh)) return;
-        const before = object.onBeforeRender;
-        object.onBeforeRender = function (...args) {
-          const gl = args[0].getContext();
-          buffers.push([gl.getParameter(gl.STENCIL_BITS), gl.getParameter(gl.SAMPLES)]);
-          before.apply(this, args);
-        };
+      const pixelAt = (x, z) => {
+        const [u, v] = point(x, z);
+        return pixel(canvas, Math.floor(u * canvas.width), Math.floor(v * canvas.height));
       };
+      const pickAt = (x, z) => lit.pick(...point(x, z));
+      const paint = () => lit.present({ scene: plan.scene, camera: view }, true);
       try {
-        plan.present(options);
-        plan.presentMarkers([marker], 1);
-        plan.labModels.group.traverseVisible(measureBuffers);
-        const ordinary = look(false);
-        const firstCard = cards[0];
-        const withoutStencil = lit.output.renderer;
-        const prioritized = look(true);
-        const attachment = buffers.slice(0, 2);
-        const withStencil = lit.output.renderer;
-        const retained = { pixel: pixel(firstCard.canvas, 150, 100), hit: firstCard.viewport.pick(.75, .5) };
-        firstCard.viewport.present({ scene: plan.scene, camera, prioritizeMarkers: true }, true);
-        const shared = firstCard.viewport.output.renderer === withStencil;
-        const ordinaryAgain = look(false);
-        const otherMarker = pixel(firstCard.canvas, 150, 145);
-        firstCard.viewport.present({ ...firstCard.frame }, true);
-        const otherRestored = pixel(firstCard.canvas, 150, 100);
-        const upgradedWithoutOverlap = withoutStencil !== withStencil && withoutStencil.getContext().isContextLost();
-        const stickyStencil = withStencil === lit.output.renderer && firstCard.viewport.output.renderer === withStencil;
-        const physical = { ...input.physical, wallHeight: 95, walls: [[[[30,30],[70,30],[70,60],[30,60]]]] };
-        plan.present({ ...options, physical });
-        const covered = look(true);
-        return { ordinary, prioritized, covered, ordinaryAgain, attachment, shared, retained, stickyStencil,
-          upgradedWithoutOverlap, otherMarker, otherRestored };
+        const opaque = ['imported', 'stock'].map(kind => {
+          // A second stock object makes the opaque stock batch participate.
+          const modelShapes = kind === 'stock'
+            ? [{ ...shape, stock }, { ...shape, id: 'another', x: -.09, stock }]
+            : [shape];
+          plan.present({ ...input, lights: [], modelShapes, modelAssets: new Map([['box', asset]]) });
+          plan.presentMarkers([], 1);
+          paint();
+          const centers = [robot, reading].map(device => device.center);
+          const baseline = centers.map(center => pixelAt(...center));
+          plan.presentMarkers([robot, reading], 1);
+          paint();
+          const behind = centers.map((center, i) => ({
+            matchesModel: pixelAt(...center).every((channel, j) => channel === baseline[i][j]), hit: pickAt(...center),
+          }));
+          plan.moveVacuumCore(robot.id, [86, -42]);
+          paint();
+          const partial = [pickAt(78, -42), pickAt(94, -42)];
+          plan.presentMarkers([{ ...robot, height: 110 }, { ...reading, height: 110 }], 1);
+          view.up.set(1, 0, 0);
+          view.lookAt(0, 0, 0);
+          view.updateMatrixWorld(true);
+          paint();
+          const inFront = centers.map(center => pickAt(...center));
+          view.up.set(0, 0, -1);
+          view.lookAt(0, 0, 0);
+          view.updateMatrixWorld(true);
+          return { kind, behind, partial, inFront, batches: plan.labModels.stockBatches.children.length };
+        });
+        const masked = new T.DataTexture(new Uint8Array([255, 255, 255, 0, 255, 255, 255, 255]), 2, 1);
+        masked.needsUpdate = true;
+        const material = box.material;
+        material.map = masked;
+        material.alphaTest = .5;
+        const model = { ...input, lights: [], modelShapes: [shape], modelAssets: new Map([['box', asset]]) };
+        const centers = [[32, -42], [67, 42]];
+        plan.present(model);
+        plan.presentMarkers([{ ...robot, center: centers[0] }, { ...reading, center: centers[1] }], 1);
+        paint();
+        const cutout = centers.map(center => pickAt(...center));
+        material.map = null;
+        material.alphaTest = 0;
+        material.opacity = .45;
+        material.transparent = true;
+        material.depthWrite = false;
+        plan.present({ ...model, modelAssetRevision: 1 });
+        paint();
+        const glass = centers.map(center => pickAt(...center));
+        masked.dispose();
+        return { opaque, cutout, glass };
       } finally { plan.dispose(); }
     })();
     const atlas = (() => {
@@ -783,8 +807,8 @@ try {
     const deadline = performance.now() + 6500;
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
-    return { contexts, contextsBeforePaint, replaced, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
-      invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, modelPriority, unshadowed, shadowed,
+    return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
+      invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
       failures: cards.map(card => card.failures()), held, recoveringFailures };
@@ -793,9 +817,15 @@ try {
     throw error;
   });
   assert.deepEqual(errors, []);
+  assert.deepEqual(evidence.furnitureOcclusion.opaque, ['imported', 'stock'].map(kind => ({
+    kind, behind: Array.from({ length: 2 }, () => ({ matchesModel: true, hit: null })),
+    partial: [null, 'vacuum:robot'], inFront: ['vacuum:robot', 'thermometer'],
+    batches: kind === 'stock' ? 1 : 0,
+  })), 'opaque imported and batched stock models occlude both GPU markers and hits');
+  assert.deepEqual(evidence.furnitureOcclusion.cutout, ['vacuum:robot', null], 'cutout holes and solid pixels have different hit targets');
+  assert.deepEqual(evidence.furnitureOcclusion.glass, ['vacuum:robot', 'thermometer'], 'blended glass preserves device interaction');
   assert.equal(evidence.contextsBeforePaint, 0, 'mounting viewports does not allocate WebGL');
-  assert.equal(evidence.contexts, 2, 'six cards share one viewport renderer and one stencil upgrade');
-  assert.deepEqual(evidence.replaced, [true], 'the ordinary context is lost before acquiring the stencil context');
+  assert.equal(evidence.contexts, 1, 'cards with and without models share one viewport renderer');
   assert.deepEqual(evidence.picking, Array.from({ length: 6 }, (_, i) => [null, 'card-' + i]));
   assert.deepEqual(evidence.pixels, [[255, 0, 0, 255], ...Array.from({ length: 5 }, () => [0, 255, 0, 255])]);
   assert.deepEqual(evidence.held, evidence.pixels);
@@ -870,21 +900,6 @@ try {
     upperOnly: true, sameWhenReordered: true, physicalHeightWins: true, hits: ['upper', 'upper', 'lower'],
   },
     'coincident devices show and pick exactly one cap with its own glyph, never a blend of both');
-  const { ordinary, prioritized, covered, ordinaryAgain, attachment, shared, retained, stickyStencil,
-    upgradedWithoutOverlap, otherMarker, otherRestored } = evidence.modelPriority;
-  assert.equal(attachment[0][0], 0, 'ordinary native 3D leaves the shared drawing buffer without stencil');
-  assert.ok(attachment[1][0] > 0 && attachment[1][1] === attachment[0][1],
-    'GLB and markers get stencil with the same sample count: ' + JSON.stringify(attachment));
-  assert.ok(shared && stickyStencil && upgradedWithoutOverlap, 'cards reuse the upgraded stencil renderer in all modes');
-  assert.deepEqual(retained, { pixel: evidence.pixels[0], hit: 'card-0' },
-    'a card keeps its presented pixels and GPU picking during the upgrade');
-  assert.deepEqual(ordinaryAgain, ordinary, 'the ordinary draw clears the previous frame stencil');
-  assert.deepEqual(otherMarker, prioritized.center, 'the second card reuses the same marker mask behavior');
-  assert.deepEqual(otherRestored, evidence.pixels[0], 'the second card can go back to an ordinary frame');
-  assert.ok(ordinary.center[0] > ordinary.center[1] + 80 && prioritized.center.every(channel => channel === 255)
-    && prioritized.hit === 'thermometer' && covered.hit === null
-    && covered.center[0] === covered.center[1] && prioritized.side[0] > prioritized.side[1] + 80,
-  'models leave visible device pixels intact, while an opaque wall still covers them: ' + JSON.stringify(evidence.modelPriority));
   assert.deepEqual(evidence.atlas.before, [1024,128,16 * 1024 * 1024], 'high density favors the centered cap under the atlas budget');
   assert.deepEqual(evidence.atlas.after, [128,1024,4 * 1024 * 1024], 'panning keeps a readable offscreen fallback and moves high density to the new crop');
   assert.deepEqual(evidence.steppedAtlas.before.pages, [256,256]);

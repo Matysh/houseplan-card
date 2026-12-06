@@ -3,7 +3,7 @@ import { LabModelWorld } from './lab-models';
 import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
-  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, NotEqualStencilFunc, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera, type WebGLRenderer } from 'three';
+  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera, type WebGLRenderer } from 'three';
 import { union, type Geom } from 'polyclip-ts';
 import { gridVisualUnits } from './grid-scale';
 import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
@@ -1226,13 +1226,6 @@ export class Plan3dWorld {
       const registerModel = (object: import('three').Object3D) => {
         if (!(object instanceof Mesh)) return;
         object.userData.plan3dModel = true;
-        object.userData.plan3dPick = { occludes: false };
-        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
-          material.stencilWrite = true;
-          material.stencilWriteMask = 0;
-          material.stencilFunc = NotEqualStencilFunc;
-          material.stencilRef = 1;
-        }
         if (object.renderOrder === 0 && object.geometry instanceof BufferGeometry
             && object.material instanceof MeshBasicMaterial && object.material.visible && object.material.transparent)
           glass.push(object);
