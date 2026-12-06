@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35434,
+  "revision": 35435,
   "nextTicket": 892,
   "nextFence": 892,
   "tasks": {
@@ -4261,45 +4261,6 @@
         "sourceSha": "7a2d872ffc8058facb5ee14210be4b9e94a52f4f"
       }
     },
-    "1605": {
-      "issue": 1605,
-      "branch": "codex/1605-core-backend-audit",
-      "track": "ask",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "fb2cc44cedeef89eb28d06a83b607f55cc00d706",
-      "mergedSha": "3d887a13c3dcf8bd1de633a98135941981307336",
-      "mergedAt": 1795762401248,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1605:2:2318065b9e17f8fcf43169f6bd037ba260408021:fb2cc44cedeef89eb28d06a83b607f55cc00d706",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 18,
-          "cycleMilestone": 18
-        },
-        "milestoneTitle": "2.0.0",
-        "commentCurrent": true,
-        "commentDigest": "b4a585966f4b15997bed",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 18
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "3d887a13c3dcf8bd1de633a98135941981307336"
-      }
-    },
     "1607": {
       "issue": 1607,
       "branch": "codex/1607-marker-haptic",
@@ -6990,7 +6951,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "d6c82683e81adead547d9951b03e89e5d8ef590e"
       }
     }
   },
@@ -7885,6 +7847,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:47642157968:1:1692": {
+      "digest": "85f1debb9d5a3e777069490f50b4797ee337c1d6de38511c290bcece303f7a35",
+      "issue": 1692,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1692,
+        "at": 1796555505623,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "d6c82683e81adead547d9951b03e89e5d8ef590e"
       }
     }
   },
