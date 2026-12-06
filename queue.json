@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35570,
+  "revision": 35571,
   "nextTicket": 896,
   "nextFence": 896,
   "tasks": {
@@ -6955,7 +6955,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1695-glb-upload-errors",
-      "materialSha": "de9e206af4f6924e427d8393fb0a20752c7114eb",
+      "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 895,
@@ -6963,7 +6963,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796561277185,
       "reviewEntry": 2,
-      "patchId": "c3c167370210635be03537f793144d726082e6f7",
+      "patchId": "af17261c2f07f095053e093d241f53030cd195a2",
       "changedFiles": [
         "custom_components/houseplan/core/decor_assets.py",
         "custom_components/houseplan/core/file_uploads.py",
@@ -6986,10 +6986,7 @@
         "entry": 1,
         "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Backend: tests_backend/test_content_commands.py: failed; Backend: tests_backend/test_core_distribution.py: failed; Backend: tests_backend/test_furniture_catalog.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed; Backend: tests_backend/test_ha_upload.py: failed; Backend: tests_backend/test_input_policy.py: failed; Backend: tests_backend/test_model_assets.py: failed",
         "eventId": "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:3:return:return:1695"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796561332759,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      }
     },
     "1696": {
       "issue": 1696,
@@ -7892,11 +7889,12 @@
     "worker": "finish",
     "token": "895:finish:e6e650a2-ca8e-45be-a0b0-bee451d543cb:finish:1:admit",
     "fence": 895,
-    "materialSha": "de9e206af4f6924e427d8393fb0a20752c7114eb",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
+    "expectedBase": "a61f09e3b35783337961668d4dbc3959b65beb16",
+    "phase": "testing",
     "admittedAt": 1796561283428,
-    "expiresAt": 1796561706763
+    "expiresAt": 1796561710116,
+    "patchId": "af17261c2f07f095053e093d241f53030cd195a2"
   },
   "events": {
     "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:2:synchronized": {
@@ -7957,6 +7955,10 @@
     },
     "finish:19db3570-c35d-42d0-a177-099ccfe9c5dc": {
       "digest": "d9c7fd621358203031c4448f153add01da6ef1c43a88e63ec436539b87b65ded",
+      "issue": 1695
+    },
+    "finish:e6e650a2-ca8e-45be-a0b0-bee451d543cb:finish:3:synchronized": {
+      "digest": "7d600dd84aa2d71212902bca1cd5bfe61c90bd758411f81462bd58e97be1558a",
       "issue": 1695
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
