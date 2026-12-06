@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35555,
+  "revision": 35556,
   "nextTicket": 896,
   "nextFence": 896,
   "tasks": {
@@ -6986,7 +6986,10 @@
         "entry": 1,
         "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Backend: tests_backend/test_content_commands.py: failed; Backend: tests_backend/test_core_distribution.py: failed; Backend: tests_backend/test_furniture_catalog.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed; Backend: tests_backend/test_ha_upload.py: failed; Backend: tests_backend/test_input_policy.py: failed; Backend: tests_backend/test_model_assets.py: failed",
         "eventId": "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:3:return:return:1695"
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1796561332759,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     },
     "1696": {
       "issue": 1696,
@@ -7942,6 +7945,10 @@
     },
     "github:47651241006:1:completions:message:a98e5997b40149299fba1c2fbe4d95b0b118881432db02da1ea0f6086098d5c8": {
       "digest": "f31d5d88744abe47b96bd32c36f88f8704597e832f4a4b0c1188a36f0e8eae7e",
+      "issue": 1695
+    },
+    "finish:e6e650a2-ca8e-45be-a0b0-bee451d543cb:finish:2:automation-pending": {
+      "digest": "a2f361b5f9b875f08957d16358559b12d621c84d4929ad9bccdabb92570b8368",
       "issue": 1695
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
