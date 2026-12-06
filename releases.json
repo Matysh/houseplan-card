@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2057,
+  "revision": 2058,
   "active": "beta21b7",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -520800,7 +520800,7 @@
         "sha": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
         "requestId": "ship-review:bcd3095b88e34659ee58ba76d81fab0127076be9bb0d194aed0796c4ac38f4e8",
         "selectionDigest": "a286843989d7e2cd61247d25947a08ccacda1d3fa2e1297d6ac8fe278821b181",
-        "status": "pending",
+        "status": "not-required",
         "inventoryComplete": true
       }
     }
@@ -527882,7 +527882,8 @@
     "beta21b6-complete:completion:bbbf4043-6baa-4158-9f69-693abe2ea909": "b793f98262ae113804897f37581b2c905a7ef6e9ad72bbc7dd5a1bb92592a627",
     "beta21b7-create": "6e5702dc57ade3142ab203326eff3778079b7201c01c920cd1e869101eba432a",
     "beta21b7-prepare-804c7b87": "d50d400f0c7ffa807c7f619e6f90078e033e3bcf8141b4e4456d98ee542f71db",
-    "ship-review:prepare:42f3e539-04a6-404f-ac92-cf553f4fd2a2": "e38300cd9415d9f8e871462b366b4c3127c53c90fce4bf3b7e972934e86bcb27"
+    "ship-review:prepare:42f3e539-04a6-404f-ac92-cf553f4fd2a2": "e38300cd9415d9f8e871462b366b4c3127c53c90fce4bf3b7e972934e86bcb27",
+    "ship-review:result:10091aec-9a80-49a5-b876-9bf588483c41": "c0f2fc1bb7f670f97ce82fcccce561656e3081dc12c1c5a9da02ef450a6feeb6"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -554269,7 +554270,17 @@
         ],
         "unclassified": []
       },
-      "result": null
+      "result": {
+        "kind": "ship-batch",
+        "requestId": "ship-review:bcd3095b88e34659ee58ba76d81fab0127076be9bb0d194aed0796c4ac38f4e8",
+        "candidateId": "beta21b7",
+        "materialSha": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
+        "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+        "selectionDigest": "a286843989d7e2cd61247d25947a08ccacda1d3fa2e1297d6ac8fe278821b181",
+        "verdict": "not-required",
+        "createdAt": "2026-12-06T21:49:15.524Z",
+        "markdown": "Пакетное ревью ship перед v2.1.0-beta.7: новых непросмотренных изменений нет.\n\nЗадач ship в кандидате: 8; засчитано прежних принятых результатов: 8."
+      }
     }
   }
 }
