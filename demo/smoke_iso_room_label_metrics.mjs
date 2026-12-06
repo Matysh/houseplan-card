@@ -47,9 +47,24 @@ const out = await page.evaluate(async () => {
   // Two cameras through the public zoom controls: fit, then zoomed in until
   // the label font has at least doubled (the font follows the zoom).
   const settleCamera = async () => {
-    for (let guard = 0; card._cameraTransition?.active && guard < 90; guard++) await frame();
-    await card.updateComplete;
+    const deadline = performance.now() + 15_000;
+    // In WebGL the toolbar goes directly through the 3D host. The old
+    // transition controller can already be idle while WebGL is painting a
+    // dolly frame and its invisible DOM hit planes are still frozen.
+    const unsettled = () => {
+      if (card._cameraTransition?.active) return true;
+      const host = card._plan3dHost;
+      return !!host && (!host.viewport.painted?.complete
+        || host.navigationFrame || host.returning
+        || host.viewport.painted !== host.frame || host.frame?.motion
+        || host.canvas.closest('.stage')?.hasAttribute('data-hp-3d-overlay-motion'));
+    };
     await frame();
+    do {
+      if (performance.now() > deadline) throw Error('The rendered camera did not settle');
+      await card.updateComplete;
+      await frame();
+    } while (unsettled());
   };
   const press = async (hp) => {
     root().querySelector(`[data-hp="${hp}"]`)?.click();

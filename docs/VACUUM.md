@@ -598,7 +598,11 @@ History can temporarily replace this robot's paths even when trail mode is Never
 other robots, its dock and current live puck retain their ordinary behaviour.
 No historical tip connects to the current puck. View and Devices share the
 canonical 2D/3D floor projection, geometry cache, physical smoothing contract and
-20,000-point space budget; Plan/Background remain excluded surfaces.
+  20,000-point space budget; Plan/Background remain excluded surfaces.
+  Free-camera 3D bounds the trail's raster layer before perspective using the
+  painted frustum's floor footprint plus limited overscan. Nearby camera frames
+  reuse that clip. Camera motion does not clip stored points, recompute the
+  path or change its quota.
 
 There is no timeout or persistent preview. Closing the dialog preserves an
 accepted or pending Show, and changing its dropdown alone never retires that

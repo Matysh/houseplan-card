@@ -480,9 +480,34 @@ await page.waitForFunction(() => {
     && card._continuityPaintReady();
 }, null, { timeout: 12000 });
 checks.isoEnabled = true;
+const liveFallbackId = 'pan-dom-marker';
+await page.evaluate(async id => {
+  const icon = 'mdi:hp-pan-dom-witness';
+  const prototype = customElements.get('ha-icon').prototype;
+  const render = prototype._r;
+  prototype._r = function () {
+    render.call(this);
+    if (this.getAttribute('icon') === icon) this.shadowRoot?.querySelector('path')?.remove();
+  };
+  const spaceId = window.__card._space;
+  await window.__hpTest.setServerConfig(config => {
+    config.markers.push({ id, binding: 'virtual', space: spaceId, icon, display: 'icon' });
+    return config;
+  });
+  await window.__hpTest.setLayout(layout => ({ ...layout, [id]: { s: spaceId, x: .48, y: .45 } }));
+  await window.__hpTest.settled();
+}, liveFallbackId);
+const waitForNativePaint = motion => page.waitForFunction(expectedMotion => {
+  const host = window.__card._plan3dHost;
+  const painted = host?.viewport.painted;
+  return painted?.complete && painted === host.frame && !host.navigationFrame && !host.returning
+    && Boolean(painted.motion) === expectedMotion
+    && host.canvas.closest('.stage').hasAttribute('data-hp-3d-overlay-motion') === expectedMotion;
+}, motion, { timeout: 15000 });
 const resetNativeCamera = async () => {
   await page.evaluate(() => window.__card._plan3dHost.resetFree());
   await resetCamera();
+  await waitForNativePaint(false);
   await page.evaluate(() => {
     window.__nativePanCanvas = window.__card._plan3dHost.canvas;
   });
@@ -492,7 +517,7 @@ const enterFreeCamera = async ({ x, y }) => {
   await page.mouse.move(x, y);
   await page.mouse.wheel(0, -40);
   await page.waitForFunction(() => window.__card._plan3dHost.freeCamera);
-  await settle();
+  await waitForNativePaint(false);
 };
 
 const nativeState = () => page.evaluate(() => {
@@ -509,6 +534,9 @@ const nativeState = () => page.evaluate(() => {
     points[marker.getAttribute('data-hp') + ':' + marker.dataset.id] = {
       x: px, y: py, error: Math.hypot(sx - px, sy - py),
       visible: point.z >= -1 && point.z <= 1 && sx >= 0 && sx <= box.width && sy >= 0 && sy <= box.height,
+      domInk: marker.classList.contains('dev') && !marker.hasAttribute('data-hp-3d-native')
+        && !marker.hasAttribute('data-hp-free-hidden')
+        && getComputedStyle(marker.querySelector('.device-core')).opacity !== '0',
     };
   }
   return { eye: camera.position.toArray(), facing: camera.getWorldDirection(camera.position.clone()).toArray(),
@@ -542,7 +570,7 @@ const runNativeMotion = async (name, pinch) => {
     await frame();
     await page.mouse.move(origin.x - 65, origin.y);
   }
-  await frame();
+  await waitForNativePaint(true);
   const immediate = await stage().screenshot({ animations: 'disabled' });
   const first = await nativeState();
   await page.waitForTimeout(160);
@@ -554,7 +582,7 @@ const runNativeMotion = async (name, pinch) => {
   } else {
     await page.mouse.up({ button: 'right' });
   }
-  await settle();
+  await waitForNativePaint(false);
   const after = await nativeState();
   const reference = await stage().screenshot({ animations: 'disabled' });
   const background = await backgroundRgb(), edge = pinch ? 'all' : 'right';
@@ -563,8 +591,10 @@ const runNativeMotion = async (name, pinch) => {
   const minScene = pinch ? 5000 : 500;
   const move = after.eye.map((part, index) => part - before.eye[index]);
   const alongView = move.reduce((sum, part, index) => sum + part * before.facing[index], 0);
-  const markerErrors = Object.entries(first.points)
-    .filter(([id, point]) => id.startsWith('device:') && point.visible).map(([, point]) => point.error);
+  // Only ink still painted by the DOM must track the camera during the gesture.
+  // GPU-native marker and room hit targets are moved on the full frame.
+  const markerWitnesses = [first, heldState].map(state => state.points['device:' + liveFallbackId]);
+  const markerErrors = markerWitnesses.map(point => point?.error);
   diagnostics[name] = { immediateCoverage, heldCoverage, alongView, markerErrors, move };
   checks[name + 'ImmediateCoverage'] = immediateCoverage.sameSize
     && immediateCoverage.referenceScenePixels > minScene && immediateCoverage.missing === 0;
@@ -572,7 +602,7 @@ const runNativeMotion = async (name, pinch) => {
     && heldCoverage.referenceScenePixels > minScene && heldCoverage.missing === 0;
   checks[name + 'KeepsTheFullViewport'] = first.fullCanvas && heldState.fullCanvas && after.fullCanvas;
   checks[name + 'HoldsThePhysicalPose'] = first.free && samePose(first, heldState) && samePose(heldState, after);
-  checks[name + 'MarkerParity'] = markerErrors.length > 0 && markerErrors.every(error => error <= 1);
+  checks[name + 'MarkerParity'] = markerWitnesses.every(point => point?.visible && point.domInk && point.error <= 1);
   checks[name + 'MovesTheCamera'] = pinch ? alongView < -1 : Math.hypot(...move) > 1 && Math.abs(alongView) < .01;
 };
 
@@ -609,7 +639,7 @@ for (const step of [-.12, -.47, -.05, 0]) {
 }
 await page.waitForTimeout(160);
 await page.mouse.up({ button: 'right' });
-await settle();
+await waitForNativePaint(false);
 const afterRoundtrip = await nativeState();
 const visiblePoints = Object.entries(beforeRoundtrip.points).filter(([, point]) => point.visible);
 const settledErrors = visiblePoints.map(([id, point]) => {

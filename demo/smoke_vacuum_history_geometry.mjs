@@ -41,12 +41,46 @@ try{
   await window.__hpTest.setServerConfig(cfg=>({...cfg,markers:[{id:'quota999',binding:'entity:vacuum.quota999',space:'f1',
    vacuum:{source:route.source,trail_mode:'always',map_routes:[route]}},...cfg.markers]}));
   await window.__hpTest.setLayout(layout=>({...layout,quota999:{s:'f1',x:.4,y:.1}}));
-  // Turns remain above the shared simplifier's tolerance after calibration.
+  // Keep turns above the simplifier tolerance. The route deliberately extends
+  // far beyond the screen: #1700 must bound raster work, not change geometry.
   w.dense=n=>Array.from({length:n},(_,i)=>[i%2*1000,i*2000]);
   w.book.quota999={current:{map_id:'quota',route_id:route.id,path_format:2,paths:[w.dense(10000)],
    quality:{source:'native',reason:'ok',raw_points:10000},revision:'quota-10000'}};
   w.originalMaterial=w.material;w.material=id=>({...w.originalMaterial(id),paths:[w.dense(100000)]});
   await w.publish();
+ });
+ await settled();
+ await page.waitForFunction(()=>{
+  const host=window.__card._plan3dHost;
+  return host?.freeCamera&&host.viewport.painted?.complete&&host.viewport.painted===host.frame
+   &&!host.frame.motion&&!host.navigationFrame;
+ });
+ out.extreme_path_keeps_samples_visible_inside_the_3d_paint_clip=await page.evaluate(()=>{
+  const c=window.__card;
+  const camera=c._plan3dHost.viewport.painted.camera;
+  const plane=c.renderRoot.querySelector('.stage[data-hp-free-camera] .vactrail[data-hp-iso-perspective-floor]');
+  const trail=plane?.querySelector('path[data-kind=current][data-vacuum-owner=quota999]');
+  const clip=plane?.style.getPropertyValue('--hp-plan-3d-vacuum-clip');
+  if(!trail||!clip?.startsWith('inset(')||getComputedStyle(plane).clipPath==='none')return false;
+  const margins=[...clip.matchAll(/([+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?)px/g)].map(match=>Number(match[1]));
+  if(margins.length!==4||!margins.every(Number.isFinite))return false;
+  const [top,right,bottom,left]=margins;
+  const view=trail.ownerSVGElement.viewBox.baseVal;
+  const affine=trail.parentElement.transform.baseVal.getItem(0).matrix;
+  const width=plane.clientWidth,height=plane.clientHeight;
+  let visible=0;
+  // Sample the nearby part of the offending path, not its distant tail. Any
+  // point the 3D camera actually shows must also survive the local SVG clip.
+  for(let length=0;length<=1600;length+=100){
+   const point=trail.getPointAtLength(length);
+   const screen=camera.position.clone().set(point.x,0,point.y).project(camera);
+   if(Math.abs(screen.x)>1||Math.abs(screen.y)>1||Math.abs(screen.z)>1)continue;
+   const local=new DOMPoint(point.x,point.y).matrixTransform(affine);
+   const x=(local.x-view.x)/view.width*width,y=(local.y-view.y)/view.height*height;
+   if(!(x>=left-1&&x<=width-right+1&&y>=top-1&&y<=height-bottom+1))return false;
+   visible++;
+  }
+  return visible>2;
  });
  const denseUi=await openVacuumHistory(page);await chooseVacuumHistory(page,denseUi.history,ids.a);await denseUi.show.click();
  await page.waitForFunction(()=>window.__card._vacHistory.visible);
