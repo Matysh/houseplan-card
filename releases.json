@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2064,
+  "revision": 2065,
   "active": "beta21b7",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -520784,7 +520784,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.0-beta.7",
@@ -533479,7 +533479,8 @@
           "en": "## v2.1.0-beta.7 — 2026-12-07\n\n- In 3D, opaque built-in furniture and imported models hide the parts of devices behind them (#1703).\n- In 3D, Zigbee links follow the device under the pointer as the camera moves. Links are drawn as cylinders and cones in the scene. (#1704)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.0-beta.7"
     }
   },
   "published": {
@@ -540566,7 +540567,8 @@
     "ship-review:result:1acccf49-ec5e-4dc6-9114-60440a44f2f0": "a90a09ccfa289bbb1fbc5078999268f7052e98fb2245944f0a80706824e09a91",
     "publish-v2-1-0-beta-7-34ef142a:runner-report": "5bb3941fbc29beb9b6c0618165c6fb3e03acd824604afa530cacb06c9bb39bfc",
     "publish-v2-1-0-beta-7-34ef142a:metrics": "f31773c3e236ea2a9ec380d014b5a97839501f97b8d5f75f9fa5b92514fe6e04",
-    "publish-v2-1-0-beta-7-34ef142a:prepared:e74f7474-5d72-40d1-a81d-d24c4bc6e31b": "0e508891cb181b1eb19d8ce08522d7e6856e593a78428727025d96b3dcfd28df"
+    "publish-v2-1-0-beta-7-34ef142a:prepared:e74f7474-5d72-40d1-a81d-d24c4bc6e31b": "0e508891cb181b1eb19d8ce08522d7e6856e593a78428727025d96b3dcfd28df",
+    "publish-v2-1-0-beta-7-34ef142a:started:2064": "67af76d56aafced98f7a722e24c132acc53b2ed1aeb34479a6ad5f8194c7caf0"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
