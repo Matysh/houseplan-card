@@ -11,7 +11,7 @@ import { Plan3dCaptionLayer } from './plan-3d-captions';
 import { plan3dLabelPlane } from './plan-3d-label-plane';
 import type { IsoCamera, PlanPoint, ViewRect } from './iso-projection';
 import { plan3dFailurePhase, type Plan3dFailurePhase } from './plan-3d-failure';
-import { SPATIAL_CAMERA_TRANSITION_MS } from './viewport-transition';
+import { spatialCameraTimeline, SPATIAL_CAMERA_TRANSITION_MS } from './viewport-transition';
 
 export interface Plan3dPresentation {
   world: Plan3dWorldInput;
@@ -311,13 +311,11 @@ export class Plan3dHost {
       this.returning=undefined;paint(1);done();return;
     }
     this.holdRoutes();
-    let start: number | undefined;
+    const elapsed = spatialCameraTimeline(() => this.now());
     const tick=(now:number)=>{
       this.returnFrame=0;
       if(this.disposed||this.returning!==motion||!this.free)return;
-      // Scene work can delay the first frame after a command.
-      start ??= this.now();
-      const progress=Math.min(1,Math.max(0,(now-start)/SPATIAL_CAMERA_TRANSITION_MS));
+      const progress=Math.min(1,elapsed(now)/SPATIAL_CAMERA_TRANSITION_MS);
       if(progress>=1) {
         this.returning=undefined;paint(1);motion.done();return;
       }

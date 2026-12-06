@@ -82,7 +82,7 @@ test('controller settles exactly and owns one RAF', () => {
   assert.equal(fake.callbacks.size, 0);
 });
 
-test('#1692 spatial fit starts after a slow paint ahead of its first callback', () => {
+test('#1692 spatial fit keeps intermediate frames through slow paints', () => {
   const fake = fakeClock();
   const controller = new CameraTransitionController({ frame() {}, settled() {} }, fake.clock);
   const from = camera(2, 200, 150, 400, 300);
@@ -91,9 +91,12 @@ test('#1692 spatial fit starts after a slow paint ahead of its first callback', 
 
   fake.step(16, 1800);
   assert.deepEqual(controller.presented, from);
-  fake.step(1816);
+  fake.step(2700);
   assert.ok(controller.presented.zoom < from.zoom && controller.presented.zoom > to.zoom);
-  fake.step(2450);
+  const firstStep = controller.presented.zoom;
+  fake.step(3600);
+  assert.ok(controller.presented.zoom < firstStep && controller.presented.zoom > to.zoom);
+  fake.step(4500);
   assert.equal(controller.active, false);
 });
 

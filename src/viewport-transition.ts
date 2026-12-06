@@ -2,6 +2,19 @@ import { easeTransitionProgress } from './mode-transition';
 
 export const SPATIAL_CAMERA_TRANSITION_MS = 650;
 
+/** Retain visible movement when an individual 3D paint stalls the browser. */
+export function spatialCameraTimeline(now: () => number): (frameTime: number) => number {
+  let last: number | undefined;
+  let elapsed = 0;
+  return frameTime => {
+    // Earlier callbacks may already have spent the first frame drawing the scene.
+    const previous = last ?? now();
+    last = Math.max(previous, frameTime);
+    elapsed += Math.min(last - previous, SPATIAL_CAMERA_TRANSITION_MS / 3);
+    return elapsed;
+  };
+}
+
 export interface CameraViewBox { x: number; y: number; w: number; h: number }
 
 export interface CameraState {
@@ -139,7 +152,7 @@ export class CameraTransitionController {
     reason: CameraTransitionReason,
     duration: number,
     minimumSettleMs = 0,
-    startOnFrame = false,
+    spatialFit = false,
   ): number {
     this.cancel(false);
     const token = ++this._token;
@@ -165,15 +178,11 @@ export class CameraTransitionController {
       this._settle(token);
       return token;
     }
+    const spatialElapsed = spatialFit ? spatialCameraTimeline(this._clock.now) : undefined;
     const tick = (time: number): void => {
       const current = this._state;
       if (!current || current.token !== token) return;
-      if (startOnFrame) {
-        // Earlier callbacks may already have spent this frame drawing the scene.
-        current.startedAt = this._clock.now();
-        startOnFrame = false;
-      }
-      const elapsed = time - current.startedAt;
+      const elapsed = spatialElapsed?.(time) ?? time - current.startedAt;
       const settled = elapsed >= settleAfter;
       current.phase = settled ? 'settling' : 'running';
       if (canAnimate) {
