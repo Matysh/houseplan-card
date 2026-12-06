@@ -5,6 +5,7 @@
 ## v2.1.0-beta.6 — 2026-12-06
 
 - Explain why a custom GLB upload was refused and what to change before trying again (#1695).
+- Update release checks for furniture fallback contours and for the WebGL camera's visible overlays and settled hit targets (#1698, #1699).
 
 ## v2.1.0-beta.5 — 2026-12-06
 

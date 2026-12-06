@@ -4,8 +4,8 @@
 //        the chunk is artificially slow (600 ms, inside BOOT_MAX_MS);
 //   AC3  a plan WITHOUT furniture never requests the chunk at all;
 //   AC4  the chunk failing twice (network) settles into fallback: the veil
-//        lifts, the plan and devices are alive, pieces render as nothing,
-//        exactly one toast is shown;
+//        lifts, the plan and devices are alive, furniture keeps its plain
+//        footprint fallback (#1689), and exactly one toast is shown;
 //   AC5  a chunk from another build is terminal: one import, no retry;
 //   AC11 two cards on one page share one request.
 // The production bundle is served from demo/srv/assets with the demo page's
@@ -79,50 +79,66 @@ const run = async ({ furniture, twoCards = false, chunk = 'serve', delayMs = 0 }
   await page.waitForFunction(() => window.__card?._model?.length > 0, { timeout: 9000 });
   // The first REVEALED frame: capture what the stage holds the moment the
   // veil lifts, before any later re-render could paint the pieces in.
-  const revealed = await page.evaluate(() => new Promise((resolve) => {
+  const snapshot = (waitForReveal = false) => page.evaluate((waitForReveal) => {
     const card = window.__card;
-    const root = () => card.shadowRoot || card.renderRoot;
-    const snapshot = () => ({
-      furniture: root().querySelectorAll('[data-kind="furniture"]').length,
-      devices: card._devices?.length ?? 0,
-      booting: card._booting,
-    });
-    const tick = () => {
-      if (card._booting === false) return resolve(snapshot());
-      setTimeout(tick, 5);
+    const root = card.shadowRoot || card.renderRoot;
+    const read = () => {
+      const pieces = [...root.querySelectorAll('path[data-kind="furniture"]')].map(path => {
+        const { width, height } = path.getBBox();
+        const style = getComputedStyle(path);
+        const perimeter = 2 * (width + height);
+        return {
+          id: path.getAttribute('data-id'),
+          visible: width > 0 && height > 0 && style.visibility !== 'hidden'
+            && style.stroke !== 'none' && Number.parseFloat(style.strokeWidth) > 0
+            && Number(style.strokeOpacity) > 0,
+          footprint: perimeter > 0 && Math.abs(path.getTotalLength() - perimeter) < 0.1
+            && style.fill === 'none',
+        };
+      });
+      return {
+        furniture: pieces.length,
+        pieces,
+        toasts: root.querySelectorAll('.toast').length,
+        toastText: root.querySelector('.toast')?.textContent?.trim() ?? '',
+        booting: card._booting,
+        devices: card._devices?.length ?? 0,
+        secondCardFurniture: window.__card2
+          ? (window.__card2.shadowRoot || window.__card2.renderRoot)?.querySelectorAll('[data-kind="furniture"]').length ?? -1
+          : null,
+      };
     };
-    tick();
-  }));
+    if (!waitForReveal) return read();
+    return new Promise(resolve => {
+      const tick = () => {
+        if (card._booting === false) return resolve(read());
+        setTimeout(tick, 5);
+      };
+      tick();
+    });
+  }, waitForReveal);
+  const revealed = await snapshot(true);
   await page.waitForFunction(() => window.__card._booting === false, { timeout: 9000 });
   await page.evaluate(() => { const c = window.__card; c.hass = { ...c.hass }; });
   await page.waitForFunction(() => window.__card._devices.length > 0, { timeout: 9000 });
   // Let a possible fallback/toast settle.
   await page.waitForTimeout(300);
-  const after = await page.evaluate(() => {
-    const card = window.__card;
-    const root = card.shadowRoot || card.renderRoot;
-    return {
-      furniture: root.querySelectorAll('[data-kind="furniture"]').length,
-      toasts: root.querySelectorAll('.toast').length,
-      toastText: root.querySelector('.toast')?.textContent?.trim() ?? '',
-      booting: card._booting,
-      devices: card._devices.length,
-      secondCardFurniture: window.__card2
-        ? (window.__card2.shadowRoot || window.__card2.renderRoot)?.querySelectorAll('[data-kind="furniture"]').length ?? -1
-        : null,
-    };
-  });
+  const after = await snapshot();
   await browser.close();
   return { revealed, after, artRequests, requests };
 };
 
 const out = {};
+const expectedPieces = ['lazy-bed', 'lazy-fridge', 'lazy-sofa'].join(',');
+const visiblePieces = ({ pieces }) => pieces.map(piece => piece.id).sort().join(',') === expectedPieces
+  && pieces.every(piece => piece.visible);
+const plainFootprints = frame => visiblePieces(frame) && frame.pieces.every(piece => piece.footprint);
 
 // AC2 — furniture in the first revealed frame, chunk slowed by 600 ms.
 const slow = await run({ furniture: true, delayMs: 600 });
-out.slowChunkStillDrawnInFirstRevealedFrame = slow.revealed.furniture === 3;
+out.slowChunkStillDrawnInFirstRevealedFrame = visiblePieces(slow.revealed)
+  && slow.revealed.pieces.every(piece => !piece.footprint);
 out.slowChunkRequestedExactlyOnce = slow.artRequests === 1;
-out.legacyPieceNeedsNoChunk = slow.revealed.furniture >= 1; // fridge is primitive art
 
 // AC3 — no furniture, no request.
 const plain = await run({ furniture: false });
@@ -135,12 +151,10 @@ const broken = await run({ furniture: true, chunk: 'abort' });
 out.failedChunkLiftsTheVeil = broken.after.booting === false;
 out.failedChunkKeepsPlanAndDevicesAlive = broken.after.devices > 0;
 out.failedChunkRetriedExactlyOnce = broken.artRequests === 2;
-// #593: до этой задачи 12 retained-примитивов рисовались и без чанка, и
-// `docs/FURNITURE.md` это обещал. Пакет 0.4.0 перевёл их на дизайнерский арт,
-// обещание снято решением владельца, и теперь при отказе чанка не рисуется
-// НИЧЕГО — одинаково для всех 60 предметов. Это единственное место, где задача
-// ухудшает наблюдаемое поведение, и оно проверяется исполнением, а не словом.
-out.failedChunkDrawsNothingAtAll = broken.after.furniture === 0;
+// #1689: a stock piece without usable artwork must not disappear. Verify
+// actual visible rectangular strokes for the expected placements, not just
+// container counts, both when the veil lifts and after the fallback settles.
+out.failedChunkKeepsPlainFootprints = plainFootprints(broken.revealed) && plainFootprints(broken.after);
 out.failedChunkShowsOneToast = broken.after.toasts === 1
   && /furniture|мебел/i.test(broken.after.toastText);
 
@@ -148,7 +162,8 @@ out.failedChunkShowsOneToast = broken.after.toasts === 1
 const foreign = await run({ furniture: true, chunk: 'foreign' });
 out.foreignBuildIsTerminalWithoutRetry = foreign.artRequests === 1;
 out.foreignBuildFallsBackLikeNetworkFailure = foreign.after.booting === false
-  && foreign.after.furniture === 0 && foreign.after.toasts === 1;
+  && foreign.after.devices > 0 && plainFootprints(foreign.revealed) && plainFootprints(foreign.after)
+  && foreign.after.toasts === 1 && /furniture|мебел/i.test(foreign.after.toastText);
 
 // AC11 — two cards, one request.
 const pair = await run({ furniture: true, twoCards: true });

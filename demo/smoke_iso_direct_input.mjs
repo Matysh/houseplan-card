@@ -8,9 +8,26 @@ import { settleIsoPaint, startIsoPaintScene, zoomIsoPaint } from './helpers/iso-
 const executablePath = process.env.HP_WHEEL_BROWSER;
 const output = process.env.HP_ISO_DIRECT_CAPTURE;
 const manual = Boolean(executablePath);
+const fallbackId = 'perf-device-3';
 const { browser, page, provenance } = await startIsoPaintScene({
   width: 1100, height: 760, dpr: 2, hasTouch: true, reducedMotion: 'no-preference',
   browserArgs: manual ? ['--enable-gpu'] : ['--enable-unsafe-swiftshader'],
+  configureFixture: fixture => {
+    const points = fixture.config.spaces[0].rooms.flatMap(room => room.poly);
+    const centre = axis => (Math.min(...points.map(point => point[axis]))
+      + Math.max(...points.map(point => point[axis]))) / 2;
+    Object.assign(fixture.layout[fallbackId], { x: centre(0), y: centre(1) });
+    fixture.config.markers.push({ id: fallbackId, binding: `device:${fallbackId}`,
+      display: 'icon', icon: 'mdi:hp-direct-input-dom-witness' });
+  },
+  beforeFixture: page => page.evaluate(() => {
+    const prototype = customElements.get('ha-icon').prototype;
+    const render = prototype._r;
+    prototype._r = function () {
+      render.call(this);
+      if (this.getAttribute('icon') === 'mdi:hp-direct-input-dom-witness') this.shadowRoot?.querySelector('path')?.remove();
+    };
+  }),
   ...(manual ? { launchOptions: { executablePath, headless: false } } : {}),
 });
 const stage = page.locator('houseplan-card .stage');
@@ -21,7 +38,7 @@ const touch = (type, x, y, radius) => session.send('Input.dispatchTouchEvent', {
 });
 
 async function measure(gesture) {
-  await zoomIsoPaint(page, 3);
+  await zoomIsoPaint(page, gesture === 'pinch' ? 1.5 : 3);
   if (manual) await setTimeout(500);
   const { x, y, width, height } = await stage.boundingBox();
   const startX = x + width * .34, cy = y + height * .65;
@@ -29,36 +46,63 @@ async function measure(gesture) {
   const duration = manual ? 2500 : 380;
   const steps = manual ? 90 : 6;
   const pinch = gesture === 'pinch';
-  await page.evaluate(gesture => {
+  await page.evaluate(({ gesture, fallbackId }) => {
     const card = window.__isoPaint, root = card.renderRoot;
     const host = card._plan3dHost;
     const roomId = root.querySelector('.roomlabel[data-hp-world]').dataset.id;
+    const fallback = root.querySelector(`.dev[data-id="${fallbackId}"][data-hp-world]`);
+    if (!fallback || fallback.hasAttribute('data-hp-3d-native')
+      || getComputedStyle(fallback.querySelector('.device-core')).opacity === '0')
+      throw Error('Expected a visible DOM device face that WebGL cannot replace');
     const model = host.world.structure.children[0].geometry;
+    const viewport = host.viewport;
+    const witness = window.__isoDirectPaint ??= { host };
+    if (witness.host !== host || !witness.camera) {
+      witness.host = host;
+      witness.camera = viewport.painted.camera.clone();
+      const onPaint = viewport.onPaint.bind(viewport);
+      viewport.onPaint = frame => { witness.camera = frame.camera.clone(); onPaint(frame); };
+    }
     window.__isoDirectPose = () => {
-      const camera = host.viewport.painted.camera;
+      const camera = witness.camera;
       return { free: host.freeCamera, eye: camera.position.toArray(), orientation: camera.quaternion.toArray(),
         forward: camera.getWorldDirection(camera.position.clone()).toArray() };
     };
     const initial = window.__isoDirectPose();
-    const result = { initial, gaps: [], activeFrames: 0, alignedFrames: 0, errorPx: 0, reused: true };
-    let previous, frame;
+    const result = { initial, gaps: [], activeFrames: 0, alignedFrames: 0, errorPx: 0,
+      roomMotionFrames: 0, roomTargetsFrozen: true, reused: true };
+    const room = () => root.querySelector(`.roomlabel[data-hp-world][data-id="${roomId}"]`);
+    const position = element => ['--hp-free-x', '--hp-free-y'].map(name =>
+      parseFloat(element.style.getPropertyValue(name)));
+    window.__isoDirectError = element => {
+      const [x, z, y] = element.dataset.hpWorld.split(',').map(Number);
+      const gpu = witness.camera.position.clone().set(x, y, z).project(witness.camera);
+      const canvas = host.canvas.getBoundingClientRect(), layer = element.offsetParent.getBoundingClientRect();
+      const [cssX, cssY] = position(element);
+      return Math.hypot(
+        canvas.x + (gpu.x + 1) * canvas.width / 2 - layer.x - layer.width * cssX / 100,
+        canvas.y + (1 - gpu.y) * canvas.height / 2 - layer.y - layer.height * cssY / 100);
+    };
+    window.__isoDirectRoom = room;
+    let previous, frame, lastFrozenRoom;
     const sample = time => {
       if (gesture === 'pinch' ? card._pinchStart : card._panLock === 'pan') {
         result.activeFrames++;
         if (previous !== undefined) result.gaps.push(time - previous);
         previous = time;
-        const camera = host.viewport.painted.camera;
-        const label = root.querySelector('.roomlabel[data-hp-world][data-id="' + roomId + '"]');
-        if (host.freeCamera && label?.offsetParent) {
-          const [x, z, y] = label.dataset.hpWorld.split(',').map(Number);
-          const gpu = camera.position.clone().set(x, y, z).project(camera);
-          const canvas = host.canvas.getBoundingClientRect(), layer = label.offsetParent.getBoundingClientRect();
-          const domX = layer.x + layer.width * parseFloat(label.style.getPropertyValue('--hp-free-x')) / 100;
-          const domY = layer.y + layer.height * parseFloat(label.style.getPropertyValue('--hp-free-y')) / 100;
-          const dx = canvas.x + (gpu.x + 1) * canvas.width / 2 - domX;
-          const dy = canvas.y + (1 - gpu.y) * canvas.height / 2 - domY;
+        if (host.freeCamera && fallback.offsetParent && !fallback.hasAttribute('data-hp-free-hidden')) {
           result.alignedFrames++;
-          result.errorPx = Math.max(result.errorPx, Math.hypot(dx, dy));
+          result.errorPx = Math.max(result.errorPx, window.__isoDirectError(fallback));
+        }
+        const label = room();
+        if (label?.closest('.stage')?.hasAttribute('data-hp-3d-overlay-motion')) {
+          result.roomMotionFrames++;
+          const current = position(label).join(',');
+          result.roomTargetsFrozen &&= host.captions.group.visible && getComputedStyle(label).pointerEvents === 'none'
+            && (lastFrozenRoom === undefined || lastFrozenRoom === current);
+          lastFrozenRoom = current;
+        } else {
+          lastFrozenRoom = undefined;
         }
         result.reused &&= host.world.structure.children[0].geometry === model;
       }
@@ -69,7 +113,7 @@ async function measure(gesture) {
       cancelAnimationFrame(frame);
       return { ...result, presented: window.__isoDirectPose() };
     };
-  }, gesture);
+  }, { gesture, fallbackId });
 
   if (pinch) await touch('touchStart', centre, cy, radius);
   else {
@@ -105,7 +149,10 @@ async function measure(gesture) {
     const card = window.__isoPaint;
     const host = card._plan3dHost, box = host.canvas.getBoundingClientRect();
     const fullDensity = Math.abs(host.canvas.width - box.width * devicePixelRatio) <= 1;
-    return { pose: window.__isoDirectPose(), fullDensity, current: host.viewport.painted.camera === host.frame.camera };
+    const label = window.__isoDirectRoom();
+    return { pose: window.__isoDirectPose(), fullDensity, current: host.viewport.painted.camera === host.frame.camera,
+      roomErrorPx: label?.offsetParent ? window.__isoDirectError(label) : Infinity,
+      moving: label?.closest('.stage')?.hasAttribute('data-hp-3d-overlay-motion') };
   });
   const dot = (a, b) => a.reduce((sum, value, index) => sum + value * b[index], 0);
   const moved = pose => {
@@ -119,11 +166,15 @@ async function measure(gesture) {
   const durationMs = result.gaps.reduce((sum, gap) => sum + gap, 0);
   check(gesture + ' activates through browser input', result.activeFrames > 2);
   check(gesture + ' changes the camera', moved(result.presented));
-  check(gesture + ' paints WebGL and the DOM together', result.alignedFrames > 2 && result.errorPx <= 1);
+  check(gesture + ' paints WebGL and visible DOM together', result.alignedFrames > 2 && result.errorPx <= 1);
+  check(gesture + ' keeps non-interactive room targets frozen during WebGL motion',
+    result.roomMotionFrames > 2 && result.roomTargetsFrozen);
+  check(gesture + ' aligns the room targets again at rest', !settled.moving && settled.roomErrorPx <= 1);
   check(gesture + ' retains geometry', result.reused);
   check(gesture + ' keeps the exact end pose', restored);
   check(gesture + ' restores full density at rest', settled.fullDensity);
-  return { gesture, delivered, activeFrames: result.activeFrames, errorPx: result.errorPx,
+  return { gesture, delivered, activeFrames: result.activeFrames, errorPx: result.errorPx, roomErrorPx: settled.roomErrorPx,
+    roomMotionFrames: result.roomMotionFrames, roomTargetsFrozen: result.roomTargetsFrozen,
     fps: Math.round(10000 * result.gaps.length / durationMs) / 10,
     longFrames: result.gaps.filter(gap => gap > 50).length, longestMs: Math.max(0, ...result.gaps),
     reused: result.reused, restored };
