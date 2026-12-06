@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Align the nightly smooth zoom check with the one camera paint per frame introduced for 3D navigation (#1690).
 - Sharpen floor decor images in 3D at intermediate zoom levels (#1618).
 
 - Make 3D navigation and live updates lighter, reuse light and shadow work, and reduce furniture draw calls without lowering render quality (#1686).

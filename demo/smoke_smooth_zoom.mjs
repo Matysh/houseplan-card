@@ -166,8 +166,11 @@ const out = await page.evaluate(async () => {
   const centreRay = isoStart.position.clone().set(0, 0, .5).unproject(isoStart)
     .sub(isoStart.position).normalize();
   card._stepZoom(1);
-  const isoImmediate = host.viewport.painted.camera.position.clone();
   const activeSvgTween = card._cameraTransition.active;
+  // #1686: input shares one queued camera paint per animation frame. The
+  // dolly is still a single step: its first painted pose must be terminal.
+  await frame();
+  const isoImmediate = host.viewport.painted.camera.position.clone();
   await settle();
   await wait(240);
   await frame();
