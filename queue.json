@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34980,
+  "revision": 34981,
   "nextTicket": 886,
   "nextFence": 886,
   "tasks": {
@@ -6929,7 +6929,7 @@
       "ownerDecision": null,
       "ticket": 885,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796540886061,
       "reviewEntry": 1,
       "patchId": "201eb67b6d2c4360455101b315a3b1937a4c9c66",
@@ -6943,7 +6943,16 @@
         "docs/USER-GUIDE.ru.md",
         "src/houseplan-card.ts",
         "src/plan-3d-host.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261206T070833731-05ba22fe",
+        "name": "Тесты для задачи #1688 (перед ревью)",
+        "reportPath": "/home/sergey/houseplan-957-spec-material-retention/.git/process-next/runs/20261206T070833731-05ba22fe/report.json",
+        "materialSha": "f134863de54080e56968f54b57811bc1e8c20cd3",
+        "status": "passed",
+        "finishedAt": "2026-12-06T07:11:33.061Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7801,9 +7810,9 @@
     "fence": 885,
     "materialSha": "f134863de54080e56968f54b57811bc1e8c20cd3",
     "expectedBase": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796540892871,
-    "expiresAt": 1796541370189,
+    "expiresAt": 1796544694371,
     "patchId": "201eb67b6d2c4360455101b315a3b1937a4c9c66"
   },
   "events": {
@@ -7887,6 +7896,34 @@
         "materialSha": "f134863de54080e56968f54b57811bc1e8c20cd3",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:95d6b6db-a994-467c-b1f4-1321e8138001:finish:3:s6-complete": {
+      "digest": "ae116c0cc672e1d12896c116b5342bdd224f1d0d89035f80a266d39a57689efc",
+      "issue": 1688,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1688,
+        "at": 1796541094371,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f134863de54080e56968f54b57811bc1e8c20cd3",
+        "phase": "review",
+        "evidence": {
+          "id": "20261206T070833731-05ba22fe",
+          "name": "Тесты для задачи #1688 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-957-spec-material-retention/.git/process-next/runs/20261206T070833731-05ba22fe/report.json",
+          "materialSha": "f134863de54080e56968f54b57811bc1e8c20cd3",
+          "status": "passed",
+          "finishedAt": "2026-12-06T07:11:33.061Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
