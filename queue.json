@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34917,
+  "revision": 34918,
   "nextTicket": 885,
   "nextFence": 885,
   "tasks": {
@@ -6884,159 +6884,25 @@
     },
     "1687": {
       "issue": 1687,
+      "branch": "codex/1687-editor-double-fit",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1687-editor-double-fit",
-      "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 884,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796539482553,
-      "reviewEntry": 1,
-      "patchId": "5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f",
-      "changedFiles": [
-        "demo/smoke_room_fit.mjs",
-        "docs/CANVAS.md",
-        "docs/TOUCH-SUPPORT.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/room-fit.ts",
-        "test/room-fit.test.mjs"
-      ],
-      "s6": {
-        "id": "20261206T064515715-e7d8cfc2",
-        "name": "Тесты для задачи #1687 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-957-spec-material-retention/.git/process-next/runs/20261206T064515715-e7d8cfc2/report.json",
-        "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
-        "status": "passed",
-        "finishedAt": "2026-12-06T06:48:26.499Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
+      "mergedSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
+      "mergedAt": 1796540126126,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1687:1:5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f:5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
-      "reviewMaterial": {
-        "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
-        "expectedBase": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
-        "patchId": "5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1687:1:5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f:5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
-        "eventId": "github:47619752354:1:tick:0:review-retry",
-        "at": 1796539742048,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1687,
-        "requestId": "review:1687:1:5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f:5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
-        "kind": "code",
-        "base": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
-        "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
-        "patchId": "5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1687,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1687",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Переиспользован PlanTapGestureController и существующий вызов Fit all. В «Плане» и «Подложке» свободное место передаёт жест вписывания в инструменте «Выбрать». В «Устройствах» рисование и перетаскивание LED-ленты сохраняют приоритет. Контролы, объекты, ручки редактирования и точка выбора контура/предложения комнаты не могут сформировать пару. Пассивная заливка комнаты в редакторах не запускает вписывание комнаты. В Просмотре и киоске путь прежний.\n\nВ Chromium проверены 6 комбинаций: мышь и тач во всех 3 редакторах. Результат сравнен с камерой Fit all, при этом редактор, ревизия конфигурации и ревизия раскладки сохраняются. Проверены перетаскивание и жест рисования. Модульные тесты room-fit: 21/21. Обновлены руководства RU/EN и справка по жестам."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение решает задачу и использует существующий механизм: тот же `PlanTapGestureController`, тот же `_fitAll('double-tap')` и та же камера, что у команды «Вписать всё». Новый жест подключён только там, где у свободного места нет своего действия: в «Плане» и «Подложке» при инструменте «Выбрать», в «Устройствах» — когда LED-инструмент не включён и лента не перетаскивается. Объекты, ручки, точки выбора контура и предложения комнаты остаются за своими обработчиками. Вписывания отдельной комнаты в редакторах нет, и защита от него стоит в двух местах. Путь в Просмотре и киоске по коду не изменился. Блокеров не нашёл. Главная долгосрочная слабость — «интерактивность» объектов редактора теперь задана отдельным списком селекторов, который нужно вручную поддерживать вместе с новыми типами объектов.",
-          "understanding": "Что было. `_doubleFitEnabled` разрешал жест только при `_mode === 'view'`, а `beginDoubleFitPointer`/`completeDoubleFitPointer` дополнительно требовали `mode === 'view'`. Значит, в редакторах двойной клик по пустому месту ничего не делал. Smoke-тест прямо проверял это как `editorBackgroundDoesNotFit`.\n\nЧто стало:\n1) `_doubleFitEnabled` (`houseplan-card.ts:1776`) оставляет общие запреты (vacFit, переход режима, мультитач, continuity) и добавляет условия редакторов: нет блокирующего диалога; `plan` → `_tool==='select'`; `decor` → `_decorTool==='select'`; `devices` → `!_ledEditor.tool && !_ledEditor.dragging`. Распознаватель сам передаёт `mode: enabled ? 'view' : 'blocked'`, поэтому чистые функции менять не пришлось.\n2) `_planGestureOwner` (`:10721`) получил ветку для режимов кроме `view`. Если путь проходит через поверхность (`sceneGestureFromPath` = false), владелец — `interactive`. Иначе вызывается `planGestureOwnerFromPath(path, true)`: в этом режиме ручки и объекты редактора из `EDITOR_FIT_INTERACTIVE_OWNER` проверяются раньше остальных правил. Результаты `room` и `background` сводятся к `background`, то есть комнату вписать нельзя. В «Плане» точка, которую забирает стена (`properties.planHit`) или незанятая грань стен (`_existingWallFaceAt`, предложение комнаты), считается `interactive` через новый `planSelectionOwnsPoint`.\n3) В `_stagePointerDown` (`:9868`) владелец для `_roomPointer` вычисляется только в `view`. В редакторах кандидата на вписывание комнаты нет, и `acceptedRoomFitGesture` вернёт null.\n\nКакие пути разобраны:\n- `_stagePointerDown` и `_stagePointerUp` вместе с `blockedRoomTap`;\n- `clearNonPlan` в общем capture-обработчике (`:10556`);\n- `_markupClick` для Select: `_offerExistingWallFace`, `selectPlanPoint` и `planHit` (только стены);\n- `_decorPointerDown` для select: снятие выделения и pan; подложка двигается только инструментом `backdrop`, поэтому `dblclick` на `.hp-backdrop` открывает диалог лишь при `backdropGesture.movable`, а при select он не действует;\n- отрисовка decor-фигур (`class=\"dshape\"`), ручек трансформации (`.dthandle`), колонн и перегородок (`.physical-hit`, `.dthandle`), проёмов (`.opening`/`.op-hit`), LED-хитов (`role=\"button\"`, `[data-led-*]`), кнопки настроек комнаты (`button`);\n- мансардные окна: у них нет класса из списков, но `roof-windows.ts:270` вызывает `stopPropagation` на pointerdown/up, поэтому до stage событие не доходит;\n- `_fitAll` и `_resetZoom` — общий путь с кнопкой Fit all;\n- `_saveZoom` в редакторах ничего не пишет.",
-          "analysis": [
-            {
-              "topic": "Переиспользование механизма вместо нового жеста",
-              "assessment": "Это удачное решение, его стоит сохранить. Новых таймеров, состояний и путей камеры нет: редакторы получили только другое условие `enabled` и другое правило выбора владельца. Чистые `beginDoubleFitPointer`/`completeDoubleFitPointer` и `PlanTapGestureController` не менялись, поэтому их проверенные свойства (одна модальность, одно пространство, порог 8 px, окно 350 мс, отмена при pan/pinch) автоматически действуют и в редакторах.",
-              "evidence": "`room-fit.ts:296-322`: recognizer преобразует `enabled` в `mode: 'view'|'blocked'`. `houseplan-card.ts:3440-3445`: `fitAll: () => this._fitAll('double-tap')`. `:9155`/`:9707`: тот же `_resetZoom`, что у кнопки. Smoke сравнивает итоговую камеру с `_fitAll()` с точностью 1e-8."
-            },
-            {
-              "topic": "Отсутствие вписывания комнаты в редакторах",
-              "assessment": "Защита двойная и надёжная. `_roomPointer` в редакторе всегда null, и `_planGestureOwner` никогда не возвращает `room` вне `view`, поэтому `result.roomId` у распознавателя не появится и отложенный `fitRoom` не будет запланирован. Одиночный тап по заливке комнаты в редакторе остаётся пассивным, как требует задача.",
-              "evidence": "`houseplan-card.ts:9868-9872` (owner только в view), `:10724-10729` (`room` → `background`), `room-fit.ts:383-393` (`acceptedRoom` требует `roomCandidate`)."
-            },
-            {
-              "topic": "Владение объектами в «Плане»",
-              "assessment": "Правило консервативное и совпадает с тем, что действительно делает клик в Select: стены забирают точку через `planHit`, незанятая грань — через предложение комнаты. В обоих случаях двойной клик не вписывает план, и второй клик не попадает в уже открытый диалог. Стоимость: на каждый pointerdown/up по stage в Select вызываются `_svgPoint` (getBoundingClientRect) и перебор стен. Это допустимо, грань стен кэшируется по `_roomFaceKey`. Вне stage ветка выходит раньше через `outside`.",
-              "evidence": "`houseplan-editor-runtime.ts:2787-2794` (`_markupClick` в select), `:3074-3103` (`_existingWallFaceAt`, `planSelectionOwnsPoint`), `editors/properties/editor.ts:321-332` (`planHit` проверяет только `wall_segments`)."
-            },
-            {
-              "topic": "«Устройства» и LED",
-              "assessment": "Условие `!tool && !dragging` закрывает именно те состояния, где клик по пустому месту уже занят: добавление точек ленты и перетаскивание вершины. Устройства (`.dev`) и хиты лент (`role=button`, `[data-led-select]`, `[data-led-handle]`) получают `interactive`. Других обработчиков двойного клика по фону в devices нет: `@dblclick` в `src` есть только у decor-фигур, подложки и мансардных окон.",
-              "evidence": "`led-strip-editor.ts:173-190`, `led-strip-runtime.ts:396-411`, поиск `@dblclick` по `src/houseplan-card.ts` и `src/houseplan-editor-runtime.ts`."
-            },
-            {
-              "topic": "Сопровождение: список «интерактивных» узлов редактора",
-              "assessment": "Это главная долгосрочная слабость, хотя сейчас дефекта нет. Набор объектов редактора, которые забирают указатель, теперь описан как минимум в трёх местах: `EDITOR_FIT_INTERACTIVE_OWNER` плюс `ROOM_FIT_INTERACTIVE_OWNER`, селектор в `_roomFaceObjectHit` и `.closest(...)` в `_stagePointerDown`. Новый тип объекта без класса из этих списков и без `stopPropagation` начнёт вписывать план по двойному клику. Мансардные окна сейчас защищены только своим `stopPropagation`, в списки они не входят.",
-              "evidence": "`room-fit.ts:141-152`, `houseplan-editor-runtime.ts:3105-3108`, `houseplan-card.ts:9908`, `roof-windows.ts:268-281`."
-            },
-            {
-              "topic": "Проверки S6",
-              "assessment": "Набор smoke-проверок осмысленный. Он работает через нативные события Puppeteer, а не через прямые вызовы методов: мышь и тач в трёх редакторах, сохранение `_mode`, `_cfgRev`, `_layoutRev`, сохранение пары кликов в Walls draw и отказ пары «клик + pan». Чего нет в браузерной проверке: двойной клик по объекту в редакторе, например по decor-фигуре с её диалогом свойств или по стене в «Плане». Выбор владельца для таких путей покрыт только модульным тестом `planGestureOwnerFromPath` на моках узлов.",
-              "evidence": "`demo/smoke_room_fit.mjs:352-440`, `test/room-fit.test.mjs:211-223`. Квитанция `20261206T064515715-e7d8cfc2` (passed) на `35c24dbe`; её состав по report.json я не видел."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Добавить в `smoke_room_fit.mjs` одну браузерную проверку отрицательного сценария: двойной клик по decor-фигуре в «Подложке» открывает её свойства и не меняет `_zoom`; двойной клик по стене в «Плане» не вписывает план. Цена — несколько строк. Польза — требование «объекты сохраняют свои жесты» будет проверено на настоящем DOM, а не только на моках `planGestureOwnerFromPath`.",
-            "Чтобы список селекторов не расходился с объектами, можно ввести единый маркер владения указателем в редакторе: атрибут вроде `data-hp-editor-owner` на интерактивных SVG-узлах, который читали бы `planGestureOwnerFromPath(..., true)`, `_roomFaceObjectHit` и проверка в `_stagePointerDown`. Это лучше текущей схемы, потому что новый тип объекта станет «интерактивным» там же, где его рисуют, а не через правку трёх списков. Цена — разметка существующих узлов. Это необязательно и уместно отдельной задачей."
-          ],
-          "boundaries": "Ревью сделано по исходникам pinned `head` `35c24dbe` и `base` `5e4109ea`; сборку, тесты и smoke я не запускал. Результат S6 известен только как квитанция «Тесты для задачи #1687 (перед ревью)» со статусом passed. Какие именно наборы в неё вошли, по report.json не проверено. Слова автора о 6 комбинациях в Chromium и 21/21 модульных тестах я принял как контекст, но не как собственную проверку. Изучены: `_doubleFitEnabled`, `_planGestureOwner`, `_stagePointerDown`/`_stagePointerUp`, `clearNonPlan` в capture-обработчике, `PlanTapGestureController` и распознаватель, `_markupClick` для Select, `_decorPointerDown`, `backdropGesture.movable`, отрисовка decor-фигур, ручек трансформации, колонн и перегородок, проёмов, LED-хитов, кнопки настроек комнаты и мансардных окон, `_fitAll`/`_resetZoom`/`_saveZoom`. Поведение на реальных сенсорных устройствах вне Chromium-эмуляции (iOS Safari, compat-клики) не проверено. Изменения документации сверены с поведением по коду."
-        },
-        "usage": {
-          "input_tokens": 92,
-          "cache_creation_input_tokens": 123296,
-          "cache_read_input_tokens": 3073829,
-          "output_tokens": 20380,
-          "output_tokens_details": {
-            "thinking_tokens": 9966
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 123296,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 774,
-              "cache_read_input_tokens": 113962,
-              "cache_creation_input_tokens": 13538,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 13538
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение решает задачу и использует существующий механизм: тот же `PlanTapGestureController`, тот же `_fitAll('double-tap')` и та же камера, что у команды «Вписать всё». Новый жест подключён только там, где у свободного места нет своего действия: в «Плане» и «Подложке» при инструменте «Выбрать», в «Устройствах» — когда LED-инструмент не включён и лента не перетаскивается. Объекты, ручки, точки выбора контура и предложения комнаты остаются за своими обработчиками. Вписывания отдельной комнаты в редакторах нет, и защита от него стоит в двух местах. Путь в Просмотре и киоске по коду не изменился. Блокеров не нашёл. Главная долгосрочная слабость — «интерактивность» объектов редактора теперь задана отдельным списком селекторов, который нужно вручную поддерживать вместе с новыми типами объектов.\n\n## Понимание решения\n\nЧто было. `_doubleFitEnabled` разрешал жест только при `_mode === 'view'`, а `beginDoubleFitPointer`/`completeDoubleFitPointer` дополнительно требовали `mode === 'view'`. Значит, в редакторах двойной клик по пустому месту ничего не делал. Smoke-тест прямо проверял это как `editorBackgroundDoesNotFit`.\n\nЧто стало:\n1) `_doubleFitEnabled` (`houseplan-card.ts:1776`) оставляет общие запреты (vacFit, переход режима, мультитач, continuity) и добавляет условия редакторов: нет блокирующего диалога; `plan` → `_tool==='select'`; `decor` → `_decorTool==='select'`; `devices` → `!_ledEditor.tool && !_ledEditor.dragging`. Распознаватель сам передаёт `mode: enabled ? 'view' : 'blocked'`, поэтому чистые функции менять не пришлось.\n2) `_planGestureOwner` (`:10721`) получил ветку для режимов кроме `view`. Если путь проходит через поверхность (`sceneGestureFromPath` = false), владелец — `interactive`. Иначе вызывается `planGestureOwnerFromPath(path, true)`: в этом режиме ручки и объекты редактора из `EDITOR_FIT_INTERACTIVE_OWNER` проверяются раньше остальных правил. Результаты `room` и `background` сводятся к `background`, то есть комнату вписать нельзя. В «Плане» точка, которую забирает стена (`properties.planHit`) или незанятая грань стен (`_existingWallFaceAt`, предложение комнаты), считается `interactive` через новый `planSelectionOwnsPoint`.\n3) В `_stagePointerDown` (`:9868`) владелец для `_roomPointer` вычисляется только в `view`. В редакторах кандидата на вписывание комнаты нет, и `acceptedRoomFitGesture` вернёт null.\n\nКакие пути разобраны:\n- `_stagePointerDown` и `_stagePointerUp` вместе с `blockedRoomTap`;\n- `clearNonPlan` в общем capture-обработчике (`:10556`);\n- `_markupClick` для Select: `_offerExistingWallFace`, `selectPlanPoint` и `planHit` (только стены);\n- `_decorPointerDown` для select: снятие выделения и pan; подложка двигается только инструментом `backdrop`, поэтому `dblclick` на `.hp-backdrop` открывает диалог лишь при `backdropGesture.movable`, а при select он не действует;\n- отрисовка decor-фигур (`class=\"dshape\"`), ручек трансформации (`.dthandle`), колонн и перегородок (`.physical-hit`, `.dthandle`), проёмов (`.opening`/`.op-hit`), LED-хитов (`role=\"button\"`, `[data-led-*]`), кнопки настроек комнаты (`button`);\n- мансардные окна: у них нет класса из списков, но `roof-windows.ts:270` вызывает `stopPropagation` на pointerdown/up, поэтому до stage событие не доходит;\n- `_fitAll` и `_resetZoom` — общий путь с кнопкой Fit all;\n- `_saveZoom` в редакторах ничего не пишет.\n\n## Разбор решения\n\n### Переиспользование механизма вместо нового жеста\n\nЭто удачное решение, его стоит сохранить. Новых таймеров, состояний и путей камеры нет: редакторы получили только другое условие `enabled` и другое правило выбора владельца. Чистые `beginDoubleFitPointer`/`completeDoubleFitPointer` и `PlanTapGestureController` не менялись, поэтому их проверенные свойства (одна модальность, одно пространство, порог 8 px, окно 350 мс, отмена при pan/pinch) автоматически действуют и в редакторах.\n\nОснование: `room-fit.ts:296-322`: recognizer преобразует `enabled` в `mode: 'view'|'blocked'`. `houseplan-card.ts:3440-3445`: `fitAll: () => this._fitAll('double-tap')`. `:9155`/`:9707`: тот же `_resetZoom`, что у кнопки. Smoke сравнивает итоговую камеру с `_fitAll()` с точностью 1e-8.\n\n### Отсутствие вписывания комнаты в редакторах\n\nЗащита двойная и надёжная. `_roomPointer` в редакторе всегда null, и `_planGestureOwner` никогда не возвращает `room` вне `view`, поэтому `result.roomId` у распознавателя не появится и отложенный `fitRoom` не будет запланирован. Одиночный тап по заливке комнаты в редакторе остаётся пассивным, как требует задача.\n\nОснование: `houseplan-card.ts:9868-9872` (owner только в view), `:10724-10729` (`room` → `background`), `room-fit.ts:383-393` (`acceptedRoom` требует `roomCandidate`).\n\n### Владение объектами в «Плане»\n\nПравило консервативное и совпадает с тем, что действительно делает клик в Select: стены забирают точку через `planHit`, незанятая грань — через предложение комнаты. В обоих случаях двойной клик не вписывает план, и второй клик не попадает в уже открытый диалог. Стоимость: на каждый pointerdown/up по stage в Select вызываются `_svgPoint` (getBoundingClientRect) и перебор стен. Это допустимо, грань стен кэшируется по `_roomFaceKey`. Вне stage ветка выходит раньше через `outside`.\n\nОснование: `houseplan-editor-runtime.ts:2787-2794` (`_markupClick` в select), `:3074-3103` (`_existingWallFaceAt`, `planSelectionOwnsPoint`), `editors/properties/editor.ts:321-332` (`planHit` проверяет только `wall_segments`).\n\n### «Устройства» и LED\n\nУсловие `!tool && !dragging` закрывает именно те состояния, где клик по пустому месту уже занят: добавление точек ленты и перетаскивание вершины. Устройства (`.dev`) и хиты лент (`role=button`, `[data-led-select]`, `[data-led-handle]`) получают `interactive`. Других обработчиков двойного клика по фону в devices нет: `@dblclick` в `src` есть только у decor-фигур, подложки и мансардных окон.\n\nОснование: `led-strip-editor.ts:173-190`, `led-strip-runtime.ts:396-411`, поиск `@dblclick` по `src/houseplan-card.ts` и `src/houseplan-editor-runtime.ts`.\n\n### Сопровождение: список «интерактивных» узлов редактора\n\nЭто главная долгосрочная слабость, хотя сейчас дефекта нет. Набор объектов редактора, которые забирают указатель, теперь описан как минимум в трёх местах: `EDITOR_FIT_INTERACTIVE_OWNER` плюс `ROOM_FIT_INTERACTIVE_OWNER`, селектор в `_roomFaceObjectHit` и `.closest(...)` в `_stagePointerDown`. Новый тип объекта без класса из этих списков и без `stopPropagation` начнёт вписывать план по двойному клику. Мансардные окна сейчас защищены только своим `stopPropagation`, в списки они не входят.\n\nОснование: `room-fit.ts:141-152`, `houseplan-editor-runtime.ts:3105-3108`, `houseplan-card.ts:9908`, `roof-windows.ts:268-281`.\n\n### Проверки S6\n\nНабор smoke-проверок осмысленный. Он работает через нативные события Puppeteer, а не через прямые вызовы методов: мышь и тач в трёх редакторах, сохранение `_mode`, `_cfgRev`, `_layoutRev`, сохранение пары кликов в Walls draw и отказ пары «клик + pan». Чего нет в браузерной проверке: двойной клик по объекту в редакторе, например по decor-фигуре с её диалогом свойств или по стене в «Плане». Выбор владельца для таких путей покрыт только модульным тестом `planGestureOwnerFromPath` на моках узлов.\n\nОснование: `demo/smoke_room_fit.mjs:352-440`, `test/room-fit.test.mjs:211-223`. Квитанция `20261206T064515715-e7d8cfc2` (passed) на `35c24dbe`; её состав по report.json я не видел.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавить в `smoke_room_fit.mjs` одну браузерную проверку отрицательного сценария: двойной клик по decor-фигуре в «Подложке» открывает её свойства и не меняет `_zoom`; двойной клик по стене в «Плане» не вписывает план. Цена — несколько строк. Польза — требование «объекты сохраняют свои жесты» будет проверено на настоящем DOM, а не только на моках `planGestureOwnerFromPath`.\n- Чтобы список селекторов не расходился с объектами, можно ввести единый маркер владения указателем в редакторе: атрибут вроде `data-hp-editor-owner` на интерактивных SVG-узлах, который читали бы `planGestureOwnerFromPath(..., true)`, `_roomFaceObjectHit` и проверка в `_stagePointerDown`. Это лучше текущей схемы, потому что новый тип объекта станет «интерактивным» там же, где его рисуют, а не через правку трёх списков. Цена — разметка существующих узлов. Это необязательно и уместно отдельной задачей.\n\n## Границы анализа\n\nРевью сделано по исходникам pinned `head` `35c24dbe` и `base` `5e4109ea`; сборку, тесты и smoke я не запускал. Результат S6 известен только как квитанция «Тесты для задачи #1687 (перед ревью)» со статусом passed. Какие именно наборы в неё вошли, по report.json не проверено. Слова автора о 6 комбинациях в Chromium и 21/21 модульных тестах я принял как контекст, но не как собственную проверку. Изучены: `_doubleFitEnabled`, `_planGestureOwner`, `_stagePointerDown`/`_stagePointerUp`, `clearNonPlan` в capture-обработчике, `PlanTapGestureController` и распознаватель, `_markupClick` для Select, `_decorPointerDown`, `backdropGesture.movable`, отрисовка decor-фигур, ручек трансформации, колонн и перегородок, проёмов, LED-хитов, кнопки настроек комнаты и мансардных окон, `_fitAll`/`_resetZoom`/`_saveZoom`. Поведение на реальных сенсорных устройствах вне Chromium-эмуляции (iOS Safari, compat-клики) не проверено. Изменения документации сверены с поведением по коду.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 5e4109eab7f18e21a37e8511827b1f1de36f4bbc → 35c24dbe65d5ed07f30be4058626ceeb0021a9c1\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1687, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nПереиспользован PlanTapGestureController и существующий вызов Fit all. В «Плане» и «Подложке» свободное место передаёт жест вписывания в инструменте «Выбрать». В «Устройствах» рисование и перетаскивание LED-ленты сохраняют приоритет. Контролы, объекты, ручки редактирования и точка выбора контура/предложения комнаты не могут сформировать пару. Пассивная заливка комнаты в редакторах не запускает вписывание комнаты. В Просмотре и киоске путь прежний.\n\nВ Chromium проверены 6 комбинаций: мышь и тач во всех 3 редакторах. Результат сравнен с камерой Fit all, при этом редактор, ревизия конфигурации и ревизия раскладки сохраняются. Проверены перетаскивание и жест рисования. Модульные тесты room-fit: 21/21. Обновлены руководства RU/EN и справка по жестам.\n```\n\n</details>\n",
-        "createdAt": "2026-12-06T06:54:43.093Z",
-        "artifactId": 15974684816,
-        "runId": 47619788516,
-        "runAttempt": 1,
-        "completedAt": "2026-12-06T06:54:46Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47619788516",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7902,80 +7768,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1687,
-    "worker": "finish",
-    "token": "884:finish:8d7f7e00-46ca-4d24-b4a5-dde945282318:finish:1:admit",
-    "fence": 884,
-    "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
-    "expectedBase": "5e4109eab7f18e21a37e8511827b1f1de36f4bbc",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796539488802,
-    "expiresAt": 1796543723042,
-    "patchId": "5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f",
-    "reviewRequest": "review:1687:1:5ec1ac92d83e67d17235bf2e793a0f22c56d2a6f:5e4109eab7f18e21a37e8511827b1f1de36f4bbc"
-  },
+  "active": null,
   "events": {
-    "finish:8d7f7e00-46ca-4d24-b4a5-dde945282318:finish:2:synchronized": {
-      "digest": "fadbfa9192cc7692f2f7c6b1a70f03ef884f89eeb083a92a43fc8f8de5ec5795",
-      "issue": 1687
-    },
-    "finish:6d609612-d922-4ed8-9773-3006c0ad4e1a": {
-      "digest": "5fd833f861159adf758e9dcc01082e3751987f31748d0713787631e52ea871ae",
-      "issue": 1687
-    },
-    "github:47619435525:1:completions:message:5db2a21233b20500778d5c86b1793ff99724a019048249d7d49b09ba8f2b1624": {
-      "digest": "2bb1f69359ae941d3962def2b964f4781fb83e41b81d388e977b4f15adbb1596",
-      "issue": 1687
-    },
-    "github:47619435525:1:completions:message:372d2ccb545633e1b318f0125d48113778b6595ef609c105ba4e2e113b4f4783": {
-      "digest": "28e16a9a827a9d5f6ac3a05aa78f58588de47926864e6e409f5a62727f0f72f8",
-      "issue": 1687
-    },
-    "finish:aaabb96c-d6fb-4cf3-88ab-42d4966e1e83": {
-      "digest": "7354df35ac01c366d85181c4da76b202f4b3d1dc7492a3a6c0602e4736eea754",
-      "issue": 1687
-    },
-    "finish:32366283-2a39-4d42-a3b1-1dd0355d581c": {
-      "digest": "1ea49ccbe1ec4c598906bfcb92eced64a204c24a5d7acc6c2a504ef6a4fce746",
-      "issue": 1687
-    },
-    "dev-build:47619374031:1:webhook": {
-      "digest": "f4b7f778d212f3845577053262957f7cd975e026a21cd318d55b75c02152ac16",
-      "issue": 1687
-    },
-    "dev-build:47619374031:1:webhook:d6089322-3a8b-4b66-aec1-b9c2124f165d:delivered": {
-      "digest": "0441c7d9eeddee8abf3f47d5f2b7df97b0f8919f26b5e9859cadc2b44ba95619",
-      "issue": 1687
-    },
-    "finish:8d7f7e00-46ca-4d24-b4a5-dde945282318:finish:3:s6-label": {
-      "digest": "a39bfce475a9d99085ca48887154cb6bbeb69aab676ba6fc9a299ad94e8b5f48",
-      "issue": 1687
-    },
-    "finish:8d7f7e00-46ca-4d24-b4a5-dde945282318:finish:4:review-requested": {
-      "digest": "b45ea5295d58f2b4ffb9c45ccfbafc7b31862958c50907d1b0252bc37ebfa927",
-      "issue": 1687
-    },
-    "github:47619752354:1:tick:0:review-retry": {
-      "digest": "cc2990c8cc6012fcbe0052cbf3900705f0c5ca1382d1fd09b3a004d02edc6d41",
-      "issue": 1687
-    },
-    "github:47619752354:1:completions:message:5ab7560ef6f4089f6c313d89cc56ed8b5d9a7d2e2fafd572f471aa11f7f0e11f": {
-      "digest": "3dd41d9b31589ab35fb3e4884ed5a825675af894e33a07c4a62d3bdd65bf50fd",
-      "issue": 1687
-    },
-    "github:47619752354:1:completions:message:c23915f32cfe7a2181796870a64be48f4e2cc806d148ab337c02d5fadda92582": {
-      "digest": "44ec3026c7faa0936757d77540a7ae8d43041bc2c0f28aab1518d5dc6e930cbb",
-      "issue": 1687
-    },
-    "github:47620249513:1:tick:0:review-presentation": {
-      "digest": "e2a03136b17739f4df66b2cc5519b135585044fd20e9b052f714faa81a728261",
-      "issue": 1687
-    },
-    "github:47620249513:1:tick:0:review-complete": {
-      "digest": "5e96483ca8551b93b243ff983e019c9b198e4a402297d1f1a7283c368df51a1f",
-      "issue": 1687
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8002,65 +7796,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:8d7f7e00-46ca-4d24-b4a5-dde945282318": {
-      "digest": "134e91a7de9709fedfe1fcf85091868ab2d8fc0d5c3addea53c1f9671d048c9b",
-      "issue": 1687,
-      "message": {
-        "kind": "queued",
-        "issue": 1687,
-        "at": 1796539482553,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5aebebc0ab720cad8accd48fe181b33fcd96215a",
-        "delivered": true
-      }
-    },
-    "finish:8d7f7e00-46ca-4d24-b4a5-dde945282318:finish:1:admit": {
-      "digest": "95987faad949f427564b4c7e21403de8c65467d433a8cc1f74e78a150a4bd3e9",
-      "issue": 1687,
-      "message": {
-        "kind": "admitted",
-        "issue": 1687,
-        "at": 1796539488802,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "5aebebc0ab720cad8accd48fe181b33fcd96215a",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:8d7f7e00-46ca-4d24-b4a5-dde945282318:finish:3:s6-complete": {
-      "digest": "1838042dde3b3cc0ec6d21bc32ee5c77896b03febe540571190b9b5b6f92537d",
-      "issue": 1687,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1687,
-        "at": 1796539707775,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
-        "phase": "review",
-        "evidence": {
-          "id": "20261206T064515715-e7d8cfc2",
-          "name": "Тесты для задачи #1687 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-957-spec-material-retention/.git/process-next/runs/20261206T064515715-e7d8cfc2/report.json",
-          "materialSha": "35c24dbe65d5ed07f30be4058626ceeb0021a9c1",
-          "status": "passed",
-          "finishedAt": "2026-12-06T06:48:26.499Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Переиспользован PlanTapGestureController и существующий вызов Fit all. В «Плане» и «Подложке» свободное место передаёт жест вписывания в инструменте «Выбрать». В «Устройствах» рисование и перетаскивание LED-ленты сохраняют приоритет. Контролы, объекты, ручки редактирования и точка выбора контура/предложения комнаты не могут сформировать пару. Пассивная заливка комнаты в редакторах не запускает вписывание комнаты. В Просмотре и киоске путь прежний.\n\nВ Chromium проверены 6 комбинаций: мышь и тач во всех 3 редакторах. Результат сравнен с камерой Fit all, при этом редактор, ревизия конфигурации и ревизия раскладки сохраняются. Проверены перетаскивание и жест рисования. Модульные тесты room-fit: 21/21. Обновлены руководства RU/EN и справка по жестам.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
