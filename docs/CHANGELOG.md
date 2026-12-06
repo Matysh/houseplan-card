@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Move the 3D camera smoothly when fitting the whole plan (#1692).
 - Restore imported GLB models after returning to a tab or reconnecting to Home Assistant when loading was temporarily interrupted (#1691).
 - Align the nightly smooth zoom check with the one camera paint per frame introduced for 3D navigation (#1690).
 - Replace the built-in furniture appearance with a separate catalog of 3D models and 2D top views. Existing placements and dimensions are preserved (#1689).

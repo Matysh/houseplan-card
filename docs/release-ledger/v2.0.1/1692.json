@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1692,
+  "baseStable": "v2.0.1",
+  "category": "line-fix",
+  "rationale": "Free-camera fit was introduced in the 2.1 development line.",
+  "summary": {
+    "ru": "При вписывании всего плана в 3D камера плавно переходит в новый ракурс.",
+    "en": "The 3D camera moves smoothly when fitting the whole plan."
+  }
+}

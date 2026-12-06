@@ -69,7 +69,7 @@ export class Plan3dHost {
   private navigationOnly = true;
   private returnFrame = 0;
   private returnPending?: () => void;
-  private returning?: { from: FreeCameraState; to: FreeCameraState; start: number; done: () => void };
+  private returning?: { from: FreeCameraState; to: FreeCameraState; done: () => void };
   private orbitSamples: OrbitSample[] = [];
   private coasting = false;
   private readonly ray = new Raycaster();
@@ -93,9 +93,10 @@ export class Plan3dHost {
 
   get freeCamera(): boolean { return !!this.free; }
   get freeCameraPose(): FreeCameraState | undefined { return this.free?.state(); }
+  get freeCameraTarget(): FreeCameraState | undefined { return this.returning?.to ?? this.freeCameraPose; }
 
-  matchesFreeCameraPose(pose: FreeCameraState): boolean {
-    const current = this.freeCameraPose;
+  matchesFreeCameraTarget(pose: FreeCameraState): boolean {
+    const current = this.freeCameraTarget;
     const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
     return !!current && near(current.yaw, pose.yaw) && near(current.elevation, pose.elevation)
       && near(current.aspect, pose.aspect) && near(current.minimum, pose.minimum)
@@ -293,12 +294,12 @@ export class Plan3dHost {
     this.animateFreeTo(destination.state(),()=>{this.resetFree();done();});
   }
 
-  /** One interruptible pose animation for room focus and preset restoration. */
+  /** One interruptible pose animation for fit commands and camera restoration. */
   private animateFreeTo(to:FreeCameraState,done:()=>void,animate=true): void {
     const free=this.free;if(!free)return;
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
-    const motion=this.returning={from:free.state(),to,start:this.now(),done};
+    const motion=this.returning={from:free.state(),to,done};
     const paint=(progress:number)=>{
       const size=this.viewport.layoutSize();
       free.interpolate(motion.from,motion.to,progress,size.width/size.height);
@@ -309,10 +310,13 @@ export class Plan3dHost {
       this.returning=undefined;paint(1);done();return;
     }
     this.holdRoutes();
+    let start: number | undefined;
     const tick=(now:number)=>{
       this.returnFrame=0;
       if(this.disposed||this.returning!==motion||!this.free)return;
-      const progress=Math.min(1,Math.max(0,(now-motion.start)/650));
+      // Scene work can delay the first frame after a command.
+      start ??= now;
+      const progress=Math.min(1,Math.max(0,(now-start)/650));
       if(progress>=1) {
         this.returning=undefined;paint(1);motion.done();return;
       }
@@ -336,11 +340,17 @@ export class Plan3dHost {
   }
 
   fitFree(bounds:ViewRect,viewport?:ViewRect): boolean {
-    if(!this.free||!this.presentation)return false;
+    const { free, presentation } = this;
+    if (!free || !presentation) return false;
     this.cancelReturn();
-    this.free.fit(bounds,this.presentation.sectionHeight,false,undefined,viewport);
-    if(this.freeNavigation)this.freeNavigation.pose=this.free.state();
-    this.draw(true);return true;
+    const from = free.state();
+    const fitted = new Plan3dFreeCamera(free.camera, GRID_PITCH / presentation.world.cellCm,
+      presentation.content, from.aspect, from);
+    fitted.fit(bounds, presentation.sectionHeight, false, undefined, viewport);
+    const target = fitted.state();
+    if (this.matchesFreeCameraTarget(target)) this.draw(true);
+    else this.animateFreeTo(target, () => {});
+    return true;
   }
 
   constructor(readonly canvas: HTMLCanvasElement, readonly view: SVGSVGElement,

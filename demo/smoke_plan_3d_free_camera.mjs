@@ -40,6 +40,48 @@ async function read(page) {
   });
 }
 
+const freePose = page => page.evaluate(() => (window.__isoPaint ?? window.__card)._plan3dHost.freeCameraPose);
+
+async function traceFit(page, label, gesture, animated = true) {
+  const before = await freePose(page);
+  await page.evaluate(() => {
+    const host = (window.__isoPaint ?? window.__card)._plan3dHost;
+    const { viewport } = host;
+    const onPaint = viewport.onPaint;
+    window.__fitPaints = [];
+    window.__endFitTrace = () => { viewport.onPaint = onPaint; };
+    viewport.onPaint = frame => {
+      window.__fitPaints.push({ position: frame.camera.position.toArray(), motion: frame.motion, time: performance.now() });
+      onPaint(frame);
+    };
+  });
+  await gesture();
+  await page.waitForFunction(() => {
+    const host = (window.__isoPaint ?? window.__card)._plan3dHost;
+    return !host.returning && host.viewport.painted && !host.viewport.painted.motion;
+  });
+  const after = await freePose(page);
+  const frames = await page.evaluate(() => {
+    window.__endFitTrace();
+    return window.__fitPaints;
+  });
+  const movement = distance(before.position, after.position);
+  assert.ok(movement > 5, label + ': the fit must move the camera');
+  const intermediates = frames.filter(({ position }) =>
+    distance(position, before.position) > movement * .02
+      && distance(position, after.position) > movement * .02);
+  if (animated) assert.ok(intermediates.length > 0, label + ': no intermediate camera frame painted '
+    + JSON.stringify({ start: before.position, end: after.position, frames }));
+  else assert.equal(intermediates.length, 0, label + ': reduced motion must jump to the fitted pose');
+  return after;
+}
+
+function assertRestored(actual, expected) {
+  for (const field of ['position', 'focus', 'lens']) {
+    assert.ok(distance(actual[field], expected[field]) < 1e-6, 'repeated gesture restores ' + field);
+  }
+}
+
 const desktop = await startIsoPaintScene({ width: 1220, height: 900, dpr: 2, reducedMotion: 'no-preference' });
 try {
   const { page } = desktop;
@@ -83,17 +125,14 @@ try {
 
   // The repeated native gesture restores the physical camera and lens, not
   // the retained scalar and crop of the underlying fixed preset.
-  const beforeFit = await page.evaluate(() => window.__isoPaint._plan3dHost.freeCameraPose);
+  const beforeFit = await freePose(page);
   const [fitX, fitY] = coords(box, .12, .87);
-  await page.mouse.dblclick(fitX, fitY);
-  const fitted = await page.evaluate(() => window.__isoPaint._plan3dHost.freeCameraPose);
-  assert.ok(distance(fitted.position, beforeFit.position) > 5, 'first double click fits the free camera');
-  await page.mouse.dblclick(fitX, fitY);
-  await page.waitForFunction(() => !window.__isoPaint._plan3dHost.returning);
-  const restored = await page.evaluate(() => window.__isoPaint._plan3dHost.freeCameraPose);
-  for (const field of ['position', 'focus', 'lens']) {
-    assert.ok(distance(restored[field], beforeFit[field]) < 1e-6, `repeated double click restores ${field}`);
-  }
+  const doubleClick = () => page.mouse.dblclick(fitX, fitY);
+  const fitted = await traceFit(page, 'double-click fit', doubleClick);
+  assertRestored(await traceFit(page, 'double-click return', doubleClick), beforeFit);
+  const buttonFit = () => page.locator('.head [data-hp="zoom-fit"]').click();
+  assertRestored(await traceFit(page, 'Fit all button', buttonFit), fitted);
+  assert.equal(await page.evaluate(() => window.__isoPaint._doubleFitReturn), null);
   assert.equal((await read(page)).zoom, initial.zoom);
 
   await page.evaluate(() => {
@@ -164,6 +203,17 @@ try {
   assert.ok(distance(orbit.orientation, pinched.orientation) > .05, 'the next one-finger gesture orbits');
   assert.equal(orbit.zoom, before.zoom);
   await capture(page, 'touch-free');
+  const [fitX, fitY] = coords(box, .12, .87);
+  const doubleTap = async () => {
+    await page.touchscreen.tap(fitX, fitY);
+    await page.touchscreen.tap(fitX, fitY);
+  };
+  const beforeFit = await freePose(page);
+  await traceFit(page, 'reduced-motion double tap', doubleTap, false);
+  assertRestored(await traceFit(page, 'reduced-motion return', doubleTap, false), beforeFit);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await traceFit(page, 'double-tap fit', doubleTap);
+  assertRestored(await traceFit(page, 'double-tap return', doubleTap), beforeFit);
   console.log(JSON.stringify({ case: 'touch-pan-pinch-orbit' }));
 } finally {
   await finish(mobile.browser);

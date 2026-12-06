@@ -9190,14 +9190,14 @@ export class HouseplanCard extends LitElement {
     const host = this._navigation3d;
     const pose = host?.freeCameraPose;
     if (host && pose) {
-      if (bookmark?.kind === 'spatial' && bookmark.host === host && host.matchesFreeCameraPose(bookmark.fitted)) {
+      if (bookmark?.kind === 'spatial' && bookmark.host === host && host.matchesFreeCameraTarget(bookmark.fitted)) {
         this._clearRoomFocus();
         host.restoreFreeCameraPose(bookmark.previous);
         return;
       }
       this._fitAll('double-tap');
-      const fitted = host.freeCameraPose;
-      if (fitted && !host.matchesFreeCameraPose(pose))
+      const fitted = host.freeCameraTarget;
+      if (fitted && !host.matchesFreeCameraTarget(pose))
         this._doubleFitReturn = { kind: 'spatial', host, previous: pose, fitted };
       return;
     }
