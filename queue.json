@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 35274,
-  "nextTicket": 890,
+  "revision": 35275,
+  "nextTicket": 891,
   "nextFence": 890,
   "tasks": {
     "934": {
@@ -6885,14 +6885,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1689-furniture-catalog",
-      "materialSha": "1c179bcb47cdd3ddede47da4a1d67d859cadb064",
+      "materialSha": "9478f5842e81585d60ee5c06434cb67099c1513a",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 889,
-      "queued": false,
+      "ticket": 890,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796551082598,
-      "reviewEntry": 2,
+      "readyAt": 1796552228170,
+      "reviewEntry": 3,
       "patchId": "5b06e671497cc472d88de8ecbd4ae4ba30dde5f3",
       "changedFiles": [
         "README.md",
@@ -6970,8 +6970,7 @@
         "at": 1796551463194,
         "entry": 2,
         "eventId": "finish:15674894-e69c-4972-87e5-ce1a4a74b2ef:finish:1:return:return:1689"
-      },
-      "reason": "rebase-conflict"
+      }
     },
     "1690": {
       "issue": 1690,
@@ -7911,7 +7910,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1689
+  ],
   "active": null,
   "events": {
     "github:47623601310:1:label:spec-request": {
@@ -8240,6 +8241,29 @@
         "track": "show",
         "layer": "product",
         "materialSha": "bc784868839b5f90323318ae3b461aa8e3ae8997"
+      }
+    },
+    "finish:8b9211f0-76c8-49fe-b137-48b1672e118d": {
+      "digest": "4df5efe0e77c8e619162d1dc6edc33778620c5ac8a376282859c76cb01704a5e",
+      "issue": 1689,
+      "message": {
+        "kind": "queued",
+        "issue": 1689,
+        "at": 1796552228170,
+        "entry": 3,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "9478f5842e81585d60ee5c06434cb67099c1513a",
+        "evidence": {
+          "id": "20261206T091927798-1e1073db",
+          "requestId": "s6:1689:468bc59a27459cf6a21692b917f370f9",
+          "runId": 47632250469,
+          "materialSha": "96f9ec928202e236657eb5ecfd2b67531151c71e",
+          "status": "passed",
+          "finishedAt": "2026-12-06T09:27:08.442Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47632250469",
+          "execution": "github"
+        }
       }
     }
   },
