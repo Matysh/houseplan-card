@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 35610,
-  "nextTicket": 896,
+  "revision": 35611,
+  "nextTicket": 897,
   "nextFence": 896,
   "tasks": {
     "934": {
@@ -6926,11 +6926,11 @@
       "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 895,
-      "queued": false,
+      "ticket": 896,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796561277185,
-      "reviewEntry": 2,
+      "readyAt": 1796561992864,
+      "reviewEntry": 3,
       "patchId": "af17261c2f07f095053e093d241f53030cd195a2",
       "changedFiles": [
         "custom_components/houseplan/core/decor_assets.py",
@@ -6966,21 +6966,7 @@
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47651501724",
         "execution": "github"
       },
-      "reviewRound": null,
-      "reviewRequest": "review:1695:2:af17261c2f07f095053e093d241f53030cd195a2:a61f09e3b35783337961668d4dbc3959b65beb16",
-      "reviewMaterial": {
-        "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
-        "expectedBase": "a61f09e3b35783337961668d4dbc3959b65beb16",
-        "patchId": "af17261c2f07f095053e093d241f53030cd195a2"
-      },
-      "reviewRetry": {
-        "requestId": "review:1695:2:af17261c2f07f095053e093d241f53030cd195a2:a61f09e3b35783337961668d4dbc3959b65beb16",
-        "eventId": "github:47652062438:1:tick:0:review-retry",
-        "at": 1796561818015,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-retry-exhausted"
+      "reviewRound": null
     },
     "1696": {
       "issue": 1696,
@@ -7878,7 +7864,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1695
+  ],
   "active": null,
   "events": {
     "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:2:synchronized": {
@@ -8171,6 +8159,29 @@
         "toStatus": "S6-in-progress",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:d12fce35-b782-4012-9989-33bbb44ffa7f": {
+      "digest": "916cb7e751cead5c15ec378302380229cb79b8b1ffd0d882f20bf0a39d43efa3",
+      "issue": 1695,
+      "message": {
+        "kind": "queued",
+        "issue": 1695,
+        "at": 1796561992864,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
+        "evidence": {
+          "id": "20261206T125301334-8ce208b6",
+          "requestId": "s6:1695:799e821c48da90b6614bf37da095e68a",
+          "runId": 47651501724,
+          "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
+          "status": "passed",
+          "finishedAt": "2026-12-06T12:55:16.643Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47651501724",
+          "execution": "github"
+        }
       }
     }
   },
