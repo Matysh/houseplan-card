@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35605,
+  "revision": 35606,
   "nextTicket": 896,
   "nextFence": 896,
   "tasks": {
@@ -6928,7 +6928,7 @@
       "ownerDecision": null,
       "ticket": 895,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1796561277185,
       "reviewEntry": 2,
       "patchId": "af17261c2f07f095053e093d241f53030cd195a2",
@@ -6946,14 +6946,14 @@
         "tests_backend/test_ha_upload.py"
       ],
       "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1796561155567,
-        "entry": 1,
-        "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Backend: tests_backend/test_content_commands.py: failed; Backend: tests_backend/test_core_distribution.py: failed; Backend: tests_backend/test_furniture_catalog.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed; Backend: tests_backend/test_ha_upload.py: failed; Backend: tests_backend/test_input_policy.py: failed; Backend: tests_backend/test_model_assets.py: failed",
-        "eventId": "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:3:return:return:1695"
+        "key": "2:review-retry-exhausted",
+        "reason": "review-retry-exhausted",
+        "status": "pending",
+        "fromStatus": "S7-code-review",
+        "at": 1796561945002,
+        "entry": 2,
+        "requestId": "review:1695:2:af17261c2f07f095053e093d241f53030cd195a2:a61f09e3b35783337961668d4dbc3959b65beb16",
+        "eventId": "github:47652247018:1:tick:0:return:return:1695"
       },
       "s6": {
         "id": "20261206T125301334-8ce208b6",
@@ -6978,7 +6978,8 @@
         "at": 1796561818015,
         "runId": null,
         "runAttempt": null
-      }
+      },
+      "reason": "review-retry-exhausted"
     },
     "1696": {
       "issue": 1696,
@@ -7886,23 +7887,12 @@
       "presentation": {
         "round": null,
         "occurredAt": "2026-12-06T12:56:36.324Z"
-      }
+      },
+      "exhausted": true
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1695,
-    "worker": "finish",
-    "token": "895:finish:e6e650a2-ca8e-45be-a0b0-bee451d543cb:finish:1:admit",
-    "fence": 895,
-    "materialSha": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
-    "expectedBase": "a61f09e3b35783337961668d4dbc3959b65beb16",
-    "phase": "review",
-    "admittedAt": 1796561283428,
-    "expiresAt": 1796565386975,
-    "patchId": "af17261c2f07f095053e093d241f53030cd195a2",
-    "reviewRequest": "review:1695:2:af17261c2f07f095053e093d241f53030cd195a2:a61f09e3b35783337961668d4dbc3959b65beb16"
-  },
+  "active": null,
   "events": {
     "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:2:synchronized": {
       "digest": "ba0e38b0b1564b61fb28456c04d30a169a662c608f2d3fc641b62a8906a98ea9",
@@ -8014,6 +8004,10 @@
     },
     "github:47652062438:1:completions:message:f7f969a7f35518914afe73427b28d5228b775676284357e5ff59f5492e1cc826": {
       "digest": "837ad13c4850aaac268c122b126dcede80b051fc82739608fe11573e3f95c699",
+      "issue": 1695
+    },
+    "github:47652247018:1:tick:0:return": {
+      "digest": "061b291ce61575979d37aaf82fde4c63e57f9505cf65a4400ccef5fb26484430",
       "issue": 1695
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8153,6 +8147,26 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "github:47652247018:1:tick:0:return:return:1695": {
+      "digest": "061b291ce61575979d37aaf82fde4c63e57f9505cf65a4400ccef5fb26484430",
+      "issue": 1695,
+      "message": {
+        "kind": "return",
+        "issue": 1695,
+        "at": 1796561945002,
+        "entry": 2,
+        "notice": {
+          "key": "2:review-retry-exhausted",
+          "reason": "review-retry-exhausted",
+          "status": "pending",
+          "fromStatus": "S7-code-review",
+          "at": 1796561945002,
+          "entry": 2,
+          "requestId": "review:1695:2:af17261c2f07f095053e093d241f53030cd195a2:a61f09e3b35783337961668d4dbc3959b65beb16",
+          "eventId": "github:47652247018:1:tick:0:return:return:1695"
+        }
       }
     }
   },
