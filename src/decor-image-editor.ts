@@ -472,9 +472,11 @@ export class DecorImageEditor<Snapshot> {
     const dialog = this.host._decorShapeDialog!;
     const kit = dialog.kind === 'furniture';
     const furniture = this.host._decorList.find(item => item.id === dialog.id);
-    const vertical = furniture?.kind === 'furniture' && this.host._haSceneHeightsApi === 1
-      ? furnitureVerticalSize({ symbol: dialog.symbol ?? furniture.symbol, workstation: furniture.workstation },
-        this.host._furnitureCatalog?.item(dialog.symbol ?? furniture.symbol))
+    const displayedFurniture = furniture?.kind === 'furniture'
+      ? { symbol: dialog.symbol ?? furniture.symbol, workstation: furniture.workstation }
+      : null;
+    const vertical = displayedFurniture && this.host._haSceneHeightsApi === 1
+      ? furnitureVerticalSize(displayedFurniture, this.host._furnitureCatalog?.variant(displayedFurniture))
       : null;
     const invalidVertical = !!vertical && furnitureHeightDraftInvalid(dialog.furnitureHeightInput, this.host._imperial);
     const { st } = settingsCopy(this.host);

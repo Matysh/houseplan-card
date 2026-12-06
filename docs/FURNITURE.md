@@ -152,10 +152,11 @@ Consequently:
 
 The workstation below is the narrow compound-art exception: a mounted desk
 also draws the computer's desktop equipment, while the independent computer
-record draws only its tower. Flat View/editor and architectural PDF use the
-same original top-view artwork and crop coordinates; they do not flatten a
-volume mesh. Static `houseplan-space-card` still supports decor images, not
-furniture: #1451 does not add furniture rendering to that surface.
+record draws only its tower. With the catalog installed, flat View, the decor
+editor and the static `houseplan-space-card` show its top-view previews.
+The editor uses the original vector outlines for selection and erasing.
+Without the catalog, flat View and the editor use the built-in top views.
+Architectural PDF uses the built-in top views and crop coordinates.
 
 The top edge of every drawing is BACK (`y = 0`). Placement and dragging put
 BACK on a **physical surface** of a wall, including the local atomic

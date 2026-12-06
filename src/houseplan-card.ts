@@ -12029,6 +12029,17 @@ export class HouseplanCard extends LitElement {
             data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${d}" transform=${transform}
             vector-effect="non-scaling-stroke"
             @pointerdown=${down}></path>` : nothing}`;
+        const outline = () => {
+          // Use the same crop of the original computer drawing as the volume model.
+          if (tower && original) return svg`<g transform=${tr}><svg width=${TOWER_BOX.width} height=${TOWER_BOX.height}
+            viewBox=${`${TOWER_BOX.x} 0 ${TOWER_BOX.width} ${TOWER_BOX.height}`} overflow="hidden">${draw(art.d,nothing)}</svg></g>`;
+          const surface = desktopSurface(sh.symbol);
+          const pc = surface && sh.workstation === 'mounted' && furnitureGraphic('computer',this);
+          if (pc && surface) return svg`<g transform=${tr}>${draw(art.d,nothing)}<svg x=${surface.x} y=${surface.y}
+            width=${80*surface.scale} height=${60*surface.scale} viewBox="0 0 80 60"
+            overflow="hidden">${draw(pc.d,nothing)}</svg></g>`;
+          return draw(art.d,tr);
+        };
         if (preview) {
           const tint = sh.color ? style.color : undefined;
           const tintId = 'hp-furniture-tint-' + sh.id;
@@ -12044,22 +12055,14 @@ export class HouseplanCard extends LitElement {
               <feComposite in="SourceGraphic" in2="coverage" operator="out" result="background"></feComposite>
               <feComposite in="foreground" in2="background" operator="arithmetic" k2="1" k3="1"></feComposite>` : nothing}
             </filter></defs>` : nothing}
-            <image class="${cls}" data-hp="decor" data-id=${sh.id}
+            <image data-hp="decor" data-id=${sh.id} pointer-events="none"
             data-kind="furniture" data-symbol=${sh.symbol} data-furniture-preview="catalog"
             href=${preview} width=${width} height=${height} preserveAspectRatio="none"
             transform=${tr} opacity=${style.opacity} filter=${factors ? 'url(#' + tintId + ')' : nothing}
-            @error=${() => this._furnitureCatalog.failedPreview(preview)} @pointerdown=${down} @dblclick=${dbl}></image>
-            ${preparedSelect || erasing ? svg`<g opacity="0" pointer-events="none">${draw(art.d, tr)}</g>` : nothing}`;
+            @error=${() => this._furnitureCatalog.failedPreview(preview)}></image>
+            ${preparedSelect || erasing ? svg`<g opacity="0" pointer-events="none">${outline()}</g>` : nothing}`;
         }
-        // Use the same crop of the original computer drawing as the volume model.
-        if (tower && original) return svg`<g transform=${tr}><svg width=${TOWER_BOX.width} height=${TOWER_BOX.height}
-          viewBox=${`${TOWER_BOX.x} 0 ${TOWER_BOX.width} ${TOWER_BOX.height}`} overflow="hidden">${draw(art.d,nothing)}</svg></g>`;
-        const surface = desktopSurface(sh.symbol);
-        const pc = surface && sh.workstation === 'mounted' && furnitureGraphic('computer',this);
-        if (pc && surface) return svg`<g transform=${tr}>${draw(art.d,nothing)}<svg x=${surface.x} y=${surface.y}
-          width=${80*surface.scale} height=${60*surface.scale} viewBox="0 0 80 60"
-          overflow="hidden">${draw(pc.d,nothing)}</svg></g>`;
-        return draw(art.d,tr);
+        return outline();
       }
       if (sh.kind === 'text') {
         // The label is painted from the LIVE value on every render — the same

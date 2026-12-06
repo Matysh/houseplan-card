@@ -202,7 +202,7 @@ export class FurnitureCatalogClient {
     return [...this.items.entries()].filter(([, item]) => !item.hidden);
   }
 
-  variant(shape: DecorFurniture): CatalogItem | undefined {
+  variant(shape: Pick<DecorFurniture, 'symbol' | 'workstation'>): CatalogItem | undefined {
     if (shape.symbol === 'computer' && shape.workstation === 'tower')
       return this.item('computer_tower') ?? this.item(shape.symbol);
     if ((shape.symbol === 'desk' || shape.symbol === 'desk_corner') && shape.workstation === 'mounted')

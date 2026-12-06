@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { expect } from 'playwright/test';
 import { launchColdView, reportPageErrors } from './serve.mjs';
 import { modelGlbFixture } from './helpers/model-glb-fixture.mjs';
 
@@ -14,7 +15,9 @@ const makeFixture = () => {
   const item = { name: { en: 'Stock chair', ru: 'Stock chair' }, category: 'chair', group: 'furniture',
     width: 50, depth: 50, height: 100, elevation: 0, model: row.asset_id, preview,
     fallback: [{ x: 0, y: 0, w: 1, h: 1, radius: .04, bottom: 0, top: 100 }] };
-  return { manifest: { format: 1, version: reference.version, items: { chair: item, future_chair: item },
+  return { manifest: { format: 1, version: reference.version, items: {
+    chair: item, future_chair: item, sofa_corner_right: { ...item, hidden: true },
+  },
     objects: { [row.asset_id]: { bytes: row.bytes, kind: 'glb', model: row.model } } },
   files: { [row.asset_id]: [...bytes] } };
 };
@@ -51,7 +54,7 @@ try {
     if (local) assert.equal(createHash('sha256').update(body).digest('hex'), sha);
     await route.fulfill({ status: 200, contentType: ext === 'glb' ? 'model/gltf-binary' : local && ext === 'webp' ? 'image/webp' : 'image/png', body });
   });
-  const mount = view => page.evaluate(({ view, manifest, ref, decor }) => {
+  const mount = (view, placements = decor) => page.evaluate(({ view, manifest, ref, decor }) => {
     const previous = window.__card, base = window.__catalogHass ?? previous.hass;
     window.__catalogHass = base;
     window.__catalogCalls = [];
@@ -82,7 +85,7 @@ try {
     } };
     document.getElementById('host').replaceChildren(card);
     window.__card = card;
-  }, { view, manifest: fixture.manifest, ref: local ? { format: 1, version: local.version, sha256: local.sha256 } : reference, decor });
+  }, { view, manifest: fixture.manifest, ref: local ? { format: 1, version: local.version, sha256: local.sha256 } : reference, decor: placements });
 
   await mount('flat');
   await page.waitForFunction(count => {
@@ -95,6 +98,40 @@ try {
     await mkdir(out, { recursive: true });
     await page.screenshot({ path: join(out, '2d.png') });
   }
+
+  await mount('flat', [
+    { kind: 'furniture', id: 'chair-in-corner', symbol: 'chair', x: .32, y: .60, w: .08, h: .09 },
+    { kind: 'furniture', id: 'sectional', symbol: 'sofa_corner_right', x: .20, y: .20, w: .48, h: .57 },
+  ]);
+  const previewFor = id => page.locator(`image[data-furniture-preview="catalog"][data-id="${id}"]`);
+  const toolbar = page.locator('[data-hp="toolbar"][data-kind="decor"]');
+  await expect(previewFor('sectional')).toBeVisible();
+  await page.locator('[data-hp="mode-tab"][data-mode="decor"]').click();
+  await expect(toolbar.locator('[data-tool="select"]')).toHaveClass(/\bon\b/);
+  const strokePoint = (kind, id) => page.locator(`.stage.mode-decor .${kind}[data-id="${id}"]`)
+    .evaluate(path => {
+      const { x, y } = path.getPointAtLength(4).matrixTransform(path.getScreenCTM());
+      return { x, y };
+    });
+  const chairStroke = await strokePoint('dfurniturehit', 'chair-in-corner');
+  await page.mouse.click(chairStroke.x, chairStroke.y);
+  await expect.poll(() => page.evaluate(() => window.__card._decorSel)).toBe('chair-in-corner');
+
+  await toolbar.locator('[data-tool="erase"]').click();
+  const blankCorner = await previewFor('sectional').evaluate(image => {
+    const point = new DOMPoint(image.width.baseVal.value * .14, image.height.baseVal.value * .88);
+    return point.matrixTransform(image.getScreenCTM()).toJSON();
+  });
+  const confirm = page.locator('hp-dialog[data-kind="confirm"]');
+  await page.mouse.click(blankCorner.x, blankCorner.y);
+  await expect(confirm).toHaveCount(0);
+  await expect(previewFor('sectional')).toBeVisible();
+  const sofaStroke = await strokePoint('derasehit', 'sectional');
+  await page.mouse.click(sofaStroke.x, sofaStroke.y);
+  await confirm.locator('[data-hp="dialog-confirm"]').click();
+  await expect(previewFor('sectional')).toHaveCount(0);
+  await expect(previewFor('chair-in-corner')).toBeVisible();
+
   await mount('iso');
   await page.waitForFunction(() => {
     const card = window.__card, host = card._plan3dHost;
