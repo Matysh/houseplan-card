@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 35531,
-  "nextTicket": 895,
+  "revision": 35532,
+  "nextTicket": 896,
   "nextFence": 895,
   "tasks": {
     "934": {
@@ -6958,11 +6958,11 @@
       "materialSha": "de9e206af4f6924e427d8393fb0a20752c7114eb",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 893,
-      "queued": false,
+      "ticket": 895,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796561023426,
-      "reviewEntry": 1,
+      "readyAt": 1796561277185,
+      "reviewEntry": 2,
       "patchId": "c3c167370210635be03537f793144d726082e6f7",
       "changedFiles": [
         "custom_components/houseplan/core/decor_assets.py",
@@ -6977,7 +6977,6 @@
         "src/model-upload-errors.ts",
         "tests_backend/test_ha_upload.py"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -7874,7 +7873,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1695
+  ],
   "active": null,
   "events": {
     "finish:db8b1cfe-fc78-4fff-8f7a-d9e4000830ae:finish:2:synchronized": {
@@ -8004,6 +8005,19 @@
         "layer": "product",
         "materialSha": "a61f09e3b35783337961668d4dbc3959b65beb16",
         "phase": "sync"
+      }
+    },
+    "finish:e6e650a2-ca8e-45be-a0b0-bee451d543cb": {
+      "digest": "3d3a295536ccef42525848774ff5ef00e0260cdbfaacc7c816cb427a6af09d5d",
+      "issue": 1695,
+      "message": {
+        "kind": "queued",
+        "issue": 1695,
+        "at": 1796561277185,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "de9e206af4f6924e427d8393fb0a20752c7114eb"
       }
     }
   },
