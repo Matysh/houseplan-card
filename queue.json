@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35263,
+  "revision": 35264,
   "nextTicket": 890,
   "nextFence": 890,
   "tasks": {
@@ -7004,7 +7004,7 @@
       "notice": {
         "key": "2:rebase-conflict",
         "reason": "rebase-conflict",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S6-in-progress",
         "at": 1796551463194,
         "entry": 2,
@@ -8070,6 +8070,10 @@
     },
     "finish:15674894-e69c-4972-87e5-ce1a4a74b2ef:finish:1:return": {
       "digest": "0d5740a39f1dfcde7d778460408876703054950b69b48973cca8dd4b08430d8f",
+      "issue": 1689
+    },
+    "github:47636416346:1:completions:notice:66f3e167fd02982b0aa89654f6309d5bfd0540eafe5207ae55027d564f6ca78d": {
+      "digest": "fd2fae76aa9bc34951cd7ccbab04e972912b192e1388920bc1838729cc9f3cb5",
       "issue": 1689
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
