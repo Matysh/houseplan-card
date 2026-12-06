@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35243,
+  "revision": 35244,
   "nextTicket": 890,
   "nextFence": 890,
   "tasks": {
@@ -7002,15 +7002,15 @@
         "at": 1796549855817
       },
       "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1796549855817,
-        "entry": 1,
-        "requestId": "review:1689:1:5b06e671497cc472d88de8ecbd4ae4ba30dde5f3:27578d5ff1ddeda5704972b1afb796258ac471e2",
-        "transitionConfirmed": true
-      }
+        "key": "2:rebase-conflict",
+        "reason": "rebase-conflict",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796551463194,
+        "entry": 2,
+        "eventId": "finish:15674894-e69c-4972-87e5-ce1a4a74b2ef:finish:1:return:return:1689"
+      },
+      "reason": "rebase-conflict"
     },
     "1690": {
       "issue": 1690,
@@ -7949,17 +7949,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1689,
-    "worker": "github-coordinator",
-    "token": "889:github:47636363127:1:tick:1:admit",
-    "fence": 889,
-    "materialSha": "1c179bcb47cdd3ddede47da4a1d67d859cadb064",
-    "expectedBase": null,
-    "phase": "sync",
-    "admittedAt": 1796551434837,
-    "expiresAt": 1796551734837
-  },
+  "active": null,
   "events": {
     "github:47623601310:1:label:spec-request": {
       "digest": "f6dff44ee8d55931e2a0d2b3a73a85be21e1be0d62067500f54eae3c6d84711b",
@@ -8075,6 +8065,10 @@
     },
     "github:47636363127:1:completions:message:dbf345c90c81050b1f050dede0b704b586b9666121349721dd523b484a3ead0f": {
       "digest": "030654816bd00c51114bc8864a7a40527677b3b5b2873442de9c07abe14d4458",
+      "issue": 1689
+    },
+    "finish:15674894-e69c-4972-87e5-ce1a4a74b2ef:finish:1:return": {
+      "digest": "0d5740a39f1dfcde7d778460408876703054950b69b48973cca8dd4b08430d8f",
       "issue": 1689
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8247,6 +8241,25 @@
           "execution": "github"
         },
         "delivered": true
+      }
+    },
+    "finish:15674894-e69c-4972-87e5-ce1a4a74b2ef:finish:1:return:return:1689": {
+      "digest": "0d5740a39f1dfcde7d778460408876703054950b69b48973cca8dd4b08430d8f",
+      "issue": 1689,
+      "message": {
+        "kind": "return",
+        "issue": 1689,
+        "at": 1796551463194,
+        "entry": 2,
+        "notice": {
+          "key": "2:rebase-conflict",
+          "reason": "rebase-conflict",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796551463194,
+          "entry": 2,
+          "eventId": "finish:15674894-e69c-4972-87e5-ce1a4a74b2ef:finish:1:return:return:1689"
+        }
       }
     }
   },
