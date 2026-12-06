@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2045,
+  "revision": 2046,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -519651,13 +519651,15 @@
           "from": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
           "to": "197d7a45db59b4851e62fa9a88a822bebdba6140",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "5a871943698cc1597d59e5ce715f5084c959fd11"
         },
         {
           "from": "197d7a45db59b4851e62fa9a88a822bebdba6140",
           "to": "5a871943698cc1597d59e5ce715f5084c959fd11",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "60b458e440bfa21425cba4ec23291d1b3dde6606"
         }
       ],
       "diagnostics": [],
@@ -520407,7 +520409,8 @@
           "sha": "4639588daaaf730a15216f2a2e7ac0728382485d"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "60b458e440bfa21425cba4ec23291d1b3dde6606",
           "issue": 1702,
           "branch": "issue/1702-release-return-5a871943698c",
           "worktree": "/home/sergey/hp-210b6-preview/artifacts/process-next/return-worktrees/5a871943698c",
@@ -527481,7 +527484,8 @@
     "publish-v2-1-0-beta-6-5a871943:completion:ade1c0e3-9088-4c5b-be5c-c450382e5fe9": "80d0fcd0f967d180ae7a1976932cf8d6e3efc48afed99080e7593fc10cd21a14",
     "publish-v2-1-0-beta-6-5a871943:completion:5c1c4f34-2a8c-4689-abe0-8aba952a1b08": "b6f26873b5edf7102e2cec1967aadbb37dc29cd66aac83ec0e6b08eff2ec8781",
     "publish-v2-1-0-beta-6-5a871943:completion:b070cf8e-00b3-4de9-be66-37387cb29b1d": "6a7e273501be6cc41d61ba43de1697e3674ae6831461c74fe7c7af287f690832",
-    "publish-v2-1-0-beta-6-5a871943:completion:5048305c-7be4-4ee4-b9be-1536537dfad0": "af55eba360c211785afb80f437d7878e8bf604a29fc1eb42bbd4f98a9a4f0580"
+    "publish-v2-1-0-beta-6-5a871943:completion:5048305c-7be4-4ee4-b9be-1536537dfad0": "af55eba360c211785afb80f437d7878e8bf604a29fc1eb42bbd4f98a9a4f0580",
+    "publish-v2-1-0-beta-6-5a871943:completion:814b65d8-f8ee-4e15-a0b3-a5d0bc0090e2": "7a52eb2441e5f3d45f9865e1694edeeb4f3f91e075933d5b5650cad6872d694a"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
