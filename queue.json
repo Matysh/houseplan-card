@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 35122,
-  "nextTicket": 887,
+  "revision": 35123,
+  "nextTicket": 888,
   "nextFence": 887,
   "tasks": {
     "934": {
@@ -6919,6 +6919,20 @@
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
       }
     },
+    "1689": {
+      "issue": 1689,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1689-furniture-catalog",
+      "materialSha": "96f9ec928202e236657eb5ecfd2b67531151c71e",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 887,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796549274050,
+      "reviewEntry": 1
+    },
     "1690": {
       "issue": 1690,
       "branch": "claude/1690-smooth-zoom-guard",
@@ -7818,7 +7832,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1689
+  ],
   "active": null,
   "events": {
     "github:47623601310:1:label:spec-request": {
@@ -7954,6 +7970,19 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "27578d5ff1ddeda5704972b1afb796258ac471e2"
+      }
+    },
+    "finish:f6d95a3b-e723-4c85-af66-c33ccdc6f8c3": {
+      "digest": "e11b5a10f7cc515db59bfcdaf244eb5895591d6a9c4c3a597bca4246bfcfdcc4",
+      "issue": 1689,
+      "message": {
+        "kind": "queued",
+        "issue": 1689,
+        "at": 1796549274050,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "96f9ec928202e236657eb5ecfd2b67531151c71e"
       }
     }
   },
