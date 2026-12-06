@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1985,
+  "revision": 1986,
   "active": "beta21b5",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -493896,7 +493896,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.0-beta.5",
         "candidate": "4639588daaaf730a15216f2a2e7ac0728382485d",
         "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
         "issues": [
@@ -506142,6 +506142,320 @@
         "selectionDigest": "a286843989d7e2cd61247d25947a08ccacda1d3fa2e1297d6ac8fe278821b181",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.0-beta.5",
+          "candidate": "4639588daaaf730a15216f2a2e7ac0728382485d",
+          "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
+          "issues": [
+            {
+              "number": 1618,
+              "commits": [
+                "5e4109eab7f18e21a37e8511827b1f1de36f4bbc"
+              ]
+            },
+            {
+              "number": 1650,
+              "commits": [
+                "08b71dea028d2bc9b7869330ec7a6c253b741527",
+                "0a1bc065fa0f2893a2ca6f666b1884779fd6e049",
+                "0c79dff44cb0529e588e5d99172060418809bb42",
+                "1d937f1030439bffdd651997c5ba4103a2063dcc",
+                "1eed7dca8df5cb2577b10d7c089d2b0922979909",
+                "43f20f55c12b1a2f6ce5167252a8b98546b2077e",
+                "499d4699431535153cfd20463bf7c41ef5b4fba0",
+                "4b5d1cb49c9492f2889b8eee2d29eff77be1f07e",
+                "6a77cc5dcff34a8ff89d4a259efdc038a482733b",
+                "915f026fb7c819fee9124f1f51443c2dfbd28c70",
+                "b62da5aeca5769732924f952a2ac4ef92f0536d5"
+              ]
+            },
+            {
+              "number": 1653,
+              "commits": [
+                "5ccd9db6a30a9a5111dbfefb52ab85bfa614ef09"
+              ]
+            },
+            {
+              "number": 1654,
+              "commits": [
+                "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
+              ]
+            },
+            {
+              "number": 1655,
+              "commits": [
+                "281fab657500935911f2b2f32f83d7f686740dae",
+                "567a48f885d36ef02cd7593777344b29b7a057bd",
+                "b5b9ed0eeca9be275dac6101eabe457823d840cc"
+              ]
+            },
+            {
+              "number": 1658,
+              "commits": [
+                "03900d93af9c0437065b88f90351a112d625b8d4"
+              ]
+            },
+            {
+              "number": 1659,
+              "commits": [
+                "42bcb638dbbbf2e7e79e386de06bd5d2ccdbaee5",
+                "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
+                "55a56670b0d23a53665c9f12edbdebb1e0dacbcf",
+                "b1915d814e964b99142ae03f1d8f3e79e4f2e170",
+                "d3d22bc3dc9bdaf5d4ef9790b7f9bafa2e87e4cc"
+              ]
+            },
+            {
+              "number": 1660,
+              "commits": [
+                "7289e83c8e63b75ac6a56d250c829484115c70bd"
+              ]
+            },
+            {
+              "number": 1661,
+              "commits": [
+                "015823ac713eaaf2e104447d54a5ac71ec4c2240",
+                "6ff41a013711bd071d14b7f10de3becab26cfb9e",
+                "b681d68a2571565332b33e4fa802ba968d9409a2",
+                "bb258fed909996d6a184353bd109c149a3ccacaa",
+                "ee1e6bfc0f5c6b969884165d40022c921e3ebb58"
+              ]
+            },
+            {
+              "number": 1662,
+              "commits": [
+                "1f4243dc471fb989ae9c2025bff2f95f9d8c19ff"
+              ]
+            },
+            {
+              "number": 1663,
+              "commits": [
+                "17e95e734425d33de56103acb320b3d638acdfcd",
+                "1c91d065a17d32ec34cea1a16519ecdb1387230b",
+                "337631c4fa955c3de4e781c8046154e23990e106",
+                "58c5db8ee80e60404e075125541816a77f2eeb69",
+                "5a4f6c40470763f573c10baa721f036efefe7d02",
+                "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba",
+                "db96ee466d7a3e26025bc49615c7e686291a4595",
+                "f5de741f24db8a39449f34a0214fb24b88d36647"
+              ]
+            },
+            {
+              "number": 1665,
+              "commits": [
+                "00d6d29776762399be281c6fb8773167970c49b1",
+                "69dc316bdb0e4ae10f12fc658cb10b2c6e7ffce1"
+              ]
+            },
+            {
+              "number": 1666,
+              "commits": [
+                "5f3e28b5c26c7efc5509bd35d4e1da602981d7ce",
+                "e98e46e8d99d1bf0d0355e963ff6e3ccd7ab7298"
+              ]
+            },
+            {
+              "number": 1668,
+              "commits": [
+                "2906a7575061b54e8186062c4e0bb50c5592e833",
+                "5bea394a0ddd3700522564788be69a650d796fb8",
+                "607fcaf79f3610c75afef4870a48cf68d498e18d",
+                "87096919eaa6a85d7548c9a75a3ca49f98734af4"
+              ]
+            },
+            {
+              "number": 1669,
+              "commits": [
+                "d48e94892ad8b9aa18b0b29b3934429ff07018ef"
+              ]
+            },
+            {
+              "number": 1670,
+              "commits": [
+                "ac17367b264b1a76d50c467f835462a9eb566cca"
+              ]
+            },
+            {
+              "number": 1672,
+              "commits": [
+                "66256a2eef7ea24fd97def9a7e2b3ce42fdab617",
+                "b4387bc9bded7a93e77cad495cb22816c9237d7d"
+              ]
+            },
+            {
+              "number": 1673,
+              "commits": [
+                "7c95ee5f00ffe019a4d2937ba1df8b335acf0199"
+              ]
+            },
+            {
+              "number": 1676,
+              "commits": [
+                "42623ebbb5cc21abb6a5cd1db14dcac5e5accf54"
+              ]
+            },
+            {
+              "number": 1677,
+              "commits": [
+                "74684811b90804407869338b63a2bcfd91cdbadc",
+                "cf5f087425f17da7d6a433822756aad866e06674"
+              ]
+            },
+            {
+              "number": 1678,
+              "commits": [
+                "0864fdc76d5b28897b8ea371da67499c6c809dfe",
+                "177f9884e3628c27d813bb0c2d08566130118bf9",
+                "369da1b7d263a55d20779850dec67f239bbc912c",
+                "8d18daedd2ab794ede5d6b9e456466ab13242101",
+                "b0d7fdc5b2d0f19f2ebf851b65de3df38ef78418",
+                "cbfe0d6af756e6dda93c5fdf2560298a52f9e997",
+                "f63363291fbd5b5dd8fd4dc3bf9c9ca3a3db19ea"
+              ]
+            },
+            {
+              "number": 1679,
+              "commits": [
+                "1eb06d70694722857cf35f1fe6d40480e76f87b1",
+                "22ca85438da88c5efc616d4067c4c42ff762a8a4"
+              ]
+            },
+            {
+              "number": 1680,
+              "commits": [
+                "450e9ab30efe5bb054b5743c97b1afa505766ea1",
+                "b23aac464863cd4f50f19a631e996fcc82270537",
+                "ea8cfcf8efed9126cb6f6118a6da8659b46dd185"
+              ]
+            },
+            {
+              "number": 1681,
+              "commits": [
+                "925ec732c2c9d73289775fecc4c2959b57049d69"
+              ]
+            },
+            {
+              "number": 1683,
+              "commits": [
+                "2ac94d8714968c1bebceb392e0ba32d371979661"
+              ]
+            },
+            {
+              "number": 1686,
+              "commits": [
+                "012d2614b07e6da15d7c0b4d021ac4966496c283",
+                "1fa576dc59bcffecea2a073077ee1276ad08f2ef",
+                "2521218b1c842394765e1b6ac50356e25a89a152",
+                "547d8558b98d7fc073a2c7cad871c06e74482f3c",
+                "670f3ea131de4ce57eb2bb141d6a7e4593bd1f0c",
+                "8b9fbdaf29320483af767f8e3d7dbf507ab9448d",
+                "a0b15fd54f94b9317856135b96f14611990863df"
+              ]
+            },
+            {
+              "number": 1687,
+              "commits": [
+                "35c24dbe65d5ed07f30be4058626ceeb0021a9c1"
+              ]
+            },
+            {
+              "number": 1688,
+              "commits": [
+                "f134863de54080e56968f54b57811bc1e8c20cd3"
+              ]
+            },
+            {
+              "number": 1689,
+              "commits": [
+                "0086a9c99dbbe018886832985bca4c6398768f5f",
+                "4fa2473c5db6982f1b6c4aca87331465a7ac8ab7",
+                "864750b542c5f84dcccb40e4c3536b49f8f05674",
+                "9478f5842e81585d60ee5c06434cb67099c1513a",
+                "9d1859ae92a70c2f796b98b30eeed279e50e76c0"
+              ]
+            },
+            {
+              "number": 1690,
+              "commits": [
+                "27578d5ff1ddeda5704972b1afb796258ac471e2",
+                "465e839fd41873b18f1f2ee302c82c008a2d74f0"
+              ]
+            },
+            {
+              "number": 1691,
+              "commits": [
+                "bc784868839b5f90323318ae3b461aa8e3ae8997"
+              ]
+            },
+            {
+              "number": 1692,
+              "commits": [
+                "0fd3df86bd498e0d6bbd3d344070c09433640766",
+                "a1819fa551a6c2e3975b1e1b128f48535ff51e82",
+                "a903a718b2f9ecd956e6f35a09202beacd599e63",
+                "d6c82683e81adead547d9951b03e89e5d8ef590e"
+              ]
+            },
+            {
+              "number": 1693,
+              "commits": [
+                "ff33c4a3599b95993e854caeaa5f08733b0b54ba"
+              ]
+            },
+            {
+              "number": 1694,
+              "commits": [
+                "4639588daaaf730a15216f2a2e7ac0728382485d"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1618,
+          1650,
+          1653,
+          1654,
+          1655,
+          1658,
+          1659,
+          1660,
+          1661,
+          1662,
+          1663,
+          1665,
+          1666,
+          1668,
+          1669,
+          1670,
+          1672,
+          1673,
+          1676,
+          1677,
+          1678,
+          1679,
+          1680,
+          1681,
+          1683,
+          1686,
+          1687,
+          1688,
+          1689,
+          1690,
+          1691,
+          1692,
+          1693,
+          1694
+        ],
+        "version": "2.1.0-beta.5",
+        "body": "<!-- release: v2.1.0-beta.5 -->\n\n## House Plan 2.1.0-beta.5\n\n### Что изменилось\n\n- Штатная мебель получила новые 3D-модели и изображения сверху в 2D. Каталог устанавливается отдельно, а размеры и расположение мебели не меняются. [#1689](https://github.com/Matysh/houseplan-card/issues/1689)\n- 3D-план требует меньше работы при движении камеры, изменениях состояния устройств и освещения. [#1686](https://github.com/Matysh/houseplan-card/issues/1686)\n- Двойной клик или тап по свободному месту редактора вписывает весь план. Повторный двойной клик возвращает прежний 3D-ракурс; камера перемещается плавно. [#1687](https://github.com/Matysh/houseplan-card/issues/1687) · [#1688](https://github.com/Matysh/houseplan-card/issues/1688) · [#1692](https://github.com/Matysh/houseplan-card/issues/1692)\n- Импортированные GLB-модели восстанавливаются после возврата во вкладку, если их загрузка временно прервалась. Изображения напольного декора в 3D стали чётче при среднем приближении. [#1691](https://github.com/Matysh/houseplan-card/issues/1691) · [#1618](https://github.com/Matysh/houseplan-card/issues/1618)\n\n### What's changed\n\n- Stock furniture gets new 3D models and 2D top views. The catalog is installed separately, and existing furniture keeps its placement and dimensions. [#1689](https://github.com/Matysh/houseplan-card/issues/1689)\n- 3D does less work as you move the camera or as devices and lighting update. [#1686](https://github.com/Matysh/houseplan-card/issues/1686)\n- Double-click or double-tap an empty area in an editor to fit the whole plan. Double-click again to return to the previous 3D view, with a smooth camera transition. [#1687](https://github.com/Matysh/houseplan-card/issues/1687) · [#1688](https://github.com/Matysh/houseplan-card/issues/1688) · [#1692](https://github.com/Matysh/houseplan-card/issues/1692)\n- Imported GLB models recover when you return to a tab after a temporary loading interruption. Floor decor images look sharper at intermediate 3D zoom levels. [#1691](https://github.com/Matysh/houseplan-card/issues/1691) · [#1618](https://github.com/Matysh/houseplan-card/issues/1618)\n\n[Полный список изменений / Full changelog](https://github.com/Matysh/houseplan-card/compare/v2.1.0-beta.4...v2.1.0-beta.5)\n",
+        "technical": {
+          "ru": "## v2.1.0-beta.5 — 2026-12-06\n\n- Вписывайте план двойным кликом или тапом по свободному месту в редакторе; повторный жест возвращает прежний 3D-ракурс (#1687, #1688).\n- При вписывании всего плана в 3D камера плавно переходит в новый ракурс (#1692).\n- После возврата во вкладку или переподключения к Home Assistant импортированные GLB-модели восстанавливаются, если загрузка временно прервалась (#1691).\n- Ночная проверка плавного масштабирования учитывает одну отрисовку камеры за кадр в 3D-навигации (#1690).\n- Штатная мебель получает реальные модели в 3D и новые изображения сверху в 2D. Каталог устанавливается отдельно, расположение и размеры сохраняются (#1689).\n\n- Изображения напольного декора в 3D становятся чётче и при среднем приближении (#1618).\n\n- Снижена нагрузка в 3D при движении камеры, обновлении устройств и переключении света; мебель требует меньше команд отрисовки без снижения качества (#1686).\n- Восстановлена предрелизная проверка восстановления 3D-панели; добавлена проверка барьера первого кадра (#1683).\n- Стили зон нажатия подписей во время движения камеры ограничены 3D-просмотром; фикстура бенчмарка мебели учтена в инвентаре (#1694).",
+          "en": "## v2.1.0-beta.5 — 2026-12-06\n\n- Fit the whole plan with a double-click or double-tap on empty editor canvas; repeat the fit gesture to restore the previous 3D view (#1687, #1688).\n- Move the 3D camera smoothly when fitting the whole plan (#1692).\n- Restore imported GLB models after returning to a tab or reconnecting to Home Assistant when loading was temporarily interrupted (#1691).\n- Align the nightly smooth zoom check with the one camera paint per frame introduced for 3D navigation (#1690).\n- Replace the built-in furniture appearance with a separate catalog of 3D models and 2D top views. Existing placements and dimensions are preserved (#1689).\n\n- Sharpen floor decor images in 3D at intermediate zoom levels (#1618).\n\n- Make 3D navigation and live updates lighter, reuse light and shadow work, and reduce furniture draw calls without lowering render quality (#1686).\n- Restore the stable smoke check for 3D panel recovery and cover its first-frame barrier (#1683).\n- Scope room-label hit targets during camera movement to 3D View, and inventory the furniture benchmark fixture (#1694)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -513149,7 +513463,8 @@
     "ship-review:prepare:f622c48b-4ea2-4972-bc9d-311522d22ece": "03e86a7ac492217ca46b9ee07e46f9fd84eac711638a0adde311e0ac9ccb6c29",
     "ship-review:result:b7c69c3f-d992-44f3-96fb-29400c0e365f": "7428f9030deec1d41652e8e9ef9af73066cb97cfaaafe44a18d6b3e3ae29a991",
     "beta21b5-20261206-publish-4639588da:runner-report": "63d874be38da516fa09cb8db176ae0cd932ae6e1bf99d8c4c03943b41a31bb45",
-    "beta21b5-20261206-publish-4639588da:metrics": "5462e500fc6dda387d5ba1277d6d7c620f4f934b4f076932b4ff88f3f94bfac6"
+    "beta21b5-20261206-publish-4639588da:metrics": "5462e500fc6dda387d5ba1277d6d7c620f4f934b4f076932b4ff88f3f94bfac6",
+    "beta21b5-20261206-publish-4639588da:prepared:c2f59458-eac9-40c7-b892-b609c74ad67a": "93e43e74a6555073f3c46f454ec131d61b8e98dcf6cf23e33797d8bbc024cb9c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
