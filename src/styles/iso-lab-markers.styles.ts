@@ -27,9 +27,9 @@ export const isoLabMarkersStyles = css`
   .stage.projection-iso.mode-view[data-hp-3d-room-captions] .roomlabel[data-hp-free-hidden] * {pointer-events:none!important;}
   /* The painted section continues to own room hits during camera motion.
      The room's transparent DOM targets are refreshed on the settle frame. */
-  .stage[data-hp-3d-overlay-motion] .roomlabel:not(:focus-within),
-  .stage[data-hp-3d-overlay-motion] .roomlabel:not(:focus-within)::before,
-  .stage[data-hp-3d-overlay-motion] .roomlabel:not(:focus-within) * {pointer-events:none!important;}
+  .stage.projection-iso.mode-view[data-hp-3d-overlay-motion] .roomlabel:not(:focus-within),
+  .stage.projection-iso.mode-view[data-hp-3d-overlay-motion] .roomlabel:not(:focus-within)::before,
+  .stage.projection-iso.mode-view[data-hp-3d-overlay-motion] .roomlabel:not(:focus-within) * {pointer-events:none!important;}
   .stage.projection-iso.mode-view[data-hp-free-camera] :is(.vactrail[data-hp-iso-perspective-floor],[data-hp-3d-led-plane]) {
     transform:var(--hp-plan-3d-svg-plane, none)!important;
     transform-origin:0 0!important;

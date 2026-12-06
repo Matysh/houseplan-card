@@ -387,6 +387,10 @@
       "configs": 1
     },
     {
+      "file": "demo/fixtures/perf-3d-furniture.mjs",
+      "configs": 0
+    },
+    {
       "file": "demo/fixtures/resize-junctions.mjs",
       "configs": 1
     },
