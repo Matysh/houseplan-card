@@ -47,7 +47,7 @@ const out = await page.evaluate(async () => {
   // Two cameras through the public zoom controls: fit, then zoomed in until
   // the label font has at least doubled (the font follows the zoom).
   const settleCamera = async () => {
-    for (let guard = 0; (card._cameraTransition?.active || card._plan3dHost?.returning) && guard < 90; guard++) await frame();
+    for (let guard = 0; card._cameraTransition?.active && guard < 90; guard++) await frame();
     await card.updateComplete;
     await frame();
   };
