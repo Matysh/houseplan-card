@@ -24,13 +24,15 @@ export function furnitureVerticalSize(
   };
 }
 
-export function decorVerticalSize(shape: DecorShape) {
+type FurnitureDimensions = (shape: DecorFurniture) => { height: number; elevation: number } | undefined;
+
+export function decorVerticalSize(shape: DecorShape, dimensions?: FurnitureDimensions) {
   if (shape.kind === 'model3d') return { height: shape.height_cm, elevation: shape.elevation_cm };
-  return shape.kind === 'furniture' ? furnitureVerticalSize(shape) : null;
+  return shape.kind === 'furniture' ? furnitureVerticalSize(shape, dimensions?.(shape)) : null;
 }
 
-function supportTop(shape: DecorShape, items: readonly DecorShape[]): number | undefined {
-  const size = decorVerticalSize(shape);
+function supportTop(shape: DecorShape, items: readonly DecorShape[], dimensions?: FurnitureDimensions): number | undefined {
+  const size = decorVerticalSize(shape, dimensions);
   if (!size) return;
   const lift = shape.kind === 'furniture' && shape.elevation_cm == null && tvCabinet(items, shape)
     ? tvCabinetSurfaceCm() * FURNITURE_NOMINAL_CM_SCALE : 0;
@@ -40,10 +42,10 @@ function supportTop(shape: DecorShape, items: readonly DecorShape[]): number | u
 
 /** An explicit one-shot height assignment; it creates no dependency on the support. */
 export function placeDecorOnSupport(
-  shape: DecorShape, support: DecorShape, items: readonly DecorShape[] = [],
+  shape: DecorShape, support: DecorShape, items: readonly DecorShape[] = [], dimensions?: FurnitureDimensions,
 ): DecorShape {
   if (shape.id === support.id) return shape;
-  const elevation = supportTop(support, items);
+  const elevation = supportTop(support, items, dimensions);
   if (elevation === undefined) return shape;
   if (shape.kind === 'model3d' && shape.elevation_cm !== elevation) {
     return { ...shape, elevation_cm: elevation };
@@ -63,14 +65,16 @@ function supportBox(shape: DecorShape, items: readonly DecorShape[]): DecorBoxBa
 }
 
 /** Offer objects underneath the selected centre, respecting the support's rotation. */
-export function decorSupports(items: readonly DecorShape[], selected: DecorShape, width: number, depth: number) {
+export function decorSupports(
+  items: readonly DecorShape[], selected: DecorShape, width: number, depth: number, dimensions?: FurnitureDimensions,
+) {
   if (!Number.isFinite(width) || !Number.isFinite(depth) || width <= 0 || depth <= 0
-      || !decorVerticalSize(selected)) return [];
+      || !decorVerticalSize(selected, dimensions)) return [];
   const selection = supportBox(selected, items);
   if (!selection) return [];
   const cx = (selection.x + selection.w / 2) * width, cy = (selection.y + selection.h / 2) * depth;
   return items.filter(item => {
-    if (item.id === selected.id || supportTop(item, items) === undefined) return false;
+    if (item.id === selected.id || supportTop(item, items, dimensions) === undefined) return false;
     const box = supportBox(item, items);
     if (!box) return false;
     const angle = -(box.angle ?? 0) * Math.PI / 180;

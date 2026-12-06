@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "337edd9d3948970bec8051e40a26cae4b4f039130257bb8af1924e3a414b0c0b",
+  "matchesSha256": "7fed7153717807097df7d4fd65c119ced036df1ee92edc349fe7062e5fbf28c4",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4357,46 +4357,6 @@
       "kind": "branch",
       "owner": "external-screen-projection",
       "reason": "The original quarter-turn profile decoder remains for v1/v2 while only v3 accepts authored independent view/rotation."
-    },
-    {
-      "id": "0c95524660031024f4c95372",
-      "path": "src/furniture-height.ts",
-      "line": 7,
-      "text": "const legacyCm = FURNITURE_HEIGHT_SCALE * GRID_VISUAL_REFERENCE_CELL_CM / GRID_PITCH;",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "The configured furniture height is optional and the built-in catalogue remains its default."
-    },
-    {
-      "id": "878d482f0dbf6c8369bc7942",
-      "path": "src/furniture-height.ts",
-      "line": 19,
-      "text": "height: valid(shape.height_cm, .1) ? shape.height_cm : (top - bottom) * legacyCm,",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "The configured furniture height is optional and the built-in catalogue remains its default."
-    },
-    {
-      "id": "1d1bd8a995a5b9a74b03fe3d",
-      "path": "src/furniture-height.ts",
-      "line": 20,
-      "text": "elevation: valid(shape.elevation_cm, 0) ? shape.elevation_cm : bottom * legacyCm,",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "The configured furniture height is optional and the built-in catalogue remains its default."
-    },
-    {
-      "id": "c98f8d6428e05bb3dab6be88",
-      "path": "src/furniture-height.ts",
-      "line": 33,
-      "text": "? tvCabinetSurfaceCm() * legacyCm : 0;",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "The configured furniture height is optional and the built-in catalogue remains its default."
     },
     {
       "id": "10e785dae4af477d430fa493",

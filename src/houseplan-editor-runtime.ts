@@ -5430,7 +5430,8 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
     if (selected) {
       if (selected.kind === 'furniture' || selected.kind === 'model3d') void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
       const supports = this.host._haSceneHeightsApi === 1 && FURNITURE_VOLUME_RUNTIME.state() === 'ready'
-        ? decorSupports(this.host._decorList, selected, NORM_W, this.host._decorH) : [];
+        ? decorSupports(this.host._decorList, selected, NORM_W, this.host._decorH,
+          shape => this.host._furnitureCatalog?.variant(shape)) : [];
       const label = selected.kind === 'model3d' ? selected.name : this.host._t((`decor.${selected.kind}`) as any);
       const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
         ? workstationTarget(this.host._decorList, selected) : null;
@@ -5452,9 +5453,11 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
               return html`<button class="btn ghost" data-hp="action" data-action="decor-place-on" @click=${() => this._runEditorContext(contextId, () => {
                 const current = this.host._dtSel, space = this.host._curSpaceCfg;
                 if (!current || current.id !== selected.id || !space || !this.host._canEdit || this.host._haSceneHeightsApi !== 1) return;
-                const target = decorSupports(this.host._decorList, current, NORM_W, this.host._decorH).find(item => item.id === support.id);
+                const dimensions = (shape: Extract<DecorShape, { kind: 'furniture' }>) => this.host._furnitureCatalog?.variant(shape);
+                const target = decorSupports(this.host._decorList, current, NORM_W, this.host._decorH, dimensions)
+                  .find(item => item.id === support.id);
                 if (!target) return;
-                const next = placeDecorOnSupport(current, target, this.host._decorList);
+                const next = placeDecorOnSupport(current, target, this.host._decorList, dimensions);
                 if (next === current) return;
                 const before = this._geometrySnapshot();
                 space.decor = this.host._decorList.map(item => item.id === current.id ? next : item);

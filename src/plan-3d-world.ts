@@ -385,7 +385,7 @@ export class Plan3dWorld {
     this.furnitureBatches = new Plan3dFurnitureBatches(() => installFurnitureBatchPaint(this.light.material({
       transparent: true, depthWrite: false, side: FrontSide, forceSinglePass: true,
     })));
-    this.labModels=new LabModelWorld(changed, params => this.light.material(params));this.scene.add(this.labModels.group);this.scene.add(this.roofWindows.group);
+    this.labModels=new LabModelWorld(changed, params => this.light.material(params));this.scene.add(this.labModels.group, this.labModels.stockBatches, this.roofWindows.group);
     this.markers = new Plan3dMarkerLayer(document);
     this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
@@ -1223,7 +1223,7 @@ export class Plan3dWorld {
         return [proxy];
       }));
       const glass: typeof this.modelGlass = [];
-      this.labModels.group.traverseVisible(object => {
+      const registerModel = (object: import('three').Object3D) => {
         if (!(object instanceof Mesh)) return;
         object.userData.plan3dModel = true;
         object.userData.plan3dPick = { occludes: false };
@@ -1236,7 +1236,9 @@ export class Plan3dWorld {
         if (object.renderOrder === 0 && object.geometry instanceof BufferGeometry
             && object.material instanceof MeshBasicMaterial && object.material.visible && object.material.transparent)
           glass.push(object);
-      });
+      };
+      this.labModels.group.traverseVisible(registerModel);
+      this.labModels.stockBatches.traverseVisible(registerModel);
       this.modelGlass = glass;
       this.transparencyDirty = true;
     }

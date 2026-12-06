@@ -216,6 +216,11 @@ export class FurnitureCatalogClient {
     return `/api/houseplan/content/furniture/_/${item.preview}.webp`;
   }
 
+  mask(shape: DecorFurniture): string | undefined {
+    const hash = this.variant(shape)?.mask;
+    return hash && HASH.test(hash) ? '/api/houseplan/content/furniture/_/' + hash + '.png' : undefined;
+  }
+
   previewAvailable(url: string): boolean { return !!url && !this.failedImages.has(url); }
 
   failedPreview(url: string): void {

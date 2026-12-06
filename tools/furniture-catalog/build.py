@@ -18,7 +18,27 @@ from custom_components.houseplan.core.furniture_catalog import (  # noqa: E402
 from custom_components.houseplan.core.model_assets import validate_model  # noqa: E402
 
 
-def build(archive_path: Path, normalized: Path, output: Path, version: str) -> None:
+def dimensions_match(metrics, row: dict) -> bool:
+    return all(abs(100 * (metrics.maximum[axis] - metrics.minimum[axis]) - row[field]) <= .05
+               for axis, field in ((0, "width"), (2, "depth"), (1, "height")))
+
+
+def model_bytes(symbol: str, row: dict, normalized: Path, compact: Path | None) -> bytes:
+    detailed = (normalized / f"{symbol}.glb").read_bytes()
+    bounds = validate_model(detailed)
+    if not dimensions_match(bounds, row):
+        raise ValueError(f"{symbol} changed its GLB bounds")
+    if compact is None:
+        return detailed
+    candidate = (compact / f"{symbol}.glb").read_bytes()
+    optimized = validate_model(candidate)
+    if (dimensions_match(optimized, row) and all(abs(a - b) <= .0005
+        for a, b in zip((*bounds.minimum, *bounds.maximum), (*optimized.minimum, *optimized.maximum), strict=True))):
+        return candidate
+    return detailed
+
+
+def build(archive_path: Path, normalized: Path, output: Path, version: str, compact: Path | None = None) -> None:
     base = json.loads((ROOT / "assets/furniture/houseplan-0.4.1/pack.json").read_bytes())
     builtins = {item["id"]: item for item in base["symbols"]}
     files: dict[str, bytes] = {}
@@ -50,11 +70,7 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str) -> N
             expected = builtins.get(symbol)
             if expected and (row["width"], row["depth"]) != (expected["width_cm"], expected["depth_cm"]):
                 raise ValueError(f"{symbol} changed its footprint")
-            model = add((normalized / f"{symbol}.glb").read_bytes(), "glb")
-            metrics = objects[model]["model"]
-            actual = [100 * (metrics["max"][axis] - metrics["min"][axis]) for axis in (0, 2, 1)]
-            if any(abs(a - row[field]) > .05 for a, field in zip(actual, ("width", "depth", "height"), strict=True)):
-                raise ValueError(f"{symbol} changed its GLB bounds")
+            model = add(model_bytes(symbol, row, normalized, compact), "glb")
             item = {field: row[field] for field in ("width", "depth", "height", "elevation")}
             item.update({
                 "name": {"ru": row["name"], "en": row.get("name_en") or (source_symbol or {})["name_en"]},
@@ -99,8 +115,9 @@ def main() -> None:
     parser.add_argument("normalized_glbs", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("version")
+    parser.add_argument("--compact", type=Path, help="Prefer compact models that keep the original bounds")
     args = parser.parse_args()
-    build(args.owner_zip, args.normalized_glbs, args.output, args.version)
+    build(args.owner_zip, args.normalized_glbs, args.output, args.version, args.compact)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 /** GLB decoding, previews and WebGL scene meshes. */
 import { LabModelAmbient } from './lab-model-ambient';
-import {Color, LoadingManager, Vector3, Group, Mesh, Float32BufferAttribute, type BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
+import {Color, LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
@@ -238,6 +238,54 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
 }
 
 type ModelMaterial = MeshBasicMaterial | MeshStandardMaterial;
+type StockMesh = Mesh<BufferGeometry, MeshBasicMaterial>;
+
+// Closed, opaque stock meshes can share one material after baking the existing
+// vertex color and instance transform. BLEND still sorts as an individual mesh.
+function stockBatch(meshes: readonly StockMesh[], material: MeshBasicMaterial): StockMesh {
+  const size = meshes.reduce((sum, mesh) => sum + mesh.geometry.getAttribute('position').count, 0);
+  const elements = meshes.reduce((sum, mesh) =>
+    sum + (mesh.geometry.index?.count ?? mesh.geometry.getAttribute('position').count), 0);
+  const positions = new Float32Array(size * 3);
+  const colors = new Float32Array(size * 3);
+  const normals = new Float32Array(size * 3);
+  const normalMatrix = new Matrix3();
+  const faces = new Uint32Array(elements);
+  const point = new Vector3();
+  let first = 0, cursor = 0;
+  for (const mesh of meshes) {
+    const { geometry, matrixWorld } = mesh;
+    const position = geometry.getAttribute('position');
+    const pigment = geometry.getAttribute('color');
+    const normal = geometry.getAttribute('normal');
+    normalMatrix.getNormalMatrix(matrixWorld);
+    const tint = mesh.material.color;
+    for (let i = 0; i < position.count; i++) {
+      const offset = (first + i) * 3;
+      point.fromBufferAttribute(position, i).applyMatrix4(matrixWorld).toArray(positions, offset);
+      point.fromBufferAttribute(normal, i).applyMatrix3(normalMatrix).toArray(normals, offset);
+      colors[offset] = pigment.getX(i) * tint.r;
+      colors[offset + 1] = pigment.getY(i) * tint.g;
+      colors[offset + 2] = pigment.getZ(i) * tint.b;
+    }
+    const mirrored = matrixWorld.determinant() < 0;
+    for (let i = 0; i < (geometry.index?.count ?? position.count); i += 3) {
+      const index = (j: number) => first + (geometry.index?.getX(i + j) ?? i + j);
+      faces[cursor++] = index(0);
+      faces[cursor++] = index(mirrored ? 2 : 1);
+      faces[cursor++] = index(mirrored ? 1 : 2);
+    }
+    first += position.count;
+  }
+  const geometry = new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute(positions, 3))
+    .setAttribute('normal', new Float32BufferAttribute(normals, 3))
+    .setAttribute('color', new Float32BufferAttribute(colors, 3))
+    .setIndex(new Uint32BufferAttribute(faces, 1));
+  const result = new Mesh(geometry, material);
+  result.userData.hpLightTransparent = true;
+  return result;
+}
 
 // An atlas has 768² depth and red texels. Bound the total independently
 // of the geometry budget, including floors with many tiny imported meshes.
@@ -245,6 +293,7 @@ const MAX_MODEL_AMBIENT_ATLASES = 8;
 
 export class LabModelWorld {
   readonly group = new Group();
+  readonly stockBatches = new Group();
   private key = '';
   shadows:LabModelFloorShadow[]=[];
   private assetOwners: (() => void)[] = [];
@@ -266,6 +315,7 @@ export class LabModelWorld {
     this.key = key;
     this.assetOwners = owners;
     const unit = GRID_PITCH / cellCm;
+    const batches = new Map<number, StockMesh[]>();
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
       const stock = 'stock' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).stock : undefined;
       const ambientMaterials: MeshBasicMaterial[] = [];
@@ -320,6 +370,13 @@ export class LabModelWorld {
         if (!stock && this.litMaterial && contrastInk === undefined)
           display.forEach((material, i) => { if (!(materials[i] instanceof MeshBasicMaterial) && !materials[i].transparent) ambientMaterials.push(material); });
         object.material = Array.isArray(source) ? display : display[0];
+        const [paint] = display;
+        if (stock && lit && contrastInk === undefined && !Array.isArray(source) && !paint.transparent
+            && !paint.map && !paint.alphaMap && !paint.alphaTest) {
+          const bucket = batches.get(paint.side) ?? [];
+          bucket.push(object as StockMesh);
+          batches.set(paint.side, bucket);
+        }
         // GLTFLoader marks only BLEND as transparent. OPAQUE and MASK remain
         // shadow casters and the latter keeps its texture/vertex alpha cutoff.
         object.userData.hpLightTransparent = !!stock || materials.every(material => material.transparent);
@@ -331,6 +388,17 @@ export class LabModelWorld {
         this.ambient.push(ao);
       } else {
         for (const material of ambientMaterials) LabModelAmbient.baseLight(material);
+      }
+    }
+    this.group.updateMatrixWorld(true);
+    for (const meshes of batches.values()) {
+      if (meshes.length < 2) continue;
+      const params = { vertexColors: true, side: meshes[0].material.side, toneMapped: false };
+      this.stockBatches.add(stockBatch(meshes, this.litMaterial?.(params) ?? new MeshBasicMaterial(params)));
+      for (const mesh of meshes) {
+        mesh.removeFromParent();
+        mesh.geometry.dispose();
+        mesh.material.dispose();
       }
     }
   }
@@ -370,6 +438,11 @@ export class LabModelWorld {
   }
 
   dispose(): void {
+    for (const child of this.stockBatches.children) if (child instanceof Mesh) {
+      child.geometry.dispose();
+      child.material.dispose();
+    }
+    this.stockBatches.clear();
     for (const ao of this.ambient) ao.dispose();
     this.ambient = [];
     this.group.traverse(object => {

@@ -82,6 +82,9 @@ class FurnitureCatalog:
                 self.enabled = options.get("automatic", True) is not False
                 self.checked_until = float(options.get("next_check", 0))
                 self.etag = options.get("etag") if isinstance(options.get("etag"), str) else None
+            except (OSError, ValueError, TypeError, KeyError):
+                self.error = "catalog_invalid"
+            try:
                 self.active = await self.hass.async_add_executor_job(self.store.active)
                 await self._restore_cached()
             except (OSError, ValueError, TypeError, KeyError):
@@ -230,6 +233,9 @@ class FurnitureCatalog:
                         raise CatalogError("manifest_integrity")
                     if any(key not in manifest["items"] for key in self.active[1]["items"]):
                         raise CatalogError("catalog_removed_symbol")
+                    if any(manifest.get("aliases", {}).get(key) != target
+                           for key, target in self.active[1].get("aliases", {}).items()):
+                        raise CatalogError("catalog_changed_alias")
                     await self._objects(manifest)
                     if self.enabled:
                         await self._commit(update, manifest)

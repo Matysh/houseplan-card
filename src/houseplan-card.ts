@@ -7395,6 +7395,8 @@ export class HouseplanCard extends LitElement {
       if (shape.kind !== 'furniture') continue;
       const preview = this._furnitureCatalog.preview(shape);
       if (preview) urls.add(preview);
+      const mask = shape.color ? this._furnitureCatalog.mask(shape) : undefined;
+      if (mask) urls.add(mask);
     }
     return urls;
   }
@@ -11906,7 +11908,8 @@ export class HouseplanCard extends LitElement {
       const signedPreview = sh.kind === 'furniture' && paint === 'all' && !staticOnly
         ? this._display(this._furnitureCatalog.preview(sh)) : '';
       const preview = this._furnitureCatalog.previewAvailable(signedPreview) ? signedPreview : '';
-      return guard([preview, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
+      const mask = preview && sh.kind === 'furniture' && sh.color ? this._display(this._furnitureCatalog.mask(sh)) : '';
+      return guard([preview, mask, this._furnitureCatalog.revision, this._modeSceneRevision, modelRevision(this), FURNITURE_VOLUME_RUNTIME.state(), record, cabinet, furnitureScreenScale, onlyId, paint, this._rotation, this._renderProjection, this._cellCm,
       editing && this._decorSel === owner.id, erasing, preparedSelect,
       sh.kind === 'image' && !this._decorAssets.has(sh.asset_id) && editing], () => {
       const cls = 'dshape' + (editing && this._decorSel === owner.id ? ' dsel' : '');
@@ -12032,10 +12035,15 @@ export class HouseplanCard extends LitElement {
           const factors = tint && [1, 3, 5].map(i => .78 + .22 * parseInt(tint.slice(i, i + 2), 16) / 255);
           const width = tower ? TOWER_BOX.width : art.viewW;
           const height = tower ? TOWER_BOX.height : art.viewH;
-          return svg`${factors ? svg`<defs><filter id=${tintId} color-interpolation-filters="sRGB">
-            <feComponentTransfer><feFuncR type="linear" slope=${factors[0]}></feFuncR>
+          return svg`${factors ? svg`<defs><filter id=${tintId} color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox">
+            <feComponentTransfer in="SourceGraphic" result="tinted"><feFuncR type="linear" slope=${factors[0]}></feFuncR>
             <feFuncG type="linear" slope=${factors[1]}></feFuncG>
-            <feFuncB type="linear" slope=${factors[2]}></feFuncB></feComponentTransfer></filter></defs>` : nothing}
+            <feFuncB type="linear" slope=${factors[2]}></feFuncB></feComponentTransfer>
+            ${mask ? svg`<feImage href=${mask} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="coverage"></feImage>
+              <feComposite in="tinted" in2="coverage" operator="in" result="foreground"></feComposite>
+              <feComposite in="SourceGraphic" in2="coverage" operator="out" result="background"></feComposite>
+              <feComposite in="foreground" in2="background" operator="arithmetic" k2="1" k3="1"></feComposite>` : nothing}
+            </filter></defs>` : nothing}
             <image class="${cls}" data-hp="decor" data-id=${sh.id}
             data-kind="furniture" data-symbol=${sh.symbol} data-furniture-preview="catalog"
             href=${preview} width=${width} height=${height} preserveAspectRatio="none"

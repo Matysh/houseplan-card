@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FurnitureCatalogClient } from '../test-build/furniture-catalog.js';
+import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
+import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 import { furnitureVerticalSize } from '../test-build/furniture-height.js';
 import { resolveFurniturePlacement } from '../test-build/furniture-placement.js';
 
@@ -54,4 +56,28 @@ test('#1689 future symbols use the normal placement path and legacy vertical sca
   assert.equal(fallback.height, 67.2);
   assert.equal(fallback.elevation, 16.8);
   assert.equal(furnitureVerticalSize({ symbol: 'future_chair', height_cm: 125 }, item).height, 125);
+});
+
+test('#1689 opaque stock meshes batch across mirrored instances and leave transparent meshes sortable', async () => {
+  const { row, bytes } = modelGlbFixture();
+  const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const asset = await decodeModelAsset(row, data, false, false);
+  const world = new LabModelWorld();
+  const furniture = { kind: 'model3d', asset_id: row.asset_id, name: 'Stock furniture', x: .2, y: .1, w: .2, h: .15,
+    height_cm: 80, elevation_cm: 15, stock: { opacity: 1 } };
+  try {
+    world.present([{ ...furniture, id: 'one' }, { ...furniture, id: 'two', flip_h: true, x: .56 },
+      { ...furniture, id: 'glass', stock: { opacity: .4 } }], 1000, 1000, 5, new Map([[row.asset_id, asset]]));
+    assert.equal(world.stockBatches.children.length, 1);
+    const geometry = world.stockBatches.children[0].geometry;
+    assert.equal(geometry.attributes.normal.count, geometry.attributes.position.count);
+    assert.ok(geometry.attributes.normal.array.some(n => Number.isFinite(n) && Math.abs(n) > 0));
+    assert.equal(geometry.index.count, row.model.triangles * 2 * 3);
+    const half = geometry.index.count / 2;
+    assert.deepEqual([...geometry.index.array.slice(half, half + 3)],
+      [geometry.attributes.position.count / 2, geometry.attributes.position.count / 2 + 2, geometry.attributes.position.count / 2 + 1]);
+    const blended = [];
+    world.group.traverse(object => { if (object.material?.transparent) blended.push(object.material.opacity); });
+    assert.deepEqual(blended, [.4]);
+  } finally { world.dispose(); }
 });

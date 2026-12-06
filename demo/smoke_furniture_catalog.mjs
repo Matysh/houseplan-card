@@ -37,7 +37,7 @@ try {
   let delayAssets = true;
   let releaseAssets;
   const barrier = new Promise(resolve => { releaseAssets = resolve; });
-  await page.route(/\/fixture-catalog\/[a-f0-9]+\.(?:glb|webp)$/, async route => {
+  await page.route(/\/fixture-catalog\/[a-f0-9]+\.(?:glb|webp|png)$/, async route => {
     const name = new URL(route.request().url()).pathname.split('/').pop();
     const [sha, ext] = name.split('.');
     if (ext === 'glb') {
@@ -49,7 +49,7 @@ try {
       : ext === 'glb' ? Buffer.from(fixture.files[sha])
       : Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
     if (local) assert.equal(createHash('sha256').update(body).digest('hex'), sha);
-    await route.fulfill({ status: 200, contentType: ext === 'glb' ? 'model/gltf-binary' : local ? 'image/webp' : 'image/png', body });
+    await route.fulfill({ status: 200, contentType: ext === 'glb' ? 'model/gltf-binary' : local && ext === 'webp' ? 'image/webp' : 'image/png', body });
   });
   const mount = view => page.evaluate(({ view, manifest, ref, decor }) => {
     const previous = window.__card, base = window.__catalogHass ?? previous.hass;

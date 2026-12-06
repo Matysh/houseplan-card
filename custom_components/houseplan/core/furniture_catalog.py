@@ -167,6 +167,8 @@ def validate_object(raw: bytes, sha: str, record: dict) -> None:
         validated = validate_asset(raw, f"{sha}.{kind}", max_bytes=MAX_OBJECT)
         if validated.data != raw:
             raise CatalogError("image_integrity")
+        if validated.width > 2048 or validated.height > 2048:
+            raise CatalogError("preview_size")
 
 
 class CatalogStore:

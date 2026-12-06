@@ -24,11 +24,13 @@ from the repository root:
 ```sh
 npm ci --prefix tools/furniture-catalog
 node tools/furniture-catalog/optimize.mjs input-glbs normalized-glbs
-python tools/furniture-catalog/build.py owner.zip normalized-glbs output 2026.12.06.1
+node tools/furniture-catalog/optimize.mjs input-glbs compact-glbs --compact
+python tools/furniture-catalog/build.py owner.zip normalized-glbs output 2026.12.06.2 --compact compact-glbs
 ```
 
 The optimizer prints the per-model budget. The builder checks matching stock
-footprints and bounds with the package dimensions. Current limits are three
+footprints and bounds with the package dimensions. It uses the denser mesh
+when compaction changes any bound by more than 0.05 cm. Current limits are three
 draw packets and 9,000 triangles per model. The first collection uses vertex
 colors, without per-object textures, and keeps transparency in GLB materials.
 
