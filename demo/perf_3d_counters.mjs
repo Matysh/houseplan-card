@@ -205,7 +205,6 @@ if (addressedOnly) {
   assert.equal(glyph.changed.frames, 1);
   assert.equal(glyph.idle, 0);
   console.table(rows);
-  console.log('PROCESS_NEXT_RESULT ' + JSON.stringify({ status: 'passed', counts: { tests: 3, passed: 3, failed: 0, skipped: 0 } }));
 } else {
 // 3. Движение камеры: записи стилей и пересчёт стилей при CPU ×4, щипок.
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

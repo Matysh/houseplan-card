@@ -11,23 +11,25 @@ const snapshot=()=>page.evaluate(()=>{
   const stage=host?.canvas.closest('.stage');
   return {layout:JSON.stringify(card._layout), owner:host?.captions.group.id,
     native:stage?.hasAttribute('data-hp-3d-room-captions'),
+    moving:stage?.hasAttribute('data-hp-3d-overlay-motion'),
     atlas:JSON.parse(stage?.dataset.hpCaptionCache??'{}'),
     labels:[...root.querySelectorAll('.iso-room-label-plane .roomlabel')].map(label=>{
       const [x,z,height]=label.dataset.hpWorld?.split(',').map(Number)??[];
       const point=camera?.position.clone().set(x,height,z).project(camera);
       const names=label.querySelector('.rlname');
-      const error=point ? Math.hypot(parseFloat(label.style.getPropertyValue('--hp-free-x'))-(point.x+1)*50,
-        parseFloat(label.style.getPropertyValue('--hp-free-y'))-(1-point.y)*50):Infinity;
-      return {error,width:names?.offsetWidth??0,worldPlane:label.style.getPropertyValue('--hp-room-world-plane'),
+      const xy=[parseFloat(label.style.getPropertyValue('--hp-free-x')),parseFloat(label.style.getPropertyValue('--hp-free-y'))];
+      const error=point ? Math.hypot(xy[0]-(point.x+1)*50,xy[1]-(1-point.y)*50):Infinity;
+      return {error,xy,width:names?.offsetWidth??0,worldPlane:label.style.getPropertyValue('--hp-room-world-plane'),
         heightCm:height*card._cellCm/card._gridPitch, ink:names?.hasAttribute('data-hp-caption-ink'),
         opacity:names?getComputedStyle(names).opacity:null};
     }),builds:card._isoStructuralBuildCount,lightMaskVersion:world?.light.masks.version,
     wallLights:world?.structure.children.slice(1).some(mesh=>[mesh.material].flat()
       .some(material=>material.customProgramCacheKey().startsWith('houseplan-wall-light:')))&&world?.light.uniforms.uHpLightCount.value>0};
 });
-const aligned=({labels,native,atlas})=>native&&atlas.captions>=8&&atlas.sideTriangles>0&&labels.length===8
-  &&labels.every(row=>row.error<.01&&row.worldPlane.startsWith('matrix3d(')&&row.ink&&row.opacity==='0'
+const nativePaint=({labels,native,atlas})=>native&&atlas.captions>=8&&atlas.sideTriangles>0&&labels.length===8
+  &&labels.every(row=>row.worldPlane.startsWith('matrix3d(')&&row.ink&&row.opacity==='0'
     &&Math.abs(row.heightCm-30)<1e-6);
+const aligned=frame=>nativePaint(frame)&&frame.labels.every(row=>row.error<.01);
 try {
   const original=await snapshot();
   check('eight labels share their 30 cm world anchors and have exactly one paint owner',aligned(original));
@@ -50,12 +52,17 @@ try {
     const stage=await page.locator('.stage:not([inert])').first().boundingBox();
     await page.mouse.move(stage.x+stage.width*.55,stage.y+stage.height*.55);await page.mouse.down();
     await page.mouse.move(stage.x+stage.width*.55+60,stage.y+stage.height*.55+29,{steps:4});
+    await page.waitForFunction(()=>window.__isoPaint._plan3dHost.canvas.closest('.stage')
+      .hasAttribute('data-hp-3d-overlay-motion'));
     const during=await snapshot();
     await page.mouse.up();await settleIsoPaint(page);
+    await page.waitForFunction(()=>!window.__isoPaint._plan3dHost.canvas.closest('.stage')
+      .hasAttribute('data-hp-3d-overlay-motion'));
     const after=await snapshot();
-    check(`camera ${rotation}: raised labels remain aligned without structural rebuild`,
-      aligned(during)&&aligned(after)&&before.builds===after.builds&&before.owner===during.owner
-      &&before.atlas.builds===during.atlas.builds);
+    check(`camera ${rotation}: GPU labels stay resident; hit targets freeze in motion and align at settle`,
+      during.moving&&nativePaint(during)&&aligned(after)&&before.builds===after.builds&&before.owner===during.owner
+      &&before.atlas.builds===during.atlas.builds
+      &&before.labels.every((label,i)=>label.xy.every((value,j)=>value===during.labels[i].xy[j])));
     check('panning reuses the wall-light profile',
       before.lightMaskVersion===after.lightMaskVersion&&before.wallLights===after.wallLights);
     await page.locator('[data-hp="rotate-right"]').first().click();await settleIsoPaint(page);
