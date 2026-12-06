@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35276,
+  "revision": 35277,
   "nextTicket": 891,
   "nextFence": 891,
   "tasks": {
@@ -6893,7 +6893,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796552228170,
       "reviewEntry": 3,
-      "patchId": "5b06e671497cc472d88de8ecbd4ae4ba30dde5f3",
+      "patchId": "7b75a7161743a664364ca873214862be149ef3df",
       "changedFiles": [
         "README.md",
         "README.ru.md",
@@ -7917,10 +7917,11 @@
     "token": "890:finish:8b9211f0-76c8-49fe-b137-48b1672e118d:finish:1:admit",
     "fence": 890,
     "materialSha": "9478f5842e81585d60ee5c06434cb67099c1513a",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "bc784868839b5f90323318ae3b461aa8e3ae8997",
+    "phase": "testing",
     "admittedAt": 1796552234501,
-    "expiresAt": 1796552534501
+    "expiresAt": 1796552546592,
+    "patchId": "7b75a7161743a664364ca873214862be149ef3df"
   },
   "events": {
     "github:47623601310:1:label:spec-request": {
@@ -8045,6 +8046,10 @@
     },
     "github:47636416346:1:completions:notice:66f3e167fd02982b0aa89654f6309d5bfd0540eafe5207ae55027d564f6ca78d": {
       "digest": "fd2fae76aa9bc34951cd7ccbab04e972912b192e1388920bc1838729cc9f3cb5",
+      "issue": 1689
+    },
+    "finish:8b9211f0-76c8-49fe-b137-48b1672e118d:finish:2:synchronized": {
+      "digest": "ccc38213018be43f1c69fc477e9a2a3dfc8cc603a9aeaf0ede30651c2f4d275f",
       "issue": 1689
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
