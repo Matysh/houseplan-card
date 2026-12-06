@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2012,
+  "revision": 2013,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -506875,6 +506875,13 @@
           "status": "completed",
           "branch": "release/2.1.0-beta.4",
           "sha": "7b7d32899a4f29ec09faa7e0d86490986219d968"
+        },
+        "return-to-dev": {
+          "status": "running",
+          "issue": 1696,
+          "branch": "issue/1696-release-return-4639588daaaf",
+          "worktree": "/home/sergey/hp-beta5-verify.jlQTCk/artifacts/process-next/return-worktrees/4639588daaaf",
+          "nextCycle": null
         }
       }
     }
@@ -513911,7 +513918,8 @@
     "beta21b5-20261206-publish-4639588da:completion:01637188-627d-4004-805b-cc75ca27b064": "7833f654441a8646a09b9a0e49ca8c28de48be3ca359e2acb03da2b437e1858f",
     "beta21b5-20261206-publish-4639588da:completion:925c9ee0-57be-45a8-af6f-df543275f743": "636dca268a2572cd595c6c53d923a0d166666f5bd1ec82bc6d196b0b4bfcd8a4",
     "beta21b5-20261206-publish-4639588da:completion:67253b86-8b0c-4dae-ac14-17151c907b03": "0b7067c6285050cba33089b3f8f008892d5b6165dcd88c16a31fb256ebc069d4",
-    "beta21b5-20261206-publish-4639588da:completion:b1f2e13c-8023-4ed1-96ce-62211976e792": "e64bc8d6be057c8298ea982efe4fb1a91995d72073dfe607d23c913a208c81ae"
+    "beta21b5-20261206-publish-4639588da:completion:b1f2e13c-8023-4ed1-96ce-62211976e792": "e64bc8d6be057c8298ea982efe4fb1a91995d72073dfe607d23c913a208c81ae",
+    "beta21b5-20261206-publish-4639588da:completion:16fef0b5-0cf3-44a8-b817-4bd436db9874": "f838f3756f75f96671d7f46bdc8ce6ca145b6d50cf4e9a0aea45bedc1fdd316f"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
