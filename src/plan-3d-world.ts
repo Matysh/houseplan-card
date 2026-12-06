@@ -28,6 +28,7 @@ import { Plan3dMarkerLayer, type MarkerRaster, type Plan3dMarker } from './plan-
 import { markerContactChains } from './iso-marker-outline';
 import { PAINT_BARRIER_MAX_MS } from './visual-continuity';
 import { floorDetailSvg, floorOutsideDetail, plan3dFloorDetail, FLOOR_DETAIL_DELAY_MS, type FloorDetail } from './plan-3d-floor-detail';
+import { sameContactShadows, type Plan3dContactShadow } from './plan-3d-contact-shadow';
 
 type Polygon = readonly (readonly PlanPoint[])[];
 type Paint = Readonly<{ color: string; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean; glass?: boolean }>;
@@ -89,7 +90,7 @@ export interface Plan3dRoomHover {
   accent: string;
 }
 
-export type Plan3dContactShadow = readonly [x: number, y: number, w: number, h: number, alpha: number, angle?: number];
+export type { Plan3dContactShadow };
 
 export interface Plan3dOutline {
   height?: number;
@@ -304,6 +305,7 @@ export class Plan3dWorld {
   private readonly contacts = new Group();
   private contactTexture?: CanvasTexture;
   private contactKey: readonly unknown[] = [];
+  private paintedContactShadows: readonly Plan3dContactShadow[] = [];
   private readonly openings = new Group();
   readonly gateLifts = new Group();
   private readonly liftingGates = new Map<string, {
@@ -414,17 +416,19 @@ export class Plan3dWorld {
     }
     const { x, y, w, h } = box;
     const modelShadows=this.labModels.shadows;
-    const key = [floor, x, y, w, h, this.labModels.shadowKey, ...dots.flat()];
-    if (same(key, this.contactKey)) return;
+    const key = [floor, x, y, w, h, this.labModels.shadowKey];
+    const density = Math.min(2, 1024 / Math.max(w, h));
+    const width = Math.ceil(w * density), height = Math.ceil(h * density);
+    if (same(key, this.contactKey) && sameContactShadows(this.paintedContactShadows, dots, w / width, h / height)) return;
     this.contactKey = key;
+    this.paintedContactShadows = dots;
     this.replace(this.contacts, []);
     this.contactTexture?.dispose();
     this.contactTexture = undefined;
     if ((!dots.length&&!modelShadows.length) || !(w > 0 && h > 0 && Number.isFinite(w + h))) return;
-    const density = Math.min(2, 1024 / Math.max(w, h));
     const canvas = this.document.createElement('canvas');
-    canvas.width = Math.ceil(w * density);
-    canvas.height = Math.ceil(h * density);
+    canvas.width = width;
+    canvas.height = height;
     const context = canvas.getContext('2d');
     if (!context) return;
     const clip = new Path2D();

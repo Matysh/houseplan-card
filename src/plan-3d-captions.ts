@@ -47,6 +47,8 @@ export class Plan3dCaptionLayer {
   private signature = '';
   private pulseUntil = 0;
   private builds = 0;
+  private measured = new Map<HTMLElement, readonly Caption[]>();
+  private measuredUnit = 0;
   private readonly uniforms = {
     hpHeight: { value: 1 }, hpDensity: { value: 1 }, hpTime: { value: 0 },
   };
@@ -61,15 +63,18 @@ export class Plan3dCaptionLayer {
 
   animated(now: number): boolean { return this.group.visible && now < this.pulseUntil; }
 
-  present(stage: Element, unit: number, now: number): void {
+  present(stage: Element, unit: number, now: number, changed: true | ReadonlySet<HTMLElement> = true): void {
     const captions: Caption[] = [], win = this.document.defaultView;
     if (!win || !(unit > 0)) return;
     const roots = [...stage.querySelectorAll<HTMLElement>('[data-hp-world]')];
+    const all = changed === true || unit !== this.measuredUnit;
+    const pending = roots.filter(root => all || changed.has(root) || !this.measured.has(root));
+    const next = new Map(roots.map(root => [root, this.measured.get(root) ?? []]));
     const restores: (() => void)[] = [], nativeInk: { node: Element; opacity: string }[] = [];
     // Measure authored planes in one layout pass. Alternating transform/ink
     // writes and layout reads per caption forces a reflow for every marker.
     stage.setAttribute('data-hp-measure-captions', '');
-    for (const room of roots.filter(root => root.matches('.roomlabel'))) {
+    for (const room of pending.filter(root => root.matches('.roomlabel'))) {
       const transform = room.style.getPropertyValue('transform');
       const priority = room.style.getPropertyPriority('transform');
       room.style.setProperty('transform', 'translate(-50%,-50%)', 'important');
@@ -78,8 +83,14 @@ export class Plan3dCaptionLayer {
         else room.style.removeProperty('transform');
       });
     }
-    try { for (const root of roots) {
+    try { for (const root of pending) {
       const planar = root.matches('.roomlabel');
+      const nodes = planar ? [...root.children] : root.matches('.oplock')
+        ? [...root.querySelectorAll('.oplock-core')] : [...root.querySelectorAll(SATELLITES)];
+      const pulses = root.querySelectorAll<HTMLElement>('.device-pulse');
+      const paintForRoot: Caption[] = [];
+      next.set(root, paintForRoot);
+      if (!nodes.length && !pulses.length) continue;
       const [x, z, y] = root.dataset.hpWorld!.split(',').map(Number);
       if (!Number.isFinite(x + y + z)) continue;
       const scale = planar ? 1 : Number(root.style.getPropertyValue('--hp-free-scale')) || 1;
@@ -121,15 +132,13 @@ export class Plan3dCaptionLayer {
           }
         }
       };
-      const nodes = root.matches('.roomlabel') ? [...root.children] : root.matches('.oplock')
-        ? [...root.querySelectorAll('.oplock-core')] : [...root.querySelectorAll(SATELLITES)];
       const alpha = Number(win.getComputedStyle(root).opacity);
       for (const node of nodes) visit(node, alpha);
-      if (paint.length) captions.push({ anchor: [x, y, z], planar,
+      if (paint.length) paintForRoot.push({ anchor: [x, y, z], planar,
         depth: planar ? .15 * parseFloat(win.getComputedStyle(root.querySelector('.rlname') ?? root).fontSize) : 0,
         paint, bounds: union(paint.map(p => p.rect)) });
       // Reuse the activity timeline; rings also obey the depth buffer.
-      for (const pulse of root.querySelectorAll<HTMLElement>('.device-pulse')) {
+      for (const pulse of pulses) {
         if (win.getComputedStyle(pulse).display === 'none') continue;
         const ring = pulse.querySelector('i'); if (!ring) continue;
         const style = win.getComputedStyle(ring), r = rect(pulse.getBoundingClientRect());
@@ -138,7 +147,7 @@ export class Plan3dCaptionLayer {
         const elapsed = Number(ring.getAnimations()[0]?.currentTime ?? 0) / 1000;
         const start = now / 1000 - elapsed;
         const count = short ? 3 : alarm ? 2 : 1;
-        for (let i = 0; i < count; i++) captions.push({ anchor: [x, y, z], bounds: union([r]),
+        for (let i = 0; i < count; i++) paintForRoot.push({ anchor: [x, y, z], bounds: union([r]),
           pulse: [short ? 1 : 2, start + i * (short ? 1.1 : 1.2), period, alarm ? .72 : .55],
           paint: [{ kind: 'box', rect: r, opacity: alpha, color: 'transparent', border: parseFloat(style.borderTopWidth),
             stroke: style.borderTopColor, radius: r.w / 2 }] });
@@ -154,6 +163,9 @@ export class Plan3dCaptionLayer {
       node.setAttribute('data-hp-caption-opacity', opacity);
       node.setAttribute('data-hp-caption-ink', '');
     }
+    this.measured = next;
+    this.measuredUnit = unit;
+    for (const root of roots) captions.push(...next.get(root)!);
     // Positions are world units, so a dolly never changes the atlas key.
     const signature = JSON.stringify([unit, captions]);
     if (signature === this.signature) return;
@@ -277,5 +289,5 @@ export class Plan3dCaptionLayer {
     this.pages = []; this.group.clear();
   }
 
-  dispose(): void { this.clear(); this.group.removeFromParent(); }
+  dispose(): void { this.clear(); this.measured.clear(); this.group.removeFromParent(); }
 }

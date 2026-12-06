@@ -449,6 +449,12 @@ export class Plan3dViewport {
   get blocked(): boolean { return this.output.unavailable || this.displayLost || !!this.context.isContextLost?.(); }
   get keepsFullPixels(): boolean { return this.fullCopy && !this.displayLost && !this.context.isContextLost?.(); }
 
+  /** Motion uses ResizeObserver's CSS dimensions, not a layout read after
+   * changing the previous frame's overlays. Only startup needs a fallback. */
+  layoutSize(): Size {
+    return this.cssSize.width > 0 && this.cssSize.height > 0 ? this.cssSize : this.canvas.getBoundingClientRect();
+  }
+
   gpuLost(): void {
     this.initialBudget.finish();
     this.recoveryPending = true;

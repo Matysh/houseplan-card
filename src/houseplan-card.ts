@@ -844,6 +844,8 @@ export class HouseplanCard extends LitElement {
     },
     report: (event, spatialGeneration) => this._continuity.note(event, { spatialGeneration }),
     reducedMotion: () => this._reducedMotion,
+    appearanceKey: () => [this._presentation.themes?.darkMode, this._presentation.themes?.default_theme,
+      this.getAttribute('style'), this._effectiveKioskScale.font, this._effectiveKioskScale.icon].join('|'),
     contacts: () => this._deviceContacts,
     view: () => this._viewOr(this._baseVb()),
     redraw: () => this.requestUpdate(),
@@ -9650,9 +9652,8 @@ export class HouseplanCard extends LitElement {
     const host = this._navigation3d;
     if (host) {
       ev.preventDefault();this._clearRoomFocus();this._clearPointerHover();this._cancelCameraTransition(false);
-      const box=host.canvas.getBoundingClientRect();
       const amount=-Math.sign(ev.deltaY)*Math.min(3,Math.abs(ev.deltaY)/(ev.deltaMode===0?100:3));
-      if (amount && box.width && box.height) host.navigate('dolly',amount,0,(ev.clientX-box.left)/box.width,(ev.clientY-box.top)/box.height);
+      host.wheel(amount, ev.clientX, ev.clientY);
       return;
     }
     this._clearRoomFocus();

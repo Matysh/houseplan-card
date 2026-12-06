@@ -6,6 +6,7 @@ test('a late model frame wakes the waiting floor only after its current copy', (
   const attributes = new Set(['data-hp-plan-3d-ready']);
   const canvas = {
     ownerDocument: { defaultView: null },
+    closest: () => null,
     hasAttribute: key => attributes.has(key),
     setAttribute: key => attributes.add(key),
     removeAttribute: key => attributes.delete(key),
@@ -39,9 +40,10 @@ test('a late model frame wakes the waiting floor only after its current copy', (
       this.canvas = canvas; this.view = view; this.paint = paint;
     }
     present(presentation, crop, markers, outlines, stamp) { submitted.push(stamp); }
+    layoutSize() { return { width: 100, height: 100 }; }
     dispose() {}
   } };
-  card.presentation = { preset: {}, sectionHeight: 10 };
+  card.presentation = { world: { visualScale: 1 }, preset: {}, sectionHeight: 10 };
   const paintedMarkers = new Set();
   const paint = stamp => card.host.paint(paintedMarkers, new Set(), true, stamp);
   card.sync(); paint(submitted[0]);

@@ -11,6 +11,7 @@ import { PAINT_BARRIER_MAX_MS, RECOVERY_OVERLAY_DELAY_MS } from './visual-contin
 import type { Plan3dOutputEvent } from './plan-3d-viewport';
 import { plan3dFailurePhase, type Plan3dFailurePhase } from './plan-3d-failure';
 import { beginPlan3dStartup } from './plan-3d-startup-guard';
+import { Plan3dDomChanges, samePlan3dValues } from './plan-3d-dom-changes';
 
 export type Plan3dRuntime = typeof import('./plan-3d-runtime');
 const ISO_RETRY_ASSET = '__HOUSEPLAN_ISO_RETRY_ASSET__';
@@ -42,6 +43,7 @@ interface CardPlan3dPort {
   protectScene(hold: boolean): void;
   report(event: string, generation: number): void;
   reducedMotion(): boolean;
+  appearanceKey?(): string;
   contacts(): LiveRuntime['contacts'] | undefined;
   view(): FrameRect;
   redraw(): void;
@@ -59,6 +61,24 @@ interface CardPlan3dPort {
 type PreviewWorld = Pick<Plan3dPresentation['world'], 'floorInk' | 'rooms' | 'panels'>;
 type PreviewSources = { [K in keyof PreviewWorld]-?: () => PreviewWorld[K] };
 type Recovery = { retained?: string; cachedPanel?: boolean; showStatus: boolean; timer?: number; assetsTimer?: number; assetsTimedOut?: boolean };
+type MarkerMeasurement = {
+  geometry: Parameters<Plan3dRuntime['readPlan3dMarkerFaces']>[1];
+  placement: readonly unknown[];
+  marker?: Plan3dMarker;
+};
+
+function samePresentation(a: Plan3dPresentation | undefined, b: Plan3dPresentation): boolean {
+  if (!a || a.navigation !== b.navigation) return false;
+  const { world: oldWorld, navigation: _oldNavigation, ...oldPresentation } = a;
+  const { world, navigation: _navigation, ...presentation } = b;
+  const { floorInk: oldInk, modelAssets: _oldAssets, ...oldData } = oldWorld;
+  const { floorInk, modelAssets: _assets, ...data } = world;
+  // Capture closures and decoded assets are owned by floor ink and the model
+  // revision respectively, not by a render pass's freshly allocated closure.
+  return samePlan3dValues(oldPresentation, presentation) && samePlan3dValues(oldData, data)
+    && samePlan3dValues(oldInk && [oldInk.scope, oldInk.key, oldInk.bounds, oldInk.detail],
+      floorInk && [floorInk.scope, floorInk.key, floorInk.bounds, floorInk.detail]);
+}
 
 /** Owns the optional renderer and its canvas. Imports of the renderer are
  * deferred until the card asks for an isometric View. */
@@ -92,6 +112,14 @@ export class CardPlan3d {
   private lastScope?: string;
   private lastStructure?: string;
   private paintedStamp?: string;
+  private authored?: Plan3dDomChanges;
+  private measured = new Map<HTMLElement, MarkerMeasurement>();
+  private measuredVacuum: readonly Plan3dMarker[] = [];
+  private lastSync?: { presentation: Plan3dPresentation; stamp?: string; view: FrameRect; appearance: string; vacuum?: Plan3dVacuumFrame };
+  private readonly fontsChanged = () => {
+    this.lastSync = undefined;
+    if (this.host && this.port.connected()) this.sync();
+  };
   private generation = 0;
   private recovery?: Recovery;
   entering = false;
@@ -311,6 +339,12 @@ export class CardPlan3d {
 
   private disposeHost(): void {
     this.finishStartup();
+    this.host?.canvas.ownerDocument.fonts?.removeEventListener('loadingdone', this.fontsChanged);
+    this.authored?.dispose();
+    this.authored = undefined;
+    this.lastSync = undefined;
+    this.measured.clear();
+    this.measuredVacuum = [];
     if (this.host) for (const marker of this.port.root().querySelectorAll('[data-hp-3d-native],[data-hp-3d-native-outline]')) {
       marker.removeAttribute('data-hp-3d-native');
       marker.removeAttribute('data-hp-3d-native-outline');
@@ -458,21 +492,62 @@ export class CardPlan3d {
           else if (this.host === host) this.onOutput(event);
         });
         this.host = host;
+        const stage = canvas.closest('.stage');
+        if (stage) this.authored = new Plan3dDomChanges(stage, () => {
+          if (this.host === host && this.port.connected()) this.sync();
+        });
+        canvas.ownerDocument.fonts?.addEventListener('loadingdone', this.fontsChanged);
         if (openingEvent) this.onOutput(openingEvent);
       }
+      if (!this.host) return;
       const contacts = this.port.contacts();
-      const markers = [...root.querySelectorAll<HTMLElement>('.dev[data-hp-3d-device]')].flatMap(element => {
+      const stamp = this.stamp(), nextView = this.port.view();
+      const size = this.host.layoutSize();
+      const appearance = [this.port.appearanceKey?.(), size.width, size.height, canvas.ownerDocument.defaultView?.devicePixelRatio,
+        presentation.world.visualScale, presentation.preset.rotDeg].join('|');
+      const previous = this.lastSync;
+      const viewChanged = !previous || !samePlan3dValues(previous.view, nextView);
+      const sceneChanged = !samePresentation(previous?.presentation, presentation);
+      const observed = this.authored?.take() ?? true;
+      const dirty = observed === true ? undefined : observed;
+      const all = !previous || !dirty || appearance !== previous.appearance || viewChanged;
+      const vacuumFrameChanged = !samePlan3dValues(previous?.vacuum, this.vacuumFrame);
+      if (!all && !sceneChanged && !vacuumFrameChanged && !dirty.size
+        && previous.stamp === stamp && this.host.keepsFullPixels && !this.host.outputBlocked
+        && this.port.switchPhase() !== 'waiting' && !this.recovering) return;
+      const targets = all ? [...root.querySelectorAll<HTMLElement>('.dev[data-hp-3d-device]')]
+        : [...this.measured.keys()];
+      if (all) {
+        const owners = new Set(root.querySelectorAll<HTMLElement>('[data-hp-world],' + vacuumSelector));
+        this.authored?.reconcileGlyphs(owners);
+        for (const owner of owners) this.authored?.observeGlyphs(owner);
+      } else {
+        for (const owner of dirty) this.authored?.observeGlyphs(owner);
+      }
+      const measurements = new Map<HTMLElement, MarkerMeasurement>();
+      const markers = targets.flatMap(element => {
         const id = element.dataset.id ?? '', placement = this.devices?.get(id);
         const geometry = contacts?.volumeFaces(id);
         const diameter = placement?.deviceSize;
         if (!placement || !diameter || !geometry) return [];
-        const faces = runtime.readPlan3dMarkerFaces(element, geometry, presentation.preset.rotDeg);
-        const opacity = element.matches('.unavail:not(.led-badge)')
-          ? Number.parseFloat(element.ownerDocument.defaultView?.getComputedStyle(element)
-            .getPropertyValue('--hp-device-offline-opacity') ?? '') || 1 : 1;
-        return faces?.length ? [{ id, center: placement.floorAnchor, diameter, height: placement.deviceHeight ?? presentation.sectionHeight, thickness: placement.deviceThickness,
-          faces, opacity }] : [];
+        const height = placement.deviceHeight ?? presentation.sectionHeight, thickness = placement.deviceThickness;
+        const position = [placement.floorAnchor, diameter, height, thickness];
+        let measurement = this.measured.get(element);
+        if (all || dirty?.has(element) || !measurement || !samePlan3dValues(measurement.geometry, geometry)
+          || !samePlan3dValues(measurement.placement, position)) {
+          const faces = runtime.readPlan3dMarkerFaces(element, geometry, presentation.preset.rotDeg);
+          const opacity = element.matches('.unavail:not(.led-badge)')
+            ? Number.parseFloat(element.ownerDocument.defaultView?.getComputedStyle(element)
+              .getPropertyValue('--hp-device-offline-opacity') ?? '') || 1 : 1;
+          measurement = { geometry, placement: position,
+            marker: faces?.length ? { id, center: placement.floorAnchor, diameter, height, thickness, faces, opacity } : undefined };
+        }
+        measurements.set(element, measurement);
+        return measurement.marker ? [measurement.marker] : [];
       });
+      this.measured = measurements;
+      const vacuumChanged = all || vacuumFrameChanged || [...dirty].some(node => node.matches(vacuumSelector));
+      if (vacuumChanged) this.measuredVacuum = this.vacuumMarkers(root, presentation);
       const opacityByMarker = new Map(markers.map(marker => [marker.id, marker.opacity]));
       const outlines = contacts?.volumeOutlines(new Set(opacityByMarker.keys()), new Map(markers.map(marker => [marker.id, this.devices?.get(marker.id)?.deviceHeightLevel ?? 'auto']))).map(group => ({
         ...group, height: this.devices?.get(group.members[0])?.deviceHeight,
@@ -480,7 +555,9 @@ export class CardPlan3d {
         opacity: Math.max(...group.members.map(id => opacityByMarker.get(id) ?? 1)),
       }));
       this.submitted = this.prepareScope();
-      this.host.present(presentation, this.port.view(), [...markers, ...this.vacuumMarkers(root, presentation)], outlines, this.submitted?.stamp);
+      this.lastSync = { presentation, stamp, view: { ...nextView }, appearance, vacuum: this.vacuumFrame };
+      this.host.present(presentation, nextView, [...markers, ...this.measuredVacuum], outlines, this.submitted?.stamp,
+        all ? true : dirty, sceneChanged || viewChanged);
     } catch (error) {
       fail(plan3dFailurePhase(error, 'context'));
     }
