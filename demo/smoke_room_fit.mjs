@@ -37,6 +37,9 @@ const out = await page.evaluate(async () => {
     }
     await c.updateComplete;
   };
+  const viewPose = () => ({ zoom: c._zoom, viewBox: { ...c._view } });
+  const samePose = (a, b) => Math.abs(a.zoom - b.zoom) < 1e-8
+    && ['x', 'y', 'w', 'h'].every(key => Math.abs(a.viewBox[key] - b.viewBox[key]) < 1e-8);
   const waitMs = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
   const waitRoomDecision = () => waitMs(370);
   const pointer = (target, type, id, x = 500, y = 300, extra = {}) =>
@@ -294,6 +297,15 @@ const out = await page.evaluate(async () => {
     && Object.values(isoMargins).every((value) => value >= 0.099)
     && (c._zoom === 8 || Math.min(...Object.values(isoMargins)) <= 0.102);
 
+  const presetBeforeFit = viewPose();
+  for (const id of [16880, 16881, 16882, 16883]) {
+    pointer(c._stageEl, 'pointerdown', id, 15, 500);
+    pointer(c._stageEl, 'pointerup', id, 15, 500);
+    if (id % 2 === 1) await waitCamera();
+    if (id === 16881) result.presetDoubleFitChangesCamera = !samePose(viewPose(), presetBeforeFit);
+  }
+  result.presetRepeatReturnsPreviousZoomAndCenter = samePose(viewPose(), presetBeforeFit) && !host.freeCamera;
+
   const kiosk = document.createElement('houseplan-card');
   kiosk.setConfig({ type: 'custom:houseplan-card', kiosk: true, cycle: 0 });
   kiosk.hass = c.hass;
@@ -345,12 +357,17 @@ const out = await page.evaluate(async () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
   result.kioskBackgroundDoubleTapStillResets = Math.abs(kiosk._zoom - 1) < 1e-9;
+  for (const id of [15213, 15214]) {
+    kioskPointer(kiosk._stageEl, 'pointerdown', id);
+    kioskPointer(kiosk._stageEl, 'pointerup', id);
+  }
+  result.kioskRepeatKeepsFit = kiosk._zoom === 1 && !kiosk._cameraTransition.active;
   kiosk.remove();
 
   return result;
 });
 
-// #1687: exercise the native event path for both inputs in every real editor.
+// #1687, #1688: native input fits and restores the camera in each mode.
 const editors = await launch({ width: 1180, height: 900 }, 1, [], { hasTouch: true });
 try {
   const editorPage = editors.page;
@@ -380,35 +397,78 @@ try {
   });
   const zoomIn = () => editorPage.evaluate(async () => {
     const card = window.__card;
-    card._applyView(2);
+    const box = card._view;
+    card._applyView(2, box.x + box.w * .62, box.y + box.h * .40);
     card.requestUpdate();
     await card.updateComplete;
   });
-  for (const mode of ['plan', 'devices', 'decor']) {
+  const sameView = (a, b) => a.zoom === b.zoom && a.mode === b.mode
+    && a.room === b.room && a.rev === b.rev && a.layout === b.layout
+    && ['x', 'y', 'w', 'h'].every(key => Math.abs(a.view[key] - b.view[key]) < 1e-8);
+  const double = async input => {
+    const p = await point();
+    if (input === 'mouse') await editorPage.mouse.dblclick(p.x, p.y);
+    else {
+      await editorPage.touchscreen.tap(p.x, p.y);
+      await editorPage.touchscreen.tap(p.x, p.y);
+    }
+    await settled();
+  };
+  for (const mode of ['view', 'plan', 'devices', 'decor']) {
     await editorPage.evaluate(async mode => {
       await window.__hpTest.setMode(mode);
-      if (mode !== 'devices') await window.__hpTest.setTool('select');
+      if (mode === 'plan' || mode === 'decor') await window.__hpTest.setTool('select');
       await window.__hpTest.settled();
     }, mode);
     await settled();
     await editorPage.evaluate(() => window.__card._fitAll());
     await settled();
     const fit = await camera();
-    out[`${mode}FixtureIsInEditor`] = fit.mode === mode && fit.zoom === 1;
+    out[`${mode}FixtureIsInMode`] = fit.mode === mode && fit.zoom === 1;
     for (const input of ['mouse', 'touch']) {
       await zoomIn();
-      const p = await point();
-      if (input === 'mouse') await editorPage.mouse.dblclick(p.x, p.y);
-      else {
-        await editorPage.touchscreen.tap(p.x, p.y);
-        await editorPage.touchscreen.tap(p.x, p.y);
-      }
-      await settled();
+      const before = await camera();
+      await double(input);
       const actual = await camera();
-      out[`${mode}-${input}FitMatchesCommand`] = actual.zoom === fit.zoom && actual.mode === mode
-        && actual.room === null && actual.rev === fit.rev && actual.layout === fit.layout
-        && ['x', 'y', 'w', 'h'].every(key => Math.abs(actual.view[key] - fit.view[key]) < 1e-8)
-        || JSON.stringify({ actual, fit });
+      out[`${mode}-${input}FitMatchesCommand`] = sameView(actual, fit) || JSON.stringify({ actual, fit });
+      await double(input);
+      const restored = await camera();
+      out[`${mode}-${input}RepeatRestoresZoomAndCenter`] = sameView(restored, before)
+        || JSON.stringify({ restored, before });
+    }
+    if (mode === 'view') {
+      const hostSpace = await editorPage.evaluate(() => {
+        const card = window.__card;
+        return { current: card._space, other: card._model.find(item => item.id !== card._space)?.id };
+      });
+      const invalidations = {
+        wheel: async () => {
+          const p = await point();
+          await editorPage.mouse.move(p.x, p.y);
+          await editorPage.mouse.wheel(0, -100);
+        },
+        pan: async () => {
+          const p = await point();
+          await editorPage.mouse.move(p.x, p.y);
+          await editorPage.mouse.down();
+          await editorPage.mouse.move(p.x + 55, p.y - 20);
+          await editorPage.mouse.up();
+        },
+        fitButton: () => editorPage.locator('[data-hp="zoom-fit"]').evaluate(button => button.click()),
+        spaceChange: async () => {
+          if (!hostSpace.other) throw new Error('test needs a second space');
+          await editorPage.evaluate(id => window.__hpTest.switchSpace(id), hostSpace.other);
+        },
+      };
+      for (const [action, invalidate] of Object.entries(invalidations)) {
+        await zoomIn();
+        await double('mouse');
+        const armed = await editorPage.evaluate(() => !!window.__card._doubleFitReturn);
+        await invalidate();
+        await settled();
+        out[`clearReturnOn-${action}`] = armed && await editorPage.evaluate(() => !window.__card._doubleFitReturn);
+      }
+      await editorPage.evaluate(id => window.__hpTest.switchSpace(id), hostSpace.current);
     }
     if (mode === 'plan') {
       await editorPage.evaluate(() => window.__hpTest.setTool('draw'));

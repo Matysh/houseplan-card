@@ -81,6 +81,21 @@ try {
   assert.deepEqual(middle.crop, approach.crop, 'middle drag does not change the stored preset crop');
   assert.ok(distance(middle.position,approach.position)<1e-8, 'middle drag does not move the free eye');
 
+  // The repeated native gesture restores the physical camera and lens, not
+  // the retained scalar and crop of the underlying fixed preset.
+  const beforeFit = await page.evaluate(() => window.__isoPaint._plan3dHost.freeCameraPose);
+  const [fitX, fitY] = coords(box, .12, .87);
+  await page.mouse.dblclick(fitX, fitY);
+  const fitted = await page.evaluate(() => window.__isoPaint._plan3dHost.freeCameraPose);
+  assert.ok(distance(fitted.position, beforeFit.position) > 5, 'first double click fits the free camera');
+  await page.mouse.dblclick(fitX, fitY);
+  await page.waitForFunction(() => !window.__isoPaint._plan3dHost.returning);
+  const restored = await page.evaluate(() => window.__isoPaint._plan3dHost.freeCameraPose);
+  for (const field of ['position', 'focus', 'lens']) {
+    assert.ok(distance(restored[field], beforeFit[field]) < 1e-6, `repeated double click restores ${field}`);
+  }
+  assert.equal((await read(page)).zoom, initial.zoom);
+
   await page.evaluate(() => {
     const host = window.__isoPaint._plan3dHost, animate = host.animateFreeTo;
     window.__freeCameraReturnOwners = [];

@@ -86,9 +86,28 @@ const out = await page.evaluate(async () => {
   root.querySelector('[data-hp="summary-toggle"]').click();
   await until(() => root.querySelector('.summary-overlay:not([inert])'), 'summary shown'); await sleep(250);
   await fit();
+  const fitted = c._cameraState();
   const savedZoom = c._zoom * 1.5; c._zoomBySpace[c._space] = savedZoom; c._restoreZoom();
   await until(() => !c._screenReferencePending && !c._cameraTransition.active, 'saved zoom');
   out.restoreSavedScalarAndFreeCenter = Math.abs(c._zoom - savedZoom) < 1e-8 && centered(true, false);
+  c._view = { ...c._view, x: c._view.x + 50 };
+  c.requestUpdate(); await c.updateComplete;
+  const working = c._cameraState();
+  const sameCamera = (a, b) => Math.abs(a.zoom - b.zoom) < 1e-8
+    && ['x', 'y', 'w', 'h'].every(key => Math.abs(a.viewBox[key] - b.viewBox[key]) < 1e-7);
+  const doubleFit = async () => {
+    c._toggleDoubleFit();
+    await until(() => !c._screenFitRequest && !c._cameraTransition.active, 'double fit');
+    await c.updateComplete; await sleep(50);
+  };
+  await doubleFit();
+  out.doubleFitMatchesSummaryFitCommand = sameCamera(c._cameraState(), fitted)
+    || JSON.stringify({ fitted, actual: c._cameraState() });
+  await doubleFit();
+  const returned = c._cameraState();
+  out.doubleFitReturnsOffCenterSummaryCamera = sameCamera(returned, working)
+    || JSON.stringify({ working, returned });
+
   await c._requestMode('devices', false);
   await until(() => c._mode === 'devices' && !c._modeTransitionBusy, 'devices editor');
   c._view = { ...c._view, x: c._view.x + 50 }; c.requestUpdate(); await c.updateComplete;

@@ -452,6 +452,10 @@ produce a zero-sized SVG `viewBox`.
   and in the Devices editor outside LED drawing, the same shortcut fits from
   free canvas space. Objects and edit handles retain their gestures. The
   camera stays in the editor and a single tap never fits a room there.
+  In ordinary View and the editors, repeating the gesture from its fitted
+  camera returns to the preceding zoom and centre. Free 3D restores its
+  physical pose and lens. A manual pan or zoom, Fit all from another control,
+  or a space change discards the previous camera. Kiosk only fits.
 * **The lock is final, at the release too** (audit DEV-1DA1-02). The
   release used to ask `swipeTarget()` again from the raw start→end
   vector, ignoring the lock — so a *curved* gesture (a short vertical

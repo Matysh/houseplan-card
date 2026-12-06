@@ -92,6 +92,23 @@ export class Plan3dHost {
   };
 
   get freeCamera(): boolean { return !!this.free; }
+  get freeCameraPose(): FreeCameraState | undefined { return this.free?.state(); }
+
+  matchesFreeCameraPose(pose: FreeCameraState): boolean {
+    const current = this.freeCameraPose;
+    const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+    return !!current && near(current.yaw, pose.yaw) && near(current.elevation, pose.elevation)
+      && near(current.aspect, pose.aspect) && near(current.minimum, pose.minimum)
+      && current.position.every((value, i) => near(value, pose.position[i]))
+      && current.focus.every((value, i) => near(value, pose.focus[i]))
+      && current.lens.every((value, i) => near(value, pose.lens[i]));
+  }
+
+  restoreFreeCameraPose(pose: FreeCameraState): void {
+    this.cancelReturn();
+    this.animateFreeTo(pose, () => {});
+  }
+
   get freeAzimuth(): number | undefined { return this.free?.azimuth; }
   get routeMotionActive(): boolean { return this.routesMoving; }
   get needsCameraSubmission(): boolean { return !!this.returnPending; }

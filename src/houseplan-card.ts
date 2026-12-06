@@ -325,6 +325,8 @@ import {
   roomFitPlanBounds, planGestureOwnerAtSection, planGestureOwnerFromPath, STAGE_TAP_DISTANCE_PX,
   type RoomFitGestureCandidate,
 } from './room-fit';
+import type { FreeCameraState } from './plan-3d-free-camera';
+import type { Plan3dHost } from './plan-3d-host';
 import type { FurniturePlacementPress } from './furniture-placement-press';
 import { authoredHouseplanViewport, liveGridBounds, scheduleHouseplanViewport, commitHouseplanViewport, cancelHouseplanViewportPaint } from './live-viewport';
 import { ENTRY_BUILD_FINGERPRINT, EditorRuntimeLoader, lazyLoadFailureMessage, safeRuntimeDiagnostic, type EditorRuntimeLoaderState } from './editor-runtime-loader';
@@ -521,6 +523,10 @@ const POINTER_HOVER_TARGET_SELECTOR = 'hp-dialog, hp-help, hp-color-opacity, hp-
 const NORM_W = 1000; // side of the render space — the canvas is square (v1.48.0)
 /** Short semantic-event / direct-terminal-transition window. Event uses
     three sequential 1.1 s waves; motion cool-down itself never animates. */
+
+type DoubleFitReturn =
+  | { kind: 'viewport'; previous: CameraState; fitted: CameraState | null }
+  | { kind: 'spatial'; host: Plan3dHost; previous: FreeCameraState; fitted: FreeCameraState };
 
 /** Smallest rectangle holding both (docs/CANVAS.md §4). */
 const unionRect = (a: Rect, b: Rect): Rect => {
@@ -3437,10 +3443,11 @@ export class HouseplanCard extends LitElement {
   private _roomFocus: { spaceId: string; roomId: string } | null = null;
   /** Pointer owner captured from the actually painted event path. */
   private _roomPointer: RoomFitGestureCandidate | null = null;
+  private _doubleFitReturn: DoubleFitReturn | null = null;
   private readonly _planTaps = new PlanTapGestureController({
     ownerOf: event => this._planGestureOwner(event),
     current: () => ({ spaceId: this._space, enabled: this._doubleFitEnabled }),
-    fitAll: () => this._fitAll('double-tap'),
+    fitAll: () => this._toggleDoubleFit(),
     fitRoom: (roomId) => this._fitRoom(roomId),
   });
   private readonly _deviceHits = new DeviceHitController((before, after) => {
@@ -3899,6 +3906,7 @@ export class HouseplanCard extends LitElement {
     const free = screenFreeArea(...size, this._centerSummary ? geometry.panel : null);
     const reference = screenCameraTarget(vb, display, this._sceneRotation, size, free, this._hasScreenProfile ? screen.zoom ?? 1 : 1, this._sceneDepthScale);
     if (!reference) return;
+    if (!explicit && key !== this._screenReferenceKey) this._doubleFitReturn = null;
     this._screenReference = reference; this._screenReferenceKey = key;
     this._screenSummaryVisible = !!geometry.panel;
     this._screenRecoveredCamera = false;
@@ -3908,6 +3916,11 @@ export class HouseplanCard extends LitElement {
       const multiplier = this._screenRestoreZoom === null ? 1 : this._screenRestoreZoom / reference.camera.zoom;
       const target = explicit || this._screenRestoreZoom !== null
         ? screenCameraTarget(vb, display, this._sceneRotation, size, free, explicit ? 1 : multiplier, this._sceneDepthScale)! : reference;
+      if (explicit === 'double-tap' && this._doubleFitReturn?.kind === 'viewport') {
+        const bookmark = this._doubleFitReturn;
+        this._doubleFitReturn = sameCameraState(bookmark.previous, target.camera)
+          ? null : { ...bookmark, fitted: target.camera };
+      }
       this._cancelCameraTransition(false);
       this._screenCameraTransition = true;
       this._screenCameraAutomatic = !explicit;
@@ -9058,6 +9071,7 @@ export class HouseplanCard extends LitElement {
 
   private _clearRoomFocus(pointer = false): void {
     this._clearPlanTapSequence();
+    this._doubleFitReturn = null;
     this._roomFocus = null;
     if (pointer) this._roomPointer = null;
   }
@@ -9079,7 +9093,7 @@ export class HouseplanCard extends LitElement {
   /** Apply or retarget one room command without introducing a second RAF owner. */
   private _fitRoom(roomId: string, animate = true): boolean {
     if (this._mode !== 'view') return false;
-    this._clearPlanTapSequence();
+    this._clearRoomFocus();
     const space = this._spaceModel();
     const room = space?.rooms.find((item) => item.id === roomId);
     if (!space || !room) {
@@ -9147,6 +9161,41 @@ export class HouseplanCard extends LitElement {
       this.requestUpdate();
     }
     return true;
+  }
+
+  /** Only a successful fit from this gesture supplies a camera to return to. */
+  private _toggleDoubleFit(): void {
+    if (this._kiosk) return this._fitAll('double-tap');
+    const bookmark = this._doubleFitReturn;
+    const host = this._navigation3d;
+    const pose = host?.freeCameraPose;
+    if (host && pose) {
+      if (bookmark?.kind === 'spatial' && bookmark.host === host && host.matchesFreeCameraPose(bookmark.fitted)) {
+        this._clearRoomFocus();
+        host.restoreFreeCameraPose(bookmark.previous);
+        return;
+      }
+      this._fitAll('double-tap');
+      const fitted = host.freeCameraPose;
+      if (fitted && !host.matchesFreeCameraPose(pose))
+        this._doubleFitReturn = { kind: 'spatial', host, previous: pose, fitted };
+      return;
+    }
+    const current = this._cameraState();
+    if (bookmark?.kind === 'viewport' && bookmark.fitted && sameCameraState(bookmark.fitted, current)) {
+      this._clearRoomFocus();
+      this._prepareCameraCommand();
+      const bounds = unionRect(fitView(this._baseVb(), this._stageAspect()), bookmark.previous.viewBox);
+      this._startCameraTransition(bookmark.previous, bounds, 'double-tap', CAMERA_FIT_MS);
+      return;
+    }
+    if (bookmark?.kind === 'viewport' && !bookmark.fitted && this._screenFitRequest === 'double-tap') return;
+
+    this._fitAll('double-tap');
+    const fitted = this._screenFitRequest === 'double-tap' ? null
+      : this._cameraTransition.target ?? this._cameraState();
+    if (!fitted || !sameCameraState(current, fitted))
+      this._doubleFitReturn = { kind: 'viewport', previous: current, fitted };
   }
 
   /** «Вписать всё» (docs/CANVAS.md §8) — the toolbar button and the "home is

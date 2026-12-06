@@ -434,6 +434,8 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 
 &emsp;&emsp;The canvas is effectively infinite: objects may be drawn outside the original plan square. **Fit all** frames the actual content. In an editor, double-click or double-tap a free spot on the canvas to fit the plan without leaving the editor. Use **Select** in Plan and Background. In Devices, finish drawing the LED strip first. The View and kiosk touch gestures below are supported; editor touch is best effort, so use a desktop for precise drawing, Resize, keyboard modifiers and double-click properties.
 
+&emsp;&emsp;In View and the editors, repeat the double-click or double-tap while the plan is still fitted to return to the previous zoom and centre. Panning, zooming, using the **Fit all** button or changing spaces clears that return point.
+
 | Scenario | Mouse | Touch View | Touch editors | Keyboard |
 |---|---|---|---|---|
 | Zoom and pan | Wheel; drag empty space; `−`/`+`; double-click background/room to Fit all | Pinch; drag; double-tap background/room to Fit all | Double-tap free canvas space to Fit all in Select or in Devices outside LED drawing | — |

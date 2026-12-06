@@ -231,7 +231,9 @@ touch or pen replacement for the room window.
 
 A double tap on free canvas space fits the plan in Plan and Background with
 Select active, and in Devices when the LED drawing tool is inactive. Objects
-and edit handles keep their gestures.
+and edit handles keep their gestures. In ordinary View and the editors, a
+second double tap from the fitted view restores the previous zoom and centre.
+Pan, zoom, Fit all and space changes clear that return point.
 
 ## What “best-effort editors” means
 
