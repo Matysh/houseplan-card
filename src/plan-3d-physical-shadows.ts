@@ -11,7 +11,8 @@ const UPS = [[0,-1,0],[0,-1,0],[0,0,1],[0,0,-1],[0,-1,0],[0,-1,0]];
 const IDENTITY = new Matrix4();
 const SOLAR_FLOOR_MAX_Y = Math.sin(20 * Math.PI / 180);
 const SOLAR_FLOOR_ALIGNMENT_END_Y = Math.sin(24 * Math.PI / 180);
-type Shot = { camera: Camera; sun?: boolean };
+type ShadowTile = readonly [column: number, row: number, span: number];
+type Shot = { key: string; camera: Camera; sun?: boolean };
 
 // Keep the original eight-decimal GLSL samples, then round to the float32
 // values the shader sees. Uploading the shared kernel as a uniform avoids
@@ -71,6 +72,9 @@ export class Plan3dPhysicalShadows {
   private readonly ownedGeometry = new Set<BufferGeometry>();
   private target?: WebGLRenderTarget;
   private data?: DataTexture;
+  private format?: string;
+  /** Only the tiles referenced by current shadow metadata remain resident. */
+  private renderedSlots = new Map<string, ShadowTile>();
   readonly uniforms = {
     uHpShadowAtlas: { value: null as DepthTexture | null },
     uHpShadowData: { value: null as DataTexture | null },
@@ -191,9 +195,11 @@ export class Plan3dPhysicalShadows {
     this.scene.clear();
     this.box.makeEmpty();
     this.geometryKey = '';
+    this.renderedSlots.clear();
   }
 
   invalidate(): void {
+    this.renderedSlots.clear();
     this.dirty = true;
     this.uniforms.uHpShadowsReady.value = false;
   }
@@ -203,6 +209,8 @@ export class Plan3dPhysicalShadows {
     this.data?.dispose();
     this.target = undefined;
     this.data = undefined;
+    this.format = undefined;
+    this.renderedSlots.clear();
     this.uniforms.uHpShadowAtlas.value = null;
     this.uniforms.uHpShadowData.value = null;
     this.uniforms.uHpShadowsReady.value = false;
@@ -217,6 +225,7 @@ export class Plan3dPhysicalShadows {
     const center = this.box.getCenter(new Vector3()), extent = this.box.getSize(new Vector3());
     const diagonal = Math.max(1, extent.length());
     const shots: Shot[] = [], starts: Array<[number,number]> = [], suns = new Map<string,number>();
+    const pointCopies = new Map<string, number>();
     for (const source of this.sources) {
       if (!activeCaster(source)) { starts.push([-1, 0]); continue; }
       if (source.sun) {
@@ -258,17 +267,20 @@ export class Plan3dPhysicalShadows {
           const pad = Math.max(4,Math.max(width,height)*.035);
           camera.left = Math.min(...corners.map(p=>p.x))-pad; camera.right = Math.max(...corners.map(p=>p.x))+pad;
           camera.bottom = Math.min(...corners.map(p=>p.y))-pad; camera.top = Math.max(...corners.map(p=>p.y))+pad;
-          camera.updateProjectionMatrix(); shots.push({camera,sun:true});
+          camera.updateProjectionMatrix(); shots.push({key: 'sun:' + key,camera,sun:true});
         }
         starts.push([first,1]);
       } else {
         starts.push([shots.length,6]);
         const [x,z] = source.points[0], position = new Vector3(x,source.height,z);
+        const recipe = JSON.stringify([x, source.height, z]);
+        const copy = pointCopies.get(recipe) ?? 0;
+        pointCopies.set(recipe, copy + 1);
         for (let i=0;i<6;i++) {
           const camera = new PerspectiveCamera(90,1,Math.max(.01,diagonal*.0005),diagonal*3+position.distanceTo(center));
           camera.position.copy(position); camera.up.fromArray(UPS[i]);
           camera.lookAt(position.clone().add(new Vector3().fromArray(AXES[i]))); camera.updateMatrixWorld(true);
-          shots.push({camera});
+          shots.push({key: `${recipe}:${copy}:${i}`, camera});
         }
       }
     }
@@ -276,12 +288,19 @@ export class Plan3dPhysicalShadows {
 
     // Aperture tiles spend resolution on the rays that enter the building,
     // not empty space around the house. Keep the shared atlas bounded.
-    const { dimension, tiles } = packShadowAtlas(shots.map(shot => !!shot.sun));
+    const { dimension, tiles: packed } = packShadowAtlas(shots.map(shot => !!shot.sun));
     // Depth32 + the unused R8 color attachment stay within 20 MiB per view.
     const maximumEdge = Math.min(2048, renderer.capabilities.maxTextureSize);
     if (dimension > maximumEdge) throw new Plan3dRenderError('resource');
     const tile = Math.min(512, 2 ** Math.floor(Math.log2(maximumEdge / dimension)));
     const edge = dimension * tile;
+    const format = `${dimension}:${tile}`;
+    const previousSlots = this.format === format ? this.renderedSlots : new Map<string, ShadowTile>();
+    const tiles = retainShadowTiles(shots.map(shot => shot.key), packed, dimension, previousSlots);
+    const update = shots.map(({key}, i) => {
+      const before = previousSlots.get(key), after = tiles[i];
+      return !before || before[0] !== after[0] || before[1] !== after[1] || before[2] !== after[2];
+    });
     if (!this.target || this.target.width !== edge) {
       this.target?.dispose();
       this.target = new WebGLRenderTarget(edge, edge, {
@@ -298,26 +317,39 @@ export class Plan3dPhysicalShadows {
       values.push(...projection.elements, x / dimension, y / dimension, span / dimension, span / dimension,
         ...projection.clone().invert().transpose().elements);
     }
-    const pixels = new Float32Array(WIDTH*Math.max(1,Math.ceil(values.length/(WIDTH*4)))*4); pixels.set(values);
-    this.data?.dispose(); this.data = new DataTexture(pixels,WIDTH,pixels.length/(WIDTH*4),RGBAFormat,FloatType);
-    this.data.minFilter=this.data.magFilter=NearestFilter; this.data.needsUpdate=true;
-    const previous = renderer.getRenderTarget(), viewport = renderer.getViewport(new Vector4()), scissor = renderer.getScissor(new Vector4());
-    const scissorTest=renderer.getScissorTest(), autoClear=renderer.autoClear;
-    const clearColor=renderer.getClearColor(new Color()), clearAlpha=renderer.getClearAlpha();
-    try {
-      renderer.setRenderTarget(this.target);
-      assertPlan3dFramebuffer(renderer.getContext());
-      renderer.autoClear=false; renderer.setScissorTest(false);
-      renderer.setClearColor(0xffffff,1); renderer.clear(true,true,true); renderer.setScissorTest(true);
-      for (const [i,{camera}] of shots.entries()) {
-        const [column, row, span] = tiles[i], x = column * tile, y = row * tile, size = span * tile;
-        renderer.setViewport(x,y,size,size); renderer.setScissor(x,y,size,size);
-        renderer.render(this.scene,camera);
-      }
-    } finally {
-      renderer.setRenderTarget(previous); renderer.setViewport(viewport); renderer.setScissor(scissor);
-      renderer.setScissorTest(scissorTest); renderer.setClearColor(clearColor,clearAlpha); renderer.autoClear=autoClear;
+    const rows = Math.max(1,Math.ceil(values.length/(WIDTH*4)));
+    if (this.data?.image.height !== rows) {
+      this.data?.dispose();
+      this.data = new DataTexture(new Float32Array(WIDTH*rows*4),WIDTH,rows,RGBAFormat,FloatType);
+      this.data.minFilter=this.data.magFilter=NearestFilter;
     }
+    (this.data.image.data as Float32Array).set(values);
+    this.data.needsUpdate=true;
+    if (update.some(Boolean)) {
+      const previous = renderer.getRenderTarget(), viewport = renderer.getViewport(new Vector4()), scissor = renderer.getScissor(new Vector4());
+      const scissorTest=renderer.getScissorTest(), autoClear=renderer.autoClear;
+      const clearColor=renderer.getClearColor(new Color()), clearAlpha=renderer.getClearAlpha();
+      try {
+        renderer.setRenderTarget(this.target);
+        assertPlan3dFramebuffer(renderer.getContext());
+        renderer.autoClear=false; renderer.setScissorTest(true);
+        renderer.setClearColor(0xffffff,1);
+        for (const [i,{camera}] of shots.entries()) {
+          if (!update[i]) continue;
+          const [column, row, span] = tiles[i], x = column * tile, y = row * tile, size = span * tile;
+          renderer.setViewport(x,y,size,size); renderer.setScissor(x,y,size,size);
+          // A reused physical slot must start with an empty depth buffer.
+          // Clearing the whole target would discard still-current neighbours.
+          renderer.clear(true,true,true);
+          renderer.render(this.scene,camera);
+        }
+      } finally {
+        renderer.setRenderTarget(previous); renderer.setViewport(viewport); renderer.setScissor(scissor);
+        renderer.setScissorTest(scissorTest); renderer.setClearColor(clearColor,clearAlpha); renderer.autoClear=autoClear;
+      }
+    }
+    this.format = format;
+    this.renderedSlots = new Map(shots.map(({key}, i) => [key, tiles[i]]));
     this.uniforms.uHpShadowAtlas.value=this.target.depthTexture;
     this.uniforms.uHpShadowData.value=this.data; this.uniforms.uHpShadowTexel.value=1/edge;
     this.uniforms.uHpShadowBias.value=diagonal*.0001;
@@ -335,7 +367,7 @@ export function packShadowAtlas(solar: readonly boolean[]) {
   while (Math.floor(dimension / span) ** 2 < solarCount) dimension++;
   const apertureColumns = Math.floor(dimension / span);
   const filled = new Uint8Array(dimension ** 2);
-  const tiles: Array<readonly [number, number, number]> = [];
+  const tiles: ShadowTile[] = [];
   let aperture = 0;
   for (const [index, sun] of solar.entries()) {
     if (!sun) continue;
@@ -353,6 +385,39 @@ export function packShadowAtlas(solar: readonly boolean[]) {
     cell++;
   }
   return { dimension, tiles };
+}
+
+/** Within a fixed format point faces can stay at their physical locations
+ * while metadata follows source order. Solar tiles must retain the canonical
+ * grid: their floor filter staggers its samples using the absolute atlas row. */
+export function retainShadowTiles(keys: readonly string[], packed: readonly ShadowTile[], dimension: number,
+  previous: ReadonlyMap<string, ShadowTile>): readonly ShadowTile[] {
+  if (!previous.size) return packed;
+  const occupied = new Uint8Array(dimension ** 2);
+  const result: Array<ShadowTile | undefined> = [];
+  const mark = ([x, y, span]: ShadowTile) => {
+    for (let row = y; row < y + span; row++) occupied.fill(1, row * dimension + x, row * dimension + x + span);
+  };
+  for (const [index, tile] of packed.entries()) if (tile[2] > 1) {
+    result[index] = tile;
+    mark(tile);
+  }
+  for (const [index, key] of keys.entries()) {
+    if (result[index]) continue;
+    const tile = previous.get(key);
+    if (!tile || occupied[tile[1] * dimension + tile[0]]) continue;
+    result[index] = tile;
+    mark(tile);
+  }
+  let cell = 0;
+  return keys.map((_, index) => {
+    const retained = result[index];
+    if (retained) return retained;
+    while (occupied[cell]) cell++;
+    const tile: ShadowTile = [cell % dimension, Math.floor(cell / dimension), 1];
+    cell++;
+    return tile;
+  });
 }
 
 export const PHYSICAL_SHADOW_GLSL = `

@@ -110,6 +110,43 @@ test('#1663 an incomplete shadow framebuffer never marks the atlas ready', () =>
   shadows.dispose();
 });
 
+test('#1686 stable shadow format renders only the introduced or moved point faces', () => {
+  const { shadows, group, renderer, passes } = shadowFixture();
+  group.add(shadowTriangle());
+  shadows.setGeometry([group]);
+  const lights = Array.from({ length: 6 }, (_, index) => ({ ...point, points: [[index + 1, index]] }));
+  const render = sources => {
+    passes.length = 0;
+    shadows.setSources(sources);
+    shadows.prepare(renderer);
+    return passes.length;
+  };
+  const original = lights.filter((_, index) => index !== 2);
+  assert.equal(render(original), 30);
+  const atlas = shadows.uniforms.uHpShadowAtlas.value;
+  assert.equal(render(lights), 6, 'middle insertion keeps other point faces in their physical slots');
+  assert.equal(render([...lights].reverse()), 0, 'metadata follows source order independently of its slots');
+  assert.equal(render(original), 0, 'removal inside the current format has no depth work');
+  assert.equal(shadows.uniforms.uHpShadowAtlas.value, atlas);
+  assert.equal(render([original[0], { ...original[1], height: 28 }, ...original.slice(2)]), 6);
+  shadows.dispose();
+});
+
+test('#1686 entering and leaving a shadow format restores quality for the current source count', () => {
+  const { shadows, group, renderer, passes } = shadowFixture();
+  group.add(shadowTriangle());
+  shadows.setGeometry([group]);
+  const lights = Array.from({ length: 3 }, (_, index) => ({ ...point, points: [[index + 1, index]] }));
+  for (const [count, edge] of [[2, 2048], [3, 1280], [2, 2048]]) {
+    passes.length = 0;
+    shadows.setSources(lights.slice(0, count));
+    shadows.prepare(renderer);
+    assert.equal(passes.length, count * 6);
+    assert.equal(shadows.uniforms.uHpShadowAtlas.value.image.width, edge);
+  }
+  shadows.dispose();
+});
+
 const point = { points: [[0, 0]], height: 20, color: '#ffffff', radius: 50, intensity: 1 };
 
 function shadowTriangle(material = new MeshBasicMaterial()) {

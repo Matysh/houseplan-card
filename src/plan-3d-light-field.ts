@@ -141,7 +141,8 @@ const LIGHT_GLSL = `
     return texelFetch(uHpLights, ivec2(index % ${STRIDE}, index / ${STRIDE}), 0);
   }
   vec2 hpMaskUv(int light, vec2 uv) {
-    vec2 tile = vec2(mod(float(light),uHpTileCount),floor(float(light)/uHpTileCount));
+    float slot = hpData(light * ${LIGHT_TEXELS} + 7).y;
+    vec2 tile = vec2(mod(slot,uHpTileCount),floor(slot/uHpTileCount));
     return (tile + (${PAD}.0 + uv * (uHpMaskSize - ${PAD * 2}.0)) / uHpMaskSize) / uHpTileCount;
   }
   float hpSolarReceiver(int light, vec4 bounds, vec2 probe, vec2 probeDx, vec2 probeDy, float softness) {
@@ -227,6 +228,25 @@ const LIGHT_GLSL = `
     return false;
   }
   #endif
+  vec2 hpArtificialMaskUv(vec2 position, vec2 probe, vec3 N, vec4 bounds, bool wall, bool ribbon) {
+    vec2 samplePoint = probe;
+    if (wall) {
+      float texel = 1.0 / max(length(N.xz / bounds.zw) * (uHpMaskSize - ${PAD * 2}.0), .0001);
+      #ifdef HP_ARCHITECTURAL_RECEIVER
+        // Sample beyond the filtered boundary of the plan mask. A grid-pitch
+        // cap can leave this probe inside a partial texel on fine-scale
+        // plans: solid walls then dim while the aperture's lintel stays lit.
+        // Actual obstruction at the receiver still comes from 3D shadows
+        // and the physical door-head test, at the unshifted world position.
+        float inward = max(uHpNormalOffset, ribbon
+          ? min(.84 * texel, max(.8, uHpNormalOffset * 48.0)) : 1.45 * texel);
+      #else
+        float inward = max(uHpNormalOffset, min(.84 * texel, max(.8, uHpNormalOffset * 48.0)));
+      #endif
+      samplePoint = position + N.xz * inward;
+    }
+    return (samplePoint - bounds.xy) / bounds.zw;
+  }
   vec3 hpLit(vec3 base, float ambientScale) {
     vec3 N = normalize(vHpNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     bool floorReceiver = vHpWorld.y == 0.0 && N.y > .999;
@@ -237,10 +257,20 @@ const LIGHT_GLSL = `
     float receiverPixel = .5 * (length(dFdx(vHpWorld)) + length(dFdy(vHpWorld)));
     vec3 remaining = vec3(1.0);
     vec3 reflected = vec3(1.0);
+    bool wall = abs(N.y) < .01;
     for (int i = 0; i < uHpLightCount; i++) {
       int index = i * ${LIGHT_TEXELS};
       vec4 sun = hpData(index + 3);
       bool solar = sun.z > 0.0;
+      bool ribbon = sun.w < 0.0;
+      vec2 uv;
+      if (!solar) {
+        vec4 bounds = hpData(index + (wall ? 4 : 0));
+        uv = hpArtificialMaskUv(position,probe,N,bounds,wall,ribbon);
+        // Reject exactly the same receivers before loading this source's
+        // optical parameters, pigment, and path points.
+        if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) continue;
+      }
       vec4 optical = hpData(index + 1);
       vec4 pigment = hpData(index + 2);
       int start = int(optical.z), count = int(optical.w);
@@ -249,8 +279,6 @@ const LIGHT_GLSL = `
       vec3 delta;
       float visible = 1.0, fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
       float solarFloorY = 1.0;
-      bool wall = abs(N.y) < .01;
-      bool ribbon = sun.w < 0.0;
       if (solar) {
         // Parallel transport through the entire vertical aperture. The sun
         // has no distance falloff: geometry alone bounds its reach.
@@ -279,25 +307,6 @@ const LIGHT_GLSL = `
         delta = direction;
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
       } else {
-        vec4 bounds = hpData(index + (wall ? 4 : 0));
-        vec2 samplePoint = probe;
-        if (wall) {
-          float texel = 1.0 / max(length(N.xz / bounds.zw) * (uHpMaskSize - ${PAD * 2}.0), .0001);
-          #ifdef HP_ARCHITECTURAL_RECEIVER
-            // Sample beyond the filtered boundary of the plan mask. A grid-pitch
-            // cap can leave this probe inside a partial texel on fine-scale
-            // plans: solid walls then dim while the aperture's lintel stays lit.
-            // Actual obstruction at the receiver still comes from 3D shadows
-            // and the physical door-head test, at the unshifted world position.
-            float inward = max(uHpNormalOffset, ribbon
-              ? min(.84 * texel, max(.8, uHpNormalOffset * 48.0)) : 1.45 * texel);
-          #else
-            float inward = max(uHpNormalOffset, min(.84 * texel, max(.8, uHpNormalOffset * 48.0)));
-          #endif
-          samplePoint = position + N.xz * inward;
-        }
-        vec2 uv = (samplePoint - bounds.xy) / bounds.zw;
-        if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) continue;
         vec2 maskUv = hpMaskUv(i,uv);
         if (wall) visible = texture2D(uHpWallMasks,maskUv).a;
         else {
@@ -356,7 +365,10 @@ export class Plan3dLightField {
   private masks: DataTexture;
   private wallMasks: CanvasTexture;
   private texture: DataTexture | undefined;
-  private maskKey: string | undefined;
+  private maskFormatDirty = true;
+  private maskSlots: readonly number[] = [];
+  private maskRecipes: readonly string[] = [];
+  private maskGrid = 1;
   private bounds: MaskBounds[] = [];
   private wallBounds: MaskBounds[] = [];
   private opticalKey: string | undefined;
@@ -398,7 +410,7 @@ export class Plan3dLightField {
     if (units === this.uniforms.uHpCentimeter.value) return;
     this.uniforms.uHpCentimeter.value = units;
     this.shadows.uniforms.uHpShadowSoftness.value = POINT_SHADOW_SOFTNESS_CM * units;
-    this.maskKey = undefined;
+    this.maskFormatDirty = true;
   }
 
   private floorMaskTexture(size: number): DataTexture {
@@ -446,11 +458,12 @@ export class Plan3dLightField {
     if (hadShadows !== this.shadows.active) {
       for (const material of this.materials) material.needsUpdate = true;
     }
-    const maskKey = JSON.stringify(usable.map(({ points, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
-      [points, radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
+    const recipes = usable.map(({ points, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
+      JSON.stringify([points, radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
     const opticalKey = JSON.stringify(usable.map(({ color, height, intensity, sun, ribbon, automaticRibbon }) =>
       [color, height, intensity, sun, ribbon, automaticRibbon]));
-    const sameMask = maskKey === this.maskKey;
+    const sameMask = !this.maskFormatDirty && recipes.length === this.maskRecipes.length
+      && recipes.every((recipe, i) => recipe === this.maskRecipes[i]);
     const openingChanged = openings !== this.openings;
     if (sameMask && !openingChanged && opticalKey === this.opticalKey) return;
     if (openingChanged) {
@@ -470,6 +483,25 @@ export class Plan3dLightField {
     if (!sameMask) {
       const tile = lightMaskTileSize([...bounds, ...this.wallBounds].flatMap(b => [b[2], b[3]]),
         this.uniforms.uHpCentimeter.value, usable.length);
+      const newFormat = this.maskGrid !== dim || this.tile !== tile;
+      const previous = new Map<string, number[]>();
+      if (!newFormat) this.maskRecipes.forEach((key, index) => {
+        const slots = previous.get(key) ?? [];
+        slots.push(this.maskSlots[index]);
+        previous.set(key, slots);
+      });
+      // Geometry recipes claim their prior slot before any new emitter can
+      // take it. Duplicate recipes have distinct slots, just as on cold paint.
+      const reused = recipes.map(key => previous.get(key)?.shift());
+      const occupied = new Set(reused.filter(slot => slot !== undefined));
+      let firstFree = 0;
+      this.maskSlots = reused.map(slot => {
+        if (slot !== undefined) return slot;
+        while (occupied.has(firstFree)) firstFree++;
+        return firstFree++;
+      });
+      this.maskRecipes = recipes;
+      this.maskGrid = dim;
       if (tile !== this.tile) {
         this.tile = tile;
         this.floorDistances = new Float32Array(tile * tile);
@@ -489,21 +521,26 @@ export class Plan3dLightField {
         this.wallMasks.dispose();
         this.wallMasks = this.maskTexture(wallCanvas);
         this.uniforms.uHpWallMasks.value = this.wallMasks;
-      } else {
-        this.wallContext.clearRect(0, 0, edge, edge);
       }
       const context = this.floorMaskContext, pixels = this.masks.image.data as Uint8Array;
+      let changed = false;
       for (const [index, source] of usable.entries()) {
-        const column = index % dim, row = Math.floor(index / dim), rule = source.rule ?? 'evenodd';
+        if (reused[index] !== undefined) continue;
+        const slot = this.maskSlots[index];
+        const column = slot % dim, row = Math.floor(slot / dim), rule = source.rule ?? 'evenodd';
         context.clearRect(0, 0, tile, tile);
         this.drawMask(context, source.visible, rule, source.floorClip, bounds[index], 0, 0);
         packFloorMask(context.getImageData(0, 0, tile, tile).data, tile, pixels, edge, column, row,
           this.floorDistances, source.sun ? SOLAR_FEATHER_TEXELS : undefined);
+        this.wallContext.clearRect(column * tile, row * tile, tile, tile);
         if (!source.sun) this.drawMask(this.wallContext, source.wallVisible ?? source.visible, rule,
           source.wallClip, this.wallBounds[index], column, row);
+        changed = true;
       }
-      this.masks.needsUpdate = true;
-      this.wallMasks.needsUpdate = true;
+      if (changed) {
+        this.masks.needsUpdate = true;
+        this.wallMasks.needsUpdate = true;
+      }
     }
 
     const values: number[] = [], points: number[] = [];
@@ -527,7 +564,7 @@ export class Plan3dLightField {
         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? (source.visible.length ? 2 : 1) : 0,
         source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
         ...this.wallBounds[index], firstHead, heads.length, Number.isFinite(lowest) ? lowest : 1e10, highestSill,
-        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, 0, 0, 0);
+        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], 0, 0);
     }
     const texture = dataTexture(values.concat(points), this.texture);
     if (texture !== this.texture) this.texture?.dispose();
@@ -535,7 +572,7 @@ export class Plan3dLightField {
     this.uniforms.uHpLights.value = texture;
     this.uniforms.uHpLightCount.value = usable.length;
     this.uniforms.uHpTileCount.value = dim;
-    this.maskKey = maskKey;
+    this.maskFormatDirty = false;
     this.opticalKey = opticalKey;
   }
 

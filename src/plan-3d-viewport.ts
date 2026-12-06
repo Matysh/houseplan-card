@@ -1,4 +1,4 @@
-import { AlwaysStencilFunc, Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, ReplaceStencilOp,
+import { AlwaysStencilFunc, Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, ReplaceStencilOp, REVISION,
   Scene, SRGBColorSpace, WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
@@ -26,6 +26,7 @@ export interface Plan3dPickSurface {
 
 type Size = { width: number; height: number };
 const PIXEL_LIMIT = 8_300_000;
+const RESIDENT_PROGRAM_LIMIT = 96;
 const sharedByDocument = new WeakMap<Document, Plan3dOutput>();
 
 /** The GPU canvas is detached. Each card keeps its last painted frame in a
@@ -45,6 +46,7 @@ class Plan3dOutput {
   private shaderFailure?: Plan3dFailurePhase;
   private hadShaderFailure = false;
   private readonly failedPrograms = new WeakMap<WebGLProgram, Plan3dFailurePhase>();
+  private readonly residentPrograms = new Set<WebGLProgram>();
   private readonly restoreBudget: Plan3dRestoreBudget;
 
   constructor(private readonly document: Document) {
@@ -94,9 +96,30 @@ class Plan3dOutput {
     canvas.removeEventListener('webglcontextlost', this.contextLost);
     canvas.removeEventListener('webglcontextrestored', this.contextRestored);
     this.pickTarget.dispose();
+    const gl = renderer.getContext();
+    if (!gl.isContextLost()) for (const program of this.residentPrograms) gl.deleteProgram(program);
+    this.residentPrograms.clear();
     renderer.dispose();
-    if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
+    if (!gl.isContextLost()) renderer.forceContextLoss();
     canvas.width = canvas.height = 0;
+  }
+
+  /** Three r187 only reuses a linked program while an owner holds it. Keep
+   * one lifetime reference on the exact linked variants, not their scene
+   * materials (which capture uniforms, textures and whole floors). The
+   * renderer owns the internal key→program map and the output owns the GL
+   * context; release the bounded cache as a unit by losing that context.
+   * A lost/restored or upgraded context gets a new cache. */
+  private retainPrograms(renderer: WebGLRenderer): void {
+    if (REVISION !== '187' || this.unavailable || this.residentPrograms.size >= RESIDENT_PROGRAM_LIMIT) return;
+    for (const entry of renderer.info.programs ?? []) {
+      const program = entry.program as WebGLProgram | null;
+      if (!program || this.failedPrograms.has(program) || this.residentPrograms.has(program)
+        || !Number.isSafeInteger(entry.usedTimes) || entry.usedTimes < 1) continue;
+      entry.usedTimes++;
+      this.residentPrograms.add(program);
+      if (this.residentPrograms.size === RESIDENT_PROGRAM_LIMIT) break;
+    }
   }
 
   private rendererFor(stencil: boolean, size: Size): WebGLRenderer {
@@ -131,6 +154,7 @@ class Plan3dOutput {
     event.preventDefault();
     if (this.lost) return;
     this.lost = true;
+    this.residentPrograms.clear();
     this.document.defaultView?.cancelAnimationFrame(this.request);
     this.request = 0;
     this.pending.clear();
@@ -216,6 +240,7 @@ class Plan3dOutput {
         }
       });
     }
+    if (!frame.prioritizeMarkers) this.retainPrograms(renderer);
     if (initial || resized || renderer !== previous) assertPlan3dResources(renderer.getContext());
     const target = context.canvas;
     if (target.width !== size.width) target.width = size.width;
@@ -280,6 +305,7 @@ class Plan3dOutput {
       renderer.clearDepth();
       renderer.autoClear = false;
       renderer.render(scene, camera);
+      this.retainPrograms(renderer);
     } finally {
       renderer.autoClear = oldAutoClear;
       renderer.autoClearStencil = oldAutoClearStencil;
@@ -363,6 +389,7 @@ class Plan3dOutput {
       renderer.setRenderTarget(this.pickTarget);
       renderer.render(scene, this.pickCamera);
       renderer.readRenderTargetPixels(this.pickTarget, 0, 0, 1, 1, this.pixel);
+      this.retainPrograms(renderer);
       return keys[this.pixel[0] | (this.pixel[1] << 8) | (this.pixel[2] << 16)] || undefined;
     } finally {
       renderer.setRenderTarget(target);

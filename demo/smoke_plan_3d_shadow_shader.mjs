@@ -11,6 +11,7 @@ const bundle = await rollup({ input: {
   engine: 'node_modules/three/build/three.module.js',
   world: 'test-build/plan-3d-world.js',
   openings: 'test-build/iso-openings.js',
+  viewport: 'test-build/plan-3d-viewport.js',
 }, plugins: [nodeResolve(), json()] });
 const { output } = await bundle.generate({ format: 'es', entryFileNames: '[name].js' });
 await bundle.close();
@@ -29,6 +30,7 @@ try {
   const evidence = await page.evaluate(async () => {
     const T = await import('http://shadow-shader.test/engine.js');
     const { Plan3dWorld } = await import('http://shadow-shader.test/world.js');
+    const { Plan3dViewport } = await import('http://shadow-shader.test/viewport.js');
     const { buildIsoOpeningBasis, projectIsoOpeningStructure } = await import('http://shadow-shader.test/openings.js');
     const size = 256;
     const window = buildIsoOpeningBasis({ id: 'sun-window', sourceIndex: 0, type: 'window', x: 0, y: 0,
@@ -57,7 +59,7 @@ try {
     const arrayConstructor = /\b[a-z_]\w*\s*\[\s*\d*\s*\]\s*\(/i;
     const has = (source, name) => new RegExp(`^\\s*#define ${name}\\b`, 'm').test(source);
 
-    function render(reference) {
+    function render(reference, lateUv = false) {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl2', { antialias: false, alpha: true });
       if (!gl) throw Error('WebGL2 required for shader proof');
@@ -73,6 +75,17 @@ try {
           if (!source.includes(uniform)) throw Error('missing 32-point kernel uniform');
           source = source.replace(uniform, `const vec2 uHpShadowFilter[32]=vec2[32](${disk});`);
           rewritten++;
+        }
+        if (lateUv && source.includes('vec3 hpLit(')) {
+          const begin = source.indexOf('      vec2 uv;\n      if (!solar) {');
+          const bounds = source.indexOf('        vec4 bounds =', begin);
+          const end = source.indexOf('      vec4 optical =', bounds);
+          const receiver = '        vec2 maskUv = hpMaskUv(i,uv);';
+          if (begin < 0 || bounds < 0 || end < 0 || !source.includes(receiver)) throw Error('missing early receiver mask branch');
+          // Recreate the previous scheduling only: identical shader inputs,
+          // sampling, and receiver predicate, but after the optical reads.
+          const original = source.slice(bounds, source.lastIndexOf('      }', end)).replace('        uv =', '        vec2 uv =');
+          source = (source.slice(0, begin) + source.slice(end)).replace(receiver, original + receiver);
         }
         if (arrayConstructor.test(source)) constructors++;
         if (source.includes('vec3 hpLit(')) {
@@ -130,6 +143,7 @@ try {
     // assertion is also a readable pre-fix regression witness.
     if (actual.constructors) return { rejectedConstructors: actual.constructors, actual: actual.variants };
     const reference = render(true);
+    const lateUv = render(false, true);
     const diff = (a, b) => {
       let count = 0;
       for (let i = 0; i < a.length; i += 4) {
@@ -137,13 +151,116 @@ try {
       }
       return count;
     };
+
+    // Both texture readback and depth passes use the real browser pipeline.
+    // Do not infer the amount of work from the final image alone.
+    const floor = new Plan3dWorld(document, .005);
+    const viewportCanvas = document.createElement('canvas');
+    Object.assign(viewportCanvas.style, { width: size + 'px', height: size + 'px' });
+    document.body.append(viewportCanvas);
+    const failures = [];
+    const viewport = new Plan3dViewport(viewportCanvas, phase => failures.push(phase), () => {});
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    let linked = 0, depth = 0, readback = 0;
+    const insertCounter = (object, method, measure) => {
+      const original = object[method];
+      object[method] = function (...args) { measure(...args); return original.apply(this, args); };
+      return () => { object[method] = original; };
+    };
+    const stopLink = insertCounter(WebGL2RenderingContext.prototype, 'linkProgram', () => linked++);
+    const stopReadback = insertCounter(CanvasRenderingContext2D.prototype, 'getImageData', (_x, _y, w, h) => { readback += w * h; });
+    let destroyDepthCounter = () => {};
+    const lights = Array.from({ length: 6 }, (_, index) => ({ ...lamp, id: 'lamp-' + index,
+      points: [[-25 + 10 * index, 48 + index]], color: index % 2 ? '#f49062' : '#ffe08a' }));
+    const five = lights.filter((_, index) => index !== 2);
+    const paint = (world, active) => {
+      world.present({ ...worldInput, lights: active });
+      viewport.present({ scene: world.scene, camera }, true);
+    };
+    const snapshot = () => viewportCanvas.getContext('2d').getImageData(0, 0, size, size).data;
+    let floorDisposed = false;
+    let reuse;
+    try {
+      paint(floor, []);
+      // The same live output is used by different worlds (e.g. floor swaps).
+      // Scope the depth count to nested shadow scenes, not presentation draws.
+      destroyDepthCounter = insertCounter(viewport.output.renderer, 'render', scene => {
+        if (scene === floor.light.shadows.scene) depth++;
+      });
+      const counts = active => {
+        linked = depth = readback = 0;
+        paint(floor, active);
+        return { linked, depth, readback };
+      };
+      counts(five);
+      const maskTile = floor.light.tile;
+      const fiveBefore = snapshot();
+      const inserted = counts(lights);
+      const warmSix = snapshot();
+      const cold = new Plan3dWorld(document, .005);
+      let sameSix;
+      try {
+        paint(cold, lights);
+        sameSix = diff(warmSix, snapshot());
+      } finally { cold.dispose(); }
+      const removed = counts(five);
+      const sameFive = diff(fiveBefore, snapshot());
+
+      const dimensions = [], formatPasses = [], two = lights.slice(0, 2);
+      let twoBefore, sameTwo;
+      for (const active of [two, lights.slice(0, 3), two]) {
+        formatPasses.push(counts(active).depth);
+        dimensions.push(floor.light.shadows.target.width);
+        if (!twoBefore) twoBefore = snapshot();
+        else if (active === two) sameTwo = diff(twoBefore, snapshot());
+      }
+
+      const short = { ...lamp, id: 'short', radius: 25, points: [[0, 38]],
+        visible: ['M -20 20 L 20 20 L 20 60 L -20 60 Z'] };
+      const wide = { ...lamp, id: 'wide', radius: 800, points: [[0, 38]], visible: ['M -800 -800 H 800 V 800 H -800 Z'] };
+      counts([short]);
+      const shortBefore = snapshot(), shortTile = floor.light.tile;
+      counts([short, wide]);
+      const wideTile = floor.light.tile;
+      counts([short]);
+      const shortAfter = floor.light.tile, sameShort = diff(shortBefore, snapshot());
+
+      counts([]);
+      counts([lights[0]]);
+      counts([]);
+      const firstLightAgain = counts([lights[0]]).linked;
+      // Temporary pick materials and complete world materials may retire;
+      // that does not make the same linked variant new to the context.
+      const pickLinks = Array.from({ length: 3 }, () => {
+        linked = 0;
+        viewport.pick(.5, .5);
+        return linked;
+      });
+      floor.dispose(); floorDisposed = true;
+      const next = new Plan3dWorld(document, .005);
+      try {
+        linked = 0;
+        paint(next, [lights[0]]);
+        reuse = { maskTile, inserted, removed, sameFive, sameSix, dimensions, formatPasses, sameTwo,
+          shortTile, wideTile, shortAfter, sameShort, firstLightAgain, pickLinks, warmFloorLinks: linked, failures };
+      } finally { next.dispose(); }
+    } finally {
+      destroyDepthCounter();
+      stopReadback();
+      stopLink();
+      viewport.dispose();
+      if (!floorDisposed) floor.dispose();
+      viewportCanvas.remove();
+    }
     return { rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
       rewritten: reference.rewritten, referenceConstructors: reference.constructors,
-      errors: [...actual.shaderFailures, ...reference.shaderFailures],
+      errors: [...actual.shaderFailures, ...reference.shaderFailures, ...lateUv.shaderFailures],
       different: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
         [mode, diff(actual.frames[mode], reference.frames[mode])])),
+      earlyRejectionPixels: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
+        [mode, diff(actual.frames[mode], lateUv.frames[mode])])),
       shadowPixels: Object.fromEntries(['lamp', 'sun'].map(mode =>
-        [mode, diff(actual.frames[mode], actual.frames[`${mode}WithoutShadows`])])) };
+        [mode, diff(actual.frames[mode], actual.frames[`${mode}WithoutShadows`])])), reuse };
   });
   assert.equal(evidence.rejectedConstructors, 0, 'GLSL sent to WebGL must contain no array constructor');
   assert.deepEqual(evidence.errors, []);
@@ -157,7 +274,25 @@ try {
   assert.ok(evidence.rewritten >= 4);
   assert.equal(evidence.referenceConstructors, evidence.rewritten);
   assert.deepEqual(evidence.different, { dark: 0, lamp: 0, sun: 0 }, 'previous and new kernels paint the same pixels');
+  assert.deepEqual(evidence.earlyRejectionPixels, { dark: 0, lamp: 0, sun: 0 },
+    'earlier receiver rejection keeps the previous shader result');
   assert.ok(evidence.shadowPixels.lamp > 100 && evidence.shadowPixels.sun > 100, JSON.stringify(evidence));
+  const { reuse } = evidence;
+  assert.deepEqual(reuse.failures, []);
+  assert.equal(reuse.inserted.depth, 6, JSON.stringify(reuse));
+  assert.equal(reuse.inserted.readback, reuse.maskTile ** 2, JSON.stringify(reuse));
+  assert.equal(reuse.removed.depth, 0, JSON.stringify(reuse));
+  assert.equal(reuse.removed.readback, 0, JSON.stringify(reuse));
+  assert.equal(reuse.sameFive, 0, 'removing one of six lights retains the same image');
+  assert.equal(reuse.sameSix, 0, 'stable physical slots paint the same pixels as a cold six-source atlas');
+  assert.deepEqual(reuse.formatPasses, [12, 18, 12]);
+  assert.deepEqual(reuse.dimensions, [2048, 1280, 2048]);
+  assert.equal(reuse.sameTwo, 0, 'a crossed atlas threshold has no effect on a returned source set');
+  assert.ok(reuse.shortTile < reuse.wideTile && reuse.shortTile === reuse.shortAfter, JSON.stringify(reuse));
+  assert.equal(reuse.sameShort, 0);
+  assert.equal(reuse.firstLightAgain, 0);
+  assert.deepEqual(reuse.pickLinks.slice(1), [0, 0]);
+  assert.equal(reuse.warmFloorLinks, 0);
   console.log(JSON.stringify(evidence));
 } finally {
   await finish(browser);
