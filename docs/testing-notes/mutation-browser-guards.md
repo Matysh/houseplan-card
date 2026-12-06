@@ -359,10 +359,15 @@ while the new position stays translucent. A template cannot prove compositing.
 
 The invariant depends on computed CSS, SVG paint, clipping, stacking or pixels produced by Chromium.
 
-The #798 Zigbee witnesses exercise the mounted SVG for local and parent-bubble
+The #798 Zigbee witnesses exercise the mounted 2D SVG for local and parent-bubble
 routes in both themes and at minimum/default/maximum plan zoom. Unknown-LQI
 outlines must scale with the plan, including live CSS projection; known-LQI
 parent routes must retain the same line/arrow color as local routes.
+
+The #1704 WebGL witness hovers a visible device with a real pointer and checks
+depth testing on the cylinder and cone. Disabling depth on the route material
+triggers `zigbee-iso-neighbour-endpoint-under-routes`. The battery and Zigbee
+smoke compares rendered 3D pixels at the device core and beside it.
 
 `editor-styles-adoption-dropped-from-runtime` (#805) observes, from a MutationObserver
 on the card's shadow root, the computed style of each editor surface's control element

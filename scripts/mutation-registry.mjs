@@ -4535,13 +4535,13 @@ const MUTANT_DEFINITIONS = [
   },
   {
     id: 'zigbee-iso-neighbour-endpoint-under-routes',
-    guard: 'node demo/smoke_device_battery_zigbee.mjs',
-    because: '#809 AC1: in WebGL the native core masks must include the unhovered neighbour. '
-      + 'A real route crossing the marker, shown and hidden, proves the neighbour core stays above the route.',
+    guard: 'node demo/smoke_zigbee_3d_rotation.mjs',
+    because: '#809 and #1704: 3D routes respect the scene depth at device endpoints. '
+      + 'After real mouse hover, the cylinder and cone must both have depth testing enabled.',
     patches: [{
-      file: 'src/hp-zigbee-topology-overlay.ts',
-      find: '    const hulls = this.nativeCores(this._desiredEndpointIds);',
-      replace: '    const hulls = this.nativeCores(new Set([this._hovered]));',
+      file: 'src/plan-3d-zigbee.ts',
+      find: '    const material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });',
+      replace: '    const material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, depthTest: false });',
     }],
   },
   {
