@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1690,
+  "baseStable": "v2.0.1",
+  "category": "infra",
+  "rationale": "Browser smoke expectation only: it reads the first painted 3D dolly pose after #1686 queued camera paints per frame; no runtime behavior change.",
+  "summary": {
+    "ru": "Восстановлена фоновая проверка плавного масштабирования в 3D.",
+    "en": "Restore the background smooth zoom check in 3D."
+  }
+}
