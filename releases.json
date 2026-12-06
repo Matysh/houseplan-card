@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2055,
+  "revision": 2056,
   "active": "beta21b7",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -520428,14 +520428,14 @@
       "kind": "beta",
       "branch": "release/2.1.0-beta.7",
       "sourceSha": "114e8e87a5a7ac549eb626b23c550263ea873194",
-      "sha": "114e8e87a5a7ac549eb626b23c550263ea873194",
+      "sha": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
-        "tag": "v2.1.0-beta.7",
-        "candidate": "114e8e87a5a7ac549eb626b23c550263ea873194",
+        "tag": null,
+        "candidate": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
         "base": "70950b0ec2c40bd040c23298752584bc8fd2cbcd",
         "issues": [
           {
@@ -520787,7 +520787,14 @@
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
-      "portToDev": [],
+      "portToDev": [
+        {
+          "from": "114e8e87a5a7ac549eb626b23c550263ea873194",
+          "to": "804c7b87ba3a17dcaa76f1b163b719ebcbe3d8e6",
+          "syncMode": "merge",
+          "status": "pending"
+        }
+      ],
       "diagnostics": []
     }
   },
@@ -527866,7 +527873,8 @@
     "beta21b6-complete:completion:d835a432-a77e-4545-9bfa-b3989f4be6c7": "a9b77260a8064af66d80f34b0d6fbb8015c00b3a2291245f2f89464bc7498c09",
     "beta21b6-complete:completion:d8639ffb-b864-4385-8a85-1ff47953354c": "96225405958669b85d6bd8ba7b7950cd41edf47bde232b7bef702746aaf2a5ba",
     "beta21b6-complete:completion:bbbf4043-6baa-4158-9f69-693abe2ea909": "b793f98262ae113804897f37581b2c905a7ef6e9ad72bbc7dd5a1bb92592a627",
-    "beta21b7-create": "6e5702dc57ade3142ab203326eff3778079b7201c01c920cd1e869101eba432a"
+    "beta21b7-create": "6e5702dc57ade3142ab203326eff3778079b7201c01c920cd1e869101eba432a",
+    "beta21b7-prepare-804c7b87": "d50d400f0c7ffa807c7f619e6f90078e033e3bcf8141b4e4456d98ee542f71db"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
