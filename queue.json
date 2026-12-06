@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35537,
+  "revision": 35538,
   "nextTicket": 896,
   "nextFence": 896,
   "tasks": {
@@ -6980,7 +6980,7 @@
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S6-in-progress",
         "at": 1796561155567,
         "entry": 1,
@@ -7924,6 +7924,10 @@
     },
     "github:47651241006:1:completions:message:f4496c06e4d0d955038769d683066df132f95254ea50f878fe6d837c546cb2ab": {
       "digest": "a4fc786a05d6f99af8e5987cf9949d773421a6213328860cd2ac5d6ee4e9c250",
+      "issue": 1695
+    },
+    "github:47651241006:1:completions:notice:a98e5997b40149299fba1c2fbe4d95b0b118881432db02da1ea0f6086098d5c8": {
+      "digest": "0424db8757f2e58cba12200a70c55e7f928631c1527fd7d9b44a4961e2f2f86b",
       "issue": 1695
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
