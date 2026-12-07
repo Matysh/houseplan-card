@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36801,
+  "revision": 36802,
   "nextTicket": 913,
   "nextFence": 913,
   "tasks": {
@@ -6972,207 +6972,25 @@
     },
     "1714": {
       "issue": 1714,
+      "branch": "codex/1714-furniture-catalog",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1714-furniture-catalog",
-      "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 912,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796659758156,
-      "reviewEntry": 2,
-      "patchId": "6e86abab77b49bed92d9728e636d3a50030075ef",
-      "changedFiles": [
-        "custom_components/houseplan/core/furniture_catalog.py",
-        "custom_components/houseplan/core/import_export.py",
-        "custom_components/houseplan/core/validation.py",
-        "custom_components/houseplan/furniture_catalog.py",
-        "demo/fixtures/furniture-showrooms/houseplan-space-furniture-showroom.json",
-        "demo/fixtures/furniture-showrooms/houseplan-space-holiday-showroom.json",
-        "demo/smoke_furniture_showrooms.mjs",
-        "demo/smoke_stairs.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/FURNITURE.md",
-        "docs/STAIRS.md",
-        "docs/release-ledger/v2.1.0/1714.json",
-        "process-next/lib/task-selection.mjs",
-        "src/decor-image-editor.ts",
-        "src/editors/decor/types.ts",
-        "src/editors/finish-fields.ts",
-        "src/editors/furniture-surface.ts",
-        "src/editors/properties/catalog.ts",
-        "src/editors/properties/editor.ts",
-        "src/editors/properties/patch.ts",
-        "src/editors/properties/strings.ts",
-        "src/editors/properties/surface.ts",
-        "src/furniture-catalog.ts",
-        "src/furniture-height.ts",
-        "src/furniture-palettes.json",
-        "src/furniture-pattern-data.ts",
-        "src/furniture-pattern-texture.ts",
-        "src/furniture-patterns.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/i18n/de.json",
-        "src/i18n/en.json",
-        "src/i18n/fr.json",
-        "src/i18n/ru.json",
-        "src/i18n/tools/de.json",
-        "src/i18n/tools/en.json",
-        "src/i18n/tools/fr.json",
-        "src/i18n/tools/ru.json",
-        "src/lab-models.ts",
-        "src/model-assets.ts",
-        "src/model-finishes.ts",
-        "src/plan-3d-world.ts",
-        "src/stair-rail.ts",
-        "src/stair-railing-options.ts",
-        "src/stairs-editor.ts",
-        "src/stairs-symbol.ts",
-        "src/stairs-view.ts",
-        "src/stairs-volume.ts",
-        "src/stairs.ts",
-        "src/stock-model-shadow.ts",
-        "src/styles/plan.styles.ts",
-        "test/stairs.test.mjs",
-        "tests_backend/test_furniture_catalog.py",
-        "tests_backend/test_furniture_finishes.py",
-        "tests_backend/test_model_assets.py",
-        "tools/furniture-catalog/README.md",
-        "tools/furniture-catalog/build.py",
-        "tools/furniture-catalog/detailed-names.json"
-      ],
-      "s6": {
-        "id": "20261207T155909723-b00cfaba",
-        "requestId": "s6:1714:f1f49feb0d1f51b68ea6ff98e305592c",
-        "runId": 47856917458,
-        "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "status": "passed",
-        "finishedAt": "2026-12-07T16:08:23.802Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47856917458",
-        "execution": "github"
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1796657737721,
-        "entry": 1,
-        "requestId": "review:1714:1:fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102:3c628f1b7b6df34bad890a15201978d0a8e32592",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592",
+      "mergedSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+      "mergedAt": 1796660045866,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1714:2:6e86abab77b49bed92d9728e636d3a50030075ef:3c628f1b7b6df34bad890a15201978d0a8e32592",
-      "reviewMaterial": {
-        "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592",
-        "patchId": "6e86abab77b49bed92d9728e636d3a50030075ef"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1714:2:6e86abab77b49bed92d9728e636d3a50030075ef:3c628f1b7b6df34bad890a15201978d0a8e32592",
-        "eventId": "github:47862949584:1:tick:0:review-retry",
-        "at": 1796659824316,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1714,
-        "requestId": "review:1714:2:6e86abab77b49bed92d9728e636d3a50030075ef:3c628f1b7b6df34bad890a15201978d0a8e32592",
-        "kind": "code",
-        "base": "3c628f1b7b6df34bad890a15201978d0a8e32592",
-        "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "patchId": "6e86abab77b49bed92d9728e636d3a50030075ef",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1714,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1714",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Повторный раунд. Блокер первого раунда устранён. Экспорт «только план» теперь сохраняет `railing`, `material_colors`, `material_patterns` и `material_modes` у мебели, `material_*` у `model3d`, а также `railing` и `material_colors` у встроенных лестниц. Для этого добавлен сквозной тест экспорт → предпросмотр → применение. Все четыре улучшения из того же отчёта тоже реализованы:\n- тест совпадения пресетов фронтенда и схемы HA;\n- возврат `appearance = []` для `model3d`;\n- сброс `material_*` при смене символа;\n- единый `renderedVerticalSize` для 3D, рамки камеры и опор.\n\nНовых существенных рисков исправления не внесли. Адресный S6 на `3047438` зелёный. Работу можно принимать.",
-          "understanding": "Задача: подключить детальный каталог (92 карточки, 104 GLB, новогодний декор), добавить отделку отдельных деталей и выбор перил по ходу подъёма для встроенных и каталожных лестниц, а также два демонстрационных этажа. Архитектура решения разобрана в первом раунде и не менялась:\n- отдельный указатель `latest-material-finishes.json` с откатом на `latest.json`;\n- строгая проверка `finishes` и `stair_variants`;\n- выбор смоделированного варианта через `railSide(railing, flip_h xor flip_v)`;\n- 2D-перекраска по маске;\n- 3D-материалы по `material.name`;\n- перила встроенных лестниц в `stairRailPlan` и `stairRail`.\n\nКоммит `3047438` («Preserve finishes and railings in plan-only transfers») отвечает на прошлый отчёт. Я сопоставил каждый пункт отчёта с изменениями:\n1) Блокер plan-only. В `core/import_export.py` появился кортеж `_MATERIAL_PLAN_FIELDS`. Он добавлен в `_DECOR_KIND_FIELDS` для `furniture` (вместе с `railing`) и для `model3d`. В проекцию `stairs` добавлены `railing` и `material_colors`.\n2) Тест совпадения пресетов: `test_every_catalog_finish_preset_can_be_saved` читает `src/furniture-palettes.json`.\n3) В `catalog.ts` для `model3d` снова задаётся `appearance = []`.\n4) В `decor-image-editor.ts` при смене символа сбрасываются `railing` и все `material_*`.\n5) Новый `FurnitureCatalogClient.renderedVerticalSize`: высота считается от базового варианта и масштабируется на `item.height / base.height`. Он используется в 3D (`houseplan-card.ts:15059`), в `_decorFitPoints` (`:9245`) и в `decorSupports`/`placeDecorOnSupport` (`houseplan-editor-runtime.ts:5448, 5470`). Контракт колбэка в `furniture-height.ts` изменён соответственно: он возвращает уже готовый отрисованный размер.\n\nРазобранные пути: projection plan-only и её тест, панель свойств для `model3d`, `furniture` и `stair`, диалог мебели при смене символа, вычисление высоты в трёх потребителях и всех вызывающих местах `decorVerticalSize`/`decorSupports`/`placeDecorOnSupport`.",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 1: экспорт «только план»",
-              "assessment": "Устранено. Allow-list дополнен ровно тем набором полей, который предлагал прошлый отчёт. Общий кортеж `_MATERIAL_PLAN_FIELDS` убирает дублирование между `furniture` и `model3d`. Вместо расширения фикстуры в `test_ha_import_export.py` добавлен отдельный сквозной тест. Это не хуже: он проходит полный путь `create_export(plan_only=True)` → `create_preview` → `prepare_apply`. Тест сверяет все поля каталожной лестницы (`railing: right`, `flip_h`, три словаря `material_*`), импортированной модели с `material_*` и встроенной лестницы (`railing: both`, `material_colors`). Значит, проверены и проекция, и последующая валидация при импорте.",
-              "evidence": "`custom_components/houseplan/core/import_export.py:193–205, 428–430`. `tests_backend/test_model_assets.py:149–189` (`test_plan_only_export_and_import_preserve_finishes_and_railings`)."
-            },
-            {
-              "topic": "Единый расчёт отрисованной высоты",
-              "assessment": "Хорошее упрощение, его стоит сохранить. Раньше масштаб по базовому варианту был только в 3D-пути. Теперь логика вынесена в `renderedVerticalSize` с комментарием о причине: габариты включают поручни, а подъём ступени должен остаться прежним. 3D, рамка камеры и опоры «поставить на» получают одинаковую высоту. Контракт колбэка `RenderedFurnitureSize` изменён согласованно. `decorVerticalSize` возвращает результат колбэка без повторного прохода через `furnitureVerticalSize`, поэтому явный `height_cm` не перекрывает масштаб варианта. Других вызывающих мест со старой семантикой нет: поиск находит только `houseplan-editor-runtime.ts`. Тесты `scene-heights.test.mjs` вызывают функции без колбэка, этот путь не изменился. Если элемента нет в каталоге, используется прежний объём библиотеки.",
-              "evidence": "`src/furniture-catalog.ts:232–239`. `src/furniture-height.ts:27–41`. `src/houseplan-card.ts:9245, 15059`. `src/houseplan-editor-runtime.ts:5447–5474`."
-            },
-            {
-              "topic": "Остальные улучшения раунда 1",
-              "assessment": "Все реализованы по существу.\n- Тест совпадения пресетов перебирает каждый ключ `furniture-palettes.json` плюс `original` через настоящую `DECOR_SCHEMA`. Если пресет добавят только во фронтенд, тест упадёт.\n- `appearance = []` для `model3d` перенесён до `reflection(shape)`. `reflection` пишет только в `features`, поэтому порядок безопасен, а группа «Внешний вид» у загруженных GLB снова пустая.\n- При смене символа в диалоге сбрасываются `materialColors`, `materialPatterns` и `materialModes`. Ключи не накапливаются, и сохранение не упирается в лимит 10. Дополнительно теряется отделка совпадающих ключей (например, `furn.seat`), но для смены предмета это ожидаемо.",
-              "evidence": "`tests_backend/test_furniture_finishes.py:10, 18–23`. `src/editors/properties/catalog.ts:138–141, 313–321`. `src/decor-image-editor.ts:574–582`."
-            },
-            {
-              "topic": "Ранее одобренные части решения",
-              "assessment": "Без изменений, оценка первого раунда остаётся в силе. Сохранять стоит:\n- хранение стороны по ходу подъёма с выбором смоделированного варианта через XOR отражений;\n- откат указателя каталога;\n- `features`-гейт для расширенных бюджетов;\n- ключ кэша `LabModelWorld` по полным фигурам.\n\nПо-прежнему стоит держать в поле зрения компромисс с бюджетом stock-пакетов 384: это вдвое больше вызовов отрисовки на слабых GPU.",
-              "evidence": "`src/furniture-catalog.ts:225–230`. `custom_components/houseplan/furniture_catalog.py:215–222`. `core/furniture_catalog.py:123–125`. `src/model-assets.ts` (`STOCK_PACKET_LIMIT`)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Ревью выполнено по исходникам на `3047438`. Сборку, тесты и браузер я не запускал. Использован зелёный адресный S6 `20261207T155909723-b00cfaba` (GitHub run 47856917458) на этом SHA, его содержимое я не видел. Изменения последнего коммита сверял через `git_show` версии `958a6197` и через поиск вызывающих мест.\n\nВне анализа, как и в первом раунде:\n- опубликованный каталог `2026.12.07.4`: GLB, маски, совпадение имён материалов с ключами `finishes`;\n- визуальное сходство со снимками;\n- лицензионные условия (подтверждение владельца есть в issue);\n- сквозной сценарий HA (houseplan-e2e#183).\n\nAllow-list полей в `support_package.py` я не разбирал."
-        },
-        "usage": {
-          "input_tokens": 28,
-          "cache_creation_input_tokens": 124940,
-          "cache_read_input_tokens": 1323749,
-          "output_tokens": 7584,
-          "output_tokens_details": {
-            "thinking_tokens": 1672
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 124940,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 867,
-              "cache_read_input_tokens": 119789,
-              "cache_creation_input_tokens": 9656,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 9656
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПовторный раунд. Блокер первого раунда устранён. Экспорт «только план» теперь сохраняет `railing`, `material_colors`, `material_patterns` и `material_modes` у мебели, `material_*` у `model3d`, а также `railing` и `material_colors` у встроенных лестниц. Для этого добавлен сквозной тест экспорт → предпросмотр → применение. Все четыре улучшения из того же отчёта тоже реализованы:\n- тест совпадения пресетов фронтенда и схемы HA;\n- возврат `appearance = []` для `model3d`;\n- сброс `material_*` при смене символа;\n- единый `renderedVerticalSize` для 3D, рамки камеры и опор.\n\nНовых существенных рисков исправления не внесли. Адресный S6 на `3047438` зелёный. Работу можно принимать.\n\n## Понимание решения\n\nЗадача: подключить детальный каталог (92 карточки, 104 GLB, новогодний декор), добавить отделку отдельных деталей и выбор перил по ходу подъёма для встроенных и каталожных лестниц, а также два демонстрационных этажа. Архитектура решения разобрана в первом раунде и не менялась:\n- отдельный указатель `latest-material-finishes.json` с откатом на `latest.json`;\n- строгая проверка `finishes` и `stair_variants`;\n- выбор смоделированного варианта через `railSide(railing, flip_h xor flip_v)`;\n- 2D-перекраска по маске;\n- 3D-материалы по `material.name`;\n- перила встроенных лестниц в `stairRailPlan` и `stairRail`.\n\nКоммит `3047438` («Preserve finishes and railings in plan-only transfers») отвечает на прошлый отчёт. Я сопоставил каждый пункт отчёта с изменениями:\n1) Блокер plan-only. В `core/import_export.py` появился кортеж `_MATERIAL_PLAN_FIELDS`. Он добавлен в `_DECOR_KIND_FIELDS` для `furniture` (вместе с `railing`) и для `model3d`. В проекцию `stairs` добавлены `railing` и `material_colors`.\n2) Тест совпадения пресетов: `test_every_catalog_finish_preset_can_be_saved` читает `src/furniture-palettes.json`.\n3) В `catalog.ts` для `model3d` снова задаётся `appearance = []`.\n4) В `decor-image-editor.ts` при смене символа сбрасываются `railing` и все `material_*`.\n5) Новый `FurnitureCatalogClient.renderedVerticalSize`: высота считается от базового варианта и масштабируется на `item.height / base.height`. Он используется в 3D (`houseplan-card.ts:15059`), в `_decorFitPoints` (`:9245`) и в `decorSupports`/`placeDecorOnSupport` (`houseplan-editor-runtime.ts:5448, 5470`). Контракт колбэка в `furniture-height.ts` изменён соответственно: он возвращает уже готовый отрисованный размер.\n\nРазобранные пути: projection plan-only и её тест, панель свойств для `model3d`, `furniture` и `stair`, диалог мебели при смене символа, вычисление высоты в трёх потребителях и всех вызывающих местах `decorVerticalSize`/`decorSupports`/`placeDecorOnSupport`.\n\n## Разбор решения\n\n### Блокер раунда 1: экспорт «только план»\n\nУстранено. Allow-list дополнен ровно тем набором полей, который предлагал прошлый отчёт. Общий кортеж `_MATERIAL_PLAN_FIELDS` убирает дублирование между `furniture` и `model3d`. Вместо расширения фикстуры в `test_ha_import_export.py` добавлен отдельный сквозной тест. Это не хуже: он проходит полный путь `create_export(plan_only=True)` → `create_preview` → `prepare_apply`. Тест сверяет все поля каталожной лестницы (`railing: right`, `flip_h`, три словаря `material_*`), импортированной модели с `material_*` и встроенной лестницы (`railing: both`, `material_colors`). Значит, проверены и проекция, и последующая валидация при импорте.\n\nОснование: `custom_components/houseplan/core/import_export.py:193–205, 428–430`. `tests_backend/test_model_assets.py:149–189` (`test_plan_only_export_and_import_preserve_finishes_and_railings`).\n\n### Единый расчёт отрисованной высоты\n\nХорошее упрощение, его стоит сохранить. Раньше масштаб по базовому варианту был только в 3D-пути. Теперь логика вынесена в `renderedVerticalSize` с комментарием о причине: габариты включают поручни, а подъём ступени должен остаться прежним. 3D, рамка камеры и опоры «поставить на» получают одинаковую высоту. Контракт колбэка `RenderedFurnitureSize` изменён согласованно. `decorVerticalSize` возвращает результат колбэка без повторного прохода через `furnitureVerticalSize`, поэтому явный `height_cm` не перекрывает масштаб варианта. Других вызывающих мест со старой семантикой нет: поиск находит только `houseplan-editor-runtime.ts`. Тесты `scene-heights.test.mjs` вызывают функции без колбэка, этот путь не изменился. Если элемента нет в каталоге, используется прежний объём библиотеки.\n\nОснование: `src/furniture-catalog.ts:232–239`. `src/furniture-height.ts:27–41`. `src/houseplan-card.ts:9245, 15059`. `src/houseplan-editor-runtime.ts:5447–5474`.\n\n### Остальные улучшения раунда 1\n\nВсе реализованы по существу.\n- Тест совпадения пресетов перебирает каждый ключ `furniture-palettes.json` плюс `original` через настоящую `DECOR_SCHEMA`. Если пресет добавят только во фронтенд, тест упадёт.\n- `appearance = []` для `model3d` перенесён до `reflection(shape)`. `reflection` пишет только в `features`, поэтому порядок безопасен, а группа «Внешний вид» у загруженных GLB снова пустая.\n- При смене символа в диалоге сбрасываются `materialColors`, `materialPatterns` и `materialModes`. Ключи не накапливаются, и сохранение не упирается в лимит 10. Дополнительно теряется отделка совпадающих ключей (например, `furn.seat`), но для смены предмета это ожидаемо.\n\nОснование: `tests_backend/test_furniture_finishes.py:10, 18–23`. `src/editors/properties/catalog.ts:138–141, 313–321`. `src/decor-image-editor.ts:574–582`.\n\n### Ранее одобренные части решения\n\nБез изменений, оценка первого раунда остаётся в силе. Сохранять стоит:\n- хранение стороны по ходу подъёма с выбором смоделированного варианта через XOR отражений;\n- откат указателя каталога;\n- `features`-гейт для расширенных бюджетов;\n- ключ кэша `LabModelWorld` по полным фигурам.\n\nПо-прежнему стоит держать в поле зрения компромисс с бюджетом stock-пакетов 384: это вдвое больше вызовов отрисовки на слабых GPU.\n\nОснование: `src/furniture-catalog.ts:225–230`. `custom_components/houseplan/furniture_catalog.py:215–222`. `core/furniture_catalog.py:123–125`. `src/model-assets.ts` (`STOCK_PACKET_LIMIT`).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nРевью выполнено по исходникам на `3047438`. Сборку, тесты и браузер я не запускал. Использован зелёный адресный S6 `20261207T155909723-b00cfaba` (GitHub run 47856917458) на этом SHA, его содержимое я не видел. Изменения последнего коммита сверял через `git_show` версии `958a6197` и через поиск вызывающих мест.\n\nВне анализа, как и в первом раунде:\n- опубликованный каталог `2026.12.07.4`: GLB, маски, совпадение имён материалов с ключами `finishes`;\n- визуальное сходство со снимками;\n- лицензионные условия (подтверждение владельца есть в issue);\n- сквозной сценарий HA (houseplan-e2e#183).\n\nAllow-list полей в `support_package.py` я не разбирал.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 3c628f1b7b6df34bad890a15201978d0a8e32592 → 3047438531225ef396a1bbfd1d37ff6c1d86ffa2\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-07T16:13:16.337Z",
-        "artifactId": 16077574046,
-        "runId": 47863034641,
-        "runAttempt": 1,
-        "completedAt": "2026-12-07T16:13:21Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47863034641",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8080,104 +7898,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1714,
-    "worker": "finish",
-    "token": "912:finish:9341511d-8d6b-4d1f-8366-f609c05b27ee:finish:1:admit",
-    "fence": 912,
-    "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-    "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796659762918,
-    "expiresAt": 1796663642089,
-    "patchId": "6e86abab77b49bed92d9728e636d3a50030075ef",
-    "reviewRequest": "review:1714:2:6e86abab77b49bed92d9728e636d3a50030075ef:3c628f1b7b6df34bad890a15201978d0a8e32592"
-  },
+  "active": null,
   "events": {
-    "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631:finish:2:synchronized": {
-      "digest": "eb66b535c35cba76580a739f918b15ddeb08ad1b59b4fdc1aff51113b4c63d1b",
-      "issue": 1714
-    },
-    "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631:finish:3:s6-label": {
-      "digest": "12278cc31c3dd0601e25aa479a1557de6e54a2e2aa24ebcb7aa4195c81e29f42",
-      "issue": 1714
-    },
-    "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631:finish:4:review-requested": {
-      "digest": "16d473b7c23535cf331409893bc37555c0eed475563abf2b62cbcc0e3468a4d3",
-      "issue": 1714
-    },
-    "github:47854531188:1:tick:0:review-retry": {
-      "digest": "3e924b2adf1d74bec0dbc906fc961bb739217f6bfaee1de82b6400b50d8efac8",
-      "issue": 1714
-    },
-    "github:47854531188:1:completions:message:d391f5e25f20430bc95fe2ba108189bc40d9f82d474bf8ebb9624fa2ad6f3e3f": {
-      "digest": "41f9fc4ac22a41865585c050393f913e1e29b339007eb9e58d07196d95cf531e",
-      "issue": 1714
-    },
-    "github:47854531188:1:completions:message:7fa013ff50a263e560e0fb3e014cc97feb27dc92083b2f5c488b5c4b18caedc2": {
-      "digest": "82165712559a2644f22aa8724571738121c7ee7f56a735d404ae697ac88b9c12",
-      "issue": 1714
-    },
-    "github:47854531188:1:completions:message:6e3f5aee62fe5c2e163634725e077d6310c1f5f8b72be3d36cf9abd4d9f5d3e9": {
-      "digest": "404fb0daff2a327e25e6c759f9c735582391fedf52ba7e499a07ee63e852ee72",
-      "issue": 1714
-    },
-    "github:47855851974:1:tick:0:review-presentation": {
-      "digest": "c5409cc1f681a9e943e5c27696d7c4b744ecde1d48295819cb1940987de92126",
-      "issue": 1714
-    },
-    "github:47855851974:1:tick:0:return": {
-      "digest": "9c110dd7f99f364ac885530a503b96d2047b98bc74a61d798a0758ec9fee1949",
-      "issue": 1714
-    },
-    "github:47855851974:1:tick:0:return-label": {
-      "digest": "21d2e9988673d35c10f8f36591ac00fe52885f2f9eb9cf0dd5e4c322edc50bc1",
-      "issue": 1714
-    },
-    "github:47855851974:1:completions:report:48211ae2bdbf183d98ba3129d64f8a3dbde0986d4f512af3371155a60c7d73b1": {
-      "digest": "573257e44334474b24267912f351e5acd1e8e833e8eb7c80bb8c57b1d39ac837",
-      "issue": 1714
-    },
-    "github:47855851974:1:completions:metadata:093d2e17-0c72-4f53-bf17-1c9c196b0db1:task-notice:1714::": {
-      "digest": "757d5f5da441b405967d25ca72bb6f398d11e09aad73adb76887876b68efb1cb",
-      "issue": 1714
-    },
-    "finish:9341511d-8d6b-4d1f-8366-f609c05b27ee:finish:2:synchronized": {
-      "digest": "4e407e3b5f294aa6cfa08d62e7533dedca25e2fdb11aa552f39172cbbc9db20e",
-      "issue": 1714
-    },
-    "finish:9341511d-8d6b-4d1f-8366-f609c05b27ee:finish:3:s6-label": {
-      "digest": "cdd554016e6b19a623e558e2b8ebc12843b0dc31ca2c76234585f2ab5df12766",
-      "issue": 1714
-    },
-    "finish:9341511d-8d6b-4d1f-8366-f609c05b27ee:finish:4:review-requested": {
-      "digest": "3dd7327ff0f3dc657418071c7cbfc53badf0fe026b30d9edd00832cfc9f91296",
-      "issue": 1714
-    },
-    "github:47862949584:1:tick:0:review-retry": {
-      "digest": "f27dad60d000ac1469b6c2ae8fa0bc99f02f2cdd0f27b350b4795327ddc8a1a8",
-      "issue": 1714
-    },
-    "github:47862949584:1:completions:message:012113788582662be68551d90c7c1d7cf80e66891425decb2d6c4fcf9bfe7baa": {
-      "digest": "bbae1a3ea9bc23b820afe031ae943cfed9899ac6ec21494a01b6996ce41cfdaa",
-      "issue": 1714
-    },
-    "github:47862949584:1:completions:message:26be56f02bcfaf8a208cdec2b74c833436368312517a69400e1e2d02bdb89a85": {
-      "digest": "b0e53dbf07ea2194253a603ac5c0439e066f5aaeb80a7ff8ee1b3050a3d63ca9",
-      "issue": 1714
-    },
-    "github:47862949584:1:completions:message:afe1e1f795f6c200c4661ea8b843b24f50f6f4b6812b6e7618a46b0261f19991": {
-      "digest": "b2045329ccaf107ba22a0d977dbac48314a1f01ec6508896e5b747e500b0f084",
-      "issue": 1714
-    },
-    "github:47863736604:1:tick:0:review-presentation": {
-      "digest": "cf9c349c8e85b3121e3400b0a16b0ca996db4a17dd4d5c11030c313426050119",
-      "issue": 1714
-    },
-    "github:47863736604:1:tick:0:review-complete": {
-      "digest": "8287d208c7fb59eec17463e335e25b124aba00c37d19178b13aca97f7ca95a44",
-      "issue": 1714
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8204,143 +7926,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631": {
-      "digest": "5dbc3aa6a0ad86b5ae6714f0dfbb978fc9732a753870592af350e875d6f74b29",
-      "issue": 1714,
-      "message": {
-        "kind": "queued",
-        "issue": 1714,
-        "at": 1796657270081,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
-        "delivered": true
-      }
-    },
-    "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631:finish:1:admit": {
-      "digest": "b59329038eaba52edb6251336b52e84e800ba188f11e7ae2101fcbc1b8e7b8eb",
-      "issue": 1714,
-      "message": {
-        "kind": "admitted",
-        "issue": 1714,
-        "at": 1796657275702,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631:finish:3:s6-complete": {
-      "digest": "d16047e3621f1428d6c237e9751852e874a092fe741a6e1c7cdeb0fa2a7d58d1",
-      "issue": 1714,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1714,
-        "at": 1796657310838,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
-        "phase": "review",
-        "evidence": {
-          "id": "20261207T152816064-bd4d89ed",
-          "name": "Тесты для задачи #1714 (перед ревью)",
-          "reportPath": "/home/matysh/hp-1714/.git/process-next/runs/20261207T152816064-bd4d89ed/report.json",
-          "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
-          "status": "passed",
-          "finishedAt": "2026-12-07T15:28:29.428Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:9341511d-8d6b-4d1f-8366-f609c05b27ee": {
-      "digest": "937973fd967187faecdbb138d3eb9c6f03b3eb0169b22768814536cac3fead11",
-      "issue": 1714,
-      "message": {
-        "kind": "queued",
-        "issue": 1714,
-        "at": 1796659758156,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "evidence": {
-          "id": "20261207T152816064-bd4d89ed",
-          "name": "Тесты для задачи #1714 (перед ревью)",
-          "reportPath": "/home/matysh/hp-1714/.git/process-next/runs/20261207T152816064-bd4d89ed/report.json",
-          "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
-          "status": "passed",
-          "finishedAt": "2026-12-07T15:28:29.428Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:9341511d-8d6b-4d1f-8366-f609c05b27ee:finish:1:admit": {
-      "digest": "f2b33eb046ec2bf2b35dc47dc85d4d5cb68dc7d4a2347db12a21e1be002a5133",
-      "issue": 1714,
-      "message": {
-        "kind": "admitted",
-        "issue": 1714,
-        "at": 1796659762918,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261207T152816064-bd4d89ed",
-          "name": "Тесты для задачи #1714 (перед ревью)",
-          "reportPath": "/home/matysh/hp-1714/.git/process-next/runs/20261207T152816064-bd4d89ed/report.json",
-          "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
-          "status": "passed",
-          "finishedAt": "2026-12-07T15:28:29.428Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:9341511d-8d6b-4d1f-8366-f609c05b27ee:finish:3:s6-complete": {
-      "digest": "932fc3920067d3f303bcefce508492b2166e9378783a7f0eb179c807516a1b4f",
-      "issue": 1714,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1714,
-        "at": 1796659777018,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "phase": "review",
-        "evidence": {
-          "id": "20261207T155909723-b00cfaba",
-          "requestId": "s6:1714:f1f49feb0d1f51b68ea6ff98e305592c",
-          "runId": 47856917458,
-          "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-          "status": "passed",
-          "finishedAt": "2026-12-07T16:08:23.802Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47856917458",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
