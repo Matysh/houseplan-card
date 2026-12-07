@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36472,
+  "revision": 36473,
   "nextTicket": 908,
   "nextFence": 908,
   "tasks": {
@@ -3973,44 +3973,6 @@
         "status": "not-required"
       }
     },
-    "1598": {
-      "issue": 1598,
-      "branch": "codex/1598-release-snapshot",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "379a1ee4f682c2735f0b96f5258166a23f3f923b",
-      "mergedSha": "b1b9454c7272f863091ee96dc5bc896b7aa9821a",
-      "mergedAt": 1795808178319,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": true,
-      "reviewRequest": "review:1598:5:011f12d7f7aa5a39230e9aa1974c1d30f1c07906:379a1ee4f682c2735f0b96f5258166a23f3f923b",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": true,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 18
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "b1b9454c7272f863091ee96dc5bc896b7aa9821a"
-      }
-    },
     "1612": {
       "issue": 1612,
       "branch": "codex/1612-vacuum-3d-floor",
@@ -6990,7 +6952,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9"
       }
     }
   },
@@ -7899,6 +7862,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:47813231780:1:1710": {
+      "digest": "6b1d07f94a6f93377930f4e2aca1e46db8b190c97921533990cd3f16f19921ff",
+      "issue": 1710,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1710,
+        "at": 1796644360800,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9"
       }
     }
   },
