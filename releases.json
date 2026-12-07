@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2085,
+  "revision": 2086,
   "active": "stable210-20261207",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -538645,7 +538645,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.0",
@@ -551316,7 +551316,8 @@
           "ru": "<!-- release: v2.1.0 -->\n<!-- base: v2.0.1 -->\n## Релиз Houseplan 2.1.0\n\n🧭 **Свободный обзор в 3D.** Вращайте план под любым углом, приближайтесь внутрь комнат и плавно возвращайтесь к готовым ракурсам. Движение камеры, обновление показаний и переключение света требуют меньше ресурсов. [#1650](https://github.com/Matysh/houseplan-card/issues/1650), [#1686](https://github.com/Matysh/houseplan-card/issues/1686)\n\n🛋️ **Объёмная мебель из каталога.** У штатной мебели появились 3D-модели и новые виды сверху в 2D. Установите каталог, чтобы увидеть уже расставленную мебель в новом виде с теми же размерами. [#1689](https://github.com/Matysh/houseplan-card/issues/1689)\n\n🚪 **Гибкая настройка стен и проёмов.** Собирайте балконные блоки из окон и дверей, задавайте высоту отдельных стен и перегородок, добавляйте ворота, которые открываются вверх. У прямой лестницы можно освободить место под маршем с помощью ступенчатого выреза. [#1669](https://github.com/Matysh/houseplan-card/issues/1669), [#1661](https://github.com/Matysh/houseplan-card/issues/1661), [#1662](https://github.com/Matysh/houseplan-card/issues/1662), [#1653](https://github.com/Matysh/houseplan-card/issues/1653)\n\n📋 **Копирование этажа с расстановкой.** При копировании пространства можно перенести устройства как статичные значки. Они сохраняют позиции, названия и иконки. [#1680](https://github.com/Matysh/houseplan-card/issues/1680)\n\nСвязи Zigbee в 3D теперь видны как объёмные стрелки над устройством под указателем. При временной недоступности модели GLB загрузка повторяется, а при отказе загрузки редактор показывает причину. [#1704](https://github.com/Matysh/houseplan-card/issues/1704), [#1691](https://github.com/Matysh/houseplan-card/issues/1691), [#1695](https://github.com/Matysh/houseplan-card/issues/1695)\n\n[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/21?closed=1)\n",
           "en": "<!-- release: v2.1.0 -->\n<!-- base: v2.0.1 -->\n## Houseplan 2.1.0 release\n\n🧭 **Free camera in 3D.** Orbit the plan at any angle, zoom into rooms, and return smoothly to preset views. Camera movement, live readings, and light switches use fewer resources. [#1650](https://github.com/Matysh/houseplan-card/issues/1650), [#1686](https://github.com/Matysh/houseplan-card/issues/1686)\n\n🛋️ **3D furniture catalog.** Built-in furniture has 3D models and new top views in 2D. Install the catalog to see the new artwork on furniture you have already placed at its existing sizes. [#1689](https://github.com/Matysh/houseplan-card/issues/1689)\n\n🚪 **More control over walls and openings.** Combine windows and doors in a single opening, set individual wall and partition heights, and add gates that open upwards. A stepped cut under straight stairs can free up space under the flight. [#1669](https://github.com/Matysh/houseplan-card/issues/1669), [#1661](https://github.com/Matysh/houseplan-card/issues/1661), [#1662](https://github.com/Matysh/houseplan-card/issues/1662), [#1653](https://github.com/Matysh/houseplan-card/issues/1653)\n\n📋 **Copy a floor with its device layout.** When copying a space, you can carry over device placements as static icons. Their positions, names, and icons are preserved. [#1680](https://github.com/Matysh/houseplan-card/issues/1680)\n\nZigbee links appear as 3D arrows for the device under the pointer. Imported GLB models retry loading after a temporary failure, and the editor explains why an upload was refused. [#1704](https://github.com/Matysh/houseplan-card/issues/1704), [#1691](https://github.com/Matysh/houseplan-card/issues/1691), [#1695](https://github.com/Matysh/houseplan-card/issues/1695)\n\n[Full changelog](https://github.com/Matysh/houseplan-card/milestone/21?closed=1)\n"
         }
-      }
+      },
+      "tag": "v2.1.0"
     }
   },
   "published": {
@@ -558439,7 +558440,8 @@
     "stable210-20261207-run-2": "3d356d8da7dc2b69b9b59ab00842526acae794e4980b796459506c7aba4c85ec",
     "stable210-20261207-publication:runner-report": "80f5af92255c05ca654399eeecc3e358e9a32dabd558d3e78abe579332ca3df8",
     "stable210-20261207-publication:metrics": "340132421c7ad1eefb44e789eae5b3a93a375adf776532967b6976b3af694498",
-    "stable210-20261207-publication:prepared:766da14b-ffd2-45df-96b7-951e17a62d86": "38024dd1156ffc544928708ae7b5dbfc8ea8e8f1fbea2fb118d46b0dc7b85864"
+    "stable210-20261207-publication:prepared:766da14b-ffd2-45df-96b7-951e17a62d86": "38024dd1156ffc544928708ae7b5dbfc8ea8e8f1fbea2fb118d46b0dc7b85864",
+    "stable210-20261207-publication:started:2085": "d0b3df347180d687ea9c05b82dd6bae16641b0dce6c9373302798d8430d271e1"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
