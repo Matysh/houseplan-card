@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2102,
+  "revision": 2103,
   "active": "beta211b1-20261207",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -551483,7 +551483,14 @@
           "status": "pending"
         }
       ],
-      "diagnostics": []
+      "diagnostics": [],
+      "shipReview": {
+        "sha": "902ac4d881107a4be907d17a57c75944b136293c",
+        "requestId": "ship-review:e9688dae1ec8e9d9010a75798e644b1926ba2a603e1db4bddf3a8a3adffc94ca",
+        "selectionDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "pending",
+        "inventoryComplete": true
+      }
     }
   },
   "published": {
@@ -558722,7 +558729,8 @@
     "ship-review:prepare:21d81c84-8532-489b-8910-70dc1e901498": "b6babc6c7a22ba518a8a2e2db662afec584145109e3107011d3b5fbe7cd5287d",
     "ship-review:prepare:6d98b5cf-77a4-42ab-900d-725d81e02850": "82ce6c75995aa8e4060912cf5e5526da57d154631e9ef51bdf344543ade3495b",
     "ship-review:result:fc70d357-de02-4e2e-a34f-936f03e8fe2e": "f9541ec6d904826b5fc1638d25309f2c02b28aa76ed7ef2a4f8c626b83e13cbd",
-    "beta211b1-20261207:material:902ac4d881107a4be907d17a57c75944b136293c": "39898990441f0551b7874c014ad6990342ca2c0443bf96afdb26dc41f8f1544a"
+    "beta211b1-20261207:material:902ac4d881107a4be907d17a57c75944b136293c": "39898990441f0551b7874c014ad6990342ca2c0443bf96afdb26dc41f8f1544a",
+    "ship-review:prepare:ab9ca335-582d-4a8b-b115-7026ffee7c67": "7774191c164f8a9445ea414e4b433ad24cbb1ba6fa8f73b104d9b2c5c2b3db67"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -585320,6 +585328,22 @@
         "createdAt": "2026-12-07T16:27:23.198Z",
         "markdown": "Пакетное ревью ship перед v2.1.1-beta.1: новых непросмотренных изменений нет.\n\nЗадач ship в кандидате: 0; засчитано прежних принятых результатов: 0."
       }
+    },
+    "ship-review:e9688dae1ec8e9d9010a75798e644b1926ba2a603e1db4bddf3a8a3adffc94ca": {
+      "packet": {
+        "schema": 1,
+        "candidateId": "beta211b1-20261207",
+        "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
+        "head": "902ac4d881107a4be907d17a57c75944b136293c",
+        "version": "v2.1.1-beta.1",
+        "selectionDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "requestId": "ship-review:e9688dae1ec8e9d9010a75798e644b1926ba2a603e1db4bddf3a8a3adffc94ca",
+        "tasks": [],
+        "pending": [],
+        "reused": [],
+        "unclassified": []
+      },
+      "result": null
     }
   }
 }
