@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36787,
+  "revision": 36788,
   "nextTicket": 913,
   "nextFence": 913,
   "tasks": {
@@ -6983,9 +6983,10 @@
       "status": "S6-in-progress",
       "readyAt": 1796659758156,
       "reviewEntry": 2,
-      "patchId": "fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102",
+      "patchId": "6e86abab77b49bed92d9728e636d3a50030075ef",
       "changedFiles": [
         "custom_components/houseplan/core/furniture_catalog.py",
+        "custom_components/houseplan/core/import_export.py",
         "custom_components/houseplan/core/validation.py",
         "custom_components/houseplan/furniture_catalog.py",
         "demo/fixtures/furniture-showrooms/houseplan-space-furniture-showroom.json",
@@ -7008,6 +7009,7 @@
         "src/editors/properties/strings.ts",
         "src/editors/properties/surface.ts",
         "src/furniture-catalog.ts",
+        "src/furniture-height.ts",
         "src/furniture-palettes.json",
         "src/furniture-pattern-data.ts",
         "src/furniture-pattern-texture.ts",
@@ -7038,6 +7040,7 @@
         "test/stairs.test.mjs",
         "tests_backend/test_furniture_catalog.py",
         "tests_backend/test_furniture_finishes.py",
+        "tests_backend/test_model_assets.py",
         "tools/furniture-catalog/README.md",
         "tools/furniture-catalog/build.py",
         "tools/furniture-catalog/detailed-names.json"
@@ -7964,10 +7967,11 @@
     "token": "912:finish:9341511d-8d6b-4d1f-8366-f609c05b27ee:finish:1:admit",
     "fence": 912,
     "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592",
+    "phase": "testing",
     "admittedAt": 1796659762918,
-    "expiresAt": 1796660062918
+    "expiresAt": 1796660069536,
+    "patchId": "6e86abab77b49bed92d9728e636d3a50030075ef"
   },
   "events": {
     "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631:finish:2:synchronized": {
@@ -8016,6 +8020,10 @@
     },
     "github:47855851974:1:completions:metadata:093d2e17-0c72-4f53-bf17-1c9c196b0db1:task-notice:1714::": {
       "digest": "757d5f5da441b405967d25ca72bb6f398d11e09aad73adb76887876b68efb1cb",
+      "issue": 1714
+    },
+    "finish:9341511d-8d6b-4d1f-8366-f609c05b27ee:finish:2:synchronized": {
+      "digest": "4e407e3b5f294aa6cfa08d62e7533dedca25e2fdb11aa552f39172cbbc9db20e",
       "issue": 1714
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
