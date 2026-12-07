@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36883,
+  "revision": 36884,
   "nextTicket": 915,
   "nextFence": 915,
   "tasks": {
@@ -6988,7 +6988,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796661259145,
       "reviewEntry": 2,
-      "patchId": "10433ab0fa0fff01c44fd7437054c94b54757fa9",
+      "patchId": "c2babbb2e99cdef42352293623b344a3025f415b",
       "changedFiles": [
         "custom_components/houseplan/furniture_catalog.py",
         "docs/CHANGELOG.md",
@@ -7904,10 +7904,11 @@
     "token": "914:finish:988a4766-0ad7-441a-af3a-a12278de762f:finish:1:admit",
     "fence": 914,
     "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+    "phase": "testing",
     "admittedAt": 1796661264224,
-    "expiresAt": 1796661564224
+    "expiresAt": 1796661573222,
+    "patchId": "c2babbb2e99cdef42352293623b344a3025f415b"
   },
   "events": {
     "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:2:synchronized": {
@@ -7920,6 +7921,10 @@
     },
     "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return": {
       "digest": "174bc0e169c269b4393d61955649f876756a11b59528d49b47e00771324efa3d",
+      "issue": 1716
+    },
+    "finish:988a4766-0ad7-441a-af3a-a12278de762f:finish:2:synchronized": {
+      "digest": "6385ed5afb9c3b22186c1e265ac995297441b8827db57a531d916b92d721e19a",
       "issue": 1716
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
