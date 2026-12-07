@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36897,
+  "revision": 36898,
   "nextTicket": 915,
   "nextFence": 915,
   "tasks": {
@@ -6977,160 +6977,25 @@
     },
     "1716": {
       "issue": 1716,
+      "branch": "codex/1716-catalog-refresh",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1716-catalog-refresh",
-      "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 914,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796661259145,
-      "reviewEntry": 2,
-      "patchId": "c2babbb2e99cdef42352293623b344a3025f415b",
-      "changedFiles": [
-        "custom_components/houseplan/furniture_catalog.py",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.0/1716.json",
-        "tests_backend/test_furniture_catalog.py"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1796661188377,
-        "entry": 1,
-        "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
-        "eventId": "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return:return:1716"
-      },
-      "s6": {
-        "id": "20261207T163444496-ed26b8f1",
-        "name": "Тесты для задачи #1716 (перед ревью)",
-        "reportPath": "/home/matysh/hp-1716-catalog-refresh/.git/process-next/runs/20261207T163444496-ed26b8f1/report.json",
-        "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-        "status": "passed",
-        "finishedAt": "2026-12-07T16:34:48.381Z",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+      "mergedSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
+      "mergedAt": 1796661563750,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1716:2:c2babbb2e99cdef42352293623b344a3025f415b:3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-      "reviewMaterial": {
-        "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-        "expectedBase": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "patchId": "c2babbb2e99cdef42352293623b344a3025f415b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1716:2:c2babbb2e99cdef42352293623b344a3025f415b:3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "eventId": "github:47868221567:1:tick:0:review-retry",
-        "at": 1796661335384,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1716,
-        "requestId": "review:1716:2:c2babbb2e99cdef42352293623b344a3025f415b:3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "kind": "code",
-        "base": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-        "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-        "patchId": "c2babbb2e99cdef42352293623b344a3025f415b",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1716,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1716",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Изменение решает задачу. Настройки каталога, сохранённые версией 2.1.0, отличаются от новых по отсутствию метки `pointer`. Если метки нет, интеграция не берёт из файла `next_check` и `etag`, поэтому первое открытие 3D сразу и без условного заголовка запрашивает `latest-material-finishes.json`. Установленный каталог при этом остаётся активным до публикации нового. После успешной проверки ETag сохраняется вместе с указателем, по которому он получен (`etag_source`), а при перезапуске с тем же источником действует обычный суточный интервал. Сценарии с выключенным автообновлением и ручной установкой работают как раньше. Блокеров не нашёл. Единственное существенное пожелание — покрыть тестом настоящий `_get`: новая проверка «ETag относится к этому пути» сейчас не проверяется ни одним тестом.",
-          "understanding": "Проблема. Версия 2.1.0 хранила в `settings.json` поля `automatic`, `next_check` и `etag` (последний — от `latest.json`). Новая интеграция сначала обращается к `latest-material-finishes.json` и только при 404 переходит на `latest.json`. После обновления старый `next_check` мешал `start()`/`_refresh()` вызвать `_check_latest` до суток, а старый `etag` уходил в `If-None-Match` к другому ресурсу.\n\nПосле изменения:\n- `initialize()` (строки 86–91) читает `next_check` и `etag` только если в файле есть `pointer == \"latest-material-finishes.json\"`. Файл версии 2.1.0 этой метки не содержит, поэтому `checked_until=0` и `etag=None`, и при первом `start()` проверка запускается сразу.\n- `_save_options()` всегда записывает метку `pointer` и поле `etag_source`.\n- `_check_latest()` запоминает, какой из двух указателей ответил, и пишет `etag_source = source if etag else None`.\n- `_get()` отправляет `If-None-Match` только если `etag_source == path`, а 304 считает «не изменилось» только когда условный заголовок действительно был отправлен.\n- `install()` сбрасывает `etag_source` вместе с `etag`.\n\nРазобранные пути:\n- холодный старт без каталога;\n- старт со старым каталогом и файлом 2.1.0 (активный каталог читается из store независимо от настроек, поэтому 3D показывает его, пока идёт загрузка);\n- перезапуск после успешной проверки;\n- возврат на `latest.json` при 404 и последующий 304;\n- ошибка проверки: `checked_until` не сохраняется, поэтому после перезапуска проверка повторится;\n- `settings(False/True)` до первой проверки: записывается метка с `next_check=0`, и после включения проверка выполняется сразу;\n- ручная установка ZIP.",
-          "analysis": [
-            {
-              "topic": "Одноразовый сброс расписания при смене источника",
-              "assessment": "Механизм простой и подходит задаче. Отсутствие метки в файле однозначно указывает на настройки старого формата, а флаг `automatic` по-прежнему читается безусловно, так что выбор пользователя сохраняется. Сброс случается один раз: первая же запись `_save_options()` добавляет метку. Константа `_LATEST_POINTER` в поле `pointer` фактически служит версией схемы расписания, а не указателем, ответившим при последней проверке. При следующей смене источника её нужно будет поменять. Это неочевидно, и короткий комментарий тут пригодился бы.",
-              "evidence": "custom_components/houseplan/furniture_catalog.py:85-91, 101-111; тест строки 160-172 — после записи файла в формате 2.1.0 с будущим `next_check` и `etag` при `start()` появляется job, `etag is None`, и запрашиваются `latest-material-finishes.json`, манифест и только новый объект."
-            },
-            {
-              "topic": "Привязка ETag к ресурсу",
-              "assessment": "Это закрывает реальный риск: ETag от `latest.json` больше не отправляется к `latest-material-finishes.json`, и обратно. Условие `if headers and response.status == 304` точнее прежнего `conditional and 304`. Раньше 304 без условного заголовка возвращал старый etag, теперь такой ответ считается ошибкой `catalog_unavailable`. Возврат на `latest.json` работает так: первый запрос получает 404 и `(None, None)`, второй отправляется условно, только если сохранён etag именно от `latest.json`.",
-              "evidence": "furniture_catalog.py:163-167, 230-234, 262-263. В тесте `_get` подменён фейком `download`, который игнорирует `conditional` и заголовки, поэтому строки 163 и 166 тестами не исполняются."
-            },
-            {
-              "topic": "Выключенное обновление и ручная установка",
-              "assessment": "При выключенном автообновлении `start()` не создаёт job, а `settings()` записывает метку с текущим `checked_until`: 0 после старого формата, поэтому после включения проверка выполнится сразу. `install()` устанавливает суточный интервал, обнуляет etag и `etag_source` и записывает метку, то есть ручная установка ведёт себя так же, как раньше. Ни в одном пути установленный каталог не снимается до успешного `_commit`.",
-              "evidence": "furniture_catalog.py:136-141, 151-158, 274-287; тест строки 179-185 (после `settings(False)` и `checked_until=0` job не создаётся, после перезапуска `enabled` остаётся false)."
-            },
-            {
-              "topic": "Обычный интервал при повторном запуске",
-              "assessment": "Требование выполнено: после успешной проверки в файл попадают метка, `next_check` на сутки вперёд, etag и `etag_source`. Новый экземпляр их восстанавливает, и `start()` не запускает проверку.",
-              "evidence": "тест строки 173-177: `restarted.job is None`, `etag == \"etag\"`, `etag_source == \"latest-material-finishes.json\"`."
-            },
-            {
-              "topic": "Документация и ledger",
-              "assessment": "Записи в CHANGELOG на двух языках короткие и точно описывают видимый пользователю эффект. Запись в ledger с категорией `line-fix` и без `summary` согласуется с тем, что дефект появился внутри линии 2.1.x. Проверку схемы ledger оставляю набору тестов S6.",
-              "evidence": "docs/CHANGELOG.md, docs/CHANGELOG.ru.md, docs/release-ledger/v2.1.0/1716.json"
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Добавить тест настоящего `FurnitureCatalog._get` (без подмены) с фейковой сессией `async_get_clientsession`, который фиксирует заголовки запросов. Проверить три случая: (1) при `etag_source == \"latest.json\"` запрос к `latest-material-finishes.json` уходит без `If-None-Match`; (2) при совпадении источника заголовок отправляется, а 304 возвращает `(None, etag)`; (3) 304 без условного заголовка приводит к `catalog_unavailable`. Сейчас сама новая защита (строки 163 и 166) тестами не исполняется: фейк `download` принимает `**_kwargs` и игнорирует `conditional`. Стоимость — один небольшой тест, а ошибку в этом условии иначе заметят только по лишним загрузкам или зависшему каталогу.",
-            "Добавить у `_LATEST_POINTER` или в `_save_options` однострочный комментарий: поле `pointer` отмечает источник, для которого действительны `next_check` и `etag`, и при смене источника обновлений константу нужно поменять, чтобы расписание сбросилось. Без этого поле легко принять за фактически ответивший указатель, хотя эту роль выполняет `etag_source`."
-          ],
-          "boundaries": "Ревью выполнено только по исходникам (furniture_catalog.py целиком, изменённый тест, CHANGELOG, ledger) и истории коммитов. Сборку и тесты не запускал. Как доказательство взят результат S6 «Тесты для задачи #1716 (перед ревью)», запуск 20261207T163444496-ed26b8f1 на d89f0f65: статус passed, отказов нет. Предыдущее падение `test/config-lifecycle.test.mjs` из комментария относится к прошлому входу, и итоговый прогон его не повторяет. Поведение реального CDN (формат ETag, ответы 304 и 404 у двух указателей) не проверял. Откат на 2.1.0 после записи нового формата в задачу не входит. Старая версия отправит к `latest.json` etag от другого указателя, и в обычном случае это приведёт лишь к полной загрузке; это вывод из кода, на реальном CDN не проверено."
-        },
-        "usage": {
-          "input_tokens": 20,
-          "cache_creation_input_tokens": 32520,
-          "cache_read_input_tokens": 192225,
-          "output_tokens": 6652,
-          "output_tokens_details": {
-            "thinking_tokens": 2040
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 32520,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 703,
-              "cache_read_input_tokens": 25291,
-              "cache_creation_input_tokens": 11734,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 11734
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИзменение решает задачу. Настройки каталога, сохранённые версией 2.1.0, отличаются от новых по отсутствию метки `pointer`. Если метки нет, интеграция не берёт из файла `next_check` и `etag`, поэтому первое открытие 3D сразу и без условного заголовка запрашивает `latest-material-finishes.json`. Установленный каталог при этом остаётся активным до публикации нового. После успешной проверки ETag сохраняется вместе с указателем, по которому он получен (`etag_source`), а при перезапуске с тем же источником действует обычный суточный интервал. Сценарии с выключенным автообновлением и ручной установкой работают как раньше. Блокеров не нашёл. Единственное существенное пожелание — покрыть тестом настоящий `_get`: новая проверка «ETag относится к этому пути» сейчас не проверяется ни одним тестом.\n\n## Понимание решения\n\nПроблема. Версия 2.1.0 хранила в `settings.json` поля `automatic`, `next_check` и `etag` (последний — от `latest.json`). Новая интеграция сначала обращается к `latest-material-finishes.json` и только при 404 переходит на `latest.json`. После обновления старый `next_check` мешал `start()`/`_refresh()` вызвать `_check_latest` до суток, а старый `etag` уходил в `If-None-Match` к другому ресурсу.\n\nПосле изменения:\n- `initialize()` (строки 86–91) читает `next_check` и `etag` только если в файле есть `pointer == \"latest-material-finishes.json\"`. Файл версии 2.1.0 этой метки не содержит, поэтому `checked_until=0` и `etag=None`, и при первом `start()` проверка запускается сразу.\n- `_save_options()` всегда записывает метку `pointer` и поле `etag_source`.\n- `_check_latest()` запоминает, какой из двух указателей ответил, и пишет `etag_source = source if etag else None`.\n- `_get()` отправляет `If-None-Match` только если `etag_source == path`, а 304 считает «не изменилось» только когда условный заголовок действительно был отправлен.\n- `install()` сбрасывает `etag_source` вместе с `etag`.\n\nРазобранные пути:\n- холодный старт без каталога;\n- старт со старым каталогом и файлом 2.1.0 (активный каталог читается из store независимо от настроек, поэтому 3D показывает его, пока идёт загрузка);\n- перезапуск после успешной проверки;\n- возврат на `latest.json` при 404 и последующий 304;\n- ошибка проверки: `checked_until` не сохраняется, поэтому после перезапуска проверка повторится;\n- `settings(False/True)` до первой проверки: записывается метка с `next_check=0`, и после включения проверка выполняется сразу;\n- ручная установка ZIP.\n\n## Разбор решения\n\n### Одноразовый сброс расписания при смене источника\n\nМеханизм простой и подходит задаче. Отсутствие метки в файле однозначно указывает на настройки старого формата, а флаг `automatic` по-прежнему читается безусловно, так что выбор пользователя сохраняется. Сброс случается один раз: первая же запись `_save_options()` добавляет метку. Константа `_LATEST_POINTER` в поле `pointer` фактически служит версией схемы расписания, а не указателем, ответившим при последней проверке. При следующей смене источника её нужно будет поменять. Это неочевидно, и короткий комментарий тут пригодился бы.\n\nОснование: custom_components/houseplan/furniture_catalog.py:85-91, 101-111; тест строки 160-172 — после записи файла в формате 2.1.0 с будущим `next_check` и `etag` при `start()` появляется job, `etag is None`, и запрашиваются `latest-material-finishes.json`, манифест и только новый объект.\n\n### Привязка ETag к ресурсу\n\nЭто закрывает реальный риск: ETag от `latest.json` больше не отправляется к `latest-material-finishes.json`, и обратно. Условие `if headers and response.status == 304` точнее прежнего `conditional and 304`. Раньше 304 без условного заголовка возвращал старый etag, теперь такой ответ считается ошибкой `catalog_unavailable`. Возврат на `latest.json` работает так: первый запрос получает 404 и `(None, None)`, второй отправляется условно, только если сохранён etag именно от `latest.json`.\n\nОснование: furniture_catalog.py:163-167, 230-234, 262-263. В тесте `_get` подменён фейком `download`, который игнорирует `conditional` и заголовки, поэтому строки 163 и 166 тестами не исполняются.\n\n### Выключенное обновление и ручная установка\n\nПри выключенном автообновлении `start()` не создаёт job, а `settings()` записывает метку с текущим `checked_until`: 0 после старого формата, поэтому после включения проверка выполнится сразу. `install()` устанавливает суточный интервал, обнуляет etag и `etag_source` и записывает метку, то есть ручная установка ведёт себя так же, как раньше. Ни в одном пути установленный каталог не снимается до успешного `_commit`.\n\nОснование: furniture_catalog.py:136-141, 151-158, 274-287; тест строки 179-185 (после `settings(False)` и `checked_until=0` job не создаётся, после перезапуска `enabled` остаётся false).\n\n### Обычный интервал при повторном запуске\n\nТребование выполнено: после успешной проверки в файл попадают метка, `next_check` на сутки вперёд, etag и `etag_source`. Новый экземпляр их восстанавливает, и `start()` не запускает проверку.\n\nОснование: тест строки 173-177: `restarted.job is None`, `etag == \"etag\"`, `etag_source == \"latest-material-finishes.json\"`.\n\n### Документация и ledger\n\nЗаписи в CHANGELOG на двух языках короткие и точно описывают видимый пользователю эффект. Запись в ledger с категорией `line-fix` и без `summary` согласуется с тем, что дефект появился внутри линии 2.1.x. Проверку схемы ledger оставляю набору тестов S6.\n\nОснование: docs/CHANGELOG.md, docs/CHANGELOG.ru.md, docs/release-ledger/v2.1.0/1716.json\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавить тест настоящего `FurnitureCatalog._get` (без подмены) с фейковой сессией `async_get_clientsession`, который фиксирует заголовки запросов. Проверить три случая: (1) при `etag_source == \"latest.json\"` запрос к `latest-material-finishes.json` уходит без `If-None-Match`; (2) при совпадении источника заголовок отправляется, а 304 возвращает `(None, etag)`; (3) 304 без условного заголовка приводит к `catalog_unavailable`. Сейчас сама новая защита (строки 163 и 166) тестами не исполняется: фейк `download` принимает `**_kwargs` и игнорирует `conditional`. Стоимость — один небольшой тест, а ошибку в этом условии иначе заметят только по лишним загрузкам или зависшему каталогу.\n- Добавить у `_LATEST_POINTER` или в `_save_options` однострочный комментарий: поле `pointer` отмечает источник, для которого действительны `next_check` и `etag`, и при смене источника обновлений константу нужно поменять, чтобы расписание сбросилось. Без этого поле легко принять за фактически ответивший указатель, хотя эту роль выполняет `etag_source`.\n\n## Границы анализа\n\nРевью выполнено только по исходникам (furniture_catalog.py целиком, изменённый тест, CHANGELOG, ledger) и истории коммитов. Сборку и тесты не запускал. Как доказательство взят результат S6 «Тесты для задачи #1716 (перед ревью)», запуск 20261207T163444496-ed26b8f1 на d89f0f65: статус passed, отказов нет. Предыдущее падение `test/config-lifecycle.test.mjs` из комментария относится к прошлому входу, и итоговый прогон его не повторяет. Поведение реального CDN (формат ETag, ответы 304 и 404 у двух указателей) не проверял. Откат на 2.1.0 после записи нового формата в задачу не входит. Старая версия отправит к `latest.json` etag от другого указателя, и в обычном случае это приведёт лишь к полной загрузке; это вывод из кода, на реальном CDN не проверено.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 3047438531225ef396a1bbfd1d37ff6c1d86ffa2 → d89f0f65969f847943d5965ccd50371c9a6e95db\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-07T16:38:32.192Z",
-        "artifactId": 16082326189,
-        "runId": 47868356660,
-        "runAttempt": 1,
-        "completedAt": "2026-12-07T16:38:42Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47868356660",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8038,84 +7903,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1716,
-    "worker": "finish",
-    "token": "914:finish:988a4766-0ad7-441a-af3a-a12278de762f:finish:1:admit",
-    "fence": 914,
-    "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-    "expectedBase": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796661264224,
-    "expiresAt": 1796665160629,
-    "patchId": "c2babbb2e99cdef42352293623b344a3025f415b",
-    "reviewRequest": "review:1716:2:c2babbb2e99cdef42352293623b344a3025f415b:3047438531225ef396a1bbfd1d37ff6c1d86ffa2"
-  },
+  "active": null,
   "events": {
-    "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:2:synchronized": {
-      "digest": "e2a7d5a950cefc4e21c391371a7de90a416654318a7c9927e86e934f1482d828",
-      "issue": 1716
-    },
-    "finish:cd93d18c-19bd-466c-98e9-54fb4588e53b": {
-      "digest": "fe51b0b45b8f24cc7de93926a2fadfc7658bb5ea7042a709570308c2ac9dc1ec",
-      "issue": 1716
-    },
-    "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return": {
-      "digest": "174bc0e169c269b4393d61955649f876756a11b59528d49b47e00771324efa3d",
-      "issue": 1716
-    },
-    "finish:988a4766-0ad7-441a-af3a-a12278de762f:finish:2:synchronized": {
-      "digest": "6385ed5afb9c3b22186c1e265ac995297441b8827db57a531d916b92d721e19a",
-      "issue": 1716
-    },
-    "finish:988a4766-0ad7-441a-af3a-a12278de762f:finish:3:s6-label": {
-      "digest": "4e84beed22e8e8e7f5d4d64fd1c85b875f963a531c2842012cd6e01f92af30eb",
-      "issue": 1716
-    },
-    "finish:988a4766-0ad7-441a-af3a-a12278de762f:finish:4:review-requested": {
-      "digest": "42ceb9c065392ba6aba00558c81371ff6070be6f314a226c72258847f767f114",
-      "issue": 1716
-    },
-    "github:47868221567:1:tick:0:review-retry": {
-      "digest": "0e2f910e4fc7e41caf2acda1611e8cc8254fd96b891bd2db25a621a866b5463b",
-      "issue": 1716
-    },
-    "github:47868221567:1:completions:message:d41802f6f4a0610d945d12da4277c0824c01d651ecaca007feb7aea9effc7dd6": {
-      "digest": "d64f999b407fb3a52d1476f62517cec91324af4e3df62d0c8b8a67dc559dfbc6",
-      "issue": 1716
-    },
-    "github:47868221567:1:completions:message:8ee5960c0e93e486e291201b2dfd3fab532a1ecd7787720c72b850128ae58d13": {
-      "digest": "232335abc920f55fb4caf7052b5a243920d552e10363ba05c3a8c980b4cccf32",
-      "issue": 1716
-    },
-    "github:47868221567:1:completions:message:bc2cd20bbf98e775a438bc51733dfd399b6b04ff7d1af2a9dec57dec9e3b9fa1": {
-      "digest": "097a4c0c838848427b11f7212be1ec61ec3521ebc992a33fea6850bc0694314a",
-      "issue": 1716
-    },
-    "github:47868221567:1:completions:message:e317c225fa026bb91dbb1b63b0125bf13d8588766623f264a4e2349dba34b7c6": {
-      "digest": "b163e9d696c897b623fff96e9549e3bc2efb5ffc4ac2d103cce8d215451f03ac",
-      "issue": 1716
-    },
-    "github:47868221567:1:completions:notice:0d1ba5871e6cc29fe22a19d7c6b149a7c745dc7302d3d62e529062a848372a30": {
-      "digest": "b9da14e3d9eab9317ccd134889010adefddb4102dd3210fa42cdef2aa3023b7a",
-      "issue": 1716
-    },
-    "github:47868221567:1:completions:message:0d1ba5871e6cc29fe22a19d7c6b149a7c745dc7302d3d62e529062a848372a30": {
-      "digest": "921f60307add6d11b9c423bc3f69fa59cc5ece0dfc5f1ceb626eb4b9e467e312",
-      "issue": 1716
-    },
-    "github:47868221567:1:completions:message:343245a21b176e62f2a1962c9b2e159000952fcc8c36fcf50e5fe7e62c992327": {
-      "digest": "05c68b8704feaec2678f7ce1c6f49f2a23f896cd296429a1f2992cd7fd29ca1a",
-      "issue": 1716
-    },
-    "github:47869029366:1:tick:0:review-presentation": {
-      "digest": "e57b28aa3b4d0532b119f9d9a9790d6d40361b2e652d589394583eb70dc68d62",
-      "issue": 1716
-    },
-    "github:47869029366:1:tick:0:review-complete": {
-      "digest": "c3668bcb8fcf20ff501c825a139e841df84e67f01b5cd05b41a1ed36957c1848",
-      "issue": 1716
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8142,115 +7931,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:1657c951-fbb2-4b5a-a678-4795806f9b10": {
-      "digest": "78f0e6a9ced55a130d2046059461f3435de0f7a33ddbac6968d99807798448eb",
-      "issue": 1716,
-      "message": {
-        "kind": "queued",
-        "issue": 1716,
-        "at": 1796661091855,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "d10827a201ba4e9a3987d6457ea62901d7c19c36",
-        "delivered": true
-      }
-    },
-    "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:1:admit": {
-      "digest": "b88ce5e9a1a2fbfc092b02e7bc1f80578e1665df1f0897bc068aa11de7dfea59",
-      "issue": 1716,
-      "message": {
-        "kind": "admitted",
-        "issue": 1716,
-        "at": 1796661096453,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "d10827a201ba4e9a3987d6457ea62901d7c19c36",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return:return:1716": {
-      "digest": "174bc0e169c269b4393d61955649f876756a11b59528d49b47e00771324efa3d",
-      "issue": 1716,
-      "message": {
-        "kind": "return",
-        "issue": 1716,
-        "at": 1796661188377,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1796661188377,
-          "entry": 1,
-          "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
-          "eventId": "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return:return:1716"
-        },
-        "delivered": true
-      }
-    },
-    "finish:988a4766-0ad7-441a-af3a-a12278de762f": {
-      "digest": "263c177372f0e233988f68fab41a7dadd2a70ff3e2cde35e7fa7ed113b993d42",
-      "issue": 1716,
-      "message": {
-        "kind": "queued",
-        "issue": 1716,
-        "at": 1796661259145,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-        "delivered": true
-      }
-    },
-    "finish:988a4766-0ad7-441a-af3a-a12278de762f:finish:1:admit": {
-      "digest": "84c52891c0ef47e45fac3c3d88613ae35568f01273ac12c02570a7821aa6bce6",
-      "issue": 1716,
-      "message": {
-        "kind": "admitted",
-        "issue": 1716,
-        "at": 1796661264224,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:988a4766-0ad7-441a-af3a-a12278de762f:finish:3:s6-complete": {
-      "digest": "75de11bab5bd9c68f3170f1c325b9a24c6835e18d87eff10aaec1c2017ed888c",
-      "issue": 1716,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1716,
-        "at": 1796661289842,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-        "phase": "review",
-        "evidence": {
-          "id": "20261207T163444496-ed26b8f1",
-          "name": "Тесты для задачи #1716 (перед ревью)",
-          "reportPath": "/home/matysh/hp-1716-catalog-refresh/.git/process-next/runs/20261207T163444496-ed26b8f1/report.json",
-          "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-          "status": "passed",
-          "finishedAt": "2026-12-07T16:34:48.381Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
