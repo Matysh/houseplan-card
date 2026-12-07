@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2090,
+  "revision": 2091,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -551345,6 +551345,9 @@
           "waitingForS8": [],
           "closed": [],
           "completed": []
+        },
+        "retire-beta": {
+          "status": "not-required"
         }
       }
     }
@@ -558573,7 +558576,8 @@
     "stable210-20261207-publication:published": "3e43c1d8d6097c24e08b477fae510c3bb52f8de8931c9b203aa6675602efa3f6",
     "stable210-20261207-publication:completion:0e956651-957f-41b4-9fe5-15542c865e58": "fb40bd6907f268508d353e02611a6c707c41ae172c04f6c2278258d9b8d51ce8",
     "stable210-20261207-publication:completion:060fd1d0-fa94-4fdc-8941-deb9fe306a7e": "4607147758b211c4ab838d1f32881128414ede96628a806be71c229a582e5a19",
-    "stable210-20261207-publication:completion:958e69bc-952c-415b-bb27-1339f7cc0a33": "5e151d1a2ff5895c3438338bbb1dcd1cb0d1f9ea3d9439c93feeb894a200df12"
+    "stable210-20261207-publication:completion:958e69bc-952c-415b-bb27-1339f7cc0a33": "5e151d1a2ff5895c3438338bbb1dcd1cb0d1f9ea3d9439c93feeb894a200df12",
+    "stable210-20261207-publication:completion:e1030a77-c2eb-4fdc-8c11-9fa55eb42a9d": "922a07e3e86bf296179c7b2b08f043e1f7bfd9ac3b4ed857c6fe953538dc2097"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
