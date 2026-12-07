@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36487,
+  "revision": 36488,
   "nextTicket": 909,
   "nextFence": 909,
   "tasks": {
@@ -6966,7 +6966,7 @@
       "ownerDecision": null,
       "ticket": 908,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796646369125,
       "reviewEntry": 1,
       "patchId": "ce774c93e215db3f96e4571e056c4794b02f737d",
@@ -6979,7 +6979,16 @@
         "scripts/render-layout-read.mjs",
         "src/houseplan-card.ts",
         "test/render-layout-read.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261207T122627979-23f47968",
+        "name": "Тесты для задачи #1712 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1712/.git/process-next/runs/20261207T122627979-23f47968/report.json",
+        "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34",
+        "status": "passed",
+        "finishedAt": "2026-12-07T12:29:14.791Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7865,9 +7874,9 @@
     "fence": 908,
     "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34",
     "expectedBase": "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796646374263,
-    "expiresAt": 1796646853255,
+    "expiresAt": 1796650157867,
     "patchId": "ce774c93e215db3f96e4571e056c4794b02f737d"
   },
   "events": {
@@ -7951,6 +7960,34 @@
         "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:b3ee3d5d-69a2-42f4-8c15-9f8d87a4d75f:finish:3:s6-complete": {
+      "digest": "b74164d2edff4281032ea7ef4e35dd60d96d87c3237920c0cd6a066cdd855a79",
+      "issue": 1712,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1712,
+        "at": 1796646557867,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34",
+        "phase": "review",
+        "evidence": {
+          "id": "20261207T122627979-23f47968",
+          "name": "Тесты для задачи #1712 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1712/.git/process-next/runs/20261207T122627979-23f47968/report.json",
+          "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34",
+          "status": "passed",
+          "finishedAt": "2026-12-07T12:29:14.791Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Отпечаток кадра и пропорция резервной камеры используют замер полотна или перехода. Точные размеры активного жеста имеют приоритет. При восстановлении камеры владелец, только что измеривший полотно, передаёт этот размер напрямую. Снимок от ResizeObserver сохраняет своего владельца.\n- Цвет подсветки 3D вычисляется при входном событии наведения или после commit при смене темы или оформления карточки. Повторный рендер использует сохранённый цвет; изменение акцента при активном наведении вызывает обновление.\n- Убраны три разрешения для `_visualFrameFingerprint`, `_stageAspect` и `_cssColor`. Гард с удалёнными разрешениями на исходном `23dc4779` ловит три пути, на исправленном материале проходит. Прошли 26 тестов гарда, сборка с типами и Chromium `smoke_continuity_stage_layout`, `smoke_iso_room_hover`, `smoke_kiosk_viewport_recovery`. Браузерные проверки покрывают размеры до/после изменения, применение свежего замера при восстановлении, цвет наведённой комнаты и отсутствие повторного измерения при неизменном оформлении.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
