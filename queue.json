@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36252,
+  "revision": 36253,
   "nextTicket": 905,
   "nextFence": 905,
   "tasks": {
@@ -6998,7 +6998,18 @@
         "src/i18n/ru.json",
         "src/version-recovery-card.ts",
         "tests_backend/test_agent_floor.py"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796639751794,
+        "entry": 1,
+        "detail": "Поведение: test/i18n.test.mjs: failed; Backend: tests_backend/test_ha_config_flow.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed",
+        "eventId": "finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:3:return:return:1708"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7877,18 +7888,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1708,
-    "worker": "finish",
-    "token": "904:finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:1:admit",
-    "fence": 904,
-    "materialSha": "aee78e8e9538db471766030172073ee5d255449b",
-    "expectedBase": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-    "phase": "testing",
-    "admittedAt": 1796639414777,
-    "expiresAt": 1796640013230,
-    "patchId": "2feed1f7b4c63f27e8ede2b351eb3bd315f6412d"
-  },
+  "active": null,
   "events": {
     "github:47796617044:1:label:spec-request": {
       "digest": "0088d4d10c7b1ba2102aa5d0135a21fe2ce124e32e4823817453d53a5b0e8bee",
@@ -7960,6 +7960,10 @@
     },
     "finish:e1a23ce8-1149-4a76-9123-2bfcd7975bd7": {
       "digest": "9bf68f7f1022f45254b857de75001485c0c91d245341b2b6016750682bf8137a",
+      "issue": 1708
+    },
+    "finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:3:return": {
+      "digest": "1a64e848564c3ca769aaceafa6a31450e143767d15d713d77397f18eee09ceb6",
       "issue": 1708
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8035,6 +8039,26 @@
         "materialSha": "aee78e8e9538db471766030172073ee5d255449b",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:3:return:return:1708": {
+      "digest": "1a64e848564c3ca769aaceafa6a31450e143767d15d713d77397f18eee09ceb6",
+      "issue": 1708,
+      "message": {
+        "kind": "return",
+        "issue": 1708,
+        "at": 1796639751794,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796639751794,
+          "entry": 1,
+          "detail": "Поведение: test/i18n.test.mjs: failed; Backend: tests_backend/test_ha_config_flow.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed",
+          "eventId": "finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:3:return:return:1708"
+        }
       }
     }
   },
