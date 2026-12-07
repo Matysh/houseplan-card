@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v2.1.0 — 2026-12-07
+
+- Orbit and zoom freely in 3D. Rotation controls return smoothly to preset views, and repeating Fit all in an editor restores the previous view (#1650, #1687, #1688, #1692).
+- Combine windows and doors in one opening, set individual wall heights, open gates upwards, and add a stepped cut below stairs (#1653, #1659, #1661, #1662, #1669).
+- Built-in furniture gets 3D models and top views. Opaque geometry covers devices behind it, and floor decoration images look sharper at intermediate zoom (#1618, #1689, #1703).
+- Reduce work when starting or moving 3D, updating devices, and switching lights. A WebGL startup failure leaves an interactive 2D plan with a retry control (#1663, #1686, #1700).
+- Restore a complete 3D frame when returning to the tab or reconnecting to Home Assistant. Reload imported models after temporary failures and explain why GLB uploads were refused (#1658, #1673, #1677, #1691, #1695).
+- Fix joints at openings, low-angle sunlight shadows, and compatibility with Mali shadow shaders. Show opening attachment warnings in the opening settings (#1660, #1668, #1670, #1672).
+- Render Zigbee connections as 3D arrows for the device under the pointer after the camera moves. Keep child-channel actions and diagnostics tied to their physical device. Vacuum routes stay on the floor as the camera moves (#1650, #1665, #1678, #1704).
+- Preserve device placements as static icons when copying a floor. Importing a floor preserves Home Assistant areas already used by existing rooms (#1680, #1681).
+- Update 3D browser checks, visual baselines, and scheduled motion and selector checks (#1666, #1676, #1679, #1683, #1690, #1694, #1698, #1699).
+
 ## v2.1.0-beta.7 — 2026-12-07
 
 - In 3D, opaque built-in furniture and imported models hide the parts of devices behind them (#1703).
