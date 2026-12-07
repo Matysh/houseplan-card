@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36189,
+  "revision": 36190,
   "nextTicket": 904,
   "nextFence": 904,
   "tasks": {
@@ -6963,7 +6963,7 @@
       "ownerDecision": null,
       "ticket": 903,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796638296845,
       "reviewEntry": 1,
       "patchId": "5286f7ee39be154c24d75790329154e2ba99e5d3",
@@ -6973,7 +6973,16 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.0/1707.json",
         "src/houseplan-card.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261207T101154819-05d33779",
+        "name": "Тесты для задачи #1707 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1707/.git/process-next/runs/20261207T101154819-05d33779/report.json",
+        "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
+        "status": "passed",
+        "finishedAt": "2026-12-07T10:14:34.064Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7866,9 +7875,9 @@
     "fence": 903,
     "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
     "expectedBase": "c37200d0d69be9d779789b094f2c1dbb2f819018",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796638301108,
-    "expiresAt": 1796638720242,
+    "expiresAt": 1796642076071,
     "patchId": "5286f7ee39be154c24d75790329154e2ba99e5d3"
   },
   "events": {
@@ -7988,6 +7997,34 @@
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:3:s6-complete": {
+      "digest": "9f9669bc66ce4735cd99bba4868ab86f780e02e8e24e3ea6fe1d83c489fe4ec3",
+      "issue": 1707,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1707,
+        "at": 1796638476071,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
+        "phase": "review",
+        "evidence": {
+          "id": "20261207T101154819-05d33779",
+          "name": "Тесты для задачи #1707 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1707/.git/process-next/runs/20261207T101154819-05d33779/report.json",
+          "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
+          "status": "passed",
+          "finishedAt": "2026-12-07T10:14:34.064Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- На точном материале ночного прогона `c37200d0d69b` чистая команда `node scripts/render-layout-read.mjs` печатает `_renderBody forces layout: clientWidth`. Тот же вызов есть в теге `v2.1.0`.\n- Слой мансардных окон в редакторе получает ширину из уже измеренного снимка полотна: во время перехода берёт размер сцены, иначе — последний валидный размер полотна. Резервное значение 1000 сохранено. Ширина входит в ключ обновления слоя, чтобы пересчитывать размеры ручек при изменении полотна.\n- Гард и 21 его тест прошли. Каждая из трёх зарегистрированных мутаций с этим гардом отклоняется отдельно. `demo/smoke_roof_windows.mjs` проверяет сужение полотна и размер ручки в Chromium; существующие сценарии размещения, истории, сохранения и 2D/3D проходят. Сборка с типами прошла.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
