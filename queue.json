@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36880,
+  "revision": 36881,
   "nextTicket": 914,
   "nextFence": 914,
   "tasks": {
@@ -6995,7 +6995,18 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.0/1716.json",
         "tests_backend/test_furniture_catalog.py"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796661188377,
+        "entry": 1,
+        "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
+        "eventId": "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return:return:1716"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7888,18 +7899,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1716,
-    "worker": "finish",
-    "token": "913:finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:1:admit",
-    "fence": 913,
-    "materialSha": "d10827a201ba4e9a3987d6457ea62901d7c19c36",
-    "expectedBase": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-    "phase": "testing",
-    "admittedAt": 1796661096453,
-    "expiresAt": 1796661455847,
-    "patchId": "10433ab0fa0fff01c44fd7437054c94b54757fa9"
-  },
+  "active": null,
   "events": {
     "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:2:synchronized": {
       "digest": "e2a7d5a950cefc4e21c391371a7de90a416654318a7c9927e86e934f1482d828",
@@ -7907,6 +7907,10 @@
     },
     "finish:cd93d18c-19bd-466c-98e9-54fb4588e53b": {
       "digest": "fe51b0b45b8f24cc7de93926a2fadfc7658bb5ea7042a709570308c2ac9dc1ec",
+      "issue": 1716
+    },
+    "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return": {
+      "digest": "174bc0e169c269b4393d61955649f876756a11b59528d49b47e00771324efa3d",
       "issue": 1716
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7963,6 +7967,26 @@
         "layer": "product",
         "materialSha": "d10827a201ba4e9a3987d6457ea62901d7c19c36",
         "phase": "sync"
+      }
+    },
+    "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return:return:1716": {
+      "digest": "174bc0e169c269b4393d61955649f876756a11b59528d49b47e00771324efa3d",
+      "issue": 1716,
+      "message": {
+        "kind": "return",
+        "issue": 1716,
+        "at": 1796661188377,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796661188377,
+          "entry": 1,
+          "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
+          "eventId": "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return:return:1716"
+        }
       }
     }
   },
