@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1716,
+  "baseStable": "v2.1.0",
+  "category": "line-fix",
+  "rationale": "Refreshes the furniture catalog promptly when the new catalog source ships in this release line."
+}

@@ -34,6 +34,8 @@ from .core.plans import atomic_write
 _LOGGER = logging.getLogger(__name__)
 _CATALOG = "houseplan_stock_furniture"
 _CHECK_INTERVAL = 24 * 60 * 60
+_LATEST_POINTER = "latest-material-finishes.json"
+_LEGACY_POINTER = "latest.json"
 
 
 async def _bounded_body(message: web.Request | ClientResponse, limit: int) -> bytes:
@@ -67,6 +69,7 @@ class FurnitureCatalog:
         self.checked_until = 0.0
         self.retry_in = 300
         self.etag: str | None = None
+        self.etag_source: str | None = None
         self.job: asyncio.Task[None] | None = None
         self.publishing = False
         self.historical_until = 0.0
@@ -80,8 +83,12 @@ class FurnitureCatalog:
             try:
                 options = await self.hass.async_add_executor_job(_read_options, self.store)
                 self.enabled = options.get("automatic", True) is not False
-                self.checked_until = float(options.get("next_check", 0))
-                self.etag = options.get("etag") if isinstance(options.get("etag"), str) else None
+                if options.get("pointer") == _LATEST_POINTER:
+                    self.checked_until = float(options.get("next_check", 0))
+                    source = options.get("etag_source")
+                    if source in (_LATEST_POINTER, _LEGACY_POINTER) and isinstance(options.get("etag"), str):
+                        self.etag = options["etag"]
+                        self.etag_source = source
             except (OSError, ValueError, TypeError, KeyError):
                 self.error = "catalog_invalid"
             try:
@@ -94,7 +101,13 @@ class FurnitureCatalog:
     async def _save_options(self) -> None:
         await self.hass.async_add_executor_job(
             atomic_write, self.store.path / "settings.json",
-            encode({"automatic": self.enabled, "next_check": self.checked_until, "etag": self.etag}),
+            encode({
+                "automatic": self.enabled,
+                "pointer": _LATEST_POINTER,
+                "next_check": self.checked_until,
+                "etag": self.etag,
+                "etag_source": self.etag_source,
+            }),
         )
 
     async def _restore_cached(self) -> None:
@@ -147,10 +160,10 @@ class FurnitureCatalog:
     async def _get(self, path: str, limit: int, *, conditional: bool = False,
                    optional: bool = False) -> tuple[bytes | None, str | None]:
         session = async_get_clientsession(self.hass)
-        headers = {"If-None-Match": self.etag} if conditional and self.etag else None
+        headers = {"If-None-Match": self.etag} if conditional and self.etag and self.etag_source == path else None
         async with session.get(f"{CATALOG_ORIGIN}/v1/{path}", headers=headers, allow_redirects=False,
                                timeout=ClientTimeout(total=40)) as response:
-            if conditional and response.status == 304:
+            if headers and response.status == 304:
                 return None, self.etag
             if optional and response.status == 404:
                 return None, None
@@ -214,10 +227,11 @@ class FurnitureCatalog:
 
     async def _check_latest(self) -> None:
         try:
-            pointer_raw, etag = await self._get("latest-material-finishes.json", MAX_MANIFEST,
-                                                conditional=bool(self.active), optional=True)
+            source = _LATEST_POINTER
+            pointer_raw, etag = await self._get(source, MAX_MANIFEST, conditional=bool(self.active), optional=True)
             if pointer_raw is None and etag is None:
-                pointer_raw, etag = await self._get("latest.json", MAX_MANIFEST, conditional=bool(self.active))
+                source = _LEGACY_POINTER
+                pointer_raw, etag = await self._get(source, MAX_MANIFEST, conditional=bool(self.active))
             if pointer_raw is not None:
                 pointer = validate_pointer(pointer_raw)
                 ref = validate_ref({k: pointer[k] for k in ("format", "version", "sha256")})
@@ -246,6 +260,7 @@ class FurnitureCatalog:
                     if self.enabled:
                         await self._commit(update, manifest)
             self.etag = etag
+            self.etag_source = source if etag else None
             self.error = None
             self.retry_in = 300
             self.checked_until = time.time() + _CHECK_INTERVAL
@@ -266,6 +281,7 @@ class FurnitureCatalog:
                 manifest_raw = await self.hass.async_add_executor_job(self.store.manifest_path(ref["sha256"]).read_bytes)
                 await self._commit(manifest_raw, manifest)
             self.etag = None
+            self.etag_source = None
             self.error = None
             self.checked_until = time.time() + _CHECK_INTERVAL
             await self._save_options()

@@ -3,6 +3,7 @@ import asyncio
 import copy
 import io
 import zipfile
+from time import time
 from types import SimpleNamespace
 
 import pytest
@@ -142,6 +143,7 @@ async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashe
     await first
     assert requests == ["latest-material-finishes.json", "latest.json", f"packages/{metadata['archive']['sha256']}.zip"]
     assert service.active[0]["version"] == "first"
+    assert service.etag_source == "latest.json"
     newer = copy.deepcopy(manifest)
     newer["version"] = "second"
     newer["features"] = ["material-finishes"]
@@ -155,11 +157,25 @@ async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashe
     responses = {"latest-material-finishes.json": encode(metadata), f"manifests/{metadata['sha256']}.json": encode(newer),
                  f"objects/{new_hash}.glb": new_model}
     requests.clear()
-    service.checked_until = 0
+    (service.store.path / "settings.json").write_bytes(
+        encode({"automatic": True, "next_check": time() + 3600, "etag": '"legacy"'})
+    )
+    service = FurnitureCatalog(hass)
+    service._get = download
+    await service.initialize()
+    assert service.active[0]["version"] == "first"
     service.start()
+    assert service.job is not None
+    assert service.etag is None
     await service.job
     assert service.active[0]["version"] == "second"
     assert requests == ["latest-material-finishes.json", f"manifests/{metadata['sha256']}.json", f"objects/{new_hash}.glb"]
+    restarted = FurnitureCatalog(hass)
+    await restarted.initialize()
+    restarted.start()
+    assert restarted.job is None and restarted.etag == "etag"
+    assert restarted.etag_source == "latest-material-finishes.json"
+
     await service.settings(False)
     service.checked_until = 0
     service.start()
