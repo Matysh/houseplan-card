@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36664,
+  "revision": 36665,
   "nextTicket": 911,
   "nextFence": 911,
   "tasks": {
@@ -6979,7 +6979,7 @@
       "ownerDecision": null,
       "ticket": 910,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796651847506,
       "reviewEntry": 1,
       "patchId": "8f594eee3fd9fe731ad07c4f4ad4e386e097a4e3",
@@ -7015,7 +7015,16 @@
         "src/i18n/ru.json",
         "src/version-recovery-card.ts",
         "tests_backend/test_agent_floor_edit.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261207T135848373-a5fdcca9",
+        "name": "Тесты для задачи #1713 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1713-mcp-edit/.git/process-next/runs/20261207T135848373-a5fdcca9/report.json",
+        "materialSha": "3c628f1b7b6df34bad890a15201978d0a8e32592",
+        "status": "passed",
+        "finishedAt": "2026-12-07T14:03:56.932Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7915,9 +7924,9 @@
     "fence": 910,
     "materialSha": "3c628f1b7b6df34bad890a15201978d0a8e32592",
     "expectedBase": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796651853186,
-    "expiresAt": 1796652514668,
+    "expiresAt": 1796655838440,
     "patchId": "8f594eee3fd9fe731ad07c4f4ad4e386e097a4e3"
   },
   "events": {
@@ -8029,6 +8038,34 @@
         "materialSha": "3c628f1b7b6df34bad890a15201978d0a8e32592",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:4b0da653-ac00-4258-8551-30cf5cb1f466:finish:2:s6-complete": {
+      "digest": "caab0728a4f0bc580d50da84f7e9d0876211c328a4290436442297caf51610ef",
+      "issue": 1713,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1713,
+        "at": 1796652238440,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "3c628f1b7b6df34bad890a15201978d0a8e32592",
+        "phase": "review",
+        "evidence": {
+          "id": "20261207T135848373-a5fdcca9",
+          "name": "Тесты для задачи #1713 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1713-mcp-edit/.git/process-next/runs/20261207T135848373-a5fdcca9/report.json",
+          "materialSha": "3c628f1b7b6df34bad890a15201978d0a8e32592",
+          "status": "passed",
+          "finishedAt": "2026-12-07T14:03:56.932Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Проверил модель 11 и текущий PlanCommands.config_set. Серверу следует валидировать только заранее описанную дельту по ID и использовать обычную проверку записи до показа предпросмотра, затем повторить её при подтверждении. Нельзя строить новую комнату и переписывать существующее пространство целиком через импорт из #1708. Ожидаемые ревизии обеих частей пары влияют на достоверность предпросмотра даже при правке только стен. Эта редакция описывает контракт. Код и тесты продукта ещё не менялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
