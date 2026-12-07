@@ -2257,9 +2257,10 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
       }
     }
     if (scenario.hoverRoom) {
-      const room = card._spaceModel().rooms.find((item) => item.id === scenario.hoverRoom);
+      const space = card._spaceModel();
+      const room = space.rooms.find((item) => item.id === scenario.hoverRoom);
       if (!room) throw new Error(`golden hover room missing: ${scenario.hoverRoom}`);
-      card._hoverRoom = { space: card._space, room };
+      card._setRoomHover(space, room);
       card.requestUpdate();
       await card.updateComplete;
     }
