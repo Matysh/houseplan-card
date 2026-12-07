@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36668,
+  "revision": 36669,
   "nextTicket": 911,
   "nextFence": 911,
   "tasks": {
@@ -8022,6 +8022,10 @@
       "digest": "46074a21a93af8e43a24fc15cf05b70732e2b9f48297f78de1ddf4b7999ce471",
       "issue": 1713
     },
+    "github:47837485155:1:completions:message:2485e61d39baf1f1a527279f803a999347b24849884870f93087bd7ceb493af3": {
+      "digest": "0ab55e5788c720eae9e0bfa2e6dda55ed8a4a4aad7c591e04e3c82271813a607",
+      "issue": 1713
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8106,7 +8110,8 @@
         "reviewChanges": "Проверил модель 11 и текущий PlanCommands.config_set. Серверу следует валидировать только заранее описанную дельту по ID и использовать обычную проверку записи до показа предпросмотра, затем повторить её при подтверждении. Нельзя строить новую комнату и переписывать существующее пространство целиком через импорт из #1708. Ожидаемые ревизии обеих частей пары влияют на достоверность предпросмотра даже при правке только стен. Эта редакция описывает контракт. Код и тесты продукта ещё не менялись.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
