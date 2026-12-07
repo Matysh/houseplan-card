@@ -50,7 +50,8 @@ async function start(options = {}) {
       if (message.type === 'houseplan/config/get') {
         if (options.loading) await new Promise(resolve => { state.releaseConfig = resolve; });
         if (options.unavailable) throw new Error('Integration unavailable');
-        return { config: structuredClone(state.config), rev: state.cfgRev, can_write: state.writer };
+        return { config: structuredClone(state.config), rev: state.cfgRev, can_write: state.writer,
+          agent_floor_api: options.agent ? 1 : undefined, agent_floor_enabled: false };
       }
       if (message.type === 'houseplan/layout/get') return { layout: state.layout, rev: state.layRev };
       if (options.populated && message.type === 'houseplan/config/set') {
@@ -79,6 +80,10 @@ async function start(options = {}) {
       return original(message);
     };
     hass.fetchWithAuth = async (path, init) => {
+      if (path === '/api/houseplan/agent-floor/resolve') {
+        state.log.push({ type: 'resolve-draft', code: init.body });
+        return new Response(JSON.stringify(options.draft), { headers: { 'Content-Type': 'application/json' } });
+      }
       state.log.push({ type: 'preview', path, file: init.body.name });
       const bytes = await init.body.text();
       if (state.delay === init.body.name) await new Promise(resolve => { state.release = resolve; });
@@ -86,7 +91,10 @@ async function start(options = {}) {
       try { document = JSON.parse(bytes); }
       catch { return new Response(JSON.stringify({ error: 'invalid_json', message: 'Invalid JSON' }), { status: 400 }); }
       const token = init.body.name + ':' + state.log.length;
-      const preview = { kind: document.kind, plan_only: document.transfer?.plan_only === true,
+      const preview = { ...(options.agent ? { agent_floor: {
+        title: document.payload.config.spaces[0].title, view_box: [0, 0, 1, 1],
+        rooms: [{name:'Test', poly:[[.2,.2],[.8,.2],[.8,.8],[.2,.8]]}],
+      } } : {}), kind: document.kind, plan_only: document.transfer?.plan_only === true,
         source: 'foreign', created_at: document.created_at, space_title: 'Restored floor',
         counts: { spaces: document.payload.config.spaces.length, rooms: 0, markers: 0, layout: 0 },
         bindings: { device: 1, entity: 0, virtual: 0, active: 1, disabled: 0, missing: 0 },
@@ -107,6 +115,7 @@ async function start(options = {}) {
       state.cfgRev = rev;
     };
     window.importHass = hass;
+    if (options.agent && options.deepLink) history.replaceState(null, '', '/houseplan#hp-draft=' + 'A'.repeat(32));
     if (options.panel) {
       await import('/assets/houseplan-panel.js');
       const panel = document.createElement('houseplan-panel');
@@ -130,7 +139,7 @@ async function start(options = {}) {
   }
   await page.waitForFunction(() => window.__card?._loadOk);
   // Existing auto-onboarding stays intact; close it exactly as the user does.
-  if (!options.populated && !options.kiosk && options.writer !== false && !options.fixed) {
+  if (!options.deepLink && !options.populated && !options.kiosk && options.writer !== false && !options.fixed) {
     await page.locator('hp-dialog').waitFor();
     await page.locator('hp-dialog .btn[data-hp="dialog-cancel"]').click();
     await page.locator('hp-dialog').waitFor({ state: 'detached' });
@@ -395,6 +404,39 @@ try {
   assert.equal(await previews(coldRevoked.page), 0);
   assert.equal(await dialog(coldRevoked.page).count(), 0);
   out.revokedDuringLazyNoUpload = true;
+
+  const assistantDraft = fixture('space', { planOnly: true });
+  const ai = await start({ agent: true });
+  await ai.page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async text => { window.copiedAgentFloor = text; },
+    } });
+  });
+  await ai.page.locator('[data-hp="agent-floor-open"]').click();
+  const prompt = await ai.page.locator('[data-hp="agent-floor-prompt"]').textContent();
+  await ai.page.locator('[data-hp="agent-floor-copy"]').click();
+  assert.equal(await ai.page.evaluate(() => window.copiedAgentFloor), prompt);
+  assert.equal(await ai.page.locator('[data-hp="agent-floor-download"]').count(), 0);
+  await ai.page.locator('[data-hp="agent-floor-help"]').click();
+  await ai.page.locator('[data-hp="agent-floor-download"]').waitFor();
+  await ai.page.locator('hp-dialog[data-kind="agent-floor"] input[type="file"]').setInputFiles(file(assistantDraft));
+  await ai.page.locator('[data-hp="agent-floor-preview"]').waitFor();
+  assert.equal(await ai.page.evaluate(() => window.emptyImportFixture.config.spaces.length), 0);
+  await ready(ai.page);
+  await cancel(ai.page);
+
+  const otherFloor = await start({ populated: true, agent: true });
+  await clickHeaderAction(otherFloor.page.locator('houseplan-card'), 'space-add');
+  await otherFloor.page.locator('hp-dialog [data-hp="agent-floor-open"]').click();
+  await otherFloor.page.locator('[data-hp="agent-floor-copy"]').waitFor();
+
+  const link = await start({ panel: true, agent: true, deepLink: true, draft: assistantDraft });
+  await link.page.locator('[data-hp="agent-floor-preview"]').waitFor();
+  assert.equal(await link.page.evaluate(() => location.hash.includes('hp-draft')), false);
+  assert.equal(await link.page.evaluate(() => window.emptyImportFixture.log.filter(item => item.type === 'resolve-draft').length), 1);
+  assert.equal(await link.page.evaluate(() => window.emptyImportFixture.config.spaces.length), 0);
+  await cancel(link.page);
+  out.agentFloorPreviewAndHelp = true;
 
   const failure = await start();
   await failure.page.route(`**/${runtime.split('/').at(-1)}*`, r => r.abort());

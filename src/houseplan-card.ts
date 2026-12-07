@@ -3648,6 +3648,11 @@ export class HouseplanCard extends LitElement {
   private _haOpeningSpanHeightApi: number | null = null;
   private _haWallSegmentHeightApi: number | null = null;
   private _haHouseTransferApi: number | null = null;
+  private _agentFloorApi = false;
+  private _agentFloorEnabled = false;
+  private _agentFloorDialog: 'request' | 'help' | null = null;
+  private _agentFloorNotice = '';
+  private _pendingAgentFloorCode: string | null = null;
   private _haFurnitureWorkstationApi: number | null = null;
   private _haVacuumDockRestartApi: number | null = null;
   private _haVacuumHistoryApi: number | null = null;
@@ -4394,6 +4399,7 @@ export class HouseplanCard extends LitElement {
     return hashSpace(window.location.hash || '');
   }
   private _onHashChange = (): void => {
+    if (this._captureAgentFloorLink()) { this._openPendingAgentFloor(); return; }
     this._editorRuntime?.invalidateEditorNavigation();
     if (this._hasFixedFloor) return;
     const id = this._hashSpace();
@@ -4544,6 +4550,8 @@ export class HouseplanCard extends LitElement {
     _alignDialog: { state: true },
     _backupExportDialog: { state: true },
     _backupImportDialog: { state: true },
+    _agentFloorDialog: { state: true },
+    _agentFloorNotice: { state: true },
     _importDialog: { state: true },
     _markerDialog: { state: true },
   };
@@ -6049,6 +6057,136 @@ export class HouseplanCard extends LitElement {
     return space.id;
   }
 
+  private get _canDrawAgentFloor(): boolean {
+    return this._agentFloorApi && this._canImportBackup && !this._hasFixedFloor;
+  }
+
+  private _captureAgentFloorLink(): boolean {
+    if (!this.panelHost || this._kiosk || location.pathname !== '/houseplan') return false;
+    const match = /^#hp-draft=([A-Za-z0-9_-]{32})$/.exec(location.hash);
+    if (!match) return false;
+    this._pendingAgentFloorCode = match[1];
+    history.replaceState(history.state, '', location.pathname + location.search);
+    return true;
+  }
+
+  private _openPendingAgentFloor(): void {
+    if (!this._pendingAgentFloorCode || !this._loadOk || this._booting || this._mode !== 'view') return;
+    const code = this._pendingAgentFloorCode;
+    this._pendingAgentFloorCode = null;
+    if (this._canDrawAgentFloor) void this._importAgentFloor(code);
+    else this._showToast(this._t('agent_floor.preview_unavailable'));
+  }
+
+  private async _importAgentFloor(source: string | File): Promise<void> {
+    if (!this._canDrawAgentFloor || this._backupImportIntent.loading || this._backupImportDialog) return;
+    const port = this.planHost, authority = port.authorityKey, revision = port.writeAuthorityRevision;
+    const intent = this._backupImportIntent.begin();
+    const owns = () => this._backupImportIntent.owns(intent) && this._canDrawAgentFloor
+      && this.planHost.authorityKey === authority && this.planHost.writeAuthorityRevision === revision;
+    this._onboardingShown = true;
+    this._agentFloorDialog = null;
+    this._spaceDialog = null;
+    this._importDialog = null;
+    this.requestUpdate();
+    try {
+      let file: File;
+      if (typeof source === 'string') {
+        const response = await port.http.request('/api/houseplan/agent-floor/resolve', {
+          method: 'POST', body: source, headers: { 'content-type': 'text/plain' },
+        });
+        if (!owns()) return;
+        if (!response.ok) throw new Error('preview unavailable');
+        file = new File([await response.blob()], 'House Plan.json', { type: 'application/json' });
+      } else file = source;
+      if (!owns() || !await this._ensureEditorRuntime() || !owns()) return;
+      await this._editorRuntimeOrThrow()._importBackupFile(file, intent);
+    } catch {
+      if (owns()) this._showToast(this._t('agent_floor.preview_unavailable'));
+    } finally {
+      if (this._backupImportIntent.owns(intent) && !this._backupImportDialog) this._backupImportIntent.cancel(false);
+      this.requestUpdate();
+    }
+  }
+
+  public _renderAgentFloorEntry(): TemplateResult | typeof nothing {
+    if (!this._canDrawAgentFloor) return nothing;
+    return html`<button class="btn" type="button" data-hp="agent-floor-open"
+      @pointerdown=${(event: Event) => event.stopPropagation()} @pointerup=${(event: Event) => event.stopPropagation()}
+      @click=${this._agentFloorButton}>${this._t('agent_floor.draw')}</button>`;
+  }
+
+  private _agentFloorButton = (event: Event): void => {
+    event.stopPropagation();
+    if (!this._canDrawAgentFloor) return;
+    this._agentFloorNotice = '';
+    this._agentFloorDialog = 'request';
+  };
+
+  private async _copyAgentFloorPrompt(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this._t('agent_floor.prompt'));
+      this._agentFloorNotice = this._t('agent_floor.copied');
+    } catch {
+      this._agentFloorNotice = this._t('agent_floor.copy_manually');
+    }
+  }
+
+  private async _downloadAgentFloorSkill(): Promise<void> {
+    if (!this._canDrawAgentFloor) return;
+    try {
+      const response = await this.planHost.http.request('/api/houseplan/agent-floor/skill', { method: 'GET' });
+      if (!response.ok) throw new Error('skill unavailable');
+      const url = URL.createObjectURL(await response.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SKILL.md';
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      this._agentFloorNotice = this._t('agent_floor.skill_unavailable');
+    }
+  }
+
+  private _renderAgentFloorDialog(): TemplateResult | typeof nothing {
+    if (!this._agentFloorDialog || !this._canDrawAgentFloor) return nothing;
+    const help = this._agentFloorDialog === 'help';
+    return html`<hp-dialog form-shell settings-layout compact wide class="ui-dialog" data-kind="agent-floor"
+      .hass=${this._presentation} .title=${this._t(help ? 'agent_floor.help' : 'agent_floor.draw')}
+      icon="mdi:floor-plan" dismiss-on-scrim @hp-close=${() => { this._agentFloorDialog = null; }}>
+      <div class="body">
+        ${help ? html`
+          ${this._agentFloorEnabled ? nothing : html`<p>${this._t('agent_floor.disabled')}</p>`}
+          <p>${this._t('agent_floor.ha_mcp')}</p>
+          <p>${this._t('agent_floor.native_mcp')}</p>
+          <p>${this._t('agent_floor.file')}</p>
+          <button type="button" class="btn" data-hp="agent-floor-download"
+            @click=${() => this._downloadAgentFloorSkill()}>${this._t('agent_floor.download_skill')}</button>
+          <button type="button" class="btn" @click=${(event: Event) =>
+            ((event.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement).click()}>${this._t('empty.import_backup')}</button>
+          <input type="file" accept=".json,application/json" hidden @change=${(event: Event) => {
+            const input = event.target as HTMLInputElement, file = input.files?.[0];
+            input.value = '';
+            if (file) void this._importAgentFloor(file);
+          }}>
+        ` : html`
+          <ol>
+            <li>${this._t('agent_floor.step_connect')}</li>
+            <li>${this._t('agent_floor.step_input')}</li>
+            <li>${this._t('agent_floor.step_review')}</li>
+          </ol>
+          <blockquote data-hp="agent-floor-prompt" style="user-select:text;white-space:normal">${this._t('agent_floor.prompt')}</blockquote>
+          <button class="btn on" type="button" data-hp="agent-floor-copy" @click=${() => this._copyAgentFloorPrompt()}>
+            ${this._t('agent_floor.copy')}
+          </button>
+          <div><button class="btn ghost" type="button" data-hp="agent-floor-help"
+            @click=${() => { this._agentFloorNotice = ''; this._agentFloorDialog = 'help'; }}>${this._t('agent_floor.help')}</button></div>
+        `}
+        ${this._agentFloorNotice ? html`<p role="status">${this._agentFloorNotice}</p>` : nothing}
+      </div>
+    </hp-dialog>`;
+  }
+
   private _renderEmptyViewSpace(): TemplateResult | typeof nothing {
     const spaceId = this._emptyViewSpaceId;
     if (!spaceId) return nothing;
@@ -6061,6 +6199,7 @@ export class HouseplanCard extends LitElement {
           event.stopPropagation();
           if (this._emptyViewSpaceId === spaceId && this._canEdit && !this._kiosk) this._setMode('plan');
         }}>${this._t('empty.plan_editor')}</button>` : nothing}
+      ${this._renderAgentFloorEntry()}
     </div>`;
   }
 
@@ -6459,6 +6598,8 @@ export class HouseplanCard extends LitElement {
     this._captureRenderDeviceSnapshot();
   }
   protected updated(changed: PropertyValues): void {
+    this._captureAgentFloorLink();
+    this._openPendingAgentFloor();
     if (this._spatial.holding || this._holdingUnchanged3dFrame) return;
     this._cfgPass.run(() => this._updatedModeReadScope(changed));
     // A held stage still contains the previous presentation. It cannot
@@ -14613,6 +14754,7 @@ export class HouseplanCard extends LitElement {
                   @click=${() => this._openSpaceDialog('create')}>
                   <ha-icon icon="mdi:plus"></ha-icon>${this._t('btn.add_space')}
                 </button>
+                ${this._renderAgentFloorEntry()}
                 ${this._canImportEmptyBackup ? html`<span class="empty-backup-upload">
                   <button class="btn" type="button" data-hp="import-backup" @click=${(e: Event) =>
                     ((e.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement)?.click()}>
@@ -14625,10 +14767,11 @@ export class HouseplanCard extends LitElement {
             : html`<p class="muted">${this._t(this._serverStorage ? 'empty.read_only' : 'empty.install')}</p>`}
           <hp-plan-converter-info placement="empty" .language=${langOf(this._presentation, this._config?.language)}></hp-plan-converter-info>
         </div>
-        ${dialogPresence(this._spaceDialog
+        ${dialogPresence(this._spaceDialog && !this._agentFloorDialog
           ? (this._onboardingRuntime || this._editorRuntime) ? this._renderSpaceDialog() : nothing
           : nothing, animateDialogExit(this, 'space'))}
         ${dialogPresence(this._importDialog ? this._onboardingRuntime ? this._renderImportDialog() : nothing : nothing)}
+        ${dialogPresence(this._renderAgentFloorDialog())}
         ${dialogPresence(this._backupImportDialog && this._editorRuntime ? this._renderBackupImportDialog() : nothing)}
         ${dialogPresence(this._backdropGuard
           ? (this._editorRuntime
@@ -15521,7 +15664,7 @@ export class HouseplanCard extends LitElement {
         ${dialogPresence(this._backdropDialog ? this._editorRuntime ? this._renderBackdropDialog() : nothing : nothing)}
         ${dialogPresence(this._decorEraseConfirm ? this._editorRuntime ? this._renderDecorEraseConfirm() : nothing : nothing)}
         ${dialogPresence(this._editorRuntime?.stairs.dialogOpen ? this._editorRuntime.stairs.renderDialog() : nothing)}
-        ${dialogPresence(this._spaceDialog
+        ${dialogPresence(this._spaceDialog && !this._agentFloorDialog
           ? (this._onboardingRuntime || this._editorRuntime) ? this._renderSpaceDialog() : nothing
           : nothing, animateDialogExit(this, 'space'))}
         ${dialogPresence(this._deviceInbox ? this._editorRuntime ? this._renderDeviceInbox() : nothing : nothing)}
@@ -15560,6 +15703,7 @@ export class HouseplanCard extends LitElement {
         ${dialogPresence(this._pdfDialog ? this._renderPdfDialog() : nothing)}
         ${dialogPresence(this._alignDialog && this._editorRuntime ? this._editorRuntime.optimizePlans.render() : nothing)}
         ${dialogPresence(this._backupExportDialog ? this._editorRuntime ? this._renderBackupExportDialog() : nothing : nothing)}
+        ${dialogPresence(this._renderAgentFloorDialog())}
         ${dialogPresence(this._backupImportDialog ? this._editorRuntime ? this._renderBackupImportDialog() : nothing : nothing)}
         ${dialogPresence(this._importDialog ? this._onboardingRuntime ? this._renderImportDialog() : nothing : nothing)}
         <div class="tip" data-hp="live-tooltip" data-hp-live-tip hidden></div>

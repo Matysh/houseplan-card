@@ -17,7 +17,7 @@ export const DOMAINS = [
     ['presentation', 'Отображение и интерфейс', /(?:card-rotation-preference|native-card-presentation|view|render|style|theme|color|appearance|label|display|ui-kit|form-kit|popover|tooltip|dialog|toolbar|chrome|ui[_-]|standalone-presentation|properties|surface|header|menu|tray|hover|tip|toast|modal|confirm|settings|palette|visual|volumetric|mode-transition|support|help|ux-fixes|yellow-principle|feedback|font|gear|gs-always|hidden|hide-layer|picker|motion|mode|css|styling|approved-ui|tap-ctx|tap-run)/, ['navigation', 'i18n'], ['view_recovery']],
     ['navigation', 'Пространства, камера, киоск и профили', /(?:panel|route|nav|space-switch|space-create|space-delete|kiosk|screen|profile|viewport|camera|panzoom|fit-view|space[-_]|zoom|first-space|onboarding|pan[-_]|deeplink|plan-picker)/, ['presentation', 'editors'], ['space_switch_transitions', 'kiosk_space_navigation']],
     ['devices', 'Устройства и действия', /(?:device|marker|toggle|entity|battery|offline|alert|pin-action|value|state|washer|wireless-controller|danger-confirm|control|icon|cover|sensor|signal|discovery|subarea|area-relocation|rgb-alarm|binding)/, ['storage', 'presentation', 'climate'], ['cold_view_toggle', 'toggle_confirmation']],
-    ['runtime', 'Загрузка, жизненный цикл и соединение', /(?:card-runtime|plan-host|plan-capabilit|activity|lifecycle|registration|initial|startup|bootstrap|loader|entry|card-version|version|hass|resilience|live-read|card-read|sync|connect|recovery|init|setup|websocket|ha-|readonly|detached|mounted)/, ['storage', 'presentation', 'navigation'], ['readonly_cold_start', 'view_recovery']],
+    ['runtime', 'Загрузка, жизненный цикл и соединение', /(?:custom-components\/houseplan\/services\.yaml$|card-runtime|plan-host|plan-capabilit|activity|lifecycle|registration|initial|startup|bootstrap|loader|entry|card-version|version|hass|resilience|live-read|card-read|sync|connect|recovery|init|setup|websocket|ha-|readonly|detached|mounted)/, ['storage', 'presentation', 'navigation'], ['readonly_cold_start', 'view_recovery']],
     ['toolchain', 'Инструменты, fixtures и лаборатории', /(?:fixture|facade|labs?|golden|bundle|capture|probe|contract|audit|conftest|backend-test-hygiene|backend-quality|core-source-readers|(?:^|\/)pyproject\.toml$)/, [], []],
     ['security', 'Авторизация, подпись и защищённые действия', /(?:signing|sign-cap|readonly|authority|lock|sandbox|permission|protected|input-policy|input-archive-security|ha-input-security)/, ['storage', 'devices'], ['view_edit_permissions']],
     ['integration', 'Сквозные контракты и обвязка', /(?:journey|parity|edge-case|e2e|harness|projection)/, ['storage', 'presentation'], ['household_journeys']],
@@ -33,7 +33,7 @@ export const DOMAINS = [
     ['stairs', 'Лестницы', /stair/, ['geometry', 'editors', 'isometry'], ['stairs']],
     ['isometry', 'Объёмный вид и проекции', /(?:isometric|isometry|iso-|plan-3d|projection-view-camera|scene-height|furniture-height)/, ['geometry', 'presentation', 'devices'], ['isometric_live_touch', 'iso_label_bounds', 'iso_device_contours']],
     ['pdf', 'Печать и векторный экспорт', /(?:pdf|svg-export|export-svg|print)/, ['geometry', 'presentation'], ['pdf_export']],
-    ['i18n', 'Локализация', /(?:i18n|locale|translation|language|unit|format)/, ['presentation'], ['i18n_live']],
+    ['i18n', 'Локализация', /(?:i18n|locale|translation|language|unit|format|custom-components\/houseplan\/strings\.json$)/, ['presentation'], ['i18n_live']],
     ['performance', 'Производительность и кеши', /(?:performance|benchmark|perf-3d-counters|latency|cache|invalidation|memory|warm|measurement|budget|demand|identity|epoch|deferred|frame)/, ['presentation', 'navigation'], ['selective_invalidation']],
 ];
 const companionInventory = JSON.parse(readFileSync(new URL('../catalog/companion-inventory.json', import.meta.url), 'utf8'));
@@ -60,6 +60,10 @@ const AGGREGATION_BOUNDARIES = new Map([
         show: ['demo/smoke_native_card_presentation.mjs'], ask: ['demo/smoke_space_switch_transitions.mjs'] }],
 ]);
 const ADDRESS = [
+    [/^custom_components\/houseplan\/(?:core\/)?agent_floor\.py$/, ['tests_backend/test_agent_floor.py']],
+    [/^src\/agent-floor-preview\.ts$/, ['demo/smoke_empty_backup_import.mjs']],
+    [/^custom_components\/houseplan\/(?:services\.yaml|strings\.json|translations\/[^/]+\.json)$/,
+        ['tests_backend/test_agent_floor.py'], ['tests_backend/test_ha_config_flow.py']],
     [/^custom_components\/houseplan\/websocket_api\.py$/, ['tests_backend/test_ha_websocket.py']],
     [/^custom_components\/houseplan\/core\/furniture_workstation\.py$/, ['tests_backend/test_furniture_workstation.py','test/furniture-workstation.test.mjs'], ['test/furniture-volume-generator.test.mjs']],
     [/^(?:src\/furniture-catalog\.ts|custom_components\/houseplan\/(?:core\/)?furniture_catalog\.py|tools\/furniture-catalog\/)/,

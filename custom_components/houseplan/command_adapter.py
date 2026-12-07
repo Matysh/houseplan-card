@@ -9,6 +9,7 @@ from typing import Any
 
 from .auth import may_write
 from .const import (
+    CONF_AGENT_FLOOR,
     SUMMARY_PANEL_API_VERSION,
     SUPPORT_API_VERSION,
     VERSION,
@@ -30,6 +31,7 @@ from .store import (
     async_save_config_state,
     async_save_layout_state,
     get_data,
+    get_entry,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -220,10 +222,12 @@ class HaCommandEvidence:
         except Exception:  # noqa: BLE001 - configuration is independently readable
             _LOGGER.exception("House Plan: reading virtual-light state failed")
             virtual_lights = {"rev": 0, "config_rev": rev, "off": []}
+        entry = get_entry(self.hass)
         return {"virtual_lights": virtual_lights, "support_api": SUPPORT_API_VERSION,
             "support_package_versions": list(PACKAGE_VERSIONS), "vacuum_dock_restart_api": 1,
             "vacuum_history_api": 1, "device_contact_api": 1, "device_history_api": 1,
-            "summary_panel_api": SUMMARY_PANEL_API_VERSION, "external_screens_api": 3,
+            "summary_panel_api": SUMMARY_PANEL_API_VERSION, "external_screens_api": 3, "agent_floor_api": 1,
+            "agent_floor_enabled": bool(entry and entry.options.get(CONF_AGENT_FLOOR) is True),
             "external_screens_events_api": 1,
             **({"radar_stage1_api": 1} if runtime.radar_coordinator is not None else {}),
             **({"zigbee_scan_api": 1, "zigbee_maps_api": 1} if runtime.zigbee_coordinator is not None

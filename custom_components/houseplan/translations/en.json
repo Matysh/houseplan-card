@@ -43,6 +43,16 @@
           "description": "Leave empty to clear all external signals for this target."
         }
       }
+    },
+    "preview_floor": {
+      "name": "Prepare a House Plan floor preview",
+      "description": "Validate a floor draft and return a link for review in House Plan.",
+      "fields": {
+        "draft_json": {
+          "name": "Floor draft JSON",
+          "description": "Version 1 of houseplan-floor-draft in centimetres."
+        }
+      }
     }
   },
   "selector": {
@@ -101,7 +111,8 @@
     "step": {
       "init": {
         "data": {
-          "admin_only": "Only administrators may edit the layout"
+          "admin_only": "Only administrators may edit the layout",
+          "agent_floor": "Allow AI agents to prepare House Plan drafts"
         }
       }
     }

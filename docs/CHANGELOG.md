@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Keep skylight editing handles at a consistent screen size when resizing the plan, without forcing a layout during rendering (#1707).
+- Draft a new editable floor with an AI agent via Home Assistant MCP or ha-mcp, then review and import it in House Plan (#1708).
 
 ## v2.1.0 — 2026-12-07
 

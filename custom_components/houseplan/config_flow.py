@@ -8,7 +8,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers.translation import async_get_translations
 
-from .const import CONF_ADMIN_ONLY, DOMAIN
+from .const import CONF_ADMIN_ONLY, CONF_AGENT_FLOOR, DOMAIN
 from .previous_data import ArchiveError, archive_previous_data, inspect_previous_data
 
 _LOGGER = logging.getLogger(__name__)
@@ -106,5 +106,8 @@ class HouseplanOptionsFlow(config_entries.OptionsFlow):
         current = self.config_entry.options.get(CONF_ADMIN_ONLY, True)
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema({vol.Optional(CONF_ADMIN_ONLY, default=current): bool}),
+            data_schema=vol.Schema({
+                vol.Optional(CONF_ADMIN_ONLY, default=current): bool,
+                vol.Optional(CONF_AGENT_FLOOR, default=self.config_entry.options.get(CONF_AGENT_FLOOR, False)): bool,
+            }),
         )

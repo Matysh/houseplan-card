@@ -1530,5 +1530,21 @@
   "opening.features.reorder": "Move section {number}",
   "opening.features.reorder_hint": "Drag to reorder, or use the Up and Down arrow keys.",
   "opening.features.reorder_preview_hint": "Drag to reorder, or use the Left and Right arrow keys.",
-  "opening.features.single_width": "A single section occupies the entire opening width."
+  "opening.features.single_width": "A single section occupies the entire opening width.",
+  "agent_floor.draw": "Draw with AI",
+  "agent_floor.help": "Agent not connected yet?",
+  "agent_floor.step_connect": "Open a chat with an agent connected to your Home Assistant.",
+  "agent_floor.step_input": "Paste the prompt and attach a measured sketch or describe the floor. If the sketch has no scale, include the length of one wall.",
+  "agent_floor.step_review": "Open the preview link from your agent, check the draft, and confirm the new space in House Plan.",
+  "agent_floor.prompt": "Prepare a draft of a new House Plan floor from my sketch or description. Draw the walls, rooms, doors, and windows shown in the source. Ask me to clarify missing dimensions or ambiguous parts of the layout. Send me the preview link.",
+  "agent_floor.copy": "Copy prompt",
+  "agent_floor.copied": "Prompt copied.",
+  "agent_floor.copy_manually": "Select the prompt above and copy it.",
+  "agent_floor.disabled": "An administrator can enable AI floor drafts in the House Plan integration options.",
+  "agent_floor.ha_mcp": "Already using ha-mcp? Keep your existing connection. The agent can find and call the House Plan preview action.",
+  "agent_floor.native_mcp": "With Home Assistant’s MCP Server, enable the House Plan AI tools and connect your agent to your Home Assistant URL followed by /api/mcp/houseplan.",
+  "agent_floor.file": "Without MCP, ask your agent to prepare a JSON draft using the skill below. Import the file here.",
+  "agent_floor.download_skill": "Download skill",
+  "agent_floor.skill_unavailable": "Could not download the skill. Try again.",
+  "agent_floor.preview_unavailable": "The draft is unavailable or has expired. Ask the agent for a new preview link."
 }

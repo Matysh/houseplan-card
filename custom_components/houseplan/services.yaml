@@ -31,3 +31,10 @@ clear_alert:
     key:
       selector:
         text:
+preview_floor:
+  fields:
+    draft_json:
+      required: true
+      selector:
+        text:
+          multiline: true

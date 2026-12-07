@@ -87,6 +87,11 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
 
     async_setup_services(hass)
     register_external_alerts(hass)
+    from .agent_floor import (
+        AgentFloorDraftView,
+        AgentFloorSkillView,
+        async_register_floor_action,
+    )
     from .backup_http import HouseplanArchiveDownloadView, HouseplanArchivePreviewView
     from .frontend_assets import HouseplanFrontendAssetView
     from .furniture_catalog import FurnitureCatalogView
@@ -105,6 +110,9 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     hass.http.register_view(HouseplanPlanUploadView())
     hass.http.register_view(HouseplanContentView())
     hass.http.register_view(HouseplanImportPreviewView())
+    hass.http.register_view(AgentFloorDraftView())
+    hass.http.register_view(AgentFloorSkillView())
+    async_register_floor_action(hass)
     hass.http.register_view(HouseplanStructuralUploadView())
     hass.http.register_view(HouseplanArchivePreviewView())
     hass.http.register_view(HouseplanArchiveDownloadView())
@@ -318,6 +326,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
             hass.bus.async_fire(EXTERNAL_ALERTS_CHANGED)
 
     entry.async_on_unload(entry.async_on_state_change(_publish_external_alerts_when_loaded))
+    from .agent_floor import async_setup_floor_drafts
+
+    async_setup_floor_drafts(hass, entry)
     return True
 
 

@@ -163,3 +163,5 @@ from .core.constants import (
 )
 
 VERSION = '2.1.0'
+
+CONF_AGENT_FLOOR = "agent_floor"

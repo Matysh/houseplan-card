@@ -822,6 +822,24 @@ def parse_document(
         raise
     except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError, RecursionError) as err:
         raise ImportFailure("invalid_json", str(err)) from err
+    from .agent_floor import (
+        DRAFT_FORMAT,
+        MAX_DRAFT_BYTES,
+        FloorDraftError,
+        floor_draft_document,
+    )
+
+    if isinstance(document, dict):
+        # Only the compiler can mark the document as an agent floor.
+        document.pop("_agent_floor", None)
+        if document.get("format") == DRAFT_FORMAT:
+            if len(raw) > MAX_DRAFT_BYTES:
+                raise ImportFailure("too_large", "Floor draft exceeds the size limit")
+            try:
+                document = floor_draft_document(document)
+            except FloorDraftError as err:
+                raise ImportFailure(err.reason, reason=err.item) from err
+            document["_agent_floor"] = True
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise ImportFailure("invalid_format", "Not a House Plan export")
     if type(document.get("export_version")) is not int or document["export_version"] not in (1, 2, EXPORT_VERSION, *FURNITURE_EXPORT_VERSIONS[1:]):
@@ -2217,6 +2235,15 @@ def _candidate_digest(candidate: dict[str, Any]) -> str:
     })
 
 
+def _agent_floor_preview(document: dict) -> dict:
+    if document.get("_agent_floor") is not True:
+        return {}
+    space = document["payload"]["config"]["spaces"][0]
+    return {"agent_floor": {field: space[field] for field in (
+        "title", "view_box", "rooms", "wall_segments", "openings",
+    ) if field in space}}
+
+
 def prepare_preview(
     runtime: PortableIdentity,
     raw: bytes,
@@ -2282,6 +2309,7 @@ def prepare_preview(
     }
     candidate["digest"] = _candidate_digest(candidate)
     preview = {
+        **_agent_floor_preview(document),
         "kind": document["kind"],
         "plan_only": _transfer_plan_only(document),
         "created_at": document.get("created_at"),
@@ -2422,6 +2450,7 @@ def revalidate_candidate(
     incoming = document["payload"]
     return {
         "preview": {
+            **_agent_floor_preview(document),
             "kind": document["kind"],
             "plan_only": _transfer_plan_only(document),
             "counts": _counts(incoming["config"], incoming["layout"]),

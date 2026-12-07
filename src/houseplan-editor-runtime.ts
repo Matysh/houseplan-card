@@ -50,6 +50,7 @@ import { callout, disclosure, helpLabel, sourcePicker, unitInput } from './edito
 import { selectControl } from './settings-select-control';
 import { html, svg, nothing, TemplateResult } from 'lit';
 import { difference, type Geom } from 'polyclip-ts';
+import { renderDraftGeometry } from './agent-floor-preview';
 import { LazyBackupArchiveClient } from './backup-archive-lazy';
 import type { BackupExportState, ArchiveSummary } from './backup-archive-client';
 import { ref } from 'lit/directives/ref.js';
@@ -544,6 +545,7 @@ interface DeviceInboxDialogState {
 }
 
 export interface HouseplanEditorHostPort {
+  _renderAgentFloorEntry?(): TemplateResult | typeof nothing;
   readonly planHost: PlanHost;
   readonly _furnitureCatalog: import('./furniture-catalog').FurnitureCatalogClient;
   readonly _presentation: HostPresentationContext;
@@ -10188,6 +10190,7 @@ public _renderBackupImportDialog(): TemplateResult {
       icon="mdi:upload" wide dismiss-on-scrim @hp-close=${() => this._closeBackupImport()}>
       <div class="body backupbody" aria-busy=${d.busy ? 'true' : 'false'}>
         ${!this.host.planHost.capabilities.installationBackup && this.host._haHouseTransferApi !== 1 ? callout({ text: this._toolsT('backup.single_space_limit') }) : nothing}
+        ${p?.agent_floor ? renderDraftGeometry(p.agent_floor) : nothing}
         <div class="backupfile hpf-reading-entry"><b>${d.filename}</b><span>${(d.size / 1024).toFixed(1)} KB</span></div>
         ${d.busy && !p ? html`<div class="rhint" role="status" aria-live="polite">${this.host._t('backup.reading')}</div>` : nothing}
         ${d.error ? html`${callout({ className:'backuperror', kind:'danger', role:'alert', body:html`${d.error}` })}` : nothing}

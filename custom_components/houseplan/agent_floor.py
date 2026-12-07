@@ -1,0 +1,222 @@
+"""Home Assistant adapters for agent-authored floor previews."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from secrets import token_urlsafe
+from time import monotonic
+from typing import Any
+
+import voluptuous as vol
+from aiohttp import web
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.core import Context, SupportsResponse, callback
+from homeassistant.helpers import llm, service
+from homeassistant.helpers.network import NoURLAvailableError, get_url
+
+from .auth import may_write
+from .const import CONF_AGENT_FLOOR, DOMAIN, PANEL_URL
+from .core.agent_floor import MAX_DRAFT_BYTES
+from .core.import_export import ImportFailure, parse_document
+from .http_api import KEY_HASS
+from .store import get_data, get_entry
+
+_API_ID = "houseplan"
+_ACTION = "preview_floor"
+_TTL = 15 * 60
+_MAX_DRAFTS = 12
+_CODE = re.compile(rb"[A-Za-z0-9_-]{32}\Z")
+_STATE = "agent_floor"
+
+_SERVICE_SCHEMA = vol.Schema({vol.Required("draft_json"): vol.All(str, vol.Length(max=MAX_DRAFT_BYTES))})
+
+
+@dataclass(slots=True)
+class _Drafts:
+    rows: dict[str, tuple[float, bytes]] = field(default_factory=dict)
+    unregister: Any = None
+    generation: int = 0
+
+
+def _drafts(hass) -> _Drafts | None:
+    return hass.data.get(DOMAIN, {}).get(_STATE)
+
+
+def _enabled(hass) -> bool:
+    entry = get_entry(hass)
+    return entry is not None and entry.options.get(CONF_AGENT_FLOOR) is True and get_data(hass) is not None
+
+
+async def _may_submit(hass, context: Context | None) -> bool:
+    user = await hass.auth.async_get_user(context.user_id) if context and context.user_id else None
+    return bool(user and user.is_admin and may_write(hass, user))
+
+
+async def _preview_floor(hass, context: Context | None, draft_json: str) -> dict:
+    drafts = _drafts(hass)
+    if drafts is None or not _enabled(hass):
+        return {"error": "agent_floor_disabled"}
+    if not await _may_submit(hass, context):
+        return {"error": "unauthorized"}
+    generation = drafts.generation
+    try:
+        # A length guard precedes encoding, with the byte limit enforced again.
+        if len(draft_json) > MAX_DRAFT_BYTES:
+            return {"error": "too_large"}
+        raw = draft_json.encode()
+    except UnicodeError:
+        return {"error": "invalid_json"}
+    if len(raw) > MAX_DRAFT_BYTES:
+        return {"error": "too_large"}
+    try:
+        document = await hass.async_add_executor_job(parse_document, raw)
+    except ImportFailure as err:
+        return {"error": err.code, **({"item": err.reason} if err.reason else {})}
+    if not document.get("_agent_floor"):
+        return {"error": "invalid_floor_draft"}
+    if not await _may_submit(hass, context):
+        return {"error": "unauthorized"}
+    if drafts is not _drafts(hass) or drafts.generation != generation or not _enabled(hass):
+        return {"error": "agent_floor_disabled"}
+
+    now = monotonic()
+    for key, (expires, _) in tuple(drafts.rows.items()):
+        if expires <= now:
+            del drafts.rows[key]
+    if len(drafts.rows) >= _MAX_DRAFTS:
+        return {"error": "agent_floor_draft_limit"}
+    code = token_urlsafe(24)
+    drafts.rows[code] = (now + _TTL, raw)
+    path = f"{PANEL_URL}#hp-draft={code}"
+    result = {"preview_path": path, "expires_in_seconds": _TTL}
+    try:
+        result["preview_url"] = get_url(hass, prefer_external=True) + path
+    except NoURLAvailableError:
+        pass
+    return result
+
+
+def _tool_parameters():
+    # The pinned older HA exposes voluptuous, while new HA uses probatio.
+    if hasattr(llm, "ToolResult"):
+        from probatio import Schema
+
+        return Schema({"draft_json": str})
+    return _SERVICE_SCHEMA
+
+
+class _PreviewFloorTool(llm.Tool):
+    name = "houseplan_preview_floor"
+    integration = DOMAIN
+    description = (
+        "Prepare a draft of one new House Plan floor. Pass draft_json as a JSON string containing "
+        "format houseplan-floor-draft, version 1, title, walls, rooms, and openings. Use centimetres. "
+        "Walls have id, a and b coordinate pairs, and thickness_cm. Rooms have id, name and a closed "
+        "boundary of {wall, reverse} records. Openings have id, type (door, window or passage), wall, "
+        "offset_cm from the wall start to the centre, and width_cm. Split walls at junctions. "
+        "Return the preview URL to the user so they can check and import it in House Plan."
+    )
+    parameters = _tool_parameters()
+
+    async def async_call(self, hass, tool_input, llm_context):
+        result = await _preview_floor(hass, llm_context.context, tool_input.tool_args["draft_json"])
+        response = getattr(llm, "ToolResult", None)
+        return response(data=result) if response else result
+
+
+class _FloorDraftAPI(llm.API):
+    requires_admin = True
+
+    async def async_get_api_instance(self, llm_context):
+        tools = [_PreviewFloorTool()] if await _may_submit(self.hass, llm_context.context) else []
+        return llm.APIInstance(
+            api=self, llm_context=llm_context, tools=tools,
+            api_prompt="Use the House Plan tool to prepare new floor previews for the user's review.",
+        )
+
+
+@callback
+def async_register_floor_action(hass):
+    async def handle(call):
+        return await _preview_floor(hass, call.context, call.data["draft_json"])
+
+    service.async_register_admin_service(
+        hass, DOMAIN, _ACTION, handle, _SERVICE_SCHEMA, supports_response=SupportsResponse.ONLY,
+    )
+
+
+@callback
+def async_setup_floor_drafts(hass, entry):
+    domain = hass.data[DOMAIN]
+    drafts = domain[_STATE] = _Drafts()
+
+    @callback
+    def clear():
+        drafts.generation += 1
+        drafts.rows.clear()
+        if drafts.unregister is not None:
+            drafts.unregister()
+            drafts.unregister = None
+
+    @callback
+    def update():
+        if entry.options.get(CONF_AGENT_FLOOR) is not True:
+            drafts.generation += 1
+            drafts.rows.clear()
+
+    async def options_changed(_hass, _entry):
+        update()
+
+    @callback
+    def unload():
+        clear()
+        if domain.get(_STATE) is drafts:
+            domain.pop(_STATE)
+
+    entry.async_on_unload(unload)
+    entry.async_on_unload(entry.add_update_listener(options_changed))
+    api = _FloorDraftAPI(hass=hass, id=_API_ID, name="House Plan")
+    api.requires_admin = True
+    drafts.unregister = llm.async_register_api(hass, api)
+
+
+class AgentFloorDraftView(HomeAssistantView):
+    url = "/api/houseplan/agent-floor/resolve"
+    name = "api:houseplan:agent-floor:resolve"
+    requires_auth = True
+
+    async def post(self, request: web.Request) -> web.Response:
+        hass = request.app[KEY_HASS]
+        if not may_write(hass, request.get("hass_user")):
+            return web.json_response({"error": "unauthorized"}, status=403)
+        if request.content_length is not None and request.content_length != 32:
+            return web.json_response({"error": "invalid_floor_draft"}, status=400)
+        raw_code = bytearray()
+        async for part in request.content.iter_chunked(33):
+            raw_code.extend(part)
+            if len(raw_code) > 32:
+                break
+        if not _CODE.fullmatch(raw_code):
+            return web.json_response({"error": "invalid_floor_draft"}, status=400)
+        drafts = _drafts(hass)
+        code = raw_code.decode("ascii")
+        row = drafts.rows.get(code) if drafts is not None and _enabled(hass) else None
+        if row is None or row[0] <= monotonic():
+            if drafts is not None:
+                drafts.rows.pop(code, None)
+            return web.json_response({"error": "preview_expired"}, status=404)
+        return web.Response(body=row[1], content_type="application/json", headers={"Cache-Control": "no-store"})
+
+
+
+class AgentFloorSkillView(HomeAssistantView):
+    url = "/api/houseplan/agent-floor/skill"
+    name = "api:houseplan:agent-floor:skill"
+    requires_auth = True
+
+    async def get(self, request: web.Request) -> web.StreamResponse:
+        if not may_write(request.app[KEY_HASS], request.get("hass_user")):
+            return web.json_response({"error": "unauthorized"}, status=403)
+        path = Path(__file__).parent / "skills" / "houseplan-floor" / "SKILL.md"
+        return web.FileResponse(path, headers={"Content-Disposition": 'attachment; filename="SKILL.md"'})

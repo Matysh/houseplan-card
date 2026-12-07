@@ -43,6 +43,16 @@
           "description": "Leer lassen, um alle externen Signale dieses Ziels zu entfernen."
         }
       }
+    },
+    "preview_floor": {
+      "name": "Etagenvorschau in House Plan vorbereiten",
+      "description": "Prüft einen Grundrissentwurf und gibt einen Link zur Ansicht in House Plan zurück.",
+      "fields": {
+        "draft_json": {
+          "name": "Etagenentwurf als JSON",
+          "description": "Format houseplan-floor-draft, Version 1, in Zentimetern."
+        }
+      }
     }
   },
   "selector": {
@@ -101,7 +111,8 @@
     "step": {
       "init": {
         "data": {
-          "admin_only": "Nur Administratoren dürfen den Grundriss bearbeiten"
+          "admin_only": "Nur Administratoren dürfen den Grundriss bearbeiten",
+          "agent_floor": "KI-Agenten das Erstellen von Planentwürfen erlauben"
         }
       }
     }

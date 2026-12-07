@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1708,
+  "baseStable": "v2.1.0",
+  "category": "major",
+  "rationale": "Adds a user-visible assisted setup path for drawing and importing a floor.",
+  "summary": {
+    "ru": "ИИ-агент может подготовить черновик этажа по эскизу для просмотра и импорта в House Plan.",
+    "en": "An AI agent can draft an editable floor from a sketch for review and import in House Plan."
+  }
+}

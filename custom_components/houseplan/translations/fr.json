@@ -43,6 +43,16 @@
           "description": "Laissez vide pour retirer tous les signaux externes de cette cible."
         }
       }
+    },
+    "preview_floor": {
+      "name": "Préparer un aperçu d’étage dans House Plan",
+      "description": "Valide un brouillon et fournit un lien de consultation dans House Plan.",
+      "fields": {
+        "draft_json": {
+          "name": "Brouillon d’étage en JSON",
+          "description": "Format houseplan-floor-draft version 1, en centimètres."
+        }
+      }
     }
   },
   "selector": {
@@ -101,7 +111,8 @@
     "step": {
       "init": {
         "data": {
-          "admin_only": "Seuls les administrateurs peuvent modifier le plan"
+          "admin_only": "Seuls les administrateurs peuvent modifier le plan",
+          "agent_floor": "Autoriser les agents IA à préparer des brouillons de plans"
         }
       }
     }
