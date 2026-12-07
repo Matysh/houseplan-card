@@ -190,15 +190,18 @@ _ROOM_DISPLAY_FIELDS = (
     "fill_mode", "custom_fill", "glow", "temp_min", "temp_max", "name_scale", "label_scale", "name_color", "sun_transparent",
 )
 _DECOR_COMMON_FIELDS = ("id", "kind", "color", "opacity", "width_cm", "width")
+_MATERIAL_PLAN_FIELDS = ("material_colors", "material_patterns", "material_modes")
 _DECOR_KIND_FIELDS = {
     "line": ("x1", "y1", "x2", "y2", "line_style"),
     "rect": ("x", "y", "w", "h", "angle", "fill", "fill_color", "fill_opacity"),
     "ellipse": ("x", "y", "w", "h", "angle", "fill", "fill_color", "fill_opacity"),
     "text": ("x", "y", "text", "size", "size_cm", "scale", "angle"),
     "furniture": ("symbol", "x", "y", "w", "h", "angle", "flip_h", "flip_v",
-                  "workstation", "workstation_tower_id", "tv_cabinet_id", "height_cm", "elevation_cm"),
+                  "workstation", "workstation_tower_id", "tv_cabinet_id", "height_cm", "elevation_cm", "railing")
+                 + _MATERIAL_PLAN_FIELDS,
     "image": ("asset_id", "x", "y", "w", "h", "angle", "flip_h", "flip_v"),
-    "model3d": ("asset_id", "name", "x", "y", "w", "h", "angle", "flip_h", "flip_v", "height_cm", "elevation_cm"),
+    "model3d": ("asset_id", "name", "x", "y", "w", "h", "angle", "flip_h", "flip_v", "height_cm", "elevation_cm")
+               + _MATERIAL_PLAN_FIELDS,
 }
 
 
@@ -423,7 +426,7 @@ def _project_plan_only_space(space: dict[str, Any]) -> dict[str, Any]:
             _pick_fields(stair, (
                 "id", "kind", "x", "y", "angle", "direction",
                 "target_space_id", "length", "width", "radius", "height_cm", "undercut",
-                "color", "opacity", "fill_color", "fill_opacity",
+                "color", "opacity", "fill_color", "fill_opacity", "railing", "material_colors",
             ))
             for stair in space.get("stairs") or []
         ]

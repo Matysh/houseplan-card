@@ -14,11 +14,23 @@ from voluptuous import Invalid
 from custom_components.houseplan.core.backup_archive import build_archive, read_archive
 from custom_components.houseplan.core.backup_files import check_files, plan_files
 from custom_components.houseplan.core.decor_assets import (
-    DecorAssetError, asset_refs, physical_asset_usage, public_asset, read_asset, validate_asset,
+    DecorAssetError,
+    asset_refs,
+    physical_asset_usage,
+    public_asset,
+    read_asset,
+    validate_asset,
 )
 from custom_components.houseplan.core.file_uploads import publish, stage_asset
-from custom_components.houseplan.core.import_export import create_export
-from custom_components.houseplan.core.model_asset_features import guard_model_assets_write
+from custom_components.houseplan.core.import_export import (
+    create_export,
+    create_preview,
+    get_candidate,
+    prepare_apply,
+)
+from custom_components.houseplan.core.model_asset_features import (
+    guard_model_assets_write,
+)
 from custom_components.houseplan.core.validation import DECOR_SCHEMA
 
 
@@ -132,6 +144,49 @@ def test_glb_deduplication_and_zip_restore_recompute_catalog_metrics(tmp_path):
     assert (restored / f"{asset.asset_id}.glb").read_bytes() == raw
     assert read_asset(restored, asset.asset_id)["model"] == asset.model.wire()
 
+
+
+def test_plan_only_export_and_import_preserve_finishes_and_railings(tmp_path):
+    asset = validate_asset(glb(lambda _: None, *VERTICES), "chair.glb")
+    holder = stage_asset(tmp_path / "houseplan" / "assets", asset, "chair.glb")
+    try:
+        publish(holder)
+    finally:
+        holder.release()
+    finish = {
+        "material_colors": {"furn.tread": "#765432"},
+        "material_patterns": {"furn.tread": "oak_pale"},
+        "material_modes": {"furn.tread": "catalog"},
+    }
+    furniture = {
+        "id": "catalog-stair", "kind": "furniture", "symbol": "stairs",
+        "x": .3, "y": .4, "w": .15, "h": .35, "flip_h": True, "railing": "right", **finish,
+    }
+    model = dict(instance(asset.asset_id), **finish)
+    native = {
+        "id": "native-stair", "kind": "straight", "x": .6, "y": .4, "angle": 45,
+        "direction": "forward", "width": .1, "length": .16, "height_cm": 258,
+        "railing": "both", "material_colors": {"stair.handrail": "#345678"},
+    }
+    space = {"id": "f1", "title": "Ground", "view_box": [0, 0, 1, 1], "rooms": [],
+             "decor": [model, furniture], "stairs": [native]}
+    config = {"spaces": [space], "markers": [], "settings": {"filter_seeded": True}}
+    runtime = SimpleNamespace(integration_version="2.1.1", instance_id="source", import_previews={})
+    document, _ = create_export(runtime, {"config": config}, {"layout": {}}, kind="space",
+                                space_id="f1", plan_only=True, card_version="2.1.1", config_root=tmp_path)
+    empty = {"spaces": [], "markers": []}
+    preview = create_preview(
+        runtime, json.dumps(document).encode(), owner_id="alice", duplicate_policy="skip",
+        current_config_data={"config": empty, "rev": 0}, current_layout_data={"layout": {}, "rev": 0},
+        config_root=tmp_path, registry_snapshot={"areas": set()},
+    )
+    candidate = get_candidate(runtime, preview["token"], "alice")
+    restored, _, _ = prepare_apply(candidate, empty, {}, confirm_missing_content=False)
+    restored_space = restored["spaces"][0]
+    for actual, expected in zip(restored_space["decor"], space["decor"], strict=True):
+        assert {k: v for k, v in actual.items() if k != "id"} == {k: v for k, v in expected.items() if k != "id"}
+    stair = restored_space["stairs"][0]
+    assert {k: stair[k] for k in native if k != "id"} == {k: v for k, v in native.items() if k != "id"}
 
 
 def test_draw_packet_limit_counts_compatible_batches_and_blended_surfaces():

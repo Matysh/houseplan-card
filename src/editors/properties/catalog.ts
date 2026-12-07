@@ -310,6 +310,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         actions = [action('replace', 'replace', 'image'), action('delete', 'delete', 'delete')];
       } else if (shape.kind === 'model3d') {
         title = shape.name; featureTitle = 'model_3d';
+        appearance = [];
         reflection(shape);
         features.push(
           { key: 'ratio', label: 'keep_ratio', value: context.ratioLocked, control: 'toggle', icon: 'link', section: 'proportions', wide: true },

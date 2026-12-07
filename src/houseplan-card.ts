@@ -359,7 +359,7 @@ import { ISO_LAB_FLOOR_MARKERS, ISO_LAB_FURNITURE } from './iso-lab-camera';
 import type { PlanLightFieldSource } from './plan-3d-light-field';
 import {acceptedViewFrame, canonicalPhysicalCamera, hasMeasuredViewSize, physicalViewCamera, presentedView, presentedViewPlane, shouldRebaseViewFrame, type ProjectionViewFrame, type ViewPlane} from './projection-view-camera';
 import { FURNITURE_HEIGHT_SCALE, furnitureParts, tvCabinetSurfaceCm } from './iso-lab-furniture';
-import { FURNITURE_NOMINAL_CM_SCALE, furnitureVerticalSize } from './furniture-height';
+import { FURNITURE_NOMINAL_CM_SCALE } from './furniture-height';
 import type { Plan3dFitPoint } from './iso-scene-geometry';
 import { tvCabinet, tvOnCabinet } from './tv-mount';
 import {desktopSurface, TOWER_BOX} from './iso-lab-workstation';
@@ -9242,7 +9242,7 @@ export class HouseplanCard extends LitElement {
       } else if (item.kind === 'furniture' && (item.height_cm != null || item.elevation_cm != null)) {
         const cabinet = item.tv_cabinet_id ? tvCabinet(this._decorList, item) : undefined;
         const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
-        const { height, elevation } = furnitureVerticalSize(shape, this._furnitureCatalog.variant(shape));
+        const { height, elevation } = this._furnitureCatalog.renderedVerticalSize(shape);
         const lift = cabinet && shape.elevation_cm == null
           ? tvCabinetSurfaceCm() * FURNITURE_HEIGHT_SCALE * gridVisualScale(this._cellCm) : 0;
         box = shape;
@@ -15056,13 +15056,10 @@ export class HouseplanCard extends LitElement {
             const fallback = description && parts ? { parts, height: description.height, elevation: description.elevation } : undefined;
             furniture3d.push({ record: item, cabinet, shape, liftCm, color: style.color, opacity: .65, fallback });
             if (description && style.opacity > 0) {
-              const base = this._furnitureCatalog.baseVariant(shape) ?? description;
-              const size = furnitureVerticalSize(shape, base);
-              // GLB bounds include handrails. Keep the tread rise unchanged when a variant has shorter bounds.
-              const height = size.height * description.height / base.height;
+              const size = this._furnitureCatalog.renderedVerticalSize(shape, description);
               stock.push({ id: item.id, kind: 'model3d', asset_id: description.model, name: item.symbol,
                 x: shape.x, y: shape.y, w: shape.w, h: shape.h, angle: shape.angle,
-                flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: height,
+                flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
                 elevation_cm: size.elevation + (shape.elevation_cm == null ? liftCm * FURNITURE_NOMINAL_CM_SCALE : 0),
                 material_colors: shape.material_colors, material_patterns: shape.material_patterns, material_modes: shape.material_modes,
                 stock: { tint: item.color ? style.color : undefined, opacity: style.opacity, finishes: description.finishes } });

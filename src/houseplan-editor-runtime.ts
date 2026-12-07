@@ -4642,7 +4642,8 @@ public _decorSaveShape(): void {
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
         const { width: _legacyWidth, angle: _oldAngle, flip_h: _oldFlipH,
-          flip_v: _oldFlipV, railing: _oldRailing, height_cm, elevation_cm, ...rest } = shape;
+          flip_v: _oldFlipV, railing: _oldRailing, material_colors: _oldColors, material_patterns: _oldPatterns,
+          material_modes: _oldModes, height_cm, elevation_cm, ...rest } = shape;
         const height = writesVertical ? d.furnitureHeightCm : height_cm;
         const elevation = writesVertical ? d.furnitureElevationCm : elevation_cm;
         return { ...rest, ...visual,
@@ -4652,7 +4653,7 @@ public _decorSaveShape(): void {
           y: clampCanvasN((cy - h / 2) / this.host._decorH),
           w: w / NORM_W, h: h / this.host._decorH,
           ...(d.symbol ? { symbol: d.symbol } : {}),
-          ...(d.railing && this.host._furnitureCatalog?.item(d.symbol ?? shape.symbol)?.stair_variants ? { railing: d.railing } : {}),
+          ...(d.railing ? { railing: d.railing } : {}),
           ...(d.materialModes ? {material_modes:d.materialModes}:{}),
           ...(d.materialPatterns ? {material_patterns:d.materialPatterns}:{}),
           ...(d.materialColors ? {material_colors:d.materialColors} : {}),
@@ -5444,7 +5445,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
       if (selected.kind === 'furniture' || selected.kind === 'model3d') void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
       const supports = this.host._haSceneHeightsApi === 1 && FURNITURE_VOLUME_RUNTIME.state() === 'ready'
         ? decorSupports(this.host._decorList, selected, NORM_W, this.host._decorH,
-          shape => this.host._furnitureCatalog?.variant(shape)) : [];
+          shape => this.host._furnitureCatalog?.renderedVerticalSize(shape)) : [];
       const label = selected.kind === 'model3d' ? selected.name : this.host._t((`decor.${selected.kind}`) as any);
       const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
         ? workstationTarget(this.host._decorList, selected) : null;
@@ -5466,7 +5467,7 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
               return html`<button class="btn ghost" data-hp="action" data-action="decor-place-on" @click=${() => this._runEditorContext(contextId, () => {
                 const current = this.host._dtSel, space = this.host._curSpaceCfg;
                 if (!current || current.id !== selected.id || !space || !this.host._canEdit || this.host._haSceneHeightsApi !== 1) return;
-                const dimensions = (shape: Extract<DecorShape, { kind: 'furniture' }>) => this.host._furnitureCatalog?.variant(shape);
+                const dimensions = (shape: Extract<DecorShape, { kind: 'furniture' }>) => this.host._furnitureCatalog?.renderedVerticalSize(shape);
                 const target = decorSupports(this.host._decorList, current, NORM_W, this.host._decorH, dimensions)
                   .find(item => item.id === support.id);
                 if (!target) return;

@@ -1,5 +1,6 @@
 import type { DecorFurniture, DecorModel3d } from './editors/decor/types';
 import { canonicalFurnitureId } from './furniture-id';
+import { furnitureVerticalSize } from './furniture-height';
 import type { loadPlanViews, ModelFinish } from './model-finishes';
 import type { StairRailing } from './stairs';
 import { railSide } from './stair-railing-options';
@@ -226,6 +227,15 @@ export class FurnitureCatalogClient {
     if (!base?.stair_variants) return base;
     const side = railSide(shape.railing ?? 'left', !!shape.flip_h !== !!shape.flip_v);
     return this.item(base.stair_variants[side]) ?? base;
+  }
+
+  renderedVerticalSize(shape: DecorFurniture, item = this.variant(shape)) {
+    const base = this.baseVariant(shape) ?? item;
+    const size = furnitureVerticalSize(shape, base);
+    if (!base || !item || item === base) return size;
+    // The model's bounds include handrails. Scale by the base item so the
+    // same tread rise remains visible even when the bounds change.
+    return { ...size, height: size.height * item.height / base.height };
   }
 
   private art(item: CatalogItem, shape: Pick<DecorFurniture, 'material_colors' | 'material_patterns' | 'material_modes'>): string | undefined {

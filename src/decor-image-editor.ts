@@ -572,7 +572,12 @@ export class DecorImageEditor<Snapshot> {
             <label>${this._tool('furn.symbol')}</label>
             <hp-settings-select><select data-hp="field" data-field="decor-symbol" class=${inputClass} aria-label=${this._tool('furn.symbol')}
               @change=${(event: Event) => (this.host._decorShapeDialog = {
-                ...dialog, railing: undefined, symbol: (event.target as HTMLSelectElement).value,
+                ...dialog,
+                symbol: (event.target as HTMLSelectElement).value,
+                railing: undefined,
+                materialColors: undefined,
+                materialPatterns: undefined,
+                materialModes: undefined,
               })}>
               ${this.furnitureCategories(this.furnitureSymbols()).map(category => ({
                 category,
@@ -607,7 +612,7 @@ export class DecorImageEditor<Snapshot> {
             ? this.railingSelect('decor-furniture-railing', dialog.railing ?? 'left',
               railing => { this.host._decorShapeDialog = { ...dialog, railing }; })
             : nothing}
-          ${model?.finishes?.length ? finishFields(model.finishes,dialog.materialColors,langOf(this.host._presentation),this.host._colorPickerLabels,
+          ${model?.finishes?.length ? finishFields(model.finishes,dialog.materialColors,langOf(this.host._presentation, this.host._config?.language),this.host._colorPickerLabels,
             (key,color)=>{this.host._decorShapeDialog={...dialog,materialColors:{...dialog.materialColors,[key]:color}};},dialog.materialPatterns,patch=>{this.host._decorShapeDialog={...dialog,
               materialColors:patch.material_colors??dialog.materialColors,materialPatterns:patch.material_patterns??dialog.materialPatterns,
               materialModes:patch.material_modes??dialog.materialModes};},dialog.materialModes)

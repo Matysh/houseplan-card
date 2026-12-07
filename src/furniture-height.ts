@@ -24,14 +24,14 @@ export function furnitureVerticalSize(
   };
 }
 
-type FurnitureDimensions = (shape: DecorFurniture) => { height: number; elevation: number } | undefined;
+type RenderedFurnitureSize = (shape: DecorFurniture) => { height: number; elevation: number } | undefined;
 
-export function decorVerticalSize(shape: DecorShape, dimensions?: FurnitureDimensions) {
+export function decorVerticalSize(shape: DecorShape, dimensions?: RenderedFurnitureSize) {
   if (shape.kind === 'model3d') return { height: shape.height_cm, elevation: shape.elevation_cm };
-  return shape.kind === 'furniture' ? furnitureVerticalSize(shape, dimensions?.(shape)) : null;
+  return shape.kind === 'furniture' ? dimensions?.(shape) ?? furnitureVerticalSize(shape) : null;
 }
 
-function supportTop(shape: DecorShape, items: readonly DecorShape[], dimensions?: FurnitureDimensions): number | undefined {
+function supportTop(shape: DecorShape, items: readonly DecorShape[], dimensions?: RenderedFurnitureSize): number | undefined {
   const size = decorVerticalSize(shape, dimensions);
   if (!size) return;
   const lift = shape.kind === 'furniture' && shape.elevation_cm == null && tvCabinet(items, shape)
@@ -42,7 +42,7 @@ function supportTop(shape: DecorShape, items: readonly DecorShape[], dimensions?
 
 /** An explicit one-shot height assignment; it creates no dependency on the support. */
 export function placeDecorOnSupport(
-  shape: DecorShape, support: DecorShape, items: readonly DecorShape[] = [], dimensions?: FurnitureDimensions,
+  shape: DecorShape, support: DecorShape, items: readonly DecorShape[] = [], dimensions?: RenderedFurnitureSize,
 ): DecorShape {
   if (shape.id === support.id) return shape;
   const elevation = supportTop(support, items, dimensions);
@@ -66,7 +66,7 @@ function supportBox(shape: DecorShape, items: readonly DecorShape[]): DecorBoxBa
 
 /** Offer objects underneath the selected centre, respecting the support's rotation. */
 export function decorSupports(
-  items: readonly DecorShape[], selected: DecorShape, width: number, depth: number, dimensions?: FurnitureDimensions,
+  items: readonly DecorShape[], selected: DecorShape, width: number, depth: number, dimensions?: RenderedFurnitureSize,
 ) {
   if (!Number.isFinite(width) || !Number.isFinite(depth) || width <= 0 || depth <= 0
       || !decorVerticalSize(selected, dimensions)) return [];
