@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2134,
+  "revision": 2135,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -564270,6 +564270,13 @@
           "status": "completed",
           "branch": "release/2.1.0-beta.7",
           "sha": "34ef142aef594b6cda16d234f1174dd37e5e2a8c"
+        },
+        "return-to-dev": {
+          "status": "running",
+          "issue": 1717,
+          "branch": "issue/1717-release-return-d68ccd847c31",
+          "worktree": "/home/matysh/hp-211-hover-diagnostic/artifacts/process-next/return-worktrees/d68ccd847c31",
+          "nextCycle": null
         }
       }
     }
@@ -571553,7 +571560,8 @@
     "beta211b1-20261207:publish:completion:a1416585-d07e-407f-9e0f-1e0f9ab6541c": "1d3080d8821954ba8ec2c7cdd6bb68b3d38bf456a8fffe5169cde16c70c75121",
     "beta211b1-20261207:publish:completion:1dbc575c-edf6-4cea-ade3-da7ba3fa45cd": "f3d1e1a561ae13e7ad755dc4e242c28fdb630ee2d4c2cb4e5d190536cf342dbe",
     "beta211b1-20261207:publish:completion:b789d3af-22dd-4947-97ed-2eca64a9ab7e": "021ee06a9cf6bd5308b4738bea7a2d072f944d420558c62e0018c835638fbe76",
-    "beta211b1-20261207:publish:completion:5191a637-7350-445f-90da-df688b6d7ed4": "1c3c17e02b3f734a920f5857325283af8f8a03f100b7545266d06233ead66525"
+    "beta211b1-20261207:publish:completion:5191a637-7350-445f-90da-df688b6d7ed4": "1c3c17e02b3f734a920f5857325283af8f8a03f100b7545266d06233ead66525",
+    "beta211b1-20261207:publish:completion:e1415c23-55c5-4bd7-88c3-8cfcf1e6054c": "68c9ae5a70ccb7053219fd181881157d1c1c18b141305c6cb8656c210eea7db5"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
