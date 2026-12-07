@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 36253,
-  "nextTicket": 905,
+  "revision": 36254,
+  "nextTicket": 906,
   "nextFence": 905,
   "tasks": {
     "934": {
@@ -6959,14 +6959,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1708-agent-floor",
-      "materialSha": "aee78e8e9538db471766030172073ee5d255449b",
+      "materialSha": "6ca9ca35ea701fc8bdd41b0638b17df7556b086a",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 904,
-      "queued": false,
+      "ticket": 905,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796639409246,
-      "reviewEntry": 1,
+      "readyAt": 1796639806974,
+      "reviewEntry": 2,
       "patchId": "2feed1f7b4c63f27e8ede2b351eb3bd315f6412d",
       "changedFiles": [
         "custom_components/houseplan/agent_floor.py",
@@ -6999,7 +6999,6 @@
         "src/version-recovery-card.ts",
         "tests_backend/test_agent_floor.py"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -7887,7 +7886,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1708
+  ],
   "active": null,
   "events": {
     "github:47796617044:1:label:spec-request": {
@@ -8059,6 +8060,19 @@
           "detail": "Поведение: test/i18n.test.mjs: failed; Backend: tests_backend/test_ha_config_flow.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed",
           "eventId": "finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:3:return:return:1708"
         }
+      }
+    },
+    "finish:43734e3e-8f02-4c9f-8cd3-85bb6c45b311": {
+      "digest": "809328d6822c02ca8168da833b8e651e43924639babc58c9cdd3a94884c631d3",
+      "issue": 1708,
+      "message": {
+        "kind": "queued",
+        "issue": 1708,
+        "at": 1796639806974,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "6ca9ca35ea701fc8bdd41b0638b17df7556b086a"
       }
     }
   },
