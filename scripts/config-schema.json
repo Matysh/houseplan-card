@@ -723,10 +723,64 @@
       "const": "furniture",
       "required": true
     },
+    "config.spaces[].decor[]<furniture>.material_colors": {
+      "required": false
+    },
+    "config.spaces[].decor[]<furniture>.material_colors.<Match('\\\\A[a-z][a-z0-9_]{0,20}\\\\.[a-z][a-z0-9_]{0,20}\\\\Z', msg=None)>": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)"
+    },
+    "config.spaces[].decor[]<furniture>.material_modes": {
+      "required": false
+    },
+    "config.spaces[].decor[]<furniture>.material_modes.<Match('\\\\A[a-z][a-z0-9_]{0,20}\\\\.[a-z][a-z0-9_]{0,20}\\\\Z', msg=None)>": {
+      "enum": [
+        "catalog",
+        "color"
+      ]
+    },
+    "config.spaces[].decor[]<furniture>.material_patterns": {
+      "required": false
+    },
+    "config.spaces[].decor[]<furniture>.material_patterns.<Match('\\\\A[a-z][a-z0-9_]{0,20}\\\\.[a-z][a-z0-9_]{0,20}\\\\Z', msg=None)>": {
+      "enum": [
+        "ash",
+        "chalk",
+        "clay",
+        "felt",
+        "felt_cream",
+        "felt_slate",
+        "fog",
+        "graphite",
+        "linen",
+        "linen_blue",
+        "linen_moss",
+        "linen_oat",
+        "linen_rose",
+        "oak",
+        "oak_natural",
+        "oak_pale",
+        "original",
+        "sage",
+        "solid",
+        "stone",
+        "ticking",
+        "ticking_blue",
+        "ticking_oat"
+      ]
+    },
     "config.spaces[].decor[]<furniture>.opacity": {
       "max": 1.0,
       "min": 0.0,
       "opaque": "<function _finite>",
+      "required": false
+    },
+    "config.spaces[].decor[]<furniture>.railing": {
+      "enum": [
+        "both",
+        "left",
+        "none",
+        "right"
+      ],
       "required": false
     },
     "config.spaces[].decor[]<furniture>.symbol": {
@@ -976,6 +1030,51 @@
     "config.spaces[].decor[]<model3d>.kind": {
       "const": "model3d",
       "required": true
+    },
+    "config.spaces[].decor[]<model3d>.material_colors": {
+      "required": false
+    },
+    "config.spaces[].decor[]<model3d>.material_colors.<Match('\\\\A[a-z][a-z0-9_]{0,20}\\\\.[a-z][a-z0-9_]{0,20}\\\\Z', msg=None)>": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)"
+    },
+    "config.spaces[].decor[]<model3d>.material_modes": {
+      "required": false
+    },
+    "config.spaces[].decor[]<model3d>.material_modes.<Match('\\\\A[a-z][a-z0-9_]{0,20}\\\\.[a-z][a-z0-9_]{0,20}\\\\Z', msg=None)>": {
+      "enum": [
+        "catalog",
+        "color"
+      ]
+    },
+    "config.spaces[].decor[]<model3d>.material_patterns": {
+      "required": false
+    },
+    "config.spaces[].decor[]<model3d>.material_patterns.<Match('\\\\A[a-z][a-z0-9_]{0,20}\\\\.[a-z][a-z0-9_]{0,20}\\\\Z', msg=None)>": {
+      "enum": [
+        "ash",
+        "chalk",
+        "clay",
+        "felt",
+        "felt_cream",
+        "felt_slate",
+        "fog",
+        "graphite",
+        "linen",
+        "linen_blue",
+        "linen_moss",
+        "linen_oat",
+        "linen_rose",
+        "oak",
+        "oak_natural",
+        "oak_pale",
+        "original",
+        "sage",
+        "solid",
+        "stone",
+        "ticking",
+        "ticking_blue",
+        "ticking_oat"
+      ]
     },
     "config.spaces[].decor[]<model3d>.name": {
       "maxLength": 160,
@@ -2113,6 +2212,29 @@
       "opaque": "<function _finite>",
       "required": false
     },
+    "config.spaces[].stairs[].material_colors": {
+      "required": false
+    },
+    "config.spaces[].stairs[].material_colors.stair.frame": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": false
+    },
+    "config.spaces[].stairs[].material_colors.stair.handrail": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": false
+    },
+    "config.spaces[].stairs[].material_colors.stair.posts": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": false
+    },
+    "config.spaces[].stairs[].material_colors.stair.riser": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": false
+    },
+    "config.spaces[].stairs[].material_colors.stair.tread": {
+      "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
+      "required": false
+    },
     "config.spaces[].stairs[].opacity": {
       "max": 1.0,
       "min": 0.0,
@@ -2123,6 +2245,15 @@
       "max": 5000.0,
       "min": 1e-07,
       "opaque": "<function _finite>",
+      "required": false
+    },
+    "config.spaces[].stairs[].railing": {
+      "enum": [
+        "both",
+        "left",
+        "none",
+        "right"
+      ],
       "required": false
     },
     "config.spaces[].stairs[].target_space_id": {
