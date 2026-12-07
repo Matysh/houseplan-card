@@ -44,6 +44,7 @@ def test_compiles_exact_room_and_hosted_door(sketch):
     }
     assert len(space["rooms"]) == 1
     assert space["openings"][0]["host"]["tq"] == ["9", "40"]
+    assert space["openings"][0]["angle"] == 0
 
 
 @pytest.mark.parametrize(("damage", "code", "item"), [

@@ -187,7 +187,12 @@ def floor_draft_document(value: Any) -> dict:
         if lo < -1e-8 or hi > length + 1e-8 or any(max(lo, x) < min(hi, y) - 1e-8 for x, y in intervals[wall_id]):
             raise FloorDraftError("draft_opening_outside_or_overlap", item)
         intervals[wall_id].append((lo, hi))
-        openings.append({"id": item, "type": kind, "x": 0.0, "y": 0.0, "angle": degrees(atan2(dy, dx)),
+        angle = degrees(atan2(dy, dx))
+        if angle >= 90:
+            angle -= 180
+        elif angle < -90:
+            angle += 180
+        openings.append({"id": item, "type": kind, "x": 0.0, "y": 0.0, "angle": angle,
                          "length": width / _SCALE_CM, "host": {"kind": "wall", "id": wall_id, "t": offset / length}})
     min_x, max_x = min(p.x for p in nodes), max(p.x for p in nodes)
     min_y, max_y = min(p.y for p in nodes), max(p.y for p in nodes)

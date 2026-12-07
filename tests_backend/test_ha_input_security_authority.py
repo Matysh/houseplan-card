@@ -52,7 +52,7 @@ async def test_registered_ha_surfaces_match_audit_report(hass, monkeypatch):
     monkeypatch.setattr(websocket_api, "async_register_command",
                         lambda hass, handler: commands.append(handler._ws_command))
     monkeypatch.setattr(service, "async_register_admin_service",
-                        lambda hass, domain, name, *_args: services.append(f"{domain}.{name}"))
+                        lambda hass, domain, name, *_args, **_kwargs: services.append(f"{domain}.{name}"))
     monkeypatch.setattr(hass, "http", SimpleNamespace(register_view=views.append), raising=False)
     assert await ha_integration.async_setup(hass, {})
 

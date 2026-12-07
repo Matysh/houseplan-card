@@ -291,13 +291,13 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 
 &emsp;&emsp;If a card anywhere pins its floor **by number** (`floor: 0`), remember that the number means a position: after a reorder such a card shows a different floor. The card warns about this once. Pin the floor by space id instead of a number to avoid it entirely.
 
-#### Draw a floor with AI
+### Draw a floor with AI
 
 Select **Draw with AI** on an empty plan or when adding a space. Copy the prompt into an agent already connected to Home Assistant. Attach a measured sketch or describe the floor, then open the agent’s preview link. Review the walls, rooms and openings and confirm the import in House Plan.
 
 Open **Agent not connected yet?** for connection steps, the downloadable skill and file import. A Home Assistant administrator enables AI floor drafts in the House Plan integration options. Use the existing ha-mcp connection or Home Assistant’s MCP Server with the House Plan tools at `/api/mcp/houseplan`. The latter address needs a version of Home Assistant that exposes individual tool sets. For file import, give the downloaded skill to your agent and upload the JSON draft it returns. If the preview link uses a different address from your normal Home Assistant, open its path on your usual address.
 
-## Importing a plan from Sweet Home 3D
+### Importing a plan from Sweet Home 3D
 
 &emsp;&emsp;If the home is already drawn in [Sweet Home 3D](https://www.sweethome3d.com/), there is no need to draw it again: the converter at [houseplan.tech/convert](https://houseplan.tech/en/convert/) turns a `.sh3d` file into import documents — one per level. From there it is the ordinary space import under **Global settings → Backup and transfer**.
 

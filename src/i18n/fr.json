@@ -1530,5 +1530,21 @@
   "opening.features.reorder": "Déplacer l’élément {number}",
   "opening.features.reorder_hint": "Faites glisser ou utilisez les flèches haut et bas.",
   "opening.features.reorder_preview_hint": "Faites glisser ou utilisez les flèches gauche et droite.",
-  "opening.features.single_width": "Un élément unique occupe toute la largeur de l’ouverture."
+  "opening.features.single_width": "Un élément unique occupe toute la largeur de l’ouverture.",
+  "agent_floor.draw": "Dessiner avec l’IA",
+  "agent_floor.help": "Votre agent n’est pas encore connecté ?",
+  "agent_floor.step_connect": "Ouvrez une conversation avec un agent connecté à votre Home Assistant.",
+  "agent_floor.step_input": "Collez la demande et joignez un croquis coté ou décrivez l’étage. Si le croquis n’a pas d’échelle, indiquez la longueur d’un mur.",
+  "agent_floor.step_review": "Ouvrez le lien fourni par l’agent, vérifiez le brouillon et confirmez la création de l’espace dans House Plan.",
+  "agent_floor.prompt": "Prépare un brouillon d’un nouvel étage dans House Plan à partir de mon croquis ou de ma description. Dessine les murs, pièces, portes et fenêtres indiqués. Demande-moi de préciser les dimensions manquantes ou les parties ambiguës. Envoie-moi le lien de l’aperçu.",
+  "agent_floor.copy": "Copier la demande",
+  "agent_floor.copied": "Demande copiée.",
+  "agent_floor.copy_manually": "Sélectionnez et copiez la demande ci-dessus.",
+  "agent_floor.disabled": "Un administrateur peut activer les brouillons pour agents IA dans les options de l’intégration House Plan.",
+  "agent_floor.ha_mcp": "Vous utilisez déjà ha-mcp ? Gardez votre connexion actuelle. L’agent peut rechercher et appeler l’action d’aperçu de House Plan.",
+  "agent_floor.native_mcp": "Activez les outils House Plan dans le serveur MCP de Home Assistant, puis connectez votre agent à l’adresse de votre instance avec le chemin /api/mcp/houseplan.",
+  "agent_floor.file": "Sans MCP, demandez à votre agent de préparer un brouillon JSON avec la compétence ci-dessous. Importez le fichier ici.",
+  "agent_floor.download_skill": "Télécharger la compétence",
+  "agent_floor.skill_unavailable": "Le téléchargement a échoué. Réessayez.",
+  "agent_floor.preview_unavailable": "Le brouillon est indisponible ou a expiré. Demandez un nouveau lien à l’agent."
 }

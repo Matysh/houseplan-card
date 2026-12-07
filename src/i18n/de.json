@@ -1530,5 +1530,21 @@
   "opening.features.reorder": "Element {number} verschieben",
   "opening.features.reorder_hint": "Ziehen oder die Pfeiltasten nach oben und unten verwenden.",
   "opening.features.reorder_preview_hint": "Ziehen oder die Pfeiltasten nach links und rechts verwenden.",
-  "opening.features.single_width": "Ein einzelnes Element nimmt die gesamte Breite der Öffnung ein."
+  "opening.features.single_width": "Ein einzelnes Element nimmt die gesamte Breite der Öffnung ein.",
+  "agent_floor.draw": "Mit KI zeichnen",
+  "agent_floor.help": "Agent noch nicht verbunden?",
+  "agent_floor.step_connect": "Öffne einen Chat mit einem Agenten, der mit deinem Home Assistant verbunden ist.",
+  "agent_floor.step_input": "Füge den Auftrag ein und hänge eine bemaßte Skizze an oder beschreibe das Stockwerk. Gib bei einer Skizze ohne Maßstab die Länge einer Wand an.",
+  "agent_floor.step_review": "Öffne den Vorschaulink deines Agenten, prüfe den Entwurf und bestätige den neuen Bereich in House Plan.",
+  "agent_floor.prompt": "Erstelle in House Plan einen Entwurf für ein neues Stockwerk anhand meiner Skizze oder Beschreibung. Zeichne die angegebenen Wände, Räume, Türen und Fenster. Frage nach, wenn Maße fehlen oder der Grundriss mehrdeutig ist. Schicke mir den Vorschaulink.",
+  "agent_floor.copy": "Auftrag kopieren",
+  "agent_floor.copied": "Auftrag kopiert.",
+  "agent_floor.copy_manually": "Markiere und kopiere den Auftrag oben.",
+  "agent_floor.disabled": "Ein Administrator kann KI-Entwürfe in den Optionen der House Plan-Integration aktivieren.",
+  "agent_floor.ha_mcp": "Du nutzt bereits ha-mcp? Verwende deine bestehende Verbindung. Der Agent kann die Vorschauaktion von House Plan finden und aufrufen.",
+  "agent_floor.native_mcp": "Aktiviere im MCP-Server von Home Assistant die House Plan-Werkzeuge. Verbinde deinen Agenten über die Adresse von Home Assistant mit dem Pfad /api/mcp/houseplan.",
+  "agent_floor.file": "Ohne MCP kann dein Agent mit dem Skill unten einen JSON-Entwurf erstellen. Importiere die Datei hier.",
+  "agent_floor.download_skill": "Skill herunterladen",
+  "agent_floor.skill_unavailable": "Der Skill konnte nicht heruntergeladen werden. Versuche es erneut.",
+  "agent_floor.preview_unavailable": "Der Entwurf ist nicht verfügbar oder abgelaufen. Bitte den Agenten um einen neuen Link."
 }

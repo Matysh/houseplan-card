@@ -189,7 +189,7 @@ async def test_options_flow(hass: HomeAssistant) -> None:
         result["flow_id"], user_input={CONF_ADMIN_ONLY: True}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONF_ADMIN_ONLY: True}
+    assert entry.options == {CONF_ADMIN_ONLY: True, "agent_floor": False}
 
 
 @pytest.mark.parametrize("markers", [(), (MARKER,)], ids=["no-markers", "markers"])

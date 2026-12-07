@@ -69,6 +69,8 @@
 | HTTP | `/api/houseplan/content/{kind}/{sub}/{name}` | GET, auth=true, R или HA signed URL; только разрешённый нормализованный путь под root | Нет записи; потоковая выдача, проверка SHA-256 декора и штатной мебели, SVG sandbox |
 | HTTP | `/api/houseplan/furniture/catalog` | GET, auth=true, R; POST, auth=true, A; ограниченный JSON или ZIP пакета | GET может начать фоновое скачивание с фиксированного источника при открытии 3D. POST меняет настройку доставки или устанавливает проверенный каталог отдельно от плана |
 | HTTP | `/api/houseplan/import/preview` | POST, auth=true, W; bounded JSON и принятая пара | Временный owner-bound preview; никакой записи плана |
+| HTTP | `/api/houseplan/agent-floor/resolve` | POST, auth=true, current House Plan write authority | 32-byte draft code; returns the unexpired draft geometry only |
+| HTTP | `/api/houseplan/agent-floor/skill` | GET, auth=true, current House Plan write authority | Serves the fixed packaged skill |
 | HTTP | `/api/houseplan/structural/upload` | POST, auth=true, W; поточные байты поддерживаемых команд | Временный token/hash/scope, не право на commit |
 | HTTP | `/api/houseplan/backup/import/preview` | POST, auth=true, A; ZIP policy и отдельный scope | Изолированный tmp, owner lease, cancel/expiry; не меняет план |
 | HTTP | `/api/houseplan/backup/export/{token}` | POST, auth=true, A + T; отдельное подтверждение неполной копии | Одноразовый поток, закрытие lease в finally |
@@ -77,6 +79,7 @@
 | HTTP | `/houseplan_files/houseplan-assets/{filename}` | GET, auth=false; только разрешённые файлы зарегистрированной сборки | Нет записи и нет плана, реестра или config |
 | HA | `houseplan.set_alert` | A или доверенная автоматизация HA; проверяемая цель и размещение | Bounds оперативного store внешних сигналов, не config |
 | HA | `houseplan.clear_alert` | A или доверенная автоматизация HA; тот же контекст цели | Удаляет подходящий сигнал в том же store |
+| HA | `houseplan.preview_floor` | Admin service with response and explicit integration opt-in | Bounded draft JSON; rechecks authority after validation, returns a short-lived preview link |
 
 ## Проход 2: физические записи, ядро и миграции
 
