@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36192,
+  "revision": 36193,
   "nextTicket": 904,
   "nextFence": 904,
   "tasks": {
@@ -7954,6 +7954,10 @@
       "digest": "8475ed2df308da5c3ec168340f1affea24e5fc804a84204eb382c8f076dc834a",
       "issue": 1707
     },
+    "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:3:s6-label": {
+      "digest": "73ac8d0ce1fd580942b6af7ecf155d41e1125f8bc75d12e7a625f0984758cfcb",
+      "issue": 1707
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8053,7 +8057,8 @@
         "resubmission": false,
         "reviewChanges": "- На точном материале ночного прогона `c37200d0d69b` чистая команда `node scripts/render-layout-read.mjs` печатает `_renderBody forces layout: clientWidth`. Тот же вызов есть в теге `v2.1.0`.\n- Слой мансардных окон в редакторе получает ширину из уже измеренного снимка полотна: во время перехода берёт размер сцены, иначе — последний валидный размер полотна. Резервное значение 1000 сохранено. Ширина входит в ключ обновления слоя, чтобы пересчитывать размеры ручек при изменении полотна.\n- Гард и 21 его тест прошли. Каждая из трёх зарегистрированных мутаций с этим гардом отклоняется отдельно. `demo/smoke_roof_windows.mjs` проверяет сужение полотна и размер ручки в Chromium; существующие сценарии размещения, истории, сохранения и 2D/3D проходят. Сборка с типами прошла.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
