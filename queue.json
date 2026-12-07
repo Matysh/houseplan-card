@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36585,
+  "revision": 36586,
   "nextTicket": 910,
   "nextFence": 910,
   "tasks": {
@@ -6925,148 +6925,25 @@
     },
     "1711": {
       "issue": 1711,
+      "branch": "codex/1711-editor-render-layout",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1711-editor-render-layout",
-      "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 909,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796647070596,
-      "reviewEntry": 1,
-      "patchId": "814a45879767c91ed8658212b7b69a54e851b61b",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.0/1711.json",
-        "scripts/render-layout-read.mjs",
-        "src/houseplan-editor-runtime.ts",
-        "test/opening-drag.test.mjs",
-        "test/render-layout-read.test.mjs"
-      ],
-      "s6": {
-        "id": "20261207T123951711-0da6051a",
-        "name": "Тесты для задачи #1711 (перед ревью)",
-        "reportPath": "/home/matysh/hp-1711/.git/process-next/runs/20261207T123951711-0da6051a/report.json",
-        "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-        "status": "passed",
-        "finishedAt": "2026-12-07T12:42:56.825Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "dd3b9b2dda7386becb08ac4557551688ec619c34",
+      "mergedSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
+      "mergedAt": 1796647714234,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1711:1:814a45879767c91ed8658212b7b69a54e851b61b:dd3b9b2dda7386becb08ac4557551688ec619c34",
-      "reviewMaterial": {
-        "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-        "expectedBase": "dd3b9b2dda7386becb08ac4557551688ec619c34",
-        "patchId": "814a45879767c91ed8658212b7b69a54e851b61b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1711:1:814a45879767c91ed8658212b7b69a54e851b61b:dd3b9b2dda7386becb08ac4557551688ec619c34",
-        "eventId": "github:47822937541:1:tick:0:review-retry",
-        "at": 1796647415754,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1711,
-        "requestId": "review:1711:1:814a45879767c91ed8658212b7b69a54e851b61b:dd3b9b2dda7386becb08ac4557551688ec619c34",
-        "kind": "code",
-        "base": "dd3b9b2dda7386becb08ac4557551688ec619c34",
-        "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-        "patchId": "814a45879767c91ed8658212b7b69a54e851b61b",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1711,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1711",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- Ручки редактора и панели свойств переводят CSS-пиксели в единицы плана по снимку размеров полотна. В переходе используется масштаб активной камеры, вне перехода сохраняется формула `max(view.w / width, view.h / height)`. Масштаб для предпросмотра стены берётся из `_renderPixelsPerUnit`.\n- Матрица для выравнивания выреза проёма по пикселям снимается на событиях указателя и при изменении представленного полотна после commit. Снимок учитывает группу SVG, её преобразование, viewBox, размер и DPR. Отрисовка читает готовый снимок; следующий ввод обновляет его и после внешнего сдвига полотна. Отмена и завершение очищают снимок.\n- AST-гард проверяет адресные точки входа редактора и панели свойств, в том числе `getScreenCTM`. На исходном материале он ловит обе цепочки. Прошли сборка с типами, тесты гарда и 9 проверок переноса проёмов. В Chromium прошли `smoke_opening_drag_graph` для стены и перегородки с изменением размеров, отменой, сохранением и Undo, `smoke_editor_dimensions` и `smoke_opening_drag` для поворота, зума и панорамирования."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принимать. Обе цепочки из issue закрыты, и масштаб теперь берётся из того же источника, что и при отрисовке стен в #1709. Это перетаскивание проёма (`_renderOpeningDragBodies`), а также ручки панели свойств и плечо поворота (`_cssPxToRender`). Во время рендера `clientWidth`/`getScreenCTM` больше не читаются. Матрицу экрана снимают ввод указателя и обработка после commit, рендер только читает готовый снимок. Гард теперь проверяет адресные точки входа editor runtime и `PropertiesEditor`, `getScreenCTM` добавлен в запрещённые вызовы. Блокеров нет. Есть два ограничения. Во-первых, гард охватывает только явно перечисленные методы, а не всё, что карточка вызывает через `this._editorRuntime`. Во-вторых, снимок матрицы не замечает сдвиг страницы без ввода. На практике это сдвиг привязки к пикселям, а не границ выреза, и он исправляется следующим движением указателя.",
-          "understanding": "До изменения `_renderBody` → `_renderWallBodies` → `HouseplanEditorRuntime._renderOpeningDragBodies` на каждом кадре перетаскивания проёма читал `_stageEl.clientWidth` для масштаба и вызывал `getScreenCTM()` у `svg.plan-svg > g`. Матрица нужна для выравнивания выреза по физическим пикселям. `PropertiesEditor.selection()` и `rotationArm` через `_cssPxToRender` тоже читали `stage.clientWidth/clientHeight` во время рендера. Карточный гард `render-layout-read.mjs` проверял только `this.*` внутри `HouseplanCard` и не видел вызовы `this._editorRuntime.*`.\n\nПосле изменения:\n1) `_cssPxToRender` вне перехода использует `host._renderStageSize` (`_modeSceneSize ?? _lastValidStageSize`) с прежней формулой `max(view.w/w, view.h/h)`. В переходе он берёт `_renderPixelsPerUnit`, при нулевом размере — прежний fallback `gridPitch/8`.\n2) В `_renderOpeningDragBodies` и его канонический fallback `px` приходит из `host._renderPixelsPerUnit(view)`, то есть из того же источника, что у стен.\n3) Новый `_refreshOpeningDragViewport(onPointer)` снимает матрицу в `_opPointerDown` и `_opPointerMoveNow` безусловно. В `_commitLiveEditor`, то есть в `updated()` вне перехода, он снимает её только при изменении basis: элемент `g`, `viewBox`, `transform`, размер полотна, DPR. Если снимок обновился, вызывается `requestUpdate`. Отмена и pointerup очищают снимок.\n4) Гард получил отдельный проход по `HouseplanEditorRuntime` (`_renderOpeningDragBodies`, `_cssPxToRender`) и `PropertiesEditor` (`selection`) с обходом локальных вызовов и геттеров. `callName` теперь распознаёт и `obj[\"getScreenCTM\"]()`.\n\nРазобранные пути: место вызова в карточке (`houseplan-card.ts:12753-12755`), `_renderStageSize` и `_renderPixelsPerUnit` (`1998-2008`), `updated()` → `_commitLiveEditor` (`6671`), все присваивания `_opDrag`: оно создаётся только в `_opPointerDown`, поэтому устаревший снимок предыдущего перетаскивания не попадёт в новое. Также разобраны `OpeningDragWalls.render`/`prepare` (использование viewport в ключе кэша и в pixel snapping), `PropertiesEditor.wide`: это поле `width`, измеряемое вне рендера, и остальные вызывающие `_cssPxToRender` во время ввода.",
-          "analysis": [
-            {
-              "topic": "Единый источник масштаба",
-              "assessment": "Решение правильное и минимальное. Формула `_cssPxToRender` сохранена, сменился только источник размеров: живой DOM заменён снимком, который уже используют стены и декор (#1709). Предпросмотр стены теперь берёт `px` из `_renderPixelsPerUnit`, включая масштаб камеры в переходе и округление до 1e-6, поэтому обводка при перетаскивании и обычная отрисовка стен не расходятся. Побочный эффект: вызовы `_cssPxToRender` во время ввода (допуски на строках 1840, 1841, 1860, 6311) тоже перешли на снимок. Это допустимо: снимок обновляют ResizeObserver и рефит, а расхождение возможно лишь в узком окне между ресайзом и наблюдателем.",
-              "evidence": "`src/houseplan-editor-runtime.ts:5824-5832`, `6527`; `src/houseplan-card.ts:1998-2008`; тест `#1711 preview reuses…`: 600×400 при view 1000×800 даёт `_cssPxToRender(24) === 48`, в переходе — 40."
-            },
-            {
-              "topic": "Снимок матрицы экрана и его жизненный цикл",
-              "assessment": "Измерение перенесено туда, где чтение разметки допустимо: в обработчики указателя (`_svgPoint` и так работает с геометрией) и в обработку после commit. Сравнение basis не даёт повторных измерений и бесконечного `requestUpdate`: второй commit с тем же basis возвращает false. Снимок очищается в `_cancelOpeningDrag` и `_opPointerUp`. Если `_opDrag` сбрасывают иначе, снимок остаётся, но не используется: рендер требует `_opDrag.preview`, а новое перетаскивание создаётся только в `_opPointerDown`, где снимок перезаписывается. Слабое место: basis не учитывает положение полотна на странице. При прокрутке страницы без ввода `e/f` в снимке устаревают до следующего pointermove. Матрица влияет только на привязку выреза к пикселям, а границы не меняются (тест `#1097 clip ownership…`), поэтому последствие — не более чем субпиксельный сдвиг выреза до следующего события. До изменения рендер тоже читал DOM до commit Lit, так что при зуме через Lit он видел старую камеру. Новая схема после commit сама исправляет это повторным рендером.",
-              "evidence": "`src/houseplan-editor-runtime.ts:6489-6503` (basis и измерение), `1340-1346` (`_commitLiveEditor`), `6578`, `6603`, `6517`, `6777`; `src/houseplan-card.ts:6671`; `src/opening-drag-preview.ts:129,156,204-206` (viewport в ключе кэша, `null` → возврат к каноническому пути)."
-            },
-            {
-              "topic": "Гард",
-              "assessment": "Расширение работает и согласовано с направлением из issue: выбран вариант «отдельные точки входа». Обход переиспользует `inspectRenderPaths`, а `permitCall: () => true` здесь корректен, потому что у этих путей нет легитимных владельцев измерения. Обработчики указателя и `_refreshOpeningDragViewport` не входят в обход, поскольку не вызываются из тел точек входа. Ограничение: межфайловую связь гард не видит. `HouseplanCard` вызывает `this._editorRuntime.X`, а `PropertiesEditor` — `this.runtime._cssPxToRender`, и сам обход их не прослеживает. Покрытие держится на том, что `_cssPxToRender` и `_renderOpeningDragBodies` указаны в списке явно. Новый метод runtime, вызванный из рендера, автоматически не попадёт под проверку. Сейчас таких нарушений не видно: оставшиеся `clientWidth` в runtime (`997`, `4075`, `10714`) относятся к подготовке раскладки и вводу. Изменение `callName` на `readName(node.expression)` закрывает обход через `obj[\"getScreenCTM\"]()`.",
-              "evidence": "`scripts/render-layout-read.mjs:10,42-44,193-212`; `test/render-layout-read.test.mjs`: новые тесты `#1711` и прогон на реальных файлах через `spawnSync` (строка 145)."
-            },
-            {
-              "topic": "Тесты",
-              "assessment": "Юнит-тест хорошо фиксирует контракт. Геттеры `clientWidth/clientHeight` бросают исключение при чтении во время отрисовки. Тест проверяет, что повторная отрисовка не измеряет заново, что commit без изменений ничего не измеряет, что ресайз обновляет снимок и что отмена его очищает. Тесты гарда проверяют чистый вариант, транзитивный `getScreenCTM` через локальный метод, прямой `clientHeight` и геттер в `PropertiesEditor`.",
-              "evidence": "`test/opening-drag.test.mjs:131-184`, `test/render-layout-read.test.mjs:108-133`; квитанция `20261207T123951711-0da6051a` — status passed."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Связать гард карточки с runtime автоматически, а не списком. Когда обход `HouseplanCard` встречает `this._editorRuntime.<name>(…)`, стоит продолжать его в методах `HouseplanEditorRuntime`; при наличии `this.runtime.<name>` в `PropertiesEditor` — так же. Тогда новый метод runtime, вызванный из рендера, сразу попадёт под проверку, и не придётся помнить о ручном списке. Цена — небольшое усложнение `inspectRenderPaths` (межклассовая таблица методов) и, возможно, явные исключения для методов подготовки раскладки вроде `prepareModeLayouts`. Текущий явный список работает и не мешает принятию.",
-            "Если важна точность привязки при прокрутке страницы во время удержания, можно добавить в basis дешёвый признак сдвига без чтения разметки, например `scrollX/scrollY` окна. Иначе стоит явно задокументировать в комментарии к `_refreshOpeningDragViewport`, что сдвиг страницы без ввода исправляется только следующим pointermove. Последствие сейчас субпиксельное, поэтому это пожелание, а не дефект."
-          ],
-          "boundaries": "Код изучен только по исходникам на head; сборку, тесты и браузерные smoke-проверки я не запускал. Опираюсь на квитанцию `20261207T123951711-0da6051a` (passed, без отказов) на материале head. Она включает прогон гарда на реальных файлах через `test/render-layout-read.test.mjs`. Результаты Chromium-смоуков (`smoke_opening_drag_graph`, `smoke_editor_dimensions`, `smoke_opening_drag`) и утверждение, что гард ловит обе цепочки на базовом материале, известны только из контекста исполнителя. Отдельных доказательств я не видел и проверенными их не считаю. Поведение live-камеры (`data-hp-live-viewbox`), то есть пишет ли она `viewBox` в DOM без рендера Lit, я до конца не прослеживал. Вывод об устаревании снимка в этом случае основан на том, что на этом пути и раньше не было повторного измерения.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 34,
-          "cache_creation_input_tokens": 65038,
-          "cache_read_input_tokens": 638459,
-          "output_tokens": 14301,
-          "output_tokens_details": {
-            "thinking_tokens": 6784
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 65038,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 917,
-              "cache_read_input_tokens": 54106,
-              "cache_creation_input_tokens": 15437,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 15437
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принимать. Обе цепочки из issue закрыты, и масштаб теперь берётся из того же источника, что и при отрисовке стен в #1709. Это перетаскивание проёма (`_renderOpeningDragBodies`), а также ручки панели свойств и плечо поворота (`_cssPxToRender`). Во время рендера `clientWidth`/`getScreenCTM` больше не читаются. Матрицу экрана снимают ввод указателя и обработка после commit, рендер только читает готовый снимок. Гард теперь проверяет адресные точки входа editor runtime и `PropertiesEditor`, `getScreenCTM` добавлен в запрещённые вызовы. Блокеров нет. Есть два ограничения. Во-первых, гард охватывает только явно перечисленные методы, а не всё, что карточка вызывает через `this._editorRuntime`. Во-вторых, снимок матрицы не замечает сдвиг страницы без ввода. На практике это сдвиг привязки к пикселям, а не границ выреза, и он исправляется следующим движением указателя.\n\n## Понимание решения\n\nДо изменения `_renderBody` → `_renderWallBodies` → `HouseplanEditorRuntime._renderOpeningDragBodies` на каждом кадре перетаскивания проёма читал `_stageEl.clientWidth` для масштаба и вызывал `getScreenCTM()` у `svg.plan-svg > g`. Матрица нужна для выравнивания выреза по физическим пикселям. `PropertiesEditor.selection()` и `rotationArm` через `_cssPxToRender` тоже читали `stage.clientWidth/clientHeight` во время рендера. Карточный гард `render-layout-read.mjs` проверял только `this.*` внутри `HouseplanCard` и не видел вызовы `this._editorRuntime.*`.\n\nПосле изменения:\n1) `_cssPxToRender` вне перехода использует `host._renderStageSize` (`_modeSceneSize ?? _lastValidStageSize`) с прежней формулой `max(view.w/w, view.h/h)`. В переходе он берёт `_renderPixelsPerUnit`, при нулевом размере — прежний fallback `gridPitch/8`.\n2) В `_renderOpeningDragBodies` и его канонический fallback `px` приходит из `host._renderPixelsPerUnit(view)`, то есть из того же источника, что у стен.\n3) Новый `_refreshOpeningDragViewport(onPointer)` снимает матрицу в `_opPointerDown` и `_opPointerMoveNow` безусловно. В `_commitLiveEditor`, то есть в `updated()` вне перехода, он снимает её только при изменении basis: элемент `g`, `viewBox`, `transform`, размер полотна, DPR. Если снимок обновился, вызывается `requestUpdate`. Отмена и pointerup очищают снимок.\n4) Гард получил отдельный проход по `HouseplanEditorRuntime` (`_renderOpeningDragBodies`, `_cssPxToRender`) и `PropertiesEditor` (`selection`) с обходом локальных вызовов и геттеров. `callName` теперь распознаёт и `obj[\"getScreenCTM\"]()`.\n\nРазобранные пути: место вызова в карточке (`houseplan-card.ts:12753-12755`), `_renderStageSize` и `_renderPixelsPerUnit` (`1998-2008`), `updated()` → `_commitLiveEditor` (`6671`), все присваивания `_opDrag`: оно создаётся только в `_opPointerDown`, поэтому устаревший снимок предыдущего перетаскивания не попадёт в новое. Также разобраны `OpeningDragWalls.render`/`prepare` (использование viewport в ключе кэша и в pixel snapping), `PropertiesEditor.wide`: это поле `width`, измеряемое вне рендера, и остальные вызывающие `_cssPxToRender` во время ввода.\n\n## Разбор решения\n\n### Единый источник масштаба\n\nРешение правильное и минимальное. Формула `_cssPxToRender` сохранена, сменился только источник размеров: живой DOM заменён снимком, который уже используют стены и декор (#1709). Предпросмотр стены теперь берёт `px` из `_renderPixelsPerUnit`, включая масштаб камеры в переходе и округление до 1e-6, поэтому обводка при перетаскивании и обычная отрисовка стен не расходятся. Побочный эффект: вызовы `_cssPxToRender` во время ввода (допуски на строках 1840, 1841, 1860, 6311) тоже перешли на снимок. Это допустимо: снимок обновляют ResizeObserver и рефит, а расхождение возможно лишь в узком окне между ресайзом и наблюдателем.\n\nОснование: `src/houseplan-editor-runtime.ts:5824-5832`, `6527`; `src/houseplan-card.ts:1998-2008`; тест `#1711 preview reuses…`: 600×400 при view 1000×800 даёт `_cssPxToRender(24) === 48`, в переходе — 40.\n\n### Снимок матрицы экрана и его жизненный цикл\n\nИзмерение перенесено туда, где чтение разметки допустимо: в обработчики указателя (`_svgPoint` и так работает с геометрией) и в обработку после commit. Сравнение basis не даёт повторных измерений и бесконечного `requestUpdate`: второй commit с тем же basis возвращает false. Снимок очищается в `_cancelOpeningDrag` и `_opPointerUp`. Если `_opDrag` сбрасывают иначе, снимок остаётся, но не используется: рендер требует `_opDrag.preview`, а новое перетаскивание создаётся только в `_opPointerDown`, где снимок перезаписывается. Слабое место: basis не учитывает положение полотна на странице. При прокрутке страницы без ввода `e/f` в снимке устаревают до следующего pointermove. Матрица влияет только на привязку выреза к пикселям, а границы не меняются (тест `#1097 clip ownership…`), поэтому последствие — не более чем субпиксельный сдвиг выреза до следующего события. До изменения рендер тоже читал DOM до commit Lit, так что при зуме через Lit он видел старую камеру. Новая схема после commit сама исправляет это повторным рендером.\n\nОснование: `src/houseplan-editor-runtime.ts:6489-6503` (basis и измерение), `1340-1346` (`_commitLiveEditor`), `6578`, `6603`, `6517`, `6777`; `src/houseplan-card.ts:6671`; `src/opening-drag-preview.ts:129,156,204-206` (viewport в ключе кэша, `null` → возврат к каноническому пути).\n\n### Гард\n\nРасширение работает и согласовано с направлением из issue: выбран вариант «отдельные точки входа». Обход переиспользует `inspectRenderPaths`, а `permitCall: () => true` здесь корректен, потому что у этих путей нет легитимных владельцев измерения. Обработчики указателя и `_refreshOpeningDragViewport` не входят в обход, поскольку не вызываются из тел точек входа. Ограничение: межфайловую связь гард не видит. `HouseplanCard` вызывает `this._editorRuntime.X`, а `PropertiesEditor` — `this.runtime._cssPxToRender`, и сам обход их не прослеживает. Покрытие держится на том, что `_cssPxToRender` и `_renderOpeningDragBodies` указаны в списке явно. Новый метод runtime, вызванный из рендера, автоматически не попадёт под проверку. Сейчас таких нарушений не видно: оставшиеся `clientWidth` в runtime (`997`, `4075`, `10714`) относятся к подготовке раскладки и вводу. Изменение `callName` на `readName(node.expression)` закрывает обход через `obj[\"getScreenCTM\"]()`.\n\nОснование: `scripts/render-layout-read.mjs:10,42-44,193-212`; `test/render-layout-read.test.mjs`: новые тесты `#1711` и прогон на реальных файлах через `spawnSync` (строка 145).\n\n### Тесты\n\nЮнит-тест хорошо фиксирует контракт. Геттеры `clientWidth/clientHeight` бросают исключение при чтении во время отрисовки. Тест проверяет, что повторная отрисовка не измеряет заново, что commit без изменений ничего не измеряет, что ресайз обновляет снимок и что отмена его очищает. Тесты гарда проверяют чистый вариант, транзитивный `getScreenCTM` через локальный метод, прямой `clientHeight` и геттер в `PropertiesEditor`.\n\nОснование: `test/opening-drag.test.mjs:131-184`, `test/render-layout-read.test.mjs:108-133`; квитанция `20261207T123951711-0da6051a` — status passed.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Связать гард карточки с runtime автоматически, а не списком. Когда обход `HouseplanCard` встречает `this._editorRuntime.<name>(…)`, стоит продолжать его в методах `HouseplanEditorRuntime`; при наличии `this.runtime.<name>` в `PropertiesEditor` — так же. Тогда новый метод runtime, вызванный из рендера, сразу попадёт под проверку, и не придётся помнить о ручном списке. Цена — небольшое усложнение `inspectRenderPaths` (межклассовая таблица методов) и, возможно, явные исключения для методов подготовки раскладки вроде `prepareModeLayouts`. Текущий явный список работает и не мешает принятию.\n- Если важна точность привязки при прокрутке страницы во время удержания, можно добавить в basis дешёвый признак сдвига без чтения разметки, например `scrollX/scrollY` окна. Иначе стоит явно задокументировать в комментарии к `_refreshOpeningDragViewport`, что сдвиг страницы без ввода исправляется только следующим pointermove. Последствие сейчас субпиксельное, поэтому это пожелание, а не дефект.\n\n## Границы анализа\n\nКод изучен только по исходникам на head; сборку, тесты и браузерные smoke-проверки я не запускал. Опираюсь на квитанцию `20261207T123951711-0da6051a` (passed, без отказов) на материале head. Она включает прогон гарда на реальных файлах через `test/render-layout-read.test.mjs`. Результаты Chromium-смоуков (`smoke_opening_drag_graph`, `smoke_editor_dimensions`, `smoke_opening_drag`) и утверждение, что гард ловит обе цепочки на базовом материале, известны только из контекста исполнителя. Отдельных доказательств я не видел и проверенными их не считаю. Поведение live-камеры (`data-hp-live-viewbox`), то есть пишет ли она `viewBox` в DOM без рендера Lit, я до конца не прослеживал. Вывод об устаревании снимка в этом случае основан на том, что на этом пути и раньше не было повторного измерения.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: dd3b9b2dda7386becb08ac4557551688ec619c34 → 3ad862b9851f8fd205a92dc2b1a8a6532d17c68b\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1711, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- Ручки редактора и панели свойств переводят CSS-пиксели в единицы плана по снимку размеров полотна. В переходе используется масштаб активной камеры, вне перехода сохраняется формула `max(view.w / width, view.h / height)`. Масштаб для предпросмотра стены берётся из `_renderPixelsPerUnit`.\n- Матрица для выравнивания выреза проёма по пикселям снимается на событиях указателя и при изменении представленного полотна после commit. Снимок учитывает группу SVG, её преобразование, viewBox, размер и DPR. Отрисовка читает готовый снимок; следующий ввод обновляет его и после внешнего сдвига полотна. Отмена и завершение очищают снимок.\n- AST-гард проверяет адресные точки входа редактора и панели свойств, в том числе `getScreenCTM`. На исходном материале он ловит обе цепочки. Прошли сборка с типами, тесты гарда и 9 проверок переноса проёмов. В Chromium прошли `smoke_opening_drag_graph` для стены и перегородки с изменением размеров, отменой, сохранением и Undo, `smoke_editor_dimensions` и `smoke_opening_drag` для поворота, зума и панорамирования.\n```\n\n</details>\n",
-        "createdAt": "2026-12-07T12:47:48.425Z",
-        "artifactId": 16060664988,
-        "runId": 47823005612,
-        "runAttempt": 1,
-        "completedAt": "2026-12-07T12:47:54Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47823005612",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "dd3b9b2dda7386becb08ac4557551688ec619c34"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1712": {
@@ -7999,80 +7876,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1711,
-    "worker": "finish",
-    "token": "909:finish:50fb70d3-b110-4b71-b106-a6024b941843:finish:1:admit",
-    "fence": 909,
-    "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-    "expectedBase": "dd3b9b2dda7386becb08ac4557551688ec619c34",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796647075214,
-    "expiresAt": 1796651310947,
-    "patchId": "814a45879767c91ed8658212b7b69a54e851b61b",
-    "reviewRequest": "review:1711:1:814a45879767c91ed8658212b7b69a54e851b61b:dd3b9b2dda7386becb08ac4557551688ec619c34"
-  },
+  "active": null,
   "events": {
-    "dev-build:47821642641:1:webhook": {
-      "digest": "a29dd221176a74c1f64a3185ede6e3df41c27a80f9f8d1bb46fd5db95a8566f5",
-      "issue": 1711
-    },
-    "dev-build:47821642641:1:webhook:05fc8cd7-5b30-41f7-bb1d-a4c855330d12:delivered": {
-      "digest": "c29ac34c5a36616bc0b2fb292c37ead817105ec937c88f57cd8c6e06ad55c012",
-      "issue": 1711
-    },
-    "finish:1d6eccd1-f46a-4951-97de-767f1b09ca9d:finish:1:synchronized": {
-      "digest": "7c5c13429032cf727721c488091c50780db04be0097e64a27c068611a6f6cb6e",
-      "issue": 1711
-    },
-    "finish:1cce73b3-0e54-44dd-94a7-b92c2af69905": {
-      "digest": "6953949002430b2037f4deb762123270ae14aa62ebeec5f4ca9f19cfe6c493df",
-      "issue": 1711
-    },
-    "finish:b5324fa0-aa77-4065-8904-09bc27c5acc0": {
-      "digest": "a97b2893c04036d1b8e63327666210f1a252b51e38edbef915f0c6231f328de7",
-      "issue": 1711
-    },
-    "finish:b1f750e6-47e3-4008-8942-14571ed7d12c": {
-      "digest": "5b309276b2b8adabdeb85cd29801d94e2e45bb763f975a12c8da19490ebb24a8",
-      "issue": 1711
-    },
-    "finish:1d6eccd1-f46a-4951-97de-767f1b09ca9d:finish:2:s6-label": {
-      "digest": "2943d380b5d35d97d34672e38e4e4eca0609ff61eefe0fbf92a36d07e3d8f35d",
-      "issue": 1711
-    },
-    "finish:1d6eccd1-f46a-4951-97de-767f1b09ca9d:finish:3:review-requested": {
-      "digest": "c7589db5a7bf806c9f5be0680f16b9ee1ed2b73dd78285f5451f6449624cdb64",
-      "issue": 1711
-    },
-    "github:47822937541:1:tick:0:review-retry": {
-      "digest": "e1ae1b709f3095c34ccdabab8ad70f1aea30fa99f5228998a3f39a4ca05691d4",
-      "issue": 1711
-    },
-    "github:47822937541:1:completions:message:dbf41ac5575831966fbc1b00239ee4db67985ec0712b8664479c2be6e33d994f": {
-      "digest": "5c3410f950de5f1fac7e71df90e5c8fa5c771e6094adfa8ed831a17a819d155a",
-      "issue": 1711
-    },
-    "github:47822937541:1:completions:message:0cb18a252ed3e7a43a51b8c9e3dad7c3d619eb7d004102416e38c0b4c5613805": {
-      "digest": "479d514e2551f56543e778285d84d479799954adba850351d395cdd955bbedb9",
-      "issue": 1711
-    },
-    "github:47822937541:1:completions:message:d4f3885664e4033ed9ea78fb5231f17ce431e81c8ac0e8eef84102022d3ea015": {
-      "digest": "76994dbf98d02c54062ed4194a8afb92bfe3b1d1006fab82911b304b0bf712f9",
-      "issue": 1711
-    },
-    "github:47822937541:1:completions:message:d8efcae396c782945fcb019d18a5f3139faff44628459e3ea43906a4b2d42300": {
-      "digest": "abe71495cbe43f80677fab72670c1b68f23683c2ce9df8264efef87d80b35aa0",
-      "issue": 1711
-    },
-    "github:47823788922:1:tick:0:review-presentation": {
-      "digest": "a925364fb86e70dac35118981dccfc25edcb2215285f9f94607e770f00b90a5c",
-      "issue": 1711
-    },
-    "github:47823788922:1:tick:0:review-complete": {
-      "digest": "8791f77289dcc0da39748fd9f661d5f023c34645324d0a7b96ee3a7083e66f39",
-      "issue": 1711
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8099,65 +7904,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:50fb70d3-b110-4b71-b106-a6024b941843": {
-      "digest": "00de909786892f439268a8070e2023a29e3a83124b2be5afc27e13bc3c9f8661",
-      "issue": 1711,
-      "message": {
-        "kind": "queued",
-        "issue": 1711,
-        "at": 1796647070596,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-        "delivered": true
-      }
-    },
-    "finish:50fb70d3-b110-4b71-b106-a6024b941843:finish:1:admit": {
-      "digest": "6d1891e577fbf3db8ba2e09d292220ad2f9c4bc0fd504f108fa193c433cf6c4a",
-      "issue": 1711,
-      "message": {
-        "kind": "admitted",
-        "issue": 1711,
-        "at": 1796647075214,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:1d6eccd1-f46a-4951-97de-767f1b09ca9d:finish:2:s6-complete": {
-      "digest": "e8a3ce805e4fda68d16e39062f3e10bba1f30ac0057f65f9e42d0b9fe8b78a35",
-      "issue": 1711,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1711,
-        "at": 1796647378233,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-        "phase": "review",
-        "evidence": {
-          "id": "20261207T123951711-0da6051a",
-          "name": "Тесты для задачи #1711 (перед ревью)",
-          "reportPath": "/home/matysh/hp-1711/.git/process-next/runs/20261207T123951711-0da6051a/report.json",
-          "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
-          "status": "passed",
-          "finishedAt": "2026-12-07T12:42:56.825Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- Ручки редактора и панели свойств переводят CSS-пиксели в единицы плана по снимку размеров полотна. В переходе используется масштаб активной камеры, вне перехода сохраняется формула `max(view.w / width, view.h / height)`. Масштаб для предпросмотра стены берётся из `_renderPixelsPerUnit`.\n- Матрица для выравнивания выреза проёма по пикселям снимается на событиях указателя и при изменении представленного полотна после commit. Снимок учитывает группу SVG, её преобразование, viewBox, размер и DPR. Отрисовка читает готовый снимок; следующий ввод обновляет его и после внешнего сдвига полотна. Отмена и завершение очищают снимок.\n- AST-гард проверяет адресные точки входа редактора и панели свойств, в том числе `getScreenCTM`. На исходном материале он ловит обе цепочки. Прошли сборка с типами, тесты гарда и 9 проверок переноса проёмов. В Chromium прошли `smoke_opening_drag_graph` для стены и перегородки с изменением размеров, отменой, сохранением и Undo, `smoke_editor_dimensions` и `smoke_opening_drag` для поворота, зума и панорамирования.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
