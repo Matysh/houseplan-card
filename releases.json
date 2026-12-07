@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2110,
+  "revision": 2111,
   "active": "beta211b1-20261207",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -551750,7 +551750,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.1-beta.1",
@@ -563840,7 +563840,8 @@
           "en": "## v2.1.1-beta.1 — 2026-12-07\n\n- Check the new furniture catalog immediately after upgrading and keep the installed catalog available during the download (#1716).\n- Add detailed 2D and 3D furniture and holiday decor, editable finishes per part, and handrail controls for stairs. Two showroom floors can be imported for a preview (#1714).\n- Review and apply AI-proposed edits to a saved floor through MCP (#1713).\n- Reuse measured viewport sizes and the resolved room hover color when drawing the plan (#1712).\n\n- Use the measured plan size to draw walls, decor and edit handles without forcing a layout (#1709).\n- Reuse the measured canvas size and screen coordinates when editing openings or drawing selection handles (#1711).\n- Keep skylight editing handles at a consistent screen size when resizing the plan, without forcing a layout during rendering (#1707).\n- Draft a new editable floor with an AI agent via Home Assistant MCP or ha-mcp, then review and import it in House Plan (#1708).\n- Connected AI agents can read the floor-drawing skill through MCP (#1710)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.1-beta.1"
     }
   },
   "published": {
@@ -571087,7 +571088,8 @@
     "ship-review:result:9358ab8c-d89e-4361-ac0f-0453272b3f1e": "17076b3ae414f1b26820ecf7adbfe0bdb3cf7386731310991b2a28b5a362f9d2",
     "beta211b1-20261207:publish:runner-report": "dca45e6bb05485bd3ff11755ab95f64613968c87bce95759a222523a5482a458",
     "beta211b1-20261207:publish:metrics": "91ad95eb1c140dd97463bca19c0e5519605c180b3f06678067d4ef365542e85b",
-    "beta211b1-20261207:publish:prepared:b9177283-fb2a-47e5-b3b7-05689a09ed7e": "acd046babf9a4e82a64b3703afb3f330544abfbf202b6f3e4bee164d1511d682"
+    "beta211b1-20261207:publish:prepared:b9177283-fb2a-47e5-b3b7-05689a09ed7e": "acd046babf9a4e82a64b3703afb3f330544abfbf202b6f3e4bee164d1511d682",
+    "beta211b1-20261207:publish:started:2110": "18dd4ffee9b41250cf1d631718f425f093f554b2eefa1b292773a2137bcd4807"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
