@@ -4,6 +4,7 @@
 
 ## v2.1.1-beta.1 — 2026-12-07
 
+- Check the new furniture catalog immediately after upgrading and keep the installed catalog available during the download (#1716).
 - Add detailed 2D and 3D furniture and holiday decor, editable finishes per part, and handrail controls for stairs. Two showroom floors can be imported for a preview (#1714).
 - Review and apply AI-proposed edits to a saved floor through MCP (#1713).
 - Reuse measured viewport sizes and the resolved room hover color when drawing the plan (#1712).
