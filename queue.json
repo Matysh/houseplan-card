@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36381,
+  "revision": 36382,
   "nextTicket": 908,
   "nextFence": 908,
   "tasks": {
@@ -6983,14 +6983,38 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1710-mcp-skill",
-      "materialSha": "69a651155dd39b60529e50d0241d51a3497c8f39",
+      "materialSha": "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 907,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796643297175,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "2fac419c36e16f49f578ff79f179bb1e1610c6ce",
+      "changedFiles": [
+        "custom_components/houseplan/agent_floor.py",
+        "custom_components/houseplan/core/agent_floor.py",
+        "custom_components/houseplan/ha_integration.py",
+        "custom_components/houseplan/services.yaml",
+        "custom_components/houseplan/strings.json",
+        "custom_components/houseplan/translations/de.json",
+        "custom_components/houseplan/translations/en.json",
+        "custom_components/houseplan/translations/fr.json",
+        "custom_components/houseplan/translations/ru.json",
+        "demo/smoke_empty_backup_import.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
+        "docs/release-ledger/v2.1.0/1710.json",
+        "docs/security/1605-backend-core-audit.md",
+        "src/i18n/de.json",
+        "src/i18n/en.json",
+        "src/i18n/fr.json",
+        "src/i18n/ru.json",
+        "tests_backend/test_agent_floor.py"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7888,13 +7912,18 @@
     "worker": "github-coordinator",
     "token": "907:github:47812696745:1:tick:2:admit",
     "fence": 907,
-    "materialSha": "69a651155dd39b60529e50d0241d51a3497c8f39",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9",
+    "expectedBase": "5f84d05922cdf595d19019f467e23b988a22774f",
+    "phase": "testing",
     "admittedAt": 1796643783518,
-    "expiresAt": 1796644083518
+    "expiresAt": 1796644103145,
+    "patchId": "2fac419c36e16f49f578ff79f179bb1e1610c6ce"
   },
   "events": {
+    "finish:a49ab5cb-f525-4c97-8679-64c76d2f0022:finish:1:synchronized": {
+      "digest": "da01f7f33d78e688764da2eb66239d85b3b539ff9a7420d14ceac62b04a0d94d",
+      "issue": 1710
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
