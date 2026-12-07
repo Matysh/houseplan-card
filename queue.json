@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36549,
+  "revision": 36550,
   "nextTicket": 910,
   "nextFence": 910,
   "tasks": {
@@ -4011,39 +4011,6 @@
         "sourceSha": "2fa7171c12e1df8c1ced9709c5358a54be825684"
       }
     },
-    "1613": {
-      "issue": 1613,
-      "branch": "codex/1613-s6-budget",
-      "track": "ask",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "b1b9454c7272f863091ee96dc5bc896b7aa9821a",
-      "mergedSha": "2e90c90014d944e1dd4e6e630694df459a8c45dc",
-      "mergedAt": 1795809001515,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1613:3:71363d9b191fdc785848f3b2cb9b497bf0569fda:b1b9454c7272f863091ee96dc5bc896b7aa9821a",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1614": {
       "issue": 1614,
       "branch": "codex/1614-header-menu-keyboard-focus",
@@ -7005,7 +6972,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "dd3b9b2dda7386becb08ac4557551688ec619c34"
       }
     }
   },
@@ -7955,6 +7923,18 @@
         "layer": "product",
         "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
         "phase": "sync"
+      }
+    },
+    "dev-build:47821642641:1:1712": {
+      "digest": "ae7f48751882cc9b874c3db6a2ed37a91e1248374c9d280d53b5576b29f6b02e",
+      "issue": 1712,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1712,
+        "at": 1796647176527,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34"
       }
     }
   },
