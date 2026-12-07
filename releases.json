@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2109,
+  "revision": 2110,
   "active": "beta211b1-20261207",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -551753,7 +551753,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.1-beta.1",
         "candidate": "d68ccd847c312110e6df8584f6b4651d347ae25d",
         "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
         "issues": [
@@ -563753,6 +563753,93 @@
         "selectionDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.1-beta.1",
+          "candidate": "d68ccd847c312110e6df8584f6b4651d347ae25d",
+          "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
+          "issues": [
+            {
+              "number": 1707,
+              "commits": [
+                "0f7d8379e78f41a8cecda7300f91939f39f4bf01"
+              ]
+            },
+            {
+              "number": 1708,
+              "commits": [
+                "6ca9ca35ea701fc8bdd41b0638b17df7556b086a",
+                "aee78e8e9538db471766030172073ee5d255449b"
+              ]
+            },
+            {
+              "number": 1709,
+              "commits": [
+                "5f84d05922cdf595d19019f467e23b988a22774f"
+              ]
+            },
+            {
+              "number": 1710,
+              "commits": [
+                "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9"
+              ]
+            },
+            {
+              "number": 1711,
+              "commits": [
+                "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b"
+              ]
+            },
+            {
+              "number": 1712,
+              "commits": [
+                "dd3b9b2dda7386becb08ac4557551688ec619c34"
+              ]
+            },
+            {
+              "number": 1713,
+              "commits": [
+                "3c628f1b7b6df34bad890a15201978d0a8e32592"
+              ]
+            },
+            {
+              "number": 1714,
+              "commits": [
+                "0978c18a7e2310d2939c3ce4b5496b1365000415",
+                "0b90e7e180f876217019c9bd64c8fde76c7965bb",
+                "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+                "958a6197225c8f103ddaafa5af05e48d9c267568"
+              ]
+            },
+            {
+              "number": 1716,
+              "commits": [
+                "d10827a201ba4e9a3987d6457ea62901d7c19c36",
+                "d89f0f65969f847943d5965ccd50371c9a6e95db"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1707,
+          1708,
+          1709,
+          1710,
+          1711,
+          1712,
+          1713,
+          1714,
+          1716
+        ],
+        "version": "2.1.1-beta.1",
+        "body": "<!-- release: v2.1.1-beta.1 -->\n## House Plan 2.1.1-beta.1\n\n🛋️ **Мебель, новогодний декор и перила.** В обновлённом каталоге 92 позиции с видами сверху и 3D-моделями. Можно выбрать цвет или образец материала для отдельных деталей и задать сторону перил по ходу подъёма. Два демонстрационных этажа доступны для импорта. [#1714](https://github.com/Matysh/houseplan-card/issues/1714)\n\n✏️ **Подготовка плана с ИИ-агентом.** Подключённый через MCP агент может создать черновик нового этажа по эскизу и предложить правки к сохранённому плану. В House Plan можно просмотреть результат и подтвердить импорт или применение. [#1708](https://github.com/Matysh/houseplan-card/issues/1708) · [#1710](https://github.com/Matysh/houseplan-card/issues/1710) · [#1713](https://github.com/Matysh/houseplan-card/issues/1713)\n\n## English\n\n🛋️ **Furniture, holiday decor and handrails.** The updated catalog has 92 entries with top views and 3D models. Choose colors or finishes for individual parts and select which side gets a handrail in the direction of ascent. Two showroom floors are available to import. [#1714](https://github.com/Matysh/houseplan-card/issues/1714)\n\n✏️ **Draft a floor plan with an AI agent.** An agent connected through MCP can draft a new floor from a sketch or suggest edits to a saved floor. Review the result in House Plan before importing or applying it. [#1708](https://github.com/Matysh/houseplan-card/issues/1708) · [#1710](https://github.com/Matysh/houseplan-card/issues/1710) · [#1713](https://github.com/Matysh/houseplan-card/issues/1713)\n\n[Состав версии / Full changelog](https://github.com/Matysh/houseplan-card/milestone/22)\n",
+        "technical": {
+          "ru": "## v2.1.1-beta.1 — 2026-12-07\n\n- После обновления интеграции сразу проверяется новый каталог мебели. Установленный каталог доступен во время скачивания (#1716).\n- Добавлены детальная мебель и новогодний декор для 2D и 3D, отделка отдельных деталей и выбор стороны перил. Для знакомства с каталогом можно импортировать два демонстрационных этажа (#1714).\n- Предпросмотр и применение предложенных ИИ правок к сохранённому плану через MCP (#1713).\n- План использует измеренный размер полотна и сохранённый цвет подсветки комнаты при наведении (#1712).\n\n- Стены, декор и ручки редактора используют измеренный размер полотна без принудительного пересчёта разметки (#1709).\n- Перетаскивание проёмов и отрисовка ручек выделения используют уже измеренные размеры и координаты полотна (#1711).\n- Ручки мансардного окна сохраняют размер на экране при изменении ширины плана, а отрисовка не запрашивает принудительный пересчёт разметки (#1707).\n- Подготовить новый редактируемый этаж с ИИ-агентом через MCP Home Assistant или ha-mcp и подтвердить импорт в House Plan (#1708).\n- Подключённые ИИ-агенты получают скилл рисования через MCP (#1710).",
+          "en": "## v2.1.1-beta.1 — 2026-12-07\n\n- Check the new furniture catalog immediately after upgrading and keep the installed catalog available during the download (#1716).\n- Add detailed 2D and 3D furniture and holiday decor, editable finishes per part, and handrail controls for stairs. Two showroom floors can be imported for a preview (#1714).\n- Review and apply AI-proposed edits to a saved floor through MCP (#1713).\n- Reuse measured viewport sizes and the resolved room hover color when drawing the plan (#1712).\n\n- Use the measured plan size to draw walls, decor and edit handles without forcing a layout (#1709).\n- Reuse the measured canvas size and screen coordinates when editing openings or drawing selection handles (#1711).\n- Keep skylight editing handles at a consistent screen size when resizing the plan, without forcing a layout during rendering (#1707).\n- Draft a new editable floor with an AI agent via Home Assistant MCP or ha-mcp, then review and import it in House Plan (#1708).\n- Connected AI agents can read the floor-drawing skill through MCP (#1710)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -570999,7 +571086,8 @@
     "ship-review:prepare:bb295797-8d8e-4413-869b-397f60beb81c": "2cf6a3727fe6002cb1e6fe8cd29aa392665b24ea86de2b4e1dd40e4f015fcc70",
     "ship-review:result:9358ab8c-d89e-4361-ac0f-0453272b3f1e": "17076b3ae414f1b26820ecf7adbfe0bdb3cf7386731310991b2a28b5a362f9d2",
     "beta211b1-20261207:publish:runner-report": "dca45e6bb05485bd3ff11755ab95f64613968c87bce95759a222523a5482a458",
-    "beta211b1-20261207:publish:metrics": "91ad95eb1c140dd97463bca19c0e5519605c180b3f06678067d4ef365542e85b"
+    "beta211b1-20261207:publish:metrics": "91ad95eb1c140dd97463bca19c0e5519605c180b3f06678067d4ef365542e85b",
+    "beta211b1-20261207:publish:prepared:b9177283-fb2a-47e5-b3b7-05689a09ed7e": "acd046babf9a4e82a64b3703afb3f330544abfbf202b6f3e4bee164d1511d682"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
