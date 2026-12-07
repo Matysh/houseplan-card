@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2136,
+  "revision": 2137,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -563731,19 +563731,22 @@
           "from": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
           "to": "0ba31b8dbfd59ee99bd1ad92e42e2c7cecc767e7",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "d68ccd847c312110e6df8584f6b4651d347ae25d"
         },
         {
           "from": "0ba31b8dbfd59ee99bd1ad92e42e2c7cecc767e7",
           "to": "902ac4d881107a4be907d17a57c75944b136293c",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "d68ccd847c312110e6df8584f6b4651d347ae25d"
         },
         {
           "from": "902ac4d881107a4be907d17a57c75944b136293c",
           "to": "d68ccd847c312110e6df8584f6b4651d347ae25d",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "b1f59e7e5c88caacc74ecb26df97e2a20d0cc722"
         }
       ],
       "diagnostics": [],
@@ -564272,7 +564275,8 @@
           "sha": "34ef142aef594b6cda16d234f1174dd37e5e2a8c"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "b1f59e7e5c88caacc74ecb26df97e2a20d0cc722",
           "issue": 1717,
           "branch": "issue/1717-release-return-d68ccd847c31",
           "worktree": "/home/matysh/hp-211-hover-diagnostic/artifacts/process-next/return-worktrees/d68ccd847c31",
@@ -571562,7 +571566,8 @@
     "beta211b1-20261207:publish:completion:b789d3af-22dd-4947-97ed-2eca64a9ab7e": "021ee06a9cf6bd5308b4738bea7a2d072f944d420558c62e0018c835638fbe76",
     "beta211b1-20261207:publish:completion:5191a637-7350-445f-90da-df688b6d7ed4": "1c3c17e02b3f734a920f5857325283af8f8a03f100b7545266d06233ead66525",
     "beta211b1-20261207:publish:completion:e1415c23-55c5-4bd7-88c3-8cfcf1e6054c": "68c9ae5a70ccb7053219fd181881157d1c1c18b141305c6cb8656c210eea7db5",
-    "beta211b1-20261207:publish:completion:79da51ee-e51a-414a-a871-9ae7251544b0": "1ebc439fbeaf39881545f6510d37451acd076817ea721ed733265cc8fc4e3349"
+    "beta211b1-20261207:publish:completion:79da51ee-e51a-414a-a871-9ae7251544b0": "1ebc439fbeaf39881545f6510d37451acd076817ea721ed733265cc8fc4e3349",
+    "beta211b1-20261207:publish:completion:98b6f245-56b7-4e70-9856-dc9220994f16": "835dd9e42befd8781d08adc3ed38f8bd081f02abd23855fb56ef5312fcf04dd4"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
