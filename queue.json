@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36555,
+  "revision": 36556,
   "nextTicket": 910,
   "nextFence": 910,
   "tasks": {
@@ -6933,7 +6933,7 @@
       "ownerDecision": null,
       "ticket": 909,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796647070596,
       "reviewEntry": 1,
       "patchId": "814a45879767c91ed8658212b7b69a54e851b61b",
@@ -6945,7 +6945,16 @@
         "src/houseplan-editor-runtime.ts",
         "test/opening-drag.test.mjs",
         "test/render-layout-read.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261207T123951711-0da6051a",
+        "name": "Тесты для задачи #1711 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1711/.git/process-next/runs/20261207T123951711-0da6051a/report.json",
+        "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
+        "status": "passed",
+        "finishedAt": "2026-12-07T12:42:56.825Z",
+        "failures": []
+      }
     },
     "1712": {
       "issue": 1712,
@@ -7870,9 +7879,9 @@
     "fence": 909,
     "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
     "expectedBase": "dd3b9b2dda7386becb08ac4557551688ec619c34",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796647075214,
-    "expiresAt": 1796647658075,
+    "expiresAt": 1796650978233,
     "patchId": "814a45879767c91ed8658212b7b69a54e851b61b"
   },
   "events": {
@@ -7966,6 +7975,34 @@
         "track": "show",
         "layer": "product",
         "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34"
+      }
+    },
+    "finish:1d6eccd1-f46a-4951-97de-767f1b09ca9d:finish:2:s6-complete": {
+      "digest": "e8a3ce805e4fda68d16e39062f3e10bba1f30ac0057f65f9e42d0b9fe8b78a35",
+      "issue": 1711,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1711,
+        "at": 1796647378233,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
+        "phase": "review",
+        "evidence": {
+          "id": "20261207T123951711-0da6051a",
+          "name": "Тесты для задачи #1711 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1711/.git/process-next/runs/20261207T123951711-0da6051a/report.json",
+          "materialSha": "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b",
+          "status": "passed",
+          "finishedAt": "2026-12-07T12:42:56.825Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Ручки редактора и панели свойств переводят CSS-пиксели в единицы плана по снимку размеров полотна. В переходе используется масштаб активной камеры, вне перехода сохраняется формула `max(view.w / width, view.h / height)`. Масштаб для предпросмотра стены берётся из `_renderPixelsPerUnit`.\n- Матрица для выравнивания выреза проёма по пикселям снимается на событиях указателя и при изменении представленного полотна после commit. Снимок учитывает группу SVG, её преобразование, viewBox, размер и DPR. Отрисовка читает готовый снимок; следующий ввод обновляет его и после внешнего сдвига полотна. Отмена и завершение очищают снимок.\n- AST-гард проверяет адресные точки входа редактора и панели свойств, в том числе `getScreenCTM`. На исходном материале он ловит обе цепочки. Прошли сборка с типами, тесты гарда и 9 проверок переноса проёмов. В Chromium прошли `smoke_opening_drag_graph` для стены и перегородки с изменением размеров, отменой, сохранением и Undo, `smoke_editor_dimensions` и `smoke_opening_drag` для поворота, зума и панорамирования.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
