@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2094,
+  "revision": 2095,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -551366,6 +551366,14 @@
             }
           }
         }
+      },
+      "announcement": {
+        "tag": "v2.1.0",
+        "digest": "ba9ebbc40cea4646c361595be976ff57352598eac648e09b1f9da4b7d718b36c",
+        "contentDigest": "bcd5a64eb25314a933797dcc6b4cd52ba2b143c11179648a3f7ee4afa26d4886",
+        "attempt": 1,
+        "status": "sending",
+        "startedAt": "2026-12-07T01:47:17.777Z"
       }
     }
   },
@@ -558597,7 +558605,8 @@
     "stable210-20261207-publication:completion:e1030a77-c2eb-4fdc-8c11-9fa55eb42a9d": "922a07e3e86bf296179c7b2b08f043e1f7bfd9ac3b4ed857c6fe953538dc2097",
     "stable210-20261207-publication:completion:022eb7ac-63f1-47b9-804c-84442aee0db5": "e2b345e98a4bb7ff607dd0496ab7df37ff91bfb3fdf672f5dac971cea386c20e",
     "stable210-20261207-publication:completion:2d4ffcc7-33dd-4f2f-b5f5-4a4701cc93d4": "f4a1215c22f22ea1040dddb8b0390dfee7c2244b8e506f9227137bc783150ad5",
-    "stable210-20261207-publication:completion:a0d36c95-d9e0-4a6b-b16c-8dc7ffda438d": "2ad8bee8ec9df1893805ffe158db3638805a92db620e9702fe5d3f5d3cf89c85"
+    "stable210-20261207-publication:completion:a0d36c95-d9e0-4a6b-b16c-8dc7ffda438d": "2ad8bee8ec9df1893805ffe158db3638805a92db620e9702fe5d3f5d3cf89c85",
+    "github:47730888951:2:complete:completion:c690ee44-62fc-4e55-8379-5701c79f2bd1": "f6c2afd9fca09fbf667dc8e79954f6cc775b35e66193cb876df0cef43b71824e"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
