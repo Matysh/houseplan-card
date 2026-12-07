@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 36368,
-  "nextTicket": 907,
+  "revision": 36369,
+  "nextTicket": 908,
   "nextFence": 907,
   "tasks": {
     "934": {
@@ -6978,6 +6978,20 @@
         "src/houseplan-card.ts",
         "test/render-layout-read.test.mjs"
       ]
+    },
+    "1710": {
+      "issue": 1710,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1710-mcp-skill",
+      "materialSha": "69a651155dd39b60529e50d0241d51a3497c8f39",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 907,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796643297175,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7855,7 +7869,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1710
+  ],
   "active": {
     "issue": 1709,
     "worker": "github-coordinator",
@@ -7949,6 +7965,19 @@
         "materialSha": "5f84d05922cdf595d19019f467e23b988a22774f",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:a49ab5cb-f525-4c97-8679-64c76d2f0022": {
+      "digest": "bc393ef10a15d21163fbe291d07eb35c140b44e748e1ec1074b824544f07a1a1",
+      "issue": 1710,
+      "message": {
+        "kind": "queued",
+        "issue": 1710,
+        "at": 1796643297175,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "69a651155dd39b60529e50d0241d51a3497c8f39"
       }
     }
   },
