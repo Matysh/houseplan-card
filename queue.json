@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36509,
+  "revision": 36510,
   "nextTicket": 909,
   "nextFence": 909,
   "tasks": {
@@ -7002,6 +7002,108 @@
         "at": 1796646586638,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1712,
+        "requestId": "review:1712:1:ce774c93e215db3f96e4571e056c4794b02f737d:23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9",
+        "kind": "code",
+        "base": "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9",
+        "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34",
+        "patchId": "ce774c93e215db3f96e4571e056c4794b02f737d",
+        "verdict": "accepted",
+        "authorContext": {
+          "status": "provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1712,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1712",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": "- Отпечаток кадра и пропорция резервной камеры используют замер полотна или перехода. Точные размеры активного жеста имеют приоритет. При восстановлении камеры владелец, только что измеривший полотно, передаёт этот размер напрямую. Снимок от ResizeObserver сохраняет своего владельца.\n- Цвет подсветки 3D вычисляется при входном событии наведения или после commit при смене темы или оформления карточки. Повторный рендер использует сохранённый цвет; изменение акцента при активном наведении вызывает обновление.\n- Убраны три разрешения для `_visualFrameFingerprint`, `_stageAspect` и `_cssColor`. Гард с удалёнными разрешениями на исходном `23dc4779` ловит три пути, на исправленном материале проходит. Прошли 26 тестов гарда, сборка с типами и Chromium `smoke_continuity_stage_layout`, `smoke_iso_room_hover`, `smoke_kiosk_viewport_recovery`. Браузерные проверки покрывают размеры до/после изменения, применение свежего замера при восстановлении, цвет наведённой комнаты и отсутствие повторного измерения при неизменном оформлении."
+        },
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Работу можно принять. Все три синхронных чтения разметки, которые названы в #1712, убраны с путей `render`/`willUpdate`, а их записи удалены из `CARD_MEASUREMENT_CALLERS`.\n\n- `_visualFrameFingerprint` и `_stageAspect` теперь берут размер из снимка `_renderStageSize`.\n- Оба восстановления камеры (`_restoreZoom`, `_restoreKioskViewport`) сами измеряют полотно и передают свежий размер в `_applyView`.\n- Цвет 3D-наведения вычисляется при входном событии или после commit и хранится в кэше. Ключ кэша зависит от темы и оформления карточки.\n\nБлокеров не нашёл. Есть остаточный риск: `_stageAspect` теперь доверяет снимку, поэтому ракурс правильный, только пока `_lastValidStageSize` актуален. Когда пересчёт по ResizeObserver подавлен (например, удерживается `_recoveryViewport` или `_warmViewportPending`), снимок может отстать до следующего изменения размера. Ниже предлагаю, как закрыть это без нового гарда. Тесты S6 (набор перед ревью, по словам автора 26 тестов гарда и три Chromium smoke) прошли. Сам я их не запускал.",
+          "understanding": "Проблема. Гард #1709 (`scripts/render-layout-read.mjs`) нашёл три синхронных чтения разметки на пути рендера, но не запретил их, а разрешил по непосредственному вызывающему:\n- `willUpdate` → `_visualFrameFingerprint` читал `stage.clientWidth/clientHeight`;\n- отрисовка стен через `_viewOr` → `_cameraView` → `_stageAspect` делала то же самое, пока `_view` равен null;\n- `_renderBody` → `_spatialRoomHoverPaint` → `_cssColor` в 3D вставлял пробник в `renderRoot` и вызывал `getComputedStyle`.\n\nПосле изменения:\n1. `_visualFrameFingerprint` во время перехода режима берёт размер из `_modeTransitionVisual`, в остальное время — `_renderStageSize` (`_modeSceneSize ?? _lastValidStageSize`).\n2. `_stageAspect(vb, size = this._renderStageSize)` сначала смотрит на `_gestureStage`, затем на переданный или снимочный размер, иначе берёт пропорцию vb. `_applyView` принимает необязательный `size` и сам вычисляет `cur` из `fit` вместо `_cameraView`, чтобы явный размер не терялся во вложенном вызове.\n3. `_restoreZoom` (оба пути, синхронный и через rAF) и `_restoreKioskViewport` один раз измеряют полотно вне рендера и передают размер в `_applyView`. `_lastValidStageSize` при этом не меняется.\n4. Цвет: поле `_spatialRoomHoverAccent` и ключ входов `[ownerDocument, _stageEl, _presentation.themes, hass.selectedTheme, style, className]`. Цвет пересчитывается в `_presentSpatialRoomHover` при наведении (входное событие или `liveRt.commit()` в `updated()`), а также в `updated()` при активном наведении в 3D. Во втором случае при изменении цвета вызывается `requestUpdate`. Когда наведение заканчивается (`paths === null`), ключ сбрасывается.\n5. Из списка разрешений гарда удалены три записи. Добавлен тест: на синтетическом источнике все три пути снова ловятся.\n\nЧто разобрал по исходникам:\n- кто и когда пишет `_lastValidStageSize`: `_refitView` и его rAF, `_bootSoftCancel`, `_releaseWarmRefit`, `finish()` в `mode-transition-presentation.ts`, `_syncScreenCamera`;\n- семантика `rasterSize`;\n- все вызывающие `_stageAspect`: 1801, 6471 (`_setShowHidden` из `willUpdate`), 9366, 9427, 9658, 9945, 10018, 10325;\n- как используется отпечаток в `visual-continuity.ts`: `refreshCompleteFrame`, `commitAfterPaint`, адопция warm-слота;\n- путь наведения: `live-hover.ts` `syncHouseplanHover`/`clearPointerHover` и `live-interaction-runtime.commit()`;\n- порядок `_syncPlanViewportObservers`: `_restoreKioskViewport` вызывается до создания RO.",
+          "analysis": [
+            {
+              "topic": "Отпечаток кадра из снимка размера",
+              "assessment": "Подход корректный. Отпечаток служит идентичностью complete-кадра для диагностики (`data-frame-fingerprint`) и warm-слота. Нигде не нашёл сравнения, которое управляло бы отрисовкой. Раньше при изменении размера отпечаток менялся в ближайшем `willUpdate`, ещё до того, как RO принимал новый размер. Теперь он меняется только после того, как RO принял размер и переподогнал камеру, то есть вместе с камерой. Это даже точнее описывает то, что реально нарисовано. Во время перехода без `visual` используется `rasterSize ?? _lastValidStageSize`. Раньше было `_lastValidStageSize`, но `rasterSize` выставляется одновременно со стартом контроллера, так что на практике поведение совпадает.",
+              "evidence": "src/houseplan-card.ts:5961-5977, 6591-6593; src/visual-continuity.ts:254-259, 368-369; src/houseplan-card.ts:5332, 5359, 5621"
+            },
+            {
+              "topic": "`_stageAspect` и явный размер при восстановлении камеры",
+              "assessment": "Решение удачное, его стоит сохранить. Снимок как значение по умолчанию убирает чтение из рендера (`_cameraView` при `_view == null`) и из `_setShowHidden`, который вызывается в `willUpdate`. Владельцы измерения передают размер напрямую. Порядок «жест → переданный/снимочный размер → vb» сохранён, smoke это проверяет. Правка `cur = this._view?.w ? this._view : fit` в `_applyView` нужна по делу: без неё `_cameraView(vb)` пересчитал бы fit по снимку, а не по переданному размеру. В `_refitView`, `_bootSoftCancel` и `_releaseWarmRefit` снимок пишется до вызова `_applyView`, поэтому там всё согласовано. Слабое место: остальные вызывающие (зум кнопками и колесом, ограничение пана на 10018, повторная подгонка двойным тапом на 9366, `_setShowHidden`) теперь видят живой размер только через `_lastValidStageSize`. Раньше они читали DOM напрямую.",
+              "evidence": "src/houseplan-card.ts:9419-9428, 9654-9663, 9789-9843, 9752-9756, 1059-1071; demo/smoke_continuity_stage_layout.mjs:55-78"
+            },
+            {
+              "topic": "Свежесть `_lastValidStageSize` после подавленного пересчёта (остаточный риск, не блокер)",
+              "assessment": "`_refitView` сразу выходит, пока установлены `_recoveryViewport`, `_warmViewportPending`, `_warmModeRequest`, `_modeTransitionBusy` или `_floorPreparation.pending && !fit`. Если RO сообщит о новом размере именно в это окно, снимок останется старым. Для перехода режима и warm-запроса есть явная сверка: `finish()` и `_releaseWarmRefit`. Для `_restoreKioskViewport` и снятия `_warmViewportPending` (6646-6648, `_rezoom` смотрит только на `_view`) сверки нет. Камеру восстанавливает правильный свежий размер, но снимок остаётся старым до следующего RO. Тогда зум, ограничение пана и подгонка будут считать fit по старой пропорции. Это гипотеза, а не воспроизведённый дефект: для неё нужно изменение размера полотна ровно в окне удержания. В киоске с фиксированным viewport это маловероятно, а `smoke_kiosk_viewport_recovery` прошёл. Тот же снимок уже используют рендер стен (#1709) и `_projectionViewFrame` (4279), так что инвариант «снимок актуален в steady-состоянии» в коде существовал и до этой задачи. Подтвердить или опровергнуть можно браузерным сценарием: изменить высоту полотна, пока удерживается `_recoveryViewport` (ожидается первый ISO-кадр), затем нажать кнопку зума и сравнить `view.w/view.h` с `clientWidth/clientHeight`.",
+              "evidence": "src/houseplan-card.ts:9775-9779, 6223-6246, 6646-6648, 6718-6739, 4316-4320; src/mode-transition-presentation.ts:410-430"
+            },
+            {
+              "topic": "Кэш цвета 3D-наведения",
+              "assessment": "Механизм работает. Пробник с `getComputedStyle` теперь вызывается только из входного события (`syncHouseplanHover` при pointer-событии) и из `updated()` через `liveRt.commit()` или явную проверку на 6605. Повторные рендеры при неизменных входах цвет не пересчитывают, smoke это проверяет счётчиком чтений. Изменения `--hp-accent` через атрибут `style`, смена класса, темы HA и тёмного режима (новый объект `themes`/`selectedTheme`) попадают в ключ. Сброс ключа при уходе с комнаты заново вычисляет цвет при следующем наведении, и это покрывает менее явные изменения темы. `clearPointerHover`, вызываемый из `willUpdate` через `_setShowHidden`, приходит с `paths === null` и пробник не трогает. Ограничения:\n- переменные темы, изменённые на предке (тема представления Lovelace, card-mod внутри `ha-card`) во время непрерывного наведения, подхватятся только на следующем входе в комнату;\n- если `_hoverRoom` установлен не через live-путь, первый рендер получит значение по умолчанию `#039be5`, а `updated()` сразу запросит повторный рендер.\nОба случая — косметические и краткие, для этой задачи приемлемы.",
+              "evidence": "src/houseplan-card.ts:10967-10995, 6600-6611, 6670, 15056; src/live-hover.ts:207-215, 378-400; src/live-interaction-runtime.ts:133-139; demo/smoke_iso_room_hover.mjs:68-104"
+            },
+            {
+              "topic": "Гард и тесты",
+              "assessment": "Записи удалены ровно для трёх путей. Тест #1712 проверяет, что без разрешений гард сообщает все три цепочки с правильными именами свойств. Тест #1709 переведён на ещё разрешённую цепочку `_cancelPendingWarmMode` → `_releaseWarmRefit`, поэтому механизм привязки к вызывающему по-прежнему проверяется. Межмодульный путь `live-hover` → `_presentSpatialRoomHover` → `_cssColor` гард не прослеживает, но этот путь не исходит из `render`: он идёт из обработчиков ввода и `updated()`.",
+              "evidence": "scripts/render-layout-read.mjs:18-26; test/render-layout-read.test.mjs:81-107"
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "В `_restoreKioskViewport` (src/houseplan-card.ts:6241-6244) и в обоих ветвях `_restoreZoom` (10063-10071, 10080-10083) записывать измеренный `size` в `_lastValidStageSize` и сбрасывать `_pendingRefitSize`, как это уже делают `_bootSoftCancel` (9755) и `_releaseWarmRefit` (1062). Выгода: камера и снимок, которым пользуются зум, ограничение пана, подгонка и рендер стен, всегда согласованы, даже если RO сообщил размер в окне удержания и больше не сработает. Цена: две-три строки. Отложенный rAF пересчёта с тем же размером станет пустым (9827). Это проще и надёжнее нового гарда, а утверждение «снимок принадлежит RO» и так уже нарушается в трёх местах."
+          ],
+          "boundaries": "Сборку, тесты, гард и браузерные smoke не запускал: по правилам S7 это делает S6. Опирался на квитанцию S6 «Тесты для задачи #1712 (перед ревью)» (status passed, материал dd3b9b2d) и на заявление автора о 26 тестах гарда, сборке с типами и трёх Chromium smoke. Содержимое report.json мне недоступно.\n\nПо исходникам head изучил: `_renderStageSize`, `_modeSceneSize`/`rasterSize`, всех писателей `_lastValidStageSize`, `_refitView`, `_bootSoftCancel`, `_releaseWarmRefit`, `finish()` перехода режима, всех вызывающих `_stageAspect`, использование отпечатка в `visual-continuity.ts`, путь наведения в `live-hover.ts` и `live-interaction-runtime.ts`, порядок `_syncPlanViewportObservers`.\n\nНе проверял реальную последовательность применения темы в HA относительно `updated()` карточки, а также сценарий изменения размера полотна во время удержания `_recoveryViewport`/`_warmViewportPending`. Его я описал как гипотезу и предложил, как её проверить."
+        },
+        "usage": {
+          "input_tokens": 48,
+          "cache_creation_input_tokens": 100003,
+          "cache_read_input_tokens": 1304097,
+          "output_tokens": 22696,
+          "output_tokens_details": {
+            "thinking_tokens": 13444
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 100003,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 724,
+              "cache_read_input_tokens": 85823,
+              "cache_creation_input_tokens": 18685,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 18685
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Все три синхронных чтения разметки, которые названы в #1712, убраны с путей `render`/`willUpdate`, а их записи удалены из `CARD_MEASUREMENT_CALLERS`.\n\n- `_visualFrameFingerprint` и `_stageAspect` теперь берут размер из снимка `_renderStageSize`.\n- Оба восстановления камеры (`_restoreZoom`, `_restoreKioskViewport`) сами измеряют полотно и передают свежий размер в `_applyView`.\n- Цвет 3D-наведения вычисляется при входном событии или после commit и хранится в кэше. Ключ кэша зависит от темы и оформления карточки.\n\nБлокеров не нашёл. Есть остаточный риск: `_stageAspect` теперь доверяет снимку, поэтому ракурс правильный, только пока `_lastValidStageSize` актуален. Когда пересчёт по ResizeObserver подавлен (например, удерживается `_recoveryViewport` или `_warmViewportPending`), снимок может отстать до следующего изменения размера. Ниже предлагаю, как закрыть это без нового гарда. Тесты S6 (набор перед ревью, по словам автора 26 тестов гарда и три Chromium smoke) прошли. Сам я их не запускал.\n\n## Понимание решения\n\nПроблема. Гард #1709 (`scripts/render-layout-read.mjs`) нашёл три синхронных чтения разметки на пути рендера, но не запретил их, а разрешил по непосредственному вызывающему:\n- `willUpdate` → `_visualFrameFingerprint` читал `stage.clientWidth/clientHeight`;\n- отрисовка стен через `_viewOr` → `_cameraView` → `_stageAspect` делала то же самое, пока `_view` равен null;\n- `_renderBody` → `_spatialRoomHoverPaint` → `_cssColor` в 3D вставлял пробник в `renderRoot` и вызывал `getComputedStyle`.\n\nПосле изменения:\n1. `_visualFrameFingerprint` во время перехода режима берёт размер из `_modeTransitionVisual`, в остальное время — `_renderStageSize` (`_modeSceneSize ?? _lastValidStageSize`).\n2. `_stageAspect(vb, size = this._renderStageSize)` сначала смотрит на `_gestureStage`, затем на переданный или снимочный размер, иначе берёт пропорцию vb. `_applyView` принимает необязательный `size` и сам вычисляет `cur` из `fit` вместо `_cameraView`, чтобы явный размер не терялся во вложенном вызове.\n3. `_restoreZoom` (оба пути, синхронный и через rAF) и `_restoreKioskViewport` один раз измеряют полотно вне рендера и передают размер в `_applyView`. `_lastValidStageSize` при этом не меняется.\n4. Цвет: поле `_spatialRoomHoverAccent` и ключ входов `[ownerDocument, _stageEl, _presentation.themes, hass.selectedTheme, style, className]`. Цвет пересчитывается в `_presentSpatialRoomHover` при наведении (входное событие или `liveRt.commit()` в `updated()`), а также в `updated()` при активном наведении в 3D. Во втором случае при изменении цвета вызывается `requestUpdate`. Когда наведение заканчивается (`paths === null`), ключ сбрасывается.\n5. Из списка разрешений гарда удалены три записи. Добавлен тест: на синтетическом источнике все три пути снова ловятся.\n\nЧто разобрал по исходникам:\n- кто и когда пишет `_lastValidStageSize`: `_refitView` и его rAF, `_bootSoftCancel`, `_releaseWarmRefit`, `finish()` в `mode-transition-presentation.ts`, `_syncScreenCamera`;\n- семантика `rasterSize`;\n- все вызывающие `_stageAspect`: 1801, 6471 (`_setShowHidden` из `willUpdate`), 9366, 9427, 9658, 9945, 10018, 10325;\n- как используется отпечаток в `visual-continuity.ts`: `refreshCompleteFrame`, `commitAfterPaint`, адопция warm-слота;\n- путь наведения: `live-hover.ts` `syncHouseplanHover`/`clearPointerHover` и `live-interaction-runtime.commit()`;\n- порядок `_syncPlanViewportObservers`: `_restoreKioskViewport` вызывается до создания RO.\n\n## Разбор решения\n\n### Отпечаток кадра из снимка размера\n\nПодход корректный. Отпечаток служит идентичностью complete-кадра для диагностики (`data-frame-fingerprint`) и warm-слота. Нигде не нашёл сравнения, которое управляло бы отрисовкой. Раньше при изменении размера отпечаток менялся в ближайшем `willUpdate`, ещё до того, как RO принимал новый размер. Теперь он меняется только после того, как RO принял размер и переподогнал камеру, то есть вместе с камерой. Это даже точнее описывает то, что реально нарисовано. Во время перехода без `visual` используется `rasterSize ?? _lastValidStageSize`. Раньше было `_lastValidStageSize`, но `rasterSize` выставляется одновременно со стартом контроллера, так что на практике поведение совпадает.\n\nОснование: src/houseplan-card.ts:5961-5977, 6591-6593; src/visual-continuity.ts:254-259, 368-369; src/houseplan-card.ts:5332, 5359, 5621\n\n### `_stageAspect` и явный размер при восстановлении камеры\n\nРешение удачное, его стоит сохранить. Снимок как значение по умолчанию убирает чтение из рендера (`_cameraView` при `_view == null`) и из `_setShowHidden`, который вызывается в `willUpdate`. Владельцы измерения передают размер напрямую. Порядок «жест → переданный/снимочный размер → vb» сохранён, smoke это проверяет. Правка `cur = this._view?.w ? this._view : fit` в `_applyView` нужна по делу: без неё `_cameraView(vb)` пересчитал бы fit по снимку, а не по переданному размеру. В `_refitView`, `_bootSoftCancel` и `_releaseWarmRefit` снимок пишется до вызова `_applyView`, поэтому там всё согласовано. Слабое место: остальные вызывающие (зум кнопками и колесом, ограничение пана на 10018, повторная подгонка двойным тапом на 9366, `_setShowHidden`) теперь видят живой размер только через `_lastValidStageSize`. Раньше они читали DOM напрямую.\n\nОснование: src/houseplan-card.ts:9419-9428, 9654-9663, 9789-9843, 9752-9756, 1059-1071; demo/smoke_continuity_stage_layout.mjs:55-78\n\n### Свежесть `_lastValidStageSize` после подавленного пересчёта (остаточный риск, не блокер)\n\n`_refitView` сразу выходит, пока установлены `_recoveryViewport`, `_warmViewportPending`, `_warmModeRequest`, `_modeTransitionBusy` или `_floorPreparation.pending && !fit`. Если RO сообщит о новом размере именно в это окно, снимок останется старым. Для перехода режима и warm-запроса есть явная сверка: `finish()` и `_releaseWarmRefit`. Для `_restoreKioskViewport` и снятия `_warmViewportPending` (6646-6648, `_rezoom` смотрит только на `_view`) сверки нет. Камеру восстанавливает правильный свежий размер, но снимок остаётся старым до следующего RO. Тогда зум, ограничение пана и подгонка будут считать fit по старой пропорции. Это гипотеза, а не воспроизведённый дефект: для неё нужно изменение размера полотна ровно в окне удержания. В киоске с фиксированным viewport это маловероятно, а `smoke_kiosk_viewport_recovery` прошёл. Тот же снимок уже используют рендер стен (#1709) и `_projectionViewFrame` (4279), так что инвариант «снимок актуален в steady-состоянии» в коде существовал и до этой задачи. Подтвердить или опровергнуть можно браузерным сценарием: изменить высоту полотна, пока удерживается `_recoveryViewport` (ожидается первый ISO-кадр), затем нажать кнопку зума и сравнить `view.w/view.h` с `clientWidth/clientHeight`.\n\nОснование: src/houseplan-card.ts:9775-9779, 6223-6246, 6646-6648, 6718-6739, 4316-4320; src/mode-transition-presentation.ts:410-430\n\n### Кэш цвета 3D-наведения\n\nМеханизм работает. Пробник с `getComputedStyle` теперь вызывается только из входного события (`syncHouseplanHover` при pointer-событии) и из `updated()` через `liveRt.commit()` или явную проверку на 6605. Повторные рендеры при неизменных входах цвет не пересчитывают, smoke это проверяет счётчиком чтений. Изменения `--hp-accent` через атрибут `style`, смена класса, темы HA и тёмного режима (новый объект `themes`/`selectedTheme`) попадают в ключ. Сброс ключа при уходе с комнаты заново вычисляет цвет при следующем наведении, и это покрывает менее явные изменения темы. `clearPointerHover`, вызываемый из `willUpdate` через `_setShowHidden`, приходит с `paths === null` и пробник не трогает. Ограничения:\n- переменные темы, изменённые на предке (тема представления Lovelace, card-mod внутри `ha-card`) во время непрерывного наведения, подхватятся только на следующем входе в комнату;\n- если `_hoverRoom` установлен не через live-путь, первый рендер получит значение по умолчанию `#039be5`, а `updated()` сразу запросит повторный рендер.\nОба случая — косметические и краткие, для этой задачи приемлемы.\n\nОснование: src/houseplan-card.ts:10967-10995, 6600-6611, 6670, 15056; src/live-hover.ts:207-215, 378-400; src/live-interaction-runtime.ts:133-139; demo/smoke_iso_room_hover.mjs:68-104\n\n### Гард и тесты\n\nЗаписи удалены ровно для трёх путей. Тест #1712 проверяет, что без разрешений гард сообщает все три цепочки с правильными именами свойств. Тест #1709 переведён на ещё разрешённую цепочку `_cancelPendingWarmMode` → `_releaseWarmRefit`, поэтому механизм привязки к вызывающему по-прежнему проверяется. Межмодульный путь `live-hover` → `_presentSpatialRoomHover` → `_cssColor` гард не прослеживает, но этот путь не исходит из `render`: он идёт из обработчиков ввода и `updated()`.\n\nОснование: scripts/render-layout-read.mjs:18-26; test/render-layout-read.test.mjs:81-107\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В `_restoreKioskViewport` (src/houseplan-card.ts:6241-6244) и в обоих ветвях `_restoreZoom` (10063-10071, 10080-10083) записывать измеренный `size` в `_lastValidStageSize` и сбрасывать `_pendingRefitSize`, как это уже делают `_bootSoftCancel` (9755) и `_releaseWarmRefit` (1062). Выгода: камера и снимок, которым пользуются зум, ограничение пана, подгонка и рендер стен, всегда согласованы, даже если RO сообщил размер в окне удержания и больше не сработает. Цена: две-три строки. Отложенный rAF пересчёта с тем же размером станет пустым (9827). Это проще и надёжнее нового гарда, а утверждение «снимок принадлежит RO» и так уже нарушается в трёх местах.\n\n## Границы анализа\n\nСборку, тесты, гард и браузерные smoke не запускал: по правилам S7 это делает S6. Опирался на квитанцию S6 «Тесты для задачи #1712 (перед ревью)» (status passed, материал dd3b9b2d) и на заявление автора о 26 тестах гарда, сборке с типами и трёх Chromium smoke. Содержимое report.json мне недоступно.\n\nПо исходникам head изучил: `_renderStageSize`, `_modeSceneSize`/`rasterSize`, всех писателей `_lastValidStageSize`, `_refitView`, `_bootSoftCancel`, `_releaseWarmRefit`, `finish()` перехода режима, всех вызывающих `_stageAspect`, использование отпечатка в `visual-continuity.ts`, путь наведения в `live-hover.ts` и `live-interaction-runtime.ts`, порядок `_syncPlanViewportObservers`.\n\nНе проверял реальную последовательность применения темы в HA относительно `updated()` карточки, а также сценарий изменения размера полотна во время удержания `_recoveryViewport`/`_warmViewportPending`. Его я описал как гипотезу и предложил, как её проверить.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9 → dd3b9b2dda7386becb08ac4557551688ec619c34\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1712, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- Отпечаток кадра и пропорция резервной камеры используют замер полотна или перехода. Точные размеры активного жеста имеют приоритет. При восстановлении камеры владелец, только что измеривший полотно, передаёт этот размер напрямую. Снимок от ResizeObserver сохраняет своего владельца.\n- Цвет подсветки 3D вычисляется при входном событии наведения или после commit при смене темы или оформления карточки. Повторный рендер использует сохранённый цвет; изменение акцента при активном наведении вызывает обновление.\n- Убраны три разрешения для `_visualFrameFingerprint`, `_stageAspect` и `_cssColor`. Гард с удалёнными разрешениями на исходном `23dc4779` ловит три пути, на исправленном материале проходит. Прошли 26 тестов гарда, сборка с типами и Chromium `smoke_continuity_stage_layout`, `smoke_iso_room_hover`, `smoke_kiosk_viewport_recovery`. Браузерные проверки покрывают размеры до/после изменения, применение свежего замера при восстановлении, цвет наведённой комнаты и отсутствие повторного измерения при неизменном оформлении.\n```\n\n</details>\n",
+        "createdAt": "2026-12-07T12:35:17.425Z",
+        "artifactId": 16059044865,
+        "runId": 47820651457,
+        "runAttempt": 1,
+        "completedAt": "2026-12-07T12:35:23Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47820651457",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9"
       }
     }
   },
@@ -7902,9 +8004,9 @@
     "fence": 908,
     "materialSha": "dd3b9b2dda7386becb08ac4557551688ec619c34",
     "expectedBase": "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1796646374263,
-    "expiresAt": 1796650157867,
+    "expiresAt": 1796650560660,
     "patchId": "ce774c93e215db3f96e4571e056c4794b02f737d",
     "reviewRequest": "review:1712:1:ce774c93e215db3f96e4571e056c4794b02f737d:23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9"
   },
@@ -7951,6 +8053,10 @@
     },
     "github:47821642641:1:tick:0:review-presentation": {
       "digest": "1bbb41bb6ec3ff5e5c88ad78b000f728437318e7ab749e5f30d398447772d710",
+      "issue": 1712
+    },
+    "github:47821642641:1:tick:0:review-complete": {
+      "digest": "3963871210dd80ce2a5397d141fbe1731a3a769d35159de86c2ec4fa3ea3285f",
       "issue": 1712
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
