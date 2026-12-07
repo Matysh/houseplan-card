@@ -105,6 +105,32 @@ test('#1712 frame fingerprint, stage aspect and 3D hover must use snapshots', ()
   ]);
 });
 
+test('#1711 opening render follows editor-local calls but leaves input measurement outside paint', () => {
+  const clean = [
+    'class HouseplanEditorRuntime {',
+    '  _renderOpeningDragBodies(){ return this.paint(); }',
+    '  paint(){ return this.viewport; }',
+    '  _cssPxToRender(){ return 1; }',
+    '  _opPointerDown(){ this.measure(); }',
+    '  measure(){ return this.svg?.["getScreenCTM"](); }',
+    '}',
+  ].join('\n');
+  assert.deepEqual(inspect(summaryText, { editorText: clean }), []);
+  assert.deepEqual(inspect(summaryText, { editorText: clean.replace('return this.viewport;', 'return this.measure();') }), [
+    'src/houseplan-editor-runtime.ts _renderOpeningDragBodies -> paint -> measure forces layout: getScreenCTM',
+  ]);
+  assert.deepEqual(inspect(summaryText, { editorText: clean.replace('return 1;', 'return this.stage.clientHeight;') }), [
+    'src/houseplan-editor-runtime.ts _cssPxToRender forces layout: clientHeight',
+  ]);
+});
+
+test('#1711 Properties selection cannot synchronously read layout through its own getter', () => {
+  const propertiesText = 'class PropertiesEditor { selection(){ return this.scale; } get scale(){ return this.stage.clientWidth; } }';
+  assert.deepEqual(inspect(summaryText, { propertiesText }), [
+    'src/editors/properties/editor.ts selection -> scale forces layout: clientWidth',
+  ]);
+});
+
 const labelText = `class RoomFurnitureOverlap {
   render(){} update(){ this.schedule(); }
   schedule = () => { requestAnimationFrame(() => {

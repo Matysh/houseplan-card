@@ -5,6 +5,7 @@
 - Reuse measured viewport sizes and the resolved room hover color when drawing the plan (#1712).
 
 - Use the measured plan size to draw walls, decor and edit handles without forcing a layout (#1709).
+- Reuse the measured canvas size and screen coordinates when editing openings or drawing selection handles (#1711).
 - Keep skylight editing handles at a consistent screen size when resizing the plan, without forcing a layout during rendering (#1707).
 - Draft a new editable floor with an AI agent via Home Assistant MCP or ha-mcp, then review and import it in House Plan (#1708).
 - Connected AI agents can read the floor-drawing skill through MCP (#1710).

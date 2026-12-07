@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1711,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "The opening drag and Properties selection paths in v2.1.0 measure layout while rendering. The editor now consumes a stage size and screen matrix already measured outside that render.",
+  "summary": {
+    "ru": "При перетаскивании проёмов и отрисовке ручек выделения редактор использует уже измеренную геометрию полотна.",
+    "en": "Opening drags and selection handles reuse measured canvas geometry while rendering."
+  }
+}

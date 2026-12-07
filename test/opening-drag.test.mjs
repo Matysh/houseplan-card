@@ -20,7 +20,7 @@ const fixture = (partition = false) => {
     const space = { id: 'floor', rooms: [{ id: 'r', poly: [[100, 100], [900, 100], [900, 900], [100, 900]] }],
         partitions: [{ id: 'p', a: [100, 300], b: [900, 300], cm: 20 }], wall_columns: [] };
     const host = { _mode: 'plan', _tool: 'select', _space: 'floor', _cfgEpoch: 7, _spaceH: 1000, _gridPitch: 10, _cellCm: 5,
-        _serverCfg: { model_version: 8 }, _curSpaceCfg: cfg, _spaceModel: () => space, requestUpdate() { } };
+        _serverCfg: { model_version: 8 }, _curSpaceCfg: cfg, _spaceModel: () => space, _renderPixelsPerUnit: () => 1, requestUpdate() { } };
     attachPlanHost(host);
     const runtime = Object.assign(Object.create(HouseplanEditorRuntime.prototype), { host, properties: { select: () => true, openingReference: () => null },
         _openingDragFallbackBuilds: 0, _geometrySnapshot: () => ({ spaceId: 'floor' }), _svgPoint: e => [e.clientX, e.clientY] });
@@ -128,6 +128,59 @@ test('#1097 an unavailable local host takes the uncached canonical fallback visi
     runtime._cancelOpeningDrag();
 });
 
+
+test('#1711 preview reuses the measured clip matrix and scale during paint', () => {
+    const { runtime, host, opening } = fixture();
+    let measurements = 0, offset = 12;
+    const frame = {
+        ownerSVGElement: { getAttribute: () => '0 0 1000 800' },
+        getAttribute: () => null,
+        getScreenCTM() {
+            measurements++;
+            return { a: .6, b: 0, c: 0, d: .6, e: offset, f: 33 };
+        },
+    };
+    Object.assign(host, {
+        _stageEl: {
+            querySelector: () => frame,
+            get clientWidth() { throw Error('paint read the DOM width'); },
+            get clientHeight() { throw Error('paint read the DOM height'); },
+        },
+        _renderStageSize: [600, 400],
+        _viewOr: () => ({ w: 1000, h: 800 }),
+        _baseVb: () => [0, 0, 1000, 800],
+        _wallUnionGeometry: () => ({}),
+        _renderWallBodies: () => null,
+        _openingsR: [opening],
+        _renderPixelsPerUnit: () => .6,
+    });
+    runtime._opPointerDown(event(400, 100, 'pointerdown'), opening);
+    assert.equal(measurements, 1);
+    const frames = [];
+    runtime._openingDragWalls = { render: (_opening, _settled, _display, scale, _owner, viewport) => {
+        frames.push({ scale, viewport });
+        return {};
+    } };
+    const paint = () => runtime._renderOpeningDragBodies({ color: '#789', wallFill: { c: '#abc', a: .5 } });
+    paint();
+    paint();
+    assert.equal(measurements, 1);
+    assert.equal(runtime._cssPxToRender(24), 48, 'the smaller viewport axis controls a CSS-pixel size');
+    host._modeTransitionBusy = true;
+    assert.equal(runtime._cssPxToRender(24), 40, 'transition keeps the camera-owned scale');
+    host._modeTransitionBusy = false;
+    assert.equal(runtime._refreshOpeningDragViewport(), false, 'unchanged camera commit is measurement-free');
+    assert.equal(measurements, 1);
+    offset = 18;
+    host._renderStageSize = [640, 400];
+    assert.equal(runtime._refreshOpeningDragViewport(), true, 'committed resize refreshes the measured clip');
+    paint();
+    assert.deepEqual(frames.map(({ scale, viewport }) => [scale, viewport.e]),
+        [[.6, 12], [.6, 12], [.6, 18]]);
+    assert.equal(measurements, 2);
+    runtime._cancelOpeningDrag();
+    assert.equal(runtime._openingDragScreen, null);
+});
 
 test('#1097 clip ownership follows pan, zoom, quarter turns and physical DPR without changing bounds', () => {
     const bounds = [[11.3, 20.6, 50.9, 80.4]], original = structuredClone(bounds);

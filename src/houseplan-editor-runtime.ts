@@ -394,7 +394,7 @@ import {
   type OpeningDimensionContext,
 } from './opening-dimensions';
 import type { OpeningPlacementCandidate, OpMeasure, RenderOpening, OpeningDragState } from './interaction-types';
-import { OpeningDragWalls, renderOpeningDragGeometry } from './opening-drag-preview';
+import { OpeningDragWalls, renderOpeningDragGeometry, type OpeningDragViewport } from './opening-drag-preview';
 import { safeStoredColor } from './color';
 import { gridVisualUnits, wallNodeRadius } from './grid-scale';
 import { applyOpeningMoves, mergeCollinearPartitions, spaceMergeGeometry } from './wall-merge';
@@ -755,6 +755,7 @@ export interface HouseplanEditorHostPort {
   _kioskScale: { icon: number; font: number; };
   _isoEnabled: boolean;
   _lastValidStageSize: [number, number] | null;
+  readonly _renderStageSize: readonly [number, number] | null;
   _modeSceneFinishPending: boolean;
   _renderPixelsPerUnit: (view: { w: number }) => number;
   _layout: DeviceLayout;
@@ -1339,6 +1340,7 @@ public _beginResizeBaseFrame(): void {
 public _commitLiveEditor(deviceId?: string): void {
   this.decorLine.sync();
   commitHouseplanEditor(this.host, deviceId);
+  if (this._refreshOpeningDragViewport()) this.host.requestUpdate();
   this.properties.syncNative();
   if (this.host.isConnected) this.nodeMove?.paint();
 }
@@ -5820,14 +5822,12 @@ public _renderBackdropDialog(): TemplateResult {
   }
 
 public _cssPxToRender(px: number): number {
-    if (this.host._modeTransitionBusy || this.host._modeSceneFinishPending) {
-      const view = this.host._viewOr(this.host._baseVb());
-      return px / this.host._renderPixelsPerUnit(view);
-    }
-    const stage = this.host._stageEl;
     const view = this.host._viewOr(this.host._baseVb());
-    if (!stage?.clientWidth || !stage.clientHeight) return (this.host._gridPitch / 8) * px;
-    return Math.max(view.w / stage.clientWidth, view.h / stage.clientHeight) * px;
+    if (this.host._modeTransitionBusy || this.host._modeSceneFinishPending)
+      return px / this.host._renderPixelsPerUnit(view);
+    const size = this.host._renderStageSize;
+    if (!size?.[0] || !size[1]) return (this.host._gridPitch / 8) * px;
+    return Math.max(view.w / size[0], view.h / size[1]) * px;
   }
 
 public _deleteRoomClick(raw: number[]): void {
@@ -6480,9 +6480,28 @@ public _editOpening(o: RenderOpening): void {
   }
 
 private _openingDragWalls: OpeningDragWalls | null = null;
+private _openingDragScreen: { basis: readonly unknown[]; viewport: OpeningDragViewport | null } | null = null;
 private _openingDragClickTail: string | null = null;
 /** Diagnostic fallback work, separate from the canonical floor pools. */
 public _openingDragFallbackBuilds = 0;
+
+/** Pointer input or the post-render camera commit owns the snapshot. A
+ * stationary drag on an unchanged viewport needs no new DOM measurement. */
+private _refreshOpeningDragViewport(onPointer = false): boolean {
+    if (!this.host._opDrag?.preview) return false;
+    const frame = this.host._stageEl?.querySelector<SVGGraphicsElement>('svg.plan-svg > g');
+    const dpr = this.host.ownerDocument?.defaultView?.devicePixelRatio || 1;
+    const size = this.host._renderStageSize;
+    const basis = [frame, frame?.ownerSVGElement?.getAttribute('viewBox'), frame?.getAttribute('transform'),
+      size?.[0], size?.[1], dpr];
+    const previous = this._openingDragScreen;
+    if (!onPointer && previous && basis.every((value, index) => value === previous.basis[index])) return false;
+    const matrix = frame?.getScreenCTM();
+    const viewport = matrix ? { a: matrix.a, b: matrix.b, c: matrix.c, d: matrix.d,
+      e: matrix.e, f: matrix.f, dpr } : null;
+    this._openingDragScreen = { basis, viewport };
+    return true;
+}
 
 public _cancelOpeningDrag(pointerId?: number): boolean {
     const drag = this.host._opDrag;
@@ -6491,6 +6510,7 @@ public _cancelOpeningDrag(pointerId?: number): boolean {
     this._openingDragClickTail = drag.id;
     this.host._opDrag = null;
     this._openingDragWalls = null;
+    this._openingDragScreen = null;
     this.host._opMeasure = null;
     this.host.requestUpdate();
     return true;
@@ -6504,7 +6524,7 @@ public _renderOpeningDragBodies(display: SpaceDisplay, settled = false): Templat
     const openings = this.host._openingsR;
     const moving = openings.find(opening => opening.id === drag.id);
     const view = this.host._viewOr(this.host._baseVb());
-    const px = this.host._stageEl?.clientWidth && view.w ? this.host._stageEl.clientWidth / view.w : 1;
+    const px = this.host._renderPixelsPerUnit(view);
     if (base && moving) {
       if (!this._openingDragWalls) {
         const saved = geometryOpenings(this.host._curSpaceCfg, space, this.host._cellCm, this.host._gridPitch, NORM_W);
@@ -6512,10 +6532,8 @@ public _renderOpeningDragBodies(display: SpaceDisplay, settled = false): Templat
           items => this.host._roomWallOpeningInputs(items, space), this.host._physicalBodiesR(space),
           this.host._cellCm, this.host._gridPitch, this.host._physicalBodiesCache);
       }
-      const matrix = this.host._stageEl?.querySelector<SVGGraphicsElement>('svg.plan-svg > g')?.getScreenCTM();
-      const viewport = matrix ? { a: matrix.a, b: matrix.b, c: matrix.c, d: matrix.d,
-        e: matrix.e, f: matrix.f, dpr: window.devicePixelRatio || 1 } : null;
-      const local = this._openingDragWalls.render(moving, this.host._renderWallBodies(display, true), display, px, settled ? 'settled' : 'live', viewport);
+      const local = this._openingDragWalls.render(moving, this.host._renderWallBodies(display, true), display,
+        px, settled ? 'settled' : 'live', this._openingDragScreen?.viewport);
       if (local) return local;
     }
     // Required correctness fallback: one uncached canonical pass, no preview
@@ -6557,6 +6575,7 @@ public _opPointerDown(ev: PointerEvent, o: OpeningCfg): void {
       epoch: this.host._cfgEpoch, source, preview: structuredClone(source),
       dimensionReference: this.properties.openingReference(source),
     };
+    this._refreshOpeningDragViewport(true);
   }
 
 public _opPointerMove(ev: PointerEvent, o: OpeningCfg): void {
@@ -6581,6 +6600,7 @@ private _opPointerMoveNow(ev: PointerEvent, o: OpeningCfg): void {
     }
     const cfg = drag.preview;
     if (!cfg) return;
+    this._refreshOpeningDragViewport(true);
     if (space.plan_graph && cfg.host) {
       const carriers = cfg.host.kind === 'partition' ? space.partitions : space.wall_segments;
       const anchor = carriers.find(item => item.id === cfg.host!.id);
@@ -6755,6 +6775,7 @@ public _opPointerUp(ev: PointerEvent, o: OpeningCfg): void {
     drag.preview = null;
     if (moved) this._openingDragClickTail = drag.id;
     this._openingDragWalls = null;
+    this._openingDragScreen = null;
     // keep the flag until the click event that follows pointerup, then let it go
     const finish = () => { if (this.host._opDrag !== drag) return; this.host._opDrag = null; this.host.requestUpdate(); };
     if (moved) window.setTimeout(finish, 0); else finish();

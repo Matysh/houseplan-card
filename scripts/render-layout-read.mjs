@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { isMainModule } from './spawn-portable.mjs';
 
-const forbiddenCallNames = new Set(['getComputedStyle', 'getBoundingClientRect']);
+const forbiddenCallNames = new Set(['getComputedStyle', 'getBoundingClientRect', 'getScreenCTM']);
 const forbiddenReads = new Set([
   'clientWidth', 'clientHeight', 'offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft',
   'scrollWidth', 'scrollHeight',
@@ -41,7 +41,7 @@ const source = (path, text) => ts.createSourceFile(
 );
 const callName = (node) => !ts.isCallExpression(node) ? null
   : ts.isIdentifier(node.expression) ? node.expression.text
-    : ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : null;
+    : readName(node.expression);
 const readName = (node) => ts.isPropertyAccessExpression(node) ? node.name.text
   : ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)
     ? node.argumentExpression.text
@@ -169,7 +169,7 @@ function inspectRenderPaths(methods, entries, { checkBody, permitCall }) {
   }
 }
 
-export function inspectLayoutReads({ cardText, summaryText, isoTexts = [] }) {
+export function inspectLayoutReads({ cardText, summaryText, editorText, propertiesText, isoTexts = [] }) {
   const problems = [];
   const card = collectMethods(source('src/houseplan-card.ts', cardText), 'HouseplanCard');
   for (const name of CARD_ENTRIES)
@@ -189,6 +189,26 @@ export function inspectLayoutReads({ cardText, summaryText, isoTexts = [] }) {
       return false;
     },
   });
+
+  // The card and live editor both dispatch these paths through lazy runtime
+  // objects. Check their concrete entry points without treating pointer
+  // handlers or post-render measurement as paint.
+  for (const [file, className, text, entries] of [
+    ['src/houseplan-editor-runtime.ts', 'HouseplanEditorRuntime', editorText, ['_renderOpeningDragBodies', '_cssPxToRender']],
+    ['src/editors/properties/editor.ts', 'PropertiesEditor', propertiesText, ['selection']],
+  ]) {
+    if (text === undefined) continue;
+    const methods = collectMethods(source(file, text), className);
+    for (const name of entries)
+      if (!methods.has(name)) problems.push(`guarded method is missing: ${file} ${name}`);
+    inspectRenderPaths(methods, entries, {
+      checkBody(body, path) {
+        const reads = layoutReads(body, deferredCallback);
+        if (reads.length) problems.push(`${file} ${path.join(' -> ')} forces layout: ${reads.join(', ')}`);
+      },
+      permitCall: () => true,
+    });
+  }
 
   const summaryFile = 'src/summary-panel-runtime-loaded.ts';
   const summary = source(summaryFile, summaryText), measures = new Map();
@@ -230,6 +250,7 @@ if (isMainModule(import.meta.url)) {
   const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
   const problems = inspectLayoutReads({
     cardText: read('src/houseplan-card.ts'), summaryText: read('src/summary-panel-runtime-loaded.ts'),
+    editorText: read('src/houseplan-editor-runtime.ts'), propertiesText: read('src/editors/properties/editor.ts'),
     isoTexts: readdirSync(new URL('../src', import.meta.url)).filter(name => /^iso-.*\.ts$/.test(name))
       .map(name => [name, read(`src/${name}`)]),
   });
