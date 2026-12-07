@@ -102,6 +102,7 @@ const ADDRESS = [
     [/^src\/editors\/space-form(?:-state)?\.ts$/, ['demo/smoke_scene_heights.mjs']],
     [/^custom_components\/houseplan\/core\/scene_heights\.py$/, ['tests_backend/test_scene_heights.py']],
     [/^src\/i18n\/(?:settings\/)?[a-z]{2}(?:-[A-Z]{2})?\.json$/, ['test/i18n.test.mjs']],
+    [/^src\/i18n\/tools\/[a-z]{2}\.json$/, ['test/i18n-lazy-namespaces.test.mjs']],
     [/^src\/card-runtime\.ts$/, ['demo/smoke_roof_windows.mjs']],
     [/^src\/plan-3d-runtime\.ts$/, ['demo/smoke_plan_3d_gpu.mjs']],
     [/^src\/plan-3d-(?:dom-changes|captions|contact-shadow)\.ts$/,

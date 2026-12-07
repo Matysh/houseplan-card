@@ -93,6 +93,14 @@ try {
     const stairs = page.locator('[data-furniture-preview="catalog"][data-id="gallery_stairs"]');
     const before = await stairs.getAttribute('href');
     await select('decor', 'furniture', stairId);
+    await page.evaluate(() => window.__card._editorRuntime._activateDecorTool('furniture'));
+    const holiday = page.locator('[data-hp="furniture-category"][data-id="holiday"]');
+    assert.equal(await holiday.getAttribute('title'), 'Holiday decor');
+    await holiday.click();
+    assert.equal(await page.locator('[data-hp="furniture-item"]').count(),
+      Object.values(manifest.items).filter(item => item.category === 'holiday' && !item.hidden).length);
+    await page.locator('[data-action="furniture-palette-close"]').click();
+    await select('decor', 'furniture', stairId);
     await properties.locator('[data-property="stair_railing"] select').selectOption('right');
     await page.waitForFunction(() => window.__showroomConfig.config.spaces[0].decor
       .some(shape => shape.id === 'gallery_stairs' && shape.railing === 'right'));
