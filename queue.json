@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36087,
+  "revision": 36088,
   "nextTicket": 903,
   "nextFence": 903,
   "tasks": {
@@ -6969,7 +6969,7 @@
       "ownerDecision": null,
       "ticket": 902,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796606849548,
       "reviewEntry": 1,
       "patchId": "644a97eba6f419526d0ee063d10da2e895c768a3",
@@ -6986,7 +6986,16 @@
         "package.json",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261207T012752160-b12947eb",
+        "name": "Тесты для задачи #1706 (перед ревью)",
+        "reportPath": "/home/matysh/hp-210-stable-20261207/.git/process-next/runs/20261207T012752160-b12947eb/report.json",
+        "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
+        "status": "passed",
+        "finishedAt": "2026-12-07T01:37:48.810Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7858,9 +7867,9 @@
     "fence": 902,
     "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
     "expectedBase": "ff3d1bd89cbe7690550ed08c7defdfa3348a0045",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796606855197,
-    "expiresAt": 1796607754952,
+    "expiresAt": 1796611071371,
     "patchId": "644a97eba6f419526d0ee063d10da2e895c768a3"
   },
   "events": {
@@ -7962,6 +7971,34 @@
         "layer": "product",
         "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
         "phase": "sync"
+      }
+    },
+    "release-return-finish:847f6113-09c7-4605-a2b8-91a5605fcac0:finish:3:s6-complete": {
+      "digest": "b20bcfa94ddb7cd5f215220e11b7588cde5d753e9a457e4af5a3aa5fe97df439",
+      "issue": 1706,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1706,
+        "at": 1796607471371,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
+        "phase": "review",
+        "evidence": {
+          "id": "20261207T012752160-b12947eb",
+          "name": "Тесты для задачи #1706 (перед ревью)",
+          "reportPath": "/home/matysh/hp-210-stable-20261207/.git/process-next/runs/20261207T012752160-b12947eb/report.json",
+          "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
+          "status": "passed",
+          "finishedAt": "2026-12-07T01:37:48.810Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
