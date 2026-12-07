@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36188,
+  "revision": 36189,
   "nextTicket": 904,
   "nextFence": 904,
   "tasks": {
@@ -7809,18 +7809,12 @@
       }
     },
     "1708": {
-      "requestId": "spec:1708:668678f72c642f910130c8077beb7d37fe8921a306cd77cc4c18bc16bd743dce",
-      "contextDigest": "668678f72c642f910130c8077beb7d37fe8921a306cd77cc4c18bc16bd743dce",
+      "requestId": "spec:1708:71eef8ff980048c18c48b8ccb09bfb87beff1926225be733fd20a07e34467b13",
+      "contextDigest": "71eef8ff980048c18c48b8ccb09bfb87beff1926225be733fd20a07e34467b13",
       "base": "c37200d0d69be9d779789b094f2c1dbb2f819018",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1796638387049,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47796751037",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1796638451982
     }
   },
   "reviewPublications": {
@@ -7848,6 +7842,19 @@
       "presentation": {
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
+      }
+    },
+    "spec:1708:spec:1708:71eef8ff980048c18c48b8ccb09bfb87beff1926225be733fd20a07e34467b13": {
+      "issue": 1708,
+      "kind": "spec",
+      "requestId": "spec:1708:71eef8ff980048c18c48b8ccb09bfb87beff1926225be733fd20a07e34467b13",
+      "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
+      "expectedBase": "c37200d0d69be9d779789b094f2c1dbb2f819018",
+      "patchId": "71eef8ff980048c18c48b8ccb09bfb87beff1926225be733fd20a07e34467b13",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-07T10:14:11.982Z"
       }
     }
   },
@@ -7903,6 +7910,10 @@
     },
     "github:47797721002:1:completions:report:568ec0227df8b93b8f7e19176de2d4ff6c8db733f17637c7db78bacba5cea26a": {
       "digest": "f4696d8e00b9aafd8fb19f98d4e394a1b04322505e9361e6cbc001363b2d2c2d",
+      "issue": 1708
+    },
+    "github:47797981791:1:label:spec-request": {
+      "digest": "5a5440b5a7969caea71398f5707430f273ccd273ebeb00cb4d917149925ca3e0",
       "issue": 1708
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7961,6 +7972,22 @@
         "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:47797981791:1:label:spec-request:spec-resubmitted:1708": {
+      "digest": "5a5440b5a7969caea71398f5707430f273ccd273ebeb00cb4d917149925ca3e0",
+      "issue": 1708,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1708,
+        "at": 1796638451982,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1708:71eef8ff980048c18c48b8ccb09bfb87beff1926225be733fd20a07e34467b13",
+        "reviewChanges": "- `core/portable_commands.py` уже связывает предпросмотр импорта с владельцем и парой ревизий. Выносим между агентом и браузером короткоживущий документ одного этажа, чтобы не передавать браузеру внутренний токен импорта другого пользователя.\n- По замечанию первого ревью добавлены явные проверки наложений, Т-стыков, взаимного расположения комнат и идентификаторы для исправления черновика. Уточнены пределы временного хранения и совместимость с выключенной опцией.\n- `core/plan_graph.py` проектирует проверенный граф в штатные стены, комнаты и проёмы. Предлагаем явные ссылки и точные стыки, чтобы избежать эвристического исправления рисунка.\n- Штатный MCP получает набор через LLM API HA. Для `ha-mcp` остаётся обычное действие с ответом. Успешный сквозной вызов обоих путей входит в приёмку.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
