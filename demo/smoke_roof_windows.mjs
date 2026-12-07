@@ -68,6 +68,22 @@ try {
   assert.equal(Math.round(created.height * 1200), 118);
   assert.equal(await card.locator('[data-hp="roof-resize"]').count(), 4);
 
+  const viewport = page.viewportSize();
+  const stage = card.locator('.stage');
+  const rotationHandle = card.locator('[data-hp="roof-rotate"]');
+  const stageBefore = await stage.boundingBox();
+  const handleBefore = await rotationHandle.boundingBox();
+  assert.ok(stageBefore && handleBefore && handleBefore.width > 0);
+  await page.setViewportSize({ width: viewport.width - 360, height: viewport.height });
+  await settled();
+  const stageAfter = await stage.boundingBox();
+  const handleAfter = await rotationHandle.boundingBox();
+  assert.ok(stageAfter && stageAfter.width < stageBefore.width - 200, 'the plan narrows with the viewport');
+  assert.ok(handleAfter && Math.abs(handleAfter.width - handleBefore.width) < 0.75,
+    'the skylight rotation handle retains its screen size after resize');
+  await page.setViewportSize(viewport);
+  await settled();
+
   await field('width', 30);
   await field('height', 30);
   await panel.locator('.barclose').click();

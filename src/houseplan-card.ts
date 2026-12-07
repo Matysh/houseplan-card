@@ -15116,6 +15116,8 @@ export class HouseplanCard extends LitElement {
     const splitModeScene = this._canEdit && !this._kiosk;
     const editorInk = this._editorSceneRetained;
     const planInk = this._planSceneRetained;
+    const sceneSize = this._modeSceneSize ?? this._lastValidStageSize;
+    const roofStageWidth = sceneSize?.[0] || 1000;
     const modeLayers: ModeSceneLayer[] = [
       { id: "paper", inputs: [...sceneInputs, ...[]], render: () => svg`${''/* THE PAPER IS THE ROOMS (docs/DECOR-EDITOR.md §3.3, owner
                    2026-08-04). Opaque shapes stop the scene background —
@@ -15202,7 +15204,7 @@ export class HouseplanCard extends LitElement {
       { id: "led", inputs: [...sceneInputs, this._mode], render: () => svg`${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
             ${this._mode === 'devices' && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
               ? this._ledEd(space.id)?.layer(space) : nothing}` },
-      { id: "editor-top", inputs: [this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h]], render: () => svg`${this._roofWindows.render(view, this._stageEl?.clientWidth || 1000, disp.hideOpenings, disp.color)}
+      { id: "editor-top", inputs: [this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h, roofStageWidth]], render: () => svg`${this._roofWindows.render(view, roofStageWidth, disp.hideOpenings, disp.color)}
             ${this._renderWallThickUi()}
             ${this._markup && this._tool === 'resize' ? this._renderResizeLayer(view) : nothing}
             ${''/* editor chrome, not plan content: the backdrop frame sits on
@@ -15219,7 +15221,7 @@ export class HouseplanCard extends LitElement {
       const marker = this._serverCfg?.markers.find((item) => item.id === frame.marker_id);
       return !!marker && radarMarkerLiveInSpace(marker, this._space);
     });
-    const perspectiveSize = this._modeSceneSize ?? this._lastValidStageSize ?? [view.w, view.h] as const;
+    const perspectiveSize = sceneSize ?? [view.w, view.h] as const;
     if (this._plan3dPresentation && floorCamera)
       this._spatial.vacuumFrame = { view, camera: floorCamera, diameter: contactBaseDiameter * .8, cellCm: this._cellCm };
     if (this._plan3dPresentation) {

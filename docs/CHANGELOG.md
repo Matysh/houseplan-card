@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep skylight editing handles at a consistent screen size when resizing the plan, without forcing a layout during rendering (#1707).
+
 ## v2.1.0 — 2026-12-07
 
 - Orbit and zoom freely in 3D. Rotation controls return smoothly to preset views, and repeating Fit all in an editor restores the previous view (#1650, #1687, #1688, #1692).

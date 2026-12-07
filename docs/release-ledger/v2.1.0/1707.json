@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1707,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "The skylight editor in v2.1.0 reads the stage DOM width while rendering, forcing synchronous layout and failing the render layout guard on clean code.",
+  "summary": {
+    "ru": "При изменении ширины плана ручки мансардного окна сохраняют размер без принудительного пересчёта разметки.",
+    "en": "Skylight editing handles keep their screen size during resize without forcing a layout during rendering."
+  }
+}
