@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36756,
+  "revision": 36757,
   "nextTicket": 912,
   "nextFence": 912,
   "tasks": {
@@ -6980,7 +6980,7 @@
       "ownerDecision": null,
       "ticket": 911,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796657270081,
       "reviewEntry": 1,
       "patchId": "fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102",
@@ -7041,7 +7041,16 @@
         "tools/furniture-catalog/README.md",
         "tools/furniture-catalog/build.py",
         "tools/furniture-catalog/detailed-names.json"
-      ]
+      ],
+      "s6": {
+        "id": "20261207T152816064-bd4d89ed",
+        "name": "Тесты для задачи #1714 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1714/.git/process-next/runs/20261207T152816064-bd4d89ed/report.json",
+        "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
+        "status": "passed",
+        "finishedAt": "2026-12-07T15:28:29.428Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7941,9 +7950,9 @@
     "fence": 911,
     "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
     "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796657275702,
-    "expiresAt": 1796657582888,
+    "expiresAt": 1796660910838,
     "patchId": "fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102"
   },
   "events": {
@@ -8005,6 +8014,34 @@
         "layer": "product",
         "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
         "phase": "sync"
+      }
+    },
+    "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631:finish:3:s6-complete": {
+      "digest": "d16047e3621f1428d6c237e9751852e874a092fe741a6e1c7cdeb0fa2a7d58d1",
+      "issue": 1714,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1714,
+        "at": 1796657310838,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
+        "phase": "review",
+        "evidence": {
+          "id": "20261207T152816064-bd4d89ed",
+          "name": "Тесты для задачи #1714 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1714/.git/process-next/runs/20261207T152816064-bd4d89ed/report.json",
+          "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
+          "status": "passed",
+          "finishedAt": "2026-12-07T15:28:29.428Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
