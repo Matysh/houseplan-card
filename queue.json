@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36201,
+  "revision": 36202,
   "nextTicket": 904,
   "nextFence": 904,
   "tasks": {
@@ -6955,158 +6955,25 @@
     },
     "1707": {
       "issue": 1707,
+      "branch": "codex/1707-layout-read",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1707-layout-read",
-      "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 903,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796638296845,
-      "reviewEntry": 1,
-      "patchId": "5286f7ee39be154c24d75790329154e2ba99e5d3",
-      "changedFiles": [
-        "demo/smoke_roof_windows.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.0/1707.json",
-        "src/houseplan-card.ts"
-      ],
-      "s6": {
-        "id": "20261207T101154819-05d33779",
-        "name": "Тесты для задачи #1707 (перед ревью)",
-        "reportPath": "/home/matysh/hp-1707/.git/process-next/runs/20261207T101154819-05d33779/report.json",
-        "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-        "status": "passed",
-        "finishedAt": "2026-12-07T10:14:34.064Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "c37200d0d69be9d779789b094f2c1dbb2f819018",
+      "mergedSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
+      "mergedAt": 1796638744824,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1707:1:5286f7ee39be154c24d75790329154e2ba99e5d3:c37200d0d69be9d779789b094f2c1dbb2f819018",
-      "reviewMaterial": {
-        "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-        "expectedBase": "c37200d0d69be9d779789b094f2c1dbb2f819018",
-        "patchId": "5286f7ee39be154c24d75790329154e2ba99e5d3"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1707:1:5286f7ee39be154c24d75790329154e2ba99e5d3:c37200d0d69be9d779789b094f2c1dbb2f819018",
-        "eventId": "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:4:review-retry",
-        "at": 1796638514020,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1707,
-        "requestId": "review:1707:1:5286f7ee39be154c24d75790329154e2ba99e5d3:c37200d0d69be9d779789b094f2c1dbb2f819018",
-        "kind": "code",
-        "base": "c37200d0d69be9d779789b094f2c1dbb2f819018",
-        "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-        "patchId": "5286f7ee39be154c24d75790329154e2ba99e5d3",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1707,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1707",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- На точном материале ночного прогона `c37200d0d69b` чистая команда `node scripts/render-layout-read.mjs` печатает `_renderBody forces layout: clientWidth`. Тот же вызов есть в теге `v2.1.0`.\n- Слой мансардных окон в редакторе получает ширину из уже измеренного снимка полотна: во время перехода берёт размер сцены, иначе — последний валидный размер полотна. Резервное значение 1000 сохранено. Ширина входит в ключ обновления слоя, чтобы пересчитывать размеры ручек при изменении полотна.\n- Гард и 21 его тест прошли. Каждая из трёх зарегистрированных мутаций с этим гардом отклоняется отдельно. `demo/smoke_roof_windows.mjs` проверяет сужение полотна и размер ручки в Chromium; существующие сценарии размещения, истории, сохранения и 2D/3D проходят. Сборка с типами прошла."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Правку можно принимать. Ночной гард `node scripts/render-layout-read.mjs` падал на исправном коде: `_renderBody` напрямую читал `this._stageEl?.clientWidth` для слоя мансардных окон. Теперь ширина берётся из уже измеренного снимка: `_modeSceneSize ?? _lastValidStageSize` с прежним резервным значением 1000. Ширина добавлена во входы слоя `editor-top`, поэтому кэш слоя не устаревает при изменении полотна. Тот же источник размера уже используют `_projectionViewFrame`, `_adoptViewPlane` и `perspectiveSize`. Для пользователя поведение сохраняется: ручки остаются того же экранного размера, что подтверждает новый браузерный сценарий в smoke-тесте. Блокеров нет. Одна оговорка: запись в CHANGELOG «without forcing a layout during rendering» обещает больше, чем сделано. Во время отрисовки `clientWidth` по-прежнему читается косвенно через `_renderPixelsPerUnit`, а гард этот путь не отслеживает. Это вынесено отдельной находкой.",
-          "understanding": "Проблема. Гард #654/#725 разбирает AST и запрещает чтение layout-свойств прямо в телах `render`, `_renderBody`, `willUpdate` и `_isoScene` карточки. В `_renderBody` слой `editor-top` передавал в `RoofWindowRuntime.render` значение `this._stageEl?.clientWidth || 1000`. Это прямое чтение `clientWidth`, поэтому гард падал на чистом коде. Мутационный шард 5/7 этот гард использует и из-за этого целиком краснел.\n\nДо правки. При каждой отрисовке слоя читалась текущая ширина сцены; если чтение происходило при «грязной» разметке, браузер синхронно её пересчитывал. Ширины не было среди `inputs` слоя, и слой пересчитывался только потому, что одновременно менялся `view.w`.\n\nПосле правки. В `_renderBody` один раз вычисляется `sceneSize = this._modeSceneSize ?? this._lastValidStageSize`, из него берётся `roofStageWidth = sceneSize?.[0] || 1000`. Это значение передаётся в `_roofWindows.render` и добавлено во `inputs` слоя. `perspectiveSize` переписан через тот же `sceneSize` с прежним поведением.\n\nРазобранные пути:\n- `RoofWindowRuntime.render` (`src/roof-windows.ts:361-372`): ширина нужна только для `scale = max(.15, stageWidth / view.w)`, то есть размера ручек и обводок в экранных пикселях.\n- Обновление `_lastValidStageSize` в `_refitView` (`9633-9700`). При настоящем изменении размера значение обновляется в rAF до `_applyView` или `_fitRoom`. Эти вызовы меняют `_view`, и отрисовка получает уже новую ширину вместе с новым `view.w`.\n- `_releaseWarmRefit` (`1062`) и `_bootSoftCancel` (`9613`) после записи размера вызывают `requestUpdate` или `_applyView`. Ветка экранной камеры (`3919`) тоже записывает размер.\n- Использование `_modeSceneSize ?? _lastValidStageSize` в `_projectionViewFrame` (`4274`) и `_adoptViewPlane` (`4289`).\n- Сам гард (`scripts/render-layout-read.mjs`): он проверяет только прямые чтения в теле метода карточки и не идёт по вызовам вспомогательных методов карточки.",
-          "analysis": [
-            {
-              "topic": "Правильность источника ширины",
-              "assessment": "Подход верный и согласован с кодом. `_lastValidStageSize` — принятый в карточке снимок размера сцены, которым уже пользуются камера и проекция. Во время перехода режима `_modeSceneSize` описывает реальный растр сцены, поэтому порядок `_modeSceneSize ?? _lastValidStageSize` совпадает с `_projectionViewFrame`. Возможно даже улучшение: раньше между доставкой ResizeObserver и rAF-рефитом отрисовка могла сочетать новую живую ширину со старым `view.w`. Теперь ширина и `view` меняются вместе в одном рефите, поэтому масштаб ручек согласован.",
-              "evidence": "`src/houseplan-card.ts:15119-15120` (новый `sceneSize`/`roofStageWidth`); `9684-9700` (`_lastValidStageSize = target` перед `_applyView`/`_fitRoom`); `4274-4275` (тот же порядок источников в `_projectionViewFrame`); `src/roof-windows.ts:364`."
-            },
-            {
-              "topic": "Ключ кэша слоя `editor-top`",
-              "assessment": "Добавить `roofStageWidth` в `inputs` правильно: результат `render` зависит от ширины, и без неё в ключе кэш слоя мог бы устареть, если бы ширина изменилась без изменения `view`. Цена — одно число в массиве входов.",
-              "evidence": "`src/houseplan-card.ts:15207`: `inputs: [..., view.x, view.y, view.w, view.h, roofStageWidth]`."
-            },
-            {
-              "topic": "Холодный старт и резервное значение",
-              "assessment": "Пока `_lastValidStageSize === null` (до первой доставки ResizeObserver), используется 1000, как и раньше при отсутствии `_stageEl`. Разница с прежним кодом только в одном случае: `_stageEl` уже есть, а снимка ещё нет. Тогда раньше бралась живая ширина, теперь берётся 1000. Окно короткое: первая доставка `_refitView` записывает размер и при отсутствии `_view` вызывает `_applyView`. Слой при этом перерисуется, потому что `roofStageWidth` входит в ключ, но только при следующей отрисовке карточки. Если `_view` уже существовал и первая доставка не вызвала отрисовку, ручки до ближайшего обновления останутся в масштабе 1000. Это гипотетический и косметический случай: на создаваемые данные он не влияет. Подтвердить или опровергнуть его можно сценарием тёплого восстановления в режиме редактора с выбранным мансардным окном.",
-              "evidence": "`src/houseplan-card.ts:9664-9669` (ветка `!previous`); `1062-1072` (`_releaseWarmRefit` сам вызывает `requestUpdate`)."
-            },
-            {
-              "topic": "Новый smoke-сценарий",
-              "assessment": "Сценарий содержателен. Он сужает viewport на 360px, проверяет, что сцена реально сузилась более чем на 200px, а экранная ширина ручки поворота осталась прежней (допуск 0.75px), и затем возвращает исходный размер. Сценарий ловит регресс, при котором ширина застревает на старом значении или на 1000: при изменении `view.w` и фиксированной ширине ручка изменила бы размер. Сам сценарий я не запускал, опираюсь на заявление S6 и квитанцию `20261207T101154819-05d33779` (passed).",
-              "evidence": "`demo/smoke_roof_windows.mjs:71-85`."
-            },
-            {
-              "topic": "Точность формулировки в CHANGELOG и реестре",
-              "assessment": "Фраза «without forcing a layout during rendering» / «отрисовка не запрашивает принудительный пересчёт разметки» верна только для мансардного слоя. В том же `_renderBody` слои `decor` и `walls` вызывают `_renderPixelsPerUnit(view)`, а он вне переходов читает `this._stageEl.clientWidth`. Гард этого не видит, потому что не идёт по вызовам методов карточки. Задачу это не ломает (её цель — зелёный гард и сохранённое поведение), но пользовательский текст немного преувеличивает. Запись реестра с категорией `stable-fix` и `baseStable: v2.1.0` по формату совпадает с существующими записями. Её обоснование подкреплено тем, что исполнитель воспроизвёл падение на материале `c37200d0d69b` и в теге `v2.1.0`; сам тег я не проверял.",
-              "evidence": "`src/houseplan-card.ts:2000-2008` (`_renderPixelsPerUnit` читает `clientWidth`), вызовы в `15154` и `15180`; `scripts/render-layout-read.mjs:85-93` (только `layoutReads(node.body)` без перехода по вызовам); `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md`, `docs/release-ledger/v2.1.0/1707.json`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Уточнить запись в CHANGELOG (en/ru) и `summary` в `docs/release-ledger/v2.1.0/1707.json`: например, «Skylight editing handles keep their screen size when the plan is resized; the skylight layer reuses the measured stage size instead of reading layout while rendering». Сейчас текст обещает, что при отрисовке вообще нет принудительного пересчёта разметки, хотя `_renderPixelsPerUnit` в том же `_renderBody` продолжает читать `clientWidth`. Цена — правка двух строк, выгода — честное описание выпуска."
-          ],
-          "boundaries": "Сборку, тесты, гард и smoke-сценарии я не запускал: это S7. Опираюсь на квитанцию S6 `20261207T101154819-05d33779` (статус passed на `0f7d8379e78f`) и на заявления исполнителя: гард и 21 его тест зелёные, три мутации отклоняются по отдельности, `demo/smoke_roof_windows.mjs` и связанные сценарии проходят, сборка с типами прошла. Утверждение о том же вызове в теге `v2.1.0` я не перепроверял. Код изучен по исходникам `src/houseplan-card.ts` (слои `_renderBody`, `_refitView`, `_releaseWarmRefit`, `_bootSoftCancel`, `_projectionViewFrame`, `_renderPixelsPerUnit`), `src/roof-windows.ts` (`render`) и `scripts/render-layout-read.mjs`. Поведение в реальном Home Assistant и редкий сценарий тёплого восстановления с ручками при `_lastValidStageSize === null` не проверены.",
-          "outsideFindings": [
-            {
-              "title": "Отрисовка карточки читает `clientWidth` через `_renderPixelsPerUnit`, и гард этого не видит",
-              "kind": "tech-debt",
-              "problem": "В `_renderBody` при каждой сборке слоёв `decor` и `walls` вызывается `_renderPixelsPerUnit(view)`. Вне перехода режима этот метод читает `this._stageEl.clientWidth`. Если разметка «грязная», это синхронный принудительный пересчёт во время отрисовки — тот самый класс проблем, который запрещает контракт #654/#725. Гард `render-layout-read.mjs` проверяет только прямые чтения в телах `render`, `_renderBody`, `willUpdate` и `_isoScene` и не идёт по вызовам методов карточки (в отличие от проверки summary-runtime), поэтому нарушение скрыто. Вдобавок слои `walls`/`decor` и мансардный слой теперь берут масштаб из разных источников: живого `clientWidth` и снимка `_lastValidStageSize`.",
-              "evidence": "`src/houseplan-card.ts:2000-2008` (`: this._stageEl && view.w ? this._stageEl.clientWidth / view.w : 1`); вызовы из `_renderBody` в строках `15154` и `15180`; `scripts/render-layout-read.mjs:83-93` (проверка только `layoutReads(node.body)` без перехода по `this.*()`), для сравнения `113-146` — переход по вызовам есть только для summary-runtime.",
-              "suggestedFix": "В `_renderPixelsPerUnit` заменить живое чтение на тот же снимок `(this._modeSceneSize ?? this._lastValidStageSize)?.[0] / view.w`, оставив прежний резерв. В гарде для методов карточки включить переход по вызовам `this.method()`/геттерам из защищённых точек входа, как это уже сделано для summary-runtime, с явным списком методов-владельцев измерения, которым чтение разрешено."
-            }
-          ]
-        },
-        "usage": {
-          "input_tokens": 30,
-          "cache_creation_input_tokens": 54629,
-          "cache_read_input_tokens": 400739,
-          "output_tokens": 9782,
-          "output_tokens_details": {
-            "thinking_tokens": 2551
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 54629,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 969,
-              "cache_read_input_tokens": 43396,
-              "cache_creation_input_tokens": 15738,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 15738
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПравку можно принимать. Ночной гард `node scripts/render-layout-read.mjs` падал на исправном коде: `_renderBody` напрямую читал `this._stageEl?.clientWidth` для слоя мансардных окон. Теперь ширина берётся из уже измеренного снимка: `_modeSceneSize ?? _lastValidStageSize` с прежним резервным значением 1000. Ширина добавлена во входы слоя `editor-top`, поэтому кэш слоя не устаревает при изменении полотна. Тот же источник размера уже используют `_projectionViewFrame`, `_adoptViewPlane` и `perspectiveSize`. Для пользователя поведение сохраняется: ручки остаются того же экранного размера, что подтверждает новый браузерный сценарий в smoke-тесте. Блокеров нет. Одна оговорка: запись в CHANGELOG «without forcing a layout during rendering» обещает больше, чем сделано. Во время отрисовки `clientWidth` по-прежнему читается косвенно через `_renderPixelsPerUnit`, а гард этот путь не отслеживает. Это вынесено отдельной находкой.\n\n## Понимание решения\n\nПроблема. Гард #654/#725 разбирает AST и запрещает чтение layout-свойств прямо в телах `render`, `_renderBody`, `willUpdate` и `_isoScene` карточки. В `_renderBody` слой `editor-top` передавал в `RoofWindowRuntime.render` значение `this._stageEl?.clientWidth || 1000`. Это прямое чтение `clientWidth`, поэтому гард падал на чистом коде. Мутационный шард 5/7 этот гард использует и из-за этого целиком краснел.\n\nДо правки. При каждой отрисовке слоя читалась текущая ширина сцены; если чтение происходило при «грязной» разметке, браузер синхронно её пересчитывал. Ширины не было среди `inputs` слоя, и слой пересчитывался только потому, что одновременно менялся `view.w`.\n\nПосле правки. В `_renderBody` один раз вычисляется `sceneSize = this._modeSceneSize ?? this._lastValidStageSize`, из него берётся `roofStageWidth = sceneSize?.[0] || 1000`. Это значение передаётся в `_roofWindows.render` и добавлено во `inputs` слоя. `perspectiveSize` переписан через тот же `sceneSize` с прежним поведением.\n\nРазобранные пути:\n- `RoofWindowRuntime.render` (`src/roof-windows.ts:361-372`): ширина нужна только для `scale = max(.15, stageWidth / view.w)`, то есть размера ручек и обводок в экранных пикселях.\n- Обновление `_lastValidStageSize` в `_refitView` (`9633-9700`). При настоящем изменении размера значение обновляется в rAF до `_applyView` или `_fitRoom`. Эти вызовы меняют `_view`, и отрисовка получает уже новую ширину вместе с новым `view.w`.\n- `_releaseWarmRefit` (`1062`) и `_bootSoftCancel` (`9613`) после записи размера вызывают `requestUpdate` или `_applyView`. Ветка экранной камеры (`3919`) тоже записывает размер.\n- Использование `_modeSceneSize ?? _lastValidStageSize` в `_projectionViewFrame` (`4274`) и `_adoptViewPlane` (`4289`).\n- Сам гард (`scripts/render-layout-read.mjs`): он проверяет только прямые чтения в теле метода карточки и не идёт по вызовам вспомогательных методов карточки.\n\n## Разбор решения\n\n### Правильность источника ширины\n\nПодход верный и согласован с кодом. `_lastValidStageSize` — принятый в карточке снимок размера сцены, которым уже пользуются камера и проекция. Во время перехода режима `_modeSceneSize` описывает реальный растр сцены, поэтому порядок `_modeSceneSize ?? _lastValidStageSize` совпадает с `_projectionViewFrame`. Возможно даже улучшение: раньше между доставкой ResizeObserver и rAF-рефитом отрисовка могла сочетать новую живую ширину со старым `view.w`. Теперь ширина и `view` меняются вместе в одном рефите, поэтому масштаб ручек согласован.\n\nОснование: `src/houseplan-card.ts:15119-15120` (новый `sceneSize`/`roofStageWidth`); `9684-9700` (`_lastValidStageSize = target` перед `_applyView`/`_fitRoom`); `4274-4275` (тот же порядок источников в `_projectionViewFrame`); `src/roof-windows.ts:364`.\n\n### Ключ кэша слоя `editor-top`\n\nДобавить `roofStageWidth` в `inputs` правильно: результат `render` зависит от ширины, и без неё в ключе кэш слоя мог бы устареть, если бы ширина изменилась без изменения `view`. Цена — одно число в массиве входов.\n\nОснование: `src/houseplan-card.ts:15207`: `inputs: [..., view.x, view.y, view.w, view.h, roofStageWidth]`.\n\n### Холодный старт и резервное значение\n\nПока `_lastValidStageSize === null` (до первой доставки ResizeObserver), используется 1000, как и раньше при отсутствии `_stageEl`. Разница с прежним кодом только в одном случае: `_stageEl` уже есть, а снимка ещё нет. Тогда раньше бралась живая ширина, теперь берётся 1000. Окно короткое: первая доставка `_refitView` записывает размер и при отсутствии `_view` вызывает `_applyView`. Слой при этом перерисуется, потому что `roofStageWidth` входит в ключ, но только при следующей отрисовке карточки. Если `_view` уже существовал и первая доставка не вызвала отрисовку, ручки до ближайшего обновления останутся в масштабе 1000. Это гипотетический и косметический случай: на создаваемые данные он не влияет. Подтвердить или опровергнуть его можно сценарием тёплого восстановления в режиме редактора с выбранным мансардным окном.\n\nОснование: `src/houseplan-card.ts:9664-9669` (ветка `!previous`); `1062-1072` (`_releaseWarmRefit` сам вызывает `requestUpdate`).\n\n### Новый smoke-сценарий\n\nСценарий содержателен. Он сужает viewport на 360px, проверяет, что сцена реально сузилась более чем на 200px, а экранная ширина ручки поворота осталась прежней (допуск 0.75px), и затем возвращает исходный размер. Сценарий ловит регресс, при котором ширина застревает на старом значении или на 1000: при изменении `view.w` и фиксированной ширине ручка изменила бы размер. Сам сценарий я не запускал, опираюсь на заявление S6 и квитанцию `20261207T101154819-05d33779` (passed).\n\nОснование: `demo/smoke_roof_windows.mjs:71-85`.\n\n### Точность формулировки в CHANGELOG и реестре\n\nФраза «without forcing a layout during rendering» / «отрисовка не запрашивает принудительный пересчёт разметки» верна только для мансардного слоя. В том же `_renderBody` слои `decor` и `walls` вызывают `_renderPixelsPerUnit(view)`, а он вне переходов читает `this._stageEl.clientWidth`. Гард этого не видит, потому что не идёт по вызовам методов карточки. Задачу это не ломает (её цель — зелёный гард и сохранённое поведение), но пользовательский текст немного преувеличивает. Запись реестра с категорией `stable-fix` и `baseStable: v2.1.0` по формату совпадает с существующими записями. Её обоснование подкреплено тем, что исполнитель воспроизвёл падение на материале `c37200d0d69b` и в теге `v2.1.0`; сам тег я не проверял.\n\nОснование: `src/houseplan-card.ts:2000-2008` (`_renderPixelsPerUnit` читает `clientWidth`), вызовы в `15154` и `15180`; `scripts/render-layout-read.mjs:85-93` (только `layoutReads(node.body)` без перехода по вызовам); `docs/CHANGELOG.md`, `docs/CHANGELOG.ru.md`, `docs/release-ledger/v2.1.0/1707.json`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Уточнить запись в CHANGELOG (en/ru) и `summary` в `docs/release-ledger/v2.1.0/1707.json`: например, «Skylight editing handles keep their screen size when the plan is resized; the skylight layer reuses the measured stage size instead of reading layout while rendering». Сейчас текст обещает, что при отрисовке вообще нет принудительного пересчёта разметки, хотя `_renderPixelsPerUnit` в том же `_renderBody` продолжает читать `clientWidth`. Цена — правка двух строк, выгода — честное описание выпуска.\n\n## Отдельные дефекты вне задачи\n\n### Отрисовка карточки читает `clientWidth` через `_renderPixelsPerUnit`, и гард этого не видит\n\nВ `_renderBody` при каждой сборке слоёв `decor` и `walls` вызывается `_renderPixelsPerUnit(view)`. Вне перехода режима этот метод читает `this._stageEl.clientWidth`. Если разметка «грязная», это синхронный принудительный пересчёт во время отрисовки — тот самый класс проблем, который запрещает контракт #654/#725. Гард `render-layout-read.mjs` проверяет только прямые чтения в телах `render`, `_renderBody`, `willUpdate` и `_isoScene` и не идёт по вызовам методов карточки (в отличие от проверки summary-runtime), поэтому нарушение скрыто. Вдобавок слои `walls`/`decor` и мансардный слой теперь берут масштаб из разных источников: живого `clientWidth` и снимка `_lastValidStageSize`.\n\nОснование: `src/houseplan-card.ts:2000-2008` (`: this._stageEl && view.w ? this._stageEl.clientWidth / view.w : 1`); вызовы из `_renderBody` в строках `15154` и `15180`; `scripts/render-layout-read.mjs:83-93` (проверка только `layoutReads(node.body)` без перехода по `this.*()`), для сравнения `113-146` — переход по вызовам есть только для summary-runtime.\n\nНаправление исправления: В `_renderPixelsPerUnit` заменить живое чтение на тот же снимок `(this._modeSceneSize ?? this._lastValidStageSize)?.[0] / view.w`, оставив прежний резерв. В гарде для методов карточки включить переход по вызовам `this.method()`/геттерам из защищённых точек входа, как это уже сделано для summary-runtime, с явным списком методов-владельцев измерения, которым чтение разрешено.\n\n## Границы анализа\n\nСборку, тесты, гард и smoke-сценарии я не запускал: это S7. Опираюсь на квитанцию S6 `20261207T101154819-05d33779` (статус passed на `0f7d8379e78f`) и на заявления исполнителя: гард и 21 его тест зелёные, три мутации отклоняются по отдельности, `demo/smoke_roof_windows.mjs` и связанные сценарии проходят, сборка с типами прошла. Утверждение о том же вызове в теге `v2.1.0` я не перепроверял. Код изучен по исходникам `src/houseplan-card.ts` (слои `_renderBody`, `_refitView`, `_releaseWarmRefit`, `_bootSoftCancel`, `_projectionViewFrame`, `_renderPixelsPerUnit`), `src/roof-windows.ts` (`render`) и `scripts/render-layout-read.mjs`. Поведение в реальном Home Assistant и редкий сценарий тёплого восстановления с ручками при `_lastValidStageSize === null` не проверены.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: c37200d0d69be9d779789b094f2c1dbb2f819018 → 0f7d8379e78f41a8cecda7300f91939f39f4bf01\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1707, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- На точном материале ночного прогона `c37200d0d69b` чистая команда `node scripts/render-layout-read.mjs` печатает `_renderBody forces layout: clientWidth`. Тот же вызов есть в теге `v2.1.0`.\n- Слой мансардных окон в редакторе получает ширину из уже измеренного снимка полотна: во время перехода берёт размер сцены, иначе — последний валидный размер полотна. Резервное значение 1000 сохранено. Ширина входит в ключ обновления слоя, чтобы пересчитывать размеры ручек при изменении полотна.\n- Гард и 21 его тест прошли. Каждая из трёх зарегистрированных мутаций с этим гардом отклоняется отдельно. `demo/smoke_roof_windows.mjs` проверяет сужение полотна и размер ручки в Chromium; существующие сценарии размещения, истории, сохранения и 2D/3D проходят. Сборка с типами прошла.\n```\n\n</details>\n",
-        "createdAt": "2026-12-07T10:18:10.960Z",
-        "artifactId": 16049109269,
-        "runId": 47798221267,
-        "runAttempt": 1,
-        "completedAt": "2026-12-07T10:18:14Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47798221267",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "c37200d0d69be9d779789b094f2c1dbb2f819018"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8019,39 +7886,11 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1707,
-    "worker": "finish",
-    "token": "903:finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:1:admit",
-    "fence": 903,
-    "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-    "expectedBase": "c37200d0d69be9d779789b094f2c1dbb2f819018",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796638301108,
-    "expiresAt": 1796642341267,
-    "patchId": "5286f7ee39be154c24d75790329154e2ba99e5d3",
-    "reviewRequest": "review:1707:1:5286f7ee39be154c24d75790329154e2ba99e5d3:c37200d0d69be9d779789b094f2c1dbb2f819018"
-  },
+  "active": null,
   "events": {
     "github:47796617044:1:label:spec-request": {
       "digest": "0088d4d10c7b1ba2102aa5d0135a21fe2ce124e32e4823817453d53a5b0e8bee",
       "issue": 1708
-    },
-    "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:2:synchronized": {
-      "digest": "d8b73d7e18d133cda310d9a6e7714296531f17d97bd4c47b7aafb4278116ffcc",
-      "issue": 1707
-    },
-    "github:47797626197:1:completions:message:1cf5823e8d74c8fcb807a03c1ba736beffbb3d84f2417a6d51c85b6d6170abb5": {
-      "digest": "ba65447c34e38ed9258d80f2aa06c4c4c8b8ac94c045188b79a1dd2b31d22b81",
-      "issue": 1707
-    },
-    "github:47797626197:1:completions:message:479241bcde195a364d7d79e3b6d3819a920df120a6519a90748123dc08b76052": {
-      "digest": "f42cf022b8186c555b8084eeb6b78ac6f24bdcbd32e229b2601c56bd501c9a7e",
-      "issue": 1707
-    },
-    "finish:76350fd8-0be6-43c0-9ea6-79ca5474e504": {
-      "digest": "9c6b4cb5e832cc15cf0088298202476dc9a421233298dcc2c09c6bcfe8f95fe7",
-      "issue": 1707
     },
     "github:47797721002:1:spec:1708:spec-presentation": {
       "digest": "5c4fd1aeee7a9526af12d9db8c32013e9004b27d0e153f297caff6015b65419f",
@@ -8065,10 +7904,6 @@
       "digest": "b79e8461dae6764a77d6868f943abcdb5fc27e7927370f6c4a9dd82b1616a05b",
       "issue": 1708
     },
-    "finish:2f8315ad-9038-4f32-a0b9-d71126eb4159": {
-      "digest": "e130db04945a47cc2e0963c83c3d0d4036c782857cf4858a8e67be4c1e170e81",
-      "issue": 1707
-    },
     "github:47797721002:1:completions:report:568ec0227df8b93b8f7e19176de2d4ff6c8db733f17637c7db78bacba5cea26a": {
       "digest": "f4696d8e00b9aafd8fb19f98d4e394a1b04322505e9361e6cbc001363b2d2c2d",
       "issue": 1708
@@ -8076,30 +7911,6 @@
     "github:47797981791:1:label:spec-request": {
       "digest": "5a5440b5a7969caea71398f5707430f273ccd273ebeb00cb4d917149925ca3e0",
       "issue": 1708
-    },
-    "finish:c5534d0f-b9fb-492a-8899-0f0b365c4e27": {
-      "digest": "06551fa505f575e1e49d91b2f9be648a15fa0442d46b52924318b593f9b55211",
-      "issue": 1707
-    },
-    "github:47797981791:1:tick:0:review-requested": {
-      "digest": "8475ed2df308da5c3ec168340f1affea24e5fc804a84204eb382c8f076dc834a",
-      "issue": 1707
-    },
-    "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:3:s6-label": {
-      "digest": "73ac8d0ce1fd580942b6af7ecf155d41e1125f8bc75d12e7a625f0984758cfcb",
-      "issue": 1707
-    },
-    "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:4:review-retry": {
-      "digest": "20359537df9993021af51dcbaf715ac2d94ba7128c3f63dc1ca6ca82e5149717",
-      "issue": 1707
-    },
-    "github:47797981791:1:completions:message:d9d804a719998fdb76878c7bb02e0b733d39540d29c27bdf85df124420612972": {
-      "digest": "151a54a0832fc4ddefa7e4c7fa9743d669ba9f1c7f386412421410ff21b1f916",
-      "issue": 1707
-    },
-    "github:47797981791:1:completions:message:f6a088206f1c87242f835e4aa4e2df65d69403e366a37cc6e5b0fe3d09bc61a0": {
-      "digest": "0ebd7d817ac7bfa89ea113b66003e9f014e4ee9b0c1da383fff5b5d825ad8c28",
-      "issue": 1707
     },
     "github:47798760652:1:spec:1708:spec-presentation": {
       "digest": "143ad755c05d52f1ee15fac7dc8276156485e90a8f637f9db9fa8e5cbe7cec9d",
@@ -8112,14 +7923,6 @@
     "github:47798760652:1:spec:1708:spec-label": {
       "digest": "2827f9fe0ee3347a78c1a96d80bf25fd6f5f561e3e30f3eca84f80fc4ec7949f",
       "issue": 1708
-    },
-    "github:47798760652:1:tick:0:review-presentation": {
-      "digest": "e3edfe597d1231de5e38c5b53bd3607ba104059902da0db56066ac64317661e5",
-      "issue": 1707
-    },
-    "github:47798760652:1:tick:0:review-complete": {
-      "digest": "5bc50c1f917b35f3e18968b0886c4667915d95e4e17624e2547c28d0a58a9146",
-      "issue": 1707
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8150,35 +7953,6 @@
         "delivered": true
       }
     },
-    "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a": {
-      "digest": "628402b481b45d4132668fd9b57bfc1e5c67d7e0a1992a36bb0b0135bc72a9dd",
-      "issue": 1707,
-      "message": {
-        "kind": "queued",
-        "issue": 1707,
-        "at": 1796638296845,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-        "delivered": true
-      }
-    },
-    "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:1:admit": {
-      "digest": "efa49b6bf97a41a59ff9024ad27f08dd421da2c167810b7822fa8aa1abd34962",
-      "issue": 1707,
-      "message": {
-        "kind": "admitted",
-        "issue": 1707,
-        "at": 1796638301108,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
     "github:47797981791:1:label:spec-request:spec-resubmitted:1708": {
       "digest": "5a5440b5a7969caea71398f5707430f273ccd273ebeb00cb4d917149925ca3e0",
       "issue": 1708,
@@ -8192,36 +7966,6 @@
         "reviewChanges": "- `core/portable_commands.py` уже связывает предпросмотр импорта с владельцем и парой ревизий. Выносим между агентом и браузером короткоживущий документ одного этажа, чтобы не передавать браузеру внутренний токен импорта другого пользователя.\n- По замечанию первого ревью добавлены явные проверки наложений, Т-стыков, взаимного расположения комнат и идентификаторы для исправления черновика. Уточнены пределы временного хранения и совместимость с выключенной опцией.\n- `core/plan_graph.py` проектирует проверенный граф в штатные стены, комнаты и проёмы. Предлагаем явные ссылки и точные стыки, чтобы избежать эвристического исправления рисунка.\n- Штатный MCP получает набор через LLM API HA. Для `ha-mcp` остаётся обычное действие с ответом. Успешный сквозной вызов обоих путей входит в приёмку.",
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:0176b367-b2e2-40ba-ae39-2b23ba34208a:finish:3:s6-complete": {
-      "digest": "9f9669bc66ce4735cd99bba4868ab86f780e02e8e24e3ea6fe1d83c489fe4ec3",
-      "issue": 1707,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1707,
-        "at": 1796638476071,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-        "phase": "review",
-        "evidence": {
-          "id": "20261207T101154819-05d33779",
-          "name": "Тесты для задачи #1707 (перед ревью)",
-          "reportPath": "/home/matysh/hp-1707/.git/process-next/runs/20261207T101154819-05d33779/report.json",
-          "materialSha": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
-          "status": "passed",
-          "finishedAt": "2026-12-07T10:14:34.064Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- На точном материале ночного прогона `c37200d0d69b` чистая команда `node scripts/render-layout-read.mjs` печатает `_renderBody forces layout: clientWidth`. Тот же вызов есть в теге `v2.1.0`.\n- Слой мансардных окон в редакторе получает ширину из уже измеренного снимка полотна: во время перехода берёт размер сцены, иначе — последний валидный размер полотна. Резервное значение 1000 сохранено. Ширина входит в ключ обновления слоя, чтобы пересчитывать размеры ручек при изменении полотна.\n- Гард и 21 его тест прошли. Каждая из трёх зарегистрированных мутаций с этим гардом отклоняется отдельно. `demo/smoke_roof_windows.mjs` проверяет сужение полотна и размер ручки в Chromium; существующие сценарии размещения, истории, сохранения и 2D/3D проходят. Сборка с типами прошла.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
       }
