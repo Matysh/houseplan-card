@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36255,
+  "revision": 36256,
   "nextTicket": 906,
   "nextFence": 906,
   "tasks": {
@@ -6967,7 +6967,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796639806974,
       "reviewEntry": 2,
-      "patchId": "2feed1f7b4c63f27e8ede2b351eb3bd315f6412d",
+      "patchId": "c8e0edd449b054b6bc67bbb9ecd5f1348b31f3aa",
       "changedFiles": [
         "custom_components/houseplan/agent_floor.py",
         "custom_components/houseplan/command_adapter.py",
@@ -6989,15 +6989,20 @@
         "docs/USER-GUIDE.md",
         "docs/USER-GUIDE.ru.md",
         "docs/release-ledger/v2.1.0/1708.json",
+        "docs/security/1605-backend-core-audit.md",
         "process-next/lib/task-selection.mjs",
         "src/agent-floor-preview.ts",
         "src/editors/space-form.ts",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts",
+        "src/i18n/de.json",
         "src/i18n/en.json",
+        "src/i18n/fr.json",
         "src/i18n/ru.json",
         "src/version-recovery-card.ts",
-        "tests_backend/test_agent_floor.py"
+        "tests_backend/test_agent_floor.py",
+        "tests_backend/test_ha_config_flow.py",
+        "tests_backend/test_ha_input_security_authority.py"
       ],
       "notice": {
         "key": "1:checks-failed",
@@ -7893,10 +7898,11 @@
     "token": "905:finish:43734e3e-8f02-4c9f-8cd3-85bb6c45b311:finish:1:admit",
     "fence": 905,
     "materialSha": "6ca9ca35ea701fc8bdd41b0638b17df7556b086a",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
+    "phase": "testing",
     "admittedAt": 1796639811977,
-    "expiresAt": 1796640111977
+    "expiresAt": 1796640119593,
+    "patchId": "c8e0edd449b054b6bc67bbb9ecd5f1348b31f3aa"
   },
   "events": {
     "github:47796617044:1:label:spec-request": {
@@ -7973,6 +7979,10 @@
     },
     "finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:3:return": {
       "digest": "1a64e848564c3ca769aaceafa6a31450e143767d15d713d77397f18eee09ceb6",
+      "issue": 1708
+    },
+    "finish:43734e3e-8f02-4c9f-8cd3-85bb6c45b311:finish:2:synchronized": {
+      "digest": "4f9aa8d9d6872521b113cf1007247af83d60d796c632c598601934bd5dee67d7",
       "issue": 1708
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
