@@ -42,3 +42,20 @@ preview_floor:
       selector:
         text:
           multiline: true
+get_floor_edit_source:
+  name: Read House Plan geometry for editing
+  description: Return the geometry and revisions of the existing House Plan space named by space_id.
+  fields:
+    space_id:
+      required: true
+      selector:
+        text:
+preview_floor_edit:
+  name: Prepare edits to an existing House Plan space
+  description: Read houseplan.get_floor_skill and houseplan.get_floor_edit_source, then validate the edit and return a review link.
+  fields:
+    edit_json:
+      required: true
+      selector:
+        text:
+          multiline: true

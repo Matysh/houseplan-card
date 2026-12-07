@@ -44,6 +44,26 @@
         }
       }
     },
+    "get_floor_edit_source": {
+      "name": "Read House Plan geometry for editing",
+      "description": "Read the geometry and revisions of the House Plan space named by space ID.",
+      "fields": {
+        "space_id": {
+          "name": "Space ID",
+          "description": "The space ID from the House Plan editing prompt."
+        }
+      }
+    },
+    "preview_floor_edit": {
+      "name": "Prepare edits to an existing House Plan space",
+      "description": "Read houseplan.get_floor_skill and houseplan.get_floor_edit_source, then validate the edit and return a review link.",
+      "fields": {
+        "edit_json": {
+          "name": "Floor edit JSON",
+          "description": "A version 1 houseplan-floor-edit document."
+        }
+      }
+    },
     "get_floor_skill": {
       "name": "Read the House Plan floor-drawing skill",
       "description": "Return the House Plan floor-drawing instructions and a draft example. Read this before calling houseplan.preview_floor."

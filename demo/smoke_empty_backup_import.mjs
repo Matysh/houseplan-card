@@ -39,6 +39,12 @@ async function start(options = {}) {
     const hass = window.__mkHass();
     if (options.populated) state.config.spaces = [{ id: 'existing', title: 'Existing floor', rooms: [],
       wall_segments: [], partitions: [], wall_columns: [], openings: [], decor: [] }];
+    if (options.edit) {
+      history.replaceState(null, '', '/houseplan');
+      state.config.model_version = 11;
+      state.config.spaces[0].plan_graph = {version: 1, nodes: [], edges: [], rooms: [], dependencies: []};
+      state.config.spaces[0].view_box = [0, 0, 1, 1];
+    }
     const original = hass.callWS;
     hass.floors = {}; hass.areas = {};
     hass.user = { id: 'empty-writer', is_admin: options.admin !== false,
@@ -51,7 +57,8 @@ async function start(options = {}) {
         if (options.loading) await new Promise(resolve => { state.releaseConfig = resolve; });
         if (options.unavailable) throw new Error('Integration unavailable');
         return { config: structuredClone(state.config), rev: state.cfgRev, can_write: state.writer,
-          agent_floor_api: options.agent ? 1 : undefined, agent_floor_enabled: false };
+          agent_floor_api: options.agent ? 1 : undefined, agent_floor_edit_api: options.edit ? 1 : undefined,
+          agent_floor_enabled: !!options.edit };
       }
       if (message.type === 'houseplan/layout/get') return { layout: state.layout, rev: state.layRev };
       if (options.populated && message.type === 'houseplan/config/set') {
@@ -80,6 +87,23 @@ async function start(options = {}) {
       return original(message);
     };
     hass.fetchWithAuth = async (path, init) => {
+      if (path === '/api/houseplan/agent-floor/edit-preview') {
+        state.log.push({ type: 'edit-preview', code: init.body });
+        const before = { title: 'Existing floor', cell_cm: 5, view_box: [0, 0, 1, 1],
+          rooms: [{name:'Old room', poly:[[.2,.2],[.8,.2],[.8,.8],[.2,.8]]}],
+        };
+        return Response.json({ space_id: 'existing', apply_code: 'B'.repeat(32), before,
+          after: { ...before, rooms: [{ ...before.rooms[0], name: 'New room' }] },
+          changes: { rooms: {added: [], changed: ['New room'], removed: []},
+            walls: {added: [], changed: [], removed: []}, openings: {added: [], changed: [], removed: []} },
+        });
+      }
+      if (path === '/api/houseplan/agent-floor/edit-apply') {
+        state.log.push({ type: 'edit-apply', code: init.body });
+        if (state.editConflict) return Response.json({error: 'conflict'}, {status: 409});
+        if (state.applyWait) await new Promise(resolve => { state.releaseApply = resolve; });
+        return Response.json({ok: true, rev: ++state.cfgRev});
+      }
       if (path === '/api/houseplan/agent-floor/resolve') {
         state.log.push({ type: 'resolve-draft', code: init.body });
         return new Response(JSON.stringify(options.draft), { headers: { 'Content-Type': 'application/json' } });
@@ -441,6 +465,52 @@ try {
   assert.equal(await link.page.evaluate(() => window.emptyImportFixture.config.spaces.length), 0);
   await cancel(link.page);
   out.agentFloorPreviewAndHelp = true;
+
+  const editing = await start({ panel: true, populated: true, agent: true, edit: true });
+  const editDialog = editing.page.locator('hp-dialog[data-kind="agent-edit"]');
+  await clickHeaderAction(editing.page.locator('houseplan-card'), 'space-settings');
+  await editing.page.locator('[data-hp="agent-edit-open"]').click();
+  const editPrompt = await editing.page.locator('[data-hp="agent-floor-prompt"]').textContent();
+  assert.match(editPrompt, /existing/);
+  assert.match(editPrompt, /ha_list_services/);
+  await editing.page.locator('hp-dialog[data-kind="agent-floor"] [data-hp="dialog-cancel"]').click();
+  await editing.page.locator('hp-dialog[data-kind="space"] [data-hp="dialog-cancel"]').first().click();
+  await editing.page.waitForFunction(() => !window.__card._spaceDialog && !window.__card._agentFloorDialog);
+
+  const setEditHash = character => editing.page.evaluate(value => {
+    location.hash = 'hp-edit=' + value.repeat(32);
+  }, character);
+  await setEditHash('C');
+  await editDialog.locator('[data-hp="agent-edit-apply"]').waitFor();
+  assert.equal(await editDialog.locator('svg[data-hp="agent-floor-preview"]').count(), 2);
+  assert.match(await editDialog.locator('[data-hp="agent-edit-changed"]').textContent(), /New room/);
+  assert.equal(await editing.page.evaluate(() => location.hash.includes('hp-edit')), false);
+  await setEditHash('D');
+  await editing.page.getByText('Close the current preview before opening another link.').waitFor();
+  await editDialog.locator('[data-hp="agent-edit-cancel"]').click();
+  await editDialog.waitFor({state: 'detached'});
+  assert.deepEqual(await editing.page.evaluate(() => window.emptyImportFixture.log.filter(item => item.type === 'edit-apply')), []);
+
+  await setEditHash('E');
+  await editDialog.locator('[data-hp="agent-edit-apply"]').waitFor();
+  await editing.page.evaluate(() => { window.emptyImportFixture.editConflict = true; });
+  await editDialog.locator('[data-hp="agent-edit-apply"]').click();
+  await editDialog.getByRole('alert').filter({hasText: /The plan changed/}).waitFor();
+  assert.equal(await editDialog.locator('[data-hp="agent-edit-apply"]').isEnabled(), false);
+  await editDialog.locator('[data-hp="agent-edit-cancel"]').click();
+
+  await setEditHash('F');
+  await editDialog.locator('[data-hp="agent-edit-apply"]').waitFor();
+  await editing.page.evaluate(() => {
+    window.emptyImportFixture.editConflict = false;
+    window.emptyImportFixture.applyWait = true;
+  });
+  await editDialog.locator('[data-hp="agent-edit-apply"]').click();
+  await editing.page.waitForFunction(() => !!window.emptyImportFixture.releaseApply);
+  assert.equal(await editDialog.locator('[data-hp="agent-edit-apply"]').isEnabled(), false);
+  await editing.page.evaluate(() => window.emptyImportFixture.releaseApply());
+  await editDialog.waitFor({state: 'detached'});
+  out.agentEditReviewAndAck = true;
 
   const failure = await start();
   await failure.page.route(`**/${runtime.split('/').at(-1)}*`, r => r.abort());

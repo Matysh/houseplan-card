@@ -79,6 +79,10 @@
 | HTTP | `/houseplan_files/houseplan-assets/{filename}` | GET, auth=false; только разрешённые файлы зарегистрированной сборки | Нет записи и нет плана, реестра или config |
 | HA | `houseplan.set_alert` | A или доверенная автоматизация HA; проверяемая цель и размещение | Bounds оперативного store внешних сигналов, не config |
 | HA | `houseplan.clear_alert` | A или доверенная автоматизация HA; тот же контекст цели | Удаляет подходящий сигнал в том же store |
+| HTTP | `/api/houseplan/agent-floor/edit-preview` | POST auth=true, writer, current opt-in | Bounded expiring source code; validates CAS and binds a distinct confirmation token to this user |
+| HTTP | `/api/houseplan/agent-floor/edit-apply` | POST auth=true, writer, current opt-in | Consumes the matching confirmation before ordinary graph validation and CAS under the durable write lock |
+| HA | `houseplan.get_floor_edit_source` | Admin service with response and explicit opt-in | Selected geometry and revisions only |
+| HA | `houseplan.preview_floor_edit` | Admin service with response and explicit opt-in | Validates bounded delta and returns a short-lived review link |
 | HA | `houseplan.get_floor_skill` | Admin service with response and explicit integration opt-in | Reads packaged Markdown only; rechecks authority after asynchronous file read |
 | HA | `houseplan.preview_floor` | Admin service with response and explicit integration opt-in | Bounded draft JSON; rechecks authority after validation, returns a short-lived preview link |
 

@@ -202,6 +202,12 @@ def radar_changed(config: dict, previous: dict | None) -> bool:
     return radar is not missing and radar != old_settings.get("radar", missing)
 
 
+def check_config_write_size(candidate: dict) -> None:
+    size = len(json.dumps(candidate, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    if size > MAX_CONFIG_BYTES:
+        raise CommandError("too_large", f"Configuration is {size // 1024} KB, the limit is {MAX_CONFIG_BYTES // 1024} KB")
+
+
 @dataclass(slots=True)
 class PlanCommands:
     storage: PlanStorage
@@ -494,19 +500,29 @@ class PlanCommands:
         self.effects.emit("houseplan_config_updated", {"rev": new_rev})
         return {"ok": True, "rev": new_rev, "config": candidate}
 
-    async def config_set(self, message: dict) -> dict:
+    async def agent_floor_edit(self, proposal: dict, *, preview: bool) -> dict:
+        # Only the HA edit adapter can select this path. The ordinary config
+        # wire message does not accept a proposal or a dry-run flag.
+        try:
+            with command_preparation(STRICT_INPUT_POLICY):
+                return await self.config_set({"expected_rev": proposal["config_rev"]},
+                                             floor_edit=proposal, preview=preview)
+        except InputLimit as error:
+            raise CommandError(error.code) from error
+
+    async def config_set(self, message: dict, *, floor_edit: dict | None = None, preview: bool = False) -> dict:
         if not self.authority.can_write:
             raise CommandError("unauthorized", "Only administrators may edit the configuration")
         self.authority.ensure()
         environment = self.environment
         if environment is None:
             raise CommandError("not_ready")
-        if not isinstance(message.get("config"), dict):
-            raise CommandError("invalid_format")
-        candidate = copy.deepcopy(message["config"])
-        size = len(json.dumps(candidate, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-        if size > MAX_CONFIG_BYTES:
-            raise CommandError("too_large", f"Configuration is {size // 1024} KB, the limit is {MAX_CONFIG_BYTES // 1024} KB")
+        candidate = None
+        if floor_edit is None:
+            if not isinstance(message.get("config"), dict):
+                raise CommandError("invalid_format")
+            candidate = copy.deepcopy(message["config"])
+            check_config_write_size(candidate)
         async with self.storage.transaction() as transaction:
             pair = await self.load(transaction)
             data, layout_data = pair.config_data, pair.layout_data
@@ -537,6 +553,16 @@ class PlanCommands:
             baseline = transaction.cache.junction_baseline
             baseline_counts = baseline[1] if baseline and baseline[0] == current_rev else None
             previous = data.get("config")
+            if floor_edit is not None:
+                from .agent_floor_edit import build_floor_edit
+
+                if floor_edit["layout_rev"] != layout_rev:
+                    raise CommandError("conflict", "Device layout changed elsewhere")
+                self.authority.ensure()
+                candidate = await self.cpu.run(build_floor_edit, previous or {}, layout_data.get("layout") or {}, floor_edit)
+                assert isinstance(candidate, dict)
+                check_config_write_size(candidate)
+            assert candidate is not None
             try:
                 guard_opening_features_write(candidate, previous, message.get("opening_features_api"))
                 guard_workstation_write(candidate, previous, message.get("furniture_workstation_api"))
@@ -612,6 +638,18 @@ class PlanCommands:
                 if len(owned_layout) > MAX_LAYOUT:
                     raise CommandError("invalid_format", "Too many saved layout positions")
                 contact_layout = owned_layout
+            if floor_edit is not None:
+                from .agent_floor_edit import (
+                    floor_edit_comparison,
+                    verify_floor_edit_scope,
+                )
+
+                identity = floor_edit["space_id"]
+                await self.cpu.run(verify_floor_edit_scope, previous, candidate, identity)
+                if preview:
+                    comparison = await self.cpu.run(floor_edit_comparison, previous, candidate, identity)
+                    self.before_commit()
+                    return comparison
             if candidate == previous and (contact_layout is None or contact_layout == layout_data.get("layout", {})):
                 self.effects.schedule_repairs()
                 unchanged: dict[str, Any] = {"ok": True, "rev": current_rev}

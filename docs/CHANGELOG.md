@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Review and apply AI-proposed edits to a saved floor through MCP (#1713).
 - Reuse measured viewport sizes and the resolved room hover color when drawing the plan (#1712).
 
 - Use the measured plan size to draw walls, decor and edit handles without forcing a layout (#1709).

@@ -36,8 +36,17 @@ _PREVIEW_SCHEMA = vol.Schema({vol.Required("draft_json"): vol.All(str, vol.Lengt
 
 
 @dataclass(slots=True)
+class _EditDraft:
+    expires: float
+    proposal: dict
+    comparison: dict
+    confirmation: tuple[str, str] | None = None
+
+
+@dataclass(slots=True)
 class _Drafts:
     rows: dict[str, tuple[float, bytes]] = field(default_factory=dict)
+    edits: dict[str, _EditDraft] = field(default_factory=dict)
     unregister: Any = None
     generation: int = 0
 
@@ -54,6 +63,29 @@ def _enabled(hass) -> bool:
 async def _may_submit(hass, context: Context | None) -> bool:
     user = await hass.auth.async_get_user(context.user_id) if context and context.user_id else None
     return bool(user and user.is_admin and may_write(hass, user))
+
+
+def _reserve_code(drafts: _Drafts) -> tuple[str, float] | None:
+    now = monotonic()
+    for key, (expires, _) in tuple(drafts.rows.items()):
+        if expires <= now:
+            del drafts.rows[key]
+    for key, edit in tuple(drafts.edits.items()):
+        if edit.expires <= now:
+            del drafts.edits[key]
+    if len(drafts.rows) + len(drafts.edits) >= _MAX_DRAFTS:
+        return None
+    return token_urlsafe(24), now + _TTL
+
+
+def _draft_link(hass, fragment: str, code: str) -> dict:
+    path = f"{PANEL_URL}#{fragment}={code}"
+    result = {"preview_path": path, "expires_in_seconds": _TTL}
+    try:
+        result["preview_url"] = get_url(hass, prefer_external=True) + path
+    except NoURLAvailableError:
+        pass
+    return result
 
 
 async def _preview_floor(hass, context: Context | None, draft_json: str) -> dict:
@@ -83,21 +115,12 @@ async def _preview_floor(hass, context: Context | None, draft_json: str) -> dict
     if drafts is not _drafts(hass) or drafts.generation != generation or not _enabled(hass):
         return {"error": "agent_floor_disabled"}
 
-    now = monotonic()
-    for key, (expires, _) in tuple(drafts.rows.items()):
-        if expires <= now:
-            del drafts.rows[key]
-    if len(drafts.rows) >= _MAX_DRAFTS:
+    reservation = _reserve_code(drafts)
+    if reservation is None:
         return {"error": "agent_floor_draft_limit"}
-    code = token_urlsafe(24)
-    drafts.rows[code] = (now + _TTL, raw)
-    path = f"{PANEL_URL}#hp-draft={code}"
-    result = {"preview_path": path, "expires_in_seconds": _TTL}
-    try:
-        result["preview_url"] = get_url(hass, prefer_external=True) + path
-    except NoURLAvailableError:
-        pass
-    return result
+    code, expires = reservation
+    drafts.rows[code] = (expires, raw)
+    return _draft_link(hass, "hp-draft", code)
 
 
 async def _read_floor_skill(hass, context: Context | None) -> dict:
@@ -135,7 +158,7 @@ class _ReadFloorSkillTool(llm.Tool):
     integration = DOMAIN
     description = (
         "Read the House Plan floor-drawing skill before preparing a draft from a measured sketch or description. "
-        "Returns Markdown with geometry rules, a JSON example, and how to submit it with houseplan_preview_floor."
+        "Returns geometry rules and examples for a new floor or a targeted edit to an existing space."
     )
     parameters = _tool_parameters(_SKILL_SCHEMA, {})
     if hasattr(llm, "ToolAnnotations"):
@@ -167,7 +190,10 @@ class _FloorDraftAPI(llm.API):
     requires_admin = True
 
     async def async_get_api_instance(self, llm_context):
-        tools = [_ReadFloorSkillTool(), _PreviewFloorTool()] if await _may_submit(self.hass, llm_context.context) else []
+        from .agent_floor_edit import ProposeTool, SourceTool
+
+        tools = ([_ReadFloorSkillTool(), _PreviewFloorTool(), SourceTool(), ProposeTool()]
+                 if await _may_submit(self.hass, llm_context.context) else [])
         return llm.APIInstance(
             api=self, llm_context=llm_context, tools=tools,
             api_prompt="Read the House Plan floor-drawing skill, then prepare a preview for the user.",
@@ -199,6 +225,7 @@ def async_setup_floor_drafts(hass, entry):
     def clear():
         drafts.generation += 1
         drafts.rows.clear()
+        drafts.edits.clear()
         if drafts.unregister is not None:
             drafts.unregister()
             drafts.unregister = None
@@ -208,6 +235,7 @@ def async_setup_floor_drafts(hass, entry):
         if entry.options.get(CONF_AGENT_FLOOR) is not True:
             drafts.generation += 1
             drafts.rows.clear()
+            drafts.edits.clear()
 
     async def options_changed(_hass, _entry):
         update()
@@ -225,6 +253,17 @@ def async_setup_floor_drafts(hass, entry):
     drafts.unregister = llm.async_register_api(hass, api)
 
 
+async def _read_code(request: web.Request) -> str | None:
+    if request.content_length is not None and request.content_length != 32:
+        return None
+    raw = bytearray()
+    async for part in request.content.iter_chunked(33):
+        raw.extend(part)
+        if len(raw) > 32:
+            return None
+    return raw.decode("ascii") if _CODE.fullmatch(raw) else None
+
+
 class AgentFloorDraftView(HomeAssistantView):
     url = "/api/houseplan/agent-floor/resolve"
     name = "api:houseplan:agent-floor:resolve"
@@ -234,17 +273,12 @@ class AgentFloorDraftView(HomeAssistantView):
         hass = request.app[KEY_HASS]
         if not may_write(hass, request.get("hass_user")):
             return web.json_response({"error": "unauthorized"}, status=403)
-        if request.content_length is not None and request.content_length != 32:
+        code = await _read_code(request)
+        if code is None:
             return web.json_response({"error": "invalid_floor_draft"}, status=400)
-        raw_code = bytearray()
-        async for part in request.content.iter_chunked(33):
-            raw_code.extend(part)
-            if len(raw_code) > 32:
-                break
-        if not _CODE.fullmatch(raw_code):
-            return web.json_response({"error": "invalid_floor_draft"}, status=400)
+        if not may_write(hass, await hass.auth.async_get_user(request["hass_user"].id)):
+            return web.json_response({"error": "unauthorized"}, status=403)
         drafts = _drafts(hass)
-        code = raw_code.decode("ascii")
         row = drafts.rows.get(code) if drafts is not None and _enabled(hass) else None
         if row is None or row[0] <= monotonic():
             if drafts is not None:

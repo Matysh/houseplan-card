@@ -226,7 +226,7 @@ class HaCommandEvidence:
         return {"virtual_lights": virtual_lights, "support_api": SUPPORT_API_VERSION,
             "support_package_versions": list(PACKAGE_VERSIONS), "vacuum_dock_restart_api": 1,
             "vacuum_history_api": 1, "device_contact_api": 1, "device_history_api": 1,
-            "summary_panel_api": SUMMARY_PANEL_API_VERSION, "external_screens_api": 3, "agent_floor_api": 1,
+            "summary_panel_api": SUMMARY_PANEL_API_VERSION, "external_screens_api": 3, "agent_floor_api": 1, "agent_floor_edit_api": 1,
             "agent_floor_enabled": bool(entry and entry.options.get(CONF_AGENT_FLOOR) is True),
             "external_screens_events_api": 1,
             **({"radar_stage1_api": 1} if runtime.radar_coordinator is not None else {}),

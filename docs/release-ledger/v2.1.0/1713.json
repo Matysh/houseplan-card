@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1713,
+  "baseStable": "v2.1.0",
+  "category": "major",
+  "rationale": "Adds an editable review workflow for saved spaces through MCP.",
+  "summary": {
+    "ru": "ИИ-агент может предложить правку сохранённого плана с предпросмотром и подтверждением в House Plan.",
+    "en": "An AI agent can propose changes to an existing floor for review and confirmation in House Plan."
+  }
+}

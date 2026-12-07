@@ -44,6 +44,26 @@
         }
       }
     },
+    "get_floor_edit_source": {
+      "name": "Lire la géométrie de House Plan à modifier",
+      "description": "Renvoie la géométrie et les révisions pour l’identifiant d’espace indiqué.",
+      "fields": {
+        "space_id": {
+          "name": "Identifiant d’espace",
+          "description": "L’identifiant indiqué dans la demande de modification House Plan."
+        }
+      }
+    },
+    "preview_floor_edit": {
+      "name": "Préparer une modification d’un espace House Plan",
+      "description": "Lire houseplan.get_floor_skill et houseplan.get_floor_edit_source. Renvoie un lien de vérification.",
+      "fields": {
+        "edit_json": {
+          "name": "JSON de modification",
+          "description": "Un document houseplan-floor-edit version 1."
+        }
+      }
+    },
     "get_floor_skill": {
       "name": "Lire le guide de dessin de plan de House Plan",
       "description": "Renvoie le guide House Plan et un exemple de brouillon. À lire avant d’appeler houseplan.preview_floor."

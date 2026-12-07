@@ -221,7 +221,8 @@ function renderBasics(port: SpaceFormPort, d: SpaceDialogState, id: (n: string) 
     id: 'basics',
     title: st('space.section_plan'),
     body: spaceFormSections(port, [
-      d.mode === 'create' ? host._renderAgentFloorEntry?.() ?? nothing : nothing,
+      d.mode === 'create' ? host._renderAgentFloorEntry?.() ?? nothing
+        : d.spaceId && !d.busy ? host._renderAgentEditEntry?.(d.spaceId) ?? nothing : nothing,
           fieldGrid([
         field({
           label: t('space.title_label'), htmlFor: id('title'),

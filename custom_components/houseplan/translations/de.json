@@ -44,6 +44,26 @@
         }
       }
     },
+    "get_floor_edit_source": {
+      "name": "House-Plan-Geometrie zur Bearbeitung lesen",
+      "description": "Gibt die Geometrie und Revisionen des Bereichs mit der angegebenen ID zurück.",
+      "fields": {
+        "space_id": {
+          "name": "Bereichs-ID",
+          "description": "Die Bereichs-ID aus der House-Plan-Anfrage."
+        }
+      }
+    },
+    "preview_floor_edit": {
+      "name": "Änderungen an einem House-Plan-Bereich vorbereiten",
+      "description": "Zuerst houseplan.get_floor_skill und houseplan.get_floor_edit_source lesen. Gibt einen Link zur Prüfung zurück.",
+      "fields": {
+        "edit_json": {
+          "name": "Änderungs-JSON",
+          "description": "Ein houseplan-floor-edit-Dokument der Version 1."
+        }
+      }
+    },
     "get_floor_skill": {
       "name": "House-Plan-Anleitung zum Zeichnen eines Grundrisses lesen",
       "description": "Gibt die House-Plan-Anleitung und einen Beispielentwurf zurück. Vor dem Aufruf von houseplan.preview_floor lesen."

@@ -44,6 +44,26 @@
         }
       }
     },
+    "get_floor_edit_source": {
+      "name": "Прочитать геометрию House Plan для редактирования",
+      "description": "Возвращает геометрию и ревизии пространства по ID.",
+      "fields": {
+        "space_id": {
+          "name": "ID пространства",
+          "description": "ID пространства из запроса на редактирование House Plan."
+        }
+      }
+    },
+    "preview_floor_edit": {
+      "name": "Подготовить правку существующего пространства House Plan",
+      "description": "Сначала прочитайте houseplan.get_floor_skill и houseplan.get_floor_edit_source. Возвращает ссылку для проверки правки.",
+      "fields": {
+        "edit_json": {
+          "name": "JSON правки",
+          "description": "Документ houseplan-floor-edit версии 1."
+        }
+      }
+    },
     "get_floor_skill": {
       "name": "Прочитать скилл рисования плана House Plan",
       "description": "Возвращает инструкцию House Plan и пример черновика этажа. Прочитайте её перед вызовом houseplan.preview_floor."

@@ -546,6 +546,7 @@ interface DeviceInboxDialogState {
 
 export interface HouseplanEditorHostPort {
   _renderAgentFloorEntry?(): TemplateResult | typeof nothing;
+  _renderAgentEditEntry?(spaceId: string): TemplateResult | typeof nothing;
   readonly planHost: PlanHost;
   readonly _furnitureCatalog: import('./furniture-catalog').FurnitureCatalogClient;
   readonly _presentation: HostPresentationContext;
