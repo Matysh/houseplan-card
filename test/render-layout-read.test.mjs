@@ -80,12 +80,28 @@ test('#1709 card does not confuse frame callbacks or Lit event handlers with ren
 
 test('#1709 only the established caller may reach the card measurement owner', () => {
   const source = cardText.replace('willUpdate(){}', [
-    'willUpdate(){ this._visualFrameFingerprint(); }',
-    '_visualFrameFingerprint(){ return this.stage.clientWidth; }',
+    'willUpdate(){ this._cancelPendingWarmMode(); }',
+    '_cancelPendingWarmMode(){ this._releaseWarmRefit(); }',
+    '_releaseWarmRefit(){ return this.stage.clientWidth; }',
   ].join(' '));
   assert.deepEqual(inspect(summaryText, { cardText: source }), []);
-  assert.deepEqual(inspect(summaryText, { cardText: source.replace('render(){}', 'render(){ this._visualFrameFingerprint(); }') }), [
-    'render reaches measurement: _visualFrameFingerprint',
+  assert.deepEqual(inspect(summaryText, { cardText: source.replace('render(){}', 'render(){ this._releaseWarmRefit(); }') }), [
+    'render reaches measurement: _releaseWarmRefit',
+  ]);
+});
+
+test('#1712 frame fingerprint, stage aspect and 3D hover must use snapshots', () => {
+  const source = cardText.replace('willUpdate(){}', [
+    'willUpdate(){ this._visualFrameFingerprint(); }',
+    '_visualFrameFingerprint(){ return this.stage.clientWidth; }',
+    '_stageAspect(){ return this.stage.clientHeight; }',
+    '_spatialRoomHoverPaint(){ return this._cssColor(); }',
+    '_cssColor(){ return getComputedStyle(this.probe).color; }',
+  ].join(' ')).replace('_renderBody(){}', '_renderBody(){ this._stageAspect(); this._spatialRoomHoverPaint(); }');
+  assert.deepEqual(inspect(summaryText, { cardText: source }), [
+    '_renderBody -> _stageAspect forces layout: clientHeight',
+    'willUpdate -> _visualFrameFingerprint forces layout: clientWidth',
+    '_renderBody -> _spatialRoomHoverPaint -> _cssColor forces layout: getComputedStyle',
   ]);
 });
 

@@ -66,9 +66,41 @@ try {
   result.wallFaceDoesNotPickFarFloor = side.room !== p.farRoom;
   const wall = await hover(p.top);
   result.sharedWallCapHasNoRoom = !wall.room && !wall.tipRoom && !wall.outline && !wall.tint;
+  await page.evaluate(() => {
+    const card = window.__card, cssColor = card._cssColor;
+    card.style.setProperty('--hp-accent', '#19b85b');
+    window.__hp1712AccentReads = 0;
+    card._cssColor = function (value, fallback) {
+      if (value.includes('--hp-accent')) window.__hp1712AccentReads++;
+      return cssColor.call(this, value, fallback);
+    };
+  });
   const left = await hover(p.left), right = await hover(p.right);
   result.leftRoom = left.room === 'left' && left.title === 'Source' && left.outline && left.tint;
   result.rightRoom = right.room === 'right' && right.title === 'Receiving room' && right.outline && right.tint;
+  const accent = () => page.evaluate(() => {
+    const host = window.__card._plan3dHost;
+    return { color: host.world.roomHoverKey?.[2], reads: window.__hp1712AccentReads };
+  });
+  const firstAccent = await accent();
+  result.initialHoverUsesThemeAccent = firstAccent.color === 'rgb(25, 184, 91)';
+  await page.evaluate(async () => {
+    const card = window.__card;
+    for (let frame = 0; frame < 2; frame++) {
+      card.requestUpdate();
+      await card.updateComplete;
+    }
+  });
+  const unchangedAccent = await accent();
+  result.roomHoverRepaintReusesAccent = unchangedAccent.color === firstAccent.color
+    && unchangedAccent.reads === firstAccent.reads;
+  await page.evaluate(() => {
+    const card = window.__card;
+    card.style.setProperty('--hp-accent', '#b13b71');
+    card.requestUpdate();
+  });
+  await page.waitForFunction(() => window.__card._plan3dHost.world.roomHoverKey?.[2] === 'rgb(177, 59, 113)');
+  result.themeChangeRefreshesActiveHover = (await accent()).reads === unchangedAccent.reads + 1;
   const deviceTarget = page.locator('[data-hp="device"][data-id="d_light1"][data-hp-3d-native]').first();
   const device = await deviceTarget.boundingBox();
   assert.ok(device, 'the native 3D device hit target is visible');

@@ -5959,11 +5959,9 @@ export class HouseplanCard extends LitElement {
   }
 
   private _visualFrameFingerprint(): string {
-    const stage = this._stageEl;
     const visual = this._modeTransitionVisual;
-    const size = this._modeTransitionBusy || this._modeSceneFinishPending
-      ? visual ? [visual.stageWidth, visual.stageHeight] : this._lastValidStageSize ?? [0, 0]
-      : stage ? [stage.clientWidth, stage.clientHeight] : [0, 0];
+    const size = visual && (this._modeTransitionBusy || this._modeSceneFinishPending)
+      ? [visual.stageWidth, visual.stageHeight] : this._renderStageSize ?? [0, 0];
     return visualFrameFingerprint([
       this._cfgRev,
       this._adoption.currentConfigFingerprint(),
@@ -6239,9 +6237,11 @@ export class HouseplanCard extends LitElement {
     const stage = this._stageEl;
     if (!this._loadOk || !this._floorCacheSelection() || !this._ensureFloorPreparation() || this._floorPassive
       || this._isoFirstFrame.pending(this._desiredProjection, !!this._isoSceneRuntime)
-      || !stage || stage.clientWidth <= 0 || stage.clientHeight <= 0) return true;
+      || !stage) return true;
+    const size = [stage.clientWidth, stage.clientHeight] as const;
+    if (!hasMeasuredViewSize(size)) return true;
     this._recoveryViewport = null;
-    this._applyView(memo.zoom, memo.view.x + memo.view.w / 2, memo.view.y + memo.view.h / 2);
+    this._applyView(memo.zoom, memo.view.x + memo.view.w / 2, memo.view.y + memo.view.h / 2, size);
     return true;
   }
   /** One patchable seam shared by trusted manual and guarded automatic reload. */
@@ -6602,6 +6602,8 @@ export class HouseplanCard extends LitElement {
     this._openPendingAgentFloor();
     if (this._spatial.holding || this._holdingUnchanged3dFrame) return;
     this._cfgPass.run(() => this._updatedModeReadScope(changed));
+    if (this._hoverRoom && this._mode === 'view' && this._plan3dPresentation && this._syncSpatialRoomHoverAccent())
+      this.requestUpdate();
     // A held stage still contains the previous presentation. It cannot
     // certify the new structure while the floor worker is preparing it.
     if (!this._modeProjectionSource && !(this._floorHolding && this._spatial.recovering)) this._spatial.sync();
@@ -9414,11 +9416,10 @@ export class HouseplanCard extends LitElement {
   }
 
   /** Aspect ratio of the scene (width/height, px). */
-  private _stageAspect(vb = this._baseVb()): number {
+  private _stageAspect(vb = this._baseVb(), size: readonly [number, number] | null = this._renderStageSize): number {
     const gesture = this._gestureStage;
     if (gesture) return gesture.width / gesture.height;
-    const s = this._stageEl;
-    return s && s.clientHeight ? s.clientWidth / s.clientHeight : vb[2] / vb[3];
+    return hasMeasuredViewSize(size) ? size[0] / size[1] : vb[2] / vb[3];
   }
 
   /** Saved camera numbers always use the unrotated frame. */
@@ -9650,14 +9651,14 @@ export class HouseplanCard extends LitElement {
   }
 
   /** Set the zoom (centered on vb point cx,cy, or on the center of the current view). */
-  private _applyView(zoom: number, cx?: number, cy?: number): boolean {
+  private _applyView(zoom: number, cx?: number, cy?: number, size?: readonly [number, number]): boolean {
     this._cancelCameraTransition(false);
     const previousZoom = this._zoom;
     const vb = this._baseVb();
-    const fit = fitView(vb, this._stageAspect());
+    const fit = fitView(vb, this._stageAspect(vb, size));
     const z = this._boundedZoom(zoom === previousZoom ? this._zoom : zoom);
     const w = fit.w / z, h = fit.h / z;
-    const cur = this._cameraView(vb);
+    const cur = this._view?.w ? this._view : fit;
     const ccx = cx ?? cur.x + cur.w / 2;
     const ccy = cy ?? cur.y + cur.h / 2;
     const next = this._clampView({ x: ccx - w / 2, y: ccy - h / 2, w, h }, fit);
@@ -10059,14 +10060,15 @@ export class HouseplanCard extends LitElement {
     }
     if (carousel) this._saveZoom();
     const stage = this._stageEl;
-    if (stage && hasMeasuredViewSize([stage.clientWidth, stage.clientHeight])) {
+    const size = stage ? [stage.clientWidth, stage.clientHeight] as const : null;
+    if (hasMeasuredViewSize(size)) {
       // HP-1551: the stage is already measured — apply the view NOW, before
       // the next paint. The unconditional rAF here used to let one frame
       // (or a whole server round-trip worth of frames, via the updated()
       // refit running with the stale zoom before this method was called at
       // all) paint at the default fit — the visible "flash" on opening.
       const vb = this._baseVb();
-      this._applyView(z, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2);
+      this._applyView(z, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2, size);
       this.requestUpdate();
       return;
     }
@@ -10075,9 +10077,10 @@ export class HouseplanCard extends LitElement {
     this._view = null;
     requestAnimationFrame(() => {
       const stage = this._stageEl;
-      if (!stage || !hasMeasuredViewSize([stage.clientWidth, stage.clientHeight])) return;
+      const size = stage ? [stage.clientWidth, stage.clientHeight] as const : null;
+      if (!hasMeasuredViewSize(size)) return;
       const vb = this._baseVb();
-      this._applyView(z, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2);
+      this._applyView(z, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2, size);
       this.requestUpdate();
     });
   }
@@ -10962,15 +10965,32 @@ export class HouseplanCard extends LitElement {
     }, () => !!this._nativeDeviceAt(event.clientX, event.clientY));
   }
 
+  private _spatialRoomHoverAccent = '#039be5';
+  private _spatialRoomHoverAccentInputs: readonly unknown[] | null = null;
+
+  /** Sample computed color during hover input or after the card commits. */
+  private _syncSpatialRoomHoverAccent(): boolean {
+    const inputs = [this.ownerDocument, this._stageEl, this._presentation.themes, this.hass?.selectedTheme,
+      this.getAttribute('style'), this.className];
+    const previous = this._spatialRoomHoverAccentInputs;
+    if (previous && inputs.every((input, index) => input === previous[index])) return false;
+    this._spatialRoomHoverAccentInputs = inputs;
+    const accent = this._cssColor('var(--hp-accent, var(--primary-color, #039be5))', '#039be5');
+    if (this._spatialRoomHoverAccent === accent) return false;
+    this._spatialRoomHoverAccent = accent;
+    return true;
+  }
+
   private _spatialRoomHoverPaint(paths: { fillD: string; outlineD: string } | null, bounds: FrameRect) {
-    return paths ? { ...paths, bounds,
-      accent: this._cssColor('var(--hp-accent, var(--primary-color, #039be5))', '#039be5') } : undefined;
+    return paths ? { ...paths, bounds, accent: this._spatialRoomHoverAccent } : undefined;
   }
 
   private _presentSpatialRoomHover(paths: { fillD: string; outlineD: string } | null): void {
     const scene = this._plan3dPresentation;
-    if (scene && this._mode === 'view')
-      this._plan3dHost?.presentRoomHover(this._spatialRoomHoverPaint(paths, scene.content));
+    if (!paths) this._spatialRoomHoverAccentInputs = null;
+    if (!scene || this._mode !== 'view') return;
+    if (paths) this._syncSpatialRoomHoverAccent();
+    this._plan3dHost?.presentRoomHover(this._spatialRoomHoverPaint(paths, scene.content));
   }
 
   // ================= ROOM MARKUP EDITOR =================

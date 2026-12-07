@@ -52,6 +52,30 @@ const report = await page.evaluate(() => {
     return { value, calls, releaseFirstFrame() { firstFramePending = false; } };
   };
   verify('compiledHostMethodsAvailable', () => expect([settle, paintReady, cachedPanel].every(fn => typeof fn === 'function'), 'missing actual host methods'));
+  verify('frameFingerprintAndFallbackCameraUseTheMeasuredSize', () => {
+    const card = window.__card, fingerprint = card._visualFrameFingerprint, aspect = card._stageAspect;
+    const value = {
+      get _stageEl() { throw Error('read the DOM stage instead of its snapshot'); },
+      _renderStageSize: [1000, 500],
+      _gestureStage: null,
+      _adoption: {
+        currentConfigFingerprint: () => 'config',
+        currentLayoutFingerprint: () => 'layout',
+      },
+      _presentation: {},
+    };
+    const previous = fingerprint.call(value);
+    expect(aspect.call(value, [0, 0, 100, 100]) === 2, 'fallback camera ignored the viewport snapshot');
+    value._renderStageSize = [600, 400];
+    expect(fingerprint.call(value) !== previous, 'new measured size left the frame identity unchanged');
+    expect(aspect.call(value, [0, 0, 100, 100]) === 1.5, 'fallback camera ignored the resized viewport');
+    value._gestureStage = { width: 900, height: 600 };
+    expect(aspect.call(value, [0, 0, 100, 100], [400, 400]) === 1.5, 'gesture lost its measured viewport');
+    value._gestureStage = null;
+    expect(aspect.call(value, [0, 0, 100, 100], [600, 300]) === 2, 'camera restore ignored the fresh measurement');
+    value._renderStageSize = null;
+    expect(aspect.call(value, [0, 0, 100, 50]) === 2, 'first provisional camera has the wrong aspect');
+  });
   verify('completeSteadyDoesNotMeasureOrPaint', () => {
     const { value, calls } = host({ refuseGeometryRead: true });
     settle.call(value, true);

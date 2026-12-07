@@ -18,13 +18,10 @@ const CARD_ENTRIES = ['render', '_renderBody', 'willUpdate', '_isoScene'];
 const CARD_MEASUREMENT_CALLERS = new Map([
   ['_captureStartupSvg', ['_renderBody']], // Detached capture passed to the 3D runtime.
   ['_startupSelection', ['_observeStartupFloor', '_readStartupGeometry', '_primeStartupFloorRead']],
-  ['_visualFrameFingerprint', ['willUpdate']],
-  ['_stageAspect', ['_cameraView', '_setShowHidden', '_applyView']],
   ['_restoreZoom', ['_convertProjectionView', '_loadFromServer']],
   ['_restoreKioskViewport', ['_convertProjectionView', '_loadFromServer']],
   ['_commitViewModeAtomic', ['_cancelModeTransition']],
   ['_releaseWarmRefit', ['_cancelPendingWarmMode', '_requestMode']],
-  ['_cssColor', ['_spatialRoomHoverPaint']],
 ]);
 const DEFERRED_GLOBALS = new Set(['requestAnimationFrame', 'setTimeout', 'setInterval', 'queueMicrotask']);
 const DEFERRED_MEMBERS = new Set(['then', 'catch', 'finally', 'addEventListener']);

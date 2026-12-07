@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1712,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "The v2.1.0 card reads stage size when fingerprinting or fitting a frame and probes the hover color during 3D rendering.",
+  "summary": {
+    "ru": "Размер полотна и цвет подсветки комнаты повторно используются при отрисовке без чтения этих значений из DOM.",
+    "en": "Plan rendering reuses measured viewport sizes and the room hover color without querying the DOM for these values."
+  }
+}
