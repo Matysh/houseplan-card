@@ -35,7 +35,7 @@ _LOGGER = logging.getLogger(__name__)
 _CATALOG = "houseplan_stock_furniture"
 _CHECK_INTERVAL = 24 * 60 * 60
 _LATEST_POINTER = "latest-material-finishes.json"
-_LEGACY_POINTER = "latest.json"
+_FALLBACK_POINTER = "latest.json"
 
 
 async def _bounded_body(message: web.Request | ClientResponse, limit: int) -> bytes:
@@ -86,7 +86,7 @@ class FurnitureCatalog:
                 if options.get("pointer") == _LATEST_POINTER:
                     self.checked_until = float(options.get("next_check", 0))
                     source = options.get("etag_source")
-                    if source in (_LATEST_POINTER, _LEGACY_POINTER) and isinstance(options.get("etag"), str):
+                    if source in (_LATEST_POINTER, _FALLBACK_POINTER) and isinstance(options.get("etag"), str):
                         self.etag = options["etag"]
                         self.etag_source = source
             except (OSError, ValueError, TypeError, KeyError):
@@ -230,7 +230,7 @@ class FurnitureCatalog:
             source = _LATEST_POINTER
             pointer_raw, etag = await self._get(source, MAX_MANIFEST, conditional=bool(self.active), optional=True)
             if pointer_raw is None and etag is None:
-                source = _LEGACY_POINTER
+                source = _FALLBACK_POINTER
                 pointer_raw, etag = await self._get(source, MAX_MANIFEST, conditional=bool(self.active))
             if pointer_raw is not None:
                 pointer = validate_pointer(pointer_raw)
