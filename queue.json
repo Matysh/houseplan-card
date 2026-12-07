@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36800,
+  "revision": 36801,
   "nextTicket": 913,
   "nextFence": 913,
   "tasks": {
@@ -7078,6 +7078,101 @@
         "at": 1796659824316,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1714,
+        "requestId": "review:1714:2:6e86abab77b49bed92d9728e636d3a50030075ef:3c628f1b7b6df34bad890a15201978d0a8e32592",
+        "kind": "code",
+        "base": "3c628f1b7b6df34bad890a15201978d0a8e32592",
+        "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+        "patchId": "6e86abab77b49bed92d9728e636d3a50030075ef",
+        "verdict": "accepted",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1714,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1714",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Повторный раунд. Блокер первого раунда устранён. Экспорт «только план» теперь сохраняет `railing`, `material_colors`, `material_patterns` и `material_modes` у мебели, `material_*` у `model3d`, а также `railing` и `material_colors` у встроенных лестниц. Для этого добавлен сквозной тест экспорт → предпросмотр → применение. Все четыре улучшения из того же отчёта тоже реализованы:\n- тест совпадения пресетов фронтенда и схемы HA;\n- возврат `appearance = []` для `model3d`;\n- сброс `material_*` при смене символа;\n- единый `renderedVerticalSize` для 3D, рамки камеры и опор.\n\nНовых существенных рисков исправления не внесли. Адресный S6 на `3047438` зелёный. Работу можно принимать.",
+          "understanding": "Задача: подключить детальный каталог (92 карточки, 104 GLB, новогодний декор), добавить отделку отдельных деталей и выбор перил по ходу подъёма для встроенных и каталожных лестниц, а также два демонстрационных этажа. Архитектура решения разобрана в первом раунде и не менялась:\n- отдельный указатель `latest-material-finishes.json` с откатом на `latest.json`;\n- строгая проверка `finishes` и `stair_variants`;\n- выбор смоделированного варианта через `railSide(railing, flip_h xor flip_v)`;\n- 2D-перекраска по маске;\n- 3D-материалы по `material.name`;\n- перила встроенных лестниц в `stairRailPlan` и `stairRail`.\n\nКоммит `3047438` («Preserve finishes and railings in plan-only transfers») отвечает на прошлый отчёт. Я сопоставил каждый пункт отчёта с изменениями:\n1) Блокер plan-only. В `core/import_export.py` появился кортеж `_MATERIAL_PLAN_FIELDS`. Он добавлен в `_DECOR_KIND_FIELDS` для `furniture` (вместе с `railing`) и для `model3d`. В проекцию `stairs` добавлены `railing` и `material_colors`.\n2) Тест совпадения пресетов: `test_every_catalog_finish_preset_can_be_saved` читает `src/furniture-palettes.json`.\n3) В `catalog.ts` для `model3d` снова задаётся `appearance = []`.\n4) В `decor-image-editor.ts` при смене символа сбрасываются `railing` и все `material_*`.\n5) Новый `FurnitureCatalogClient.renderedVerticalSize`: высота считается от базового варианта и масштабируется на `item.height / base.height`. Он используется в 3D (`houseplan-card.ts:15059`), в `_decorFitPoints` (`:9245`) и в `decorSupports`/`placeDecorOnSupport` (`houseplan-editor-runtime.ts:5448, 5470`). Контракт колбэка в `furniture-height.ts` изменён соответственно: он возвращает уже готовый отрисованный размер.\n\nРазобранные пути: projection plan-only и её тест, панель свойств для `model3d`, `furniture` и `stair`, диалог мебели при смене символа, вычисление высоты в трёх потребителях и всех вызывающих местах `decorVerticalSize`/`decorSupports`/`placeDecorOnSupport`.",
+          "analysis": [
+            {
+              "topic": "Блокер раунда 1: экспорт «только план»",
+              "assessment": "Устранено. Allow-list дополнен ровно тем набором полей, который предлагал прошлый отчёт. Общий кортеж `_MATERIAL_PLAN_FIELDS` убирает дублирование между `furniture` и `model3d`. Вместо расширения фикстуры в `test_ha_import_export.py` добавлен отдельный сквозной тест. Это не хуже: он проходит полный путь `create_export(plan_only=True)` → `create_preview` → `prepare_apply`. Тест сверяет все поля каталожной лестницы (`railing: right`, `flip_h`, три словаря `material_*`), импортированной модели с `material_*` и встроенной лестницы (`railing: both`, `material_colors`). Значит, проверены и проекция, и последующая валидация при импорте.",
+              "evidence": "`custom_components/houseplan/core/import_export.py:193–205, 428–430`. `tests_backend/test_model_assets.py:149–189` (`test_plan_only_export_and_import_preserve_finishes_and_railings`)."
+            },
+            {
+              "topic": "Единый расчёт отрисованной высоты",
+              "assessment": "Хорошее упрощение, его стоит сохранить. Раньше масштаб по базовому варианту был только в 3D-пути. Теперь логика вынесена в `renderedVerticalSize` с комментарием о причине: габариты включают поручни, а подъём ступени должен остаться прежним. 3D, рамка камеры и опоры «поставить на» получают одинаковую высоту. Контракт колбэка `RenderedFurnitureSize` изменён согласованно. `decorVerticalSize` возвращает результат колбэка без повторного прохода через `furnitureVerticalSize`, поэтому явный `height_cm` не перекрывает масштаб варианта. Других вызывающих мест со старой семантикой нет: поиск находит только `houseplan-editor-runtime.ts`. Тесты `scene-heights.test.mjs` вызывают функции без колбэка, этот путь не изменился. Если элемента нет в каталоге, используется прежний объём библиотеки.",
+              "evidence": "`src/furniture-catalog.ts:232–239`. `src/furniture-height.ts:27–41`. `src/houseplan-card.ts:9245, 15059`. `src/houseplan-editor-runtime.ts:5447–5474`."
+            },
+            {
+              "topic": "Остальные улучшения раунда 1",
+              "assessment": "Все реализованы по существу.\n- Тест совпадения пресетов перебирает каждый ключ `furniture-palettes.json` плюс `original` через настоящую `DECOR_SCHEMA`. Если пресет добавят только во фронтенд, тест упадёт.\n- `appearance = []` для `model3d` перенесён до `reflection(shape)`. `reflection` пишет только в `features`, поэтому порядок безопасен, а группа «Внешний вид» у загруженных GLB снова пустая.\n- При смене символа в диалоге сбрасываются `materialColors`, `materialPatterns` и `materialModes`. Ключи не накапливаются, и сохранение не упирается в лимит 10. Дополнительно теряется отделка совпадающих ключей (например, `furn.seat`), но для смены предмета это ожидаемо.",
+              "evidence": "`tests_backend/test_furniture_finishes.py:10, 18–23`. `src/editors/properties/catalog.ts:138–141, 313–321`. `src/decor-image-editor.ts:574–582`."
+            },
+            {
+              "topic": "Ранее одобренные части решения",
+              "assessment": "Без изменений, оценка первого раунда остаётся в силе. Сохранять стоит:\n- хранение стороны по ходу подъёма с выбором смоделированного варианта через XOR отражений;\n- откат указателя каталога;\n- `features`-гейт для расширенных бюджетов;\n- ключ кэша `LabModelWorld` по полным фигурам.\n\nПо-прежнему стоит держать в поле зрения компромисс с бюджетом stock-пакетов 384: это вдвое больше вызовов отрисовки на слабых GPU.",
+              "evidence": "`src/furniture-catalog.ts:225–230`. `custom_components/houseplan/furniture_catalog.py:215–222`. `core/furniture_catalog.py:123–125`. `src/model-assets.ts` (`STOCK_PACKET_LIMIT`)."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Ревью выполнено по исходникам на `3047438`. Сборку, тесты и браузер я не запускал. Использован зелёный адресный S6 `20261207T155909723-b00cfaba` (GitHub run 47856917458) на этом SHA, его содержимое я не видел. Изменения последнего коммита сверял через `git_show` версии `958a6197` и через поиск вызывающих мест.\n\nВне анализа, как и в первом раунде:\n- опубликованный каталог `2026.12.07.4`: GLB, маски, совпадение имён материалов с ключами `finishes`;\n- визуальное сходство со снимками;\n- лицензионные условия (подтверждение владельца есть в issue);\n- сквозной сценарий HA (houseplan-e2e#183).\n\nAllow-list полей в `support_package.py` я не разбирал."
+        },
+        "usage": {
+          "input_tokens": 28,
+          "cache_creation_input_tokens": 124940,
+          "cache_read_input_tokens": 1323749,
+          "output_tokens": 7584,
+          "output_tokens_details": {
+            "thinking_tokens": 1672
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 124940,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 867,
+              "cache_read_input_tokens": 119789,
+              "cache_creation_input_tokens": 9656,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 9656
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПовторный раунд. Блокер первого раунда устранён. Экспорт «только план» теперь сохраняет `railing`, `material_colors`, `material_patterns` и `material_modes` у мебели, `material_*` у `model3d`, а также `railing` и `material_colors` у встроенных лестниц. Для этого добавлен сквозной тест экспорт → предпросмотр → применение. Все четыре улучшения из того же отчёта тоже реализованы:\n- тест совпадения пресетов фронтенда и схемы HA;\n- возврат `appearance = []` для `model3d`;\n- сброс `material_*` при смене символа;\n- единый `renderedVerticalSize` для 3D, рамки камеры и опор.\n\nНовых существенных рисков исправления не внесли. Адресный S6 на `3047438` зелёный. Работу можно принимать.\n\n## Понимание решения\n\nЗадача: подключить детальный каталог (92 карточки, 104 GLB, новогодний декор), добавить отделку отдельных деталей и выбор перил по ходу подъёма для встроенных и каталожных лестниц, а также два демонстрационных этажа. Архитектура решения разобрана в первом раунде и не менялась:\n- отдельный указатель `latest-material-finishes.json` с откатом на `latest.json`;\n- строгая проверка `finishes` и `stair_variants`;\n- выбор смоделированного варианта через `railSide(railing, flip_h xor flip_v)`;\n- 2D-перекраска по маске;\n- 3D-материалы по `material.name`;\n- перила встроенных лестниц в `stairRailPlan` и `stairRail`.\n\nКоммит `3047438` («Preserve finishes and railings in plan-only transfers») отвечает на прошлый отчёт. Я сопоставил каждый пункт отчёта с изменениями:\n1) Блокер plan-only. В `core/import_export.py` появился кортеж `_MATERIAL_PLAN_FIELDS`. Он добавлен в `_DECOR_KIND_FIELDS` для `furniture` (вместе с `railing`) и для `model3d`. В проекцию `stairs` добавлены `railing` и `material_colors`.\n2) Тест совпадения пресетов: `test_every_catalog_finish_preset_can_be_saved` читает `src/furniture-palettes.json`.\n3) В `catalog.ts` для `model3d` снова задаётся `appearance = []`.\n4) В `decor-image-editor.ts` при смене символа сбрасываются `railing` и все `material_*`.\n5) Новый `FurnitureCatalogClient.renderedVerticalSize`: высота считается от базового варианта и масштабируется на `item.height / base.height`. Он используется в 3D (`houseplan-card.ts:15059`), в `_decorFitPoints` (`:9245`) и в `decorSupports`/`placeDecorOnSupport` (`houseplan-editor-runtime.ts:5448, 5470`). Контракт колбэка в `furniture-height.ts` изменён соответственно: он возвращает уже готовый отрисованный размер.\n\nРазобранные пути: projection plan-only и её тест, панель свойств для `model3d`, `furniture` и `stair`, диалог мебели при смене символа, вычисление высоты в трёх потребителях и всех вызывающих местах `decorVerticalSize`/`decorSupports`/`placeDecorOnSupport`.\n\n## Разбор решения\n\n### Блокер раунда 1: экспорт «только план»\n\nУстранено. Allow-list дополнен ровно тем набором полей, который предлагал прошлый отчёт. Общий кортеж `_MATERIAL_PLAN_FIELDS` убирает дублирование между `furniture` и `model3d`. Вместо расширения фикстуры в `test_ha_import_export.py` добавлен отдельный сквозной тест. Это не хуже: он проходит полный путь `create_export(plan_only=True)` → `create_preview` → `prepare_apply`. Тест сверяет все поля каталожной лестницы (`railing: right`, `flip_h`, три словаря `material_*`), импортированной модели с `material_*` и встроенной лестницы (`railing: both`, `material_colors`). Значит, проверены и проекция, и последующая валидация при импорте.\n\nОснование: `custom_components/houseplan/core/import_export.py:193–205, 428–430`. `tests_backend/test_model_assets.py:149–189` (`test_plan_only_export_and_import_preserve_finishes_and_railings`).\n\n### Единый расчёт отрисованной высоты\n\nХорошее упрощение, его стоит сохранить. Раньше масштаб по базовому варианту был только в 3D-пути. Теперь логика вынесена в `renderedVerticalSize` с комментарием о причине: габариты включают поручни, а подъём ступени должен остаться прежним. 3D, рамка камеры и опоры «поставить на» получают одинаковую высоту. Контракт колбэка `RenderedFurnitureSize` изменён согласованно. `decorVerticalSize` возвращает результат колбэка без повторного прохода через `furnitureVerticalSize`, поэтому явный `height_cm` не перекрывает масштаб варианта. Других вызывающих мест со старой семантикой нет: поиск находит только `houseplan-editor-runtime.ts`. Тесты `scene-heights.test.mjs` вызывают функции без колбэка, этот путь не изменился. Если элемента нет в каталоге, используется прежний объём библиотеки.\n\nОснование: `src/furniture-catalog.ts:232–239`. `src/furniture-height.ts:27–41`. `src/houseplan-card.ts:9245, 15059`. `src/houseplan-editor-runtime.ts:5447–5474`.\n\n### Остальные улучшения раунда 1\n\nВсе реализованы по существу.\n- Тест совпадения пресетов перебирает каждый ключ `furniture-palettes.json` плюс `original` через настоящую `DECOR_SCHEMA`. Если пресет добавят только во фронтенд, тест упадёт.\n- `appearance = []` для `model3d` перенесён до `reflection(shape)`. `reflection` пишет только в `features`, поэтому порядок безопасен, а группа «Внешний вид» у загруженных GLB снова пустая.\n- При смене символа в диалоге сбрасываются `materialColors`, `materialPatterns` и `materialModes`. Ключи не накапливаются, и сохранение не упирается в лимит 10. Дополнительно теряется отделка совпадающих ключей (например, `furn.seat`), но для смены предмета это ожидаемо.\n\nОснование: `tests_backend/test_furniture_finishes.py:10, 18–23`. `src/editors/properties/catalog.ts:138–141, 313–321`. `src/decor-image-editor.ts:574–582`.\n\n### Ранее одобренные части решения\n\nБез изменений, оценка первого раунда остаётся в силе. Сохранять стоит:\n- хранение стороны по ходу подъёма с выбором смоделированного варианта через XOR отражений;\n- откат указателя каталога;\n- `features`-гейт для расширенных бюджетов;\n- ключ кэша `LabModelWorld` по полным фигурам.\n\nПо-прежнему стоит держать в поле зрения компромисс с бюджетом stock-пакетов 384: это вдвое больше вызовов отрисовки на слабых GPU.\n\nОснование: `src/furniture-catalog.ts:225–230`. `custom_components/houseplan/furniture_catalog.py:215–222`. `core/furniture_catalog.py:123–125`. `src/model-assets.ts` (`STOCK_PACKET_LIMIT`).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nРевью выполнено по исходникам на `3047438`. Сборку, тесты и браузер я не запускал. Использован зелёный адресный S6 `20261207T155909723-b00cfaba` (GitHub run 47856917458) на этом SHA, его содержимое я не видел. Изменения последнего коммита сверял через `git_show` версии `958a6197` и через поиск вызывающих мест.\n\nВне анализа, как и в первом раунде:\n- опубликованный каталог `2026.12.07.4`: GLB, маски, совпадение имён материалов с ключами `finishes`;\n- визуальное сходство со снимками;\n- лицензионные условия (подтверждение владельца есть в issue);\n- сквозной сценарий HA (houseplan-e2e#183).\n\nAllow-list полей в `support_package.py` я не разбирал.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 3c628f1b7b6df34bad890a15201978d0a8e32592 → 3047438531225ef396a1bbfd1d37ff6c1d86ffa2\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-07T16:13:16.337Z",
+        "artifactId": 16077574046,
+        "runId": 47863034641,
+        "runAttempt": 1,
+        "completedAt": "2026-12-07T16:13:21Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47863034641",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592"
       }
     }
   },
@@ -7992,9 +8087,9 @@
     "fence": 912,
     "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
     "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1796659762918,
-    "expiresAt": 1796663377018,
+    "expiresAt": 1796663642089,
     "patchId": "6e86abab77b49bed92d9728e636d3a50030075ef",
     "reviewRequest": "review:1714:2:6e86abab77b49bed92d9728e636d3a50030075ef:3c628f1b7b6df34bad890a15201978d0a8e32592"
   },
@@ -8077,6 +8172,10 @@
     },
     "github:47863736604:1:tick:0:review-presentation": {
       "digest": "cf9c349c8e85b3121e3400b0a16b0ca996db4a17dd4d5c11030c313426050119",
+      "issue": 1714
+    },
+    "github:47863736604:1:tick:0:review-complete": {
+      "digest": "8287d208c7fb59eec17463e335e25b124aba00c37d19178b13aca97f7ca95a44",
       "issue": 1714
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
