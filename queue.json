@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37022,
+  "revision": 37023,
   "nextTicket": 916,
   "nextFence": 916,
   "tasks": {
@@ -3907,39 +3907,6 @@
         "sourceSha": "55d6b21782f947114e40fcbfadcca1771a2869ed"
       }
     },
-    "1593": {
-      "issue": 1593,
-      "branch": "codex/1593-canonical-release-sizes",
-      "track": "show",
-      "layer": "infra",
-      "status": "S8-merged",
-      "expectedBase": "29471508f54cda93c59ab5f07d9a5d2f895d1560",
-      "mergedSha": "029bee4a997415765c278be12fd8334d82774e33",
-      "mergedAt": 1795818938924,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1593:1:e1e9fdd4d47c091f9fda853c5d3d1527f572becd:29471508f54cda93c59ab5f07d9a5d2f895d1560",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1614": {
       "issue": 1614,
       "branch": "codex/1614-header-menu-keyboard-focus",
@@ -7010,7 +6977,8 @@
       },
       "releaseTag": "v2.1.1-beta.1",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "b1f59e7e5c88caacc74ecb26df97e2a20d0cc722"
       }
     }
   },
@@ -7933,6 +7901,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:47878303796:1:1717": {
+      "digest": "6523e16cbfc6f3be9bb1eb3eb4f86a5614a3b5becbef07dd0a1d3627dd82ecb4",
+      "issue": 1717,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1717,
+        "at": 1796664538959,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "b1f59e7e5c88caacc74ecb26df97e2a20d0cc722"
       }
     }
   },
