@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 36881,
-  "nextTicket": 914,
+  "revision": 36882,
+  "nextTicket": 915,
   "nextFence": 914,
   "tasks": {
     "934": {
@@ -6980,14 +6980,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1716-catalog-refresh",
-      "materialSha": "d10827a201ba4e9a3987d6457ea62901d7c19c36",
+      "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 913,
-      "queued": false,
+      "ticket": 914,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796661091855,
-      "reviewEntry": 1,
+      "readyAt": 1796661259145,
+      "reviewEntry": 2,
       "patchId": "10433ab0fa0fff01c44fd7437054c94b54757fa9",
       "changedFiles": [
         "custom_components/houseplan/furniture_catalog.py",
@@ -6996,7 +6996,6 @@
         "docs/release-ledger/v2.1.0/1716.json",
         "tests_backend/test_furniture_catalog.py"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -7898,7 +7897,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1716
+  ],
   "active": null,
   "events": {
     "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:2:synchronized": {
@@ -7987,6 +7988,19 @@
           "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
           "eventId": "finish:1657c951-fbb2-4b5a-a678-4795806f9b10:finish:3:return:return:1716"
         }
+      }
+    },
+    "finish:988a4766-0ad7-441a-af3a-a12278de762f": {
+      "digest": "263c177372f0e233988f68fab41a7dadd2a70ff3e2cde35e7fa7ed113b993d42",
+      "issue": 1716,
+      "message": {
+        "kind": "queued",
+        "issue": 1716,
+        "at": 1796661259145,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "d89f0f65969f847943d5965ccd50371c9a6e95db"
       }
     }
   },
