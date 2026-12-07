@@ -370,6 +370,7 @@ export class DecorImageEditor<Snapshot> {
   }
 
   private categoryName(item: ReturnType<DecorImageEditor<Snapshot>['furnitureCategories']>[number]): string {
+    if (item.id === 'holiday') return this._tool('furn.cat_holiday');
     return item.art ? this._tool(('furn.cat_' + item.id) as ToolsI18nKey) : this.furnitureName(item.cover);
   }
 

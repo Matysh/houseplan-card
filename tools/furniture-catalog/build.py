@@ -88,6 +88,8 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
                 model = add(model_bytes(symbol, row, normalized, compact), "glb")
             item = {field: row[field] for field in ("width", "depth", "height", "elevation")}
             section = row.get("section")
+            if section == "rugs":
+                section = "rug"
             family = row.get("stair_set", {}).get("family", symbol)
             name = names.get(symbol) or names.get(family) or row.get("name_en") or (source_symbol or {}).get("name_en")
             if not name:

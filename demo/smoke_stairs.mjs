@@ -456,10 +456,9 @@ const out = await page.evaluate(async () => {
     ?.querySelectorAll('.hp-stair-trapezoid') || [])].map((line) => line.outerHTML).join('');
   const beforeCancelledStyle = structuredClone(stairs().find((stair) => stair.id === straight.id));
   dialog = await openStairDialog(straight.id);
-  let colorPickers = dialog ? [...dialog.querySelectorAll('hp-color-opacity')] : [];
-  result.propertiesExposeBothColourControls = colorPickers.length === 2
-    && colorPickers[0].label === 'Tread and arrow colour'
-    && colorPickers[1].label === 'Fill colour';
+  let colorPickers = ['line', 'fill'].map(part => dialog?.querySelector('[data-field="stair-' + part + '-color"]'));
+  result.propertiesExposeBothColourControls = colorPickers[0]?.label === 'Tread and arrow colour'
+    && colorPickers[1]?.label === 'Fill colour';
   colorPickers[0]?.dispatchEvent(new CustomEvent('hp-color-opacity-change', {
     detail: { color: '#ff0000', opacity: 0.1 }, bubbles: true, composed: true,
   }));
@@ -472,7 +471,7 @@ const out = await page.evaluate(async () => {
   )) === JSON.stringify(stairStyle(beforeCancelledStyle));
 
   dialog = await openStairDialog(straight.id);
-  colorPickers = dialog ? [...dialog.querySelectorAll('hp-color-opacity')] : [];
+  colorPickers = ['line', 'fill'].map(part => dialog?.querySelector('[data-field="stair-' + part + '-color"]'));
   result.reopenRestoresPersistedStyle = colorPickers[0]?.color === beforeCancelledStyle.color
     && colorPickers[0]?.opacity === beforeCancelledStyle.opacity
     && colorPickers[1]?.color === beforeCancelledStyle.fill_color
@@ -503,19 +502,21 @@ const out = await page.evaluate(async () => {
 
   // Properties switch kind without changing identity, then switch it back and link Garden.
   dialog = await openStairDialog(straight.id);
-  const selects = dialog ? [...dialog.querySelectorAll('select')] : [];
-  if (selects[0]) setDialogSelect(selects[0], 'spiral');
+  setDialogSelect(dialog.querySelector('[data-field="stair-type"]'), 'spiral');
+  await settled();
+  setDialogSelect(dialog.querySelector('[data-field="stair-railing"]'), 'both');
   await saveDialog(dialog);
   const converted = stairs().find((stair) => stair.id === straight.id);
   dialog = await openStairDialog(straight.id);
-  const restoredSelects = dialog ? [...dialog.querySelectorAll('select')] : [];
-  if (restoredSelects[0]) setDialogSelect(restoredSelects[0], 'straight');
-  if (restoredSelects[1]) setDialogSelect(restoredSelects[1], 'garden');
+  setDialogSelect(dialog.querySelector('[data-field="stair-type"]'), 'straight');
+  await settled();
+  setDialogSelect(dialog.querySelector('[data-field="stair-target"]'), 'garden');
   await saveDialog(dialog);
   const linked = stairs().find((stair) => stair.id === straight.id);
   result.kindSwitchKeepsIdentityAndLink = converted?.kind === 'spiral'
     && linked?.kind === 'straight' && linked.target_space_id === 'garden'
     && linked.color === '#123456' && linked.fill_color === '#abcdef';
+  result.handrailSurvivesKindSwitch = converted?.railing === 'both' && linked?.railing === 'both';
 
   await hp.setMode('view');
   let linkedNode = stairNode(straight.id);

@@ -27,12 +27,13 @@ import { helpLabel, unitInput } from './editors/form-kit';
 import { sceneHeightInput, sceneHeightText } from './editors/scene-height-input';
 import { isoDisplayWallHeight } from './iso-projection';
 import { STAIR_FINISHES } from './stairs';
+import { isRailingSide, railingSides } from './stair-railing-options';
 import { finishFields } from './editors/finish-fields';
 import { langOf } from './i18n';
 import type { ColorPickerLabels } from './hp-color-opacity';
 
 type StairDialog = {
-  materialColors?: Record<string,string>;
+  materialColors?: Record<string, string>;
   id: string;
   kind: Stair['kind'];
   length: string;
@@ -431,7 +432,7 @@ export class StairEditorRuntime {
       ...(dialog.railing ? { railing: dialog.railing } : {}),
       angle: normalizeStairAngle(angle),
       target_space_id: dialog.targetSpaceId || null,
-      ...(dialog.materialColors ? {material_colors:dialog.materialColors} : {}),
+      ...(dialog.materialColors ? { material_colors: dialog.materialColors } : {}),
       ...stairVisualFields(dialog),
     } as Stair;
     if (ascending && height.ok && dialog.height !== dialog.opened.height) {
@@ -736,8 +737,8 @@ export class StairEditorRuntime {
       .title=${this.owner._t('stairs.properties')} icon="mdi:stairs"
       @hp-close=${() => this.closeDialog()}>
       <div class="body">
-        <label>${this.owner._t('stairs.type')}</label>
-        <hp-settings-select><select class="areasel"
+        <label for="stair-type">${this.owner._t('stairs.type')}</label>
+        <hp-settings-select><select id="stair-type" data-hp="field" data-field="stair-type" class="areasel"
           @change=${(event: Event) => {
             const kind = (event.target as HTMLSelectElement).value as Stair['kind'];
             const converted = convertStairKind(current, kind);
@@ -757,9 +758,12 @@ export class StairEditorRuntime {
           ? html`${field('length', 'stairs.length')}${field('width', 'stairs.width')}`
           : field('radius', 'stairs.radius')}
         <label for="native-stair-rail">${this.owner._t('stairs.railing')}</label>
-        <hp-settings-select><select id="native-stair-rail" class="areasel"
-          @change=${(event: Event) => this.updateDialog({ railing: (event.target as HTMLSelectElement).value as Stair['railing'] })}>
-          ${(['left', 'right', 'both', 'none'] as const).map(value =>
+        <hp-settings-select><select id="native-stair-rail" data-hp="field" data-field="stair-railing" class="areasel"
+          @change=${(event: Event) => {
+            const railing = (event.target as HTMLSelectElement).value;
+            if (isRailingSide(railing)) this.updateDialog({ railing });
+          }}>
+          ${railingSides.map(value =>
             html`<option value=${value} ?selected=${(dialog.railing ?? 'none') === value}>${this.owner._t(`stairs.rail_${value}`)}</option>`)}
         </select></hp-settings-select>
         ${ascending ? html`
@@ -782,7 +786,7 @@ export class StairEditorRuntime {
           </select></hp-settings-select>
           <p id="stair-underside-hint" class="hpf-hint">${this.owner._t('stairs.undercut_hint')}</p>
         ` : nothing}
-        <hp-color-opacity .label=${this.owner._t('stairs.line_color')}
+        <hp-color-opacity data-hp="field" data-field="stair-line-color" .label=${this.owner._t('stairs.line_color')}
           .color=${dialog.color} .opacity=${dialog.opacity}
           .opacityLabel=${this.owner._t('space.opacity')}
           @hp-color-opacity-change=${(event: CustomEvent<{ color: string; opacity: number }>) =>
@@ -791,7 +795,7 @@ export class StairEditorRuntime {
           ${finishFields(Object.entries(STAIR_FINISHES).map(([key,color])=>({key,color})),dialog.materialColors,
             langOf(this.owner.hass as {language?:string}),this.owner._colorPickerLabels,(key,color)=>
               this.updateDialog({materialColors:{...dialog.materialColors,[key]:color}}))}
-          <hp-color-opacity .label=${this.owner._t('stairs.fill_color')}
+          <hp-color-opacity data-hp="field" data-field="stair-fill-color" .label=${this.owner._t('stairs.fill_color')}
           .color=${dialog.fillColor} .opacity=${dialog.fillOpacity}
           .opacityLabel=${this.owner._t('space.opacity')}
           @hp-color-opacity-change=${(event: CustomEvent<{ color: string; opacity: number }>) =>
@@ -808,8 +812,8 @@ export class StairEditorRuntime {
             @click=${() => this.updateDialog({
               direction: value as Stair['direction'],
             })}>${this.owner._t(key)}</button>`)}</div>
-        <label>${this.owner._t('stairs.target')}</label>
-        <hp-settings-select><select class="areasel"
+        <label for="stair-target">${this.owner._t('stairs.target')}</label>
+        <hp-settings-select><select id="stair-target" data-hp="field" data-field="stair-target" class="areasel"
           @change=${(event: Event) => this.updateDialog({
             targetSpaceId: (event.target as HTMLSelectElement).value,
           })}>
