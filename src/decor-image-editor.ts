@@ -21,8 +21,48 @@ import { decorCmToUnits } from './editors/decor/geometry';
 import { ensureSettingsDialogStyles } from './editors/settings-styles';
 import { toggleRow, helpLabel, unitInput } from './editors/form-kit';
 import { settingsCopy } from './editors/settings-copy';
-import { furnitureHeightBounds, furnitureHeightDraftInvalid, sceneHeightDraftInvalid, sceneHeightInput, sceneHeightText } from './editors/scene-height-input';
+import { furnitureHeightBounds, furnitureHeightDraftInvalid, sceneHeightDraftInvalid, sceneHeightInput, sceneHeightText, type FurnitureHeightDraft } from './editors/scene-height-input';
 import { furnitureVerticalSize } from './furniture-height';
+import { finishFields } from './editors/finish-fields';
+import { isRailingSide, railingSides } from './stair-railing-options';
+import type { StairRailing } from './stairs';
+
+export interface FurniturePaletteSelection {
+  symbol: string;
+  w: number;
+  h: number;
+  railing?: StairRailing;
+  flip_h?: boolean;
+}
+
+export interface DecorShapeDialog {
+  id: string;
+  kind: 'line' | 'rect' | 'ellipse' | 'furniture' | 'image';
+  color: string;
+  opacity: number;
+  widthCm: number;
+  lineStyle?: 'solid' | 'dashed';
+  fill?: boolean;
+  fillColor?: string;
+  fillOpacity?: number;
+  lengthCm?: number;
+  sizeWCm?: number;
+  sizeHCm?: number;
+  angle: string;
+  symbol?: string;
+  railing?: StairRailing;
+  materialColors?: Record<string, string>;
+  materialPatterns?: Record<string, string>;
+  materialModes?: Record<string, string>;
+  furnitureHeightCm?: number;
+  furnitureElevationCm?: number;
+  furnitureHeightInput?: FurnitureHeightDraft;
+  assetId?: string;
+  sizeWField?: string;
+  sizeHField?: string;
+  flipH?: boolean;
+  flipV?: boolean;
+}
 
 interface DecorImageEditorHooks<Snapshot> {
   decorSnap: (raw: number[], pointerType?: string) => number[];
@@ -333,6 +373,20 @@ export class DecorImageEditor<Snapshot> {
     return item.art ? this._tool(('furn.cat_' + item.id) as ToolsI18nKey) : this.furnitureName(item.cover);
   }
 
+  private railingSelect(id: string, value: StairRailing, onChange: (side: StairRailing) => void): TemplateResult {
+    return html`<label for=${id}>${this.host._t('stairs.railing')}</label>
+      <hp-settings-select>
+        <select id=${id} data-field=${id} @change=${(event: Event) => {
+          const side = (event.target as HTMLSelectElement).value;
+          if (isRailingSide(side)) onChange(side);
+        }}>
+          ${railingSides.map(side => html`<option value=${side} ?selected=${side === value}>
+            ${this.host._t(`stairs.rail_${side}`)}
+          </option>`)}
+        </select>
+      </hp-settings-select>`;
+  }
+
   public renderFurniturePalette(): TemplateResult {
     const pal = this.host._furnPalette;
     const categoryId = this.host._furnCategory;
@@ -429,6 +483,14 @@ export class DecorImageEditor<Snapshot> {
             ...pal,
             h: this.hooks.furnFieldToCm(Number((event.target as HTMLInputElement).value)),
           })} />
+        ${this.host._furnitureCatalog?.item(pal.symbol)?.stair_variants ? html`
+          ${this.railingSelect('furniture-placement-railing', pal.railing ?? 'left',
+            railing => { this.host._furnPalette = { ...pal, railing }; })}
+          ${toggleRow({
+            id: 'furniture-placement-mirror', title: this.host._t('decor.flip_h'), checked: !!pal.flip_h,
+            onChange: flip_h => { this.host._furnPalette = { ...pal, flip_h }; },
+          })}
+        ` : nothing}
         <span class="furnhint">${this._tool('furn.place_hint')}</span>
       </div>` : html`<div class="furnsize"><span class="furnhint">${this._tool('furn.pick_hint')}</span></div>`}
     </div>`;
@@ -475,8 +537,9 @@ export class DecorImageEditor<Snapshot> {
     const displayedFurniture = furniture?.kind === 'furniture'
       ? { symbol: dialog.symbol ?? furniture.symbol, workstation: furniture.workstation }
       : null;
+    const model = displayedFurniture ? this.host._furnitureCatalog?.baseVariant(displayedFurniture) : undefined;
     const vertical = displayedFurniture && this.host._haSceneHeightsApi === 1
-      ? furnitureVerticalSize(displayedFurniture, this.host._furnitureCatalog?.variant(displayedFurniture))
+      ? furnitureVerticalSize(displayedFurniture, model)
       : null;
     const invalidVertical = !!vertical && furnitureHeightDraftInvalid(dialog.furnitureHeightInput, this.host._imperial);
     const { st } = settingsCopy(this.host);
@@ -508,7 +571,7 @@ export class DecorImageEditor<Snapshot> {
             <label>${this._tool('furn.symbol')}</label>
             <hp-settings-select><select data-hp="field" data-field="decor-symbol" class=${inputClass} aria-label=${this._tool('furn.symbol')}
               @change=${(event: Event) => (this.host._decorShapeDialog = {
-                ...dialog, symbol: (event.target as HTMLSelectElement).value,
+                ...dialog, railing: undefined, symbol: (event.target as HTMLSelectElement).value,
               })}>
               ${this.furnitureCategories(this.furnitureSymbols()).map(category => ({
                 category,
@@ -539,7 +602,15 @@ export class DecorImageEditor<Snapshot> {
                 ?disabled=${this.host._decorAssetBusy}
                 @change=${(event: Event) => this.uploadFromInput(event, true)} />
             </label>` : nothing}
-          ${dialog.kind === 'image' ? html`
+          ${dialog.kind === 'furniture' && this.host._furnitureCatalog?.item(dialog.symbol ?? '')?.stair_variants
+            ? this.railingSelect('decor-furniture-railing', dialog.railing ?? 'left',
+              railing => { this.host._decorShapeDialog = { ...dialog, railing }; })
+            : nothing}
+          ${model?.finishes?.length ? finishFields(model.finishes,dialog.materialColors,langOf(this.host._presentation),this.host._colorPickerLabels,
+            (key,color)=>{this.host._decorShapeDialog={...dialog,materialColors:{...dialog.materialColors,[key]:color}};},dialog.materialPatterns,patch=>{this.host._decorShapeDialog={...dialog,
+              materialColors:patch.material_colors??dialog.materialColors,materialPatterns:patch.material_patterns??dialog.materialPatterns,
+              materialModes:patch.material_modes??dialog.materialModes};},dialog.materialModes)
+            : dialog.kind === 'image' ? html`
             <label>${this.host._t('space.opacity')}</label>
             <input data-hp="field" data-field="decor-opacity" class=${inputClass} type="range" min="0" max="1" step="0.01"
               .value=${String(dialog.opacity)}
@@ -552,7 +623,7 @@ export class DecorImageEditor<Snapshot> {
             .pickerLabels=${this.host._colorPickerLabels}
             @hp-color-opacity-change=${(event: CustomEvent<{ color: string; opacity: number }>) =>
               (this.host._decorShapeDialog = { ...dialog, ...event.detail })}></hp-color-opacity>`}
-          ${dialog.kind !== 'image' ? html`<label>${this.host._t('decor.width')}</label>
+          ${dialog.kind !== 'image' && !model?.finishes?.length ? html`<label>${this.host._t('decor.width')}</label>
           <div class="colorrow"><input data-hp="field" data-field="decor-stroke-width" class=${inputClass} type="number"
             min=${this.host._decorSmallField(0.1)} max=${this.host._decorSmallField(100)} step="0.1"
             .value=${String(this.host._decorSmallField(dialog.widthCm))}

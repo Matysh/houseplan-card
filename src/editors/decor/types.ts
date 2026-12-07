@@ -70,6 +70,10 @@ export interface DecorText extends DecorBase {
 }
 
 export interface DecorFurniture extends DecorBoxBase {
+  railing?: import('../../stairs').StairRailing;
+  material_colors?: Record<string, string>;
+  material_patterns?: Record<string,string>;
+  material_modes?: Record<string,string>;
   kind: 'furniture';
   symbol: string;
   /** Physical 3D dimensions; absent values preserve the library volume. */
@@ -95,6 +99,9 @@ export interface DecorImage extends DecorBoxBase {
 }
 
 export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
+  material_colors?: Record<string, string>;
+  material_patterns?: Record<string,string>;
+  material_modes?: Record<string,string>;
   kind: 'model3d';
   name: string;
   height_cm: number;
@@ -103,7 +110,7 @@ export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
 
 /** Presentation-only attributes for stock models synthesized from a furniture record. */
 export interface StockFurnitureModel extends DecorModel3d {
-  stock: { tint?: string; opacity: number };
+  stock: { tint?: string; opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[] };
 }
 
 export type DecorShape = DecorLine | DecorRect | DecorEllipse | DecorText | DecorFurniture | DecorImage | DecorModel3d;

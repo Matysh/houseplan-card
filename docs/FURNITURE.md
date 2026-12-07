@@ -30,6 +30,18 @@ catalog, the regular editor and interactive views use the built-in SVGs and
 See [the catalog publishing guide](../tools/furniture-catalog/README.md) for
 the format, validation, and release procedure.
 
+The detailed catalog (#1714) contains 92 visible entries, including holiday
+decor. Use **Properties → Appearance** on a selected item to set supported
+finishes by part. The same choice appears in the 2D plan and in WebGL 3D.
+For a catalog stair, **Handrails on ascent** offers left, right, both and none.
+The selected side follows the climb even after reflecting the stair. Its
+steps keep their heights.
+
+To explore the pack, import either single-floor JSON in **Backups → Import**:
+[the furniture showroom](../demo/fixtures/furniture-showrooms/houseplan-space-furniture-showroom.json)
+or [the holiday showroom](../demo/fixtures/furniture-showrooms/houseplan-space-holiday-showroom.json).
+Open 3D to load the official catalog if automatic downloads are enabled.
+
 ## Library and source
 
 The public library contains **60** top-view symbols, all of them designer

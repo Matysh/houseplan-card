@@ -1,0 +1,446 @@
+{
+  "format": "houseplan-export",
+  "export_version": 2,
+  "kind": "space",
+  "created_at": "2026-12-07T00:00:00Z",
+  "source_fingerprint": "sha256:d355e2b9d4b2e197a4296d18a76ffa020247839d24765ce1dfc3e9a86fb8d332",
+  "card_version": "2.1.1",
+  "integration_version": "2.1.1",
+  "model_version": 11,
+  "payload": {
+    "config": {
+      "spaces": [
+        {
+          "id": "pilot_holiday_floor",
+          "title": "4-й этаж · Новогодний декор",
+          "cell_cm": 10.0,
+          "plan_url": null,
+          "plan_aspect": null,
+          "view_box": [
+            0.0,
+            0.0,
+            0.31666666666666665,
+            0.23333333333333334
+          ],
+          "settings": {
+            "show_names": false,
+            "show_borders": true,
+            "fill_mode": "custom",
+            "custom_fill": {
+              "c": "#e2ded1",
+              "a": 1.0
+            },
+            "room_color": "#e2ded1",
+            "room_opacity": 1.0,
+            "wall_fill": {
+              "c": "#ebe6df",
+              "a": 0.16
+            },
+            "transparent_walls_3d": true,
+            "wall_section_height_cm": 235,
+            "name_color": {
+              "c": "#e2ded1",
+              "a": 1
+            },
+            "bg_mode": "static"
+          },
+          "rooms": [
+            {
+              "id": "pilot_holiday_floor_room",
+              "name": "Новогодний декор",
+              "poly": [
+                [
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.31666666666666665,
+                  0.0
+                ],
+                [
+                  0.31666666666666665,
+                  0.23333333333333334
+                ],
+                [
+                  0.0,
+                  0.23333333333333334
+                ]
+              ],
+              "wall_ids": [
+                "pilot_holiday_floor_w0",
+                "pilot_holiday_floor_w1",
+                "pilot_holiday_floor_w2",
+                "pilot_holiday_floor_w3"
+              ]
+            }
+          ],
+          "walls": [
+            {
+              "key": "0.158333,0.000000@0.0000",
+              "a": [
+                0.0,
+                0.0
+              ],
+              "b": [
+                0.31666666666666665,
+                0.0
+              ],
+              "cm": 10.0
+            },
+            {
+              "key": "0.316667,0.116667@1.5706",
+              "a": [
+                0.31666666666666665,
+                0.0
+              ],
+              "b": [
+                0.31666666666666665,
+                0.23333333333333334
+              ],
+              "cm": 10.0
+            },
+            {
+              "key": "0.158333,0.233333@0.0000",
+              "a": [
+                0.31666666666666665,
+                0.23333333333333334
+              ],
+              "b": [
+                0.0,
+                0.23333333333333334
+              ],
+              "cm": 10.0
+            },
+            {
+              "key": "0.000000,0.116667@1.5706",
+              "a": [
+                0.0,
+                0.23333333333333334
+              ],
+              "b": [
+                0.0,
+                0.0
+              ],
+              "cm": 10.0
+            }
+          ],
+          "wall_segments": [
+            {
+              "id": "pilot_holiday_floor_w0",
+              "a": [
+                0.0,
+                0.0
+              ],
+              "b": [
+                0.31666666666666665,
+                0.0
+              ],
+              "cm": 10.0
+            },
+            {
+              "id": "pilot_holiday_floor_w1",
+              "a": [
+                0.31666666666666665,
+                0.0
+              ],
+              "b": [
+                0.31666666666666665,
+                0.23333333333333334
+              ],
+              "cm": 10.0
+            },
+            {
+              "id": "pilot_holiday_floor_w2",
+              "a": [
+                0.31666666666666665,
+                0.23333333333333334
+              ],
+              "b": [
+                0.0,
+                0.23333333333333334
+              ],
+              "cm": 10.0
+            },
+            {
+              "id": "pilot_holiday_floor_w3",
+              "a": [
+                0.0,
+                0.23333333333333334
+              ],
+              "b": [
+                0.0,
+                0.0
+              ],
+              "cm": 10.0
+            }
+          ],
+          "partitions": [],
+          "wall_columns": [],
+          "openings": [],
+          "stairs": [],
+          "led_strips": [],
+          "decor": [
+            {
+              "id": "gallery_holiday_festive_fir",
+              "kind": "furniture",
+              "x": 0.069999999,
+              "y": 0.033125001,
+              "w": 0.05,
+              "h": 0.048749998,
+              "height_cm": 185,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "holiday_festive_fir"
+            },
+            {
+              "id": "gallery_holiday_white_fir",
+              "kind": "furniture",
+              "x": 0.138374999,
+              "y": 0.035134375,
+              "w": 0.040750002,
+              "h": 0.039731249,
+              "height_cm": 155,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "holiday_white_fir"
+            },
+            {
+              "id": "gallery_winter_wreath_bow",
+              "kind": "furniture",
+              "x": 0.2243596,
+              "y": 0.003331029,
+              "w": 0.028780799,
+              "h": 0.007504609,
+              "height_cm": 69,
+              "elevation_cm": 107,
+              "angle": 0.0,
+              "symbol": "winter_wreath_bow"
+            },
+            {
+              "id": "gallery_winter_candy_bench",
+              "kind": "furniture",
+              "x": 0.204583334,
+              "y": 0.027802411,
+              "w": 0.053333332,
+              "h": 0.042728511,
+              "height_cm": 88.94,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_candy_bench"
+            },
+            {
+              "id": "gallery_winter_snowman_2",
+              "kind": "furniture",
+              "x": 0.037251914,
+              "y": 0.10412563,
+              "w": 0.025496172,
+              "h": 0.015915407,
+              "height_cm": 74,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_snowman_2"
+            },
+            {
+              "id": "gallery_winter_snowman_1",
+              "kind": "furniture",
+              "x": 0.073266304,
+              "y": 0.110087175,
+              "w": 0.022634059,
+              "h": 0.013992318,
+              "height_cm": 48,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_snowman_1"
+            },
+            {
+              "id": "gallery_winter_santa_seated",
+              "kind": "furniture",
+              "x": 0.148036505,
+              "y": 0.101779033,
+              "w": 0.01392699,
+              "h": 0.013108601,
+              "height_cm": 42,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_santa_seated"
+            },
+            {
+              "id": "gallery_winter_toy_deer",
+              "kind": "furniture",
+              "x": 0.18501925,
+              "y": 0.10837022,
+              "w": 0.013294833,
+              "h": 0.007426227,
+              "height_cm": 42,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_toy_deer"
+            },
+            {
+              "id": "gallery_winter_gift_purple",
+              "kind": "furniture",
+              "x": 0.065833333,
+              "y": 0.143525241,
+              "w": 0.016666666666666666,
+              "h": 0.016282852,
+              "height_cm": 48.8,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_gift_purple"
+            },
+            {
+              "id": "gallery_winter_gift_circle",
+              "kind": "furniture",
+              "x": 0.100833333,
+              "y": 0.147498414,
+              "w": 0.017500001,
+              "h": 0.017503173,
+              "height_cm": 56.11,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_gift_circle"
+            },
+            {
+              "id": "gallery_winter_gift_box",
+              "kind": "furniture",
+              "x": 0.140833333,
+              "y": 0.144676886,
+              "w": 0.011666667,
+              "h": 0.010646228,
+              "height_cm": 26.89,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_gift_box"
+            },
+            {
+              "id": "gallery_winter_gift_heart",
+              "kind": "furniture",
+              "x": 0.175416666,
+              "y": 0.147704647,
+              "w": 0.015833334,
+              "h": 0.016257373,
+              "height_cm": 11.07,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_gift_heart"
+            },
+            {
+              "id": "gallery_winter_gift_rectangle",
+              "kind": "furniture",
+              "x": 0.211041666,
+              "y": 0.134519992,
+              "w": 0.021250001,
+              "h": 0.033460016,
+              "height_cm": 29,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "winter_gift_rectangle"
+            }
+          ],
+          "plan_graph": {
+            "version": 1,
+            "nodes": [
+              {
+                "id": "pilot_holiday_floor_n0",
+                "p": [
+                  "l",
+                  "0",
+                  "0"
+                ]
+              },
+              {
+                "id": "pilot_holiday_floor_n1",
+                "p": [
+                  "l",
+                  "76",
+                  "0"
+                ]
+              },
+              {
+                "id": "pilot_holiday_floor_n2",
+                "p": [
+                  "l",
+                  "76",
+                  "56"
+                ]
+              },
+              {
+                "id": "pilot_holiday_floor_n3",
+                "p": [
+                  "l",
+                  "0",
+                  "56"
+                ]
+              }
+            ],
+            "edges": [
+              {
+                "id": "pilot_holiday_floor_w0",
+                "from": "pilot_holiday_floor_n0",
+                "to": "pilot_holiday_floor_n1",
+                "kind": "wall",
+                "cm": 10
+              },
+              {
+                "id": "pilot_holiday_floor_w1",
+                "from": "pilot_holiday_floor_n1",
+                "to": "pilot_holiday_floor_n2",
+                "kind": "wall",
+                "cm": 10
+              },
+              {
+                "id": "pilot_holiday_floor_w2",
+                "from": "pilot_holiday_floor_n2",
+                "to": "pilot_holiday_floor_n3",
+                "kind": "wall",
+                "cm": 10
+              },
+              {
+                "id": "pilot_holiday_floor_w3",
+                "from": "pilot_holiday_floor_n3",
+                "to": "pilot_holiday_floor_n0",
+                "kind": "wall",
+                "cm": 10
+              }
+            ],
+            "rooms": [
+              {
+                "room": "pilot_holiday_floor_room",
+                "edges": [
+                  {
+                    "kind": "wall",
+                    "id": "pilot_holiday_floor_w0",
+                    "reverse": false
+                  },
+                  {
+                    "kind": "wall",
+                    "id": "pilot_holiday_floor_w1",
+                    "reverse": false
+                  },
+                  {
+                    "kind": "wall",
+                    "id": "pilot_holiday_floor_w2",
+                    "reverse": false
+                  },
+                  {
+                    "kind": "wall",
+                    "id": "pilot_holiday_floor_w3",
+                    "reverse": false
+                  }
+                ]
+              }
+            ],
+            "dependencies": []
+          }
+        }
+      ],
+      "markers": []
+    },
+    "layout": {}
+  },
+  "placement_manifest": [],
+  "content_manifest": [],
+  "transfer": {
+    "dropped_marker_links": 0
+  }
+}

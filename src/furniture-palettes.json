@@ -1,0 +1,78 @@
+{
+  "oak_pale": {"color":"#d4ba97","pattern":"oak_fine","ru":"Светлый дуб","en":"Pale oak"},
+  "oak_natural": {"color":"#c4a37d","pattern":"oak_fine","ru":"Натуральный дуб","en":"Natural oak"},
+  "chalk": {
+    "color": "#e5e3dc",
+    "pattern": "solid",
+    "ru": "Мел",
+    "en": "Chalk"
+  },
+  "fog": {
+    "color": "#c1c9c7",
+    "pattern": "solid",
+    "ru": "Туман",
+    "en": "Mist"
+  },
+  "clay": {
+    "color": "#ba9484",
+    "pattern": "solid",
+    "ru": "Глина",
+    "en": "Clay"
+  },
+  "ash": {
+    "color": "#d4c7b2",
+    "pattern": "solid",
+    "ru": "Ясень",
+    "en": "Ash"
+  },
+  "sage": {
+    "color": "#a6b3a5",
+    "pattern": "solid",
+    "ru": "Шалфей",
+    "en": "Sage"
+  },
+  "graphite": {
+    "color": "#626b70",
+    "pattern": "solid",
+    "ru": "Графит",
+    "en": "Graphite"
+  },
+  "linen_oat": {
+    "color": "#ded1bc",
+    "pattern": "linen",
+    "ru": "Лён · овёс",
+    "en": "Linen · oat"
+  },
+  "linen_moss": {
+    "color": "#a8bbab",
+    "pattern": "linen",
+    "ru": "Лён · шалфей",
+    "en": "Linen · sage"
+  },
+  "linen_blue": {
+    "color": "#a7b9c9",
+    "pattern": "linen",
+    "ru": "Лён · дымка",
+    "en": "Linen · haze"
+  },
+  "linen_rose": {
+    "color": "#cbaaa1",
+    "pattern": "linen",
+    "ru": "Лён · пудра",
+    "en": "Linen · rose"
+  },
+  "felt_cream": {
+    "color": "#e4ddd0",
+    "pattern": "felt",
+    "ru": "Войлок · крем",
+    "en": "Felt · cream"
+  },
+  "ticking_oat": {"color":"#e2dbcc","pattern":"ticking","ru":"Тонкая полоска · овёс","en":"Ticking · oat"},
+  "ticking_blue": {"color":"#aab9c5","pattern":"ticking","ru":"Тонкая полоска · дымка","en":"Ticking · mist"},
+  "felt_slate": {
+    "color": "#909ca5",
+    "pattern": "felt",
+    "ru": "Войлок · сланец",
+    "en": "Felt · slate"
+  }
+}

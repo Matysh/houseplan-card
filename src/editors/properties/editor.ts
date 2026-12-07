@@ -1,4 +1,6 @@
+import {parseSurfaceEdit} from '../../furniture-patterns';
 import { planHostOf } from '../../ha-plan-host';
+import { validFinishColor } from '../../model-finishes';
 import { captureToast } from '../../toast-presentation';
 import type {OpeningCfg} from '../../types';
 import { waitForPriorConfigWrite } from '../../prior-config-write';
@@ -510,7 +512,7 @@ export class PropertiesEditor {
       position: d => { const raw=host._livePos(d),p=host._deviceContacts?.position(d.id,raw)??raw; return { x: p.x / NORM_W, y: p.y / NORM_W }; },
       textBox: shape => host._dtBox?.id === shape.id ? { w: host._dtBox.w / NORM_W, h: host._dtBox.h / NORM_W } : { w: 0, h: 0 },
       fontCm: shape => host._decorTextSizeCm(shape), imageName: id => host._decorAssets.get(id)?.name ?? '',
-      furnitureDimensions: shape => host._furnitureCatalog?.variant(shape),
+      furnitureItem: shape => host._furnitureCatalog?.baseVariant(shape),
       textName: shape => {
         if (shape.kind !== 'text') return '';
         const entity = /\{([a-z_]+\.[\w]+)(?::[^}]*)?\}/i.exec(shape.text)?.[1];
@@ -531,6 +533,8 @@ export class PropertiesEditor {
     const identity = this.identity, field = identity && this.field(identity, key);
     if (!field || field.mode) return { ok: false, error: { key: 'geometry_error' } };
     if (field.control === 'color') return parsePropertiesColor(raw);
+    if(field.control==='material')return parseSurfaceEdit(raw)?{ok:true,value:raw}:{ok:false,error:{key:'geometry_error'}};
+    if (field.control === 'finish') return validFinishColor(raw) ? {ok:true,value:raw.toLowerCase()} : {ok:false,error:{key:'geometry_error'}};
     if (field.control === 'group-color') return parseGroupColor(raw, key === 'fill' ? 'fill' : 'stroke');
     if (field.control === 'text') return raw.trim() && raw.length <= 200
       ? { ok: true, value: raw.replace(/\r\n?/g, '\n') } : { ok: false, error: { key: 'text_limit' } };
@@ -790,7 +794,7 @@ export class PropertiesEditor {
         return key?this.t(key):null;
       },()=>this.sectionMotion.update(this.wide?this.host.renderRoot.querySelector<HTMLElement>('.hp-properties'):null)):undefined,
       inlineColors: this.target(owner)?.kind === 'decor' || this.target(owner)?.kind === 'decor-group',
-      decorShortcuts: this.host._mode === 'decor', controller: this.fields, pickerLabels: this.host._colorPickerLabels,
+      language:langOf(this.host._presentation,this.host._config?.language),decorShortcuts: this.host._mode === 'decor', controller: this.fields, pickerLabels: this.host._colorPickerLabels,
       action: key => { if (current()) void this.fields.finishThen(() => this.action(key)); },
       edit: (field, raw, finish) => { if (current()) this.edit(field, raw, finish); },
       number: (field, value) => field.unit === 'cm'

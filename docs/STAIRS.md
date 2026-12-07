@@ -32,6 +32,13 @@ floor. Both choices keep the upper steps, height, footprint, floor target and
 2D symbol. The shape control is hidden for a spiral stair or a straight stair
 pointing down. Reversing a straight stair retains its shape for a later ascent.
 
+**Handrails on ascent** in Properties and the stair dialog offers left, right,
+both and none. The side is relative to the ascent, including clockwise and
+counterclockwise spirals. Changing railings preserves the tread heights and
+the footprint. Existing native stairs with no saved railing retain their
+original appearance. Catalog stairs have the equivalent control in the
+furniture editor (#1714).
+
 The Plan editor has one **Stairs** group with **Straight** and **Spiral** tools.
 With a mouse, the armed tool shows one pointer-transparent default stair under
 the cursor before a press (#1253). It uses the same size, current colour and

@@ -1,3 +1,5 @@
+import type { CatalogItem } from '../../furniture-catalog';
+import { railingSides } from '../../stair-railing-options';
 import { CANVAS_LIMIT, GRID_PITCH, NORM_W } from '../../canvas-constants';
 import { canEditOpeningFeatures, windowOpeningFeatures, motionOpeningFeatures } from '../../opening-features';
 import { effectiveSwingDoorPosition } from '../../opening-symbol-placement';
@@ -7,10 +9,11 @@ import type { DecorShape } from '../decor/types';
 import { decorStyleOf } from '../decor/geometry';
 import { decorSelectionMembers, homogeneousDecorKind } from '../decor/selection';
 import { decorGroupColorState } from '../decor/group-edit';
-import { stairVisualStyle, type Stair, type StairVisualStyle } from '../../stairs';
+import { STAIR_FINISHES, stairVisualStyle, type Stair, type StairVisualStyle } from '../../stairs';
 import type { PropertiesIdentity } from './controller';
 import type { PropertiesField, PropertiesGroup, PropertiesSurface, PropertiesAction } from './surface';
 import type { PropertiesString } from './strings';
+import type { ModelFinish } from '../../model-finishes';
 import { cmPerNorm, decorPropertiesBox, canonicalPropertiesAngle, type PropertiesBackdrop } from './transforms';
 import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
@@ -82,7 +85,7 @@ export interface PropertiesCatalogContext {
   textBox(shape: DecorShape): { w: number; h: number };
   fontCm(shape: DecorShape): number;
   imageName(asset: string): string;
-  furnitureDimensions?(shape: Extract<DecorShape, { kind: 'furniture' }>): { height: number; elevation: number } | undefined;
+  furnitureItem?(shape: Extract<DecorShape, { kind: 'furniture' }>): CatalogItem | undefined;
   textName?(shape: DecorShape): string;
   openingReference: OpeningDimension | null;
   openingSides: [string, string];
@@ -109,6 +112,12 @@ const choice = (key: string, label: PropertiesString, value: string | boolean,
 /** All families keep the same three groups; only non-empty type groups exist. */
 export function propertiesCatalog(target: PropertiesTarget | null, context: PropertiesCatalogContext): PropertiesSurface {
   const { cellCm, t, space } = context, factor = cmPerNorm(cellCm);
+  const finishRows=(slots:readonly ModelFinish[],shape:Extract<DecorShape,{kind:'model3d'|'furniture'}>)=>
+    slots.map((slot):PropertiesField=>({key:'surface_'+slot.key,label:('finish_'+slot.key.split('.')[1]) as PropertiesString,
+      value:'', control:'material',wide:true,material:{slot,maps:{material_colors:shape.material_colors,
+        material_modes:shape.material_modes,material_patterns:shape.material_patterns}}}));
+  const railSelector = (value:string): PropertiesField => ({key:'stair_railing', label:'stair_railing', control:'select',wide:true,value,
+    options:railingSides.map(side=>({value:side,label:t(`rail_${side}`)}))});
   const bounds = CANVAS_LIMIT * factor;
   const numericPos = (key: 'x' | 'y', value: number, readonly = false): PropertiesField =>
     number(key, key === 'x' ? 'center_x' : 'center_y', value * factor, 'cm', { min: -bounds, max: bounds, ...(readonly ? { mode: 'readonly' } : {}) });
@@ -203,9 +212,14 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       position = [numericPos('x', stair.x), numericPos('y', stair.y)];
       geometry = [stair.kind === 'straight' ? number('length', 'length', stair.length * factor, 'cm', { min: 30, max: 10000 }) : number('radius', 'radius', stair.radius * factor, 'cm', { min: 30, max: 10000 }),
         stair.kind === 'straight' ? number('w', 'width', stair.width * factor, 'cm', { min: 30, max: 10000 }) : disabled('h', 'height'), angle(stair.angle), disabled('scale', 'scale', '%')];
+      geometry.unshift(railSelector(stair.railing ?? 'none'));
       const visual = stairVisualStyle(stair, context.stairFallback);
       appearance = [color('stroke', 'stroke', visual.color, visual.opacity), color('fill', 'fill', visual.fillColor, visual.fillOpacity), disabled('stroke_width', 'stroke_width'), disabled('line_style', 'line_style', '')];
       featureTitle = kind;
+      appearance.push(...Object.entries(STAIR_FINISHES).map(([key,color]): PropertiesField => ({
+        key:'finish_'+key, label:('finish_'+key.split('.')[1]) as PropertiesString,
+        value:stair.material_colors?.[key] ?? color, control:'finish',
+      })));
       const directions = stair.kind === 'straight' ? [['forward', 'up'], ['backward', 'down']] : [['clockwise', 'clockwise'], ['counterclockwise', 'counterclockwise']];
       features.push(choice('direction', 'direction', stair.direction, directions.map(([value, key]) => ({ value, label: t(key as PropertiesString) }))));
       if (stair.kind === 'straight' && stair.direction === 'forward') {
@@ -302,7 +316,6 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           number('model_height', 'model_height', shape.height_cm, 'cm', { min: .1, max: 10000, wide: true }),
           number('model_elevation', 'model_elevation', shape.elevation_cm, 'cm', { min: 0, max: 10000, wide: true }),
         );
-        appearance = [];
         geometry[0].label = 'length'; geometry[1].label = 'width';
       } else {
         const visual = decorStyleOf(shape, cellCm, GRID_PITCH);
@@ -314,8 +327,11 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         if (shape.kind === 'line') appearance[3] = { key: 'line_style', label: 'line_style', value: shape.line_style ?? 'solid', control: 'select', options: ['solid', 'dashed'].map(value => ({ value, label: t(value as PropertiesString) })) };
         if (shape.kind === 'furniture') {
           featureTitle = 'furniture'; reflection(shape);
+          const item = context.furnitureItem?.(shape);
+          if (item?.stair_variants) geometry.unshift(railSelector(shape.railing ?? 'left'));
+          if (item?.finishes?.length) appearance = [...appearance, ...finishRows(item.finishes, shape)];
           if (context.sceneHeightsEditable) {
-            const vertical = furnitureVerticalSize({symbol:shape.symbol,workstation:shape.workstation}, context.furnitureDimensions?.(shape));
+            const vertical = furnitureVerticalSize({symbol:shape.symbol,workstation:shape.workstation}, item);
             features.push(
               {key:'furniture_height',label:'model_height',value:shape.height_cm ?? null,unit:'cm',
                 min:.1,max:10000,placeholder:vertical.height,wide:true},

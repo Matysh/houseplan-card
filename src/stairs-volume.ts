@@ -14,6 +14,8 @@ export interface PhysicalStairVolume {
   footprint: PlanPoint[];
   height: number;
   steps: number;
+  railing?: Stair['railing'];
+  helix?: {cx:number;cy:number;radius:number;angle:number;sign:1|-1};
 }
 export interface StairVolume {
   mesh: FurnitureMesh; footprint: PlanPoint[]; height: number; hit: string; steps: number;
@@ -30,7 +32,7 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
   const height = gridVisualUnits(explicit ? isoDisplayWallHeight() * stair.height_cm! / 140 : wallHeight, cellCm);
   const previous = physicalCache.get(geometry);
   const undercut = stair.kind === 'straight' && stair.undercut === true;
-  if (previous?.height === height && previous.undercut === undercut) return previous.volume;
+  if (previous?.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing) return previous.volume;
   const faces:StairVolumeFace[]=[];
   const angle=stair.angle*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
   const world=(x:number,y:number,z:number):Vertex=>[stair.x*NORM_W+x*c-y*s,stair.y*NORM_W+x*s+y*c,z];
@@ -94,7 +96,7 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
     }
     prism('centre-post',Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)*radius*.18,Math.sin(i*Math.PI/16)*radius*.18]),0,height);
   }
-  const result = { kind: stair.kind, faces, height, steps, footprint: geometry.outline.map(p => [p[0], p[1]] as PlanPoint) };
+  const result:PhysicalStairVolume = { kind: stair.kind, railing:stair.railing, faces, height, steps, ...(stair.kind==='spiral'?{helix:{cx:stair.x*NORM_W,cy:stair.y*NORM_W,radius:stair.radius*NORM_W,angle,sign:stair.direction==='clockwise'?1:-1}}:{}), footprint: geometry.outline.map(p => [p[0], p[1]] as PlanPoint) };
   physicalCache.set(geometry, { height, undercut, volume: result });
   return result;
 }

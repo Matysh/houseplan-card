@@ -390,6 +390,7 @@ import {
   type HaBindingStatus, type HaRegistrySnapshot,
 } from './ha-binding-status';
 import type { DecorModel3d, DecorShape, DecorStyle } from './editors/decor/types';
+import type { DecorShapeDialog, FurniturePaletteSelection } from './decor-image-editor';
 import { StairViewRuntime, type StairViewHostPort } from './stairs-view';
 import { cleanFloorForRoom, type CleanFloorResult } from './clean-floor';
 import {
@@ -1596,18 +1597,7 @@ export class HouseplanCard extends LitElement {
     preserveLegacy?: boolean;
   } | null = null;
   /** Style editor opened by double-clicking a non-text decor object. */
-  private _decorShapeDialog: {
-    id: string; kind: 'line' | 'rect' | 'ellipse' | 'furniture' | 'image';
-    color: string; opacity: number; widthCm: number;
-    lineStyle?: 'solid' | 'dashed';
-    fill?: boolean; fillColor?: string; fillOpacity?: number;
-    lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string;
-    symbol?: string;
-    furnitureHeightCm?: number; furnitureElevationCm?: number;
-    furnitureHeightInput?: import("./editors/scene-height-input").FurnitureHeightDraft;
-    assetId?: string;
-    sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean;
-  } | null = null;
+  private _decorShapeDialog: DecorShapeDialog | null = null;
   private _backdropDialog: { widthCm: number; heightCm: number; angle: string } | null = null;
   /** Last textarea selection survives moving focus to the HA pickers. */
   private _decorTextSelection: { start: number; end: number } = { start: 0, end: 0 };
@@ -1617,7 +1607,7 @@ export class HouseplanCard extends LitElement {
    * them in metres or feet, but the config's one true scale is `cell_cm`, and
    * a unit system is a display setting, never a stored one.
    */
-  private _furnPalette: { symbol: string; w: number; h: number } | null = null;
+  private _furnPalette: FurniturePaletteSelection | null = null;
   private _decorImagePalette: DecorAsset | null = null;
   private _decorAssetCatalog: DecorAsset[] = [];
   private _decorAssets = new Map<string, DecorAsset>();
@@ -15066,12 +15056,16 @@ export class HouseplanCard extends LitElement {
             const fallback = description && parts ? { parts, height: description.height, elevation: description.elevation } : undefined;
             furniture3d.push({ record: item, cabinet, shape, liftCm, color: style.color, opacity: .65, fallback });
             if (description && style.opacity > 0) {
-              const size = furnitureVerticalSize(shape, description);
+              const base = this._furnitureCatalog.baseVariant(shape) ?? description;
+              const size = furnitureVerticalSize(shape, base);
+              // GLB bounds include handrails. Keep the tread rise unchanged when a variant has shorter bounds.
+              const height = size.height * description.height / base.height;
               stock.push({ id: item.id, kind: 'model3d', asset_id: description.model, name: item.symbol,
                 x: shape.x, y: shape.y, w: shape.w, h: shape.h, angle: shape.angle,
-                flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: size.height,
+                flip_h: shape.flip_h, flip_v: shape.flip_v, height_cm: height,
                 elevation_cm: size.elevation + (shape.elevation_cm == null ? liftCm * FURNITURE_NOMINAL_CM_SCALE : 0),
-                stock: { tint: item.color ? style.color : undefined, opacity: style.opacity } });
+                material_colors: shape.material_colors, material_patterns: shape.material_patterns, material_modes: shape.material_modes,
+                stock: { tint: item.color ? style.color : undefined, opacity: style.opacity, finishes: description.finishes } });
             }
           }
         }

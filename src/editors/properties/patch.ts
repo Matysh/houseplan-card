@@ -1,4 +1,7 @@
+import { isRailingSide } from '../../stair-railing-options';
+import {parseSurfaceEdit,editSurface} from '../../furniture-patterns';
 import { CANVAS_LIMIT } from '../../canvas-constants';
+import { validFinishKey, validFinishColor } from '../../model-finishes';
 import { windowOpeningFeatures } from '../../opening-features';
 import { effectiveSwingDoorPosition, swingDoorPosition } from '../../opening-symbol-placement';
 import { normalizeHexColor } from '../../color-picker';
@@ -121,7 +124,13 @@ export function patchPropertiesTarget(
   if (target.kind === 'stair') {
     const stair = target.value;
     let patch = stair;
-    if (field === 'stair_undercut' && stair.kind === 'straight' && stair.direction === 'forward'
+    if(field==='stair_railing') {
+      if(!isRailingSide(value)) return false;
+      patch={...stair,railing:value};
+    } else if (['finish_stair.tread','finish_stair.riser','finish_stair.frame','finish_stair.posts','finish_stair.handrail'].includes(field)) {
+      if (!validFinishColor(value)) return false;
+      patch={...stair,material_colors:{...stair.material_colors,[field.slice(7)]:value.toLowerCase()}};
+    } else if (field === 'stair_undercut' && stair.kind === 'straight' && stair.direction === 'forward'
       && (value === 'open' || value === 'solid')) {
       patch = { ...stair };
       if (value === 'open') patch.undercut = true;
@@ -152,6 +161,17 @@ export function patchPropertiesTarget(
     patch = { ...shape };
     if (value === undefined) delete patch[key];
     else patch[key] = value as number;
+  } else if (shape.kind === 'furniture' && field === 'stair_railing') {
+    if (!isRailingSide(value)) return false;
+    patch = { ...shape, railing: value };
+  } else if ((shape.kind==='model3d'||shape.kind==='furniture') && field.startsWith('surface_')) {
+    const part=field.slice(8),change=parseSurfaceEdit(value);
+    if(!validFinishKey(part)||!change)return false;
+    patch={...shape,...editSurface(shape,part,change)};
+  } else if ((shape.kind === 'model3d' || shape.kind === 'furniture') && field.startsWith('finish_')) {
+    const part = field.slice(7);
+    if (!validFinishKey(part) || !validFinishColor(value)) return false;
+    patch = {...shape, material_colors:{...shape.material_colors, [part]:value.toLowerCase()}};
   } else if (shape.kind === 'model3d' && (field === 'model_height' || field === 'model_elevation')) {
     const key = field === 'model_height' ? 'height_cm' : 'elevation_cm';
     const bounds = key === 'height_cm' ? FURNITURE_HEIGHT_BOUNDS : FURNITURE_ELEVATION_BOUNDS;

@@ -1519,6 +1519,16 @@ def _finite_number(value):
 # `^...$` accepts a trailing newline in Python. Persisted CSS tokens must
 # match the whole string exactly, in parity with the frontend validator.
 _COLOR = vol.Match(r"\A#[0-9a-fA-F]{6}\Z")
+_RAILING = vol.In(("left", "right", "both", "none"))
+_MATERIAL_MODES = vol.All(vol.Length(max=10), vol.Schema({
+    vol.Match(r"\A[a-z][a-z0-9_]{0,20}\.[a-z][a-z0-9_]{0,20}\Z"): vol.In(("color","catalog")),
+}))
+_MATERIAL_PATTERNS = vol.All(vol.Length(max=10), vol.Schema({
+    vol.Match(r"\A[a-z][a-z0-9_]{0,20}\.[a-z][a-z0-9_]{0,20}\Z"): vol.In(("solid","oak","linen","felt","stone","original","chalk","fog","clay","ash","sage","graphite","linen_oat","linen_moss","linen_blue","linen_rose","felt_cream","felt_slate","ticking_oat","ticking_blue","ticking","oak_natural","oak_pale")),
+}))
+_MATERIAL_COLORS = vol.All(vol.Length(max=10), vol.Schema({
+    vol.Match(r"\A[a-z][a-z0-9_]{0,20}\.[a-z][a-z0-9_]{0,20}\Z"): _COLOR,
+}))
 _CUSTOM_FILL = vol.Schema(
     {
         vol.Required("c"): _COLOR,
@@ -1878,6 +1888,10 @@ DECOR_SCHEMA = vol.All(vol.Any(
     # it, nothing is migrated, and an integration that has this branch reads
     # every older config byte-for-byte as before.
     vol.Schema({**_DECOR_COMMON, vol.Required("kind"): "furniture",
+                vol.Optional("railing"): _RAILING,
+                vol.Optional("material_colors"): _MATERIAL_COLORS,
+                vol.Optional("material_patterns"): _MATERIAL_PATTERNS,
+                vol.Optional("material_modes"): _MATERIAL_MODES,
                 vol.Required("symbol"): _FURN_SYMBOL,
                 vol.Required("x"): _NORM, vol.Required("y"): _NORM,
                 vol.Required("w"): _FURN_SIZE, vol.Required("h"): _FURN_SIZE,
@@ -1897,6 +1911,9 @@ DECOR_SCHEMA = vol.All(vol.Any(
                 vol.Optional("angle"): vol.All(_finite, vol.Range(min=-360.0, max=360.0))},
                extra=vol.ALLOW_EXTRA),
     vol.Schema({**_DECOR_COMMON, vol.Required("kind"): "model3d",
+                vol.Optional("material_colors"): _MATERIAL_COLORS,
+                vol.Optional("material_patterns"): _MATERIAL_PATTERNS,
+                vol.Optional("material_modes"): _MATERIAL_MODES,
                 vol.Required("asset_id"): _DECOR_ASSET_ID,
                 vol.Required("name"): vol.All(str, vol.Length(min=1, max=160)),
                 vol.Required("x"): _NORM, vol.Required("y"): _NORM,
@@ -1954,7 +1971,11 @@ STAIR_SCHEMA = vol.All(
             vol.Optional("length"): _FURN_SIZE,
             vol.Optional("width"): _FURN_SIZE,
             vol.Optional("radius"): _FURN_SIZE,
+            vol.Optional("railing"): _RAILING,
             vol.Optional("height_cm"): STAIR_HEIGHT_CM,
+            vol.Optional("material_colors"): vol.Schema({
+                vol.Optional(key): _COLOR for key in ("stair.tread", "stair.riser", "stair.frame", "stair.posts", "stair.handrail")
+            }),
             vol.Optional("undercut"): bool,
             vol.Optional("color"): _COLOR,
             vol.Optional("opacity"): vol.All(_finite, vol.Range(min=0.0, max=1.0)),

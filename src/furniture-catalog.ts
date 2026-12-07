@@ -1,7 +1,10 @@
 import type { DecorFurniture, DecorModel3d } from './editors/decor/types';
 import { canonicalFurnitureId } from './furniture-id';
+import type { loadPlanViews, ModelFinish } from './model-finishes';
+import type { StairRailing } from './stairs';
+import { railSide } from './stair-railing-options';
 import type { FurniturePart } from './furniture-volume-types';
-import { modelBudget, type LoadedModelAsset, type ModelAssetHost, type ModelAssetRow } from './model-assets';
+import { modelBudget, STOCK_PACKET_LIMIT, type LoadedModelAsset, type ModelAssetHost, type ModelAssetRow } from './model-assets';
 
 const URL = '/api/houseplan/furniture/catalog';
 const HASH = /^[a-f0-9]{64}$/;
@@ -20,6 +23,9 @@ export interface CatalogItem {
   model: string;
   preview: string;
   mask?: string;
+  neutral?: string;
+  finishes?: ModelFinish[];
+  stair_variants?: Record<StairRailing, string>;
   fallback: Omit<FurniturePart, 'name'>[];
 }
 interface CatalogManifest {
@@ -28,6 +34,7 @@ interface CatalogManifest {
   items: Record<string, CatalogItem>;
   objects: Record<string, { bytes: number; kind: 'glb' | 'png' | 'webp'; model?: ModelAssetRow['model'] }>;
   aliases?: Record<string, string>;
+  features?: readonly string[];
 }
 interface CatalogPack {
   reference: { format: 1; version: string; sha256: string };
@@ -90,6 +97,7 @@ export class FurnitureCatalogClient {
   private aliases = new Map<string, string>();
   private readonly parts = new WeakMap<CatalogItem, FurniturePart[]>();
   private readonly failedImages = new Set<string>();
+  private readonly planViews = new Map<CatalogItem, Awaited<ReturnType<typeof loadPlanViews>> | null>();
 
   constructor(private readonly host: ModelAssetHost) {}
 
@@ -106,14 +114,16 @@ export class FurnitureCatalogClient {
       this.items.clear();
       this.aliases.clear();
       this.failedImages.clear();
+      this.planViews.clear();
       const manifests = [...(state.historical ?? []).map(pack => pack.manifest), state.manifest];
       for (const manifest of manifests) {
         if (!manifest) continue;
         for (const [id, item] of Object.entries(manifest.items)) this.items.set(id, item);
         for (const [id, target] of Object.entries(manifest.aliases ?? {})) this.aliases.set(id, target);
+        const contactShadows = manifest.features?.includes('material-finishes') ?? false;
         for (const [id, object] of Object.entries(manifest.objects)) {
           if (!HASH.test(id) || object.kind !== 'glb' || !object.model) continue;
-          this.modelRows.set(id, { asset_id: id, name: id, bytes: object.bytes,
+          this.modelRows.set(id, { asset_id: id, name: id, bytes: object.bytes, contactShadows,
             url: `/api/houseplan/content/furniture/_/${id}.glb`, model: object.model });
         }
       }
@@ -173,6 +183,7 @@ export class FurnitureCatalogClient {
     this.items.clear();
     this.aliases.clear();
     this.failedImages.clear();
+    this.planViews.clear();
   }
 
   async change(value: boolean | File): Promise<void> {
@@ -202,7 +213,7 @@ export class FurnitureCatalogClient {
     return [...this.items.entries()].filter(([, item]) => !item.hidden);
   }
 
-  variant(shape: Pick<DecorFurniture, 'symbol' | 'workstation'>): CatalogItem | undefined {
+  baseVariant(shape: Pick<DecorFurniture, 'symbol' | 'workstation'>): CatalogItem | undefined {
     if (shape.symbol === 'computer' && shape.workstation === 'tower')
       return this.item('computer_tower') ?? this.item(shape.symbol);
     if ((shape.symbol === 'desk' || shape.symbol === 'desk_corner') && shape.workstation === 'mounted')
@@ -210,14 +221,50 @@ export class FurnitureCatalogClient {
     return this.item(shape.symbol);
   }
 
-  preview(value: string | DecorFurniture): string | undefined {
+  variant(shape: Pick<DecorFurniture, 'symbol' | 'workstation' | 'railing' | 'flip_h' | 'flip_v'>): CatalogItem | undefined {
+    const base = this.baseVariant(shape);
+    if (!base?.stair_variants) return base;
+    const side = railSide(shape.railing ?? 'left', !!shape.flip_h !== !!shape.flip_v);
+    return this.item(base.stair_variants[side]) ?? base;
+  }
+
+  private art(item: CatalogItem, shape: Pick<DecorFurniture, 'material_colors' | 'material_patterns' | 'material_modes'>): string | undefined {
+    if (!item.mask || !item.finishes?.length ||
+        (!shape.material_colors && !shape.material_patterns && !shape.material_modes)) return undefined;
+    const prepared = this.planViews.get(item);
+    if (prepared) return prepared.top(shape.material_colors, shape.material_patterns, shape.material_modes);
+    if (this.planViews.has(item)) return undefined;
+    this.planViews.set(item, null);
+    const epoch = this.epoch, planViews = this.planViews;
+    const load = async (name: string) => {
+      const response = await this.host.planHost.http.request(`/api/houseplan/content/furniture/_/${name}`);
+      if (!response.ok) throw Error('catalog preview unavailable');
+      return createImageBitmap(await response.blob());
+    };
+    const views = { base: item.preview + '.webp', mask: item.mask + '.png',
+      neutral: item.neutral ? item.neutral + '.webp' : undefined,
+      widthM: item.width / 100, depthM: item.depth / 100, slots: item.finishes };
+    void import('./model-finishes').then(({ loadPlanViews }) =>
+      loadPlanViews(views, load, '/api/houseplan/content/furniture/_/')).then(prepared => {
+      if (epoch !== this.epoch || !planViews.has(item)) return;
+      planViews.set(item, prepared);
+      this.host.requestUpdate();
+    }).catch(() => { /* Keep the baked preview if a finish mask is unavailable. */ });
+    return undefined;
+  }
+
+  preview(value: string | Pick<DecorFurniture, 'symbol' | 'workstation' | 'railing' | 'flip_h' | 'flip_v'
+    | 'material_colors' | 'material_patterns' | 'material_modes'>): string | undefined {
     const item = typeof value === 'string' ? this.item(value) : this.variant(value);
     if (!item) return undefined;
-    return `/api/houseplan/content/furniture/_/${item.preview}.webp`;
+    return (typeof value !== 'string' ? this.art(item, value) : undefined)
+      ?? '/api/houseplan/content/furniture/_/' + item.preview + '.webp';
   }
 
   mask(shape: DecorFurniture): string | undefined {
-    const hash = this.variant(shape)?.mask;
+    const item = this.variant(shape);
+    if (item?.finishes?.length && (shape.material_colors || shape.material_patterns || shape.material_modes)) return undefined;
+    const hash = item?.mask;
     return hash && HASH.test(hash) ? '/api/houseplan/content/furniture/_/' + hash + '.png' : undefined;
   }
 
@@ -247,7 +294,7 @@ export class FurnitureCatalogClient {
     customAssets: ReadonlyMap<string, LoadedModelAsset>): DecorModel3d[] {
     const resources = new Map(this.modelRows);
     for (const [id, asset] of customAssets) resources.set(id, asset.record);
-    const decisions = modelBudget([...custom, ...stock], resources);
+    const decisions = modelBudget([...custom, ...stock], resources, STOCK_PACKET_LIMIT);
     return stock.filter(item => decisions.get(item.id) === 'pending');
   }
 

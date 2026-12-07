@@ -3,7 +3,7 @@ import { nothing, svg, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { controlMotion } from './ui-motion';
 import {
-  cachedStairMarkup, cachedStairRenderGeometry, stairList, stairStyleVars, stairVisualStyle, type Stair,
+  cachedStairMarkup, cachedStairRenderGeometry, stairList, stairStyleVars, stairVisualStyle, stairFinishes, type Stair,
 } from './stairs';
 import { stairTargetState } from './stairs-editor-model';
 import type { SpaceModel } from './types';
@@ -114,7 +114,7 @@ export class StairViewRuntime {
       const volume = physicalStairVolume(stair, this.owner._cellCm,
         isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0]));
       const style = stairVisualStyle(stair, this.owner._decorStyle);
-      return volume ? [{ id: stair.id, volume, color: style.color }] : [];
+      return volume ? [{ id: stair.id, volume, color: style.color, finishes:stairFinishes(stair) }] : [];
     });
   }
 

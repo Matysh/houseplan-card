@@ -33,7 +33,7 @@ import {
   openingDialogLengthCm, openingDialogNormalizedLength, openingWidthFieldValue,
 } from './opening-dialog-model';
 import { isoWallSectionHeightCm } from './iso-projection';
-import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid, type FurnitureHeightDraft } from './editors/scene-height-input';
+import { sceneHeightInput, sceneHeightText, furnitureHeightDraftInvalid } from './editors/scene-height-input';
 import { openingFeatureFields, type OpeningFeatureFieldOptions } from './editors/opening-features-fields';
 import { transportOpeningOrientations } from './opening-orientation';
 import { openingPropertiesCore, propertiesOpeningSides, openingPlacementSideLabels } from './editors/properties/physical';
@@ -372,7 +372,7 @@ import {
   DECOR_ASSETS_API_VERSION, type DecorAsset,
 } from './decor-assets';
 import { renderLabModels, renderLabModelButton, openLabModelProperties } from './lab-model-editor';
-import { DecorImageEditor } from './decor-image-editor';
+import { DecorImageEditor, type DecorShapeDialog, type FurniturePaletteSelection } from './decor-image-editor';
 import {
   boxAnchors, clamp01, decorCmToUnits, decorStylePatch, decorUnitsToCm, mergeSnapGeometry,
   normalizeAngle, resizeDecorBox, resizedBoxTopLeft, snapDecorPoint, validDecorDraft,
@@ -665,7 +665,7 @@ export interface HouseplanEditorHostPort {
   _decorMove: { id: string; start: number[]; orig: DecorShape; pid: number; moved: boolean; before: SpaceGeometryState | null; selection?: DecorSelectionPress } | null;
   _decorResolvedStyle: (shape?: DecorShape | null) => DecorStyle;
   _decorSel: string | null;
-  _decorShapeDialog: { id: string; kind: "line" | "rect" | "ellipse" | "furniture" | "image"; color: string; opacity: number; widthCm: number; lineStyle?: "solid" | "dashed"; fill?: boolean; fillColor?: string; fillOpacity?: number; lengthCm?: number; sizeWCm?: number; sizeHCm?: number; angle: string; symbol?: string; furnitureHeightCm?: number; furnitureElevationCm?: number; furnitureHeightInput?: FurnitureHeightDraft; assetId?: string; sizeWField?: string; sizeHField?: string; flipH?: boolean; flipV?: boolean; } | null;
+  _decorShapeDialog: DecorShapeDialog | null;
   _decorSmallCm: (value: number) => number;
   _decorSmallField: (cm: number) => number;
   _decorSnapCache: { epoch: number; space: string; height: number; exclude: string; geometry: SnapGeometry; } | null;
@@ -720,7 +720,7 @@ export interface HouseplanEditorHostPort {
   _frame: { id: string; model: SpaceModel; layout: unknown; devs: unknown; far: boolean; grow: boolean; rect: Rect; all: Rect; outliers: number; } | null;
   _freeAreas: any[];
   _fullRegistryHass: any;
-  _furnPalette: { symbol: string; w: number; h: number; } | null;
+  _furnPalette: FurniturePaletteSelection | null;
   _furnCategory: string | null;
   _furnPreviewInput: { raw: [number, number]; free: boolean; } | null;
   _furnTouchPending: FurniturePlacementPress | null;
@@ -4453,6 +4453,8 @@ public _openDecorProperties(shape: DecorShape): void {
       } : {}),
       ...(shape.kind === 'furniture' ? {
         symbol: shape.symbol,
+        railing: shape.railing,
+        materialColors: shape.material_colors, materialPatterns:shape.material_patterns, materialModes:shape.material_modes,
         furnitureHeightCm: shape.height_cm,
         furnitureElevationCm: shape.elevation_cm,
         flipH: !!shape.flip_h,
@@ -4640,7 +4642,7 @@ public _decorSaveShape(): void {
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
         const { width: _legacyWidth, angle: _oldAngle, flip_h: _oldFlipH,
-          flip_v: _oldFlipV, height_cm, elevation_cm, ...rest } = shape;
+          flip_v: _oldFlipV, railing: _oldRailing, height_cm, elevation_cm, ...rest } = shape;
         const height = writesVertical ? d.furnitureHeightCm : height_cm;
         const elevation = writesVertical ? d.furnitureElevationCm : elevation_cm;
         return { ...rest, ...visual,
@@ -4650,6 +4652,10 @@ public _decorSaveShape(): void {
           y: clampCanvasN((cy - h / 2) / this.host._decorH),
           w: w / NORM_W, h: h / this.host._decorH,
           ...(d.symbol ? { symbol: d.symbol } : {}),
+          ...(d.railing && this.host._furnitureCatalog?.item(d.symbol ?? shape.symbol)?.stair_variants ? { railing: d.railing } : {}),
+          ...(d.materialModes ? {material_modes:d.materialModes}:{}),
+          ...(d.materialPatterns ? {material_patterns:d.materialPatterns}:{}),
+          ...(d.materialColors ? {material_colors:d.materialColors} : {}),
           ...(furnitureWcm! < 0 ? { flip_h: true } : {}),
           ...(furnitureHcm! < 0 ? { flip_v: true } : {}),
           ...(angle ? { angle } : {}),
@@ -4973,10 +4979,12 @@ public _renderFurniturePlacementPreview(
 ): TemplateResult | typeof nothing {
   const placement = this._furniturePreviewPlacement();
   if (!placement) return nothing;
-  const href = this.host._display(this.host._furnitureCatalog?.preview(placement.symbol));
+  const palette = this.host._furnPalette;
+  const appearance = { symbol: placement.symbol, railing: palette?.railing, flip_h: palette?.flip_h };
+  const href = this.host._display(this.host._furnitureCatalog?.preview(appearance));
   const art = furnitureGraphic(placement.symbol) ?? { d: 'M0 0 H100 V100 H0 Z', viewW: 100, viewH: 100 };
   const transform = furnitureRenderTransform(
-    placement, NORM_W, this.host._decorH, art.viewW, art.viewH,
+    { ...placement, flip_h: appearance.flip_h }, NORM_W, this.host._decorH, art.viewW, art.viewH,
   );
   const style = this.host._decorStyle;
   if (href) return svg`<image class="furniture-placement-preview" data-symbol=${placement.symbol}
@@ -5021,14 +5029,14 @@ public _furnPlace(raw: number[], free = false, pointerType = 'mouse'): void {
     if (!sp) return;
     const before = this._geometrySnapshot();
     const id = 'df' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    const shape: any = {
-      id, kind: 'furniture', symbol: placement.symbol,
+    const palette = this.host._furnPalette;
+    const shape = {
+      id, kind: 'furniture' as const, ...(placement.angle ? { angle: placement.angle } : {}), symbol: placement.symbol,
       x: placement.x, y: placement.y, w: placement.w, h: placement.h,
       ...decorStylePatch(this.host._decorStyle, false),
+      ...(palette?.railing ? { railing: palette.railing } : {}),
+      ...(palette?.flip_h ? { flip_h: true } : {}),
     };
-    // a straight piece stores no angle at all, exactly as a straight label
-    // stores none (docs/DECOR-EDITOR.md §5.3)
-    if (placement.angle) shape.angle = placement.angle;
     sp.decor = [...this.host._decorList, shape];
     this.host._decorSel = id;
     // …and the editor goes back to the tool that can move what was just placed

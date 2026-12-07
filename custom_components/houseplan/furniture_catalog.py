@@ -144,13 +144,16 @@ class FurnitureCatalog:
         async with self.lock:
             await self._save_options()
 
-    async def _get(self, path: str, limit: int, *, conditional: bool = False) -> tuple[bytes | None, str | None]:
+    async def _get(self, path: str, limit: int, *, conditional: bool = False,
+                   optional: bool = False) -> tuple[bytes | None, str | None]:
         session = async_get_clientsession(self.hass)
         headers = {"If-None-Match": self.etag} if conditional and self.etag else None
         async with session.get(f"{CATALOG_ORIGIN}/v1/{path}", headers=headers, allow_redirects=False,
                                timeout=ClientTimeout(total=40)) as response:
             if conditional and response.status == 304:
                 return None, self.etag
+            if optional and response.status == 404:
+                return None, None
             if response.status != 200:
                 raise CatalogError("catalog_unavailable")
             return await _bounded_body(response, limit), response.headers.get("ETag")
@@ -211,7 +214,10 @@ class FurnitureCatalog:
 
     async def _check_latest(self) -> None:
         try:
-            pointer_raw, etag = await self._get("latest.json", MAX_MANIFEST, conditional=bool(self.active))
+            pointer_raw, etag = await self._get("latest-material-finishes.json", MAX_MANIFEST,
+                                                conditional=bool(self.active), optional=True)
+            if pointer_raw is None and etag is None:
+                pointer_raw, etag = await self._get("latest.json", MAX_MANIFEST, conditional=bool(self.active))
             if pointer_raw is not None:
                 pointer = validate_pointer(pointer_raw)
                 ref = validate_ref({k: pointer[k] for k in ("format", "version", "sha256")})

@@ -71,6 +71,28 @@ def test_pack_validates_objects_and_keeps_last_version_on_corruption(tmp_path):
         parse_manifest(encode(second))
 
 
+
+def test_detailed_manifest_checks_materials_and_rail_references():
+    manifest, _ = catalog()
+    manifest["features"] = ["material-finishes"]
+    item = manifest["items"]["chair"]
+    mask = "1" * 64
+    manifest["objects"][mask] = {"kind": "png", "bytes": 1}
+    item["mask"] = mask
+    item["finishes"] = [{"key": "furn.seat", "color": "#223344", "surface": "fabric", "pattern": "linen"}]
+    item["stair_variants"] = {"left": "chair", "right": "right", "both": "both", "none": "none"}
+    for side in ("right", "both", "none"):
+        manifest["items"][side] = {key: value for key, value in item.items() if key != "stair_variants"}
+        manifest["items"][side]["hidden"] = True
+    assert parse_manifest(encode(manifest)) == manifest
+    corrupt = copy.deepcopy(manifest)
+    corrupt["items"]["chair"]["finishes"].append({"key": "furn.seat", "color": "#ff0000"})
+    with pytest.raises(CatalogError, match="invalid_finishes"):
+        parse_manifest(encode(corrupt))
+    item["stair_variants"]["right"] = "missing"
+    with pytest.raises(CatalogError, match="invalid_stair_variants"):
+        parse_manifest(encode(manifest))
+
 def test_house_v2_references_catalog_and_keeps_user_bytes(tmp_path):
     store = CatalogStore(tmp_path / "catalog")
     manifest, files = catalog()
@@ -105,8 +127,10 @@ async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashe
     responses = {"latest.json": encode(metadata), f"packages/{metadata['archive']['sha256']}.zip": package}
     requests = []
 
-    async def download(path, _limit, **_kwargs):
+    async def download(path, _limit, *, optional=False, **_kwargs):
         requests.append(path)
+        if optional and path not in responses:
+            return None, None
         return responses[path], "etag"
 
     service._get = download
@@ -116,9 +140,11 @@ async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashe
     service.start()
     assert service.job is first
     await first
-    assert len(requests) == 2 and service.active[0]["version"] == "first"
+    assert requests == ["latest-material-finishes.json", "latest.json", f"packages/{metadata['archive']['sha256']}.zip"]
+    assert service.active[0]["version"] == "first"
     newer = copy.deepcopy(manifest)
     newer["version"] = "second"
+    newer["features"] = ["material-finishes"]
     new_model = glb(lambda _: None, *(value * 1.1 for value in VERTICES))
     new_hash = digest(new_model)
     row = {"bytes": len(new_model), "kind": "glb", "model": validate_model(new_model).wire()}
@@ -126,13 +152,14 @@ async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashe
     newer["items"]["new_chair"] = {**newer["items"]["chair"], "model": new_hash, "future_note": "ignored"}
     new_package = archive(newer, {**files, f"objects/{new_hash}.glb": new_model})
     metadata = pointer(newer, new_package)
-    responses = {"latest.json": encode(metadata), f"manifests/{metadata['sha256']}.json": encode(newer),
+    responses = {"latest-material-finishes.json": encode(metadata), f"manifests/{metadata['sha256']}.json": encode(newer),
                  f"objects/{new_hash}.glb": new_model}
     requests.clear()
     service.checked_until = 0
     service.start()
     await service.job
-    assert service.active[0]["version"] == "second" and len(requests) == 3
+    assert service.active[0]["version"] == "second"
+    assert requests == ["latest-material-finishes.json", f"manifests/{metadata['sha256']}.json", f"objects/{new_hash}.glb"]
     await service.settings(False)
     service.checked_until = 0
     service.start()

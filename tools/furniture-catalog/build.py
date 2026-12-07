@@ -13,7 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from custom_components.houseplan.core.furniture_catalog import (  # noqa: E402
-    digest, encode, manifest_ref, parse_manifest, validate_object,
+    digest,
+    encode,
+    manifest_ref,
+    parse_manifest,
+    validate_object,
 )
 from custom_components.houseplan.core.model_assets import validate_model  # noqa: E402
 
@@ -38,9 +42,13 @@ def model_bytes(symbol: str, row: dict, normalized: Path, compact: Path | None) 
     return detailed
 
 
-def build(archive_path: Path, normalized: Path, output: Path, version: str, compact: Path | None = None) -> None:
+def build(archive_path: Path, normalized: Path, output: Path, version: str, compact: Path | None = None,
+          *, detailed: bool = False, license_path: Path | None = None) -> None:
+    if detailed and license_path is None:
+        raise ValueError("The detailed catalog requires an explicit license file")
     base = json.loads((ROOT / "assets/furniture/houseplan-0.4.1/pack.json").read_bytes())
     builtins = {item["id"]: item for item in base["symbols"]}
+    names = json.loads(Path(__file__).with_name("detailed-names.json").read_bytes()) if detailed else {}
     files: dict[str, bytes] = {}
     objects: dict[str, dict] = {}
     items: dict[str, dict] = {}
@@ -60,6 +68,7 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
         required = {*builtins, "desk_mounted", "desk_corner_mounted", "computer_tower"}
         if not required.issubset(catalog):
             raise ValueError("The release must retain all stock pieces and workstation variants")
+        symbols_by_asset = {row["sha256"]: symbol for symbol, row in catalog.items()} if detailed else {}
         for symbol, row in catalog.items():
             if not re.fullmatch(r"[a-z0-9_]{1,32}", symbol):
                 raise ValueError("Invalid catalog symbol")
@@ -70,13 +79,25 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
             expected = builtins.get(symbol)
             if expected and (row["width"], row["depth"]) != (expected["width_cm"], expected["depth_cm"]):
                 raise ValueError(f"{symbol} changed its footprint")
-            model = add(model_bytes(symbol, row, normalized, compact), "glb")
+            if detailed:
+                direct = source.read(row["glb"])
+                if digest(direct) != row["sha256"]:
+                    raise ValueError(f"{symbol} changed its source asset")
+                model = add(direct, "glb")
+            else:
+                model = add(model_bytes(symbol, row, normalized, compact), "glb")
             item = {field: row[field] for field in ("width", "depth", "height", "elevation")}
+            section = row.get("section")
+            family = row.get("stair_set", {}).get("family", symbol)
+            name = names.get(symbol) or names.get(family) or row.get("name_en") or (source_symbol or {}).get("name_en")
+            if not name:
+                raise ValueError(f"Missing English name: {symbol}")
             item.update({
-                "name": {"ru": row["name"], "en": row.get("name_en") or (source_symbol or {})["name_en"]},
-                "group": row.get("group") or (source_symbol or {})["group"],
-                "category": row.get("category") or (source_symbol or {})["menu_icon"],
-                "hidden": row.get("hidden", symbol in required and symbol not in builtins),
+                "name": {"ru": row["name"], "en": name},
+                "group": "other" if row.get("group") == "extras" else row.get("group") or (source_symbol or {})["group"],
+                "category": section or row.get("category") or (source_symbol or {}).get("menu_icon") or "furniture",
+                "hidden": (row.get("show_in_catalog", True) is False) if detailed
+                else row.get("hidden", symbol in required and symbol not in builtins),
                 "anchor": "base-center", "front": "positive-z",
                 "model": model,
                 "fallback": [{"x": 0, "y": 0, "w": 1, "h": 1, "radius": .06,
@@ -85,10 +106,21 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
             })
             if row["views"].get("mask"):
                 item["mask"] = add(source.read(row["views"]["mask"]), "png")
+            if detailed:
+                if slots := row["views"].get("slots"):
+                    item["finishes"] = slots
+                if neutral := row["views"].get("neutral"):
+                    item["neutral"] = add(source.read(neutral), "webp")
+                if family == symbol and (stairs := row.get("stair_set")):
+                    item["stair_variants"] = {
+                        side: symbols_by_asset[variant["asset"]] for side, variant in stairs["members"].items()
+                    }
             items[symbol] = item
-        license_text = source.read("LICENSE-furniture.txt")
+        license_text = license_path.read_bytes() if license_path else source.read("LICENSE-furniture.txt")
     manifest = {"format": 1, "version": version, "items": items, "objects": objects,
                 "aliases": {"cactus": "exercise"}}
+    if detailed:
+        manifest["features"] = ["material-finishes"]
     raw = encode(manifest)
     parse_manifest(raw)
     ref = manifest_ref(manifest, digest(raw))
@@ -101,7 +133,8 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
     archive_hash = hashlib.sha256(archive_bytes).hexdigest()
     files[f"packages/{archive_hash}.zip"] = archive_bytes
     files[f"manifests/{ref['sha256']}.json"] = raw
-    files["latest.json"] = encode({**ref, "archive": {"sha256": archive_hash, "bytes": len(archive_bytes)}})
+    pointer = "latest-material-finishes.json" if detailed else "latest.json"
+    files[pointer] = encode({**ref, "archive": {"sha256": archive_hash, "bytes": len(archive_bytes)}})
     for name, data in files.items():
         path = output / "v1" / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -116,8 +149,11 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("version")
     parser.add_argument("--compact", type=Path, help="Prefer compact models that keep the original bounds")
+    parser.add_argument("--detailed", action="store_true", help="Keep authored materials and publish the enhanced pointer")
+    parser.add_argument("--license", type=Path, dest="license_path", help="License and attribution document to include in the ZIP")
     args = parser.parse_args()
-    build(args.owner_zip, args.normalized_glbs, args.output, args.version, args.compact)
+    build(args.owner_zip, args.normalized_glbs, args.output, args.version, args.compact,
+          detailed=args.detailed, license_path=args.license_path)
 
 
 if __name__ == "__main__":

@@ -71,6 +71,8 @@ const ADDRESS = [
     [/^(?:src\/furniture-catalog\.ts|custom_components\/houseplan\/(?:core\/)?furniture_catalog\.py|tools\/furniture-catalog\/)/,
         ['tests_backend/test_furniture_catalog.py', 'test/furniture-catalog.test.mjs'],
         ['demo/smoke_furniture_catalog.mjs']],
+    [/^(?:src\/(?:furniture-catalog|stock-model-shadow|stair-rail|model-finishes|furniture-patterns)\.ts|tools\/furniture-catalog\/)/,
+        ['tests_backend/test_furniture_finishes.py'], ['demo/smoke_furniture_showrooms.mjs']],
     [/^src\/editors\/hp-icon-picker\.ts$/, ['demo/smoke_device_icon_picker.mjs'], ['demo/smoke_standalone_entry.mjs']],
     [/^src\/editors\/space-dialog-draft\.ts$/, ['test/space-settings-945.test.mjs'], ['demo/smoke_space_settings_form.mjs']],
     [/^src\/standalone-icon-catalog\.ts$/, ['test/bundle-assets.test.mjs','demo/smoke_standalone_entry.mjs']],

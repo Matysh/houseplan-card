@@ -40,6 +40,7 @@ export interface ModelAssetRow {
   name: string;
   url: string;
   bytes: number;
+  contactShadows?: boolean;
   used_by?: { space_id: string; decor_id: string }[];
   model: { min: Extent; max: Extent; triangles: number; packets: number; texels: number };
 }
@@ -342,8 +343,10 @@ export async function loadModelThumbnail(host: ModelAssetHost, row: ModelAssetRo
   });
 }
 
+export const STOCK_PACKET_LIMIT = 384;
+
 export function modelBudget(
-  shapes: readonly DecorModel3d[], resources: ReadonlyMap<string, ModelAssetRow>,
+  shapes: readonly DecorModel3d[], resources: ReadonlyMap<string, ModelAssetRow>, packetLimit = 192,
 ): Map<string, ModelStatus> {
   const statuses = new Map<string, ModelStatus>();
   const resident = new Set<string>();
@@ -355,7 +358,7 @@ export function modelBudget(
       continue;
     }
     const asset = record.model, newTexels = resident.has(shape.asset_id) ? 0 : asset.texels;
-    if (triangles + asset.triangles > 500_000 || packets + asset.packets > 192 || texels + newTexels > 24_000_000) {
+    if (triangles + asset.triangles > 500_000 || packets + asset.packets > packetLimit || texels + newTexels > 24_000_000) {
       statuses.set(shape.id, 'over-budget');
       continue;
     }
@@ -408,7 +411,7 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
   // A warm floor is complete in this render, without a Promise/missing-model
   // frame between the tab change and the ordinary entrance animation.
   if (!retry && shapes.every(shape => state.resolve.has(shape.asset_id))) {
-    const decisions = modelBudget(shapes, state.resolve);
+    const decisions = modelBudget(shapes, state.resolve, stock ? STOCK_PACKET_LIMIT : 192);
     const next = new Map<string, LoadedModelAsset>();
     let warm = true;
     for (const shape of shapes) {
@@ -447,7 +450,7 @@ export function ensureModelViews(host: ModelAssetHost, shapes: readonly DecorMod
           for (const id of slice) catalogFailures.set(id, failure);
         }
       }
-      const decisions = modelBudget(shapes, state.resolve);
+      const decisions = modelBudget(shapes, state.resolve, stock ? STOCK_PACKET_LIMIT : 192);
       const failures = new Map<string, ModelLoadError>();
       const complete = new Map<string, LoadedModelAsset>();
       const prepare = async (shape: DecorModel3d) => {

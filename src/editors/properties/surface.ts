@@ -1,3 +1,5 @@
+import '../furniture-surface';
+import type {SurfaceSlot,SurfaceMaps} from '../../furniture-patterns';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { ref } from 'lit/directives/ref.js';
@@ -14,7 +16,8 @@ export interface PropertiesField {
   value: number | string | boolean | { color: string; opacity: number; noFill?: boolean } | DecorGroupColorState | null;
   mode?: 'readonly' | 'disabled'; unit?: 'cm' | '%' | '°' | '';
   min?: number; max?: number; step?: number; placeholder?: number;
-  control?: 'color' | 'group-color' | 'select' | 'text' | 'toggle' | 'action' | 'choices';
+  material?:{slot:SurfaceSlot;maps:SurfaceMaps};
+  control?: 'material' | 'color' | 'finish' | 'group-color' | 'select' | 'text' | 'toggle' | 'action' | 'choices';
   wide?: boolean; action?: string; icon?: string;
   options?: { value: string; label: string }[];
   reason?: PropertiesString;
@@ -32,7 +35,7 @@ export interface PropertiesSurface {
 }
 export interface PropertiesSurfacePort {
   t(key: PropertiesString, vars?: Record<string, string | number>): string;
-  imperial: boolean; dark?: boolean; inlineColors: boolean; controller: PropertiesFieldController; pickerLabels: ColorPickerLabels;
+  imperial: boolean; language?:string; dark?: boolean; inlineColors: boolean; controller: PropertiesFieldController; pickerLabels: ColorPickerLabels;
   decorShortcuts?: boolean;
   geometryHint?(key?:PropertiesString):unknown;
   action(key: string): void;
@@ -95,7 +98,21 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
   };
   const value = draft?.raw ?? (typeof field.value === 'number' ? port.number(field, field.value) : String(field.value ?? ''));
   let control: TemplateResult;
-  if (field.control === 'group-color') {
+  if(field.control==='material' && field.material){
+    return html`<div class="hp-prop-field wide" data-property=${field.key}>
+      <hp-furniture-surface data-material=${field.material.slot.key} .finishSlot=${field.material.slot} .maps=${field.material.maps} .label=${label} .lang=${port.language}
+        .pickerLabels=${port.pickerLabels} .disabled=${disabled||readonly||pending}
+        @hp-surface-edit=${(e:CustomEvent<string>)=>port.edit(field,e.detail,true)}></hp-furniture-surface></div>`;
+  }
+  if (field.control === 'finish') {
+    control = html`<div class="hp-prop-control"><hp-color-opacity id=${id}
+      .label=${label} .triggerLabel=${label} .color=${value} .showOpacity=${false}
+      .pickerLabels=${port.pickerLabels} .readout=${value.toUpperCase()} hide-label flat-swatch
+      .disabled=${disabled || readonly || pending}
+      @hp-color-opacity-close=${(e:Event) => { (e.currentTarget as HpColorOpacity).color=value; }}
+      @hp-color-opacity-commit=${(e:CustomEvent<{color:string}>) => port.edit(field,e.detail.color,true)}>
+      </hp-color-opacity></div>`;
+  } else if (field.control === 'group-color') {
     const initial = field.value as DecorGroupColorState;
     const state = readGroupColorDraft(draft?.raw ?? '') ?? groupColorDraft(initial);
     const color = state.touchedColor ? state.hex : initial.color;

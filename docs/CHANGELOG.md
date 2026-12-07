@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add detailed 2D and 3D furniture and holiday decor, editable finishes per part, and handrail controls for stairs. Two showroom floors can be imported for a preview (#1714).
 - Review and apply AI-proposed edits to a saved floor through MCP (#1713).
 - Reuse measured viewport sizes and the resolved room hover color when drawing the plan (#1712).
 

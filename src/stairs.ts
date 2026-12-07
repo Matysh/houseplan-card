@@ -34,7 +34,10 @@ export function stairStrokePrintMm(printScale: unknown): number {
 export type StraightStairDirection = 'forward' | 'backward';
 export type SpiralStairDirection = 'clockwise' | 'counterclockwise';
 
+export type StairRailing = 'left'|'right'|'none'|'both';
 interface StairCommon {
+  railing?: StairRailing;
+  material_colors?: Record<string,string>;
   id: string;
   x: number;
   y: number;
@@ -48,6 +51,17 @@ interface StairCommon {
   fill_opacity?: number;
 }
 
+export const STAIR_FINISHES = {'stair.tread':'#b89f80','stair.riser':'#eeede6','stair.frame':'#dddcd5','stair.posts':'#494b49','stair.handrail':'#ae9273'} as const;
+export function stairFinishes(stair: Stair) {
+  if (!stair.material_colors) return undefined;
+  return {
+    posts:safeStoredColor(stair.material_colors?.['stair.posts'], STAIR_FINISHES['stair.posts']),
+    handrail:safeStoredColor(stair.material_colors?.['stair.handrail'], STAIR_FINISHES['stair.handrail']),
+    tread:safeStoredColor(stair.material_colors?.['stair.tread'], STAIR_FINISHES['stair.tread']),
+    riser:safeStoredColor(stair.material_colors?.['stair.riser'], STAIR_FINISHES['stair.riser']),
+    frame:safeStoredColor(stair.material_colors?.['stair.frame'], STAIR_FINISHES['stair.frame']),
+  };
+}
 export interface StairVisualStyle {
   color: string;
   opacity: number;
@@ -165,8 +179,11 @@ export function stairStyleVars(
   fallback: Pick<StairVisualStyle, 'color' | 'opacity'> = DEFAULT_STAIR_VISUAL_STYLE,
 ): string {
   const style = stairVisualStyle(stair, fallback);
+  const finishes = stairFinishes(stair), painted = stair.material_colors;
   return `--hp-stair-line:${style.color};--hp-stair-line-opacity:${style.opacity};`
-    + `--hp-stair-fill:${style.fillColor};--hp-stair-fill-opacity:${style.fillOpacity};`
+    + `--hp-stair-fill:${painted?.['stair.tread'] ? finishes?.tread : style.fillColor};--hp-stair-fill-opacity:${painted?.['stair.tread'] ? 1 : style.fillOpacity};`
+    + (painted?.['stair.frame'] ? `--hp-stair-frame:${finishes?.frame};` : '')
+    + (painted?.['stair.riser'] ? `--hp-stair-riser:${finishes?.riser};` : '')
     + `--hp-stair-stroke:${stairStrokeUnits(cellCm, gridPitch)}`;
 }
 
@@ -218,6 +235,19 @@ const worldPoint = (stair: Stair, localX: number, localY: number, scale: number)
   return [stair.x * scale + dx, stair.y * scale + dy];
 };
 
+export function stairRailPlan(stair:Stair,scale=NORM_W):string[] {
+  const mode = stair.railing ?? 'none';
+  return (['left','right'] as const).filter(s=>mode==='both'||mode===s).map(s=>{
+    let pts:[number,number][];
+    if(stair.kind==='straight'){
+      const y = (s === 'left' ? -1 : 1) * (stair.direction === 'backward' ? -1 : 1) * stair.width * .46;pts=[worldPoint(stair,-stair.length*.49,y,scale),worldPoint(stair,stair.length*.49,y,scale)];
+    } else {
+      const positive=stair.direction==='clockwise',r=stair.radius*((s==='left')===positive?.96:.23);
+      pts=Array.from({length:73},(_,j)=>{const a=(.01+j*.98/72)*Math.PI*2*(positive?1:-1);return worldPoint(stair,r*Math.cos(a),r*Math.sin(a),scale)});
+    }
+    return 'M '+pts.map(p=>p.join(' ')).join(' L ');
+  });
+}
 export function stairOutline(stair: Stair, scale = NORM_W, circleSegments = 64): number[][] {
   if (stair.kind === 'straight') {
     const halfLength = stair.length * scale / 2;

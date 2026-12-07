@@ -30,6 +30,10 @@ SYMBOL = re.compile(r"[a-z0-9_]{1,32}")
 VERSION = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}")
 OBJECT_TYPES = {"glb": "model/gltf-binary", "webp": "image/webp", "png": "image/png"}
 GROUPS = {"furniture", "appliance", "sanitary", "other"}
+RAIL_SIDES = {"left", "right", "both", "none"}
+FINISH_KEY = re.compile(r"[a-z][a-z0-9_]{0,20}\.[a-z][a-z0-9_]{0,20}")
+FINISH_COLOR = re.compile(r"#[a-fA-F0-9]{6}")
+FINISH_PATTERNS = {"solid", "oak", "linen", "felt", "ticking", "oak_fine", "stone"}
 CACHE_GRACE = 7 * 24 * 60 * 60
 
 
@@ -84,7 +88,7 @@ def validate_pointer(raw: bytes) -> dict:
     return value
 
 
-def _model_metrics(value: Any) -> bool:
+def _model_metrics(value: Any, detailed: bool) -> bool:
     if not isinstance(value, dict):
         return False
     for field in ("min", "max"):
@@ -92,9 +96,9 @@ def _model_metrics(value: Any) -> bool:
         if not isinstance(values, list) or len(values) != 3 or not all(number(v, -100, 100) for v in values):
             return False
     return (all(a < b for a, b in zip(value["min"], value["max"], strict=True))
-            and type(value.get("packets")) is int and 1 <= value["packets"] <= 3
-            and type(value.get("triangles")) is int and 1 <= value["triangles"] <= 9000
-            and type(value.get("texels")) is int and value["texels"] == 0)
+            and type(value.get("packets")) is int and 1 <= value["packets"] <= (8 if detailed else 3)
+            and type(value.get("triangles")) is int and 1 <= value["triangles"] <= (12000 if detailed else 9000)
+            and type(value.get("texels")) is int and 0 <= value["texels"] <= (512 * 1024 if detailed else 0))
 
 
 def _fallback(value: Any) -> bool:
@@ -117,13 +121,16 @@ def parse_manifest(raw: bytes) -> dict:
     if (not isinstance(objects, dict) or not 1 <= len(objects) <= MAX_OBJECTS
             or not isinstance(items, dict) or not 1 <= len(items) <= MAX_OBJECTS):
         raise CatalogError("invalid_manifest")
+    detailed = value.get("features") == ["material-finishes"]
+    if "features" in value and not detailed:
+        raise CatalogError("invalid_manifest")
     expanded = 0
     for sha, record in objects.items():
         if (not matches(sha, HASH) or not isinstance(record, dict)
                 or not isinstance(record.get("kind"), str) or record["kind"] not in OBJECT_TYPES or type(record.get("bytes")) is not int
                 or not 1 <= record["bytes"] <= MAX_OBJECT):
             raise CatalogError("invalid_object")
-        if record["kind"] == "glb" and not _model_metrics(record.get("model")):
+        if record["kind"] == "glb" and not _model_metrics(record.get("model"), detailed):
             raise CatalogError("model_budget")
         expanded += record["bytes"]
     if expanded > MAX_EXPANDED:
@@ -148,6 +155,30 @@ def parse_manifest(raw: bytes) -> dict:
         require_object(item.get("preview"), "webp")
         if "mask" in item:
             require_object(item["mask"], "png")
+        if "neutral" in item:
+            require_object(item["neutral"], "webp")
+        if "finishes" in item:
+            finishes = item["finishes"]
+            if not isinstance(finishes, list) or not 1 <= len(finishes) <= 10 or "mask" not in item:
+                raise CatalogError("invalid_finishes")
+            keys: set[str] = set()
+            for slot in finishes:
+                if (not isinstance(slot, dict) or not matches(slot.get("key"), FINISH_KEY)
+                        or not matches(slot.get("color"), FINISH_COLOR)
+                        or not isinstance(slot.get("surface", "hard"), str)
+                        or slot.get("surface", "hard") not in {"hard", "fabric"}
+                        or not isinstance(slot.get("pattern", "solid"), str)
+                        or slot.get("pattern", "solid") not in FINISH_PATTERNS
+                        or not isinstance(slot.get("authored", False), bool)
+                        or slot["key"] in keys):
+                    raise CatalogError("invalid_finishes")
+                keys.add(slot["key"])
+        if "stair_variants" in item:
+            variants = item["stair_variants"]
+            if (not isinstance(variants, dict) or set(variants) != RAIL_SIDES
+                    or variants["left"] != key
+                    or any(not matches(symbol, SYMBOL) or symbol not in items for symbol in variants.values())):
+                raise CatalogError("invalid_stair_variants")
     aliases = value.get("aliases", {})
     if not isinstance(aliases, dict) or any(not matches(key, SYMBOL) or not matches(target, SYMBOL)
                                            or key in items or target not in items

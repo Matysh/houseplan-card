@@ -19,6 +19,8 @@ import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
 import type { IsoRenderScene } from './iso-scene-geometry';
 import type { DecorFurniture, DecorModel3d } from './editors/decor/types';
 import type { SpaceDisplay } from './logic';
+import { stairRail } from './stair-rail';
+import type { stairFinishes } from './stairs';
 import { straightStairInk, type PhysicalStairVolume } from './stairs-volume';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
@@ -124,7 +126,7 @@ export interface Plan3dWorldInput {
   modelAssets?: ReadonlyMap<string, LoadedModelAsset>;
   modelAssetRevision?: string | number;
   roofWindows?: import('./roof-window-geometry').RoofWindow[];
-  stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string }[];
+  stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string; finishes?: ReturnType<typeof stairFinishes> }[];
   ribbons?: readonly Plan3dLedRibbon[];
   cellCm: number;
   visualScale: number;
@@ -731,16 +733,22 @@ export class Plan3dWorld {
     });
   }
 
-  private updateStairs(stairs: NonNullable<Plan3dWorldInput['stairs']>): void {
-    const key = stairs.flatMap(({ id, volume, color }) => [id, volume, color]);
+  private updateStairs(stairs: NonNullable<Plan3dWorldInput['stairs']>, unit: number): void {
+    const key = stairs.flatMap(({ id, volume, color, finishes }) =>
+      [id, volume, color, finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, unit]);
     if (same(key, this.stairKey)) return;
-    const meshes = stairs.flatMap(({ id, volume, color }) => {
+    const meshes = stairs.flatMap(({ id, volume, color, finishes }) => {
       const pigment = new Color(color);
       const top = colorString(new Color('#f7fbfc').lerp(pigment, .12));
       const side = colorString(new Color('#e4edf0').lerp(pigment, .16));
       const faces = [true, false].map(cap => volume.faces.filter(face => face.cap === cap).map(face => [face.vertices]));
-      const solid = faces.map((surfaces, index) => {
-        const mesh = this.mesh(planFaceMesh(surfaces), [{ color: index ? side : top, opacity: index ? .34 : .47, lit: true }]);
+      const finishedFaces = finishes ? [volume.faces.filter(face => face.name.startsWith('tread-') && face.cap),
+        volume.faces.filter(face => face.name.startsWith('riser-') || face.name.startsWith('tread-') && !face.cap),
+        volume.faces.filter(face => !face.name.startsWith('riser-') && !face.name.startsWith('tread-'))]
+        .map(group => group.map(face => [face.vertices])) : faces;
+      const solid = finishedFaces.map((surfaces, index) => {
+        const material = finishes ? [finishes.tread, finishes.riser, finishes.frame][index] : index ? side : top;
+        const mesh = this.mesh(planFaceMesh(surfaces), [{ color: material, opacity: finishes ? 1 : index ? .34 : .47, lit: true }]);
         mesh.userData.plan3dPick = { id: `stair:${id}` };
         return mesh;
       });
@@ -748,7 +756,15 @@ export class Plan3dWorld {
         ? lineInk(new BufferGeometry().setAttribute('position',
           new Float32BufferAttribute(straightStairInk(volume.faces), 3)), color, .3)
         : faceInk(faces.flat(), color, .3);
-      return [...solid, ink];
+      const rails = stairRail(volume, unit).flatMap((surfaces, index) => {
+        if (!surfaces.length) return [];
+        const color = index ? finishes?.handrail ?? '#ae9273' : finishes?.posts ?? '#494b49';
+        const mesh = this.mesh(planFaceMesh(surfaces.map(face => [face])), [{ color, opacity: 1, lit: true }]);
+        mesh.userData.plan3dPick = { id: 'stair:' + id };
+        mesh.name = 'stair:' + id + (index ? ':handrail' : ':posts');
+        return [mesh];
+      });
+      return [...solid, ...rails, ink];
     });
     this.replace(this.stairs, meshes);
     this.stairKey = key;
@@ -1243,7 +1259,7 @@ export class Plan3dWorld {
     this.updateFloorInk(input.floorInk);
     this.updateWallBase(input.wallBase, display, cellCm);
     this.updateRooms(contrastColors ? [] : input.rooms);
-    this.updateStairs(input.stairs ?? []);
+    this.updateStairs(input.stairs ?? [], gridVisualUnits(1, cellCm));
     this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
     const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,

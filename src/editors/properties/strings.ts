@@ -8,7 +8,17 @@ const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cance
   swing_center:'opening.features.swing_center', placement_side:'opening.features.placement_side',
   light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture',
   stair_shape:'stairs.shape_3d',stair_solid:'stairs.solid',stair_undercut:'stairs.undercut'} as const satisfies Record<string,I18nKey>;
-const en = {
+const en = {stair_railing:'Handrail going up',rail_left:'Left',rail_right:'Right',rail_both:'Both sides',rail_none:'No handrail',pattern:'Surface',pattern_default:'Catalog default',pattern_solid:'Smooth',pattern_oak:'Oak',pattern_linen:'Linen',pattern_felt:'Felt',pattern_stone:'Limestone',
+  finish_frame:'Frame', finish_headboard:'Headboard', finish_linen:'Sheet', finish_cover:'Bedcover',
+  finish_pillows:'Pillows', finish_seat:'Seat', finish_back:'Backrest',
+  finish_posts:'Balusters', finish_handrail:'Handrail', finish_riser:'Risers',
+  finish_hob:'Hob surface',
+  finish_top:'Top', finish_legs:'Legs', finish_shelves:'Shelves', finish_glass:'Glass', finish_screen:'Display',
+  finish_controls:'Controls', finish_inner:'Interior', finish_ceramic:'Bowl', finish_trim:'Trim',
+  finish_textile:'Textile', finish_tread:'Treads', finish_soil:'Soil', finish_foliage:'Leaves',
+  finish_ornaments:'Baubles',finish_paper:'Wrapping paper',finish_ribbon:'Ribbon',finish_snow:'Snow or fur',finish_coat:'Coat and hat',finish_scarf:'Scarf',finish_cuff:'White trim',finish_skin:'Face and hands',finish_eyes:'Eyes',finish_cable:'Wire',finish_garland:'Tinsel',finish_lights:'Bulbs',finish_fabric:'Fabric',finish_stars:'Stars',finish_berries:'Berries',finish_needles:'Needles',
+  finish_pot:'Planter', finish_burners:'Cooking zones', finish_fittings:'Fittings', finish_logs:'Logs',
+  finish_body:'Case', finish_fronts:'Drawer fronts', finish_hardware:'Handles',
   stair_shape: 'Stair shape · 3D',
   stair_solid: 'Solid',
   stair_undercut: 'Open stepped underside',
@@ -77,7 +87,17 @@ const en = {
    variable_search: 'Search entities', none: '—',
 };
 type Key = keyof typeof en;
-const ru: Record<Key, string> = {
+const ru: Record<Key, string> = {stair_railing:'Перила по ходу подъёма',rail_left:'Слева',rail_right:'Справа',rail_both:'С обеих сторон',rail_none:'Без перил',pattern:'Фактура',pattern_default:'Из каталога',pattern_solid:'Гладкая',pattern_oak:'Дуб',pattern_linen:'Лён',pattern_felt:'Войлок',pattern_stone:'Известняк',
+  finish_frame:'Каркас', finish_headboard:'Изголовье', finish_linen:'Простыня', finish_cover:'Покрывало',
+  finish_pillows:'Подушки', finish_seat:'Сиденье', finish_back:'Спинка',
+  finish_posts:'Стойки перил', finish_handrail:'Поручень', finish_riser:'Подступенки',
+  finish_hob:'Варочная поверхность',
+  finish_top:'Столешница', finish_legs:'Опоры', finish_shelves:'Полки', finish_glass:'Стекло', finish_screen:'Экран',
+  finish_controls:'Панель управления', finish_inner:'Внутренняя отделка', finish_ceramic:'Чаша', finish_trim:'Окантовка',
+  finish_textile:'Полотно', finish_tread:'Проступи', finish_soil:'Грунт', finish_foliage:'Листва',
+  finish_ornaments:'Шары',finish_paper:'Упаковка',finish_ribbon:'Лента',finish_snow:'Снег или мех',finish_coat:'Шуба и колпак',finish_scarf:'Шарф',finish_cuff:'Светлая отделка',finish_skin:'Лицо и руки',finish_eyes:'Глаза',finish_cable:'Провод',finish_garland:'Мишура',finish_lights:'Лампочки',finish_fabric:'Ткань',finish_stars:'Звёзды',finish_berries:'Ягоды',finish_needles:'Хвоя',
+  finish_pot:'Кашпо', finish_burners:'Конфорки', finish_fittings:'Фурнитура', finish_logs:'Поленья',
+  finish_body:'Корпус', finish_fronts:'Фасады', finish_hardware:'Ручки',
   stair_shape: 'Форма лестницы · 3D',
   stair_solid: 'Сплошная',
   stair_undercut: 'С вырезом снизу',
@@ -147,14 +167,14 @@ const ru: Record<Key, string> = {
 };
 export type PropertiesString = Key;
 const localized: Record<string, Partial<Record<Key,string>>> = {
-  de: { wall_dimensions:'Maße',wall_dimension_unavailable:'Maß nicht bestimmbar',
+  de: { stair_railing:'Geländer in Aufstiegsrichtung',rail_left:'Links',rail_right:'Rechts',rail_both:'Beidseitig',rail_none:'Ohne Geländer',wall_dimensions:'Maße',wall_dimension_unavailable:'Maß nicht bestimmbar',
     wall_dimensions_axis_fallback:'Für einige Abschnitte wird die Achsenlänge angezeigt.',
     wall_dimensions_boundary:'Die Maße der Grenzlinie einer Wand ohne Dicke werden angezeigt.',
     wall_dimensions_boundary_hint:'Länge entlang der Achse. Die Maße der Grenzlinie werden im Plan angezeigt.',
     wall_dimensions_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt.',
     wall_dimensions_axis_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt. Für einige Abschnitte wird die Achsenlänge angezeigt.',
     contour_context: 'A und B sind die Endpunkte der ausgewählten Wand. Verschieben Sie ihre Knoten im Plan: Verbundene Nachbarwände werden mitbewegt.', into_room: 'In den Raum „{name}“', outside: 'Nach außen' },
-  fr: { wall_dimensions:'Dimensions',wall_dimension_unavailable:'Dimension indéterminée',
+  fr: { stair_railing:'Rampe dans le sens de la montée',rail_left:'À gauche',rail_right:'À droite',rail_both:'Des deux côtés',rail_none:'Sans rampe',wall_dimensions:'Dimensions',wall_dimension_unavailable:'Dimension indéterminée',
     wall_dimensions_axis_fallback:'Certains tronçons affichent leur longueur selon l’axe.',
     wall_dimensions_boundary:'Les dimensions de la ligne de délimitation d’un mur d’épaisseur nulle sont affichées.',
     wall_dimensions_boundary_hint:'Longueur selon l’axe. Les dimensions de la ligne de délimitation sont affichées sur le plan.',

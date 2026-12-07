@@ -26,8 +26,13 @@ import type { SpaceModel } from './types';
 import { helpLabel, unitInput } from './editors/form-kit';
 import { sceneHeightInput, sceneHeightText } from './editors/scene-height-input';
 import { isoDisplayWallHeight } from './iso-projection';
+import { STAIR_FINISHES } from './stairs';
+import { finishFields } from './editors/finish-fields';
+import { langOf } from './i18n';
+import type { ColorPickerLabels } from './hp-color-opacity';
 
 type StairDialog = {
+  materialColors?: Record<string,string>;
   id: string;
   kind: Stair['kind'];
   length: string;
@@ -37,6 +42,7 @@ type StairDialog = {
   height: string;
   heightBadInput?: boolean;
   undercut: boolean;
+  railing?: Stair['railing'];
   direction: Stair['direction'];
   targetSpaceId: string;
   color: string;
@@ -76,6 +82,7 @@ type StairDraft = {
  * these implementation details private to the card while this module keeps the
  * stairs feature out of the already size-limited card core. */
 export interface StairEditorHostPort {
+  _colorPickerLabels: ColorPickerLabels;
   hass: unknown;
   _mode: 'view' | 'plan' | 'devices' | 'decor';
   _tool: MarkupTool;
@@ -373,8 +380,10 @@ export class StairEditorRuntime {
       kind: stair.kind,
       ...fields,
       direction: stair.direction,
+      railing: stair.railing,
       undercut: stair.kind === 'straight' && stair.undercut === true,
       targetSpaceId: stair.target_space_id || '',
+      materialColors: stair.material_colors,
       ...visual,
       opened: fields,
     };
@@ -419,8 +428,10 @@ export class StairEditorRuntime {
     }
     next = {
       ...next,
+      ...(dialog.railing ? { railing: dialog.railing } : {}),
       angle: normalizeStairAngle(angle),
       target_space_id: dialog.targetSpaceId || null,
+      ...(dialog.materialColors ? {material_colors:dialog.materialColors} : {}),
       ...stairVisualFields(dialog),
     } as Stair;
     if (ascending && height.ok && dialog.height !== dialog.opened.height) {
@@ -745,6 +756,12 @@ export class StairEditorRuntime {
         ${dialog.kind === 'straight'
           ? html`${field('length', 'stairs.length')}${field('width', 'stairs.width')}`
           : field('radius', 'stairs.radius')}
+        <label for="native-stair-rail">${this.owner._t('stairs.railing')}</label>
+        <hp-settings-select><select id="native-stair-rail" class="areasel"
+          @change=${(event: Event) => this.updateDialog({ railing: (event.target as HTMLSelectElement).value as Stair['railing'] })}>
+          ${(['left', 'right', 'both', 'none'] as const).map(value =>
+            html`<option value=${value} ?selected=${(dialog.railing ?? 'none') === value}>${this.owner._t(`stairs.rail_${value}`)}</option>`)}
+        </select></hp-settings-select>
         ${ascending ? html`
           <label for="stair-height-3d">${helpLabel(this.owner._t('stairs.height_3d'), html`<hp-help instant
             .ariaLabel=${this.owner._t('stairs.height_3d')} .text=${this.owner._t('stairs.height_3d_hint')}></hp-help>`)}</label>
@@ -771,7 +788,10 @@ export class StairEditorRuntime {
           @hp-color-opacity-change=${(event: CustomEvent<{ color: string; opacity: number }>) =>
             this.updateDialog({ color: event.detail.color, opacity: event.detail.opacity })}>
         </hp-color-opacity>
-        <hp-color-opacity .label=${this.owner._t('stairs.fill_color')}
+          ${finishFields(Object.entries(STAIR_FINISHES).map(([key,color])=>({key,color})),dialog.materialColors,
+            langOf(this.owner.hass as {language?:string}),this.owner._colorPickerLabels,(key,color)=>
+              this.updateDialog({materialColors:{...dialog.materialColors,[key]:color}}))}
+          <hp-color-opacity .label=${this.owner._t('stairs.fill_color')}
           .color=${dialog.fillColor} .opacity=${dialog.fillOpacity}
           .opacityLabel=${this.owner._t('space.opacity')}
           @hp-color-opacity-change=${(event: CustomEvent<{ color: string; opacity: number }>) =>

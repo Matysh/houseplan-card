@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1714,
+  "baseStable": "v2.1.0",
+  "category": "major",
+  "rationale": "Expands the built-in furniture catalog with detailed 3D models and introduces editable per-part finishes and stair handrails.",
+  "summary": {
+    "ru": "В каталоге появилась детальная мебель и новогодний декор. Можно менять отделку отдельных деталей и сторону перил по ходу подъёма.",
+    "en": "The catalog adds detailed furniture and holiday decor, with editable finishes and handrails selectable in the direction of ascent."
+  }
+}

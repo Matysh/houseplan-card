@@ -1,0 +1,1265 @@
+{
+  "format": "houseplan-export",
+  "export_version": 2,
+  "kind": "space",
+  "created_at": "2026-12-07T00:00:00Z",
+  "source_fingerprint": "sha256:d355e2b9d4b2e197a4296d18a76ffa020247839d24765ce1dfc3e9a86fb8d332",
+  "card_version": "2.1.1",
+  "integration_version": "2.1.1",
+  "model_version": 11,
+  "payload": {
+    "config": {
+      "spaces": [
+        {
+          "id": "pilot_furniture_floor",
+          "title": "3-й этаж · Мебель",
+          "cell_cm": 10.0,
+          "plan_url": null,
+          "plan_aspect": null,
+          "view_box": [
+            0.0,
+            -0.3125,
+            0.8958333333333334,
+            1.3375
+          ],
+          "settings": {
+            "show_names": false,
+            "show_borders": true,
+            "fill_mode": "custom",
+            "custom_fill": {
+              "c": "#c8c8c0",
+              "a": 1.0
+            },
+            "room_color": "#c8c8c0",
+            "room_opacity": 1.0,
+            "wall_fill": {
+              "c": "#a4a8a4",
+              "a": 0.34
+            },
+            "transparent_walls_3d": true,
+            "wall_section_height_cm": 280,
+            "name_color": {
+              "c": "#c8c8c0",
+              "a": 1
+            },
+            "bg_mode": "static"
+          },
+          "rooms": [
+            {
+              "id": "pilot_furniture_floor_room",
+              "name": "Зал мебели",
+              "poly": [
+                [
+                  0.0,
+                  -0.3125
+                ],
+                [
+                  0.8958333333333334,
+                  -0.3125
+                ],
+                [
+                  0.8958333333333334,
+                  1.025
+                ],
+                [
+                  0.0,
+                  1.025
+                ]
+              ],
+              "wall_ids": [
+                "pilot_furniture_floor_w0",
+                "pilot_furniture_floor_w1",
+                "pilot_furniture_floor_w2",
+                "pilot_furniture_floor_w3"
+              ]
+            }
+          ],
+          "walls": [
+            {
+              "key": "0.450000,-0.312500@0.0000",
+              "a": [
+                0.0,
+                -0.3125
+              ],
+              "b": [
+                0.8958333333333334,
+                -0.3125
+              ],
+              "cm": 12.0
+            },
+            {
+              "key": "0.895833,0.354167@1.5706",
+              "a": [
+                0.8958333333333334,
+                -0.3125
+              ],
+              "b": [
+                0.8958333333333334,
+                1.025
+              ],
+              "cm": 12.0
+            },
+            {
+              "key": "0.450000,1.025000@0.0000",
+              "a": [
+                0.8958333333333334,
+                1.025
+              ],
+              "b": [
+                0.0,
+                1.025
+              ],
+              "cm": 12.0
+            },
+            {
+              "key": "0.000000,0.354167@1.5706",
+              "a": [
+                0.0,
+                1.025
+              ],
+              "b": [
+                0.0,
+                -0.3125
+              ],
+              "cm": 12.0
+            }
+          ],
+          "wall_segments": [
+            {
+              "id": "pilot_furniture_floor_w0",
+              "a": [
+                0.0,
+                -0.3125
+              ],
+              "b": [
+                0.8958333333333334,
+                -0.3125
+              ],
+              "cm": 12.0
+            },
+            {
+              "id": "pilot_furniture_floor_w1",
+              "a": [
+                0.8958333333333334,
+                -0.3125
+              ],
+              "b": [
+                0.8958333333333334,
+                1.025
+              ],
+              "cm": 12.0
+            },
+            {
+              "id": "pilot_furniture_floor_w2",
+              "a": [
+                0.8958333333333334,
+                1.025
+              ],
+              "b": [
+                0.0,
+                1.025
+              ],
+              "cm": 12.0
+            },
+            {
+              "id": "pilot_furniture_floor_w3",
+              "a": [
+                0.0,
+                1.025
+              ],
+              "b": [
+                0.0,
+                -0.3125
+              ],
+              "cm": 12.0
+            }
+          ],
+          "partitions": [],
+          "wall_columns": [],
+          "openings": [],
+          "stairs": [
+            {
+              "id": "gallery_stair_spiral",
+              "kind": "spiral",
+              "x": 0.108333333,
+              "y": -0.208333333,
+              "radius": 0.042916667,
+              "direction": "clockwise",
+              "railing": "left",
+              "angle": 0.0,
+              "color": "#4b5255",
+              "opacity": 1.0,
+              "fill_color": "#bfa88b",
+              "fill_opacity": 0.68
+            }
+          ],
+          "led_strips": [],
+          "decor": [
+            {
+              "id": "gallery_stairs",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.275,
+              "y": -0.26666666666666666,
+              "w": 0.041666666666666664,
+              "h": 0.11666666666666667,
+              "height_cm": 234,
+              "elevation_cm": 0,
+              "symbol": "stairs"
+            },
+            {
+              "id": "gallery_stairs_landing",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.456458333,
+              "y": -0.264375,
+              "w": 0.112083333,
+              "h": 0.112083333,
+              "height_cm": 270,
+              "elevation_cm": 0,
+              "symbol": "stairs_landing"
+            },
+            {
+              "id": "gallery_wardrobe",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.060416667,
+              "y": 0.1,
+              "w": 0.075,
+              "h": 0.025,
+              "height_cm": 212,
+              "elevation_cm": 0,
+              "symbol": "wardrobe"
+            },
+            {
+              "id": "gallery_wall_unit",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.222916667,
+              "y": 0.103125,
+              "w": 0.1,
+              "h": 0.01875,
+              "height_cm": 193,
+              "elevation_cm": 5,
+              "symbol": "wall_unit"
+            },
+            {
+              "id": "gallery_bookshelf",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.414583333,
+              "y": 0.105208333,
+              "w": 0.041666666666666664,
+              "h": 0.014583333,
+              "height_cm": 193,
+              "elevation_cm": 3,
+              "symbol": "bookshelf"
+            },
+            {
+              "id": "gallery_shelf_floor",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.55,
+              "y": 0.105208333,
+              "w": 0.041666666666666664,
+              "h": 0.014583333,
+              "height_cm": 193,
+              "elevation_cm": 3,
+              "symbol": "shelf_floor"
+            },
+            {
+              "id": "gallery_fireplace",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.68125,
+              "y": 0.10416666666666667,
+              "w": 0.05,
+              "h": 0.016666666666666666,
+              "height_cm": 105,
+              "elevation_cm": 0,
+              "symbol": "fireplace"
+            },
+            {
+              "id": "gallery_plant",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.822916667,
+              "y": 0.10416666666666667,
+              "w": 0.016666666666666666,
+              "h": 0.016666666666666666,
+              "height_cm": 112,
+              "elevation_cm": 0,
+              "symbol": "plant"
+            },
+            {
+              "id": "gallery_kitchen_wall",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.05416666666666667,
+              "y": 0.236458333,
+              "w": 0.025,
+              "h": 0.014583333,
+              "height_cm": 70,
+              "elevation_cm": 145,
+              "symbol": "kitchen_wall"
+            },
+            {
+              "id": "gallery_kitchen_wall_corner",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.129398148,
+              "y": 0.23125,
+              "w": 0.025,
+              "h": 0.025,
+              "height_cm": 70,
+              "elevation_cm": 145,
+              "symbol": "kitchen_wall_corner"
+            },
+            {
+              "id": "gallery_shelf_wall",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.20462963,
+              "y": 0.238541667,
+              "w": 0.041666666666666664,
+              "h": 0.010416667,
+              "height_cm": 22,
+              "elevation_cm": 121,
+              "symbol": "shelf_wall"
+            },
+            {
+              "id": "gallery_hood",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.296527778,
+              "y": 0.23333333333333334,
+              "w": 0.025,
+              "h": 0.020833333333333332,
+              "height_cm": 68,
+              "elevation_cm": 170,
+              "symbol": "hood"
+            },
+            {
+              "id": "gallery_ac",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.371759259,
+              "y": 0.238541667,
+              "w": 0.0375,
+              "h": 0.010416667,
+              "height_cm": 28,
+              "elevation_cm": 215,
+              "symbol": "ac"
+            },
+            {
+              "id": "gallery_water_heater",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.459490741,
+              "y": 0.234375,
+              "w": 0.01875,
+              "h": 0.01875,
+              "height_cm": 98,
+              "elevation_cm": 96,
+              "symbol": "water_heater"
+            },
+            {
+              "id": "gallery_tv_wall",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.528472222,
+              "y": 0.240625,
+              "w": 0.05,
+              "h": 0.00625,
+              "height_cm": 69,
+              "elevation_cm": 100,
+              "symbol": "tv_wall"
+            },
+            {
+              "id": "gallery_tv",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.628703704,
+              "y": 0.237916667,
+              "w": 0.05,
+              "h": 0.011666667,
+              "height_cm": 81,
+              "elevation_cm": 0,
+              "symbol": "tv"
+            },
+            {
+              "id": "gallery_computer_tower",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.728935185,
+              "y": 0.23125,
+              "w": 0.0125,
+              "h": 0.025,
+              "height_cm": 48,
+              "elevation_cm": 0,
+              "symbol": "computer_tower"
+            },
+            {
+              "id": "gallery_computer",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.7916666666666666,
+              "y": 0.23125,
+              "w": 0.05,
+              "h": 0.025,
+              "height_cm": 125,
+              "elevation_cm": 0,
+              "symbol": "computer"
+            },
+            {
+              "id": "gallery_kitchen_floor",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.05416666666666667,
+              "y": 0.323333333,
+              "w": 0.025,
+              "h": 0.025,
+              "height_cm": 91,
+              "elevation_cm": 0,
+              "symbol": "kitchen_floor"
+            },
+            {
+              "id": "gallery_kitchen_floor_corner",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.13333333333333333,
+              "y": 0.317083333,
+              "w": 0.0375,
+              "h": 0.0375,
+              "height_cm": 91,
+              "elevation_cm": 0,
+              "symbol": "kitchen_floor_corner"
+            },
+            {
+              "id": "gallery_island_breakfast",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.225,
+              "y": 0.31666666666666665,
+              "w": 0.0625,
+              "h": 0.038333333,
+              "height_cm": 92,
+              "elevation_cm": 0,
+              "symbol": "island_breakfast"
+            },
+            {
+              "id": "gallery_cooktop_two",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.3416666666666667,
+              "y": 0.325416667,
+              "w": 0.0125,
+              "h": 0.020833333333333332,
+              "height_cm": 5.5,
+              "elevation_cm": 88,
+              "symbol": "cooktop_two"
+            },
+            {
+              "id": "gallery_stove",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.4083333333333333,
+              "y": 0.323333333,
+              "w": 0.025,
+              "h": 0.025,
+              "height_cm": 5.5,
+              "elevation_cm": 88,
+              "symbol": "stove"
+            },
+            {
+              "id": "gallery_oven",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.4875,
+              "y": 0.323333333,
+              "w": 0.025,
+              "h": 0.025,
+              "height_cm": 80,
+              "elevation_cm": 4,
+              "symbol": "oven"
+            },
+            {
+              "id": "gallery_fridge",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.5666666666666667,
+              "y": 0.322291667,
+              "w": 0.025,
+              "h": 0.027083333,
+              "height_cm": 188,
+              "elevation_cm": 0,
+              "symbol": "fridge"
+            },
+            {
+              "id": "gallery_dishwasher",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.6458333333333334,
+              "y": 0.323333333,
+              "w": 0.025,
+              "h": 0.025,
+              "height_cm": 84,
+              "elevation_cm": 0,
+              "symbol": "dishwasher"
+            },
+            {
+              "id": "gallery_kitchen_sink",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.725,
+              "y": 0.325416667,
+              "w": 0.025,
+              "h": 0.020833333333333332,
+              "height_cm": 34,
+              "elevation_cm": 73,
+              "symbol": "kitchen_sink"
+            },
+            {
+              "id": "gallery_kitchen_sink_double",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.8041666666666667,
+              "y": 0.325416667,
+              "w": 0.0375,
+              "h": 0.020833333333333332,
+              "height_cm": 33,
+              "elevation_cm": 74,
+              "symbol": "kitchen_sink_double"
+            },
+            {
+              "id": "gallery_cabinet_sink",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.05416666666666667,
+              "y": 0.434166667,
+              "w": 0.03333333333333333,
+              "h": 0.020833333333333332,
+              "height_cm": 92,
+              "elevation_cm": 12,
+              "symbol": "cabinet_sink"
+            },
+            {
+              "id": "gallery_sink",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.132083333,
+              "y": 0.435208333,
+              "w": 0.025,
+              "h": 0.01875,
+              "height_cm": 57,
+              "elevation_cm": 42,
+              "symbol": "sink"
+            },
+            {
+              "id": "gallery_shower",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.201666667,
+              "y": 0.425833333,
+              "w": 0.0375,
+              "h": 0.0375,
+              "height_cm": 210,
+              "elevation_cm": 0,
+              "symbol": "shower"
+            },
+            {
+              "id": "gallery_bathtub",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.28375,
+              "y": 0.428958333,
+              "w": 0.07083333333333333,
+              "h": 0.03125,
+              "height_cm": 73,
+              "elevation_cm": 0,
+              "symbol": "bathtub"
+            },
+            {
+              "id": "gallery_bathtub_corner",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.399166667,
+              "y": 0.415416667,
+              "w": 0.058333333333333334,
+              "h": 0.058333333333333334,
+              "height_cm": 73,
+              "elevation_cm": 0,
+              "symbol": "bathtub_corner"
+            },
+            {
+              "id": "gallery_toilet",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.502083333,
+              "y": 0.43,
+              "w": 0.016666666666666666,
+              "h": 0.029166666666666667,
+              "height_cm": 82,
+              "elevation_cm": 0,
+              "symbol": "toilet"
+            },
+            {
+              "id": "gallery_toilet_built_in",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.563333333,
+              "y": 0.433125,
+              "w": 0.016666666666666666,
+              "h": 0.022916667,
+              "height_cm": 27,
+              "elevation_cm": 18,
+              "symbol": "toilet_built_in"
+            },
+            {
+              "id": "gallery_bidet",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.624583333,
+              "y": 0.432083333,
+              "w": 0.016666666666666666,
+              "h": 0.025,
+              "height_cm": 57,
+              "elevation_cm": 0,
+              "symbol": "bidet"
+            },
+            {
+              "id": "gallery_bidet_built_in",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.685833333,
+              "y": 0.434166667,
+              "w": 0.016666666666666666,
+              "h": 0.020833333333333332,
+              "height_cm": 39,
+              "elevation_cm": 18,
+              "symbol": "bidet_built_in"
+            },
+            {
+              "id": "gallery_washer",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.747083333,
+              "y": 0.432083333,
+              "w": 0.025,
+              "h": 0.025,
+              "height_cm": 81,
+              "elevation_cm": 4,
+              "symbol": "washer"
+            },
+            {
+              "id": "gallery_dryer",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.8166666666666667,
+              "y": 0.432083333,
+              "w": 0.025,
+              "h": 0.025,
+              "height_cm": 81,
+              "elevation_cm": 4,
+              "symbol": "dryer"
+            },
+            {
+              "id": "gallery_bed_single",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.05416666666666667,
+              "y": 0.534166667,
+              "w": 0.0375,
+              "h": 0.08333333333333333,
+              "height_cm": 88,
+              "elevation_cm": 0,
+              "symbol": "bed_single"
+            },
+            {
+              "id": "gallery_bed_double",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.137380952,
+              "y": 0.534166667,
+              "w": 0.06666666666666667,
+              "h": 0.08333333333333333,
+              "height_cm": 88,
+              "elevation_cm": 0,
+              "symbol": "bed_double"
+            },
+            {
+              "id": "gallery_nightstand",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.249761905,
+              "y": 0.5675,
+              "w": 0.020833333333333332,
+              "h": 0.016666666666666666,
+              "height_cm": 52,
+              "elevation_cm": 0,
+              "symbol": "nightstand"
+            },
+            {
+              "id": "gallery_sofa",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.316309524,
+              "y": 0.557083333,
+              "w": 0.075,
+              "h": 0.0375,
+              "height_cm": 85,
+              "elevation_cm": 0,
+              "symbol": "sofa"
+            },
+            {
+              "id": "gallery_sofa_three_seat",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.43702381,
+              "y": 0.557083333,
+              "w": 0.1,
+              "h": 0.0375,
+              "height_cm": 85,
+              "elevation_cm": 0,
+              "symbol": "sofa_three_seat"
+            },
+            {
+              "id": "gallery_sofa_corner_right",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.582738095,
+              "y": 0.540416667,
+              "w": 0.10833333333333334,
+              "h": 0.07083333333333333,
+              "height_cm": 85,
+              "elevation_cm": 0,
+              "symbol": "sofa_corner_right"
+            },
+            {
+              "id": "gallery_armchair",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.736785714,
+              "y": 0.557083333,
+              "w": 0.0375,
+              "h": 0.0375,
+              "height_cm": 85,
+              "elevation_cm": 0,
+              "symbol": "armchair"
+            },
+            {
+              "id": "gallery_pouf_round",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.82,
+              "y": 0.565,
+              "w": 0.021666667,
+              "h": 0.021666667,
+              "height_cm": 44,
+              "elevation_cm": 0,
+              "symbol": "pouf_round"
+            },
+            {
+              "id": "gallery_desk",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.05416666666666667,
+              "y": 0.696666667,
+              "w": 0.058333333333333334,
+              "h": 0.029166666666666667,
+              "height_cm": 75,
+              "elevation_cm": 0,
+              "symbol": "desk"
+            },
+            {
+              "id": "gallery_desk_corner",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.175595238,
+              "y": 0.677916667,
+              "w": 0.06666666666666667,
+              "h": 0.06666666666666667,
+              "height_cm": 75,
+              "elevation_cm": 0,
+              "symbol": "desk_corner"
+            },
+            {
+              "id": "gallery_desk_mounted",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.305357143,
+              "y": 0.696666667,
+              "w": 0.058333333333333334,
+              "h": 0.029166666666666667,
+              "height_cm": 126,
+              "elevation_cm": 0,
+              "symbol": "desk_mounted"
+            },
+            {
+              "id": "gallery_desk_corner_mounted",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.426785714,
+              "y": 0.677916667,
+              "w": 0.06666666666666667,
+              "h": 0.06666666666666667,
+              "height_cm": 126,
+              "elevation_cm": 0,
+              "symbol": "desk_corner_mounted"
+            },
+            {
+              "id": "gallery_armchair_office",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.556547619,
+              "y": 0.697708333,
+              "w": 0.027083333,
+              "h": 0.027083333,
+              "height_cm": 102,
+              "elevation_cm": 0,
+              "symbol": "armchair_office"
+            },
+            {
+              "id": "gallery_chair_bar",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.64672619,
+              "y": 0.70125,
+              "w": 0.01875,
+              "h": 0.02,
+              "height_cm": 118,
+              "elevation_cm": 0,
+              "symbol": "chair_bar"
+            },
+            {
+              "id": "gallery_chair",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.728571429,
+              "y": 0.700833333,
+              "w": 0.020833333333333332,
+              "h": 0.020833333333333332,
+              "height_cm": 89,
+              "elevation_cm": 0,
+              "symbol": "chair"
+            },
+            {
+              "id": "gallery_exercise",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.8125,
+              "y": 0.68625,
+              "w": 0.029166666666666667,
+              "h": 0.05,
+              "height_cm": 115,
+              "elevation_cm": 0,
+              "symbol": "exercise"
+            },
+            {
+              "id": "gallery_table_dining",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.05416666666666667,
+              "y": 0.809166667,
+              "w": 0.06666666666666667,
+              "h": 0.0375,
+              "height_cm": 75,
+              "elevation_cm": 0,
+              "symbol": "table_dining"
+            },
+            {
+              "id": "gallery_table_round",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.17202381,
+              "y": 0.805,
+              "w": 0.04583333333333333,
+              "h": 0.04583333333333333,
+              "height_cm": 75,
+              "elevation_cm": 0,
+              "symbol": "table_round"
+            },
+            {
+              "id": "gallery_table_dining_oval",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.269047619,
+              "y": 0.807083333,
+              "w": 0.075,
+              "h": 0.041666666666666664,
+              "height_cm": 75,
+              "elevation_cm": 0,
+              "symbol": "table_dining_oval"
+            },
+            {
+              "id": "gallery_table_dining_rounded",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.395238095,
+              "y": 0.809166667,
+              "w": 0.06666666666666667,
+              "h": 0.0375,
+              "height_cm": 75,
+              "elevation_cm": 0,
+              "symbol": "table_dining_rounded"
+            },
+            {
+              "id": "gallery_cabinet_tv",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.513095238,
+              "y": 0.818541667,
+              "w": 0.058333333333333334,
+              "h": 0.01875,
+              "height_cm": 51,
+              "elevation_cm": 0,
+              "symbol": "cabinet_tv"
+            },
+            {
+              "id": "gallery_cabinet_shoe",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.622619048,
+              "y": 0.820625,
+              "w": 0.03333333333333333,
+              "h": 0.014583333,
+              "height_cm": 92,
+              "elevation_cm": 0,
+              "symbol": "cabinet_shoe"
+            },
+            {
+              "id": "gallery_console_drawers",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.707142857,
+              "y": 0.8208333333333333,
+              "w": 0.046666667,
+              "h": 0.014166667,
+              "height_cm": 80,
+              "elevation_cm": 0,
+              "symbol": "console_drawers"
+            },
+            {
+              "id": "gallery_shoe_rack_open",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.805,
+              "y": 0.820625,
+              "w": 0.036666667,
+              "h": 0.014583333,
+              "height_cm": 49,
+              "elevation_cm": 0,
+              "symbol": "shoe_rack_open"
+            },
+            {
+              "id": "gallery_coffee_table",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.05416666666666667,
+              "y": 0.927916667,
+              "w": 0.05,
+              "h": 0.025,
+              "height_cm": 38,
+              "elevation_cm": 0,
+              "symbol": "coffee_table"
+            },
+            {
+              "id": "gallery_coffee_table_round",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.198,
+              "y": 0.92375,
+              "w": 0.03333333333333333,
+              "h": 0.03333333333333333,
+              "height_cm": 38,
+              "elevation_cm": 0,
+              "symbol": "coffee_table_round"
+            },
+            {
+              "id": "gallery_coffee_table_oval",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.325166667,
+              "y": 0.927916667,
+              "w": 0.05,
+              "h": 0.025,
+              "height_cm": 38,
+              "elevation_cm": 0,
+              "symbol": "coffee_table_oval"
+            },
+            {
+              "id": "gallery_coffee_table_rounded",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.469,
+              "y": 0.927916667,
+              "w": 0.05,
+              "h": 0.025,
+              "height_cm": 38,
+              "elevation_cm": 0,
+              "symbol": "coffee_table_rounded"
+            },
+            {
+              "id": "gallery_bench_upholstered",
+              "kind": "furniture",
+              "angle": 0.0,
+              "x": 0.612833333,
+              "y": 0.93125,
+              "w": 0.051666667,
+              "h": 0.018333333,
+              "height_cm": 46,
+              "elevation_cm": 0,
+              "symbol": "bench_upholstered"
+            },
+            {
+              "id": "gallery_media_console_low",
+              "kind": "furniture",
+              "x": 0.072916668,
+              "y": -0.035833333,
+              "w": 0.075,
+              "h": 0.017499999,
+              "height_cm": 38,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "media_console_low"
+            },
+            {
+              "id": "gallery_tv_on_media_console_low",
+              "kind": "furniture",
+              "x": 0.080416665,
+              "y": -0.032708334,
+              "w": 0.060000002,
+              "h": 0.01125,
+              "height_cm": 90,
+              "elevation_cm": 38,
+              "angle": 0.0,
+              "symbol": "media_tv_pedestal"
+            },
+            {
+              "id": "gallery_media_console_open",
+              "kind": "furniture",
+              "x": 0.22083333333333333,
+              "y": -0.035416667,
+              "w": 0.06666666666666667,
+              "h": 0.016666666666666666,
+              "height_cm": 52,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "media_console_open"
+            },
+            {
+              "id": "gallery_tv_on_media_console_open",
+              "kind": "furniture",
+              "x": 0.224166665,
+              "y": -0.032708334,
+              "w": 0.060000002,
+              "h": 0.01125,
+              "height_cm": 90,
+              "elevation_cm": 52,
+              "angle": 0.0,
+              "symbol": "media_tv_pedestal"
+            },
+            {
+              "id": "gallery_media_tv_pedestal",
+              "kind": "furniture",
+              "x": 0.372083332,
+              "y": -0.032708334,
+              "w": 0.060000002,
+              "h": 0.01125,
+              "height_cm": 90,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "media_tv_pedestal"
+            },
+            {
+              "id": "gallery_plant_monstera",
+              "kind": "furniture",
+              "x": 0.509583334,
+              "y": -0.043333333,
+              "w": 0.034999999,
+              "h": 0.032499999,
+              "height_cm": 108,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "plant_monstera"
+            },
+            {
+              "id": "gallery_plant_ficus",
+              "kind": "furniture",
+              "x": 0.614166666,
+              "y": -0.04,
+              "w": 0.030000001,
+              "h": 0.025833334,
+              "height_cm": 151,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "plant_ficus"
+            },
+            {
+              "id": "gallery_plant_palm",
+              "kind": "furniture",
+              "x": 0.7125,
+              "y": -0.046666667,
+              "w": 0.041666666666666664,
+              "h": 0.039166667,
+              "height_cm": 163,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "plant_palm"
+            },
+            {
+              "id": "gallery_plant_sansevieria",
+              "kind": "furniture",
+              "x": 0.828541667,
+              "y": -0.035416667,
+              "w": 0.017916666,
+              "h": 0.016666666666666666,
+              "height_cm": 69,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "plant_sansevieria"
+            },
+            {
+              "id": "gallery_stairs_u180",
+              "kind": "furniture",
+              "x": 0.705833336,
+              "y": -0.274166668,
+              "w": 0.088333329,
+              "h": 0.13166667,
+              "height_cm": 372.225,
+              "elevation_cm": 0,
+              "angle": 90.0,
+              "symbol": "stairs_u180"
+            },
+            {
+              "id": "gallery_rug",
+              "kind": "furniture",
+              "x": 0.701666667,
+              "y": 0.935416667,
+              "w": 0.08333333333333333,
+              "h": 0.058333333333333334,
+              "height_cm": 1.2,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "rug"
+            },
+            {
+              "id": "gallery_rug_round",
+              "kind": "furniture",
+              "x": 0.824583334,
+              "y": 0.932916667,
+              "w": 0.063333333,
+              "h": 0.063333333,
+              "height_cm": 1.3,
+              "elevation_cm": 0,
+              "angle": 0.0,
+              "symbol": "rug_round"
+            }
+          ],
+          "plan_graph": {
+            "version": 1,
+            "nodes": [
+              {
+                "id": "pilot_furniture_floor_n0",
+                "p": [
+                  "l",
+                  "0",
+                  "-75"
+                ]
+              },
+              {
+                "id": "pilot_furniture_floor_n1",
+                "p": [
+                  "l",
+                  "215",
+                  "-75"
+                ]
+              },
+              {
+                "id": "pilot_furniture_floor_n2",
+                "p": [
+                  "l",
+                  "215",
+                  "246"
+                ]
+              },
+              {
+                "id": "pilot_furniture_floor_n3",
+                "p": [
+                  "l",
+                  "0",
+                  "246"
+                ]
+              }
+            ],
+            "edges": [
+              {
+                "id": "pilot_furniture_floor_w0",
+                "from": "pilot_furniture_floor_n0",
+                "to": "pilot_furniture_floor_n1",
+                "kind": "wall",
+                "cm": 12
+              },
+              {
+                "id": "pilot_furniture_floor_w1",
+                "from": "pilot_furniture_floor_n1",
+                "to": "pilot_furniture_floor_n2",
+                "kind": "wall",
+                "cm": 12
+              },
+              {
+                "id": "pilot_furniture_floor_w2",
+                "from": "pilot_furniture_floor_n2",
+                "to": "pilot_furniture_floor_n3",
+                "kind": "wall",
+                "cm": 12
+              },
+              {
+                "id": "pilot_furniture_floor_w3",
+                "from": "pilot_furniture_floor_n3",
+                "to": "pilot_furniture_floor_n0",
+                "kind": "wall",
+                "cm": 12
+              }
+            ],
+            "rooms": [
+              {
+                "room": "pilot_furniture_floor_room",
+                "edges": [
+                  {
+                    "kind": "wall",
+                    "id": "pilot_furniture_floor_w0",
+                    "reverse": false
+                  },
+                  {
+                    "kind": "wall",
+                    "id": "pilot_furniture_floor_w1",
+                    "reverse": false
+                  },
+                  {
+                    "kind": "wall",
+                    "id": "pilot_furniture_floor_w2",
+                    "reverse": false
+                  },
+                  {
+                    "kind": "wall",
+                    "id": "pilot_furniture_floor_w3",
+                    "reverse": false
+                  }
+                ]
+              }
+            ],
+            "dependencies": []
+          }
+        }
+      ],
+      "markers": []
+    },
+    "layout": {}
+  },
+  "placement_manifest": [],
+  "content_manifest": [],
+  "transfer": {
+    "dropped_marker_links": 0
+  }
+}

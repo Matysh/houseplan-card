@@ -1,5 +1,8 @@
 /** GLB decoding, previews and WebGL scene meshes. */
+import { prepareStockModelShadows } from './stock-model-shadow';
 import { LabModelAmbient } from './lab-model-ambient';
+import { resolveSurface } from './furniture-patterns';
+import { patternTexture } from './furniture-pattern-texture';
 import {Color, LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -233,7 +236,10 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
   const { scene } = gltf;
   scene.updateMatrixWorld(true);
   const asset: LoadedModelAsset = { record, scene, size: modelSize(record), min: record.model.min };
-  if (previews) try { renderModelPreviews(asset, thumbnailOnly); } catch { /* Bounds remain available when the preview context is unavailable. */ }
+  try {
+    if (previews) renderModelPreviews(asset, thumbnailOnly);
+    else if (record.contactShadows) prepareStockModelShadows(asset);
+  } catch { /* The model remains available when the preview context is unavailable. */ }
   return asset;
 }
 
@@ -357,7 +363,15 @@ export class LabModelWorld {
         const display = materials.map(material => {
           const result = this.displayMaterial(material, contrastInk, contrastVertexAlpha);
           if (stock && contrastInk === undefined) {
-            if (stock.tint) result.color.lerp(new Color(stock.tint), .22);
+            const slot = stock.finishes?.find(finish => finish.key === material.name);
+            const modified = slot && (sh.material_colors?.[slot.key] || sh.material_patterns?.[slot.key] || sh.material_modes?.[slot.key]);
+            if (slot && modified) {
+              const finish = resolveSurface(slot, sh);
+              if (finish.mode !== 'catalog' || finish.preset.id !== 'original') {
+                result.color.set(finish.applied.color);
+                result.map = object.geometry.hasAttribute('uv') ? patternTexture(finish.applied.pattern) : null;
+              }
+            } else if (stock.tint) result.color.lerp(new Color(stock.tint), .22);
             if (stock.opacity < 1) {
               result.opacity *= stock.opacity;
               result.transparent = true;

@@ -1,4 +1,5 @@
 import { nothing, svg, type TemplateResult } from 'lit';
+import {stairRailPlan} from './stairs';
 import { guard } from 'lit/directives/guard.js';
 import type { Stair, cachedStairMarkup, cachedStairRenderGeometry } from './stairs';
 
@@ -36,12 +37,13 @@ export function renderStairSymbol(input: StairSymbol): TemplateResult {
     @dblclick=${input.doubleClick ?? nothing} @pointerenter=${input.enter ?? nothing}
     @pointermove=${input.move ?? nothing} @pointerleave=${input.leave ?? nothing}
     @keydown=${input.key ?? nothing}>
-    ${input.volume ? svg`<path class="hp-stair-hit" d=${input.volume.hit}></path>` : guard([geometry, markup], () => svg`
+    ${input.volume ? svg`<path class="hp-stair-hit" d=${input.volume.hit}></path>` : guard([geometry, markup, stair.railing, stair.direction, stair.material_colors?.['stair.handrail']], () => svg`
       <polygon class="hp-stair-outline" points=${markup.outline}></polygon>
       <polygon class="hp-stair-hit" points=${markup.outline}></polygon>
       ${geometry.trapezoid.map(line => svg`<line class="hp-stair-trapezoid"
         x1=${line.a[0]} y1=${line.a[1]} x2=${line.b[0]} y2=${line.b[1]}></line>`)}
       ${markup.treads ? svg`<path class="hp-stair-tread" d=${markup.treads}></path>` : nothing}
+      ${stairRailPlan(stair).map(d=>svg`<path data-stair-rail-plan fill="none" stroke=${stair.material_colors?.['stair.handrail']??'#987e61'} stroke-width="1.25" d=${d}></path>`)}
       <path class="hp-stair-arrow" d=${geometry.arrowPath}></path>`)}
     ${input.extra ?? nothing}
   </g>`;

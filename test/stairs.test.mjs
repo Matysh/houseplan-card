@@ -36,6 +36,7 @@ import {
 import { isoDisplayWallHeight } from '../test-build/iso-projection.js';
 import { StairViewRuntime } from '../test-build/stairs-view.js';
 import { physicalStairVolume, straightStairInk } from '../test-build/stairs-volume.js';
+import { stairRail } from '../test-build/stair-rail.js';
 
 const straight = (extra = {}) => ({
   id: 'straight', kind: 'straight', x: 0.5, y: 0.5, angle: 0,
@@ -585,4 +586,28 @@ test('#694 AC2 the View stair layer reads the card model once per render at any 
     assert.equal(host.reads, 1, `${JSON.stringify(options)}: one read`);
     assert.deepEqual(host.tips, [], `${JSON.stringify(options)}: no stair is a link, none announces a floor`);
   }
+});
+
+test('#1714 handrails follow the climb without changing the stair volume', () => {
+  for (const make of [straight, spiral]) {
+    const original = physicalStairVolume(make(), 10);
+    const left = physicalStairVolume(make({ railing: 'left' }), 10);
+    const right = physicalStairVolume(make({ railing: 'right' }), 10);
+    const both = physicalStairVolume(make({ railing: 'both' }), 10);
+    assert.deepEqual(stairRail(original, .4), [[], []]);
+    const [leftPosts, leftRail] = stairRail(left, .4);
+    const [rightPosts, rightRail] = stairRail(right, .4);
+    assert.ok(leftPosts.length && rightPosts.length && leftRail.length && rightRail.length);
+    assert.notDeepEqual(leftRail, rightRail);
+    assert.deepEqual(stairRail(both, .4), [[...leftPosts, ...rightPosts], [...leftRail, ...rightRail]]);
+    for (const volume of [left, right, both]) {
+      assert.deepEqual(volume.faces, original.faces);
+      assert.equal(volume.height, original.height);
+      assert.deepEqual(volume.footprint, original.footprint);
+    }
+  }
+  const clockwise = physicalStairVolume(spiral({ railing: 'left' }), 10);
+  const counterclockwise = physicalStairVolume(spiral({ railing: 'right', direction: 'counterclockwise' }), 10);
+  const start = ([x, y]) => Math.hypot(x - 500, y - 500);
+  assert.ok(Math.abs(start(stairRail(clockwise, .4)[1][0][0]) - start(stairRail(counterclockwise, .4)[1][0][0])) < 1e-8);
 });

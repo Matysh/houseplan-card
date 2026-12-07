@@ -1564,6 +1564,8 @@ export const planStyles = css`
       stroke-linejoin: round;
       pointer-events: none;
     }
+    .hp-stair-outline { stroke: var(--hp-stair-frame, var(--hp-stair-line)); }
+    .hp-stair-tread { stroke: var(--hp-stair-riser, var(--hp-stair-line)); }
     .hp-stair-hit { fill: transparent; stroke: transparent; stroke-width: 14px; pointer-events: none; }
     .hp-stair.input-enabled .hp-stair-hit { pointer-events: all; }
     .hp-stair.navigable { cursor: pointer; }
