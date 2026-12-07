@@ -1994,16 +1994,16 @@ export class HouseplanCard extends LitElement {
       size: [width, height]});
   }
 
-  /** Only presentation properties and the existing live camera are painted
-   * per frame. Lit constructs the target scene/overflow once before motion. */
+  /** Scene dimensions measured by the mode presenter or viewport owner. */
+  private get _renderStageSize() { return this._modeSceneSize ?? this._lastValidStageSize; }
+
   /** Physical scale is already accepted by the camera owner during mode motion. */
   private _renderPixelsPerUnit(view: { w: number }): number {
     const visual = this._modeTransitionVisual;
+    const width = this._renderStageSize?.[0];
     const scale = visual && this._modeTransitionBusy
       ? visual.viewport.pixelsPerUnit
-      : this._modeSceneFinishPending && this._lastValidStageSize && view.w
-        ? this._lastValidStageSize[0] / view.w
-        : this._stageEl && view.w ? this._stageEl.clientWidth / view.w : 1;
+      : width && view.w ? width / view.w : 1;
     return Math.round(scale * 1e6) / 1e6;
   }
 
@@ -11987,7 +11987,7 @@ export class HouseplanCard extends LitElement {
     const rotationKnobRadius = isText ? kr : 4 / px;
     const knobRadius = isText ? kr : Math.min(rotationKnobRadius, resizeRadius * .65);
     const textArm = this._editorRuntime?.properties.wide
-      ? 24 * view.w / (this._stageEl?.clientWidth || 1) : hr * 2.2;
+      ? 24 * view.w / (this._renderStageSize?.[0] || 1) : hr * 2.2;
     const arm = isText ? textArm : Math.max(32 / px, hitRadius + resizeRadius + 6 / px);
     const furniture = sh.kind === 'furniture' || sh.kind === 'image' || sh.kind === 'model3d';
     const sides: [number, number, string][] = isText ? [] : [
@@ -12034,7 +12034,7 @@ export class HouseplanCard extends LitElement {
     // keep `non-scaling-stroke` only to reject their own independent width /
     // depth transform; multiplying by this factor restores the same physical
     // camera zoom ordinary decor gets from the plan SVG (#361).
-    const stage = this._stageEl;
+    const stageSize = this._renderStageSize;
     const modeScale = this._modeTransitionBusy || this._modeSceneFinishPending
       ? this._renderPixelsPerUnit(planView) : null;
     // #361/#649: one camera rule in both views — stroke px = width × screen
@@ -12042,8 +12042,8 @@ export class HouseplanCard extends LitElement {
     // as it does for every other decor stroke; the former iso constant 1 made
     // furniture several times thicker there (#649 3a).
     const furnitureScreenScale = furniturePlanScreenScale(
-      modeScale === null ? stage?.clientWidth : modeScale * planView.w,
-      modeScale === null ? stage?.clientHeight : modeScale * planView.h, planView.w, planView.h,
+      modeScale === null ? stageSize?.[0] : modeScale * planView.w,
+      modeScale === null ? stageSize?.[1] : modeScale * planView.h, planView.w, planView.h,
     );
     const onlyIds = Array.isArray(onlyId) ? new Set(onlyId) : null;
     let decorShapes = this._decorList.flatMap(record => {
@@ -15259,7 +15259,7 @@ export class HouseplanCard extends LitElement {
     const splitModeScene = this._canEdit && !this._kiosk;
     const editorInk = this._editorSceneRetained;
     const planInk = this._planSceneRetained;
-    const sceneSize = this._modeSceneSize ?? this._lastValidStageSize;
+    const sceneSize = this._renderStageSize;
     const roofStageWidth = sceneSize?.[0] || 1000;
     const modeLayers: ModeSceneLayer[] = [
       { id: "paper", inputs: [...sceneInputs, ...[]], render: () => svg`${''/* THE PAPER IS THE ROOMS (docs/DECOR-EDITOR.md §3.3, owner

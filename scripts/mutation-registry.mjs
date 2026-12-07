@@ -17404,6 +17404,17 @@ const MUTANT_DEFINITIONS = [
         + '      controlTop: this.host._kiosk ? this.stage.controlTop : 0 });\n',
     }],
   },
+  {
+    id: 'card-render-scale-reads-live-stage-through-helper',
+    guard: 'node scripts/render-layout-read.mjs',
+    because: '#1709: wall and decor paint need the already measured stage width, '
+      + 'even when the direct clientWidth read is hidden inside a local method',
+    patches: [{
+      file: 'src/houseplan-card.ts',
+      find: '    const width = this._renderStageSize?.[0];',
+      replace: '    const width = this._stageEl?.clientWidth;',
+    }],
+  },
   // #744: четыре кэша геометрии этажа — по отпечатку записи этажа, а не по эпохе.
   {
     id: 'floor-geometry-key-global-epoch',

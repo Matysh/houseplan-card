@@ -4,8 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { inspectLayoutReads } from '../scripts/render-layout-read.mjs';
 
-const cardText = 'class Card { render(){} _renderBody(){} willUpdate(){} _isoScene(){} }';
-const summaryText = `class Summary {
+const cardText = 'class HouseplanCard { render(){} _renderBody(){} willUpdate(){} _isoScene(){} }';
+const summaryText = `class LoadedSummaryPanelRuntime {
   measureLayout(){ return this.stage.clientWidth; }
   measurePanelBox(){ return this.panel.offsetWidth; }
   updated(){ this.measurePanelBox(); }
@@ -43,6 +43,50 @@ test('#1380 card and iso guards are retained', () => {
     .some(p => p.startsWith('render forces layout')));
   assert.ok(inspect(summaryText, { isoTexts: [['iso-test.ts', 'const x = node.scrollHeight;']] })
     .some(p => p.startsWith('iso-test.ts forces layout')));
+});
+
+test('#1709 card checks layout reads through methods, getters and inline callbacks', () => {
+  const source = cardText.replace('_renderBody(){}', [
+    '_renderBody(){ return this.paint(); }',
+    'paint = () => [0].map(() => this["scale"]);',
+    'get scale(){ return this["pixels"](); }',
+    'pixels(){ return this.stage?.["clientWidth"]; }',
+  ].join(' '));
+  assert.deepEqual(inspect(summaryText, { cardText: source }), [
+    '_renderBody -> paint -> scale -> pixels forces layout: clientWidth',
+  ]);
+});
+
+test('#1709 card traversal terminates on cycles and ignores methods outside render', () => {
+  const source = cardText.replace('render(){}', [
+    'render(){ return this.paint(); }',
+    'paint(){ return this.render(); }',
+    'updated(){ return this.stage.clientHeight; }',
+  ].join(' '));
+  assert.deepEqual(inspect(summaryText, { cardText: source }), []);
+});
+
+test('#1709 card does not confuse frame callbacks or Lit event handlers with render', () => {
+  const source = cardText.replace('render(){}', [
+    'render(){ requestAnimationFrame(() => this.resize());',
+    '  return html`<button @click=${true ? () => this.resize() : null}></button>`; }',
+    'resize(){ return this.stage.clientHeight; }',
+  ].join(' '));
+  assert.deepEqual(inspect(summaryText, { cardText: source }), []);
+  assert.deepEqual(inspect(summaryText, { cardText: source.replace('requestAnimationFrame', 'this.requestAnimationFrame') }), [
+    'render -> resize forces layout: clientHeight',
+  ]);
+});
+
+test('#1709 only the established caller may reach the card measurement owner', () => {
+  const source = cardText.replace('willUpdate(){}', [
+    'willUpdate(){ this._visualFrameFingerprint(); }',
+    '_visualFrameFingerprint(){ return this.stage.clientWidth; }',
+  ].join(' '));
+  assert.deepEqual(inspect(summaryText, { cardText: source }), []);
+  assert.deepEqual(inspect(summaryText, { cardText: source.replace('render(){}', 'render(){ this._visualFrameFingerprint(); }') }), [
+    'render reaches measurement: _visualFrameFingerprint',
+  ]);
 });
 
 const labelText = `class RoomFurnitureOverlap {

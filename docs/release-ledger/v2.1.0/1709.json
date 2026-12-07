@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1709,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "The v2.1.0 wall and decor paint code checks DOM dimensions during render, including through a helper not covered by the layout guard.",
+  "summary": {
+    "ru": "Отрисовка стен и декора использует измеренный размер полотна и не запрашивает его повторно у браузера.",
+    "en": "Wall and decor rendering reuse the measured plan size without measuring the viewport while painting."
+  }
+}

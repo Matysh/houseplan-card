@@ -1,12 +1,8 @@
 #!/usr/bin/env node
-// #654: render and 2.5D pure helpers must not force browser layout. This is an
-// AST contract, not a regex anchor: formatting and comments cannot satisfy it.
-// #725: a forced layout is a call (`getComputedStyle`, `getBoundingClientRect`)
-// or a read of a layout property (`clientWidth`, `offsetTop`, …). The contract
-// also judges `_isoScene` in the card (reached from `_renderBody` through
-// `_effectiveProjection`) and the whole summary-panel runtime, whose render and
-// lifecycle methods run on every card pass. Its two post-render measurement
-// owners may read layout, but render/layout/willUpdate must never reach them.
+// #654/#725: guard render entry points against synchronous browser layout.
+// #1709: check local calls and getters as well as the entry point itself.
+// Named measurement sites retain their existing layout ownership; a new
+// synchronous call to one from render must not inherit that permission.
 import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { isMainModule } from './spawn-portable.mjs';
@@ -15,6 +11,29 @@ const forbiddenCallNames = new Set(['getComputedStyle', 'getBoundingClientRect']
 const forbiddenReads = new Set([
   'clientWidth', 'clientHeight', 'offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft',
   'scrollWidth', 'scrollHeight',
+]);
+const CARD_ENTRIES = ['render', '_renderBody', 'willUpdate', '_isoScene'];
+// Existing camera/continuity measurements with a specific render-side caller.
+// Ordinary paint calculations, including wall/decor scale, do not own layout.
+const CARD_MEASUREMENT_CALLERS = new Map([
+  ['_captureStartupSvg', ['_renderBody']], // Detached capture passed to the 3D runtime.
+  ['_startupSelection', ['_observeStartupFloor', '_readStartupGeometry', '_primeStartupFloorRead']],
+  ['_visualFrameFingerprint', ['willUpdate']],
+  ['_stageAspect', ['_cameraView', '_setShowHidden', '_applyView']],
+  ['_restoreZoom', ['_convertProjectionView', '_loadFromServer']],
+  ['_restoreKioskViewport', ['_convertProjectionView', '_loadFromServer']],
+  ['_commitViewModeAtomic', ['_cancelModeTransition']],
+  ['_releaseWarmRefit', ['_cancelPendingWarmMode', '_requestMode']],
+  ['_cssColor', ['_spatialRoomHoverPaint']],
+]);
+const DEFERRED_GLOBALS = new Set(['requestAnimationFrame', 'setTimeout', 'setInterval', 'queueMicrotask']);
+const DEFERRED_MEMBERS = new Set(['then', 'catch', 'finally', 'addEventListener']);
+const CARD_DEFERRED_OPTIONS = new Map([
+  ['renderKioskSpaceNavigation', new Set(['select'])],
+  ['FloorCacheRuntime', new Set(['changed'])], // Notified by the asynchronous preparation/refresh.
+  ['renderHeaderSpaceNavigation', new Set([
+    'pick', 'tabClick', 'pointerMove', 'pointerDown', 'pointerUp', 'cancelDrag', 'configure', 'create',
+  ])],
 ]);
 const SUMMARY_MEASURE_METHODS = new Set(['measureLayout', 'measurePanelBox']);
 const ISO_LABEL_MEASURE_FILE = 'iso-room-furniture-overlap.ts';
@@ -77,22 +96,102 @@ const inspectIsoLabelReads = (file, text) => {
   return problems;
 };
 
+const functionValue = node => ts.isArrowFunction(node) || ts.isFunctionExpression(node);
+const targetName = node => ts.isIdentifier(node) ? node.text
+  : ts.isPropertyAccessExpression(node) ? node.name.text : null;
+const thisMember = node => (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
+  && node.expression.kind === ts.SyntaxKind.ThisKeyword ? readName(node) : null;
+
+function collectMethods(tree, className) {
+  const declaration = tree.statements.find(node => ts.isClassDeclaration(node) && node.name?.text === className);
+  const methods = new Map();
+  for (const member of declaration?.members ?? []) {
+    const name = methodName(member);
+    if (name && member.body) methods.set(name, { node: member, body: member.body });
+    if (ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name)
+        && member.initializer && functionValue(member.initializer))
+      methods.set(member.name.text, { node: member, body: member.initializer.body });
+  }
+  return methods;
+}
+
+function deferredCallback(node) {
+  if (!functionValue(node)) return false;
+  const parent = node.parent;
+  if (ts.isCallExpression(parent) && parent.arguments.includes(node)) {
+    const expression = parent.expression;
+    if (ts.isIdentifier(expression) && DEFERRED_GLOBALS.has(expression.text)) return true;
+    if (ts.isPropertyAccessExpression(expression) && !thisMember(expression)
+        && DEFERRED_MEMBERS.has(expression.name.text)) return true;
+  }
+  // renderHomeArrow receives its click listener as the fifth argument.
+  if (ts.isCallExpression(parent) && targetName(parent.expression) === 'renderHomeArrow'
+      && parent.arguments[4] === node) return true;
+  let value = node;
+  while (ts.isConditionalExpression(value.parent)
+    && (value === value.parent.whenTrue || value === value.parent.whenFalse))
+    value = value.parent;
+  if (ts.isTemplateSpan(value.parent)) {
+    const span = value.parent;
+    const template = span.parent;
+    if (!ts.isTaggedTemplateExpression(template.parent)
+        || !['html', 'svg'].includes(targetName(template.parent.tag))) return false;
+    const index = template.templateSpans.indexOf(span);
+    const preceding = index ? template.templateSpans[index - 1].literal : template.head;
+    return /(?:^|\s)@[\w:-]+\s*=\s*['"]?$/.test(preceding.text);
+  }
+  // These renderer options are consumed as event listeners, and the cache
+  // option is a completion callback. Other object/array callbacks are walked.
+  const property = value.parent;
+  if (!ts.isPropertyAssignment(property) || property.initializer !== value
+      || !ts.isIdentifier(property.name) || !ts.isObjectLiteralExpression(property.parent)) return false;
+  const consumer = property.parent.parent;
+  return (ts.isCallExpression(consumer) || ts.isNewExpression(consumer))
+    && consumer.arguments?.includes(property.parent)
+    && CARD_DEFERRED_OPTIONS.get(targetName(consumer.expression))?.has(property.name.text);
+}
+
+/** Walk each static local body once, including cycles. Report the first path
+ * to a read and inspect every reference to an explicit measurement boundary. */
+function inspectRenderPaths(methods, entries, { checkBody, permitCall }) {
+  const paths = new Map(entries.filter(name => methods.has(name)).map(name => [name, [name]]));
+  for (const [name, path] of paths) {
+    const body = methods.get(name).body;
+    checkBody(body, path);
+    const visit = node => {
+      if (deferredCallback(node)) return;
+      const call = ts.isCallExpression(node) ? thisMember(node.expression) : null;
+      const access = thisMember(node);
+      const getter = access && methods.get(access)?.node;
+      const next = call || (getter && ts.isGetAccessorDeclaration(getter) ? access : null);
+      if (next && methods.has(next) && permitCall(next, path) && !paths.has(next))
+        paths.set(next, [...path, next]);
+      ts.forEachChild(node, visit);
+    };
+    visit(body);
+  }
+}
+
 export function inspectLayoutReads({ cardText, summaryText, isoTexts = [] }) {
   const problems = [];
-  const card = source('src/houseplan-card.ts', cardText);
-  const required = new Set(['render', '_renderBody', 'willUpdate', '_isoScene']);
-  const checked = new Set();
-  const visit = (node) => {
-    const name = methodName(node);
-    if (name && required.has(name) && ts.isMethodDeclaration(node)) {
-      checked.add(name);
-      const reads = layoutReads(node.body);
-      if (reads.length) problems.push(`${name} forces layout: ${reads.join(', ')}`);
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(card);
-  for (const name of required) if (!checked.has(name)) problems.push(`guarded method is missing: ${name}`);
+  const card = collectMethods(source('src/houseplan-card.ts', cardText), 'HouseplanCard');
+  for (const name of CARD_ENTRIES)
+    if (!card.has(name)) problems.push(`guarded method is missing: ${name}`);
+  inspectRenderPaths(card, CARD_ENTRIES, {
+    checkBody(body, path) {
+      // Preserve the entry-point check even inside inline callbacks. Only
+      // recognised deferred callbacks end a transitive path.
+      const reads = layoutReads(body, path.length === 1 ? undefined : deferredCallback);
+      if (reads.length) problems.push(`${path.join(' -> ')} forces layout: ${reads.join(', ')}`);
+    },
+    permitCall(name, path) {
+      const owner = CARD_MEASUREMENT_CALLERS.get(name);
+      if (!owner) return true;
+      if (!owner.includes(path.at(-1)))
+        problems.push(`${path.join(' -> ')} reaches measurement: ${name}`);
+      return false;
+    },
+  });
 
   const summaryFile = 'src/summary-panel-runtime-loaded.ts';
   const summary = source(summaryFile, summaryText), measures = new Map();
@@ -108,42 +207,16 @@ export function inspectLayoutReads({ cardText, summaryText, isoTexts = [] }) {
     problems.push(`${summaryFile} forces layout outside measurement owners: ${summaryReads.join(', ')}`);
   }
 
-  // Exempting a helper body alone would let layout() call that helper on every
-  // render. Follow local calls/getters from the pure entry points as well.
-  const methods = new Map();
-  const collect = node => {
-    const name = methodName(node);
-    if (name && node.body) methods.set(name, node);
-    ts.forEachChild(node, collect);
-  };
-  collect(summary);
-  const thisMember = node => (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
-    && node.expression.kind === ts.SyntaxKind.ThisKeyword ? readName(node) : null;
-  const follow = (name, path, seen) => {
-    if (seen.has(name)) return;
-    seen.add(name);
-    if (SUMMARY_MEASURE_METHODS.has(name)) {
+  // Exempting a measurement body alone would let layout() call it on every
+  // render. Follow the same local call/getter graph from the summary entries.
+  inspectRenderPaths(collectMethods(summary, 'LoadedSummaryPanelRuntime'), ['render', 'layout', 'willUpdate'], {
+    checkBody() {}, // The complete summary runtime has already been scanned.
+    permitCall(name, path) {
+      if (!SUMMARY_MEASURE_METHODS.has(name)) return true;
       problems.push(`${summaryFile} render path reaches measurement: ${[...path, name].join(' -> ')}`);
-      return;
-    }
-    const method = methods.get(name);
-    if (!method) return;
-    const visit = node => {
-      // Registered callbacks and Promise continuations run after this render,
-      // unlike immediate callbacks such as map()/forEach(). Direct layout reads
-      // are still checked by layoutReads above, regardless of callback shape.
-      if ((ts.isArrowFunction(node) || ts.isFunctionExpression(node))
-        && ['then', 'catch', 'finally', 'requestAnimationFrame', 'setTimeout', 'setInterval', 'addEventListener']
-          .includes(callName(node.parent))) return;
-      const called = ts.isCallExpression(node) ? thisMember(node.expression) : null;
-      const getter = thisMember(node);
-      if (called) follow(called, [...path, name], seen);
-      if (getter && ts.isGetAccessorDeclaration(methods.get(getter) ?? summary)) follow(getter, [...path, name], seen);
-      ts.forEachChild(node, visit);
-    };
-    visit(method.body);
-  };
-  for (const entry of ['render', 'layout', 'willUpdate']) follow(entry, [], new Set());
+      return false;
+    },
+  });
 
   for (const [file, text] of isoTexts) {
     if (file === ISO_LABEL_MEASURE_FILE) {
