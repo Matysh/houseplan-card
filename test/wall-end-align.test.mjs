@@ -55,7 +55,7 @@ function drawRuntime({ partitions = [], rooms = [], path }) {
   const host = {
     _space: 'f', _cfgEpoch: 1, _planSnapGeometryCache: null, _spaceModel: () => space, _openCuts: () => [],
     _openingsR: [], _curSpaceCfg: null, _cellCm: 5, _gridPitch: G, _path: path, _tool: 'draw',
-    _stageEl: { clientWidth: 1000, clientHeight: 1000 }, _baseVb: () => null, _viewOr: () => ({ w: 1000, h: 1000 }),
+    _renderStageSize: [1000, 1000], _baseVb: () => null, _viewOr: () => ({ w: 1000, h: 1000 }),
   };
   return Object.assign(Object.create(HouseplanEditorRuntime.prototype), { host });
 }
