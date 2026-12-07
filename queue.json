@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36225,
+  "revision": 36226,
   "nextTicket": 905,
   "nextFence": 905,
   "tasks": {
@@ -6966,7 +6966,39 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796639409246,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "2feed1f7b4c63f27e8ede2b351eb3bd315f6412d",
+      "changedFiles": [
+        "custom_components/houseplan/agent_floor.py",
+        "custom_components/houseplan/command_adapter.py",
+        "custom_components/houseplan/config_flow.py",
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/core/agent_floor.py",
+        "custom_components/houseplan/core/import_export.py",
+        "custom_components/houseplan/ha_integration.py",
+        "custom_components/houseplan/services.yaml",
+        "custom_components/houseplan/skills/houseplan-floor/SKILL.md",
+        "custom_components/houseplan/strings.json",
+        "custom_components/houseplan/translations/de.json",
+        "custom_components/houseplan/translations/en.json",
+        "custom_components/houseplan/translations/fr.json",
+        "custom_components/houseplan/translations/ru.json",
+        "demo/smoke_empty_backup_import.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
+        "docs/release-ledger/v2.1.0/1708.json",
+        "process-next/lib/task-selection.mjs",
+        "src/agent-floor-preview.ts",
+        "src/editors/space-form.ts",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts",
+        "src/i18n/en.json",
+        "src/i18n/ru.json",
+        "src/version-recovery-card.ts",
+        "tests_backend/test_agent_floor.py"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7851,10 +7883,11 @@
     "token": "904:finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:1:admit",
     "fence": 904,
     "materialSha": "aee78e8e9538db471766030172073ee5d255449b",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "0f7d8379e78f41a8cecda7300f91939f39f4bf01",
+    "phase": "testing",
     "admittedAt": 1796639414777,
-    "expiresAt": 1796639714777
+    "expiresAt": 1796639723141,
+    "patchId": "2feed1f7b4c63f27e8ede2b351eb3bd315f6412d"
   },
   "events": {
     "github:47796617044:1:label:spec-request": {
@@ -7895,6 +7928,10 @@
     },
     "github:47798760652:1:completions:report:f5224e584a9cc9a1c3d523b8a4c100928fcef943beb98608a72bf1cb71c965d6": {
       "digest": "487ea633d7b537279ad5e949b8b1f721449d43e613d743778d39cad462d27d45",
+      "issue": 1708
+    },
+    "finish:f637451a-bfb0-4f60-b5f6-e36b01ca3239:finish:2:synchronized": {
+      "digest": "8fbddacd4dd7ff0a4b67c6939be3bd72244b8843c46d7012cecfcf4d4a997069",
       "issue": 1708
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
