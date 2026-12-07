@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2081,
+  "revision": 2082,
   "active": "stable210-20261207",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -538002,8 +538002,11 @@
           }
         ]
       },
-      "running": null,
-      "status": "results",
+      "running": {
+        "id": "20261207T010525595-99aa0eba",
+        "sha": "6c3148aa5f0c45a5d388034246b1922461b09b23"
+      },
+      "status": "testing",
       "membership": {
         "schema": 1,
         "tag": null,
@@ -545494,7 +545497,8 @@
     "stable210-20261207-create": "9b1800fdb2cf741f41e1513630816a41d02e47cb61db57505ab24e50a46c2348",
     "stable210-20261207-material-1": "024ffe6dcdf0db5774acbc3ffc5f8b883fb35ba147dacecb52bd9a6213ce6d94",
     "stable210-20261207-run-1": "1d309df06fdb92421e412a0e90fb1caa227f1287f21bb033e39cbfe6d151f23e",
-    "stable210-20261207-run-1-report": "78806860124e7c2178ec243cc1e35d05800f9db5ff74d0e8a14b5ab261411ea4"
+    "stable210-20261207-run-1-report": "78806860124e7c2178ec243cc1e35d05800f9db5ff74d0e8a14b5ab261411ea4",
+    "stable210-20261207-run-2": "3d356d8da7dc2b69b9b59ab00842526acae794e4980b796459506c7aba4c85ec"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
