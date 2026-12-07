@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 36785,
-  "nextTicket": 912,
+  "revision": 36786,
+  "nextTicket": 913,
   "nextFence": 912,
   "tasks": {
     "934": {
@@ -6975,14 +6975,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1714-furniture-catalog",
-      "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
+      "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 911,
-      "queued": false,
+      "ticket": 912,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796657270081,
-      "reviewEntry": 1,
+      "readyAt": 1796659758156,
+      "reviewEntry": 2,
       "patchId": "fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102",
       "changedFiles": [
         "custom_components/houseplan/core/furniture_catalog.py",
@@ -7052,20 +7052,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1714:1:fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102:3c628f1b7b6df34bad890a15201978d0a8e32592",
-      "reviewMaterial": {
-        "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
-        "expectedBase": "3c628f1b7b6df34bad890a15201978d0a8e32592",
-        "patchId": "fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102"
-      },
-      "reviewRetry": {
-        "requestId": "review:1714:1:fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102:3c628f1b7b6df34bad890a15201978d0a8e32592",
-        "eventId": "github:47854531188:1:tick:0:review-retry",
-        "at": 1796657353946,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1714:1:fd9ad359dd28ed31eeaaa84ffffc597b2e1cd102:3c628f1b7b6df34bad890a15201978d0a8e32592",
         "at": 1796657737721
@@ -7971,7 +7957,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1714
+  ],
   "active": null,
   "events": {
     "finish:2e53d7ec-352f-4208-b8f8-72a70c9e5631:finish:2:synchronized": {
@@ -8108,6 +8096,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:9341511d-8d6b-4d1f-8366-f609c05b27ee": {
+      "digest": "937973fd967187faecdbb138d3eb9c6f03b3eb0169b22768814536cac3fead11",
+      "issue": 1714,
+      "message": {
+        "kind": "queued",
+        "issue": 1714,
+        "at": 1796659758156,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+        "evidence": {
+          "id": "20261207T152816064-bd4d89ed",
+          "name": "Тесты для задачи #1714 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1714/.git/process-next/runs/20261207T152816064-bd4d89ed/report.json",
+          "materialSha": "958a6197225c8f103ddaafa5af05e48d9c267568",
+          "status": "passed",
+          "finishedAt": "2026-12-07T15:28:29.428Z",
+          "failures": []
+        }
       }
     }
   },
