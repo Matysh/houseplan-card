@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2093,
+  "revision": 2094,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -550942,8 +550942,9 @@
           "from": "34ef142aef594b6cda16d234f1174dd37e5e2a8c",
           "to": "6c3148aa5f0c45a5d388034246b1922461b09b23",
           "syncMode": "merge",
-          "status": "pending",
-          "tag": "v2.1.0"
+          "status": "ported",
+          "tag": "v2.1.0",
+          "devSha": "c37200d0d69be9d779789b094f2c1dbb2f819018"
         }
       ],
       "diagnostics": [],
@@ -551350,7 +551351,8 @@
           "status": "not-required"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
           "issue": 1706,
           "branch": "issue/1706-release-return-6c3148aa5f0c",
           "worktree": "/home/matysh/hp-210-stable-20261207/artifacts/process-next/return-worktrees/6c3148aa5f0c",
@@ -558594,7 +558596,8 @@
     "stable210-20261207-publication:completion:958e69bc-952c-415b-bb27-1339f7cc0a33": "5e151d1a2ff5895c3438338bbb1dcd1cb0d1f9ea3d9439c93feeb894a200df12",
     "stable210-20261207-publication:completion:e1030a77-c2eb-4fdc-8c11-9fa55eb42a9d": "922a07e3e86bf296179c7b2b08f043e1f7bfd9ac3b4ed857c6fe953538dc2097",
     "stable210-20261207-publication:completion:022eb7ac-63f1-47b9-804c-84442aee0db5": "e2b345e98a4bb7ff607dd0496ab7df37ff91bfb3fdf672f5dac971cea386c20e",
-    "stable210-20261207-publication:completion:2d4ffcc7-33dd-4f2f-b5f5-4a4701cc93d4": "f4a1215c22f22ea1040dddb8b0390dfee7c2244b8e506f9227137bc783150ad5"
+    "stable210-20261207-publication:completion:2d4ffcc7-33dd-4f2f-b5f5-4a4701cc93d4": "f4a1215c22f22ea1040dddb8b0390dfee7c2244b8e506f9227137bc783150ad5",
+    "stable210-20261207-publication:completion:a0d36c95-d9e0-4a6b-b16c-8dc7ffda438d": "2ad8bee8ec9df1893805ffe158db3638805a92db620e9702fe5d3f5d3cf89c85"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
