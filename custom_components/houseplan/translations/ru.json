@@ -44,9 +44,13 @@
         }
       }
     },
+    "get_floor_skill": {
+      "name": "Прочитать скилл рисования плана House Plan",
+      "description": "Возвращает инструкцию House Plan и пример черновика этажа. Прочитайте её перед вызовом houseplan.preview_floor."
+    },
     "preview_floor": {
       "name": "Подготовить предпросмотр нового этажа",
-      "description": "Проверяет черновик и возвращает ссылку для просмотра в House Plan.",
+      "description": "Сначала прочитайте houseplan.get_floor_skill, затем проверьте черновик этажа и получите ссылку на предпросмотр в House Plan.",
       "fields": {
         "draft_json": {
           "name": "Черновик этажа в JSON",

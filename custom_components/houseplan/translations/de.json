@@ -44,9 +44,13 @@
         }
       }
     },
+    "get_floor_skill": {
+      "name": "House-Plan-Anleitung zum Zeichnen eines Grundrisses lesen",
+      "description": "Gibt die House-Plan-Anleitung und einen Beispielentwurf zurück. Vor dem Aufruf von houseplan.preview_floor lesen."
+    },
     "preview_floor": {
       "name": "Etagenvorschau in House Plan vorbereiten",
-      "description": "Prüft einen Grundrissentwurf und gibt einen Link zur Ansicht in House Plan zurück.",
+      "description": "Zuerst houseplan.get_floor_skill lesen, dann den Entwurf prüfen und einen Link zur Vorschau in House Plan zurückgeben.",
       "fields": {
         "draft_json": {
           "name": "Etagenentwurf als JSON",

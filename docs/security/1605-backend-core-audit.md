@@ -79,6 +79,7 @@
 | HTTP | `/houseplan_files/houseplan-assets/{filename}` | GET, auth=false; только разрешённые файлы зарегистрированной сборки | Нет записи и нет плана, реестра или config |
 | HA | `houseplan.set_alert` | A или доверенная автоматизация HA; проверяемая цель и размещение | Bounds оперативного store внешних сигналов, не config |
 | HA | `houseplan.clear_alert` | A или доверенная автоматизация HA; тот же контекст цели | Удаляет подходящий сигнал в том же store |
+| HA | `houseplan.get_floor_skill` | Admin service with response and explicit integration opt-in | Reads packaged Markdown only; rechecks authority after asynchronous file read |
 | HA | `houseplan.preview_floor` | Admin service with response and explicit integration opt-in | Bounded draft JSON; rechecks authority after validation, returns a short-lived preview link |
 
 ## Проход 2: физические записи, ядро и миграции

@@ -17,19 +17,22 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .auth import may_write
 from .const import CONF_AGENT_FLOOR, DOMAIN, PANEL_URL
-from .core.agent_floor import MAX_DRAFT_BYTES
+from .core.agent_floor import DRAFT_FORMAT, DRAFT_VERSION, MAX_DRAFT_BYTES
 from .core.import_export import ImportFailure, parse_document
 from .http_api import KEY_HASS
 from .store import get_data, get_entry
 
 _API_ID = "houseplan"
-_ACTION = "preview_floor"
+_PREVIEW_ACTION = "preview_floor"
+_SKILL_ACTION = "get_floor_skill"
+_SKILL_PATH = Path(__file__).parent / "skills" / "houseplan-floor" / "SKILL.md"
 _TTL = 15 * 60
 _MAX_DRAFTS = 12
 _CODE = re.compile(rb"[A-Za-z0-9_-]{32}\Z")
 _STATE = "agent_floor"
 
-_SERVICE_SCHEMA = vol.Schema({vol.Required("draft_json"): vol.All(str, vol.Length(max=MAX_DRAFT_BYTES))})
+_SKILL_SCHEMA = vol.Schema({})
+_PREVIEW_SCHEMA = vol.Schema({vol.Required("draft_json"): vol.All(str, vol.Length(max=MAX_DRAFT_BYTES))})
 
 
 @dataclass(slots=True)
@@ -97,52 +100,93 @@ async def _preview_floor(hass, context: Context | None, draft_json: str) -> dict
     return result
 
 
-def _tool_parameters():
+async def _read_floor_skill(hass, context: Context | None) -> dict:
+    if not _enabled(hass):
+        return {"error": "agent_floor_disabled"}
+    if not await _may_submit(hass, context):
+        return {"error": "unauthorized"}
+    try:
+        markdown = await hass.async_add_executor_job(_SKILL_PATH.read_text, "utf-8")
+    except (OSError, UnicodeError):
+        return {"error": "agent_floor_skill_unavailable"}
+    if not await _may_submit(hass, context):
+        return {"error": "unauthorized"}
+    if not _enabled(hass):
+        return {"error": "agent_floor_disabled"}
+    return {"format": DRAFT_FORMAT, "version": DRAFT_VERSION, "skill_markdown": markdown}
+
+
+def _tool_parameters(schema, fields):
     # The pinned older HA exposes voluptuous, while new HA uses probatio.
     if hasattr(llm, "ToolResult"):
         from probatio import Schema
 
-        return Schema({"draft_json": str})
-    return _SERVICE_SCHEMA
+        return Schema(fields)
+    return schema
+
+
+def _tool_result(result):
+    response = getattr(llm, "ToolResult", None)
+    return response(data=result) if response else result
+
+
+class _ReadFloorSkillTool(llm.Tool):
+    name = "houseplan_get_floor_skill"
+    integration = DOMAIN
+    description = (
+        "Read the House Plan floor-drawing skill before preparing a draft from a measured sketch or description. "
+        "Returns Markdown with geometry rules, a JSON example, and how to submit it with houseplan_preview_floor."
+    )
+    parameters = _tool_parameters(_SKILL_SCHEMA, {})
+    if hasattr(llm, "ToolAnnotations"):
+        annotations = llm.ToolAnnotations(read_only=True, destructive=False, idempotent=True, open_world=False)
+
+    async def async_call(self, hass, tool_input, llm_context):
+        return _tool_result(await _read_floor_skill(hass, llm_context.context))
 
 
 class _PreviewFloorTool(llm.Tool):
     name = "houseplan_preview_floor"
     integration = DOMAIN
     description = (
-        "Prepare a draft of one new House Plan floor. Pass draft_json as a JSON string containing "
+        "Prepare a draft of one new House Plan floor. Read houseplan_get_floor_skill first. "
+        "Pass draft_json as a JSON string containing "
         "format houseplan-floor-draft, version 1, title, walls, rooms, and openings. Use centimetres. "
         "Walls have id, a and b coordinate pairs, and thickness_cm. Rooms have id, name and a closed "
         "boundary of {wall, reverse} records. Openings have id, type (door, window or passage), wall, "
         "offset_cm from the wall start to the centre, and width_cm. Split walls at junctions. "
         "Return the preview URL to the user so they can check and import it in House Plan."
     )
-    parameters = _tool_parameters()
+    parameters = _tool_parameters(_PREVIEW_SCHEMA, {"draft_json": str})
 
     async def async_call(self, hass, tool_input, llm_context):
-        result = await _preview_floor(hass, llm_context.context, tool_input.tool_args["draft_json"])
-        response = getattr(llm, "ToolResult", None)
-        return response(data=result) if response else result
+        return _tool_result(await _preview_floor(hass, llm_context.context, tool_input.tool_args["draft_json"]))
 
 
 class _FloorDraftAPI(llm.API):
     requires_admin = True
 
     async def async_get_api_instance(self, llm_context):
-        tools = [_PreviewFloorTool()] if await _may_submit(self.hass, llm_context.context) else []
+        tools = [_ReadFloorSkillTool(), _PreviewFloorTool()] if await _may_submit(self.hass, llm_context.context) else []
         return llm.APIInstance(
             api=self, llm_context=llm_context, tools=tools,
-            api_prompt="Use the House Plan tool to prepare new floor previews for the user's review.",
+            api_prompt="Read the House Plan floor-drawing skill, then prepare a preview for the user.",
         )
 
 
 @callback
-def async_register_floor_action(hass):
-    async def handle(call):
+def async_register_floor_actions(hass):
+    async def preview(call):
         return await _preview_floor(hass, call.context, call.data["draft_json"])
 
+    async def read_skill(call):
+        return await _read_floor_skill(hass, call.context)
+
     service.async_register_admin_service(
-        hass, DOMAIN, _ACTION, handle, _SERVICE_SCHEMA, supports_response=SupportsResponse.ONLY,
+        hass, DOMAIN, _PREVIEW_ACTION, preview, _PREVIEW_SCHEMA, supports_response=SupportsResponse.ONLY,
+    )
+    service.async_register_admin_service(
+        hass, DOMAIN, _SKILL_ACTION, read_skill, _SKILL_SCHEMA, supports_response=SupportsResponse.ONLY,
     )
 
 
@@ -218,5 +262,4 @@ class AgentFloorSkillView(HomeAssistantView):
     async def get(self, request: web.Request) -> web.StreamResponse:
         if not may_write(request.app[KEY_HASS], request.get("hass_user")):
             return web.json_response({"error": "unauthorized"}, status=403)
-        path = Path(__file__).parent / "skills" / "houseplan-floor" / "SKILL.md"
-        return web.FileResponse(path, headers={"Content-Disposition": 'attachment; filename="SKILL.md"'})
+        return web.FileResponse(_SKILL_PATH, headers={"Content-Disposition": 'attachment; filename="SKILL.md"'})

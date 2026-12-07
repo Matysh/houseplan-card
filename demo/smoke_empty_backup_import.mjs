@@ -414,6 +414,10 @@ try {
   });
   await ai.page.locator('[data-hp="agent-floor-open"]').click();
   const prompt = await ai.page.locator('[data-hp="agent-floor-prompt"]').textContent();
+  assert.match(prompt, /houseplan_get_floor_skill/);
+  assert.match(prompt, /houseplan\.get_floor_skill/);
+  assert.match(prompt, /ha_list_services/);
+  assert.match(prompt, /ha_call_service/);
   await ai.page.locator('[data-hp="agent-floor-copy"]').click();
   assert.equal(await ai.page.evaluate(() => window.copiedAgentFloor), prompt);
   assert.equal(await ai.page.locator('[data-hp="agent-floor-download"]').count(), 0);

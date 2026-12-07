@@ -21,6 +21,7 @@ from .plan_graph_exact import (
 )
 
 DRAFT_FORMAT = "houseplan-floor-draft"
+DRAFT_VERSION = 1
 MAX_DRAFT_BYTES = 192 * 1024
 _MAX_ITEMS = 400
 _CELL_CM = 1
@@ -116,7 +117,7 @@ def _inside(point: ExactPoint, cycle: list[ExactPoint]) -> bool:
 
 def floor_draft_document(value: Any) -> dict:
     raw = _record(value, {"format", "version", "title", "walls", "rooms", "openings"})
-    if raw["format"] != DRAFT_FORMAT or type(raw["version"]) is not int or raw["version"] != 1:
+    if raw["format"] != DRAFT_FORMAT or type(raw["version"]) is not int or raw["version"] != DRAFT_VERSION:
         raise FloorDraftError("unsupported_floor_draft")
     wall_rows = _records(raw["walls"], "walls", {"a", "b", "thickness_cm"})
     if not wall_rows:

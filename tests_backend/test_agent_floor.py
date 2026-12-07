@@ -5,8 +5,8 @@ from urllib.parse import urlsplit
 
 import pytest
 from homeassistant.core import Context
-from homeassistant.helpers import llm
 from homeassistant.exceptions import Unauthorized
+from homeassistant.helpers import llm
 from homeassistant.helpers.service import async_get_all_descriptions
 
 from custom_components.houseplan.agent_floor import _drafts
@@ -32,6 +32,9 @@ def test_agent_floor_action_and_option_have_localized_descriptions():
         copy = json.loads(path.read_text(encoding="utf-8"))
         action = copy["services"]["preview_floor"]
         assert action["name"] and action["description"] and action["fields"]["draft_json"]["description"]
+        skill = copy["services"]["get_floor_skill"]
+        assert skill["name"] and "houseplan.preview_floor" in skill["description"]
+        assert "houseplan.get_floor_skill" in action["description"]
         assert copy["options"]["step"]["init"]["data"]["agent_floor"]
 
 
@@ -74,6 +77,7 @@ async def test_real_ha_action_and_llm_draft_open_into_existing_import(hass, hass
     entry, runtime = await setup(hass)
     descriptions = await async_get_all_descriptions(hass)
     assert descriptions["houseplan"]["preview_floor"]["fields"]["draft_json"]["required"]
+    assert descriptions["houseplan"]["get_floor_skill"]["description"]
     agent, _ = await http_user(hass, hass_client)
     user, browser = await http_user(hass, hass_client, admin=False)
     agent_context = Context(user_id=agent.id)
@@ -84,16 +88,39 @@ async def test_real_ha_action_and_llm_draft_open_into_existing_import(hass, hass
             "houseplan", "preview_floor", data, blocking=True, return_response=True, context=context,
         )
 
+    async def get_skill(context):
+        return await hass.services.async_call(
+            "houseplan", "get_floor_skill", {}, blocking=True, return_response=True, context=context,
+        )
+
     assert await call(agent_context) == {"error": "agent_floor_disabled"}
+    assert await get_skill(agent_context) == {"error": "agent_floor_disabled"}
     hass.config_entries.async_update_entry(entry, options={"agent_floor": True, "admin_only": False})
     await hass.async_block_till_done()
     with pytest.raises(Unauthorized):
         await call(Context(user_id=user.id))
-    native_service = await call(agent_context)
+    with pytest.raises(Unauthorized):
+        await get_skill(Context(user_id=user.id))
+    assert await get_skill(Context()) == {"error": "unauthorized"}
     llm_context = llm.LLMContext(platform="test", context=agent_context,
                                  language="en", assistant="test", device_id=None)
     api = await llm.async_get_api(hass, "houseplan", llm_context)
-    tool, = api.tools
+    tools = {tool.name: tool for tool in api.tools}
+    tool = tools["houseplan_preview_floor"]
+    skill_tool = tools["houseplan_get_floor_skill"]
+    assert skill_tool.name in tool.description
+    skill_input = llm.ToolInput(tool_name=skill_tool.name, tool_args={})
+    config_without_drafts = await runtime.config_store.async_load()
+    via_tool = await skill_tool.async_call(hass, skill_input, llm_context)
+    via_service = await get_skill(agent_context)
+    assert getattr(via_tool, "data", via_tool) == via_service
+    assert via_service["format"] == sketch["format"] and via_service["version"] == sketch["version"]
+    example = via_service["skill_markdown"].split(chr(96) * 3 + "json\n", 1)[1].split(chr(96) * 3, 1)[0]
+    assert json.loads(example) == sketch
+    assert not _drafts(hass).rows
+    assert config_without_drafts == await runtime.config_store.async_load()
+
+    native_service = await call(agent_context)
     tool_input = llm.ToolInput(tool_name=tool.name, tool_args=tool.parameters(data))
     llm_result = await tool.async_call(hass, tool_input, llm_context)
     llm_result = getattr(llm_result, "data", llm_result)
@@ -127,6 +154,9 @@ async def test_real_ha_action_and_llm_draft_open_into_existing_import(hass, hass
     hass.config_entries.async_update_entry(entry, options={"agent_floor": False})
     await hass.async_block_till_done()
     assert not _drafts(hass).rows
+    assert await get_skill(agent_context) == {"error": "agent_floor_disabled"}
+    disabled_skill = await skill_tool.async_call(hass, skill_input, llm_context)
+    assert getattr(disabled_skill, "data", disabled_skill) == {"error": "agent_floor_disabled"}
     assert (await tool.async_call(hass, tool_input, llm_context)) == {
         "error": "agent_floor_disabled",
     }

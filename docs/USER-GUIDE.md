@@ -293,7 +293,7 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 
 ### Draw a floor with AI
 
-Select **Draw with AI** on an empty plan or when adding a space. Copy the prompt into an agent already connected to Home Assistant. Attach a measured sketch or describe the floor, then open the agent’s preview link. Review the walls, rooms and openings and confirm the import in House Plan.
+Select **Draw with AI** on an empty plan or when adding a space. Copy the prompt into an agent already connected to Home Assistant. Attach a measured sketch or describe the floor. The agent reads the drawing skill through MCP and returns a preview link. Review the walls, rooms and openings and confirm the import in House Plan.
 
 Open **Agent not connected yet?** for connection steps, the downloadable skill and file import. A Home Assistant administrator enables AI floor drafts in the House Plan integration options. Use the existing ha-mcp connection or Home Assistant’s MCP Server with the House Plan tools at `/api/mcp/houseplan`. The latter address needs a version of Home Assistant that exposes individual tool sets. For file import, give the downloaded skill to your agent and upload the JSON draft it returns. If the preview link uses a different address from your normal Home Assistant, open its path on your usual address.
 

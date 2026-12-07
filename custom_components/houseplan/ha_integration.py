@@ -90,7 +90,7 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     from .agent_floor import (
         AgentFloorDraftView,
         AgentFloorSkillView,
-        async_register_floor_action,
+        async_register_floor_actions,
     )
     from .backup_http import HouseplanArchiveDownloadView, HouseplanArchivePreviewView
     from .frontend_assets import HouseplanFrontendAssetView
@@ -112,7 +112,7 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     hass.http.register_view(HouseplanImportPreviewView())
     hass.http.register_view(AgentFloorDraftView())
     hass.http.register_view(AgentFloorSkillView())
-    async_register_floor_action(hass)
+    async_register_floor_actions(hass)
     hass.http.register_view(HouseplanStructuralUploadView())
     hass.http.register_view(HouseplanArchivePreviewView())
     hass.http.register_view(HouseplanArchiveDownloadView())

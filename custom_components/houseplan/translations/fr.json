@@ -44,9 +44,13 @@
         }
       }
     },
+    "get_floor_skill": {
+      "name": "Lire le guide de dessin de plan de House Plan",
+      "description": "Renvoie le guide House Plan et un exemple de brouillon. À lire avant d’appeler houseplan.preview_floor."
+    },
     "preview_floor": {
       "name": "Préparer un aperçu d’étage dans House Plan",
-      "description": "Valide un brouillon et fournit un lien de consultation dans House Plan.",
+      "description": "Lire d’abord houseplan.get_floor_skill, puis valider le brouillon et renvoyer un lien d’aperçu dans House Plan.",
       "fields": {
         "draft_json": {
           "name": "Brouillon d’étage en JSON",

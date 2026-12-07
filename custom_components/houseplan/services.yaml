@@ -31,7 +31,11 @@ clear_alert:
     key:
       selector:
         text:
+get_floor_skill:
+  name: Read the House Plan floor-drawing skill
+  description: Return the House Plan floor-drawing instructions and a draft example. Read this before calling houseplan.preview_floor.
 preview_floor:
+  description: Read houseplan.get_floor_skill first, then validate the floor draft and return a link for review in House Plan.
   fields:
     draft_json:
       required: true

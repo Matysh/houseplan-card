@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1710,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Removes the manual skill setup step from the connected agent workflow.",
+  "summary": {
+    "ru": "Подключённый агент сам получает скилл рисования плана через MCP.",
+    "en": "Connected agents get the floor-drawing skill directly through MCP."
+  }
+}
