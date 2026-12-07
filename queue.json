@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36370,
+  "revision": 36371,
   "nextTicket": 908,
   "nextFence": 907,
   "tasks": {
@@ -6965,7 +6965,7 @@
       "ownerDecision": null,
       "ticket": 906,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796643053327,
       "reviewEntry": 1,
       "patchId": "08eb8946522d087feba2d14260c92270ee758ec2",
@@ -6977,7 +6977,16 @@
         "scripts/render-layout-read.mjs",
         "src/houseplan-card.ts",
         "test/render-layout-read.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261207T113127919-8933cac2",
+        "name": "Тесты для задачи #1709 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1709/.git/process-next/runs/20261207T113127919-8933cac2/report.json",
+        "materialSha": "5f84d05922cdf595d19019f467e23b988a22774f",
+        "status": "passed",
+        "finishedAt": "2026-12-07T11:35:25.766Z",
+        "failures": []
+      }
     },
     "1710": {
       "issue": 1710,
@@ -7879,9 +7888,9 @@
     "fence": 906,
     "materialSha": "5f84d05922cdf595d19019f467e23b988a22774f",
     "expectedBase": "6ca9ca35ea701fc8bdd41b0638b17df7556b086a",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796643063924,
-    "expiresAt": 1796643600706,
+    "expiresAt": 1796646927353,
     "patchId": "08eb8946522d087feba2d14260c92270ee758ec2"
   },
   "events": {
@@ -7982,6 +7991,34 @@
         "track": "show",
         "layer": "product",
         "materialSha": "69a651155dd39b60529e50d0241d51a3497c8f39"
+      }
+    },
+    "finish:d7c419c5-0dbe-4798-af43-0a0782816e9e:finish:3:s6-complete": {
+      "digest": "a7f634ab05044ecd354035a41c57c0cced58be2be74d8611ba0528dd35e106ad",
+      "issue": 1709,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1709,
+        "at": 1796643327353,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5f84d05922cdf595d19019f467e23b988a22774f",
+        "phase": "review",
+        "evidence": {
+          "id": "20261207T113127919-8933cac2",
+          "name": "Тесты для задачи #1709 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1709/.git/process-next/runs/20261207T113127919-8933cac2/report.json",
+          "materialSha": "5f84d05922cdf595d19019f467e23b988a22774f",
+          "status": "passed",
+          "finishedAt": "2026-12-07T11:35:25.766Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Стены, мебельные штрихи, ручки декора и мансардного окна используют снимок ширины/высоты от владельца полотна или перехода. Во время движения `_renderPixelsPerUnit` сохраняет масштаб активной камеры, в ожидании первого размера остаётся резерв 1.\n- Гард следует по локальным вызовам, геттерам и вызываемым полям-функциям карточки, показывает путь к чтению, завершает обход циклов. Установленные точки измерения старта, движения, восстановления камеры и темы перечислены с их конкретными вызывающими методами. Другой синхронный вызов такой точки из рендера — ошибка. Границы отложенных обработчиков проверены отдельно.\n- На чистом материале CLI и 25 проверок гарда проходят. На мутации, возвращающей живое чтение, CLI находит `_renderBody -> _renderPixelsPerUnit forces layout: clientWidth`; три прежние мутации также отклоняются. Сборка с типами, `smoke_decor_text` и `smoke_mode_transition` прошли.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
