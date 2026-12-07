@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36115,
+  "revision": 36116,
   "nextTicket": 903,
   "nextFence": 903,
   "tasks": {
@@ -7002,6 +7002,101 @@
         "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
         "expectedBase": "ff3d1bd89cbe7690550ed08c7defdfa3348a0045",
         "patchId": "644a97eba6f419526d0ee063d10da2e895c768a3"
+      },
+      "review": {
+        "version": 1,
+        "issue": 1706,
+        "requestId": "review:1706:1:644a97eba6f419526d0ee063d10da2e895c768a3:ff3d1bd89cbe7690550ed08c7defdfa3348a0045",
+        "kind": "code",
+        "base": "ff3d1bd89cbe7690550ed08c7defdfa3348a0045",
+        "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
+        "patchId": "644a97eba6f419526d0ee063d10da2e895c768a3",
+        "verdict": "accepted",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1706,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1706",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Опубликованный stable v2.1.0 корректно вернулся в dev. В истории коммит выпуска `6c3148a` (Prepare Houseplan 2.1.0 stable) идёт сразу после base `ff3d1bd`. Значит, dev не успел разойтись с релизной веткой, коммит возврата не порождает конфликтов, а опубликованная история не переписана. После возврата во всех местах версии записано `2.1.0`: `package.json` и `package-lock.json`, `manifest.json`, `const.py`, оба `CARD_VERSION`. Новый цикл в `cycle.json` (`baseStable v2.1.0` → `targetStable v2.1.1`, milestone 22 «2.1.1») удовлетворяет инвариантам `verifyReleaseCycle`. Оснований блокировать работу нет.",
+          "understanding": "Задача служебная: вернуть в dev опубликованный релиз v2.1.0 (`6c3148a`) и открыть следующий цикл stable. До изменения в dev стояла версия `2.1.0-beta.7`, а `cycle.json` описывал цикл v2.0.1 → v2.1.0 (milestone 21). После изменения:\n1. Содержимое коммита выпуска переносится без правок: номер версии 2.1.0 и сводная запись v2.1.0 в `CHANGELOG.md` и `CHANGELOG.ru.md`. `RELEASE-NOTES.md` заменён двуязычными stable-заметками с маркерами `stable-notes`/`base: v2.0.1`. В пользовательские журналы stable на русском и английском добавлена запись v2.1.0.\n2. Отдельный коммит `c37200d` («Open release cycle after v2.1.0») обновляет `docs/release-ledger/cycle.json`.\nЯ разобрал следующие пути: линейную историю `ff3d1bd → 6c3148a → 6913c7e → c37200d`; `cycle.json` до коммита `c37200d` (там ещё v2.0.1/v2.1.0, то есть цикл менял только он); логику `process-next/lib/release-cycle.mjs` (`planStableCycle`/`verifyReleaseCycle`); правило PROCESS.md:140; все места `CARD_VERSION` и упоминания `2.1.0-beta.7` в head.",
+          "analysis": [
+            {
+              "topic": "Сохранность опубликованной истории и чистота возврата",
+              "assessment": "Коммит выпуска стоит прямо поверх base. Изменения релиза относительно dev ограничены номерами версий и документами. Коммит возврата ничего не переписывает, поэтому прежние проверки опубликованного материала можно учесть без повторного ревью. В diff нет продуктовой логики, кроме строк с версией.",
+              "evidence": "`git_log`: родитель `6c3148a` — `ff3d1bd`. Затем идут `6913c7e` (Return) и `c37200d` (Open cycle). В diff по `src/*.ts` изменены только строки `CARD_VERSION`."
+            },
+            {
+              "topic": "Согласованность версии",
+              "assessment": "Все источники версии, которые сверяет контракт релиза, показывают одно значение `2.1.0`. Строка `2.1.0-beta.7` осталась только в заголовках исторических разделов журнала изменений, так и должно быть. `test/card-version.test.mjs` требует ровно одну константу `CARD_VERSION` в каждом файле, и это соблюдено.",
+              "evidence": "`src/houseplan-card.ts:438`, `src/houseplan-editor-runtime.ts:410`, `custom_components/houseplan/const.py`, `manifest.json`, `package.json`, `package-lock.json`. Поиск `2.1.0-beta.7` находит только `docs/CHANGELOG*.md`."
+            },
+            {
+              "topic": "Открытие нового цикла stable",
+              "assessment": "Новое значение проходит проверки `verifyReleaseCycle`: база v2.1.0 не ниже опубликованной, цель v2.1.1 > v2.1.0, номер milestone положительный и целый, название «2.1.1» совпадает с целью. Выбор milestone с ближайшей более высокой версией соответствует `planStableCycle` и PROCESS.md:140. То, что milestone 22 действительно существует и открыт на GitHub, я по Git проверить не могу.",
+              "evidence": "`process-next/lib/release-cycle.mjs:13-46`; `cycle.json` на `6913c7e` = v2.0.1/v2.1.0/21, на head = v2.1.0/v2.1.1/22."
+            },
+            {
+              "topic": "Документы релиза",
+              "assessment": "В `CHANGELOG.md` и `CHANGELOG.ru.md` раздел v2.1.0 стоит под пустым «Unreleased» перед beta-разделами, как и в прежних выпусках. Пользовательские журналы stable и `RELEASE-NOTES.md` совпадают по тексту и ссылкам, а итоговая ссылка ведёт на `milestone/21?closed=1`, то есть на milestone выпуска 2.1.0, а не на новый. Русская и английская версии по смыслу совпадают.",
+              "evidence": "`docs/CHANGELOG.md:1-20`, `docs/changelog_user_stable_{en,ru}.md` (новая запись), `docs/RELEASE-NOTES.md` на `6c3148a` и head совпадают по началу."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Ревью проведено только по исходникам и истории Git: сборку, тесты и Validate я не запускал. Как доказательство S6 использован результат «Тесты для задачи #1706 (перед ревью)» (`20261207T012752160-b12947eb`, status passed, материал `c37200d`); содержимое `report.json` мне недоступно. По Git нельзя проверить, что на GitHub milestone 22 «2.1.1» открыт, а тег v2.1.0 указывает на `6c3148a`. Контекст исполнителя не предоставлен."
+        },
+        "usage": {
+          "input_tokens": 12,
+          "cache_creation_input_tokens": 36133,
+          "cache_read_input_tokens": 114151,
+          "output_tokens": 4446,
+          "output_tokens_details": {
+            "thinking_tokens": 1061
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 36133,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 576,
+              "cache_read_input_tokens": 31538,
+              "cache_creation_input_tokens": 6316,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 6316
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nОпубликованный stable v2.1.0 корректно вернулся в dev. В истории коммит выпуска `6c3148a` (Prepare Houseplan 2.1.0 stable) идёт сразу после base `ff3d1bd`. Значит, dev не успел разойтись с релизной веткой, коммит возврата не порождает конфликтов, а опубликованная история не переписана. После возврата во всех местах версии записано `2.1.0`: `package.json` и `package-lock.json`, `manifest.json`, `const.py`, оба `CARD_VERSION`. Новый цикл в `cycle.json` (`baseStable v2.1.0` → `targetStable v2.1.1`, milestone 22 «2.1.1») удовлетворяет инвариантам `verifyReleaseCycle`. Оснований блокировать работу нет.\n\n## Понимание решения\n\nЗадача служебная: вернуть в dev опубликованный релиз v2.1.0 (`6c3148a`) и открыть следующий цикл stable. До изменения в dev стояла версия `2.1.0-beta.7`, а `cycle.json` описывал цикл v2.0.1 → v2.1.0 (milestone 21). После изменения:\n1. Содержимое коммита выпуска переносится без правок: номер версии 2.1.0 и сводная запись v2.1.0 в `CHANGELOG.md` и `CHANGELOG.ru.md`. `RELEASE-NOTES.md` заменён двуязычными stable-заметками с маркерами `stable-notes`/`base: v2.0.1`. В пользовательские журналы stable на русском и английском добавлена запись v2.1.0.\n2. Отдельный коммит `c37200d` («Open release cycle after v2.1.0») обновляет `docs/release-ledger/cycle.json`.\nЯ разобрал следующие пути: линейную историю `ff3d1bd → 6c3148a → 6913c7e → c37200d`; `cycle.json` до коммита `c37200d` (там ещё v2.0.1/v2.1.0, то есть цикл менял только он); логику `process-next/lib/release-cycle.mjs` (`planStableCycle`/`verifyReleaseCycle`); правило PROCESS.md:140; все места `CARD_VERSION` и упоминания `2.1.0-beta.7` в head.\n\n## Разбор решения\n\n### Сохранность опубликованной истории и чистота возврата\n\nКоммит выпуска стоит прямо поверх base. Изменения релиза относительно dev ограничены номерами версий и документами. Коммит возврата ничего не переписывает, поэтому прежние проверки опубликованного материала можно учесть без повторного ревью. В diff нет продуктовой логики, кроме строк с версией.\n\nОснование: `git_log`: родитель `6c3148a` — `ff3d1bd`. Затем идут `6913c7e` (Return) и `c37200d` (Open cycle). В diff по `src/*.ts` изменены только строки `CARD_VERSION`.\n\n### Согласованность версии\n\nВсе источники версии, которые сверяет контракт релиза, показывают одно значение `2.1.0`. Строка `2.1.0-beta.7` осталась только в заголовках исторических разделов журнала изменений, так и должно быть. `test/card-version.test.mjs` требует ровно одну константу `CARD_VERSION` в каждом файле, и это соблюдено.\n\nОснование: `src/houseplan-card.ts:438`, `src/houseplan-editor-runtime.ts:410`, `custom_components/houseplan/const.py`, `manifest.json`, `package.json`, `package-lock.json`. Поиск `2.1.0-beta.7` находит только `docs/CHANGELOG*.md`.\n\n### Открытие нового цикла stable\n\nНовое значение проходит проверки `verifyReleaseCycle`: база v2.1.0 не ниже опубликованной, цель v2.1.1 > v2.1.0, номер milestone положительный и целый, название «2.1.1» совпадает с целью. Выбор milestone с ближайшей более высокой версией соответствует `planStableCycle` и PROCESS.md:140. То, что milestone 22 действительно существует и открыт на GitHub, я по Git проверить не могу.\n\nОснование: `process-next/lib/release-cycle.mjs:13-46`; `cycle.json` на `6913c7e` = v2.0.1/v2.1.0/21, на head = v2.1.0/v2.1.1/22.\n\n### Документы релиза\n\nВ `CHANGELOG.md` и `CHANGELOG.ru.md` раздел v2.1.0 стоит под пустым «Unreleased» перед beta-разделами, как и в прежних выпусках. Пользовательские журналы stable и `RELEASE-NOTES.md` совпадают по тексту и ссылкам, а итоговая ссылка ведёт на `milestone/21?closed=1`, то есть на milestone выпуска 2.1.0, а не на новый. Русская и английская версии по смыслу совпадают.\n\nОснование: `docs/CHANGELOG.md:1-20`, `docs/changelog_user_stable_{en,ru}.md` (новая запись), `docs/RELEASE-NOTES.md` на `6c3148a` и head совпадают по началу.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nРевью проведено только по исходникам и истории Git: сборку, тесты и Validate я не запускал. Как доказательство S6 использован результат «Тесты для задачи #1706 (перед ревью)» (`20261207T012752160-b12947eb`, status passed, материал `c37200d`); содержимое `report.json` мне недоступно. По Git нельзя проверить, что на GitHub milestone 22 «2.1.1» открыт, а тег v2.1.0 указывает на `6c3148a`. Контекст исполнителя не предоставлен.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: ff3d1bd89cbe7690550ed08c7defdfa3348a0045 → c37200d0d69be9d779789b094f2c1dbb2f819018\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-07T01:40:55.788Z",
+        "artifactId": 16021398501,
+        "runId": 47730319963,
+        "runAttempt": 1,
+        "completedAt": "2026-12-07T01:38:25Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/47730319963",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "ff3d1bd89cbe7690550ed08c7defdfa3348a0045"
       }
     }
   },
@@ -7888,9 +7983,9 @@
     "fence": 902,
     "materialSha": "c37200d0d69be9d779789b094f2c1dbb2f819018",
     "expectedBase": "ff3d1bd89cbe7690550ed08c7defdfa3348a0045",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1796606855197,
-    "expiresAt": 1796611071371,
+    "expiresAt": 1796611264562,
     "patchId": "644a97eba6f419526d0ee063d10da2e895c768a3",
     "reviewRequest": "review:1706:1:644a97eba6f419526d0ee063d10da2e895c768a3:ff3d1bd89cbe7690550ed08c7defdfa3348a0045"
   },
@@ -7961,6 +8056,10 @@
     },
     "release-return-finish:847f6113-09c7-4605-a2b8-91a5605fcac0:finish:6:review-presentation": {
       "digest": "de97529d14f860fae7c6a50f74472f60656c78989bd91d60a7047ab296a1b0b3",
+      "issue": 1706
+    },
+    "release-return-finish:847f6113-09c7-4605-a2b8-91a5605fcac0:finish:6:review-complete": {
+      "digest": "a6b96efb676a2cf76fcfc9232ea233094855fb8b9f9642398c75478b8ff9a0bc",
       "issue": 1706
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
