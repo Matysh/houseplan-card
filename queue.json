@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 36977,
+  "revision": 36978,
   "nextTicket": 916,
   "nextFence": 916,
   "tasks": {
@@ -7019,7 +7019,16 @@
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts",
         "test/wall-end-align.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261207T172338559-da2f18cd",
+        "name": "Короткий S6: возврат опубликованного тега · #1717",
+        "reportPath": "/home/matysh/hp-211-hover-diagnostic/.git/process-next/runs/20261207T172338559-da2f18cd/report.json",
+        "materialSha": "b1f59e7e5c88caacc74ecb26df97e2a20d0cc722",
+        "status": "passed",
+        "finishedAt": "2026-12-07T17:23:39.298Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7919,14 +7928,18 @@
     "fence": 915,
     "materialSha": "b1f59e7e5c88caacc74ecb26df97e2a20d0cc722",
     "expectedBase": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796664205821,
-    "expiresAt": 1796664513945,
+    "expiresAt": 1796667820259,
     "patchId": "f6d097e12c217c98f3669e3b7cec9c45be9faca9"
   },
   "events": {
     "release-return-finish:0f446ad4-6e62-4f19-9415-020579c1158d:finish:2:synchronized": {
       "digest": "80338c36148a31f65674af4c83b1f106336e4b9f5881735aef0e27bc60e8646f",
+      "issue": 1717
+    },
+    "release-return-finish:0f446ad4-6e62-4f19-9415-020579c1158d:finish:3:s6-complete": {
+      "digest": "a0222c6e1ef58faac667cfb6b3951c915da36933c0c95de87bad887a605bb79c",
       "issue": 1717
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
