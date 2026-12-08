@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 37047,
-  "nextTicket": 916,
+  "revision": 37048,
+  "nextTicket": 917,
   "nextFence": 916,
   "tasks": {
     "934": {
@@ -6980,6 +6980,20 @@
         "status": "published",
         "sourceSha": "b1f59e7e5c88caacc74ecb26df97e2a20d0cc722"
       }
+    },
+    "1718": {
+      "issue": 1718,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1718-toast-mutation-guard",
+      "materialSha": "98561c4eb4d3c086508386a57fe67bc01694157f",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 916,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796730333177,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7871,7 +7885,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1718
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7901,6 +7917,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:ce5665d8-c706-4827-be0c-e96e499b28f7": {
+      "digest": "8892e98e68131f2e82f472776943a5fd15425961dffaf948d62ada4b07f489f1",
+      "issue": 1718,
+      "message": {
+        "kind": "queued",
+        "issue": 1718,
+        "at": 1796730333177,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "98561c4eb4d3c086508386a57fe67bc01694157f"
       }
     }
   },
