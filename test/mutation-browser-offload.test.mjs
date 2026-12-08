@@ -91,7 +91,7 @@ test('#659 Glow fallbacks, blockers and feather remain explicit pure contracts',
       + '  );',
     'return pointInOpaquePlanBody(\n    [source.x, source.y], scene.masonryGeometry, scene.opaqueBodies,',
     'opening.x - dx, opening.y - dy,\n      opening.x + dx, opening.y + dy,',
-    'const opaqueBodies = input.physicalBodies(partitionCuts, cacheKey);',
+    'let opaqueBodies = input.physicalBodies(partitionCuts, cacheKey);',
     'export const GLOW_EDGE_FEATHER_PX = 2;',
   );
 });
