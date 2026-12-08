@@ -517,6 +517,11 @@ try {
       entering: node.classList.contains('is-entering'),
     } : null)) };
   });
+  const waitForFadeEnd = cards => page.waitForFunction(cards => {
+    const { log } = window.__ledFadeProof;
+    return cards.every(card => [0, 1].every(kind => log.some(event =>
+      event.card === card && event.kind === kind && event.event === 'transitionend')));
+  }, cards, { polling: 100, timeout: 5000 });
   const checkFadeEvents = (phase, result, cards = [0, 1], kinds = [0, 1]) => {
     for (const card of cards) for (const kind of kinds) {
       const events = result.log.filter(event => event.card === card && event.kind === kind);
@@ -668,7 +673,9 @@ try {
     await Promise.all(proof.cards.map(card => card.updateComplete));
     proof.committedAt = performance.now();
   });
-  await page.waitForTimeout(750);
+  // Wait for delivery of the native 500 ms transitions after the reconnect paint.
+  // The separate 750 ms observation diagnostic still records delayed delivery.
+  await waitForFadeEnd([0, 1]);
   const reconnected = await fadeSnapshot();
   checkFadeEvents('reconnected', reconnected);
   // #794: visible fade is a browser oracle, but events after reconnect can also
@@ -776,9 +783,7 @@ try {
   });
   // Wait for the browser to deliver the completion events on the restored card.
   // The event assertion still requires both opacity transitions to take 500 ms.
-  await page.waitForFunction(() => [0, 1].every(kind => window.__ledFadeProof.log.some(event =>
-    event.card === 1 && event.kind === kind && event.event === 'transitionend')),
-    null, { polling: 100, timeout: 5000 });
+  await waitForFadeEnd([1]);
   const restoredSpace = await fadeSnapshot();
   checkFadeEvents('restored server space', restoredSpace, [1]);
   check('#789: restoring a server space starts fresh static LED and ordinary fields', restoredSpace.nodes[1].every(node =>

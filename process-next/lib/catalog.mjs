@@ -182,6 +182,7 @@ function smokeStep(smoke) {
     || smoke.file === 'demo/smoke_summary_camera_motion.mjs'
     || smoke.file === 'demo/smoke_device_battery_performance.mjs'
     || smoke.file === 'demo/smoke_daycycle_raster.mjs'
+    || smoke.file === 'demo/smoke_plan_3d_free_camera.mjs'
     // Persistent geometry must be read within the product's IndexedDB deadline.
     || smoke.file === 'demo/smoke_projection_cold_view_camera.mjs';
   return step(`smoke:${smoke.file.replace(/^demo\//, '').replace(/\.mjs$/, '')}`, `Браузер: ${smoke.name || smoke.file.replace('demo/smoke_', '').replace('.mjs', '').replaceAll('_', ' ')}`,

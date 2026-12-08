@@ -212,10 +212,12 @@ try {
   assert.equal(orbit.zoom, before.zoom);
   await capture(page, 'touch-free');
   const [fitX, fitY] = coords(box, .12, .87);
-  const doubleTap = async () => {
-    await page.touchscreen.tap(fitX, fitY);
-    await page.touchscreen.tap(fitX, fitY);
-  };
+  const doubleTap = () => Promise.all([
+    // Queue the native CDP inputs in order without waiting for a slow paint
+    // acknowledgement between taps and spending the gesture's real time window.
+    touch('touchStart', [[fitX, fitY]]), touch('touchEnd', []),
+    touch('touchStart', [[fitX, fitY]]), touch('touchEnd', []),
+  ]);
   const beforeFit = await freePose(page);
   await traceFit(page, 'reduced-motion double tap', doubleTap, false);
   assertRestored(await traceFit(page, 'reduced-motion return', doubleTap, false), beforeFit);
