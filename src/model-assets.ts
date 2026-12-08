@@ -261,7 +261,7 @@ export function rememberModelAsset(host: ModelAssetHost, row: ModelAssetRow): vo
   state.key = '';
 }
 
-async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<ArrayBuffer> {
+async function fetchSignedAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<Response> {
   const content = await host.planHost.content.resolve([row.url]).catch(() => {
     throw new ModelLoadError('prepare-error', true);
   });
@@ -269,9 +269,18 @@ async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: Abor
   if (!source) throw new ModelLoadError('missing');
   const url = new URL(source, document.baseURI);
   if (url.protocol !== 'blob:' && url.origin !== location.origin) throw new ModelLoadError('missing');
-  const response = await fetch(url, { credentials: 'same-origin', redirect: 'error', signal }).catch(() => {
+  return fetch(url, { credentials: 'same-origin', redirect: 'error', signal }).catch(() => {
     throw new ModelLoadError('missing', true);
   });
+}
+
+async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: AbortSignal): Promise<ArrayBuffer> {
+  // Stock models are content-addressed. A stable authenticated URL lets the
+  // browser reuse immutable bytes after a page reload.
+  const stockPath = `/api/houseplan/content/furniture/_/${row.asset_id}.glb` as const;
+  const response = row.url === stockPath
+    ? await host.planHost.http.request(stockPath, { redirect: 'error', signal })
+    : await fetchSignedAsset(host, row, signal);
   if (!response.ok) throw new ModelLoadError('missing',
     [401, 403, 408, 429].includes(response.status) || response.status >= 500);
   if (!response.body) throw new ModelLoadError('decode-error');
@@ -311,7 +320,7 @@ export function loadModelAsset(host: ModelAssetHost, row: ModelAssetRow, preview
     const bytes = await fetchAsset(host, row, signal);
     const { decodeModelAsset } = await import('./lab-models');
     if (signal.aborted || !ownsFloor(host, state)) throw Error('context-changed');
-    const asset = await decodeModelAsset(row, bytes, false, previews).catch(() => {
+    const asset = await decodeModelAsset(row, bytes, false, previews, host.planHost.cacheScope).catch(() => {
       throw new ModelLoadError('decode-error');
     });
     if (signal.aborted || !ownsFloor(host, state)) {

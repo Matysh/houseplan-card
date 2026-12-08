@@ -14953,6 +14953,9 @@ export class HouseplanCard extends LitElement {
     const space = this._spaceModel();
     if (!space) return nothing;
     if (this._floorSwitch?.phase === 'leaving') return this._renderPreparedFloorFrame(noChange, diagnostics);
+    const wantsStockModels = this._desiredProjection === 'iso' && ISO_LAB_FURNITURE
+      && !this._spaceDisplayForRender().hideDecor && this._decorList.some(item => item.kind === 'furniture');
+    if (wantsStockModels) this._furnitureCatalog.update(true);
     const cached3d = this._usingCached3dPanel();
     if (!this._ensureFloorPreparation()) {
       if (this._floorPreparation?.failed) {
@@ -15009,7 +15012,7 @@ export class HouseplanCard extends LitElement {
     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
     const ledDevs = leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
     const disp = this._spaceDisplayForRender();
-    this._furnitureCatalog.update(iso && this._mode === 'view');
+    if (!wantsStockModels) this._furnitureCatalog.update(iso && this._mode === 'view');
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
     ensureModelViews(this, models, space.id);
     if (iso && this._loadOk && !this._floorSwitch && !this._modeTransitionBusy) {
@@ -15093,8 +15096,15 @@ export class HouseplanCard extends LitElement {
     const customShapes = visibleModelShapes(this, models);
     const stockSelection = spatial && (!models.length || this._floorModelsReady())
       ? this._furnitureCatalog.pickModels(stock, customShapes, customAssets) : [];
-    ensureModelViews(this._stockModelHost, stockSelection, space.id + ':' + this._furnitureCatalog.revision,
-      this._furnitureCatalog.models());
+    const stockViewKey = space.id + ':' + this._furnitureCatalog.revision;
+    ensureModelViews(this._stockModelHost, stockSelection, stockViewKey, this._furnitureCatalog.models());
+    // Keep the startup surface until the destination can be submitted with its models.
+    // Submitting the temporary scene would also compile and upload it on the critical path.
+    if (spatial && wantsStockModels && (!this._spatial.host || this._floorSwitch?.phase === 'waiting')
+        && (this._furnitureCatalog.awaitingInitialRead
+          || !this._floorModelsReady() || !modelViewsReady(this._stockModelHost, stockSelection, stockViewKey))) {
+      return this._renderPendingFloor();
+    }
     const stockShapes = visibleModelShapes(this._stockModelHost, stockSelection);
     const stockIds = new Set(stockShapes.map(shape => shape.id));
     const roomHover = this._roomHoverPaths(space);

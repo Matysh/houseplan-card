@@ -8,6 +8,7 @@ import type { FurniturePart } from './furniture-volume-types';
 import { modelBudget, STOCK_PACKET_LIMIT, type LoadedModelAsset, type ModelAssetHost, type ModelAssetRow } from './model-assets';
 
 const URL = '/api/houseplan/furniture/catalog';
+const CATALOG_WAIT_MS = 8_000;
 const HASH = /^[a-f0-9]{64}$/;
 const ID = /^[a-z0-9_]{1,32}$/;
 const GROUPS = ['furniture', 'appliance', 'sanitary', 'other'] as const;
@@ -106,6 +107,8 @@ export class FurnitureCatalogClient {
     return [this.state.reference?.sha256, ...(this.state.historical ?? []).map(pack => pack.reference.sha256)].join(':');
   }
 
+  get awaitingInitialRead(): boolean { return this.pending && !this.available; }
+
   private accept(state: CatalogState): void {
     const previous = this.revision;
     this.state = state;
@@ -146,13 +149,16 @@ export class FurnitureCatalogClient {
     this.waiting = false;
     this.pending = true;
     const epoch = this.epoch;
-    void host.http.request(spatial ? `${URL}?view=3d` : URL).then(async response => {
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), CATALOG_WAIT_MS);
+    void host.http.request(spatial ? `${URL}?view=3d` : URL, { signal: abort.signal }).then(async response => {
       if (!response.ok) return;
       const state = decodeState(await response.json());
       if (epoch !== this.epoch) return;
       this.accept(state);
       this.waiting = state.loading;
     }).catch(() => {}).finally(() => {
+      clearTimeout(timeout);
       if (epoch !== this.epoch) return;
       this.pending = false;
       if (view === '2d' && this.lastView === '3d') {
@@ -161,6 +167,7 @@ export class FurnitureCatalogClient {
         return;
       }
       this.nextRead = Date.now() + 30_000;
+      if (!this.available) this.host.requestUpdate();
       if (this.waiting) this.poll = setTimeout(() => {
         this.poll = undefined;
         this.nextRead = 0;

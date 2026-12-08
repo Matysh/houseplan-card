@@ -36,8 +36,8 @@ const { page, browser } = await launchColdView({ width: 1280, height: 800 }, 1, 
 
 try {
   let assetRequestCount = 0;
-  let firstRequestAt;
   let delayAssets = true;
+  let missingAssets = false;
   let releaseAssets;
   const barrier = new Promise(resolve => { releaseAssets = resolve; });
   await page.route(/\/fixture-catalog\/[a-f0-9]+\.(?:glb|webp|png)$/, async route => {
@@ -45,8 +45,8 @@ try {
     const [sha, ext] = name.split('.');
     if (ext === 'glb') {
       assetRequestCount++;
-      firstRequestAt ??= Date.now();
       if (delayAssets) await barrier;
+      if (missingAssets) return route.fulfill({ status: 404 });
     }
     const body = local ? await readFile(join(source, 'objects', name))
       : ext === 'glb' ? Buffer.from(fixture.files[sha])
@@ -76,10 +76,13 @@ try {
           .map(path => [path, '/fixture-catalog/' + path.split('/').pop()])) };
       }
       return base.callWS(command);
-    }, fetchWithAuth: async path => {
+    }, fetchWithAuth: async (path, init) => {
       window.__catalogCalls.push(path);
       if (path.startsWith('/api/houseplan/furniture/catalog')) {
         return Response.json({ automatic: true, loading: false, error: null, reference: ref, manifest });
+      }
+      if (path.startsWith('/api/houseplan/content/furniture/') && path.endsWith('.glb')) {
+        return fetch('/fixture-catalog/' + path.split('/').pop(), init);
       }
       return new Response(null, { status: 404 });
     } };
@@ -132,26 +135,20 @@ try {
   await expect(previewFor('sectional')).toHaveCount(0);
   await expect(previewFor('chair-in-corner')).toBeVisible();
 
+  const firstModelRequest = page.waitForRequest(/\/fixture-catalog\/[a-f0-9]+\.glb$/);
   await mount('iso');
-  await page.waitForFunction(() => {
-    const card = window.__card, host = card._plan3dHost;
-    return !card._booting && !card._bootFading && card._spatial.hasCurrentPaint()
-      && !!host?.viewport?.painted?.complete && host.world.furniture.children.length > 0
-      && host.world.labModels.group.children.length === 0;
-  }, null, { timeout: 15_000 }).catch(async error => {
-    console.log(await page.evaluate(() => {
-      const card = window.__card, host = card._plan3dHost;
-      return { render: card._renderProjection, calls: window.__catalogCalls, boot: card._booting,
-        ready: card._spatial.hasCurrentPaint(), failure: card._plan3dFailure, viewport: !!host?.viewport?.painted?.complete,
-        fallback: host?.world?.furniture.children.length, modelCount: host?.world?.labModels.group.children.length };
-    }), { assetRequestCount });
-    await reportPageErrors();
-    throw error;
-  });
-  assert.ok((await page.evaluate(() => window.__catalogCalls)).some(path => path.includes('?view=3d')));
-  if (out) await page.screenshot({ path: join(out, '3d-fallback.png') });
+  await firstModelRequest;
+  assert.ok(await page.evaluate(() => {
+    const card = window.__card;
+    return card._floorPassive && !card._plan3dHost
+      && card.renderRoot.querySelector('[data-hp-floor-cache="preparing"]');
+  }), 'the first 3D frame must wait on the startup surface while stock models load');
+  const catalogCalls = await page.evaluate(() => window.__catalogCalls);
+  assert.ok(catalogCalls.some(path => path.includes('?view=3d')));
+  assert.ok(catalogCalls.some(path => /^\/api\/houseplan\/content\/furniture\/_\/[a-f0-9]{64}\.glb$/.test(path)),
+    'the stock GLB request uses a stable authenticated path');
+  if (out) await page.screenshot({ path: join(out, '3d-loading.png') });
   delayAssets = false;
-  const waited = firstRequestAt === undefined ? 0 : Date.now() - firstRequestAt;
   releaseAssets();
   const waitForFurnitureFrame = () => page.waitForFunction(count => {
     const card = window.__card, host = card._plan3dHost;
@@ -165,7 +162,7 @@ try {
           catalog: card._furnitureCatalog.revision, decor: card._decorList.length,
           fallbackCount: host?.world?.furniture.children.length, modelCount: host?.world?.labModels.group.children.length,
           stockShapes: host?.presentation?.world?.modelShapes, render: card._renderProjection };
-      }), { assetRequestCount, waited });
+    }), { assetRequestCount });
       await reportPageErrors();
       throw error;
     });
@@ -206,8 +203,19 @@ try {
   if (!local) {
     assert.equal(await page.evaluate(() => window.__card._plan3dHost.world.labModels.shadows.length), count);
   }
+  missingAssets = true;
+  await page.evaluate(() => {
+    const card = window.__card;
+    card.remove();
+    document.getElementById('host').append(card);
+  });
+  await page.waitForFunction(() => {
+    const card = window.__card, host = card._plan3dHost;
+    return card._spatial.hasCurrentPaint() && host?.viewport.painted?.complete
+      && host.world.furniture.children.length > 0 && host.world.labModels.group.children.length === 0;
+  }, null, { timeout: 15_000 });
   assert.equal(await reportPageErrors(), false);
-  console.log('Furniture catalog: 2D previews and complete 3D replacement on ' + count + ' saved placements');
+  console.log('Furniture catalog: 2D previews, complete first 3D frame, and recovery on ' + count + ' saved placements');
 } finally {
   await browser.close();
 }

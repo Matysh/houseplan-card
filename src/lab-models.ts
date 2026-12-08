@@ -221,7 +221,7 @@ async function batchModelGeometry({ scene, parser }: GLTF): Promise<number> {
 }
 
 export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer, thumbnailOnly = false,
-  previews = true): Promise<LoadedModelAsset> {
+  previews = true, stockCacheScope?: string): Promise<LoadedModelAsset> {
   const loaderBytes = modelLoaderBytes(bytes);
   const manager = new LoadingManager();
   // GLTFLoader makes object URLs for the buffer-view PNGs/JPEGs. It never gets
@@ -238,7 +238,7 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
   const asset: LoadedModelAsset = { record, scene, size: modelSize(record), min: record.model.min };
   try {
     if (previews) renderModelPreviews(asset, thumbnailOnly);
-    else if (record.contactShadows) prepareStockModelShadows(asset);
+    else if (record.contactShadows) await prepareStockModelShadows(asset, stockCacheScope);
   } catch { /* The model remains available when the preview context is unavailable. */ }
   return asset;
 }

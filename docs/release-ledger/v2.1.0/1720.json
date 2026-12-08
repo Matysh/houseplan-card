@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1720,
+  "baseStable": "v2.1.0",
+  "category": "line-fix",
+  "rationale": "Avoids a temporary 3D draw and reuses model downloads for the detailed furniture introduced in this release line."
+}

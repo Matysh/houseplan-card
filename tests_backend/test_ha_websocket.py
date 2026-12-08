@@ -4250,6 +4250,33 @@ async def test_uploaded_svg_is_sandboxed_and_a_pdf_is_not(
     assert await pdf.read() == b"%PDF-1.4"
 
 
+async def test_stock_model_cache_varies_by_authorization(hass, hass_client, hass_client_no_auth) -> None:
+    import hashlib
+
+    from custom_components.houseplan.const import CONTENT_URL
+    from custom_components.houseplan.core.furniture_catalog import CATALOG_DIR
+
+    await _setup(hass)
+    body = b"synthetic content-addressed model"
+    digest = hashlib.sha256(body).hexdigest()
+
+    def write_model() -> None:
+        objects = Path(hass.config.path(CATALOG_DIR, "objects"))
+        objects.mkdir(parents=True, exist_ok=True)
+        (objects / f"{digest}.glb").write_bytes(body)
+
+    await hass.async_add_executor_job(write_model)
+    path = f"{CONTENT_URL}/furniture/_/{digest}.glb"
+    authenticated = await hass_client()
+    async with authenticated.get(path) as response:
+        assert response.status == 200 and await response.read() == body
+        assert response.headers["Vary"] == "Authorization"
+        assert response.headers["Cache-Control"] == "private, max-age=31536000, immutable"
+    anonymous = await hass_client_no_auth()
+    async with anonymous.get(path) as response:
+        assert response.status == 401
+
+
 async def test_upload_never_overwrites_an_existing_attachment(
     hass: HomeAssistant, hass_ws_client: WebSocketGenerator, hass_client
 ) -> None:
