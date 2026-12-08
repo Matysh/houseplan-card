@@ -6075,12 +6075,12 @@ export class HouseplanCard extends LitElement {
     const pending = this._pendingAgentFloorCode;
     this._pendingAgentFloorCode = null;
     if (this._agentEditReview || (pending.kind === 'edit' && this._backupImportDialog)) {
-      this._showToast(this._t('agent_edit.finish_preview'));
+      this._showToast(this._t('agent_edit.finish_preview'), 'agent_edit.finish_preview');
     } else if (pending.kind === 'edit') {
       if (this._canReviewAgentEdit) void this._loadAgentEditPreview(pending.code);
-      else this._showToast(this._t('agent_floor.preview_unavailable'));
+      else this._showToast(this._t('agent_floor.preview_unavailable'), 'agent_floor.preview_unavailable');
     } else if (this._canDrawAgentFloor) void this._importAgentFloor(pending.code);
-    else this._showToast(this._t('agent_floor.preview_unavailable'));
+    else this._showToast(this._t('agent_floor.preview_unavailable'), 'agent_floor.preview_unavailable');
   }
 
   private async _importAgentFloor(source: string | File): Promise<void> {
@@ -6107,7 +6107,7 @@ export class HouseplanCard extends LitElement {
       if (!owns() || !await this._ensureEditorRuntime() || !owns()) return;
       await this._editorRuntimeOrThrow()._importBackupFile(file, intent);
     } catch {
-      if (owns()) this._showToast(this._t('agent_floor.preview_unavailable'));
+      if (owns()) this._showToast(this._t('agent_floor.preview_unavailable'), 'agent_floor.preview_unavailable');
     } finally {
       if (this._backupImportIntent.owns(intent) && !this._backupImportDialog) this._backupImportIntent.cancel(false);
       this.requestUpdate();
@@ -6224,7 +6224,7 @@ export class HouseplanCard extends LitElement {
 
   private async _loadAgentEditPreview(code: string): Promise<void> {
     if (this._spaceDialog && !this._agentFloorDialog || this._backupImportIntent.loading) {
-      this._showToast(this._t('agent_edit.finish_preview'));
+      this._showToast(this._t('agent_edit.finish_preview'), 'agent_edit.finish_preview');
       return;
     }
     const port = this.planHost, authority = port.authorityKey, revision = port.writeAuthorityRevision;
@@ -6274,7 +6274,7 @@ export class HouseplanCard extends LitElement {
       if (!review.owns()) return;
       if (response.ok && reply.ok === true) {
         this._agentEditReview = null;
-        this._showToast(this._t('agent_edit.saved'));
+        this._showToast(this._t('agent_edit.saved'), 'agent_edit.saved');
         if (typeof reply.rev === 'number' && reply.rev > this._cfgRev) void this._reloadConfigOnly(false, reply.rev);
       } else {
         review.error = this._agentEditError(reply.error);

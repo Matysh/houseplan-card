@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1718,
+  "baseStable": "v2.1.0",
+  "category": "line-fix",
+  "rationale": "Restores stable notification identities for MCP floor flows introduced in this release line."
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give MCP floor preview and save notifications their translation identifiers (#1718).
+
 ## v2.1.1-beta.1 — 2026-12-07
 
 - Check the new furniture catalog immediately after upgrading and keep the installed catalog available during the download (#1716).
