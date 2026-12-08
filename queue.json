@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37482,
+  "revision": 37483,
   "nextTicket": 922,
   "nextFence": 922,
   "tasks": {
@@ -4019,39 +4019,6 @@
         "sourceSha": "b4a6c13d800c0b39b57f615a732345daabd6b462"
       }
     },
-    "1628": {
-      "issue": 1628,
-      "branch": "codex/1628-docs-v2",
-      "track": "show",
-      "layer": "docs",
-      "status": "S8-merged",
-      "expectedBase": "5bd72ce3bf920414d44e35d4b3b7a95d6d495cdd",
-      "mergedSha": "84206bbce58724957c459b3ca332ac97af4d63d2",
-      "mergedAt": 1795849580820,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1628:3:ebdcc4686b321ad94ffee64397527ab7683764cf:5bd72ce3bf920414d44e35d4b3b7a95d6d495cdd",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1629": {
       "issue": 1629,
       "branch": "codex/1629-r2-review-fixes",
@@ -6948,7 +6915,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "326c7fc3e930a185edae0625b7d3d6e622d9222d"
       }
     },
     "1722": {
@@ -7947,6 +7915,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48114751147:1:1721": {
+      "digest": "f75e888eca34da210243253316f08fcc0e571d2fe928243ca58e85b8155a54cf",
+      "issue": 1721,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1721,
+        "at": 1796750027398,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "326c7fc3e930a185edae0625b7d3d6e622d9222d"
       }
     }
   },
