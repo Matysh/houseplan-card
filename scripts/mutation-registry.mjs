@@ -10849,8 +10849,8 @@ const MUTANT_DEFINITIONS = [
       file: 'src/glow-scene.ts',
       // Physical bodies now enter the one canonical scene shared by both
       // cards. Removing them here must drop column shadows in the smoke.
-      find: '  const opaqueBodies = input.physicalBodies(partitionCuts, cacheKey);',
-      replace: '  const opaqueBodies: number[][][] = [];',
+      find: '  let opaqueBodies = input.physicalBodies(partitionCuts, cacheKey);',
+      replace: '  let opaqueBodies: number[][][] = [];',
     }],
   },
   {
