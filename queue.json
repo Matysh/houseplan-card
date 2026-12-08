@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 37718,
+  "revision": 37719,
   "nextTicket": 929,
-  "nextFence": 928,
+  "nextFence": 929,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7032,7 +7032,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 928,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796766141401,
       "reviewEntry": 3,
@@ -7978,10 +7978,18 @@
       "runId": 48168101461
     }
   },
-  "waiting": [
-    1727
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1727,
+    "worker": "github-coordinator",
+    "token": "928:github:48169655127:1:tick:2:admit",
+    "fence": 928,
+    "materialSha": "358819e36471455b2b4fb9c6dd1aee79282093ee",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1796766659249,
+    "expiresAt": 1796766959249
+  },
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
       "digest": "9809ad5880462da6c1a2a9d4efd76fd7ac6c87d826c7023978ec8acdd2bab033",
@@ -8268,6 +8276,29 @@
           "failures": []
         },
         "delivered": true
+      }
+    },
+    "github:48169655127:1:tick:2:admit": {
+      "digest": "c07a830838bbc0c98bb4fb0d55e3d63e5821fd992d7761728184748840b4fdf5",
+      "issue": 1727,
+      "message": {
+        "kind": "admitted",
+        "issue": 1727,
+        "at": 1796766659249,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "358819e36471455b2b4fb9c6dd1aee79282093ee",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261208T211805823-fd7a8f2c",
+          "name": "Тесты для задачи #1727 (перед ревью)",
+          "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T211805823-fd7a8f2c/report.json",
+          "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
+          "status": "passed",
+          "finishedAt": "2026-12-08T21:21:01.631Z",
+          "failures": []
+        }
       }
     }
   },
