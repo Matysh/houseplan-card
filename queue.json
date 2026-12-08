@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 37809,
+  "revision": 37810,
   "nextTicket": 931,
-  "nextFence": 930,
+  "nextFence": 931,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7046,7 +7046,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 930,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796768328758,
       "reviewEntry": 5,
@@ -7979,10 +7979,18 @@
       }
     }
   },
-  "waiting": [
-    1727
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1727,
+    "worker": "finish",
+    "token": "930:finish:6278451d-3653-4190-8523-582a2166427f:finish:1:admit",
+    "fence": 930,
+    "materialSha": "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1796768335098,
+    "expiresAt": 1796768635098
+  },
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
       "digest": "9809ad5880462da6c1a2a9d4efd76fd7ac6c87d826c7023978ec8acdd2bab033",
@@ -8541,6 +8549,29 @@
         "track": "show",
         "layer": "product",
         "materialSha": "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
+        "evidence": {
+          "id": "20261208T220927932-482ae8a8",
+          "name": "Тесты для задачи #1727 (правки после ревью)",
+          "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T220927932-482ae8a8/report.json",
+          "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
+          "status": "passed",
+          "finishedAt": "2026-12-08T22:12:52.845Z",
+          "failures": []
+        }
+      }
+    },
+    "finish:6278451d-3653-4190-8523-582a2166427f:finish:1:admit": {
+      "digest": "24cebe092dcb01065bab9b44cf8a451e3310c03842af44943264c7ebb570310a",
+      "issue": 1727,
+      "message": {
+        "kind": "admitted",
+        "issue": 1727,
+        "at": 1796768335098,
+        "entry": 5,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
+        "phase": "sync",
         "evidence": {
           "id": "20261208T220927932-482ae8a8",
           "name": "Тесты для задачи #1727 (правки после ревью)",
