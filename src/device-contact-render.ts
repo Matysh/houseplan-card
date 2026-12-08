@@ -2,7 +2,6 @@
 import { nothing, render, svg } from 'lit';
 import {
   contactContains, contactContourShapes, contactOutline, joinedContactSide,
-  deriveContactShape,
   type ContactMarker, type ContactRect, type ContactShape, type ContactWall,
 } from './device-contact-geometry';
 import { contactBounds, DeviceContactScene } from './device-contact-scene';
@@ -122,15 +121,25 @@ export class DeviceContactRenderer {
         const attached = scene.walls.filter(wall=>Object.values(shape.walls).includes(wall.id));
         const allowed = wallAllowed ? attached.filter(wall=>wallAllowed(shape,wall)) : attached;
         if (allowed.length === attached.length) return this.present(shape,component.length>1);
-        const raised = deriveContactShape(shape.marker,allowed);
-        // This is a volume-only outline. Do not replace the canonical contact
-        // scene, its saved basis, marker position, DOM metrics or neighbours.
+        const joined = component.length>1, visible = this.present(shape,joined);
+        const remaining = Object.fromEntries(Object.entries(visible.walls)
+          .filter(([,id])=>allowed.some(wall=>wall.id===id)));
+        if (allowed.length) return {...visible,walls:remaining};
+        // The body still uses the canonical contact CSS and its value shift.
+        // Build the free capsule around those SAME already-oriented faces,
+        // never the standalone badge metric that the body is not drawing.
         const node = this.elements.get(shape.marker.id)?.element, shell = node?.querySelector('.device-shell');
-        const {faces,box} = this.presentationMetrics(raised,shell??null,component.length>1);
-        if (!faces?.length) return raised;
+        const faces = this.volumeFaces(shape.marker.id);
+        if (!faces?.length) return {...visible,walls:{}};
         const d = shape.marker.diameter;
-        const visual = box ? {...raised,box:{left:box.left*d,right:box.right*d,top:box.top*d,bottom:box.bottom*d}} : raised;
-        return orientIsoDeviceFace(visual,faces,this.contentTurn,node!.classList.contains('valonly'),component.length>1).shape;
+        const raw = isoDeviceFaceBounds(this.faces.get(metricKey(shell))??faces);
+        const box = shape.marker.box;
+        const gap = Math.max(0,Math.min(raw.left*d-box.left,box.right-raw.right*d,
+          raw.top*d-box.top,box.bottom-raw.bottom*d));
+        const angle = joined ? visible.angle : node?.classList.contains('valonly') && faces.length===1 ? faces[0].angle??0 : 0;
+        const bounds = isoDeviceFaceBounds(faces,angle);
+        const free = {left:bounds.left*d-gap,right:bounds.right*d+gap,top:bounds.top*d-gap,bottom:bounds.bottom*d+gap};
+        return {...visible,angle,box:free,walls:{},radius:Math.min(free.right-free.left,free.bottom-free.top)/2};
       }));
       return [{ id: group[0].marker.id, members: group.map(shape => shape.marker.id), outline: contactOutline(group, true),
         diameter: Math.max(...group.map(shape => shape.marker.diameter)), virtual: group.every(shape => shape.marker.virtual) }];

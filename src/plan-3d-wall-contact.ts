@@ -19,9 +19,11 @@ export function plan3dWallContactOverlaps(shape: ContactShape, wall: ContactWall
       if (shape.walls[side] !== wall.id) continue;
       const [a,c] = sides[side].map(point => {
         const [x,y] = contactRotate([point[0],point[1]],shape.angle);
-        // A derived-only inward probe avoids boundary ambiguity; no saved
-        // point or visible outline is moved by this sub-pixel distance.
-        return [shape.marker.x+x-wall.normal![0]*1e-5,shape.marker.y+y-wall.normal![1]*1e-5];
+        const px=shape.marker.x+x,py=shape.marker.y+y,normal=wall.normal!;
+        // A recognised legacy contact may keep a small saved gap. Project
+        // only this read-only query to its known wall plane, then probe inward.
+        const distance=(px-wall.a[0])*normal[0]+(py-wall.a[1])*normal[1];
+        return [px-normal[0]*(distance+1e-5),py-normal[1]*(distance+1e-5)];
       });
       for (const level of footprints) {
         if (level.height <= height) continue;
@@ -32,5 +34,7 @@ export function plan3dWallContactOverlaps(shape: ContactShape, wall: ContactWall
       }
     }
   } else if (!wall.normal) height = cut; // Existing zero-wall contact policy.
-  return body.top >= 0 && body.top-body.thickness <= height+1e-6;
+  // Merely resting on the cap has no vertical wall overlap: its complete
+  // outline is above the wall. Require a positive shared vertical interval.
+  return body.top > 0 && body.top-body.thickness < height-1e-6;
 }

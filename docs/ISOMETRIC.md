@@ -231,7 +231,10 @@ Contact components in 3D use only edges between neighbours on the same level.
 Their visible wall-contact outlines additionally require overlap between the
 device body's bottom/top and the actual masonry height along its contact span.
 A device wholly above a low wall uses its free outline; partial overlap retains
-the contact outline. Changes to device or wall heights update this presentation
+the contact outline. A device resting on the cap has no positive vertical
+overlap and also uses its free outline. This outline surrounds the same measured
+and oriented faces as the 3D body, including a value badge or value-only pill.
+Changes to device or wall heights update this presentation
 without changing saved planar positions, contact bases or the Flat view (#1727).
 Automatic markers group with other automatic markers. Switching a raised
 strip back to an icon may require lowering it to fit the icon's thicker body.

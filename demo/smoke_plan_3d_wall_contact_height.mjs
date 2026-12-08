@@ -19,41 +19,73 @@ const {page,browser} = await startIsoPaintScene({width:1100,height:900,configure
   fixture.config.settings={...fixture.config.settings,volumetric_view:true,filter_seeded:true,known_devices:[],new_device_ids:[]};
   fixture.config.markers=['probe','control'].map(id=>({id,binding:'virtual',space:space.id,icon:'mdi:star',
     display:'static_icon',size:2,height_cm:70,value_badge:{enabled:false}}));
+  fixture.config.markers.push({id:'badge',binding:'virtual',space:space.id,icon:'mdi:thermometer',display:'badge',size:2,height_cm:70,
+    value_badge:{enabled:true,position:'right',source:{kind:'entity_state',entity_id:'sensor.contact_reference'}}},
+    {id:'value',binding:'entity:sensor.contact_reference',space:space.id,display:'value',size:2,height_cm:70,value_badge:{enabled:false}});
   const support=20/5/2*(1000/240)+45*.64375;
   fixture.layout={probe:{s:space.id,x:.5+support/1000,y:.5},control:{s:space.id,x:.75+support/1000,y:.5}};
+  fixture.layout.badge={s:space.id,x:.5+support/1000,y:.36};
+  fixture.layout.value={s:space.id,x:.5+support/1000,y:.65};
 }});
 const evidence=[];
 try {
   await page.locator('houseplan-card canvas[data-hp-plan-3d-ready]').waitFor();
+  // Place the two value variants at the wall using their real measured shell,
+  // before the recorded scenario starts. No product write or guessed font size.
+  await page.evaluate(async()=>{
+    const card=window.__isoPaint,layout=structuredClone(card._layout),request=card.hass.callWS;
+    for(const id of ['badge','value']) {
+      const marker=card._deviceContacts.reference(id);
+      layout[id].x=(500+20/5/2*(1000/240)-marker.box.left+marker.diameter*.009375)/1000;
+    }
+    card.hass.callWS=async message=>message.type==='houseplan/layout/get' ? {layout,rev:card._layoutRev+1}:request(message);
+    await card._loadFromServer();await card.updateComplete;
+  });
   const initialLayout=await page.evaluate(()=>JSON.stringify(window.__isoPaint._layout));
   const sample=async name=>{
     await settleIsoPaint(page);
-    await page.waitForFunction(()=>window.__isoPaint._plan3dHost.world.glassMeshes.size===2);
+    await page.waitForFunction(()=>window.__isoPaint._plan3dHost.world.glassMeshes.size===4);
     const data=await page.evaluate(()=>{
       const card=window.__isoPaint,contacts=card._deviceContacts,world=card._plan3dHost.world;
-      return Object.fromEntries(['probe','control'].map(id=>{
+      return Object.fromEntries(['probe','control','badge','value'].map(id=>{
         const ids=new Set([id]);
         const contact=contacts.volumeOutlines(ids)[0].outline;
         const free=contacts.volumeOutlines(ids,undefined,()=>false)[0].outline;
         const actual=world.glassMeshes.get(id).key.split('|').slice(5).join('|');
         const body=world.markers.group.children.find(mesh=>mesh.userData.plan3dPick?.id===id);
+        const bounds=meshes=>{
+          const b=[Infinity,Infinity,-Infinity,-Infinity];
+          for(const mesh of meshes){mesh.geometry.computeBoundingBox();const box=mesh.geometry.boundingBox;
+            b[0]=Math.min(b[0],box.min.x+mesh.position.x);b[1]=Math.min(b[1],box.min.z+mesh.position.z);
+            b[2]=Math.max(b[2],box.max.x+mesh.position.x);b[3]=Math.max(b[3],box.max.z+mesh.position.z);}
+          return b;
+        };
+        const bodies=world.markers.group.children.filter(mesh=>mesh.userData.plan3dPick?.id===id&&mesh.userData.plan3dPick.geometryOnly);
+        const inner=bounds(bodies),outer=bounds(world.glassMeshes.get(id).meshes);
+        const gaps=[inner[0]-outer[0],inner[1]-outer[1],outer[2]-inner[2],outer[3]-inner[3]];
         return [id,{actual,contact,free,attached:Object.keys(contacts.scene.shapes.get(id).walls).length>0,
+          faces:bodies.length,gaps,
           markerHeight:card._serverCfg.markers.find(marker=>marker.id===id).height_cm,
           renderedHeight:card._renderDevices.find(device=>device.id===id)?.marker?.height_cm,bodyTop:body?.position.y}];
       }));
     });
     evidence.push({name,data});
     await page.screenshot({path:resolve(output,name+'.png')});
-    assert.ok(data.probe.attached&&data.control.attached,'both keep the saved planar wall contact');
+    assert.ok(Object.values(data).every(item=>item.attached),'all keep the saved planar wall contact');
+    assert.equal(data.badge.faces,2,'exercise the icon and its value badge');
+    assert.equal(data.value.faces,1,'exercise the value-only pill');
     assert.notEqual(data.probe.free,data.probe.contact,'the reference outlines actually differ');
     assert.equal(data.control.actual,data.control.contact,'ordinary wall still intersects the body');
     assert.equal(await page.evaluate(()=>JSON.stringify(window.__isoPaint._layout)),initialLayout);
-    return data.probe;
+    return data;
   };
   const update=async (markerHeight,wallHeight)=>{
     await page.evaluate(async({markerHeight,wallHeight})=>{
       const card=window.__isoPaint,next=structuredClone(card._serverCfg);
-      next.markers.find(marker=>marker.id==='probe').height_cm=markerHeight;
+      for(const id of ['probe','badge','value']) {
+        const marker=next.markers.find(marker=>marker.id===id);
+        if(markerHeight==null)delete marker.height_cm;else marker.height_cm=markerHeight;
+      }
       const edge=next.spaces[0].plan_graph.edges.find(edge=>edge.id==='low-wall');
       edge.props={...edge.props,height_cm:wallHeight};
       const request=card.hass.callWS;
@@ -63,11 +95,22 @@ try {
       await card._loadFromServer();await card.updateComplete;
     },{markerHeight,wallHeight});
   };
-  let probe=await sample('above-low-wall');assert.equal(probe.actual,probe.free);
-  await update(55,60);probe=await sample('partial-overlap');assert.equal(probe.actual,probe.contact);
-  await update(70,60);probe=await sample('raised-again');assert.equal(probe.actual,probe.free);
-  await update(70,100);probe=await sample('wall-raised');assert.equal(probe.actual,probe.contact);
-  await update(70,60);probe=await sample('wall-lowered');assert.equal(probe.actual,probe.free);
+  const check=(data,free)=>{
+    for(const id of ['probe','badge','value']) {
+      const item=data[id];assert.equal(item.actual,free?item.free:item.contact,id);
+      if(free){assert.ok(item.gaps.every(gap=>gap>0),`${id} outline encloses actual body: ${item.gaps}`);
+        assert.ok(Math.max(...item.gaps)-Math.min(...item.gaps)<1,`${id} uses the same shifted faces as its body: ${item.gaps}`);}
+    }
+  };
+  check(await sample('above-low-wall'),true);
+  await update(55,60);check(await sample('partial-overlap'),false);
+  await update(70,60);check(await sample('raised-again'),true);
+  await update(70,100);check(await sample('wall-raised'),false);
+  await update(70,60);check(await sample('wall-lowered'),true);
+  await page.locator('houseplan-card [data-hp="rotate-right"]').click();
+  check(await sample('rotated-above-wall'),true);
+  await update(60,60);check(await sample('on-wall-cap'),true);
+  await update(null,60);check(await sample('automatic-height'),true);
   assert.deepEqual(await page.evaluate(()=>window.__isoPaintWrites),[]);
   assert.equal(await reportPageErrors(),false);
   console.log('3D wall/body height overlap updates the native outline without moving planar contacts');
