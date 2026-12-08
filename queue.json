@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37647,
+  "revision": 37648,
   "nextTicket": 926,
   "nextFence": 925,
   "tasks": {
@@ -7024,7 +7024,7 @@
       "ownerDecision": null,
       "ticket": 924,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796764137552,
       "reviewEntry": 1,
       "patchId": "6f9bcdd48a13ecfd826c308192ec160e376257f0",
@@ -7039,7 +7039,16 @@
         "src/device-contact-render.ts",
         "src/plan-3d-wall-contact.ts",
         "test/plan-3d-wall-contact.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261208T211805823-fd7a8f2c",
+        "name": "Тесты для задачи #1727 (перед ревью)",
+        "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T211805823-fd7a8f2c/report.json",
+        "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
+        "status": "passed",
+        "finishedAt": "2026-12-08T21:21:01.631Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7941,9 +7950,9 @@
     "fence": 924,
     "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
     "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796764518603,
-    "expiresAt": 1796765162962,
+    "expiresAt": 1796768467069,
     "patchId": "6f9bcdd48a13ecfd826c308192ec160e376257f0"
   },
   "events": {
@@ -8073,6 +8082,34 @@
         "track": "show",
         "layer": "product",
         "materialSha": "9bc1fc943de99fccb680b737610c6047bf892851"
+      }
+    },
+    "finish:931d32c4-47ee-44b8-8c15-babea8bf3971:finish:3:s6-complete": {
+      "digest": "6b63ddf9febbfb62bc5e7ddbddb8fe1e3261893fb195ba4d0c37b9823f03599c",
+      "issue": 1727,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1727,
+        "at": 1796764867069,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
+        "phase": "review",
+        "evidence": {
+          "id": "20261208T211805823-fd7a8f2c",
+          "name": "Тесты для задачи #1727 (перед ревью)",
+          "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T211805823-fd7a8f2c/report.json",
+          "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
+          "status": "passed",
+          "finishedAt": "2026-12-08T21:21:01.631Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
