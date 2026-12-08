@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37385,
+  "revision": 37386,
   "nextTicket": 921,
   "nextFence": 921,
   "tasks": {
@@ -6989,165 +6989,25 @@
     },
     "1723": {
       "issue": 1723,
+      "branch": "codex/1723-shader-startup",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1723-shader-startup",
-      "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 920,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796748596251,
-      "reviewEntry": 1,
-      "patchId": "34c81b363a0d240ce65968b460b7c410a7f0be3b",
-      "changedFiles": [
-        "demo/smoke_furniture_catalog.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/ISOMETRIC.md",
-        "docs/release-ledger/v2.1.0/1723.json",
-        "src/card-plan-3d.ts",
-        "src/houseplan-card.ts",
-        "src/plan-3d-runtime.ts",
-        "src/plan-3d-viewport.ts",
-        "src/plan-3d-world.ts"
-      ],
-      "s6": {
-        "id": "20261208T165021312-c4c0e3bd",
-        "name": "Тесты для задачи #1723 (перед ревью)",
-        "reportPath": "/tmp/hp-1723-local-validation/runs/20261208T165021312-c4c0e3bd/report.json",
-        "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-        "status": "passed",
-        "finishedAt": "2026-12-08T16:50:42.673Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
+      "mergedSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
+      "mergedAt": 1796749053796,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1723:1:34c81b363a0d240ce65968b460b7c410a7f0be3b:e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-      "reviewMaterial": {
-        "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-        "expectedBase": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-        "patchId": "34c81b363a0d240ce65968b460b7c410a7f0be3b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1723:1:34c81b363a0d240ce65968b460b7c410a7f0be3b:e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-        "eventId": "github:48110999662:1:tick:0:review-retry",
-        "at": 1796748675440,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1723,
-        "requestId": "review:1723:1:34c81b363a0d240ce65968b460b7c410a7f0be3b:e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-        "kind": "code",
-        "base": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-        "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-        "patchId": "34c81b363a0d240ce65968b460b7c410a7f0be3b",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1723,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1723",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принимать. На холодном открытии 3D карточка, пока GLB ещё грузятся, создаёт общий WebGL-рендерер документа и ставит на компиляцию 12 типовых программ. Скомпилированные программы удерживаются в кэше рендерера, поэтому первый живой кадр их переиспользует и не ждёт отдельного барьера. Пока модели не готовы, временная сцена не рендерится. Гейт «первый кадр только с полноценными моделями» (#1720) сохранён. Срок жизни прогрева привязан к той же защите от прерванного старта (`beginPlan3dStartup`), что и у хоста, и к счётчику владельцев общего `Plan3dOutput`. Передача прогрева хосту идёт без разрыва: в `updated()` сначала выполняется `sync()`, потом освобождается прогрев. Замер на стенде из комментария issue показывает выигрыш: медиана времени до живого 3D 4,66 → 4,12 с, первый проход 1047 → 171 мс, линковок 13 → 3, в первом кадре 24 детальные модели и 24 тени. Блокеров не нашёл. Остаются два улучшения в границах задачи. Первое: если прогрев прерывают до завершения `compileAsync`, вероятно, появляется необработанная ошибка в консоли; это гипотеза, её нужно подтвердить. Второе: нет автотеста на уход со страницы и потерю контекста во время прогрева.",
-          "understanding": "Проблема. После #1722 холодный старт 3D блокировался на синхронной линковке WebGL-программ в первом `renderer.render`: ~1 с на стенде, 13 линковок. Пока шла загрузка мебели из каталога, GPU простаивал: `_renderBody` намеренно держал стартовую поверхность (`_renderPendingFloor`) до готовности GLB и не создавал хост.\n\nПосле изменения:\n1. В `_renderBody` выставляется `_stockShadersPending`, когда карточка ждёт именно модели каталога: нет хоста, нет переключения этажа, `stockSelection` непустой. Флаг сбрасывается в начале каждого `render()`.\n2. В `updated()` после `sync()` вызывается `CardPlan3d.updateStartupShaders(document | undefined)`. Метод хранит один прогрев на ключ (document, space, authority). При смене ключа, появлении хоста, `dispose()`/`disconnectedCallback`, скрытой странице или отсутствии runtime прогрев освобождается.\n3. Перед прогревом берётся lease `beginPlan3dStartup`. Если прошлый старт прервался (`'interrupted'`), прогрев не запускается, и обычный `sync()` штатно уходит в `interrupted-start`. Счётчик lease допускает вложенность: хост берёт свою lease до того, как прогрев отдаёт свою.\n4. `precompilePlan3dStartup` → `Plan3dOutput.prepareStartup()`: увеличивает `startupOwners`. Если рендерера ещё нет, `REVISION === '187'` и есть `KHR_parallel_shader_compile`, создаёт рендерер 1×1 и сцену из `plan3dStartupShaderScene`, построенную на настоящих фабриках материалов (`Plan3dLightField.material`, `MeshBasicMaterial`, `lineInk`). Затем вызывает `compileAsync`, сразу `retainPrograms`, а после завершения promise освобождает сцену. Программы остаются в кэше благодаря `usedTimes++`.\n5. `retireIfUnused` учитывает и `views`, и `startupOwners`. В обработчиках потери и восстановления контекста убрано условие на наличие view: restore-budget запускается при первом `attach`, если контекст уже потерян. Это корректно, потому что output теперь может жить без view.\n6. В `sync()` вызов `dispose()` заменён на `abandonRecovery()` + `disposeHost()`, чтобы не освобождать прогрев на каждом проходе в ожидании.\n\nРазобранные пути: `render` → `_renderBody` (ветка ожидания мебели и ранние `noChange`), `updated` (ветки holding и обычная), `sync` (создание хоста, `fail`), `disconnectedCallback`, `Plan3dOutput` (`createRenderer`/`draw`/`retainPrograms`/`retireRenderer`/`contextLost`/`contextRestored`/`attach`/`detach`), конструктор и `dispose` у `Plan3dViewport`, `beginPlan3dStartup`, а также изменённый smoke-тест.",
-          "analysis": [
-            {
-              "topic": "Переиспользование программ одним рендерером",
-              "assessment": "Подход надёжный: прогрев идёт на том же экземпляре `WebGLRenderer`, которым позже рисует хост (`rendererFor` возвращает уже созданный рендерер, `draw` только делает `setSize`). Ключи кэша программ совпадают, потому что сцена собрана из тех же фабрик материалов и выводится в canvas без render target. `retainPrograms` вызывается синхронно сразу после `compileAsync`: программы уже лежат в `renderer.info.programs` с `usedTimes ≥ 1` и получают пожизненную ссылку. Поэтому последующий `material.dispose()` их не удаляет. Код опирается на уже существующий механизм резидентных программ (#1720/#1722), а не вводит второй кэш, и это стоит сохранить.",
-              "evidence": "src/plan-3d-viewport.ts:125-135, 141-167, 238-246; src/plan-3d-world.ts:195-234; в комментарии issue: 12 программ ставятся до первого прохода, линковок 13 → 3."
-            },
-            {
-              "topic": "Первый кадр не ждёт компиляцию и не рисует временную сцену",
-              "assessment": "Требование выполнено: promise `compileAsync` нужен только для освобождения сцены прогрева, хост и `paint` его не ждут. Гейт `_renderPendingFloor` до готовности моделей не изменился, поэтому первый кадр по-прежнему содержит полноценную мебель и тени. Smoke-тест перехватывает `drawElements`/`drawArrays` и проверяет, что за время загрузки число вызовов отрисовки равно 0. В первом complete-кадре он проверяет число моделей, теней и прокси и отсутствие заменителей.",
-              "evidence": "src/houseplan-card.ts:15109-15114; demo/smoke_furniture_catalog.mjs:137-186, 218-223."
-            },
-            {
-              "topic": "Жизненный цикл: передача хосту, уход со страницы, защита старта",
-              "assessment": "Порядок в `updated()` устроен правильно. `sync()` создаёт `Plan3dViewport`, и `attach` добавляет view раньше, чем `updateStartupShaders` видит `this.host` и отдаёт свою долю владения. Поэтому рендерер не выводится из работы между прогревом и хостом. По той же причине счётчик lease в `beginPlan3dStartup` не падает до нуля. `disconnectedCallback` → `dispose()` → `updateStartupShaders()` без документа освобождает прогрев. Если других владельцев нет, рендерер выводится из работы, программы удаляются, контекст теряется. Прогрев под той же lease-защитой — верное решение: создание контекста и линковка — именно те GPU-операции, падение которых защита должна запомнить. Замена `dispose()` на `abandonRecovery()+disposeHost()` в `sync()` эквивалентна прежнему поведению (старый `dispose` состоял ровно из этих двух вызовов).",
-              "evidence": "src/houseplan-card.ts:6746-6763, 4687-4692; src/card-plan-3d.ts:336-359, 455-458; src/plan-3d-startup-guard.ts:18-45; src/plan-3d-viewport.ts:375-390, 449."
-            },
-            {
-              "topic": "Потеря и восстановление WebGL без view",
-              "assessment": "Изменения согласованы между собой. Потеря контекста при одних владельцах прогрева не запускает restore-budget, так как его некому завершить и некого переводить в fail. Восстановление теперь сбрасывает `lost` и без view. Если view присоединяется к ещё потерянному контексту, `attach` запускает budget и вызывает `gpuLost`. При бесконечной потере это заканчивается штатным `fail('webgl-lost')`, при восстановлении — `gpuRestored`. Прежнее условие `views.size` в `contextRestored` раньше было безвредным, потому что output без view сразу выводился из работы. С новым владельцем его удаление необходимо.",
-              "evidence": "src/plan-3d-viewport.ts:169-191, 207-213."
-            },
-            {
-              "topic": "Отказ фоновой компиляции и диагностика",
-              "assessment": "Без расширения KHR, при другой ревизии three или если `createRenderer` бросает исключение, прогрев не выполняется, а исключение поглощается. Обычный путь `draw` и диагностика остаются прежними. Программа, которая в прогреве не скомпилировалась, тоже будет удержана, но ошибку three сообщает при первом настоящем использовании (`onShaderError` → `failedPrograms` → `Plan3dRenderError`). Поэтому `HOUSEPLAN 3D shader failure` и переход в 2D сохраняются. Без KHR рендерер всё равно создаётся заранее: контекст поднимается раньше, и это не вредит.",
-              "evidence": "src/plan-3d-viewport.ts:89-98, 145-162, 245-262."
-            },
-            {
-              "topic": "Хрупкое место: освобождение сцены до завершения compileAsync",
-              "assessment": "Это гипотеза, а не установленный дефект: исходник three 0.187 в репозитории отсутствует, я опираюсь на известную реализацию `compileAsync` в r15x–r18x. Там опрос `checkMaterialsReady` через `setTimeout(…, 10)` берёт `properties.get(material).currentProgram.isReady()`. `disposeStartupScene` вызывается из `retireIfUnused` (уход со страницы во время прогрева) и из `contextLost`. После этого свойства материала удалены, `currentProgram` равен `undefined`, и следующий тик бросает необработанный TypeError. Ресурсы при этом освобождены, promise просто не завершается, утечки нет. Но в консоли появится `Uncaught TypeError`, а это расходится с формулировкой «корректно освобождают». Окно реальное: прогрев 12 программ занимает сотни миллисекунд, и уйти со страницы во время загрузки модели вполне возможно.",
-              "evidence": "src/plan-3d-viewport.ts:149-157, 174, 386; package.json:92 (`three` 0.187.0); других вызовов `compileAsync` в репозитории нет."
-            },
-            {
-              "topic": "Сброс флага на ранних noChange",
-              "assessment": "`_stockShadersPending` сбрасывается в каждом `render()`. Ранние выходы `_renderBody` в состоянии ожидания (`terminalFrame === 1`, `localeGate === 'warm'`) отпустят прогрев, и при отсутствии хоста output будет выведен из работы. Следующий обычный проход создаст контекст заново и начнёт компиляцию сначала. Такие выходы редки и на корректность не влияют, речь только о потерянной работе. Отдельного исправления не требую.",
-              "evidence": "src/houseplan-card.ts:14612-14617, 14848-14853, 15112."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Отказаться от `compileAsync` в пользу синхронного `renderer.compile(scene, this.pickCamera)` + `retainPrograms(renderer)` и сразу освобождать сцену прогрева. Promise сейчас нужен только для момента освобождения: первый кадр его не ждёт, а удержанные через `usedTimes++` программы переживают `material.dispose()`. `compile()` лишь ставит `compileShader`/`linkProgram`, и при KHR драйвер компилирует их параллельно; блокирующая проверка статуса всё равно произойдёт при первом настоящем использовании. Выгода: исчезают таймерная цепочка `checkMaterialsReady`, поле `disposeStartupScene` со вспомогательной функцией `release` и вероятный необработанный TypeError при уходе или потере контекста во время прогрева (src/plan-3d-viewport.ts:149-157, 174, 386). Цена: перед правкой сверить `WebGLRenderer.compile/compileAsync` в node_modules three 0.187, чтобы подтвердить гипотезу.",
-            "Добавить адресную проверку жизненного цикла прогрева, которой требует ТЗ («уход со страницы и восстановление WebGL»). Сейчас smoke проверяет только успешный первый кадр. Достаточно одного сценария в demo/smoke_furniture_catalog.mjs или unit-теста `Plan3dOutput` с заглушкой рендерера: (а) отсоединить карточку, пока GLB заблокирован, и убедиться, что нет `pageerror`/uncaught и контекст потерян; (б) вызвать `WEBGL_lose_context.loseContext()` до появления хоста, затем `restoreContext()` и проверить, что первый кадр всё равно полный. Этот же тест подтвердит или опровергнет гипотезу из предыдущего пункта."
-          ],
-          "boundaries": "Сборку, тесты и smoke я не запускал. Использованы результаты S6: набор «Тесты для задачи #1723 (перед ревью)», статус passed, материал 85fa0ea080. Содержимое этого отчёта мне недоступно. Также использован парный замер из комментария issue (4+4 запуска, чередование, свежие профили, Chrome 158 / Intel Arc ANGLE D3D11, задержанная выдача GLB); я принимаю его как предоставленный результат, а не как собственную проверку. Исходник three 0.187 в репозитории отсутствует. Поэтому поведение `compile`/`compileAsync`/`releaseProgram`/`isReady` оценено по известной реализации библиотеки, а пункт о TypeError помечен как гипотеза. Совпадение ключей кэша программ прогрева и настоящей сцены по коду three не проверял: оно подтверждено только замером «линковок 13 → 3». Изучены diff и окружающий код src/plan-3d-viewport.ts (полностью), src/card-plan-3d.ts (строки 1–500), src/plan-3d-startup-guard.ts, ветки `render`/`_renderBody`/`updated`/`disconnectedCallback` в src/houseplan-card.ts, конструктор `Plan3dLightField`, изменённый smoke. CHANGELOG, ISOMETRIC.md и ledger сверены как текст, расхождений с поведением нет. Контекст исполнителя не предоставлен."
-        },
-        "usage": {
-          "input_tokens": 40,
-          "cache_creation_input_tokens": 95391,
-          "cache_read_input_tokens": 990974,
-          "output_tokens": 18604,
-          "output_tokens_details": {
-            "thinking_tokens": 10454
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 95391,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 924,
-              "cache_read_input_tokens": 77768,
-              "cache_creation_input_tokens": 19344,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 19344
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принимать. На холодном открытии 3D карточка, пока GLB ещё грузятся, создаёт общий WebGL-рендерер документа и ставит на компиляцию 12 типовых программ. Скомпилированные программы удерживаются в кэше рендерера, поэтому первый живой кадр их переиспользует и не ждёт отдельного барьера. Пока модели не готовы, временная сцена не рендерится. Гейт «первый кадр только с полноценными моделями» (#1720) сохранён. Срок жизни прогрева привязан к той же защите от прерванного старта (`beginPlan3dStartup`), что и у хоста, и к счётчику владельцев общего `Plan3dOutput`. Передача прогрева хосту идёт без разрыва: в `updated()` сначала выполняется `sync()`, потом освобождается прогрев. Замер на стенде из комментария issue показывает выигрыш: медиана времени до живого 3D 4,66 → 4,12 с, первый проход 1047 → 171 мс, линковок 13 → 3, в первом кадре 24 детальные модели и 24 тени. Блокеров не нашёл. Остаются два улучшения в границах задачи. Первое: если прогрев прерывают до завершения `compileAsync`, вероятно, появляется необработанная ошибка в консоли; это гипотеза, её нужно подтвердить. Второе: нет автотеста на уход со страницы и потерю контекста во время прогрева.\n\n## Понимание решения\n\nПроблема. После #1722 холодный старт 3D блокировался на синхронной линковке WebGL-программ в первом `renderer.render`: ~1 с на стенде, 13 линковок. Пока шла загрузка мебели из каталога, GPU простаивал: `_renderBody` намеренно держал стартовую поверхность (`_renderPendingFloor`) до готовности GLB и не создавал хост.\n\nПосле изменения:\n1. В `_renderBody` выставляется `_stockShadersPending`, когда карточка ждёт именно модели каталога: нет хоста, нет переключения этажа, `stockSelection` непустой. Флаг сбрасывается в начале каждого `render()`.\n2. В `updated()` после `sync()` вызывается `CardPlan3d.updateStartupShaders(document | undefined)`. Метод хранит один прогрев на ключ (document, space, authority). При смене ключа, появлении хоста, `dispose()`/`disconnectedCallback`, скрытой странице или отсутствии runtime прогрев освобождается.\n3. Перед прогревом берётся lease `beginPlan3dStartup`. Если прошлый старт прервался (`'interrupted'`), прогрев не запускается, и обычный `sync()` штатно уходит в `interrupted-start`. Счётчик lease допускает вложенность: хост берёт свою lease до того, как прогрев отдаёт свою.\n4. `precompilePlan3dStartup` → `Plan3dOutput.prepareStartup()`: увеличивает `startupOwners`. Если рендерера ещё нет, `REVISION === '187'` и есть `KHR_parallel_shader_compile`, создаёт рендерер 1×1 и сцену из `plan3dStartupShaderScene`, построенную на настоящих фабриках материалов (`Plan3dLightField.material`, `MeshBasicMaterial`, `lineInk`). Затем вызывает `compileAsync`, сразу `retainPrograms`, а после завершения promise освобождает сцену. Программы остаются в кэше благодаря `usedTimes++`.\n5. `retireIfUnused` учитывает и `views`, и `startupOwners`. В обработчиках потери и восстановления контекста убрано условие на наличие view: restore-budget запускается при первом `attach`, если контекст уже потерян. Это корректно, потому что output теперь может жить без view.\n6. В `sync()` вызов `dispose()` заменён на `abandonRecovery()` + `disposeHost()`, чтобы не освобождать прогрев на каждом проходе в ожидании.\n\nРазобранные пути: `render` → `_renderBody` (ветка ожидания мебели и ранние `noChange`), `updated` (ветки holding и обычная), `sync` (создание хоста, `fail`), `disconnectedCallback`, `Plan3dOutput` (`createRenderer`/`draw`/`retainPrograms`/`retireRenderer`/`contextLost`/`contextRestored`/`attach`/`detach`), конструктор и `dispose` у `Plan3dViewport`, `beginPlan3dStartup`, а также изменённый smoke-тест.\n\n## Разбор решения\n\n### Переиспользование программ одним рендерером\n\nПодход надёжный: прогрев идёт на том же экземпляре `WebGLRenderer`, которым позже рисует хост (`rendererFor` возвращает уже созданный рендерер, `draw` только делает `setSize`). Ключи кэша программ совпадают, потому что сцена собрана из тех же фабрик материалов и выводится в canvas без render target. `retainPrograms` вызывается синхронно сразу после `compileAsync`: программы уже лежат в `renderer.info.programs` с `usedTimes ≥ 1` и получают пожизненную ссылку. Поэтому последующий `material.dispose()` их не удаляет. Код опирается на уже существующий механизм резидентных программ (#1720/#1722), а не вводит второй кэш, и это стоит сохранить.\n\nОснование: src/plan-3d-viewport.ts:125-135, 141-167, 238-246; src/plan-3d-world.ts:195-234; в комментарии issue: 12 программ ставятся до первого прохода, линковок 13 → 3.\n\n### Первый кадр не ждёт компиляцию и не рисует временную сцену\n\nТребование выполнено: promise `compileAsync` нужен только для освобождения сцены прогрева, хост и `paint` его не ждут. Гейт `_renderPendingFloor` до готовности моделей не изменился, поэтому первый кадр по-прежнему содержит полноценную мебель и тени. Smoke-тест перехватывает `drawElements`/`drawArrays` и проверяет, что за время загрузки число вызовов отрисовки равно 0. В первом complete-кадре он проверяет число моделей, теней и прокси и отсутствие заменителей.\n\nОснование: src/houseplan-card.ts:15109-15114; demo/smoke_furniture_catalog.mjs:137-186, 218-223.\n\n### Жизненный цикл: передача хосту, уход со страницы, защита старта\n\nПорядок в `updated()` устроен правильно. `sync()` создаёт `Plan3dViewport`, и `attach` добавляет view раньше, чем `updateStartupShaders` видит `this.host` и отдаёт свою долю владения. Поэтому рендерер не выводится из работы между прогревом и хостом. По той же причине счётчик lease в `beginPlan3dStartup` не падает до нуля. `disconnectedCallback` → `dispose()` → `updateStartupShaders()` без документа освобождает прогрев. Если других владельцев нет, рендерер выводится из работы, программы удаляются, контекст теряется. Прогрев под той же lease-защитой — верное решение: создание контекста и линковка — именно те GPU-операции, падение которых защита должна запомнить. Замена `dispose()` на `abandonRecovery()+disposeHost()` в `sync()` эквивалентна прежнему поведению (старый `dispose` состоял ровно из этих двух вызовов).\n\nОснование: src/houseplan-card.ts:6746-6763, 4687-4692; src/card-plan-3d.ts:336-359, 455-458; src/plan-3d-startup-guard.ts:18-45; src/plan-3d-viewport.ts:375-390, 449.\n\n### Потеря и восстановление WebGL без view\n\nИзменения согласованы между собой. Потеря контекста при одних владельцах прогрева не запускает restore-budget, так как его некому завершить и некого переводить в fail. Восстановление теперь сбрасывает `lost` и без view. Если view присоединяется к ещё потерянному контексту, `attach` запускает budget и вызывает `gpuLost`. При бесконечной потере это заканчивается штатным `fail('webgl-lost')`, при восстановлении — `gpuRestored`. Прежнее условие `views.size` в `contextRestored` раньше было безвредным, потому что output без view сразу выводился из работы. С новым владельцем его удаление необходимо.\n\nОснование: src/plan-3d-viewport.ts:169-191, 207-213.\n\n### Отказ фоновой компиляции и диагностика\n\nБез расширения KHR, при другой ревизии three или если `createRenderer` бросает исключение, прогрев не выполняется, а исключение поглощается. Обычный путь `draw` и диагностика остаются прежними. Программа, которая в прогреве не скомпилировалась, тоже будет удержана, но ошибку three сообщает при первом настоящем использовании (`onShaderError` → `failedPrograms` → `Plan3dRenderError`). Поэтому `HOUSEPLAN 3D shader failure` и переход в 2D сохраняются. Без KHR рендерер всё равно создаётся заранее: контекст поднимается раньше, и это не вредит.\n\nОснование: src/plan-3d-viewport.ts:89-98, 145-162, 245-262.\n\n### Хрупкое место: освобождение сцены до завершения compileAsync\n\nЭто гипотеза, а не установленный дефект: исходник three 0.187 в репозитории отсутствует, я опираюсь на известную реализацию `compileAsync` в r15x–r18x. Там опрос `checkMaterialsReady` через `setTimeout(…, 10)` берёт `properties.get(material).currentProgram.isReady()`. `disposeStartupScene` вызывается из `retireIfUnused` (уход со страницы во время прогрева) и из `contextLost`. После этого свойства материала удалены, `currentProgram` равен `undefined`, и следующий тик бросает необработанный TypeError. Ресурсы при этом освобождены, promise просто не завершается, утечки нет. Но в консоли появится `Uncaught TypeError`, а это расходится с формулировкой «корректно освобождают». Окно реальное: прогрев 12 программ занимает сотни миллисекунд, и уйти со страницы во время загрузки модели вполне возможно.\n\nОснование: src/plan-3d-viewport.ts:149-157, 174, 386; package.json:92 (`three` 0.187.0); других вызовов `compileAsync` в репозитории нет.\n\n### Сброс флага на ранних noChange\n\n`_stockShadersPending` сбрасывается в каждом `render()`. Ранние выходы `_renderBody` в состоянии ожидания (`terminalFrame === 1`, `localeGate === 'warm'`) отпустят прогрев, и при отсутствии хоста output будет выведен из работы. Следующий обычный проход создаст контекст заново и начнёт компиляцию сначала. Такие выходы редки и на корректность не влияют, речь только о потерянной работе. Отдельного исправления не требую.\n\nОснование: src/houseplan-card.ts:14612-14617, 14848-14853, 15112.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Отказаться от `compileAsync` в пользу синхронного `renderer.compile(scene, this.pickCamera)` + `retainPrograms(renderer)` и сразу освобождать сцену прогрева. Promise сейчас нужен только для момента освобождения: первый кадр его не ждёт, а удержанные через `usedTimes++` программы переживают `material.dispose()`. `compile()` лишь ставит `compileShader`/`linkProgram`, и при KHR драйвер компилирует их параллельно; блокирующая проверка статуса всё равно произойдёт при первом настоящем использовании. Выгода: исчезают таймерная цепочка `checkMaterialsReady`, поле `disposeStartupScene` со вспомогательной функцией `release` и вероятный необработанный TypeError при уходе или потере контекста во время прогрева (src/plan-3d-viewport.ts:149-157, 174, 386). Цена: перед правкой сверить `WebGLRenderer.compile/compileAsync` в node_modules three 0.187, чтобы подтвердить гипотезу.\n- Добавить адресную проверку жизненного цикла прогрева, которой требует ТЗ («уход со страницы и восстановление WebGL»). Сейчас smoke проверяет только успешный первый кадр. Достаточно одного сценария в demo/smoke_furniture_catalog.mjs или unit-теста `Plan3dOutput` с заглушкой рендерера: (а) отсоединить карточку, пока GLB заблокирован, и убедиться, что нет `pageerror`/uncaught и контекст потерян; (б) вызвать `WEBGL_lose_context.loseContext()` до появления хоста, затем `restoreContext()` и проверить, что первый кадр всё равно полный. Этот же тест подтвердит или опровергнет гипотезу из предыдущего пункта.\n\n## Границы анализа\n\nСборку, тесты и smoke я не запускал. Использованы результаты S6: набор «Тесты для задачи #1723 (перед ревью)», статус passed, материал 85fa0ea080. Содержимое этого отчёта мне недоступно. Также использован парный замер из комментария issue (4+4 запуска, чередование, свежие профили, Chrome 158 / Intel Arc ANGLE D3D11, задержанная выдача GLB); я принимаю его как предоставленный результат, а не как собственную проверку. Исходник three 0.187 в репозитории отсутствует. Поэтому поведение `compile`/`compileAsync`/`releaseProgram`/`isReady` оценено по известной реализации библиотеки, а пункт о TypeError помечен как гипотеза. Совпадение ключей кэша программ прогрева и настоящей сцены по коду three не проверял: оно подтверждено только замером «линковок 13 → 3». Изучены diff и окружающий код src/plan-3d-viewport.ts (полностью), src/card-plan-3d.ts (строки 1–500), src/plan-3d-startup-guard.ts, ветки `render`/`_renderBody`/`updated`/`disconnectedCallback` в src/houseplan-card.ts, конструктор `Plan3dLightField`, изменённый smoke. CHANGELOG, ISOMETRIC.md и ledger сверены как текст, расхождений с поведением нет. Контекст исполнителя не предоставлен.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: e7e501323a5b45aad7f5d60b38a73fc37fb3f219 → 85fa0ea0809b9c7a56cdf7c7479af2186617c9bf\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-08T16:56:50.230Z",
-        "artifactId": 16190843839,
-        "runId": 48111084872,
-        "runAttempt": 1,
-        "completedAt": "2026-12-08T16:56:57Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48111084872",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8055,64 +7915,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1723,
-    "worker": "finish",
-    "token": "920:finish:80178e5d-3e03-4fb1-b50a-31adc867be05:finish:1:admit",
-    "fence": 920,
-    "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-    "expectedBase": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796748601580,
-    "expiresAt": 1796752650591,
-    "patchId": "34c81b363a0d240ce65968b460b7c410a7f0be3b",
-    "reviewRequest": "review:1723:1:34c81b363a0d240ce65968b460b7c410a7f0be3b:e7e501323a5b45aad7f5d60b38a73fc37fb3f219"
-  },
+  "active": null,
   "events": {
-    "finish:80178e5d-3e03-4fb1-b50a-31adc867be05:finish:2:synchronized": {
-      "digest": "bfa8a76238f8d4c82b4d23efc531f488c034c73b288039a1813876ffe9a9c8cf",
-      "issue": 1723
-    },
-    "finish:80178e5d-3e03-4fb1-b50a-31adc867be05:finish:3:s6-label": {
-      "digest": "11884ece0c6cf70bb128311f70fc920a3ec704e68f4aabc058925f64736b6b35",
-      "issue": 1723
-    },
-    "finish:80178e5d-3e03-4fb1-b50a-31adc867be05:finish:4:review-requested": {
-      "digest": "da39732b9bbd19bb649a12dd8f13a514f6de473ab3c2ab49cdf70094c65bcfc4",
-      "issue": 1723
-    },
-    "github:48110999662:1:tick:0:review-retry": {
-      "digest": "2082f60560d57245a545ab8534f5cbfa1b4efee8df2b7d7ad136d5aab6a103d8",
-      "issue": 1723
-    },
-    "github:48110999662:1:tick:0:automation-pending": {
-      "digest": "74e68db8a0c1dfca2ee4f369a54e91e9e311c726b31039914f530d1364625400",
-      "issue": 1723
-    },
-    "github:48110999662:1:completions:message:e869d30cd0629101e1d540a69670bb669a6d788a6da0ca54c6e45c378a642920": {
-      "digest": "5a754015dd7874e89988b0db91b31d3cd3bde37dd5351f8b53024c9418b05ac2",
-      "issue": 1723
-    },
-    "github:48110999662:1:completions:message:4dffe2e44c2d26c5a082f5babda88c99b2b1c106a2d47c3a9f8d3443e0596b95": {
-      "digest": "420f6ed69dbf154a3168bce77d120bb8e4628c258284b360cb584f29a7074786",
-      "issue": 1723
-    },
-    "github:48110999662:1:completions:message:35b42944043a9717ef4391d2eb198816139a40e6dedfa2327e3d507b327e1111": {
-      "digest": "489ae631a2ceb98e4bc2a205cf2186b09bca4d4e476663ab62e64a996daa3f6f",
-      "issue": 1723
-    },
-    "finish:80178e5d-3e03-4fb1-b50a-31adc867be05:finish:5:heartbeat": {
-      "digest": "871eadffd68a8f7424938cc447f88f06379236f789c016343313c4850bd79227",
-      "issue": 1723
-    },
-    "github:48112260148:1:tick:0:review-presentation": {
-      "digest": "3180c09297da4b200fed2fc0234196d2b8d8a07132ccb0f488fb0d438c194f90",
-      "issue": 1723
-    },
-    "github:48112260148:1:tick:0:review-complete": {
-      "digest": "b897092464dffdf129cc1c8f7e8906491932c490438f30cda5ac4ee9e0a5ab5b",
-      "issue": 1723
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8139,65 +7943,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:80178e5d-3e03-4fb1-b50a-31adc867be05": {
-      "digest": "38b9d9a68dfdae180b5867121fffa8300d0c30d2b102bb791c39f04e96325553",
-      "issue": 1723,
-      "message": {
-        "kind": "queued",
-        "issue": 1723,
-        "at": 1796748596251,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-        "delivered": true
-      }
-    },
-    "finish:80178e5d-3e03-4fb1-b50a-31adc867be05:finish:1:admit": {
-      "digest": "a1f807a1d94f5454aad09c80981d20f15820aba671ce8b7c598fe29d878c12a7",
-      "issue": 1723,
-      "message": {
-        "kind": "admitted",
-        "issue": 1723,
-        "at": 1796748601580,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:80178e5d-3e03-4fb1-b50a-31adc867be05:finish:3:s6-complete": {
-      "digest": "647e99cfb6bcf7252be74ddbf173765a6af4c51ff11a54b3615de9bae597980e",
-      "issue": 1723,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1723,
-        "at": 1796748644029,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-        "phase": "review",
-        "evidence": {
-          "id": "20261208T165021312-c4c0e3bd",
-          "name": "Тесты для задачи #1723 (перед ревью)",
-          "reportPath": "/tmp/hp-1723-local-validation/runs/20261208T165021312-c4c0e3bd/report.json",
-          "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-          "status": "passed",
-          "finishedAt": "2026-12-08T16:50:42.673Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
