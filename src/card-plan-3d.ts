@@ -5,13 +5,14 @@ import type { PlanHost } from './plan-host';
 import type { Plan3dHost, Plan3dPresentation } from './plan-3d-host';
 import type { Plan3dMarker } from './plan-3d-markers';
 import { unprojectFloorPoint, type IsoCamera, type PlanPoint } from './iso-projection';
-import { markerHeightGeometry } from './marker-height';
+import { markerHeightGeometry, ICON_DEPTH_RATIO } from './marker-height';
 import type { FrameRect } from './view-frame';
 import { PAINT_BARRIER_MAX_MS, RECOVERY_OVERLAY_DELAY_MS } from './visual-continuity';
 import type { Plan3dOutputEvent } from './plan-3d-viewport';
 import { plan3dFailurePhase, type Plan3dFailurePhase } from './plan-3d-failure';
 import { beginPlan3dStartup } from './plan-3d-startup-guard';
 import { Plan3dDomChanges, samePlan3dValues } from './plan-3d-dom-changes';
+import { plan3dWallContactOverlaps } from './plan-3d-wall-contact';
 
 export type Plan3dRuntime = typeof import('./plan-3d-runtime');
 const ISO_RETRY_ASSET = '__HOUSEPLAN_ISO_RETRY_ASSET__';
@@ -576,7 +577,15 @@ export class CardPlan3d {
       const vacuumChanged = all || vacuumFrameChanged || [...dirty].some(node => node.matches(vacuumSelector));
       if (vacuumChanged) this.measuredVacuum = this.vacuumMarkers(root, presentation);
       const opacityByMarker = new Map(markers.map(marker => [marker.id, marker.opacity]));
-      const outlines = contacts?.volumeOutlines(new Set(opacityByMarker.keys()), new Map(markers.map(marker => [marker.id, this.devices?.get(marker.id)?.deviceHeightLevel ?? 'auto']))).map(group => ({
+      const outlines = contacts?.volumeOutlines(new Set(opacityByMarker.keys()),
+        new Map(markers.map(marker => [marker.id, this.devices?.get(marker.id)?.deviceHeightLevel ?? 'auto'])),
+        (shape,wall) => {
+          const placement = this.devices?.get(shape.marker.id);
+          const top = placement?.deviceHeight ?? presentation.sectionHeight;
+          const thickness = placement?.deviceThickness ?? shape.marker.diameter*ICON_DEPTH_RATIO;
+          return plan3dWallContactOverlaps(shape,wall,{top,thickness},presentation.sectionHeight,
+            presentation.world.physical.wallHeightFootprints);
+        }).map(group => ({
         ...group, height: this.devices?.get(group.members[0])?.deviceHeight,
         thickness: this.devices?.get(group.members[0])?.deviceHeightLevel === 'auto' ? undefined : this.devices?.get(group.members[0])?.deviceThickness,
         opacity: Math.max(...group.members.map(id => opacityByMarker.get(id) ?? 1)),

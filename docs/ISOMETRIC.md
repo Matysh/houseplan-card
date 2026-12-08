@@ -228,6 +228,11 @@ source in 3D. Auto retains the established near-floor lighting envelope. See
 [Light](LIGHT.md) for the separate floor and wall falloff.
 
 Contact components in 3D use only edges between neighbours on the same level.
+Their visible wall-contact outlines additionally require overlap between the
+device body's bottom/top and the actual masonry height along its contact span.
+A device wholly above a low wall uses its free outline; partial overlap retains
+the contact outline. Changes to device or wall heights update this presentation
+without changing saved planar positions, contact bases or the Flat view (#1727).
 Automatic markers group with other automatic markers. Switching a raised
 strip back to an icon may require lowering it to fit the icon's thicker body.
 Copying an active strip preserves the height and creates a separate translated

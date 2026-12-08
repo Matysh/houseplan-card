@@ -26,6 +26,7 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['demo/smoke_mode_transition.mjs', ['src/mode-transition-presentation.ts', 'src/mode-transition.ts']],
   ['demo/smoke_mode_endpoints.mjs', ['src/mode-transition-presentation.ts', 'src/mode-presentation.ts']],
   ['demo/smoke_plan_3d_marker_height.mjs', ['src/marker-height.ts', 'src/card-plan-3d.ts', 'src/iso-projection.ts', 'src/plan-3d-world.ts', 'src/led-strip-runtime.ts']],
+  ['demo/smoke_plan_3d_wall_contact_height.mjs', ['src/plan-3d-wall-contact.ts', 'src/card-plan-3d.ts', 'src/device-contact-render.ts']],
   ['demo/smoke_webgl_door_lintel.mjs', ['src/plan-3d-light-field.ts', 'src/led-strip-field.ts', 'src/led-strip-runtime.ts']],
   ['demo/smoke_plan_3d_low_wall_light.mjs', ['src/glow-scene.ts', 'src/houseplan-card.ts',
     'src/plan-3d-light-field.ts', 'src/plan-3d-world.ts', 'src/plan-3d-light-motion.ts', 'src/led-strip-field.ts']],

@@ -2,6 +2,7 @@
 import { nothing, render, svg } from 'lit';
 import {
   contactContains, contactContourShapes, contactOutline, joinedContactSide,
+  deriveContactShape,
   type ContactMarker, type ContactRect, type ContactShape, type ContactWall,
 } from './device-contact-geometry';
 import { contactBounds, DeviceContactScene } from './device-contact-scene';
@@ -111,12 +112,26 @@ export class DeviceContactRenderer {
     return measured && measured.shell === shell ? measured.presentation.faces : this.faces.get(metricKey(shell));
   }
 
-  public volumeOutlines(native: ReadonlySet<string>, levels?: ReadonlyMap<string, string>) {
+  public volumeOutlines(native: ReadonlySet<string>, levels?: ReadonlyMap<string, string>,
+    wallAllowed?: (shape: ContactShape, wall: ContactWall) => boolean) {
     const scene = this.scene;
     if (!this.plane || !scene) return [];
     return scene.components(native, levels ?? this.heightLevels).flatMap(component => {
       if (!component.every(shape => native.has(shape.marker.id))) return [];
-      const group = contactContourShapes(component.map(shape => this.present(shape, component.length > 1)));
+      const group = contactContourShapes(component.map(shape => {
+        const attached = scene.walls.filter(wall=>Object.values(shape.walls).includes(wall.id));
+        const allowed = wallAllowed ? attached.filter(wall=>wallAllowed(shape,wall)) : attached;
+        if (allowed.length === attached.length) return this.present(shape,component.length>1);
+        const raised = deriveContactShape(shape.marker,allowed);
+        // This is a volume-only outline. Do not replace the canonical contact
+        // scene, its saved basis, marker position, DOM metrics or neighbours.
+        const node = this.elements.get(shape.marker.id)?.element, shell = node?.querySelector('.device-shell');
+        const {faces,box} = this.presentationMetrics(raised,shell??null,component.length>1);
+        if (!faces?.length) return raised;
+        const d = shape.marker.diameter;
+        const visual = box ? {...raised,box:{left:box.left*d,right:box.right*d,top:box.top*d,bottom:box.bottom*d}} : raised;
+        return orientIsoDeviceFace(visual,faces,this.contentTurn,node!.classList.contains('valonly'),component.length>1).shape;
+      }));
       return [{ id: group[0].marker.id, members: group.map(shape => shape.marker.id), outline: contactOutline(group, true),
         diameter: Math.max(...group.map(shape => shape.marker.diameter)), virtual: group.every(shape => shape.marker.virtual) }];
     });

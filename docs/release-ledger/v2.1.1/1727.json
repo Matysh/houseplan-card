@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1727,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Restores the correct 3D device outline above low walls without changing saved planar contact placement."
+}
