@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37864,
+  "revision": 37865,
   "nextTicket": 932,
   "nextFence": 932,
   "tasks": {
@@ -7092,7 +7092,16 @@
         "docs/release-ledger/v2.1.0/1727.json",
         "docs/release-ledger/v2.1.1/1726.json",
         "docs/release-ledger/v2.1.1/1727.json"
-      ]
+      ],
+      "s6": {
+        "id": "20261208T222701922-6107a2de",
+        "name": "Тесты для задачи #1728 (перед слиянием)",
+        "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T222701922-6107a2de/report.json",
+        "materialSha": "cdf115de3c6bb93d3d3c707f57ec742162d434b5",
+        "status": "passed",
+        "finishedAt": "2026-12-08T22:27:02.030Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7992,14 +8001,18 @@
     "fence": 931,
     "materialSha": "cdf115de3c6bb93d3d3c707f57ec742162d434b5",
     "expectedBase": "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796768810563,
-    "expiresAt": 1796769116975,
+    "expiresAt": 1796772423009,
     "patchId": "73d3b4de67e850724be00426ea4f3906ba0809d4"
   },
   "events": {
     "finish:61d2a9d3-b837-4147-85e4-666e076e02cb:finish:2:synchronized": {
       "digest": "ffe4d9ee4339e4fab5dcea4b81248ba06fd6ba9908a990a8f7df35e7bc159694",
+      "issue": 1728
+    },
+    "finish:61d2a9d3-b837-4147-85e4-666e076e02cb:finish:3:s6-complete": {
+      "digest": "70cd598b91fb4f43f24b7e9d71e24f2f03026311582865039c6e745db270ad3f",
       "issue": 1728
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
