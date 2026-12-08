@@ -8,6 +8,7 @@ export * from './iso-scene-geometry';
 export { isoOpeningSectionApertures } from './iso-openings';
 export { computeIsoSunLights } from './iso-sun';
 export { Plan3dHost } from './plan-3d-host';
+export { precompilePlan3dStartup } from './plan-3d-viewport';
 export { readPlan3dMarkerFaces, readPlan3dVacuumFace } from './plan-3d-markers';
 export const ISO_SCENE_RUNTIME_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 

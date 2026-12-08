@@ -103,6 +103,7 @@ export class CardPlan3d {
   presentation?: Plan3dPresentation;
   failure?: { key: string; space: string; load?: 'retry' | 'reload'; phase?: Plan3dFailurePhase };
   private startupLease?: { finish(): void };
+  private shaderStartup?: { document: Document; space: string; authority: PlanHost['authorityKey']; release(): void };
   private retrySpace?: string;
   devices?: ReadonlyMap<string, IsoOverlayPlacement>;
   vacuumFrame?: Plan3dVacuumFrame;
@@ -335,6 +336,26 @@ export class CardPlan3d {
   dispose(): void {
     this.abandonRecovery();
     this.disposeHost();
+    this.updateStartupShaders();
+  }
+
+  updateStartupShaders(document?: Document): void {
+    const space = this.port.space(), authority = this.port.authority();
+    const current = this.shaderStartup;
+    if (current && current.document === document && current.space === space && current.authority === authority) return;
+    current?.release();
+    this.shaderStartup = undefined;
+    const window = document?.defaultView;
+    const runtime = this.runtime;
+    if (!document || !window || document.hidden || !runtime || this.host || !this.port.connected()) return;
+    const guard = beginPlan3dStartup(window, ENTRY_BUILD_FINGERPRINT, space, this.retrySpace === space);
+    if (guard === 'interrupted') return;
+    try {
+      const release = runtime.precompilePlan3dStartup(document);
+      this.shaderStartup = { document, space, authority, release() { release(); guard.finish(); } };
+    } catch {
+      guard.finish();
+    }
   }
 
   private disposeHost(): void {
@@ -432,8 +453,8 @@ export class CardPlan3d {
     const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-hp-plan-3d]');
     const view = root.querySelector<SVGSVGElement>('svg[data-hp="stage"]');
     if (!presentation || !runtime || !canvas || !view) {
-      if (this.port.frameScope() === undefined) this.dispose();
-      else this.disposeHost();
+      if (this.port.frameScope() === undefined) this.abandonRecovery();
+      this.disposeHost();
       return;
     }
     const fail = (phase: Plan3dFailurePhase) => {

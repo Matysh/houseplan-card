@@ -6747,13 +6747,17 @@ export class HouseplanCard extends LitElement {
     if (this._agentEditReview && !this._agentEditReview.owns()) this._agentEditReview = null;
     this._captureAgentFloorLink();
     this._openPendingAgentFloor();
-    if (this._spatial.holding || this._holdingUnchanged3dFrame) return;
+    if (this._spatial.holding || this._holdingUnchanged3dFrame) {
+      this._spatial.updateStartupShaders();
+      return;
+    }
     this._cfgPass.run(() => this._updatedModeReadScope(changed));
     if (this._hoverRoom && this._mode === 'view' && this._plan3dPresentation && this._syncSpatialRoomHoverAccent())
       this.requestUpdate();
     // A held stage still contains the previous presentation. It cannot
     // certify the new structure while the floor worker is preparing it.
     if (!this._modeProjectionSource && !(this._floorHolding && this._spatial.recovering)) this._spatial.sync();
+    this._spatial.updateStartupShaders(this._stockShadersPending ? this.ownerDocument : undefined);
     this._syncFloorSwitch();
   }
   private _updatedModeReadScope(changed: PropertyValues): void {
@@ -14604,7 +14608,9 @@ export class HouseplanCard extends LitElement {
       ${this._viewRuntimes.render()}${this._viewRuntimes.renderDeviceMenu()}${this._renderVersionBanner()}${dialogPresence(this._renderDangerConfirm(), this._dangerConfirmAnimateExit)}`;
   }
 
+  private _stockShadersPending = false;
   protected render(): TemplateResult | typeof nothing | typeof noChange {
+    this._stockShadersPending = false;
     this._flatMarkerGeometryPending = null;
     this._kioskNavigation.sync(this._kioskNavigationEnabled);
     return this._renderLightPass();
@@ -15103,6 +15109,7 @@ export class HouseplanCard extends LitElement {
     if (spatial && wantsStockModels && (!this._spatial.host || this._floorSwitch?.phase === 'waiting')
         && (this._furnitureCatalog.awaitingInitialRead
           || !this._floorModelsReady() || !modelViewsReady(this._stockModelHost, stockSelection, stockViewKey))) {
+      this._stockShadersPending = !this._floorSwitch && stockSelection.length > 0;
       return this._renderPendingFloor();
     }
     const stockShapes = visibleModelShapes(this._stockModelHost, stockSelection);

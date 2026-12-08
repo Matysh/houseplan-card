@@ -135,6 +135,41 @@ try {
   await expect(previewFor('sectional')).toHaveCount(0);
   await expect(previewFor('chair-in-corner')).toBeVisible();
 
+  const bundle = JSON.parse(await readFile(new URL('./srv/assets/houseplan-assets.json', import.meta.url), 'utf8'));
+  const runtime = bundle.files.find(file => /(?:^|\/)plan-3d-runtime-[^/]+\.js$/.test(file.path)).path;
+  await page.evaluate(async runtime => {
+    const { Plan3dHost } = await import('/assets/' + runtime);
+    const stats = window.__stockStartup = { parallel: null, links: 0, draws: 0, first: null };
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      const context = getContext.call(this, kind, ...args);
+      if (kind === 'webgl2' && context) stats.parallel = !!context.getExtension('KHR_parallel_shader_compile');
+      return context;
+    };
+    for (const [command, counter] of [['linkProgram', 'links'], ['drawElements', 'draws'], ['drawArrays', 'draws']]) {
+      const original = WebGL2RenderingContext.prototype[command];
+      WebGL2RenderingContext.prototype[command] = function (...args) {
+        stats[counter]++;
+        return original.apply(this, args);
+      };
+    }
+    const present = Plan3dHost.prototype.present;
+    Plan3dHost.prototype.present = function (...args) {
+      const viewport = this.viewport;
+      if (!stats.first && !viewport.__startupFrameObserved) {
+        viewport.__startupFrameObserved = true;
+        const paint = viewport.onPaint;
+        viewport.onPaint = frame => {
+          if (frame.complete && !stats.first) stats.first = {
+            furniture: this.world.labModels.group.children.length, proxies: this.world.stockShadows.children.length,
+            shadows: this.world.labModels.shadows.length, fallback: this.world.furniture.children.length,
+          };
+          paint(frame);
+        };
+      }
+      return present.apply(this, args);
+    };
+  }, runtime);
   const firstModelRequest = page.waitForRequest(/\/fixture-catalog\/[a-f0-9]+\.glb$/);
   await mount('iso');
   await firstModelRequest;
@@ -143,6 +178,11 @@ try {
     return card._floorPassive && !card._plan3dHost
       && card.renderRoot.querySelector('[data-hp-floor-cache="preparing"]');
   }), 'the first 3D frame must wait on the startup surface while stock models load');
+  await expect.poll(() => page.evaluate(() => window.__stockStartup.parallel)).not.toBeNull();
+  const duringLoad = await page.evaluate(() => window.__stockStartup);
+  assert.equal(duringLoad.draws, 0, 'warming shaders must not render a temporary scene');
+  assert.equal(duringLoad.first, null);
+  if (duringLoad.parallel) assert.ok(duringLoad.links > 0, 'start compiling while the GLB remains blocked');
   const catalogCalls = await page.evaluate(() => window.__catalogCalls);
   assert.ok(catalogCalls.some(path => path.includes('?view=3d')));
   assert.ok(catalogCalls.some(path => /^\/api\/houseplan\/content\/furniture\/_\/[a-f0-9]{64}\.glb$/.test(path)),
@@ -176,6 +216,10 @@ try {
       fallback: world.furniture.children.length,
     };
   });
+  const firstFrame = await page.evaluate(() => window.__stockStartup.first);
+  assert.ok(firstFrame);
+  assert.deepEqual({ ...firstFrame, shadows: local ? count : firstFrame.shadows },
+    { furniture: count, proxies: count, shadows: count, fallback: 0 });
   assert.equal(rendered.proxies, count);
   assert.equal(rendered.fallback, 0);
   assert.deepEqual(rendered.stock?.[0], ['stock-0', 84, 12]);

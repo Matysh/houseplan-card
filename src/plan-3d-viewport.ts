@@ -3,6 +3,7 @@ import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace,
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { plan3dPointAtHeight } from './plan-3d-camera';
+import { plan3dStartupShaderScene } from './plan-3d-world';
 import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError,
   readPlan3dShaderDiagnostic, type Plan3dFailurePhase } from './plan-3d-failure';
 
@@ -28,6 +29,19 @@ const PIXEL_LIMIT = 8_300_000;
 const RESIDENT_PROGRAM_LIMIT = 96;
 const sharedByDocument = new WeakMap<Document, Plan3dOutput>();
 
+function outputFor(document: Document): Plan3dOutput {
+  let output = sharedByDocument.get(document);
+  if (!output) {
+    output = new Plan3dOutput(document);
+    sharedByDocument.set(document, output);
+  }
+  return output;
+}
+
+export function precompilePlan3dStartup(document: Document): () => void {
+  return outputFor(document).prepareStartup();
+}
+
 /** The GPU canvas is detached. Each card keeps its last painted frame in a
  * separate display canvas, while the document shares one WebGL context. */
 class Plan3dOutput {
@@ -39,6 +53,8 @@ class Plan3dOutput {
   private readonly pixel = new Uint8Array(4);
   private readonly views = new Set<Plan3dViewport>();
   private readonly pending = new Set<Plan3dViewport>();
+  private startupOwners = 0;
+  private disposeStartupScene?: () => void;
   private request = 0;
   private lost = false;
   private shaderFailure?: Plan3dFailurePhase;
@@ -122,22 +138,51 @@ class Plan3dOutput {
     return this.renderer ??= this.createRenderer(size);
   }
 
+  prepareStartup(): () => void {
+    this.startupOwners++;
+    // At most one warmup on this output. No draw or paint readiness is
+    // implied, and the first real frame never waits on the compile promise.
+    if (!this.renderer && REVISION === '187') try {
+      const renderer = this.rendererFor({ width: 1, height: 1 });
+      if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+        const { scene, dispose } = plan3dStartupShaderScene(this.document);
+        const release = () => {
+          if (this.disposeStartupScene !== release) return;
+          this.disposeStartupScene = undefined;
+          dispose();
+        };
+        this.disposeStartupScene = release;
+        const compiling = renderer.compileAsync(scene, this.pickCamera);
+        this.retainPrograms(renderer);
+        void compiling.then(release, release);
+      }
+    } catch {
+      // Speculative preparation must leave the ordinary paint/error path usable.
+      this.disposeStartupScene?.();
+    }
+    return () => {
+      this.startupOwners--;
+      this.retireIfUnused();
+    };
+  }
+
   private readonly contextLost = (event: Event) => {
     if (event.currentTarget !== this.renderer?.domElement) return;
     event.preventDefault();
     if (this.lost) return;
     this.lost = true;
+    this.disposeStartupScene?.();
     this.residentPrograms.clear();
     this.document.defaultView?.cancelAnimationFrame(this.request);
     this.request = 0;
     this.pending.clear();
-    this.restoreBudget.begin(!this.document.hidden);
+    if (this.views.size) this.restoreBudget.begin(!this.document.hidden);
     for (const view of this.views) view.gpuLost();
   };
 
   private readonly contextRestored = (event: Event) => {
     const renderer = this.renderer;
-    if (!renderer || event.currentTarget !== renderer.domElement || !this.lost || !this.views.size) return;
+    if (!renderer || event.currentTarget !== renderer.domElement || !this.lost) return;
     // Three's own listener was registered first; it has rebuilt the GL state.
     // Existing scenes own the CPU objects used to refill GPU resources.
     renderer.setClearColor(0, 0);
@@ -161,7 +206,10 @@ class Plan3dOutput {
 
   attach(view: Plan3dViewport): void {
     this.views.add(view);
-    if (this.unavailable) view.gpuLost();
+    if (this.unavailable) {
+      if (this.lost) this.restoreBudget.begin(!this.document.hidden);
+      view.gpuLost();
+    }
   }
 
   queue(view: Plan3dViewport): void {
@@ -327,10 +375,15 @@ class Plan3dOutput {
   detach(view: Plan3dViewport): void {
     this.views.delete(view);
     this.pending.delete(view);
-    if (this.views.size) return;
+    this.retireIfUnused();
+  }
+
+  private retireIfUnused(): void {
+    if (this.views.size || this.startupOwners) return;
     this.document.defaultView?.cancelAnimationFrame(this.request);
     this.document.removeEventListener('visibilitychange', this.visibility);
     this.restoreBudget.finish();
+    this.disposeStartupScene?.();
     if (this.renderer) this.retireRenderer(this.renderer);
     this.renderer = undefined;
     if (sharedByDocument.get(this.document) === this) sharedByDocument.delete(this.document);
@@ -364,11 +417,7 @@ export class Plan3dViewport {
     const context = canvas.getContext('2d');
     if (!window?.ResizeObserver || !context) throw new Plan3dRenderError('context');
     this.context = context;
-    let output = sharedByDocument.get(document);
-    if (!output) {
-      output = new Plan3dOutput(document);
-      sharedByDocument.set(document, output);
-    }
+    const output = outputFor(document);
     this.output = output;
     const clock = {
       now: () => window.performance.now(),

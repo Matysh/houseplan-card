@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1723,
+  "baseStable": "v2.1.0",
+  "category": "line-fix",
+  "rationale": "Overlaps shader compilation with detailed catalog model loading on this release line."
+}

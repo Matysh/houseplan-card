@@ -180,7 +180,7 @@ const horizontal = (polygon: Polygon, height: number): Face => polygon.map((ring
 
 const edgeTone = (color: string) => colorLuma(parseCssColor(color) ?? [255, 255, 255]) < .5 ? '#e8f0f2' : '#536770';
 
-function lineInk(geometry: BufferGeometry, color: string, opacity: number): LineSegments {
+function lineInk(geometry: BufferGeometry, color: string, opacity: number): LineSegments<BufferGeometry, LineBasicMaterial> {
   const material = new LineBasicMaterial({ color, opacity, transparent: true, depthWrite: false, toneMapped: false });
   // Keep the stroke visible on its own face without lifting it off the
   // world-space edge or letting it cross surfaces materially in front.
@@ -191,6 +191,45 @@ function lineInk(geometry: BufferGeometry, color: string, opacity: number): Line
   const mesh = new LineSegments(geometry, material);
   mesh.renderOrder = 2;
   return mesh;
+}
+
+/** Common direct-light variants for masonry, floor paint, furniture and
+ * device ink. Three generates the programs from the ordinary material
+ * factories, so the real scene can pick them up from its own renderer. */
+export function plan3dStartupShaderScene(document: Document): { scene: Scene; dispose(): void } {
+  const scene = new Scene();
+  const light = new Plan3dLightField(document, 0);
+  const plate = new PlaneGeometry(1, 1);
+  const colored = plate.clone().setAttribute('color', new Float32BufferAttribute(Array(12).fill(1), 3));
+  const alpha = plate.clone().setAttribute('color', new Float32BufferAttribute(Array(16).fill(1), 4));
+  const map = new Texture();
+  const solid = { side: DoubleSide, forceSinglePass: true };
+  const transparent = { ...solid, transparent: true, depthWrite: false };
+  const materials: [MeshBasicMaterial, BufferGeometry][] = [
+    [light.material(solid), plate],
+    [light.material(solid, true), plate],
+    [light.material(transparent, false, true), plate],
+    [light.material({ map, transparent: true, depthWrite: false }, false, true), plate],
+    [light.material({ ...solid, vertexColors: true }), colored],
+    [light.material({ ...solid, map, vertexColors: true }), alpha],
+    [new MeshBasicMaterial({ ...solid, toneMapped: false }), plate],
+    [new MeshBasicMaterial({ ...transparent, toneMapped: false }), plate],
+    [new MeshBasicMaterial({ toneMapped: false }), plate],
+    [new MeshBasicMaterial({ map, toneMapped: false }), plate],
+    [new MeshBasicMaterial({ map, transparent: true, toneMapped: false }), plate],
+  ];
+  for (const [material, geometry] of materials) scene.add(new Mesh(geometry, material));
+  const edge = lineInk(plate, '#000', .3);
+  scene.add(edge);
+  return { scene, dispose() {
+    for (const [material] of materials) material.dispose();
+    edge.material.dispose();
+    plate.dispose();
+    colored.dispose();
+    alpha.dispose();
+    map.dispose();
+    light.dispose();
+  } };
 }
 
 function faceInk(faces: readonly Face[], color: string, opacity: number): LineSegments {

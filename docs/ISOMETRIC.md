@@ -46,6 +46,10 @@ compositing and stays pass-through for device picking. The pointer can request a
 pass at the current position. Keyboard focus, room labels and HA controls
 stay in the DOM. GPU or runtime failure switches the card to interactive 2D
 and offers recovery while preserving the saved 3D preference.
+When catalog models hold the first 3D frame, the shared renderer starts
+compiling common materials with `KHR_parallel_shader_compile` when available.
+This only prepares GPU programs; the first complete frame still uses the
+decoded models and their shadows.
 When a shader fails to compile or link, the browser console warning
 `HOUSEPLAN 3D shader failure` contains both shader compile statuses and
 bounded driver logs, plus link status and log. It does not collect shader
