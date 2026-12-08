@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37575,
+  "revision": 37576,
   "nextTicket": 924,
   "nextFence": 924,
   "tasks": {
@@ -7005,7 +7005,7 @@
       "ownerDecision": null,
       "ticket": 923,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796764114390,
       "reviewEntry": 1,
       "patchId": "83aa4cc66592a2e587a35201f4a75aa4a9babf9a",
@@ -7024,7 +7024,17 @@
         "src/furniture-catalog.ts",
         "src/space-card.ts",
         "test/furniture-catalog.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261208T210127072-23a870cc",
+        "requestId": "s6:1725:75f2f750b95672bfa2b69914101095d9",
+        "runId": 48159810025,
+        "materialSha": "9bc1fc943de99fccb680b737610c6047bf892851",
+        "status": "passed",
+        "finishedAt": "2026-12-08T21:07:28.361Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48159810025",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -7924,9 +7934,9 @@
     "fence": 923,
     "materialSha": "9bc1fc943de99fccb680b737610c6047bf892851",
     "expectedBase": "75e36412bb76c11b36489355930bf462afe5a37c",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796764118909,
-    "expiresAt": 1796764425357,
+    "expiresAt": 1796767732515,
     "patchId": "83aa4cc66592a2e587a35201f4a75aa4a9babf9a"
   },
   "events": {
@@ -7988,6 +7998,35 @@
         "layer": "product",
         "materialSha": "9bc1fc943de99fccb680b737610c6047bf892851",
         "phase": "sync"
+      }
+    },
+    "finish:d54a2e30-30d2-4965-be6e-f0ef839aed6a:finish:3:s6-complete": {
+      "digest": "b936681f2867610a87d82045bb8fb63972cfabd1d08515cbe429d0b5eac1208d",
+      "issue": 1725,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1725,
+        "at": 1796764132515,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "9bc1fc943de99fccb680b737610c6047bf892851",
+        "phase": "review",
+        "evidence": {
+          "id": "20261208T210127072-23a870cc",
+          "requestId": "s6:1725:75f2f750b95672bfa2b69914101095d9",
+          "runId": 48159810025,
+          "materialSha": "9bc1fc943de99fccb680b737610c6047bf892851",
+          "status": "passed",
+          "finishedAt": "2026-12-08T21:07:28.361Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48159810025",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Основная и статическая карточки передают состояние подключения в общий `FurnitureCatalogClient`. Обычный отложенный рендер Lit после `disconnectedCallback` больше не может начать чтение. Уже начатый запрос по-прежнему защищён проверкой поколения, а повторное подключение восстанавливает чтение. Регрессия воспроизводится в Node и наблюдается через браузерные сценарии подсветки и View.\n\nОстальные правки касаются тестов и планировщика. Тестовый кэш исторической сборки хранит объекты закреплённого публичного коммита в отдельном Git-каталоге. В изолированных повторах растр дал 1,138 при лимите 2,0; все восемь сценариев холодной камеры прочитали сохранённую геометрию.\n\nПри двух одновременных запусках на пустом кэше воспроизвёл конфликт Git `shallow.lock`. Теперь каждый запуск скачивает и проверяет объекты в отдельном временном каталоге. Готовый кэш становится доступен после атомарного переименования. После правки оба запуска успешно прочитали один кэш с 59 объектами.\n\n[Прогон S6 на `64c817ccb1`](https://github.com/Matysh/houseplan-card/actions/runs/48156183773) подтвердил 43 из 45 шагов. В сырой трассе подсветки оба события `transitionend` основной карточки пришли на 783-й мс после коммита, и у обоих `elapsedTime` равен 0,500 с. Тест теперь ждёт эти события и по-прежнему проверяет 500 мс. Отдельная диагностика окна 750 мс сохранена. Тест камеры отправляет оба настоящих касания подряд через CDP и выполняется без параллельных шагов. Локально оба браузерных повтора и проверка планировщика прошли.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
