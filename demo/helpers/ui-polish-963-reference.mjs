@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {existsSync,mkdirSync,readFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,renameSync,rmSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -23,17 +23,31 @@ function referenceAvailable(cwd) {
 /** An incomplete checkout can have the commit and trees without the actual dist blobs. */
 export function ui963ReferenceRepository(cwd=fileURLToPath(new URL('../../',import.meta.url))) {
   if(referenceAvailable(cwd))return cwd;
-  const cache=resolve(cwd,'artifacts/process-next/ui-963-reference.git');
+  const cacheRoot=resolve(cwd,'artifacts/process-next');
+  const cache=resolve(cacheRoot,'ui-963-reference.git');
   if(existsSync(cache)&&referenceAvailable(cache))return cache;
   const remote=execFileSync('git',['remote','get-url','origin'],{cwd,encoding:'utf8',timeout:60000}).trim();
-  // Fetch into an independent store so Git does not negotiate from missing local objects.
-  mkdirSync(cache,{recursive:true});
-  const options={cwd:cache,encoding:'utf8',timeout:60000};
-  console.log('Fetching pinned public #963 reference commit and assets '+UI_963_BASE);
-  execFileSync('git',['init','--bare','--quiet'],options);
-  execFileSync('git',['fetch','--no-tags','--depth=1',remote,UI_963_BASE],options);
-  if(!referenceAvailable(cache))throw Error('Missing dist assets for pinned #963 reference '+UI_963_BASE);
-  return cache;
+  mkdirSync(cacheRoot,{recursive:true});
+  const download=mkdtempSync(resolve(realpathSync(cacheRoot),'ui-963-reference-'));
+  const options={cwd:download,encoding:'utf8',timeout:60000};
+  let usePrivateDownload=false;
+  try {
+    console.log('Fetching pinned public #963 reference commit and assets '+UI_963_BASE);
+    execFileSync('git',['init','--bare','--quiet'],options);
+    execFileSync('git',['fetch','--no-tags','--depth=1',remote,UI_963_BASE],options);
+    if(!referenceAvailable(download))throw Error('Missing dist assets for pinned #963 reference '+UI_963_BASE);
+    // Each reader fetches privately. Publish only a complete store, with one atomic rename.
+    try {
+      renameSync(download,cache);
+      return cache;
+    } catch {
+      if(existsSync(cache)&&referenceAvailable(cache))return cache;
+      usePrivateDownload=true;
+      return download;
+    }
+  } finally {
+    if(!usePrivateDownload)rmSync(download,{recursive:true,force:true});
+  }
 }
 const directory = fileURLToPath(new URL('../../docs/design/963-ui-polish/approved-2026-10-19/',import.meta.url));
 const verified = (file,hash) => {
