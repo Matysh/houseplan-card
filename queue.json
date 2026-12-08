@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37049,
+  "revision": 37050,
   "nextTicket": 917,
   "nextFence": 917,
   "tasks": {
@@ -6993,7 +6993,14 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796730333177,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "362491830091e3bef5de95e6d5774ff9541381d0",
+      "changedFiles": [
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.0/1718.json",
+        "src/houseplan-card.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7892,12 +7899,17 @@
     "token": "916:finish:ce5665d8-c706-4827-be0c-e96e499b28f7:finish:1:admit",
     "fence": 916,
     "materialSha": "98561c4eb4d3c086508386a57fe67bc01694157f",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "b1f59e7e5c88caacc74ecb26df97e2a20d0cc722",
+    "phase": "testing",
     "admittedAt": 1796730338217,
-    "expiresAt": 1796730638217
+    "expiresAt": 1796730644490,
+    "patchId": "362491830091e3bef5de95e6d5774ff9541381d0"
   },
   "events": {
+    "finish:ce5665d8-c706-4827-be0c-e96e499b28f7:finish:2:synchronized": {
+      "digest": "86326c3e61b66a31edfe39f366f19a9bc480da65e7f03d82e363ed8091aa2aef",
+      "issue": 1718
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
