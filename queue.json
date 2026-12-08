@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37639,
+  "revision": 37640,
   "nextTicket": 926,
   "nextFence": 925,
   "tasks": {
@@ -7052,7 +7052,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1727-contact-wall-height",
-      "materialSha": "a40677976ec3deda7238549aab3e7dd27056d308",
+      "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 924,
@@ -7060,9 +7060,19 @@
       "status": "S6-in-progress",
       "readyAt": 1796764137552,
       "reviewEntry": 1,
-      "automationError": "automation-error",
-      "automationSince": 1796764608389,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      "patchId": "6f9bcdd48a13ecfd826c308192ec160e376257f0",
+      "changedFiles": [
+        "demo/smoke_plan_3d_wall_contact_height.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/ISOMETRIC.md",
+        "docs/release-ledger/v2.1.1/1727.json",
+        "process-next/lib/source-dependencies.mjs",
+        "src/card-plan-3d.ts",
+        "src/device-contact-render.ts",
+        "src/plan-3d-wall-contact.ts",
+        "test/plan-3d-wall-contact.test.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7962,11 +7972,12 @@
     "worker": "github-coordinator",
     "token": "924:github:48162935392:1:tick:2:admit",
     "fence": 924,
-    "materialSha": "a40677976ec3deda7238549aab3e7dd27056d308",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
+    "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851",
+    "phase": "testing",
     "admittedAt": 1796764518603,
-    "expiresAt": 1796764921534
+    "expiresAt": 1796764976806,
+    "patchId": "6f9bcdd48a13ecfd826c308192ec160e376257f0"
   },
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
@@ -7983,6 +7994,10 @@
     },
     "finish:f2ba4b7d-3612-409b-9f0e-448d6924d3b3": {
       "digest": "1b906cc6b3d3e6323c3cc7a98a712be10b5062fd511b7847f56a178e691099ff",
+      "issue": 1727
+    },
+    "finish:931d32c4-47ee-44b8-8c15-babea8bf3971:finish:2:synchronized": {
+      "digest": "1ad324205f279a70a1e03575abe67299d0ea85cca1f8dbf11c1afd839fbd5e71",
       "issue": 1727
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
