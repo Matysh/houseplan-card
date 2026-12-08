@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37356,
+  "revision": 37357,
   "nextTicket": 921,
   "nextFence": 921,
   "tasks": {
@@ -6997,7 +6997,7 @@
       "ownerDecision": null,
       "ticket": 920,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796748596251,
       "reviewEntry": 1,
       "patchId": "34c81b363a0d240ce65968b460b7c410a7f0be3b",
@@ -7012,7 +7012,16 @@
         "src/plan-3d-runtime.ts",
         "src/plan-3d-viewport.ts",
         "src/plan-3d-world.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261208T165021312-c4c0e3bd",
+        "name": "Тесты для задачи #1723 (перед ревью)",
+        "reportPath": "/tmp/hp-1723-local-validation/runs/20261208T165021312-c4c0e3bd/report.json",
+        "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
+        "status": "passed",
+        "finishedAt": "2026-12-08T16:50:42.673Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7912,9 +7921,9 @@
     "fence": 920,
     "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
     "expectedBase": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796748601580,
-    "expiresAt": 1796748910677,
+    "expiresAt": 1796752244029,
     "patchId": "34c81b363a0d240ce65968b460b7c410a7f0be3b"
   },
   "events": {
@@ -7976,6 +7985,34 @@
         "layer": "product",
         "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
         "phase": "sync"
+      }
+    },
+    "finish:80178e5d-3e03-4fb1-b50a-31adc867be05:finish:3:s6-complete": {
+      "digest": "647e99cfb6bcf7252be74ddbf173765a6af4c51ff11a54b3615de9bae597980e",
+      "issue": 1723,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1723,
+        "at": 1796748644029,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
+        "phase": "review",
+        "evidence": {
+          "id": "20261208T165021312-c4c0e3bd",
+          "name": "Тесты для задачи #1723 (перед ревью)",
+          "reportPath": "/tmp/hp-1723-local-validation/runs/20261208T165021312-c4c0e3bd/report.json",
+          "materialSha": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
+          "status": "passed",
+          "finishedAt": "2026-12-08T16:50:42.673Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
