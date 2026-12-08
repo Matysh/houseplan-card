@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37360,
+  "revision": 37361,
   "nextTicket": 921,
   "nextFence": 921,
   "tasks": {
@@ -7035,7 +7035,10 @@
         "at": 1796748675440,
         "runId": null,
         "runAttempt": null
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1796748680078,
+      "automationDetail": "Review inventory incomplete; do not dispatch another uncertain request"
     }
   },
   "ownerDecisions": {},
@@ -7969,6 +7972,10 @@
     },
     "github:48110999662:1:tick:0:review-retry": {
       "digest": "2082f60560d57245a545ab8534f5cbfa1b4efee8df2b7d7ad136d5aab6a103d8",
+      "issue": 1723
+    },
+    "github:48110999662:1:tick:0:automation-pending": {
+      "digest": "74e68db8a0c1dfca2ee4f369a54e91e9e311c726b31039914f530d1364625400",
       "issue": 1723
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
