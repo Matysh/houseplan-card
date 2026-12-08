@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37782,
+  "revision": 37783,
   "nextTicket": 930,
   "nextFence": 930,
   "tasks": {
@@ -7050,7 +7050,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796767747158,
       "reviewEntry": 4,
-      "patchId": "d2f4ae4349a77528413265fa24a1c013e68912af",
+      "patchId": "9161d078601a2762b71d60f9f95fff99afe05d8e",
       "changedFiles": [
         "demo/smoke_plan_3d_wall_contact_height.mjs",
         "docs/CHANGELOG.md",
@@ -7986,10 +7986,11 @@
     "token": "929:finish:33d4a1a1-b44c-47e2-b766-191f8d790ede:finish:1:admit",
     "fence": 929,
     "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
+    "phase": "testing",
     "admittedAt": 1796767751925,
-    "expiresAt": 1796768051925
+    "expiresAt": 1796768059493,
+    "patchId": "9161d078601a2762b71d60f9f95fff99afe05d8e"
   },
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
@@ -8166,6 +8167,10 @@
     },
     "github:48171553756:1:completions:metadata:cdbf858a-aa18-4f5f-890e-7fe72b2b6d1c:task-notice:1727::": {
       "digest": "8942577f0cea25213040440063f0dd7d8672b6c94020fdfe9c14af81e16ab94d",
+      "issue": 1727
+    },
+    "finish:33d4a1a1-b44c-47e2-b766-191f8d790ede:finish:2:synchronized": {
+      "digest": "405ebbb2ceeb98843eadf050fcb81cd1c9d68eac526fc3d1f3d2b520cb9fc840",
       "issue": 1727
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
