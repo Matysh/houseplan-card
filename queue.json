@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37790,
+  "revision": 37791,
   "nextTicket": 930,
   "nextFence": 930,
   "tasks": {
@@ -8220,6 +8220,10 @@
       "digest": "e23edd17e7e908ebd425614795ba743a7c35e275e8abea4f5531e519ef2fc6a1",
       "issue": 1727
     },
+    "github:48173920620:1:completions:message:090ae556a772d8670b5d3e223eaae70dde5f688eb914d3a479c3d0c7b7dfc2d0": {
+      "digest": "670159f811c5d4e67214416b08a9d9c26be9abb87973afe8271a6495d8f3c425",
+      "issue": 1727
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8472,7 +8476,8 @@
           "status": "passed",
           "finishedAt": "2026-12-08T21:55:18.160Z",
           "failures": []
-        }
+        },
+        "delivered": true
       }
     },
     "finish:33d4a1a1-b44c-47e2-b766-191f8d790ede:finish:1:admit": {
