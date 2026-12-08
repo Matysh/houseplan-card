@@ -650,11 +650,11 @@ const res = await page.evaluate(async () => {
   c._curSpaceCfg.decor = c._decorList.map((shape) => shape.id === liveShape.id
     ? { ...shape, x: (shape.x || 0) + 0.2 }
     : shape);
-  c._setMode('view'); await c.updateComplete;
+  c._setMode('view'); await settleMode();
   const restoredLive = c._decorList.find((shape) => shape.id === liveShape.id);
   out.modeSwitchCancelsLiveDecor = !c._decorMove
     && JSON.stringify(restoredLive) === JSON.stringify(liveBefore);
-  c._setMode('decor'); await c.updateComplete;
+  c._setMode('decor'); await settleMode();
   // 6) erase удаляет
   const n0 = c._decorList.length;
   c._decorTool = 'erase';
@@ -665,14 +665,15 @@ const res = await page.evaluate(async () => {
   // 7) Esc-лестница: инструмент → select → выход
   c._decorTool = 'line'; c._decorSel = null; await c.updateComplete;
   await esc(); out.escTool = c._decorTool === 'select' && c._mode === 'decor';
-  await esc(); out.escExit = c._mode === 'view';
+  await esc(); await settleMode();
+  out.escExit = c._mode === 'view';
   // 8) в Просмотре фигуры видны, но inert
   await window.__hpTest.setMode('view');
   const shp = sr().querySelector('.decorlayer .dshape');
   out.visibleInView = !!shp;
   out.inertInView = shp ? getComputedStyle(shp).pointerEvents === 'none' : null;
   // 9) Delete удаляет выбранное
-  sr().querySelectorAll('.modetab')[2].click(); await c.updateComplete;
+  sr().querySelectorAll('.modetab')[2].click(); await settleMode();
   c._decorTool = 'select'; c._decorSel = c._decorList[0].id; const n1 = c._decorList.length; await c.updateComplete;
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete' })); await c.updateComplete;
   out.deleteKey = c._decorList.length === n1 - 1;
@@ -682,8 +683,7 @@ await page.setViewportSize({ width: 560, height: 820 });
 Object.assign(res, await page.evaluate(async () => {
   const c = window.__card;
   const sr = () => c.shadowRoot || c.renderRoot;
-  c._setMode('decor');
-  await c.updateComplete;
+  await window.__hpTest.setMode('decor');
   const tools = sr().querySelector('.decorbar .editbar-tools');
   const end = sr().querySelector('.decorbar .editbar-end');
   const picker = sr().querySelector('.decorbar hp-color-opacity.decor-default-color');

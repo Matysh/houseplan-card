@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {existsSync,mkdirSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {installHpTestOnPage} from './hp-test.mjs';
@@ -8,15 +9,31 @@ import {installUiPolish963Fixture} from './ui-polish-963-fixture.mjs';
 import {watchPage} from '../serve.mjs';
 
 export const UI_963_BASE = '33a364d82e83963c8dc5bc961ea8f8025cb0a067';
-/** A CI smoke checkout is shallow; acquire only the immutable public base. */
-export function ensureUi963ReferenceCommit(cwd=fileURLToPath(new URL('../../',import.meta.url))) {
-  const options={cwd,encoding:'utf8',timeout:60000};
-  try {execFileSync('git',['cat-file','-e',`${UI_963_BASE}^{commit}`],{...options,stdio:'ignore'});}
-  catch {
-    console.log(`Fetching pinned public #963 reference commit ${UI_963_BASE}`);
-    execFileSync('git',['fetch','--no-tags','--depth=1','origin',UI_963_BASE],options);
-  }
-  return execFileSync('git',['rev-parse',`${UI_963_BASE}^{commit}`],options).trim();
+function referenceAvailable(cwd) {
+  const options={cwd,encoding:'utf8',timeout:60000,stdio:['pipe','pipe','ignore']};
+  try {
+    const objects=execFileSync('git',['ls-tree','-r','--format=%(objectname)',UI_963_BASE,'--','dist'],options).trim();
+    if(!objects)return false;
+    const types=execFileSync('git',['cat-file','--batch-check=%(objecttype)'],
+      {...options,input:objects+'\n'}).trim().split('\n');
+    return types.every(type=>type==='blob');
+  } catch {return false;}
+}
+
+/** An incomplete checkout can have the commit and trees without the actual dist blobs. */
+export function ui963ReferenceRepository(cwd=fileURLToPath(new URL('../../',import.meta.url))) {
+  if(referenceAvailable(cwd))return cwd;
+  const cache=resolve(cwd,'artifacts/process-next/ui-963-reference.git');
+  if(existsSync(cache)&&referenceAvailable(cache))return cache;
+  const remote=execFileSync('git',['remote','get-url','origin'],{cwd,encoding:'utf8',timeout:60000}).trim();
+  // Fetch into an independent store so Git does not negotiate from missing local objects.
+  mkdirSync(cache,{recursive:true});
+  const options={cwd:cache,encoding:'utf8',timeout:60000};
+  console.log('Fetching pinned public #963 reference commit and assets '+UI_963_BASE);
+  execFileSync('git',['init','--bare','--quiet'],options);
+  execFileSync('git',['fetch','--no-tags','--depth=1',remote,UI_963_BASE],options);
+  if(!referenceAvailable(cache))throw Error('Missing dist assets for pinned #963 reference '+UI_963_BASE);
+  return cache;
 }
 const directory = fileURLToPath(new URL('../../docs/design/963-ui-polish/approved-2026-10-19/',import.meta.url));
 const verified = (file,hash) => {
@@ -38,14 +55,14 @@ export async function prepareUi963Page(page,url) {
 }
 /** Serves the original public Git bundle plus exact frozen prototype, never current implementation CSS. */
 export async function createUi963Reference(fixture) {
-  ensureUi963ReferenceCommit();
+  const cwd=ui963ReferenceRepository();
   const source=ui963ApprovedSources(), page=watchPage(await fixture.context.newPage());
-  const files=new Set(execFileSync('git',['ls-tree','-r','--name-only',UI_963_BASE,'--','dist'],{encoding:'utf8'}).trim().split('\n').map(f=>f.slice(5)));
+  const files=new Set(execFileSync('git',['ls-tree','-r','--name-only',UI_963_BASE,'--','dist'],{cwd,encoding:'utf8'}).trim().split('\n').map(f=>f.slice(5)));
   const cache=new Map();
   await page.route('**/assets/**',async route=>{
     const name=decodeURIComponent(new URL(route.request().url()).pathname).slice('/assets/'.length);
     if(files.has(name)) {
-      if(!cache.has(name))cache.set(name,execFileSync('git',['show',`${UI_963_BASE}:dist/${name}`],{maxBuffer:32*1024*1024}));
+      if(!cache.has(name))cache.set(name,execFileSync('git',['show',`${UI_963_BASE}:dist/${name}`],{cwd,maxBuffer:32*1024*1024}));
       return route.fulfill({status:200,contentType:name.endsWith('.json')?'application/json':'text/javascript',body:cache.get(name)});
     }
     if(/\.(?:js|json)$/.test(name)&&name!=='icons.js')throw Error('Unknown original bundle asset: '+name);

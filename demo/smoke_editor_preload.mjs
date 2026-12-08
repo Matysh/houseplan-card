@@ -12,6 +12,11 @@ const s=await cold();let requests=0;
 s.page.on('request',r=>{if(new URL(r.url()).pathname.endsWith('/'+name))requests++;});
 out.noIntentColdView=await s.page.evaluate(name=>!window.__card._editorRuntime&&!performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname.endsWith('/'+name)),name);
 out.staleIntentFailsClosed=await s.page.evaluate(()=>{const c=window.__card,button=c.renderRoot.querySelector('[data-editor-navigation="plan"]');const before=c._serverCanWrite,config=c._config;c._serverCanWrite=false;button.dispatchEvent(new PointerEvent('pointerenter'));const reader=!c._editorRuntimeLoader._preloading;c._serverCanWrite=before;c._config={...config,kiosk:true};button.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const kiosk=!c._editorRuntimeLoader._preloading;c._config=config;return reader&&kiosk&&!c._editorRuntime;});
+// Startup snapshot capture mounts a hidden SVG host independently of editor intent.
+await s.page.waitForFunction(() => {
+  const capture = window.__card.houseplanStartupFloorDiagnostics().capture;
+  return !['idle', 'queued', 'working'].includes(capture);
+});
 await s.page.evaluate(()=>{window.__quietMutations=[];window.__quietObserver=new MutationObserver(records=>window.__quietMutations.push(...records.map(r=>r.type)));window.__quietObserver.observe(window.__card.renderRoot,{subtree:true,attributes:true,childList:true,characterData:true});});
 await intent(s.page);
 await s.page.waitForFunction(()=>!!window.__card._editorRuntimeLoader._preloaded);

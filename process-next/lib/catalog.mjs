@@ -180,7 +180,10 @@ function smokeStep(smoke) {
   // dedicated browser workload. Keep these required checks out of contention.
   const exclusive = diagnosticTiming || smoke.file === 'demo/smoke_summary_panel.mjs'
     || smoke.file === 'demo/smoke_summary_camera_motion.mjs'
-    || smoke.file === 'demo/smoke_device_battery_performance.mjs';
+    || smoke.file === 'demo/smoke_device_battery_performance.mjs'
+    || smoke.file === 'demo/smoke_daycycle_raster.mjs'
+    // Persistent geometry must be read within the product's IndexedDB deadline.
+    || smoke.file === 'demo/smoke_projection_cold_view_camera.mjs';
   return step(`smoke:${smoke.file.replace(/^demo\//, '').replace(/\.mjs$/, '')}`, `Браузер: ${smoke.name || smoke.file.replace('demo/smoke_', '').replace('.mjs', '').replaceAll('_', ' ')}`,
     ['node', smoke.file, ...smoke.args, ...(diagnosticTiming ? ['--diagnostic-timing'] : [])], pythonBacked ? [...browserInputs, ...pythonInputs, '.python-version'] : browserInputs,
     ['demo-assets', 'test-build'], { timeoutMs: 600000,

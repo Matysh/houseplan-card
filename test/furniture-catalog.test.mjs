@@ -22,6 +22,7 @@ test('#1689 switching to 3D while reading 2D still triggers installation once', 
   let releaseFlat;
   const flat = new Promise(resolve => { releaseFlat = resolve; });
   const client = new FurnitureCatalogClient({
+    isConnected: true,
     planHost: { authorityKey: {}, environment: { connected: true, permissions: { read: true } },
       http: { request: url => {
         calls.push(url);
@@ -44,6 +45,39 @@ test('#1689 switching to 3D while reading 2D still triggers installation once', 
   assert.equal(client.item('constructor'), undefined);
   const shapes = Array.from({ length: 60 }, (_, i) => ({ id: String(i), asset_id: model }));
   assert.equal(client.pickModels(shapes, [], new Map()).length, 55);
+});
+
+test('a detached catalog owner cannot restart a retired read and reconnect loads a fresh catalog', async t => {
+  let resolveOld;
+  const old = new Promise(resolve => { resolveOld = resolve; });
+  let calls = 0, updates = 0;
+  const host = {
+    isConnected: true,
+    planHost: { authorityKey: {}, environment: { connected: true, permissions: { read: true } },
+      http: { request: () => ++calls === 1 ? old : Promise.resolve(Response.json(state)) },
+    },
+    requestUpdate: () => { updates++; },
+  };
+  const client = new FurnitureCatalogClient(host);
+  t.after(() => client.release());
+
+  client.update(true);
+  assert.equal(calls, 1);
+  host.isConnected = false;
+  client.release();
+  client.update(false);
+  resolveOld(Response.json(state));
+  await flush();
+  assert.equal(calls, 1);
+  assert.equal(updates, 0);
+  assert.equal(client.available, false);
+
+  host.isConnected = true;
+  client.update(true);
+  await flush();
+  assert.equal(calls, 2);
+  assert.equal(updates, 1);
+  assert.equal(client.symbols()[0][0], 'future_chair');
 });
 
 test('#1689 future symbols use the normal placement path and legacy vertical scale', () => {

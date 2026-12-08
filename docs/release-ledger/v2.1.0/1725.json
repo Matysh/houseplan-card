@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1725,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Prevents detached dashboard cards from restarting catalog reads and receiving late updates, while keeping reconnect recovery available."
+}

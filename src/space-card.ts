@@ -1,7 +1,7 @@
 import { planHostOf } from './ha-plan-host';
 import type { DecorShape } from './editors/decor/types';
 import { FurnitureCatalogClient } from './furniture-catalog';
-import { clearModelViews, ensureModelViews, modelTopView, modelStatus, type ModelAssetHost } from './model-assets';
+import { clearModelViews, ensureModelViews, modelTopView, modelStatus } from './model-assets';
 import { unsafeCSS } from 'lit';
 import { settingsActionsCss } from './styles/settings-action.styles';
 import { acquireButtonTabFocus } from './ui-button-tab-focus';
@@ -923,10 +923,11 @@ class HouseplanSpaceCard extends LitElement {
    * while `render()` rebuilt its own from the config, so the <image> kept
    * asking for the raw protected path and got a 401 on every render.
    */
-  private readonly _modelHost: ModelAssetHost = (() => {
+  private readonly _modelHost = (() => {
     const thisCard = this;
     return {
       get planHost() { return planHostOf(thisCard); },
+      get isConnected() { return thisCard.isConnected; },
       requestUpdate: () => this.requestUpdate(),
     };
   })();

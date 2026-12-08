@@ -101,7 +101,7 @@ export class FurnitureCatalogClient {
   private readonly failedImages = new Set<string>();
   private readonly planViews = new Map<CatalogItem, Awaited<ReturnType<typeof loadPlanViews>> | null>();
 
-  constructor(private readonly host: ModelAssetHost) {}
+  constructor(private readonly host: ModelAssetHost & { readonly isConnected: boolean }) {}
 
   get revision(): string {
     return [this.state.reference?.sha256, ...(this.state.historical ?? []).map(pack => pack.reference.sha256)].join(':');
@@ -136,6 +136,8 @@ export class FurnitureCatalogClient {
   }
 
   update(spatial: boolean): void {
+    // Lit can still drain a queued render after the owner released its resources.
+    if (!this.host.isConnected) return;
     const host = this.host.planHost;
     if (this.authority !== host.authorityKey) {
       this.release();

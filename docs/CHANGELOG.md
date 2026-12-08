@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep detached dashboard cards from restarting furniture catalog reads and resume catalog loading when the card returns. (#1725)
+
 ## v2.1.1-beta.2 — 2026-12-08
 
 - Retry catalog furniture that temporarily failed to load when returning to the tab or reconnecting to Home Assistant (#1721).

@@ -52,24 +52,9 @@ const KNOWN_GAP_STEPS = 0;
 const { page, browser } = await launch();
 const out = {};
 
-const measure = (space) => page.evaluate(async (space) => {
+const measure = (space) => page.evaluate((space) => {
   const card = window.__card;
-  card._serverCfg = { spaces: [space], markers: [], settings: {} };
-  card._cfgEpoch = (card._cfgEpoch || 0) + 1;
-  card._modelCache = null;
-  card._space = space.id;
-  card._setMode?.('view');
-  card.requestUpdate();
-  await card.updateComplete;
-  await new Promise((done) => setTimeout(done, 250));
-  card._fitAll?.();
-  card.requestUpdate();
-  await card.updateComplete;
-  await new Promise((done) => setTimeout(done, 250));
-
-  const root = card.shadowRoot || card.renderRoot;
-  const wall = root.querySelector('[data-hp="wall"]');
-  if (!wall?.isPointInFill) return { error: 'wall path not found' };
+  const walls = [...card.renderRoot.querySelectorAll('path[data-hp="wall"]')];
 
   const NORM = 1000;
   const height = card._spaceH || NORM;
@@ -119,7 +104,8 @@ const measure = (space) => page.evaluate(async (space) => {
           continue;
         }
         sampled++;
-        const solid = wall.isPointInFill(at(x, y));
+        const point = at(x, y);
+        const solid = walls.some(wall => wall.isPointInFill(point));
         if (!solid) {
           missing++;
           if (runStart === null) runStart = t;
@@ -135,6 +121,7 @@ const measure = (space) => page.evaluate(async (space) => {
   }
   const worst = gaps.slice().sort((x, y) => y.steps - x.steps).slice(0, 5);
   return {
+    wallPaths: walls.length,
     sampled,
     skipped,
     missing,
@@ -147,10 +134,23 @@ const measure = (space) => page.evaluate(async (space) => {
 for (const plan of PLANS) {
   const { space } = JSON.parse(readFileSync(
     new URL(`../test/fixtures/${plan.file}`, import.meta.url), 'utf8'));
+  await page.evaluate(async (space) => {
+    // Deliver the persisted floor through the same configuration reload as HA.
+    await window.__hpTest.setMode('view');
+    await window.__hpTest.setServerConfig({
+      spaces: [space], markers: [], settings: { volumetric_view: false },
+    });
+    await window.__hpTest.switchSpace(space.id);
+  }, space);
+  await page.waitForFunction((id) => {
+    const card = window.__card;
+    return card._space === id && !card._floorPreparation?.pending && !card._floorPassive
+      && !!card.renderRoot.querySelector('path[data-hp="wall"]');
+  }, space.id);
   const measured = await measure(space);
   const tag = plan.file.replace('real-plan-', '').replace('.json', '');
   console.log(tag, JSON.stringify(measured, null, 2));
-  out[`${tag}:wallPath`] = !measured.error;
+  out[`${tag}:wallPath`] = measured.wallPaths > 0;
   out[`${tag}:sampledEnough`] = measured.sampled > 5000;
   if (plan.gapCount === null) {
     console.log(`ИЗМЕРЕНИЕ ${tag}: разрывов ${measured.gapCount},`

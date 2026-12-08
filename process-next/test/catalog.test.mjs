@@ -231,15 +231,23 @@ test('timing smoke checks run without competing steps in task and stable plans',
   const summaryFile = ['demo', 'smoke_summary_panel.mjs'].join('/');
   const batteryFile = 'demo/smoke_device_battery_performance.mjs';
   const summaryMotionFile = 'demo/smoke_summary_camera_motion.mjs';
-  const expected = [...files, summaryFile, summaryMotionFile, batteryFile].map(f=>`smoke:${f.replace('demo/','').replace('.mjs','')}`).sort();
+  const daycycleFile = 'demo/smoke_daycycle_raster.mjs';
+  const coldProjectionFile = 'demo/smoke_projection_cold_view_camera.mjs';
+  const expected = [...files, summaryFile, summaryMotionFile, batteryFile, daycycleFile, coldProjectionFile].map(f=>`smoke:${f.replace('demo/','').replace('.mjs','')}`).sort();
   for(const event of ['task','stable']) {
-    const p=await planProfile({root,event,areaTests:[...files,summaryFile,summaryMotionFile,batteryFile,['demo','smoke_summary_weather.mjs'].join('/')],version:'1.84.0'});
+    const p=await planProfile({root,event,areaTests:[...files,summaryFile,summaryMotionFile,batteryFile,daycycleFile,coldProjectionFile,['demo','smoke_summary_weather.mjs'].join('/')],version:'1.84.0'});
     assert.deepEqual(p.steps.filter(s=>s.exclusive && s.id.startsWith('smoke:')).map(s=>s.id).sort(),expected);
     for(const file of files)assert.deepEqual(p.steps.find(s=>s.command?.[1]===file).command,['node',file,'--diagnostic-timing']);
     assert.deepEqual(p.steps.find(s => s.command?.[1] === summaryFile).command, ['node', summaryFile]);
     const battery = p.steps.find(s => s.command?.[1] === batteryFile);
     assert.deepEqual(battery.command, ['node', batteryFile]);
     assert.equal(!!battery.diagnostic, false);
+    const daycycle = p.steps.find(s => s.command?.[1] === daycycleFile);
+    assert.deepEqual(daycycle.command, ['node', daycycleFile]);
+    assert.equal(!!daycycle.diagnostic, false);
+    const coldProjection = p.steps.find(s => s.command?.[1] === coldProjectionFile);
+    assert.deepEqual(coldProjection.command, ['node', coldProjectionFile]);
+    assert.equal(!!coldProjection.diagnostic, false);
     if(event==='task') assert.ok(p.steps.some(s=>s.id==='startup-view'&&!s.exclusive));
     assert.ok(p.steps.some(s=>s.id.startsWith('smoke:')&&!s.exclusive));
   }

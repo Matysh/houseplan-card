@@ -156,11 +156,12 @@ try {
   for (const turn of [-1, 1]) {
     await page.evaluate(async turn => { window.__isoPaint._rotatePlan(turn); await window.__isoPaint.updateComplete; }, turn);
     try {
-      // Read the settled camera independently of the software WebGL frame cadence.
+      // Software WebGL may take over a second to draw each animation frame in the full profile.
       await page.waitForFunction(() => {
         const host = window.__isoPaint._plan3dHost;
-        return host?.freeCamera === false && !host.returning && !!host.viewport.painted;
-      }, null, { polling: 100, timeout: 10000 });
+        return host?.freeCamera === false && !host.returning && !host.returnPending
+          && !!host.viewport.painted && host.viewport.painted === host.frame && !host.viewport.painted.motion;
+      }, null, { polling: 100, timeout: 30_000 });
     } catch (error) {
       throw new Error(JSON.stringify({ turn, camera: await read(page) }), { cause: error });
     }
