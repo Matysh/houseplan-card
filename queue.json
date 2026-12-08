@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37786,
+  "revision": 37787,
   "nextTicket": 930,
   "nextFence": 930,
   "tasks": {
@@ -7047,7 +7047,7 @@
       "ownerDecision": null,
       "ticket": 929,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796767747158,
       "reviewEntry": 4,
       "patchId": "9161d078601a2762b71d60f9f95fff99afe05d8e",
@@ -7065,12 +7065,12 @@
         "test/plan-3d-wall-contact.test.mjs"
       ],
       "s6": {
-        "id": "20261208T215152592-904cb6c4",
+        "id": "20261208T220927932-482ae8a8",
         "name": "Тесты для задачи #1727 (правки после ревью)",
-        "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T215152592-904cb6c4/report.json",
-        "materialSha": "19039092515485a6c792f4181c5066c022b62027",
+        "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T220927932-482ae8a8/report.json",
+        "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
         "status": "passed",
-        "finishedAt": "2026-12-08T21:55:18.160Z",
+        "finishedAt": "2026-12-08T22:12:52.845Z",
         "failures": []
       },
       "reviewRound": 2,
@@ -7083,10 +7083,6 @@
         "entry": 3,
         "requestId": "review:1727:3:d2f4ae4349a77528413265fa24a1c013e68912af:cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
         "transitionConfirmed": true
-      },
-      "reviewCorrection": {
-        "requestId": "review:1727:3:d2f4ae4349a77528413265fa24a1c013e68912af:cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "at": 1796767283408
       }
     }
   },
@@ -7987,9 +7983,9 @@
     "fence": 929,
     "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
     "expectedBase": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796767751925,
-    "expiresAt": 1796768230873,
+    "expiresAt": 1796771574201,
     "patchId": "9161d078601a2762b71d60f9f95fff99afe05d8e"
   },
   "events": {
@@ -8461,6 +8457,34 @@
           "finishedAt": "2026-12-08T21:55:18.160Z",
           "failures": []
         }
+      }
+    },
+    "finish:33d4a1a1-b44c-47e2-b766-191f8d790ede:finish:3:s6-complete": {
+      "digest": "bd4d0c348f59e177eb51010c2e7e46d6e79f6dbbde8f514f7a3c3180bae6a3f6",
+      "issue": 1727,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1727,
+        "at": 1796767974201,
+        "entry": 4,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
+        "phase": "review",
+        "evidence": {
+          "id": "20261208T220927932-482ae8a8",
+          "name": "Тесты для задачи #1727 (правки после ревью)",
+          "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T220927932-482ae8a8/report.json",
+          "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
+          "status": "passed",
+          "finishedAt": "2026-12-08T22:12:52.845Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Исправления по предыдущему ревью\n\nR1: свободная 3D-обводка использует реальные уже ориентированные/сдвинутые volumeFaces корпуса, без standalone-метрики. Проверка Chromium с icon/badge/valonly, поворотом, Auto, изменением высот стены/устройства и положением на торце проходит (предыдущий S6 22/22, материал 1903909). Проекция геометрической пробы на плоскость стены покрыта CONTACT_EPS/2; положительное пересечение исключает касание торца.\n\nR2: гипотеза разрыва связной пары подтверждена новым тестом реального DeviceContactRenderer.volumeOutlines: оба участника над стеной давали два раздельных контура. Для joined сохраняется объединение visible.box и необходимого бокса реальных граней; радиус сохраняет ограничение прежней связной формы. Это оставляет перекрытие на стыках и охватывает реальные тела. Канонические scene/layout/базис не меняются.\n\nНовый адресный Node-тест выполняет настоящие DeviceContactScene, present(), ориентацию граней и объединение контуров; синтетична только граница DOM-измерения (заранее заданные измеренные faces). Проверены повороты 0/45/90/135°, оба отклонённых контакта, смешанный предикат (одна стена принята, другая отклонена), единый контур и охват граней обоих тел. Различные высоты намеренно дают два физических контура, как предписывает существующий контракт. В сценарии со стеной открытые участки stroke соединяются по общим концам перед проверкой единой внешней границы, потому что стеночный участок намеренно не рисуется. Проверена неизменность planar scene и отсутствие нового DOM repaint при одном height-фильтре. Node 5/5 PASS; новая продуктовая сборка и браузерные проверки выполняются штатным S6, не объявлены пройденными заранее.\n\nОпциональное переименование поясняющего комментария и word-only записи не выполнялось: это не ветка совместимости и не продуктовый блокер; лишний формальный diff не добавлен.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
