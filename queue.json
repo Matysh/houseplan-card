@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37810,
+  "revision": 37811,
   "nextTicket": 931,
   "nextFence": 931,
   "tasks": {
@@ -7050,7 +7050,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796768328758,
       "reviewEntry": 5,
-      "patchId": "9161d078601a2762b71d60f9f95fff99afe05d8e",
+      "patchId": "3a4fc30287d7ca281121303b269ea5b03ae3bc23",
       "changedFiles": [
         "demo/smoke_plan_3d_wall_contact_height.mjs",
         "docs/CHANGELOG.md",
@@ -7058,7 +7058,6 @@
         "docs/ISOMETRIC.md",
         "docs/release-ledger/v2.1.1/1727.json",
         "process-next/lib/source-dependencies.mjs",
-        "scripts/config-compatibility-inventory.json",
         "src/card-plan-3d.ts",
         "src/device-contact-render.ts",
         "src/plan-3d-wall-contact.ts",
@@ -7986,10 +7985,11 @@
     "token": "930:finish:6278451d-3653-4190-8523-582a2166427f:finish:1:admit",
     "fence": 930,
     "materialSha": "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
+    "phase": "testing",
     "admittedAt": 1796768335098,
-    "expiresAt": 1796768635098
+    "expiresAt": 1796768642207,
+    "patchId": "3a4fc30287d7ca281121303b269ea5b03ae3bc23"
   },
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
@@ -8226,6 +8226,10 @@
     },
     "github:48174749376:1:completions:metadata:fcf9bcbf-ac10-492a-a51d-52679f086366:task-notice:1727::": {
       "digest": "614332d3cd9ac27fcc3b7b6b1f23a16fa72f4aa5cd614e7291b2ace57457218a",
+      "issue": 1727
+    },
+    "finish:6278451d-3653-4190-8523-582a2166427f:finish:2:synchronized": {
+      "digest": "f6389199dd3e719e6380aa7529c8cdb896603a0322a7fbba80bb63577bb3a8e1",
       "issue": 1727
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
