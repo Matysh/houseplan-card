@@ -234,6 +234,8 @@ A device wholly above a low wall uses its free outline; partial overlap retains
 the contact outline. A device resting on the cap has no positive vertical
 overlap and also uses its free outline. This outline surrounds the same measured
 and oriented faces as the 3D body, including a value badge or value-only pill.
+Joined members retain the empty overlap at neighbour seams when a wall contact
+is removed, so raising a same-level group does not split its common outline.
 Changes to device or wall heights update this presentation
 without changing saved planar positions, contact bases or the Flat view (#1727).
 Automatic markers group with other automatic markers. Switching a raised

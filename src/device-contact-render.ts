@@ -139,7 +139,12 @@ export class DeviceContactRenderer {
         const angle = joined ? visible.angle : node?.classList.contains('valonly') && faces.length===1 ? faces[0].angle??0 : 0;
         const bounds = isoDeviceFaceBounds(faces,angle);
         const free = {left:bounds.left*d-gap,right:bounds.right*d+gap,top:bounds.top*d-gap,bottom:bounds.bottom*d+gap};
-        return {...visible,angle,box:free,walls:{},radius:Math.min(free.right-free.left,free.bottom-free.top)/2};
+        // A joined member owns empty overlap at its neighbour seam. Removing
+        // a wall must not shrink that overlap and split the group's shell.
+        const box3d = joined ? {left:Math.min(visible.box.left,free.left),right:Math.max(visible.box.right,free.right),
+          top:Math.min(visible.box.top,free.top),bottom:Math.max(visible.box.bottom,free.bottom)} : free;
+        return {...visible,angle,box:box3d,walls:{},radius:Math.min(joined?visible.radius:Infinity,
+          (box3d.right-box3d.left)/2,(box3d.bottom-box3d.top)/2)};
       }));
       return [{ id: group[0].marker.id, members: group.map(shape => shape.marker.id), outline: contactOutline(group, true),
         diameter: Math.max(...group.map(shape => shape.marker.diameter)), virtual: group.every(shape => shape.marker.virtual) }];
