@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37676,
+  "revision": 37677,
   "nextTicket": 926,
   "nextFence": 926,
   "tasks": {
@@ -8230,7 +8230,8 @@
           "entry": 1,
           "detail": "41 обязательных запусков при лимите 36, прогноз 438 с при лимите 420 с",
           "eventId": "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return:return:1726"
-        }
+        },
+        "delivered": true
       }
     }
   },
