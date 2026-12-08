@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37717,
+  "revision": 37718,
   "nextTicket": 929,
   "nextFence": 928,
   "tasks": {
@@ -7002,180 +7002,25 @@
     },
     "1726": {
       "issue": 1726,
+      "branch": "codex/1726-low-wall-light",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1726-low-wall-light",
-      "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 927,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796765998250,
-      "reviewEntry": 2,
-      "patchId": "e5c90f121c21bbb2596e98668b22214ec24489f2",
-      "changedFiles": [
-        "demo/smoke_plan_3d_low_wall_light.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/ISOMETRIC.md",
-        "docs/release-ledger/v2.1.1/1726.json",
-        "process-next/lib/source-dependencies.mjs",
-        "scripts/mutation-registry.mjs",
-        "src/glow-scene.ts",
-        "src/houseplan-card.ts",
-        "src/led-strip-field.ts",
-        "src/plan-3d-light-field.ts",
-        "src/plan-3d-light-motion.ts",
-        "src/plan-3d-world.ts",
-        "test/mutation-browser-offload.test.mjs"
-      ],
-      "notice": {
-        "key": "1:s6-budget-expansion",
-        "reason": "s6-budget-expansion",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1796765334077,
-        "entry": 1,
-        "detail": "41 обязательных запусков при лимите 36, прогноз 438 с при лимите 420 с",
-        "eventId": "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return:return:1726"
-      },
-      "s6": {
-        "id": "20261208T213104300-f3bd433a",
-        "requestId": "s6:1726:05b089df2c260fec629b4b2bb6e8ab14",
-        "runId": 48165795362,
-        "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "status": "passed",
-        "finishedAt": "2026-12-08T21:38:56.824Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48165795362",
-        "execution": "github"
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851",
+      "mergedSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
+      "mergedAt": 1796766651397,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1726:2:e5c90f121c21bbb2596e98668b22214ec24489f2:9bc1fc943de99fccb680b737610c6047bf892851",
-      "reviewMaterial": {
-        "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851",
-        "patchId": "e5c90f121c21bbb2596e98668b22214ec24489f2"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1726:2:e5c90f121c21bbb2596e98668b22214ec24489f2:9bc1fc943de99fccb680b737610c6047bf892851",
-        "eventId": "github:48168026442:1:tick:0:review-retry",
-        "at": 1796766120533,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1726,
-        "requestId": "review:1726:2:e5c90f121c21bbb2596e98668b22214ec24489f2:9bc1fc943de99fccb680b737610c6047bf892851",
-        "kind": "code",
-        "base": "9bc1fc943de99fccb680b737610c6047bf892851",
-        "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "patchId": "e5c90f121c21bbb2596e98668b22214ec24489f2",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1726,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1726",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принимать. Исправление решает задачу из issue: в 3D низкая перегородка (ниже высоты разреза стен) больше не обрывает свет по всей высоте. Над ней свет проходит дальше, за её телом остаётся тень. Верхняя грань освещается и реагирует на включение и выключение лампы. Стена обычной высоты по-прежнему перекрывает свет. Механизм тени зависит от источника. Для точечной лампы тень даёт физический атлас глубины, в котором тело низкой стены построено в настоящую высоту. Для LED, у которого такого атласа нет, добавлена проверка в шейдере: луч сравнивается с краями низких стен на фактической высоте пересечения. Flat-режим, статическая карточка и сохранённая геометрия не меняются: новые данные строятся только при iso-проекции с готовой 3D-сценой. Адресный Chromium/WebGL-смоук сравнивает лампу и LED с перегородками 60 и 140 см и проверяет все пункты раздела «Проверка». Штатный S6 на head `cad8fcbe` прошёл (run 48165795362). Блокеров нет. Ниже два улучшения по надёжности и затратам; нового раунда они не требуют.",
-          "understanding": "**Как было.** Glow и LED строили 2D-видимость (`occluders`) из контура всей кладки. Низкая перегородка в этой видимости вела себя как бесконечно высокая, а маски света (`visible` и `wallVisible`) передавались в 3D без учёта высоты. Свет за перегородкой обрезался полностью. Кроме того, верхние грани стен (`top` в `plan-3d-world.ts`) создавались как `MeshBasicMaterial` без lit-шейдера, поэтому живой свет на них не попадал.\n\n**Как стало.**\n1. `_resolveLightBarriers` (`src/houseplan-card.ts:14286-14313`) при `_renderProjection === 'iso' && _renderIsoScene` собирает карту высот сегментов с `cm > 0` и `height_cm` ниже разреза `isoDisplayWallHeight`, плюс их оси. К `revision.fingerprint` дописывается суффикс `|3d-low:…`, чтобы кэш 3D-сцены не смешивался с flat. При низких стенах `sharedWallGeometry` отключается: `directWallHeightFootprints` берёт проёмы и колонны из `retained` для `roomGeom`. Это корректно только сразу после синхронного вызова `directWallGeometry` с проёмами света, а путь `recut` (`directRecut`) не обновляет `retained`.\n2. `buildLightBarrierScene` (`src/glow-scene.ts:440-463`) переиспользует ту же функцию `directWallHeightFootprints`, по которой строится 3D-оболочка в `iso-scene-geometry.ts:609-610`.\n   - В 2D-окклюдеры (`masonryGeometry`) идёт только уровень разреза. В него входят обычные стены, колонны и узлы, отданные более высокому владельцу.\n   - Для каждого низкого уровня берётся разность с более высоким уровнем; рёбра этой разности становятся `lowWalls` с высотой уровня.\n   - Контуры комнат разрезаются по осям низких стен, `opaqueBodies` обнуляются: колонны уже входят в уровень разреза.\n   - При `degraded`, `legacy` или неудаче поведение старое.\n3. `lowWalls` передаются в источники 3D (`capture` в Glow и LED) и упаковываются в `uHpLights` (texel 7 `.zw` = первая строка и число рёбер). Они входят в `opticalKey` и в ключ `Plan3dLightMotion`.\n4. Шейдер (`plan-3d-light-field.ts`):\n   - для ribbon `hpLowWallBlocks` ищет пересечение луча «ближайшая точка ленты → приёмник» с рёбрами и сравнивает интерполированную высоту с `top`;\n   - точечная лампа полагается на `hpPhysicalVisibility`: `activeCaster` активен для любой не-ribbon лампы, тело низкой стены есть в `this.structure`;\n   - горизонтальная архитектурная грань (`cap`, только при `HP_ARCHITECTURAL_RECEIVER`) берёт маску стен и считает освещённость по углу падения.\n5. `top` стал `lit: true, shadeSides: true`; в режиме принудительных цветов (`contrastColors`) он остаётся `lit: false`.\n\n**Какие пути разобраны.**\n- Вызовы `_lightBarriers` из Glow (`houseplan-card.ts:14373`) и из LED (`led-strip-runtime.ts:584`).\n- Условие iso в `_effectiveProjection`: iso требует `showBorders`, значит стены всегда есть в 3D-мире и в атласе теней.\n- `try/catch` вокруг 3D-подготовки (`houseplan-card.ts:15068-15115`).\n- Атлас теней (`plan-3d-physical-shadows.ts`): условия активности, отсутствие исключения для стен, `uHpShadowsReady`.\n- Раскладка texel'ей источника и единицы: `height_cm * gridPitch / cellCm` и для рёбер, и для высоты лампы (250 см в тех же единицах), xz мира = плановые координаты.\n- Свежий объект `revision` на каждый вызов, поэтому мутация `fingerprint +=` не накапливается.\n- Смоук `demo/smoke_plan_3d_low_wall_light.mjs` и выравнивание якоря мутации.",
-          "analysis": [
-            {
-              "topic": "Разделение ответственности: 2D-транспорт и физическая тень",
-              "assessment": "Подход удачный. Из плоской маски убирается только то, что она не умеет описать (конечная высота). Тень строится по тем же 3D-телам, которые пользователь видит: обычная стена, тень за телом и свет над гребнем получаются из одного атласа глубины. Футпринты переиспользуют канонические материальные домены (`directWallHeightFootprints`), а не вторую реализацию высот, поэтому разрезы проёмов, колонны и правило «узел принадлежит самому высокому владельцу» совпадают с отрисованной оболочкой. Это стоит сохранить. Классификация «низкая» относится к разрезу: стены выше или равные разрезу и стены без `height_cm` остаются бесконечными, как и раньше.",
-              "evidence": "`src/glow-scene.ts:442-462`; `src/direct-wall-geometry.ts:347-365`; та же функция в `src/iso-scene-geometry.ts:609-610`; атлас строится по `this.structure` (`plan-3d-world.ts:1260`); `activeCaster` верно для любой не-ribbon лампы с intensity > .001."
-            },
-            {
-              "topic": "LED: явная проверка пересечения с рёбрами",
-              "assessment": "Логика верна: если луч пересекает границу тела высотой `top` ниже этой высоты, он входит в тело или выходит из него. Исключения `t > .00001 && t < .99999` защищают собственную грань приёмника и излучающую поверхность. Ограничение: проверяется луч только от ближайшей точки ленты. Длинная лента, у которой ближайшая точка закрыта, а дальние части видны, даст полную тень. Это согласуется с текущей моделью затухания по ближайшей точке, поэтому не дефект. Стоимость — цикл по всем рёбрам низких стен для каждого LED-источника в каждом фрагменте, прошедшем маску. При десятках перегородок это ощутимо для слабых GPU, но нагрузка ограничена ribbon-источниками.",
-              "evidence": "`plan-3d-light-field.ts:195-210, 351`; упаковка `firstLow`/`lowWalls.length` в texel 7 (`:587-595`) соответствует чтению `hpData(index+7).zw`."
-            },
-            {
-              "topic": "Верхние грани стали lit для всех стен, не только низких",
-              "assessment": "Изменение затрагивает и обычные стены, и верхние грани проёмов (`openingMeshes(..., top, side)` — подоконники, верх перемычек). Без источников вид не меняется: для `N.y = 1` ambient = 1, а `hpLit` возвращает base. От лампы ниже разреза угол падения равен 0. Если разрез ниже 250 см (высота точечной лампы), грань обычной стены лежит вне маски транспорта, потому что её контур — окклюдер. Остаётся только полутекстельная кромка у ближней грани из-за линейной фильтрации маски. Физически это допустимо: грань действительно видна лампе. Подоконники под окном теперь подсвечиваются лампой из комнаты, и это тоже физически корректно. Смоук этот побочный эффект прямо не фиксирует; исполнитель указывает, что смоук дверных перемычек и базовых теней остались в выборке S6.",
-              "evidence": "`plan-3d-world.ts:1304-1314, 1338-1339`; `plan-3d-light-field.ts:279-282, 290, 333, 376-378`."
-            },
-            {
-              "topic": "Кэш и холодный/повторный путь",
-              "assessment": "Суффикс `|3d-low:` разделяет flat- и iso-сцены в `_lightBarrierPool`. Высота разреза в ключе не нужна: результат от неё не зависит, если не меняется набор низких стен. `revision` создаётся заново на каждый вызов, поэтому `+=` безопасен. Цена: при наличии низких стен в 3D отключается быстрый путь `recutWallBodiesGeometry`. Каждый промах кэша (переключение двери или окна) пересобирает `wallBodiesGeometry` и выполняет `arrangeComponents` на каждом уровне высоты. Этот выбор вынужден: `directWallHeightFootprints` читает проёмы из `retained`, а `directRecut` его не обновляет. Более дешёвая альтернатива — передать проёмы и `extra` в функцию явно и сохранить recut. Это отдельная оптимизация вне минимального исправления.",
-              "evidence": "`houseplan-card.ts:14311, 14335`; `direct-wall-geometry.ts:340, 350-355, 373-383`; `glow-scene.ts:419-426`."
-            },
-            {
-              "topic": "Обработка ошибок построения",
-              "assessment": "Новые операции могут бросить исключение. `directWallHeightFootprints` бросает `wall height geometry failed`, `polyclip-ts` `difference` тоже иногда падает на вырожденных входах. Исключение поднимается из `buildLightBarrierScene` в `_renderGlowLayer` и ловится общим `catch` 3D-подготовки, который переводит всю сцену в flat (`_latchIsoFallback`). Геометрия света отличается от iso-геометрии оптическими проёмами (длины по степени открытия), поэтому успешная сборка 3D-оболочки не гарантирует успеха здесь. Вероятность низкая, но цена отказа несоразмерна: необязательное уточнение света роняет весь 3D-режим. См. improvements.",
-              "evidence": "`glow-scene.ts:443, 452`; `direct-wall-geometry.ts:362`; `houseplan-card.ts:15069, 15104-15115`."
-            },
-            {
-              "topic": "Источник внутри тела низкой стены",
-              "assessment": "`glowSourceInOpaqueBody` смотрит на `masonryGeometry`, где теперь нет низких стен. Лампа, стоящая на низкой перегородке (на высоте 250 см), больше не гасится. Это согласуется с новой моделью; атлас глубины корректно обработает и случай лампы ниже гребня.",
-              "evidence": "`houseplan-card.ts:14402`; `glow-scene.ts:458, 486-489`."
-            },
-            {
-              "topic": "Свидетель и проверки",
-              "assessment": "Смоук проверяет ровно сценарии из issue: лампу и LED; перегородки 60 и 140 см; транспорт над низкой стеной; тень у её тела (`near < 0.4·far`); подсветку грани при включении; блокировку обычной стеной. Пол читается со скрытым передним планом, при этом проверяется, что атлас теней не пересобран, поэтому физическая тень не подменяется. Выравнивание якоря и мутанта `let` корректно сохраняет смысл мутации. Результат S6 взят из receipt, сам я ничего не запускал.",
-              "evidence": "`demo/smoke_plan_3d_low_wall_light.mjs:52-63, 89-96`; `test/mutation-browser-offload.test.mjs:93`; `scripts/mutation-registry.mjs:10851-10852`; receipt `20261208T213104300-f3bd433a`, status passed, materialSha = head."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Изолировать сбой построения низких стен от всего 3D. Блок `directWallHeightFootprints` + `difference` в `src/glow-scene.ts:442-463` стоит обернуть в `try/catch`. При исключении: оставить `masonryGeometry`, `opaqueBodies` и `outlineCuts` в прежнем виде (низкие стены снова бесконечные окклюдеры), не задавать `lowWalls` и выдать однократное диагностическое предупреждение в духе `warnGlowGeometryFallback`. Цена — несколько строк. Выгода: редкий отказ булевой операции на оптических проёмах деградирует только уточнение света до прежнего поведения, а не переводит весь 3D-режим в flat через `_latchIsoFallback`.",
-            "Передавать `lowWalls` только ribbon-источникам: шейдер читает их лишь при `ribbon` (`plan-3d-light-field.ts:351`). Сейчас `scene.lowWalls` прикрепляется и к каждой точечной лампе (`houseplan-card.ts:14481`). Из-за этого массив рёбер N раз копируется в `uHpLights` и N раз сериализуется в `opticalKey` и в ключе `Plan3dLightMotion` на каждом `set` и шаге анимации. Либо можно упаковать рёбра один раз на сцену с общим смещением. Выгода: меньше данных и `JSON.stringify` при многих лампах и перегородках; смена набора низких стен перестанет менять оптический ключ точечных ламп без причины."
-          ],
-          "boundaries": "Сборку, тесты, смоуки и мутации не запускал. Выводы о поведении сделаны по чтению кода; результат S6 взят из receipt (run 48165795362 на `cad8fcbe`, passed), а описание адресного Chromium-прогона — из комментариев issue. Прочитаны целиком или в нужных местах: `glow-scene.ts` (`resolveLightBarrierRevision`, `buildLightBarrierScene`), `direct-wall-geometry.ts` (`directWallGeometry`, `directWallHeightFootprints`, `directRecut`), `iso-scene-geometry.ts` (`segmentHeights`, построение футпринтов, `resolveIsoDecoration`), `houseplan-card.ts` (`_resolveLightBarriers`, `_renderGlowLayer`, сборка 3D-источников, `_effectiveProjection`, `try/catch` 3D-подготовки, слои SVG и flat-экспорт), `led-strip-runtime.ts` (`ledFrameFor`), `plan-3d-light-field.ts` (шейдер, упаковка, маски), `plan-3d-physical-shadows.ts` (активность, атлас, GLSL), `plan-3d-world.ts` (`material`, `present`, `top`/`side`), `grid-scale.ts`. Визуально не проверены: тонкая кромка на гранях обычных стен при разрезе ниже 250 см, подсветка подоконников и производительность цикла по рёбрам на слабых GPU. Статическая карточка не затронута: `overpass` не передаётся. Внешних источников в снимке нет."
-        },
-        "usage": {
-          "input_tokens": 104,
-          "cache_creation_input_tokens": 147627,
-          "cache_read_input_tokens": 4270122,
-          "output_tokens": 35511,
-          "output_tokens_details": {
-            "thinking_tokens": 23649
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 147627,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 870,
-              "cache_read_input_tokens": 130435,
-              "cache_creation_input_tokens": 21697,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 21697
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принимать. Исправление решает задачу из issue: в 3D низкая перегородка (ниже высоты разреза стен) больше не обрывает свет по всей высоте. Над ней свет проходит дальше, за её телом остаётся тень. Верхняя грань освещается и реагирует на включение и выключение лампы. Стена обычной высоты по-прежнему перекрывает свет. Механизм тени зависит от источника. Для точечной лампы тень даёт физический атлас глубины, в котором тело низкой стены построено в настоящую высоту. Для LED, у которого такого атласа нет, добавлена проверка в шейдере: луч сравнивается с краями низких стен на фактической высоте пересечения. Flat-режим, статическая карточка и сохранённая геометрия не меняются: новые данные строятся только при iso-проекции с готовой 3D-сценой. Адресный Chromium/WebGL-смоук сравнивает лампу и LED с перегородками 60 и 140 см и проверяет все пункты раздела «Проверка». Штатный S6 на head `cad8fcbe` прошёл (run 48165795362). Блокеров нет. Ниже два улучшения по надёжности и затратам; нового раунда они не требуют.\n\n## Понимание решения\n\n**Как было.** Glow и LED строили 2D-видимость (`occluders`) из контура всей кладки. Низкая перегородка в этой видимости вела себя как бесконечно высокая, а маски света (`visible` и `wallVisible`) передавались в 3D без учёта высоты. Свет за перегородкой обрезался полностью. Кроме того, верхние грани стен (`top` в `plan-3d-world.ts`) создавались как `MeshBasicMaterial` без lit-шейдера, поэтому живой свет на них не попадал.\n\n**Как стало.**\n1. `_resolveLightBarriers` (`src/houseplan-card.ts:14286-14313`) при `_renderProjection === 'iso' && _renderIsoScene` собирает карту высот сегментов с `cm > 0` и `height_cm` ниже разреза `isoDisplayWallHeight`, плюс их оси. К `revision.fingerprint` дописывается суффикс `|3d-low:…`, чтобы кэш 3D-сцены не смешивался с flat. При низких стенах `sharedWallGeometry` отключается: `directWallHeightFootprints` берёт проёмы и колонны из `retained` для `roomGeom`. Это корректно только сразу после синхронного вызова `directWallGeometry` с проёмами света, а путь `recut` (`directRecut`) не обновляет `retained`.\n2. `buildLightBarrierScene` (`src/glow-scene.ts:440-463`) переиспользует ту же функцию `directWallHeightFootprints`, по которой строится 3D-оболочка в `iso-scene-geometry.ts:609-610`.\n   - В 2D-окклюдеры (`masonryGeometry`) идёт только уровень разреза. В него входят обычные стены, колонны и узлы, отданные более высокому владельцу.\n   - Для каждого низкого уровня берётся разность с более высоким уровнем; рёбра этой разности становятся `lowWalls` с высотой уровня.\n   - Контуры комнат разрезаются по осям низких стен, `opaqueBodies` обнуляются: колонны уже входят в уровень разреза.\n   - При `degraded`, `legacy` или неудаче поведение старое.\n3. `lowWalls` передаются в источники 3D (`capture` в Glow и LED) и упаковываются в `uHpLights` (texel 7 `.zw` = первая строка и число рёбер). Они входят в `opticalKey` и в ключ `Plan3dLightMotion`.\n4. Шейдер (`plan-3d-light-field.ts`):\n   - для ribbon `hpLowWallBlocks` ищет пересечение луча «ближайшая точка ленты → приёмник» с рёбрами и сравнивает интерполированную высоту с `top`;\n   - точечная лампа полагается на `hpPhysicalVisibility`: `activeCaster` активен для любой не-ribbon лампы, тело низкой стены есть в `this.structure`;\n   - горизонтальная архитектурная грань (`cap`, только при `HP_ARCHITECTURAL_RECEIVER`) берёт маску стен и считает освещённость по углу падения.\n5. `top` стал `lit: true, shadeSides: true`; в режиме принудительных цветов (`contrastColors`) он остаётся `lit: false`.\n\n**Какие пути разобраны.**\n- Вызовы `_lightBarriers` из Glow (`houseplan-card.ts:14373`) и из LED (`led-strip-runtime.ts:584`).\n- Условие iso в `_effectiveProjection`: iso требует `showBorders`, значит стены всегда есть в 3D-мире и в атласе теней.\n- `try/catch` вокруг 3D-подготовки (`houseplan-card.ts:15068-15115`).\n- Атлас теней (`plan-3d-physical-shadows.ts`): условия активности, отсутствие исключения для стен, `uHpShadowsReady`.\n- Раскладка texel'ей источника и единицы: `height_cm * gridPitch / cellCm` и для рёбер, и для высоты лампы (250 см в тех же единицах), xz мира = плановые координаты.\n- Свежий объект `revision` на каждый вызов, поэтому мутация `fingerprint +=` не накапливается.\n- Смоук `demo/smoke_plan_3d_low_wall_light.mjs` и выравнивание якоря мутации.\n\n## Разбор решения\n\n### Разделение ответственности: 2D-транспорт и физическая тень\n\nПодход удачный. Из плоской маски убирается только то, что она не умеет описать (конечная высота). Тень строится по тем же 3D-телам, которые пользователь видит: обычная стена, тень за телом и свет над гребнем получаются из одного атласа глубины. Футпринты переиспользуют канонические материальные домены (`directWallHeightFootprints`), а не вторую реализацию высот, поэтому разрезы проёмов, колонны и правило «узел принадлежит самому высокому владельцу» совпадают с отрисованной оболочкой. Это стоит сохранить. Классификация «низкая» относится к разрезу: стены выше или равные разрезу и стены без `height_cm` остаются бесконечными, как и раньше.\n\nОснование: `src/glow-scene.ts:442-462`; `src/direct-wall-geometry.ts:347-365`; та же функция в `src/iso-scene-geometry.ts:609-610`; атлас строится по `this.structure` (`plan-3d-world.ts:1260`); `activeCaster` верно для любой не-ribbon лампы с intensity > .001.\n\n### LED: явная проверка пересечения с рёбрами\n\nЛогика верна: если луч пересекает границу тела высотой `top` ниже этой высоты, он входит в тело или выходит из него. Исключения `t > .00001 && t < .99999` защищают собственную грань приёмника и излучающую поверхность. Ограничение: проверяется луч только от ближайшей точки ленты. Длинная лента, у которой ближайшая точка закрыта, а дальние части видны, даст полную тень. Это согласуется с текущей моделью затухания по ближайшей точке, поэтому не дефект. Стоимость — цикл по всем рёбрам низких стен для каждого LED-источника в каждом фрагменте, прошедшем маску. При десятках перегородок это ощутимо для слабых GPU, но нагрузка ограничена ribbon-источниками.\n\nОснование: `plan-3d-light-field.ts:195-210, 351`; упаковка `firstLow`/`lowWalls.length` в texel 7 (`:587-595`) соответствует чтению `hpData(index+7).zw`.\n\n### Верхние грани стали lit для всех стен, не только низких\n\nИзменение затрагивает и обычные стены, и верхние грани проёмов (`openingMeshes(..., top, side)` — подоконники, верх перемычек). Без источников вид не меняется: для `N.y = 1` ambient = 1, а `hpLit` возвращает base. От лампы ниже разреза угол падения равен 0. Если разрез ниже 250 см (высота точечной лампы), грань обычной стены лежит вне маски транспорта, потому что её контур — окклюдер. Остаётся только полутекстельная кромка у ближней грани из-за линейной фильтрации маски. Физически это допустимо: грань действительно видна лампе. Подоконники под окном теперь подсвечиваются лампой из комнаты, и это тоже физически корректно. Смоук этот побочный эффект прямо не фиксирует; исполнитель указывает, что смоук дверных перемычек и базовых теней остались в выборке S6.\n\nОснование: `plan-3d-world.ts:1304-1314, 1338-1339`; `plan-3d-light-field.ts:279-282, 290, 333, 376-378`.\n\n### Кэш и холодный/повторный путь\n\nСуффикс `|3d-low:` разделяет flat- и iso-сцены в `_lightBarrierPool`. Высота разреза в ключе не нужна: результат от неё не зависит, если не меняется набор низких стен. `revision` создаётся заново на каждый вызов, поэтому `+=` безопасен. Цена: при наличии низких стен в 3D отключается быстрый путь `recutWallBodiesGeometry`. Каждый промах кэша (переключение двери или окна) пересобирает `wallBodiesGeometry` и выполняет `arrangeComponents` на каждом уровне высоты. Этот выбор вынужден: `directWallHeightFootprints` читает проёмы из `retained`, а `directRecut` его не обновляет. Более дешёвая альтернатива — передать проёмы и `extra` в функцию явно и сохранить recut. Это отдельная оптимизация вне минимального исправления.\n\nОснование: `houseplan-card.ts:14311, 14335`; `direct-wall-geometry.ts:340, 350-355, 373-383`; `glow-scene.ts:419-426`.\n\n### Обработка ошибок построения\n\nНовые операции могут бросить исключение. `directWallHeightFootprints` бросает `wall height geometry failed`, `polyclip-ts` `difference` тоже иногда падает на вырожденных входах. Исключение поднимается из `buildLightBarrierScene` в `_renderGlowLayer` и ловится общим `catch` 3D-подготовки, который переводит всю сцену в flat (`_latchIsoFallback`). Геометрия света отличается от iso-геометрии оптическими проёмами (длины по степени открытия), поэтому успешная сборка 3D-оболочки не гарантирует успеха здесь. Вероятность низкая, но цена отказа несоразмерна: необязательное уточнение света роняет весь 3D-режим. См. improvements.\n\nОснование: `glow-scene.ts:443, 452`; `direct-wall-geometry.ts:362`; `houseplan-card.ts:15069, 15104-15115`.\n\n### Источник внутри тела низкой стены\n\n`glowSourceInOpaqueBody` смотрит на `masonryGeometry`, где теперь нет низких стен. Лампа, стоящая на низкой перегородке (на высоте 250 см), больше не гасится. Это согласуется с новой моделью; атлас глубины корректно обработает и случай лампы ниже гребня.\n\nОснование: `houseplan-card.ts:14402`; `glow-scene.ts:458, 486-489`.\n\n### Свидетель и проверки\n\nСмоук проверяет ровно сценарии из issue: лампу и LED; перегородки 60 и 140 см; транспорт над низкой стеной; тень у её тела (`near < 0.4·far`); подсветку грани при включении; блокировку обычной стеной. Пол читается со скрытым передним планом, при этом проверяется, что атлас теней не пересобран, поэтому физическая тень не подменяется. Выравнивание якоря и мутанта `let` корректно сохраняет смысл мутации. Результат S6 взят из receipt, сам я ничего не запускал.\n\nОснование: `demo/smoke_plan_3d_low_wall_light.mjs:52-63, 89-96`; `test/mutation-browser-offload.test.mjs:93`; `scripts/mutation-registry.mjs:10851-10852`; receipt `20261208T213104300-f3bd433a`, status passed, materialSha = head.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Изолировать сбой построения низких стен от всего 3D. Блок `directWallHeightFootprints` + `difference` в `src/glow-scene.ts:442-463` стоит обернуть в `try/catch`. При исключении: оставить `masonryGeometry`, `opaqueBodies` и `outlineCuts` в прежнем виде (низкие стены снова бесконечные окклюдеры), не задавать `lowWalls` и выдать однократное диагностическое предупреждение в духе `warnGlowGeometryFallback`. Цена — несколько строк. Выгода: редкий отказ булевой операции на оптических проёмах деградирует только уточнение света до прежнего поведения, а не переводит весь 3D-режим в flat через `_latchIsoFallback`.\n- Передавать `lowWalls` только ribbon-источникам: шейдер читает их лишь при `ribbon` (`plan-3d-light-field.ts:351`). Сейчас `scene.lowWalls` прикрепляется и к каждой точечной лампе (`houseplan-card.ts:14481`). Из-за этого массив рёбер N раз копируется в `uHpLights` и N раз сериализуется в `opticalKey` и в ключе `Plan3dLightMotion` на каждом `set` и шаге анимации. Либо можно упаковать рёбра один раз на сцену с общим смещением. Выгода: меньше данных и `JSON.stringify` при многих лампах и перегородках; смена набора низких стен перестанет менять оптический ключ точечных ламп без причины.\n\n## Границы анализа\n\nСборку, тесты, смоуки и мутации не запускал. Выводы о поведении сделаны по чтению кода; результат S6 взят из receipt (run 48165795362 на `cad8fcbe`, passed), а описание адресного Chromium-прогона — из комментариев issue. Прочитаны целиком или в нужных местах: `glow-scene.ts` (`resolveLightBarrierRevision`, `buildLightBarrierScene`), `direct-wall-geometry.ts` (`directWallGeometry`, `directWallHeightFootprints`, `directRecut`), `iso-scene-geometry.ts` (`segmentHeights`, построение футпринтов, `resolveIsoDecoration`), `houseplan-card.ts` (`_resolveLightBarriers`, `_renderGlowLayer`, сборка 3D-источников, `_effectiveProjection`, `try/catch` 3D-подготовки, слои SVG и flat-экспорт), `led-strip-runtime.ts` (`ledFrameFor`), `plan-3d-light-field.ts` (шейдер, упаковка, маски), `plan-3d-physical-shadows.ts` (активность, атлас, GLSL), `plan-3d-world.ts` (`material`, `present`, `top`/`side`), `grid-scale.ts`. Визуально не проверены: тонкая кромка на гранях обычных стен при разрезе ниже 250 см, подсветка подоконников и производительность цикла по рёбрам на слабых GPU. Статическая карточка не затронута: `overpass` не передаётся. Внешних источников в снимке нет.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 9bc1fc943de99fccb680b737610c6047bf892851 → cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-08T21:50:03.420Z",
-        "artifactId": 16221268192,
-        "runId": 48168101461,
-        "runAttempt": 1,
-        "completedAt": "2026-12-08T21:50:07Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48168101461",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1727": {
@@ -8136,19 +7981,7 @@
   "waiting": [
     1727
   ],
-  "active": {
-    "issue": 1726,
-    "worker": "finish",
-    "token": "927:finish:daf31198-b61b-42af-90e5-c2ec2ebeb852:finish:1:admit",
-    "fence": 927,
-    "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-    "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796766064836,
-    "expiresAt": 1796770247834,
-    "patchId": "e5c90f121c21bbb2596e98668b22214ec24489f2",
-    "reviewRequest": "review:1726:2:e5c90f121c21bbb2596e98668b22214ec24489f2:9bc1fc943de99fccb680b737610c6047bf892851"
-  },
+  "active": null,
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
       "digest": "9809ad5880462da6c1a2a9d4efd76fd7ac6c87d826c7023978ec8acdd2bab033",
@@ -8226,14 +8059,6 @@
       "digest": "47f93b8e787c9944be34c2779dba2529c970d971cbd5a891cf82a8c510e3c08d",
       "issue": 1727
     },
-    "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:2:synchronized": {
-      "digest": "acfa6d566427fb6ed6815fb85ca0976423f4846e515c0a3d2a84424f123e5684",
-      "issue": 1726
-    },
-    "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return": {
-      "digest": "526ae3785a508e76127d9467d77821dfcd3ff414f81456aa34f1311f36fb9a47",
-      "issue": 1726
-    },
     "github:48165467881:1:completions:report:2df4622c407cfaae230cff8ce4d9703358c49d35c7cc2ac486309e9b6ea43fb1": {
       "digest": "76f51739105bf7efd5e24afb9ff99c8b7eb7f931893e15b4d16fe34999238128",
       "issue": 1727
@@ -8241,10 +8066,6 @@
     "github:48165467881:1:completions:metadata:8bc9b2bd-9047-411e-85eb-f4dab80c9c54:task-notice:1727::": {
       "digest": "61b9bac70565b0505809f28705b78e66beadf91e51fa9359033b49ed54d9916e",
       "issue": 1727
-    },
-    "github:48165571021:1:completions:notice:2ddb371dccec1ddc107ff926856da90fec612d8b1b51e75f604273c767a83580": {
-      "digest": "4321427cd0194752a4a8713b0095dc5cf9812b165f8efb03bc870ff5256c0eae",
-      "issue": 1726
     },
     "finish:120237d9-debb-4250-bbee-1f09e255159b:finish:2:synchronized": {
       "digest": "da088fc55826a59079afc657bc2d57d1f42279970b155d39c64041c93122621c",
@@ -8266,61 +8087,9 @@
       "digest": "558732a8dbdc7c4714fc2e79cbba31c6aa7930c9205b0c60784d3779045a5aad",
       "issue": 1727
     },
-    "finish:daf31198-b61b-42af-90e5-c2ec2ebeb852:finish:2:synchronized": {
-      "digest": "211ec17207c856ecd091b809f340f26bead448efd16a5887321741a52feea653",
-      "issue": 1726
-    },
-    "finish:daf31198-b61b-42af-90e5-c2ec2ebeb852:finish:3:s6-label": {
-      "digest": "dfc6ada6f6737e37cb0884a96491cbec9e1cacd9fd74ea48c2825aff9646b0b3",
-      "issue": 1726
-    },
-    "finish:daf31198-b61b-42af-90e5-c2ec2ebeb852:finish:4:review-requested": {
-      "digest": "e4b1603032a3d7a4d03e910e1abeb91281eba8c90f65ee57efbc7a70bc53b2ef",
-      "issue": 1726
-    },
-    "github:48168026442:1:tick:0:review-retry": {
-      "digest": "d4364bdcd932450f04e82059597627073939cceaaf5e52a649aad828c493805c",
-      "issue": 1726
-    },
-    "github:48168026442:1:completions:message:c2369321e43e7290a46342fe0fa365395fbdd6cb66e7256a289b5233f3eb962e": {
-      "digest": "3205612e56bd12bb33b4f577f4a758241183a364562dd57140db2407ff5fa99f",
-      "issue": 1726
-    },
-    "github:48168026442:1:completions:message:e14bddd4c37dab65d78febff20ed205c71dce9b2f6be3f97f627c23c90308f75": {
-      "digest": "3cd677d725f2509b72a1af99c317ae2824204990e21c7ddafa0fd5befaa9043a",
-      "issue": 1726
-    },
-    "github:48168026442:1:completions:message:ca27b394e05e9f2d1fb29d59347753305f1c6a28c26baea48740b2bbf3dd073c": {
-      "digest": "d1a099309c39967324595b73a86b70f8bbf893c4ac6f0ff5a942a5737fbde1ba",
-      "issue": 1726
-    },
-    "github:48168026442:1:completions:message:5f0ad230cb4c8361c5538ac353e2ff84494b987fda9078759fd3f002456767e9": {
-      "digest": "33508e02577088f42f0d3ced628ae3205ec8c308c2881ad2ee0c02a912d99090",
-      "issue": 1726
-    },
-    "github:48168026442:1:completions:message:5f677486d861e28007f2bb6ae8a840b790656daea2820aab36774039ede320f6": {
-      "digest": "ca48de276416ab631db1b614250dbb724e72a3c7fcde435f834d73a22ef6ead3",
-      "issue": 1726
-    },
     "github:48168026442:1:completions:notice:180542a21ec44bd6a2e3e6b1e1d103f5479fd2405c80671aab6f91c3b4be8dde": {
       "digest": "3632e212b2d3bd291fd65870725f7f63a50c67005e9771b4b9c506c32022f59b",
       "issue": 1727
-    },
-    "github:48168026442:1:completions:message:180542a21ec44bd6a2e3e6b1e1d103f5479fd2405c80671aab6f91c3b4be8dde": {
-      "digest": "c110fac3ba809fe166c08c224dfcbef2c035446de064d779e5bbdb1a6d3a0fa3",
-      "issue": 1726
-    },
-    "github:48168026442:1:completions:message:c377cb777bcaf6c690856f48d2f496cb98c3cf81e1eb1b6d40f853d0d2071cb2": {
-      "digest": "bfea909877f2aecb9d48a617c6865669988e7324e35185b029c8ae66e953da0d",
-      "issue": 1726
-    },
-    "github:48169655127:1:tick:0:review-presentation": {
-      "digest": "31fe90cd59c1a8af043cc488f78780c170d49bc80324be470ce2068eba925a5d",
-      "issue": 1726
-    },
-    "github:48169655127:1:tick:0:review-complete": {
-      "digest": "9b2c7a57afb321aacbe5b260d02908ab5b0863e563ecb391f147d865ef93d057",
-      "issue": 1726
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8362,20 +8131,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "a40677976ec3deda7238549aab3e7dd27056d308",
-        "delivered": true
-      }
-    },
-    "finish:f1b8973c-0279-4462-bddc-5ab726594319": {
-      "digest": "19baa123511392d9c8d75c756b93dd9a07e556810a4d1b3264c2fe3bf3fbee1b",
-      "issue": 1726,
-      "message": {
-        "kind": "queued",
-        "issue": 1726,
-        "at": 1796764448290,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f58ea4ff5c45aa8fa0d161a8f5b003f0d3895cf6",
         "delivered": true
       }
     },
@@ -8421,42 +8176,6 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:1:admit": {
-      "digest": "4431b1b6fd52c7de509ebe541c8d1b84ddeaae3a29c4052c598e069ee9053603",
-      "issue": 1726,
-      "message": {
-        "kind": "admitted",
-        "issue": 1726,
-        "at": 1796765312915,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f58ea4ff5c45aa8fa0d161a8f5b003f0d3895cf6",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return:return:1726": {
-      "digest": "526ae3785a508e76127d9467d77821dfcd3ff414f81456aa34f1311f36fb9a47",
-      "issue": 1726,
-      "message": {
-        "kind": "return",
-        "issue": 1726,
-        "at": 1796765334077,
-        "entry": 1,
-        "notice": {
-          "key": "1:s6-budget-expansion",
-          "reason": "s6-budget-expansion",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1796765334077,
-          "entry": 1,
-          "detail": "41 обязательных запусков при лимите 36, прогноз 438 с при лимите 420 с",
-          "eventId": "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return:return:1726"
-        },
         "delivered": true
       }
     },
@@ -8507,20 +8226,6 @@
         "delivered": true
       }
     },
-    "finish:daf31198-b61b-42af-90e5-c2ec2ebeb852": {
-      "digest": "a2a80a8f9aa37f6192f206d1a421848f2312a0f34270497efbdad059a88ca819",
-      "issue": 1726,
-      "message": {
-        "kind": "queued",
-        "issue": 1726,
-        "at": 1796765998250,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "delivered": true
-      }
-    },
     "finish:120237d9-debb-4250-bbee-1f09e255159b:finish:3:return:return:1727": {
       "digest": "558732a8dbdc7c4714fc2e79cbba31c6aa7930c9205b0c60784d3779045a5aad",
       "issue": 1727,
@@ -8539,52 +8244,6 @@
           "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
           "eventId": "finish:120237d9-debb-4250-bbee-1f09e255159b:finish:3:return:return:1727"
         },
-        "delivered": true
-      }
-    },
-    "finish:daf31198-b61b-42af-90e5-c2ec2ebeb852:finish:1:admit": {
-      "digest": "7de814cbf14ad846c0ef4347363d2ee85f553e6a8ba7b4940fc9c68ebe9ace8d",
-      "issue": 1726,
-      "message": {
-        "kind": "admitted",
-        "issue": 1726,
-        "at": 1796766064836,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:daf31198-b61b-42af-90e5-c2ec2ebeb852:finish:3:s6-complete": {
-      "digest": "2e3a4fa478efefb0ea11f50b3dcd5252d63d9505f598cd01640bdac77d0ab62b",
-      "issue": 1726,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1726,
-        "at": 1796766078019,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "phase": "review",
-        "evidence": {
-          "id": "20261208T213104300-f3bd433a",
-          "requestId": "s6:1726:05b089df2c260fec629b4b2bb6e8ab14",
-          "runId": 48165795362,
-          "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-          "status": "passed",
-          "finishedAt": "2026-12-08T21:38:56.824Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48165795362",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
