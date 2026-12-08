@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2144,
+  "revision": 2145,
   "active": "beta211b2-20261208",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -564630,7 +564630,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.1-beta.2",
@@ -576157,7 +576157,8 @@
           "en": "## v2.1.1-beta.2 — 2026-12-08\n\n- Retry catalog furniture that temporarily failed to load when returning to the tab or reconnecting to Home Assistant (#1721).\n- Compile common 3D shaders while catalog models load to show the first live frame sooner (#1723).\n- Draw the first live 3D view sooner by combining asynchronous device icon updates into one frame (#1722).\n- Show ready catalog furniture models in the first live 3D frame and reuse cached GLB files when reopening the plan (#1720).\n- Fix a 3D freeze with catalog furniture when returning to a Home Assistant dashboard view (#1719).\n- Give MCP floor preview and save notifications their translation identifiers (#1718)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.1-beta.2"
     }
   },
   "published": {
@@ -583449,7 +583450,8 @@
     "ship-review:result:aade653a-6d39-41df-8598-685dbe818ae0": "3bba3f5bae82fb5e6309fa63ec28c1899db5cbd8df70d355ff5d31b03df385bc",
     "beta211b2-20261208:publish:runner-report": "d7e6ead712488fd8ae7117324fb26d9a18e4ea919a0efecfa38e2cfff624185f",
     "beta211b2-20261208:publish:metrics": "89d6864efaba3c436c71ec6c577dfa9c27b5681f9292c940767bec51dd741bba",
-    "beta211b2-20261208:publish:prepared:f1667f98-1f4b-4fe0-9090-e6e030ca518c": "ceb5cada27f77bc1ef45eb3bd5e9af90bd71fd76327b2d7f5e871e6c758f5e01"
+    "beta211b2-20261208:publish:prepared:f1667f98-1f4b-4fe0-9090-e6e030ca518c": "ceb5cada27f77bc1ef45eb3bd5e9af90bd71fd76327b2d7f5e871e6c758f5e01",
+    "beta211b2-20261208:publish:started:2144": "37cd575ec3fa1639a184a408f02e826804ecad3fe02a63bb8064b5fe00c798fb"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
