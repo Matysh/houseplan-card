@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.1-beta.2 — 2026-12-08
+
 - Retry catalog furniture that temporarily failed to load when returning to the tab or reconnecting to Home Assistant (#1721).
 - Compile common 3D shaders while catalog models load to show the first live frame sooner (#1723).
 - Draw the first live 3D view sooner by combining asynchronous device icon updates into one frame (#1722).

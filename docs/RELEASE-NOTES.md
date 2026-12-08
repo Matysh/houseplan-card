@@ -1,14 +1,14 @@
-<!-- release: v2.1.1-beta.1 -->
-## House Plan 2.1.1-beta.1
+<!-- release: v2.1.1-beta.2 -->
+## House Plan 2.1.1-beta.2
 
-🛋️ **Мебель, новогодний декор и перила.** В обновлённом каталоге 92 позиции с видами сверху и 3D-моделями. Можно выбрать цвет или образец материала для отдельных деталей и задать сторону перил по ходу подъёма. Два демонстрационных этажа доступны для импорта. [#1714](https://github.com/Matysh/houseplan-card/issues/1714)
+**Мебель в первом кадре 3D.** House Plan готовит полные модели мебели и компилирует шейдеры параллельно. При повторном открытии используются GLB из кэша браузера, а обновления значков устройств объединяются в одном кадре. [#1720](https://github.com/Matysh/houseplan-card/issues/1720) · [#1722](https://github.com/Matysh/houseplan-card/issues/1722) · [#1723](https://github.com/Matysh/houseplan-card/issues/1723)
 
-✏️ **Подготовка плана с ИИ-агентом.** Подключённый через MCP агент может создать черновик нового этажа по эскизу и предложить правки к сохранённому плану. В House Plan можно просмотреть результат и подтвердить импорт или применение. [#1708](https://github.com/Matysh/houseplan-card/issues/1708) · [#1710](https://github.com/Matysh/houseplan-card/issues/1710) · [#1713](https://github.com/Matysh/houseplan-card/issues/1713)
+**Возврат к плану.** Исправлено зависание 3D при возврате на вкладку дашборда Home Assistant. Если модель мебели временно не загрузилась, House Plan пытается повторить загрузку при возврате на вкладку или после восстановления соединения. [#1719](https://github.com/Matysh/houseplan-card/issues/1719) · [#1721](https://github.com/Matysh/houseplan-card/issues/1721)
 
 ## English
 
-🛋️ **Furniture, holiday decor and handrails.** The updated catalog has 92 entries with top views and 3D models. Choose colors or finishes for individual parts and select which side gets a handrail in the direction of ascent. Two showroom floors are available to import. [#1714](https://github.com/Matysh/houseplan-card/issues/1714)
+**Furniture in the first 3D frame.** House Plan prepares complete furniture models and compiles shaders in parallel. Reopening the plan uses cached GLBs, while device icon updates are combined into one frame. [#1720](https://github.com/Matysh/houseplan-card/issues/1720) · [#1722](https://github.com/Matysh/houseplan-card/issues/1722) · [#1723](https://github.com/Matysh/houseplan-card/issues/1723)
 
-✏️ **Draft a floor plan with an AI agent.** An agent connected through MCP can draft a new floor from a sketch or suggest edits to a saved floor. Review the result in House Plan before importing or applying it. [#1708](https://github.com/Matysh/houseplan-card/issues/1708) · [#1710](https://github.com/Matysh/houseplan-card/issues/1710) · [#1713](https://github.com/Matysh/houseplan-card/issues/1713)
+**Returning to the plan.** Fixed a 3D freeze when returning to the Home Assistant dashboard tab. House Plan retries furniture models that temporarily failed to load when you return to the tab or the connection is restored. [#1719](https://github.com/Matysh/houseplan-card/issues/1719) · [#1721](https://github.com/Matysh/houseplan-card/issues/1721)
 
 [Состав версии / Full changelog](https://github.com/Matysh/houseplan-card/milestone/22)
