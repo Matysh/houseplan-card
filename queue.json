@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 37682,
-  "nextTicket": 927,
+  "revision": 37683,
+  "nextTicket": 928,
   "nextFence": 927,
   "tasks": {
     "934": {
@@ -7008,11 +7008,11 @@
       "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 925,
-      "queued": false,
+      "ticket": 927,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796764448290,
-      "reviewEntry": 1,
+      "readyAt": 1796765998250,
+      "reviewEntry": 2,
       "patchId": "e5c90f121c21bbb2596e98668b22214ec24489f2",
       "changedFiles": [
         "demo/smoke_plan_3d_low_wall_light.mjs",
@@ -7030,7 +7030,6 @@
         "src/plan-3d-world.ts",
         "test/mutation-browser-offload.test.mjs"
       ],
-      "reason": "s6-budget-expansion",
       "notice": {
         "key": "1:s6-budget-expansion",
         "reason": "s6-budget-expansion",
@@ -7983,7 +7982,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1726
+  ],
   "active": {
     "issue": 1727,
     "worker": "finish",
@@ -8286,6 +8287,19 @@
           "finishedAt": "2026-12-08T21:21:01.631Z",
           "failures": []
         }
+      }
+    },
+    "finish:daf31198-b61b-42af-90e5-c2ec2ebeb852": {
+      "digest": "a2a80a8f9aa37f6192f206d1a421848f2312a0f34270497efbdad059a88ca819",
+      "issue": 1726,
+      "message": {
+        "kind": "queued",
+        "issue": 1726,
+        "at": 1796765998250,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e"
       }
     }
   },
