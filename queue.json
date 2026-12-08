@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37671,
+  "revision": 37672,
   "nextTicket": 926,
   "nextFence": 926,
   "tasks": {
@@ -7029,7 +7029,18 @@
         "src/plan-3d-light-motion.ts",
         "src/plan-3d-world.ts",
         "test/mutation-browser-offload.test.mjs"
-      ]
+      ],
+      "reason": "s6-budget-expansion",
+      "notice": {
+        "key": "1:s6-budget-expansion",
+        "reason": "s6-budget-expansion",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796765334077,
+        "entry": 1,
+        "detail": "41 обязательных запусков при лимите 36, прогноз 438 с при лимите 420 с",
+        "eventId": "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return:return:1726"
+      }
     },
     "1727": {
       "issue": 1727,
@@ -8006,18 +8017,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1726,
-    "worker": "finish",
-    "token": "925:finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:1:admit",
-    "fence": 925,
-    "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-    "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851",
-    "phase": "testing",
-    "admittedAt": 1796765312915,
-    "expiresAt": 1796765622831,
-    "patchId": "e5c90f121c21bbb2596e98668b22214ec24489f2"
-  },
+  "active": null,
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
       "digest": "9809ad5880462da6c1a2a9d4efd76fd7ac6c87d826c7023978ec8acdd2bab033",
@@ -8097,6 +8097,10 @@
     },
     "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:2:synchronized": {
       "digest": "acfa6d566427fb6ed6815fb85ca0976423f4846e515c0a3d2a84424f123e5684",
+      "issue": 1726
+    },
+    "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return": {
+      "digest": "526ae3785a508e76127d9467d77821dfcd3ff414f81456aa34f1311f36fb9a47",
       "issue": 1726
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8213,6 +8217,26 @@
         "layer": "product",
         "materialSha": "f58ea4ff5c45aa8fa0d161a8f5b003f0d3895cf6",
         "phase": "sync"
+      }
+    },
+    "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return:return:1726": {
+      "digest": "526ae3785a508e76127d9467d77821dfcd3ff414f81456aa34f1311f36fb9a47",
+      "issue": 1726,
+      "message": {
+        "kind": "return",
+        "issue": 1726,
+        "at": 1796765334077,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-budget-expansion",
+          "reason": "s6-budget-expansion",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796765334077,
+          "entry": 1,
+          "detail": "41 обязательных запусков при лимите 36, прогноз 438 с при лимите 420 с",
+          "eventId": "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return:return:1726"
+        }
       }
     }
   },
