@@ -37,7 +37,7 @@ const { page, browser } = await launchColdView({ width: 1280, height: 800 }, 1, 
 try {
   let assetRequestCount = 0;
   let delayAssets = true;
-  let missingAssets = false;
+  let assetStatus = 200;
   let releaseAssets;
   const barrier = new Promise(resolve => { releaseAssets = resolve; });
   await page.route(/\/fixture-catalog\/[a-f0-9]+\.(?:glb|webp|png)$/, async route => {
@@ -46,7 +46,7 @@ try {
     if (ext === 'glb') {
       assetRequestCount++;
       if (delayAssets) await barrier;
-      if (missingAssets) return route.fulfill({ status: 404 });
+      if (assetStatus !== 200) return route.fulfill({ status: assetStatus });
     }
     const body = local ? await readFile(join(source, 'objects', name))
       : ext === 'glb' ? Buffer.from(fixture.files[sha])
@@ -58,6 +58,7 @@ try {
     const previous = window.__card, base = window.__catalogHass ?? previous.hass;
     window.__catalogHass = base;
     window.__catalogCalls = [];
+    window.__catalogTransportFailure = false;
     const card = document.createElement('houseplan-card');
     card.setConfig({ type: 'custom:houseplan-card', default_floor: 'catalog-floor', view });
     const room = { id: 'room', name: 'Room', poly: [[.04,.04],[.96,.04],[.96,.96],[.04,.96]] };
@@ -65,7 +66,8 @@ try {
       rooms: [room], decor, settings: { show_names: false, hide_decor: false } };
     const other = { ...first, id: 'catalog-second', title: 'Other floor', decor: [] };
     localStorage.clear();
-    card.hass = { ...base, callWS: async command => {
+    const connection = Object.assign(new EventTarget(), base.connection, { connected: true });
+    card.hass = { ...base, connection, callWS: async command => {
       if (command.type === 'houseplan/config/get') {
         const response = await base.callWS(command);
         return { ...response, config: { ...response.config, spaces: [first, other], markers: [],
@@ -82,6 +84,7 @@ try {
         return Response.json({ automatic: true, loading: false, error: null, reference: ref, manifest });
       }
       if (path.startsWith('/api/houseplan/content/furniture/') && path.endsWith('.glb')) {
+        if (window.__catalogTransportFailure) throw new TypeError('Fixture transport unavailable');
         return fetch('/fixture-catalog/' + path.split('/').pop(), init);
       }
       return new Response(null, { status: 404 });
@@ -247,17 +250,74 @@ try {
   if (!local) {
     assert.equal(await page.evaluate(() => window.__card._plan3dHost.world.labModels.shadows.length), count);
   }
-  missingAssets = true;
-  await page.evaluate(() => {
-    const card = window.__card;
-    card.remove();
-    document.getElementById('host').append(card);
-  });
-  await page.waitForFunction(() => {
+  const waitForFallback = () => page.waitForFunction(() => {
     const card = window.__card, host = card._plan3dHost;
     return card._spatial.hasCurrentPaint() && host?.viewport.painted?.complete
       && host.world.furniture.children.length > 0 && host.world.labModels.group.children.length === 0;
   }, null, { timeout: 15_000 });
+  const failOnMount = async (status, transport = false) => {
+    assetStatus = status;
+    await page.evaluate(transport => {
+      window.__catalogTransportFailure = transport;
+      const card = window.__card;
+      card.remove();
+      document.getElementById('host').append(card);
+      window.__failedCatalogCard = card;
+    }, transport);
+    await waitForFallback();
+  };
+  const modelRequests = () => page.evaluate(() => window.__catalogCalls.filter(path =>
+    /^\/api\/houseplan\/content\/furniture\/_\/[a-f0-9]{64}\.glb$/.test(path)).length);
+  const tick = () => page.evaluate(async () => {
+    window.__card.requestUpdate();
+    await window.__card.updateComplete;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const returnToTab = () => page.evaluate(() => {
+    const previous = Object.getOwnPropertyDescriptor(document, 'visibilityState');
+    let visibility = 'hidden';
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
+    try {
+      document.dispatchEvent(new Event('visibilitychange'));
+      visibility = 'visible';
+      document.dispatchEvent(new Event('visibilitychange'));
+    } finally {
+      if (previous) Object.defineProperty(document, 'visibilityState', previous);
+      else Reflect.deleteProperty(document, 'visibilityState');
+    }
+  });
+  const reconnect = () => page.evaluate(() => {
+    const { connection } = window.__card.hass;
+    connection.connected = false;
+    connection.dispatchEvent(new Event('disconnected'));
+    connection.connected = true;
+    connection.dispatchEvent(new Event('ready'));
+  });
+
+  await failOnMount(503);
+  let failedRequests = await modelRequests();
+  assetStatus = 200;
+  await tick();
+  assert.equal(await modelRequests(), failedRequests, 'an ordinary card update must not retry the failed GLB');
+  await returnToTab();
+  await waitForFurnitureFrame();
+  assert.equal(await modelRequests(), failedRequests + unique);
+  assert.ok(await page.evaluate(() => window.__card === window.__failedCatalogCard && window.__card.isConnected));
+
+  await failOnMount(200, true);
+  failedRequests = await modelRequests();
+  await page.evaluate(() => { window.__catalogTransportFailure = false; });
+  await reconnect();
+  await waitForFurnitureFrame();
+  assert.equal(await modelRequests(), failedRequests + unique);
+  assert.ok(await page.evaluate(() => window.__card === window.__failedCatalogCard && window.__card.isConnected));
+
+  await failOnMount(404);
+  failedRequests = await modelRequests();
+  assetStatus = 200;
+  await returnToTab();
+  await tick();
+  assert.equal(await modelRequests(), failedRequests, 'a missing catalog file must not be retried on tab return');
   assert.equal(await reportPageErrors(), false);
   console.log('Furniture catalog: 2D previews, complete first 3D frame, and recovery on ' + count + ' saved placements');
 } finally {

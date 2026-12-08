@@ -190,7 +190,8 @@ data, 16 million texels and 250,000 triangles. Cold model loading shares an
 eight-second deadline. A waiting 3D floor requires the current frame stamp
 including the model revision before it enters. Missing assets release the
 wait without publishing an older floor. On tab or transport recovery a
-transient GLB load failure can be retried on the current floor (#1691).
+transient GLB load failure can be retried on the current floor for both
+catalog furniture and imported models (#1691, #1721).
 Decoded neighbors stay resident; ordinary live ticks do not retry failed
 assets and permanent invalid or missing files keep their normal diagnosis.
 Imported lit opaque materials use

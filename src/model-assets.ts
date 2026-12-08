@@ -279,7 +279,12 @@ async function fetchAsset(host: ModelAssetHost, row: ModelAssetRow, signal: Abor
   // browser reuse immutable bytes after a page reload.
   const stockPath = `/api/houseplan/content/furniture/_/${row.asset_id}.glb` as const;
   const response = row.url === stockPath
-    ? await host.planHost.http.request(stockPath, { redirect: 'error', signal })
+    ? await host.planHost.http.request(stockPath, { redirect: 'error', signal }).catch(error => {
+      if (error instanceof TypeError
+        || error instanceof Error && 'code' in error && error.code === 'not_ready')
+        throw new ModelLoadError('prepare-error', true);
+      throw error;
+    })
     : await fetchSignedAsset(host, row, signal);
   if (!response.ok) throw new ModelLoadError('missing',
     [401, 403, 408, 429].includes(response.status) || response.status >= 500);

@@ -4083,7 +4083,7 @@ export class HouseplanCard extends LitElement {
       if (this.panelHost && this._mode === 'view' && this._desiredProjection === 'iso') this._warmSnapshot();
       return;
     }
-    resumeModelViews(this);
+    this._resumePlanModelViews();
     this._vacJumpOnce = true;
     if (this._hiddenRenderDeferred) {
       this._hiddenRenderDeferred = false;
@@ -7572,7 +7572,7 @@ export class HouseplanCard extends LitElement {
     if (!this.isConnected) {
       this._connectionWasLost = true; this._read.defer(); return;
     }
-    if (this.ownerDocument.visibilityState !== 'hidden') resumeModelViews(this);
+    if (this.ownerDocument.visibilityState !== 'hidden') this._resumePlanModelViews();
     if (this._desiredProjection === 'iso') this._continuity.note('3d-ha-reconnect');
     if (this._externalConfigStreamRecovery.blocked) {
       this._externalConfigStreamRecovery.reset(); this._liveSyncConnection = null; this._liveSyncGeneration++;
@@ -7689,6 +7689,11 @@ export class HouseplanCard extends LitElement {
     requestUpdate() { return this.card.requestUpdate(); },
     card: this,
   };
+
+  private _resumePlanModelViews(): void {
+    resumeModelViews(this);
+    resumeModelViews(this._stockModelHost);
+  }
 
   private _signer = new ContentSigner(() => this.requestUpdate());
 

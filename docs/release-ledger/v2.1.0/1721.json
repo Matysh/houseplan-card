@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1721,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Restores catalog model downloads interrupted on the current floor in the stable renderer."
+}
