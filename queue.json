@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 37604,
-  "nextTicket": 925,
+  "revision": 37605,
+  "nextTicket": 926,
   "nextFence": 924,
   "tasks": {
     "934": {
@@ -7050,6 +7050,20 @@
         "runAttempt": null
       }
     },
+    "1726": {
+      "issue": 1726,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1726-low-wall-light",
+      "materialSha": "f58ea4ff5c45aa8fa0d161a8f5b003f0d3895cf6",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 925,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796764448290,
+      "reviewEntry": 1
+    },
     "1727": {
       "issue": 1727,
       "track": "show",
@@ -7968,7 +7982,8 @@
     }
   },
   "waiting": [
-    1727
+    1727,
+    1726
   ],
   "active": {
     "issue": 1725,
@@ -8117,6 +8132,19 @@
         "layer": "product",
         "materialSha": "a40677976ec3deda7238549aab3e7dd27056d308",
         "delivered": true
+      }
+    },
+    "finish:f1b8973c-0279-4462-bddc-5ab726594319": {
+      "digest": "19baa123511392d9c8d75c756b93dd9a07e556810a4d1b3264c2fe3bf3fbee1b",
+      "issue": 1726,
+      "message": {
+        "kind": "queued",
+        "issue": 1726,
+        "at": 1796764448290,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f58ea4ff5c45aa8fa0d161a8f5b003f0d3895cf6"
       }
     }
   },
