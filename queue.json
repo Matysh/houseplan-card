@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37207,
+  "revision": 37208,
   "nextTicket": 919,
   "nextFence": 919,
   "tasks": {
@@ -6993,7 +6993,7 @@
       "ownerDecision": null,
       "ticket": 918,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796743125785,
       "reviewEntry": 1,
       "patchId": "000fdea98249295aa9443a6cbf5a249d85d84b8a",
@@ -7009,7 +7009,16 @@
         "src/model-assets.ts",
         "src/stock-model-shadow.ts",
         "tests_backend/test_ha_websocket.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261208T151913967-678a80f9",
+        "name": "Тесты для задачи #1720 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1720-task-XzSQ8k/.git/process-next/runs/20261208T151913967-678a80f9/report.json",
+        "materialSha": "d67d8810615343b0a67eafcf60ed0caa170901b4",
+        "status": "passed",
+        "finishedAt": "2026-12-08T15:24:43.681Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7909,9 +7918,9 @@
     "fence": 918,
     "materialSha": "d67d8810615343b0a67eafcf60ed0caa170901b4",
     "expectedBase": "c4995858076b8a08407387847820b4fb4a57ed52",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796743130635,
-    "expiresAt": 1796743729486,
+    "expiresAt": 1796747085240,
     "patchId": "000fdea98249295aa9443a6cbf5a249d85d84b8a"
   },
   "events": {
@@ -7999,6 +8008,34 @@
         "materialSha": "d67d8810615343b0a67eafcf60ed0caa170901b4",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:70a55ba6-308a-4529-be42-25f17e9339c0:finish:3:s6-complete": {
+      "digest": "2810386053ce53a2f6e9bc9ebd3179af7dc1a6ff4797c35ac30a362ffc5bd74f",
+      "issue": 1720,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1720,
+        "at": 1796743485240,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "d67d8810615343b0a67eafcf60ed0caa170901b4",
+        "phase": "review",
+        "evidence": {
+          "id": "20261208T151913967-678a80f9",
+          "name": "Тесты для задачи #1720 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1720-task-XzSQ8k/.git/process-next/runs/20261208T151913967-678a80f9/report.json",
+          "materialSha": "d67d8810615343b0a67eafcf60ed0caa170901b4",
+          "status": "passed",
+          "finishedAt": "2026-12-08T15:24:43.681Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Коммит `d67d881061`. Запрос каталога начинается во время подготовки плана. Стартовый экран остаётся до разрешения загрузки моделей вместо подготовки упрощённой 3D-сцены. При ошибке загрузки используются существующие готовые заглушки. GLB каталога запрашиваются через стабильный авторизованный URL с `Vary: Authorization`. Кэш масок теней ограничен 128 записями, адрес включает область кэша пользователя и хеш модели; canvas создаётся заново для каждого владельца. Отказ чтения кэша или превышение 120 мс возвращают к самостоятельной растеризации маски.\n\nФактически выполнено до S6: `npm run bundle:sync` и `node demo/smoke_furniture_catalog.mjs` прошли. Проверены ожидание без временного 3D, полные модели в первом кадре, повторное подключение того же элемента и доступный план при 404. Целевой pytest `test_stock_model_cache_varies_by_authorization` прошёл, включая запрет анонимного запроса. Реальный Chrome на синтетическом HA проверен замерами выше. Индивидуальные проверки входят в план S6 по каталогу и изменённым файлам.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
