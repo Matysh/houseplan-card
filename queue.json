@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37092,
+  "revision": 37093,
   "nextTicket": 917,
   "nextFence": 917,
   "tasks": {
@@ -3943,44 +3943,6 @@
         "sourceSha": "68b4268626b93e90825e34bb91842f5c730e9add"
       }
     },
-    "1617": {
-      "issue": 1617,
-      "branch": "codex/1617-height-aware-led-light",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "5de5efc9693f5c203a13c12b03c89895a19f6551",
-      "mergedSha": "a998507d5e4b7c4d663ed9ae2979d55a58073142",
-      "mergedAt": 1795820975423,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1617:4:fe6330d0f2eb68680e72e2896ee51b840ee53b8c:5de5efc9693f5c203a13c12b03c89895a19f6551",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 18
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "a998507d5e4b7c4d663ed9ae2979d55a58073142"
-      }
-    },
     "1618": {
       "issue": 1618,
       "branch": "codex/1618-mid-zoom",
@@ -7014,7 +6976,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "98561c4eb4d3c086508386a57fe67bc01694157f"
       }
     }
   },
@@ -7937,6 +7900,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48052963379:1:1718": {
+      "digest": "7d67d5400838d250088d6bfda3c0f7e74a1d0292d588247f8cefa3e0c35eb80b",
+      "issue": 1718,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1718,
+        "at": 1796730634728,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "98561c4eb4d3c086508386a57fe67bc01694157f"
       }
     }
   },
