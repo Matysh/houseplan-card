@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37512,
+  "revision": 37513,
   "nextTicket": 923,
   "nextFence": 923,
   "tasks": {
@@ -7938,20 +7938,6 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
-      }
-    },
-    "release-return-finish:6df4f451-7963-4f66-982f-406f0cfc91ce:finish:1:admit": {
-      "digest": "5e933f422784eb455c654ab207c75e31843d05579864632dabff317efa1eb675",
-      "issue": 1724,
-      "message": {
-        "kind": "admitted",
-        "issue": 1724,
-        "at": 1796753908819,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "75e36412bb76c11b36489355930bf462afe5a37c",
-        "phase": "sync"
       }
     }
   },
