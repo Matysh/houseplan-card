@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix a 3D freeze with catalog furniture when returning to a Home Assistant dashboard view (#1719).
 - Give MCP floor preview and save notifications their translation identifiers (#1718).
 
 ## v2.1.1-beta.1 — 2026-12-07

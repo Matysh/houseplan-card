@@ -4686,10 +4686,10 @@ export class HouseplanCard extends LitElement {
 
   public disconnectedCallback(): void {
     this._spatial.dispose();
+    this._spatial.resetPresentation();
     clearModelViews(this);
     clearModelViews(this._stockModelHost);
     this._furnitureCatalog.release();
-    this._spatial.startupSource = undefined;
     this._floorPreparation?.dispose(); this._floorPreparation = null; this._floorPendingMode = null;
     this._startupFloor?.dispose(); this._startupFloor = undefined; this._startupStyle = undefined;
     clearTimeout(this._startupReadProbe); this._startupReadProbe = undefined;

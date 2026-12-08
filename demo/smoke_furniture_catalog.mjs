@@ -15,7 +15,7 @@ const makeFixture = () => {
   const item = { name: { en: 'Stock chair', ru: 'Stock chair' }, category: 'chair', group: 'furniture',
     width: 50, depth: 50, height: 100, elevation: 0, model: row.asset_id, preview,
     fallback: [{ x: 0, y: 0, w: 1, h: 1, radius: .04, bottom: 0, top: 100 }] };
-  return { manifest: { format: 1, version: reference.version, items: {
+  return { manifest: { format: 1, version: reference.version, features: ['material-finishes'], items: {
     chair: item, future_chair: item, sofa_corner_right: { ...item, hidden: true },
   },
     objects: { [row.asset_id]: { bytes: row.bytes, kind: 'glb', model: row.model } } },
@@ -153,11 +153,12 @@ try {
   delayAssets = false;
   const waited = firstRequestAt === undefined ? 0 : Date.now() - firstRequestAt;
   releaseAssets();
-  await page.waitForFunction(count => {
+  const waitForFurnitureFrame = () => page.waitForFunction(count => {
     const card = window.__card, host = card._plan3dHost;
     return card._spatial.hasCurrentPaint() && !host?.viewport.blocked
       && host?.viewport.painted === host?.frame && host?.world?.labModels.group.children.length === count;
-  }, count, { timeout: 15_000 }).catch(async error => {
+  }, count, { timeout: 15_000 });
+  await waitForFurnitureFrame().catch(async error => {
       console.log(await page.evaluate(() => {
         const card = window.__card, host = card._plan3dHost;
         return { calls: window.__catalogCalls, mode: card._mode, display: card._spaceDisplayForRender(),
@@ -187,6 +188,23 @@ try {
   if (out) {
     await page.screenshot({ path: join(out, '3d.png') });
     await writeFile(join(out, 'result.json'), JSON.stringify({ placements: count, unique, ...rendered }, null, 2));
+  }
+  // Lovelace detaches and later reconnects the same card on a view change.
+  const detachment = await page.evaluate(() => {
+    const card = window.__card;
+    const before = card._plan3dHost.world.labModels.shadows.length;
+    card.remove();
+    const assets = card._spatial.presentation?.world.modelAssets;
+    const stale = [...assets?.values() ?? []].some(asset => [asset.shadowMask, asset.contactMask]
+      .some(mask => mask && (!mask.width || !mask.height)));
+    return { before, stale };
+  });
+  if (!local) assert.equal(detachment.before, count, 'the fixture must render stock model contact shadows');
+  assert.equal(detachment.stale, false, 'a detached card must release its presentation with its shadow masks');
+  await page.evaluate(() => document.getElementById('host').append(window.__card));
+  await waitForFurnitureFrame();
+  if (!local) {
+    assert.equal(await page.evaluate(() => window.__card._plan3dHost.world.labModels.shadows.length), count);
   }
   assert.equal(await reportPageErrors(), false);
   console.log('Furniture catalog: 2D previews and complete 3D replacement on ' + count + ' saved placements');
