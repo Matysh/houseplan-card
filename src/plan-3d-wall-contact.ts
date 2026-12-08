@@ -20,7 +20,7 @@ export function plan3dWallContactOverlaps(shape: ContactShape, wall: ContactWall
       const [a,c] = sides[side].map(point => {
         const [x,y] = contactRotate([point[0],point[1]],shape.angle);
         const px=shape.marker.x+x,py=shape.marker.y+y,normal=wall.normal!;
-        // A recognised legacy contact may keep a small saved gap. Project
+        // A recognised contact may keep a small saved gap. Project
         // only this read-only query to its known wall plane, then probe inward.
         const distance=(px-wall.a[0])*normal[0]+(py-wall.a[1])*normal[1];
         return [px-normal[0]*(distance+1e-5),py-normal[1]*(distance+1e-5)];

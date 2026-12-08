@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "578713e58fb755526026a30f7c9eabdbd660ca3781f17d61bb6478f9916b3499",
+  "matchesSha256": "7fed7153717807097df7d4fd65c119ced036df1ee92edc349fe7062e5fbf28c4",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -8997,16 +8997,6 @@
       "kind": "branch",
       "owner": "zero-wall-boundaries",
       "reason": "Persisted representation: open_spans/open_to virtual contours below model9. The model9 contract intentionally changes degraded opening/light behavior and may need host proof. A lossless transparent migration for every tolerated old geometry is not proven; old backend and read-only degraded plans remain supported."
-    },
-    {
-      "id": "b951ca13112268d0421208b0",
-      "path": "src/plan-3d-wall-contact.ts",
-      "line": 23,
-      "text": "// A recognised legacy contact may keep a small saved gap. Project",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "word-only",
-      "reason": "#1727 geometric query tolerance for every recognised contact; no stored-format selector, compatibility decoder, migration or version-dependent fallback."
     }
   ],
   "sourceTrees": {
