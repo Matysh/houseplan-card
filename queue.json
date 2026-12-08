@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 37807,
-  "nextTicket": 930,
+  "revision": 37808,
+  "nextTicket": 931,
   "nextFence": 930,
   "tasks": {
     "934": {
@@ -7042,14 +7042,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1727-contact-wall-height",
-      "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
+      "materialSha": "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 929,
-      "queued": false,
+      "ticket": 930,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796767747158,
-      "reviewEntry": 4,
+      "readyAt": 1796768328758,
+      "reviewEntry": 5,
       "patchId": "9161d078601a2762b71d60f9f95fff99afe05d8e",
       "changedFiles": [
         "demo/smoke_plan_3d_wall_contact_height.mjs",
@@ -7084,20 +7084,6 @@
         "requestId": "review:1727:4:9161d078601a2762b71d60f9f95fff99afe05d8e:cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
         "transitionConfirmed": true
       },
-      "reviewRequest": "review:1727:4:9161d078601a2762b71d60f9f95fff99afe05d8e:cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-      "reviewMaterial": {
-        "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
-        "expectedBase": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "patchId": "9161d078601a2762b71d60f9f95fff99afe05d8e"
-      },
-      "reviewRetry": {
-        "requestId": "review:1727:4:9161d078601a2762b71d60f9f95fff99afe05d8e:cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
-        "eventId": "github:48173920620:1:tick:0:review-retry",
-        "at": 1796768007710,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1727:4:9161d078601a2762b71d60f9f95fff99afe05d8e:cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
         "at": 1796768243567
@@ -7993,7 +7979,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1727
+  ],
   "active": null,
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
@@ -8536,6 +8524,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:6278451d-3653-4190-8523-582a2166427f": {
+      "digest": "22b842033dfa766154545766fbfad80b7881f69d053c508ea62c39541a68bd73",
+      "issue": 1727,
+      "message": {
+        "kind": "queued",
+        "issue": 1727,
+        "at": 1796768328758,
+        "entry": 5,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
+        "evidence": {
+          "id": "20261208T220927932-482ae8a8",
+          "name": "Тесты для задачи #1727 (правки после ревью)",
+          "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T220927932-482ae8a8/report.json",
+          "materialSha": "5288110cf8a42155e05f64bba9a8794f28109681",
+          "status": "passed",
+          "finishedAt": "2026-12-08T22:12:52.845Z",
+          "failures": []
+        }
       }
     }
   },
