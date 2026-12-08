@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37670,
+  "revision": 37671,
   "nextTicket": 926,
   "nextFence": 926,
   "tasks": {
@@ -7005,14 +7005,31 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1726-low-wall-light",
-      "materialSha": "f58ea4ff5c45aa8fa0d161a8f5b003f0d3895cf6",
+      "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 925,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796764448290,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "e5c90f121c21bbb2596e98668b22214ec24489f2",
+      "changedFiles": [
+        "demo/smoke_plan_3d_low_wall_light.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/ISOMETRIC.md",
+        "docs/release-ledger/v2.1.1/1726.json",
+        "process-next/lib/source-dependencies.mjs",
+        "scripts/mutation-registry.mjs",
+        "src/glow-scene.ts",
+        "src/houseplan-card.ts",
+        "src/led-strip-field.ts",
+        "src/plan-3d-light-field.ts",
+        "src/plan-3d-light-motion.ts",
+        "src/plan-3d-world.ts",
+        "test/mutation-browser-offload.test.mjs"
+      ]
     },
     "1727": {
       "issue": 1727,
@@ -7994,11 +8011,12 @@
     "worker": "finish",
     "token": "925:finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:1:admit",
     "fence": 925,
-    "materialSha": "f58ea4ff5c45aa8fa0d161a8f5b003f0d3895cf6",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
+    "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851",
+    "phase": "testing",
     "admittedAt": 1796765312915,
-    "expiresAt": 1796765612915
+    "expiresAt": 1796765622831,
+    "patchId": "e5c90f121c21bbb2596e98668b22214ec24489f2"
   },
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
@@ -8076,6 +8094,10 @@
     "github:48165467881:1:tick:0:return-label": {
       "digest": "47f93b8e787c9944be34c2779dba2529c970d971cbd5a891cf82a8c510e3c08d",
       "issue": 1727
+    },
+    "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:2:synchronized": {
+      "digest": "acfa6d566427fb6ed6815fb85ca0976423f4846e515c0a3d2a84424f123e5684",
+      "issue": 1726
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
