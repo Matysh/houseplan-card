@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 37691,
-  "nextTicket": 928,
+  "revision": 37692,
+  "nextTicket": 929,
   "nextFence": 928,
   "tasks": {
     "934": {
@@ -7070,14 +7070,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1727-contact-wall-height",
-      "materialSha": "d1ec827e30deab297c4bac207292f3b03596b1f3",
+      "materialSha": "358819e36471455b2b4fb9c6dd1aee79282093ee",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 926,
-      "queued": false,
+      "ticket": 928,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796765851152,
-      "reviewEntry": 2,
+      "readyAt": 1796766141401,
+      "reviewEntry": 3,
       "patchId": "46f33ca1b6c283630ab1974f75dc6c1ed1f22413",
       "changedFiles": [
         "demo/smoke_plan_3d_wall_contact_height.mjs",
@@ -7114,8 +7114,7 @@
         "entry": 2,
         "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
         "eventId": "finish:120237d9-debb-4250-bbee-1f09e255159b:finish:3:return:return:1727"
-      },
-      "reason": "checks-failed"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8020,7 +8019,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1727
+  ],
   "active": {
     "issue": 1726,
     "worker": "finish",
@@ -8425,6 +8426,28 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:5e15c84d-dba2-4d04-bd0b-43345c8db62d": {
+      "digest": "494f2e08cc611cf3720802cff06068092518ea155a82b2bc5d79e802b0de8398",
+      "issue": 1727,
+      "message": {
+        "kind": "queued",
+        "issue": 1727,
+        "at": 1796766141401,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "358819e36471455b2b4fb9c6dd1aee79282093ee",
+        "evidence": {
+          "id": "20261208T211805823-fd7a8f2c",
+          "name": "Тесты для задачи #1727 (перед ревью)",
+          "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T211805823-fd7a8f2c/report.json",
+          "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
+          "status": "passed",
+          "finishedAt": "2026-12-08T21:21:01.631Z",
+          "failures": []
+        }
       }
     }
   },
