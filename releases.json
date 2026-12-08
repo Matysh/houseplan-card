@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2140,
+  "revision": 2141,
   "active": "beta211b2-20261208",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -564430,7 +564430,7 @@
         "sha": "3028e2a265aa7a2691bfa1b4cd495176291ef7f9",
         "requestId": "ship-review:cd6ec65a754c7bcb106e48d772c35a23d7eb00e4e5b1168b4485a3525ce340ac",
         "selectionDigest": "d4b914070e4cc8608204eb5665fcf7fbd83c86acf54260ba091c61bc173be9e9",
-        "status": "pending",
+        "status": "accepted",
         "inventoryComplete": true
       }
     }
@@ -571720,7 +571720,8 @@
     "beta211b1-20261207:publish:completion:98b6f245-56b7-4e70-9856-dc9220994f16": "835dd9e42befd8781d08adc3ed38f8bd081f02abd23855fb56ef5312fcf04dd4",
     "beta211b2-20261208:create": "d9c0edc87328acb6778d4d5042b57f0e3882c70efb6abc1a3893142e4d1b230d",
     "beta211b2-20261208:material:3028e2a265aa7a2691bfa1b4cd495176291ef7f9": "7629ab51c5225eca8731455f63bc2a513176688cbb64b6efb297c40be1f66c40",
-    "ship-review:prepare:4894440d-6c2c-4e1d-ab4a-8ffa28124ba2": "5a2552c73b2191f0cc65fdb86205e04d5c892ca0aea6787c5c134d016fb12469"
+    "ship-review:prepare:4894440d-6c2c-4e1d-ab4a-8ffa28124ba2": "5a2552c73b2191f0cc65fdb86205e04d5c892ca0aea6787c5c134d016fb12469",
+    "ship-review:result:aade653a-6d39-41df-8598-685dbe818ae0": "3bba3f5bae82fb5e6309fa63ec28c1899db5cbd8df70d355ff5d31b03df385bc"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -598435,7 +598436,100 @@
         "reused": [],
         "unclassified": []
       },
-      "result": null
+      "result": {
+        "version": 1,
+        "kind": "ship-batch",
+        "requestId": "ship-review:cd6ec65a754c7bcb106e48d772c35a23d7eb00e4e5b1168b4485a3525ce340ac",
+        "candidateId": "beta211b2-20261208",
+        "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
+        "materialSha": "3028e2a265aa7a2691bfa1b4cd495176291ef7f9",
+        "selectionDigest": "d4b914070e4cc8608204eb5665fcf7fbd83c86acf54260ba091c61bc173be9e9",
+        "releaseVersion": "v2.1.1-beta.2",
+        "workflowRunId": 48121509438,
+        "workflowRunAttempt": 1,
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Пакет из четырёх ship-задач (#1718, #1719, #1721, #1722) можно выпускать в бету: серьёзных дефектов не найдено. #1718 добавляет идентификаторы шести toast-уведомлениям MCP-сценариев. #1719 убирает зависание при возврате на вкладку: при отключении карточки сбрасывается её 3D-описание вместе со ссылками на освобождённые маски теней. #1721 подключает повтор загрузки к стоковой мебели и считает сетевые ошибки и `not_ready` временными. #1722 переносит пробуждение 3D-синхронизации с микрозадачи на requestAnimationFrame и отменяет его при dispose. Механизмы просты и встроены в уже существующие пути: resetPresentation, resumeModelViews из #1691 и Plan3dDomChanges. Остались мелкие улучшения, в основном про силу регрессионных проверок; бету они не задерживают.",
+          "understanding": "#1718. Ночной гард `toast-identity-source` был красным: шесть вызовов `_showToast(this._t('agent_*'))` передавали перевод без идентификатора. Теперь второй аргумент совпадает с ключом перевода. Поиск по кандидату показывает, что других переведённых agent-toast без id не осталось.\n\n#1719. До исправления `disconnectedCallback` освобождал модели (`clearModelViews` для обоих хостов), но не трогал `_spatial.presentation`. Это 3D-описание ссылалось на `modelAssets` с обнулёнными canvas масок (`disposeModelAsset` выставляет width/height=0). После повторного подключения стенд из задачи воспроизводил `InvalidStateError` и цикл перерисовок; по коду этот путь виден так: `CardPlan3d.sync` берёт `this.presentation`, а обработчик сбоя вызывает `redraw`. Теперь в disconnect вызывается уже существующий `resetPresentation()`, который очищает presentation, startupSource, devices и vacuumFrame. Поэтому дублирующая строка `startupSource = undefined` убрана. Без presentation `sync` уничтожает host и выходит (card-plan-3d.ts:455-458). `connectedCallback` вызывает `requestUpdate`, а render и так начинает с `resetPresentation()` (houseplan-card.ts:15049) и строит сцену из новых model views.\n\n#1721. `resumeModelViews` вызывался только для `this`. Новый `_resumePlanModelViews` вызывает его и для `_stockModelHost`, причём в обоих местах: при возврате на видимую вкладку и в `_onConnReady`. У стокового хоста те же planHost и authorityKey, а `requestUpdate` перенаправлен на карточку. В `fetchAsset` для стокового пути `TypeError` (сетевой сбой fetchWithAuth) и `not_ready` (вызов `lease(true)` при потере соединения) теперь превращаются в повторяемую ошибку `ModelLoadError('prepare-error', true)`. Остальные ошибки пробрасываются, в том числе context-changed из `owned`, и остаются неповторяемыми. Ответ 404 по-прежнему не повторяется.\n\n#1722. Plan3dDomChanges раньше будил `sync()` через queueMicrotask, поэтому каждое отдельное изменение SVG-иконки HA вызывало отдельную WebGL-отрисовку до показа кадра. Теперь изменения копятся в `dirty` и `whole` до requestAnimationFrame. В dispose ожидающий кадр отменяется. Адресная обработка не изменилась: `take()` по-прежнему возвращает множество изменённых владельцев.\n\nПрочитаны: disconnect/connect карточки, `sync` и `resetPresentation` в card-plan-3d.ts, model-assets.ts целиком в зоне ensure/resume/load/clear, `ha-plan-host.http.request` и `lease/owned`, обработчик видимости, plan-3d-dom-changes.ts целиком.",
+          "analysis": [
+            {
+              "topic": "#1719: сброс 3D-описания при отключении",
+              "assessment": "Исправление минимальное и бьёт в причину. Источником ссылок на освобождённые маски было именно 3D-описание, а освобождение моделей уже происходило рядом. `resetPresentation` уже вызывается в каждом render, поэтому новое поведение при отключении совпадает с обычным циклом и не вводит нового состояния. До первого render после подключения presentation пусто. Потребители `_plan3dPresentation` (например, условие на houseplan-card.ts:3091 и шаблон canvas на 15742) воспринимают это как отсутствие 3D, а render, запрошенный в connectedCallback, восстанавливает сцену. Взаимодействие с #1721 корректно: `clearModelViews` удаляет состояние, поэтому `resumeModelViews` на отключённой карточке ничего не делает, а незавершённые загрузки старого состояния отсекаются проверкой `ownsFloor`.",
+              "evidence": "houseplan-card.ts:4687-4698 (новый вызов resetPresentation и удалённый startupSource), card-plan-3d.ts:315-320 и 448-459, model-assets.ts:121 (обнуление масок) и 158-163, houseplan-card.ts:4682 (requestUpdate при подключении)."
+            },
+            {
+              "topic": "#1719: сила регрессионного смоука",
+              "assessment": "Основную проверку даёт ожидание `waitForFurnitureFrame` после повторного `append`: при старом дефекте кадр не становился готовым, и ожидание упало бы по тайм-ауту. Число теней тоже проверяется. Утверждение `stale === false` слабое: после исправления `card._spatial.presentation` равно undefined, и проверка проходит тривиально, ничего не говоря о масках. Ошибка drawImage перехватывалась 3D-обработчиком сбоя, поэтому `reportPageErrors` её бы тоже не увидел.",
+              "evidence": "demo/smoke_furniture_catalog.mjs: блок detachment (card.remove → `_spatial.presentation?.world.modelAssets`) и следующий waitForFurnitureFrame."
+            },
+            {
+              "topic": "#1721: повтор стоковых GLB",
+              "assessment": "Решение переиспользует механизм #1691 без нового флага. Ветка retry в `ensureModelViews` загружает только assets из `retryable`, уже видимые модели берёт из кэша, а обычный render повторов не вызывает: выход на строке 410. Классификация ошибок разумная. `not_ready` возникает синхронно в `lease(true)` внутри async-функции и превращается в отклонение, которое ловит `.catch`. TypeError от fetch означает сетевой сбой. Отмена по дедлайну проигрывает гонку `ModelLoadError('timeout', true)` в `modelDeadline`. Смоук покрывает 503 при возврате на вкладку, транспортный TypeError при reconnect, отказ от повтора при обычном тике и отказ от повтора при 404.",
+              "evidence": "houseplan-card.ts:4086, 7575, 7693-7696; model-assets.ts:280-290, 390-417, 22-33; ha-plan-host.ts:305-328 и 364-373."
+            },
+            {
+              "topic": "#1722: группировка через requestAnimationFrame",
+              "assessment": "Механизм корректен. Флаг заменён на id кадра, отмена есть в dispose, условие на `whole` и `dirty` перепроверяется в колбэке. Если Lit-обновление успело забрать изменения через `take()`, колбэк ничего не делает, и лишнего sync не будет. Цена решения: изменение иконки попадает в 3D не раньше следующего кадра. Если host рисует в собственном rAF, который в этом кадре уже прошёл, возможна задержка на один кадр. Для асинхронных иконок это приемлемо, а замер в задаче показывает выигрыш. Пока документ скрыт, rAF не выполняется, и изменения применяются при возврате; это согласуется с паузой рендера в скрытой вкладке. Perf-тест теперь проверяет две иконки в разных пакетах микрозадач и ровно один кадр на обе.",
+              "evidence": "src/plan-3d-dom-changes.ts:34, 79-87, 183-185; card-plan-3d.ts:520-522 и 535-537; demo/perf_3d_counters.mjs, блок glyph."
+            },
+            {
+              "topic": "#1718: идентификаторы toast",
+              "assessment": "Механическое исправление, полностью совпадающее с гардом: идентификатор совпадает с ключом перевода. Сигнатура `_showToast(msg, id = 'message', context?)` допускает второй аргумент. В кандидате все вызовы `_showToast(this._t('agent_*'))` передают id.",
+              "evidence": "houseplan-card.ts:6078-6083, 6110, 6227, 6277, 10802."
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "#1719, demo/smoke_furniture_catalog.mjs: проверка `stale` тривиально проходит при пустом presentation. Лучше сохранить ссылку на `world.modelAssets` до `card.remove()` и после повторного подключения убедиться, что новая сцена не содержит ни одного asset из этого множества. Ещё вариант: явно проверить, что `_spatial.presentation === undefined` после отключения. Тогда тест будет проверять именно инвариант «не ссылается на освобождённые ресурсы». Цена — несколько строк в смоуке.",
+            "#1719: стоит дополнить комментарий в disconnectedCallback рядом с `resetPresentation()`. Он должен объяснять, что presentation держит маски моделей, освобождаемые `clearModelViews` строкой ниже, и поэтому не может пережить отключение. Сейчас порядок вызовов выглядит случайным, и будущий рефакторинг может снова сохранить presentation ради «тёплого» возврата.",
+            "#1721, src/model-assets.ts:282-287: классификация ошибок применяется только к стоковому пути. Для подписанных URL `fetchSignedAsset` сводит любую ошибку resolve к повторяемой `prepare-error`. Если со временем появятся другие host-коды временной недоступности, имеет смысл вынести распознавание «транспорт временно недоступен» в одну функцию рядом с `loadFailure`, чтобы два пути не расходились. Сейчас это не дефект."
+          ],
+          "boundaries": "Анализ сделан только чтением кода кандидата 3028e2a2 и точных диффов четырёх коммитов. Сборки, тесты, смоуки, Validate и мутационный набор я не запускал. Результатов S6 в пакете нет (receipts пусты), авторского контекста исполнителей тоже нет. Поэтому прохождение `node --test test/toast-identity-source.test.mjs`, demo/smoke_furniture_catalog.mjs и demo/perf_3d_counters.mjs не подтверждено. Не подтверждены и цифры производительности из #1722: 3–4 отрисовки и 2,35–2,88 с до живого 3D. Поведение реального HA (Lovelace, iconset, reconnect WebSocket) оценено по коду и описаниям в задачах. Внутренности Plan3dHost (порядок собственного rAF и present) я не открывал, поэтому оценка задержки на кадр в #1722 — гипотеза из чтения вызывающего кода. Задачи show/ask и остальной релиз в объём не входили."
+        },
+        "usage": {
+          "input_tokens": 52,
+          "cache_creation_input_tokens": 95599,
+          "cache_read_input_tokens": 1483049,
+          "output_tokens": 13239,
+          "output_tokens_details": {
+            "thinking_tokens": 5190
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 95599,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 864,
+              "cache_read_input_tokens": 81731,
+              "cache_creation_input_tokens": 15589,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 15589
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Пакетное код-ревью ship перед v2.1.1-beta.2 — принято\n\n## Вывод\n\nПакет из четырёх ship-задач (#1718, #1719, #1721, #1722) можно выпускать в бету: серьёзных дефектов не найдено. #1718 добавляет идентификаторы шести toast-уведомлениям MCP-сценариев. #1719 убирает зависание при возврате на вкладку: при отключении карточки сбрасывается её 3D-описание вместе со ссылками на освобождённые маски теней. #1721 подключает повтор загрузки к стоковой мебели и считает сетевые ошибки и `not_ready` временными. #1722 переносит пробуждение 3D-синхронизации с микрозадачи на requestAnimationFrame и отменяет его при dispose. Механизмы просты и встроены в уже существующие пути: resetPresentation, resumeModelViews из #1691 и Plan3dDomChanges. Остались мелкие улучшения, в основном про силу регрессионных проверок; бету они не задерживают.\n\n## Понимание решения\n\n#1718. Ночной гард `toast-identity-source` был красным: шесть вызовов `_showToast(this._t('agent_*'))` передавали перевод без идентификатора. Теперь второй аргумент совпадает с ключом перевода. Поиск по кандидату показывает, что других переведённых agent-toast без id не осталось.\n\n#1719. До исправления `disconnectedCallback` освобождал модели (`clearModelViews` для обоих хостов), но не трогал `_spatial.presentation`. Это 3D-описание ссылалось на `modelAssets` с обнулёнными canvas масок (`disposeModelAsset` выставляет width/height=0). После повторного подключения стенд из задачи воспроизводил `InvalidStateError` и цикл перерисовок; по коду этот путь виден так: `CardPlan3d.sync` берёт `this.presentation`, а обработчик сбоя вызывает `redraw`. Теперь в disconnect вызывается уже существующий `resetPresentation()`, который очищает presentation, startupSource, devices и vacuumFrame. Поэтому дублирующая строка `startupSource = undefined` убрана. Без presentation `sync` уничтожает host и выходит (card-plan-3d.ts:455-458). `connectedCallback` вызывает `requestUpdate`, а render и так начинает с `resetPresentation()` (houseplan-card.ts:15049) и строит сцену из новых model views.\n\n#1721. `resumeModelViews` вызывался только для `this`. Новый `_resumePlanModelViews` вызывает его и для `_stockModelHost`, причём в обоих местах: при возврате на видимую вкладку и в `_onConnReady`. У стокового хоста те же planHost и authorityKey, а `requestUpdate` перенаправлен на карточку. В `fetchAsset` для стокового пути `TypeError` (сетевой сбой fetchWithAuth) и `not_ready` (вызов `lease(true)` при потере соединения) теперь превращаются в повторяемую ошибку `ModelLoadError('prepare-error', true)`. Остальные ошибки пробрасываются, в том числе context-changed из `owned`, и остаются неповторяемыми. Ответ 404 по-прежнему не повторяется.\n\n#1722. Plan3dDomChanges раньше будил `sync()` через queueMicrotask, поэтому каждое отдельное изменение SVG-иконки HA вызывало отдельную WebGL-отрисовку до показа кадра. Теперь изменения копятся в `dirty` и `whole` до requestAnimationFrame. В dispose ожидающий кадр отменяется. Адресная обработка не изменилась: `take()` по-прежнему возвращает множество изменённых владельцев.\n\nПрочитаны: disconnect/connect карточки, `sync` и `resetPresentation` в card-plan-3d.ts, model-assets.ts целиком в зоне ensure/resume/load/clear, `ha-plan-host.http.request` и `lease/owned`, обработчик видимости, plan-3d-dom-changes.ts целиком.\n\n## Разбор решения\n\n### #1719: сброс 3D-описания при отключении\n\nИсправление минимальное и бьёт в причину. Источником ссылок на освобождённые маски было именно 3D-описание, а освобождение моделей уже происходило рядом. `resetPresentation` уже вызывается в каждом render, поэтому новое поведение при отключении совпадает с обычным циклом и не вводит нового состояния. До первого render после подключения presentation пусто. Потребители `_plan3dPresentation` (например, условие на houseplan-card.ts:3091 и шаблон canvas на 15742) воспринимают это как отсутствие 3D, а render, запрошенный в connectedCallback, восстанавливает сцену. Взаимодействие с #1721 корректно: `clearModelViews` удаляет состояние, поэтому `resumeModelViews` на отключённой карточке ничего не делает, а незавершённые загрузки старого состояния отсекаются проверкой `ownsFloor`.\n\nОснование: houseplan-card.ts:4687-4698 (новый вызов resetPresentation и удалённый startupSource), card-plan-3d.ts:315-320 и 448-459, model-assets.ts:121 (обнуление масок) и 158-163, houseplan-card.ts:4682 (requestUpdate при подключении).\n\n### #1719: сила регрессионного смоука\n\nОсновную проверку даёт ожидание `waitForFurnitureFrame` после повторного `append`: при старом дефекте кадр не становился готовым, и ожидание упало бы по тайм-ауту. Число теней тоже проверяется. Утверждение `stale === false` слабое: после исправления `card._spatial.presentation` равно undefined, и проверка проходит тривиально, ничего не говоря о масках. Ошибка drawImage перехватывалась 3D-обработчиком сбоя, поэтому `reportPageErrors` её бы тоже не увидел.\n\nОснование: demo/smoke_furniture_catalog.mjs: блок detachment (card.remove → `_spatial.presentation?.world.modelAssets`) и следующий waitForFurnitureFrame.\n\n### #1721: повтор стоковых GLB\n\nРешение переиспользует механизм #1691 без нового флага. Ветка retry в `ensureModelViews` загружает только assets из `retryable`, уже видимые модели берёт из кэша, а обычный render повторов не вызывает: выход на строке 410. Классификация ошибок разумная. `not_ready` возникает синхронно в `lease(true)` внутри async-функции и превращается в отклонение, которое ловит `.catch`. TypeError от fetch означает сетевой сбой. Отмена по дедлайну проигрывает гонку `ModelLoadError('timeout', true)` в `modelDeadline`. Смоук покрывает 503 при возврате на вкладку, транспортный TypeError при reconnect, отказ от повтора при обычном тике и отказ от повтора при 404.\n\nОснование: houseplan-card.ts:4086, 7575, 7693-7696; model-assets.ts:280-290, 390-417, 22-33; ha-plan-host.ts:305-328 и 364-373.\n\n### #1722: группировка через requestAnimationFrame\n\nМеханизм корректен. Флаг заменён на id кадра, отмена есть в dispose, условие на `whole` и `dirty` перепроверяется в колбэке. Если Lit-обновление успело забрать изменения через `take()`, колбэк ничего не делает, и лишнего sync не будет. Цена решения: изменение иконки попадает в 3D не раньше следующего кадра. Если host рисует в собственном rAF, который в этом кадре уже прошёл, возможна задержка на один кадр. Для асинхронных иконок это приемлемо, а замер в задаче показывает выигрыш. Пока документ скрыт, rAF не выполняется, и изменения применяются при возврате; это согласуется с паузой рендера в скрытой вкладке. Perf-тест теперь проверяет две иконки в разных пакетах микрозадач и ровно один кадр на обе.\n\nОснование: src/plan-3d-dom-changes.ts:34, 79-87, 183-185; card-plan-3d.ts:520-522 и 535-537; demo/perf_3d_counters.mjs, блок glyph.\n\n### #1718: идентификаторы toast\n\nМеханическое исправление, полностью совпадающее с гардом: идентификатор совпадает с ключом перевода. Сигнатура `_showToast(msg, id = 'message', context?)` допускает второй аргумент. В кандидате все вызовы `_showToast(this._t('agent_*'))` передают id.\n\nОснование: houseplan-card.ts:6078-6083, 6110, 6227, 6277, 10802.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- #1719, demo/smoke_furniture_catalog.mjs: проверка `stale` тривиально проходит при пустом presentation. Лучше сохранить ссылку на `world.modelAssets` до `card.remove()` и после повторного подключения убедиться, что новая сцена не содержит ни одного asset из этого множества. Ещё вариант: явно проверить, что `_spatial.presentation === undefined` после отключения. Тогда тест будет проверять именно инвариант «не ссылается на освобождённые ресурсы». Цена — несколько строк в смоуке.\n- #1719: стоит дополнить комментарий в disconnectedCallback рядом с `resetPresentation()`. Он должен объяснять, что presentation держит маски моделей, освобождаемые `clearModelViews` строкой ниже, и поэтому не может пережить отключение. Сейчас порядок вызовов выглядит случайным, и будущий рефакторинг может снова сохранить presentation ради «тёплого» возврата.\n- #1721, src/model-assets.ts:282-287: классификация ошибок применяется только к стоковому пути. Для подписанных URL `fetchSignedAsset` сводит любую ошибку resolve к повторяемой `prepare-error`. Если со временем появятся другие host-коды временной недоступности, имеет смысл вынести распознавание «транспорт временно недоступен» в одну функцию рядом с `loadFailure`, чтобы два пути не расходились. Сейчас это не дефект.\n\n## Границы анализа\n\nАнализ сделан только чтением кода кандидата 3028e2a2 и точных диффов четырёх коммитов. Сборки, тесты, смоуки, Validate и мутационный набор я не запускал. Результатов S6 в пакете нет (receipts пусты), авторского контекста исполнителей тоже нет. Поэтому прохождение `node --test test/toast-identity-source.test.mjs`, demo/smoke_furniture_catalog.mjs и demo/perf_3d_counters.mjs не подтверждено. Не подтверждены и цифры производительности из #1722: 3–4 отрисовки и 2,35–2,88 с до живого 3D. Поведение реального HA (Lovelace, iconset, reconnect WebSocket) оценено по коду и описаниям в задачах. Внутренности Plan3dHost (порядок собственного rAF и present) я не открывал, поэтому оценка задержки на кадр в #1722 — гипотеза из чтения вызывающего кода. Задачи show/ask и остальной релиз в объём не входили.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 6c3148aa5f0c45a5d388034246b1922461b09b23 → 3028e2a265aa7a2691bfa1b4cd495176291ef7f9\n\n## Переданный контекст исполнителя\n\nЗамороженные требования и контекст исполнителей переданы отдельно для каждой задачи пакета.\n\nПроверены задачи: #1718, #1719, #1721, #1722.\n\nКоммиты: 98561c4eb4d3c086508386a57fe67bc01694157f, c4995858076b8a08407387847820b4fb4a57ed52, e7e501323a5b45aad7f5d60b38a73fc37fb3f219, 326c7fc3e930a185edae0625b7d3d6e622d9222d.\n\nРанее принятое ревью сохранено для задач: нет.\n\n</details>\n",
+        "createdAt": "2026-12-08T17:46:24.646Z",
+        "artifactId": 16196071030,
+        "runId": 48121509438,
+        "runAttempt": 1,
+        "completedAt": "2026-12-08T17:46:27Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48121509438"
+      }
     }
   }
 }
