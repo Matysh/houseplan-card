@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Keep detached dashboard cards from restarting furniture catalog reads and resume catalog loading when the card returns. (#1725)
+- Let light clear low 3D partitions while retaining their physical shadow, and illuminate their upper faces (#1726).
 
 ## v2.1.1-beta.2 — 2026-12-08
 

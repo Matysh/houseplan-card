@@ -273,6 +273,7 @@ import {
 import { resolvedSvgScreenBlend, svgScreenBlendSupported } from './glow-blend';
 import {
   buildGlowClipGeometry, buildLightBarrierScene, createGlowRuntimeState,
+  type LightBarrierScene,
   disposeGlowRuntime, forgetGlowSource, forgetGlowSpace, glowSourceInOpaqueBody,
   pruneGlowSources, readGlowClip, renderGlowPools, settledGlowSource, resolveGlowCandidates, resolveGlowFeather,
   LightBarrierPass, resolveLightBarrierRevision, transitionGlowSource,
@@ -3362,10 +3363,7 @@ export class HouseplanCard extends LitElement {
   private get _glowGeometryWarnings() { return this._glowRuntimeState.geometryWarnings; }
   private _lightBarrierCache: {
     key: string;
-    value: {
-      occluders: LightSegment[]; floor: number[][][]; fingerprint: string;
-      masonryGeometry: any; opaqueBodies: number[][][];
-    };
+    value: LightBarrierScene;
   } | null = null;
   /** Space switching is presentation-only. Keep recently resolved light
    * topology just like wall topology, rather than rebuilding both per tab. */
@@ -14279,15 +14277,25 @@ export class HouseplanCard extends LitElement {
    */
   private _lightBarriers(
     space: SpaceModel, polys: { r: RoomCfg; poly: number[][] }[],
-  ): {
-    occluders: LightSegment[]; floor: number[][][]; fingerprint: string;
-    masonryGeometry: any; opaqueBodies: number[][][];
-  } {
+  ): LightBarrierScene {
     return this._lightBarrierPass.read(space, () => this._resolveLightBarriers(space));
   }
 
   private _resolveLightBarriers(space: SpaceModel) {
     const raw = this._curSpaceCfg;
+    const cut = gridVisualUnits(isoDisplayWallHeight(raw), this._cellCm);
+    const heights = new Map<string, number>(), axes: number[][] = [];
+    if (this._renderProjection === 'iso' && this._renderIsoScene) {
+      for (const [kind, segments] of [['wall', space.wall_segments], ['partition', space.partitions]] as const) {
+        for (const segment of segments ?? []) {
+          const height = (segment.height_cm ?? Infinity) * this._gridPitch / this._cellCm;
+          if (!(segment.cm > 0 && height >= 0 && height < cut)) continue;
+          heights.set(kind + ':' + segment.id, height);
+          axes.push([...segment.a, ...segment.b].map(n => n * NORM_W));
+        }
+      }
+    }
+    const overpass = heights.size ? { heights, axes, cut } : undefined;
     const revision = resolveLightBarrierRevision({
       closedDoorPlacement: this._renderProjection === 'iso' && !!this._renderIsoScene
         && this._spaceDisplayForRender().showBorders ? 'iso-volume' : 'flat',
@@ -14301,6 +14309,7 @@ export class HouseplanCard extends LitElement {
         eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm),
       geometryFingerprint: this._liveRt?.geometry(raw), // #850: once per record, epoch and scale
     });
+    if (overpass) revision.fingerprint += '|3d-low:' + JSON.stringify([...heights]);
     const cacheKey = `${space.id}|${revision.fingerprint}`;
     const pooled = lruRead(this._lightBarrierPool, cacheKey);
     if (pooled.hit) {
@@ -14323,7 +14332,8 @@ export class HouseplanCard extends LitElement {
       cellCm: this._cellCm,
       gridPitch: this._gridPitch,
       coordScale: NORM_W,
-      sharedWallGeometry: this._wallUnionGeometry(),
+      sharedWallGeometry: overpass ? undefined : this._wallUnionGeometry(),
+      overpass,
       physicalBodies: (partitionCuts, lightPhysicalKey) => {
         if (this._lightPhysicalBodiesCache?.key !== lightPhysicalKey) {
           this._floorCacheBuilds.lightPhysicalBodies++;
@@ -14468,6 +14478,7 @@ export class HouseplanCard extends LitElement {
     capture?.(spots.map(spot => ({ key: spot.key, color: spot.c, alpha: spot.alpha,
       radius: spot.r, points: [[spot.pos.x, spot.pos.y]], visible: spot.geometry?.lit ?? [],
       wallVisible: spot.geometry?.transport ?? [],
+      lowWalls: scene.lowWalls,
       floorClip: enabledClip, entering: spot.entering, leaving: spot.leaving })));
     // A hair on SCREEN, so an edge stays a hairline at any zoom instead of
     // turning into a smear when the plan is enlarged.

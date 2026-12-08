@@ -1,6 +1,6 @@
 import { CanvasTexture, Color, DataTexture, FloatType, LinearFilter, MeshBasicMaterial, NearestFilter, RGBAFormat, RGFormat,
   type MeshBasicMaterialParameters } from 'three';
-import { GLOW_FALLOFF } from './glow-scene';
+import { GLOW_FALLOFF, type LowLightWall } from './glow-scene';
 import type { PlanPoint } from './iso-projection';
 import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
 import { packFloorMask } from './plan-3d-floor-mask';
@@ -8,6 +8,7 @@ import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL } from './plan-3d-physical-
 import { lightMaskTileSize, LIGHT_MASK_PAD, POINT_SHADOW_SOFTNESS_CM } from './plan-3d-light-quality';
 
 export interface PlanLightFieldSource {
+  lowWalls?: readonly LowLightWall[];
   key: string;
   color: string;
   alpha: number;
@@ -26,6 +27,7 @@ export interface PlanLightFieldSource {
 }
 
 export interface Plan3dLight {
+  lowWalls?: readonly LowLightWall[];
   id?: string;
   /** Single positioned lamp or an LED polyline in plan coordinates. */
   points: readonly PlanPoint[];
@@ -190,6 +192,22 @@ const LIGHT_GLSL = `
     ${falloff}
     return 0.0;
   }
+  bool hpLowWallBlocks(vec3 emitter, vec3 receiver, vec2 rows) {
+    vec2 ray = receiver.xz - emitter.xz;
+    for (int j = 0; j < int(rows.y); j++) {
+      vec4 edge = hpData(int(rows.x) + j * 2);
+      float top = hpData(int(rows.x) + j * 2 + 1).x;
+      vec2 side = edge.zw - edge.xy, offset = edge.xy - emitter.xz;
+      float cross = ray.x * side.y - ray.y * side.x;
+      if (abs(cross) < .000001) continue;
+      float t = (offset.x * side.y - offset.y * side.x) / cross;
+      float u = (offset.x * ray.y - offset.y * ray.x) / cross;
+      float height = mix(emitter.y, receiver.y, t);
+      // Do not shadow a surface by its own end point or the emitting face.
+      if (t > .00001 && t < .99999 && u >= 0.0 && u <= 1.0 && height >= 0.0 && height < top - .0001) return true;
+    }
+    return false;
+  }
   #ifdef HP_ARCHITECTURAL_RECEIVER
   bool hpOpeningBlocks(vec2 from, vec2 to, float fromHeight, float toHeight, vec4 portals) {
     if (portals.y <= 0.0 || (max(fromHeight, toHeight) <= portals.z &&
@@ -258,6 +276,10 @@ const LIGHT_GLSL = `
     vec3 remaining = vec3(1.0);
     vec3 reflected = vec3(1.0);
     bool wall = abs(N.y) < .01;
+    bool cap = false;
+    #ifdef HP_ARCHITECTURAL_RECEIVER
+      cap = N.y > .999 && !floorReceiver;
+    #endif
     for (int i = 0; i < uHpLightCount; i++) {
       int index = i * ${LIGHT_TEXELS};
       vec4 sun = hpData(index + 3);
@@ -265,7 +287,7 @@ const LIGHT_GLSL = `
       bool ribbon = sun.w < 0.0;
       vec2 uv;
       if (!solar) {
-        vec4 bounds = hpData(index + (wall ? 4 : 0));
+        vec4 bounds = hpData(index + (wall || cap ? 4 : 0));
         uv = hpArtificialMaskUv(position,probe,N,bounds,wall,ribbon);
         // Reject exactly the same receivers before loading this source's
         // optical parameters, pigment, and path points.
@@ -308,7 +330,7 @@ const LIGHT_GLSL = `
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
       } else {
         vec2 maskUv = hpMaskUv(i,uv);
-        if (wall) visible = texture2D(uHpWallMasks,maskUv).a;
+        if (wall || cap) visible = texture2D(uHpWallMasks,maskUv).a;
         else {
           vec2 mask = texture2D(uHpMasks,maskUv).rg;
           visible = floorReceiver ? smoothstep(.25,.75,mask.r) : mask.g;
@@ -324,6 +346,9 @@ const LIGHT_GLSL = `
           if (dd<distance2) { distance2=dd; closest=point; }
         }
         emitter=vec3(closest.x,optical.y,closest.y);
+        // Point lamps use the exact physical depth atlas. LED transport has
+        // no point atlas, so retain finite low-wall intersections explicitly.
+        if (ribbon && hpLowWallBlocks(emitter,vHpWorld,hpData(index+7).zw)) continue;
         delta=emitter-vHpWorld;
         float angle=max(dot(N,delta)/max(length(delta),.0001),0.0);
         fall=hpFalloff((sun.w < -1.5 || (wall && ribbon) ? length(delta) : sqrt(distance2))/optical.x);
@@ -460,8 +485,8 @@ export class Plan3dLightField {
     }
     const recipes = usable.map(({ points, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
       JSON.stringify([points, radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
-    const opticalKey = JSON.stringify(usable.map(({ color, height, intensity, sun, ribbon, automaticRibbon }) =>
-      [color, height, intensity, sun, ribbon, automaticRibbon]));
+    const opticalKey = JSON.stringify(usable.map(({ color, height, intensity, sun, ribbon, automaticRibbon, lowWalls }) =>
+      [color, height, intensity, sun, ribbon, automaticRibbon, lowWalls]));
     const sameMask = !this.maskFormatDirty && recipes.length === this.maskRecipes.length
       && recipes.every((recipe, i) => recipe === this.maskRecipes[i]);
     const openingChanged = openings !== this.openings;
@@ -559,12 +584,15 @@ export class Plan3dLightField {
         if (head.data[6] >= 0) lowest = Math.min(lowest, head.data[6]);
         highestSill = Math.max(highestSill, head.data[7]);
       }
+      const firstLow = payloadBase + points.length / 4;
+      const lowWalls = source.lowWalls ?? [];
+      for (const edge of lowWalls) points.push(...edge.a, ...edge.b, edge.height, 0, 0, 0);
       values.push(...bounds[index], source.radius, source.height, pointStart,
         source.points.length, color.r, color.g, color.b, source.intensity,
         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? (source.visible.length ? 2 : 1) : 0,
         source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
         ...this.wallBounds[index], firstHead, heads.length, Number.isFinite(lowest) ? lowest : 1e10, highestSill,
-        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], 0, 0);
+        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], firstLow, lowWalls.length);
     }
     const texture = dataTexture(values.concat(points), this.texture);
     if (texture !== this.texture) this.texture?.dispose();

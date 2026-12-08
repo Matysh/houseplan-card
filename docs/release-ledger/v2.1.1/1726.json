@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1726,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Restores finite-height light transport and lit upper faces for low masonry in the stable 3D renderer."
+}

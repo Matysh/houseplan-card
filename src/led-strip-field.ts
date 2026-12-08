@@ -433,6 +433,7 @@ export function renderLedField(input: LedFieldInput): TemplateResult {
   pruneGlowSources(lifecycle.state, lifecycle.host, input.spaceId, seen);
   if (!fields.length) return svg`` as unknown as TemplateResult;
   for (const { view, geometry, transition } of fields) input.capture?.({
+    lowWalls: scene.lowWalls,
     key: `led:${input.spaceId}|${view.strip.id}`, color: view.appearance.c, alpha: view.appearance.alpha,
     radius: view.radius, points: view.strip.points, visible: geometry.pieces.map(piece => piece.clip),
     rule: 'nonzero', floorClip: fieldFloor(scene), entering: transition.entering, leaving: transition.leaving,

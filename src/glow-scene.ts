@@ -40,6 +40,8 @@ import {
 import type { DevItem, RoomCfg, SpaceModel } from './types';
 import type { VirtualLightSnapshot } from './virtual-light-state';
 import { contentFingerprint } from './visual-continuity';
+import { directWallHeightFootprints } from './direct-wall-geometry';
+import { difference, type Geom } from 'polyclip-ts';
 
 /** 96 steps keep an unobstructed arc below a tenth of a tablet pixel. */
 export const GLOW_ARC_STEPS = 96;
@@ -93,7 +95,11 @@ export interface LightBarrierScene {
   fingerprint: string;
   masonryGeometry: unknown;
   opaqueBodies: number[][][];
+  /** 3D only: finite low masonry left to height-aware ray/depth tests. */
+  lowWalls?: readonly LowLightWall[];
 }
+
+export interface LowLightWall { a: readonly number[]; b: readonly number[]; height: number }
 
 /**
  * One synchronous render reads the same scene for ordinary Glow and LED.
@@ -356,6 +362,8 @@ export function buildLightBarrierScene(input: {
   coordScale: number;
   sharedWallGeometry?: SharedWallGeometry | null;
   physicalBodies: (partitionCuts: PartitionOpeningCut[], cacheKey: string) => number[][][];
+  /** Actual heights below the 3D cut, in the same units as the plan. */
+  overpass?: { heights: ReadonlyMap<string, number>; cut: number; axes: number[][] };
 }): LightBarrierScene {
   const { revision } = input;
   const cacheKey = `${input.space.id}|${revision.fingerprint}`;
@@ -402,7 +410,7 @@ export function buildLightBarrierScene(input: {
   }
   const partitionCuts = apertures.flatMap(({ opening, amount }) => opening.partitionHost
     ? [scalePartitionOpeningCut(partitionOpeningCut(opening.partitionHost), amount)] : []);
-  const opaqueBodies = input.physicalBodies(partitionCuts, cacheKey);
+  let opaqueBodies = input.physicalBodies(partitionCuts, cacheKey);
   const occluders: LightSegment[] = [];
   const sharedFingerprint = input.sharedWallGeometry?.sourceFingerprint;
   const shared = input.sharedWallGeometry;
@@ -429,11 +437,33 @@ export function buildLightBarrierScene(input: {
         opaqueBodies,
       )
     : null);
-  if (masonry && (masonry.status === 'ok' || masonry.status === 'degraded-extra')) {
-    for (const component of masonry.components) {
-      for (const ring of geometryAllRings(component.geom)) {
-        occluders.push(...polygonSegments(ring));
+  let masonryGeometry = masonry?.components.flatMap(component => component.geom) ?? [];
+  let lowWalls: LowLightWall[] | undefined;
+  if (input.overpass && masonry?.status === 'ok' && 'roomGeom' in masonry && masonry.roomGeom) {
+    const levels = directWallHeightFootprints(masonry.roomGeom, input.overpass.heights, input.overpass.cut);
+    if (levels.length) {
+      // Reuse the canonical finite material domains, including optical cuts,
+      // columns and tallest-owner junctions. Never erase a taller neighbour.
+      const edges: LowLightWall[] = [];
+      for (let i = 0; i < levels.length; i++) {
+        const level = levels[i];
+        if (level.height >= input.overpass.cut) continue;
+        const taller = levels[i + 1]?.geometry;
+        const cap = taller?.length ? difference(level.geometry as Geom, taller as Geom) : level.geometry;
+        for (const ring of geometryAllRings(cap)) for (let j = 0; j < ring.length; j++) {
+          const a = ring[j], b = ring[(j + 1) % ring.length];
+          if (a[0] !== b[0] || a[1] !== b[1]) edges.push({ a, b, height: level.height });
+        }
       }
+      masonryGeometry = levels.find(level => level.height >= input.overpass!.cut)?.geometry ?? [];
+      lowWalls = edges;
+      opaqueBodies = []; // All remaining bodies, including columns, are in the footprint.
+      outlineCuts.push(...input.overpass.axes);
+    }
+  }
+  if (masonry && (masonry.status === 'ok' || masonry.status === 'degraded-extra')) {
+    for (const ring of geometryAllRings(masonryGeometry)) {
+        occluders.push(...polygonSegments(ring));
     }
   } else {
     for (const body of opaqueBodies) occluders.push(...polygonSegments(body));
@@ -454,9 +484,10 @@ export function buildLightBarrierScene(input: {
     floor: [...revision.polygons.map(({ poly }) => poly), ...closed.flatMap(({ geometry }) => geometry.floor)],
     fingerprint: revision.fingerprint,
     masonryGeometry: masonry && (masonry.status === 'ok' || masonry.status === 'degraded-extra')
-      ? masonry.components.flatMap((component) => component.geom)
+      ? masonryGeometry
       : [],
     opaqueBodies,
+    ...(lowWalls ? { lowWalls } : {}),
   };
 }
 

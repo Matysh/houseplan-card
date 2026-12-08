@@ -1302,7 +1302,7 @@ export class Plan3dWorld {
     this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
     const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,
-      opacity: display.transparentWalls3d ? display.opacity : 1 };
+      opacity: display.transparentWalls3d ? display.opacity : 1, lit: true, shadeSides: true };
     const wallOnPaper = new Color('#fff').lerp(new Color(display.wallFill.c), display.wallFill.a);
     const side: Paint = { color: display.transparentWalls3d ? display.wallFill.c : colorString(wallOnPaper),
       opacity: display.transparentWalls3d ? display.wallFill.a : 1, lit: true, shadeSides: true };
@@ -1310,7 +1310,7 @@ export class Plan3dWorld {
       // CSS forced colours cannot recolour WebGL pixels. Use the resolved
       // system ink and paper, including a light edge on a dark wall (or the
       // reverse) rather than relying on near-identical custom pigments.
-      Object.assign(top, { color: contrastColors.ink, opacity: 1 });
+      Object.assign(top, { color: contrastColors.ink, opacity: 1, lit: false });
       Object.assign(side, { color: contrastColors.ink, opacity: 1, lit: false });
     }
     const palette = isoOpeningMaterialVars(display.openingAccent3d?.c, display.openingAccent3d?.a);

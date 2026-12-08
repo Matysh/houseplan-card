@@ -107,6 +107,14 @@ softness and a receiver-pixel footprint. Camera motion reuses the masks.
 The wall mask samples inside the lit face while physical shadow and lintel
 occlusion are evaluated at the actual receiver.
 
+Authored walls below the section cut do not extend their artificial-light
+transport mask to infinite height. The canonical material-height footprints
+retain ordinary walls, columns and taller junction owners in that mask; the
+finite low masonry remains in the physical depth atlas. LED fields additionally
+test crossings of its finite side edges at the ray's actual height. Upper
+masonry faces receive the live light field, including on/off changes. Flat
+transport and saved wall geometry retain their existing contract (#1726).
+
 After the camera settles, the live host can refine the visible portion of the
 floor paint. When the full visible area is too large to sharpen within the
 texture limit, it can focus the refinement on visible uploaded images that
