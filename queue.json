@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 37677,
-  "nextTicket": 926,
+  "revision": 37678,
+  "nextTicket": 927,
   "nextFence": 926,
   "tasks": {
     "934": {
@@ -7047,14 +7047,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1727-contact-wall-height",
-      "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
+      "materialSha": "d1ec827e30deab297c4bac207292f3b03596b1f3",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 924,
-      "queued": false,
+      "ticket": 926,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796764137552,
-      "reviewEntry": 1,
+      "readyAt": 1796765851152,
+      "reviewEntry": 2,
       "patchId": "6f9bcdd48a13ecfd826c308192ec160e376257f0",
       "changedFiles": [
         "demo/smoke_plan_3d_wall_contact_height.mjs",
@@ -7078,20 +7078,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1727:1:6f9bcdd48a13ecfd826c308192ec160e376257f0:9bc1fc943de99fccb680b737610c6047bf892851",
-      "reviewMaterial": {
-        "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
-        "expectedBase": "9bc1fc943de99fccb680b737610c6047bf892851",
-        "patchId": "6f9bcdd48a13ecfd826c308192ec160e376257f0"
-      },
-      "reviewRetry": {
-        "requestId": "review:1727:1:6f9bcdd48a13ecfd826c308192ec160e376257f0:9bc1fc943de99fccb680b737610c6047bf892851",
-        "eventId": "github:48164202415:1:tick:0:review-retry",
-        "at": 1796764897357,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1727:1:6f9bcdd48a13ecfd826c308192ec160e376257f0:9bc1fc943de99fccb680b737610c6047bf892851",
         "at": 1796765299313
@@ -7997,7 +7983,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1727
+  ],
   "active": null,
   "events": {
     "github:48162935392:1:completions:message:4618d29b154b3d1254e3e9e6adb626342cda2eb6985f61c89472f180828a8d63": {
@@ -8232,6 +8220,28 @@
           "eventId": "finish:f1b8973c-0279-4462-bddc-5ab726594319:finish:3:return:return:1726"
         },
         "delivered": true
+      }
+    },
+    "finish:120237d9-debb-4250-bbee-1f09e255159b": {
+      "digest": "7cbf40815c095913106c252561b3144cd516e352c6da3165662cdbe4cb980dab",
+      "issue": 1727,
+      "message": {
+        "kind": "queued",
+        "issue": 1727,
+        "at": 1796765851152,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "d1ec827e30deab297c4bac207292f3b03596b1f3",
+        "evidence": {
+          "id": "20261208T211805823-fd7a8f2c",
+          "name": "Тесты для задачи #1727 (перед ревью)",
+          "reportPath": "/home/matysh/hp-batch-release-20261015/.git/process-next/runs/20261208T211805823-fd7a8f2c/report.json",
+          "materialSha": "6d1c25d95de2f5ff5a5326a5808c67ae7ccbc5d8",
+          "status": "passed",
+          "finishedAt": "2026-12-08T21:21:01.631Z",
+          "failures": []
+        }
       }
     }
   },
