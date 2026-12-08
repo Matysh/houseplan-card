@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2143,
+  "revision": 2144,
   "active": "beta211b2-20261208",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -564633,7 +564633,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.1-beta.2",
         "candidate": "3028e2a265aa7a2691bfa1b4cd495176291ef7f9",
         "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
         "issues": [
@@ -576028,6 +576028,135 @@
         "selectionDigest": "d4b914070e4cc8608204eb5665fcf7fbd83c86acf54260ba091c61bc173be9e9",
         "status": "accepted",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.1-beta.2",
+          "candidate": "3028e2a265aa7a2691bfa1b4cd495176291ef7f9",
+          "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
+          "issues": [
+            {
+              "number": 1707,
+              "commits": [
+                "0f7d8379e78f41a8cecda7300f91939f39f4bf01"
+              ]
+            },
+            {
+              "number": 1708,
+              "commits": [
+                "6ca9ca35ea701fc8bdd41b0638b17df7556b086a",
+                "aee78e8e9538db471766030172073ee5d255449b"
+              ]
+            },
+            {
+              "number": 1709,
+              "commits": [
+                "5f84d05922cdf595d19019f467e23b988a22774f"
+              ]
+            },
+            {
+              "number": 1710,
+              "commits": [
+                "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9"
+              ]
+            },
+            {
+              "number": 1711,
+              "commits": [
+                "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b"
+              ]
+            },
+            {
+              "number": 1712,
+              "commits": [
+                "dd3b9b2dda7386becb08ac4557551688ec619c34"
+              ]
+            },
+            {
+              "number": 1713,
+              "commits": [
+                "3c628f1b7b6df34bad890a15201978d0a8e32592"
+              ]
+            },
+            {
+              "number": 1714,
+              "commits": [
+                "0978c18a7e2310d2939c3ce4b5496b1365000415",
+                "0b90e7e180f876217019c9bd64c8fde76c7965bb",
+                "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+                "958a6197225c8f103ddaafa5af05e48d9c267568"
+              ]
+            },
+            {
+              "number": 1716,
+              "commits": [
+                "d10827a201ba4e9a3987d6457ea62901d7c19c36",
+                "d89f0f65969f847943d5965ccd50371c9a6e95db"
+              ]
+            },
+            {
+              "number": 1718,
+              "commits": [
+                "98561c4eb4d3c086508386a57fe67bc01694157f"
+              ]
+            },
+            {
+              "number": 1719,
+              "commits": [
+                "c4995858076b8a08407387847820b4fb4a57ed52"
+              ]
+            },
+            {
+              "number": 1720,
+              "commits": [
+                "d67d8810615343b0a67eafcf60ed0caa170901b4"
+              ]
+            },
+            {
+              "number": 1721,
+              "commits": [
+                "326c7fc3e930a185edae0625b7d3d6e622d9222d"
+              ]
+            },
+            {
+              "number": 1722,
+              "commits": [
+                "e7e501323a5b45aad7f5d60b38a73fc37fb3f219"
+              ]
+            },
+            {
+              "number": 1723,
+              "commits": [
+                "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1707,
+          1708,
+          1709,
+          1710,
+          1711,
+          1712,
+          1713,
+          1714,
+          1716,
+          1718,
+          1719,
+          1720,
+          1721,
+          1722,
+          1723
+        ],
+        "version": "2.1.1-beta.2",
+        "body": "<!-- release: v2.1.1-beta.2 -->\n## House Plan 2.1.1-beta.2\n\n**Мебель в первом кадре 3D.** House Plan готовит полные модели мебели и компилирует шейдеры параллельно. При повторном открытии используются GLB из кэша браузера, а обновления значков устройств объединяются в одном кадре. [#1720](https://github.com/Matysh/houseplan-card/issues/1720) · [#1722](https://github.com/Matysh/houseplan-card/issues/1722) · [#1723](https://github.com/Matysh/houseplan-card/issues/1723)\n\n**Возврат к плану.** Исправлено зависание 3D при возврате на вкладку дашборда Home Assistant. Если модель мебели временно не загрузилась, House Plan пытается повторить загрузку при возврате на вкладку или после восстановления соединения. [#1719](https://github.com/Matysh/houseplan-card/issues/1719) · [#1721](https://github.com/Matysh/houseplan-card/issues/1721)\n\n## English\n\n**Furniture in the first 3D frame.** House Plan prepares complete furniture models and compiles shaders in parallel. Reopening the plan uses cached GLBs, while device icon updates are combined into one frame. [#1720](https://github.com/Matysh/houseplan-card/issues/1720) · [#1722](https://github.com/Matysh/houseplan-card/issues/1722) · [#1723](https://github.com/Matysh/houseplan-card/issues/1723)\n\n**Returning to the plan.** Fixed a 3D freeze when returning to the Home Assistant dashboard tab. House Plan retries furniture models that temporarily failed to load when you return to the tab or the connection is restored. [#1719](https://github.com/Matysh/houseplan-card/issues/1719) · [#1721](https://github.com/Matysh/houseplan-card/issues/1721)\n\n[Состав версии / Full changelog](https://github.com/Matysh/houseplan-card/milestone/22)\n",
+        "technical": {
+          "ru": "## v2.1.1-beta.2 — 2026-12-08\n\n- Если мебель из каталога временно не загрузилась, House Plan повторяет загрузку при возврате на вкладку или восстановлении связи с Home Assistant (#1721).\n- Шейдеры 3D компилируются параллельно с загрузкой мебели из каталога, чтобы первый живой кадр появился быстрее (#1723).\n- Живой 3D-план появляется быстрее благодаря объединению обновлений значков устройств в одном кадре (#1722).\n- При входе в 3D сразу отображаются готовые модели мебели из каталога. Повторное открытие использует браузерный кэш GLB (#1720).\n- Исправлено зависание 3D с мебелью из каталога при возврате на вкладку дашборда Home Assistant (#1719).\n- Уведомления о предпросмотре и сохранении этажа через MCP используют идентификаторы своих переводов (#1718).",
+          "en": "## v2.1.1-beta.2 — 2026-12-08\n\n- Retry catalog furniture that temporarily failed to load when returning to the tab or reconnecting to Home Assistant (#1721).\n- Compile common 3D shaders while catalog models load to show the first live frame sooner (#1723).\n- Draw the first live 3D view sooner by combining asynchronous device icon updates into one frame (#1722).\n- Show ready catalog furniture models in the first live 3D frame and reuse cached GLB files when reopening the plan (#1720).\n- Fix a 3D freeze with catalog furniture when returning to a Home Assistant dashboard view (#1719).\n- Give MCP floor preview and save notifications their translation identifiers (#1718)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -583319,7 +583448,8 @@
     "ship-review:prepare:4894440d-6c2c-4e1d-ab4a-8ffa28124ba2": "5a2552c73b2191f0cc65fdb86205e04d5c892ca0aea6787c5c134d016fb12469",
     "ship-review:result:aade653a-6d39-41df-8598-685dbe818ae0": "3bba3f5bae82fb5e6309fa63ec28c1899db5cbd8df70d355ff5d31b03df385bc",
     "beta211b2-20261208:publish:runner-report": "d7e6ead712488fd8ae7117324fb26d9a18e4ea919a0efecfa38e2cfff624185f",
-    "beta211b2-20261208:publish:metrics": "89d6864efaba3c436c71ec6c577dfa9c27b5681f9292c940767bec51dd741bba"
+    "beta211b2-20261208:publish:metrics": "89d6864efaba3c436c71ec6c577dfa9c27b5681f9292c940767bec51dd741bba",
+    "beta211b2-20261208:publish:prepared:f1667f98-1f4b-4fe0-9090-e6e030ca518c": "ceb5cada27f77bc1ef45eb3bd5e9af90bd71fd76327b2d7f5e871e6c758f5e01"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
