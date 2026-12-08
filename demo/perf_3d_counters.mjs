@@ -190,26 +190,35 @@ if (addressedOnly) {
   const glyph = await run(async () => {
     const { card, host, frame } = window.__t;
     const children = [...card.renderRoot.querySelectorAll('.dev[data-hp-3d-native] .device-core ha-icon')];
-    const icon = children.find(node => node.shadowRoot?.querySelector('path[d]')?.getAttribute('d'));
-    const id = icon.closest('.dev').dataset.id;
-    const path = icon.shadowRoot.querySelector('path[d]');
-    const ink = () => host().markers.find(marker => marker.id === id)?.faces[0]?.glyph?.paths[0]?.d;
-    const before = ink();
+    const icons = new Map();
+    for (const icon of children) {
+      const id = icon.closest('.dev').dataset.id;
+      const path = icon.shadowRoot?.querySelector('path[d]');
+      const ink = () => host().markers.find(marker => marker.id === id)?.faces[0]?.glyph?.paths[0]?.d;
+      if (path && ink() === path.getAttribute('d')) icons.set(id, { path, ink });
+      if (icons.size === 2) break;
+    }
+    if (icons.size !== 2) throw Error('Expected two distinct markers with native SVG ink');
+    const [first, second] = icons.values();
+    const paths = [first, second];
+    const before = paths.map(({ ink }) => ink());
     window.__c.take();
-    // Reproduces an HA iconset resolving a new path after the Lit update:
-    // nothing else changes in the card, particularly not the source hass.
-    const after = 'M2 2H22V22H2Z';
-    path.setAttribute('d', after);
+    // Let two iconset changes reach MutationObserver in separate microtask
+    // batches before the browser paints. No hass or Lit tick is needed.
+    const after = ['M2 2H22V22H2Z', 'M4 4H20V20H4Z'];
+    first.path.setAttribute('d', after[0]);
+    await new Promise(resolve => queueMicrotask(() => queueMicrotask(resolve)));
+    second.path.setAttribute('d', after[1]);
     const deadline = performance.now() + 3000;
-    while (ink() !== after && performance.now() < deadline) await frame();
+    while (paths.some(({ ink }, i) => ink() !== after[i]) && performance.now() < deadline) await frame();
     await frame();
     const changed = window.__c.take();
     for (let i = 0; i < 3; i++) await frame();
-    return { before, after, actual: ink(), changed, idle: window.__c.take().frames ?? 0 };
+    return { before, after, actual: paths.map(({ ink }) => ink()), changed, idle: window.__c.take().frames ?? 0 };
   });
-  assert.notEqual(glyph.before, glyph.after);
-  assert.equal(glyph.actual, glyph.after);
-  assert.equal(glyph.changed.frames, 1);
+  assert.ok(glyph.before.every((value, i) => value !== glyph.after[i]), 'both SVG paths must change');
+  assert.deepEqual(glyph.actual, glyph.after);
+  assert.equal(glyph.changed.frames, 1, 'glyph changes before a paint must share a frame');
   assert.equal(glyph.idle, 0);
   const freshness = await run(async () => {
     const { card, host, frame } = window.__t;

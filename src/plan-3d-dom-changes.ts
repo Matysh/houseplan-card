@@ -31,7 +31,7 @@ export class Plan3dDomChanges {
   private readonly glyphs = new Map<HTMLElement, MutationObserver>();
   private readonly dirty = new Set<HTMLElement>();
   private whole = true;
-  private wakeQueued = false;
+  private wakeFrame?: number;
   private disposed = false;
   private readonly themeChanged = (): void => {
     this.whole = true;
@@ -77,10 +77,11 @@ export class Plan3dDomChanges {
   }
 
   private wakeChanged(): void {
-    if (this.wakeQueued || this.disposed || !this.whole && !this.dirty.size) return;
-    this.wakeQueued = true;
-    queueMicrotask(() => {
-      this.wakeQueued = false;
+    if (this.wakeFrame !== undefined || this.disposed || !this.whole && !this.dirty.size) return;
+    // HA icons can deliver separate mutations before the next browser paint.
+    // Accumulate their owners so that they share one 3D submission.
+    this.wakeFrame = this.stage.ownerDocument.defaultView?.requestAnimationFrame(() => {
+      this.wakeFrame = undefined;
       if (!this.disposed && (this.whole || this.dirty.size)) this.wake();
     });
   }
@@ -181,6 +182,7 @@ export class Plan3dDomChanges {
 
   dispose(): void {
     this.disposed = true;
+    if (this.wakeFrame !== undefined) this.stage.ownerDocument.defaultView?.cancelAnimationFrame(this.wakeFrame);
     this.content.disconnect();
     this.theme.disconnect();
     this.colorScheme?.removeEventListener('change', this.themeChanged);

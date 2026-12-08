@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Draw the first live 3D view sooner by combining asynchronous device icon updates into one frame (#1722).
 - Show ready catalog furniture models in the first live 3D frame and reuse cached GLB files when reopening the plan (#1720).
 - Fix a 3D freeze with catalog furniture when returning to a Home Assistant dashboard view (#1719).
 - Give MCP floor preview and save notifications their translation identifiers (#1718).

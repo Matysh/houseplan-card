@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1722,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Reduces unnecessary 3D frames caused by asynchronous Home Assistant icon updates in the stable renderer."
+}
