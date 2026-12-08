@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37278,
+  "revision": 37279,
   "nextTicket": 920,
   "nextFence": 920,
   "tasks": {
@@ -6985,34 +6985,24 @@
     },
     "1722": {
       "issue": 1722,
+      "branch": "codex/1722-webgl-startup",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1722-webgl-startup",
-      "materialSha": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 919,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1796745892786,
-      "reviewEntry": 1,
-      "patchId": "dd3a2f29cdcf6fa17ab94309f19beee6c2ba7c11",
-      "changedFiles": [
-        "demo/perf_3d_counters.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.0/1722.json",
-        "src/plan-3d-dom-changes.ts"
-      ],
-      "s6": {
-        "id": "20261208T160158594-8074dcaa",
-        "requestId": "s6:1722:6a6afb7f1ed22f303c7b61118ceac5d7",
-        "runId": 48097679049,
-        "materialSha": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-        "status": "passed",
-        "finishedAt": "2026-12-08T16:04:08.112Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48097679049",
-        "execution": "github"
+      "status": "S8-merged",
+      "expectedBase": "d67d8810615343b0a67eafcf60ed0caa170901b4",
+      "mergedSha": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
+      "mergedAt": 1796745922597,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -7906,27 +7896,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1722,
-    "worker": "finish",
-    "token": "919:finish:f7d1aa45-5337-463f-87a6-330dfed8cd9c:finish:1:admit",
-    "fence": 919,
-    "materialSha": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-    "expectedBase": "d67d8810615343b0a67eafcf60ed0caa170901b4",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796745897948,
-    "expiresAt": 1796749515370,
-    "patchId": "dd3a2f29cdcf6fa17ab94309f19beee6c2ba7c11"
-  },
+  "active": null,
   "events": {
-    "finish:f7d1aa45-5337-463f-87a6-330dfed8cd9c:finish:2:synchronized": {
-      "digest": "fc586a2095c7ad8a70366411bca67dc00c3cda0563dd44ba4ce7bd11c296f144",
-      "issue": 1722
-    },
-    "finish:f7d1aa45-5337-463f-87a6-330dfed8cd9c:finish:3:s6-complete": {
-      "digest": "3698460e73b918380772fab56e63cc3d594481c20b10a799bc8a2a363e1c1f15",
-      "issue": 1722
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
