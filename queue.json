@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37444,
+  "revision": 37445,
   "nextTicket": 922,
   "nextFence": 922,
   "tasks": {
@@ -6936,7 +6936,16 @@
         "docs/release-ledger/v2.1.0/1721.json",
         "src/houseplan-card.ts",
         "src/model-assets.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261208T170841749-ddca2b24",
+        "name": "Тесты для задачи #1721 (перед слиянием)",
+        "reportPath": "/tmp/hp-1721-local-validation/runs/20261208T170841749-ddca2b24/report.json",
+        "materialSha": "326c7fc3e930a185edae0625b7d3d6e622d9222d",
+        "status": "passed",
+        "finishedAt": "2026-12-08T17:08:45.629Z",
+        "failures": []
+      }
     },
     "1722": {
       "issue": 1722,
@@ -7912,9 +7921,9 @@
     "fence": 921,
     "materialSha": "326c7fc3e930a185edae0625b7d3d6e622d9222d",
     "expectedBase": "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796749642052,
-    "expiresAt": 1796750013641,
+    "expiresAt": 1796753327022,
     "patchId": "abc2fe145e2f95e103ab0ec58c0b6b1b3a6e7bd3"
   },
   "events": {
@@ -7932,6 +7941,10 @@
     },
     "finish:4c624389-8e5d-4d90-8a73-b2d7652ef022:finish:3:synchronized": {
       "digest": "b054d98b156c90183051274551a130533ed473dcb81b06ec47e8317a4fe1355b",
+      "issue": 1721
+    },
+    "finish:4c624389-8e5d-4d90-8a73-b2d7652ef022:finish:4:s6-complete": {
+      "digest": "0ac4b92fcadd96692c80b608e0fd2f2df6d39585e18688e283646942caa68d34",
       "issue": 1721
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
