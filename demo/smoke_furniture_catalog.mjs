@@ -164,7 +164,7 @@ try {
         const paint = viewport.onPaint;
         viewport.onPaint = frame => {
           if (frame.complete && !stats.first) stats.first = {
-            furniture: this.world.labModels.group.children.length, proxies: this.world.stockShadows.children.length,
+            furniture: this.world.labModels.group.children.length, shadowCasters: this.world.labModels.stockShadowCasters.children.length,
             shadows: this.world.labModels.shadows.length, fallback: this.world.furniture.children.length,
           };
           paint(frame);
@@ -215,15 +215,15 @@ try {
     return {
       config: structuredClone(card._decorList),
       stock: input?.modelShapes?.map(shape => [shape.id, shape.height_cm, shape.elevation_cm]),
-      proxies: world.stockShadows.children.length,
+      shadowCasters: world.labModels.stockShadowCasters.children.length,
       fallback: world.furniture.children.length,
     };
   });
   const firstFrame = await page.evaluate(() => window.__stockStartup.first);
   assert.ok(firstFrame);
   assert.deepEqual({ ...firstFrame, shadows: local ? count : firstFrame.shadows },
-    { furniture: count, proxies: count, shadows: count, fallback: 0 });
-  assert.equal(rendered.proxies, count);
+    { furniture: count, shadowCasters: count, shadows: count, fallback: 0 });
+  assert.equal(rendered.shadowCasters, count);
   assert.equal(rendered.fallback, 0);
   assert.deepEqual(rendered.stock?.[0], ['stock-0', 84, 12]);
   assert.deepEqual(rendered.config, decor);
