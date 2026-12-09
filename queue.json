@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38588,
+  "revision": 38589,
   "nextTicket": 945,
   "nextFence": 945,
   "tasks": {
@@ -8060,6 +8060,10 @@
       "digest": "41a88f5ec907ab4533702fc918c20e99094e2db6e41c64920187ca185fa62530",
       "issue": 1739
     },
+    "github:48325622396:1:completions:message:7ebd24e0e0333d7e695bf8af5f175640f042fceaaab3274b8a20f710d4f8d767": {
+      "digest": "c9dfbc29572e7c2b0441d54d854f2130c2049c31bd8d899cfbe563e88940aa4a",
+      "issue": 1739
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8144,7 +8148,8 @@
         "reviewChanges": "### Цель и результат\n`bundle-sync` (шаг S6 `demo-assets`) больше не изменяет отслеживаемые файлы. Карта иконок стенда стала игнорируемым артефактом подготовки, как и копии бандла в `demo/srv/assets`. Ветка `claude/1739-untrack-demo-icons`.\n\n### Решение и альтернативы\n- `git rm --cached demo/srv/assets/icons.js` и строка в `.gitignore` рядом с другими копиями бандла. `f1.svg`, `garden.svg`, `wide.svg` остаются в Git: это исходные фикстуры, а не вывод генератора.\n- `demo/ui-lab/server.mjs`: `/assets/icons.js` отвечает `renderDemoIcons(config.repoRoot).text`. Лаборатория берёт бандл из `dist` после `npm run build` и `bundle-sync` не запускает, поэтому без генерации на запрос она отдала бы отсутствующий или устаревший файл. Попутный эффект: новые ссылки `mdi:*` видны без перезапуска лаборатории.\n- Остальные потребители не меняются. `demo/docs/capture.mjs` и `catalog/measure.mjs` сами вызывают `bundle-sync`. `smoke_iso_flat_parity` и `capture-environment` уже проверяют, есть ли файл. `daycycle-material` (#1276) сверяет байты с генератором. Игнорируемый файл не попадает в `git status`, поэтому допуск `' M '` для него теперь не срабатывает, но я его оставил: он нужен для старых checkout и синтетического теста.\n- Отклонённые варианты. Закоммитить свежую карту и добавить проверку свежести: карта снова устареет с первой новой иконкой, а ради стенда появится ещё один обязательный гейт. Терпеть грязный `icons.js` в `finish`: это лечение симптома и исключение в обвязке.\n\n### Риски и места для внимания\n- Свежий clone без `bundle-sync` больше не содержит карты. Для `demo/serve.mjs` это не новое условие: бандл в `demo/srv/assets` тоже не отслеживается, и стенд без подготовки не работает в любом случае.\n- `renderDemoIcons` на каждый запрос сканирует `src/` и `demo/` (около тысячи файлов). Для локальной лаборатории, где страница загружается редко, это приемлемо.\n- Новый контракт в `process-next/test/catalog.test.mjs` охватывает выводы `product-build`, `test-build` и `demo-assets`. Для выводов-каталогов он проверяет дочерний путь, потому что правило `dir/` срабатывает только на существующем каталоге.\n\n### Проверки и ограничения\nВ WSL (`~/hp-icons`, Node 22):\n- `node --test test/ui-lab-server.test.mjs process-next/test/demo-icons.test.mjs process-next/test/catalog.test.mjs test/bundle-sync.test.mjs test/daycycle-material.test.mjs` — 35/35.\n- Отрицательные контроли. При возврате `icons.js` в индекс и без строки `.gitignore` контракт каталога падает («preparation outputs must not be tracked»). При возврате отдачи файла в UI-lab тест сервера падает.\n- На реальном дереве `npm run build && node scripts/bundle-sync.mjs` завершились с кодом 0, и `git status` показал только изменения задачи.\n- `plan` выбирает 5 файлов, включая дополнения исполнителя `test/bundle-sync.test.mjs` и `test/daycycle-material.test.mjs`.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
