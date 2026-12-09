@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38943,
+  "revision": 38944,
   "nextTicket": 952,
   "nextFence": 952,
   "tasks": {
@@ -6997,7 +6997,7 @@
       "ownerDecision": null,
       "ticket": 951,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796834915186,
       "reviewEntry": 1,
       "patchId": "82da39f7d246d3806ac033472c0a231e6c4eed0b",
@@ -7012,7 +7012,16 @@
         "src/agent-floor-dialog.ts",
         "src/houseplan-card.ts",
         "src/version-recovery-card.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261209T164857671-13ae4780",
+        "name": "Тесты для задачи #1744 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1744-local/.git/process-next/runs/20261209T164857671-13ae4780/report.json",
+        "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
+        "status": "passed",
+        "finishedAt": "2026-12-09T16:49:07.731Z",
+        "failures": []
+      }
     },
     "1749": {
       "issue": 1749,
@@ -7975,9 +7984,9 @@
     "fence": 951,
     "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
     "expectedBase": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796834919857,
-    "expiresAt": 1796835226686,
+    "expiresAt": 1796838548546,
     "patchId": "82da39f7d246d3806ac033472c0a231e6c4eed0b"
   },
   "events": {
@@ -8128,6 +8137,34 @@
         "layer": "product",
         "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
         "phase": "sync"
+      }
+    },
+    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:3:s6-complete": {
+      "digest": "2c308007cdcfe87ee270cacbe21ddaf446becde3382e200e69b88c678281e856",
+      "issue": 1744,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1744,
+        "at": 1796834948546,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
+        "phase": "review",
+        "evidence": {
+          "id": "20261209T164857671-13ae4780",
+          "name": "Тесты для задачи #1744 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1744-local/.git/process-next/runs/20261209T164857671-13ae4780/report.json",
+          "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
+          "status": "passed",
+          "finishedAt": "2026-12-09T16:49:07.731Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Контроллер владеет состоянием ИИ-черновика/правки, URL-ссылкой и HTTP-операциями; функции диалогов получают только данные презентации и переводы. Главная карточка остаётся владельцем общего намерения импорта, lazy-старта редактора и обновления серверной конфигурации. Интерфейс хоста — 15 членов; карточка короче на 269 строк, без новых явных any, без изменения API и эталонов.\n\nПроверьте границы: повторная проверка полномочий после ответов и lazy-старта; общий токен импорта; неотправленная правка не применяет ничего; обновление конфигурации только для более новой ревизии. Ключи i18n, DOM-хуки и пути API не менялись.\n\nНа кандидате 618aa84280: существующий Chromium smoke прошёл (ссылка/импорт/помощь, закрытие предпросмотра, конфликт и подтверждение правки); backend ИИ-черновиков и правок — 18 passed; на локальном настоящем HA 2026.11.3 прошли ввод с пустого плана, копирование запроса, выключенный opt-in, скачивание скилла, предпросмотр из файла без преждевременной записи, ссылка с подтверждением нового этажа, предпросмотр и применение правки с проверкой записи в HA. Два существующих golden (пустой экран и компактный экран первого пространства) — 0 отличавшихся пикселей. Начальный View по релизному gzip-измерителю: 543 585 Б → 544 054 Б (+0,086 %, в допуске).",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
