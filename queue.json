@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38277,
+  "revision": 38278,
   "nextTicket": 938,
   "nextFence": 938,
   "tasks": {
@@ -7021,7 +7021,23 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796823269913,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "6f0785f7e01802df45d9a3fa6918fb7aa6dcbe6d",
+      "changedFiles": [
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/manifest.json",
+        "demo/smoke_furniture_catalog.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/RELEASE-NOTES.md",
+        "docs/changelog_user_stable_en.md",
+        "docs/changelog_user_stable_ru.md",
+        "docs/release-ledger/cycle.json",
+        "package-lock.json",
+        "package.json",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7920,10 +7936,11 @@
     "token": "937:release-return-finish:e8c168b0-7db0-46ac-b4c7-c524e2fb1022:finish:1:admit",
     "fence": 937,
     "materialSha": "c27d07e69751bf08b92c10be87d438b1b51de5e1",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "3775856155db2b306837801bec9d7ee88fd7c77d",
+    "phase": "testing",
     "admittedAt": 1796823278252,
-    "expiresAt": 1796823578252
+    "expiresAt": 1796823612294,
+    "patchId": "6f0785f7e01802df45d9a3fa6918fb7aa6dcbe6d"
   },
   "events": {
     "github:48313641474:1:completions:message:d27da5e215b5ffddf248119bc864ae5da0473bf8a5ca46df7798a7ff21d2c037": {
@@ -7936,6 +7953,10 @@
     },
     "github:48313641474:1:completions:message:4a515254853b977a671855796c4453ee4c5ef662456fc949dc742ce5869c5b49": {
       "digest": "a8ff784815f6b5b0623b61e3b30b4a1914ee6019092a72ee2bde1113506bc78d",
+      "issue": 1735
+    },
+    "release-return-finish:e8c168b0-7db0-46ac-b4c7-c524e2fb1022:finish:2:synchronized": {
+      "digest": "74d01195199bbf85ea6258c9d6632e959286d59df0ca31ab9af0e0b5fee7bb23",
       "issue": 1735
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
