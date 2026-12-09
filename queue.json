@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38441,
+  "revision": 38442,
   "nextTicket": 943,
   "nextFence": 942,
   "tasks": {
@@ -7017,7 +7017,7 @@
       "ownerDecision": null,
       "ticket": 941,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796825139239,
       "reviewEntry": 3,
       "patchId": "bf9d23e0ba13f0a2e9ae04e7c3e0824ca790bfda",
@@ -7044,6 +7044,15 @@
         "at": 1796824944968,
         "entry": 2,
         "eventId": "stable211-return:5cc46a6b-b6cf-47f8-998f-3df2de738914:finish:2:expire:return:1735"
+      },
+      "s6": {
+        "id": "20261209T140601365-a009a032",
+        "name": "Тесты для задачи #1735 (перед ревью)",
+        "reportPath": "/home/matysh/hp-release-211-stable/.git/process-next/runs/20261209T140601365-a009a032/report.json",
+        "materialSha": "a5461affee77a823e8aad251ff5ac3c103a3075d",
+        "status": "passed",
+        "finishedAt": "2026-12-09T14:11:46.832Z",
+        "failures": []
       }
     },
     "1736": {
@@ -7999,9 +8008,9 @@
     "fence": 941,
     "materialSha": "a5461affee77a823e8aad251ff5ac3c103a3075d",
     "expectedBase": "e731cb65a5b5594d6255434090b457914b2e522b",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796825144714,
-    "expiresAt": 1796825743151,
+    "expiresAt": 1796829108400,
     "patchId": "bf9d23e0ba13f0a2e9ae04e7c3e0824ca790bfda"
   },
   "events": {
@@ -8297,6 +8306,34 @@
         "layer": "infra",
         "materialSha": "c401539434d6b1b700e063fb3626ee21ba38b7bd",
         "delivered": true
+      }
+    },
+    "stable211-return:03a28b36-dcc1-448f-8913-3b87bdfa1314:finish:3:s6-complete": {
+      "digest": "effb671ed6228999382533c8852872ccc23ecd65670954ee52e4951e61f19587",
+      "issue": 1735,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1735,
+        "at": 1796825508400,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "a5461affee77a823e8aad251ff5ac3c103a3075d",
+        "phase": "review",
+        "evidence": {
+          "id": "20261209T140601365-a009a032",
+          "name": "Тесты для задачи #1735 (перед ревью)",
+          "reportPath": "/home/matysh/hp-release-211-stable/.git/process-next/runs/20261209T140601365-a009a032/report.json",
+          "materialSha": "a5461affee77a823e8aad251ff5ac3c103a3075d",
+          "status": "passed",
+          "finishedAt": "2026-12-09T14:11:46.832Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
