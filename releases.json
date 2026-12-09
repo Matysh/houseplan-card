@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2206,
+  "revision": 2207,
   "active": "beta211b4-20261209",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -589539,7 +589539,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.1-beta.4",
         "candidate": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f",
         "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
         "issues": [
@@ -600186,6 +600186,192 @@
         "source": "chat",
         "sourceRef": "chat:request_user_input_async/call_e09acd679e6540b88e7b20de85fe0f76",
         "decisionText": "Принять замер и выпустить бету"
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.1-beta.4",
+          "candidate": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f",
+          "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
+          "issues": [
+            {
+              "number": 1707,
+              "commits": [
+                "0f7d8379e78f41a8cecda7300f91939f39f4bf01"
+              ]
+            },
+            {
+              "number": 1708,
+              "commits": [
+                "6ca9ca35ea701fc8bdd41b0638b17df7556b086a",
+                "aee78e8e9538db471766030172073ee5d255449b"
+              ]
+            },
+            {
+              "number": 1709,
+              "commits": [
+                "5f84d05922cdf595d19019f467e23b988a22774f"
+              ]
+            },
+            {
+              "number": 1710,
+              "commits": [
+                "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9"
+              ]
+            },
+            {
+              "number": 1711,
+              "commits": [
+                "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b"
+              ]
+            },
+            {
+              "number": 1712,
+              "commits": [
+                "dd3b9b2dda7386becb08ac4557551688ec619c34"
+              ]
+            },
+            {
+              "number": 1713,
+              "commits": [
+                "3c628f1b7b6df34bad890a15201978d0a8e32592"
+              ]
+            },
+            {
+              "number": 1714,
+              "commits": [
+                "0978c18a7e2310d2939c3ce4b5496b1365000415",
+                "0b90e7e180f876217019c9bd64c8fde76c7965bb",
+                "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+                "958a6197225c8f103ddaafa5af05e48d9c267568"
+              ]
+            },
+            {
+              "number": 1716,
+              "commits": [
+                "d10827a201ba4e9a3987d6457ea62901d7c19c36",
+                "d89f0f65969f847943d5965ccd50371c9a6e95db"
+              ]
+            },
+            {
+              "number": 1718,
+              "commits": [
+                "98561c4eb4d3c086508386a57fe67bc01694157f"
+              ]
+            },
+            {
+              "number": 1719,
+              "commits": [
+                "c4995858076b8a08407387847820b4fb4a57ed52"
+              ]
+            },
+            {
+              "number": 1720,
+              "commits": [
+                "d67d8810615343b0a67eafcf60ed0caa170901b4"
+              ]
+            },
+            {
+              "number": 1721,
+              "commits": [
+                "326c7fc3e930a185edae0625b7d3d6e622d9222d"
+              ]
+            },
+            {
+              "number": 1722,
+              "commits": [
+                "e7e501323a5b45aad7f5d60b38a73fc37fb3f219"
+              ]
+            },
+            {
+              "number": 1723,
+              "commits": [
+                "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf"
+              ]
+            },
+            {
+              "number": 1725,
+              "commits": [
+                "64c817ccb1d37211a9b66d2b82da746381c479f3",
+                "9bc1fc943de99fccb680b737610c6047bf892851",
+                "e38149cf297d2aa3c71da3b0b544644dad37814e"
+              ]
+            },
+            {
+              "number": 1726,
+              "commits": [
+                "022dae44176a7950c8de45dc79755b0b1e383bb1",
+                "7d7f4e76327cda4ed1046d17494139572866828c",
+                "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e"
+              ]
+            },
+            {
+              "number": 1727,
+              "commits": [
+                "19039092515485a6c792f4181c5066c022b62027",
+                "1ba94416e5a49c607cf94067a96d2e7ff917f049",
+                "5288110cf8a42155e05f64bba9a8794f28109681",
+                "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
+                "c909e24bcc343ab4ea68fd80ac1166c79cdd8237"
+              ]
+            },
+            {
+              "number": 1728,
+              "commits": [
+                "cdf115de3c6bb93d3d3c707f57ec742162d434b5"
+              ]
+            },
+            {
+              "number": 1729,
+              "commits": [
+                "180d2a39b02be85428f6c0ac2c487d65bcb9bc66"
+              ]
+            },
+            {
+              "number": 1731,
+              "commits": [
+                "6c72e3c1129ccb681f84911179e9df4fecb046d4"
+              ]
+            },
+            {
+              "number": 1732,
+              "commits": [
+                "6bb0077099665aa6e234634c96d7ea0124b188dc"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1707,
+          1708,
+          1709,
+          1710,
+          1711,
+          1712,
+          1713,
+          1714,
+          1716,
+          1718,
+          1719,
+          1720,
+          1721,
+          1722,
+          1723,
+          1725,
+          1726,
+          1727,
+          1728,
+          1729,
+          1731,
+          1732
+        ],
+        "version": "2.1.1-beta.4",
+        "body": "<!-- release: v2.1.1-beta.4 -->\n## House Plan 2.1.1-beta.4\n\nВ настройках пространства можно задать высоту подписей комнат и показаний над полом в 3D. [#1729](https://github.com/Matysh/houseplan-card/issues/1729)\n\nВ 3D свет проходит над низкой перегородкой в соседнюю комнату, освещает верхнюю грань перегородки и оставляет тень у основания. Верхний срез стены над дверью сохраняет ровный цвет. В 2D перегородка блокирует свет независимо от высоты. [#1731](https://github.com/Matysh/houseplan-card/issues/1731)\n\nТени каталожной мебели учитывают крупные просветы модели. Например, изголовье кровати больше не отбрасывает тень от всего габарита кровати. [#1732](https://github.com/Matysh/houseplan-card/issues/1732)\n\n## English\n\nSet the height of room labels and readings above the floor in each space's 3D settings. [#1729](https://github.com/Matysh/houseplan-card/issues/1729)\n\nIn 3D, light passes over a low partition into the next room, lights its top, and leaves a shadow at its base. The wall cut above the door stays uniform. In 2D, the partition blocks light regardless of height. [#1731](https://github.com/Matysh/houseplan-card/issues/1731)\n\nShadows from catalog furniture preserve large gaps in the model. A headboard casts a shadow shaped by the model's geometry. [#1732](https://github.com/Matysh/houseplan-card/issues/1732)\n\n[Состав версии / Full changelog](https://github.com/Matysh/houseplan-card/milestone/22)\n",
+        "technical": {
+          "ru": "## v2.1.1-beta.4 — 2026-12-09\n\n- Тени каталожной мебели в 3D сохраняют крупные просветы модели: изголовье больше не превращает всю кровать в сплошной блок для света. (#1732)\n\n- В 3D свет проходит над низкой перегородкой в соседнюю комнату и освещает верхнюю грань перегородки. Верхний срез стены над дверью сохраняет ровный цвет. (#1731)\n\n- В настройках 3D пространства можно задать высоту названий комнат и показаний над полом (#1729).",
+          "en": "## v2.1.1-beta.4 — 2026-12-09\n\n- Catalog furniture casts 3D lamp and sun shadows through its large gaps, instead of blocking light with its entire bounding box. (#1732)\n\n- In 3D, light reaches the next room over a low wall and illuminates its top. The wall cut above a door stays uniform. (#1731)\n\n- Set the height of room names and readings above the floor in each space's 3D settings (#1729)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -607543,7 +607729,8 @@
     "ship-review:result:e88a5fe2-8e97-4a8c-a65c-93706591b023": "d3e8e78e4add8867e405ea70f3f855fa5dff4941e5d1797f3a685e0e0a572a90",
     "beta211b4-20261209:publish:runner-report": "e6ff6ff005166ea328a9b16a487a1fc0f8a224b16b77cfcdc6c2e40aa0370010",
     "beta211b4-20261209:publish:metrics": "93963cf67a2ead45ba980e2edafbf51ce89684a5d5b56a7d59a14a61785ed87e",
-    "beta211b4-20261209:accept-metrics:7a29f2e356": "d5d624e49b91f0e83137ddc0e83abb6fb46dd6f9ed32b5e14c416030dcad15ff"
+    "beta211b4-20261209:accept-metrics:7a29f2e356": "d5d624e49b91f0e83137ddc0e83abb6fb46dd6f9ed32b5e14c416030dcad15ff",
+    "beta211b4-20261209:publish:prepared:95b51386-6b9a-4507-8b9e-eaf4859dfa48": "40e2e9f09ff625706ad672c2afe47f5f74eb8e706c72b20b6be9fa983e4ec2b0"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
