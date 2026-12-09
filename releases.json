@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2242,
+  "revision": 2243,
   "active": "beta212b1-20261210",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -617694,14 +617694,14 @@
       "kind": "beta",
       "branch": "release/2.1.2-beta.1",
       "sourceSha": "fb162e27571c490af0c804b1277fc59b71e01d28",
-      "sha": "fb162e27571c490af0c804b1277fc59b71e01d28",
+      "sha": "233c39c44e559e690cf7be77b37062b732917e63",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
-        "tag": "v2.1.2-beta.1",
-        "candidate": "fb162e27571c490af0c804b1277fc59b71e01d28",
+        "tag": null,
+        "candidate": "233c39c44e559e690cf7be77b37062b732917e63",
         "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
         "issues": [
           {
@@ -617830,7 +617830,14 @@
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
-      "portToDev": [],
+      "portToDev": [
+        {
+          "from": "fb162e27571c490af0c804b1277fc59b71e01d28",
+          "to": "233c39c44e559e690cf7be77b37062b732917e63",
+          "syncMode": "merge",
+          "status": "pending"
+        }
+      ],
       "diagnostics": []
     }
   },
@@ -625264,7 +625271,8 @@
     "github:48314778060:1:complete:completion:6d09cf5e-0cef-4b5d-b2e6-cd95a88f9223": "cb0a19b59ab9bfc0694eb4e5f7b532bf22c40ee594db052722b6f918270227b8",
     "github:48314778060:1:complete:completion:da443fff-c3d9-43f1-ac75-f807b50f504d": "7e80d067bf03f2a20c3d68fd73f0cb7024508c130341f5d58a58d893339cdbea",
     "github:48325293796:1:complete:completion:5e4bd0d0-b53d-49b2-a39a-9745dcd28063": "b25b8085708f88e6b17f2b4efb86f3f19a05a71622eeefed9abef8bf6770ef55",
-    "beta212b1-20261210:create": "e1f2a811d31b020801c63a9be05e1fd35e333c149dc06f4569bef7399d9c46c1"
+    "beta212b1-20261210:create": "e1f2a811d31b020801c63a9be05e1fd35e333c149dc06f4569bef7399d9c46c1",
+    "beta212b1-20261210:prepared": "c02d34ff33a2aab0ee68880565caeb7c6d82b6377721f224b230a860a97d9e40"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
