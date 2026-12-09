@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
+import { gridVisualUnits } from '../test-build/grid-scale.js';
+import { isoDisplayWallHeight } from '../test-build/iso-projection.js';
 
 // Execute the real small publication/intent boundary without bootstrapping
 // Lit or HA in Node. Only its external paint/host ports are supplied here.
@@ -198,6 +200,7 @@ test('#1454 ready View consumes retained light during background refresh, never 
   const old={fingerprint:'accepted-light'},current={fingerprint:'current-light'};
   let builds=0;
   const card=boundaryFixture('_resolveLightBarriers',{
+    gridVisualUnits,isoDisplayWallHeight,
     resolveLightBarrierRevision:()=>current,
     lruRead:()=>({hit:false}),lruWrite(){},NORM_W:1000,
     buildLightBarrierScene(){builds++;return current;},

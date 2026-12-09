@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Set the height of room names and readings above the floor in each space's 3D settings (#1729).
+## v2.1.1-beta.3 — 2026-12-09
+
 - Keep detached dashboard cards from restarting furniture catalog reads and resume catalog loading when the card returns. (#1725)
 - Let light clear low 3D partitions while retaining their physical shadow, and illuminate their upper faces (#1726).
 - Use a free 3D device outline above a low wall, retaining wall-contact outlines where their vertical ranges overlap (#1727).
