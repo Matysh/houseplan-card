@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39175,
+  "revision": 39176,
   "nextTicket": 955,
   "nextFence": 955,
   "tasks": {
@@ -6894,7 +6894,8 @@
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/testing-notes/2026-12-09-flat-catalog-switch-1742.md"
-      ]
+      ],
+      "s6": null
     },
     "1744": {
       "issue": 1744,
@@ -7958,9 +7959,9 @@
     "fence": 954,
     "materialSha": "4983bf410709d0ea543432bcf844bd1608e6818c",
     "expectedBase": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796840975190,
-    "expiresAt": 1796841282379,
+    "expiresAt": 1796844589110,
     "patchId": "c0de1a03292d0199cdf070b43eb2f1c089391c9d"
   },
   "events": {
@@ -8050,6 +8051,10 @@
     },
     "finish:06c83609-9076-48db-b510-911ff76caca6:finish:2:synchronized": {
       "digest": "1d0b4288e190a910945b66dac88e3845eb0e8080c698562fbf975b86cb6e2393",
+      "issue": 1742
+    },
+    "finish:06c83609-9076-48db-b510-911ff76caca6:finish:3:s6-complete": {
+      "digest": "2fc22536713c67fbf448671ed685aa1e092ccc61109b54ac02913072bf55a94c",
       "issue": 1742
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
