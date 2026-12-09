@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39524,
+  "revision": 39525,
   "nextTicket": 965,
   "nextFence": 965,
   "tasks": {
@@ -8225,6 +8225,10 @@
       "digest": "a3831c06ed52b18cfc3f4a7069d9e9be34af63906db52c9f3faad92aa2d7bb98",
       "issue": 1748
     },
+    "github:48410699623:1:completions:message:adca6c3ef4aeebbfe7eb0465cf89b79d799d85b28e7df8d8932fb6427db8ece1": {
+      "digest": "f3fbe3328b1bb6f70167d498378bab8f0de760b58529923ff4a6b02544f5c5e5",
+      "issue": 1752
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8409,7 +8413,8 @@
           "entry": 1,
           "detail": "прогноз 618 с при лимите 420 с",
           "eventId": "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:2:return:return:1748"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:4440362c-9793-4855-9556-b0260dcf4412": {
