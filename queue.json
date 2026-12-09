@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39176,
+  "revision": 39177,
   "nextTicket": 955,
   "nextFence": 955,
   "tasks": {
@@ -6878,24 +6878,25 @@
     },
     "1742": {
       "issue": 1742,
+      "branch": "codex/1742-flat-switch",
       "track": "ship",
       "layer": "docs",
-      "branch": "codex/1742-flat-switch",
-      "materialSha": "4983bf410709d0ea543432bcf844bd1608e6818c",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 954,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1796840970444,
-      "reviewEntry": 1,
-      "patchId": "c0de1a03292d0199cdf070b43eb2f1c089391c9d",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/testing-notes/2026-12-09-flat-catalog-switch-1742.md"
-      ],
-      "s6": null
+      "status": "S8-merged",
+      "expectedBase": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+      "mergedSha": "4983bf410709d0ea543432bcf844bd1608e6818c",
+      "mergedAt": 1796840994789,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": true,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "not-required"
+      }
     },
     "1744": {
       "issue": 1744,
@@ -7952,18 +7953,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1742,
-    "worker": "finish",
-    "token": "954:finish:06c83609-9076-48db-b510-911ff76caca6:finish:1:admit",
-    "fence": 954,
-    "materialSha": "4983bf410709d0ea543432bcf844bd1608e6818c",
-    "expectedBase": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796840975190,
-    "expiresAt": 1796844589110,
-    "patchId": "c0de1a03292d0199cdf070b43eb2f1c089391c9d"
-  },
+  "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
       "digest": "eefdd2f616079a0da876be4f191ead33b6c9895e444578a9e4dbc9267aca8f9d",
@@ -8048,14 +8038,6 @@
     "github:48358683764:1:completions:report:a72998801e0b6166c01fe992feffded09eb05a7d6b76b9ef921e120bc9caa3fe": {
       "digest": "ed8fba36b5736878e2d6dd3bcbb859ae3f47401fad46620631dea8636d4d8a5d",
       "issue": 1750
-    },
-    "finish:06c83609-9076-48db-b510-911ff76caca6:finish:2:synchronized": {
-      "digest": "1d0b4288e190a910945b66dac88e3845eb0e8080c698562fbf975b86cb6e2393",
-      "issue": 1742
-    },
-    "finish:06c83609-9076-48db-b510-911ff76caca6:finish:3:s6-complete": {
-      "digest": "2fc22536713c67fbf448671ed685aa1e092ccc61109b54ac02913072bf55a94c",
-      "issue": 1742
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
