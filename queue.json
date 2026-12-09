@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37923,
+  "revision": 37924,
   "nextTicket": 933,
   "nextFence": 933,
   "tasks": {
@@ -7104,7 +7104,16 @@
         "src/space-dialog.ts",
         "test/i18n-dead-keys.test.mjs",
         "tests_backend/test_scene_heights.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261209T002535449-af61e89f",
+        "name": "Тесты для задачи #1729 (перед слиянием)",
+        "reportPath": "/tmp/hp-1729-local-validation/runs/20261209T002535449-af61e89f/report.json",
+        "materialSha": "180d2a39b02be85428f6c0ac2c487d65bcb9bc66",
+        "status": "passed",
+        "finishedAt": "2026-12-09T00:25:42.287Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8004,14 +8013,18 @@
     "fence": 932,
     "materialSha": "180d2a39b02be85428f6c0ac2c487d65bcb9bc66",
     "expectedBase": "cdf115de3c6bb93d3d3c707f57ec742162d434b5",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796775917171,
-    "expiresAt": 1796776225543,
+    "expiresAt": 1796779543613,
     "patchId": "ce899e11768af04c4783b4dae7ac66aed2c2d954"
   },
   "events": {
     "finish:0c3c0a48-d691-48db-b259-e4111e125b9a:finish:2:synchronized": {
       "digest": "0da63f5db49108d772b60d15758192ae7ea328460d9858efc0a3ebff4857bb9a",
+      "issue": 1729
+    },
+    "finish:0c3c0a48-d691-48db-b259-e4111e125b9a:finish:3:s6-complete": {
+      "digest": "5dc06af74a27a9401dc9e0a6dd952a71d6bb90e4798796a85046759b920c4fa5",
       "issue": 1729
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
