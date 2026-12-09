@@ -1,5 +1,8 @@
 # 3D View
 
+3D targets devices with hardware-accelerated graphics and WebGL 2; the
+interactive 2D view is the normal fallback when 3D is unavailable.
+
 ## Free 3D navigation (#1650)
 
 The fixed crop and its saved zoom are separate from an in-memory physical

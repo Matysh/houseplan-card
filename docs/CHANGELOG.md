@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document WebGL 2, the hardware recommended for 3D, and how to switch to 2D (#1749).
+
 - Avoid Home Assistant device registry deprecation warnings during radar validation and import preview (#1740).
 - Keep unreleased entries separate from the published changelog when returning a stable or hotfix release to dev (#1738).
 - Keep unreleased entries separate from the published changelog when returning a published release to dev (#1738).

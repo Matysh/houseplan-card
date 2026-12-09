@@ -82,9 +82,14 @@ its link on the device.
 
 > Drawing and setting up the plan is easier on a computer: the editors are built
 > for a mouse and keyboard. You can view the plan and control devices on a
-> touchscreen. For 3D view, the browser on your tablet, phone or other screen
-> must support **WebGL 2**. If WebGL 2 is unavailable, House Plan shows the 2D
-> plan. More in [touch support](docs/TOUCH-SUPPORT.md).
+> touchscreen. More in [touch support](docs/TOUCH-SUPPORT.md).
+
+The [3D view](docs/USER-GUIDE.md#3d-view) is designed for browsers with hardware
+graphics acceleration and **WebGL 2**, including desktops, laptops, and recent
+phones and tablets. Large plans with many 3D furniture models can be more
+demanding. If 3D is slow on your device, switch to the interactive 2D plan:
+you can still see the state of your home and control devices. House Plan uses
+2D automatically when WebGL 2 is unavailable.
 
 <!-- docs-section: features -->
 
