@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2301,
+  "revision": 2302,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -630536,31 +630536,36 @@
           "from": "fb162e27571c490af0c804b1277fc59b71e01d28",
           "to": "233c39c44e559e690cf7be77b37062b732917e63",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "c04e42715711421a37404184a7c8c4434d830f4f"
         },
         {
           "from": "233c39c44e559e690cf7be77b37062b732917e63",
           "to": "484ac4c58845c364d52f6a7b7a0ccbe0277c5556",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "c04e42715711421a37404184a7c8c4434d830f4f"
         },
         {
           "from": "484ac4c58845c364d52f6a7b7a0ccbe0277c5556",
           "to": "5a7e3c2b2d143d5838818302f79b1474ffc85724",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "c04e42715711421a37404184a7c8c4434d830f4f"
         },
         {
           "from": "5a7e3c2b2d143d5838818302f79b1474ffc85724",
           "to": "94520f5026f05b68a68ff49d89537ffb354403df",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "c04e42715711421a37404184a7c8c4434d830f4f"
         },
         {
           "from": "94520f5026f05b68a68ff49d89537ffb354403df",
           "to": "c04e42715711421a37404184a7c8c4434d830f4f",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "f65e1f1faa005ad5a77c4cff846f75afe86468b6"
         }
       ],
       "diagnostics": [],
@@ -631181,7 +631186,8 @@
           "sha": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
           "issue": 1754,
           "branch": "issue/1754-release-return-c04e42715711",
           "worktree": "/home/sergey/houseplan-e2e-private/release-212b1/native-depth/artifacts/process-next/return-worktrees/c04e42715711",
@@ -638679,7 +638685,8 @@
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:f17b7103-9a97-4f0a-a814-8fd6089c5a5e": "a8f5ce59d31dcd20b2baec1fc27c64b8b30a1a6068cee6962f2bbf4b358a135a",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:ecbd17f4-aa92-4165-9b18-6a5a9d648638": "7def3d25d81e8318008cb431454322d14d6a8eeb5b92aa13dab4267e3cc167bd",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:5d0995f3-28b4-4b1f-b809-616fcd6dbbc0": "065048450d03b34efbe3d596648037092d1b1e4679077c626d6b17b26007cba5",
-    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:42a41f78-f144-460d-8699-4ff673eb3149": "1b22f8042c198f3168fc5c3c12ca3290e43513bb7a8f35767770761e73ed5246"
+    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:42a41f78-f144-460d-8699-4ff673eb3149": "1b22f8042c198f3168fc5c3c12ca3290e43513bb7a8f35767770761e73ed5246",
+    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:5d7478be-d788-4b36-801e-8e2ab6ccde27": "a0a128cbcc6f35401f8bf83ec231f705d0359b5e2ea0fd6175b35030b89f3dcc"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
