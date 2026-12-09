@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38619,
+  "revision": 38620,
   "nextTicket": 946,
   "nextFence": 946,
   "tasks": {
@@ -7047,14 +7047,14 @@
       "status": "S6-in-progress",
       "readyAt": 1796827440871,
       "reviewEntry": 2,
-      "patchId": "51defe6cb35544542d1d18ecf3275e13402b60ff",
+      "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e",
       "changedFiles": [
         ".gitignore",
         "demo/srv/assets/icons.js",
         "demo/ui-lab/server.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.0/1739.json",
+        "docs/release-ledger/v2.1.1/1739.json",
         "process-next/test/catalog.test.mjs",
         "process-next/test/demo-icons.test.mjs",
         "test/ui-lab-server.test.mjs"
@@ -7981,10 +7981,11 @@
     "token": "945:finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:1:admit",
     "fence": 945,
     "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
+    "phase": "testing",
     "admittedAt": 1796827446226,
-    "expiresAt": 1796827746226
+    "expiresAt": 1796827753899,
+    "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e"
   },
   "events": {
     "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:2:synchronized": {
@@ -8049,6 +8050,10 @@
     },
     "github:48326757934:1:completions:metadata:b0b744c8-bcf3-40e8-a5cf-27f08392056d:task-notice:1739::": {
       "digest": "df44974f1547652db1f9efe8751ce26c0526224272b3d70836cae1f4ffbeef99",
+      "issue": 1739
+    },
+    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:2:synchronized": {
+      "digest": "56fa915fb22b2105fe8fda0290d294d354bd88fcaa00b602a13793508a7b091a",
       "issue": 1739
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
