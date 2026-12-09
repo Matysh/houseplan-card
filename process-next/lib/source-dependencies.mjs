@@ -13,6 +13,10 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['tests_backend/test_core_distribution.py', ['custom_components/houseplan/core/**/*.py',
     'tools/build_core_package.py', 'demo/fixtures/core-compatibility/**/*']],
   ['tests_backend/test_core_archive_compatibility.py', ['demo/fixtures/core-compatibility/**/*']],
+  // #1737: the backend hygiene contract globs every test module (HA
+  // declarations, pure imports). Declaring its product-source scans as well
+  // would attach it to every backend product task as an addressed contract.
+  ['tests_backend/test_backend_quality.py', ['tests_backend/*.py']],
   ['tools/build_core_package.py', ['custom_components/houseplan/core/**/*.py',
     'demo/fixtures/core-compatibility/**/*', 'docs/CORE-HOST.md', 'LICENSE', 'package.json']],
   ['demo/smoke_device_contact_badges_1517.mjs', ['src/device-contact-card.ts', 'src/device-contact-layout.ts', 'src/device-contact-screen.ts', 'src/device-contact-render.ts', 'src/houseplan-card.ts', 'src/render-snapshot-capture.ts', 'src/device-face.ts', 'src/styles/devices.styles.ts']],

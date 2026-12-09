@@ -483,6 +483,43 @@ test('finish selects one Git check for a proven return, never from caller option
   }
 });
 
+test('#1737 finish refuses a checkout without a committer before entering the queue', async () => {
+  const h = queueHarness(), calls = [];
+  h.dependencies.git.git = async args => {
+    calls.push(args.join(' '));
+    if (args[0] === 'var') throw Error('Author identity unknown');
+    return A;
+  };
+  await assert.rejects(finishTask({ config, event: { id: 'no-ident', issue: 1, branch: 'issue/1' }, queue: h.queue,
+    api: h.dependencies.api, git: h.dependencies.git, review: h.dependencies.review, dependencies: h.dependencies, maxWaitMs: 1000 }),
+  /Configure git user\.name and user\.email/);
+  assert.deepEqual(calls, ['var GIT_COMMITTER_IDENT']);
+  assert.equal((await h.store.read()).state.tasks[1], undefined);
+});
+
+test('#1737 a failed rebase without conflicts is aborted so the admitted retry starts clean', async () => {
+  const h = queueHarness(), calls = [];
+  await h.queue.dispatch({ id: 'queued', type: 'enqueue', task: { issue: 1, branch: 'issue/1', materialSha: B, layer: 'product', track: 'show' } });
+  h.dependencies.git.git = async args => {
+    const command = args.join(' '); calls.push(command);
+    if (args[0] === 'status' || args[0] === 'diff') return '';
+    if (args[0] === 'symbolic-ref') return 'issue/1';
+    if (args[0] === 'rev-parse') return B;
+    if (command === `rebase ${A}`) throw Error('rebase exited 128');
+    return A;
+  };
+  h.dependencies.sleep = async () => {};
+  h.dependencies.runPlan = () => { throw Error('S6 must not run without a synchronized branch'); };
+  await finishTask({ config, event: { id: 'stuck-rebase', issue: 1, branch: 'issue/1' }, queue: h.queue,
+    api: h.dependencies.api, git: h.dependencies.git, review: h.dependencies.review, dependencies: h.dependencies, maxWaitMs: 50 })
+    .catch(() => {});
+  const rebases = calls.filter(command => command.startsWith('rebase'));
+  assert.ok(rebases.length >= 2, rebases.join(', '));
+  for (let index = 0; index < rebases.length; index += 2) assert.deepEqual(rebases.slice(index, index + 2), [`rebase ${A}`, 'rebase --abort']);
+  assert.ok(calls.indexOf('var GIT_COMMITTER_IDENT') < calls.indexOf(`rebase ${A}`));
+  assert.ok(!(await h.store.read()).state.tasks[1].status?.startsWith('S8'));
+});
+
 test('finish uses hosted S6 on the admitted SHA and frees the slot on terminal transport failure', async () => {
   for (const terminal of [false, true]) {
     const h = queueHarness(); let calls = 0;
