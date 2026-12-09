@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38522,
+  "revision": 38523,
   "nextTicket": 944,
   "nextFence": 944,
   "tasks": {
@@ -7017,7 +7017,13 @@
         "finishedAt": "2026-12-09T14:29:03.271Z",
         "failures": []
       },
-      "reviewRound": null
+      "reviewRound": null,
+      "reviewRequest": "review:1735:4:42b3482d67c04b801891d685447649e46b17dc81:c401539434d6b1b700e063fb3626ee21ba38b7bd",
+      "reviewMaterial": {
+        "materialSha": "bda94aa9d11050118f4b34558249676e7e645302",
+        "expectedBase": "c401539434d6b1b700e063fb3626ee21ba38b7bd",
+        "patchId": "42b3482d67c04b801891d685447649e46b17dc81"
+      }
     },
     "1736": {
       "issue": 1736,
@@ -7979,6 +7985,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1735:review:1735:4:42b3482d67c04b801891d685447649e46b17dc81:c401539434d6b1b700e063fb3626ee21ba38b7bd": {
+      "issue": 1735,
+      "kind": "code",
+      "requestId": "review:1735:4:42b3482d67c04b801891d685447649e46b17dc81:c401539434d6b1b700e063fb3626ee21ba38b7bd",
+      "materialSha": "bda94aa9d11050118f4b34558249676e7e645302",
+      "expectedBase": "c401539434d6b1b700e063fb3626ee21ba38b7bd",
+      "patchId": "42b3482d67c04b801891d685447649e46b17dc81",
+      "status": "pending",
+      "presentation": {
+        "round": null,
+        "occurredAt": "2026-12-09T14:29:20.096Z"
+      }
     }
   },
   "waiting": [],
@@ -7992,7 +8011,8 @@
     "phase": "review",
     "admittedAt": 1796826234995,
     "expiresAt": 1796830148644,
-    "patchId": "42b3482d67c04b801891d685447649e46b17dc81"
+    "patchId": "42b3482d67c04b801891d685447649e46b17dc81",
+    "reviewRequest": "review:1735:4:42b3482d67c04b801891d685447649e46b17dc81:c401539434d6b1b700e063fb3626ee21ba38b7bd"
   },
   "events": {
     "github:48313641474:1:completions:message:d27da5e215b5ffddf248119bc864ae5da0473bf8a5ca46df7798a7ff21d2c037": {
@@ -8189,6 +8209,10 @@
     },
     "stable211-return:2fc6852d-45b1-4ec7-bbda-4f3bdacb27f6:finish:2:s6-label": {
       "digest": "fbb727cae4e9c766c14c624b0a62e26d2a541af248e0c12f5fe6b6cc7e0a76df",
+      "issue": 1735
+    },
+    "stable211-return:2fc6852d-45b1-4ec7-bbda-4f3bdacb27f6:finish:3:review-requested": {
+      "digest": "264d9f3c9fc0f61431c6e3a8bc6595868a9879cea30004453a115ff1aca7d5fe",
       "issue": 1735
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
