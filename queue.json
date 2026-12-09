@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39509,
-  "nextTicket": 963,
+  "revision": 39510,
+  "nextTicket": 964,
   "nextFence": 963,
   "tasks": {
     "934": {
@@ -7024,14 +7024,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1752-furniture-hit",
-      "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
+      "materialSha": "c3c4cacd889e99348dd07279f956119e9389e0fb",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 960,
-      "queued": false,
+      "ticket": 963,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796851054856,
-      "reviewEntry": 2,
+      "readyAt": 1796851802619,
+      "reviewEntry": 3,
       "patchId": "b88eee65ec689ab94aeb69f4cd472106ca244c43",
       "changedFiles": [
         "demo/smoke_furniture_select.mjs",
@@ -7068,20 +7068,6 @@
         "failures": []
       },
       "reviewRound": null,
-      "reviewRequest": "review:1752:2:b88eee65ec689ab94aeb69f4cd472106ca244c43:1a4058eb3d32703be4fe334fc034222f763cdcd9",
-      "reviewMaterial": {
-        "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-        "expectedBase": "1a4058eb3d32703be4fe334fc034222f763cdcd9",
-        "patchId": "b88eee65ec689ab94aeb69f4cd472106ca244c43"
-      },
-      "reviewRetry": {
-        "requestId": "review:1752:2:b88eee65ec689ab94aeb69f4cd472106ca244c43:1a4058eb3d32703be4fe334fc034222f763cdcd9",
-        "eventId": "github:48407550056:1:tick:0:review-retry",
-        "at": 1796851130186,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1752:2:b88eee65ec689ab94aeb69f4cd472106ca244c43:1a4058eb3d32703be4fe334fc034222f763cdcd9",
         "at": 1796851532885
@@ -8033,7 +8019,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1752
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8348,6 +8336,28 @@
           "entry": 1,
           "detail": "прогноз 618 с при лимите 420 с",
           "eventId": "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:2:return:return:1748"
+        }
+      }
+    },
+    "finish:4440362c-9793-4855-9556-b0260dcf4412": {
+      "digest": "0a94ee9fa56fafa8275b021eb87f98a79b8b115623b76efd2097cb58b096da86",
+      "issue": 1752,
+      "message": {
+        "kind": "queued",
+        "issue": 1752,
+        "at": 1796851802619,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c3c4cacd889e99348dd07279f956119e9389e0fb",
+        "evidence": {
+          "id": "20261209T211755814-229a544e",
+          "name": "Тесты для задачи #1752 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
+          "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
+          "status": "passed",
+          "finishedAt": "2026-12-09T21:18:03.182Z",
+          "failures": []
         }
       }
     }
