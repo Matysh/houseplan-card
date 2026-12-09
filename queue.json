@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38042,
+  "revision": 38043,
   "nextTicket": 934,
   "nextFence": 934,
   "tasks": {
@@ -4459,45 +4459,6 @@
         "sourceSha": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb"
       }
     },
-    "1649": {
-      "issue": 1649,
-      "branch": "issue/1649-3d-settings-transition",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "310f6edd2f25118411fdd6af0eea444f3f62ba98",
-      "mergedSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0",
-      "mergedAt": 1796230290342,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1649:2:b8fe9c3b9373eac2990c29d55ebdd9632c34e947:310f6edd2f25118411fdd6af0eea444f3f62ba98",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 20,
-          "cycleMilestone": 20
-        },
-        "milestoneTitle": "2.0.1",
-        "commentCurrent": true,
-        "commentDigest": "2fc9a3375f406495dd21",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 20
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "2718b1c4a591d9310e1342742ed60c2b368a09c0"
-      }
-    },
     "1650": {
       "issue": 1650,
       "branch": "codex/1650-free-camera",
@@ -7035,7 +6996,8 @@
       },
       "releaseTag": "v2.1.1-beta.3",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "9a0fe8a68ba4e5068a776a403fa5790026db65e8"
       }
     }
   },
@@ -7958,6 +7920,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48200116257:1:1730": {
+      "digest": "cc405013efe6296e74951c564e6f071be484700e468100220d441f931cff172f",
+      "issue": 1730,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1730,
+        "at": 1796777894846,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "9a0fe8a68ba4e5068a776a403fa5790026db65e8"
       }
     }
   },
