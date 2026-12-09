@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2252,
+  "revision": 2253,
   "active": "beta212b1-20261210",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -617694,14 +617694,14 @@
       "kind": "beta",
       "branch": "release/2.1.2-beta.1",
       "sourceSha": "fb162e27571c490af0c804b1277fc59b71e01d28",
-      "sha": "5a7e3c2b2d143d5838818302f79b1474ffc85724",
+      "sha": "94520f5026f05b68a68ff49d89537ffb354403df",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
         "tag": null,
-        "candidate": "5a7e3c2b2d143d5838818302f79b1474ffc85724",
+        "candidate": "94520f5026f05b68a68ff49d89537ffb354403df",
         "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
         "issues": [
           {
@@ -617766,7 +617766,8 @@
           {
             "number": 1745,
             "commits": [
-              "cb6d4d9ea69f71e34f72be7ac527251be99f15ce"
+              "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+              "dff88bce6acbce5a496a788333b33136b27536f0"
             ]
           },
           {
@@ -617827,16 +617828,8 @@
         1752,
         1753
       ],
-      "reviewRequired": true,
-      "review": {
-        "sha": "5a7e3c2b2d143d5838818302f79b1474ffc85724",
-        "report": {
-          "url": "https://github.com/Matysh/houseplan-card/actions/runs/48419141625",
-          "runId": 48419141625,
-          "verdict": "accepted",
-          "sha": "5a7e3c2b2d143d5838818302f79b1474ffc85724"
-        }
-      },
+      "reviewRequired": false,
+      "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
       "portToDev": [
@@ -617857,16 +617850,15 @@
           "to": "5a7e3c2b2d143d5838818302f79b1474ffc85724",
           "syncMode": "merge",
           "status": "pending"
+        },
+        {
+          "from": "5a7e3c2b2d143d5838818302f79b1474ffc85724",
+          "to": "94520f5026f05b68a68ff49d89537ffb354403df",
+          "syncMode": "merge",
+          "status": "pending"
         }
       ],
-      "diagnostics": [],
-      "shipReview": {
-        "sha": "5a7e3c2b2d143d5838818302f79b1474ffc85724",
-        "requestId": "ship-review:149918b32257e0371087930fc65056db701f10e511f88b4f287d3cccc92e2004",
-        "selectionDigest": "c233f7f112ed5add69781d36b368e722fef280bdfadc1a8db5d518d286a76491",
-        "status": "accepted",
-        "inventoryComplete": true
-      }
+      "diagnostics": []
     }
   },
   "published": {
@@ -625309,7 +625301,8 @@
     "beta212b1-20261210:floor-depth-fix": "4a5bf2481cf6ec32155375c5f69558b2ae5e78b2b611e0c1514ecf709208f670",
     "ship-review:prepare:ee621f67-34bd-484c-beee-f73b76ebb2fd": "5a9473e091908bf6e0a72d42b4da6840135689a230e8019b49558a17ffb882b4",
     "ship-review:result:7d8c2102-2242-4d15-9347-d01410ec5b8a": "9d939b3ae47af396217c0114b79effeb01ab547e17f20e5bf8e0781104908f47",
-    "beta212b1-20261210:floor-depth-reviewed": "ef869d8dba34dcd5895129e25efaa5058cde7278a8fde8963c16fc3e02125b1b"
+    "beta212b1-20261210:floor-depth-reviewed": "ef869d8dba34dcd5895129e25efaa5058cde7278a8fde8963c16fc3e02125b1b",
+    "beta212b1-20261210:tested-material": "0965b3af14492517c65c22f3c13dba0d291c45e42386c5e32fd1cd4ff1f4c4de"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
