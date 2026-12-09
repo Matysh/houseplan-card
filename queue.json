@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38865,
+  "revision": 38866,
   "nextTicket": 951,
   "nextFence": 951,
   "tasks": {
@@ -7048,7 +7048,8 @@
         "docs/ISOMETRIC.md",
         "docs/USER-GUIDE.md",
         "docs/USER-GUIDE.ru.md"
-      ]
+      ],
+      "s6": null
     }
   },
   "ownerDecisions": {},
@@ -7948,14 +7949,18 @@
     "fence": 950,
     "materialSha": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
     "expectedBase": "bf3d54bc0dbbead64614ae28846df3c199ab5e6c",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796833825239,
-    "expiresAt": 1796834132351,
+    "expiresAt": 1796837438149,
     "patchId": "df270695d9e8eaedd7af35aed31954234f3f196d"
   },
   "events": {
     "finish:920e101d-b2fb-4180-8e76-069fb7dad74c:finish:2:synchronized": {
       "digest": "66c23a240ed0fce18797930c6450dff929e71b196d9a7f09181103abe1b15e84",
+      "issue": 1749
+    },
+    "finish:920e101d-b2fb-4180-8e76-069fb7dad74c:finish:3:s6-complete": {
+      "digest": "4a16721e92352858c6e2c9f66eac3ca133915090df1e0b20594157e5ac65daa5",
       "issue": 1749
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
