@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39493,
+  "revision": 39494,
   "nextTicket": 963,
   "nextFence": 963,
   "tasks": {
@@ -6898,7 +6898,18 @@
         "src/plan-3d-markers.ts",
         "src/styles/plan.styles.ts",
         "test/iso-scene-render.test.mjs"
-      ]
+      ],
+      "reason": "s6-budget-expansion",
+      "notice": {
+        "key": "1:s6-budget-expansion",
+        "reason": "s6-budget-expansion",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796851728262,
+        "entry": 1,
+        "detail": "прогноз 618 с при лимите 420 с",
+        "eventId": "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:2:return:return:1748"
+      }
     },
     "1749": {
       "issue": 1749,
@@ -8023,18 +8034,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1748,
-    "worker": "github-coordinator",
-    "token": "962:github:48409042972:1:tick:1:admit",
-    "fence": 962,
-    "materialSha": "bcde58d8ad27ab69a170a4c0646837eb23156153",
-    "expectedBase": "b06ecdb897dd79b82756b00a6c68801584e91077",
-    "phase": "testing",
-    "admittedAt": 1796851607264,
-    "expiresAt": 1796852012535,
-    "patchId": "c01afa9afa07a19eef44bbcf3639b3fae86d49c3"
-  },
+  "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
       "digest": "eefdd2f616079a0da876be4f191ead33b6c9895e444578a9e4dbc9267aca8f9d",
@@ -8158,6 +8158,10 @@
     },
     "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:1:synchronized": {
       "digest": "a5f6531397c88d07c850f7c3b6b340f3b2df313b19090a65b6f30383448e43c2",
+      "issue": 1748
+    },
+    "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:2:return": {
+      "digest": "220a937c54e8bf43e63ca6d0330929a78d63aee5dcdc49128ee29573ef1520bc",
       "issue": 1748
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8325,6 +8329,26 @@
         "materialSha": "2c22a502e45f18c67c070e7c14b01a728ae5a3d8",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:2:return:return:1748": {
+      "digest": "220a937c54e8bf43e63ca6d0330929a78d63aee5dcdc49128ee29573ef1520bc",
+      "issue": 1748,
+      "message": {
+        "kind": "return",
+        "issue": 1748,
+        "at": 1796851728262,
+        "entry": 1,
+        "notice": {
+          "key": "1:s6-budget-expansion",
+          "reason": "s6-budget-expansion",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796851728262,
+          "entry": 1,
+          "detail": "прогноз 618 с при лимите 420 с",
+          "eventId": "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:2:return:return:1748"
+        }
       }
     }
   },
