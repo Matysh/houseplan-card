@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38474,
+  "revision": 38475,
   "nextTicket": 943,
   "nextFence": 943,
   "tasks": {
@@ -8268,6 +8268,10 @@
       "digest": "f4ae2dc5d23b6f37fcf85a8bb8a6e0435a3b83b46762d08c94ec6a57cba78eff",
       "issue": 1737
     },
+    "github:48322175323:1:completions:message:678302335be888a88c3dd2b413a58a5a8bcd277de50a0807ba92b26d606e0cc5": {
+      "digest": "62b1e12156ae921e51f4f6e70da3ba30ff8210f5b8405bda995de5603aba1158",
+      "issue": 1737
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8509,7 +8513,8 @@
         "reviewChanges": "### Цель и результат\nЗакрыть три причины сбоев из раздела «Что произошло». Ожидаемое поведение «до → после» описано в разделе «Ожидаемый результат».\n\n### Решение и альтернативы\n- **Git-личность.** `requireCommitter(git)` вызывает `git var GIT_COMMITTER_IDENT`. Проверка выполняется в `finishTask` перед первым входом в очередь (только при собственном `synchronize`, без внедрённого из тестов) и в `synchronize` перед rebase/merge. Рассматривал вариант задавать личность автоматически, но отказался: выбор имени и почты принадлежит владельцу checkout, обвязка не должна его подставлять.\n- **Незавершённый rebase.** В `catch` после проверки конфликтов выполняется `rebase --abort` или `merge --abort`; их собственная ошибка игнорируется. При конфликте поведение прежнее (`{ conflict: true }`, checkout остаётся исполнителю).\n- **Пауза.** В `QueueController` добавлены опции `backoffMs` (по умолчанию 0), `sleep` и `random`. Значение 250 мс включено только для `GitHubQueueStore` в `executeRemoteCommand`. Рост `min(250·2ⁿ, 4000) · (0.5 + random)`, суммарно до ~16 с на 8 попыток. Хранилища в памяти и `LocalQueueStore` работают как раньше. `releaseDispatch` не трогал: сбоя там не было.\n- **Выбор гарда.** В `DECLARED_SOURCE_SCOPES` добавлен вход `tests_backend/*.py` для `tests_backend/test_backend_quality.py`. Сначала объявил и все читаемые им product-исходники, но тогда выбор цеплял гард к каждой backend-задаче как «Адресный контракт обвязки». Сузил до тестовых модулей, это закреплено отрицательной проверкой в тесте.\n\n### Риски и места для внимания\n- `remote.mjs`: порядок вызовов в `synchronize`. Проверка личности стоит после проверок чистоты и ветки, но до любого изменения checkout.\n- Пауза удлиняет худший случай `dispatch` для GitHub-очереди примерно до 16 с. Это меньше, чем стоимость `automation-error` и повторного цикла.\n- `--abort` после сбоя `merge` у возврата релиза (`syncMode: 'merge'`): если merge не начался, `merge --abort` падает, и эта ошибка подавляется.\n\n### Проверки и ограничения\nВ WSL: `node --check` трёх изменённых модулей; `node --test process-next/test/{queue,remote,task-selection}.test.mjs` — 127/127. На реальном дереве `plan` для `tests_backend/test_agent_floor.py` включает `test_backend_quality.py`, а для `custom_components/houseplan/store.py` — нет. `git var GIT_COMMITTER_IDENT` без личности возвращает 128. Живой прогон очереди с отсутствующей личностью не воспроизводился.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
