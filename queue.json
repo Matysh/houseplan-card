@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39147,
+  "revision": 39148,
   "nextTicket": 954,
   "nextFence": 954,
   "tasks": {
@@ -8078,18 +8078,6 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": false,
         "delivered": true
-      }
-    },
-    "dev-build:48364932429:1:1745": {
-      "digest": "ca9cc3da0a3659d7de7130c58d7e25f450446a27c7a45962fbb1f55a77d41fdb",
-      "issue": 1745,
-      "message": {
-        "kind": "dev-build",
-        "issue": 1745,
-        "at": 1796838432932,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce"
       }
     }
   },
