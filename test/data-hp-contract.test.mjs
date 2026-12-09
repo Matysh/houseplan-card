@@ -16,7 +16,7 @@ test('wall fill retirement names the data-field namespace, not a fictitious data
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { templateTags, templateAttributeValues, toolVocabularyFromSources, resolveToolExpression, missingControlHooks, missingPrimitiveIdentities } from '../scripts/data-hp-source.mjs';
+import { templateTags, templateAttributeValues, stringResults, toolVocabularyFromSources, resolveToolExpression, missingControlHooks, missingPrimitiveIdentities } from '../scripts/data-hp-source.mjs';
 
 const root = new URL('../', import.meta.url);
 const contract = JSON.parse(readFileSync(new URL('docs/data-hp-contract.json', root), 'utf8'));
@@ -91,6 +91,17 @@ test('#489 inventory has a versioned, machine-readable shape', () => {
 
 test('#489 every source data-hp value is public or explicitly internal, and every public hook exists', () => {
   validateValues(sourceValues);
+});
+
+test('#1751 agent edit keeps its closed added, changed and removed hooks', () => {
+  const expected = ['agent-edit-added', 'agent-edit-changed', 'agent-edit-removed'];
+  const dialog = sources.find(entry => entry.relative === 'agent-floor-dialog.ts');
+  const listValues = templateTags(dialog.text, dialog.relative).flatMap(tag => {
+    const hook = tag.name === 'li' && tag.attributes.get('data-hp');
+    return !hook ? [] : hook.expression ? stringResults(hook.expression, dialog.relative) : [hook.text];
+  });
+  assert.deepEqual(listValues.sort(), expected);
+  assert.ok(expected.every(value => contract.internalExactValues.includes(value)));
 });
 
 test('#489 a renamed public hook is rejected by the same validator', () => {

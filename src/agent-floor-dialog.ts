@@ -87,7 +87,8 @@ export function renderAgentEditReview(
           const entries = actions.filter(action => preview.changes[object][action].length);
           return entries.length ? html`<section>
             <strong>${t('agent_edit.' + object as I18nKey)}</strong>
-            <ul>${entries.map(action => html`<li data-hp=${'agent-edit-' + action}>
+            <ul>${entries.map(action => html`<li data-hp=${action === 'added' ? 'agent-edit-added'
+              : action === 'changed' ? 'agent-edit-changed' : 'agent-edit-removed'}>
               ${t('agent_edit.' + action as I18nKey)} · ${preview.changes[object][action].join(', ')}
             </li>`)}</ul>
           </section>` : nothing;

@@ -176,6 +176,8 @@
       "audience": ["test"],
       "attributes": {
         "data-kind": [
+          "agent-edit",
+          "agent-floor",
           "alarm-constructor",
           "backup",
           "confirm",
@@ -1182,6 +1184,18 @@
     "zigbee-topology-"
   ],
   "internalExactValues": [
+    "agent-edit-added",
+    "agent-edit-apply",
+    "agent-edit-cancel",
+    "agent-edit-changed",
+    "agent-edit-open",
+    "agent-edit-removed",
+    "agent-floor-copy",
+    "agent-floor-download",
+    "agent-floor-help",
+    "agent-floor-open",
+    "agent-floor-preview",
+    "agent-floor-prompt",
     "floor-error-support",
     "wall-side-dimensions",
     "dimension-witnesses",

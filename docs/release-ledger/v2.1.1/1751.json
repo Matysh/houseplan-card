@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1751,
+  "baseStable": "v2.1.1",
+  "category": "infra",
+  "rationale": "The contract inventory now verifies the existing internal DOM hooks and dialog kinds. Rendered hooks and product behavior are unchanged.",
+  "summary": {
+    "ru": "Восстановлена статическая проверка DOM-контракта диалогов ИИ-черновика и правки этажа.",
+    "en": "Restored the static DOM contract check for AI floor draft and review dialogs."
+  }
+}
