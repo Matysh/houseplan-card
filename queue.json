@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 38542,
-  "nextTicket": 944,
+  "revision": 38543,
+  "nextTicket": 945,
   "nextFence": 944,
   "tasks": {
     "934": {
@@ -7103,6 +7103,20 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1739": {
+      "issue": 1739,
+      "track": "show",
+      "layer": "product",
+      "branch": "claude/1739-untrack-demo-icons",
+      "materialSha": "55d4cd0f95bef70740a364f8f83cb83e772db752",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 944,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796826742611,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8007,7 +8021,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1739
+  ],
   "active": {
     "issue": 1735,
     "worker": "github-coordinator",
@@ -8491,6 +8507,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:711bd5d5-281f-4b75-a636-855240be3c2f": {
+      "digest": "f9e82714c31dc5190c0eaec8244dcf40ee4d977f96b17569b8d3ee19f49fa01a",
+      "issue": 1739,
+      "message": {
+        "kind": "queued",
+        "issue": 1739,
+        "at": 1796826742611,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "55d4cd0f95bef70740a364f8f83cb83e772db752"
       }
     }
   },
