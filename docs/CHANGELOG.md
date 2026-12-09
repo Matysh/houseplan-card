@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Avoid Home Assistant device registry deprecation warnings during radar validation and import preview (#1740).
+
 - Draw closed blinds on fixed 3D window sashes on the same side of the glass as the other sashes. (#1736)
 
 - Declare the Home Assistant requirement in three backend test modules so the nightly backend quality check passes again (#1734).

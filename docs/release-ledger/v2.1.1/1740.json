@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1740,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "The stable integration uses deprecated Home Assistant device registry mapping methods when validating radar and previewing imports.",
+  "summary": {
+    "ru": "Проверка радара и предпросмотр импорта больше не вызывают предупреждение Home Assistant об устаревшем доступе к реестру устройств.",
+    "en": "Radar validation and import preview no longer trigger Home Assistant's device registry deprecation warning."
+  }
+}

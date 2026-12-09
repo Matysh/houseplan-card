@@ -100,6 +100,7 @@ from .core.radar_validation import (
 from .core.radar_validation import (
     vol as vol,
 )
+from .device_registry_compat import registry_device_entries
 
 
 def radar_registry_evidence(hass: Any) -> dict[str, dict[str, dict[str, Any]]]:
@@ -122,6 +123,6 @@ def radar_registry_evidence(hass: Any) -> dict[str, dict[str, dict[str, Any]]]:
         str(entry.id): {
             "model": str(getattr(entry, "model", "") or ""),
         }
-        for entry in dr.async_get(hass).devices.values()
+        for entry in registry_device_entries(dr.async_get(hass).devices)
     }
     return {"entities": entities, "devices": devices}

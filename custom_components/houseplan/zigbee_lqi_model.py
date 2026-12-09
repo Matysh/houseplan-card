@@ -4,8 +4,9 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections.abc import Mapping
 from typing import Any
+
+from .device_registry_compat import registry_device_entries
 
 MAX_DEVICES = 1500
 MAX_INVENTORY_BYTES = 2 * 1024 * 1024
@@ -80,14 +81,13 @@ def inventory_of(payload: object) -> dict[str, str] | None:
 
 def device_entries(registry):
     """2024.6 exposes a mapping; current HA exposes an entry collection."""
-    devices = registry.devices
-    yield from devices.values() if isinstance(devices, Mapping) else devices
+    yield from registry_device_entries(registry.devices)
     yield from child_device_entries(registry)
 
 
 def child_device_entries(registry):
     children = getattr(registry, "child_devices", ())
-    return children.values() if isinstance(children, Mapping) else children
+    return registry_device_entries(children)
 
 
 def physical_device_id(registry, device_id) -> str | None:

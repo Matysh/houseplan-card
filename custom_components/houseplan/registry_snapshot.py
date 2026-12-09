@@ -5,6 +5,8 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
+from .device_registry_compat import registry_device_entries
+
 
 def import_registry_snapshot(hass: HomeAssistant) -> dict[str, set[str]]:
     """Return non-sensitive target inventory used only for preview counts."""
@@ -30,10 +32,10 @@ def import_registry_snapshot(hass: HomeAssistant) -> dict[str, set[str]]:
 
     active_device: set[str] = set()
     disabled_device: set[str] = set()
-    for entry in dr.async_get(hass).devices.values():
-        device_id = str(entry.id)
+    for device in registry_device_entries(dr.async_get(hass).devices):
+        device_id = str(device.id)
         children = entities_by_device.get(device_id, [])
-        disabled = getattr(entry, "disabled_by", None) is not None or (
+        disabled = getattr(device, "disabled_by", None) is not None or (
             bool(children)
             and all(getattr(child, "disabled_by", None) is not None for child in children)
         )
