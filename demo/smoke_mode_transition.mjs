@@ -56,6 +56,91 @@ const lazyScene = await page.evaluate(async () => {
     nextFloorLeavesPlanCold, firstFrameUsesExistingPlan, newFloorBuildsAllCurrentInk, newFloorOpensWithInk };
 });
 
+const deferredInk = await page.evaluate(async () => {
+  const c = window.__card, test = window.__hpTest, rt = c._editorRuntime;
+  const floor = c._floorPreparation, start = rt.prepareModeWallNodes, paint = c._applyModeTransitionFrame;
+  const previous = Object.getOwnPropertyDescriptor(floor, 'canStartWallNodeTopology');
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const ready = async mode => {
+    for (let i = 0; i < 180; i++) {
+      if (c._mode === mode && !c._modeTransitionBusy && !c._stageEl.inert) {
+        await c.updateComplete;
+        return;
+      }
+      await frame();
+    }
+    throw Error('Deferred Plan probe did not settle: ' + mode);
+  };
+  const ids = c._model.map(s => s.id), initial = c._space;
+  const newFloor = async () => {
+    await test.setMode('view');
+    await test.switchSpace(ids.find(id => id !== c._space));
+    if (c._modePlanColdFloor !== c._space) throw Error('Expected editor-cold destination floor');
+  };
+  const samples = [], submittedAt = [];
+  let release, generation, mode = 'late';
+  Object.defineProperty(floor, 'canStartWallNodeTopology', { configurable: true, get: () => mode !== 'late' || c._modePlanControls?.frames >= 3 });
+  rt.prepareModeWallNodes = async () => {
+    submittedAt.push(c._modePlanControls?.frames);
+    if (mode === 'fallback') return false;
+    if (mode === 'retarget') return await new Promise(resolve => { release = resolve; });
+    return true; // Deterministic readiness; the real worker path is compared separately.
+  };
+  c._applyModeTransitionFrame = function (state) {
+    const result = paint.call(this, state);
+    const prep = this._modePlanControls;
+    if (state.targetMode !== 'plan' || !prep) return result;
+    const base = this.renderRoot.querySelector('[data-hp-mode-layer="plan-base"]');
+    const ink = this.renderRoot.querySelector('[data-hp-mode-layer="plan-ink"]');
+    samples.push({ mode, phase: state.phase, mounted: prep.ink.mounted.size, attached: prep.attachedWeight,
+      weight: this._modeTransitionVisual.planControlsWeight, plan: this._modeTransitionVisual.planWeight,
+      baseAlpha: Number(getComputedStyle(base).opacity), inkAlpha: Number(getComputedStyle(ink).opacity),
+      baseHasInk: !!base.querySelector('.hp-plan-only-layer') });
+    if (mode === 'retarget' && release && !generation) {
+      generation = prep;
+      queueMicrotask(() => { this._setMode('view'); release(true); });
+    }
+    return result;
+  };
+  try {
+    await newFloor(); await test.setMode('plan');
+    const late = samples.filter(row => row.mode === 'late');
+    const attached = late.findIndex(row => row.attached !== null);
+    const after = late[attached + 1], at = late[attached];
+    const installsAfterSchedulerBecomesIdle = submittedAt.length === 1 && submittedAt[0] === 3;
+    const latePlanInkStartsTransparent = attached >= 0 && at.phase === 'running'
+      && at.mounted === 3 && at.baseHasInk && at.weight === 0 && at.baseAlpha === 0 && at.inkAlpha === 0
+      && after?.phase === 'running' && after.weight > 0 && after.weight <= after.plan && after.baseAlpha > 0 && after.inkAlpha > 0;
+    const mountedPlanInkRemainsThroughEndpoint = attached >= 0
+      && late.slice(attached).every(row => row.mounted === 3 && row.baseHasInk)
+      && late.at(-1)?.phase === 'settling' && late.at(-1)?.weight === 1;
+    mode = 'fallback';
+    await newFloor(); await test.setMode('plan');
+    const fallback = samples.filter(row => row.mode === 'fallback');
+    const endpoint = fallback.find(row => row.phase === 'settling');
+    const fallbackPublishesCompleteEndpoint = fallback.some(row => row.phase === 'running' && row.mounted === 0)
+      && endpoint?.attached === null && endpoint.mounted === 3 && endpoint.weight === 1
+      && endpoint.baseHasInk && endpoint.baseAlpha === 1 && endpoint.inkAlpha === 1;
+    mode = 'retarget';
+    await newFloor(); c._setMode('plan');
+    for (let i = 0; i < 90 && !generation; i++) await frame();
+    await ready('view');
+    const retargetDropsOldInk = !!generation && generation.ink.mounted.size === 0 && !generation.ready
+      && c._modePlanControls === null && c._mode === 'view' && !c._stageEl.inert;
+    if (!(latePlanInkStartsTransparent && mountedPlanInkRemainsThroughEndpoint && fallbackPublishesCompleteEndpoint && retargetDropsOldInk))
+      console.log('Deferred Plan ink', JSON.stringify({ samples, submittedAt, oldMounted: generation?.ink.mounted.size }));
+    return { installsAfterSchedulerBecomesIdle, latePlanInkStartsTransparent,
+      mountedPlanInkRemainsThroughEndpoint, fallbackPublishesCompleteEndpoint, retargetDropsOldInk };
+  } finally {
+    if (previous) Object.defineProperty(floor, 'canStartWallNodeTopology', previous);
+    else delete floor.canStartWallNodeTopology;
+    rt.prepareModeWallNodes = start;
+    c._applyModeTransitionFrame = paint;
+    await test.setMode('view');
+    if (c._space !== initial) await test.switchSpace(initial);
+  }
+});
+
 const result = await page.evaluate(async () => {
   const card = window.__card;
   const root = () => card.shadowRoot || card.renderRoot;
@@ -324,6 +409,6 @@ for(const phase of [0,1])for(const action of ['ha','camera','reduced']){
   await page.evaluate(()=>{const c=window.__card,h=window.__modeHold;c._modeTransition._clock=h.clock;c._liveRt.syncContacts=h.sync;delete window.__modeHold;});
 }
 
-Object.assign(result, lazyScene);
+Object.assign(result, lazyScene, deferredInk);
 checkAll(result);
 await finish(browser, result);

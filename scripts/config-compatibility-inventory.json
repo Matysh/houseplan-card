@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "e168a444e7e850509381003ef377938329e2386d5f4669b1a2fdc2cedd13071e",
+  "matchesSha256": "9871a9cbe0cc4fc350c6764885b304059fb0dc04e0085590c0f9dc602517bbe7",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4697,16 +4697,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "c2f9661f27c2aff867db304d",
-      "path": "src/houseplan-card.ts",
-      "line": 2153,
-      "text": "// legacy topology conversion never runs synchronously during motion.",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "word-only",
-      "reason": "#1750 describes when the existing wall model conversion runs; the scheduling site has no persisted-format selector or migration policy."
     },
     {
       "id": "8c44f2e59f8f99d4e1550f74",

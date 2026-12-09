@@ -34,13 +34,18 @@ test('#1454 summary never preempts a navigation and navigation terminates summar
 });
 test('#1454 a light refresh queues without terminating active work and remains preemptible by navigation',async()=>{
   WorkerFake.all=[];const owner=new FloorCacheScheduler(()=>new WorkerFake());
+  assert.equal(owner.canStartWallNodeTopology,true);
   const summary=owner.run(job({id:'summary'}),'summary'),worker=WorkerFake.all.at(-1);
   const light=owner.run(job({id:'light'}),'light');assert.equal(worker.terminated,false);
+  assert.equal(owner.canStartWallNodeTopology,false);
   assert.equal(owner.metrics.workerJobs,1);assert.equal(await owner.run(job({id:'other-summary'}),'summary'),null);
   worker.complete({area:2,ms:1});await summary;assert.equal(worker.message.job.raw.id,'light');
   assert.equal(WorkerFake.all.length,1,'queued light reuses the live worker');
   const nav=owner.run(job({id:'next'}));assert.equal(await light,null);assert.equal(worker.terminated,true);
-  WorkerFake.all.at(-1).complete({area:3,ms:1});await nav;owner.dispose();
+  WorkerFake.all.at(-1).complete({area:3,ms:1});await nav;
+  assert.equal(owner.canStartWallNodeTopology,true);
+  owner.dispose();
+  assert.equal(owner.canStartWallNodeTopology,false);
 });
 test('#1454 unsupported/crashed worker has one honest degraded path, not a creation loop',async()=>{
   const raw=makeLargeHouseFixture({floors:1,roomsPerFloor:1,devices:0,openings:0,partitions:0,columns:0,decor:0,stairs:0}).config.spaces[0];
@@ -48,6 +53,7 @@ test('#1454 unsupported/crashed worker has one honest degraded path, not a creat
   const first=await owner.run(job(raw)), second=await owner.run(job(raw));
   assert.equal(typeof first.area,'number');assert.equal(first.area,second.area);
   assert.equal(attempts,1);assert.equal(owner.metrics.workerErrors,1);assert.equal(owner.metrics.fallbackJobs,2);
+  assert.equal(owner.canStartWallNodeTopology,false,'a degraded worker is not retried per mode frame');
   owner.dispose();assert.equal(await owner.run(job(raw)),null);
 });
 test('#1454 an incompatible worker build cannot hydrate its result',async()=>{

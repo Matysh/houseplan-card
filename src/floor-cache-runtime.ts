@@ -392,6 +392,9 @@ export class FloorCacheRuntime {
     this.rememberArea(key, result.area);
     return result.area;
   }
+  get canStartWallNodeTopology(): boolean {
+    return !this.disposed && !this.pending && !this.failure && this.scheduler.canStartWallNodeTopology;
+  }
   async wallNodeTopology(
     modelVersion: Extract<FloorJob, { kind: 'wall-node-topology' }>['modelVersion'],
     raw: Extract<FloorJob, { kind: 'wall-node-topology' }>['raw'],

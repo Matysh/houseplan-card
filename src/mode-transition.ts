@@ -93,6 +93,9 @@ export function modeRasterExposureClip(
 export interface ModeTransitionHooks {
   /** A projection handoff may hold the shared clock until its pixels exist. */
   progress?: (state: ModeTransitionState, elapsed: number) => number;
+  /** If the retained endpoint can't be completed, settle via the ordinary
+   * render rather than displaying and holding a partial endpoint. */
+  finalFrameReady?: (state: ModeTransitionState) => boolean;
   frame: (state: ModeTransitionState) => void;
   settled: (state: ModeTransitionState) => void;
 }
@@ -249,7 +252,7 @@ export class ModeTransitionController {
     };
     if (duration <= 0) {
       const terminal = this._state;
-      this._hooks.frame(terminal);
+      if (this._hooks.finalFrameReady?.(terminal) !== false) this._hooks.frame(terminal);
       if (this._state?.token === token) {
         this._state = null;
         this._hooks.settled(terminal);
@@ -273,6 +276,14 @@ export class ModeTransitionController {
       current.presented = raw >= 1 ? current.to
         : interpolateModeVisualState(current.from, current.to, raw);
       current.phase = raw >= 1 ? 'settling' : 'running';
+      const finalFrameReady = raw < 1 || this._hooks.finalFrameReady?.(current) !== false;
+      if (this._state?.token !== token) return;
+      if (!finalFrameReady) {
+        this._raf = 0;
+        this._state = null;
+        this._hooks.settled(current);
+        return;
+      }
       const publishedAt = raw >= 1 ? Math.max(this._clock.now(), time) : 0;
       this._hooks.frame(current);
       if (raw < 1) {

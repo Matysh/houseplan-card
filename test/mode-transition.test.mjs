@@ -26,6 +26,36 @@ const endpoint = (mode, chrome, stageHeight, viewBox, opacity = mode === 'view' 
   toolbarContentOpacity: opacity,
 });
 
+test('#1750 retarget uses the installed Plan ink weight only when it was supplied', () => {
+  const box = { x: 0, y: 0, w: 800, h: 600 };
+  const from = endpoint('plan', 120, 480, box), to = endpoint('view', 0, 600, box);
+  assert.equal('planControlsWeight' in interpolateModeVisualState(from, to, .5), false);
+  const presented = { ...from, planControlsWeight: .4 };
+  const mid = interpolateModeVisualState(presented, to, .5);
+  assert.ok(Math.abs(mid.planControlsWeight - .4 * mid.planWeight) < 1e-12);
+  assert.equal(interpolateModeVisualState(presented, to, 0).planControlsWeight, .4);
+  assert.equal(interpolateModeVisualState(presented, to, 1).planControlsWeight, 0);
+});
+
+test('#1750 an unavailable retained endpoint commits once without painting or holding a partial frame', () => {
+  const box = { x: 0, y: 0, w: 800, h: 600 };
+  const from = endpoint('view', 0, 600, box), to = endpoint('plan', 120, 480, box);
+  let next, controller, complete = 0;
+  const painted = [];
+  controller = new ModeTransitionController({
+    frame: state => painted.push(state.progress),
+    finalFrameReady: state => { assert.equal(state.presented, to); return false; },
+    settled: state => { assert.equal(controller.active, false); assert.equal(state.presented, to); complete++; },
+  }, { now: () => 0, requestFrame: cb => { next = cb; return 1; }, cancelFrame: () => { next = undefined; } });
+  controller.start(from, to, 'plan');
+  const step = next;
+  next = undefined;
+  step(220);
+  assert.deepEqual(painted, [0]);
+  assert.equal(complete, 1);
+  assert.equal(next, undefined);
+});
+
 test('a late projection frame holds the midpoint instead of skipping its fade-in', () => {
   let now = 0, sequence = 0, ready = false, resumed = false, finished = 0;
   const callbacks = new Map(), progress = [];

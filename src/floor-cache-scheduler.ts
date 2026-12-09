@@ -43,6 +43,9 @@ export class FloorCacheScheduler {
   readonly metrics = { workerJobs: 0, fallbackJobs: 0, cancelled: 0, workerErrors: 0,
     timeouts: 0, workerTimeouts: 0, last: null as { stage: Stage; outcome: Outcome } | null };
   get stage(): Stage | undefined { return this.active?.stage; }
+  get canStartWallNodeTopology(): boolean {
+    return !this.active && !this.pending && !this.disposed && !this.degraded;
+  }
   constructor(private readonly factory: () => Worker = () => new Worker(new URL('__FLOOR_WORKER_ASSET__', import.meta.url), { type: 'module', name: 'houseplan-floor' }),
     private readonly loadFallback: LoadFallback = () => import('./floor-cache-compute'),
     private readonly now: () => number = () => performance.now()) {}

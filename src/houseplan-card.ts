@@ -1742,7 +1742,7 @@ export class HouseplanCard extends LitElement {
    * retired by navigation. No work starts just by viewing that floor. */
   private _modePlanColdFloor: string | null = null;
   private _modePlanControls: { request: number; floor: string; revision: number; epoch: number;
-    frames: number; ready: boolean; ink: ModePlanControlInk; attachedWeight: number | null } | null = null;
+    frames: number; started: boolean; ready: boolean; ink: ModePlanControlInk; attachedWeight: number | null } | null = null;
   private _editorInk(key: string, active: boolean, render: () => TemplateResult): TemplateResult | typeof nothing {
     if (active) { const ink = render(); this._modeEditorInk.set(key, ink); return ink; }
     return this._modeTransitionBusy ? this._modeEditorInk.get(key) ?? nothing : nothing;
@@ -1762,6 +1762,7 @@ export class HouseplanCard extends LitElement {
   private _modeTransitionTargetZoom = 1;
   private readonly _modeTransition = new ModeTransitionController({
     progress: (state, elapsed) => this._modePresenter.progress(state, elapsed),
+    finalFrameReady: (state) => this._modePlanFinalFrameReady(state),
     frame: (state) => this._applyModeTransitionFrame(state),
     settled: (state) => this._modePresenter.settle(state),
   });
@@ -2126,8 +2127,27 @@ export class HouseplanCard extends LitElement {
     const prep = this._modePlanControls;
     if (!prep) return visual;
     const start = this._modePlanOwns(prep) ? prep.attachedWeight : null, weight = visual.planWeight ?? 0;
-    return { ...visual, planControlsWeight: start === null ? 0
+    const completeEndpoint = weight === 1 && this._modePlanOwns(prep)
+      && prep.ink.mounted.size === modePlanControlSlices.length;
+    return { ...visual, planControlsWeight: completeEndpoint ? 1 : start === null ? 0
       : Math.max(0, Math.min(1, (weight - start) / Math.max(Number.EPSILON, 1 - start))) };
+  }
+  private _publishModePlanControl(prep: NonNullable<HouseplanCard['_modePlanControls']>, slice: ModePlanControlSlice): boolean {
+    if (prep.ink.mounted.has(slice)) return true;
+    const publish = prep.ink.mount.get(slice);
+    if (!publish || !this._cfgPass.run(publish)) return false;
+    prep.ink.mounted.add(slice);
+    return true;
+  }
+  private _modePlanFinalFrameReady(state: ModeTransitionState): boolean {
+    const prep = this._modePlanControls;
+    if (!prep || state.targetMode !== 'plan') return true;
+    if (!this._modePlanOwns(prep)) return false;
+    // At the deadline the canonical synchronous build is the fallback.
+    // Finish it before painting the endpoint, not after its visible hold.
+    // If a child part was retired, the controller commits the ordinary
+    // Lit layout atomically instead of presenting a partial Plan.
+    return modePlanControlSlices.every(slice => this._publishModePlanControl(prep, slice));
   }
   private _applyModeTransitionFrame(state: ModeTransitionState): void {
     this._modePresenter.apply(state);
@@ -2139,18 +2159,17 @@ export class HouseplanCard extends LitElement {
       && state.phase === 'running' && performance.now() <= state.startedAt + state.duration - 60;
     if (prep.ready && prep.attachedWeight === null && owns()) {
       const slice = modePlanControlSlices.find(key => !prep.ink.mounted.has(key));
-      const publish = slice && prep.ink.mount.get(slice);
-      if (slice && publish && this._cfgPass.run(publish)) {
-        prep.ink.mounted.add(slice);
+      if (slice && this._publishModePlanControl(prep, slice)) {
         if (prep.ink.mounted.size === modePlanControlSlices.length) prep.attachedWeight = state.presented.planWeight ?? 0;
       }
       return;
     }
-    if (frame !== 2) return;
+    if (frame < 2 || prep.started || !owns()) return;
     const runtime = this._editorRuntime, floor = this._floorPreparation;
-    if (!runtime || !floor) return;
-    // Let the first real movement paint before admitting the worker. Large
-    // legacy topology conversion never runs synchronously during motion.
+    if (!runtime || !floor?.canStartWallNodeTopology) return;
+    // Wait for an idle slot without serializing the floor on each retry.
+    // A real navigation or light request keeps its scheduler priority.
+    prep.started = true;
     void runtime.prepareModeWallNodes((version, raw) => floor.wallNodeTopology(version, raw, owns), owns)
       .then(ready => { if (ready && owns()) prep.ready = true; },
         () => { /* ordinary Plan commit remains the authoritative fallback */ });
@@ -2242,9 +2261,10 @@ export class HouseplanCard extends LitElement {
       this._slide = '';
     }
     if (targetMode === 'plan' && from.presentedMode === 'view' && this._modePlanColdFloor === this._space
+      && !(from.planControlsWeight && from.planControlsWeight > 0)
       && this._floorPreparation && !this._modeProjectionCrossing && !this._reducedMotion && !this.ownerDocument.hidden) {
       this._modePlanControls = { request, floor: this._space, revision: this._cfgRev, epoch: this._cfgEpoch,
-        frames: 0, ready: false, ink: { mount: new Map(), mounted: new Set() }, attachedWeight: null };
+        frames: 0, started: false, ready: false, ink: { mount: new Map(), mounted: new Set() }, attachedWeight: null };
     }
     this._modePresenter.prepare(request, from, targetMode);
   }
