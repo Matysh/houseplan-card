@@ -30,7 +30,8 @@ test('#1490 pending floors use the same day/night environment, without geometry 
   for(const phase of ['day','night'])for(const projection of ['flat','iso'])for(const cached of [false,true]){
     const state={phase},h=harness(projection,state,cached);h.card._renderPendingFloor();
     assert.equal(h.calls.environment.length,1);
-    assert.deepEqual(h.calls.environment[0],[state,1,h.moon]);
+    // A pending floor keeps the day/night palette without presenting a live background image.
+    assert.deepEqual(h.calls.environment[0],[state,1,h.moon,'',false]);
     assert.equal(h.card._floorPassive,true);
   }
 });

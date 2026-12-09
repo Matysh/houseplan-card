@@ -17,14 +17,21 @@ const OLD_PACK = path.join(ROOT, 'assets', 'furniture', 'houseplan-0.4.0');
 const PACK = path.join(ROOT, 'assets', 'furniture', 'houseplan-0.4.1');
 const MANIFEST = JSON.parse(fs.readFileSync(
   path.join(PACK, 'pack.json'), 'utf8'));
-const GENERATED_FILES = ['furniture-plan-catalog.generated.ts', 'furniture-plan-art.generated.ts', 'furniture-menu-art.generated.ts'];
+const GENERATED_FILES = [
+  'furniture-plan-catalog.generated.ts', 'furniture-plan-art.generated.ts',
+  'furniture-menu-art.generated.ts', 'furniture-select-art.generated.ts',
+];
+const GENERATOR_FILES = [
+  'generate-furniture-assets.mjs', 'furniture-path-join.mjs', 'furniture-hit-silhouette.mjs',
+  'svg-path-bounds.mjs', 'spawn-portable.mjs',
+];
 
 // Every write/negative probe belongs to a disposable copy, never the checkout.
 function generatorFixture(run, { pack = true } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'houseplan-pack-884-'));
   try {
     fs.mkdirSync(path.join(dir, 'scripts'));
-    for (const file of ['generate-furniture-assets.mjs', 'furniture-path-join.mjs', 'svg-path-bounds.mjs', 'spawn-portable.mjs']) {
+    for (const file of GENERATOR_FILES) {
       cpSync(path.join(ROOT, 'scripts', file), path.join(dir, 'scripts', file));
     }
     fs.mkdirSync(path.join(dir, 'src'));
@@ -264,7 +271,7 @@ test('the generator refuses a pack whose cardinality drifted', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'houseplan-pack-'));
   try {
     fs.mkdirSync(path.join(dir, 'scripts'));
-    for (const file of ['generate-furniture-assets.mjs', 'furniture-path-join.mjs', 'svg-path-bounds.mjs', 'spawn-portable.mjs']) {
+    for (const file of GENERATOR_FILES) {
       cpSync(path.join(ROOT, 'scripts', file), path.join(dir, 'scripts', file));
     }
     fs.mkdirSync(path.join(dir, 'src'));
