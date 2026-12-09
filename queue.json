@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39751,
+  "revision": 39752,
   "nextTicket": 967,
   "nextFence": 967,
   "tasks": {
@@ -4496,44 +4496,6 @@
         "sourceSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
       }
     },
-    "1668": {
-      "issue": 1668,
-      "branch": "codex/1668-passage-jambs",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "b4387bc9bded7a93e77cad495cb22816c9237d7d",
-      "mergedSha": "5bea394a0ddd3700522564788be69a650d796fb8",
-      "mergedAt": 1796396088942,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 21,
-          "cycleMilestone": 21
-        },
-        "milestoneTitle": "2.1.0",
-        "commentCurrent": true,
-        "commentDigest": "91bd41893f060c401af2",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 21
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "5bea394a0ddd3700522564788be69a650d796fb8"
-      }
-    },
     "1675": {
       "issue": 1675,
       "branch": "issue/1675-release-return-cd6c4c06bb5f",
@@ -7043,7 +7005,8 @@
       },
       "releaseTag": "v2.1.2-beta.1",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "f65e1f1faa005ad5a77c4cff846f75afe86468b6"
       }
     }
   },
@@ -8008,6 +7971,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48427241433:1:1754": {
+      "digest": "c866a89747ea4e518b8bcf14481e096ff687ab045c61489cc58f626ac183feda",
+      "issue": 1754,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1754,
+        "at": 1796857920168,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f65e1f1faa005ad5a77c4cff846f75afe86468b6"
       }
     }
   },
