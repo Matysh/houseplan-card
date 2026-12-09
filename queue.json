@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38518,
+  "revision": 38519,
   "nextTicket": 944,
   "nextFence": 944,
   "tasks": {
@@ -6975,14 +6975,14 @@
       "syncMode": "merge",
       "mergeSourceSha": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
       "releaseTag": "v2.1.1",
-      "materialSha": "0d99de072f77d4f7ca2287f01071525444ee859c",
+      "materialSha": "bda94aa9d11050118f4b34558249676e7e645302",
       "ownerDecision": null,
       "ticket": 943,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796825979576,
       "reviewEntry": 4,
-      "patchId": "bf9d23e0ba13f0a2e9ae04e7c3e0824ca790bfda",
+      "patchId": "42b3482d67c04b801891d685447649e46b17dc81",
       "changedFiles": [
         "custom_components/houseplan/const.py",
         "custom_components/houseplan/manifest.json",
@@ -7021,10 +7021,7 @@
       "reviewCorrection": {
         "requestId": "review:1735:3:bf9d23e0ba13f0a2e9ae04e7c3e0824ca790bfda:e731cb65a5b5594d6255434090b457914b2e522b",
         "at": 1796825796455
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796826322494,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      }
     },
     "1736": {
       "issue": 1736,
@@ -7994,11 +7991,12 @@
     "worker": "github-coordinator",
     "token": "943:github:48323182007:1:tick:2:admit",
     "fence": 943,
-    "materialSha": "0d99de072f77d4f7ca2287f01071525444ee859c",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "bda94aa9d11050118f4b34558249676e7e645302",
+    "expectedBase": "c401539434d6b1b700e063fb3626ee21ba38b7bd",
+    "phase": "testing",
     "admittedAt": 1796826234995,
-    "expiresAt": 1796826765225
+    "expiresAt": 1796826787127,
+    "patchId": "42b3482d67c04b801891d685447649e46b17dc81"
   },
   "events": {
     "github:48313641474:1:completions:message:d27da5e215b5ffddf248119bc864ae5da0473bf8a5ca46df7798a7ff21d2c037": {
@@ -8183,6 +8181,10 @@
     },
     "finish:22e59f75-d08e-4fed-9df8-640c4cb990ca": {
       "digest": "41cc9afe263d7417f75ee31f1a60bdb77f1ea6734a9f57a9f136f4bc14b5d253",
+      "issue": 1735
+    },
+    "stable211-return:2fc6852d-45b1-4ec7-bbda-4f3bdacb27f6:finish:1:synchronized": {
+      "digest": "5e9e7107c82558a4facd390e508f1c736ed3db911d5768ef970a4a5fdfe1b827",
       "issue": 1735
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
