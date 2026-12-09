@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39518,
+  "revision": 39519,
   "nextTicket": 965,
   "nextFence": 965,
   "tasks": {
@@ -7032,7 +7032,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796852044575,
       "reviewEntry": 4,
-      "patchId": "6c71224309f77909016f91d85bd1ae4feaaf85a2",
+      "patchId": "e06f7d2956588663c82500e68f1a2202a5bb8374",
       "changedFiles": [
         "demo/smoke_furniture_select.mjs",
         "docs/CHANGELOG.md",
@@ -7046,6 +7046,7 @@
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts",
         "src/styles/plan.styles.ts",
+        "test/furniture-transform-contract.test.mjs",
         "test/furniture-visual-bounds.test.mjs"
       ],
       "notice": {
@@ -8026,10 +8027,11 @@
     "token": "964:finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:1:admit",
     "fence": 964,
     "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "b06ecdb897dd79b82756b00a6c68801584e91077",
+    "phase": "testing",
     "admittedAt": 1796852049804,
-    "expiresAt": 1796852349804
+    "expiresAt": 1796852356162,
+    "patchId": "e06f7d2956588663c82500e68f1a2202a5bb8374"
   },
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8178,6 +8180,10 @@
     },
     "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return": {
       "digest": "61e56d14e38b6d604f32164a6dda91e53909ce289f863a0106e31a5aacb475c8",
+      "issue": 1752
+    },
+    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:2:synchronized": {
+      "digest": "0a697059bbebc962170c99f732fb4aeffe5a5fcb1d625b5dcc158d8c4980cb16",
       "issue": 1752
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
