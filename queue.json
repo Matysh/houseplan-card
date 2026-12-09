@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39232,
-  "nextTicket": 955,
+  "revision": 39233,
+  "nextTicket": 956,
   "nextFence": 955,
   "tasks": {
     "934": {
@@ -6979,6 +6979,20 @@
         "status": "not-required"
       }
     },
+    "1750": {
+      "issue": 1750,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1750-plan-transition",
+      "materialSha": "8905d70035ad1cf5005f13ee50a22f86f7caa3ab",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 955,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796847162460,
+      "reviewEntry": 1
+    },
     "1751": {
       "issue": 1751,
       "branch": "codex/1751-agent-hook-contract",
@@ -7924,7 +7938,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1750
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8072,6 +8088,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": false,
         "delivered": true
+      }
+    },
+    "finish:300ef270-d622-4bb1-84c3-fb6d4efc3a33": {
+      "digest": "93b7737f4ba2d06b0e8049e65485914c26a3cdb751c0d05695720ea054f87c20",
+      "issue": 1750,
+      "message": {
+        "kind": "queued",
+        "issue": 1750,
+        "at": 1796847162460,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "8905d70035ad1cf5005f13ee50a22f86f7caa3ab"
       }
     }
   },
