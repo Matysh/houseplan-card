@@ -31,7 +31,7 @@ test('#383 furniture selection halo follows the symbol path and adds 20 physical
     const path = layer.match(new RegExp('<path\\s+class="[^"]*\\b' + className + '"[^>]*>'))?.[0] ?? '';
     assert.match(path, /data-symbol="\$\{sh\.symbol\}" d="\$\{d\}" transform=\$\{transform\}/);
   }
-  assert.match(layer, /return draw\(art\.d,\s*tr\)/);
+  assert.match(layer, /return draw\(art\.d,\s*tr,\s*selectSilhouette\)/);
   assert.match(styles, /dtool-select \.decorlayer \.dshape\.dfurniturehit[\s\S]*pointer-events: stroke/);
   assert.doesNotMatch(layer, /dfurniturehit[\s\S]{0,200}bounding-box/);
 });
