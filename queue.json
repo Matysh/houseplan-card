@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38127,
+  "revision": 38128,
   "nextTicket": 936,
   "nextFence": 936,
   "tasks": {
@@ -7017,7 +7017,21 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796803139075,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "d2792c356e8cbda11f5c7e20dfd953127708b6c5",
+      "changedFiles": [
+        "demo/smoke_stock_physical_shadows.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/ISOMETRIC.md",
+        "docs/release-ledger/v2.1.0/1732.json",
+        "process-next/lib/source-dependencies.mjs",
+        "src/lab-models.ts",
+        "src/model-assets.ts",
+        "src/plan-3d-world.ts",
+        "src/stock-shadow-geometry.ts",
+        "test/stock-shadow-geometry.test.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7916,12 +7930,17 @@
     "token": "935:finish:e0044ce3-d863-425e-af55-36aadc347bfb:finish:1:admit",
     "fence": 935,
     "materialSha": "6bb0077099665aa6e234634c96d7ea0124b188dc",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "6c72e3c1129ccb681f84911179e9df4fecb046d4",
+    "phase": "testing",
     "admittedAt": 1796803144141,
-    "expiresAt": 1796803444141
+    "expiresAt": 1796803451094,
+    "patchId": "d2792c356e8cbda11f5c7e20dfd953127708b6c5"
   },
   "events": {
+    "finish:e0044ce3-d863-425e-af55-36aadc347bfb:finish:2:synchronized": {
+      "digest": "bfbf282db1189a5dbaae4c0aa218e9f65eb2e33067942ec42085d3d82537e47f",
+      "issue": 1732
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
