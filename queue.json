@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 38282,
-  "nextTicket": 938,
+  "revision": 38283,
+  "nextTicket": 939,
   "nextFence": 938,
   "tasks": {
     "934": {
@@ -7038,6 +7038,20 @@
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
       ]
+    },
+    "1736": {
+      "issue": 1736,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1736-fixed-window-shade",
+      "materialSha": "f0166b0217ffc32fb5a4d1ad11006f145cc35452",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 938,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796823665238,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7929,7 +7943,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1736
+  ],
   "active": {
     "issue": 1735,
     "worker": "finish",
@@ -8031,6 +8047,19 @@
         "materialSha": "c27d07e69751bf08b92c10be87d438b1b51de5e1",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:b0f88839-c426-4ee8-980a-45337a517401": {
+      "digest": "641da81169cbef85f24114e79de46edb66c4acec32568e36fb68e15563d14469",
+      "issue": 1736,
+      "message": {
+        "kind": "queued",
+        "issue": 1736,
+        "at": 1796823665238,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "f0166b0217ffc32fb5a4d1ad11006f145cc35452"
       }
     }
   },
