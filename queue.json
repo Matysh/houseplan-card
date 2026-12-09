@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38692,
+  "revision": 38693,
   "nextTicket": 948,
   "nextFence": 948,
   "tasks": {
@@ -7005,7 +7005,7 @@
       "ownerDecision": null,
       "ticket": 947,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796831011302,
       "reviewEntry": 2,
       "patchId": "b5dcfef4fc2853f3747417da9b1ff3a5e1a7a3bc",
@@ -7025,6 +7025,16 @@
         "at": 1796830997408,
         "entry": 1,
         "eventId": "expire:1738:1796830995717:return:1738"
+      },
+      "s6": {
+        "id": "20261209T154431111-e32a7e2d",
+        "requestId": "s6:1738:9ac6129ab19360b022b94c054470d327",
+        "runId": 48340060399,
+        "materialSha": "1bf12b126e284abd29f83c3342516d47aec3ddf2",
+        "status": "passed",
+        "finishedAt": "2026-12-09T15:44:40.816Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48340060399",
+        "execution": "github"
       }
     },
     "1739": {
@@ -7963,9 +7973,9 @@
     "fence": 947,
     "materialSha": "1bf12b126e284abd29f83c3342516d47aec3ddf2",
     "expectedBase": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796831018487,
-    "expiresAt": 1796831375796,
+    "expiresAt": 1796834715227,
     "patchId": "b5dcfef4fc2853f3747417da9b1ff3a5e1a7a3bc"
   },
   "events": {
@@ -8095,6 +8105,35 @@
         "layer": "infra",
         "materialSha": "1bf12b126e284abd29f83c3342516d47aec3ddf2",
         "phase": "sync"
+      }
+    },
+    "finish:dcd5ada9-9c77-4405-9bac-fa64a9f7f218:finish:3:s6-complete": {
+      "digest": "878bb8ea9939eece9e60dc11204d476e3f6bd32b5a317ef75ed6026f95446f74",
+      "issue": 1738,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1738,
+        "at": 1796831115227,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "1bf12b126e284abd29f83c3342516d47aec3ddf2",
+        "phase": "review",
+        "evidence": {
+          "id": "20261209T154431111-e32a7e2d",
+          "requestId": "s6:1738:9ac6129ab19360b022b94c054470d327",
+          "runId": 48340060399,
+          "materialSha": "1bf12b126e284abd29f83c3342516d47aec3ddf2",
+          "status": "passed",
+          "finishedAt": "2026-12-09T15:44:40.816Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48340060399",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- При подготовке возврата и при обновлении его ветки на допущенный `dev` Git сначала выполняет обычный merge без коммита. Если опубликованная секция RU или EN исказилась, скрипт повторяет текстовое слияние только этого файла с временной общей границей между невыпущенными записями и историей. Граница существует только в копиях для merge. В коммит попадает результат, в котором секция опубликованного тега совпадает с тегом по содержимому. Выпуски, файлы тега и драйвер для обычных задач сохраняются.\n- Неискажённые файлы оставляются в том виде, который вернул Git. Повторный запуск без новых коммитов не создаёт слияние. Зачёт уже опубликованного ревью по-прежнему требует обычного чистого дерева Git. Искажённая секция тоже исключает такой зачёт.\n- Регрессия на настоящих временных Git-репозиториях покрывает оба языка, исходное слияние, продвижение `dev`, повтор команды и неизменность тега. Локально прошли 124 теста затронутых механизмов. Отдельно воспроизведены и успешно переиграны оба проблемных слияния #1735, `a5461affee` и `f8a0ea2840`.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
