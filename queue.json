@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 38429,
-  "nextTicket": 941,
+  "revision": 38430,
+  "nextTicket": 942,
   "nextFence": 941,
   "tasks": {
     "934": {
@@ -7013,13 +7013,13 @@
       "syncMode": "merge",
       "mergeSourceSha": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
       "releaseTag": "v2.1.1",
-      "materialSha": "c27d07e69751bf08b92c10be87d438b1b51de5e1",
+      "materialSha": "a5461affee77a823e8aad251ff5ac3c103a3075d",
       "ownerDecision": null,
-      "ticket": 940,
-      "queued": false,
+      "ticket": 941,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796824160900,
-      "reviewEntry": 2,
+      "readyAt": 1796825139239,
+      "reviewEntry": 3,
       "patchId": "6f0785f7e01802df45d9a3fa6918fb7aa6dcbe6d",
       "changedFiles": [
         "custom_components/houseplan/const.py",
@@ -7044,8 +7044,7 @@
         "at": 1796824944968,
         "entry": 2,
         "eventId": "stable211-return:5cc46a6b-b6cf-47f8-998f-3df2de738914:finish:2:expire:return:1735"
-      },
-      "reason": "executor-admission-expired"
+      }
     },
     "1736": {
       "issue": 1736,
@@ -7976,7 +7975,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1735
+  ],
   "active": null,
   "events": {
     "github:48313641474:1:completions:message:d27da5e215b5ffddf248119bc864ae5da0473bf8a5ca46df7798a7ff21d2c037": {
@@ -8192,6 +8193,19 @@
           "eventId": "stable211-return:5cc46a6b-b6cf-47f8-998f-3df2de738914:finish:2:expire:return:1735"
         },
         "delivered": true
+      }
+    },
+    "stable211-return:03a28b36-dcc1-448f-8913-3b87bdfa1314": {
+      "digest": "a82a9580761f184fb8596795f35dd766e5cfefb5d068e8fe7d59d1e59839b132",
+      "issue": 1735,
+      "message": {
+        "kind": "queued",
+        "issue": 1735,
+        "at": 1796825139239,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "a5461affee77a823e8aad251ff5ac3c103a3075d"
       }
     }
   },
