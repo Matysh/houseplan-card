@@ -414,7 +414,7 @@ export async function finishTask({ config, event, queue, api, git, review, depen
     try {
       if (task.syncMode === 'merge') {
         await git.assertAncestor(task.mergeSourceSha, localHead);
-        if (task.releaseTag) await git.mergeDevReturn({ incoming: expectedBase, source: task.mergeSourceSha, tag: task.releaseTag });
+        if (task.releaseTag) await git.mergeDevReturn({ incoming: expectedBase, dev: expectedBase, source: task.mergeSourceSha, tag: task.releaseTag });
         else await git.git(['merge', '--no-edit', expectedBase]);
       } else await git.git(['rebase', expectedBase]);
     } catch (error) {

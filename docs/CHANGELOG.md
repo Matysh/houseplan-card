@@ -4,6 +4,7 @@
 
 - Avoid Home Assistant device registry deprecation warnings during radar validation and import preview (#1740).
 - Keep unreleased entries separate from the published changelog when returning a stable or hotfix release to dev (#1738).
+- Keep unreleased entries separate from the published changelog when returning a published release to dev (#1738).
 
 - Draw closed blinds on fixed 3D window sashes on the same side of the glass as the other sashes. (#1736)
 

@@ -57,13 +57,15 @@ async function mergeWithHistoryBoundary(git, texts, worktree) {
 }
 
 /** Redo only a changelog where the ordinary union mixed the two sections. */
-export async function repairReturnChangelogs(git, { worktree, left, right, source, tag }) {
+export async function repairReturnChangelogs(git, { worktree, dev, returnHead, source, tag }) {
   for (const { path, expected } of await publishedSections(git, source, tag)) {
     const file = join(worktree, path);
     if (section(await readFile(file, 'utf8'), tag) === expected) continue;
-    const base = await git.git(['merge-base', '--all', left, right]);
+    const base = await git.git(['merge-base', '--all', dev, returnHead]);
     if (base.includes('\n')) throw Error(`Cannot resolve ${path} automatically with multiple merge bases`);
-    const texts = await Promise.all([left, base, right].map(commit => blob(git, commit, path)));
+    // A beta may add its heading at the same spot as new dev entries.
+    // Union keeps the first side's insertion first, so dev must lead here too.
+    const texts = await Promise.all([dev, base, returnHead].map(commit => blob(git, commit, path)));
     const repaired = await mergeWithHistoryBoundary(git, texts, worktree);
     if (section(repaired, tag) !== expected) throw Error(`Resolve ${path} against published ${tag} before returning the release`);
     await writeFile(file, repaired);
