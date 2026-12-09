@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39471,
+  "revision": 39472,
   "nextTicket": 963,
   "nextFence": 962,
   "tasks": {
@@ -6778,7 +6778,8 @@
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/site/1741-landing-update.md"
-      ]
+      ],
+      "s6": null
     },
     "1742": {
       "issue": 1742,
@@ -8035,9 +8036,9 @@
     "fence": 961,
     "materialSha": "b06ecdb897dd79b82756b00a6c68801584e91077",
     "expectedBase": "1a4058eb3d32703be4fe334fc034222f763cdcd9",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796851561965,
-    "expiresAt": 1796851883003,
+    "expiresAt": 1796855188776,
     "patchId": "9c9b301cd2bf7cb2a438e92654381f075c1ec95c"
   },
   "events": {
@@ -8167,6 +8168,10 @@
     },
     "finish:90d50c28-b56b-4040-a395-c3f82b934f51:finish:2:synchronized": {
       "digest": "79661c1c615645779e9d372bc3fdf27e68528ba9b42e7c0158ff03a41069429f",
+      "issue": 1741
+    },
+    "finish:90d50c28-b56b-4040-a395-c3f82b934f51:finish:3:s6-complete": {
+      "digest": "2373e777e432f0aa9c7421160867d649eb0666ad95e4a798f9e062ac43213051",
       "issue": 1741
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
