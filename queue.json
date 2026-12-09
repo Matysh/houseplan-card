@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39516,
-  "nextTicket": 964,
+  "revision": 39517,
+  "nextTicket": 965,
   "nextFence": 964,
   "tasks": {
     "934": {
@@ -7024,14 +7024,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1752-furniture-hit",
-      "materialSha": "8e6a08367a853b28c1990e84825145848f95155f",
+      "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 963,
-      "queued": false,
+      "ticket": 964,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796851802619,
-      "reviewEntry": 3,
+      "readyAt": 1796852044575,
+      "reviewEntry": 4,
       "patchId": "6c71224309f77909016f91d85bd1ae4feaaf85a2",
       "changedFiles": [
         "demo/smoke_furniture_select.mjs",
@@ -7071,8 +7071,7 @@
       "reviewCorrection": {
         "requestId": "review:1752:2:b88eee65ec689ab94aeb69f4cd472106ca244c43:1a4058eb3d32703be4fe334fc034222f763cdcd9",
         "at": 1796851532885
-      },
-      "reason": "checks-failed"
+      }
     },
     "1753": {
       "issue": 1753,
@@ -8020,7 +8019,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1752
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8420,6 +8421,28 @@
           "entry": 3,
           "detail": "Поведение: test/furniture-transform-contract.test.mjs: failed",
           "eventId": "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return:return:1752"
+        }
+      }
+    },
+    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd": {
+      "digest": "773a20e8ba6a9909016ac6971137ce0bef24830b8fab4a3efbdd97125b66e156",
+      "issue": 1752,
+      "message": {
+        "kind": "queued",
+        "issue": 1752,
+        "at": 1796852044575,
+        "entry": 4,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
+        "evidence": {
+          "id": "20261209T211755814-229a544e",
+          "name": "Тесты для задачи #1752 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
+          "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
+          "status": "passed",
+          "finishedAt": "2026-12-09T21:18:03.182Z",
+          "failures": []
         }
       }
     }
