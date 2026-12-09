@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2240,
+  "revision": 2241,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -617421,14 +617421,16 @@
           "from": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f",
           "to": "84413804ebee9df9c95325dc911618b30ac8293e",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "b6f8f1df66ec65ce5f6e231541b6097ec188139f"
         },
         {
           "from": "84413804ebee9df9c95325dc911618b30ac8293e",
           "to": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
           "syncMode": "merge",
-          "status": "pending",
-          "tag": "v2.1.1"
+          "status": "ported",
+          "tag": "v2.1.1",
+          "devSha": "bda94aa9d11050118f4b34558249676e7e645302"
         }
       ],
       "diagnostics": [],
@@ -617660,10 +617662,11 @@
           "status": "not-required"
         },
         "return-to-dev": {
-          "status": "pending",
+          "status": "completed",
+          "alreadyIncluded": true,
+          "devSha": "bda94aa9d11050118f4b34558249676e7e645302",
           "issue": 1735,
           "branch": "issue/1735-release-return-b6f8f1df66ec",
-          "worktree": "/home/runner/work/houseplan-card/houseplan-card/artifacts/process-next/return-worktrees/b6f8f1df66ec",
           "nextCycle": {
             "schema": 1,
             "baseStable": "v2.1.1",
@@ -617672,8 +617675,7 @@
               "number": 23,
               "title": "2.1.2"
             }
-          },
-          "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run"
+          }
         }
       },
       "announcement": {
@@ -625116,7 +625118,8 @@
     "github:48314778060:1:complete:completion:c85cd36c-f142-4528-94be-c5747d5e794e": "39e674b1355f061962d700e1889cc95939e5bd3dd1f6937da368baa70c280745",
     "github:48314778060:1:complete:completion:656639e8-c766-4a73-b01b-2a4ffe9b0bcf": "42cf3f506b1a7368ac82188dd79b1dce491cc89d1d808e2975cb12e65e9a52c0",
     "github:48314778060:1:complete:completion:6d09cf5e-0cef-4b5d-b2e6-cd95a88f9223": "cb0a19b59ab9bfc0694eb4e5f7b532bf22c40ee594db052722b6f918270227b8",
-    "github:48314778060:1:complete:completion:da443fff-c3d9-43f1-ac75-f807b50f504d": "7e80d067bf03f2a20c3d68fd73f0cb7024508c130341f5d58a58d893339cdbea"
+    "github:48314778060:1:complete:completion:da443fff-c3d9-43f1-ac75-f807b50f504d": "7e80d067bf03f2a20c3d68fd73f0cb7024508c130341f5d58a58d893339cdbea",
+    "github:48325293796:1:complete:completion:5e4bd0d0-b53d-49b2-a39a-9745dcd28063": "b25b8085708f88e6b17f2b4efb86f3f19a05a71622eeefed9abef8bf6770ef55"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
