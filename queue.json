@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39440,
+  "revision": 39441,
   "nextTicket": 961,
   "nextFence": 961,
   "tasks": {
@@ -6987,7 +6987,7 @@
       "ownerDecision": null,
       "ticket": 960,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796851054856,
       "reviewEntry": 2,
       "patchId": "b88eee65ec689ab94aeb69f4cd472106ca244c43",
@@ -7015,6 +7015,15 @@
         "entry": 1,
         "detail": "Поведение: test/furniture-visual-bounds.test.mjs: failed",
         "eventId": "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:3:return:return:1752"
+      },
+      "s6": {
+        "id": "20261209T211755814-229a544e",
+        "name": "Тесты для задачи #1752 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
+        "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
+        "status": "passed",
+        "finishedAt": "2026-12-09T21:18:03.182Z",
+        "failures": []
       }
     },
     "1753": {
@@ -7971,9 +7980,9 @@
     "fence": 960,
     "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
     "expectedBase": "1a4058eb3d32703be4fe334fc034222f763cdcd9",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796851059886,
-    "expiresAt": 1796851366567,
+    "expiresAt": 1796854684730,
     "patchId": "b88eee65ec689ab94aeb69f4cd472106ca244c43"
   },
   "events": {
@@ -8140,6 +8149,34 @@
         "layer": "product",
         "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
         "phase": "sync"
+      }
+    },
+    "finish:5f34512c-5c12-43dd-bb62-7f99867282fe:finish:3:s6-complete": {
+      "digest": "7c7fc846cc8554c40d6a405a72017d1a8213d7dbe04539134b338c45381cc567",
+      "issue": 1752,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1752,
+        "at": 1796851084730,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
+        "phase": "review",
+        "evidence": {
+          "id": "20261209T211755814-229a544e",
+          "name": "Тесты для задачи #1752 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
+          "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
+          "status": "passed",
+          "finishedAt": "2026-12-09T21:18:03.182Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "- Причина: Select использовал только обводку SVG, а контур дивана состоит из нескольких открытых подконтуров. Простое переключение на SVG fill замкнуло бы каждый штрих отдельно.\n- По линейному рисунку генератор строит замкнутые области выбора. Поверхность используется только редактором, не меняет рисунок, сохраняет прежний допуск на линиях, порядок слоёв, трансформацию и владельца составных предметов.\n- Локальный Chromium на исходном dev воспроизвёл три промаха внутри двух диванов. Та же проверка на исправлении прошла: центр, край, пустой холст, верхний объект при перекрытии, открытое сиденье снизу, вырез Г-образного дивана и его выступающая часть. Результаты генератора покрыты также Node-проверками в S6.\n- Для ревью: обход замкнутых областей и недопустимость захвата пустоты между раздельными элементами; ни View, ни Erase не используют новую поверхность. Эталоны и формат данных не менялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
