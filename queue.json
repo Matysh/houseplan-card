@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38867,
+  "revision": 38868,
   "nextTicket": 951,
   "nextFence": 951,
   "tasks": {
@@ -4535,45 +4535,6 @@
         "sourceSha": "ee1e6bfc0f5c6b969884165d40022c921e3ebb58"
       }
     },
-    "1663": {
-      "issue": 1663,
-      "branch": "codex/1663-webgl-startup-recovery",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
-      "mergedSha": "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba",
-      "mergedAt": 1796329917623,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": true,
-      "reviewRequest": "review:1663:2:bdf5a56ac54fbcb74f22606f8fb777a8091982d5:4d468e7ef9273a1e0aa2832c0e404d13ff8a50b5",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": true,
-        "milestoneTarget": {
-          "milestone": 21,
-          "cycleMilestone": 21
-        },
-        "milestoneTitle": "2.1.0",
-        "commentCurrent": true,
-        "commentDigest": "91bd41893f060c401af2",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 21
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "d9bdecd19fefe7a02f2c2fe1bebd944628b9ddba"
-      }
-    },
     "1664": {
       "issue": 1664,
       "branch": "issue/1664-release-return-6af9fa7cf604",
@@ -7039,10 +7000,20 @@
       "branchDeleted": true,
       "removedToRelease": true,
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": true,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
