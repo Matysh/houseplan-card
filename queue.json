@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38912,
+  "revision": 38913,
   "nextTicket": 951,
   "nextFence": 951,
   "tasks": {
@@ -7955,7 +7955,8 @@
       "presentation": {
         "round": 1,
         "occurredAt": "2026-12-09T16:33:56.046Z"
-      }
+      },
+      "runId": 48350774292
     },
     "spec:1745:spec:1745:b8c4e221d2c0bd08c7f157bf4b28c68c8621cf95dd8e17e24b7c141229397a2d": {
       "issue": 1745,
@@ -8020,6 +8021,10 @@
     "github:48352258507:1:spec:1750:spec-label": {
       "digest": "aeb06d573ff9216bb5f123053a4557c79961cfe400fac61ca1c4053f5bcf380f",
       "issue": 1750
+    },
+    "manual-1747-spec-label-20261209-r1:spec-presentation": {
+      "digest": "8530eddb3d3b8e7a090792fb1575cb12957116b6ca9f2b98ade1fcb3e5badccb",
+      "issue": 1747
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
