@@ -4,6 +4,7 @@
 
 - Draw closed blinds on fixed 3D window sashes on the same side of the glass as the other sashes. (#1736)
 
+- Declare the Home Assistant requirement in three backend test modules so the nightly backend quality check passes again (#1734).
 ## v2.1.1-beta.4 — 2026-12-09
 
 - Catalog furniture casts 3D lamp and sun shadows through its large gaps, instead of blocking light with its entire bounding box. (#1732)

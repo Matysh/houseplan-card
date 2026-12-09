@@ -7,6 +7,10 @@ from time import time
 from types import SimpleNamespace
 
 import pytest
+
+# FurnitureCatalog is an HA service for every test in this module (#436).
+pytest.importorskip("homeassistant")
+
 from PIL import Image
 from test_house_archive import PNG, document
 from test_model_assets import VERTICES, glb
