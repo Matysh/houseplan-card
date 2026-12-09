@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2172,
+  "revision": 2173,
   "active": "beta211b3-20261209",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -576979,7 +576979,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.1-beta.3",
         "candidate": "c69101d6b4be55e9413a89b4166875bf82be2d00",
         "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
         "issues": [
@@ -588573,7 +588573,172 @@
           "status": "pending"
         }
       ],
-      "diagnostics": []
+      "diagnostics": [],
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.1-beta.3",
+          "candidate": "c69101d6b4be55e9413a89b4166875bf82be2d00",
+          "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
+          "issues": [
+            {
+              "number": 1707,
+              "commits": [
+                "0f7d8379e78f41a8cecda7300f91939f39f4bf01"
+              ]
+            },
+            {
+              "number": 1708,
+              "commits": [
+                "6ca9ca35ea701fc8bdd41b0638b17df7556b086a",
+                "aee78e8e9538db471766030172073ee5d255449b"
+              ]
+            },
+            {
+              "number": 1709,
+              "commits": [
+                "5f84d05922cdf595d19019f467e23b988a22774f"
+              ]
+            },
+            {
+              "number": 1710,
+              "commits": [
+                "23dc4779d680a9c4dd839eee4a4fae30c1e1a5a9"
+              ]
+            },
+            {
+              "number": 1711,
+              "commits": [
+                "3ad862b9851f8fd205a92dc2b1a8a6532d17c68b"
+              ]
+            },
+            {
+              "number": 1712,
+              "commits": [
+                "dd3b9b2dda7386becb08ac4557551688ec619c34"
+              ]
+            },
+            {
+              "number": 1713,
+              "commits": [
+                "3c628f1b7b6df34bad890a15201978d0a8e32592"
+              ]
+            },
+            {
+              "number": 1714,
+              "commits": [
+                "0978c18a7e2310d2939c3ce4b5496b1365000415",
+                "0b90e7e180f876217019c9bd64c8fde76c7965bb",
+                "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
+                "958a6197225c8f103ddaafa5af05e48d9c267568"
+              ]
+            },
+            {
+              "number": 1716,
+              "commits": [
+                "d10827a201ba4e9a3987d6457ea62901d7c19c36",
+                "d89f0f65969f847943d5965ccd50371c9a6e95db"
+              ]
+            },
+            {
+              "number": 1718,
+              "commits": [
+                "98561c4eb4d3c086508386a57fe67bc01694157f"
+              ]
+            },
+            {
+              "number": 1719,
+              "commits": [
+                "c4995858076b8a08407387847820b4fb4a57ed52"
+              ]
+            },
+            {
+              "number": 1720,
+              "commits": [
+                "d67d8810615343b0a67eafcf60ed0caa170901b4"
+              ]
+            },
+            {
+              "number": 1721,
+              "commits": [
+                "326c7fc3e930a185edae0625b7d3d6e622d9222d"
+              ]
+            },
+            {
+              "number": 1722,
+              "commits": [
+                "e7e501323a5b45aad7f5d60b38a73fc37fb3f219"
+              ]
+            },
+            {
+              "number": 1723,
+              "commits": [
+                "85fa0ea0809b9c7a56cdf7c7479af2186617c9bf"
+              ]
+            },
+            {
+              "number": 1725,
+              "commits": [
+                "64c817ccb1d37211a9b66d2b82da746381c479f3",
+                "9bc1fc943de99fccb680b737610c6047bf892851",
+                "e38149cf297d2aa3c71da3b0b544644dad37814e"
+              ]
+            },
+            {
+              "number": 1726,
+              "commits": [
+                "022dae44176a7950c8de45dc79755b0b1e383bb1",
+                "7d7f4e76327cda4ed1046d17494139572866828c",
+                "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e"
+              ]
+            },
+            {
+              "number": 1727,
+              "commits": [
+                "19039092515485a6c792f4181c5066c022b62027",
+                "1ba94416e5a49c607cf94067a96d2e7ff917f049",
+                "5288110cf8a42155e05f64bba9a8794f28109681",
+                "7e41c9d65a285e55fccdf90a7e602521306f2ac9",
+                "c909e24bcc343ab4ea68fd80ac1166c79cdd8237"
+              ]
+            },
+            {
+              "number": 1728,
+              "commits": [
+                "cdf115de3c6bb93d3d3c707f57ec742162d434b5"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1707,
+          1708,
+          1709,
+          1710,
+          1711,
+          1712,
+          1713,
+          1714,
+          1716,
+          1718,
+          1719,
+          1720,
+          1721,
+          1722,
+          1723,
+          1725,
+          1726,
+          1727,
+          1728
+        ],
+        "version": "2.1.1-beta.3",
+        "body": "<!-- release: v2.1.1-beta.3 -->\n## House Plan 2.1.1-beta.3\n\nИсправлена работа 3D с низкими перегородками: свет проходит над ними, сохраняет тень от их тела и освещает верхнюю грань. Обводка устройств учитывает высоту стены и охватывает корпус, в том числе у значков со значением и связок устройств. [#1726](https://github.com/Matysh/houseplan-card/issues/1726) · [#1727](https://github.com/Matysh/houseplan-card/issues/1727)\n\nТакже исправлена повторная загрузка каталога мебели при возврате на вкладку дашборда. [#1725](https://github.com/Matysh/houseplan-card/issues/1725)\n\n## English\n\nFixed 3D lighting around low partitions: light passes over them while their bodies still cast shadows, and their top faces receive light. Device outlines now account for wall height and enclose the actual body, including value badges and joined device groups. [#1726](https://github.com/Matysh/houseplan-card/issues/1726) · [#1727](https://github.com/Matysh/houseplan-card/issues/1727)\n\nAlso fixed furniture catalog loading when returning to the dashboard tab. [#1725](https://github.com/Matysh/houseplan-card/issues/1725)\n\n[Состав версии / Full changelog](https://github.com/Matysh/houseplan-card/milestone/22)\n",
+        "technical": {
+          "ru": "## v2.1.1-beta.3 — 2026-12-09\n\n- Исправлено повторное чтение каталога мебели после ухода с вкладки дашборда. При возврате карточка загружает каталог как обычно. (#1725)\n- В 3D свет проходит над низкими перегородками с сохранением тени от их тела и освещает верхнюю грань (#1726).\n- В 3D устройство над низкой стеной получает свободную обводку; при пересечении по высоте сохраняется обводка примагниченного устройства (#1727).",
+          "en": "## v2.1.1-beta.3 — 2026-12-09\n\n- Keep detached dashboard cards from restarting furniture catalog reads and resume catalog loading when the card returns. (#1725)\n- Let light clear low 3D partitions while retaining their physical shadow, and illuminate their upper faces (#1726).\n- Use a free 3D device outline above a low wall, retaining wall-contact outlines where their vertical ranges overlap (#1727)."
+        },
+        "userChangelog": null
+      }
     }
   },
   "published": {
@@ -595867,7 +596032,8 @@
     "ship-review:result:03d66e78-b472-4fae-8a96-006792a530a4": "ba5adc643273a0082bd5daabe33980b9ae74998d6395ae667759978a1319f44f",
     "beta211b3-20261209:fixture-fix:c69101d6b4be55e9413a89b4166875bf82be2d00": "0ea38cf8f8f72f9068df91a2ac3c83b4798e767225bce36775c8ede333cd0407",
     "beta211b3-20261209:publish:runner-report": "c3928eae0001af36574573a5810afeb7d6a28bd3b5d165f989848ae2c363d508",
-    "beta211b3-20261209:publish:metrics": "ef650d464fecc6f91c8763914a45ad12dae04f420e1a24ac8e810031975138d9"
+    "beta211b3-20261209:publish:metrics": "ef650d464fecc6f91c8763914a45ad12dae04f420e1a24ac8e810031975138d9",
+    "beta211b3-20261209:publish:prepared:02775093-edb9-4e41-aea8-6f7abb2762b9": "3f06a5f7876c43d1127a3d1e0790cf8963867efd8024f715c82b7a369c7d057d"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
