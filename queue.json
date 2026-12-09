@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38630,
+  "revision": 38631,
   "nextTicket": 946,
   "nextFence": 946,
   "tasks": {
@@ -7036,161 +7036,26 @@
     },
     "1739": {
       "issue": 1739,
+      "branch": "claude/1739-untrack-demo-icons",
       "track": "show",
       "layer": "product",
-      "branch": "claude/1739-untrack-demo-icons",
-      "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 945,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796827440871,
-      "reviewEntry": 2,
-      "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e",
-      "changedFiles": [
-        ".gitignore",
-        "demo/srv/assets/icons.js",
-        "demo/ui-lab/server.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.1/1739.json",
-        "process-next/test/catalog.test.mjs",
-        "process-next/test/demo-icons.test.mjs",
-        "test/ui-lab-server.test.mjs"
-      ],
-      "s6": {
-        "id": "20261209T144421598-239a881a",
-        "name": "Тесты для задачи #1739 (перед ревью)",
-        "reportPath": "/home/sergey/hp-icons/.git/process-next/runs/20261209T144421598-239a881a/report.json",
-        "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-        "status": "passed",
-        "finishedAt": "2026-12-09T14:44:39.034Z",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1796827243477,
-        "entry": 1,
-        "requestId": "review:1739:1:51defe6cb35544542d1d18ecf3275e13402b60ff:bda94aa9d11050118f4b34558249676e7e645302",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
+      "mergedSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
+      "mergedAt": 1796827796965,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1739:2:05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e:bda94aa9d11050118f4b34558249676e7e645302",
-      "reviewMaterial": {
-        "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-        "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
-        "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1739:2:05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e:bda94aa9d11050118f4b34558249676e7e645302",
-        "eventId": "github:48327620388:1:tick:0:review-retry",
-        "at": 1796827519561,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1739,
-        "requestId": "review:1739:2:05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e:bda94aa9d11050118f4b34558249676e7e645302",
-        "kind": "code",
-        "base": "bda94aa9d11050118f4b34558249676e7e645302",
-        "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-        "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1739,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1739",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\n`bundle-sync` (шаг S6 `demo-assets`) больше не изменяет отслеживаемые файлы. Карта иконок стенда стала игнорируемым артефактом подготовки, как и копии бандла в `demo/srv/assets`. Ветка `claude/1739-untrack-demo-icons`.\n\n### Решение и альтернативы\n- `git rm --cached demo/srv/assets/icons.js` и строка в `.gitignore` рядом с другими копиями бандла. `f1.svg`, `garden.svg`, `wide.svg` остаются в Git: это исходные фикстуры, а не вывод генератора.\n- `demo/ui-lab/server.mjs`: `/assets/icons.js` отвечает `renderDemoIcons(config.repoRoot).text`. Лаборатория берёт бандл из `dist` после `npm run build` и `bundle-sync` не запускает, поэтому без генерации на запрос она отдала бы отсутствующий или устаревший файл. Попутный эффект: новые ссылки `mdi:*` видны без перезапуска лаборатории.\n- Остальные потребители не меняются. `demo/docs/capture.mjs` и `catalog/measure.mjs` сами вызывают `bundle-sync`. `smoke_iso_flat_parity` и `capture-environment` уже проверяют, есть ли файл. `daycycle-material` (#1276) сверяет байты с генератором. Игнорируемый файл не попадает в `git status`, поэтому допуск `' M '` для него теперь не срабатывает, но я его оставил: он нужен для старых checkout и синтетического теста.\n- Отклонённые варианты. Закоммитить свежую карту и добавить проверку свежести: карта снова устареет с первой новой иконкой, а ради стенда появится ещё один обязательный гейт. Терпеть грязный `icons.js` в `finish`: это лечение симптома и исключение в обвязке.\n\n### Риски и места для внимания\n- Свежий clone без `bundle-sync` больше не содержит карты. Для `demo/serve.mjs` это не новое условие: бандл в `demo/srv/assets` тоже не отслеживается, и стенд без подготовки не работает в любом случае.\n- `renderDemoIcons` на каждый запрос сканирует `src/` и `demo/` (около тысячи файлов). Для локальной лаборатории, где страница загружается редко, это приемлемо.\n- Новый контракт в `process-next/test/catalog.test.mjs` охватывает выводы `product-build`, `test-build` и `demo-assets`. Для выводов-каталогов он проверяет дочерний путь, потому что правило `dir/` срабатывает только на существующем каталоге.\n\n### Проверки и ограничения\nВ WSL (`~/hp-icons`, Node 22):\n- `node --test test/ui-lab-server.test.mjs process-next/test/demo-icons.test.mjs process-next/test/catalog.test.mjs test/bundle-sync.test.mjs test/daycycle-material.test.mjs` — 35/35.\n- Отрицательные контроли. При возврате `icons.js` в индекс и без строки `.gitignore` контракт каталога падает («preparation outputs must not be tracked»). При возврате отдачи файла в UI-lab тест сервера падает.\n- На реальном дереве `npm run build && node scripts/bundle-sync.mjs` завершились с кодом 0, и `git status` показал только изменения задачи.\n- Раунд 2: тот же набор — 35/35. Отрицательный контроль для новой ветки ошибки: если вернуть общий 500, тест сервера падает.\n- `plan` выбирает 5 файлов, включая дополнения исполнителя `test/bundle-sync.test.mjs` и `test/daycycle-material.test.mjs`.\n\n### Исправления по предыдущему ревью\nОтчёт раунда 1: https://github.com/Matysh/houseplan-card/issues/1739#issuecomment-7554655624. Материал новой передачи: `31e5fff445` (поверх `6dd7ab3d77`).\n\n- **Блокер: запись #1739 в выпущенном разделе CHANGELOG.** v2.1.1 подготовили, пока задача ждала в очереди, и при rebase строки оказались под `## v2.1.1 — 2026-12-09`. Перенёс обе строки в конец `## Unreleased` / `## Не выпущено`, через пустую строку, как у #1734/#1736/#1737. Сверено по тексту: под `## v2.1.1` записи #1739 больше нет. Заодно перенёс запись ledger в `docs/release-ledger/v2.1.1/1739.json` с `baseStable: v2.1.1`: `cycle.json` теперь указывает на этот цикл.\n- **Улучшение: точная ошибка UI-lab при сбое генерации карты.** Ветка `/assets/icons.js` ловит исключение `renderDemoIcons` и отвечает 500 с текстом «Demo icon map could not be built from src/ and demo/; fix the unreadable source, no restart needed». Путей в тексте нет. В `test/ui-lab-server.test.mjs` добавлен случай с нечитаемым `src/unreadable.ts` (chmod 0, на Windows и под root пропускается): проверяются статус 500, текст и отсутствие пути репозитория. Если вернуть общий 500, тест падает."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принимать. Блокер раунда 1 устранён: записи #1739 в обоих CHANGELOG теперь стоят в конце `## Unreleased` / `## Не выпущено`, а под `## v2.1.1 — 2026-12-09` их больше нет. Улучшение раунда 1 тоже реализовано. При сбое генерации карты `/assets/icons.js` в UI-lab отвечает 500 со своим сообщением. Это сообщение не советует перезапуск и не раскрывает путь. Попутно автор перенёс запись в release ledger в `docs/release-ledger/v2.1.1/1739.json`. Этот каталог совпадает с `cycle.json` (`baseStable: v2.1.1`), а `release-data.mjs` читает ledger именно по пути `${cycle.baseStable}/${issue}.json`. Без переноса запись в release ledger потерялась бы. Техническая часть по сравнению с раундом 1 не менялась: карта иконок больше не отслеживается и указана в `.gitignore`, UI-lab строит её при запросе, контракт каталога проверяет, что выходы подготовки игнорируются и не отслеживаются. Повторный `finish` после S6 больше не упрётся в изменённый `icons.js`. Новых рисков правки раунда 2 не добавили.",
-          "understanding": "Проблема. `scripts/bundle-sync.mjs` (шаг S6 `demo-assets`) вызывает `demo/gen_icons.mjs`. Генератор переписывает `demo/srv/assets/icons.js`, а закоммиченная копия этого файла устарела. Поэтому каждый прогон подготовки оставлял checkout грязным, и повторный `finish` останавливался.\n\nРешение, проверенное в раунде 1 и не изменённое в раунде 2:\n- файл убран из индекса и указан в `.gitignore` рядом с копиями бандла;\n- `demo/ui-lab/server.mjs` на `/assets/icons.js` отдаёт `renderDemoIcons(config.repoRoot).text`;\n- тест #1193 готовит собственный временный checkout;\n- в `process-next/test/catalog.test.mjs` добавлен контракт для выводов `product-build`, `test-build` и `demo-assets`: каждый должен игнорироваться и не отслеживаться.\n\nРаунд 2 изменил следующее:\n1. CHANGELOG. Строки #1739 перенесены под `## Unreleased` (`docs/CHANGELOG.md:11`) и `## Не выпущено` (`docs/CHANGELOG.ru.md:17`). Оформлены через пустую строку, как соседние записи #1734/#1736/#1737.\n2. Ledger. Запись создана в `docs/release-ledger/v2.1.1/1739.json` с `baseStable: v2.1.1`. Сверено с `docs/release-ledger/cycle.json` (`baseStable: v2.1.1`, `targetStable: v2.1.2`) и с `process-next/lib/release-data.mjs:9-13`: release-data ищет запись по `${cycle.baseStable}/${issue}.json`, так что каталог выбран правильно.\n3. UI-lab. Ветка `/assets/icons.js` ловит исключение генерации и отвечает собственным 500: `server.mjs:121-122`. Остальные сбои, как и раньше, уходят в общий `catch` в `server.mjs:138`.\n4. Тест. В `test/ui-lab-server.test.mjs` добавлен случай с нечитаемым `src/unreadable.ts`: статус 500, текст сообщения и отсутствие `repoRoot` в теле ответа. Случай пропускается на Windows и под root.\n\nРазобранные пути: `renderDemoIcons` (`demo/gen_icons.mjs:13-26`) может бросить исключение только из `readdirSync`/`readFileSync`. Отсутствие иконки в `@mdi/js` молча пропускается, поэтому сообщение о нечитаемом источнике соответствует реальной причине сбоя. `send` в `server.mjs:89-94` ставит `text/plain` и для статусов, отличных от 200, не выставляет ETag. `icon-sources.mjs` исключает приватные каталоги лаборатории из сканирования.",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 1: запись в выпущенном разделе CHANGELOG",
-              "assessment": "Устранён. Обе строки стоят последними в разделе невыпущенных изменений, перед заголовком `v2.1.1`. В разделе выпуска записи #1739 нет. Формулировки на двух языках совпадают по смыслу и не обещают изменений для пользователя продукта, кроме описания инфраструктуры.",
-              "evidence": "docs/CHANGELOG.md:3-13; docs/CHANGELOG.ru.md:9-19; diff по обоим файлам: добавление только выше `## v2.1.1`."
-            },
-            {
-              "topic": "Перенос записи в release ledger",
-              "assessment": "Правка верная и нужная. После подготовки v2.1.1 текущий цикл в `cycle.json` указывает `baseStable: v2.1.1`, а сборщик данных выпуска ищет запись по каталогу `baseStable`. Если бы запись осталась в `v2.1.0/`, при подготовке 2.1.2 её бы не нашли. Категория `infra` и пояснение «no runtime behavior change» соответствуют сути изменения.",
-              "evidence": "docs/release-ledger/cycle.json:3-4; process-next/lib/release-data.mjs:9-13; docs/release-ledger/v2.1.1/1739.json."
-            },
-            {
-              "topic": "Улучшение раунда 1: точная ошибка UI-lab",
-              "assessment": "Реализовано минимально и по месту: локальный try/catch только вокруг генерации, остальные ветки не затронуты. Сообщение верно описывает единственный класс исключений `renderDemoIcons` (ошибки чтения файловой системы) и не раскрывает путь. Перезапуск действительно не нужен, потому что карта строится при каждом запросе. Тест восстанавливает права до проверок, поэтому упавшее утверждение не оставит нечитаемый файл, мешающий очистке временного каталога. Пограничный случай: если файл удалят между `readdirSync` и `readFileSync`, например при атомарном сохранении в редакторе, придёт разовый 500. Повторный запрос его исправит. Для loopback-инструмента это несущественно.",
-              "evidence": "demo/ui-lab/server.mjs:119-122, 138; demo/gen_icons.mjs:13-26; test/ui-lab-server.test.mjs (блок с `src/unreadable.ts` и `chmodSync`)."
-            },
-            {
-              "topic": "Основная часть решения (без изменений с раунда 1)",
-              "assessment": "Оценка раунда 1 остаётся в силе. Хранить сгенерированную карту в Git и добавлять проверку её свежести было бы хуже: карта снова устаревала бы, а у стенда появился бы ещё один гейт. Все потребители либо сами вызывают `bundle-sync`, либо допускают отсутствие файла. Контракт в `catalog.test.mjs` статичен и опирается на объявленные `outputs`. Незаявленный путь записи он не поймает, но сейчас `bundle-sync` пишет только заявленные пути.",
-              "evidence": ".gitignore (строка `demo/srv/assets/icons.js`); process-next/test/catalog.test.mjs (тест `#1739 task preparation writes only ignored, untracked outputs`); demo/helpers/icon-sources.mjs:6-7."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам я ничего не запускал: ни тестов, ни сборки, ни `bundle-sync`, ни git-команд. Выводы сделаны по исходникам head 31e5fff4 в сравнении с base bda94aa9, по diff и по выводам раунда 1 о неизменённых частях. Из S6 использованы квитанция 20261209T144421598-239a881a (статус «passed», материал совпадает с head) и описание исполнителя: тот же набор из 5 тестовых файлов — 35/35; отрицательный контроль для новой ветки ошибки. Сам `report.json` не читал. Как отрабатывает проверка с `chmod 0` в среде CI (не root или root), не проверял: на это указывает только условие пропуска в тесте. Каталоги ledger и `cycle.json` сверены по тексту и по `release-data.mjs`; полный сборщик выпуска не прослеживал.",
-          "outsideFindings": []
-        },
-        "usage": {
-          "input_tokens": 18,
-          "cache_creation_input_tokens": 114469,
-          "cache_read_input_tokens": 831099,
-          "output_tokens": 5296,
-          "output_tokens_details": {
-            "thinking_tokens": 572
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 114469,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 667,
-              "cache_read_input_tokens": 110615,
-              "cache_creation_input_tokens": 8359,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 8359
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принимать. Блокер раунда 1 устранён: записи #1739 в обоих CHANGELOG теперь стоят в конце `## Unreleased` / `## Не выпущено`, а под `## v2.1.1 — 2026-12-09` их больше нет. Улучшение раунда 1 тоже реализовано. При сбое генерации карты `/assets/icons.js` в UI-lab отвечает 500 со своим сообщением. Это сообщение не советует перезапуск и не раскрывает путь. Попутно автор перенёс запись в release ledger в `docs/release-ledger/v2.1.1/1739.json`. Этот каталог совпадает с `cycle.json` (`baseStable: v2.1.1`), а `release-data.mjs` читает ledger именно по пути `${cycle.baseStable}/${issue}.json`. Без переноса запись в release ledger потерялась бы. Техническая часть по сравнению с раундом 1 не менялась: карта иконок больше не отслеживается и указана в `.gitignore`, UI-lab строит её при запросе, контракт каталога проверяет, что выходы подготовки игнорируются и не отслеживаются. Повторный `finish` после S6 больше не упрётся в изменённый `icons.js`. Новых рисков правки раунда 2 не добавили.\n\n## Понимание решения\n\nПроблема. `scripts/bundle-sync.mjs` (шаг S6 `demo-assets`) вызывает `demo/gen_icons.mjs`. Генератор переписывает `demo/srv/assets/icons.js`, а закоммиченная копия этого файла устарела. Поэтому каждый прогон подготовки оставлял checkout грязным, и повторный `finish` останавливался.\n\nРешение, проверенное в раунде 1 и не изменённое в раунде 2:\n- файл убран из индекса и указан в `.gitignore` рядом с копиями бандла;\n- `demo/ui-lab/server.mjs` на `/assets/icons.js` отдаёт `renderDemoIcons(config.repoRoot).text`;\n- тест #1193 готовит собственный временный checkout;\n- в `process-next/test/catalog.test.mjs` добавлен контракт для выводов `product-build`, `test-build` и `demo-assets`: каждый должен игнорироваться и не отслеживаться.\n\nРаунд 2 изменил следующее:\n1. CHANGELOG. Строки #1739 перенесены под `## Unreleased` (`docs/CHANGELOG.md:11`) и `## Не выпущено` (`docs/CHANGELOG.ru.md:17`). Оформлены через пустую строку, как соседние записи #1734/#1736/#1737.\n2. Ledger. Запись создана в `docs/release-ledger/v2.1.1/1739.json` с `baseStable: v2.1.1`. Сверено с `docs/release-ledger/cycle.json` (`baseStable: v2.1.1`, `targetStable: v2.1.2`) и с `process-next/lib/release-data.mjs:9-13`: release-data ищет запись по `${cycle.baseStable}/${issue}.json`, так что каталог выбран правильно.\n3. UI-lab. Ветка `/assets/icons.js` ловит исключение генерации и отвечает собственным 500: `server.mjs:121-122`. Остальные сбои, как и раньше, уходят в общий `catch` в `server.mjs:138`.\n4. Тест. В `test/ui-lab-server.test.mjs` добавлен случай с нечитаемым `src/unreadable.ts`: статус 500, текст сообщения и отсутствие `repoRoot` в теле ответа. Случай пропускается на Windows и под root.\n\nРазобранные пути: `renderDemoIcons` (`demo/gen_icons.mjs:13-26`) может бросить исключение только из `readdirSync`/`readFileSync`. Отсутствие иконки в `@mdi/js` молча пропускается, поэтому сообщение о нечитаемом источнике соответствует реальной причине сбоя. `send` в `server.mjs:89-94` ставит `text/plain` и для статусов, отличных от 200, не выставляет ETag. `icon-sources.mjs` исключает приватные каталоги лаборатории из сканирования.\n\n## Разбор решения\n\n### Блокер раунда 1: запись в выпущенном разделе CHANGELOG\n\nУстранён. Обе строки стоят последними в разделе невыпущенных изменений, перед заголовком `v2.1.1`. В разделе выпуска записи #1739 нет. Формулировки на двух языках совпадают по смыслу и не обещают изменений для пользователя продукта, кроме описания инфраструктуры.\n\nОснование: docs/CHANGELOG.md:3-13; docs/CHANGELOG.ru.md:9-19; diff по обоим файлам: добавление только выше `## v2.1.1`.\n\n### Перенос записи в release ledger\n\nПравка верная и нужная. После подготовки v2.1.1 текущий цикл в `cycle.json` указывает `baseStable: v2.1.1`, а сборщик данных выпуска ищет запись по каталогу `baseStable`. Если бы запись осталась в `v2.1.0/`, при подготовке 2.1.2 её бы не нашли. Категория `infra` и пояснение «no runtime behavior change» соответствуют сути изменения.\n\nОснование: docs/release-ledger/cycle.json:3-4; process-next/lib/release-data.mjs:9-13; docs/release-ledger/v2.1.1/1739.json.\n\n### Улучшение раунда 1: точная ошибка UI-lab\n\nРеализовано минимально и по месту: локальный try/catch только вокруг генерации, остальные ветки не затронуты. Сообщение верно описывает единственный класс исключений `renderDemoIcons` (ошибки чтения файловой системы) и не раскрывает путь. Перезапуск действительно не нужен, потому что карта строится при каждом запросе. Тест восстанавливает права до проверок, поэтому упавшее утверждение не оставит нечитаемый файл, мешающий очистке временного каталога. Пограничный случай: если файл удалят между `readdirSync` и `readFileSync`, например при атомарном сохранении в редакторе, придёт разовый 500. Повторный запрос его исправит. Для loopback-инструмента это несущественно.\n\nОснование: demo/ui-lab/server.mjs:119-122, 138; demo/gen_icons.mjs:13-26; test/ui-lab-server.test.mjs (блок с `src/unreadable.ts` и `chmodSync`).\n\n### Основная часть решения (без изменений с раунда 1)\n\nОценка раунда 1 остаётся в силе. Хранить сгенерированную карту в Git и добавлять проверку её свежести было бы хуже: карта снова устаревала бы, а у стенда появился бы ещё один гейт. Все потребители либо сами вызывают `bundle-sync`, либо допускают отсутствие файла. Контракт в `catalog.test.mjs` статичен и опирается на объявленные `outputs`. Незаявленный путь записи он не поймает, но сейчас `bundle-sync` пишет только заявленные пути.\n\nОснование: .gitignore (строка `demo/srv/assets/icons.js`); process-next/test/catalog.test.mjs (тест `#1739 task preparation writes only ignored, untracked outputs`); demo/helpers/icon-sources.mjs:6-7.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам я ничего не запускал: ни тестов, ни сборки, ни `bundle-sync`, ни git-команд. Выводы сделаны по исходникам head 31e5fff4 в сравнении с base bda94aa9, по diff и по выводам раунда 1 о неизменённых частях. Из S6 использованы квитанция 20261209T144421598-239a881a (статус «passed», материал совпадает с head) и описание исполнителя: тот же набор из 5 тестовых файлов — 35/35; отрицательный контроль для новой ветки ошибки. Сам `report.json` не читал. Как отрабатывает проверка с `chmod 0` в среде CI (не root или root), не проверял: на это указывает только условие пропуска в тесте. Каталоги ledger и `cycle.json` сверены по тексту и по `release-data.mjs`; полный сборщик выпуска не прослеживал.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: bda94aa9d11050118f4b34558249676e7e645302 → 31e5fff445086fbbd3161c4af301d35b9963e1db\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1739, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\n`bundle-sync` (шаг S6 `demo-assets`) больше не изменяет отслеживаемые файлы. Карта иконок стенда стала игнорируемым артефактом подготовки, как и копии бандла в `demo/srv/assets`. Ветка `claude/1739-untrack-demo-icons`.\n\n### Решение и альтернативы\n- `git rm --cached demo/srv/assets/icons.js` и строка в `.gitignore` рядом с другими копиями бандла. `f1.svg`, `garden.svg`, `wide.svg` остаются в Git: это исходные фикстуры, а не вывод генератора.\n- `demo/ui-lab/server.mjs`: `/assets/icons.js` отвечает `renderDemoIcons(config.repoRoot).text`. Лаборатория берёт бандл из `dist` после `npm run build` и `bundle-sync` не запускает, поэтому без генерации на запрос она отдала бы отсутствующий или устаревший файл. Попутный эффект: новые ссылки `mdi:*` видны без перезапуска лаборатории.\n- Остальные потребители не меняются. `demo/docs/capture.mjs` и `catalog/measure.mjs` сами вызывают `bundle-sync`. `smoke_iso_flat_parity` и `capture-environment` уже проверяют, есть ли файл. `daycycle-material` (#1276) сверяет байты с генератором. Игнорируемый файл не попадает в `git status`, поэтому допуск `' M '` для него теперь не срабатывает, но я его оставил: он нужен для старых checkout и синтетического теста.\n- Отклонённые варианты. Закоммитить свежую карту и добавить проверку свежести: карта снова устареет с первой новой иконкой, а ради стенда появится ещё один обязательный гейт. Терпеть грязный `icons.js` в `finish`: это лечение симптома и исключение в обвязке.\n\n### Риски и места для внимания\n- Свежий clone без `bundle-sync` больше не содержит карты. Для `demo/serve.mjs` это не новое условие: бандл в `demo/srv/assets` тоже не отслеживается, и стенд без подготовки не работает в любом случае.\n- `renderDemoIcons` на каждый запрос сканирует `src/` и `demo/` (около тысячи файлов). Для локальной лаборатории, где страница загружается редко, это приемлемо.\n- Новый контракт в `process-next/test/catalog.test.mjs` охватывает выводы `product-build`, `test-build` и `demo-assets`. Для выводов-каталогов он проверяет дочерний путь, потому что правило `dir/` срабатывает только на существующем каталоге.\n\n### Проверки и ограничения\nВ WSL (`~/hp-icons`, Node 22):\n- `node --test test/ui-lab-server.test.mjs process-next/test/demo-icons.test.mjs process-next/test/catalog.test.mjs test/bundle-sync.test.mjs test/daycycle-material.test.mjs` — 35/35.\n- Отрицательные контроли. При возврате `icons.js` в индекс и без строки `.gitignore` контракт каталога падает («preparation outputs must not be tracked»). При возврате отдачи файла в UI-lab тест сервера падает.\n- На реальном дереве `npm run build && node scripts/bundle-sync.mjs` завершились с кодом 0, и `git status` показал только изменения задачи.\n- Раунд 2: тот же набор — 35/35. Отрицательный контроль для новой ветки ошибки: если вернуть общий 500, тест сервера падает.\n- `plan` выбирает 5 файлов, включая дополнения исполнителя `test/bundle-sync.test.mjs` и `test/daycycle-material.test.mjs`.\n\n### Исправления по предыдущему ревью\nОтчёт раунда 1: https://github.com/Matysh/houseplan-card/issues/1739#issuecomment-7554655624. Материал новой передачи: `31e5fff445` (поверх `6dd7ab3d77`).\n\n- **Блокер: запись #1739 в выпущенном разделе CHANGELOG.** v2.1.1 подготовили, пока задача ждала в очереди, и при rebase строки оказались под `## v2.1.1 — 2026-12-09`. Перенёс обе строки в конец `## Unreleased` / `## Не выпущено`, через пустую строку, как у #1734/#1736/#1737. Сверено по тексту: под `## v2.1.1` записи #1739 больше нет. Заодно перенёс запись ledger в `docs/release-ledger/v2.1.1/1739.json` с `baseStable: v2.1.1`: `cycle.json` теперь указывает на этот цикл.\n- **Улучшение: точная ошибка UI-lab при сбое генерации карты.** Ветка `/assets/icons.js` ловит исключение `renderDemoIcons` и отвечает 500 с текстом «Demo icon map could not be built from src/ and demo/; fix the unreadable source, no restart needed». Путей в тексте нет. В `test/ui-lab-server.test.mjs` добавлен случай с нечитаемым `src/unreadable.ts` (chmod 0, на Windows и под root пропускается): проверяются статус 500, текст и отсутствие пути репозитория. Если вернуть общий 500, тест падает.\n```\n\n</details>\n",
-        "createdAt": "2026-12-09T14:49:04.926Z",
-        "artifactId": 16296803250,
-        "runId": 48327736676,
-        "runAttempt": 1,
-        "completedAt": "2026-12-09T14:45:25Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48327736676",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796827784713,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8097,124 +7962,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1739,
-    "worker": "finish",
-    "token": "945:finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:1:admit",
-    "fence": 945,
-    "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-    "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796827446226,
-    "expiresAt": 1796831379163,
-    "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e",
-    "reviewRequest": "review:1739:2:05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e:bda94aa9d11050118f4b34558249676e7e645302"
-  },
+  "active": null,
   "events": {
-    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:2:synchronized": {
-      "digest": "a3b3588a5a6db44d21e725b062584baeba57a49383a65f36652ded99612dc4a5",
-      "issue": 1739
-    },
-    "finish:9a9bf2b2-5635-4bb2-b818-f0dbcc996bfb": {
-      "digest": "cd1b8da63c6969bdb6a54b5d633f2467748cff48c3f6e10961e0c4f92c841118",
-      "issue": 1739
-    },
-    "github:48325403554:1:completions:message:6675911edd50af91e6d474f6fe06b2513cafc364af7647dda3f0e50d0a2a7f75": {
-      "digest": "bf9c5c347a897560da2b5ca3539267a55239e34a9c7e5b586de3f5be4eb2e388",
-      "issue": 1739
-    },
-    "github:48325403554:1:completions:message:4d64ce4b316fd77b1658f753fdf4c273accb3856e3fa5daa471dcfa8d8c9fd28": {
-      "digest": "0d2b9863897fcbc66bc70ebf48175310c8e83eaf262f3219458bad1763b32faf",
-      "issue": 1739
-    },
-    "finish:38f87d25-9107-4550-a65e-040d75c2eb18": {
-      "digest": "625227625db8645ded4bbc93a6d3b60556100c755ff91ea593b8ca659e470745",
-      "issue": 1739
-    },
-    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:3:s6-label": {
-      "digest": "d4eafea08df34cd03c197adc224e228f7bbadb643215a13f9314d60b06144c30",
-      "issue": 1739
-    },
-    "github:48325622396:1:tick:0:review-requested": {
-      "digest": "41a88f5ec907ab4533702fc918c20e99094e2db6e41c64920187ca185fa62530",
-      "issue": 1739
-    },
-    "github:48325622396:1:completions:message:7ebd24e0e0333d7e695bf8af5f175640f042fceaaab3274b8a20f710d4f8d767": {
-      "digest": "c9dfbc29572e7c2b0441d54d854f2130c2049c31bd8d899cfbe563e88940aa4a",
-      "issue": 1739
-    },
-    "dev-build:48324414525:1:webhook": {
-      "digest": "3c38811cd14c31737d9a6ea942e6525c36c3c4dc836ba87570c4a0b263d866cb",
-      "issue": 1739
-    },
-    "dev-build:48324414525:1:webhook:a4ce47cc-5872-4b60-b9f7-ce63ef684786:delivered": {
-      "digest": "76660b7221c7fe8d055f468f6ce47c4d9b21ca64982a581b61ea74ef1a359da3",
-      "issue": 1739
-    },
-    "github:48325783949:1:completions:message:b67f8ec44807a45adfc7a66d5af2c4ff50b122d816d898a0e64ff5e17387fac0": {
-      "digest": "25cc399f496c65f49e451b7b3e04ab265c004a046ba7ce4736d3f8fca1c13c59",
-      "issue": 1739
-    },
-    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:7:review-presentation": {
-      "digest": "ffc07631d33defea4a0a5f4e87a92a7883c15cfaa579878215a95b3d271a216a",
-      "issue": 1739
-    },
-    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:7:return": {
-      "digest": "0ab291f789a20239bde8ea26dbf7a9cdab7c32e7206f2675a0fc0a3054974eb8",
-      "issue": 1739
-    },
-    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:7:return-label": {
-      "digest": "50f23d27f436772e9af97ba8a975b964e207b7ca64c5954f18009aa21e852907",
-      "issue": 1739
-    },
-    "github:48326757934:1:completions:report:97cfad1f2f328f0446108ebb3863757252eddaeb9888243c91e2929a4c23bb43": {
-      "digest": "a9cbfc1892de60effeb4aece0078e897ab7ce2463715f597d23c72156ef414fb",
-      "issue": 1739
-    },
-    "github:48326757934:1:completions:metadata:b0b744c8-bcf3-40e8-a5cf-27f08392056d:task-notice:1739::": {
-      "digest": "df44974f1547652db1f9efe8751ce26c0526224272b3d70836cae1f4ffbeef99",
-      "issue": 1739
-    },
-    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:2:synchronized": {
-      "digest": "56fa915fb22b2105fe8fda0290d294d354bd88fcaa00b602a13793508a7b091a",
-      "issue": 1739
-    },
-    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:3:s6-label": {
-      "digest": "6adb5467357560929168a00329d2d810a2be9d7ecb16e27832118f07c1b7b053",
-      "issue": 1739
-    },
-    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:4:review-requested": {
-      "digest": "d49de1e5d6451058f21254e8e56c2ae49bc0f1dfceb84ad0b76532d9ef2baa82",
-      "issue": 1739
-    },
-    "github:48327620388:1:tick:0:review-retry": {
-      "digest": "469948298743d4027367cc8de3308dbeb31277299c8619e4a3ee074750948aab",
-      "issue": 1739
-    },
-    "github:48327620388:1:completions:message:9f83236f3a6cc97d948903d4c42177114c8fc03b0faada871211185240b57031": {
-      "digest": "381c5c9b55550b8afd6ea4b90332e15318548d7cfd9d9c11b574f30efe6a1328",
-      "issue": 1739
-    },
-    "github:48327620388:1:completions:message:3c6a8d2d7b0daba708605f71064a42fc3fc1a47c0fe8ceaa4c5920f3659d8411": {
-      "digest": "f75758393d33d9a1330dc94b7747c956a5af8de3c88cedadc37de1ccbfa614af",
-      "issue": 1739
-    },
-    "github:48327620388:1:completions:message:627b8a43fc96b5403a983bffc1c76c54da8c9ebb9675e48c57064a05b911f320": {
-      "digest": "2168bec00ab971e0b7adb74dc3eb3e2bf149efeef8b07d3b668e34671ff74cfa",
-      "issue": 1739
-    },
-    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:7:review-presentation": {
-      "digest": "89d6991e2e31b61be19c7846ea26276d3636a090ab72185191a7fe6fa65a189a",
-      "issue": 1739
-    },
-    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:7:review-complete": {
-      "digest": "824bb087e1126745f2972701618d9709699f76c531ed4161d610b588d0176e4a",
-      "issue": 1739
-    },
-    "github:48328531582:1:tick:0:automation-pending": {
-      "digest": "33caec74601826abfab480d7d6c1cd1289eab8b51583562c0b82ee318782dafb",
-      "issue": 1739
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8241,142 +7990,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:711bd5d5-281f-4b75-a636-855240be3c2f": {
-      "digest": "f9e82714c31dc5190c0eaec8244dcf40ee4d977f96b17569b8d3ee19f49fa01a",
-      "issue": 1739,
-      "message": {
-        "kind": "queued",
-        "issue": 1739,
-        "at": 1796826742611,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "55d4cd0f95bef70740a364f8f83cb83e772db752",
-        "delivered": true
-      }
-    },
-    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:1:admit": {
-      "digest": "1da5a46f39c21203cb0c93d618871911c47aaebf26a4adb025478298ae06529a",
-      "issue": 1739,
-      "message": {
-        "kind": "admitted",
-        "issue": 1739,
-        "at": 1796826814874,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "55d4cd0f95bef70740a364f8f83cb83e772db752",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:3:s6-complete": {
-      "digest": "2ad74faa1151a613c64f70b94bfa0d86e642dc7faec5915353145c03a382a248",
-      "issue": 1739,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1739,
-        "at": 1796826945629,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
-        "phase": "review",
-        "evidence": {
-          "id": "20261209T143402690-e5fd415c",
-          "name": "Тесты для задачи #1739 (перед ревью)",
-          "reportPath": "/home/sergey/hp-icons/.git/process-next/runs/20261209T143402690-e5fd415c/report.json",
-          "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
-          "status": "passed",
-          "finishedAt": "2026-12-09T14:35:17.623Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\n`bundle-sync` (шаг S6 `demo-assets`) больше не изменяет отслеживаемые файлы. Карта иконок стенда стала игнорируемым артефактом подготовки, как и копии бандла в `demo/srv/assets`. Ветка `claude/1739-untrack-demo-icons`.\n\n### Решение и альтернативы\n- `git rm --cached demo/srv/assets/icons.js` и строка в `.gitignore` рядом с другими копиями бандла. `f1.svg`, `garden.svg`, `wide.svg` остаются в Git: это исходные фикстуры, а не вывод генератора.\n- `demo/ui-lab/server.mjs`: `/assets/icons.js` отвечает `renderDemoIcons(config.repoRoot).text`. Лаборатория берёт бандл из `dist` после `npm run build` и `bundle-sync` не запускает, поэтому без генерации на запрос она отдала бы отсутствующий или устаревший файл. Попутный эффект: новые ссылки `mdi:*` видны без перезапуска лаборатории.\n- Остальные потребители не меняются. `demo/docs/capture.mjs` и `catalog/measure.mjs` сами вызывают `bundle-sync`. `smoke_iso_flat_parity` и `capture-environment` уже проверяют, есть ли файл. `daycycle-material` (#1276) сверяет байты с генератором. Игнорируемый файл не попадает в `git status`, поэтому допуск `' M '` для него теперь не срабатывает, но я его оставил: он нужен для старых checkout и синтетического теста.\n- Отклонённые варианты. Закоммитить свежую карту и добавить проверку свежести: карта снова устареет с первой новой иконкой, а ради стенда появится ещё один обязательный гейт. Терпеть грязный `icons.js` в `finish`: это лечение симптома и исключение в обвязке.\n\n### Риски и места для внимания\n- Свежий clone без `bundle-sync` больше не содержит карты. Для `demo/serve.mjs` это не новое условие: бандл в `demo/srv/assets` тоже не отслеживается, и стенд без подготовки не работает в любом случае.\n- `renderDemoIcons` на каждый запрос сканирует `src/` и `demo/` (около тысячи файлов). Для локальной лаборатории, где страница загружается редко, это приемлемо.\n- Новый контракт в `process-next/test/catalog.test.mjs` охватывает выводы `product-build`, `test-build` и `demo-assets`. Для выводов-каталогов он проверяет дочерний путь, потому что правило `dir/` срабатывает только на существующем каталоге.\n\n### Проверки и ограничения\nВ WSL (`~/hp-icons`, Node 22):\n- `node --test test/ui-lab-server.test.mjs process-next/test/demo-icons.test.mjs process-next/test/catalog.test.mjs test/bundle-sync.test.mjs test/daycycle-material.test.mjs` — 35/35.\n- Отрицательные контроли. При возврате `icons.js` в индекс и без строки `.gitignore` контракт каталога падает («preparation outputs must not be tracked»). При возврате отдачи файла в UI-lab тест сервера падает.\n- На реальном дереве `npm run build && node scripts/bundle-sync.mjs` завершились с кодом 0, и `git status` показал только изменения задачи.\n- `plan` выбирает 5 файлов, включая дополнения исполнителя `test/bundle-sync.test.mjs` и `test/daycycle-material.test.mjs`.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39": {
-      "digest": "c412db69c2709d46ef88e34168010eedc80165ab179b077fb7aee43cddff63b3",
-      "issue": 1739,
-      "message": {
-        "kind": "queued",
-        "issue": 1739,
-        "at": 1796827440871,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-        "evidence": {
-          "id": "20261209T143402690-e5fd415c",
-          "name": "Тесты для задачи #1739 (перед ревью)",
-          "reportPath": "/home/sergey/hp-icons/.git/process-next/runs/20261209T143402690-e5fd415c/report.json",
-          "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
-          "status": "passed",
-          "finishedAt": "2026-12-09T14:35:17.623Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:1:admit": {
-      "digest": "ca1fb2b689c447ba85b0d5e1525bcf1e74a2ac61b8e3c62119d26c92e66ad61e",
-      "issue": 1739,
-      "message": {
-        "kind": "admitted",
-        "issue": 1739,
-        "at": 1796827446226,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261209T143402690-e5fd415c",
-          "name": "Тесты для задачи #1739 (перед ревью)",
-          "reportPath": "/home/sergey/hp-icons/.git/process-next/runs/20261209T143402690-e5fd415c/report.json",
-          "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
-          "status": "passed",
-          "finishedAt": "2026-12-09T14:35:17.623Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:3:s6-complete": {
-      "digest": "8e0cc9b59d25df575a083058f123202077c793dd88086150488ba602e8d24bd2",
-      "issue": 1739,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1739,
-        "at": 1796827480709,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-        "phase": "review",
-        "evidence": {
-          "id": "20261209T144421598-239a881a",
-          "name": "Тесты для задачи #1739 (перед ревью)",
-          "reportPath": "/home/sergey/hp-icons/.git/process-next/runs/20261209T144421598-239a881a/report.json",
-          "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-          "status": "passed",
-          "finishedAt": "2026-12-09T14:44:39.034Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "### Цель и результат\n`bundle-sync` (шаг S6 `demo-assets`) больше не изменяет отслеживаемые файлы. Карта иконок стенда стала игнорируемым артефактом подготовки, как и копии бандла в `demo/srv/assets`. Ветка `claude/1739-untrack-demo-icons`.\n\n### Решение и альтернативы\n- `git rm --cached demo/srv/assets/icons.js` и строка в `.gitignore` рядом с другими копиями бандла. `f1.svg`, `garden.svg`, `wide.svg` остаются в Git: это исходные фикстуры, а не вывод генератора.\n- `demo/ui-lab/server.mjs`: `/assets/icons.js` отвечает `renderDemoIcons(config.repoRoot).text`. Лаборатория берёт бандл из `dist` после `npm run build` и `bundle-sync` не запускает, поэтому без генерации на запрос она отдала бы отсутствующий или устаревший файл. Попутный эффект: новые ссылки `mdi:*` видны без перезапуска лаборатории.\n- Остальные потребители не меняются. `demo/docs/capture.mjs` и `catalog/measure.mjs` сами вызывают `bundle-sync`. `smoke_iso_flat_parity` и `capture-environment` уже проверяют, есть ли файл. `daycycle-material` (#1276) сверяет байты с генератором. Игнорируемый файл не попадает в `git status`, поэтому допуск `' M '` для него теперь не срабатывает, но я его оставил: он нужен для старых checkout и синтетического теста.\n- Отклонённые варианты. Закоммитить свежую карту и добавить проверку свежести: карта снова устареет с первой новой иконкой, а ради стенда появится ещё один обязательный гейт. Терпеть грязный `icons.js` в `finish`: это лечение симптома и исключение в обвязке.\n\n### Риски и места для внимания\n- Свежий clone без `bundle-sync` больше не содержит карты. Для `demo/serve.mjs` это не новое условие: бандл в `demo/srv/assets` тоже не отслеживается, и стенд без подготовки не работает в любом случае.\n- `renderDemoIcons` на каждый запрос сканирует `src/` и `demo/` (около тысячи файлов). Для локальной лаборатории, где страница загружается редко, это приемлемо.\n- Новый контракт в `process-next/test/catalog.test.mjs` охватывает выводы `product-build`, `test-build` и `demo-assets`. Для выводов-каталогов он проверяет дочерний путь, потому что правило `dir/` срабатывает только на существующем каталоге.\n\n### Проверки и ограничения\nВ WSL (`~/hp-icons`, Node 22):\n- `node --test test/ui-lab-server.test.mjs process-next/test/demo-icons.test.mjs process-next/test/catalog.test.mjs test/bundle-sync.test.mjs test/daycycle-material.test.mjs` — 35/35.\n- Отрицательные контроли. При возврате `icons.js` в индекс и без строки `.gitignore` контракт каталога падает («preparation outputs must not be tracked»). При возврате отдачи файла в UI-lab тест сервера падает.\n- На реальном дереве `npm run build && node scripts/bundle-sync.mjs` завершились с кодом 0, и `git status` показал только изменения задачи.\n- Раунд 2: тот же набор — 35/35. Отрицательный контроль для новой ветки ошибки: если вернуть общий 500, тест сервера падает.\n- `plan` выбирает 5 файлов, включая дополнения исполнителя `test/bundle-sync.test.mjs` и `test/daycycle-material.test.mjs`.\n\n### Исправления по предыдущему ревью\nОтчёт раунда 1: https://github.com/Matysh/houseplan-card/issues/1739#issuecomment-7554655624. Материал новой передачи: `31e5fff445` (поверх `6dd7ab3d77`).\n\n- **Блокер: запись #1739 в выпущенном разделе CHANGELOG.** v2.1.1 подготовили, пока задача ждала в очереди, и при rebase строки оказались под `## v2.1.1 — 2026-12-09`. Перенёс обе строки в конец `## Unreleased` / `## Не выпущено`, через пустую строку, как у #1734/#1736/#1737. Сверено по тексту: под `## v2.1.1` записи #1739 больше нет. Заодно перенёс запись ledger в `docs/release-ledger/v2.1.1/1739.json` с `baseStable: v2.1.1`: `cycle.json` теперь указывает на этот цикл.\n- **Улучшение: точная ошибка UI-lab при сбое генерации карты.** Ветка `/assets/icons.js` ловит исключение `renderDemoIcons` и отвечает 500 с текстом «Demo icon map could not be built from src/ and demo/; fix the unreadable source, no restart needed». Путей в тексте нет. В `test/ui-lab-server.test.mjs` добавлен случай с нечитаемым `src/unreadable.ts` (chmod 0, на Windows и под root пропускается): проверяются статус 500, текст и отсутствие пути репозитория. Если вернуть общий 500, тест падает.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
