@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39459,
-  "nextTicket": 961,
+  "revision": 39460,
+  "nextTicket": 962,
   "nextFence": 961,
   "tasks": {
     "934": {
@@ -6869,6 +6869,20 @@
         "sourceSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce"
       }
     },
+    "1748": {
+      "issue": 1748,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1748-spatial-door-locks",
+      "materialSha": "2c22a502e45f18c67c070e7c14b01a728ae5a3d8",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 961,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796851489494,
+      "reviewEntry": 1
+    },
     "1749": {
       "issue": 1749,
       "branch": "codex/1749-3d-policy",
@@ -7999,7 +8013,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1748
+  ],
   "active": {
     "issue": 1752,
     "worker": "finish",
@@ -8242,6 +8258,19 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:0b98bc5c-e981-40e0-9241-c7ffc6ac8a29": {
+      "digest": "6a94b6ecacb9589db3c66ffd84a1d1ce7eabe2ac11f6d919c334c90e5a34404c",
+      "issue": 1748,
+      "message": {
+        "kind": "queued",
+        "issue": 1748,
+        "at": 1796851489494,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2c22a502e45f18c67c070e7c14b01a728ae5a3d8"
       }
     }
   },
