@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v2.1.1 — 2026-12-09
+
+- The catalog has 92 entries with 2D views and 3D models, part finishes, configurable handrail sides, and two showroom floors. Installed models remain available while catalog updates download (#1714, #1716).
+- An MCP agent can draft floors and propose changes to an existing plan for preview and confirmation in House Plan (#1708, #1710, #1713, #1718).
+- Furniture models and shaders prepare in parallel, and model files are reused from the browser cache. 3D rendering and model loading recover after returning to the dashboard tab (#1719, #1720, #1721, #1722, #1723, #1725).
+- Room names and readings can use a configurable height. Outlines account for device height above low walls (#1727, #1729).
+- 3D light crosses low partitions and illuminates their top faces. Wall cuts above doors stay uniform, and catalog furniture shadows retain gaps in the model (#1726, #1731, #1732).
+- Editors use measured canvas geometry for walls, decor, openings, and selection handles. Room hover highlighting respects its configured color (#1707, #1709, #1711, #1712).
+
 ## v2.1.1-beta.4 — 2026-12-09
 
 - Catalog furniture casts 3D lamp and sun shadows through its large gaps, instead of blocking light with its entire bounding box. (#1732)
