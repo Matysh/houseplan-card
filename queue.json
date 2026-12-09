@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39491,
+  "revision": 39492,
   "nextTicket": 963,
   "nextFence": 963,
   "tasks": {
@@ -8013,7 +8013,7 @@
     "expectedBase": null,
     "phase": "sync",
     "admittedAt": 1796851607264,
-    "expiresAt": 1796851907264
+    "expiresAt": 1796851993097
   },
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8130,6 +8130,10 @@
     },
     "github:48409042972:1:completions:message:6d19c273124f0e76b490eb8e949922f6a3f8ed20070cf88cd2814cab44a11a82": {
       "digest": "a4d656286c78504dde0068043278380bdab30c6804d90c46aa044c8dd1ad9828",
+      "issue": 1748
+    },
+    "finish:99e9c27e-c1f5-4c1f-a563-93927bd406e4": {
+      "digest": "ee1f3f44b7406a2f962bdaa1aae14c37fd1795f475de749a58cd3385a6875732",
       "issue": 1748
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
