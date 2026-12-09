@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38622,
+  "revision": 38623,
   "nextTicket": 946,
   "nextFence": 946,
   "tasks": {
@@ -7068,7 +7068,7 @@
         "finishedAt": "2026-12-09T14:44:39.034Z",
         "failures": []
       },
-      "reviewRound": 1,
+      "reviewRound": 2,
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -7078,6 +7078,12 @@
         "entry": 1,
         "requestId": "review:1739:1:51defe6cb35544542d1d18ecf3275e13402b60ff:bda94aa9d11050118f4b34558249676e7e645302",
         "transitionConfirmed": true
+      },
+      "reviewRequest": "review:1739:2:05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e:bda94aa9d11050118f4b34558249676e7e645302",
+      "reviewMaterial": {
+        "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
+        "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
+        "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e"
       }
     }
   },
@@ -7968,6 +7974,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1739:review:1739:2:05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e:bda94aa9d11050118f4b34558249676e7e645302": {
+      "issue": 1739,
+      "kind": "code",
+      "requestId": "review:1739:2:05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e:bda94aa9d11050118f4b34558249676e7e645302",
+      "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
+      "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
+      "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-09T14:44:53.667Z"
+      }
     }
   },
   "waiting": [],
@@ -7981,7 +8000,8 @@
     "phase": "review",
     "admittedAt": 1796827446226,
     "expiresAt": 1796831080709,
-    "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e"
+    "patchId": "05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e",
+    "reviewRequest": "review:1739:2:05a11851c11e1d6afb8b6e3a55f9eae2d0858e2e:bda94aa9d11050118f4b34558249676e7e645302"
   },
   "events": {
     "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:2:synchronized": {
@@ -8054,6 +8074,10 @@
     },
     "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:3:s6-label": {
       "digest": "6adb5467357560929168a00329d2d810a2be9d7ecb16e27832118f07c1b7b053",
+      "issue": 1739
+    },
+    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39:finish:4:review-requested": {
+      "digest": "d49de1e5d6451058f21254e8e56c2ae49bc0f1dfceb84ad0b76532d9ef2baa82",
       "issue": 1739
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
