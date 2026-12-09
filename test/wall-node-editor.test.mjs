@@ -108,8 +108,22 @@ test('#928: Select omits unsafe legacy handles without repairing data or weakeni
 
 test('#928: unexpected topology exceptions remain visible instead of being swallowed', () => {
   const s = setup();
-  Object.defineProperty(s.cfg, 'markers', { get() { throw new TypeError('unexpected source failure'); } });
-  assert.throws(() => s.editor.render(), /unexpected source failure/);
+  const failure = new TypeError('unexpected source failure');
+  let serializations = 0;
+  Object.defineProperty(s.cfg.spaces[0], 'toJSON', { value() {
+    // Let the cache key be read; fail during the subsequent topology
+    // projection so this still exercises its selective error handling.
+    if (++serializations === 2) throw failure;
+    return snapshot(this);
+  } });
+  assert.throws(() => s.editor.render(), error => error === failure);
+  s.editor.dispose();
+});
+
+test('#1750: wall-node topology does not read settings outside its floor', () => {
+  const s = setup();
+  Object.defineProperty(s.cfg, 'markers', { get() { assert.fail('topology read unrelated markers'); } });
+  assert.notEqual(s.editor.render(), nothing);
   s.editor.dispose();
 });
 

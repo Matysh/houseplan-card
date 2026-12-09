@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "0fc913dcf0a5cac73d6a3c34f2459a679d30b90c13afd4b46e474889ee008942",
+  "matchesSha256": "e168a444e7e850509381003ef377938329e2386d5f4669b1a2fdc2cedd13071e",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4699,6 +4699,16 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "c2f9661f27c2aff867db304d",
+      "path": "src/houseplan-card.ts",
+      "line": 2153,
+      "text": "// legacy topology conversion never runs synchronously during motion.",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "word-only",
+      "reason": "#1750 describes when the existing wall model conversion runs; the scheduling site has no persisted-format selector or migration policy."
+    },
+    {
       "id": "8c44f2e59f8f99d4e1550f74",
       "path": "src/houseplan-card.ts",
       "line": 2938,
@@ -8289,16 +8299,6 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "9bb72f5b738b81bb3b223228",
-      "path": "src/wall-node-editor.ts",
-      "line": 132,
-      "text": "// Reads may contain legacy-invalid IDs. Never repair them or crash Select:",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
       "id": "81f2510f37885be80c8d06f8",
       "path": "src/wall-node-history.ts",
       "line": 34,
@@ -8367,6 +8367,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "4a7fb7aff2bbe2b3bc7a8973",
+      "path": "src/wall-node-topology.ts",
+      "line": 8,
+      "text": "* Legacy-invalid data never becomes a set of editable handles. */",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "#1750 relocates the existing read-only safety rule: invalid geometry produces no editable handles, regardless of the stored model version."
     },
     {
       "id": "f1b5cc9e91c7c6244bfd1c81",
