@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 38306,
-  "nextTicket": 940,
+  "revision": 38307,
+  "nextTicket": 941,
   "nextFence": 939,
   "tasks": {
     "934": {
@@ -7031,11 +7031,11 @@
       "releaseTag": "v2.1.1",
       "materialSha": "c27d07e69751bf08b92c10be87d438b1b51de5e1",
       "ownerDecision": null,
-      "ticket": 937,
-      "queued": false,
+      "ticket": 940,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796823269913,
-      "reviewEntry": 1,
+      "readyAt": 1796824160900,
+      "reviewEntry": 2,
       "patchId": "6f0785f7e01802df45d9a3fa6918fb7aa6dcbe6d",
       "changedFiles": [
         "custom_components/houseplan/const.py",
@@ -7052,7 +7052,6 @@
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
       ],
-      "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
       "notice": {
         "key": "1:Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
         "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
@@ -7976,7 +7975,8 @@
     }
   },
   "waiting": [
-    1734
+    1734,
+    1735
   ],
   "active": {
     "issue": 1736,
@@ -8184,6 +8184,19 @@
         "layer": "product",
         "materialSha": "f0166b0217ffc32fb5a4d1ad11006f145cc35452",
         "phase": "sync"
+      }
+    },
+    "stable211-return:760caacc-b9ed-4e7f-8ce2-d5c08376984d": {
+      "digest": "4f2f7fb84c7be1e2db11bf701a6afd6473bd8984f0094479ab58d2947bdeed0b",
+      "issue": 1735,
+      "message": {
+        "kind": "queued",
+        "issue": 1735,
+        "at": 1796824160900,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c27d07e69751bf08b92c10be87d438b1b51de5e1"
       }
     }
   },
