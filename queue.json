@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39551,
+  "revision": 39552,
   "nextTicket": 965,
   "nextFence": 965,
   "tasks": {
@@ -7021,171 +7021,25 @@
     },
     "1752": {
       "issue": 1752,
+      "branch": "codex/1752-furniture-hit",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1752-furniture-hit",
-      "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 964,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796852044575,
-      "reviewEntry": 4,
-      "patchId": "e06f7d2956588663c82500e68f1a2202a5bb8374",
-      "changedFiles": [
-        "demo/smoke_furniture_select.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/DECOR-EDITOR.md",
-        "docs/release-ledger/v2.1.1/1752.json",
-        "scripts/furniture-hit-silhouette.mjs",
-        "scripts/generate-furniture-assets.mjs",
-        "scripts/svg-path-bounds.mjs",
-        "src/furniture-select-art.generated.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/styles/plan.styles.ts",
-        "test/furniture-transform-contract.test.mjs",
-        "test/furniture-visual-bounds.test.mjs"
-      ],
-      "notice": {
-        "key": "3:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1796852022245,
-        "entry": 3,
-        "detail": "Поведение: test/furniture-transform-contract.test.mjs: failed",
-        "eventId": "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return:return:1752"
-      },
-      "s6": {
-        "id": "20261209T213425623-f5e74af4",
-        "name": "Тесты для задачи #1752 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T213425623-f5e74af4/report.json",
-        "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-        "status": "passed",
-        "finishedAt": "2026-12-09T21:34:33.124Z",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "b06ecdb897dd79b82756b00a6c68801584e91077",
+      "mergedSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
+      "mergedAt": 1796852366389,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1752:4:e06f7d2956588663c82500e68f1a2202a5bb8374:b06ecdb897dd79b82756b00a6c68801584e91077",
-      "reviewMaterial": {
-        "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-        "expectedBase": "b06ecdb897dd79b82756b00a6c68801584e91077",
-        "patchId": "e06f7d2956588663c82500e68f1a2202a5bb8374"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1752:4:e06f7d2956588663c82500e68f1a2202a5bb8374:b06ecdb897dd79b82756b00a6c68801584e91077",
-        "eventId": "github:48410699623:1:tick:0:review-retry",
-        "at": 1796852112937,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1752,
-        "requestId": "review:1752:4:e06f7d2956588663c82500e68f1a2202a5bb8374:b06ecdb897dd79b82756b00a6c68801584e91077",
-        "kind": "code",
-        "base": "b06ecdb897dd79b82756b00a6c68801584e91077",
-        "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-        "patchId": "e06f7d2956588663c82500e68f1a2202a5bb8374",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1752,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1752",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "- Причина: Select использовал только обводку SVG, а контур дивана состоит из нескольких открытых подконтуров. Простое переключение на SVG fill замкнуло бы каждый штрих отдельно.\n- По линейному рисунку генератор строит замкнутые области выбора. Поверхность используется только редактором, не меняет рисунок, сохраняет прежний допуск на линиях, порядок слоёв, трансформацию и владельца составных предметов.\n- Локальный Chromium на исходном dev воспроизвёл три промаха внутри двух диванов. Та же проверка на исправлении прошла: центр, край, пустой холст, верхний объект при перекрытии, открытое сиденье снизу, вырез Г-образного дивана и его выступающая часть. Результаты генератора покрыты также Node-проверками в S6.\n- Для ревью: обход замкнутых областей и недопустимость захвата пустоты между раздельными элементами; ни View, ни Erase не используют новую поверхность. Эталоны и формат данных не менялись.\n\n### Исправления по предыдущему ревью\n\n[Отчёт первого ревью](https://github.com/Matysh/houseplan-card/issues/1752#issuecomment-7566343057). Исправление: c3c4cacd8.\n\n- Потеря правой части спинки при T-стыке с кривой → сплющивание с погрешностью 0,01 см, меньше допуска сварки 0,015 см; заново вычислены силуэты всех 60 символов → Node проверяет попадание в обе правые подушки, а проверка генерации сверяет весь комплект.\n- Риск неявно закрывать разомкнутый рисунок при отсутствии силуэта → убрал fallback «fill по исходному d», остаётся только прежний обводочный target → исходные сценарии края, перекрытия и пустых участков остаются в смоке.\n- Недостающий регрессионный сценарий → реальные клики по центру правых подушек глубокого углового и трёхместного диванов после отдельного снятия выделения, с тонкой линией → Chromium на материале первого ревью воспроизвёл ровно два этих промаха. Обновлённый смок и Node-свидетель входят в адресные проверки S6.\n- Документация SVG-парсера → JSDoc габаритов возвращён к svgPathBounds, у visitSvgPath описаны абсолютные координаты, кубические кривые и замыкание; существующие тесты габаритов и путей сохранены."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять. Блокер прошлого раунда устранён, все три улучшения из того же отчёта реализованы. В прошлый раз правая подушка спинки `sofa_three_seat` и `sofa_corner_right` выпадала из области выбора: допуск сварки WELD (0.015) был меньше погрешности сплющивания кривых FLATNESS (0.08). Теперь FLATNESS = 0.01, а силуэты всех символов сгенерированы заново. В новом файле обход идёт по подлокотнику прямо к концу подушки и поднимается по её боковой стороне: `L224.028 10.819L223.729 10.944L223.738 10.525L223.729 10.103…` и `L242.697 11.784L242.373 11.919L242.382 11.464L242.373 11.004…`. Прежнего прохода «туда и обратно» больше нет. Добавлены два регрессионных теста: Node-тест на попадание точки внутрь силуэта у обоих диванов и smoke с реальными кликами в углублённые диваны с тонкой линией. Запасной fill по исходному `d` убран, JSDoc возвращён к `svgPathBounds`. Для пользователя результат такой: в инструменте «Выделение» мебель выделяется кликом в любую точку внутри контура, включая спинку, при любых размерах и толщине линии. Пустые места и порядок слоёв ведут себя как раньше.",
-          "understanding": "Проблема. Раньше в редакторе подложки мебель выделялась только через обводочную цель `dfurniturehit` (`pointer-events: stroke`, запас 10 см). Клик в глубине дивана проходил мимо. Заливка по исходному `d` не годится: каждый открытый подконтур замкнулся бы своей хордой.\n\nРешение. При генерации ассетов `scripts/furniture-hit-silhouette.mjs` сплющивает рисунок в отрезки. Затем он режет их по T-стыкам и пересечениям, сваривает вершины и обходит грани плоского графа. Для каждой связной компоненты берётся только внешний обход, у него отрицательная площадь. Результат записывается в `src/furniture-select-art.generated.ts`, который импортирует только ленивый editor-runtime. В Select-режиме `_renderDecorLayer` добавляет к прежней обводочной цели путь `dfurniturefill` с той же трансформацией и тем же `owner.id`. Заливка у него включена только в `dtool-select`.\n\nЧто изменилось в этом раунде (c3c4cacd8):\n- FLATNESS = .01 теперь меньше WELD = .015, причина записана в комментарии;\n- силуэты всех символов перегенерированы;\n- `draw()` принимает необязательный `hitD` и рисует fill-цель только при его наличии, запасного варианта `?? d` больше нет;\n- добавлен Node-тест с точками [186,10] и [200,11] внутри правых подушек;\n- в smoke добавлены клики (903,350) и (550,602) в `sofa_three_seat` и `sofa_corner_right` с `width_cm: 1` и увеличенной глубиной, перед каждым кликом выделение снимается;\n- исправлен регэксп в `furniture-transform-contract.test.mjs`;\n- JSDoc у `svgPathBounds` и `visitSvgPath` разведён.\n\nЧто разобрал: рендер мебели (обычный путь, башня, смонтированный компьютер, preview с прозрачным outline), CSS-каскад, `_furnitureSelectSilhouette` через `canonicalFurnitureId`, геометрию сварки и сплющивания, новые тесты и пересчёт координат smoke в нативные координаты рисунка.",
-          "analysis": [
-            {
-              "topic": "Блокер прошлого раунда: согласование допусков сварки и сплющивания",
-              "assessment": "Устранён по существу, а не подгонкой под конкретный символ. Сплющивание прекращается, когда обе контрольные точки лежат не дальше FLATNESS от хорды. Кубическая кривая лежит в выпуклой оболочке своих контрольных точек, поэтому хорда отходит от кривой не больше чем на 0.01. Конец штриха, который дизайнерски лежит на кривой, теперь попадает в WELD = 0.015 с запасом примерно 0.005 на округление координат до тысячных. Это ровно то согласование, которое предлагал прошлый отчёт. Остаётся граница надёжности: если в будущем символе конец штриха окажется дальше 0.005 от кривой из-за грубого округления, стык снова разойдётся. Но тест актуальности генерации и проверка «область не пустая» такой случай не поймают только при частичной потере грани. Общий тест покрытия всех ограниченных граней прошлый отчёт предлагал как более сильный вариант, он не был обязательным.",
-              "evidence": "scripts/furniture-hit-silhouette.mjs:3–7 (WELD/FLATNESS и комментарий), flatten/curve; src/furniture-select-art.generated.ts: `sofa_three_seat` … `L224.47 10.656L224.028 10.819L223.729 10.944L223.738 10.525L223.729 10.103L223.716 9.583…`, `sofa_corner_right` … `L242.697 11.784L242.373 11.919L242.382 11.464L242.373 11.004L242.359 10.438…`. Прежнего паттерна `L223.729 10.103L223.729 10.944L223.729 10.103` нет."
-            },
-            {
-              "topic": "Регрессионные проверки",
-              "assessment": "Обе проверки адресные и действительно ловят прежний дефект. Node-тест разбирает силуэт на многоугольники и проверяет `pointInPolygon` для центра правой подушки. На старых данных подушка обходилась туда и обратно, пересечения взаимно гасились, и точка оказывалась снаружи. Координаты smoke я пересчитал в нативные. У углового дивана (x .25–.64, y .58–.92; рисунок 260×170) клик (550,602) даёт (200, 11). У трёхместного (x .67–.97, y .33–.51; рисунок 240×90) клик (903,350) даёт (186.4, 10). Это те же точки, что и в Node-тесте, середина подушки по глубине. Тонкая линия `width_cm: 1` и увеличенная глубина снимают маскировку обводочным запасом. По словам автора, на материале первого ревью Chromium воспроизвёл ровно эти два промаха. Сам я это не проверял.",
-              "evidence": "test/furniture-visual-bounds.test.mjs, третий тест #1752; demo/smoke_furniture_select.mjs:31–34, 59–62; src/logic.ts:455 pointInPolygon."
-            },
-            {
-              "topic": "Отказ от fill по исходному d",
-              "assessment": "Сделано правильно. Если силуэта нет, `hitD` равен `undefined` и fill-цель не рисуется, остаётся прежняя обводочная цель. Хорды открытых подконтуров неявно не замыкаются. Для башни используется силуэт `computer` внутри того же `svg overflow=hidden`, поэтому обрезка совпадает с рисунком. Для смонтированного компьютера силуэт `computer` запрашивается отдельно и только при `preparedSelect`.",
-              "evidence": "src/houseplan-card.ts:12168–12199 (`selectSilhouette = original && preparedSelect ? …`, `${hitD ? svg`…dfurniturefill…` : nothing}`); src/houseplan-editor-runtime.ts `_furnitureSelectSilhouette` с проверкой hasOwnProperty."
-            },
-            {
-              "topic": "Интеграция, слои и инструменты",
-              "assessment": "Без изменений относительно прошлого разбора, всё корректно. `dfurniturefill` наследует `pointer-events: none` и получает `fill` только в `dtool-select`. Erase по-прежнему использует только `derasehit`, View новую цель не получает. Порядок в DOM соответствует порядку слоёв, поэтому в перекрытии выигрывает верхний объект. Это покрыто кликами по 'cover' и видимой части дивана.",
-              "evidence": "src/styles/plan.styles.ts:848–863; demo/smoke_furniture_select.mjs:51–57."
-            },
-            {
-              "topic": "Цена более мелкого сплющивания",
-              "assessment": "При FLATNESS = 0.01 сгенерированный файл заметно вырос: его тело занимает порядка 100 КБ текста в одной строке, раньше было около десятков КБ. Файл грузится только в ленивом чанке редактора, в стартовый граф и View не попадает, а числовые координаты хорошо сжимаются. Для задачи это приемлемо. Если размер чанка станет заметен, можно отделить точность поиска стыков от точности выдачи, например упрощать итоговый контур после обхода. Сейчас это не требуется.",
-              "evidence": "Размер diff: ~207 тыс. символов, почти всё приходится на src/furniture-select-art.generated.ts. Импорт только в src/houseplan-editor-runtime.ts."
-            },
-            {
-              "topic": "Документация парсера",
-              "assessment": "Исправлено: русский JSDoc о габаритах снова стоит над `svgPathBounds`, а у `visitSvgPath` кратко описан контракт: абсолютные координаты, дуги и квадратичные кривые превращаются в кубические, `Z` выдаётся как отрезок к началу подконтура.",
-              "evidence": "scripts/svg-path-bounds.mjs:102–104, 161–168."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам ничего не запускал: ни сборку, ни тесты, ни smoke, ни браузер. Опирался на квитанцию S6 «Тесты для задачи #1752 (перед ревью)» на `2ad5880`: статус passed, отказов нет. Вошёл ли в этот набор браузерный `demo/smoke_furniture_select.mjs`, по материалам не видно. Воспроизведение двух промахов в Chromium на старом материале известно только со слов автора. Сгенерированный `src/furniture-select-art.generated.ts` целиком прочитать не удалось: строки слишком длинные для инструмента чтения, а shell нет. Строки `sofa_three_seat` и `sofa_corner_right` и начальные символы я проверил по видимой части diff. Остальные символы вручную не сверял и опираюсь на тест актуальности генерации из S6. Внесение нового smoke в реестры не проверял, по правилам S7 это механическая проверка."
-        },
-        "usage": {
-          "input_tokens": 14,
-          "cache_creation_input_tokens": 117627,
-          "cache_read_input_tokens": 598644,
-          "output_tokens": 8969,
-          "output_tokens_details": {
-            "thinking_tokens": 3272
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 117627,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 1002,
-              "cache_read_input_tokens": 108853,
-              "cache_creation_input_tokens": 13279,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 13279
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Блокер прошлого раунда устранён, все три улучшения из того же отчёта реализованы. В прошлый раз правая подушка спинки `sofa_three_seat` и `sofa_corner_right` выпадала из области выбора: допуск сварки WELD (0.015) был меньше погрешности сплющивания кривых FLATNESS (0.08). Теперь FLATNESS = 0.01, а силуэты всех символов сгенерированы заново. В новом файле обход идёт по подлокотнику прямо к концу подушки и поднимается по её боковой стороне: `L224.028 10.819L223.729 10.944L223.738 10.525L223.729 10.103…` и `L242.697 11.784L242.373 11.919L242.382 11.464L242.373 11.004…`. Прежнего прохода «туда и обратно» больше нет. Добавлены два регрессионных теста: Node-тест на попадание точки внутрь силуэта у обоих диванов и smoke с реальными кликами в углублённые диваны с тонкой линией. Запасной fill по исходному `d` убран, JSDoc возвращён к `svgPathBounds`. Для пользователя результат такой: в инструменте «Выделение» мебель выделяется кликом в любую точку внутри контура, включая спинку, при любых размерах и толщине линии. Пустые места и порядок слоёв ведут себя как раньше.\n\n## Понимание решения\n\nПроблема. Раньше в редакторе подложки мебель выделялась только через обводочную цель `dfurniturehit` (`pointer-events: stroke`, запас 10 см). Клик в глубине дивана проходил мимо. Заливка по исходному `d` не годится: каждый открытый подконтур замкнулся бы своей хордой.\n\nРешение. При генерации ассетов `scripts/furniture-hit-silhouette.mjs` сплющивает рисунок в отрезки. Затем он режет их по T-стыкам и пересечениям, сваривает вершины и обходит грани плоского графа. Для каждой связной компоненты берётся только внешний обход, у него отрицательная площадь. Результат записывается в `src/furniture-select-art.generated.ts`, который импортирует только ленивый editor-runtime. В Select-режиме `_renderDecorLayer` добавляет к прежней обводочной цели путь `dfurniturefill` с той же трансформацией и тем же `owner.id`. Заливка у него включена только в `dtool-select`.\n\nЧто изменилось в этом раунде (c3c4cacd8):\n- FLATNESS = .01 теперь меньше WELD = .015, причина записана в комментарии;\n- силуэты всех символов перегенерированы;\n- `draw()` принимает необязательный `hitD` и рисует fill-цель только при его наличии, запасного варианта `?? d` больше нет;\n- добавлен Node-тест с точками [186,10] и [200,11] внутри правых подушек;\n- в smoke добавлены клики (903,350) и (550,602) в `sofa_three_seat` и `sofa_corner_right` с `width_cm: 1` и увеличенной глубиной, перед каждым кликом выделение снимается;\n- исправлен регэксп в `furniture-transform-contract.test.mjs`;\n- JSDoc у `svgPathBounds` и `visitSvgPath` разведён.\n\nЧто разобрал: рендер мебели (обычный путь, башня, смонтированный компьютер, preview с прозрачным outline), CSS-каскад, `_furnitureSelectSilhouette` через `canonicalFurnitureId`, геометрию сварки и сплющивания, новые тесты и пересчёт координат smoke в нативные координаты рисунка.\n\n## Разбор решения\n\n### Блокер прошлого раунда: согласование допусков сварки и сплющивания\n\nУстранён по существу, а не подгонкой под конкретный символ. Сплющивание прекращается, когда обе контрольные точки лежат не дальше FLATNESS от хорды. Кубическая кривая лежит в выпуклой оболочке своих контрольных точек, поэтому хорда отходит от кривой не больше чем на 0.01. Конец штриха, который дизайнерски лежит на кривой, теперь попадает в WELD = 0.015 с запасом примерно 0.005 на округление координат до тысячных. Это ровно то согласование, которое предлагал прошлый отчёт. Остаётся граница надёжности: если в будущем символе конец штриха окажется дальше 0.005 от кривой из-за грубого округления, стык снова разойдётся. Но тест актуальности генерации и проверка «область не пустая» такой случай не поймают только при частичной потере грани. Общий тест покрытия всех ограниченных граней прошлый отчёт предлагал как более сильный вариант, он не был обязательным.\n\nОснование: scripts/furniture-hit-silhouette.mjs:3–7 (WELD/FLATNESS и комментарий), flatten/curve; src/furniture-select-art.generated.ts: `sofa_three_seat` … `L224.47 10.656L224.028 10.819L223.729 10.944L223.738 10.525L223.729 10.103L223.716 9.583…`, `sofa_corner_right` … `L242.697 11.784L242.373 11.919L242.382 11.464L242.373 11.004L242.359 10.438…`. Прежнего паттерна `L223.729 10.103L223.729 10.944L223.729 10.103` нет.\n\n### Регрессионные проверки\n\nОбе проверки адресные и действительно ловят прежний дефект. Node-тест разбирает силуэт на многоугольники и проверяет `pointInPolygon` для центра правой подушки. На старых данных подушка обходилась туда и обратно, пересечения взаимно гасились, и точка оказывалась снаружи. Координаты smoke я пересчитал в нативные. У углового дивана (x .25–.64, y .58–.92; рисунок 260×170) клик (550,602) даёт (200, 11). У трёхместного (x .67–.97, y .33–.51; рисунок 240×90) клик (903,350) даёт (186.4, 10). Это те же точки, что и в Node-тесте, середина подушки по глубине. Тонкая линия `width_cm: 1` и увеличенная глубина снимают маскировку обводочным запасом. По словам автора, на материале первого ревью Chromium воспроизвёл ровно эти два промаха. Сам я это не проверял.\n\nОснование: test/furniture-visual-bounds.test.mjs, третий тест #1752; demo/smoke_furniture_select.mjs:31–34, 59–62; src/logic.ts:455 pointInPolygon.\n\n### Отказ от fill по исходному d\n\nСделано правильно. Если силуэта нет, `hitD` равен `undefined` и fill-цель не рисуется, остаётся прежняя обводочная цель. Хорды открытых подконтуров неявно не замыкаются. Для башни используется силуэт `computer` внутри того же `svg overflow=hidden`, поэтому обрезка совпадает с рисунком. Для смонтированного компьютера силуэт `computer` запрашивается отдельно и только при `preparedSelect`.\n\nОснование: src/houseplan-card.ts:12168–12199 (`selectSilhouette = original && preparedSelect ? …`, `${hitD ? svg`…dfurniturefill…` : nothing}`); src/houseplan-editor-runtime.ts `_furnitureSelectSilhouette` с проверкой hasOwnProperty.\n\n### Интеграция, слои и инструменты\n\nБез изменений относительно прошлого разбора, всё корректно. `dfurniturefill` наследует `pointer-events: none` и получает `fill` только в `dtool-select`. Erase по-прежнему использует только `derasehit`, View новую цель не получает. Порядок в DOM соответствует порядку слоёв, поэтому в перекрытии выигрывает верхний объект. Это покрыто кликами по 'cover' и видимой части дивана.\n\nОснование: src/styles/plan.styles.ts:848–863; demo/smoke_furniture_select.mjs:51–57.\n\n### Цена более мелкого сплющивания\n\nПри FLATNESS = 0.01 сгенерированный файл заметно вырос: его тело занимает порядка 100 КБ текста в одной строке, раньше было около десятков КБ. Файл грузится только в ленивом чанке редактора, в стартовый граф и View не попадает, а числовые координаты хорошо сжимаются. Для задачи это приемлемо. Если размер чанка станет заметен, можно отделить точность поиска стыков от точности выдачи, например упрощать итоговый контур после обхода. Сейчас это не требуется.\n\nОснование: Размер diff: ~207 тыс. символов, почти всё приходится на src/furniture-select-art.generated.ts. Импорт только в src/houseplan-editor-runtime.ts.\n\n### Документация парсера\n\nИсправлено: русский JSDoc о габаритах снова стоит над `svgPathBounds`, а у `visitSvgPath` кратко описан контракт: абсолютные координаты, дуги и квадратичные кривые превращаются в кубические, `Z` выдаётся как отрезок к началу подконтура.\n\nОснование: scripts/svg-path-bounds.mjs:102–104, 161–168.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам ничего не запускал: ни сборку, ни тесты, ни smoke, ни браузер. Опирался на квитанцию S6 «Тесты для задачи #1752 (перед ревью)» на `2ad5880`: статус passed, отказов нет. Вошёл ли в этот набор браузерный `demo/smoke_furniture_select.mjs`, по материалам не видно. Воспроизведение двух промахов в Chromium на старом материале известно только со слов автора. Сгенерированный `src/furniture-select-art.generated.ts` целиком прочитать не удалось: строки слишком длинные для инструмента чтения, а shell нет. Строки `sofa_three_seat` и `sofa_corner_right` и начальные символы я проверил по видимой части diff. Остальные символы вручную не сверял и опираюсь на тест актуальности генерации из S6. Внесение нового smoke в реестры не проверял, по правилам S7 это механическая проверка.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: b06ecdb897dd79b82756b00a6c68801584e91077 → 2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1752, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n- Причина: Select использовал только обводку SVG, а контур дивана состоит из нескольких открытых подконтуров. Простое переключение на SVG fill замкнуло бы каждый штрих отдельно.\n- По линейному рисунку генератор строит замкнутые области выбора. Поверхность используется только редактором, не меняет рисунок, сохраняет прежний допуск на линиях, порядок слоёв, трансформацию и владельца составных предметов.\n- Локальный Chromium на исходном dev воспроизвёл три промаха внутри двух диванов. Та же проверка на исправлении прошла: центр, край, пустой холст, верхний объект при перекрытии, открытое сиденье снизу, вырез Г-образного дивана и его выступающая часть. Результаты генератора покрыты также Node-проверками в S6.\n- Для ревью: обход замкнутых областей и недопустимость захвата пустоты между раздельными элементами; ни View, ни Erase не используют новую поверхность. Эталоны и формат данных не менялись.\n\n### Исправления по предыдущему ревью\n\n[Отчёт первого ревью](https://github.com/Matysh/houseplan-card/issues/1752#issuecomment-7566343057). Исправление: c3c4cacd8.\n\n- Потеря правой части спинки при T-стыке с кривой → сплющивание с погрешностью 0,01 см, меньше допуска сварки 0,015 см; заново вычислены силуэты всех 60 символов → Node проверяет попадание в обе правые подушки, а проверка генерации сверяет весь комплект.\n- Риск неявно закрывать разомкнутый рисунок при отсутствии силуэта → убрал fallback «fill по исходному d», остаётся только прежний обводочный target → исходные сценарии края, перекрытия и пустых участков остаются в смоке.\n- Недостающий регрессионный сценарий → реальные клики по центру правых подушек глубокого углового и трёхместного диванов после отдельного снятия выделения, с тонкой линией → Chromium на материале первого ревью воспроизвёл ровно два этих промаха. Обновлённый смок и Node-свидетель входят в адресные проверки S6.\n- Документация SVG-парсера → JSDoc габаритов возвращён к svgPathBounds, у visitSvgPath описаны абсолютные координаты, кубические кривые и замыкание; существующие тесты габаритов и путей сохранены.\n```\n\n</details>\n",
-        "createdAt": "2026-12-09T21:38:24.114Z",
-        "artifactId": 16338318377,
-        "runId": 48410763452,
-        "runAttempt": 1,
-        "completedAt": "2026-12-09T21:38:27Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48410763452",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "b06ecdb897dd79b82756b00a6c68801584e91077"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1753": {
@@ -8149,19 +8003,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1752,
-    "worker": "finish",
-    "token": "964:finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:1:admit",
-    "fence": 964,
-    "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-    "expectedBase": "b06ecdb897dd79b82756b00a6c68801584e91077",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796852049804,
-    "expiresAt": 1796855963620,
-    "patchId": "e06f7d2956588663c82500e68f1a2202a5bb8374",
-    "reviewRequest": "review:1752:4:e06f7d2956588663c82500e68f1a2202a5bb8374:b06ecdb897dd79b82756b00a6c68801584e91077"
-  },
+  "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
       "digest": "eefdd2f616079a0da876be4f191ead33b6c9895e444578a9e4dbc9267aca8f9d",
@@ -8187,94 +8029,6 @@
       "digest": "c55e8d7bdf45a880b91b949b9c9d6ec8aa57189acb313ffe80785b746af1415f",
       "issue": 1747
     },
-    "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:2:synchronized": {
-      "digest": "be5bd2d8356f87ac83cc9c4d906fc4896d8a604f41e734d8a7ff021facf930a0",
-      "issue": 1752
-    },
-    "github:48406649593:1:completions:message:c3e33a6b98dbb88606b4fb97b2106a0fd0ed76f69a2ddd06b2f1bc46cd8ad1c7": {
-      "digest": "dcb546272ef2af4d9247dae25bc87411a02564c9eda76480fd348baf0b193ee4",
-      "issue": 1752
-    },
-    "github:48406649593:1:completions:message:9d5f2e43879fb899457c1e9307f99e0ed2786b41fb8818491c57c4fb5e8fb4b8": {
-      "digest": "e2ea4f413c5d947d379c461033ae69ac611fc8a66d8a6b14129d5517ac846d36",
-      "issue": 1752
-    },
-    "github:48406649593:1:completions:message:9b2f6aa6c809e29ce033b8e3325e7e0c827b1c98e9981c8c7ab76fa820f390ae": {
-      "digest": "f5ee3444c1b7252dc5c613ca7e442a80cd80c38ad7de20acf32986d2a29cb477",
-      "issue": 1752
-    },
-    "finish:108f3a8d-dd4c-47f8-a706-0ff61c2f1636": {
-      "digest": "2aac736fde3c933578a04b27a5878c9bf8fe6f7bffe9c43ff8d7cfafda9bf4f3",
-      "issue": 1752
-    },
-    "finish:b37411a5-7cda-4cae-bfea-8a53b64f16f1": {
-      "digest": "71e44216b2358c3fedf90aa9242a164e214f4206767762f4654af8cea18686f6",
-      "issue": 1752
-    },
-    "finish:6d48860d-691e-40c4-ba22-d826f16bfb14": {
-      "digest": "77484265caa07d0ab98d4c40410651da128f6c6a5aa7fccef2709d36f6b2ddf6",
-      "issue": 1752
-    },
-    "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:3:return": {
-      "digest": "0d3304089f6a35b5a309fc072fc77cdb2a46474163a5affcab85dcbd1e72eb8b",
-      "issue": 1752
-    },
-    "finish:5f34512c-5c12-43dd-bb62-7f99867282fe:finish:2:synchronized": {
-      "digest": "7e3b44c0bfa0d4c3f3252a8b8e606157b2e64706c5de5920f19e91d356537477",
-      "issue": 1752
-    },
-    "finish:5f34512c-5c12-43dd-bb62-7f99867282fe:finish:3:s6-label": {
-      "digest": "68095e3155df296a03db35f4a3c46ad2041b858cd989e161fa30731b0114020c",
-      "issue": 1752
-    },
-    "finish:5f34512c-5c12-43dd-bb62-7f99867282fe:finish:4:review-requested": {
-      "digest": "1060043d517a5027d49549fee5a978c4eeabf48fca69311e6550d56b0e422ebb",
-      "issue": 1752
-    },
-    "github:48407550056:1:tick:0:review-retry": {
-      "digest": "b1df9e40e06eb9bbd5fead6c76dc9a8ee330e439da90e1e0bb70ec5c7c97470d",
-      "issue": 1752
-    },
-    "github:48407550056:1:completions:notice:1269a0c85d9e7859e5bacd25d1b10c02aff535f5f93e2a9f5f3e0a0dfd161b3d": {
-      "digest": "1b742b3a42844b9be36a200dcf54bbd28454316b5b78275667aa49ce75b5f74e",
-      "issue": 1752
-    },
-    "github:48407550056:1:completions:message:1269a0c85d9e7859e5bacd25d1b10c02aff535f5f93e2a9f5f3e0a0dfd161b3d": {
-      "digest": "6a3e134638e119edcde51b787b290cb583092214cdce6c6c0b72cced9279976f",
-      "issue": 1752
-    },
-    "github:48407550056:1:completions:message:c166a4e1d31bc7d9a42e9515f4417e64d9d24d9319ce96fbdfa4b978da60d786": {
-      "digest": "74e266143cb8f9bb5dd4491ba33438ac8197b1ce7f8e315741c6a88220978086",
-      "issue": 1752
-    },
-    "github:48407550056:1:completions:message:a5e91b08fdf163c0c80d4d95ed4d7ebdbc782c9563e5771be2568b2f79980d4e": {
-      "digest": "c3ff7441fa0c0872f68178e82450be8ce6bb85adf823e1b4d3fc8af89b088329",
-      "issue": 1752
-    },
-    "github:48407550056:1:completions:message:11b488c33b93d94c8f4269c1b09f4529d96a96758070f78d0585f4e24317a4bf": {
-      "digest": "7049e8eb0f671d12de842be1c7542a03b358f5f3c25ac1653937c7c46cbc6c5b",
-      "issue": 1752
-    },
-    "github:48408826183:1:tick:0:review-presentation": {
-      "digest": "bc9733bbec1bc228c537ef9de1e54ebb5bde4453b53793223950ff573d146dfe",
-      "issue": 1752
-    },
-    "github:48408826183:1:tick:0:return": {
-      "digest": "ba1272c260b670c3ca44a8cf816ef2f3ed41374a58e931fbc84eb7d8130b9e96",
-      "issue": 1752
-    },
-    "github:48408826183:1:tick:0:return-label": {
-      "digest": "d2bf96bc0e8c3c994edd5010ce7246b9eccf6841ef52e6d6b6e327f40c00eb79",
-      "issue": 1752
-    },
-    "github:48408826183:1:completions:report:33037d49748cc80e7d218aaa1219a8df4e90ac3aebe261c13abdc01f18dea2a4": {
-      "digest": "e166512ece96b26968f49b3aa9b1647278506cf048cb53996b842ca15333491d",
-      "issue": 1752
-    },
-    "github:48408826183:1:completions:metadata:54c3e582-6de5-406c-aced-72785dccc886:task-notice:1752::": {
-      "digest": "d6b5fdced0200e91df5ebc74090ec474c5158ee8205b31bd3eb9c334b25e2f64",
-      "issue": 1752
-    },
     "github:48409042972:1:completions:message:6d19c273124f0e76b490eb8e949922f6a3f8ed20070cf88cd2814cab44a11a82": {
       "digest": "a4d656286c78504dde0068043278380bdab30c6804d90c46aa044c8dd1ad9828",
       "issue": 1748
@@ -8291,89 +8045,9 @@
       "digest": "220a937c54e8bf43e63ca6d0330929a78d63aee5dcdc49128ee29573ef1520bc",
       "issue": 1748
     },
-    "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:2:synchronized": {
-      "digest": "57e283f6c846c7f5c05d4387ce57e377e49601c6d22e61f30880b102a6d4aa77",
-      "issue": 1752
-    },
-    "finish:6a45a1ad-21db-4024-912c-ecef6e7fef7b": {
-      "digest": "de522e7c639565955f9ed4bea0a073d7fcab3e259084eade49c9aee784dbe557",
-      "issue": 1752
-    },
-    "finish:dbb8768b-e9ea-4389-962a-e7992fdc0493": {
-      "digest": "f2cf52757329344df2d80e9a1bced50ab3ce01169e88c4d36f966e11ad4bbe0b",
-      "issue": 1752
-    },
-    "finish:c1f99c1b-c63b-44df-8ff3-e61893157345": {
-      "digest": "28165aed48f031870b89de8aa562a1ff20087879d1c0f48cfc774038a6ed41a3",
-      "issue": 1752
-    },
-    "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return": {
-      "digest": "61e56d14e38b6d604f32164a6dda91e53909ce289f863a0106e31a5aacb475c8",
-      "issue": 1752
-    },
-    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:2:synchronized": {
-      "digest": "0a697059bbebc962170c99f732fb4aeffe5a5fcb1d625b5dcc158d8c4980cb16",
-      "issue": 1752
-    },
-    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:3:s6-label": {
-      "digest": "056697898406b7991f325dbc7fbc9a0be2822fcc63ebc4e419bdcf3526aa3645",
-      "issue": 1752
-    },
-    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:4:review-requested": {
-      "digest": "eebd061615a2214b3cfe4f5e7244cce3f9964ed3819061c1243442b7ebe35fb9",
-      "issue": 1752
-    },
-    "github:48410699623:1:tick:0:review-retry": {
-      "digest": "581b3ac913856e2bc0127cd51ec258b9961fccd872760ae4397e06e396cb0ef0",
-      "issue": 1752
-    },
     "github:48410699623:1:completions:notice:adca6c3ef4aeebbfe7eb0465cf89b79d799d85b28e7df8d8932fb6427db8ece1": {
       "digest": "a3831c06ed52b18cfc3f4a7069d9e9be34af63906db52c9f3faad92aa2d7bb98",
       "issue": 1748
-    },
-    "github:48410699623:1:completions:message:adca6c3ef4aeebbfe7eb0465cf89b79d799d85b28e7df8d8932fb6427db8ece1": {
-      "digest": "f3fbe3328b1bb6f70167d498378bab8f0de760b58529923ff4a6b02544f5c5e5",
-      "issue": 1752
-    },
-    "github:48410699623:1:completions:message:aee68e909d3e1da09378cda6eb47c8441f816b31d2358be2a9f2b6180e532a64": {
-      "digest": "ee786de86aca4ef77bcda12a3243e21e7bc28eb023518d79043faafcd1baa3b9",
-      "issue": 1752
-    },
-    "github:48410699623:1:completions:message:0188ac53e03f671e980d383489af7584ea1c7eafc1b7655d53fad172a1f9cd58": {
-      "digest": "ed5d904286575d9c9c4bc36e1ec1a5c59f4df1d1229ec90d05ee416c4eb1fabd",
-      "issue": 1752
-    },
-    "github:48410699623:1:completions:message:0e530e3f6ebee5da6b25cece86745a09775eeca0673bd4aa0e456645544e5fa4": {
-      "digest": "4446d6fb63b14c164b6d372ebde6ff82bad0dd8a72b15c5fb77b6ac1705e2a96",
-      "issue": 1752
-    },
-    "github:48410699623:1:completions:message:a6eae7311fddc5910e74a2eae518766ece79aee6d2fba1133af4d9130e3ed8aa": {
-      "digest": "214ddab37b5bf7b371f6c54eb308acac2157b8d8e29a35e2f78e16633228e9c6",
-      "issue": 1752
-    },
-    "github:48410699623:1:completions:notice:3c9a77c1edf04c16ddedfc0067ce93bf5ffd53509be9ae7cc43915d0bb76b5c0": {
-      "digest": "e6a8b7b9b893009d6c119721b9ce0d851c724d1f75f1fef52a694fe775afc781",
-      "issue": 1752
-    },
-    "github:48410699623:1:completions:message:3c9a77c1edf04c16ddedfc0067ce93bf5ffd53509be9ae7cc43915d0bb76b5c0": {
-      "digest": "b07f0502dd095fde5ad16e14396cee477244b21d395d6aff45adce592da5fe9a",
-      "issue": 1752
-    },
-    "github:48410699623:1:completions:message:c8c3961b0587ae92e995df244af6af24966bfb2d94f15c804e9839eb4e2095b5": {
-      "digest": "37577bb5ba2e6f2e43dff439481779ca20186dbc592a091073d00f21ececc856",
-      "issue": 1752
-    },
-    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:7:automation-pending": {
-      "digest": "35b94c2d94b567ca12e7a961a91d7c82790fdaa54cf32b3b8b6ced719880e47f",
-      "issue": 1752
-    },
-    "github:48411422296:1:tick:0:review-presentation": {
-      "digest": "4562292aab1374d06550ab6935078e0cf3927ca3f4582203a61c99baa18c338f",
-      "issue": 1752
-    },
-    "github:48411422296:1:tick:0:review-complete": {
-      "digest": "2ed192f0dfb04169be551db954df6439860c7d9f6817e9c2a3befbfbc7414b8d",
-      "issue": 1752
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8401,115 +8075,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6": {
-      "digest": "f49229fdd3fc36fa4ce7696b00c2693ec3e7311416a93e32bc7b21c83b29af22",
-      "issue": 1752,
-      "message": {
-        "kind": "queued",
-        "issue": 1752,
-        "at": 1796850817773,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "736c396b10e837b6c95a52044ced006b165608c9",
-        "delivered": true
-      }
-    },
-    "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:1:admit": {
-      "digest": "624d2e88dcc68977c9d231e22d5ac368263a8687d49feaa580b5651be176875d",
-      "issue": 1752,
-      "message": {
-        "kind": "admitted",
-        "issue": 1752,
-        "at": 1796850822262,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "736c396b10e837b6c95a52044ced006b165608c9",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:3:return:return:1752": {
-      "digest": "0d3304089f6a35b5a309fc072fc77cdb2a46474163a5affcab85dcbd1e72eb8b",
-      "issue": 1752,
-      "message": {
-        "kind": "return",
-        "issue": 1752,
-        "at": 1796851033464,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1796851033464,
-          "entry": 1,
-          "detail": "Поведение: test/furniture-visual-bounds.test.mjs: failed",
-          "eventId": "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:3:return:return:1752"
-        },
-        "delivered": true
-      }
-    },
-    "finish:5f34512c-5c12-43dd-bb62-7f99867282fe": {
-      "digest": "ac7f56f9e4d25b3793f90fe70e8cd66c431cc5591ae456f2afb01839c9787f1c",
-      "issue": 1752,
-      "message": {
-        "kind": "queued",
-        "issue": 1752,
-        "at": 1796851054856,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-        "delivered": true
-      }
-    },
-    "finish:5f34512c-5c12-43dd-bb62-7f99867282fe:finish:1:admit": {
-      "digest": "4a4d028ac4322ea3e1f71b453ee1666685af8789ef3a1f9f5b36e51f258aa55c",
-      "issue": 1752,
-      "message": {
-        "kind": "admitted",
-        "issue": 1752,
-        "at": 1796851059886,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:5f34512c-5c12-43dd-bb62-7f99867282fe:finish:3:s6-complete": {
-      "digest": "7c7fc846cc8554c40d6a405a72017d1a8213d7dbe04539134b338c45381cc567",
-      "issue": 1752,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1752,
-        "at": 1796851084730,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-        "phase": "review",
-        "evidence": {
-          "id": "20261209T211755814-229a544e",
-          "name": "Тесты для задачи #1752 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
-          "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-          "status": "passed",
-          "finishedAt": "2026-12-09T21:18:03.182Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "- Причина: Select использовал только обводку SVG, а контур дивана состоит из нескольких открытых подконтуров. Простое переключение на SVG fill замкнуло бы каждый штрих отдельно.\n- По линейному рисунку генератор строит замкнутые области выбора. Поверхность используется только редактором, не меняет рисунок, сохраняет прежний допуск на линиях, порядок слоёв, трансформацию и владельца составных предметов.\n- Локальный Chromium на исходном dev воспроизвёл три промаха внутри двух диванов. Та же проверка на исправлении прошла: центр, край, пустой холст, верхний объект при перекрытии, открытое сиденье снизу, вырез Г-образного дивана и его выступающая часть. Результаты генератора покрыты также Node-проверками в S6.\n- Для ревью: обход замкнутых областей и недопустимость захвата пустоты между раздельными элементами; ни View, ни Erase не используют новую поверхность. Эталоны и формат данных не менялись.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
@@ -8560,151 +8125,6 @@
           "detail": "прогноз 618 с при лимите 420 с",
           "eventId": "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:2:return:return:1748"
         },
-        "delivered": true
-      }
-    },
-    "finish:4440362c-9793-4855-9556-b0260dcf4412": {
-      "digest": "0a94ee9fa56fafa8275b021eb87f98a79b8b115623b76efd2097cb58b096da86",
-      "issue": 1752,
-      "message": {
-        "kind": "queued",
-        "issue": 1752,
-        "at": 1796851802619,
-        "entry": 3,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c3c4cacd889e99348dd07279f956119e9389e0fb",
-        "evidence": {
-          "id": "20261209T211755814-229a544e",
-          "name": "Тесты для задачи #1752 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
-          "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-          "status": "passed",
-          "finishedAt": "2026-12-09T21:18:03.182Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:1:admit": {
-      "digest": "a65c71950fd1059300e2717287bbef8395ca81d31cdf09c90473d30f70a631e3",
-      "issue": 1752,
-      "message": {
-        "kind": "admitted",
-        "issue": 1752,
-        "at": 1796851807700,
-        "entry": 3,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c3c4cacd889e99348dd07279f956119e9389e0fb",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261209T211755814-229a544e",
-          "name": "Тесты для задачи #1752 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
-          "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-          "status": "passed",
-          "finishedAt": "2026-12-09T21:18:03.182Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return:return:1752": {
-      "digest": "61e56d14e38b6d604f32164a6dda91e53909ce289f863a0106e31a5aacb475c8",
-      "issue": 1752,
-      "message": {
-        "kind": "return",
-        "issue": 1752,
-        "at": 1796852022245,
-        "entry": 3,
-        "notice": {
-          "key": "3:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1796852022245,
-          "entry": 3,
-          "detail": "Поведение: test/furniture-transform-contract.test.mjs: failed",
-          "eventId": "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return:return:1752"
-        },
-        "delivered": true
-      }
-    },
-    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd": {
-      "digest": "773a20e8ba6a9909016ac6971137ce0bef24830b8fab4a3efbdd97125b66e156",
-      "issue": 1752,
-      "message": {
-        "kind": "queued",
-        "issue": 1752,
-        "at": 1796852044575,
-        "entry": 4,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-        "evidence": {
-          "id": "20261209T211755814-229a544e",
-          "name": "Тесты для задачи #1752 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
-          "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-          "status": "passed",
-          "finishedAt": "2026-12-09T21:18:03.182Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:1:admit": {
-      "digest": "e29bc8a655cd5bcf23f621b92fca707386479e8709f7eb29f8933f889fce227b",
-      "issue": 1752,
-      "message": {
-        "kind": "admitted",
-        "issue": 1752,
-        "at": 1796852049804,
-        "entry": 4,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261209T211755814-229a544e",
-          "name": "Тесты для задачи #1752 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T211755814-229a544e/report.json",
-          "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
-          "status": "passed",
-          "finishedAt": "2026-12-09T21:18:03.182Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:3:s6-complete": {
-      "digest": "c8f7394f8d991d5ec4dc3a6c7984f6e0cf72d66747838c9ed0c3c642d9fa89c5",
-      "issue": 1752,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1752,
-        "at": 1796852074123,
-        "entry": 4,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-        "phase": "review",
-        "evidence": {
-          "id": "20261209T213425623-f5e74af4",
-          "name": "Тесты для задачи #1752 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1752-run/.git/process-next/runs/20261209T213425623-f5e74af4/report.json",
-          "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
-          "status": "passed",
-          "finishedAt": "2026-12-09T21:34:33.124Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "- Причина: Select использовал только обводку SVG, а контур дивана состоит из нескольких открытых подконтуров. Простое переключение на SVG fill замкнуло бы каждый штрих отдельно.\n- По линейному рисунку генератор строит замкнутые области выбора. Поверхность используется только редактором, не меняет рисунок, сохраняет прежний допуск на линиях, порядок слоёв, трансформацию и владельца составных предметов.\n- Локальный Chromium на исходном dev воспроизвёл три промаха внутри двух диванов. Та же проверка на исправлении прошла: центр, край, пустой холст, верхний объект при перекрытии, открытое сиденье снизу, вырез Г-образного дивана и его выступающая часть. Результаты генератора покрыты также Node-проверками в S6.\n- Для ревью: обход замкнутых областей и недопустимость захвата пустоты между раздельными элементами; ни View, ни Erase не используют новую поверхность. Эталоны и формат данных не менялись.\n\n### Исправления по предыдущему ревью\n\n[Отчёт первого ревью](https://github.com/Matysh/houseplan-card/issues/1752#issuecomment-7566343057). Исправление: c3c4cacd8.\n\n- Потеря правой части спинки при T-стыке с кривой → сплющивание с погрешностью 0,01 см, меньше допуска сварки 0,015 см; заново вычислены силуэты всех 60 символов → Node проверяет попадание в обе правые подушки, а проверка генерации сверяет весь комплект.\n- Риск неявно закрывать разомкнутый рисунок при отсутствии силуэта → убрал fallback «fill по исходному d», остаётся только прежний обводочный target → исходные сценарии края, перекрытия и пустых участков остаются в смоке.\n- Недостающий регрессионный сценарий → реальные клики по центру правых подушек глубокого углового и трёхместного диванов после отдельного снятия выделения, с тонкой линией → Chromium на материале первого ревью воспроизвёл ровно два этих промаха. Обновлённый смок и Node-свидетель входят в адресные проверки S6.\n- Документация SVG-парсера → JSDoc габаритов возвращён к svgPathBounds, у visitSvgPath описаны абсолютные координаты, кубические кривые и замыкание; существующие тесты габаритов и путей сохранены.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
