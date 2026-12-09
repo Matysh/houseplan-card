@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39068,
+  "revision": 39069,
   "nextTicket": 953,
   "nextFence": 953,
   "tasks": {
@@ -7042,7 +7042,16 @@
         "src/decor-image-editor.ts",
         "src/editors/properties/surface.ts",
         "test/data-hp-contract.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261209T171836612-c64319c7",
+        "name": "Тесты для задачи #1751 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-1744-local/.git/process-next/runs/20261209T171836612-c64319c7/report.json",
+        "materialSha": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
+        "status": "passed",
+        "finishedAt": "2026-12-09T17:18:44.010Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7960,9 +7969,9 @@
     "fence": 952,
     "materialSha": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
     "expectedBase": "15fae9009a07f205027535c28790b365b58d7f3b",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796836699637,
-    "expiresAt": 1796837006619,
+    "expiresAt": 1796840324763,
     "patchId": "48e0f3435cd850b69f62f99450a3cdec320ec478"
   },
   "events": {
@@ -8092,6 +8101,10 @@
     },
     "finish:2e246b66-647c-4d21-b242-015017c7db47:finish:2:synchronized": {
       "digest": "a093878c965a2410ac8ed898c82b055868cbfd8f11e2c377a006165adb9fb5dc",
+      "issue": 1751
+    },
+    "finish:2e246b66-647c-4d21-b242-015017c7db47:finish:3:s6-complete": {
+      "digest": "2aa619ca0b2db3b09c0682dda6100cbfe236812eca90ed3d887bcbb0deb24285",
       "issue": 1751
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
