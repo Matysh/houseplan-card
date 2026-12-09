@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38408,
+  "revision": 38409,
   "nextTicket": 941,
   "nextFence": 941,
   "tasks": {
@@ -7037,14 +7037,15 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "notice": {
-        "key": "1:Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
-        "reason": "Hosted preparation failed after its one automatic retry; inspect the linked Actions run",
-        "status": "delivered",
+        "key": "2:executor-admission-expired",
+        "reason": "executor-admission-expired",
+        "status": "pending",
         "fromStatus": "S6-in-progress",
-        "at": 1796824074959,
-        "entry": 1,
-        "eventId": "release-return-finish:effe7c97-a958-49b9-a43e-cb3bb4aed485:finish:1:return:return:1735"
-      }
+        "at": 1796824944968,
+        "entry": 2,
+        "eventId": "stable211-return:5cc46a6b-b6cf-47f8-998f-3df2de738914:finish:2:expire:return:1735"
+      },
+      "reason": "executor-admission-expired"
     },
     "1736": {
       "issue": 1736,
@@ -7976,17 +7977,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1735,
-    "worker": "github-coordinator",
-    "token": "940:github:48317832269:1:tick:0:admit",
-    "fence": 940,
-    "materialSha": "c27d07e69751bf08b92c10be87d438b1b51de5e1",
-    "expectedBase": null,
-    "phase": "sync",
-    "admittedAt": 1796824573171,
-    "expiresAt": 1796824873171
-  },
+  "active": null,
   "events": {
     "github:48313641474:1:completions:message:d27da5e215b5ffddf248119bc864ae5da0473bf8a5ca46df7798a7ff21d2c037": {
       "digest": "5eb5e529f34a5df3b15cb87ea9b3099ec762e806b517395e6d98564d6c0d3ca1",
@@ -8189,6 +8180,25 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "e731cb65a5b5594d6255434090b457914b2e522b"
+      }
+    },
+    "stable211-return:5cc46a6b-b6cf-47f8-998f-3df2de738914:finish:2:expire:return:1735": {
+      "digest": "dce1aea914a1d4887cbad03a03bc195d5cdd0135f99beee3f7d8ca3d08e33a66",
+      "issue": 1735,
+      "message": {
+        "kind": "return",
+        "issue": 1735,
+        "at": 1796824944968,
+        "entry": 2,
+        "notice": {
+          "key": "2:executor-admission-expired",
+          "reason": "executor-admission-expired",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796824944968,
+          "entry": 2,
+          "eventId": "stable211-return:5cc46a6b-b6cf-47f8-998f-3df2de738914:finish:2:expire:return:1735"
+        }
       }
     }
   },
