@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { mdiPalette, mdiChip, mdiFloorPlan } from '@mdi/js';
 import { generateDemoIcons, demoIconSourceFiles } from '../../demo/gen_icons.mjs';
@@ -64,10 +65,17 @@ test('#1193 the real synthetic HaIcon paints the generated mdi:palette path', as
   assert.ok(actual.width > 0 && actual.height > 0, 'a nonempty painted glyph is required');
 });
 
-test('#1193 capture provenance records the actual synthetic icon-map checksum', () => {
-  const icons = readFileSync(resolve(root, 'demo', 'srv', 'assets', 'icons.js'));
-  const recorded = captureProvenance({ root });
-  assert.equal(recorded.harnessIconsSha256, createHash('sha256').update(icons).digest('hex'));
+test('#1193 capture provenance records the actual synthetic icon-map checksum', t => {
+  // #1739: the map is ignored preparation output, so the test prepares its own checkout.
+  const { temp, output } = fixture(t);
+  const git = (...args) => execFileSync('git', args, { cwd: temp, stdio: 'ignore' });
+  git('init', '-q');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'fixture');
+  rmSync(output);
+  assert.equal(captureProvenance({ root: temp }).harnessIconsSha256, undefined, 'an unprepared checkout records no icon map');
+  generateDemoIcons(temp);
+  const recorded = captureProvenance({ root: temp });
+  assert.equal(recorded.harnessIconsSha256, createHash('sha256').update(readFileSync(output)).digest('hex'));
   assert.ok(recorded.sourceSha);
   assert.equal(captureProvenance().harnessIconsSha256, undefined, 'legacy no-root callers remain usable');
 });

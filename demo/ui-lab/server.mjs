@@ -6,6 +6,7 @@ import { basename, dirname, extname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseOptions, resolveOptions } from './config.mjs';
 import { HA_LOCK, digest, safeFile, verifyHaRuntime } from './ha-runtime.mjs';
+import { renderDemoIcons } from '../gen_icons.mjs';
 
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -115,7 +116,10 @@ export function createLabServer(options = {}) {
             reply.body = Buffer.from(reply.body.toString().replace(runtime.lock.entry, 'window.__hpHaRequire=o;'));
           }
         }
-      } else if (path === '/assets/icons.js') reply = fileReply(resolve(config.repoRoot, 'demo/srv/assets'), 'icons.js');
+      } else if (path === '/assets/icons.js') {
+        // #1739: the lab serves dist without bundle-sync, so the ignored map may be absent or stale.
+        reply = { body: Buffer.from(renderDemoIcons(config.repoRoot).text), type: mime['.js'] };
+      }
       else if (path.startsWith('/assets/')) {
         const name = path.slice('/assets/'.length), expected = product.files.get(name);
         if (expected) {

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { inputIdentity } from '../lib/storage.mjs';
 import { GOLDEN_CAPTURE_INPUTS } from '../../scripts/source-fingerprint.mjs';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
@@ -27,6 +28,18 @@ test('Python-backed browser witnesses bind backend changes without adding HA or 
   assert.equal(ordinary.steps.find(step => step.id.startsWith('smoke:')).inputs.includes('custom_components/houseplan/**/*.py'), false);
   const unit = await planProfile({ root, event: 'task', layer: 'product', areaTests: ['test/room-write-python.test.mjs'] });
   assert.ok(unit.steps.find(step => step.id.startsWith('affected-node:')).inputs.includes('custom_components/houseplan/**/*.py'));
+});
+test('#1739 task preparation writes only ignored, untracked outputs', async () => {
+  // A tracked output turns every S6 run into a dirty checkout and blocks a repeated finish.
+  const plan = await planProfile({ root, issue: 1105 });
+  const outputs = plan.steps.filter(item => ['product-build', 'test-build', 'demo-assets'].includes(item.id)).flatMap(item => item.outputs);
+  assert.ok(outputs.includes('demo/srv/assets/icons.js'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  assert.equal(git('ls-files', '--', ...outputs), '', 'preparation outputs must not be tracked');
+  // Patterns such as `dir/` match only directories, so directory outputs are probed through a child path.
+  const probes = outputs.map(path => /\.\w+$/.test(path) ? path : `${path}/probe.js`);
+  const ignored = git('check-ignore', '--no-index', '--', ...probes).split('\n').filter(Boolean);
+  assert.deepEqual(ignored.sort(), probes.sort(), 'every preparation output must be ignored');
 });
 test('pure docs creates no preparation, test or unavailable gate, including after-review', async () => {
   const plan = await planProfile({ root, event: 'fix', layer: 'docs', issue: 1105, areaTests: ['not-a-file'] });

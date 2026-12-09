@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1739,
+  "baseStable": "v2.1.0",
+  "category": "infra",
+  "rationale": "Demo harness and tests only: the generated demo icon map is ignored instead of tracked and UI Lab renders it on request; no runtime behavior change.",
+  "summary": {
+    "ru": "Подготовка браузерных проверок больше не изменяет отслеживаемую карту иконок демо-стенда.",
+    "en": "Browser test preparation no longer modifies a tracked demo icon map."
+  }
+}

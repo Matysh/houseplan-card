@@ -30,6 +30,8 @@ demo/srv/assets/houseplan-panel.js
 demo/srv/assets/houseplan-assets.json
 demo/srv/assets/houseplan-assets/
 demo/srv/assets/houseplan-encoded/
+# Карта иконок стенда: bundle-sync строит её из src/ и demo/ (#1739).
+demo/srv/assets/icons.js
 demo/srv/static/mdi/
 
 demo/ui-lab/gallery-dist/

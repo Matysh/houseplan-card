@@ -9,6 +9,7 @@ import { createLabServer } from '../demo/ui-lab/server.mjs';
 import { parseOptions, resolveOptions } from '../demo/ui-lab/config.mjs';
 import { digest, runtimeManifest, verifyHaRuntime, safeFile } from '../demo/ui-lab/ha-runtime.mjs';
 import { prepareHa } from '../demo/ui-lab/prepare-ha.mjs';
+import { mdiPalette } from '@mdi/js';
 
 function write(root, name, value) {
   const path = join(root, name);
@@ -31,7 +32,9 @@ function fixture(t) {
   write(labRoot, 'session.mjs', 'export const session = true;');
   write(repoRoot, 'package.json', { version: '1.0.0-test' });
   write(repoRoot, 'demo/srv/fixture-state.js', 'export const mock = true;');
+  // #1739: a stale ignored map must not be served; sources decide the icons.
   write(repoRoot, 'demo/srv/assets/icons.js', 'globalThis.demoIcons = {};');
+  write(repoRoot, 'src/card.ts', 'const icon = "mdi:palette";');
   const product = ['houseplan-card.js', 'houseplan-panel.js', 'houseplan-assets/chunk.js'].map(path => {
     const bytes = Buffer.from(`export const name = ${JSON.stringify(path)};`);
     write(repoRoot, `dist/${path}`, bytes);
@@ -102,7 +105,12 @@ test('UI Lab serves actual bundle and authentic-loader shim without HA bootstrap
   assert.equal(root.status, 200); assert.match(root.body, /UI Lab/);
   const bundle = await http(server, '/assets/houseplan-card.js');
   assert.match(bundle.body, /houseplan-card.js/);
-  assert.equal((await http(server, '/assets/icons.js')).status, 200);
+  const icons = await http(server, '/assets/icons.js');
+  assert.equal(icons.status, 200);
+  assert.match(icons.headers['content-type'], /^text\/javascript/);
+  assert.deepEqual(JSON.parse(icons.body.slice('window.__ICONS='.length, -2)), { 'mdi:palette': mdiPalette });
+  write(input.repoRoot, 'demo/next.html', '<ha-icon icon="mdi:chip"></ha-icon>');
+  assert.match((await http(server, '/assets/icons.js')).body, /"mdi:chip"/, 'a new reference appears without restarting the lab');
   assert.equal((await http(server, '/fixture-state.js')).status, 200);
   assert.equal((await http(server, '/session.mjs')).status, 200);
   assert.deepEqual(JSON.parse((await http(server, '/fixture.json')).body), input.snapshot);
