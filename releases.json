@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2220,
+  "revision": 2221,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -600164,13 +600164,15 @@
           "from": "6bb0077099665aa6e234634c96d7ea0124b188dc",
           "to": "c7c0a17b0039d764b8a9f8edada7aafca056e178",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f"
         },
         {
           "from": "c7c0a17b0039d764b8a9f8edada7aafca056e178",
           "to": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "3775856155db2b306837801bec9d7ee88fd7c77d"
         }
       ],
       "diagnostics": [],
@@ -600800,7 +600802,8 @@
           "sha": "c69101d6b4be55e9413a89b4166875bf82be2d00"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "3775856155db2b306837801bec9d7ee88fd7c77d",
           "issue": 1733,
           "branch": "issue/1733-release-return-7a29f2e3568b",
           "worktree": "/home/runner/work/houseplan-card/houseplan-card/artifacts/process-next/return-worktrees/7a29f2e3568b",
@@ -608180,7 +608183,8 @@
     "github:48271443025:1:complete:completion:4220e709-6f4d-42ca-82fe-1663bf34f002": "070ef09241e33e4db76a728344d60387aa4062cfee32fc20a244f3d5d8fbdea6",
     "github:48271443025:1:complete:completion:3ef5cdb9-fef3-4ce6-ac8b-b9db761f8158": "2d18da1e337f6e75654d5886e2739424993c24e184d2099430452fc48b3f6815",
     "github:48271443025:1:complete:completion:a473f654-62bf-4e1b-9ed2-7e303f2defec": "d2d584c44620a6b216310872ef6121ac99d85aa925fbf07964b91b4893c5cac1",
-    "github:48271443025:1:complete:completion:b93ed7ba-ed2c-482f-bd93-c1accfe4b59b": "216464224a9111b718fa4b31aefc618dd138e2353aa1426f828a6d79012b325f"
+    "github:48271443025:1:complete:completion:b93ed7ba-ed2c-482f-bd93-c1accfe4b59b": "216464224a9111b718fa4b31aefc618dd138e2353aa1426f828a6d79012b325f",
+    "github:48271443025:1:complete:completion:f5ad5c29-60fa-4713-abf9-d42fe93a8cac": "82fe015e0ce6607d74d695cfdda85ecf84dbc176b62d172e50b441044a6b8b94"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
