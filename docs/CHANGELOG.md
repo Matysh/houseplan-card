@@ -5,6 +5,8 @@
 - Refresh houseplan.tech through v2.1.1, document the standalone editor and MCP drafts, restore the Russian URL alias, and record manual stable-site maintenance (#1741).
 
 - Keep the base of floor-level 3D models from flickering against the floor when the camera turns (#1753).
+- Select furniture in the Background editor by clicking inside its outline as well as on its edges (#1752).
+
 - Record the paired Flat floor-switch measurements and confirm that Flat catalog furniture does not start 3D rendering (#1742).
 
 - Start the transition into the Plan editor without waiting for wall-node preparation after switching floors (#1750).

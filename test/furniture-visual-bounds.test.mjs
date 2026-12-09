@@ -4,9 +4,30 @@ import { readFileSync } from 'node:fs';
 
 import { FURNITURE, furnitureGraphic, furnitureRenderTransform } from '../test-build/furniture.js';
 import { GENERATED_FURNITURE_ART } from '../test-build/furniture-plan-art.generated.js';
+import { GENERATED_FURNITURE_SELECT_ART } from '../test-build/furniture-select-art.generated.js';
 import { parseSvgPath } from '../test-build/pdf/svg-path.js';
 import { svgPathBounds, boxFillDeviation } from '../scripts/svg-path-bounds.mjs';
 import { PLAN_BOUNDS_TOLERANCE } from '../scripts/generate-furniture-assets.mjs';
+import { furnitureHitSilhouette } from '../scripts/furniture-hit-silhouette.mjs';
+
+test('#1752: selection art is generated for every symbol without modifying its drawing', () => {
+  for (const [id, { d }] of Object.entries(GENERATED_FURNITURE_ART)) {
+    const silhouette = furnitureHitSilhouette(d);
+    assert.ok(silhouette, id);
+    assert.equal(GENERATED_FURNITURE_SELECT_ART[id], silhouette, id);
+  }
+});
+
+test('#1752: broken contour joins into a silhouette, disconnected strokes alone do not add area', () => {
+  const outline = 'M0 0H20 M20.002 0V10H10V20 M10.002 20H0 M0 20V0';
+  const details = ' M3 0L3 20 M7 2L8 4 M22 4H30 M23 0L24 4';
+  const onlyOutline = furnitureHitSilhouette(outline);
+  const withDetails = furnitureHitSilhouette(outline + details);
+  assert.equal(onlyOutline.match(/Z/g)?.length, 1);
+  assert.equal(withDetails.match(/Z/g)?.length, 1);
+  assert.deepEqual(svgPathBounds(withDetails), { minX: 0, minY: 0, maxX: 20, maxY: 20 });
+  assert.equal(furnitureHitSilhouette('M0 0H20 M20 0V10'), '');
+});
 
 // #584. Контракт задачи говорит о ВИДИМОМ габарите, поэтому и проверять надо
 // рисунок, а не метаданные: до этой задачи `viewBox` совпадал с каталогом у

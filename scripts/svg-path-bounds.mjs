@@ -106,12 +106,8 @@ function cubicExtrema(p0, p1, p2, p3) {
  * иначе контракт «рисунок заполняет бокс» проверялся бы по выпуклой оболочке и
  * пропускал бы поля.
  */
-export function svgPathBounds(d) {
+export function visitSvgPath(d, { move, line, curve }) {
   const tokens = String(d).match(/[AaCcHhLlMmQqSsTtVvZz]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g) || [];
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  const noteX = (value) => { minX = Math.min(minX, value); maxX = Math.max(maxX, value); };
-  const noteY = (value) => { minY = Math.min(minY, value); maxY = Math.max(maxY, value); };
-  const note = (x, y) => { noteX(x); noteY(y); };
   let x = 0, y = 0, startX = 0, startY = 0;
   let prevControl = null, prevQuadratic = null, command = '';
   let index = 0;
@@ -128,15 +124,18 @@ export function svgPathBounds(d) {
     if (args.length < arity) break;
     index += arity;
     const px = relative ? x : 0, py = relative ? y : 0;
-    const cubic = (x1, y1, x2, y2, ex, ey) => {
-      for (const value of cubicExtrema(x, x1, x2, ex)) noteX(value);
-      for (const value of cubicExtrema(y, y1, y2, ey)) noteY(value);
+    const straight = (ex, ey) => {
+      line(x, y, ex, ey);
       x = ex; y = ey;
     };
-    if (upper === 'M') { x = px + args[0]; y = py + args[1]; startX = x; startY = y; note(x, y); prevControl = prevQuadratic = null; }
-    else if (upper === 'L') { x = px + args[0]; y = py + args[1]; note(x, y); prevControl = prevQuadratic = null; }
-    else if (upper === 'H') { x = px + args[0]; note(x, y); prevControl = prevQuadratic = null; }
-    else if (upper === 'V') { y = py + args[0]; note(x, y); prevControl = prevQuadratic = null; }
+    const cubic = (x1, y1, x2, y2, ex, ey) => {
+      curve(x, y, x1, y1, x2, y2, ex, ey);
+      x = ex; y = ey;
+    };
+    if (upper === 'M') { x = px + args[0]; y = py + args[1]; startX = x; startY = y; move(x, y); prevControl = prevQuadratic = null; }
+    else if (upper === 'L') { straight(px + args[0], py + args[1]); prevControl = prevQuadratic = null; }
+    else if (upper === 'H') { straight(px + args[0], y); prevControl = prevQuadratic = null; }
+    else if (upper === 'V') { straight(x, py + args[0]); prevControl = prevQuadratic = null; }
     else if (upper === 'C') {
       const x1 = px + args[0], y1 = py + args[1], x2 = px + args[2], y2 = py + args[3];
       const ex = px + args[4], ey = py + args[5];
@@ -160,8 +159,23 @@ export function svgPathBounds(d) {
         cubic(segment[0], segment[1], segment[2], segment[3], segment[4], segment[5]);
       }
       prevControl = prevQuadratic = null;
-    } else if (upper === 'Z') { x = startX; y = startY; prevControl = prevQuadratic = null; }
+    } else if (upper === 'Z') { straight(startX, startY); prevControl = prevQuadratic = null; }
   }
+}
+
+export function svgPathBounds(d) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const noteX = (value) => { minX = Math.min(minX, value); maxX = Math.max(maxX, value); };
+  const noteY = (value) => { minY = Math.min(minY, value); maxY = Math.max(maxY, value); };
+  const note = (x, y) => { noteX(x); noteY(y); };
+  visitSvgPath(d, {
+    move: note,
+    line: (x, y, ex, ey) => { note(x, y); note(ex, ey); },
+    curve: (x, y, x1, y1, x2, y2, ex, ey) => {
+      for (const value of cubicExtrema(x, x1, x2, ex)) noteX(value);
+      for (const value of cubicExtrema(y, y1, y2, ey)) noteY(value);
+    },
+  });
   if (!Number.isFinite(minX)) throw new Error('путь не содержит точек');
   return { minX, minY, maxX, maxY };
 }

@@ -845,8 +845,8 @@ export const planStyles = css`
       pointer-events: stroke;
       cursor: move;
     }
-    /* #383: furniture keeps a path-shaped target. Its per-object physical
-       width is supplied by the renderer; no empty bounding-box area is hit. */
+    /* Select the true footprint as well as the existing physical line hit
+       margin. Neither target paints ink or claims empty bounding-box space. */
     .stage.mode-decor .decorlayer .dshape.dfurniturehit {
       fill: none;
       stroke: transparent;
@@ -855,6 +855,9 @@ export const planStyles = css`
     .stage.mode-decor.dtool-select .decorlayer .dshape.dfurniturehit {
       pointer-events: stroke;
       cursor: move;
+    }
+    .stage.mode-decor.dtool-select .decorlayer .dshape.dfurniturefill {
+      pointer-events: fill;
     }
     .decorlayer .ddraft {
       stroke-dasharray:

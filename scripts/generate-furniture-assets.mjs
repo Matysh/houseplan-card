@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { joinFurniturePaths } from './furniture-path-join.mjs';
+import { furnitureHitSilhouette } from './furniture-hit-silhouette.mjs';
 import { boxFillDeviation } from './svg-path-bounds.mjs';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +16,7 @@ const MANIFEST = path.join(PACK, 'pack.json');
 // (SVG-пути, ~10 КБ gzip) — отдельный модуль, который View грузит лениво.
 const CATALOG_OUT = path.join(ROOT, 'src', 'furniture-plan-catalog.generated.ts');
 const PLAN_OUT = path.join(ROOT, 'src', 'furniture-plan-art.generated.ts');
+const HIT_OUT = path.join(ROOT, 'src', 'furniture-select-art.generated.ts');
 const MENU_OUT = path.join(ROOT, 'src', 'furniture-menu-art.generated.ts');
 const CHECK = process.argv.includes('--check');
 
@@ -189,6 +191,16 @@ function renderPlan(symbols) {
     + `export const FURNITURE_ART_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';\n`
     + `export const GENERATED_FURNITURE_ART: Readonly<Record<string, { d: string; viewW: number; viewH: number }>> = ${JSON.stringify(runtime)};\n`;
 }
+function renderHit(symbols) {
+  const lines = symbols.map(({ id, art }) => {
+    const silhouette = furnitureHitSilhouette(art.d);
+    if (!silhouette) fail(`symbol ${id} has no closed area for selection`);
+    return `  ${id}: ${JSON.stringify(silhouette)},`;
+  });
+  return header + '// Editor-only hit geometry. No furniture paint or startup data.\n'
+    + 'export const GENERATED_FURNITURE_SELECT_ART: Readonly<Partial<Record<string, string>>> = {\n'
+    + lines.join('\n') + '\n};\n';
+}
 function renderMenu(menu) {
   const runtime = menu.map(({ id, group, art }) => ({ id, group, art }));
   return header + `export const GENERATED_FURNITURE_MENU = ${JSON.stringify(runtime)} as const;\n`;
@@ -208,6 +220,7 @@ if (isMainModule(import.meta.url)) {
   const pack = loadPack();
   output(CATALOG_OUT, renderCatalog(pack.symbols));
   output(PLAN_OUT, renderPlan(pack.symbols));
+  output(HIT_OUT, renderHit(pack.symbols));
   output(MENU_OUT, renderMenu(pack.menu));
   console.log(`Furniture pack OK: ${pack.symbols.length} plan symbols, ${pack.menu.length} menu icons${CHECK ? ' (generated files current)' : ''}.`);
 }

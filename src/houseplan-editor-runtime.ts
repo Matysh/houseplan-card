@@ -167,6 +167,8 @@ import {
 import { FURN_WALL_CELLS, resolveFurniturePlacement, snapFurnitureToWall, type FurniturePlacement } from './furniture-placement';
 import { FURNITURE_ART_RUNTIME } from './furniture-art-runtime';
 import { FURNITURE_ART_FINGERPRINT, GENERATED_FURNITURE_ART } from './furniture-plan-art.generated';
+import { GENERATED_FURNITURE_SELECT_ART } from './furniture-select-art.generated';
+import { canonicalFurnitureId } from './furniture-id';
 import { furnitureWallSurfacesFor, type FurnitureWallSurface } from './furniture-wall-surface';
 import {
   rekeyWallsAfterMoveChecked, wallRecordCarrierViolations, setWallThickness,
@@ -5222,6 +5224,12 @@ public _decorImagePlace(raw: number[], pointerType = 'mouse'): void {
 
 public _renderDecorImagePlacementPreview(): TemplateResult | typeof nothing {
   return this._decorImages.renderPlacementPreview();
+}
+
+public _furnitureSelectSilhouette(symbol: string): string | undefined {
+  const id = canonicalFurnitureId(symbol);
+  return Object.prototype.hasOwnProperty.call(GENERATED_FURNITURE_SELECT_ART, id)
+    ? GENERATED_FURNITURE_SELECT_ART[id] : undefined;
 }
 
 public _renderMissingDecorImage(

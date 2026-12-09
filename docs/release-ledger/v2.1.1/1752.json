@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1752,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "Fixes the stroke-only furniture selection hit target in the published Background editor without changing saved layouts or painting.",
+  "summary": {
+    "ru": "В редакторе подложки мебель выделяется кликом внутри контура, а не только по линиям.",
+    "en": "Select furniture in the Background editor by clicking inside its outline as well as on its edges."
+  }
+}

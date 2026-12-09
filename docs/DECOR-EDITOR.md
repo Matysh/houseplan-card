@@ -618,8 +618,9 @@ Smokes: `demo/smoke_decor.mjs`, `demo/smoke_decor_text.mjs`,
 - Unknown furniture symbols remain stored but render nothing in an older card.
 - Furniture `w/h` never become negative: signed property values and handle
   crossing are stored as positive extents plus optional boolean mirror flags.
-- Select uses a path-shaped furniture target extending 10 physical centimetres
-  beyond painted strokes; empty bounding-box space remains a miss.
+- Select uses the furniture's plan-art silhouette plus a line target extending
+  10 physical centimetres beyond painted strokes. Interiors are selectable;
+  empty bounding-box space remains a miss. Overlaps follow the decor layer order.
 - A rotated box contributes all four rotated corners to content bounds.
 - A transparent custom image is selected by its complete rotated rectangle,
   not only opaque pixels.

@@ -12165,7 +12165,9 @@ export class HouseplanCard extends LitElement {
           strokeWidth + decorCmToUnits(20, this._cellCm, this._gridPitch),
           furnitureScreenScale,
         );
-        const draw = (d: string, transform: string | typeof nothing) => svg`<path class="${cls} dfurn" data-hp="decor" data-id="${sh.id}"
+        const selectedArt = original && preparedSelect
+          ? this._editorRuntime?._furnitureSelectSilhouette(sh.symbol) : undefined;
+        const draw = (d: string, transform: string | typeof nothing, hitD = selectedArt ?? d) => svg`<path class="${cls} dfurn" data-hp="decor" data-id="${sh.id}"
           data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${d}" transform=${transform}
           data-hp-startup-stroke=${staticOnly ? strokeWidth : nothing}
           stroke="${style.color}" stroke-opacity="${style.opacity}"
@@ -12177,7 +12179,10 @@ export class HouseplanCard extends LitElement {
             data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${d}" transform=${transform}
             stroke-width="${selectStrokePx}" fill="none" stroke-linecap="round"
             stroke-linejoin="round" vector-effect="non-scaling-stroke"
-            @pointerdown=${down} @dblclick=${dbl}></path>` : nothing}
+            @pointerdown=${down} @dblclick=${dbl}></path>
+            <path class="dshape dfurniturehit dfurniturefill" data-hp="decor" data-id="${owner.id}"
+              data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${hitD}" transform=${transform}
+              @pointerdown=${down} @dblclick=${dbl}></path>` : nothing}
           ${erasing ? svg`<path class="dshape derasehit" data-hp="decor" data-id="${record.id}"
             data-kind="${sh.kind}" data-symbol="${sh.symbol}" d="${d}" transform=${transform}
             vector-effect="non-scaling-stroke"
@@ -12190,7 +12195,7 @@ export class HouseplanCard extends LitElement {
           const pc = surface && sh.workstation === 'mounted' && furnitureGraphic('computer',this);
           if (pc && surface) return svg`<g transform=${tr}>${draw(art.d,nothing)}<svg x=${surface.x} y=${surface.y}
             width=${80*surface.scale} height=${60*surface.scale} viewBox="0 0 80 60"
-            overflow="hidden">${draw(pc.d,nothing)}</svg></g>`;
+            overflow="hidden">${draw(pc.d,nothing,this._editorRuntime?._furnitureSelectSilhouette('computer') ?? pc.d)}</svg></g>`;
           return draw(art.d,tr);
         };
         if (preview) {
