@@ -60,6 +60,30 @@ try {
       const context = canvas.getContext('2d');
       const read = () => context.getImageData(0,0,canvas.width,canvas.height).data;
       const normal = read();
+      function pixelAt(x, z) {
+        point.set(x, 0, z).project(camera);
+        const px = Math.floor((point.x+1)*canvas.width/2);
+        const py = Math.floor((1-point.y)*canvas.height/2);
+        if (px<0 || px>=canvas.width || py<0 || py>=canvas.height) throw Error('Sample outside visible frame');
+        return (py*canvas.width+px)*4;
+      }
+      const sampleDelta = (a, b, at) => Math.max(...[0,1,2].map(channel => Math.abs(a[at+channel]-b[at+channel])));
+      // Compare bare floor outside the model with the ground shadow disabled.
+      // Its below-floor plane must not tint any of these samples.
+      const shadow = world.ground, shadowVisible = shadow.visible;
+      let shadowLeak = 0;
+      try {
+        shadow.visible = false;
+        viewport.present({...frame}, true);
+        const withoutShadow = read();
+        for (const [x, z] of [[.23,.23],[.23,.77],[.77,.23],[.77,.77]]) {
+          const at = pixelAt(x*decorWidth, z*decorHeight);
+          shadowLeak = Math.max(shadowLeak, sampleDelta(normal, withoutShadow, at));
+        }
+      } finally {
+        shadow.visible = shadowVisible;
+        viewport.present({...frame}, true);
+      }
       // The reference lowers only the receiver by a fraction of a plan unit.
       // Compare interior sample points where this cannot shift a visible edge.
       const offset = floor.position.y;
@@ -72,13 +96,7 @@ try {
         floor.position.y = offset;
         viewport.present({...frame}, true);
       }
-      const crop = (x, y) => {
-        point.set((shape.x + shape.w*x)*decorWidth, 0, (shape.y + shape.h*y)*decorHeight).project(camera);
-        const px = Math.floor((point.x+1)*canvas.width/2);
-        const py = Math.floor((1-point.y)*canvas.height/2);
-        if (px<0 || px>=canvas.width || py<0 || py>=canvas.height) throw Error('Sample outside visible frame');
-        return (py*canvas.width+px)*4;
-      };
+      const crop = (x, y) => pixelAt((shape.x + shape.w*x)*decorWidth, (shape.y + shape.h*y)*decorHeight);
       let visible = 0, blocked = 0, distance = 0;
       const coordinates = new Set();
       for (let i=2; i<=8; i++) for (let j=2; j<=8; j++) {
@@ -86,11 +104,11 @@ try {
         coordinates.add(at);
         if (reference[at]-reference[at+1]>60) visible++;
         if (normal[at]-normal[at+1]<=60) blocked++;
-        const delta = Math.max(...[0,1,2].map(channel => Math.abs(normal[at+channel]-reference[at+channel])));
+        const delta = sampleDelta(normal, reference, at);
         distance = Math.max(distance,delta);
       }
       return {angle:card._rotation, modelBottom, floorDeviation, floorOrigin:floor.position.y,
-        coordinates:coordinates.size, visible, blocked, distance};
+        coordinates:coordinates.size, visible, blocked, distance, shadowLeak};
     });
     assert.equal(pixels.angle, angle);
     assert.ok(pixels.coordinates >= 45, 'sample grid spans the interior of the tray');
@@ -102,6 +120,8 @@ try {
   }
   assert.ok(results.every(({blocked,distance}) => blocked === 0 && distance <= 4),
     'floor contact remains visible at every angle: ' + JSON.stringify(results));
+  assert.ok(results.every(({shadowLeak}) => shadowLeak <= 2),
+    'ground shadow stays below the bare floor: ' + JSON.stringify(results));
   assert.equal(await reportPageErrors(), false);
   console.log('OK: floor contact remains intact across all eight 3D rotation presets');
 } finally { await browser.close(); }

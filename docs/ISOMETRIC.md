@@ -101,8 +101,9 @@ In the resulting wall-free cells, furniture retains its previous local order.
 Translucent stair surfaces, device outlines and LED cores participate in the
 same partition so a wall can sit between them and another transparent object.
 Floor paint, shadows and late edge ink keep their own render priorities.
-The floor material biases depth behind geometry on the same plane. Furniture
-and custom models keep their exact floor elevation.
+The floor material uses a constant depth bias behind geometry on the same
+plane. This keeps the ground shadow below the floor as the camera moves.
+Furniture and custom models keep their exact floor elevation.
 Original geometry remains available to the separate device and stair pick pass.
 The partition is rebuilt only when the contributing meshes change, not for
 camera motion or a live LED paint update. A bounded build falls back to the
