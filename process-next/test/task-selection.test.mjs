@@ -300,6 +300,20 @@ test('deleted and renamed source paths still contribute their old domain', async
     assert.ok(plan.selection.uncovered.includes('src/wall-deleted.ts'));
     await assert.rejects(planProfile({ root: dir, areaTests: ['test/missing.test.mjs'] }), /ENOENT/);
 }));
+test('#1737 a changed backend test module selects the backend hygiene contract that scans it', async () => fixture({
+    'tests_backend/test_backend_quality.py': 'def test_x(): pass',
+    'tests_backend/test_new_module.py': 'def test_y(): pass',
+    'custom_components/houseplan/new_module.py': '',
+}, async (dir) => {
+    for (const layer of ['product', 'infra']) {
+        const selection = await select(dir, { layer, changedFiles: ['tests_backend/test_new_module.py'] });
+        assert.ok(selection.files.includes('tests_backend/test_backend_quality.py'), layer);
+        assert.ok(JSON.stringify(selection).includes('Читает изменённый модуль/данные: tests_backend/test_new_module.py'), layer);
+    }
+    // Product sources keep their own witnesses; the infra contract is not a new product gate.
+    const product = await select(dir, { changedFiles: ['custom_components/houseplan/new_module.py'] });
+    assert.ok(!product.files.includes('tests_backend/test_backend_quality.py'));
+}));
 test('changed tests are automatically included even when no product source changed', async () => fixture({
     'test/decor-new.test.mjs': '',
 }, async (dir) => assert.ok((await select(dir, { changedFiles: ['test/decor-new.test.mjs'] })).files.includes('test/decor-new.test.mjs'))));

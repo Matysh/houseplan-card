@@ -221,6 +221,20 @@ test('CAS retries concurrent enqueues and never loses either event', async () =>
   await Promise.all([one.dispatch({ id: 'a', type: 'admit' }), two.dispatch({ id: 'b', type: 'admit' })]);
   assert.equal((await store.read()).state.waiting.length, 1);
 });
+test('#1737 remote queue writers pause with growing jittered delays between lost CAS attempts', async () => {
+  const delays = [], store = new MemoryQueueStore(), save = store.compareAndSwap.bind(store); let conflicts = 3;
+  store.compareAndSwap = (...args) => { if (conflicts-- > 0) throw new StateConflict(); return save(...args); };
+  const queue = new QueueController(store, { backoffMs: 250, random: () => .5, sleep: async ms => { delays.push(ms); } });
+  await queue.dispatch({ id: 'busy', type: 'enqueue', task: task(1) });
+  assert.deepEqual(delays, [250, 500, 1000]);
+  assert.equal((await store.read()).state.waiting.length, 1);
+  const always = new MemoryQueueStore(); always.compareAndSwap = () => { throw new StateConflict(); };
+  const capped = []; const busy = new QueueController(always, { backoffMs: 250, random: () => .5, sleep: async ms => { capped.push(ms); } });
+  await assert.rejects(busy.dispatch({ id: 'busy', type: 'enqueue', task: task(1) }), /remained busy/);
+  assert.deepEqual(capped, [250, 500, 1000, 2000, 4000, 4000, 4000]);
+  const immediate = new QueueController(always, { sleep: () => { throw Error('in-memory controllers retry without pauses'); } });
+  await assert.rejects(immediate.dispatch({ id: 'busy', type: 'enqueue', task: task(1) }), /remained busy/);
+});
 test('local state CAS persists across instances and rejects a stale writer', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'hp-next-state-')); t.after(() => rm(directory, { recursive: true, force: true }));
   const path = join(directory, 'queue.json'), one = new LocalQueueStore(path), two = new LocalQueueStore(path);

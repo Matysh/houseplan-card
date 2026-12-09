@@ -487,8 +487,9 @@ export class LocalQueueStore {
 }
 
 export class QueueController {
-  constructor(store, { clock = Date.now, leaseMs = 60 * 60_000, retries = 8 } = {}) {
-    Object.assign(this, { store, clock, leaseMs, retries });
+  constructor(store, { clock = Date.now, leaseMs = 60 * 60_000, retries = 8, backoffMs = 0,
+    sleep = ms => new Promise(done => setTimeout(done, ms)), random = Math.random } = {}) {
+    Object.assign(this, { store, clock, leaseMs, retries, backoffMs, sleep, random });
   }
   async dispatch(event) {
     for (let attempt = 0; attempt < this.retries; attempt++) {
@@ -497,6 +498,10 @@ export class QueueController {
       if (next.revision === state.revision) return next;
       try { await this.store.compareAndSwap(version, next); return next; }
       catch (error) { if (!(error instanceof StateConflict)) throw error; }
+      // Concurrent coordinator runs write the same remote ref. Immediate
+      // retries lose together; a jittered pause lets one writer finish.
+      if (this.backoffMs > 0 && attempt + 1 < this.retries)
+        await this.sleep(Math.min(this.backoffMs * 2 ** attempt, 4000) * (0.5 + this.random()));
     }
     throw new StateConflict('Queue remained busy; retry the same event ID');
   }

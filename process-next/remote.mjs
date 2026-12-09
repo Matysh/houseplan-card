@@ -353,6 +353,13 @@ async function finishBookkeeping({ queue, api, git, review, eventId, issue, publ
 }
 
 /** Agent-facing route: one invocation owns queue wait, final sync, S6 and reconciliation. */
+// Synchronizing the task branch rewrites or merges commits in this checkout,
+// so Git must be able to record a committer.
+async function requireCommitter(git) {
+  try { await git.git(['var', 'GIT_COMMITTER_IDENT']); }
+  catch { throw Error('Configure git user.name and user.email in the task checkout before finish'); }
+}
+
 export async function finishTask({ config, event, queue, api, git, review, dependencies = {}, signal, onProgress = () => {},
   pollMs = 60000, maxWaitMs = 4 * 60 * 60_000 } = {}) {
   const clock = dependencies.clock ?? Date.now, started = clock(), inspect = dependencies.inspectMaterial ?? inspectTaskMaterial;
@@ -403,6 +410,7 @@ export async function finishTask({ config, event, queue, api, git, review, depen
       if ((await inspect(git, beforeBase, previousHead)).patchId !== (await inspect(git, localBase, localHead)).patchId)
         throw Error('Local branch changed after ready; do not overwrite the remote task');
     }
+    await requireCommitter(git);
     try {
       if (task.syncMode === 'merge') {
         await git.assertAncestor(task.mergeSourceSha, localHead);
@@ -410,6 +418,9 @@ export async function finishTask({ config, event, queue, api, git, review, depen
       } else await git.git(['rebase', expectedBase]);
     } catch (error) {
       if (await git.git(['diff', '--name-only', '--diff-filter=U'])) return { conflict: true };
+      // The same admission retries in this checkout. An unfinished operation
+      // would make every retry fail regardless of the original cause.
+      await git.git([task.syncMode === 'merge' ? 'merge' : 'rebase', '--abort']).catch(() => {});
       throw error;
     }
     const materialSha = await git.git(['rev-parse', 'HEAD']);
@@ -421,6 +432,8 @@ export async function finishTask({ config, event, queue, api, git, review, depen
   };
   let current = (await queue.store.read()).state;
   if (!current.tasks[event.issue]?.queued && current.active?.issue !== event.issue && current.tasks[event.issue]?.status !== 'S8-merged') {
+    // Fail before entering the queue rather than inside the shared slot.
+    if (!dependencies.synchronize) await requireCommitter(git);
     const materialSha = await git.remoteHead(branch), dev = await git.remoteHead(git.dev);
     await git.ensureCommit(dev); await git.ensureCommit(materialSha);
     const base = await git.git(['merge-base', dev, materialSha]);
@@ -582,7 +595,7 @@ export async function executeRemoteCommand({ command, config = {}, event = {}, e
   const git = dependencies.git ?? new ReleaseGitAdapter({ cwd: config.workspace, remote: config.git?.remote ?? 'origin',
     dev: config.git?.dev ?? 'dev', activated: true });
   const queue = dependencies.queue ?? new QueueController(new GitHubQueueStore(api, {
-    branch: config.queue?.branch ?? 'process-state', path: config.queue?.path ?? 'queue.json' }));
+    branch: config.queue?.branch ?? 'process-state', path: config.queue?.path ?? 'queue.json' }), { backoffMs: 250 });
   const releaseStore = dependencies.releaseStore ?? new GitHubQueueStore(api, {
     branch: config.release?.branch ?? 'process-release-state', path: config.release?.path ?? 'releases.json', initial: initialReleaseState });
   const review = dependencies.review ?? new WorkflowReviewAdapter({ api, ...config.review });
