@@ -2,6 +2,7 @@ import { checkedRef, GitAdapter, sha256 } from './github.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { cyclePath, verifyReleaseCycle } from './release-cycle.mjs';
+import { publishedChangelogsMatch, repairReturnChangelogs } from './return-changelog.mjs';
 import { membershipIssueNumbers } from './release-data.mjs';
 import { SITE_RELEASE_STEP } from './site-release.mjs';
 
@@ -293,6 +294,7 @@ export class ReleaseGitAdapter extends GitAdapter {
       mergedTree = (await this.git(['merge-tree', '--write-tree', expectedBase, sourceSha])).split('\n')[0];
     } catch { return null; }
     if (mergedTree !== await this.git(['rev-parse', `${materialSha}^{tree}`])) return null;
+    if (!await publishedChangelogsMatch(this, sourceSha, materialSha, tag)) return null;
     // A tree match alone would also accept a manual edit followed by a revert,
     // or an earlier conflict resolved before dev advanced. Every commit outside
     // the two admitted histories must itself be an unmodified automatic merge.
@@ -333,6 +335,21 @@ export class ReleaseGitAdapter extends GitAdapter {
       commands: [['git', 'merge', '--no-ff', to]],
       note: 'Merge this exact release history into dev through the task queue; never rebase it or merge fresh dev into the release candidate' };
   }
+  async mergeDevReturn({ worktree = this.cwd, incoming, source, tag, message }) {
+    const left = await this.git(['-C', worktree, 'rev-parse', 'HEAD']);
+    const options = message ? ['--no-ff', '-m', message] : ['--no-edit'];
+    await this.git(['-C', worktree, 'merge', '--no-commit', ...options, incoming]);
+    try { await this.git(['-C', worktree, 'rev-parse', '--verify', '-q', 'MERGE_HEAD']); }
+    catch (error) { if (error.code === 1) return; throw error; }
+    try {
+      await repairReturnChangelogs(this, { worktree, left, right: incoming, source, tag });
+      await this.git(['-C', worktree, 'commit', '--no-edit']);
+    } catch (error) {
+      await this.git(['-C', worktree, 'merge', '--abort']);
+      throw error;
+    }
+  }
+
   async prepareDevReturn({ candidate, issue, branch = `issue/${issue}-release-return-${candidate?.sha?.slice(0, 12)}`, worktree, nextCycle }) {
     if (candidate?.status !== 'published' || !sha(candidate.sha) || !candidate.tag || !Number.isSafeInteger(issue) || issue < 1)
       throw Error('Published candidate and a queue issue are required');
@@ -368,7 +385,8 @@ export class ReleaseGitAdapter extends GitAdapter {
     else {
       if (!worktree) throw Error('An isolated worktree path is required to prepare the return branch');
       await this.git(['worktree', 'add', '-b', branch, worktree, devSha]);
-      if (!included) await this.git(['-C', worktree, 'merge', '--no-ff', '-m', `Return published ${candidate.tag} to dev\n\nIssue: #${issue}\nRelease: ${candidate.tag}\nUser-Visible: no`, candidate.sha]);
+      if (!included) await this.mergeDevReturn({ worktree, incoming: candidate.sha, source: candidate.sha, tag: candidate.tag,
+        message: `Return published ${candidate.tag} to dev\n\nIssue: #${issue}\nRelease: ${candidate.tag}\nUser-Visible: no` });
       if (nextCycle) {
         await writeFile(resolve(worktree, cyclePath), JSON.stringify(nextCycle, null, 2) + '\n');
         await this.git(['-C', worktree, 'add', '--', cyclePath]);

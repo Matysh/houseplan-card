@@ -499,6 +499,89 @@ test('a clean return merge reuses published review; extra code or a local-only t
     'manual commits with no net tree change still take the ordinary path');
 });
 
+test('#1738 release return keeps both published changelog sections separate from concurrent dev entries', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'hp-return-changelog-test-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const cwd = join(directory, 'repo');
+  await mkdir(join(cwd, 'docs'), { recursive: true });
+  const git = async args => (await runGit(args, { cwd })).stdout;
+  const head = async () => (await git(['rev-parse', 'HEAD'])).trim();
+  const changelogs = [
+    { path: 'docs/CHANGELOG.md', heading: 'Unreleased', published: 'Published wording', next: 'Dev-only work', later: 'Another dev entry' },
+    { path: 'docs/CHANGELOG.ru.md', heading: 'Не выпущено', published: 'Текст релиза', next: 'Запись из dev', later: 'Ещё одна запись из dev' },
+  ];
+  const tag = 'v1.2.0', history = '## v1.1.0 — old date\n\n- Older history.\n';
+  const published = entry => `## ${tag} — date\n\n- ${entry.published}.\n  Second line of the entry.\n\n`;
+  const content = (entry, body = '', released = false) =>
+    `# Changelog\n\n## ${entry.heading}\n\n${body}${released ? published(entry) : ''}${history}`;
+  const writeChangelogs = fn => Promise.all(changelogs.map(entry => writeFile(join(cwd, entry.path), fn(entry))));
+  const assertChangelogs = async (sha, fn) => {
+    for (const entry of changelogs) {
+      const actual = await git(['show', `${sha}:${entry.path}`]);
+      assert.equal(actual.replace(/\n+(?=## )/g, '\n\n'), fn(entry), entry.path);
+    }
+  };
+  await git(['init', '-b', 'dev']);
+  await git(['config', 'user.name', 'Fixture']);
+  await git(['config', 'user.email', 'fixture@example.invalid']);
+  await git(['config', 'core.hooksPath', join(directory, 'no-hooks')]);
+  await git(['init', '--bare', join(directory, 'origin.git')]);
+  await git(['remote', 'add', 'origin', join(directory, 'origin.git')]);
+  await writeFile(join(cwd, '.gitattributes'), changelogs.map(({ path }) => `${path} merge=union\n`).join(''));
+  await writeChangelogs(entry => content(entry));
+  await git(['add', '.']); await git(['commit', '-m', 'base']);
+  await git(['checkout', '-b', 'release/stable']);
+  await writeChangelogs(entry => content(entry, '', true));
+  await writeFile(join(cwd, 'release.txt'), 'published\n');
+  await git(['add', '.']); await git(['commit', '-m', 'published']);
+  const source = await head();
+  await git(['tag', tag]); await git(['push', 'origin', tag]);
+  await git(['checkout', 'dev']);
+  await writeChangelogs(entry => content(entry, `- ${entry.next}.\n\n`));
+  await git(['commit', '-am', 'parallel task']);
+  await git(['push', 'origin', 'dev']);
+  const dev = await head();
+
+  await git(['checkout', '-b', 'native-union', source]);
+  await git(['merge', '--no-ff', '-m', 'unmodified Git union', dev]);
+  const contaminated = await head();
+  for (const entry of changelogs) {
+    const text = await git(['show', `${contaminated}:${entry.path}`]);
+    assert.ok(text.indexOf(entry.next) > text.indexOf(`## ${tag}`));
+  }
+
+  const adapter = new ReleaseGitAdapter({ cwd, activated: true });
+  const task = { syncMode: 'merge', mergeSourceSha: source, releaseTag: tag };
+  assert.equal(await adapter.publishedReturnReview({ task, expectedBase: dev, materialSha: contaminated, patchId: D }), null);
+
+  const worktree = join(directory, 'return');
+  const prepared = await adapter.prepareDevReturn({ candidate: { status: 'published', sha: source, tag }, issue: 1738, worktree });
+  await assertChangelogs(prepared.task.materialSha, entry => content(entry, `- ${entry.next}.\n\n`, true));
+  await adapter.assertAncestor(source, prepared.task.materialSha);
+  await adapter.assertAncestor(dev, prepared.task.materialSha);
+  assert.equal(await git(['show', `${prepared.task.materialSha}:release.txt`]), 'published\n');
+
+  await git(['checkout', 'dev']);
+  await writeChangelogs(entry => content(entry, `- ${entry.next}.\n\n- ${entry.later}.\n\n`));
+  await git(['commit', '-am', 'dev moved while return waited']);
+  const newer = await head();
+  await git(['checkout', '-b', 'native-resync', prepared.task.materialSha]);
+  await git(['merge', '--no-ff', '-m', 'unmodified queued sync', newer]);
+  const contaminatedResync = await head();
+  for (const entry of changelogs) {
+    const text = await git(['show', `${contaminatedResync}:${entry.path}`]);
+    assert.ok(text.indexOf(entry.later) > text.indexOf(`## ${tag}`));
+  }
+  await adapter.mergeDevReturn({ worktree, incoming: newer, source, tag });
+  const synced = (await git(['-C', worktree, 'rev-parse', 'HEAD'])).trim();
+  await assertChangelogs(synced, entry => content(entry, `- ${entry.next}.\n\n- ${entry.later}.\n\n`, true));
+  await assertChangelogs(tag, entry => content(entry, '', true));
+  await adapter.assertAncestor(newer, synced);
+  assert.equal(await git(['-C', worktree, 'status', '--porcelain']), '');
+  await adapter.mergeDevReturn({ worktree, incoming: newer, source, tag });
+  assert.equal((await git(['-C', worktree, 'rev-parse', 'HEAD'])).trim(), synced);
+});
+
 test('a moved dev base needs a fresh proof; a clean resync still uses a single Git check', async t => {
   const f = await returnFixture(t);
   await f.git(['checkout', 'dev']);
