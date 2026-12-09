@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38585,
+  "revision": 38586,
   "nextTicket": 945,
   "nextFence": 945,
   "tasks": {
@@ -7082,7 +7082,7 @@
       "ownerDecision": null,
       "ticket": 944,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796826742611,
       "reviewEntry": 1,
       "patchId": "51defe6cb35544542d1d18ecf3275e13402b60ff",
@@ -7096,7 +7096,16 @@
         "process-next/test/catalog.test.mjs",
         "process-next/test/demo-icons.test.mjs",
         "test/ui-lab-server.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261209T143402690-e5fd415c",
+        "name": "Тесты для задачи #1739 (перед ревью)",
+        "reportPath": "/home/sergey/hp-icons/.git/process-next/runs/20261209T143402690-e5fd415c/report.json",
+        "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
+        "status": "passed",
+        "finishedAt": "2026-12-09T14:35:17.623Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7996,9 +8005,9 @@
     "fence": 944,
     "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
     "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796826814874,
-    "expiresAt": 1796827238473,
+    "expiresAt": 1796830545629,
     "patchId": "51defe6cb35544542d1d18ecf3275e13402b60ff"
   },
   "events": {
@@ -8078,6 +8087,34 @@
         "materialSha": "55d4cd0f95bef70740a364f8f83cb83e772db752",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:3:s6-complete": {
+      "digest": "2ad74faa1151a613c64f70b94bfa0d86e642dc7faec5915353145c03a382a248",
+      "issue": 1739,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1739,
+        "at": 1796826945629,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
+        "phase": "review",
+        "evidence": {
+          "id": "20261209T143402690-e5fd415c",
+          "name": "Тесты для задачи #1739 (перед ревью)",
+          "reportPath": "/home/sergey/hp-icons/.git/process-next/runs/20261209T143402690-e5fd415c/report.json",
+          "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
+          "status": "passed",
+          "finishedAt": "2026-12-09T14:35:17.623Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\n`bundle-sync` (шаг S6 `demo-assets`) больше не изменяет отслеживаемые файлы. Карта иконок стенда стала игнорируемым артефактом подготовки, как и копии бандла в `demo/srv/assets`. Ветка `claude/1739-untrack-demo-icons`.\n\n### Решение и альтернативы\n- `git rm --cached demo/srv/assets/icons.js` и строка в `.gitignore` рядом с другими копиями бандла. `f1.svg`, `garden.svg`, `wide.svg` остаются в Git: это исходные фикстуры, а не вывод генератора.\n- `demo/ui-lab/server.mjs`: `/assets/icons.js` отвечает `renderDemoIcons(config.repoRoot).text`. Лаборатория берёт бандл из `dist` после `npm run build` и `bundle-sync` не запускает, поэтому без генерации на запрос она отдала бы отсутствующий или устаревший файл. Попутный эффект: новые ссылки `mdi:*` видны без перезапуска лаборатории.\n- Остальные потребители не меняются. `demo/docs/capture.mjs` и `catalog/measure.mjs` сами вызывают `bundle-sync`. `smoke_iso_flat_parity` и `capture-environment` уже проверяют, есть ли файл. `daycycle-material` (#1276) сверяет байты с генератором. Игнорируемый файл не попадает в `git status`, поэтому допуск `' M '` для него теперь не срабатывает, но я его оставил: он нужен для старых checkout и синтетического теста.\n- Отклонённые варианты. Закоммитить свежую карту и добавить проверку свежести: карта снова устареет с первой новой иконкой, а ради стенда появится ещё один обязательный гейт. Терпеть грязный `icons.js` в `finish`: это лечение симптома и исключение в обвязке.\n\n### Риски и места для внимания\n- Свежий clone без `bundle-sync` больше не содержит карты. Для `demo/serve.mjs` это не новое условие: бандл в `demo/srv/assets` тоже не отслеживается, и стенд без подготовки не работает в любом случае.\n- `renderDemoIcons` на каждый запрос сканирует `src/` и `demo/` (около тысячи файлов). Для локальной лаборатории, где страница загружается редко, это приемлемо.\n- Новый контракт в `process-next/test/catalog.test.mjs` охватывает выводы `product-build`, `test-build` и `demo-assets`. Для выводов-каталогов он проверяет дочерний путь, потому что правило `dir/` срабатывает только на существующем каталоге.\n\n### Проверки и ограничения\nВ WSL (`~/hp-icons`, Node 22):\n- `node --test test/ui-lab-server.test.mjs process-next/test/demo-icons.test.mjs process-next/test/catalog.test.mjs test/bundle-sync.test.mjs test/daycycle-material.test.mjs` — 35/35.\n- Отрицательные контроли. При возврате `icons.js` в индекс и без строки `.gitignore` контракт каталога падает («preparation outputs must not be tracked»). При возврате отдачи файла в UI-lab тест сервера падает.\n- На реальном дереве `npm run build && node scripts/bundle-sync.mjs` завершились с кодом 0, и `git status` показал только изменения задачи.\n- `plan` выбирает 5 файлов, включая дополнения исполнителя `test/bundle-sync.test.mjs` и `test/daycycle-material.test.mjs`.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
