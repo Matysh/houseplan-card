@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38975,
+  "revision": 38976,
   "nextTicket": 952,
   "nextFence": 952,
   "tasks": {
@@ -6989,147 +6989,25 @@
     },
     "1744": {
       "issue": 1744,
+      "branch": "codex/1744-agent-floor",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1744-agent-floor",
-      "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 951,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796834915186,
-      "reviewEntry": 1,
-      "patchId": "82da39f7d246d3806ac033472c0a231e6c4eed0b",
-      "changedFiles": [
-        "demo/smoke_empty_backup_import.mjs",
-        "docs/ARCHITECTURE.md",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.1/1744.json",
-        "process-next/lib/task-selection.mjs",
-        "src/agent-floor-controller.ts",
-        "src/agent-floor-dialog.ts",
-        "src/houseplan-card.ts",
-        "src/version-recovery-card.ts"
-      ],
-      "s6": {
-        "id": "20261209T164857671-13ae4780",
-        "name": "Тесты для задачи #1744 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1744-local/.git/process-next/runs/20261209T164857671-13ae4780/report.json",
-        "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-        "status": "passed",
-        "finishedAt": "2026-12-09T16:49:07.731Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
+      "mergedSha": "15fae9009a07f205027535c28790b365b58d7f3b",
+      "mergedAt": 1796835247130,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": true,
       "reviewRequest": "review:1744:1:82da39f7d246d3806ac033472c0a231e6c4eed0b:9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-      "reviewMaterial": {
-        "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-        "expectedBase": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-        "patchId": "82da39f7d246d3806ac033472c0a231e6c4eed0b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "review": {
-        "version": 1,
-        "issue": 1744,
-        "requestId": "review:1744:1:82da39f7d246d3806ac033472c0a231e6c4eed0b:9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-        "kind": "code",
-        "base": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-        "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-        "patchId": "82da39f7d246d3806ac033472c0a231e6c4eed0b",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1744,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1744",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Контроллер владеет состоянием ИИ-черновика/правки, URL-ссылкой и HTTP-операциями; функции диалогов получают только данные презентации и переводы. Главная карточка остаётся владельцем общего намерения импорта, lazy-старта редактора и обновления серверной конфигурации. Интерфейс хоста — 15 членов; карточка короче на 269 строк, без новых явных any, без изменения API и эталонов.\n\nПроверьте границы: повторная проверка полномочий после ответов и lazy-старта; общий токен импорта; неотправленная правка не применяет ничего; обновление конфигурации только для более новой ревизии. Ключи i18n, DOM-хуки и пути API не менялись.\n\nНа кандидате 618aa84280: существующий Chromium smoke прошёл (ссылка/импорт/помощь, закрытие предпросмотра, конфликт и подтверждение правки); backend ИИ-черновиков и правок — 18 passed; на локальном настоящем HA 2026.11.3 прошли ввод с пустого плана, копирование запроса, выключенный opt-in, скачивание скилла, предпросмотр из файла без преждевременной записи, ссылка с подтверждением нового этажа, предпросмотр и применение правки с проверкой записи в HA. Два существующих golden (пустой экран и компактный экран первого пространства) — 0 отличавшихся пикселей. Начальный View по релизному gzip-измерителю: 543 585 Б → 544 054 Б (+0,086 %, в допуске)."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Принимаю. ИИ-черновики и правки этажа вынесены механически и аккуратно. `AgentFloorController` хранит состояние, перехват ссылки и запросы к `/api/houseplan/agent-floor/*`, а `agent-floor-dialog.ts` содержит чистые функции рендера. В карточке остались поле контроллера, адаптер хоста на 15 членов, вызовы рендера и один вызов `updated()`. Права, порядок проверок, токен импорта, повторная проверка `owns()` после `await` и обновление конфигурации только при более новой ревизии перенесены один в один. `data-hp`, ключи i18n и пути API не изменились. `houseplan-card.ts` сократился на 269 строк: 17 796 → 17 527. Блокеров нет. Пользователь изменений не заметит. Для сопровождения появилась отдельная граница модуля.",
-          "understanding": "Задача: вернуть в отдельный модуль блок, который снова раздул карточку после #1604. Это интерфейс ИИ-черновиков этажа: 8 полей, 3 реактивных свойства, ~270 строк логики и разметки. Раньше состояние (`_agentFloorDialog`, `_agentEditReview`, `_agentFloorNotice`) было реактивными свойствами Lit, и любое присваивание само вызывало перерисовку. Флаги возможностей записывались в поля карточки напрямую из `adoptCardConfigCapabilities`. Теперь всё это хранится в закрытых полях контроллера. Перерисовку явно запрашивают `setDialog`/`setNotice`/`setReview` через `host.changed()` → `requestUpdate`, а мутации ревью внутри асинхронных операций завершаются `changed()` в `finally`. Возможности передаются через `host._agentFloor?.setCapabilities(...)`. Карточка отдаёт хосту ленивые геттеры (`port`, `backupIntent`, `acceptsDraft = _canImportBackup && !_hasFixedFloor`, `readyInView = _loadOk && !_booting && _mode==='view'` и т. д.) и колбэки: `prepareDraftImport`, `closeSpaceDialog`, `importDraft` (ленивый старт редактора + повторный `owns()`), `showToast`, `changed`, `onEditSaved` (проверка `revision > _cfgRev` до `_reloadConfigOnly`). Разобранные пути: перехват `#hp-draft=`/`#hp-edit=` в `onHashChange` и `updated`; `openPending` с прежним порядком условий; `importFloor` для строки и файла с общим `BackupImportIntent` и отменой в `finally`; `loadEditPreview` и `applyEdit` с захватом authority/revision; закрытие диалогов через `hp-close` и `dialogPresence`; публичные `_renderAgentFloorEntry`/`_renderAgentEditEntry`, которые вызывает `src/editors/space-form.ts:225-226`; передача возможностей в `version-recovery-card.ts`.",
-          "analysis": [
-            {
-              "topic": "Эквивалентность логики прав и владения",
-              "assessment": "Условия перенесены без смысловых изменений. `canDraw` = `api && _canImportBackup && !_hasFixedFloor`, `canReviewEdit` = `panel && editApi && canDraw && !kiosk`, `showEditEntry` добавляет `model_version === 11`, как в базе. В `importFloor` `owns()` по-прежнему сравнивает токен намерения, `canDraw`, `authorityKey` и `writeAuthorityRevision`. Цепочка `!owns() || !await _ensureEditorRuntime() || !owns()` разнесена между контроллером (`if (owns())`) и `importDraft` хоста (`await _ensureEditorRuntime() && owns()`). Проверки до и после ленивого старта сохранились.",
-              "evidence": "src/agent-floor-controller.ts: importFloor, loadEditPreview, applyEdit. src/houseplan-card.ts `_createAgentFloor` (~6045–6068). Базовая версия: удалённые `_importAgentFloor`, `_loadAgentEditPreview`, `_applyAgentFloorEdit` в diff."
-            },
-            {
-              "topic": "Замена реактивных свойств явным `changed()`",
-              "assessment": "Это главный риск такого выноса: забытая перерисовка. Все прежние присваивания реактивным полям теперь идут через сеттеры с `host.changed()`. Мутации полей ревью (`preview`/`error`/`applying`) уже в базе завершались `requestUpdate()` в `finally`. Сброс устаревшего ревью в `updated()` через `setReview(null)` запускает повторную перерисовку, как раньше присваивание реактивному свойству. `editSpaceId` и в базе не был реактивным, поэтому ранний выход в `setDialog` при совпадении режима поведение не меняет. Кнопка правки недоступна, пока открыт модальный диалог: диалог пространства скрыт условием `_spaceDialog && !_agentFloor.dialog`. Поиск не нашёл кода, который бы опирался на `changed.has('_agentFloorDialog')` и подобное.",
-              "evidence": "setDialog/setNotice/setReview в контроллере. Поиск `_agentFloor`/`_agentEdit` по head: ссылок вне контроллера и адаптера нет. src/dialog-presence.ts анимирует уход по значению шаблона, а не по ключу свойства."
-            },
-            {
-              "topic": "Граница контроллер/хост и размер интерфейса",
-              "assessment": "В интерфейсе 15 членов. Общее намерение импорта, ленивый старт редактора и авторитетная перезагрузка конфигурации остались у карточки, как просит ТЗ. Функции диалогов получают только контроллер, `HostPresentationContext` и `t`, приватных полей карточки не трогают. Неявный `any` от `response.json()` закрыт явными типами `reply`. Эту схему стоит сохранить: она повторяет образец `ModeTransitionPresentationHost`, не плодит лишних абстракций и уменьшает карточку на 269 строк (база 17 796, head 17 527).",
-              "evidence": "AgentFloorHost в src/agent-floor-controller.ts:8-24. Подсчёт строк через read_file base/head."
-            },
-            {
-              "topic": "Передача возможностей через `_agentFloor?.setCapabilities`",
-              "assessment": "Работает: карточка передаётся как `this as unknown as ConfigCapabilitiesCardPort`, а поле `_agentFloor` создаётся инициализатором раньше любого ответа сервера. Тестовые хосты в `test/version-recovery-card.test.mjs` и `test/build-identity.test.mjs` не задают `_agentFloor`, и опциональная цепочка их не ломает. Слабое место унаследовано от существующего паттерна: из-за двойного приведения переименование поля молча превратит вызов в no-op. Нового риска относительно прежних полей `_agentFloorApi` нет.",
-              "evidence": "src/version-recovery-card.ts:64,158. src/houseplan-card.ts:6731."
-            },
-            {
-              "topic": "Изменение smoke",
-              "assessment": "Ожидание по смыслу прежнее: диалог ИИ закрыт. Проверка приватного поля `_agentFloorDialog`, которого больше нет, заменена ожиданием отсоединения `hp-dialog[data-kind=\"agent-floor\"]` из DOM. Это наблюдаемое и даже более строгое условие. Формулировка критерия «без правок ожиданий» по сути не нарушена.",
-              "evidence": "demo/smoke_empty_backup_import.mjs:477-478."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Добавить небольшой Node-тест контроллера с фиктивным `AgentFloorHost`. Он должен проверять: устаревший ответ `edit-preview`/`resolve` после смены `writeAuthorityRevision` ничего не применяет; `onEditSaved` вызывается только при `ok === true`; `commit_failed` разрешает повтор. Сейчас эти инварианты защищены только Chromium-smoke. Изоляция контроллера как раз позволяет проверить их дёшево и детерминированно. Цена — один тестовый файл. Пункт необязательный."
-          ],
-          "boundaries": "Проверено чтением исходников: полный diff, базовые версии удалённых методов, вызывающие места (`space-form.ts`, `houseplan-editor-runtime.ts`, `version-recovery-card.ts`, тестовые хосты `adoptCardConfigCapabilities`), `dialog-presence.ts`, число строк карточки до и после. Сборку, тесты и smoke я не запускал. Использована квитанция S6 «Тесты для задачи #1744 (перед ревью)» на head 15fae900: passed. Ручная проверка в HA, Chromium-smoke, backend 18 passed, golden с 0 отличий и измерение `initial_view_gzip_bytes` (+0,086 %) — это слова исполнителя о кандидате 618aa84280. Прогоны на этом SHA я не проверял, как и разницу между ним и head. Существенную логическую разницу по коду я не ищу, но формально эти доказательства относятся к другому SHA."
-        },
-        "usage": {
-          "input_tokens": 22,
-          "cache_creation_input_tokens": 50431,
-          "cache_read_input_tokens": 402575,
-          "output_tokens": 9855,
-          "output_tokens_details": {
-            "thinking_tokens": 4511
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 50431,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 872,
-              "cache_read_input_tokens": 43909,
-              "cache_creation_input_tokens": 11027,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 11027
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю. ИИ-черновики и правки этажа вынесены механически и аккуратно. `AgentFloorController` хранит состояние, перехват ссылки и запросы к `/api/houseplan/agent-floor/*`, а `agent-floor-dialog.ts` содержит чистые функции рендера. В карточке остались поле контроллера, адаптер хоста на 15 членов, вызовы рендера и один вызов `updated()`. Права, порядок проверок, токен импорта, повторная проверка `owns()` после `await` и обновление конфигурации только при более новой ревизии перенесены один в один. `data-hp`, ключи i18n и пути API не изменились. `houseplan-card.ts` сократился на 269 строк: 17 796 → 17 527. Блокеров нет. Пользователь изменений не заметит. Для сопровождения появилась отдельная граница модуля.\n\n## Понимание решения\n\nЗадача: вернуть в отдельный модуль блок, который снова раздул карточку после #1604. Это интерфейс ИИ-черновиков этажа: 8 полей, 3 реактивных свойства, ~270 строк логики и разметки. Раньше состояние (`_agentFloorDialog`, `_agentEditReview`, `_agentFloorNotice`) было реактивными свойствами Lit, и любое присваивание само вызывало перерисовку. Флаги возможностей записывались в поля карточки напрямую из `adoptCardConfigCapabilities`. Теперь всё это хранится в закрытых полях контроллера. Перерисовку явно запрашивают `setDialog`/`setNotice`/`setReview` через `host.changed()` → `requestUpdate`, а мутации ревью внутри асинхронных операций завершаются `changed()` в `finally`. Возможности передаются через `host._agentFloor?.setCapabilities(...)`. Карточка отдаёт хосту ленивые геттеры (`port`, `backupIntent`, `acceptsDraft = _canImportBackup && !_hasFixedFloor`, `readyInView = _loadOk && !_booting && _mode==='view'` и т. д.) и колбэки: `prepareDraftImport`, `closeSpaceDialog`, `importDraft` (ленивый старт редактора + повторный `owns()`), `showToast`, `changed`, `onEditSaved` (проверка `revision > _cfgRev` до `_reloadConfigOnly`). Разобранные пути: перехват `#hp-draft=`/`#hp-edit=` в `onHashChange` и `updated`; `openPending` с прежним порядком условий; `importFloor` для строки и файла с общим `BackupImportIntent` и отменой в `finally`; `loadEditPreview` и `applyEdit` с захватом authority/revision; закрытие диалогов через `hp-close` и `dialogPresence`; публичные `_renderAgentFloorEntry`/`_renderAgentEditEntry`, которые вызывает `src/editors/space-form.ts:225-226`; передача возможностей в `version-recovery-card.ts`.\n\n## Разбор решения\n\n### Эквивалентность логики прав и владения\n\nУсловия перенесены без смысловых изменений. `canDraw` = `api && _canImportBackup && !_hasFixedFloor`, `canReviewEdit` = `panel && editApi && canDraw && !kiosk`, `showEditEntry` добавляет `model_version === 11`, как в базе. В `importFloor` `owns()` по-прежнему сравнивает токен намерения, `canDraw`, `authorityKey` и `writeAuthorityRevision`. Цепочка `!owns() || !await _ensureEditorRuntime() || !owns()` разнесена между контроллером (`if (owns())`) и `importDraft` хоста (`await _ensureEditorRuntime() && owns()`). Проверки до и после ленивого старта сохранились.\n\nОснование: src/agent-floor-controller.ts: importFloor, loadEditPreview, applyEdit. src/houseplan-card.ts `_createAgentFloor` (~6045–6068). Базовая версия: удалённые `_importAgentFloor`, `_loadAgentEditPreview`, `_applyAgentFloorEdit` в diff.\n\n### Замена реактивных свойств явным `changed()`\n\nЭто главный риск такого выноса: забытая перерисовка. Все прежние присваивания реактивным полям теперь идут через сеттеры с `host.changed()`. Мутации полей ревью (`preview`/`error`/`applying`) уже в базе завершались `requestUpdate()` в `finally`. Сброс устаревшего ревью в `updated()` через `setReview(null)` запускает повторную перерисовку, как раньше присваивание реактивному свойству. `editSpaceId` и в базе не был реактивным, поэтому ранний выход в `setDialog` при совпадении режима поведение не меняет. Кнопка правки недоступна, пока открыт модальный диалог: диалог пространства скрыт условием `_spaceDialog && !_agentFloor.dialog`. Поиск не нашёл кода, который бы опирался на `changed.has('_agentFloorDialog')` и подобное.\n\nОснование: setDialog/setNotice/setReview в контроллере. Поиск `_agentFloor`/`_agentEdit` по head: ссылок вне контроллера и адаптера нет. src/dialog-presence.ts анимирует уход по значению шаблона, а не по ключу свойства.\n\n### Граница контроллер/хост и размер интерфейса\n\nВ интерфейсе 15 членов. Общее намерение импорта, ленивый старт редактора и авторитетная перезагрузка конфигурации остались у карточки, как просит ТЗ. Функции диалогов получают только контроллер, `HostPresentationContext` и `t`, приватных полей карточки не трогают. Неявный `any` от `response.json()` закрыт явными типами `reply`. Эту схему стоит сохранить: она повторяет образец `ModeTransitionPresentationHost`, не плодит лишних абстракций и уменьшает карточку на 269 строк (база 17 796, head 17 527).\n\nОснование: AgentFloorHost в src/agent-floor-controller.ts:8-24. Подсчёт строк через read_file base/head.\n\n### Передача возможностей через `_agentFloor?.setCapabilities`\n\nРаботает: карточка передаётся как `this as unknown as ConfigCapabilitiesCardPort`, а поле `_agentFloor` создаётся инициализатором раньше любого ответа сервера. Тестовые хосты в `test/version-recovery-card.test.mjs` и `test/build-identity.test.mjs` не задают `_agentFloor`, и опциональная цепочка их не ломает. Слабое место унаследовано от существующего паттерна: из-за двойного приведения переименование поля молча превратит вызов в no-op. Нового риска относительно прежних полей `_agentFloorApi` нет.\n\nОснование: src/version-recovery-card.ts:64,158. src/houseplan-card.ts:6731.\n\n### Изменение smoke\n\nОжидание по смыслу прежнее: диалог ИИ закрыт. Проверка приватного поля `_agentFloorDialog`, которого больше нет, заменена ожиданием отсоединения `hp-dialog[data-kind=\"agent-floor\"]` из DOM. Это наблюдаемое и даже более строгое условие. Формулировка критерия «без правок ожиданий» по сути не нарушена.\n\nОснование: demo/smoke_empty_backup_import.mjs:477-478.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавить небольшой Node-тест контроллера с фиктивным `AgentFloorHost`. Он должен проверять: устаревший ответ `edit-preview`/`resolve` после смены `writeAuthorityRevision` ничего не применяет; `onEditSaved` вызывается только при `ok === true`; `commit_failed` разрешает повтор. Сейчас эти инварианты защищены только Chromium-smoke. Изоляция контроллера как раз позволяет проверить их дёшево и детерминированно. Цена — один тестовый файл. Пункт необязательный.\n\n## Границы анализа\n\nПроверено чтением исходников: полный diff, базовые версии удалённых методов, вызывающие места (`space-form.ts`, `houseplan-editor-runtime.ts`, `version-recovery-card.ts`, тестовые хосты `adoptCardConfigCapabilities`), `dialog-presence.ts`, число строк карточки до и после. Сборку, тесты и smoke я не запускал. Использована квитанция S6 «Тесты для задачи #1744 (перед ревью)» на head 15fae900: passed. Ручная проверка в HA, Chromium-smoke, backend 18 passed, golden с 0 отличий и измерение `initial_view_gzip_bytes` (+0,086 %) — это слова исполнителя о кандидате 618aa84280. Прогоны на этом SHA я не проверял, как и разницу между ним и head. Существенную логическую разницу по коду я не ищу, но формально эти доказательства относятся к другому SHA.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 9987b87e73955d60e9ce2c000939f5ffcd71e1e0 → 15fae9009a07f205027535c28790b365b58d7f3b\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1744, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nКонтроллер владеет состоянием ИИ-черновика/правки, URL-ссылкой и HTTP-операциями; функции диалогов получают только данные презентации и переводы. Главная карточка остаётся владельцем общего намерения импорта, lazy-старта редактора и обновления серверной конфигурации. Интерфейс хоста — 15 членов; карточка короче на 269 строк, без новых явных any, без изменения API и эталонов.\n\nПроверьте границы: повторная проверка полномочий после ответов и lazy-старта; общий токен импорта; неотправленная правка не применяет ничего; обновление конфигурации только для более новой ревизии. Ключи i18n, DOM-хуки и пути API не менялись.\n\nНа кандидате 618aa84280: существующий Chromium smoke прошёл (ссылка/импорт/помощь, закрытие предпросмотра, конфликт и подтверждение правки); backend ИИ-черновиков и правок — 18 passed; на локальном настоящем HA 2026.11.3 прошли ввод с пустого плана, копирование запроса, выключенный opt-in, скачивание скилла, предпросмотр из файла без преждевременной записи, ссылка с подтверждением нового этажа, предпросмотр и применение правки с проверкой записи в HA. Два существующих golden (пустой экран и компактный экран первого пространства) — 0 отличавшихся пикселей. Начальный View по релизному gzip-измерителю: 543 585 Б → 544 054 Б (+0,086 %, в допуске).\n```\n\n</details>\n",
-        "createdAt": "2026-12-09T16:53:14.369Z",
-        "artifactId": 16309398218,
-        "runId": 48353951479,
-        "runAttempt": 1,
-        "completedAt": "2026-12-09T16:53:19Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48353951479",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1749": {
@@ -8113,19 +7991,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1744,
-    "worker": "finish",
-    "token": "951:finish:f5943c18-a593-47c3-a343-346177dc962a:finish:1:admit",
-    "fence": 951,
-    "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-    "expectedBase": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796834919857,
-    "expiresAt": 1796838840129,
-    "patchId": "82da39f7d246d3806ac033472c0a231e6c4eed0b",
-    "reviewRequest": "review:1744:1:82da39f7d246d3806ac033472c0a231e6c4eed0b:9987b87e73955d60e9ce2c000939f5ffcd71e1e0"
-  },
+  "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
       "digest": "eefdd2f616079a0da876be4f191ead33b6c9895e444578a9e4dbc9267aca8f9d",
@@ -8199,30 +8065,6 @@
       "digest": "61d30a92a61148b34759bd922d59b4eb892eed807d64aeee3dad677f724fe795",
       "issue": 1745
     },
-    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:2:synchronized": {
-      "digest": "90c60abda0c1a3b3edc3fb75230bb863383c7a9434f915d1ad41cd1f02488ce0",
-      "issue": 1744
-    },
-    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:3:s6-label": {
-      "digest": "601534f894ce8a8fbf6ccbb8f70b40a64fde7046608a90eeafdab375a54ff592",
-      "issue": 1744
-    },
-    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:4:review-requested": {
-      "digest": "c47684ecf039615bdf8f4c108b5332e8f55b14171f1464b942f5e521414776d3",
-      "issue": 1744
-    },
-    "github:48353706411:1:completions:message:1b9fc16f849cc9488bf2af7d37a65dd89179b599cc28397ecbeabfc8b790aff5": {
-      "digest": "6a2fc4f356ce14cd847179821f7b1f03ed00abb22ff5182f1976d95760aa51f7",
-      "issue": 1744
-    },
-    "github:48353706411:1:completions:message:a6ce9b501c66ed82b9015ccba44ad8a9fcc9e426d3ca843f0dd8213a0900eea5": {
-      "digest": "74524918f3288de58911b46df6b9a2f04776ed14cab6cd71e95ad4ba74df5209",
-      "issue": 1744
-    },
-    "github:48353871353:1:completions:message:2876c29d53e19a0b3caf4c51547e7305bad1c9141453e12af3fd7fc13d10f45f": {
-      "digest": "d2617b9be3cb3c90628a9b89f9ff1d576fd5e54d57f1748bb099ddbaa3a60dde",
-      "issue": 1744
-    },
     "github:48354492500:1:spec:1750:spec-request": {
       "digest": "92c0920bb77547a9759df9eb4f84085d09cc22d219d77576ebe6f0c9a6587ece",
       "issue": 1750
@@ -8235,17 +8077,9 @@
       "digest": "b5fe577fdd0793fbe37a34e73fa3d00bde933c2284f8c7e46030474e172faa72",
       "issue": 1745
     },
-    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:7:review-presentation": {
-      "digest": "ae02d72476a43a37b2b8361a2b0feaaae7d59ed4616462631dd19767d4b21757",
-      "issue": 1744
-    },
     "github:48354492500:1:spec:1745:spec-label": {
       "digest": "7464a7aee3e1a6c7a45d41c72d2d327495f21133ec95f7fdd37fa44a62c7f6d7",
       "issue": 1745
-    },
-    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:7:review-complete": {
-      "digest": "2aa6ffccc9852c2042ddd95e54ec3da1e52bb1cac60b3b0d8deb4782cdcbc33e",
-      "issue": 1744
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8289,65 +8123,6 @@
         "reviewChanges": "Изображение — экранный слой, не второй формат подложки. Используем проверяемые контент-ассеты decor, поэтому формат активного SVG не расширяем. Проверить паритет двух View, жизненный цикл черновика и все входы чтения, удаления, копирования и переноса. На S4 продуктовые тесты ещё не запускались.\n\n### Исправления по предыдущему ревью\n\nПервый [отчёт ревью](https://github.com/Matysh/houseplan-card/actions/runs/48350789702): выбрана существующая библиотека decor с точным лимитом, форматами и правами; задан общий перечислитель ссылок и отдельные проверки для чтения без записи, `in_use` и обоих ZIP. Определены порядок слоёв, карточка пространства, переход в редактор и граница пассивного превью. Уточнены таймер при статическом фоне, предпросмотр до сохранения, отмена и ограничение импорта прежней версией. Подтверждение формы — `spec-check`; продуктовые прогоны только после принятия ТЗ.",
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:f5943c18-a593-47c3-a343-346177dc962a": {
-      "digest": "0cc863783e3653dc49b4dda2c83595c6a36b65ddefac05d4fee2fbf2cf6990ba",
-      "issue": 1744,
-      "message": {
-        "kind": "queued",
-        "issue": 1744,
-        "at": 1796834915186,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-        "delivered": true
-      }
-    },
-    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:1:admit": {
-      "digest": "b6311f7850fe0fd1fceed83d6e918dc3eed666687ae84fe323e1ba97e8778f0a",
-      "issue": 1744,
-      "message": {
-        "kind": "admitted",
-        "issue": 1744,
-        "at": 1796834919857,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:3:s6-complete": {
-      "digest": "2c308007cdcfe87ee270cacbe21ddaf446becde3382e200e69b88c678281e856",
-      "issue": 1744,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1744,
-        "at": 1796834948546,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-        "phase": "review",
-        "evidence": {
-          "id": "20261209T164857671-13ae4780",
-          "name": "Тесты для задачи #1744 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1744-local/.git/process-next/runs/20261209T164857671-13ae4780/report.json",
-          "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-          "status": "passed",
-          "finishedAt": "2026-12-09T16:49:07.731Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Контроллер владеет состоянием ИИ-черновика/правки, URL-ссылкой и HTTP-операциями; функции диалогов получают только данные презентации и переводы. Главная карточка остаётся владельцем общего намерения импорта, lazy-старта редактора и обновления серверной конфигурации. Интерфейс хоста — 15 членов; карточка короче на 269 строк, без новых явных any, без изменения API и эталонов.\n\nПроверьте границы: повторная проверка полномочий после ответов и lazy-старта; общий токен импорта; неотправленная правка не применяет ничего; обновление конфигурации только для более новой ревизии. Ключи i18n, DOM-хуки и пути API не менялись.\n\nНа кандидате 618aa84280: существующий Chromium smoke прошёл (ссылка/импорт/помощь, закрытие предпросмотра, конфликт и подтверждение правки); backend ИИ-черновиков и правок — 18 passed; на локальном настоящем HA 2026.11.3 прошли ввод с пустого плана, копирование запроса, выключенный opt-in, скачивание скилла, предпросмотр из файла без преждевременной записи, ссылка с подтверждением нового этажа, предпросмотр и применение правки с проверкой записи в HA. Два существующих golden (пустой экран и компактный экран первого пространства) — 0 отличавшихся пикселей. Начальный View по релизному gzip-измерителю: 543 585 Б → 544 054 Б (+0,086 %, в допуске).",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
       }
