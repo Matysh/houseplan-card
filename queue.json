@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38131,
+  "revision": 38132,
   "nextTicket": 936,
   "nextFence": 936,
   "tasks": {
@@ -7031,7 +7031,10 @@
         "src/plan-3d-world.ts",
         "src/stock-shadow-geometry.ts",
         "test/stock-shadow-geometry.test.mjs"
-      ]
+      ],
+      "automationError": "automation-error",
+      "automationSince": 1796803335933,
+      "automationDetail": "fetch failed"
     }
   },
   "ownerDecisions": {},
@@ -7951,6 +7954,10 @@
     },
     "finish:950b6a3b-ae45-4046-876e-c51dccdb51c6": {
       "digest": "8138b068140637ec39fdee1222c9b46b35a4a45821f24d4f2f131e4233ec9255",
+      "issue": 1732
+    },
+    "finish:e0044ce3-d863-425e-af55-36aadc347bfb:finish:3:automation-pending": {
+      "digest": "c03db2b28574160a3e72ad974ce04df1ed7b3c7ca9b2067bc54733c12054770b",
       "issue": 1732
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
