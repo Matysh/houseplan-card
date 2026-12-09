@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38195,
+  "revision": 38196,
   "nextTicket": 936,
   "nextFence": 936,
   "tasks": {
@@ -2029,7 +2029,7 @@
         },
         "labelsFrom": "S6-in-progress",
         "removedToRelease": false,
-        "classificationAt": "6c72e3c1129ccb681f84911179e9df4fecb046d4",
+        "classificationAt": "6bb0077099665aa6e234634c96d7ea0124b188dc",
         "commentCurrent": true,
         "commentDigest": "461782c36f016e0e633c",
         "commentFacts": {
