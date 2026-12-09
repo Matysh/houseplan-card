@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39065,
-  "nextTicket": 952,
+  "revision": 39066,
+  "nextTicket": 953,
   "nextFence": 952,
   "tasks": {
     "934": {
@@ -7017,6 +7017,20 @@
       "devBuild": {
         "status": "not-required"
       }
+    },
+    "1751": {
+      "issue": 1751,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1751-agent-hook-contract",
+      "materialSha": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 952,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796836693309,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7926,7 +7940,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1751
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8131,6 +8147,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": false,
         "delivered": true
+      }
+    },
+    "finish:2e246b66-647c-4d21-b242-015017c7db47": {
+      "digest": "50f82ce713d081aa9e9f9b8f5df8ec829a327961fb7c9bc2f99fa44989185449",
+      "issue": 1751,
+      "message": {
+        "kind": "queued",
+        "issue": 1751,
+        "at": 1796836693309,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107"
       }
     }
   },
