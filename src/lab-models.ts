@@ -1,4 +1,5 @@
 /** GLB decoding, previews and WebGL scene meshes. */
+import { stockShadowGeometry } from './stock-shadow-geometry';
 import { prepareStockModelShadows } from './stock-model-shadow';
 import { LabModelAmbient } from './lab-model-ambient';
 import { resolveSurface } from './furniture-patterns';
@@ -300,6 +301,7 @@ const MAX_MODEL_AMBIENT_ATLASES = 8;
 export class LabModelWorld {
   readonly group = new Group();
   readonly stockBatches = new Group();
+  readonly stockShadowCasters = new Group();
   private key = '';
   shadows:LabModelFloorShadow[]=[];
   private assetOwners: (() => void)[] = [];
@@ -395,6 +397,14 @@ export class LabModelWorld {
         // shadow casters and the latter keeps its texture/vertex alpha cutoff.
         object.userData.hpLightTransparent = !!stock || materials.every(material => material.transparent);
       });
+      if (stock && stock.opacity > 0) {
+        const shadowRoot = stockShadowGeometry(a).clone(true), shadowWrapper = new Group();
+        shadowRoot.scale.copy(root.scale); shadowRoot.position.copy(root.position);
+        shadowWrapper.add(shadowRoot);
+        shadowWrapper.rotation.y = -(sh.angle ?? 0) * Math.PI / 180;
+        shadowWrapper.position.set((sh.x + sh.w / 2) * width, sh.elevation_cm * unit, (sh.y + sh.h / 2) * depth);
+        this.stockShadowCasters.add(shadowWrapper);
+      }
       wrapper.add(root);wrapper.rotation.y=-(sh.angle??0)*Math.PI/180;wrapper.position.set((sh.x+sh.w/2)*width,sh.elevation_cm*unit,(sh.y+sh.h/2)*depth);this.group.add(wrapper);
       if (ambientMaterials.length && this.ambient.length < MAX_MODEL_AMBIENT_ATLASES) {
         const ao = new LabModelAmbient(wrapper);
@@ -405,6 +415,7 @@ export class LabModelWorld {
       }
     }
     this.group.updateMatrixWorld(true);
+    this.stockShadowCasters.updateMatrixWorld(true);
     for (const meshes of batches.values()) {
       if (meshes.length < 2) continue;
       const params = { vertexColors: true, side: meshes[0].material.side, toneMapped: false };
@@ -457,6 +468,7 @@ export class LabModelWorld {
       child.material.dispose();
     }
     this.stockBatches.clear();
+    this.stockShadowCasters.clear();
     for (const ao of this.ambient) ao.dispose();
     this.ambient = [];
     this.group.traverse(object => {

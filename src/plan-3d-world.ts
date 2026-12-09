@@ -411,7 +411,6 @@ export class Plan3dWorld {
   private transparencyEnabled = false;
   private transparencyDirty = true;
   get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
-  private readonly stockShadows = new Group();
   private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
   private structureKey: readonly unknown[] = [];
   private openingKey: readonly unknown[] = [];
@@ -1264,7 +1263,7 @@ export class Plan3dWorld {
   }
 
   private updateShadowGeometry(): void {
-    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.stockShadows]);
+    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);
   }
 
   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
@@ -1273,17 +1272,6 @@ export class Plan3dWorld {
     this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
     if (this.labModels.shadowKey !== previousModels) {
-      const unit = GRID_PITCH / cellCm;
-      this.replace(this.stockShadows, (input.modelShapes ?? []).flatMap(shape => {
-        if (!('stock' in shape)) return [];
-        const height = shape.height_cm * unit;
-        const proxy = new Mesh(new BoxGeometry(shape.w * decorWidth, height, shape.h * decorHeight),
-          new MeshBasicMaterial());
-        proxy.position.set((shape.x + shape.w / 2) * decorWidth, shape.elevation_cm * unit + height / 2,
-          (shape.y + shape.h / 2) * decorHeight);
-        proxy.rotation.y = -(shape.angle ?? 0) * Math.PI / 180;
-        return [proxy];
-      }));
       const glass: typeof this.modelGlass = [];
       const registerModel = (object: import('three').Object3D) => {
         if (!(object instanceof Mesh)) return;
@@ -1429,7 +1417,6 @@ export class Plan3dWorld {
     this.gateLifts.clear();
     this.roofWindows.dispose();
     this.labModels.dispose();
-    this.replace(this.stockShadows, []);
     this.modelGlass = [];
     this.replace(this.furniture, []);
     this.replace(this.stairs, []);

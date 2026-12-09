@@ -6,6 +6,7 @@ const safeRelative = value => typeof value === 'string' && value && !value.start
 // repository paths conservative for both selection and result fingerprints.
 // Runtime witnesses name their owner; dynamic scanners name the text trees they read.
 const DECLARED_SOURCE_SCOPES = new Map([
+  ['demo/smoke_stock_physical_shadows.mjs', ['src/stock-shadow-geometry.ts', 'src/lab-models.ts', 'src/model-assets.ts', 'src/plan-3d-world.ts']],
   // #1600: package staging enumerates the canonical core tree; the historical
   // conformance dynamically opens frozen producer ZIPs. These are real reads
   // for both selection and cached-result invalidation, not product UI builds.

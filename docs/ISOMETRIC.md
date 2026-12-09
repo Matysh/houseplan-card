@@ -16,6 +16,16 @@ share scene depth and the same owner across preset transitions. Geometry
 and atlas resources stay resident during motion. Raster detail is reconciled
 at the physical camera and device pixel ratio when the motion settles.
 
+Catalog furniture uses a cached 24-cell-per-axis surface proxy for physical
+lamp and sun shadows. Coplanar voxel faces are merged into rectangles; large
+exterior-connected gaps remain open, instead of filling the complete model
+bounds. A proxy that would exceed the original opaque triangle count uses
+that original surface instead. BLEND glass is pass-through and alpha-cutout ranges keep their exact
+geometry and texture cutoff. The decoded asset owns the shared proxy; each
+placement applies the same size, elevation, rotation and reflection as the
+visible GLB. Camera movement reuses the physical depth atlas. Contact/floor
+masks and visible stock batching remain independent.
+
 ## Current renderer
 
 The House Plan panel, full Lovelace cards and external screen profiles share

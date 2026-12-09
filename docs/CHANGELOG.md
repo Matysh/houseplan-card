@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Catalog furniture casts 3D lamp and sun shadows through its large gaps, instead of blocking light with its entire bounding box. (#1732)
+
 - In 3D, light reaches the next room over a low wall and illuminates its top. The wall cut above a door stays uniform. (#1731)
 
 - Set the height of room names and readings above the floor in each space's 3D settings (#1729).

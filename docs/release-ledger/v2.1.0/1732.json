@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1732,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Fixes physical shadows from empty bounding volumes of stock catalog furniture already present in the stable release."
+}
