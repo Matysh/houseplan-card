@@ -105,7 +105,7 @@ function fieldView(field: PropertiesField, port: PropertiesSurfacePort): Templat
         @hp-surface-edit=${(e:CustomEvent<string>)=>port.edit(field,e.detail,true)}></hp-furniture-surface></div>`;
   }
   if (field.control === 'finish') {
-    control = html`<div class="hp-prop-control"><hp-color-opacity id=${id}
+    control = html`<div class="hp-prop-control"><hp-color-opacity id=${id} data-hp="field" data-field=${`properties-${field.key}`}
       .label=${label} .triggerLabel=${label} .color=${value} .showOpacity=${false}
       .pickerLabels=${port.pickerLabels} .readout=${value.toUpperCase()} hide-label flat-swatch
       .disabled=${disabled || readonly || pending}

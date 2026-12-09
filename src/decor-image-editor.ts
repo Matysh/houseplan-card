@@ -377,7 +377,7 @@ export class DecorImageEditor<Snapshot> {
   private railingSelect(id: string, value: StairRailing, onChange: (side: StairRailing) => void): TemplateResult {
     return html`<label for=${id}>${this.host._t('stairs.railing')}</label>
       <hp-settings-select>
-        <select id=${id} data-field=${id} @change=${(event: Event) => {
+        <select id=${id} data-hp="field" data-field=${id} @change=${(event: Event) => {
           const side = (event.target as HTMLSelectElement).value;
           if (isRailingSide(side)) onChange(side);
         }}>
