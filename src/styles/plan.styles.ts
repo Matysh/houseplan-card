@@ -265,6 +265,7 @@ export const planStyles = css`
        transition value from the already hidden HTML proxy. */
     .dev[data-hp-3d-native] :is(.device-core, .value-badge) { opacity:0; transition:none; }
     .dev[data-hp-3d-native-outline] .iso-marker-glass { opacity:0; }
+    .oplock[data-hp-3d-native] :is(.oplock-shell, .iso-marker-glass) { opacity:0; transition:none; }
     .plan-3d-fallback { position:absolute; inset:12px auto auto 12px; z-index:5; display:flex; align-items:center; gap:8px; }
     .iso-scene-surface > svg { overflow:visible; }
     /* Opaque plan paper (owner 2026-08-03): the scene bg_color / daynight sky

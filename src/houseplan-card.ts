@@ -417,7 +417,7 @@ import {
   openingVisibleBounds, openingVisibleMetrics, renderOpeningVisibleGeometry,
   type OpeningFaceOffset, type OpeningVisibleSpec,
 } from './render/opening-symbol';
-import { openingLockFloorPlacement } from './opening-symbol-placement';
+import { openingLockFloorPlacement, OPENING_LOCK_DIAMETER_RATIO, OPENING_LOCK_OUTLINE_RATIO } from './opening-symbol-placement';
 import {
   sameOpeningPlacementInput, type OpeningPlacementPreset, type OpeningPlacementType,
 } from './opening-placement';
@@ -10939,7 +10939,7 @@ export class HouseplanCard extends LitElement {
       const space = point && this._spaceModel();
       if (!point || !space) return undefined;
       return this._roomInSection(space, [...point])?.id || null;
-    }, () => !!this._nativeDeviceAt(event.clientX, event.clientY));
+    }, () => !!this._plan3dHost?.pick(event.clientX, event.clientY));
   }
 
   private _spatialRoomHoverAccent = '#039be5';
@@ -14984,6 +14984,7 @@ export class HouseplanCard extends LitElement {
         width="${hatchStep}" height="${hatchStep}" patternTransform="rotate(45)"><path d="M0 0 L0 ${hatchStep}" stroke="${disp.color || '#607d8b'}" stroke-width="${stripe}"></path></pattern></defs>`;
     if (isoScene && isoFrame?.layers.structural && isoRuntime) {
       this._spatial.devices = isoFrame.overlays?.devices;
+      this._spatial.locks = isoFrame.overlays?.locks;
       const content = this._frameOf();
       // Ground-level masonry is shared with the 2D plan. It includes window
       // aprons but not door thresholds. Only translucent 3D exposes this ink.
@@ -15565,7 +15566,7 @@ export class HouseplanCard extends LitElement {
           ${this._ledEditor?.chrome() ?? nothing}
           <div class="zoomwrap ${this._slide ? 'slide-' + this._slide : ''}"
             ?inert=${this._continuity.overlayBlocksInteraction}
-            @click=${{ capture: true, handleEvent: (event: MouseEvent) => this._clickNativeVacuum(event) }}
+            @click=${{ capture: true, handleEvent: (event: MouseEvent) => this._clickNativePlanMarker(event) }}
             @animationend=${(event: AnimationEvent) => {
               if (event.target !== event.currentTarget) return;
               if (event.animationName === 'hp-startup-live-in') this._finishStartupFade();
@@ -16193,10 +16194,19 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._renderVacFit(view);
   }
 
-  private _clickNativeVacuum(event: MouseEvent): void {
+  private _clickNativePlanMarker(event: MouseEvent): void {
     if (this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
       || event.composedPath().some(node => node instanceof Element && node.matches('button,input,select,textarea,a[href]'))
       || !this.planHost.environment.permissions.read) return;
+    const openingId = this._spatial.openingLockAt(event.clientX, event.clientY);
+    const opening = openingId && this._openingsR.find(item => item.id === openingId
+      && !item.orphanReason && item.lock && this._renderOpeningEntityAvailable(item.lock));
+    if (opening) {
+      event.preventDefault();
+      event.stopPropagation();
+      this._openOpeningInfo(opening);
+      return;
+    }
     const entity = this._spatial.vacuumAt(event.clientX, event.clientY);
     if (!entity) return;
     event.preventDefault();
@@ -17107,6 +17117,8 @@ export class HouseplanCard extends LitElement {
       const [left, top] = flatRotation === undefined ? this._framePercent(point, view, !!isoPlacement)
         : framePercent([point[0], point[1]], view, flatRotation);
       const lockState = `${locked ? 'locked' : known ? 'unlocked' : 'unknown'} ${this._isoLightFloors?.has(isoPlacement?.owner?.id ?? '') ? 'iso-floor-light' : ''}`;
+      const nativeSize = isoPlacement?.deviceSize === undefined ? ''
+        : `;--oplock-core-size:calc(var(--device-base-size, 2.25cqw) * ${OPENING_LOCK_DIAMETER_RATIO});--oplock-size:calc(var(--oplock-core-size) * ${OPENING_LOCK_OUTLINE_RATIO})`;
       if (shadow) return isoPlacement?.occluded ? nothing : renderIsoMarkerFloorShadow(
         String(o.id), 'opening-lock', isoPlacement || { floorScene: turnPoint(floorAnchor, this._rotation) }, shadow,
       );
@@ -17122,18 +17134,19 @@ export class HouseplanCard extends LitElement {
         data-hp-iso-floor=${isoPlacement ? `${isoPlacement.floorScene[0]},${isoPlacement.floorScene[1]}` : nothing}
         data-hp-world=${isoPlacement ? `${isoPlacement.floorAnchor[0]},${isoPlacement.floorAnchor[1]},${this._plan3dPresentation?.sectionHeight??0}` : nothing}
         data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
-        style="left:${left}%;top:${top}%;${isoPlacement?.localPlaneStyles ?? ''}"
+        style="left:${left}%;top:${top}%;${isoPlacement?.localPlaneStyles ?? ''}${nativeSize}"
         @click=${(e: MouseEvent) => {
           if (this._mode !== 'view') return;
           e.stopPropagation();
-          this._openingInfoSpace = this._space;
-          this._openingInfo = o;
+          // Native pointer hits are resolved against the painted 3D frame.
+          // Keep the DOM action for accessibility and the flat/fallback badge.
+          if ((e.detail && (e.currentTarget as Element).hasAttribute('data-hp-3d-native')) || this._suppressClick) return;
+          this._openOpeningInfo(o);
         }}
         @keydown=${(e: KeyboardEvent) => {
           if (this._mode !== 'view' || (e.key !== 'Enter' && e.key !== ' ')) return;
           e.preventDefault(); e.stopPropagation();
-          this._openingInfoSpace = this._space;
-          this._openingInfo = o;
+          this._openOpeningInfo(o);
         }}>
         ${ISO_LAB_FLOOR_MARKERS && isoPlacement ? renderIsoMarkerGlass(
           isoLockGlass(isoFloorMatrix(isoCameraFor(this._rotation))),'-50.75 -50.75 101.5 101.5') : nothing}
@@ -17144,6 +17157,11 @@ export class HouseplanCard extends LitElement {
         </span>
       </div>`;
     })}`;
+  }
+
+  private _openOpeningInfo(opening: RenderOpening): void {
+    this._openingInfoSpace = this._space;
+    this._openingInfo = opening;
   }
 
   /**

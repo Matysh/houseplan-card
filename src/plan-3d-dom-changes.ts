@@ -3,7 +3,7 @@ const projectionCss = /(?:^|;)\s*--hp-(?:free-(?:x|y|scale)|room-world-(?:hit-)?
 // changed face. It is not a new on-screen marker or a new caption.
 const overlay = '.dev[data-id][data-hp-world],.roomlabel[data-hp-world],.oplock[data-hp-world],.vacpuck[data-hp-3d-vacuum]';
 const glyphSelector = 'ha-icon,ha-svg-icon';
-const relevantAttrs = ['class', 'style', 'data-hp-world', 'data-hp-3d-device', 'icon', 'path'];
+const relevantAttrs = ['class', 'style', 'data-hp-world', 'data-opening-id', 'data-hp-3d-device', 'icon', 'path'];
 
 const authoredStyle = (style: string | null) => (style ?? '').replace(projectionCss, '').replace(/;+\s*$/, '').trim();
 

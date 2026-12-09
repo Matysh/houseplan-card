@@ -6,6 +6,7 @@
 
 - Keep the base of floor-level 3D models from flickering against the floor when the camera turns (#1753).
 - Select furniture in the Background editor by clicking inside its outline as well as on its edges (#1752).
+- 3D door locks use raised badges centred along their openings at the wall-cut height. (#1748)
 
 - Record the paired Flat floor-switch measurements and confirm that Flat catalog furniture does not start 3D rendering (#1742).
 

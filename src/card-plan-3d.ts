@@ -13,12 +13,17 @@ import { plan3dFailurePhase, type Plan3dFailurePhase } from './plan-3d-failure';
 import { beginPlan3dStartup } from './plan-3d-startup-guard';
 import { Plan3dDomChanges, samePlan3dValues } from './plan-3d-dom-changes';
 import { plan3dWallContactOverlaps } from './plan-3d-wall-contact';
+import { OPENING_LOCK_OUTLINE_RATIO } from './opening-symbol-placement';
 
 export type Plan3dRuntime = typeof import('./plan-3d-runtime');
 const ISO_RETRY_ASSET = '__HOUSEPLAN_ISO_RETRY_ASSET__';
 const vacuumSelector = '.vacpuck[data-hp-3d-vacuum]';
 // Internal pick IDs must not resolve to the placed dock or any other device.
 const vacuumPickId = (mid: string) => '\0vacuum:' + mid;
+const lockSelector = '.oplock[data-hp-world]';
+const lockPickPrefix = '\0lock:';
+const lockPickId = (id: string) => lockPickPrefix + id;
+const lockFace = [{ left: -.5, top: -.5, right: .5, bottom: .5, rx: .5, ry: .5 }];
 
 interface Plan3dVacuumFrame {
   camera: IsoCamera;
@@ -107,6 +112,7 @@ export class CardPlan3d {
   private shaderStartup?: { document: Document; space: string; authority: PlanHost['authorityKey']; release(): void };
   private retrySpace?: string;
   devices?: ReadonlyMap<string, IsoOverlayPlacement>;
+  locks?: ReadonlyMap<string, IsoOverlayPlacement>;
   vacuumFrame?: Plan3dVacuumFrame;
   startupSource?: () => Plan3dPresentation;
   private authority?: PlanHost['authorityKey'];
@@ -317,6 +323,7 @@ export class CardPlan3d {
     this.presentation = undefined;
     this.startupSource = undefined;
     this.devices = undefined;
+    this.locks = undefined;
     this.vacuumFrame = undefined;
   }
 
@@ -446,6 +453,12 @@ export class CardPlan3d {
     return near ? entities.get(this.host.pick(x, y) ?? '') : undefined;
   }
 
+  openingLockAt(x: number, y: number): string | undefined {
+    if (!this.locks?.size || !this.host?.canvas.hasAttribute('data-hp-plan-3d-ready') || this.recovering) return;
+    const picked = this.host.pick(x, y);
+    return picked?.startsWith(lockPickPrefix) ? picked.slice(lockPickPrefix.length) : undefined;
+  }
+
   sync(): void {
     if (this.holding || this.port.switchPhase() === 'leaving') return;
     const { runtime, presentation } = this;
@@ -512,6 +525,8 @@ export class CardPlan3d {
           }
           for (const puck of this.port.root().querySelectorAll<HTMLElement>(vacuumSelector))
             puck.toggleAttribute('data-hp-3d-native', !!puck.dataset.mid && nativeMarkers.has(vacuumPickId(puck.dataset.mid)));
+          for (const lock of this.port.root().querySelectorAll<HTMLElement>(lockSelector))
+            lock.toggleAttribute('data-hp-3d-native', nativeMarkers.has(lockPickId(lock.dataset.openingId ?? '')));
         }, (event) => {
           if (!host) openingEvent = event;
           else if (this.host === host) this.onOutput(event);
@@ -542,9 +557,9 @@ export class CardPlan3d {
         // A return to the same preset can have the same backing values,
         // but the host must still receive the destination for interpolation.
         && !this.host.needsCameraSubmission && this.port.switchPhase() !== 'waiting' && !this.recovering) return;
-      const raisedDevice = '.dev[data-hp-3d-device]';
-      const targets = all || sceneChanged ? [...root.querySelectorAll<HTMLElement>(raisedDevice)]
-        : [...new Set([...this.measured.keys(), ...dirty])].filter(element => element.matches(raisedDevice) && root.contains(element));
+      const nativeSelector = '.dev[data-hp-3d-device],' + lockSelector;
+      const targets = all || sceneChanged ? [...root.querySelectorAll<HTMLElement>(nativeSelector)]
+        : [...new Set([...this.measured.keys(), ...dirty])].filter(element => element.matches(nativeSelector) && root.contains(element));
       if (all) {
         const owners = new Set(root.querySelectorAll<HTMLElement>('[data-hp-world],' + vacuumSelector));
         this.authored?.reconcileGlyphs(owners);
@@ -554,12 +569,14 @@ export class CardPlan3d {
       }
       const measurements = new Map<HTMLElement, MarkerMeasurement>();
       const markers = targets.flatMap(element => {
-        const id = element.dataset.id ?? '', placement = this.devices?.get(id);
-        const geometry = contacts?.volumeFaces(id);
+        const openingId = element.dataset.openingId;
+        const id = openingId === undefined ? element.dataset.id ?? '' : lockPickId(openingId);
+        const placement = openingId === undefined ? this.devices?.get(id) : this.locks?.get(openingId);
+        const geometry = openingId === undefined ? contacts?.volumeFaces(id) : lockFace;
         const diameter = placement?.deviceSize;
         if (!placement || !diameter || !geometry) return [];
         const height = placement.deviceHeight ?? presentation.sectionHeight, thickness = placement.deviceThickness;
-        const position = [placement.floorAnchor, diameter, height, thickness];
+        const position = [id, placement.floorAnchor, diameter, height, thickness];
         let measurement = this.measured.get(element);
         if (all || dirty?.has(element) || !measurement || !samePlan3dValues(measurement.geometry, geometry)
           || !samePlan3dValues(measurement.placement, position)) {
@@ -589,7 +606,14 @@ export class CardPlan3d {
         ...group, height: this.devices?.get(group.members[0])?.deviceHeight,
         thickness: this.devices?.get(group.members[0])?.deviceHeightLevel === 'auto' ? undefined : this.devices?.get(group.members[0])?.deviceThickness,
         opacity: Math.max(...group.members.map(id => opacityByMarker.get(id) ?? 1)),
-      }));
+      })) ?? [];
+      for (const marker of markers) {
+        if (!marker.id.startsWith(lockPickPrefix)) continue;
+        const [x, y] = marker.center, r = marker.diameter * OPENING_LOCK_OUTLINE_RATIO / 2;
+        outlines.push({ id: marker.id, members: [marker.id], diameter: marker.diameter,
+          height: marker.height, thickness: marker.thickness, opacity: 1, virtual: false,
+          outline: `M${x-r},${y}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0Z` });
+      }
       this.submitted = this.prepareScope();
       this.lastSync = { presentation, stamp, view: { ...nextView }, appearance, vacuum: this.vacuumFrame };
       this.host.present(presentation, nextView, [...markers, ...this.measuredVacuum], outlines, this.submitted?.stamp,

@@ -937,6 +937,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Lock
 
+&emsp;&emsp;In 3D, the lock appears as a small raised badge centred along its door opening at the wall-cut height. On an exterior door it sits indoors. On an interior door it sits on the side opposite the swing. Select the badge to open the door card.
+
 &emsp;&emsp;The opening card uses the exact lock/contact friendly names from Home Assistant, with distinct names beside their states. Another client's accepted deletion or rebinding updates or closes the card and cancels its old unlock confirmation.
 
 - `locked` uses a closed lock on green; `unlocked`/`open` uses an open lock on red;

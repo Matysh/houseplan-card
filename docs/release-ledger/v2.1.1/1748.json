@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1748,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "Improves visual placement and picking of the existing door lock badges in the established 3D View.",
+  "summary": {
+    "ru": "В 3D значки замков стали объёмными и располагаются по центру дверных проёмов на высоте среза стен.",
+    "en": "3D door locks use raised badges centred along their openings at the wall-cut height."
+  }
+}

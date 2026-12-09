@@ -36,10 +36,10 @@ import {
 import {
   floorFootprintGeometry, openingInnerFaceOffsetFromIndex,
   openingWallIndex as buildOpeningWallIndex, resolveOpeningWallAssociation,
-  wallBodiesGeometry,
+  wallBodiesGeometry, openingWallFaceHalfDepth,
   type OpeningWallIndex, type WallEntry,
 } from './wall-thickness';
-import { effectiveSwingDoorPosition, openingSwingDepth } from './opening-symbol-placement';
+import { effectiveSwingDoorPosition, openingSwingDepth, OPENING_LOCK_DIAMETER_RATIO, OPENING_LOCK_OUTLINE_RATIO } from './opening-symbol-placement';
 import { partitionOpeningFace } from './partition-openings';
 import { openingLockFloorPlacement } from './opening-symbol-placement';
 import { physicalBodyParts, type PartitionOpeningCut } from './physical-geometry';
@@ -965,7 +965,7 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
         `--hp-iso-room-hit-plane:${isoLocalPlaneCss(floorAnchor,visualOffset,camera,true,true)}`,
       ].join(';');
     }
-    if (kind === 'device') {
+    if (kind === 'device' || kind === 'opening-lock') {
       placement.deviceSize = core; placement.deviceHeight = visualOffset;
       placement.deviceThickness = height?.thickness; placement.deviceHeightLevel = height?.level;
     }
@@ -1051,13 +1051,16 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
   if (lockItems.length) {
     const openingWallIndex = input.openingWallIndex();
     for (const opening of lockItems) {
-      const lockPlacement = isoOpeningLockPlacement(opening, openingWallIndex, input.cellCm);
+      const diameter = input.floorAlignedMarkers ? baseDeviceUnits * OPENING_LOCK_DIAMETER_RATIO : undefined;
+      const shellDiameter = diameter ? diameter * OPENING_LOCK_OUTLINE_RATIO : undefined;
+      const lockPlacement = isoOpeningLockPlacement(opening, openingWallIndex, input.cellCm, shellDiameter);
       const floorAnchor = lockPlacement.floorAnchor;
-      const size = baseIconUnits * 0.62 * (input.floorAlignedMarkers ? 1 : ISO_ICON_SCALE);
-      const halfSize = isoRaisedOverlayHalfSize({ kind: 'opening-lock', size });
+      const halfSize: PlanPoint = shellDiameter ? [shellDiameter / 2, shellDiameter / 2]
+        : isoRaisedOverlayHalfSize({ kind: 'opening-lock', size: baseIconUnits * OPENING_LOCK_DIAMETER_RATIO * ISO_ICON_SCALE });
       const placement = place(
         'opening-lock', String(opening.id), floorAnchor,
-        halfSize, lockPlacement.preferredRoomId,
+        halfSize, lockPlacement.preferredRoomId, diameter, undefined,
+        diameter ? markerHeightGeometry(undefined, input.cellCm, wallHeight, diameter) : undefined,
       );
       locks.set(String(opening.id), placement);
       entries.push({
@@ -1134,7 +1137,26 @@ export function isoOpeningLockPlacement(
   opening: RenderOpening,
   openingWallIndex: OpeningWallIndex,
   cellCm: number,
+  outlineDiameter?: number,
 ): { floorAnchor: PlanPoint; preferredRoomId: string | null } {
+  if (outlineDiameter !== undefined) {
+    const axis = { x: opening.rx, y: opening.ry, angle: opening.angle, length: opening.rlen };
+    const association = resolveOpeningWallAssociation(openingWallIndex, axis, true);
+    // An exterior opening always keeps its lock inside. Between two rooms,
+    // place it opposite the leaf's opening direction, independent of hinges.
+    const negative = !!association.negative, positive = !!association.positive;
+    const side: -1 | 1 = negative !== positive ? (negative ? -1 : 1) : opening.flip_v ? -1 : 1;
+    const halfWall = opening.partitionHost
+      ? opening.partitionHost.depth / 2 : openingWallFaceHalfDepth(openingWallIndex, axis, side);
+    // Half a diameter of clear floor between the wall face and the rim.
+    const distance = halfWall + outlineDiameter;
+    const normal = (opening.angle + 90) * Math.PI / 180;
+    return {
+      floorAnchor: [opening.rx + Math.cos(normal) * side * distance,
+        opening.ry + Math.sin(normal) * side * distance],
+      preferredRoomId: association[side < 0 ? 'negative' : 'positive']?.roomId ?? null,
+    };
+  }
   const faceFlipV = !opening.flip_v;
   const gateFace = opening.type === 'gate'
     ? opening.partitionHost

@@ -54,7 +54,7 @@ export function readPlan3dMarkerFaces(
   const configured = Number(element.getAttribute('data-hp-3d-device'));
   const iconTurn = (isoReadingYaw(sceneYawDegrees) - sceneYawDegrees
     + (Number.isFinite(configured) ? configured : 0)) * Math.PI / 180;
-  const nodes = [...element.querySelectorAll<HTMLElement>('.device-core,.value-badge')];
+  const nodes = [...element.querySelectorAll<HTMLElement>('.device-core,.value-badge,.oplock-core')];
   if (nodes.length !== geometry.length) return;
   const faces: Plan3dMarkerFace[] = [];
   for (const [index, node] of nodes.entries()) {

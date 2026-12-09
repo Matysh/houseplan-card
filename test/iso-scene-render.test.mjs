@@ -126,6 +126,16 @@ test('#1474 raised geometry keeps the floor anchors through turns and fit', () =
       assert.deepEqual(entry.placement.visualScene,
         projectPlanPoint(entry.placement.floorAnchor,isoDisplayWallHeight(),camera));
       if(entry.kind==='room-label') continue;
+      if (entry.kind === 'opening-lock') {
+        const diameter = aligned.devices.get('device').deviceSize * .62;
+        const outline = diameter * 1.26875;
+        assert.equal(entry.placement.deviceSize, diameter);
+        assert.equal(entry.placement.deviceHeight, isoDisplayWallHeight());
+        assert.equal(entry.placement.deviceThickness, diameter * .24);
+        assert.ok(Math.abs(entry.placement.floorAnchor[0] - 50) < 1e-8);
+        assert.ok(Math.abs(entry.placement.floorAnchor[1] - (50 + 5 + outline)) < 1e-8);
+        continue;
+      }
       const previous=raised.entries.find(p=>p.id===entry.id && p.kind===entry.kind);
       assert.deepEqual(entry.placement.floorAnchor,previous.placement.floorAnchor,'saved point stays exact');
       const [a,b,c,d]=isoFloorMatrix(camera),[hx,hy]=previous.screenHalfSize.map(size=>size/1.12);
@@ -139,6 +149,13 @@ test('#1474 raised geometry keeps the floor anchors through turns and fit', () =
     assert.deepEqual(restored.devices.get('device').visualScene,raised.devices.get('device').visualScene,'default wall-top policy is restored');
   }
   const camera = {rotDeg:0,tiltDeg:45,xyScale:1,zScale:1,origin:[0,0],floorScaleY:Math.SQRT1_2};
+  for (const section of [1, 70, 220]) {
+    const rawSpace = { settings: { wall_section_height_cm: section } };
+    const placement = overlayScene({ ...input, rawSpace, camera, floorAlignedMarkers: true }).locks.get('door');
+    const height = isoDisplayWallHeight(rawSpace);
+    assert.equal(placement.deviceHeight, height);
+    assert.equal(placement.deviceThickness, Math.min(height, placement.deviceSize * .24));
+  }
   const masonry = wallRect(0,80,100,82);
   const marker = overlayScene({...input,structure:structureOf(masonry),contactMasonry:masonry,
     positionOf:()=>({x:50,y:0}),deviceBasePct:1,camera,floorAlignedMarkers:true}).devices.get('device');
@@ -364,6 +381,33 @@ test('opening-lock placement inherits the selected physical host side', () => {
   assert.equal(positive.preferredRoomId, 'north');
   assert.equal(negative.preferredRoomId, 'south');
   assert.ok(positive.floorAnchor[1] > 0 && negative.floorAnchor[1] < 0);
+});
+
+test('3D lock clears the full wall face and stays indoors for either exterior swing', () => {
+  const edge = (roomId, inward, half) => ({ roomId, inward, half, cm: half * 2,
+    a: [-50, 0], b: [50, 0], area: 1000, key: roomId });
+  const positive = edge('inside', [0, 1], 20), negative = edge('other', [0, -1], 30);
+  const opening = { id: 'door', type: 'door', rx: 0, ry: 0, rlen: 40, angle: 0,
+    flip_h: false, flip_v: false };
+  const diameter = 10;
+  for (const flip_v of [false, true]) {
+    for (const flip_h of [false, true]) {
+      const door = { ...opening, flip_v, flip_h };
+      for (const host of [positive, negative]) {
+        const indoor = isoOpeningLockPlacement(door, { adjacencyEps: .1, edges: [host] }, 5, diameter);
+        assert.equal(indoor.preferredRoomId, host.roomId);
+        assert.ok(Math.abs(indoor.floorAnchor[0]) < 1e-8, 'hinges do not move the lock along the opening');
+        assert.equal(indoor.floorAnchor[1] * host.inward[1] - host.half - diameter / 2, diameter / 2);
+      }
+      const betweenRooms = isoOpeningLockPlacement(door, { adjacencyEps: .1, edges: [positive, negative] }, 5, diameter);
+      assert.equal(betweenRooms.preferredRoomId, flip_v ? 'other' : 'inside');
+      assert.equal(betweenRooms.floorAnchor[1], flip_v ? -40 : 30);
+    }
+  }
+  const rotated = isoOpeningLockPlacement({ ...opening, angle: 90 }, { adjacencyEps: .1,
+    edges: [{ ...positive, a: [0, -50], b: [0, 50], inward: [-1, 0] }] }, 5, diameter);
+  assert.ok(Math.abs(rotated.floorAnchor[0] + 30) < 1e-8);
+  assert.ok(Math.abs(rotated.floorAnchor[1]) < 1e-8);
 });
 
 test('opening-lock scene keeps physical host ownership when spatial fallback points elsewhere', () => {

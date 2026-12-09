@@ -85,8 +85,8 @@ export class Plan3dCaptionLayer {
     }
     try { for (const root of pending) {
       const planar = root.matches('.roomlabel');
-      const nodes = planar ? [...root.children] : root.matches('.oplock')
-        ? [...root.querySelectorAll('.oplock-core')] : [...root.querySelectorAll(SATELLITES)];
+      // Door locks now share the physical device bodies, not camera-facing captions.
+      const nodes = planar ? [...root.children] : [...root.querySelectorAll(SATELLITES)];
       const pulses = root.querySelectorAll<HTMLElement>('.device-pulse');
       const paintForRoot: Caption[] = [];
       next.set(root, paintForRoot);

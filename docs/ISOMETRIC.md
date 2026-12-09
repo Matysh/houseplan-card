@@ -451,8 +451,13 @@ with masonry/openings. A nearer wall occludes furniture, while the far-wall
 monitor remains visible. Sunlight remains on the floor; room lighting also
 affects the mounted equipment and its separately placed computer tower.
 
-Devices, contacts, door locks, LED strips and room labels keep their saved
-plan anchors. Their top faces sit at the shared wall-cut height of 140 cm.
+Devices, contacts, LED strips and room labels keep their saved plan anchors.
+The default wall cut is 140 cm. The 3D lock badge is centred along its opening
+and its top follows the configured wall cut. Its body is 62% of the base
+device diameter. The gap between its outer rim and the physical wall face
+is half the outer diameter. Exterior doors keep the lock indoors. An interior
+door places it opposite the opening direction. The native body, rim and glyph
+share normal depth and hit testing with 3D devices (#1748).
 Device and label edges use fixed gray. Zigbee and battery edges use a darker
 version of their own colour. Device glyphs, values, badges, Zigbee, charge,
 locks and room captions share a reading direction. On the four diagonal

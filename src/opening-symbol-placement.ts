@@ -4,6 +4,10 @@ import type { ResolvedPartitionOpening } from './partition-openings';
 import { openingWallFaceHalfDepth, type OpeningWallIndex } from './wall-thickness';
 import { gridVisualUnits } from './grid-scale';
 
+/** Approved proportions of a native 3D opening lock. */
+export const OPENING_LOCK_DIAMETER_RATIO = 0.62;
+export const OPENING_LOCK_OUTLINE_RATIO = 1.26875;
+
 export interface OpeningFaceOffset {
   ox: number;
   oy: number;
