@@ -1,9 +1,10 @@
 import { visitSvgPath } from './svg-path-bounds.mjs';
 
-// Native artwork coordinates are centimeters. The invisible surface is
-// flattened much more finely than the editor's existing stroke hit slop.
-const FLATNESS = .08;
 const WELD = .015;
+// In native artwork units (cm), keep chord error below the weld tolerance
+// with room for rounded SVG coordinates: a stroke ending on a curve must
+// still meet the flattened curve instead of opening the bounded region.
+const FLATNESS = .01;
 const sub = ([x, y], [a, b]) => [x - a, y - b];
 const cross = ([x, y], [a, b]) => x * b - y * a;
 const dot = ([x, y], [a, b]) => x * a + y * b;

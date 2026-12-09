@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { FURNITURE, furnitureGraphic, furnitureRenderTransform } from '../test-build/furniture.js';
+import { pointInPolygon } from '../test-build/logic.js';
 import { GENERATED_FURNITURE_ART } from '../test-build/furniture-plan-art.generated.js';
 import { GENERATED_FURNITURE_SELECT_ART } from '../test-build/furniture-select-art.generated.js';
 import { parseSvgPath } from '../test-build/pdf/svg-path.js';
@@ -28,6 +29,17 @@ test('#1752: broken contour joins into a silhouette, disconnected strokes alone 
   assert.deepEqual(svgPathBounds(withDetails), svgPathBounds(onlyOutline));
   assert.deepEqual(svgPathBounds(onlyOutline), { minX: 0, minY: 0, maxX: 20.002, maxY: 20 });
   assert.equal(furnitureHitSilhouette('M0 0H20 M20 0V10'), '');
+});
+
+test('#1752: right back cushions stay inside the silhouette where strokes end on a curve', () => {
+  for (const [id, point] of [
+    ['sofa_three_seat', [186, 10]],
+    ['sofa_corner_right', [200, 11]],
+  ]) {
+    const parts = GENERATED_FURNITURE_SELECT_ART[id].split('Z').filter(Boolean)
+      .map(d => parseSvgPath(d).map(({ x, y }) => [x, y]));
+    assert.ok(parts.some(poly => pointInPolygon(point, poly)), id);
+  }
 });
 
 // #584. Контракт задачи говорит о ВИДИМОМ габарите, поэтому и проверять надо

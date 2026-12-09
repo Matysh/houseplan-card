@@ -99,13 +99,8 @@ function cubicExtrema(p0, p1, p2, p3) {
   return values;
 }
 
-/**
- * Границы рисунка пути: `{ minX, minY, maxX, maxY }`.
- *
- * Точки управления в габарит НЕ входят: считаются настоящие экстремумы кривых,
- * иначе контракт «рисунок заполняет бокс» проверялся бы по выпуклой оболочке и
- * пропускал бы поля.
- */
+/** Visits absolute coordinates. Arcs and quadratic curves emit cubics;
+ * a closing Z emits a line back to the current subpath's start. */
 export function visitSvgPath(d, { move, line, curve }) {
   const tokens = String(d).match(/[AaCcHhLlMmQqSsTtVvZz]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:[eE][-+]?\d+)?/g) || [];
   let x = 0, y = 0, startX = 0, startY = 0;
@@ -163,6 +158,13 @@ export function visitSvgPath(d, { move, line, curve }) {
   }
 }
 
+/**
+ * Границы рисунка пути: `{ minX, minY, maxX, maxY }`.
+ *
+ * Точки управления в габарит НЕ входят: считаются настоящие экстремумы кривых,
+ * иначе контракт «рисунок заполняет бокс» проверялся бы по выпуклой оболочке и
+ * пропускал бы поля.
+ */
 export function svgPathBounds(d) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const noteX = (value) => { minX = Math.min(minX, value); maxX = Math.max(maxX, value); };
