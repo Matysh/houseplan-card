@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38969,
+  "revision": 38970,
   "nextTicket": 952,
   "nextFence": 952,
   "tasks": {
@@ -7922,24 +7922,12 @@
       }
     },
     "1750": {
-      "requestId": "spec:1750:3251cfc9da1f384d2a0e21861661081bae1cc927698e698831aedac0be71e101",
-      "contextDigest": "3251cfc9da1f384d2a0e21861661081bae1cc927698e698831aedac0be71e101",
+      "requestId": "spec:1750:407bfa85ae492c4f3ef3b66a309f57eee82a50cc5d8375f6b9396da312cd5dc0",
+      "contextDigest": "407bfa85ae492c4f3ef3b66a309f57eee82a50cc5d8375f6b9396da312cd5dc0",
       "base": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1796834546666,
-      "retry": {
-        "eventId": "github:48350791112:1:label:spec-retry",
-        "at": 1796834212379,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48351296900",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1796835170271
     }
   },
   "reviewPublications": {
@@ -7993,6 +7981,19 @@
       "presentation": {
         "round": 1,
         "occurredAt": "2026-12-09T16:49:19.972Z"
+      }
+    },
+    "spec:1750:spec:1750:407bfa85ae492c4f3ef3b66a309f57eee82a50cc5d8375f6b9396da312cd5dc0": {
+      "issue": 1750,
+      "kind": "spec",
+      "requestId": "spec:1750:407bfa85ae492c4f3ef3b66a309f57eee82a50cc5d8375f6b9396da312cd5dc0",
+      "materialSha": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
+      "expectedBase": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
+      "patchId": "407bfa85ae492c4f3ef3b66a309f57eee82a50cc5d8375f6b9396da312cd5dc0",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-09T16:52:50.271Z"
       }
     }
   },
@@ -8107,6 +8108,10 @@
       "digest": "d2617b9be3cb3c90628a9b89f9ff1d576fd5e54d57f1748bb099ddbaa3a60dde",
       "issue": 1744
     },
+    "github:48354492500:1:spec:1750:spec-request": {
+      "digest": "92c0920bb77547a9759df9eb4f84085d09cc22d219d77576ebe6f0c9a6587ece",
+      "issue": 1750
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8210,6 +8215,22 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "github:48354492500:1:spec:1750:spec-request:spec-resubmitted:1750": {
+      "digest": "92c0920bb77547a9759df9eb4f84085d09cc22d219d77576ebe6f0c9a6587ece",
+      "issue": 1750,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1750,
+        "at": 1796835170271,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1750:407bfa85ae492c4f3ef3b66a309f57eee82a50cc5d8375f6b9396da312cd5dc0",
+        "reviewChanges": "Сверены построчные результаты опубликованного v2.1.1 и локальная синтетика с другой подготовкой. На локальной трассе есть события DroppedFrame, A/B показывает цену обработки изолированной пары и отдельных фильтров. Сохраняем единый контроллер; лабораторные отключения не переносятся в продукт. Особое внимание — первому Plan после смены этажа при загруженном рантайме, прозрачности перекрытых маркеров и обязательной отдельной ручной приёмке.\n\n### Исправления по предыдущему ревью\n\n[Ревью ТЗ, раунд 1](https://github.com/Matysh/houseplan-card/issues/1750#issuecomment-7558673046).\n\n- Расхождение исходных данных: скачан и прочитан `measurement.json` v2.1.1; спорные строки и все три счётчика приведены отдельно. Исторический прогон сменяет этажи после resize, сбрасывая готовые слои; локальный — повторно открывает уже готовый Plan на том же этаже. Формально разделены состояние рантайма и состояние сцены и добавлена реплика одинаковой последовательности с анализом инвалидации ключей; цель не признана выполненной по другому сценарию.\n- Конечная альфа: записан CSS `filter: opacity(0.35)` в покое Plan, сохранение собственной альфы и перекрытий, а также требование точной передачи на settle.\n- Вместо одной проверки идентичности DOM добавлены дельты `planStatic`, `planNodes` и `planSnap` и проверка актуальности после правки.\n- AC1/AC2 теперь называются поля штатного отчёта, отдельно указано включение `settling` в `rafSamples`. Данные A/B приведены, но не подменяют проверку будущего кандидата.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
