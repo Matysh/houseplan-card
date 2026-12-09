@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2260,
+  "revision": 2261,
   "active": "beta212b1-20261210",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -618070,7 +618070,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.2-beta.1",
         "candidate": "c04e42715711421a37404184a7c8c4434d830f4f",
         "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
         "issues": [
@@ -630570,6 +630570,147 @@
         "selectionDigest": "c233f7f112ed5add69781d36b368e722fef280bdfadc1a8db5d518d286a76491",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.2-beta.1",
+          "candidate": "c04e42715711421a37404184a7c8c4434d830f4f",
+          "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
+          "issues": [
+            {
+              "number": 1734,
+              "commits": [
+                "1be78a6b5d089c4a4f1af06877ec6814dd02300a",
+                "af78616eaa68b996f5311f895c39ecf5b9f47449",
+                "e731cb65a5b5594d6255434090b457914b2e522b"
+              ]
+            },
+            {
+              "number": 1736,
+              "commits": [
+                "f0166b0217ffc32fb5a4d1ad11006f145cc35452"
+              ]
+            },
+            {
+              "number": 1737,
+              "commits": [
+                "c401539434d6b1b700e063fb3626ee21ba38b7bd"
+              ]
+            },
+            {
+              "number": 1738,
+              "commits": [
+                "bf3d54bc0dbbead64614ae28846df3c199ab5e6c",
+                "ec7ac32caae7a47b48835240e10b1ca9821a5865"
+              ]
+            },
+            {
+              "number": 1739,
+              "commits": [
+                "31e5fff445086fbbd3161c4af301d35b9963e1db",
+                "6dd7ab3d774b05d7515d83318734efe63cad8e89"
+              ]
+            },
+            {
+              "number": 1740,
+              "commits": [
+                "1ccb077e98b1674e91245533b7140a58ebc94564",
+                "f51598086e72020ce0352e3cef2031e96dc07a1c"
+              ]
+            },
+            {
+              "number": 1741,
+              "commits": [
+                "b06ecdb897dd79b82756b00a6c68801584e91077"
+              ]
+            },
+            {
+              "number": 1742,
+              "commits": [
+                "4983bf410709d0ea543432bcf844bd1608e6818c"
+              ]
+            },
+            {
+              "number": 1744,
+              "commits": [
+                "15fae9009a07f205027535c28790b365b58d7f3b"
+              ]
+            },
+            {
+              "number": 1745,
+              "commits": [
+                "c04e42715711421a37404184a7c8c4434d830f4f",
+                "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+                "dff88bce6acbce5a496a788333b33136b27536f0"
+              ]
+            },
+            {
+              "number": 1748,
+              "commits": [
+                "fb162e27571c490af0c804b1277fc59b71e01d28"
+              ]
+            },
+            {
+              "number": 1749,
+              "commits": [
+                "9987b87e73955d60e9ce2c000939f5ffcd71e1e0"
+              ]
+            },
+            {
+              "number": 1750,
+              "commits": [
+                "d9d414d9a2292197f0d0f61a972863a7d167f2f9"
+              ]
+            },
+            {
+              "number": 1751,
+              "commits": [
+                "2e2244df6a51d5dafb6cb4e2ee60c2890dc9bde0",
+                "c8ee3d7c6088ec0644348b6325baf1f9d2d82107"
+              ]
+            },
+            {
+              "number": 1752,
+              "commits": [
+                "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
+                "c04e42715711421a37404184a7c8c4434d830f4f"
+              ]
+            },
+            {
+              "number": 1753,
+              "commits": [
+                "1a4058eb3d32703be4fe334fc034222f763cdcd9",
+                "5a7e3c2b2d143d5838818302f79b1474ffc85724"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1734,
+          1736,
+          1737,
+          1738,
+          1739,
+          1740,
+          1741,
+          1742,
+          1744,
+          1745,
+          1748,
+          1749,
+          1750,
+          1751,
+          1752,
+          1753
+        ],
+        "version": "2.1.2-beta.1",
+        "body": "<!-- release: v2.1.2-beta.1 -->\n## House Plan 2.1.2-beta.1\n\nВ настройках каждого пространства можно загрузить одно фоновое изображение на весь день или выбрать разные изображения для дня, заката, ночи и рассвета. [#1745](https://github.com/Matysh/houseplan-card/issues/1745)\n\nВ 3D значки дверных замков стали объёмными и располагаются по центру проёмов. Основания стоящих на полу моделей больше не мерцают при повороте камеры. Поправили сторону, с которой видны закрытые шторы на глухих створках. [#1748](https://github.com/Matysh/houseplan-card/issues/1748) · [#1753](https://github.com/Matysh/houseplan-card/issues/1753) · [#1736](https://github.com/Matysh/houseplan-card/issues/1736)\n\nВ редакторе подложки мебель можно выбрать кликом внутри контура. После смены этажа редактор плана открывается без ожидания подготовки узлов стен. [#1752](https://github.com/Matysh/houseplan-card/issues/1752) · [#1750](https://github.com/Matysh/houseplan-card/issues/1750)\n\n## English\n\nSet a background image for each space. Use one image all day or choose separate images for day, dusk, night, and dawn. [#1745](https://github.com/Matysh/houseplan-card/issues/1745)\n\nIn 3D, door locks now have raised badges centered along their openings. Floor-level models stay steady when the camera turns, and closed blinds on fixed window panes appear on the correct side. [#1748](https://github.com/Matysh/houseplan-card/issues/1748) · [#1753](https://github.com/Matysh/houseplan-card/issues/1753) · [#1736](https://github.com/Matysh/houseplan-card/issues/1736)\n\nIn the Background editor, click inside a piece of furniture to select it. After switching floors, the Plan editor opens without waiting for wall-node preparation. [#1752](https://github.com/Matysh/houseplan-card/issues/1752) · [#1750](https://github.com/Matysh/houseplan-card/issues/1750)\n\n[Состав версии / Full changelog](https://github.com/Matysh/houseplan-card/milestone/23)\n",
+        "technical": {
+          "ru": "## v2.1.2-beta.1 — 2026-12-10\n\n- Обновили houseplan.tech до v2.1.1, описали автономный редактор и ИИ-черновики, восстановили русский адрес и зафиксировали ручное обновление сайта при каждом stable (#1741).\n\n- Основания 3D-моделей, стоящих вплотную к полу, больше не мерцают при повороте камеры (#1753).\n- В редакторе подложки мебель выделяется кликом внутри контура, а не только по линиям (#1752).\n- В 3D значки замков стали объёмными и располагаются по центру дверных проёмов на высоте среза стен. (#1748)\n\n- Зафиксировали парные замеры смены этажа и подтвердили, что каталожная мебель в плоском виде не запускает 3D (#1742).\n\n- После смены этажа переход в редактор плана начинается без ожидания подготовки узлов стен (#1750).\n- Для каждого пространства можно задать одно изображение фона на весь день или разные изображения для дня, заката, ночи и рассвета (#1745).\n\n- Описаны требования WebGL 2, рекомендуемые устройства для 3D и переход в 2D (#1749).\n- Вынесли логику и диалоги ИИ-черновиков этажей из основной карточки, не меняя их работу (#1744).\n- Восстановили статическую проверку DOM-контракта ИИ-диалогов, выбора ограждения и цвета отделки (#1751).\n\n- Проверка радара и предпросмотр импорта больше не вызывают предупреждение Home Assistant об устаревшем доступе к реестру устройств (#1740).\n- При возврате stable или hotfix в dev невыпущенные записи остаются в своём разделе журнала изменений (#1738).\n\n- В 3D закрытые шторы глухих створок теперь рисуются с той же стороны стекла, что и у остальных створок окна. (#1736)\n\n- Три модуля backend-тестов объявляют зависимость от Home Assistant; ночная проверка качества backend-тестов снова проходит (#1734).\n\n- `finish` проверяет git-личность до входа в очередь, прерывает неудавшийся rebase ветки задачи, делает паузы между конкурирующими записями очереди; изменённые backend-тесты выбирают проверку гигиены backend (#1737).\n\n- Генерируемая карта иконок демо-стенда больше не хранится в Git, поэтому подготовка браузерных проверок не оставляет checkout грязным; UI Lab строит карту из исходников при запросе (#1739).",
+          "en": "## v2.1.2-beta.1 — 2026-12-10\n\n- Refresh houseplan.tech through v2.1.1, document the standalone editor and MCP drafts, restore the Russian URL alias, and record manual stable-site maintenance (#1741).\n\n- Keep the base of floor-level 3D models from flickering against the floor when the camera turns (#1753).\n- Select furniture in the Background editor by clicking inside its outline as well as on its edges (#1752).\n- 3D door locks use raised badges centred along their openings at the wall-cut height. (#1748)\n\n- Record the paired Flat floor-switch measurements and confirm that Flat catalog furniture does not start 3D rendering (#1742).\n\n- Start the transition into the Plan editor without waiting for wall-node preparation after switching floors (#1750).\n- Set a background image for each space, with one file for all day or separate files for day, dusk, night, and dawn (#1745).\n\n- Document WebGL 2, the hardware recommended for 3D, and how to switch to 2D (#1749).\n- Move the AI floor draft workflow and dialogs out of the main card without changing how they work (#1744).\n- Restore the static DOM contract check for the AI floor dialogs, railing selector and finish color control (#1751).\n\n- Avoid Home Assistant device registry deprecation warnings during radar validation and import preview (#1740).\n- Keep unreleased entries separate from the published changelog when returning a stable or hotfix release to dev (#1738).\n\n- Draw closed blinds on fixed 3D window sashes on the same side of the glass as the other sashes. (#1736)\n\n- Declare the Home Assistant requirement in three backend test modules so the nightly backend quality check passes again (#1734).\n\n- Check the Git committer before finish enters the queue, abort a failed task-branch rebase, pause between contended queue writes and select the backend hygiene check for changed backend test modules (#1737).\n\n- Stop tracking the generated demo icon map, so browser preparation no longer leaves the checkout dirty; UI Lab builds the map from sources on request (#1739)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -638021,7 +638162,8 @@
     "ship-review:prepare:341da7cb-4af8-45bf-a09c-752a8186f129": "ba961c75418c82507015e4249b4f5091c07c200a6d4fb1c40bdf5692f4b2770e",
     "ship-review:result:9b7d1111-d52c-475e-aaad-593fc1f26e37": "cd5ca4286d5b422c08d392292fde229e7a1a5caacd135cf4dd4fe7c35bacd1e8",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:runner-report": "42de7d75d1cb42392a8c2f7953fb43e802711ab2c4b58c2764844326db9c3584",
-    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:metrics": "bf5f584850e25d39eb2b49c119debcb459e17958339d2a5576b667723eee0654"
+    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:metrics": "bf5f584850e25d39eb2b49c119debcb459e17958339d2a5576b667723eee0654",
+    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:prepared:0ed809bd-9e7c-4f2a-a4ab-4ccd8771541f": "d9648aee5abfccb98e2b32e663bcc7bebc6cb9ef327472a46b4d0d162ddf2d26"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
