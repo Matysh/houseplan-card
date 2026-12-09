@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38178,
+  "revision": 38179,
   "nextTicket": 936,
   "nextFence": 936,
   "tasks": {
@@ -4574,43 +4574,6 @@
         "sourceSha": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573"
       }
     },
-    "1655": {
-      "issue": 1655,
-      "branch": "codex/1655-beta4-stable-audit",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "cb6dbce1a5e35a5a86c9526eca3eaebba1665573",
-      "mergedSha": "b5b9ed0eeca9be275dac6101eabe457823d840cc",
-      "mergedAt": 1796277798054,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 20
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "b5b9ed0eeca9be275dac6101eabe457823d840cc"
-      }
-    },
     "1656": {
       "issue": 1656,
       "branch": "issue/1656-release-return-70950b0ec2c4",
@@ -7040,7 +7003,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "6bb0077099665aa6e234634c96d7ea0124b188dc"
       }
     }
   },
@@ -7963,6 +7927,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48258618757:1:1732": {
+      "digest": "8dad19a80e5451d72fdff0075d0a7d2cc16aece89410b966c9fa98e9904a18a9",
+      "issue": 1732,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1732,
+        "at": 1796804207931,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6bb0077099665aa6e234634c96d7ea0124b188dc"
       }
     }
   },
