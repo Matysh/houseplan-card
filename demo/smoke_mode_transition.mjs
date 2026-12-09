@@ -12,6 +12,7 @@ const lazyScene = await page.evaluate(async () => {
   const test = window.__hpTest;
   const hasPlanInk = () => !!card.renderRoot.querySelector('[data-hp-mode-layer="plan-base"] .hp-plan-only-layer');
   const planBuilds = () => card._editorRuntime.modeSceneBuilds.planStatic + card._editorRuntime.modeSceneBuilds.planNodes;
+  const counts = () => ['planStatic', 'planNodes', 'planSnap'].map(name => card._editorRuntime.modeSceneBuilds[name]);
   const firstFloor = card._space;
   const another = card._model.find(space => space.id !== firstFloor).id;
   const sharedRooms = () => card.renderRoot.querySelector('[data-hp-mode-layer="rooms"]');
@@ -30,12 +31,29 @@ const lazyScene = await page.evaluate(async () => {
   const beforeSwitch = planBuilds();
   await test.switchSpace(another);
   const nextFloorLeavesPlanCold = !hasPlanControls() && planBuilds() === beforeSwitch && sharedRooms() === roomsBefore;
-  await test.setMode('plan');
+  const startCounts = counts();
+  let firstFrame = null;
+  const apply = card._applyModeTransitionFrame;
+  card._applyModeTransitionFrame = function (state) {
+    const first = firstFrame === null && state.targetMode === 'plan' && state.phase === 'running' && state.progress > 0;
+    if (first) firstFrame = { before: counts(), after: null, checkpoint: null,
+      slideRetired: card._slideTimer === undefined && !card.renderRoot.querySelector('.zoomwrap.slide-left,.zoomwrap.slide-right') };
+    const result = apply.call(this, state);
+    if (first) {
+      firstFrame.after = counts();
+      queueMicrotask(() => { firstFrame.checkpoint = counts(); });
+    }
+    return result;
+  };
+  try { await test.setMode('plan'); } finally { card._applyModeTransitionFrame = apply; }
+  const firstFrameUsesExistingPlan = firstFrame?.slideRetired === true && ['before', 'after', 'checkpoint'].every(
+    phase => firstFrame[phase]?.every((count, i) => count === startCounts[i]));
+  const newFloorBuildsAllCurrentInk = counts().every((count, i) => count > startCounts[i]);
   const newFloorOpensWithInk = card._space === another && hasPlanInk() && planBuilds() > beforeSwitch && !warmInk.isConnected;
   await test.setMode('view');
   await test.switchSpace(firstFloor);
   return { installLeavesPlanCold, devicesLeavesPlanCold, planOpensWithInk, sameFloorRetainsInk,
-    nextFloorLeavesPlanCold, newFloorOpensWithInk };
+    nextFloorLeavesPlanCold, firstFrameUsesExistingPlan, newFloorBuildsAllCurrentInk, newFloorOpensWithInk };
 });
 
 const result = await page.evaluate(async () => {

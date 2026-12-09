@@ -4,6 +4,7 @@
 
 - Record the paired Flat floor-switch measurements and confirm that Flat catalog furniture does not start 3D rendering (#1742).
 
+- Start the transition into the Plan editor without waiting for wall-node preparation after switching floors (#1750).
 - Set a background image for each space, with one file for all day or separate files for day, dusk, night, and dawn (#1745).
 
 - Document WebGL 2, the hardware recommended for 3D, and how to switch to 2D (#1749).

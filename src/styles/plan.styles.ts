@@ -93,6 +93,11 @@ export const planStyles = css`
     }
     .stage.mode-transition :is(.room,.hp-mode-room),
     .stage.mode-transition .dev { transition:none; }
+    /* Whole-slot opacity already owns visibility during the shared motion;
+       newly inserted Plan controls need no separate per-child style pass. */
+    .stage.mode-transition :is([data-hp-mode-layer="plan-base"],[data-hp-mode-layer="plan-ink"]) .hp-plan-only-layer {
+      opacity:1!important;
+    }
     .stage.mode-transition .hp-mode-scene-svg { overflow:visible;clip-path:inset(-25%); }
     /* Adjacent room regions partition one floor. Add their antialiased
        coverage in an isolated layer instead of source-over darkening the
@@ -1155,9 +1160,8 @@ export const planStyles = css`
        layer and stay opaque and interactive here. filter: opacity()
        multiplies the marker's own opacity (.unavail), as the Background
        layer opacity does. */
-    .stage.markup .devlayer .dev {
-      filter: opacity(0.35);
-    }
+    .stage.markup .devlayer { --hp-mode-marker-filter: opacity(0.35); }
+    .devlayer .dev { filter: var(--hp-mode-marker-filter, none); }
     /* Native inert on each marker owns Plan input without restyling every face descendant. */
     /* mode frames: the edit modes are visible at a glance */
     .stage.mode-plan {

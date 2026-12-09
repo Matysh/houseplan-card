@@ -9,6 +9,7 @@ import type { ServerConfig } from './types';
 import { totalCleanFloorAreaM2 } from './summary-panel-metrics';
 import { payloadBytes } from './floor-cache-store';
 import { geometryWorkSnapshot } from './geometry-work';
+import { prepareWallNodeTopology } from './wall-node-topology';
 
 /** Same pure canonical algorithms in worker and one honest degraded fallback. */
 async function computeFloorJobImpl(job: FloorJob, signal?: AbortSignal): Promise<FloorJobResult> {
@@ -18,6 +19,8 @@ async function computeFloorJobImpl(job: FloorJob, signal?: AbortSignal): Promise
     const config = { spaces: [job.raw] } as ServerConfig;
     return { area: totalCleanFloorAreaM2(config, spaceModels(config)), ms: performance.now() - started };
   }
+  if (job.kind === 'wall-node-topology')
+    return { wallNodeTopology: prepareWallNodeTopology(job.modelVersion, job.raw), ms: performance.now() - started };
   let frame: unknown, hit = false;
   if (job.memory) frame = decodeGeometryValue(job.memory);
   if (job.kind === 'geometry' && job.disk) try {

@@ -2,10 +2,10 @@
  * Preview has no route into a config/history writer. */
 import { nothing, render, svg, type TemplateResult } from 'lit';
 import { NORM_W, GRID_STEP_N } from './canvas-constants';
-import { commitWallSegmentModel, WallSegmentModelError } from './wall-segment-model';
+import { prepareWallNodeTopology, type WallNodeTopology } from './wall-node-topology';
 import { canonicalizeConfigGeometryInPlace } from './coordinate-canonicalization';
 import { applyNodeMove, pickWallNode, prepareNodeMove, resolveNodeMoveSnap, structuralNodeWalls,
-  structuralWallNodes, sameNodePoint, type NodeMoveIntent, type NodeMovePlan,
+  sameNodePoint, type NodeMoveIntent, type NodeMovePlan,
   type NodeMoveSpace, type NodePoint, type WallNode, type NodeMoveReason } from './wall-node-move';
 import type { ServerConfig } from './types';
 import type { NodePreviewScene } from './wall-node-preview';
@@ -69,7 +69,6 @@ interface PendingNodeMove {
   session: Session; point: NodePoint; axis: string | null; guide: string | null;
   merge: WallNode | null; attach: NodeAttachTarget | null; ambiguousAttach: boolean;
 }
-interface NodeTopology { nodes: WallNode[]; source: NodeMoveSpace }
 type NodePaintStyle = Partial<Record<'mask' | 'opacity' | 'transition', string>>;
 interface NodePaintOverride { original: NodePaintStyle; applied: NodePaintStyle; requested: NodePaintStyle }
 const nodePaintProperties = ['mask', 'opacity', 'transition'] as const;
@@ -83,7 +82,7 @@ const nodeMasonrySelector = '.wallbodies, .room-outline, .seg, .zerowall, .plan-
 
 export class WallNodeEditor {
   private session: Session | null = null;
-  private cache: { space: string; identity: string; data: NodeTopology | null } | null = null;
+  private cache: { space: string; identity: string; data: WallNodeTopology | null } | null = null;
   private tail = false;
   private touched = new Map<SVGElement, NodePaintOverride>();
   private liveRoots: SVGGElement[] = [];
@@ -116,30 +115,41 @@ export class WallNodeEditor {
   get invalid(): NodeMoveReason | null { return this.session?.invalid || null; }
   get unitsPerPixel(): number { return this.port.unitsPerPixel(); }
 
-  private nodes(): NodeTopology | null {
+  private topologyInput() {
     const ctx = this.port.context(), config = this.port.config();
     const raw = config?.spaces.find(s => s.id === ctx.space) as NodeMoveSpace | undefined;
     if (!raw || !config) return null;
-    const identity = JSON.stringify(raw);
-    if (this.cache?.space === ctx.space && this.cache.identity === identity) return this.cache.data;
+    const modelVersion = config.model_version;
+    return { space: ctx.space, revision: ctx.revision, identity: JSON.stringify([modelVersion, raw]), raw, modelVersion };
+  }
+
+  /** Accepted only by the still current transition/space/geometry owner. */
+  async prepareTopology(
+    load: (modelVersion: ServerConfig['model_version'], raw: NodeMoveSpace) => Promise<WallNodeTopology | null | undefined>,
+    owns: () => boolean,
+  ): Promise<boolean> {
+    const input = this.topologyInput();
+    if (!input || !owns()) return false;
+    if (this.cache?.space === input.space && this.cache.identity === input.identity) return true;
+    const data = await load(input.modelVersion, input.raw), current = this.topologyInput();
+    if (data === undefined || !owns() || !current || current.space !== input.space
+      || current.revision !== input.revision || current.identity !== input.identity) return false;
+    this.cache = { space: input.space, identity: input.identity, data };
+    return true;
+  }
+
+  private nodes(): WallNodeTopology | null {
+    const input = this.topologyInput();
+    if (!input) return null;
+    if (this.cache?.space === input.space && this.cache.identity === input.identity) return this.cache.data;
     // A legacy read/hover is never materialised into the authoritative carrier.
     // Its local snapshot is discarded on cancel; accepted edit migrates once.
-    let source: NodeMoveSpace;
-    try {
-      source = commitWallSegmentModel({ ...config, spaces: [raw] }).config.spaces[0] as NodeMoveSpace;
-    } catch (error) {
-      if (!(error instanceof WallSegmentModelError)) throw error;
-      // Reads may contain legacy-invalid IDs. Never repair them or crash Select:
-      // omit unsafe handles and retain the strict validation of actual writes.
-      this.cache = { space: ctx.space, identity, data: null };
-      return null;
-    }
-    const nodes = structuralWallNodes(source);
-    this.cache = { space: ctx.space, identity, data: { source, nodes } };
+    const data = prepareWallNodeTopology(input.modelVersion, input.raw);
+    this.cache = { space: input.space, identity: input.identity, data };
     return this.cache.data;
   }
 
-  private pick(data: NodeTopology, event: PointerEvent) {
+  private pick(data: WallNodeTopology, event: PointerEvent) {
     const units = this.port.unitsPerPixel();
     return pickWallNode(data.nodes, this.port.screenPoint(event), units, this.port.hitRadius(units));
   }

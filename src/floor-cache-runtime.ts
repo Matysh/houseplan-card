@@ -6,6 +6,7 @@ import { decodeGeometryValue, type GeometryWire } from './floor-cache-codec';
 import { isFloorGeometryFrame, type FloorGeometryFrame, type FloorGeometryInput } from './floor-geometry-frame';
 import type { LightBarrierRevision } from './glow-scene';
 import { validFloorPreview, type FloorPreview } from './floor-cache-preview';
+import type { WallNodeTopology } from './wall-node-topology';
 interface Selection {
   authority: object; connection: number; scope?: string;
   input: FloorGeometryInput; persistentKey: string; fitKey: string; light: LightBarrierRevision;
@@ -390,6 +391,22 @@ export class FloorCacheRuntime {
     if (this.metrics.producers.length > 50) this.metrics.producers.shift();
     this.rememberArea(key, result.area);
     return result.area;
+  }
+  async wallNodeTopology(
+    modelVersion: Extract<FloorJob, { kind: 'wall-node-topology' }>['modelVersion'],
+    raw: Extract<FloorJob, { kind: 'wall-node-topology' }>['raw'],
+    accepted: () => boolean,
+  ): Promise<WallNodeTopology | null | undefined> {
+    const selection = this.selected, sequence = this.sequence;
+    if (this.disposed || this.pending || this.failure || selection && selection.input.raw.id !== raw.id || !accepted())
+      return undefined;
+    // Supplemental work does not replace a real navigation or light request.
+    // Canonically prepared floors need not have an L1/L2 cache selection.
+    // This job uses the caller's current detached input and never publishes to
+    // either geometry cache.
+    const result = await this.scheduler.run({ kind: 'wall-node-topology', modelVersion, raw }, 'summary');
+    return this.disposed || sequence !== this.sequence || !accepted()
+      ? undefined : result?.wallNodeTopology;
   }
   persistArea(raw: FloorGeometryInput['raw'], key: string, value: number | null, accepted: () => boolean): void {
     const selection = this.selected;

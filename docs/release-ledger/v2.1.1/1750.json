@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1750,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "Reduces blocking work and compositor overhead in the existing Plan editor transition without changing document or editor semantics.",
+  "summary": {
+    "ru": "После смены этажа переход в редактор плана начинается без ожидания подготовки узлов стен.",
+    "en": "Start the transition into the Plan editor without waiting for wall-node preparation after switching floors."
+  }
+}

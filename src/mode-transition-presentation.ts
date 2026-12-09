@@ -66,6 +66,7 @@ interface ModeTransitionPresentationHost {
   stageBg(display: SpaceDisplay): string;
   cssColor(value: string, fallback: string): string;
   viewOr(base: number[]): ModeViewBox;
+  planControlsVisual(visual: ModeVisualState): ModeVisualState;
   requestModeSceneUpdate(): void;
   saveZoom(): void;
   warmPatch(patch: Partial<WarmEntry>): void;
@@ -133,7 +134,7 @@ export class ModeTransitionPresentation {
     // yet, but `_modeTransitionVisual` is already the exact painted endpoint.
     // A rapid second click must retarget from that frame instead of rebuilding
     // an approximation from the newly committed logical mode.
-    const presented = this.host.modeTransition.presented || this.host.modeTransitionVisual;
+    const presented = this.host.modeTransitionVisual || this.host.modeTransition.presented;
     if (presented) return { ...presented, viewport: {
       ...presented.viewport, viewBox: this.host.physicalCamera(presented.viewport, presented.stageWidth, presented.stageHeight).viewBox,
     } };
@@ -201,7 +202,6 @@ export class ModeTransitionPresentation {
     const root = this.host.renderRoot;
     const owner = this.styles;
     const planFade = this.host.mode === 'plan' || !!visual.planWeight || !!this.host.modeTransition.state?.from.planWeight;
-    const devices = planFade ? this.nodes('.devlayer .dev') : [];
     const motion = this.host.modeTransition.state;
     const moving = motion?.phase === 'running';
     const varies = (weight: (value: ModeVisualState) => number): boolean => !!motion && weight(motion.from) !== weight(motion.to);
@@ -243,21 +243,24 @@ export class ModeTransitionPresentation {
       layer('zero-view', v => v.architectureOpacity * v.viewWeight);
       layer('zero-editor', v => v.architectureOpacity * v.editorWeight);
       layer('editor-guides', v => v.editorWeight);
-      layer('plan-base', v => v.planWeight ?? 0);
-      layer('plan-ink', v => v.planWeight ?? 0);
+      layer('plan-base', v => v.planControlsWeight ?? v.planWeight ?? 0);
+      layer('plan-ink', v => v.planControlsWeight ?? v.planWeight ?? 0);
       layer('glow', v => v.glowWeight ?? v.viewWeight);
       layer('led', () => 1);
       // Add premultiplied room endpoint coverage inside one temporary isolation.
       const roomCrossfade = varies(v => v.planWeight ?? 0);
       set('[data-hp-mode-pair="rooms"]', 'isolation', roomCrossfade ? 'isolate' : 'auto');
-      set('[data-hp-mode-pair="rooms"] > svg', 'mix-blend-mode', roomCrossfade ? 'plus-lighter' : 'normal');
+      // The first SVG paints into a transparent isolated group. Source-over
+      // and additive blending give identical premultiplied pixels there;
+      // only the second SVG actually blends with another surface.
+      set('[data-hp-mode-pair="rooms"] > svg:last-child', 'mix-blend-mode', roomCrossfade ? 'plus-lighter' : 'normal');
       const paperColor = this.targetPaperColor('view');
       const sharedPaper = paperColor === 'rgb(255, 255, 255)';
       // Identical opaque paper has one antialiased silhouette. Blending two
       // identical full-viewport rasters adds GPU work without changing ink.
       // Keep the paired path for genuinely different endpoint materials.
       set('[data-hp-mode-pair="paper"]', 'isolation', sharedPaper ? 'auto' : 'isolate');
-      set('[data-hp-mode-pair="paper"] > svg', 'mix-blend-mode', sharedPaper ? 'normal' : 'plus-lighter');
+      set('[data-hp-mode-pair="paper"] > svg:last-child', 'mix-blend-mode', sharedPaper ? 'normal' : 'plus-lighter');
       layer('paper', v => sharedPaper ? 1 : v.viewWeight);
       set('[data-hp-mode-layer="paper"] .hp-paper', 'fill', paperColor, true);
       set('[data-hp-mode-layer="paper-ink"] .hp-paper', 'fill', 'rgb(255, 255, 255)', true);
@@ -277,9 +280,14 @@ export class ModeTransitionPresentation {
     set('.devlayer', 'opacity', String(visual.architectureOpacity), false, moving && varies(v => v.architectureOpacity));
     set('.hp-day-cycle-env, .hp-moon-sky', 'opacity', String(visual.viewWeight), true);
     set('.stage > .hp-space-background-image', 'opacity', String(visual.viewWeight), true);
-    for (const device of devices)
-      owner.filterOpacity(device, Math.max(0, 1 - .65 * plan / visual.architectureOpacity),
-        moving || this.host.modeTransitionPreparing);
+    // Sample one coefficient on the same timeline; CSS applies the filter
+    // independently to every marker, never to the overlapping group or to
+    // the room labels. Authored alpha and late HA state stay in their cascade.
+    for (const layer of this.nodes('.devlayer')) {
+      if (planFade && (moving || this.host.modeTransitionPreparing))
+        owner.set(layer, '--hp-mode-marker-filter', `opacity(${Math.max(0, 1 - .65 * plan / visual.architectureOpacity)})`);
+      else owner.restoreProperty(layer, '--hp-mode-marker-filter');
+    }
     }
     const properties = root.querySelector<HTMLElement>('.hp-properties');
     owner.setInert(properties, true);
@@ -381,10 +389,10 @@ export class ModeTransitionPresentation {
       centerY: state.presented.viewport.centerY - origin[1] / state.presented.viewport.pixelsPerUnit };
     const camera = this.host.physicalCamera(viewport, size[0], size[1]);
     state.presented.viewport.viewBox = { ...camera.viewBox };
-    this.host.modeTransitionVisual = state.presented;
+    this.host.modeTransitionVisual = this.host.planControlsVisual(state.presented);
     this.host.view = { ...camera.viewBox };
     this.host.zoom = camera.zoom;
-    this.paint(state.presented);
+    this.paint(this.host.modeTransitionVisual);
   }
 
   settle(state: ModeTransitionState): void {

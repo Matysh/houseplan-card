@@ -102,19 +102,22 @@ try {
     probe.remove();return sampled&&Math.abs(first-.2)<.00001&&Math.abs(second-.8)<.00001&&cleaned&&reused&&disposed;
   });
   results.sampledFilterKeepsAuthoredBase=await page.evaluate(()=>{
-    const owner=window.__card._modePresentation,probe=document.createElement('div');
-    probe.style.cssText='position:absolute;opacity:.7;filter:opacity(.35)';window.__card.renderRoot.append(probe);
-    const original=probe.getAttribute('style'),observer=new MutationObserver(()=>{});
+    const owner=window.__card._modePresentation, stage=document.createElement('div'), layer=document.createElement('div');
+    const probe=document.createElement('div'), label=document.createElement('div');
+    stage.className='stage markup';layer.className='devlayer';probe.className='dev';label.className='roomlabel';
+    probe.style.cssText='position:absolute;opacity:.7';layer.append(probe,label);stage.append(layer);window.__card.renderRoot.append(stage);
+    const original=probe.getAttribute('style'), layerOriginal=layer.getAttribute('style'), observer=new MutationObserver(()=>{});
     observer.observe(probe,{attributes:true,attributeFilter:['style']});
-    owner.filterOpacity(probe,.2,true);const effect=probe.getAnimations()[0];
-    const sampled=effect?.playState==='paused'&&getComputedStyle(probe).opacity==='0.7'
+    owner.set(layer,'--hp-mode-marker-filter','opacity(.2)');
+    const sampled=getComputedStyle(probe).opacity==='0.7'&&getComputedStyle(label).filter==='none'
       &&getComputedStyle(probe).filter==='opacity(0.2)';
-    owner.filterOpacity(probe,1,false);
+    owner.restoreProperty(layer,'--hp-mode-marker-filter');
     const ordinary=getComputedStyle(probe).filter==='opacity(0.35)'&&probe.getAnimations().length===0;
-    owner.filterOpacity(probe,.6,true);const reused=probe.getAnimations()[0]===effect;
+    owner.set(layer,'--hp-mode-marker-filter','opacity(.6)');
+    const resampled=getComputedStyle(probe).filter==='opacity(0.6)'&&probe.getAnimations().length===0;
     owner.dispose();const quiet=observer.takeRecords().length===0;observer.disconnect();
-    const clean=probe.getAnimations().length===0&&probe.getAttribute('style')===original;
-    probe.remove();return sampled&&ordinary&&reused&&quiet&&clean;
+    const clean=probe.getAttribute('style')===original&&layer.getAttribute('style')===layerOriginal;
+    stage.remove();return sampled&&ordinary&&resampled&&quiet&&clean;
   });
   for (const overlap of [false, true]) {
     if (overlap) await page.evaluate(async () => {
@@ -201,7 +204,8 @@ try {
         const cleaned = await page.evaluate(() => {
           const card = window.__card, root = card.renderRoot;
           return !card._stageEl.inert && card._modePresentation.styles.size === 0
-            && card._modePresentation.inert.size === 0 && card._modePresentation.opacityAnimations.size === 0 && card._modePresentation.filterAnimations.size === 0 && root.querySelectorAll('.plan-svg').length === 1
+            && card._modePresentation.inert.size === 0 && card._modePresentation.opacityAnimations.size === 0 && root.querySelectorAll('.plan-svg').length === 1
+            && [...root.querySelectorAll('.devlayer')].every(node => !node.style.getPropertyValue('--hp-mode-marker-filter'))
             && [...root.querySelectorAll('.hp-mode-scene-svg')].every(node =>
               !node.style.willChange && !node.style.transform && !node.style.opacity);
         });

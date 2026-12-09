@@ -9,6 +9,8 @@ import { FurnitureCatalogClient } from './furniture-catalog';
 import type { StockFurnitureModel } from './editors/decor/types';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
+import { deferModePlanControlInk, modePlanControlSlices, type ModePlanControlInk,
+  type ModePlanControlSlice } from './mode-plan-control-ink';
 import { floorCacheKeys, cacheSha256 } from './floor-cache-key';
 import { captureFloorPreview, renderFloorPreview } from './floor-cache-preview';
 import { StartupFloor, type StartupSelection } from './startup-floor';
@@ -1736,9 +1738,19 @@ export class HouseplanCard extends LitElement {
   /** Retain the editor scene for same-floor transitions after actual use. */
   private _editorSceneRetained = false;
   private _planSceneRetained = false;
+  /** One explicit View -> Plan request on a floor whose editor data was
+   * retired by navigation. No work starts just by viewing that floor. */
+  private _modePlanColdFloor: string | null = null;
+  private _modePlanControls: { request: number; floor: string; revision: number; epoch: number;
+    frames: number; ready: boolean; ink: ModePlanControlInk; attachedWeight: number | null } | null = null;
   private _editorInk(key: string, active: boolean, render: () => TemplateResult): TemplateResult | typeof nothing {
     if (active) { const ink = render(); this._modeEditorInk.set(key, ink); return ink; }
     return this._modeTransitionBusy ? this._modeEditorInk.get(key) ?? nothing : nothing;
+  }
+  private _planControlInk(key: ModePlanControlSlice, active: boolean, render: () => TemplateResult) {
+    const prep = this._modeTransitionBusy ? this._modePlanControls : null;
+    const build = () => this._editorInk(key, active, render);
+    return prep ? deferModePlanControlInk(prep.ink, key, this._modePlanOwns(prep), build) : build();
   }
   private readonly _modePresenter = this._createModePresenter();
   private _modeTransitionPreparing = false;
@@ -1968,6 +1980,7 @@ export class HouseplanCard extends LitElement {
       stageBg: (display) => card._stageBg(display),
       cssColor: (value, fallback) => card._cssColor(value, fallback),
       viewOr: (base) => card._viewOr(base),
+      planControlsVisual: (visual) => card._modePlanControlsVisual(visual),
       requestModeSceneUpdate: () => card._requestModeSceneUpdate(),
       saveZoom: () => card._saveZoom(),
       warmPatch: (patch) => card._warmPatch(patch),
@@ -2104,7 +2117,44 @@ export class HouseplanCard extends LitElement {
   }
   // Keep the existing browser smoke and frame-timing instrumentation hooks.
   private get _headerMotion() { return this._modePresenter.headerMotion; }
-  private _applyModeTransitionFrame(state: ModeTransitionState): void { this._modePresenter.apply(state); }
+  private _modePlanOwns(prep: NonNullable<HouseplanCard['_modePlanControls']>): boolean {
+    return this._modePlanControls === prep && this._modeTransitionRequest === prep.request && this._space === prep.floor
+      && this._cfgRev === prep.revision && this._cfgEpoch === prep.epoch && this._mode === 'plan'
+      && this._canEdit && !this._kiosk && this.isConnected;
+  }
+  private _modePlanControlsVisual(visual: ModeVisualState): ModeVisualState {
+    const prep = this._modePlanControls;
+    if (!prep) return visual;
+    const start = this._modePlanOwns(prep) ? prep.attachedWeight : null, weight = visual.planWeight ?? 0;
+    return { ...visual, planControlsWeight: start === null ? 0
+      : Math.max(0, Math.min(1, (weight - start) / Math.max(Number.EPSILON, 1 - start))) };
+  }
+  private _applyModeTransitionFrame(state: ModeTransitionState): void {
+    this._modePresenter.apply(state);
+    const prep = this._modePlanControls;
+    if (!prep || !this._modePlanOwns(prep) || state.targetMode !== 'plan' || state.phase !== 'running'
+      || (state.progress ?? 0) <= 0) return;
+    const frame = ++prep.frames;
+    const owns = () => this._modePlanOwns(prep) && this._modeTransition.state === state
+      && state.phase === 'running' && performance.now() <= state.startedAt + state.duration - 60;
+    if (prep.ready && prep.attachedWeight === null && owns()) {
+      const slice = modePlanControlSlices.find(key => !prep.ink.mounted.has(key));
+      const publish = slice && prep.ink.mount.get(slice);
+      if (slice && publish && this._cfgPass.run(publish)) {
+        prep.ink.mounted.add(slice);
+        if (prep.ink.mounted.size === modePlanControlSlices.length) prep.attachedWeight = state.presented.planWeight ?? 0;
+      }
+      return;
+    }
+    if (frame !== 2) return;
+    const runtime = this._editorRuntime, floor = this._floorPreparation;
+    if (!runtime || !floor) return;
+    // Let the first real movement paint before admitting the worker. Large
+    // legacy topology conversion never runs synchronously during motion.
+    void runtime.prepareModeWallNodes((version, raw) => floor.wallNodeTopology(version, raw, owns), owns)
+      .then(ready => { if (ready && owns()) prep.ready = true; },
+        () => { /* ordinary Plan commit remains the authoritative fallback */ });
+  }
   private _clearModePresentation(): void { this._modePresenter.clear(); }
 
   private _cancelModeTransition(commitTarget = true): void {
@@ -2113,6 +2163,7 @@ export class HouseplanCard extends LitElement {
     const retained = presented ? this._physicalCamera(presented.viewport, presented.stageWidth, presented.stageHeight) : null;
     const hadControllerState = !!this._modeTransition.state;
     this._modeTransitionRequest++;
+    this._modePlanControls = null;
     this._modeTransitionPreparing = false;
     this._modeTransitionForceAtomic = false;
     this._modeProjectionSource = null; this._modeProjectionCrossing = false; this._modePresenter.projectionOpacity = 1; this._isoProjectionSnapshot = null;
@@ -2182,6 +2233,19 @@ export class HouseplanCard extends LitElement {
   }
 
   private _prepareModeTransition(request: number, from: ModeVisualState, targetMode: HouseplanMode): void {
+    if (targetMode === 'plan' && from.presentedMode === 'view' && this._slideTimer !== undefined) {
+      // The requested editor now owns the stage motion. Retire the floor
+      // slide in the same preparing commit, not in an unrelated Lit update
+      // from its late cleanup timer halfway through the editor transition.
+      clearTimeout(this._slideTimer);
+      this._slideTimer = undefined;
+      this._slide = '';
+    }
+    if (targetMode === 'plan' && from.presentedMode === 'view' && this._modePlanColdFloor === this._space
+      && this._floorPreparation && !this._modeProjectionCrossing && !this._reducedMotion && !this.ownerDocument.hidden) {
+      this._modePlanControls = { request, floor: this._space, revision: this._cfgRev, epoch: this._cfgEpoch,
+        frames: 0, ready: false, ink: { mount: new Map(), mounted: new Set() }, attachedWeight: null };
+    }
     this._modePresenter.prepare(request, from, targetMode);
   }
 
@@ -2224,6 +2288,7 @@ export class HouseplanCard extends LitElement {
       this._stairsView.clearArrival();
       this._modeEditorInk.clear();
       this._editorSceneRetained = this._planSceneRetained = false;
+      this._modePlanColdFloor = this._editorRuntime && this._canEdit && !this._kiosk ? id : null;
       this._modeProjectionScene = null;
       ++this._viewDeviceMenuRequest;
       if (!authority) { this._read.invalidate(); this._loading = false;
@@ -4796,6 +4861,7 @@ export class HouseplanCard extends LitElement {
     this._modeProjectionSource = null; this._modeProjectionCrossing = false;
     this._modeEditorInk.clear();
     this._editorSceneRetained = this._planSceneRetained = false;
+    this._modePlanControls = null; this._modePlanColdFloor = null;
     this._modeProjectionScene = null;
     this._modePresenter.headerMotion.cancel();
     this._cameraTransition.dispose();
@@ -6594,6 +6660,10 @@ export class HouseplanCard extends LitElement {
     if (this._modeTransition.state && this._modeTransitionVisual)
       this._modePresenter.paint(this._modeTransitionVisual);
     this._modeSceneFinishPending = false;
+    if (this._mode === 'plan' && !this._modeTransitionBusy) {
+      this._modePlanControls = null;
+      this._modePlanColdFloor = null;
+    }
     if (this._editorSceneRetained) this._editorRuntime?.scheduleModeLayouts();
   }
 
@@ -15210,6 +15280,7 @@ export class HouseplanCard extends LitElement {
     const splitModeScene = this._canEdit && !this._kiosk;
     const editorInk = this._editorSceneRetained;
     const planInk = this._planSceneRetained;
+    const planControls = this._modeTransitionBusy ? this._modePlanControls : null;
     const sceneSize = this._renderStageSize;
     const roofStageWidth = sceneSize?.[0] || 1000;
     const modeLayers: ModeSceneLayer[] = [
@@ -15259,7 +15330,7 @@ export class HouseplanCard extends LitElement {
             ${this._ledRt(space)?.renderLedFieldFor(this as never, space, disp.glow) ?? nothing}` : nothing)}
             ${this._renderSunRays(space)}` },
       { id: "editor-guides", inputs: [...sceneInputs, ...[this._editing, this._markup, this._markup || this._modeTransitionBusy, this._tool, this._mergeSel, this._splitSel]], render: () => svg`${this._editorInk('guides', this._editing, () => svg`<g class="hp-editor-only-layer">${this._renderAlignGuides()}</g>`)}` },
-      { id: "plan-base", inputs: [...sceneInputs, planInk, ...[this._editing, this._markup, this._markup || this._modeTransitionBusy, this._tool, this._mergeSel, this._splitSel]], render: () => svg`${this._editorInk('markup', planInk, () => svg`<g class="hp-plan-only-layer">${this._renderMarkupLayer(vb)}</g>`)}
+      { id: "plan-base", inputs: [...sceneInputs, planInk, planControls, ...[this._editing, this._markup, this._markup || this._modeTransitionBusy, this._tool, this._mergeSel, this._splitSel]], render: () => svg`${this._planControlInk('markup', planInk, () => svg`<g class="hp-plan-only-layer">${this._renderMarkupLayer(vb)}</g>`)}
             ${''/* «Скрыть проёмы» (space.hide_openings) — same deal: the plan
                    editor keeps drawing doors, windows and gates so they stay
                    editable, and only the symbols are hidden elsewhere. What
@@ -15278,7 +15349,7 @@ export class HouseplanCard extends LitElement {
                    thick wall bodies. Their
                    full centreline geometry remains visible for editing. */}` },
       { id: "zero-editor", inputs: [...sceneInputs, ...[this._editing, this._modeTransitionBusy]], render: () => svg`${this._editing || this._modeTransitionBusy ? this._renderZeroWalls(disp) : nothing}` },
-      { id: "plan-ink", inputs: [...sceneInputs, planInk, ...[this._editing, this._markup, this._markup || this._modeTransitionBusy, this._tool, this._mergeSel, this._splitSel]], render: () => svg`${this._editorInk('hidden-walls', planInk, () => svg`<g class="hp-plan-only-layer">${this._renderHiddenWallDiagnosticOverlay(true)}</g>`)}
+      { id: "plan-ink", inputs: [...sceneInputs, planInk, planControls, ...[this._editing, this._markup, this._markup || this._modeTransitionBusy, this._tool, this._mergeSel, this._splitSel]], render: () => svg`${this._planControlInk('hidden-walls', planInk, () => svg`<g class="hp-plan-only-layer">${this._renderHiddenWallDiagnosticOverlay(true)}</g>`)}
             ${this._editorInk('opening-preview', this._markup, () => svg`<g class="hp-plan-only-layer">${this._renderOpeningPlacementPreview()}</g>`)}
             ${opMeasure?.guide ? this._renderOpeningCenterTick(opMeasure.guide) : nothing}
             ${''/* Static architectural axes and endpoints are a Plan-editor
@@ -15289,7 +15360,7 @@ export class HouseplanCard extends LitElement {
                    otherwise cover the chain axis and nodes (#307). It stays
                    below the snap overlay so snap highlights keep priority. */}
             ${this._editorInk('chain', this._markup, () => svg`<g class="hp-plan-only-layer">${this._renderActiveChainInk()}</g>`)}
-            ${this._editorInk('nodes', planInk, () => svg`<g class="hp-plan-only-layer hp-plan-snap-layer">${this._renderPlanSnapOverlay(true)}</g>`)}` },
+            ${this._planControlInk('nodes', planInk, () => svg`<g class="hp-plan-only-layer hp-plan-snap-layer">${this._renderPlanSnapOverlay(true)}</g>`)}` },
       { id: "openings", inputs: [...sceneInputs, ...[disp.hideOpenings && this._markup, disp.hideOpenings, this._markup && this._openingsR.some(opening => !!opening.orphanReason)]], render: () => svg`${disp.hideOpenings && !this._markup
               ? nothing
               : isoLayers && !isoLayers.floorSymbols

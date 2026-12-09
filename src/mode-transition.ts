@@ -34,6 +34,8 @@ export interface ModeVisualState {
   editorWeight: number;
   /** Plan ink retires independently when moving to another open editor. */
   planWeight?: number;
+  /** Effective paint weight if the Plan controls were installed after motion started. */
+  planControlsWeight?: number;
   toolbarContentOpacity: number;
 }
 
@@ -189,6 +191,8 @@ export function interpolateModeVisualState(
     centerY: lerp(from.viewport.centerY, to.viewport.centerY, p),
     pixelsPerUnit: fromPpu === toPpu ? fromPpu : Math.exp(lerp(Math.log(fromPpu), Math.log(toPpu), p)),
   };
+  const planFrom = from.planWeight ?? (from.presentedMode === 'plan' ? 1 : 0);
+  const planTo = to.planWeight ?? (to.presentedMode === 'plan' ? 1 : 0);
   return {
     presentedMode: p < 0.5 ? from.presentedMode : to.presentedMode,
     headerHeight: lerp(from.headerHeight, to.headerHeight, p),
@@ -206,8 +210,9 @@ export function interpolateModeVisualState(
     viewWeight: lerp(from.viewWeight, to.viewWeight, p),
     glowWeight: lerp(from.glowWeight ?? from.viewWeight, to.glowWeight ?? to.viewWeight, p),
     editorWeight: lerp(from.editorWeight, to.editorWeight, p),
-    planWeight: lerp(from.planWeight ?? (from.presentedMode === 'plan' ? 1 : 0),
-      to.planWeight ?? (to.presentedMode === 'plan' ? 1 : 0), p),
+    planWeight: lerp(planFrom, planTo, p),
+    ...(from.planControlsWeight === undefined && to.planControlsWeight === undefined ? {}
+      : { planControlsWeight: lerp(from.planControlsWeight ?? planFrom, to.planControlsWeight ?? planTo, p) }),
     toolbarContentOpacity: lerp(from.toolbarContentOpacity, to.toolbarContentOpacity, p),
   };
 }

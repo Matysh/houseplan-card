@@ -1276,6 +1276,12 @@ export class HouseplanEditorRuntime {
       ResizePreview, ResizeLiveLabel[], SpaceGeometryState, ResizeWallUnion, ResizeWallArtifact
     >();
   }
+  public prepareModeWallNodes(
+    load: Parameters<WallNodeEditor['prepareTopology']>[0], owns: () => boolean,
+  ): Promise<boolean> {
+    this._loadNodeMove();
+    return this.nodeMove?.prepareTopology(load, owns) ?? Promise.resolve(false);
+  }
   private _planNodeInkVisible = false;
   private _renderWallNodes(warm = false): TemplateResult | typeof nothing {
     if ((!warm && this.host._mode !== 'plan') || !this.host._canEdit || this.host._kiosk) {
