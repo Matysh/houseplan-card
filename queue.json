@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38697,
+  "revision": 38698,
   "nextTicket": 949,
   "nextFence": 948,
   "tasks": {
@@ -7020,7 +7020,7 @@
       "notice": {
         "key": "1:executor-admission-expired",
         "reason": "executor-admission-expired",
-        "status": "pending",
+        "status": "delivered",
         "fromStatus": "S6-in-progress",
         "at": 1796830997408,
         "entry": 1,
@@ -8057,6 +8057,10 @@
     },
     "github:48340332182:1:tick:0:review-retry": {
       "digest": "c868af5211c3e508d2c2b7b2f0e475c5c60d83e8689784c986764a59d59e5768",
+      "issue": 1738
+    },
+    "github:48340332182:1:completions:notice:efcedf3ce0787ee4d1e9c8ba61ad4f396d007c27660ae9082ced15113ea5a161": {
+      "digest": "2361b7a196ca0a60e7b57ecdba43ffc552af1fd91b892875704efa6390523bcd",
       "issue": 1738
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
