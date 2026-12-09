@@ -8387,12 +8387,9 @@ const MUTANT_DEFINITIONS = [
       + 'demo/smoke_plan_device_landmarks.mjs; Node witness keeps #659 cap)',
     patches: [{
       file: 'src/styles/plan.styles.ts',
-      find: '    .stage.markup .devlayer .dev {\n'
-        + '      filter: opacity(0.35);\n'
-        + '    }\n',
-      replace: '    .stage.markup .devlayer .dev {\n'
-        + '      display: none;\n'
-        + '    }\n',
+      find: '    .stage.markup .devlayer { --hp-mode-marker-filter: opacity(0.35); }\n',
+      replace: '    .stage.markup .devlayer { --hp-mode-marker-filter: opacity(0.35); }\n'
+        + '    .stage.markup .devlayer .dev { display: none; }\n',
     }],
   },
   {
@@ -8404,10 +8401,8 @@ const MUTANT_DEFINITIONS = [
       + 'instead of 35% x 35%',
     patches: [{
       file: 'src/styles/plan.styles.ts',
-      find: '    .stage.markup .devlayer .dev {\n'
-        + '      filter: opacity(0.35);\n',
-      replace: '    .stage.markup .devlayer .dev {\n'
-        + '      opacity: 0.35;\n',
+      find: '    .stage.markup .devlayer { --hp-mode-marker-filter: opacity(0.35); }\n',
+      replace: '    .stage.markup .devlayer .dev { opacity: 0.35; }\n',
     }],
   },
   {

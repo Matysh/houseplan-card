@@ -45,6 +45,8 @@ const rulesOf = (cssText) => {
 const RULES = rulesOf(planStyles.cssText);
 const declsFor = (selector) => RULES.filter(([sels]) => sels.includes(selector)).map(([, d]) => d);
 const MARKER = '.stage.markup .devlayer .dev';
+const LAYER = '.stage.markup .devlayer';
+const FILTER = '--hp-mode-marker-filter';
 
 test('#687 the Plan editor no longer hides device markers', () => {
   const hiding = RULES.filter(([sels, d]) => d.display === 'none'
@@ -53,11 +55,12 @@ test('#687 the Plan editor no longer hides device markers', () => {
 });
 
 test('#687 the Plan fade multiplies the marker\'s own opacity instead of replacing it', () => {
-  const decls = declsFor(MARKER);
-  assert.ok(decls.some((d) => d.filter === 'opacity(0.35)'), `${MARKER} must fade with filter: opacity(0.35)`);
+  assert.ok(declsFor(LAYER).some(d => d[FILTER] === 'opacity(0.35)'), 'Plan supplies its fade to the marker layer');
+  assert.ok(declsFor('.devlayer .dev').some(d => d.filter === `var(${FILTER}, none)`),
+    'each marker, not the shared layer, composites that fade');
   // .dev.unavail and .dev.ghost carry their own opacity; the Background layer
   // multiplies it, so the Plan editor must not override the property.
-  assert.ok(decls.every((d) => !('opacity' in d)), `${MARKER} must not set opacity`);
+  assert.ok(declsFor(MARKER).every(d => !('opacity' in d)), `${MARKER} must not set opacity`);
 });
 
 test('#687 Background preserves its CSS pointer boundary; Plan uses native inert', () => {
@@ -71,9 +74,7 @@ test('#687 Background preserves its CSS pointer boundary; Plan uses native inert
 
 test('#687 the landmark fade is scoped to the Plan editor stage', () => {
   // View, the Device editor and the kiosk keep their markers untouched.
-  const fades = RULES.filter(([sels, d]) => d.filter === 'opacity(0.35)' && sels.some((s) => /\.dev\b/.test(s)));
+  const fades = RULES.filter(([, d]) => d[FILTER] === 'opacity(0.35)');
   assert.ok(fades.length > 0);
-  for (const [sels] of fades) {
-    assert.ok(sels.every((s) => s.startsWith('.stage.markup ')), `unscoped fade: ${sels.join(', ')}`);
-  }
+  assert.deepEqual(fades.flatMap(([sels]) => sels), [LAYER]);
 });
