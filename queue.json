@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39639,
+  "revision": 39640,
   "nextTicket": 966,
   "nextFence": 966,
   "tasks": {
@@ -936,7 +936,7 @@
         },
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
-        "classificationAt": "4983bf410709d0ea543432bcf844bd1608e6818c",
+        "classificationAt": "fb162e27571c490af0c804b1277fc59b71e01d28",
         "commentCurrent": true,
         "commentDigest": "461782c36f016e0e633c",
         "commentFacts": {
