@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39511,
+  "revision": 39512,
   "nextTicket": 964,
   "nextFence": 964,
   "tasks": {
@@ -7024,7 +7024,7 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1752-furniture-hit",
-      "materialSha": "c3c4cacd889e99348dd07279f956119e9389e0fb",
+      "materialSha": "8e6a08367a853b28c1990e84825145848f95155f",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 963,
@@ -7032,7 +7032,7 @@
       "status": "S6-in-progress",
       "readyAt": 1796851802619,
       "reviewEntry": 3,
-      "patchId": "b88eee65ec689ab94aeb69f4cd472106ca244c43",
+      "patchId": "6c71224309f77909016f91d85bd1ae4feaaf85a2",
       "changedFiles": [
         "demo/smoke_furniture_select.mjs",
         "docs/CHANGELOG.md",
@@ -8025,11 +8025,12 @@
     "worker": "finish",
     "token": "963:finish:4440362c-9793-4855-9556-b0260dcf4412:finish:1:admit",
     "fence": 963,
-    "materialSha": "c3c4cacd889e99348dd07279f956119e9389e0fb",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "8e6a08367a853b28c1990e84825145848f95155f",
+    "expectedBase": "b06ecdb897dd79b82756b00a6c68801584e91077",
+    "phase": "testing",
     "admittedAt": 1796851807700,
-    "expiresAt": 1796852107700
+    "expiresAt": 1796852117958,
+    "patchId": "6c71224309f77909016f91d85bd1ae4feaaf85a2"
   },
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8159,6 +8160,10 @@
     "finish:0e7070f4-ec5a-4ace-b261-a2c6a59b8993:finish:2:return": {
       "digest": "220a937c54e8bf43e63ca6d0330929a78d63aee5dcdc49128ee29573ef1520bc",
       "issue": 1748
+    },
+    "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:2:synchronized": {
+      "digest": "57e283f6c846c7f5c05d4387ce57e377e49601c6d22e61f30880b102a6d4aa77",
+      "issue": 1752
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
