@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1744,
+  "baseStable": "v2.1.1",
+  "category": "infra",
+  "rationale": "The existing AI floor draft and edit flow moves to a controller and dialog module without a user-visible behavior or API change.",
+  "summary": {
+    "ru": "Логика и диалоги ИИ-черновиков этажей вынесены из основной карточки без изменения работы.",
+    "en": "AI floor draft logic and dialogs were extracted from the main card without changing behavior."
+  }
+}

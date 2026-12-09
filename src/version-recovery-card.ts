@@ -1,6 +1,7 @@
 import { planHostFrom, planHostOf, type PlanHostProvider } from './ha-plan-host';
 /** Full-card adapter for the pure runtime-version controller (#462). */
 import { html, nothing, type TemplateResult } from 'lit';
+import type { AgentFloorController } from './agent-floor-controller';
 import type { I18nKey } from './i18n';
 import type { ServerConfig } from './types';
 import {
@@ -60,9 +61,7 @@ export interface ConfigCapabilitiesCardPort extends PlanHostProvider {
   _haOpeningSpanHeightApi?: number | null;
   _haWallSegmentHeightApi?: number | null;
   _haHouseTransferApi?: number | null;
-  _agentFloorApi?: boolean;
-  _agentFloorEditApi?: boolean;
-  _agentFloorEnabled?: boolean;
+  readonly _agentFloor?: Pick<AgentFloorController, 'setCapabilities'>;
   _haFurnitureWorkstationApi?: number | null;
   _haModelAssetsApi?: number | null;
   _haVacuumDockRestartApi?: number | null;
@@ -156,9 +155,8 @@ export function adoptCardConfigCapabilities(
   host._haOpeningSpanHeightApi = host._haOpeningHeightDefaultsApi === 1
     && capabilities.opening_span_height_api === 1 ? 1 : null;
   host._haWallSegmentHeightApi = capabilities.wall_segment_height_api === 1 ? 1 : null;
-  host._agentFloorApi = capabilities.agent_floor_api === 1;
-  host._agentFloorEditApi = capabilities.agent_floor_edit_api === 1;
-  host._agentFloorEnabled = capabilities.agent_floor_enabled === true;
+  host._agentFloor?.setCapabilities(capabilities.agent_floor_api === 1,
+    capabilities.agent_floor_edit_api === 1, capabilities.agent_floor_enabled === true);
   host._haHouseTransferApi = capabilities.house_transfer_api === 1 ? 1 : null;
   host._haFurnitureWorkstationApi = capabilities.furniture_workstation_api !== 1
     ? null : capabilities.furniture_tv_mount_api === 1 ? 2 : 1;

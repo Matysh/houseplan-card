@@ -475,7 +475,8 @@ try {
   assert.match(editPrompt, /ha_list_services/);
   await editing.page.locator('hp-dialog[data-kind="agent-floor"] [data-hp="dialog-cancel"]').click();
   await editing.page.locator('hp-dialog[data-kind="space"] [data-hp="dialog-cancel"]').first().click();
-  await editing.page.waitForFunction(() => !window.__card._spaceDialog && !window.__card._agentFloorDialog);
+  await editing.page.locator('hp-dialog[data-kind="agent-floor"]').waitFor({state: 'detached'});
+  await editing.page.waitForFunction(() => !window.__card._spaceDialog);
 
   const setEditHash = character => editing.page.evaluate(value => {
     location.hash = 'hp-edit=' + value.repeat(32);

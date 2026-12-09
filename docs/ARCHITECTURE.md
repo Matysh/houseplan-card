@@ -79,6 +79,13 @@ not a replacement for normal UI Lab sessions, a standalone website or HA ACL
 evidence. No format/data migration, HA-component replacement or release is
 part of this extraction.
 
+AI floor drafts and edits use `agent-floor-controller.ts` for deep links, dialog
+state and the expiring preview/apply requests. `agent-floor-dialog.ts` renders
+the entry points and dialogs and gets only the presentation context. The card
+still owns backup-import intent, lazy editor startup and the authoritative
+config reload; the controller rechecks the same writer authority and permission
+generation when a request returns.
+
 ## Runtime capability profiles (#1394)
 
 The isolated frontend distribution from #1423 is documented in
