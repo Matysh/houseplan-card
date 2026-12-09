@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39593,
-  "nextTicket": 965,
+  "revision": 39594,
+  "nextTicket": 966,
   "nextFence": 965,
   "tasks": {
     "934": {
@@ -6833,14 +6833,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1748-spatial-door-locks",
-      "materialSha": "bcde58d8ad27ab69a170a4c0646837eb23156153",
+      "materialSha": "fb162e27571c490af0c804b1277fc59b71e01d28",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 961,
-      "queued": false,
+      "ticket": 965,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796851489494,
-      "reviewEntry": 1,
+      "readyAt": 1796853293418,
+      "reviewEntry": 2,
       "patchId": "c01afa9afa07a19eef44bbcf3639b3fae86d49c3",
       "changedFiles": [
         "demo/smoke_opening_lock_3d.mjs",
@@ -6860,7 +6860,6 @@
         "src/styles/plan.styles.ts",
         "test/iso-scene-render.test.mjs"
       ],
-      "reason": "s6-budget-expansion",
       "notice": {
         "key": "1:s6-budget-expansion",
         "reason": "s6-budget-expansion",
@@ -7965,7 +7964,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1748
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8101,6 +8102,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68"
+      }
+    },
+    "finish:c03b3ea7-8c90-4c0e-8b4b-5ff203018d28": {
+      "digest": "80e62295207e6ba0e5f246af617549e92f21ccfccb966fb4b6079fe37c3df479",
+      "issue": 1748,
+      "message": {
+        "kind": "queued",
+        "issue": 1748,
+        "at": 1796853293418,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fb162e27571c490af0c804b1277fc59b71e01d28"
       }
     }
   },
