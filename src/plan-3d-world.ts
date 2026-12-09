@@ -606,9 +606,9 @@ export class Plan3dWorld {
   get loading(): boolean { return this.backdropLoading || this.floorInkLoading || this.furnitureLoading; }
 
   private material(paint: Paint): MeshBasicMaterial {
-    // At zero elevation a model can share the floor's plane. Give the
-    // continuous floor lower depth priority without moving either surface.
-    const floorDepth = paint.floorPaint ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 } : {};
+    // Separate models that share the floor's plane. A slope-dependent offset
+    // can push the floor behind the ground shadow and tint the whole room.
+    const floorDepth = paint.floorPaint ? { polygonOffset: true, polygonOffsetUnits: 16 } : {};
     const options = { color: paint.color, opacity: paint.opacity, transparent: paint.opacity < 1,
       depthWrite: paint.opacity >= 1, side: paint.front ? FrontSide : DoubleSide,
       forceSinglePass: true, toneMapped: false, visible: paint.opacity > 0, ...floorDepth };

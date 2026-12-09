@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.2-beta.1 — 2026-12-10
+
 - Refresh houseplan.tech through v2.1.1, document the standalone editor and MCP drafts, restore the Russian URL alias, and record manual stable-site maintenance (#1741).
 
 - Keep the base of floor-level 3D models from flickering against the floor when the camera turns (#1753).
@@ -19,7 +21,6 @@
 
 - Avoid Home Assistant device registry deprecation warnings during radar validation and import preview (#1740).
 - Keep unreleased entries separate from the published changelog when returning a stable or hotfix release to dev (#1738).
-- Keep unreleased entries separate from the published changelog when returning a published release to dev (#1738).
 
 - Draw closed blinds on fixed 3D window sashes on the same side of the glass as the other sashes. (#1736)
 
