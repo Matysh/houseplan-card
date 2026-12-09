@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "7fed7153717807097df7d4fd65c119ced036df1ee92edc349fe7062e5fbf28c4",
+  "matchesSha256": "0fc913dcf0a5cac73d6a3c34f2459a679d30b90c13afd4b46e474889ee008942",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -1789,6 +1789,16 @@
       "reason": "#1460 import facade/reference or description of the existing adapter; not a persisted compatibility decision."
     },
     {
+      "id": "82616bcb5a5239f6db68dbfc",
+      "path": "custom_components/houseplan/device_registry_compat.py",
+      "line": 1,
+      "text": "\"\"\"Compatibility for reading device entries across Home Assistant releases.\"\"\"",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "#1740 reads Home Assistant device registry entries across API versions; it does not decode or migrate persisted House Plan configuration."
+    },
+    {
       "id": "1bbdb82b2d25c9ed9d171aca",
       "path": "custom_components/houseplan/frontend_assets.py",
       "line": 11,
@@ -2177,6 +2187,26 @@
       "kind": "exclusion",
       "owner": "word-only",
       "reason": "#1391 import-identity facade for a relocated canonical implementation; no persisted compatibility decoder or copied algorithm."
+    },
+    {
+      "id": "d414400589e50b063fa34bf0",
+      "path": "custom_components/houseplan/radar_validation.py",
+      "line": 103,
+      "text": "from .device_registry_compat import registry_device_entries",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "#1740 reads Home Assistant device registry entries across API versions; it does not decode or migrate persisted House Plan configuration."
+    },
+    {
+      "id": "e9f73262d6a1fca928822821",
+      "path": "custom_components/houseplan/registry_snapshot.py",
+      "line": 8,
+      "text": "from .device_registry_compat import registry_device_entries",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "#1740 reads Home Assistant device registry entries across API versions; it does not decode or migrate persisted House Plan configuration."
     },
     {
       "id": "4925e0a8f127a36fa720e2bd",
@@ -2837,6 +2867,16 @@
       "kind": "exclusion",
       "owner": "provider-api",
       "reason": "Older Home Assistant signing call order for authenticated content URLs."
+    },
+    {
+      "id": "e9d0572861d652619c60c941",
+      "path": "custom_components/houseplan/zigbee_lqi_model.py",
+      "line": 9,
+      "text": "from .device_registry_compat import registry_device_entries",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "provider-api",
+      "reason": "#1740 reads Home Assistant device registry entries across API versions; it does not decode or migrate persisted House Plan configuration."
     },
     {
       "id": "0342f1f80bfc504fd776569b",
