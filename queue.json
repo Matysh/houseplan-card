@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39472,
+  "revision": 39473,
   "nextTicket": 963,
   "nextFence": 962,
   "tasks": {
@@ -6762,24 +6762,25 @@
     },
     "1741": {
       "issue": 1741,
+      "branch": "codex/1741-site",
       "track": "ship",
       "layer": "docs",
-      "branch": "codex/1741-site",
-      "materialSha": "b06ecdb897dd79b82756b00a6c68801584e91077",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 962,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1796851557912,
-      "reviewEntry": 1,
-      "patchId": "9c9b301cd2bf7cb2a438e92654381f075c1ec95c",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/site/1741-landing-update.md"
-      ],
-      "s6": null
+      "status": "S8-merged",
+      "expectedBase": "1a4058eb3d32703be4fe334fc034222f763cdcd9",
+      "mergedSha": "b06ecdb897dd79b82756b00a6c68801584e91077",
+      "mergedAt": 1796851600556,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "not-required"
+      }
     },
     "1742": {
       "issue": 1742,
@@ -8029,18 +8030,7 @@
   "waiting": [
     1748
   ],
-  "active": {
-    "issue": 1741,
-    "worker": "finish",
-    "token": "961:finish:0b98bc5c-e981-40e0-9241-c7ffc6ac8a29:finish:1:admit",
-    "fence": 961,
-    "materialSha": "b06ecdb897dd79b82756b00a6c68801584e91077",
-    "expectedBase": "1a4058eb3d32703be4fe334fc034222f763cdcd9",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796851561965,
-    "expiresAt": 1796855188776,
-    "patchId": "9c9b301cd2bf7cb2a438e92654381f075c1ec95c"
-  },
+  "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
       "digest": "eefdd2f616079a0da876be4f191ead33b6c9895e444578a9e4dbc9267aca8f9d",
@@ -8150,29 +8140,9 @@
       "digest": "e166512ece96b26968f49b3aa9b1647278506cf048cb53996b842ca15333491d",
       "issue": 1752
     },
-    "github:48408826183:1:completions:message:0011a2b5c0e94a8e6fc14be0b193929430c289544bb9b2cde2cf39662cd763dd": {
-      "digest": "4d0b9152d289673625af6e9149fb927f8fc5357c086b4f39a4005c1fe6df0d42",
-      "issue": 1741
-    },
-    "github:48408826183:1:completions:message:5bf8a0d3f169fab1f481f3e7a490611d0be848f029c53403eed6062ac098cc86": {
-      "digest": "9cbec1d78b67244c45c2416b6e55449f73b65f2947eb0a65e0798b7e6412e565",
-      "issue": 1741
-    },
-    "github:48408826183:1:completions:message:f5c0ba299e72eb13999ad949890b9dbf1353a0e3b784af2fe1481c610bb32a53": {
-      "digest": "73ac1c57af770a3a463c5cb2e5844d145107f0c86f68e14109c84aad55e2c387",
-      "issue": 1741
-    },
     "github:48408826183:1:completions:metadata:54c3e582-6de5-406c-aced-72785dccc886:task-notice:1752::": {
       "digest": "d6b5fdced0200e91df5ebc74090ec474c5158ee8205b31bd3eb9c334b25e2f64",
       "issue": 1752
-    },
-    "finish:90d50c28-b56b-4040-a395-c3f82b934f51:finish:2:synchronized": {
-      "digest": "79661c1c615645779e9d372bc3fdf27e68528ba9b42e7c0158ff03a41069429f",
-      "issue": 1741
-    },
-    "finish:90d50c28-b56b-4040-a395-c3f82b934f51:finish:3:s6-complete": {
-      "digest": "2373e777e432f0aa9c7421160867d649eb0666ad95e4a798f9e062ac43213051",
-      "issue": 1741
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8323,35 +8293,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "2c22a502e45f18c67c070e7c14b01a728ae5a3d8",
-        "delivered": true
-      }
-    },
-    "finish:90d50c28-b56b-4040-a395-c3f82b934f51": {
-      "digest": "1ebaa99643ad98a016473c97bc3c11ec8d124904e792e3733de6fb4dd7e5b0eb",
-      "issue": 1741,
-      "message": {
-        "kind": "queued",
-        "issue": 1741,
-        "at": 1796851557912,
-        "entry": 1,
-        "track": "ship",
-        "layer": "docs",
-        "materialSha": "b06ecdb897dd79b82756b00a6c68801584e91077",
-        "delivered": true
-      }
-    },
-    "finish:0b98bc5c-e981-40e0-9241-c7ffc6ac8a29:finish:1:admit": {
-      "digest": "8a23d93bc1c94e9c4f5024e94cc8281d3e9e063b9075f54b8585cc92985e7579",
-      "issue": 1741,
-      "message": {
-        "kind": "admitted",
-        "issue": 1741,
-        "at": 1796851561965,
-        "entry": 1,
-        "track": "ship",
-        "layer": "docs",
-        "materialSha": "b06ecdb897dd79b82756b00a6c68801584e91077",
-        "phase": "sync",
         "delivered": true
       }
     }
