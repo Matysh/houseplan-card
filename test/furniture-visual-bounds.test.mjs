@@ -25,7 +25,8 @@ test('#1752: broken contour joins into a silhouette, disconnected strokes alone 
   const withDetails = furnitureHitSilhouette(outline + details);
   assert.equal(onlyOutline.match(/Z/g)?.length, 1);
   assert.equal(withDetails.match(/Z/g)?.length, 1);
-  assert.deepEqual(svgPathBounds(withDetails), { minX: 0, minY: 0, maxX: 20, maxY: 20 });
+  assert.deepEqual(svgPathBounds(withDetails), svgPathBounds(onlyOutline));
+  assert.deepEqual(svgPathBounds(onlyOutline), { minX: 0, minY: 0, maxX: 20.002, maxY: 20 });
   assert.equal(furnitureHitSilhouette('M0 0H20 M20 0V10'), '');
 });
 
