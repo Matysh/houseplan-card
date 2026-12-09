@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh houseplan.tech through v2.1.1, document the standalone editor and MCP drafts, restore the Russian URL alias, and record manual stable-site maintenance (#1741).
+
 - Keep the base of floor-level 3D models from flickering against the floor when the camera turns (#1753).
 - Record the paired Flat floor-switch measurements and confirm that Flat catalog furniture does not start 3D rendering (#1742).
 
