@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38717,
+  "revision": 38718,
   "nextTicket": 949,
   "nextFence": 949,
   "tasks": {
@@ -7119,7 +7119,16 @@
         "docs/release-ledger/v2.1.1/1740.json",
         "scripts/config-compatibility-inventory.json",
         "tests_backend/test_ha_device_registry_snapshot.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261209T155351047-272f95c1",
+        "name": "Тесты для задачи #1740 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-1740-local/.git/process-next/runs/20261209T155351047-272f95c1/report.json",
+        "materialSha": "f51598086e72020ce0352e3cef2031e96dc07a1c",
+        "status": "passed",
+        "finishedAt": "2026-12-09T15:53:54.292Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8038,9 +8047,9 @@
     "fence": 948,
     "materialSha": "f51598086e72020ce0352e3cef2031e96dc07a1c",
     "expectedBase": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796831614791,
-    "expiresAt": 1796831922662,
+    "expiresAt": 1796835235027,
     "patchId": "128d279c90f437c5169f041a7da447c0698e175a"
   },
   "events": {
@@ -8118,6 +8127,10 @@
     },
     "finish:0144ff0a-85ce-4b1b-8c01-eda49d8c27a8:finish:2:synchronized": {
       "digest": "54d6e270fc9b43644a0ef59eef9324954d5a4d8e1bb8bc6dfef76a1cc6d162b8",
+      "issue": 1740
+    },
+    "finish:0144ff0a-85ce-4b1b-8c01-eda49d8c27a8:finish:3:s6-complete": {
+      "digest": "803f9d358dbd01c5c8cd1a9186e17c89bfab9cc1f5481471b5eda85180fb5d40",
       "issue": 1740
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
