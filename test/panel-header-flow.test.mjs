@@ -8,6 +8,7 @@ test('#1750 header motion is only applied to controls visible at both endpoints'
   const animated = [];
   const head = {
     getBoundingClientRect: () => ({ x: 20, y: 30, width: 400, height: 65 }),
+    querySelector: () => null,
     querySelectorAll: () => ['shared', 'removed', 'new', 'at-origin'].map((key, index) => ({
       dataset: { hp: key },
       getBoundingClientRect: () => visible.includes(key)
@@ -25,6 +26,23 @@ test('#1750 header motion is only applied to controls visible at both endpoints'
   positions.set('shared:0', { x: 36, y: 0 });
   motion.start(head, before, false, positions);
   assert.deepEqual(animated, [['shared', [{ translate: '-36px 0px' }, { translate: '0 0' }]]]);
+});
+
+test('#1750 camera controls move together only when their shifts coincide', () => {
+  const animated = [];
+  const animation = key => frames => { animated.push([key, frames[0].translate]); return { finished: Promise.resolve(), cancel() {} }; };
+  const buttons = ['1', '2'].map(key => ({ dataset: { hp: key }, animate: animation(key),
+    getBoundingClientRect: () => ({ x: Number(key) * 20, y: 5, width: 20, height: 20 }) }));
+  const camera = { animate: animation('group'), contains: element => buttons.includes(element) };
+  const head = { querySelectorAll: () => buttons, querySelector: () => camera };
+  const motion = new HeaderMotion(), before = motion.capture(head);
+  const positions = new Map([['1:0', { x: 50, y: 5 }], ['2:0', { x: 70, y: 5 }]]);
+  motion.start(head, before, false, positions);
+  assert.deepEqual(animated, [['group', '-30px 0px']]);
+  animated.length = 0;
+  positions.set('2:0', { x: 85, y: 5 });
+  motion.start(head, before, false, positions);
+  assert.deepEqual(animated, [['1', '-30px 0px'], ['2', '-45px 0px']]);
 });
 
 test('#1120 intrinsic candidates keep strict order and reverse from the full candidate', () => {
