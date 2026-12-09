@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39128,
+  "revision": 39129,
   "nextTicket": 954,
   "nextFence": 954,
   "tasks": {
@@ -6954,201 +6954,25 @@
     },
     "1745": {
       "issue": 1745,
+      "branch": "codex/1745-space-background",
       "track": "ask",
       "layer": "product",
-      "branch": "codex/1745-space-background",
-      "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 953,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796837635486,
-      "reviewEntry": 1,
-      "patchId": "e36928e82d23b056790d836dfc0250dcaef1be1a",
-      "changedFiles": [
-        "custom_components/houseplan/core/backup_archive.py",
-        "custom_components/houseplan/core/content_commands.py",
-        "custom_components/houseplan/core/content_index.py",
-        "custom_components/houseplan/core/decor_assets.py",
-        "custom_components/houseplan/core/house_archive.py",
-        "custom_components/houseplan/core/import_export.py",
-        "custom_components/houseplan/core/validation.py",
-        "demo/smoke_space_background_images.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/data-hp-contract.json",
-        "docs/release-ledger/v2.1.1/1745.json",
-        "scripts/mutation-registry.mjs",
-        "src/content-asset-id.ts",
-        "src/day-cycle-render.ts",
-        "src/decor-assets.ts",
-        "src/editors/space-background-upload.ts",
-        "src/editors/space-dialog-draft.ts",
-        "src/editors/space-form-state.ts",
-        "src/editors/space-form.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/houseplan-onboarding-runtime.ts",
-        "src/i18n/settings/de.json",
-        "src/i18n/settings/en.json",
-        "src/i18n/settings/fr.json",
-        "src/i18n/settings/ru.json",
-        "src/mode-transition-presentation.ts",
-        "src/pdf/svg-snapshot.ts",
-        "src/space-background.ts",
-        "src/space-card.ts",
-        "src/space-dialog.ts",
-        "src/space-render.ts",
-        "src/styles/plan.styles.ts",
-        "test/space-background.test.mjs",
-        "tests_backend/test_ha_websocket.py",
-        "tests_backend/test_space_background_assets.py"
-      ],
-      "s6": {
-        "id": "20261209T173422986-e422b769",
-        "name": "Тесты для задачи #1745 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1745-s6/.git/process-next/runs/20261209T173422986-e422b769/report.json",
-        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-        "status": "passed",
-        "finishedAt": "2026-12-09T17:34:39.287Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
+      "mergedSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+      "mergedAt": 1796838190703,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": true,
       "reviewRequest": "review:1745:1:e36928e82d23b056790d836dfc0250dcaef1be1a:c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
-      "reviewMaterial": {
-        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-        "expectedBase": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
-        "patchId": "e36928e82d23b056790d836dfc0250dcaef1be1a"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1745:1:e36928e82d23b056790d836dfc0250dcaef1be1a:c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
-        "eventId": "github:48363345827:1:tick:0:review-retry",
-        "at": 1796837726216,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1745,
-        "requestId": "review:1745:1:e36928e82d23b056790d836dfc0250dcaef1be1a:c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
-        "kind": "code",
-        "base": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
-        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-        "patchId": "e36928e82d23b056790d836dfc0250dcaef1be1a",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1745,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1745",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Изображение — экранный слой, не второй формат подложки. Используем проверяемые контент-ассеты decor, поэтому формат активного SVG не расширяем. Проверить паритет двух View, жизненный цикл черновика и все входы чтения, удаления, копирования и переноса. На S4 продуктовые тесты ещё не запускались.\n\n### Исправления по предыдущему ревью\n\nПервый [отчёт ревью](https://github.com/Matysh/houseplan-card/actions/runs/48350789702): выбрана существующая библиотека decor с точным лимитом, форматами и правами; задан общий перечислитель ссылок и отдельные проверки для чтения без записи, `in_use` и обоих ZIP. Определены порядок слоёв, карточка пространства, переход в редактор и граница пассивного превью. Уточнены таймер при статическом фоне, предпросмотр до сохранения, отмена и ограничение импорта прежней версией. Подтверждение формы — `spec-check`; продуктовые прогоны только после принятия ТЗ."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Реализация соответствует принятому ТЗ, принимаю. Фоновые изображения хранятся в существующей библиотеке decor, где файлы адресуются по SHA‑256. Это даёт лимит 2 МиБ, строгий белый список SVG, проверку `may_write` и capability `decorAssets`. Все серверные пути находят ссылки через один перечислитель `background_image_refs`: `asset_refs` (чтение пользователем без права записи, `used_by`, `in_use`), `content_references`, `content_manifest`, `image_refs`, на которые опираются оба ZIP, приватная проекция плана/дома и `missing_preserved`. Неактивные слоты при этом учитываются. На фронтенде общий шаблон `renderDayCycleEnvironment` рисует слой одинаково в живом 2D/3D и в `houseplan-space-card`. Стек слоёв задан явно: база с виньеткой → изображение → вынесенное свечение Солнца → Луна → план. Слой подчиняется `viewWeight`, а фазу берёт из `sun.sun` или из таймера часов даже при статическом базовом фоне. Файл загружается только при «Сохранить»: «Отмена» ничего не отправляет, после частичного отказа черновик сохраняется, повтор получает `reused`. Блокеров нет. Остались улучшения пользовательского опыта: библиотека decor описывает файлы фона как «объекты/размещённые копии»; при переключении этажа изображение кратко пропадает; для фото больше 2 МиБ нет предложения уменьшить копию.",
-          "understanding": "Проблема. Раньше вокруг плана был только штатный фон: цвет или суточное окружение. Подложка `plan_url` движется вместе с геометрией и для фона не подходит.\n\nПосле изменения в `settings.background_images` пространства хранится `mode` (off/single/phases) и до пяти id decor-ассетов по ключам all/day/dusk/night/dawn. Схема бэкенда закрытая (`_BACKGROUND_IMAGES_SCHEMA`, validation.py): `mode` обязателен, каждый слот — строгий sha256. Старые конфиги без поля проходят без изменений.\n\nБэкенд. `decor_assets.background_image_refs` перечисляет все сохранённые слоты, включая неактивные. На нём построены:\n- `asset_refs`: записи `{space_id, background_slot}`. Через них работают `used_by`, `in_use` при `assets/delete` и фильтр `assets/resolve` для пользователя без записи. В фильтр добавлено правило: слот изображения не открывает читателю `.glb`;\n- `content_references`, то есть инвентарь;\n- `content_manifest`: общий `add_asset`, владелец `space`, поле `settings.background_images.<slot>`;\n- `image_refs` с `ImageRef(\"decor_asset\", \"space\", …)`. Отсюда лимит `MAX_DECOR_ASSET_BYTES` и проверка `validate_asset` в `backup_archive` и `house_archive`. Ключ `ref_key` уникален по слоту.\n\nВ `_SPACE_DISPLAY_FIELDS` добавлено поле, чтобы приватная проекция плана/дома не отбрасывала его, а `_validate_plan_only_document` его не отвергал. Строки владельца `space` там уже разрешены. `missing_projection` обнуляет только `plan`, поэтому слоты фона сохраняют хэш для последующего восстановления.\n\nФронтенд.\n- `space-background.ts`: нормализация, выбор слота `backgroundAssetId`, `hasActiveBackground` и `backgroundClock`. Последний даёт фазу и ключ для таймера, когда штатное окружение выключено, а режим `phases`.\n- `renderDayCycleEnvironment`. При `state == null` изображение рисуется прямо в `.stage` с `opacity: weight`. При суточном фоне оно лежит внутри окружения после фазовых градиентов, а свечение Солнца вынесено в отдельный набор фазовых слоёв над ним.\n- `houseplan-card`. `_renderStageEnvironment(…, liveBackground)` выбирает URL синхронно из `_curSpaceCfg` и общей карты `_decorAssets`. В эту карту `decorAssetIds` теперь добавляет id фона всех пространств, поэтому асинхронного ответа «от прежнего пространства» нет. При стартовом или пассивном кадре фон не показывается. `_environmentClock` подключает `backgroundClock` к прежнему 30‑секундному тикеру. `mode-transition-presentation` ведёт `.stage > .hp-space-background-image` по `viewWeight`. PDF/SVG-снимок исключает слой через `CHROME`.\n- `space-card`/`space-render`: тот же шаблон через `backgroundAssetUrl` и тот же `backgroundClock`. Дополнительно есть защита `_backgroundAssetAuthority`: кадр, сохранённый при смене учётной записи HA, не показывает и не переподписывает фоновые ссылки до свежего конфига.\n- Форма: `renderBackgroundImages` стоит первым в разделе «Фон и освещение» и показывается только при `decorAssets` и API v1. Выбранный файл хранится в черновике (`backgroundUploads`), превью идёт через `blob:` в `<img>` директивой `filePreview` с `revokeObjectURL`. «Убрать» удаляет слот из черновика, библиотеку не трогает.\n- Сохранение в редакторе и онбординге: `uploadSpaceBackgrounds` загружает файлы последовательно до записи конфига. Любой отказ прерывает сохранение, черновик остаётся. После `config/set` новые ассеты добавляются в `_decorAssets` и подписываются.\n\nРазобранные пути: схема и копирование пространства; `content_commands` (list/resolve/delete); `backup_archive.image_refs`/`ImageRef.limit`; `house_document.sanitize_image_urls`/`parse_document`; `_validate_plan_only_document`; `_saveSpaceDialog` с веткой catch; `_syncDecorAssets`/`_referencedContentUrls`; `ContentSigner.display`; таймеры фаз обеих карточек; `_load` статической карточки; `decor-image-editor` (загрузка и удаление); i18n библиотеки.",
-          "analysis": [
-            {
-              "topic": "Один перечислитель ссылок на бэкенде",
-              "assessment": "Главный риск ТЗ, что какой-то сборщик ссылок пропустит фон, закрыт хорошо. `background_image_refs` — единственный источник, и его используют все пять мест: `asset_refs`, `content_references`, `content_manifest`, `image_refs` и через них оба ZIP. Выбор существующего вида `decor_asset` автоматически даёт правильный лимит и проверку `validate_asset`, поэтому класс регрессии #1033 не возникает. Рефакторинг `content_manifest` в `add_asset` убрал дублирование без изменения формы строки. Фильтр `.glb` в `assets/resolve` закрывает реальную дыру: слот изображения мог бы открыть читателю 3D-модель. Изображения decor, у которых есть `decor_id`, продолжают проходить, то есть прежнее поведение сохранено.",
-              "evidence": "decor_assets.py:437-480; content_commands.py:61-81; content_index.py:93; import_export.py:557-590; backup_archive.py:171-172; tests_backend/test_space_background_assets.py: test_view_resolution… (used_by, in_use, чтение без записи, отказ записи и загрузки без права), test_image_slot_does_not_authorize_glb…, test_full_zip… и test_house_zip… (5 ссылок → 2 блоба, неактивные и отсутствующие слоты, восстановление байтов); test_ha_websocket.py: параметризация `background` для чтения без записи через настоящий HA."
-            },
-            {
-              "topic": "Приватная проекция ZIP плана/дома",
-              "assessment": "Самое неочевидное место из ревью ТЗ сделано правильно: поле добавлено в `_SPACE_DISPLAY_FIELDS`. Тест round-trip идёт через настоящий `house_document.export_document` и `house_files.prepare_files`, а не через вручную собранный документ. Строки `content_manifest` с владельцем `space` пропускаются в `_validate_plan_only_document` без новой ветки. `missing_projection` обнуляет только `plan`, поэтому отсутствующий фон сохраняет хэш, как требует ТЗ.",
-              "evidence": "import_export.py:183-187, 1074-1083; house_archive.py:315-323; test_house_zip_preserves_active_inactive_and_missing_slots."
-            },
-            {
-              "topic": "Слой и стек отрисовки",
-              "assessment": "Решение с отдельным набором фазовых слоёв для свечения (`separateSun`) — минимальный способ положить изображение выше виньетки и ниже свечения при сохранённом кросс-фейде. Без фона разметка прежняя, поэтому эталоны не меняются. `separateSun` зависит от `hasActiveBackground`, а не от наличия URL для текущей фазы. Поэтому при пустой фазе или неразрешённом ассете структура DOM не прыгает. Это сознательное и полезное решение. Выбор URL синхронный: конфиг текущего пространства плюс общая карта ассетов. Это снимает класс гонок «ответ от прежнего пространства или фазы». `pointer-events: none` и `object-fit: cover` с центрированием заданы в общем `planStyles`, который статическая карточка получает через `cardStyles`.",
-              "evidence": "day-cycle-render.ts:11-54; plan.styles.ts:121-130; houseplan-card.ts:14500-14512; space-render.ts:791-798, 1016-1018; smoke_space_background_images.mjs: проверка порядка base→img→glow→moon→plan и колесо мыши, которое доходит до 3D-камеры сквозь слой."
-            },
-            {
-              "topic": "Фаза при статическом фоне и тикер",
-              "assessment": "`backgroundClock` подключён к прежнему механизму тикера в обеих карточках. Он активен только при `mode: phases` и отсутствии штатного состояния окружения, поэтому `single` и `off` не держат лишний таймер. Реакция на `sun.sun` при статическом фоне обеспечена тем, что `sun.sun` всегда входит в набор сущностей снимка. В редакторе (`viewWeight <= 0`) таймер для фона не заводится; при возврате во View его заново вооружает `updated()`. Мелкое расхождение: `_environmentClock` берёт вес как `viewWeight ?? (mode === 'view')`, а `_dayCycleState` — как `max(...)`. На коротком начале перехода в View таймер может вооружиться на кадр позже. Видимого эффекта это не даёт: после перехода синхронизация повторяется.",
-              "evidence": "houseplan-card.ts:13427-13470; space-card.ts:241-276; render-snapshot-capture.ts:149, space-card.ts:596 (`sun.sun` в наборе); smoke: `page.clock.fastForward(73_000)` без `sun.sun` меняет day→dusk в обеих карточках."
-            },
-            {
-              "topic": "Жизненный цикл черновика и загрузки",
-              "assessment": "Схема «загрузка только при Save» согласована с существующим потоком подложки. Неизменяемый `d` после отказа сохраняет `backgroundUploads`, поэтому повтор досылает недостающее, а уже загруженные файлы приходят как `reused`; это проверено в smoke. Проверки `contextCurrent()`/`ownsDialog()` после await не дают записать в чужой диалог или учётную запись. В онбординге та же защита добавлена заново через `captureWriteAuthority` и `dialogSession`. Это поведенческое изменение и для обычной ошибки онбординга: catch теперь молчит при смене учётной записи. Изменение разумное. `spaceDialogDraftKey` учитывает выбранные файлы, поэтому «Отмена» спрашивает подтверждение. Остаётся мелкая шероховатость: ошибка загрузки оборачивается дважды (`toast.error` поверх `decor.image_upload_failed`).",
-              "evidence": "space-background-upload.ts:13-43; houseplan-editor-runtime.ts:9068-9072, 9137, 9145-9150, 9186-9203; houseplan-onboarding-runtime.ts:222-231, 272-283, 316-323; space-form-state.ts:32-39; test/space-background.test.mjs (File не попадает в settings, отпечаток черновика различает выбор)."
-            },
-            {
-              "topic": "Предпросмотр черновика",
-              "assessment": "Выбранный файл виден до сохранения как миниатюра в поле своего слота (`blob:` в `<img>`, без встраивания SVG). Сцена за диалогом показывает сохранённое изображение; черновой режим и слоты на неё не проецируются, в отличие от `bg_mode` через `_sunSpace`. ТЗ («виден администратору в предпросмотре черновика для соответствующей фазы») допускает такое чтение, и smoke проверяет именно миниатюру. Поэтому это не дефект, а граница поведения, которую стоит знать владельцу.",
-              "evidence": "space-form.ts:548-556; houseplan-card.ts:13405-13415 (`_sunSpace` не включает `background_images`), 14504."
-            },
-            {
-              "topic": "Статическая карточка и смена учётной записи HA",
-              "assessment": "Механизм `_backgroundAssetAuthority` добавляет заметную сложность, но она оправдана: кадр непрерывности может пережить смену `authorityKey`, и без защиты защищённый фон показывался бы и переподписывался чужим подключением. Состояние восстанавливается при каждом `_load`, так как `resolveDecorAssets` вызывается независимо от изменения конфига. Значит, повторное подключение той же учётной записи не оставит фон скрытым навсегда. Для изображений decor на плане такой защиты нет, то есть правила несимметричны. В рамках задачи это допустимо.",
-              "evidence": "space-card.ts:124-131, 158-163, 845-882, 949-963, 1129; smoke: сценарий foreign-viewer с удержанным `config/get`."
-            },
-            {
-              "topic": "Подтверждения S6",
-              "assessment": "Предоставлен один результат: набор «Тесты для задачи #1745 (перед ревью)», `passed`, материал cb6d4d9. Состав набора по отчёту мне не виден. Тесты в diff по содержанию покрывают AC1–AC5: модульные `test/space-background.test.mjs`, backend `test_space_background_assets.py` и параметризованный `test_ha_websocket`, браузерный `demo/smoke_space_background_images.mjs` с реальной проверкой цвета углов на широком и узком viewport для PNG и SVG с viewBox, обеими карточками, WebGL 3D и переходом в редактор. Существенного пробела в доказательствах относительно AC не вижу; вопрос лишь в том, что я не могу подтвердить, какие из этих файлов вошли в прогон.",
-              "evidence": "receipts[0] (20261209T173422986-e422b769, passed); перечисленные тестовые файлы в diff."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Библиотека decor вводит в заблуждение, когда файл держит только фон. Карточка показывает «Used in {n} objects», кнопка удаления заблокирована, а `decor.image_in_use` просит «удалить все размещённые копии». Пользователь будет искать на плане объект, которого нет. Серверный текст `in_use` уже обновлён, а фронтенд-словари нет (decor-image-editor.ts:245-246, 326-331; i18n `decor.image_used`/`decor.image_in_use`). Достаточно нейтральной формулировки «используется в плане» или отдельной подписи для `background_slot` во всех четырёх словарях. Это прямо входит в раздел i18n задачи и в требование про `used_by`/`in_use`.",
-            "Для растров больше 2 МиБ стоит предложить существующую защиту с уменьшенной копией вместо простого отказа `backdrop.too_large_title` в `@change` (space-form.ts:568-571). Decor-редактор уже делает это через `classifyPlanFile` → `_backdropGuard` (decor-image-editor.ts:177-193). Выгода: типичные фото фона на 2–5 МБ станут пригодными, лимит и проверки бэкенда не меняются. Заодно ранняя классификация отсечёт неподдерживаемый тип при выборе файла, а не при «Сохранить». Сюда же: общую таблицу кодов ошибок загрузки, сейчас скопированную из decor-image-editor.ts:209-215 в space-background-upload.ts:28-32, вынести в одну функцию, чтобы два загрузчика не расходились.",
-            "При переключении этажа или пространства кадр подготовки `_renderPendingFloor` вызывает `_renderStageEnvironment(dayCycle)` без `liveBackground`. Даже если изображение целевого пространства уже есть в `_decorAssets`, получается вспышка «картинка → базовый фон → картинка» (houseplan-card.ts:14554). ТЗ исключает только стартовое превью, а URL фона уже разрешён синхронно и не требует новых запросов. Передача `liveBackground` для пространства, к которому идёт переход (или хотя бы удержание прежнего изображения до готовности), уберёт мигание без изменения модели данных.",
-            "`keyed(backgroundUrl, …)` использует подписанный URL как ключ. При каждом обновлении подписи `<img>` пересоздаётся, а не меняет `src`, и браузер теряет механизм удержания старой картинки до загрузки новой. `ContentSigner` предзагружает новую подпись, поэтому мигание скорее всего незаметно, но это гипотеза. Её стоит проверить, ускорив `SIGN_REFRESH_MS` в smoke. Если мигание есть, достаточно ключевать по неподписанному пути ассета, а состояние `@error` сбрасывать при смене `src` (day-cycle-render.ts:10-15, 29-30)."
-          ],
-          "boundaries": "Это ревью S7, проведённое по исходникам: сборку, тесты и браузерные прогоны я не запускал. Использован один результат S6: набор «Тесты для задачи #1745 (перед ревью)», статус passed, материал cb6d4d9. Отчёт `report.json` локальный и мне недоступен, поэтому точный состав прогона (модульные, backend, smoke) я не подтверждаю; о покрытии AC сужу по содержанию тестов в diff.\n\nИзучено целиком или в нужных фрагментах:\n- бэкенд: `decor_assets` (перечислитель, `asset_refs`), `content_commands`, `content_index`, `import_export` (`content_manifest`, `_SPACE_DISPLAY_FIELDS`, `_validate_plan_only_document`), `backup_archive` (`ImageRef`, `image_refs`), `house_document` (`sanitize_image_urls`, `parse_document`), `house_archive.missing_projection`;\n- фронтенд: `day-cycle-render`, `space-background`, `space-background-upload`, `space-form` (раздел фона), `space-dialog-draft`/`space-form-state`, `_saveSpaceDialog` и онбординг, тикер и `_renderStageEnvironment`/`_renderPendingFloor` основной карточки, `_syncDecorAssets`/`_referencedContentUrls`, `ContentSigner`, `HaPlanHost.http.request`, `space-card` (таймер, `_load`, защита authority, стили), `space-render`, `mode-transition-presentation`, `svg-snapshot`, `decor-image-editor` (загрузка, удаление, i18n).\n\nПострочно не изучались: `backup_files`/`house_files` (восстановление байтов я принял по тестам round-trip), `space_copy` (копирование подтверждено тестом), автономный и memory-хост, внешние экраны, CSS прозрачности WebGL-канваса в 3D (видимость фона за канвасом подтверждает только smoke). Записи release-ledger и `data-hp-contract` (`since: 2.1.2`) по существу не сверялись. Решений владельца в снимке нет, прошлого раунда код-ревью нет."
-        },
-        "usage": {
-          "input_tokens": 94,
-          "cache_creation_input_tokens": 184928,
-          "cache_read_input_tokens": 5646841,
-          "output_tokens": 31162,
-          "output_tokens_details": {
-            "thinking_tokens": 17591
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 184928,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 1225,
-              "cache_read_input_tokens": 162425,
-              "cache_creation_input_tokens": 27008,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 27008
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРеализация соответствует принятому ТЗ, принимаю. Фоновые изображения хранятся в существующей библиотеке decor, где файлы адресуются по SHA‑256. Это даёт лимит 2 МиБ, строгий белый список SVG, проверку `may_write` и capability `decorAssets`. Все серверные пути находят ссылки через один перечислитель `background_image_refs`: `asset_refs` (чтение пользователем без права записи, `used_by`, `in_use`), `content_references`, `content_manifest`, `image_refs`, на которые опираются оба ZIP, приватная проекция плана/дома и `missing_preserved`. Неактивные слоты при этом учитываются. На фронтенде общий шаблон `renderDayCycleEnvironment` рисует слой одинаково в живом 2D/3D и в `houseplan-space-card`. Стек слоёв задан явно: база с виньеткой → изображение → вынесенное свечение Солнца → Луна → план. Слой подчиняется `viewWeight`, а фазу берёт из `sun.sun` или из таймера часов даже при статическом базовом фоне. Файл загружается только при «Сохранить»: «Отмена» ничего не отправляет, после частичного отказа черновик сохраняется, повтор получает `reused`. Блокеров нет. Остались улучшения пользовательского опыта: библиотека decor описывает файлы фона как «объекты/размещённые копии»; при переключении этажа изображение кратко пропадает; для фото больше 2 МиБ нет предложения уменьшить копию.\n\n## Понимание решения\n\nПроблема. Раньше вокруг плана был только штатный фон: цвет или суточное окружение. Подложка `plan_url` движется вместе с геометрией и для фона не подходит.\n\nПосле изменения в `settings.background_images` пространства хранится `mode` (off/single/phases) и до пяти id decor-ассетов по ключам all/day/dusk/night/dawn. Схема бэкенда закрытая (`_BACKGROUND_IMAGES_SCHEMA`, validation.py): `mode` обязателен, каждый слот — строгий sha256. Старые конфиги без поля проходят без изменений.\n\nБэкенд. `decor_assets.background_image_refs` перечисляет все сохранённые слоты, включая неактивные. На нём построены:\n- `asset_refs`: записи `{space_id, background_slot}`. Через них работают `used_by`, `in_use` при `assets/delete` и фильтр `assets/resolve` для пользователя без записи. В фильтр добавлено правило: слот изображения не открывает читателю `.glb`;\n- `content_references`, то есть инвентарь;\n- `content_manifest`: общий `add_asset`, владелец `space`, поле `settings.background_images.<slot>`;\n- `image_refs` с `ImageRef(\"decor_asset\", \"space\", …)`. Отсюда лимит `MAX_DECOR_ASSET_BYTES` и проверка `validate_asset` в `backup_archive` и `house_archive`. Ключ `ref_key` уникален по слоту.\n\nВ `_SPACE_DISPLAY_FIELDS` добавлено поле, чтобы приватная проекция плана/дома не отбрасывала его, а `_validate_plan_only_document` его не отвергал. Строки владельца `space` там уже разрешены. `missing_projection` обнуляет только `plan`, поэтому слоты фона сохраняют хэш для последующего восстановления.\n\nФронтенд.\n- `space-background.ts`: нормализация, выбор слота `backgroundAssetId`, `hasActiveBackground` и `backgroundClock`. Последний даёт фазу и ключ для таймера, когда штатное окружение выключено, а режим `phases`.\n- `renderDayCycleEnvironment`. При `state == null` изображение рисуется прямо в `.stage` с `opacity: weight`. При суточном фоне оно лежит внутри окружения после фазовых градиентов, а свечение Солнца вынесено в отдельный набор фазовых слоёв над ним.\n- `houseplan-card`. `_renderStageEnvironment(…, liveBackground)` выбирает URL синхронно из `_curSpaceCfg` и общей карты `_decorAssets`. В эту карту `decorAssetIds` теперь добавляет id фона всех пространств, поэтому асинхронного ответа «от прежнего пространства» нет. При стартовом или пассивном кадре фон не показывается. `_environmentClock` подключает `backgroundClock` к прежнему 30‑секундному тикеру. `mode-transition-presentation` ведёт `.stage > .hp-space-background-image` по `viewWeight`. PDF/SVG-снимок исключает слой через `CHROME`.\n- `space-card`/`space-render`: тот же шаблон через `backgroundAssetUrl` и тот же `backgroundClock`. Дополнительно есть защита `_backgroundAssetAuthority`: кадр, сохранённый при смене учётной записи HA, не показывает и не переподписывает фоновые ссылки до свежего конфига.\n- Форма: `renderBackgroundImages` стоит первым в разделе «Фон и освещение» и показывается только при `decorAssets` и API v1. Выбранный файл хранится в черновике (`backgroundUploads`), превью идёт через `blob:` в `<img>` директивой `filePreview` с `revokeObjectURL`. «Убрать» удаляет слот из черновика, библиотеку не трогает.\n- Сохранение в редакторе и онбординге: `uploadSpaceBackgrounds` загружает файлы последовательно до записи конфига. Любой отказ прерывает сохранение, черновик остаётся. После `config/set` новые ассеты добавляются в `_decorAssets` и подписываются.\n\nРазобранные пути: схема и копирование пространства; `content_commands` (list/resolve/delete); `backup_archive.image_refs`/`ImageRef.limit`; `house_document.sanitize_image_urls`/`parse_document`; `_validate_plan_only_document`; `_saveSpaceDialog` с веткой catch; `_syncDecorAssets`/`_referencedContentUrls`; `ContentSigner.display`; таймеры фаз обеих карточек; `_load` статической карточки; `decor-image-editor` (загрузка и удаление); i18n библиотеки.\n\n## Разбор решения\n\n### Один перечислитель ссылок на бэкенде\n\nГлавный риск ТЗ, что какой-то сборщик ссылок пропустит фон, закрыт хорошо. `background_image_refs` — единственный источник, и его используют все пять мест: `asset_refs`, `content_references`, `content_manifest`, `image_refs` и через них оба ZIP. Выбор существующего вида `decor_asset` автоматически даёт правильный лимит и проверку `validate_asset`, поэтому класс регрессии #1033 не возникает. Рефакторинг `content_manifest` в `add_asset` убрал дублирование без изменения формы строки. Фильтр `.glb` в `assets/resolve` закрывает реальную дыру: слот изображения мог бы открыть читателю 3D-модель. Изображения decor, у которых есть `decor_id`, продолжают проходить, то есть прежнее поведение сохранено.\n\nОснование: decor_assets.py:437-480; content_commands.py:61-81; content_index.py:93; import_export.py:557-590; backup_archive.py:171-172; tests_backend/test_space_background_assets.py: test_view_resolution… (used_by, in_use, чтение без записи, отказ записи и загрузки без права), test_image_slot_does_not_authorize_glb…, test_full_zip… и test_house_zip… (5 ссылок → 2 блоба, неактивные и отсутствующие слоты, восстановление байтов); test_ha_websocket.py: параметризация `background` для чтения без записи через настоящий HA.\n\n### Приватная проекция ZIP плана/дома\n\nСамое неочевидное место из ревью ТЗ сделано правильно: поле добавлено в `_SPACE_DISPLAY_FIELDS`. Тест round-trip идёт через настоящий `house_document.export_document` и `house_files.prepare_files`, а не через вручную собранный документ. Строки `content_manifest` с владельцем `space` пропускаются в `_validate_plan_only_document` без новой ветки. `missing_projection` обнуляет только `plan`, поэтому отсутствующий фон сохраняет хэш, как требует ТЗ.\n\nОснование: import_export.py:183-187, 1074-1083; house_archive.py:315-323; test_house_zip_preserves_active_inactive_and_missing_slots.\n\n### Слой и стек отрисовки\n\nРешение с отдельным набором фазовых слоёв для свечения (`separateSun`) — минимальный способ положить изображение выше виньетки и ниже свечения при сохранённом кросс-фейде. Без фона разметка прежняя, поэтому эталоны не меняются. `separateSun` зависит от `hasActiveBackground`, а не от наличия URL для текущей фазы. Поэтому при пустой фазе или неразрешённом ассете структура DOM не прыгает. Это сознательное и полезное решение. Выбор URL синхронный: конфиг текущего пространства плюс общая карта ассетов. Это снимает класс гонок «ответ от прежнего пространства или фазы». `pointer-events: none` и `object-fit: cover` с центрированием заданы в общем `planStyles`, который статическая карточка получает через `cardStyles`.\n\nОснование: day-cycle-render.ts:11-54; plan.styles.ts:121-130; houseplan-card.ts:14500-14512; space-render.ts:791-798, 1016-1018; smoke_space_background_images.mjs: проверка порядка base→img→glow→moon→plan и колесо мыши, которое доходит до 3D-камеры сквозь слой.\n\n### Фаза при статическом фоне и тикер\n\n`backgroundClock` подключён к прежнему механизму тикера в обеих карточках. Он активен только при `mode: phases` и отсутствии штатного состояния окружения, поэтому `single` и `off` не держат лишний таймер. Реакция на `sun.sun` при статическом фоне обеспечена тем, что `sun.sun` всегда входит в набор сущностей снимка. В редакторе (`viewWeight <= 0`) таймер для фона не заводится; при возврате во View его заново вооружает `updated()`. Мелкое расхождение: `_environmentClock` берёт вес как `viewWeight ?? (mode === 'view')`, а `_dayCycleState` — как `max(...)`. На коротком начале перехода в View таймер может вооружиться на кадр позже. Видимого эффекта это не даёт: после перехода синхронизация повторяется.\n\nОснование: houseplan-card.ts:13427-13470; space-card.ts:241-276; render-snapshot-capture.ts:149, space-card.ts:596 (`sun.sun` в наборе); smoke: `page.clock.fastForward(73_000)` без `sun.sun` меняет day→dusk в обеих карточках.\n\n### Жизненный цикл черновика и загрузки\n\nСхема «загрузка только при Save» согласована с существующим потоком подложки. Неизменяемый `d` после отказа сохраняет `backgroundUploads`, поэтому повтор досылает недостающее, а уже загруженные файлы приходят как `reused`; это проверено в smoke. Проверки `contextCurrent()`/`ownsDialog()` после await не дают записать в чужой диалог или учётную запись. В онбординге та же защита добавлена заново через `captureWriteAuthority` и `dialogSession`. Это поведенческое изменение и для обычной ошибки онбординга: catch теперь молчит при смене учётной записи. Изменение разумное. `spaceDialogDraftKey` учитывает выбранные файлы, поэтому «Отмена» спрашивает подтверждение. Остаётся мелкая шероховатость: ошибка загрузки оборачивается дважды (`toast.error` поверх `decor.image_upload_failed`).\n\nОснование: space-background-upload.ts:13-43; houseplan-editor-runtime.ts:9068-9072, 9137, 9145-9150, 9186-9203; houseplan-onboarding-runtime.ts:222-231, 272-283, 316-323; space-form-state.ts:32-39; test/space-background.test.mjs (File не попадает в settings, отпечаток черновика различает выбор).\n\n### Предпросмотр черновика\n\nВыбранный файл виден до сохранения как миниатюра в поле своего слота (`blob:` в `<img>`, без встраивания SVG). Сцена за диалогом показывает сохранённое изображение; черновой режим и слоты на неё не проецируются, в отличие от `bg_mode` через `_sunSpace`. ТЗ («виден администратору в предпросмотре черновика для соответствующей фазы») допускает такое чтение, и smoke проверяет именно миниатюру. Поэтому это не дефект, а граница поведения, которую стоит знать владельцу.\n\nОснование: space-form.ts:548-556; houseplan-card.ts:13405-13415 (`_sunSpace` не включает `background_images`), 14504.\n\n### Статическая карточка и смена учётной записи HA\n\nМеханизм `_backgroundAssetAuthority` добавляет заметную сложность, но она оправдана: кадр непрерывности может пережить смену `authorityKey`, и без защиты защищённый фон показывался бы и переподписывался чужим подключением. Состояние восстанавливается при каждом `_load`, так как `resolveDecorAssets` вызывается независимо от изменения конфига. Значит, повторное подключение той же учётной записи не оставит фон скрытым навсегда. Для изображений decor на плане такой защиты нет, то есть правила несимметричны. В рамках задачи это допустимо.\n\nОснование: space-card.ts:124-131, 158-163, 845-882, 949-963, 1129; smoke: сценарий foreign-viewer с удержанным `config/get`.\n\n### Подтверждения S6\n\nПредоставлен один результат: набор «Тесты для задачи #1745 (перед ревью)», `passed`, материал cb6d4d9. Состав набора по отчёту мне не виден. Тесты в diff по содержанию покрывают AC1–AC5: модульные `test/space-background.test.mjs`, backend `test_space_background_assets.py` и параметризованный `test_ha_websocket`, браузерный `demo/smoke_space_background_images.mjs` с реальной проверкой цвета углов на широком и узком viewport для PNG и SVG с viewBox, обеими карточками, WebGL 3D и переходом в редактор. Существенного пробела в доказательствах относительно AC не вижу; вопрос лишь в том, что я не могу подтвердить, какие из этих файлов вошли в прогон.\n\nОснование: receipts[0] (20261209T173422986-e422b769, passed); перечисленные тестовые файлы в diff.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Библиотека decor вводит в заблуждение, когда файл держит только фон. Карточка показывает «Used in {n} objects», кнопка удаления заблокирована, а `decor.image_in_use` просит «удалить все размещённые копии». Пользователь будет искать на плане объект, которого нет. Серверный текст `in_use` уже обновлён, а фронтенд-словари нет (decor-image-editor.ts:245-246, 326-331; i18n `decor.image_used`/`decor.image_in_use`). Достаточно нейтральной формулировки «используется в плане» или отдельной подписи для `background_slot` во всех четырёх словарях. Это прямо входит в раздел i18n задачи и в требование про `used_by`/`in_use`.\n- Для растров больше 2 МиБ стоит предложить существующую защиту с уменьшенной копией вместо простого отказа `backdrop.too_large_title` в `@change` (space-form.ts:568-571). Decor-редактор уже делает это через `classifyPlanFile` → `_backdropGuard` (decor-image-editor.ts:177-193). Выгода: типичные фото фона на 2–5 МБ станут пригодными, лимит и проверки бэкенда не меняются. Заодно ранняя классификация отсечёт неподдерживаемый тип при выборе файла, а не при «Сохранить». Сюда же: общую таблицу кодов ошибок загрузки, сейчас скопированную из decor-image-editor.ts:209-215 в space-background-upload.ts:28-32, вынести в одну функцию, чтобы два загрузчика не расходились.\n- При переключении этажа или пространства кадр подготовки `_renderPendingFloor` вызывает `_renderStageEnvironment(dayCycle)` без `liveBackground`. Даже если изображение целевого пространства уже есть в `_decorAssets`, получается вспышка «картинка → базовый фон → картинка» (houseplan-card.ts:14554). ТЗ исключает только стартовое превью, а URL фона уже разрешён синхронно и не требует новых запросов. Передача `liveBackground` для пространства, к которому идёт переход (или хотя бы удержание прежнего изображения до готовности), уберёт мигание без изменения модели данных.\n- `keyed(backgroundUrl, …)` использует подписанный URL как ключ. При каждом обновлении подписи `<img>` пересоздаётся, а не меняет `src`, и браузер теряет механизм удержания старой картинки до загрузки новой. `ContentSigner` предзагружает новую подпись, поэтому мигание скорее всего незаметно, но это гипотеза. Её стоит проверить, ускорив `SIGN_REFRESH_MS` в smoke. Если мигание есть, достаточно ключевать по неподписанному пути ассета, а состояние `@error` сбрасывать при смене `src` (day-cycle-render.ts:10-15, 29-30).\n\n## Границы анализа\n\nЭто ревью S7, проведённое по исходникам: сборку, тесты и браузерные прогоны я не запускал. Использован один результат S6: набор «Тесты для задачи #1745 (перед ревью)», статус passed, материал cb6d4d9. Отчёт `report.json` локальный и мне недоступен, поэтому точный состав прогона (модульные, backend, smoke) я не подтверждаю; о покрытии AC сужу по содержанию тестов в diff.\n\nИзучено целиком или в нужных фрагментах:\n- бэкенд: `decor_assets` (перечислитель, `asset_refs`), `content_commands`, `content_index`, `import_export` (`content_manifest`, `_SPACE_DISPLAY_FIELDS`, `_validate_plan_only_document`), `backup_archive` (`ImageRef`, `image_refs`), `house_document` (`sanitize_image_urls`, `parse_document`), `house_archive.missing_projection`;\n- фронтенд: `day-cycle-render`, `space-background`, `space-background-upload`, `space-form` (раздел фона), `space-dialog-draft`/`space-form-state`, `_saveSpaceDialog` и онбординг, тикер и `_renderStageEnvironment`/`_renderPendingFloor` основной карточки, `_syncDecorAssets`/`_referencedContentUrls`, `ContentSigner`, `HaPlanHost.http.request`, `space-card` (таймер, `_load`, защита authority, стили), `space-render`, `mode-transition-presentation`, `svg-snapshot`, `decor-image-editor` (загрузка, удаление, i18n).\n\nПострочно не изучались: `backup_files`/`house_files` (восстановление байтов я принял по тестам round-trip), `space_copy` (копирование подтверждено тестом), автономный и memory-хост, внешние экраны, CSS прозрачности WebGL-канваса в 3D (видимость фона за канвасом подтверждает только smoke). Записи release-ledger и `data-hp-contract` (`since: 2.1.2`) по существу не сверялись. Решений владельца в снимке нет, прошлого раунда код-ревью нет.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: c8ee3d7c6088ec0644348b6325baf1f9d2d82107 → cb6d4d9ea69f71e34f72be7ac527251be99f15ce\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1745, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nИзображение — экранный слой, не второй формат подложки. Используем проверяемые контент-ассеты decor, поэтому формат активного SVG не расширяем. Проверить паритет двух View, жизненный цикл черновика и все входы чтения, удаления, копирования и переноса. На S4 продуктовые тесты ещё не запускались.\n\n### Исправления по предыдущему ревью\n\nПервый [отчёт ревью](https://github.com/Matysh/houseplan-card/actions/runs/48350789702): выбрана существующая библиотека decor с точным лимитом, форматами и правами; задан общий перечислитель ссылок и отдельные проверки для чтения без записи, `in_use` и обоих ZIP. Определены порядок слоёв, карточка пространства, переход в редактор и граница пассивного превью. Уточнены таймер при статическом фоне, предпросмотр до сохранения, отмена и ограничение импорта прежней версией. Подтверждение формы — `spec-check`; продуктовые прогоны только после принятия ТЗ.\n```\n\n</details>\n",
-        "createdAt": "2026-12-09T17:42:23.191Z",
-        "artifactId": 16315111071,
-        "runId": 48363432604,
-        "runAttempt": 1,
-        "completedAt": "2026-12-09T17:42:29Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48363432604",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1749": {
@@ -8143,27 +7967,11 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1745,
-    "worker": "finish",
-    "token": "953:finish:2245c11b-3119-425e-a8e9-c7c86f8579e5:finish:1:admit",
-    "fence": 953,
-    "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-    "expectedBase": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796837642143,
-    "expiresAt": 1796841786386,
-    "patchId": "e36928e82d23b056790d836dfc0250dcaef1be1a",
-    "reviewRequest": "review:1745:1:e36928e82d23b056790d836dfc0250dcaef1be1a:c8ee3d7c6088ec0644348b6325baf1f9d2d82107"
-  },
+  "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
       "digest": "eefdd2f616079a0da876be4f191ead33b6c9895e444578a9e4dbc9267aca8f9d",
       "issue": 1747
-    },
-    "github:48350523816:1:label:spec-request": {
-      "digest": "8cf52a21924ba861e78e1c205dc0725783d56fc7b12f2acded3a5b1bddddac27",
-      "issue": 1745
     },
     "label-1750-spec-bf3d54bc:spec-request": {
       "digest": "8bb30f1848782d966ee9988aff9ad18eefee0d1c51f694769aa927d871f80ba0",
@@ -8201,53 +8009,17 @@
       "digest": "5e7f17635d2dc18d43ae1e8e78fbde2c5d4eef06835e96bbb277836aba0cdf54",
       "issue": 1747
     },
-    "github:48352258507:1:spec:1745:spec-presentation": {
-      "digest": "94d8f7c520e0a5ac72ee05671ca12f18f0dfc8a492fc600a3237a5b43876e4d5",
-      "issue": 1745
-    },
-    "github:48352258507:1:spec:1745:spec-complete": {
-      "digest": "fcafdf71ea39d8144f7406ed0ffb32fb9b1a68d23dd9e92d952384f1e791563d",
-      "issue": 1745
-    },
-    "github:48352258507:1:spec:1745:spec-label": {
-      "digest": "171311717a439b8a6fe9278b0e168bc97ac30a378a5e172ccd230dfa9454a005",
-      "issue": 1745
-    },
     "github:48352258507:1:completions:report:ee093305bce6935385ae328c07e7fbcd74b6a9a2d2005143bd9496bc4f32af46": {
       "digest": "c55e8d7bdf45a880b91b949b9c9d6ec8aa57189acb313ffe80785b746af1415f",
       "issue": 1747
-    },
-    "github:48352258507:1:completions:report:774e0e61f49c8a8b9983e9cccc949a04d8bec3e5e7c398334bb44c7124a6bfdc": {
-      "digest": "4e59c2012b41bffc3549c066595b1ddd6ca46e52f274d4ec8f1cfabe1a70546f",
-      "issue": 1745
     },
     "github:48352258507:1:completions:report:a03882eddbaabc871c01c44f70ac766470319c0818a4e8c62f606fa11b5fb5db": {
       "digest": "f18ac4e6cf239da6884793606523424bb4be0187f46a7021ff9fdf8417e29a6f",
       "issue": 1750
     },
-    "github:48353088375:1:label:spec-request": {
-      "digest": "61d30a92a61148b34759bd922d59b4eb892eed807d64aeee3dad677f724fe795",
-      "issue": 1745
-    },
     "github:48354492500:1:spec:1750:spec-request": {
       "digest": "92c0920bb77547a9759df9eb4f84085d09cc22d219d77576ebe6f0c9a6587ece",
       "issue": 1750
-    },
-    "github:48354492500:1:spec:1745:spec-presentation": {
-      "digest": "08c2d944ae1cf1d9c9f624d20923c17c5e7eb618076bfc8b5433ff2ff1e79562",
-      "issue": 1745
-    },
-    "github:48354492500:1:spec:1745:spec-complete": {
-      "digest": "b5fe577fdd0793fbe37a34e73fa3d00bde933c2284f8c7e46030474e172faa72",
-      "issue": 1745
-    },
-    "github:48354492500:1:spec:1745:spec-label": {
-      "digest": "7464a7aee3e1a6c7a45d41c72d2d327495f21133ec95f7fdd37fa44a62c7f6d7",
-      "issue": 1745
-    },
-    "github:48354492500:1:completions:report:8464d6a0bc6e36f954fa3147f01766fa50a5af2fd2aa0dd5dc0721f1bebc96d5": {
-      "digest": "72064bf06015a2b0e0d802a0b8e79a1dc8bb25f3a2f24f93958454caa8e11c62",
-      "issue": 1745
     },
     "local-1750-spec-48354743054-completion:spec-presentation": {
       "digest": "a277533643eed04bfe1bfd3c6c57c3d1443f798439a9abdbe880b82178289f44",
@@ -8281,50 +8053,6 @@
       "digest": "ed8fba36b5736878e2d6dd3bcbb859ae3f47401fad46620631dea8636d4d8a5d",
       "issue": 1750
     },
-    "finish:2245c11b-3119-425e-a8e9-c7c86f8579e5:finish:2:synchronized": {
-      "digest": "b5b928e16dd65b4fa4c47874a6918491c179df4c4c237c87d23b19e472faf732",
-      "issue": 1745
-    },
-    "finish:2245c11b-3119-425e-a8e9-c7c86f8579e5:finish:3:s6-label": {
-      "digest": "2872d1fe65cc034436cfd9de93d1f0651d9bdbd75088fb44ec63b0d0b293f979",
-      "issue": 1745
-    },
-    "finish:2245c11b-3119-425e-a8e9-c7c86f8579e5:finish:4:review-requested": {
-      "digest": "5a64abc9929e869647bff31fa2cf292bbe8ad59dca217a8dedb9f46be99c1261",
-      "issue": 1745
-    },
-    "github:48363345827:1:tick:0:review-retry": {
-      "digest": "ffc954d7a86cfa25fc1adc9140cf4b19ecfe894b2098caabc1f4cd3920a873da",
-      "issue": 1745
-    },
-    "github:48363345827:1:completions:message:1f62856954493eb5bb2e0c95cccbd394213423a0acb7bd894b1c67b81d7461b8": {
-      "digest": "ba7cf79c531e8e823acf308ea561cb2032df75a529a40fddcaa44e203a559c7e",
-      "issue": 1745
-    },
-    "github:48363345827:1:completions:message:bc8d7967616096c40d0324af0e122b6b9f00f24c137e5eb651f5ec47a3cfa70b": {
-      "digest": "b03a5bf06ce574a511a4cca7c7893820bcb4b99f10d1d5c39fc170936c058946",
-      "issue": 1745
-    },
-    "github:48363345827:1:completions:message:a677b1743c13d8bbc0611b7a1ad34e545d78b1e03ca96314fe18435158865045": {
-      "digest": "fbd6ce573e7ff25e27dd9dd20d067e1d154212bef3d15e6dcb6fcc93b2bf9b59",
-      "issue": 1745
-    },
-    "github:48363345827:1:completions:message:9a0e858f60f41cb2ef86e29d0de19e28ad73fd364f369d57c5f841cc0e12f061": {
-      "digest": "a9dfabccb56885dbacc58788b5dadf4e18c53198f30f16e1472786d00cc20027",
-      "issue": 1745
-    },
-    "github:48363345827:1:dev-webhook:869e123f-9a30-4230-ab32-02066f023e41:delivered": {
-      "digest": "efae46798d295010655d9ea4bc01916ea816ce67b632e3162c42ee42e073624e",
-      "issue": 1745
-    },
-    "github:48364932429:1:tick:0:review-presentation": {
-      "digest": "2848cde9922a4c156844115cd244a4b9fcde7fafa48004035f983c7e7949bb49",
-      "issue": 1745
-    },
-    "github:48364932429:1:tick:0:review-complete": {
-      "digest": "5d3f6786bdcffe4930b4c25f2d12b2f89c5f52283561c9845ac58427f24ad129",
-      "issue": 1745
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8351,23 +8079,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "github:48353088375:1:label:spec-request:spec-resubmitted:1745": {
-      "digest": "61d30a92a61148b34759bd922d59b4eb892eed807d64aeee3dad677f724fe795",
-      "issue": 1745,
-      "message": {
-        "kind": "spec-resubmitted",
-        "issue": 1745,
-        "at": 1796834789012,
-        "previousRound": 1,
-        "round": 2,
-        "requestId": "spec:1745:af8864a1798de78f0dea86cf74043c1a168ba4bf828b18ed57d230cf153e3248",
-        "reviewChanges": "Изображение — экранный слой, не второй формат подложки. Используем проверяемые контент-ассеты decor, поэтому формат активного SVG не расширяем. Проверить паритет двух View, жизненный цикл черновика и все входы чтения, удаления, копирования и переноса. На S4 продуктовые тесты ещё не запускались.\n\n### Исправления по предыдущему ревью\n\nПервый [отчёт ревью](https://github.com/Matysh/houseplan-card/actions/runs/48350789702): выбрана существующая библиотека decor с точным лимитом, форматами и правами; задан общий перечислитель ссылок и отдельные проверки для чтения без записи, `in_use` и обоих ZIP. Определены порядок слоёв, карточка пространства, переход в редактор и граница пассивного превью. Уточнены таймер при статическом фоне, предпросмотр до сохранения, отмена и ограничение импорта прежней версией. Подтверждение формы — `spec-check`; продуктовые прогоны только после принятия ТЗ.",
-        "fromStatus": "S3-spec",
-        "toStatus": "S4-spec-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
@@ -8402,65 +8113,6 @@
         "fromStatus": "S3-spec",
         "toStatus": "S4-spec-review",
         "transitionConfirmed": false,
-        "delivered": true
-      }
-    },
-    "finish:2245c11b-3119-425e-a8e9-c7c86f8579e5": {
-      "digest": "50d4f8d92a907237dad5c4bb1ab990e446dc81432e7bb255afbf11dad08a0c66",
-      "issue": 1745,
-      "message": {
-        "kind": "queued",
-        "issue": 1745,
-        "at": 1796837635486,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-        "delivered": true
-      }
-    },
-    "finish:2245c11b-3119-425e-a8e9-c7c86f8579e5:finish:1:admit": {
-      "digest": "92a3e27fe60960b36dc5357677b36969438db0238f08699b2579edff4084bd79",
-      "issue": 1745,
-      "message": {
-        "kind": "admitted",
-        "issue": 1745,
-        "at": 1796837642143,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:2245c11b-3119-425e-a8e9-c7c86f8579e5:finish:3:s6-complete": {
-      "digest": "6cdce246fd33bd067704a2fe50edfdff5eb6686934f7362fd0dcc3fa57b48c31",
-      "issue": 1745,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1745,
-        "at": 1796837680295,
-        "entry": 1,
-        "track": "ask",
-        "layer": "product",
-        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-        "phase": "review",
-        "evidence": {
-          "id": "20261209T173422986-e422b769",
-          "name": "Тесты для задачи #1745 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1745-s6/.git/process-next/runs/20261209T173422986-e422b769/report.json",
-          "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
-          "status": "passed",
-          "finishedAt": "2026-12-09T17:34:39.287Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Изображение — экранный слой, не второй формат подложки. Используем проверяемые контент-ассеты decor, поэтому формат активного SVG не расширяем. Проверить паритет двух View, жизненный цикл черновика и все входы чтения, удаления, копирования и переноса. На S4 продуктовые тесты ещё не запускались.\n\n### Исправления по предыдущему ревью\n\nПервый [отчёт ревью](https://github.com/Matysh/houseplan-card/actions/runs/48350789702): выбрана существующая библиотека decor с точным лимитом, форматами и правами; задан общий перечислитель ссылок и отдельные проверки для чтения без записи, `in_use` и обоих ZIP. Определены порядок слоёв, карточка пространства, переход в редактор и граница пассивного превью. Уточнены таймер при статическом фоне, предпросмотр до сохранения, отмена и ограничение импорта прежней версией. Подтверждение формы — `spec-check`; продуктовые прогоны только после принятия ТЗ.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
