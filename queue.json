@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39437,
-  "nextTicket": 960,
+  "revision": 39438,
+  "nextTicket": 961,
   "nextFence": 960,
   "tasks": {
     "934": {
@@ -6982,14 +6982,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1752-furniture-hit",
-      "materialSha": "736c396b10e837b6c95a52044ced006b165608c9",
+      "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 959,
-      "queued": false,
+      "ticket": 960,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796850817773,
-      "reviewEntry": 1,
+      "readyAt": 1796851054856,
+      "reviewEntry": 2,
       "patchId": "5854869cd37403646e5dbbd545d1035ebd4313c0",
       "changedFiles": [
         "demo/smoke_furniture_select.mjs",
@@ -7006,7 +7006,6 @@
         "src/styles/plan.styles.ts",
         "test/furniture-visual-bounds.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -7964,7 +7963,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1752
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8099,6 +8100,19 @@
           "detail": "Поведение: test/furniture-visual-bounds.test.mjs: failed",
           "eventId": "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:3:return:return:1752"
         }
+      }
+    },
+    "finish:5f34512c-5c12-43dd-bb62-7f99867282fe": {
+      "digest": "ac7f56f9e4d25b3793f90fe70e8cd66c431cc5591ae456f2afb01839c9787f1c",
+      "issue": 1752,
+      "message": {
+        "kind": "queued",
+        "issue": 1752,
+        "at": 1796851054856,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "729f8a787e34efec36ca0426ac2a3673963e952f"
       }
     }
   },
