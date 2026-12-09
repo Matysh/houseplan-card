@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38052,
+  "revision": 38053,
   "nextTicket": 935,
   "nextFence": 935,
   "tasks": {
@@ -7010,7 +7010,7 @@
       "ownerDecision": null,
       "ticket": 934,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796799432979,
       "reviewEntry": 1,
       "patchId": "04ca55a3f726631f714aa692aa3a43acd1f0ff95",
@@ -7023,7 +7023,16 @@
         "process-next/lib/source-dependencies.mjs",
         "src/houseplan-card.ts",
         "src/plan-3d-world.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261209T065732874-145559ab",
+        "name": "Тесты для задачи #1731 (перед ревью)",
+        "reportPath": "/home/matysh/hp-beta211b2-stable-fixes/.git/process-next/runs/20261209T065732874-145559ab/report.json",
+        "materialSha": "6c72e3c1129ccb681f84911179e9df4fecb046d4",
+        "status": "passed",
+        "finishedAt": "2026-12-09T07:01:59.332Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7923,9 +7932,9 @@
     "fence": 934,
     "materialSha": "6c72e3c1129ccb681f84911179e9df4fecb046d4",
     "expectedBase": "9a0fe8a68ba4e5068a776a403fa5790026db65e8",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796799437528,
-    "expiresAt": 1796799976773,
+    "expiresAt": 1796803320944,
     "patchId": "04ca55a3f726631f714aa692aa3a43acd1f0ff95"
   },
   "events": {
@@ -8003,6 +8012,34 @@
         "layer": "product",
         "materialSha": "6c72e3c1129ccb681f84911179e9df4fecb046d4",
         "phase": "sync"
+      }
+    },
+    "finish:c0c4e3d4-91aa-4f65-b6a2-1b8749e367ec:finish:3:s6-complete": {
+      "digest": "778a9f56d89477b43c71f2c4d598e4c9b1cac009bd8e79b6add6b09d03def64f",
+      "issue": 1731,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1731,
+        "at": 1796799720944,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6c72e3c1129ccb681f84911179e9df4fecb046d4",
+        "phase": "review",
+        "evidence": {
+          "id": "20261209T065732874-145559ab",
+          "name": "Тесты для задачи #1731 (перед ревью)",
+          "reportPath": "/home/matysh/hp-beta211b2-stable-fixes/.git/process-next/runs/20261209T065732874-145559ab/report.json",
+          "materialSha": "6c72e3c1129ccb681f84911179e9df4fecb046d4",
+          "status": "passed",
+          "finishedAt": "2026-12-09T07:01:59.332Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Граница смежных комнат оставалась в маске: координаты отрезка `SpaceModel` уже выражены в единицах плана, а #1726 умножал их на масштаб повторно. Граница вычитается в тех же координатах, что и полигоны комнат, только при построении барьеров 3D. Физические тени, высота и ширина кладки остаются частью расчёта. Ключ кэша учитывает высоту общего среза. В WebGL материал с искусственным освещением получают реальные грани низкой кладки, обычный срез и верх перемычки сохраняют нейтральный материал.\n\nНовый тест измеряет пиксели одного плана при включении и выключении лампы. На старом `dev` изменение тёплого канала пола за стеной равно 0, двух половин верхней грани 0/52, над дверью 32. После правки пол за перегородкой даёт 37, ближняя тень остаётся 0, обе половины грани дают 51/52, а срез над дверью — 0. Та же точка соседнего пола в 2D остаётся 0 при заметной подсветке исходной комнаты.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
