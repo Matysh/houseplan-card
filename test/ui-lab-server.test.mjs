@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { chmodSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { request } from 'node:http';
@@ -111,6 +111,15 @@ test('UI Lab serves actual bundle and authentic-loader shim without HA bootstrap
   assert.deepEqual(JSON.parse(icons.body.slice('window.__ICONS='.length, -2)), { 'mdi:palette': mdiPalette });
   write(input.repoRoot, 'demo/next.html', '<ha-icon icon="mdi:chip"></ha-icon>');
   assert.match((await http(server, '/assets/icons.js')).body, /"mdi:chip"/, 'a new reference appears without restarting the lab');
+  if (process.platform !== 'win32' && process.getuid?.() !== 0) {
+    const unreadable = write(input.repoRoot, 'src/unreadable.ts', 'const icon = "mdi:account";');
+    chmodSync(unreadable, 0);
+    const failed = await http(server, '/assets/icons.js');
+    chmodSync(unreadable, 0o644);
+    assert.equal(failed.status, 500);
+    assert.match(failed.body, /^Demo icon map could not be built/, 'a source failure is not reported as a changed asset');
+    assert.doesNotMatch(failed.body, new RegExp(input.repoRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
   assert.equal((await http(server, '/fixture-state.js')).status, 200);
   assert.equal((await http(server, '/session.mjs')).status, 200);
   assert.deepEqual(JSON.parse((await http(server, '/fixture.json')).body), input.snapshot);

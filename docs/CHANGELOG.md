@@ -8,6 +8,8 @@
 
 - Check the Git committer before finish enters the queue, abort a failed task-branch rebase, pause between contended queue writes and select the backend hygiene check for changed backend test modules (#1737).
 
+- Stop tracking the generated demo icon map, so browser preparation no longer leaves the checkout dirty; UI Lab builds the map from sources on request (#1739).
+
 ## v2.1.1 — 2026-12-09
 
 - The catalog has 92 entries with 2D views and 3D models, part finishes, configurable handrail sides, and two showroom floors. Installed models remain available while catalog updates download (#1714, #1716).
@@ -16,7 +18,6 @@
 - Room names and readings can use a configurable height. Outlines account for device height above low walls (#1727, #1729).
 - 3D light crosses low partitions and illuminates their top faces. Wall cuts above doors stay uniform, and catalog furniture shadows retain gaps in the model (#1726, #1731, #1732).
 - Editors use measured canvas geometry for walls, decor, openings, and selection handles. Room hover highlighting respects its configured color (#1707, #1709, #1711, #1712).
-- Stop tracking the generated demo icon map, so browser preparation no longer leaves the checkout dirty; UI Lab builds the map from sources on request (#1739).
 
 ## v2.1.1-beta.4 — 2026-12-09
 

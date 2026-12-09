@@ -118,9 +118,9 @@ export function createLabServer(options = {}) {
         }
       } else if (path === '/assets/icons.js') {
         // #1739: the lab serves dist without bundle-sync, so the ignored map may be absent or stale.
-        reply = { body: Buffer.from(renderDemoIcons(config.repoRoot).text), type: mime['.js'] };
-      }
-      else if (path.startsWith('/assets/')) {
+        try { reply = { body: Buffer.from(renderDemoIcons(config.repoRoot).text), type: mime['.js'] }; }
+        catch { send(500, { body: 'Demo icon map could not be built from src/ and demo/; fix the unreadable source, no restart needed' }); return; }
+      } else if (path.startsWith('/assets/')) {
         const name = path.slice('/assets/'.length), expected = product.files.get(name);
         if (expected) {
           reply = fileReply(product.dist, name);

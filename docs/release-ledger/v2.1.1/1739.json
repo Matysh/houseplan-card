@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "issue": 1739,
-  "baseStable": "v2.1.0",
+  "baseStable": "v2.1.1",
   "category": "infra",
   "rationale": "Demo harness and tests only: the generated demo icon map is ignored instead of tracked and UI Lab renders it on request; no runtime behavior change.",
   "summary": {
