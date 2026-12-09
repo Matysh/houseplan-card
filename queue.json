@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37926,
+  "revision": 37927,
   "nextTicket": 933,
   "nextFence": 933,
   "tasks": {
@@ -7069,50 +7069,24 @@
     },
     "1729": {
       "issue": 1729,
+      "branch": "codex/1729-room-label-height",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1729-room-label-height",
-      "materialSha": "180d2a39b02be85428f6c0ac2c487d65bcb9bc66",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 932,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1796775910585,
-      "reviewEntry": 1,
-      "patchId": "ce899e11768af04c4783b4dae7ac66aed2c2d954",
-      "changedFiles": [
-        "custom_components/houseplan/core/import_export.py",
-        "custom_components/houseplan/core/scene_heights.py",
-        "custom_components/houseplan/core/validation.py",
-        "demo/smoke_scene_heights.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/ISOMETRIC.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/release-ledger/v2.1.0/1729.json",
-        "src/editors/space-dialog-draft.ts",
-        "src/editors/space-form-state.ts",
-        "src/editors/space-form.ts",
-        "src/houseplan-card.ts",
-        "src/i18n/settings/de.json",
-        "src/i18n/settings/en.json",
-        "src/i18n/settings/fr.json",
-        "src/i18n/settings/ru.json",
-        "src/iso-projection.ts",
-        "src/plan-3d-captions.ts",
-        "src/space-dialog.ts",
-        "test/i18n-dead-keys.test.mjs",
-        "tests_backend/test_scene_heights.py"
-      ],
-      "s6": {
-        "id": "20261209T002535449-af61e89f",
-        "name": "Тесты для задачи #1729 (перед слиянием)",
-        "reportPath": "/tmp/hp-1729-local-validation/runs/20261209T002535449-af61e89f/report.json",
-        "materialSha": "180d2a39b02be85428f6c0ac2c487d65bcb9bc66",
-        "status": "passed",
-        "finishedAt": "2026-12-09T00:25:42.287Z",
-        "failures": []
+      "status": "S8-merged",
+      "expectedBase": "cdf115de3c6bb93d3d3c707f57ec742162d434b5",
+      "mergedSha": "180d2a39b02be85428f6c0ac2c487d65bcb9bc66",
+      "mergedAt": 1796775958993,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8006,35 +7980,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1729,
-    "worker": "finish",
-    "token": "932:finish:0c3c0a48-d691-48db-b259-e4111e125b9a:finish:1:admit",
-    "fence": 932,
-    "materialSha": "180d2a39b02be85428f6c0ac2c487d65bcb9bc66",
-    "expectedBase": "cdf115de3c6bb93d3d3c707f57ec742162d434b5",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796775917171,
-    "expiresAt": 1796779543613,
-    "patchId": "ce899e11768af04c4783b4dae7ac66aed2c2d954"
-  },
+  "active": null,
   "events": {
-    "finish:0c3c0a48-d691-48db-b259-e4111e125b9a:finish:2:synchronized": {
-      "digest": "0da63f5db49108d772b60d15758192ae7ea328460d9858efc0a3ebff4857bb9a",
-      "issue": 1729
-    },
-    "finish:0c3c0a48-d691-48db-b259-e4111e125b9a:finish:3:s6-complete": {
-      "digest": "5dc06af74a27a9401dc9e0a6dd952a71d6bb90e4798796a85046759b920c4fa5",
-      "issue": 1729
-    },
-    "github:48195818428:1:completions:message:b6281460a2b4af6bcf4b32b84943d16bb6c449fb4bac95bd8d8fd95d28dce19e": {
-      "digest": "58585eec9df9c5e3554741a2140c6073c15877855f9b0600e57a760c4cd23997",
-      "issue": 1729
-    },
-    "github:48195818428:1:completions:message:0377098caa55a7054c3f328c072425d2246016ef6d25e373b2bc7a89829a1cc8": {
-      "digest": "259b265f21327f815d64d18cafc19d7ab80ea9d33fd7fa3f41354300cb23f671",
-      "issue": 1729
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8060,35 +8007,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:0c3c0a48-d691-48db-b259-e4111e125b9a": {
-      "digest": "5a98745c5e826dde0afdd8b0a831a1db68c171546528b4c392832d24ba33386f",
-      "issue": 1729,
-      "message": {
-        "kind": "queued",
-        "issue": 1729,
-        "at": 1796775910585,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "180d2a39b02be85428f6c0ac2c487d65bcb9bc66",
-        "delivered": true
-      }
-    },
-    "finish:0c3c0a48-d691-48db-b259-e4111e125b9a:finish:1:admit": {
-      "digest": "3b228159da6eb7d5a4c12610dc5e35e76072d9f15a07ed47760e68419cdb3aba",
-      "issue": 1729,
-      "message": {
-        "kind": "admitted",
-        "issue": 1729,
-        "at": 1796775917171,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "180d2a39b02be85428f6c0ac2c487d65bcb9bc66",
         "phase": "sync",
         "delivered": true
       }
