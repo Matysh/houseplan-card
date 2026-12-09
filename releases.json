@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2191,
+  "revision": 2192,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -589147,11 +589147,12 @@
           "sha": "3028e2a265aa7a2691bfa1b4cd495176291ef7f9"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "pending",
           "issue": 1730,
           "branch": "issue/1730-release-return-c69101d6b4be",
           "worktree": "/home/matysh/hp-1078-sun-transparency-20261025/artifacts/process-next/return-worktrees/c69101d6b4be",
-          "nextCycle": null
+          "nextCycle": null,
+          "reason": "Queue remained busy; retry the same event ID"
         }
       }
     }
@@ -596495,7 +596496,8 @@
     "beta211b3-20261209:publish:completion:e3a17846-a7de-45d7-8b42-94469df31ca2": "8bd1a8919a116547f143d20556db52425f267e97bfa3f95b8a9d8c35682cbab4",
     "beta211b3-20261209:publish:completion:de5b4f21-b61c-4414-a1d8-44a61785df52": "cf68970beeeb60d70b1ce6721f0fcc9cd72320b5a4709f7fce8e21415a55c5ba",
     "beta211b3-20261209:publish:completion:70805551-2782-4ac4-811a-8a223dd143fc": "4cf8372de943fa7aca67550f5ba761776143e3145134e5c58222673f085231bc",
-    "beta211b3-20261209:publish:completion:cd7f0a22-e661-4df7-8255-2cf5c9c59192": "753c218b5b5c55f71a994e6dfd70f3b3ed2cda295eb2b090d33545a3d6a59a65"
+    "beta211b3-20261209:publish:completion:cd7f0a22-e661-4df7-8255-2cf5c9c59192": "753c218b5b5c55f71a994e6dfd70f3b3ed2cda295eb2b090d33545a3d6a59a65",
+    "beta211b3-20261209:publish:completion:bee68b6b-61a1-41a3-b221-3342fb5275eb": "4cf0241676a1a4ed700b7e1a76f52ec380ab43365c4d97e19671b85328b334bd"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
