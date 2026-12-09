@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 38688,
-  "nextTicket": 947,
+  "revision": 38689,
+  "nextTicket": 948,
   "nextFence": 947,
   "tasks": {
     "934": {
@@ -7003,11 +7003,11 @@
       "materialSha": "1bf12b126e284abd29f83c3342516d47aec3ddf2",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 946,
-      "queued": false,
+      "ticket": 947,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796830510467,
-      "reviewEntry": 1,
+      "readyAt": 1796831011302,
+      "reviewEntry": 2,
       "patchId": "b5dcfef4fc2853f3747417da9b1ff3a5e1a7a3bc",
       "changedFiles": [
         "docs/CHANGELOG.md",
@@ -7017,7 +7017,6 @@
         "process-next/remote.mjs",
         "process-next/test/release.test.mjs"
       ],
-      "reason": "executor-admission-expired",
       "notice": {
         "key": "1:executor-admission-expired",
         "reason": "executor-admission-expired",
@@ -7956,7 +7955,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1738
+  ],
   "active": null,
   "events": {
     "finish:962205ec-e716-4974-a4ba-e821b7ed575b:finish:2:synchronized": {
@@ -8050,6 +8051,19 @@
           "entry": 1,
           "eventId": "expire:1738:1796830995717:return:1738"
         }
+      }
+    },
+    "finish:dcd5ada9-9c77-4405-9bac-fa64a9f7f218": {
+      "digest": "29f41c9fb4d8dc5a50733448595efb02d0545ac0aae669d7e00491bc99e635a5",
+      "issue": 1738,
+      "message": {
+        "kind": "queued",
+        "issue": 1738,
+        "at": 1796831011302,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "1bf12b126e284abd29f83c3342516d47aec3ddf2"
       }
     }
   },
