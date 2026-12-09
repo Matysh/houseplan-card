@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Set a background image for each space, with one file for all day or separate files for day, dusk, night, and dawn (#1745).
+
 - Document WebGL 2, the hardware recommended for 3D, and how to switch to 2D (#1749).
 - Move the AI floor draft workflow and dialogs out of the main card without changing how they work (#1744).
 - Restore the static DOM contract check for the AI floor dialogs, railing selector and finish color control (#1751).

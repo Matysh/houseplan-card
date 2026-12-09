@@ -27,6 +27,7 @@ from .coordinate_canonicalization import (
 )
 from .coordinate_canonicalization import canonicalize_number as canonicalize_number
 from .coordinate_canonicalization import canonicalize_position as canonicalize_position
+from .decor_assets import ASSET_ID_RE, BACKGROUND_IMAGE_SLOTS
 from .furniture_workstation import (
     validate_workstation_shape,
     validate_workstation_space,
@@ -1756,6 +1757,12 @@ _SUN_RAY_ORIGIN = vol.In(["inner", "outer"])
 # #792/#807: absent = every battery device, exact False = none, "low" = only
 # the red low state. Strings other than "low" and truthy numbers are refused.
 _DEVICE_BATTERY = vol.Any(bool, "low")
+_BACKGROUND_IMAGE_ID = vol.All(str, vol.Length(min=64, max=64), vol.Match(ASSET_ID_RE))
+_BACKGROUND_IMAGE_FIELDS: dict[vol.Marker, Any] = {
+    vol.Required("mode"): vol.In(("off", "single", "phases")),
+    **{vol.Optional(slot): _BACKGROUND_IMAGE_ID for slot in BACKGROUND_IMAGE_SLOTS},
+}
+_BACKGROUND_IMAGES_SCHEMA = vol.Schema(_BACKGROUND_IMAGE_FIELDS)
 
 SPACE_DISPLAY_SCHEMA = vol.Schema(
     {
@@ -1773,6 +1780,7 @@ SPACE_DISPLAY_SCHEMA = vol.Schema(
         vol.Optional("opening_accent_3d"): _APPEARANCE_COLOR,
         # per-space background around the plan; absent = inherit the global one
         vol.Optional("bg_color"): _COLOR,
+        vol.Optional("background_images"): _BACKGROUND_IMAGES_SCHEMA,
         vol.Optional("room_opacity"): vol.All(vol.Coerce(float), vol.Range(min=0, max=1)),
         vol.Optional("fill_mode"): vol.In(["none", "lqi", "light", "temp", "custom", "glow"]),
         vol.Optional("custom_fill"): vol.Any(None, _CUSTOM_FILL),

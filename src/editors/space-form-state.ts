@@ -30,8 +30,10 @@ const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
 
 /** Нормализованный отпечаток черновика: только настройки, ключи по алфавиту. */
 export function spaceDialogDraftKey(d: SpaceDialogState): string {
+  const backgroundUploads = Object.entries(d.backgroundUploads || {})
+    .map(([slot, file]) => [slot, file.name, file.size, file.lastModified]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   return stableKey(
-    { ...d, planFile: d.planFile ? d.planFile.name : null },
+    { ...d, planFile: d.planFile ? d.planFile.name : null, backgroundUploads },
     SPACE_DIALOG_TRANSIENT_KEYS,
   );
 }

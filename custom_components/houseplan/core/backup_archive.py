@@ -24,6 +24,7 @@ from .constants import ASSETS_DIR as ASSETS_DIR
 from .constants import MAX_DECOR_ASSET_BYTES as MAX_DECOR_ASSET_BYTES
 from .constants import MAX_EXPORT_BYTES as MAX_EXPORT_BYTES
 from .decor_assets import DecorAssetError as DecorAssetError
+from .decor_assets import background_image_refs
 from .decor_assets import validate_asset as validate_asset
 from .import_export import ImportFailure as ImportFailure
 from .import_export import _internal_path as _internal_path
@@ -167,6 +168,8 @@ def image_refs(config: dict[str, Any]) -> list[ImageRef]:
                 asset_name = str(shape.get("name") or name)[:160] if kind == "model3d" else name
                 refs.append(ImageRef(asset_kind, "decor", f"{sid}:{shape.get('id', '')}",
                                      "asset_id", shape, "asset_id", asset_name))
+        for ref in background_image_refs(space):
+            refs.append(ImageRef("decor_asset", "space", sid, ref.field, ref.images, ref.slot, name))
     for marker in config.get("markers") or []:
         for index, item in enumerate(marker.get("pdfs") or []):
             url = item.get("url") if isinstance(item, dict) else None

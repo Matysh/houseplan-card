@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1745,
+  "baseStable": "v2.1.1",
+  "category": "major",
+  "rationale": "Adds configurable viewport backgrounds for living plans and static cards per space, with optional automatic switching through the day.",
+  "summary": {
+    "ru": "Для каждого пространства можно загрузить одно изображение фона или задать отдельные изображения для дня, заката, ночи и рассвета.",
+    "en": "Give each space one background image for the whole day, or pick separate images for day, dusk, night, and dawn."
+  }
+}

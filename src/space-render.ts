@@ -32,6 +32,7 @@ import { t, type Lang } from './i18n';
 import { bgModeOf, resolveDayCycle } from './sun';
 import { moonLayer, moonSkyState, type MoonHost } from './moon-gate';
 import { renderDayCycleEnvironment } from './day-cycle-render';
+import { backgroundAssetId, hasActiveBackground, spaceBackgroundOf } from './space-background';
 import type { DevItem, ServerConfig } from './types';
 import { floorMinusBodies, physicalBodyParts, polyclipPathD } from './physical-geometry';
 import { partitionOpeningFace } from './partition-openings';
@@ -285,6 +286,7 @@ export interface StaticRenderOpts {
   displayUrl?: (raw: string) => string;
   /** Resolve a persisted decor image id to its authenticated content path. */
   decorAssetUrl?: (assetId: string) => string;
+  backgroundAssetUrl?: (assetId: string) => string;
   furniturePreview?: (shape: Extract<DecorShape, { kind: 'furniture' }>) => string;
   furniturePreviewFailed?: (href: string) => void;
   decorModelTopView?: (assetId: string, instanceId: string) => string | undefined;
@@ -787,6 +789,12 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   const dayCycleNow = o.dayCycleNow ?? new Date();
   const dayCycle = daynight ? resolveDayCycle(planHass, dayCycleNow) : null;
   const moonSky = moonSkyState(o.cfg?.settings, daynight, 1, planHass, dayCycleNow);
+  const background = spaceBackgroundOf(spaceSettings.background_images);
+  const phase = background.mode === 'phases'
+    ? (dayCycle ?? moonSky ?? resolveDayCycle(planHass, dayCycleNow)).phase : undefined;
+  const backgroundId = backgroundAssetId(background, phase);
+  const rawBackgroundUrl = backgroundId ? o.backgroundAssetUrl?.(backgroundId) || '' : '';
+  const backgroundUrl = rawBackgroundUrl && o.displayUrl ? o.displayUrl(rawBackgroundUrl) : rawBackgroundUrl;
   const stageBg = stageBgOf(o.cfg?.settings, disp);
 
   // Opaque plan paper, same contract as the full card (docs/DECOR-EDITOR.md §3.3):
@@ -1006,7 +1014,8 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
       data-hp-plan-rotation=${rotation}
       ?inert=${!!o.inert}
       style="aspect-ratio:${vb[2]}/${vb[3]}${stageBg ? ';background:' + stageBg : ''};--hp-cell-visual-scale:${gridVisualScale(cellCm)};--wall-fill:${disp.wallFill.c};--wall-fill-op:${disp.wallFill.a}">
-      ${renderDayCycleEnvironment(dayCycle, 1, moonLayer(o.moonHost, o.cfg?.settings, dayCycle))}
+      ${renderDayCycleEnvironment(dayCycle, 1, moonLayer(o.moonHost, o.cfg?.settings, dayCycle), backgroundUrl,
+        hasActiveBackground(background))}
       ${moonLayer(o.moonHost, o.cfg?.settings, moonSky, 1)}
       <svg class="hp-static-plan-svg" viewBox="${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}" preserveAspectRatio="xMidYMid meet">
         <g transform=${rotation ? turnMatrix(rotation) : nothing}>

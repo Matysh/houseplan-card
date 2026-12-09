@@ -58,11 +58,17 @@ async def execute(session: CommandSession, message: dict) -> dict:
         requested = set(ids)
         begin_preparation()
         allowed = requested
+        visible_refs: dict[str, list[dict[str, str]]] | None = None
         if not session.authority.can_write:
             async with session.storage.transaction() as state:
                 pair = await session.load(state)
-                allowed = requested & set(asset_refs(pair.config_data.get("config") or {}))
+                visible_refs = asset_refs(pair.config_data.get("config") or {})
+                allowed = requested & visible_refs.keys()
         rows = await env.content.resolve_assets(allowed)
+        if visible_refs is not None:
+            # An image slot alone cannot authorize a 3D model.
+            rows = [row for row in rows if row["ext"] != ".glb"
+                    or any("decor_id" in use for use in visible_refs.get(row["asset_id"], []))]
         found = {row["asset_id"] for row in rows}
         return {"assets": [public_asset(row) for row in rows], "missing": sorted(requested - found)}
     if operation == "houseplan/assets/delete":
@@ -72,7 +78,7 @@ async def execute(session: CommandSession, message: dict) -> dict:
         async with session.storage.transaction() as state:
             pair = await session.load(state)
             if asset_refs(pair.config_data.get("config") or {}).get(aid, []):
-                raise CommandError("in_use", "A decor object still uses this file")
+                raise CommandError("in_use", "A decor object or space background still uses this file")
             async with env.content.transaction() as files:
                 session.before_commit()
                 removed = await files.delete_asset(aid)

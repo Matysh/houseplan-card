@@ -1,4 +1,7 @@
 import { captureToast } from './toast-presentation';
+import { captureWriteAuthority } from './config-write-context';
+import { dialogSession } from './editors/dialog-baseline';
+import { uploadSpaceBackgrounds } from './editors/space-background-upload';
 import { html, nothing, type TemplateResult } from 'lit';
 import { renderFloorImportDialog } from './floor-import-dialog';
 import { renderPlanBackdropGuard, stagePlanFile, uploadPlanFile } from './backdrop-pick';
@@ -217,10 +220,14 @@ export class HouseplanOnboardingRuntime {
       return;
     }
     const wasFirst = dialog.mode === 'create' && (this.host._serverCfg?.spaces.length || 0) === 0;
+    const session = dialogSession(this.host, 'space'), authority = captureWriteAuthority(this.host);
+    const ownsDialog = () => authority() && !!this.host._spaceDialog && dialogSession(this.host, 'space') === session;
     this.host._spaceDialog = { ...dialog, busy: true };
     try {
       const spaceId = dialog.mode === 'create'
         ? `s${Date.now().toString(36)}` : dialog.spaceId!;
+      const { background, assets } = await uploadSpaceBackgrounds(this.host, dialog, ownsDialog);
+      if (!ownsDialog()) return;
       let uploaded: { url: string; aspect: number } | null = null;
       if (dialog.source === 'file' && dialog.planFile) {
         // #617: over HTTP, never WebSocket — a big plan used to close the socket.
@@ -235,6 +242,7 @@ export class HouseplanOnboardingRuntime {
         pickedAspect = (await this.host._aspectJob) || null;
       }
 
+      if (!ownsDialog()) return;
       const config = this.host._serverCfg!;
       let space = config.spaces.find((candidate) => candidate.id === spaceId);
       if (dialog.mode === 'create') {
@@ -262,11 +270,16 @@ export class HouseplanOnboardingRuntime {
         delete space.plan_scale_y;
         delete space.plan_angle;
       }
-      space.settings = spaceDialogSettings(dialog, space.settings, this.host._serverCfg?.settings);
+      space.settings = spaceDialogSettings({ ...dialog, backgroundImages: background }, space.settings, this.host._serverCfg?.settings);
       space.zero_wall_style = dialog.zeroWallStyle;
       space.cell_cm = Number.isFinite(dialog.cellCm) && dialog.cellCm > 0
         ? Math.max(CELL_CM_MIN, Math.min(CELL_CM_MAX, dialog.cellCm)) : 5;
       await this._saveConfigNow(showToast);
+      if (!ownsDialog()) return;
+      if (assets.length) {
+        this.host._decorAssets = new Map([...this.host._decorAssets, ...assets.map(asset => [asset.asset_id, asset] as const)]);
+        this.host._resign();
+      }
       this.host._spaceDialog = null;
       if (dialog.mode === 'create') this.host._commitSpace(space.id);
       this.host._regSignature = '';
@@ -301,10 +314,11 @@ export class HouseplanOnboardingRuntime {
         }
       }
     } catch (error: unknown) {
+      if (!authority()) return;
       const failure = error as { code?: string };
       if (failure?.code !== 'conflict') await this.host._reloadConfigOnly(true, undefined, undefined, showToast);
-      if (this.host._spaceDialog) this.host._spaceDialog = {
-        ...this.host._spaceDialog, busy: false,
+      if (ownsDialog()) this.host._spaceDialog = {
+        ...this.host._spaceDialog!, busy: false,
       };
       showToast(this.host._t('toast.error', { err: this.host._errText(error) }), 'toast.error');
     }

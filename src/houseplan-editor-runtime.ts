@@ -83,6 +83,7 @@ import { ensureSettingsDialogStyles } from './editors/settings-styles';
 import { renderRoomSettingsDialog } from './editors/room-settings-dialog';
 import { isCo2Entity } from './room-co2';
 import { newSpaceDialogDraft, savedSpaceDialogDraft, spaceDialogSettings } from './editors/space-dialog-draft';
+import { uploadSpaceBackgrounds } from './editors/space-background-upload';
 import { loadSpacePlanList } from './editors/space-plan-list';
 import { advanceFurniturePlacementPress, type FurniturePlacementPress } from './furniture-placement-press';
 import { liveGridBounds } from './live-viewport';
@@ -9067,6 +9068,8 @@ public async _saveSpaceDialog(): Promise<void> {
     this.host._spaceDialog = { ...d, busy: true };
     try {
       const spaceId = d.mode === 'create' ? 's' + Date.now().toString(36) : d.spaceId!;
+      const { background, assets } = await uploadSpaceBackgrounds(this.host, d, () => contextCurrent() && ownsDialog());
+      if (!contextCurrent() || !ownsDialog()) return;
 
       /* Upload BEFORE touching the config, and never hold a reference to a
          config object across an await. `houseplan/config/get` runs on every
@@ -9131,7 +9134,7 @@ public async _saveSpaceDialog(): Promise<void> {
       }
       // Persist exactly what the dialog showed. Source defaults are projected
       // visibly while editing the create state, never hidden here at Save.
-      sp.settings = spaceDialogSettings(d, sp.settings, cfg.settings);
+      sp.settings = spaceDialogSettings({ ...d, backgroundImages: background }, sp.settings, cfg.settings);
       // This is a geometry policy of the space, not a visual room setting.
       sp.zero_wall_style = d.zeroWallStyle;
       sp.cell_cm = cellCm;
@@ -9141,6 +9144,10 @@ public async _saveSpaceDialog(): Promise<void> {
       // against another client's commit and deleted its freshly saved plan.
       await this._saveConfigNow(null, contextCurrent, contextCurrent, showToast);
       if (!contextCurrent()) return;
+      if (assets.length) {
+        this.host._decorAssets = new Map([...this.host._decorAssets, ...assets.map(asset => [asset.asset_id, asset] as const)]);
+        this.host._resign();
+      }
       this.host._regSignature = '';
       this.host._maybeRebuildDevices();
       if (!ownsDialog()) return;

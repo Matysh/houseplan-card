@@ -11,6 +11,7 @@ import { zeroWallStyleOf } from '../zero-walls';
 import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL, spaceDraftAppearanceOf } from '../room-appearance';
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 import { roomLabelHeightOverrideCm } from '../iso-projection';
+import { BACKGROUND_SLOTS, spaceBackgroundOf } from '../space-background';
 
 interface SavedSpace {
   id: string; title: string; plan_url?: string | null; cell_cm?: number;
@@ -54,6 +55,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalM
     customFill: disp.fill === 'none' ? { ...(storedCustom || DEFAULT_CUSTOM_FILL), a: 0 } : storedCustom,
     glowEnabled: disp.glow, bgColor: disp.bgColor,
     bgMode: sp.settings?.bg_mode === 'static' || sp.settings?.bg_mode === 'daynight' ? sp.settings.bg_mode : disp.bgColor && globalMode !== 'daynight' ? 'static' : null,
+    backgroundImages: spaceBackgroundOf(sp.settings?.background_images),
     northDeg: north, northDegInput: north === null ? '' : String(north),
     sunRays: typeof sp.settings?.sun_rays === 'boolean' ? sp.settings.sun_rays : null,
     tempMin: disp.tempMin, tempMax: disp.tempMax, tempMinInput: String(disp.tempMin), tempMaxInput: String(disp.tempMax),
@@ -88,6 +90,10 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
     label_temp: d.labelTemp, label_hum: d.labelHum, label_co2: d.labelCo2,
     label_lqi: d.labelLqi, label_light: d.labelLight,
   };
+  if (d.backgroundImages && (d.backgroundImages.mode !== 'off'
+      || BACKGROUND_SLOTS.some(slot => d.backgroundImages?.[slot]))) {
+    settings.background_images = d.backgroundImages;
+  } else if (d.backgroundImages) delete settings.background_images;
   if (d.wallSectionHeight !== undefined) settings.wall_section_height_cm = d.wallSectionHeight;
   else delete settings.wall_section_height_cm;
   if (d.roomLabelHeightCm !== undefined) settings.room_label_height_cm = d.roomLabelHeightCm;

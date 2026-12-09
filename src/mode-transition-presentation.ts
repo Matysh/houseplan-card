@@ -276,6 +276,7 @@ export class ModeTransitionPresentation {
     }
     set('.devlayer', 'opacity', String(visual.architectureOpacity), false, moving && varies(v => v.architectureOpacity));
     set('.hp-day-cycle-env, .hp-moon-sky', 'opacity', String(visual.viewWeight), true);
+    set('.stage > .hp-space-background-image', 'opacity', String(visual.viewWeight), true);
     for (const device of devices)
       owner.filterOpacity(device, Math.max(0, 1 - .65 * plan / visual.architectureOpacity),
         moving || this.host.modeTransitionPreparing);

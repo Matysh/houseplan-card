@@ -4,7 +4,7 @@ import { PDF_FONT_BASE64 } from './pdf-font.generated';
 const SVG = 'http://www.w3.org/2000/svg';
 const HTML = 'http://www.w3.org/1999/xhtml';
 const LIMIT = 25 * 1024 * 1024;
-const CHROME = '.hp-editor-only-layer,[data-hp-live-editor],[data-hp-live-editor-html],.room-hover,.led-hit,.led-focus,.rlgo,.rlhandle';
+const CHROME = '.hp-editor-only-layer,[data-hp-live-editor],[data-hp-live-editor-html],.room-hover,.led-hit,.led-focus,.rlgo,.rlhandle,.hp-space-background-image';
 const DEVICE = '.dev,.oplock,.vacpuck,.vactrail,.vacpath,[data-vacuum-owner],.radar-target,.radar-ranges,.iso-tile-shadows,.led-strips,[data-hp-device-furniture],.zigbee-topology-overlay,hp-zigbee-topology-overlay';
 
 export interface SvgViewSource { stage: HTMLElement; isCurrent: () => boolean; dispose?: () => void; }

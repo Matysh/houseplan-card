@@ -26,6 +26,7 @@ from .input_policy import InputLimit, checkpoint, current_policy
 from .model_assets import MODEL_MIME, ModelAssetError, ModelMetrics, validate_model
 
 ASSET_ID_RE = re.compile(r"^[0-9a-f]{64}$")
+BACKGROUND_IMAGE_SLOTS = ("all", "day", "dusk", "night", "dawn")
 ASSET_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".webp", ".svg", ".glb"})
 MIME_BY_EXT = {
     ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
@@ -434,6 +435,29 @@ def validate_asset(
     return ValidatedAsset(data, mime, EXT_BY_MIME[mime], width, height)
 
 
+@dataclass(frozen=True, slots=True)
+class BackgroundImageRef:
+    images: dict[str, Any]
+    slot: str
+    asset_id: str
+
+    @property
+    def field(self) -> str:
+        return f"settings.background_images.{self.slot}"
+
+
+def background_image_refs(space: dict[str, Any]) -> Iterator[BackgroundImageRef]:
+    """All saved slots, including inactive ones, own their image bytes."""
+    settings = space.get("settings")
+    images = settings.get("background_images") if isinstance(settings, dict) else None
+    if not isinstance(images, dict):
+        return
+    for slot in BACKGROUND_IMAGE_SLOTS:
+        aid = images.get(slot)
+        if isinstance(aid, str) and ASSET_ID_RE.fullmatch(aid):
+            yield BackgroundImageRef(images, slot, aid)
+
+
 def asset_refs(config: dict[str, Any] | None) -> dict[str, list[dict[str, str]]]:
     """Return server-authoritative references grouped by asset id."""
     out: dict[str, list[dict[str, str]]] = {}
@@ -449,6 +473,8 @@ def asset_refs(config: dict[str, Any] | None) -> dict[str, list[dict[str, str]]]
                 out.setdefault(aid, []).append({
                     "space_id": sid, "decor_id": str(shape.get("id") or ""),
                 })
+        for ref in background_image_refs(space):
+            out.setdefault(ref.asset_id, []).append({"space_id": sid, "background_slot": ref.slot})
     return out
 
 

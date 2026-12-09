@@ -3863,11 +3863,13 @@ async def test_decor_asset_upload_deduplicates_and_rejects_mime_spoofing(
     assert json.loads(spoofed.text)["error"] == "invalid_format"
 
 
+@pytest.mark.parametrize("background", [False, True])
 async def test_decor_asset_resolve_readonly_is_limited_to_referenced_ids(
     hass: HomeAssistant,
     hass_ws_client: WebSocketGenerator,
     hass_read_only_access_token: str,
     monkeypatch,
+    background: bool,
 ) -> None:
     """#432 AC1/AC2: View keeps its images without exposing the catalog."""
     import hashlib
@@ -3892,10 +3894,15 @@ async def test_decor_asset_resolve_readonly_is_limited_to_referenced_ids(
         }), encoding="utf-8")
 
     cfg = await _cfg([{"id": "one", "plan_url": None}])
-    cfg["spaces"][0]["decor"] = [{
-        "id": "picture", "kind": "image", "asset_id": asset_ids[0],
-        "x": 0.1, "y": 0.2, "w": 0.3, "h": 0.4,
-    }]
+    if background:
+        cfg["spaces"][0].setdefault("settings", {})["background_images"] = {
+            "mode": "off", "dusk": asset_ids[0],
+        }
+    else:
+        cfg["spaces"][0]["decor"] = [{
+            "id": "picture", "kind": "image", "asset_id": asset_ids[0],
+            "x": 0.1, "y": 0.2, "w": 0.3, "h": 0.4,
+        }]
     assert (await _save(admin, cfg, 0))["success"]
 
     looked_up = []

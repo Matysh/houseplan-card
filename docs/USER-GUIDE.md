@@ -588,6 +588,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Names and readings | Name color | Colour and opacity of the entire caption, with a live preview |
 | Names and readings | Name size / readings size | Independent 50–300% sliders with exact values and a live sample; room multipliers apply to the corresponding size |
 | Names and readings | Device battery / Zigbee signal | Inherit General or use a space value; device hide options can suppress an indicator further |
+| Background and lighting | Background images | Set one image for the whole day or individual images for day, dusk, night, and dawn. Empty slots show the background below. |
 | Background and lighting | Background | Inherit the read-only General mode/colour, or choose this space’s Static / Follow the sun value |
 | Background and lighting | North and rays | General source or a local choice; use the compass/field/slider for local north |
 
@@ -1944,7 +1945,7 @@ cycle: 30
 
 | Layer | Where to change it | What it does not do |
 |---|---|---|
-| Background around the plan | General Appearance and background, or Space Background and lighting override | Does not upload a drawing or recolour room floors. |
+| Background around the plan | General Appearance and background, or Space Background and lighting override | A space can also have its own PNG, JPEG, WebP or SVG (up to 2 MiB per file). The image stays centred and fills the window as you zoom the plan. It does not replace a drawing or recolour room floors. |
 | Backdrop image | Space Plan and scale; align it in Background editor | Does not create architectural walls or rooms by itself. |
 | Room fill | Space Room appearance; room Fill override; General colour palettes | Does not control the background or the device’s actual state. |
 

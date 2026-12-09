@@ -23,7 +23,7 @@ from .constants import (
     PLANS_DIR,
     PLANS_URL,
 )
-from .decor_assets import MIME_BY_EXT
+from .decor_assets import MIME_BY_EXT, background_image_refs
 from .plans import plan_basename
 from .validation import sanitize_filename, sanitize_marker_id
 
@@ -90,6 +90,7 @@ def content_references(config: dict) -> set[ContentRef]:
             if isinstance(asset, str) and re.fullmatch(r"[0-9a-f]{64}", asset):
                 kind = "model3d_asset" if shape.get("kind") == "model3d" else "decor_asset"
                 references.add(ContentRef(kind, asset))
+        references.update(ContentRef("decor_asset", ref.asset_id) for ref in background_image_refs(space))
     for marker in config.get("markers") or []:
         for attachment in marker.get("pdfs") or []:
             url = attachment.get("url") if isinstance(attachment, dict) else None

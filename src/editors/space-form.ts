@@ -35,6 +35,10 @@ import { DEFAULT_ROOM_LABEL_HEIGHT_CM, ROOM_LABEL_HEIGHT_BOUNDS } from '../iso-p
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 import { globalSignalVisibleOf, type SignalVisibilityMode } from '../signal-visibility';
 import { spaceDraftAppearanceOf } from '../room-appearance';
+import { BACKGROUND_PHASES, spaceBackgroundOf, type BackgroundMode } from '../space-background';
+import { DECOR_ASSETS_API_VERSION } from '../decor-assets';
+import { BACKGROUND_FILE_ACCEPT, BACKGROUND_FILE_LIMIT, filePreview } from './space-background-upload';
+import { captureToast } from '../toast-presentation';
 /* #592: границы шага сетки живут рядом с полем, которое их показывает; кламп
  * записи в редакторском рантайме импортирует их отсюда — одно число, один
  * источник, и направление импорта то же, что у самой функции рисования. */
@@ -494,6 +498,8 @@ function renderSunAndLight(port: SpaceFormPort, d: SpaceDialogState, id:(n:strin
     set(port,{...d,northDegInput:raw,...(n !== null && Number.isInteger(n) && n >= 0 && n <= 359 ? {northDeg:n} : {})});
   };
   return formCard({id:'sun',title:st('space.section_background'),body:spaceFormSections(port, [
+          planHostOf(host).capabilities.decorAssets && host._haDecorAssetsApi === DECOR_ASSETS_API_VERSION
+            ? renderBackgroundImages(port, d, id) : nothing,
           html`${spaceFormSections(port,[field({label:st('space.background_label'),help:port.help('space.bg_mode.help'),control:html`${selectControl({
       name:id('bg-mode'),value:d.bgMode ?? '',ariaLabel:st('space.background_label'),
       options:[{value:'',label:st('space.inherited_value',{v:t(bgModeOf(host._settings,{}) === 'static' ? 'gs.bg_static' : 'gs.bg_daynight')})},
@@ -523,6 +529,61 @@ function renderSunAndLight(port: SpaceFormPort, d: SpaceDialogState, id:(n:strin
     </div>` : nothing])}
           ${port.openGeneral ? html`<div class="hpf-context-links">${textLink(st('space.open_general'),() => port.openGeneral!('sun'),{action:'open-general-settings',value:'sun'})}</div>` : nothing}`,
         ])});
+}
+
+function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id: (name: string) => string): TemplateResult {
+  const { host } = port, { st } = settingsCopy(host);
+  const t = host._t.bind(host);
+  const background = draft.backgroundImages || spaceBackgroundOf(undefined);
+  const modeLabel = st('space.background_image_mode');
+  const slots = background.mode === 'single' ? ['all'] as const
+    : background.mode === 'phases' ? BACKGROUND_PHASES : [];
+  return html`
+    ${field({label:modeLabel,control:selectControl<BackgroundMode>({
+      name:id('background-image-mode'),value:background.mode,ariaLabel:modeLabel, disabled:draft.busy,
+      options:(['off','single','phases'] as const).map(value => ({ value, label: st(`space.background_image_${value}`) })),
+      onChange:mode => set(port,{...draft,backgroundImages:{...background,mode}}),
+    })})}
+    ${slots.map(slot => {
+      const file = draft.backgroundUploads?.[slot];
+      const asset = host._decorAssets.get(background[slot] || '');
+      const label = st(`space.background_image_${slot}`);
+      const action = t(file || background[slot] ? 'decor.image_replace' : 'decor.image_upload');
+      const src = file ? filePreview(file) : asset && host._display(asset.url);
+      return field({label,control:html`
+        ${src ? html`<img class="hpf-file-thumbnail" src=${src} alt="" decoding="async" />` : nothing}
+        ${file?.name || asset?.name || ''}
+        <div class="hpf-context-links">
+          <button type="button" class="btn ghost" data-hp="action" data-action="background-image-pick"
+            data-value=${slot} aria-label=${`${label}: ${action}`} ?disabled=${draft.busy}
+            @click=${(event: Event) => ((event.currentTarget as HTMLElement).nextElementSibling as HTMLInputElement).click()}>${action}</button>
+          <input type="file" hidden accept=${BACKGROUND_FILE_ACCEPT} data-hp="image-upload" data-kind="space-background" data-slot=${slot}
+            @change=${(event: Event) => {
+              const input = event.currentTarget as HTMLInputElement;
+              const next = input.files?.[0];
+              input.value = '';
+              if (!next || host._spaceDialog?.busy) return;
+              const current = host._spaceDialog;
+              if (!current) return;
+              if (next.size > BACKGROUND_FILE_LIMIT) {
+                captureToast(host)(t('backdrop.too_large_title'), 'backdrop.too_large_title');
+                return;
+              }
+              set(port, {...current, backgroundImages: current.backgroundImages || background,
+                backgroundUploads:{...current.backgroundUploads,[slot]: next}});
+            }} />
+          ${file || background[slot] ? html`<button type="button" class="btn ghost" data-hp="action"
+            data-action="background-image-remove" data-value=${slot}
+            aria-label=${`${label}: ${st('space.background_image_remove')}`} ?disabled=${draft.busy}
+            @click=${() => {
+              const backgroundImages = {...background}, backgroundUploads = {...draft.backgroundUploads};
+              delete backgroundImages[slot];
+              delete backgroundUploads[slot];
+              set(port, {...draft,backgroundImages,backgroundUploads});
+            }}>${st('space.background_image_remove')}</button>` : nothing}
+        </div>`});
+    })}
+  `;
 }
 
 /** Onboarding keeps its original unsectioned layout. */

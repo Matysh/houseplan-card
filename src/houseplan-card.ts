@@ -113,6 +113,7 @@ import {
 } from './sun';
 import { resolveSunAccess, sunBarrierLines } from './sun-access';
 import { renderDayCycleEnvironment } from './day-cycle-render';
+import { backgroundAssetId, backgroundClock, hasActiveBackground, spaceBackgroundOf } from './space-background';
 import { dayCycleClock, moonLayer, moonSkyState } from './moon-gate';
 import { renderPaperShapes, type PaperShape } from './render/paper-scene';
 import {
@@ -13437,7 +13438,7 @@ export class HouseplanCard extends LitElement {
 
   private _dayCycleTick = (): void => {
     if (!this.isConnected || this.ownerDocument.visibilityState === 'hidden') return;
-    const [state, key] = dayCycleClock(this._dayCycleState(), this._moonSkyState());
+    const [state, key] = this._environmentClock();
     if (!state) {
       if (this._dayCycleTimer) { clearInterval(this._dayCycleTimer); this._dayCycleTimer = 0; }
       this._dayCycleClockKey = '';
@@ -13450,7 +13451,7 @@ export class HouseplanCard extends LitElement {
 
   /** Arm a 30 s timer only for the browser-clock fallback while visible. */
   private _syncDayCycleClock(): void {
-    const [state, key] = dayCycleClock(this._dayCycleState(), this._moonSkyState());
+    const [state, key] = this._environmentClock();
     this._dayCycleClockKey = key;
     const needsTimer = state?.source === 'clock'
       && this.ownerDocument.visibilityState !== 'hidden' && this.isConnected;
@@ -13460,6 +13461,12 @@ export class HouseplanCard extends LitElement {
       clearInterval(this._dayCycleTimer);
       this._dayCycleTimer = 0;
     }
+  }
+
+  private _environmentClock(now: Date | number = new Date()): [DayCycleState | null, string] {
+    const base = dayCycleClock(this._dayCycleState(now), this._moonSkyState());
+    if ((this._modeTransitionVisual?.viewWeight ?? (this._mode === 'view' ? 1 : 0)) <= 0) return base;
+    return backgroundClock(base, spaceBackgroundOf(this._curSpaceCfg?.settings?.background_images), this._renderPlanHass, now);
   }
 
   private _dayCycleVisibility(signal: PageVisibilitySignal): void {
@@ -14490,8 +14497,17 @@ export class HouseplanCard extends LitElement {
   }
   /** No ordinary scene/pull producer runs behind this passive preparation
    * surface. Navigation remains live; old marker DOM is not retained below it. */
-  private _renderStageEnvironment(dayCycle: DayCycleState | null, weight = 1): TemplateResult {
-    return html`${renderDayCycleEnvironment(dayCycle, weight, moonLayer(this, this._sunGlobal(), dayCycle))}
+  private _renderStageEnvironment(dayCycle: DayCycleState | null, weight = 1, liveBackground = false): TemplateResult {
+    let url = '';
+    let separateSun = false;
+    if (liveBackground && weight > 0) {
+      const background = spaceBackgroundOf(this._curSpaceCfg?.settings?.background_images);
+      separateSun = hasActiveBackground(background);
+      const phase = background.mode === 'phases' ? (dayCycle || resolveDayCycle(this._renderPlanHass)).phase : undefined;
+      const id = backgroundAssetId(background, phase);
+      if (id) url = this._display(this._decorAssets.get(id)?.url);
+    }
+    return html`${renderDayCycleEnvironment(dayCycle, weight, moonLayer(this, this._sunGlobal(), dayCycle), url, separateSun)}
       ${moonLayer(this, this._sunGlobal(), this._moonSkyState(), weight)}`;
   }
   private _floorStageHeight(): string {
@@ -15436,7 +15452,7 @@ export class HouseplanCard extends LitElement {
             if (this._furnTouchPending?.mouse && this._furnTouchPending.pid === e.pointerId) this._stagePointerCancel(e);
           }}
           @pointercancel=${(e: PointerEvent) => this._stagePointerCancel(e)}>
-          ${this._renderStageEnvironment(dayCycle, dayCycleWeight)}
+          ${this._renderStageEnvironment(dayCycle, dayCycleWeight, !this._startupPending && !this._floorPassive)}
           ${this._floorSwitch ? nothing
             : this._spatial.recovering ? this._spatial.statusVisible ? this._startupStatus() : nothing
             : this._renderStartupFloor(this._startupPending)}

@@ -62,6 +62,7 @@ import {
 import {
   bgModeOf, resolveDayCycle, type DayCycleState,
 } from './sun';
+import { backgroundClock, spaceBackgroundOf } from './space-background';
 import { dayCycleClock, moonSkyState } from './moon-gate';
 import { PointerModalityController } from './pointer-modality';
 import { PLAN_ROTATION_EVENT, PLAN_ROTATION_STORAGE, devicePlanRotation, flatPlanRotation } from './view-frame';
@@ -122,6 +123,10 @@ class HouseplanSpaceCard extends LitElement {
   private _deviceContactFrame: DeviceContactFrame | null = null;
   public requestUpdate(name?: PropertyKey, oldValue?: unknown, options?: PropertyDeclaration): void {
     // Observe intermediate HA authorities before Lit coalesces their renders.
+    if (name === 'hass' && this._backgroundAssetAuthority && !this._backgroundAssetsCurrent) {
+      this._backgroundAssetAuthority = undefined;
+      this.removeAttribute('data-hp-static-background-current');
+    }
     if (name === 'hass' && this._read.observe(configReloadContext(this))) {
       this._loading = false; this._attachReload = true;
     }
@@ -151,6 +156,10 @@ class HouseplanSpaceCard extends LitElement {
   private _devices: DevItem[] = [];
   private _areaRelocationIds = new Set<string>();
   private _decorAssets = new Map<string, DecorAsset>();
+  private _backgroundAssetAuthority?: object;
+  private get _backgroundAssetsCurrent(): boolean {
+    return !!this._backgroundAssetAuthority && this._backgroundAssetAuthority === planHostOf(this).authorityKey;
+  }
   private _continuity = this._newContinuityController();
   private _continuityHistory: import('./visual-continuity').ContinuityTraceEvent[] = [];
   private _continuityUnsub?: () => void;
@@ -235,7 +244,9 @@ class HouseplanSpaceCard extends LitElement {
     const spaceSettings = cfg.spaces?.find((space: any) => space.id === this._config?.space)?.settings || {};
     const daynight = bgModeOf(cfg.settings, spaceSettings) === 'daynight';
     const hass = this._renderDeviceSnapshot?.hass || this.hass;
-    return dayCycleClock(daynight ? resolveDayCycle(hass, now) : null, moonSkyState(cfg.settings, daynight, 1, hass, now));
+    return backgroundClock(dayCycleClock(daynight ? resolveDayCycle(hass, now) : null,
+      moonSkyState(cfg.settings, daynight, 1, hass, now)),
+    spaceBackgroundOf(spaceSettings.background_images), hass, now);
   }
 
   private _dayCycleTick = (): void => {
@@ -799,6 +810,7 @@ class HouseplanSpaceCard extends LitElement {
         measure();
       }
     }
+    this.toggleAttribute('data-hp-static-background-current', this._backgroundAssetsCurrent);
     this._syncDayCycleClock();
     this._settleContinuityFrame(!changed.has('_continuityEpoch') || changed.size > 1);
   }
@@ -834,6 +846,7 @@ class HouseplanSpaceCard extends LitElement {
         // Runtime capability is authoritative even when another asset needed
         // by the incoming visual candidate cannot yet be prepared.
         this._decorAssets = new Map();
+        this._backgroundAssetAuthority = undefined;
       }
       const assetReady = !configChanged || await this._signer.prepareImage(
         hass, this._candidateBackdrop(snap.config),
@@ -864,6 +877,7 @@ class HouseplanSpaceCard extends LitElement {
           const assets = await resolveDecorAssets(hass, decorAssetIds(snap.config), snap.rev);
           if (!isCurrent()) return;
           this._decorAssets = assets;
+          this._backgroundAssetAuthority = planHostOf(this).authorityKey;
         } catch { /* retain the last complete frame; failed sets are not cached and retry next load */ }
       }
       if (!isCurrent()) return;
@@ -936,7 +950,16 @@ class HouseplanSpaceCard extends LitElement {
 
   private _referenced(): Set<string> {
     const urls = referencedContentUrls(this._snap?.config);
-    for (const asset of this._decorAssets.values()) urls.add(asset.url);
+    if (this._backgroundAssetsCurrent) {
+      for (const asset of this._decorAssets.values()) urls.add(asset.url);
+    } else {
+      // The continuity frame may outlive its HA identity; do not renew
+      // background-only signatures using that unrelated connection.
+      for (const id of decorAssetIds(this._snap?.config, false)) {
+        const url = this._decorAssets.get(id)?.url;
+        if (url) urls.add(url);
+      }
+    }
     for (const shape of (this._snap?.config as ServerConfig | undefined)?.spaces.find(space => space.id === this._config?.space)?.decor ?? []) {
       if (shape.kind !== 'furniture') continue;
       const preview = this._furnitureCatalog.preview(shape);
@@ -1014,6 +1037,7 @@ class HouseplanSpaceCard extends LitElement {
       },
       furniturePreviewFailed: href => this._furnitureCatalog.failedPreview(href),
       decorAssetUrl: (assetId) => this._decorAssets.get(assetId)?.url || '',
+      backgroundAssetUrl: (assetId) => this._backgroundAssetsCurrent ? this._decorAssets.get(assetId)?.url || '' : '',
       decorModelTopView: (assetId, instanceId) => modelStatus(this._modelHost, instanceId) === 'visible'
         ? modelTopView(this._modelHost, assetId) : undefined,
       assetLoaded: this._onAssetLoaded,
@@ -1102,6 +1126,7 @@ class HouseplanSpaceCard extends LitElement {
         pointer-events: none; /* kill ALL interaction on the schematic (§4) */
         background: var(--ha-card-background, var(--card-background-color, #111));
       }
+      :host(:not([data-hp-static-background-current])) .hp-space-background-image { visibility: hidden; }
       /* #664: pointer-events is not an inherited ban — a descendant with its
          own 'pointer-events: auto' becomes a hit target again. The shared
          marker styles opt the 44 px floor (.dev::before) and the painted

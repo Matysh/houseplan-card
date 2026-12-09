@@ -320,5 +320,5 @@ def missing_projection(payload: HousePayload):
             ref = refs[ref_key(row["ref"])]
             if ref.kind == "plan":
                 ref.target[ref.key] = None
-            # Image decor retains its hash/geometry as a repairable placeholder.
+            # Decor and backgrounds keep their hash so later upload can repair them.
     return document

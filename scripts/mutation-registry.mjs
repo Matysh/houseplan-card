@@ -10200,8 +10200,8 @@ const MUTANT_DEFINITIONS = [
       + 'of the environment and never stacks by itself; taken out and raised, it would paint over the plan',
     patches: [{
       file: 'src/day-cycle-render.ts',
-      find: '    })}${moon}\n  </div>`;',
-      replace: '    })}\n  </div>${moon}`;',
+      find: '    ${moon}\n  </div>`;',
+      replace: '  </div>${moon}`;',
     }, {
       file: 'src/moon-runtime.ts',
       find: "  + '.hp-moon{--hp-moon-box:min(200px,25cqmin);position:absolute;'",
@@ -10228,10 +10228,8 @@ const MUTANT_DEFINITIONS = [
       + '(page clock, UTC context, no state update), which only the browser run observes',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '    const [state, key] = dayCycleClock(this._dayCycleState(), this._moonSkyState());\n'
-        + '    this._dayCycleClockKey = key;\n    const needsTimer',
-      replace: '    const [state, key] = dayCycleClock(this._dayCycleState(), null);\n'
-        + '    this._dayCycleClockKey = key;\n    const needsTimer',
+      find: '    const base = dayCycleClock(this._dayCycleState(now), this._moonSkyState());',
+      replace: '    const base = dayCycleClock(this._dayCycleState(now), null);',
     }],
   },
   {
@@ -13277,8 +13275,8 @@ const MUTANT_DEFINITIONS = [
       + 'deleted unnoticed (аудит #430 п.4)',
     patches: [{
       file: 'src/decor-assets.ts',
-      find: "    if (!DECOR_ASSET_ID_RE.test(String(row.asset_id || '')) || row.url !== expectedUrl",
-      replace: '    if (row.url !== expectedUrl',
+      find: "    if (!extension || !DECOR_ASSET_ID_RE.test(String(row.asset_id || '')) || row.url !== expectedUrl",
+      replace: '    if (!extension || row.url !== expectedUrl',
     }],
   },
   {
@@ -13291,7 +13289,7 @@ const MUTANT_DEFINITIONS = [
     patches: [
   {
     "file": "custom_components/houseplan/core/content_commands.py",
-    "find": "allowed = requested & set(asset_refs(pair.config_data.get(\"config\") or {}))",
+    "find": "allowed = requested & visible_refs.keys()",
     "replace": "allowed = requested"
   }
 ],

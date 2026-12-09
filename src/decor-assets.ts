@@ -1,9 +1,11 @@
 import type { DecorImage, DecorShape } from './editors/decor/types';
 import { clamp01, normalizeAngle } from './editors/decor/geometry';
 import { planHostFrom } from './ha-plan-host';
+import { DECOR_ASSET_ID_RE } from './content-asset-id';
+import { BACKGROUND_SLOTS, spaceBackgroundOf } from './space-background';
 
 export const DECOR_ASSETS_API_VERSION = 1;
-export const DECOR_ASSET_ID_RE = /^[0-9a-f]{64}$/;
+export { DECOR_ASSET_ID_RE } from './content-asset-id';
 export const DECOR_ASSET_RESOLVE_BATCH = 200;
 
 export interface DecorAsset {
@@ -15,7 +17,7 @@ export interface DecorAsset {
   bytes: number;
   url: string;
   modelPlacement?: { widthCm: number; depthCm: number; heightCm: number };
-  used_by?: { space_id: string; decor_id: string }[];
+  used_by?: ({ space_id: string; decor_id: string } | { space_id: string; background_slot: typeof BACKGROUND_SLOTS[number] })[];
 }
 
 export type DecorImageProjection = readonly [
@@ -25,12 +27,22 @@ export type DecorImageProjection = readonly [
 const resolveCache = new WeakMap<object, [string, Map<string, DecorAsset>]>();
 
 type DecorAssetConfig = {
-  spaces?: readonly { decor?: readonly { kind?: unknown; asset_id?: string }[] }[];
+  spaces?: readonly {
+    decor?: readonly { kind?: unknown; asset_id?: string }[];
+    settings?: Record<string, unknown> | null;
+  }[];
 };
 
-export function decorAssetIds(config: DecorAssetConfig | null | undefined): string[] {
+export function decorAssetIds(config: DecorAssetConfig | null | undefined, includeBackground = true): string[] {
   const ids = new Set<string>();
   for (const space of config?.spaces || []) {
+    if (includeBackground) {
+      const background = spaceBackgroundOf(space?.settings?.background_images);
+      for (const slot of BACKGROUND_SLOTS) {
+        const id = background[slot];
+        if (id) ids.add(id);
+      }
+    }
     for (const shape of space?.decor || []) {
       if (shape?.kind === 'image' && DECOR_ASSET_ID_RE.test(shape.asset_id!)) ids.add(shape.asset_id!);
     }
@@ -62,13 +74,14 @@ export function adoptDecorAssets(value: unknown): Map<string, DecorAsset> {
   const rows = (value as { assets?: unknown })?.assets;
   if (!Array.isArray(rows)) return out;
   for (const raw of rows) {
+    if (!raw || typeof raw !== 'object') continue;
     const row = raw as Partial<DecorAsset>;
     const extension = row.mime === 'image/png' ? 'png'
       : row.mime === 'image/jpeg' ? 'jpg'
         : row.mime === 'image/webp' ? 'webp'
           : row.mime === 'image/svg+xml' ? 'svg' : '';
     const expectedUrl = `/api/houseplan/content/assets/_/${row.asset_id}.${extension}`;
-    if (!DECOR_ASSET_ID_RE.test(String(row.asset_id || '')) || row.url !== expectedUrl
+    if (!extension || !DECOR_ASSET_ID_RE.test(String(row.asset_id || '')) || row.url !== expectedUrl
         || typeof row.name !== 'string' || !Number.isFinite(row.bytes) || Number(row.bytes) < 1
         || !Number.isFinite(row.width) || !Number.isFinite(row.height)
         || Number(row.width) <= 0 || Number(row.height) <= 0) continue;

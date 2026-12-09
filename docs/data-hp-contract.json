@@ -630,8 +630,16 @@
       "attributes": {
         "data-kind": [
           "backdrop",
-          "decor"
+          "decor",
+          "space-background"
         ]
+      },
+      "attributeMetadata": {
+        "data-slot": {
+          "since": "2.1.2",
+          "values": ["all", "day", "dusk", "night", "dawn"],
+          "meaning": "Slot on a space-background file input. Picking changes only the draft; Save initiates the upload."
+        }
       }
     },
     "furniture-item": {

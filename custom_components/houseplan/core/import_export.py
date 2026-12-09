@@ -41,6 +41,7 @@ from .content_index import (
     FilesystemContentIndex,
     internal_reference,
 )
+from .decor_assets import background_image_refs
 from .furniture_workstation import merge_repair_reports as merge_workstation_reports
 from .furniture_workstation import (
     remap_workstation_items,
@@ -183,7 +184,7 @@ _SPACE_DISPLAY_FIELDS = (
     "show_lqi", "show_lqi_mode", "hide_decor", "hide_openings", "label_temp", "label_hum",
     "label_co2", "label_lqi", "label_light", "card_font_scale", "card_name_scale", "card_label_scale",
     "show_device_battery_mode", "north_deg", "bg_mode",
-    "sun_rays",
+    "sun_rays", "background_images",
 )
 _ROOM_PLAN_FIELDS = ("id", "name", "open_to", "x", "y", "w", "h", "poly", "wall_ids")
 _ROOM_DISPLAY_FIELDS = (
@@ -554,6 +555,15 @@ def content_manifest(config: dict[str, Any], config_root: Path | None = None, *,
             "exists_at_export": content_index.lookup(internal).exists if internal else None,
         })
 
+    def add_asset(kind: str, owner: str, owner_id: str, field: str, aid: str) -> None:
+        info = content_index.lookup(ContentRef(kind, aid))
+        out.append({
+            "kind": kind, "owner": owner, "owner_id": owner_id, "field": field,
+            # Identity is extension-neutral even if target bytes are missing.
+            "url": aid, "asset_id": aid, "storage": "internal", "mime": info.mime,
+            "hash": aid, "exists_at_export": info.exists,
+        })
+
     for space in config.get("spaces") or []:
         add("plan", "space", str(space.get("id")), "plan_url", space.get("plan_url"))
     for marker in config.get("markers") or []:
@@ -573,16 +583,9 @@ def content_manifest(config: dict[str, Any], config_root: Path | None = None, *,
             if not isinstance(aid, str) or not re.fullmatch(r"[0-9a-f]{64}", aid):
                 continue
             asset_kind = "model3d_asset" if shape["kind"] == "model3d" else "decor_asset"
-            info = content_index.lookup(ContentRef(asset_kind, aid))
-            out.append({
-                "kind": asset_kind, "owner": "decor",
-                "owner_id": f"{space.get('id', '')}:{shape.get('id', '')}", "field": "asset_id",
-                # Identity is extension-neutral: a missing target must compute
-                # exactly the same expected manifest as the source.
-                "url": aid, "asset_id": aid, "storage": "internal",
-                "mime": info.mime,
-                "hash": aid, "exists_at_export": info.exists,
-            })
+            add_asset(asset_kind, "decor", f"{space.get('id', '')}:{shape.get('id', '')}", "asset_id", aid)
+        for ref in background_image_refs(space):
+            add_asset("decor_asset", "space", str(space.get("id", "")), ref.field, ref.asset_id)
     return out
 
 

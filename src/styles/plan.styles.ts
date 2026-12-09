@@ -119,6 +119,15 @@ export const planStyles = css`
       transition: opacity 1100ms cubic-bezier(.22, .61, .36, 1);
     }
     .hp-day-cycle-bg.active { opacity: 1; }
+    .hp-space-background-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+    }
     .hp-day-cycle-sun {
       position: absolute;
       left: var(--hp-day-cycle-sun-x);
