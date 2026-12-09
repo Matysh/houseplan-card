@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39242,
-  "nextTicket": 956,
+  "revision": 39243,
+  "nextTicket": 957,
   "nextFence": 956,
   "tasks": {
     "934": {
@@ -6984,14 +6984,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1750-plan-transition",
-      "materialSha": "8905d70035ad1cf5005f13ee50a22f86f7caa3ab",
+      "materialSha": "7f19ff308127213717d46e88626bdd2040a036bc",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 955,
-      "queued": false,
+      "ticket": 956,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796847162460,
-      "reviewEntry": 1,
+      "readyAt": 1796847621257,
+      "reviewEntry": 2,
       "patchId": "9d63228485619737bafaf4a4e71ad9b8093fbaf7",
       "changedFiles": [
         "demo/smoke_mode_endpoints.mjs",
@@ -7018,7 +7018,6 @@
         "test/panel-header-flow.test.mjs",
         "test/wall-node-topology.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -7975,7 +7974,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1750
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8202,6 +8203,19 @@
           "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Поведение: test/wall-node-editor.test.mjs: failed",
           "eventId": "finish:300ef270-d622-4bb1-84c3-fb6d4efc3a33:finish:3:return:return:1750"
         }
+      }
+    },
+    "finish:0a442d40-7e8c-4ff2-a6ab-1c9e22ddf3e1": {
+      "digest": "1e36e939d9ebecc37a3b411b6051520431d52458238768aa4a79e2773228693f",
+      "issue": 1750,
+      "message": {
+        "kind": "queued",
+        "issue": 1750,
+        "at": 1796847621257,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "7f19ff308127213717d46e88626bdd2040a036bc"
       }
     }
   },
