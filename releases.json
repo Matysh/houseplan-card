@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2214,
+  "revision": 2215,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -600789,7 +600789,8 @@
             1732
           ],
           "completed": [
-            1729
+            1729,
+            1731
           ]
         }
       }
@@ -608160,7 +608161,8 @@
     "beta211b4-20261209:publish:completion:9e528437-d62b-4f96-ac6c-980b9162a965": "a18ec70e0d62858f8bf547bc017853d8867409e4d6ad3e3b3bc2da23541c3e8f",
     "beta211b4-20261209:publish:completion:2ac371af-f018-4c12-8791-367f83993913": "ac042fbe4eb85815988ca2039880349792fa04013bb8f845582b602841e287f7",
     "beta211b4-20261209:publish:completion:54683476-44e3-47a8-acc6-34d16379f329": "51cc93ca9a05873a8ddb02553b3cf9c9b87543c80dbf73234c35a551a1af521d",
-    "beta211b4-20261209:publish:completion:b34d4489-0618-4b26-aee8-4ef908bb1fcd": "656b672197b2217b5a03fea47b6c76b95c501c3baa22c3bb88e671f05cf4e3c6"
+    "beta211b4-20261209:publish:completion:b34d4489-0618-4b26-aee8-4ef908bb1fcd": "656b672197b2217b5a03fea47b6c76b95c501c3baa22c3bb88e671f05cf4e3c6",
+    "github:48271443025:1:complete:completion:197e23dd-e2e1-4cb6-8613-26d300fc3d25": "e3fbf5b218c3216f01d1f2ac7a5feb79c5998d02a2e26f3ce837b651dea962b0"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
