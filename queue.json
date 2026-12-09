@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39515,
+  "revision": 39516,
   "nextTicket": 964,
   "nextFence": 964,
   "tasks": {
@@ -7049,14 +7049,14 @@
         "test/furniture-visual-bounds.test.mjs"
       ],
       "notice": {
-        "key": "2:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1796851532885,
-        "entry": 2,
-        "requestId": "review:1752:2:b88eee65ec689ab94aeb69f4cd472106ca244c43:1a4058eb3d32703be4fe334fc034222f763cdcd9",
-        "transitionConfirmed": true
+        "key": "3:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796852022245,
+        "entry": 3,
+        "detail": "Поведение: test/furniture-transform-contract.test.mjs: failed",
+        "eventId": "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return:return:1752"
       },
       "s6": {
         "id": "20261209T211755814-229a544e",
@@ -7071,7 +7071,8 @@
       "reviewCorrection": {
         "requestId": "review:1752:2:b88eee65ec689ab94aeb69f4cd472106ca244c43:1a4058eb3d32703be4fe334fc034222f763cdcd9",
         "at": 1796851532885
-      }
+      },
+      "reason": "checks-failed"
     },
     "1753": {
       "issue": 1753,
@@ -8020,18 +8021,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1752,
-    "worker": "finish",
-    "token": "963:finish:4440362c-9793-4855-9556-b0260dcf4412:finish:1:admit",
-    "fence": 963,
-    "materialSha": "8e6a08367a853b28c1990e84825145848f95155f",
-    "expectedBase": "b06ecdb897dd79b82756b00a6c68801584e91077",
-    "phase": "testing",
-    "admittedAt": 1796851807700,
-    "expiresAt": 1796852286502,
-    "patchId": "6c71224309f77909016f91d85bd1ae4feaaf85a2"
-  },
+  "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
       "digest": "eefdd2f616079a0da876be4f191ead33b6c9895e444578a9e4dbc9267aca8f9d",
@@ -8175,6 +8165,10 @@
     },
     "finish:c1f99c1b-c63b-44df-8ff3-e61893157345": {
       "digest": "28165aed48f031870b89de8aa562a1ff20087879d1c0f48cfc774038a6ed41a3",
+      "issue": 1752
+    },
+    "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return": {
+      "digest": "61e56d14e38b6d604f32164a6dda91e53909ce289f863a0106e31a5aacb475c8",
       "issue": 1752
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8406,6 +8400,26 @@
           "status": "passed",
           "finishedAt": "2026-12-09T21:18:03.182Z",
           "failures": []
+        }
+      }
+    },
+    "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return:return:1752": {
+      "digest": "61e56d14e38b6d604f32164a6dda91e53909ce289f863a0106e31a5aacb475c8",
+      "issue": 1752,
+      "message": {
+        "kind": "return",
+        "issue": 1752,
+        "at": 1796852022245,
+        "entry": 3,
+        "notice": {
+          "key": "3:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796852022245,
+          "entry": 3,
+          "detail": "Поведение: test/furniture-transform-contract.test.mjs: failed",
+          "eventId": "finish:4440362c-9793-4855-9556-b0260dcf4412:finish:3:return:return:1752"
         }
       }
     }
