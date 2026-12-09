@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39241,
+  "revision": 39242,
   "nextTicket": 956,
   "nextFence": 956,
   "tasks": {
@@ -7017,7 +7017,18 @@
         "src/wall-node-topology.ts",
         "test/panel-header-flow.test.mjs",
         "test/wall-node-topology.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796847544776,
+        "entry": 1,
+        "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Поведение: test/wall-node-editor.test.mjs: failed",
+        "eventId": "finish:300ef270-d622-4bb1-84c3-fb6d4efc3a33:finish:3:return:return:1750"
+      }
     },
     "1751": {
       "issue": 1751,
@@ -7965,18 +7976,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1750,
-    "worker": "finish",
-    "token": "955:finish:300ef270-d622-4bb1-84c3-fb6d4efc3a33:finish:1:admit",
-    "fence": 955,
-    "materialSha": "8905d70035ad1cf5005f13ee50a22f86f7caa3ab",
-    "expectedBase": "4983bf410709d0ea543432bcf844bd1608e6818c",
-    "phase": "testing",
-    "admittedAt": 1796847167057,
-    "expiresAt": 1796847825920,
-    "patchId": "9d63228485619737bafaf4a4e71ad9b8093fbaf7"
-  },
+  "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
       "digest": "eefdd2f616079a0da876be4f191ead33b6c9895e444578a9e4dbc9267aca8f9d",
@@ -8090,6 +8090,10 @@
       "digest": "e842d51eb29972d075ba534bbf1fab94e1b23d7703a9ade8d807392d1e791088",
       "issue": 1750
     },
+    "finish:300ef270-d622-4bb1-84c3-fb6d4efc3a33:finish:3:return": {
+      "digest": "99465759f0eb0318ff7f82642d2ce3e097cbba5df778aeaa1afb1ee4a67ae789",
+      "issue": 1750
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8178,6 +8182,26 @@
         "layer": "product",
         "materialSha": "8905d70035ad1cf5005f13ee50a22f86f7caa3ab",
         "phase": "sync"
+      }
+    },
+    "finish:300ef270-d622-4bb1-84c3-fb6d4efc3a33:finish:3:return:return:1750": {
+      "digest": "99465759f0eb0318ff7f82642d2ce3e097cbba5df778aeaa1afb1ee4a67ae789",
+      "issue": 1750,
+      "message": {
+        "kind": "return",
+        "issue": 1750,
+        "at": 1796847544776,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796847544776,
+          "entry": 1,
+          "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Поведение: test/wall-node-editor.test.mjs: failed",
+          "eventId": "finish:300ef270-d622-4bb1-84c3-fb6d4efc3a33:finish:3:return:return:1750"
+        }
       }
     }
   },
