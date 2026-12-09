@@ -75,6 +75,44 @@ test('roller blind covers its own pane from the top at every sash pose', () => {
   assert.deepEqual(pair.map(p=>p.surfaces.some(s=>s.kind==='window-blind')),[true,false]);
 });
 
+test('#1736 three closed blinds sit on the same side of the glass, including on a fixed sash', () => {
+  for (const [side, expectedSide] of [['negative', -1], ['positive', 1]]) {
+    for (const width of [undefined, 55]) {
+      const opening = input({type: 'window', angle: 27, opening_features: {
+        version: 2, side, leaves: ['start', 'end', 'fixed'].map((hinge, index) => ({
+          id: String(index), hinge, manual: 'closed', shade: {enabled: true, manual: 'closed'},
+          ...(hinge === 'fixed' && width !== undefined ? {width_cm: width} : {}),
+        })),
+      }});
+      const basis = buildIsoOpeningBasis(opening);
+      const visual = resolveOpeningVisual(opening, () => null, 0);
+      const sashes = visual.leaves.map(leaf => leaf.amount);
+      const shades = visual.leaves.map(leaf => leaf.shade.amount);
+      const [nx, ny] = basis.axis.normal;
+      assert.deepEqual(shades, [0, 0, 0]);
+
+      for (const yaw of [35, 215]) {
+        const panels = projectIsoOpening(basis, sashes, cam(yaw), true, false, shades);
+        assert.equal(panels.length, 3);
+        for (const {leaf, surfaces} of panels) {
+          const glass = surfaces.find(surface => surface.kind === 'window-glass-covered');
+          assert.ok(glass);
+          assert.ok(surfaces.every(surface => surface.kind !== 'window-glass'));
+          const [gx, gy] = glass.points[0].point;
+          for (const kind of ['window-blind', 'window-blind-hem']) {
+            const shade = surfaces.find(surface => surface.kind === kind);
+            assert.ok(shade);
+            for (const {point: [x, y]} of shade.points) {
+              const distance = (x - gx) * nx + (y - gy) * ny;
+              assert.equal(Math.sign(distance), expectedSide, `Leaf ${leaf} ${kind} on ${side} side`);
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
 test('#1451 independent moving sashes keep their full frame thickness inside their own bay and above the sill', () => {
   for (const count of [2, 3, 4]) for (const side of ['positive','negative']) {
     for (const hinges of [['end','start','end','start'], ['start','end','top','top'], ['top','top','start','end']]) {

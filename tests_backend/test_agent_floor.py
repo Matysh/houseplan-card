@@ -4,6 +4,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
+
+# Home Assistant is required by the whole module (#436).
+pytest.importorskip("homeassistant")
+
 from homeassistant.core import Context
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import llm

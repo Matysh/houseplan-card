@@ -39,6 +39,8 @@ export interface IsoOpeningInput {
 export interface IsoOpeningLeafBasis {
   leaf: number;
   fixed?: boolean;
+  /** Side of the blind along the local pane normal when there is no hinge turn. */
+  fixedShadeSide?: number;
   door?: boolean;
   opaque?: boolean;
   hinge: PlanPoint;
@@ -415,7 +417,11 @@ function buildBasis(
         [end ? -width : width, 0], top ? 0 : (end ? 1 : -1) * side * policy.windowTurnDeg,
         wallHeight * policy.windowSashBottomRatio, wallHeight * policy.windowSashTopRatio);
       basis.fixed=leaf.hinge==='fixed'; basis.door=leaf.door; basis.opaque=leaf.door && leaf.opaque;
-      if (basis.fixed) basis.turnDeg=0;
+      if (basis.fixed) {
+        basis.turnDeg = 0;
+        // A fixed pane follows the window axis, so its local normal is the window normal.
+        basis.fixedShadeSide = -side;
+      }
       if (top) {
         basis.translation = transformVector([0, -side * (input.topShift ?? 20)], input.angle, 1, 1);
         basis.tiltSash = Object.freeze({
@@ -965,12 +971,12 @@ function windowSashSurfaces(
     // A sash-mounted roller blind uses the same local plane and hinge as the pane.
     // Its bottom rail ends at the reported cover position, inside the white frame.
     const [vx, vy] = leaf.closedVector, [qx, qy] = leaf.quarterVector;
-    const side = Math.sign(tilt ? tilt.outward[0] * normal[0] + tilt.outward[1] * normal[1]
-      : (vx * qy - vy * qx) * leaf.turnDeg);
     if (typeof shadeAmount === 'number' && shadeAmount >= 0 && shadeAmount < 1) {
+      const shadeSide = leaf.fixedShadeSide ?? Math.sign(tilt
+        ? tilt.outward[0] * normal[0] + tilt.outward[1] * normal[1] : (vx * qy - vy * qx) * leaf.turnDeg);
       const shadeTop = top - rail, shadeBottom = bottom + rail + (shadeTop - bottom - rail) * shadeAmount;
       const hemTop = Math.min(shadeTop, shadeBottom + Math.min(rail * .75, (shadeTop - bottom - rail) * .035));
-      const depth = (side || 1) * halfDepth * .8;
+      const depth = (shadeSide || 1) * halfDepth * .8;
       // Behind fabric only the glass reflection is visible. Keep the normal
       // blue transmission on the exposed part of the pane.
       if (shadeAmount > 0) result.push(projectedSurface('window-glass', 'glass-side',

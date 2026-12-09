@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1734,
+  "baseStable": "v2.1.0",
+  "category": "infra",
+  "rationale": "Backend test modules only: three HA-dependent tests declare pytest.importorskip(\"homeassistant\"); no runtime behavior change.",
+  "summary": {
+    "ru": "Восстановлена фоновая проверка объявления зависимости backend-тестов от Home Assistant.",
+    "en": "Restore the background check that backend tests declare their Home Assistant dependency."
+  }
+}

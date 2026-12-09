@@ -11,6 +11,9 @@
 - 3D light crosses low partitions and illuminates their top faces. Wall cuts above doors stay uniform, and catalog furniture shadows retain gaps in the model (#1726, #1731, #1732).
 - Editors use measured canvas geometry for walls, decor, openings, and selection handles. Room hover highlighting respects its configured color (#1707, #1709, #1711, #1712).
 
+- Draw closed blinds on fixed 3D window sashes on the same side of the glass as the other sashes. (#1736)
+
+- Declare the Home Assistant requirement in three backend test modules so the nightly backend quality check passes again (#1734).
 ## v2.1.1-beta.4 — 2026-12-09
 
 - Catalog furniture casts 3D lamp and sun shadows through its large gaps, instead of blocking light with its entire bounding box. (#1732)
