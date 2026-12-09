@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38690,
+  "revision": 38691,
   "nextTicket": 948,
   "nextFence": 948,
   "tasks": {
@@ -7962,10 +7962,11 @@
     "token": "947:finish:dcd5ada9-9c77-4405-9bac-fa64a9f7f218:finish:1:admit",
     "fence": 947,
     "materialSha": "1bf12b126e284abd29f83c3342516d47aec3ddf2",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "31e5fff445086fbbd3161c4af301d35b9963e1db",
+    "phase": "testing",
     "admittedAt": 1796831018487,
-    "expiresAt": 1796831318487
+    "expiresAt": 1796831335120,
+    "patchId": "b5dcfef4fc2853f3747417da9b1ff3a5e1a7a3bc"
   },
   "events": {
     "finish:962205ec-e716-4974-a4ba-e821b7ed575b:finish:2:synchronized": {
@@ -7982,6 +7983,10 @@
     },
     "expire:1738:1796830995717": {
       "digest": "3caa02e316a22b21be1966d292ce7f737bda7915a8659bd7cc5725c494c99e7f",
+      "issue": 1738
+    },
+    "finish:dcd5ada9-9c77-4405-9bac-fa64a9f7f218:finish:2:synchronized": {
+      "digest": "b1c3c190480e6863c97f064395d9f3bd27f4c82519994a91cc8b37175b38d4eb",
       "issue": 1738
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
