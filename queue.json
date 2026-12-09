@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39097,
+  "revision": 39098,
   "nextTicket": 954,
   "nextFence": 954,
   "tasks": {
@@ -6962,7 +6962,7 @@
       "ownerDecision": null,
       "ticket": 953,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796837635486,
       "reviewEntry": 1,
       "patchId": "e36928e82d23b056790d836dfc0250dcaef1be1a",
@@ -7006,7 +7006,16 @@
         "test/space-background.test.mjs",
         "tests_backend/test_ha_websocket.py",
         "tests_backend/test_space_background_assets.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261209T173422986-e422b769",
+        "name": "Тесты для задачи #1745 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1745-s6/.git/process-next/runs/20261209T173422986-e422b769/report.json",
+        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+        "status": "passed",
+        "finishedAt": "2026-12-09T17:34:39.287Z",
+        "failures": []
+      }
     },
     "1749": {
       "issue": 1749,
@@ -7993,9 +8002,9 @@
     "fence": 953,
     "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
     "expectedBase": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796837642143,
-    "expiresAt": 1796837949421,
+    "expiresAt": 1796841280295,
     "patchId": "e36928e82d23b056790d836dfc0250dcaef1be1a"
   },
   "events": {
@@ -8244,6 +8253,34 @@
         "layer": "product",
         "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
         "phase": "sync"
+      }
+    },
+    "finish:2245c11b-3119-425e-a8e9-c7c86f8579e5:finish:3:s6-complete": {
+      "digest": "6cdce246fd33bd067704a2fe50edfdff5eb6686934f7362fd0dcc3fa57b48c31",
+      "issue": 1745,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1745,
+        "at": 1796837680295,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+        "phase": "review",
+        "evidence": {
+          "id": "20261209T173422986-e422b769",
+          "name": "Тесты для задачи #1745 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1745-s6/.git/process-next/runs/20261209T173422986-e422b769/report.json",
+          "materialSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+          "status": "passed",
+          "finishedAt": "2026-12-09T17:34:39.287Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Изображение — экранный слой, не второй формат подложки. Используем проверяемые контент-ассеты decor, поэтому формат активного SVG не расширяем. Проверить паритет двух View, жизненный цикл черновика и все входы чтения, удаления, копирования и переноса. На S4 продуктовые тесты ещё не запускались.\n\n### Исправления по предыдущему ревью\n\nПервый [отчёт ревью](https://github.com/Matysh/houseplan-card/actions/runs/48350789702): выбрана существующая библиотека decor с точным лимитом, форматами и правами; задан общий перечислитель ссылок и отдельные проверки для чтения без записи, `in_use` и обоих ZIP. Определены порядок слоёв, карточка пространства, переход в редактор и граница пассивного превью. Уточнены таймер при статическом фоне, предпросмотр до сохранения, отмена и ограничение импорта прежней версией. Подтверждение формы — `spec-check`; продуктовые прогоны только после принятия ТЗ.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
