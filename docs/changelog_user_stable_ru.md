@@ -10,6 +10,20 @@
 Итоговая ссылка каждой записи ведёт на страницу milestone по номеру с закрытыми
 issue (`…/milestone/N?closed=1`) и не зависит от названия milestone.
 
+<!-- release: v2.1.1 -->
+<!-- base: v2.1.0 -->
+## Релиз Houseplan 2.1.1
+
+🛋️ **Новая мебель, декор и перила.** В каталоге 92 позиции с видами сверху и 3D-моделями. Можно выбрать цвет или образец материала для отдельных деталей и сторону установки перил. Два демонстрационных этажа доступны для импорта. [#1714](https://github.com/Matysh/houseplan-card/issues/1714), [#1716](https://github.com/Matysh/houseplan-card/issues/1716)
+
+✏️ **Черновики плана с ИИ-агентом.** Подключённый через MCP агент может создать редактируемый этаж по эскизу или предложить изменения к существующему плану. Результат можно посмотреть в House Plan и подтвердить импорт или применение. [#1708](https://github.com/Matysh/houseplan-card/issues/1708), [#1710](https://github.com/Matysh/houseplan-card/issues/1710), [#1713](https://github.com/Matysh/houseplan-card/issues/1713)
+
+В 3D модели каталожной мебели готовы к первому кадру, а при повторном открытии используются файлы из браузерного кэша. В настройках пространства можно задать высоту названий комнат и показаний. [#1720](https://github.com/Matysh/houseplan-card/issues/1720), [#1722](https://github.com/Matysh/houseplan-card/issues/1722), [#1723](https://github.com/Matysh/houseplan-card/issues/1723), [#1729](https://github.com/Matysh/houseplan-card/issues/1729)
+
+Свет в 3D освещает верх низкой перегородки и доходит до соседней комнаты. Срез стены над дверью сохраняет ровный цвет, а тени мебели учитывают просветы модели. Исправлен возврат к 3D-плану после переключения вкладок. [#1731](https://github.com/Matysh/houseplan-card/issues/1731), [#1732](https://github.com/Matysh/houseplan-card/issues/1732), [#1719](https://github.com/Matysh/houseplan-card/issues/1719), [#1721](https://github.com/Matysh/houseplan-card/issues/1721)
+
+[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/22?closed=1)
+
 <!-- release: v2.1.0 -->
 <!-- base: v2.0.1 -->
 ## Релиз Houseplan 2.1.0

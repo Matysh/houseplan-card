@@ -10,6 +10,20 @@ English. It does not rewrite the published release.
 Each entry's final link opens the milestone page by number with closed issues
 (`…/milestone/N?closed=1`), so it does not depend on the milestone title.
 
+<!-- release: v2.1.1 -->
+<!-- base: v2.1.0 -->
+## Houseplan 2.1.1 release
+
+🛋️ **New furniture, decor, and handrails.** The catalog has 92 entries with top views and 3D models. Choose colors or finishes for individual parts and pick which side gets the handrail. Two showroom floors are available to import. [#1714](https://github.com/Matysh/houseplan-card/issues/1714), [#1716](https://github.com/Matysh/houseplan-card/issues/1716)
+
+✏️ **Draft floor plans with an AI agent.** An agent connected through MCP can draw an editable floor from a sketch or suggest changes to an existing plan. Review the result in House Plan and confirm the import or apply the changes. [#1708](https://github.com/Matysh/houseplan-card/issues/1708), [#1710](https://github.com/Matysh/houseplan-card/issues/1710), [#1713](https://github.com/Matysh/houseplan-card/issues/1713)
+
+Catalog furniture is ready for the first 3D frame and reuses browser-cached model files on later visits. Each space can set the height of room names and readings above the floor. [#1720](https://github.com/Matysh/houseplan-card/issues/1720), [#1722](https://github.com/Matysh/houseplan-card/issues/1722), [#1723](https://github.com/Matysh/houseplan-card/issues/1723), [#1729](https://github.com/Matysh/houseplan-card/issues/1729)
+
+In 3D, light reaches the top of a low partition and continues into the next room. Wall cuts above doors stay uniform, and furniture shadows retain gaps in the model. The 3D plan recovers when you return to its browser tab. [#1731](https://github.com/Matysh/houseplan-card/issues/1731), [#1732](https://github.com/Matysh/houseplan-card/issues/1732), [#1719](https://github.com/Matysh/houseplan-card/issues/1719), [#1721](https://github.com/Matysh/houseplan-card/issues/1721)
+
+[Full changelog](https://github.com/Matysh/houseplan-card/milestone/22?closed=1)
+
 <!-- release: v2.1.0 -->
 <!-- base: v2.0.1 -->
 ## Houseplan 2.1.0 release
