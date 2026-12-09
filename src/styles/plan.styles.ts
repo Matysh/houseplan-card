@@ -91,6 +91,11 @@ export const planStyles = css`
       inset: auto;
       left: 50%; top: 50%; translate: -50% -50%;
     }
+    /* The outer card resizes in every motion frame while the plan inside
+       keeps its own fixed raster. The stage already clips its contents;
+       isolate its layout and paint so changing its viewport doesn't
+       invalidate the host page's layout/paint tree for the retained scene. */
+    .stage.mode-transition { contain: layout paint; }
     .stage.mode-transition :is(.room,.hp-mode-room),
     .stage.mode-transition .dev { transition:none; }
     /* Whole-slot opacity already owns visibility during the shared motion;
