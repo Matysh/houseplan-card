@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39429,
+  "revision": 39430,
   "nextTicket": 960,
   "nextFence": 960,
   "tasks": {
@@ -6989,7 +6989,23 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796850817773,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "5854869cd37403646e5dbbd545d1035ebd4313c0",
+      "changedFiles": [
+        "demo/smoke_furniture_select.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/DECOR-EDITOR.md",
+        "docs/release-ledger/v2.1.1/1752.json",
+        "scripts/furniture-hit-silhouette.mjs",
+        "scripts/generate-furniture-assets.mjs",
+        "scripts/svg-path-bounds.mjs",
+        "src/furniture-select-art.generated.ts",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts",
+        "src/styles/plan.styles.ts",
+        "test/furniture-visual-bounds.test.mjs"
+      ]
     },
     "1753": {
       "issue": 1753,
@@ -7944,10 +7960,11 @@
     "token": "959:finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:1:admit",
     "fence": 959,
     "materialSha": "736c396b10e837b6c95a52044ced006b165608c9",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "1a4058eb3d32703be4fe334fc034222f763cdcd9",
+    "phase": "testing",
     "admittedAt": 1796850822262,
-    "expiresAt": 1796851122262
+    "expiresAt": 1796851128916,
+    "patchId": "5854869cd37403646e5dbbd545d1035ebd4313c0"
   },
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -7973,6 +7990,10 @@
     "github:48352258507:1:completions:report:ee093305bce6935385ae328c07e7fbcd74b6a9a2d2005143bd9496bc4f32af46": {
       "digest": "c55e8d7bdf45a880b91b949b9c9d6ec8aa57189acb313ffe80785b746af1415f",
       "issue": 1747
+    },
+    "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:2:synchronized": {
+      "digest": "be5bd2d8356f87ac83cc9c4d906fc4896d8a604f41e734d8a7ff021facf930a0",
+      "issue": 1752
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
