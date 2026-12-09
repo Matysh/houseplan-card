@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39445,
+  "revision": 39446,
   "nextTicket": 961,
   "nextFence": 961,
   "tasks": {
@@ -8090,6 +8090,10 @@
       "digest": "1b742b3a42844b9be36a200dcf54bbd28454316b5b78275667aa49ce75b5f74e",
       "issue": 1752
     },
+    "github:48407550056:1:completions:message:1269a0c85d9e7859e5bacd25d1b10c02aff535f5f93e2a9f5f3e0a0dfd161b3d": {
+      "digest": "6a3e134638e119edcde51b787b290cb583092214cdce6c6c0b72cced9279976f",
+      "issue": 1752
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8165,7 +8169,8 @@
           "entry": 1,
           "detail": "Поведение: test/furniture-visual-bounds.test.mjs: failed",
           "eventId": "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6:finish:3:return:return:1752"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:5f34512c-5c12-43dd-bb62-7f99867282fe": {
