@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1736,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Fixes the wrong side of a blind on fixed 3D window sashes introduced by the window sections available in the stable release."
+}

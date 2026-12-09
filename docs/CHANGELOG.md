@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Draw closed blinds on fixed 3D window sashes on the same side of the glass as the other sashes. (#1736)
+
 ## v2.1.1-beta.4 — 2026-12-09
 
 - Catalog furniture casts 3D lamp and sun shadows through its large gaps, instead of blocking light with its entire bounding box. (#1732)
