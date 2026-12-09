@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39256,
+  "revision": 39257,
   "nextTicket": 957,
   "nextFence": 957,
   "tasks": {
@@ -8189,6 +8189,10 @@
       "digest": "421e154d41bf2568092927520a4fdf4bb5f0c9cb1da5dcdda4151fa5e01873c4",
       "issue": 1750
     },
+    "github:48397027815:1:completions:message:b58c0800259cc54bdb250d44fc2cdab857b11f0a0593e53ba1dba38ff169a1db": {
+      "digest": "ab463a85f8ab84b134a15b0ca3477e931949baba9dab88116943bf07e8541df7",
+      "issue": 1750
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8298,7 +8302,8 @@
           "entry": 1,
           "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Поведение: test/wall-node-editor.test.mjs: failed",
           "eventId": "finish:300ef270-d622-4bb1-84c3-fb6d4efc3a33:finish:3:return:return:1750"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:0a442d40-7e8c-4ff2-a6ab-1c9e22ddf3e1": {
