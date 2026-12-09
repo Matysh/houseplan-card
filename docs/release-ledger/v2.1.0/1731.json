@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1731,
+  "baseStable": "v2.1.0",
+  "category": "stable-fix",
+  "rationale": "Fixes 3D light transport over shared low walls and restores the ordinary cut color above doors."
+}

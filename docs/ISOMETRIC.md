@@ -112,9 +112,12 @@ Authored walls below the section cut do not extend their artificial-light
 transport mask to infinite height. The canonical material-height footprints
 retain ordinary walls, columns and taller junction owners in that mask; the
 finite low masonry remains in the physical depth atlas. LED fields additionally
-test crossings of its finite side edges at the ray's actual height. Upper
-masonry faces receive the live light field, including on/off changes. Flat
-transport and saved wall geometry retain their existing contract (#1726).
+test crossings of its finite side edges at the ray's actual height. Shared
+low walls are removed from the room-outline blockers in the same plan units,
+so light clearing the wall can reach the next room. Exposed low wall caps
+receive live lighting across their width. The ordinary section cut, including
+the top above a door, keeps its unlit cut material. Flat light transport
+still treats low walls as barriers without using height (#1726, #1731).
 
 After the camera settles, the live host can refine the visible portion of the
 floor paint. When the full visible area is too large to sharpen within the

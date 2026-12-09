@@ -30,6 +30,8 @@ const DECLARED_SOURCE_SCOPES = new Map([
   ['demo/smoke_webgl_door_lintel.mjs', ['src/plan-3d-light-field.ts', 'src/led-strip-field.ts', 'src/led-strip-runtime.ts']],
   ['demo/smoke_plan_3d_low_wall_light.mjs', ['src/glow-scene.ts', 'src/houseplan-card.ts',
     'src/plan-3d-light-field.ts', 'src/plan-3d-world.ts', 'src/plan-3d-light-motion.ts', 'src/led-strip-field.ts']],
+  ['demo/smoke_plan_3d_shared_low_wall_light.mjs', ['src/glow-scene.ts', 'src/houseplan-card.ts',
+    'src/plan-3d-light-field.ts', 'src/plan-3d-world.ts', 'src/space-geometry.ts']],
   ['demo/smoke_vacuum_3d_floor.mjs', ['src/houseplan-card.ts', 'src/card-plan-3d.ts', 'src/plan-3d-host.ts',
     'src/plan-3d-markers.ts', 'src/marker-height.ts', 'src/vacuum-view.ts', 'src/styles/devices.styles.ts']],
   ['demo/smoke_plan_3d_card.mjs', ['src/card-plan-3d.ts', 'src/plan-3d-host.ts']],

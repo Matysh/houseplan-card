@@ -670,7 +670,7 @@ export class Plan3dWorld {
   }
 
   private wallMeshes(walls: readonly Polygon[], shell: ReturnType<typeof plan3dWallShell>, height: number,
-    surfaces: readonly IsoOpeningSurface[], top: Paint, side: Paint): Mesh[] {
+    surfaces: readonly IsoOpeningSurface[], top: Paint, side: Paint, lowWallHeights: ReadonlySet<number>): Mesh[] {
     // Do not split plain opaque walls into separate cap and side batches.
     // A gate has no joined masonry but still needs the shared jamb clipping.
     if (top.opacity >= 1 && side.opacity >= 1 && !shell.joined && !shell.varied
@@ -686,8 +686,15 @@ export class Plan3dWorld {
     // The highest masonry band already includes every lintel at the cut.
     // Triangulate it once: separate host/lintel caps expose their internal
     // antialiased boundary when seen from above, especially with translucency.
-    append(plan3dWallCaps(shell.bands, shell.varied)
-      .flatMap(cap => cap.polygons.map(wall => horizontal(wall, cap.high))), top);
+    const sectionCaps: Face[] = [], lowCaps: Face[] = [];
+    for (const cap of plan3dWallCaps(shell.bands, shell.varied)) {
+      // Only authored low walls expose a real upper face. The section cut,
+      // including joined door lintels, keeps the ordinary unlit cut material.
+      const faces = lowWallHeights.has(cap.high) ? lowCaps : sectionCaps;
+      for (const wall of cap.polygons) faces.push(horizontal(wall, cap.high));
+    }
+    append(sectionCaps, top);
+    append(lowCaps, side.lit ? { ...top, lit: true, shadeSides: true } : top);
     append(plan3dCladWallSides(shell.bands, surfaces).map(face => [face]), side);
     return meshes;
   }
@@ -1302,7 +1309,7 @@ export class Plan3dWorld {
     this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
     const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,
-      opacity: display.transparentWalls3d ? display.opacity : 1, lit: true, shadeSides: true };
+      opacity: display.transparentWalls3d ? display.opacity : 1 };
     const wallOnPaper = new Color('#fff').lerp(new Color(display.wallFill.c), display.wallFill.a);
     const side: Paint = { color: display.transparentWalls3d ? display.wallFill.c : colorString(wallOnPaper),
       opacity: display.transparentWalls3d ? display.wallFill.a : 1, lit: true, shadeSides: true };
@@ -1310,7 +1317,7 @@ export class Plan3dWorld {
       // CSS forced colours cannot recolour WebGL pixels. Use the resolved
       // system ink and paper, including a light edge on a dark wall (or the
       // reverse) rather than relying on near-identical custom pigments.
-      Object.assign(top, { color: contrastColors.ink, opacity: 1, lit: false });
+      Object.assign(top, { color: contrastColors.ink, opacity: 1 });
       Object.assign(side, { color: contrastColors.ink, opacity: 1, lit: false });
     }
     const palette = isoOpeningMaterialVars(display.openingAccent3d?.c, display.openingAccent3d?.a);
@@ -1325,8 +1332,9 @@ export class Plan3dWorld {
       const walls = polygons(physical.walls);
       const authoredMasonry = new Set(physical.openingSurfaces.filter(surface =>
         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
-      const shell = plan3dWallShell(walls, physical.openings.filter(opening => authoredMasonry.has(opening.id)), wallHeight,
-        physical.wallHeightFootprints?.map(footprint => ({ ...footprint, polygons: polygons(footprint.geometry) })));
+      const footprints = physical.wallHeightFootprints?.map(footprint => ({ ...footprint, polygons: polygons(footprint.geometry) }));
+      const lowWallHeights = new Set(footprints?.map(({ height }) => height).filter(height => height < wallHeight));
+      const shell = plan3dWallShell(walls, physical.openings.filter(opening => authoredMasonry.has(opening.id)), wallHeight, footprints);
       const surfaces = plan3dOpeningSurfaces(shell.bands, physical.openingSurfaces.filter(surface =>
         !(shell.joined && (surface.kind === 'window-apron-side' || surface.kind === 'opening-lintel-side'
           || (shell.varied ? surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top'
@@ -1335,7 +1343,7 @@ export class Plan3dWorld {
           || surface.material === 'wall-side' || surface.material === 'reveal')));
       const meshes = [
         this.mesh(planFaceMesh(base.map(polygon => horizontal(polygon, 0))), [floor]),
-        ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }),
+        ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }, lowWallHeights),
         ...this.openingMeshes(surfaces, palette, top, side),
       ];
       // The floor receives light; it cannot occlude an above-floor source.

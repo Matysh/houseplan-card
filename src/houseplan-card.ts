@@ -14292,7 +14292,8 @@ export class HouseplanCard extends LitElement {
           const height = (segment.height_cm ?? Infinity) * this._gridPitch / this._cellCm;
           if (!(segment.cm > 0 && height >= 0 && height < cut)) continue;
           heights.set(kind + ':' + segment.id, height);
-          axes.push([...segment.a, ...segment.b].map(n => n * NORM_W));
+          // Model segments and room polygons already share the same plan units.
+          axes.push([...segment.a, ...segment.b]);
         }
       }
     }
@@ -14310,7 +14311,7 @@ export class HouseplanCard extends LitElement {
         eid => this._renderOpeningEntityAvailable(eid) ? this._renderPlanHass.states[eid] : null, opening.rlen / this._gridPitch * this._cellCm),
       geometryFingerprint: this._liveRt?.geometry(raw), // #850: once per record, epoch and scale
     });
-    if (overpass) revision.fingerprint += '|3d-low:' + JSON.stringify([...heights]);
+    if (overpass) revision.fingerprint += '|3d-low:' + JSON.stringify([cut, [...heights]]);
     const cacheKey = `${space.id}|${revision.fingerprint}`;
     const pooled = lruRead(this._lightBarrierPool, cacheKey);
     if (pooled.hit) {

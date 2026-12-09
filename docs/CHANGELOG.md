@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In 3D, light reaches the next room over a low wall and illuminates its top. The wall cut above a door stays uniform. (#1731)
+
 - Set the height of room names and readings above the floor in each space's 3D settings (#1729).
 ## v2.1.1-beta.3 — 2026-12-09
 
