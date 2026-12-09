@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1753,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "Fixes floor-contact flickering in the 3D renderer for catalog furniture and custom models available in the stable release."
+}

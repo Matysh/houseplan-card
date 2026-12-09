@@ -606,9 +606,12 @@ export class Plan3dWorld {
   get loading(): boolean { return this.backdropLoading || this.floorInkLoading || this.furnitureLoading; }
 
   private material(paint: Paint): MeshBasicMaterial {
+    // At zero elevation a model can share the floor's plane. Give the
+    // continuous floor lower depth priority without moving either surface.
+    const floorDepth = paint.floorPaint ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 } : {};
     const options = { color: paint.color, opacity: paint.opacity, transparent: paint.opacity < 1,
       depthWrite: paint.opacity >= 1, side: paint.front ? FrontSide : DoubleSide,
-      forceSinglePass: true, toneMapped: false, visible: paint.opacity > 0 };
+      forceSinglePass: true, toneMapped: false, visible: paint.opacity > 0, ...floorDepth };
     const material = paint.lit ? this.light.material(options, paint.shadeSides, paint.floorPaint, paint.glass) : new MeshBasicMaterial(options);
     if (material.transparent) material.userData.plan3dSurfaceKey = JSON.stringify(paint);
     return material;
