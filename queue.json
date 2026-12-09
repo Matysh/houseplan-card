@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39548,
+  "revision": 39549,
   "nextTicket": 965,
   "nextFence": 965,
   "tasks": {
@@ -7081,7 +7081,10 @@
         "at": 1796852112937,
         "runId": null,
         "runAttempt": null
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1796852334973,
+      "automationDetail": "fetch failed"
     },
     "1753": {
       "issue": 1753,
@@ -8255,6 +8258,10 @@
     },
     "github:48410699623:1:completions:message:c8c3961b0587ae92e995df244af6af24966bfb2d94f15c804e9839eb4e2095b5": {
       "digest": "37577bb5ba2e6f2e43dff439481779ca20186dbc592a091073d00f21ececc856",
+      "issue": 1752
+    },
+    "finish:9b202adb-c720-4627-9e36-638b9d32c6fd:finish:7:automation-pending": {
+      "digest": "35b94c2d94b567ca12e7a961a91d7c82790fdaa54cf32b3b8b6ced719880e47f",
       "issue": 1752
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
