@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2227,
+  "revision": 2228,
   "active": "stable211-20261209",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -605607,7 +605607,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.1",
@@ -617626,7 +617626,8 @@
           "ru": "<!-- release: v2.1.1 -->\n<!-- base: v2.1.0 -->\n## Релиз Houseplan 2.1.1\n\n🛋️ **Новая мебель, декор и перила.** В каталоге 92 позиции с видами сверху и 3D-моделями. Можно выбрать цвет или образец материала для отдельных деталей и сторону установки перил. Два демонстрационных этажа доступны для импорта. [#1714](https://github.com/Matysh/houseplan-card/issues/1714), [#1716](https://github.com/Matysh/houseplan-card/issues/1716)\n\n✏️ **Черновики плана с ИИ-агентом.** Подключённый через MCP агент может создать редактируемый этаж по эскизу или предложить изменения к существующему плану. Результат можно посмотреть в House Plan и подтвердить импорт или применение. [#1708](https://github.com/Matysh/houseplan-card/issues/1708), [#1710](https://github.com/Matysh/houseplan-card/issues/1710), [#1713](https://github.com/Matysh/houseplan-card/issues/1713)\n\nВ 3D модели каталожной мебели готовы к первому кадру, а при повторном открытии используются файлы из браузерного кэша. В настройках пространства можно задать высоту названий комнат и показаний. [#1720](https://github.com/Matysh/houseplan-card/issues/1720), [#1722](https://github.com/Matysh/houseplan-card/issues/1722), [#1723](https://github.com/Matysh/houseplan-card/issues/1723), [#1729](https://github.com/Matysh/houseplan-card/issues/1729)\n\nСвет в 3D освещает верх низкой перегородки и доходит до соседней комнаты. Срез стены над дверью сохраняет ровный цвет, а тени мебели учитывают просветы модели. Исправлен возврат к 3D-плану после переключения вкладок. [#1731](https://github.com/Matysh/houseplan-card/issues/1731), [#1732](https://github.com/Matysh/houseplan-card/issues/1732), [#1719](https://github.com/Matysh/houseplan-card/issues/1719), [#1721](https://github.com/Matysh/houseplan-card/issues/1721)\n\n[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/22?closed=1)\n",
           "en": "<!-- release: v2.1.1 -->\n<!-- base: v2.1.0 -->\n## Houseplan 2.1.1 release\n\n🛋️ **New furniture, decor, and handrails.** The catalog has 92 entries with top views and 3D models. Choose colors or finishes for individual parts and pick which side gets the handrail. Two showroom floors are available to import. [#1714](https://github.com/Matysh/houseplan-card/issues/1714), [#1716](https://github.com/Matysh/houseplan-card/issues/1716)\n\n✏️ **Draft floor plans with an AI agent.** An agent connected through MCP can draw an editable floor from a sketch or suggest changes to an existing plan. Review the result in House Plan and confirm the import or apply the changes. [#1708](https://github.com/Matysh/houseplan-card/issues/1708), [#1710](https://github.com/Matysh/houseplan-card/issues/1710), [#1713](https://github.com/Matysh/houseplan-card/issues/1713)\n\nCatalog furniture is ready for the first 3D frame and reuses browser-cached model files on later visits. Each space can set the height of room names and readings above the floor. [#1720](https://github.com/Matysh/houseplan-card/issues/1720), [#1722](https://github.com/Matysh/houseplan-card/issues/1722), [#1723](https://github.com/Matysh/houseplan-card/issues/1723), [#1729](https://github.com/Matysh/houseplan-card/issues/1729)\n\nIn 3D, light reaches the top of a low partition and continues into the next room. Wall cuts above doors stay uniform, and furniture shadows retain gaps in the model. The 3D plan recovers when you return to its browser tab. [#1731](https://github.com/Matysh/houseplan-card/issues/1731), [#1732](https://github.com/Matysh/houseplan-card/issues/1732), [#1719](https://github.com/Matysh/houseplan-card/issues/1719), [#1721](https://github.com/Matysh/houseplan-card/issues/1721)\n\n[Full changelog](https://github.com/Matysh/houseplan-card/milestone/22?closed=1)\n"
         }
-      }
+      },
+      "tag": "v2.1.1"
     }
   },
   "published": {
@@ -625007,7 +625008,8 @@
     "stable211-20261209:material:b6f8f1df66ec65ce5f6e231541b6097ec188139f": "e05f82b8881fb40089f41845b3d169f76605e088286423d9e81fe2a09ef2f972",
     "stable211-20261209:publish:runner-report": "c37f3dec9c9c395293feaab8b724aecf6a29e172b36787e9989e8565fa2e0f49",
     "stable211-20261209:publish:metrics": "ea9a57f0407b7928cb81238791a96d810829bc66d4cbd2a7b2e28d19153da41a",
-    "stable211-20261209:publish:prepared:134d02e6-4299-447a-96e5-b7de4fc0b715": "6b661a558bf460bd4167a53faed1094ff126abdf902028091941f46159a2a680"
+    "stable211-20261209:publish:prepared:134d02e6-4299-447a-96e5-b7de4fc0b715": "6b661a558bf460bd4167a53faed1094ff126abdf902028091941f46159a2a680",
+    "stable211-20261209:publish:started:2227": "ebf04fb2f5fa7389efb4dba2e662e9a49510b19e948426a9c906e4cd90ed3620"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
