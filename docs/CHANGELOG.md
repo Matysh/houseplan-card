@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## v2.1.1-beta.4 — 2026-12-09
+
 - Set the height of room names and readings above the floor in each space's 3D settings (#1729).
+
 ## v2.1.1-beta.3 — 2026-12-09
 
 - Keep detached dashboard cards from restarting furniture catalog reads and resume catalog loading when the card returns. (#1725)
