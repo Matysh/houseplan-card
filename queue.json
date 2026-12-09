@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38720,
+  "revision": 38721,
   "nextTicket": 949,
   "nextFence": 949,
   "tasks": {
@@ -8222,20 +8222,6 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
-      }
-    },
-    "github:48342006782:1:tick:0:admit": {
-      "digest": "20c662df33ca7203b33f004916eeebadd3fe9189f7f2a5dec9244e10eb575663",
-      "issue": 1740,
-      "message": {
-        "kind": "admitted",
-        "issue": 1740,
-        "at": 1796831614791,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "f51598086e72020ce0352e3cef2031e96dc07a1c",
-        "phase": "sync"
       }
     }
   },
