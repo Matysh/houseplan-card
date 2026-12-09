@@ -10,6 +10,7 @@ import { signalVisibilityModeOf, writeSpaceSignalVisibility, type SignalSpaceSet
 import { zeroWallStyleOf } from '../zero-walls';
 import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL, spaceDraftAppearanceOf } from '../room-appearance';
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
+import { roomLabelHeightOverrideCm } from '../iso-projection';
 
 interface SavedSpace {
   id: string; title: string; plan_url?: string | null; cell_cm?: number;
@@ -46,6 +47,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalM
     nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d,
     openingAccent3d: disp.openingAccent3d,
     wallSectionHeight: typeof sp.settings?.wall_section_height_cm === 'number' ? sp.settings.wall_section_height_cm : undefined,
+    roomLabelHeightCm: roomLabelHeightOverrideCm(sp.settings),
     ...Object.fromEntries(Object.entries(OPENING_HEIGHT_DEFAULTS).map(([key, spec]) =>
       [key, typeof sp.settings?.[spec.setting] === 'number' ? sp.settings[spec.setting] : undefined])),
     fillMode: disp.fill === 'none' ? 'custom' : disp.fill,
@@ -88,6 +90,8 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
   };
   if (d.wallSectionHeight !== undefined) settings.wall_section_height_cm = d.wallSectionHeight;
   else delete settings.wall_section_height_cm;
+  if (d.roomLabelHeightCm !== undefined) settings.room_label_height_cm = d.roomLabelHeightCm;
+  else delete settings.room_label_height_cm;
   for (const [key, spec] of Object.entries(OPENING_HEIGHT_DEFAULTS)) {
     const value = d[key as OpeningHeightDefaultKey];
     if (value !== undefined) settings[spec.setting] = value;

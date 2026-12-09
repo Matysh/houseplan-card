@@ -16,6 +16,7 @@ import { GRID_CELL_CM_MAX, GRID_CELL_CM_MIN, gridCellFieldToCm } from '../grid-s
 import { dialogDirty, forgetDialogBaseline, rememberDialogBaseline, stableKey } from './dialog-baseline';
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 import { sceneHeightDraftInvalid } from './scene-height-input';
+import { ROOM_LABEL_HEIGHT_BOUNDS } from '../iso-projection';
 
 /**
  * Ключи, которые не являются настройками: транзиентные поля пикера файлов,
@@ -24,7 +25,7 @@ import { sceneHeightDraftInvalid } from './scene-height-input';
 const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
   'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect', 'cellCmInput',
   'tempMinInput', 'tempMaxInput', 'northDegInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
-  'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput',
+  'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput', 'roomLabelHeightInput',
 ]);
 
 /** Нормализованный отпечаток черновика: только настройки, ключи по алфавиту. */
@@ -103,6 +104,9 @@ export function spaceDialogProblems(
   }
   if (d.wallSectionHeightInvalid) {
     problems.push({ field: `${idPrefix}-wall-section-height`, message: 'space.error_wall_section_height' });
+  }
+  if (sceneHeightDraftInvalid(d.roomLabelHeightInput, false, ROOM_LABEL_HEIGHT_BOUNDS)) {
+    problems.push({ field: `${idPrefix}-room-label-height`, message: 'scene.height.error' });
   }
   for (const [key, spec] of Object.entries(OPENING_HEIGHT_DEFAULTS)) {
     if (sceneHeightDraftInvalid(d.openingDefaultsInput?.[key as OpeningHeightDefaultKey], imperial, [spec.min, 600]))

@@ -219,12 +219,16 @@ export class Plan3dCaptionLayer {
       ctx.restore();
     }
     ctx.restore();
+    // Keep floor-level ink just above the floor so it remains depth-tested
+    // against furniture and walls without fighting the floor's depth.
+    const [x, y, z] = caption.anchor;
+    const inkHeight = Math.max(y, .05);
     if (caption.planar && caption.depth) captionSides(ctx.getImageData(px, py, w, h),
-      bounds, caption.anchor, unit, caption.depth, page.sides);
+      bounds, [x, inkHeight, z], unit, caption.depth, page.sides);
     for (const [u, v] of [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) {
       const dx = (bounds.x + u * bounds.w) / unit, dz = (bounds.y + v * bounds.h) / unit;
       if (caption.planar) {
-        page.positions.push(caption.anchor[0] + dx, caption.anchor[1], caption.anchor[2] + dz);
+        page.positions.push(x + dx, inkHeight, z + dz);
         page.offsets.push(0, 0);
       } else {
         page.positions.push(...caption.anchor);

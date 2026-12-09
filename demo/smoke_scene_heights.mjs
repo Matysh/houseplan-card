@@ -14,6 +14,10 @@ secondFloor.id = 'f2';
 secondFloor.title = 'Second floor';
 secondFloor.settings.wall_section_height_cm = 110;
 authored.spaces.push(secondFloor);
+for (const space of authored.spaces) {
+  Object.assign(space.settings, { show_names: true, label_temp: true });
+  space.rooms.find(room => room.id === 'Alpha').settings.temp_source = 'entity:sensor.label_height_temperature';
+}
 authored.spaces[0].decor = [
   { id: 'desk', kind: 'furniture', symbol: 'desk', x: .3, y: .31, w: .16, h: .11, height_cm: 84, elevation_cm: 12 },
   { id: 'tv', kind: 'furniture', symbol: 'tv', x: .34, y: .345, w: .08, h: .04 },
@@ -54,6 +58,8 @@ const expectInvalid = async (form, input, raw) => {
 try {
   await prepareDesktopControls(page);
   await page.evaluate(async config => {
+    window.__addRegistryEntity('sensor.label_height_temperature', null, '22.6', 'demo', {},
+      { device_class: 'temperature', unit_of_measurement: '°C' });
     const card = window.__card;
     const callWS = card.hass.callWS.bind(card.hass);
     window.__heightWriteRequests = [];
@@ -78,6 +84,7 @@ try {
   });
   await space.locator('[data-hp="settings-section"][data-section="3d"]').click();
   const cut = field(space, 'wall-section-height');
+  const labelHeight = field(space, 'room-label-height');
   const doorDefault = field(space, 'doorHeightDefault');
   const sillDefault = field(space, 'windowSillDefault');
   const windowDefault = field(space, 'windowHeightDefault');
@@ -90,9 +97,12 @@ try {
   await expectInvalid(space, windowDefault, '601');
   await windowDefault.fill('105');
   assert.equal(await cut.getAttribute('placeholder'), '140');
+  assert.equal(await labelHeight.getAttribute('placeholder'), '30');
+  await expectInvalid(space, labelHeight, '-1');
+  await labelHeight.fill('65.5');
   await expectInvalid(space, cut, '0');
   await cut.fill('225');
-  await save(space, ({settings}) => settings.wall_section_height_cm === 225
+  await save(space, ({settings}) => settings.wall_section_height_cm === 225 && settings.room_label_height_cm === 65.5
     && settings.door_height_default_cm === 175 && settings.window_sill_default_cm === 35
     && settings.window_height_default_cm === 105, 'The wall cut or opening defaults did not save');
   assert.equal((await savedSpace('f2')).settings.wall_section_height_cm, 110);
@@ -102,6 +112,7 @@ try {
   });
   await space.locator('[data-hp="settings-section"][data-section="3d"]').click();
   assert.equal(await cut.inputValue(), '110');
+  assert.equal(await labelHeight.inputValue(), '');
   assert.equal(await windowDefault.inputValue(), '');
   await space.locator('button[data-hp="dialog-cancel"]:not(.close)').click();
   await page.evaluate(() => window.__hpTest.switchSpace('f1'));
@@ -118,7 +129,38 @@ try {
   const lowFlat = await roomBounds('f2');
   assert.ok(highFlat && lowFlat);
   assert.deepEqual(highFlat, lowFlat);
-  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  await page.evaluate(async () => {
+    await window.__hpTest.switchSpace('f1');
+    await window.__hpTest.setVolumetricView(true);
+  });
+  const labelElevation = cm => page.waitForFunction(cm => {
+    const card = window.__card, host = card._plan3dHost;
+    if (!host?.keepsFullPixels) return false;
+    const elevation = cm / card._cellCm * card._gridPitch;
+    const labels = [...card.renderRoot.querySelectorAll('.roomlabel[data-hp-world]')];
+    return labels.length === 2 && labels.every(label => {
+      const captions = host.captions.measured.get(label);
+      return Number(label.dataset.hpWorld.split(',')[2]) === elevation
+        && captions?.length === 1 && captions[0].anchor[1] === elevation
+        && (label.dataset.id !== 'Alpha' || captions[0].paint.some(paint => paint.text === '22.6'));
+    });
+  }, cm);
+  await labelElevation(65.5);
+  await page.evaluate(() => window.__hpTest.switchSpace('f2'));
+  await labelElevation(30);
+  await page.evaluate(async () => {
+    await window.__hpTest.switchSpace('f1');
+    window.__card._openSpaceDialog('edit', 'f1');
+  });
+  await space.locator('[data-hp="settings-section"][data-section="3d"]').click();
+  assert.equal(await labelHeight.inputValue(), '65.5');
+  await labelHeight.fill('0');
+  await labelElevation(0);
+  await labelHeight.fill('');
+  await labelElevation(30);
+  await save(space, ({settings}) => !('room_label_height_cm' in settings), 'Clearing the room label height did not restore the default');
+  await labelElevation(30);
+  results.roomLabelElevationPreviewsAndSavesPerSpace = true;
   const high3d = await roomBounds('f1');
   const low3d = await roomBounds('f2');
   assert.ok(high3d.y < low3d.y && high3d.h > low3d.h, 'fitting includes each floor’s actual wall tops');

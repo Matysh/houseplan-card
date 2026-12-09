@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1729,
+  "baseStable": "v2.1.0",
+  "category": "major",
+  "rationale": "Adds a per-space setting for the elevation of room names and readings in 3D.",
+  "summary": {
+    "ru": "В настройках 3D можно задать высоту названий комнат и показаний над полом отдельно для каждого пространства.",
+    "en": "You can set how high room names and readings appear above the floor in 3D for each space."
+  }
+}

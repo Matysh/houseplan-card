@@ -95,6 +95,15 @@ export function isoDisplayWallHeight(space?: {settings?: Record<string, unknown>
   return isoWallSectionHeightCm(space) / ISO_VIEW_PROFILE.sectionHeightCm * ISO_SECTION_WALL_HEIGHT;
 }
 export const ISO_FLOOR_EDGE_HEIGHT = 10;
+export const DEFAULT_ROOM_LABEL_HEIGHT_CM = 30;
+export const ROOM_LABEL_HEIGHT_BOUNDS = [0, 600] as const;
+
+export function roomLabelHeightOverrideCm(settings?: Record<string, unknown>): number | undefined {
+  const value = settings?.room_label_height_cm;
+  const [min, max] = ROOM_LABEL_HEIGHT_BOUNDS;
+  return typeof value === 'number' && value >= min && value <= max ? value : undefined;
+}
+
 /** Low visual lift above the floor; callers scale it with the same grid policy. */
 export const ISO_OVERLAY_VISUAL_OFFSET = 4;
 export const ISO_RAISED_OVERLAY_HEIGHT = ISO_OVERLAY_VISUAL_OFFSET;

@@ -23,6 +23,7 @@ def _strict_number(value: object) -> int | float:
 WALL_SECTION_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=1, max=600))
 OPENING_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=1, max=600))
 SILL_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=0, max=600))
+ROOM_LABEL_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=0, max=600))
 FURNITURE_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=0.1, max=10000))
 STAIR_HEIGHT_CM = vol.All(_strict_number, vol.Range(min=1, max=10000))
 FURNITURE_ELEVATION_CM = vol.All(_strict_number, vol.Range(min=0, max=10000))

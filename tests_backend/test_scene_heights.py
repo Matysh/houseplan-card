@@ -42,11 +42,13 @@ def _ordinary(doc: dict, previous: dict, writer=None) -> dict:
 
 
 def test_plan_only_projects_physical_dimensions_but_not_device_binding():
-    original = SPACE_SCHEMA(_config()["spaces"][0])
+    space = _config()["spaces"][0]
+    space["settings"]["room_label_height_cm"] = 65.5
+    original = SPACE_SCHEMA(space)
     projected = _project_plan_only_space(original)
     assert all(projected["settings"][field] == original["settings"][field] for field in (
         "wall_section_height_cm", "door_height_default_cm",
-        "window_sill_default_cm", "window_height_default_cm",
+        "window_sill_default_cm", "window_height_default_cm", "room_label_height_cm",
     ))
     assert projected["openings"][0]["sill_height_cm"] == 0
     assert projected["openings"][0]["height_cm"] == 120
@@ -54,6 +56,21 @@ def test_plan_only_projects_physical_dimensions_but_not_device_binding():
     assert projected["decor"][0]["height_cm"] == 80
     assert projected["decor"][0]["elevation_cm"] == 30
     assert _project_plan_only_space(SPACE_SCHEMA(projected)) == projected
+
+
+@pytest.mark.parametrize("height", [0, 30, 600, 65.5])
+def test_room_label_height_accepts_physical_centimetres(height):
+    space = _config()["spaces"][0]
+    space["settings"]["room_label_height_cm"] = height
+    assert SPACE_SCHEMA(space)["settings"]["room_label_height_cm"] == height
+
+
+@pytest.mark.parametrize("height", [-0.01, 600.01, True, "30", float("nan"), float("inf")])
+def test_room_label_height_rejects_invalid_values(height):
+    space = _config()["spaces"][0]
+    space["settings"]["room_label_height_cm"] = height
+    with pytest.raises(vol.Invalid, match="room_label_height_cm"):
+        SPACE_SCHEMA(space)
 
 
 @pytest.mark.parametrize("writer", [None, False, True, "1", 99])

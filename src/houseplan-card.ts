@@ -354,6 +354,7 @@ import {
 } from './labs';
 import {
   isoDisplayWallHeight, isoCameraFor, directIsoRotation, isoViewTurn, isoFloorMatrix, isoFloorMatrixCss, isoFloorLinearCss, isoTileDepthStyles, isoReadingYaw, projectPlanPoint, unprojectFloorPoint,
+  DEFAULT_ROOM_LABEL_HEIGHT_CM, roomLabelHeightOverrideCm,
 } from './iso-projection';
 import { renderIsoPerspectiveFloor } from './iso-perspective-floor';
 import { ISO_LAB_FLOOR_MARKERS, ISO_LAB_FURNITURE } from './iso-lab-camera';
@@ -16885,13 +16886,21 @@ export class HouseplanCard extends LitElement {
         font * disp.cardNameScale * clampScale(r.settings?.name_scale),
         font * .75 * disp.cardLabelScale * clampScale(r.settings?.label_scale), op);
     }
+    let worldAnchor: string | typeof nothing = nothing;
+    if (isoPlacement) {
+      const dialog = this._spaceDialog;
+      const override = dialog?.mode === 'edit' && dialog.spaceId === space.id
+        ? dialog.roomLabelHeightCm : roomLabelHeightOverrideCm(this._curSpaceCfg?.settings);
+      const height = (override ?? DEFAULT_ROOM_LABEL_HEIGHT_CM) / this._cellCm * this._gridPitch;
+      worldAnchor = `${p.x},${p.y},${height}`;
+    }
     return html`<div class="roomlabel ${rows.length ? 'card' : ''}"
       data-hp="room-label" data-id=${r.id || nothing} data-area=${r.area || nothing}
       data-hp-iso-overlay-kind=${isoPlacement?.plane === 'raised' ? 'room-label' : nothing}
       data-hp-iso-raised=${isoPlacement?.plane === 'raised' ? 'true' : nothing}
       data-hp-iso-nudged=${isoPlacement?.plane === 'raised' ? 'false' : nothing}
       data-hp-iso-floor=${isoPlacement ? `${isoPlacement.floorScene[0]},${isoPlacement.floorScene[1]}` : nothing}
-      data-hp-world=${isoPlacement ? `${p.x},${p.y},${30 / this._cellCm * this._gridPitch}` : nothing}
+      data-hp-world=${worldAnchor}
       data-hp-iso-visual=${isoPlacement ? `${point[0]},${point[1]}` : nothing}
       role=${this._mode === 'view' && !separateAreaAction ? 'button' : nothing}
       tabindex=${this._mode === 'view' && !separateAreaAction ? '0' : nothing}

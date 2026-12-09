@@ -4,6 +4,7 @@ import type { ZeroWallStyle } from './types';
 import type { SignalVisibilityMode } from './signal-visibility';
 import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL } from './room-appearance';
 import type { OpeningHeightDefaultKey } from './opening-height-defaults';
+import type { SceneHeightDraftInput } from './editors/scene-height-input';
 
 export type SpacePlanSource = 'file' | 'draw';
 
@@ -44,6 +45,8 @@ export interface SpaceDialogState {
   wallSectionHeight?: number;
   wallSectionHeightInput?: string;
   wallSectionHeightInvalid?: boolean;
+  roomLabelHeightCm?: number;
+  roomLabelHeightInput?: SceneHeightDraftInput;
   doorHeightDefault?: number;
   windowSillDefault?: number;
   windowHeightDefault?: number;

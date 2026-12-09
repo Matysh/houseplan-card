@@ -177,7 +177,7 @@ _SPACE_PLAN_FIELDS = (
 )
 _SPACE_DISPLAY_FIELDS = (
     "show_borders", "show_names", "room_color", "bg_color", "room_opacity", "name_color", "wall_fill",
-    "opening_accent_3d", "transparent_walls_3d", "wall_section_height_cm",
+    "opening_accent_3d", "transparent_walls_3d", "wall_section_height_cm", "room_label_height_cm",
     "door_height_default_cm", "window_sill_default_cm", "window_height_default_cm",
     "fill_mode", "custom_fill", "glow_enabled", "temp_min", "temp_max",
     "show_lqi", "show_lqi_mode", "hide_decor", "hide_openings", "label_temp", "label_hum",

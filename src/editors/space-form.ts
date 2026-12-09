@@ -31,6 +31,7 @@ import type { SettingsI18nKey } from '../i18n/settings';
 import type { HouseplanEditorHostPort } from '../houseplan-editor-runtime';
 import { settingsCopy } from './settings-copy';
 import { WALL_CUT_BOUNDS, sceneHeightInput, sceneHeightText, sceneHeightDraftInvalid } from './scene-height-input';
+import { DEFAULT_ROOM_LABEL_HEIGHT_CM, ROOM_LABEL_HEIGHT_BOUNDS } from '../iso-projection';
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 import { globalSignalVisibleOf, type SignalVisibilityMode } from '../signal-visibility';
 import { spaceDraftAppearanceOf } from '../room-appearance';
@@ -373,6 +374,9 @@ function renderAppearance(port: SpaceFormPort, d: SpaceDialogState, id: (n: stri
 
 function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:string) => string): TemplateResult {
   const { host } = port, t = host._t.bind(host), { st, shelp } = settingsCopy(host);
+  const labelHeight = d.roomLabelHeightInput;
+  const labelHeightInvalid = sceneHeightDraftInvalid(labelHeight, false, ROOM_LABEL_HEIGHT_BOUNDS);
+  const [labelHeightMin, labelHeightMax] = ROOM_LABEL_HEIGHT_BOUNDS;
   const labels = {
     doorHeightDefault: 'space.default_door_height',
     windowSillDefault: 'space.default_window_sill',
@@ -412,6 +416,18 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
                 set(port,{...d,wallSectionHeightInput:raw,wallSectionHeightInvalid:!valid,
                   ...(valid ? {wallSectionHeight:parsed.value} : {})});
               }})}) : nothing,
+          field({label:st('space.room_label_height'), htmlFor:id('room-label-height'),
+            help:shelp('space.room_label_height.help'), error:labelHeightInvalid ? st('scene.height.error') : undefined,
+            control:unitInput({id:id('room-label-height'), fieldId:'room-label-height',
+              value:labelHeight?.text ?? sceneHeightText(d.roomLabelHeightCm, false), unit:t('wallthick.unit_cm'),
+              min:labelHeightMin, max:labelHeightMax, placeholder:String(DEFAULT_ROOM_LABEL_HEIGHT_CM),
+              step:'any', invalid:labelHeightInvalid, preserveBadInput:labelHeight?.badInput,
+              onInput:(raw, input) => {
+                const parsed = sceneHeightInput(raw, false, ROOM_LABEL_HEIGHT_BOUNDS);
+                const badInput = input.validity.badInput;
+                set(port,{...d, roomLabelHeightInput:{text:raw,badInput},
+                  ...(parsed.ok && !badInput ? {roomLabelHeightCm:parsed.value} : {})});
+              }})}),
           toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
             caption:st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
             onChange:v => set(port,{...d,transparentWalls3d:v})}),
