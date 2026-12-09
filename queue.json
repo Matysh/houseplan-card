@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38938,
+  "revision": 38939,
   "nextTicket": 951,
   "nextFence": 951,
   "tasks": {
@@ -7857,18 +7857,12 @@
       }
     },
     "1745": {
-      "requestId": "spec:1745:b8c4e221d2c0bd08c7f157bf4b28c68c8621cf95dd8e17e24b7c141229397a2d",
-      "contextDigest": "b8c4e221d2c0bd08c7f157bf4b28c68c8621cf95dd8e17e24b7c141229397a2d",
+      "requestId": "spec:1745:af8864a1798de78f0dea86cf74043c1a168ba4bf828b18ed57d230cf153e3248",
+      "contextDigest": "af8864a1798de78f0dea86cf74043c1a168ba4bf828b18ed57d230cf153e3248",
       "base": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1796834598386,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48350789702",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1796834789012
     },
     "1747": {
       "requestId": "spec:1747:fa73b8c6a2ba644e944f91383adbc741569d33b89dce52126df079bd77e85548",
@@ -7930,6 +7924,19 @@
       "presentation": {
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
+      }
+    },
+    "spec:1745:spec:1745:af8864a1798de78f0dea86cf74043c1a168ba4bf828b18ed57d230cf153e3248": {
+      "issue": 1745,
+      "kind": "spec",
+      "requestId": "spec:1745:af8864a1798de78f0dea86cf74043c1a168ba4bf828b18ed57d230cf153e3248",
+      "materialSha": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
+      "expectedBase": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
+      "patchId": "af8864a1798de78f0dea86cf74043c1a168ba4bf828b18ed57d230cf153e3248",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-09T16:46:29.012Z"
       }
     }
   },
@@ -8004,6 +8011,10 @@
       "digest": "f18ac4e6cf239da6884793606523424bb4be0187f46a7021ff9fdf8417e29a6f",
       "issue": 1750
     },
+    "github:48353088375:1:label:spec-request": {
+      "digest": "61d30a92a61148b34759bd922d59b4eb892eed807d64aeee3dad677f724fe795",
+      "issue": 1745
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8031,6 +8042,22 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:48353088375:1:label:spec-request:spec-resubmitted:1745": {
+      "digest": "61d30a92a61148b34759bd922d59b4eb892eed807d64aeee3dad677f724fe795",
+      "issue": 1745,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1745,
+        "at": 1796834789012,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1745:af8864a1798de78f0dea86cf74043c1a168ba4bf828b18ed57d230cf153e3248",
+        "reviewChanges": "Изображение — экранный слой, не второй формат подложки. Используем проверяемые контент-ассеты decor, поэтому формат активного SVG не расширяем. Проверить паритет двух View, жизненный цикл черновика и все входы чтения, удаления, копирования и переноса. На S4 продуктовые тесты ещё не запускались.\n\n### Исправления по предыдущему ревью\n\nПервый [отчёт ревью](https://github.com/Matysh/houseplan-card/actions/runs/48350789702): выбрана существующая библиотека decor с точным лимитом, форматами и правами; задан общий перечислитель ссылок и отдельные проверки для чтения без записи, `in_use` и обоих ZIP. Определены порядок слоёв, карточка пространства, переход в редактор и граница пассивного превью. Уточнены таймер при статическом фоне, предпросмотр до сохранения, отмена и ограничение импорта прежней версией. Подтверждение формы — `spec-check`; продуктовые прогоны только после принятия ТЗ.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
