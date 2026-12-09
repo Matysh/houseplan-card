@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38718,
+  "revision": 38719,
   "nextTicket": 949,
   "nextFence": 949,
   "tasks": {
@@ -7097,37 +7097,24 @@
     },
     "1740": {
       "issue": 1740,
+      "branch": "codex/1740-ha-device-registry",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1740-ha-device-registry",
-      "materialSha": "f51598086e72020ce0352e3cef2031e96dc07a1c",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 948,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1796831119822,
-      "reviewEntry": 1,
-      "patchId": "128d279c90f437c5169f041a7da447c0698e175a",
-      "changedFiles": [
-        "custom_components/houseplan/device_registry_compat.py",
-        "custom_components/houseplan/radar_validation.py",
-        "custom_components/houseplan/registry_snapshot.py",
-        "custom_components/houseplan/zigbee_lqi_model.py",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.1/1740.json",
-        "scripts/config-compatibility-inventory.json",
-        "tests_backend/test_ha_device_registry_snapshot.py"
-      ],
-      "s6": {
-        "id": "20261209T155351047-272f95c1",
-        "name": "Тесты для задачи #1740 (перед слиянием)",
-        "reportPath": "/home/sergey/hp-1740-local/.git/process-next/runs/20261209T155351047-272f95c1/report.json",
-        "materialSha": "f51598086e72020ce0352e3cef2031e96dc07a1c",
-        "status": "passed",
-        "finishedAt": "2026-12-09T15:53:54.292Z",
-        "failures": []
+      "status": "S8-merged",
+      "expectedBase": "31e5fff445086fbbd3161c4af301d35b9963e1db",
+      "mergedSha": "f51598086e72020ce0352e3cef2031e96dc07a1c",
+      "mergedAt": 1796831642445,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8040,18 +8027,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1740,
-    "worker": "github-coordinator",
-    "token": "948:github:48342006782:1:tick:0:admit",
-    "fence": 948,
-    "materialSha": "f51598086e72020ce0352e3cef2031e96dc07a1c",
-    "expectedBase": "31e5fff445086fbbd3161c4af301d35b9963e1db",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796831614791,
-    "expiresAt": 1796835235027,
-    "patchId": "128d279c90f437c5169f041a7da447c0698e175a"
-  },
+  "active": null,
   "events": {
     "finish:962205ec-e716-4974-a4ba-e821b7ed575b:finish:2:synchronized": {
       "digest": "c7671ba1db2ba0d532d38e173b9c23886a59ce77cb461e5e7932d5bf91d53f03",
@@ -8124,14 +8100,6 @@
     "finish:dcd5ada9-9c77-4405-9bac-fa64a9f7f218:finish:9:return-label": {
       "digest": "12b3f66965aad8b8a1e03a946917ebb24377625edd7efd98de0dd53aca5c4a81",
       "issue": 1738
-    },
-    "finish:0144ff0a-85ce-4b1b-8c01-eda49d8c27a8:finish:2:synchronized": {
-      "digest": "54d6e270fc9b43644a0ef59eef9324954d5a4d8e1bb8bc6dfef76a1cc6d162b8",
-      "issue": 1740
-    },
-    "finish:0144ff0a-85ce-4b1b-8c01-eda49d8c27a8:finish:3:s6-complete": {
-      "digest": "803f9d358dbd01c5c8cd1a9186e17c89bfab9cc1f5481471b5eda85180fb5d40",
-      "issue": 1740
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -8268,20 +8236,6 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:0144ff0a-85ce-4b1b-8c01-eda49d8c27a8": {
-      "digest": "de38549cacf7c5b924a6f3a25ce1a8488e248a7448976ef1966fbb5045afbdb7",
-      "issue": 1740,
-      "message": {
-        "kind": "queued",
-        "issue": 1740,
-        "at": 1796831119822,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "f51598086e72020ce0352e3cef2031e96dc07a1c",
         "delivered": true
       }
     },
