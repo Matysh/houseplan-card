@@ -2067,6 +2067,12 @@
       "opaque": "Match('\\\\A#[0-9a-fA-F]{6}\\\\Z', msg=None)",
       "required": false
     },
+    "config.spaces[].settings.room_label_height_cm": {
+      "max": 600,
+      "min": 0,
+      "opaque": "<function _strict_number>",
+      "required": false
+    },
     "config.spaces[].settings.room_opacity": {
       "max": 1,
       "min": 0,
