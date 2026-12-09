@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38563,
+  "revision": 38564,
   "nextTicket": 945,
   "nextFence": 945,
   "tasks": {
@@ -7077,14 +7077,26 @@
       "track": "show",
       "layer": "product",
       "branch": "claude/1739-untrack-demo-icons",
-      "materialSha": "55d4cd0f95bef70740a364f8f83cb83e772db752",
+      "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 944,
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796826742611,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "51defe6cb35544542d1d18ecf3275e13402b60ff",
+      "changedFiles": [
+        ".gitignore",
+        "demo/srv/assets/icons.js",
+        "demo/ui-lab/server.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.0/1739.json",
+        "process-next/test/catalog.test.mjs",
+        "process-next/test/demo-icons.test.mjs",
+        "test/ui-lab-server.test.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -7982,13 +7994,18 @@
     "worker": "finish",
     "token": "944:finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:1:admit",
     "fence": 944,
-    "materialSha": "55d4cd0f95bef70740a364f8f83cb83e772db752",
-    "expectedBase": null,
-    "phase": "sync",
+    "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
+    "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
+    "phase": "testing",
     "admittedAt": 1796826814874,
-    "expiresAt": 1796827114874
+    "expiresAt": 1796827134646,
+    "patchId": "51defe6cb35544542d1d18ecf3275e13402b60ff"
   },
   "events": {
+    "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:2:synchronized": {
+      "digest": "a3b3588a5a6db44d21e725b062584baeba57a49383a65f36652ded99612dc4a5",
+      "issue": 1739
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
