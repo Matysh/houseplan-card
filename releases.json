@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2229,
+  "revision": 2230,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -617636,6 +617636,17 @@
         "releaseId": 475233621,
         "assetId": 855516781,
         "assetName": "houseplan.zip"
+      },
+      "delivery": {
+        "status": "verified",
+        "attempts": 1,
+        "discoveryAvailable": true,
+        "source": "github-release-feed",
+        "tag": "v2.1.1",
+        "artifactDigest": "93e3de2f4773044615e50214bc1e9d02386735196cf91da310648cbec146c097",
+        "assetName": "houseplan.zip",
+        "bytes": 4667839,
+        "observedAt": "2026-12-09T13:31:02.361Z"
       }
     }
   },
@@ -625056,7 +625067,8 @@
     "stable211-20261209:publish:metrics": "ea9a57f0407b7928cb81238791a96d810829bc66d4cbd2a7b2e28d19153da41a",
     "stable211-20261209:publish:prepared:134d02e6-4299-447a-96e5-b7de4fc0b715": "6b661a558bf460bd4167a53faed1094ff126abdf902028091941f46159a2a680",
     "stable211-20261209:publish:started:2227": "ebf04fb2f5fa7389efb4dba2e662e9a49510b19e948426a9c906e4cd90ed3620",
-    "stable211-20261209:publish:published": "3bbcd916c94a85736ac4022001ec181cbfb9ae92077319df74fec9db71e0bafe"
+    "stable211-20261209:publish:published": "3bbcd916c94a85736ac4022001ec181cbfb9ae92077319df74fec9db71e0bafe",
+    "stable211-20261209:publish:completion:5212c68e-adc7-4ed4-92d6-dc905adb621c": "63c0a0a9e1e8af051c956b4abb5fd029a26221bf69cda8008ba990e5a9fc878a"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
