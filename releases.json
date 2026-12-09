@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2202,
+  "revision": 2203,
   "active": "beta211b4-20261209",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -589367,7 +589367,7 @@
         "sha": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f",
         "requestId": "ship-review:9505c5cd6854b19f3ab12b5bbd6f1b4e4f8cf1154afa7ad610e0cea9e7988785",
         "selectionDigest": "f70bb3bd5185e15417a5ab7f5a2045c290d63234d5481cb1afab462e14f366aa",
-        "status": "pending",
+        "status": "not-required",
         "inventoryComplete": true
       }
     }
@@ -596722,7 +596722,8 @@
     "ship-review:prepare:885fccb5-4fff-47bc-89af-ac36b95b0780": "79ab82a882b2a41c3f5344d2f799cf293af75ce5faa61dbd3db5cf4041afe4fd",
     "ship-review:result:e20dab7f-caa3-48d6-9706-fa6f54e7170d": "c7305f120089c54c62413ff9c134d4dfe6245fa212e2ddbb2d4c8845b9dec61e",
     "beta211b4-20261209:material:7a29f2e3568b25951be6dd7f5185fb793beb1f6f": "33b3944300fcb157abde2d40e173f38901ff7d935e6b6bff00d5f0785531cc41",
-    "ship-review:prepare:9ed8f221-096d-4ae9-878f-79f126f0d1da": "968793ec3c80e5f3c1f6247e6a33539a15116e9b2dc772d5edcbf9794d6b2a25"
+    "ship-review:prepare:9ed8f221-096d-4ae9-878f-79f126f0d1da": "968793ec3c80e5f3c1f6247e6a33539a15116e9b2dc772d5edcbf9794d6b2a25",
+    "ship-review:result:e88a5fe2-8e97-4a8c-a65c-93706591b023": "d3e8e78e4add8867e405ea70f3f855fa5dff4941e5d1797f3a685e0e0a572a90"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
@@ -624164,7 +624165,17 @@
         ],
         "unclassified": []
       },
-      "result": null
+      "result": {
+        "kind": "ship-batch",
+        "requestId": "ship-review:9505c5cd6854b19f3ab12b5bbd6f1b4e4f8cf1154afa7ad610e0cea9e7988785",
+        "candidateId": "beta211b4-20261209",
+        "materialSha": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f",
+        "base": "6c3148aa5f0c45a5d388034246b1922461b09b23",
+        "selectionDigest": "f70bb3bd5185e15417a5ab7f5a2045c290d63234d5481cb1afab462e14f366aa",
+        "verdict": "not-required",
+        "createdAt": "2026-12-09T08:53:56.771Z",
+        "markdown": "Пакетное ревью ship перед v2.1.1-beta.4: новых непросмотренных изменений нет.\n\nЗадач ship в кандидате: 6; засчитано прежних принятых результатов: 6."
+      }
     }
   }
 }
