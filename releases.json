@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2263,
+  "revision": 2264,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -631104,6 +631104,17 @@
           "status": "not-required",
           "inventoryComplete": true
         }
+      },
+      "delivery": {
+        "status": "verified",
+        "attempts": 1,
+        "discoveryAvailable": true,
+        "source": "github-release-feed",
+        "tag": "v2.1.2-beta.1",
+        "artifactDigest": "d9a116115995a423d1a5b4eca3882a97e83ff1a726b237789b963da72b88ffe9",
+        "assetName": "houseplan.zip",
+        "bytes": 4841696,
+        "observedAt": "2026-12-09T22:52:13.429Z"
       }
     }
   },
@@ -638558,7 +638569,8 @@
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:metrics": "bf5f584850e25d39eb2b49c119debcb459e17958339d2a5576b667723eee0654",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:prepared:0ed809bd-9e7c-4f2a-a4ab-4ccd8771541f": "d9648aee5abfccb98e2b32e663bcc7bebc6cb9ef327472a46b4d0d162ddf2d26",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:started:2261": "fc2abec096df4ac70028fd37fc52f8732ba116d4323b50e13cc4e04257008bd8",
-    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:published": "74d00df8dd172bb8c32f7be9bc3d3c94296d2f030ec2c96b334659de7e940b02"
+    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:published": "74d00df8dd172bb8c32f7be9bc3d3c94296d2f030ec2c96b334659de7e940b02",
+    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:ad557655-1579-48d7-9d4d-cdbf2c1195c7": "cdac8e050c44a685cb30afeb3b5990233e0cd083acf0cc22588f9a5b5a1dc83b"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
