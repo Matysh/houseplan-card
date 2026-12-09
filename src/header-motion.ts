@@ -14,6 +14,16 @@ export function headerControls(head: ParentNode | null): Array<[string, HTMLElem
     return [`${identity}:${index}`, element];
   });
 }
+/** A control hidden by a responsive phase has no FLIP endpoint. Its empty
+ * DOMRect is not a position at the viewport origin. */
+export function visibleHeaderPositions(head: ParentNode | null, origin: Position = { x: 0, y: 0 }): Map<string, Position> {
+  const positions = new Map<string, Position>();
+  for (const [key, element] of headerControls(head)) {
+    const rect = element.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) positions.set(key, { x: rect.x - origin.x, y: rect.y - origin.y });
+  }
+  return positions;
+}
 /** FLIP translations of the real controls; text and icons are never scaled.
  * Responsive choice is already final before start, and is not recomputed here. */
 export class HeaderMotion {
@@ -22,9 +32,7 @@ export class HeaderMotion {
   capture(head: ParentNode | null): Map<string, Position> {
     const bounds = (head as HTMLElement | null)?.getBoundingClientRect?.();
     if (bounds) this.origin = { x: bounds.x, y: bounds.y };
-    return new Map(headerControls(head).map(([key, element]) => {
-      const rect = element.getBoundingClientRect(); return [key, { x: rect.x, y: rect.y }];
-    }));
+    return visibleHeaderPositions(head);
   }
   start(head: ParentNode | null, before: Map<string, Position>, reduced: boolean, positions?: ReadonlyMap<string, HeaderPosition>): void {
     this.cancel();

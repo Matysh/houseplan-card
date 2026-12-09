@@ -1,4 +1,4 @@
-import { headerControls, type HeaderPosition } from './header-motion';
+import { headerControls, visibleHeaderPositions, type HeaderPosition } from './header-motion';
 import { headerNavigationGroup, headerNavigationItem, headerNavigationIconSize } from './header-navigation-kit';
 
 export type PanelHeaderPhase = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -217,7 +217,7 @@ export function measurePanelHeader(
       replaceTabs(true, true);
     }
     const height=outerSize(copy,'height'),origin=copy.getBoundingClientRect();
-    const positions=new Map(headerControls(copy).map(([key,element])=>{const rect=element.getBoundingClientRect();return [key,{x:rect.x-origin.x,y:rect.y-origin.y}] as const}));
+    const positions=visibleHeaderPositions(copy,origin);
     return { ...choice, height, positions };
   } finally { probe.remove(); }
 }

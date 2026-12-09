@@ -1,6 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { choosePanelHeader, PanelHeaderMemo, panelHeaderWidth, panelHeaderRows } from '../test-build/panel-header-flow.js';
+import { HeaderMotion, visibleHeaderPositions } from '../test-build/header-motion.js';
+
+test('#1750 header motion is only applied to controls visible at both endpoints', () => {
+  let visible = ['shared', 'removed', 'at-origin'];
+  const animated = [];
+  const head = {
+    getBoundingClientRect: () => ({ x: 20, y: 30, width: 400, height: 65 }),
+    querySelectorAll: () => ['shared', 'removed', 'new', 'at-origin'].map((key, index) => ({
+      dataset: { hp: key },
+      getBoundingClientRect: () => visible.includes(key)
+        ? { x: index === 3 ? 0 : 20 + index * 36, y: index === 3 ? 0 : 30, width: 36, height: 32 }
+        : { x: 0, y: 0, width: 0, height: 0 },
+      animate: (frames) => { animated.push([key, frames]); return { finished: Promise.resolve(), cancel() {} }; },
+    })),
+  };
+  const motion = new HeaderMotion();
+  const before = motion.capture(head);
+  assert.deepEqual([...before.keys()], ['shared:0', 'removed:0', 'at-origin:0']);
+  visible = ['shared', 'new', 'at-origin'];
+  const positions = visibleHeaderPositions(head, { x: 20, y: 30 });
+  assert.deepEqual([...positions.keys()], ['shared:0', 'new:0', 'at-origin:0']);
+  positions.set('shared:0', { x: 36, y: 0 });
+  motion.start(head, before, false, positions);
+  assert.deepEqual(animated, [['shared', [{ translate: '-36px 0px' }, { translate: '0 0' }]]]);
+});
 
 test('#1120 intrinsic candidates keep strict order and reverse from the full candidate', () => {
   const widths = [970.5, 811.25, 679.75, 625.75, 599.5];
