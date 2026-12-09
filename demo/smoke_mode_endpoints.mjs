@@ -105,19 +105,25 @@ try {
     const owner=window.__card._modePresentation, stage=document.createElement('div'), layer=document.createElement('div');
     const probe=document.createElement('div'), label=document.createElement('div');
     stage.className='stage markup';layer.className='devlayer';probe.className='dev';label.className='roomlabel';
+    layer.style.cssText='opacity:.8';
     probe.style.cssText='position:absolute;opacity:.7';layer.append(probe,label);stage.append(layer);window.__card.renderRoot.append(stage);
     const original=probe.getAttribute('style'), layerOriginal=layer.getAttribute('style'), observer=new MutationObserver(()=>{});
     observer.observe(probe,{attributes:true,attributeFilter:['style']});
+    const idleBefore=getComputedStyle(probe).filter==='opacity(0.35)';
     owner.set(layer,'--hp-mode-marker-filter','opacity(.2)');
-    const sampled=getComputedStyle(probe).opacity==='0.7'&&getComputedStyle(label).filter==='none'
+    const sampled=getComputedStyle(probe).opacity==='0.7'&&getComputedStyle(layer).opacity==='0.8'&&getComputedStyle(label).filter==='none'
       &&getComputedStyle(probe).filter==='opacity(0.2)';
     owner.restoreProperty(layer,'--hp-mode-marker-filter');
     const ordinary=getComputedStyle(probe).filter==='opacity(0.35)'&&probe.getAnimations().length===0;
     owner.set(layer,'--hp-mode-marker-filter','opacity(.6)');
     const resampled=getComputedStyle(probe).filter==='opacity(0.6)'&&probe.getAnimations().length===0;
     owner.dispose();const quiet=observer.takeRecords().length===0;observer.disconnect();
-    const clean=probe.getAttribute('style')===original&&layer.getAttribute('style')===layerOriginal;
-    stage.remove();return sampled&&ordinary&&resampled&&quiet&&clean;
+    const clean=probe.getAttribute('style')===original&&layer.getAttribute('style')===layerOriginal
+      &&getComputedStyle(probe).filter==='opacity(0.35)'&&!layer.style.getPropertyValue('--hp-mode-marker-filter');
+    stage.remove();
+    if (!(idleBefore&&sampled&&ordinary&&resampled&&quiet&&clean))
+      console.warn('Plan filter ownership', {idleBefore,sampled,ordinary,resampled,quiet,clean});
+    return idleBefore&&sampled&&ordinary&&resampled&&quiet&&clean;
   });
   for (const overlap of [false, true]) {
     if (overlap) await page.evaluate(async () => {
