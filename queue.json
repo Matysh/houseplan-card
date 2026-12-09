@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38942,
+  "revision": 38943,
   "nextTicket": 952,
   "nextFence": 952,
   "tasks": {
@@ -6999,7 +6999,20 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796834915186,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "82da39f7d246d3806ac033472c0a231e6c4eed0b",
+      "changedFiles": [
+        "demo/smoke_empty_backup_import.mjs",
+        "docs/ARCHITECTURE.md",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.1/1744.json",
+        "process-next/lib/task-selection.mjs",
+        "src/agent-floor-controller.ts",
+        "src/agent-floor-dialog.ts",
+        "src/houseplan-card.ts",
+        "src/version-recovery-card.ts"
+      ]
     },
     "1749": {
       "issue": 1749,
@@ -7961,10 +7974,11 @@
     "token": "951:finish:f5943c18-a593-47c3-a343-346177dc962a:finish:1:admit",
     "fence": 951,
     "materialSha": "15fae9009a07f205027535c28790b365b58d7f3b",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
+    "phase": "testing",
     "admittedAt": 1796834919857,
-    "expiresAt": 1796835219857
+    "expiresAt": 1796835226686,
+    "patchId": "82da39f7d246d3806ac033472c0a231e6c4eed0b"
   },
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8038,6 +8052,10 @@
     "github:48353088375:1:label:spec-request": {
       "digest": "61d30a92a61148b34759bd922d59b4eb892eed807d64aeee3dad677f724fe795",
       "issue": 1745
+    },
+    "finish:f5943c18-a593-47c3-a343-346177dc962a:finish:2:synchronized": {
+      "digest": "90c60abda0c1a3b3edc3fb75230bb863383c7a9434f915d1ad41cd1f02488ce0",
+      "issue": 1744
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
