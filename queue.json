@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39427,
-  "nextTicket": 959,
+  "revision": 39428,
+  "nextTicket": 960,
   "nextFence": 959,
   "tasks": {
     "934": {
@@ -6977,6 +6977,20 @@
         "sourceSha": "c8ee3d7c6088ec0644348b6325baf1f9d2d82107"
       }
     },
+    "1752": {
+      "issue": 1752,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1752-furniture-hit",
+      "materialSha": "736c396b10e837b6c95a52044ced006b165608c9",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 959,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796850817773,
+      "reviewEntry": 1
+    },
     "1753": {
       "issue": 1753,
       "branch": "codex/1753-floor-contact",
@@ -7923,7 +7937,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1752
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -7989,6 +8005,19 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "1a4058eb3d32703be4fe334fc034222f763cdcd9"
+      }
+    },
+    "finish:c73d9e3c-25da-4cd3-a5da-2118dd8a67d6": {
+      "digest": "f49229fdd3fc36fa4ce7696b00c2693ec3e7311416a93e32bc7b21c83b29af22",
+      "issue": 1752,
+      "message": {
+        "kind": "queued",
+        "issue": 1752,
+        "at": 1796850817773,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "736c396b10e837b6c95a52044ced006b165608c9"
       }
     }
   },
