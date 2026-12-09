@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 38617,
-  "nextTicket": 945,
+  "revision": 38618,
+  "nextTicket": 946,
   "nextFence": 945,
   "tasks": {
     "934": {
@@ -7039,14 +7039,14 @@
       "track": "show",
       "layer": "product",
       "branch": "claude/1739-untrack-demo-icons",
-      "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
+      "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 944,
-      "queued": false,
+      "ticket": 945,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796826742611,
-      "reviewEntry": 1,
+      "readyAt": 1796827440871,
+      "reviewEntry": 2,
       "patchId": "51defe6cb35544542d1d18ecf3275e13402b60ff",
       "changedFiles": [
         ".gitignore",
@@ -7069,13 +7069,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1739:1:51defe6cb35544542d1d18ecf3275e13402b60ff:bda94aa9d11050118f4b34558249676e7e645302",
-      "reviewMaterial": {
-        "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
-        "expectedBase": "bda94aa9d11050118f4b34558249676e7e645302",
-        "patchId": "51defe6cb35544542d1d18ecf3275e13402b60ff"
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1739:1:51defe6cb35544542d1d18ecf3275e13402b60ff:bda94aa9d11050118f4b34558249676e7e645302",
         "at": 1796827243477
@@ -7981,7 +7974,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1739
+  ],
   "active": null,
   "events": {
     "finish:711bd5d5-281f-4b75-a636-855240be3c2f:finish:2:synchronized": {
@@ -8134,6 +8129,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:4a3d0ec5-664d-4d62-a82a-7face25a7e39": {
+      "digest": "c412db69c2709d46ef88e34168010eedc80165ab179b077fb7aee43cddff63b3",
+      "issue": 1739,
+      "message": {
+        "kind": "queued",
+        "issue": 1739,
+        "at": 1796827440871,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "31e5fff445086fbbd3161c4af301d35b9963e1db",
+        "evidence": {
+          "id": "20261209T143402690-e5fd415c",
+          "name": "Тесты для задачи #1739 (перед ревью)",
+          "reportPath": "/home/sergey/hp-icons/.git/process-next/runs/20261209T143402690-e5fd415c/report.json",
+          "materialSha": "6dd7ab3d774b05d7515d83318734efe63cad8e89",
+          "status": "passed",
+          "finishedAt": "2026-12-09T14:35:17.623Z",
+          "failures": []
+        }
       }
     }
   },
