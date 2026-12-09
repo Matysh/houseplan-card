@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38544,
+  "revision": 38545,
   "nextTicket": 945,
   "nextFence": 944,
   "tasks": {
@@ -7030,6 +7030,97 @@
         "at": 1796826581611,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1735,
+        "requestId": "review:1735:4:42b3482d67c04b801891d685447649e46b17dc81:c401539434d6b1b700e063fb3626ee21ba38b7bd",
+        "kind": "code",
+        "base": "c401539434d6b1b700e063fb3626ee21ba38b7bd",
+        "materialSha": "bda94aa9d11050118f4b34558249676e7e645302",
+        "patchId": "42b3482d67c04b801891d685447649e46b17dc81",
+        "verdict": "accepted",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1735,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1735",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Блокер прошлого раунда устранён: невыпущенные записи dev снова лежат под `## Unreleased` / `## Не выпущено`, а секция `## v2.1.1 — 2026-12-09` в обоих CHANGELOG дословно совпадает с релизным коммитом `b6f8f1df`. Остальная часть возврата не изменилась с прошлого раунда и по-прежнему корректна: версии `2.1.1` проставлены во всех местах, stable-заметки и `RELEASE-NOTES.md` перенесены, цикл `v2.1.1 → v2.1.2` (milestone 23) открыт, исправлена smoke-проба. Опубликованная история сохранена, работу можно принимать.",
+          "understanding": "Задача — служебный возврат опубликованного stable v2.1.1 (`b6f8f1df`) в dev. В прошлом раунде (материал `a5461aff`) драйвер `merge=union` при слиянии с dev вставил записи #1736 и #1734 внутрь секции v2.1.1, и `Unreleased` остался пустым. После возврата на S6 исполнитель сделал коммит `0d99de07` («docs: keep post-release changes in Unreleased»). Затем в ветку влит новый dev `c4015394` с записью #1737 и восстановленной пустой строкой перед beta.4. После этого слияния коммит `bda94aa9` («docs: preserve Unreleased after synchronizing the return») снова поправил верх CHANGELOG. На head верх файла устроен так: `## Unreleased` с #1736, #1734 и #1737, затем секция `## v2.1.1`, затем `## v2.1.1-beta.4`. Diff относительно нового base `c4015394` содержит только изменения самого возврата: секцию v2.1.1 в CHANGELOG, версии, stable-заметки, `RELEASE-NOTES.md`, `cycle.json` и smoke-тест.",
+          "analysis": [
+            {
+              "topic": "Исправление блокера по CHANGELOG",
+              "assessment": "Устранено. Все три невыпущенные записи dev (#1736, #1734 и новая #1737) находятся под заголовком «не выпущено». Секция v2.1.1 состоит ровно из шести релизных пунктов и пустой строки перед `## v2.1.1-beta.4`, построчно как на `b6f8f1df`. Порядок записей в Unreleased совпадает с dev. В diff против base CHANGELOG меняется только добавлением секции v2.1.1 после записи #1737; Unreleased не затронут, а это и есть нужный инвариант.",
+              "evidence": "head `docs/CHANGELOG.md:3-20`; `b6f8f1df:docs/CHANGELOG.md:5-14`, строки 7–12 совпадают с head 13–18. head `docs/CHANGELOG.ru.md:9-26`; `b6f8f1df:docs/CHANGELOG.ru.md:11-20`, строки 13–18 совпадают с head 19–24. Hunk `@@ -7,8 +7,17 @@` в diff."
+            },
+            {
+              "topic": "Остальная часть возврата",
+              "assessment": "С прошлого раунда не менялась. Версии `2.1.1` проставлены в `package.json`, `package-lock.json`, `manifest.json`, `const.py` и обоих `CARD_VERSION`. Записи stable в `changelog_user_stable_{en,ru}.md` и `RELEASE-NOTES.md` содержат маркеры `release`/`base` и ссылку `milestone/22?closed=1`. В `cycle.json` открыт цикл v2.1.1 → v2.1.2 с milestone 23. Smoke-проба переведена на `labModels.stockShadowCasters`. Прошлый разбор этих частей остаётся в силе.",
+              "evidence": "diff задачи; previousReview, темы «Версии», «Новый цикл», «Исправление smoke-теста»."
+            },
+            {
+              "topic": "Повторная синхронизация с dev",
+              "assessment": "Повторное слияние с dev (`f8a0ea28`) могло снова склеить вставки union-драйвером. Поэтому после него исполнитель отдельно поправил верх файлов коммитом `bda94aa9`, и итог на head корректен. Корень проблемы — union-драйвер при возврате релиза — остаётся вне задачи и уже заведён как #1738.",
+              "evidence": "git_log: `0d99de07` → `f8a0ea28` (merge `c4015394`) → `bda94aa9`; `.gitattributes` не менялся."
+            }
+          ],
+          "blockers": [],
+          "improvements": [],
+          "boundaries": "Сборку и тесты я не запускал. Использован результат S6 `20261209T142815047-9d673a87` («Тесты для задачи #1735 (перед ревью)», статус passed, материал `bda94aa9`). Расположение записей CHANGELOG я проверил по исходникам: сравнил head с `b6f8f1df` для обоих файлов. Существование milestone 23 на GitHub и совпадение `RELEASE-NOTES.md` с опубликованным GitHub Release проверить не удалось, внешних данных нет. Контекст исполнителя и описание «замечание → исправление» не предоставлены. Исправление я сопоставлял с прошлым отчётом по коммитам и содержимому файлов.",
+          "outsideFindings": []
+        },
+        "usage": {
+          "input_tokens": 8,
+          "cache_creation_input_tokens": 37685,
+          "cache_read_input_tokens": 106702,
+          "output_tokens": 3580,
+          "output_tokens_details": {
+            "thinking_tokens": 208
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 37685,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 788,
+              "cache_read_input_tokens": 37263,
+              "cache_creation_input_tokens": 4927,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 4927
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокер прошлого раунда устранён: невыпущенные записи dev снова лежат под `## Unreleased` / `## Не выпущено`, а секция `## v2.1.1 — 2026-12-09` в обоих CHANGELOG дословно совпадает с релизным коммитом `b6f8f1df`. Остальная часть возврата не изменилась с прошлого раунда и по-прежнему корректна: версии `2.1.1` проставлены во всех местах, stable-заметки и `RELEASE-NOTES.md` перенесены, цикл `v2.1.1 → v2.1.2` (milestone 23) открыт, исправлена smoke-проба. Опубликованная история сохранена, работу можно принимать.\n\n## Понимание решения\n\nЗадача — служебный возврат опубликованного stable v2.1.1 (`b6f8f1df`) в dev. В прошлом раунде (материал `a5461aff`) драйвер `merge=union` при слиянии с dev вставил записи #1736 и #1734 внутрь секции v2.1.1, и `Unreleased` остался пустым. После возврата на S6 исполнитель сделал коммит `0d99de07` («docs: keep post-release changes in Unreleased»). Затем в ветку влит новый dev `c4015394` с записью #1737 и восстановленной пустой строкой перед beta.4. После этого слияния коммит `bda94aa9` («docs: preserve Unreleased after synchronizing the return») снова поправил верх CHANGELOG. На head верх файла устроен так: `## Unreleased` с #1736, #1734 и #1737, затем секция `## v2.1.1`, затем `## v2.1.1-beta.4`. Diff относительно нового base `c4015394` содержит только изменения самого возврата: секцию v2.1.1 в CHANGELOG, версии, stable-заметки, `RELEASE-NOTES.md`, `cycle.json` и smoke-тест.\n\n## Разбор решения\n\n### Исправление блокера по CHANGELOG\n\nУстранено. Все три невыпущенные записи dev (#1736, #1734 и новая #1737) находятся под заголовком «не выпущено». Секция v2.1.1 состоит ровно из шести релизных пунктов и пустой строки перед `## v2.1.1-beta.4`, построчно как на `b6f8f1df`. Порядок записей в Unreleased совпадает с dev. В diff против base CHANGELOG меняется только добавлением секции v2.1.1 после записи #1737; Unreleased не затронут, а это и есть нужный инвариант.\n\nОснование: head `docs/CHANGELOG.md:3-20`; `b6f8f1df:docs/CHANGELOG.md:5-14`, строки 7–12 совпадают с head 13–18. head `docs/CHANGELOG.ru.md:9-26`; `b6f8f1df:docs/CHANGELOG.ru.md:11-20`, строки 13–18 совпадают с head 19–24. Hunk `@@ -7,8 +7,17 @@` в diff.\n\n### Остальная часть возврата\n\nС прошлого раунда не менялась. Версии `2.1.1` проставлены в `package.json`, `package-lock.json`, `manifest.json`, `const.py` и обоих `CARD_VERSION`. Записи stable в `changelog_user_stable_{en,ru}.md` и `RELEASE-NOTES.md` содержат маркеры `release`/`base` и ссылку `milestone/22?closed=1`. В `cycle.json` открыт цикл v2.1.1 → v2.1.2 с milestone 23. Smoke-проба переведена на `labModels.stockShadowCasters`. Прошлый разбор этих частей остаётся в силе.\n\nОснование: diff задачи; previousReview, темы «Версии», «Новый цикл», «Исправление smoke-теста».\n\n### Повторная синхронизация с dev\n\nПовторное слияние с dev (`f8a0ea28`) могло снова склеить вставки union-драйвером. Поэтому после него исполнитель отдельно поправил верх файлов коммитом `bda94aa9`, и итог на head корректен. Корень проблемы — union-драйвер при возврате релиза — остаётся вне задачи и уже заведён как #1738.\n\nОснование: git_log: `0d99de07` → `f8a0ea28` (merge `c4015394`) → `bda94aa9`; `.gitattributes` не менялся.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку и тесты я не запускал. Использован результат S6 `20261209T142815047-9d673a87` («Тесты для задачи #1735 (перед ревью)», статус passed, материал `bda94aa9`). Расположение записей CHANGELOG я проверил по исходникам: сравнил head с `b6f8f1df` для обоих файлов. Существование milestone 23 на GitHub и совпадение `RELEASE-NOTES.md` с опубликованным GitHub Release проверить не удалось, внешних данных нет. Контекст исполнителя и описание «замечание → исправление» не предоставлены. Исправление я сопоставлял с прошлым отчётом по коммитам и содержимому файлов.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: c401539434d6b1b700e063fb3626ee21ba38b7bd → bda94aa9d11050118f4b34558249676e7e645302\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-09T14:32:21.147Z",
+        "artifactId": 16295226967,
+        "runId": 48324494335,
+        "runAttempt": 1,
+        "completedAt": "2026-12-09T14:29:45Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48324494335",
+        "runStatus": "in_progress",
+        "publicationPending": true,
+        "expectedBase": "c401539434d6b1b700e063fb3626ee21ba38b7bd"
       }
     },
     "1736": {
@@ -8032,9 +8123,9 @@
     "fence": 943,
     "materialSha": "bda94aa9d11050118f4b34558249676e7e645302",
     "expectedBase": "c401539434d6b1b700e063fb3626ee21ba38b7bd",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1796826234995,
-    "expiresAt": 1796830148644,
+    "expiresAt": 1796830356803,
     "patchId": "42b3482d67c04b801891d685447649e46b17dc81",
     "reviewRequest": "review:1735:4:42b3482d67c04b801891d685447649e46b17dc81:c401539434d6b1b700e063fb3626ee21ba38b7bd"
   },
@@ -8249,6 +8340,10 @@
     },
     "stable211-return:2fc6852d-45b1-4ec7-bbda-4f3bdacb27f6:finish:5:review-presentation": {
       "digest": "cbacdc8bf03a761ea8800dc3e98072f9ca286c94c0b2dc9c4c1475f0b976ae40",
+      "issue": 1735
+    },
+    "stable211-return:2fc6852d-45b1-4ec7-bbda-4f3bdacb27f6:finish:5:review-complete": {
+      "digest": "bf3c3d62ede66e12e704f88a202cf71dbd25ba66bc1fb7073c472f2c91837e92",
       "issue": 1735
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
