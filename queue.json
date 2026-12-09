@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37928,
+  "revision": 37929,
   "nextTicket": 933,
   "nextFence": 933,
   "tasks": {
@@ -4459,40 +4459,6 @@
         "sourceSha": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb"
       }
     },
-    "1646": {
-      "issue": 1646,
-      "branch": "issue/1646-release-return-73a1559c7ccd",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "9844e1d99571d0ea7093e76b9e1b0ea0370c7fcb",
-      "mergedSha": "482ca3c67784031a52eebd8fde57dbedaa66fbd8",
-      "mergedAt": 1796158402924,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v2.0.1-beta.3",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "482ca3c67784031a52eebd8fde57dbedaa66fbd8"
-      }
-    },
     "1647": {
       "issue": 1647,
       "branch": "issue/1647-beta3-stable-audit",
@@ -6976,22 +6942,24 @@
       "reviewRequest": "review:1726:2:e5c90f121c21bbb2596e98668b22214ec24489f2:9bc1fc943de99fccb680b737610c6047bf892851",
       "completion": {
         "labels": true,
-        "milestone": false,
+        "milestone": true,
         "comment": true,
-        "status": "pending",
-        "errors": {
-          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
-        },
+        "status": "complete",
+        "errors": {},
         "labelsFrom": "S7-code-review",
         "removedToRelease": false,
-        "classificationAt": "cad8fcbe6e9e19e7300dd8416c7ebe5e325f847e",
         "commentCurrent": true,
-        "commentDigest": "461782c36f016e0e633c",
+        "commentDigest": "53314efdda04e8484cf4",
         "commentFacts": {
           "labels": true,
-          "milestone": false,
-          "target": null
-        }
+          "milestone": true,
+          "target": 22
+        },
+        "milestoneTarget": {
+          "milestone": 22,
+          "cycleMilestone": 22
+        },
+        "milestoneTitle": "2.1.1"
       },
       "devBuild": {
         "status": "published",
