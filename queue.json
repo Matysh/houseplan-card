@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 38317,
+  "revision": 38318,
   "nextTicket": 941,
   "nextFence": 940,
   "tasks": {
@@ -7078,10 +7078,26 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "completion": {
-        "status": "pending",
-        "labels": false,
+        "labels": true,
         "milestone": false,
-        "comment": false
+        "comment": true,
+        "status": "pending",
+        "errors": {
+          "milestone": "Milestone 22 is not open; assignment skipped, this task's release cycle is pinned to its merge commit and needs manual bookkeeping correction"
+        },
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": false,
+        "milestoneTarget": {
+          "milestone": 22,
+          "cycleMilestone": 22
+        },
+        "commentCurrent": true,
+        "commentDigest": "7432692a92e5cc77c8fd",
+        "commentFacts": {
+          "labels": true,
+          "milestone": false,
+          "target": 22
+        }
       },
       "devBuild": {
         "status": "pending"
