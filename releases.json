@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2261,
+  "revision": 2262,
   "active": "beta212b1-20261210",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -618067,7 +618067,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.2-beta.1",
@@ -630711,7 +630711,8 @@
           "en": "## v2.1.2-beta.1 — 2026-12-10\n\n- Refresh houseplan.tech through v2.1.1, document the standalone editor and MCP drafts, restore the Russian URL alias, and record manual stable-site maintenance (#1741).\n\n- Keep the base of floor-level 3D models from flickering against the floor when the camera turns (#1753).\n- Select furniture in the Background editor by clicking inside its outline as well as on its edges (#1752).\n- 3D door locks use raised badges centred along their openings at the wall-cut height. (#1748)\n\n- Record the paired Flat floor-switch measurements and confirm that Flat catalog furniture does not start 3D rendering (#1742).\n\n- Start the transition into the Plan editor without waiting for wall-node preparation after switching floors (#1750).\n- Set a background image for each space, with one file for all day or separate files for day, dusk, night, and dawn (#1745).\n\n- Document WebGL 2, the hardware recommended for 3D, and how to switch to 2D (#1749).\n- Move the AI floor draft workflow and dialogs out of the main card without changing how they work (#1744).\n- Restore the static DOM contract check for the AI floor dialogs, railing selector and finish color control (#1751).\n\n- Avoid Home Assistant device registry deprecation warnings during radar validation and import preview (#1740).\n- Keep unreleased entries separate from the published changelog when returning a stable or hotfix release to dev (#1738).\n\n- Draw closed blinds on fixed 3D window sashes on the same side of the glass as the other sashes. (#1736)\n\n- Declare the Home Assistant requirement in three backend test modules so the nightly backend quality check passes again (#1734).\n\n- Check the Git committer before finish enters the queue, abort a failed task-branch rebase, pause between contended queue writes and select the backend hygiene check for changed backend test modules (#1737).\n\n- Stop tracking the generated demo icon map, so browser preparation no longer leaves the checkout dirty; UI Lab builds the map from sources on request (#1739)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.2-beta.1"
     }
   },
   "published": {
@@ -638163,7 +638164,8 @@
     "ship-review:result:9b7d1111-d52c-475e-aaad-593fc1f26e37": "cd5ca4286d5b422c08d392292fde229e7a1a5caacd135cf4dd4fe7c35bacd1e8",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:runner-report": "42de7d75d1cb42392a8c2f7953fb43e802711ab2c4b58c2764844326db9c3584",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:metrics": "bf5f584850e25d39eb2b49c119debcb459e17958339d2a5576b667723eee0654",
-    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:prepared:0ed809bd-9e7c-4f2a-a4ab-4ccd8771541f": "d9648aee5abfccb98e2b32e663bcc7bebc6cb9ef327472a46b4d0d162ddf2d26"
+    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:prepared:0ed809bd-9e7c-4f2a-a4ab-4ccd8771541f": "d9648aee5abfccb98e2b32e663bcc7bebc6cb9ef327472a46b4d0d162ddf2d26",
+    "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:started:2261": "fc2abec096df4ac70028fd37fc52f8732ba116d4323b50e13cc4e04257008bd8"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
