@@ -1,0 +1,250 @@
+diff --git a/src/card-plan-3d.ts b/src/card-plan-3d.ts
+index a431535fc2..74a0af4935 100644
+--- a/src/card-plan-3d.ts
++++ b/src/card-plan-3d.ts
+@@ -19,6 +19,9 @@ const ISO_RETRY_ASSET = '__HOUSEPLAN_ISO_RETRY_ASSET__';
+ const vacuumSelector = '.vacpuck[data-hp-3d-vacuum]';
+ // Internal pick IDs must not resolve to the placed dock or any other device.
+ const vacuumPickId = (mid: string) => '\0vacuum:' + mid;
++const lockSelector = '.oplock[data-hp-world]';
++const lockPickId = (id: string) => '\0lock:' + id;
++const lockFace = [{ left: -.5, top: -.5, right: .5, bottom: .5, rx: .5, ry: .5 }];
+ 
+ interface Plan3dVacuumFrame {
+   camera: IsoCamera;
+@@ -107,6 +110,7 @@ export class CardPlan3d {
+   private shaderStartup?: { document: Document; space: string; authority: PlanHost['authorityKey']; release(): void };
+   private retrySpace?: string;
+   devices?: ReadonlyMap<string, IsoOverlayPlacement>;
++  locks?: ReadonlyMap<string, IsoOverlayPlacement>;
+   vacuumFrame?: Plan3dVacuumFrame;
+   startupSource?: () => Plan3dPresentation;
+   private authority?: PlanHost['authorityKey'];
+@@ -317,6 +321,7 @@ export class CardPlan3d {
+     this.presentation = undefined;
+     this.startupSource = undefined;
+     this.devices = undefined;
++    this.locks = undefined;
+     this.vacuumFrame = undefined;
+   }
+ 
+@@ -512,6 +517,8 @@ export class CardPlan3d {
+           }
+           for (const puck of this.port.root().querySelectorAll<HTMLElement>(vacuumSelector))
+             puck.toggleAttribute('data-hp-3d-native', !!puck.dataset.mid && nativeMarkers.has(vacuumPickId(puck.dataset.mid)));
++          for (const lock of this.port.root().querySelectorAll<HTMLElement>(lockSelector))
++            lock.toggleAttribute('data-hp-3d-native', nativeMarkers.has(lockPickId(lock.dataset.openingId ?? '')));
+         }, (event) => {
+           if (!host) openingEvent = event;
+           else if (this.host === host) this.onOutput(event);
+@@ -542,7 +549,7 @@ export class CardPlan3d {
+         // A return to the same preset can have the same backing values,
+         // but the host must still receive the destination for interpolation.
+         && !this.host.needsCameraSubmission && this.port.switchPhase() !== 'waiting' && !this.recovering) return;
+-      const raisedDevice = '.dev[data-hp-3d-device]';
++      const raisedDevice = '.dev[data-hp-3d-device],' + lockSelector;
+       const targets = all || sceneChanged ? [...root.querySelectorAll<HTMLElement>(raisedDevice)]
+         : [...new Set([...this.measured.keys(), ...dirty])].filter(element => element.matches(raisedDevice) && root.contains(element));
+       if (all) {
+@@ -554,8 +561,10 @@ export class CardPlan3d {
+       }
+       const measurements = new Map<HTMLElement, MarkerMeasurement>();
+       const markers = targets.flatMap(element => {
+-        const id = element.dataset.id ?? '', placement = this.devices?.get(id);
+-        const geometry = contacts?.volumeFaces(id);
++        const openingId = element.dataset.openingId;
++        const id = openingId === undefined ? element.dataset.id ?? '' : lockPickId(openingId);
++        const placement = openingId === undefined ? this.devices?.get(id) : this.locks?.get(openingId);
++        const geometry = openingId === undefined ? contacts?.volumeFaces(id) : lockFace;
+         const diameter = placement?.deviceSize;
+         if (!placement || !diameter || !geometry) return [];
+         const height = placement.deviceHeight ?? presentation.sectionHeight, thickness = placement.deviceThickness;
+@@ -589,7 +598,13 @@ export class CardPlan3d {
+         ...group, height: this.devices?.get(group.members[0])?.deviceHeight,
+         thickness: this.devices?.get(group.members[0])?.deviceHeightLevel === 'auto' ? undefined : this.devices?.get(group.members[0])?.deviceThickness,
+         opacity: Math.max(...group.members.map(id => opacityByMarker.get(id) ?? 1)),
+-      }));
++      })) ?? [];
++      for (const marker of markers.filter(marker => marker.id.startsWith('\0lock:'))) {
++        const [x, y] = marker.center, r = marker.diameter * 1.26875 / 2;
++        outlines.push({ id: marker.id, members: [marker.id], diameter: marker.diameter,
++          height: marker.height, thickness: marker.thickness, opacity: 1, virtual: false,
++          outline: `M${x-r},${y}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0Z` });
++      }
+       this.submitted = this.prepareScope();
+       this.lastSync = { presentation, stamp, view: { ...nextView }, appearance, vacuum: this.vacuumFrame };
+       this.host.present(presentation, nextView, [...markers, ...this.measuredVacuum], outlines, this.submitted?.stamp,
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 80ea710f9e..3286e0234d 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -14889,6 +14889,7 @@ export class HouseplanCard extends LitElement {
+         width="${hatchStep}" height="${hatchStep}" patternTransform="rotate(45)"><path d="M0 0 L0 ${hatchStep}" stroke="${disp.color || '#607d8b'}" stroke-width="${stripe}"></path></pattern></defs>`;
+     if (isoScene && isoFrame?.layers.structural && isoRuntime) {
+       this._spatial.devices = isoFrame.overlays?.devices;
++      this._spatial.locks = isoFrame.overlays?.locks;
+       const content = this._frameOf();
+       // Ground-level masonry is shared with the 2D plan. It includes window
+       // aprons but not door thresholds. Only translucent 3D exposes this ink.
+diff --git a/src/iso-scene-geometry.ts b/src/iso-scene-geometry.ts
+index ff00841e43..09604e2606 100644
+--- a/src/iso-scene-geometry.ts
++++ b/src/iso-scene-geometry.ts
+@@ -36,7 +36,7 @@ import {
+ import {
+   floorFootprintGeometry, openingInnerFaceOffsetFromIndex,
+   openingWallIndex as buildOpeningWallIndex, resolveOpeningWallAssociation,
+-  wallBodiesGeometry,
++  wallBodiesGeometry, openingWallFaceHalfDepth,
+   type OpeningWallIndex, type WallEntry,
+ } from './wall-thickness';
+ import { effectiveSwingDoorPosition, openingSwingDepth } from './opening-symbol-placement';
+@@ -965,7 +965,7 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
+         `--hp-iso-room-hit-plane:${isoLocalPlaneCss(floorAnchor,visualOffset,camera,true,true)}`,
+       ].join(';');
+     }
+-    if (kind === 'device') {
++    if (kind === 'device' || kind === 'opening-lock') {
+       placement.deviceSize = core; placement.deviceHeight = visualOffset;
+       placement.deviceThickness = height?.thickness; placement.deviceHeightLevel = height?.level;
+     }
+@@ -1051,13 +1051,17 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
+   if (lockItems.length) {
+     const openingWallIndex = input.openingWallIndex();
+     for (const opening of lockItems) {
+-      const lockPlacement = isoOpeningLockPlacement(opening, openingWallIndex, input.cellCm);
++      const diameter = input.floorAlignedMarkers ? baseDeviceUnits * 0.62 : undefined;
++      const shellDiameter = diameter ? diameter * 1.26875 : undefined;
++      const lockPlacement = isoOpeningLockPlacement(opening, openingWallIndex, input.cellCm, shellDiameter);
+       const floorAnchor = lockPlacement.floorAnchor;
+       const size = baseIconUnits * 0.62 * (input.floorAlignedMarkers ? 1 : ISO_ICON_SCALE);
+-      const halfSize = isoRaisedOverlayHalfSize({ kind: 'opening-lock', size });
++      const halfSize: PlanPoint = shellDiameter ? [shellDiameter / 2, shellDiameter / 2]
++        : isoRaisedOverlayHalfSize({ kind: 'opening-lock', size });
+       const placement = place(
+         'opening-lock', String(opening.id), floorAnchor,
+-        halfSize, lockPlacement.preferredRoomId,
++        halfSize, lockPlacement.preferredRoomId, diameter, undefined,
++        diameter ? markerHeightGeometry(undefined, input.cellCm, wallHeight, diameter) : undefined,
+       );
+       locks.set(String(opening.id), placement);
+       entries.push({
+@@ -1134,7 +1138,26 @@ export function isoOpeningLockPlacement(
+   opening: RenderOpening,
+   openingWallIndex: OpeningWallIndex,
+   cellCm: number,
++  diameter?: number,
+ ): { floorAnchor: PlanPoint; preferredRoomId: string | null } {
++  if (diameter !== undefined) {
++    const axis = { x: opening.rx, y: opening.ry, angle: opening.angle, length: opening.rlen };
++    const association = resolveOpeningWallAssociation(openingWallIndex, axis, true);
++    // An exterior opening always keeps its lock inside. Between two rooms,
++    // place it opposite the leaf's opening direction, independent of hinges.
++    const negative = !!association.negative, positive = !!association.positive;
++    const side: -1 | 1 = negative !== positive ? (negative ? -1 : 1) : opening.flip_v ? -1 : 1;
++    const halfWall = opening.partitionHost
++      ? opening.partitionHost.depth / 2 : openingWallFaceHalfDepth(openingWallIndex, axis, side);
++    // Half a diameter of clear floor between the wall face and the rim.
++    const distance = halfWall + diameter;
++    const normal = (opening.angle + 90) * Math.PI / 180;
++    return {
++      floorAnchor: [opening.rx + Math.cos(normal) * side * distance,
++        opening.ry + Math.sin(normal) * side * distance],
++      preferredRoomId: association[side < 0 ? 'negative' : 'positive']?.roomId ?? null,
++    };
++  }
+   const faceFlipV = !opening.flip_v;
+   const gateFace = opening.type === 'gate'
+     ? opening.partitionHost
+diff --git a/src/plan-3d-captions.ts b/src/plan-3d-captions.ts
+index 74b8763845..b95d8a54cb 100644
+--- a/src/plan-3d-captions.ts
++++ b/src/plan-3d-captions.ts
+@@ -85,8 +85,8 @@ export class Plan3dCaptionLayer {
+     }
+     try { for (const root of pending) {
+       const planar = root.matches('.roomlabel');
+-      const nodes = planar ? [...root.children] : root.matches('.oplock')
+-        ? [...root.querySelectorAll('.oplock-core')] : [...root.querySelectorAll(SATELLITES)];
++      // Door locks now share the physical device bodies, not camera-facing captions.
++      const nodes = planar ? [...root.children] : [...root.querySelectorAll(SATELLITES)];
+       const pulses = root.querySelectorAll<HTMLElement>('.device-pulse');
+       const paintForRoot: Caption[] = [];
+       next.set(root, paintForRoot);
+diff --git a/src/plan-3d-host.ts b/src/plan-3d-host.ts
+index 169e322039..ead3d589af 100644
+--- a/src/plan-3d-host.ts
++++ b/src/plan-3d-host.ts
+@@ -499,7 +499,8 @@ export class Plan3dHost {
+     let changed = false;
+     const markers = this.markers.map(marker => {
+       const element = elements.find((node): node is HTMLElement =>
+-        node instanceof HTMLElement && node.hasAttribute('data-hp-3d-native') && node.dataset.id === marker.id);
++        node instanceof HTMLElement && node.hasAttribute('data-hp-3d-native')
++          && (node.dataset.openingId === undefined ? node.dataset.id : '\0lock:' + node.dataset.openingId) === marker.id);
+       if (!element) return marker;
+       const faces = readPlan3dMarkerFaces(element, marker.faces, preset.rotDeg);
+       if (!faces) return marker;
+diff --git a/src/plan-3d-markers.ts b/src/plan-3d-markers.ts
+index 840a91c07b..a80a187ecf 100644
+--- a/src/plan-3d-markers.ts
++++ b/src/plan-3d-markers.ts
+@@ -54,7 +54,7 @@ export function readPlan3dMarkerFaces(
+   const configured = Number(element.getAttribute('data-hp-3d-device'));
+   const iconTurn = (isoReadingYaw(sceneYawDegrees) - sceneYawDegrees
+     + (Number.isFinite(configured) ? configured : 0)) * Math.PI / 180;
+-  const nodes = [...element.querySelectorAll<HTMLElement>('.device-core,.value-badge')];
++  const nodes = [...element.querySelectorAll<HTMLElement>('.device-core,.value-badge,.oplock-core')];
+   if (nodes.length !== geometry.length) return;
+   const faces: Plan3dMarkerFace[] = [];
+   for (const [index, node] of nodes.entries()) {
+diff --git a/src/styles/plan.styles.ts b/src/styles/plan.styles.ts
+index eac57a5c16..a5c9708ca4 100644
+--- a/src/styles/plan.styles.ts
++++ b/src/styles/plan.styles.ts
+@@ -255,6 +255,11 @@ export const planStyles = css`
+        transition value from the already hidden HTML proxy. */
+     .dev[data-hp-3d-native] :is(.device-core, .value-badge) { opacity:0; transition:none; }
+     .dev[data-hp-3d-native-outline] .iso-marker-glass { opacity:0; }
++    .oplock[data-hp-world] {
++      --oplock-core-size: calc(var(--device-base-size, 2.25cqw) * .62);
++      --oplock-size: calc(var(--oplock-core-size) * 1.26875);
++    }
++    .oplock[data-hp-3d-native] :is(.oplock-shell, .iso-marker-glass) { opacity:0; transition:none; }
+     .plan-3d-fallback { position:absolute; inset:12px auto auto 12px; z-index:5; display:flex; align-items:center; gap:8px; }
+     .iso-scene-surface > svg { overflow:visible; }
+     /* Opaque plan paper (owner 2026-08-03): the scene bg_color / daynight sky
+diff --git a/test/iso-scene-render.test.mjs b/test/iso-scene-render.test.mjs
+index dc434a5bf4..6cc07b013d 100644
+--- a/test/iso-scene-render.test.mjs
++++ b/test/iso-scene-render.test.mjs
+@@ -366,6 +366,29 @@ test('opening-lock placement inherits the selected physical host side', () => {
+   assert.ok(positive.floorAnchor[1] > 0 && negative.floorAnchor[1] < 0);
+ });
+ 
++test('3D lock clears the full wall face and stays indoors for either exterior swing', () => {
++  const edge = (roomId, inward, half) => ({ roomId, inward, half, cm: half * 2,
++    a: [-50, 0], b: [50, 0], area: 1000, key: roomId });
++  const positive = edge('inside', [0, 1], 20), negative = edge('other', [0, -1], 30);
++  const opening = { id: 'door', type: 'door', rx: 0, ry: 0, rlen: 40, angle: 0,
++    flip_h: false, flip_v: false };
++  const diameter = 10;
++  for (const flip_v of [false, true]) {
++    const indoor = isoOpeningLockPlacement({ ...opening, flip_v },
++      { adjacencyEps: .1, edges: [positive] }, 5, diameter);
++    assert.equal(indoor.preferredRoomId, 'inside');
++    assert.equal(indoor.floorAnchor[1] - positive.half - diameter / 2, diameter / 2);
++    const betweenRooms = isoOpeningLockPlacement({ ...opening, flip_v },
++      { adjacencyEps: .1, edges: [positive, negative] }, 5, diameter);
++    assert.equal(betweenRooms.preferredRoomId, flip_v ? 'other' : 'inside');
++    assert.equal(betweenRooms.floorAnchor[1], flip_v ? -40 : 30);
++  }
++  const rotated = isoOpeningLockPlacement({ ...opening, angle: 90 }, { adjacencyEps: .1,
++    edges: [{ ...positive, a: [0, -50], b: [0, 50], inward: [-1, 0] }] }, 5, diameter);
++  assert.ok(Math.abs(rotated.floorAnchor[0] + 30) < 1e-8);
++  assert.ok(Math.abs(rotated.floorAnchor[1]) < 1e-8);
++});
++
+ test('opening-lock scene keeps physical host ownership when spatial fallback points elsewhere', () => {
+   const host = room('host', 0, 0, 100, 100);
+   const decoy = room('decoy', 45, 60, 55, 75);

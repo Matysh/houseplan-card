@@ -1,0 +1,13 @@
+{
+  "issue": 1748,
+  "approvedOn": "2026-12-09",
+  "timezone": "Europe/Moscow",
+  "status": "owner-approved-ui-prototype",
+  "productImplemented": false,
+  "baseCommit": "4983bf410709d0ea543432bcf844bd1608e6818c",
+  "version": "2.1.1",
+  "buildFingerprint": "af56a4cd1d4c68c81c9d3f8aca901a82699d70c8ca2c36f52ad8f01fcbb9bb29",
+  "fixture": "demo/ui-lab/default-plan/fixture.json",
+  "finalGap": "0.5 * outer icon diameter, measured from wall face to outer rim",
+  "localUrl": "http://localhost:8890/"
+}

@@ -1,0 +1,30 @@
+{
+  "issue": 1748,
+  "files": [
+    {
+      "path": "BASELINE.json",
+      "bytes": 515,
+      "sha256": "db53c3509e261397dc12205413874b7de9f686c97e22a64b3e017e4d8417ddd7"
+    },
+    {
+      "path": "ground-floor-approved.jpg",
+      "bytes": 74902,
+      "sha256": "b4891f3c6ea64345a2c8d7f130761f47ada81ec32f64a2152c7d01e8c0dfae05"
+    },
+    {
+      "path": "JOURNAL.md",
+      "bytes": 3544,
+      "sha256": "cdf4cf5a155663c9575a87d24394d5ce40754b63ce5d119c28596f23cede1929"
+    },
+    {
+      "path": "prototype.patch",
+      "bytes": 14620,
+      "sha256": "6e5f0d49014c7b019e0823b50ea1bcd9c392b8ba0747d03e2fd4b8248dc185fc"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6407,
+      "sha256": "fb4ac9b004c41bef458f523d9c753e444168210af9342a36aa6159cc418b4593"
+    }
+  ]
+}
