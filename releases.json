@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2205,
+  "revision": 2206,
   "active": "beta211b4-20261209",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -600158,7 +600158,7 @@
         "evidenceStatus": "complete",
         "diagnostics": []
       },
-      "metricsAcceptedSha": null,
+      "metricsAcceptedSha": "7a29f2e3568b25951be6dd7f5185fb793beb1f6f",
       "portToDev": [
         {
           "from": "6bb0077099665aa6e234634c96d7ea0124b188dc",
@@ -600180,6 +600180,12 @@
         "selectionDigest": "f70bb3bd5185e15417a5ab7f5a2045c290d63234d5481cb1afab462e14f366aa",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "metricsDecision": {
+        "decisionId": "metrics-v2.1.1-beta.4-7a29f2e356",
+        "source": "chat",
+        "sourceRef": "chat:request_user_input_async/call_e09acd679e6540b88e7b20de85fe0f76",
+        "decisionText": "Принять замер и выпустить бету"
       }
     }
   },
@@ -607536,7 +607542,8 @@
     "ship-review:prepare:9ed8f221-096d-4ae9-878f-79f126f0d1da": "968793ec3c80e5f3c1f6247e6a33539a15116e9b2dc772d5edcbf9794d6b2a25",
     "ship-review:result:e88a5fe2-8e97-4a8c-a65c-93706591b023": "d3e8e78e4add8867e405ea70f3f855fa5dff4941e5d1797f3a685e0e0a572a90",
     "beta211b4-20261209:publish:runner-report": "e6ff6ff005166ea328a9b16a487a1fc0f8a224b16b77cfcdc6c2e40aa0370010",
-    "beta211b4-20261209:publish:metrics": "93963cf67a2ead45ba980e2edafbf51ce89684a5d5b56a7d59a14a61785ed87e"
+    "beta211b4-20261209:publish:metrics": "93963cf67a2ead45ba980e2edafbf51ce89684a5d5b56a7d59a14a61785ed87e",
+    "beta211b4-20261209:accept-metrics:7a29f2e356": "d5d624e49b91f0e83137ddc0e83abb6fb46dd6f9ed32b5e14c416030dcad15ff"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
