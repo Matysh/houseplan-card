@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2194,
+  "revision": 2195,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -588564,13 +588564,15 @@
           "from": "cdf115de3c6bb93d3d3c707f57ec742162d434b5",
           "to": "4e9aee217ca6db67da6a480221398c1550f4dbb6",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "c69101d6b4be55e9413a89b4166875bf82be2d00"
         },
         {
           "from": "4e9aee217ca6db67da6a480221398c1550f4dbb6",
           "to": "c69101d6b4be55e9413a89b4166875bf82be2d00",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "9a0fe8a68ba4e5068a776a403fa5790026db65e8"
         }
       ],
       "diagnostics": [],
@@ -589147,7 +589149,8 @@
           "sha": "3028e2a265aa7a2691bfa1b4cd495176291ef7f9"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "9a0fe8a68ba4e5068a776a403fa5790026db65e8",
           "issue": 1730,
           "branch": "issue/1730-release-return-c69101d6b4be",
           "worktree": "/home/matysh/hp-1078-sun-transparency-20261025/artifacts/process-next/return-worktrees/c69101d6b4be",
@@ -596498,7 +596501,8 @@
     "beta211b3-20261209:publish:completion:cd7f0a22-e661-4df7-8255-2cf5c9c59192": "753c218b5b5c55f71a994e6dfd70f3b3ed2cda295eb2b090d33545a3d6a59a65",
     "beta211b3-20261209:publish:completion:bee68b6b-61a1-41a3-b221-3342fb5275eb": "4cf0241676a1a4ed700b7e1a76f52ec380ab43365c4d97e19671b85328b334bd",
     "beta211b3-20261209:publish:completion:f2370508-7d38-4251-b08c-ff291822ae73": "9ad134277b8a1142faf9f0381705cd4ad5883b4d45e65d4e3425fc1b80610af8",
-    "beta211b3-20261209:publish:completion:918becb7-4486-4384-a761-0e5a8ed6a21c": "5468820354102e561a6ab21630512d92ef8ecca9a74bf4ef025ada9af7a46aa6"
+    "beta211b3-20261209:publish:completion:918becb7-4486-4384-a761-0e5a8ed6a21c": "5468820354102e561a6ab21630512d92ef8ecca9a74bf4ef025ada9af7a46aa6",
+    "beta211b3-20261209:publish:completion:5a7249dd-27b7-41af-8fec-dcf0406e4172": "b2b5f2df670122adebe5c3f690d22078d03a0135a97ca6fa971f069cfce5f88d"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
