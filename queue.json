@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39791,
-  "nextTicket": 967,
+  "revision": 39792,
+  "nextTicket": 968,
   "nextFence": 967,
   "tasks": {
     "934": {
@@ -6751,6 +6751,20 @@
         "sourceSha": "cb6d4d9ea69f71e34f72be7ac527251be99f15ce"
       }
     },
+    "1747": {
+      "issue": 1747,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1747-webgl-batches",
+      "materialSha": "765210e19627dee39681da6703aacac77a14b826",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 967,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796866528963,
+      "reviewEntry": 1
+    },
     "1748": {
       "issue": 1748,
       "branch": "codex/1748-spatial-door-locks",
@@ -7917,7 +7931,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1747
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8045,6 +8061,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:ce4c1629-7290-45e8-b303-152a134105cb": {
+      "digest": "df9d69b4ef6f4ebad531d1ecbeba484f7ced3512e1fa8a4fd4c2b9342051a6e3",
+      "issue": 1747,
+      "message": {
+        "kind": "queued",
+        "issue": 1747,
+        "at": 1796866528963,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "765210e19627dee39681da6703aacac77a14b826"
       }
     }
   },
