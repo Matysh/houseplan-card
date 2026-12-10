@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 40480,
-  "nextTicket": 978,
+  "revision": 40481,
+  "nextTicket": 979,
   "nextFence": 978,
   "tasks": {
     "934": {
@@ -7042,6 +7042,20 @@
         "status": "published",
         "sourceSha": "0c31c912236a37e4b67e8580b9e89bb1fa8f9283"
       }
+    },
+    "1761": {
+      "issue": 1761,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1761-furniture-smokes",
+      "materialSha": "2aee8125a64b39c3435be4afe9ac872353476837",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 978,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796940861841,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7957,7 +7971,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1761
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7999,6 +8015,19 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "0c31c912236a37e4b67e8580b9e89bb1fa8f9283"
+      }
+    },
+    "finish:10aa9934-c146-44d2-95ef-6b0a0783bcbc": {
+      "digest": "67818a031cd67cd1d532fb3ad40b22c453e65db6b30eb92f8bd71472c421a13f",
+      "issue": 1761,
+      "message": {
+        "kind": "queued",
+        "issue": 1761,
+        "at": 1796940861841,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "2aee8125a64b39c3435be4afe9ac872353476837"
       }
     }
   },
