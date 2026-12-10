@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39975,
+  "revision": 39976,
   "nextTicket": 972,
   "nextFence": 972,
   "tasks": {
@@ -7027,16 +7027,18 @@
       "status": "S6-in-progress",
       "readyAt": 1796883296774,
       "reviewEntry": 2,
-      "patchId": "ba4ab1eadeb20fb467e23f96a70a322bb01a3cae",
+      "patchId": "ed19a7c9df3f1bd087e510b175891207e4f062ab",
       "changedFiles": [
         "demo/perf_3d_marker_batches.mjs",
         "demo/performance/README.md",
         "demo/smoke_plan_3d_marker_batches.mjs",
+        "demo/smoke_vacuum_3d_floor.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/ISOMETRIC.md",
         "docs/release-ledger/v2.1.1/1755.json",
         "process-next/lib/source-dependencies.mjs",
+        "src/card-plan-3d.ts",
         "src/plan-3d-furniture-batches.ts",
         "src/plan-3d-host.ts",
         "src/plan-3d-marker-batches.ts",
@@ -7977,10 +7979,11 @@
     "token": "971:finish:f2d32c6d-9c88-4f03-a7a5-9afaf447e97e:finish:1:admit",
     "fence": 971,
     "materialSha": "27fd50b61fecfd3bbcf7470ccf4da3e262b75f4e",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
+    "phase": "testing",
     "admittedAt": 1796883301290,
-    "expiresAt": 1796883601290
+    "expiresAt": 1796883608973,
+    "patchId": "ed19a7c9df3f1bd087e510b175891207e4f062ab"
   },
   "events": {
     "github:48479677911:1:label:spec-request": {
@@ -8065,6 +8068,10 @@
     },
     "github:48484811923:1:completions:report:5427f93dc845de18ad221fd12f2b72d0bdd15eadb7accf7632ddefc4877974ae": {
       "digest": "98ac1d8455e955f7f96e4c79ca5e42bbe09e6678ee1ccd733700dc79f9b3270b",
+      "issue": 1755
+    },
+    "finish:f2d32c6d-9c88-4f03-a7a5-9afaf447e97e:finish:2:synchronized": {
+      "digest": "b3de63399bae90a1c91155675b6f5638020a0a1f84fe4d4205ec2ca324eae3a5",
       "issue": 1755
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
