@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1756,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "Fixes room and floor paint depth relative to catalog furniture and imported 3D models already present in the stable release."
+}

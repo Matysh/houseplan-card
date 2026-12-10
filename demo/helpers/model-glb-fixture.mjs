@@ -52,24 +52,25 @@ function fixtureGlb(json, raw, model, name) {
   return { bytes: out, row };
 }
 
-/** A translucent tray with a flat base and an upright back. */
-export function modelGlbFloorContactFixture() {
+/** A translucent floor-contact tray, or an opaque plate with its top above the floor. */
+export function modelGlbFloorContactFixture({ opaqueRaised = false } = {}) {
+  const y = opaqueRaised ? .15 : 0;
   const positions = new Float32Array([
-    0,0,0, 0,0,1, 1,0,1, 0,0,0, 1,0,1, 1,0,0,
+    0,y,0, 0,y,1, 1,y,1, 0,y,0, 1,y,1, 1,y,0,
     0,0,0, 1,0,0, 1,.15,0, 0,0,0, 1,.15,0, 0,.15,0,
   ]);
   const data = Buffer.from(positions.buffer);
-  const model = { min:[0,0,0], max:[1,Math.fround(.15),1], triangles:4, packets:2, texels:0 };
+  const model = { min:[0,0,0], max:[1,Math.fround(.15),1], triangles:4, packets:opaqueRaised?1:2, texels:0 };
   const json = {
     asset: {version:'2.0'}, scene:0, scenes:[{nodes:[0]}], nodes:[{mesh:0}],
     buffers:[{byteLength:data.length}], bufferViews:[{buffer:0,byteLength:data.length}],
     accessors:[{bufferView:0,componentType:5126,count:12,type:'VEC3',min:model.min,max:model.max}],
     extensionsUsed:['KHR_materials_unlit'],
-    materials:[{alphaMode:'BLEND',doubleSided:true,extensions:{KHR_materials_unlit:{}},
-      pbrMetallicRoughness:{baseColorFactor:[1,.03,.01,.75]}}],
+    materials:[{alphaMode:opaqueRaised?'OPAQUE':'BLEND',doubleSided:true,extensions:{KHR_materials_unlit:{}},
+      pbrMetallicRoughness:{baseColorFactor:[1,.03,.01,opaqueRaised?1:.75]}}],
     meshes:[{primitives:[{attributes:{POSITION:0},material:0}]}],
   };
-  return fixtureGlb(json, data, model, 'floor-contact.glb');
+  return fixtureGlb(json, data, model, opaqueRaised?'low-opaque-plate.glb':'floor-contact.glb');
 }
 
 

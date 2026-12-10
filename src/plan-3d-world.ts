@@ -2,8 +2,9 @@ import { RoofWindowWorld } from './roof-window-world';
 import { LabModelWorld } from './lab-models';
 import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
-import { BoxGeometry, BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
-  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
+import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
+  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, OneFactor, OneMinusSrcAlphaFactor,
+  PlaneGeometry, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
 import { union, type Geom } from 'polyclip-ts';
 import { gridVisualUnits } from './grid-scale';
 import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
@@ -36,6 +37,14 @@ import type { ContentItem } from './space-geometry';
 
 type Polygon = readonly (readonly PlanPoint[])[];
 type Paint = Readonly<{ color: string; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean; glass?: boolean }>;
+
+// All paint at floor height belongs behind model surfaces, including models
+// at zero elevation. Reserve a constant gap for the overlays between the
+// unshifted scene and the floor base. A negative slope bias can pull a whole
+// room tint through a low solid as the perspective and raster resolution vary.
+// Leave space for the independently tessellated floor polygons and overlays.
+const FLOOR_BASE_DEPTH = { polygonOffset: true, polygonOffsetUnits: 80 } as const;
+const FLOOR_OVERLAY_DEPTH = { polygonOffset: true, polygonOffsetUnits: 32 } as const;
 type Face = readonly (readonly Plan3dVertex[])[];
 type DrawObject = Mesh | LineSegments;
 
@@ -555,7 +564,7 @@ export class Plan3dWorld {
     }
     geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
     const mesh = new Mesh(geometry, new MeshBasicMaterial({ map: this.contactTexture, transparent: true, depthWrite: false,
-      polygonOffset: true, polygonOffsetUnits: -4, polygonOffsetFactor: -4, toneMapped: false }));
+      ...FLOOR_OVERLAY_DEPTH, toneMapped: false }));
     mesh.renderOrder = -.5;
     mesh.userData.plan3dPick = { occludes: false };
     this.replace(this.contacts, [mesh]);
@@ -611,7 +620,7 @@ export class Plan3dWorld {
   private material(paint: Paint): MeshBasicMaterial {
     // Separate models that share the floor's plane. A slope-dependent offset
     // can push the floor behind the ground shadow and tint the whole room.
-    const floorDepth = paint.floorPaint ? { polygonOffset: true, polygonOffsetUnits: 16 } : {};
+    const floorDepth = paint.floorPaint ? FLOOR_BASE_DEPTH : {};
     const options = { color: paint.color, opacity: paint.opacity, transparent: paint.opacity < 1,
       depthWrite: paint.opacity >= 1, side: paint.front ? FrontSide : DoubleSide,
       forceSinglePass: true, toneMapped: false, visible: paint.opacity > 0, ...floorDepth };
@@ -739,7 +748,11 @@ export class Plan3dWorld {
     const geometry = new PlaneGeometry(w, h);
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(x + w / 2, -scale * .3, y + h / 2);
-    const mesh = new Mesh(geometry, new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }));
+    // Blend in the opaque draw list before the floor, without writing depth.
+    // An underlay must not depend on the separation of two almost-flat depths.
+    const mesh = new Mesh(geometry, new MeshBasicMaterial({ map: texture, depthWrite: false, toneMapped: false,
+      blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor,
+      blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor }));
     mesh.userData.plan3dPick = { occludes: false };
     mesh.renderOrder = -4;
     this.groundTexture = texture;
@@ -873,7 +886,7 @@ export class Plan3dWorld {
       if (previous) this.disposeRoom(previous.mesh);
       const faces = polygons(geometry).map(polygon => horizontal(polygon, 0));
       const material = this.light.material({ color, opacity, visible: opacity > 0, transparent: true, depthWrite: false,
-        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, false, true);
+        ...FLOOR_OVERLAY_DEPTH }, false, true);
       const mesh = new Mesh(planFaceMesh(faces), material);
       mesh.renderOrder = -2;
       mesh.userData.plan3dPick = { occludes: false };
@@ -943,15 +956,17 @@ export class Plan3dWorld {
     });
   }
 
-  private planarInk(texture: Texture, { x, y, w, h }: ViewRect, angle: number, opacity: number, order: number, lit = true): Mesh {
+  private planarInk(texture: Texture, { x, y, w, h }: ViewRect, angle: number, opacity: number, order: number, lit = true, elevation = 0): Mesh {
     const geometry = new PlaneGeometry(w, h);
     geometry.rotateX(-Math.PI / 2);
     geometry.rotateY(-angle * Math.PI / 180);
     geometry.translate(x + w / 2, 0, y + h / 2);
-    const options = { map: texture, opacity, transparent: true, depthWrite: false,
-      polygonOffset: true, polygonOffsetFactor: -(order + 4), polygonOffsetUnits: -(order + 4) };
+    const depth = elevation === 0 ? FLOOR_OVERLAY_DEPTH
+      : { polygonOffset: true, polygonOffsetFactor: -(order + 4), polygonOffsetUnits: -(order + 4) };
+    const options = { map: texture, opacity, transparent: true, depthWrite: false, ...depth };
     const material = lit ? this.light.material(options, false, true) : new MeshBasicMaterial({ ...options, toneMapped: false });
     const mesh = new Mesh(geometry, material);
+    mesh.position.y = elevation;
     mesh.renderOrder = order;
     mesh.userData.plan3dPick = { occludes: false };
     return mesh;
@@ -981,9 +996,8 @@ export class Plan3dWorld {
       const texture = new CanvasTexture(paint);
       texture.colorSpace = SRGBColorSpace;
       this.roomHoverTextures.push(texture);
-      const mesh = this.planarInk(texture, bounds, 0, 1, order, false);
+      const mesh = this.planarInk(texture, bounds, 0, 1, order, false, height);
       mesh.name = name;
-      mesh.position.y = height;
       this.roomHover.add(mesh);
     };
     layer('room-hover-floor', 0, -1.5, ctx => {

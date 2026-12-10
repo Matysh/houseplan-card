@@ -10,6 +10,8 @@ const DECLARED_SOURCE_SCOPES = new Map([
     'src/plan-3d-world.ts', 'src/plan-3d-viewport.ts', 'src/plan-3d-host.ts',
     'src/plan-3d-furniture-batches.ts', 'src/plan-3d-transparency.ts']],
   ['demo/smoke_stock_physical_shadows.mjs', ['src/stock-shadow-geometry.ts', 'src/lab-models.ts', 'src/model-assets.ts', 'src/plan-3d-world.ts']],
+  ...['demo/smoke_model_floor_paint_depth.mjs', 'demo/smoke_model_floor_contact.mjs'].map(file =>
+    [file, ['src/plan-3d-world.ts', 'src/plan-3d-viewport.ts', 'src/lab-models.ts', 'demo/helpers/model-glb-fixture.mjs']]),
   ...['demo/smoke_plan_3d_catalog_texture_batches.mjs', 'demo/smoke_model_preview_reuse.mjs'].map(file =>
     [file, ['src/lab-models.ts', 'src/model-assets.ts', 'src/model-preview-renderer.ts',
       'src/model-stock-geometry.ts', 'demo/helpers/model-glb-fixture.mjs']]),
