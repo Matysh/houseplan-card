@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39785,
+  "revision": 39786,
   "nextTicket": 967,
   "nextFence": 967,
   "tasks": {
@@ -7915,25 +7915,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "spec:1747:spec:1747:1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b": {
-      "issue": 1747,
-      "kind": "spec",
-      "requestId": "spec:1747:1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b",
-      "materialSha": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
-      "expectedBase": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
-      "patchId": "1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b",
-      "status": "pending",
-      "presentation": {
-        "round": 3,
-        "occurredAt": "2026-12-10T01:18:07.810Z",
-        "transition": {
-          "from": "S4-spec-review",
-          "to": "S5-ready",
-          "confirmed": true
-        }
-      },
-      "runId": 48447283750
     }
   },
   "waiting": [],
@@ -7997,6 +7978,10 @@
     },
     "github:48448155354:1:spec:1747:spec-label": {
       "digest": "0ad05e3a52df3404b59e3675d51cb4098ab11d5dda6a0356ee10cb6875f59a3a",
+      "issue": 1747
+    },
+    "github:48448155354:1:completions:report:4269019778a332e738c9f647d3d49777798f3e8d0ecdeb2ddfc1fa432eee74ce": {
+      "digest": "f57b78329f4ea2d91418c005b1edfd2358b84bef8ca1f5b2fbed990ed93a0d5b",
       "issue": 1747
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
