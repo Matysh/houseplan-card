@@ -476,7 +476,7 @@ const res = await page.evaluate(async () => {
     && near(+frameBox.getAttribute('height'), sofaNow().h * 1000, 1e-6);
 
   const visiblePath = el(sofaId);
-  const hitPath = sr().querySelector(`.dfurniturehit[data-id="${sofaId}"]`);
+  const hitPath = sr().querySelector(`.dfurniturehit:not(.dfurniturefill)[data-id="${sofaId}"]`);
   out.selectionHaloUsesTheRealArtworkPath = !!visiblePath && !!hitPath
     && hitPath.getAttribute('d') === visiblePath.getAttribute('d')
     && hitPath.getAttribute('transform') === visiblePath.getAttribute('transform')

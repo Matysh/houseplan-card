@@ -5,7 +5,7 @@ page.setDefaultTimeout(10000);
 const mount = page.locator('button[data-action="tv-mount"]:visible');
 const undo = page.locator('button[data-action="geometry-undo"]:visible');
 const redo = page.locator('button[data-action="geometry-redo"]:visible');
-const furniture = '.stage.mode-decor .decorlayer path.dfurniturehit[data-id="cabinet"][data-symbol="cabinet_tv"]:visible';
+const furniture = '.stage.mode-decor .decorlayer path.dfurniturehit:not(.dfurniturefill)[data-id="cabinet"][data-symbol="cabinet_tv"]:visible';
 
 async function savedDecor() {
   return page.evaluate(async () => {

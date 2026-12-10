@@ -114,12 +114,12 @@ try {
   await expect(previewFor('sectional')).toBeVisible();
   await page.locator('[data-hp="mode-tab"][data-mode="decor"]').click();
   await expect(toolbar.locator('[data-tool="select"]')).toHaveClass(/\bon\b/);
-  const strokePoint = (kind, id) => page.locator(`.stage.mode-decor .${kind}[data-id="${id}"]`)
+  const strokePoint = (selector, id) => page.locator(`.stage.mode-decor ${selector}[data-id="${id}"]`)
     .evaluate(path => {
       const { x, y } = path.getPointAtLength(4).matrixTransform(path.getScreenCTM());
       return { x, y };
     });
-  const chairStroke = await strokePoint('dfurniturehit', 'chair-in-corner');
+  const chairStroke = await strokePoint('.dfurniturehit:not(.dfurniturefill)', 'chair-in-corner');
   await page.mouse.click(chairStroke.x, chairStroke.y);
   await expect.poll(() => page.evaluate(() => window.__card._decorSel)).toBe('chair-in-corner');
 
@@ -132,7 +132,7 @@ try {
   await page.mouse.click(blankCorner.x, blankCorner.y);
   await expect(confirm).toHaveCount(0);
   await expect(previewFor('sectional')).toBeVisible();
-  const sofaStroke = await strokePoint('derasehit', 'sectional');
+  const sofaStroke = await strokePoint('.derasehit', 'sectional');
   await page.mouse.click(sofaStroke.x, sofaStroke.y);
   await confirm.locator('[data-hp="dialog-confirm"]').click();
   await expect(previewFor('sectional')).toHaveCount(0);

@@ -128,7 +128,7 @@ export async function runExtraPickerSweep(page, rows) {
   await card.locator('[data-hp=zoom-fit]').click(); await settle();
   for (const name of ['image', 'furniture']) {
     if (name === 'furniture') {
-      const hit = card.locator('[data-hp=decor][data-id=picker-furniture].dfurniturehit');
+      const hit = card.locator('[data-hp=decor][data-id=picker-furniture].dfurniturehit:not(.dfurniturefill)');
       const point = await hit.evaluate(path => {
         const p = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
         return { x: p.x, y: p.y };

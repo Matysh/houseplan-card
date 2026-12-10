@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Check the wall-node editor's static dependencies without allowing unrelated lazy chunks (#1760).
+- Target the actual furniture outline in browser tests that exercise clicking on its stroke (#1761).
 
 ## v2.1.2-beta.2 — 2026-12-10
 
