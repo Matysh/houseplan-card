@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2313,
+  "revision": 2314,
   "active": "beta212b2-20261210",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -631558,7 +631558,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.2-beta.2",
         "candidate": "28ae0d8662c9e37a4c328405a0a285e84dfe4ca4",
         "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
         "issues": [
@@ -643985,6 +643985,190 @@
         "selectionDigest": "2b163dbdad5318130d83c3967cebf261f0817f981b5cd8877e3d298adf3afb23",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.2-beta.2",
+          "candidate": "28ae0d8662c9e37a4c328405a0a285e84dfe4ca4",
+          "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
+          "issues": [
+            {
+              "number": 1734,
+              "commits": [
+                "1be78a6b5d089c4a4f1af06877ec6814dd02300a",
+                "af78616eaa68b996f5311f895c39ecf5b9f47449",
+                "e731cb65a5b5594d6255434090b457914b2e522b"
+              ]
+            },
+            {
+              "number": 1736,
+              "commits": [
+                "f0166b0217ffc32fb5a4d1ad11006f145cc35452"
+              ]
+            },
+            {
+              "number": 1737,
+              "commits": [
+                "c401539434d6b1b700e063fb3626ee21ba38b7bd"
+              ]
+            },
+            {
+              "number": 1738,
+              "commits": [
+                "bf3d54bc0dbbead64614ae28846df3c199ab5e6c",
+                "ec7ac32caae7a47b48835240e10b1ca9821a5865"
+              ]
+            },
+            {
+              "number": 1739,
+              "commits": [
+                "31e5fff445086fbbd3161c4af301d35b9963e1db",
+                "6dd7ab3d774b05d7515d83318734efe63cad8e89"
+              ]
+            },
+            {
+              "number": 1740,
+              "commits": [
+                "1ccb077e98b1674e91245533b7140a58ebc94564",
+                "f51598086e72020ce0352e3cef2031e96dc07a1c"
+              ]
+            },
+            {
+              "number": 1741,
+              "commits": [
+                "b06ecdb897dd79b82756b00a6c68801584e91077"
+              ]
+            },
+            {
+              "number": 1742,
+              "commits": [
+                "4983bf410709d0ea543432bcf844bd1608e6818c"
+              ]
+            },
+            {
+              "number": 1743,
+              "commits": [
+                "0045843c475a8347b59a2a917c7f813c2ae729c1"
+              ]
+            },
+            {
+              "number": 1744,
+              "commits": [
+                "15fae9009a07f205027535c28790b365b58d7f3b"
+              ]
+            },
+            {
+              "number": 1745,
+              "commits": [
+                "c04e42715711421a37404184a7c8c4434d830f4f",
+                "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+                "dff88bce6acbce5a496a788333b33136b27536f0"
+              ]
+            },
+            {
+              "number": 1747,
+              "commits": [
+                "a8bb76b09e5d42d7105913f7c38dfaf48b497945"
+              ]
+            },
+            {
+              "number": 1748,
+              "commits": [
+                "fb162e27571c490af0c804b1277fc59b71e01d28"
+              ]
+            },
+            {
+              "number": 1749,
+              "commits": [
+                "9987b87e73955d60e9ce2c000939f5ffcd71e1e0"
+              ]
+            },
+            {
+              "number": 1750,
+              "commits": [
+                "d9d414d9a2292197f0d0f61a972863a7d167f2f9"
+              ]
+            },
+            {
+              "number": 1751,
+              "commits": [
+                "2e2244df6a51d5dafb6cb4e2ee60c2890dc9bde0",
+                "c8ee3d7c6088ec0644348b6325baf1f9d2d82107"
+              ]
+            },
+            {
+              "number": 1752,
+              "commits": [
+                "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
+                "c04e42715711421a37404184a7c8c4434d830f4f"
+              ]
+            },
+            {
+              "number": 1753,
+              "commits": [
+                "1a4058eb3d32703be4fe334fc034222f763cdcd9",
+                "5a7e3c2b2d143d5838818302f79b1474ffc85724"
+              ]
+            },
+            {
+              "number": 1755,
+              "commits": [
+                "27fd50b61fecfd3bbcf7470ccf4da3e262b75f4e"
+              ]
+            },
+            {
+              "number": 1756,
+              "commits": [
+                "c51e66c66370567cdedc7c899c42511a2539b78a"
+              ]
+            },
+            {
+              "number": 1757,
+              "commits": [
+                "f761140fbdbbda70e7c4140a8d0303367280c828"
+              ]
+            },
+            {
+              "number": 1758,
+              "commits": [
+                "8bf25fa505849183469f3b8d84954dd3084112f9",
+                "d59119436097cbe7e7917fabeecf8dfe7d66e589"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1734,
+          1736,
+          1737,
+          1738,
+          1739,
+          1740,
+          1741,
+          1742,
+          1743,
+          1744,
+          1745,
+          1747,
+          1748,
+          1749,
+          1750,
+          1751,
+          1752,
+          1753,
+          1755,
+          1756,
+          1757,
+          1758
+        ],
+        "version": "2.1.2-beta.2",
+        "body": "<!-- release: v2.1.2-beta.2 -->\n## House Plan 2.1.2-beta.2\n\nВ 3D значки и их обводки отрисовываются меньшим числом команд. House Plan переиспользует подготовленную геометрию каталога мебели и рендерер предпросмотра при импорте моделей. Заливка комнат больше не мерцает поверх низкой мебели и импортированных моделей при повороте плана. [#1747](https://github.com/Matysh/houseplan-card/issues/1747) · [#1755](https://github.com/Matysh/houseplan-card/issues/1755) · [#1756](https://github.com/Matysh/houseplan-card/issues/1756)\n\nПри создании пространства название по умолчанию уже выделено — его можно сразу заменить. Подсветка ошибки появляется только после выхода из пустого поля. В README появился короткий сценарий «Нарисовать с помощью ИИ» для тех, у кого агент уже подключён к Home Assistant через MCP. [#1757](https://github.com/Matysh/houseplan-card/issues/1757) · [#1743](https://github.com/Matysh/houseplan-card/issues/1743)\n\n## English\n\nThe 3D view uses fewer commands to draw device icons and outlines. House Plan reuses prepared furniture geometry and the renderer for imported model previews. Room tint no longer flickers over low furniture and imported models as you rotate the plan. [#1747](https://github.com/Matysh/houseplan-card/issues/1747) · [#1755](https://github.com/Matysh/houseplan-card/issues/1755) · [#1756](https://github.com/Matysh/houseplan-card/issues/1756)\n\nNew spaces open with a selected default name, ready to change. An empty name is flagged only when you leave the field. The README now shows how to draw a first floor with an AI agent connected to Home Assistant through MCP. [#1757](https://github.com/Matysh/houseplan-card/issues/1757) · [#1743](https://github.com/Matysh/houseplan-card/issues/1743)\n\n[Состав версии / Full changelog](https://github.com/Matysh/houseplan-card/milestone/23)\n",
+        "technical": {
+          "ru": "## v2.1.2-beta.2 — 2026-12-10\n\n- В обеих версиях README описан быстрый старт с ИИ-агентом, подключённым через MCP (#1743).\n- Тест оформления комнат дожидается повторного сохранения: намеренный отказ больше не ломает чистый прогон мутационной проверки (#1758).\n- При создании пространства название по умолчанию сразу выделяется, а ошибка появляется, только если оставить поле пустым и уйти из него (#1757).\n- Заливка комнат и детали пола больше не мерцают поверх низкой мебели и импортированных моделей в 3D (#1756).\n- Сокращено число команд отрисовки устройств и их обводок в 3D без изменения внешнего вида и выбора (#1755).\n- Переиспользуем подготовленную геометрию каталога и WebGL-рендерер превью импортированных моделей (#1747).",
+          "en": "## v2.1.2-beta.2 — 2026-12-10\n\n- Explain how to start a floor plan with an AI agent connected through MCP in both READMEs (#1743).\n- Wait for the retried save in the room appearance browser check, so the deliberately refused write no longer fails the clean mutation guard (#1758).\n- Open new spaces with a selected default name, and show a required-field error only after leaving the name empty (#1757).\n- Keep 3D room tint and floor overlays from flickering over low furniture and imported models (#1756).\n- Draw 3D device bodies and outlines in fewer GPU commands without changing their appearance or hit targets (#1755).\n- Reuse prepared 3D catalog geometry and the WebGL renderer for imported model previews (#1747)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -651489,7 +651673,8 @@
     "ship-review:prepare:999ac1dd-ad64-4ed8-aebb-05285fa20c4b": "aeba8e34f61f610c8a9eb2ab17c9d762e65c6a878c812d07f1b394bbc6cb9471",
     "ship-review:result:9438953a-cdc7-40d1-ab83-80346346fc6f": "dcb4bbc2fbb104752d41f8f03fac522795505de0bf91dd039849256c50625f47",
     "beta212b2-20261210:publish-verified:runner-report": "9fa79907e2e1909882850906f8506c4d149a500b70074226f4f2f3609f4e340d",
-    "beta212b2-20261210:publish-verified:metrics": "a1742fb54db82eae3855b8f3520eccf0d9de1f37fbfe1c8a69e5e71d63b367a3"
+    "beta212b2-20261210:publish-verified:metrics": "a1742fb54db82eae3855b8f3520eccf0d9de1f37fbfe1c8a69e5e71d63b367a3",
+    "beta212b2-20261210:publish-verified:prepared:bce366ca-5393-444d-87c5-d38fb76c821b": "951444f45fd92a1629b617183ba2a6daed8207ff2d96305fb4c644a3c4619412"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
