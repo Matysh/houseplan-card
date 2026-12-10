@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39858,
-  "nextTicket": 969,
+  "revision": 39859,
+  "nextTicket": 970,
   "nextFence": 969,
   "tasks": {
     "934": {
@@ -6756,14 +6756,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1747-webgl-batches",
-      "materialSha": "68512346e9cc47022154f029cdbae73caed0657f",
+      "materialSha": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 968,
-      "queued": false,
+      "ticket": 969,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796867860125,
-      "reviewEntry": 2,
+      "readyAt": 1796868034218,
+      "reviewEntry": 3,
       "patchId": "9ab1b95dd55edc69a2d02b8a526af214cfc51bb4",
       "changedFiles": [
         "demo/helpers/bundled-glb-module.mjs",
@@ -6791,7 +6791,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reason": "checks-failed",
       "notice": {
         "key": "2:checks-failed",
         "reason": "checks-failed",
@@ -7969,7 +7968,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1747
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8290,6 +8291,28 @@
           "entry": 2,
           "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
           "eventId": "finish:3413ee3e-3d95-430f-bf9f-4785bbc09bb8:finish:3:return:return:1747"
+        }
+      }
+    },
+    "finish:38e3f9a9-0df4-42f0-8785-ef9c0e12a036": {
+      "digest": "72571b2ed7a27349cd39247e566fcac4c4c4b626a52671f2b5c7d510a231911b",
+      "issue": 1747,
+      "message": {
+        "kind": "queued",
+        "issue": 1747,
+        "at": 1796868034218,
+        "entry": 3,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
+        "evidence": {
+          "id": "20261210T013549127-2e989d90",
+          "name": "Тесты для задачи #1747 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1747-local/.git/process-next/runs/20261210T013549127-2e989d90/report.json",
+          "materialSha": "765210e19627dee39681da6703aacac77a14b826",
+          "status": "passed",
+          "finishedAt": "2026-12-10T01:37:58.928Z",
+          "failures": []
         }
       }
     }
