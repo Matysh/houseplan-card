@@ -4,8 +4,7 @@
  *
  * Dirty считается сравнением нормализованного черновика со снимком, сделанным
  * при открытии диалога. Ничего не персистится: снимок живёт в памяти рантайма и
- * привязан к хосту — `SpaceDialogState` не получает ни одного нового ключа
- * (ТЗ: состояние диалога не меняется).
+ * привязан к хосту. Состояние взаимодействия с формой не входит в сравнение.
  *
  * Модуль лежит в `editors/`, а не в `space-dialog.ts`: тот входит в стартовый
  * граф, а эта логика нужна только открытому диалогу (К8).
@@ -26,6 +25,7 @@ const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
   'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect', 'cellCmInput',
   'tempMinInput', 'tempMaxInput', 'northDegInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
   'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput', 'roomLabelHeightInput',
+  'titleErrorRevealed',
 ]);
 
 /** Нормализованный отпечаток черновика: только настройки, ключи по алфавиту. */

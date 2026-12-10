@@ -73,6 +73,11 @@ export interface SpaceFormPort {
 
 const set = (port: SpaceFormPort, next: SpaceDialogState): void => { port.host._spaceDialog = next; };
 
+const selectInitialTitle = {
+  once: true,
+  handleEvent(event: FocusEvent) { (event.currentTarget as HTMLInputElement).select(); },
+};
+
 /**
  * #819: «Удалить» ended blocked — the first time, again after the body was
  * scrolled away, or after the server's `space_in_use`. The warning is the last
@@ -120,7 +125,10 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
   const { st } = settingsCopy(host);
   const id = (name: string) => `${port.idPrefix}-${name}`;
   const problems = spaceDialogProblems(d, port.idPrefix, host._imperial);
-  const problemFor = (fieldId: string) => problems.find((p) => p.field === fieldId);
+  // Empty names always block saves, even while the new-space field is being edited.
+  const visibleProblems = d.mode === 'create' && !d.titleErrorRevealed
+    ? problems.filter(p => p.message !== 'space.error_title') : problems;
+  const problemFor = (fieldId: string) => visibleProblems.find((p) => p.field === fieldId);
   const dirty = spaceDialogDirty(host, d);
   const canSave = canSaveSpaceDialog(d, dirty, problems.length > 0);
   const importing = host._importTotal > 0 && d.mode === 'create';
@@ -148,7 +156,7 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
     if (discard) close(); else dialog?.rejectClose?.();
   };
   const reviewFirst = () => {
-    const first = problems[0];
+    const first = visibleProblems[0];
     if (!first) return;
     const root = host.renderRoot as ParentNode;
     const node = root.querySelector<HTMLElement>(`#${first.field}`);
@@ -175,8 +183,8 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
     requestClose,
     body: html`<div class="body hpf-form">${sections.map(section => section.body)}${notices}</div>`,
     footer: html`<div class="row dialog-action-footer hpf-footer hpf-footer-space ${port.northControl ? 'hpf-footer-object' : ''}" slot="footer">
-      ${footerStatus(problems.length
-        ? { action: textLink(st('dialog.review_fields', { n: String(problems.length) }), reviewFirst, {action:'review-fields'}) }
+      ${footerStatus(visibleProblems.length
+        ? { action: textLink(st('dialog.review_fields', { n: String(visibleProblems.length) }), reviewFirst, {action:'review-fields'}) }
         : port.northControl ? {text:st(dirty ? 'dialog.dirty' : 'dialog.saved')} : {})}
       ${d.mode === 'edit' && port.copySpace
         ? html`<div class="dialog-action-group dialog-action-copy">
@@ -200,7 +208,7 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
           : nothing}
         <button class="btn ghost" data-hp="dialog-cancel" @click=${requestClose}>${t('btn.cancel')}</button>
         <button class="btn on" data-hp="dialog-confirm" @click=${() => port.save()} ?disabled=${!canSave}
-          title=${problems[0] ? st(problems[0].message) : ''}>
+          title=${visibleProblems[0] ? st(visibleProblems[0].message) : ''}>
           <ha-icon icon="mdi:check"></ha-icon><span class="hpf-save-label">${d.busy ? '…' : t('btn.save')}</span>
         </button>
       </div>
@@ -220,6 +228,7 @@ function renderBasics(port: SpaceFormPort, d: SpaceDialogState, id: (n: string) 
   const savedCellCm = saved && Number(saved.cell_cm) > 0 ? Number(saved.cell_cm) : null;
   const scaleChanged = savedCellCm !== null && Math.abs(d.cellCm - savedCellCm) > 1e-9;
   const titleProblem = problemFor(id('title'));
+  const titleAutofocus = d.mode === 'create' && !host._importTotal && d.title === t('space.new');
   const scaleProblem = problemFor(id('cell-cm'));
   const planProblem = problemFor(id('plan'));
   return formCard({
@@ -235,7 +244,19 @@ function renderBasics(port: SpaceFormPort, d: SpaceDialogState, id: (n: string) 
           control: html`<input data-hp="field" data-field=${id('title')} id=${id('title')} class="hpf-input" type="text" maxlength="80"
             placeholder=${t('space.title_ph')} .value=${d.title}
             aria-invalid=${titleProblem ? 'true' : nothing}
-            @input=${(e: Event) => set(port, { ...d, title: (e.target as HTMLInputElement).value })} />`,
+            ?autofocus=${titleAutofocus} @focus=${titleAutofocus ? selectInitialTitle : nothing}
+            @input=${(e: Event) => {
+              const current = host._spaceDialog;
+              if (!current) return;
+              const title = (e.currentTarget as HTMLInputElement).value;
+              set(port, current.mode === 'create'
+                ? { ...current, title, titleErrorRevealed: false } : { ...current, title });
+            }}
+            @blur=${() => {
+              const current = host._spaceDialog;
+              if (current?.mode === 'create' && !current.title.trim() && !current.titleErrorRevealed)
+                set(port, { ...current, titleErrorRevealed: true });
+            }} />`,
         }),
         field({
           label: t('space.scale_label'), htmlFor: id('cell-cm'), help: port.help('space.cell_cm.help'),

@@ -16,7 +16,7 @@ const hassFor = (state, attributes) => ({
 
 test('#920 shared space drafts retain legacy source, display, fill and calibration defaults', () => {
   for (const imperial of [false, true]) {
-    const created = newSpaceDialogDraft(imperial);
+    const created = newSpaceDialogDraft(imperial, 'New space');
     assert.equal(created.source, 'draw'); // #1081: new dialogs default to manual drawing.
     assert.equal(created.showNames, true); assert.equal(created.displayTouched, false);
     assert.equal(created.customFill.a, 0); assert.equal(created.labelCo2, false);

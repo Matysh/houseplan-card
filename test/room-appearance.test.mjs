@@ -45,7 +45,7 @@ test('appearance read boundary rejects malformed tokens without truthy-zero fall
   assert.deepEqual(appearanceColorOf({c:'#112233',a:0},fallback),{c:'#112233',a:0});
 });
 test('space drafts preserve legacy alpha and unknown colour siblings; fresh defaults are local', () => {
-  const draft=newSpaceDialogDraft(false);
+  const draft=newSpaceDialogDraft(false, 'New space');
   assert.deepEqual(draft.nameColor,{c:'#55606c',a:0.8});
   assert.equal(draft.customFill.a,0);
   assert.deepEqual(draft.wallFill,{c:'#ffffff',a:1});

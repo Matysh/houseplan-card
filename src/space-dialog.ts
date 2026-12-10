@@ -22,6 +22,8 @@ export interface SpaceDialogState {
   mode: 'edit' | 'create';
   spaceId?: string;
   title: string;
+  /** Required-title message for a new space; never persisted. */
+  titleErrorRevealed?: boolean;
   planUrl: string | null;
   planFile: { ext: string; blob: Blob; aspect: number; name: string } | null;
   /** Server-side plan picker state; asset files are never inferred garbage. */

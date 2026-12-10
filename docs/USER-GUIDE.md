@@ -260,6 +260,8 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 
 &emsp;&emsp;A space may represent a floor, garden, garage or separate structure. It stores its image, grid scale, geometry, Background layer and display overrides.
 
+&emsp;&emsp;The name **New space** is already selected when you create a space manually. Keep it or type another name. If you clear the name, the required-field message appears when you leave the field.
+
 &emsp;&emsp;A new space always opens Plan and scale with Draw it myself selected. In image mode, Already uploaded becomes available when stored images exist. Subsequent choices remain in the open draft.
 
 ### Plan source

@@ -97,8 +97,8 @@ try {
       check('all skipped: no space or revision written', await persisted(), { spaces: [], rendered: [], rev: 1 });
       await empty.locator('[data-hp="create-space"]').click();
       await form.waitFor();
-      check('manual: empty name and no import controls',
-        await name.inputValue() === '' && await skip.count() === 0 && !(await title.innerText()).includes('Floor'));
+      check('manual: default name and no import controls',
+        await name.inputValue() === 'New space' && await skip.count() === 0 && !(await title.innerText()).includes('Floor'));
       await name.fill('   ');
       check('manual: whitespace name is not valid', await save.isDisabled());
       await name.fill('Manual plan');

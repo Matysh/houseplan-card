@@ -60,7 +60,7 @@ export class HouseplanOnboardingRuntime {
       this.host._spaceDialog = savedSpaceDialogDraft(sp, this.host._imperial, this.host._serverCfg?.settings?.bg_mode, this.host._serverCfg?.settings);
       return;
     }
-    this.host._spaceDialog = newSpaceDialogDraft(this.host._imperial);
+    this.host._spaceDialog = newSpaceDialogDraft(this.host._imperial, this.host._t('space.new'));
     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
     rememberSpaceDialogBaseline(this.host, this.host._spaceDialog);
     loadSpacePlanList(this.host);
@@ -341,7 +341,7 @@ export class HouseplanOnboardingRuntime {
   public _openNextImport(): void {
     const title = this.host._importQueue.shift();
     if (title === undefined) return;
-    this.host._spaceDialog = { ...newSpaceDialogDraft(this.host._imperial), title, customFill: null };
+    this.host._spaceDialog = { ...newSpaceDialogDraft(this.host._imperial, title), customFill: null };
     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
     rememberSpaceDialogBaseline(this.host, this.host._spaceDialog);
     loadSpacePlanList(this.host);

@@ -123,7 +123,7 @@ try {
  check('space-settings-uses-current-space',await spaceDialog.locator('#space-title').inputValue(),'Second floor');
  await spaceDialog.locator('[slot="footer"] [data-hp="dialog-cancel"]').click();await spaceDialog.waitFor({state:'detached'});await settle();
  await trigger.click();await menu.locator('[data-action="space-add"]').click();await spaceDialog.waitFor();
- check('add-space-opens-create',await spaceDialog.locator('#space-title').inputValue(),'');
+ check('add-space-opens-create',await spaceDialog.locator('#space-title').inputValue(),'Nouvel espace');
  await spaceDialog.locator('[slot="footer"] [data-hp="dialog-cancel"]').click();await spaceDialog.waitFor({state:'detached'});await settle();
  // A sole available space is always a plain label, including pinned Lovelace.
  await page.evaluate(async()=>{const id=window.__card._space;await window.__hpTest.setServerConfig(cfg=>{

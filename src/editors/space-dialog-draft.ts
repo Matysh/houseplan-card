@@ -18,10 +18,10 @@ interface SavedSpace {
   settings?: Record<string, unknown>;
 }
 
-export function newSpaceDialogDraft(imperial: boolean): SpaceDialogState {
+export function newSpaceDialogDraft(imperial: boolean, title: string): SpaceDialogState {
   const cellCm = newSpaceCellCm(imperial);
   return {
-    mode: 'create', title: '', planUrl: null, planFile: null,
+    mode: 'create', title, planUrl: null, planFile: null,
     ...initialSpaceDisplayDraft('draw'), hideDecor: false, hideOpenings: false, zeroWallStyle: 'dashed',
     roomColor: DEFAULT_ROOM_COLOR, roomOpacity: DEFAULT_ROOM_OPACITY, fillMode: 'custom',
     nameColor: { ...DEFAULT_NAME_COLOR }, wallFill: { ...DEFAULT_WALL_FILL }, transparentWalls3d: false,

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Open new spaces with a selected default name, and show a required-field error only after leaving the name empty (#1757).
 - Keep 3D room tint and floor overlays from flickering over low furniture and imported models (#1756).
 - Draw 3D device bodies and outlines in fewer GPU commands without changing their appearance or hit targets (#1755).
 - Reuse prepared 3D catalog geometry and the WebGL renderer for imported model previews (#1747).

@@ -25,7 +25,7 @@ test('#1081 furniture mouse threshold is 8 CSS pixels Manhattan and crossing is 
 });
 
 test('#1081 new-space source is manual, list loading preserves edits and cannot dirty the draft', async () => {
-  const response = deferred(), draft = newSpaceDialogDraft(false), before = spaceDialogDraftKey(draft);
+  const response = deferred(), draft = newSpaceDialogDraft(false, 'New space'), before = spaceDialogDraftKey(draft);
   assert.equal(draft.source, 'draw'); assert.equal(draft.showBorders, true); assert.equal(draft.showNames, true);
   const host = { _spaceDialog: draft, hass: { callWS: () => response.promise } };
   loadSpacePlanList(host);
@@ -39,8 +39,8 @@ test('#1081 new-space source is manual, list loading preserves edits and cannot 
 
 test('#1081 stale, failed and closed plan-list requests never populate another session', async () => {
   const old = deferred(), newer = deferred(), responses = [old, newer];
-  const host = { _spaceDialog: newSpaceDialogDraft(false), hass: { callWS: () => responses.shift().promise } };
-  loadSpacePlanList(host); host._spaceDialog = newSpaceDialogDraft(false); loadSpacePlanList(host);
+  const host = { _spaceDialog: newSpaceDialogDraft(false, 'New space'), hass: { callWS: () => responses.shift().promise } };
+  loadSpacePlanList(host); host._spaceDialog = newSpaceDialogDraft(false, 'New space'); loadSpacePlanList(host);
   old.resolve({ plans: [{ name: 'stale.png' }] }); await tick();
   assert.equal(host._spaceDialog.saved, null);
   newer.reject(new Error('offline')); await tick();

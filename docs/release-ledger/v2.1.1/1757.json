@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1757,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "Fixes the premature required-field error when opening the existing new-space form in stable."
+}

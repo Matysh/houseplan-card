@@ -195,7 +195,7 @@ test('#631 space dialog: every transient key is ignored, a real setting makes it
   const transient = {
     busy: true, pickSaved: true, saved: [{ name: 'a.png' }], savedBusy: true, savedAspect: 1.5,
     cellCmInput: '5,0', tempMinInput: '', tempMaxInput: 'x', northDegInput: '12',
-    cellCmTouched: true, displayTouched: true, deleteBlockers: ['r1'], copy: { busy: true },
+    cellCmTouched: true, displayTouched: true, titleErrorRevealed: true, deleteBlockers: ['r1'], copy: { busy: true },
   };
   for (const [k, v] of Object.entries(transient)) {
     assert.equal(spaceDialogDirty(host, spaceDraft({ [k]: v })), false, k);
