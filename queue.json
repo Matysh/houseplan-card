@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 40216,
-  "nextTicket": 974,
+  "revision": 40217,
+  "nextTicket": 975,
   "nextFence": 974,
   "tasks": {
     "934": {
@@ -7014,6 +7014,20 @@
         "status": "published",
         "sourceSha": "f761140fbdbbda70e7c4140a8d0303367280c828"
       }
+    },
+    "1758": {
+      "issue": 1758,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1758-room-appearance-guard",
+      "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 974,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796923475957,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -7929,7 +7943,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1758
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7959,6 +7975,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f": {
+      "digest": "94f9feda8b123ae4aba572780eac083a51b2e58713926bbcad10495b9d1b64ad",
+      "issue": 1758,
+      "message": {
+        "kind": "queued",
+        "issue": 1758,
+        "at": 1796923475957,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9"
       }
     }
   },
