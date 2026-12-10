@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39833,
-  "nextTicket": 968,
+  "revision": 39834,
+  "nextTicket": 969,
   "nextFence": 968,
   "tasks": {
     "934": {
@@ -6756,14 +6756,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1747-webgl-batches",
-      "materialSha": "765210e19627dee39681da6703aacac77a14b826",
+      "materialSha": "68512346e9cc47022154f029cdbae73caed0657f",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 967,
-      "queued": false,
+      "ticket": 968,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796866528963,
-      "reviewEntry": 1,
+      "readyAt": 1796867860125,
+      "reviewEntry": 2,
       "patchId": "838f05aa85008e24e1b72eb67ae83987156f7609",
       "changedFiles": [
         "demo/helpers/bundled-glb-module.mjs",
@@ -6789,21 +6789,7 @@
         "finishedAt": "2026-12-10T01:37:58.928Z",
         "failures": []
       },
-      "reviewRound": 1,
-      "reviewRequest": "review:1747:1:838f05aa85008e24e1b72eb67ae83987156f7609:f65e1f1faa005ad5a77c4cff846f75afe86468b6",
-      "reviewMaterial": {
-        "materialSha": "765210e19627dee39681da6703aacac77a14b826",
-        "expectedBase": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
-        "patchId": "838f05aa85008e24e1b72eb67ae83987156f7609"
-      },
-      "reviewRetry": {
-        "requestId": "review:1747:1:838f05aa85008e24e1b72eb67ae83987156f7609:f65e1f1faa005ad5a77c4cff846f75afe86468b6",
-        "eventId": "github:48450004593:1:tick:0:review-retry",
-        "at": 1796866720948,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "owner-stopped"
+      "reviewRound": 1
     },
     "1748": {
       "issue": 1748,
@@ -7971,7 +7957,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1747
+  ],
   "active": null,
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8202,6 +8190,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:3413ee3e-3d95-430f-bf9f-4785bbc09bb8": {
+      "digest": "ced08294626296d32cedbf8cc159994b0845a9447a0bb979d8b1bb5e2295caf1",
+      "issue": 1747,
+      "message": {
+        "kind": "queued",
+        "issue": 1747,
+        "at": 1796867860125,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "68512346e9cc47022154f029cdbae73caed0657f",
+        "evidence": {
+          "id": "20261210T013549127-2e989d90",
+          "name": "Тесты для задачи #1747 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1747-local/.git/process-next/runs/20261210T013549127-2e989d90/report.json",
+          "materialSha": "765210e19627dee39681da6703aacac77a14b826",
+          "status": "passed",
+          "finishedAt": "2026-12-10T01:37:58.928Z",
+          "failures": []
+        }
       }
     }
   },
