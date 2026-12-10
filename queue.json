@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40521,
+  "revision": 40522,
   "nextTicket": 980,
   "nextFence": 980,
   "tasks": {
@@ -7091,9 +7091,15 @@
       "status": "S6-in-progress",
       "readyAt": 1796940955219,
       "reviewEntry": 1,
-      "automationError": "automation-error",
-      "automationSince": 1796941029530,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      "patchId": "083db3b9e7555d9ee33987ac7bddfcf70e7e1f27",
+      "changedFiles": [
+        "demo/smoke_opening_lock_3d.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.1/1762.json",
+        "src/card-plan-3d.ts",
+        "src/houseplan-card.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8016,10 +8022,11 @@
     "token": "979:finish:e774a941-924a-45eb-a8fd-ccdae89a1fa0:finish:1:admit",
     "fence": 979,
     "materialSha": "e1633ee66c1ad849062b6a76d4ed8cbedc6b0e22",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "2aee8125a64b39c3435be4afe9ac872353476837",
+    "phase": "testing",
     "admittedAt": 1796940962329,
-    "expiresAt": 1796941387792
+    "expiresAt": 1796941397367,
+    "patchId": "083db3b9e7555d9ee33987ac7bddfcf70e7e1f27"
   },
   "events": {
     "github:48660374788:1:completions:message:cc041e682a1ee9d96661e7676cee524692e2d6aa8fd2b2426a62b8c3b63db92c": {
@@ -8052,6 +8059,10 @@
     },
     "finish:4a4d4979-1a11-4ec2-a904-a1914b15ef82": {
       "digest": "5950dff89798291ac304eb90c9b4e3d61813bbaeb35d200a6cb5ab351c735bb2",
+      "issue": 1762
+    },
+    "finish:e774a941-924a-45eb-a8fd-ccdae89a1fa0:finish:3:synchronized": {
+      "digest": "3f67b29e10320a364b8b1e8dab1d45baddc7ccd2c4744cb01d0cae46f8199271",
       "issue": 1762
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
