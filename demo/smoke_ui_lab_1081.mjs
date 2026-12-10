@@ -35,9 +35,19 @@ try {
     await window.__hpTest.setMode('plan'); await window.__hpTest.openSpaceDialog('create');
   });
   const dialog = card.locator('hp-dialog[data-kind="space"]');
+  const savedStatus = dialog.locator('[slot="footer"]').getByText('All changes saved', { exact: true });
+  const dirtyStatus = dialog.locator('[slot="footer"]').getByText('Unsaved changes', { exact: true });
   check('space.new_starts_at_plan', await dialog.locator('[data-hp="settings-section"][data-section="basics"]').getAttribute('aria-current'), 'page');
   check('space.new_source_manual', await page.evaluate(() => window.__card._spaceDialog.source), 'draw');
   check('space.default_name_is_savable', await dialog.locator('[data-hp="dialog-confirm"]').isEnabled(), true);
+  check('space.new_has_no_saved_status', await savedStatus.count(), 0);
+  const name = dialog.locator('#space-title');
+  const suggested = await name.inputValue();
+  await name.fill('Temporary draft');
+  await page.evaluate(() => window.__card.updateComplete);
+  check('space.changed_new_draft_has_unsaved_status', await dirtyStatus.isVisible(), true);
+  await name.fill(suggested);
+  await page.evaluate(() => window.__card.updateComplete);
   check('space.new_has_no_false_dirty', await close(dialog), false);
   await page.evaluate(() => window.__hpTest.openSpaceDialog('create'));
   await imageSource(dialog);
@@ -102,6 +112,7 @@ try {
   }
   await page.evaluate(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.openSpaceDialog('edit', 'ui'); });
   check('space.unchanged_edit_cannot_save', await dialog.locator('[data-hp="dialog-confirm"]').isDisabled(), true);
+  check('space.unchanged_edit_has_saved_status', await savedStatus.isVisible(), true);
   await dialog.locator('[data-hp="space-delete"]').click();
   const blocked = dialog.locator('.hpf-callout:has([data-action="space-delete-devices"])');
   await blocked.waitFor();

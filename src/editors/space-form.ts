@@ -185,7 +185,8 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
     footer: html`<div class="row dialog-action-footer hpf-footer hpf-footer-space ${port.northControl ? 'hpf-footer-object' : ''}" slot="footer">
       ${footerStatus(visibleProblems.length
         ? { action: textLink(st('dialog.review_fields', { n: String(visibleProblems.length) }), reviewFirst, {action:'review-fields'}) }
-        : port.northControl ? {text:st(dirty ? 'dialog.dirty' : 'dialog.saved')} : {})}
+        : port.northControl && (dirty || d.mode === 'edit')
+          ? { text: st(dirty ? 'dialog.dirty' : 'dialog.saved') } : {})}
       ${d.mode === 'edit' && port.copySpace
         ? html`<div class="dialog-action-group dialog-action-copy">
             <button data-hp="action" data-action="space-copy" class="btn ghost hpf-mobile-icon" aria-label=${t('btn.copy')} title=${t('btn.copy')}

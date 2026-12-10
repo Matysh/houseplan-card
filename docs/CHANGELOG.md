@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Do not show “All changes saved” before a new space has been created (#1764).
+
 - Verify separately that a new space can use the default name and that cancelling a clean draft needs no discard confirmation (#1763).
 
 - Check the wall-node editor's static dependencies without allowing unrelated lazy chunks (#1760).

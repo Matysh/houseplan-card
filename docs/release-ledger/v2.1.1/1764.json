@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1764,
+  "baseStable": "v2.1.1",
+  "category": "line-fix",
+  "rationale": "Fixes the misleading saved status on a valid new-space draft introduced by the default-name behavior in #1757."
+}
