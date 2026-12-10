@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2303,
+  "revision": 2304,
   "active": "beta212b2-20261210",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -631200,14 +631200,14 @@
       "kind": "beta",
       "branch": "release/2.1.2-beta.2",
       "sourceSha": "0045843c475a8347b59a2a917c7f813c2ae729c1",
-      "sha": "0045843c475a8347b59a2a917c7f813c2ae729c1",
+      "sha": "8a6b9f7926de51030531b06557105095693f4ebb",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
-        "tag": "v2.1.2-beta.2",
-        "candidate": "0045843c475a8347b59a2a917c7f813c2ae729c1",
+        "tag": null,
+        "candidate": "8a6b9f7926de51030531b06557105095693f4ebb",
         "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
         "issues": [
           {
@@ -631383,7 +631383,14 @@
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
-      "portToDev": [],
+      "portToDev": [
+        {
+          "from": "0045843c475a8347b59a2a917c7f813c2ae729c1",
+          "to": "8a6b9f7926de51030531b06557105095693f4ebb",
+          "syncMode": "merge",
+          "status": "pending"
+        }
+      ],
       "diagnostics": []
     }
   },
@@ -638878,7 +638885,8 @@
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:5d0995f3-28b4-4b1f-b809-616fcd6dbbc0": "065048450d03b34efbe3d596648037092d1b1e4679077c626d6b17b26007cba5",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:42a41f78-f144-460d-8699-4ff673eb3149": "1b22f8042c198f3168fc5c3c12ca3290e43513bb7a8f35767770761e73ed5246",
     "beta212b1-20261210:publish:c04e42715711421a37404184a7c8c4434d830f4f:completion:5d7478be-d788-4b36-801e-8e2ab6ccde27": "a0a128cbcc6f35401f8bf83ec231f705d0359b5e2ea0fd6175b35030b89f3dcc",
-    "beta212b2-20261210:create": "eb0eed20888113516d5fee82d2e0db288a591dfa705465fae030a3f25b8dec15"
+    "beta212b2-20261210:create": "eb0eed20888113516d5fee82d2e0db288a591dfa705465fae030a3f25b8dec15",
+    "beta212b2-20261210:prepared-material": "5772c5c8d63115e172766c78fda7acf8835c99c675b11d63f4ea27f8516ec079"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
