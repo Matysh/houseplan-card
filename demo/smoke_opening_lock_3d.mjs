@@ -80,6 +80,11 @@ try {
   for (const id of ['lock-a', 'lock-b']) {
     const position = await center(id);
     assert.equal(await page.evaluate(([x, y]) => window.__card._plan3dHost.pickPaintedDevice(x, y), position), '\0lock:' + id);
+    const owner = await lock(id).evaluate((target, [clientX, clientY]) => {
+      const card = window.__card;
+      return card._planGestureOwner({ clientX, clientY, composedPath: () => [target, card._stageEl] });
+    }, position);
+    assert.deepEqual(owner, { kind: 'interactive' }, 'a painted door lock owns the gesture instead of the room');
   }
   await open('lock-a', 'mouse');
   await open('lock-b', 'touch');

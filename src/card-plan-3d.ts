@@ -19,7 +19,8 @@ export type Plan3dRuntime = typeof import('./plan-3d-runtime');
 const ISO_RETRY_ASSET = '__HOUSEPLAN_ISO_RETRY_ASSET__';
 const vacuumSelector = '.vacpuck[data-hp-3d-vacuum]';
 // Internal pick IDs must not resolve to the placed dock or any other device.
-const vacuumPickId = (mid: string) => '\0vacuum:' + mid;
+const vacuumPickPrefix = '\0vacuum:';
+const vacuumPickId = (mid: string) => vacuumPickPrefix + mid;
 const lockSelector = '.oplock[data-hp-world]';
 const lockPickPrefix = '\0lock:';
 const lockPickId = (id: string) => lockPickPrefix + id;
@@ -455,8 +456,19 @@ export class CardPlan3d {
 
   openingLockAt(x: number, y: number): string | undefined {
     if (!this.locks?.size || !this.host?.canvas.hasAttribute('data-hp-plan-3d-ready') || this.recovering) return;
-    const picked = this.host.pick(x, y);
-    return picked?.startsWith(lockPickPrefix) ? picked.slice(lockPickPrefix.length) : undefined;
+    return this.openingLockForPick(this.host.pick(x, y));
+  }
+
+  private openingLockForPick(picked: string | undefined): string | undefined {
+    if (!picked?.startsWith(lockPickPrefix)) return;
+    const openingId = picked.slice(lockPickPrefix.length);
+    return this.locks?.has(openingId) ? openingId : undefined;
+  }
+
+  /** Scene IDs also identify decorative geometry; only native controls own gestures. */
+  isEmbeddedControlPick(picked: string): boolean {
+    return !this.recovering && (!!this.openingLockForPick(picked)
+      || (!!this.vacuumFrame && picked.startsWith(vacuumPickPrefix)));
   }
 
   sync(): void {

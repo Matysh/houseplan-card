@@ -4,6 +4,7 @@
 
 - Check the wall-node editor's static dependencies without allowing unrelated lazy chunks (#1760).
 - Target the actual furniture outline in browser tests that exercise clicking on its stroke (#1761).
+- Keep 3D room gestures through non-interactive scenery while still giving device and door-lock controls priority (#1762).
 
 ## v2.1.2-beta.2 — 2026-12-10
 

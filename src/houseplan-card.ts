@@ -10939,7 +10939,11 @@ export class HouseplanCard extends LitElement {
       const space = point && this._spaceModel();
       if (!point || !space) return undefined;
       return this._roomInSection(space, [...point])?.id || null;
-    }, () => !!this._plan3dHost?.pick(event.clientX, event.clientY));
+    }, () => {
+      const picked = this._plan3dHost?.pick(event.clientX, event.clientY);
+      return !!picked && (this._spatial.isEmbeddedControlPick(picked)
+        || this._renderDevices.some(device => device.id === picked && device.space === this._space));
+    });
   }
 
   private _spatialRoomHoverAccent = '#039be5';

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "issue": 1762,
+  "baseStable": "v2.1.1",
+  "category": "line-fix",
+  "rationale": "Repairs room gesture arbitration regressed by the native door-lock badges introduced by #1748 after v2.1.1."
+}
