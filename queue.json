@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40222,
+  "revision": 40223,
   "nextTicket": 975,
   "nextFence": 975,
   "tasks": {
@@ -7025,7 +7025,7 @@
       "ownerDecision": null,
       "ticket": 974,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1796923475957,
       "reviewEntry": 1,
       "patchId": "2ea57b1a82543c1e2bf72285ef85bee93ec3f638",
@@ -7034,7 +7034,16 @@
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.1/1758.json"
-      ]
+      ],
+      "s6": {
+        "id": "20261210T172456612-4f906cf3",
+        "name": "Тесты для задачи #1758 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1758-wsl/.git/process-next/runs/20261210T172456612-4f906cf3/report.json",
+        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
+        "status": "passed",
+        "finishedAt": "2026-12-10T17:26:04.942Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7958,9 +7967,9 @@
     "fence": 974,
     "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
     "expectedBase": "f761140fbdbbda70e7c4140a8d0303367280c828",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1796923480833,
-    "expiresAt": 1796923839362,
+    "expiresAt": 1796927166180,
     "patchId": "2ea57b1a82543c1e2bf72285ef85bee93ec3f638"
   },
   "events": {
@@ -8036,6 +8045,34 @@
         "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:3:s6-complete": {
+      "digest": "df40b31b5d2a49728e542ce69a47403e87593b64ac7a764091fd4dc5c6be9d89",
+      "issue": 1758,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1758,
+        "at": 1796923566180,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
+        "phase": "review",
+        "evidence": {
+          "id": "20261210T172456612-4f906cf3",
+          "name": "Тесты для задачи #1758 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1758-wsl/.git/process-next/runs/20261210T172456612-4f906cf3/report.json",
+          "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
+          "status": "passed",
+          "finishedAt": "2026-12-10T17:26:04.942Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
