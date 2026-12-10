@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2362,
+  "revision": 2363,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -657442,7 +657442,8 @@
           "from": "0b09e692775389431da853351155aa28ee78fe66",
           "to": "ae63b4d669c1a55f3ebe5616b59be3c66b70c616",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "0569ea093e5b5bfe9501f6d053ad1c11952109a2"
         }
       ],
       "diagnostics": [],
@@ -658100,7 +658101,8 @@
           "sha": "28ae0d8662c9e37a4c328405a0a285e84dfe4ca4"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "0569ea093e5b5bfe9501f6d053ad1c11952109a2",
           "issue": 1767,
           "branch": "issue/1767-release-return-ae63b4d669c1",
           "worktree": "/home/sergey/hp-beta212b3-wsl/artifacts/process-next/return-worktrees/ae63b4d669c1",
@@ -665626,7 +665628,8 @@
     "beta212b3-20261211:publish-verified:completion:57a9624e-5aee-4685-8d9b-36c01d72d3b2": "3729332e37bd246148bfe89fb76323066307f7005ed5e87226e0960b6c1aa2b9",
     "beta212b3-20261211:publish-verified:completion:b01a091b-6449-4090-8cc3-cba315cb3d73": "a225dc2f7d28ea3e4233e4fc9c3a6df5a8c692618a579c69ded6d6383550bdb5",
     "beta212b3-20261211:publish-verified:completion:5621f19d-e2d3-409e-b831-a798b8d8379d": "d6eecc8d26f3b0d6368f9c9d6f086504fea38e155a062c4f67cce6635d869037",
-    "beta212b3-20261211:publish-verified:completion:d0850b61-d94c-4851-84a9-03a8f634171f": "b15290c196704225c323dd248a00b5fb214bf60a983638be599bc63c9cb6b308"
+    "beta212b3-20261211:publish-verified:completion:d0850b61-d94c-4851-84a9-03a8f634171f": "b15290c196704225c323dd248a00b5fb214bf60a983638be599bc63c9cb6b308",
+    "beta212b3-20261211:publish-verified:completion:36c0ae14-7c23-4208-941a-8c4360ef9f5e": "72f6912c3ea3cf82640a7a19ec8726b6d472bbc3a93213b048b04edea9cbdc14"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
