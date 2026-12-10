@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40202,
+  "revision": 40203,
   "nextTicket": 974,
   "nextFence": 974,
   "tasks": {
@@ -4532,43 +4532,6 @@
         "sourceSha": "42623ebbb5cc21abb6a5cd1db14dcac5e5accf54"
       }
     },
-    "1679": {
-      "issue": 1679,
-      "branch": "codex/1679-data-contract",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "0864fdc76d5b28897b8ea371da67499c6c809dfe",
-      "mergedSha": "22ca85438da88c5efc616d4067c4c42ff762a8a4",
-      "mergedAt": 1796462877595,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 21
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "22ca85438da88c5efc616d4067c4c42ff762a8a4"
-      }
-    },
     "1680": {
       "issue": 1680,
       "branch": "codex/1680-copy-device-positions",
@@ -7048,7 +7011,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "f761140fbdbbda70e7c4140a8d0303367280c828"
       }
     }
   },
@@ -7995,6 +7959,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48564752563:1:1757": {
+      "digest": "0853adf7ee332814cbb2cb0aff3a19ca96693e443c5a27cb7f55857f93c35d8a",
+      "issue": 1757,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1757,
+        "at": 1796912217362,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "f761140fbdbbda70e7c4140a8d0303367280c828"
       }
     }
   },
