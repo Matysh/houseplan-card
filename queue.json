@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39921,
+  "revision": 39922,
   "nextTicket": 970,
   "nextFence": 970,
   "tasks": {
@@ -7886,18 +7886,12 @@
       }
     },
     "1755": {
-      "requestId": "spec:1755:7ff0e263acbb0792c3cfb441749709a07b678d32863df66ab187203bff413d69",
-      "contextDigest": "7ff0e263acbb0792c3cfb441749709a07b678d32863df66ab187203bff413d69",
+      "requestId": "spec:1755:74f708da002fcebcad2419935443ed0c8f5f52463d4a4b66f9d6b7d4b69ecac7",
+      "contextDigest": "74f708da002fcebcad2419935443ed0c8f5f52463d4a4b66f9d6b7d4b69ecac7",
       "base": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1796880912891,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48479782246",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1796881051045
     }
   },
   "reviewPublications": {
@@ -7926,6 +7920,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1755:spec:1755:74f708da002fcebcad2419935443ed0c8f5f52463d4a4b66f9d6b7d4b69ecac7": {
+      "issue": 1755,
+      "kind": "spec",
+      "requestId": "spec:1755:74f708da002fcebcad2419935443ed0c8f5f52463d4a4b66f9d6b7d4b69ecac7",
+      "materialSha": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
+      "expectedBase": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
+      "patchId": "74f708da002fcebcad2419935443ed0c8f5f52463d4a4b66f9d6b7d4b69ecac7",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-10T05:37:31.045Z"
+      }
     }
   },
   "waiting": [],
@@ -7949,6 +7956,10 @@
     },
     "github:48480602743:1:completions:report:054c065979db494c3eba2eff504a508bae3c95a6bc5fa543e6886809d00b017e": {
       "digest": "97d3c0f2a93e202f182913894dd969014650d7a89ce0e2e1f8a18112f4257c6f",
+      "issue": 1755
+    },
+    "github:48480905877:1:label:spec-request": {
+      "digest": "eeac81ec5c8d842442d466e2e39cd4799e12c61894cb91008be78ac82f168526",
       "issue": 1755
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7978,6 +7989,22 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:48480905877:1:label:spec-request:spec-resubmitted:1755": {
+      "digest": "eeac81ec5c8d842442d466e2e39cd4799e12c61894cb91008be78ac82f168526",
+      "issue": 1755,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1755,
+        "at": 1796881051045,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1755:74f708da002fcebcad2419935443ed0c8f5f52463d4a4b66f9d6b7d4b69ecac7",
+        "reviewChanges": "Выбран ask: общий бюджет требует нового пути отрисовки и паритета глубины и действий, это не локальная замена материала. Измерена актуальная база после #1747; в смешанном бюджете теперь 201, а не 206. Порог для обычной сцены по задаче оставлен 120. Консервативная обработка касания, тождественная проекция и старый pick отделены от экономии команд; для обводок предпочтительно обобщить существующую очередь прозрачности, а не создать второго владельца. Текущие числа взяты из двух браузерных серий по семь кадров на одной версии и зафиксированном каталоге. Реализация ещё не начата.\n\n### Исправления по предыдущему ревью\n\n[Ревью ТЗ r1](https://github.com/Matysh/houseplan-card/actions/runs/48479782246): AC1 учитывает все команды multi-draw по drawcount даже при наличии расширения, а кандидат не использует этот путь. Уточнены точная CPU-композиция матриц, изоляция от GPU-pick и CPU-occluders, общий бюджет сортировщика и порядок возврата. Замкнутый AABB защищает касания; для попарно идентичных корпусов штатных стопок допустим только доказанный разный depthRank при сохранении его смещения, не расширяем это исключение на частичные пересечения. Обычная контрольная сцена уже содержит 66 непрозрачных граней с рангами 0–4; полное исключение стопок подменило бы задачу более разреженной сценой. Добавлена явная матрица двух веток прозрачности. Контроль без правок продукта: слияние групп 1+2 на базе меняет 198 → 132 команд корпуса с побайтово одинаковыми PNG статического ракурса и орбиты; стеклянная фикстура с встроенной мебелью действительно создаёт BSP (149 команд в первом устойчивом кадре, исходные обводки отдельно — 0). Остальные результаты остаются требованиями к реализации.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
