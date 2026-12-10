@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2342,
+  "revision": 2343,
   "active": "beta212b3-20261211",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -644965,7 +644965,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.2-beta.3",
@@ -657678,7 +657678,8 @@
           "en": "## v2.1.2-beta.3 — 2026-12-11\n\n- Refresh the 39 reviewed stable visuals for 3D floor contacts and the new-space dialog; leave all other baselines intact (#1765).\n\n- Do not show “All changes saved” before a new space has been created (#1764).\n\n- Verify separately that a new space can use the default name and that cancelling a clean draft needs no discard confirmation (#1763).\n\n- Check the wall-node editor's static dependencies without allowing unrelated lazy chunks (#1760).\n- Target the actual furniture outline in browser tests that exercise clicking on its stroke (#1761).\n- Keep 3D room gestures through non-interactive scenery while still giving device and door-lock controls priority (#1762)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.2-beta.3"
     }
   },
   "published": {
@@ -665193,7 +665194,8 @@
     "ship-review:result:6c3ed9b4-03f0-4b34-bab1-f85f45b86075": "373e8c21417afc75dc9661d1ffbfb7251d6922b8403a9de02f75e3833189d63d",
     "beta212b3-20261211:publish-verified:runner-report": "15792f7c2919403048558bce82f57154a67f5ad34a67d3728e789496bb08c930",
     "beta212b3-20261211:publish-verified:metrics": "fac69e24141a7acb6d024a89359e55f2ddc01218e15db999d59c543faecf3933",
-    "beta212b3-20261211:publish-verified:prepared:2da3d70d-c79f-4a48-b25a-bce4a9f3c062": "1bbb8fc06c762e0cbb40bab9ed8d5eddabe24d774867c6110084d67c8314e259"
+    "beta212b3-20261211:publish-verified:prepared:2da3d70d-c79f-4a48-b25a-bce4a9f3c062": "1bbb8fc06c762e0cbb40bab9ed8d5eddabe24d774867c6110084d67c8314e259",
+    "beta212b3-20261211:publish-verified:started:2342": "f9d6df91ab2c0f5d0db7b81a526bf3b754030c7a1cb51d0178096d76ffb3ddc6"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
