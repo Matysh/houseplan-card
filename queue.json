@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40758,
+  "revision": 40759,
   "nextTicket": 984,
   "nextFence": 984,
   "tasks": {
@@ -4642,43 +4642,6 @@
         "sourceSha": "9478f5842e81585d60ee5c06434cb67099c1513a"
       }
     },
-    "1690": {
-      "issue": 1690,
-      "branch": "claude/1690-smooth-zoom-guard",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "f134863de54080e56968f54b57811bc1e8c20cd3",
-      "mergedSha": "27578d5ff1ddeda5704972b1afb796258ac471e2",
-      "mergedAt": 1796548372836,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 21
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "27578d5ff1ddeda5704972b1afb796258ac471e2"
-      }
-    },
     "1691": {
       "issue": 1691,
       "branch": "codex/1691-glb-tab-resume",
@@ -7177,7 +7140,8 @@
       },
       "releaseTag": "v2.1.2-beta.3",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "0569ea093e5b5bfe9501f6d053ad1c11952109a2"
       }
     }
   },
@@ -8124,6 +8088,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48674824159:1:1767": {
+      "digest": "c3b8f32ff0a5c26ce53bb4ead38ea86385f55c6f68d7f2d0d1d4689503a9d483",
+      "issue": 1767,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1767,
+        "at": 1796946337278,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0569ea093e5b5bfe9501f6d053ad1c11952109a2"
       }
     }
   },
