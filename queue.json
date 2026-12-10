@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39780,
+  "revision": 39781,
   "nextTicket": 967,
   "nextFence": 967,
   "tasks": {
@@ -7861,18 +7861,12 @@
       }
     },
     "1747": {
-      "requestId": "spec:1747:5633bace66453eea33a0c06a40f5c89eb72f0c420ee03b184ae0914b394b51fb",
-      "contextDigest": "5633bace66453eea33a0c06a40f5c89eb72f0c420ee03b184ae0914b394b51fb",
+      "requestId": "spec:1747:1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b",
+      "contextDigest": "1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b",
       "base": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
-      "round": 2,
-      "status": "changes_requested",
-      "updatedAt": 1796865207849,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48445429550",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 3,
+      "status": "pending",
+      "updatedAt": 1796865487810
     },
     "1750": {
       "requestId": "spec:1750:4c9532632324eb70c89313dc90e30b59891ec652a16b2ce95d7d14d258273db6",
@@ -7914,6 +7908,19 @@
       "presentation": {
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
+      }
+    },
+    "spec:1747:spec:1747:1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b": {
+      "issue": 1747,
+      "kind": "spec",
+      "requestId": "spec:1747:1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b",
+      "materialSha": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+      "expectedBase": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+      "patchId": "1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b",
+      "status": "pending",
+      "presentation": {
+        "round": 3,
+        "occurredAt": "2026-12-10T01:18:07.810Z"
       }
     }
   },
@@ -7964,6 +7971,10 @@
       "digest": "06010b8170f0946d7425c1ef3df954ad06d4c6a95513b001c300a670c8a8bc0e",
       "issue": 1747
     },
+    "github:48447156873:1:label:spec-request": {
+      "digest": "2682c83ff9b270b4747051ad7530db49fb066d3ef45c57c840809173192a9f4d",
+      "issue": 1747
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8008,6 +8019,22 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "github:48447156873:1:label:spec-request:spec-resubmitted:1747": {
+      "digest": "2682c83ff9b270b4747051ad7530db49fb066d3ef45c57c840809173192a9f4d",
+      "issue": 1747,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1747,
+        "at": 1796865487810,
+        "previousRound": 2,
+        "round": 3,
+        "requestId": "spec:1747:1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b",
+        "reviewChanges": "Решение владельца: не менять AO и кадры импорта; Н6 вместе с общим бюджетом вынесен в #1755. После повторного ревью проверили послойную базу и контроль штатного `stockBatch`; реализацию сузили до измеренного источника команд — непрозрачных textured-мешей. В #1747 не меняются общий light-шейдер, выбор устройств и #1703.\n\n### Исправления по предыдущему ревью\n\n[Ревью, раунд 2](https://github.com/Matysh/houseplan-card/issues/1747#issuecomment-7571437224). 1) Совместимость AC1 и AC4: измерены 7/524 940 и 2/131 040 пикселей различия штатного `stockBatch` при отключении уже существующей группировки; альфа полностью равна. В AC4 закрепили отдельный измеренный допуск только для нового каталожного пакета, нулевой diff импорта/пользовательских GLB не ослаблялся. 2) Класс команд: 62 из 63 дают текстурированные OPAQUE lit-примитивы. В AC1 заменена неопределённая «многослотовая геометрия» синтетикой 1/10/50 повторов реального совместимого класса, уточнены счётчики и fallback. 3) Уточнены изолированные GPU-ресурсы превью, все пути вызова и таймер синхронного рендера; инстансирование исключено; AC2 различает подготовку варианта и пересборку батча. [Результаты диагностики](#измеренная-база) повторяемы; продуктовый кандидат ещё не запускался.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
