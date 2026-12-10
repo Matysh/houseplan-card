@@ -36,16 +36,26 @@ function trimCache(): void {
   }
 }
 
+async function download(source: string): Promise<Blob> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const response = await fetch(source, { mode: 'same-origin', redirect: 'error', signal: controller.signal });
+    if (!response.ok || Number(response.headers.get('content-length')) > MAX_FILE_BYTES) {
+      throw new Error('Background image unavailable');
+    }
+    const blob = await response.blob();
+    if (!blob.size || blob.size > MAX_FILE_BYTES || !SUPPORTED_IMAGE_TYPES.has(blob.type)) {
+      throw new Error('Invalid background image response');
+    }
+    return blob;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function load(entry: Entry): Promise<void> {
-  const signal = AbortSignal.timeout(30000);
-  const response = await fetch(entry.source, { mode: 'same-origin', credentials: 'same-origin', redirect: 'error', signal });
-  if (!response.ok || Number(response.headers.get('content-length')) > MAX_FILE_BYTES) {
-    throw new Error('Background image unavailable');
-  }
-  const blob = await response.blob();
-  if (!blob.size || blob.size > MAX_FILE_BYTES || !SUPPORTED_IMAGE_TYPES.has(blob.type)) {
-    throw new Error('Invalid background image response');
-  }
+  const blob = await download(entry.source);
   const url = URL.createObjectURL(blob);
   try {
     const image = new Image();
