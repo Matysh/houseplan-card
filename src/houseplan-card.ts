@@ -115,7 +115,7 @@ import {
 } from './sun';
 import { resolveSunAccess, sunBarrierLines } from './sun-access';
 import { renderDayCycleEnvironment } from './day-cycle-render';
-import type { BackgroundMedia } from './background-media';
+import type { BackgroundMedia } from './space-background-media';
 import { backgroundAssetId, backgroundClock, hasActiveBackground, spaceBackgroundOf } from './space-background';
 import { dayCycleClock, moonLayer, moonSkyState } from './moon-gate';
 import { renderPaperShapes, type PaperShape } from './render/paper-scene';

@@ -444,7 +444,11 @@ try {
   await expect(back()).toHaveCount(0);
   await setSun(phases.day);
   await show(movingWebp);
+  const svgDownload = page.waitForResponse(response => response.url().endsWith(movingSvg.signed));
   releaseSvg();
+  await (await svgDownload).finished();
+  await tick();
+  await show(movingWebp);
   await setSun(phases.dusk);
   await seeBothFrames(movingSvg);
   await setSun(phases.day);
@@ -462,6 +466,8 @@ try {
   await setSun(phases.day);
   await seeBothFrames(movingWebp);
 
+  await switchSpace('f1');
+  await show(day);
   const gallery = slot => dia.locator('[data-action="background-image-gallery"][data-value="'+slot+'"]');
   await open('f1');
   await gallery('day').click();

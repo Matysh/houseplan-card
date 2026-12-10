@@ -1,6 +1,6 @@
 /** Shared four-phase environment templates for full and static cards (#146). */
 import { html, nothing, type TemplateResult } from 'lit';
-import { backgroundImage, type BackgroundMedia } from './background-media';
+import { backgroundImage, type BackgroundMedia } from './space-background-media';
 import {
   DAY_CYCLE_PALETTES, type DayCyclePhase, type DayCycleState,
 } from './sun';
