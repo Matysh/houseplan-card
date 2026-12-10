@@ -51,7 +51,9 @@ if (glass || glassSimple) {
 if (rich) {
   const virtual='fixture-virtual-outline';
   fixture.layout[virtual] = {s:floor,x:.51,y:.3};
-  fixture.config.markers.push({id:virtual,space:floor,binding:'virtual',icon:'mdi:remote',
+  // Use artwork already in both demo bundles; the fixture itself can seed the
+  // candidate's icon pack, but cannot seed the previously bundled reference.
+  fixture.config.markers.push({id:virtual,space:floor,binding:'virtual',icon:'mdi:fan',
     display:'static_icon',show_outline:true});
   const firstOnFloor=Object.values(fixture.entities).filter(item=>fixture.layout[item.device_id]?.s===floor);
   const offline=firstOnFloor.find(item=>item.entity_id.startsWith('switch.'));
