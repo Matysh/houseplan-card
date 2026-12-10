@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1747,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "Reduces catalog rendering and GLB preview resource overhead in the already published 3D View and model importer.",
+  "summary": {
+    "ru": "Переиспользуем подготовленную геометрию каталога и WebGL-рендерер превью импортированных моделей.",
+    "en": "Reuse prepared 3D catalog geometry and the WebGL renderer for imported model previews."
+  }
+}

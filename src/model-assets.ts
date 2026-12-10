@@ -51,6 +51,7 @@ export interface LoadedModelAsset {
   size: Extent;
   /** Optional GPU-derived data, owned and released with this decoded asset. */
   disposePhysicalShadow?: () => void;
+  disposeCatalogGeometry?: () => void;
   min: Extent;
   preview?: string;
   topView?: string;
@@ -103,6 +104,7 @@ export function ownModelAsset(asset: LoadedModelAsset): () => void {
 
 export function disposeModelAsset(asset: LoadedModelAsset): void {
   asset.disposePhysicalShadow?.();
+  asset.disposeCatalogGeometry?.();
   const geometries = new Set<BufferGeometry>(), materials = new Set<Material>();
   const textures = new Set<Texture>(), bitmaps = new Set<ImageBitmap>();
   asset.scene.traverse(object => {

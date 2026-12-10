@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FurnitureCatalogClient } from '../test-build/furniture-catalog.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
+import { cloneModelForPreview } from '../test-build/model-preview-renderer.js';
+import { stockPrimitiveSeparated } from '../test-build/model-stock-geometry.js';
+import { Mesh, Texture } from 'three';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 import { furnitureVerticalSize } from '../test-build/furniture-height.js';
 import { resolveFurniturePlacement } from '../test-build/furniture-placement.js';
@@ -114,4 +117,85 @@ test('#1689 opaque stock meshes batch across mirrored instances and leave transp
     world.group.traverse(object => { if (object.material?.transparent) blended.push(object.material.opacity); });
     assert.deepEqual(blended, [.4]);
   } finally { world.dispose(); }
+});
+
+test('#1747 catalog preparation belongs to the decoded asset, not the placement or scene', async () => {
+  const { row, bytes } = modelGlbFixture({rgba:[230,180,120,190]});
+  const asset = await decodeModelAsset(row, Uint8Array.from(bytes).buffer, false, false);
+  const assets = new Map([[row.asset_id, asset]]);
+  const floors = [new LabModelWorld(), new LabModelWorld()];
+  const placed = (i) => ({id:`part-${i}`,asset_id:row.asset_id,kind:'model3d',name:'Shared',
+    x:i*.01,y:.2,w:.03,h:.03,height_cm:43,elevation_cm:0,flip_h:i%2===0,stock:{opacity:.4}});
+  const meshes = (scene) => {
+    const list = [];
+    scene.group.traverse(o => { if (o instanceof Mesh) list.push(o); });
+    return list;
+  };
+  let lit, contrast, released = 0;
+  try {
+    for (const n of [1,10,50]) {
+      floors[0].present(Array.from({length:n}, (_,i) => placed(i)), 1000, 1000, 5, assets, n);
+      const current = meshes(floors[0]);
+      assert.equal(current.length,n);
+      lit ??= current[0].geometry;
+      assert.ok(current.every(mesh => mesh.geometry === lit));
+    }
+    let originalGeometry;
+    asset.scene.traverse(o => { if (o instanceof Mesh) originalGeometry = o.geometry; });
+    assert.notEqual(lit,originalGeometry);
+    assert.equal(lit.getAttribute('color').getW(0), Math.fround(originalGeometry.getAttribute('color').getW(0)));
+    floors[1].present([placed(100)], 900, 600, 5, assets, 1, '#e3e3e3');
+    contrast = meshes(floors[1])[0].geometry;
+    assert.notEqual(contrast,lit);
+    assert.equal(contrast.getAttribute('color').getX(0),1);
+    for (const geometry of [lit,contrast]) geometry.addEventListener('dispose',() => released++);
+    floors[0].dispose();
+    assert.equal(released,0,'the second owner pins the prepared variants and source');
+    floors[1].present([placed(100)], 900, 600, 5, assets, 2);
+    assert.equal(meshes(floors[1])[0].geometry,lit,'light variant is still reusable');
+    floors[1].dispose();
+    assert.equal(released,2,'last owner releases all prepared variants exactly once');
+  } finally { for (const floor of floors) floor.dispose(); }
+});
+
+test('#1747 preview owns texture objects without disposing shared images or scene resources', async () => {
+  const { row, bytes } = modelGlbFixture();
+  const asset = await decodeModelAsset(row, Uint8Array.from(bytes).buffer, false, false);
+  let original;
+  asset.scene.traverse(o => { if (o instanceof Mesh) original = o; });
+  original.material.map = new Texture();
+  original.material.emissiveMap = original.material.map;
+  let originalDisposed = 0;
+  for (const value of [original.geometry,original.material,original.material.map]) {
+    value.addEventListener('dispose', () => originalDisposed++);
+  }
+  const preview = cloneModelForPreview(asset.scene);
+  let copy;
+  preview.model.traverse(o => { if (o instanceof Mesh) copy = o; });
+  assert.notEqual(copy.material,original.material);
+  assert.notEqual(copy.geometry,original.geometry);
+  assert.notEqual(copy.material.map,original.material.map);
+  assert.equal(copy.material.map,copy.material.emissiveMap);
+  assert.equal(copy.material.map.source,original.material.map.source);
+  let disposed = 0;
+  copy.material.map.addEventListener('dispose',() => disposed++);
+  preview.dispose();
+  assert.equal(disposed,1);
+  assert.equal(originalDisposed,0);
+});
+
+test('#1747 also keeps the independent draw path for intersecting parts of a single catalog model', async () => {
+  const { row, bytes } = modelGlbFixture();
+  const asset = await decodeModelAsset(row, Uint8Array.from(bytes).buffer, false, false);
+  let original;
+  asset.scene.traverse(o => { if (o instanceof Mesh) original = o; });
+  const intersecting = new Mesh(original.geometry.clone(),original.material);
+  intersecting.position.x=.25;
+  const isolated = new Mesh(original.geometry.clone(),original.material);
+  isolated.position.x=2;
+  asset.scene.add(intersecting,isolated);
+  asset.scene.updateMatrixWorld(true);
+  assert.equal(stockPrimitiveSeparated(asset,original.geometry),false);
+  assert.equal(stockPrimitiveSeparated(asset,intersecting.geometry),false);
+  assert.equal(stockPrimitiveSeparated(asset,isolated.geometry),true);
 });

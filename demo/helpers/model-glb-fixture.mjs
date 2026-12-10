@@ -75,6 +75,12 @@ export function modelGlbFloorContactFixture() {
 
 /** Two slanted, double-sided triangles with useful alpha variation on either side of a wall. */
 export function blendGlbFixture() {
+  return texturedModelGlbFixture({alphaMode: 'BLEND'});
+}
+
+export function texturedModelGlbFixture({alphaMode = 'OPAQUE', color: baseColor} = {}) {
+  const blend = alphaMode === 'BLEND';
+  const channel = blend ? 2 : 0;
   const position = new Float32Array([
     0,0,0, 2,0,.3, 2,1.2,.3, 0,0,0, 2,1.2,.3, 0,1.2,0,
   ]);
@@ -93,7 +99,7 @@ export function blendGlbFixture() {
     return view;
   });
   const raw = Buffer.concat([...blocks, Buffer.alloc((4 - byteOffset % 4) % 4)]);
-  const model = { min: [0,0,0], max: [2,1.2,.3], triangles: 2, packets: 2, texels: 4 };
+  const model = { min: [0,0,0], max: [2,1.2,.3], triangles: 2, packets: blend ? 2 : 1, texels: 4 };
   const json = {
     asset: { version: '2.0' },
     scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
@@ -105,11 +111,11 @@ export function blendGlbFixture() {
     ],
     images: [{ bufferView: 3, mimeType: 'image/png' }], textures: [{ sampler: 0, source: 0 }],
     samplers: [{ minFilter: 9728, magFilter: 9728, wrapS: 33071, wrapT: 33071 }],
-    extensionsUsed: ['KHR_materials_unlit'],
-    materials: [{ alphaMode: 'BLEND', doubleSided: true,
-      extensions: { KHR_materials_unlit: {} },
-      pbrMetallicRoughness: { baseColorTexture: { index: 0, texCoord: 2 } } }],
-    meshes: [{ primitives: [{ attributes: { POSITION: 0, TEXCOORD_2: 1, COLOR_0: 2 }, material: 0 }] }],
+    ...(blend ? { extensionsUsed: ['KHR_materials_unlit'] } : {}),
+    materials: [{ alphaMode, doubleSided: true,
+      ...(blend ? { extensions: { KHR_materials_unlit: {} } } : {}),
+      pbrMetallicRoughness: { baseColorTexture: { index: 0, texCoord: channel }, ...(baseColor ? {baseColorFactor: baseColor} : {}) } }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0, [`TEXCOORD_${channel}`]: 1, COLOR_0: 2 }, material: 0 }] }],
   };
-  return fixtureGlb(json, raw, model, 'blend.glb');
+  return fixtureGlb(json, raw, model, blend ? 'blend.glb' : 'lit-texture.glb');
 }

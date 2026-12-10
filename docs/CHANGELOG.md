@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reuse prepared 3D catalog geometry and the WebGL renderer for imported model previews (#1747).
+
 ## v2.1.2-beta.1 — 2026-12-10
 
 - Refresh houseplan.tech through v2.1.1, document the standalone editor and MCP drafts, restore the Russian URL alias, and record manual stable-site maintenance (#1741).

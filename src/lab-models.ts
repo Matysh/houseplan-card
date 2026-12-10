@@ -4,7 +4,9 @@ import { prepareStockModelShadows } from './stock-model-shadow';
 import { LabModelAmbient } from './lab-model-ambient';
 import { resolveSurface } from './furniture-patterns';
 import { patternTexture } from './furniture-pattern-texture';
-import {Color, LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
+import { cloneModelForPreview, withModelPreviewRenderer } from './model-preview-renderer';
+import { disposePlacementGeometry, prepareModelGeometry, stockPrimitiveSeparated } from './model-stock-geometry';
+import {Color, LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, type WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, LessEqualDepth, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
@@ -42,15 +44,16 @@ function topViewEdges(model:Object3D){
   }
   return ()=>{for(const line of lines){line.removeFromParent();line.geometry.dispose();line.material.dispose();}for(const m of materials)m.dispose();};
 }
-// Render the actual GLB once, including its materials/textures. Reopening the
-// catalog only displays cached images, without keeping another WebGL context.
+// Render the actual GLB including its materials/textures; the short-lived
+// renderer is reused but the images are published only after a healthy draw.
 function renderModelPreviews(asset: LoadedModelAsset, thumbnailOnly: boolean) {
-  const renderer=new WebGLRenderer({alpha:true,antialias:true});
-  try{
-    renderer.setClearColor(0,0);
-    renderer.toneMapping=ACESFilmicToneMapping;
+  const images = withModelPreviewRenderer(renderer => {
+    const previewModel = cloneModelForPreview(asset.scene);
+    try {
+      renderer.setClearColor(0,0);
+      renderer.toneMapping=ACESFilmicToneMapping;
       const scene=new Scene(),center=new Vector3(...asset.min).addScaledVector(new Vector3(...asset.size),.5);
-      const model=new Group();model.add(asset.scene.clone(true));model.position.copy(center).negate();scene.add(model);
+      const model=new Group();model.add(previewModel.model);model.position.copy(center).negate();scene.add(model);
       scene.add(new HemisphereLight(0xffffff,0xb4bfcc,2.6));
       const light=new DirectionalLight(0xffffff,3);light.position.set(-3,5,-4);scene.add(light);
       const radius=new Vector3(...asset.size).length()/2;
@@ -66,26 +69,33 @@ function renderModelPreviews(asset: LoadedModelAsset, thumbnailOnly: boolean) {
       camera.left=-extent*1.2;camera.right=extent*1.2;camera.top=extent;camera.bottom=-extent;camera.updateProjectionMatrix();
       renderer.setSize(240,200,false);
       renderer.render(scene,camera);
-      asset.preview=renderer.domElement.toDataURL('image/png');
-      if (thumbnailOnly) return;
+      const preview=renderer.domElement.toDataURL('image/png');
+      if (thumbnailOnly) return { preview };
       // Exact X/Z footprint, without catalog padding or perspective. Image +Y
       // points along world +Z, matching decor coordinates and its rotation.
       const top=new OrthographicCamera(-asset.size[0]/2,asset.size[0]/2,asset.size[2]/2,-asset.size[2]/2,radius*.01,radius*10);
       top.up.set(0,0,-1);top.position.set(0,radius*3,0);top.lookAt(0,0,0);
       const pixels=1024/Math.max(asset.size[0],asset.size[2]);
       renderer.setSize(Math.max(1,Math.round(asset.size[0]*pixels)),Math.max(1,Math.round(asset.size[2]*pixels)),false);
-      renderer.render(scene,top);asset.shadowMask=shadowMask(renderer.domElement);
+      renderer.render(scene,top);
+      const mask=shadowMask(renderer.domElement);
       // Keep only the lowest 2.5% of the geometry: legs contact the floor
       // individually, while a cabinet gets a continuous halo around its base.
       const contactMaterial=new MeshBasicMaterial({color:0xffffff,side:DoubleSide});
       scene.overrideMaterial=contactMaterial;
       renderer.clippingPlanes=[new Plane(new Vector3(0,-1,0),-asset.size[1]/2+asset.size[1]*.025)];
-      try{renderer.render(scene,top);asset.contactMask=shadowMask(renderer.domElement);}
+      let contactMask: HTMLCanvasElement;
+      try{renderer.render(scene,top);contactMask=shadowMask(renderer.domElement);}
       finally{renderer.clippingPlanes=[];scene.overrideMaterial=null;contactMaterial.dispose();}
       const disposeEdges=topViewEdges(model);
-      try{renderer.render(scene,top);asset.topView=renderer.domElement.toDataURL('image/png');}
+      try{
+        renderer.render(scene,top);
+        return { preview, topView: renderer.domElement.toDataURL('image/png'), shadowMask: mask, contactMask };
+      }
       finally{disposeEdges();}
-  } finally { renderer.dispose(); renderer.forceContextLoss(); }
+    } finally { previewModel.dispose(); }
+  });
+  Object.assign(asset, images);
 }
 function modelLoaderBytes(bytes: ArrayBuffer): ArrayBuffer {
   const view = new DataView(bytes);
@@ -256,6 +266,7 @@ function stockBatch(meshes: readonly StockMesh[], material: MeshBasicMaterial): 
   const positions = new Float32Array(size * 3);
   const colors = new Float32Array(size * 3);
   const normals = new Float32Array(size * 3);
+  const uvs = material.map ? new Float32Array(size * 2) : undefined;
   const normalMatrix = new Matrix3();
   const faces = new Uint32Array(elements);
   const point = new Vector3();
@@ -265,15 +276,22 @@ function stockBatch(meshes: readonly StockMesh[], material: MeshBasicMaterial): 
     const position = geometry.getAttribute('position');
     const pigment = geometry.getAttribute('color');
     const normal = geometry.getAttribute('normal');
+    const uv = uvs ? geometry.getAttribute('uv') : undefined;
     normalMatrix.getNormalMatrix(matrixWorld);
     const tint = mesh.material.color;
     for (let i = 0; i < position.count; i++) {
       const offset = (first + i) * 3;
       point.fromBufferAttribute(position, i).applyMatrix4(matrixWorld).toArray(positions, offset);
       point.fromBufferAttribute(normal, i).applyMatrix3(normalMatrix).toArray(normals, offset);
-      colors[offset] = pigment.getX(i) * tint.r;
-      colors[offset + 1] = pigment.getY(i) * tint.g;
-      colors[offset + 2] = pigment.getZ(i) * tint.b;
+      // Textured batches keep the existing uniform tint and raw UV/vertex
+      // variation instead of changing the fragment's multiplication order.
+      colors[offset] = pigment.getX(i) * (uvs ? 1 : tint.r);
+      colors[offset + 1] = pigment.getY(i) * (uvs ? 1 : tint.g);
+      colors[offset + 2] = pigment.getZ(i) * (uvs ? 1 : tint.b);
+      if (uvs && uv) {
+        uvs[2 * (first + i)] = uv.getX(i);
+        uvs[2 * (first + i) + 1] = uv.getY(i);
+      }
     }
     const mirrored = matrixWorld.determinant() < 0;
     for (let i = 0; i < (geometry.index?.count ?? position.count); i += 3) {
@@ -289,6 +307,7 @@ function stockBatch(meshes: readonly StockMesh[], material: MeshBasicMaterial): 
     .setAttribute('normal', new Float32BufferAttribute(normals, 3))
     .setAttribute('color', new Float32BufferAttribute(colors, 3))
     .setIndex(new Uint32BufferAttribute(faces, 1));
+  if (uvs) geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
   const result = new Mesh(geometry, material);
   result.userData.hpLightTransparent = true;
   return result;
@@ -297,6 +316,34 @@ function stockBatch(meshes: readonly StockMesh[], material: MeshBasicMaterial): 
 // An atlas has 768² depth and red texels. Bound the total independently
 // of the geometry budget, including floors with many tiny imported meshes.
 const MAX_MODEL_AMBIENT_ATLASES = 8;
+
+/** Leave touching/overlapping placements on the former ordered textured path.
+ * The expanded world-aligned extents are deliberately conservative for turns. */
+function separatedPlacements(shapes: readonly DecorModel3d[], width: number, depth: number, unit: number): Set<string> {
+  const boxes = shapes.map(shape => {
+    const angle = (shape.angle ?? 0) * Math.PI / 180;
+    const w = shape.w * width / 2, h = shape.h * depth / 2;
+    const x = shape.x * width + w, z = shape.y * depth + h, y = shape.elevation_cm * unit;
+    const a = Math.abs(Math.cos(angle)), b = Math.abs(Math.sin(angle));
+    const dx = a * w + b * h, dz = b * w + a * h;
+    return { id: shape.id, x: x - dx, X: x + dx, z: z - dz, Z: z + dz, y, Y: y + shape.height_cm * unit };
+  });
+  const margin = 1e-5;
+  return new Set(boxes.filter(a => !boxes.some(b => b !== a &&
+    a.x <= b.X + margin && b.x <= a.X + margin &&
+    a.y <= b.Y + margin && b.y <= a.Y + margin &&
+    a.z <= b.Z + margin && b.z <= a.Z + margin)).map(a => a.id));
+}
+
+function texturedBatchKey(mesh: StockMesh, paint: MeshBasicMaterial): string | undefined {
+  const { geometry } = mesh;
+  const uv = geometry.getAttribute('uv');
+  if (!paint.map || paint.map.channel !== 0 || !uv || uv.count !== geometry.getAttribute('position').count
+      || paint.alphaMap || paint.alphaTest || paint.transparent || paint.opacity !== 1
+      || !paint.depthWrite || !paint.depthTest || paint.depthFunc !== LessEqualDepth
+      || paint.polygonOffset || geometry.drawRange.start || geometry.drawRange.count !== Infinity) return;
+  return JSON.stringify([geometry.id, paint.map.id, paint.side, paint.color.r, paint.color.g, paint.color.b]);
+}
 
 export class LabModelWorld {
   readonly group = new Group();
@@ -323,7 +370,9 @@ export class LabModelWorld {
     this.key = key;
     this.assetOwners = owners;
     const unit = GRID_PITCH / cellCm;
-    const batches = new Map<number, StockMesh[]>();
+    const batches = new Map<number | string, StockMesh[]>();
+    const separated = shapes.some(shape => 'stock' in shape)
+      ? separatedPlacements(shapes.filter(shape => assets.has(shape.asset_id)), width, depth, unit) : new Set<string>();
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
       const stock = 'stock' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).stock : undefined;
       const ambientMaterials: MeshBasicMaterial[] = [];
@@ -339,29 +388,10 @@ export class LabModelWorld {
         const source = object.material as ModelMaterial | ModelMaterial[];
         const materials = Array.isArray(source) ? source : [source];
         const lit = materials.some(material => !(material instanceof MeshBasicMaterial));
-        object.geometry = object.geometry.clone();
-        const vertexColor = object.geometry.getAttribute('color');
+        const sourceGeometry: BufferGeometry = object.geometry;
+        const vertexColor = sourceGeometry.getAttribute('color');
         const contrastVertexAlpha = contrastInk !== undefined && vertexColor?.itemSize === 4;
-        if (contrastVertexAlpha) {
-          const rgba = new Float32BufferAttribute(new Float32Array(vertexColor.count * 4).fill(1), 4);
-          for (let i = 0; i < vertexColor.count; i++) rgba.setW(i, vertexColor.getW(i));
-          object.geometry.setAttribute('color', rgba);
-        }
-        if (lit && contrastInk === undefined) {
-          if (!object.geometry.hasAttribute('normal')) object.geometry.computeVertexNormals();
-          const normals = object.geometry.getAttribute('normal');
-          const previous = object.geometry.getAttribute('color');
-          const channels = previous?.itemSize === 4 ? 4 : 3;
-          const colors = new Float32Array(normals.count * channels);
-          for (let i = 0; i < normals.count; i++) {
-            const shade = .76 + .20 * Math.max(0, normals.getY(i)) + .08 * normals.getX(i) - .08 * normals.getZ(i);
-            colors[i * channels] = (previous?.getX(i) ?? 1) * shade;
-            colors[i * channels + 1] = (previous?.getY(i) ?? 1) * shade;
-            colors[i * channels + 2] = (previous?.getZ(i) ?? 1) * shade;
-            if (channels === 4) colors[i * channels + 3] = previous.getW(i);
-          }
-          object.geometry.setAttribute('color', new Float32BufferAttribute(colors, channels));
-        }
+        object.geometry = prepareModelGeometry(sourceGeometry, lit, contrastInk !== undefined, stock ? a : undefined);
         const display = materials.map(material => {
           const result = this.displayMaterial(material, contrastInk, contrastVertexAlpha);
           if (stock && contrastInk === undefined) {
@@ -387,11 +417,15 @@ export class LabModelWorld {
           display.forEach((material, i) => { if (!(materials[i] instanceof MeshBasicMaterial) && !materials[i].transparent) ambientMaterials.push(material); });
         object.material = Array.isArray(source) ? display : display[0];
         const [paint] = display;
-        if (stock && lit && contrastInk === undefined && !Array.isArray(source) && !paint.transparent
-            && !paint.map && !paint.alphaMap && !paint.alphaTest) {
-          const bucket = batches.get(paint.side) ?? [];
-          bucket.push(object as StockMesh);
-          batches.set(paint.side, bucket);
+        if (stock && lit && contrastInk === undefined && !Array.isArray(source)) {
+          const mesh = object as StockMesh;
+          const key = paint.map ? (separated.has(sh.id) && stockPrimitiveSeparated(a, sourceGeometry) ? texturedBatchKey(mesh, paint) : undefined)
+            : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined;
+          if (key !== undefined) {
+            const bucket = batches.get(key) ?? [];
+            bucket.push(mesh);
+            batches.set(key, bucket);
+          }
         }
         // GLTFLoader marks only BLEND as transparent. OPAQUE and MASK remain
         // shadow casters and the latter keeps its texture/vertex alpha cutoff.
@@ -418,11 +452,12 @@ export class LabModelWorld {
     this.stockShadowCasters.updateMatrixWorld(true);
     for (const meshes of batches.values()) {
       if (meshes.length < 2) continue;
-      const params = { vertexColors: true, side: meshes[0].material.side, toneMapped: false };
+      const { side, color, map } = meshes[0].material;
+      const params = { vertexColors: true, side, toneMapped: false, ...(map ? { color, map } : {}) };
       this.stockBatches.add(stockBatch(meshes, this.litMaterial?.(params) ?? new MeshBasicMaterial(params)));
       for (const mesh of meshes) {
         mesh.removeFromParent();
-        mesh.geometry.dispose();
+        disposePlacementGeometry(mesh.geometry);
         mesh.material.dispose();
       }
     }
@@ -473,7 +508,7 @@ export class LabModelWorld {
     this.ambient = [];
     this.group.traverse(object => {
       if (object instanceof Mesh) {
-        object.geometry.dispose();
+        disposePlacementGeometry(object.geometry);
         for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.dispose();
       }
     });

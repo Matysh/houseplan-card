@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
+import { bundledGlbPath } from './helpers/bundled-glb-module.mjs';
+import { texturedModelGlbFixture, blendGlbFixture } from './helpers/model-glb-fixture.mjs';
+import { reportPageErrors } from './serve.mjs';
+
+const fixtures = [texturedModelGlbFixture(), texturedModelGlbFixture({alphaMode:'MASK'}),
+  blendGlbFixture(), texturedModelGlbFixture({color:[.65,.8,1,1]})]
+  .map(({row,bytes}) => ({row,bytes:[...bytes]}));
+const file = bundledGlbPath();
+const {page,browser} = await startIsoPaintScene({width:1050,height:840,browserArgs:['--enable-unsafe-swiftshader']});
+try {
+  const report = await page.evaluate(async ({file,fixtures}) => {
+    const exports = await import(file);
+    const {decodeModelAsset} = Object.values(exports).find(value => typeof value?.decodeModelAsset === 'function');
+    const assets = new Map(await Promise.all(fixtures.map(async ({row,bytes}) =>
+      [row.asset_id, await decodeModelAsset(row, Uint8Array.from(bytes).buffer, false, false)])));
+    const {world,viewport,frame,presentation} = window.__isoPaint._plan3dHost;
+    const {decorWidth,decorHeight,cellCm} = presentation.world;
+    // The synthetic catalog uses the same scene and depth pass as ordinary View.
+    const lab = world.labModels;
+    let active = false, draws = 0;
+    const gl = viewport.output.renderer.getContext();
+    const modes = ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'];
+    const methods = Object.fromEntries(modes.map(name => [name,gl[name]]));
+    const renderer = viewport.output.renderer;
+    const originalRender = renderer.render;
+    let scenePasses = 0;
+    renderer.render = function(...args) {
+      if (args[0] === frame.scene) scenePasses++;
+      return originalRender.apply(this,args);
+    };
+    const setup = (n, asset = 0, extra = {}) => ({id:`test-${n}`,kind:'model3d',asset_id:fixtures[asset].row.asset_id,
+      name:'Catalog sample',x:.12+(n%10)*.075,y:.12+Math.floor(n/10)*.13,w:.035,h:.035,
+      angle:(n%4)*90,flip_h:n%3===0,height_cm:45,elevation_cm:0,stock:{opacity:1},...extra});
+    const measure = (shapes, revision) => {
+      lab.present(shapes,decorWidth,decorHeight,cellCm,assets,revision);
+      const restore = [];
+      for (const root of [lab.group,lab.stockBatches]) root.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const {onBeforeRender,onAfterRender} = mesh;
+        mesh.onBeforeRender = function(...args) { onBeforeRender.apply(this,args); active=true; };
+        mesh.onAfterRender = function(...args) { active=false; onAfterRender.apply(this,args); };
+        restore.push(() => Object.assign(mesh,{onBeforeRender,onAfterRender}));
+      });
+      draws=0;
+      scenePasses=0;
+      try { viewport.present({...frame},true); return {draws,batches:lab.stockBatches.children.length,scenePasses}; }
+      finally { for (const restoreMesh of restore) restoreMesh(); }
+    };
+    try {
+      for (const name of modes) gl[name] = function(...args) {
+        if (active) draws++;
+        return methods[name].apply(this,args);
+      };
+      return {
+        stencil:gl.getContextAttributes().stencil,
+        scales:[1,10,50].map(n=>measure(Array.from({length:n},(_,i)=>setup(i)),n)),
+        incompatible:measure([setup(0),setup(1),setup(2,1),setup(3,2),setup(4,3)],51),
+        overlap:measure([setup(0),setup(1,0,{x:.12,y:.12}),setup(2)],52),
+      };
+    } finally {
+      renderer.render = originalRender;
+      for (const name of modes) gl[name]=methods[name];
+    }
+  },{file,fixtures});
+  console.log(JSON.stringify(report));
+  assert.equal(report.stencil,false);
+  assert.deepEqual(report.scales,[0,1,1].map(batches => ({draws:1,batches,scenePasses:1})));
+  // BLEND double-sided is 2 draws; MASK and the different map remain one each.
+  assert.deepEqual(report.incompatible,{draws:5,batches:1,scenePasses:1});
+  assert.deepEqual(report.overlap,{draws:3,batches:0,scenePasses:1});
+  assert.equal(await reportPageErrors(),false);
+} finally {
+  await browser.close();
+}

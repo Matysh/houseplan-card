@@ -29,6 +29,14 @@ placement applies the same size, elevation, rotation and reflection as the
 visible GLB. Camera movement reuses the physical depth atlas. Contact/floor
 masks and visible stock batching remain independent.
 
+Visible catalog meshes reuse prepared geometry by decoded asset and variant.
+Repeated opaque textured primitives with matching material state and no
+overlapping parts/placements can share a draw; MASK, BLEND and ambiguous depth
+remain on the original path. Custom GLB shading is unchanged. User-model
+previews reuse one independent WebGL context per document, release their own
+temporary resources after each draw and release the context after 30 seconds
+of inactivity. A lost preview context cannot invalidate the active 3D scene.
+
 ## Current renderer
 
 The House Plan panel, full Lovelace cards and external screen profiles share
