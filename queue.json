@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39783,
+  "revision": 39784,
   "nextTicket": 967,
   "nextFence": 967,
   "tasks": {
@@ -7865,8 +7865,9 @@
       "contextDigest": "1ce7a4b2d2698de98d1a0c383013ff4b40fa946ca83ba27e4398db25d888726b",
       "base": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
       "round": 3,
-      "status": "pending",
-      "updatedAt": 1796865487810
+      "status": "accepted",
+      "updatedAt": 1796865913803,
+      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48447283750"
     },
     "1750": {
       "requestId": "spec:1750:4c9532632324eb70c89313dc90e30b59891ec652a16b2ce95d7d14d258273db6",
@@ -7978,6 +7979,10 @@
     },
     "github:48448155354:1:spec:1747:spec-presentation": {
       "digest": "7eda0460a26ba4b5ea0ef5650e5b0282ff41cdf2c629f29787909827920d79e8",
+      "issue": 1747
+    },
+    "github:48448155354:1:spec:1747:spec-complete": {
+      "digest": "9f25f957b9d25838ef25b93997661c89db381ce32c82a3f5a6e36d54c6c1da12",
       "issue": 1747
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
