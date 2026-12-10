@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2341,
+  "revision": 2342,
   "active": "beta212b3-20261211",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -644968,7 +644968,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.2-beta.3",
         "candidate": "ae63b4d669c1a55f3ebe5616b59be3c66b70c616",
         "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
         "issues": [
@@ -657452,6 +657452,232 @@
         "selectionDigest": "95bbafa822413696aab77adab94e8d59bd232732b23275505b3dc4da8c1df1c5",
         "status": "accepted",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.2-beta.3",
+          "candidate": "ae63b4d669c1a55f3ebe5616b59be3c66b70c616",
+          "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
+          "issues": [
+            {
+              "number": 1734,
+              "commits": [
+                "1be78a6b5d089c4a4f1af06877ec6814dd02300a",
+                "af78616eaa68b996f5311f895c39ecf5b9f47449",
+                "e731cb65a5b5594d6255434090b457914b2e522b"
+              ]
+            },
+            {
+              "number": 1736,
+              "commits": [
+                "f0166b0217ffc32fb5a4d1ad11006f145cc35452"
+              ]
+            },
+            {
+              "number": 1737,
+              "commits": [
+                "c401539434d6b1b700e063fb3626ee21ba38b7bd"
+              ]
+            },
+            {
+              "number": 1738,
+              "commits": [
+                "bf3d54bc0dbbead64614ae28846df3c199ab5e6c",
+                "ec7ac32caae7a47b48835240e10b1ca9821a5865"
+              ]
+            },
+            {
+              "number": 1739,
+              "commits": [
+                "31e5fff445086fbbd3161c4af301d35b9963e1db",
+                "6dd7ab3d774b05d7515d83318734efe63cad8e89"
+              ]
+            },
+            {
+              "number": 1740,
+              "commits": [
+                "1ccb077e98b1674e91245533b7140a58ebc94564",
+                "f51598086e72020ce0352e3cef2031e96dc07a1c"
+              ]
+            },
+            {
+              "number": 1741,
+              "commits": [
+                "b06ecdb897dd79b82756b00a6c68801584e91077"
+              ]
+            },
+            {
+              "number": 1742,
+              "commits": [
+                "4983bf410709d0ea543432bcf844bd1608e6818c"
+              ]
+            },
+            {
+              "number": 1743,
+              "commits": [
+                "0045843c475a8347b59a2a917c7f813c2ae729c1"
+              ]
+            },
+            {
+              "number": 1744,
+              "commits": [
+                "15fae9009a07f205027535c28790b365b58d7f3b"
+              ]
+            },
+            {
+              "number": 1745,
+              "commits": [
+                "c04e42715711421a37404184a7c8c4434d830f4f",
+                "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+                "dff88bce6acbce5a496a788333b33136b27536f0"
+              ]
+            },
+            {
+              "number": 1747,
+              "commits": [
+                "a8bb76b09e5d42d7105913f7c38dfaf48b497945"
+              ]
+            },
+            {
+              "number": 1748,
+              "commits": [
+                "fb162e27571c490af0c804b1277fc59b71e01d28"
+              ]
+            },
+            {
+              "number": 1749,
+              "commits": [
+                "9987b87e73955d60e9ce2c000939f5ffcd71e1e0"
+              ]
+            },
+            {
+              "number": 1750,
+              "commits": [
+                "d9d414d9a2292197f0d0f61a972863a7d167f2f9"
+              ]
+            },
+            {
+              "number": 1751,
+              "commits": [
+                "2e2244df6a51d5dafb6cb4e2ee60c2890dc9bde0",
+                "c8ee3d7c6088ec0644348b6325baf1f9d2d82107"
+              ]
+            },
+            {
+              "number": 1752,
+              "commits": [
+                "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
+                "c04e42715711421a37404184a7c8c4434d830f4f"
+              ]
+            },
+            {
+              "number": 1753,
+              "commits": [
+                "1a4058eb3d32703be4fe334fc034222f763cdcd9",
+                "5a7e3c2b2d143d5838818302f79b1474ffc85724"
+              ]
+            },
+            {
+              "number": 1755,
+              "commits": [
+                "27fd50b61fecfd3bbcf7470ccf4da3e262b75f4e"
+              ]
+            },
+            {
+              "number": 1756,
+              "commits": [
+                "c51e66c66370567cdedc7c899c42511a2539b78a"
+              ]
+            },
+            {
+              "number": 1757,
+              "commits": [
+                "f761140fbdbbda70e7c4140a8d0303367280c828"
+              ]
+            },
+            {
+              "number": 1758,
+              "commits": [
+                "8bf25fa505849183469f3b8d84954dd3084112f9",
+                "d59119436097cbe7e7917fabeecf8dfe7d66e589"
+              ]
+            },
+            {
+              "number": 1760,
+              "commits": [
+                "0c31c912236a37e4b67e8580b9e89bb1fa8f9283"
+              ]
+            },
+            {
+              "number": 1761,
+              "commits": [
+                "2aee8125a64b39c3435be4afe9ac872353476837"
+              ]
+            },
+            {
+              "number": 1762,
+              "commits": [
+                "e1633ee66c1ad849062b6a76d4ed8cbedc6b0e22"
+              ]
+            },
+            {
+              "number": 1763,
+              "commits": [
+                "58d4e0ba56a54d6ce9258233ce84addf181399f9"
+              ]
+            },
+            {
+              "number": 1764,
+              "commits": [
+                "5eb14c7bd210cb2cc80f19590313b8574566c0b9"
+              ]
+            },
+            {
+              "number": 1765,
+              "commits": [
+                "0b09e692775389431da853351155aa28ee78fe66"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1734,
+          1736,
+          1737,
+          1738,
+          1739,
+          1740,
+          1741,
+          1742,
+          1743,
+          1744,
+          1745,
+          1747,
+          1748,
+          1749,
+          1750,
+          1751,
+          1752,
+          1753,
+          1755,
+          1756,
+          1757,
+          1758,
+          1760,
+          1761,
+          1762,
+          1763,
+          1764,
+          1765
+        ],
+        "version": "2.1.2-beta.3",
+        "body": "<!-- release: v2.1.2-beta.3 -->\n## House Plan 2.1.2-beta.3\n\nВ 3D лестницы и другие неинтерактивные объекты больше не перехватывают клики по комнате. Диалог нового пространства больше не сообщает, что изменения сохранены, пока пространство ещё не создано. [#1762](https://github.com/Matysh/houseplan-card/issues/1762) · [#1764](https://github.com/Matysh/houseplan-card/issues/1764)\n\n## English\n\nIn 3D, stairs and other non-interactive objects no longer intercept room clicks. The new-space dialog no longer says changes are saved before the space has been created. [#1762](https://github.com/Matysh/houseplan-card/issues/1762) · [#1764](https://github.com/Matysh/houseplan-card/issues/1764)\n\n[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.1.2-beta.3/docs/CHANGELOG.md#v212-beta3--2026-12-11)\n",
+        "technical": {
+          "ru": "## v2.1.2-beta.3 — 2026-12-11\n\n- Обновлены 39 согласованных эталонов stable для стыков пола в 3D и диалога нового пространства. Остальные эталоны не изменены (#1765).\n\n- Новое пространство больше не показывает «Все изменения сохранены» до первого сохранения (#1764).\n\n- Тест нового пространства проверяет отдельно сохранение имени по умолчанию и отмену нетронутого черновика без подтверждения (#1763).\n\n- Проверка ленивой загрузки редактора учитывает статические зависимости редактора узлов и не разрешает посторонние модули (#1760).\n- Браузерные тесты, которые проверяют клик по обводке мебели, отличают её от области выбора внутри фигуры (#1761).\n- В 3D неинтерактивная геометрия, например лестница, не перехватывает жест комнаты; устройства и дверные замки сохраняют приоритет (#1762).",
+          "en": "## v2.1.2-beta.3 — 2026-12-11\n\n- Refresh the 39 reviewed stable visuals for 3D floor contacts and the new-space dialog; leave all other baselines intact (#1765).\n\n- Do not show “All changes saved” before a new space has been created (#1764).\n\n- Verify separately that a new space can use the default name and that cancelling a clean draft needs no discard confirmation (#1763).\n\n- Check the wall-node editor's static dependencies without allowing unrelated lazy chunks (#1760).\n- Target the actual furniture outline in browser tests that exercise clicking on its stroke (#1761).\n- Keep 3D room gestures through non-interactive scenery while still giving device and door-lock controls priority (#1762)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -664966,7 +665192,8 @@
     "ship-review:prepare:1c4c451d-85e5-4dd4-892a-0b80ad3c35d5": "adf92e8fab7e1b27a99cfcf172dd647febaed2c5868a59369b6bdf42b7973499",
     "ship-review:result:6c3ed9b4-03f0-4b34-bab1-f85f45b86075": "373e8c21417afc75dc9661d1ffbfb7251d6922b8403a9de02f75e3833189d63d",
     "beta212b3-20261211:publish-verified:runner-report": "15792f7c2919403048558bce82f57154a67f5ad34a67d3728e789496bb08c930",
-    "beta212b3-20261211:publish-verified:metrics": "fac69e24141a7acb6d024a89359e55f2ddc01218e15db999d59c543faecf3933"
+    "beta212b3-20261211:publish-verified:metrics": "fac69e24141a7acb6d024a89359e55f2ddc01218e15db999d59c543faecf3933",
+    "beta212b3-20261211:publish-verified:prepared:2da3d70d-c79f-4a48-b25a-bce4a9f3c062": "1bbb8fc06c762e0cbb40bab9ed8d5eddabe24d774867c6110084d67c8314e259"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
