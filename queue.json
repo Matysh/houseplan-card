@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40308,
+  "revision": 40309,
   "nextTicket": 976,
   "nextFence": 976,
   "tasks": {
@@ -6505,7 +6505,8 @@
         "README.ru.md",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md"
-      ]
+      ],
+      "s6": null
     },
     "1744": {
       "issue": 1744,
@@ -7957,14 +7958,18 @@
     "fence": 975,
     "materialSha": "0045843c475a8347b59a2a917c7f813c2ae729c1",
     "expectedBase": "8bf25fa505849183469f3b8d84954dd3084112f9",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796928371652,
-    "expiresAt": 1796928678532,
+    "expiresAt": 1796931984531,
     "patchId": "f75cd9c4a84fe8a7b5bfb60e893d8dd13d913e91"
   },
   "events": {
     "finish:614a758d-a9d2-475d-8f8f-58e4536b8c2e:finish:2:synchronized": {
       "digest": "646e5addb34f8742db692b2d281c183528d6d33d850d9e82f251a178a1657bd8",
+      "issue": 1743
+    },
+    "finish:614a758d-a9d2-475d-8f8f-58e4536b8c2e:finish:3:s6-complete": {
+      "digest": "710871a101366f9f2eaf301ac83b589439d89ec84bd1d113f290f68bf7fb52bd",
       "issue": 1743
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
