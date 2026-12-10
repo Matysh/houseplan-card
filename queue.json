@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40732,
+  "revision": 40733,
   "nextTicket": 984,
   "nextFence": 984,
   "tasks": {
@@ -7162,7 +7162,28 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796945954377,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "51d4a51b7eef639aad8094084a09b9cf14ca223a",
+      "review": {
+        "source": "published-release",
+        "sourceSha": "ae63b4d669c1a55f3ebe5616b59be3c66b70c616",
+        "tag": "v2.1.2-beta.3",
+        "verdict": "accepted",
+        "expectedBase": "0b09e692775389431da853351155aa28ee78fe66",
+        "patchId": "51d4a51b7eef639aad8094084a09b9cf14ca223a",
+        "materialSha": "0569ea093e5b5bfe9501f6d053ad1c11952109a2"
+      },
+      "changedFiles": [
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/manifest.json",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/RELEASE-NOTES.md",
+        "package-lock.json",
+        "package.json",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8085,12 +8106,17 @@
     "token": "983:release-return-finish:52b6b976-c369-4f92-8626-1d20719f7193:finish:1:admit",
     "fence": 983,
     "materialSha": "0569ea093e5b5bfe9501f6d053ad1c11952109a2",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "0b09e692775389431da853351155aa28ee78fe66",
+    "phase": "testing",
     "admittedAt": 1796945959373,
-    "expiresAt": 1796946259373
+    "expiresAt": 1796946266919,
+    "patchId": "51d4a51b7eef639aad8094084a09b9cf14ca223a"
   },
   "events": {
+    "release-return-finish:52b6b976-c369-4f92-8626-1d20719f7193:finish:2:synchronized": {
+      "digest": "1551d64e73052a8f78dff2900ab82793577450a92902b466206c7ea2904e4147",
+      "issue": 1767
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
