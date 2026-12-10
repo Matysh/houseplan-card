@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.2-beta.3 — 2026-12-11
+
 - Refresh the 39 reviewed stable visuals for 3D floor contacts and the new-space dialog; leave all other baselines intact (#1765).
 
 - Do not show “All changes saved” before a new space has been created (#1764).
