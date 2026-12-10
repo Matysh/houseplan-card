@@ -455,8 +455,8 @@ export class LabModelWorld {
     this.stockShadowCasters.updateMatrixWorld(true);
     for (const [key,meshes] of batches) {
       if (meshes.length < 2) continue;
-      // Only overlapping faces of otherwise compatible repetitions need the
-      // geometric check; singletons stay on the original path regardless.
+      // Singletons keep their ordered draw, so classify face contact only
+      // after finding a batch candidate.
       if (typeof key === 'string') {
         const source = texturedSources.get(key)!;
         if (!stockPrimitiveSeparated(source.asset, source.geometry)) continue;
