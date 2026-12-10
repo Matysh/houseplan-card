@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40483,
+  "revision": 40484,
   "nextTicket": 979,
   "nextFence": 979,
   "tasks": {
@@ -7064,7 +7064,16 @@
         "demo/smoke_tv_mount.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md"
-      ]
+      ],
+      "s6": {
+        "id": "20261210T221446921-331c20bf",
+        "name": "Тесты для задачи #1761 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-audit-1761-wsl/.git/process-next/runs/20261210T221446921-331c20bf/report.json",
+        "materialSha": "2aee8125a64b39c3435be4afe9ac872353476837",
+        "status": "passed",
+        "finishedAt": "2026-12-10T22:14:51.757Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -7988,14 +7997,18 @@
     "fence": 978,
     "materialSha": "2aee8125a64b39c3435be4afe9ac872353476837",
     "expectedBase": "0c31c912236a37e4b67e8580b9e89bb1fa8f9283",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1796940868320,
-    "expiresAt": 1796941176793,
+    "expiresAt": 1796944492836,
     "patchId": "ecf61c96b03019722194d16e0b710df62ed4910a"
   },
   "events": {
     "finish:10aa9934-c146-44d2-95ef-6b0a0783bcbc:finish:2:synchronized": {
       "digest": "37a8a3071c663d909be74b5fc0a13f9e775d5f54eae409e0ba52b672d2e41187",
+      "issue": 1761
+    },
+    "finish:10aa9934-c146-44d2-95ef-6b0a0783bcbc:finish:3:s6-complete": {
+      "digest": "536c36788457bd6920dcf0c005703744b336e21c7432e8d9b15106905c8fa21b",
       "issue": 1761
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
