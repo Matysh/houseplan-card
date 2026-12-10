@@ -28,6 +28,14 @@ in the browser, link them to Home Assistant areas, and the devices take their
 places in the right rooms on their own. All that is left is to nudge the icons
 to where things really are.
 
+**Want to get started even faster?** If you already have an AI agent connected
+to Home Assistant through MCP, choose **Draw with AI** in House Plan. Paste the
+prompt into your agent's chat and attach a sketch or describe your floor. The
+agent drafts the walls, rooms and openings so you can preview them and confirm
+the import when you're happy with the result. A Home Assistant administrator
+needs to enable AI floor drafts in the House Plan integration options.
+[See how to set it up and draw your first floor](docs/USER-GUIDE.md#draw-a-floor-with-ai).
+
 <img width="640" alt="A home plan with lights switching on room by room" src="https://github.com/user-attachments/assets/4b7359d8-6702-43f8-a339-8f4e568d1713" />
 
 [▶ Watch the video on YouTube](https://www.youtube.com/watch?v=DAG92u8xZKY)

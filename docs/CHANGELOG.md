@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Explain how to start a floor plan with an AI agent connected through MCP in both READMEs (#1743).
 - Wait for the retried save in the room appearance browser check, so the deliberately refused write no longer fails the clean mutation guard (#1758).
 - Open new spaces with a selected default name, and show a required-field error only after leaving the name empty (#1757).
 - Keep 3D room tint and floor overlays from flickering over low furniture and imported models (#1756).
