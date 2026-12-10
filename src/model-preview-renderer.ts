@@ -1,4 +1,4 @@
-import { WebGLRenderer, Mesh, Texture, type BufferGeometry, type Material, type Object3D } from 'three';
+import { WebGLRenderer, Mesh, Texture, BufferGeometry, type Material, type Object3D } from 'three';
 
 const IDLE_MS = 30_000;
 interface PreviewContext {
@@ -48,7 +48,7 @@ export function withModelPreviewRenderer<T>(paint: (renderer: WebGLRenderer) => 
   }
 }
 
-/** Share image Sources, not renderer-owned geometry/material/texture objects.
+/** Share image Sources and immutable attributes, not the owning objects.
  * A preview cleanup must never dispatch dispose on the visible scene's GLB. */
 export function cloneModelForPreview(source: Object3D): { model: Object3D; dispose: () => void } {
   const geometries = new Map<BufferGeometry, BufferGeometry>();
@@ -77,7 +77,15 @@ export function cloneModelForPreview(source: Object3D): { model: Object3D; dispo
     const sourceGeometry: BufferGeometry = object.geometry;
     let geometry = geometries.get(sourceGeometry);
     if (!geometry) {
-      geometry = sourceGeometry.clone();
+      geometry = new BufferGeometry();
+      geometry.attributes = { ...sourceGeometry.attributes };
+      geometry.setIndex(sourceGeometry.index);
+      geometry.morphAttributes = { ...sourceGeometry.morphAttributes };
+      geometry.morphTargetsRelative = sourceGeometry.morphTargetsRelative;
+      for (const { start, count, materialIndex } of sourceGeometry.groups) geometry.addGroup(start, count, materialIndex);
+      geometry.setDrawRange(sourceGeometry.drawRange.start, sourceGeometry.drawRange.count);
+      geometry.boundingBox = sourceGeometry.boundingBox?.clone() ?? null;
+      geometry.boundingSphere = sourceGeometry.boundingSphere?.clone() ?? null;
       geometries.set(sourceGeometry, geometry);
     }
     object.geometry = geometry;

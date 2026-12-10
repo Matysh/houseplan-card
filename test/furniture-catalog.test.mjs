@@ -4,7 +4,7 @@ import { FurnitureCatalogClient } from '../test-build/furniture-catalog.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
 import { cloneModelForPreview } from '../test-build/model-preview-renderer.js';
 import { stockPrimitiveSeparated } from '../test-build/model-stock-geometry.js';
-import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
+import { BoxGeometry, BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 import { furnitureVerticalSize } from '../test-build/furniture-height.js';
 import { resolveFurniturePlacement } from '../test-build/furniture-placement.js';
@@ -164,6 +164,9 @@ test('#1747 preview owns texture objects without disposing shared images or scen
   let original;
   asset.scene.traverse(o => { if (o instanceof Mesh) original = o; });
   original.material.map = new Texture();
+  original.geometry.setIndex([0,1,2]);
+  original.geometry.addGroup(0,3,0);
+  original.geometry.setDrawRange(0,3);
   original.material.emissiveMap = original.material.map;
   let originalDisposed = 0;
   for (const value of [original.geometry,original.material,original.material.map]) {
@@ -174,13 +177,20 @@ test('#1747 preview owns texture objects without disposing shared images or scen
   preview.model.traverse(o => { if (o instanceof Mesh) copy = o; });
   assert.notEqual(copy.material,original.material);
   assert.notEqual(copy.geometry,original.geometry);
+  assert.equal(copy.geometry.index,original.geometry.index);
+  assert.equal(copy.geometry.getAttribute('position'),original.geometry.getAttribute('position'));
+  assert.deepEqual(copy.geometry.groups,original.geometry.groups);
+  assert.deepEqual(copy.geometry.drawRange,original.geometry.drawRange);
   assert.notEqual(copy.material.map,original.material.map);
   assert.equal(copy.material.map,copy.material.emissiveMap);
   assert.equal(copy.material.map.source,original.material.map.source);
   let disposed = 0;
+  let geometryDisposed = 0;
+  copy.geometry.addEventListener('dispose',() => geometryDisposed++);
   copy.material.map.addEventListener('dispose',() => disposed++);
   preview.dispose();
   assert.equal(disposed,1);
+  assert.equal(geometryDisposed,1);
   assert.equal(originalDisposed,0);
 });
 
@@ -216,4 +226,22 @@ test('#1747 opaque coplanar panels need the original draw order even with zero d
   assert.equal(stockPrimitiveSeparated(asset,first.geometry),false);
   assert.equal(stockPrimitiveSeparated(asset,second.geometry),false);
   assert.equal(stockPrimitiveSeparated(asset,elevated.geometry),true);
+});
+
+test('#1747 keeps a flat decal and two solids sharing a face off the batch path', () => {
+  const scene = new Group();
+  const paint = new MeshBasicMaterial();
+  const lower = new Mesh(new BoxGeometry(1,1,1),paint);
+  const upper = new Mesh(new BoxGeometry(1,1,1),paint);
+  upper.position.y = 1;
+  const decal = new Mesh(new BufferGeometry().setAttribute('position',new Float32BufferAttribute([
+    -.4,.5,-.4, .4,.5,-.4, -.4,.5,.4,
+  ],3)),paint);
+  const separate = new Mesh(new BoxGeometry(1,1,1),paint);
+  separate.position.y = 2.01;
+  scene.add(lower,upper,decal,separate);
+  scene.updateMatrixWorld(true);
+  const asset = {scene};
+  for (const mesh of [lower,upper,decal]) assert.equal(stockPrimitiveSeparated(asset,mesh.geometry),false);
+  assert.equal(stockPrimitiveSeparated(asset,separate.geometry),true);
 });

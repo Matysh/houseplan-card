@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
 import { bundledGlbPath } from './helpers/bundled-glb-module.mjs';
-import { texturedModelGlbFixture, blendGlbFixture } from './helpers/model-glb-fixture.mjs';
+import { texturedModelGlbFixture } from './helpers/model-glb-fixture.mjs';
 import { reportPageErrors } from './serve.mjs';
 
 const fixtures = [texturedModelGlbFixture(), texturedModelGlbFixture({alphaMode:'MASK'}),
-  blendGlbFixture(), texturedModelGlbFixture({color:[.65,.8,1,1]})]
+  texturedModelGlbFixture({alphaMode:'BLEND',litBlend:true}), texturedModelGlbFixture({differentTexture:true})]
   .map(({row,bytes}) => ({row,bytes:[...bytes]}));
 const file = bundledGlbPath();
 const {page,browser} = await startIsoPaintScene({width:1050,height:840,browserArgs:['--enable-unsafe-swiftshader']});
@@ -15,6 +15,21 @@ try {
     const {decodeModelAsset} = Object.values(exports).find(value => typeof value?.decodeModelAsset === 'function');
     const assets = new Map(await Promise.all(fixtures.map(async ({row,bytes}) =>
       [row.asset_id, await decodeModelAsset(row, Uint8Array.from(bytes).buffer, false, false)])));
+    const sources = [...assets.values()].map(({scene}) => {
+      let material;
+      scene.traverse(node => { if (node.isMesh) material = node.material; });
+      return material;
+    });
+    const finish = {key:'furn.top', color:'#d4ba97', pattern:'oak_fine', authored:true};
+    sources[0].name = finish.key;
+    sources[0].color.set(finish.color);
+    const texel = map => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 2;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(map.image,0,0);
+      return [...ctx.getImageData(0,0,1,1).data];
+    };
     const {world,viewport,frame,presentation} = window.__isoPaint._plan3dHost;
     const {decorWidth,decorHeight,cellCm} = presentation.world;
     // The synthetic catalog uses the same scene and depth pass as ordinary View.
@@ -54,10 +69,15 @@ try {
         return methods[name].apply(this,args);
       };
       return {
+        litBlend:sources[2].isMeshStandardMaterial && sources[2].transparent && sources[2].map.channel === 0,
+        differentTexel:texel(sources[0].map).some((value,i) => value !== texel(sources[3].map)[i]),
         stencil:gl.getContextAttributes().stencil,
         scales:[1,10,50].map(n=>measure(Array.from({length:n},(_,i)=>setup(i)),n)),
         incompatible:measure([setup(0),setup(1),setup(2,1),setup(3,2),setup(4,3)],51),
         overlap:measure([setup(0),setup(1,0,{x:.12,y:.12}),setup(2)],52),
+        sameGeometryDifferentMap:measure([setup(0),setup(1),setup(2,0,{
+          stock:{opacity:1,finishes:[finish]},material_patterns:{[finish.key]:'oak_pale'},
+        })],53),
       };
     } finally {
       renderer.render = originalRender;
@@ -66,10 +86,13 @@ try {
   },{file,fixtures});
   console.log(JSON.stringify(report));
   assert.equal(report.stencil,false);
+  assert.equal(report.litBlend,true);
+  assert.equal(report.differentTexel,true);
   assert.deepEqual(report.scales,[0,1,1].map(batches => ({draws:1,batches,scenePasses:1})));
   // BLEND double-sided is 2 draws; MASK and the different map remain one each.
   assert.deepEqual(report.incompatible,{draws:5,batches:1,scenePasses:1});
   assert.deepEqual(report.overlap,{draws:3,batches:0,scenePasses:1});
+  assert.deepEqual(report.sameGeometryDifferentMap,{draws:2,batches:1,scenePasses:1});
   assert.equal(await reportPageErrors(),false);
 } finally {
   await browser.close();

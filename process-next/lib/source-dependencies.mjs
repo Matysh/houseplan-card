@@ -7,6 +7,9 @@ const safeRelative = value => typeof value === 'string' && value && !value.start
 // Runtime witnesses name their owner; dynamic scanners name the text trees they read.
 const DECLARED_SOURCE_SCOPES = new Map([
   ['demo/smoke_stock_physical_shadows.mjs', ['src/stock-shadow-geometry.ts', 'src/lab-models.ts', 'src/model-assets.ts', 'src/plan-3d-world.ts']],
+  ...['demo/smoke_plan_3d_catalog_texture_batches.mjs', 'demo/smoke_model_preview_reuse.mjs'].map(file =>
+    [file, ['src/lab-models.ts', 'src/model-assets.ts', 'src/model-preview-renderer.ts',
+      'src/model-stock-geometry.ts', 'demo/helpers/model-glb-fixture.mjs']]),
   // #1600: package staging enumerates the canonical core tree; the historical
   // conformance dynamically opens frozen producer ZIPs. These are real reads
   // for both selection and cached-result invalidation, not product UI builds.

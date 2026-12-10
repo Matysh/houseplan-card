@@ -371,6 +371,7 @@ export class LabModelWorld {
     this.assetOwners = owners;
     const unit = GRID_PITCH / cellCm;
     const batches = new Map<number | string, StockMesh[]>();
+    const texturedSources = new Map<string, { asset: LoadedModelAsset; geometry: BufferGeometry }>();
     const separated = shapes.some(shape => 'stock' in shape)
       ? separatedPlacements(shapes.filter(shape => assets.has(shape.asset_id)), width, depth, unit) : new Set<string>();
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
@@ -419,12 +420,14 @@ export class LabModelWorld {
         const [paint] = display;
         if (stock && lit && contrastInk === undefined && !Array.isArray(source)) {
           const mesh = object as StockMesh;
-          const key = paint.map ? (separated.has(sh.id) && stockPrimitiveSeparated(a, sourceGeometry) ? texturedBatchKey(mesh, paint) : undefined)
+          const key = paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
             : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined;
           if (key !== undefined) {
             const bucket = batches.get(key) ?? [];
             bucket.push(mesh);
             batches.set(key, bucket);
+            if (typeof key === 'string' && !texturedSources.has(key))
+              texturedSources.set(key, { asset: a, geometry: sourceGeometry });
           }
         }
         // GLTFLoader marks only BLEND as transparent. OPAQUE and MASK remain
@@ -450,8 +453,14 @@ export class LabModelWorld {
     }
     this.group.updateMatrixWorld(true);
     this.stockShadowCasters.updateMatrixWorld(true);
-    for (const meshes of batches.values()) {
+    for (const [key,meshes] of batches) {
       if (meshes.length < 2) continue;
+      // Only overlapping faces of otherwise compatible repetitions need the
+      // geometric check; singletons stay on the original path regardless.
+      if (typeof key === 'string') {
+        const source = texturedSources.get(key)!;
+        if (!stockPrimitiveSeparated(source.asset, source.geometry)) continue;
+      }
       const { side, color, map } = meshes[0].material;
       const params = { vertexColors: true, side, toneMapped: false, ...(map ? { color, map } : {}) };
       this.stockBatches.add(stockBatch(meshes, this.litMaterial?.(params) ?? new MeshBasicMaterial(params)));

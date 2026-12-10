@@ -78,9 +78,10 @@ export function blendGlbFixture() {
   return texturedModelGlbFixture({alphaMode: 'BLEND'});
 }
 
-export function texturedModelGlbFixture({alphaMode = 'OPAQUE', color: baseColor} = {}) {
+export function texturedModelGlbFixture({alphaMode = 'OPAQUE', color: baseColor, litBlend = false, differentTexture = false} = {}) {
   const blend = alphaMode === 'BLEND';
-  const channel = blend ? 2 : 0;
+  const unlit = blend && !litBlend;
+  const channel = unlit ? 2 : 0;
   const position = new Float32Array([
     0,0,0, 2,0,.3, 2,1.2,.3, 0,0,0, 2,1.2,.3, 0,1.2,0,
   ]);
@@ -88,7 +89,9 @@ export function texturedModelGlbFixture({alphaMode = 'OPAQUE', color: baseColor}
   const color = new Uint8Array([255,255,255,115, 255,255,255,235, 255,255,255,235,
     255,255,255,115, 255,255,255,235, 255,255,255,115]);
   const image = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP4pSzw//dciTsMMAYAVGgJcSy9f1gAAAAASUVORK5CYII=',
+    differentTexture
+      ? 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFUlEQVR4nGP0X3D0PwMDAwMTAxQAACjyArcsZ+JLAAAAAElFTkSuQmCC'
+      : 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP4pSzw//dciTsMMAYAVGgJcSy9f1gAAAAASUVORK5CYII=',
     'base64',
   );
   const blocks = [Buffer.from(position.buffer), Buffer.from(texCoord.buffer), Buffer.from(color), image];
@@ -111,9 +114,9 @@ export function texturedModelGlbFixture({alphaMode = 'OPAQUE', color: baseColor}
     ],
     images: [{ bufferView: 3, mimeType: 'image/png' }], textures: [{ sampler: 0, source: 0 }],
     samplers: [{ minFilter: 9728, magFilter: 9728, wrapS: 33071, wrapT: 33071 }],
-    ...(blend ? { extensionsUsed: ['KHR_materials_unlit'] } : {}),
+    ...(unlit ? { extensionsUsed: ['KHR_materials_unlit'] } : {}),
     materials: [{ alphaMode, doubleSided: true,
-      ...(blend ? { extensions: { KHR_materials_unlit: {} } } : {}),
+      ...(unlit ? { extensions: { KHR_materials_unlit: {} } } : {}),
       pbrMetallicRoughness: { baseColorTexture: { index: 0, texCoord: channel }, ...(baseColor ? {baseColorFactor: baseColor} : {}) } }],
     meshes: [{ primitives: [{ attributes: { POSITION: 0, [`TEXCOORD_${channel}`]: 1, COLOR_0: 2 }, material: 0 }] }],
   };

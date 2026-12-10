@@ -84,18 +84,62 @@ try {
     await page.clock.fastForward(30_100);
     await page.waitForFunction(() => window.__1747Preview.isContextLost());
     const recovery = await page.evaluate(async ({row,bytes}) => {
-      const next = await window.__1747Decode(row, Uint8Array.from(bytes).buffer);
+      const load = () => window.__1747Decode(row, Uint8Array.from(bytes).buffer);
+      const proto = HTMLCanvasElement.prototype;
+      const getContext = proto.getContext;
+      let failedRequests = 0, assetWithoutPreview;
+      proto.getContext = function(kind,...args) {
+        if (kind === 'webgl2') { failedRequests++; return null; }
+        return getContext.call(this,kind,...args);
+      };
+      try {
+        const result = await load();
+        let meshes = 0;
+        result.scene.traverse(node => { if (node.isMesh) meshes++; });
+        assetWithoutPreview = meshes > 0 && !result.preview && !result.topView && !result.shadowMask && !result.contactMask;
+      } finally { proto.getContext = getContext; }
+      const next = await load();
       const current = [...window.__1747Contexts].at(-1);
       current.getExtension('WEBGL_lose_context').loseContext();
-      const recovered = await window.__1747Decode(row, Uint8Array.from(bytes).buffer);
+      const recovered = await load();
       return { active3d:!window.__1747Primary.isContextLost(), contexts:window.__1747Contexts.size,
+        failedRequests, assetWithoutPreview,
         first:next.preview, second:recovered.preview, top:recovered.topView };
     }, evidence[0]);
+    assert.ok(recovery.failedRequests > 0);
+    assert.equal(recovery.assetWithoutPreview,true,'renderer creation failure does not invalidate the decoded model');
     assert.equal(recovery.active3d, true);
     assert.equal(recovery.contexts, 4, 'each idle release or real context loss creates just one replacement');
     assert.equal(recovery.first, hashes.all[0][0]);
     assert.equal(recovery.second, hashes.all[0][0]);
     assert.equal(recovery.top, hashes.all[0][1]);
+    await page.evaluate(() => {
+      const first = window.__isoPaint;
+      const other = document.createElement('houseplan-card');
+      other.setConfig({type:'custom:houseplan-card',icon_size:2.5,default_floor:first._space,view:'iso'});
+      const mount = document.createElement('div');
+      Object.assign(mount.style,{position:'fixed',top:'0',left:'0',width:'520px',height:'500px'});
+      document.body.append(mount);
+      mount.append(other);
+      other.hass = first.hass;
+      window.__1747Second = other;
+    });
+    await page.waitForFunction(() => window.__1747Second._plan3dHost?.viewport.painted?.complete &&
+      window.__1747Second._plan3dHost.world.labModels.group.children.length === 1);
+    const shared = await page.evaluate(async ({row,bytes}) => {
+      const first = window.__isoPaint._plan3dHost.viewport.output.renderer.getContext();
+      const second = window.__1747Second._plan3dHost.viewport.output.renderer.getContext();
+      const before = window.__1747Contexts.size;
+      const result = await window.__1747Decode(row, Uint8Array.from(bytes).buffer);
+      const active = [...window.__1747Contexts].filter(context => !context.isContextLost());
+      return { sharedSceneRenderer: first === second && active.includes(first),
+        differentScenes:window.__isoPaint._plan3dHost.frame.scene !== window.__1747Second._plan3dHost.frame.scene,
+        liveContexts:active.length, newContexts:window.__1747Contexts.size-before, preview:result.preview };
+    },evidence[0]);
+    assert.equal(digest(shared.preview),digest(hashes.all[0][0]),'same pixels when two cards are mounted');
+    const {preview:_preview,...contextCounts} = shared;
+    assert.deepEqual(contextCounts,{sharedSceneRenderer:true,differentScenes:true,liveContexts:2,newContexts:0},
+      'both real 3D scenes share the main renderer and exactly one unrelated preview context');
   }
   assert.equal(await reportPageErrors(), false);
 } finally {
