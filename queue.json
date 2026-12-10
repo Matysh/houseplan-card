@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39865,
+  "revision": 39866,
   "nextTicket": 970,
   "nextFence": 970,
   "tasks": {
@@ -6790,7 +6790,7 @@
         "finishedAt": "2026-12-10T02:03:07.064Z",
         "failures": []
       },
-      "reviewRound": 1,
+      "reviewRound": 2,
       "notice": {
         "key": "2:checks-failed",
         "reason": "checks-failed",
@@ -6800,6 +6800,12 @@
         "entry": 2,
         "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
         "eventId": "finish:3413ee3e-3d95-430f-bf9f-4785bbc09bb8:finish:3:return:return:1747"
+      },
+      "reviewRequest": "review:1747:3:36f066b6410a1408878a4479022fe95baa524d66:f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+      "reviewMaterial": {
+        "materialSha": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
+        "expectedBase": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+        "patchId": "36f066b6410a1408878a4479022fe95baa524d66"
       }
     },
     "1748": {
@@ -7966,6 +7972,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1747:review:1747:3:36f066b6410a1408878a4479022fe95baa524d66:f65e1f1faa005ad5a77c4cff846f75afe86468b6": {
+      "issue": 1747,
+      "kind": "code",
+      "requestId": "review:1747:3:36f066b6410a1408878a4479022fe95baa524d66:f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+      "materialSha": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
+      "expectedBase": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+      "patchId": "36f066b6410a1408878a4479022fe95baa524d66",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-10T02:03:19.849Z"
+      }
     }
   },
   "waiting": [],
@@ -7979,7 +7998,8 @@
     "phase": "review",
     "admittedAt": 1796868038961,
     "expiresAt": 1796871788750,
-    "patchId": "36f066b6410a1408878a4479022fe95baa524d66"
+    "patchId": "36f066b6410a1408878a4479022fe95baa524d66",
+    "reviewRequest": "review:1747:3:36f066b6410a1408878a4479022fe95baa524d66:f65e1f1faa005ad5a77c4cff846f75afe86468b6"
   },
   "events": {
     "manual-1747-spec-label-20261209-r1:spec-request": {
@@ -8128,6 +8148,10 @@
     },
     "finish:38e3f9a9-0df4-42f0-8785-ef9c0e12a036:finish:3:s6-label": {
       "digest": "397869558c3449b0fabafaf9f517ced267820c0ec9bfec214260771098e956e1",
+      "issue": 1747
+    },
+    "finish:38e3f9a9-0df4-42f0-8785-ef9c0e12a036:finish:4:review-requested": {
+      "digest": "491f2831bf082ae483f72499ab7cc5b96f8cae979d415cabbc64b18c80c09361",
       "issue": 1747
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
