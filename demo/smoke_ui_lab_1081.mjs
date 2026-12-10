@@ -16,11 +16,15 @@ const imageSource = async dialog => {
   const select = dialog.locator('hp-settings-select:has(select[name="space-plan-source"])');
   await select.locator('button').click(); await select.getByRole('option', { name: 'Use a floor-plan image' }).click();
 };
-const close = async () => {
-  await page.evaluate(async () => window.__hpTest.close());
+const close = async (target) => {
+  if (target) await target.locator('[slot="footer"] [data-hp="dialog-cancel"]').click();
+  else await page.evaluate(async () => window.__hpTest.close());
+  await page.evaluate(() => window.__card.updateComplete);
   const discard = card.locator('hp-dialog[data-kind="confirm"] [data-hp="dialog-confirm"]');
-  if (await discard.count()) await discard.click();
+  const askedToDiscard = (await discard.count()) > 0;
+  if (askedToDiscard) await discard.click();
   await page.waitForFunction(() => ![...window.__card.renderRoot.querySelectorAll('hp-dialog')].some(dialog => !dialog.inert));
+  return askedToDiscard;
 };
 try {
   await page.evaluate(async () => {
@@ -33,7 +37,9 @@ try {
   const dialog = card.locator('hp-dialog[data-kind="space"]');
   check('space.new_starts_at_plan', await dialog.locator('[data-hp="settings-section"][data-section="basics"]').getAttribute('aria-current'), 'page');
   check('space.new_source_manual', await page.evaluate(() => window.__card._spaceDialog.source), 'draw');
-  check('space.new_has_no_false_dirty', await dialog.locator('[data-hp="dialog-confirm"]').isDisabled(), true);
+  check('space.default_name_is_savable', await dialog.locator('[data-hp="dialog-confirm"]').isEnabled(), true);
+  check('space.new_has_no_false_dirty', await close(dialog), false);
+  await page.evaluate(() => window.__hpTest.openSpaceDialog('create'));
   await imageSource(dialog);
   check('space.empty_saved_images_disabled', await dialog.locator('[data-action="backdrop-server-plans"]').isDisabled(), true);
   check('space.no_plan_bottom_left', await dialog.locator('.hpf-plan-image').evaluate(element => getComputedStyle(element).alignItems), 'flex-end');
@@ -95,6 +101,7 @@ try {
       .evaluate(element => getComputedStyle(element).cursor), 'pointer');
   }
   await page.evaluate(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.openSpaceDialog('edit', 'ui'); });
+  check('space.unchanged_edit_cannot_save', await dialog.locator('[data-hp="dialog-confirm"]').isDisabled(), true);
   await dialog.locator('[data-hp="space-delete"]').click();
   const blocked = dialog.locator('.hpf-callout:has([data-action="space-delete-devices"])');
   await blocked.waitFor();
