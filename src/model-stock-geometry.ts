@@ -21,8 +21,17 @@ export function stockPrimitiveSeparated(asset: LoadedModelAsset, source: BufferG
         geometry, bounds: geometry.boundingBox.clone().applyMatrix4(object.matrixWorld),
       });
     });
-    const overlaps = (a: Box3, b: Box3) => (['x','y','z'] as const).every(axis =>
-      Math.min(a.max[axis], b.max[axis]) - Math.max(a.min[axis], b.min[axis]) > 1e-5);
+    const overlaps = (a: Box3, b: Box3) => {
+      const epsilon = 1e-5;
+      const axes = ['x', 'y', 'z'] as const;
+      const overlap = axes.map(axis => Math.min(a.max[axis], b.max[axis]) - Math.max(a.min[axis], b.min[axis]));
+      if (overlap.some(span => span < -epsilon)) return false;
+      const broadAxes = overlap.filter(span => span > epsilon).length;
+      // Coplanar decals or single-sided panels can have no AABB thickness.
+      // A shared face with a flat part still has area and can tie in depth.
+      return broadAxes === 3 || broadAxes === 2 && axes.some((axis, i) => overlap[i] <= epsilon &&
+        (a.max[axis] - a.min[axis] <= epsilon || b.max[axis] - b.min[axis] <= epsilon));
+    };
     excluded = new Set(parts.filter(a => parts.some(b => a !== b && overlaps(a.bounds, b.bounds)))
       .map(part => part.geometry));
     ambiguousDepth.set(asset, excluded);

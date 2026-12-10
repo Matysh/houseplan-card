@@ -4,7 +4,7 @@ import { FurnitureCatalogClient } from '../test-build/furniture-catalog.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
 import { cloneModelForPreview } from '../test-build/model-preview-renderer.js';
 import { stockPrimitiveSeparated } from '../test-build/model-stock-geometry.js';
-import { Mesh, Texture } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
 import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
 import { furnitureVerticalSize } from '../test-build/furniture-height.js';
 import { resolveFurniturePlacement } from '../test-build/furniture-placement.js';
@@ -198,4 +198,22 @@ test('#1747 also keeps the independent draw path for intersecting parts of a sin
   assert.equal(stockPrimitiveSeparated(asset,original.geometry),false);
   assert.equal(stockPrimitiveSeparated(asset,intersecting.geometry),false);
   assert.equal(stockPrimitiveSeparated(asset,isolated.geometry),true);
+});
+
+test('#1747 opaque coplanar panels need the original draw order even with zero depth extent', () => {
+  const scene = new Group();
+  const geometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([
+    0,0,0, 1,0,0, 0,0,1,
+  ],3));
+  const paint = new MeshBasicMaterial();
+  const first = new Mesh(geometry,paint), second = new Mesh(geometry.clone(),paint);
+  const elevated = new Mesh(geometry.clone(),paint);
+  second.position.x=.2;
+  elevated.position.y=.2;
+  scene.add(first,second,elevated);
+  scene.updateMatrixWorld(true);
+  const asset = {scene};
+  assert.equal(stockPrimitiveSeparated(asset,first.geometry),false);
+  assert.equal(stockPrimitiveSeparated(asset,second.geometry),false);
+  assert.equal(stockPrimitiveSeparated(asset,elevated.geometry),true);
 });
