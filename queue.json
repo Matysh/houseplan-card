@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 39753,
+  "revision": 39754,
   "nextTicket": 967,
   "nextFence": 967,
   "tasks": {
@@ -7861,18 +7861,12 @@
       }
     },
     "1747": {
-      "requestId": "spec:1747:fa73b8c6a2ba644e944f91383adbc741569d33b89dce52126df079bd77e85548",
-      "contextDigest": "fa73b8c6a2ba644e944f91383adbc741569d33b89dce52126df079bd77e85548",
-      "base": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1796834574849,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48350774292",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "requestId": "spec:1747:5633bace66453eea33a0c06a40f5c89eb72f0c420ee03b184ae0914b394b51fb",
+      "contextDigest": "5633bace66453eea33a0c06a40f5c89eb72f0c420ee03b184ae0914b394b51fb",
+      "base": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1796864680211
     },
     "1750": {
       "requestId": "spec:1750:4c9532632324eb70c89313dc90e30b59891ec652a16b2ce95d7d14d258273db6",
@@ -7915,6 +7909,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1747:spec:1747:5633bace66453eea33a0c06a40f5c89eb72f0c420ee03b184ae0914b394b51fb": {
+      "issue": 1747,
+      "kind": "spec",
+      "requestId": "spec:1747:5633bace66453eea33a0c06a40f5c89eb72f0c420ee03b184ae0914b394b51fb",
+      "materialSha": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+      "expectedBase": "f65e1f1faa005ad5a77c4cff846f75afe86468b6",
+      "patchId": "5633bace66453eea33a0c06a40f5c89eb72f0c420ee03b184ae0914b394b51fb",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-10T01:04:40.211Z"
+      }
     }
   },
   "waiting": [],
@@ -7942,6 +7949,10 @@
     },
     "github:48352258507:1:completions:report:ee093305bce6935385ae328c07e7fbcd74b6a9a2d2005143bd9496bc4f32af46": {
       "digest": "c55e8d7bdf45a880b91b949b9c9d6ec8aa57189acb313ffe80785b746af1415f",
+      "issue": 1747
+    },
+    "github:48445247308:1:label:spec-request": {
+      "digest": "5939e229a42171052781a1b913f6d6740fc1cfc3c4261e8fd9e5efbbd2aab03e",
       "issue": 1747
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -7983,6 +7994,22 @@
         "track": "show",
         "layer": "product",
         "materialSha": "f65e1f1faa005ad5a77c4cff846f75afe86468b6"
+      }
+    },
+    "github:48445247308:1:label:spec-request:spec-resubmitted:1747": {
+      "digest": "5939e229a42171052781a1b913f6d6740fc1cfc3c4261e8fd9e5efbbd2aab03e",
+      "issue": 1747,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1747,
+        "at": 1796864680211,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1747:5633bace66453eea33a0c06a40f5c89eb72f0c420ee03b184ae0914b394b51fb",
+        "reviewChanges": "Решение владельца: не переносить AO пользовательских GLB и не менять кадры импорта; Н6 вместе с общим бюджетом вынесен в #1755. В исходниках уже нет прежнего stencil/общего depth-prepass. В #1747 остаются только совместимые непрозрачные пакеты каталога, однократная подготовка геометрии варианта и контекст превью импорта. Для проверки важны пределы совместимости материалов, владение ресурсами и отсутствие состояния от предыдущего preview-запроса.\n\n### Исправления по предыдущему ревью\n\n[Предыдущее ревью](https://github.com/Matysh/houseplan-card/issues/1747#issuecomment-7558668257). Блокер по критериям AC1/AC5: [базовый замер S3](https://github.com/Matysh/houseplan-card/issues/1747#issuecomment-7559138913) разделил 412 команд на 63 каталога и 349 прочих; новый AC1 проверяет собственный результат слоя каталога и масштабирование совместимых размещений. Блокер Н6: в #1755 перенесены общий бюджет/обычная сцена и требования BSP, порядка прозрачности, `depthRank`, живого `moveCore` и `screenCoreSilhouettes`; там же предложена минимальная оптимизация одинаковых групп `face.edge`. Улучшения: AC3 считает реальные контексты/instanced draws и задаёт освобождение после 30 с; приближение затенения исключено полностью, а AC4 требует нулевого отличия кадров. На S3 выполнялась базовая диагностика, кандидат и S6 пока не запускались.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
