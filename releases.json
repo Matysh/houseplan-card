@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2345,
+  "revision": 2346,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -658064,6 +658064,21 @@
         "assetName": "houseplan.zip",
         "bytes": 4850389,
         "observedAt": "2026-12-10T23:35:57.823Z"
+      },
+      "completion": {
+        "issues": {
+          "status": "running",
+          "eligible": [
+            1760,
+            1761,
+            1762,
+            1763,
+            1764,
+            1765
+          ],
+          "waitingForS8": [],
+          "completed": []
+        }
       }
     }
   },
@@ -665567,7 +665582,8 @@
     "beta212b3-20261211:publish-verified:prepared:2da3d70d-c79f-4a48-b25a-bce4a9f3c062": "1bbb8fc06c762e0cbb40bab9ed8d5eddabe24d774867c6110084d67c8314e259",
     "beta212b3-20261211:publish-verified:started:2342": "f9d6df91ab2c0f5d0db7b81a526bf3b754030c7a1cb51d0178096d76ffb3ddc6",
     "beta212b3-20261211:publish-verified:published": "a68bf0df408932975d17b7f55a0439fe790ad37a4b1f7a727f6d30d6f6c343ba",
-    "beta212b3-20261211:publish-verified:completion:877bd7a6-c1a6-4314-a573-3f7a831d4440": "85cf897426a00a1f62d58e8decf00979884fdd6ae83d664f1b51f6a8c26ca263"
+    "beta212b3-20261211:publish-verified:completion:877bd7a6-c1a6-4314-a573-3f7a831d4440": "85cf897426a00a1f62d58e8decf00979884fdd6ae83d664f1b51f6a8c26ca263",
+    "beta212b3-20261211:publish-verified:completion:1328d85b-9252-41d1-bc5b-1ce44e9500e3": "e955445397e72839232887a380af2b2f89dc17cffecf388a7af8e028f5b8d83c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
