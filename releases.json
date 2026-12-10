@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2314,
+  "revision": 2315,
   "active": "beta212b2-20261210",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -631555,7 +631555,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.2-beta.2",
@@ -644169,7 +644169,8 @@
           "en": "## v2.1.2-beta.2 — 2026-12-10\n\n- Explain how to start a floor plan with an AI agent connected through MCP in both READMEs (#1743).\n- Wait for the retried save in the room appearance browser check, so the deliberately refused write no longer fails the clean mutation guard (#1758).\n- Open new spaces with a selected default name, and show a required-field error only after leaving the name empty (#1757).\n- Keep 3D room tint and floor overlays from flickering over low furniture and imported models (#1756).\n- Draw 3D device bodies and outlines in fewer GPU commands without changing their appearance or hit targets (#1755).\n- Reuse prepared 3D catalog geometry and the WebGL renderer for imported model previews (#1747)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.2-beta.2"
     }
   },
   "published": {
@@ -651674,7 +651675,8 @@
     "ship-review:result:9438953a-cdc7-40d1-ab83-80346346fc6f": "dcb4bbc2fbb104752d41f8f03fac522795505de0bf91dd039849256c50625f47",
     "beta212b2-20261210:publish-verified:runner-report": "9fa79907e2e1909882850906f8506c4d149a500b70074226f4f2f3609f4e340d",
     "beta212b2-20261210:publish-verified:metrics": "a1742fb54db82eae3855b8f3520eccf0d9de1f37fbfe1c8a69e5e71d63b367a3",
-    "beta212b2-20261210:publish-verified:prepared:bce366ca-5393-444d-87c5-d38fb76c821b": "951444f45fd92a1629b617183ba2a6daed8207ff2d96305fb4c644a3c4619412"
+    "beta212b2-20261210:publish-verified:prepared:bce366ca-5393-444d-87c5-d38fb76c821b": "951444f45fd92a1629b617183ba2a6daed8207ff2d96305fb4c644a3c4619412",
+    "beta212b2-20261210:publish-verified:started:2314": "3112c6044203b7cdeebc3c5090820c314d54528924bd43c3881859597e39c966"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
