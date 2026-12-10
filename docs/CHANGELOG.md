@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Wait for the retried save in the room appearance browser check, so the deliberately refused write no longer fails the clean mutation guard (#1758).
 - Open new spaces with a selected default name, and show a required-field error only after leaving the name empty (#1757).
 - Keep 3D room tint and floor overlays from flickering over low furniture and imported models (#1756).
 - Draw 3D device bodies and outlines in fewer GPU commands without changing their appearance or hit targets (#1755).

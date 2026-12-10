@@ -11,6 +11,14 @@ try {
     c.hass={...c.hass,callWS:async m=>{if(m.type==='houseplan/config/set'&&rejectNext){rejectNext=false;rejections++;
       throw Object.assign(new Error('appearance-save-rejected'),{code:'unknown_error'});}return original(m);}};
     const settle=()=>hp.settled(),q=s=>root.querySelector(s);
+    const waitForSaveOutcome=async(ready,message)=>{
+      const deadline=performance.now()+5000;
+      while(!ready()){
+        if(performance.now()>=deadline)throw new Error(message);
+        await settle();
+      }
+      await settle();
+    };
     const saved=()=>structuredClone(c._serverCfg);
     const floor=()=>c._serverCfg.spaces.find(s=>s.id==='f1');
     const select=async(d,id,v)=>{const n=d.querySelector(`[data-field="${id}"]`);n.value=v;n.dispatchEvent(new Event('change',{bubbles:true}));await settle();};
@@ -88,10 +96,13 @@ try {
       &&Math.abs(movedTrigger.width-44)<=1&&Math.abs(movedTrigger.height-44)<=1;
     await select(d,'space-fill-mode','temp');o.wallFillAlwaysAvailable=!!d.querySelector('[data-field="space-wall-fill"]')&&!d.querySelector('[data-field="space-fill-color"]');
     const acceptedBefore=JSON.stringify(saved());rejectNext=true;d.querySelector('[data-hp="dialog-confirm"]').click();
-    for(let i=0;i<50&&(rejections!==1||c._spaceDialog?.busy);i++){await new Promise(r=>setTimeout(r,20));await settle();}
+    await waitForSaveOutcome(()=>rejections===1&&!c._spaceDialog?.busy,'Appearance save did not recover from the deliberate refusal');
     o.failedSaveKeepsAcceptedAndDraft=JSON.stringify(saved())===acceptedBefore&&d.isConnected
       &&d.querySelector('[data-field="space-name-color"]').color==='#aa1122'&&!d.querySelector('[data-hp="dialog-confirm"]').disabled;
-    d.querySelector('[data-hp="dialog-confirm"]').click();await hp.waitForWrites();await settle();
+    d.querySelector('[data-hp="dialog-confirm"]').click();
+    // Retry queues asynchronously. The observer still sees the previous rejection until the new write starts.
+    await waitForSaveOutcome(()=>!d.isConnected,'Retried appearance save did not close the dialog');
+    await hp.waitForWrites();await settle();
     o.savedIndependent=JSON.stringify(floor().settings.name_color)===JSON.stringify({c:'#aa1122',a:.4})
       &&floor().settings.room_color==='#223344'&&floor().settings.wall_fill.c==='#556677';
     o.otherSpaceUnchanged=JSON.stringify(saved().spaces.filter(s=>s.id!=='f1'))===otherBefore;
