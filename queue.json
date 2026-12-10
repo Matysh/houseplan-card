@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40620,
+  "revision": 40621,
   "nextTicket": 982,
   "nextFence": 982,
   "tasks": {
@@ -7126,9 +7126,14 @@
       "status": "S6-in-progress",
       "readyAt": 1796942539541,
       "reviewEntry": 1,
-      "automationError": "github-unavailable",
-      "automationSince": 1796942577844,
-      "automationDetail": "GitHub GET failed (503)"
+      "patchId": "26ae1faa7b0de03411cc677789452e7cdf15ea6c",
+      "changedFiles": [
+        "demo/smoke_ui_lab_1081.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.1/1764.json",
+        "src/editors/space-form.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8051,10 +8056,11 @@
     "token": "981:finish:66906d54-018d-4b80-9ca4-913af4f6c68b:finish:1:admit",
     "fence": 981,
     "materialSha": "5eb14c7bd210cb2cc80f19590313b8574566c0b9",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "58d4e0ba56a54d6ce9258233ce84addf181399f9",
+    "phase": "testing",
     "admittedAt": 1796942559129,
-    "expiresAt": 1796942909068
+    "expiresAt": 1796942947406,
+    "patchId": "26ae1faa7b0de03411cc677789452e7cdf15ea6c"
   },
   "events": {
     "finish:66906d54-018d-4b80-9ca4-913af4f6c68b:finish:2:automation-pending": {
@@ -8063,6 +8069,10 @@
     },
     "finish:6c81e0b7-f5f9-4c1f-935f-a2dd6104b570": {
       "digest": "b3c4e6cd584db07b954e6f3a0c76271e3fb36cf5518d3085dc4834b6712986de",
+      "issue": 1764
+    },
+    "finish:66906d54-018d-4b80-9ca4-913af4f6c68b:finish:3:synchronized": {
+      "digest": "f2f759514072acd85ebc6ab395fae3f026249b68ffe22c5415f8cbbb1c17077b",
       "issue": 1764
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
