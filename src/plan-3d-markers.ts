@@ -405,7 +405,13 @@ export class Plan3dMarkerLayer {
     if (paint?.key !== geometryKey) {
       if (paint) this.retire(paint);
       const prism = planPrismMesh([[ring(face, diameter, arcSteps)]], -thickness, 0);
-      const body = new Mesh(prism, [face.color, face.edge, face.edge].map(color => new MeshBasicMaterial({ color, toneMapped: false })));
+      // The sides and underside are consecutive triangles with identical paint.
+      const [,edge,underside] = prism.groups;
+      if (edge && underside) {
+        edge.count += underside.count;
+        prism.groups.pop();
+      }
+      const body = new Mesh(prism, [face.color, face.edge].map(color => new MeshBasicMaterial({ color, toneMapped: false })));
       body.userData.plan3dPick = { id: marker.id, geometryOnly: true };
       this.group.add(body);
       this.markers.set(key, paint = { key: geometryKey, body });
@@ -430,7 +436,6 @@ export class Plan3dMarkerLayer {
       material.depthWrite = !translucent;
     }
     paint.body.material[1].color.set(face.edge);
-    paint.body.material[2].color.set(face.edge);
     paint.body.position.set(x, height, y);
     if (!face.glyph) {
       cap.color.set(face.color);
