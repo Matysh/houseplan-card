@@ -2,7 +2,7 @@ import { Box3, BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Matrix4
   type Camera, type MeshBasicMaterial } from 'three';
 
 type Body = Mesh<BufferGeometry, MeshBasicMaterial[]>;
-export type MarkerBatchBody = { body: Body; shape: string };
+export type MarkerBatchBody = { body: Body; shape: string; moving?: true };
 type Part = { body: Body; source: BufferAttribute; uv?: BufferAttribute; paint: MeshBasicMaterial;
   first: number; count: number };
 type UploadedPart = Part & { start: number; color: string };
@@ -12,21 +12,38 @@ type Coincident = { body: Body; mostOffset: number };
 const FACE_LIMIT = 24;
 const VERTEX_LIMIT = 220_000;
 const SOURCE_LIMIT = 512;
-const CONTACT_MARGIN = 1e-5;
 
 /** Only identical, opaque prisms with a strict hardware depth bias may be
  * reordered when they occupy the same space. Two different contacting
  * surfaces have no such guarantee, even if their ranks happen to differ. */
 function classifyBodyDepth(rows: readonly MarkerBatchBody[]) {
-  const members = rows.map(({ body, shape }) => {
+  const members = rows.map(({ body, shape, moving }) => {
     body.updateWorldMatrix(true, false);
     if (!body.geometry.boundingBox) body.geometry.computeBoundingBox();
-    return { body, shape, box: body.geometry.boundingBox!.clone().applyMatrix4(body.matrixWorld).expandByScalar(CONTACT_MARGIN),
-      paint: body.material[0] };
+    const box = body.geometry.boundingBox!.clone().applyMatrix4(body.matrixWorld);
+    // Cover small gaps in the scale of the prism and rounding at distant
+    // world coordinates, not only an absolute epsilon near the origin.
+    const relative = (box.max.y - box.min.y) / 1024;
+    for (const axis of ['x','y','z'] as const) {
+      const magnitude = Math.max(Math.abs(box.min[axis]), Math.abs(box.max[axis]));
+      const margin = Math.max(relative, magnitude * 2 ** -21);
+      box.min[axis] -= margin;
+      box.max[axis] += margin;
+    }
+    return { body, shape, box, moving, paint: body.material[0] };
   });
   const blocked = new Set<Body>(), shared = new Map<Body,number>();
-  for (let i=0;i<members.length;i++) for (let j=i+1;j<members.length;j++) {
-    const a=members[i], b=members[j];
+  // The robot changes X/Z between full submissions. Keep its entire height
+  // band on the ordered path: no layout rescan and no stale contact policy
+  // when the robot passes another device or its dock.
+  const mobile = members.filter(member => member.moving);
+  const stationary = members.filter(member => {
+    if (member.moving || mobile.some(({box}) => box.min.y <= member.box.max.y && box.max.y >= member.box.min.y))
+      blocked.add(member.body);
+    return !member.moving;
+  });
+  for (let i=0;i<stationary.length;i++) for (let j=i+1;j<stationary.length;j++) {
+    const a=stationary[i], b=stationary[j];
     if (!a.box.intersectsBox(b.box)) continue;
     const unitsA=a.paint.polygonOffsetUnits, unitsB=b.paint.polygonOffsetUnits;
     if (!a.paint.transparent && !b.paint.transparent && unitsA !== unitsB &&
@@ -42,8 +59,9 @@ function classifyBodyDepth(rows: readonly MarkerBatchBody[]) {
   return { blocked, coincident:[...shared].filter(([body]) => !blocked.has(body)).map(([body,mostOffset]) => ({body,mostOffset})) };
 }
 
-function signature({ body }: MarkerBatchBody): unknown[] {
-  return [body, ...body.position.toArray(), body.renderOrder, body.geometry.getAttribute('uv'),
+function signature({ body, moving }: MarkerBatchBody): unknown[] {
+  const {x,y,z} = body.position;
+  return [body, moving, y, moving ? 0 : x, moving ? 0 : z, body.renderOrder, body.geometry.getAttribute('uv'),
     ...body.material.flatMap(p => [p.transparent, p.map, p.polygonOffset, p.polygonOffsetUnits])];
 }
 

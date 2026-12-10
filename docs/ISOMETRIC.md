@@ -102,7 +102,9 @@ agree. Original prisms still define the physical bounds, Zigbee silhouettes,
 device identity and picking. Packed vertices keep the original local
 coordinates and per-source camera matrix. Distinct overlapping/contacting
 bodies keep their independent order, as does a coincident stack near depth
-clipping. Outline faces and rims use the same transparent order as before:
+clipping. The moving vacuum and static devices in its height band keep their
+original draw order at every position without rebuilding stationary batches.
+Outline faces and rims use the same transparent order as before:
 the existing sorter joins adjacent outline entries with opaque or unsupported
 masonry. The architectural BSP remains their only owner when active.
 With opaque masonry, adjacent furniture parts in the transparent paint order

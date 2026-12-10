@@ -6,13 +6,13 @@ import { reportPageErrors } from './serve.mjs';
 const configureFixture=fixture=>{
   Object.assign(fixture,makeIsoDevicePresentationFixture());
   const space=fixture.config.spaces[0].id;
-  for (const [id,size,height] of [['layer-lower',3.3,40],['layer-top',1.8,41],['layer-hidden',1.3,29]]) {
+  for (const [id,size,height] of [['layer-lower',3.3,40],['layer-top',1.8,41],['layer-hidden',1.3,29],['layer-batched',1.6,50]]) {
     const entity='sensor.'+id.replaceAll('-','_');
     fixture.devices[id]={id,name:id};
     fixture.config.settings.known_devices.push(id);
     fixture.entities[entity]={entity_id:entity,device_id:id,platform:'demo'};
     fixture.states[entity]={entity_id:entity,state:'19.4',attributes:{unit_of_measurement:'°C'}};
-    fixture.layout[id]={s:space,x:.49,y:.49};
+    fixture.layout[id]={s:space,x:id==='layer-batched'?.60:.49,y:id==='layer-batched'?.36:.49};
     fixture.config.markers.push({id,space,binding:'device:'+id,display:'static_icon',
       tap_action:'info',icon:'mdi:thermometer',size,height_cm:height});
   }
@@ -58,17 +58,20 @@ for (const touch of [false,true]) {
         };
         grid('layer-top',[.5,.4,.6,.3,.7]);
         grid('layer-lower',[.5,.18,.82,.32,.68]);
+        grid('layer-batched',[.5,.4,.6,.3,.7]);
         const [l,t,r,b]=bounds('layer-hidden');
         const hidden=viewport.pick(((l+r)/2-box.left)/box.width,((t+b)/2-box.top)/box.height);
         return {positions,hidden,before,pickTargets:results,
           stencil:context.getContextAttributes().stencil,
           batches:world.markers.batches.group.children.length,
+          batchedSource:world.markers.markers.get('layer-batched:0').body.layers.mask===0,
           originalOccluders:host.occluders.every(mesh=>!mesh.userData.plan3dDerivedPaint)};
       };
       try { return run(); }
       finally { renderer.render=originalRender; }
     });
     assert.ok(report.batches>0,'the real viewport uses the new body path');
+    assert.ok(report.batchedSource,'the separate device is drawn by its packet, not its pick mesh');
     assert.ok(report.originalOccluders);
     assert.deepEqual(report.before,['main'],'an ordinary color frame uses one scene pass only');
     assert.equal(report.stencil,false);
@@ -76,7 +79,7 @@ for (const touch of [false,true]) {
     assert.ok(report.pickTargets.every(size=>Array.isArray(size) && size[0]===1 && size[1]===1),
       'visible surface witnesses use only 1×1 picks');
     assert.equal(report.hidden,'layer-top','the smaller hidden body cannot claim the top cap');
-    for (const id of ['layer-top','layer-lower']) {
+    for (const id of ['layer-top','layer-lower','layer-batched']) {
       const point=report.positions[id];
       assert.ok(point,'need a real visible pixel for '+id);
       await page.evaluate(()=>{

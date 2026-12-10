@@ -413,7 +413,7 @@ export class CardPlan3d {
       const face = this.runtime?.readPlan3dVacuumFace(puck, presentation.preset.rotDeg);
       return id && center && face ? [{ id: vacuumPickId(id), center, diameter, height: height.top,
         thickness: height.thickness, opacity: puck.classList.contains('stale') ? .45 : 1,
-        contactShadow: false, faces: [face] }] : [];
+        contactShadow: false, moving: true, faces: [face] }] : [];
     });
   }
 

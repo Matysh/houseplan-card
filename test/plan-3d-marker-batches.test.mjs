@@ -88,9 +88,9 @@ test('#1755 touching or partly overlapping bodies keep their ordered draw, exact
   try {
     batch.present([a,b]);batch.prepare(camera());
     assert.equal(batch.group.children.length,2);
-    b.body.position.x=2;
+    b.body.position.x=2.0005;
     batch.present([a,b]);batch.prepare(camera());
-    assert.equal(batch.group.children.length,0,'closed contact remains original at different depthRank too');
+    assert.equal(batch.group.children.length,0,'a sub-thickness gap remains original at different depthRank too');
     assert.equal(a.body.layers.mask,1);
     b.body.position.x=.5;
     batch.present([a,b]);batch.prepare(camera());
@@ -105,5 +105,24 @@ test('#1755 touching or partly overlapping bodies keep their ordered draw, exact
     batch.prepare(camera());
     assert.equal(batch.group.visible,true);
     assert.equal(b.body.layers.mask,0);
+  } finally { batch.clear(); }
+});
+
+test('#1755 a moving vacuum and any device it can contact stay independent for all positions', () => {
+  const batch = new Plan3dMarkerBatches();
+  const robot = {...marker(1,10),moving:true};
+  const dock = marker(2,0), wall = marker(3,0);
+  wall.body.position.y = 5;
+  try {
+    batch.present([robot,dock,wall]);
+    batch.prepare(camera());
+    const [paint] = batch.group.children;
+    assert.ok(paint);
+    assert.deepEqual([robot.body,dock.body,wall.body].map(body=>body.layers.mask),[1,1,0]);
+    robot.body.position.x = 0;
+    batch.present([robot,dock,wall]);
+    batch.prepare(camera());
+    assert.equal(batch.group.children[0],paint,'the robot does not invalidate the static batches');
+    assert.deepEqual([robot.body,dock.body,wall.body].map(body=>body.layers.mask),[1,1,0]);
   } finally { batch.clear(); }
 });

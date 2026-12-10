@@ -68,6 +68,7 @@ const sample = () => page.evaluate(() => {
     dock: dock.position.toArray(), dockBottom: (dock.position.y + dock.geometry.boundingBox.min.y) / units,
     floorError: Math.hypot(floorProxy.left + floorProxy.width / 2 - floorPoint[0], floorProxy.top + floorProxy.height / 2 - floorPoint[1]),
     native: getComputedStyle(node).opacity === '0' && getComputedStyle(node).pointerEvents === 'none',
+    orderedBody: body.layers.mask === 1 && body.visible,
     trail: root.querySelector('[data-kind="current"][data-vacuum-owner="robot"]')?.getAttribute('d'),
     contacts: { texture: texture?.uuid, dock: alpha(dock.position.x, dock.position.z), robot: alpha(x, y) },
     rotation: card._rotation };
@@ -98,6 +99,7 @@ try {
   }
   assert.ok(before, 'moving puck must have an actual WebGL prism separate from the dock');
   assert.ok(before.native && before.hit?.endsWith('vacuum:robot'));
+  assert.ok(before.orderedBody, 'the live robot never enters a stationary body batch');
   assert.ok(before.trail?.startsWith('M '), 'the existing current path stays visible');
   margin(before.x, 480); margin(before.y, 520); margin(before.bottom, 0, 1e-5);
   margin(before.dockBottom, 100, 1e-5); margin(before.floorError, 0);

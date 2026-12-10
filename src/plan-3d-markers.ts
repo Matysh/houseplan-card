@@ -29,6 +29,7 @@ export interface Plan3dMarker {
   thickness?: number;
   opacity?: number;
   contactShadow?: false;
+  moving?: true;
   faces: readonly Plan3dMarkerFace[];
 }
 
@@ -278,7 +279,6 @@ export class Plan3dMarkerLayer {
   private readonly batches = new Plan3dMarkerBatches();
   private readonly atlas: MarkerAtlas;
   private readonly markers = new Map<string, MarkerPaint>();
-  private orderedBodies: MarkerBatchBody[] = [];
 
   constructor(document: Document) {
     this.atlas = new MarkerAtlas(document);
@@ -396,11 +396,11 @@ export class Plan3dMarkerLayer {
     const update = ({ key, marker, face, size, arcSteps, order, depthRank }: typeof work[number]) => this.update(key, marker, face, size, arcSteps, order, depthRank);
     for (const row of nearest) if (row.size > BASE_CELL_LIMIT) update(row);
     for (const row of work) if (row.size <= BASE_CELL_LIMIT || !row.face.glyph) update(row);
-    this.orderedBodies = work.map(({key}) => {
+    const orderedBodies: MarkerBatchBody[] = work.map(({key,marker}) => {
       const {body,key:shape} = this.markers.get(key)!;
-      return {body,shape};
+      return {body,shape,moving:marker.moving};
     });
-    this.batches.present(this.orderedBodies);
+    this.batches.present(orderedBodies);
     this.syncBatchGroup();
   }
 
@@ -408,8 +408,6 @@ export class Plan3dMarkerLayer {
     const body = this.markers.get(id + ':0')?.body;
     if (!body || body.position.x === x && body.position.z === y) return;
     body.position.setX(x).setZ(y);
-    this.batches.present(this.orderedBodies);
-    this.syncBatchGroup();
   }
 
   private syncBatchGroup(): void {
