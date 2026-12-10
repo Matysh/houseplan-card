@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40489,
+  "revision": 40490,
   "nextTicket": 980,
   "nextFence": 980,
   "tasks": {
@@ -8014,6 +8014,10 @@
       "digest": "038229b4a25c65463afb132c924e32f850aeb3307849c8d035e6066cd29bcb6e",
       "issue": 1762
     },
+    "github:48660374788:1:completions:message:caef1e7250d28730195c7c28eaa6d522913ddfa69cd509d27db8a4d5dde8e69b": {
+      "digest": "cab78e742c203334654ec305a6fbfdb5033dfd0daae846e40982460be32ba1c6",
+      "issue": 1762
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8041,20 +8045,6 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
-      }
-    },
-    "finish:10aa9934-c146-44d2-95ef-6b0a0783bcbc:finish:1:admit": {
-      "digest": "f5dd3f6c38ec16b9d263b78239007fc9c643e4bf57578e19a222dcdb24614d6d",
-      "issue": 1761,
-      "message": {
-        "kind": "admitted",
-        "issue": 1761,
-        "at": 1796940868320,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "2aee8125a64b39c3435be4afe9ac872353476837",
-        "phase": "sync"
       }
     },
     "finish:e774a941-924a-45eb-a8fd-ccdae89a1fa0": {
