@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40523,
+  "revision": 40524,
   "nextTicket": 980,
   "nextFence": 980,
   "tasks": {
@@ -7099,7 +7099,10 @@
         "docs/release-ledger/v2.1.1/1762.json",
         "src/card-plan-3d.ts",
         "src/houseplan-card.ts"
-      ]
+      ],
+      "automationError": "automation-error",
+      "automationSince": 1796941155520,
+      "automationDetail": "fetch failed"
     }
   },
   "ownerDecisions": {},
@@ -8067,6 +8070,10 @@
     },
     "finish:24f5706d-4535-4790-92b9-7925b913ae56": {
       "digest": "c378ac5297a0802750974ebfa62f592d500eecd7d3984e1e58423731f1f92f64",
+      "issue": 1762
+    },
+    "finish:e774a941-924a-45eb-a8fd-ccdae89a1fa0:finish:4:automation-pending": {
+      "digest": "ab3cc99ffc475d9f273ec59da9687e8a0732c743ed1d030e438be3452080c038",
       "issue": 1762
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
