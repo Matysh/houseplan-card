@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39973,
-  "nextTicket": 971,
+  "revision": 39974,
+  "nextTicket": 972,
   "nextFence": 971,
   "tasks": {
     "934": {
@@ -7019,14 +7019,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1755-marker-batches",
-      "materialSha": "0fae19d8a7fffe79de005a16f6dd911a202533ca",
+      "materialSha": "27fd50b61fecfd3bbcf7470ccf4da3e262b75f4e",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 970,
-      "queued": false,
+      "ticket": 971,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796882158780,
-      "reviewEntry": 1,
+      "readyAt": 1796883296774,
+      "reviewEntry": 2,
       "patchId": "ba4ab1eadeb20fb467e23f96a70a322bb01a3cae",
       "changedFiles": [
         "demo/perf_3d_marker_batches.mjs",
@@ -7054,21 +7054,7 @@
         "finishedAt": "2026-12-10T05:58:40.804Z",
         "failures": []
       },
-      "reviewRound": 1,
-      "reviewRequest": "review:1755:1:ba4ab1eadeb20fb467e23f96a70a322bb01a3cae:a8bb76b09e5d42d7105913f7c38dfaf48b497945",
-      "reviewMaterial": {
-        "materialSha": "0fae19d8a7fffe79de005a16f6dd911a202533ca",
-        "expectedBase": "a8bb76b09e5d42d7105913f7c38dfaf48b497945",
-        "patchId": "ba4ab1eadeb20fb467e23f96a70a322bb01a3cae"
-      },
-      "reviewRetry": {
-        "requestId": "review:1755:1:ba4ab1eadeb20fb467e23f96a70a322bb01a3cae:a8bb76b09e5d42d7105913f7c38dfaf48b497945",
-        "eventId": "github:48483652035:1:tick:0:review-retry",
-        "at": 1796882363654,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "owner-stopped"
+      "reviewRound": 1
     }
   },
   "ownerDecisions": {},
@@ -7984,7 +7970,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1755
+  ],
   "active": null,
   "events": {
     "github:48479677911:1:label:spec-request": {
@@ -8174,6 +8162,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:f2d32c6d-9c88-4f03-a7a5-9afaf447e97e": {
+      "digest": "d112f7ea20aae3f81edd61de10fc838da22aebf97de9641b18e406a7a849d02a",
+      "issue": 1755,
+      "message": {
+        "kind": "queued",
+        "issue": 1755,
+        "at": 1796883296774,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "27fd50b61fecfd3bbcf7470ccf4da3e262b75f4e",
+        "evidence": {
+          "id": "20261210T055620563-d624524f",
+          "name": "Тесты для задачи #1755 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1755-wsl/.git/process-next/runs/20261210T055620563-d624524f/report.json",
+          "materialSha": "0fae19d8a7fffe79de005a16f6dd911a202533ca",
+          "status": "passed",
+          "finishedAt": "2026-12-10T05:58:40.804Z",
+          "failures": []
+        }
       }
     }
   },
