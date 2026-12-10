@@ -287,6 +287,7 @@ export interface StaticRenderOpts {
   /** Resolve a persisted decor image id to its authenticated content path. */
   decorAssetUrl?: (assetId: string) => string;
   backgroundAssetUrl?: (assetId: string) => string;
+  backgroundAuthority?: object;
   furniturePreview?: (shape: Extract<DecorShape, { kind: 'furniture' }>) => string;
   furniturePreviewFailed?: (href: string) => void;
   decorModelTopView?: (assetId: string, instanceId: string) => string | undefined;
@@ -794,7 +795,9 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     ? (dayCycle ?? moonSky ?? resolveDayCycle(planHass, dayCycleNow)).phase : undefined;
   const backgroundId = backgroundAssetId(background, phase);
   const rawBackgroundUrl = backgroundId ? o.backgroundAssetUrl?.(backgroundId) || '' : '';
-  const backgroundUrl = rawBackgroundUrl && o.displayUrl ? o.displayUrl(rawBackgroundUrl) : rawBackgroundUrl;
+  const backgroundMedia = backgroundId && rawBackgroundUrl && o.backgroundAuthority
+    ? { id: backgroundId, authority: o.backgroundAuthority, displayUrl: () => o.displayUrl ? o.displayUrl(rawBackgroundUrl) : rawBackgroundUrl }
+    : undefined;
   const stageBg = stageBgOf(o.cfg?.settings, disp);
 
   // Opaque plan paper, same contract as the full card (docs/DECOR-EDITOR.md §3.3):
@@ -1014,7 +1017,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
       data-hp-plan-rotation=${rotation}
       ?inert=${!!o.inert}
       style="aspect-ratio:${vb[2]}/${vb[3]}${stageBg ? ';background:' + stageBg : ''};--hp-cell-visual-scale:${gridVisualScale(cellCm)};--wall-fill:${disp.wallFill.c};--wall-fill-op:${disp.wallFill.a}">
-      ${renderDayCycleEnvironment(dayCycle, 1, moonLayer(o.moonHost, o.cfg?.settings, dayCycle), backgroundUrl,
+      ${renderDayCycleEnvironment(dayCycle, 1, moonLayer(o.moonHost, o.cfg?.settings, dayCycle), backgroundMedia,
         hasActiveBackground(background))}
       ${moonLayer(o.moonHost, o.cfg?.settings, moonSky, 1)}
       <svg class="hp-static-plan-svg" viewBox="${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}" preserveAspectRatio="xMidYMid meet">

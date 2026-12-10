@@ -1037,6 +1037,7 @@ class HouseplanSpaceCard extends LitElement {
       },
       furniturePreviewFailed: href => this._furnitureCatalog.failedPreview(href),
       decorAssetUrl: (assetId) => this._decorAssets.get(assetId)?.url || '',
+      backgroundAuthority: this._backgroundAssetAuthority,
       backgroundAssetUrl: (assetId) => this._backgroundAssetsCurrent ? this._decorAssets.get(assetId)?.url || '' : '',
       decorModelTopView: (assetId, instanceId) => modelStatus(this._modelHost, instanceId) === 'visible'
         ? modelTopView(this._modelHost, assetId) : undefined,

@@ -21,6 +21,7 @@ from urllib.parse import urlunsplit as urlunsplit
 from xml.parsers import expat as expat
 
 from .constants import ASSETS_DIR as ASSETS_DIR
+from .constants import MAX_BACKGROUND_ASSET_BYTES
 from .constants import MAX_DECOR_ASSET_BYTES as MAX_DECOR_ASSET_BYTES
 from .constants import MAX_EXPORT_BYTES as MAX_EXPORT_BYTES
 from .decor_assets import DecorAssetError as DecorAssetError
@@ -150,7 +151,7 @@ class ImageRef:
     def limit(self) -> int:
         if self.kind == "model3d_asset":
             return MAX_MODEL_BYTES
-        return (MAX_PLAN_BYTES if self.kind == "plan" else MAX_DECOR_ASSET_BYTES
+        return (MAX_PLAN_BYTES if self.kind == "plan" else MAX_BACKGROUND_ASSET_BYTES
                 if self.kind == "decor_asset" else MAX_FILE_BYTES)
 
 
@@ -303,7 +304,7 @@ def _source_image(root: Path, ref: ImageRef) -> tuple[bytes, str]:
     raw = safe_read(root, path, ref.limit)
     if ref.kind == "plan":
         return raw, plan_image_ext(raw, path.name, ref.limit)
-    image = validate_asset(raw, path.name, max_bytes=ref.limit)
+    image = validate_asset(raw, path.name, max_bytes=ref.limit, allow_animation=ref.kind == "decor_asset")
     if (image.ext == ".glb") != (ref.kind == "model3d_asset") or (ref.asset and (digest(raw) != value or image.data != raw)):
         raise fail()
     return raw, image.ext
@@ -586,7 +587,8 @@ def read_archive(path: Path, staging: Path, check: Callable[[int], None] | None 
                     # #1033: only backdrops use these bytes — the backdrop rule.
                     ext = plan_image_ext(raw, name, MAX_PLAN_BYTES)
                 else:
-                    image = validate_asset(raw, name, max_bytes=MAX_FILE_BYTES)
+                    image = validate_asset(raw, name, max_bytes=min(by_key[ref_key(row["ref"])].limit for row in rows),
+                                           allow_animation=any(row["ref"]["kind"] == "decor_asset" for row in rows))
                     ext = image.ext
                     for row in rows:
                         if by_key[ref_key(row["ref"])].asset and (

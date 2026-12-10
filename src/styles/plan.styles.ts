@@ -138,6 +138,14 @@ export const planStyles = css`
       object-position: center;
       pointer-events: none;
     }
+    @media (prefers-reduced-motion: no-preference) {
+      .hp-space-background-image[data-background-arriving] {
+        animation: hp-space-background-arrive 240ms ease-out;
+      }
+    }
+    @keyframes hp-space-background-arrive {
+      from { opacity: 0; }
+    }
     .hp-day-cycle-sun {
       position: absolute;
       left: var(--hp-day-cycle-sun-x);

@@ -35,10 +35,11 @@ import { DEFAULT_ROOM_LABEL_HEIGHT_CM, ROOM_LABEL_HEIGHT_BOUNDS } from '../iso-p
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 import { globalSignalVisibleOf, type SignalVisibilityMode } from '../signal-visibility';
 import { spaceDraftAppearanceOf } from '../room-appearance';
-import { BACKGROUND_PHASES, spaceBackgroundOf, type BackgroundMode } from '../space-background';
-import { DECOR_ASSETS_API_VERSION } from '../decor-assets';
+import { BACKGROUND_PHASES, spaceBackgroundOf, type BackgroundMode, type BackgroundSlot } from '../space-background';
+import { adoptDecorAssets, DECOR_ASSETS_API_VERSION } from '../decor-assets';
 import { BACKGROUND_FILE_ACCEPT, BACKGROUND_FILE_LIMIT, filePreview } from './space-background-upload';
 import { captureToast } from '../toast-presentation';
+import { captureWriteAuthority } from '../config-write-context';
 /* #592: границы шага сетки живут рядом с полем, которое их показывает; кламп
  * записи в редакторском рантайме импортирует их отсюда — одно число, один
  * источник, и направление импорта то же, что у самой функции рисования. */
@@ -553,6 +554,58 @@ function renderSunAndLight(port: SpaceFormPort, d: SpaceDialogState, id:(n:strin
         ])});
 }
 
+async function toggleBackgroundPicker(port: SpaceFormPort, slot: BackgroundSlot): Promise<void> {
+  const { host } = port;
+  const draft = host._spaceDialog;
+  if (!draft || draft.busy) return;
+  if (draft.backgroundPicker?.slot === slot) {
+    set(port, { ...draft, backgroundPicker: undefined });
+    return;
+  }
+  const pending = { slot };
+  const authorized = captureWriteAuthority(host);
+  set(port, { ...draft, backgroundPicker: pending });
+  try {
+    const response = await host.planHost.request({ type: 'houseplan/assets/list' });
+    const current = host._spaceDialog;
+    if (!authorized() || current?.backgroundPicker !== pending) return;
+    const catalog = adoptDecorAssets(response);
+    host._decorAssets = new Map([...host._decorAssets, ...catalog]);
+    set(port, { ...current, backgroundPicker: { slot, assets: [...catalog.values()] } });
+  } catch {
+    const current = host._spaceDialog;
+    if (authorized() && current?.backgroundPicker === pending) {
+      set(port, { ...current, backgroundPicker: { slot, failed: true } });
+    }
+  }
+}
+
+function renderBackgroundPicker(port: SpaceFormPort, draft: SpaceDialogState, slot: BackgroundSlot): TemplateResult | typeof nothing {
+  const picker = draft.backgroundPicker;
+  if (picker?.slot !== slot) return nothing;
+  const { host } = port;
+  const t = host._t.bind(host);
+  if (!picker.assets?.length) {
+    const status = picker.failed ? 'backup.error.io_error' : picker.assets ? 'decor.image_none' : 'space.loading';
+    return html`<div role="status" class="hpf-reading-empty">${t(status)}</div>`;
+  }
+  return html`<div class="hpf-background-gallery" role="group" aria-label=${t('space.pick_saved')}>
+    ${picker.assets.map(asset => html`<button type="button" class="btn ghost" title=${asset.name}
+      data-hp="action" data-action="background-image-select" data-value=${asset.asset_id} ?disabled=${draft.busy}
+      @click=${() => {
+        const current = host._spaceDialog;
+        if (!current || current.busy || current.backgroundPicker !== picker) return;
+        const backgroundImages = { ...spaceBackgroundOf(current.backgroundImages), [slot]: asset.asset_id };
+        const backgroundUploads = { ...current.backgroundUploads };
+        delete backgroundUploads[slot];
+        set(port, { ...current, backgroundImages, backgroundUploads, backgroundPicker: undefined });
+      }}>
+      <img class="hpf-file-thumbnail" src=${host._display(asset.url)} alt="" loading="lazy" decoding="async" />
+      <span>${asset.name}</span>
+    </button>`)}
+  </div>`;
+}
+
 function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id: (name: string) => string): TemplateResult {
   const { host } = port, { st } = settingsCopy(host);
   const t = host._t.bind(host);
@@ -564,7 +617,7 @@ function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id
     ${field({label:modeLabel,control:selectControl<BackgroundMode>({
       name:id('background-image-mode'),value:background.mode,ariaLabel:modeLabel, disabled:draft.busy,
       options:(['off','single','phases'] as const).map(value => ({ value, label: st(`space.background_image_${value}`) })),
-      onChange:mode => set(port,{...draft,backgroundImages:{...background,mode}}),
+      onChange:mode => set(port,{...draft,backgroundImages:{...background,mode},backgroundPicker:undefined}),
     })})}
     ${slots.map(slot => {
       const file = draft.backgroundUploads?.[slot];
@@ -588,12 +641,16 @@ function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id
               const current = host._spaceDialog;
               if (!current) return;
               if (next.size > BACKGROUND_FILE_LIMIT) {
-                captureToast(host)(t('backdrop.too_large_title'), 'backdrop.too_large_title');
+                captureToast(host)(t('space.background_image_too_large'), 'space.background_image_too_large');
                 return;
               }
               set(port, {...current, backgroundImages: current.backgroundImages || background,
-                backgroundUploads:{...current.backgroundUploads,[slot]: next}});
+                backgroundUploads:{...current.backgroundUploads,[slot]: next}, backgroundPicker:undefined});
             }} />
+          <button type="button" class="btn ghost" data-hp="action" data-action="background-image-gallery"
+            data-value=${slot} aria-label=${label + ': ' + t('space.pick_saved')}
+            aria-expanded=${String(draft.backgroundPicker?.slot === slot)} ?disabled=${draft.busy}
+            @click=${() => toggleBackgroundPicker(port, slot)}>${t('space.pick_saved')}</button>
           ${file || background[slot] ? html`<button type="button" class="btn ghost" data-hp="action"
             data-action="background-image-remove" data-value=${slot}
             aria-label=${`${label}: ${st('space.background_image_remove')}`} ?disabled=${draft.busy}
@@ -603,7 +660,8 @@ function renderBackgroundImages(port: SpaceFormPort, draft: SpaceDialogState, id
               delete backgroundUploads[slot];
               set(port, {...draft,backgroundImages,backgroundUploads});
             }}>${st('space.background_image_remove')}</button>` : nothing}
-        </div>`});
+        </div>
+        ${renderBackgroundPicker(port, draft, slot)}`});
     })}
   `;
 }

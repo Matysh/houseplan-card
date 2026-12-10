@@ -27,6 +27,7 @@ from .const import (
     ASSETS_DIR,
     CONTENT_URL,
     FILES_DIR,
+    MAX_BACKGROUND_ASSET_BYTES,
     MAX_DECOR_ASSET_BYTES,
     MAX_EXPORT_BYTES,
     MAX_FILES_BYTES,
@@ -269,8 +270,11 @@ class HouseplanDecorAssetUploadView(HomeAssistantView):
         runtime = get_data(hass)
         if runtime is None:
             return web.json_response({"error": "not_ready"}, status=503)
-        if request.content_length is not None and request.content_length > MAX_MODEL_BYTES + _FLUSH_AT:
-            return web.json_response({"error": "too_large"}, status=413)
+        background = request.query.get("purpose") == "background"
+        limit = MAX_BACKGROUND_ASSET_BYTES if background else MAX_MODEL_BYTES
+        size_detail = {"reason": "file_bytes", "limit": MAX_BACKGROUND_ASSET_BYTES} if background else {}
+        if request.content_length is not None and request.content_length > limit + _FLUSH_AT:
+            return web.json_response({"error": "too_large", **size_detail}, status=413)
         filename: str | None = None
         declared_mime: str | None = None
         blocks: list[bytes] = []
@@ -282,15 +286,15 @@ class HouseplanDecorAssetUploadView(HomeAssistantView):
                 filename = part.filename or "image"
                 declared_mime = part.headers.get("Content-Type")
                 is_model = Path(filename).suffix.lower() == ".glb"
-                cap = MAX_MODEL_BYTES if is_model else MAX_DECOR_ASSET_BYTES
+                cap = MAX_BACKGROUND_ASSET_BYTES if background else MAX_MODEL_BYTES if is_model else MAX_DECOR_ASSET_BYTES
                 while chunk := await part.read_chunk(_CHUNK):
                     size += len(chunk)
                     if size > cap:
-                        detail = {"reason": "file_bytes", "limit": cap} if is_model else {}
+                        detail = {"reason": "file_bytes", "limit": cap} if is_model else size_detail
                         return web.json_response({"error": "too_large", **detail}, status=413)
                     blocks.append(chunk)
         except _MultipartLimit:
-            return web.json_response({"error": "too_large"}, status=413)
+            return web.json_response({"error": "too_large", **size_detail}, status=413)
         except Exception as err:  # noqa: BLE001 - malformed multipart boundary
             _LOGGER.warning("House Plan decor asset upload: multipart read error: %s", err)
             return web.json_response({"error": "invalid_format"}, status=400)
@@ -301,7 +305,7 @@ class HouseplanDecorAssetUploadView(HomeAssistantView):
 
         try:
             result = await plan_commands(hass, HttpPrincipal(request), runtime).upload_asset(
-                b"".join(blocks), filename, declared_mime,
+                b"".join(blocks), filename, declared_mime, background=background,
             )
         except CommandError as err:
             return web.json_response({"error": err.code}, status=403 if err.code == "unauthorized" else 400)
@@ -312,7 +316,7 @@ class HouseplanDecorAssetUploadView(HomeAssistantView):
                 else 400
             )
             body: dict[str, str | int] = {"error": err.code, "message": str(err)}
-            if Path(filename).suffix.lower() == ".glb" and err.reason is not None:
+            if (background or Path(filename).suffix.lower() == ".glb") and err.reason is not None:
                 body["reason"] = err.reason
                 if err.maximum is not None:
                     body["limit"] = err.maximum

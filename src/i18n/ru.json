@@ -1051,6 +1051,7 @@
   "confirm.unlock_title": "Открыть замок?",
   "confirm.unlock_body": "House Plan отправит этому замку команду открытия.",
   "toast.files_migrate_failed": "Не удалось перенести вложения к новой привязке, ссылки остались на старые файлы: {err}",
+  "space.background_image_too_large": "Изображение фона превышает 10 МиБ",
   "space.pick_saved": "Уже загруженные",
   "space.pick_saved_hint": "Планы, сохранённые на сервере, включая отцеплённые ранее",
   "space.no_saved": "На сервере пока нет сохранённых планов.",

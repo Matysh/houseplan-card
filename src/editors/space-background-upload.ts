@@ -6,7 +6,7 @@ import type { SpaceDialogState } from '../space-dialog';
 import { BACKGROUND_SLOTS, spaceBackgroundOf, type SpaceBackground } from '../space-background';
 
 export const BACKGROUND_FILE_ACCEPT = '.png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml';
-export const BACKGROUND_FILE_LIMIT = 2 * 1024 * 1024;
+export const BACKGROUND_FILE_LIMIT = 10 * 1024 * 1024;
 type UploadHost = Pick<HouseplanEditorHostPort, 'planHost' | '_t'>;
 
 /** Only called by Save. Never commit any changed reference until every upload succeeds. */
@@ -21,13 +21,14 @@ export async function uploadSpaceBackgrounds(
     try {
       const body = new FormData();
       body.append('file', file, file.name);
-      const response = await host.planHost.http.request('/api/houseplan/assets/upload', { method: 'POST', body });
+      const response = await host.planHost.http.request('/api/houseplan/assets/upload?purpose=background', { method: 'POST', body });
       const data = (await response.json().catch(() => ({}))) || {};
       const asset = adoptDecorAssets({ assets: [data.asset] }).values().next().value;
       if (!response.ok || data.error || !asset) {
         const messages: Record<string, I18nKey> = {
           invalid_format: 'backup.error.invalid_image', invalid_image: 'backup.error.invalid_image',
-          unsupported_image: 'backup.error.unsupported_image', too_large: 'backdrop.too_large_title',
+          unsupported_image: 'backup.error.unsupported_image',
+          too_large: data.reason === 'file_bytes' ? 'space.background_image_too_large' : 'backdrop.too_large_title',
           capacity_exceeded: 'decor.image_error_capacity',
         };
         throw new Error(host._t(messages[String(data.error)] || 'backup.error.io_error'));

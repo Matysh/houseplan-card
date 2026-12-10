@@ -1,17 +1,19 @@
 """Images around the plan are shared content, not plan geometry or URLs."""
 import base64
 import copy
+from io import BytesIO
 from types import SimpleNamespace
 
 import pytest
 import voluptuous as vol
+from PIL import Image
 from test_model_assets import VERTICES, glb, instance
 
 from custom_components.houseplan.core import backup_archive, backup_files, house_archive, house_document, house_files
 from custom_components.houseplan.core.command_ports import CommandError
-from custom_components.houseplan.core.constants import ASSETS_DIR, MAX_DECOR_ASSET_BYTES
+from custom_components.houseplan.core.constants import ASSETS_DIR, MAX_BACKGROUND_ASSET_BYTES, MAX_DECOR_ASSET_BYTES
 from custom_components.houseplan.core.content_index import ContentRef, content_references
-from custom_components.houseplan.core.decor_assets import DecorAssetError, asset_refs, read_asset, validate_asset
+from custom_components.houseplan.core.decor_assets import DecorAssetError, asset_refs, read_asset, validate_asset, validate_catalog_asset
 from custom_components.houseplan.core.import_export import _content_state, _detach_missing, create_export
 from custom_components.houseplan.core.reference_host import ReferencePlanHost
 from custom_components.houseplan.core.room_appearance import normalize_room_appearance
@@ -21,6 +23,28 @@ from custom_components.houseplan.core.wall_segment_model import commit_wall_segm
 
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 9"><rect width="20" height="9" fill="#abc"/></svg>'
+ANIMATED_SVG = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 9">
+  <rect width="20" height="9" fill="#abc">
+    <animate attributeName="fill" values="#abc;#123;#abc" dur="1s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;2 0;0 0" dur="1s"/>
+  </rect>
+</svg>"""
+
+
+def animated_webp(size=None):
+    stream = BytesIO()
+    red = Image.new("RGB", (20, 10), (250, 32, 33))
+    green = Image.new("RGB", (20, 10), (16, 200, 61))
+    red.save(stream, "WEBP", save_all=True, append_images=[green], duration=320, loop=0, lossless=True)
+    raw = stream.getvalue()
+    if size is None:
+        return raw
+    # A RIFF ancillary chunk preserves both animation frames without altering the WebP signature.
+    padding = size - len(raw) - 8
+    return (raw[:4] + (size - 8).to_bytes(4, "little") + raw[8:]
+            + b"JUNK" + padding.to_bytes(4, "little") + b"\0" * padding)
+
+
 IDENTITY = SimpleNamespace(instance_id="from", integration_version="test")
 SESSION = "b" * 32
 
@@ -139,11 +163,25 @@ async def test_image_slot_does_not_authorize_glb_for_read_only_users(tmp_path):
     assert [row["asset_id"] for row in (await host.request(resolve))["assets"]] == [aid]
 
 
-def media_fixture(tmp_path):
+@pytest.mark.parametrize("old,new", [
+    (b'attributeName="fill"', b'attributeName="href"'),
+    (b'values="#abc;#123;#abc"', b'values="#abc;url(#some)"'),
+    (b'dur="1s"', b'dur="1s" onbegin="noop()"'),
+])
+def test_svg_animation_keeps_the_inert_image_policy(old, new):
+    with pytest.raises(DecorAssetError, match="Unsupported SVG"):
+        validate_catalog_asset(ANIMATED_SVG.replace(old, new, 1), "animation.svg")
+
+
+def media_fixture(tmp_path, animated=False):
     source = tmp_path / "source"
     root = source / ASSETS_DIR
     root.mkdir(parents=True)
-    assets = [validate_asset(PNG, "photo.png"), validate_asset(SVG, "sun.svg")]
+    if animated:
+        assets = [validate_catalog_asset(animated_webp(MAX_BACKGROUND_ASSET_BYTES), "moving.webp"),
+                  validate_catalog_asset(ANIMATED_SVG, "moving.svg")]
+    else:
+        assets = [validate_asset(PNG, "photo.png"), validate_asset(SVG, "sun.svg")]
     for image in assets:
         (root / f"{image.asset_id}{image.ext}").write_bytes(image.data)
     png, svg = (image.asset_id for image in assets)
@@ -151,8 +189,9 @@ def media_fixture(tmp_path):
     return source, assets, images
 
 
-def test_full_zip_and_missing_json_round_trip(tmp_path):
-    source, assets, images = media_fixture(tmp_path)
+@pytest.mark.parametrize("animated", [False, True])
+def test_full_zip_and_missing_json_round_trip(tmp_path, animated):
+    source, assets, images = media_fixture(tmp_path, animated)
     target = tmp_path / "target"
     target.mkdir()
     document, _ = create_export(IDENTITY, {"config": config(images)}, {"layout": {}},
@@ -177,8 +216,9 @@ def test_full_zip_and_missing_json_round_trip(tmp_path):
     assert all((target / ASSETS_DIR / f"{a.asset_id}{a.ext}").read_bytes() == a.data for a in assets)
 
 
-def test_house_zip_preserves_active_inactive_and_missing_slots(tmp_path):
-    source, assets, images = media_fixture(tmp_path)
+@pytest.mark.parametrize("animated", [False, True])
+def test_house_zip_preserves_active_inactive_and_missing_slots(tmp_path, animated):
+    source, assets, images = media_fixture(tmp_path, animated)
     missing = "e" * 64
     images["dawn"] = missing
     target = tmp_path / "target"

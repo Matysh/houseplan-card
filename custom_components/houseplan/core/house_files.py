@@ -22,12 +22,12 @@ from .backup_files import check_quotas, directory_fd, publish_file, rollback_fil
 from .constants import (
     ASSETS_DIR,
     CONTENT_URL,
-    MAX_DECOR_ASSET_BYTES,
+    MAX_BACKGROUND_ASSET_BYTES,
     MAX_PLANS_FILES,
     MIN_FREE_BYTES,
     PLANS_DIR,
 )
-from .decor_assets import validate_asset
+from .decor_assets import validate_catalog_asset
 from .house_archive import (
     MAX_ARCHIVE_BYTES,
     MAX_ENTRIES,
@@ -40,6 +40,7 @@ from .house_archive import (
 from .house_prefix import PREFIX_BYTES
 from .input_policy import checkpoint
 from .model_assets import MAX_MODEL_BYTES
+from .validation import MAX_PLAN_BYTES
 
 STAGING_DIR = "houseplan/.house-staging"
 _SESSION = re.compile(r"[a-f0-9]{32}\Z")
@@ -254,7 +255,7 @@ def prepare_files(root: Path, session: str, payload, *, protected_plans=frozense
                 item = _item(root, relative, kind, raw, len(files), source=blob)
                 files.append(item)
                 if kind == "decor_asset":
-                    image = validate_asset(raw, blob)
+                    image = validate_catalog_asset(raw, blob)
                     sidecar = {"asset_id": sha, "name": row["name"], "mime": image.mime,
                                "ext": image.ext, "width": image.width, "height": image.height,
                                "bytes": len(raw), **({"model": image.model.wire()} if image.model is not None else {})}
@@ -291,7 +292,9 @@ def _validated_descriptor(descriptor):
                 or item["kind"] not in {"plan", "decor_asset", "decor_meta"}
                 or not {"plan": _PLAN, "decor_asset": _ASSET, "decor_meta": _META}[item["kind"]].fullmatch(item["dest"])
                 or not isinstance(item["stage"], str) or not re.fullmatch(r"(?:blob|meta)-[0-9]+", item["stage"])
-                or type(item["bytes"]) is not int or not 0 < item["bytes"] <= (4096 if meta else MAX_MODEL_BYTES if item["dest"].endswith(".glb") else 8 * 1024**2)
+                or type(item["bytes"]) is not int or not 0 < item["bytes"] <= (4096 if meta else MAX_PLAN_BYTES if item["kind"] == "plan"
+                                                           else MAX_MODEL_BYTES if item["dest"].endswith(".glb")
+                                                           else MAX_BACKGROUND_ASSET_BYTES)
                 or type(item["reuse"]) is not bool or not isinstance(item["sha256"], str) or not _HASH.fullmatch(item["sha256"])
                 or (item["reuse"] and (not isinstance(item["identity"], list) or len(item["identity"]) != 4
                                       or any(type(v) is not int for v in item["identity"])))
@@ -304,9 +307,7 @@ def _validated_descriptor(descriptor):
             raise fail()
         if not meta and (Path(item["source"]).stem != item["sha256"]
                          or _extension(item["source"]) != _extension(item["dest"])
-                         or item["kind"] == "decor_asset" and (
-                             item["bytes"] > (MAX_MODEL_BYTES if item["dest"].endswith(".glb") else MAX_DECOR_ASSET_BYTES)
-                             or Path(item["dest"]).stem != item["sha256"])):
+                         or (item["kind"] == "decor_asset" and Path(item["dest"]).stem != item["sha256"])):
             raise fail()
         seen.add(item["dest"])
     return descriptor

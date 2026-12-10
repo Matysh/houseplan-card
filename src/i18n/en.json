@@ -1051,6 +1051,7 @@
   "confirm.unlock_title": "Unlock?",
   "confirm.unlock_body": "House Plan will send an unlock command to this lock.",
   "toast.files_migrate_failed": "Attachments could not be moved to the new binding, links keep pointing at the old files: {err}",
+  "space.background_image_too_large": "The background image exceeds 10 MiB",
   "space.pick_saved": "Already uploaded",
   "space.pick_saved_hint": "Plans stored on the server, including ones you detached earlier",
   "space.no_saved": "No plans stored on the server yet.",

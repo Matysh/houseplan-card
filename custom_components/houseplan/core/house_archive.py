@@ -30,7 +30,7 @@ from .backup_archive import (
     ref_key,
     strict_json,
 )
-from .constants import MAX_EXPORT_BYTES
+from .constants import MAX_BACKGROUND_ASSET_BYTES, MAX_EXPORT_BYTES
 from .content_index import internal_reference
 from .decor_assets import DecorAssetError, validate_asset
 from .furniture_catalog import CatalogError, validate_ref
@@ -77,7 +77,8 @@ def _validated_image(raw, extension, refs):
         extension = plan_image_ext(raw, f"image{extension}")
         mime = {".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp"}[extension]
     else:
-        image = validate_asset(raw, f"image{extension}", max_bytes=max(ref.limit for ref in refs))
+        image = validate_asset(raw, f"image{extension}", max_bytes=max(ref.limit for ref in refs),
+                               allow_animation=any(ref.kind == "decor_asset" for ref in refs))
         extension, mime = image.ext, image.mime
         for ref in refs:
             if ref.asset and (hashlib.sha256(raw).hexdigest() != ref.target[ref.key] or image.data != raw):
@@ -258,7 +259,7 @@ def read_archive(path: Path, check=None) -> HousePayload:
                 if not isinstance(name, str) or not _BLOB.fullmatch(name) or not isinstance(metadata, dict) or set(metadata) != {"entry", "bytes", "sha256", "mime"}:
                     raise fail()
                 _descriptor({key: value for key, value in metadata.items() if key != "mime"}, name,
-                            MAX_MODEL_BYTES if name.startswith("models/") else MAX_PLAN_BYTES)
+                            MAX_MODEL_BYTES if name.startswith("models/") else MAX_BACKGROUND_ASSET_BYTES)
                 if not isinstance(metadata["mime"], str):
                     raise fail()
                 expected.add(name)

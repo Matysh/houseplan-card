@@ -25,7 +25,7 @@ const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
   'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect', 'cellCmInput',
   'tempMinInput', 'tempMaxInput', 'northDegInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
   'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput', 'roomLabelHeightInput',
-  'titleErrorRevealed',
+  'titleErrorRevealed', 'backgroundPicker',
 ]);
 
 /** Нормализованный отпечаток черновика: только настройки, ключи по алфавиту. */

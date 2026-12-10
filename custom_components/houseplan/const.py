@@ -45,6 +45,7 @@ from .core.constants import (
     MAX_CONFIG_TEXT as MAX_CONFIG_TEXT,
 )
 from .core.constants import (
+    MAX_BACKGROUND_ASSET_BYTES as MAX_BACKGROUND_ASSET_BYTES,
     MAX_DECOR_ASSET_BYTES as MAX_DECOR_ASSET_BYTES,
 )
 from .core.constants import (

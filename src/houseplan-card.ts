@@ -115,6 +115,7 @@ import {
 } from './sun';
 import { resolveSunAccess, sunBarrierLines } from './sun-access';
 import { renderDayCycleEnvironment } from './day-cycle-render';
+import type { BackgroundMedia } from './background-media';
 import { backgroundAssetId, backgroundClock, hasActiveBackground, spaceBackgroundOf } from './space-background';
 import { dayCycleClock, moonLayer, moonSkyState } from './moon-gate';
 import { renderPaperShapes, type PaperShape } from './render/paper-scene';
@@ -14597,16 +14598,17 @@ export class HouseplanCard extends LitElement {
   /** No ordinary scene/pull producer runs behind this passive preparation
    * surface. Navigation remains live; old marker DOM is not retained below it. */
   private _renderStageEnvironment(dayCycle: DayCycleState | null, weight = 1, liveBackground = false): TemplateResult {
-    let url = '';
+    let media: BackgroundMedia | undefined;
     let separateSun = false;
     if (liveBackground && weight > 0) {
       const background = spaceBackgroundOf(this._curSpaceCfg?.settings?.background_images);
       separateSun = hasActiveBackground(background);
       const phase = background.mode === 'phases' ? (dayCycle || resolveDayCycle(this._renderPlanHass)).phase : undefined;
       const id = backgroundAssetId(background, phase);
-      if (id) url = this._display(this._decorAssets.get(id)?.url);
+      const source = id && this._decorAssets.get(id)?.url;
+      if (id && source) media = { id, authority: this.planHost.authorityKey, displayUrl: () => this._display(source) };
     }
-    return html`${renderDayCycleEnvironment(dayCycle, weight, moonLayer(this, this._sunGlobal(), dayCycle), url, separateSun)}
+    return html`${renderDayCycleEnvironment(dayCycle, weight, moonLayer(this, this._sunGlobal(), dayCycle), media, separateSun)}
       ${moonLayer(this, this._sunGlobal(), this._moonSkyState(), weight)}`;
   }
   private _floorStageHeight(): string {

@@ -1679,7 +1679,7 @@ Boiler: {climate.boiler:hvac_action}
 
 ### Custom images
 
-&emsp;&emsp;The Image palette stores reusable files privately in House Plan. Each processed file in storage is at most 2 MiB; PNG, JPEG, WebP and safe SVG are supported. When a raster source exceeds that limit, the warning dialog offers to upload a reduced copy while keeping the oversized original unavailable. After picking a file, you can place one instance: the pointer preview shows the result, one click adds it at 100 cm wide (aspect-preserving, height capped at 200 cm), and the tool returns to Select.
+&emsp;&emsp;The Image palette stores reusable files privately in House Plan. New uploads from the Image palette are limited to 2 MiB per file; PNG, JPEG, WebP and safe SVG are supported. When a raster source exceeds that limit, the warning dialog offers to upload a reduced copy while keeping the oversized original unavailable. After picking a file, you can place one instance: the pointer preview shows the result, one click adds it at 100 cm wide (aspect-preserving, height capped at 200 cm), and the tool returns to Select.
 
 &emsp;&emsp;Images use the same smooth handles, mirroring and `Shift`-45° rotation as furniture, but never snap to a wall. Their complete rectangle is selectable, including transparent pixels.
 
@@ -1949,7 +1949,7 @@ cycle: 30
 
 | Layer | Where to change it | What it does not do |
 |---|---|---|
-| Background around the plan | General Appearance and background, or Space Background and lighting override | A space can also have its own PNG, JPEG, WebP or SVG (up to 2 MiB per file). The image stays centred and fills the window as you zoom the plan. It does not replace a drawing or recolour room floors. |
+| Background around the plan | General Appearance and background, or Space Background and lighting override | Upload a PNG, JPEG, WebP or safe SVG up to 10 MiB per file, or choose **Already uploaded** to reuse an image. Animated WebP and declarative SVG animation play in 2D and 3D. The image stays centred and fills the window during zoom. It fades in once ready on first load and appears immediately from the browser session cache on return. |
 | Backdrop image | Space Plan and scale; align it in Background editor | Does not create architectural walls or rooms by itself. |
 | Room fill | Space Room appearance; room Fill override; General colour palettes | Does not control the background or the device’s actual state. |
 

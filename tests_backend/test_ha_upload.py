@@ -229,6 +229,42 @@ async def test_issue_498_decor_upload_refuses_a_deep_reference_chain_with_a_code
     assert accepted.status == 200, await accepted.text()
 
 
+async def test_background_upload_accepts_animation_and_inclusive_ten_mib(hass, hass_client):
+    from tests_backend.test_space_background_assets import ANIMATED_SVG, animated_webp
+    from custom_components.houseplan.core.constants import MAX_BACKGROUND_ASSET_BYTES
+
+    await _setup(hass)
+    client = await hass_client()
+
+    async def upload(raw, filename, mime, *, background=True):
+        form = FormData()
+        form.add_field("file", raw, filename=filename, content_type=mime)
+        path = "/api/houseplan/assets/upload"
+        response = await client.post(path + ("?purpose=background" if background else ""), data=form)
+        return response.status, await response.json()
+
+    webp = animated_webp(MAX_BACKGROUND_ASSET_BYTES)
+    status, saved = await upload(webp, "moving.webp", "image/webp")
+    assert status == 200 and saved["asset"]["bytes"] == MAX_BACKGROUND_ASSET_BYTES
+    served = await client.get(saved["asset"]["url"])
+    assert served.status == 200 and served.content_type == "image/webp"
+    assert await served.read() == webp
+    assert (await upload(webp + b"x", "big.webp", "image/webp")) == (
+        413, {"error": "too_large", "reason": "file_bytes", "limit": MAX_BACKGROUND_ASSET_BYTES},
+    )
+    assert (await upload(webp, "decor.webp", "image/webp", background=False)) == (413, {"error": "too_large"})
+    status, error = await upload(animated_webp(), "decor.webp", "image/webp", background=False)
+    assert (status, error["error"]) == (400, "unsupported_image")
+
+    status, saved = await upload(ANIMATED_SVG, "moving.svg", "image/svg+xml")
+    assert status == 200
+    status, again = await upload(ANIMATED_SVG, "same.svg", "image/svg+xml")
+    assert status == 200 and again["reused"] and again["asset"]["asset_id"] == saved["asset"]["asset_id"]
+    served = await client.get(saved["asset"]["url"])
+    assert served.status == 200 and served.content_type == "image/svg+xml"
+    assert b"<animate " in await served.read()
+
+
 async def test_issue_1695_glb_upload_explains_the_exact_limit_and_allows_retry(
     hass: HomeAssistant, hass_client: ClientSessionGenerator, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

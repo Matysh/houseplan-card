@@ -107,6 +107,9 @@ export const readingKitStyles = unsafeCSS(css`
   .hpf-file-list { box-sizing:border-box; display:flex; flex:0 0 auto; flex-direction:column; gap:8px; min-height:2.6em; max-height:240px; overflow:auto; margin:8px 0 4px; padding:8px; border:1px solid var(--divider-color); border-radius:7px; background:var(--secondary-background-color); }
   .hpf-file-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-width:0; }
   .hpf-file-row.cur { outline:1px solid var(--primary-color); border-radius:5px; }
+  .hpf-background-gallery { display:flex; flex-wrap:wrap; gap:6px; max-height:220px; overflow:auto; }
+  .hpf-background-gallery .btn { flex-direction:column; max-width:110px; gap:4px; padding:6px; }
+  .hpf-background-gallery .btn span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .hpf-file-thumbnail { box-sizing:border-box; width:56px; height:40px; flex:none; object-fit:contain; border:1px solid var(--divider-color); border-radius:5px; background:#fff; }
   .hpf-file-preview { max-width:120px; max-height:70px; object-fit:contain; border:1px solid var(--divider-color); border-radius:5px; background:#fff; }
   .hpf-empty-state { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:40px 24px; color:var(--primary-text-color); text-align:center; font-size:13px; line-height:1.5; }

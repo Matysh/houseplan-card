@@ -1050,6 +1050,7 @@
   "confirm.unlock_title": "Déverrouiller ?",
   "confirm.unlock_body": "House Plan enverra une commande de déverrouillage à cette serrure.",
   "toast.files_migrate_failed": "Les pièces jointes n’ont pas pu être déplacées vers la nouvelle association ; les liens continuent de pointer vers les anciens fichiers : {err}",
+  "space.background_image_too_large": "L’image d’arrière-plan dépasse 10 Mio",
   "space.pick_saved": "Déjà importé",
   "space.pick_saved_hint": "Plans stockés sur le serveur, y compris ceux que vous avez précédemment dissociés",
   "space.no_saved": "Aucun plan n’est encore stocké sur le serveur.",

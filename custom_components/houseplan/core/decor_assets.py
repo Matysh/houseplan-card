@@ -21,6 +21,7 @@ from typing import NoReturn
 from xml.parsers import expat as expat
 
 from .constants import CONTENT_URL as CONTENT_URL
+from .constants import MAX_BACKGROUND_ASSET_BYTES
 from .constants import MAX_DECOR_ASSET_BYTES as MAX_DECOR_ASSET_BYTES
 from .input_policy import InputLimit, checkpoint, current_policy
 from .model_assets import MODEL_MIME, ModelAssetError, ModelMetrics, validate_model
@@ -66,6 +67,28 @@ _SVG_UNIT_INTERVAL_ATTRS = frozenset({
 })
 
 
+# Allow declarative animation of presentation properties on the parent element.
+# Timings and values are literals: no event handlers, references or CSS.
+_SVG_ANIMATION_TAGS = frozenset({"animate", "animateTransform", "set"})
+_SVG_ANIMATION_ATTRS = frozenset({
+    "attributeName", "attributeType", "type", "values", "from", "to", "by",
+    "dur", "begin", "end", "repeatCount", "repeatDur", "fill", "restart",
+    "calcMode", "keyTimes", "keySplines", "additive", "accumulate",
+})
+_SVG_ANIMATED_LENGTHS = frozenset({
+    "width", "height", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy",
+    "r", "rx", "ry", "stroke-width", "stroke-dashoffset",
+})
+_SVG_ANIMATED_COLORS = frozenset({"fill", "stroke", "stop-color"})
+_SVG_NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+_SVG_ANIMATION_LENGTH = re.compile(rf"{_SVG_NUMBER}(?:%|px)?")
+_SVG_ANIMATION_NUMBERS = re.compile(rf"{_SVG_NUMBER}(?:[\s,]+{_SVG_NUMBER}){{0,3}}")
+_SVG_ANIMATION_COLOR = re.compile(r"#[a-fA-F0-9]{3,8}|[a-zA-Z]+|(?:rgb|rgba|hsl|hsla)\([0-9.,% +/\-]+\)")
+_SVG_CLOCK = re.compile(r"(?:[+\-]?(?:\d+(?:\.\d*)?|\.\d+)(?:ms|s|min|h)?|indefinite)")
+MAX_WEBP_ANIMATION_FRAMES = 600
+MAX_WEBP_ANIMATION_PIXELS = 256 * 1024**2
+
+
 class DecorAssetError(ValueError):
     """Stable validation failure suitable for an API error response."""
 
@@ -97,7 +120,7 @@ def _check_size(data: bytes, max_bytes: int = MAX_DECOR_ASSET_BYTES) -> None:
     if len(data) > max_bytes:
         message = ("The image exceeds the 2 MiB limit" if max_bytes == MAX_DECOR_ASSET_BYTES
                    else "The image exceeds its storage limit")
-        raise DecorAssetError("too_large", message)
+        raise DecorAssetError("too_large", message, reason="file_bytes", maximum=max_bytes)
 
 
 def _raster_dimensions(data: bytes, ext: str) -> tuple[int, int]:
@@ -231,7 +254,44 @@ def _reject_svg_declarations(data: bytes) -> None:
         raise DecorAssetError("invalid_image", "The SVG is not valid XML") from err
 
 
-def _validate_svg(data: bytes) -> ValidatedAsset:
+def _validate_svg_animation(node: ET.Element, tag: str) -> None:
+    target = node.get("attributeName", "")
+    if tag == "animateTransform":
+        transform = node.get("type", "")
+        if target != "transform" or transform not in {"translate", "scale", "rotate", "skewX", "skewY"}:
+            raise DecorAssetError("unsupported_image", "Unsupported SVG animation transform")
+        pattern = _SVG_ANIMATION_NUMBERS
+    elif target in _SVG_ANIMATED_COLORS:
+        pattern = _SVG_ANIMATION_COLOR
+    elif target in _SVG_ANIMATED_LENGTHS or target in _SVG_UNIT_INTERVAL_ATTRS:
+        pattern = _SVG_ANIMATION_LENGTH
+    else:
+        raise DecorAssetError("unsupported_image", "Unsupported SVG animation target")
+    options = {
+        "attributeType": {"auto", "XML", "CSS"}, "fill": {"freeze", "remove"},
+        "restart": {"always", "whenNotActive", "never"},
+        "calcMode": {"discrete", "linear", "paced", "spline"},
+        "additive": {"replace", "sum"}, "accumulate": {"none", "sum"},
+    }
+    for name, value in node.attrib.items():
+        value = value.strip()
+        if name in {"attributeName", "type"}:
+            valid = name == "attributeName" or tag == "animateTransform"
+        elif name in {"from", "to", "by", "values"}:
+            valid = all(pattern.fullmatch(part.strip()) for part in value.split(";"))
+        elif name in {"dur", "begin", "end", "repeatDur"}:
+            valid = all(_SVG_CLOCK.fullmatch(part.strip()) for part in value.split(";"))
+        elif name == "repeatCount":
+            valid = value == "indefinite" or re.fullmatch(r"\d+(?:\.\d+)?", value) is not None
+        elif name in {"keyTimes", "keySplines"}:
+            valid = all(_SVG_ANIMATION_NUMBERS.fullmatch(part.strip()) for part in value.split(";"))
+        else:
+            valid = value in options.get(name, set())
+        if not valid:
+            raise DecorAssetError("unsupported_image", f"Unsupported SVG animation value: {name}")
+
+
+def _validate_svg(data: bytes, max_bytes: int, allow_animation: bool) -> ValidatedAsset:
     # Byte-substring checks are bypassable with UTF-16/UTF-32. Expat detects
     # the declared/input encoding first and our handlers reject declarations
     # before entity expansion can allocate an ElementTree.
@@ -258,7 +318,8 @@ def _validate_svg(data: bytes) -> ValidatedAsset:
                 raise DecorAssetError("unsupported_image", "Unknown SVG namespace")
         else:
             raise DecorAssetError("unsupported_image", "The SVG namespace is required")
-        if tag not in _SVG_TAGS:
+        animated = allow_animation and tag in _SVG_ANIMATION_TAGS
+        if tag not in _SVG_TAGS and not animated:
             raise DecorAssetError("unsupported_image", f"Unsupported SVG element: {tag}")
         node_id = node.attrib.get("id")
         owner = node_id or inherited_owner
@@ -274,8 +335,10 @@ def _validate_svg(data: bytes) -> ValidatedAsset:
             attr_chars += len(raw_name) + len(value)
             if attr_chars > MAX_SVG_ATTR_CHARS:
                 raise DecorAssetError("too_large", "The SVG attributes exceed the safety limit")
-            if name.lower().startswith("on") or name not in _SVG_ATTRS:
+            if name not in (_SVG_ANIMATION_ATTRS if animated else _SVG_ATTRS):
                 raise DecorAssetError("unsupported_image", f"Unsupported SVG attribute: {name}")
+            if animated:
+                continue
             if name in _SVG_UNIT_INTERVAL_ATTRS:
                 _validate_svg_unit_interval(name, value)
             low = value.strip().lower()
@@ -299,6 +362,10 @@ def _validate_svg(data: bytes) -> ValidatedAsset:
                 if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.:-]*", value) or value in ids:
                     raise DecorAssetError("invalid_image", "SVG ids must be unique and well formed")
                 ids.add(value)
+        if animated:
+            if len(node):
+                raise DecorAssetError("unsupported_image", "SVG animation must have no children")
+            _validate_svg_animation(node, tag)
         stack.extend((child, depth + 1, owner) for child in node)
     if any(ref not in ids for ref in refs):
         raise DecorAssetError("invalid_image", "The SVG contains an unresolved local reference")
@@ -320,7 +387,7 @@ def _validate_svg(data: bytes) -> ValidatedAsset:
     canonical = ET.tostring(
         root, encoding="utf-8", xml_declaration=False, short_empty_elements=True,
     )
-    _check_size(canonical)
+    _check_size(canonical, max_bytes)
     try:
         ET.fromstring(canonical)
     except ET.ParseError as err:  # pragma: no cover - serializer invariant
@@ -376,7 +443,7 @@ def _walk_reference_graph(ids: set[str], ref_graph: dict[str, set[str]]) -> None
 
 def validate_asset(
     data: bytes, filename: str, declared_mime: str | None = None,
-    *, max_bytes: int | None = None,
+    *, max_bytes: int | None = None, allow_animation: bool = False,
 ) -> ValidatedAsset:
     """Validate and canonicalise one complete upload."""
     ext = Path(filename).suffix.lower()
@@ -393,7 +460,8 @@ def validate_asset(
         except ModelAssetError as err:
             raise DecorAssetError(err.code, str(err), reason=err.reason, maximum=err.maximum) from err
         return ValidatedAsset(data, MODEL_MIME, ".glb", 0, 0, model)
-    _check_size(data, MAX_DECOR_ASSET_BYTES if max_bytes is None else max_bytes)
+    limit = MAX_DECOR_ASSET_BYTES if max_bytes is None else max_bytes
+    _check_size(data, limit)
     if ext not in ASSET_EXTENSIONS:
         raise DecorAssetError("unsupported_image", "Use PNG, JPEG, WebP or SVG")
     expected_mime = MIME_BY_EXT[ext]
@@ -401,7 +469,7 @@ def validate_asset(
     if claimed and claimed != "application/octet-stream" and claimed != expected_mime:
         raise DecorAssetError("invalid_format", "The filename, MIME type and image bytes disagree")
     if ext == ".svg":
-        return _validate_svg(data)
+        return _validate_svg(data, limit, allow_animation)
     width, height = _validate_dimensions(*_raster_dimensions(data, ext))
     # Home Assistant ships Pillow. Header parsing above keeps this helper
     # independently testable, while a full decode here catches valid-looking
@@ -417,7 +485,15 @@ def validate_asset(
             if image.size != (width, height):
                 raise DecorAssetError("invalid_image", "Image dimensions are inconsistent")
             if getattr(image, "is_animated", False):
-                raise DecorAssetError("unsupported_image", "Animated images are unsupported")
+                if not allow_animation or ext != ".webp":
+                    raise DecorAssetError("unsupported_image", "Animated images are unsupported")
+                frames = image.n_frames
+                if frames > MAX_WEBP_ANIMATION_FRAMES or frames * width * height > MAX_WEBP_ANIMATION_PIXELS:
+                    raise DecorAssetError("too_large", "WebP animation exceeds the decoded frame budget")
+                for frame in range(1, frames):
+                    checkpoint()
+                    image.seek(frame)
+                    image.load()
     except ImportError:
         # The Home Assistant runtime includes Pillow. Keeping the pure parser
         # usable without the full HA dependency set lets repository-local
@@ -433,6 +509,11 @@ def validate_asset(
     mime = expected_mime
     checkpoint()
     return ValidatedAsset(data, mime, EXT_BY_MIME[mime], width, height)
+
+
+def validate_catalog_asset(data: bytes, filename: str) -> ValidatedAsset:
+    """Validate shared stored media regardless of which feature references it."""
+    return validate_asset(data, filename, max_bytes=MAX_BACKGROUND_ASSET_BYTES, allow_animation=True)
 
 
 @dataclass(frozen=True, slots=True)

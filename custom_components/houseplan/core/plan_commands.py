@@ -265,10 +265,10 @@ class PlanCommands:
 
         return await self._invoke(upload_plan, self, raw, space_id, extension)
 
-    async def upload_asset(self, raw: bytes, filename: str, mime: str | None = None) -> dict:
+    async def upload_asset(self, raw: bytes, filename: str, mime: str | None = None, *, background: bool = False) -> dict:
         from .upload_commands import upload_asset
 
-        return await self._invoke(upload_asset, self, raw, filename, mime)
+        return await self._invoke(upload_asset, self, raw, filename, mime, background)
 
     async def stage_structural(self, blocks, declared_size: int | None = None) -> dict:
         from .staging_commands import stage

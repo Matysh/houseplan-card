@@ -22,7 +22,7 @@ const vector = svg([
   rect(40,0,120,20,svgColors[3]), rect(40,80,120,20,svgColors[4]),
 ].join(''));
 const fixture = (name, buffer) => {
-  const mimeType = name.endsWith('.png') ? 'image/png' : 'image/svg+xml';
+  const mimeType = name.endsWith('.png') ? 'image/png' : name.endsWith('.webp') ? 'image/webp' : 'image/svg+xml';
   const asset_id = createHash('sha256').update(buffer).digest('hex');
   // The actual HA transport only accepts the captured multipart payload and
   // returns a content-addressed protected URL. Never return inline SVG.
@@ -35,7 +35,15 @@ const dusk = fixture('dusk.svg', svg(rect(0,0,200,100,[56,24,90])));
 const night = fixture('night.svg', svg(rect(0,0,200,100,[16,31,78])));
 const dawn = fixture('dawn.svg', svg(rect(0,0,200,100,[112,73,43])));
 const second = fixture('garden.svg', svg(rect(0,0,200,100,[13,171,140])));
-const files = [all, day, dusk, night, dawn, second];
+// Two lossless 20 × 10 WebP frames, 320 ms each, looping red/green.
+const movingWebp = fixture('moving.webp', Buffer.from(
+  'UklGRogAAABXRUJQVlA4WAoAAAACAAAAEwAACQAAQU5JTQYAAAAAAAAAAABBTk1GKgAAAAAAAAAAABMAAAkAAEABAAJWUDhMEQAAAC8TQAIAB1CQ6jek/4GI6H8AAEFOTUYqAAAAAAAAAAAAEwAACQAAQAEAAFZQOEwRAAAALxNAAgAHUORCtKf/gYjofwAA',
+  'base64',
+));
+const movingSvg = fixture('moving.svg', svg(
+  '<rect width="200" height="100" fill="#fa2021"><animate attributeName="fill" values="#fa2021;#10c83d" dur="0.64s" calcMode="discrete" repeatCount="indefinite" /></rect>',
+));
+const files = [all, day, dusk, night, dawn, second, movingWebp, movingSvg];
 const phases = { day: { azimuth: 180, elevation: 42, rising: false },
   dusk: { azimuth: 265, elevation: -2, rising: false }, night: { azimuth: 0, elevation: -12, rising: false },
   dawn: { azimuth: 95, elevation: -2, rising: true } };
@@ -65,7 +73,8 @@ const setLighting = (bgMode, moon) => page.evaluate(({ bgMode, moon }) => window
 const useFile = (slot, file) => dia.locator('[data-hp="image-upload"][data-kind="space-background"][data-slot="'+slot+'"]').setInputFiles(file.file);
 const removeFile = slot => dia.locator('[data-action="background-image-remove"][data-value="'+slot+'"]').click();
 const show = async (file, surface = stage) => {
-  await expect(back(surface)).toHaveAttribute('src', file.signed);
+  await expect(back(surface)).toHaveAttribute('data-background-asset', file.row.asset_id);
+  await expect(back(surface)).toHaveAttribute('src', /^blob:/);
   await expect.poll(() => back(surface).evaluate(img => img.complete && img.naturalWidth > 0),
     { message: 'the signed image painted' }).toBe(true);
 };
@@ -113,13 +122,35 @@ async function assertCover(file, colors) {
 }
 
 const requests = [];
+const gates = new Map();
+const requestCount = file => requests.filter(url => url === file.signed).length;
+const hold = file => {
+  let release;
+  gates.set(file, new Promise(resolve => { release = resolve; }));
+  return () => { gates.delete(file); release(); };
+};
+
+async function seeBothFrames(file) {
+  await show(file);
+  const box = await stage.boundingBox();
+  assert.ok(box);
+  const seen = new Set();
+  await expect.poll(async () => {
+    const frame = PNG.sync.read(await page.screenshot({ clip:{x:box.x+25,y:box.y+55,width:2,height:2} }));
+    const color = [...frame.data.subarray(0, 3)].join(',');
+    if (color === '250,32,33' || color === '16,200,61') seen.add(color);
+    return seen.size;
+  }, { message:'both painted frames of '+file.file.name, timeout:3500, intervals:[73,79,97] }).toBe(2);
+}
 try {
   await page.addStyleTag({ content: '#host{width:min(100%,1440px);padding:0;margin:0 auto}' });
-  await page.route('**/api/houseplan/content/assets/_/**', route => {
+  await page.route('**/api/houseplan/content/assets/_/**', async route => {
     const request = new URL(route.request().url());
     requests.push(request.pathname + request.search);
     const file = files.find(item => item.signed === request.pathname + request.search);
-    return file ? route.fulfill({ contentType: file.file.mimeType, body: file.file.buffer }) : route.fulfill({ status: 401 });
+    await gates.get(file);
+    return file ? route.fulfill({ headers:{'cache-control':'no-store'}, contentType: file.file.mimeType,
+      body: file.file.buffer }) : route.fulfill({ status: 401 });
   });
   await page.evaluate(async files => {
     const rows = files.map(file => file.row);
@@ -129,6 +160,7 @@ try {
     const endpoints = {...base, callWS: async message => {
       if (message.type === 'houseplan/config/get') return { ...(await base.callWS(message)), decor_assets_api:1 };
       if (message.type === 'houseplan/config/set') probe.writes++;
+      if (message.type === 'houseplan/assets/list') return { assets:[...stored.values()] };
       if (message.type === 'houseplan/assets/delete') probe.deletes.push(message.asset_id);
       if (message.type === 'houseplan/assets/resolve') {
         probe.resolved.push([...message.asset_ids]);
@@ -141,7 +173,7 @@ try {
       }
       return base.callWS(message);
     }, fetchWithAuth: async (path, init) => {
-      if (path !== '/api/houseplan/assets/upload') return base.fetchWithAuth(path, init);
+      if (path !== '/api/houseplan/assets/upload?purpose=background') return base.fetchWithAuth(path, init);
       const file = init?.body.get('file'), row = rows.find(candidate=>candidate.name===file?.name);
       const actual = file && btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())));
       if (init.method!=='POST' || !row || row.mime!==file.type || row.bytes!==file.size
@@ -373,6 +405,90 @@ try {
   assert.deepEqual((await transport()).deletes, []);
   assert.ok(requests.length >= 5 && requests.every(url=>url.endsWith('?authSig=smoke-1745')));
   console.log('AC2: empty phase uses base, not another slot; AC3–4: different space, mode round-trip, successful replacement and detach without deleting a shared asset');
+  // Delay the first response to observe the base and the real CSS fade.
+  // The earlier clock checks use reduced motion, so enable animations here.
+  await page.emulateMedia({ reducedMotion:'no-preference' });
+  await card.evaluate(c => {
+    window.__backgroundProbe.arrivals = [];
+    c.renderRoot.addEventListener('animationstart', event => {
+      if (event.animationName === 'hp-space-background-arrive') {
+        window.__backgroundProbe.arrivals.push(event.target.dataset.backgroundAsset);
+      }
+    });
+  });
+  const arrivals = () => page.evaluate(() => window.__backgroundProbe.arrivals);
+  const releaseWebp = hold(movingWebp);
+  await open('garden');
+  await mode.selectOption('phases');
+  await useFile('day', movingWebp);
+  await useFile('dusk', movingSvg);
+  await save();
+  await expect.poll(() => requestCount(movingWebp)).toBe(1);
+  await expect(back()).toHaveCount(0);
+  assert.equal(await stage.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 56, 71)');
+  assert.deepEqual(await arrivals(), []);
+  releaseWebp();
+  await expect.poll(arrivals).toEqual([movingWebp.row.asset_id]);
+  await seeBothFrames(movingWebp);
+
+  await switchSpace('f1');
+  await show(day);
+  await switchSpace('garden');
+  await show(movingWebp);
+  await expect(back()).not.toHaveAttribute('data-background-arriving');
+  assert.equal(requestCount(movingWebp), 1);
+
+  const releaseSvg = hold(movingSvg);
+  await setSun(phases.dusk);
+  await expect.poll(() => requestCount(movingSvg)).toBe(1);
+  await expect(back()).toHaveCount(0);
+  await setSun(phases.day);
+  await show(movingWebp);
+  releaseSvg();
+  await setSun(phases.dusk);
+  await seeBothFrames(movingSvg);
+  await setSun(phases.day);
+  await show(movingWebp);
+  await setSun(phases.dusk);
+  await show(movingSvg);
+  await expect(back()).not.toHaveAttribute('data-background-arriving');
+  assert.equal(requestCount(movingSvg), 1);
+  assert.equal(requestCount(movingWebp), 1);
+  console.log('1766: decoded cold fade, both animations in 3D, stale phase and warm floor/phase reuse');
+
+  await page.evaluate(() => window.__hpTest.setVolumetricView(false));
+  await expect(stage.locator('canvas[data-hp-plan-3d-ready]')).toHaveCount(0);
+  await seeBothFrames(movingSvg);
+  await setSun(phases.day);
+  await seeBothFrames(movingWebp);
+
+  const gallery = slot => dia.locator('[data-action="background-image-gallery"][data-value="'+slot+'"]');
+  await open('f1');
+  await gallery('day').click();
+  await expect(dia.getByRole('group', {name:'Already uploaded'})).toBeVisible();
+  await expect(confirm).toBeDisabled();
+  await dia.locator('.hpf-footer [data-hp="dialog-cancel"]').click();
+  await expect(dia).toHaveCount(0);
+  await open('f1');
+  const beforeReuse = await transport();
+  await gallery('day').click();
+  await dia.locator('[data-action="background-image-select"][data-value="'+movingWebp.row.asset_id+'"]').click();
+  await save();
+  await show(movingWebp);
+  await expect(back()).not.toHaveAttribute('data-background-arriving');
+  assert.equal((await wire()).day, movingWebp.row.asset_id);
+  assert.deepEqual((await transport()).attempt, beforeReuse.attempt);
+
+  await open('f1');
+  await mode.selectOption('single');
+  await gallery('all').click();
+  await dia.locator('[data-action="background-image-select"][data-value="'+movingSvg.row.asset_id+'"]').click();
+  await save();
+  await seeBothFrames(movingSvg);
+  assert.equal((await wire()).all, movingSvg.row.asset_id);
+  assert.equal((await wire('garden')).dusk, movingSvg.row.asset_id);
+  assert.deepEqual((await transport()).attempt, beforeReuse.attempt);
+  console.log('1766: both animations in 2D, gallery browsing leaves the draft unchanged and selection reuses the saved ID');
   await finish(browser);
 } catch (error) {
   await browser.close().catch(() => {});

@@ -5,6 +5,7 @@ import type { SignalVisibilityMode } from './signal-visibility';
 import { DEFAULT_NAME_COLOR, DEFAULT_WALL_FILL } from './room-appearance';
 import type { OpeningHeightDefaultKey } from './opening-height-defaults';
 import type { SceneHeightDraftInput } from './editors/scene-height-input';
+import type { DecorAsset } from './decor-assets';
 import type { BackgroundSlot, SpaceBackground } from './space-background';
 
 export type SpacePlanSource = 'file' | 'draw';
@@ -59,6 +60,7 @@ export interface SpaceDialogState {
   bgMode: 'static' | 'daynight' | null;
   backgroundImages?: SpaceBackground;
   backgroundUploads?: Partial<Record<BackgroundSlot, File>>;
+  backgroundPicker?: { slot: BackgroundSlot; assets?: DecorAsset[]; failed?: boolean };
   northDeg: number | null;
   /** Ephemeral text shown by the custom-north input; never persisted. */
   northDegInput?: string;

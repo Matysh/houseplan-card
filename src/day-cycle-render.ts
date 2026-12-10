@@ -1,17 +1,11 @@
 /** Shared four-phase environment templates for full and static cards (#146). */
 import { html, nothing, type TemplateResult } from 'lit';
-import { keyed } from 'lit/directives/keyed.js';
+import { backgroundImage, type BackgroundMedia } from './background-media';
 import {
   DAY_CYCLE_PALETTES, type DayCyclePhase, type DayCycleState,
 } from './sun';
 
 const PHASES: readonly DayCyclePhase[] = ['dawn', 'day', 'dusk', 'night'];
-
-function renderBackgroundImage(url: string, weight: number): TemplateResult {
-  return html`<img class="hp-space-background-image" src=${url} style=${`opacity:${weight}`}
-    alt="" aria-hidden="true" draggable="false" decoding="async"
-    @error=${(event: Event) => { (event.currentTarget as HTMLImageElement).style.visibility = 'hidden'; }} />`;
-}
 
 /**
  * Four constant layers make gradient changes genuinely cross-fade in CSS. The
@@ -22,13 +16,12 @@ export function renderDayCycleEnvironment(
   state: DayCycleState | null,
   viewWeight = 1,
   moon: TemplateResult | typeof nothing = nothing,
-  backgroundUrl = '',
-  separateSun = !!backgroundUrl,
+  media?: BackgroundMedia,
+  separateSun = !!media,
 ): TemplateResult | typeof nothing {
   const weight = Math.min(1, Math.max(0, viewWeight));
-  const image = (opacity: number) => backgroundUrl
-    ? keyed(backgroundUrl, renderBackgroundImage(backgroundUrl, opacity)) : nothing;
-  if (!state) return weight > 0 && backgroundUrl ? html`${image(weight)}` : nothing;
+  const image = (opacity: number) => media ? backgroundImage(media, opacity) : nothing;
+  if (!state) return weight > 0 && media ? html`${image(weight)}` : nothing;
   const position = [
     `--hp-day-cycle-sun-x:${state.sunX.toFixed(2)}%`,
     `--hp-day-cycle-sun-y:${state.sunY.toFixed(2)}%`,

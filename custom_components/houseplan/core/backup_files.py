@@ -29,6 +29,7 @@ from .constants import MIN_FREE_BYTES as MIN_FREE_BYTES
 from .constants import PLANS_DIR as PLANS_DIR
 from .decor_assets import physical_asset_usage as physical_asset_usage
 from .decor_assets import validate_asset as validate_asset
+from .decor_assets import validate_catalog_asset
 from .file_usage import dir_usage as dir_usage
 from .import_export import content_manifest as content_manifest
 from .validation import sanitize_marker_id as sanitize_marker_id
@@ -136,7 +137,7 @@ def plan_files(payload: ArchivePayload, root: Path, session: str, reserve=None) 
             planned[relative] = item
             if ref.asset:
                 raw = safe_read(staged, source, meta["bytes"])
-                image = validate_asset(raw, blob)
+                image = validate_catalog_asset(raw, blob)
                 sidecar = {"asset_id": image.asset_id, "name": row["name"], "mime": image.mime,
                            "ext": image.ext, "width": image.width, "height": image.height,
                            "bytes": len(raw), **({"model": image.model.wire()} if image.model is not None else {})}

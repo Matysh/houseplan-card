@@ -1050,6 +1050,7 @@
   "confirm.unlock_title": "Schloss öffnen?",
   "confirm.unlock_body": "House Plan sendet einen Befehl zum Öffnen an dieses Schloss.",
   "toast.files_migrate_failed": "Anhänge konnten nicht zur neuen Bindung verschoben werden, Links zeigen weiterhin auf die alten Dateien: {err}",
+  "space.background_image_too_large": "Das Hintergrundbild ist größer als 10 MiB",
   "space.pick_saved": "Bereits hochgeladen",
   "space.pick_saved_hint": "Auf dem Server gespeicherte Pläne, einschließlich solcher, die Sie zuvor getrennt haben",
   "space.no_saved": "Noch keine Pläne auf dem Server gespeichert.",
