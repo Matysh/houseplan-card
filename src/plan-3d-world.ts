@@ -3,7 +3,7 @@ import { LabModelWorld } from './lab-models';
 import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, DoubleSide, EdgesGeometry, Float32BufferAttribute,
-  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera, type WebGLRenderer } from 'three';
+  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, SRGBColorSpace, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
 import { union, type Geom } from 'polyclip-ts';
 import { gridVisualUnits } from './grid-scale';
 import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
@@ -422,9 +422,11 @@ export class Plan3dWorld {
 
   constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void) {
     this.light = new Plan3dLightField(document, normalOffset);
-    this.furnitureBatches = new Plan3dFurnitureBatches(() => installFurnitureBatchPaint(this.light.material({
-      transparent: true, depthWrite: false, side: FrontSide, forceSinglePass: true,
-    })));
+    const batchedGlass = { transparent: true, depthWrite: false, forceSinglePass: true };
+    this.furnitureBatches = new Plan3dFurnitureBatches(
+      () => installFurnitureBatchPaint(this.light.material({ ...batchedGlass, side: FrontSide })),
+      () => installFurnitureBatchPaint(new MeshBasicMaterial({ ...batchedGlass, side: DoubleSide, toneMapped: false })),
+    );
     this.labModels=new LabModelWorld(changed, params => this.light.material(params));this.scene.add(this.labModels.group, this.labModels.stockBatches, this.roofWindows.group);
     this.markers = new Plan3dMarkerLayer(document);
     this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.contacts,
@@ -438,6 +440,7 @@ export class Plan3dWorld {
       // immediately replace its contents when the furniture catalogue arrives.
       if (!this.furnitureLoading) this.light.shadows.prepare(_renderer);
       this.labModels.prepareAmbient(_renderer);
+      this.markers.prepare(camera);
       this.syncTransparency();
       this.transparency.prepare(camera);
       if (!this.transparencyEnabled) this.furnitureBatches.prepare(this.scene, camera);
@@ -1383,10 +1386,9 @@ export class Plan3dWorld {
     this.transparencyDirty = false;
     if (!this.transparencyEnabled) {
       this.transparency.clear();
-      this.furnitureBatches.setSources(this.furniture.children.filter(
-        (object): object is Mesh<BufferGeometry, MeshBasicMaterial> =>
-          object instanceof Mesh && object.material instanceof MeshBasicMaterial && object.material.transparent,
-      ));
+      const blended = (object: Object3D): object is Mesh<BufferGeometry, MeshBasicMaterial> =>
+        object instanceof Mesh && object.material instanceof MeshBasicMaterial && object.material.transparent;
+      this.furnitureBatches.setSources(this.furniture.children.filter(blended), this.markerGlass.children.filter(blended));
       return;
     }
     this.furnitureBatches.clear();

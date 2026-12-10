@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Draw 3D device bodies and outlines in fewer GPU commands without changing their appearance or hit targets (#1755).
 - Reuse prepared 3D catalog geometry and the WebGL renderer for imported model previews (#1747).
 
 ## v2.1.2-beta.1 — 2026-12-10

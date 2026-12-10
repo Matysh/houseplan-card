@@ -74,6 +74,41 @@ test('coincident foreign surface keeps the original stable Three object ordering
   } finally { fixture.dispose(); }
 });
 
+test('#1755 outline and furniture share the sort but never cross material strata or BSP ownership', () => {
+  const scene=new Scene(), furniture=new Group(), outlines=new Group();
+  const face=z=>{
+    const geometry=new BufferGeometry().setAttribute('position',new Float32BufferAttribute([
+      -1,-1,z, 1,-1,z, 0,1,z,
+    ],3));
+    geometry.computeVertexNormals();
+    return new Mesh(geometry,new MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false}));
+  };
+  furniture.add(...[-4,-3,3,4].map(face));
+  outlines.add(...[-1,1].map(face));
+  const batch=new Plan3dFurnitureBatches(
+    ()=>new MeshBasicMaterial({transparent:true,depthWrite:false}),
+    ()=>new MeshBasicMaterial({transparent:true,depthWrite:false,forceSinglePass:true}),
+  );
+  const camera=new OrthographicCamera(-4,4,4,-4,.1,25);
+  scene.add(furniture,outlines,batch.group);
+  try {
+    batch.setSources(furniture.children,outlines.children);
+    for (const z of [8,-8]) {
+      camera.position.z=z; camera.lookAt(0,0,0); camera.updateMatrixWorld(true);
+      scene.updateMatrixWorld(true);
+      batch.prepare(scene,camera);
+      assert.deepEqual(batch.group.children.map(o=>o.userData.plan3dBatchKind),['furniture','outline','furniture']);
+      assert.notEqual(batch.group.children[0].material,batch.group.children[1].material);
+      assert.ok(outlines.children.every(mesh=>mesh.layers.mask===0 && mesh.visible));
+    }
+    batch.clear();
+    assert.ok(outlines.children.every(mesh=>mesh.layers.mask===1),'BSP gets the original sources and masks back');
+  } finally {
+    batch.dispose();
+    for(const m of [...furniture.children,...outlines.children]) { m.geometry.dispose(); m.material.dispose(); }
+  }
+});
+
 test('a transformed BLEND mesh retains attributes at a translucent wall split', () => {
   const wallGeometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([
     0, -3, -3, 0, 3, -3, 0, 0, 3,

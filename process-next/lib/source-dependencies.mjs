@@ -6,6 +6,9 @@ const safeRelative = value => typeof value === 'string' && value && !value.start
 // repository paths conservative for both selection and result fingerprints.
 // Runtime witnesses name their owner; dynamic scanners name the text trees they read.
 const DECLARED_SOURCE_SCOPES = new Map([
+  ['demo/smoke_plan_3d_marker_batches.mjs', ['src/plan-3d-marker-batches.ts', 'src/plan-3d-markers.ts',
+    'src/plan-3d-world.ts', 'src/plan-3d-viewport.ts', 'src/plan-3d-host.ts',
+    'src/plan-3d-furniture-batches.ts', 'src/plan-3d-transparency.ts']],
   ['demo/smoke_stock_physical_shadows.mjs', ['src/stock-shadow-geometry.ts', 'src/lab-models.ts', 'src/model-assets.ts', 'src/plan-3d-world.ts']],
   ...['demo/smoke_plan_3d_catalog_texture_batches.mjs', 'demo/smoke_model_preview_reuse.mjs'].map(file =>
     [file, ['src/lab-models.ts', 'src/model-assets.ts', 'src/model-preview-renderer.ts',

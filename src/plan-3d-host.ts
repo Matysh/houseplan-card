@@ -32,7 +32,10 @@ function* snapshotBoxes(scene: Scene, transient?: Object3D): Iterable<Box3> {
   scene.updateMatrixWorld(true);
   const children: Mesh[] = [];
   scene.traverseVisible(object => {
-    if (object instanceof Mesh && (!transient || object.parent?.parent !== transient)) children.push(object);
+    // Draw-only batches may store local vertices for several poses. The
+    // original meshes, still visible to traversal, own physical bounds.
+    if (object instanceof Mesh && !object.userData.plan3dDerivedPaint &&
+        (!transient || object.parent?.parent !== transient)) children.push(object);
   });
   const box = new Box3();
   for (const mesh of children) {

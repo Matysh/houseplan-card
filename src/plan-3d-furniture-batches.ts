@@ -4,7 +4,8 @@ import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Frustum, Group, Matr
 
 type Surface = Mesh<BufferGeometry, MeshBasicMaterial>;
 type Sortable = Mesh | Line | Points | Sprite;
-type Source = { mesh: Surface; start: number; count: number; layers: number };
+type Stream = 'furniture' | 'outline';
+type Source = { mesh: Surface; start: number; count: number; layers: number; stream: Stream };
 type Item = { object: Sortable; depth: number; center: Vector3; source?: Source };
 
 // Bound the extra CPU/GPU geometry independently of the size of the floor.
@@ -39,9 +40,8 @@ export function installFurnitureBatchPaint(material: MeshBasicMaterial): MeshBas
   return material;
 }
 
-/** Reproduce the renderer's transparency ordering without joining across
- * another transparent object. Only built-in furniture uses this stream;
- * shadows, pick and the architectural BSP keep the original parts. */
+/** Reproduce renderer ordering without joining across another transparent
+ * object or paint state. Pick and the architectural BSP keep the originals. */
 export class Plan3dFurnitureBatches {
   readonly group = new Group();
   private readonly sources = new Map<Object3D, Source>();
@@ -57,41 +57,52 @@ export class Plan3dFurnitureBatches {
   private normal?: BufferAttribute;
   private paint?: BufferAttribute;
   private order?: BufferAttribute;
-  private material?: MeshBasicMaterial;
+  private readonly materials = new Map<Stream,MeshBasicMaterial>();
   private lastSources: readonly Surface[] = [];
+  private lastOutlines: readonly Surface[] = [];
 
-  constructor(private readonly makeMaterial: () => MeshBasicMaterial) {
+  constructor(private readonly makeMaterial: () => MeshBasicMaterial,
+    private readonly makeOutline?: () => MeshBasicMaterial) {
     this.group.name = 'houseplan:furniture-batches';
   }
 
-  setSources(meshes: readonly Surface[]): void {
-    if (meshes.length === this.lastSources.length && meshes.every((mesh, i) => mesh === this.lastSources[i])) return;
+  setSources(meshes: readonly Surface[], outlines: readonly Surface[] = []): void {
+    const same = (a: readonly Surface[], b: readonly Surface[]) => a.length===b.length && a.every((mesh,i)=>mesh===b[i]);
+    if (same(meshes,this.lastSources) && same(outlines,this.lastOutlines)) return;
     this.clear();
     this.lastSources = meshes;
-    const live = meshes.filter(mesh => mesh.material.visible && mesh.geometry.getAttribute('position').count > 0);
+    this.lastOutlines = outlines;
+    const live: {mesh:Surface;stream:Stream}[] = [];
+    let count = 0;
+    const take = (group: readonly Surface[],stream:Stream) => {
+      const active=group.filter(mesh => mesh.material.visible && mesh.geometry.getAttribute('position').count > 0);
+      if (active.some(({geometry}) => !(geometry.getAttribute('position') instanceof BufferAttribute)
+          || !(geometry.getAttribute('normal') instanceof BufferAttribute)
+          || geometry.index || geometry.drawRange.start || geometry.drawRange.count !== Infinity)) return;
+      const size=active.reduce((n,mesh)=>n+mesh.geometry.getAttribute('position').count,0);
+      // Furniture keeps its former reservation; an oversized stream stays original.
+      if (count+size>MAX_VERTICES) return;
+      count+=size;
+      live.push(...active.map(mesh=>({mesh,stream})));
+    };
+    take(meshes,'furniture');
+    if (this.makeOutline) take(outlines,'outline');
     if (live.length < 2) return;
-    const count = live.reduce((total, mesh) => total + mesh.geometry.getAttribute('position').count, 0);
-    if (count > MAX_VERTICES) return;
     const positions = new Float32Array(count * 3);
     const normals = new Float32Array(count * 3);
     const rgba = new Float32Array(count * 4);
     let start = 0;
-    for (const mesh of live) {
+    for (const {mesh,stream} of live) {
       const { geometry, material } = mesh;
       const pos = geometry.getAttribute('position');
       const normal = geometry.getAttribute('normal');
-      if (!(pos instanceof BufferAttribute) || !(normal instanceof BufferAttribute)
-        || geometry.index || geometry.drawRange.start || geometry.drawRange.count !== Infinity) {
-        this.sources.clear();
-        return;
-      }
       positions.set(pos.array, start * 3);
       normals.set(normal.array, start * 3);
       const { r, g, b } = material.color;
       for (let i = start * 4, end = (start + pos.count) * 4; i < end; i += 4) {
         rgba[i] = r; rgba[i + 1] = g; rgba[i + 2] = b; rgba[i + 3] = material.opacity;
       }
-      this.sources.set(mesh, { mesh, start, count: pos.count, layers: mesh.layers.mask });
+      this.sources.set(mesh, { mesh, start, count: pos.count, layers: mesh.layers.mask, stream });
       start += pos.count;
     }
     this.position = new BufferAttribute(positions, 3);
@@ -143,9 +154,10 @@ export class Plan3dFurnitureBatches {
     const added = new Set<Source>();
     let active = 0, cursor = 0, dirty = false;
     for (let i = 0; i < items.length;) {
-      if (!items[i].source) { i++; continue; }
+      const stream=items[i].source?.stream;
+      if (!stream) { i++; continue; }
       const start = i;
-      do { i++; } while (items[i]?.source);
+      do { i++; } while (items[i]?.source?.stream===stream);
       const count = i - start;
       if (count < 2 || active === MAX_BATCHES) continue;
       const after = items[i]?.depth ?? -Infinity, before = items[start - 1]?.depth ?? Infinity;
@@ -155,7 +167,9 @@ export class Plan3dFurnitureBatches {
       this.anchor.copy(items[start].center).lerp(items[i - 1].center, .5);
       const depth = this.depth(this.anchor) * reverse;
       if (!(depth < before && depth > after)) continue;
-      const batch = this.batches[active] ?? this.addBatch();
+      const batch = this.batches[active] ?? this.addBatch(stream);
+      batch.material=this.materialFor(stream);
+      batch.userData.plan3dBatchKind=stream;
       active++;
       const begin = cursor;
       for (let j = start; j < i; j++) {
@@ -188,19 +202,29 @@ export class Plan3dFurnitureBatches {
     return this.projected.set(center.x, center.y, center.z, 1).applyMatrix4(this.projection).z;
   }
 
-  private addBatch(): Surface {
+  private addBatch(stream: Stream): Surface {
     const geometry = new BufferGeometry()
       .setAttribute('position', this.position!)
       .setAttribute('normal', this.normal!)
       .setAttribute('hpFurniturePaint', this.paint!)
       .setIndex(this.order!);
     geometry.boundingSphere = new Sphere();
-    const batch = new Mesh(geometry, this.material ??= this.makeMaterial());
+    const batch = new Mesh(geometry, this.materialFor(stream));
     batch.frustumCulled = false;
     batch.userData.plan3dPick = { occludes: false };
+    batch.userData.plan3dDerivedPaint = true;
     this.group.add(batch);
     this.batches.push(batch);
     return batch;
+  }
+
+  private materialFor(stream: Stream): MeshBasicMaterial {
+    let material=this.materials.get(stream);
+    if (!material) {
+      material=stream==='outline' ? this.makeOutline!() : this.makeMaterial();
+      this.materials.set(stream,material);
+    }
+    return material;
   }
 
   clear(): void {
@@ -212,11 +236,12 @@ export class Plan3dFurnitureBatches {
     this.group.clear();
     this.position = this.normal = this.paint = this.order = undefined;
     this.lastSources = [];
+    this.lastOutlines = [];
   }
 
   dispose(): void {
     this.clear();
-    this.material?.dispose();
-    this.material = undefined;
+    for (const material of this.materials.values()) material.dispose();
+    this.materials.clear();
   }
 }

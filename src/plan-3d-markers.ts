@@ -6,6 +6,7 @@ import {
 import type { IsoDeviceFace } from './iso-overlays';
 import { isoReadingYaw, type PlanPoint } from './iso-projection';
 import { planPrismMesh } from './plan-3d-mesh';
+import { Plan3dMarkerBatches, type MarkerBatchBody } from './plan-3d-marker-batches';
 
 export type Plan3dMarkerGlyph = {
   kind: 'icon'; paths: readonly { d: string; rule: CanvasFillRule }[];
@@ -274,10 +275,16 @@ function ring(face: Plan3dMarkerFace, diameter: number, arcSteps = 8): PlanPoint
 
 export class Plan3dMarkerLayer {
   readonly group = new Group();
+  private readonly batches = new Plan3dMarkerBatches();
   private readonly atlas: MarkerAtlas;
   private readonly markers = new Map<string, MarkerPaint>();
+  private orderedBodies: MarkerBatchBody[] = [];
 
-  constructor(document: Document) { this.atlas = new MarkerAtlas(document); }
+  constructor(document: Document) {
+    this.atlas = new MarkerAtlas(document);
+  }
+
+  prepare(camera: Camera): void { this.batches.prepare(camera); }
 
   /** Expose only current endpoint cores, not extruding badges. A crisp
    * overlay can stay above the 3D canvas without painting through its caps. */
@@ -389,10 +396,26 @@ export class Plan3dMarkerLayer {
     const update = ({ key, marker, face, size, arcSteps, order, depthRank }: typeof work[number]) => this.update(key, marker, face, size, arcSteps, order, depthRank);
     for (const row of nearest) if (row.size > BASE_CELL_LIMIT) update(row);
     for (const row of work) if (row.size <= BASE_CELL_LIMIT || !row.face.glyph) update(row);
+    this.orderedBodies = work.map(({key}) => {
+      const {body,key:shape} = this.markers.get(key)!;
+      return {body,shape};
+    });
+    this.batches.present(this.orderedBodies);
+    this.syncBatchGroup();
   }
 
   moveCore(id: string, [x, y]: PlanPoint): void {
-    this.markers.get(id + ':0')?.body.position.setX(x).setZ(y);
+    const body = this.markers.get(id + ':0')?.body;
+    if (!body || body.position.x === x && body.position.z === y) return;
+    body.position.setX(x).setZ(y);
+    this.batches.present(this.orderedBodies);
+    this.syncBatchGroup();
+  }
+
+  private syncBatchGroup(): void {
+    const batch = this.batches.group;
+    if (batch.children.length && !batch.parent) this.group.add(batch);
+    else if (!batch.children.length) this.group.remove(batch);
   }
 
   private update(key: string, marker: Plan3dMarker, face: Plan3dMarkerFace, size: number, arcSteps: number, order: number, depthRank: number): void {

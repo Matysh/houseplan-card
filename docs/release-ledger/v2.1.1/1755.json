@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1755,
+  "baseStable": "v2.1.1",
+  "category": "stable-fix",
+  "rationale": "Reduces render command overhead for device bodies and outlines in the published 3D View.",
+  "summary": {
+    "ru": "Сокращено число команд отрисовки устройств и их обводок в 3D без изменения внешнего вида и выбора.",
+    "en": "Draw 3D device bodies and outlines in fewer GPU commands without changing their appearance or hit targets."
+  }
+}

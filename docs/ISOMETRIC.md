@@ -97,6 +97,14 @@ The first visible 3D frame includes the prepared wall footprint while floor
 decor loads. Sliding onto a warm floor with translucent walls preserves its opacity.
 Translucent furniture renders its facing model surfaces, not a wireframe of
 the far and interior faces. Stairs retain thin depth-tested contours.
+Device caps and bodies can share draws when their texture and depth state
+agree. Original prisms still define the physical bounds, Zigbee silhouettes,
+device identity and picking. Packed vertices keep the original local
+coordinates and per-source camera matrix. Distinct overlapping/contacting
+bodies keep their independent order, as does a coincident stack near depth
+clipping. Outline faces and rims use the same transparent order as before:
+the existing sorter joins adjacent outline entries with opaque or unsupported
+masonry. The architectural BSP remains their only owner when active.
 With opaque masonry, adjacent furniture parts in the transparent paint order
 share a WebGL draw, including when their paints differ. The batch cannot
 cross a window, staircase, caption or other transparent sort entry. The

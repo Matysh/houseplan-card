@@ -183,6 +183,17 @@ release requirements or per-task hard limits.
 
 ### WebGL diagnostics (#1599)
 
+For addressed marker benchmarks (#1755), use the same version of
+`demo/perf_3d_marker_batches.mjs` to run paired, freshly bundled checkouts.
+Use `--target-root=<checkout> --plain --frames=<output-prefix>` for the
+unfurnished floor, or replace `--plain` with `--catalog=<unpacked-pinned-catalog>`.
+`--stress`, `--glass`, `--glass-simple`, and `--rich` add overlap, the two
+wall transparency routes, or virtual/offline/badge examples. Each report
+records the source and build, the catalogue fingerprint, real per-layer draw
+counts (including multi-draw subcommands), settled and orbit CPU render
+timings. Use a pre-existing directory for the optional PNG prefix. CPU time is
+not GPU time.
+
 The three legacy isometric command names now run `plan3d-webgl-v1`, never the
 retired SVG fingerprint oracle. Their derived fixture adds a sofa and fridge
 on each floor, leaving the historical large-house fixture unchanged. Each sample
