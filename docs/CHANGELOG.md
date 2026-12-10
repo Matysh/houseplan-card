@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh the 39 reviewed stable visuals for 3D floor contacts and the new-space dialog; leave all other baselines intact (#1765).
+
 - Do not show “All changes saved” before a new space has been created (#1764).
 
 - Verify separately that a new space can use the default name and that cancelling a clean draft needs no discard confirmation (#1763).
