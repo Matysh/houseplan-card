@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Check the wall-node editor's static dependencies without allowing unrelated lazy chunks (#1760).
+
 ## v2.1.2-beta.2 — 2026-12-10
 
 - Explain how to start a floor plan with an AI agent connected through MCP in both READMEs (#1743).

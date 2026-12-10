@@ -383,8 +383,20 @@ try {
   const editorRequests = desktop.requests.slice(beforeOpen).map((path) => path.replace(/\?.*$/, ''));
   console.log('JS requested on opening the editor:', JSON.stringify(editorRequests));
   const known = new Set(['lazyEditorFiles', 'lazyNamespaceLocaleFiles', 'lazyMoonFiles', 'lazyLocaleFiles',
-    'lazyFurnitureArtFiles'].flatMap((graph) => manifest[graph] || []).concat(
-    manifest.files.map(file => file.path).filter(path => /^houseplan-assets\/wall-node-card-adapter-[A-Za-z0-9_-]+\.js$/.test(path))));
+    'lazyFurnitureArtFiles'].flatMap((graph) => manifest[graph] || []));
+  // The wall-node adapter is a nested lazy root, outside the editor's static
+  // graph. Follow its static imports, but don't permit other lazy roles.
+  const byPath = new Map(manifest.files.map(file => [file.path, file]));
+  const adapterPaths = new Set();
+  const addStaticImports = (path) => {
+    if (adapterPaths.has(path)) return;
+    adapterPaths.add(path);
+    known.add(path);
+    for (const imported of byPath.get(path).imports) addStaticImports(imported);
+  };
+  for (const path of byPath.keys()) {
+    if (/^houseplan-assets\/wall-node-card-adapter-[A-Za-z0-9_-]+\.js$/.test(path)) addStaticImports(path);
+  }
   out.editorOpenRequestsOnlyKnownGraphs = editorRequests.includes(runtimePath)
     && editorRequests.every((path) => known.has(path)) || editorRequests.filter((path) => !known.has(path)).join(',');
 
