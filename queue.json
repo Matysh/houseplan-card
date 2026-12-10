@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40252,
+  "revision": 40253,
   "nextTicket": 975,
   "nextFence": 975,
   "tasks": {
@@ -7017,145 +7017,26 @@
     },
     "1758": {
       "issue": 1758,
+      "branch": "codex/1758-room-appearance-guard",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1758-room-appearance-guard",
-      "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 974,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796923475957,
-      "reviewEntry": 1,
-      "patchId": "2ea57b1a82543c1e2bf72285ef85bee93ec3f638",
-      "changedFiles": [
-        "demo/smoke_room_appearance.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.1/1758.json"
-      ],
-      "s6": {
-        "id": "20261210T172456612-4f906cf3",
-        "name": "Тесты для задачи #1758 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1758-wsl/.git/process-next/runs/20261210T172456612-4f906cf3/report.json",
-        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-        "status": "passed",
-        "finishedAt": "2026-12-10T17:26:04.942Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "f761140fbdbbda70e7c4140a8d0303367280c828",
+      "mergedSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
+      "mergedAt": 1796924007720,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1758:1:2ea57b1a82543c1e2bf72285ef85bee93ec3f638:f761140fbdbbda70e7c4140a8d0303367280c828",
-      "reviewMaterial": {
-        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-        "expectedBase": "f761140fbdbbda70e7c4140a8d0303367280c828",
-        "patchId": "2ea57b1a82543c1e2bf72285ef85bee93ec3f638"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1758:1:2ea57b1a82543c1e2bf72285ef85bee93ec3f638:f761140fbdbbda70e7c4140a8d0303367280c828",
-        "eventId": "github:48604110650:1:tick:0:review-retry",
-        "at": 1796923600720,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1758,
-        "requestId": "review:1758:1:2ea57b1a82543c1e2bf72285ef85bee93ec3f638:f761140fbdbbda70e7c4140a8d0303367280c828",
-        "kind": "code",
-        "base": "f761140fbdbbda70e7c4140a8d0303367280c828",
-        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-        "patchId": "2ea57b1a82543c1e2bf72285ef85bee93ec3f638",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1758,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1758",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление правильно устраняет причину красного гарда `node demo/smoke_room_appearance.mjs`. Причина — гонка в самом тесте, а не дефект продукта. После намеренного отказа `_writeChain` остаётся отклонённым промисом. Повторный Save в `_saveSpaceDialog` сначала ждёт `uploadSpaceBackgrounds` и только потом ставит запись в очередь. Поэтому `hp.waitForWrites()`, вызванный сразу после клика, иногда ловил отказ первой попытки. Теперь тест сначала ждёт закрытия диалога и только потом вызывает `waitForWrites`. Диалог закрывается лишь после успешной записи, а проверки содержимого остались прежними. Продукт не меняется. Блокеров нет.",
-          "understanding": "Сценарий в тесте: правки цвета → Save с внедрённым отказом `houseplan/config/set` → проверка, что принятый конфиг и черновик сохранились → повторный Save → проверка сохранённых значений.\n\nДо исправления после повторного клика сразу вызывался `hp.waitForWrites()`. Этот хелпер (`demo/helpers/hp-test.mjs:224-227`) делает `await c._writeChain`. После первого отказа `_writeChain` — отклонённый промис из `enqueueSerializedWrite` (`src/serialized-write-queue.ts:10`). Новое звено появляется только когда `_saveSpaceDialog` (`src/houseplan-editor-runtime.ts:9082-9159`) пройдёт `await uploadSpaceBackgrounds(...)` и дойдёт до `_saveConfigNow`. Если хелпер успевал раньше, он ловил ошибку `appearance-save-rejected` от первой попытки, и гард краснел без мутанта.\n\nПосле исправления вспомогательная `waitForSaveOutcome` опрашивает условие через `hp.settled()` с дедлайном 5 с и выбрасывает понятную ошибку. Ею заменены прежний цикл 50×20 мс, который молча выходил по исчерпанию, и ожидание повтора: сначала ждём `!d.isConnected`, затем `waitForWrites`. Разобраны пути: клик → `_saveSpaceDialog` → загрузки → `_saveConfigNow` → `acceptSavedDialogExit` → `_spaceDialog=null`, а также поведение `settled()` с инертными диалогами.",
-          "analysis": [
-            {
-              "topic": "Корректность диагноза",
-              "assessment": "Описание в комментарии исполнителя подтверждается кодом. Async-шаг перед постановкой записи в очередь есть, и `waitForWrites` действительно ждёт текущий `_writeChain`, а не будущий. Поэтому падение зависит от тайминга и может проявляться на чистом коде, как это и было в фоновой части 1/7.",
-              "evidence": "src/houseplan-editor-runtime.ts:9082-9085 (busy → await uploadSpaceBackgrounds), :9159 (_saveConfigNow); demo/helpers/hp-test.mjs:226-227; src/serialized-write-queue.ts:10"
-            },
-            {
-              "topic": "Выбор условия ожидания",
-              "assessment": "Условие `!d.isConnected` выбрано удачно. Оно опирается на наблюдаемый продуктовый исход: диалог закрывается только после успешного `_saveConfigNow` и `acceptSavedDialogExit`, а `settled()` дожидается выхода инертного диалога. После этого `_writeChain` уже указывает на успешное звено, и `waitForWrites` проверяет оставшиеся записи без ложного отказа. Внутренний промис очереди тест не трогает.",
-              "evidence": "src/houseplan-editor-runtime.ts:9159-9169; demo/helpers/hp-test.mjs:137-147; demo/smoke_room_appearance.mjs:102-105"
-            },
-            {
-              "topic": "Чувствительность к мутантам",
-              "assessment": "Гард не ослаб. Если повтор не сохраняет данные или не закрывает диалог, через 5 с будет явная ошибка. Раньше в этом случае падал `waitForWrites`, а для первой попытки цикл и вовсе молча выходил по исчерпанию. Проверки `failedSaveKeepsAcceptedAndDraft`, `savedIndependent` и `otherSpaceUnchanged` не менялись. Цена: при регрессии повтора в сообщении будет текст таймаута, а не исходная ошибка записи. Для смоука это приемлемо.",
-              "evidence": "demo/smoke_room_appearance.mjs:14-21, 99-108"
-            },
-            {
-              "topic": "Документы и реестр",
-              "assessment": "Запись в CHANGELOG для изменения только в тесте соответствует принятой практике: похожие записи есть для #1370, #1382 и #1332. Категория `infra` в реестре выпуска выбрана верно.",
-              "evidence": "docs/CHANGELOG.md:5, 526, 554; docs/release-ledger/v2.1.1/1758.json"
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сам ничего не запускал. Код и хелперы разобраны по исходникам на head. Опираюсь на результат S6 — прогон «Тесты для задачи #1758 (перед ревью)» на 8bf25fa: passed, без ошибок. Есть также сообщение исполнителя, что падение воспроизведено локально. Отдельного доказательства, что сценарий много раз подряд проходит под мутационным раннером, в материалах нет. Устойчивость к гонке выведена из анализа кода, а не из повторных прогонов."
-        },
-        "usage": {
-          "input_tokens": 24,
-          "cache_creation_input_tokens": 57820,
-          "cache_read_input_tokens": 461762,
-          "output_tokens": 5583,
-          "output_tokens_details": {
-            "thinking_tokens": 1339
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 57820,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 728,
-              "cache_read_input_tokens": 54005,
-              "cache_creation_input_tokens": 5536,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 5536
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление правильно устраняет причину красного гарда `node demo/smoke_room_appearance.mjs`. Причина — гонка в самом тесте, а не дефект продукта. После намеренного отказа `_writeChain` остаётся отклонённым промисом. Повторный Save в `_saveSpaceDialog` сначала ждёт `uploadSpaceBackgrounds` и только потом ставит запись в очередь. Поэтому `hp.waitForWrites()`, вызванный сразу после клика, иногда ловил отказ первой попытки. Теперь тест сначала ждёт закрытия диалога и только потом вызывает `waitForWrites`. Диалог закрывается лишь после успешной записи, а проверки содержимого остались прежними. Продукт не меняется. Блокеров нет.\n\n## Понимание решения\n\nСценарий в тесте: правки цвета → Save с внедрённым отказом `houseplan/config/set` → проверка, что принятый конфиг и черновик сохранились → повторный Save → проверка сохранённых значений.\n\nДо исправления после повторного клика сразу вызывался `hp.waitForWrites()`. Этот хелпер (`demo/helpers/hp-test.mjs:224-227`) делает `await c._writeChain`. После первого отказа `_writeChain` — отклонённый промис из `enqueueSerializedWrite` (`src/serialized-write-queue.ts:10`). Новое звено появляется только когда `_saveSpaceDialog` (`src/houseplan-editor-runtime.ts:9082-9159`) пройдёт `await uploadSpaceBackgrounds(...)` и дойдёт до `_saveConfigNow`. Если хелпер успевал раньше, он ловил ошибку `appearance-save-rejected` от первой попытки, и гард краснел без мутанта.\n\nПосле исправления вспомогательная `waitForSaveOutcome` опрашивает условие через `hp.settled()` с дедлайном 5 с и выбрасывает понятную ошибку. Ею заменены прежний цикл 50×20 мс, который молча выходил по исчерпанию, и ожидание повтора: сначала ждём `!d.isConnected`, затем `waitForWrites`. Разобраны пути: клик → `_saveSpaceDialog` → загрузки → `_saveConfigNow` → `acceptSavedDialogExit` → `_spaceDialog=null`, а также поведение `settled()` с инертными диалогами.\n\n## Разбор решения\n\n### Корректность диагноза\n\nОписание в комментарии исполнителя подтверждается кодом. Async-шаг перед постановкой записи в очередь есть, и `waitForWrites` действительно ждёт текущий `_writeChain`, а не будущий. Поэтому падение зависит от тайминга и может проявляться на чистом коде, как это и было в фоновой части 1/7.\n\nОснование: src/houseplan-editor-runtime.ts:9082-9085 (busy → await uploadSpaceBackgrounds), :9159 (_saveConfigNow); demo/helpers/hp-test.mjs:226-227; src/serialized-write-queue.ts:10\n\n### Выбор условия ожидания\n\nУсловие `!d.isConnected` выбрано удачно. Оно опирается на наблюдаемый продуктовый исход: диалог закрывается только после успешного `_saveConfigNow` и `acceptSavedDialogExit`, а `settled()` дожидается выхода инертного диалога. После этого `_writeChain` уже указывает на успешное звено, и `waitForWrites` проверяет оставшиеся записи без ложного отказа. Внутренний промис очереди тест не трогает.\n\nОснование: src/houseplan-editor-runtime.ts:9159-9169; demo/helpers/hp-test.mjs:137-147; demo/smoke_room_appearance.mjs:102-105\n\n### Чувствительность к мутантам\n\nГард не ослаб. Если повтор не сохраняет данные или не закрывает диалог, через 5 с будет явная ошибка. Раньше в этом случае падал `waitForWrites`, а для первой попытки цикл и вовсе молча выходил по исчерпанию. Проверки `failedSaveKeepsAcceptedAndDraft`, `savedIndependent` и `otherSpaceUnchanged` не менялись. Цена: при регрессии повтора в сообщении будет текст таймаута, а не исходная ошибка записи. Для смоука это приемлемо.\n\nОснование: demo/smoke_room_appearance.mjs:14-21, 99-108\n\n### Документы и реестр\n\nЗапись в CHANGELOG для изменения только в тесте соответствует принятой практике: похожие записи есть для #1370, #1382 и #1332. Категория `infra` в реестре выпуска выбрана верно.\n\nОснование: docs/CHANGELOG.md:5, 526, 554; docs/release-ledger/v2.1.1/1758.json\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСам ничего не запускал. Код и хелперы разобраны по исходникам на head. Опираюсь на результат S6 — прогон «Тесты для задачи #1758 (перед ревью)» на 8bf25fa: passed, без ошибок. Есть также сообщение исполнителя, что падение воспроизведено локально. Отдельного доказательства, что сценарий много раз подряд проходит под мутационным раннером, в материалах нет. Устойчивость к гонке выведена из анализа кода, а не из повторных прогонов.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: f761140fbdbbda70e7c4140a8d0303367280c828 → 8bf25fa505849183469f3b8d84954dd3084112f9\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-10T17:29:46.967Z",
-        "artifactId": 16433167930,
-        "runId": 48604194134,
-        "runAttempt": 1,
-        "completedAt": "2026-12-10T17:29:55Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48604194134",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "f761140fbdbbda70e7c4140a8d0303367280c828"
-      },
-      "automationError": "queue-metadata-busy",
-      "automationSince": 1796923940204,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8086,72 +7967,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1758,
-    "worker": "finish",
-    "token": "974:finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:1:admit",
-    "fence": 974,
-    "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-    "expectedBase": "f761140fbdbbda70e7c4140a8d0303367280c828",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796923480833,
-    "expiresAt": 1796927428799,
-    "patchId": "2ea57b1a82543c1e2bf72285ef85bee93ec3f638",
-    "reviewRequest": "review:1758:1:2ea57b1a82543c1e2bf72285ef85bee93ec3f638:f761140fbdbbda70e7c4140a8d0303367280c828"
-  },
+  "active": null,
   "events": {
-    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:2:synchronized": {
-      "digest": "23c4e5f4c0082abcf8bca4ece5f5579691831abc59c14489394cffd61d145c0b",
-      "issue": 1758
-    },
-    "github:48603734133:1:completions:message:8adf455170253748ba9d7a11ffd4b21293e91510044e549b1871151d8eb2fd61": {
-      "digest": "9e85569e394adf4169e040033fa7c25e46718458deabda3d780197fe9f5c25bb",
-      "issue": 1758
-    },
-    "github:48603734133:1:completions:message:a1a2944228350821daab2a60ad00193ce7f863ec6932a4634bf8c8ba79f87e47": {
-      "digest": "4f29313e601616ab48de54021c94be16ec422a70f7b5034882415e17cfc6e3de",
-      "issue": 1758
-    },
-    "finish:dbd8bf64-ef75-4f5d-afab-5d0baa59560b": {
-      "digest": "261b0d8840bd346c3c3fa9809b90fa5668b6ab6096a4bfb26e9894f39936b81c",
-      "issue": 1758
-    },
-    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:3:s6-label": {
-      "digest": "db8e49345e0c3725f6b504298a0200422aa501dc5109ac08b6c3ea491a5d72b3",
-      "issue": 1758
-    },
-    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:4:review-requested": {
-      "digest": "1a1c0c96d36ac3b52cbd4fd9eda204e5d58931bf680a4b28389b9ee1685fa261",
-      "issue": 1758
-    },
-    "github:48604110650:1:tick:0:review-retry": {
-      "digest": "3b7e2cc5590c760135985e62165dd7f7e9b2055447929c5f694615673549ae95",
-      "issue": 1758
-    },
-    "github:48604110650:1:completions:message:8d2a8272bf6f98ffd28670e9332a0bc068d1e29cb1aa94b526890a50ecd89206": {
-      "digest": "d787a43be0fa78a5e87c1e5655ce2a96562e8e785979b6d81ce75c661105cdde",
-      "issue": 1758
-    },
-    "github:48604877850:1:tick:0:review-presentation": {
-      "digest": "e4839e4b94d7fc350bf1efaf217b35d7955cd654b62236b12d8cebfda64b4bac",
-      "issue": 1758
-    },
-    "github:48604877850:1:tick:0:review-complete": {
-      "digest": "adddf668df89462c1ebfa9b6f495fbc526b620bc0e09794597c2c0fb5e21d174",
-      "issue": 1758
-    },
-    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:7:automation-pending": {
-      "digest": "2ea709357e99d2618703cde14b2d906326525666d8c4fc33fc1b6ed607044629",
-      "issue": 1758
-    },
-    "github:48604877850:1:tick:1:automation-pending": {
-      "digest": "c5cd649fcca455a33167ea5030463d02359ca5e9b567b03e0b494037a9f9cbab",
-      "issue": 1758
-    },
-    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:8:automation-pending": {
-      "digest": "3f97dff438cdfe15aaa9dcb83f5c3f4aa75f0f4fbbd5d175d05f153ac7a40390",
-      "issue": 1758
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8178,65 +7995,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f": {
-      "digest": "94f9feda8b123ae4aba572780eac083a51b2e58713926bbcad10495b9d1b64ad",
-      "issue": 1758,
-      "message": {
-        "kind": "queued",
-        "issue": 1758,
-        "at": 1796923475957,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-        "delivered": true
-      }
-    },
-    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:1:admit": {
-      "digest": "ea334c6a0597aea8e130a4127b85e400b6ef615fc01ffd7fec590c69efe1c9d8",
-      "issue": 1758,
-      "message": {
-        "kind": "admitted",
-        "issue": 1758,
-        "at": 1796923480833,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:b8bfe94f-5814-4367-adda-20d148e9e47f:finish:3:s6-complete": {
-      "digest": "df40b31b5d2a49728e542ce69a47403e87593b64ac7a764091fd4dc5c6be9d89",
-      "issue": 1758,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1758,
-        "at": 1796923566180,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-        "phase": "review",
-        "evidence": {
-          "id": "20261210T172456612-4f906cf3",
-          "name": "Тесты для задачи #1758 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1758-wsl/.git/process-next/runs/20261210T172456612-4f906cf3/report.json",
-          "materialSha": "8bf25fa505849183469f3b8d84954dd3084112f9",
-          "status": "passed",
-          "finishedAt": "2026-12-10T17:26:04.942Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
