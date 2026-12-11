@@ -13903,10 +13903,12 @@ export class HouseplanCard extends LitElement {
   private _openSupportDialog = (): void => {
     if (!this.planHost.environment.permissions.read || this._kiosk || !this._norm) return;
     if (!this._canEdit) {
+      if (this._editing) return;
       this._catalogAboutOpen = true;
       this._furnitureCatalog.readStatus();
       return;
     }
+    this._catalogAboutOpen = false;
     if (!this._editorRuntime) {
       void this._ensureEditorRuntime().then((ready) => {
         if (ready) this._openSupportDialog();
@@ -15768,8 +15770,8 @@ export class HouseplanCard extends LitElement {
         ${dialogPresence(this._infoCard ? this._renderInfoCard() : nothing)}
         ${dialogPresence(this._rulesDialog ? this._editorRuntime ? this._renderRulesDialog() : nothing : nothing)}
         ${dialogPresence(this._settingsDialog ? this._editorRuntime ? this._renderSettingsDialog() : nothing : nothing, animateDialogExit(this, 'settings'))}
-        ${dialogPresence(this._supportDialog ? this._editorRuntime ? this._renderSupportDialog() : nothing : nothing)}
-        ${dialogPresence(this._catalogAboutOpen && !this._editing && !this._kiosk && this.planHost.environment.permissions.read
+        ${dialogPresence(this._supportDialog && this._canEdit && this._editorRuntime ? this._renderSupportDialog()
+          : this._catalogAboutOpen && !this._editing && !this._kiosk && this.planHost.environment.permissions.read
           ? html`<hp-dialog id="support-dialog" class="ui-dialog" data-kind="support" compact settings-layout
               .hass=${this._presentation} .title=${this._t('support.title')} icon="mdi:help-circle-outline" dismiss-on-scrim
               @hp-close=${() => { this._catalogAboutOpen = false; }}>

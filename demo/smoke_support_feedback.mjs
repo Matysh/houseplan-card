@@ -138,6 +138,8 @@ const result = await page.evaluate(async ({ version, previewText, previewSha }) 
   out.modeAndOrder = modeResults.every((item) => item.afterSettings && item.pdfBetween && item.unchanged)
     && new Set(modeResults.map((item) => item.mode)).size === 4;
 
+  card._setMode('view');
+  await until(() => card._mode === 'view' && !card._modeTransitionBusy, 'return to View before changing roles');
   const originalConfig = card._config;
   card._config = { ...card._config, kiosk: true };
   card.requestUpdate();
@@ -151,11 +153,11 @@ const result = await page.evaluate(async ({ version, previewText, previewSha }) 
   await update();
   const callsBeforeReader = calls.length;
   root().querySelector('.support-button')?.click();
-  await until(() => !!root().querySelector('#support-dialog'), 'reader About');
-  const readerAbout = root().querySelector('#support-dialog');
+  await until(() => !!root().querySelector('#support-dialog[compact]'), 'reader About');
+  const readerAbout = root().querySelector('#support-dialog[compact]');
   out.readonlyAboutHasNoFeedback = !!readerAbout.querySelector('[data-hp="about-furniture-catalog"]')
     && !readerAbout.querySelector('#support-message') && !card._supportDialog && calls.length === callsBeforeReader;
-  readerAbout.dispatchEvent(new CustomEvent('hp-close'));
+  readerAbout.shadowRoot.querySelector('[data-hp="dialog-cancel"]').click();
   await until(() => !root().querySelector('#support-dialog'), 'close reader About');
   card._serverCanWrite = true;
   card.requestUpdate();
@@ -442,9 +444,12 @@ const responsive = async (viewport) => {
   await page.setViewportSize(viewport);
   await page.evaluate(async () => {
     const card = window.__card;
+    // The demo mount is fixed to 780px; responsive UI needs a genuinely narrow card.
+    Object.assign(document.getElementById('host').style, { width: '100%', boxSizing: 'border-box' });
     if (card._supportDialog) await card._editorRuntime._closeSupportDialog();
     await window.__hpTest.setMode('view');
   });
+  await page.waitForFunction(() => window.__card._canEdit && !window.__card.renderRoot.querySelector('#support-dialog'));
   const entry = await headerActionTarget(page.locator('houseplan-card'), 'support');
   const buttonRect = await entry.boundingBox();
   await entry.click();
