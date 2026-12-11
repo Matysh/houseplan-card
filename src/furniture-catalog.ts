@@ -53,6 +53,7 @@ interface CatalogState {
 }
 export interface CatalogStatus {
   recommended: CatalogPack['reference'] | null;
+  archiveUrl?: string | null;
   recommendationState: 'missing' | 'outdated' | 'current' | 'unknown' | 'unavailable';
   managedBy: 'host' | 'integration';
   refreshing: boolean;
@@ -60,9 +61,33 @@ export interface CatalogStatus {
   latestError: boolean;
 }
 const INITIAL: CatalogState = { automatic: true, loading: false, error: null, reference: null, manifest: null };
+type UploadError = 'older' | 'invalid' | 'integrity' | 'unsupported' | 'too_large' | 'failed';
+type UploadResult = 'uploading' | 'installed' | 'historical' | UploadError;
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function archiveUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new globalThis.URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash
+      && /\/packages\/[a-f0-9]{64}\.zip$/.test(url.pathname)) return url.href;
+  } catch { /* Older integrations do not report an archive. */ }
+  return null;
+}
+
+function uploadError(status: number, reply: unknown): UploadError {
+  if (status === 413) return 'too_large';
+  if (status !== 400) return 'failed';
+  const reason = record(reply) ? reply.error : undefined;
+  if (reason === 'catalog_older') return 'older';
+  if (reason === 'unsupported_format') return 'unsupported';
+  if (reason === 'pack_size') return 'too_large';
+  if (reason === 'object_integrity' || reason === 'manifest_integrity' || reason === 'image_integrity')
+    return 'integrity';
+  return 'invalid';
 }
 
 function catalogStatus(value: unknown): CatalogStatus | undefined {
@@ -73,7 +98,7 @@ function catalogStatus(value: unknown): CatalogStatus | undefined {
   const ref = value.recommended;
   if (ref !== null && (!record(ref) || ref.format !== 1 || typeof ref.version !== 'string'
     || typeof ref.sha256 !== 'string' || !HASH.test(ref.sha256))) return undefined;
-  return value as unknown as CatalogStatus;
+  return { ...value, archiveUrl: ref ? archiveUrl(value.archiveUrl) : null } as unknown as CatalogStatus;
 }
 
 function decodeState(value: unknown): CatalogState {
@@ -113,6 +138,7 @@ export class FurnitureCatalogClient {
   private statusQueued = false;
   private needsSpatialRead = false;
   private refreshOwner?: object;
+  private uploadOwner?: object;
   private lastView: '2d' | '3d' | undefined;
   private nextRead = 0;
   private poll?: ReturnType<typeof setTimeout>;
@@ -120,6 +146,7 @@ export class FurnitureCatalogClient {
   readFailed = false;
   refreshPending = false;
   refreshFailed = false;
+  uploadResult: UploadResult | null = null;
   private modelRows = new Map<string, ModelAssetRow>();
   private items = new Map<string, CatalogItem>();
   private aliases = new Map<string, string>();
@@ -174,7 +201,7 @@ export class FurnitureCatalogClient {
     if (!host.environment.connected || !host.environment.permissions.read) return;
     const view = spatial ? '3d' : '2d';
     if (localStatus) {
-      if (this.pending) { this.statusQueued = true; return; }
+      if (this.pending || this.uploadOwner) { this.statusQueued = true; return; }
       clearTimeout(this.poll);
       this.poll = undefined;
       this.nextRead = 0;
@@ -186,7 +213,7 @@ export class FurnitureCatalogClient {
       if (view === '2d') this.needsSpatialRead = false;
       this.lastView = view;
     }
-    if (this.refreshPending || this.pending || this.poll || Date.now() < this.nextRead) return;
+    if (this.refreshPending || this.uploadOwner || this.pending || this.poll || Date.now() < this.nextRead) return;
     if (localStatus) this.readFailed = false;
     else if (spatial) this.needsSpatialRead = false;
     this.waiting = false;
@@ -233,7 +260,8 @@ export class FurnitureCatalogClient {
   async refresh(): Promise<void> {
     const host = this.host.planHost;
     if (!this.host.isConnected || !host.environment.connected || !host.environment.permissions.admin
-      || this.state.status?.managedBy !== 'integration' || this.refreshPending || this.state.status.refreshing) return;
+      || this.state.status?.managedBy !== 'integration' || this.refreshPending || this.state.status.refreshing
+      || this.uploadOwner) return;
     this.refreshPending = true;
     this.refreshFailed = false;
     this.host.requestUpdate();
@@ -275,6 +303,7 @@ export class FurnitureCatalogClient {
     this.statusQueued = false;
     this.needsSpatialRead = false;
     this.refreshOwner = undefined;
+    this.uploadOwner = undefined;
     this.lastView = undefined;
     this.nextRead = 0;
     clearTimeout(this.poll);
@@ -284,6 +313,7 @@ export class FurnitureCatalogClient {
     this.readFailed = false;
     this.refreshPending = false;
     this.refreshFailed = false;
+    this.uploadResult = null;
     this.modelRows.clear();
     this.items.clear();
     this.aliases.clear();
@@ -291,18 +321,76 @@ export class FurnitureCatalogClient {
     this.planViews.clear();
   }
 
+  /** Shared ZIP action for About and General settings; never requests an online refresh. */
+  async install(file: File): Promise<void> {
+    const host = this.host.planHost;
+    if (!this.host.isConnected || !host.environment.connected || !host.environment.permissions.admin
+      || this.uploadOwner || this.refreshPending || this.state.status?.refreshing) return;
+    if (this.authority !== host.authorityKey) {
+      this.release();
+      this.authority = host.authorityKey;
+    }
+    const owner = {};
+    this.uploadOwner = owner;
+    this.uploadResult = 'uploading';
+    const current = () => this.uploadOwner === owner && this.host.isConnected
+      && this.host.planHost.authorityKey === host.authorityKey;
+    // A read started before the upload must not replace its newer snapshot.
+    this.epoch++;
+    this.pending = this.waiting = this.statusQueued = this.needsSpatialRead = false;
+    clearTimeout(this.poll);
+    this.poll = undefined;
+    this.host.requestUpdate();
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 180_000);
+    let result: UploadResult = 'failed';
+    try {
+      const response = await host.http.request(URL, { method: 'POST', signal: abort.signal,
+        headers: { 'Content-Type': 'application/zip' }, body: file });
+      if (!current()) return;
+      if (!response.ok) {
+        result = uploadError(response.status, await response.json().catch(() => undefined));
+        return;
+      }
+      const reply: unknown = await response.json();
+      const state = decodeState(reply);
+      if (!current()) return;
+      if (!state.reference || !state.manifest) throw Error('catalog_invalid');
+      result = record(reply) && reply.installResult === 'historical' ? 'historical' : 'installed';
+      this.readFailed = this.refreshFailed = false;
+      this.accept(state);
+    } catch { /* Keep the last working snapshot and report the failure below. */ }
+    finally {
+      clearTimeout(timeout);
+      if (current()) {
+        this.uploadOwner = undefined;
+        this.uploadResult = result;
+        this.nextRead = Date.now() + 30_000;
+        if (result !== 'installed' && result !== 'historical') {
+          this.state = { ...this.state, error: result === 'failed' ? 'catalog_unavailable' : 'invalid_package' };
+        }
+        this.host.requestUpdate();
+        if (this.state.loading || this.statusQueued) {
+          this.statusQueued = false;
+          this.readStatus();
+        }
+      }
+    }
+  }
+
   async change(value: boolean | File): Promise<void> {
-    const host = this.host.planHost, authority = host.authorityKey;
-    const binary = typeof value !== 'boolean';
+    if (typeof value !== 'boolean') return this.install(value);
+    const host = this.host.planHost, authority = host.authorityKey, epoch = this.epoch;
+    if (this.uploadOwner) return;
     const response = await host.http.request(URL, { method: 'POST',
-      headers: { 'Content-Type': binary ? 'application/zip' : 'application/json' },
-      body: binary ? value : JSON.stringify({ automatic: value }) });
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ automatic: value }) });
+    if (this.host.planHost.authorityKey !== authority || epoch !== this.epoch) return;
     if (!response.ok) {
       this.accept({ ...this.state, error: 'invalid_package' });
       return;
     }
     const state = decodeState(await response.json());
-    if (this.host.planHost.authorityKey === authority) {
+    if (this.host.planHost.authorityKey === authority && epoch === this.epoch) {
       this.epoch++;
       this.pending = false;
       this.nextRead = 0;

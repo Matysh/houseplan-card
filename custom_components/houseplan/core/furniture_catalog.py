@@ -8,6 +8,7 @@ import math
 import re
 import time
 import zipfile
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -128,8 +129,11 @@ def _fallback(value: Any) -> bool:
 
 def parse_manifest(raw: bytes) -> dict:
     value = decode_json(raw, MAX_MANIFEST)
-    if (not isinstance(value, dict) or type(value.get("format")) is not int
-            or value["format"] != 1 or not matches(value.get("version"), VERSION)):
+    if not isinstance(value, dict) or type(value.get("format")) is not int:
+        raise CatalogError("invalid_manifest")
+    if value["format"] != 1:
+        raise CatalogError("unsupported_format")
+    if not matches(value.get("version"), VERSION):
         raise CatalogError("invalid_manifest")
     objects, items = value.get("objects"), value.get("items")
     if (not isinstance(objects, dict) or not 1 <= len(objects) <= MAX_OBJECTS
@@ -340,7 +344,10 @@ class CatalogStore:
                 atomic_write(self.path / "active.json", encode({"current": ref, "previous": current[0] if current else None}))
         return ref
 
-    def import_archive(self, raw: bytes, expected: dict | None = None, activate: bool = True) -> tuple[dict, dict]:
+    def import_archive(
+        self, raw: bytes, expected: dict | None = None, activate: bool = True,
+        *, check_reference: Callable[[dict], None] | None = None,
+    ) -> tuple[dict, dict]:
         if not 1 <= len(raw) <= MAX_ARCHIVE:
             raise CatalogError("pack_size")
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -355,6 +362,8 @@ class CatalogStore:
             ref = manifest_ref(manifest, digest(manifest_raw))
             if expected is not None and ref != expected:
                 raise CatalogError("manifest_integrity")
+            if check_reference is not None:
+                check_reference(ref)
             required = {f"objects/{sha}.{row['kind']}": (sha, row) for sha, row in manifest["objects"].items()}
             if set(paths) - {"manifest.json", "LICENSE.txt"} != set(required):
                 raise CatalogError("invalid_archive")

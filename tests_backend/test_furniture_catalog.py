@@ -208,6 +208,71 @@ async def test_read_only_get_and_dev_host_reloads_do_not_start_downloads(tmp_pat
 
 
 @pytest.mark.asyncio
+async def test_offline_zip_view_checks_admin_and_preserves_the_active_catalog(tmp_path, monkeypatch):
+    hass = catalog_hass(tmp_path)
+    service = catalog_api.get_catalog(hass)
+    await service.initialize()
+    await service.settings(False)
+    current, files = catalog("2026.12.07.10")
+    package = archive(current, files)
+    service.recommendation = pointer(current, package)
+    older, _ = catalog("2026.12.07.9")
+    old_zip = archive(older, files)
+    corrupt = dict(files)
+    name = next(iter(corrupt))
+    corrupt[name] = bytes([corrupt[name][0] ^ 1]) + corrupt[name][1:]
+
+    async def no_internet(*_args, **_kwargs):
+        pytest.fail("A local import must not contact the catalog server")
+
+    async def read_body(request, _limit):
+        assert request.get("hass_user").is_admin
+        return request.body
+
+    service._get = no_internet
+    monkeypatch.setattr(catalog_api, "_bounded_body", read_body)
+    view = FurnitureCatalogView()
+
+    def request(body, *, admin=True):
+        return SimpleNamespace(app={KEY_HASS: hass}, content_type="application/zip", query={"status": "1"},
+                               body=body, get=lambda _: SimpleNamespace(is_admin=admin))
+
+    initial = json.loads((await view.get(request(b"", admin=False))).body)
+    assert initial["reference"] is None
+    assert initial["status"]["archiveUrl"] == f"{catalog_api.CATALOG_ORIGIN}/v1/packages/{digest(package)}.zip"
+    assert (await view.post(request(package, admin=False))).status == 403
+    assert service.active is None
+
+    response = await view.post(request(package))
+    assert response.status == 200
+    installed = json.loads(response.body)
+    assert installed["installResult"] == "installed"
+    assert installed["reference"] == service.active[0]
+    assert installed["automatic"] is False
+    assert installed["status"]["recommendationState"] == "current"
+    for rejected, error in (
+        (b"not a zip", "invalid_package"),
+        (archive({**current, "format": 2}, files), "unsupported_format"),
+        (archive(current, corrupt), "object_integrity"),
+        (old_zip, "catalog_older"),
+    ):
+        response = await view.post(request(rejected))
+        assert response.status == 400
+        assert json.loads(response.body)["error"] == error
+        assert service.store.active()[0] == installed["reference"]
+    old_ref = manifest_ref(older, digest(encode(older)))
+    assert not service.store.manifest_path(old_ref["sha256"]).exists()
+    service.requested[old_ref["sha256"]] = old_ref
+    history = json.loads((await view.post(request(old_zip))).body)
+    assert history["installResult"] == "historical"
+    assert history["reference"] == installed["reference"]
+    assert history["historical"][0]["reference"] == old_ref
+    assert history["automatic"] is False and service.job is None and service.manual_job is None
+    service.recommendation = None
+    assert service.snapshot()["status"]["archiveUrl"] is None
+
+
+@pytest.mark.asyncio
 async def test_two_admin_post_requests_share_the_running_automatic_latest_check(tmp_path, monkeypatch):
     hass = catalog_hass(tmp_path)
     service = catalog_api.get_catalog(hass)

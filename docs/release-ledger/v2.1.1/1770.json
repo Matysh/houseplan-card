@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1770,
+  "baseStable": "v2.1.1",
+  "category": "major",
+  "rationale": "Adds an offline administrator path to install the separate, release-pinned furniture catalog from About.",
+  "summary": {
+    "ru": "Каталог мебели можно скачать отдельно и установить из ZIP через «О программе» без интернета на Home Assistant.",
+    "en": "Download the separate furniture catalog and install it from ZIP in About without Internet access on Home Assistant."
+  }
+}

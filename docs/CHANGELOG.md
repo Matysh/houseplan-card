@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Download the recommended furniture catalog separately and install it from ZIP in About, even if Home Assistant is offline (#1770).
+
 - Show furniture catalog status and the recommended version in About. Administrators can check for updates without changing the automatic-update setting (#1768).
 
 ## v2.1.2-beta.3 — 2026-12-11

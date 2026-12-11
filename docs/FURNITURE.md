@@ -36,6 +36,16 @@ it preserves the setting and continues to use the previous working catalog
 if the update fails. Both automatic and manual checks keep an installed newer
 catalog; the recommended pointer remains usable if the public latest lags it.
 
+For an offline Home Assistant, open **About → Furniture catalog**. Download
+the **recommended catalog (ZIP)** on a device with Internet access, transfer the
+file, then select **Install from ZIP** as a Home Assistant administrator. The
+link is pinned to the release's recommended archive; the archive itself is
+not shipped with the integration. A successful upload updates the catalog in
+the current plan without refreshing the page or changing automatic updates.
+Invalid archives and dated downgrades leave the active catalog in place. If
+an older archive is needed by an existing restored plan, uploading it makes
+it available to that plan without replacing the active catalog.
+
 An externally provisioned installation can set `"managedBy": "host"` in
 `<config>/houseplan/furniture_catalog/settings.json` before loading the integration.
 The host installs data via the catalog store and updates its `active.json`

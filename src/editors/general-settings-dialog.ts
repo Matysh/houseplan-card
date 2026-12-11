@@ -178,17 +178,20 @@ export function renderGeneralSettingsDialog(this: HouseplanEditorRuntime): Templ
           furniture?.available ? field({
             label: st('gs.furniture_install'),
             control: html`<input data-hp="field" data-field="gs-furniture-install" type="file" accept=".zip,application/zip"
+              ?disabled=${furniture.uploadResult === 'uploading' || furniture.refreshPending || !!furniture.state.status?.refreshing}
               aria-label=${st('gs.furniture_install')} @change=${(event: Event) => {
                 const input = event.currentTarget as HTMLInputElement;
                 if (input.files?.[0]) changeFurniture(input.files[0]);
                 input.value = '';
               }}>`,
           }) : nothing,
-          furniture?.available && furniture.state.loading ? callout({ text: st('gs.furniture_loading') }) : nothing,
-          furniture?.state.reference && !furniture.state.loading && !furniture.state.error ? callout({
+          furniture?.available && (furniture.state.loading || furniture.uploadResult === 'uploading')
+            ? callout({ text: st('gs.furniture_loading') }) : nothing,
+          furniture?.state.reference && !furniture.state.loading && !furniture.state.error
+            && furniture.uploadResult !== 'uploading' ? callout({
             text: st('gs.furniture_ready', { version: furniture.state.reference.version }),
           }) : nothing,
-          furniture?.available && furniture.state.error ? callout({ text: st('gs.furniture_status', {
+          furniture?.available && furniture.state.error && furniture.uploadResult !== 'uploading' ? callout({ text: st('gs.furniture_status', {
             reason: st(furniture.state.error === 'catalog_unavailable' ? 'gs.furniture_unavailable' : 'gs.furniture_invalid'),
           }) }) : nothing,
           c.summary ? toggleRow({

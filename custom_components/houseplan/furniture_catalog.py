@@ -182,6 +182,8 @@ class FurnitureCatalog:
     def snapshot(self) -> dict:
         installed = self.active[0] if self.active else None
         recommended = _pointer_ref(self.recommendation) if self.recommendation else None
+        archive_url = (f"{CATALOG_ORIGIN}/v1/packages/{self.recommendation['archive']['sha256']}.zip"
+                       if self.recommendation else None)
         actual = catalog_version_key(installed["version"]) if installed else None
         minimum = catalog_version_key(recommended["version"]) if recommended else None
         if self.read_error:
@@ -195,7 +197,8 @@ class FurnitureCatalog:
         return {"automatic": self.enabled, "loading": bool(self.job or self.manual_job), "error": self.error,
                 "reference": self.active[0] if self.active else None,
                 "manifest": self.active[1] if self.active else None,
-                "status": {"recommended": recommended, "recommendationState": recommendation_state,
+                "status": {"recommended": recommended, "archiveUrl": archive_url,
+                           "recommendationState": recommendation_state,
                            "managedBy": "host" if self.managed_by_host else "integration",
                            "refreshing": bool(self.manual_job), "result": self.manual_result,
                            "latestError": self.latest_error},
@@ -412,11 +415,24 @@ class FurnitureCatalog:
             _LOGGER.debug("House Plan furniture catalog update failed", exc_info=True)
             return "failed"
 
-    async def install(self, raw: bytes) -> None:
+    async def install(self, raw: bytes) -> str:
         async with self.lock:
-            installed = await self.hass.async_add_executor_job(self.store.import_archive, raw, None, False)
-            ref, manifest = installed
-            if ref["sha256"] in self.requested and self.active and self.active[0] != ref:
+            active = self.active[0] if self.active else None
+            current = catalog_version_key(active["version"]) if active else None
+            requested = set(self.requested)
+
+            def historical(ref: dict) -> bool:
+                return active is not None and ref != active and ref["sha256"] in requested
+
+            def check_reference(ref: dict) -> None:
+                candidate = catalog_version_key(ref["version"])
+                if current is not None and candidate is not None and candidate < current and not historical(ref):
+                    raise CatalogError("catalog_older")
+
+            ref, manifest = await self.hass.async_add_executor_job(partial(
+                self.store.import_archive, raw, activate=False, check_reference=check_reference,
+            ))
+            if historical(ref):
                 self.historical[ref["sha256"]] = manifest
             else:
                 manifest_raw = await self.hass.async_add_executor_job(self.store.manifest_path(ref["sha256"]).read_bytes)
@@ -427,7 +443,11 @@ class FurnitureCatalog:
             self.latest_error = False
             self.manual_result = None
             self.checked_until = time.time() + _CHECK_INTERVAL
-            await self._save_options()
+            try:
+                await self._save_options()
+            except OSError:
+                _LOGGER.warning("Could not save furniture catalog check settings", exc_info=True)
+            return "historical" if historical(ref) else "installed"
 
 
 def get_catalog(hass: HomeAssistant) -> FurnitureCatalog:
@@ -458,7 +478,9 @@ class FurnitureCatalogView(HomeAssistantView):
         await catalog.initialize()
         try:
             if request.content_type == "application/zip":
-                await catalog.install(await _bounded_body(request, MAX_ARCHIVE))
+                result = await catalog.install(await _bounded_body(request, MAX_ARCHIVE))
+                return web.json_response({**catalog.snapshot(), "installResult": result},
+                                         headers={"Cache-Control": "no-store"})
             else:
                 value = decode_json(await _bounded_body(request, 4096), 4096)
                 if value == {"refresh": True} and type(value["refresh"]) is bool:
