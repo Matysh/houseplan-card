@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41291,
+  "revision": 41292,
   "nextTicket": 993,
   "nextFence": 993,
   "tasks": {
@@ -7154,153 +7154,25 @@
     },
     "1771": {
       "issue": 1771,
+      "branch": "claude/1771-data-hp-contract",
       "track": "show",
       "layer": "product",
-      "branch": "claude/1771-data-hp-contract",
-      "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 992,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797006667430,
-      "reviewEntry": 1,
-      "patchId": "be31bb135a1b66a9d82856d8c2c8773e1820703b",
-      "changedFiles": [
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/data-hp-contract.json",
-        "docs/release-ledger/v2.1.1/1771.json",
-        "process-next/lib/task-selection.mjs",
-        "process-next/test/task-selection.test.mjs"
-      ],
-      "s6": {
-        "id": "20261211T163127352-6fc4dc17",
-        "name": "Тесты для задачи #1771 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1771/.git/process-next/runs/20261211T163127352-6fc4dc17/report.json",
-        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-        "status": "passed",
-        "finishedAt": "2026-12-11T16:32:53.890Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
+      "mergedSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
+      "mergedAt": 1797007040098,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1771:1:be31bb135a1b66a9d82856d8c2c8773e1820703b:7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
-      "reviewMaterial": {
-        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-        "expectedBase": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
-        "patchId": "be31bb135a1b66a9d82856d8c2c8773e1820703b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1771:1:be31bb135a1b66a9d82856d8c2c8773e1820703b:7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
-        "eventId": "github:48826207498:1:tick:0:review-retry",
-        "at": 1797006807512,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1771,
-        "requestId": "review:1771:1:be31bb135a1b66a9d82856d8c2c8773e1820703b:7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
-        "kind": "code",
-        "base": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
-        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-        "patchId": "be31bb135a1b66a9d82856d8c2c8773e1820703b",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1771,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1771",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nГард `node --test test/data-hp-contract.test.mjs` был красным на `dev` без мутанта: «undeclared data-hp values: about-furniture-catalog, catalog-read-status, catalog-refresh, catalog-download, catalog-upload, catalog-file». Эти хуки добавили #1768 (ae67173a2d) и #1770 (f000d71e37) в `src/furniture-catalog-about.ts`, но не зарегистрировали в реестре. Теперь гард зелёный, а S6 выбирает его для изменённого шаблона с хуками, так что такой пропуск не дойдёт до ночного прогона. Ветка `claude/1771-data-hp-contract`.\n\n### Решение и альтернативы\n- **Реестр.** Шесть значений добавлены в `internalExactValues` файла `docs/data-hp-contract.json`. Их используют только наши smoke (`smoke_about_furniture_catalog`, `smoke_support_feedback`). Так же оформлены хуки ИИ-этажа (#1751). Публичный хук — это обещание стабильности для card-mod и внешних E2E (STYLING-HOOKS §7.7), и такое решение принимает владелец, а не ремонт гарда.\n- **Почему S6 не поймал.** Гард читает весь `src/` через `readdirSync`. Такое ребро учитывается для отпечатков, но выбора не даёт («Whole-tree readers … only select a check when it is the actual repository-data contract»). Адресно гард выбирался только для `src/agent-floor-(dialog|preview).ts`. `plan` для `src/furniture-catalog-about.ts` его не содержал.\n- **Правило выбора.** В `selectTaskTests` для каждого изменённого product-исходника `src/**/*.ts`: если файл содержит `data-hp` или удалён, добавляется `test/data-hp-contract.test.mjs` с причиной «Шаблон с data-hp: …». Правило действует на всех треках, потому что это статический контракт примерно на 5 с. Отклонённые варианты. Объявить гарду `src/**/*.ts` как вход: тогда он станет обязательным для любой правки `src`, включая чистую геометрию. Анализировать текст diff: селектор получает только список путей, а базовой версии у него нет.\n\n### Риски и места для внимания\n- Не покрыт случай, когда из существующего файла убрали последний хук и в нём больше нет `data-hp`. Удаление файла целиком покрыто. Если исчезнет публичный хук, гард упадёт в следующий раз, когда его выберут, или ночью.\n- `rendersHooks` читает изменённые файлы синхронно, но только product-исходники одной задачи, так что это дёшево.\n- Старое адресное правило для `agent-floor-*` осталось. Для `agent-floor-dialog.ts` с хуками оно теперь дублирует новое, но вреда нет.\n\n### Проверки и ограничения\nВ WSL (`~/hp-1771`, Node 22, `dev` @ 7b35ffb3ac):\n- До исправления `node --test test/data-hp-contract.test.mjs` давал 12/14, красные #489 (4 и 6) с текстом из отчёта. После исправления 14/14.\n- `node --test process-next/test/task-selection.test.mjs process-next/test/catalog.test.mjs` — 62/62. Новый тест «#1771 a changed template with data-hp hooks…» проверяет треки ship/show/ask, удалённый файл и отрицательный случай с файлом без хуков. Если отключить правило, тест падает.\n- `plan` на реальном дереве (ship/product): `furniture-catalog-about.ts` и `editors/general-settings-dialog.ts` выбирают гард, `furniture-catalog.ts` и `plan-graph.ts` — нет.\n- `node scripts/mutation-gate.mjs --id=… --execute-nightly` для `e2e-contract-dynamic-writer-silently-ignored-1011`, `e2e-contract-primitive-call-identity-1011`, `e2e-contract-button-coverage-1011`: чистый прогон зелёный, каждый мутант пойман."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять. Ночной гард `test/data-hp-contract.test.mjs` стал красным, потому что шесть хуков `data-hp` из `src/furniture-catalog-about.ts` (#1768, #1770) не были внесены в реестр. Исправление добавляет их в `internalExactValues`. Решение сделать хуки внутренними, а не публичными, обосновано: их используют только наши smoke, а публичный хук означает обязательство стабильности, и такое решение принимает владелец. Кроме того, в выбор проверок S6 добавлено точечное правило: если изменённый `src/**/*.ts` содержит `data-hp` или удалён, выбирается проверка реестра. Такой же пропуск при обычной правке шаблона теперь виден уже на S6, а не ночью. Блокеров нет. Остался пробел, который автор назвал сам: если из файла удалён последний хук, проверка не выбирается. Он не критичен, потому что в этом случае гард запустит ночной прогон.",
-          "understanding": "Проблема. В мутационном шарде 2/7 гард `node --test test/data-hp-contract.test.mjs` падал на чистом `dev` с сообщением «undeclared data-hp values: about-furniture-catalog, catalog-read-status, catalog-refresh, catalog-download, catalog-upload, catalog-file». Эти значения есть в `src/furniture-catalog-about.ts:23-57`, но в `docs/data-hp-contract.json` их не было. S6 этого не заметил по такой причине. Гард читает `src/` целиком через `readdirSync`. Ребро «читает всё дерево» влияет только на отпечатки и проверку не выбирает (`task-selection.mjs:291-294`). Адресное правило для гарда было только у `src/agent-floor-(dialog|preview).ts` (строка 70).\n\nЧто сделано:\n1) В `internalExactValues` добавлены шесть значений. Тест #489 «every source data-hp value is public or explicitly internal» проверяет только объявленность, поэтому этого достаточно.\n2) В цикле `productChanges` функции `selectTaskTests` (строки 279-283) добавлено правило. Для `src/.+\\.ts`, если в каталоге есть строка гарда и файл содержит подстроку `data-hp` или отсутствует, вызывается `add(DATA_HP_CONTRACT, 'Шаблон с data-hp: …')`. Правило не зависит от `depth[track]`, поэтому действует на всех треках.\n3) Добавлен тест на правило, записи в CHANGELOG и ledger-запись `infra`.\n\nЧто разобрано. Путь `selectTaskTests` для product-слоя целиком: фильтр `productChanges`, `ADDRESS` / `AGGREGATION_BOUNDARIES`, фильтр свидетелей с `proof < 2` и функция `add`, которая проверяет существование теста. Гард прочитан полностью. Кроме `data-hp`, он проверяет `data-tool`, `data-kind` у `hp-dialog`, `formSources` и вызовы примитивов. Проверено, как выбирается читатель `docs/data-hp-contract.json`: по тесту «shared test inputs and product-contract readers…» (`task-selection.test.mjs:510-530`) правка реестра выбирает тех, кто его импортирует. Значит, в прогоне S6 для этой задачи гард тоже должен был выбраться.",
-          "analysis": [
-            {
-              "topic": "Внутренние, а не публичные хуки",
-              "assessment": "Решение верное и соответствует прецеденту #1751: хуки ИИ-этажа тоже внесены в `internalExactValues`. Если сделать их публичными, придётся заполнять `elements/since/audience` и брать на себя обязательство стабильности. Это решение владельца, и к ремонту гарда оно не относится. Внутреннее объявление ничего не обещает и позже позволяет перевести хук в публичные без несовместимости (`additionsAreCompatible: true`).",
-              "evidence": "`docs/data-hp-contract.json` (конец `internalExactValues`). `test/data-hp-contract.test.mjs:60-68` (`internalValue`, `validateValues`). Все шесть значений из сообщения об ошибке совпадают с литералами в `src/furniture-catalog-about.ts:23,41,44,50,52,57`."
-            },
-            {
-              "topic": "Правило выбора S6: охват",
-              "assessment": "Правило точечное и дешёвое. Оно срабатывает только на product-исходники одной задачи, которые содержат `data-hp`, и не делает гард обязательным для правок чистой геометрии. Это важно, потому что комментарий в строках 291-292 прямо запрещает выбор по ребру «читает всё дерево». Проверка `includes('data-hp')` иногда срабатывает лишним образом: на `data-hp-state`, `data-hp-tooltip` и упоминания в комментариях. Это безопасно, потому что проверка статическая и быстрая. Гард проверяет не только `data-hp`, но и `data-tool`, а также контроль в `formSources`. Однако все места в `src/` с записью `data-tool` пишут и `data-hp=\"tool\"` (поиск по `data-tool` в `src`), так что для текущего дерева этого измерения достаточно.",
-              "evidence": "`process-next/lib/task-selection.mjs:8-10, 279-283`. Поиск `data-tool` в `src/`: editor-secondary.ts, houseplan-editor-runtime.ts, lab-model-editor.ts, led-strip-card.ts. Во всех этих местах рядом есть `data-hp=\"tool\"`."
-            },
-            {
-              "topic": "Известный пробел: из файла удалён последний хук",
-              "assessment": "Автор указал его честно. Если в файле после правки больше нет `data-hp`, правило не сработает. Тогда исчезновение публичного хука («declared data-hp values missing from src») обнаружит только следующий выбор гарда или ночной прогон. Без базовой версии файла селектор не может отличить этот случай от файла, где хуков никогда не было. Цена ошибки — задержка на один цикл, а не потеря контроля. Блокером это не считаю.",
-              "evidence": "`rendersHooks` в `task-selection.mjs:10` смотрит только на head-состояние файла. Риск описан в authorContext, раздел «Риски»."
-            },
-            {
-              "topic": "Тест правила",
-              "assessment": "Тест покрывает главное. Он проверяет все три трека и причину выбора, проверяет удалённый файл и отрицательный случай: файл без хуков с whole-tree-читателем не должен выбирать гард. Отдельно проверено, что оба файла попадают в известный домен и не уходят в unknown-fallback. Иначе тест прошёл бы через fallback, а не через новое правило. Это хорошая защита от ложнозелёного результата.",
-              "evidence": "`process-next/test/task-selection.test.mjs:333-350`, строки с `domainsOf(file).length`."
-            },
-            {
-              "topic": "Дублирование с правилом `agent-floor-*`",
-              "assessment": "Строка `ADDRESS` с `src/agent-floor-(dialog|preview).ts` → `data-hp-contract` теперь в основном дублирует новое правило. `add` убирает повторы, поэтому вреда нет. Оставить её можно: она гарантирует выбор гарда, даже если хуки в `agent-floor-preview.ts` выводятся не литералом.",
-              "evidence": "`task-selection.mjs:70`. Функция `add` в строках 202-209 исключает повторный путь."
-            },
-            {
-              "topic": "Доказательства S6",
-              "assessment": "По receipt «Тесты для задачи #1771 (перед ревью)» на `e87381eb` статус `passed`, отказов нет. По словам автора, гард до исправления давал 12/14, после исправления 14/14, тесты селектора прошли 62/62, а три мутанта e2e-contract пойманы. Сам я ничего не запускал. Так как правка реестра по тесту `task-selection.test.mjs:510-530` выбирает его читателей, гард, вероятно, вошёл в этот receipt.",
-              "evidence": "`receipts[0]`: status `passed`, `failures: []`. Раздел authorContext «Проверки и ограничения»."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку, тесты и `plan` я не запускал. Полагаюсь на receipt S6 `20261211T163127352-6fc4dc17` (passed) и на описание проверок автора. Изучены по исходникам: `process-next/lib/task-selection.mjs` (ADDRESS, `selectTaskTests` для product-слоя), `test/data-hp-contract.test.mjs` целиком, места хуков в `src/furniture-catalog-about.ts`, использование `data-tool` в `src/`, соседние тесты селектора. Не проверял содержимое `docs/STYLING-HOOKS*` по §7.7 и то, что smoke `smoke_about_furniture_catalog` / `smoke_support_feedback` действительно используют эти хуки. Само по себе это не влияет на корректность объявления их внутренними."
-        },
-        "usage": {
-          "input_tokens": 16,
-          "cache_creation_input_tokens": 48125,
-          "cache_read_input_tokens": 214778,
-          "output_tokens": 6577,
-          "output_tokens_details": {
-            "thinking_tokens": 1573
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 48125,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 786,
-              "cache_read_input_tokens": 38922,
-              "cache_creation_input_tokens": 10924,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 10924
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять. Ночной гард `test/data-hp-contract.test.mjs` стал красным, потому что шесть хуков `data-hp` из `src/furniture-catalog-about.ts` (#1768, #1770) не были внесены в реестр. Исправление добавляет их в `internalExactValues`. Решение сделать хуки внутренними, а не публичными, обосновано: их используют только наши smoke, а публичный хук означает обязательство стабильности, и такое решение принимает владелец. Кроме того, в выбор проверок S6 добавлено точечное правило: если изменённый `src/**/*.ts` содержит `data-hp` или удалён, выбирается проверка реестра. Такой же пропуск при обычной правке шаблона теперь виден уже на S6, а не ночью. Блокеров нет. Остался пробел, который автор назвал сам: если из файла удалён последний хук, проверка не выбирается. Он не критичен, потому что в этом случае гард запустит ночной прогон.\n\n## Понимание решения\n\nПроблема. В мутационном шарде 2/7 гард `node --test test/data-hp-contract.test.mjs` падал на чистом `dev` с сообщением «undeclared data-hp values: about-furniture-catalog, catalog-read-status, catalog-refresh, catalog-download, catalog-upload, catalog-file». Эти значения есть в `src/furniture-catalog-about.ts:23-57`, но в `docs/data-hp-contract.json` их не было. S6 этого не заметил по такой причине. Гард читает `src/` целиком через `readdirSync`. Ребро «читает всё дерево» влияет только на отпечатки и проверку не выбирает (`task-selection.mjs:291-294`). Адресное правило для гарда было только у `src/agent-floor-(dialog|preview).ts` (строка 70).\n\nЧто сделано:\n1) В `internalExactValues` добавлены шесть значений. Тест #489 «every source data-hp value is public or explicitly internal» проверяет только объявленность, поэтому этого достаточно.\n2) В цикле `productChanges` функции `selectTaskTests` (строки 279-283) добавлено правило. Для `src/.+\\.ts`, если в каталоге есть строка гарда и файл содержит подстроку `data-hp` или отсутствует, вызывается `add(DATA_HP_CONTRACT, 'Шаблон с data-hp: …')`. Правило не зависит от `depth[track]`, поэтому действует на всех треках.\n3) Добавлен тест на правило, записи в CHANGELOG и ledger-запись `infra`.\n\nЧто разобрано. Путь `selectTaskTests` для product-слоя целиком: фильтр `productChanges`, `ADDRESS` / `AGGREGATION_BOUNDARIES`, фильтр свидетелей с `proof < 2` и функция `add`, которая проверяет существование теста. Гард прочитан полностью. Кроме `data-hp`, он проверяет `data-tool`, `data-kind` у `hp-dialog`, `formSources` и вызовы примитивов. Проверено, как выбирается читатель `docs/data-hp-contract.json`: по тесту «shared test inputs and product-contract readers…» (`task-selection.test.mjs:510-530`) правка реестра выбирает тех, кто его импортирует. Значит, в прогоне S6 для этой задачи гард тоже должен был выбраться.\n\n## Разбор решения\n\n### Внутренние, а не публичные хуки\n\nРешение верное и соответствует прецеденту #1751: хуки ИИ-этажа тоже внесены в `internalExactValues`. Если сделать их публичными, придётся заполнять `elements/since/audience` и брать на себя обязательство стабильности. Это решение владельца, и к ремонту гарда оно не относится. Внутреннее объявление ничего не обещает и позже позволяет перевести хук в публичные без несовместимости (`additionsAreCompatible: true`).\n\nОснование: `docs/data-hp-contract.json` (конец `internalExactValues`). `test/data-hp-contract.test.mjs:60-68` (`internalValue`, `validateValues`). Все шесть значений из сообщения об ошибке совпадают с литералами в `src/furniture-catalog-about.ts:23,41,44,50,52,57`.\n\n### Правило выбора S6: охват\n\nПравило точечное и дешёвое. Оно срабатывает только на product-исходники одной задачи, которые содержат `data-hp`, и не делает гард обязательным для правок чистой геометрии. Это важно, потому что комментарий в строках 291-292 прямо запрещает выбор по ребру «читает всё дерево». Проверка `includes('data-hp')` иногда срабатывает лишним образом: на `data-hp-state`, `data-hp-tooltip` и упоминания в комментариях. Это безопасно, потому что проверка статическая и быстрая. Гард проверяет не только `data-hp`, но и `data-tool`, а также контроль в `formSources`. Однако все места в `src/` с записью `data-tool` пишут и `data-hp=\"tool\"` (поиск по `data-tool` в `src`), так что для текущего дерева этого измерения достаточно.\n\nОснование: `process-next/lib/task-selection.mjs:8-10, 279-283`. Поиск `data-tool` в `src/`: editor-secondary.ts, houseplan-editor-runtime.ts, lab-model-editor.ts, led-strip-card.ts. Во всех этих местах рядом есть `data-hp=\"tool\"`.\n\n### Известный пробел: из файла удалён последний хук\n\nАвтор указал его честно. Если в файле после правки больше нет `data-hp`, правило не сработает. Тогда исчезновение публичного хука («declared data-hp values missing from src») обнаружит только следующий выбор гарда или ночной прогон. Без базовой версии файла селектор не может отличить этот случай от файла, где хуков никогда не было. Цена ошибки — задержка на один цикл, а не потеря контроля. Блокером это не считаю.\n\nОснование: `rendersHooks` в `task-selection.mjs:10` смотрит только на head-состояние файла. Риск описан в authorContext, раздел «Риски».\n\n### Тест правила\n\nТест покрывает главное. Он проверяет все три трека и причину выбора, проверяет удалённый файл и отрицательный случай: файл без хуков с whole-tree-читателем не должен выбирать гард. Отдельно проверено, что оба файла попадают в известный домен и не уходят в unknown-fallback. Иначе тест прошёл бы через fallback, а не через новое правило. Это хорошая защита от ложнозелёного результата.\n\nОснование: `process-next/test/task-selection.test.mjs:333-350`, строки с `domainsOf(file).length`.\n\n### Дублирование с правилом `agent-floor-*`\n\nСтрока `ADDRESS` с `src/agent-floor-(dialog|preview).ts` → `data-hp-contract` теперь в основном дублирует новое правило. `add` убирает повторы, поэтому вреда нет. Оставить её можно: она гарантирует выбор гарда, даже если хуки в `agent-floor-preview.ts` выводятся не литералом.\n\nОснование: `task-selection.mjs:70`. Функция `add` в строках 202-209 исключает повторный путь.\n\n### Доказательства S6\n\nПо receipt «Тесты для задачи #1771 (перед ревью)» на `e87381eb` статус `passed`, отказов нет. По словам автора, гард до исправления давал 12/14, после исправления 14/14, тесты селектора прошли 62/62, а три мутанта e2e-contract пойманы. Сам я ничего не запускал. Так как правка реестра по тесту `task-selection.test.mjs:510-530` выбирает его читателей, гард, вероятно, вошёл в этот receipt.\n\nОснование: `receipts[0]`: status `passed`, `failures: []`. Раздел authorContext «Проверки и ограничения».\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, тесты и `plan` я не запускал. Полагаюсь на receipt S6 `20261211T163127352-6fc4dc17` (passed) и на описание проверок автора. Изучены по исходникам: `process-next/lib/task-selection.mjs` (ADDRESS, `selectTaskTests` для product-слоя), `test/data-hp-contract.test.mjs` целиком, места хуков в `src/furniture-catalog-about.ts`, использование `data-tool` в `src/`, соседние тесты селектора. Не проверял содержимое `docs/STYLING-HOOKS*` по §7.7 и то, что smoke `smoke_about_furniture_catalog` / `smoke_support_feedback` действительно используют эти хуки. Само по себе это не влияет на корректность объявления их внутренними.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6 → e87381eb0eba26681b47a6f8b1e2b9083b987ca7\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1771, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nГард `node --test test/data-hp-contract.test.mjs` был красным на `dev` без мутанта: «undeclared data-hp values: about-furniture-catalog, catalog-read-status, catalog-refresh, catalog-download, catalog-upload, catalog-file». Эти хуки добавили #1768 (ae67173a2d) и #1770 (f000d71e37) в `src/furniture-catalog-about.ts`, но не зарегистрировали в реестре. Теперь гард зелёный, а S6 выбирает его для изменённого шаблона с хуками, так что такой пропуск не дойдёт до ночного прогона. Ветка `claude/1771-data-hp-contract`.\n\n### Решение и альтернативы\n- **Реестр.** Шесть значений добавлены в `internalExactValues` файла `docs/data-hp-contract.json`. Их используют только наши smoke (`smoke_about_furniture_catalog`, `smoke_support_feedback`). Так же оформлены хуки ИИ-этажа (#1751). Публичный хук — это обещание стабильности для card-mod и внешних E2E (STYLING-HOOKS §7.7), и такое решение принимает владелец, а не ремонт гарда.\n- **Почему S6 не поймал.** Гард читает весь `src/` через `readdirSync`. Такое ребро учитывается для отпечатков, но выбора не даёт («Whole-tree readers … only select a check when it is the actual repository-data contract»). Адресно гард выбирался только для `src/agent-floor-(dialog|preview).ts`. `plan` для `src/furniture-catalog-about.ts` его не содержал.\n- **Правило выбора.** В `selectTaskTests` для каждого изменённого product-исходника `src/**/*.ts`: если файл содержит `data-hp` или удалён, добавляется `test/data-hp-contract.test.mjs` с причиной «Шаблон с data-hp: …». Правило действует на всех треках, потому что это статический контракт примерно на 5 с. Отклонённые варианты. Объявить гарду `src/**/*.ts` как вход: тогда он станет обязательным для любой правки `src`, включая чистую геометрию. Анализировать текст diff: селектор получает только список путей, а базовой версии у него нет.\n\n### Риски и места для внимания\n- Не покрыт случай, когда из существующего файла убрали последний хук и в нём больше нет `data-hp`. Удаление файла целиком покрыто. Если исчезнет публичный хук, гард упадёт в следующий раз, когда его выберут, или ночью.\n- `rendersHooks` читает изменённые файлы синхронно, но только product-исходники одной задачи, так что это дёшево.\n- Старое адресное правило для `agent-floor-*` осталось. Для `agent-floor-dialog.ts` с хуками оно теперь дублирует новое, но вреда нет.\n\n### Проверки и ограничения\nВ WSL (`~/hp-1771`, Node 22, `dev` @ 7b35ffb3ac):\n- До исправления `node --test test/data-hp-contract.test.mjs` давал 12/14, красные #489 (4 и 6) с текстом из отчёта. После исправления 14/14.\n- `node --test process-next/test/task-selection.test.mjs process-next/test/catalog.test.mjs` — 62/62. Новый тест «#1771 a changed template with data-hp hooks…» проверяет треки ship/show/ask, удалённый файл и отрицательный случай с файлом без хуков. Если отключить правило, тест падает.\n- `plan` на реальном дереве (ship/product): `furniture-catalog-about.ts` и `editors/general-settings-dialog.ts` выбирают гард, `furniture-catalog.ts` и `plan-graph.ts` — нет.\n- `node scripts/mutation-gate.mjs --id=… --execute-nightly` для `e2e-contract-dynamic-writer-silently-ignored-1011`, `e2e-contract-primitive-call-identity-1011`, `e2e-contract-button-coverage-1011`: чистый прогон зелёный, каждый мутант пойман.\n```\n\n</details>\n",
-        "createdAt": "2026-12-11T16:36:12.904Z",
-        "artifactId": 16544673691,
-        "runId": 48826303295,
-        "runAttempt": 1,
-        "completedAt": "2026-12-11T16:36:17Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48826303295",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8244,60 +8116,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1771,
-    "worker": "finish",
-    "token": "992:finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:1:admit",
-    "fence": 992,
-    "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-    "expectedBase": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797006672188,
-    "expiresAt": 1797010637039,
-    "patchId": "be31bb135a1b66a9d82856d8c2c8773e1820703b",
-    "reviewRequest": "review:1771:1:be31bb135a1b66a9d82856d8c2c8773e1820703b:7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6"
-  },
+  "active": null,
   "events": {
-    "finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:2:synchronized": {
-      "digest": "4d90315e107dc4241adb8ca2ac8ba22a4b8e6154e530f49f0add29ce3b6af45d",
-      "issue": 1771
-    },
-    "finish:668f7ad0-c751-491b-a470-7af25b7dc62d": {
-      "digest": "37845e875dd98daddc1830ac209073389225266a3470efd288f51e596fed44ce",
-      "issue": 1771
-    },
-    "finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:3:s6-label": {
-      "digest": "e11efe2158fefeeef2135883a788e0052656a8e8c037a4c9c6d9d80d8ac3a0b5",
-      "issue": 1771
-    },
-    "finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:4:review-requested": {
-      "digest": "25b58345a485eb9efb88e1fb2152e49038bd3dee91ce730e0c7296fdc6840d97",
-      "issue": 1771
-    },
-    "github:48826207498:1:tick:0:review-retry": {
-      "digest": "c1a512db67edbf559d0be3cf5d4d30a260f71c5852bf1bc6d2dcdab5060b425a",
-      "issue": 1771
-    },
-    "github:48826207498:1:completions:message:fb02436464104aaecaaf885fce8e6e2fed6f6273deff816e13d30f8bcd530e4b": {
-      "digest": "46a840c79dd31ef1dc3f62c4f177f073506dbd4b4d176351337c06b3fcd63972",
-      "issue": 1771
-    },
-    "github:48826207498:1:completions:message:a7985ab2ccaeba03c8de12ce724037b64601ed6f07d1035a4d67f728d0d03db4": {
-      "digest": "ef9fba24af83cb3c5bec060e089c8e02c46b5c75b523f8f03e8a29f55c176555",
-      "issue": 1771
-    },
-    "github:48826207498:1:completions:message:8b2389ae0e1c0b40bf0eb3a8bc82590437db4a6f0014dc5420634824010d83a8": {
-      "digest": "ae9c713dc6877df68125d14681e45b5d6ed694d13aa42d9fe66a0b477120618e",
-      "issue": 1771
-    },
-    "github:48826830712:1:tick:0:review-presentation": {
-      "digest": "15df075e879488aac5b723dde9c6d43e53cd811ff8e8154794f9f1cc83acaac9",
-      "issue": 1771
-    },
-    "github:48826830712:1:tick:0:review-complete": {
-      "digest": "0a0f7380112d150ea7384f2d0d9c7e2bdb07d9109409affa794f2366605063d1",
-      "issue": 1771
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8324,65 +8144,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:785221db-810d-4c9c-85ca-26a5f990053b": {
-      "digest": "a3491b4c765be87484ac66760207117c2a6ff35897582f22f1e49b33e874d388",
-      "issue": 1771,
-      "message": {
-        "kind": "queued",
-        "issue": 1771,
-        "at": 1797006667430,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-        "delivered": true
-      }
-    },
-    "finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:1:admit": {
-      "digest": "46f43083c90a177d98159c81ce45ebd069fac186a9469258fd1dabeb3fe724a2",
-      "issue": 1771,
-      "message": {
-        "kind": "admitted",
-        "issue": 1771,
-        "at": 1797006672188,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:3:s6-complete": {
-      "digest": "8c76dc6bfac4e5cbf1b4f9dcfaab1ef5ae62406fff66c1c26a1989ac397c793c",
-      "issue": 1771,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1771,
-        "at": 1797006775098,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-        "phase": "review",
-        "evidence": {
-          "id": "20261211T163127352-6fc4dc17",
-          "name": "Тесты для задачи #1771 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1771/.git/process-next/runs/20261211T163127352-6fc4dc17/report.json",
-          "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-          "status": "passed",
-          "finishedAt": "2026-12-11T16:32:53.890Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nГард `node --test test/data-hp-contract.test.mjs` был красным на `dev` без мутанта: «undeclared data-hp values: about-furniture-catalog, catalog-read-status, catalog-refresh, catalog-download, catalog-upload, catalog-file». Эти хуки добавили #1768 (ae67173a2d) и #1770 (f000d71e37) в `src/furniture-catalog-about.ts`, но не зарегистрировали в реестре. Теперь гард зелёный, а S6 выбирает его для изменённого шаблона с хуками, так что такой пропуск не дойдёт до ночного прогона. Ветка `claude/1771-data-hp-contract`.\n\n### Решение и альтернативы\n- **Реестр.** Шесть значений добавлены в `internalExactValues` файла `docs/data-hp-contract.json`. Их используют только наши smoke (`smoke_about_furniture_catalog`, `smoke_support_feedback`). Так же оформлены хуки ИИ-этажа (#1751). Публичный хук — это обещание стабильности для card-mod и внешних E2E (STYLING-HOOKS §7.7), и такое решение принимает владелец, а не ремонт гарда.\n- **Почему S6 не поймал.** Гард читает весь `src/` через `readdirSync`. Такое ребро учитывается для отпечатков, но выбора не даёт («Whole-tree readers … only select a check when it is the actual repository-data contract»). Адресно гард выбирался только для `src/agent-floor-(dialog|preview).ts`. `plan` для `src/furniture-catalog-about.ts` его не содержал.\n- **Правило выбора.** В `selectTaskTests` для каждого изменённого product-исходника `src/**/*.ts`: если файл содержит `data-hp` или удалён, добавляется `test/data-hp-contract.test.mjs` с причиной «Шаблон с data-hp: …». Правило действует на всех треках, потому что это статический контракт примерно на 5 с. Отклонённые варианты. Объявить гарду `src/**/*.ts` как вход: тогда он станет обязательным для любой правки `src`, включая чистую геометрию. Анализировать текст diff: селектор получает только список путей, а базовой версии у него нет.\n\n### Риски и места для внимания\n- Не покрыт случай, когда из существующего файла убрали последний хук и в нём больше нет `data-hp`. Удаление файла целиком покрыто. Если исчезнет публичный хук, гард упадёт в следующий раз, когда его выберут, или ночью.\n- `rendersHooks` читает изменённые файлы синхронно, но только product-исходники одной задачи, так что это дёшево.\n- Старое адресное правило для `agent-floor-*` осталось. Для `agent-floor-dialog.ts` с хуками оно теперь дублирует новое, но вреда нет.\n\n### Проверки и ограничения\nВ WSL (`~/hp-1771`, Node 22, `dev` @ 7b35ffb3ac):\n- До исправления `node --test test/data-hp-contract.test.mjs` давал 12/14, красные #489 (4 и 6) с текстом из отчёта. После исправления 14/14.\n- `node --test process-next/test/task-selection.test.mjs process-next/test/catalog.test.mjs` — 62/62. Новый тест «#1771 a changed template with data-hp hooks…» проверяет треки ship/show/ask, удалённый файл и отрицательный случай с файлом без хуков. Если отключить правило, тест падает.\n- `plan` на реальном дереве (ship/product): `furniture-catalog-about.ts` и `editors/general-settings-dialog.ts` выбирают гард, `furniture-catalog.ts` и `plan-graph.ts` — нет.\n- `node scripts/mutation-gate.mjs --id=… --execute-nightly` для `e2e-contract-dynamic-writer-silently-ignored-1011`, `e2e-contract-primitive-call-identity-1011`, `e2e-contract-button-coverage-1011`: чистый прогон зелёный, каждый мутант пойман.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
