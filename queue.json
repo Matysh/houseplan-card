@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41097,
+  "revision": 41098,
   "nextTicket": 990,
   "nextFence": 990,
   "tasks": {
@@ -4603,43 +4603,6 @@
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
       }
     },
-    "1692": {
-      "issue": 1692,
-      "branch": "codex/1692-smooth-3d-fit",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "9478f5842e81585d60ee5c06434cb67099c1513a",
-      "mergedSha": "d6c82683e81adead547d9951b03e89e5d8ef590e",
-      "mergedAt": 1796555268331,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 21
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "d6c82683e81adead547d9951b03e89e5d8ef590e"
-      }
-    },
     "1693": {
       "issue": 1693,
       "branch": "codex/1693-review-return-improvements",
@@ -7179,7 +7142,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "fb12558fa4ca7f0837682f319327f4d73904cd58"
       }
     }
   },
@@ -8132,6 +8096,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48770942869:1:1770": {
+      "digest": "287fca3fb966466824c205bfab899472dcd857a9d875e1052a7ea90ccb3917f8",
+      "issue": 1770,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1770,
+        "at": 1796987827393,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fb12558fa4ca7f0837682f319327f4d73904cd58"
       }
     }
   },
