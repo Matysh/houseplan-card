@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40823,
+  "revision": 40824,
   "nextTicket": 985,
   "nextFence": 985,
   "tasks": {
@@ -7112,192 +7112,26 @@
     },
     "1766": {
       "issue": 1766,
+      "branch": "codex/1766-background-media",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1766-background-media",
-      "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 984,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1796948145848,
-      "reviewEntry": 1,
-      "patchId": "86a9339c33f683128f44d37f387e87186120a147",
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/core/backup_archive.py",
-        "custom_components/houseplan/core/backup_files.py",
-        "custom_components/houseplan/core/constants.py",
-        "custom_components/houseplan/core/decor_assets.py",
-        "custom_components/houseplan/core/house_archive.py",
-        "custom_components/houseplan/core/house_files.py",
-        "custom_components/houseplan/core/plan_commands.py",
-        "custom_components/houseplan/core/upload_commands.py",
-        "custom_components/houseplan/http_api.py",
-        "demo/smoke_space_background_images.mjs",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/release-ledger/v2.1.1/1766.json",
-        "src/day-cycle-render.ts",
-        "src/editors/space-background-upload.ts",
-        "src/editors/space-form-state.ts",
-        "src/editors/space-form.ts",
-        "src/houseplan-card.ts",
-        "src/i18n/de.json",
-        "src/i18n/en.json",
-        "src/i18n/fr.json",
-        "src/i18n/ru.json",
-        "src/space-background-media.ts",
-        "src/space-card.ts",
-        "src/space-dialog.ts",
-        "src/space-render.ts",
-        "src/styles/plan.styles.ts",
-        "src/styles/reading-kit.styles.ts",
-        "tests_backend/test_ha_upload.py",
-        "tests_backend/test_ha_websocket.py",
-        "tests_backend/test_space_background_assets.py"
-      ],
-      "s6": {
-        "id": "20261211T000853488-ba9b0ae3",
-        "requestId": "s6:1766:a327b08ebf32ea8ce1470d00b2e1ae0f",
-        "runId": 48678585453,
-        "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-        "status": "passed",
-        "finishedAt": "2026-12-11T00:15:16.862Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48678585453",
-        "execution": "github"
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "0569ea093e5b5bfe9501f6d053ad1c11952109a2",
+      "mergedSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
+      "mergedAt": 1796948785657,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1766:1:86a9339c33f683128f44d37f387e87186120a147:0569ea093e5b5bfe9501f6d053ad1c11952109a2",
-      "reviewMaterial": {
-        "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-        "expectedBase": "0569ea093e5b5bfe9501f6d053ad1c11952109a2",
-        "patchId": "86a9339c33f683128f44d37f387e87186120a147"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1766:1:86a9339c33f683128f44d37f387e87186120a147:0569ea093e5b5bfe9501f6d053ad1c11952109a2",
-        "eventId": "github:48680059716:1:tick:0:review-retry",
-        "at": 1796948200673,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1766,
-        "requestId": "review:1766:1:86a9339c33f683128f44d37f387e87186120a147:0569ea093e5b5bfe9501f6d053ad1c11952109a2",
-        "kind": "code",
-        "base": "0569ea093e5b5bfe9501f6d053ad1c11952109a2",
-        "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-        "patchId": "86a9339c33f683128f44d37f387e87186120a147",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1766,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1766",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "Загрузка фона через аутентифицированный multipart использует отдельный режим в общем хранилище. Каталог остаётся единым. Выбор сохраняет идентификатор файла с уже проверенными байтами. Для WebP проверяются кадры в пределах бюджета декодирования. SVG сохраняет разрешённую декларативную анимацию через SMIL. Схема настроек пространства и ссылки в ZIP прежние.\n\nПанель и статичная карточка читают изображение с подписанного адреса при первом показе. Кэш Blob ограничен по объёму и привязан к полномочиям и хешу файла. Короткий CSS-переход начинается после декодирования. Участки для ревью: сброс ожидающего изображения при смене фазы или полномочий, ограничения SVG и пути восстановления из обоих видов ZIP.\n\nПроверки включают фактические кадры WebP и SVG в Chromium, задержанный ответ, переход между этажами и фазами с подсчётом HTTP-запросов, повторный выбор из каталога, HTTP-загрузку ровно 10 МиБ и восстановление ZIP. Результаты штатного S6 опубликует координатор."
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Работу можно принять: блокеров не нашёл. Решение закрывает все четыре пункта ТЗ.\n\n- **Лимит 10 МиБ** одинаково соблюдается в интерфейсе, при HTTP-загрузке и при восстановлении из обоих видов ZIP.\n- **Анимация.** Анимированный WebP и SMIL-анимация SVG разрешены только в режиме загрузки фона. При восстановлении действует единое правило общего каталога.\n- **Галерея** сохраняет идентификатор уже проверенного файла.\n- **Кэш.** Новая директива `space-background-media` кэширует Blob с привязкой к полномочиям и хешу файла. Изображение плавно появляется только после декодирования. Запоздавший ответ отбрасывается.\n\nЧего я не проверял: прогоны, Chromium и HTTP-запросы на 10 МиБ. Для этого опираюсь на квитанцию S6 (run 48678585453, passed), её содержимое я не видел.\n\nНеблокирующие замечания:\n- WebP до 10 МиБ может быть отклонён по бюджету кадров (256 Мпикс суммарно). Пользователь при этом видит общее «Изображение слишком большое», без объяснения причины.\n- `validate_catalog_asset` проверяет GLB по константе фона. Сейчас она совпадает с лимитом моделей только случайно.",
-          "understanding": "**Задача.** Фон пространства из #1745 ограничен 2 МиБ и статичными изображениями. Нужно:\n- поднять лимит до 10 МиБ;\n- разрешить анимированный WebP и декларативный SVG;\n- дать выбор из уже загруженных файлов;\n- кэшировать фон с плавным появлением и защитой от запоздавших ответов.\n\n**До изменения.** `renderDayCycleEnvironment` рисовал `<img src=signed-url>` через `keyed`. При смене подписи или возврате к фазе браузер шёл в сеть заново: authSig меняется, поэтому HTTP-кэш не срабатывает. Анимации на сервере запрещались, у каталога был единый лимит 2 МиБ.\n\n**После изменения, бэкенд.**\n- `upload_asset(..., background=True)` вызывается по `?purpose=background` из `HouseplanDecorAssetUploadView`. В этом режиме действует лимит `MAX_BACKGROUND_ASSET_BYTES` и `allow_animation=True`, GLB запрещён. Ответ 413 несёт `reason=file_bytes` и `limit`.\n- В `validate_asset` появились две ветки:\n  - WebP: проверяются число кадров и суммарный пиксельный бюджет, затем все кадры декодируются с `checkpoint()`;\n  - SVG: допускаются `animate`/`animateTransform`/`set` с закрытыми списками атрибутов и форматов значений, без ссылок и событий.\n- Восстановление: `backup_files.plan_files` и `house_files.prepare_files` валидируют блобы каталога через `validate_catalog_asset`. Валидаторы архивов (`backup_archive._source_image`/`read_archive`, `house_archive._validated_image`/`read_archive`) поднимают лимит для `decor_asset` до 10 МиБ и разрешают анимацию, если блоб использует хотя бы одна decor-ссылка.\n\n**После изменения, фронтенд.**\n- `BackgroundImage` (AsyncDirective) берёт запись из модульного кэша `owners: WeakMap<authority, Map<assetId, Entry>>`. Запись разделяется между полной и статичной карточкой.\n- Промах кэша: `fetch(same-origin)` → проверки размера и типа → `URL.createObjectURL` → `image.decode()`. После этого ставится `data-background-arriving` и запускается CSS-анимация 240 мс; при reduced motion анимация отключена.\n- LRU ограничен 64 МиБ и 48 записями; записи с `users>0` не вытесняются.\n- Смена id/authority или отключение вызывает `release()`; ответ для старой записи отбрасывается проверкой `this.entry !== entry`.\n- Галерея в `space-form.ts` загружает `assets/list`, отбрасывает устаревший ответ по identity объекта `pending` и `captureWriteAuthority`. Выбор пишет `asset_id` в слот и снимает ожидающую загрузку этого слота.\n\n**Что разобрал по исходникам:**\n- путь HTTP-загрузки и `upload_commands`;\n- валидатор SVG/WebP;\n- оба вида ZIP: сборка, чтение и раскладка файлов, включая `_validated_descriptor`;\n- `ContentSigner.display` (относительный подписанный путь, значит same-origin fetch корректен);\n- `HaPlanHost.http.request` (возвращает Response без выброса, поэтому `data.reason` реально доступен);\n- `adoptDecorAssets` (GLB отфильтрованы по mime, в галерею не попадут);\n- стили `planStyles` в составе `cardStyles` статичной карточки;\n- оба вызова `backgroundAssetId`.",
-          "analysis": [
-            {
-              "topic": "Единый лимит 10 МиБ на всех путях",
-              "assessment": "Лимит согласован, регрессий для планов и моделей не вижу.\n- Интерфейс отсекает файлы `> 10 МиБ` и показывает новый ключ i18n.\n- HTTP режет поток по `cap` с включительной границей и отдаёт `reason/limit`.\n- `upload_asset` передаёт `max_bytes` в валидатор; у SVG проверяется и канонический размер.\n- В архивах `ImageRef.limit` для `decor_asset` теперь 10 МиБ. Дескриптор блоба в house ZIP поднят с `MAX_PLAN_BYTES` (8 МиБ) до 10 МиБ, а план по-прежнему режется своим `ref.limit` (8 МиБ).\n- В `house_files._validated_descriptor` лимит теперь раздельный: план — 8 МиБ, GLB — `MAX_MODEL_BYTES`, остальное — 10 МиБ. Старая проверка 2 МиБ для decor убрана правильно, иначе 10-мегабайтный фон не восстановился бы.\n- Полный backup использует для блобов `MAX_FILE_BYTES` = 50 МиБ, ограничения там нет.",
-              "evidence": "core/constants.py:43; http_api.py:272-293; upload_commands.py:47-50; backup_archive.py:151-155, 522, 590; house_archive.py:73, 261, 294; house_files.py:294-311; validation.py:69,71; тест test_background_upload_accepts_animation_and_inclusive_ten_mib (ровно 10 МиБ → 200, +1 байт → 413 с reason/limit)."
-            },
-            {
-              "topic": "Политика SVG-анимации",
-              "assessment": "Ограничения выглядят достаточными для `<img>`-контекста.\n- Разрешены только три тега анимации, только в режиме `allow_animation`.\n- Атрибуты берутся из отдельного белого списка, в нём нет `href`, `id` и `on*`. Поэтому анимация нацелена только на родителя и не может подменить ссылку.\n- `attributeName` ограничен цветами, длинами, unit-interval и `transform`; `href`/`style` отклоняются.\n- Значения проверяются регулярками без `url()`; тайминги — только числовые clock-значения или `indefinite`, без syncbase/event, то есть без ссылок на id.\n- Анимационный узел не может иметь детей.\n- Ограничение функциональности: CSS-анимация (`<style>`), `animateMotion`, анимация к `url(#grad)` и хвостовой `;` в `values` будут отклонены. Для «декларативной анимации» в смысле ТЗ это приемлемо, руководство говорит именно о declarative SVG animation.\n- Сам SVG отдаётся с CSP sandbox и показывается через `<img>` из blob:, поэтому скрипты не исполняются в любом случае.",
-              "evidence": "decor_assets.py:69-89 (наборы и регулярки), 256-292 (_validate_svg_animation), 321-368; параметризованный тест test_svg_animation_keeps_the_inert_image_policy (href, url(#), onbegin)."
-            },
-            {
-              "topic": "Анимированный WebP и бюджет декодирования",
-              "assessment": "Механизм корректен: анимация разрешена только для `.webp` + `WebPImageFile`; APNG по-прежнему отклоняется. Перед декодированием проверяются ≤600 кадров и ≤256 Мпикс суммарно, затем все кадры декодируются последовательно с `checkpoint()`.\n\nСлабое место — пользовательский эффект бюджета. При 1920×1080 проходит не больше ~123 кадров (≈4 с при 30 fps), а реальный зацикленный фон до 10 МиБ может быть длиннее. Такой файл отклоняется с `too_large` без `reason`. Фронтенд отображает общее «Изображение слишком большое», хотя файл меньше заявленных 10 МиБ, а в руководстве ограничение не описано. ТЗ требует понятного сообщения именно о превышении размера, так что это не нарушение приёмки, а риск непонятного отказа.",
-              "evidence": "decor_assets.py:88-89, 488-497; space-background-upload.ts:30-35 (too_large без reason → backdrop.too_large_title); docs/USER-GUIDE*.md — лимит кадров не упомянут."
-            },
-            {
-              "topic": "Кэш Blob и запоздавшие ответы (space-background-media.ts)",
-              "assessment": "Устройство надёжное, его стоит сохранить.\n- Ключ кэша — объект `authorityKey`, стабильный для пары connection+user, плюс `asset_id`, то есть хеш содержимого. Подпись URL на попадание не влияет, а смена пользователя не открывает чужой кэш.\n- Загрузка, начатая до смены фазы или этажа, продолжается и попадает в кэш. Поэтому возврат к фазе мгновенный, а текущий фон не подменяется: `this.entry !== entry`.\n- Учёт `users` не даёт вытеснить и отозвать blob-URL, который показан в DOM. Директива при смене media сначала делает release, а новый img появляется только с готовой записью.\n- Отказ запоминается по подписанному URL, повтор возможен после обновления подписи; цикла повторов на каждом рендере нет.\n- При смене id или authority снимается и флаг arriving, поэтому повторный показ из кэша идёт без анимации.\n- Мелкий нюанс: `release()` вызывает `trimCache()` до `acquire()` новой записи. При переполнении это может вытеснить ту самую запись, к которой сейчас вернутся, и вызвать лишнее скачивание. Срабатывает только при превышении 64 МиБ / 48 записей, на приёмку не влияет.\n- Тип проверяется точным сравнением `blob.type` с `image/...`. Это корректно, пока `HouseplanContentView` отдаёт Content-Type без параметров, а сейчас это так.",
-              "evidence": "space-background-media.ts:28-37 (trimCache), 75-96 (acquire), 98-151 (директива); ha-plan-host.ts:88,126-128 (authorityKey); signing.ts:154-173 (относительный подписанный путь → same-origin); http_api.py:227-232; смоук demo/smoke_space_background_images.mjs:+408-460 (удержанный ответ, переходы этаж/фаза с подсчётом запросов = 1)."
-            },
-            {
-              "topic": "Интеграция в 2D/3D и статичную карточку",
-              "assessment": "Оба потребителя (`houseplan-card._renderStageEnvironment` и `space-render.renderSpaceStatic`) перешли на `BackgroundMedia`. Других вызовов `backgroundAssetId`/`backgroundAssetUrl` нет.\n- Статичная карточка передаёт `backgroundAuthority` только при актуальных полномочиях; при смене полномочий media исчезает и директива отключается.\n- Стили анимации появления лежат в `planStyles`, который входит в `cardStyles` статичной карточки.\n- Обработчик `@error` удалён обоснованно: в DOM попадает только уже декодированный blob.\n- `mode-transition-presentation` по-прежнему управляет opacity через `!important`, на время переходов это перекрывает fade — допустимо.",
-              "evidence": "houseplan-card.ts:14600-14613; space-render.ts:797-801, 1019-1020; space-card.ts:126-162, 1040-1041; styles.ts:19-23; plan.styles.ts:141-148; mode-transition-presentation.ts:282."
-            },
-            {
-              "topic": "Галерея «Уже загруженные»",
-              "assessment": "Сценарий простой и корректный.\n- Устаревший ответ `assets/list` отбрасывается по identity `pending` и `captureWriteAuthority`.\n- `backgroundPicker` внесён в транзитные ключи, поэтому открытие галереи не делает черновик «грязным», что смоук тоже проверяет.\n- Выбор очищает ожидающую загрузку слота, сохраняет id без нового upload и подмешивает каталог в `_decorAssets` для превью.\n- GLB в галерею не попадают: `adoptDecorAssets` фильтрует по mime.\n- В галерее показываются и decor-изображения, а палитра декора видит фоны. Это прямое следствие единого каталога, согласовано с контекстом автора и отражено в руководстве («New uploads from the Image palette are limited to 2 MiB»).",
-              "evidence": "space-form.ts:557-607, 620, 648-653; space-form-state.ts:27-30; decor-assets.ts:72-91; смоук: gallery cancel без изменений, повторный выбор без upload (transport().attempt не меняется)."
-            },
-            {
-              "topic": "Связка validate_catalog_asset с моделями",
-              "assessment": "`validate_catalog_asset` применяется ко всем блобам каталога при восстановлении, включая GLB (`kind == \"decor_asset\"` в `house_files` и `ref.asset` в `backup_files`). Он передаёт `max_bytes=MAX_BACKGROUND_ASSET_BYTES`, а для GLB ветка `validate_asset` теперь сравнивает размер с этим значением. Сейчас `MAX_MODEL_BYTES == 10 МиБ`, поэтому регрессии нет. Но лимит моделей неявно связан с лимитом фона: при его увеличении восстановление больших GLB сломается без видимой причины.",
-              "evidence": "decor_assets.py:455-457, 515-517; model_assets.py:20; backup_files.py:138-140; house_files.py:257-258."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Отдельная причина отказа по бюджету кадров WebP. Сейчас `DecorAssetError(\"too_large\", \"WebP animation exceeds the decoded frame budget\")` уходит без `reason`. Предлагаю добавить, например, `reason=\"animation_frames\"` с `maximum`, отдельный ключ i18n в `space-background-upload.ts` и короткую строку в USER-GUIDE (en/ru). Выгода: файл меньше 10 МиБ не будет отклоняться с вводящим в заблуждение «Изображение слишком большое». Цена — одна ветка в маппинге ошибок и строка документации. Место: decor_assets.py:492-493, space-background-upload.ts:30-35.",
-            "Отвязать проверку GLB в `validate_catalog_asset` от лимита фона. Варианты: передавать `max_bytes=MAX_MODEL_BYTES` для `.glb` либо `max(MAX_BACKGROUND_ASSET_BYTES, MAX_MODEL_BYTES)`. Сейчас корректность держится только на совпадении двух констант по 10 МиБ. Место: decor_assets.py:515-517."
-          ],
-          "boundaries": "Ничего не запускал: ни сборку, ни тесты, ни Chromium, ни HTTP. Как доказательство прогонов использую только квитанцию S6: run 48678585453, статус passed, материал 565a5cd9. Её содержимое и перечень выполненных проверок я не видел. Утверждения автора о фактических кадрах WebP/SVG в Chromium, подсчёте запросов, HTTP-загрузке ровно 10 МиБ и восстановлении ZIP сопоставлял с кодом смоука и бэкенд-тестов, а не с журналами прогонов.\n\nПо исходникам изучены:\n- валидатор и HTTP-путь загрузки;\n- `upload_commands`;\n- оба вида ZIP: сборка, чтение и раскладка;\n- `file_uploads.stage_asset` (квоты);\n- `HouseplanContentView` (заголовки);\n- `ContentSigner`, `HaPlanHost.http`;\n- директива кэша, оба рендерера фона, форма галереи, стили.\n\nНе проверял:\n- реальное поведение aiohttp `FileResponse` в части Content-Type для SVG вместе с `blob.type` в браузере против настоящего HA (смоук мокает ответ);\n- время декодирования 256 Мпикс WebP на слабом железе HA;\n- работу в нестандартных источниках (cast/iframe на другом origin), где `fetch(mode:'same-origin')` мог бы отличаться от прежнего `<img>`. Но и прежний относительный URL там тоже не работал бы."
-        },
-        "usage": {
-          "input_tokens": 102,
-          "cache_creation_input_tokens": 179297,
-          "cache_read_input_tokens": 5892523,
-          "output_tokens": 34213,
-          "output_tokens_details": {
-            "thinking_tokens": 21679
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 179297,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 951,
-              "cache_read_input_tokens": 158178,
-              "cache_creation_input_tokens": 22840,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 22840
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРаботу можно принять: блокеров не нашёл. Решение закрывает все четыре пункта ТЗ.\n\n- **Лимит 10 МиБ** одинаково соблюдается в интерфейсе, при HTTP-загрузке и при восстановлении из обоих видов ZIP.\n- **Анимация.** Анимированный WebP и SMIL-анимация SVG разрешены только в режиме загрузки фона. При восстановлении действует единое правило общего каталога.\n- **Галерея** сохраняет идентификатор уже проверенного файла.\n- **Кэш.** Новая директива `space-background-media` кэширует Blob с привязкой к полномочиям и хешу файла. Изображение плавно появляется только после декодирования. Запоздавший ответ отбрасывается.\n\nЧего я не проверял: прогоны, Chromium и HTTP-запросы на 10 МиБ. Для этого опираюсь на квитанцию S6 (run 48678585453, passed), её содержимое я не видел.\n\nНеблокирующие замечания:\n- WebP до 10 МиБ может быть отклонён по бюджету кадров (256 Мпикс суммарно). Пользователь при этом видит общее «Изображение слишком большое», без объяснения причины.\n- `validate_catalog_asset` проверяет GLB по константе фона. Сейчас она совпадает с лимитом моделей только случайно.\n\n## Понимание решения\n\n**Задача.** Фон пространства из #1745 ограничен 2 МиБ и статичными изображениями. Нужно:\n- поднять лимит до 10 МиБ;\n- разрешить анимированный WebP и декларативный SVG;\n- дать выбор из уже загруженных файлов;\n- кэшировать фон с плавным появлением и защитой от запоздавших ответов.\n\n**До изменения.** `renderDayCycleEnvironment` рисовал `<img src=signed-url>` через `keyed`. При смене подписи или возврате к фазе браузер шёл в сеть заново: authSig меняется, поэтому HTTP-кэш не срабатывает. Анимации на сервере запрещались, у каталога был единый лимит 2 МиБ.\n\n**После изменения, бэкенд.**\n- `upload_asset(..., background=True)` вызывается по `?purpose=background` из `HouseplanDecorAssetUploadView`. В этом режиме действует лимит `MAX_BACKGROUND_ASSET_BYTES` и `allow_animation=True`, GLB запрещён. Ответ 413 несёт `reason=file_bytes` и `limit`.\n- В `validate_asset` появились две ветки:\n  - WebP: проверяются число кадров и суммарный пиксельный бюджет, затем все кадры декодируются с `checkpoint()`;\n  - SVG: допускаются `animate`/`animateTransform`/`set` с закрытыми списками атрибутов и форматов значений, без ссылок и событий.\n- Восстановление: `backup_files.plan_files` и `house_files.prepare_files` валидируют блобы каталога через `validate_catalog_asset`. Валидаторы архивов (`backup_archive._source_image`/`read_archive`, `house_archive._validated_image`/`read_archive`) поднимают лимит для `decor_asset` до 10 МиБ и разрешают анимацию, если блоб использует хотя бы одна decor-ссылка.\n\n**После изменения, фронтенд.**\n- `BackgroundImage` (AsyncDirective) берёт запись из модульного кэша `owners: WeakMap<authority, Map<assetId, Entry>>`. Запись разделяется между полной и статичной карточкой.\n- Промах кэша: `fetch(same-origin)` → проверки размера и типа → `URL.createObjectURL` → `image.decode()`. После этого ставится `data-background-arriving` и запускается CSS-анимация 240 мс; при reduced motion анимация отключена.\n- LRU ограничен 64 МиБ и 48 записями; записи с `users>0` не вытесняются.\n- Смена id/authority или отключение вызывает `release()`; ответ для старой записи отбрасывается проверкой `this.entry !== entry`.\n- Галерея в `space-form.ts` загружает `assets/list`, отбрасывает устаревший ответ по identity объекта `pending` и `captureWriteAuthority`. Выбор пишет `asset_id` в слот и снимает ожидающую загрузку этого слота.\n\n**Что разобрал по исходникам:**\n- путь HTTP-загрузки и `upload_commands`;\n- валидатор SVG/WebP;\n- оба вида ZIP: сборка, чтение и раскладка файлов, включая `_validated_descriptor`;\n- `ContentSigner.display` (относительный подписанный путь, значит same-origin fetch корректен);\n- `HaPlanHost.http.request` (возвращает Response без выброса, поэтому `data.reason` реально доступен);\n- `adoptDecorAssets` (GLB отфильтрованы по mime, в галерею не попадут);\n- стили `planStyles` в составе `cardStyles` статичной карточки;\n- оба вызова `backgroundAssetId`.\n\n## Разбор решения\n\n### Единый лимит 10 МиБ на всех путях\n\nЛимит согласован, регрессий для планов и моделей не вижу.\n- Интерфейс отсекает файлы `> 10 МиБ` и показывает новый ключ i18n.\n- HTTP режет поток по `cap` с включительной границей и отдаёт `reason/limit`.\n- `upload_asset` передаёт `max_bytes` в валидатор; у SVG проверяется и канонический размер.\n- В архивах `ImageRef.limit` для `decor_asset` теперь 10 МиБ. Дескриптор блоба в house ZIP поднят с `MAX_PLAN_BYTES` (8 МиБ) до 10 МиБ, а план по-прежнему режется своим `ref.limit` (8 МиБ).\n- В `house_files._validated_descriptor` лимит теперь раздельный: план — 8 МиБ, GLB — `MAX_MODEL_BYTES`, остальное — 10 МиБ. Старая проверка 2 МиБ для decor убрана правильно, иначе 10-мегабайтный фон не восстановился бы.\n- Полный backup использует для блобов `MAX_FILE_BYTES` = 50 МиБ, ограничения там нет.\n\nОснование: core/constants.py:43; http_api.py:272-293; upload_commands.py:47-50; backup_archive.py:151-155, 522, 590; house_archive.py:73, 261, 294; house_files.py:294-311; validation.py:69,71; тест test_background_upload_accepts_animation_and_inclusive_ten_mib (ровно 10 МиБ → 200, +1 байт → 413 с reason/limit).\n\n### Политика SVG-анимации\n\nОграничения выглядят достаточными для `<img>`-контекста.\n- Разрешены только три тега анимации, только в режиме `allow_animation`.\n- Атрибуты берутся из отдельного белого списка, в нём нет `href`, `id` и `on*`. Поэтому анимация нацелена только на родителя и не может подменить ссылку.\n- `attributeName` ограничен цветами, длинами, unit-interval и `transform`; `href`/`style` отклоняются.\n- Значения проверяются регулярками без `url()`; тайминги — только числовые clock-значения или `indefinite`, без syncbase/event, то есть без ссылок на id.\n- Анимационный узел не может иметь детей.\n- Ограничение функциональности: CSS-анимация (`<style>`), `animateMotion`, анимация к `url(#grad)` и хвостовой `;` в `values` будут отклонены. Для «декларативной анимации» в смысле ТЗ это приемлемо, руководство говорит именно о declarative SVG animation.\n- Сам SVG отдаётся с CSP sandbox и показывается через `<img>` из blob:, поэтому скрипты не исполняются в любом случае.\n\nОснование: decor_assets.py:69-89 (наборы и регулярки), 256-292 (_validate_svg_animation), 321-368; параметризованный тест test_svg_animation_keeps_the_inert_image_policy (href, url(#), onbegin).\n\n### Анимированный WebP и бюджет декодирования\n\nМеханизм корректен: анимация разрешена только для `.webp` + `WebPImageFile`; APNG по-прежнему отклоняется. Перед декодированием проверяются ≤600 кадров и ≤256 Мпикс суммарно, затем все кадры декодируются последовательно с `checkpoint()`.\n\nСлабое место — пользовательский эффект бюджета. При 1920×1080 проходит не больше ~123 кадров (≈4 с при 30 fps), а реальный зацикленный фон до 10 МиБ может быть длиннее. Такой файл отклоняется с `too_large` без `reason`. Фронтенд отображает общее «Изображение слишком большое», хотя файл меньше заявленных 10 МиБ, а в руководстве ограничение не описано. ТЗ требует понятного сообщения именно о превышении размера, так что это не нарушение приёмки, а риск непонятного отказа.\n\nОснование: decor_assets.py:88-89, 488-497; space-background-upload.ts:30-35 (too_large без reason → backdrop.too_large_title); docs/USER-GUIDE*.md — лимит кадров не упомянут.\n\n### Кэш Blob и запоздавшие ответы (space-background-media.ts)\n\nУстройство надёжное, его стоит сохранить.\n- Ключ кэша — объект `authorityKey`, стабильный для пары connection+user, плюс `asset_id`, то есть хеш содержимого. Подпись URL на попадание не влияет, а смена пользователя не открывает чужой кэш.\n- Загрузка, начатая до смены фазы или этажа, продолжается и попадает в кэш. Поэтому возврат к фазе мгновенный, а текущий фон не подменяется: `this.entry !== entry`.\n- Учёт `users` не даёт вытеснить и отозвать blob-URL, который показан в DOM. Директива при смене media сначала делает release, а новый img появляется только с готовой записью.\n- Отказ запоминается по подписанному URL, повтор возможен после обновления подписи; цикла повторов на каждом рендере нет.\n- При смене id или authority снимается и флаг arriving, поэтому повторный показ из кэша идёт без анимации.\n- Мелкий нюанс: `release()` вызывает `trimCache()` до `acquire()` новой записи. При переполнении это может вытеснить ту самую запись, к которой сейчас вернутся, и вызвать лишнее скачивание. Срабатывает только при превышении 64 МиБ / 48 записей, на приёмку не влияет.\n- Тип проверяется точным сравнением `blob.type` с `image/...`. Это корректно, пока `HouseplanContentView` отдаёт Content-Type без параметров, а сейчас это так.\n\nОснование: space-background-media.ts:28-37 (trimCache), 75-96 (acquire), 98-151 (директива); ha-plan-host.ts:88,126-128 (authorityKey); signing.ts:154-173 (относительный подписанный путь → same-origin); http_api.py:227-232; смоук demo/smoke_space_background_images.mjs:+408-460 (удержанный ответ, переходы этаж/фаза с подсчётом запросов = 1).\n\n### Интеграция в 2D/3D и статичную карточку\n\nОба потребителя (`houseplan-card._renderStageEnvironment` и `space-render.renderSpaceStatic`) перешли на `BackgroundMedia`. Других вызовов `backgroundAssetId`/`backgroundAssetUrl` нет.\n- Статичная карточка передаёт `backgroundAuthority` только при актуальных полномочиях; при смене полномочий media исчезает и директива отключается.\n- Стили анимации появления лежат в `planStyles`, который входит в `cardStyles` статичной карточки.\n- Обработчик `@error` удалён обоснованно: в DOM попадает только уже декодированный blob.\n- `mode-transition-presentation` по-прежнему управляет opacity через `!important`, на время переходов это перекрывает fade — допустимо.\n\nОснование: houseplan-card.ts:14600-14613; space-render.ts:797-801, 1019-1020; space-card.ts:126-162, 1040-1041; styles.ts:19-23; plan.styles.ts:141-148; mode-transition-presentation.ts:282.\n\n### Галерея «Уже загруженные»\n\nСценарий простой и корректный.\n- Устаревший ответ `assets/list` отбрасывается по identity `pending` и `captureWriteAuthority`.\n- `backgroundPicker` внесён в транзитные ключи, поэтому открытие галереи не делает черновик «грязным», что смоук тоже проверяет.\n- Выбор очищает ожидающую загрузку слота, сохраняет id без нового upload и подмешивает каталог в `_decorAssets` для превью.\n- GLB в галерею не попадают: `adoptDecorAssets` фильтрует по mime.\n- В галерее показываются и decor-изображения, а палитра декора видит фоны. Это прямое следствие единого каталога, согласовано с контекстом автора и отражено в руководстве («New uploads from the Image palette are limited to 2 MiB»).\n\nОснование: space-form.ts:557-607, 620, 648-653; space-form-state.ts:27-30; decor-assets.ts:72-91; смоук: gallery cancel без изменений, повторный выбор без upload (transport().attempt не меняется).\n\n### Связка validate_catalog_asset с моделями\n\n`validate_catalog_asset` применяется ко всем блобам каталога при восстановлении, включая GLB (`kind == \"decor_asset\"` в `house_files` и `ref.asset` в `backup_files`). Он передаёт `max_bytes=MAX_BACKGROUND_ASSET_BYTES`, а для GLB ветка `validate_asset` теперь сравнивает размер с этим значением. Сейчас `MAX_MODEL_BYTES == 10 МиБ`, поэтому регрессии нет. Но лимит моделей неявно связан с лимитом фона: при его увеличении восстановление больших GLB сломается без видимой причины.\n\nОснование: decor_assets.py:455-457, 515-517; model_assets.py:20; backup_files.py:138-140; house_files.py:257-258.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Отдельная причина отказа по бюджету кадров WebP. Сейчас `DecorAssetError(\"too_large\", \"WebP animation exceeds the decoded frame budget\")` уходит без `reason`. Предлагаю добавить, например, `reason=\"animation_frames\"` с `maximum`, отдельный ключ i18n в `space-background-upload.ts` и короткую строку в USER-GUIDE (en/ru). Выгода: файл меньше 10 МиБ не будет отклоняться с вводящим в заблуждение «Изображение слишком большое». Цена — одна ветка в маппинге ошибок и строка документации. Место: decor_assets.py:492-493, space-background-upload.ts:30-35.\n- Отвязать проверку GLB в `validate_catalog_asset` от лимита фона. Варианты: передавать `max_bytes=MAX_MODEL_BYTES` для `.glb` либо `max(MAX_BACKGROUND_ASSET_BYTES, MAX_MODEL_BYTES)`. Сейчас корректность держится только на совпадении двух констант по 10 МиБ. Место: decor_assets.py:515-517.\n\n## Границы анализа\n\nНичего не запускал: ни сборку, ни тесты, ни Chromium, ни HTTP. Как доказательство прогонов использую только квитанцию S6: run 48678585453, статус passed, материал 565a5cd9. Её содержимое и перечень выполненных проверок я не видел. Утверждения автора о фактических кадрах WebP/SVG в Chromium, подсчёте запросов, HTTP-загрузке ровно 10 МиБ и восстановлении ZIP сопоставлял с кодом смоука и бэкенд-тестов, а не с журналами прогонов.\n\nПо исходникам изучены:\n- валидатор и HTTP-путь загрузки;\n- `upload_commands`;\n- оба вида ZIP: сборка, чтение и раскладка;\n- `file_uploads.stage_asset` (квоты);\n- `HouseplanContentView` (заголовки);\n- `ContentSigner`, `HaPlanHost.http`;\n- директива кэша, оба рендерера фона, форма галереи, стили.\n\nНе проверял:\n- реальное поведение aiohttp `FileResponse` в части Content-Type для SVG вместе с `blob.type` в браузере против настоящего HA (смоук мокает ответ);\n- время декодирования 256 Мпикс WebP на слабом железе HA;\n- работу в нестандартных источниках (cast/iframe на другом origin), где `fetch(mode:'same-origin')` мог бы отличаться от прежнего `<img>`. Но и прежний относительный URL там тоже не работал бы.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 0569ea093e5b5bfe9501f6d053ad1c11952109a2 → 565a5cd9bd450f11860a62473b5a25715ca104c7\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1766, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nЗагрузка фона через аутентифицированный multipart использует отдельный режим в общем хранилище. Каталог остаётся единым. Выбор сохраняет идентификатор файла с уже проверенными байтами. Для WebP проверяются кадры в пределах бюджета декодирования. SVG сохраняет разрешённую декларативную анимацию через SMIL. Схема настроек пространства и ссылки в ZIP прежние.\n\nПанель и статичная карточка читают изображение с подписанного адреса при первом показе. Кэш Blob ограничен по объёму и привязан к полномочиям и хешу файла. Короткий CSS-переход начинается после декодирования. Участки для ревью: сброс ожидающего изображения при смене фазы или полномочий, ограничения SVG и пути восстановления из обоих видов ZIP.\n\nПроверки включают фактические кадры WebP и SVG в Chromium, задержанный ответ, переход между этажами и фазами с подсчётом HTTP-запросов, повторный выбор из каталога, HTTP-загрузку ровно 10 МиБ и восстановление ZIP. Результаты штатного S6 опубликует координатор.\n```\n\n</details>\n",
-        "createdAt": "2026-12-11T00:24:09.448Z",
-        "artifactId": 16471283755,
-        "runId": 48680121131,
-        "runAttempt": 1,
-        "completedAt": "2026-12-11T00:24:15Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48680121131",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "0569ea093e5b5bfe9501f6d053ad1c11952109a2"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1796948685497,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1767": {
       "issue": 1767,
@@ -8262,60 +8096,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1766,
-    "worker": "finish",
-    "token": "984:finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:1:admit",
-    "fence": 984,
-    "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-    "expectedBase": "0569ea093e5b5bfe9501f6d053ad1c11952109a2",
-    "phase": "ready-to-merge",
-    "admittedAt": 1796948150357,
-    "expiresAt": 1796952276726,
-    "patchId": "86a9339c33f683128f44d37f387e87186120a147",
-    "reviewRequest": "review:1766:1:86a9339c33f683128f44d37f387e87186120a147:0569ea093e5b5bfe9501f6d053ad1c11952109a2"
-  },
+  "active": null,
   "events": {
-    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:2:synchronized": {
-      "digest": "b55a9fcf58006fe544a4a2e862b04241cc69afb7ef37fe60e53189758873db73",
-      "issue": 1766
-    },
-    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:3:s6-label": {
-      "digest": "5f076693d664e63208c62b5a8fa8cdd051d1d4e87a0ee10bd2670e56055db880",
-      "issue": 1766
-    },
-    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:4:review-requested": {
-      "digest": "2444dab1637db25a7dde1cabdb52a02ef50ca1b6b1632158f17425b37d350e80",
-      "issue": 1766
-    },
-    "github:48680059716:1:tick:0:review-retry": {
-      "digest": "71bde7c9d61ef18939bb75be566eef4c0812e7896324e64ac0767f4d57a90c53",
-      "issue": 1766
-    },
-    "github:48680059716:1:completions:message:82bb180e2247b269c226422168d677cb82222ab9d2511a3bd811dd41ca813120": {
-      "digest": "953750f155637778d55e9512e46b46c2bb5f8d2aac96b63581006b84739fd277",
-      "issue": 1766
-    },
-    "github:48680059716:1:completions:message:e47bc3eb4eccdf6809bf28d34a056c824d30ba3798e8f78917ef1d4b65e405b5": {
-      "digest": "caf735372cc1551d4319517eb9f7f3146d8e11a9fbbf1472376472046a87b0a1",
-      "issue": 1766
-    },
-    "github:48680059716:1:completions:message:f88bce90280dd7f09df4c42b3061399f122f5f24b1cad312af7c0496a5dc9c5b": {
-      "digest": "7b63c5a8ccbe04a02a2d2c581f2f2eb4dea40aa2e4d318727e212a7d8c427796",
-      "issue": 1766
-    },
-    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:10:review-presentation": {
-      "digest": "3201bfb17fdf9be68f8f79efc3318f55d20f96ad773dd0a197acc36a425d5fc0",
-      "issue": 1766
-    },
-    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:10:review-complete": {
-      "digest": "bce7c006182acf7dbf3b4ea9bb8378d4060a1a1661b8e47e81894ff6ea96b80e",
-      "issue": 1766
-    },
-    "github:48681256626:1:tick:0:automation-pending": {
-      "digest": "a0c10b82ef4a9cdaa2c359fd61b94e99c5ff7f3aed8b9e94b66bf99f528ddcba",
-      "issue": 1766
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8342,66 +8124,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86": {
-      "digest": "13fd20956ac8eed60c2b56c03cd87c3d31f2a2d7652774601c80f49477aa7f68",
-      "issue": 1766,
-      "message": {
-        "kind": "queued",
-        "issue": 1766,
-        "at": 1796948145848,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-        "delivered": true
-      }
-    },
-    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:1:admit": {
-      "digest": "66aa64df093519429a1f0029798cf33a07c646f37a3b8d2c034f587133c9f6c8",
-      "issue": 1766,
-      "message": {
-        "kind": "admitted",
-        "issue": 1766,
-        "at": 1796948150357,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:3:s6-complete": {
-      "digest": "802844e672602f7aba2eead2ad31ae597580271ecd1a57a97d8bc342e6078281",
-      "issue": 1766,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1766,
-        "at": 1796948170450,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-        "phase": "review",
-        "evidence": {
-          "id": "20261211T000853488-ba9b0ae3",
-          "requestId": "s6:1766:a327b08ebf32ea8ce1470d00b2e1ae0f",
-          "runId": 48678585453,
-          "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-          "status": "passed",
-          "finishedAt": "2026-12-11T00:15:16.862Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48678585453",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Загрузка фона через аутентифицированный multipart использует отдельный режим в общем хранилище. Каталог остаётся единым. Выбор сохраняет идентификатор файла с уже проверенными байтами. Для WebP проверяются кадры в пределах бюджета декодирования. SVG сохраняет разрешённую декларативную анимацию через SMIL. Схема настроек пространства и ссылки в ZIP прежние.\n\nПанель и статичная карточка читают изображение с подписанного адреса при первом показе. Кэш Blob ограничен по объёму и привязан к полномочиям и хешу файла. Короткий CSS-переход начинается после декодирования. Участки для ревью: сброс ожидающего изображения при смене фазы или полномочий, ограничения SVG и пути восстановления из обоих видов ZIP.\n\nПроверки включают фактические кадры WebP и SVG в Chromium, задержанный ответ, переход между этажами и фазами с подсчётом HTTP-запросов, повторный выбор из каталога, HTTP-загрузку ровно 10 МиБ и восстановление ZIP. Результаты штатного S6 опубликует координатор.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
