@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 40912,
-  "nextTicket": 987,
+  "revision": 40913,
+  "nextTicket": 988,
   "nextFence": 987,
   "tasks": {
     "934": {
@@ -7149,14 +7149,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1768-catalog-about",
-      "materialSha": "24b00c49cd2a1470e73fd4c513fb10c8ed1cf39d",
+      "materialSha": "8a5d73e4af4d4907f37b0df08926a3fc7e247c94",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 986,
-      "queued": false,
+      "ticket": 987,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796984351116,
-      "reviewEntry": 2,
+      "readyAt": 1796984954558,
+      "reviewEntry": 3,
       "patchId": "3e16dc79fdb452926097932be1d4ca8e2bc62643",
       "changedFiles": [
         "custom_components/houseplan/core/furniture_catalog.py",
@@ -7195,8 +7195,7 @@
         "entry": 2,
         "detail": "Браузер: support feedback: failed",
         "eventId": "finish:e859a661-af31-49d5-af70-bdefa3f0aec8:finish:3:return:return:1768"
-      },
-      "reason": "checks-failed"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8118,7 +8117,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1768
+  ],
   "active": null,
   "events": {
     "github:48756898386:1:label:spec-request": {
@@ -8351,6 +8352,19 @@
           "detail": "Браузер: support feedback: failed",
           "eventId": "finish:e859a661-af31-49d5-af70-bdefa3f0aec8:finish:3:return:return:1768"
         }
+      }
+    },
+    "finish:0d1e4209-7d3c-4def-ac5f-f66155595e4a": {
+      "digest": "323edac2103d1439cab28deea8525c7a46c742901909c82808b5e4c624cdec56",
+      "issue": 1768,
+      "message": {
+        "kind": "queued",
+        "issue": 1768,
+        "at": 1796984954558,
+        "entry": 3,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "8a5d73e4af4d4907f37b0df08926a3fc7e247c94"
       }
     }
   },
