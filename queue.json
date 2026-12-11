@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40885,
+  "revision": 40886,
   "nextTicket": 985,
   "nextFence": 985,
   "tasks": {
@@ -7195,14 +7195,6 @@
         "confirmed": true
       }
     },
-    "1153": {
-      "requestId": "spec:1153:f175bacedec3d6144a63eceb79af5729088fad4282d7f99c1a317b49fe2591b7",
-      "contextDigest": "f175bacedec3d6144a63eceb79af5729088fad4282d7f99c1a317b49fe2591b7",
-      "base": "de1043f3a3b45c3aa30016a7181cf227ff352713",
-      "status": "accepted",
-      "updatedAt": 1793567340393,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/41350279837"
-    },
     "1165": {
       "requestId": "spec:1165:2a599ff6a0f09fd252fc0d3c5949394f97b6599fd737336a493754167b924d02",
       "contextDigest": "2a599ff6a0f09fd252fc0d3c5949394f97b6599fd737336a493754167b924d02",
@@ -8070,25 +8062,6 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
-    },
-    "spec:1768:spec:1768:bd88f1ef29d5add9b31a5beba53f3227af29e33e6fa040c8a31b1c717c437667": {
-      "issue": 1768,
-      "kind": "spec",
-      "requestId": "spec:1768:bd88f1ef29d5add9b31a5beba53f3227af29e33e6fa040c8a31b1c717c437667",
-      "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-      "expectedBase": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-      "patchId": "bd88f1ef29d5add9b31a5beba53f3227af29e33e6fa040c8a31b1c717c437667",
-      "status": "pending",
-      "presentation": {
-        "round": 1,
-        "occurredAt": "2026-12-11T09:44:24.336Z",
-        "transition": {
-          "from": "S4-spec-review",
-          "to": "S3-spec",
-          "confirmed": true
-        }
-      },
-      "runId": 48757033465
     }
   },
   "waiting": [],
@@ -8108,6 +8081,10 @@
     },
     "github:48757830779:1:spec:1768:spec-label": {
       "digest": "301dd7ec12a1ee88752a052e72f4596412a73ea8928c0d53a92f2d2a9b63482e",
+      "issue": 1768
+    },
+    "github:48757830779:1:completions:report:bc2d3b44b36f6ffcc4061f9bb682820667a956be6ba65514244b28142002a7c1": {
+      "digest": "e8da79886fe3237fa28654d2c5a3985cfa203eb7094eb5eee8fa211790cf2a38",
       "issue": 1768
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
