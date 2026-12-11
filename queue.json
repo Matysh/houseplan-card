@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40889,
+  "revision": 40890,
   "nextTicket": 985,
   "nextFence": 985,
   "tasks": {
@@ -8022,18 +8022,12 @@
       }
     },
     "1768": {
-      "requestId": "spec:1768:bd88f1ef29d5add9b31a5beba53f3227af29e33e6fa040c8a31b1c717c437667",
-      "contextDigest": "bd88f1ef29d5add9b31a5beba53f3227af29e33e6fa040c8a31b1c717c437667",
+      "requestId": "spec:1768:fd730dc57543b2314fded886a99ed917568a9aeb8539d130410a186295ec7d2a",
+      "contextDigest": "fd730dc57543b2314fded886a99ed917568a9aeb8539d130410a186295ec7d2a",
       "base": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-      "round": 1,
-      "status": "changes_requested",
-      "updatedAt": 1796982634727,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48757033465",
-      "transition": {
-        "from": "S4-spec-review",
-        "to": "S3-spec",
-        "confirmed": true
-      }
+      "round": 2,
+      "status": "pending",
+      "updatedAt": 1796982699898
     }
   },
   "reviewPublications": {
@@ -8062,6 +8056,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "spec:1768:spec:1768:fd730dc57543b2314fded886a99ed917568a9aeb8539d130410a186295ec7d2a": {
+      "issue": 1768,
+      "kind": "spec",
+      "requestId": "spec:1768:fd730dc57543b2314fded886a99ed917568a9aeb8539d130410a186295ec7d2a",
+      "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
+      "expectedBase": "565a5cd9bd450f11860a62473b5a25715ca104c7",
+      "patchId": "fd730dc57543b2314fded886a99ed917568a9aeb8539d130410a186295ec7d2a",
+      "status": "pending",
+      "presentation": {
+        "round": 2,
+        "occurredAt": "2026-12-11T09:51:39.898Z"
+      }
     }
   },
   "waiting": [],
@@ -8085,6 +8092,10 @@
     },
     "github:48757830779:1:completions:report:bc2d3b44b36f6ffcc4061f9bb682820667a956be6ba65514244b28142002a7c1": {
       "digest": "e8da79886fe3237fa28654d2c5a3985cfa203eb7094eb5eee8fa211790cf2a38",
+      "issue": 1768
+    },
+    "github:48757932912:1:label:spec-request": {
+      "digest": "e4b8e19394d25922faae681ce00f9f3a08db5950ed8811a09630b26abf50a90c",
       "issue": 1768
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8114,6 +8125,22 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:48757932912:1:label:spec-request:spec-resubmitted:1768": {
+      "digest": "e4b8e19394d25922faae681ce00f9f3a08db5950ed8811a09630b26abf50a90c",
+      "issue": 1768,
+      "message": {
+        "kind": "spec-resubmitted",
+        "issue": 1768,
+        "at": 1796982699898,
+        "previousRound": 1,
+        "round": 2,
+        "requestId": "spec:1768:fd730dc57543b2314fded886a99ed917568a9aeb8539d130410a186295ec7d2a",
+        "reviewChanges": "Трек ask: задача меняет контракт About, права ручного обновления и подготовку артефакта. Используем существующий endpoint, валидатор и хранилище, без нового способа доставки каталога. Комплектный архив обсуждается отдельно и вне #1768. На этапе ТЗ — проверка формы и содержательное ревью; продуктовые проверки ещё не выполнялись.\n\n### Исправления по предыдущему ревью\n\n[Отчёт первого раунда](https://github.com/Matysh/houseplan-card/actions/runs/48757033465).\n\n- Выбор цели и откат → закрепили правило для обоих путей, локальный pin используется и при отставании latest, добавили явный исход недоступности.\n- Аудитория → информационный About доступен читателю; форма и редактор остаются закрыты, права на refresh зависят от is_admin.\n- Управление хостом → выбран существующий файл настроек, отключены исходящие загрузки, состояние перечитывается с диска. Уточнены параллельность, отдельный результат операции и источник версии для UI.\n- Проверка: повторный spec-check; продуктовых прогонов на S4 нет.",
+        "fromStatus": "S3-spec",
+        "toStatus": "S4-spec-review",
+        "transitionConfirmed": true
       }
     }
   },
