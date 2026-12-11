@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41009,
+  "revision": 41010,
   "nextTicket": 989,
   "nextFence": 989,
   "tasks": {
@@ -8139,6 +8139,10 @@
       "digest": "8155959653411301cb1a84dc77a7b0c8bb19eb88a8239188da596f508f6fbca1",
       "issue": 1770
     },
+    "finish:09f2dc65-55ce-4f1c-a305-fcbf29dbd9dc:finish:3:s6-label": {
+      "digest": "b781550f580e8e52549f964a2cfda355dec13b3426ebbf84a3e59eadf9c5b5ce",
+      "issue": 1770
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8222,7 +8226,8 @@
         "resubmission": false,
         "reviewChanges": "ZIP остаётся отдельным: URL строится из хэша архива, зафиксированного в метаданных интеграции. Диалог использует общий POST импорта и тот же клиент каталога, поэтому устанавливает ZIP без сетевого обновления и обновляет модели открытого плана. Автоматический режим не меняется. Более старая календарная версия не активируется; архив, явно указанный в существующем плане, можно сохранить как исторический без смены активной версии.\n\nПроверки: локальные pytest, ruff/mypy и браузерный сценарий About прошли. Сборка кандидата запущена на настоящем HA 2026.12.0 в отдельной internal-сети Docker без default route; TCP/HTTPS к публичному IP raw.githubusercontent.com недоступен. Полный сценарий установки через браузер на этом стенде проверяется отдельно. Архив каталога не попал в установочный ZIP; внутри только файл рекомендации.",
         "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review"
+        "toStatus": "S7-code-review",
+        "transitionConfirmed": true
       }
     }
   },
