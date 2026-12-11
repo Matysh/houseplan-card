@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 41270,
-  "nextTicket": 992,
+  "revision": 41271,
+  "nextTicket": 993,
   "nextFence": 992,
   "tasks": {
     "934": {
@@ -7151,6 +7151,20 @@
         "status": "published",
         "sourceSha": "fb12558fa4ca7f0837682f319327f4d73904cd58"
       }
+    },
+    "1771": {
+      "issue": 1771,
+      "track": "show",
+      "layer": "product",
+      "branch": "claude/1771-data-hp-contract",
+      "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 992,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797006667430,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8078,7 +8092,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1771
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8108,6 +8124,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:785221db-810d-4c9c-85ca-26a5f990053b": {
+      "digest": "a3491b4c765be87484ac66760207117c2a6ff35897582f22f1e49b33e874d388",
+      "issue": 1771,
+      "message": {
+        "kind": "queued",
+        "issue": 1771,
+        "at": 1797006667430,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7"
       }
     }
   },
