@@ -4,6 +4,7 @@ import type { PlanHost, HostPresentationContext } from './plan-host';
 import { workstationTarget, toggleWorkstation, removeWorkstationItems } from './iso-lab-workstation';
 import { tvCabinet, tvMountTarget, toggleTvMount } from './tv-mount';
 import { decorSupports, placeDecorOnSupport } from './furniture-height';
+import { renderFurnitureCatalogAbout } from './furniture-catalog-about';
 import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
 import { hasMarkers } from './plan-capabilities';
 import { ModeChromeLayouts, type ModeChromeProbe } from './mode-chrome-layout';
@@ -9355,6 +9356,7 @@ public _openSupportDialog = (message = ''): boolean => {
     this._supportExpiryTimer = undefined;
     this._supportPreviewGeneration += 1;
     this.host._supportDialog = { ...newSupportDialogState(), message };
+    this.host._furnitureCatalog.readStatus();
     return true;
   };
 
@@ -9693,6 +9695,8 @@ public _renderSupportDialog(): TemplateResult {
           <section class="supportsection" aria-labelledby="support-about-heading">
             <h3 class="hpf-heading" id="support-about-heading">${st('support.about_group')}</h3>
             <div class="aboutver">${this.host._t('gs.about_version', { v: displayVersion(CARD_VERSION) })}${runningBuild ? html` · dev <a class="aboutlink" href="https://github.com/Matysh/houseplan-card/commit/${runningBuild.source}" target="_blank" rel="noopener noreferrer">${runningBuild.source.slice(0, 8)}</a>` : nothing}</div>
+            ${renderFurnitureCatalogAbout(this.host._furnitureCatalog, (key, vars) => this.host._t(key, vars),
+              this.host.planHost.environment.permissions.admin)}
             <div class="supportlinks">
               <a class="aboutlink" href="https://github.com/Matysh/houseplan-card" target="_blank" rel="noopener noreferrer">
                 <ha-icon icon="mdi:github"></ha-icon>${this.host._t('gs.about_github')}</a>

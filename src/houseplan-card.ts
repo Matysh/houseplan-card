@@ -6,6 +6,7 @@ import { architecturalFloorTone } from './iso-architectural-tone';
 import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady, resumeModelViews,
   visibleModelShapes } from './model-assets';
 import { FurnitureCatalogClient } from './furniture-catalog';
+import { furnitureCatalogAboutStyles, renderFurnitureCatalogAbout } from './furniture-catalog-about';
 import type { StockFurnitureModel } from './editors/decor/types';
 import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
@@ -1175,6 +1176,7 @@ export class HouseplanCard extends LitElement {
     const authorityChanged = !!this._driverAuthority && this._driverAuthority !== host.authorityKey;
     const readChanged = !!before && before.permissions.read !== environment.permissions.read;
     if (authorityChanged || readChanged) {
+      this._catalogAboutOpen = false;
       if (before?.permissions.read && (this._loadOk || this._continuity.hasCompleteFrame))
         this._awaiting3dAuthority = true;
       this._scoped3dHintOwner = undefined;
@@ -3745,6 +3747,7 @@ export class HouseplanCard extends LitElement {
   } | null = null;
   private _pdfDialog = false;
   private _supportDialog: SupportDialogState | null = null;
+  private _catalogAboutOpen = false;
   private _backupExportDialog: import('./backup-archive-client').BackupExportState | null = null;
   public readonly _backupImportIntent = new BackupImportIntent();
   private _backupImportDialog: {
@@ -4623,6 +4626,7 @@ export class HouseplanCard extends LitElement {
     _settingsDialog: { state: true },
     _pdfDialog: { state: true },
     _supportDialog: { state: true },
+    _catalogAboutOpen: { state: true },
     _alignDialog: { state: true },
     _backupExportDialog: { state: true },
     _backupImportDialog: { state: true },
@@ -13897,6 +13901,12 @@ export class HouseplanCard extends LitElement {
   }
 
   private _openSupportDialog = (): void => {
+    if (!this.planHost.environment.permissions.read || this._kiosk || !this._norm) return;
+    if (!this._canEdit) {
+      this._catalogAboutOpen = true;
+      this._furnitureCatalog.readStatus();
+      return;
+    }
     if (!this._editorRuntime) {
       void this._ensureEditorRuntime().then((ready) => {
         if (ready) this._openSupportDialog();
@@ -14560,7 +14570,12 @@ export class HouseplanCard extends LitElement {
             ?disabled=${this._view3dWriting || this._modeTransitionBusy} @click=${() => this._toggle3dView()}>
             <ha-icon icon="mdi:cube-outline"></ha-icon></button>` : nothing}
           ${this._kiosk || !hasMarkers(this.planHost.capabilities) ? nothing : renderHiddenDevicesToggle((k) => this._t(k), this._showHidden, () => this._setShowHidden(!this._showHidden))}
-          ${this._norm && this._canEdit ? renderHeaderActions((k) => this._t(k), { settings: this._openSettingsDialog, pdf: this.planHost.capabilities.printing ? this._openPdfDialog : undefined, support: this._openSupportDialog }) : nothing}
+          ${this._norm && !this._kiosk && this.planHost.environment.permissions.read
+            ? renderHeaderActions((k) => this._t(k), {
+                settings: this._canEdit ? this._openSettingsDialog : undefined,
+                pdf: this._canEdit && this.planHost.capabilities.printing ? this._openPdfDialog : undefined,
+                support: this._openSupportDialog,
+              }) : nothing}
           ${!this._kiosk && this.planHost.capabilities.summary ? this._summary?.renderControls() : nothing}
           </div>
         </div>
@@ -15754,6 +15769,16 @@ export class HouseplanCard extends LitElement {
         ${dialogPresence(this._rulesDialog ? this._editorRuntime ? this._renderRulesDialog() : nothing : nothing)}
         ${dialogPresence(this._settingsDialog ? this._editorRuntime ? this._renderSettingsDialog() : nothing : nothing, animateDialogExit(this, 'settings'))}
         ${dialogPresence(this._supportDialog ? this._editorRuntime ? this._renderSupportDialog() : nothing : nothing)}
+        ${dialogPresence(this._catalogAboutOpen && !this._editing && !this._kiosk && this.planHost.environment.permissions.read
+          ? html`<hp-dialog id="support-dialog" class="ui-dialog" data-kind="support" compact settings-layout
+              .hass=${this._presentation} .title=${this._t('support.title')} icon="mdi:help-circle-outline" dismiss-on-scrim
+              @hp-close=${() => { this._catalogAboutOpen = false; }}>
+            <div class="body">
+              <div>${this._t('gs.about_version', { v: displayVersion(CARD_VERSION) })}</div>
+              ${renderFurnitureCatalogAbout(this._furnitureCatalog, (key, vars) => this._t(key, vars),
+                this.planHost.environment.permissions.admin)}
+            </div>
+          </hp-dialog>` : nothing)}
         ${dialogPresence(this._pdfDialog ? this._renderPdfDialog() : nothing)}
         ${dialogPresence(this._alignDialog && this._editorRuntime ? this._editorRuntime.optimizePlans.render() : nothing)}
         ${dialogPresence(this._backupExportDialog ? this._editorRuntime ? this._renderBackupExportDialog() : nothing : nothing)}
@@ -17654,7 +17679,7 @@ export class HouseplanCard extends LitElement {
     return this._editorRuntimeOrThrow()._renderRoomDialog();
   }
 
-  static styles = [cardStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
+  static styles = [cardStyles, furnitureCatalogAboutStyles]; // #805: editor-only sheets come with the editor runtime (src/editor-style-adoption.ts)
 }
 
 // The implementation has no entry registration/picker/banner side effects.

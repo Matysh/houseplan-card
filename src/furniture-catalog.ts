@@ -49,11 +49,31 @@ interface CatalogState {
   reference: { format: 1; version: string; sha256: string } | null;
   manifest: CatalogManifest | null;
   historical?: CatalogPack[];
+  status?: CatalogStatus;
+}
+export interface CatalogStatus {
+  recommended: CatalogPack['reference'] | null;
+  compatibility: 'missing' | 'outdated' | 'current' | 'unknown' | 'unavailable';
+  managedBy: 'host' | 'integration';
+  refreshing: boolean;
+  result: 'updated' | 'unchanged' | 'failed' | null;
+  latestError: boolean;
 }
 const INITIAL: CatalogState = { automatic: true, loading: false, error: null, reference: null, manifest: null };
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function catalogStatus(value: unknown): CatalogStatus | undefined {
+  if (!record(value) || !['missing', 'outdated', 'current', 'unknown', 'unavailable'].includes(String(value.compatibility))
+    || (value.managedBy !== 'host' && value.managedBy !== 'integration')
+    || typeof value.refreshing !== 'boolean' || typeof value.latestError !== 'boolean'
+    || (value.result !== null && !['updated', 'unchanged', 'failed'].includes(String(value.result)))) return undefined;
+  const ref = value.recommended;
+  if (ref !== null && (!record(ref) || ref.format !== 1 || typeof ref.version !== 'string'
+    || typeof ref.sha256 !== 'string' || !HASH.test(ref.sha256))) return undefined;
+  return value as unknown as CatalogStatus;
 }
 
 function decodeState(value: unknown): CatalogState {
@@ -81,7 +101,7 @@ function decodeState(value: unknown): CatalogState {
     const decoded = decodeState({ automatic: true, loading: false, reference: pack.reference, manifest: pack.manifest });
     return { reference: decoded.reference!, manifest: decoded.manifest! };
   }) : [];
-  return { ...value, historical } as unknown as CatalogState;
+  return { ...value, historical, status: catalogStatus(value.status) } as unknown as CatalogState;
 }
 
 export class FurnitureCatalogClient {
@@ -90,10 +110,16 @@ export class FurnitureCatalogClient {
   private pending = false;
   private epoch = 0;
   private waiting = false;
+  private statusQueued = false;
+  private needsSpatialRead = false;
+  private refreshOwner?: object;
   private lastView: '2d' | '3d' | undefined;
   private nextRead = 0;
   private poll?: ReturnType<typeof setTimeout>;
   available = false;
+  readFailed = false;
+  refreshPending = false;
+  refreshFailed = false;
   private modelRows = new Map<string, ModelAssetRow>();
   private items = new Map<string, CatalogItem>();
   private aliases = new Map<string, string>();
@@ -135,7 +161,9 @@ export class FurnitureCatalogClient {
     this.host.requestUpdate();
   }
 
-  update(spatial: boolean): void {
+  readStatus(): void { this.update(false, true); }
+
+  update(spatial: boolean, localStatus = false): void {
     // Lit can still drain a queued render after the owner released its resources.
     if (!this.host.isConnected) return;
     const host = this.host.planHost;
@@ -145,37 +173,98 @@ export class FurnitureCatalogClient {
     }
     if (!host.environment.connected || !host.environment.permissions.read) return;
     const view = spatial ? '3d' : '2d';
-    if (view === '3d' && this.lastView !== '3d') this.nextRead = 0;
-    this.lastView = view;
-    if (this.pending || this.poll || Date.now() < this.nextRead) return;
+    if (localStatus) {
+      if (this.pending) { this.statusQueued = true; return; }
+      clearTimeout(this.poll);
+      this.poll = undefined;
+      this.nextRead = 0;
+    } else {
+      if (view === '3d' && this.lastView !== '3d') {
+        this.needsSpatialRead = true;
+        this.nextRead = 0;
+      }
+      if (view === '2d') this.needsSpatialRead = false;
+      this.lastView = view;
+    }
+    if (this.refreshPending || this.pending || this.poll || Date.now() < this.nextRead) return;
+    if (localStatus) this.readFailed = false;
+    else if (spatial) this.needsSpatialRead = false;
     this.waiting = false;
     this.pending = true;
     const epoch = this.epoch;
     const abort = new AbortController();
     const timeout = setTimeout(() => abort.abort(), CATALOG_WAIT_MS);
-    void host.http.request(spatial ? `${URL}?view=3d` : URL, { signal: abort.signal }).then(async response => {
+    let received = false;
+    const url = localStatus ? `${URL}?status=1` : spatial ? `${URL}?view=3d` : URL;
+    void host.http.request(url, { signal: abort.signal }).then(async response => {
       if (!response.ok) return;
       const state = decodeState(await response.json());
       if (epoch !== this.epoch) return;
+      received = true;
+      this.readFailed = false;
       this.accept(state);
       this.waiting = state.loading;
     }).catch(() => {}).finally(() => {
       clearTimeout(timeout);
       if (epoch !== this.epoch) return;
       this.pending = false;
-      if (view === '2d' && this.lastView === '3d') {
+      this.readFailed = !received;
+      if (this.statusQueued) {
+        this.statusQueued = false;
+        this.readStatus();
+        return;
+      }
+      if (this.needsSpatialRead) {
         this.nextRead = 0;
         this.update(true);
         return;
       }
       this.nextRead = Date.now() + 30_000;
-      if (!this.available) this.host.requestUpdate();
+      if (!received) this.host.requestUpdate();
       if (this.waiting) this.poll = setTimeout(() => {
         this.poll = undefined;
         this.nextRead = 0;
-        this.update(this.lastView === '3d');
+        this.update(this.lastView === '3d', localStatus || !!this.state.status?.refreshing);
       }, 1200);
     });
+  }
+
+  /** One admin request; the canonical GET keeps the renderer and all About views in sync. */
+  async refresh(): Promise<void> {
+    const host = this.host.planHost;
+    if (!this.host.isConnected || !host.environment.connected || !host.environment.permissions.admin
+      || this.state.status?.managedBy !== 'integration' || this.refreshPending || this.state.status.refreshing) return;
+    this.refreshPending = true;
+    this.refreshFailed = false;
+    this.host.requestUpdate();
+    const owner = {};
+    this.refreshOwner = owner;
+    const current = () => this.refreshOwner === owner && this.host.isConnected
+      && this.host.planHost.authorityKey === host.authorityKey;
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), CATALOG_WAIT_MS);
+    try {
+      const response = await host.http.request(URL, { method: 'POST', signal: abort.signal,
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh: true }) });
+      if (!response.ok) throw Error('catalog_unavailable');
+      const state = decodeState(await response.json());
+      if (!current()) return;
+      if (!state.status) throw Error('catalog_invalid');
+      this.accept(state);
+    } catch {
+      if (current()) this.refreshFailed = true;
+    } finally {
+      clearTimeout(timeout);
+      if (current()) {
+        this.refreshOwner = undefined;
+        this.epoch++;
+        this.pending = false;
+        this.statusQueued = false;
+        this.refreshPending = false;
+        this.host.requestUpdate();
+        this.readStatus();
+      }
+    }
   }
 
   release(): void {
@@ -183,12 +272,18 @@ export class FurnitureCatalogClient {
     this.authority = undefined;
     this.pending = false;
     this.waiting = false;
+    this.statusQueued = false;
+    this.needsSpatialRead = false;
+    this.refreshOwner = undefined;
     this.lastView = undefined;
     this.nextRead = 0;
     clearTimeout(this.poll);
     this.poll = undefined;
     this.state = INITIAL;
     this.available = false;
+    this.readFailed = false;
+    this.refreshPending = false;
+    this.refreshFailed = false;
     this.modelRows.clear();
     this.items.clear();
     this.aliases.clear();

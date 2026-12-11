@@ -27,6 +27,22 @@ allow admins to disable automatic downloads and install the full ZIP manually.
 catalog, the regular editor and interactive views use the built-in SVGs and
 3D volumes. The portable plan ZIP references catalog metadata by SHA-256.
 
+**About → Furniture catalog** shows the installed version, the minimum version
+recommended by the integration, and whether the two match. Opening About only
+reads the local state. Readers can see it without access to the editor or the
+feedback form. Home Assistant administrators can **Update catalog** from 2D
+or 3D, even when automatic updates are turned off. This is a one-off check:
+it preserves the setting and continues to use the previous working catalog
+if the update fails. Both automatic and manual checks keep an installed newer
+catalog; the recommended pointer remains usable if the public latest lags it.
+
+An externally provisioned installation can set `"managedBy": "host"` in
+`<config>/houseplan/furniture_catalog/settings.json` before loading the integration.
+The host installs data via the catalog store and updates its `active.json`
+atomically. Home Assistant does not fetch catalog updates in this mode.
+**Check status** rereads the active reference without restarting HA.
+Turning off automatic downloads alone does not enable host management.
+
 See [the catalog publishing guide](../tools/furniture-catalog/README.md) for
 the format, validation, and release procedure.
 

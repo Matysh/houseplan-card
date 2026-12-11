@@ -16,7 +16,7 @@ import { executeRemoteCommand, readReleaseMetrics } from './remote.mjs';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { acceptGolden } from './catalog/golden-accept.mjs';
-import { prepareReleaseVersions, prepareReleaseNotes } from './lib/release-preparation.mjs';
+import { prepareFurnitureCatalogPin, prepareReleaseVersions, prepareReleaseNotes } from './lib/release-preparation.mjs';
 
 export function parseArguments(argv) {
   const options = {}, positional = [];
@@ -88,13 +88,17 @@ export async function main(argv = process.argv.slice(2)) {
       if (tag !== `v${version}`) throw Error('Version and release tag differ');
       const versions = prepareReleaseVersions({ root, version });
       const notes = await prepareReleaseNotes({ root, kind, tag });
+      const catalog = { root, pointer: request.furnitureCatalogPointer, manifest: request.furnitureCatalogManifest };
+      const pin = prepareFurnitureCatalogPin(catalog);
       if (o.execute) {
         const branch = execFileSync('git', ['symbolic-ref', '--short', 'HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true }).trim();
         if (!branch.startsWith('release/')) throw Error('Prepare versions in an isolated release/ branch');
         prepareReleaseVersions({ root, version, write: true });
         await prepareReleaseNotes({ root, kind, tag, write: true });
+        prepareFurnitureCatalogPin({ ...catalog, write: true });
       }
-      print({ prepared: !!o.execute, version, tag, kind, files: versions.files, body: notes.body,
+      print({ prepared: !!o.execute, version, tag, kind, files: [...versions.files, ...pin.files],
+        furnitureCatalogVersion: pin.recommended, body: notes.body,
         next: 'Review authored changes, commit the candidate, run the selected release set; publish uses that completed report.' });
       return 0;
     }

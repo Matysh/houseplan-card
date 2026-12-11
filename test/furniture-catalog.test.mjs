@@ -83,6 +83,55 @@ test('a detached catalog owner cannot restart a retired read and reconnect loads
   assert.equal(client.symbols()[0][0], 'future_chair');
 });
 
+test('#1768 local About status does not suppress the first real 3D request', async t => {
+  const calls = [];
+  let releaseLocal;
+  const local = new Promise(resolve => { releaseLocal = resolve; });
+  const client = new FurnitureCatalogClient({
+    isConnected: true,
+    planHost: { authorityKey: {}, environment: { connected: true, permissions: { read: true } },
+      http: { request(url) { calls.push(url); return url.endsWith('?status=1') ? local : Promise.resolve(Response.json(state)); } } },
+    requestUpdate() {},
+  });
+  t.after(() => client.release());
+  client.readStatus();
+  client.update(true);
+  assert.deepEqual(calls, ['/api/houseplan/furniture/catalog?status=1']);
+  releaseLocal(Response.json(state));
+  await flush();
+  assert.deepEqual(calls, ['/api/houseplan/furniture/catalog?status=1', '/api/houseplan/furniture/catalog?view=3d']);
+  assert.equal(client.item('future_chair').name.en, 'New chair');
+});
+
+test('#1768 a saved preference does not strand a pending manual refresh', async t => {
+  const status = { recommended: state.reference, compatibility: 'current', managedBy: 'integration',
+    refreshing: false, result: null, latestError: false };
+  const snapshot = { ...state, status };
+  let finishRefresh;
+  const refreshing = new Promise(resolve => { finishRefresh = resolve; });
+  const calls = [];
+  const client = new FurnitureCatalogClient({
+    isConnected: true,
+    planHost: { authorityKey: {}, environment: { connected: true, permissions: { read: true, admin: true } },
+      http: { request(url, init) {
+        calls.push(url);
+        if (init?.body === '{"refresh":true}') return refreshing;
+        return Promise.resolve(Response.json(snapshot));
+      } } },
+    requestUpdate() {},
+  });
+  t.after(() => client.release());
+  client.update(false);
+  await flush();
+  const action = client.refresh();
+  assert.equal(client.refreshPending, true);
+  await client.change(false);
+  finishRefresh(Response.json({ ...snapshot, status: { ...status, result: 'updated' } }));
+  await action;
+  assert.equal(client.refreshPending, false);
+  assert.ok(calls.at(-1).endsWith('?status=1'));
+});
+
 test('#1689 future symbols use the normal placement path and legacy vertical scale', () => {
   const box = resolveFurniturePlacement({ symbol: 'future_chair', catalogSymbol: true, widthCm: 40, depthCm: 60,
     point: [50, 50], canvasW: 100, canvasH: 100, cellCm: 5, gridPitch: 4, walls: [], wallReach: 12, free: true });

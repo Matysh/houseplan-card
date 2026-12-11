@@ -38,6 +38,17 @@ colors, without per-object textures, and keeps transparency in GLB materials.
 Publish the hashed objects, manifest and ZIP together with the license before
 changing the corresponding pointer. Preserve existing hashes and retained
 versions, including `latest.json` for older integrations.
+
+For a House Plan release, the committed
+`custom_components/houseplan/furniture_catalog_recommendation.json` keeps the
+recommended pointer immutable. The standard release preparation preserves it
+offline. When choosing a new compatible catalog, download the official pointer
+and its already published `manifests/<sha256>.json` to the release checkout.
+Provide their repository-relative paths as `furnitureCatalogPointer` and
+`furnitureCatalogManifest` in the existing `release prepare` request. The
+preparer checks the hash and version and writes the pin before the release
+commit and tests. Hotfixes retain their stable's pin unless explicitly updated.
+The integration ZIP ships this small pointer, not the models archive.
 For later v1 packs, retain published IDs and aliases, using `hidden` to remove
 an item from the picker. Add optional fields only. An incompatible schema
 needs its own `/v2/` paths, with the v1 source still published.

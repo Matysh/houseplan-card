@@ -2,6 +2,7 @@
 import asyncio
 import copy
 import io
+import json
 import zipfile
 from time import time
 from types import SimpleNamespace
@@ -12,16 +13,30 @@ import pytest
 pytest.importorskip("homeassistant")
 
 from PIL import Image
+from homeassistant.components.http.const import KEY_HASS
 from test_house_archive import PNG, document
 from test_model_assets import VERTICES, glb
 
 from custom_components.houseplan.core import house_archive
 from custom_components.houseplan.core.furniture_catalog import (
-    CatalogError, CatalogStore, digest, encode, manifest_ref, parse_manifest,
+    CatalogError, CatalogStore, catalog_version_key, digest, encode, manifest_ref, parse_manifest,
 )
 from custom_components.houseplan.core.house_prefix import canonical_prefix
 from custom_components.houseplan.core.model_assets import validate_model
-from custom_components.houseplan.furniture_catalog import FurnitureCatalog
+from custom_components.houseplan import furniture_catalog as catalog_api
+from custom_components.houseplan.furniture_catalog import FurnitureCatalog, FurnitureCatalogView
+
+
+async def catalog_executor(func, *args):
+    return await asyncio.to_thread(func, *args)
+
+
+def catalog_hass(tmp_path):
+    return SimpleNamespace(
+        config=SimpleNamespace(path=lambda path: str(tmp_path / path)),
+        data={}, async_add_executor_job=catalog_executor,
+        async_create_task=lambda operation, _: asyncio.create_task(operation),
+    )
 
 def preview_bytes():
     buffer = io.BytesIO()
@@ -57,6 +72,178 @@ def archive(manifest, files):
 def pointer(manifest, package):
     return {**manifest_ref(manifest, digest(encode(manifest))),
             "archive": {"bytes": len(package), "sha256": digest(package)}}
+
+
+def test_catalog_calendar_order_and_unknown_labels():
+    assert catalog_version_key("2026.12.07.9") < catalog_version_key("2026.12.07.10")
+    assert catalog_version_key("2026.11.30.99") < catalog_version_key("2026.12.01.1")
+    assert catalog_version_key("custom-version") is None
+    assert catalog_version_key("2026.02.29.2") is None
+
+
+@pytest.mark.asyncio
+async def test_manual_refresh_deduplicates_bypasses_disabled_and_backoff_and_keeps_old_on_bad_manifest(tmp_path):
+    service = FurnitureCatalog(catalog_hass(tmp_path))
+    await service.initialize()
+    initial, files = catalog("2026.12.07.8")
+    first = archive(initial, files)
+    await service.install(first)
+    await service.settings(False)
+    requested = asyncio.Event()
+    release = asyncio.Event()
+    calls = []
+    pinned, _ = catalog("2026.12.07.10")
+    remote, _ = catalog("2026.12.07.9")
+    pin = pointer(pinned, archive(pinned, files))
+    remote_ref = pointer(remote, archive(remote, files))
+    service.recommendation = pin
+    corrupt = True
+
+    async def download(path, _limit, **_kwargs):
+        calls.append(path)
+        if path == "latest-material-finishes.json":
+            requested.set()
+            await release.wait()
+            return encode(remote_ref), "etag"
+        assert path == f"manifests/{pin['sha256']}.json"
+        return (b"corrupt" if corrupt else encode(pinned)), None
+
+    service._get = download
+    service.request_refresh()
+    await asyncio.wait_for(requested.wait(), timeout=2)
+    task = service.manual_job
+    assert service.snapshot()["status"]["refreshing"]
+    service.request_refresh()
+    assert service.manual_job is task
+    # This configuration operation must not cancel the manual job.
+    persist = asyncio.create_task(service.settings(False))
+    await asyncio.sleep(0)
+    release.set()
+    await asyncio.wait_for(asyncio.gather(task, persist), timeout=2)
+    assert len(calls) == 2
+    assert service.snapshot()["status"]["result"] == "failed"
+    assert service.snapshot()["status"]["compatibility"] == "outdated"
+    assert service.store.active()[0]["version"] == initial["version"]
+    assert not service.enabled and service.checked_until > time()
+    corrupt = False
+    service.request_refresh()
+    await service.manual_job
+    assert len(calls) == 4  # Retry ignores backoff and still makes a single check.
+    assert service.snapshot()["status"]["result"] == "updated"
+    assert service.snapshot()["status"]["compatibility"] == "current"
+    assert service.store.active()[0]["version"] == pinned["version"]
+    assert json.loads((service.store.path / "settings.json").read_bytes())["automatic"] is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("version,compatibility", [("2026.12.07.11", "current"), ("custom", "unknown")])
+async def test_no_downgrade_for_either_update_path_and_historical_error_is_separate(tmp_path, version, compatibility):
+    service = FurnitureCatalog(catalog_hass(tmp_path))
+    await service.initialize()
+    active, files = catalog(version)
+    await service.install(archive(active, files))
+    older, _ = catalog("2026.12.07.9")
+    service.recommendation = pointer(older, archive(older, files))
+    calls = []
+
+    async def download(path, _limit, **_kwargs):
+        calls.append(path)
+        if path != "latest-material-finishes.json":
+            raise CatalogError("catalog_unavailable")
+        return encode(service.recommendation), None
+
+    service._get = download
+    service.checked_until = 0
+    service.start()
+    await service.job
+    service.request_refresh()
+    await service.manual_job
+    assert calls == ["latest-material-finishes.json"] * 2
+    assert service.store.active()[0]["version"] == version
+    assert service.snapshot()["status"]["compatibility"] == compatibility
+    assert service.snapshot()["status"]["result"] == "unchanged"
+    history, _ = catalog("2026.12.01.1")
+    service.requested["1" * 64] = manifest_ref(history, "1" * 64)
+    service.historical_until = 0
+    await service._fetch_history()
+    assert service.snapshot()["error"] == "catalog_unavailable"
+    assert not service.snapshot()["status"]["latestError"]
+
+
+@pytest.mark.asyncio
+async def test_read_only_get_and_dev_host_reloads_do_not_start_downloads(tmp_path, monkeypatch):
+    hass = catalog_hass(tmp_path)
+    service = catalog_api.get_catalog(hass)
+    service.store.path.mkdir(parents=True)
+    (service.store.path / "settings.json").write_bytes(encode({"automatic": True, "managedBy": "host"}))
+    requests = []
+
+    async def download(path, _limit, **_kwargs):
+        requests.append(path)
+        raise AssertionError("host-managed mode must not make catalog requests")
+
+    async def refresh_body(_request, _limit):
+        return b'{"refresh":true}'
+
+    service._get = download
+    monkeypatch.setattr(catalog_api, "_bounded_body", refresh_body)
+    view = FurnitureCatalogView()
+
+    def request(admin, query):
+        return SimpleNamespace(app={KEY_HASS: hass}, content_type="application/json", query=query,
+                               get=lambda _: SimpleNamespace(is_admin=admin))
+
+    initial = await view.get(request(False, {"view": "3d"}))
+    assert json.loads(initial.body)["status"]["managedBy"] == "host"
+    assert (await view.post(request(False, {}))).status == 403
+    blocked = await view.post(request(True, {}))
+    assert json.loads(blocked.body)["error"] == "catalog_managed_by_host"
+    external, files = catalog("2026.12.07.12")
+    service.store.import_archive(archive(external, files))
+    result = await view.get(request(False, {"status": "1"}))
+    assert json.loads(result.body)["reference"]["version"] == "2026.12.07.12"
+    assert not requests and service.job is None and service.manual_job is None
+    await service.settings(False)
+    assert json.loads((service.store.path / "settings.json").read_bytes())["managedBy"] == "host"
+
+
+@pytest.mark.asyncio
+async def test_two_admin_post_requests_share_the_running_automatic_latest_check(tmp_path, monkeypatch):
+    hass = catalog_hass(tmp_path)
+    service = catalog_api.get_catalog(hass)
+    await service.initialize()
+    installed, files = catalog("2026.12.07.11")
+    await service.install(archive(installed, files))
+    service.checked_until = 0
+    requested = asyncio.Event()
+    release = asyncio.Event()
+    calls = []
+
+    async def download(path, _limit, **_kwargs):
+        calls.append(path)
+        requested.set()
+        await release.wait()
+        return encode(pointer(installed, archive(installed, files))), None
+
+    async def refresh_body(_request, _limit):
+        return b'{"refresh":true}'
+
+    service._get = download
+    monkeypatch.setattr(catalog_api, "_bounded_body", refresh_body)
+    view = FurnitureCatalogView()
+    request = SimpleNamespace(app={KEY_HASS: hass}, content_type="application/json",
+                              get=lambda _: SimpleNamespace(is_admin=True))
+    service.start()
+    await asyncio.wait_for(requested.wait(), timeout=2)
+    try:
+        first, second = await asyncio.wait_for(asyncio.gather(view.post(request), view.post(request)), timeout=2)
+    finally:
+        release.set()
+    assert first.status == second.status == 200 and json.loads(first.body)["status"]["refreshing"]
+    assert json.loads(second.body)["status"]["refreshing"]
+    await asyncio.wait_for(service.manual_job, timeout=2)
+    assert calls == ["latest-material-finishes.json"]
+    assert service.snapshot()["status"]["result"] == "unchanged"
 
 
 def test_pack_validates_objects_and_keeps_last_version_on_corruption(tmp_path):
@@ -119,14 +306,16 @@ def test_house_v2_references_catalog_and_keeps_user_bytes(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashes(tmp_path):
+async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashes(tmp_path, monkeypatch):
+    # This legacy fixture tests a source without a release recommendation.
+    monkeypatch.setattr(catalog_api, "_read_recommendation", lambda: None)
     async def executor(func, *args):
         return await asyncio.to_thread(func, *args)
 
     hass = SimpleNamespace(config=SimpleNamespace(path=lambda path: str(tmp_path / path)),
                            async_add_executor_job=executor, async_create_task=lambda task, _: asyncio.create_task(task))
     service = FurnitureCatalog(hass)
-    manifest, files = catalog()
+    manifest, files = catalog("2026.12.07.1")
     package = archive(manifest, files)
     metadata = pointer(manifest, package)
     responses = {"latest.json": encode(metadata), f"packages/{metadata['archive']['sha256']}.zip": package}
@@ -146,10 +335,10 @@ async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashe
     assert service.job is first
     await first
     assert requests == ["latest-material-finishes.json", "latest.json", f"packages/{metadata['archive']['sha256']}.zip"]
-    assert service.active[0]["version"] == "first"
+    assert service.active[0]["version"] == "2026.12.07.1"
     assert service.etag_source == "latest.json"
     newer = copy.deepcopy(manifest)
-    newer["version"] = "second"
+    newer["version"] = "2026.12.07.2"
     newer["features"] = ["material-finishes"]
     new_model = glb(lambda _: None, *(value * 1.1 for value in VERTICES))
     new_hash = digest(new_model)
@@ -167,12 +356,12 @@ async def test_two_viewers_share_initial_zip_and_updates_download_only_new_hashe
     service = FurnitureCatalog(hass)
     service._get = download
     await service.initialize()
-    assert service.active[0]["version"] == "first"
+    assert service.active[0]["version"] == "2026.12.07.1"
     service.start()
     assert service.job is not None
     assert service.etag is None
     await service.job
-    assert service.active[0]["version"] == "second"
+    assert service.active[0]["version"] == "2026.12.07.2"
     assert requests == ["latest-material-finishes.json", f"manifests/{metadata['sha256']}.json", f"objects/{new_hash}.glb"]
     restarted = FurnitureCatalog(hass)
     await restarted.initialize()

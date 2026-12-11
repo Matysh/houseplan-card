@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { buildCandidateMembership, readTaskReleaseMilestone } from '../lib/release-data.mjs';
-import { prepareReleaseVersions, prepareReleaseData, prepareReleaseNotes, preparePublicationArtifacts } from '../lib/release-preparation.mjs';
+import { prepareFurnitureCatalogPin, prepareReleaseVersions, prepareReleaseData, prepareReleaseNotes, preparePublicationArtifacts } from '../lib/release-preparation.mjs';
 import { digest } from '../lib/storage.mjs';
 
 function fixture(t) {
@@ -64,6 +64,25 @@ test('version preparation plans first and updates all version sources together w
   assert.equal(lock.version, '2.0.0-beta.1'); assert.equal(lock.packages[''].version, lock.version);
   assert.match(readFileSync(join(f.root, 'custom_components/houseplan/const.py'), 'utf8'), /OTHER = 2/);
   assert.deepEqual(prepareReleaseVersions({ root: f.root, version: '2.0.0-beta.1' }).files, []);
+});
+test('release preparation freezes a verified catalog recommendation without consulting latest', t => {
+  const f = fixture(t), root = f.root;
+  const pin = 'custom_components/houseplan/furniture_catalog_recommendation.json';
+  const pointer = 'artifacts/downloads/catalog-pointer.json', manifest = 'artifacts/downloads/catalog-manifest.json';
+  const contents = '{"format":1,"version":"2026.12.07.10","items":{},"objects":{}}\n';
+  const next = { format: 1, version: '2026.12.07.10', sha256: digest(Buffer.from(contents)),
+    archive: { sha256: 'a'.repeat(64), bytes: 42 } };
+  const old = { ...next, version: '2026.12.07.9' };
+  f.write(pin, JSON.stringify(old));
+  f.write(pointer, JSON.stringify(next)); f.write(manifest, contents);
+  assert.deepEqual(prepareFurnitureCatalogPin({ root }), { files: [], recommended: old.version });
+  assert.deepEqual(prepareFurnitureCatalogPin({ root, pointer, manifest }), { files: [pin], recommended: next.version });
+  assert.deepEqual(JSON.parse(readFileSync(join(root, pin))), old);
+  prepareFurnitureCatalogPin({ root, pointer, manifest, write: true });
+  assert.deepEqual(JSON.parse(readFileSync(join(root, pin))), next);
+  f.write(pointer, JSON.stringify({ ...next, version: '2026.12.07.11' }));
+  assert.throws(() => prepareFurnitureCatalogPin({ root, pointer, manifest, write: true }), /does not identify/);
+  assert.deepEqual(prepareFurnitureCatalogPin({ root }), { files: [], recommended: next.version });
 });
 test('stable notes copy only the author-written current sections and candidate reads ignore later checkout edits', async t => {
   const f = fixture(t), tag = 'v2.0.0';

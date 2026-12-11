@@ -8,6 +8,7 @@ import math
 import re
 import time
 import zipfile
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,7 @@ MAX_EXPANDED = 64 * 1024**2
 HASH = re.compile(r"[0-9a-f]{64}")
 SYMBOL = re.compile(r"[a-z0-9_]{1,32}")
 VERSION = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,62}")
+OFFICIAL_VERSION = re.compile(r"([0-9]{4})\.([0-9]{2})\.([0-9]{2})\.([0-9]{1,9})")
 OBJECT_TYPES = {"glb": "model/gltf-binary", "webp": "image/webp", "png": "image/png"}
 GROUPS = {"furniture", "appliance", "sanitary", "other"}
 RAIL_SIDES = {"left", "right", "both", "none"}
@@ -59,6 +61,18 @@ def number(value: Any, low: float, high: float) -> bool:
 
 def manifest_ref(manifest: dict, checksum: str) -> dict:
     return {"format": 1, "version": manifest["version"], "sha256": checksum}
+
+
+def catalog_version_key(version: str) -> tuple[date, int] | None:
+    """Order calendar versions without guessing the age of a custom label."""
+    match = OFFICIAL_VERSION.fullmatch(version)
+    if match is None:
+        return None
+    year, month, day, build = map(int, match.groups())
+    try:
+        return date(year, month, day), build
+    except ValueError:
+        return None
 
 
 def validate_ref(value: Any) -> dict:

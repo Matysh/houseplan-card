@@ -21,13 +21,13 @@ from .core.furniture_catalog import (
     MAX_MANIFEST,
     CatalogError,
     CatalogStore,
+    catalog_version_key,
     decode_json,
     digest,
     encode,
     manifest_ref,
     parse_manifest,
     validate_pointer,
-    validate_ref,
 )
 from .core.plans import atomic_write
 
@@ -36,6 +36,8 @@ _CATALOG = "houseplan_stock_furniture"
 _CHECK_INTERVAL = 24 * 60 * 60
 _LATEST_POINTER = "latest-material-finishes.json"
 _FALLBACK_POINTER = "latest.json"
+_RECOMMENDATION = Path(__file__).with_name("furniture_catalog_recommendation.json")
+_CHECK_ERRORS = (OSError, ValueError, TypeError, zipfile.BadZipFile, ClientError, KeyError)
 
 
 async def _bounded_body(message: web.Request | ClientResponse, limit: int) -> bytes:
@@ -57,6 +59,21 @@ def _read_options(store: CatalogStore) -> dict:
         return {}
 
 
+def _read_recommendation() -> dict | None:
+    try:
+        pointer = validate_pointer(_RECOMMENDATION.read_bytes())
+        if catalog_version_key(pointer["version"]) is None:
+            raise CatalogError("invalid_reference")
+        return pointer
+    except _CHECK_ERRORS:
+        _LOGGER.warning("House Plan's furniture catalog recommendation is unavailable", exc_info=True)
+        return None
+
+
+def _pointer_ref(pointer: dict) -> dict:
+    return {key: pointer[key] for key in ("format", "version", "sha256")}
+
+
 class FurnitureCatalog:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -65,24 +82,36 @@ class FurnitureCatalog:
         self.historical: dict[str, dict] = {}
         self.requested: dict[str, dict] = {}
         self.enabled = True
+        self.managed_by_host = False
+        self.recommendation: dict | None = None
         self.error: str | None = None
+        self.read_error = False
+        self.latest_error = False
+        self.manual_result: str | None = None
         self.checked_until = 0.0
         self.retry_in = 300
         self.etag: str | None = None
         self.etag_source: str | None = None
-        self.job: asyncio.Task[None] | None = None
+        self.job: asyncio.Task[str | None] | None = None
+        self.manual_job: asyncio.Task[None] | None = None
         self.publishing = False
         self.historical_until = 0.0
         self.lock = asyncio.Lock()
         self.initialized = False
 
     async def initialize(self) -> None:
+        # An initialized reader must not wait behind a catalog download:
+        # GETs then expose the live loading snapshot, and POSTs can join it.
+        if self.initialized:
+            return
         async with self.lock:
             if self.initialized:
                 return
+            options: dict = {}
             try:
                 options = await self.hass.async_add_executor_job(_read_options, self.store)
                 self.enabled = options.get("automatic", True) is not False
+                self.managed_by_host = options.get("managedBy") == "host"
                 if options.get("pointer") == _LATEST_POINTER:
                     self.checked_until = float(options.get("next_check", 0))
                     source = options.get("etag_source")
@@ -91,23 +120,31 @@ class FurnitureCatalog:
                         self.etag_source = source
             except (OSError, ValueError, TypeError, KeyError):
                 self.error = "catalog_invalid"
+            self.recommendation = await self.hass.async_add_executor_job(_read_recommendation)
             try:
                 self.active = await self.hass.async_add_executor_job(self.store.active)
                 await self._restore_cached()
             except (OSError, ValueError, TypeError, KeyError):
                 self.error = "catalog_invalid"
+                self.read_error = True
+            if (self.recommendation and self._should_install(self.recommendation)
+                    and options.get("recommendation_sha256") != self.recommendation["sha256"]):
+                self.checked_until = 0.0
             self.initialized = True
 
     async def _save_options(self) -> None:
+        options = {
+            "automatic": self.enabled,
+            "pointer": _LATEST_POINTER,
+            "next_check": self.checked_until,
+            "etag": self.etag,
+            "etag_source": self.etag_source,
+            "recommendation_sha256": self.recommendation["sha256"] if self.recommendation else None,
+        }
+        if self.managed_by_host:
+            options["managedBy"] = "host"
         await self.hass.async_add_executor_job(
-            atomic_write, self.store.path / "settings.json",
-            encode({
-                "automatic": self.enabled,
-                "pointer": _LATEST_POINTER,
-                "next_check": self.checked_until,
-                "etag": self.etag,
-                "etag_source": self.etag_source,
-            }),
+            atomic_write, self.store.path / "settings.json", encode(options),
         )
 
     async def _restore_cached(self) -> None:
@@ -134,6 +171,8 @@ class FurnitureCatalog:
         self.start()
 
     def start(self) -> None:
+        if self.managed_by_host or self.manual_job:
+            return
         now = time.time()
         missing = any(sha not in self.historical and (not self.active or sha != self.active[0]["sha256"])
                       for sha in self.requested)
@@ -141,12 +180,52 @@ class FurnitureCatalog:
             self.job = self.hass.async_create_task(self._refresh(), "houseplan-furniture-catalog")
 
     def snapshot(self) -> dict:
-        return {"automatic": self.enabled, "loading": bool(self.job), "error": self.error,
+        installed = self.active[0] if self.active else None
+        recommended = _pointer_ref(self.recommendation) if self.recommendation else None
+        actual = catalog_version_key(installed["version"]) if installed else None
+        minimum = catalog_version_key(recommended["version"]) if recommended else None
+        if self.read_error:
+            compatibility = "unavailable"
+        elif not installed:
+            compatibility = "missing"
+        elif actual is None or minimum is None:
+            compatibility = "unknown"
+        else:
+            compatibility = "outdated" if actual < minimum else "current"
+        return {"automatic": self.enabled, "loading": bool(self.job or self.manual_job), "error": self.error,
                 "reference": self.active[0] if self.active else None,
                 "manifest": self.active[1] if self.active else None,
+                "status": {"recommended": recommended, "compatibility": compatibility,
+                           "managedBy": "host" if self.managed_by_host else "integration",
+                           "refreshing": bool(self.manual_job), "result": self.manual_result,
+                           "latestError": self.latest_error},
                 "historical": [{"reference": self.requested[sha], "manifest": manifest}
                                for sha, manifest in self.historical.items()
                                if not self.active or self.active[0]["sha256"] != sha]}
+
+    async def read_host_status(self) -> None:
+        if not self.managed_by_host:
+            return
+        async with self.lock:
+            try:
+                active = await self.hass.async_add_executor_job(self.store.active)
+                if active is not None or self.active is None:
+                    self.active = active
+                    self.read_error = False
+                else:
+                    self.read_error = True
+            except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                self.read_error = True
+
+    def request_refresh(self) -> None:
+        if self.managed_by_host:
+            raise CatalogError("catalog_managed_by_host")
+        if self.manual_job:
+            return
+        self.manual_result = None
+        self.manual_job = self.hass.async_create_task(
+            self._manual_refresh(self.job), "houseplan-furniture-refresh",
+        )
 
     async def settings(self, automatic: bool) -> None:
         self.enabled = automatic
@@ -171,9 +250,9 @@ class FurnitureCatalog:
                 raise CatalogError("catalog_unavailable")
             return await _bounded_body(response, limit), response.headers.get("ETag")
 
-    async def _objects(self, manifest: dict) -> None:
+    async def _objects(self, manifest: dict, *, one_shot: bool = False) -> None:
         for sha, row in manifest["objects"].items():
-            if not self.enabled:
+            if not (self.enabled or one_shot):
                 raise asyncio.CancelledError
             if await self.hass.async_add_executor_job(self.store.has, sha, row):
                 continue
@@ -187,6 +266,7 @@ class FurnitureCatalog:
         try:
             ref = await self.hass.async_add_executor_job(self.store.commit, raw, manifest)
             self.active = ref, manifest
+            self.read_error = False
         finally:
             self.publishing = False
 
@@ -212,64 +292,125 @@ class FurnitureCatalog:
                 self.error = "catalog_unavailable"
                 _LOGGER.debug("House Plan archived furniture catalog unavailable", exc_info=True)
 
-    async def _refresh(self) -> None:
+    async def _refresh(self) -> str | None:
         try:
             async with self.lock:
                 if not self.enabled:
-                    return
+                    return None
+                result = None
                 if time.time() >= self.checked_until:
-                    await self._check_latest()
+                    result = await self._check_latest()
                 if self.enabled:
                     await self._fetch_history()
                     await self.hass.async_add_executor_job(self.store.prune)
+                return result
         finally:
             self.job = None
 
-    async def _check_latest(self) -> None:
+    async def _manual_refresh(self, automatic: asyncio.Task[str | None] | None) -> None:
         try:
-            source = _LATEST_POINTER
-            pointer_raw, etag = await self._get(source, MAX_MANIFEST, conditional=bool(self.active), optional=True)
-            if pointer_raw is None and etag is None:
-                source = _FALLBACK_POINTER
-                pointer_raw, etag = await self._get(source, MAX_MANIFEST, conditional=bool(self.active))
-            if pointer_raw is not None:
-                pointer = validate_pointer(pointer_raw)
-                ref = validate_ref({k: pointer[k] for k in ("format", "version", "sha256")})
-                if not self.active:
-                    archive = pointer["archive"]
-                    raw_zip, _ = await self._get(f"packages/{archive['sha256']}.zip", archive["bytes"])
-                    if raw_zip is None or digest(raw_zip) != archive["sha256"]:
-                        raise CatalogError("archive_integrity")
-                    installed = await self.hass.async_add_executor_job(self.store.import_archive, raw_zip, ref, False)
-                    if self.enabled:
-                        raw = await self.hass.async_add_executor_job(self.store.manifest_path(ref["sha256"]).read_bytes)
-                        await self._commit(raw, installed[1])
-                elif self.active[0] != ref:
-                    update, _ = await self._get(f"manifests/{ref['sha256']}.json", MAX_MANIFEST)
-                    if update is None or digest(update) != ref["sha256"]:
-                        raise CatalogError("manifest_integrity")
-                    manifest = parse_manifest(update)
-                    if manifest_ref(manifest, digest(update)) != ref:
-                        raise CatalogError("manifest_integrity")
-                    if any(key not in manifest["items"] for key in self.active[1]["items"]):
-                        raise CatalogError("catalog_removed_symbol")
-                    if any(manifest.get("aliases", {}).get(key) != target
-                           for key, target in self.active[1].get("aliases", {}).items()):
-                        raise CatalogError("catalog_changed_alias")
-                    await self._objects(manifest)
-                    if self.enabled:
-                        await self._commit(update, manifest)
+            result = None
+            if automatic:
+                try:
+                    result = await asyncio.shield(automatic)
+                except asyncio.CancelledError:
+                    if not automatic.cancelled():
+                        raise
+            if result is None:
+                async with self.lock:
+                    result = await self._check_latest(one_shot=True)
+            self.manual_result = result
+        finally:
+            self.manual_job = None
+
+    def _should_install(self, pointer: dict) -> bool:
+        if self.active is None:
+            return True
+        if self.active[0] == _pointer_ref(pointer):
+            return False
+        current = catalog_version_key(self.active[0]["version"])
+        target = catalog_version_key(pointer["version"])
+        return current is not None and target is not None and target > current
+
+    def _preferred_pointer(self, latest: dict | None) -> dict | None:
+        if self.recommendation is None:
+            return latest
+        if latest is not None:
+            remote = catalog_version_key(latest["version"])
+            pinned = catalog_version_key(self.recommendation["version"])
+            if remote is not None and pinned is not None and remote >= pinned:
+                return latest
+        return self.recommendation
+
+    async def _latest(self) -> tuple[dict | None, str | None, str]:
+        source = _LATEST_POINTER
+        pointer_raw, etag = await self._get(source, MAX_MANIFEST, conditional=bool(self.active), optional=True)
+        if pointer_raw is None and etag is None:
+            source = _FALLBACK_POINTER
+            pointer_raw, etag = await self._get(source, MAX_MANIFEST, conditional=bool(self.active))
+        return validate_pointer(pointer_raw) if pointer_raw is not None else None, etag, source
+
+    async def _install_pointer(self, pointer: dict, *, one_shot: bool) -> bool:
+        ref = _pointer_ref(pointer)
+        if not self.active:
+            archive = pointer["archive"]
+            raw_zip, _ = await self._get(f"packages/{archive['sha256']}.zip", archive["bytes"])
+            if raw_zip is None or len(raw_zip) != archive["bytes"] or digest(raw_zip) != archive["sha256"]:
+                raise CatalogError("archive_integrity")
+            installed = await self.hass.async_add_executor_job(self.store.import_archive, raw_zip, ref, False)
+            raw = await self.hass.async_add_executor_job(self.store.manifest_path(ref["sha256"]).read_bytes)
+            manifest = installed[1]
+        else:
+            update, _ = await self._get(f"manifests/{ref['sha256']}.json", MAX_MANIFEST)
+            if update is None or digest(update) != ref["sha256"]:
+                raise CatalogError("manifest_integrity")
+            raw = update
+            manifest = parse_manifest(raw)
+            if manifest_ref(manifest, ref["sha256"]) != ref:
+                raise CatalogError("manifest_integrity")
+            if any(key not in manifest["items"] for key in self.active[1]["items"]):
+                raise CatalogError("catalog_removed_symbol")
+            if any(manifest.get("aliases", {}).get(key) != target
+                   for key, target in self.active[1].get("aliases", {}).items()):
+                raise CatalogError("catalog_changed_alias")
+            await self._objects(manifest, one_shot=one_shot)
+        if self.enabled or one_shot:
+            await self._commit(raw, manifest)
+            return True
+        return False
+
+    async def _check_latest(self, *, one_shot: bool = False) -> str | None:
+        try:
+            try:
+                latest, etag, source = await self._latest()
+            except _CHECK_ERRORS:
+                if self.recommendation is None or not self._should_install(self.recommendation):
+                    raise
+                latest, etag, source = None, None, _LATEST_POINTER
+            pointer = self._preferred_pointer(latest)
+            result = "unchanged"
+            if pointer and self._should_install(pointer):
+                if not await self._install_pointer(pointer, one_shot=one_shot):
+                    return None
+                result = "updated"
             self.etag = etag
             self.etag_source = source if etag else None
             self.error = None
+            self.latest_error = False
             self.retry_in = 300
             self.checked_until = time.time() + _CHECK_INTERVAL
-            await self._save_options()
-        except (OSError, ValueError, TypeError, zipfile.BadZipFile, ClientError, KeyError) as error:
+            try:
+                await self._save_options()
+            except OSError:
+                _LOGGER.warning("Could not save House Plan catalog check time", exc_info=True)
+            return result
+        except _CHECK_ERRORS as error:
             self.error = str(error) if isinstance(error, CatalogError) else "catalog_unavailable"
+            self.latest_error = True
             self.checked_until = time.time() + self.retry_in
             self.retry_in = min(self.retry_in * 2, 3600)
             _LOGGER.debug("House Plan furniture catalog update failed", exc_info=True)
+            return "failed"
 
     async def install(self, raw: bytes) -> None:
         async with self.lock:
@@ -283,6 +424,8 @@ class FurnitureCatalog:
             self.etag = None
             self.etag_source = None
             self.error = None
+            self.latest_error = False
+            self.manual_result = None
             self.checked_until = time.time() + _CHECK_INTERVAL
             await self._save_options()
 
@@ -302,7 +445,9 @@ class FurnitureCatalogView(HomeAssistantView):
     async def get(self, request: web.Request) -> web.Response:
         catalog = get_catalog(request.app[KEY_HASS])
         await catalog.initialize()
-        if request.query.get("view") == "3d":
+        if request.query.get("status") == "1":
+            await catalog.read_host_status()
+        elif request.query.get("view") == "3d":
             catalog.start()
         return web.json_response(catalog.snapshot(), headers={"Cache-Control": "no-store"})
 
@@ -316,9 +461,12 @@ class FurnitureCatalogView(HomeAssistantView):
                 await catalog.install(await _bounded_body(request, MAX_ARCHIVE))
             else:
                 value = decode_json(await _bounded_body(request, 4096), 4096)
-                if not isinstance(value, dict) or type(value.get("automatic")) is not bool:
+                if value == {"refresh": True} and type(value["refresh"]) is bool:
+                    catalog.request_refresh()
+                elif isinstance(value, dict) and type(value.get("automatic")) is bool:
+                    await catalog.settings(value["automatic"])
+                else:
                     raise CatalogError("invalid_preference")
-                await catalog.settings(value["automatic"])
         except (ValueError, TypeError, OSError, zipfile.BadZipFile, KeyError) as error:
             return web.json_response({"error": str(error) if isinstance(error, CatalogError) else "invalid_package"},
                                      status=400)

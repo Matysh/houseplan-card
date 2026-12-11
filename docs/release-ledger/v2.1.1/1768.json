@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1768,
+  "baseStable": "v2.1.1",
+  "category": "major",
+  "rationale": "Adds an About status for the separately shipped furniture catalog and a one-off administrator update without enabling automatic downloads.",
+  "summary": {
+    "ru": "В «О программе» появились версии каталога мебели и ручное обновление для администраторов.",
+    "en": "About now shows furniture catalog versions and lets administrators update the catalog manually."
+  }
+}

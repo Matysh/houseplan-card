@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { composeUserStableNotes, userStableSection } from '../../scripts/user-stable-changelog.mjs';
 import { buildCandidateMembership, membershipIssueNumbers } from './release-data.mjs';
@@ -6,6 +6,41 @@ import { digest, within } from './storage.mjs';
 import { siteReleasePublication } from './site-release.mjs';
 
 const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const catalogPinPath = 'custom_components/houseplan/furniture_catalog_recommendation.json';
+const hash = /^[a-f0-9]{64}$/;
+
+function catalogPointer(value) {
+  const { format, version, sha256, archive } = value ?? {};
+  const match = typeof version === 'string' && /^(\d{4})\.(\d{2})\.(\d{2})\.(\d{1,9})$/.exec(version);
+  const date = match ? new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00Z`) : new Date(NaN);
+  if (format !== 1 || !match || match[1] === '0000' || !Number.isFinite(date.valueOf())
+    || date.toISOString().slice(0, 10) !== `${match[1]}-${match[2]}-${match[3]}`
+    || typeof sha256 !== 'string' || !hash.test(sha256)
+    || !Number.isSafeInteger(archive?.bytes) || archive.bytes < 1 || archive.bytes > 24 * 1024 ** 2
+    || typeof archive.sha256 !== 'string' || !hash.test(archive.sha256)) throw Error('Invalid official furniture catalog pointer');
+  return { format, version, sha256, archive: { bytes: archive.bytes, sha256: archive.sha256 } };
+}
+
+/** Offline by default: only the operator can replace the committed release pin. */
+export function prepareFurnitureCatalogPin({ root, pointer, manifest, write = false }) {
+  const destination = join(root, catalogPinPath);
+  if (!pointer && !manifest) {
+    const recommended = existsSync(destination)
+      ? catalogPointer(JSON.parse(readFileSync(destination, 'utf8'))).version : null;
+    return { files: [], recommended };
+  }
+  if (typeof pointer !== 'string' || !pointer || typeof manifest !== 'string' || !manifest)
+    throw Error('Supply both the verified furniture catalog pointer and its published manifest');
+  const pinned = catalogPointer(JSON.parse(readFileSync(within(root, resolve(root, pointer)), 'utf8')));
+  const raw = readFileSync(within(root, resolve(root, manifest)));
+  const detail = JSON.parse(raw);
+  if (digest(raw) !== pinned.sha256 || detail.format !== pinned.format || detail.version !== pinned.version)
+    throw Error('Furniture catalog pointer does not identify this manifest');
+  const after = JSON.stringify(pinned, null, 2) + '\n';
+  const changed = !existsSync(destination) || readFileSync(destination, 'utf8').replace(/\r\n/g, '\n') !== after;
+  if (changed && write) writeFileSync(destination, after);
+  return { files: changed ? [catalogPinPath] : [], recommended: pinned.version };
+}
 const jsonFiles = ['package.json', 'package-lock.json', 'custom_components/houseplan/manifest.json'];
 const sourceFiles = [
   ['custom_components/houseplan/const.py', /^(VERSION\s*=\s*)["'][^"']+["']/m],
