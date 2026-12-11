@@ -268,6 +268,21 @@ async def test_offline_zip_view_checks_admin_and_preserves_the_active_catalog(tm
     assert history["reference"] == installed["reference"]
     assert history["historical"][0]["reference"] == old_ref
     assert history["automatic"] is False and service.job is None and service.manual_job is None
+
+    newer, _ = catalog("2026.12.07.11")
+    new_zip = archive(newer, files)
+    service.recommendation = pointer(newer, new_zip)
+    # A restored plan may reference a catalog newer than the active one.
+    new_ref = manifest_ref(newer, digest(encode(newer)))
+    service.requested[new_ref["sha256"]] = new_ref
+    assert service.snapshot()["status"]["recommendationState"] == "outdated"
+    response = await view.post(request(new_zip))
+    assert response.status == 200
+    updated = json.loads(response.body)
+    assert updated["installResult"] == "installed"
+    assert updated["reference"] == service.store.active()[0] == new_ref
+    assert updated["status"]["recommendationState"] == "current"
+    assert updated["automatic"] is False and service.job is None and service.manual_job is None
     service.recommendation = None
     assert service.snapshot()["status"]["archiveUrl"] is None
 

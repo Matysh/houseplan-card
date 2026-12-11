@@ -50,6 +50,8 @@ An externally provisioned installation can set `"managedBy": "host"` in
 `<config>/houseplan/furniture_catalog/settings.json` before loading the integration.
 The host installs data via the catalog store and updates its `active.json`
 atomically. Home Assistant does not fetch catalog updates in this mode.
+An administrator can still install a local ZIP; a successful activation
+becomes the current catalog until a subsequent installation by the host.
 **Check status** rereads the active reference without restarting HA.
 Turning off automatic downloads alone does not enable host management.
 

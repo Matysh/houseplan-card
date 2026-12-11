@@ -421,18 +421,19 @@ class FurnitureCatalog:
             current = catalog_version_key(active["version"]) if active else None
             requested = set(self.requested)
 
-            def historical(ref: dict) -> bool:
-                return active is not None and ref != active and ref["sha256"] in requested
+            def older(ref: dict) -> bool:
+                candidate = catalog_version_key(ref["version"])
+                return current is not None and candidate is not None and candidate < current
 
             def check_reference(ref: dict) -> None:
-                candidate = catalog_version_key(ref["version"])
-                if current is not None and candidate is not None and candidate < current and not historical(ref):
+                if older(ref) and ref["sha256"] not in requested:
                     raise CatalogError("catalog_older")
 
             ref, manifest = await self.hass.async_add_executor_job(partial(
                 self.store.import_archive, raw, activate=False, check_reference=check_reference,
             ))
-            if historical(ref):
+            historical = older(ref) and ref["sha256"] in requested
+            if historical:
                 self.historical[ref["sha256"]] = manifest
             else:
                 manifest_raw = await self.hass.async_add_executor_job(self.store.manifest_path(ref["sha256"]).read_bytes)
@@ -447,7 +448,7 @@ class FurnitureCatalog:
                 await self._save_options()
             except OSError:
                 _LOGGER.warning("Could not save furniture catalog check settings", exc_info=True)
-            return "historical" if historical(ref) else "installed"
+            return "historical" if historical else "installed"
 
 
 def get_catalog(hass: HomeAssistant) -> FurnitureCatalog:
