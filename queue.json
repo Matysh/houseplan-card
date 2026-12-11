@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41280,
+  "revision": 41281,
   "nextTicket": 993,
   "nextFence": 993,
   "tasks": {
@@ -8180,6 +8180,10 @@
       "digest": "ef9fba24af83cb3c5bec060e089c8e02c46b5c75b523f8f03e8a29f55c176555",
       "issue": 1771
     },
+    "github:48826207498:1:completions:message:8b2389ae0e1c0b40bf0eb3a8bc82590437db4a6f0014dc5420634824010d83a8": {
+      "digest": "ae9c713dc6877df68125d14681e45b5d6ed694d13aa42d9fe66a0b477120618e",
+      "issue": 1771
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8264,7 +8268,8 @@
         "reviewChanges": "### Цель и результат\nГард `node --test test/data-hp-contract.test.mjs` был красным на `dev` без мутанта: «undeclared data-hp values: about-furniture-catalog, catalog-read-status, catalog-refresh, catalog-download, catalog-upload, catalog-file». Эти хуки добавили #1768 (ae67173a2d) и #1770 (f000d71e37) в `src/furniture-catalog-about.ts`, но не зарегистрировали в реестре. Теперь гард зелёный, а S6 выбирает его для изменённого шаблона с хуками, так что такой пропуск не дойдёт до ночного прогона. Ветка `claude/1771-data-hp-contract`.\n\n### Решение и альтернативы\n- **Реестр.** Шесть значений добавлены в `internalExactValues` файла `docs/data-hp-contract.json`. Их используют только наши smoke (`smoke_about_furniture_catalog`, `smoke_support_feedback`). Так же оформлены хуки ИИ-этажа (#1751). Публичный хук — это обещание стабильности для card-mod и внешних E2E (STYLING-HOOKS §7.7), и такое решение принимает владелец, а не ремонт гарда.\n- **Почему S6 не поймал.** Гард читает весь `src/` через `readdirSync`. Такое ребро учитывается для отпечатков, но выбора не даёт («Whole-tree readers … only select a check when it is the actual repository-data contract»). Адресно гард выбирался только для `src/agent-floor-(dialog|preview).ts`. `plan` для `src/furniture-catalog-about.ts` его не содержал.\n- **Правило выбора.** В `selectTaskTests` для каждого изменённого product-исходника `src/**/*.ts`: если файл содержит `data-hp` или удалён, добавляется `test/data-hp-contract.test.mjs` с причиной «Шаблон с data-hp: …». Правило действует на всех треках, потому что это статический контракт примерно на 5 с. Отклонённые варианты. Объявить гарду `src/**/*.ts` как вход: тогда он станет обязательным для любой правки `src`, включая чистую геометрию. Анализировать текст diff: селектор получает только список путей, а базовой версии у него нет.\n\n### Риски и места для внимания\n- Не покрыт случай, когда из существующего файла убрали последний хук и в нём больше нет `data-hp`. Удаление файла целиком покрыто. Если исчезнет публичный хук, гард упадёт в следующий раз, когда его выберут, или ночью.\n- `rendersHooks` читает изменённые файлы синхронно, но только product-исходники одной задачи, так что это дёшево.\n- Старое адресное правило для `agent-floor-*` осталось. Для `agent-floor-dialog.ts` с хуками оно теперь дублирует новое, но вреда нет.\n\n### Проверки и ограничения\nВ WSL (`~/hp-1771`, Node 22, `dev` @ 7b35ffb3ac):\n- До исправления `node --test test/data-hp-contract.test.mjs` давал 12/14, красные #489 (4 и 6) с текстом из отчёта. После исправления 14/14.\n- `node --test process-next/test/task-selection.test.mjs process-next/test/catalog.test.mjs` — 62/62. Новый тест «#1771 a changed template with data-hp hooks…» проверяет треки ship/show/ask, удалённый файл и отрицательный случай с файлом без хуков. Если отключить правило, тест падает.\n- `plan` на реальном дереве (ship/product): `furniture-catalog-about.ts` и `editors/general-settings-dialog.ts` выбирают гард, `furniture-catalog.ts` и `plan-graph.ts` — нет.\n- `node scripts/mutation-gate.mjs --id=… --execute-nightly` для `e2e-contract-dynamic-writer-silently-ignored-1011`, `e2e-contract-primitive-call-identity-1011`, `e2e-contract-button-coverage-1011`: чистый прогон зелёный, каждый мутант пойман.",
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
-        "transitionConfirmed": true
+        "transitionConfirmed": true,
+        "delivered": true
       }
     }
   },
