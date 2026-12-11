@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 41170,
-  "nextTicket": 990,
+  "revision": 41171,
+  "nextTicket": 991,
   "nextFence": 990,
   "tasks": {
     "934": {
@@ -7107,6 +7107,20 @@
         "sourceSha": "8a5d73e4af4d4907f37b0df08926a3fc7e247c94"
       }
     },
+    "1769": {
+      "issue": 1769,
+      "track": "ask",
+      "layer": "product",
+      "branch": "codex/1769-furniture-polish",
+      "materialSha": "6eb41c67a69d9b79c348ed4673cef0e40b4f088b",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 990,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1796992843390,
+      "reviewEntry": 1
+    },
     "1770": {
       "issue": 1770,
       "branch": "codex/1770-catalog-offline",
@@ -8072,7 +8086,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1769
+  ],
   "active": null,
   "events": {
     "github:48774243739:1:label:spec-request": {
@@ -8233,6 +8249,19 @@
         "toStatus": "S4-spec-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:6984ea25-2172-4f2f-a213-5758fc47c76f": {
+      "digest": "16cf15dc7e56385129ed5ba7781364788330f97798f47ecd45bdcfd236c7cca8",
+      "issue": 1769,
+      "message": {
+        "kind": "queued",
+        "issue": 1769,
+        "at": 1796992843390,
+        "entry": 1,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "6eb41c67a69d9b79c348ed4673cef0e40b4f088b"
       }
     }
   },
