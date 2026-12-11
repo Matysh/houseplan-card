@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 40904,
-  "nextTicket": 986,
+  "revision": 40905,
+  "nextTicket": 987,
   "nextFence": 986,
   "tasks": {
     "934": {
@@ -7149,14 +7149,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1768-catalog-about",
-      "materialSha": "ae67173a2d7316e2124839c321f8c90e4e97a0f2",
+      "materialSha": "24b00c49cd2a1470e73fd4c513fb10c8ed1cf39d",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 985,
-      "queued": false,
+      "ticket": 986,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796983930467,
-      "reviewEntry": 1,
+      "readyAt": 1796984351116,
+      "reviewEntry": 2,
       "patchId": "551e160266381fc5cbe102658695ba2b2f96d235",
       "changedFiles": [
         "custom_components/houseplan/core/furniture_catalog.py",
@@ -7182,7 +7182,6 @@
         "tests_backend/test_furniture_catalog.py",
         "tools/furniture-catalog/README.md"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8114,7 +8113,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1768
+  ],
   "active": null,
   "events": {
     "github:48756898386:1:label:spec-request": {
@@ -8276,6 +8277,19 @@
           "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/i18n.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Поведение: test/smoke-harness-contract.test.mjs: failed; Браузер: support feedback: failed",
           "eventId": "finish:4cb4a3c7-1bf1-469b-9294-638bbcd9e31c:finish:3:return:return:1768"
         }
+      }
+    },
+    "finish:e859a661-af31-49d5-af70-bdefa3f0aec8": {
+      "digest": "46216f9da07a937dcbaac8065704c4ca9ea30d6f7b240e5c380e64663c50bfb4",
+      "issue": 1768,
+      "message": {
+        "kind": "queued",
+        "issue": 1768,
+        "at": 1796984351116,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "24b00c49cd2a1470e73fd4c513fb10c8ed1cf39d"
       }
     }
   },
