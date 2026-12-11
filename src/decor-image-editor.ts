@@ -7,10 +7,12 @@ import {
   adoptDecorAssets, initialDecorImageCm, type DecorAsset,
 } from './decor-assets';
 import {
-  FURNITURE_GROUPS, furnitureGraphic, furnitureOfGroup, type FurnitureSymbol,
-  furnitureSignedFieldCm, furnitureSignedFieldValue, type FurnitureGroup,
+  FURNITURE_GROUPS, furnitureOfGroup, type FurnitureSymbol,
+  furnitureSignedFieldCm, furnitureSignedFieldValue, type FurnitureGroup, type FurnitureGraphic,
 } from './furniture';
 import { GENERATED_FURNITURE_MENU } from './furniture-menu-art.generated';
+import { CATALOG_FURNITURE_MENU } from './furniture-catalog-menu';
+import { furniturePaletteGraphic } from './furniture-palette-art';
 import { canonicalFurnitureId } from './furniture-id';
 import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 import { langOf, type I18nKey } from './i18n';
@@ -23,6 +25,8 @@ import { toggleRow, helpLabel, unitInput } from './editors/form-kit';
 import { settingsCopy } from './editors/settings-copy';
 import { furnitureHeightBounds, furnitureHeightDraftInvalid, sceneHeightDraftInvalid, sceneHeightInput, sceneHeightText, type FurnitureHeightDraft } from './editors/scene-height-input';
 import { furnitureVerticalSize } from './furniture-height';
+import { propertiesT } from './editors/properties/strings';
+import { isTelevision, TV_DIAGONALS, tvDiagonalChoices, tvHeightCm, tvWidthCm } from './tv-size';
 import { finishFields } from './editors/finish-fields';
 import { isRailingSide, railingSides } from './stair-railing-options';
 import type { StairRailing } from './stairs';
@@ -66,6 +70,7 @@ export interface DecorShapeDialog {
 
 interface DecorImageEditorHooks<Snapshot> {
   decorSnap: (raw: number[], pointerType?: string) => number[];
+  raiseOnSupport: (shape: DecorShape) => DecorShape;
   geometrySnapshot: () => Snapshot;
   clearFurniturePreview: () => void;
   recordGeometry: (name: string, before: Snapshot) => void;
@@ -113,7 +118,7 @@ export class DecorImageEditor<Snapshot> {
       w, h,
     };
     sp.decor = [...this.host._decorList, model
-      ? { ...box, kind: 'model3d', name: asset.name, height_cm: model.heightCm, elevation_cm: 0 }
+      ? this.hooks.raiseOnSupport({ ...box, kind: 'model3d', name: asset.name, height_cm: model.heightCm, elevation_cm: 0 })
       : { ...box, kind: 'image', opacity: 1 }];
     this.host._decorSel = id;
     this.host._decorTool = 'select';
@@ -350,19 +355,21 @@ export class DecorImageEditor<Snapshot> {
   }
 
   private furnitureName(id: string): string {
+    if (id === 'computer_desktop') return this._tool('furn.sym_computer_desktop');
     const item = this.host._furnitureCatalog?.item(id);
     return item ? item.name[langOf(this.host._presentation, this.host._config?.language) === 'ru' ? 'ru' : 'en']
       : this._tool(('furn.sym_' + id) as ToolsI18nKey);
   }
 
   private furnitureCategories(symbols: readonly FurnitureSymbol[]) {
-    const categories = new Map<string, { id: string; group: FurnitureGroup; art?: (typeof GENERATED_FURNITURE_MENU)[number]['art']; cover: string }>();
+    const categories = new Map<string, { id: string; group: FurnitureGroup; art?: FurnitureGraphic; cover: string }>();
     for (const symbol of symbols) {
       if (categories.has(symbol.category)) continue;
-      const item = GENERATED_FURNITURE_MENU.find(category => category.id === symbol.category);
+      const item = GENERATED_FURNITURE_MENU.find(category => category.id === symbol.category)
+        ?? CATALOG_FURNITURE_MENU.find(category => category.id === symbol.category);
       categories.set(symbol.category, { id: symbol.category, group: symbol.group, art: item?.art, cover: symbol.id });
     }
-    const order: readonly string[] = GENERATED_FURNITURE_MENU.map(item => item.id);
+    const order: readonly string[] = [...GENERATED_FURNITURE_MENU, ...CATALOG_FURNITURE_MENU].map(item => item.id);
     return [...categories.values()].sort((a, b) => {
       const first = order.indexOf(a.id), second = order.indexOf(b.id);
       return (first < 0 ? order.length : first) - (second < 0 ? order.length : second);
@@ -399,15 +406,11 @@ export class DecorImageEditor<Snapshot> {
       : [];
     const unit = this.host._t(this.host._imperial ? 'gs.unit_ft' : 'gs.unit_m');
     const preview = (id: string): TemplateResult => {
-      const href = this.host._display(this.host._furnitureCatalog?.preview(id));
-      if (href) return html`<img class="furnprev hpf-tile-art" src=${href} alt="" draggable="false">`;
-      const art = furnitureGraphic(id);
-      if (!art) {
-        return svg`<svg class="furnprev hpf-tile-art" aria-hidden="true"></svg>` as unknown as TemplateResult;
-      }
-      return svg`<svg class="furnprev hpf-tile-art" viewBox=${`0 0 ${art.viewW} ${art.viewH}`}
+      const art = furniturePaletteGraphic(id, allSymbols.find(symbol => symbol.id === id)?.category);
+      const pad = art.padding ?? 0;
+      return svg`<svg class="furnprev hpf-tile-art hpf-tile-art-large" viewBox=${`${-art.viewW*pad} ${-art.viewH*pad} ${art.viewW*(1+2*pad)} ${art.viewH*(1+2*pad)}`}
         preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path
-        d=${art.d} fill="none" stroke="currentColor" stroke-width="1.2"
+        d=${art.d} fill="none" stroke="currentColor" stroke-width="1.5"
         vector-effect="non-scaling-stroke" stroke-linecap="round"
         stroke-linejoin="round"></path></svg>` as unknown as TemplateResult;
     };
@@ -557,6 +560,11 @@ export class DecorImageEditor<Snapshot> {
       ? furnitureSignedFieldCm(
           dialog.sizeHField, this.host._imperial, CANVAS_LIMIT * this.host._cellCm,
         ) : null;
+    const language = langOf(this.host._presentation, this.host._config?.language);
+    const television = !!(vertical && displayedFurniture && isTelevision(displayedFurniture) && furnitureWcm !== null);
+    const diagonal = television
+      ? tvDiagonalChoices(Math.abs(furnitureWcm!), value => propertiesT(language, 'tv_current', { value })) : null;
+    if (vertical && television) vertical.height = tvHeightCm(displayedFurniture!.symbol, Math.abs(furnitureWcm!));
     const invalidFurnitureSize = (dialog.kind === 'furniture' || dialog.kind === 'image')
       && (furnitureWcm === null || furnitureHcm === null);
     const selectedImage = dialog.kind === 'image'
@@ -664,6 +672,14 @@ export class DecorImageEditor<Snapshot> {
               })} />
               <span class="opl">${unit}</span></div>`
             : dialog.kind === 'furniture' || dialog.kind === 'image' ? html`
+            ${diagonal ? html`<label for="decor-tv-diagonal">${propertiesT(language, 'tv_diagonal')}</label>
+              <hp-settings-select><select id="decor-tv-diagonal" data-hp="field" data-field="decor-tv-diagonal"
+                @change=${(event: Event) => {
+                  const preset = TV_DIAGONALS.find(size => String(size) === (event.target as HTMLSelectElement).value);
+                  if (preset !== undefined) this.furnitureSizeInput('w',
+                    furnitureSignedFieldValue(tvWidthCm(preset), !!dialog.flipH, this.host._imperial));
+                }}>${diagonal.options.map(option => html`<option value=${option.value}
+                  ?selected=${option.value === diagonal.value}>${option.label}</option>`)}</select></hp-settings-select>` : nothing}
             <label>${this.host._t('decor.size')}</label>
             <div class="colorrow"><input data-hp="field" data-field="decor-width" class=${inputClass} type="number" step="any"
               aria-invalid=${furnitureWcm === null ? 'true' : 'false'}

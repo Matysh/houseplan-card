@@ -984,6 +984,19 @@
       "notes": "Новый ID для расширения встроенной библиотеки House Plan."
     },
     {
+      "id": "computer_desktop",
+      "operation": "add",
+      "name_ru": "Монитор и клавиатура",
+      "name_en": "Monitor and keyboard",
+      "group": "appliance",
+      "width_cm": 82,
+      "depth_cm": 55,
+      "back": "top",
+      "file": "svg/plan/computer_desktop.svg",
+      "menu_icon": "computer",
+      "notes": "#1769: отдельная настольная модель без напольного системного блока."
+    },
+    {
       "id": "hood",
       "operation": "add",
       "name_ru": "Вытяжка",

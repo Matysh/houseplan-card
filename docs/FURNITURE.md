@@ -102,7 +102,7 @@ The generator validates a deliberately small, inert SVG subset and produces:
 
 - `src/furniture-plan-catalog.generated.ts` — ids, groups, categories and
   default sizes; the only part of the pack in the initial View graph;
-- `src/furniture-plan-art.generated.ts` — the 60 top-view drawings, a lazy
+- `src/furniture-plan-art.generated.ts` — the 61 top-view drawings, a lazy
   chunk (#474) loaded by `src/furniture-art-runtime.ts` when a plan draws
   furniture and imported statically by the editor;
 - `src/furniture-menu-art.generated.ts` for the lazy editor graph only.
@@ -218,6 +218,12 @@ for the same saved plan objects. The developer gallery uses the same profiles
 for SVG previews. The ordinary plan artwork above remains
 the source of the Flat editor and PDF. See [3D rendering](ISOMETRIC.md#current-renderer)
 for the camera, materials and layer order.
+
+For a separate monitor and peripherals, choose `computer_desktop` (Monitor
+and keyboard), which has no floor tower. It lands on an eligible tabletop like
+other furniture and imported models, and its elevation remains editable.
+Equipped desks support it at the tabletop rather than at the top of the
+existing monitor. This is placement only, not a link to the supporting object.
 
 In the desktop Background editor, a writer can explicitly **Place on desk**
 when an existing free `computer` lies over the usable surface of a straight

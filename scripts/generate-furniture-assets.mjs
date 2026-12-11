@@ -135,7 +135,7 @@ function loadPack() {
   if (manifest.author !== 'Sergey Matyunin (Matysh)' || manifest.license !== 'MIT') fail('release provenance is incomplete');
   text(manifest.title_ru, 'manifest.title_ru'); text(manifest.title_en, 'manifest.title_en'); text(manifest.source_url, 'manifest.source_url');
   if (!Array.isArray(manifest.menu_icons) || manifest.menu_icons.length !== 33) fail('exactly 33 menu icons are required');
-  if (!Array.isArray(manifest.symbols) || manifest.symbols.length !== 60) fail('exactly 60 plan symbols are required');
+  if (!Array.isArray(manifest.symbols) || manifest.symbols.length !== 61) fail('exactly 61 plan symbols are required');
 
   const menuIds = new Set();
   const menu = manifest.menu_icons.map((entry, index) => {

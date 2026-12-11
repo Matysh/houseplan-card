@@ -48,7 +48,7 @@ test('every symbol is well formed: unique id, a known group, positive default si
     assert.deepEqual([art.viewW, art.viewH], [s.w, s.h], `${s.id}: manifest and SVG viewBox differ`);
     assert.equal(furnitureArtIsLazy(s.id), true, `${s.id}: artwork must come from the lazy chunk`);
   }
-  assert.equal(FURNITURE.length, 60);
+  assert.equal(FURNITURE.length, 61);
   assert.equal(furnitureArtIsLazy('houseplan-no-such-symbol'), false);
 });
 
@@ -86,7 +86,7 @@ test('#593: default sizes of the 56 pre-existing ids are byte-for-byte the pack 
   assert.deepEqual(drift, []);
   // Новые ID — единственные, которых в таблице нет.
   const added = FURNITURE.map((s) => s.id).filter((id) => !(id in BEFORE)).sort();
-  assert.deepEqual(added, ['computer', 'exercise', 'hood', 'oven']);
+  assert.deepEqual(added, ['computer', 'computer_desktop', 'exercise', 'hood', 'oven']);
 });
 
 test('#606: saved cactus resolves through catalog, lazy gate and actual artwork without a second visible variant', () => {

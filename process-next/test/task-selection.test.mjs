@@ -89,6 +89,22 @@ test('#1629 scene height and adjacent routes select classified witnesses without
     assert.deepEqual(selection.explanation.uncovered, []);
     assert.deepEqual(selection.explanation.gaps, []);
 }));
+test('#1769 furniture stacking and TV sizing select their Node and browser contracts', async () => fixture({
+    'src/furniture-stacking.ts': '',
+    'src/tv-size.ts': '',
+    'test/scene-heights.test.mjs': '',
+    'demo/smoke_scene_heights.mjs': '',
+    'test/unrelated.test.mjs': '',
+}, async dir => {
+    for (const source of ['src/furniture-stacking.ts', 'src/tv-size.ts']) {
+        const selection = await select(dir, { changedFiles: [source] });
+        for (const witness of ['test/scene-heights.test.mjs', 'demo/smoke_scene_heights.mjs'])
+            assert.ok(selection.explanation.reasons[witness]?.includes('Адресный контракт: ' + source));
+        assert.ok(!selection.files.includes('test/unrelated.test.mjs'));
+        assert.deepEqual(selection.explanation.uncovered, []);
+        assert.deepEqual(selection.explanation.gaps, []);
+    }
+}));
 test('#1482 isometry changes select the shared-glass pixel contract without areaTests', async () => fixture({
     'src/styles/iso-lab-markers.styles.ts':'',
     'demo/smoke_iso_device_contours.mjs':'',

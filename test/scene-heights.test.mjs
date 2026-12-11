@@ -5,7 +5,12 @@ import {
   OPENING_SILL_BOUNDS, WALL_CUT_BOUNDS, furnitureHeightDraftInvalid, sceneHeightDraftInvalid,
   sceneHeightInput, sceneHeightText,
 } from '../test-build/editors/scene-height-input.js';
-import { decorSupports, furnitureVerticalSize, placeDecorOnSupport } from '../test-build/furniture-height.js';
+import { furnitureVerticalSize } from '../test-build/furniture-height.js';
+import { furnitureStackSize, raiseDecorOntoSupport } from '../test-build/furniture-stacking.js';
+import { resizeTv, tvDiagonalChoices, tvDiagonalInches, tvHeightCm } from '../test-build/tv-size.js';
+import { propertiesT } from '../test-build/editors/properties/strings.js';
+import { toggleTvMount } from '../test-build/tv-mount.js';
+import { GRID_N } from '../test-build/canvas-constants.js';
 import { FURNITURE_VOLUME_RUNTIME } from '../test-build/furniture-volume-runtime.js';
 import { furniturePlanPoint } from '../test-build/iso-lab-furniture.js';
 
@@ -54,51 +59,102 @@ test('legacy furniture keeps raised library geometry until explicitly changed', 
   });
 });
 
-test('place-on performs a one-time elevation edit and preserves existing geometry and links', () => {
-  const support = furniture('desk', 'desk', { height_cm: 84.125, elevation_cm: 12 });
-  const chosen = furniture('tv', 'tv', { angle: 33, flip_h: true, tv_cabinet_id: 'cabinet', height_cm: 56 });
-  const placed = placeDecorOnSupport(chosen, support);
-  assert.deepEqual(placed, { ...chosen, elevation_cm: 96.125 });
-  assert.equal(placeDecorOnSupport(placed, support), placed);
-  assert.equal(placeDecorOnSupport(chosen, chosen), chosen);
-  assert.equal(placeDecorOnSupport(chosen, { ...support, elevation_cm: 9999 }), chosen);
-  support.elevation_cm = 200;
-  assert.equal(placed.elevation_cm, 96.125);
+const lift = (item, items, previous, dimensions) => raiseDecorOntoSupport(item, previous, items, 1200, 700, dimensions);
+const desk = furniture('desk', 'desk', { height_cm: 84.125, elevation_cm: 12, w: .4, h: .3 });
+const desktop = furniture('desktop', 'computer_desktop', { x: .28, y: .26, w: .1, h: .08, angle: 17 });
+const model = { kind: 'model3d', id: 'model', asset_id: 'a'.repeat(64), name: 'Model',
+  x: .28, y: .25, w: .1, h: .09, height_cm: 8, elevation_cm: 0 };
+
+test('#1769 one placement raises desktop only; explicit height stays editable on the same support', () => {
+  const raised = lift(desktop, [desk]);
+  assert.deepEqual(raised, { ...desktop, elevation_cm: 96.125 });
+  assert.equal(lift(raised, [desk], desktop), raised);
+  const adjusted = { ...raised, elevation_cm: 91, x: .3 };
+  assert.equal(lift(adjusted, [desk], { ...adjusted, x: .28 }), adjusted);
+  const free = { ...raised, x: .8 };
+  assert.equal(lift(free, [desk], raised), free);
+  assert.equal(lift(free, [{...desk, x: .8, id: 'lower', height_cm: 70, elevation_cm: 0}], raised), free);
+  const composite = { ...desktop, symbol: 'computer' };
+  assert.equal(lift(composite, [desk]), composite);
+  assert.equal(furnitureVerticalSize(desktop).bottom, 0);
+  const parts = FURNITURE_VOLUME_RUNTIME.parts('computer_desktop');
+  assert.ok(parts.some(part => part.name === 'monitor-screen'));
+  assert.ok(parts.every(part => !part.name.startsWith('tower')));
 });
 
-test('imported models can be placed on furniture and can support other objects', () => {
-  const model = { kind: 'model3d', id: 'model', asset_id: 'a'.repeat(64), name: 'Fixture model',
-    x: .2, y: .2, w: .2, h: .2, flip_h: true, angle: 12, height_cm: 22, elevation_cm: 12 };
-  const table = furniture('desk', 'desk', { height_cm: 75, elevation_cm: 0 });
-  assert.deepEqual(decorSupports([table, model], model, 1000, 750), [table]);
-  assert.deepEqual(decorSupports([table, model], table, 1000, 750), [model]);
-  assert.deepEqual(placeDecorOnSupport(model, table), { ...model, elevation_cm: 75 });
-  assert.deepEqual(placeDecorOnSupport(table, model), { ...table, elevation_cm: 34 });
+test('#1769 GLB placement finds the highest eligible support and never guesses missing geometry', () => {
+  const higher = {...model, id: 'higher', w: .32, h: .27, height_cm: 24, elevation_cm: 80 };
+  assert.deepEqual(lift(model, [desk, higher]), { ...model, elevation_cm: 104 });
+  assert.deepEqual(lift(model, [desk]), { ...model, elevation_cm: 96.125 });
+  assert.equal(lift(model, [desk], undefined, () => null), model);
+  const old = {...model, x: .78 };
+  assert.equal(lift(model, [model], old), model);
+  assert.equal(lift(model, [{...higher, x: .36}], old), model);
 });
 
-test('support eligibility uses the centre in a rotated, mirrored L-shaped footprint', () => {
-  const width = 1200, depth = 700;
-  const support = furniture('corner', 'desk_corner', { angle: 37, flip_h: true, flip_v: true });
-  function selectAt(localCenter) {
-    const [x, y] = furniturePlanPoint(support, localCenter, width, depth);
-    return furniture('object', 'tv', { x: x / width - .02, y: y / depth - .02, w: .04, h: .04 });
+test('#1769 footprint coverage respects rotation and the mirrored corner cutout', () => {
+  const desk = furniture('corner', 'desk_corner', { angle: 37, flip_h: true, flip_v: true, w: .5, h: .44 });
+  function positioned(localCenter, w = .04, h = .04) {
+    const [x, y] = furniturePlanPoint(desk, localCenter, 1200, 700);
+    return {...desktop, x:x / 1200 - w / 2, y:y / 700 - h / 2, w, h, angle:desk.angle};
   }
-  const inside = selectAt([.75, .25]);
-  const missing = selectAt([.75, .75]);
-  const outside = selectAt([1.2, .25]);
-  const overHeight = { ...support, id: 'too-high', height_cm: 10000, elevation_cm: 1 };
-  assert.deepEqual(decorSupports([support, inside, overHeight], inside, width, depth), [support]);
-  assert.deepEqual(decorSupports([support], missing, width, depth), []);
-  assert.deepEqual(decorSupports([support], outside, width, depth), []);
-  assert.deepEqual(decorSupports([support], inside, width, 0), []);
+  const inside = positioned([.7, .23]), missing = positioned([.7, .75]), overhang = positioned([.06, .23], .2);
+  assert.ok(lift(inside, [desk]).elevation_cm > 0);
+  assert.equal(lift(missing, [desk]), missing);
+  assert.equal(lift(overhang, [desk]), overhang);
 });
 
-test('mounted legacy TV support uses visible geometry and legacy lift', () => {
-  const cabinet = furniture('cabinet', 'cabinet_tv', { x: .5, y: .6 });
-  const television = furniture('tv', 'tv', { tv_cabinet_id: cabinet.id, x: 0, y: 0 });
-  const chosen = furniture('item', 'ac', { x: .57, y: .67, w: .06, h: .06 });
-  const items = [cabinet, television, chosen];
-  assert.deepEqual(decorSupports(items, chosen, 1000, 750), [cabinet, television]);
-  const unmounted = placeDecorOnSupport(chosen, television).elevation_cm;
-  assert.ok(placeDecorOnSupport(chosen, television, items).elevation_cm > unmounted);
+test('#1769 seats and suspended furniture cannot be lifted above adjacent furniture', () => {
+  for (const symbol of ['chair', 'armchair_office', 'tv_wall', 'kitchen_wall', 'hood', 'ac']) {
+    const item = { ...desktop, symbol, elevation_cm: 0 };
+    assert.equal(lift(item, [desk]), item, symbol);
+  }
+});
+
+test('#1769 an equipped desk supports objects at the tabletop, not at the monitor', () => {
+  for (const symbol of ['desk', 'desk_corner']) {
+    const shape = {...desk, symbol, workstation: 'mounted', height_cm: undefined, elevation_cm: undefined, angle:0 };
+    const item = {...desktop, x:.24, y:.23, w:.05, h:.04, angle:0};
+    const bare = {...shape, workstation: undefined};
+    const top = furnitureVerticalSize(bare).height;
+    assert.ok(furnitureVerticalSize(shape).height > top);
+    assert.equal(lift(item, [shape]).elevation_cm, Math.round(top * 1000) / 1000);
+    const catalog = candidate => furnitureStackSize(candidate, piece => ({
+      height: piece.height_cm ?? (piece.workstation === 'mounted' ? 126 : piece.id === 'desk' ? 75 : 51),
+      elevation: piece.elevation_cm ?? 0,
+    }));
+    assert.equal(lift(item, [{...shape, height_cm: 252, elevation_cm: 12}], undefined, catalog).elevation_cm, 162);
+  }
+});
+
+test('#1769 explicit cabinet mount does not add a second lift', () => {
+  const cabinet = furniture('cabinet', 'cabinet_tv', {x:.2, y:.2, w:.3, h:.2, height_cm: 77});
+  const tv = {...desktop, id:'tv', symbol:'tv', x:.31, y:.28};
+  const raised = lift(tv, [cabinet]);
+  assert.equal(raised.elevation_cm, 77);
+  const [linked] = toggleTvMount([raised, cabinet], {tv: raised, cabinet, mounted: false});
+  assert.equal(linked.tv_cabinet_id, 'cabinet');
+  assert.equal(linked.elevation_cm, 77);
+  assert.equal(lift(linked, [cabinet]), linked);
+});
+
+test('#1769 diagonal is always shown in inches and preserves an explicit full body height', () => {
+  for (const symbol of ['tv', 'tv_wall']) {
+    const automatic = { ...desktop, symbol, elevation_cm: 53.75 };
+    for (const cell of [2.54, 5, 10]) {
+      const standard = resizeTv(automatic, 55, cell);
+      assert.equal(standard.elevation_cm, automatic.elevation_cm);
+      assert.equal(standard.height_cm, undefined);
+      assert.ok(Math.abs(standard.x + standard.w / 2 - (automatic.x + automatic.w / 2)) < 1e-10);
+      const w = standard.w * GRID_N * cell;
+      assert.ok(Math.abs(tvDiagonalInches(w) - 55) < 1e-8);
+      assert.ok(tvHeightCm(symbol, w) > 0);
+      assert.equal(resizeTv({...automatic, height_cm: 77}, 55, cell).height_cm, 77);
+    }
+  }
+  for (const language of ['en', 'ru', 'de', 'fr']) {
+    const sizes = tvDiagonalChoices(113, value => propertiesT(language, 'tv_current', { value }));
+    assert.ok(sizes.options.every(option => option.label.endsWith('″') || option.label.endsWith('″)')));
+    assert.ok(sizes.options.some(option => option.label === '55″'));
+  }
 });

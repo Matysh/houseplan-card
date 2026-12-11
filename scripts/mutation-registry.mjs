@@ -14882,8 +14882,8 @@ const MUTANT_DEFINITIONS = [
       + 'и он приедет в бандл, не показавшись ни на одном ревью',
     patches: [{
       file: 'scripts/generate-furniture-assets.mjs',
-      find: "if (!Array.isArray(manifest.symbols) || manifest.symbols.length !== 60) fail('exactly 60 plan symbols are required');",
-      replace: "if (!Array.isArray(manifest.symbols) || manifest.symbols.length < 1) fail('exactly 60 plan symbols are required');",
+      find: "if (!Array.isArray(manifest.symbols) || manifest.symbols.length !== 61) fail('exactly 61 plan symbols are required');",
+      replace: "if (!Array.isArray(manifest.symbols) || manifest.symbols.length < 1) fail('exactly 61 plan symbols are required');",
     }],
   },
   {

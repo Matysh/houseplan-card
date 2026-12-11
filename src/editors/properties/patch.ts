@@ -1,4 +1,5 @@
 import { isRailingSide } from '../../stair-railing-options';
+import { resizeTv, TV_DIAGONALS } from '../../tv-size';
 import {parseSurfaceEdit,editSurface} from '../../furniture-patterns';
 import { CANVAS_LIMIT } from '../../canvas-constants';
 import { validFinishKey, validFinishColor } from '../../model-finishes';
@@ -154,7 +155,12 @@ export function patchPropertiesTarget(
   }
   const shape = target.value;
   let patch: DecorShape = shape;
-  if (shape.kind === 'furniture' && (field === 'furniture_height' || field === 'furniture_elevation')) {
+  if (shape.kind === 'furniture' && field === 'tv_diagonal') {
+    if (typeof value !== 'string' || !TV_DIAGONALS.some(size => String(size) === value)) return false;
+    const changed = resizeTv(shape, Number(value), cellCm);
+    if (!changed) return false;
+    patch = changed;
+  } else if (shape.kind === 'furniture' && (field === 'furniture_height' || field === 'furniture_elevation')) {
     const key = field === 'furniture_height' ? 'height_cm' : 'elevation_cm';
     const bounds = key === 'height_cm' ? FURNITURE_HEIGHT_BOUNDS : FURNITURE_ELEVATION_BOUNDS;
     if (value !== undefined && !sceneHeightContains(value, bounds)) return false;

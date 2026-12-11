@@ -3,7 +3,8 @@ import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
 import { workstationTarget, toggleWorkstation, removeWorkstationItems } from './iso-lab-workstation';
 import { tvCabinet, tvMountTarget, toggleTvMount } from './tv-mount';
-import { decorSupports, placeDecorOnSupport } from './furniture-height';
+import { furnitureVerticalSize } from './furniture-height';
+import { furnitureStackSize, raiseDecorOntoSupport } from './furniture-stacking';
 import { renderFurnitureCatalogAbout } from './furniture-catalog-about';
 import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
 import { hasMarkers } from './plan-capabilities';
@@ -1198,6 +1199,7 @@ export class HouseplanEditorRuntime {
     });
     this._decorImages = new DecorImageEditor(host, {
       decorSnap: (raw, pointerType) => this._decorSnap(raw, pointerType),
+      raiseOnSupport: shape => this._raiseDecorAtPlacement(shape),
       geometrySnapshot: () => this._geometrySnapshot(),
       clearFurniturePreview: () => this._clearFurniturePreview(),
       recordGeometry: (name, before) => this._recordGeometry(name, before),
@@ -4359,7 +4361,15 @@ public _dmUp(): void {
     }
     if (move?.moved && (!selection || selection.valid && this._decorSelectionPressCurrent(selection))) {
       if (selection) this.properties.finishDecorGroupMove(move.before, selection, () => this._decorSelectionPressCurrent(selection));
-      else { this._recordGeometry(this.host._t('history.decor_move'), move.before); this._saveConfig(); }
+      else {
+        const space = this.host._curSpaceCfg;
+        const selected = this.host._decorList.find(item => item.id === move.id);
+        if (space && selected && space.id === move.before?.spaceId) {
+          const raised = this._raiseDecorAtPlacement(selected, move.orig);
+          if (raised !== selected) space.decor = this.host._decorList.map(item => item === selected ? raised : item);
+        }
+        this._recordGeometry(this.host._t('history.decor_move'), move.before); this._saveConfig();
+      }
     }
     this.host._decorMove = null; this.host.requestUpdate();
   }
@@ -5033,6 +5043,20 @@ public _furnLive(): { x: number; y: number; text: string }[] | null {
   ];
 }
 
+private _raiseDecorAtPlacement<T extends DecorShape>(shape: T, previous?: DecorShape): T {
+    const host = this.host;
+    if (!host._canEdit || host._mode !== 'decor' || shape.kind === 'furniture' && host._haSceneHeightsApi !== 1)
+      return shape;
+    return raiseDecorOntoSupport(shape, previous, host._decorList, NORM_W, host._decorH, candidate =>
+      furnitureStackSize(candidate, furniture => {
+        const catalog = host._furnitureCatalog;
+        if (catalog?.awaitingInitialRead) return null;
+        const variant = catalog?.variant(furniture);
+        if (!variant && !FURNITURE_VOLUME_RUNTIME.parts(furniture.symbol)) return null;
+        return catalog?.renderedVerticalSize(furniture, variant, host._cellCm) ?? furnitureVerticalSize(furniture);
+      }));
+  }
+
 public _furnPlace(raw: number[], free = false, pointerType = 'mouse'): void {
     const placement = this._resolveFurniturePlacement(raw, free, pointerType);
     if (!placement) return;
@@ -5048,7 +5072,7 @@ public _furnPlace(raw: number[], free = false, pointerType = 'mouse'): void {
       ...(palette?.railing ? { railing: palette.railing } : {}),
       ...(palette?.flip_h ? { flip_h: true } : {}),
     };
-    sp.decor = [...this.host._decorList, shape];
+    sp.decor = [...this.host._decorList, this._raiseDecorAtPlacement(shape)];
     this.host._decorSel = id;
     // …and the editor goes back to the tool that can move what was just placed
     this.host._decorTool = 'select';
@@ -5458,10 +5482,6 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
     }
     const selected = this.host._dtSel;
     if (selected) {
-      if (selected.kind === 'furniture' || selected.kind === 'model3d') void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
-      const supports = this.host._haSceneHeightsApi === 1 && FURNITURE_VOLUME_RUNTIME.state() === 'ready'
-        ? decorSupports(this.host._decorList, selected, NORM_W, this.host._decorH,
-          shape => this.host._furnitureCatalog?.renderedVerticalSize(shape)) : [];
       const label = selected.kind === 'model3d' ? selected.name : this.host._t((`decor.${selected.kind}`) as any);
       const workstation = this.host._canEdit && this.host._haFurnitureWorkstationApi
         ? workstationTarget(this.host._decorList, selected) : null;
@@ -5475,25 +5495,6 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
         layout: 'actions',
         content: html`
           <div class="decor-selection-actions">
-            ${supports.map(support => {
-              const name = support.kind === 'model3d' ? support.name
-                : support.kind === 'furniture' ? this._toolsT(`furn.sym_${support.symbol}` as ToolsI18nKey)
-                  : this.host._t(('decor.' + support.kind) as any);
-              const label = settingsCopy(this.host).st('decor.place_on', { name });
-              return html`<button class="btn ghost" data-hp="action" data-action="decor-place-on" @click=${() => this._runEditorContext(contextId, () => {
-                const current = this.host._dtSel, space = this.host._curSpaceCfg;
-                if (!current || current.id !== selected.id || !space || !this.host._canEdit || this.host._haSceneHeightsApi !== 1) return;
-                const dimensions = (shape: Extract<DecorShape, { kind: 'furniture' }>) => this.host._furnitureCatalog?.renderedVerticalSize(shape);
-                const target = decorSupports(this.host._decorList, current, NORM_W, this.host._decorH, dimensions)
-                  .find(item => item.id === support.id);
-                if (!target) return;
-                const next = placeDecorOnSupport(current, target, this.host._decorList, dimensions);
-                if (next === current) return;
-                const before = this._geometrySnapshot();
-                space.decor = this.host._decorList.map(item => item.id === current.id ? next : item);
-                this._recordGeometry(label, before); this._saveConfig(); this.host.requestUpdate();
-              })}>${label}</button>`;
-            })}
             ${workstation?.desk.workstation === 'mounted'
               ? html`<button class="btn ghost" data-hp="action" data-action="desktop-mount"
                 @click=${() => this._runEditorContext(contextId, () => {
@@ -5680,6 +5681,8 @@ public _roomsToolbarGroup(): EditorToolbarGroup {
   }
 
 public _renderDecorBar(): TemplateResult {
+    if (this.host._decorList.some(item => item.kind === 'furniture'))
+      void FURNITURE_VOLUME_RUNTIME.ensure(this.host);
     const tools = [
       ['select', 'mdi:cursor-default-outline', 'decor.select'],
       // moving the picture is a TOOL (docs/DECOR-EDITOR.md §3.2) — offered only when

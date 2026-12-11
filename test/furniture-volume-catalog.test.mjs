@@ -10,7 +10,7 @@ const pack=JSON.parse(fs.readFileSync(new URL('../assets/furniture/houseplan-0.4
 const camera={rotDeg:35,tiltDeg:50,xyScale:1,zScale:1,origin:[0,0],floorScaleY:Math.sin(40*Math.PI/180)};
 const area=points=>points.reduce((s,a,i)=>{const b=points[(i+1)%points.length];return s+a[0]*b[1]-b[0]*a[1];},0)/2;
 
-test('All 60 models survive camera turns, both mirrors and nonuniform sizing without mutating decor',()=>{
+test('All catalog models survive camera turns, both mirrors and nonuniform sizing without mutating decor',()=>{
  for(const s of pack.symbols)for(const yaw of [35,125,215,305])for(const flip_h of [false,true])for(const flip_v of [false,true])for(const aspect of [1,1.6]){
   const shape={symbol:s.id,x:.13,y:.24,w:s.width_cm/1000*aspect,h:s.depth_cm/1000/Math.sqrt(aspect),angle:23,flip_h,flip_v};
   const original=structuredClone(shape),mesh=furnitureMesh(shape,1000,1000,{...camera,rotDeg:yaw});

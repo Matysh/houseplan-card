@@ -18,6 +18,7 @@ import { cmPerNorm, decorPropertiesBox, canonicalPropertiesAngle, type Propertie
 import { freePartitionEnds, propertiesContourRooms } from './physical';
 import type { OpeningDimension } from '../../opening-dimensions';
 import { furnitureVerticalSize } from '../../furniture-height';
+import { isTelevision, tvDiagonalChoices, tvHeightCm } from '../../tv-size';
 import { openingHeightDefault, openingVerticalFields } from '../../opening-dialog-model';
 import { isoDisplayWallHeight, isoWallSectionHeightCm } from '../../iso-projection';
 import { WALL_CUT_BOUNDS } from '../scene-height-input';
@@ -330,9 +331,15 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
           featureTitle = 'furniture'; reflection(shape);
           const item = context.furnitureItem?.(shape);
           if (item?.stair_variants) geometry.unshift(railSelector(shape.railing ?? 'left'));
+          if (item) appearance[0] = color('stroke', 'furniture_plan_color', visual.color, visual.opacity);
           if (item?.finishes?.length) appearance = [...appearance, ...finishRows(item.finishes, shape)];
+          if (context.sceneHeightsEditable && isTelevision(shape)) {
+            geometry.unshift({key:'tv_diagonal', label:'tv_diagonal', control:'select', wide:true,
+              ...tvDiagonalChoices(shape.w * factor, value => t('tv_current', {value}))});
+          }
           if (context.sceneHeightsEditable) {
             const vertical = furnitureVerticalSize({symbol:shape.symbol,workstation:shape.workstation}, item);
+            if (isTelevision(shape)) vertical.height = tvHeightCm(shape.symbol, shape.w * factor);
             features.push(
               {key:'furniture_height',label:'model_height',value:shape.height_cm ?? null,unit:'cm',
                 min:.1,max:10000,placeholder:vertical.height,wide:true},

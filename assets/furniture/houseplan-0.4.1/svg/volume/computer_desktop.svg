@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 55" data-hp-volume-schema="2" data-hp-model="computer_desktop" data-hp-back="top">
+  <rect data-hp-part="monitor-base" x="27" y="0" width="29" height="22" rx="1.1" data-hp-radius-ratio="0.02" data-hp-z-min-cm="0" data-hp-z-max-cm="3" />
+  <rect data-hp-part="monitor-neck" x="39" y="5" width="6" height="9" rx="0.825" data-hp-radius-ratio="0.015" data-hp-z-min-cm="3" data-hp-z-max-cm="16" />
+  <rect data-hp-part="monitor-frame" x="0" y="7" width="82" height="8" rx="0.825" data-hp-radius-ratio="0.015" data-hp-z-min-cm="14" data-hp-z-max-cm="51" data-hp-plane="xz" data-hp-inset-cm="1.2" />
+  <rect data-hp-part="monitor-screen" x="1.4" y="8.2" width="79.2" height="5.6" rx="0.825" data-hp-radius-ratio="0.015" data-hp-z-min-cm="15.2" data-hp-z-max-cm="49.8" />
+  <rect data-hp-part="keyboard" x="7" y="39" width="54" height="16" rx="2.2" data-hp-radius-ratio="0.04" data-hp-z-min-cm="0" data-hp-z-max-cm="3" />
+  <ellipse data-hp-part="mouse" cx="76" cy="47" rx="4" ry="8" data-hp-z-min-cm="0" data-hp-z-max-cm="5" />
+</svg>

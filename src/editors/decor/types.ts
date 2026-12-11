@@ -110,7 +110,7 @@ export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
 
 /** Presentation-only attributes for stock models synthesized from a furniture record. */
 export interface StockFurnitureModel extends DecorModel3d {
-  stock: { tint?: string; opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[] };
+  stock: { opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[] };
 }
 
 export type DecorShape = DecorLine | DecorRect | DecorEllipse | DecorText | DecorFurniture | DecorImage | DecorModel3d;

@@ -129,7 +129,7 @@ test('#884: explicit generation keeps exact bytes and relative/absolute/symlink 
       for (const file of GENERATED_FILES) fs.rmSync(path.join(dir, 'src', file));
       const generated = generatorCli(dir, [], entry);
       assert.equal(generated.status, 0, generated.stderr);
-      assert.match(generated.stdout, /60 plan symbols, 33 menu icons/);
+      assert.match(generated.stdout, /61 plan symbols, 33 menu icons/);
       for (const file of GENERATED_FILES) assert.deepEqual(fs.readFileSync(path.join(dir, 'src', file)), fs.readFileSync(path.join(ROOT, 'src', file)), file);
       const checked = generatorCli(dir, ['--check'], entry);
       assert.equal(checked.status, 0, checked.stderr);
@@ -144,25 +144,25 @@ test('the vendored designer pack and generated modules stay in sync', () => {
     encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /60 plan symbols, 33 menu icons/);
+  assert.match(result.stdout, /61 plan symbols, 33 menu icons/);
 });
 
 test('the designer pack has the reviewed cardinality and operations', () => {
   assert.equal(MANIFEST.pack_version, '0.4.1');
-  assert.equal(GENERATED_FURNITURE_CATALOG.length, 60);
+  assert.equal(GENERATED_FURNITURE_CATALOG.length, 61);
   // #474: catalogue ids and lazy artwork keys are the same set.
   assert.deepEqual(Object.keys(GENERATED_FURNITURE_ART).sort(), GENERATED_FURNITURE_CATALOG.map((s) => s.id).sort());
   assert.equal(MANIFEST.menu_icons.length, 33);
   assert.equal(MANIFEST.symbols.filter((s) => s.operation === 'replace').length, 56);
-  assert.equal(MANIFEST.symbols.filter((s) => s.operation === 'add').length, 4);
+  assert.equal(MANIFEST.symbols.filter((s) => s.operation === 'add').length, 5);
   // #593: библиотека РАВНА каталогу. Пока рядом жили 12 примитивов, она была
   // объединением, и это объединение имело цену — см. следующий тест.
-  assert.equal(FURNITURE.length, 60);
+  assert.equal(FURNITURE.length, 61);
 });
 
 // #593 keeps 56 earlier ids; #606 replaces only the mislabeled 0.4.0 cactus
 // with a new public exercise id and resolves saved cactus at read time.
-test('the current catalogue has 60 unique visible ids and the legacy alias stays readable', () => {
+test('the current catalogue has 61 unique visible ids and the legacy alias stays readable', () => {
   const RETIRED_PRIMITIVES = [
     'fridge', 'dishwasher', 'washer', 'dryer', 'ac', 'water_heater',
     'shower', 'sink', 'stairs', 'fireplace', 'plant', 'rug',
@@ -172,7 +172,7 @@ test('the current catalogue has 60 unique visible ids and the legacy alias stays
   for (const id of RETIRED_PRIMITIVES) assert.equal(ids.has(id), true, id);
   for (const id of ['sofa', 'bed_double', 'wall_unit', 'toilet_built_in']) assert.equal(ids.has(id), true, id);
   assert.deepEqual(MANIFEST.symbols.filter((s) => s.operation === 'add').map((s) => s.id).sort(),
-    ['computer', 'exercise', 'hood', 'oven']);
+    ['computer', 'computer_desktop', 'exercise', 'hood', 'oven']);
   assert.equal(ids.has('cactus'), false);
   assert.equal(ids.has('exercise'), true);
   assert.equal(canonicalFurnitureId('cactus'), 'exercise');
@@ -263,10 +263,7 @@ test('release provenance is normalized to the repository MIT grant', () => {
   assert.match(readme, /JustBusiness supplied this asset/);
 });
 
-// #593 AC1: «ровно 60 плановых символов» — единственное, что отличает
-// проверенную поставку от произвольной папки с SVG. Утверждение стоит ровно
-// столько, сколько стоит его проверка: генератор запускается на поставке, у
-// которой символов 59, и обязан отказать.
+// The generator rejects a reviewed pack with one symbol missing.
 test('the generator refuses a pack whose cardinality drifted', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'houseplan-pack-'));
   try {
@@ -288,8 +285,8 @@ test('the generator refuses a pack whose cardinality drifted', () => {
     fs.rmSync(path.join(pack, dropped.file));
     fs.writeFileSync(path.join(pack, 'pack.json'), JSON.stringify(manifest, null, 2));
     const drifted = spawnSync(process.execPath, ['scripts/generate-furniture-assets.mjs'], { cwd: dir, encoding: 'utf8' });
-    assert.notEqual(drifted.status, 0, 'поставка из 59 символов обязана быть отвергнута');
-    assert.match(`${drifted.stderr}${drifted.stdout}`, /exactly 60 plan symbols are required/);
+    assert.notEqual(drifted.status, 0, 'поставка без нового символа обязана быть отвергнута');
+    assert.match(`${drifted.stderr}${drifted.stdout}`, /exactly 61 plan symbols are required/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

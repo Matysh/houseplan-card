@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1769,
+  "baseStable": "v2.1.1",
+  "category": "major",
+  "rationale": "Adds automatic 3D decor placement, a desktop-only computer and TV sizing by diagonal.",
+  "summary": {
+    "ru": "Мебель и загруженные 3D-модели поднимаются на опору при размещении; добавлен настольный компьютер без системника, диагональ ТВ задаётся в дюймах.",
+    "en": "Furniture and imported 3D models rise onto supports as you place them; a desktop-only computer and TV diagonal sizing in inches are available."
+  }
+}

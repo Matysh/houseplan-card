@@ -26,9 +26,11 @@ const fixture = local ? {
   files: {},
 } : makeFixture();
 const publicSymbol = Object.entries(fixture.manifest.items).filter(([, item]) => !item.hidden).map(([id]) => id);
+const samples = ['computer_desktop', 'stairs_top_landing'].filter(id => publicSymbol.includes(id));
+const sampled = [...samples, ...publicSymbol.filter(id => !samples.includes(id))];
 const count = local ? 53 : 2;
 const decor = Array.from({ length: count }, (_, n) => ({
-  kind: 'furniture', id: 'stock-' + n, symbol: publicSymbol[n], x: .13 + n % 8 * .095,
+  kind: 'furniture', id: 'stock-' + n, symbol: sampled[n], x: .13 + n % 8 * .095,
   y: .13 + Math.floor(n / 8) * .105, w: .055, h: .055, angle: n % 3 * 30, flip_h: n % 2 === 0,
   ...(n === 0 ? { color: '#563a2c', opacity: .8, height_cm: 84, elevation_cm: 12 } : {}),
 }));

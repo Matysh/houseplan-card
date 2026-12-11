@@ -49,6 +49,7 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
     base = json.loads((ROOT / "assets/furniture/houseplan-0.4.1/pack.json").read_bytes())
     builtins = {item["id"]: item for item in base["symbols"]}
     names = json.loads(Path(__file__).with_name("detailed-names.json").read_bytes()) if detailed else {}
+    placements = json.loads(Path(__file__).with_name("category-overrides.json").read_bytes())
     files: dict[str, bytes] = {}
     objects: dict[str, dict] = {}
     items: dict[str, dict] = {}
@@ -106,6 +107,7 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
                               "bottom": row["elevation"], "top": row["elevation"] + row["height"]}],
                 "preview": add(source.read(row["views"]["base"]), "webp"),
             })
+            item.update(placements.get(symbol, {}))
             if row["views"].get("mask"):
                 item["mask"] = add(source.read(row["views"]["mask"]), "png")
             if detailed:

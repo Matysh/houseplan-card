@@ -1975,7 +1975,9 @@ cycle: 30
 
 &emsp;&emsp;Open **Space settings → Room appearance** to set separate colours for the wall's top cut and sides. **Wall hatching color** sets the top and **Wall fill color** sets the sides. In **3D settings**, enable **Allow transparent walls in 3D** to use the opacity selected in those colours. By default the colours are painted over an opaque white base. **Accent color for 3D windows and doors** tints frames, door panels, reveals and sills. White or 0% restores the original colour.
 
-&emsp;&emsp;Furniture properties let you set its height and the bottom edge above the floor. If the centre of the selected object is over another object, **Place on…** sets the selected object’s bottom to the top of that support. Its floor-plan position and dimensions stay the same. Moving the support later leaves the selected object in place.
+&emsp;&emsp;When you add or drag a single piece of furniture or an imported 3D model onto a suitable surface in the Background editor, it automatically rests on that surface. You can then change its height above the floor in its properties (0 puts it on the floor). Moving a support later does not move the item on top of it. For a desktop computer without a floor-standing tower, choose **Monitor and keyboard**.
+
+&emsp;&emsp;For a TV, choose a diagonal preset or set a custom width. The diagonal is always shown in inches, regardless of the plan's other units. The width and default height follow the 16:9 screen size; an explicitly set height is kept.
 
 &emsp;&emsp;Point lights and sunlight through windows and glazed exterior doors illuminate 3D objects and cast shadows. The visible glass bounds the incoming sunlight. LED strips light the floor and nearby walls from their configured height. Editors and static space cards use 2D. SVG export from 3D downloads a flat vector plan and leaves the live view on screen.
 

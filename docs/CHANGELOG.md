@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Furniture and imported 3D models can land at tabletop height as you place or move them. The updated catalog adds a desktop computer without a tower, clearer categories and thumbnails, and TV sizing by diagonal in inches (#1769).
+
 - Download the recommended furniture catalog separately and install it from ZIP in About, even if Home Assistant is offline (#1770).
 
 - Show furniture catalog status and the recommended version in About. Administrators can check for updates without changing the automatic-update setting (#1768).

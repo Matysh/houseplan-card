@@ -1,0 +1,50 @@
+{
+  "bench_upholstered": {
+    "group": "furniture",
+    "category": "bench"
+  },
+  "pouf_round": {
+    "group": "furniture",
+    "category": "bench"
+  },
+  "console_drawers": {
+    "group": "furniture",
+    "category": "nightstand"
+  },
+  "shoe_rack_open": {
+    "group": "furniture",
+    "category": "nightstand"
+  },
+  "island_breakfast": {
+    "group": "furniture",
+    "category": "kitchen_cabinet"
+  },
+  "media_console_low": {
+    "group": "furniture",
+    "category": "nightstand"
+  },
+  "media_console_open": {
+    "group": "furniture",
+    "category": "nightstand"
+  },
+  "media_tv_pedestal": {
+    "group": "appliance",
+    "category": "tv"
+  },
+  "plant_ficus": {
+    "group": "other",
+    "category": "plant"
+  },
+  "plant_monstera": {
+    "group": "other",
+    "category": "plant"
+  },
+  "plant_palm": {
+    "group": "other",
+    "category": "plant"
+  },
+  "plant_sansevieria": {
+    "group": "other",
+    "category": "plant"
+  }
+}

@@ -6,7 +6,7 @@ import { resolveSurface } from './furniture-patterns';
 import { patternTexture } from './furniture-pattern-texture';
 import { cloneModelForPreview, withModelPreviewRenderer } from './model-preview-renderer';
 import { disposePlacementGeometry, prepareModelGeometry, stockPrimitiveSeparated } from './model-stock-geometry';
-import {Color, LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, type WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, LessEqualDepth, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
+import {LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, type WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, LessEqualDepth, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
@@ -404,7 +404,7 @@ export class LabModelWorld {
                 result.color.set(finish.applied.color);
                 result.map = object.geometry.hasAttribute('uv') ? patternTexture(finish.applied.pattern) : null;
               }
-            } else if (stock.tint) result.color.lerp(new Color(stock.tint), .22);
+            }
             if (stock.opacity < 1) {
               result.opacity *= stock.opacity;
               result.transparent = true;

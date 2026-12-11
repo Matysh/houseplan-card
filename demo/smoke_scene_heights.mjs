@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { launch, checkAll, finish } from './serve.mjs';
 import { currentGraphFixture } from './helpers/graph-fixture.mjs';
 import { makeStaticWallOpeningsFixture } from './fixtures/static-wall-openings.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
+import { modelGlbFixture } from './helpers/model-glb-fixture.mjs';
 
+const { row: glb, bytes: glbBytes } = modelGlbFixture();
+const evidence = process.env.HP_FURNITURE_PLACEMENT_EVIDENCE;
+if (evidence) await mkdir(evidence, { recursive: true });
 const authored = makeStaticWallOpeningsFixture();
 Object.assign(authored.spaces[0].openings.find(opening => opening.id === 'shared-window'),
   { angle: -90, contact: null, lock: null });
@@ -20,7 +26,8 @@ for (const space of authored.spaces) {
 }
 authored.spaces[0].decor = [
   { id: 'desk', kind: 'furniture', symbol: 'desk', x: .3, y: .31, w: .16, h: .11, height_cm: 84, elevation_cm: 12 },
-  { id: 'tv', kind: 'furniture', symbol: 'tv', x: .34, y: .345, w: .08, h: .04 },
+  { id: 'tv', kind: 'furniture', symbol: 'tv', x: .62, y: .32, w: .08, h: .04 },
+  { id: 'full-computer', kind: 'furniture', symbol: 'computer', x: .31, y: .32, w: .11, h: .09 },
   { id: 'cabinet', kind: 'furniture', symbol: 'cabinet_tv', x: .43, y: .41, w: .14, h: .07, angle: 35 },
   { id: 'mounted-tv', kind: 'furniture', symbol: 'tv', x: .68, y: .7, w: .08, h: .04,
     angle: 8, tv_cabinet_id: 'cabinet', elevation_cm: 15, color: '#607d8b', opacity: 1, width_cm: 3.6 },
@@ -57,21 +64,25 @@ const expectInvalid = async (form, input, raw) => {
 
 try {
   await prepareDesktopControls(page);
-  await page.evaluate(async config => {
+  await page.evaluate(async ({ config, glb, bytes }) => {
     window.__addRegistryEntity('sensor.label_height_temperature', null, '22.6', 'demo', {},
       { device_class: 'temperature', unit_of_measurement: '°C' });
     const card = window.__card;
     const callWS = card.hass.callWS.bind(card.hass);
+    const glbUrl = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: glb.mime }));
     window.__heightWriteRequests = [];
     card.hass = { ...card.hass, callWS: async request => {
       if (request.type === 'houseplan/config/set') window.__heightWriteRequests.push(structuredClone(request));
+      if (request.type === 'houseplan/assets/list' || request.type === 'houseplan/assets/resolve') return { assets: [glb] };
       const result = await callWS(request);
       return request.type === 'houseplan/config/get'
-        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1 } : result;
+        ? { ...result, opening_features_api: 1, scene_heights_api: 1, opening_height_defaults_api: 1, opening_span_height_api: 1, wall_segment_height_api: 1, model_assets_api: 1 }
+        : request.type === 'houseplan/content/sign' && request.paths.includes(glb.url)
+          ? { urls: { ...(result?.urls ?? {}), [glb.url]: glbUrl } } : result;
     } };
     await window.__hpTest.setServerConfig(config);
     await window.__hpTest.switchSpace('f1');
-  }, fixture);
+  }, { config: fixture, glb, bytes: [...glbBytes] });
 
   const enterMode = mode => page.evaluate(async mode => {
     await window.__hpTest.setMode(mode);
@@ -282,23 +293,106 @@ try {
   const furnitureHeight = field(furniture, 'decor-furnitureHeightCm');
   const furnitureElevation = field(furniture, 'decor-furnitureElevationCm');
   await expectInvalid(furniture, furnitureHeight, '0');
+  const diagonal = furniture.locator('select[data-field="decor-tv-diagonal"]');
+  assert.ok((await diagonal.locator('option').allTextContents()).some(label => label === '55″'));
   await furnitureHeight.fill('76.5');
   await furnitureElevation.fill('15');
   const actor = space => space.decor.find(item => item.id === 'tv');
-  const furnitureSaved = actor(await save(furniture, value => {
+  await save(furniture, value => {
     const row = actor(value);
     return row.height_cm === 76.5 && row.elevation_cm === 15;
-  }, 'Furniture dimensions did not save'));
-  await page.evaluate(async () => {
+  }, 'Furniture dimensions did not save');
+  const point = (x, y) => page.evaluate(([x, y]) => {
     const card = window.__card;
-    card._decorSel = 'tv';
-    card.requestUpdate();
-    await window.__hpTest.settled();
+    const layer = card.renderRoot.querySelector('.decorlayer');
+    return new DOMPoint(x * 1000, y * card._decorH).matrixTransform(layer.getScreenCTM()).toJSON();
+  }, [x, y]);
+  const refreshWrites = async () => {
+    await page.evaluate(() => window.__hpTest.waitForWrites());
+    return (await savedSpace()).decor;
+  };
+  const pickDesktop = async () => {
+    await page.locator('[data-kind="decor"] [data-tool="furniture"]').click();
+    const category = page.locator('[data-hp="furniture-category"][data-id="computer"]');
+    assert.ok(await category.locator('svg path').count(), 'category uses theme-aware vector art');
+    if (evidence) await category.locator('..').screenshot({ path: join(evidence, 'categories.png') });
+    await category.click();
+    const desktop = page.locator('[data-hp="furniture-item"][data-id="computer_desktop"]');
+    assert.ok(await desktop.locator('svg path').count(), 'item uses theme-aware vector art');
+    assert.equal(await desktop.evaluate(el => Math.round(el.getBoundingClientRect().width)), 128);
+    if (evidence) await desktop.locator('..').screenshot({ path: join(evidence, 'computers.png') });
+    await desktop.click();
+  };
+  const placeDesktop = async (x, y) => {
+    await pickDesktop();
+    const target = await point(x, y);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(target.x, target.y);
+    await page.keyboard.up('Shift');
+    const all = await refreshWrites();
+    const placed = all.filter(item => item.symbol === 'computer_desktop').at(-1);
+    assert.ok(placed, 'desktop placement created an object');
+    return placed;
+  };
+  const onDesk = await placeDesktop(.418, .365);
+  assert.equal(onDesk.elevation_cm, 96);
+  assert.equal((await savedSpace()).decor.find(item => item.id === 'full-computer').elevation_cm, undefined);
+  assert.equal(await page.locator('[data-action="decor-place-on"]').count(), 0);
+  await enterMode('view');
+  await page.evaluate(() => window.__hpTest.setVolumetricView(true));
+  await page.waitForFunction(({ id, cm }) => {
+    const card = window.__card, all = card._plan3dHost?.world.furniture.children ?? [];
+    const meshes = all.filter(mesh => mesh.name.startsWith('furniture:' + id + ':'));
+    if (!meshes.length || meshes.some(mesh => /tower/.test(mesh.name))) return false;
+    const bottom = Math.min(...meshes.map(mesh => {
+      mesh.geometry.computeBoundingBox();
+      return mesh.geometry.boundingBox.min.y;
+    }));
+    return Math.abs(bottom - cm * card._gridPitch / card._cellCm) < 1e-4;
+  }, { id: onDesk.id, cm: 96 });
+  if (evidence) await page.screenshot({ path: join(evidence, 'on-desk-3d.png') });
+  await enterMode('decor');
+  await editFurniture(onDesk.id);
+  await furnitureElevation.fill('92');
+  await save(furniture, s => s.decor.find(item => item.id === onDesk.id).elevation_cm === 92,
+    'Manual height should still work after an automatic placement');
+  const onFloor = await placeDesktop(.26, .57);
+  assert.equal(onFloor.elevation_cm, undefined);
+  const hit = await page.locator(`path.dfurniturehit[data-id="${onFloor.id}"]:not(.dfurniturefill)`).first().evaluate(path => {
+    const { x, y } = path.getPointAtLength(4).matrixTransform(path.getScreenCTM());
+    return { x, y };
   });
-  await page.locator('[data-action="decor-place-on"]').click();
-  for (let attempts = 0; attempts < 120 && actor(await savedSpace()).elevation_cm !== 96; attempts++) await delay(50);
-  assert.deepEqual(actor(await savedSpace()), { ...furnitureSaved, elevation_cm: 96 });
+  const origin = await point(onFloor.x + onFloor.w / 2, onFloor.y + onFloor.h / 2);
+  const destination = await point(.34, .36);
+  await page.keyboard.down('Shift');
+  await page.mouse.move(hit.x, hit.y);
+  await page.mouse.down();
+  await page.mouse.move(hit.x + destination.x - origin.x, hit.y + destination.y - origin.y, {steps: 12});
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  const afterDrag = (await refreshWrites()).find(item => item.id === onFloor.id);
+  assert.equal(afterDrag.elevation_cm, 96, 'the moved object should reach the tabletop');
+  await page.keyboard.press('Control+z');
+  assert.deepEqual((await refreshWrites()).find(item => item.id === onFloor.id), onFloor);
+  await page.keyboard.press('Control+Shift+z');
+  assert.deepEqual((await refreshWrites()).find(item => item.id === onFloor.id), afterDrag);
   results.furnitureSupportChangesHeightOnce = true;
+  await page.locator('[data-hp="tool"][data-tool="model3d"]').click();
+  const glbCatalog = page.locator('[data-model-dialog="catalog"]');
+  await glbCatalog.getByText(glb.name, { exact: true }).waitFor();
+  for (const [name, cm] of [['length', '14'], ['width', '12'], ['height', '10']]) {
+    await glbCatalog.locator('[data-model-field="' + name + '"]').fill(cm);
+  }
+  await glbCatalog.locator('[data-model-action="place"]').click();
+  await glbCatalog.waitFor({ state: 'hidden' });
+  const glbTarget = await point(.344, .34);
+  await page.keyboard.down('Shift');
+  await page.mouse.click(glbTarget.x, glbTarget.y);
+  await page.keyboard.up('Shift');
+  const placedGlb = (await refreshWrites()).find(item => item.kind === 'model3d' && item.asset_id === glb.asset_id);
+  assert.equal(placedGlb?.elevation_cm, 96, 'the saved GLB lands on the desk surface');
+  assert.equal(placedGlb.height_cm, 10);
+  results.modelPlacementUsesSameSupport = true;
   const mountedTv = space => space.decor.find(item => item.id === 'mounted-tv');
   const mountedBefore = mountedTv(await savedSpace());
   const mountedDrawing = page.locator('path.dfurn[data-id="mounted-tv"]');

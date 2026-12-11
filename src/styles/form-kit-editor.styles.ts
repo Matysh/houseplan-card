@@ -37,9 +37,11 @@ export function editorImagePreviewCss(selector: string, size: 'tile' | 'property
 
 /** Media tiles share action state paint while their artwork keeps its own dimensions. */
 export function editorTilesCss(selector: string, format: 'symbol' | 'category' | 'asset' = 'symbol'): string {
-  const size = { symbol: { width:74, min:0 }, category: { width:92, min:76 }, asset: { width:104, min:92 } }[format];
+  const size = { symbol: { width:128, min:96 }, category: { width:128, min:96 }, asset: { width:104, min:92 } }[format];
   return settingsActionsCss(selector, '.on', { density:'editor', variant:'choice', intrinsicContent:true }) + editorImagePreviewCss(`${selector} > .hpf-tile-image`) + `
-  ${selector} { flex-direction:column; gap:2px; width:${size.width}px; min-height:${size.min}px; padding:4px 2px; border-color:transparent; background:var(--hpf-canvas,var(--secondary-background-color)); font-size:12px; line-height:1.15; text-align:center; }
+  ${selector} { flex-direction:column; gap:2px; min-width:0; width:${size.width}px; min-height:${size.min}px; padding:4px 2px; border-color:transparent; background:var(--hpf-canvas,var(--secondary-background-color)); font-size:12px; line-height:1.15; text-align:center; }
+  ${format !== 'asset' ? `${selector} { flex-shrink:0; width:min(128px,100%); max-width:100%; padding:8px 6px; gap:6px; line-height:1.3; overflow-wrap:normal; word-break:normal; }
+  ${selector} > span { max-width:100%; white-space:normal; overflow-wrap:normal; word-break:normal; }` : `${selector} { min-width:0; flex-shrink:1; overflow-wrap:anywhere; }`}
   ${selector}.on { border-color:var(--hpf-accent,var(--primary-color)); }
   ${selector} > .hpf-tile-art { width:40px; height:40px; color:var(--primary-text-color); }
   ${selector} > .hpf-tile-art-large { width:48px; height:48px; }

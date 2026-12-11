@@ -151,4 +151,4 @@ export function generateVolume(root=ROOT,check=false){
   }
   return Object.keys(models).length;
 }
-if(isMainModule(import.meta.url))console.log(`Furniture volume: ${generateVolume(ROOT,process.argv.includes('--check'))}/60 models; ${process.argv.includes('--check')?'current':'generated'}.`);
+if(isMainModule(import.meta.url))console.log(`Furniture volume: ${generateVolume(ROOT,process.argv.includes('--check'))} models; ${process.argv.includes('--check')?'current':'generated'}.`);

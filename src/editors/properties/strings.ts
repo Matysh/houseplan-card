@@ -8,7 +8,7 @@ const reused = {title:'btn.properties',copy:'btn.copy',delete:'btn.delete',cance
   swing_center:'opening.features.swing_center', placement_side:'opening.features.placement_side',
   light_transparent:'opening.light_transparent',fill:'decor.fill',line:'decor.line',rect:'decor.rect',ellipse:'decor.ellipse',furniture:'decor.furniture',
   stair_shape:'stairs.shape_3d',stair_solid:'stairs.solid',stair_undercut:'stairs.undercut'} as const satisfies Record<string,I18nKey>;
-const en = {stair_railing:'Handrail going up',rail_left:'Left',rail_right:'Right',rail_both:'Both sides',rail_none:'No handrail',pattern:'Surface',pattern_default:'Catalog default',pattern_solid:'Smooth',pattern_oak:'Oak',pattern_linen:'Linen',pattern_felt:'Felt',pattern_stone:'Limestone',
+const en = {tv_diagonal: 'Screen diagonal', tv_current: 'Current size ({value}″)', furniture_plan_color:'2D color',stair_railing:'Handrail going up',rail_left:'Left',rail_right:'Right',rail_both:'Both sides',rail_none:'No handrail',pattern:'Surface',pattern_default:'Catalog default',pattern_solid:'Smooth',pattern_oak:'Oak',pattern_linen:'Linen',pattern_felt:'Felt',pattern_stone:'Limestone',
   finish_frame:'Frame', finish_headboard:'Headboard', finish_linen:'Sheet', finish_cover:'Bedcover',
   finish_pillows:'Pillows', finish_seat:'Seat', finish_back:'Backrest',
   finish_posts:'Balusters', finish_handrail:'Handrail', finish_riser:'Risers',
@@ -87,7 +87,7 @@ const en = {stair_railing:'Handrail going up',rail_left:'Left',rail_right:'Right
    variable_search: 'Search entities', none: '—',
 };
 type Key = keyof typeof en;
-const ru: Record<Key, string> = {stair_railing:'Перила по ходу подъёма',rail_left:'Слева',rail_right:'Справа',rail_both:'С обеих сторон',rail_none:'Без перил',pattern:'Фактура',pattern_default:'Из каталога',pattern_solid:'Гладкая',pattern_oak:'Дуб',pattern_linen:'Лён',pattern_felt:'Войлок',pattern_stone:'Известняк',
+const ru: Record<Key, string> = {tv_diagonal: 'Диагональ экрана', tv_current: 'Текущий размер ({value}″)', furniture_plan_color:'Цвет в 2D',stair_railing:'Перила по ходу подъёма',rail_left:'Слева',rail_right:'Справа',rail_both:'С обеих сторон',rail_none:'Без перил',pattern:'Фактура',pattern_default:'Из каталога',pattern_solid:'Гладкая',pattern_oak:'Дуб',pattern_linen:'Лён',pattern_felt:'Войлок',pattern_stone:'Известняк',
   finish_frame:'Каркас', finish_headboard:'Изголовье', finish_linen:'Простыня', finish_cover:'Покрывало',
   finish_pillows:'Подушки', finish_seat:'Сиденье', finish_back:'Спинка',
   finish_posts:'Стойки перил', finish_handrail:'Поручень', finish_riser:'Подступенки',
@@ -167,14 +167,16 @@ const ru: Record<Key, string> = {stair_railing:'Перила по ходу по�
 };
 export type PropertiesString = Key;
 const localized: Record<string, Partial<Record<Key,string>>> = {
-  de: { stair_railing:'Geländer in Aufstiegsrichtung',rail_left:'Links',rail_right:'Rechts',rail_both:'Beidseitig',rail_none:'Ohne Geländer',wall_dimensions:'Maße',wall_dimension_unavailable:'Maß nicht bestimmbar',
+  de: { tv_diagonal:'Bildschirmdiagonale', tv_current:'Aktuelle Größe ({value}″)', furniture_plan_color:'2D-Farbe',
+    stair_railing:'Geländer in Aufstiegsrichtung',rail_left:'Links',rail_right:'Rechts',rail_both:'Beidseitig',rail_none:'Ohne Geländer',wall_dimensions:'Maße',wall_dimension_unavailable:'Maß nicht bestimmbar',
     wall_dimensions_axis_fallback:'Für einige Abschnitte wird die Achsenlänge angezeigt.',
     wall_dimensions_boundary:'Die Maße der Grenzlinie einer Wand ohne Dicke werden angezeigt.',
     wall_dimensions_boundary_hint:'Länge entlang der Achse. Die Maße der Grenzlinie werden im Plan angezeigt.',
     wall_dimensions_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt.',
     wall_dimensions_axis_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt. Für einige Abschnitte wird die Achsenlänge angezeigt.',
     contour_context: 'A und B sind die Endpunkte der ausgewählten Wand. Verschieben Sie ihre Knoten im Plan: Verbundene Nachbarwände werden mitbewegt.', into_room: 'In den Raum „{name}“', outside: 'Nach außen' },
-  fr: { stair_railing:'Rampe dans le sens de la montée',rail_left:'À gauche',rail_right:'À droite',rail_both:'Des deux côtés',rail_none:'Sans rampe',wall_dimensions:'Dimensions',wall_dimension_unavailable:'Dimension indéterminée',
+  fr: { tv_diagonal:'Diagonale de l’écran', tv_current:'Taille actuelle ({value}″)', furniture_plan_color:'Couleur en 2D',
+    stair_railing:'Rampe dans le sens de la montée',rail_left:'À gauche',rail_right:'À droite',rail_both:'Des deux côtés',rail_none:'Sans rampe',wall_dimensions:'Dimensions',wall_dimension_unavailable:'Dimension indéterminée',
     wall_dimensions_axis_fallback:'Certains tronçons affichent leur longueur selon l’axe.',
     wall_dimensions_boundary:'Les dimensions de la ligne de délimitation d’un mur d’épaisseur nulle sont affichées.',
     wall_dimensions_boundary_hint:'Longueur selon l’axe. Les dimensions de la ligne de délimitation sont affichées sur le plan.',
