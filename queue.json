@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40903,
+  "revision": 40904,
   "nextTicket": 986,
   "nextFence": 986,
   "tasks": {
@@ -7181,7 +7181,18 @@
         "test/furniture-catalog.test.mjs",
         "tests_backend/test_furniture_catalog.py",
         "tools/furniture-catalog/README.md"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1796984242855,
+        "entry": 1,
+        "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/i18n.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Поведение: test/smoke-harness-contract.test.mjs: failed; Браузер: support feedback: failed",
+        "eventId": "finish:4cb4a3c7-1bf1-469b-9294-638bbcd9e31c:finish:3:return:return:1768"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8104,18 +8115,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1768,
-    "worker": "finish",
-    "token": "985:finish:4cb4a3c7-1bf1-469b-9294-638bbcd9e31c:finish:1:admit",
-    "fence": 985,
-    "materialSha": "ae67173a2d7316e2124839c321f8c90e4e97a0f2",
-    "expectedBase": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-    "phase": "testing",
-    "admittedAt": 1796983935079,
-    "expiresAt": 1796984534316,
-    "patchId": "551e160266381fc5cbe102658695ba2b2f96d235"
-  },
+  "active": null,
   "events": {
     "github:48756898386:1:label:spec-request": {
       "digest": "47786238e95cff0b026ced85ae89a6b1ec421993c2b206f4bf343ac7545e4b2b",
@@ -8179,6 +8179,10 @@
     },
     "finish:df4a67ec-1d9b-43ff-9204-20b4ec045d60": {
       "digest": "d750c16cf8bafecd450d2f8768c491daded9682af2f2c9fb7d403926cc779841",
+      "issue": 1768
+    },
+    "finish:4cb4a3c7-1bf1-469b-9294-638bbcd9e31c:finish:3:return": {
+      "digest": "0f1a55ff2cb3a3579ae1fa5f2ba4268e540a73a9aad6d17152cb2a5f96b76b67",
       "issue": 1768
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8252,6 +8256,26 @@
         "layer": "product",
         "materialSha": "ae67173a2d7316e2124839c321f8c90e4e97a0f2",
         "phase": "sync"
+      }
+    },
+    "finish:4cb4a3c7-1bf1-469b-9294-638bbcd9e31c:finish:3:return:return:1768": {
+      "digest": "0f1a55ff2cb3a3579ae1fa5f2ba4268e540a73a9aad6d17152cb2a5f96b76b67",
+      "issue": 1768,
+      "message": {
+        "kind": "return",
+        "issue": 1768,
+        "at": 1796984242855,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1796984242855,
+          "entry": 1,
+          "detail": "Поведение: test/config-lifecycle.test.mjs: failed; Поведение: test/i18n.test.mjs: failed; Поведение: test/mutation-gate.test.mjs: failed; Поведение: test/smoke-harness-contract.test.mjs: failed; Браузер: support feedback: failed",
+          "eventId": "finish:4cb4a3c7-1bf1-469b-9294-638bbcd9e31c:finish:3:return:return:1768"
+        }
       }
     }
   },
