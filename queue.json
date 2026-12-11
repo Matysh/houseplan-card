@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40884,
+  "revision": 40885,
   "nextTicket": 985,
   "nextFence": 985,
   "tasks": {
@@ -8036,7 +8036,12 @@
       "round": 1,
       "status": "changes_requested",
       "updatedAt": 1796982634727,
-      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48757033465"
+      "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48757033465",
+      "transition": {
+        "from": "S4-spec-review",
+        "to": "S3-spec",
+        "confirmed": true
+      }
     }
   },
   "reviewPublications": {
@@ -8076,7 +8081,12 @@
       "status": "pending",
       "presentation": {
         "round": 1,
-        "occurredAt": "2026-12-11T09:44:24.336Z"
+        "occurredAt": "2026-12-11T09:44:24.336Z",
+        "transition": {
+          "from": "S4-spec-review",
+          "to": "S3-spec",
+          "confirmed": true
+        }
       },
       "runId": 48757033465
     }
@@ -8094,6 +8104,10 @@
     },
     "github:48757830779:1:spec:1768:spec-complete": {
       "digest": "7b2e146ae29b675b3b66f8ce5c6c0c3f6832ec2a58d07a5e044d78b8fcdd15bd",
+      "issue": 1768
+    },
+    "github:48757830779:1:spec:1768:spec-label": {
+      "digest": "301dd7ec12a1ee88752a052e72f4596412a73ea8928c0d53a92f2d2a9b63482e",
       "issue": 1768
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
