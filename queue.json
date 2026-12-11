@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40906,
+  "revision": 40907,
   "nextTicket": 987,
   "nextFence": 987,
   "tasks": {
@@ -7157,12 +7157,13 @@
       "status": "S6-in-progress",
       "readyAt": 1796984351116,
       "reviewEntry": 2,
-      "patchId": "551e160266381fc5cbe102658695ba2b2f96d235",
+      "patchId": "3e16dc79fdb452926097932be1d4ca8e2bc62643",
       "changedFiles": [
         "custom_components/houseplan/core/furniture_catalog.py",
         "custom_components/houseplan/furniture_catalog.py",
         "custom_components/houseplan/furniture_catalog_recommendation.json",
         "demo/smoke_about_furniture_catalog.mjs",
+        "demo/smoke_support_feedback.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/FURNITURE.md",
@@ -7171,12 +7172,15 @@
         "process-next/lib/release-preparation.mjs",
         "process-next/lib/task-selection.mjs",
         "process-next/test/release-preparation.test.mjs",
+        "scripts/mutation-registry.mjs",
         "src/furniture-catalog-about.ts",
         "src/furniture-catalog.ts",
         "src/header-menu.ts",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts",
+        "src/i18n/de.json",
         "src/i18n/en.json",
+        "src/i18n/fr.json",
         "src/i18n/ru.json",
         "test/furniture-catalog.test.mjs",
         "tests_backend/test_furniture_catalog.py",
@@ -8120,10 +8124,11 @@
     "token": "986:finish:e859a661-af31-49d5-af70-bdefa3f0aec8:finish:1:admit",
     "fence": 986,
     "materialSha": "24b00c49cd2a1470e73fd4c513fb10c8ed1cf39d",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "565a5cd9bd450f11860a62473b5a25715ca104c7",
+    "phase": "testing",
     "admittedAt": 1796984356107,
-    "expiresAt": 1796984656107
+    "expiresAt": 1796984663865,
+    "patchId": "3e16dc79fdb452926097932be1d4ca8e2bc62643"
   },
   "events": {
     "github:48756898386:1:label:spec-request": {
@@ -8192,6 +8197,10 @@
     },
     "finish:4cb4a3c7-1bf1-469b-9294-638bbcd9e31c:finish:3:return": {
       "digest": "0f1a55ff2cb3a3579ae1fa5f2ba4268e540a73a9aad6d17152cb2a5f96b76b67",
+      "issue": 1768
+    },
+    "finish:e859a661-af31-49d5-af70-bdefa3f0aec8:finish:2:synchronized": {
+      "digest": "3400ecd7d3b81862b895a8a01c8a92f19f6f49bd59ebd6262b78fa8ae4d5e52a",
       "issue": 1768
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
