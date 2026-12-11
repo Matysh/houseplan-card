@@ -14,18 +14,18 @@ export const furnitureCatalogAboutStyles = css`
 /** Shared by the information-only About and the existing feedback dialog. */
 export function renderFurnitureCatalogAbout(client: FurnitureCatalogClient, t: Translate, admin: boolean) {
   const { status, reference, loading } = client.state;
-  const compatibility = !client.available ? client.readFailed ? 'unavailable' : 'checking'
-    : status?.compatibility ?? 'legacy';
+  const recommendationState = !client.available ? client.readFailed ? 'unavailable' : 'checking'
+    : status?.recommendationState ?? 'unreported';
   const updating = client.refreshPending || !!status?.refreshing;
   return html`<section class="furniture-catalog-about" data-hp="about-furniture-catalog"
-      aria-labelledby="about-furniture-catalog-title" aria-busy=${updating || compatibility === 'checking' ? 'true' : 'false'}>
+      aria-labelledby="about-furniture-catalog-title" aria-busy=${updating || recommendationState === 'checking' ? 'true' : 'false'}>
     <h3 id="about-furniture-catalog-title">${t('catalog.about.title')}</h3>
     ${client.available ? html`<div>${t('catalog.about.installed', { v: reference?.version ?? '—' })}</div>
       <div>${t('catalog.about.recommended', { v: status?.recommended?.version ?? '—' })}</div>` : nothing}
     <div role="status" aria-live="polite">
-      ${['missing', 'outdated', 'unknown', 'unavailable'].includes(compatibility)
+      ${['missing', 'outdated', 'unknown', 'unavailable'].includes(recommendationState)
         ? html`<ha-icon icon="mdi:alert-outline" aria-hidden="true"></ha-icon>` : nothing}
-      ${t(`catalog.about.${compatibility}`)}
+      ${t(`catalog.about.${recommendationState}`)}
       ${client.available && client.readFailed ? html`<div>${t('catalog.about.unavailable')}</div>` : nothing}
       ${updating || loading ? html`<div>${t('catalog.about.updating')}</div>` : nothing}
       ${!updating && !loading && (client.refreshFailed || status?.latestError || status?.result === 'failed')

@@ -53,7 +53,7 @@ interface CatalogState {
 }
 export interface CatalogStatus {
   recommended: CatalogPack['reference'] | null;
-  compatibility: 'missing' | 'outdated' | 'current' | 'unknown' | 'unavailable';
+  recommendationState: 'missing' | 'outdated' | 'current' | 'unknown' | 'unavailable';
   managedBy: 'host' | 'integration';
   refreshing: boolean;
   result: 'updated' | 'unchanged' | 'failed' | null;
@@ -66,7 +66,7 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 
 function catalogStatus(value: unknown): CatalogStatus | undefined {
-  if (!record(value) || !['missing', 'outdated', 'current', 'unknown', 'unavailable'].includes(String(value.compatibility))
+  if (!record(value) || !['missing', 'outdated', 'current', 'unknown', 'unavailable'].includes(String(value.recommendationState))
     || (value.managedBy !== 'host' && value.managedBy !== 'integration')
     || typeof value.refreshing !== 'boolean' || typeof value.latestError !== 'boolean'
     || (value.result !== null && !['updated', 'unchanged', 'failed'].includes(String(value.result)))) return undefined;

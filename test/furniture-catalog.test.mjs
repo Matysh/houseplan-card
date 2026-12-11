@@ -104,7 +104,7 @@ test('#1768 local About status does not suppress the first real 3D request', asy
 });
 
 test('#1768 a saved preference does not strand a pending manual refresh', async t => {
-  const status = { recommended: state.reference, compatibility: 'current', managedBy: 'integration',
+  const status = { recommended: state.reference, recommendationState: 'current', managedBy: 'integration',
     refreshing: false, result: null, latestError: false };
   const snapshot = { ...state, status };
   let finishRefresh;

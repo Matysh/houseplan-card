@@ -185,17 +185,17 @@ class FurnitureCatalog:
         actual = catalog_version_key(installed["version"]) if installed else None
         minimum = catalog_version_key(recommended["version"]) if recommended else None
         if self.read_error:
-            compatibility = "unavailable"
+            recommendation_state = "unavailable"
         elif not installed:
-            compatibility = "missing"
+            recommendation_state = "missing"
         elif actual is None or minimum is None:
-            compatibility = "unknown"
+            recommendation_state = "unknown"
         else:
-            compatibility = "outdated" if actual < minimum else "current"
+            recommendation_state = "outdated" if actual < minimum else "current"
         return {"automatic": self.enabled, "loading": bool(self.job or self.manual_job), "error": self.error,
                 "reference": self.active[0] if self.active else None,
                 "manifest": self.active[1] if self.active else None,
-                "status": {"recommended": recommended, "compatibility": compatibility,
+                "status": {"recommended": recommended, "recommendationState": recommendation_state,
                            "managedBy": "host" if self.managed_by_host else "integration",
                            "refreshing": bool(self.manual_job), "result": self.manual_result,
                            "latestError": self.latest_error},

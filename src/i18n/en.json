@@ -1181,7 +1181,7 @@
   "catalog.about.current": "The installed catalog is suitable for this Houseplan release.",
   "catalog.about.unknown": "Could not determine whether the catalog meets the recommendation.",
   "catalog.about.unavailable": "Could not read the catalog status.",
-  "catalog.about.legacy": "This Home Assistant integration does not report the recommendation or support checking for updates here.",
+  "catalog.about.unreported": "This Home Assistant integration does not report the recommendation or support checking for updates here.",
   "catalog.about.updating": "Updating the furniture catalog…",
   "catalog.about.updated": "Catalog updated.",
   "catalog.about.unchanged": "The catalog did not change.",

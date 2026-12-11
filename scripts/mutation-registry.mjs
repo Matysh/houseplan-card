@@ -13130,11 +13130,9 @@ const MUTANT_DEFINITIONS = [
       file: "custom_components/houseplan/core/decor_assets.py",
       find: '        with Image.open(BytesIO(data)) as image:\n'
         + '            image.load()\n'
-        + '            if image.size != (width, height):\n'
-        + '                raise DecorAssetError("invalid_image", "Image dimensions are inconsistent")\n'
-        + '            if getattr(image, "is_animated", False):\n'
-        + '                raise DecorAssetError("unsupported_image", "Animated images are unsupported")',
-      replace: '        _ = (Image, BytesIO)',
+        + '            if image.size != (width, height):',
+      replace: '        with Image.open(BytesIO(data)) as image:\n'
+        + '            if image.size != (width, height):',
     }],
   },
   {
@@ -13223,7 +13221,7 @@ const MUTANT_DEFINITIONS = [
       + 'as 7.35 MiB in the store (аудит #430 п.2)',
     patches: [{
       file: "custom_components/houseplan/core/decor_assets.py",
-      find: '    _check_size(canonical)\n',
+      find: '    _check_size(canonical, max_bytes)\n',
       replace: '',
     }],
   },

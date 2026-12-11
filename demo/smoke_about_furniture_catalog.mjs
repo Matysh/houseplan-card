@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { expect } from 'playwright/test';
-import { launchColdView, requirePinnedBrowser } from './serve.mjs';
+import { launchColdView, reportPageErrors, requirePinnedBrowser } from './serve.mjs';
 import { clickHeaderAction } from './helpers/header-actions.mjs';
 
 requirePinnedBrowser('1768 furniture catalog in About');
@@ -12,7 +12,7 @@ async function setup({ admin, width, delay = false }) {
     const chair = { name: { en: 'Stock chair', ru: 'Стул' }, group: 'furniture', category: 'chair',
       width: 40, depth: 40, height: 80, elevation: 0, model: 'a'.repeat(64), preview: 'b'.repeat(64), fallback: [] };
     const ref = (version, hash) => ({ format: 1, version, sha256: hash.repeat(64) });
-    const fixture = window.__catalog1768 = { calls: [], compatibility: 'outdated', version: '2026.12.07.9',
+    const fixture = window.__catalog1768 = { calls: [], recommendationState: 'outdated', version: '2026.12.07.9',
       managedBy: 'integration', result: null, refreshing: false, legacy: false };
     const barrier = delay ? new Promise(resolve => { fixture.release = resolve; }) : Promise.resolve();
     const snapshot = () => {
@@ -20,7 +20,7 @@ async function setup({ admin, width, delay = false }) {
       return Response.json({ automatic: false, loading: fixture.refreshing, error: null, reference: current,
         manifest: current ? { format: 1, version: current.version, items: { chair: { ...chair, width: fixture.version.endsWith('.9') ? 40 : 45 } }, objects: {} } : null,
         ...(fixture.legacy ? {} : { status: { recommended: ref('2026.12.07.10', 'e'),
-          compatibility: fixture.compatibility, managedBy: fixture.managedBy,
+          recommendationState: fixture.recommendationState, managedBy: fixture.managedBy,
           refreshing: fixture.refreshing, result: fixture.result, latestError: fixture.result === 'failed' } }) });
     };
     const card = document.createElement('houseplan-card');
@@ -72,6 +72,7 @@ try {
   assert.ok(await info.evaluate(node => node.getBoundingClientRect().right <= innerWidth));
   assert.ok((await page.evaluate(() => window.__catalog1768.calls))
     .every(call => call.method === 'GET' && !call.path.includes('view=3d')));
+  assert.equal(await reportPageErrors(), false);
 } finally { await reader.browser.close(); }
 
 const writer = await setup({ admin: true, width: 1000 });
@@ -84,7 +85,7 @@ try {
   await expect(refresh).toBeDisabled();
   await expect(info).toContainText('Updating the furniture catalog');
   await page.evaluate(() => Object.assign(window.__catalog1768, { version: '2026.12.07.10',
-    compatibility: 'current', refreshing: false, result: 'updated' }));
+    recommendationState: 'current', refreshing: false, result: 'updated' }));
   await expect(info).toContainText('Catalog updated.');
   await expect(info).toContainText('suitable for this Houseplan release');
   await expect(draft).toHaveValue('A feedback draft must survive catalog changes.');
@@ -107,6 +108,7 @@ try {
   await expect(info).toContainText('does not report the recommendation');
   await expect(info).toContainText('Installed: 2026.12.07.12');
   await expect(info).not.toContainText('not installed');
+  assert.equal(await reportPageErrors(), false);
 } finally { await writer.browser.close(); }
 
 console.log('PASS #1768 About reader, administrator and catalog lifecycle');

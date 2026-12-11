@@ -122,7 +122,7 @@ async def test_manual_refresh_deduplicates_bypasses_disabled_and_backoff_and_kee
     await asyncio.wait_for(asyncio.gather(task, persist), timeout=2)
     assert len(calls) == 2
     assert service.snapshot()["status"]["result"] == "failed"
-    assert service.snapshot()["status"]["compatibility"] == "outdated"
+    assert service.snapshot()["status"]["recommendationState"] == "outdated"
     assert service.store.active()[0]["version"] == initial["version"]
     assert not service.enabled and service.checked_until > time()
     corrupt = False
@@ -130,7 +130,7 @@ async def test_manual_refresh_deduplicates_bypasses_disabled_and_backoff_and_kee
     await service.manual_job
     assert len(calls) == 4  # Retry ignores backoff and still makes a single check.
     assert service.snapshot()["status"]["result"] == "updated"
-    assert service.snapshot()["status"]["compatibility"] == "current"
+    assert service.snapshot()["status"]["recommendationState"] == "current"
     assert service.store.active()[0]["version"] == pinned["version"]
     assert json.loads((service.store.path / "settings.json").read_bytes())["automatic"] is False
 
@@ -160,7 +160,7 @@ async def test_no_downgrade_for_either_update_path_and_historical_error_is_separ
     await service.manual_job
     assert calls == ["latest-material-finishes.json"] * 2
     assert service.store.active()[0]["version"] == version
-    assert service.snapshot()["status"]["compatibility"] == compatibility
+    assert service.snapshot()["status"]["recommendationState"] == compatibility
     assert service.snapshot()["status"]["result"] == "unchanged"
     history, _ = catalog("2026.12.01.1")
     service.requested["1" * 64] = manifest_ref(history, "1" * 64)

@@ -149,7 +149,14 @@ const result = await page.evaluate(async ({ version, previewText, previewSha }) 
   card._serverCanWrite = false;
   card.requestUpdate();
   await update();
-  out.readonlyAbsent = !root().querySelector('.support-button');
+  const callsBeforeReader = calls.length;
+  root().querySelector('.support-button')?.click();
+  await until(() => !!root().querySelector('#support-dialog'), 'reader About');
+  const readerAbout = root().querySelector('#support-dialog');
+  out.readonlyAboutHasNoFeedback = !!readerAbout.querySelector('[data-hp="about-furniture-catalog"]')
+    && !readerAbout.querySelector('#support-message') && !card._supportDialog && calls.length === callsBeforeReader;
+  readerAbout.dispatchEvent(new CustomEvent('hp-close'));
+  await until(() => !root().querySelector('#support-dialog'), 'close reader About');
   card._serverCanWrite = true;
   card.requestUpdate();
   await update();
