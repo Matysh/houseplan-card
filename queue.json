@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41274,
+  "revision": 41275,
   "nextTicket": 993,
   "nextFence": 993,
   "tasks": {
@@ -7162,7 +7162,7 @@
       "ownerDecision": null,
       "ticket": 992,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797006667430,
       "reviewEntry": 1,
       "patchId": "be31bb135a1b66a9d82856d8c2c8773e1820703b",
@@ -7173,7 +7173,16 @@
         "docs/release-ledger/v2.1.1/1771.json",
         "process-next/lib/task-selection.mjs",
         "process-next/test/task-selection.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261211T163127352-6fc4dc17",
+        "name": "Тесты для задачи #1771 (перед ревью)",
+        "reportPath": "/home/sergey/hp-1771/.git/process-next/runs/20261211T163127352-6fc4dc17/report.json",
+        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
+        "status": "passed",
+        "finishedAt": "2026-12-11T16:32:53.890Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8109,9 +8118,9 @@
     "fence": 992,
     "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
     "expectedBase": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797006672188,
-    "expiresAt": 1797007031684,
+    "expiresAt": 1797010375098,
     "patchId": "be31bb135a1b66a9d82856d8c2c8773e1820703b"
   },
   "events": {
@@ -8177,6 +8186,34 @@
         "layer": "product",
         "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
         "phase": "sync"
+      }
+    },
+    "finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:3:s6-complete": {
+      "digest": "8c76dc6bfac4e5cbf1b4f9dcfaab1ef5ae62406fff66c1c26a1989ac397c793c",
+      "issue": 1771,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1771,
+        "at": 1797006775098,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
+        "phase": "review",
+        "evidence": {
+          "id": "20261211T163127352-6fc4dc17",
+          "name": "Тесты для задачи #1771 (перед ревью)",
+          "reportPath": "/home/sergey/hp-1771/.git/process-next/runs/20261211T163127352-6fc4dc17/report.json",
+          "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
+          "status": "passed",
+          "finishedAt": "2026-12-11T16:32:53.890Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nГард `node --test test/data-hp-contract.test.mjs` был красным на `dev` без мутанта: «undeclared data-hp values: about-furniture-catalog, catalog-read-status, catalog-refresh, catalog-download, catalog-upload, catalog-file». Эти хуки добавили #1768 (ae67173a2d) и #1770 (f000d71e37) в `src/furniture-catalog-about.ts`, но не зарегистрировали в реестре. Теперь гард зелёный, а S6 выбирает его для изменённого шаблона с хуками, так что такой пропуск не дойдёт до ночного прогона. Ветка `claude/1771-data-hp-contract`.\n\n### Решение и альтернативы\n- **Реестр.** Шесть значений добавлены в `internalExactValues` файла `docs/data-hp-contract.json`. Их используют только наши smoke (`smoke_about_furniture_catalog`, `smoke_support_feedback`). Так же оформлены хуки ИИ-этажа (#1751). Публичный хук — это обещание стабильности для card-mod и внешних E2E (STYLING-HOOKS §7.7), и такое решение принимает владелец, а не ремонт гарда.\n- **Почему S6 не поймал.** Гард читает весь `src/` через `readdirSync`. Такое ребро учитывается для отпечатков, но выбора не даёт («Whole-tree readers … only select a check when it is the actual repository-data contract»). Адресно гард выбирался только для `src/agent-floor-(dialog|preview).ts`. `plan` для `src/furniture-catalog-about.ts` его не содержал.\n- **Правило выбора.** В `selectTaskTests` для каждого изменённого product-исходника `src/**/*.ts`: если файл содержит `data-hp` или удалён, добавляется `test/data-hp-contract.test.mjs` с причиной «Шаблон с data-hp: …». Правило действует на всех треках, потому что это статический контракт примерно на 5 с. Отклонённые варианты. Объявить гарду `src/**/*.ts` как вход: тогда он станет обязательным для любой правки `src`, включая чистую геометрию. Анализировать текст diff: селектор получает только список путей, а базовой версии у него нет.\n\n### Риски и места для внимания\n- Не покрыт случай, когда из существующего файла убрали последний хук и в нём больше нет `data-hp`. Удаление файла целиком покрыто. Если исчезнет публичный хук, гард упадёт в следующий раз, когда его выберут, или ночью.\n- `rendersHooks` читает изменённые файлы синхронно, но только product-исходники одной задачи, так что это дёшево.\n- Старое адресное правило для `agent-floor-*` осталось. Для `agent-floor-dialog.ts` с хуками оно теперь дублирует новое, но вреда нет.\n\n### Проверки и ограничения\nВ WSL (`~/hp-1771`, Node 22, `dev` @ 7b35ffb3ac):\n- До исправления `node --test test/data-hp-contract.test.mjs` давал 12/14, красные #489 (4 и 6) с текстом из отчёта. После исправления 14/14.\n- `node --test process-next/test/task-selection.test.mjs process-next/test/catalog.test.mjs` — 62/62. Новый тест «#1771 a changed template with data-hp hooks…» проверяет треки ship/show/ask, удалённый файл и отрицательный случай с файлом без хуков. Если отключить правило, тест падает.\n- `plan` на реальном дереве (ship/product): `furniture-catalog-about.ts` и `editors/general-settings-dialog.ts` выбирают гард, `furniture-catalog.ts` и `plan-graph.ts` — нет.\n- `node scripts/mutation-gate.mjs --id=… --execute-nightly` для `e2e-contract-dynamic-writer-silently-ignored-1011`, `e2e-contract-primitive-call-identity-1011`, `e2e-contract-button-coverage-1011`: чистый прогон зелёный, каждый мутант пойман.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
