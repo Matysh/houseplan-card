@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40776,
+  "revision": 40777,
   "nextTicket": 985,
   "nextFence": 985,
   "tasks": {
@@ -7122,7 +7122,42 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796948145848,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "86a9339c33f683128f44d37f387e87186120a147",
+      "changedFiles": [
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/core/backup_archive.py",
+        "custom_components/houseplan/core/backup_files.py",
+        "custom_components/houseplan/core/constants.py",
+        "custom_components/houseplan/core/decor_assets.py",
+        "custom_components/houseplan/core/house_archive.py",
+        "custom_components/houseplan/core/house_files.py",
+        "custom_components/houseplan/core/plan_commands.py",
+        "custom_components/houseplan/core/upload_commands.py",
+        "custom_components/houseplan/http_api.py",
+        "demo/smoke_space_background_images.mjs",
+        "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
+        "docs/release-ledger/v2.1.1/1766.json",
+        "src/day-cycle-render.ts",
+        "src/editors/space-background-upload.ts",
+        "src/editors/space-form-state.ts",
+        "src/editors/space-form.ts",
+        "src/houseplan-card.ts",
+        "src/i18n/de.json",
+        "src/i18n/en.json",
+        "src/i18n/fr.json",
+        "src/i18n/ru.json",
+        "src/space-background-media.ts",
+        "src/space-card.ts",
+        "src/space-dialog.ts",
+        "src/space-render.ts",
+        "src/styles/plan.styles.ts",
+        "src/styles/reading-kit.styles.ts",
+        "tests_backend/test_ha_upload.py",
+        "tests_backend/test_ha_websocket.py",
+        "tests_backend/test_space_background_assets.py"
+      ]
     },
     "1767": {
       "issue": 1767,
@@ -8079,12 +8114,17 @@
     "token": "984:finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:1:admit",
     "fence": 984,
     "materialSha": "565a5cd9bd450f11860a62473b5a25715ca104c7",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "0569ea093e5b5bfe9501f6d053ad1c11952109a2",
+    "phase": "testing",
     "admittedAt": 1796948150357,
-    "expiresAt": 1796948450357
+    "expiresAt": 1796948461920,
+    "patchId": "86a9339c33f683128f44d37f387e87186120a147"
   },
   "events": {
+    "finish:db6cb3d0-2f6f-4cf3-8912-5b8cb182fc86:finish:2:synchronized": {
+      "digest": "b55a9fcf58006fe544a4a2e862b04241cc69afb7ef37fe60e53189758873db73",
+      "issue": 1766
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
