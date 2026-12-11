@@ -8,6 +8,8 @@
 
 - Show furniture catalog status and the recommended version in About. Administrators can check for updates without changing the automatic-update setting (#1768).
 
+- Register the furniture catalog controls in About as internal `data-hp` hooks and run the hook inventory check for every changed source that renders hooks, so the nightly test-sensitivity check passes again (#1771).
+
 ## v2.1.2-beta.3 — 2026-12-11
 
 - Refresh the 39 reviewed stable visuals for 3D floor contacts and the new-space dialog; leave all other baselines intact (#1765).

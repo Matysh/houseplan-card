@@ -1220,6 +1220,12 @@
     "vacuum-route-missing-group",
     "device-resize-status",
     "model-view-notice",
-    "stair-underside"
+    "stair-underside",
+    "about-furniture-catalog",
+    "catalog-read-status",
+    "catalog-refresh",
+    "catalog-download",
+    "catalog-upload",
+    "catalog-file"
   ]
 }

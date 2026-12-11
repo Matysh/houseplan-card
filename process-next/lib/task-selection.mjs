@@ -5,6 +5,9 @@ import { resolve, basename, extname } from 'node:path';
 import { walk, matchesInputs } from './storage.mjs';
 import { dependencyReader, declaredSourceInputs } from './source-dependencies.mjs';
 import { BETA_E2E, CRITICAL_NODE } from '../catalog/selections.mjs';
+const DATA_HP_CONTRACT = 'test/data-hp-contract.test.mjs';
+// A deleted source may have carried the last copy of a declared hook.
+const rendersHooks = (root, file) => !existsSync(resolve(root, file)) || readFileSync(resolve(root, file), 'utf8').includes('data-hp');
 /** Behaviour taxonomy shared by inventory, task selection and its explanation.
  * Labels inherit from files; no per-test quota or title filtering is applied. */
 export const FIXTURE_ARTIFACTS = new Map([['test/bundle-policy.test.mjs', 'All dist/frontend trees and Git commits are created in its mkdtemp fixtures; no prepared checkout bundle is read.'], ['test/bundle-sync.test.mjs', 'All dist/frontend/demo payloads are created under its mkdtemp root; only source tools and installed MDI icons are read from the checkout.'], ['test/dev-build.test.mjs', 'Every dist tree and Git remote/stand is created in its mkdtemp fixtures; no prepared checkout frontend is consumed.'], ['test/ui-lab-server.test.mjs', 'Every product dist/manifest and HA cache is created inside fixture(t) mkdtemp and passed via repoRoot/labRoot; no built product is consumed.'], ['process-next/test/metrics.test.mjs', 'All ZIP/frontend/benchmark paths are created in measurementFixture mkdtemp; the test consumes no prepared product artifact.'], ['process-next/test/package.test.mjs', 'All dist/ZIP paths are created under fixture(t) mkdtemp and passed via that fixture root; the test consumes no prepared product artifact.'], ['process-next/test/s6-budget.test.mjs', 'The real-tree regression materializes plans and only inspects source inputs and step definitions. The runner cases execute synthetic tasks in isolated fixtures.'], ['process-next/test/runner.test.mjs', 'dist/report.json occurs only in rejected output-path metadata; the runner test never reads product dist.'], ['test/coverage-diagnostic.test.mjs', 'All generated artifacts belong to its mkdtemp fixtures; it never needs the product checkout dist.']]);
@@ -273,6 +276,11 @@ export async function selectTaskTests({ root, inventory, track, layer, changedFi
             const explicit = mapped.flatMap(byTrack => byTrack.slice(0, depth[track]+1).flatMap(paths => paths ?? []));
             const named = unique(explicit).filter(path => rowsByPath.has(path));
             for (const path of named) add(path, 'Адресный контракт: ' + file);
+            // #1771: the data-hp inventory reads every source template. Its
+            // whole-tree edge stays fingerprint-only; a source that renders (or
+            // dropped) hooks is the reader this contract actually addresses.
+            if (/^src\/.+\.ts$/.test(file) && rowsByPath.has(DATA_HP_CONTRACT) && rendersHooks(root, file))
+                add(DATA_HP_CONTRACT, 'Шаблон с data-hp: ' + file);
 
             if (unknown.includes(file)) {
                 for (const row of branchRows)

@@ -330,6 +330,23 @@ test('#1737 a changed backend test module selects the backend hygiene contract t
     const product = await select(dir, { changedFiles: ['custom_components/houseplan/new_module.py'] });
     assert.ok(!product.files.includes('tests_backend/test_backend_quality.py'));
 }));
+test('#1771 a changed template with data-hp hooks selects the hook inventory on every track', async () => fixture({
+    'test/data-hp-contract.test.mjs': "import { readdirSync } from 'node:fs'; readdirSync('src');",
+    'src/furniture-catalog-about.ts': 'html`<button data-hp="catalog-refresh"></button>`;',
+    'src/furniture-catalog-math.ts': 'export const scale = 2;',
+}, async (dir) => {
+    for (const file of ['src/furniture-catalog-about.ts', 'src/furniture-catalog-math.ts'])
+        assert.ok(domainsOf(file).length, `${file} must not take the unknown-source fallback`);
+    for (const track of ['ship', 'show', 'ask']) {
+        const selection = await select(dir, { track, changedFiles: ['src/furniture-catalog-about.ts'] });
+        assert.ok(selection.files.includes('test/data-hp-contract.test.mjs'), track);
+        assert.ok(JSON.stringify(selection).includes('Шаблон с data-hp: src/furniture-catalog-about.ts'), track);
+    }
+    // Removing a source can remove the only copy of a declared hook.
+    assert.ok((await select(dir, { changedFiles: ['src/furniture-catalog-gone.ts'] })).files.includes('test/data-hp-contract.test.mjs'));
+    // The whole-tree scan alone does not make the inventory a gate for hook-free sources.
+    assert.ok(!(await select(dir, { changedFiles: ['src/furniture-catalog-math.ts'] })).files.includes('test/data-hp-contract.test.mjs'));
+}));
 test('changed tests are automatically included even when no product source changed', async () => fixture({
     'test/decor-new.test.mjs': '',
 }, async (dir) => assert.ok((await select(dir, { changedFiles: ['test/decor-new.test.mjs'] })).files.includes('test/decor-new.test.mjs'))));

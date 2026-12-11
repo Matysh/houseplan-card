@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1771,
+  "baseStable": "v2.1.1",
+  "category": "infra",
+  "rationale": "Hook inventory and S6 selection only: six existing About catalog controls are declared as internal data-hp hooks; no runtime behavior change.",
+  "summary": {
+    "ru": "Восстановлена ночная проверка реестра хуков data-hp; изменения исходников с хуками выбирают её в S6.",
+    "en": "Restore the nightly data-hp hook inventory check; source changes with hooks select it in S6."
+  }
+}
