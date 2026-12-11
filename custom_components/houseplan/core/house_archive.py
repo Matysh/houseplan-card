@@ -45,7 +45,6 @@ from .house_prefix import (
 from .import_export import ImportFailure
 from .input_policy import InputLimit, checkpoint, current_policy
 from .model_assets import MAX_MODEL_BYTES
-from .validation import MAX_PLAN_BYTES
 
 FORMAT = "houseplan-plan-transfer"
 ARCHIVE_VERSION = 1

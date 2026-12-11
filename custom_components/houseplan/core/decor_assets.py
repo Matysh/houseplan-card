@@ -479,13 +479,14 @@ def validate_asset(
         from io import BytesIO
 
         from PIL import Image
+        from PIL.WebPImagePlugin import WebPImageFile
 
         with Image.open(BytesIO(data)) as image:
             image.load()
             if image.size != (width, height):
                 raise DecorAssetError("invalid_image", "Image dimensions are inconsistent")
             if getattr(image, "is_animated", False):
-                if not allow_animation or ext != ".webp":
+                if not allow_animation or ext != ".webp" or not isinstance(image, WebPImageFile):
                     raise DecorAssetError("unsupported_image", "Animated images are unsupported")
                 frames = image.n_frames
                 if frames > MAX_WEBP_ANIMATION_FRAMES or frames * width * height > MAX_WEBP_ANIMATION_PIXELS:

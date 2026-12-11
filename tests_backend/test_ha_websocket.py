@@ -3777,6 +3777,7 @@ async def test_decor_asset_upload_deduplicates_and_rejects_mime_spoofing(
     class _Request:
         app = {hp_http.KEY_HASS: hass}
         content_length = len(png) + 256
+        query: dict[str, str] = {}
 
         def __init__(self, mime: str) -> None:
             self._mime = mime
