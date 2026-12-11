@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41238,
+  "revision": 41239,
   "nextTicket": 992,
   "nextFence": 992,
   "tasks": {
@@ -4603,39 +4603,6 @@
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
       }
     },
-    "1693": {
-      "issue": 1693,
-      "branch": "codex/1693-review-return-improvements",
-      "track": "show",
-      "layer": "docs",
-      "status": "S8-merged",
-      "expectedBase": "d6c82683e81adead547d9951b03e89e5d8ef590e",
-      "mergedSha": "ff33c4a3599b95993e854caeaa5f08733b0b54ba",
-      "mergedAt": 1796555870588,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1693:1:4d80f0067cd8daaa15bddf713d5e7695cce53cd4:d6c82683e81adead547d9951b03e89e5d8ef590e",
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1695": {
       "issue": 1695,
       "branch": "codex/1695-glb-upload-errors",
@@ -7142,7 +7109,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6"
       }
     },
     "1770": {
@@ -8140,6 +8108,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48787253771:1:1769": {
+      "digest": "eae4d9758ffa1b40a54142594b95a3d3b8ff1b65841f54944a6307296a9995a1",
+      "issue": 1769,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1769,
+        "at": 1796994107927,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6"
       }
     }
   },
