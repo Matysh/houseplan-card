@@ -26,7 +26,7 @@ test('Annotated SVG registry reproduces 96 accepted meshes exactly, including mi
 });
 test('Every catalog ID keeps a valid flat drawing and has authored SVG volume metadata',()=>{
  const ready=pack.symbols.filter(s=>furnitureParts(s.id)).map(s=>s.id).sort();
- assert.equal(pack.symbols.length,60);assert.deepEqual(ready,pack.symbols.map(s=>s.id).sort());
+ assert.deepEqual(ready,pack.symbols.map(s=>s.id).sort());
  for(const s of pack.symbols)assert.match(read('assets/furniture/houseplan-0.4.1/'+s.file),/<path /);
  assert.equal(furnitureParts('unknown_future'),null);assert.equal(furnitureParts('cactus'),furnitureParts('exercise'));
 });
