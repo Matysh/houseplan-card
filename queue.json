@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 41181,
-  "nextTicket": 991,
+  "revision": 41182,
+  "nextTicket": 992,
   "nextFence": 991,
   "tasks": {
     "934": {
@@ -7112,14 +7112,14 @@
       "track": "ask",
       "layer": "product",
       "branch": "codex/1769-furniture-polish",
-      "materialSha": "6eb41c67a69d9b79c348ed4673cef0e40b4f088b",
+      "materialSha": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 990,
-      "queued": false,
+      "ticket": 991,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1796992843390,
-      "reviewEntry": 1,
+      "readyAt": 1796993242107,
+      "reviewEntry": 2,
       "patchId": "44d62ffc7bab6e92664b05c2066966cbd3f3d6f9",
       "changedFiles": [
         "assets/furniture/houseplan-0.4.1/pack.json",
@@ -7175,7 +7175,6 @@
         "tools/furniture-catalog/build.py",
         "tools/furniture-catalog/category-overrides.json"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8152,7 +8151,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1769
+  ],
   "active": null,
   "events": {
     "github:48774243739:1:label:spec-request": {
@@ -8398,6 +8399,19 @@
           "detail": "Поведение: test/furniture-volume-generator.test.mjs: failed",
           "eventId": "finish:6984ea25-2172-4f2f-a213-5758fc47c76f:finish:3:return:return:1769"
         }
+      }
+    },
+    "finish:4954918d-d372-4f95-bba7-9210be128439": {
+      "digest": "21c5115960fd4efcbb7841fa3da9ff426c656296cf3dde3ad76ed3695395f954",
+      "issue": 1769,
+      "message": {
+        "kind": "queued",
+        "issue": 1769,
+        "at": 1796993242107,
+        "entry": 2,
+        "track": "ask",
+        "layer": "product",
+        "materialSha": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6"
       }
     }
   },
