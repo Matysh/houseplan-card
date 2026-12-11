@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41272,
+  "revision": 41273,
   "nextTicket": 993,
   "nextFence": 993,
   "tasks": {
@@ -7164,7 +7164,16 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797006667430,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "be31bb135a1b66a9d82856d8c2c8773e1820703b",
+      "changedFiles": [
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/data-hp-contract.json",
+        "docs/release-ledger/v2.1.1/1771.json",
+        "process-next/lib/task-selection.mjs",
+        "process-next/test/task-selection.test.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8099,12 +8108,17 @@
     "token": "992:finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:1:admit",
     "fence": 992,
     "materialSha": "e87381eb0eba26681b47a6f8b1e2b9083b987ca7",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6",
+    "phase": "testing",
     "admittedAt": 1797006672188,
-    "expiresAt": 1797006972188
+    "expiresAt": 1797006979202,
+    "patchId": "be31bb135a1b66a9d82856d8c2c8773e1820703b"
   },
   "events": {
+    "finish:785221db-810d-4c9c-85ca-26a5f990053b:finish:2:synchronized": {
+      "digest": "4d90315e107dc4241adb8ca2ac8ba22a4b8e6154e530f49f0add29ce3b6af45d",
+      "issue": 1771
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
