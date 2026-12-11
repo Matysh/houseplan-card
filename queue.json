@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 40986,
+  "revision": 40987,
   "nextTicket": 989,
   "nextFence": 989,
   "tasks": {
@@ -7156,7 +7156,25 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1796986747143,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "4266dd8ad5ec82f5a703331f083f249441ffcf54",
+      "changedFiles": [
+        "custom_components/houseplan/core/furniture_catalog.py",
+        "custom_components/houseplan/furniture_catalog.py",
+        "demo/smoke_about_furniture_catalog.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/FURNITURE.md",
+        "docs/release-ledger/v2.1.1/1770.json",
+        "src/editors/general-settings-dialog.ts",
+        "src/furniture-catalog-about.ts",
+        "src/furniture-catalog.ts",
+        "src/i18n/de.json",
+        "src/i18n/en.json",
+        "src/i18n/fr.json",
+        "src/i18n/ru.json",
+        "tests_backend/test_furniture_catalog.py"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8085,12 +8103,17 @@
     "token": "988:finish:09f2dc65-55ce-4f1c-a305-fcbf29dbd9dc:finish:1:admit",
     "fence": 988,
     "materialSha": "f000d71e378365ff0f368d7913cead5f1d0938e2",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "8a5d73e4af4d4907f37b0df08926a3fc7e247c94",
+    "phase": "testing",
     "admittedAt": 1796986751515,
-    "expiresAt": 1796987051515
+    "expiresAt": 1796987057089,
+    "patchId": "4266dd8ad5ec82f5a703331f083f249441ffcf54"
   },
   "events": {
+    "finish:09f2dc65-55ce-4f1c-a305-fcbf29dbd9dc:finish:2:synchronized": {
+      "digest": "e694cc4cc6a8914724dcf47176b4f316679e733afde800fa8860b075e30cfdeb",
+      "issue": 1770
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
