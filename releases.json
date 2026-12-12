@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2409,
+  "revision": 2410,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -688593,14 +688593,16 @@
           "from": "477fa49565dfff7dfafc8fcae32fb643c854828e",
           "to": "aad80b55ac1b2c694f9579ee784ea3d5780d56bc",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "5b7a47649f48e4d502eb769e99b072cafca5e057"
         },
         {
           "from": "aad80b55ac1b2c694f9579ee784ea3d5780d56bc",
           "to": "5b7a47649f48e4d502eb769e99b072cafca5e057",
           "syncMode": "merge",
-          "status": "pending",
-          "tag": "v2.1.2"
+          "status": "ported",
+          "tag": "v2.1.2",
+          "devSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda"
         }
       ],
       "diagnostics": [],
@@ -688911,10 +688913,11 @@
           "status": "not-required"
         },
         "return-to-dev": {
-          "status": "pending",
+          "status": "completed",
+          "alreadyIncluded": true,
+          "devSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
           "issue": 1773,
           "branch": "issue/1773-release-return-5b7a47649f48",
-          "worktree": "/home/sergey/hp-stable212-cascade-check/artifacts/process-next/return-worktrees/5b7a47649f48",
           "nextCycle": {
             "schema": 1,
             "baseStable": "v2.1.2",
@@ -688923,8 +688926,7 @@
               "number": 25,
               "title": "2.1.3"
             }
-          },
-          "reason": "Queue admission expired or belongs to another worker"
+          }
         }
       },
       "announcement": {
@@ -695921,7 +695923,8 @@
     "stable212-20261212:publish-verified:completion:cb9b97b4-9b6e-421f-806d-750d38ccf76b": "d01a21aa7e713b7cf0eda027003c5e3793eff12615ba49eb12281aabd3d3ec4e",
     "stable212-20261212:publish-verified:completion:810ccd84-883b-4261-8f50-c2470ffa25d4": "846c219512364e1e4f956d71fec06205f869d43c65d668214e350f8c1d6cef0c",
     "stable212-20261212:publish-verified:completion:0f3b194c-2c36-4253-b896-a44a413c4af2": "42ddabacf291363f3faa3bcab568a8264b6bbfc595f4cdb58bfd198a46d8f216",
-    "stable212-20261212:publish-verified:completion:f9da81b1-5e28-423e-a290-c3cf42bfeafa": "995142fa2ea532b52066d61b30c5f49fd85b13277da884082284f843bb4f3a39"
+    "stable212-20261212:publish-verified:completion:f9da81b1-5e28-423e-a290-c3cf42bfeafa": "995142fa2ea532b52066d61b30c5f49fd85b13277da884082284f843bb4f3a39",
+    "stable212-20261212:local-complete:completion:6cd3d860-bd21-437f-894b-095dc312da80": "11be5f03979fa4b6836531b704d2fb4537230e00eede1c502eb18e54b653e427"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
