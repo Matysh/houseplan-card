@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2372,
+  "revision": 2373,
   "active": "beta212b4-20261212",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -658458,7 +658458,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.2-beta.4",
         "candidate": "477fa49565dfff7dfafc8fcae32fb643c854828e",
         "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
         "issues": [
@@ -671071,6 +671071,271 @@
         "selectionDigest": "95bbafa822413696aab77adab94e8d59bd232732b23275505b3dc4da8c1df1c5",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.2-beta.4",
+          "candidate": "477fa49565dfff7dfafc8fcae32fb643c854828e",
+          "base": "b6f8f1df66ec65ce5f6e231541b6097ec188139f",
+          "issues": [
+            {
+              "number": 1734,
+              "commits": [
+                "1be78a6b5d089c4a4f1af06877ec6814dd02300a",
+                "af78616eaa68b996f5311f895c39ecf5b9f47449",
+                "e731cb65a5b5594d6255434090b457914b2e522b"
+              ]
+            },
+            {
+              "number": 1736,
+              "commits": [
+                "f0166b0217ffc32fb5a4d1ad11006f145cc35452"
+              ]
+            },
+            {
+              "number": 1737,
+              "commits": [
+                "c401539434d6b1b700e063fb3626ee21ba38b7bd"
+              ]
+            },
+            {
+              "number": 1738,
+              "commits": [
+                "bf3d54bc0dbbead64614ae28846df3c199ab5e6c",
+                "ec7ac32caae7a47b48835240e10b1ca9821a5865"
+              ]
+            },
+            {
+              "number": 1739,
+              "commits": [
+                "31e5fff445086fbbd3161c4af301d35b9963e1db",
+                "6dd7ab3d774b05d7515d83318734efe63cad8e89"
+              ]
+            },
+            {
+              "number": 1740,
+              "commits": [
+                "1ccb077e98b1674e91245533b7140a58ebc94564",
+                "f51598086e72020ce0352e3cef2031e96dc07a1c"
+              ]
+            },
+            {
+              "number": 1741,
+              "commits": [
+                "b06ecdb897dd79b82756b00a6c68801584e91077"
+              ]
+            },
+            {
+              "number": 1742,
+              "commits": [
+                "4983bf410709d0ea543432bcf844bd1608e6818c"
+              ]
+            },
+            {
+              "number": 1743,
+              "commits": [
+                "0045843c475a8347b59a2a917c7f813c2ae729c1"
+              ]
+            },
+            {
+              "number": 1744,
+              "commits": [
+                "15fae9009a07f205027535c28790b365b58d7f3b"
+              ]
+            },
+            {
+              "number": 1745,
+              "commits": [
+                "c04e42715711421a37404184a7c8c4434d830f4f",
+                "cb6d4d9ea69f71e34f72be7ac527251be99f15ce",
+                "dff88bce6acbce5a496a788333b33136b27536f0"
+              ]
+            },
+            {
+              "number": 1747,
+              "commits": [
+                "a8bb76b09e5d42d7105913f7c38dfaf48b497945"
+              ]
+            },
+            {
+              "number": 1748,
+              "commits": [
+                "fb162e27571c490af0c804b1277fc59b71e01d28"
+              ]
+            },
+            {
+              "number": 1749,
+              "commits": [
+                "9987b87e73955d60e9ce2c000939f5ffcd71e1e0"
+              ]
+            },
+            {
+              "number": 1750,
+              "commits": [
+                "d9d414d9a2292197f0d0f61a972863a7d167f2f9"
+              ]
+            },
+            {
+              "number": 1751,
+              "commits": [
+                "2e2244df6a51d5dafb6cb4e2ee60c2890dc9bde0",
+                "c8ee3d7c6088ec0644348b6325baf1f9d2d82107"
+              ]
+            },
+            {
+              "number": 1752,
+              "commits": [
+                "2ad588085d8f31cdc7ea87c1d8950a4d76a5cd68",
+                "c04e42715711421a37404184a7c8c4434d830f4f"
+              ]
+            },
+            {
+              "number": 1753,
+              "commits": [
+                "1a4058eb3d32703be4fe334fc034222f763cdcd9",
+                "5a7e3c2b2d143d5838818302f79b1474ffc85724"
+              ]
+            },
+            {
+              "number": 1755,
+              "commits": [
+                "27fd50b61fecfd3bbcf7470ccf4da3e262b75f4e"
+              ]
+            },
+            {
+              "number": 1756,
+              "commits": [
+                "c51e66c66370567cdedc7c899c42511a2539b78a"
+              ]
+            },
+            {
+              "number": 1757,
+              "commits": [
+                "f761140fbdbbda70e7c4140a8d0303367280c828"
+              ]
+            },
+            {
+              "number": 1758,
+              "commits": [
+                "8bf25fa505849183469f3b8d84954dd3084112f9",
+                "d59119436097cbe7e7917fabeecf8dfe7d66e589"
+              ]
+            },
+            {
+              "number": 1760,
+              "commits": [
+                "0c31c912236a37e4b67e8580b9e89bb1fa8f9283"
+              ]
+            },
+            {
+              "number": 1761,
+              "commits": [
+                "2aee8125a64b39c3435be4afe9ac872353476837"
+              ]
+            },
+            {
+              "number": 1762,
+              "commits": [
+                "e1633ee66c1ad849062b6a76d4ed8cbedc6b0e22"
+              ]
+            },
+            {
+              "number": 1763,
+              "commits": [
+                "58d4e0ba56a54d6ce9258233ce84addf181399f9"
+              ]
+            },
+            {
+              "number": 1764,
+              "commits": [
+                "5eb14c7bd210cb2cc80f19590313b8574566c0b9"
+              ]
+            },
+            {
+              "number": 1765,
+              "commits": [
+                "0b09e692775389431da853351155aa28ee78fe66"
+              ]
+            },
+            {
+              "number": 1766,
+              "commits": [
+                "565a5cd9bd450f11860a62473b5a25715ca104c7"
+              ]
+            },
+            {
+              "number": 1768,
+              "commits": [
+                "24b00c49cd2a1470e73fd4c513fb10c8ed1cf39d",
+                "8a5d73e4af4d4907f37b0df08926a3fc7e247c94",
+                "ae67173a2d7316e2124839c321f8c90e4e97a0f2"
+              ]
+            },
+            {
+              "number": 1769,
+              "commits": [
+                "6eb41c67a69d9b79c348ed4673cef0e40b4f088b",
+                "7b35ffb3ac4daeb432505f2f05b8e804bd18ffc6"
+              ]
+            },
+            {
+              "number": 1770,
+              "commits": [
+                "f000d71e378365ff0f368d7913cead5f1d0938e2",
+                "fb12558fa4ca7f0837682f319327f4d73904cd58"
+              ]
+            },
+            {
+              "number": 1771,
+              "commits": [
+                "e87381eb0eba26681b47a6f8b1e2b9083b987ca7"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1734,
+          1736,
+          1737,
+          1738,
+          1739,
+          1740,
+          1741,
+          1742,
+          1743,
+          1744,
+          1745,
+          1747,
+          1748,
+          1749,
+          1750,
+          1751,
+          1752,
+          1753,
+          1755,
+          1756,
+          1757,
+          1758,
+          1760,
+          1761,
+          1762,
+          1763,
+          1764,
+          1765,
+          1766,
+          1768,
+          1769,
+          1770,
+          1771
+        ],
+        "version": "2.1.2-beta.4",
+        "body": "<!-- release: v2.1.2-beta.4 -->\n## House Plan 2.1.2-beta.4\n\n- Фон пространства теперь поддерживает анимированные изображения до 10 МиБ. Загруженные изображения можно выбирать из галереи для других пространств. [#1766](https://github.com/Matysh/houseplan-card/issues/1766)\n- Мебель и загруженные 3D-модели автоматически встают на столешницу или другую подходящую опору; высоту можно поправить вручную. В каталоге появились монитор с клавиатурой без системника и лестница с верхней площадкой, а диагональ ТВ теперь выбирается в дюймах. [#1769](https://github.com/Matysh/houseplan-card/issues/1769)\n- В «О программе» видно состояние каталога и его рекомендуемую версию. Каталог можно скачать заранее и установить из ZIP без доступа Home Assistant к интернету. [#1768](https://github.com/Matysh/houseplan-card/issues/1768) · [#1770](https://github.com/Matysh/houseplan-card/issues/1770)\n\n## English\n\n- Space backgrounds now support animated images up to 10 MiB. Reuse an uploaded image in another space from the gallery. [#1766](https://github.com/Matysh/houseplan-card/issues/1766)\n- Furniture and imported 3D models automatically land on suitable surfaces, and their height remains editable. The catalog adds a monitor and keyboard without a tower and a staircase with a top landing. TV diagonals are selected in inches. [#1769](https://github.com/Matysh/houseplan-card/issues/1769)\n- About shows the furniture catalog status and recommended version. Download the catalog separately and install it from ZIP even when Home Assistant is offline. [#1768](https://github.com/Matysh/houseplan-card/issues/1768) · [#1770](https://github.com/Matysh/houseplan-card/issues/1770)\n\n[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.1.2-beta.4/docs/CHANGELOG.md#v212-beta4--2026-12-12)\n",
+        "technical": {
+          "ru": "## v2.1.2-beta.4 — 2026-12-12\n\n- Загружайте анимированные и статичные фоны пространства до 10 МиБ и повторно выбирайте их из галереи (#1766).\n\n- Мебель и загруженные 3D-модели автоматически поднимаются на опору при размещении и перетаскивании. В обновлённом каталоге — настольный компьютер без системника, новые категории и превью; диагональ телевизора задаётся в дюймах (#1769).\n\n- Рекомендуемый каталог мебели можно скачать отдельно и установить из ZIP через «О программе», даже если у Home Assistant нет интернета (#1770).\n\n- В «О программе» видны состояние и рекомендуемая версия каталога мебели. Администратор может проверить обновление, не меняя настройку автоматики (#1768).\n\n- Элементы каталога мебели в «О программе» зарегистрированы как внутренние хуки `data-hp`. Проверка реестра хуков теперь запускается для каждого изменённого исходника с хуками, и ночная проверка чувствительности тестов снова проходит (#1771).",
+          "en": "## v2.1.2-beta.4 — 2026-12-12\n\n- Upload animated or static space backgrounds up to 10 MiB and reuse them from the gallery (#1766).\n\n- Furniture and imported 3D models can land at tabletop height as you place or move them. The updated catalog adds a desktop computer without a tower, clearer categories and thumbnails, and TV sizing by diagonal in inches (#1769).\n\n- Download the recommended furniture catalog separately and install it from ZIP in About, even if Home Assistant is offline (#1770).\n\n- Show furniture catalog status and the recommended version in About. Administrators can check for updates without changing the automatic-update setting (#1768).\n\n- Register the furniture catalog controls in About as internal `data-hp` hooks and run the hook inventory check for every changed source that renders hooks, so the nightly test-sensitivity check passes again (#1771)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -678601,7 +678866,8 @@
     "ship-review:prepare:6e43b564-bdb0-4f03-9726-fee5e7095349": "0c1fdadca86c87e837d3b94ace6e70f202bc8ae811d1857230eb83eb076aca4b",
     "ship-review:result:e9b38424-bfb8-4f59-93e5-89f38a5b3302": "2870053d4fee9a59db93795799d1192487948c8ebb8017e0d2611d90776b631d",
     "beta212b4-20261212:publish-verified:runner-report": "5e8c50c700630b0dd59be413ca8556bc0a9e726c55478dec9c63307d89e8146e",
-    "beta212b4-20261212:publish-verified:metrics": "196f600ea7420feaab65e157aac01095fbdbd9861e9d3aa7423d71e4cd6f8663"
+    "beta212b4-20261212:publish-verified:metrics": "196f600ea7420feaab65e157aac01095fbdbd9861e9d3aa7423d71e4cd6f8663",
+    "beta212b4-20261212:publish-verified:prepared:36732ff3-a6aa-44fb-a4a3-6e7646d83550": "3ae6919544cd5878f6df4f52683e15dbac5a5bf06434305db238e4281f4295e8"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
