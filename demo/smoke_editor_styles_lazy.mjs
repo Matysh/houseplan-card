@@ -183,8 +183,15 @@ function installHelpers() {
       window.__hp805Frame = null;
       this.firstFrame(card, selector, property).then((frame) => { window.__hp805Frame = frame; });
     },
-    /** Index of the last sheet of the card's own `static styles` (Lit adopts them first). */
-    litSheets(card) { return card.constructor.elementStyles.length; },
+    cascade(card, { dialogIndex, coreTailIndex }) {
+      const sheets = [...card.renderRoot.adoptedStyleSheets];
+      const literal = card.constructor.elementStyles;
+      return {
+        kinds: sheets.map(kindOf),
+        dialogAt: sheets.indexOf(literal[dialogIndex]?.styleSheet),
+        coreTailAt: sheets.indexOf(literal[coreTailIndex]?.styleSheet),
+      };
+    },
     /** Computed style of every View element; the tray tokens are host-level by contract. */
     snapshot(card) {
       const root = card.renderRoot;
@@ -213,12 +220,16 @@ function installHelpers() {
 }
 
 /** #805: follow the named eager dialogs sheet, including preceding #956 sheets. */
-const dialogSlot = cardStyles.flat(Infinity).indexOf(dialogsStyles) + 1;
+const eagerCoreStyles = cardStyles.flat(Infinity);
+const dialogSlot = eagerCoreStyles.indexOf(dialogsStyles) + 1;
 if (!dialogSlot) throw Error('The eager dialogs cascade anchor is missing');
-const canonical = (kinds, litSheets) => ['editor-dialogs','shared-menu','editor-tray','editor-properties']
+// #1768 adds a separate static About sheet after cardStyles. It is not the tray's anchor.
+const cascadeAnchors = { dialogIndex: dialogSlot - 1, coreTailIndex: eagerCoreStyles.length - 1 };
+const canonical = ({ kinds, dialogAt, coreTailAt }) => dialogAt >= 0 && coreTailAt > dialogAt
+  && ['editor-dialogs','shared-menu','editor-tray','editor-properties']
   .every(kind => kinds.filter(value => value === kind).length === 1)
-  && kinds.indexOf('editor-dialogs') === dialogSlot && kinds.indexOf('shared-menu') === dialogSlot + 1
-  && kinds.indexOf('editor-tray') === litSheets + 2 && kinds.indexOf('editor-properties') === litSheets + 3;
+  && kinds.indexOf('editor-dialogs') === dialogAt + 1 && kinds.indexOf('shared-menu') === dialogAt + 2
+  && kinds.indexOf('editor-tray') === coreTailAt + 1 && kinds.indexOf('editor-properties') === coreTailAt + 2;
 
 /** Ordinary orphaned action fixture: no product/guard patch, only a weak owner. */
 function weakActionOwner() {
@@ -291,7 +302,7 @@ try {
       kiosk: window.__hp805.inventory(kiosk.renderRoot),
       space: window.__hp805.inventory(space.renderRoot),
       trayVar: [card, kiosk, space].map((host) => window.__hp805.trayVar(host)),
-      litSheets: window.__hp805.litSheets(card),
+      litSheets: card.constructor.elementStyles.length,
       litRules: window.__hp805.inventory({ adoptedStyleSheets: card.constructor.elementStyles.map((style) => style.styleSheet) }).ruleCount,
       // #1147 inserts the shared View/menu sheet after dialogs. The static
       // sheets keep their relative order; true editor sheets still stay lazy.
@@ -342,13 +353,13 @@ try {
   out.settingsFirstFrameStyled = settings.rendered && settings.value === 'none'
     && JSON.stringify(settings.kinds) === JSON.stringify(['editor-dialogs', 'shared-menu', 'editor-tray', 'editor-properties'])
     || `display=${settings.value} (${settings.phase}), editor sheets ${settings.kinds.join('+') || 'none'}`;
-  const afterLoad = await page.evaluate(async () => {
+  const afterLoad = await page.evaluate(anchors => {
     const card = window.__card;
     const kiosk = document.querySelector('#hp-805-kiosk');
     const space = document.querySelector('#hp-805-space');
     return {
       card: window.__hp805.inventory(card.renderRoot),
-      kinds: [...card.renderRoot.adoptedStyleSheets].map(window.__hp805.kindOf),
+      cascade: window.__hp805.cascade(card, anchors),
       editor: window.__hp805.editorSelectors(card.renderRoot),
       editorRules: [...card.renderRoot.adoptedStyleSheets].filter((sheet) => window.__hp805.kindOf(sheet).startsWith('editor-'))
         .reduce((sum, sheet) => sum + window.__hp805.inventory({ adoptedStyleSheets: [sheet] }).ruleCount, 0),
@@ -359,7 +370,7 @@ try {
       spaceKinds: window.__hp805.inventory(space.renderRoot).kinds,
       trayVar: window.__hp805.trayVar(card),
     };
-  });
+  }, cascadeAnchors);
   const editorSet = new Set(afterLoad.editor);
   const supportLabelSelector = 'hp-dialog.ui-dialog .supportform > label:not(.srcrow)';
   out.editorSheetsCarryTheMovedRules = editorSet.has('.radarcoordinates') && editorSet.has('.device-inbox-row')
@@ -370,12 +381,12 @@ try {
     .every((inventory) => inventory.selectors.every((selector) => !editorSet.has(selector)
       && selector !== supportLabelSelector));
   // The cold root holds the card's static styles and nothing editor-only: its rule count is theirs.
-  console.log(`cold card root: ${cold.litRules} rules in the ${cold.litSheets} sheets of cardStyles`
+  console.log(`cold card root: ${cold.litRules} rules in the ${cold.litSheets} static sheets`
     + ` (${cold.card.ruleCount} in all ${cold.card.kinds.length} sheets, later ones: summary panel);`
     + ` the editor sheets bring ${afterLoad.editorRules} rules, ${afterLoad.editorChars} chars of CSS`);
   out.coldRootIsCardStylesPlusLaterNonEditorSheets = cold.litFirst
     && cold.laterKinds.every((kind) => !kind.startsWith('editor-'));
-  out.sheetsInCanonicalSlotsOnce = canonical(afterLoad.kinds, cold.litSheets) || afterLoad.kinds.join(',');
+  out.sheetsInCanonicalSlotsOnce = canonical(afterLoad.cascade) || JSON.stringify(afterLoad.cascade);
   out.trayTokensArriveWithTheRuntime = afterLoad.trayVar !== '';
   out.kioskAndSpaceCardStayWithoutEditorSheets = !afterLoad.kioskRuntime
     && afterLoad.kioskKinds.every((kind) => !kind.startsWith('editor-')) && afterLoad.spaceKinds.every((kind) => !kind.startsWith('editor-'));
@@ -611,7 +622,7 @@ try {
       await evaluateRetainedAction(session.page, check.open, `${family.name} ${check.selector}`);
       results.push(await frameOf(session.page));
     }
-    const kinds = await session.page.evaluate(() => [...window.__card.renderRoot.adoptedStyleSheets].map(window.__hp805.kindOf));
+    const cascade = await session.page.evaluate(anchors => window.__hp805.cascade(window.__card, anchors), cascadeAnchors);
     console.log(`first frame, ${family.name}:`, family.checks.map((check, i) => `${check.selector} @${results[i].phase}`).join('; '));
     family.checks.forEach((check, i) => {
       const result = results[i];
@@ -620,8 +631,7 @@ try {
         && result.kinds.length === 4
         || `${check.property}=${result.value} (${result.phase}), editor sheets ${result.kinds.join('+') || 'none'}`;
     });
-    const lit = await session.page.evaluate(() => window.__hp805.litSheets(window.__card));
-    out[`${family.name}: editor sheets adopted once, canonical slots`] = canonical(kinds, lit) || kinds.join(',');
+    out[`${family.name}: editor sheets adopted once, canonical slots`] = canonical(cascade) || JSON.stringify(cascade);
     await close(session);
   }
 
