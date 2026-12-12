@@ -10,6 +10,20 @@ English. It does not rewrite the published release.
 Each entry's final link opens the milestone page by number with closed issues
 (`…/milestone/N?closed=1`), so it does not depend on the milestone title.
 
+<!-- release: v2.1.2 -->
+<!-- base: v2.1.1 -->
+## Houseplan 2.1.2 release
+
+🖼️ **Backgrounds for day and night.** Give each floor a single image or choose different ones for day, sunset, night, and dawn. Animated images up to 10 MiB are supported, and uploads can be reused from the gallery. [#1745](https://github.com/Matysh/houseplan-card/issues/1745), [#1766](https://github.com/Matysh/houseplan-card/issues/1766)
+
+🛋️ **Furniture lands where it belongs.** Place or move furniture and imported 3D models onto a tabletop or another suitable surface. You can still set the height manually. The catalog adds a monitor and keyboard without a tower, and a staircase with a top landing. [#1769](https://github.com/Matysh/houseplan-card/issues/1769)
+
+📦 **Install the furniture catalog offline.** About shows the installed and recommended versions. Check for an update manually or upload the catalog ZIP when Home Assistant has no internet connection. [#1768](https://github.com/Matysh/houseplan-card/issues/1768), [#1770](https://github.com/Matysh/houseplan-card/issues/1770)
+
+Fixed flicker near the floor in 3D. You can now select furniture by clicking inside its outline in the background editor. The plan editor opens after a floor switch without waiting for wall nodes to be prepared. [#1750](https://github.com/Matysh/houseplan-card/issues/1750), [#1752](https://github.com/Matysh/houseplan-card/issues/1752), [#1756](https://github.com/Matysh/houseplan-card/issues/1756)
+
+[Full changelog](https://github.com/Matysh/houseplan-card/milestone/23?closed=1)
+
 <!-- release: v2.1.1 -->
 <!-- base: v2.1.0 -->
 ## Houseplan 2.1.1 release
