@@ -2188,10 +2188,20 @@ export async function prepareGoldenScenario(page, scenario, customizeFixture) {
           throw new Error(`invalid golden furniture category: ${category}`);
         const tile = palette.querySelector(`.furnitem[data-category="${category}"]`);
         const path = tile?.querySelector('svg path');
-        const tileRect = tile?.getBoundingClientRect();
-        const paletteRect = palette.getBoundingClientRect();
-        if (!path?.getAttribute('d') || !tileRect
-            || tileRect.top < paletteRect.top || tileRect.bottom > paletteRect.bottom) {
+        const body = palette.querySelector('.furnbody');
+        if (!path?.getAttribute('d') || !tile || !body)
+          throw new Error(`golden furniture category has no outline or palette body: ${category}`);
+        const visible = () => {
+          const item = tile.getBoundingClientRect(), clip = body.getBoundingClientRect();
+          return item.width > 0 && item.height > 0 && item.top >= clip.top - 0.5
+            && item.bottom <= clip.bottom + 0.5 && item.left >= clip.left - 0.5 && item.right <= clip.right + 0.5;
+        };
+        if (!visible()) {
+          const item = tile.getBoundingClientRect(), clip = body.getBoundingClientRect();
+          body.scrollTop += item.top - clip.top - (clip.height - item.height) / 2;
+          await frame();
+        }
+        if (!visible()) {
           throw new Error(`golden furniture category art is not fully visible: ${category}`);
         }
       }
