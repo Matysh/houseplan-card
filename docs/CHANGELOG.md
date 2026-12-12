@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v2.1.2-beta.4 — 2026-12-12
+
+- Upload animated or static space backgrounds up to 10 MiB and reuse them from the gallery (#1766).
+
 - Furniture and imported 3D models can land at tabletop height as you place or move them. The updated catalog adds a desktop computer without a tower, clearer categories and thumbnails, and TV sizing by diagonal in inches (#1769).
 
 - Download the recommended furniture catalog separately and install it from ZIP in About, even if Home Assistant is offline (#1770).

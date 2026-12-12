@@ -293,7 +293,9 @@ async def test_two_admin_post_requests_share_the_running_automatic_latest_check(
     service = catalog_api.get_catalog(hass)
     await service.initialize()
     installed, files = catalog("2026.12.07.11")
-    await service.install(archive(installed, files))
+    package = archive(installed, files)
+    service.recommendation = pointer(installed, package)
+    await service.install(package)
     service.checked_until = 0
     requested = asyncio.Event()
     release = asyncio.Event()
@@ -303,7 +305,7 @@ async def test_two_admin_post_requests_share_the_running_automatic_latest_check(
         calls.append(path)
         requested.set()
         await release.wait()
-        return encode(pointer(installed, archive(installed, files))), None
+        return encode(pointer(installed, package)), None
 
     async def refresh_body(_request, _limit):
         return b'{"refresh":true}'
