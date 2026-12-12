@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41487,
+  "revision": 41488,
   "nextTicket": 996,
   "nextFence": 996,
   "tasks": {
@@ -7171,7 +7171,16 @@
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "scripts/mutation-registry.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261212T181338562-b9a35e00",
+        "name": "Тесты для задачи #1774 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-beta212b4-wsl/.git/process-next/runs/20261212T181338562-b9a35e00/report.json",
+        "materialSha": "5bbe1e06b7fb494343cd4be8c5619037b452b541",
+        "status": "passed",
+        "finishedAt": "2026-12-12T18:13:43.138Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8107,14 +8116,18 @@
     "fence": 995,
     "materialSha": "5bbe1e06b7fb494343cd4be8c5619037b452b541",
     "expectedBase": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797099203176,
-    "expiresAt": 1797099510853,
+    "expiresAt": 1797102824282,
     "patchId": "dc02c23137a942fa816b1e1827f05503eec24a4d"
   },
   "events": {
     "finish:c30f2738-26f2-4eee-a230-f338539056e1:finish:2:synchronized": {
       "digest": "51fd4aba174f18f7582d79719018afaa324128c706012abd57fb3f16b31dfbb6",
+      "issue": 1774
+    },
+    "finish:c30f2738-26f2-4eee-a230-f338539056e1:finish:3:s6-complete": {
+      "digest": "876e8d4756d409ea6a23aa811d85adebe92188140bcfe227f026f66064ebaf97",
       "issue": 1774
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
