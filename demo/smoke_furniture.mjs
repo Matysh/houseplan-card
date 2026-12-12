@@ -131,11 +131,14 @@ const res = await page.evaluate(async () => {
   const previewEl = item('sofa')?.querySelector('svg.furnprev');
   const previewRect = previewEl?.getBoundingClientRect();
   const itemRect = item('sofa')?.getBoundingClientRect();
+  // #1769: the catalog uses the large 48 px UI Kit artwork on both palette levels.
   out.previewStaysInsideItsButton = !!previewRect && !!itemRect
     && getComputedStyle(previewEl).position !== 'absolute'
-    && previewRect.width <= 42 && previewRect.height <= 42
+    && previewRect.width > 0 && previewRect.height > 0
+    && previewRect.width <= 48 && previewRect.height <= 48
     && previewRect.left >= itemRect.left - 1 && previewRect.right <= itemRect.right + 1
-    && previewRect.top >= itemRect.top - 1 && previewRect.bottom <= itemRect.bottom + 1;
+    && previewRect.top >= itemRect.top - 1 && previewRect.bottom <= itemRect.bottom + 1
+    || JSON.stringify({ previewRect, itemRect });
   out.namesAreLocalised = /\S/.test(item('sofa')?.querySelector('span')?.textContent || '');
 
   // An unarmed explicit palette closes on the first press anywhere outside

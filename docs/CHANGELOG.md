@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v2.1.2 — 2026-12-12
+
+- Set a static or animated background up to 10 MiB for each space, optionally choose different images for day, sunset, night and dawn, and reuse uploads from the gallery (#1745, #1766).
+- Furniture and imported 3D models rise to a suitable support when placed or moved. Height stays editable. The catalog adds a monitor-and-keyboard setup and a staircase with a top landing, and TV diagonals are set in inches (#1769).
+- About shows the active and recommended furniture catalog, checks for updates without changing the automatic-update setting, and installs the separate catalog ZIP offline (#1768, #1770).
+- Reuse prepared furniture geometry and reduce WebGL work. Switching floors no longer makes the plan editor wait for wall-node preparation (#1742, #1747, #1750, #1755).
+- Center 3D lock icons over door openings and keep closed curtains on the correct side of the glass. Fix flicker where models or room fills meet the floor and keep room gestures available over non-interactive geometry (#1736, #1748, #1753, #1756, #1762).
+- Select furniture by clicking inside its outline. When creating a space, the default name is selected for editing and the saved status appears only after the first save (#1752, #1757, #1764).
+- Update the public documentation and quick-start instructions, including how to start with an AI agent connected through MCP, and avoid Home Assistant device registry deprecation warnings (#1740, #1741, #1743, #1749).
+
 ## v2.1.2-beta.4 — 2026-12-12
 
 - Upload animated or static space backgrounds up to 10 MiB and reuse them from the gallery (#1766).

@@ -108,9 +108,24 @@ try {
   await page.waitForFunction(() => window.__card.shadowRoot?.querySelector('.stage') && !window.__card._booting);
   await settle(); row = await read();
   assert.equal(row.titleCount, 0, 'read-only full card also omits its configured heading');
-  assert.ok(!row.controls.some(c => ['mode-tab','settings','pdf','support','space-add','space-settings'].includes(c.id)), JSON.stringify(row));
+  assert.ok(row.scroll <= row.width + 1 && row.controls.every(c => c.inside && c.width >= 43.99 && c.height >= 43.99), JSON.stringify(row));
+  assert.ok(!row.controls.some(c => ['mode-tab','settings','pdf','space-add','space-settings'].includes(c.id)), JSON.stringify(row));
+  // #1768: the reader may open informational About, but this must not expose
+  // editor commands, feedback or the administrator's catalog controls.
+  const support = await headerActionTarget(card(),'support');
+  if(row.phase===6) {
+    const menu = card().locator('[data-hp="header-actions-menu"]');
+    const commands = ['mode-plan','mode-devices','mode-decor','settings','pdf','space-add','space-settings'];
+    assert.equal(await menu.locator(commands.map(action => `[data-action="${action}"]`).join(',')).count(),0);
+  }
+  await support.tap();
+  const about = card().locator('hp-dialog[data-kind="support"]');
+  await about.locator('[data-hp="about-furniture-catalog"]').waitFor({state:'visible'});
+  assert.equal(await about.locator('#support-message,[data-hp="catalog-refresh"],[data-hp="catalog-upload"]').count(),0);
+  assert.equal(await card().evaluate(c => !!c._editorRuntime),false);
+  await page.keyboard.press('Escape');
+  await about.waitFor({state:'detached'});
   const readOnlyEye = await headerActionTarget(card(),'hidden-devices');
-  if(row.phase===6) assert.equal(await card().locator('[data-hp="header-actions-menu"] [data-action="mode-plan"],[data-hp="header-actions-menu"] [data-action="settings"],[data-hp="header-actions-menu"] [data-action="space-add"]').count(),0);
   const beforeReadOnlyEye = await card().locator('.head [data-hp="hidden-devices"]').getAttribute('aria-pressed');
   await readOnlyEye.tap(); await settle();
   assert.notEqual(await card().locator('.head [data-hp="hidden-devices"]').getAttribute('aria-pressed'),beforeReadOnlyEye);
