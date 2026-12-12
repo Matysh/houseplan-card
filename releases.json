@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2398,
+  "revision": 2399,
   "active": "stable212-20261212",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -675965,7 +675965,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.2",
@@ -688877,7 +688877,8 @@
           "ru": "<!-- release: v2.1.2 -->\n<!-- base: v2.1.1 -->\n## Релиз Houseplan 2.1.2\n\n🖼️ **Фоны для дня и ночи.** Для каждого этажа можно выбрать одно изображение или разные для дня, заката, ночи и рассвета. Поддерживаются анимированные изображения до 10 МиБ, а загруженный фон можно повторно выбрать из галереи. [#1745](https://github.com/Matysh/houseplan-card/issues/1745), [#1766](https://github.com/Matysh/houseplan-card/issues/1766)\n\n🛋️ **Мебель встаёт на своё место.** При размещении или переносе предметы и импортированные 3D-модели поднимаются на столешницу или другую подходящую опору. Высоту по-прежнему можно задать вручную. В каталоге появились монитор с клавиатурой без системника и лестница с верхней площадкой. [#1769](https://github.com/Matysh/houseplan-card/issues/1769)\n\n📦 **Каталог мебели можно установить офлайн.** В «О программе» видны установленная и рекомендуемая версии. Можно проверить обновление вручную или загрузить ZIP, если у Home Assistant нет интернета. [#1768](https://github.com/Matysh/houseplan-card/issues/1768), [#1770](https://github.com/Matysh/houseplan-card/issues/1770)\n\nИсправлено мерцание у пола в 3D, а мебель в редакторе подложки теперь выделяется кликом внутри контура. После смены этажа редактор плана открывается без ожидания подготовки узлов стен. [#1750](https://github.com/Matysh/houseplan-card/issues/1750), [#1752](https://github.com/Matysh/houseplan-card/issues/1752), [#1756](https://github.com/Matysh/houseplan-card/issues/1756)\n\n[Полный список изменений](https://github.com/Matysh/houseplan-card/milestone/23?closed=1)\n",
           "en": "<!-- release: v2.1.2 -->\n<!-- base: v2.1.1 -->\n## Houseplan 2.1.2 release\n\n🖼️ **Backgrounds for day and night.** Give each floor a single image or choose different ones for day, sunset, night, and dawn. Animated images up to 10 MiB are supported, and uploads can be reused from the gallery. [#1745](https://github.com/Matysh/houseplan-card/issues/1745), [#1766](https://github.com/Matysh/houseplan-card/issues/1766)\n\n🛋️ **Furniture lands where it belongs.** Place or move furniture and imported 3D models onto a tabletop or another suitable surface. You can still set the height manually. The catalog adds a monitor and keyboard without a tower, and a staircase with a top landing. [#1769](https://github.com/Matysh/houseplan-card/issues/1769)\n\n📦 **Install the furniture catalog offline.** About shows the installed and recommended versions. Check for an update manually or upload the catalog ZIP when Home Assistant has no internet connection. [#1768](https://github.com/Matysh/houseplan-card/issues/1768), [#1770](https://github.com/Matysh/houseplan-card/issues/1770)\n\nFixed flicker near the floor in 3D. You can now select furniture by clicking inside its outline in the background editor. The plan editor opens after a floor switch without waiting for wall nodes to be prepared. [#1750](https://github.com/Matysh/houseplan-card/issues/1750), [#1752](https://github.com/Matysh/houseplan-card/issues/1752), [#1756](https://github.com/Matysh/houseplan-card/issues/1756)\n\n[Full changelog](https://github.com/Matysh/houseplan-card/milestone/23?closed=1)\n"
         }
-      }
+      },
+      "tag": "v2.1.2"
     }
   },
   "published": {
@@ -696433,7 +696434,8 @@
     "stable212-20261212:five-reviewed-frames": "aa812c6343a71453249951bee5478ca0abebddc06c2b0ac3b7c9fb0812c089c8",
     "stable212-20261212:publish-verified:runner-report": "7471ccb9248a7e666b2741853856ec6b13bdeeca1c11f8edcac658b28c8b4b46",
     "stable212-20261212:publish-verified:metrics": "2a4cc2baa57750b66e5e283143e3e3927f1e4238487dbbc77de45f83c761cca6",
-    "stable212-20261212:publish-verified:prepared:66849abc-aa7b-4dcb-81e9-860874fd6c7e": "aba0b60981e9880e7ad120c98a018d1b9b1679dd5ac04ede7fa7efad7b2c9ec4"
+    "stable212-20261212:publish-verified:prepared:66849abc-aa7b-4dcb-81e9-860874fd6c7e": "aba0b60981e9880e7ad120c98a018d1b9b1679dd5ac04ede7fa7efad7b2c9ec4",
+    "stable212-20261212:publish-verified:started:2398": "44a2d84b561884ec8a3f877f554e49a954c377377ee1bf92ea17b7835c58065d"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
