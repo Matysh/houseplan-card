@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41441,
+  "revision": 41442,
   "nextTicket": 995,
   "nextFence": 995,
   "tasks": {
@@ -7154,171 +7154,25 @@
     "1773": {
       "issue": 1773,
       "branch": "issue/1773-release-return-5b7a47649f48",
-      "layer": "product",
       "track": "show",
-      "ownerAssigned": false,
-      "syncMode": "merge",
-      "mergeSourceSha": "5b7a47649f48e4d502eb769e99b072cafca5e057",
-      "releaseTag": "v2.1.2",
-      "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-      "ownerDecision": null,
-      "ticket": 994,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797078608722,
-      "reviewEntry": 1,
-      "patchId": "655af08664099b5a620b9df7260334dde50ca71f",
-      "changedFiles": [
-        "custom_components/houseplan/const.py",
-        "custom_components/houseplan/manifest.json",
-        "demo/golden/baselines/baselines-index.json",
-        "demo/golden/baselines/decor-preview-handoff-1080.png",
-        "demo/golden/baselines/furniture-categories-light.png",
-        "demo/golden/baselines/furniture-variants-dark.png",
-        "demo/golden/baselines/furniture-variants-light.png",
-        "demo/golden/baselines/tray-narrow-palette-en.png",
-        "demo/golden/harness.mjs",
-        "demo/smoke_editor_styles_lazy.mjs",
-        "demo/smoke_furniture.mjs",
-        "demo/smoke_mobile_view_header.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/RELEASE-NOTES.md",
-        "docs/changelog_user_stable_en.md",
-        "docs/changelog_user_stable_ru.md",
-        "docs/release-ledger/cycle.json",
-        "package-lock.json",
-        "package.json",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts"
-      ],
-      "s6": {
-        "id": "20261212T123032234-40af9572",
-        "name": "Тесты для задачи #1773 (перед ревью)",
-        "reportPath": "/home/sergey/hp-beta212b4-wsl/.git/process-next/runs/20261212T123032234-40af9572/report.json",
-        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-        "status": "passed",
-        "finishedAt": "2026-12-12T12:40:42.399Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "layer": "product",
+      "status": "S8-merged",
+      "expectedBase": "96e2515c06376efbdafa686a4a28998685a58f62",
+      "mergedSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
+      "mergedAt": 1797079502989,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1773:1:655af08664099b5a620b9df7260334dde50ca71f:96e2515c06376efbdafa686a4a28998685a58f62",
-      "reviewMaterial": {
-        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-        "expectedBase": "96e2515c06376efbdafa686a4a28998685a58f62",
-        "patchId": "655af08664099b5a620b9df7260334dde50ca71f"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1773:1:655af08664099b5a620b9df7260334dde50ca71f:96e2515c06376efbdafa686a4a28998685a58f62",
-        "eventId": "github:48975387963:1:tick:0:review-retry",
-        "at": 1797079275249,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1773,
-        "requestId": "review:1773:1:655af08664099b5a620b9df7260334dde50ca71f:96e2515c06376efbdafa686a4a28998685a58f62",
-        "kind": "code",
-        "base": "96e2515c06376efbdafa686a4a28998685a58f62",
-        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-        "patchId": "655af08664099b5a620b9df7260334dde50ca71f",
-        "verdict": "accepted",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1773,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1773",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Возврат опубликованного v2.1.2 в dev можно принять. От base 96e2515 к тегу 5b7a476 история шла линейно, поэтому возврат сохраняет опубликованные коммиты без конфликтного слияния. Отдельно сделан только один служебный коммит a04eec3, который открывает следующий цикл: `cycle.json` переходит с v2.1.1→v2.1.2 (milestone 23) на v2.1.2→v2.1.3 (milestone 25). Это соответствует правилу PROCESS.md:140 и алгоритму `planStableCycle`. Правки тестовой оснастки, вошедшие в релиз, приводят проверки в соответствие с продуктовыми изменениями #1768/#1769 и не ослабляют их по существу. Пять обновлённых golden-baseline сопровождаются записью о приёмке владельцем. Блокеров нет. Единственное, что нельзя подтвердить по материалу, — что milestone 25 на GitHub действительно открыт и называется «2.1.3».",
-          "understanding": "Задача служебная: вернуть опубликованный stable v2.1.2 (5b7a476) в dev через общую очередь, сохранить историю тега и обновить цикл stable. В base 96e2515 (возврат beta.4) был цикл v2.1.1→v2.1.2 и версия 2.1.2-beta.4. В head версия 2.1.2 одинакова во всех пяти местах: package.json, package-lock.json, manifest.json, const.py и CARD_VERSION в обоих TS-модулях. Добавлены записи v2.1.2 в CHANGELOG (en/ru) и в пользовательские stable-журналы, RELEASE-NOTES переписаны под stable. Цикл переведён на v2.1.3 / milestone 25.\n\nКоммиты релизной ветки: aad80b5 готовит релиз (версии и журналы). 877d48e переводит smoke-проверку порядка листов редактора на якоря core-каскада. d6b8a07 переносит границу превью мебели на 48 px. 5551525 добавляет проверку, что читатель на мобильном открывает только информационное «О программе». e121855 скроллит палитру в golden-харнессе до плитки dishwasher. 5b7a476 фиксирует принятие пяти кадров. Затем идут 3ed5f03 (возврат, по `cycle.json` совпадает с тегом) и a04eec3 (новый цикл).\n\nЧто я разобрал:\n- `process-next/lib/release-cycle.mjs`: `planStableCycle` и `verifyReleaseCycle`;\n- `src/editor-style-adoption.ts` вместе с `static styles` в houseplan-card.ts:17686 — чтобы проверить новый якорь каскада;\n- `src/furniture-catalog-about.ts` — ветки admin/не-admin;\n- контекст `prepareGoldenScenario` в harness.mjs и стили `.furnbody`/`.furnpalette`.",
-          "analysis": [
-            {
-              "topic": "Открытие нового цикла stable (cycle.json)",
-              "assessment": "Это единственная часть, которой по условию задачи нужно обычное ревью. Новый `baseStable` равен опубликованному тегу. Цель v2.1.3 и milestone `{25, \"2.1.3\"}` согласованы между собой: версия цели совпадает с названием milestone и больше базы, так что проверка `verifyReleaseCycle` проходит. `planStableCycle` берёт ближайший по версии открытый milestone с версией выше опубликованной, а прежний milestone 23 закрыт вместе с релизом и в цель не переносится. То, что выбран номер 25, а не 24, само по себе не настораживает: алгоритм сортирует по версии, а не по номеру. Подтвердить по материалу, что #25 открыт и называется «2.1.3», невозможно — это внешний факт GitHub.",
-              "evidence": "docs/release-ledger/cycle.json в a04eec3 и в 3ed5f03/5b7a476 (там ещё v2.1.1→v2.1.2, #23); process-next/lib/release-cycle.mjs:13-45; PROCESS.md:140."
-            },
-            {
-              "topic": "Сохранение опубликованной истории и согласованность версий",
-              "assessment": "git log линеен: base → aad80b5…5b7a476 (тег) → 3ed5f03 → a04eec3. Опубликованные коммиты не переписаны. RELEASE-NOTES в 3ed5f03 совпадает с итоговым. Строки версии согласованы между фронтендом, интеграцией и lock-файлом. Ссылки «Полный список изменений» в журналах ведут на milestone/23 — это правильный milestone выпущенного 2.1.2, а не новый 25.",
-              "evidence": "git_log; диффы package.json, package-lock.json, manifest.json, const.py, src/houseplan-card.ts:449, src/houseplan-editor-runtime.ts:416; docs/changelog_user_stable_{en,ru}.md."
-            },
-            {
-              "topic": "Smoke-проверка каскада листов редактора (smoke_editor_styles_lazy.mjs)",
-              "assessment": "Исправление верное и опирается на продуктовый контракт. #1768 добавил в `static styles` отдельный лист About после cardStyles. Продукт вставляет лист трея после последнего листа cardStyles, а не после последнего Lit-листа (`placements()` использует `flatten(cardStyles).pop()`). Старый тест считал якорем `elementStyles.length`, то есть с учётом About, и проверял бы неправильную позицию. Новый `cascade()` находит фактические позиции якорных CSSStyleSheet в adoptedStyleSheets по идентичности объекта, а не по числу листов, поэтому лучше переживёт новые статические листы. Остаётся одно допущение: индексы из `cardStyles.flat(Infinity)` должны совпадать с индексами `elementStyles` (Lit дедуплицирует повторы). Расчёт dialogSlot опирался на то же допущение и раньше, а при расхождении проверка упала бы, а не прошла бы ложно.",
-              "evidence": "src/editor-style-adoption.ts:39-44, 68-71; src/houseplan-card.ts:17686; demo/smoke_editor_styles_lazy.mjs (cascade, cascadeAnchors, canonical)."
-            },
-            {
-              "topic": "Мобильный читатель и «О программе» (smoke_mobile_view_header.mjs)",
-              "assessment": "`support` правильно убран из списка запрещённых кнопок: #1768 сделал «О программе» доступным читателю. Взамен добавлены проверки сильнее прежних. Внутри «О программе» нет формы обратной связи (`#support-message`) и админских `catalog-refresh`/`catalog-upload`. Не загружается editor runtime. В фазе 6 в меню нет команд редактора. Добавлена и проверка геометрии read-only шапки: она не переполнена, цели касания не меньше 44 px. Селекторы соответствуют разметке: `catalog-refresh` и `catalog-upload` рендерятся только при `admin`.",
-              "evidence": "src/furniture-catalog-about.ts:23, 43-56; src/houseplan-editor-runtime.ts:9727; demo/smoke_mobile_view_header.mjs:111-127."
-            },
-            {
-              "topic": "Golden-харнесс: видимость плитки dishwasher и обновлённые baseline",
-              "assessment": "Раньше плитка проверялась относительно прямоугольника `.furnpalette`. Реальный клип — `.furnbody` с `overflow:auto`, поэтому новое сравнение точнее, к тому же добавлены левая и правая границы и ненулевой размер. Если плитка не видна, харнесс один раз прокручивает её в центр и проверяет повторно; иначе сценарий падает. Компромисс: гарантия #640 «ряд техники виден без прокрутки при заданном viewport» превращается в «плитка нарисована и целиком видна в кадре». Для цели кадра (не обрезанный контур) этого достаточно, и при 48-px артах #1769 это ожидаемо. Пять PNG и их записи в индексе пересняты на e121855 (matrixVersion 117). В поле decision записана приёмка владельцем пяти кадров с хешем review.json. Остальные записи индекса не тронуты.",
-              "evidence": "demo/golden/harness.mjs:2185-2207; src/styles/editor-dialogs.styles.ts:229-244; demo/golden/matrix.mjs:932; demo/golden/baselines/baselines-index.json (5 записей)."
-            },
-            {
-              "topic": "Граница превью мебели (smoke_furniture.mjs)",
-              "assessment": "Предел 42→48 px соответствует 48-px артам UI Kit из #1769. Добавлено условие ненулевого размера, чтобы пустой rect не проходил проверку, и диагностика при отказе. Проверка не ослаблена сверх продуктового изменения.",
-              "evidence": "demo/smoke_furniture.mjs:134-142."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "boundaries": "Сборку, тесты и Validate я не запускал. Опираюсь на квитанцию S6 20261212T123032234-40af9572 («Тесты для задачи #1773 (перед ревью)»: passed на a04eec3, failures пусты) — это результат исполнителя, мой прогон её не заменяет. PNG-кадры визуально не просматривал: их принятие подтверждается записью владельца в baselines-index.json, исходный review.json мне недоступен. Не проверено, что на GitHub milestone #25 открыт и называется «2.1.3», и что тег v2.1.2 указывает именно на 5b7a476. Состояние тега и наличие отдельного merge-коммита я восстановил только по git_log и содержимому файлов. По исходникам изучены: release-cycle.mjs, editor-style-adoption.ts, furniture-catalog-about.ts, `static styles` карточки, нужный фрагмент harness.mjs и стили палитры, smoke_mobile_view_header.mjs целиком в изменённом участке."
-        },
-        "usage": {
-          "input_tokens": 30,
-          "cache_creation_input_tokens": 71647,
-          "cache_read_input_tokens": 640070,
-          "output_tokens": 9052,
-          "output_tokens_details": {
-            "thinking_tokens": 2679
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 71647,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [
-            {
-              "input_tokens": 2,
-              "output_tokens": 889,
-              "cache_read_input_tokens": 60067,
-              "cache_creation_input_tokens": 13301,
-              "cache_creation": {
-                "ephemeral_5m_input_tokens": 0,
-                "ephemeral_1h_input_tokens": 13301
-              },
-              "type": "message"
-            }
-          ],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nВозврат опубликованного v2.1.2 в dev можно принять. От base 96e2515 к тегу 5b7a476 история шла линейно, поэтому возврат сохраняет опубликованные коммиты без конфликтного слияния. Отдельно сделан только один служебный коммит a04eec3, который открывает следующий цикл: `cycle.json` переходит с v2.1.1→v2.1.2 (milestone 23) на v2.1.2→v2.1.3 (milestone 25). Это соответствует правилу PROCESS.md:140 и алгоритму `planStableCycle`. Правки тестовой оснастки, вошедшие в релиз, приводят проверки в соответствие с продуктовыми изменениями #1768/#1769 и не ослабляют их по существу. Пять обновлённых golden-baseline сопровождаются записью о приёмке владельцем. Блокеров нет. Единственное, что нельзя подтвердить по материалу, — что milestone 25 на GitHub действительно открыт и называется «2.1.3».\n\n## Понимание решения\n\nЗадача служебная: вернуть опубликованный stable v2.1.2 (5b7a476) в dev через общую очередь, сохранить историю тега и обновить цикл stable. В base 96e2515 (возврат beta.4) был цикл v2.1.1→v2.1.2 и версия 2.1.2-beta.4. В head версия 2.1.2 одинакова во всех пяти местах: package.json, package-lock.json, manifest.json, const.py и CARD_VERSION в обоих TS-модулях. Добавлены записи v2.1.2 в CHANGELOG (en/ru) и в пользовательские stable-журналы, RELEASE-NOTES переписаны под stable. Цикл переведён на v2.1.3 / milestone 25.\n\nКоммиты релизной ветки: aad80b5 готовит релиз (версии и журналы). 877d48e переводит smoke-проверку порядка листов редактора на якоря core-каскада. d6b8a07 переносит границу превью мебели на 48 px. 5551525 добавляет проверку, что читатель на мобильном открывает только информационное «О программе». e121855 скроллит палитру в golden-харнессе до плитки dishwasher. 5b7a476 фиксирует принятие пяти кадров. Затем идут 3ed5f03 (возврат, по `cycle.json` совпадает с тегом) и a04eec3 (новый цикл).\n\nЧто я разобрал:\n- `process-next/lib/release-cycle.mjs`: `planStableCycle` и `verifyReleaseCycle`;\n- `src/editor-style-adoption.ts` вместе с `static styles` в houseplan-card.ts:17686 — чтобы проверить новый якорь каскада;\n- `src/furniture-catalog-about.ts` — ветки admin/не-admin;\n- контекст `prepareGoldenScenario` в harness.mjs и стили `.furnbody`/`.furnpalette`.\n\n## Разбор решения\n\n### Открытие нового цикла stable (cycle.json)\n\nЭто единственная часть, которой по условию задачи нужно обычное ревью. Новый `baseStable` равен опубликованному тегу. Цель v2.1.3 и milestone `{25, \"2.1.3\"}` согласованы между собой: версия цели совпадает с названием milestone и больше базы, так что проверка `verifyReleaseCycle` проходит. `planStableCycle` берёт ближайший по версии открытый milestone с версией выше опубликованной, а прежний milestone 23 закрыт вместе с релизом и в цель не переносится. То, что выбран номер 25, а не 24, само по себе не настораживает: алгоритм сортирует по версии, а не по номеру. Подтвердить по материалу, что #25 открыт и называется «2.1.3», невозможно — это внешний факт GitHub.\n\nОснование: docs/release-ledger/cycle.json в a04eec3 и в 3ed5f03/5b7a476 (там ещё v2.1.1→v2.1.2, #23); process-next/lib/release-cycle.mjs:13-45; PROCESS.md:140.\n\n### Сохранение опубликованной истории и согласованность версий\n\ngit log линеен: base → aad80b5…5b7a476 (тег) → 3ed5f03 → a04eec3. Опубликованные коммиты не переписаны. RELEASE-NOTES в 3ed5f03 совпадает с итоговым. Строки версии согласованы между фронтендом, интеграцией и lock-файлом. Ссылки «Полный список изменений» в журналах ведут на milestone/23 — это правильный milestone выпущенного 2.1.2, а не новый 25.\n\nОснование: git_log; диффы package.json, package-lock.json, manifest.json, const.py, src/houseplan-card.ts:449, src/houseplan-editor-runtime.ts:416; docs/changelog_user_stable_{en,ru}.md.\n\n### Smoke-проверка каскада листов редактора (smoke_editor_styles_lazy.mjs)\n\nИсправление верное и опирается на продуктовый контракт. #1768 добавил в `static styles` отдельный лист About после cardStyles. Продукт вставляет лист трея после последнего листа cardStyles, а не после последнего Lit-листа (`placements()` использует `flatten(cardStyles).pop()`). Старый тест считал якорем `elementStyles.length`, то есть с учётом About, и проверял бы неправильную позицию. Новый `cascade()` находит фактические позиции якорных CSSStyleSheet в adoptedStyleSheets по идентичности объекта, а не по числу листов, поэтому лучше переживёт новые статические листы. Остаётся одно допущение: индексы из `cardStyles.flat(Infinity)` должны совпадать с индексами `elementStyles` (Lit дедуплицирует повторы). Расчёт dialogSlot опирался на то же допущение и раньше, а при расхождении проверка упала бы, а не прошла бы ложно.\n\nОснование: src/editor-style-adoption.ts:39-44, 68-71; src/houseplan-card.ts:17686; demo/smoke_editor_styles_lazy.mjs (cascade, cascadeAnchors, canonical).\n\n### Мобильный читатель и «О программе» (smoke_mobile_view_header.mjs)\n\n`support` правильно убран из списка запрещённых кнопок: #1768 сделал «О программе» доступным читателю. Взамен добавлены проверки сильнее прежних. Внутри «О программе» нет формы обратной связи (`#support-message`) и админских `catalog-refresh`/`catalog-upload`. Не загружается editor runtime. В фазе 6 в меню нет команд редактора. Добавлена и проверка геометрии read-only шапки: она не переполнена, цели касания не меньше 44 px. Селекторы соответствуют разметке: `catalog-refresh` и `catalog-upload` рендерятся только при `admin`.\n\nОснование: src/furniture-catalog-about.ts:23, 43-56; src/houseplan-editor-runtime.ts:9727; demo/smoke_mobile_view_header.mjs:111-127.\n\n### Golden-харнесс: видимость плитки dishwasher и обновлённые baseline\n\nРаньше плитка проверялась относительно прямоугольника `.furnpalette`. Реальный клип — `.furnbody` с `overflow:auto`, поэтому новое сравнение точнее, к тому же добавлены левая и правая границы и ненулевой размер. Если плитка не видна, харнесс один раз прокручивает её в центр и проверяет повторно; иначе сценарий падает. Компромисс: гарантия #640 «ряд техники виден без прокрутки при заданном viewport» превращается в «плитка нарисована и целиком видна в кадре». Для цели кадра (не обрезанный контур) этого достаточно, и при 48-px артах #1769 это ожидаемо. Пять PNG и их записи в индексе пересняты на e121855 (matrixVersion 117). В поле decision записана приёмка владельцем пяти кадров с хешем review.json. Остальные записи индекса не тронуты.\n\nОснование: demo/golden/harness.mjs:2185-2207; src/styles/editor-dialogs.styles.ts:229-244; demo/golden/matrix.mjs:932; demo/golden/baselines/baselines-index.json (5 записей).\n\n### Граница превью мебели (smoke_furniture.mjs)\n\nПредел 42→48 px соответствует 48-px артам UI Kit из #1769. Добавлено условие ненулевого размера, чтобы пустой rect не проходил проверку, и диагностика при отказе. Проверка не ослаблена сверх продуктового изменения.\n\nОснование: demo/smoke_furniture.mjs:134-142.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nСборку, тесты и Validate я не запускал. Опираюсь на квитанцию S6 20261212T123032234-40af9572 («Тесты для задачи #1773 (перед ревью)»: passed на a04eec3, failures пусты) — это результат исполнителя, мой прогон её не заменяет. PNG-кадры визуально не просматривал: их принятие подтверждается записью владельца в baselines-index.json, исходный review.json мне недоступен. Не проверено, что на GitHub milestone #25 открыт и называется «2.1.3», и что тег v2.1.2 указывает именно на 5b7a476. Состояние тега и наличие отдельного merge-коммита я восстановил только по git_log и содержимому файлов. По исходникам изучены: release-cycle.mjs, editor-style-adoption.ts, furniture-catalog-about.ts, `static styles` карточки, нужный фрагмент harness.mjs и стили палитры, smoke_mobile_view_header.mjs целиком в изменённом участке.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 96e2515c06376efbdafa686a4a28998685a58f62 → a04eec337adb9b07fa08364f1e9fcfb960840fda\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-12T12:44:27.722Z",
-        "artifactId": 16617226818,
-        "runId": 48975425351,
-        "runAttempt": 1,
-        "completedAt": "2026-12-12T12:44:32Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/48975425351",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "96e2515c06376efbdafa686a4a28998685a58f62"
+      "releaseTag": "v2.1.2",
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8262,100 +8116,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1773,
-    "worker": "finish",
-    "token": "994:release-return-finish:ed34df7b-3168-417b-8e5c-4616421a3446:finish:1:admit",
-    "fence": 994,
-    "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-    "expectedBase": "96e2515c06376efbdafa686a4a28998685a58f62",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797078614614,
-    "expiresAt": 1797083099949,
-    "patchId": "655af08664099b5a620b9df7260334dde50ca71f",
-    "reviewRequest": "review:1773:1:655af08664099b5a620b9df7260334dde50ca71f:96e2515c06376efbdafa686a4a28998685a58f62"
-  },
+  "active": null,
   "events": {
-    "release-return-finish:ed34df7b-3168-417b-8e5c-4616421a3446:finish:2:synchronized": {
-      "digest": "5e5b979bafa89afdcc88c1e1ca09d14ae31979bc53a59ce0a449f20745e9b849",
-      "issue": 1773
-    },
-    "github:48974347249:1:completions:message:8df9e1bb7b651a18489a1a0b94db7e1178e7cc19b51713b5b3b41767d17a0921": {
-      "digest": "47fd742cb347e307b448cdc1e313ae19468029958d99fd80f82c025294f25b06",
-      "issue": 1773
-    },
-    "github:48974347249:1:completions:message:42c1ee7bc3db68df4ba29f830f1286a527e9834025a73c9f529767337611d0af": {
-      "digest": "3fc97a1e84847f9cfb7c9aeb4f91caf3c7f1d3532cc29c6ffcdc23a6d143deeb",
-      "issue": 1773
-    },
-    "github:48974347249:1:completions:message:084d3af2b8253abc434b605723c4395a296a6bd8f5ef81394b8b879bd793d75e": {
-      "digest": "73fae714742c85d37a4b60a8aae5fc4566aa25316e8071c161f1c558348ad8b6",
-      "issue": 1773
-    },
-    "finish:a0fc2b5c-6980-41c8-b130-68bcea7e4ac1": {
-      "digest": "57ab301a04268711ecc0f8b3a0372426c56cf02e58fe631277484bee8b965ac8",
-      "issue": 1773
-    },
-    "finish:483d8bf1-c987-495f-8b45-bc058c76f63e": {
-      "digest": "56b9cdccfe47aef89769d43142b0fde22080fedfcc28117e710f1f48d2dfc857",
-      "issue": 1773
-    },
-    "finish:a18a3f27-2b8b-4231-baf8-444e724e29d8": {
-      "digest": "8ba764115b592640310f06ada83558abe07c9349f41249dabdb28f36da4295f0",
-      "issue": 1773
-    },
-    "finish:5a6eef9c-50e3-4a1b-83a2-e49c0916521e": {
-      "digest": "dd5b77a342385f3846f8b384fe70bc0d3d5439cb42699f7f2332b891b242d60f",
-      "issue": 1773
-    },
-    "finish:73b6a8f6-e27a-478b-b430-abca7b7694ef": {
-      "digest": "529a56ef1acd1f53611f4cfe2fd147b2cfa6785056736a4b85ce9fcf263df608",
-      "issue": 1773
-    },
-    "finish:552cade1-1bc2-4326-a6a0-41d51c9ff162": {
-      "digest": "060bfe5525daff2626eb15b75166a1af46bc3977b239b9d74a0584b5237d5e4c",
-      "issue": 1773
-    },
-    "finish:482f7f3a-e8f7-4f57-9831-052eac6082f9": {
-      "digest": "f8ba3784ee04a9102eab61ddf28f69ae085780992d127c88056e388e3a70d553",
-      "issue": 1773
-    },
-    "finish:d8b4094f-6425-4b4e-8ab8-31b052e493f3": {
-      "digest": "6a68dba4c059ee0f83fa23a4b6b63d6e6f861c6c5e9756d2b3ecd6a719397860",
-      "issue": 1773
-    },
-    "finish:698196ab-73f3-4b01-be1c-b702a4b95baf": {
-      "digest": "23c0967b2ee2adee24a2570f43f01fb55bc4a401459483392c412c9904640e40",
-      "issue": 1773
-    },
-    "finish:d163ed34-75fe-4d99-b100-dbc1c6558d7f": {
-      "digest": "b2609d3c9f72f0fee080c82072cd30787a9954cf55c1f2bb4a52e522a0e1bd82",
-      "issue": 1773
-    },
-    "release-return-finish:ed34df7b-3168-417b-8e5c-4616421a3446:finish:3:s6-label": {
-      "digest": "a9688b1a1302f36a8b6962a15abb4c2769a99e56d94f6a84ad5b47a513d551f8",
-      "issue": 1773
-    },
-    "release-return-finish:ed34df7b-3168-417b-8e5c-4616421a3446:finish:4:review-requested": {
-      "digest": "ea33ce02112f259047ff0ca5bd1a3d4f4fe8f765c47574f3f5c51ce1e405d9af",
-      "issue": 1773
-    },
-    "github:48975387963:1:tick:0:review-retry": {
-      "digest": "ed057102656789522434fd5955928250299c8eccf779a374c56a418d890565bc",
-      "issue": 1773
-    },
-    "github:48975387963:1:completions:message:dfe421f470e7b9800b1e15a9b951d72497c8f9b0345cf2c9f195e0d2ea98d101": {
-      "digest": "5e40cb2a160fa18c4250f8505c45edfedb243a62acdf3d45cfa858b9b910b37a",
-      "issue": 1773
-    },
-    "github:48975738276:1:tick:0:review-presentation": {
-      "digest": "c851d2d15fd8ee8f42c1ba22ca51bf1413f2b3c519836e920792e12ec31ba915",
-      "issue": 1773
-    },
-    "github:48975738276:1:tick:0:review-complete": {
-      "digest": "a0007959d5ca7188cc5dda6564fb3b18d6140477ec06541b8304623773da4299",
-      "issue": 1773
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8382,65 +8144,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "release-return:ed34df7b-3168-417b-8e5c-4616421a3446": {
-      "digest": "bd5b5ba4b909232fc4d1e238c57d09518a71a58dd38d29ceeeca7e8e5673d619",
-      "issue": 1773,
-      "message": {
-        "kind": "queued",
-        "issue": 1773,
-        "at": 1797078608722,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-        "delivered": true
-      }
-    },
-    "release-return-finish:ed34df7b-3168-417b-8e5c-4616421a3446:finish:1:admit": {
-      "digest": "05c40ca95c4efa18e02c42ed1245f88e1c857a5a1eb0f4881616190a5593005a",
-      "issue": 1773,
-      "message": {
-        "kind": "admitted",
-        "issue": 1773,
-        "at": 1797078614614,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "release-return-finish:ed34df7b-3168-417b-8e5c-4616421a3446:finish:3:s6-complete": {
-      "digest": "24344ef62146fcbcc0dbb8d9fee4b49d8acb0adc2fbe8d16ead7477f85a39860",
-      "issue": 1773,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1773,
-        "at": 1797079245965,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-        "phase": "review",
-        "evidence": {
-          "id": "20261212T123032234-40af9572",
-          "name": "Тесты для задачи #1773 (перед ревью)",
-          "reportPath": "/home/sergey/hp-beta212b4-wsl/.git/process-next/runs/20261212T123032234-40af9572/report.json",
-          "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
-          "status": "passed",
-          "finishedAt": "2026-12-12T12:40:42.399Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
