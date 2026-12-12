@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore mutation coverage for the space deletion warning staying visible while settings scroll (#1774).
+
 ## v2.1.2 — 2026-12-12
 
 - Set a static or animated background up to 10 MiB for each space, optionally choose different images for day, sunset, night and dawn, and reuse uploads from the gallery (#1745, #1766).

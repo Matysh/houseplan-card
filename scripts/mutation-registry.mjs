@@ -16216,14 +16216,26 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'space-delete-block-stays-out-of-view',
     guard: 'node demo/smoke_space_delete_with_devices.mjs',
-    because: 'a blocked Delete must bring the warning into the visible part of the dialog body at '
-      + '1000×700 and 375×812, again after a manual scroll up; only measured boxes of the real '
-      + 'dialog shell prove it (#819 AC1)',
-    patches: [{
-      file: 'src/editors/space-form.ts',
-      find: "  warning?.scrollIntoView({ block: 'nearest' });\n",
-      replace: '  void warning;\n',
-    }],
+    because: 'the blocked Delete warning stays fully visible even when the fields scroll back up, '
+      + 'at 1000×700 and 375×812; moving it into the scrolling fields makes it disappear '
+      + 'again after the first reveal (#819 AC1, #1774)',
+    patches: [
+      {
+        file: 'src/editors/space-settings-dialog.ts',
+        find: "settingsSections(this.host,'space',form.sections,st('dialog.section'))}${form.notices}",
+        replace: "settingsSections(this.host,'space',form.sections,st('dialog.section'),undefined,form.notices)}",
+      },
+      {
+        file: 'src/editors/settings-sections.ts',
+        find: 'navigationLabel: string, session?: object,\n',
+        replace: 'navigationLabel: string, session?: object, notice: TemplateResult | typeof nothing = nothing,\n',
+      },
+      {
+        file: 'src/editors/settings-sections.ts',
+        find: '        ?hidden=${section.id !== selected} aria-label=${section.title}>${section.body}</section>\x60)}\n',
+        replace: '        ?hidden=${section.id !== selected} aria-label=${section.title}>${section.body}</section>\x60)}${notice}\n',
+      },
+    ],
   },
   {
     id: 'space-delete-block-leaves-focus-behind',

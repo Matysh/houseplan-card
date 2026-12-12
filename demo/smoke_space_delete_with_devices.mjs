@@ -1,6 +1,6 @@
 // #819: «Удалить» у пространства с устройствами. Прокрутка к предупреждению
-// и фокус на нём (1000×700 и 375×812, в том числе повторно после ручной
-// прокрутки вверх), кнопка «Удалить пространство вместе с устройствами» в
+// и фокус на нём (1000×700 и 375×812), закрепление предупреждения при
+// прокрутке полей и повторном «Удалить», кнопка удаления с устройствами в
 // предупреждении, одно подтверждение с N и «в том числе скрытые: K», отмена
 // без записи, одна запись `space/delete` c `remove_markers`, тост и привязки в
 // «Доступны снова», конфликт ревизий без удаления. Сервер здесь — мок: что
@@ -40,8 +40,10 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
     const box = node.getBoundingClientRect();
     const port = surface.getBoundingClientRect();
     const body = node.parentElement.getBoundingClientRect();
-    return box.height > 0 && box.top >= Math.max(0, port.top, body.top) - 1
-      && box.bottom <= Math.min(innerHeight, port.bottom, body.bottom) + 1
+    const fields = spaceDialog()?.querySelector('.hpf-settings-content');
+    const clip = fields?.contains(node) ? fields.getBoundingClientRect() : port;
+    return box.height > 0 && box.top >= Math.max(0, port.top, body.top, clip.top) - 1
+      && box.bottom <= Math.min(innerHeight, port.bottom, body.bottom, clip.bottom) + 1
       && box.left >= Math.max(0, port.left) - 1 && box.right <= Math.min(innerWidth, port.right) + 1;
   };
   const confirmUi = () => {
@@ -178,16 +180,19 @@ const pass = (viewport) => page.evaluate(async ({ full }) => {
   result.scrollIsInstant = !!scroller && getComputedStyle(scroller).scrollBehavior !== 'smooth';
   result.blockWritesNothing = writes().length === 0;
 
-  if (scroller) scroller.scrollTop = scroller.scrollHeight;
   footerDelete().focus();
+  if (scroller) scroller.scrollTop = scroller.scrollHeight;
   await frames();
-  const stillVisibleWhileFieldsScroll = !!scroller && scroller.scrollTop > 0
+  const visibleAtFieldsEnd = !!scroller && scroller.scrollTop > 0
+    && fullyVisible(warning()) && deepActive() === footerDelete();
+  if (scroller) scroller.scrollTop = 0;
+  await frames();
+  result.warningStaysInViewWhenFieldsScroll = visibleAtFieldsEnd && scroller.scrollTop <= 1
     && fullyVisible(warning()) && deepActive() === footerDelete();
   footerDelete().click();
   await until(() => deepActive() === warning());
   await frames();
-  result.repeatAfterFieldScrollKeepsWarningVisible = stillVisibleWhileFieldsScroll && fullyVisible(warning())
-    && deepActive() === warning();
+  result.repeatAfterFieldScrollKeepsWarningVisible = fullyVisible(warning()) && deepActive() === warning();
 
   // ---- AC1/contract 2: the way out sits in the warning, danger style ------
   const button = withDevices();
