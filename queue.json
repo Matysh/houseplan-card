@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41417,
+  "revision": 41418,
   "nextTicket": 995,
   "nextFence": 995,
   "tasks": {
@@ -7164,7 +7164,7 @@
       "ownerDecision": null,
       "ticket": 994,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797078608722,
       "reviewEntry": 1,
       "patchId": "655af08664099b5a620b9df7260334dde50ca71f",
@@ -7191,7 +7191,16 @@
         "package.json",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261212T123032234-40af9572",
+        "name": "Тесты для задачи #1773 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta212b4-wsl/.git/process-next/runs/20261212T123032234-40af9572/report.json",
+        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
+        "status": "passed",
+        "finishedAt": "2026-12-12T12:40:42.399Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8127,9 +8136,9 @@
     "fence": 994,
     "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
     "expectedBase": "96e2515c06376efbdafa686a4a28998685a58f62",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797078614614,
-    "expiresAt": 1797079542632,
+    "expiresAt": 1797082845965,
     "patchId": "655af08664099b5a620b9df7260334dde50ca71f"
   },
   "events": {
@@ -8245,6 +8254,34 @@
         "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "release-return-finish:ed34df7b-3168-417b-8e5c-4616421a3446:finish:3:s6-complete": {
+      "digest": "24344ef62146fcbcc0dbb8d9fee4b49d8acb0adc2fbe8d16ead7477f85a39860",
+      "issue": 1773,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1773,
+        "at": 1797079245965,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
+        "phase": "review",
+        "evidence": {
+          "id": "20261212T123032234-40af9572",
+          "name": "Тесты для задачи #1773 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta212b4-wsl/.git/process-next/runs/20261212T123032234-40af9572/report.json",
+          "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda",
+          "status": "passed",
+          "finishedAt": "2026-12-12T12:40:42.399Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
