@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41476,
+  "revision": 41477,
   "nextTicket": 995,
   "nextFence": 995,
   "tasks": {
@@ -4603,40 +4603,6 @@
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
       }
     },
-    "1702": {
-      "issue": 1702,
-      "branch": "issue/1702-release-return-5a871943698c",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "03c19672897b7422ab5f0b966a6737f03b54e6fa",
-      "mergedSha": "60b458e440bfa21425cba4ec23291d1b3dde6606",
-      "mergedAt": 1796578946705,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v2.1.0-beta.6",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "60b458e440bfa21425cba4ec23291d1b3dde6606"
-      }
-    },
     "1703": {
       "issue": 1703,
       "branch": "codex/1703-device-occlusion",
@@ -7182,7 +7148,8 @@
       },
       "releaseTag": "v2.1.2",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda"
       }
     }
   },
@@ -8141,6 +8108,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:48975738276:1:1773": {
+      "digest": "1364cc8da52579809838823012187209d74a8bff68682dc3aa1a9c0de068a2a6",
+      "issue": 1773,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1773,
+        "at": 1797079766295,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "a04eec337adb9b07fa08364f1e9fcfb960840fda"
       }
     }
   },
