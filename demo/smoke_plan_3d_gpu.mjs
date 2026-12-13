@@ -546,10 +546,18 @@ try {
       return { rear, forward, step, composite, included, picked, coreTracked, stillActive,
         hadPhysicalPickSource: unchangedInput.some(mesh => mesh.userData.plan3dPick?.id === 'stair:stairs') };
     })();
-    const modelBlending = await (async () => {
+    const sampleModelBlending = async physical => {
       const { GLTFLoader } = await import('http://plan-3d.test/gltf.js');
       const { ownModelAsset } = await import('http://plan-3d.test/assets.js');
       const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(blendBytes).buffer, '');
+      // Keep exactly the same UV2 and RGBA data while exercising both
+      // unlit and lit BLEND receivers in the wall partition (#1786).
+      if (physical) {
+        const pane = scene.getObjectByProperty('isMesh', true);
+        const { map, color, opacity, side } = pane.material;
+        pane.material = new T.MeshStandardMaterial({ map, color, opacity, side,
+          transparent: true, depthWrite: false, vertexColors: true, metalness: 0, roughness: .65 });
+      }
       const model = { record: row, scene, size: [2, 1.2, .3], min: [0, 0, 0] };
       const release = ownModelAsset(model);
       const plan = new Plan3dWorld(document, .005);
@@ -589,7 +597,8 @@ try {
           const composited = sample(points);
           const mesh = plan.transparency.mesh;
           const source = plan.labModels.group.children[0].getObjectByProperty('isMesh', true);
-          const facts = { bare, masonry, composited, partitioned: !!mesh && source.layers.mask === 0,
+          const facts = { bare, masonry, composited, physical: !!source.material.isMeshStandardMaterial,
+            partitioned: !!mesh && source.layers.mask === 0,
             shader: mesh?.material.includes(source.material), texture: source.material.map?.channel,
             vertexAlpha: mesh?.geometry.getAttribute('color')?.itemSize,
             shadowExcluded: source.userData.hpLightTransparent === true };
@@ -610,7 +619,8 @@ try {
         plan.dispose();
         release();
       }
-    })();
+    };
+    const modelBlending = [await sampleModelBlending(false), await sampleModelBlending(true)];
     world.present({ ...input, lights: [], backdrop: { ...backdrop, url: 'data:image/png;base64,AAAA' } });
     const invalidBackdropReady = await world.ready();
     const marker = { id: 'thermometer', center: [50, 45], diameter: 36, height: 20, faces: [{
@@ -860,29 +870,33 @@ try {
     return near.slice(0, 3).map((channel, i) => (channel * n + far[i] * f * (1 - n)) / a).concat(255 * a);
   };
   const error = (actual, expected) => Math.hypot(...expected.map((value, channel) => actual[channel] - value));
-  for (const [angle, view] of evidence.modelBlending.entries()) {
-    assert.ok(view.partitioned && view.shader && view.shadowExcluded && view.texture === 2 && view.vertexAlpha === 4,
-      'native GLB is composited by the architecture pass: ' + JSON.stringify(view));
-    assert.ok(view.bare.every(pixel => pixel[0] > pixel[2] && pixel[3] > 40 && pixel[3] < 250),
-      'GLB texture and vertex alpha paint both samples before the wall: ' + JSON.stringify(view));
-    const [red, amber] = view.bare;
-    assert.ok(amber[1] - red[1] > 65 && amber[3] - red[3] > 20,
-      'both decoded texels and the vertex alpha gradient reach the canvas: ' + JSON.stringify(view));
-    for (let i = 0; i < view.inkBlend.length; i++) {
-      const pixel = view.inkBlend[i];
-      assert.ok(pixel[2] > pixel[1] + 70 && pixel[1] > pixel[0] + 70 && Math.abs(pixel[3] - view.bare[i][3]) <= 2,
-        'contrast replaces texture and vertex RGB while retaining both alpha channels: ' + JSON.stringify(view));
-    }
-    assert.deepEqual(view.inkMask[0], [0, 0, 0, 0], 'contrast preserves the authored cutout');
-    assert.ok(view.inkMask[1][2] > view.inkMask[1][1] + 70 && view.inkMask[1][3] > 120,
-      'contrast paints the surviving cutout with the line color');
-    for (let side = 0; side < 2; side++) {
-      const [model, wall, mixed] = [view.bare[side], view.masonry[side], view.composited[side]];
-      const near = side !== angle;
-      const expected = near ? over(model, wall) : over(wall, model);
-      const reversed = near ? over(wall, model) : over(model, wall);
-      assert.ok(wall[3] > 90 && error(mixed, expected) < 14 && error(mixed, expected) < error(mixed, reversed) / 2,
-        'a 180-degree turn reverses front/back blending for the same authored points: ' + JSON.stringify(view));
+  for (const [physical, views] of evidence.modelBlending.entries()) {
+    assert.equal(views.length, 2);
+    for (const [angle, view] of views.entries()) {
+      assert.equal(view.physical, !!physical, 'wall blending preserves the selected material');
+      assert.ok(view.partitioned && view.shader && view.shadowExcluded && view.texture === 2 && view.vertexAlpha === 4,
+        'native GLB is composited by the architecture pass: ' + JSON.stringify(view));
+      assert.ok(view.bare.every(pixel => pixel[0] > pixel[2] && pixel[3] > 40 && pixel[3] < 250),
+        'GLB texture and vertex alpha paint both samples before the wall: ' + JSON.stringify(view));
+      const [red, amber] = view.bare;
+      assert.ok(amber[1] - red[1] > 65 && amber[3] - red[3] > 20,
+        'both decoded texels and the vertex alpha gradient reach the canvas: ' + JSON.stringify(view));
+      for (let i = 0; i < view.inkBlend.length; i++) {
+        const pixel = view.inkBlend[i];
+        assert.ok(pixel[2] > pixel[1] + 70 && pixel[1] > pixel[0] + 70 && Math.abs(pixel[3] - view.bare[i][3]) <= 2,
+          'contrast replaces texture and vertex RGB while retaining both alpha channels: ' + JSON.stringify(view));
+      }
+      assert.deepEqual(view.inkMask[0], [0, 0, 0, 0], 'contrast preserves the authored cutout');
+      assert.ok(view.inkMask[1][2] > view.inkMask[1][1] + 70 && view.inkMask[1][3] > 120,
+        'contrast paints the surviving cutout with the line color');
+      for (let side = 0; side < 2; side++) {
+        const [model, wall, mixed] = [view.bare[side], view.masonry[side], view.composited[side]];
+        const near = side !== angle;
+        const expected = near ? over(model, wall) : over(wall, model);
+        const reversed = near ? over(wall, model) : over(model, wall);
+        assert.ok(wall[3] > 90 && error(mixed, expected) < 14 && error(mixed, expected) < error(mixed, reversed) / 2,
+          'a 180-degree turn reverses front/back blending for the same authored points: ' + JSON.stringify(view));
+      }
     }
   }
   const { forward, rear, step, composite, picked, included, coreTracked, stillActive, hadPhysicalPickSource } = evidence.worldBlending;
