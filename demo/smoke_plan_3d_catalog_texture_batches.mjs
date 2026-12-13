@@ -105,7 +105,12 @@ try {
         let passes=0;
         renderer.render = function(...args) {
           const value = render.apply(this,args);
-          if (args[0] === frame.scene && ++passes === 1) viewport.output.shaderFailure = 'shader-link';
+          if (args[0] === frame.scene && ++passes === 1) {
+            const program = renderer.properties.get(glass).currentProgram.program;
+            viewport.output.failedPrograms.set(program, 'shader-link');
+            viewport.output.hadShaderFailure = true;
+            viewport.output.shaderFailure = 'shader-link';
+          }
           return value;
         };
         try {

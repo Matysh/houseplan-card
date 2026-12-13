@@ -664,6 +664,7 @@ export class Plan3dLightField {
     model.envMap = this.studio?.texture ?? null;
     this.models.add(model);
     model.addEventListener('dispose', () => this.models.delete(model));
+    model.userData.hpPhysicalGlb = true;
     model.envMapIntensity = .95;
     model.vertexColors = true;
     model.toneMapped = false;

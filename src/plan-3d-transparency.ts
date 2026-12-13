@@ -14,6 +14,7 @@ type Surface = Mesh<BufferGeometry, Paint>;
 const EPSILON = 1e-6;
 const UV_ATTRIBUTES = ['uv', 'uv1', 'uv2', 'uv3'];
 const NORMAL: Attribute = { name: 'normal', fallback: [0, 0, 0] };
+const TANGENT: Attribute = { name: 'tangent', fallback: [1, 0, 0, 1] };
 const COLOR: Attribute = { name: 'color', fallback: [1, 1, 1, 1] };
 const IDENTITY = new Matrix4();
 
@@ -24,6 +25,8 @@ function attributesOf(surfaces: readonly Surface[], structuralCount: number): At
     && surface.geometry.hasAttribute(name))).map(name => ({ name, fallback: [0, 0] }));
   if (content.some(surface => surface.material.vertexColors && surface.geometry.hasAttribute(COLOR.name)))
     attributes.push(COLOR);
+  if (content.some(({material, geometry}) => 'normalMap' in material && material.normalMap && geometry.hasAttribute(TANGENT.name)))
+    attributes.push(TANGENT);
   if (content.some(surface => retainsAttributes(surface) && surface.geometry.hasAttribute(NORMAL.name)))
     attributes.push(NORMAL);
   return attributes;
@@ -104,6 +107,11 @@ function collect(surfaces: readonly Surface[], attributes: readonly Attribute[],
           normal.set(x, y, buffer.getZ(j));
           if (transformed) normal.applyMatrix3(normalMatrix).normalize();
           output.push(normal.x, normal.y, normal.z);
+        } else if (name === TANGENT.name) {
+          // Tangents transform as directions. A mirror reverses the frame's handedness.
+          normal.set(x, y, buffer.getZ(j));
+          if (transformed) normal.transformDirection(matrixWorld);
+          output.push(normal.x, normal.y, normal.z, mirrored ? -buffer.getW(j) : buffer.getW(j));
         } else if (name === COLOR.name) {
           output.push(x, y, buffer.getZ(j), buffer.itemSize === 4 ? buffer.getW(j) : 1);
         } else output.push(x, y);

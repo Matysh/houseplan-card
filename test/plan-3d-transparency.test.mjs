@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
+  BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   OrthographicCamera, Scene, Texture, Uint8BufferAttribute,
 } from 'three';
 import { Plan3dTransparency } from '../test-build/plan-3d-transparency.js';
@@ -192,11 +192,12 @@ test('a transformed BLEND mesh retains attributes at a translucent wall split', 
   const modelGeometry = new BufferGeometry()
     .setAttribute('position', new Float32BufferAttribute([-1, 0, .5, 1, 0, .5, 0, 2, .5], 3))
     .setAttribute('normal', new Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3))
+    .setAttribute('tangent', new Float32BufferAttribute([1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1], 4))
     .setAttribute('uv2', new Float32BufferAttribute([0, 0, 1, 0, .5, 1], 2))
     .setAttribute('color', new Uint8BufferAttribute([255, 0, 0, 0, 0, 255, 0, 255, 0, 0, 255, 255], 4, true));
   const map = new Texture();
   map.channel = 2;
-  const plastic = new MeshBasicMaterial({ map, transparent: true, opacity: .7, vertexColors: true });
+  const plastic = new MeshStandardMaterial({ map, normalMap: map, transparent: true, opacity: .7, vertexColors: true });
   const model = new Mesh(modelGeometry, plastic);
   model.layers.set(2);
   model.scale.set(-2, 1, 1);
@@ -214,6 +215,12 @@ test('a transformed BLEND mesh retains attributes at a translucent wall split', 
     const rgba = geometry.getAttribute('color'), normal = geometry.getAttribute('normal');
     assert.equal(rgba.itemSize, 4);
     assert.equal(model.layers.mask, 0, 'original model is only removed from color rendering');
+    const tangent = geometry.getAttribute('tangent');
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getZ(i) !== .75) continue;
+      assert.equal(tangent.getX(i), -1);
+      assert.equal(tangent.getW(i), -1, 'mirrored tangent frame survives the split');
+    }
     const records = Array.from({ length: pos.count }, (_, i) => ({
       x: pos.getX(i), y: pos.getY(i), z: pos.getZ(i), u: uv.getX(i), red: rgba.getX(i),
       green: rgba.getY(i), alpha: rgba.getW(i), normalZ: normal.getZ(i),

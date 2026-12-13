@@ -42,6 +42,8 @@ export function precompilePlan3dStartup(document: Document): () => void {
   return outputFor(document).prepareStartup();
 }
 
+class ModelShaderError extends Plan3dRenderError {}
+
 /** The GPU canvas is detached. Each card keeps its last painted frame in a
  * separate display canvas, while the document shares one WebGL context. */
 class Plan3dOutput {
@@ -240,8 +242,8 @@ class Plan3dOutput {
     renderer.render(frame.scene, frame.camera);
     if (this.unavailable) return;
 
-    if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
     if (this.hadShaderFailure) {
+      let modelFailure: Plan3dFailurePhase | undefined;
       // Three reports compilation only once per program. Another card can
       // reuse it on this shared output; check only materials in this frame.
       frame.scene.traverseVisible(object => {
@@ -250,10 +252,15 @@ class Plan3dOutput {
           const { currentProgram } = renderer.properties.get(material) as
             { currentProgram?: { program: WebGLProgram } };
           const failed = currentProgram && this.failedPrograms.get(currentProgram.program);
-          if (failed) throw new Plan3dRenderError(failed);
+          if (!failed) continue;
+          if (!(material instanceof MeshStandardMaterial && material.userData.hpPhysicalGlb))
+            throw new Plan3dRenderError(failed);
+          modelFailure = failed;
         }
       });
+      if (modelFailure) throw new ModelShaderError(modelFailure);
     }
+    if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
   }
 
   draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false): boolean {
@@ -269,7 +276,7 @@ class Plan3dOutput {
     } catch (error) {
       // Retry once before copying any pixels to the visible canvas. Other
       // shader failures still go through the normal 3D recovery policy.
-      if (!(error instanceof Plan3dRenderError) || this.unavailable || renderer.getContext().isContextLost()
+      if (!(error instanceof ModelShaderError) || this.unavailable || renderer.getContext().isContextLost()
           || !simplifyPlan3dModels(frame.scene)) throw error;
       this.renderColor(renderer, frame);
       assertPlan3dResources(renderer.getContext());
