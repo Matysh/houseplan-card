@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1788,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "New instancing path for repeated opaque physical catalog parts.",
+  "summary": {
+    "ru": "В 3D повторяющиеся детали мебели из каталога требуют меньше команд отрисовки.",
+    "en": "Repeated parts of catalog furniture now need fewer draw calls in 3D."
+  }
+}

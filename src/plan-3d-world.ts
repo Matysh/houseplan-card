@@ -467,6 +467,7 @@ export class Plan3dWorld {
       if (!this.furnitureLoading) this.light.shadows.prepare(_renderer);
       this.light.prepareModels(_renderer);
       this.labModels.prepareAmbient(_renderer);
+      this.labModels.instances.prepare(camera);
       this.markers.prepare(camera);
       this.syncTransparency();
       this.transparency.prepare(camera);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MeshBasicMaterial, ShaderLib, Texture } from 'three';
+import { Matrix4, OrthographicCamera, MeshBasicMaterial, ShaderLib, Texture } from 'three';
 import { Plan3dLightField } from '../test-build/plan-3d-light-field.js';
 import { modelBudget, readModelAssets, ensureModelViews, modelViewsReady, loadedModelAssets, modelStatus,
   clearModelViews, modelViewFailures, ownModelAsset, resumeModelViews } from '../test-build/model-assets.js';
@@ -409,4 +409,53 @@ test('#1786 equal tints with different roughness and metalness never share a dra
     world.dispose();
     assert.equal(field.models.size,0);
   } finally { world.dispose(); field.dispose(); }
+});
+
+test('#1788 repeated opaque PBR parts retain individual culling, picks and casters', async () => {
+  const { bytes, row } = modelGlbFixture({ materials: [{ name:'furn.top', pbrMetallicRoughness:{roughnessFactor:.4} }] });
+  const asset = await decodeModelAsset(row, Uint8Array.from(bytes).buffer, false, false);
+  const original = asset.scene.getObjectByProperty('isMesh',true).material;
+  original.normalMap = new Texture();
+  const { world, field } = physicalWorld();
+  const release = ownModelAsset(asset);
+  const finish = {key:original.name, color:'#d4ba97', pattern:'oak_fine', authored:true};
+  const items = [.1,.4,.7].map((x,i)=>({id:String(i), asset_id:row.asset_id, x, y:.1, w:.1, h:.1,
+    angle:90*i, height_cm:45, elevation_cm:12, stock:{opacity:1, finishes:[finish]}}));
+  const present = (shapes, rev) => world.present(shapes,800,600,5,new Map([[row.asset_id,asset]]),rev);
+  try {
+    present(items,1);
+    const [batch] = world.stockBatches.children;
+    assert.ok(batch?.isInstancedMesh);
+    assert.equal(batch.count,3);
+    assert.equal(batch.material.normalMap,original.normalMap);
+    assert.equal(batch.userData.plan3dPick.occludes,false);
+    assert.equal(world.stockShadowCasters.children.length,3);
+    const camera = new OrthographicCamera(-90,90,500,-500,.1,3000);
+    for(const i of [1,2,0]) {
+      const source = world.group.children[i].getObjectByProperty('isMesh',true);
+      assert.equal(source.layers.mask,0);
+      camera.position.set((items[i].x+.05)*800,0,1200);
+      camera.updateMatrixWorld();
+      world.instances.prepare(camera);
+      assert.equal(batch.count,1);
+      const matrix = new Matrix4();
+      batch.getMatrixAt(0,matrix);
+      assert.deepEqual(matrix.elements,source.matrixWorld.elements.map(Math.fround));
+    }
+    camera.position.x = -1000;
+    camera.updateMatrixWorld();
+    world.instances.prepare(camera);
+    assert.equal(batch.visible,false);
+    let disposed = 0;
+    batch.addEventListener('dispose',()=>disposed++);
+    let revision=1;
+    for(const change of [{flip_h:true},{stock:{opacity:.4}},{x:.1},{material_colors:{[finish.key]:'#2255aa'}}]){
+      present([items[0],{...items[1],...change}],++revision);
+      assert.equal(world.stockBatches.children.length,0);
+    }
+    assert.equal(disposed,1);
+    present(items,++revision);
+    assert.equal(world.stockBatches.children[0].count,3);
+  } finally { world.dispose(); field.dispose(); release(); }
+  assert.equal(field.models.size,0);
 });

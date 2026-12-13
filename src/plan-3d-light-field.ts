@@ -701,8 +701,13 @@ export class Plan3dLightField {
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vHpWorld;\nvarying vec3 vHpNormal;')
         .replace('#include <project_vertex>', `#include <project_vertex>
-          vHpWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
-          vHpNormal = transpose(inverse(mat3(modelMatrix))) * normal;`);
+          #ifdef USE_INSTANCING
+            mat4 hpModel = modelMatrix * instanceMatrix;
+          #else
+            mat4 hpModel = modelMatrix;
+          #endif
+          vHpWorld = (hpModel * vec4(transformed, 1.0)).xyz;
+          vHpNormal = transpose(inverse(mat3(hpModel))) * normal;`);
       if (physical) {
         // Use the physical material after Three has evaluated the glTF maps.
         // Authored AO (or the placement AO) affects indirect light only.

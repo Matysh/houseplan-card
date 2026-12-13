@@ -1,4 +1,5 @@
 /** GLB decoding, previews and WebGL scene meshes. */
+import { StockInstances } from './plan-3d-stock-instances';
 import { stockShadowGeometry } from './stock-shadow-geometry';
 import { prepareStockModelShadows } from './stock-model-shadow';
 import { LabModelAmbient } from './lab-model-ambient';
@@ -362,6 +363,7 @@ function texturedBatchKey(mesh: StockMesh, paint: ModelMaterial): string | undef
 export class LabModelWorld {
   readonly group = new Group();
   readonly stockBatches = new Group();
+  readonly instances = new StockInstances();
   readonly stockShadowCasters = new Group();
   private key = '';
   shadows:LabModelFloorShadow[]=[];
@@ -397,6 +399,8 @@ export class LabModelWorld {
     this.key = key;
     this.assetOwners = owners;
     const unit = GRID_PITCH / cellCm;
+    const candidates: {part: Mesh; original: Material}[][] = [];
+    const baked = new Map<Mesh, number>();
     const batches = new Map<number | string, StockMesh[]>();
     const texturedSources = new Map<string, { asset: LoadedModelAsset; geometry: BufferGeometry }>();
     const separated = shapes.some(shape => 'stock' in shape)
@@ -404,6 +408,8 @@ export class LabModelWorld {
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
       const stock = 'stock' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).stock : undefined;
       const ambientMaterials: ModelMaterial[] = [];
+      const parts: {part: Mesh; original: Material}[] = [];
+      let eligible = !!stock && !!this.physical && contrastInk === undefined && separated.has(sh.id);
       const sx=sh.w*width/s[0],sy=sh.height_cm*unit/s[1],sz=sh.h*depth/s[2];
       if(a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
         angle:(sh.angle??0)*Math.PI/180,elevation:Math.max(0,sh.elevation_cm),unit,
@@ -412,9 +418,14 @@ export class LabModelWorld {
       root.scale.set(mx, sy, mz);
       root.position.set(-(min[0] + s[0] / 2) * mx, -min[1] * sy, -(min[2] + s[2] / 2) * mz);
       root.traverse(object => {
+        if (eligible && (!object.visible || object.renderOrder || object.layers.mask !== 1)) eligible = false;
         if (!(object instanceof Mesh)) return;
         const source = object.material as ModelMaterial | ModelMaterial[];
         const materials = Array.isArray(source) ? source : [source];
+        if (eligible) {
+          if (Array.isArray(source) || object.type !== 'Mesh' || object.children.length) eligible = false;
+          else parts.push({part: object, original: source});
+        }
         const lit = materials.some(material => !(material instanceof MeshBasicMaterial));
         const sourceGeometry: BufferGeometry = object.geometry;
         const vertexColor = sourceGeometry.getAttribute('color');
@@ -466,6 +477,7 @@ export class LabModelWorld {
         // shadow casters and the latter keeps its texture/vertex alpha cutoff.
         object.userData.hpLightTransparent = !!stock || materials.every(material => material.transparent);
       });
+      if (eligible) candidates.push(parts);
       if (stock && stock.opacity > 0) {
         const shadowRoot = stockShadowGeometry(a).clone(true), shadowWrapper = new Group();
         shadowRoot.scale.copy(root.scale); shadowRoot.position.copy(root.position);
@@ -499,11 +511,13 @@ export class LabModelWorld {
       this.stockBatches.add(stockBatch(meshes, paint));
       if (!paint.map) paint.color.set(0xffffff);
       for (const mesh of meshes) {
+        baked.set(mesh, paint.id);
         mesh.removeFromParent();
         disposePlacementGeometry(mesh.geometry);
         if (mesh.material !== paint) mesh.material.dispose();
       }
     }
+    this.instances.build(candidates, baked, this.stockBatches);
   }
 
   private displayMaterial(source: ModelMaterial, contrastInk?: string, vertexAlpha = false): ModelMaterial {
@@ -542,6 +556,7 @@ export class LabModelWorld {
   }
 
   dispose(): void {
+    this.instances.clear();
     for (const child of this.stockBatches.children) if (child instanceof Mesh) {
       child.geometry.dispose();
       child.material.dispose();

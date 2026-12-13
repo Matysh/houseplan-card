@@ -32,7 +32,15 @@ masks and visible stock batching remain independent.
 Visible catalog meshes reuse prepared geometry by decoded asset and variant.
 Repeated opaque textured primitives with matching material state and no
 overlapping parts/placements can share a draw; MASK, BLEND and ambiguous depth
-remain on the original path. User-model
+remain on the original path. After baking, repeated disjoint placements may
+share the remaining opaque PBR draws as complete, consistently ordered sets
+(#1788). Only identical source materials, geometry and applied finishes qualify.
+Instancing uses world matrices under the identity catalog parent. Each camera
+pass compacts the visible placements per part. Picking still sees the original
+meshes and the light atlas still culls separate shadow casters. See the
+[paired measurements](design/1788/README.md).
+
+User-model
 previews reuse one independent WebGL context per document, release their own
 temporary resources after each draw and release the context after 30 seconds
 of inactivity. A lost preview context cannot invalidate the active 3D scene.

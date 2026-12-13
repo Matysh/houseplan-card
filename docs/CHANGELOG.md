@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Repeated parts of catalog furniture now need fewer draw calls in 3D (#1788).
 - Restoring the 3D panel during a Home Assistant reconnect now waits for imported models and catalog furniture before showing the floor (#1791).
 - In 3D, catalog furniture and uploaded GLB models now show surface relief, gloss and metallic properties from the file (#1786).
 - Adding furniture no longer forces all device outlines into separate 3D draws when the shared vertex buffer fills up (#1784).

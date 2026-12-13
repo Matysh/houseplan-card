@@ -94,9 +94,11 @@ try {
             m.normalMap === data && m.normalScale.y === -.65 && m.aoMapIntensity === .42 &&
             m.emissiveMap === m.map && m.roughnessMap === data && m.metalnessMap === data);
         }
+        const repeated = measure([0,1,2].map(n=>setup(n,0,{flip_h:false})),66);
+        const instances = lab.stockBatches.children[0]?.instanceMatrix?.count;
         measure([setup(0,2)],64);
         const glass = lab.group.getObjectByProperty('isMesh',true).material;
-        const result = { batch: !!batch.isMeshStandardMaterial && !!studio && batch.metalness === .88 && batch.roughness === .28,
+        const result = { repeated, instances, batch: !!batch.isMeshStandardMaterial && !!studio && batch.metalness === .88 && batch.roughness === .28,
           modes, glass: !!glass.isMeshStandardMaterial && glass.transparent && !glass.depthWrite && !glass.alphaTest,
           failures: viewport.output.hadShaderFailure };
         // Exercise the same retry boundary as a failed link, without poisoning
@@ -139,7 +141,7 @@ try {
     }
   },{file,fixtures});
   console.log(JSON.stringify(report));
-  assert.deepEqual(report.physical,{batch:true,modes:[true,true],glass:true,failures:false,recovered:true});
+  assert.deepEqual(report.physical,{repeated:{draws:1,batches:1,scenePasses:1},instances:3,batch:true,modes:[true,true],glass:true,failures:false,recovered:true});
   assert.equal(report.stencil,false);
   assert.equal(report.litBlend,true);
   assert.equal(report.differentTexel,true);
