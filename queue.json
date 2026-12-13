@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41714,
+  "revision": 41715,
   "nextTicket": 1001,
   "nextFence": 1001,
   "tasks": {
@@ -7221,14 +7221,15 @@
         "test/model-assets.test.mjs"
       ],
       "notice": {
-        "key": "2:checks-failed",
+        "key": "3:checks-failed",
         "reason": "checks-failed",
         "status": "pending",
         "fromStatus": "S6-in-progress",
-        "at": 1797193577165,
-        "entry": 2,
-        "eventId": "finish:f66d76d4-0168-43ab-ba7a-bc44c8d9c86c:finish:3:return:return:1786"
-      }
+        "at": 1797194059020,
+        "entry": 3,
+        "eventId": "finish:f3006af2-37c1-4094-8049-0ae3755e4afd:finish:3:return:return:1786"
+      },
+      "reason": "checks-failed"
     }
   },
   "ownerDecisions": {},
@@ -8157,18 +8158,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1786,
-    "worker": "finish",
-    "token": "1000:finish:f3006af2-37c1-4094-8049-0ae3755e4afd:finish:1:admit",
-    "fence": 1000,
-    "materialSha": "cef79008794906b0d258477991331fa003aaeadf",
-    "expectedBase": "6e38fecbe4195703244bd637582faccaf5dcaab6",
-    "phase": "testing",
-    "admittedAt": 1797193668668,
-    "expiresAt": 1797194327084,
-    "patchId": "f265ecf52e4df0a54c30c22bb0c9c45ca951c5e3"
-  },
+  "active": null,
   "events": {
     "finish:ebd62926-7beb-49a8-9b6c-69bc4eab1bca:finish:2:synchronized": {
       "digest": "b9fc29acba51781efb3d5468132d7d0dd3cec5e75b54a1cbf24608438d37944e",
@@ -8244,6 +8234,10 @@
     },
     "finish:5917b356-040c-42ea-aa52-5fa5c169be6b": {
       "digest": "814b1511fa195eb4856f1ea870399f43d1076977e41ba99660b3cc7236fa6702",
+      "issue": 1786
+    },
+    "finish:f3006af2-37c1-4094-8049-0ae3755e4afd:finish:3:return": {
+      "digest": "768fb85f3be1b484365e0398741bd515d255f6931f00edf60744b8d576cef54a",
       "issue": 1786
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8394,6 +8388,25 @@
         "layer": "product",
         "materialSha": "cef79008794906b0d258477991331fa003aaeadf",
         "phase": "sync"
+      }
+    },
+    "finish:f3006af2-37c1-4094-8049-0ae3755e4afd:finish:3:return:return:1786": {
+      "digest": "768fb85f3be1b484365e0398741bd515d255f6931f00edf60744b8d576cef54a",
+      "issue": 1786,
+      "message": {
+        "kind": "return",
+        "issue": 1786,
+        "at": 1797194059020,
+        "entry": 3,
+        "notice": {
+          "key": "3:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797194059020,
+          "entry": 3,
+          "eventId": "finish:f3006af2-37c1-4094-8049-0ae3755e4afd:finish:3:return:return:1786"
+        }
       }
     }
   },
