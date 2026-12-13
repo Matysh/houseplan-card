@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42178,
+  "revision": 42179,
   "nextTicket": 1009,
   "nextFence": 1009,
   "tasks": {
@@ -7207,7 +7207,7 @@
       "ownerDecision": null,
       "ticket": 1008,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797204234739,
       "reviewEntry": 1,
       "patchId": "ef3ea5084730466424b44ee8a9058e85eee95a19",
@@ -7233,7 +7233,17 @@
         "src/plan-3d-light-field.ts",
         "src/plan-3d-surface-grain.ts",
         "src/plan-3d-world.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261213T232539035-294d6196",
+        "requestId": "s6:1792:88a61d5a2795eba0a245960fdfd76b52",
+        "runId": 49178497426,
+        "materialSha": "73534fef5c6729c1d1723a632dcdd78f2fa7a04f",
+        "status": "passed",
+        "finishedAt": "2026-12-13T23:28:51.445Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49178497426",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8169,9 +8179,9 @@
     "fence": 1008,
     "materialSha": "73534fef5c6729c1d1723a632dcdd78f2fa7a04f",
     "expectedBase": "1c51229ca73c17743b362ab181ec5c469124e7f5",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797204239317,
-    "expiresAt": 1797204837931,
+    "expiresAt": 1797208165803,
     "patchId": "ef3ea5084730466424b44ee8a9058e85eee95a19"
   },
   "events": {
@@ -8253,6 +8263,35 @@
         "layer": "product",
         "materialSha": "73534fef5c6729c1d1723a632dcdd78f2fa7a04f",
         "phase": "sync"
+      }
+    },
+    "finish:05d4900e-edf9-4967-b521-60ed9d95e0e9:finish:3:s6-complete": {
+      "digest": "67961a479ef23f0e1318d34e45ae7d158a1229f37d003ca72ecc0694dd22abf1",
+      "issue": 1792,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1792,
+        "at": 1797204565803,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "73534fef5c6729c1d1723a632dcdd78f2fa7a04f",
+        "phase": "review",
+        "evidence": {
+          "id": "20261213T232539035-294d6196",
+          "requestId": "s6:1792:88a61d5a2795eba0a245960fdfd76b52",
+          "runId": 49178497426,
+          "materialSha": "73534fef5c6729c1d1723a632dcdd78f2fa7a04f",
+          "status": "passed",
+          "finishedAt": "2026-12-13T23:28:51.445Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49178497426",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nНа однотонных поверхностях 3D появились доски с неброскими волокнами и мелкая штукатурка. [Пять пар кадров и замеры](https://github.com/Matysh/houseplan-card/tree/73534fef5c6729c1d1723a632dcdd78f2fa7a04f/docs/design/1792) сняты на двухкомнатном синтетическом плане. Сохранены заливки, прозрачность, верхний срез, декор и существующая модель освещения. Настроек и миграций нет, каталог и пользовательские материалы остаются в #1779.\n\n### Подход\nДве детерминированные плитки R8 генерируются локально один раз. Для каждого мира создаётся по одной общей текстуре на тип поверхности с mip-уровнями и анизотропией. Рисунок привязан к плану и шагу сетки, по вертикали используются касательная и высота поверхности. Модулируем только RGB в существующем шейдере после расчёта света. Вариант до расчёта почти полностью терял рисунок под яркой лампой. Отдельных мешей, дополнительных проходов и загрузок нет. В системной контрастной палитре сохранены ровные заливки.\n\n### Проверки и риски\n- Локально прошли подготовка TypeScript и npm run bundle:sync, 34 теста в plan-3d-light-quality, iso-stage6, plan-3d-transparency и браузерные smoke_plan_3d_gpu, smoke_plan_3d_shadow_shader, smoke_plan_3d_catalog_texture_batches, smoke_isometric_live_touch. Обе изменённые проверки включены в выборку S6.\n- В GPU-тесте проверяются 60 точек при смене заливки, сдвиге и смене шага сетки, вертикальные грани, срез и системные цвета. Ширину полутени измеряем на однородной подложке, чтобы стык досок не подменял границу. В тесте атласа оставлено точное сравнение с нейтральной текстурой и отдельно проверены шесть ламп на настоящей фактуре. При смене раскладки слотов на SwiftShader различался один пиксель из 65 536 на 3 единицы канала.\n- RTX 4090, Chromium, 960 × 720, пять пар по 96 кадров движения для каждого освещения. Медиана p95 днём 1,1 → 1,1 мс, ночью 0,9 → 1,0 мс, в первой дневной серии 2,9 → 7,0 мс. Число команд осталось 27–28, текстуры 14 → 16, JS gzip +1 208 Б. Отдельного замера на мобильном железе нет. Внимание к холодной компиляции и жизненному циклу материалов. Визуальные эталоны не обновлялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
