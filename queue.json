@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42081,
+  "revision": 42082,
   "nextTicket": 1008,
   "nextFence": 1008,
   "tasks": {
@@ -7168,7 +7168,7 @@
       "ownerDecision": null,
       "ticket": 1007,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797201377894,
       "reviewEntry": 1,
       "patchId": "664745c2f9302f143931daf23b8f8efd16dac15f",
@@ -7183,7 +7183,17 @@
         "src/plan-3d-light-field.ts",
         "src/plan-3d-viewport.ts",
         "src/plan-3d-world.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261213T223803057-73847975",
+        "requestId": "s6:1789:d8cc79677bffd0bfee58140daf5720d9",
+        "runId": 49173496254,
+        "materialSha": "1c51229ca73c17743b362ab181ec5c469124e7f5",
+        "status": "passed",
+        "finishedAt": "2026-12-13T22:42:49.283Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49173496254",
+        "execution": "github"
+      }
     },
     "1791": {
       "issue": 1791,
@@ -8158,9 +8168,9 @@
     "fence": 1007,
     "materialSha": "1c51229ca73c17743b362ab181ec5c469124e7f5",
     "expectedBase": "cd3e5393c8baed43deee8734ec1ea92694152217",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797201382976,
-    "expiresAt": 1797202101297,
+    "expiresAt": 1797205429813,
     "patchId": "664745c2f9302f143931daf23b8f8efd16dac15f"
   },
   "events": {
@@ -8264,6 +8274,35 @@
         "materialSha": "1c51229ca73c17743b362ab181ec5c469124e7f5",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:54af8d94-a2bc-4a02-ac45-db5ee2bca658:finish:3:s6-complete": {
+      "digest": "276a8292c6c387484bbf58b000549359f649d3b2821de97daa8026b67a317737",
+      "issue": 1789,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1789,
+        "at": 1797201829813,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "1c51229ca73c17743b362ab181ec5c469124e7f5",
+        "phase": "review",
+        "evidence": {
+          "id": "20261213T223803057-73847975",
+          "requestId": "s6:1789:d8cc79677bffd0bfee58140daf5720d9",
+          "runId": 49173496254,
+          "materialSha": "1c51229ca73c17743b362ab181ec5c469124e7f5",
+          "status": "passed",
+          "finishedAt": "2026-12-13T22:42:49.283Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49173496254",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "На cd3e5393c8 после #1786 и #1788 воспроизведено в Chromium с RTX 4090, четыре комнаты, 40 предметов каталога и 8 пользовательских GLB. При первом выключении ночью 9 новых программ, 1544 мс ожидания драйвера из 1569 мс. Первая лампа из темноты 11 программ, 3693 мс из 3735. При солнце переключение не меняет тип программы. Штатный стартовый прогрев не охватывает все материалы и карты этой сцены. Подробные данные, сценарии и ограничения в docs/design/1789/README.md и measurements.json.\n\nВключив физические тени, мир использует совместимую программу до конца жизни. Когда источников нет, свет и тени отключены, объекты атласа и метаданные освобождаются как раньше. Тёмный старт сохраняет прежнюю программу. После готового неподвижного кадра при наличии requestIdleCallback и KHR_parallel_shader_compile отправляем в фоне варианты видимых материалов на временных копиях, без отрисовки или активации света. Программы остаются в штатном ограниченном кэше. Запуск всех тяжёлых программ при старте замедлил бы первый тёмный кадр и затронул бы устройства без параллельной компиляции.\n\nВыключение 5 мс, первое включение после прогрева 45 мс. Прогрев по данным серии занял 887 мс, при раннем нажатии всё ещё возможна пауза. При отсутствии поддержки включение из темноты остаётся по запросу. Солнце и повторные включения проверены. Отдельная серия движения во время компиляции дала максимум 4,5 мс за синхронизированный кадр. Мобильное устройство не измерялось.\n\nЛокально прошли подготовка TS, bundle:sync, 39 тестов plan-3d-light-quality, model-assets, iso-stage6, браузерные shadow_shader, plan_3d_gpu, catalog_texture_batches, isometric_live_touch. В shadow_shader проверяются программы, пустой атлас, точное возвращение тёмного, освещённого и солнечного кадров. SwiftShader без KHR проверяет отказ от автоматического прогрева и отдельно сам механизм. В дополнительном прогоне на D3D11 новые проверки прошли, старая проверка холодного и тёплого атласа шести ламп различается на 4 пикселя также на исходной ревизии при том же способе чтения canvas. Допуск не менялся.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
