@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42211,
+  "revision": 42212,
   "nextTicket": 1010,
   "nextFence": 1010,
   "tasks": {
@@ -7210,10 +7210,12 @@
       "status": "S6-in-progress",
       "readyAt": 1797205418894,
       "reviewEntry": 2,
-      "patchId": "ef3ea5084730466424b44ee8a9058e85eee95a19",
+      "patchId": "4bc7f36dad03aefe41679e54df2bc914b966816d",
       "changedFiles": [
+        "demo/helpers/plan-3d-neutral-grain.mjs",
         "demo/smoke_plan_3d_gpu.mjs",
         "demo/smoke_plan_3d_shadow_shader.mjs",
+        "demo/smoke_solar_door_edge_1672.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/ISOMETRIC.md",
@@ -8193,10 +8195,11 @@
     "token": "1009:finish:6aac9d27-bb4c-4ae2-b40e-29d0ad433ff5:finish:1:admit",
     "fence": 1009,
     "materialSha": "fd1c1f33e00e744bfce6a8b9969481e34fd79eea",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "1c51229ca73c17743b362ab181ec5c469124e7f5",
+    "phase": "testing",
     "admittedAt": 1797205423151,
-    "expiresAt": 1797205723151
+    "expiresAt": 1797205734194,
+    "patchId": "4bc7f36dad03aefe41679e54df2bc914b966816d"
   },
   "events": {
     "finish:05d4900e-edf9-4967-b521-60ed9d95e0e9:finish:2:synchronized": {
@@ -8265,6 +8268,10 @@
     },
     "github:49179792229:1:completions:metadata:b4d3ab36-6185-4fcc-a7b8-20464799af35:task-notice:1792::": {
       "digest": "57980464ac13280f34dcdf970b23a183e3458f7081619351894f1d7a31db7542",
+      "issue": 1792
+    },
+    "finish:6aac9d27-bb4c-4ae2-b40e-29d0ad433ff5:finish:2:synchronized": {
+      "digest": "0f9042e99051b96f801885f314fc3b7d84791331b26b60ce598a4bb34644b3d4",
       "issue": 1792
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
