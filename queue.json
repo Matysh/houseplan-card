@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 42210,
+  "revision": 42211,
   "nextTicket": 1010,
-  "nextFence": 1009,
+  "nextFence": 1010,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7206,7 +7206,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1009,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797205418894,
       "reviewEntry": 2,
@@ -8186,10 +8186,18 @@
       }
     }
   },
-  "waiting": [
-    1792
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1792,
+    "worker": "finish",
+    "token": "1009:finish:6aac9d27-bb4c-4ae2-b40e-29d0ad433ff5:finish:1:admit",
+    "fence": 1009,
+    "materialSha": "fd1c1f33e00e744bfce6a8b9969481e34fd79eea",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797205423151,
+    "expiresAt": 1797205723151
+  },
   "events": {
     "finish:05d4900e-edf9-4967-b521-60ed9d95e0e9:finish:2:synchronized": {
       "digest": "864f937b65fa6fb68d2fc628ff9c89f7e960719c4c3619286f293de513bc7b3a",
@@ -8359,6 +8367,30 @@
         "track": "show",
         "layer": "product",
         "materialSha": "fd1c1f33e00e744bfce6a8b9969481e34fd79eea",
+        "evidence": {
+          "id": "20261213T232539035-294d6196",
+          "requestId": "s6:1792:88a61d5a2795eba0a245960fdfd76b52",
+          "runId": 49178497426,
+          "materialSha": "73534fef5c6729c1d1723a632dcdd78f2fa7a04f",
+          "status": "passed",
+          "finishedAt": "2026-12-13T23:28:51.445Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49178497426",
+          "execution": "github"
+        }
+      }
+    },
+    "finish:6aac9d27-bb4c-4ae2-b40e-29d0ad433ff5:finish:1:admit": {
+      "digest": "4722988d95f619b0f2917a5c1ab5ff65fa609f567463305c481c1bd701d08840",
+      "issue": 1792,
+      "message": {
+        "kind": "admitted",
+        "issue": 1792,
+        "at": 1797205423151,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fd1c1f33e00e744bfce6a8b9969481e34fd79eea",
+        "phase": "sync",
         "evidence": {
           "id": "20261213T232539035-294d6196",
           "requestId": "s6:1792:88a61d5a2795eba0a245960fdfd76b52",
