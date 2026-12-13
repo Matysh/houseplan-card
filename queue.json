@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41567,
+  "revision": 41568,
   "nextTicket": 997,
   "nextFence": 997,
   "tasks": {
@@ -7211,7 +7211,17 @@
         "src/plan-3d-free-camera.ts",
         "src/plan-3d-host.ts",
         "test/plan-3d-free-camera.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261213T124508035-8666d29d",
+        "requestId": "s6:1775:d7dd6c3475d0b9748f0d6b4d7bf19b8b",
+        "runId": 49111035036,
+        "materialSha": "00ad96128c226f852ee261efbf5bbae4de30ddfb",
+        "status": "passed",
+        "finishedAt": "2026-12-13T12:50:09.435Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49111035036",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8147,14 +8157,18 @@
     "fence": 996,
     "materialSha": "00ad96128c226f852ee261efbf5bbae4de30ddfb",
     "expectedBase": "5bbe1e06b7fb494343cd4be8c5619037b452b541",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797166257990,
-    "expiresAt": 1797166568179,
+    "expiresAt": 1797169874963,
     "patchId": "7472e74f42fd66fecd2958a984f54884735301c5"
   },
   "events": {
     "finish:77fdd5d7-51b8-4cf5-872c-edd491ad6d5e:finish:2:synchronized": {
       "digest": "7de333bf32b7dc61b4dbd25a3afd17f2402c48fb42c7ed0f884c12263ae35deb",
+      "issue": 1775
+    },
+    "finish:77fdd5d7-51b8-4cf5-872c-edd491ad6d5e:finish:3:s6-complete": {
+      "digest": "67e0e785235363789d07be593ca2af44ea83ea9bcb27cd4ea10799b035f5c7ae",
       "issue": 1775
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
