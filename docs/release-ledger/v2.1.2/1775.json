@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1775,
+  "baseStable": "v2.1.2",
+  "category": "stable-fix",
+  "rationale": "The wheel travel cap makes touch zoom too slow in the 3D overview on stable v2.1.2.",
+  "summary": {
+    "ru": "В 3D стало проще приблизить и отдалить план одним движением двух пальцев.",
+    "en": "It is easier to zoom in and out of the 3D plan with one pinch gesture."
+  }
+}

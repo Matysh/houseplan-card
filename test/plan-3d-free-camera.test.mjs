@@ -103,6 +103,47 @@ test('#1650: rotate over the pole and cross the starting optical focus without r
   assert.equal(walk.camera.near, cm);
 });
 
+test('#1775: pinch follows finger span about the same point regardless of sample count', () => {
+  for (const samples of [1, 12, 60]) {
+    const free = make(45);
+    const initial = free.camera.clone();
+    const anchor = new Vector3(.3, -.2, .5).unproject(initial);
+    const direction = initial.getWorldDirection(new Vector3());
+    const depth = initial.position.distanceTo(new Vector3(...free.state().focus));
+    anchor.sub(initial.position).multiplyScalar(depth / anchor.dot(direction)).add(initial.position);
+    const right = new Vector3(1, 0, 0).applyQuaternion(initial.quaternion);
+    const point = anchor.clone().addScaledVector(right, 50);
+    const span = point.clone().project(initial).x - .3;
+    let previous = 110;
+    for (const end of [150, 110, 70, 110]) {
+      const start = previous;
+      for (let i = 1; i <= samples; i++) {
+        const width = start + (end - start) * i / samples;
+        free.pinch(width / previous, .65, .6);
+        free.update(aspect);
+        previous = width;
+      }
+      const center = anchor.clone().project(free.camera);
+      approximate(center.x, .3);
+      approximate(center.y, -.2);
+      approximate((point.clone().project(free.camera).x - center.x) / span, end / 110);
+    }
+    sameScreenPoints(initial, free.camera);
+  }
+});
+
+test('#1775: pinching near eye height still advances beyond the old focus', () => {
+  const pose = make().state();
+  Object.assign(pose, { position: [1100, 120 * cm, 430], focus: [1080, 120 * cm, 430], yaw: Math.PI / 2, elevation: 0 });
+  const walk = make(0, pose);
+  for (let i = 0; i < 8; i++) {
+    walk.pinch(2, .5, .5);
+    walk.update(aspect);
+    assert.ok(walk.camera.position.y >= 120 * cm);
+  }
+  assert.ok(walk.camera.position.x < 600);
+});
+
 test('#1650: room fit preserves the live yaw and altitude', () => {
   const free = make();
   free.orbit(170, -80, 900, 520);

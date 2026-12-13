@@ -106,13 +106,28 @@ export class Plan3dFreeCamera {
   }
 
   dolly(amount:number,x:number,y:number): void {
-    const forward=this.camera.getWorldDirection(new Vector3()),distance=this.camera.position.distanceTo(this.focus);
-    const camera=this.camera,p=camera.position;
+    const p=this.camera.position,distance=p.distanceTo(this.focus);
     const outside=Math.hypot(Math.max(this.bounds.x-p.x,0,p.x-this.bounds.x-this.bounds.w),
       Math.max(this.bounds.y-p.z,0,p.z-this.bounds.y-this.bounds.h));
     const max=Math.max(150*this.cm,Math.min(Math.hypot(this.bounds.w,this.bounds.h)*.1,outside*.25));
-    const step=Math.max(25*this.cm,Math.min(max,distance*.15))*amount;
+    this.moveAlongRay(x,y,amount,{ step: Math.max(25*this.cm,Math.min(max,distance*.15))*amount });
+  }
+
+  pinch(scale:number,x:number,y:number): void {
+    if (!(scale > 0) || !Number.isFinite(scale) || scale === 1) return;
+    // A 15% spread is roughly one wheel tick only for walking and levelling
+    // at eye height. At overview distances use the actual perspective ratio.
+    this.moveAlongRay(x,y,Math.log(scale)/.15,{ scale });
+  }
+
+  private moveAlongRay(x:number,y:number,amount:number,move:{step:number}|{scale:number}): void {
+    const camera=this.camera,p=camera.position;
+    const forward=camera.getWorldDirection(new Vector3()),distance=p.distanceTo(this.focus);
     const ray=new Vector3(x*2-1,1-y*2,.5).unproject(camera).sub(p).normalize();
+    // Scale is inversely proportional to depth. Correct for an off-centre
+    // ray so the point between the fingers stays put and ratios compose.
+    const step='step' in move ? move.step : Math.sign(amount)*Math.max(25*this.cm*Math.abs(amount),
+      distance*Math.abs(1-1/move.scale)/ray.dot(forward));
     const delta=ray.multiplyScalar(step);
     delta.y=Math.max(delta.y,this.minimum-p.y);
     p.add(delta);

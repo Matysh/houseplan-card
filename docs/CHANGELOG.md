@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- In the 3D overview, pinch zoom now follows the distance between your fingers in both directions (#1775).
 - Restore mutation coverage for the space deletion warning staying visible while settings scroll (#1774).
 
 ## v2.1.2 — 2026-12-12

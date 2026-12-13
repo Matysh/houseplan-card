@@ -197,6 +197,21 @@ try {
   const panned = await read(page);
   assert.equal(panned.free, false);
   assert.equal(panned.zoom, before.zoom);
+  // #1775: measure the painted floor, not the unchanged preset zoom.
+  const floorSpan = () => page.evaluate(() => {
+    const host = window.__card._plan3dHost, camera = host.viewport.painted.camera;
+    const { x, y, w, h } = host.presentation.content;
+    const center = camera.position.clone().set(x + w / 2, 0, y + h / 2);
+    const right = camera.position.clone().set(1, 0, 0).applyQuaternion(camera.quaternion);
+    return center.clone().addScaledVector(right, w * .05).project(camera).x - center.project(camera).x;
+  });
+  const span = await floorSpan();
+  for (const width of [150, 110, 70, 110]) {
+    await touch('touchMove', [[x - width / 2, y + 32], [x + width / 2, y + 32]]);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const ratio = await floorSpan() / span;
+    assert.ok(Math.abs(ratio - width / 110) < .04, `110 → ${width} px: floor scaled by ${ratio}`);
+  }
   await touch('touchMove', [[x - 100, y + 32], [x + 100, y + 32]]);
   await page.waitForFunction(() => window.__card._plan3dHost?.freeCamera === true);
   const pinched = await read(page);

@@ -217,13 +217,14 @@ export class Plan3dHost {
     return this.free;
   }
 
-  navigate(kind:'orbit'|'pan'|'dolly',a:number,b:number=0,x=.5,y=.5): boolean {
+  navigate(kind:'orbit'|'pan'|'dolly'|'pinch',a:number,b:number=0,x=.5,y=.5): boolean {
     this.cancelReturn();
     if(kind!=='orbit')this.orbitSamples=[];
     const free=this.startFree();if(!free)return false;
     const box=this.viewport.layoutSize();
     if(kind==='orbit') { this.orbiting=true; this.holdRoutes(); free.orbit(a,b,box.width,box.height); }
     else if(kind==='pan') free.pan(a,b,box.width,box.height);
+    else if(kind==='pinch') free.pinch(a,x,y);
     else free.dolly(a,x,y);
     if(this.freeNavigation)this.freeNavigation.pose=free.state();
     this.queueCameraDraw(true);

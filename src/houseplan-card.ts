@@ -9984,13 +9984,10 @@ export class HouseplanCard extends LitElement {
     const host = this._navigation3d, state = this._freePinch;
     if (!host || !state) return false;
     const dx = x - state.x, dy = y - state.y;
-    const threshold = Math.max(3, state.initial * .03);
-    let change = dist - state.dist;
-    if (!state.zooming) {
-      const spread = dist - state.initial;
-      state.zooming = Math.abs(spread) >= threshold;
-      change = state.zooming ? spread - Math.sign(spread) * threshold : 0;
-    }
+    // Keep slight drift during a pan inert. Once recognized, include the
+    // entire spread, even when the browser coalesced the first few samples.
+    const previous = state.zooming ? state.dist : state.initial;
+    state.zooming ||= Math.abs(dist - state.initial) >= Math.max(3, state.initial * .03);
     if (dx || dy) {
       if (host.freeCamera) host.navigate('pan', dx, dy);
       else {
@@ -10001,7 +9998,9 @@ export class HouseplanCard extends LitElement {
         this._liveVp();
       }
     }
-    if (change) host.navigate('dolly', change / Math.max(30, state.dist * .15), 0,
+    // Overlapping contacts must not divide by zero or send the camera to infinity.
+    const scale = Math.max(30, dist) / Math.max(30, previous);
+    if (state.zooming && scale !== 1) host.navigate('pinch', scale, 0,
       (x - rect.left) / rect.width, (y - rect.top) / rect.height);
     state.x = x; state.y = y; state.dist = dist;
     this._viewportGestureDirty = true; this._suppressClick = true;
