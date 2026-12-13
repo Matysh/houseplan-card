@@ -21,8 +21,9 @@ const inspectModel = () => {
   const { card } = window.__tabResume;
   const element = card(), host = element?._plan3dHost;
   const wrap = element?.renderRoot.querySelector('.zoomwrap');
-  if (!host?.canvas.hasAttribute('data-hp-plan-3d-ready') || !element._floorModelsReady()
-      || !wrap?.checkVisibility({ visibilityProperty: true })) return null;
+  // Sample visible pixels, not the readiness flag that the test is exercising.
+  if (!host?.keepsFullPixels || !host.canvas.isConnected
+      || !wrap?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return null;
   const group = host.world.labModels.group;
   let triangles = 0;
   group.traverseVisible(node => {
@@ -52,24 +53,36 @@ try {
     window.__mountTabFixture = (new Function('return (' + fixture + ')'))();
     window.__inspectTabModel = (new Function('return (' + inspect + ')'))();
   }, { fixture: mountResumeFixture.toString(), inspect: inspectModel.toString() });
-  await page.evaluate(({ data, row, bytes, space }) => {
+  await page.evaluate(({ data, row, bytes, space, stock }) => {
     localStorage.clear();
     localStorage.setItem('houseplan_card_view_v1', JSON.stringify({ [space]: 'iso' }));
     window.__card?.remove();
     window.__modelFiles = [];
     window.__modelUnavailable = false;
     const fetch = window.fetch;
-    window.fetch = function (input, init) {
+    window.fetch = async function (input, init) {
       if (new URL(String(input), document.baseURI).pathname !== row.url) return fetch.call(this, input, init);
       window.__modelFiles.push(window.__modelUnavailable ? 503 : 200);
+      await window.__customGate;
       return Promise.resolve(window.__modelUnavailable
         ? new Response(null, { status: 503 }) : new Response(Uint8Array.from(bytes)));
     };
-    window.__mountModelTab = () => {
+    window.__mountModelTab = (mixed = false) => {
+      if (mixed) data.config.spaces[0].decor.push({
+        kind: 'furniture', id: 'tab-chair', symbol: 'chair', x: .6, y: .6, w: .08, h: .08,
+      });
       window.__mountTabFixture({ data });
       const { panel } = window.__tabResume;
       const base = panel.hass;
-      panel.hass = { ...base, callWS: async request => {
+      panel.hass = { ...base, fetchWithAuth: async path => {
+        if (path.startsWith('/api/houseplan/furniture/catalog')) return Response.json(stock.catalog);
+        if (path.endsWith(stock.id + '.glb')) {
+          window.__chairs = (window.__chairs ?? 0) + 1;
+          await window.__stockGate;
+          return new Response(Uint8Array.from(stock.bytes));
+        }
+        return new Response(null, { status: 404 });
+      }, callWS: async request => {
         if (request.type === 'houseplan/assets/resolve') return { assets: [row] };
         const response = await base.callWS(request);
         return request.type === 'houseplan/config/get' ? { ...response, model_assets_api: 1 } : response;
@@ -87,7 +100,7 @@ try {
       document.dispatchEvent(new Event('visibilitychange'));
     };
     window.__mountModelTab();
-  }, { data: options, row, bytes: [...bytes], space: space.id });
+  }, { data: options, row, bytes: [...bytes], space: space.id, stock: chairFixture() });
   await stage.waitFor({ timeout: 30_000 });
   await ready('healthy', 1);
   const first = await modelState();
@@ -145,9 +158,84 @@ try {
   assert.deepEqual(await modelState(), { triangles: row.model.triangles, space: space.id, fetches: 5 });
   assert.equal(await page.evaluate(() => window.__retainedModelCard === window.__tabResume.card()), true);
   assert.deepEqual(await page.evaluate(() => window.__modelFiles), [200, 503, 200, 503, 200]);
+  await page.evaluate(() => {
+    window.__tabResume.panel.remove();
+    window.__mountModelTab(true);
+  });
+  const expected = row.model.triangles + modelGlbFixture().row.model.triangles;
+  await page.waitForFunction(n => window.__inspectTabModel()?.triangles === n
+    && window.__tabResume.card()._continuity.state === 'steady', expected);
+  const remountOffline = () => page.evaluate(() => {
+    const audit = window.__tabResume, { connection, panel } = audit;
+    audit.before = window.__modelFiles.length;
+    audit.beforeStock = window.__chairs;
+    window.__modelTabVisibility(true);
+    connection.connected = false;
+    connection.dispatchEvent(new Event('disconnected'));
+    panel.hass = { ...panel.hass, connected: false };
+    const hass = panel.hass;
+    panel.remove();
+    window.__modelTabVisibility(false);
+    window.__customGate = new Promise(resolve => { audit.custom = resolve; });
+    window.__stockGate = new Promise(resolve => { audit.stock = resolve; });
+    const next = audit.panel = document.createElement('houseplan-panel');
+    next.route = { prefix: '/houseplan', path: '' };
+    next.panel = { component_name: 'houseplan-panel' };
+    next.hass = hass;
+    audit.card = () => next.shadowRoot?.querySelector('houseplan-card');
+    const start = performance.now();
+    const frames = audit.frames = [];
+    document.getElementById('host').replaceChildren(next);
+    requestAnimationFrame(function tick() {
+      const state = window.__inspectTabModel();
+      if (state && frames.at(-1)?.triangles !== state.triangles)
+        frames.push({ ...state, ms: Math.round(performance.now() - start) });
+      if (next.isConnected && audit.frames === frames) requestAnimationFrame(tick);
+    });
+  });
+  const reconnect = () => page.evaluate(() => {
+    const { connection, panel } = window.__tabResume;
+    connection.connected = true;
+    connection.dispatchEvent(new Event('ready'));
+    panel.hass = { ...panel.hass, connected: true };
+  });
+  await remountOffline();
+  await page.waitForFunction(() => window.__tabResume.card()?._renderProjection === 'iso');
+  await page.waitForTimeout(900);
+  await reconnect();
+  await page.waitForFunction(() => window.__modelFiles.length > window.__tabResume.before);
+  await page.waitForTimeout(350);
+  await page.evaluate(() => window.__tabResume.custom());
+  await page.waitForFunction(() => window.__chairs > window.__tabResume.beforeStock);
+  await page.waitForTimeout(350);
+  await page.evaluate(() => window.__tabResume.stock());
+  await page.waitForFunction(n => window.__tabResume.frames.at(-1)?.triangles === n, expected);
+  const frames = await page.evaluate(() => window.__tabResume.frames);
+  console.log('Offline remount, visible mesh changes:', frames);
+  assert.deepEqual(frames.map(f => f.triangles), [expected]);
+  await page.waitForFunction(() => window.__tabResume.card()._continuity.state === 'steady');
+  await remountOffline();
+  await page.waitForFunction(() => window.__tabResume.frames.length, null, { timeout: 15_000 });
+  const offline = await page.evaluate(() => window.__tabResume.frames[0]);
+  console.log('Prolonged offline fallback:', offline);
+  assert.ok(offline.ms >= 7900 && offline.triangles === 0);
+  await page.evaluate(() => { window.__tabResume.custom(); window.__tabResume.stock(); });
+  await reconnect();
+  await page.waitForFunction(n => window.__inspectTabModel()?.triangles === n, expected);
   if (await reportPageErrors()) throw new Error('Uncaught browser error in the resumed GLB scene');
   console.log('GLB mesh recovered after HA reconnected and on tab visibility, without reload or redundant download');
-  console.log('PROCESS_NEXT_RESULT ' + JSON.stringify({ status: 'passed', counts: { tests: 3, passed: 3, failed: 0, skipped: 0 } }));
+  console.log('PROCESS_NEXT_RESULT ' + JSON.stringify({ status: 'passed', counts: { tests: 5, passed: 5, failed: 0, skipped: 0 } }));
 } finally {
   await browser.close();
+}
+
+function chairFixture() {
+  const { row, bytes } = modelGlbFixture();
+  const reference = { format: 1, version: 'test-v1', sha256: 'c'.repeat(64) };
+  const chair = { name: { en: 'Chair', ru: 'Стул' }, category: 'chair', group: 'furniture',
+    width: 50, depth: 50, height: 100, elevation: 0, model: row.asset_id, preview: 'b'.repeat(64),
+    fallback: [{ x: 0, y: 0, w: 1, h: 1, radius: .04, bottom: 0, top: 100 }] };
+  return { id: row.asset_id, bytes: [...bytes], catalog: { automatic: true, loading: false, error: null, reference,
+    manifest: { format: 1, version: reference.version, items: { chair },
+      objects: { [row.asset_id]: { bytes: row.bytes, kind: 'glb', model: row.model } } } } };
 }

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1791,
+  "baseStable": "v2.1.2",
+  "category": "stable-fix",
+  "rationale": "In v2.1.2 a remounted 3D panel can display the cached floor before Home Assistant reconnects and resolves its model assets.",
+  "summary": {
+    "ru": "При восстановлении вкладки во время переподключения к Home Assistant 3D-план появляется сразу с загруженными моделями и мебелью из каталога.",
+    "en": "When a tab is restored during a Home Assistant reconnect, the 3D floor appears with its imported models and catalog furniture."
+  }
+}

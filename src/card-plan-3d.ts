@@ -67,7 +67,11 @@ interface CardPlan3dPort {
 
 type PreviewWorld = Pick<Plan3dPresentation['world'], 'floorInk' | 'rooms' | 'panels'>;
 type PreviewSources = { [K in keyof PreviewWorld]-?: () => PreviewWorld[K] };
-type Recovery = { retained?: string; cachedPanel?: boolean; showStatus: boolean; timer?: number; assetsTimer?: number; assetsTimedOut?: boolean };
+type Recovery = {
+  retained?: string; cachedPanel?: boolean; showStatus: boolean; timer?: number;
+  assetsTimer?: number; assetsTimedOut?: boolean;
+  offlineTimer?: number; offlineExpired?: boolean;
+};
 type MarkerMeasurement = {
   geometry: Parameters<Plan3dRuntime['readPlan3dMarkerFaces']>[1];
   placement: readonly unknown[];
@@ -186,6 +190,19 @@ export class CardPlan3d {
     if (!this.recovery && !this.lastScope) this.startRecovery('3d-cached-panel-frame', undefined, true);
   }
 
+  /** A cached panel can open before HA reconnects. Bound only that offline
+   * interval; live loads have their own deadlines and settle independently. */
+  waitForCachedModelConnection(limit: number): boolean {
+    const recovery = this.recovery;
+    if (!recovery?.cachedPanel || recovery.offlineExpired) return false;
+    recovery.offlineTimer ??= window.setTimeout(() => {
+      if (this.recovery !== recovery) return;
+      recovery.offlineExpired = true;
+      if (this.port.connected()) this.port.redraw();
+    }, limit);
+    return true;
+  }
+
   startConnectionRecovery(): void {
     if (!this.recovery) this.startRecovery('3d-ha-await-frame');
   }
@@ -217,6 +234,7 @@ export class CardPlan3d {
     this.entering = reveal && !this.holding && !this.port.reducedMotion();
     window.clearTimeout(recovery.timer);
     window.clearTimeout(recovery.assetsTimer);
+    window.clearTimeout(recovery.offlineTimer);
     this.recovery = undefined;
   }
 

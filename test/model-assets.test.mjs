@@ -243,6 +243,7 @@ test('#1691 resume retries temporary failures once and retains healthy GLBs and 
   assert.equal(attempts.length, 4, 'transport loss is not a retry signal');
   env.connected = true;
   resumeModelViews(host); resumeModelViews(host);
+  assert.equal(modelViewsReady(host, shapes, 'floor'), false, 'a queued retry is not a finished frame');
   update = Promise.withResolvers();
   ensure();
   assert.equal(modelStatus(host, shapes[0].id), 'visible');
@@ -260,6 +261,7 @@ test('#1691 resume retries temporary failures once and retains healthy GLBs and 
   resumeModelViews(host);
   held.resolve(new Response(null, { status: 503 }));
   await update.promise;
+  assert.equal(modelViewsReady(host, shapes, 'floor'), false, 'no ready gap before the deferred retry');
   temporaryResponse = () => new Response(bytes);
   update = Promise.withResolvers();
   ensure();

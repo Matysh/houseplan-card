@@ -4,7 +4,7 @@ import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
 import { RoofWindowRuntime, type RoofWindowHost } from './roof-windows';
 import { architecturalFloorTone } from './iso-architectural-tone';
 import { clearModelViews, ensureModelViews, loadedModelAssets, modelRevision, modelStatus, modelTopView, modelViewFailures, modelViewsReady, resumeModelViews,
-  visibleModelShapes } from './model-assets';
+  visibleModelShapes, MODEL_WAIT_MS } from './model-assets';
 import { FurnitureCatalogClient } from './furniture-catalog';
 import { furnitureCatalogAboutStyles, renderFurnitureCatalogAbout } from './furniture-catalog-about';
 import type { StockFurnitureModel } from './editors/decor/types';
@@ -2408,7 +2408,7 @@ export class HouseplanCard extends LitElement {
     return JSON.stringify([
       structure, this._rotation, view?.x, view?.y, view?.w, view?.h,
       size?.clientWidth, size?.clientHeight, this.ownerDocument.defaultView?.devicePixelRatio,
-      modelRevision(this),
+      modelRevision(this), modelRevision(this._stockModelHost),
     ]);
   }
 
@@ -14902,6 +14902,10 @@ export class HouseplanCard extends LitElement {
     const disp = this._spaceDisplayForRender();
     if (!wantsStockModels) this._furnitureCatalog.update(iso && this._mode === 'view');
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
+    // The warm panel snapshot contains placements, not decoded meshes. An
+    // offline resolve would settle as a failure and expose a partial scene.
+    if (cached3d && !environment.connected && (models.length || wantsStockModels)
+        && this._spatial.waitForCachedModelConnection(MODEL_WAIT_MS)) return this._renderPendingFloor();
     ensureModelViews(this, models, space.id);
     if (iso && this._loadOk && !this._floorSwitch && !this._modeTransitionBusy) {
       // A reduced-motion return has no fade to hide the destination until its
@@ -14990,7 +14994,7 @@ export class HouseplanCard extends LitElement {
     ensureModelViews(this._stockModelHost, stockSelection, stockViewKey, this._furnitureCatalog.models());
     // Keep the startup surface until the destination can be submitted with its models.
     // Submitting the temporary scene would also compile and upload it on the critical path.
-    if (spatial && wantsStockModels && (!this._spatial.host || this._floorSwitch?.phase === 'waiting')
+    if (spatial && wantsStockModels && (!this._spatial.host || this._spatial.recovering || this._floorSwitch?.phase === 'waiting')
         && (this._furnitureCatalog.awaitingInitialRead
           || !this._floorModelsReady() || !modelViewsReady(this._stockModelHost, stockSelection, stockViewKey))) {
       this._stockShadersPending = !this._floorSwitch && stockSelection.length > 0;

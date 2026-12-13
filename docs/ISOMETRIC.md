@@ -241,6 +241,12 @@ including the model revision before it enters. Missing assets release the
 wait without publishing an older floor. On tab or transport recovery a
 transient GLB load failure can be retried on the current floor for both
 catalog furniture and imported models (#1691, #1721).
+On a same-authority panel remount, a cached 3D floor with visible model
+placements waits for the connection before resolving them (#1791). After
+eight seconds offline the cached floor may use its normal fallbacks. Once
+online, the panel waits for the model batches, not a fixed delay. Both
+model revisions identify the painted frame. A retained complete scene and
+a cached floor without model placements do not pay the offline wait.
 Decoded neighbors stay resident; ordinary live ticks do not retry failed
 assets and permanent invalid or missing files keep their normal diagnosis.
 Imported lit opaque materials use

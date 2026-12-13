@@ -4,7 +4,7 @@ import type { DecorModel3d } from './editors/decor/types';
 import type { PlanHost } from './plan-host';
 
 const MIME = 'model/gltf-binary';
-const MODEL_WAIT_MS = 8_000;
+export const MODEL_WAIT_MS = 8_000;
 const STOCK_WAIT_MS = 30_000;
 
 type AssetFailure = 'missing' | 'timeout' | 'decode-error' | 'prepare-error';
@@ -229,7 +229,8 @@ export function loadedModelAssets(host: ModelAssetHost): ReadonlyMap<string, Loa
 }
 export function modelViewsReady(host: ModelAssetHost, shapes: readonly DecorModel3d[], spaceId = ''): boolean {
   const current = floor(host);
-  return !shapes.length || (current.key === modelKey(shapes, spaceId) && current.ready);
+  return !shapes.length || (current.key === modelKey(shapes, spaceId) && current.ready
+    && !(current.retryRequested && host.planHost.environment.connected));
 }
 
 export function modelViewFailures(
