@@ -1,4 +1,4 @@
-import { CanvasTexture, Color, DataTexture, EquirectangularReflectionMapping, FloatType, LinearFilter, MeshBasicMaterial, NearestFilter, RGBAFormat, RGFormat,
+import { InstancedMesh, Mesh, Scene, type Camera, CanvasTexture, Color, DataTexture, EquirectangularReflectionMapping, FloatType, LinearFilter, MeshBasicMaterial, NearestFilter, RGBAFormat, RGFormat,
   PMREMGenerator, type WebGLRenderTarget, type WebGLRenderer, type MeshStandardMaterial, type MeshBasicMaterialParameters } from 'three';
 import { GLOW_FALLOFF, type LowLightWall } from './glow-scene';
 import type { PlanPoint } from './iso-projection';
@@ -450,6 +450,9 @@ export class Plan3dLightField {
   readonly shadows = new Plan3dPhysicalShadows();
   private readonly materials = new Set<MeshBasicMaterial | MeshStandardMaterial>();
   private readonly uniforms;
+  // A shader can consume depth data even when no atlas is currently bound.
+  // Never downgrade an already lit world just because the last lamp faded.
+  private depthProgram = false;
   private studio?: WebGLRenderTarget;
   private readonly models = new Set<MeshStandardMaterial>();
 
@@ -527,9 +530,9 @@ export class Plan3dLightField {
 
   set(sources: readonly Plan3dLight[], openings = this.openings): void {
     const usable = sources.filter(source => source.radius > 0 && source.points.length && (source.sun || source.visible.length || source.wallVisible?.length));
-    const hadShadows = this.shadows.active;
     this.shadows.setSources(usable);
-    if (hadShadows !== this.shadows.active) {
+    if (!this.depthProgram && this.shadows.active) {
+      this.depthProgram = true;
       for (const material of this.materials) material.needsUpdate = true;
     }
     const recipes = usable.map(({ points, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
@@ -689,12 +692,51 @@ export class Plan3dLightField {
     this.studio = undefined;
   }
 
+  /** Submit the exact receiver variants after the first dark frame. Compile
+   * on temporary materials so a camera move during linking can still paint
+   * with the live direct programs. Never render or allocate a depth atlas. */
+  warmDepth(renderer: WebGLRenderer, scene: Scene, camera: Camera, retain: () => void): void {
+    if (this.depthProgram) return;
+    const preview = new Scene();
+    const seen = new Set<WebGLProgram>();
+    const copies: (MeshBasicMaterial | MeshStandardMaterial)[] = [];
+    try {
+      scene.traverseVisible(object => {
+        if (!(object instanceof Mesh) || !camera.layers.test(object.layers)) return;
+        for (const source of Array.isArray(object.material) ? object.material : [object.material]) {
+          if (!this.materials.has(source)) continue;
+          const { currentProgram } = renderer.properties.get(source) as
+            { currentProgram?: { program: WebGLProgram } };
+          const program = currentProgram?.program;
+          if (!program || seen.has(program)) continue;
+          seen.add(program);
+          const copy = source.clone();
+          copies.push(copy);
+          copy.customProgramCacheKey = source.customProgramCacheKey;
+          copy.onBeforeCompile = source.onBeforeCompile;
+          preview.add(object instanceof InstancedMesh
+            ? new InstancedMesh(object.geometry, copy, 1) : new Mesh(object.geometry, copy));
+        }
+      });
+      if (!copies.length) return;
+      // r187 compile submits links synchronously. Do not query their status
+      // or wait on the driver. Output retains only its bounded program refs.
+      this.depthProgram = true;
+      renderer.compile(preview, camera);
+      retain();
+    } finally {
+      this.depthProgram = false;
+      for (const copy of copies) copy.dispose();
+      for (const object of preview.children) if (object instanceof InstancedMesh) object.dispose();
+    }
+  }
+
   private bindLight<T extends MeshBasicMaterial | MeshStandardMaterial>(material: T,
     shadeSides: boolean, floorPaint: boolean, glass: boolean): T {
     const physical = 'isMeshStandardMaterial' in material;
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
-      const shadows = this.shadows.active ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '';
+      const shadows = this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '';
       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
       shader.uniforms.uHpFloorPaint = { value: floorPaint };
       shader.uniforms.uHpGlassReceiver = { value: glass };
@@ -734,7 +776,7 @@ export class Plan3dLightField {
         .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      this.shadows.active ? 'depth' : 'direct'].join(':');
+      this.depthProgram ? 'depth' : 'direct'].join(':');
     this.materials.add(material);
     material.addEventListener('dispose', () => this.materials.delete(material));
     return material;

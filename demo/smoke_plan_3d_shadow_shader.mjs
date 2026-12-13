@@ -156,6 +156,8 @@ try {
     // Do not infer the amount of work from the final image alone.
     const floor = new Plan3dWorld(document, .005);
     const viewportCanvas = document.createElement('canvas');
+    // Keep repeated pixel reads on one canvas backend from the first paint.
+    viewportCanvas.getContext('2d',{willReadFrequently:true});
     Object.assign(viewportCanvas.style, { width: size + 'px', height: size + 'px' });
     document.body.append(viewportCanvas);
     const failures = [];
@@ -180,8 +182,66 @@ try {
     const snapshot = () => viewportCanvas.getContext('2d').getImageData(0, 0, size, size).data;
     let floorDisposed = false;
     let reuse;
+    const transition = {};
+    const surface = new T.MeshStandardMaterial({ color: '#bd8b45', roughness: .37 });
+    const accent = new T.Mesh(new T.BoxGeometry(11,14,12),floor.light.modelMaterial(surface));
+    accent.position.set(17,7,32);
+    floor.scene.add(accent);
     try {
+      // #1789. Count real receiver links separately from atlas-only programs.
+      // Pause the idle callback until the original dark paint is sampled.
+      const nativeIdle = globalThis.requestIdleCallback;
+      let idle;
+      globalThis.requestIdleCallback = callback => { idle = callback; return 1; };
+      try { paint(floor, []); }
+      finally { globalThis.requestIdleCallback = nativeIdle; }
+      const renderer = viewport.output.renderer;
+      const parallel = renderer.extensions.has('KHR_parallel_shader_compile');
+      const initialDark = snapshot();
+      const gl = renderer.getContext();
+      const receiverCount = () => renderer.info.programs.filter(p =>
+        gl.getAttachedShaders(p.program)?.some(s=>gl.getShaderSource(s)?.includes('uHpShadowsReady'))).length;
+      const empty = () => !floor.light.shadows.active && !floor.light.shadows.target &&
+        !floor.light.shadows.uniforms.uHpShadowAtlas.value && !floor.light.shadows.uniforms.uHpShadowData.value &&
+        !floor.light.shadows.uniforms.uHpShadowsReady.value;
+      linked = 0;
+      transition.scheduled = !!idle;
+      if (parallel) idle?.();
+      else {
+        // SwiftShader may lack KHR. Check the submission logic separately
+        // while still verifying that production did not schedule it there.
+        floor.light.warmDepth(renderer,floor.scene,camera,()=>viewport.output.retainPrograms(renderer));
+      }
+      transition.parallel = parallel;
+      transition.idleLinks = linked;
+      transition.idleEmpty = empty();
+      const warmed = receiverCount();
       paint(floor, []);
+      transition.sameIdle = diff(initialDark,snapshot());
+      paint(floor, [lamp]);
+      transition.onLinks = receiverCount() - warmed;
+      const firstOn = snapshot();
+      transition.lightPixels = diff(initialDark,firstOn);
+      const version = accent.material.version;
+      linked = 0;
+      paint(floor, []);
+      transition.offLinks = linked;
+      transition.sameDark = diff(initialDark,snapshot());
+      transition.released = empty();
+      paint(floor, [lamp]);
+      transition.againLinks = linked;
+      transition.sameLight = diff(firstOn,snapshot());
+      transition.unchanged = accent.material.version === version;
+      paint(floor, [sun]);
+      const sunlight = snapshot();
+      paint(floor, [sun,lamp]);
+      paint(floor, [sun]);
+      transition.sunPixels = diff(sunlight,snapshot());
+      transition.sunActive = floor.light.shadows.uniforms.uHpShadowsReady.value;
+      floor.scene.remove(accent);
+      accent.geometry.dispose();
+      accent.material.dispose();
+      surface.dispose();
       // The same live output is used by different worlds (e.g. floor swaps).
       // Scope the depth count to nested shadow scenes, not presentation draws.
       destroyDepthCounter = insertCounter(viewport.output.renderer, 'render', scene => {
@@ -252,7 +312,7 @@ try {
       if (!floorDisposed) floor.dispose();
       viewportCanvas.remove();
     }
-    return { rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
+    return { transition, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
       rewritten: reference.rewritten, referenceConstructors: reference.constructors,
       errors: [...actual.shaderFailures, ...reference.shaderFailures, ...lateUv.shaderFailures],
       different: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
@@ -277,7 +337,14 @@ try {
   assert.deepEqual(evidence.earlyRejectionPixels, { dark: 0, lamp: 0, sun: 0 },
     'earlier receiver rejection keeps the previous shader result');
   assert.ok(evidence.shadowPixels.lamp > 100 && evidence.shadowPixels.sun > 100, JSON.stringify(evidence));
-  const { reuse } = evidence;
+  const { transition, reuse } = evidence;
+  assert.equal(transition.scheduled,transition.parallel);
+  assert.ok(transition.idleLinks > 0, JSON.stringify(transition));
+  assert.equal(transition.onLinks,0, JSON.stringify(transition));
+  assert.ok(transition.lightPixels > 100);
+  for (const key of ['idleEmpty','released','unchanged','sunActive']) assert.equal(transition[key],true,key);
+  for (const key of ['sameIdle','sameDark','offLinks','againLinks','sameLight','sunPixels'])
+    assert.equal(transition[key],0,key);
   assert.deepEqual(reuse.failures, []);
   assert.equal(reuse.inserted.depth, 6, JSON.stringify(reuse));
   assert.equal(reuse.inserted.readback, reuse.maskTile ** 2, JSON.stringify(reuse));

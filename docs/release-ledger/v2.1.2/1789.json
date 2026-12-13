@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1789,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "New background preparation and lifetime policy for 3D light programs.",
+  "summary": {
+    "ru": "В 3D выключение последней лампы больше не требует повторной компиляции материалов. Поддерживаемые браузеры заранее готовят освещение для первого включения.",
+    "en": "Turning off the last light in 3D no longer recompiles surface shaders. Supported browsers also prepare lighting for the first switch-on in the background."
+  }
+}

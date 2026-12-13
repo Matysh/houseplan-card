@@ -176,6 +176,16 @@ and depth tiles. Format changes in either direction use the current source
 set, not history. A finite shared cache retains linked programs, but not
 retired scene materials or textures, until context retirement. Once full,
 new programs use the ordinary renderer lifetime.
+
+For a dark first frame, View can also submit shadow-capable variants of
+the actual visible receiver programs during browser idle time (Three r187,
+KHR_parallel_shader_compile). Temporary copies leave the current frame
+and material programs untouched. This does not draw or create a depth atlas.
+A lamp activated before the links finish may still wait for the GPU. After
+the first physical emitter, the world keeps using its depth-capable shader
+even at zero emitters. Turning off the last one clears the caster scene,
+atlas, metadata and ready flag. An LED-only scene still skips shadow work.
+See [lamp transition measurements](design/1789/README.md).
 Lamp and solar depth maps use a shared bilinear 32-tap disk filter with physical
 softness and a receiver-pixel footprint. Camera motion reuses the masks.
 The wall mask samples inside the lit face while physical shadow and lintel

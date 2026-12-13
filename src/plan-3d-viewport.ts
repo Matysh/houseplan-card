@@ -3,7 +3,7 @@ import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, MeshStandardM
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { plan3dPointAtHeight } from './plan-3d-camera';
-import { plan3dStartupShaderScene, simplifyPlan3dModels } from './plan-3d-world';
+import { plan3dSceneLight, plan3dStartupShaderScene, simplifyPlan3dModels } from './plan-3d-world';
 import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError,
   readPlan3dShaderDiagnostic, type Plan3dFailurePhase } from './plan-3d-failure';
 
@@ -63,6 +63,7 @@ class Plan3dOutput {
   private hadShaderFailure = false;
   private readonly failedPrograms = new WeakMap<WebGLProgram, Plan3dFailurePhase>();
   private readonly residentPrograms = new Set<WebGLProgram>();
+  private warmed = new WeakSet<Scene>();
   private readonly restoreBudget: Plan3dRestoreBudget;
 
   constructor(private readonly document: Document) {
@@ -173,6 +174,7 @@ class Plan3dOutput {
     event.preventDefault();
     if (this.lost) return;
     this.lost = true;
+    this.warmed = new WeakSet();
     this.disposeStartupScene?.();
     this.residentPrograms.clear();
     this.document.defaultView?.cancelAnimationFrame(this.request);
@@ -237,6 +239,32 @@ class Plan3dOutput {
     if (!this.document.hidden) view.paint();
   }
 
+  private scheduleDepthWarmup(renderer: WebGLRenderer, frame: Plan3dFrame): void {
+    const { scene, camera } = frame;
+    if (frame.complete === false || frame.motion || this.warmed.has(scene)) return;
+    const light = plan3dSceneLight(scene);
+    if (!light) return;
+    this.warmed.add(scene);
+    const win = this.document.defaultView;
+    if (light.shadows.active || REVISION !== '187' || !win?.requestIdleCallback ||
+        !renderer.extensions.has('KHR_parallel_shader_compile')) return;
+    const generation = this.warmed;
+    // An idle callback can outlive the floor or wait through a hidden tab.
+    const pending = new WeakRef(scene), eye = new WeakRef(camera);
+    win.requestIdleCallback(() => {
+      const current = pending.deref(), view = eye.deref();
+      if (!current || !view || this.renderer !== renderer || generation !== this.warmed ||
+          this.unavailable || this.residentPrograms.size >= RESIDENT_PROGRAM_LIMIT) return;
+      if (this.document.hidden) { generation.delete(current); return; }
+      try {
+        plan3dSceneLight(current)?.warmDepth(renderer, current, view, () => this.retainPrograms(renderer));
+      } catch {
+        // Speculative compilation is optional. Actual paints retain the
+        // ordinary shader diagnostics, model fallback and recovery paths.
+      }
+    });
+  }
+
   private renderColor(renderer: WebGLRenderer, frame: Plan3dFrame): void {
     this.shaderFailure = undefined;
     renderer.render(frame.scene, frame.camera);
@@ -292,6 +320,7 @@ class Plan3dOutput {
     context.globalCompositeOperation = 'copy';
     try { context.drawImage(source, 0, 0); }
     finally { context.globalCompositeOperation = compositing; }
+    this.scheduleDepthWarmup(renderer, frame);
     return !context.isContextLost?.();
   }
 

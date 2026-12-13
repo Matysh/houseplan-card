@@ -348,6 +348,11 @@ function rimFaces(source: readonly PlanPoint[], width: number, top: number, low:
 }
 
 // Only the detached color output can detect driver program failures.
+const lightFields = new WeakMap<Scene, Plan3dLightField>();
+export function plan3dSceneLight(scene: Scene): Plan3dLightField | undefined {
+  return lightFields.get(scene);
+}
+
 const modelFallbacks = new WeakMap<Scene, () => boolean>();
 export function simplifyPlan3dModels(scene: Scene): boolean {
   return modelFallbacks.get(scene)?.() ?? false;
@@ -445,6 +450,7 @@ export class Plan3dWorld {
     this.labModels = new LabModelWorld(changed, params => this.light.material(params),
       source => this.light.modelMaterial(source));
     this.scene.add(this.labModels.group, this.labModels.stockBatches, this.roofWindows.group);
+    lightFields.set(this.scene, this.light);
     modelFallbacks.set(this.scene, () => {
       if (!this.labModels.useSimpleMaterials()) return false;
       this.light.invalidateModels();
@@ -1459,6 +1465,7 @@ export class Plan3dWorld {
     this.liftingGates.clear();
     this.gateLifts.clear();
     this.roofWindows.dispose();
+    lightFields.delete(this.scene);
     modelFallbacks.delete(this.scene);
     this.labModels.dispose();
     this.modelGlass = [];
