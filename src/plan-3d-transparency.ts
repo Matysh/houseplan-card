@@ -25,7 +25,10 @@ function attributesOf(surfaces: readonly Surface[], structuralCount: number): At
     && surface.geometry.hasAttribute(name))).map(name => ({ name, fallback: [0, 0] }));
   if (content.some(surface => surface.material.vertexColors && surface.geometry.hasAttribute(COLOR.name)))
     attributes.push(COLOR);
-  if (content.some(({material, geometry}) => 'normalMap' in material && material.normalMap && geometry.hasAttribute(TANGENT.name)))
+  // A shared tangent attribute switches every normal-mapped material to
+  // vertex tangents. Mixed inputs must use Three's derivative frame instead.
+  const mapped = content.filter(({material}) => 'normalMap' in material && material.normalMap);
+  if (mapped.length && mapped.every(({geometry}) => geometry.hasAttribute(TANGENT.name)))
     attributes.push(TANGENT);
   if (content.some(surface => retainsAttributes(surface) && surface.geometry.hasAttribute(NORMAL.name)))
     attributes.push(NORMAL);

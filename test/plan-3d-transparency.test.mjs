@@ -254,3 +254,31 @@ test('a transformed BLEND mesh retains attributes at a translucent wall split', 
     wall.material.dispose();
   }
 });
+
+test('#1786 mixed normal-mapped glass uses derivative frames on both sides of a wall', () => {
+  const panel = () => new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 0, 1, 0], 3))
+    .setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, .5, 1], 2));
+  const map = new Texture();
+  const wall = new Mesh(panel(), new MeshBasicMaterial({ transparent: true }));
+  const withFrame = new Mesh(panel().setAttribute('tangent',
+    new Float32BufferAttribute([1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1], 4)),
+    new MeshStandardMaterial({ transparent: true, normalMap: map, vertexColors: true }));
+  const withoutFrame = new Mesh(panel(), withFrame.material.clone());
+  withFrame.position.z = 1;
+  withoutFrame.position.z = -1;
+  const surfaces = [wall, withFrame, withoutFrame];
+  const transparency = new Plan3dTransparency();
+  try {
+    const mixed = transparency.setSources(surfaces, 1);
+    assert.ok(mixed.geometry.hasAttribute('uv'));
+    assert.equal(mixed.geometry.hasAttribute('tangent'), false);
+    assert.equal(withFrame.geometry.hasAttribute('tangent'), true, 'source is unchanged');
+    const single = transparency.setSources([wall, withFrame], 1);
+    assert.equal(single.geometry.hasAttribute('tangent'), true);
+  } finally {
+    transparency.clear();
+    for (const mesh of surfaces) { mesh.geometry.dispose(); mesh.material.dispose(); }
+    map.dispose();
+  }
+});
