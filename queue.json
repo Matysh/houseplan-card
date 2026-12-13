@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 41715,
-  "nextTicket": 1001,
+  "revision": 41716,
+  "nextTicket": 1002,
   "nextFence": 1001,
   "tasks": {
     "934": {
@@ -7193,14 +7193,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1786-pbr",
-      "materialSha": "cef79008794906b0d258477991331fa003aaeadf",
+      "materialSha": "fa65661ffc27e9c1a1c6920eaa1f729ccb1350e8",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1000,
-      "queued": false,
+      "ticket": 1001,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797193663551,
-      "reviewEntry": 3,
+      "readyAt": 1797194160996,
+      "reviewEntry": 4,
       "patchId": "f265ecf52e4df0a54c30c22bb0c9c45ca951c5e3",
       "changedFiles": [
         "demo/smoke_plan_3d_catalog_texture_batches.mjs",
@@ -7228,8 +7228,7 @@
         "at": 1797194059020,
         "entry": 3,
         "eventId": "finish:f3006af2-37c1-4094-8049-0ae3755e4afd:finish:3:return:return:1786"
-      },
-      "reason": "checks-failed"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8157,7 +8156,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1786
+  ],
   "active": null,
   "events": {
     "finish:ebd62926-7beb-49a8-9b6c-69bc4eab1bca:finish:2:synchronized": {
@@ -8407,6 +8408,19 @@
           "entry": 3,
           "eventId": "finish:f3006af2-37c1-4094-8049-0ae3755e4afd:finish:3:return:return:1786"
         }
+      }
+    },
+    "finish:98217962-9478-4a2d-be91-70d0e091c893": {
+      "digest": "62335b90fb36e77a53e512a4659c511deebfac4a577497e9275f1453d7931045",
+      "issue": 1786,
+      "message": {
+        "kind": "queued",
+        "issue": 1786,
+        "at": 1797194160996,
+        "entry": 4,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fa65661ffc27e9c1a1c6920eaa1f729ccb1350e8"
       }
     }
   },
