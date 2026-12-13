@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42218,
+  "revision": 42219,
   "nextTicket": 1010,
   "nextFence": 1010,
   "tasks": {
@@ -7207,7 +7207,7 @@
       "ownerDecision": null,
       "ticket": 1009,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797205418894,
       "reviewEntry": 2,
       "patchId": "4bc7f36dad03aefe41679e54df2bc914b966816d",
@@ -7237,20 +7237,16 @@
         "src/plan-3d-world.ts"
       ],
       "s6": {
-        "id": "20261213T232539035-294d6196",
-        "requestId": "s6:1792:88a61d5a2795eba0a245960fdfd76b52",
-        "runId": 49178497426,
-        "materialSha": "73534fef5c6729c1d1723a632dcdd78f2fa7a04f",
+        "id": "20261213T234533292-d0d5a5e8",
+        "requestId": "s6:1792:56f46c5d1f920380517685cc65358ed9",
+        "runId": 49180509013,
+        "materialSha": "fd1c1f33e00e744bfce6a8b9969481e34fd79eea",
         "status": "passed",
-        "finishedAt": "2026-12-13T23:28:51.445Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49178497426",
+        "finishedAt": "2026-12-13T23:49:50.995Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49180509013",
         "execution": "github"
       },
       "reviewRound": 1,
-      "reviewCorrection": {
-        "requestId": "review:1792:1:ef3ea5084730466424b44ee8a9058e85eee95a19:1c51229ca73c17743b362ab181ec5c469124e7f5",
-        "at": 1797205050671
-      },
       "notice": {
         "key": "1:review-findings",
         "reason": "review-findings",
@@ -8196,9 +8192,9 @@
     "fence": 1009,
     "materialSha": "fd1c1f33e00e744bfce6a8b9969481e34fd79eea",
     "expectedBase": "1c51229ca73c17743b362ab181ec5c469124e7f5",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797205423151,
-    "expiresAt": 1797206082078,
+    "expiresAt": 1797209410673,
     "patchId": "4bc7f36dad03aefe41679e54df2bc914b966816d"
   },
   "events": {
@@ -8432,6 +8428,35 @@
           "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49178497426",
           "execution": "github"
         }
+      }
+    },
+    "finish:6aac9d27-bb4c-4ae2-b40e-29d0ad433ff5:finish:3:s6-complete": {
+      "digest": "e342e08ebf99830abaa7aeeec9a73ca38e6f13d31cbd20f901bc23ac35631538",
+      "issue": 1792,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1792,
+        "at": 1797205810673,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fd1c1f33e00e744bfce6a8b9969481e34fd79eea",
+        "phase": "review",
+        "evidence": {
+          "id": "20261213T234533292-d0d5a5e8",
+          "requestId": "s6:1792:56f46c5d1f920380517685cc65358ed9",
+          "runId": 49180509013,
+          "materialSha": "fd1c1f33e00e744bfce6a8b9969481e34fd79eea",
+          "status": "passed",
+          "finishedAt": "2026-12-13T23:49:50.995Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49180509013",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": true,
+        "reviewChanges": "### Цель и результат\nНа однотонных поверхностях 3D появились доски с неброскими волокнами и мелкая штукатурка. [Пять пар кадров и замеры](https://github.com/Matysh/houseplan-card/tree/fd1c1f33e00e744bfce6a8b9969481e34fd79eea/docs/design/1792) сняты на двухкомнатном синтетическом плане. Сохранены заливки, прозрачность, верхний срез, декор и существующая модель освещения. Настроек и миграций нет, каталог и пользовательские материалы остаются в #1779.\n\n### Подход\nДве детерминированные плитки R8 генерируются локально один раз. Для каждого мира создаётся по одной общей текстуре на тип поверхности с mip-уровнями и анизотропией. Рисунок привязан к плану и шагу сетки, по вертикали используются касательная и высота поверхности. Модулируем только RGB в существующем шейдере после расчёта света. Вариант до расчёта почти полностью терял рисунок под яркой лампой. Отдельных мешей, дополнительных проходов и загрузок нет. В системной контрастной палитре сохранены ровные заливки.\n\n### Проверки и риски\n- Локально прошли подготовка TypeScript и npm run bundle:sync, 34 теста в plan-3d-light-quality, iso-stage6, plan-3d-transparency и браузерные smoke_plan_3d_gpu, smoke_plan_3d_shadow_shader, smoke_plan_3d_catalog_texture_batches, smoke_isometric_live_touch. Все три изменённые проверки включены в выборку S6.\n- В GPU-тесте проверяются 60 точек при смене заливки, сдвиге и смене шага сетки, вертикальные грани, срез и системные цвета. Ширину полутени измеряем на однородной подложке, чтобы стык досок не подменял границу. В тесте атласа оставлено точное сравнение с нейтральной текстурой и отдельно проверены шесть ламп на настоящей фактуре. При смене раскладки слотов на SwiftShader различался один пиксель из 65 536 на 3 единицы канала.\n- RTX 4090, Chromium, 960 × 720, пять пар по 96 кадров движения для каждого освещения. Медиана p95 днём 1,1 → 1,1 мс, ночью 0,9 → 1,0 мс, в первой дневной серии 2,9 → 7,0 мс. Число команд осталось 27–28, текстуры 14 → 16, JS gzip +1 290 Б. Отдельного замера на мобильном железе нет. Внимание к холодной компиляции и жизненному циклу материалов. Визуальные эталоны не обновлялись.\n\n### Исправления по предыдущему ревью\n\n- Блокер по освещению воспроизвёл. На 8° в smoke_solar_door_edge_1672 показатель полос был 4 при пороге 1,15. На нейтральной фактуре оба масштаба прошли с исходными порогами, включая контроль тени перемычки. Добавил этот сценарий в запрос S6.\n- Отдельно локально прошли все девять проверок из ревью. Кроме упомянутой выше это smoke_webgl_door_lintel, smoke_plan_3d_low_wall_light, smoke_plan_3d_shared_low_wall_light, smoke_iso_wall_transparency, smoke_iso_warm_wall_base, smoke_model_floor_paint_depth, smoke_model_floor_contact, smoke_stock_physical_shadows. Восемь смежных сценариев используют обычные материалы без изменения тестов.\n- Для измерений света Plan3dWorld принимает необязательную фабрику текстуры. Общая тестовая плитка с точным значением 0,5 даёт множитель 1. В smoke_plan_3d_shadow_shader больше не меняется приватное поле, в smoke_plan_3d_gpu измерение полутени не зависит от системной палитры. Обычная фактура проверяется отдельно, в том числе с шестью источниками. Обе проверки прошли.\n- Вернул в plan3dStartupShaderScene материал среза низких стен вместе с вариантом для штукатурки. smoke_plan_3d_shadow_shader проверяет наличие двух разных ключей при старте. Повторно прошли сборка и 34 теста Node. Обновил итоговый замер JS в галерее до +1 290 Б gzip.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
