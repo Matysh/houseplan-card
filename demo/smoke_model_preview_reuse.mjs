@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { bundledGlbPath } from './helpers/bundled-glb-module.mjs';
 import { startIsoPaintScene } from './helpers/iso-paint-scene.mjs';
 import { blendGlbFixture, modelGlbFloorContactFixture, modelGlbFixture } from './helpers/model-glb-fixture.mjs';
+import { makeLargeHouseFixture } from './fixtures/large-house.mjs';
 import { reportPageErrors } from './serve.mjs';
 
 const source = [modelGlbFixture(), blendGlbFixture(), modelGlbFloorContactFixture()];
@@ -22,6 +23,13 @@ const { page, browser } = await startIsoPaintScene({
     window.__1747Contexts = contexts;
   },
   configureFixture(fixture) {
+    // Only the two live 3D scenes and the preview context participate in
+    // this check. Do not start the 74-device lighting benchmark while the
+    // GLB is loading on a shared software renderer.
+    Object.assign(fixture, makeLargeHouseFixture({ floors:1, roomsPerFloor:8, devices:0,
+      openings:15, partitions:0, columns:0, decor:0, stairs:0 }));
+    Object.assign(fixture.config.settings, { volumetric_view:true, filter_seeded:true,
+      known_devices:[], new_device_ids:[], marker_area_snapshot:{} });
     const space = fixture.config.spaces[0];
     fixture.decorAssets = [source[1].row];
     space.decor = [{ id:'textured-user-glb', kind:'model3d', asset_id:source[1].row.asset_id,
@@ -32,7 +40,12 @@ const { page, browser } = await startIsoPaintScene({
 });
 
 try {
-  await page.waitForFunction(() => window.__isoPaint._plan3dHost.world.labModels.group.children.length === 1);
+  await page.waitForFunction(() => {
+    const card = window.__isoPaint;
+    const failure = card.renderRoot.querySelector('[data-model-failure]');
+    if (failure) throw Error('Preview fixture GLB omitted: ' + failure.dataset.modelFailure);
+    return card._plan3dHost.world.labModels.group.children.length === 1;
+  });
   const hashes = await page.evaluate(async ({ file, evidence }) => {
     const module = await import(file);
     const runtime = Object.values(module).find(entry => typeof entry?.decodeModelAsset === 'function');
