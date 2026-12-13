@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41982,
+  "revision": 41983,
   "nextTicket": 1007,
   "nextFence": 1007,
   "tasks": {
@@ -7168,7 +7168,7 @@
       "ownerDecision": null,
       "ticket": 1006,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797199889762,
       "reviewEntry": 2,
       "patchId": "7238e49d612079d7898c806c441d9c683093c557",
@@ -7199,6 +7199,16 @@
         "at": 1797199597018,
         "entry": 1,
         "eventId": "finish:bc2bf83a-e57f-40b0-afdb-a83177362563:finish:3:return:return:1788"
+      },
+      "s6": {
+        "id": "20261213T221307839-498d784f",
+        "requestId": "s6:1788:7c5fa53f74152779a0f43632de5dfa7d",
+        "runId": 49170854140,
+        "materialSha": "cd3e5393c8baed43deee8734ec1ea92694152217",
+        "status": "passed",
+        "finishedAt": "2026-12-13T22:16:53.788Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49170854140",
+        "execution": "github"
       }
     },
     "1791": {
@@ -8174,9 +8184,9 @@
     "fence": 1006,
     "materialSha": "cd3e5393c8baed43deee8734ec1ea92694152217",
     "expectedBase": "3beee975e8d91ea60d59dbebee8f64ae78319fc6",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797199894624,
-    "expiresAt": 1797200553143,
+    "expiresAt": 1797203881465,
     "patchId": "7238e49d612079d7898c806c441d9c683093c557"
   },
   "events": {
@@ -8350,6 +8360,35 @@
         "layer": "product",
         "materialSha": "cd3e5393c8baed43deee8734ec1ea92694152217",
         "phase": "sync"
+      }
+    },
+    "finish:2204557d-5158-4e96-810e-664f99043af8:finish:3:s6-complete": {
+      "digest": "feb6c23b8c37ad9ac8c21151adfea23c4b611cf0096e7326eb8b4619f7542669",
+      "issue": 1788,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1788,
+        "at": 1797200281465,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cd3e5393c8baed43deee8734ec1ea92694152217",
+        "phase": "review",
+        "evidence": {
+          "id": "20261213T221307839-498d784f",
+          "requestId": "s6:1788:7c5fa53f74152779a0f43632de5dfa7d",
+          "runId": 49170854140,
+          "materialSha": "cd3e5393c8baed43deee8734ec1ea92694152217",
+          "status": "passed",
+          "finishedAt": "2026-12-13T22:16:53.788Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49170854140",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "На dev 3beee975e8 после #1786 уже работает объединение геометрии. Оно остаётся первым. Новый путь InstancedMesh применяется к оставшимся непрозрачным PBR-деталям каталога с общей исходной геометрией и материалом, одинаковыми картами, отделкой и порядком отрисовки. Для каждого ракурса отсекаем экземпляры по отдельности. Выбор сохраняет исходные меши, в атласе остаются прежние раздельные объекты. Зеркальные трансформации, пересечения, MASK, BLEND и загруженные пользователем модели сохраняют старый путь. Объединение теней исключено из-за риска роста треугольников из #1785.\n\nВ docs/design/1788/README.md приложены пары синтетических кадров и замеры. На 48 предметах и пяти лампах 340 → 314 команд, первый кадр с тенями 1758 → 1732. Треугольники те же, 306344 и 820162. На 36 экземпляров добавилось 2304 байта матриц с копией на GPU и один вариант программы. На RTX 4090 в чередующихся прогонах CPU при движении 2,0 → 1,4 мс, с синхронизацией 5,4 → 5,8 мс, смена яркости 5,7 → 4,5 мс, пересборка 124 → 137 мс. Разброс холодного входа и результаты SwiftShader в отчёте. Выигрыш именно по командам и CPU при движении, общего ускорения не обещаем. Физический телефон не проверялся (#1790).\n\nЛокально прошли подготовка TS, bundle:sync, 29 Node-проверок model-assets, furniture-catalog и stock-shadow-geometry, браузерные catalog_texture_batches, stock_physical_shadows, plan_3d_gpu. Новые проверки включены в S6 явно. Проверить особенно смену ракурса, пространственное освещение, порядок деталей и освобождение буферов.\n\n### Повтор S6\n\nПервый запуск остановился в isometric live touch на второй смене 2D → 3D из-за общего ожидания 5 с. Оба входа используют проверку принятия ревизии и готовности ввода с прежним пределом первого входа 15 с. В локальном повторе после щипка центр первого DOM-якоря d_temp дал пустой hit, d_motion был доступен. Тест выбирает доступный якорь и проверяет точный id карточки после удержания. Три последовательных запуска node demo/smoke_isometric_live_touch.mjs прошли. Код продукта для этого не менялся.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
