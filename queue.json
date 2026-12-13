@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41791,
+  "revision": 41792,
   "nextTicket": 1003,
   "nextFence": 1002,
   "tasks": {
@@ -7253,7 +7253,10 @@
         "at": 1797194577589,
         "runId": null,
         "runAttempt": null
-      }
+      },
+      "automationError": "automation-error",
+      "automationSince": 1797195149245,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     },
     "1791": {
       "issue": 1791,
@@ -8387,6 +8390,10 @@
     },
     "github:49162194244:1:completions:message:fb1341663ca8cf85a33e7cc4fc46442d22e8567f118bbcf046b62338c1c0d116": {
       "digest": "a8701650e9b7baa6a5f8bc0a9fec4d02306f54a97f3525033de2fee81fbdc4ad",
+      "issue": 1786
+    },
+    "finish:98217962-9478-4a2d-be91-70d0e091c893:finish:11:automation-pending": {
+      "digest": "00142e6ae55bdace744f8ece4224fb1f0d2862107fb7d6fdfe3d85c01cbcb204",
       "issue": 1786
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
