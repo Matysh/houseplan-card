@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41836,
+  "revision": 41837,
   "nextTicket": 1004,
   "nextFence": 1004,
   "tasks": {
@@ -4603,40 +4603,6 @@
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
       }
     },
-    "1705": {
-      "issue": 1705,
-      "branch": "issue/1705-release-return-34ef142aef59",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "114e8e87a5a7ac549eb626b23c550263ea873194",
-      "mergedSha": "ff3d1bd89cbe7690550ed08c7defdfa3348a0045",
-      "mergedAt": 1796595718883,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "releaseTag": "v2.1.0-beta.7",
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "ff3d1bd89cbe7690550ed08c7defdfa3348a0045"
-      }
-    },
     "1706": {
       "issue": 1706,
       "branch": "issue/1706-release-return-6c3148aa5f0c",
@@ -7297,7 +7263,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "4d5bd51147fc528f04a9c2bae41e7fabd4638b00"
       }
     }
   },
@@ -8735,6 +8702,18 @@
           "execution": "github"
         },
         "delivered": true
+      }
+    },
+    "dev-build:49163169492:1:1791": {
+      "digest": "e0f98c157a492551bf51a1c426d316ff995b9ca4e15b98f5b1c2c7e68f2fbfa2",
+      "issue": 1791,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1791,
+        "at": 1797195899803,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4d5bd51147fc528f04a9c2bae41e7fabd4638b00"
       }
     }
   },
