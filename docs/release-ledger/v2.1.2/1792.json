@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1792,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "Default surface materials change the appearance of existing and new 3D plans.",
+  "summary": {
+    "ru": "В 3D у пола появился древесный рисунок, а у стен — фактура матовой штукатурки. Они используют уже выбранные цвета.",
+    "en": "In 3D, floors now show wood grain and walls have a matte plaster finish in the existing plan colours."
+  }
+}

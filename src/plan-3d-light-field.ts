@@ -4,6 +4,7 @@ import { GLOW_FALLOFF, type LowLightWall } from './glow-scene';
 import type { PlanPoint } from './iso-projection';
 import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
 import { packFloorMask } from './plan-3d-floor-mask';
+import { grainShader, grainTexture, type SurfaceGrain } from './plan-3d-surface-grain';
 import { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL } from './plan-3d-physical-shadows';
 import { lightMaskTileSize, LIGHT_MASK_PAD, POINT_SHADOW_SOFTNESS_CM } from './plan-3d-light-quality';
 
@@ -453,6 +454,7 @@ export class Plan3dLightField {
   // A shader can consume depth data even when no atlas is currently bound.
   // Never downgrade an already lit world just because the last lamp faded.
   private depthProgram = false;
+  private readonly grains: Partial<Record<SurfaceGrain, DataTexture>> = {};
   private studio?: WebGLRenderTarget;
   private readonly models = new Set<MeshStandardMaterial>();
 
@@ -656,9 +658,9 @@ export class Plan3dLightField {
     this.opticalKey = opticalKey;
   }
 
-  material(params: MeshBasicMaterialParameters, shadeSides = false, floorPaint = false, glass = false): MeshBasicMaterial {
+  material(params: MeshBasicMaterialParameters, shadeSides = false, floorPaint = false, glass = false, grain?: SurfaceGrain): MeshBasicMaterial {
     const material = new MeshBasicMaterial({ ...params, toneMapped: false });
-    return this.bindLight(material, shadeSides, floorPaint, glass);
+    return this.bindLight(material, shadeSides, floorPaint, glass, grain);
   }
 
   /** Only GLB receivers use the physical BRDF. No second set of Three lights. */
@@ -732,7 +734,7 @@ export class Plan3dLightField {
   }
 
   private bindLight<T extends MeshBasicMaterial | MeshStandardMaterial>(material: T,
-    shadeSides: boolean, floorPaint: boolean, glass: boolean): T {
+    shadeSides: boolean, floorPaint: boolean, glass: boolean, grain?: SurfaceGrain): T {
     const physical = 'isMeshStandardMaterial' in material;
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
@@ -768,15 +770,21 @@ export class Plan3dLightField {
           `);
         return;
       }
+      if (grain) {
+        shader.uniforms.uHpGrain = { value: this.grains[grain] ??= grainTexture(grain) };
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform sampler2D uHpGrain;');
+      }
       // Only actual wall (and masonry) receivers need the aperture test.
       // Keep its texture reads and loop out of the high-coverage floor pass.
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\n' + receiver + shadows + LIGHT_GLSL)
-        .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n'
+          + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      this.depthProgram ? 'depth' : 'direct'].join(':');
+      this.depthProgram ? 'depth' : 'direct', grain ?? ''].join(':');
     this.materials.add(material);
     material.addEventListener('dispose', () => this.materials.delete(material));
     return material;
@@ -784,6 +792,7 @@ export class Plan3dLightField {
 
   dispose(): void {
     this.shadows.dispose();
+    for (const texture of Object.values(this.grains)) texture.dispose();
     this.materials.clear();
     this.invalidateModels();
     this.models.clear();

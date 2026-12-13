@@ -129,6 +129,12 @@ crop; the settled frame recovers the ordinary pixel density.
 Transparent masonry reveals the hatched wall footprint under windows, not
 through doorways. The floor has no decorative side extrusion, and the
 same room-paint polygons as in Flat continue through each opening threshold.
+In 3D the floor and room fills share one continuous wood grain, and vertical
+wall faces use matte plaster (#1792). The shader varies RGB after lighting,
+preserving alpha and the existing plan colours. Two deterministic, mipmapped
+single-channel tiles repeat every 320 cm and 64 cm in plan coordinates.
+The wall tangent and height set the axes on vertical faces. No plan fields,
+downloads or per-room textures are needed. Forced colours keep solid fills.
 The first visible 3D frame includes the prepared wall footprint while floor
 decor loads. Sliding onto a warm floor with translucent walls preserves its opacity.
 Translucent furniture renders its facing model surfaces, not a wireframe of

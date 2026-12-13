@@ -154,7 +154,18 @@ try {
 
     // Both texture readback and depth passes use the real browser pipeline.
     // Do not infer the amount of work from the final image alone.
-    const floor = new Plan3dWorld(document, .005);
+    // #1792 Keep the atlas comparison on the original uniform floor.
+    // 0.5 is the exact identity multiplier. Use the same receiver programs,
+    // shadow passes and texture bindings without amplifying subpixel atlas
+    // rounding. Also measure the textured variant independently below.
+    const atlasWorld = () => {
+      const world = new Plan3dWorld(document, .005);
+      const neutral = new T.DataTexture(new Uint16Array([T.DataUtils.toHalfFloat(.5)]), 1, 1, T.RedFormat, T.HalfFloatType);
+      neutral.needsUpdate = true;
+      world.light.grains.floor = neutral;
+      return world;
+    };
+    const floor = atlasWorld();
     const viewportCanvas = document.createElement('canvas');
     // Keep repeated pixel reads on one canvas backend from the first paint.
     viewportCanvas.getContext('2d',{willReadFrequently:true});
@@ -257,7 +268,7 @@ try {
       const fiveBefore = snapshot();
       const inserted = counts(lights);
       const warmSix = snapshot();
-      const cold = new Plan3dWorld(document, .005);
+      const cold = atlasWorld();
       let sameSix;
       try {
         paint(cold, lights);
@@ -303,6 +314,18 @@ try {
         paint(next, [lights[0]]);
         reuse = { maskTile, inserted, removed, sameFive, sameSix, dimensions, formatPasses, sameTwo,
           shortTile, wideTile, shortAfter, sameShort, firstLightAgain, pickLinks, warmFloorLinks: linked, failures };
+        paint(next, five);
+        paint(next, lights);
+        const textured = snapshot();
+        const fresh = new Plan3dWorld(document, .005);
+        try {
+          paint(fresh, lights);
+          const reference = snapshot();
+          let maxChannel = 0;
+          for (let i = 0; i < reference.length; i++)
+            maxChannel = Math.max(maxChannel, Math.abs(reference[i] - textured[i]));
+          reuse.textured = { pixels: diff(textured, reference), maxChannel };
+        } finally { fresh.dispose(); }
       } finally { next.dispose(); }
     } finally {
       destroyDepthCounter();
@@ -352,6 +375,8 @@ try {
   assert.equal(reuse.removed.readback, 0, JSON.stringify(reuse));
   assert.equal(reuse.sameFive, 0, 'removing one of six lights retains the same image');
   assert.equal(reuse.sameSix, 0, 'stable physical slots paint the same pixels as a cold six-source atlas');
+  assert.ok(reuse.textured.pixels <= 4 && reuse.textured.maxChannel <= 3,
+    'six sources also match on wood to within isolated colour rounding ' + JSON.stringify(reuse.textured));
   assert.deepEqual(reuse.formatPasses, [12, 18, 12]);
   assert.deepEqual(reuse.dimensions, [2048, 1280, 2048]);
   assert.equal(reuse.sameTwo, 0, 'a crossed atlas threshold has no effect on a returned source set');

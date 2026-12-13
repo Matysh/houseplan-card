@@ -797,12 +797,36 @@ try {
       return { before, after, reused: previous.every(page => world.markers.atlas.pages.includes(page)) };
     })();
     world.presentMarkers([], 1);
+    // #1792 The room and the base use identical plan-space grain.
+    const swatch = (start = 70) => Array.from({ length: 60 }, (_, i) => pixel(canvas, start + i, 106));
+    world.present({ ...input, paper: '#a07832', lights: [] });
+    await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
+    const baseColor = swatch();
+    const grainSample = async (view, changes, start) => {
+      world.present({ ...input, paper: '#a07832', lights: [], ...changes });
+      await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera: view }); });
+      return swatch(start);
+    };
+    const shifted = camera.clone();
+    shifted.position.x += 20;
+    const panned = await grainSample(shifted, {}, 50);
+    const scaled = camera.clone();
+    scaled.zoom = 2;
+    scaled.updateProjectionMatrix();
+    const rescaled = await grainSample(scaled, { cellCm: 10, visualScale: .5 });
+    const contrast = await grainSample(camera, { contrastColors: { ink: '#000000', paper: '#a07832' } });
+    const partition = { ...input.physical, floor: [], wallHeight: 115,
+      walls: [[[[-95,-30], [95,-30], [95,30], [-95,30]]]] };
+    const front = new T.OrthographicCamera(-100, 100, 100, -100, 1, 300);
+    front.position.set(0, 60, 150);
+    const plaster = await grainSample(front, { physical: partition });
+    const cut = await grainSample(camera, { physical: partition });
     world.present({ ...input, lights: [], rooms: [{ id: 'room', color: '#a07832', opacity: 1,
       geometry: [[[[-95, -95], [-95, 95], [95, 95], [95, -95]]]] }],
       ribbons: [{ id: 'strip-1', owner: 'switch-1', path: { points: [[-25, 30], [45, 30]], closed: false }, width: 8,
         depth: 1, outline: '#222222', color: '#ffff00', opacity: 1 }] });
     await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
-    const roomColor = pixel(canvas, 90, 100), ribbonColor = pixel(canvas, 110, 130), ribbonHit = lit.pick(.55, .65);
+    const roomColor = { base: baseColor, room: swatch(), panned, rescaled, contrast, plaster, cut }, ribbonColor = pixel(canvas, 110, 130), ribbonHit = lit.pick(.55, .65);
     world.present({ ...input, lights: [] });
     const outline = { id: 'outline', members: ['outline'], outline: 'M -40 0 L 40 0', diameter: 45 };
     const paintedRim = async virtual => {
@@ -932,7 +956,22 @@ try {
     center: Array(9).fill(512), edge: Array(10).fill(256), pages: [256,512,512,512],
   }, 'fragmented old pages cannot starve the centered caps after a zoom step');
   assert.equal(evidence.steppedAtlas.reused, true, 'unchanged frames retain the reconciled pages');
-  assert.deepEqual(evidence.roomColor, [160, 120, 50, 255]);
+  assert.deepEqual(evidence.roomColor.room, evidence.roomColor.base, 'room tint and floor have the same continuous grain');
+  const { room: swatch, panned, rescaled, contrast, plaster, cut } = evidence.roomColor;
+  assert.deepEqual(contrast, Array(60).fill([160, 120, 50, 255]), 'system paper remains flat');
+  for (const sample of [panned, rescaled]) {
+    const changes = sample.flatMap((pixel, i) => pixel.map((c, channel) => Math.abs(c - swatch[i][channel])));
+    assert.ok(Math.max(...changes) <= 1, 'same physical coordinates retain the grain after pan or grid change');
+  }
+  assert.ok(new Set(plaster.map(p => p[0])).size >= 4, 'vertical partitions show fine plaster');
+  assert.equal(new Set(cut.map(p => p[0])).size, 1, 'the top cut stays solid');
+  assert.equal(cut[0][3], 255);
+  assert.ok(new Set(swatch.map(p => p[0])).size >= 4, 'visible grain inside a solid room');
+  for (const [r,g,b,a] of swatch) {
+    assert.equal(a, 255);
+    assert.ok(r >= 130 && r <= 180 && Math.abs(g - r * .75) <= 2 && Math.abs(b - r * .3125) <= 4,
+      'grain keeps the hue of #a07832 at ' + [r,g,b]);
+  }
   assert.deepEqual(evidence.ribbonColor, [255, 255, 0, 255]);
   assert.equal(evidence.ribbonHit, 'switch-1');
   assert.ok(evidence.unshadowed[0][0] - evidence.shadowed[0][0] > 25, 'the contact shadow softens the floor under the anchor');
@@ -1044,6 +1083,9 @@ try {
       physical: { walls: [], floor: [[[[-100, -30], [100, -30], [100, 145], [-100, 145]]]],
         openings: [], openingSurfaces: [] },
       display: { color: '#888888', opacity: 1, wallFill: { c: '#888888', a: 1 } },
+      // Measure the solar penumbra on uniform paper. A board joint also
+      // crosses the 90% threshold and cannot serve as a lighting edge.
+      contrastColors: { ink: '#ffffff', paper: '#252525' },
       paper: '#252525', rooms: [], panels: [], furniture: [], cellCm: 5, visualScale: 1, decorWidth: 1000, decorHeight: 1000,
     };
     const plan = new Plan3dWorld(document, .005);

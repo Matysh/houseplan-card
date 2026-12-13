@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- In 3D, floors now show wood grain and walls have a matte plaster finish in the existing plan colours (#1792).
 - Turning off the last light in 3D no longer recompiles surface shaders. Supported browsers also prepare lighting for the first switch-on in the background (#1789).
 - Repeated parts of catalog furniture now need fewer draw calls in 3D (#1788).
 - Restoring the 3D panel during a Home Assistant reconnect now waits for imported models and catalog furniture before showing the floor (#1791).

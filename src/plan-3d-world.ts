@@ -23,6 +23,7 @@ import type { SpaceDisplay } from './logic';
 import { stairRail } from './stair-rail';
 import type { stairFinishes } from './stairs';
 import { straightStairInk, type PhysicalStairVolume } from './stairs-volume';
+import type { SurfaceGrain } from './plan-3d-surface-grain';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
 import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
@@ -36,7 +37,7 @@ import { sameContactShadows, type Plan3dContactShadow } from './plan-3d-contact-
 import type { ContentItem } from './space-geometry';
 
 type Polygon = readonly (readonly PlanPoint[])[];
-type Paint = Readonly<{ color: string; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean; glass?: boolean }>;
+type Paint = Readonly<{ color: string; grain?: SurfaceGrain; opacity: number; lit?: boolean; shadeSides?: boolean; floorPaint?: boolean; front?: boolean; glass?: boolean }>;
 
 // All paint at floor height belongs behind model surfaces, including models
 // at zero elevation. Reserve a constant gap for the overlays between the
@@ -216,8 +217,9 @@ export function plan3dStartupShaderScene(document: Document): { scene: Scene; di
   const transparent = { ...solid, transparent: true, depthWrite: false };
   const materials: [MeshBasicMaterial, BufferGeometry][] = [
     [light.material(solid), plate],
-    [light.material(solid, true), plate],
-    [light.material(transparent, false, true), plate],
+    [light.material(solid, true, false, false, 'wall'), plate],
+    [light.material(solid, false, true, false, 'floor'), plate],
+    [light.material(transparent, false, true, false, 'floor'), plate],
     [light.material({ map, transparent: true, depthWrite: false }, false, true), plate],
     [light.material({ ...solid, vertexColors: true }), colored],
     [light.material({ ...solid, map, vertexColors: true }), alpha],
@@ -649,7 +651,7 @@ export class Plan3dWorld {
     const options = { color: paint.color, opacity: paint.opacity, transparent: paint.opacity < 1,
       depthWrite: paint.opacity >= 1, side: paint.front ? FrontSide : DoubleSide,
       forceSinglePass: true, toneMapped: false, visible: paint.opacity > 0, ...floorDepth };
-    const material = paint.lit ? this.light.material(options, paint.shadeSides, paint.floorPaint, paint.glass) : new MeshBasicMaterial(options);
+    const material = paint.lit ? this.light.material(options, paint.shadeSides, paint.floorPaint, paint.glass, paint.grain) : new MeshBasicMaterial(options);
     if (material.transparent) material.userData.plan3dSurfaceKey = JSON.stringify(paint);
     return material;
   }
@@ -911,7 +913,7 @@ export class Plan3dWorld {
       if (previous) this.disposeRoom(previous.mesh);
       const faces = polygons(geometry).map(polygon => horizontal(polygon, 0));
       const material = this.light.material({ color, opacity, visible: opacity > 0, transparent: true, depthWrite: false,
-        ...FLOOR_OVERLAY_DEPTH }, false, true);
+        ...FLOOR_OVERLAY_DEPTH }, false, true, false, 'floor');
       const mesh = new Mesh(planFaceMesh(faces), material);
       mesh.renderOrder = -2;
       mesh.userData.plan3dPick = { occludes: false };
@@ -1350,7 +1352,7 @@ export class Plan3dWorld {
       opacity: display.transparentWalls3d ? display.opacity : 1 };
     const wallOnPaper = new Color('#fff').lerp(new Color(display.wallFill.c), display.wallFill.a);
     const side: Paint = { color: display.transparentWalls3d ? display.wallFill.c : colorString(wallOnPaper),
-      opacity: display.transparentWalls3d ? display.wallFill.a : 1, lit: true, shadeSides: true };
+      opacity: display.transparentWalls3d ? display.wallFill.a : 1, lit: true, shadeSides: true, grain: 'wall' };
     if (contrastColors) {
       // CSS forced colours cannot recolour WebGL pixels. Use the resolved
       // system ink and paper, including a light edge on a dark wall (or the
@@ -1366,7 +1368,7 @@ export class Plan3dWorld {
       const wallHeight = (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm));
       const base = polygons(physical.floor);
       this.groundShadow(base, visualScale);
-      const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true };
+      const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
       const walls = polygons(physical.walls);
       const authoredMasonry = new Set(physical.openingSurfaces.filter(surface =>
         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
