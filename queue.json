@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41800,
+  "revision": 41801,
   "nextTicket": 1003,
   "nextFence": 1003,
   "tasks": {
@@ -7274,7 +7274,7 @@
       "ownerDecision": null,
       "ticket": 1002,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797195061938,
       "reviewEntry": 1,
       "patchId": "d10dec604410c8f674e4973b9c5b6e13c7da7bf8",
@@ -7288,7 +7288,16 @@
         "src/houseplan-card.ts",
         "src/model-assets.ts",
         "test/model-assets.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261213T205424821-810080f1",
+        "name": "Тесты для задачи #1791 (перед ревью)",
+        "reportPath": "/home/sergey/hp-beta212b4-wsl/.git/process-next/runs/20261213T205424821-810080f1/report.json",
+        "materialSha": "4d5bd51147fc528f04a9c2bae41e7fabd4638b00",
+        "status": "passed",
+        "finishedAt": "2026-12-13T20:54:44.662Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8224,9 +8233,9 @@
     "fence": 1002,
     "materialSha": "4d5bd51147fc528f04a9c2bae41e7fabd4638b00",
     "expectedBase": "6e38fecbe4195703244bd637582faccaf5dcaab6",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797195247716,
-    "expiresAt": 1797195554859,
+    "expiresAt": 1797198885601,
     "patchId": "d10dec604410c8f674e4973b9c5b6e13c7da7bf8"
   },
   "events": {
@@ -8689,6 +8698,34 @@
         "materialSha": "4d5bd51147fc528f04a9c2bae41e7fabd4638b00",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:a1f10da4-cfb8-406e-971b-d036130ad2c0:finish:3:s6-complete": {
+      "digest": "553174ba2706dc4a0eb1010431b0f03b6d49f73dc1cb1124f72e7c49edff95ad",
+      "issue": 1791,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1791,
+        "at": 1797195285601,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4d5bd51147fc528f04a9c2bae41e7fabd4638b00",
+        "phase": "review",
+        "evidence": {
+          "id": "20261213T205424821-810080f1",
+          "name": "Тесты для задачи #1791 (перед ревью)",
+          "reportPath": "/home/sergey/hp-beta212b4-wsl/.git/process-next/runs/20261213T205424821-810080f1/report.json",
+          "materialSha": "4d5bd51147fc528f04a9c2bae41e7fabd4638b00",
+          "status": "passed",
+          "finishedAt": "2026-12-13T20:54:44.662Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "**Цель и границы.** Первый вариант владельца: целый кадр без анимации замены. Восстановление панели View 3D с тем же владельцем и подключением; без нового хранилища, изменений в HA/API, лимитах моделей, 2D или редакторах. Обычная живая вкладка по-прежнему переиспользует готовые меши.\n\n**Причина и решение.** При пересоздании панели в кэше есть размещения, но не декодированные меши. Без связи resolve мог завершиться временным отказом, а каталог ещё не запрашивался; после первого показа существующий WebGL host уже обходил ожидание мебели. Теперь для такого снимка с моделями ждём связи до разрешения ресурсов (не дольше 8 с офлайна), затем завершения штатных загрузок. При восстановлении ждём и каталог; в идентичность кадра входят обе ревизии, отложенная повторная попытка не считается готовым набором. Статус ожидания и штатные дедлайны остаются, длительный офлайн допускает деградированный вид. После возврата доступа продолжает работать #1691.\n\n**Проверка.** Chromium 151, синтетическая сцена, задержки HA и двух разных GLB, наблюдение каждого видимого кадра через requestAnimationFrame без фильтра по флагу готовности моделей. На 6e38fecbe4: 0 → 8 → 12 треугольников (435 / 1888 / 2338 мс); с изменением: 12 с первого видимого кадра (2188 мс в одном локальном прогоне). Это контроль последовательности, не бенчмарк. Длительный офлайн: резервный вид на 8486 мс и полное восстановление без F5. Также проверены прогретая вкладка, 503 и повтор, панель без моделей. Личный HA и эталоны не изменялись. Решение по HA E2E: Matysh/houseplan-e2e#203.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
