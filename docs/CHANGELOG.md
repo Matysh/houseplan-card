@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Adding furniture no longer forces all device outlines into separate 3D draws when the shared vertex buffer fills up (#1784).
 - In the 3D overview, pinch zoom now follows the distance between your fingers in both directions (#1775).
 - Restore mutation coverage for the space deletion warning staying visible while settings scroll (#1774).
 

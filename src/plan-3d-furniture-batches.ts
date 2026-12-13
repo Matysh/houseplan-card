@@ -57,6 +57,7 @@ export class Plan3dFurnitureBatches {
   private normal?: BufferAttribute;
   private paint?: BufferAttribute;
   private order?: BufferAttribute;
+  private usedIndices = 0;
   private readonly materials = new Map<Stream,MeshBasicMaterial>();
   private lastSources: readonly Surface[] = [];
   private lastOutlines: readonly Surface[] = [];
@@ -74,19 +75,29 @@ export class Plan3dFurnitureBatches {
     this.lastOutlines = outlines;
     const live: {mesh:Surface;stream:Stream}[] = [];
     let count = 0;
-    const take = (group: readonly Surface[],stream:Stream) => {
-      const active=group.filter(mesh => mesh.material.visible && mesh.geometry.getAttribute('position').count > 0);
-      if (active.some(({geometry}) => !(geometry.getAttribute('position') instanceof BufferAttribute)
-          || !(geometry.getAttribute('normal') instanceof BufferAttribute)
-          || geometry.index || geometry.drawRange.start || geometry.drawRange.count !== Infinity)) return;
-      const size=active.reduce((n,mesh)=>n+mesh.geometry.getAttribute('position').count,0);
-      // Furniture keeps its former reservation; an oversized stream stays original.
-      if (count+size>MAX_VERTICES) return;
-      count+=size;
-      live.push(...active.map(mesh=>({mesh,stream})));
+    const take = (parts: readonly Surface[], stream: Stream, stride: number) => {
+      for (let i = 0; i < parts.length && count < MAX_VERTICES; i += stride) {
+        const unit = parts.slice(i, i + stride).filter(mesh => mesh.material.visible);
+        let size = 0;
+        for (const { geometry } of unit) {
+          const pos = geometry.getAttribute('position'), normal = geometry.getAttribute('normal');
+          if (!(pos instanceof BufferAttribute) || !(normal instanceof BufferAttribute)
+            || pos.itemSize !== 3 || normal.itemSize !== 3 || normal.count !== pos.count
+            || geometry.index || geometry.drawRange.start || geometry.drawRange.count !== Infinity) {
+            size = Infinity;
+            break;
+          }
+          size += pos.count;
+        }
+        // Skipped originals stay in the depth sort as barriers between runs.
+        if (count + size > MAX_VERTICES) continue;
+        count += size;
+        for (const mesh of unit) if (mesh.geometry.getAttribute('position').count) live.push({ mesh, stream });
+      }
     };
-    take(meshes,'furniture');
-    if (this.makeOutline) take(outlines,'outline');
+    take(meshes, 'furniture', 1);
+    // presentOutlines adds/removes the side and rim together, in that order.
+    if (this.makeOutline) take(outlines, 'outline', 2);
     if (live.length < 2) return;
     const positions = new Float32Array(count * 3);
     const normals = new Float32Array(count * 3);
@@ -175,16 +186,20 @@ export class Plan3dFurnitureBatches {
       for (let j = start; j < i; j++) {
         const source = items[j].source!;
         added.add(source);
-        for (let offset = source.start, end = offset + source.count; offset < end; offset++, cursor++) {
-          if (index.getX(cursor) === offset) continue;
-          index.setX(cursor, offset);
+        // The previous live prefix consists of whole, disjoint ranges.
+        // A matching first vertex identifies the entire unchanged range.
+        // Never trust the stale tail after a shorter frame (or initial zeros).
+        if (cursor >= this.usedIndices || index.getX(cursor) !== source.start) {
+          for (let k = 0; k < source.count; k++) index.setX(cursor + k, source.start + k);
           dirty = true;
         }
+        cursor += source.count;
       }
       batch.geometry.setDrawRange(begin, cursor - begin);
       batch.geometry.boundingSphere!.center.copy(this.anchor);
       batch.visible = true;
     }
+    this.usedIndices = cursor;
     if (dirty) index.needsUpdate = true;
     for (let i = active; i < this.batches.length; i++) this.batches[i].visible = false;
     for (const source of this.hidden) if (!added.has(source)) source.mesh.layers.mask = source.layers;
@@ -235,6 +250,7 @@ export class Plan3dFurnitureBatches {
     this.batches.length = 0;
     this.group.clear();
     this.position = this.normal = this.paint = this.order = undefined;
+    this.usedIndices = 0;
     this.lastSources = [];
     this.lastOutlines = [];
   }

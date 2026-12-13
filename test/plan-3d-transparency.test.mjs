@@ -109,6 +109,81 @@ test('#1755 outline and furniture share the sort but never cross material strata
   }
 });
 
+test('#1784 crossing the shared vertex limit keeps complete outlines and renders the remainder exactly once', () => {
+  const paint = () => new MeshBasicMaterial({ transparent: true, depthWrite: false });
+  const part = (count, z) => {
+    const position = new Float32BufferAttribute(new Float32Array(count * 3), 3);
+    for (let i = 0; i < count; i++) position.setZ(i, z);
+    const geometry = new BufferGeometry().setAttribute('position', position)
+      .setAttribute('normal', new Float32BufferAttribute(new Float32Array(count * 3), 3));
+    return new Mesh(geometry, paint());
+  };
+  const scene = new Scene(), camera = new OrthographicCamera(-4, 4, 4, -4, .1, 25);
+  const batch = new Plan3dFurnitureBatches(paint, paint);
+  const outlines = Array.from({ length: 74 }, (_, i) => [part(384, i / 100), part(1920, i / 100)]).flat();
+  const furniture = [part(45732, -2), part(4200, -1), part(240000, -3)];
+  // 220000 is not divisible by three. Exercise exact capacity as an
+  // allocation-only case, never submit the synthetic tail to WebGL.
+  const exact = part(220000 - 74 * (384 + 1920), -2);
+  scene.add(...outlines, batch.group);
+  try {
+    for (const n of [1, 2, 3, 2, 1]) {
+      const current = furniture.slice(0, n);
+      scene.remove(...furniture);
+      scene.add(...current);
+      batch.setSources(current, outlines);
+      const packed = outlines.filter(m => batch.sources.has(m));
+      assert.equal(packed.length, n === 1 ? 148 : 146, 'an oversized part cannot evict other sources');
+      assert.ok(batch.position.count <= 220000);
+      const buffer = batch.position;
+      for (const z of [8, -8]) {
+        batch.setSources(current, outlines);
+        assert.equal(batch.position, buffer, 'no rebuild on orbit');
+        camera.position.z = z;
+        camera.lookAt(0, 0, 0);
+        camera.updateMatrixWorld(true);
+        scene.updateMatrixWorld(true);
+        batch.prepare(scene, camera);
+        const draws = batch.group.children.filter(m => m.visible);
+        const originals = [...current, ...outlines].filter(m => m.layers.mask);
+        assert.ok(draws.length + originals.length < 10);
+        assert.equal(draws.reduce((sum, m) => sum + m.geometry.drawRange.count, 0),
+          [...current, ...outlines].filter(m => !m.layers.mask).reduce((sum, m) => sum + m.geometry.attributes.position.count, 0));
+        if (n === 3) assert.ok(originals.includes(furniture[2]));
+      }
+    }
+    batch.setSources([exact], outlines);
+    assert.equal(batch.position.count, 220000);
+    assert.ok(outlines.every(m => batch.sources.has(m)));
+    batch.setSources([furniture[2], furniture[0]], outlines);
+    assert.equal(batch.sources.has(furniture[2]), false);
+    assert.ok(batch.sources.has(furniture[0]) && outlines.every(m => batch.sources.has(m)));
+    batch.clear();
+    assert.ok([...furniture, ...outlines].every(m => m.layers.mask === 1));
+  } finally {
+    batch.dispose();
+    for (const m of [...furniture, ...outlines, exact]) { m.geometry.dispose(); m.material.dispose(); }
+  }
+});
+
+test('#1784 a shorter draw list cannot leave stale indices when hidden parts return', () => {
+  const fixture = furnitureSortFixture([-4, -3, -2, -1], 0);
+  try {
+    const { furniture, batch } = fixture;
+    fixture.prepare(8);
+    const index = batch.group.children[0].geometry.index;
+    const version = index.version;
+    fixture.prepare(8);
+    assert.equal(index.version, version, 'unchanged order needs no new index upload');
+    furniture[0].visible = furniture[1].visible = false;
+    fixture.prepare(-8);
+    assert.deepEqual([...index.array.slice(0, 6)], [9, 10, 11, 6, 7, 8]);
+    furniture[0].visible = furniture[1].visible = true;
+    fixture.prepare(-8);
+    assert.deepEqual([...index.array], [9, 10, 11, 6, 7, 8, 3, 4, 5, 0, 1, 2]);
+  } finally { fixture.dispose(); }
+});
+
 test('a transformed BLEND mesh retains attributes at a translucent wall split', () => {
   const wallGeometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([
     0, -3, -3, 0, 3, -3, 0, 0, 3,

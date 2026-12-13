@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1784,
+  "baseStable": "v2.1.2",
+  "category": "stable-fix",
+  "rationale": "The shared buffer in v2.1.2 drops the entire outline stream from batching when the combined vertex count exceeds capacity.",
+  "summary": {
+    "ru": "В 3D добавление мебели больше не вызывает резкого роста числа команд отрисовки обводок устройств.",
+    "en": "Adding furniture in 3D no longer causes a sudden spike in draw calls for device outlines."
+  }
+}
