@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 41973,
-  "nextTicket": 1006,
+  "revision": 41974,
+  "nextTicket": 1007,
   "nextFence": 1006,
   "tasks": {
     "934": {
@@ -7163,14 +7163,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1788-stock",
-      "materialSha": "d8d3a37f4957c02476f655ef5f458a97c3b37f8a",
+      "materialSha": "cd3e5393c8baed43deee8734ec1ea92694152217",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1005,
-      "queued": false,
+      "ticket": 1006,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797199201842,
-      "reviewEntry": 1,
+      "readyAt": 1797199889762,
+      "reviewEntry": 2,
       "patchId": "5a3d722ef610a1eb955e56fffd9f241e40c0e228",
       "changedFiles": [
         "demo/smoke_plan_3d_catalog_texture_batches.mjs",
@@ -7190,7 +7190,6 @@
         "src/plan-3d-world.ts",
         "test/model-assets.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8166,7 +8165,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1788
+  ],
   "active": null,
   "events": {
     "finish:bc2bf83a-e57f-40b0-afdb-a83177362563:finish:2:synchronized": {
@@ -8284,6 +8285,19 @@
           "entry": 1,
           "eventId": "finish:bc2bf83a-e57f-40b0-afdb-a83177362563:finish:3:return:return:1788"
         }
+      }
+    },
+    "finish:2204557d-5158-4e96-810e-664f99043af8": {
+      "digest": "5df6217fcee6d6c6ee20668c14d9fb1f26e0d961eac38bfac2c28403dfc26cd0",
+      "issue": 1788,
+      "message": {
+        "kind": "queued",
+        "issue": 1788,
+        "at": 1797199889762,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "cd3e5393c8baed43deee8734ec1ea92694152217"
       }
     }
   },
