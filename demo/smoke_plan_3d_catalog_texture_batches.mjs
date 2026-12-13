@@ -68,6 +68,54 @@ try {
         if (active) draws++;
         return methods[name].apply(this,args);
       };
+      const physical = () => {
+        // The real output must retain GLB properties, including in the shared
+        // draw. A successful retry with a basic material is not a PBR pass.
+        sources[0].roughness = .28;
+        sources[0].metalness = .88;
+        measure([setup(0),setup(1)],61);
+        const batch = lab.stockBatches.children[0].material;
+        const studio = batch.envMap;
+        const modes = [];
+        for (const [k,stock] of [false,true].entries()) {
+          const item = setup(0);
+          if (!stock) delete item.stock;
+          const original = sources[0];
+          const data = original.map.clone();
+          data.colorSpace = '';
+          original.normalMap = original.metalnessMap = original.roughnessMap = original.aoMap = data;
+          original.normalScale.set(.65,-.65);
+          original.aoMapIntensity = .42;
+          original.emissive.setRGB(.2,.15,.1);
+          original.emissiveMap = original.map;
+          measure([item],62+k);
+          const m = lab.group.getObjectByProperty('isMesh',true).material;
+          modes.push(!!m.isMeshStandardMaterial && m.envMap === studio && m.map === original.map &&
+            m.normalMap === data && m.normalScale.y === -.65 && m.aoMapIntensity === .42 &&
+            m.emissiveMap === m.map && m.roughnessMap === data && m.metalnessMap === data);
+        }
+        measure([setup(0,2)],64);
+        const glass = lab.group.getObjectByProperty('isMesh',true).material;
+        const result = { batch: !!batch.isMeshStandardMaterial && !!studio && batch.metalness === .88 && batch.roughness === .28,
+          modes, glass: !!glass.isMeshStandardMaterial && glass.transparent && !glass.depthWrite && !glass.alphaTest,
+          failures: viewport.output.hadShaderFailure };
+        // Exercise the same retry boundary as a failed link, without poisoning
+        // the shared WebGL driver or relying on a particular GPU limit.
+        const render = renderer.render;
+        let passes=0;
+        renderer.render = function(...args) {
+          const value = render.apply(this,args);
+          if (args[0] === frame.scene && ++passes === 1) viewport.output.shaderFailure = 'shader-link';
+          return value;
+        };
+        try {
+          viewport.present({...frame},true);
+          const fallback = lab.group.getObjectByProperty('isMesh',true).material;
+          result.recovered = passes === 2 && !!fallback.isMeshBasicMaterial && fallback.transparent &&
+            fallback.map === glass.map && !viewport.blocked;
+        } finally { renderer.render = render; }
+        return result;
+      };
       return {
         litBlend:sources[2].isMeshStandardMaterial && sources[2].transparent && sources[2].map.channel === 0,
         differentTexel:texel(sources[0].map).some((value,i) => value !== texel(sources[3].map)[i]),
@@ -78,6 +126,7 @@ try {
         sameGeometryDifferentMap:measure([setup(0),setup(1),setup(2,0,{
           stock:{opacity:1,finishes:[finish]},material_patterns:{[finish.key]:'oak_pale'},
         })],53),
+        physical:physical(),
       };
     } finally {
       renderer.render = originalRender;
@@ -85,6 +134,7 @@ try {
     }
   },{file,fixtures});
   console.log(JSON.stringify(report));
+  assert.deepEqual(report.physical,{batch:true,modes:[true,true],glass:true,failures:false,recovered:true});
   assert.equal(report.stencil,false);
   assert.equal(report.litBlend,true);
   assert.equal(report.differentTexel,true);

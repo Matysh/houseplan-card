@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1786,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "New 3D material support for uploaded and catalog GLBs.",
+  "summary": {
+    "ru": "В 3D мебель из каталога и загруженные модели GLB передают рельеф, блеск и металлические свойства материалов из файла.",
+    "en": "In 3D, catalog furniture and uploaded GLB models now show surface relief, gloss and metallic properties from the file."
+  }
+}

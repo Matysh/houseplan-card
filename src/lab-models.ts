@@ -6,7 +6,7 @@ import { resolveSurface } from './furniture-patterns';
 import { patternTexture } from './furniture-pattern-texture';
 import { cloneModelForPreview, withModelPreviewRenderer } from './model-preview-renderer';
 import { disposePlacementGeometry, prepareModelGeometry, stockPrimitiveSeparated } from './model-stock-geometry';
-import {LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, type WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, LessEqualDepth, type Material, type MeshBasicMaterialParameters, type MeshStandardMaterial, type Object3D} from 'three';
+import {LoadingManager, Matrix3, Vector3, Group, Mesh, Float32BufferAttribute, Uint32BufferAttribute, BufferGeometry, MeshBasicMaterial, Scene, OrthographicCamera, type WebGLRenderer, HemisphereLight, DirectionalLight, ACESFilmicToneMapping, EdgesGeometry, Plane, DoubleSide, LessEqualDepth, type Material, type MeshBasicMaterialParameters, MeshStandardMaterial, type Object3D} from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
@@ -255,16 +255,28 @@ export async function decodeModelAsset(record: ModelAssetRow, bytes: ArrayBuffer
 }
 
 type ModelMaterial = MeshBasicMaterial | MeshStandardMaterial;
-type StockMesh = Mesh<BufferGeometry, MeshBasicMaterial>;
+type StockMesh = Mesh<BufferGeometry, ModelMaterial>;
+
+// stockBatch retains positions, normals, RGBA and UV0. Keep surfaces with
+// other inputs on their original geometry (including tangent handedness).
+function physicalBatchKey(paint: ModelMaterial, key: number | string | undefined) {
+  if (key === undefined || !(paint instanceof MeshStandardMaterial)) return key;
+  if (paint.type !== 'MeshStandardMaterial' || paint.normalMap || paint.bumpMap ||
+      paint.roughnessMap || paint.metalnessMap || paint.aoMap || paint.emissiveMap ||
+      paint.displacementMap || paint.lightMap) return;
+  return JSON.stringify([key, paint.roughness, paint.metalness, ...paint.emissive.toArray(),
+    paint.emissiveIntensity, paint.flatShading]);
+}
 
 // Closed, opaque stock meshes can share one material after baking the existing
 // vertex color and instance transform. BLEND still sorts as an individual mesh.
-function stockBatch(meshes: readonly StockMesh[], material: MeshBasicMaterial): StockMesh {
+function stockBatch(meshes: readonly StockMesh[], material: ModelMaterial): StockMesh {
   const size = meshes.reduce((sum, mesh) => sum + mesh.geometry.getAttribute('position').count, 0);
   const elements = meshes.reduce((sum, mesh) =>
     sum + (mesh.geometry.index?.count ?? mesh.geometry.getAttribute('position').count), 0);
   const positions = new Float32Array(size * 3);
-  const colors = new Float32Array(size * 3);
+  const channels = meshes.some(mesh => mesh.geometry.getAttribute('color').itemSize === 4) ? 4 : 3;
+  const colors = new Float32Array(size * channels);
   const normals = new Float32Array(size * 3);
   const uvs = material.map ? new Float32Array(size * 2) : undefined;
   const normalMatrix = new Matrix3();
@@ -285,9 +297,11 @@ function stockBatch(meshes: readonly StockMesh[], material: MeshBasicMaterial): 
       point.fromBufferAttribute(normal, i).applyMatrix3(normalMatrix).toArray(normals, offset);
       // Textured batches keep the existing uniform tint and raw UV/vertex
       // variation instead of changing the fragment's multiplication order.
-      colors[offset] = pigment.getX(i) * (uvs ? 1 : tint.r);
-      colors[offset + 1] = pigment.getY(i) * (uvs ? 1 : tint.g);
-      colors[offset + 2] = pigment.getZ(i) * (uvs ? 1 : tint.b);
+      const c = (first + i) * channels;
+      colors[c] = pigment.getX(i) * (uvs ? 1 : tint.r);
+      colors[c + 1] = pigment.getY(i) * (uvs ? 1 : tint.g);
+      colors[c + 2] = pigment.getZ(i) * (uvs ? 1 : tint.b);
+      if (channels === 4) colors[c + 3] = pigment.itemSize === 4 ? pigment.getW(i) : 1;
       if (uvs && uv) {
         uvs[2 * (first + i)] = uv.getX(i);
         uvs[2 * (first + i) + 1] = uv.getY(i);
@@ -305,7 +319,7 @@ function stockBatch(meshes: readonly StockMesh[], material: MeshBasicMaterial): 
   const geometry = new BufferGeometry()
     .setAttribute('position', new Float32BufferAttribute(positions, 3))
     .setAttribute('normal', new Float32BufferAttribute(normals, 3))
-    .setAttribute('color', new Float32BufferAttribute(colors, 3))
+    .setAttribute('color', new Float32BufferAttribute(colors, channels))
     .setIndex(new Uint32BufferAttribute(faces, 1));
   if (uvs) geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2));
   const result = new Mesh(geometry, material);
@@ -335,7 +349,7 @@ function separatedPlacements(shapes: readonly DecorModel3d[], width: number, dep
     a.z <= b.Z + margin && b.z <= a.Z + margin)).map(a => a.id));
 }
 
-function texturedBatchKey(mesh: StockMesh, paint: MeshBasicMaterial): string | undefined {
+function texturedBatchKey(mesh: StockMesh, paint: ModelMaterial): string | undefined {
   const { geometry } = mesh;
   const uv = geometry.getAttribute('uv');
   if (!paint.map || paint.map.channel !== 0 || !uv || uv.count !== geometry.getAttribute('position').count
@@ -356,7 +370,20 @@ export class LabModelWorld {
   prepareAmbient(renderer: WebGLRenderer): void { for (const ao of this.ambient) ao.prepare(renderer); }
   invalidateAmbient(): void { for (const ao of this.ambient) ao.invalidate(); }
   get shadowKey(){return this.key;}
-  constructor(_changed?: () => void, private litMaterial?: (params: MeshBasicMaterialParameters) => MeshBasicMaterial) {}
+  private retry?: () => void;
+
+  constructor(_changed?: () => void, private litMaterial?: (params: MeshBasicMaterialParameters) => MeshBasicMaterial,
+    private physical?: (source: MeshStandardMaterial) => MeshStandardMaterial) {}
+
+  useSimpleMaterials(): boolean {
+    const rebuild = this.retry;
+    if (!rebuild) return false;
+    this.physical = undefined;
+    this.key = '';
+    rebuild();
+    return true;
+  }
+
   present(shapes: readonly DecorModel3d[], width: number, depth: number, cellCm: number,
     assets: ReadonlyMap<string, LoadedModelAsset> = new Map(), revision: number | string = 0, contrastInk?: string) {
     const key = JSON.stringify([revision, shapes, width, depth, cellCm, contrastInk]);
@@ -376,7 +403,7 @@ export class LabModelWorld {
       ? separatedPlacements(shapes.filter(shape => assets.has(shape.asset_id)), width, depth, unit) : new Set<string>();
     for(const sh of shapes){const a=assets.get(sh.asset_id);if(!a)continue;const root=a.scene.clone(true),wrapper=new Group(),s=a.size,min=a.min;
       const stock = 'stock' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).stock : undefined;
-      const ambientMaterials: MeshBasicMaterial[] = [];
+      const ambientMaterials: ModelMaterial[] = [];
       const sx=sh.w*width/s[0],sy=sh.height_cm*unit/s[1],sz=sh.h*depth/s[2];
       if(a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
         angle:(sh.angle??0)*Math.PI/180,elevation:Math.max(0,sh.elevation_cm),unit,
@@ -392,9 +419,11 @@ export class LabModelWorld {
         const sourceGeometry: BufferGeometry = object.geometry;
         const vertexColor = sourceGeometry.getAttribute('color');
         const contrastVertexAlpha = contrastInk !== undefined && vertexColor?.itemSize === 4;
-        object.geometry = prepareModelGeometry(sourceGeometry, lit, contrastInk !== undefined, stock ? a : undefined);
+        object.geometry = prepareModelGeometry(sourceGeometry, lit, contrastInk !== undefined, stock ? a : undefined, !!this.physical);
         const display = materials.map(material => {
           const result = this.displayMaterial(material, contrastInk, contrastVertexAlpha);
+          if (result instanceof MeshStandardMaterial && !this.retry)
+            this.retry = () => this.present(shapes, width, depth, cellCm, assets, revision, contrastInk);
           if (stock && contrastInk === undefined) {
             const slot = stock.finishes?.find(finish => finish.key === material.name);
             const modified = slot && (sh.material_colors?.[slot.key] || sh.material_patterns?.[slot.key] || sh.material_modes?.[slot.key]);
@@ -415,18 +444,21 @@ export class LabModelWorld {
           return result;
         });
         if (!stock && this.litMaterial && contrastInk === undefined)
-          display.forEach((material, i) => { if (!(materials[i] instanceof MeshBasicMaterial) && !materials[i].transparent) ambientMaterials.push(material); });
+          display.forEach((material, i) => {
+            if (!(materials[i] instanceof MeshBasicMaterial) && !materials[i].transparent &&
+                !(material instanceof MeshStandardMaterial && material.aoMap)) ambientMaterials.push(material);
+          });
         object.material = Array.isArray(source) ? display : display[0];
         const [paint] = display;
         if (stock && lit && contrastInk === undefined && !Array.isArray(source)) {
           const mesh = object as StockMesh;
-          const key = paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
-            : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined;
+          const key = physicalBatchKey(paint, paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
+            : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined);
           if (key !== undefined) {
             const bucket = batches.get(key) ?? [];
             bucket.push(mesh);
             batches.set(key, bucket);
-            if (typeof key === 'string' && !texturedSources.has(key))
+            if (paint.map && typeof key === 'string' && !texturedSources.has(key))
               texturedSources.set(key, { asset: a, geometry: sourceGeometry });
           }
         }
@@ -457,22 +489,24 @@ export class LabModelWorld {
       if (meshes.length < 2) continue;
       // Singletons keep their ordered draw, so classify face contact only
       // after finding a batch candidate.
-      if (typeof key === 'string') {
-        const source = texturedSources.get(key)!;
+      const source = typeof key === 'string' && texturedSources.get(key);
+      if (source) {
         if (!stockPrimitiveSeparated(source.asset, source.geometry)) continue;
       }
-      const { side, color, map } = meshes[0].material;
-      const params = { vertexColors: true, side, toneMapped: false, ...(map ? { color, map } : {}) };
-      this.stockBatches.add(stockBatch(meshes, this.litMaterial?.(params) ?? new MeshBasicMaterial(params)));
+      // Transfer ownership of the first placement material, including its
+      // physical shader and uniforms. Untextured tints were baked by stockBatch.
+      const paint = meshes[0].material;
+      this.stockBatches.add(stockBatch(meshes, paint));
+      if (!paint.map) paint.color.set(0xffffff);
       for (const mesh of meshes) {
         mesh.removeFromParent();
         disposePlacementGeometry(mesh.geometry);
-        mesh.material.dispose();
+        if (mesh.material !== paint) mesh.material.dispose();
       }
     }
   }
 
-  private displayMaterial(source: ModelMaterial, contrastInk?: string, vertexAlpha = false): MeshBasicMaterial {
+  private displayMaterial(source: ModelMaterial, contrastInk?: string, vertexAlpha = false): ModelMaterial {
     if (contrastInk !== undefined) {
       const material = new MeshBasicMaterial({
         color: contrastInk, map: source.map, alphaMap: source.alphaMap, vertexColors: vertexAlpha,
@@ -496,6 +530,7 @@ export class LabModelWorld {
       material.toneMapped = false;
       return material;
     }
+    if (this.physical) return this.physical(source);
     const params: MeshBasicMaterialParameters = {
       color: source.color, map: source.map, alphaMap: source.alphaMap, vertexColors: true,
       side: source.side, transparent: source.transparent, opacity: source.opacity,
@@ -511,6 +546,7 @@ export class LabModelWorld {
       child.geometry.dispose();
       child.material.dispose();
     }
+    this.retry = undefined;
     this.stockBatches.clear();
     this.stockShadowCasters.clear();
     for (const ao of this.ambient) ao.dispose();

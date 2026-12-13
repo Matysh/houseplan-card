@@ -1,9 +1,9 @@
-import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, REVISION,
+import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoColorSpace, REVISION,
   Scene, SRGBColorSpace, WebGLRenderer, WebGLRenderTarget, type Material, type Object3D } from 'three';
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { plan3dPointAtHeight } from './plan-3d-camera';
-import { plan3dStartupShaderScene } from './plan-3d-world';
+import { plan3dStartupShaderScene, simplifyPlan3dModels } from './plan-3d-world';
 import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError,
   readPlan3dShaderDiagnostic, type Plan3dFailurePhase } from './plan-3d-failure';
 
@@ -235,16 +235,10 @@ class Plan3dOutput {
     if (!this.document.hidden) view.paint();
   }
 
-  draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false): boolean {
-    if (this.unavailable || context.isContextLost?.()) return false;
-    const previous = this.renderer;
-    const renderer = this.rendererFor(size);
-    const source = renderer.domElement;
-    const resized = source.width !== size.width || source.height !== size.height;
-    if (resized) renderer.setSize(size.width, size.height, false);
+  private renderColor(renderer: WebGLRenderer, frame: Plan3dFrame): void {
     this.shaderFailure = undefined;
     renderer.render(frame.scene, frame.camera);
-    if (this.unavailable || context.isContextLost?.()) return false;
+    if (this.unavailable) return;
 
     if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
     if (this.hadShaderFailure) {
@@ -260,8 +254,28 @@ class Plan3dOutput {
         }
       });
     }
+  }
+
+  draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false): boolean {
+    if (this.unavailable || context.isContextLost?.()) return false;
+    const previous = this.renderer;
+    const renderer = this.rendererFor(size);
+    const source = renderer.domElement;
+    const resized = source.width !== size.width || source.height !== size.height;
+    if (resized) renderer.setSize(size.width, size.height, false);
+    try {
+      this.renderColor(renderer, frame);
+      if (initial || resized || renderer !== previous) assertPlan3dResources(renderer.getContext());
+    } catch (error) {
+      // Retry once before copying any pixels to the visible canvas. Other
+      // shader failures still go through the normal 3D recovery policy.
+      if (!(error instanceof Plan3dRenderError) || this.unavailable || renderer.getContext().isContextLost()
+          || !simplifyPlan3dModels(frame.scene)) throw error;
+      this.renderColor(renderer, frame);
+      assertPlan3dResources(renderer.getContext());
+    }
+    if (this.unavailable || context.isContextLost?.()) return false;
     this.retainPrograms(renderer);
-    if (initial || resized || renderer !== previous) assertPlan3dResources(renderer.getContext());
     const target = context.canvas;
     if (target.width !== size.width) target.width = size.width;
     if (target.height !== size.height) target.height = size.height;
@@ -307,7 +321,7 @@ class Plan3dOutput {
     const pickMaterial = (number: number, source: Material, policy: Plan3dPickSurface | undefined, model: boolean) => {
       const visible = model ? opaqueModel(source) : source.visible && source.opacity > 0 && (number !== 0
         || (policy?.occludes ?? (!source.transparent || source.opacity >= 1)));
-      const textured = !policy?.geometryOnly && source instanceof MeshBasicMaterial && (!model || source.alphaTest > 0);
+      const textured = !policy?.geometryOnly && (source instanceof MeshBasicMaterial || source instanceof MeshStandardMaterial) && (!model || source.alphaTest > 0);
       const map = textured ? source.map : null;
       const alphaMap = model && textured ? source.alphaMap : null;
       const alphaTest = !model && map ? Math.max(.05, source.alphaTest) : source.alphaTest;

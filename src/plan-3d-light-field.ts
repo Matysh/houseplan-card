@@ -1,5 +1,5 @@
-import { CanvasTexture, Color, DataTexture, FloatType, LinearFilter, MeshBasicMaterial, NearestFilter, RGBAFormat, RGFormat,
-  type MeshBasicMaterialParameters } from 'three';
+import { CanvasTexture, Color, DataTexture, EquirectangularReflectionMapping, FloatType, LinearFilter, MeshBasicMaterial, NearestFilter, RGBAFormat, RGFormat,
+  PMREMGenerator, type WebGLRenderTarget, type WebGLRenderer, type MeshStandardMaterial, type MeshBasicMaterialParameters } from 'three';
 import { GLOW_FALLOFF, type LowLightWall } from './glow-scene';
 import type { PlanPoint } from './iso-projection';
 import { isoOpeningMasonry, type IsoOpeningBasis } from './iso-openings';
@@ -124,6 +124,29 @@ const falloff = GLOW_FALLOFF.slice(1).map(([right, value], index) => {
   const [left, previous] = GLOW_FALLOFF[index];
   return `if (r <= ${(right / 100).toFixed(4)}) return mix(${previous.toFixed(4)}, ${value.toFixed(4)}, (r - ${(left / 100).toFixed(4)}) / ${((right - left) / 100).toFixed(4)});`;
 }).join('\n');
+
+// A small neutral studio. Filter once, before the first model draw, never
+// during a material switch, a camera gesture or a furniture recolor.
+function studioMap(renderer: WebGLRenderer): WebGLRenderTarget {
+  const w = 256, h = 128, pixels = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = (y + .5) / h, u = (x + .5) / w;
+    const panel = Math.abs(v - .61) < .14 && (Math.abs(u - .26) < .045 || Math.abs(u - .69) < .085);
+    const light = panel ? 248 : Math.round(14 + 72 * v * v + (v > .83 ? 64 : 0));
+    pixels.set([light, light, light, 255], (y * w + x) * 4);
+  }
+  const studio = new DataTexture(pixels, w, h);
+  studio.mapping = EquirectangularReflectionMapping;
+  studio.minFilter = studio.magFilter = LinearFilter;
+  studio.needsUpdate = true;
+  const generator = new PMREMGenerator(renderer);
+  try {
+    return generator.fromEquirectangular(studio);
+  } finally {
+    generator.dispose();
+    studio.dispose();
+  }
+}
 
 const LIGHT_GLSL = `
   varying vec3 vHpWorld;
@@ -265,7 +288,12 @@ const LIGHT_GLSL = `
     }
     return (samplePoint - bounds.xy) / bounds.zw;
   }
+  #ifdef HP_MODEL_PBR
+  void hpModelLight(PhysicalMaterial material, vec3 geometryPosition, vec3 geometryNormal,
+                    vec3 geometryViewDir, inout ReflectedLight reflectedLight) {
+  #else
   vec3 hpLit(vec3 base, float ambientScale) {
+  #endif
     vec3 N = normalize(vHpNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     bool floorReceiver = vHpWorld.y == 0.0 && N.y > .999;
     vec2 position = vHpWorld.xz;
@@ -273,8 +301,10 @@ const LIGHT_GLSL = `
     // Derivatives are taken before the per-light visibility branches.
     vec2 probeDx = dFdx(probe), probeDy = dFdy(probe);
     float receiverPixel = .5 * (length(dFdx(vHpWorld)) + length(dFdy(vHpWorld)));
-    vec3 remaining = vec3(1.0);
-    vec3 reflected = vec3(1.0);
+    #ifndef HP_MODEL_PBR
+      vec3 remaining = vec3(1.0);
+      vec3 reflected = vec3(1.0);
+    #endif
     bool wall = abs(N.y) < .01;
     bool cap = false;
     #ifdef HP_ARCHITECTURAL_RECEIVER
@@ -361,21 +391,38 @@ const LIGHT_GLSL = `
         }
         incidence=floorReceiver ? 1.0 : angle;
       }
-      if (fall*incidence*visible < .001) continue;
+      #ifdef HP_MODEL_PBR
+        // The geometric normal offsets the shadow probe. Three uses the
+        // sample's actual (possibly normal-mapped) normal for incidence.
+        if (fall*visible < .001) continue;
+      #else
+        if (fall*incidence*visible < .001) continue;
+      #endif
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
       #ifdef HP_PHYSICAL_SHADOWS
         visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness,receiverPixel,solarFloorY);
       #endif
+      #ifdef HP_MODEL_PBR
+        IncidentLight lamp;
+        lamp.direction = mat3(viewMatrix) * (delta / max(length(delta), .00001));
+        lamp.color = pigment.rgb * (PI * 1.20 * pigment.a * fall * visible);
+        lamp.visible = true;
+        RE_Direct_Physical(lamp, geometryPosition, geometryNormal, geometryViewDir,
+                           vec3(0.), material, reflectedLight);
+      #else
       float energy = clamp(1.20*pigment.a*visible*fall*incidence,0.0,1.0);
       remaining *= 1.0-pigment.rgb*energy;
       reflected *= 1.0-(1.0-pigment.rgb)*energy*.48;
+      #endif
     }
+    #ifndef HP_MODEL_PBR
     // Architectural ambient describes orientation, not a synthetic emitter.
     // Keep it anchored in plan space so rotating the view doesn't recolor a wall.
     float ambient = mix(1.0, .78 + .21 * max(0.0, dot(N, normalize(vec3(-.9, .24, .55)))),
       uHpSideShade * (1.0 - abs(N.y)));
     return (1.0 - (1.0 - base * ambient * ambientScale) * remaining) * mix(vec3(1.0), reflected, base);
+    #endif
   }
 `;
 
@@ -401,8 +448,10 @@ export class Plan3dLightField {
   private apertureHeads: readonly PortalLimit[] = [];
   private nearbyHeads: readonly (readonly PortalLimit[])[] = [];
   readonly shadows = new Plan3dPhysicalShadows();
-  private readonly materials = new Set<MeshBasicMaterial>();
+  private readonly materials = new Set<MeshBasicMaterial | MeshStandardMaterial>();
   private readonly uniforms;
+  private studio?: WebGLRenderTarget;
+  private readonly models = new Set<MeshStandardMaterial>();
 
   constructor(document: Document, normalOffset: number) {
     const floorMask = document.createElement('canvas');
@@ -606,6 +655,42 @@ export class Plan3dLightField {
 
   material(params: MeshBasicMaterialParameters, shadeSides = false, floorPaint = false, glass = false): MeshBasicMaterial {
     const material = new MeshBasicMaterial({ ...params, toneMapped: false });
+    return this.bindLight(material, shadeSides, floorPaint, glass);
+  }
+
+  /** Only GLB receivers use the physical BRDF. No second set of Three lights. */
+  modelMaterial(source: MeshStandardMaterial): MeshStandardMaterial {
+    const model = source.clone();
+    model.envMap = this.studio?.texture ?? null;
+    this.models.add(model);
+    model.addEventListener('dispose', () => this.models.delete(model));
+    model.envMapIntensity = .95;
+    model.vertexColors = true;
+    model.toneMapped = false;
+    return this.bindLight(model, false, false, false);
+  }
+
+  prepareModels(renderer: WebGLRenderer): void {
+    if (!this.models.size) {
+      if (this.studio) this.invalidateModels();
+      return;
+    }
+    if (this.studio) return;
+    this.studio = studioMap(renderer);
+    for (const model of this.models) {
+      model.envMap = this.studio.texture;
+      model.needsUpdate = true;
+    }
+  }
+
+  invalidateModels(): void {
+    this.studio?.dispose();
+    this.studio = undefined;
+  }
+
+  private bindLight<T extends MeshBasicMaterial | MeshStandardMaterial>(material: T,
+    shadeSides: boolean, floorPaint: boolean, glass: boolean): T {
+    const physical = 'isMeshStandardMaterial' in material;
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
       const shadows = this.shadows.active ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '';
@@ -617,6 +702,24 @@ export class Plan3dLightField {
         .replace('#include <project_vertex>', `#include <project_vertex>
           vHpWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
           vHpNormal = transpose(inverse(mat3(modelMatrix))) * normal;`);
+      if (physical) {
+        // Use the physical material after Three has evaluated the glTF maps.
+        // Authored AO (or the placement AO) affects indirect light only.
+        const params = '#include <lights_physical_pars_fragment>';
+        const lights = '#include <lights_fragment_end>';
+        shader.fragmentShader = shader.fragmentShader
+          .replace(params, params + '\n#define HP_MODEL_PBR\n' + shadows + LIGHT_GLSL)
+          .replace(lights, lights + `
+            hpModelLight(material, geometryPosition, geometryNormal, geometryViewDir, reflectedLight);
+            vec3 hpN = inverseTransformDirection(geometryNormal, viewMatrix);
+            float hpAmbient = 0.48 + 0.20 * hpN.y;
+            reflectedLight.indirectDiffuse += material.diffuseColor * hpAmbient;
+            float hpOcclusion = 1.0;
+            reflectedLight.indirectDiffuse *= hpOcclusion;
+            reflectedLight.indirectSpecular *= hpOcclusion;
+          `);
+        return;
+      }
       // Only actual wall (and masonry) receivers need the aperture test.
       // Keep its texture reads and loop out of the high-coverage floor pass.
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
@@ -624,7 +727,7 @@ export class Plan3dLightField {
         .replace('#include <common>', '#include <common>\n' + receiver + shadows + LIGHT_GLSL)
         .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n#include <opaque_fragment>');
     };
-    material.customProgramCacheKey = () => [shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
+    material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
       this.shadows.active ? 'depth' : 'direct'].join(':');
     this.materials.add(material);
     material.addEventListener('dispose', () => this.materials.delete(material));
@@ -634,6 +737,8 @@ export class Plan3dLightField {
   dispose(): void {
     this.shadows.dispose();
     this.materials.clear();
+    this.invalidateModels();
+    this.models.clear();
     this.masks.dispose();
     this.wallMasks.dispose();
     this.texture?.dispose();

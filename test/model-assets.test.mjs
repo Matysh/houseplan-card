@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MeshBasicMaterial } from 'three';
+import { MeshBasicMaterial, ShaderLib, Texture } from 'three';
+import { Plan3dLightField } from '../test-build/plan-3d-light-field.js';
 import { modelBudget, readModelAssets, ensureModelViews, modelViewsReady, loadedModelAssets, modelStatus,
   clearModelViews, modelViewFailures, ownModelAsset, resumeModelViews } from '../test-build/model-assets.js';
 import { decodeModelAsset, LabModelWorld } from '../test-build/lab-models.js';
@@ -327,4 +328,85 @@ test('#1627 unlit vertex RGBA bypasses scene shading while MASK and BLEND keep d
   assert.equal(blended.threshold, 0);
   assert.equal(blended.blended, true);
   assert.equal(blended.depthWrite, false);
+});
+
+function physicalWorld() {
+  const field = new Plan3dLightField({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, .1);
+  const world = new LabModelWorld(undefined, params => field.material(params), source => field.modelMaterial(source));
+  return { world, field };
+}
+
+test('#1786 placement, finish, reload and fallback keep original GLB channels isolated', async () => {
+  const { bytes, row } = modelGlbFixture({ rgba: [127, 95, 207, 128], materials: [{
+    name: 'furn.top', doubleSided: true, alphaMode: 'MASK', alphaCutoff: .33,
+    emissiveFactor: [.15,.1,0],
+    pbrMetallicRoughness: { baseColorFactor: [.6,.4,.3,1], metallicFactor: .93, roughnessFactor: .21 },
+  }] });
+  const asset = await decodeModelAsset(row, Uint8Array.from(bytes).buffer, false, false);
+  const { world, field } = physicalWorld();
+  const original = asset.scene.getObjectByProperty('isMesh', true).material;
+  const finish = {key:original.name, color:'#d4ba97', pattern:'oak_fine', authored:true};
+  const item = {id:'a', asset_id:row.asset_id, x:.1, y:.1, w:.1, h:.1, height_cm:45, elevation_cm:12,
+    stock:{opacity:1, finishes:[finish]}};
+  const again = (shapes, rev, ink) => world.present(shapes, 800, 600, 5, new Map([[row.asset_id,asset]]), rev, ink);
+  const mesh = i => world.group.children[i].getObjectByProperty('isMesh', true);
+  const release = ownModelAsset(asset);
+  try {
+    for (const k of ['map','normalMap','metalnessMap','roughnessMap','aoMap','emissiveMap']) original[k] = new Texture();
+    original.normalScale.set(.7,-.7);
+    original.map.channel = 2;
+    original.map.repeat.set(2,3);
+    again([item, {...item, id:'b', x:.6, material_colors:{[finish.key]:'#2255aa'}}],1);
+    const a=mesh(0).material, b=mesh(1).material;
+    assert.notEqual(a,original);
+    assert.ok(a.isMeshStandardMaterial && b.isMeshStandardMaterial);
+    assert.equal(a.map,original.map);
+    assert.equal(a.map.channel,2);
+    assert.deepEqual(a.map.repeat.toArray(),[2,3]);
+    assert.equal(b.map,null);
+    assert.equal(b.color.getHexString(),'2255aa');
+    assert.deepEqual(a.color.toArray(),[.6,.4,.3]);
+    assert.equal(mesh(0).geometry.attributes.color.getX(0), Math.fround(127/255));
+    for (const m of [a,b]) {
+      for (const k of ['normalMap','metalnessMap','roughnessMap','aoMap','emissiveMap']) assert.equal(m[k],original[k]);
+      assert.deepEqual(m.normalScale.toArray(),[.7,-.7]);
+      assert.deepEqual(m.emissive.toArray(),[.15,.1,0]);
+      assert.deepEqual([m.metalness,m.roughness,m.alphaTest,m.side],[.93,.21,.33,original.side]);
+      const shader={...ShaderLib.standard, uniforms:{}};
+      m.onBeforeCompile(shader);
+      assert.match(shader.fragmentShader, /hpModelLight\(material,/);
+      assert.ok(shader.uniforms.uHpMasks);
+      assert.ok(!shader.uniforms.uLabAoDepth, 'authored AO replaces generated placement AO');
+    }
+    again([],2);
+    again([item],3,'#222222');
+    assert.ok(mesh(0).material.isMeshBasicMaterial);
+    again([item],4);
+    assert.equal(mesh(0).material.map,original.map);
+    assert.equal(mesh(0).material.roughness,.21);
+    assert.ok(world.useSimpleMaterials());
+    assert.equal(mesh(0).material.map, original.map);
+    assert.ok(mesh(0).material.isMeshBasicMaterial);
+    assert.equal(mesh(0).material.alphaTest,.33);
+    assert.ok(!world.useSimpleMaterials(), 'no recursive retries');
+  } finally { world.dispose(); field.dispose(); release(); }
+});
+
+test('#1786 equal tints with different roughness and metalness never share a draw', async () => {
+  const {world,field}=physicalWorld(), assets=new Map(), shapes=[];
+  try {
+    for(const [i,[metallicFactor,roughnessFactor]] of [[0,.9],[0,.18],[.95,.18]].entries()){
+      const {bytes,row}=modelGlbFixture({materials:[{pbrMetallicRoughness:{metallicFactor,roughnessFactor}}]});
+      assets.set(row.asset_id,await decodeModelAsset(row,Uint8Array.from(bytes).buffer,false,false));
+      for(const x of [.1,.5]) shapes.push({id:String(shapes.length), asset_id:row.asset_id, x, y:i/4,
+        w:.1,h:.1,height_cm:72,elevation_cm:0,stock:{opacity:1}});
+    }
+    world.present(shapes,800,600,5,assets);
+    assert.deepEqual(world.stockBatches.children.map(({material:m})=>[m.metalness,m.roughness]),
+      [[0,.9],[0,.18],[.95,.18]]);
+    assert.equal(world.stockShadowCasters.children.length,6);
+    assert.equal(field.models.size,3);
+    world.dispose();
+    assert.equal(field.models.size,0);
+  } finally { world.dispose(); field.dispose(); }
 });

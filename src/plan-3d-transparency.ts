@@ -1,5 +1,5 @@
 import { Box3, BufferAttribute, BufferGeometry, Camera, DynamicDrawUsage, Frustum, FrontSide, Matrix3, Matrix4,
-  Mesh, MeshBasicMaterial, OrthographicCamera, Vector3 } from 'three';
+  Mesh, type MeshBasicMaterial, type MeshStandardMaterial, OrthographicCamera, Vector3 } from 'three';
 
 type Point = readonly [number, number, number];
 type Plane = Readonly<{ normal: Point; constant: number }>;
@@ -8,7 +8,8 @@ type Attribute = Readonly<{ name: string; fallback: readonly number[] }>;
 type Face = Readonly<{ points: readonly Vertex[]; plane: Plane; paint: number; source: number }>;
 type Run = { start: number; end: number; paint: number; plane?: Plane; source: number };
 type Node = Readonly<{ plane?: Plane; bounds: Box3; faces: readonly Run[]; low?: Node; high?: Node }>;
-type Surface = Mesh<BufferGeometry, MeshBasicMaterial>;
+type Paint = MeshBasicMaterial | MeshStandardMaterial;
+type Surface = Mesh<BufferGeometry, Paint>;
 
 const EPSILON = 1e-6;
 const UV_ATTRIBUTES = ['uv', 'uv1', 'uv2', 'uv3'];
@@ -61,8 +62,8 @@ function divide(plane: Plane, original: Face): [Face, Face] {
 }
 
 function collect(surfaces: readonly Surface[], attributes: readonly Attribute[], structuralCount: number) {
-  const paints: MeshBasicMaterial[] = [], faces: Face[] = [];
-  const palette = new Map<string | MeshBasicMaterial, number>();
+  const paints: Paint[] = [], faces: Face[] = [];
+  const palette = new Map<string | Paint, number>();
   const channels = attributes.reduce((sum, { fallback }) => sum + fallback.length, 0);
   let attributeWork = 3_000_000;
   const point = new Vector3(), normal = new Vector3(), normalMatrix = new Matrix3();
@@ -210,7 +211,7 @@ function partition(faces: readonly Face[], structuralCount: number, attributes: 
  * the former mesh order without confusing a near wall with a far one. */
 export class Plan3dTransparency {
   private sources: readonly Surface[] = [];
-  private mesh?: Mesh<BufferGeometry, MeshBasicMaterial[]>;
+  private mesh?: Mesh<BufferGeometry, Paint[]>;
   private root?: Node;
   private structuralCount = 0;
   private centers: Vector3[] = [];

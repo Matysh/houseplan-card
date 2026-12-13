@@ -32,10 +32,38 @@ masks and visible stock batching remain independent.
 Visible catalog meshes reuse prepared geometry by decoded asset and variant.
 Repeated opaque textured primitives with matching material state and no
 overlapping parts/placements can share a draw; MASK, BLEND and ambiguous depth
-remain on the original path. Custom GLB shading is unchanged. User-model
+remain on the original path. User-model
 previews reuse one independent WebGL context per document, release their own
 temporary resources after each draw and release the context after 30 seconds
 of inactivity. A lost preview context cannot invalidate the active 3D scene.
+
+## GLB surface materials (#1786)
+
+Only lit GLB meshes use the Three.js metallic-roughness material. House Plan
+still owns lamp and sun direction, attenuation, visibility through openings
+and the shadow atlas. A shared, filtered studio environment supplies reflections.
+It does not capture the live room. Authored occlusion replaces placement AO.
+Emissive surfaces do not cast light. Unlit materials ignore lighting.
+On devices without a suitable render target or on a failed shader program,
+the scene can use simpler GLB materials. No plan migration is required.
+
+For collection authors, export self-contained glTF 2.0 binary models.
+Use sRGB for base color and emissive maps, linear data for normal and
+occlusion/roughness/metallic maps (R/G/B respectively). Supply consistent
+vertex normals, tangent-space normal maps with matching UVs and tangents,
+and check seams and mirrored parts under moving light. Reuse textures and
+prefer UV0 for base color to allow repeated catalog parts to batch. Keep
+recolorable parts separate. Finishes change base color or pattern only.
+Check the original finish as well as a replacement. Use MASK for cutouts
+and BLEND for continuous alpha. A legacy SketchUp conversion that exports
+only diffuse color cannot recover original gloss or relief. Author these
+channels before export if they matter.
+
+Budget per floor for custom models is 192 packets, 500,000 triangles and
+24 million texels. Catalog furniture has a separate 384-packet allowance
+with the same triangle and texel ceilings. Repeated placements count toward
+triangles and packets, while shared model textures count once per asset.
+Avoid unique large maps for repeated items and test on a dense floor.
 
 ## Current renderer
 

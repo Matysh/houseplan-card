@@ -1985,6 +1985,8 @@ cycle: 30
 
 &emsp;&emsp;To place a custom object, open **Decor → 3D models** and upload a self-contained GLB 2.0 file up to 10 MiB. You can place the same file more than once. Use the ordinary decor properties to set length, width and rotation. **Height** is the model’s full size, and **Height above floor** is the distance to its lower edge. ZIP backups include model files.
 
+&emsp;&emsp;In 3D, catalog furniture and uploaded GLB models now show surface relief, gloss and metallic properties from the file. Existing placements update automatically. Changing a furniture finish replaces the base color or pattern and preserves relief and gloss. A file with only color data cannot supply missing surface details. Limited graphics hardware may show simpler materials. The 2D top view stays the same.
+
 &emsp;&emsp;3D is designed for devices with hardware graphics acceleration and a browser that supports WebGL 2. Large plans with many 3D furniture models are more demanding. If 3D is slow, press the cube button again or turn off **Show the plan in 3D** under **General settings → Appearance and background**. The 2D plan still shows live states and lets you control devices.
 
 &emsp;&emsp;If WebGL 2 is unavailable or the 3D scene cannot recover, House Plan shows the interactive 2D plan in the current session without reloading the page or changing your saved preference. Hiding wall borders also uses 2D. The shared 3D setting is off by default.

@@ -1,6 +1,6 @@
 import { Box3, Color, DepthTexture, DoubleSide, Matrix4, Mesh, MeshBasicMaterial,
   NearestFilter, NoBlending, OrthographicCamera, RedFormat, Scene, UnsignedIntType,
-  Vector3, Vector4, WebGLRenderTarget, type Group, type WebGLRenderer } from 'three';
+  Vector3, Vector4, WebGLRenderTarget, type Group, type Material, type WebGLRenderer } from 'three';
 
 const SAMPLES = 16;
 const TILE = 192;
@@ -53,9 +53,9 @@ export class LabModelAmbient {
     });
   }
 
-  apply(material: MeshBasicMaterial): void {
+  apply(material: Material): void {
     const compile = material.onBeforeCompile.bind(material);
-    const key = material.customProgramCacheKey();
+    const key = material.customProgramCacheKey.bind(material);
     material.onBeforeCompile = (shader, renderer) => {
       compile(shader, renderer);
       Object.assign(shader.uniforms, this.uniforms);
@@ -99,21 +99,24 @@ export class LabModelAmbient {
           }
           return .88 * (1.0 - .42 * blocked / max(total, .001));
         }
-      `).replace('outgoingLight = hpLit(outgoingLight, 1.0);',
+      `).replace('float hpOcclusion = 1.0;',
+        'float hpOcclusion = labModelAmbient(vHpWorld, normalize(vHpNormal) * (gl_FrontFacing ? 1.0 : -1.0));')
+        .replace('outgoingLight = hpLit(outgoingLight, 1.0);',
         'outgoingLight = hpLit(outgoingLight, labModelAmbient(vHpWorld, normalize(vHpNormal) * (gl_FrontFacing ? 1.0 : -1.0)));');
     };
-    material.customProgramCacheKey = () => key + ':lab-model-ambient-v1';
+    material.customProgramCacheKey = () => key() + ':lab-model-ambient-v1';
   }
 
-  static baseLight(material: MeshBasicMaterial): void {
+  static baseLight(material: Material): void {
     const compile = material.onBeforeCompile.bind(material);
-    const key = material.customProgramCacheKey();
+    const key = material.customProgramCacheKey.bind(material);
     material.onBeforeCompile = (shader, renderer) => {
       compile(shader, renderer);
-      shader.fragmentShader = shader.fragmentShader.replace('outgoingLight = hpLit(outgoingLight, 1.0);',
+      shader.fragmentShader = shader.fragmentShader.replace('float hpOcclusion = 1.0;', 'float hpOcclusion = .88;')
+        .replace('outgoingLight = hpLit(outgoingLight, 1.0);',
         'outgoingLight = hpLit(outgoingLight, .88);');
     };
-    material.customProgramCacheKey = () => key + ':model-ambient-base';
+    material.customProgramCacheKey = () => key() + ':model-ambient-base';
   }
 
   invalidate(): void { this.dirty = true; this.uniforms.uLabAoReady.value = false; }

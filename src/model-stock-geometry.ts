@@ -1,7 +1,7 @@
 import { Box3, Float32BufferAttribute, Matrix4, Mesh, Vector3, type BufferGeometry } from 'three';
 import type { LoadedModelAsset } from './model-assets';
 
-type Preparation = 'plain' | 'lit' | 'contrast-alpha';
+type Preparation = 'plain' | 'physical' | 'lit' | 'contrast-alpha';
 type Axis = 'x' | 'y' | 'z';
 const axes: readonly Axis[] = ['x', 'y', 'z'];
 const preparedByAsset = new WeakMap<LoadedModelAsset, Map<BufferGeometry, Map<Preparation, BufferGeometry>>>();
@@ -101,13 +101,13 @@ function prepare(source: BufferGeometry, kind: Preparation): BufferGeometry {
     const rgba = new Float32BufferAttribute(new Float32Array(previous.count * 4).fill(1), 4);
     for (let i = 0; i < previous.count; i++) rgba.setW(i, previous.getW(i));
     geometry.setAttribute('color', rgba);
-  } else if (kind === 'lit') {
+  } else if (kind === 'lit' || kind === 'physical') {
     if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals();
     const normals = geometry.getAttribute('normal');
     const channels = previous?.itemSize === 4 ? 4 : 3;
     const colors = new Float32Array(normals.count * channels);
     for (let i = 0; i < normals.count; i++) {
-      const shade = .76 + .20 * Math.max(0, normals.getY(i)) + .08 * normals.getX(i) - .08 * normals.getZ(i);
+      const shade = kind === 'physical' ? 1 : .76 + .20 * Math.max(0, normals.getY(i)) + .08 * normals.getX(i) - .08 * normals.getZ(i);
       colors[i * channels] = (previous?.getX(i) ?? 1) * shade;
       colors[i * channels + 1] = (previous?.getY(i) ?? 1) * shade;
       colors[i * channels + 2] = (previous?.getZ(i) ?? 1) * shade;
@@ -119,10 +119,10 @@ function prepare(source: BufferGeometry, kind: Preparation): BufferGeometry {
 }
 
 export function prepareModelGeometry(source: BufferGeometry, lit: boolean, contrast: boolean,
-  stockAsset?: LoadedModelAsset): BufferGeometry {
+  stockAsset?: LoadedModelAsset, physical = false): BufferGeometry {
   const kind: Preparation = contrast ? source.getAttribute('color')?.itemSize === 4 ? 'contrast-alpha' : 'plain'
-    : lit ? 'lit' : 'plain';
-  // User GLBs keep the existing independent prepared buffers and shading path.
+    : lit ? physical ? 'physical' : 'lit' : 'plain';
+  // User GLBs keep independent prepared buffers.
   if (!stockAsset) return prepare(source, kind);
   if (kind === 'plain') {
     stockOwned.add(source);

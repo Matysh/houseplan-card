@@ -3,7 +3,7 @@ import { LabModelWorld } from './lab-models';
 import type { LoadedModelAsset } from './model-assets';
 import { ICON_DEPTH_RATIO } from './marker-height';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
-  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, OneFactor, OneMinusSrcAlphaFactor,
+  FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
   PlaneGeometry, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
 import { union, type Geom } from 'polyclip-ts';
 import { gridVisualUnits } from './grid-scale';
@@ -347,6 +347,12 @@ function rimFaces(source: readonly PlanPoint[], width: number, top: number, low:
   });
 }
 
+// Only the detached color output can detect driver program failures.
+const modelFallbacks = new WeakMap<Scene, () => boolean>();
+export function simplifyPlan3dModels(scene: Scene): boolean {
+  return modelFallbacks.get(scene)?.() ?? false;
+}
+
 /** Owns resident physical meshes and material state for one plan. Only the
  * changed group is replaced on a topology, opening or furniture update. */
 export class Plan3dWorld {
@@ -420,7 +426,7 @@ export class Plan3dWorld {
   private transparencyEnabled = false;
   private transparencyDirty = true;
   get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
-  private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
+  private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial | MeshStandardMaterial>[] = [];
   private structureKey: readonly unknown[] = [];
   private openingKey: readonly unknown[] = [];
   private furnitureKey: readonly unknown[] = [];
@@ -436,7 +442,16 @@ export class Plan3dWorld {
       () => installFurnitureBatchPaint(this.light.material({ ...batchedGlass, side: FrontSide })),
       () => installFurnitureBatchPaint(new MeshBasicMaterial({ ...batchedGlass, side: DoubleSide, toneMapped: false })),
     );
-    this.labModels=new LabModelWorld(changed, params => this.light.material(params));this.scene.add(this.labModels.group, this.labModels.stockBatches, this.roofWindows.group);
+    this.labModels = new LabModelWorld(changed, params => this.light.material(params),
+      source => this.light.modelMaterial(source));
+    this.scene.add(this.labModels.group, this.labModels.stockBatches, this.roofWindows.group);
+    modelFallbacks.set(this.scene, () => {
+      if (!this.labModels.useSimpleMaterials()) return false;
+      this.light.invalidateModels();
+      this.registerModels();
+      this.updateShadowGeometry();
+      return true;
+    });
     this.markers = new Plan3dMarkerLayer(document);
     this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
@@ -444,10 +459,13 @@ export class Plan3dWorld {
       // Reconfiguring the shared context keeps CPU scenes and presentation
       // canvases, but a new renderer has none of their GPU-generated maps.
       if (this.renderedBy && this.renderedBy !== _renderer) this.invalidatePhysicalShadows();
+      if (this.hasModels && !_renderer.extensions.has('EXT_color_buffer_float') &&
+          !_renderer.extensions.has('EXT_color_buffer_half_float')) simplifyPlan3dModels(this.scene);
       this.renderedBy = _renderer;
       // A geometry-only bootstrap frame would allocate a depth atlas and
       // immediately replace its contents when the furniture catalogue arrives.
       if (!this.furnitureLoading) this.light.shadows.prepare(_renderer);
+      this.light.prepareModels(_renderer);
       this.labModels.prepareAmbient(_renderer);
       this.markers.prepare(camera);
       this.syncTransparency();
@@ -456,7 +474,7 @@ export class Plan3dWorld {
     };
   }
 
-  invalidatePhysicalShadows(): void { this.light.shadows.invalidate(); this.labModels.invalidateAmbient(); }
+  invalidatePhysicalShadows(): void { this.light.shadows.invalidate(); this.light.invalidateModels(); this.labModels.invalidateAmbient(); }
 
   presentMarkers(markers: readonly Plan3dMarker[], density: number, raster?: MarkerRaster): void {
     this.markers.present(markers, density, raster);
@@ -1282,6 +1300,22 @@ export class Plan3dWorld {
     return active;
   }
 
+  private registerModels(): void {
+    const glass: typeof this.modelGlass = [];
+    const registerModel = (object: import('three').Object3D) => {
+      if (!(object instanceof Mesh)) return;
+      object.userData.plan3dModel = true;
+      if (object.renderOrder === 0 && object.geometry instanceof BufferGeometry
+          && (object.material instanceof MeshBasicMaterial || object.material instanceof MeshStandardMaterial)
+          && object.material.visible && object.material.transparent)
+        glass.push(object);
+    };
+    this.labModels.group.traverseVisible(registerModel);
+    this.labModels.stockBatches.traverseVisible(registerModel);
+    this.modelGlass = glass;
+    this.transparencyDirty = true;
+  }
+
   private updateShadowGeometry(): void {
     this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);
   }
@@ -1292,18 +1326,7 @@ export class Plan3dWorld {
     this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
       input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
     if (this.labModels.shadowKey !== previousModels) {
-      const glass: typeof this.modelGlass = [];
-      const registerModel = (object: import('three').Object3D) => {
-        if (!(object instanceof Mesh)) return;
-        object.userData.plan3dModel = true;
-        if (object.renderOrder === 0 && object.geometry instanceof BufferGeometry
-            && object.material instanceof MeshBasicMaterial && object.material.visible && object.material.transparent)
-          glass.push(object);
-      };
-      this.labModels.group.traverseVisible(registerModel);
-      this.labModels.stockBatches.traverseVisible(registerModel);
-      this.modelGlass = glass;
-      this.transparencyDirty = true;
+      this.registerModels();
     }
     this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
     const paper = contrastColors?.paper ?? input.paper;
@@ -1435,6 +1458,7 @@ export class Plan3dWorld {
     this.liftingGates.clear();
     this.gateLifts.clear();
     this.roofWindows.dispose();
+    modelFallbacks.delete(this.scene);
     this.labModels.dispose();
     this.modelGlass = [];
     this.replace(this.furniture, []);
