@@ -14,6 +14,7 @@ const bundle = await rollup({
     openings: 'test-build/iso-openings.js',
     viewport: 'test-build/plan-3d-viewport.js',
     world: 'test-build/plan-3d-world.js',
+    neutral: 'demo/helpers/plan-3d-neutral-grain.mjs',
   },
   plugins: [nodeResolve(), json()],
 });
@@ -40,7 +41,9 @@ try {
     const { buildIsoOpeningBasis, projectIsoOpening, projectIsoOpeningStructure } = await import('http://solar-door.test/openings.js');
     const { Plan3dViewport } = await import('http://solar-door.test/viewport.js');
     const canvas = document.body.appendChild(document.createElement('canvas'));
-    const plan = new Plan3dWorld(document, .005);
+    // Isolate solar banding from intentional plank seams and fibres.
+    const { neutralGrain } = await import('http://solar-door.test/neutral.js');
+    const plan = new Plan3dWorld(document, .005, undefined, neutralGrain);
     const context = canvas.getContext('2d');
     const ready = plan.scene.onBeforeRender;
     let paint, ignoreCasters = false;

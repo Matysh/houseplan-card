@@ -10,6 +10,7 @@ import { finish, watchPage } from './serve.mjs';
 const bundle = await rollup({ input: {
   engine: 'node_modules/three/build/three.module.js',
   world: 'test-build/plan-3d-world.js',
+  neutral: 'demo/helpers/plan-3d-neutral-grain.mjs',
   openings: 'test-build/iso-openings.js',
   viewport: 'test-build/plan-3d-viewport.js',
 }, plugins: [nodeResolve(), json()] });
@@ -29,7 +30,7 @@ try {
   await page.goto('http://shadow-shader.test/');
   const evidence = await page.evaluate(async () => {
     const T = await import('http://shadow-shader.test/engine.js');
-    const { Plan3dWorld } = await import('http://shadow-shader.test/world.js');
+    const { Plan3dWorld, plan3dStartupShaderScene } = await import('http://shadow-shader.test/world.js');
     const { Plan3dViewport } = await import('http://shadow-shader.test/viewport.js');
     const { buildIsoOpeningBasis, projectIsoOpeningStructure } = await import('http://shadow-shader.test/openings.js');
     const size = 256;
@@ -154,18 +155,20 @@ try {
 
     // Both texture readback and depth passes use the real browser pipeline.
     // Do not infer the amount of work from the final image alone.
-    // #1792 Keep the atlas comparison on the original uniform floor.
-    // 0.5 is the exact identity multiplier. Use the same receiver programs,
-    // shadow passes and texture bindings without amplifying subpixel atlas
-    // rounding. Also measure the textured variant independently below.
-    const atlasWorld = () => {
-      const world = new Plan3dWorld(document, .005);
-      const neutral = new T.DataTexture(new Uint16Array([T.DataUtils.toHalfFloat(.5)]), 1, 1, T.RedFormat, T.HalfFloatType);
-      neutral.needsUpdate = true;
-      world.light.grains.floor = neutral;
-      return world;
-    };
+    // #1792 Keep the exact atlas comparison on uniform paper.
+    // Also measure the textured variant independently below.
+    const { neutralGrain } = await import('http://shadow-shader.test/neutral.js');
+    const atlasWorld = () => new Plan3dWorld(document, .005, undefined, neutralGrain);
     const floor = atlasWorld();
+    const startup = plan3dStartupShaderScene(document);
+    const cap = floor.light.material({}, true);
+    const side = floor.light.material({}, true, false, false, 'wall');
+    const prepared = new Set(startup.scene.children.map(mesh => mesh.material.customProgramCacheKey()));
+    const warmWalls = cap.customProgramCacheKey() !== side.customProgramCacheKey()
+      && [cap, side].every(material => prepared.has(material.customProgramCacheKey()));
+    cap.dispose();
+    side.dispose();
+    startup.dispose();
     const viewportCanvas = document.createElement('canvas');
     // Keep repeated pixel reads on one canvas backend from the first paint.
     viewportCanvas.getContext('2d',{willReadFrequently:true});
@@ -335,7 +338,7 @@ try {
       if (!floorDisposed) floor.dispose();
       viewportCanvas.remove();
     }
-    return { transition, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
+    return { transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
       rewritten: reference.rewritten, referenceConstructors: reference.constructors,
       errors: [...actual.shaderFailures, ...reference.shaderFailures, ...lateUv.shaderFailures],
       different: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
@@ -345,6 +348,7 @@ try {
       shadowPixels: Object.fromEntries(['lamp', 'sun'].map(mode =>
         [mode, diff(actual.frames[mode], actual.frames[`${mode}WithoutShadows`])])), reuse };
   });
+  assert.ok(evidence.warmWalls, 'startup covers both flat low-wall caps and plaster sides');
   assert.equal(evidence.rejectedConstructors, 0, 'GLSL sent to WebGL must contain no array constructor');
   assert.deepEqual(evidence.errors, []);
   for (const mode of ['direct', 'depth']) {

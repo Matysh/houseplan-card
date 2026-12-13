@@ -14,6 +14,7 @@ const bundle = await rollup({
     assets: 'test-build/model-assets.js',
     viewport: 'test-build/plan-3d-viewport.js',
     world: 'test-build/plan-3d-world.js',
+    neutral: 'demo/helpers/plan-3d-neutral-grain.mjs',
     openings: 'test-build/iso-openings.js',
     solar: 'test-build/iso-sun.js',
     transparency: 'test-build/plan-3d-transparency.js',
@@ -1083,12 +1084,11 @@ try {
       physical: { walls: [], floor: [[[[-100, -30], [100, -30], [100, 145], [-100, 145]]]],
         openings: [], openingSurfaces: [] },
       display: { color: '#888888', opacity: 1, wallFill: { c: '#888888', a: 1 } },
-      // Measure the solar penumbra on uniform paper. A board joint also
-      // crosses the 90% threshold and cannot serve as a lighting edge.
-      contrastColors: { ink: '#ffffff', paper: '#252525' },
       paper: '#252525', rooms: [], panels: [], furniture: [], cellCm: 5, visualScale: 1, decorWidth: 1000, decorHeight: 1000,
     };
-    const plan = new Plan3dWorld(document, .005);
+    // A board joint can cross the 90% threshold before the penumbra.
+    const { neutralGrain } = await import('http://plan-3d.test/neutral.js');
+    const plan = new Plan3dWorld(document, .005, undefined, neutralGrain);
     const canvas = document.createElement('canvas');
     document.body.append(canvas);
     let painted;

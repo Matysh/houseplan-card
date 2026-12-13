@@ -458,7 +458,7 @@ export class Plan3dLightField {
   private studio?: WebGLRenderTarget;
   private readonly models = new Set<MeshStandardMaterial>();
 
-  constructor(document: Document, normalOffset: number) {
+  constructor(document: Document, normalOffset: number, private readonly createGrain = grainTexture) {
     const floorMask = document.createElement('canvas');
     floorMask.width = floorMask.height = this.tile;
     const context = floorMask.getContext('2d', { willReadFrequently: true });
@@ -771,7 +771,7 @@ export class Plan3dLightField {
         return;
       }
       if (grain) {
-        shader.uniforms.uHpGrain = { value: this.grains[grain] ??= grainTexture(grain) };
+        shader.uniforms.uHpGrain = { value: this.grains[grain] ??= this.createGrain(grain) };
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', '#include <common>\nuniform sampler2D uHpGrain;');
       }

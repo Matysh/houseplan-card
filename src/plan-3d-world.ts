@@ -23,7 +23,7 @@ import type { SpaceDisplay } from './logic';
 import { stairRail } from './stair-rail';
 import type { stairFinishes } from './stairs';
 import { straightStairInk, type PhysicalStairVolume } from './stairs-volume';
-import type { SurfaceGrain } from './plan-3d-surface-grain';
+import type { grainTexture, SurfaceGrain } from './plan-3d-surface-grain';
 import { Plan3dLightField, type Plan3dLight } from './plan-3d-light-field';
 import { planFaceMesh, planPrismMesh, type Plan3dVertex } from './plan-3d-mesh';
 import { plan3dCladWallSides, plan3dOpeningSurfaces, plan3dWallCaps, plan3dWallInk, plan3dWallShell } from './plan-3d-wall-shell';
@@ -217,6 +217,7 @@ export function plan3dStartupShaderScene(document: Document): { scene: Scene; di
   const transparent = { ...solid, transparent: true, depthWrite: false };
   const materials: [MeshBasicMaterial, BufferGeometry][] = [
     [light.material(solid), plate],
+    [light.material(solid, true), plate], // Low wall caps still use the flat architectural receiver.
     [light.material(solid, true, false, false, 'wall'), plate],
     [light.material(solid, false, true, false, 'floor'), plate],
     [light.material(transparent, false, true, false, 'floor'), plate],
@@ -442,8 +443,9 @@ export class Plan3dWorld {
   private stairKey: readonly unknown[] = [];
   private readonly ribbonMeshes = new Map<string, { geometry: readonly unknown[]; body: Mesh; core: Mesh<BufferGeometry, MeshBasicMaterial> }>();
 
-  constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void) {
-    this.light = new Plan3dLightField(document, normalOffset);
+  constructor(private readonly document: Document, normalOffset: number, private readonly changed?: () => void,
+    createGrain?: typeof grainTexture) {
+    this.light = new Plan3dLightField(document, normalOffset, createGrain);
     const batchedGlass = { transparent: true, depthWrite: false, forceSinglePass: true };
     this.furnitureBatches = new Plan3dFurnitureBatches(
       () => installFurnitureBatchPaint(this.light.material({ ...batchedGlass, side: FrontSide })),
