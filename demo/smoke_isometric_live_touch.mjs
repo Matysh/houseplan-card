@@ -132,18 +132,21 @@ const out = await page.evaluate(async () => {
   const flatVacuumTrailD = root(original).querySelector('.vactrail path.core[data-vacuum-owner="iso-vacuum"]')?.getAttribute('d') || '';
   // Deliver the Display setting through the real config subscription. Wait
   // for both its revision and an interactive 3D frame on the software GPU.
-  const next = structuredClone(original._serverCfg);
-  next.settings = { ...next.settings, volumetric_view: true };
-  const revision = window.__pushServerConfig(next);
-  const ready = () => original._cfgRev >= revision && window.__servedRevision.config >= revision
-    && !!root(original).querySelector('.stage.projection-iso') && window.__hp3dInputReady(original);
-  const deadline = performance.now() + 15000;
-  while (!ready()) {
-    if (performance.now() > deadline) {
-      throw new Error(`The first 3D frame did not accept input (revision ${original._cfgRev}/${revision}, transition ${original._modeTransitionBusy})`);
+  const enter3d = async () => {
+    const next = structuredClone(original._serverCfg);
+    next.settings = { ...next.settings, volumetric_view: true };
+    const revision = window.__pushServerConfig(next);
+    const ready = () => original._cfgRev >= revision && window.__servedRevision.config >= revision
+      && !!root(original).querySelector('.stage.projection-iso') && window.__hp3dInputReady(original);
+    const deadline = performance.now() + 15000;
+    while (!ready()) {
+      if (performance.now() > deadline) {
+        throw new Error(`The first 3D frame did not accept input (revision ${original._cfgRev}/${revision}, transition ${original._modeTransitionBusy})`);
+      }
+      await wait(20);
     }
-    await wait(20);
-  }
+  };
+  await enter3d();
   configSpace = original._serverCfg.spaces.find((space) => space.id === 'f1');
   await ensureIsoRuntime(original);
   await window.__hpTest.settled();
@@ -421,7 +424,8 @@ const out = await page.evaluate(async () => {
   await frame();
   result.flatIsoActionParity = calls.length === 2
     && JSON.stringify(calls[0]) === JSON.stringify(calls[1]);
-  await window.__hpTest.setVolumetricView(true);
+  await enter3d();
+  await window.__hpTest.settled();
   configSpace = original._serverCfg.spaces.find((space) => space.id === 'f1');
 
   const stage = root(original).querySelector('.stage');
@@ -464,7 +468,12 @@ const out = await page.evaluate(async () => {
     && getComputedStyle(sceneSurface).pointerEvents === 'none' && sceneSurface.getAttribute('aria-hidden') === 'true'
     && !original._openingDialog && !original._openingInfo && original._mode === 'view' && calls.length === 2;
 
-  const device = root(original).querySelector('[data-hp="device"]');
+  // Pinch changes the camera. DOM order includes occluded anchors. Hold a
+  // visible marker and verify the identity of the card opened by the gesture.
+  const device = [...root(original).querySelectorAll('[data-hp="device"]')].find(node => {
+    const {left,top,width,height} = node.getBoundingClientRect();
+    return node.dataset.id && original._plan3dHost.pick(left+width/2,top+height/2) === node.dataset.id;
+  });
   if (device) {
     const rect = device.getBoundingClientRect();
     device.dispatchEvent(new PointerEvent('pointerdown', {
@@ -473,7 +482,7 @@ const out = await page.evaluate(async () => {
       button: 0, buttons: 1,
     }));
     await wait(700);
-    result.touchLongPressHitsDevice = !!original._infoCard;
+    result.touchLongPressHitsDevice = original._infoCard?.id === device.dataset.id;
     device.dispatchEvent(new PointerEvent('pointerup', {
       bubbles: true, composed: true, pointerId: 8901, pointerType: 'touch',
       clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
