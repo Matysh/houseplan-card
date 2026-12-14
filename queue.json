@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42348,
+  "revision": 42349,
   "nextTicket": 1011,
   "nextFence": 1011,
   "tasks": {
@@ -8165,7 +8165,7 @@
   },
   "devWebhook": {
     "sourceSha": "976c37ee191843a310de79ae4438dbd84fe70453",
-    "status": "pending",
+    "status": "delivered",
     "integrationTree": "1550955c591b0d492ad6a3549bd117b577a2f9d2"
   }
 }
