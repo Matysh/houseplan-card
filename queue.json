@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42557,
+  "revision": 42558,
   "nextTicket": 1016,
   "nextFence": 1016,
   "tasks": {
@@ -7202,7 +7202,7 @@
       "ownerDecision": null,
       "ticket": 1015,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797273681221,
       "reviewEntry": 1,
       "patchId": "2472de360c22db86852e4c1e5e964abc43b2d2fd",
@@ -7230,7 +7230,17 @@
         "src/vacuum.ts",
         "test/vacuum-ecovacs-client.test.mjs",
         "tests_backend/test_ha_vacuum_roborock.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261214T183615297-a05e6333",
+        "requestId": "s6:1809:7ab1fe5e1c3c5e06763f91daee0e84da",
+        "runId": 49361754994,
+        "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
+        "status": "passed",
+        "finishedAt": "2026-12-14T18:40:59.590Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49361754994",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8166,9 +8176,9 @@
     "fence": 1015,
     "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
     "expectedBase": "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797273687948,
-    "expiresAt": 1797273994808,
+    "expiresAt": 1797277301743,
     "patchId": "2472de360c22db86852e4c1e5e964abc43b2d2fd"
   },
   "events": {
@@ -8230,6 +8240,35 @@
         "layer": "product",
         "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
         "phase": "sync"
+      }
+    },
+    "finish:9b68d05f-5366-4156-8897-b2f076b6c7db:finish:3:s6-complete": {
+      "digest": "5516589ce0e4111f878c0b3dabd19559f8757336b8cb6f46a868dba4284b458e",
+      "issue": 1809,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1809,
+        "at": 1797273701743,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
+        "phase": "review",
+        "evidence": {
+          "id": "20261214T183615297-a05e6333",
+          "requestId": "s6:1809:7ab1fe5e1c3c5e06763f91daee0e84da",
+          "runId": 49361754994,
+          "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
+          "status": "passed",
+          "finishedAt": "2026-12-14T18:40:59.590Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49361754994",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Карта Roborock `image.*` появилась в выборе источника, включая маркер с привязкой к одной сущности. Используются общие чтение, подгонка, маршрутизация и запись пути. Превью доступно редактору по сохранённой привязке. Вызовов сервисов пылесоса, распознавания PNG и новой обязательной зависимости нет.\n\nПросьба особенно проверить границы в `vacuum_roborock.py` и переходы записи. У Q7 карта сверяется по активному ID и SCMap, изначальный currentPose нужен из-за подстановки базы в map_data. V1 проверяет текущий map_flag и геометрию сетки. Q10 использует калибровку самого рендера в координатах trace. Неопределённые данные не должны давать ложного движения. Внутренние API Roborock могут измениться.\n\nЛокально проверены HA 2026.12.2, python-roborock 7.26.1 и vacuum-map-parser-roborock 0.1.5. Воспроизведён [записанный B01-кадр](https://github.com/Python-roborock/python-roborock/blob/v7.26.1/tests/map/testdata/raw-mqtt-map301.bin.inflated.bin.gz) через MapContentTrait, RoborockMapQ7 и публичный Image API, с имитацией времени исходного снимка и обновления кэша. Максимальная ошибка 2 212 точек относительно рендера меньше 10⁻¹⁰ px. Изменение позы на 10 см передано корректно, удаление currentPose подавляет подставленную базу. V1 и Q10 проверены синтетически. Профильные тесты дали 367 backend и 193 Node без отказов, прошли Ruff, mypy и Chromium smoke с выбором, подгонкой, сохранением и движением. Выборка S6 включает адресные тесты.\n\nОграничения. Пользователь подтвердил Q7 L5+, штатную интеграцию и линию поверх зон. Физического робота на стенде нет. Частота обновлений, реальная уборка и возврат на базу именно этой модели пока не подтверждены. [План приёмки и E2E перед бетой](https://github.com/Matysh/houseplan-e2e/issues/204). Публичный сайт находится в отдельном репозитории, поддержку до релиза не объявляем.\n\nПовтор S6. В первом расширенном прогоне отказ проверки #436 воспроизведён локально. Перенёс импорт HA в начало файла тестов, чтобы сборщик видел зависимость. Проверка качества и новый модуль вместе прошли локально, 19/19. Продуктовый код не менялся.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
