@@ -38,6 +38,32 @@ class Snapshot:
         return f"{self.family}-{self.map_id}"
 
 
+@dataclass(frozen=True, slots=True)
+class Reading(EcovacsMap):
+    expires: float
+    job_id: str | None
+
+    def remaining(self) -> float:
+        return self.expires - time.time()
+
+
+@dataclass(slots=True)
+class TraceGuard:
+    """Q10 renders a new map with the previous independent trace until its next push."""
+
+    packet: Any = None
+    owner: str | None = None
+
+    def accepts(self, frame: Snapshot) -> bool:
+        if frame.family != "q10" or frame.extra is None:
+            return True
+        if self.packet is not frame.extra:
+            self.packet, self.owner = frame.extra, frame.key
+        elif self.owner != frame.key:
+            self.owner = None
+        return self.owner == frame.key
+
+
 def snapshot(entity: Any) -> Snapshot:
     """Only synchronous cache lookups here. Never retain a coordinator across reloads."""
     coordinator = entity.coordinator
@@ -115,7 +141,8 @@ def _q7(frame: Snapshot, now: float):
     pos = xy(raw.currentPose) if live else None
     points = raw.historyPose.points if pos else ()
     _require(len(points) <= MAX_POINTS, "limited")
-    return width, height, bounds, pos, [[xy(point) for point in points]]
+    uploaded = raw.mapExtInfo.mapUploadDate if raw.mapExtInfo.HasField("mapUploadDate") else now
+    return (width, height, bounds, pos, [[xy(point) for point in points]]), uploaded
 
 
 def _v1(data: Any):
@@ -158,17 +185,23 @@ def _q10(packet: Any, trace: Any):
     return packet.width, packet.height, bounds, xy(trace.robot_position), [[xy(p) for p in trace.points]]
 
 
-def decode(frame: Snapshot, now: float) -> EcovacsMap:
+def decode(frame: Snapshot, now: float) -> Reading:
     """Runs in the executor. Return only bounded coordinates and sanitised PNG."""
     _require(24 <= len(frame.png) <= MAX_PNG_BYTES, "limited")
     png = _png("data:image/png;base64," + base64.b64encode(frame.png).decode("ascii"))
+    expires = (frame.updated if frame.updated is not None else now) + 180
+    job_id = None
     if frame.family == "q7":
-        result = _q7(frame, now)
+        result, uploaded = _q7(frame, now)
+        expires = min(expires, uploaded + 180)
     elif frame.family == "v1":
         result = _v1(frame.data)
     else:
         _require(frame.family == "q10", "unsupported")
         result = _q10(frame.data, frame.extra)
+        sequence = frame.extra.sequence
+        _require(type(sequence) is int and 0 <= sequence <= 255)
+        job_id = f"q10-{sequence}"
     width, height, bounds, pos, lines = result
     w, h = struct.unpack_from(">II", frame.png, 16)
     _require(width > 0 and height > 0 and w * height == h * width and _finite(*bounds))
@@ -196,7 +229,8 @@ def decode(frame: Snapshot, now: float) -> EcovacsMap:
                 _require(len(paths) < MAX_SEGMENTS, "limited")
                 paths.append(segment)
             segment.append(point)
-    return EcovacsMap(position, paths, bounds, hashlib.sha256(frame.png).hexdigest(), png, None)
+    return Reading(position, paths, bounds, hashlib.sha256(frame.png).hexdigest(), png, None,
+                   expires, job_id if position else None)
 
 
 async def read(hass: Any, source: str) -> EcovacsMap:
@@ -204,7 +238,11 @@ async def read(hass: Any, source: str) -> EcovacsMap:
 
     frame = current(hass, source)
     image = await async_get_image(hass, source, timeout=10)
-    _require(image.content_type == "image/png" and image.content == frame.png, "stale")
+    # HA 2026.12.2 V1 inherits ImageEntity's JPEG label for a PNG payload.
+    # Require the exact cached bytes and validate the PNG itself in decode().
+    _require(image.content == frame.png, "stale")
+    _require(image.content_type == "image/png" or
+             (frame.family == "v1" and image.content_type == "image/jpeg"), "unsupported")
     try:
         value = await hass.async_add_executor_job(decode, frame, time.time())
     except EcovacsRejected:

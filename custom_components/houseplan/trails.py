@@ -943,6 +943,20 @@ class TrailRecorder:
             vac_entry = registry.async_get(vac) if registry is not None and hasattr(registry, "async_get") else None
             if getattr(vac_entry, "disabled_by", None) is not None:
                 st_vac = None
+            job_id = None
+            if getattr(entry, "platform", None) == "roborock" and src.startswith("image."):
+                lease = self.ecovacs.sources.get(src)
+                if st_vac and st_vac.state in MOVING_STATES:
+                    projection = self.ecovacs.telemetry(src)
+                    if projection is None and lease and not lease.reason and (lease.pending or lease.task):
+                        # A new image revision is decoded asynchronously. Its completion
+                        # samples the pose or marks a real gap on failure.
+                        continue
+                    if not projection or not projection["vacuum_position"]:
+                        if marker not in self.explicit_route_markers or self._current_route_source(marker) == src:
+                            self.book.mark_gap(marker)
+                        continue
+                job_id = self.ecovacs.job_id(src)
             st_src = self._source_state(src)
             native = self._native_channel(src, st_src, vac)
             validity = self.collector.channel_validity(src, vac, st_src.attributes.get("path") if st_src else None)
@@ -1013,9 +1027,10 @@ class TrailRecorder:
                     map_id = resolve_map_id(st_src.attributes, st_vac.attributes)
                     route_id = str(owner["id"]) if owner else self._route_id(marker, src, map_id)
                     current = (self.book.data.get(marker) or {}).get("current")
-                    if route_id and not same_run_identity(current, route_id, map_id, src,
-                                                          legacy=marker not in self.explicit_route_markers):
-                        self.book.ensure_run(marker, map_id, now, route_id, src,
+                    if route_id and (not same_run_identity(current, route_id, map_id, src,
+                                                          legacy=marker not in self.explicit_route_markers)
+                                     or job_id and (current or {}).get("_job_id") != job_id):
+                        self.book.ensure_run(marker, map_id, now, route_id, src, job_id,
                                              legacy=marker not in self.explicit_route_markers, native=True)
                         changed = True
                 changed |= self.book.end_run(marker, now)
@@ -1029,7 +1044,7 @@ class TrailRecorder:
             route_id = str(owner["id"]) if owner else self._route_id(marker, src, map_id)
             if route_id:
                 before = (self.book.data.get(marker) or {}).get("current")
-                if native and validity is None and before and same_run_identity(before, route_id, map_id, src,
+                if native and not job_id and validity is None and before and same_run_identity(before, route_id, map_id, src,
                                 legacy=marker not in self.explicit_route_markers) \
                         and (before.get("quality") or {}).get("source") != "native":
                     # Classification is asynchronous. Do not consume dock proof
@@ -1037,7 +1052,7 @@ class TrailRecorder:
                     # proves native authority (or fails back to sampled data).
                     continue
                 cur, resumed = self.book.ensure_run(
-                    marker, map_id, now, route_id, src, legacy=marker not in self.explicit_route_markers,
+                    marker, map_id, now, route_id, src, job_id, legacy=marker not in self.explicit_route_markers,
                     native=native, apply_policy=True)
                 changed |= before is not cur or resumed
             raw = attrs.get("vacuum_position") or attrs.get("robot_position")

@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
@@ -47,6 +47,9 @@ class _Source:
     finals: list[float] = field(default_factory=list)
     deadline: float | None = None
     pending: bool = False
+    trace: vacuum_roborock.TraceGuard = field(default_factory=vacuum_roborock.TraceGuard)
+    expiry: Callable[[], None] | None = None
+    docked: tuple[str, str] | None = None
 
 
 def ecovacs_pair(hass: HomeAssistant, source: str, vacuum: str) -> bool:
@@ -116,6 +119,8 @@ class EcovacsReader:
                 frame = vacuum_roborock.current(self.hass, source.source)
             except EcovacsRejected:
                 return None
+            if not source.trace.accepts(frame):
+                return None
             return frame.key, image.last_updated.isoformat()
         map_id = image.attributes.get("map_name")
         if map_id is None:
@@ -135,6 +140,7 @@ class EcovacsReader:
                     expected[source] = vacuum
         for source, old in list(self.sources.items()):
             if expected.get(source) != old.vacuum:
+                self._cancel_expiry(old)
                 self._cancel(old)
                 del self.sources[source]
                 self.changed(source)
@@ -152,9 +158,38 @@ class EcovacsReader:
             lease.timer()
             lease.timer = None
 
+    def _cancel_expiry(self, lease: _Source) -> None:
+        if lease.expiry:
+            lease.expiry()
+            lease.expiry = None
+
+    def _accept(self, lease: _Source, identity: tuple[str, str], value: EcovacsMap) -> None:
+        self._cancel_expiry(lease)
+        if isinstance(value, vacuum_roborock.Reading) and value.position:
+            old = lease.value
+            if isinstance(old, vacuum_roborock.Reading) and lease.identity == identity:
+                # A poll of the same revision cannot extend the lifetime of a pose.
+                value = replace(value, expires=min(old.expires, value.expires))
+            reading = value
+
+            @callback
+            def expire(_now: Any) -> None:
+                if not self.closed and lease.value is reading and self.sources.get(lease.source) is lease:
+                    lease.expiry = None
+                    lease.value = replace(reading, position=None, paths=[], job_id=None)
+                    self.changed(lease.source)
+
+            if reading.remaining() > 0:
+                lease.expiry = async_call_later(self.hass, reading.remaining(), expire)
+            else:
+                value = replace(reading, position=None, paths=[], job_id=None)
+        lease.value = value
+        lease.identity = identity
+
     def close(self) -> None:
         self.closed = True
         for lease in self.sources.values():
+            self._cancel_expiry(lease)
             self._cancel(lease)
         # Reads may own executor work: neither timeout nor reload cancels it.
 
@@ -171,17 +206,22 @@ class EcovacsReader:
             if ecovacs_pair(self.hass, source, lease.vacuum) and \
                     getattr(er.async_get(self.hass).async_get(source), "platform", None) == "roborock":
                 try:
-                    vacuum_roborock.current(self.hass, source)
+                    if not lease.trace.accepts(vacuum_roborock.current(self.hass, source)):
+                        reason = "inactive_map"
                 except EcovacsRejected as exc:
                     reason = str(exc)
             self._fail(lease, reason)
             return
         if lease.identity and lease.identity[0] != identity[0]:
+            self._cancel_expiry(lease)
             lease.value = None
             lease.identity = None
             lease.attempt += 1
             self.changed(source)
-        moving = getattr(self.hass.states.get(lease.vacuum), "state", None) in MOVING
+        state = getattr(self.hass.states.get(lease.vacuum), "state", None)
+        if state == "docked":
+            lease.docked = identity
+        moving = state in MOVING
         if lease.moving and not moving:
             now = self.clock()
             lease.finals = [now, now + 15, now + 45]
@@ -292,8 +332,7 @@ class EcovacsReader:
                     self._backoff(lease)
             else:
                 if current:
-                    lease.value = value
-                    lease.identity = identity
+                    self._accept(lease, identity, value)
                     lease.reason = None
                     lease.retry = 0
                     lease.failures = 0
@@ -313,18 +352,30 @@ class EcovacsReader:
         lease.retry = self.clock() + BACKOFF_S[min(lease.failures, len(BACKOFF_S) - 1)]
         lease.failures += 1
 
+    def _live(self, lease: _Source) -> bool:
+        if isinstance(lease.value, vacuum_roborock.Reading):
+            return lease.value.remaining() > 0 and not (lease.moving and lease.docked == lease.identity)
+        return True
+
+    def job_id(self, source: str) -> str | None:
+        lease = self.sources.get(source)
+        if lease and isinstance(lease.value, vacuum_roborock.Reading) and self._live(lease) \
+                and not lease.reason and lease.identity and self._identity(lease) == lease.identity:
+            return lease.value.job_id
+        return None
+
     def telemetry(self, source: str) -> dict[str, Any] | None:
         lease = self.sources.get(source)
         if not lease or lease.reason or not lease.value or not lease.identity or self._identity(lease) != lease.identity:
             return None
-        attrs: dict[str, Any] = {"vacuum_position": lease.value.position, "map_name": lease.identity[0],
+        attrs: dict[str, Any] = {"vacuum_position": lease.value.position if self._live(lease) else None, "map_name": lease.identity[0],
                  "houseplan_map_bounds": list(lease.value.bounds)}
         if self.native(lease):
             attrs["path"] = lease.value.paths
         return attrs
 
     def native(self, lease: _Source) -> bool:
-        return bool(lease.value and (lease.value.paths or
+        return bool(lease.value and self._live(lease) and (lease.value.paths or
                     getattr(er.async_get(self.hass).async_get(lease.source), "platform", None) == "ecovacs"))
 
     def public(self) -> dict[str, Any]:
@@ -334,7 +385,7 @@ class EcovacsReader:
             good = bool(identity and identity == lease.identity and lease.value and not lease.reason)
             out[source] = {"vacuum": lease.vacuum, "map_id": identity[0] if identity else None,
                            "state_revision": identity[1] if identity else None,
-                           "position": lease.value.position if good and lease.value else None,
+                           "position": lease.value.position if good and lease.value and self._live(lease) else None,
                            "bounds": list(lease.value.bounds) if good and lease.value else None,
                            "native_path": good and self.native(lease),
                            "reason": lease.reason or (None if identity else "unavailable")}

@@ -59,16 +59,26 @@ def test_q7_current_pose_gaps_saved_dock_fallback_and_reframing(monkeypatch):
         rr.snapshot(entity)
 
 
-def test_v1_active_flag_trim_y_axis_and_subpaths():
+async def test_v1_active_flag_trim_y_axis_and_subpaths(hass):
     dims = Obj(width=40, height=40, left=2, top=3, scale=2, rotation=0,
                to_img=lambda p: Obj(x=(p.x / 50 - 2) * 2, y=(42 - p.y / 50) * 2))
     p = Obj(x=300, y=500)
     data = Obj(image=Obj(dimensions=dims), vacuum_position=p, path=Obj(path=[[p], [p, p]]))
     content = Obj(image_content=png(), map_data=data)
     home = Obj(current_map_data=Obj(map_flag=0), home_map_content={0: content})
-    entity = Obj(map_flag=0, coordinator=Obj(properties_api=Obj(home=home)))
+    async def read_image():
+        return content.image_content
+
+    entity = Obj(map_flag=0, coordinator=Obj(properties_api=Obj(home=home)),
+                 entity_id="image.map", content_type="image/jpeg", async_image=read_image)
+    hass.data[DATA_COMPONENT] = Obj(get_entity=lambda source: entity)
     frame = rr.snapshot(entity)
-    value = rr.decode(frame, 1000)
+    value = await rr.read(hass, "image.map")
+    assert value.png.startswith("data:image/png;base64,")
+    content.image_content = b"\xff\xd8\xff" + bytes(64)
+    with pytest.raises(rr.EcovacsRejected):
+        await rr.read(hass, "image.map")
+    content.image_content = frame.png
     assert frame.key == "v1-0" and value.bounds == (100, -2100, 2000, 2000)
     assert value.position == {"x": 300, "y": -500}
     assert value.paths == [[[300, -500]], [[300, -500], [300, -500]]]
@@ -170,3 +180,158 @@ async def test_q7_same_device_config_entry_shared_read_and_sample_fallback(hass,
             reader.preview("image.map")
     finally:
         reader.close()
+
+
+async def recorder_with_image(hass, monkeypatch, entity, map_id):
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from custom_components.houseplan import vacuum_ecovacs_reader as reader
+    from custom_components.houseplan.trails import TrailRecorder
+    from test_ha_vacuum_ecovacs import Clock, settle
+
+    clock = Clock()
+    monkeypatch.setattr(rr, "time", Obj(time=lambda: 1010 + clock.now))
+    monkeypatch.setattr(reader, "async_call_later", clock.schedule)
+    entry = MockConfigEntry(domain="roborock", title="Test")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("roborock", "robot")})
+    for domain, name in (("vacuum", "robot"), ("image", "map")):
+        er.async_get(hass).async_get_or_create(domain, "roborock", name, suggested_object_id=name,
+                                              config_entry=entry, device_id=device.id)
+    hass.data[DATA_COMPONENT] = Obj(get_entity=lambda source: entity)
+    entity.content_type = "image/png"
+
+    async def read_image():
+        return rr.snapshot(entity).png
+
+    entity.async_image = read_image
+    hass.states.async_set("vacuum.robot", "cleaning")
+    hass.states.async_set("image.map", "0")
+    marker = {"id": "m", "binding": "entity:vacuum.robot", "space": "floor", "vacuum": {
+        "source": "image.map", "map_routes": [{"id": "route", "source": "image.map",
+            "map_id": map_id, "space": "floor", "calibration": [0.02, 0, 0, 0, 0.02, 0]}]}}
+
+    class Config:
+        async def async_load(self):
+            return {"config": {"spaces": [{"id": "floor", "cell_cm": 5}], "markers": [marker]}}
+
+    recorder = TrailRecorder(hass, Obj(config_store=Config()))
+    recorder.ecovacs.clock = lambda: clock.now
+    await recorder.async_setup()
+    lease = recorder.ecovacs.sources["image.map"]
+
+    async def update(revision=None):
+        if revision is not None:
+            hass.states.async_set("image.map", str(revision))
+        await hass.async_block_till_done()
+        clock.tick(3)
+        await settle(lambda: lease.task is None and not lease.pending)
+        await hass.async_block_till_done()
+
+    await update()
+    return recorder, clock, update
+
+
+async def test_q7_position_only_revisions_preserve_lines_and_real_gap(hass, monkeypatch):
+    entity, packet = q7(monkeypatch)
+    packet.historyPose.points = []
+    recorder, clock, update = await recorder_with_image(hass, monkeypatch, entity, "q7-17")
+    try:
+        packet.currentPose.x = 0.35
+        await update(1)
+        del packet.currentPose
+        await update(2)
+        packet.currentPose = Message(x=0.5, y=-0.5)
+        await update(3)
+        packet.currentPose.x = 0.6
+        await update(4)
+        assert recorder.book.data["m"]["current"]["paths"] == [
+            [[250, 500], [350, 500]], [[500, 500], [600, 500]]]
+    finally:
+        await recorder.async_teardown()
+
+
+async def test_expired_image_and_docked_frame_cannot_start_movement(hass, monkeypatch):
+    entity, packet = q7(monkeypatch)
+    packet.historyPose.points = []
+    recorder, clock, update = await recorder_with_image(hass, monkeypatch, entity, "q7-17")
+    try:
+        reader = recorder.ecovacs
+        hass.states.async_set("vacuum.robot", "docked")
+        await update()
+        run = recorder.book.data["m"]["current"]
+        assert run["ended"] is not None
+        hass.states.async_set("vacuum.robot", "cleaning")
+        await update()
+        assert reader.public()["image.map"]["position"] is None
+        assert run["ended"] is not None
+        hass.states.async_set("vacuum.robot", "docked")
+        await update()
+        for seconds in (16, 31):
+            clock.tick(seconds)
+            await update()
+        seen = []
+        changed = reader.changed
+        reader.changed = lambda src: (seen.append(src), changed(src))
+        clock.tick(181)
+        assert seen == ["image.map"]
+        assert not reader.public()["image.map"]["position"]
+        assert reader.preview("image.map")["image"]
+        assert reader.sources["image.map"].task is None
+        hass.states.async_set("vacuum.robot", "cleaning")
+        await update()
+        assert run["ended"] is not None
+        assert reader.telemetry("image.map")["vacuum_position"] is None
+        packet.mapExtInfo.mapUploadDate = 1010 + clock.now
+        await update(1)
+        assert reader.public()["image.map"]["position"]
+    finally:
+        await recorder.async_teardown()
+
+
+async def test_q10_native_session_rotation_and_stale_trace_on_new_floor(hass, monkeypatch):
+    from test_ha_vacuum_ecovacs import settle
+
+    fit = Obj(resolution=20, y_sign=1, origin_x=10, origin_y=15)
+    monkeypatch.setitem(sys.modules, "roborock.map.b01_q10_render",
+                        Obj(solve_q10_calibration=lambda packet, trace: fit))
+
+    def trace(seq, x):
+        point = Obj(x=x, y=24)
+        return Obj(points=[Obj(x=0, y=0), point], robot_position=point, sequence=seq)
+
+    def floor(key):
+        return Obj(width=40, height=40, map_id=key, header_calibration=True)
+
+    trait = Obj(_map_packet=floor(8), _trace_packet=trace(0, 12), image_content=png())
+    entity = Obj(coordinator=Obj(api=Obj(map=trait)), entity_id="image.map")
+    recorder, clock, update = await recorder_with_image(hass, monkeypatch, entity, "q10-8")
+    try:
+        reader = recorder.ecovacs
+        record = recorder.book.data["m"]
+        first = [[[0, 0], [30, -60]]]
+        await settle(lambda: record["current"]["paths"] == first)
+        generation = record["current"]["_generation"]
+        await update(1)
+        hass.states.async_set("vacuum.robot", "paused")
+        await update()
+        hass.states.async_set("vacuum.robot", "cleaning")
+        await update()
+        assert record["current"]["_generation"] == generation and not record.get("previous")
+        trait._trace_packet = trace(1, 24)
+        await update(2)
+        await settle(lambda: record["current"]["paths"] == [[[0, 0], [60, -60]]])
+        assert record["previous"]["paths"] == first
+        assert record["current"]["_generation"] != generation
+        assert "job_id" not in repr(reader.public()) and "job_id" not in repr(reader.telemetry("image.map"))
+        trait._map_packet = floor(9)
+        await update(3)
+        assert reader.telemetry("image.map") is None
+        assert reader.public()["image.map"]["reason"] == "inactive_map"
+        trait._trace_packet = trace(2, 36)
+        await update(4)
+        assert reader.telemetry("image.map")["map_name"] == "q10-9"
+        assert reader.telemetry("image.map")["path"] == [[[0, 0], [90, -60]]]
+    finally:
+        await recorder.async_teardown()
