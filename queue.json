@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42589,
+  "revision": 42590,
   "nextTicket": 1017,
   "nextFence": 1017,
   "tasks": {
@@ -7206,10 +7206,31 @@
       "removedToRelease": false,
       "reviewRequest": "review:1809:2:5bac1cee619190f40a2246893823d49e16023d84:58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
       "completion": {
+        "labels": true,
+        "milestone": true,
+        "comment": false,
         "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "errors": {
+          "comment": "Review presentation is still pending"
+        },
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "milestoneTarget": {
+          "milestone": 25,
+          "cycleMilestone": 25
+        },
+        "milestoneTitle": "2.1.3",
+        "commentCurrent": false,
+        "pendingComment": {
+          "marker": "<!-- process-next-task-merged:1809:c3c70a639370cb575f5d1df5952af614774863fb -->",
+          "body": "## Задача #1809 слита в dev\n\nИзменение принято: [c3c70a639](https://github.com/Matysh/houseplan-card/commit/c3c70a639370cb575f5d1df5952af614774863fb).\n\nПереведена **S7 → S8**: `S7-code-review` → `S8-merged`.\nРабочая ветка `codex/1809-roborock` удалена.\n\nMilestone: `2.1.3`.\n\nВосстанавливается только служебное оформление; слияние, проверки и ревью не повторяются.",
+          "digest": "7da3a1255fedba3351d0",
+          "facts": {
+            "labels": true,
+            "milestone": true,
+            "target": 25
+          }
+        }
       },
       "devBuild": {
         "status": "pending"
