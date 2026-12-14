@@ -232,9 +232,12 @@ async function paintedRoomBoundary(page, style, transparentSource = false) {
   const receiver = transparentSource ? 'right' : 'left', neighbour = transparentSource ? 'left' : 'right';
   const changed = sun[receiver].slice(0, 3).reduce((sum, value, i) => sum + value - dark[receiver][i], 0);
   const samples = { style, transparentSource, dark, sun };
-  const unlitFloor = [...floorColor.slice(1).match(/../g).map(channel => Number.parseInt(channel, 16)), 255];
-  assert.deepEqual([dark.left, dark.right], [unlitFloor, unlitFloor],
-    'both probes see the configured floor before sunlight: ' + JSON.stringify(samples));
+  // #1792 The floor grain varies at the two world positions. Keep the
+  // exact unlit samples from dev 976c37ee1, including the shifted probes
+  // beside the thick partition. The neighbour must stay byte-identical.
+  const unlit = transparentSource ? [36, 36] : [37, 38];
+  assert.deepEqual([dark.left, dark.right], unlit.map(v => [v, v, v, 255]),
+    'both probes see the textured floor before sunlight: ' + JSON.stringify(samples));
   assert.ok(changed > 25, 'actual floor in the host room is lit: ' + JSON.stringify(samples));
   assert.deepEqual(sun[neighbour], dark[neighbour], 'the other room keeps its exact unlit pixel: ' + JSON.stringify(samples));
   return samples;

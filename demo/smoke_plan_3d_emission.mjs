@@ -55,8 +55,13 @@ try {
     }
     const floor = [null, 0, 30, 40, 50, 60].map(h => frame(h === null ? null : { ...lamp, height: h },
       [[0], [29], [31], [39], [41], [49], [51]]));
+    const program = () => renderer.properties.get(receiver.material).currentProgram.program;
+    const pointProgram = program();
     const strip = { ...lamp, ribbon: true, height: 12, radius: 20, points: [[-60,0], [5,0], [5,-60]] };
     const line = frame(strip, [[-60], [-30], [5,55], [5,75], [5,77], [-35,35]]);
+    const extendedProgram = program();
+    const pointAgain = frame(lamp, [[0], [29], [31], [39], [41], [49], [51]]);
+    const retained = pointProgram !== extendedProgram && program() === extendedProgram;
     const autoLine = frame({ ...strip, automaticRibbon: true }, [[-60], [-30], [5,55], [5,75], [5,77], [-35,35]]);
     // A tall strip has a valid horizontal route through a short doorway,
     // but its ray to the far floor hits the solid head above that doorway.
@@ -107,7 +112,7 @@ try {
       [[0,-30], [0,30]]));
     field.dispose();
     renderer.dispose();
-    return { floor, line, autoLine, portal, shortAuto, horizontal, duplicate, rotated, moved, shades, shadow, reused, recolored, furniture, model, wall };
+    return { floor, pointAgain, retained, line, autoLine, portal, shortAuto, horizontal, duplicate, rotated, moved, shades, shadow, reused, recolored, furniture, model, wall };
   });
   console.log(JSON.stringify(e));
   const [off, low, middle, high, limit, above] = e.floor;
@@ -115,6 +120,8 @@ try {
   for (const [row, index] of [[low,5],[middle,3],[high,1]]) {
     assert.ok(row[index] > off[index] && row[index+1] === off[index+1], 'inside/outside sqrt(R²-h²) at ±1');
   }
+  assert.ok(e.retained, 'compile extended emitters once on first use and retain the program');
+  assert.deepEqual(e.pointAgain, middle, 'a point lamp looks identical after toggling the strip off');
   assert.deepEqual(limit, off);
   assert.deepEqual(above, off);
   const dark = off[0];

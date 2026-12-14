@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "9871a9cbe0cc4fc350c6764885b304059fb0dc04e0085590c0f9dc602517bbe7",
+  "matchesSha256": "78c78fd24cf05c50123d294ba15e8c659e8a9883242c4176428e91bce3465b87",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -6537,16 +6537,6 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "a372e5d288803cae7547c19e",
-      "path": "src/plan-3d-light-field.ts",
-      "line": 38,
-      "text": "/** Compatibility for a strip without an authored height. */",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "#1617: absent height is a current supported presentation default, not a legacy stored shape or migration."
     },
     {
       "id": "02c350f30e404588fc314224",

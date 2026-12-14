@@ -390,6 +390,7 @@ const LIGHT_GLSL = `
           visible = floorReceiver ? smoothstep(.25,.75,mask.r) : mask.g;
         }
         if (visible < .001) continue;
+        #ifdef HP_EXTENDED_EMITTERS
         if (sun.w > 0.0) {
           // A compound emitter contributes once, from the closest luminous
           // point. Gaps between shades are not luminous segments.
@@ -417,15 +418,18 @@ const LIGHT_GLSL = `
             if (dd<best) { best=dd; emitter.xz=point; }
           }
         }
+        #endif
         delta=emitter-vHpWorld;
         float distance3d=length(delta);
         if (distance3d >= optical.x) continue;
+        #ifdef HP_EXTENDED_EMITTERS
         // A strip has no depth cube. For a panel the cube is centered,
         // so also check finite walls and the aperture on the actual ray.
         if (sun.w != 0.0) {
           if (hpLowWallBlocks(emitter,vHpWorld,hpData(index+7).zw)) continue;
           if (hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
         }
+        #endif
         fall=hpFalloff(distance3d/optical.x);
         float angle=max(dot(N,delta)/max(distance3d,.0001),0.0);
         if (wall) {
@@ -499,6 +503,9 @@ export class Plan3dLightField {
   // A shader can consume depth data even when no atlas is currently bound.
   // Never downgrade an already lit world just because the last lamp faded.
   private depthProgram = false;
+  // Do not pay for the closest-part and finite-ray loops on point-only plans.
+  // Like depth, enable them once per world, never per toggle or fade frame.
+  private extendedEmitters = false;
   private readonly grains: Partial<Record<SurfaceGrain, DataTexture>> = {};
   private studio?: WebGLRenderTarget;
   private readonly models = new Set<MeshStandardMaterial>();
@@ -578,8 +585,12 @@ export class Plan3dLightField {
   set(sources: readonly Plan3dLight[], openings = this.openings): void {
     const usable = sources.filter(source => source.radius > 0 && (source.surfaces?.length || source.points.length) && (source.sun || source.visible.length || source.wallVisible?.length));
     this.shadows.setSources(usable);
-    if (!this.depthProgram && this.shadows.active) {
-      this.depthProgram = true;
+    const addDepth = !this.depthProgram && this.shadows.active;
+    const addExtended = !this.extendedEmitters && usable.some(s =>
+      !s.sun && (s.ribbon || s.surfaces?.length || s.points.length > 1));
+    if (addDepth || addExtended) {
+      this.depthProgram ||= addDepth;
+      this.extendedEmitters ||= addExtended;
       for (const material of this.materials) material.needsUpdate = true;
     }
     const recipes = usable.map(({ points, surfaces, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
@@ -792,7 +803,8 @@ export class Plan3dLightField {
     const physical = 'isMeshStandardMaterial' in material;
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, this.uniforms);
-      const shadows = this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '';
+      const lighting = (this.extendedEmitters ? '#define HP_EXTENDED_EMITTERS\n' : '')
+        + (this.depthProgram ? '#define HP_PHYSICAL_SHADOWS\n' + PHYSICAL_SHADOW_GLSL : '') + LIGHT_GLSL;
       shader.uniforms.uHpSideShade = { value: shadeSides ? 1 : 0 };
       shader.uniforms.uHpFloorPaint = { value: floorPaint };
       shader.uniforms.uHpGlassReceiver = { value: glass };
@@ -812,7 +824,7 @@ export class Plan3dLightField {
         const params = '#include <lights_physical_pars_fragment>';
         const lights = '#include <lights_fragment_end>';
         shader.fragmentShader = shader.fragmentShader
-          .replace(params, params + '\n#define HP_MODEL_PBR\n' + shadows + LIGHT_GLSL)
+          .replace(params, params + '\n#define HP_MODEL_PBR\n' + lighting)
           .replace(lights, lights + `
             hpModelLight(material, geometryPosition, geometryNormal, geometryViewDir, reflectedLight);
             vec3 hpN = inverseTransformDirection(geometryNormal, viewMatrix);
@@ -832,12 +844,12 @@ export class Plan3dLightField {
       // Architectural receivers also test the physical head for point lights.
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\n' + receiver + shadows + LIGHT_GLSL)
+        .replace('#include <common>', '#include <common>\n' + receiver + lighting)
         .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n'
           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      this.depthProgram ? 'depth' : 'direct', grain ?? ''].join(':');
+      this.depthProgram ? 'depth' : 'direct', this.extendedEmitters ? 'extended' : 'point', grain ?? ''].join(':');
     this.materials.add(material);
     material.addEventListener('dispose', () => this.materials.delete(material));
     return material;
