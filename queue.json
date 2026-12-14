@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42575,
+  "revision": 42576,
   "nextTicket": 1017,
   "nextFence": 1017,
   "tasks": {
@@ -7205,7 +7205,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797285134079,
       "reviewEntry": 2,
-      "patchId": "2472de360c22db86852e4c1e5e964abc43b2d2fd",
+      "patchId": "5bac1cee619190f40a2246893823d49e16023d84",
       "changedFiles": [
         "custom_components/houseplan/trails.py",
         "custom_components/houseplan/vacuum_ecovacs_reader.py",
@@ -7215,10 +7215,12 @@
         "demo/smoke_vacuum_ecovacs.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
+        "docs/CONFIG-COMPATIBILITY-INVENTORY.md",
         "docs/USER-GUIDE.md",
         "docs/USER-GUIDE.ru.md",
         "docs/VACUUM.md",
         "docs/release-ledger/v2.1.2/1809.json",
+        "scripts/config-compatibility-inventory.json",
         "src/editors/vacuum-settings-section.ts",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts",
@@ -7226,7 +7228,10 @@
         "src/i18n/en.json",
         "src/i18n/fr.json",
         "src/i18n/ru.json",
+        "src/support-diagnostics.ts",
         "src/vacuum-ecovacs-client.ts",
+        "src/vacuum-trail-diagnostics.ts",
+        "src/vacuum-trail-material.ts",
         "src/vacuum.ts",
         "test/vacuum-ecovacs-client.test.mjs",
         "tests_backend/test_ha_vacuum_roborock.py"
@@ -8187,10 +8192,11 @@
     "token": "1016:finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:1:admit",
     "fence": 1016,
     "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
+    "phase": "testing",
     "admittedAt": 1797285139256,
-    "expiresAt": 1797285439256
+    "expiresAt": 1797285446265,
+    "patchId": "5bac1cee619190f40a2246893823d49e16023d84"
   },
   "events": {
     "finish:9b68d05f-5366-4156-8897-b2f076b6c7db:finish:2:synchronized": {
@@ -8235,6 +8241,10 @@
     },
     "github:49364460992:1:completions:notice:e7959764e622eec481839669761173e1efa8de74a79abc5d0e010274d507e66c": {
       "digest": "f6822e71fbe9e45725f411edd2f9a1cded8a4ed28626ef8992f1c2a072647b24",
+      "issue": 1809
+    },
+    "finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:2:synchronized": {
+      "digest": "7a7db4960f2adc81dfbeca0019c66b00c0351c54a77d7d0cd5282fe7ba463076",
       "issue": 1809
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
