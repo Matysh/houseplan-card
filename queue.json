@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42588,
+  "revision": 42589,
   "nextTicket": 1017,
   "nextFence": 1017,
   "tasks": {
@@ -7194,125 +7194,26 @@
     },
     "1809": {
       "issue": 1809,
+      "branch": "codex/1809-roborock",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1809-roborock",
-      "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1016,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797285134079,
-      "reviewEntry": 2,
-      "patchId": "5bac1cee619190f40a2246893823d49e16023d84",
-      "changedFiles": [
-        "custom_components/houseplan/trails.py",
-        "custom_components/houseplan/vacuum_ecovacs_reader.py",
-        "custom_components/houseplan/vacuum_ecovacs_websocket.py",
-        "custom_components/houseplan/vacuum_roborock.py",
-        "custom_components/houseplan/websocket_api.py",
-        "demo/smoke_vacuum_ecovacs.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY-INVENTORY.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/VACUUM.md",
-        "docs/release-ledger/v2.1.2/1809.json",
-        "scripts/config-compatibility-inventory.json",
-        "src/editors/vacuum-settings-section.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/i18n/de.json",
-        "src/i18n/en.json",
-        "src/i18n/fr.json",
-        "src/i18n/ru.json",
-        "src/support-diagnostics.ts",
-        "src/vacuum-ecovacs-client.ts",
-        "src/vacuum-trail-diagnostics.ts",
-        "src/vacuum-trail-material.ts",
-        "src/vacuum.ts",
-        "test/vacuum-ecovacs-client.test.mjs",
-        "tests_backend/test_ha_vacuum_roborock.py"
-      ],
-      "s6": {
-        "id": "20261214T214658436-c66bb4f3",
-        "requestId": "s6:1809:89f93b1307f4dce4c76e89ba3893e37f",
-        "runId": 49400344042,
-        "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-        "status": "passed",
-        "finishedAt": "2026-12-14T21:51:46.026Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49400344042",
-        "execution": "github"
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-retry-exhausted",
-        "reason": "review-retry-exhausted",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797274060698,
-        "entry": 1,
-        "requestId": "review:1809:1:2472de360c22db86852e4c1e5e964abc43b2d2fd:58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
-        "eventId": "github:49364460992:1:tick:0:return:return:1809",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
+      "mergedSha": "c3c70a639370cb575f5d1df5952af614774863fb",
+      "mergedAt": 1797285250121,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1809:2:5bac1cee619190f40a2246893823d49e16023d84:58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
-      "reviewMaterial": {
-        "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-        "expectedBase": "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
-        "patchId": "5bac1cee619190f40a2246893823d49e16023d84"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "review": {
-        "requestId": "review:1809:2:5bac1cee619190f40a2246893823d49e16023d84:58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
-        "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-        "base": "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
-        "patchId": "5bac1cee619190f40a2246893823d49e16023d84",
-        "issue": 1809,
-        "kind": "code",
-        "model": "Codex · независимый субагент review_1809 по поручению владельца",
-        "verdict": "accepted",
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПринимаю код на c3c70a6. Изменение атрибутов image.* больше не снимает защиту от повторного использования кадра с базы. Для Q10 новый пакет трассы различается и при прежнем времени PNG. Обновление реестра совместимости сохраняет существующую классификацию. Открытых блокеров и обязательных улучшений по предыдущим раундам не осталось.\n\n## Понимание решения\n\nПользователь выбирает штатную карту Roborock, совмещает её с планом и получает доступную телеметрию без дополнительных команд роботу. Проверил изменение относительно принятого d7caf84 и его связь с общим diff от 58e6a16. Сопоставил серверные проверки источника, срок жизни позы, смену кадра после базы, идентификаторы карты и уборки, состояние записи и отображение завершённого пути. Отдельно разобрал причину расхождения реестра с изменёнными вызовами trails.py.\n\n## Разбор решения\n\n### Изменение атрибутов без нового снимка\n\nРекомендация предыдущего раунда выполнена. Для согласования данных с клиентом сохраняется last_updated сущности HA. После старта с базы Q7 и V1 дополнительно сравнивают карту и время самого изображения, а при отсутствии метки времени используют состояние image.*. Смена атрибутов при прежнем кадре не возобновляет движение и не открывает завершённую уборку. Тест проверяет изменение публичной ревизии при сохранении запрета на выдачу позиции.\n\nОснование: custom_components/houseplan/vacuum_ecovacs_reader.py:110–129, 230–243, 365–401, vacuum_roborock.py:97–98, tests_backend/test_ha_vacuum_roborock.py:255–293. Обновление одного токена действительно может изменить состояние сущности в [HA Core 2026.12.2](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/image/__init__.py#L136-L144).\n\n### Пакет трассы, этаж и уборка Q10\n\nСмена самого пакета трассы изменяет внутренний номер поколения. Перерисовка PNG с тем же пакетом не создаёт новое поколение и не продлевает срок уже наблюдавшейся позы. Сохранённая трасса с другого этажа отвергается. Независимый счётчик sequence по-прежнему отвечает за смену уборки и перенос прежней линии в previous. Отсутствие пакета на базе не увеличивает задержку повторов.\n\nОснование: vacuum_roborock.py:50–69, 175–188, 199–215, vacuum_ecovacs_reader.py:123–129, 171–196, 332–349, trails.py:1026–1056. В tests_backend/test_ha_vacuum_roborock.py:298–367 рассмотрены повторный пакет, пауза, смена сеанса и этажа, истечение, перерисовка, новая трасса при том же image_last_updated и четыре чтения без трассы.\n\n### Реестр совместимости\n\nКод изменения очередного задания поменял текст двух вызовов с legacy и номер вхождения ещё одной совпадающей строки. Сопоставленные записи сохраняют прежние категорию exclusion и владельца provider-api. По содержанию правки не меняют правила классификации, сроки миграций или чтение сохранённой конфигурации. Число записей и результат проверки учитываю по предоставленному отчёту S6.\n\nОснование: trails.py:1030–1034, 1054–1056, 1165–1168, scripts/config-compatibility-inventory.json:2519–2579, docs/CONFIG-COMPATIBILITY-INVENTORY.md:10, docs/CONFIG-COMPATIBILITY.md:299–321. В [контексте #1809](https://github.com/Matysh/houseplan-card/issues/1809) после исправления указаны 902 записи и 4/4 config-lifecycle.\n\n### Остальные замечания и сохранение поведения\n\nСохранились проверка фактического PNG V1 при штатной метке JPEG, ожидание разбора новой ревизии перед записью точек, настоящие разрывы при пропуске позы и ограничение телеметрии по времени. В режиме «Во время уборки» View и диагностика скрывают завершённую линию до возобновления записи. Режим «Всегда» и превью сохранены. Привязка к одному устройству и права редактора проверяются сервером. В общей проекции нет PNG, токенов или номера уборки. Ограничения истории Q7/V1 отражены в паспорте источников.\n\nОснование: vacuum_roborock.py:247–266, trails.py:946–959, vacuum_ecovacs_websocket.py:24–64, src/vacuum-trail-material.ts:32–49, src/houseplan-card.ts:16344–16361, src/vacuum-trail-diagnostics.ts:71–81, demo/smoke_vacuum_ecovacs.mjs:184–212, docs/VACUUM.md:477–481. Сверены [первый](https://github.com/Matysh/houseplan-card/issues/1809#issuecomment-7714284820) и [второй](https://github.com/Matysh/houseplan-card/issues/1809#issuecomment-7714426564) разборы.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\nНет.\n\n## Границы анализа\n\nМатериал ревью — 58e6a1644c7d1eb0051ab01501572da3b3b6c4b1 → c3c70a639370cb575f5d1df5952af614774863fb. Учтены сообщённые исполнителем локальные 384 backend, 4/4 config-lifecycle, Ruff и mypy на этом SHA. Для неизменённого фронтенда учтены прежние 193 Node, сборка и Chromium smoke. Старый расширенный S6 выявил расхождение реестра. Повторный расширенный S6 для нового SHA должна подтвердить очередь. В S7 не запускались проверки, сборки и механическая сверка реестра, код и GitHub не изменялись. В тесте новой трассы Q10 сохраняется время самого PNG, а событие HA подаётся синтетически. Полевой проверки на физическом Q7 L5+ не было. Частота обновлений, реальная уборка, проверка поворотов и возврата на базу остаются в [плане #204](https://github.com/Matysh/houseplan-e2e/issues/204).\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: Codex · независимый субагент review_1809 по поручению владельца\n\nМатериал: 58e6a1644c7d1eb0051ab01501572da3b3b6c4b1 → c3c70a639370cb575f5d1df5952af614774863fb\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1809, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\nКарта Roborock `image.*` появилась в выборе источника, включая маркер с привязкой к одной сущности. Используются общие чтение, подгонка, маршрутизация и запись пути. Превью доступно редактору по сохранённой привязке. Вызовов сервисов пылесоса, распознавания PNG и новой обязательной зависимости нет.\n\nПросьба особенно проверить границы в `vacuum_roborock.py` и переходы записи. У Q7 карта сверяется по активному ID и SCMap, изначальный currentPose нужен из-за подстановки базы в map_data. V1 проверяет текущий map_flag и геометрию сетки. Q10 использует калибровку самого рендера в координатах trace. Неопределённые данные не должны давать ложного движения. Внутренние API Roborock могут измениться.\n\nЛокально проверены HA 2026.12.2, python-roborock 7.26.1 и vacuum-map-parser-roborock 0.1.5. Воспроизведён [записанный B01-кадр](https://github.com/Python-roborock/python-roborock/blob/v7.26.1/tests/map/testdata/raw-mqtt-map301.bin.inflated.bin.gz) через MapContentTrait, RoborockMapQ7 и публичный Image API, с имитацией времени исходного снимка и обновления кэша. Максимальная ошибка 2 212 точек относительно рендера меньше 10⁻¹⁰ px. Изменение позы на 10 см передано корректно, удаление currentPose подавляет подставленную базу. V1 и Q10 проверены синтетически. Профильные тесты дали 367 backend и 193 Node без отказов, прошли Ruff, mypy и Chromium smoke с выбором, подгонкой, сохранением и движением. Выборка S6 включает адресные тесты.\n\nОграничения. Пользователь подтвердил Q7 L5+, штатную интеграцию и линию поверх зон. Физического робота на стенде нет. Частота обновлений, реальная уборка и возврат на базу именно этой модели пока не подтверждены. [План приёмки и E2E перед бетой](https://github.com/Matysh/houseplan-e2e/issues/204). Публичный сайт находится в отдельном репозитории, поддержку до релиза не объявляем.\n\nПовтор S6. В первом расширенном прогоне отказ проверки #436 воспроизведён локально. Перенёс импорт HA в начало файла тестов, чтобы сборщик видел зависимость. Проверка качества и новый модуль вместе прошли локально, 19/19. Продуктовый код не менялся.\n\n### Исправления по предыдущему ревью\n\n[Первый разбор Codex](https://github.com/Matysh/houseplan-card/issues/1809#issuecomment-7714284820) потребовал пять исправлений и уточнение документации. [Изменения](https://github.com/Matysh/houseplan-card/commit/7ac9df5edc0ba221dd4d831e12762170bab484a0) для повторной независимой проверки по поручению владельца.\n\n1. Воспроизведено на HA 2026.12.2 с симулятором V1. Публичный Image API помечает PNG как JPEG. Исключение ограничено V1, проверяются совпадение байтов и структура PNG. После исправления прочитаны поза и 40 точек, проверен отказ для неверных данных.\n2. Во время чтения новой ревизии дождались результата перед записью. Последовательные позы Q7 дают линию, пропуск позы разрывает путь. Регрессия через события HA и TrailRecorder.\n3. Для Q10 отслеживается принадлежность пакета трассы карте. Смена этажа с прежним пакетом блокирует телеметрию до свежей трассы. Проверены две карты одинаковой геометрии.\n4. Счётчик уборки Q10 передаётся внутри сервера в механизм смены задания. Проверены ноль, повтор, пауза, новая уборка и сохранение предыдущей линии. Для V1 и Q7 отдельная история уборок не гарантирована.\n5. Срок позы ограничен 180 секундами по времени изображения и для Q7 также по времени загрузки карты. Просроченная телеметрия снимается с уведомлением View без опроса робота. Превью остаётся доступным. При старте с той же ревизией, что на базе, ждём новый кадр.\n6. В docs/VACUUM.md разделены Valetudo и штатные источники Roborock с явными ограничениями истории.\n\nЛокальные проверки после правок в WSL. Ruff и mypy по пяти модулям прошли. `python -m pytest -q tests_backend/test*vacuum*.py tests_backend/test_backend_quality.py` — 384/384, в том числе 8 проверок Roborock. Повторный реплей B01 на HA 2026.12.2 с python-roborock 7.26.1 дал отклонение до 1,14 × 10⁻¹³ px на 2 212 точках, для синтетической трассы Q10 отклонение от решателя 0 на 26 точках. Ограничения полевой проверки Q7 L5+ сохраняются.\n\n**[Повторный разбор Codex](https://github.com/Matysh/houseplan-card/issues/1809#issuecomment-7714426564)**. [Следующие изменения](https://github.com/Matysh/houseplan-card/commit/d7caf8489109a245f76a0b533a180634385125d7).\n\n1. Срок актуальности Q10 закреплён за самим пакетом трассы с учётом времени первого наблюдения и времени изображения. Тест меняет PNG и его время после истечения срока. Прежняя трасса остаётся скрытой до нового пакета, превью доступно.\n2. В режиме «Во время уборки» для image Roborock завершённая линия скрыта до возобновления записи. Режим «Всегда» и сохранённая история остаются доступны. View и диагностика применяют одно условие. В Chromium проверены готовая линия → база → новая уборка без нового кадра → «Всегда» → активная линия со свежим кадром.\n3. Ожидаемое отсутствие трассы Q10 на базе не увеличивает задержку повторов. Проверено после четырёх чтений без трассы. Обычное ограничение частоты и обработка ошибок сохранены.\n\nПосле изменений прошли 384 backend, 193 Node (`node --test test/vacuum*.test.mjs` после компиляции), Ruff, mypy, `npm run build` и `node demo/smoke_vacuum_ecovacs.mjs` на закреплённом Chromium после синхронизации тестовой сборки в изолированной копии.\n\n**Проверка d7caf84 и [повтор S6](https://github.com/Matysh/houseplan-card/actions/runs/49398020563)**. Независимый ревьюер Codex принял этот материал с рекомендацией учесть смену атрибутов HA. До слияния расширенный прогон обнаружил устаревшие записи реестра совместимости для двух изменённых вызовов в trails.py.\n\n[Исправление c3c70a6](https://github.com/Matysh/houseplan-card/commit/c3c70a639370cb575f5d1df5952af614774863fb). Синхронизированы идентификаторы, номера вхождений и контрольная сумма реестра, классификация и правила проверки сохранены. Отказ воспроизведён локально, после изменения `node scripts/config-compatibility-inventory.mjs` подтверждает 902 записи, `node --test test/config-lifecycle.test.mjs` прошёл 4/4. Дополнительно реализована рекомендация ревьюера. После старта с базы различаем время кадра и обновление атрибутов HA, для Q10 учитывается смена самого пакета трассы. Проверены смена только атрибутов и получение нового пакета с прежним временем PNG. Повторно прошли 384 backend, Ruff и mypy. Запрошено новое ревью по актуальному SHA.\n```\n\n</details>\n",
-        "report": {
-          "verdict": "accept",
-          "summary": "Принимаю код на c3c70a6. Изменение атрибутов image.* больше не снимает защиту от повторного использования кадра с базы. Для Q10 новый пакет трассы различается и при прежнем времени PNG. Обновление реестра совместимости сохраняет существующую классификацию. Открытых блокеров и обязательных улучшений по предыдущим раундам не осталось.",
-          "understanding": "Пользователь выбирает штатную карту Roborock, совмещает её с планом и получает доступную телеметрию без дополнительных команд роботу. Проверил изменение относительно принятого d7caf84 и его связь с общим diff от 58e6a16. Сопоставил серверные проверки источника, срок жизни позы, смену кадра после базы, идентификаторы карты и уборки, состояние записи и отображение завершённого пути. Отдельно разобрал причину расхождения реестра с изменёнными вызовами trails.py.",
-          "analysis": [
-            {
-              "topic": "Изменение атрибутов без нового снимка",
-              "assessment": "Рекомендация предыдущего раунда выполнена. Для согласования данных с клиентом сохраняется last_updated сущности HA. После старта с базы Q7 и V1 дополнительно сравнивают карту и время самого изображения, а при отсутствии метки времени используют состояние image.*. Смена атрибутов при прежнем кадре не возобновляет движение и не открывает завершённую уборку. Тест проверяет изменение публичной ревизии при сохранении запрета на выдачу позиции.",
-              "evidence": "custom_components/houseplan/vacuum_ecovacs_reader.py:110–129, 230–243, 365–401, vacuum_roborock.py:97–98, tests_backend/test_ha_vacuum_roborock.py:255–293. Обновление одного токена действительно может изменить состояние сущности в [HA Core 2026.12.2](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/image/__init__.py#L136-L144)."
-            },
-            {
-              "topic": "Пакет трассы, этаж и уборка Q10",
-              "assessment": "Смена самого пакета трассы изменяет внутренний номер поколения. Перерисовка PNG с тем же пакетом не создаёт новое поколение и не продлевает срок уже наблюдавшейся позы. Сохранённая трасса с другого этажа отвергается. Независимый счётчик sequence по-прежнему отвечает за смену уборки и перенос прежней линии в previous. Отсутствие пакета на базе не увеличивает задержку повторов.",
-              "evidence": "vacuum_roborock.py:50–69, 175–188, 199–215, vacuum_ecovacs_reader.py:123–129, 171–196, 332–349, trails.py:1026–1056. В tests_backend/test_ha_vacuum_roborock.py:298–367 рассмотрены повторный пакет, пауза, смена сеанса и этажа, истечение, перерисовка, новая трасса при том же image_last_updated и четыре чтения без трассы."
-            },
-            {
-              "topic": "Реестр совместимости",
-              "assessment": "Код изменения очередного задания поменял текст двух вызовов с legacy и номер вхождения ещё одной совпадающей строки. Сопоставленные записи сохраняют прежние категорию exclusion и владельца provider-api. По содержанию правки не меняют правила классификации, сроки миграций или чтение сохранённой конфигурации. Число записей и результат проверки учитываю по предоставленному отчёту S6.",
-              "evidence": "trails.py:1030–1034, 1054–1056, 1165–1168, scripts/config-compatibility-inventory.json:2519–2579, docs/CONFIG-COMPATIBILITY-INVENTORY.md:10, docs/CONFIG-COMPATIBILITY.md:299–321. В [контексте #1809](https://github.com/Matysh/houseplan-card/issues/1809) после исправления указаны 902 записи и 4/4 config-lifecycle."
-            },
-            {
-              "topic": "Остальные замечания и сохранение поведения",
-              "assessment": "Сохранились проверка фактического PNG V1 при штатной метке JPEG, ожидание разбора новой ревизии перед записью точек, настоящие разрывы при пропуске позы и ограничение телеметрии по времени. В режиме «Во время уборки» View и диагностика скрывают завершённую линию до возобновления записи. Режим «Всегда» и превью сохранены. Привязка к одному устройству и права редактора проверяются сервером. В общей проекции нет PNG, токенов или номера уборки. Ограничения истории Q7/V1 отражены в паспорте источников.",
-              "evidence": "vacuum_roborock.py:247–266, trails.py:946–959, vacuum_ecovacs_websocket.py:24–64, src/vacuum-trail-material.ts:32–49, src/houseplan-card.ts:16344–16361, src/vacuum-trail-diagnostics.ts:71–81, demo/smoke_vacuum_ecovacs.mjs:184–212, docs/VACUUM.md:477–481. Сверены [первый](https://github.com/Matysh/houseplan-card/issues/1809#issuecomment-7714284820) и [второй](https://github.com/Matysh/houseplan-card/issues/1809#issuecomment-7714426564) разборы."
-            }
-          ],
-          "blockers": [],
-          "improvements": [],
-          "outsideFindings": [],
-          "boundaries": "Материал ревью — 58e6a1644c7d1eb0051ab01501572da3b3b6c4b1 → c3c70a639370cb575f5d1df5952af614774863fb. Учтены сообщённые исполнителем локальные 384 backend, 4/4 config-lifecycle, Ruff и mypy на этом SHA. Для неизменённого фронтенда учтены прежние 193 Node, сборка и Chromium smoke. Старый расширенный S6 выявил расхождение реестра. Повторный расширенный S6 для нового SHA должна подтвердить очередь. В S7 не запускались проверки, сборки и механическая сверка реестра, код и GitHub не изменялись. В тесте новой трассы Q10 сохраняется время самого PNG, а событие HA подаётся синтетически. Полевой проверки на физическом Q7 L5+ не было. Частота обновлений, реальная уборка, проверка поворотов и возврата на базу остаются в [плане #204](https://github.com/Matysh/houseplan-e2e/issues/204)."
-        },
-        "runStatus": "completed",
-        "completedAt": "2026-12-14T21:43:25.630Z",
-        "publicationPending": true,
-        "expectedBase": "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797285183550,
-      "automationDetail": "Retry must identify the pending review"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8254,96 +8155,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1809,
-    "worker": "finish",
-    "token": "1016:finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:1:admit",
-    "fence": 1016,
-    "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-    "expectedBase": "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797285139256,
-    "expiresAt": 1797288776128,
-    "patchId": "5bac1cee619190f40a2246893823d49e16023d84",
-    "reviewRequest": "review:1809:2:5bac1cee619190f40a2246893823d49e16023d84:58e6a1644c7d1eb0051ab01501572da3b3b6c4b1"
-  },
+  "active": null,
   "events": {
-    "finish:9b68d05f-5366-4156-8897-b2f076b6c7db:finish:2:synchronized": {
-      "digest": "530800662e670d8e0815ab5f110ad1f30701c2c5ced6b2b9adde6bc967e288cb",
-      "issue": 1809
-    },
-    "finish:9b68d05f-5366-4156-8897-b2f076b6c7db:finish:3:s6-label": {
-      "digest": "4cba57bcac36c80926224a289cda0b9e2be227c24b61a57cb780f23b3455b9d7",
-      "issue": 1809
-    },
-    "finish:9b68d05f-5366-4156-8897-b2f076b6c7db:finish:4:review-requested": {
-      "digest": "082b01d7d29f8b0609526a25381b16f52784e01439e88ca33f095b83259ac869",
-      "issue": 1809
-    },
-    "github:49363335035:1:completions:message:031569aae5ce1c1630e1f4cf32d7b3dc3830401e0ce259d463be8463118e459c": {
-      "digest": "bf310cb5bcedfeffc13e903a6a5b2c240db302e8b5d4d23bb740253d050a2453",
-      "issue": 1809
-    },
-    "github:49363335035:1:completions:message:f8d23d01dcb29779f81b69b5826538f4265b4935cff2590a95c40b0cb7a34cc4": {
-      "digest": "42858fc89c6a11837e6d1cdfb77df6930a756f286029d3bcbee2e1847ab8ddcc",
-      "issue": 1809
-    },
-    "github:49363335035:1:completions:message:bf9a29db67f41ef8b2bffe84ada653cfb327d50937ed22ad9e3d317df0042d9c": {
-      "digest": "16ffc0063adae3e561cb1b85cdf5dbac45856fec58a5640af588e3a2f965dbfc",
-      "issue": 1809
-    },
-    "github:49363899660:1:tick:0:review-retry": {
-      "digest": "6067c5914ae82b0893259cbc7740ad556d2a1b09c5e043ad812744cb8eac3c7f",
-      "issue": 1809
-    },
-    "github:49364460992:1:tick:0:return": {
-      "digest": "a56318e9be2dfd70d518dc0e0567bb562daa25fe41275ffdab961bf330253810",
-      "issue": 1809
-    },
-    "github:49364460992:1:tick:0:return-label": {
-      "digest": "04d69679f4daeb57268c5d250b2897a933dd173b17e07eac9a4b6ac570a125f0",
-      "issue": 1809
-    },
-    "github:49364460992:1:completions:report:1b03cf89a18e5a1f5c8ac1c0efd805892914c5b2118401298908bf32ef4f2e5d": {
-      "digest": "3b51f6a026a496d622b27052f6e9ca2a70d81b2e64af4a6a854b6b6a96561c55",
-      "issue": 1809
-    },
-    "github:49364460992:1:completions:notice:e7959764e622eec481839669761173e1efa8de74a79abc5d0e010274d507e66c": {
-      "digest": "f6822e71fbe9e45725f411edd2f9a1cded8a4ed28626ef8992f1c2a072647b24",
-      "issue": 1809
-    },
-    "finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:2:synchronized": {
-      "digest": "7a7db4960f2adc81dfbeca0019c66b00c0351c54a77d7d0cd5282fe7ba463076",
-      "issue": 1809
-    },
-    "finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:3:s6-label": {
-      "digest": "7b24d0e1325c8af36d03ca41d438e7e1dcce16fca8a494d2f03486e981e065c7",
-      "issue": 1809
-    },
-    "finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:4:review-requested": {
-      "digest": "438d3f4810da1963f809906a5eaf4cad06b86a796f0efaafd690aad78c36fe62",
-      "issue": 1809
-    },
-    "finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:5:review-complete": {
-      "digest": "ab111faccfc7d93586403506b2c5399164856d0ab5229de1307aa10780e943d9",
-      "issue": 1809
-    },
-    "github:49402045704:1:tick:0:automation-pending": {
-      "digest": "acde92bd266f48141a6a105f6569f5e5149d0855147d4e6f9aea584405d0a787",
-      "issue": 1809
-    },
-    "github:49402045704:1:completions:message:6c41c72011d3ef16fddeb3cbe738104ac7cc66d7fbd545fc87092efc8ec0ca71": {
-      "digest": "b523ebed6d9f82cea7540e0fd170d85dc56150d282ff0f46e3230e1ca03d0d61",
-      "issue": 1809
-    },
-    "github:49402045704:1:completions:message:9f3ac1cd09912f0f3ea8b26e2451df6ed62c143cb42f332fcadee3b50b1f7183": {
-      "digest": "261729b52e61446332b7a6024617f2ebb4bd056e2743e5d1ac5c906c17f69400",
-      "issue": 1809
-    },
-    "github:49402045704:1:completions:message:2c942d3862ef04d2aeec5e50b8174e0e9339402559d4971fc2210c6980bbaa51": {
-      "digest": "3222f9df3cae16d845e3cafcaea3f91048d91975c3ad7c09c27effd521b9cfc7",
-      "issue": 1809
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8370,171 +8183,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:9b68d05f-5366-4156-8897-b2f076b6c7db": {
-      "digest": "1795a92f537ba989ad9571bb56d60d4ad436bd788d5ae18b12d465a3b2c5c61d",
-      "issue": 1809,
-      "message": {
-        "kind": "queued",
-        "issue": 1809,
-        "at": 1797273681221,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
-        "delivered": true
-      }
-    },
-    "finish:9b68d05f-5366-4156-8897-b2f076b6c7db:finish:1:admit": {
-      "digest": "6be8119c8850e0b8841b8d9eeb41a1cb719f87d88d823fb997c1ce07658271ec",
-      "issue": 1809,
-      "message": {
-        "kind": "admitted",
-        "issue": 1809,
-        "at": 1797273687948,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:9b68d05f-5366-4156-8897-b2f076b6c7db:finish:3:s6-complete": {
-      "digest": "5516589ce0e4111f878c0b3dabd19559f8757336b8cb6f46a868dba4284b458e",
-      "issue": 1809,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1809,
-        "at": 1797273701743,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
-        "phase": "review",
-        "evidence": {
-          "id": "20261214T183615297-a05e6333",
-          "requestId": "s6:1809:7ab1fe5e1c3c5e06763f91daee0e84da",
-          "runId": 49361754994,
-          "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
-          "status": "passed",
-          "finishedAt": "2026-12-14T18:40:59.590Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49361754994",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Карта Roborock `image.*` появилась в выборе источника, включая маркер с привязкой к одной сущности. Используются общие чтение, подгонка, маршрутизация и запись пути. Превью доступно редактору по сохранённой привязке. Вызовов сервисов пылесоса, распознавания PNG и новой обязательной зависимости нет.\n\nПросьба особенно проверить границы в `vacuum_roborock.py` и переходы записи. У Q7 карта сверяется по активному ID и SCMap, изначальный currentPose нужен из-за подстановки базы в map_data. V1 проверяет текущий map_flag и геометрию сетки. Q10 использует калибровку самого рендера в координатах trace. Неопределённые данные не должны давать ложного движения. Внутренние API Roborock могут измениться.\n\nЛокально проверены HA 2026.12.2, python-roborock 7.26.1 и vacuum-map-parser-roborock 0.1.5. Воспроизведён [записанный B01-кадр](https://github.com/Python-roborock/python-roborock/blob/v7.26.1/tests/map/testdata/raw-mqtt-map301.bin.inflated.bin.gz) через MapContentTrait, RoborockMapQ7 и публичный Image API, с имитацией времени исходного снимка и обновления кэша. Максимальная ошибка 2 212 точек относительно рендера меньше 10⁻¹⁰ px. Изменение позы на 10 см передано корректно, удаление currentPose подавляет подставленную базу. V1 и Q10 проверены синтетически. Профильные тесты дали 367 backend и 193 Node без отказов, прошли Ruff, mypy и Chromium smoke с выбором, подгонкой, сохранением и движением. Выборка S6 включает адресные тесты.\n\nОграничения. Пользователь подтвердил Q7 L5+, штатную интеграцию и линию поверх зон. Физического робота на стенде нет. Частота обновлений, реальная уборка и возврат на базу именно этой модели пока не подтверждены. [План приёмки и E2E перед бетой](https://github.com/Matysh/houseplan-e2e/issues/204). Публичный сайт находится в отдельном репозитории, поддержку до релиза не объявляем.\n\nПовтор S6. В первом расширенном прогоне отказ проверки #436 воспроизведён локально. Перенёс импорт HA в начало файла тестов, чтобы сборщик видел зависимость. Проверка качества и новый модуль вместе прошли локально, 19/19. Продуктовый код не менялся.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "github:49364460992:1:tick:0:return:return:1809": {
-      "digest": "a56318e9be2dfd70d518dc0e0567bb562daa25fe41275ffdab961bf330253810",
-      "issue": 1809,
-      "message": {
-        "kind": "return",
-        "issue": 1809,
-        "at": 1797274060698,
-        "entry": 1,
-        "notice": {
-          "key": "1:review-retry-exhausted",
-          "reason": "review-retry-exhausted",
-          "status": "pending",
-          "fromStatus": "S7-code-review",
-          "at": 1797274060698,
-          "entry": 1,
-          "requestId": "review:1809:1:2472de360c22db86852e4c1e5e964abc43b2d2fd:58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
-          "eventId": "github:49364460992:1:tick:0:return:return:1809",
-          "transitionConfirmed": true
-        },
-        "fromStatus": "S7-code-review",
-        "toStatus": "S6-in-progress",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:3c9121cb-b388-434f-956f-9a2b47d48bae": {
-      "digest": "ea010d1cce06f25742a691e3d2172428864679f33e9166fe84fa6ac259382bd5",
-      "issue": 1809,
-      "message": {
-        "kind": "queued",
-        "issue": 1809,
-        "at": 1797285134079,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-        "evidence": {
-          "id": "20261214T183615297-a05e6333",
-          "requestId": "s6:1809:7ab1fe5e1c3c5e06763f91daee0e84da",
-          "runId": 49361754994,
-          "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
-          "status": "passed",
-          "finishedAt": "2026-12-14T18:40:59.590Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49361754994",
-          "execution": "github"
-        },
-        "delivered": true
-      }
-    },
-    "finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:1:admit": {
-      "digest": "efbe578d278f2e693c26f81b81336228743d04db0474cc7e9d7ed609ce9cd6a5",
-      "issue": 1809,
-      "message": {
-        "kind": "admitted",
-        "issue": 1809,
-        "at": 1797285139256,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261214T183615297-a05e6333",
-          "requestId": "s6:1809:7ab1fe5e1c3c5e06763f91daee0e84da",
-          "runId": 49361754994,
-          "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
-          "status": "passed",
-          "finishedAt": "2026-12-14T18:40:59.590Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49361754994",
-          "execution": "github"
-        },
-        "delivered": true
-      }
-    },
-    "finish:3c9121cb-b388-434f-956f-9a2b47d48bae:finish:3:s6-complete": {
-      "digest": "469d08e63f2b8f258ff1a97f83cd296acbd2578337a0ea0a243893b47dd258ec",
-      "issue": 1809,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1809,
-        "at": 1797285152999,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-        "phase": "review",
-        "evidence": {
-          "id": "20261214T214658436-c66bb4f3",
-          "requestId": "s6:1809:89f93b1307f4dce4c76e89ba3893e37f",
-          "runId": 49400344042,
-          "materialSha": "c3c70a639370cb575f5d1df5952af614774863fb",
-          "status": "passed",
-          "finishedAt": "2026-12-14T21:51:46.026Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49400344042",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "Карта Roborock `image.*` появилась в выборе источника, включая маркер с привязкой к одной сущности. Используются общие чтение, подгонка, маршрутизация и запись пути. Превью доступно редактору по сохранённой привязке. Вызовов сервисов пылесоса, распознавания PNG и новой обязательной зависимости нет.\n\nПросьба особенно проверить границы в `vacuum_roborock.py` и переходы записи. У Q7 карта сверяется по активному ID и SCMap, изначальный currentPose нужен из-за подстановки базы в map_data. V1 проверяет текущий map_flag и геометрию сетки. Q10 использует калибровку самого рендера в координатах trace. Неопределённые данные не должны давать ложного движения. Внутренние API Roborock могут измениться.\n\nЛокально проверены HA 2026.12.2, python-roborock 7.26.1 и vacuum-map-parser-roborock 0.1.5. Воспроизведён [записанный B01-кадр](https://github.com/Python-roborock/python-roborock/blob/v7.26.1/tests/map/testdata/raw-mqtt-map301.bin.inflated.bin.gz) через MapContentTrait, RoborockMapQ7 и публичный Image API, с имитацией времени исходного снимка и обновления кэша. Максимальная ошибка 2 212 точек относительно рендера меньше 10⁻¹⁰ px. Изменение позы на 10 см передано корректно, удаление currentPose подавляет подставленную базу. V1 и Q10 проверены синтетически. Профильные тесты дали 367 backend и 193 Node без отказов, прошли Ruff, mypy и Chromium smoke с выбором, подгонкой, сохранением и движением. Выборка S6 включает адресные тесты.\n\nОграничения. Пользователь подтвердил Q7 L5+, штатную интеграцию и линию поверх зон. Физического робота на стенде нет. Частота обновлений, реальная уборка и возврат на базу именно этой модели пока не подтверждены. [План приёмки и E2E перед бетой](https://github.com/Matysh/houseplan-e2e/issues/204). Публичный сайт находится в отдельном репозитории, поддержку до релиза не объявляем.\n\nПовтор S6. В первом расширенном прогоне отказ проверки #436 воспроизведён локально. Перенёс импорт HA в начало файла тестов, чтобы сборщик видел зависимость. Проверка качества и новый модуль вместе прошли локально, 19/19. Продуктовый код не менялся.\n\n### Исправления по предыдущему ревью\n\n[Первый разбор Codex](https://github.com/Matysh/houseplan-card/issues/1809#issuecomment-7714284820) потребовал пять исправлений и уточнение документации. [Изменения](https://github.com/Matysh/houseplan-card/commit/7ac9df5edc0ba221dd4d831e12762170bab484a0) для повторной независимой проверки по поручению владельца.\n\n1. Воспроизведено на HA 2026.12.2 с симулятором V1. Публичный Image API помечает PNG как JPEG. Исключение ограничено V1, проверяются совпадение байтов и структура PNG. После исправления прочитаны поза и 40 точек, проверен отказ для неверных данных.\n2. Во время чтения новой ревизии дождались результата перед записью. Последовательные позы Q7 дают линию, пропуск позы разрывает путь. Регрессия через события HA и TrailRecorder.\n3. Для Q10 отслеживается принадлежность пакета трассы карте. Смена этажа с прежним пакетом блокирует телеметрию до свежей трассы. Проверены две карты одинаковой геометрии.\n4. Счётчик уборки Q10 передаётся внутри сервера в механизм смены задания. Проверены ноль, повтор, пауза, новая уборка и сохранение предыдущей линии. Для V1 и Q7 отдельная история уборок не гарантирована.\n5. Срок позы ограничен 180 секундами по времени изображения и для Q7 также по времени загрузки карты. Просроченная телеметрия снимается с уведомлением View без опроса робота. Превью остаётся доступным. При старте с той же ревизией, что на базе, ждём новый кадр.\n6. В docs/VACUUM.md разделены Valetudo и штатные источники Roborock с явными ограничениями истории.\n\nЛокальные проверки после правок в WSL. Ruff и mypy по пяти модулям прошли. `python -m pytest -q tests_backend/test*vacuum*.py tests_backend/test_backend_quality.py` — 384/384, в том числе 8 проверок Roborock. Повторный реплей B01 на HA 2026.12.2 с python-roborock 7.26.1 дал отклонение до 1,14 × 10⁻¹³ px на 2 212 точках, для синтетической трассы Q10 отклонение от решателя 0 на 26 точках. Ограничения полевой проверки Q7 L5+ сохраняются.\n\n**[Повторный разбор Codex](https://github.com/Matysh/houseplan-card/issues/1809#issuecomment-7714426564)**. [Следующие изменения](https://github.com/Matysh/houseplan-card/commit/d7caf8489109a245f76a0b533a180634385125d7).\n\n1. Срок актуальности Q10 закреплён за самим пакетом трассы с учётом времени первого наблюдения и времени изображения. Тест меняет PNG и его время после истечения срока. Прежняя трасса остаётся скрытой до нового пакета, превью доступно.\n2. В режиме «Во время уборки» для image Roborock завершённая линия скрыта до возобновления записи. Режим «Всегда» и сохранённая история остаются доступны. View и диагностика применяют одно условие. В Chromium проверены готовая линия → база → новая уборка без нового кадра → «Всегда» → активная линия со свежим кадром.\n3. Ожидаемое отсутствие трассы Q10 на базе не увеличивает задержку повторов. Проверено после четырёх чтений без трассы. Обычное ограничение частоты и обработка ошибок сохранены.\n\nПосле изменений прошли 384 backend, 193 Node (`node --test test/vacuum*.test.mjs` после компиляции), Ruff, mypy, `npm run build` и `node demo/smoke_vacuum_ecovacs.mjs` на закреплённом Chromium после синхронизации тестовой сборки в изолированной копии.\n\n**Проверка d7caf84 и [повтор S6](https://github.com/Matysh/houseplan-card/actions/runs/49398020563)**. Независимый ревьюер Codex принял этот материал с рекомендацией учесть смену атрибутов HA. До слияния расширенный прогон обнаружил устаревшие записи реестра совместимости для двух изменённых вызовов в trails.py.\n\n[Исправление c3c70a6](https://github.com/Matysh/houseplan-card/commit/c3c70a639370cb575f5d1df5952af614774863fb). Синхронизированы идентификаторы, номера вхождений и контрольная сумма реестра, классификация и правила проверки сохранены. Отказ воспроизведён локально, после изменения `node scripts/config-compatibility-inventory.mjs` подтверждает 902 записи, `node --test test/config-lifecycle.test.mjs` прошёл 4/4. Дополнительно реализована рекомендация ревьюера. После старта с базы различаем время кадра и обновление атрибутов HA, для Q10 учитывается смена самого пакета трассы. Проверены смена только атрибутов и получение нового пакета с прежним временем PNG. Повторно прошли 384 backend, Ruff и mypy. Запрошено новое ревью по актуальному SHA.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
