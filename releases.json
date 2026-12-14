@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2420,
+  "revision": 2421,
   "active": "beta213b1-20261214",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -689301,7 +689301,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.3-beta.1",
@@ -701741,7 +701741,8 @@
           "en": "## v2.1.3-beta.1 — 2026-12-14\n\n- In 3D, floors now show wood grain and walls have a matte plaster finish in the existing plan colours (#1792).\n- Turning off the last light in 3D no longer recompiles surface shaders. Supported browsers also prepare lighting for the first switch-on in the background (#1789).\n- Repeated parts of catalog furniture now need fewer draw calls in 3D (#1788).\n- Restoring the 3D panel during a Home Assistant reconnect now waits for imported models and catalog furniture before showing the floor (#1791).\n- In 3D, catalog furniture and uploaded GLB models now show surface relief, gloss and metallic properties from the file (#1786).\n- Adding furniture no longer forces all device outlines into separate 3D draws when the shared vertex buffer fills up (#1784).\n- In the 3D overview, pinch zoom now follows the distance between your fingers in both directions (#1775).\n- Restore mutation coverage for the space deletion warning staying visible while settings scroll (#1774)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.3-beta.1"
     }
   },
   "published": {
@@ -708737,7 +708738,8 @@
     "ship-review:result:ed7de4b9-442b-4d47-bc76-cee6e4539970": "eabe60c20361a03ba351e2d57314f6ed1de95fd89d372a6ee8ef7aff9e2f3749",
     "beta213b1-20261214:publish-verified:runner-report": "6cecc3d225b3f70d6cc752a43d607b3e0b92c513cd185423aef6c92f9ddfa7f8",
     "beta213b1-20261214:publish-verified:metrics": "bfc1472449a3f05970cb9a0fb1467f6797a47f2ad634a41f0de0913962737128",
-    "beta213b1-20261214:publish-verified:prepared:58513043-9817-42cd-93cc-4ec036ee880f": "812042566d6e487759224853a3e00eaf7a6651456a930790a30cd795ac7816ba"
+    "beta213b1-20261214:publish-verified:prepared:58513043-9817-42cd-93cc-4ec036ee880f": "812042566d6e487759224853a3e00eaf7a6651456a930790a30cd795ac7816ba",
+    "beta213b1-20261214:publish-verified:started:2420": "b1984c24af22a070334f9021bb75d856f92457331232999101c765637917be6c"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
