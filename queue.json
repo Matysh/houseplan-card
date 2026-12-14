@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42349,
+  "revision": 42350,
   "nextTicket": 1011,
   "nextFence": 1011,
   "tasks": {
@@ -8148,18 +8148,6 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
-      }
-    },
-    "dev-build:49186350465:1:1793": {
-      "digest": "7e48129589466844bf4f59d5dd908dbeb29b8e57dace506d9e2d9bd522802c75",
-      "issue": 1793,
-      "message": {
-        "kind": "dev-build",
-        "issue": 1793,
-        "at": 1797208961102,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "976c37ee191843a310de79ae4438dbd84fe70453"
       }
     }
   },
