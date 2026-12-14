@@ -176,7 +176,7 @@ export function collectSupportDiagnostics(host: Host): SupportDiagnosticInput {
     if (frame.runtime) frameRuntime.set(d.id, { moving: frame.runtime.moving, unavailable: frame.runtime.unavailable, material: frame.runtime.trail,
       livePending: frame.runtime.livePending });
   }
-  const diagnostics = diagnoseVacuumTrails({ _devices: devices.filter(d => frames.has(d.id)), _vacSrvTrails: frameRuns,
+  const diagnostics = diagnoseVacuumTrails({ _planHass: hass, _devices: devices.filter(d => frames.has(d.id)), _vacSrvTrails: frameRuns,
     _vacRt: frameRuntime, _vacTrailFormat: host._vacTrailFormat, _isVacDev: d => host._isVacDev(d),
     _vacRuntimeSource: d => frames.get(d.id)!,
     _space: host._space, _vacGeometryCache: host._vacGeometryCache,

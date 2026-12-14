@@ -29,7 +29,7 @@ try {
    [source]:{entity_id:source,state:'ready',last_updated:stamp,attributes:{map_name:'floor'}}},
    callWS:async m=>{
     const e=window.__ecovacs;
-    if(window.__robo && m.type==='houseplan/trail/get')return{trail_format:2,trails:{},
+    if(window.__robo && m.type==='houseplan/trail/get')return{trail_format:2,trails:window.__roboRuns||{},
      vacuum_source_format:1,roborock_maps:true,vacuum_sources:{'image.robo_map':{...window.__robo}}};
     if(m.type==='houseplan/trail/get')return{trail_format:2,trails:{[id]:{current:e.run}},
      ...(e.oldBackend?{}:{vacuum_source_format:1,vacuum_sources:{[source]:e.frame}})};
@@ -181,5 +181,35 @@ try {
   await window.__ecovacs.notify({data:{}});await window.__hpTest.settled();});
  await page.waitForFunction(x=>Math.abs(window.__card.renderRoot.querySelector('.vacpuck').getBoundingClientRect().x-x)>1,roboBefore.x);
  out.roborockMoving=true;
+ const trail=page.locator('path[data-kind="current"][data-vacuum-owner="e_vacuum_robo"]');
+ const push=async (state,ended,position)=>page.evaluate(async ({robot,state,ended,position})=>{
+  const c=window.__card,vacuum='vacuum.robo',dev=c._devices.find(d=>d.id===robot);
+  const route=c._vacRuntimeSource(dev).resolution.route;
+  window.__roboRuns={[robot]:{current:{route_id:route.id,map_id:'q7-17',ended,
+   path_format:2,paths:[[[-200,0],[0,0],[120,10]]],quality:{source:'positions'}}}};
+  window.__robo.position=position;
+  c.hass={...c.hass,states:{...c.hass.states,[vacuum]:{...c.hass.states[vacuum],state}}};
+  await window.__ecovacs.notify({data:{}});
+  await window.__hpTest.settled();
+ },{robot,state,ended,position});
+ const mode=async trail_mode=>page.evaluate(async ({robot,trail_mode})=>{
+  await window.__hpTest.setServerConfig(cfg=>({...cfg,markers:cfg.markers.map(m=>
+   m.id===robot?{...m,vacuum:{...m.vacuum,trail_mode}}:m)}));
+  await window.__ecovacs.notify({data:{}});
+  await window.__hpTest.settled();
+ },{robot,trail_mode});
+ await mode('cleaning');
+ await push('cleaning',null,{x:120,y:10});
+ await trail.waitFor({state:'attached'});
+ await push('docked',123,null);
+ await push('cleaning',123,null);
+ out.roborockNoOldLine=await trail.count()===0;
+ await mode('always');
+ await trail.waitFor({state:'attached'});
+ out.roborockHistoryPreserved=true;
+ await mode('cleaning');
+ await push('cleaning',null,{x:120,y:10});
+ await trail.waitFor({state:'attached'});
+ out.roborockNewLine=true;
  checkAll(out);
 }finally{await finish(browser,out);}

@@ -15,6 +15,7 @@ function trimLiveTarget(path: VacPath): VacPath {
   return trimmed;
 }
 export interface VacuumServerRun {
+  ended?: number | null;
   points?: unknown;
   paths?: unknown;
   path_format?: number;
@@ -27,6 +28,11 @@ export interface VacuumServerRun {
   live_tail?: VacuumLiveTail;
 }
 export type VacuumServerBook = Record<string, { current?: VacuumServerRun; previous?: VacuumServerRun }>;
+
+/** The vacuum state may switch to cleaning before its next live map arrives. */
+export function endedRoborockRun(source: string | null, platform: string | undefined, run?: VacuumServerRun): boolean {
+  return !!source?.startsWith('image.') && platform === 'roborock' && run?.ended != null;
+}
 
 export function vacuumTrailMaterial(raw: unknown): VacuumServerBook {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};

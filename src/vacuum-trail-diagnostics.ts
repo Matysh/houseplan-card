@@ -6,7 +6,7 @@ import { displayIsNeutral, normalizeDeviceDisplay } from './logic';
 import { vacTrailMode, type VacPath } from './vacuum';
 import { planVacuumOverlay, type VacuumRouteResolution } from './vacuum-routes';
 import { VAC_RENDER_POINT_BUDGET } from './vacuum-path-geometry';
-import { currentVacuumTrailFrame, selectVacuumTrail } from './vacuum-trail-material';
+import { currentVacuumTrailFrame, endedRoborockRun, selectVacuumTrail } from './vacuum-trail-material';
 import type { VacuumLivePending } from './vacuum-live-tail';
 
 export interface VacuumTrailDiagnostic {
@@ -14,7 +14,7 @@ export interface VacuumTrailDiagnostic {
   receivedAt?: number; final: boolean; display: I18nKey;
   provisional?: number; liveReceivedAt?: number;
 }
-type Host = Pick<HouseplanEditorHostPort, '_vacSrvTrails' | '_vacTrailFormat'
+type Host = Pick<HouseplanEditorHostPort, '_planHass' | '_vacSrvTrails' | '_vacTrailFormat'
   | '_devices' | '_isVacDev' | '_vacRuntimeSource'
   | '_space' | '_vacGeometryCache' | '_cellCm' | '_gridPitch'> & {
     readonly _vacRt: ReadonlyMap<string, { moving: boolean; unavailable?: boolean; material: VacPath; livePending?: VacuumLivePending }>;
@@ -71,6 +71,11 @@ export function diagnoseVacuumTrails(host: Host): Map<string, VacuumTrailDiagnos
     const { source, telemetry, routes, resolution } = runtime;
     if (!source) continue;
     const server = host._vacSrvTrails[d.id];
+    if (vacTrailMode(d.marker?.vacuum) === 'cleaning'
+      && endedRoborockRun(source, host._planHass?.entities?.[source]?.platform, server?.current)) {
+      result.display = 'vac.trail_display_stopped';
+      continue;
+    }
     const plan = planVacuumOverlay({ resolution, routes, renderSpace: host._space,
       rootSource: d.marker?.vacuum?.source ?? null, serverCurrent: server?.current ?? null,
       serverPrevious: server?.previous ?? null, explicitRoutes: Array.isArray(d.marker?.vacuum?.map_routes) });

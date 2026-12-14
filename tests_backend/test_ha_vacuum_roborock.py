@@ -333,5 +333,32 @@ async def test_q10_native_session_rotation_and_stale_trace_on_new_floor(hass, mo
         await update(4)
         assert reader.telemetry("image.map")["map_name"] == "q10-9"
         assert reader.telemetry("image.map")["path"] == [[[0, 0], [90, -60]]]
+
+        # A map edit re-renders the PNG without a fresh robot trace.
+        from datetime import UTC, datetime
+        clock.tick(181)
+        await update()
+        assert reader.public()["image.map"]["position"] is None
+        trait.image_content = png(metadata=True)
+        entity.image_last_updated = datetime.fromtimestamp(1010 + clock.now, UTC)
+        await update(5)
+        assert not reader.public()["image.map"]["native_path"]
+        assert reader.telemetry("image.map")["vacuum_position"] is None
+        assert reader.preview("image.map")["image"]
+        trait._trace_packet = trace(2, 48)
+        await update(6)
+        assert reader.telemetry("image.map")["path"] == [[[0, 0], [120, -60]]]
+
+        # An empty trace at dock is expected, not a series of transport failures.
+        hass.states.async_set("vacuum.robot", "docked")
+        trait._trace_packet = None
+        for revision in range(7, 11):
+            await update(revision)
+        lease = reader.sources["image.map"]
+        assert not lease.retry and not lease.failures and not reader.telemetry("image.map")
+        hass.states.async_set("vacuum.robot", "cleaning")
+        trait._trace_packet = trace(3, 60)
+        await update(11)
+        assert reader.telemetry("image.map")["path"] == [[[0, 0], [150, -60]]]
     finally:
         await recorder.async_teardown()

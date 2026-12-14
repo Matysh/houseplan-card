@@ -53,12 +53,15 @@ class TraceGuard:
 
     packet: Any = None
     owner: str | None = None
+    expires: float = 0
 
     def accepts(self, frame: Snapshot) -> bool:
         if frame.family != "q10" or frame.extra is None:
             return True
         if self.packet is not frame.extra:
             self.packet, self.owner = frame.extra, frame.key
+            now = time.time()
+            self.expires = min(now, frame.updated if frame.updated is not None else now) + 180
         elif self.owner != frame.key:
             self.owner = None
         return self.owner == frame.key
@@ -167,10 +170,16 @@ def _v1(data: Any):
     return width, height, bounds, pos, [[xy(p) for p in line] for line in lines]
 
 
+class AwaitingTrace(EcovacsRejected):
+    """The Q10 library clears the trace at the dock. A new push can arrive at any time."""
+
+
 def _q10(packet: Any, trace: Any):
     from roborock.map.b01_q10_render import solve_q10_calibration
 
-    _require(trace and trace.robot_position and packet.header_calibration, "coordinates_unverified")
+    if trace is None:
+        raise AwaitingTrace("coordinates_unverified")
+    _require(trace.robot_position and packet.header_calibration, "coordinates_unverified")
     _require(len(trace.points) <= MAX_POINTS, "limited")
     fit = solve_q10_calibration(packet, trace)
     _require(fit and fit.resolution > 0 and fit.y_sign in (-1, 1))

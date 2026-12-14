@@ -167,7 +167,11 @@ class EcovacsReader:
         self._cancel_expiry(lease)
         if isinstance(value, vacuum_roborock.Reading) and value.position:
             old = lease.value
-            if isinstance(old, vacuum_roborock.Reading) and lease.identity == identity:
+            if value.job_id is not None:
+                # A zone or map redraw refreshes the PNG timestamp but not the Q10 trace.
+                lease.trace.expires = min(lease.trace.expires, value.expires)
+                value = replace(value, expires=lease.trace.expires)
+            elif isinstance(old, vacuum_roborock.Reading) and lease.identity == identity:
                 # A poll of the same revision cannot extend the lifetime of a pose.
                 value = replace(value, expires=min(old.expires, value.expires))
             reading = value
@@ -329,7 +333,8 @@ class EcovacsReader:
             except (Exception, asyncio.CancelledError) as err:
                 if current:
                     self._fail(lease, str(err) if isinstance(err, EcovacsRejected) else "stale")
-                    self._backoff(lease)
+                    if not isinstance(err, vacuum_roborock.AwaitingTrace):
+                        self._backoff(lease)
             else:
                 if current:
                     self._accept(lease, identity, value)

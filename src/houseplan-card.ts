@@ -170,7 +170,7 @@ import { syncVacuumTips } from './vacuum-view';
 import { VacuumPathGeometryCache, VAC_RENDER_POINT_BUDGET } from './vacuum-path-geometry';
 import { recordLocalVacuumPosition, type LocalVacuumPath } from './vacuum-local-trail';
 import { recordVacuumLivePosition, type VacuumLivePending } from './vacuum-live-tail';
-import { currentVacuumTrailFrame, vacuumTrailMaterial, type VacuumServerBook } from './vacuum-trail-material';
+import { currentVacuumTrailFrame, endedRoborockRun, vacuumTrailMaterial, type VacuumServerBook } from './vacuum-trail-material';
 import { vacuumTrailSvg, type VacuumSvgFrame } from './vacuum-trail-render';
 import { VacuumHistory, type VacuumHistoryHost } from './vacuum-history';
 import { renderVacuumHistoryBanner } from './vacuum-history-banner';
@@ -16344,7 +16344,8 @@ export class HouseplanCard extends LitElement {
       const tmode = vacTrailMode(d.marker?.vacuum);
       // owner 2026-07-31: hide when the cleanup is over (default), unless the
       // mode says always; the previous run only ever shows in 'always'
-      const showCur = tmode === 'always' || (tmode === 'cleaning' && moving);
+      const showCur = tmode === 'always' || (tmode === 'cleaning' && moving
+        && !endedRoborockRun(selected.source, this._renderPlanHass.entities?.[selected.source]?.platform, srv0?.current));
       const srv = srv0;
       const srvCur = plan.currentRunMatches ? srv?.current ?? null : null;
       const srvPrev = plan.previous ? srv?.previous ?? null : null;
