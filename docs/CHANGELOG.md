@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.3-beta.1 — 2026-12-14
+
 - In 3D, floors now show wood grain and walls have a matte plaster finish in the existing plan colours (#1792).
 - Turning off the last light in 3D no longer recompiles surface shaders. Supported browsers also prepare lighting for the first switch-on in the background (#1789).
 - Repeated parts of catalog furniture now need fewer draw calls in 3D (#1788).
