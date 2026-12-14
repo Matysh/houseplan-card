@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42411,
+  "revision": 42412,
   "nextTicket": 1012,
   "nextFence": 1012,
   "tasks": {
@@ -7266,7 +7266,8 @@
         "at": 1797258608856,
         "entry": 1,
         "requestId": "review:1808:1:2670d87836787c1f1046cc357ee78756e47b2fd3:976c37ee191843a310de79ae4438dbd84fe70453",
-        "eventId": "finish:66f30d7d-3d40-4b8c-a6b1-7a7dc6a8f3cd:finish:6:return:return:1808"
+        "eventId": "finish:66f30d7d-3d40-4b8c-a6b1-7a7dc6a8f3cd:finish:6:return:return:1808",
+        "transitionConfirmed": true
       }
     }
   },
@@ -8204,7 +8205,12 @@
       "status": "pending",
       "presentation": {
         "round": 1,
-        "occurredAt": "2026-12-14T14:27:18.798Z"
+        "occurredAt": "2026-12-14T14:27:18.798Z",
+        "transition": {
+          "from": "S7-code-review",
+          "to": "S6-in-progress",
+          "confirmed": true
+        }
       },
       "exhausted": true
     }
@@ -8242,6 +8248,10 @@
     },
     "finish:66f30d7d-3d40-4b8c-a6b1-7a7dc6a8f3cd:finish:6:return": {
       "digest": "af99cc69b6a3826918ca4df9e558b865b0e12d9a4a3c1a43190664dc25002468",
+      "issue": 1808
+    },
+    "finish:66f30d7d-3d40-4b8c-a6b1-7a7dc6a8f3cd:finish:6:return-label": {
+      "digest": "dcffddbe42c0d21a33e524a0d1f4b10d69e318fb3105e81b615f5121137a8da1",
       "issue": 1808
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8349,8 +8359,12 @@
           "at": 1797258608856,
           "entry": 1,
           "requestId": "review:1808:1:2670d87836787c1f1046cc357ee78756e47b2fd3:976c37ee191843a310de79ae4438dbd84fe70453",
-          "eventId": "finish:66f30d7d-3d40-4b8c-a6b1-7a7dc6a8f3cd:finish:6:return:return:1808"
-        }
+          "eventId": "finish:66f30d7d-3d40-4b8c-a6b1-7a7dc6a8f3cd:finish:6:return:return:1808",
+          "transitionConfirmed": true
+        },
+        "fromStatus": "S7-code-review",
+        "toStatus": "S6-in-progress",
+        "transitionConfirmed": true
       }
     }
   },
