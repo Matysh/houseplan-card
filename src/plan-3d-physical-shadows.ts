@@ -506,21 +506,20 @@ export const PHYSICAL_SHADOW_GLSL = `
     // centre depth. This removes diagonal acne without a floating shadow.
     mat4 planeTransform=mat4(hpShadowData(first+5),hpShadowData(first+6),hpShadowData(first+7),hpShadowData(first+8));
     vec4 plane=planeTransform*vec4(normal,-dot(normal,receiver));
-    // A lamp on the floor sees the receiver edge-on. Its plane cannot
-    // give a depth gradient here. Filter horizontally along the first
-    // row above the horizon (the four side cameras point up toward -Y).
-    bool grazingFloor=meta.y>1.0 && position.y==0.0 && emitter.y==0.0 && normal.y>.999;
+    vec2 projectedScale=.5*vec2(length(vec3(projection[0].x,projection[1].x,projection[2].x)),
+      length(vec3(projection[0].y,projection[1].y,projection[2].y)));
+    // Cover at least the depth texel footprint, even at high zoom.
+    float worldRadius=max(meta.y < 1.5 ? softness : uHpShadowSoftness,receiverPixel);
+    vec2 radius=max(projectedScale*(worldRadius/clip.w)*tile.zw,vec2(uHpShadowTexel*1.75));
+    // When the kernel touches the horizon on a side face, some taps
+    // see under the floor and its projected depth gradient is singular.
+    // Keep horizontal filtering on the last row at or above the ray.
+    bool grazingFloor=meta.y>1.0 && face!=2 && face!=3 && position.y==0.0 && normal.y>.999
+      && (q.y-.5)*tile.w <= radius.y + uHpShadowTexel;
     vec2 slope=!grazingFloor && abs(plane.z)>.0000001 ? -plane.xy/plane.z : vec2(0.0);
     slope=clamp(slope,vec2(-10.0),vec2(10.0));
     float bias=(meta.y>1.0 ? .000004 : .00002)
       +dot(abs(slope),vec2(uHpShadowTexel)/tile.zw)*.5;
-    vec2 projectedScale=.5*vec2(length(vec3(projection[0].x,projection[1].x,projection[2].x)),
-      length(vec3(projection[0].y,projection[1].y,projection[2].y)));
-    // Both light types use the same disk reconstruction. Cover at least the
-    // depth texel footprint, even at high zoom; four square taps exposed its
-    // stair steps. Physical softness is in centimetres, not editor units.
-    float worldRadius=max(meta.y < 1.5 ? softness : uHpShadowSoftness,receiverPixel);
-    vec2 radius=max(projectedScale*(worldRadius/clip.w)*tile.zw,vec2(uHpShadowTexel*1.75));
     // At low elevations sparse disk taps become widely separated along
     // a floor. This replacement still has at most 128 depth comparisons.
     if (floorSunY<${SOLAR_FLOOR_MAX_Y}) return hpSolarFloorShadow(tile,uv,radius,slope,q.z,bias);
@@ -532,7 +531,7 @@ export const PHYSICAL_SHADOW_GLSL = `
       tile.xy = vec2(0.0);
       uv = q.xy*tile.zw;
       if (grazingFloor) {
-        uv.y = .5*(tile.w-uHpShadowTexel);
+        uv.y = (floor(uv.y/uHpShadowTexel-.5)+.5)*uHpShadowTexel;
         radius.y = 0.0;
       }
     }

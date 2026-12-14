@@ -267,7 +267,9 @@ const LIGHT_GLSL = `
       // Clip to the open interior of the wall. A strip on a face lights
       // its own side, but a ray directed into the lintel starts inside
       // the slab at t=0. A ray parallel to the face may also start inside.
-      const float eps = .0001;
+      // Interpolated face coordinates and the axis lose a few float
+      // bits on large plans. Touching the lit face is not a crossing.
+      float eps = max(.0001, max(abs(axis.x),abs(axis.y)) * .000002);
       if (min(d0,d1) >= span.y - eps || max(d0,d1) <= -span.y + eps) continue;
       float enter = 0.0, exit = 1.0;
       if (abs(d1-d0) >= eps) {
@@ -423,21 +425,14 @@ const LIGHT_GLSL = `
         delta=emitter-vHpWorld;
         float distance3d=length(delta);
         if (distance3d >= optical.x) continue;
-        #ifdef HP_EXTENDED_EMITTERS
-        // A strip has no depth cube, a panel uses its centre, and a
-        // floor-level ray can skim below the first shadow texel.
-        if (sun.w != 0.0 || emitter.y == 0.0) {
-          if (hpLowWallBlocks(emitter,vHpWorld,hpData(index+7).zw)) continue;
-          if (hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
-        }
-        #endif
+        // A finite wall or aperture can block even a point light:
+        // the depth filter alone cannot resolve every grazing ray.
+        if (hpLowWallBlocks(emitter,vHpWorld,hpData(index+7).zw)) continue;
+        if (hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
         fall=hpFalloff(distance3d/optical.x);
         float angle=max(dot(N,delta)/max(distance3d,.0001),0.0);
         if (wall) {
           if (dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
-          #ifdef HP_ARCHITECTURAL_RECEIVER
-            if (sun.w == 0.0 && hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
-          #endif
           angle=max(angle,ribbon ? .48 : .24);
         }
         incidence=floorReceiver ? 1.0 : angle;
@@ -588,8 +583,7 @@ export class Plan3dLightField {
     this.shadows.setSources(usable);
     const addDepth = !this.depthProgram && this.shadows.active;
     const addExtended = !this.extendedEmitters && usable.some(s =>
-      !s.sun && (s.ribbon || s.surfaces?.length || s.points.length > 1
-        || (s.height === 0 && (s.lowWalls?.length || openings.length))));
+      !s.sun && (s.ribbon || s.surfaces?.length || s.points.length > 1));
     if (addDepth || addExtended) {
       this.depthProgram ||= addDepth;
       this.extendedEmitters ||= addExtended;

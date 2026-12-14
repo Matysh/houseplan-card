@@ -7,7 +7,10 @@ import { reportPageErrors } from './serve.mjs';
 const output = resolve(process.argv[2] ?? 'artifacts/process-next/low-wall-light');
 mkdirSync(output, { recursive: true });
 const results = [];
-for (const [emitter, wallHeight] of [['lamp',60], ['lamp',140], ['led',60], ['led',140], ['floor',60], ['floor',0]]) {
+const lowLamps = { floor: 0, fractional: .1, near: 1 };
+const cases = [['lamp',60], ['lamp',140], ['led',60], ['led',140],
+  ...Object.keys(lowLamps).flatMap(name => [[name,60],[name,0]])];
+for (const [emitter, wallHeight] of cases) {
   const { page, browser } = await startIsoPaintScene({ width: 1100, height: 900,
     configureFixture(fixture) {
       const space = fixture.config.spaces[0];
@@ -28,7 +31,7 @@ for (const [emitter, wallHeight] of [['lamp',60], ['lamp',140], ['led',60], ['le
         attributes: { rgb_color: [255,140,30], brightness: 255, color_mode: 'rgb', supported_color_modes: ['rgb'] } } };
       fixture.config.markers = [{ id: 'lamp', binding: 'device:lamp', space: space.id, glow_radius_cm: 1000 }];
       space.led_strips = emitter === 'led' ? [{ id: 'strip', marker: 'lamp', points: [[.7,.45],[.7,.55]] }] : [];
-      if (emitter === 'floor') fixture.config.markers[0].height_cm = 0;
+      if (emitter in lowLamps) fixture.config.markers[0].height_cm = lowLamps[emitter];
       if (emitter === 'led') fixture.config.markers[0].height_cm = 120;
       fixture.layout = { lamp: { s: space.id, x: .7, y: .5 } };
     },
@@ -98,10 +101,12 @@ for (const emitter of ['lamp','led']) {
   assert.ok(full.delta.far<low.delta.far*.25,'ordinary wall still blocks the same floor ray');
 }
 
-const [blocked, clear] = results.filter(row => row.emitter === 'floor');
-assert.deepEqual(blocked.on.transport, [true,true,true]);
-assert.ok(blocked.on.lowEdges > 0 && blocked.delta.local > 0);
-for (const key of ['far','middle','near']) {
-  assert.ok(clear.delta[key] > 0, 'floor lamp reaches ' + key + ' without the wall');
-  assert.equal(blocked.delta[key], 0, 'zero-height lamp cannot cross the low wall at ' + key);
+for (const source of Object.keys(lowLamps)) {
+  const [blocked, clear] = results.filter(row => row.emitter === source);
+  assert.deepEqual(blocked.on.transport, [true,true,true]);
+  assert.ok(blocked.on.lowEdges > 0 && blocked.delta.local > 0);
+  for (const key of ['far','middle','near']) {
+    assert.ok(clear.delta[key] > 0, 'floor lamp reaches ' + key + ' without the wall');
+    assert.equal(blocked.delta[key], 0, source + ' lamp cannot cross the low wall at ' + key);
+  }
 }

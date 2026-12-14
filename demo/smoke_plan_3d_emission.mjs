@@ -110,17 +110,17 @@ try {
     group.add(blocker);
     field.shadows.setGeometry([group]);
     const shadow = frame(pair, [[-30], [50]]);
-    // No analytical wall edges here. At zero elevation the physical
+    // No analytical wall edges here. At and near zero elevation the physical
     // filter alone must see the box on one side and open floor on the other.
-    const flushLamp = { ...lamp, height: 0, points: [[35,0]] };
-    const horizon = frame(flushLamp, [[20],[50]]);
+    const atHorizon = () => [0,.1].map(height => frame({ ...lamp, height, points: [[35,0]] }, [[20],[50]]));
+    const horizon = atHorizon();
     const versions = () => [field.masks.version, field.wallMasks.version, field.shadows.uniforms.uHpShadowData.value.version];
     frame(pair, [[-30]]);
     const before = versions(), geometry = field.shadows.scene.children[0];
     const recolored = frame({ ...pair, color: '#0000ff', intensity: .3 }, [[-30]]);
     const reused = geometry === field.shadows.scene.children[0] && JSON.stringify(before) === JSON.stringify(versions());
     field.shadows.setGeometry([]);
-    const clearHorizon = frame(flushLamp, [[20],[50]]);
+    const clearHorizon = atHorizon();
     receiver.position.y = 20;
     const heights = [null, 32, 47, 70];
     const top = () => heights.map(h => frame(h === null ? null : { ...lamp, height: h }, [[0], [15]])[0]);
@@ -162,8 +162,10 @@ try {
   assert.deepEqual(e.windowRays.map(row => row[0] > dark), [false,true,false]);
   assert.ok(e.floorWindow[0] === dark && e.floorWindow[1] > dark);
   assert.ok(e.belowSill[0] === dark && e.belowSill[1] > dark);
-  assert.ok(e.clearHorizon.every(value => value > dark));
-  assert.deepEqual(e.horizon, [e.clearHorizon[0], dark]);
+  for (const [i, clear] of e.clearHorizon.entries()) {
+    assert.ok(clear.every(value => value > dark));
+    assert.deepEqual(e.horizon[i], [clear[0], dark]);
+  }
   assert.deepEqual(e.shortAuto, [dark]);
   assert.ok(e.portal[0][0] > dark && e.portal[1][0] === dark && e.portal[1][1] > dark);
   const [center, edge, inside, outside, end, beyond, side] = e.horizontal;
