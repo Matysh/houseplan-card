@@ -15872,7 +15872,8 @@ export class HouseplanCard extends LitElement {
     const candidates: VacSourceCandidate[] = [];
     for (const [entityId, state] of Object.entries<{ attributes?: Record<string, unknown> }>(this._planHass?.states || {})) {
       if (!entityId.startsWith('camera.')
-        && !(entityId.startsWith('image.') && registry[entityId]?.platform === 'ecovacs')) continue;
+        && !(entityId.startsWith('image.') && ['ecovacs', 'roborock'].includes(registry[entityId]?.platform || '')
+          && ecovacsSourceAllowed(this._planHass, entityId, this._vacEntity(d)))) continue;
       const candidate = parseVacSourceCandidate(entityId, state, registry[entityId]);
       if (candidate) candidates.push(candidate);
     }
@@ -15882,7 +15883,7 @@ export class HouseplanCard extends LitElement {
 
   /** One sticky, order-independent source resolver for render/dialog/fit. */
   private _vacSourceResolution(
-    d: DevItem, includeAllCameras = false, planHass = this._planHass,
+    d: DevItem, includeAllCameras = false, planHass = this._planHass, includeRobotMaps = false,
   ): VacSourceResolution {
     const vacuum = d.marker?.vacuum;
     const pinned = typeof vacuum?.source === 'string' && !!vacuum.source;
@@ -15890,6 +15891,15 @@ export class HouseplanCard extends LitElement {
     const ids = new Set<string>(sameDevice);
     if (pinned) ids.add(vacuum!.source!);
     const registry = planHass?.entities || {};
+    // Entity-bound markers may contain only vacuum.*. Expand the picker only,
+    // keeping the live resolver free of registry scans or new automatic pins.
+    const robot = includeRobotMaps && this._vacEntity(d);
+    if (robot && registry[robot]?.platform === 'roborock') {
+      for (const id of Object.keys(registry)) {
+        if (id.startsWith('image.') && registry[id]?.platform === 'roborock'
+          && ecovacsSourceAllowed(planHass, id, robot)) ids.add(id);
+      }
+    }
     const candidates: VacSourceCandidate[] = [];
     for (const entityId of ids) {
       const state = planHass?.states?.[entityId];

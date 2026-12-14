@@ -24,14 +24,15 @@ export function renderVacuumSettingsSection(runtime:HouseplanEditorRuntime,dlg:N
     const v = dev.marker?.vacuum || {};
     const trailStyle = previewVacuumTrailStyle(dev.id, v, dlg);
     const includeAllCameras = runtime.host._vacAllCamerasFor === dev.id;
-    const resolution = runtime.host._vacSourceResolution(dev, includeAllCameras);
+    const resolution = runtime.host._vacSourceResolution(dev, includeAllCameras, runtime.host._planHass, true);
     const src = resolution.entityId;
     const selected = resolution.candidates.find((candidate) => candidate.entityId === src) || null;
-    const allowed = !src || ecovacsSourceAllowed(runtime.host._planHass, src,
-      dev.primary?.startsWith('vacuum.') ? dev.primary : (dev.entities || []).find(id => id.startsWith('vacuum.')) || null);
+    const robot = dev.primary?.startsWith('vacuum.') ? dev.primary
+      : (dev.entities || []).find(id => id.startsWith('vacuum.')) || null;
+    const allowed = !src || ecovacsSourceAllowed(runtime.host._planHass, src, robot);
     const tele = src && allowed ? readVacTelemetry(runtime.host._planHass?.states[src]?.attributes) : null;
-    const ecovacs = src?.startsWith('image.') && selected?.platform === 'ecovacs'
-      ? ecovacsSourceState(runtime.host, runtime.host.hass, src) : null;
+    const ecovacs = src?.startsWith('image.') && (selected?.platform === 'ecovacs' || selected?.platform === 'roborock')
+      ? ecovacsSourceState(runtime.host, runtime.host.hass, src, selected.platform) : null;
     const canUseSource = v.live !== false && allowed
       && (resolution.status === 'ok' || resolution.status === 'unsupported');
     const planRooms = runtime._vacPlanRoomAnchors(dev.space);
@@ -53,7 +54,9 @@ export function renderVacuumSettingsSection(runtime:HouseplanEditorRuntime,dlg:N
     };
     const sameDevice = new Set(dev.entities || []);
     const primaryCandidates = resolution.candidates.filter((candidate) =>
-      sameDevice.has(candidate.entityId) || candidate.entityId === v.source);
+      sameDevice.has(candidate.entityId) || candidate.entityId === v.source
+        || candidate.platform === 'roborock' && candidate.entityId.startsWith('image.')
+          && ecovacsSourceAllowed(runtime.host._planHass, candidate.entityId, robot));
     const globalCandidates = includeAllCameras
       ? resolution.candidates.filter((candidate) => (candidate.entityId.startsWith('camera.') || candidate.entityId.startsWith('image.'))
         && !primaryCandidates.some((entry) => entry.entityId === candidate.entityId))
@@ -114,7 +117,9 @@ export function renderVacuumSettingsSection(runtime:HouseplanEditorRuntime,dlg:N
         </div>`}) : nothing}
           ${ecovacs ? html`<div class="hpf-callout" data-hp="ecovacs-source-hint">${runtime.host._t(
           !allowed ? 'vac.ecovacs_wrong_device' : !ecovacs.supported ? 'vac.ecovacs_update_backend'
+            : ecovacs.frame?.reason === 'inactive_map' ? 'vac.inactive_map'
             : ecovacs.frame?.reason ? 'vac.ecovacs_unsupported'
+            : tele?.mapBounds && !tele.pos && selected?.platform === 'roborock' ? 'vac.roborock_no_pose'
               : !tele && v.live !== false ? 'vac.ecovacs_waiting' : 'vac.ecovacs_manual_hint')}</div>` : nothing}
           <div class="vacuum-source-controls">${disclosure({id:`vacpicker-${dev.id}`,className:'vacpicker',
             title:runtime.host._t('vac.choose_source'),triggerClass:'btn ghostbtn',

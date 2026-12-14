@@ -29,6 +29,31 @@ test('only adopting or clearing image frames requests a position tick, not ordin
   assert.equal(adoptEcovacsSources(owner, {}, context).size, 0);
 });
 
+test('Roborock needs backend capability, the same device, current revision and active map', () => {
+  const owner = {}, base = hass();
+  base.entities['image.map'] = { platform: 'roborock', device_id: 'a' };
+  base.entities['vacuum.robot'] = { platform: 'roborock', device_id: 'a' };
+  base.states['image.map'].attributes = {};
+  const view = () => projectEcovacsSources(owner, base, context);
+  adoptEcovacsSources(owner, packet(), context);
+  assert.equal(view(), base);
+  const load = changes => adoptEcovacsSources(owner, { ...packet({ ...frame, map_id: 'q7-17', ...changes }),
+    roborock_maps: true }, context);
+  load({ position: null, native_path: false });
+  const attrs = view().states['image.map'].attributes;
+  assert.equal(attrs.map_name, 'q7-17');
+  assert.deepEqual(attrs.houseplan_map_bounds, frame.bounds);
+  assert.equal(attrs.vacuum_position, null);
+  for (const changes of [{ reason: 'inactive_map' }, { state_revision: '2020-01-01' }, { map_id: null }]) {
+    load(changes);
+    assert.equal(view(), base);
+  }
+  load({});
+  assert.deepEqual(view().states['image.map'].attributes.vacuum_position, frame.position);
+  base.entities['vacuum.robot'].device_id = 'b';
+  assert.equal(view(), base);
+});
+
 test('one Ecovacs image cannot lend another robot its projected geometry', () => {
   const base = { entities: { 'image.map': { platform: 'ecovacs', device_id: 'a' },
     'vacuum.robot': { platform: 'ecovacs', device_id: 'a' },

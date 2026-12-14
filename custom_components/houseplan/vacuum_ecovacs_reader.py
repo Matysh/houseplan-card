@@ -1,4 +1,4 @@
-"""One HA-lifetime physical lease for an Ecovacs image; no vendor commands."""
+"""One HA-lifetime physical lease for a vacuum image; no vendor commands."""
 from __future__ import annotations
 
 import asyncio
@@ -11,8 +11,10 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 
+from . import vacuum_roborock
 from .vacuum_ecovacs import EcovacsMap, EcovacsRejected, decode_ecovacs_svg
 
+IMAGE_PLATFORMS = ("ecovacs", "roborock")
 MIN_READ_S = 2.0
 POLL_S = 10.0
 TIMEOUT_S = 10.0
@@ -56,8 +58,10 @@ def ecovacs_pair(hass: HomeAssistant, source: str, vacuum: str) -> bool:
         return False
     image = registry.async_get(source)
     robot = registry.async_get(vacuum)
-    return bool(image and robot and getattr(image, "platform", None) == "ecovacs"
-                and getattr(robot, "platform", None) == "ecovacs"
+    return bool(image and robot and getattr(image, "platform", None) in IMAGE_PLATFORMS
+                and getattr(robot, "platform", None) == image.platform
+                and (image.platform != "roborock" or (image.config_entry_id
+                     and image.config_entry_id == robot.config_entry_id))
                 and image.device_id and image.device_id == robot.device_id
                 and image.disabled_by is None and robot.disabled_by is None)
 
@@ -75,7 +79,7 @@ def automatic_ecovacs_source(hass: HomeAssistant, vacuum: str) -> str | None:
 
 
 class EcovacsReader:
-    """Cached SVG reads feed both View telemetry and the existing recorder."""
+    """Cached map reads feed both View telemetry and the existing recorder."""
 
     def __init__(self, hass: HomeAssistant, changed: Callable[[str], None],
                  read: Callable[[str], Any] | None = None,
@@ -92,6 +96,8 @@ class EcovacsReader:
     async def _read(self, source: str) -> EcovacsMap:
         from homeassistant.components.image import async_get_image
 
+        if getattr(er.async_get(self.hass).async_get(source), "platform", None) == "roborock":
+            return await vacuum_roborock.read(self.hass, source)
         image = await async_get_image(self.hass, source, timeout=10)
         if image.content_type != "image/svg+xml":
             raise EcovacsRejected("unsupported")
@@ -105,6 +111,12 @@ class EcovacsReader:
         if not image or not robot or image.state in ("unknown", "unavailable") \
                 or robot.state in ("unknown", "unavailable"):
             return None
+        if getattr(er.async_get(self.hass).async_get(source.source), "platform", None) == "roborock":
+            try:
+                frame = vacuum_roborock.current(self.hass, source.source)
+            except EcovacsRejected:
+                return None
+            return frame.key, image.last_updated.isoformat()
         map_id = image.attributes.get("map_name")
         if map_id is None:
             map_id = robot.attributes.get("selected_map", "default")
@@ -121,9 +133,9 @@ class EcovacsReader:
                 vacuum = next(iter(vacuums))
                 if ecovacs_pair(self.hass, source, vacuum):
                     expected[source] = vacuum
-        for source, lease in list(self.sources.items()):
-            if expected.get(source) != lease.vacuum:
-                self._cancel(lease)
+        for source, old in list(self.sources.items()):
+            if expected.get(source) != old.vacuum:
+                self._cancel(old)
                 del self.sources[source]
                 self.changed(source)
         for source, vacuum in expected.items():
@@ -155,14 +167,21 @@ class EcovacsReader:
             lease.attempt += 1
             lease.pending = False
             self._cancel(lease)
-            self._fail(lease, "unavailable")
+            reason = "unavailable"
+            if ecovacs_pair(self.hass, source, lease.vacuum) and \
+                    getattr(er.async_get(self.hass).async_get(source), "platform", None) == "roborock":
+                try:
+                    vacuum_roborock.current(self.hass, source)
+                except EcovacsRejected as exc:
+                    reason = str(exc)
+            self._fail(lease, reason)
             return
         if lease.identity and lease.identity[0] != identity[0]:
             lease.value = None
             lease.identity = None
             lease.attempt += 1
             self.changed(source)
-        moving = self.hass.states.get(lease.vacuum).state in MOVING
+        moving = getattr(self.hass.states.get(lease.vacuum), "state", None) in MOVING
         if lease.moving and not moving:
             now = self.clock()
             lease.finals = [now, now + 15, now + 45]
@@ -236,7 +255,7 @@ class EcovacsReader:
                     raise EcovacsRejected("retired")
                 physical.started = self.clock()
                 physical.task = self.hass.async_create_background_task(
-                    self.read(lease.source), "House Plan Ecovacs image read")
+                    self.read(lease.source), "House Pla vacuum image read")
                 owned = physical.task
                 try:
                     return await asyncio.shield(owned)
@@ -296,10 +315,17 @@ class EcovacsReader:
 
     def telemetry(self, source: str) -> dict[str, Any] | None:
         lease = self.sources.get(source)
-        if not lease or lease.reason or not lease.value or self._identity(lease) != lease.identity:
+        if not lease or lease.reason or not lease.value or not lease.identity or self._identity(lease) != lease.identity:
             return None
-        return {"vacuum_position": lease.value.position, "map_name": lease.identity[0],
-                "path": lease.value.paths, "houseplan_map_bounds": list(lease.value.bounds)}
+        attrs: dict[str, Any] = {"vacuum_position": lease.value.position, "map_name": lease.identity[0],
+                 "houseplan_map_bounds": list(lease.value.bounds)}
+        if self.native(lease):
+            attrs["path"] = lease.value.paths
+        return attrs
+
+    def native(self, lease: _Source) -> bool:
+        return bool(lease.value and (lease.value.paths or
+                    getattr(er.async_get(self.hass).async_get(lease.source), "platform", None) == "ecovacs"))
 
     def public(self) -> dict[str, Any]:
         out = {}
@@ -308,15 +334,15 @@ class EcovacsReader:
             good = bool(identity and identity == lease.identity and lease.value and not lease.reason)
             out[source] = {"vacuum": lease.vacuum, "map_id": identity[0] if identity else None,
                            "state_revision": identity[1] if identity else None,
-                           "position": lease.value.position if good else None,
-                           "bounds": list(lease.value.bounds) if good else None,
-                           "native_path": good,
-                           "reason": lease.reason if identity else "unavailable"}
+                           "position": lease.value.position if good and lease.value else None,
+                           "bounds": list(lease.value.bounds) if good and lease.value else None,
+                           "native_path": good and self.native(lease),
+                           "reason": lease.reason or (None if identity else "unavailable")}
         return out
 
     def preview(self, source: str) -> dict[str, Any]:
         lease = self.sources.get(source)
-        if not lease or lease.reason or not lease.value or self._identity(lease) != lease.identity:
+        if not lease or lease.reason or not lease.value or not lease.identity or self._identity(lease) != lease.identity:
             raise EcovacsRejected("stale")
         if not lease.value.png:
             raise EcovacsRejected(lease.value.preview_reason or "preview_unsupported")

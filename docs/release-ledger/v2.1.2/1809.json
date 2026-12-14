@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1809,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "New native vacuum map source with manual fitting and live tracking.",
+  "summary": {
+    "ru": "В настройках пылесоса можно выбрать карту штатной интеграции Roborock и совместить её с планом вручную. Позиция и маршрут зависят от данных, которые передаёт робот.",
+    "en": "Vacuum settings now accept maps from the built-in Roborock integration for manual alignment. Position and path depend on the data supplied by the robot."
+  }
+}

@@ -15,7 +15,7 @@ export interface EcovacsSourceFrame {
   native_path: boolean;
   reason: string | null;
 }
-type State = { connection: unknown; user: unknown; supported: boolean;
+type State = { connection: unknown; user: unknown; supported: boolean; roborock: boolean;
   frames: Readonly<Record<string, EcovacsSourceFrame>> };
 const states = new WeakMap<object, State>();
 const record = (value: unknown): Record<string, unknown> | null =>
@@ -42,7 +42,7 @@ export function adoptEcovacsSources(owner: object, packet: unknown, context: Con
       || !(value.map_id === null || typeof value.map_id === 'string' && value.map_id.length <= 256)
       || !(value.state_revision === null || typeof value.state_revision === 'string'
         && Number.isFinite(Date.parse(value.state_revision)))
-      || !(value.reason === null || ['unsupported', 'unavailable', 'stale', 'limited', 'coordinates_unverified'].includes(String(value.reason)))
+      || !(value.reason === null || ['unsupported', 'unavailable', 'stale', 'limited', 'coordinates_unverified', 'inactive_map'].includes(String(value.reason)))
       || typeof value.native_path !== 'boolean') continue;
     const position = record(value.position);
     if (value.position !== null && (!position || !finite(position.x) || !finite(position.y))) continue;
@@ -54,7 +54,7 @@ export function adoptEcovacsSources(owner: object, packet: unknown, context: Con
       bounds, native_path: value.native_path, reason: value.reason as string | null };
     robots.add(value.vacuum);
   }
-  states.set(owner, { connection: context.connection, user: context.user?.id, supported, frames });
+  states.set(owner, { connection: context.connection, user: context.user?.id, supported, roborock: response?.roborock_maps === true, frames });
   return robots;
 }
 
@@ -63,33 +63,35 @@ function current(owner: object, context: Context): State | undefined {
   return value && value.connection === context.connection && value.user === context.user?.id ? value : undefined;
 }
 
-export function ecovacsSourceState(owner: object, context: Context, source: string): {
+export function ecovacsSourceState(owner: object, context: Context, source: string, platform?: string): {
   supported: boolean; frame?: EcovacsSourceFrame;
 } {
   const value = current(owner, context);
-  return { supported: value?.supported === true, frame: value?.frames[source] };
+  return { supported: value?.supported === true && (platform !== 'roborock' || value.roborock), frame: value?.frames[source] };
 }
 
-/** Unlike generic cameras, an Ecovacs image belongs to exactly one HA robot. */
+/** Unlike generic cameras, a native vacuum map belongs to exactly one HA robot. */
 export function ecovacsSourceAllowed(base: PlanHass | null | undefined, source: string, vacuum: string | null): boolean {
   const image = base?.entities?.[source];
-  if (!source.startsWith('image.') || image?.platform !== 'ecovacs') return true;
+  if (!source.startsWith('image.') || (image?.platform !== 'ecovacs' && image?.platform !== 'roborock')) return true;
   const robot = vacuum ? base?.entities?.[vacuum] : null;
-  return !!robot && robot.platform === 'ecovacs' && image.disabled_by == null && robot.disabled_by == null
+  return !!robot && robot.platform === image.platform && image.disabled_by == null && robot.disabled_by == null
     && typeof image.device_id === 'string' && !!image.device_id && image.device_id === robot.device_id;
 }
 
-/** Only registry-proven current Ecovacs rows receive the server projection. */
+/** Only registry-proven current vacuum maps receive the server projection. */
 export function projectEcovacsSources<T extends PlanHass>(owner: object, base: T, context: Context): T {
   const value = current(owner, context);
   if (!value?.supported || !base.states || !base.entities) return base;
   let projected: Record<string, Row> | null = null;
   for (const [source, frame] of Object.entries(value.frames)) {
     const entry = base.entities[source], row = base.states[source];
-    if (entry?.platform !== 'ecovacs' || entry.disabled_by != null || !row
+    const roborock = entry?.platform === 'roborock';
+    if (roborock && (!value.roborock || !frame.map_id || !ecovacsSourceAllowed(base, source, frame.vacuum))) continue;
+    if ((!roborock && entry?.platform !== 'ecovacs') || entry.disabled_by != null || !row
       || row.state === 'unknown' || row.state === 'unavailable' || frame.reason
       || Date.parse(frame.state_revision || '') !== Date.parse(row.last_updated || '')
-      || frame.map_id !== String(row.attributes?.map_name ?? base.states[frame.vacuum]?.attributes?.selected_map ?? 'default')) continue;
+      || !roborock && frame.map_id !== String(row.attributes?.map_name ?? base.states[frame.vacuum]?.attributes?.selected_map ?? 'default')) continue;
     projected ??= { ...base.states };
     projected[source] = { ...row, attributes: { ...row.attributes,
       vacuum_position: frame.position, houseplan_map_bounds: frame.bounds,

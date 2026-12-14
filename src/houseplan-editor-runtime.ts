@@ -936,7 +936,7 @@ export interface HouseplanEditorHostPort {
   _vacSource: (d: DevItem, planHass?: any) => string | null;
   _vacRuntimeSource: (d: DevItem, planHass?: any) => import('./vacuum-runtime-source').VacuumRuntimeSource; // any-ok: card projection
   _vacObservedMapId: (d: DevItem, source: string) => string | undefined;
-  _vacSourceResolution: (d: DevItem, includeAllCameras?: boolean, planHass?: any) => VacSourceResolution;
+  _vacSourceResolution: (d: DevItem, includeAllCameras?: boolean, planHass?: any, includeRobotMaps?: boolean) => VacSourceResolution;
   _vacCandidateStatus: (entityId: string, candidate: VacSourceCandidate | null, planHass?: HouseplanEditorHostPort['_planHass']) => import('./vacuum').VacSourceStatus;
   _vacSrvTrails: import('./vacuum-trail-material').VacuumServerBook;
   _vacTrailFormat: number;

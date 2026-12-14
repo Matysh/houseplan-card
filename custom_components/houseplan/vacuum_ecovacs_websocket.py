@@ -60,6 +60,6 @@ async def ws_map_preview(hass: HomeAssistant, connection: websocket_api.ActiveCo
         if preview["map_id"] != msg["map_id"]:
             raise EcovacsRejected("stale")
     except EcovacsRejected as err:
-        connection.send_error(msg["id"], str(err), "The current Ecovacs map cannot be previewed")
+        connection.send_error(msg["id"], str(err), "The current vacuum map cannot be previewed")
         return
     connection.send_result(msg["id"], preview)

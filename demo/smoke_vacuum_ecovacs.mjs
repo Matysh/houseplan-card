@@ -29,6 +29,8 @@ try {
    [source]:{entity_id:source,state:'ready',last_updated:stamp,attributes:{map_name:'floor'}}},
    callWS:async m=>{
     const e=window.__ecovacs;
+    if(window.__robo && m.type==='houseplan/trail/get')return{trail_format:2,trails:{},
+     vacuum_source_format:1,roborock_maps:true,vacuum_sources:{'image.robo_map':{...window.__robo}}};
     if(m.type==='houseplan/trail/get')return{trail_format:2,trails:{[id]:{current:e.run}},
      ...(e.oldBackend?{}:{vacuum_source_format:1,vacuum_sources:{[source]:e.frame}})};
     if(m.type==='houseplan/vacuum/map_preview'){
@@ -137,5 +139,47 @@ try {
    &&await page.locator('.vacpuck').isVisible();
  }
  out.noPngInConfig=await page.evaluate(()=>!JSON.stringify(window.__card._serverCfg).includes('data:image/png'));
+ const robot='e_vacuum_robo', source='image.robo_map';
+ await page.evaluate(async ({image,robot,source})=>{
+  const c=window.__card;
+  c.setConfig({type:'custom:houseplan-card',language:'en'});
+  await window.__hpTest.setVolumetricView(false);
+  window.__addRegistryDevice('robot1809','Synthetic Roborock','Q7 L5+',null);
+  window.__addRegistryEntity('vacuum.robo',null,'cleaning','roborock',{device_id:'robot1809'});
+  window.__addRegistryEntity(source,null,'ready','roborock',{device_id:'robot1809'});
+  const stamp='2026-12-14T10:00:00+00:00', baseWS=c.hass.callWS.bind(c.hass);
+  const frame=window.__robo={vacuum:'vacuum.robo',map_id:'q7-17',state_revision:stamp,
+    position:null,bounds:[-500,-400,1000,800],native_path:false,reason:null};
+  c.hass={...c.hass,states:{...c.hass.states,
+   'vacuum.robo':{entity_id:'vacuum.robo',state:'cleaning',attributes:{}},
+   [source]:{entity_id:source,state:stamp,last_updated:stamp,attributes:{}}},
+   callWS:async m=>{
+    if(m.type==='houseplan/vacuum/map_preview'&&m.source===source&&m.map_id===frame.map_id)
+     return{source,map_id:frame.map_id,bounds:frame.bounds,revision:'b'.repeat(64),image};
+    return baseWS(m);
+   }};
+  await window.__hpTest.setServerConfig(cfg=>({...cfg,markers:[...cfg.markers,
+   {id:robot,binding:'entity:vacuum.robo',space:'f1',vacuum:{live:true}}]}));
+  await window.__hpTest.setLayout(layout=>({...layout,[robot]:{s:'f1',x:.3,y:.3}}));
+  await window.__hpTest.setMode('devices');
+  await window.__hpTest.openMarkerDialog(robot);
+ },{image,robot,source});
+ await page.locator('[data-section-target="vacuum"]').click();
+ await page.locator('details.vacpicker > summary').click();
+ await page.locator('[data-field="vacuum-source"][data-value="image.robo_map"]').click();
+ await page.evaluate(async()=>{await window.__hpTest.settled();await window.__ecovacs.notify({data:{}});});
+ await page.locator('.vacbtns button').filter({hasText:'Fit manually'}).first().click();
+ await page.waitForSelector('[data-hp="vacuum-map-preview"]');
+ out.roborockPreviewWithoutPose=await page.locator('.vacfithandle').count()===4;
+ await page.locator('.vaccalbar button').nth(2).click();
+ await page.waitForSelector('.vacfit',{state:'detached'});
+ await page.evaluate(async()=>{await window.__hpTest.setMode('view');
+  window.__robo.position={x:0,y:0};await window.__ecovacs.notify({data:{}});});
+ await page.waitForSelector('.vacpuck');
+ const roboBefore=await page.locator('.vacpuck').first().boundingBox();
+ await page.evaluate(async()=>{window.__robo.position={x:120,y:10};
+  await window.__ecovacs.notify({data:{}});await window.__hpTest.settled();});
+ await page.waitForFunction(x=>Math.abs(window.__card.renderRoot.querySelector('.vacpuck').getBoundingClientRect().x-x)>1,roboBefore.x);
+ out.roborockMoving=true;
  checkAll(out);
 }finally{await finish(browser,out);}

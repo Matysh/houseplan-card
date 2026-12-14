@@ -25,7 +25,12 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
-from .vacuum_ecovacs_reader import EcovacsReader, automatic_ecovacs_source, ecovacs_pair
+from .vacuum_ecovacs_reader import (
+    IMAGE_PLATFORMS,
+    EcovacsReader,
+    automatic_ecovacs_source,
+    ecovacs_pair,
+)
 from .vacuum_history import observe_history_state, retire_history
 from .vacuum_live_tail import acknowledge_live, append_live, ensure_live, observe_task
 from .vacuum_path_collector import PathCollector, PathContext
@@ -666,7 +671,7 @@ class TrailRecorder:
             if context.source != source:
                 continue
             if attrs is not None:
-                self.collector.observe(context, attribute_path=attrs["path"])
+                self.collector.observe(context, attribute_path=attrs.get("path"))
             else:
                 lease = self.ecovacs.sources.get(source)
                 if lease and lease.reason:
@@ -932,7 +937,7 @@ class TrailRecorder:
             st_vac = self.hass.states.get(vac)
             registry = er.async_get(self.hass)
             entry = registry.async_get(src) if registry is not None and hasattr(registry, "async_get") else None
-            if src.startswith("image.") and getattr(entry, "platform", None) == "ecovacs" \
+            if src.startswith("image.") and getattr(entry, "platform", None) in IMAGE_PLATFORMS \
                     and not ecovacs_pair(self.hass, src, vac):
                 continue
             vac_entry = registry.async_get(vac) if registry is not None and hasattr(registry, "async_get") else None
@@ -964,7 +969,7 @@ class TrailRecorder:
             route_id = str(owner["id"]) if owner else self._route_id(marker, src, map_id)
             definition = next((r for r in self.routes_by_marker.get(marker, []) if r["id"] == route_id), {})
             activity_owner = (src, vac, map_id, route_id, repr(definition.get("calibration")),
-                              repr((self._spaces.get(definition.get("space")) or {}).get("cell_cm")))
+                              repr((self._spaces.get(definition.get("space", "")) or {}).get("cell_cm")))
             verified = bool(st_vac and st_src and st_src.state not in ("unknown", "unavailable")
                             and self._source_failure_reason(src) is None and route_id
                             and getattr(entry, "platform", None) == "dreame_vacuum"
@@ -1024,7 +1029,7 @@ class TrailRecorder:
             route_id = str(owner["id"]) if owner else self._route_id(marker, src, map_id)
             if route_id:
                 before = (self.book.data.get(marker) or {}).get("current")
-                if native and validity is None and same_run_identity(before, route_id, map_id, src,
+                if native and validity is None and before and same_run_identity(before, route_id, map_id, src,
                                 legacy=marker not in self.explicit_route_markers) \
                         and (before.get("quality") or {}).get("source") != "native":
                     # Classification is asynchronous. Do not consume dock proof
@@ -1067,7 +1072,7 @@ class TrailRecorder:
             return False
         ecovacs = self.ecovacs.sources.get(source)
         if ecovacs is not None:
-            return ecovacs.value is not None
+            return self.ecovacs.native(ecovacs)
         if isinstance(state.attributes.get("path"), (list, tuple, dict)):
             return self.collector.channel_validity(source, vacuum, state.attributes["path"]) is not False
         registry = er.async_get(self.hass)
@@ -1124,7 +1129,7 @@ class TrailRecorder:
             entry = registry.async_get(src) if registry is not None and hasattr(registry, "async_get") else None
             platform = getattr(entry, "platform", None)
             for vac in sorted({v for _, v in pairs}):
-                if src.startswith("image.") and platform == "ecovacs" and not ecovacs_pair(self.hass, src, vac):
+                if src.startswith("image.") and platform in IMAGE_PLATFORMS and not ecovacs_pair(self.hass, src, vac):
                     continue
                 st_vac = self.hass.states.get(vac)
                 vac_entry = registry.async_get(vac) if registry is not None and hasattr(registry, "async_get") else None

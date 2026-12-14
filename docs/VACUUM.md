@@ -62,7 +62,27 @@ path and map ID. Automatic mode considers compatible entities attached to the
 same HA device. Candidate order cannot change the result; a compatible camera
 outranks a non-camera candidate. The collapsed **All cameras** section is
 scanned only when opened and is never used for automatic binding. Its label is
-now **All cameras and maps**, including registered Ecovacs image entities.
+now **All cameras and maps**, including registered Ecovacs and Roborock image entities.
+
+### Native Roborock images (#1809)
+
+Choose a map explicitly. The registry must match device, enabled entities, platform
+and config entry. The shared image reader acquires the public HA PNG and pairs it
+with the same cached map through an isolated optional adapter. Only editors with
+a saved binding can fetch a sanitised preview. There is no cloud refresh, service
+call, image recognition, automatic room fitting or additional install.
+
+- B01 Q7 uses the active ID and matching SCMap header, metres converted to mm
+  with inverted Y, and the original live currentPose and historyPose. A saved
+  map with a synthetic dock position is for alignment only. Tested with HA
+  2026.12.2 and python-roborock 7.26.1 on an upstream recorded B01 fixture.
+  The reported Q7 L5+ still needs physical validation.
+- V1 uses the active map flag and cropped 50 mm grid. Unsupported rotations
+  or unverified coordinates fail closed. B01 Q10 uses the packet map ID and
+  the renderer’s trace calibration in dock-relative coordinates. The cleaning
+  sequence is never the floor ID. Both variants have synthetic coverage.
+- Native subpaths retain gaps. Live positions without a path feed the existing
+  recorder. A missing map or unsupported library layout leaves the pin intact.
 
 ### Official Ecovacs images (#939)
 

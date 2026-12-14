@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Vacuum settings now accept maps from the built-in Roborock integration for manual alignment. Position and path depend on the data supplied by the robot (#1809).
+
 - In 3D, light from lamps and LED strips now fades with height. In Auto, both emit at the wall cut. Short-range strips may no longer light the floor (#1808).
 
 ## v2.1.3-beta.1 — 2026-12-14

@@ -452,7 +452,7 @@ export function parseVacSourceCandidate(
   if (hasPosition) category = 'compatible';
   else if (knownXcme) category = 'known_xcme_incomplete';
   else if (hasVacuumClue) category = 'partial';
-  else if (domain === 'image' && platform === 'ecovacs') category = 'partial';
+  else if (domain === 'image' && (platform === 'ecovacs' || platform === 'roborock')) category = 'partial';
   else if (domain === 'camera') category = 'camera';
   if (!category) return null;
   const score = hasPosition ? (domain === 'camera' ? 300 : 200)

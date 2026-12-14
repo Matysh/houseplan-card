@@ -2207,6 +2207,10 @@ cycle: 30
 
 &emsp;&emsp;Dreame's current full path continues updating after transport map/frame resets between cleanups, without deleting the marker/history or recalibrating. If a new snapshot is rejected while the previous path remains visible, diagnostics say that the last accepted path is being shown, with its actual reason and time. A fresh robot position does not by itself prove a fresh path; no invented line is added to connect a retained native path to the robot.
 
+&emsp;&emsp;For **Roborock**, open vacuum settings → **Choose source** → the same robot’s `image.*` map → **Fit manually**. Align and save the active map for each floor. Keep the Roborock app. No camera or token is needed.
+
+&emsp;&emsp;For the Q7 L5+, the target is B01 Q7 on HA 2026.12.2. A recorded B01 frame and simulated movement were checked. A physical Q7 L5+ run is still pending. V1 and B01 Q10 have synthetic coverage. An icon on a saved image alone cannot confirm the live position. Start cleaning and wait for the integration to update the map. With coordinates alone, House Plan records sampled points. Update frequency depends on the integration.
+
 &emsp;&emsp;Official Ecovacs works with the verified map format (first example: X1 Omni). Choose this robot's `image.*` source; the global list is now **All cameras and maps**. Once telemetry arrives, **Fit manually** shows the translucent floor image: move it, resize from four corners, rotate by 90° or mirror, then Save. Ecovacs room names have no geometry for automatic fitting.
 
 &emsp;&emsp;This does not create House Plan rooms or walls; it aligns the robot to an existing plan. Update the House Plan integration and restart HA if requested. Another device's image or an unsupported format never supplies guessed coordinates.
