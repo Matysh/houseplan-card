@@ -106,7 +106,9 @@ try {
         foreground.forEach(object => { object.visible = false; });
         host.draw();
         await new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-        floor = [350,480,600].map(x => read(x,530,0));
+        // The marker's saved 180 cm does not fit under this cut. At
+        // Auto (140 cm), x=230 is lit while x=350 is in the shadow.
+        floor = [230,350,480,600].map(x => read(x,530,0));
         assertAtlas();
       } finally {
         foreground.forEach((object,i)=>{object.visible=visible[i];});
@@ -118,9 +120,9 @@ try {
       }
       const light = host.presentation.world.lights[0];
       const path = light?.wallVisible?.map(data=>new Path2D(data)) ?? [];
-      return { cap, lintel, lintelSides, floor, transport: [350,493,507,600]
+      return { cap, lintel, lintelSides, floor, transport: [230,350,493,507,600]
         .map(x=>path.some(shape=>ctx.isPointInPath(shape,x,530,light.rule??'evenodd'))),
-        height: light?.height, lowEdges: light?.lowWalls?.length };
+        sectionHeight: host.presentation.sectionHeight, height: light?.height, lowEdges: light?.lowWalls?.length };
     });
   };
 
@@ -136,7 +138,7 @@ try {
   await settleIsoPaint(page);
   const points = await page.evaluate(() => {
     const svg = window.__isoPaint.renderRoot.querySelector('.stage .plan-svg');
-    return [350, 600].map(x => {
+    return [230, 600].map(x => {
       const point = new DOMPoint(x, 530).matrixTransform(svg.getScreenCTM());
       return [Math.round(point.x), Math.round(point.y)];
     });
@@ -162,13 +164,15 @@ try {
   const result = {
     cap: delta(off3d.cap,on3d.cap), lintel: delta(off3d.lintel,on3d.lintel),
     lintelSides: delta(off3d.lintelSides,on3d.lintelSides), floor3d: delta(off3d.floor,on3d.floor),
-    floor2d: delta(off2d,on2d), transport: on3d.transport, lowEdges: on3d.lowEdges, height: on3d.height,
+    floor2d: delta(off2d,on2d), transport: on3d.transport, lowEdges: on3d.lowEdges, height: on3d.height, sectionHeight: on3d.sectionHeight,
   };
   writeFileSync(resolve(output,'result.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify(result));
   assert.equal(await reportPageErrors(),false);
   assert.deepEqual(await page.evaluate(()=>window.__isoPaintWrites),[]);
-  assert.ok(result.floor3d[0] > 20 && result.floor3d[1] < result.floor3d[0] * .4 && result.floor3d[2] > 20,
+  assert.ok(result.height === result.sectionHeight, 'out-of-range height uses the cut');
+  const [far,middle,near,source] = result.floor3d;
+  assert.ok(far > 20 && Math.max(middle, near) < far * .4 && source > 20,
     'Light clears the shared low wall in 3D and leaves a near shadow');
   assert.ok(result.cap.every(value => value > 12), 'Both halves of the low cap receive live light');
   assert.ok([...result.lintel, ...result.lintelSides].every(value => Math.abs(value) <= 3),

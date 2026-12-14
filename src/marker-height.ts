@@ -52,6 +52,13 @@ export function markerHeightFields(draft: MarkerHeightDraft, imperial: boolean, 
   return height == null ? {} : { height_cm: height };
 }
 
+// A point lamp's mounting height is measured from the floor. Auto follows
+// the visible section, including a saved height above a temporarily lower cut.
+export function lampEmissionHeight(value: unknown, cellCm: number, sectionHeight: number): number {
+  const marker = markerHeightGeometry(value, cellCm, sectionHeight, 0);
+  return marker.level === 'auto' ? sectionHeight : Math.max(0, marker.top - marker.thickness);
+}
+
 export function markerHeightGeometry(
   value: unknown, cellCm: number, automaticTop: number, diameter: number, strip = false,
 ): { top: number; thickness: number; level: string } {

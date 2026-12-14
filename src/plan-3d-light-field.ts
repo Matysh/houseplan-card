@@ -27,10 +27,23 @@ export interface PlanLightFieldSource {
   leaving: boolean;
 }
 
+type WorldVector = readonly [x: number, height: number, z: number];
+
+/** Transformed emitting rectangle in world units. The two orthogonal half-axes
+ * include rotation and scale. Zero axes describe a point or a line. */
+export interface LightSurface {
+  center: WorldVector;
+  halfU: WorldVector;
+  halfV: WorldVector;
+}
+
 export interface Plan3dLight {
   lowWalls?: readonly LowLightWall[];
   id?: string;
-  /** Single positioned lamp or an LED polyline in plan coordinates. */
+  /** A model replaces the marker with its luminous parts, never its mount.
+   * One shared transport mask covers their union. */
+  surfaces?: readonly LightSurface[];
+  /** Plan points for ordinary lamps, strips and solar apertures. */
   points: readonly PlanPoint[];
   height: number;
   radius: number;
@@ -40,7 +53,7 @@ export interface Plan3dLight {
   wallVisible?: readonly string[];
   wallClip?: readonly string[] | null;
   ribbon?: boolean;
-  /** Compatibility for a strip without an authored height. */
+  /** Placement mode only. Auto uses the same spatial falloff. */
   automaticRibbon?: boolean;
   rule?: CanvasFillRule;
   floorClip?: readonly string[] | null;
@@ -84,7 +97,14 @@ function overlaps([x, y, w, h]: MaskBounds, [xx, yy, ww, hh]: MaskBounds): boole
 }
 const sourceBounds = (source: Plan3dLight, visibility = source.visible): MaskBounds => {
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const [x, y] of source.points) {
+  if (source.surfaces?.length) {
+    for (const { center, halfU, halfV } of source.surfaces) {
+      const dx = Math.abs(halfU[0]) + Math.abs(halfV[0]);
+      const dz = Math.abs(halfU[2]) + Math.abs(halfV[2]);
+      minX = Math.min(minX, center[0] - dx); maxX = Math.max(maxX, center[0] + dx);
+      minY = Math.min(minY, center[2] - dz); maxY = Math.max(maxY, center[2] + dz);
+    }
+  } else for (const [x, y] of source.points) {
     minX = Math.min(minX, x); maxX = Math.max(maxX, x);
     minY = Math.min(minY, y); maxY = Math.max(maxY, y);
   }
@@ -216,6 +236,9 @@ const LIGHT_GLSL = `
     ${falloff}
     return 0.0;
   }
+  vec3 hpAxisOffset(vec3 offset, vec4 axis) {
+    return axis.xyz * clamp(dot(offset,axis.xyz)*axis.w,-1.0,1.0);
+  }
   bool hpLowWallBlocks(vec3 emitter, vec3 receiver, vec2 rows) {
     vec2 ray = receiver.xz - emitter.xz;
     for (int j = 0; j < int(rows.y); j++) {
@@ -232,7 +255,6 @@ const LIGHT_GLSL = `
     }
     return false;
   }
-  #ifdef HP_ARCHITECTURAL_RECEIVER
   bool hpOpeningBlocks(vec2 from, vec2 to, float fromHeight, float toHeight, vec4 portals) {
     if (portals.y <= 0.0 || (max(fromHeight, toHeight) <= portals.z &&
         (portals.w <= 0.0 || min(fromHeight, toHeight) >= portals.w))) return false;
@@ -269,7 +291,6 @@ const LIGHT_GLSL = `
     }
     return false;
   }
-  #endif
   vec2 hpArtificialMaskUv(vec2 position, vec2 probe, vec3 N, vec4 bounds, bool wall, bool ribbon) {
     vec2 samplePoint = probe;
     if (wall) {
@@ -330,6 +351,8 @@ const LIGHT_GLSL = `
       vec2 next = hpData(start).xy;
       vec3 emitter = vec3(next.x, optical.y, next.y);
       vec3 delta;
+      int shadowPart = 0;
+      vec3 shadowOrigin = emitter;
       float visible = 1.0, fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
       float solarFloorY = 1.0;
       if (solar) {
@@ -367,26 +390,48 @@ const LIGHT_GLSL = `
           visible = floorReceiver ? smoothstep(.25,.75,mask.r) : mask.g;
         }
         if (visible < .001) continue;
-        vec2 closest = next;
-        float distance2 = dot(next-position,next-position);
-        for (int segment=1;segment<count;segment++) {
-          vec2 a=next; next=hpData(start+segment).xy;
-          vec2 ab=next-a;
-          float t=clamp(dot(position-a,ab)/max(dot(ab,ab),.000001),0.0,1.0);
-          vec2 point=a+t*ab; float dd=dot(point-position,point-position);
-          if (dd<distance2) { distance2=dd; closest=point; }
+        if (sun.w > 0.0) {
+          // A compound emitter contributes once, from the closest luminous
+          // point. Gaps between shades are not luminous segments.
+          float best = optical.x * optical.x;
+          for (int part=0;part<count;part++) {
+            int row = start + 3*part;
+            vec3 center = hpData(row).xyz, offset = vHpWorld-center;
+            vec3 point = center + hpAxisOffset(offset,hpData(row+1)) + hpAxisOffset(offset,hpData(row+2));
+            vec3 ray = point-vHpWorld;
+            float d2 = dot(ray,ray);
+            if (d2 < best) {
+              best = d2; emitter = point;
+              shadowOrigin = center; shadowPart = part;
+            }
+          }
+          if (best >= optical.x * optical.x) continue;
+        } else if (count > 1) {
+          // All segments of an LED strip share one elevation.
+          float best = dot(next-position,next-position);
+          for (int segment=1;segment<count;segment++) {
+            vec2 a=next; next=hpData(start+segment).xy;
+            vec2 ab=next-a;
+            float t=clamp(dot(position-a,ab)/max(dot(ab,ab),.000001),0.0,1.0);
+            vec2 point=a+t*ab; float dd=dot(point-position,point-position);
+            if (dd<best) { best=dd; emitter.xz=point; }
+          }
         }
-        emitter=vec3(closest.x,optical.y,closest.y);
-        // Point lamps use the exact physical depth atlas. LED transport has
-        // no point atlas, so retain finite low-wall intersections explicitly.
-        if (ribbon && hpLowWallBlocks(emitter,vHpWorld,hpData(index+7).zw)) continue;
         delta=emitter-vHpWorld;
-        float angle=max(dot(N,delta)/max(length(delta),.0001),0.0);
-        fall=hpFalloff((sun.w < -1.5 || (wall && ribbon) ? length(delta) : sqrt(distance2))/optical.x);
+        float distance3d=length(delta);
+        if (distance3d >= optical.x) continue;
+        // A strip has no depth cube. For a panel the cube is centered,
+        // so also check finite walls and the aperture on the actual ray.
+        if (sun.w != 0.0) {
+          if (hpLowWallBlocks(emitter,vHpWorld,hpData(index+7).zw)) continue;
+          if (hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
+        }
+        fall=hpFalloff(distance3d/optical.x);
+        float angle=max(dot(N,delta)/max(distance3d,.0001),0.0);
         if (wall) {
           if (dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
           #ifdef HP_ARCHITECTURAL_RECEIVER
-            if (fall>0.0 && hpOpeningBlocks(closest,position,optical.y,vHpWorld.y,hpData(index+5))) continue;
+            if (sun.w == 0.0 && hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
           #endif
           angle=max(angle,ribbon ? .48 : .24);
         }
@@ -402,7 +447,7 @@ const LIGHT_GLSL = `
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
       #ifdef HP_PHYSICAL_SHADOWS
-        visible *= hpPhysicalVisibility(i,vHpWorld,N,emitter,solarSoftness,receiverPixel,solarFloorY);
+        visible *= hpPhysicalVisibility(i,shadowPart,vHpWorld,N,shadowOrigin,solarSoftness,receiverPixel,solarFloorY);
       #endif
       #ifdef HP_MODEL_PBR
         IncidentLight lamp;
@@ -531,14 +576,14 @@ export class Plan3dLightField {
   }
 
   set(sources: readonly Plan3dLight[], openings = this.openings): void {
-    const usable = sources.filter(source => source.radius > 0 && source.points.length && (source.sun || source.visible.length || source.wallVisible?.length));
+    const usable = sources.filter(source => source.radius > 0 && (source.surfaces?.length || source.points.length) && (source.sun || source.visible.length || source.wallVisible?.length));
     this.shadows.setSources(usable);
     if (!this.depthProgram && this.shadows.active) {
       this.depthProgram = true;
       for (const material of this.materials) material.needsUpdate = true;
     }
-    const recipes = usable.map(({ points, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
-      JSON.stringify([points, radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
+    const recipes = usable.map(({ points, surfaces, radius, visible, rule, floorClip, wallVisible, wallClip, sun }) =>
+      JSON.stringify([points, surfaces, radius, visible, rule, floorClip, wallVisible, wallClip, !!sun]));
     const opticalKey = JSON.stringify(usable.map(({ color, height, intensity, sun, ribbon, automaticRibbon, lowWalls }) =>
       [color, height, intensity, sun, ribbon, automaticRibbon, lowWalls]));
     const sameMask = !this.maskFormatDirty && recipes.length === this.maskRecipes.length
@@ -628,7 +673,16 @@ export class Plan3dLightField {
       const color = new Color(source.color);
       const sun = source.sun;
       const pointStart = payloadBase + points.length / 4;
-      for (const [x, y] of source.points) points.push(x, y, 0, 0);
+      const parts = source.surfaces?.length;
+      if (source.surfaces?.length) {
+        for (const { center, halfU, halfV } of source.surfaces) {
+          points.push(...center, 0);
+          for (const axis of [halfU, halfV]) {
+            const length2 = axis[0] ** 2 + axis[1] ** 2 + axis[2] ** 2;
+            points.push(...axis, length2 ? 1 / length2 : 0);
+          }
+        }
+      } else for (const [x, y] of source.points) points.push(x, y, 0, 0);
       const firstHead = payloadBase + points.length / 4;
       const heads = sun ? [] : this.nearbyHeads[index];
       let lowest = Infinity;
@@ -642,9 +696,9 @@ export class Plan3dLightField {
       const lowWalls = source.lowWalls ?? [];
       for (const edge of lowWalls) points.push(...edge.a, ...edge.b, edge.height, 0, 0, 0);
       values.push(...bounds[index], source.radius, source.height, pointStart,
-        source.points.length, color.r, color.g, color.b, source.intensity,
+        parts || source.points.length, color.r, color.g, color.b, source.intensity,
         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? (source.visible.length ? 2 : 1) : 0,
-        source.ribbon ? (source.automaticRibbon ? -1 : -2) : 0,
+        parts ? 1 : source.ribbon ? -1 : 0,
         ...this.wallBounds[index], firstHead, heads.length, Number.isFinite(lowest) ? lowest : 1e10, highestSill,
         ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], firstLow, lowWalls.length);
     }
@@ -775,8 +829,7 @@ export class Plan3dLightField {
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', '#include <common>\nuniform sampler2D uHpGrain;');
       }
-      // Only actual wall (and masonry) receivers need the aperture test.
-      // Keep its texture reads and loop out of the high-coverage floor pass.
+      // Architectural receivers also test the physical head for point lights.
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\n' + receiver + shadows + LIGHT_GLSL)

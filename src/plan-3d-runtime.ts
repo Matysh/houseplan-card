@@ -5,6 +5,7 @@ import { resolveIsoDecorationLayers, resolveIsoOpeningPanels, type IsoOverlayRen
 import type { IsoDecorationLayers } from './iso-openings';
 
 export * from './iso-scene-geometry';
+export { lampEmissionHeight } from './marker-height';
 export { isoOpeningSectionApertures } from './iso-openings';
 export { computeIsoSunLights } from './iso-sun';
 export { Plan3dHost } from './plan-3d-host';

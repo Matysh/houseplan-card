@@ -15085,11 +15085,19 @@ export class HouseplanCard extends LitElement {
         roomGlowOf(disp.glow, entry.room) ? [ [entry.poly, ...islandsOf(entry.poly,
           lightRooms.filter(other => other !== entry).map(other => other.poly))]
           .map(points => 'M ' + points.map(point => point.join(' ')).join(' L ') + ' Z').join(' ') ] : []);
+      const sectionHeight = gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm);
+      // Resolve from the device even when its icon is hidden by a view filter.
+      const lampHeights = new Map<string, number>();
+      if (currentWallLights.length) for (const device of this._renderDevices) {
+        if (device.space !== space.id || device.marker?.height_cm == null) continue;
+        lampHeights.set(`${space.id}|${device.id}`,
+          isoRuntime.lampEmissionHeight(device.marker.height_cm, this._cellCm, sectionHeight));
+      }
       this._spatial.presentation = {
         navigation: this._spatial.navigationFor(this._space, this.planHost.authorityKey, this._kiosk),
         preset: isoCameraFor(this._rotationForProjection('iso')),
         bounds: isoRuntime.isoWorldBounds(isoScene, content.rect), content: content.all,
-        sectionHeight: gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm), cameraHeight: isoScene.cameraHeight,
+        sectionHeight, cameraHeight: isoScene.cameraHeight,
         lightScope: [this.planHost.authorityKey, isoScene.key, this._space].join('|'),
         animateLights: !this._reducedMotion && !this._modeTransitionBusy && !this._floorPassive,
         labelShadows: disp.showNames ? space.rooms.flatMap((room): import('./plan-3d-world').Plan3dContactShadow[] => {
@@ -15121,7 +15129,7 @@ export class HouseplanCard extends LitElement {
           lights: [...currentWallLights.map(({ ribbon, ...source }) => ({
             ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
             ribbon: !!ribbon, automaticRibbon: ribbon?.automatic,
-            height: ribbon?.height ?? 250 / this._cellCm * this._gridPitch,
+            height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
             intensity: source.alpha,
           } as import('./plan-3d-light-field').Plan3dLight)),
           ...sun3d.map(beam => ({

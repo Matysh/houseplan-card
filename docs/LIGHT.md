@@ -5,12 +5,35 @@ In WebGL 3D, `plan-3d-light-field.ts` uses the same optical barriers for lamps
 and LED strips, with separate masks for the painted floor and upright
 receivers. A wall samples into its receiving side at the mask's resolution,
 and only receives light from the source's facing side. Room Glow settings
-still gate the receiving wall. Lamps keep the calibrated horizontal floor
-falloff. A ribbon with an authored height emits from its visible core and
-uses the full distance to floors and walls. With the height unset (Auto), the
-core sits at the display cut but light retains its legacy near-floor height
-and falloff. This keeps an existing short-radius ribbon useful without
-requiring users to edit their plan.
+still gate the receiving wall.
+
+All artificial sources in WebGL use the length of the three-dimensional
+vector from the receiver to the nearest emitting point (#1808). The same
+vector gives the incident direction on walls, exposed low caps, furniture
+and model materials. The existing falloff curve reaches zero at the radius.
+A lamp at height h reaches a horizontal distance of sqrt(R² − h²) on the
+floor when h < R and gives no direct floor light otherwise. An LED uses the
+closest point along all segments of its path. The floor retains its calibrated
+angular response. Flat and Static Glow retain their planar distance.
+
+A lamp emits at its explicit installation height above the floor, including
+zero. A strip emits at its visible core. In Auto both emit at the displayed
+wall cut, also when a stored height temporarily does not fit. This applies to
+old plans without rescaling their radii. A 30 cm strip at the normal 140 cm
+cut can light a wall nearby but cannot light the floor.
+
+For #1795, #1804 and #1805, the renderer accepts a single light with one or
+more rectangular luminous surfaces in world coordinates. A model adapter
+supplies transformed centres and two perpendicular half-axes per part
+(x, height, z in plan units), plus one transport mask covering the parts.
+It uses the device identity once, replacing the marker. It can approximate
+a curved shade with several faces or a point with zero half-axes. The mount
+does not participate. The shader clamps projections to each rectangle and
+uses the nearest point once, without joining gaps or adding overlapping
+parts. Depth shadows approximate each part with a cube at its centre.
+Finite wall and portal tests use the actual closest point. Material glow,
+model binding, catalogue format and directional beams remain separate work.
+
 Source colour and intensity reuse the visibility masks. Sunlight retains
 its own footprint and transition. Pan and zoom crop the camera while the
 sources stay in plan coordinates. The earlier SVG 2.5D renderer is documented
@@ -22,11 +45,12 @@ Sunlight uses a wider transition inside its existing footprint and illuminates
 floor paint. Raised surfaces keep their original artificial-light coverage.
 Zoom and pan reuse the same atlas.
 
-For an upright receiver across a hosted door or passage, the artificial
+For an upright wall receiver across a hosted door or passage, the artificial
 light ray must also clear the physical lintel over the full wall depth.
+Strips and panels use this test for every receiver, including the floor.
 The existing plan mask still supplies horizontal visibility and tracks
 closed/partial leaves. The 3D height test uses the same lintel geometry as
-the wall shell; it neither changes floor paint nor the solar envelope.
+the wall shell. It leaves the solar envelope unchanged.
 
 ## Per-leaf shade transmission and sliding apertures (#1024)
 

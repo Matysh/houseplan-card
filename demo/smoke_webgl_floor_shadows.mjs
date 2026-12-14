@@ -57,7 +57,7 @@ try {
     };
     // The edge runs from the lamp at (600, 540) through the upper jamb
     // of the receiving face of a 25 cm wall centred on x=500. Sample a
-    // stretch where the ray from the 250 cm emitter clears the lintel.
+    // stretch where the ray from the Auto emitter clears the lintel.
     // Farther from the jamb the ray strikes the lintel, giving a second edge
     // across the probe. That intersection is not a straight jamb contour.
     const jambX = 500 - 25 / (2 * 5) * 1000 / 240, jambY = 465;

@@ -50,12 +50,14 @@ for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
         const foreground = [...host.world.structure.children.slice(1),host.world.openings,host.world.architecture];
         const visible = foreground.map(object => object.visible);
         const atlas = host.world.light.shadows.uniforms.uHpShadowAtlas.value;
-        let far, near;
+        let far, middle, near;
         try {
           foreground.forEach(object => { object.visible = false; });
           host.draw();
           await new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-          far = read(emitter === 'led' ? 150 : 400,500,0); near = read(480,500,0);
+          // From x=700 at 140 cm the ray to x=400 now hits the 60 cm wall
+          // below its top. The ray to x=150 clears both faces.
+          far = read(150,500,0); middle = read(400,500,0); near = read(480,500,0);
           if (host.world.light.shadows.uniforms.uHpShadowAtlas.value !== atlas)
             throw Error('floor readback changed physical shadow geometry');
         } finally {
@@ -63,7 +65,7 @@ for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
         }
         const light = host.presentation.world.lights[0];
         const covers = x => (light?.wallVisible ?? light?.visible)?.some(path=>ctx.isPointInPath(new Path2D(path),x,500,light.rule??'evenodd')) ?? false;
-        return {cap,far,near,transport:[covers(400),covers(480)],lowEdges:light?.lowWalls?.length??0};
+        return {cap,far,middle,near,transport:[covers(150),covers(400),covers(480)],lowEdges:light?.lowWalls?.length??0};
       },{wallHeight,emitter});
     };
     const off = await sample();
@@ -76,7 +78,7 @@ for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
     await page.waitForFunction(()=>window.__isoPaint._plan3dHost.presentation.world.lights.length===1);
     const on = await sample();
     const warmth = rgb => rgb[0]-rgb[2];
-    const delta = Object.fromEntries(['cap','far','near'].map(key=>[key,warmth(on[key])-warmth(off[key])]));
+    const delta = Object.fromEntries(['cap','far','middle','near'].map(key=>[key,warmth(on[key])-warmth(off[key])]));
     results.push({emitter,wallHeight,off,on,delta});
     await page.screenshot({path:resolve(output,`${emitter}-wall-${wallHeight}.png`)});
     assert.equal(await reportPageErrors(),false);
@@ -87,10 +89,10 @@ writeFileSync(resolve(output,'result.json'),JSON.stringify(results,null,2));
 console.log(JSON.stringify(results));
 for (const emitter of ['lamp','led']) {
   const [low,full] = results.filter(row=>row.emitter===emitter);
-  assert.deepEqual(low.on.transport,[true,true],'2D transport no longer extrudes a low wall to infinity');
+  assert.deepEqual(low.on.transport,[true,true,true],'2D transport no longer extrudes a low wall to infinity');
   assert.ok(low.on.lowEdges>0,'low masonry keeps its actual height barriers');
   assert.ok(low.delta.far>20,`${emitter}: ray clearing the low wall lights the far floor: ${low.delta.far}`);
-  assert.ok(low.delta.near<low.delta.far*.4,`${emitter}: ray through the low wall stays in shadow: ${low.delta.near}`);
+  assert.ok(Math.max(low.delta.middle,low.delta.near)<low.delta.far*.4,`${emitter}: ray through the low wall stays in shadow: ${low.delta.near}`);
   assert.ok(low.delta.cap>15,`${emitter}: the visible top receives live light: ${low.delta.cap}`);
   assert.ok(full.delta.far<low.delta.far*.25,'ordinary wall still blocks the same floor ray');
 }

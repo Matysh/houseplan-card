@@ -26,7 +26,7 @@ for (let i = 0; i < SHADOW_FILTER_SIZE; i++) {
 }
 
 function activeCaster(source: Plan3dLight): boolean {
-  return source.intensity > .001 && !source.ribbon && source.points.length > 0;
+  return source.intensity > .001 && !source.ribbon && (!!source.surfaces?.length || source.points.length > 0);
 }
 
 function cutoutTexture(source: Material, key: 'map' | 'alphaMap'): Texture | null {
@@ -91,7 +91,7 @@ export class Plan3dPhysicalShadows {
     // Metadata is indexed by the light shader's source order. Other emitters
     // reserve a slot, but changes to their optical state don't affect depth.
     const recipes = sources.map(s => activeCaster(s) ?
-      [s.points, s.height, s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
+      [s.points, s.height, s.surfaces?.map(part => part.center), s.sun?.direction, s.sun?.bottom, s.sun?.top] : null);
     const key = recipes.some(Boolean) ? JSON.stringify(recipes) : '';
     if (key === this.sourceKey) return;
     this.sourceKey = key;
@@ -272,15 +272,21 @@ export class Plan3dPhysicalShadows {
         starts.push([first,1]);
       } else {
         starts.push([shots.length,6]);
-        const [x,z] = source.points[0], position = new Vector3(x,source.height,z);
-        const recipe = JSON.stringify([x, source.height, z]);
-        const copy = pointCopies.get(recipe) ?? 0;
-        pointCopies.set(recipe, copy + 1);
-        for (let i=0;i<6;i++) {
-          const camera = new PerspectiveCamera(90,1,Math.max(.01,diagonal*.0005),diagonal*3+position.distanceTo(center));
-          camera.position.copy(position); camera.up.fromArray(UPS[i]);
-          camera.lookAt(position.clone().add(new Vector3().fromArray(AXES[i]))); camera.updateMatrixWorld(true);
-          shots.push({key: `${recipe}:${copy}:${i}`, camera});
+        // Approximate each shade's shadow by its center, independently of
+        // the attachment point. Six contiguous depth faces per part.
+        const origins = source.surfaces?.length ? source.surfaces.map(part => part.center)
+          : [[source.points[0][0], source.height, source.points[0][1]]];
+        for (const origin of origins) {
+          const position = new Vector3().fromArray(origin);
+          const recipe = JSON.stringify(origin);
+          const copy = pointCopies.get(recipe) ?? 0;
+          pointCopies.set(recipe, copy + 1);
+          for (let i=0;i<6;i++) {
+            const camera = new PerspectiveCamera(90,1,Math.max(.01,diagonal*.0005),diagonal*3+position.distanceTo(center));
+            camera.position.copy(position); camera.up.fromArray(UPS[i]);
+            camera.lookAt(position.clone().add(new Vector3().fromArray(AXES[i]))); camera.updateMatrixWorld(true);
+            shots.push({key: `${recipe}:${copy}:${i}`, camera});
+          }
         }
       }
     }
@@ -429,7 +435,7 @@ export const PHYSICAL_SHADOW_GLSL = `
   uniform bool uHpShadowsReady;
   uniform vec2 uHpShadowFilter[${SHADOW_FILTER_SIZE}];
   vec4 hpShadowData(int i) { return texelFetch(uHpShadowData, ivec2(i % ${WIDTH}, i / ${WIDTH}),0); }
-  float hpBilinearShadow(vec4 tile, vec2 uv, vec2 offset, vec2 slope, float depth, float bias) {
+  float hpBilinearShadow(vec2 atlasOffset, vec4 tile, vec2 uv, vec2 offset, vec2 slope, float depth, float bias) {
     vec2 pixel=(uv+offset)/uHpShadowTexel-.5;
     vec2 origin=floor(pixel), fraction=fract(pixel);
     float result=0.0;
@@ -439,7 +445,7 @@ export const PHYSICAL_SHADOW_GLSL = `
       vec2 tap=clamp((origin+corner+.5)*uHpShadowTexel,
         tile.xy+uHpShadowTexel*.5,tile.xy+tile.zw-uHpShadowTexel*.5);
       float receiverDepth=depth+dot(slope,(tap-uv)/tile.zw);
-      result+=weights.x*weights.y*step(receiverDepth-bias,texture2D(uHpShadowAtlas,tap).r);
+      result+=weights.x*weights.y*step(receiverDepth-bias,texture2D(uHpShadowAtlas,atlasOffset+tap).r);
     }
     return result;
   }
@@ -478,7 +484,7 @@ export const PHYSICAL_SHADOW_GLSL = `
     }
     return total>0.0 ? result/total : 1.0;
   }
-  float hpPhysicalVisibility(int light, vec3 position, vec3 normal, vec3 emitter, float softness, float receiverPixel,
+  float hpPhysicalVisibility(int light, int part, vec3 position, vec3 normal, vec3 emitter, float softness, float receiverPixel,
     float floorSunY) {
     if (!uHpShadowsReady) return 1.0;
     vec4 meta=hpShadowData(light); if (meta.x < 0.0) return 1.0;
@@ -489,7 +495,7 @@ export const PHYSICAL_SHADOW_GLSL = `
       else if (a.y >= a.z) face=v.y>=0.0?2:3;
       else face=v.z>=0.0?4:5;
     }
-    int first=int(meta.x)+face*9;
+    int first=int(meta.x)+(6*part+face)*9;
     mat4 projection=mat4(hpShadowData(first),hpShadowData(first+1),hpShadowData(first+2),hpShadowData(first+3));
     vec3 receiver=position+normal*uHpShadowBias;
     vec4 clip=projection*vec4(receiver,1.0);
@@ -514,9 +520,17 @@ export const PHYSICAL_SHADOW_GLSL = `
     // At low elevations sparse disk taps become widely separated along
     // a floor. This replacement still has at most 128 depth comparisons.
     if (floorSunY<${SOLAR_FLOOR_MAX_Y}) return hpSolarFloorShadow(tile,uv,radius,slope,q.z,bias);
+    // Point lights move between atlas slots on toggles. Keep their bilinear
+    // weights in tile-local coordinates to avoid slot-dependent rounding.
+    vec2 atlasOffset = vec2(0.0);
+    if (meta.y > 1.0) {
+      atlasOffset = tile.xy;
+      tile.xy = vec2(0.0);
+      uv = q.xy*tile.zw;
+    }
     float result=0.0;
     for (int sampleIndex=0;sampleIndex<${SHADOW_FILTER_SIZE};sampleIndex++) {
-      result+=hpBilinearShadow(tile,uv,uHpShadowFilter[sampleIndex]*radius,slope,q.z,bias);
+      result+=hpBilinearShadow(atlasOffset,tile,uv,uHpShadowFilter[sampleIndex]*radius,slope,q.z,bias);
     }
     return result/${SHADOW_FILTER_SIZE}.0;
   }

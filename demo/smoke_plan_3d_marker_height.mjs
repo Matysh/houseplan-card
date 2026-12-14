@@ -23,7 +23,7 @@ const { page, browser } = await startIsoPaintScene({
     fixture.states = {};
     fixture.config.markers = Object.entries(markerHeights).map(([id, height]) => ({
       id, name: id, binding: 'virtual', icon: 'mdi:star', space: space.id,
-      ...(id.startsWith('ribbon') ? { is_light: true, room_id: 'test-only', glow_radius_cm: 40 } : {}),
+      is_light: true, room_id: 'test-only', glow_radius_cm: 40,
       ...(height === undefined ? {} : { height_cm: height }),
     }));
     fixture.layout = Object.fromEntries(Object.keys(markerHeights).map((id, i) => {
@@ -64,12 +64,14 @@ try {
       const [a,b] = ribbon.path.points;
       const point = screen((a[0]+b[0])/2, (a[1]+b[1])/2, ribbon.height);
       const domLed = root.elementsFromPoint(...point).some(el => el === led);
+      const lamps = host.presentation.world.lights.filter(light => !light.ribbon && !light.sun)
+        .map(light => [light.id.split('|').at(-1), light.height / units]);
       const emitters = host.presentation.world.ribbons.map(({ id, owner, height, depth }) => {
         const light = host.presentation.world.lights.find(light => light.id.endsWith('|' + id));
         return { owner, bottom: (height - depth) / units, top: height / units,
           light: light?.height / units, ribbonLight: light?.ribbon === true, automatic: light?.automaticRibbon };
       });
-      return { rotation: card._rotation, perspective: camera.isPerspectiveCamera, markers,
+      return { rotation: card._rotation, perspective: camera.isPerspectiveCamera, markers, lamps,
         emitters, led: { bottom: (ribbon.height - ribbon.depth) / units, top: ribbon.height / units,
           hit: host.pick(...point), domLed, elevatedLayer: !!ledLayer } };
     });
@@ -94,11 +96,15 @@ try {
     }
     assert.equal(state.led.elevatedLayer, true);
     assert.ok(Math.abs(state.led.bottom - 100) < 1e-7, JSON.stringify(state));
+    assert.equal(state.lamps.length, 4, JSON.stringify(state.lamps));
+    for (const [id, height] of state.lamps) {
+      assert.ok(Math.abs(height - (markerHeights[id] ?? 140)) < 1e-7, JSON.stringify({ id, height }));
+    }
     assert.equal(state.emitters.length, 3, JSON.stringify(state.emitters));
     for (const emitter of state.emitters) {
       const automatic = emitter.owner === 'ribbon-auto';
       assert.equal(emitter.automatic, automatic, JSON.stringify(emitter));
-      assert.ok(emitter.ribbonLight && Math.abs(emitter.light - (automatic ? 2 : emitter.top)) < 1e-7, JSON.stringify(emitter));
+      assert.ok(emitter.ribbonLight && Math.abs(emitter.light - emitter.top) < 1e-7, JSON.stringify(emitter));
       if (emitter.owner === 'ribbon-auto') assert.ok(Math.abs(emitter.top - 140) < 1e-7);
       else assert.ok(Math.abs(emitter.bottom - markerHeights[emitter.owner]) < 1e-7);
     }

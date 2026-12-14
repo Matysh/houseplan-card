@@ -1175,7 +1175,9 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Device height in 3D
 
-&emsp;&emsp;Open **Display on plan → Height above floor (3D only)**. Enter the distance from the floor to the underside of the marker or LED strip. Zero places it on the floor. Leave the field empty for automatic placement, with the top at the wall cut. The field shows the allowed range in your selected units. Changing the height of an LED strip also changes its lighting in 3D. Its position and lighting in the flat view stay the same.
+&emsp;&emsp;Open **Display on plan → Height above floor (3D only)**. Enter the distance from the floor to the underside of the marker or LED strip. Zero places it on the floor. Leave the field empty for automatic placement, with the top at the wall cut. The field shows the allowed range in your selected units. In 3D, a lamp emits at the height you enter and an LED strip emits at its top face. In Auto, both emit at the wall cut. Height has no effect on flat lighting.
+
+&emsp;&emsp;In 3D the glow radius extends in all directions from the source. Raising a lamp makes its pool on the floor smaller and dimmer. If the height reaches or exceeds the radius, no direct light reaches the floor. For example, a strip with a 30 cm radius at a height of 140 cm can light a nearby wall. Lower the strip or increase its radius to light the floor.
 
 &emsp;&emsp;The upper limit is the wall cut height on the device’s floor minus the thickness of the marker or strip. If you lower the cut, an existing height that no longer fits is kept and shown at the automatic height until it fits again or you edit it.
 

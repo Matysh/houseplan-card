@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { lampEmissionHeight } from '../test-build/marker-height.js';
+import { GRID_PITCH } from '../test-build/canvas-constants.js';
 import { lightMaskTileSize, LIGHT_MASK_MAX_EDGE, LIGHT_MASK_PAD } from '../test-build/plan-3d-light-quality.js';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
 import { Plan3dPhysicalShadows } from '../test-build/plan-3d-physical-shadows.js';
@@ -171,3 +173,17 @@ function shadowFixture() {
     render: scene => passes.push([...scene.children]) };
   return { shadows: new Plan3dPhysicalShadows(), group, renderer, passes };
 }
+
+test('#1808 lamp emission follows the physical cut and an explicit height on any grid', () => {
+  for (const cell of [1, 2.54, 5, 10, 1000]) {
+    const unit = GRID_PITCH / cell;
+    const cut = 140 * unit;
+    for (const value of [undefined, null, NaN, -1, 140, 180]) {
+      assert.equal(lampEmissionHeight(value, cell, cut), cut);
+    }
+    for (const height of [0, 60, 120.5]) {
+      assert.ok(Math.abs(lampEmissionHeight(height, cell, cut) - height * unit) < 1e-8);
+    }
+    assert.ok(Math.abs(lampEmissionHeight(180, cell, 200 * unit) - 180 * unit) < 1e-8);
+  }
+});

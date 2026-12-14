@@ -698,11 +698,7 @@ export function renderLedFieldFor(host: LedCardHost, space: SpaceModel, spaceGlo
   return module.renderLedField({
     capture: capture && ((source, device) => {
       const placement = ledHeight(host, device, frame.d);
-      const automatic = placement.level === 'auto';
-      // Auto is only an icon placement fallback, not an authored elevation.
-      // An existing strip with a 30 cm radius must keep lighting nearby surfaces.
-      const height = automatic ? 2 / host._cellCm * host._gridPitch : placement.top;
-      capture({ ...source, ribbon: { height, automatic } });
+      capture({ ...source, ribbon: { height: placement.top, automatic: placement.level === 'auto' } });
     }),
     views: frame.views,
     scene: frame.scene,

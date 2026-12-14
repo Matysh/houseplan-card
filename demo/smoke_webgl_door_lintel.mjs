@@ -25,7 +25,9 @@ try {
           kind: 'line', x1: .13, y1: .19, x2: .26, y2: .19, width_cm: 1,
           color: '#71808c', opacity: .5 }] } : {}),
         layoutOverrides: { 'golden-light-three': { s: 'golden-lighting',
-          x: initial ? .60 : .78, y: .54 } },
+          // At the cut a centred ray hits the leaf even when fully open.
+          // An oblique source still exposes a clear gap at half travel.
+          x: initial ? .60 : .68, y: initial ? .54 : .69 } },
         stateOverrides: {
           'light.golden_light_three': { state: active ? 'on' : 'off',
             attributes: { rgb_color: [255,196,112], brightness: 255, color_mode: 'rgb', supported_color_modes: ['rgb'] } },
@@ -102,8 +104,9 @@ try {
         floor: [[520,540],[480,540],[458,564],[390,615],[390,653],[380,699]]
           .map(([x,y]) => sample(x,y,0)),
         // The separate far wall has its face 9 cm from its 320-unit axis.
-        opposite: [sample(327.5,540,12), sample(327.5,540,87), sample(327.5,620,12), sample(327.5,575,12)],
-        wallWash: [receiver(145,10), receiver(160,10), receiver(175,10)],
+        opposite: [sample(327.5,495,12), sample(327.5,495,wallHeight-5), sample(327.5,511,12), sample(327.5,439,12)],
+        wallWash: [145,160,175].map(offset => receiver(offset,wallHeight-6)),
+        nearFloor: [145,160,175].map(offset => receiver(offset,10)),
       };
       }, {back, planScale});
       images.push(result);
@@ -116,7 +119,7 @@ try {
     const cast = ({ rgb: [r, , b] }) => r - b;
     const delta = key => on[key].map((sample, i) => cast(sample) - cast(off[key][i]));
     const result = { name, lintel: delta('lintel'), floor: delta('floor'),
-      opposite: delta('opposite'), wallWash: delta('wallWash') };
+      opposite: delta('opposite'), wallWash: delta('wallWash'), nearFloor: delta('nearFloor') };
     console.log(JSON.stringify(result));
     return result;
   };
@@ -132,13 +135,14 @@ try {
   }
   assert.ok(floor[0] > 70 && floor[1] > 70 && floor.at(-1) <= 6,
     `keep the bright passage and dark side behind masonry: ${floor}`);
-  assert.ok(open.opposite[0] > 8 && open.opposite[1] <= 4 && open.opposite[2] > 6,
+  assert.ok(open.opposite[0] > 8 && open.opposite[1] <= 4 && open.opposite[2] > 6 && open.opposite[3] > 8,
     `fully open: light must reach the far wall below the head, not through it: ${open.opposite}`);
-  // The swung leaf covers the central ray at this height. The opening still
-  // admits light through the gap at y=575 below the head.
+  // The leaf now covers both lower probes. The ray to y=439 still clears
+  // its tip and the top of the gap remains bounded by the lintel.
   assert.ok(partial.opposite[0] <= 4 && partial.opposite[1] <= 4 && partial.opposite[2] <= 4
     && partial.opposite[3] > 8, `half open: light reaches the gap outside the leaf shadow: ${partial.opposite}`);
   assert.ok(closed.opposite.every(value => value <= 4), `closed leaf must stop the light: ${closed.opposite}`);
+  assert.ok(led.nearFloor.every(value => Math.abs(value) <= 4), 'short Auto strip cannot wash the base of this wall');
   assert.ok(led.wallWash.every(value => value > 12) && ledBack.wallWash.every(value => value <= 4),
     `adjacent LED washes its own face, not the back: ${led.wallWash} / ${ledBack.wallWash}`);
 } finally { await browser.close(); }

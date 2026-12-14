@@ -116,8 +116,8 @@ try {
       return [[102, 100], [98, 100], [124, 100], [133, 100], [122, 135]].map(([x, y]) => pixel(canvas, x, y));
     }
     const visible = ['M 0 -100 H 100 V 100 H 0 Z'];
-    const lamp = { points: [[8, 0]], height: 250, radius: 25, color: '#ff0000', intensity: 1, visible };
-    const led = { points: [[15, 20], [15, 50]], height: 2, radius: 10, color: '#00ff00', intensity: 1, visible };
+    const lamp = { points: [[8, 0]], height: 8, radius: 25, color: '#ff0000', intensity: 1, visible };
+    const led = { ribbon: true, points: [[15, 20], [15, 50]], height: 2, radius: 10, color: '#00ff00', intensity: 1, visible };
     const frames = [await lightFrame([]), await lightFrame([lamp, led]), await lightFrame([{ ...lamp, color: '#0000ff' }, led])];
     const roomHover = await (async () => {
       const shape = { bounds: { x: -100, y: -100, w: 200, h: 200 }, accent: '#ec4030',
@@ -237,7 +237,7 @@ try {
       const w = new Plan3dWorld(document, .005);
       const physical = { ...input.physical, walls: [[[[-8,-50],[0,-50],[0,50],[-8,50]]]] };
       const p = new T.OrthographicCamera(-70,70,70,-70,1,500);
-      const wallLight = { ...lamp, points: [[30,0]], height: 190, radius: 90, color: '#ff8800',
+      const wallLight = { ...lamp, points: [[30,0]], height: 30, radius: 90, color: '#ff8800',
         visible: ['M 3 -70 H 85 V 70 H 3 Z'], wallVisible: ['M 0 -70 H 85 V 70 H 0 Z'] };
       const wallRibbon = { ...wallLight, points: [[0,-30],[0,30]], height: 2, radius: 32, ribbon: true };
       async function frame(lights, facing = true) {
@@ -255,7 +255,7 @@ try {
         return {
           baseline: await frame([]), lamp: await frame([wallLight]), ribbon: await frame([wallRibbon]),
           raisedRibbon: await frame([{ ...wallRibbon, height: 47 }]),
-          legacyFloorEnvelope: await frame([{ ...wallRibbon, height: 47, automaticRibbon: true }]),
+          automaticRibbon: await frame([{ ...wallRibbon, height: 47, automaticRibbon: true }]),
           raisedAgain: await frame([{ ...wallRibbon, height: 47 }]),
           disabled: await frame([{ ...wallLight, wallClip: [], floorClip: [] }]),
           back: await frame([], false), blocked: await frame([wallLight, wallRibbon], false),
@@ -1036,7 +1036,7 @@ try {
     assert.deepEqual(reverse.outsideHalf, dark.outsideHalf, 'the same jamb stays dark with sun from the back');
     assert.deepEqual(direct.fascia, dark.fascia, 'the facade beside the opening stays dark');
   }
-  const { baseline, lamp, ribbon, raisedRibbon, legacyFloorEnvelope, raisedAgain, disabled, back, blocked } = evidence.wallLighting;
+  const { baseline, lamp, ribbon, raisedRibbon, automaticRibbon, raisedAgain, disabled, back, blocked } = evidence.wallLighting;
   assert.ok(lamp[0][0] > baseline[0][0] + 20 && lamp[2][0] > baseline[2][0] + 20,
     'a lamp reaches the wall and floor: ' + JSON.stringify(evidence.wallLighting));
   assert.ok(ribbon[0][0] > baseline[0][0] + 20 && ribbon[2][0] > baseline[2][0] + 20,
@@ -1045,8 +1045,8 @@ try {
   assert.ok(raisedRibbon[1][0] > baseline[1][0] + 20, 'the wall wash follows the raised LED');
   assert.deepEqual(raisedRibbon[0], baseline[0], 'the wall at the foot is beyond the raised LED radius');
   assert.deepEqual(raisedRibbon[2], baseline[2], 'the floor response includes the vertical source distance');
-  assert.ok(legacyFloorEnvelope[2][0] > baseline[2][0] + 20, 'Auto preserves the previous horizontal floor envelope');
-  assert.deepEqual(raisedAgain, raisedRibbon, 'changing the optical mode invalidates a light even at the same numeric height');
+  assert.deepEqual(automaticRibbon, raisedRibbon, 'Auto and explicit LED heights use the same spatial radius');
+  assert.deepEqual(raisedAgain, raisedRibbon, 'restoring an explicit LED height preserves the same light');
   assert.deepEqual(disabled, baseline, 'disabled room receivers stay dark');
   assert.deepEqual(blocked, back, 'opaque wall blocks both sources');
   assert.ok(evidence.largeRadius[0][0] > 100, 'the near side of a closed opening remains lit at a large radius');
@@ -1057,7 +1057,7 @@ try {
   assert.equal(evidence.restoredLight.turnedOn, true, 'returning before the fade ends resumes it with no new state updates');
   assert.equal(evidence.restoredLight.turnedOff, true, 'returning after the fade ends paints the final dark floor');
   assert.deepEqual(red[1], unlit[1], 'the optical mask keeps the adjacent room dark');
-  assert.ok(red[2][0] > 100, 'a short radius still reaches the floor below a high lamp');
+  assert.ok(red[2][0] > 100, 'a short radius reaches the floor inside its spatial footprint');
   assert.deepEqual(red[3], unlit[3], 'the saved radius bounds the floor footprint');
   assert.ok(red[4][1] > 100, 'the LED lights the floor along its path');
   assert.ok(blue[0][2] > 160 && blue[0][0] === unlit[0][0], 'changing the state recolors the lit area');

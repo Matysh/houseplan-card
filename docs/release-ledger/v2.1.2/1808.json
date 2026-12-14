@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1808,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "Spatial falloff and Auto elevation change the lighting of existing and new 3D plans.",
+  "summary": {
+    "ru": "В 3D освещение от ламп и LED-лент учитывает высоту. В автоматическом режиме свет исходит с уровня среза стен. Короткие ленты могут больше не освещать пол.",
+    "en": "In 3D, light from lamps and LED strips now fades with height. In Auto, both emit at the wall cut. Short-range strips may no longer light the floor."
+  }
+}

@@ -289,7 +289,7 @@ try {
         else if (active === two) sameTwo = diff(twoBefore, snapshot());
       }
 
-      const short = { ...lamp, id: 'short', radius: 25, points: [[0, 38]],
+      const short = { ...lamp, id: 'short', height: 10, radius: 25, points: [[0, 38]],
         visible: ['M -20 20 L 20 20 L 20 60 L -20 60 Z'] };
       const wide = { ...lamp, id: 'wide', radius: 800, points: [[0, 38]], visible: ['M -800 -800 H 800 V 800 H -800 Z'] };
       counts([short]);
