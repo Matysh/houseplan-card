@@ -59,6 +59,11 @@ try {
     }
     const floor = [null, 0, 30, 40, 50, 60].map(h => frame(h === null ? null : { ...lamp, height: h },
       [[0], [29], [31], [39], [41], [49], [51]]));
+    // A long edge can intersect the light volume even with both ends
+    // outside. A distant edge first must not shift the packed rows.
+    const barriers = frame({ ...lamp, lowWalls: [
+      { a:[90,-80], b:[90,80], height:60 }, { a:[10,-80], b:[10,80], height:60 },
+    ] }, [[-20],[20]]);
     const program = () => renderer.properties.get(receiver.material).currentProgram.program;
     const pointProgram = program();
     const strip = { ...lamp, ribbon: true, height: 12, radius: 20, points: [[-60,0], [5,0], [5,-60]] };
@@ -138,7 +143,7 @@ try {
       [[0,-30], [0,30]]));
     field.dispose();
     renderer.dispose();
-    return { flush, floorWindow, windowRays, belowSill, horizon, clearHorizon, floor, pointAgain, retained, line, autoLine, portal, shortAuto, horizontal, duplicate, rotated, moved, shades, shadow, reused, recolored, furniture, model, wall };
+    return { barriers, flush, floorWindow, windowRays, belowSill, horizon, clearHorizon, floor, pointAgain, retained, line, autoLine, portal, shortAuto, horizontal, duplicate, rotated, moved, shades, shadow, reused, recolored, furniture, model, wall };
   });
   console.log(JSON.stringify(e));
   const [off, low, middle, high, limit, above] = e.floor;
@@ -151,6 +156,7 @@ try {
   assert.deepEqual(limit, off);
   assert.deepEqual(above, off);
   const dark = off[0];
+  assert.ok(e.barriers[0] > dark && e.barriers[1] === dark, 'long edge still blocks the ray');
   assert.ok(e.line[0] > dark && e.line[0] === e.line[1] && e.line[1] === e.line[2]);
   assert.ok(e.line[3] > dark && e.line[4] === dark && e.line[5] === dark);
   assert.deepEqual(e.autoLine, e.line);

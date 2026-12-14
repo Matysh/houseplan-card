@@ -45,9 +45,10 @@ Sunlight uses a wider transition inside its existing footprint and illuminates
 floor paint. Raised surfaces keep their original artificial-light coverage.
 Zoom and pan reuse the same atlas.
 
-For an upright wall receiver across a hosted door or passage, the artificial
-light ray must also clear the physical lintel over the full wall depth.
-Strips and panels use this test for every receiver, including the floor.
+For every artificial source and receiver, including the floor, the ray must
+clear low walls, sills and lintels across the full depth of each opening.
+Only strips and panels require the additional closest-segment or closest-part
+search. Point lights use the same obstruction tests from their fixed position.
 The existing plan mask still supplies horizontal visibility and tracks
 closed/partial leaves. The 3D height test uses the same lintel geometry as
 the wall shell. It leaves the solar envelope unchanged.

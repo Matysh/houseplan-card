@@ -239,6 +239,7 @@ const LIGHT_GLSL = `
     return axis.xyz * clamp(dot(offset,axis.xyz)*axis.w,-1.0,1.0);
   }
   bool hpLowWallBlocks(vec3 emitter, vec3 receiver, vec2 rows) {
+    if (rows.y <= 0.0) return false;
     vec2 ray = receiver.xz - emitter.xz;
     for (int j = 0; j < int(rows.y); j++) {
       vec4 edge = hpData(int(rows.x) + j * 2);
@@ -259,8 +260,11 @@ const LIGHT_GLSL = `
         (portals.w <= 0.0 || min(fromHeight, toHeight) >= portals.w))) return false;
     int first = int(portals.x);
     for (int door = 0; door < int(portals.y); door++) {
-      vec4 axis = hpData(first + door * 2);
       vec4 span = hpData(first + door * 2 + 1);
+      // A low sill elsewhere shouldn't force clipping through every door.
+      if ((span.z < 0.0 || max(fromHeight, toHeight) <= span.z)
+          && (span.w <= 0.0 || min(fromHeight, toHeight) >= span.w)) continue;
+      vec4 axis = hpData(first + door * 2);
       vec2 normal = vec2(-axis.w, axis.z);
       vec2 a = from - axis.xy, b = to - axis.xy;
       float d0 = dot(a, normal), d1 = dot(b, normal);
@@ -499,8 +503,8 @@ export class Plan3dLightField {
   // A shader can consume depth data even when no atlas is currently bound.
   // Never downgrade an already lit world just because the last lamp faded.
   private depthProgram = false;
-  // Do not pay for the closest-part and finite-ray loops on point-only plans.
-  // Like depth, enable them once per world, never per toggle or fade frame.
+  // Point lights need the same obstacle tests but no segment or panel search.
+  // Like depth, enable that search once per world, never per toggle or fade frame.
   private extendedEmitters = false;
   private readonly grains: Partial<Record<SurfaceGrain, DataTexture>> = {};
   private studio?: WebGLRenderTarget;
@@ -700,14 +704,24 @@ export class Plan3dLightField {
         highestSill = Math.max(highestSill, head.data[7]);
       }
       const firstLow = payloadBase + points.length / 4;
-      const lowWalls = source.lowWalls ?? [];
-      for (const edge of lowWalls) points.push(...edge.a, ...edge.b, edge.height, 0, 0, 0);
+      // Every valid ray is shorter than the radius. Even if the visibility
+      // polygon is clipped, this box contains the source and the whole ray.
+      let wallCount = 0;
+      if (source.lowWalls?.length) {
+        const reach = sourceBounds(source, []);
+        for (const { a, b, height } of source.lowWalls) {
+          if (!overlaps(reach, [Math.min(a[0], b[0]), Math.min(a[1], b[1]),
+            Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])])) continue;
+          points.push(...a, ...b, height, 0, 0, 0);
+          wallCount++;
+        }
+      }
       values.push(...bounds[index], source.radius, source.height, pointStart,
         parts || source.points.length, color.r, color.g, color.b, source.intensity,
         sun?.inward[0] ?? 0, sun?.inward[1] ?? 0, sun ? (source.visible.length ? 2 : 1) : 0,
         parts ? 1 : source.ribbon ? -1 : 0,
         ...this.wallBounds[index], firstHead, heads.length, Number.isFinite(lowest) ? lowest : 1e10, highestSill,
-        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], firstLow, lowWalls.length);
+        ...(sun?.direction ?? [0,0,0]), sun?.bottom ?? 0, sun?.top ?? 0, this.maskSlots[index], firstLow, wallCount);
     }
     const texture = dataTexture(values.concat(points), this.texture);
     if (texture !== this.texture) this.texture?.dispose();
@@ -837,7 +851,7 @@ export class Plan3dLightField {
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', '#include <common>\nuniform sampler2D uHpGrain;');
       }
-      // Architectural receivers also test the physical head for point lights.
+      // Architectural faces sample inside the mask and distinguish horizontal caps.
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\n' + receiver + lighting)
