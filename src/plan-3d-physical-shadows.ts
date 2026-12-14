@@ -506,7 +506,11 @@ export const PHYSICAL_SHADOW_GLSL = `
     // centre depth. This removes diagonal acne without a floating shadow.
     mat4 planeTransform=mat4(hpShadowData(first+5),hpShadowData(first+6),hpShadowData(first+7),hpShadowData(first+8));
     vec4 plane=planeTransform*vec4(normal,-dot(normal,receiver));
-    vec2 slope=abs(plane.z)>.0000001 ? -plane.xy/plane.z : vec2(0.0);
+    // A lamp on the floor sees the receiver edge-on. Its plane cannot
+    // give a depth gradient here. Filter horizontally along the first
+    // row above the horizon (the four side cameras point up toward -Y).
+    bool grazingFloor=meta.y>1.0 && position.y==0.0 && emitter.y==0.0 && normal.y>.999;
+    vec2 slope=!grazingFloor && abs(plane.z)>.0000001 ? -plane.xy/plane.z : vec2(0.0);
     slope=clamp(slope,vec2(-10.0),vec2(10.0));
     float bias=(meta.y>1.0 ? .000004 : .00002)
       +dot(abs(slope),vec2(uHpShadowTexel)/tile.zw)*.5;
@@ -527,6 +531,10 @@ export const PHYSICAL_SHADOW_GLSL = `
       atlasOffset = tile.xy;
       tile.xy = vec2(0.0);
       uv = q.xy*tile.zw;
+      if (grazingFloor) {
+        uv.y = .5*(tile.w-uHpShadowTexel);
+        radius.y = 0.0;
+      }
     }
     float result=0.0;
     for (int sampleIndex=0;sampleIndex<${SHADOW_FILTER_SIZE};sampleIndex++) {

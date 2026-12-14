@@ -38,14 +38,18 @@ try {
     camera.lookAt(0, 0, 0);
     const base = { color: '#404040' };
     const receiver = new T.Mesh(new T.PlaneGeometry(200, 200), field.material(base));
-    receiver.rotation.x = -Math.PI / 2;
+    // Match the exact y=0 floor coordinates emitted by the plan mesh.
+    // Rotating the object instead leaves a tiny nonzero y away from z=0.
+    receiver.geometry.rotateX(-Math.PI / 2);
+    const vertices = receiver.geometry.attributes.position;
+    for (let i = 0; i < vertices.count; i++) vertices.setY(i, 0);
     scene.add(receiver);
     const lamp = { id: 'one', points: [[0,0]], height: 30, radius: 50, color: '#ff0000',
       intensity: .6, visible: ['M -100 -100 H 100 V 100 H -100 Z'] };
     const gl = renderer.getContext();
-    function frame(source, probes, openings) {
-      field.set(source ? [source] : [], openings);
-      field.shadows.prepare(renderer);
+    function frame(source, probes, openings, lighting = field) {
+      lighting.set(source ? [source] : [], openings);
+      lighting.shadows.prepare(renderer);
       renderer.render(scene, camera);
       return probes.map(([x, y = 0]) => {
         const color = new Uint8Array(4);
@@ -71,6 +75,22 @@ try {
     const openings = [{ sections: [{ axis, face, apertureTop: 10, wallHeight: 40 }] }];
     const portal = [8,30].map(height => frame({ ...strip, points: [[-20,10],[20,10]], height,
       radius: 65, automaticRibbon: true }, [[0,20],[0,-20]], openings));
+    // A flush strip enters the solid head at t=0 only on the far side.
+    const flush = [1,-1].map(side => [8,30].map(height => frame({ ...strip,
+      points: [[-20,side],[20,side]], height, radius: 65 }, [[0,20*side],[0,-20*side]], openings)));
+    const single = { type: 'window', axis, face, apertureTop: 24, wallHeight: 40,
+      windowProfile: { frameBottom: 10 } };
+    const throughWindow = (height, basis) => frame({ ...strip, points: [[-20,1],[20,1]],
+      height, radius: 65 }, [[0,20],[0,-20]], [basis]);
+    const windowRays = [8,18,30].map(height => throughWindow(height, single));
+    const belowSill = throughWindow(8, { ...single, hiddenByCut: true, wallHeight: 8, apertureTop: 8 });
+    const sillField = new Plan3dLightField(document, .005);
+    sillField.setUnitsPerCm(1);
+    const previousMaterial = receiver.material;
+    receiver.material = sillField.material(base);
+    const floorWindow = frame({ ...lamp, height: 0, points: [[0,12]] }, [[0,20],[0,-20]], [single], sillField);
+    receiver.material = previousMaterial;
+    sillField.dispose();
     const shortAuto = frame({ ...strip, height: 140, radius: 30, automaticRibbon: true }, [[0]], []);
     const wide = { center: [0,12,0], halfU: [50,0,0], halfV: [0,0,12] };
     const panel = { ...lamp, points: [], height: 90, radius: 20, surfaces: [wide] };
@@ -90,11 +110,17 @@ try {
     group.add(blocker);
     field.shadows.setGeometry([group]);
     const shadow = frame(pair, [[-30], [50]]);
+    // No analytical wall edges here. At zero elevation the physical
+    // filter alone must see the box on one side and open floor on the other.
+    const flushLamp = { ...lamp, height: 0, points: [[35,0]] };
+    const horizon = frame(flushLamp, [[20],[50]]);
     const versions = () => [field.masks.version, field.wallMasks.version, field.shadows.uniforms.uHpShadowData.value.version];
+    frame(pair, [[-30]]);
     const before = versions(), geometry = field.shadows.scene.children[0];
     const recolored = frame({ ...pair, color: '#0000ff', intensity: .3 }, [[-30]]);
     const reused = geometry === field.shadows.scene.children[0] && JSON.stringify(before) === JSON.stringify(versions());
     field.shadows.setGeometry([]);
+    const clearHorizon = frame(flushLamp, [[20],[50]]);
     receiver.position.y = 20;
     const heights = [null, 32, 47, 70];
     const top = () => heights.map(h => frame(h === null ? null : { ...lamp, height: h }, [[0], [15]])[0]);
@@ -103,7 +129,7 @@ try {
     receiver.material = field.modelMaterial(new T.MeshStandardMaterial({ color: '#808080' }));
     const model = top();
     receiver.position.set(0, 50, 0);
-    receiver.rotation.x = 0;
+    receiver.rotation.x = Math.PI / 2;
     receiver.material = field.material(base, true);
     camera.position.set(0, 50, 200);
     camera.up.set(0, 1, 0);
@@ -112,7 +138,7 @@ try {
       [[0,-30], [0,30]]));
     field.dispose();
     renderer.dispose();
-    return { floor, pointAgain, retained, line, autoLine, portal, shortAuto, horizontal, duplicate, rotated, moved, shades, shadow, reused, recolored, furniture, model, wall };
+    return { flush, floorWindow, windowRays, belowSill, horizon, clearHorizon, floor, pointAgain, retained, line, autoLine, portal, shortAuto, horizontal, duplicate, rotated, moved, shades, shadow, reused, recolored, furniture, model, wall };
   });
   console.log(JSON.stringify(e));
   const [off, low, middle, high, limit, above] = e.floor;
@@ -128,6 +154,16 @@ try {
   assert.ok(e.line[0] > dark && e.line[0] === e.line[1] && e.line[1] === e.line[2]);
   assert.ok(e.line[3] > dark && e.line[4] === dark && e.line[5] === dark);
   assert.deepEqual(e.autoLine, e.line);
+  for (const [lowStrip, highStrip] of e.flush) {
+    assert.ok(lowStrip.every(value => value > dark));
+    assert.ok(highStrip[0] === dark && highStrip[1] > dark);
+  }
+  assert.ok(e.windowRays.every(row => row[1] > dark));
+  assert.deepEqual(e.windowRays.map(row => row[0] > dark), [false,true,false]);
+  assert.ok(e.floorWindow[0] === dark && e.floorWindow[1] > dark);
+  assert.ok(e.belowSill[0] === dark && e.belowSill[1] > dark);
+  assert.ok(e.clearHorizon.every(value => value > dark));
+  assert.deepEqual(e.horizon, [e.clearHorizon[0], dark]);
   assert.deepEqual(e.shortAuto, [dark]);
   assert.ok(e.portal[0][0] > dark && e.portal[1][0] === dark && e.portal[1][1] > dark);
   const [center, edge, inside, outside, end, beyond, side] = e.horizontal;

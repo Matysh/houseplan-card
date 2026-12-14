@@ -7,7 +7,7 @@ import { reportPageErrors } from './serve.mjs';
 const output = resolve(process.argv[2] ?? 'artifacts/process-next/low-wall-light');
 mkdirSync(output, { recursive: true });
 const results = [];
-for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
+for (const [emitter, wallHeight] of [['lamp',60], ['lamp',140], ['led',60], ['led',140], ['floor',60], ['floor',0]]) {
   const { page, browser } = await startIsoPaintScene({ width: 1100, height: 900,
     configureFixture(fixture) {
       const space = fixture.config.spaces[0];
@@ -15,7 +15,7 @@ for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
       space.rooms = [{ id: 'test-room', name: 'Room', area: 'test-area',
         poly: [[.1,.1],[.9,.1],[.9,.9],[.1,.9]] }];
       space.openings = []; space.decor = []; space.wall_columns = [];
-      space.partitions = [{ id: 'low-wall', a: [.5,.25], b: [.5,.75], cm: 20, height_cm: wallHeight }];
+      space.partitions = !wallHeight ? [] : [{ id: 'low-wall', a: [.5,.25], b: [.5,.75], cm: 20, height_cm: wallHeight }];
       space.settings = { ...space.settings, glow_enabled: true, wall_section_height_cm: 140 };
       fixture.config.settings.glow_radius_cm = 1000;
       fixture.config.settings.known_devices = ['lamp'];
@@ -28,6 +28,7 @@ for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
         attributes: { rgb_color: [255,140,30], brightness: 255, color_mode: 'rgb', supported_color_modes: ['rgb'] } } };
       fixture.config.markers = [{ id: 'lamp', binding: 'device:lamp', space: space.id, glow_radius_cm: 1000 }];
       space.led_strips = emitter === 'led' ? [{ id: 'strip', marker: 'lamp', points: [[.7,.45],[.7,.55]] }] : [];
+      if (emitter === 'floor') fixture.config.markers[0].height_cm = 0;
       if (emitter === 'led') fixture.config.markers[0].height_cm = 120;
       fixture.layout = { lamp: { s: space.id, x: .7, y: .5 } };
     },
@@ -50,14 +51,14 @@ for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
         const foreground = [...host.world.structure.children.slice(1),host.world.openings,host.world.architecture];
         const visible = foreground.map(object => object.visible);
         const atlas = host.world.light.shadows.uniforms.uHpShadowAtlas.value;
-        let far, middle, near;
+        let far, middle, near, local;
         try {
           foreground.forEach(object => { object.visible = false; });
           host.draw();
           await new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
           // From x=700 at 140 cm the ray to x=400 now hits the 60 cm wall
           // below its top. The ray to x=150 clears both faces.
-          far = read(150,500,0); middle = read(400,500,0); near = read(480,500,0);
+          far = read(150,500,0); middle = read(400,500,0); near = read(480,500,0); local = read(800,500,0);
           if (host.world.light.shadows.uniforms.uHpShadowAtlas.value !== atlas)
             throw Error('floor readback changed physical shadow geometry');
         } finally {
@@ -65,7 +66,7 @@ for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
         }
         const light = host.presentation.world.lights[0];
         const covers = x => (light?.wallVisible ?? light?.visible)?.some(path=>ctx.isPointInPath(new Path2D(path),x,500,light.rule??'evenodd')) ?? false;
-        return {cap,far,middle,near,transport:[covers(150),covers(400),covers(480)],lowEdges:light?.lowWalls?.length??0};
+        return {cap,far,middle,near,local,transport:[covers(150),covers(400),covers(480)],lowEdges:light?.lowWalls?.length??0};
       },{wallHeight,emitter});
     };
     const off = await sample();
@@ -78,7 +79,7 @@ for (const emitter of ['lamp','led']) for (const wallHeight of [60, 140]) {
     await page.waitForFunction(()=>window.__isoPaint._plan3dHost.presentation.world.lights.length===1);
     const on = await sample();
     const warmth = rgb => rgb[0]-rgb[2];
-    const delta = Object.fromEntries(['cap','far','middle','near'].map(key=>[key,warmth(on[key])-warmth(off[key])]));
+    const delta = Object.fromEntries(['cap','far','middle','near','local'].map(key=>[key,warmth(on[key])-warmth(off[key])]));
     results.push({emitter,wallHeight,off,on,delta});
     await page.screenshot({path:resolve(output,`${emitter}-wall-${wallHeight}.png`)});
     assert.equal(await reportPageErrors(),false);
@@ -95,4 +96,12 @@ for (const emitter of ['lamp','led']) {
   assert.ok(Math.max(low.delta.middle,low.delta.near)<low.delta.far*.4,`${emitter}: ray through the low wall stays in shadow: ${low.delta.near}`);
   assert.ok(low.delta.cap>15,`${emitter}: the visible top receives live light: ${low.delta.cap}`);
   assert.ok(full.delta.far<low.delta.far*.25,'ordinary wall still blocks the same floor ray');
+}
+
+const [blocked, clear] = results.filter(row => row.emitter === 'floor');
+assert.deepEqual(blocked.on.transport, [true,true,true]);
+assert.ok(blocked.on.lowEdges > 0 && blocked.delta.local > 0);
+for (const key of ['far','middle','near']) {
+  assert.ok(clear.delta[key] > 0, 'floor lamp reaches ' + key + ' without the wall');
+  assert.equal(blocked.delta[key], 0, 'zero-height lamp cannot cross the low wall at ' + key);
 }

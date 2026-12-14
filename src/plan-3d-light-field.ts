@@ -68,8 +68,8 @@ const LIGHT_TEXELS = 8;
 const NO_OPENINGS: readonly IsoOpeningBasis[] = [];
 type MaskBounds = readonly [number, number, number, number];
 type PortalLimit = { data: readonly number[]; bounds: MaskBounds };
-/** Preserve the old door-head rule and add the actual sill/head of each
- * sized section. The 2D light mask already decides which spans transmit. */
+/** The planar mask decides which spans transmit. Check the actual sill
+ * and head for both a single window and each part of a mixed opening. */
 export function openingLightPortalLimits(openings: readonly IsoOpeningBasis[]): PortalLimit[] {
   function portal(basis: IsoOpeningBasis, lower: number, upper: number): PortalLimit[] {
     if (!(basis.face.depth > 1e-9) || lower <= 0 && upper < 0) return [];
@@ -83,10 +83,9 @@ export function openingLightPortalLimits(openings: readonly IsoOpeningBasis[]): 
       bounds: [x, y, Math.max(...xs) - x, Math.max(...ys) - y] }];
   }
   return openings.flatMap(basis => {
-    if (basis.sections) return basis.sections.flatMap(section => portal(section,
+    if (basis.sections || basis.type === 'window') return (basis.sections ?? [basis]).flatMap(section => portal(section,
       section.hiddenByCut ? section.wallHeight : section.windowProfile?.frameBottom ?? 0,
       section.apertureTop < section.wallHeight ? section.apertureTop : -1));
-    if (basis.type === 'window') return [];
     const body = isoOpeningMasonry(basis);
     return body && body.top > body.bottom ? portal(basis, 0, body.bottom) : [];
   });
@@ -265,15 +264,17 @@ const LIGHT_GLSL = `
       vec2 normal = vec2(-axis.w, axis.z);
       vec2 a = from - axis.xy, b = to - axis.xy;
       float d0 = dot(a, normal), d1 = dot(b, normal);
-      // Only crossing the host wall can encounter the lintel. A source on
-      // either side still lights its own face; the far face cannot borrow
-      // light just because the horizontal projection contains an aperture.
+      // Clip to the open interior of the wall. A strip on a face lights
+      // its own side, but a ray directed into the lintel starts inside
+      // the slab at t=0. A ray parallel to the face may also start inside.
       const float eps = .0001;
-      if (!(d0 > span.y + eps && d1 < -span.y + eps ||
-            d0 < -span.y - eps && d1 > span.y - eps)) continue;
-      float inv = 1.0 / (d1 - d0);
-      vec2 slab = (vec2(-span.y, span.y) - d0) * inv;
-      float enter = max(0.0, min(slab.x, slab.y)), exit = min(1.0, max(slab.x, slab.y));
+      if (min(d0,d1) >= span.y - eps || max(d0,d1) <= -span.y + eps) continue;
+      float enter = 0.0, exit = 1.0;
+      if (abs(d1-d0) >= eps) {
+        vec2 slab = (vec2(-span.y, span.y) - d0) / (d1 - d0);
+        enter = max(enter, min(slab.x, slab.y));
+        exit = min(exit, max(slab.x, slab.y));
+      }
       float along = dot(a, axis.zw), tangentStep = dot(b - a, axis.zw);
       if (abs(tangentStep) < eps) {
         if (abs(along) > span.x) continue;
@@ -282,7 +283,7 @@ const LIGHT_GLSL = `
         enter = max(enter, min(limits.x, limits.y));
         exit = min(exit, max(limits.x, limits.y));
       }
-      if (enter > exit) continue;
+      if (enter >= exit) continue;
       // Test the actual intersection interval, including a diagonal ray
       // that enters or exits the head through one of its jamb planes.
       vec2 height = mix(vec2(fromHeight), vec2(toHeight), vec2(enter, exit));
@@ -423,9 +424,9 @@ const LIGHT_GLSL = `
         float distance3d=length(delta);
         if (distance3d >= optical.x) continue;
         #ifdef HP_EXTENDED_EMITTERS
-        // A strip has no depth cube. For a panel the cube is centered,
-        // so also check finite walls and the aperture on the actual ray.
-        if (sun.w != 0.0) {
+        // A strip has no depth cube, a panel uses its centre, and a
+        // floor-level ray can skim below the first shadow texel.
+        if (sun.w != 0.0 || emitter.y == 0.0) {
           if (hpLowWallBlocks(emitter,vHpWorld,hpData(index+7).zw)) continue;
           if (hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
         }
@@ -587,7 +588,8 @@ export class Plan3dLightField {
     this.shadows.setSources(usable);
     const addDepth = !this.depthProgram && this.shadows.active;
     const addExtended = !this.extendedEmitters && usable.some(s =>
-      !s.sun && (s.ribbon || s.surfaces?.length || s.points.length > 1));
+      !s.sun && (s.ribbon || s.surfaces?.length || s.points.length > 1
+        || (s.height === 0 && (s.lowWalls?.length || openings.length))));
     if (addDepth || addExtended) {
       this.depthProgram ||= addDepth;
       this.extendedEmitters ||= addExtended;
