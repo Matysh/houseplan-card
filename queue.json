@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 42554,
-  "nextTicket": 1015,
+  "revision": 42555,
+  "nextTicket": 1016,
   "nextFence": 1015,
   "tasks": {
     "934": {
@@ -7191,6 +7191,20 @@
         "status": "published",
         "sourceSha": "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1"
       }
+    },
+    "1809": {
+      "issue": 1809,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1809-roborock",
+      "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1015,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797273681221,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8118,7 +8132,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1809
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8148,6 +8164,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:9b68d05f-5366-4156-8897-b2f076b6c7db": {
+      "digest": "1795a92f537ba989ad9571bb56d60d4ad436bd788d5ae18b12d465a3b2c5c61d",
+      "issue": 1809,
+      "message": {
+        "kind": "queued",
+        "issue": 1809,
+        "at": 1797273681221,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c4bd778de9326169e4dc5db13557d5deec0b053d"
       }
     }
   },
