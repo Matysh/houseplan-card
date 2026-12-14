@@ -266,6 +266,11 @@ async def test_expired_image_and_docked_frame_cannot_start_movement(hass, monkey
         await update()
         assert reader.public()["image.map"]["position"] is None
         assert run["ended"] is not None
+        revision = reader.public()["image.map"]["state_revision"]
+        hass.states.async_set("image.map", "0", {"attribute_revision": 2})
+        await update()
+        assert reader.public()["image.map"]["state_revision"] != revision
+        assert reader.public()["image.map"]["position"] is None and run["ended"] is not None
         hass.states.async_set("vacuum.robot", "docked")
         await update()
         for seconds in (16, 31):

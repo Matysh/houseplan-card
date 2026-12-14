@@ -49,7 +49,8 @@ class _Source:
     pending: bool = False
     trace: vacuum_roborock.TraceGuard = field(default_factory=vacuum_roborock.TraceGuard)
     expiry: Callable[[], None] | None = None
-    docked: tuple[str, str] | None = None
+    frame_revision: tuple[str, str, int] | None = None
+    docked: tuple[str, str, int] | None = None
 
 
 def ecovacs_pair(hass: HomeAssistant, source: str, vacuum: str) -> bool:
@@ -121,6 +122,10 @@ class EcovacsReader:
                 return None
             if not source.trace.accepts(frame):
                 return None
+            # HA also changes last_updated on attribute-only writes (e.g. token rotation).
+            # Use that revision for the client fence, but the image timestamp for motion.
+            stamp = str(frame.updated) if frame.updated is not None else image.state
+            source.frame_revision = (frame.key, "" if frame.family == "q10" else stamp, source.trace.generation)
             return frame.key, image.last_updated.isoformat()
         map_id = image.attributes.get("map_name")
         if map_id is None:
@@ -224,7 +229,7 @@ class EcovacsReader:
             self.changed(source)
         state = getattr(self.hass.states.get(lease.vacuum), "state", None)
         if state == "docked":
-            lease.docked = identity
+            lease.docked = lease.frame_revision
         moving = state in MOVING
         if lease.moving and not moving:
             now = self.clock()
@@ -359,7 +364,7 @@ class EcovacsReader:
 
     def _live(self, lease: _Source) -> bool:
         if isinstance(lease.value, vacuum_roborock.Reading):
-            return lease.value.remaining() > 0 and not (lease.moving and lease.docked == lease.identity)
+            return lease.value.remaining() > 0 and not (lease.moving and lease.docked == lease.frame_revision)
         return True
 
     def job_id(self, source: str) -> str | None:

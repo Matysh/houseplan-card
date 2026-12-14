@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "78c78fd24cf05c50123d294ba15e8c659e8a9883242c4176428e91bce3465b87",
+  "matchesSha256": "ae71c04105cbe420313d1bd7928c36fa4d2b9f1d01775bc7b196f74dfb199ae9",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -2519,10 +2519,10 @@
       "reason": "HA/device/provider/API capability or telemetry compatibility, not House Plan config-form decoding."
     },
     {
-      "id": "3138ae3a9fe7c0368de6a664",
+      "id": "14e16fc098cd67d78b453138",
       "path": "custom_components/houseplan/trails.py",
-      "line": 1010,
-      "text": "legacy=marker not in self.explicit_route_markers):",
+      "line": 1031,
+      "text": "legacy=marker not in self.explicit_route_markers)",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "provider-api",
@@ -2549,10 +2549,10 @@
       "reason": "HA/device/provider/API capability or telemetry compatibility, not House Plan config-form decoding."
     },
     {
-      "id": "be052a0b67a2ce9c07e91f3b",
+      "id": "e33bc32159bf7a7b241e5d80",
       "path": "custom_components/houseplan/trails.py",
-      "line": 1033,
-      "text": "marker, map_id, now, route_id, src, legacy=marker not in self.explicit_route_markers,",
+      "line": 1055,
+      "text": "marker, map_id, now, route_id, src, job_id, legacy=marker not in self.explicit_route_markers,",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "provider-api",
@@ -2569,11 +2569,11 @@
       "reason": "HA/device/provider/API capability or telemetry compatibility, not House Plan config-form decoding."
     },
     {
-      "id": "357dd11ad442bbf02b1b03a9",
+      "id": "3138ae3a9fe7c0368de6a664",
       "path": "custom_components/houseplan/trails.py",
-      "line": 1145,
+      "line": 1167,
       "text": "legacy=marker not in self.explicit_route_markers):",
-      "occurrence": 2,
+      "occurrence": 1,
       "kind": "exclusion",
       "owner": "provider-api",
       "reason": "HA/device/provider/API capability or telemetry compatibility, not House Plan config-form decoding."

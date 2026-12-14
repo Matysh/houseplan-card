@@ -54,12 +54,14 @@ class TraceGuard:
     packet: Any = None
     owner: str | None = None
     expires: float = 0
+    generation: int = 0
 
     def accepts(self, frame: Snapshot) -> bool:
         if frame.family != "q10" or frame.extra is None:
             return True
         if self.packet is not frame.extra:
             self.packet, self.owner = frame.extra, frame.key
+            self.generation += 1
             now = time.time()
             self.expires = min(now, frame.updated if frame.updated is not None else now) + 180
         elif self.owner != frame.key:
