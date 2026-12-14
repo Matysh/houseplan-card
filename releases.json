@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2419,
+  "revision": 2420,
   "active": "beta213b1-20261214",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -689304,7 +689304,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.3-beta.1",
         "candidate": "3ea3396f12a6a726bcd08f85fc0816373f924116",
         "base": "5b7a47649f48e4d502eb769e99b072cafca5e057",
         "issues": [
@@ -701665,6 +701665,82 @@
         "selectionDigest": "424ace704cadc207047da426aa301cfe323bf43a5eb4896603ad2714ff9cea9a",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.3-beta.1",
+          "candidate": "3ea3396f12a6a726bcd08f85fc0816373f924116",
+          "base": "5b7a47649f48e4d502eb769e99b072cafca5e057",
+          "issues": [
+            {
+              "number": 1774,
+              "commits": [
+                "5bbe1e06b7fb494343cd4be8c5619037b452b541"
+              ]
+            },
+            {
+              "number": 1775,
+              "commits": [
+                "00ad96128c226f852ee261efbf5bbae4de30ddfb"
+              ]
+            },
+            {
+              "number": 1784,
+              "commits": [
+                "6e38fecbe4195703244bd637582faccaf5dcaab6"
+              ]
+            },
+            {
+              "number": 1786,
+              "commits": [
+                "0a81e196f5d7926697925cc1900dee462d71d3c5",
+                "3beee975e8d91ea60d59dbebee8f64ae78319fc6"
+              ]
+            },
+            {
+              "number": 1788,
+              "commits": [
+                "cd3e5393c8baed43deee8734ec1ea92694152217"
+              ]
+            },
+            {
+              "number": 1789,
+              "commits": [
+                "1c51229ca73c17743b362ab181ec5c469124e7f5"
+              ]
+            },
+            {
+              "number": 1791,
+              "commits": [
+                "4d5bd51147fc528f04a9c2bae41e7fabd4638b00"
+              ]
+            },
+            {
+              "number": 1792,
+              "commits": [
+                "fd1c1f33e00e744bfce6a8b9969481e34fd79eea"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1774,
+          1775,
+          1784,
+          1786,
+          1788,
+          1789,
+          1791,
+          1792
+        ],
+        "version": "2.1.3-beta.1",
+        "body": "<!-- release: v2.1.3-beta.1 -->\n## House Plan 2.1.3-beta.1\n\n- В 3D на полу появился древесный рисунок, на стенах — матовая штукатурка. Фактура учитывает выбранные цвета и появляется на сохранённых планах автоматически. [#1792](https://github.com/Matysh/houseplan-card/issues/1792)\n- Мебель из каталога и загруженные модели GLB передают рельеф, блеск и металлические свойства материалов при освещении. [#1786](https://github.com/Matysh/houseplan-card/issues/1786)\n- На телефонах и планшетах масштаб общего вида этажа в 3D теперь меняется пропорционально расстоянию между пальцами. [#1775](https://github.com/Matysh/houseplan-card/issues/1775)\n- При переподключении к Home Assistant 3D-панель дожидается моделей и мебели, прежде чем показать этаж. [#1791](https://github.com/Matysh/houseplan-card/issues/1791)\n- В 3D оптимизированы переключение света, отрисовка повторяющихся деталей мебели и обводок устройств. [#1789](https://github.com/Matysh/houseplan-card/issues/1789) · [#1788](https://github.com/Matysh/houseplan-card/issues/1788) · [#1784](https://github.com/Matysh/houseplan-card/issues/1784)\n\n## English\n\n- In 3D, floors now show wood grain and walls have a matte plaster finish. Existing plans pick up the textures automatically in their chosen colours. [#1792](https://github.com/Matysh/houseplan-card/issues/1792)\n- Lighting now brings out surface relief, gloss and metallic finishes on catalog furniture and imported GLB models. [#1786](https://github.com/Matysh/houseplan-card/issues/1786)\n- Pinch zoom in the 3D floor overview now follows the distance between your fingers on phones and tablets. [#1775](https://github.com/Matysh/houseplan-card/issues/1775)\n- When Home Assistant reconnects, the 3D panel waits for models and furniture before showing the floor. [#1791](https://github.com/Matysh/houseplan-card/issues/1791)\n- Optimised light switching and rendering of repeated furniture parts and device outlines in 3D. [#1789](https://github.com/Matysh/houseplan-card/issues/1789) · [#1788](https://github.com/Matysh/houseplan-card/issues/1788) · [#1784](https://github.com/Matysh/houseplan-card/issues/1784)\n\n[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.1.3-beta.1/docs/CHANGELOG.md#v213-beta1--2026-12-14)\n",
+        "technical": {
+          "ru": "## v2.1.3-beta.1 — 2026-12-14\n\n- В 3D у пола появился древесный рисунок, а у стен — фактура матовой штукатурки. Они используют уже выбранные цвета (#1792).\n- В 3D выключение последней лампы больше не требует повторной компиляции материалов. Поддерживаемые браузеры заранее готовят освещение для первого включения (#1789).\n- В 3D повторяющиеся детали мебели из каталога требуют меньше команд отрисовки (#1788).\n- При восстановлении 3D-панели во время переподключения к Home Assistant этаж теперь появляется сразу с загруженными моделями и мебелью из каталога (#1791).\n- В 3D мебель из каталога и загруженные модели GLB передают рельеф, блеск и металлические свойства материалов из файла (#1786).\n- При добавлении мебели переполнение общего буфера больше не заставляет 3D-вид отрисовывать все обводки устройств по отдельности (#1784).\n- На общем виде этажа в 3D масштаб при приближении и отдалении теперь меняется пропорционально расстоянию между пальцами (#1775).\n- Восстановлена мутационная проверка: предупреждение об удалении пространства остаётся видимым при прокрутке настроек (#1774).",
+          "en": "## v2.1.3-beta.1 — 2026-12-14\n\n- In 3D, floors now show wood grain and walls have a matte plaster finish in the existing plan colours (#1792).\n- Turning off the last light in 3D no longer recompiles surface shaders. Supported browsers also prepare lighting for the first switch-on in the background (#1789).\n- Repeated parts of catalog furniture now need fewer draw calls in 3D (#1788).\n- Restoring the 3D panel during a Home Assistant reconnect now waits for imported models and catalog furniture before showing the floor (#1791).\n- In 3D, catalog furniture and uploaded GLB models now show surface relief, gloss and metallic properties from the file (#1786).\n- Adding furniture no longer forces all device outlines into separate 3D draws when the shared vertex buffer fills up (#1784).\n- In the 3D overview, pinch zoom now follows the distance between your fingers in both directions (#1775).\n- Restore mutation coverage for the space deletion warning staying visible while settings scroll (#1774)."
+        },
+        "userChangelog": null
       }
     }
   },
@@ -708660,7 +708736,8 @@
     "ship-review:prepare:e2f2b5ab-ec4e-4329-af20-dcc17abe652e": "a229170f516de47cdb2e9bca62b765f976b992ae924d1d80765dc514213fd604",
     "ship-review:result:ed7de4b9-442b-4d47-bc76-cee6e4539970": "eabe60c20361a03ba351e2d57314f6ed1de95fd89d372a6ee8ef7aff9e2f3749",
     "beta213b1-20261214:publish-verified:runner-report": "6cecc3d225b3f70d6cc752a43d607b3e0b92c513cd185423aef6c92f9ddfa7f8",
-    "beta213b1-20261214:publish-verified:metrics": "bfc1472449a3f05970cb9a0fb1467f6797a47f2ad634a41f0de0913962737128"
+    "beta213b1-20261214:publish-verified:metrics": "bfc1472449a3f05970cb9a0fb1467f6797a47f2ad634a41f0de0913962737128",
+    "beta213b1-20261214:publish-verified:prepared:58513043-9817-42cd-93cc-4ec036ee880f": "812042566d6e487759224853a3e00eaf7a6651456a930790a30cd795ac7816ba"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
