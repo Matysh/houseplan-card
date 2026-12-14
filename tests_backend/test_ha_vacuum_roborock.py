@@ -4,6 +4,7 @@ import base64
 import sys
 
 import pytest
+from homeassistant.components.image.const import DATA_COMPONENT
 
 from custom_components.houseplan import vacuum_roborock as rr
 from ecovacs_fixtures import png
@@ -98,8 +99,6 @@ def test_q10_trace_origin_not_common_mm_or_job_id(monkeypatch):
 
 
 async def test_public_image_and_coordinator_must_agree(hass, monkeypatch):
-    from homeassistant.components.image.const import DATA_COMPONENT
-
     entity, packet = q7(monkeypatch)
     entity.content_type = "image/png"
     hass.data[DATA_COMPONENT] = Obj(get_entity=lambda source: entity)
@@ -125,7 +124,6 @@ async def test_public_image_and_coordinator_must_agree(hass, monkeypatch):
 
 async def test_q7_same_device_config_entry_shared_read_and_sample_fallback(hass, monkeypatch):
     import asyncio
-    from homeassistant.components.image.const import DATA_COMPONENT
     from homeassistant.helpers import device_registry as dr, entity_registry as er
     from pytest_homeassistant_custom_component.common import MockConfigEntry
     from custom_components.houseplan.vacuum_ecovacs_reader import EcovacsReader, ecovacs_pair
