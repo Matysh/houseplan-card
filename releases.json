@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2511,
+  "revision": 2512,
   "active": "beta213b4-20261216",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -726279,7 +726279,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.1.3-beta.4",
         "candidate": "21c0aa0e26be65d722730fb8cc2586ecf276af75",
         "base": "5b7a47649f48e4d502eb769e99b072cafca5e057",
         "issues": [
@@ -738401,6 +738401,169 @@
         "selectionDigest": "943f620b7031dd4b479ee3ef5b06b5a33bed54a9b29744a438351238d1759da1",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.1.3-beta.4",
+          "candidate": "21c0aa0e26be65d722730fb8cc2586ecf276af75",
+          "base": "5b7a47649f48e4d502eb769e99b072cafca5e057",
+          "issues": [
+            {
+              "number": 1774,
+              "commits": [
+                "5bbe1e06b7fb494343cd4be8c5619037b452b541"
+              ]
+            },
+            {
+              "number": 1775,
+              "commits": [
+                "00ad96128c226f852ee261efbf5bbae4de30ddfb"
+              ]
+            },
+            {
+              "number": 1784,
+              "commits": [
+                "6e38fecbe4195703244bd637582faccaf5dcaab6"
+              ]
+            },
+            {
+              "number": 1786,
+              "commits": [
+                "0a81e196f5d7926697925cc1900dee462d71d3c5",
+                "3beee975e8d91ea60d59dbebee8f64ae78319fc6"
+              ]
+            },
+            {
+              "number": 1787,
+              "commits": [
+                "1579de6553a48c95c0b9bdcd6915d16eb7aef1a6",
+                "196ccd65619af954337efced10bee87af45a7bca",
+                "2bdbb64b851c70e42940f1e106335695945eb261",
+                "43808ccad1708f0e3b6e5270ca75e003d6c486b4",
+                "7a1ab3caf40e6bb75cfbc8df9e272716a5ba8690",
+                "dc2e318e8b79c80f8cc405d8a8728f3763eb6092",
+                "e8158e57e47fc3d980d3829b6f2a77ce37509111"
+              ]
+            },
+            {
+              "number": 1788,
+              "commits": [
+                "cd3e5393c8baed43deee8734ec1ea92694152217"
+              ]
+            },
+            {
+              "number": 1789,
+              "commits": [
+                "1c51229ca73c17743b362ab181ec5c469124e7f5"
+              ]
+            },
+            {
+              "number": 1791,
+              "commits": [
+                "4d5bd51147fc528f04a9c2bae41e7fabd4638b00"
+              ]
+            },
+            {
+              "number": 1792,
+              "commits": [
+                "fd1c1f33e00e744bfce6a8b9969481e34fd79eea"
+              ]
+            },
+            {
+              "number": 1808,
+              "commits": [
+                "58e6a1644c7d1eb0051ab01501572da3b3b6c4b1",
+                "61c28dbafa794c927fc0578989fefe2f68227c65",
+                "83b1fcdfdd8f61fe1d378d3c0d4509fb3cba5c55",
+                "c2a2e1d1ca83aec933aaa1d4db7d65781c34a0ec",
+                "fe40925021723039bc85a6d6bc7963ff54da80d2"
+              ]
+            },
+            {
+              "number": 1809,
+              "commits": [
+                "1f344c3e13142fdfd7af5a099b74795c3a6828ac",
+                "7ac9df5edc0ba221dd4d831e12762170bab484a0",
+                "c3c70a639370cb575f5d1df5952af614774863fb",
+                "c4bd778de9326169e4dc5db13557d5deec0b053d",
+                "d7caf8489109a245f76a0b533a180634385125d7"
+              ]
+            },
+            {
+              "number": 1810,
+              "commits": [
+                "d32153f6d7874c5d286abe2a6d2c4bacab103599"
+              ]
+            },
+            {
+              "number": 1811,
+              "commits": [
+                "a72f620b292842b0fca5cfbe02096e6e56a1feaa"
+              ]
+            },
+            {
+              "number": 1812,
+              "commits": [
+                "3c8b18027cb5b7caf68b249df1c56603aaa78eb2"
+              ]
+            },
+            {
+              "number": 1814,
+              "commits": [
+                "5857a7073c2394dbf14445ebec344f6e23931eb8",
+                "82335487cfe3133e50b8fef5f794c19a57af92f8"
+              ]
+            },
+            {
+              "number": 1816,
+              "commits": [
+                "17fd465ba28835a6c41969cb7365b94b7df6ea03",
+                "f9fbfd1fa4db62ce5d055b7ffa489bd13bf6397e"
+              ]
+            },
+            {
+              "number": 1817,
+              "commits": [
+                "0442fc2ebd83c29f36599145b4e8395464a47f86"
+              ]
+            },
+            {
+              "number": 1818,
+              "commits": [
+                "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
+                "a19ae03e1ca9302a510662652de35d429d3e2858"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1774,
+          1775,
+          1784,
+          1786,
+          1787,
+          1788,
+          1789,
+          1791,
+          1792,
+          1808,
+          1809,
+          1810,
+          1811,
+          1812,
+          1814,
+          1816,
+          1817,
+          1818
+        ],
+        "version": "2.1.3-beta.4",
+        "body": "<!-- release: v2.1.3-beta.4 -->\n## House Plan 2.1.3-beta.4\n\nВ 3D лестница вниз теперь ведёт в проём в полу. Для прямого и винтового спуска можно задать глубину. У винтовой лестницы подъём и спуск выбираются независимо от направления вращения. Нажмите на видимую ступеньку, чтобы перейти на связанный этаж. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)\n\nНа освещённом плане стало быстрее менять масштаб, поворачивать и перемещать камеру. Толщина стрелок Zigbee относительно значков больше не зависит от шага сетки. [#1816](https://github.com/Matysh/houseplan-card/issues/1816) · [#1817](https://github.com/Matysh/houseplan-card/issues/1817)\n\nЕсли «Монитор и клавиатура» в 3D выглядят чёрными, обновите отдельный каталог мебели до версии 2026.12.15.1. [#1818](https://github.com/Matysh/houseplan-card/issues/1818)\n\n### English\n\nDescending stairs now lead through an opening in the 3D floor. Set the depth for straight or spiral stairs and choose whether a spiral goes up or down independently of its winding direction. Click a visible step to go to the linked floor. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)\n\nZooming, orbiting and panning are faster on lit plans. Zigbee arrows keep the same thickness relative to device icons at every grid spacing. [#1816](https://github.com/Matysh/houseplan-card/issues/1816) · [#1817](https://github.com/Matysh/houseplan-card/issues/1817)\n\nIf Monitor and keyboard appears black in 3D, update the separate furniture catalog to 2026.12.15.1. [#1818](https://github.com/Matysh/houseplan-card/issues/1818)\n\n[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.1.3-beta.4/docs/CHANGELOG.md#v213-beta4--2026-12-16)\n",
+        "technical": {
+          "ru": "## v2.1.3-beta.4 — 2026-12-16\n\n- В 3D ступени спуска теперь уходят в проём в полу. У винтовых лестниц можно независимо выбирать подъём или спуск и направление вращения. Модели загружаются из каталога мебели. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)\n- Сборщик каталога мебели выявляет ошибку в цветах вершин, из-за которой «Монитор и клавиатура» выглядели чёрными в 3D. [#1818](https://github.com/Matysh/houseplan-card/issues/1818)\n\n- В 3D стрелки Zigbee сохраняют толщину относительно значков устройств при любом шаге сетки. [#1817](https://github.com/Matysh/houseplan-card/issues/1817)\n- В 3D с включённым светом ускорили масштабирование, поворот и перемещение плана. Сохранили плавное затухание света и мягкие тени. [#1816](https://github.com/Matysh/houseplan-card/issues/1816)",
+          "en": "## v2.1.3-beta.4 — 2026-12-16\n\n- In 3D, stairs going down now open into the floor. Spiral stairs can go up or down in either winding direction and use models from the furniture catalog. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)\n- The furniture catalog builder detects incorrectly scaled vertex colors that made Monitor and keyboard look black in 3D. [#1818](https://github.com/Matysh/houseplan-card/issues/1818)\n\n- In 3D, Zigbee arrows keep the same thickness relative to device icons at every grid spacing. [#1817](https://github.com/Matysh/houseplan-card/issues/1817)\n- Zooming, orbiting and panning a lit 3D plan are faster. Light still fades gradually and shadows retain their softness. [#1816](https://github.com/Matysh/houseplan-card/issues/1816)"
+        },
+        "userChangelog": null
       }
     }
   },
@@ -745505,7 +745668,8 @@
     "ship-review:prepare:f7983d28-8ccc-4743-ba95-c0f5de479c28": "f8a6161488cbd901061bcb1302e74f7cdaa2839ec1c57a8cde9408c83738c19b",
     "ship-review:result:d806edd1-efb3-41dd-b627-14b5f821a593": "8644b9f75732da49ef2dbe5eebaf0ba5f76b45dd6af3f7ae7d0457adc841f2a3",
     "beta213b4-20261216:publish:runner-report": "1e44ddf85ab43ab71491ebc5e8cad8ff9fbefbe293f8856cca16fef09a9d1909",
-    "beta213b4-20261216:publish:metrics": "434753268d2fdd6c3b8f72892a92907c6af39806a89127fb76ef9ffad2163e01"
+    "beta213b4-20261216:publish:metrics": "434753268d2fdd6c3b8f72892a92907c6af39806a89127fb76ef9ffad2163e01",
+    "beta213b4-20261216:publish:prepared:1d72dff0-6996-4956-8186-2a610b0af2b9": "3f2c2f93dafc640d79c0971d081d46c873412c9d96edc470e2de924257c7a776"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
