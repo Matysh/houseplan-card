@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42638,
+  "revision": 42639,
   "nextTicket": 1018,
   "nextFence": 1018,
   "tasks": {
@@ -7194,29 +7194,24 @@
     },
     "1810": {
       "issue": 1810,
+      "branch": "codex/1810-opening-drag",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1810-opening-drag",
-      "materialSha": "d32153f6d7874c5d286abe2a6d2c4bacab103599",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1017,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1797306038009,
-      "reviewEntry": 1,
-      "patchId": "8766dbc6844090a1ec7cee97e9dd9eda05cc2192",
-      "changedFiles": [
-        "test/opening-drag.test.mjs"
-      ],
-      "s6": {
-        "id": "20261215T034054427-abea57cd",
-        "name": "Тесты для задачи #1810 (перед слиянием)",
-        "reportPath": "/home/matysh/hp1810-queue/.git/process-next/runs/20261215T034054427-abea57cd/report.json",
-        "materialSha": "d32153f6d7874c5d286abe2a6d2c4bacab103599",
-        "status": "passed",
-        "finishedAt": "2026-12-15T03:42:00.141Z",
-        "failures": []
+      "status": "S8-merged",
+      "expectedBase": "c3c70a639370cb575f5d1df5952af614774863fb",
+      "mergedSha": "d32153f6d7874c5d286abe2a6d2c4bacab103599",
+      "mergedAt": 1797306127866,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8146,31 +8141,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1810,
-    "worker": "finish",
-    "token": "1017:finish:49001b26-9f6b-4af6-bed0-8c612d6f7073:finish:1:admit",
-    "fence": 1017,
-    "materialSha": "d32153f6d7874c5d286abe2a6d2c4bacab103599",
-    "expectedBase": "c3c70a639370cb575f5d1df5952af614774863fb",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797306043040,
-    "expiresAt": 1797309721443,
-    "patchId": "8766dbc6844090a1ec7cee97e9dd9eda05cc2192"
-  },
+  "active": null,
   "events": {
-    "finish:49001b26-9f6b-4af6-bed0-8c612d6f7073:finish:2:synchronized": {
-      "digest": "c23c5a3d4df943d793df4897ebffb45a66e1495f10b1a66d2969f4b59e5ea59f",
-      "issue": 1810
-    },
-    "finish:567295ce-f2ea-4f9d-965b-c92ff32d1c35": {
-      "digest": "11b86e849c904b688c8c7daec7328efe64f09e631177236703d1d9fd99beb803",
-      "issue": 1810
-    },
-    "finish:49001b26-9f6b-4af6-bed0-8c612d6f7073:finish:3:s6-complete": {
-      "digest": "66ce8411d22a7620cab39ef99021390a7a01aeeeb0e1ae2c5352d223c2deac76",
-      "issue": 1810
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
