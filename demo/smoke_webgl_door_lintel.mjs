@@ -58,7 +58,12 @@ try {
             marker.x *= planScale; marker.y *= planScale;
           }
         }
+        // #1814: use a full-strength lamp and a dark receiving wall so a
+        // distant ray remains distinguishable from shadow in 8-bit pixels.
+        // Keep the doorway, both grids, probe positions and contrast checks.
+        fixture.config.settings.fill_colors.glow_light.a = 1;
         if (initial) return;
+        fixture.config.settings.fill_colors.wall_fill = { c: '#272d37', a: 1 };
         space.wall_columns = [];
         space.partitions = [{ id: 'far-wall-receiver', a: [.32,.37], b: [.32,.78], cm: 18 }];
         space.openings.find(opening => opening.id === 'light-door').contact = 'cover.golden_door_half';
@@ -142,7 +147,9 @@ try {
   assert.ok(partial.opposite[0] <= 4 && partial.opposite[1] <= 4 && partial.opposite[2] <= 4
     && partial.opposite[3] > 8, `half open: light reaches the gap outside the leaf shadow: ${partial.opposite}`);
   assert.ok(closed.opposite.every(value => value <= 4), `closed leaf must stop the light: ${closed.opposite}`);
-  assert.ok(led.nearFloor.every(value => Math.abs(value) <= 4), 'short Auto strip cannot wash the base of this wall');
+  assert.ok(led.nearFloor.every((value, i) => value > 0 && value < led.wallWash[i] * .25),
+    `Auto strip fades towards the base of its own wall: ${led.wallWash} / ${led.nearFloor}`);
+  assert.ok(ledBack.nearFloor.every(value => Math.abs(value) <= 4), 'no LED light behind the wall at its base');
   assert.ok(led.wallWash.every(value => value > 12) && ledBack.wallWash.every(value => value <= 4),
     `adjacent LED washes its own face, not the back: ${led.wallWash} / ${ledBack.wallWash}`);
 } finally { await browser.close(); }
