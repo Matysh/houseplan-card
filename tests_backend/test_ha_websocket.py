@@ -204,6 +204,31 @@ async def test_issue_892_optimize_cleanup_acl_pair_and_undo(
     assert (await reader.receive_json())["result"]["layout"] == original_layout
 
 
+async def test_spiral_stair_direction_round_trip_1787(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator,
+) -> None:
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    stairs = [
+        {"id": f"helix-{i}", "kind": "spiral", "x": 0.1 + i * 0.18, "y": 0.5,
+         "angle": 45, "direction": spin, "radius": 0.07, "target_space_id": "lower", **options}
+        for i, (spin, options) in enumerate([
+            ("clockwise", {}), ("counterclockwise", {"descending": False}),
+            ("clockwise", {"descending": True}), ("counterclockwise", {"descending": True}),
+        ])
+    ]
+    config = {"spaces": [
+        {"id": "upper", "title": "Upper", "view_box": [0, 0, 1, 1], "rooms": [], "stairs": stairs},
+        {"id": "lower", "title": "Lower", "view_box": [0, 0, 1, 1], "rooms": []},
+    ], "markers": [], "settings": {}}
+    await client.send_json_auto_id({"type": "houseplan/config/set", "config": config, "expected_rev": 0})
+    saved = await client.receive_json()
+    assert saved["success"], saved
+    reader = await hass_ws_client(hass)
+    await reader.send_json_auto_id({"type": "houseplan/config/get"})
+    assert (await reader.receive_json())["result"]["config"]["spaces"][0]["stairs"] == stairs
+
+
 @pytest.mark.parametrize("fixed_neighbours", [False, True])
 async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
     hass: HomeAssistant, hass_ws_client: WebSocketGenerator, fixed_neighbours: bool,

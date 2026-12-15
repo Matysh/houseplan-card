@@ -1939,6 +1939,8 @@ DECOR_SCHEMA = vol.All(vol.Any(
 def _strict_stair(value: dict) -> dict:
     """A discriminated stair record carries dimensions for exactly one kind."""
     if value["kind"] == "straight":
+        if "descending" in value:
+            raise vol.Invalid("descending is allowed only for spiral stairs")
         if "radius" in value:
             raise vol.Invalid("radius is allowed only for spiral stairs")
         if value["direction"] not in ("forward", "backward"):
@@ -1987,6 +1989,7 @@ STAIR_SCHEMA = vol.All(
                 vol.Optional(key): _COLOR for key in ("stair.tread", "stair.riser", "stair.frame", "stair.posts", "stair.handrail")
             }),
             vol.Optional("undercut"): bool,
+            vol.Optional("descending"): bool,
             vol.Optional("color"): _COLOR,
             vol.Optional("opacity"): vol.All(_finite, vol.Range(min=0.0, max=1.0)),
             vol.Optional("fill_color"): _COLOR,

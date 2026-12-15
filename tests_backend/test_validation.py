@@ -149,6 +149,9 @@ def test_issue_663_stair_schema_is_discriminated_bounded_and_forward_compatible(
     })
     assert validated["spaces"][0]["stairs"][0] == straight
     assert validated["spaces"][0]["stairs"][1] == spiral
+    for down in (True, False):
+        flight = {**spiral, "descending": down}
+        assert v.CONFIG_SCHEMA({"spaces": [_stair_space([flight])]})["spaces"][0]["stairs"] == [flight]
     with_cut = v.CONFIG_SCHEMA({"spaces": [_stair_space([{**straight, "undercut": True}])]})
     assert with_cut["spaces"][0]["stairs"][0]["undercut"] is True
 
@@ -159,6 +162,9 @@ def test_issue_663_stair_schema_is_discriminated_bounded_and_forward_compatible(
         {**spiral, "height_cm": 10001},
         {**straight, "undercut": "true"},
         {**spiral, "undercut": True},
+        {**spiral, "descending": "false"},
+        {**spiral, "descending": 1},
+        {**straight, "descending": True},
         {**straight, "direction": "clockwise"},
         {**straight, "radius": 0.1},
         {key: value for key, value in straight.items() if key != "length"},

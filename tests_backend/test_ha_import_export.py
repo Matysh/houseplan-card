@@ -1344,6 +1344,10 @@ def _plan_only_source() -> tuple[dict[str, Any], dict[str, Any]]:
             "color": "#123456", "opacity": 0.75,
             "fill_color": "#abcdef", "fill_opacity": 0.2,
             "target_space_id": "upper", "undercut": True, "future_stair": "drop",
+        }, {
+            "id": "helix", "kind": "spiral", "x": 0.6, "y": 0.6, "angle": 35,
+            "direction": "counterclockwise", "radius": 0.08, "descending": True,
+            "target_space_id": "upper",
         }],
         "decor": [
             {
@@ -1451,6 +1455,10 @@ def test_plan_only_export_projects_geometry_and_round_trips_room_labels(tmp_path
         "length": 0.2, "width": 0.1, "height_cm": 280, "undercut": True,
         "color": "#123456", "opacity": 0.75,
         "fill_color": "#abcdef", "fill_opacity": 0.2,
+    }, {
+        "id": "helix", "kind": "spiral", "x": 0.6, "y": 0.6, "angle": 35,
+        "direction": "counterclockwise", "radius": 0.08, "descending": True,
+        "target_space_id": "upper",
     }]
 
     parsed = parse_document(json.dumps(document).encode())
@@ -1485,6 +1493,7 @@ def test_plan_only_export_projects_geometry_and_round_trips_room_labels(tmp_path
     assert merged["spaces"][0]["stairs"][0]["target_space_id"] is None
     assert merged["spaces"][0]["stairs"][0]["height_cm"] == 280
     assert merged["spaces"][0]["stairs"][0]["undercut"] is True
+    assert merged["spaces"][0]["stairs"][1]["descending"] is True
     assert merged_layout == {
         "rl_" + imported_room["id"]: {
             "x": 0.45, "y": 0.55, "s": details["space_id"], "k": 1.4,
@@ -1505,6 +1514,7 @@ def test_issue1394_single_space_transfer_keeps_original_multifloor_home(tmp_path
     full, _ = create_export(runtime, {"config": config}, {"layout": layout}, kind="full", space_id=None,
                             card_version="review", config_root=tmp_path)
     assert full["payload"]["config"]["spaces"][0]["stairs"][0]["target_space_id"] == "upper"
+    assert full["payload"]["config"]["spaces"][0]["stairs"][1]["descending"] is True
     for plan_only in (False, True):
         document, _ = create_export(runtime, {"config": config}, {"layout": layout}, kind="space",
                                     space_id="ground", plan_only=plan_only, card_version="review", config_root=tmp_path)
