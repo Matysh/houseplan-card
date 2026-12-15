@@ -68,17 +68,18 @@ try {
     // with adjacent rooms. Identical triangles can hide depth disagreement.
     const geometry=[[[[.1,.11],[.90,.09],[.90,.91],[.10,.92],[.12,.42]]
       .map(([x,z])=>[width*x,depth*z])]];
-    world.updateRooms([{id:'room', geometry, color:'#164575',opacity:.93}]);
+    const painted = { ...presentation.world, rooms: [{id:'room', geometry, color:'#164575',opacity:1}] };
     const rows=[];
     try {
-      for(const [az,el,radius,near,fov] of [[120,56,4800,2,18],[119.88,56,4800,2,18],[120.12,56,4800,2,18],
+      for (const opacity of [.93,1]) for (const [az,el,radius,near,fov] of [[120,56,4800,2,18],[119.88,56,4800,2,18],[120.12,56,4800,2,18],
         [165,53,4600,1.25,18],[240,35,4200,2,19],[15,63,3600,75,27],[45,31,2800,110,30]]) {
         const a=az*Math.PI/180,e=el*Math.PI/180;
         camera.position.copy(target).add(offset.set(Math.sin(a)*Math.cos(e)*radius,Math.sin(e)*radius,Math.cos(a)*Math.cos(e)*radius));
         camera.up.set(0,1,0);camera.lookAt(target);camera.updateMatrixWorld(true);
         camera.fov=fov;camera.aspect=canvas.width/canvas.height;camera.near=near;camera.far=radius+3000;
         camera.updateProjectionMatrix();
-        world.rooms.visible=true;
+        painted.rooms[0].opacity=opacity;
+        world.present(painted);
         draw();
         const actual=collect();
         world.ground.visible=false;
@@ -86,16 +87,16 @@ try {
         const noShadow=collect();
         const shadowLeak=Math.max(...actual.floor.map((c,i)=>diff(c,noShadow.floor[i])));
         world.ground.visible=true;
-        world.rooms.visible=false;
+        world.present({ ...painted, rooms:[] });
         draw();
         const reference=collect();
-        rows.push({az,el,radius,near,tint:Math.min(...actual.floor.map((c,i)=>diff(c,reference.floor[i]))),shadowLeak,
+        rows.push({opacity,az,el,radius,near,tint:Math.min(...actual.floor.map((c,i)=>diff(c,reference.floor[i]))),shadowLeak,
           models:actual.models.map(({id,colors},i)=>({
             id,delta:Math.max(...colors.map((c,j)=>diff(c,reference.models[i].colors[j]))),
             red:reference.models[i].colors.filter(c=>c[0]>c[1]+70).length,
           }))});
       }
-    } finally { world.rooms.visible=true;world.ground.visible=true;viewport.present({...original},true); }
+    } finally { world.present(presentation.world);world.ground.visible=true;viewport.present({...original},true); }
     return {gpu,rows};
   });
   assert.ok(result.rows.every(row=>row.tint>=20 && row.models.every(m=>m.red===16)),

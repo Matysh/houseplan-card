@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1816,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "The new floor coverage and point shadow filter speed up navigation in lit 3D plans, including scenes available in the last stable version.",
+  "summary": {
+    "ru": "В 3D с включённым светом ускорили масштабирование, поворот и перемещение плана. Сохранили плавное затухание света и мягкие тени.",
+    "en": "Zooming, orbiting and panning a lit 3D plan are faster. Light still fades gradually and shadows retain their softness."
+  }
+}

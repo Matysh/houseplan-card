@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Zooming, orbiting and panning a lit 3D plan are faster. Light still fades gradually and shadows retain their softness. [#1816](https://github.com/Matysh/houseplan-card/issues/1816)
+
 ## v2.1.3-beta.3 — 2026-12-15
 
 - In 3D, Glow radius now controls light output for lamps and LED strips. Light fades gradually and can reach the floor even when a lamp is higher than its radius. In 2D and Static, the radius still sets the pool size (#1814).

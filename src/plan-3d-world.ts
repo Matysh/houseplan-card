@@ -5,7 +5,7 @@ import { ICON_DEPTH_RATIO } from './marker-height';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, DoubleSide, EdgesGeometry, Float32BufferAttribute,
   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
   PlaneGeometry, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
-import { union, type Geom } from 'polyclip-ts';
+import { difference, intersection, union, type Geom } from 'polyclip-ts';
 import { gridVisualUnits } from './grid-scale';
 import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
 import type { IsoWallBaseEntry } from './floor-geometry-frame';
@@ -152,6 +152,17 @@ function polygons(value: unknown): readonly Polygon[] {
     throw new Error('Invalid world geometry');
   }
   return value;
+}
+
+// Keep a narrow overlap along every cut, including holes and door tunnels.
+// Independently triangulated edges can otherwise miss an MSAA sample when
+// viewed obliquely. Intersection with the original never expands coverage.
+function solidInterior(geometry: unknown): Geom {
+  const shape = polygons(geometry);
+  const shift = (dx: number, dy: number): Geom => shape.map(poly => poly.map(ring =>
+    ring.map(([x, y]): [number, number] => [x + dx, y + dy])));
+  const margin = GRID_PITCH / 16;
+  return intersection(shape as Geom, shift(-margin, 0), shift(margin, 0), shift(0, -margin), shift(0, margin));
 }
 
 function openingPaint(surface: IsoOpeningSurface, palette: Record<string, string>, top: Paint, side: Paint): Paint {
@@ -396,6 +407,8 @@ export class Plan3dWorld {
   private readonly markerGlass = new Group();
   private readonly glassMeshes = new Map<string, { key: string; meshes: Mesh[] }>();
   private readonly rooms = new Group();
+  private readonly exposedFloor = new Group();
+  private floorKey: readonly unknown[] = [];
   private readonly roomMeshes = new Map<string, { geometry: unknown; mesh: Mesh<BufferGeometry, MeshBasicMaterial> }>();
   private readonly backdrop = new Group();
   private readonly floorInk = new Group();
@@ -463,7 +476,7 @@ export class Plan3dWorld {
       return true;
     });
     this.markers = new Plan3dMarkerLayer(document);
-    this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.contacts,
+    this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
       // Reconfiguring the shared context keeps CPU scenes and presentation
@@ -899,6 +912,47 @@ export class Plan3dWorld {
     body.geometry.dispose(); core.geometry.dispose(); core.material.dispose();
     const materials = Array.isArray(body.material) ? body.material : [body.material];
     for (const material of materials) material.dispose();
+  }
+
+  private updateFloor(base: Mesh, floor: unknown, paint: Paint, rooms: readonly Plan3dRoom[]): void {
+    const solid = rooms.filter(room => room.opacity === 1).map(room => room.geometry);
+    const key = [base, ...solid];
+    if (same(this.floorKey, key)) return;
+    this.floorKey = key;
+    this.replace(this.exposedFloor, []);
+    // Retain the original depth triangles and offset, even under opaque paint.
+    // Moving that depth through the gap between base and overlays cuts into
+    // translucent furniture, the foot of a door and contact shadows.
+    let exposed;
+    if (solid.length && Array.isArray(floor) && floor.length) {
+      try {
+        const covered = solid.map(solidInterior).filter(shape => shape.length);
+        if (covered.length) exposed = difference(floor as Geom, ...covered);
+      } catch {
+        // If a degenerate cut fails, paint the entire base as usual.
+      }
+    }
+    const original = base.material as MeshBasicMaterial;
+    if (!exposed) {
+      if (!original.colorWrite) {
+        original.dispose();
+        base.material = this.material(paint);
+      }
+      return;
+    }
+    if (original.colorWrite) {
+      original.dispose();
+      base.material = new MeshBasicMaterial({ colorWrite: false, side: DoubleSide, ...FLOOR_BASE_DEPTH });
+    }
+    if (exposed.length) {
+      // Draw colour after the ground shadow (-4), then write the uncut base
+      // depth before walls and doors (0). Leave room blending and picking alone.
+      const color = this.mesh(planFaceMesh(exposed.map(poly => horizontal(poly, 0))), [paint]);
+      (color.material as MeshBasicMaterial).depthWrite = false;
+      color.renderOrder = -2;
+      color.userData.plan3dPick = { occludes: false };
+      this.exposedFloor.add(color);
+    }
   }
 
   private updateRooms(rooms: readonly Plan3dRoom[]): void {
@@ -1346,7 +1400,8 @@ export class Plan3dWorld {
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);
     this.updateWallBase(input.wallBase, display, cellCm);
-    this.updateRooms(contrastColors ? [] : input.rooms);
+    const rooms = contrastColors ? [] : input.rooms;
+    this.updateRooms(rooms);
     this.updateStairs(input.stairs ?? [], gridVisualUnits(1, cellCm));
     this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
@@ -1366,11 +1421,11 @@ export class Plan3dWorld {
     const styleKey = [cellCm, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
       display.openingAccent3d?.c, display.openingAccent3d?.a];
     const structureKey = [physical, paper, !!contrastColors, ...styleKey];
+    const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
     if (!same(this.structureKey, structureKey)) {
       const wallHeight = (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm));
       const base = polygons(physical.floor);
       this.groundShadow(base, visualScale);
-      const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
       const walls = polygons(physical.walls);
       const authoredMasonry = new Set(physical.openingSurfaces.filter(surface =>
         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
@@ -1390,6 +1445,8 @@ export class Plan3dWorld {
       ];
       // The floor receives light; it cannot occlude an above-floor source.
       meshes[0].userData.hpLightTransparent = true;
+      // Preserve floor-before-walls order even if switching opacity replaces its material.
+      meshes[0].renderOrder = -1;
       this.replace(this.structure, meshes);
       const edges = [...wallInk(shell, top, side), ...revealInk(surfaces, side)];
       if (contrastColors) for (const edge of edges) {
@@ -1399,6 +1456,7 @@ export class Plan3dWorld {
       this.replace(this.architecture, edges);
       this.structureKey = structureKey;
     }
+    this.updateFloor(this.structure.children[0] as Mesh, physical.floor, floor, rooms);
 
     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
       ? panels.filter(panel => !panel.lift) : panels;
@@ -1459,6 +1517,8 @@ export class Plan3dWorld {
     this.transparency.clear();
     this.presentRoomHover(undefined, 1, 0);
     this.replace(this.structure, []);
+    this.replace(this.exposedFloor, []);
+    this.floorKey = [];
     this.replace(this.architecture, []);
     this.replace(this.ground, []);
     this.groundTexture?.dispose();

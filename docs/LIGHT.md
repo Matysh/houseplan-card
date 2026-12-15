@@ -52,6 +52,23 @@ its own footprint and transition. Pan and zoom crop the camera while the
 sources stay in plan coordinates. The earlier SVG 2.5D renderer is documented
 in [3D View](ISOMETRIC.md#prior-25d-implementation).
 
+#1816 keeps the complete floor for depth and picking. When a room is
+fully opaque, only the part of the base outside its interior receives a
+colour pass. A narrow overlap protects room and doorway edges. The cut is
+cached by base and opaque room geometry. All room tints, including overlapping
+ones, still composite in their original order above the backdrop.
+
+Artificial lights check mask coverage before fetching emitter data. For
+physical models the early incidence check uses the normal-mapped view-space
+normal, except for materials with a separate clearcoat normal. A fully
+shadowed light skips direct material shading. Weak positive energy still adds up.
+
+For point shadows, the 32 bilinear samples share depth comparisons when
+both radii fit within two texels. The shader compares a tile-local 6 × 6
+patch with the receiver plane and packs the results in two integers. It
+keeps the original disk weights. Larger footprints, tiles smaller than the
+patch and sunlight use the original filters.
+
 The floor atlas packs coverage and a signed-distance band in RG8.
 The shader reconstructs artificial floor shadows from the distance channel.
 Sunlight uses a wider transition inside its existing footprint and illuminates

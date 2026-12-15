@@ -10,6 +10,7 @@ import { finish, watchPage } from './serve.mjs';
 const bundle = await rollup({ input: {
   engine: 'node_modules/three/build/three.module.js',
   world: 'test-build/plan-3d-world.js',
+  shadows: 'test-build/plan-3d-physical-shadows.js',
   neutral: 'demo/helpers/plan-3d-neutral-grain.mjs',
   openings: 'test-build/iso-openings.js',
   viewport: 'test-build/plan-3d-viewport.js',
@@ -33,6 +34,7 @@ try {
     const { Plan3dWorld, plan3dStartupShaderScene } = await import('http://shadow-shader.test/world.js');
     const { Plan3dViewport } = await import('http://shadow-shader.test/viewport.js');
     const { buildIsoOpeningBasis, projectIsoOpeningStructure } = await import('http://shadow-shader.test/openings.js');
+    const { Plan3dPhysicalShadows, PHYSICAL_SHADOW_GLSL } = await import('http://shadow-shader.test/shadows.js');
     const size = 256;
     const window = buildIsoOpeningBasis({ id: 'sun-window', sourceIndex: 0, type: 'window', x: 0, y: 0,
       angle: 0, length: 48, sill_height_cm: 19, height_cm: 31,
@@ -60,6 +62,76 @@ try {
     const arrayConstructor = /\b[a-z_]\w*\s*\[\s*\d*\s*\]\s*\(/i;
     const has = (source, name) => new RegExp(`^\\s*#define ${name}\\b`, 'm').test(source);
 
+    // Exercise both production paths against 32 independent bilinear taps.
+    // Two copies of a noisy tile bordered by different depths expose slot
+    // rounding and any crossing into adjacent atlas tiles.
+    function pointFilter() {
+      const n = 32, width = 3*n;
+      const data = new Uint8Array(width*width);
+      for (let y=0;y<width;y++) for (let x=0;x<width;x++) {
+        const col=Math.floor(x/n), row=Math.floor(y/n);
+        data[y*width+x] = col === row && col !== 1 ? ((x%n)*59 + (y%n)*133) % 256 : col>row ? 0 : 255;
+      }
+      const atlas = new T.DataTexture(data,width,width,T.RedFormat);
+      atlas.needsUpdate = true;
+      const shadow = new Plan3dPhysicalShadows();
+      const uniforms = shadow.uniforms;
+      uniforms.uHpShadowTexel.value = 1/width;
+      uniforms.uHpShadowAtlas.value = atlas;
+      const canvas = document.createElement('canvas');
+      const renderer = new T.WebGLRenderer({canvas,alpha:true});
+      renderer.setSize(size,size,false);
+      const gl = renderer.getContext();
+      const material = new T.ShaderMaterial({ uniforms,
+        vertexShader: 'void main() { gl_Position=vec4(position.xy,0.,1.); }',
+        fragmentShader: `
+          int cachedReads=0;
+          int taps=0;
+          vec4 counted(sampler2D atlas, ivec2 pixel, int lod) {
+            cachedReads++;
+            return texelFetch(atlas,pixel,lod);
+          }
+        ` + PHYSICAL_SHADOW_GLSL
+          .replaceAll('texelFetch(uHpShadowAtlas,', 'counted(uHpShadowAtlas,')
+          .replace('sum+=hpPointTap(', 'taps++; sum+=hpPointTap(')
+          .replace('sum+=mix(rows.x,rows.y,fraction.y);', 'taps++; sum+=mix(rows.x,rows.y,fraction.y);') + `
+          void main() {
+            vec2 tile=vec2(1./3.);
+            vec2 uv=tile*(gl_FragCoord.xy-.5)/255.;
+            float r=gl_FragCoord.x<85.?1.75:gl_FragCoord.x<170.?2.:2.25;
+            vec2 radius=vec2(r, mod(gl_FragCoord.y-.5,3.)==0. ? 0. : r)*uHpShadowTexel;
+            vec2 slope=vec2(.73,-.45);
+            float reference=0.;
+            for (int i=0;i<32;i++)
+              reference+=hpPointTap(vec2(0.),tile,uv,uHpShadowFilter[i]*radius,slope,.52,.008);
+            float a=hpPointFilter(vec2(0.),tile,uv,radius,slope,.52,.008);
+            bool wrongPath=cachedReads!=(r<=2.?36:0) || taps!=32;
+            float b=hpPointFilter(2.*tile,tile,uv,radius,slope,.52,.008);
+            gl_FragColor=vec4(float(abs(a-reference/32.)>1.e-6),float(a!=b),a,float(!wrongPath));
+          }`,
+      });
+      const plane = new T.Mesh(new T.PlaneGeometry(2,2),material);
+      plane.frustumCulled = false;
+      const scene = new T.Scene();
+      scene.add(plane);
+      try {
+        renderer.render(scene,camera);
+        const rgba = new Uint8Array(size*size*4);
+        gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+        let mismatch=0, moved=0, mixed=0, wrongPath=0;
+        for (let i=0;i<rgba.length;i+=4) {
+          if (!rgba[i+3]) wrongPath++;
+          if (rgba[i]) mismatch++;
+          if (rgba[i+1]) moved++;
+          if (rgba[i+2]>0 && rgba[i+2]<255) mixed++;
+        }
+        return { mismatch, moved, mixed, wrongPath };
+      } finally {
+        plane.geometry.dispose(); material.dispose(); atlas.dispose(); shadow.dispose();
+        renderer.dispose(); renderer.forceContextLoss();
+      }
+    }
+    const filter = pointFilter();
     function render(reference, lateUv = false) {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl2', { antialias: false, alpha: true });
@@ -78,15 +150,16 @@ try {
           rewritten++;
         }
         if (lateUv && source.includes('vec3 hpLit(')) {
-          const begin = source.indexOf('      vec2 uv;\n      if (!solar) {');
-          const bounds = source.indexOf('        vec4 bounds =', begin);
-          const end = source.indexOf('      vec4 optical =', bounds);
-          const receiver = '        vec2 maskUv = hpMaskUv(i,uv);';
-          if (begin < 0 || bounds < 0 || end < 0 || !source.includes(receiver)) throw Error('missing early receiver mask branch');
-          // Recreate the previous scheduling only: identical shader inputs,
-          // sampling, and receiver predicate, but after the optical reads.
-          const original = source.slice(bounds, source.lastIndexOf('      }', end)).replace('        uv =', '        vec2 uv =');
-          source = (source.slice(0, begin) + source.slice(end)).replace(receiver, original + receiver);
+          // Also compare the PBR result to the original unconditional BRDF.
+          source = source.replace('if (!solar && dot(geometryNormal,lightDir) <= 0.0) continue;', '')
+            .replace('if (visible == 0.0) continue;', '');
+          const begin = source.indexOf('      if (!solar) {', source.indexOf('      vec4 maskData;'));
+          const end = source.indexOf('      vec4 optical =', begin);
+          const opticalEnd = source.indexOf('      if (solar) {', end);
+          if (begin < 0 || end < 0 || opticalEnd < 0 || !source.slice(begin,end).includes('texture2D(uHpMasks,maskUv)'))
+            throw Error('missing early receiver mask branch');
+          // Reference reads the optical parameters and emitter before the mask.
+          source = source.slice(0,begin) + source.slice(end,opticalEnd) + source.slice(begin,end) + source.slice(opticalEnd);
         }
         if (arrayConstructor.test(source)) constructors++;
         if (source.includes('vec3 hpLit(')) {
@@ -108,7 +181,10 @@ try {
         world.light.material({ color: '#8faabb', opacity: .6, transparent: true }));
       a.position.set(-15, 5.5, 25);
       b.position.set(20, 8.5, 42);
-      world.scene.add(a, b);
+      const surface = new T.MeshStandardMaterial({ normalMap: texture, normalScale: new T.Vector2(.9,-.9) });
+      const mapped = new T.Mesh(new T.BoxGeometry(15,9,13), world.light.modelMaterial(surface));
+      mapped.position.set(6,4.5,30);
+      world.scene.add(a, b, mapped);
       const pixels = () => {
         renderer.render(world.scene, camera);
         const rgba = new Uint8Array(size ** 2 * 4);
@@ -131,7 +207,8 @@ try {
         }
         return { frames, variants: [...variants], constructors, rewritten, shaderFailures };
       } finally {
-        for (const mesh of [a, b]) { mesh.geometry.dispose(); mesh.material.dispose(); }
+        surface.dispose();
+        for (const mesh of [a, b, mapped]) { mesh.geometry.dispose(); mesh.material.dispose(); }
         texture.dispose();
         world.dispose();
         renderer.dispose();
@@ -338,7 +415,7 @@ try {
       if (!floorDisposed) floor.dispose();
       viewportCanvas.remove();
     }
-    return { transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
+    return { filter, transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
       rewritten: reference.rewritten, referenceConstructors: reference.constructors,
       errors: [...actual.shaderFailures, ...reference.shaderFailures, ...lateUv.shaderFailures],
       different: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
@@ -348,6 +425,10 @@ try {
       shadowPixels: Object.fromEntries(['lamp', 'sun'].map(mode =>
         [mode, diff(actual.frames[mode], actual.frames[`${mode}WithoutShadows`])])), reuse };
   });
+  assert.ok(evidence.filter.mixed > 20000, JSON.stringify(evidence.filter));
+  assert.equal(evidence.filter.wrongPath, 0, 'use the 36-read path only for narrow filters and all 32 taps on mixed tiles');
+  assert.equal(evidence.filter.mismatch, 0, 'all 32 bilinear weights retained including grazing and wide kernels');
+  assert.equal(evidence.filter.moved, 0, 'depth must not cross tile edges or change with slot');
   assert.ok(evidence.warmWalls, 'startup covers both flat low-wall caps and plaster sides');
   assert.equal(evidence.rejectedConstructors, 0, 'GLSL sent to WebGL must contain no array constructor');
   assert.deepEqual(evidence.errors, []);

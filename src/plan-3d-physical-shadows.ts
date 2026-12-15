@@ -466,6 +466,56 @@ export const PHYSICAL_SHADOW_GLSL = `
     vec2 rows=mix(lit.xz,lit.yw,fraction.x);
     return mix(rows.x,rows.y,fraction.y);
   }
+  // ±2 texels plus both bilinear corners fit in 6 x 6. Keep the patch
+  // inside the face and clamp taps to its edge, never into another slot.
+  // Three rows fit in 18 bits. No dynamically indexed local arrays (#1670).
+  float hpPointWindow(vec2 atlasOffset, vec2 extent, vec2 uv, vec2 radius, vec2 slope, float depth, float bias) {
+    vec2 first=clamp(floor(uv/uHpShadowTexel-.5)-2.0,vec2(0.0),floor(extent/uHpShadowTexel+.5)-6.0);
+    ivec2 origin=ivec2(floor(atlasOffset/uHpShadowTexel+.5)+first);
+    vec4 x=(first.x+vec4(.5,1.5,2.5,3.5))*uHpShadowTexel;
+    vec2 endX=min((first.x+vec2(4.5,5.5))*uHpShadowTexel,vec2(extent.x-.5*uHpShadowTexel));
+    vec4 dx=slope.x*((x-uv.x)/extent.x);
+    vec2 endDx=slope.x*((endX-uv.x)/extent.x);
+    highp uvec2 bits=uvec2(0u);
+    for (int y=0;y<6;y++) {
+      float v=min((first.y+float(y)+.5)*uHpShadowTexel,extent.y-.5*uHpShadowTexel);
+      float dy=slope.y*((v-uv.y)/extent.y);
+      ivec2 p=origin+ivec2(0,y);
+      vec4 a=vec4(texelFetch(uHpShadowAtlas,p,0).r,texelFetch(uHpShadowAtlas,p+ivec2(1,0),0).r,
+                  texelFetch(uHpShadowAtlas,p+ivec2(2,0),0).r,texelFetch(uHpShadowAtlas,p+ivec2(3,0),0).r);
+      vec2 b=vec2(texelFetch(uHpShadowAtlas,p+ivec2(4,0),0).r,texelFetch(uHpShadowAtlas,p+ivec2(5,0),0).r);
+      highp uint row=uint(dot(step(depth+(dx+dy)-bias,a),vec4(1.,2.,4.,8.))
+                         +dot(step(depth+(endDx+dy)-bias,b),vec2(16.,32.)));
+      bits.x=(bits.x>>6)|((bits.y&63u)<<12);
+      bits.y=(bits.y>>6)|(row<<12);
+    }
+    // A constant patch has the same result for every one of the 32 taps.
+    if (all(equal(bits,uvec2(0u)))) return 0.0;
+    if (all(equal(bits,uvec2((1u<<18)-1u)))) return 1.0;
+    bits.x|=(bits.y&63u)<<18; // adjacent row for taps spanning both words
+    float sum=0.0;
+    for (int j=0;j<${SHADOW_FILTER_SIZE};j++) {
+      vec2 pixel=(uv+uHpShadowFilter[j]*radius)/uHpShadowTexel-.5;
+      vec2 local=clamp(pixel-first,vec2(0.0),vec2(5.0));
+      ivec2 cell=min(ivec2(local),ivec2(4));
+      highp uint pair=cell.y<3 ? bits.x : bits.y;
+      pair>>=cell.x+6*(cell.y<3 ? cell.y : cell.y-3);
+      vec4 lit=vec4((uvec4(pair)>>uvec4(0,1,6,7))&1u);
+      vec2 fraction=local-vec2(cell);
+      vec2 rows=mix(lit.xz,lit.yw,fraction.x);
+      sum+=mix(rows.x,rows.y,fraction.y);
+    }
+    return sum/${SHADOW_FILTER_SIZE}.0;
+  }
+  float hpPointFilter(vec2 atlasOffset, vec2 extent, vec2 uv, vec2 radius, vec2 slope, float depth, float bias) {
+    if (all(greaterThanEqual(extent,vec2(6.0*uHpShadowTexel))) && all(lessThanEqual(radius,vec2(2.0*uHpShadowTexel))))
+      return hpPointWindow(atlasOffset,extent,uv,radius,slope,depth,bias);
+    float sum=0.0;
+    for (int j=0;j<${SHADOW_FILTER_SIZE};j++) {
+      sum+=hpPointTap(atlasOffset,extent,uv,uHpShadowFilter[j]*radius,slope,depth,bias);
+    }
+    return sum/${SHADOW_FILTER_SIZE}.0;
+  }
   float hpDiskRowCdf(float y) {
     float t=clamp(.5+.5*y,0.0,1.0);
     return t*t*(3.0-2.0*t);
@@ -551,11 +601,7 @@ export const PHYSICAL_SHADOW_GLSL = `
         uv.y = (floor(uv.y/uHpShadowTexel-.5)+.5)*uHpShadowTexel;
         radius.y = 0.0;
       }
-      float sum=0.0;
-      for (int j=0;j<${SHADOW_FILTER_SIZE};j++) {
-        sum+=hpPointTap(atlasOffset,tile.zw,uv,uHpShadowFilter[j]*radius,slope,q.z,bias);
-      }
-      return sum/${SHADOW_FILTER_SIZE}.0;
+      return hpPointFilter(atlasOffset,tile.zw,uv,radius,slope,q.z,bias);
     }
     float result=0.0;
     for (int sampleIndex=0;sampleIndex<${SHADOW_FILTER_SIZE};sampleIndex++) {

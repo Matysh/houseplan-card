@@ -496,6 +496,41 @@ try {
     const backdropPixel = pixel(canvas, 140, 140);
     const stairPixel = pixel(canvas, 65, 65);
     const stairHit = lit.pick(.325, .325);
+    // Compare the actual masked base against painting the whole floor. Reuse
+    // both room geometries while changing opacity, including a partial overlap.
+    const solid = { id: 'solid', color: '#b06433', geometry: [[
+      [[-72,-72],[25,-72],[25,72],[-72,72]], [[-50,-10],[-50,10],[-30,10],[-30,-10]],
+    ]] };
+    const tint = { id: 'tint', color: '#258574', opacity: .43, geometry: [[[[-12,-50],[64,-50],[64,50],[-12,50]]]] };
+    const floorLayers = [];
+    const drawFloor = () => {
+      lit.present({ scene: world.scene, camera }, true);
+      return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    };
+    for (const opacity of [1, .6, 0, 1]) {
+      const layers = { ...input, lights: [lamp, led], stairs, backdrop };
+      world.present({ ...layers, rooms: [{ ...solid, opacity }, tint] });
+      const actual = drawFloor();
+      const hit = lit.pick(.325, .325);
+      const baseMesh = world.structure.children[0];
+      const enabled = !baseMesh.material.colorWrite;
+      const pos = (enabled ? world.exposedFloor.children[0] : baseMesh).geometry.getAttribute('position');
+      let area = 0;
+      for (let i = 0; i < pos.count; i += 3) {
+        const dx = n => pos.getX(i + n) - pos.getX(i);
+        const dz = n => pos.getZ(i + n) - pos.getZ(i);
+        area += Math.abs(dx(1) * dz(2) - dz(1) * dx(2)) / 2;
+      }
+      // Force the full base, then restore the same overlay without rebuilding the cut.
+      world.present({ ...layers, rooms: [{ ...solid, opacity: .5 }, tint] });
+      const material = world.roomMeshes.get('solid').mesh.material;
+      material.opacity = opacity;
+      material.visible = opacity > 0;
+      const full = drawFloor();
+      // Retriangulating the grain UVs can round RGB by one code. Alpha is exact.
+      const matches = actual.every((v, i) => Math.abs(v - full[i]) <= (enabled && i % 4 !== 3 ? 1 : 0));
+      floorLayers.push({ enabled, hit, matches, area });
+    }
     world.present({ ...input, lights: [], stairs, backdrop: { ...backdrop, opacity: 0 } });
     await new Promise(resolve => { painted = resolve; lit.present({ scene: world.scene, camera }); });
     const stairWithoutBackdrop = pixel(canvas, 65, 65);
@@ -854,7 +889,7 @@ try {
     while (cards.some(card => !card.failures()) && performance.now() < deadline)
       await new Promise(resolve => requestAnimationFrame(resolve));
     return { contexts, contextsBeforePaint, pixels, picking, frames, roomHover, paperHeight, windowJamb, transparentIntersection, largeRadius, wallLighting, windowLight, revealSunlight, restoredLight, staticSize, backdropReady, backdropPixel,
-      invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
+      invalidBackdropReady, stairPixel, stairWithoutBackdrop, stairHit, floorLayers, worldBlending, modelBlending, markerIcon, markerBody, markerHit, markerChanged, furnitureOcclusion, unshadowed, shadowed,
       fullPixels, motionPixels, motionHit, settledPixels, hollowIcon, valueInk, coincident, atlas, steppedAtlas,
       roomColor, ribbonColor, ribbonHit, solidRim, dashedRim, fading, settled, belowThreshold, withLamp, darkSun, risingSun, disabledSun, configuredRibbon,
       failures: cards.map(card => card.failures()), held, recoveringFailures };
@@ -890,6 +925,12 @@ try {
   assert.ok(evidence.stairWithoutBackdrop[1] > 50, 'the pale tread has visible fill');
   assert.ok(evidence.stairPixel[2] - evidence.stairWithoutBackdrop[2] > 65, 'the stair transmits what is behind its tread');
   assert.equal(evidence.stairHit, 'stair:stairs');
+  assert.deepEqual(evidence.floorLayers.map(({ area, ...result }) => result), [true, false, false, true].map(enabled =>
+    ({ enabled, hit: 'stair:stairs', matches: true })));
+  for (const { enabled, area } of evidence.floorLayers) {
+    // The 97 x 144 room has a 20 x 20 hole. Preserve that hole and a narrow edge overlap.
+    assert.ok(enabled ? area >= 40000 - 97 * 144 + 400 && area < 26800 : area === 40000, 'lit base area ' + area);
+  }
   const over = (near, far) => {
     const n = near[3] / 255, f = far[3] / 255, a = n + f * (1 - n);
     return near.slice(0, 3).map((channel, i) => (channel * n + far[i] * f * (1 - n)) / a).concat(255 * a);

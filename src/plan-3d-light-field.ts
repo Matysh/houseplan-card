@@ -201,15 +201,14 @@ const LIGHT_GLSL = `
   vec4 hpData(int index) {
     return texelFetch(uHpLights, ivec2(index % ${STRIDE}, index / ${STRIDE}), 0);
   }
-  vec2 hpMaskUv(int light, vec2 uv) {
-    float slot = hpData(light * ${LIGHT_TEXELS} + 7).y;
+  vec2 hpMaskUv(float slot, vec2 uv) {
     vec2 tile = vec2(mod(slot,uHpTileCount),floor(slot/uHpTileCount));
     return (tile + (${PAD}.0 + uv * (uHpMaskSize - ${PAD * 2}.0)) / uHpMaskSize) / uHpTileCount;
   }
-  float hpSolarReceiver(int light, vec4 bounds, vec2 probe, vec2 probeDx, vec2 probeDy, float softness) {
+  float hpSolarReceiver(float slot, vec4 bounds, vec2 probe, vec2 probeDx, vec2 probeDy, float softness) {
     vec2 uv = (probe - bounds.xy) / bounds.zw;
     if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) return 0.0;
-    vec2 sampleUv = hpMaskUv(light,uv);
+    vec2 sampleUv = hpMaskUv(slot,uv);
     float encoded = texture2D(uHpMasks,sampleUv).r;
     if (encoded <= .5) return 0.0;
     if (encoded >= 1.0) return 1.0;
@@ -356,13 +355,22 @@ const LIGHT_GLSL = `
       vec4 sun = hpData(index + 3);
       bool solar = sun.z > 0.0;
       bool ribbon = sun.w < 0.0;
-      vec2 uv;
+      float visible = 1.0;
+      vec4 maskData;
       if (!solar) {
         vec4 bounds = hpData(index + (wall || cap ? 4 : 0));
-        uv = hpArtificialMaskUv(position,probe,N,bounds,wall,ribbon);
+        vec2 uv = hpArtificialMaskUv(position,probe,N,bounds,wall,ribbon);
         // Reject exactly the same receivers before loading this source's
         // optical parameters, pigment, and path points.
         if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) continue;
+        maskData = hpData(index+7);
+        vec2 maskUv = hpMaskUv(maskData.y,uv);
+        if (wall || cap) visible = texture2D(uHpWallMasks,maskUv).a;
+        else {
+          vec2 mask = texture2D(uHpMasks,maskUv).rg;
+          visible = floorReceiver ? smoothstep(.25,.75,mask.r) : mask.g;
+        }
+        if (visible < .001) continue;
       }
       vec4 optical = hpData(index + 1);
       vec4 pigment = hpData(index + 2);
@@ -373,7 +381,7 @@ const LIGHT_GLSL = `
       vec3 delta;
       int shadowPart = 0;
       vec3 shadowOrigin = emitter;
-      float visible = 1.0, fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
+      float fall = 1.0, incidence = 1.0, solarSoftness = 0.0;
       float solarFloorY = 1.0;
       if (solar) {
         // Parallel transport through the entire vertical aperture. The sun
@@ -388,8 +396,9 @@ const LIGHT_GLSL = `
         vec3 apertureHit = vHpWorld + direction * distanceToPlane;
         vec2 edge = hpData(start+1).xy-next;
         float along = dot(apertureHit.xz-next,edge)/max(dot(edge,edge),.00001);
+        maskData = hpData(index+7);
         float edgeDistance = min(min(along,1.0-along)*length(edge),
-          min(apertureHit.y-solarData.w,hpData(index+7).x-apertureHit.y));
+          min(apertureHit.y-solarData.w,maskData.x-apertureHit.y));
         // A small penumbra grows with travel from the glass. Screen-space
         // coverage also antialiases the aperture at low zoom and high DPI.
         solarSoftness = .7 * uHpCentimeter + max(0.0,distanceToPlane)*.004;
@@ -397,19 +406,12 @@ const LIGHT_GLSL = `
         visible = smoothstep(-softness,softness,edgeDistance);
         if (visible < .001) continue;
         if (sun.z > 1.5) {
-          visible *= hpSolarReceiver(i,hpData(index),probe,probeDx,probeDy,solarSoftness);
+          visible *= hpSolarReceiver(maskData.y,hpData(index),probe,probeDx,probeDy,solarSoftness);
           if (visible < .001) continue;
         }
         delta = direction;
         incidence = uHpGlassReceiver ? abs(dot(N,direction)) : max(dot(N,direction),0.0);
       } else {
-        vec2 maskUv = hpMaskUv(i,uv);
-        if (wall || cap) visible = texture2D(uHpWallMasks,maskUv).a;
-        else {
-          vec2 mask = texture2D(uHpMasks,maskUv).rg;
-          visible = floorReceiver ? smoothstep(.25,.75,mask.r) : mask.g;
-        }
-        if (visible < .001) continue;
         #ifdef HP_EXTENDED_EMITTERS
         if (sun.w > 0.0) {
           // A compound emitter contributes once, from the closest luminous
@@ -440,12 +442,8 @@ const LIGHT_GLSL = `
         #endif
         delta=emitter-vHpWorld;
         if (wall && dot(N.xz,delta.xz)<(ribbon ? -uHpNormalOffset : .00001)) continue;
-        // A finite wall or aperture can block even a point light:
-        // the depth filter alone cannot resolve every grazing ray.
-        if (hpLowWallBlocks(emitter,vHpWorld,hpData(index+7).zw)) continue;
-        if (hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
         // A 25 cm effective source softens the inverse square singularity.
-        // Keep the true emitter for every obstruction and shadow test above.
+        // Keep the true emitter for every obstruction and shadow test.
         float d2=dot(delta,delta);
         float a2=.0625*uHpMeter*uHpMeter;
         fall=optical.x/(d2+a2);
@@ -459,9 +457,22 @@ const LIGHT_GLSL = `
         #endif
       }
       // Avoid a power-dependent cutoff. Even weak lights can add up.
-      #ifndef HP_MODEL_PBR
+      #ifdef HP_MODEL_PBR
+        vec3 lightDir = mat3(viewMatrix) * (delta / max(length(delta), .00001));
+        // Match Three's direct response in view space, including normal maps.
+        // Clearcoat can have a different normal from the underlying material.
+        #ifndef USE_CLEARCOAT
+          if (!solar && dot(geometryNormal,lightDir) <= 0.0) continue;
+        #endif
+      #else
         if (solar ? incidence*visible < .001 : incidence <= 0.0) continue;
       #endif
+      if (!solar) {
+        // A finite wall or aperture can block even a point light:
+        // the depth filter alone cannot resolve every grazing ray.
+        if (hpLowWallBlocks(emitter,vHpWorld,maskData.zw)) continue;
+        if (hpOpeningBlocks(emitter.xz,position,emitter.y,vHpWorld.y,hpData(index+5))) continue;
+      }
       // Both emitter kinds use the same geometry depth test and material
       // response. Blocking one source never darkens light from another.
       #ifdef HP_PHYSICAL_SHADOWS
@@ -469,10 +480,11 @@ const LIGHT_GLSL = `
       #endif
       float energy = 1.20*pigment.a*visible*fall;
       #ifdef HP_MODEL_PBR
+        if (visible == 0.0) continue;
         // Three applies the (potentially normal-mapped) cosine exactly once.
         if (!solar) energy /= 1.0 + energy;
         IncidentLight lamp;
-        lamp.direction = mat3(viewMatrix) * (delta / max(length(delta), .00001));
+        lamp.direction = lightDir;
         lamp.color = pigment.rgb * (PI * energy);
         lamp.visible = true;
         RE_Direct_Physical(lamp, geometryPosition, geometryNormal, geometryViewDir,
