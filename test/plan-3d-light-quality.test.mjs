@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lampEmissionHeight } from '../test-build/marker-height.js';
 import { GRID_PITCH } from '../test-build/canvas-constants.js';
-import { lightMaskTileSize, LIGHT_MASK_MAX_EDGE, LIGHT_MASK_PAD } from '../test-build/plan-3d-light-quality.js';
+import { Plan3dLightMotion } from '../test-build/plan-3d-light-motion.js';
+import { relativeLightPower, lightMaskTileSize, LIGHT_MASK_MAX_EDGE, LIGHT_MASK_PAD } from '../test-build/plan-3d-light-quality.js';
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
 import { Plan3dPhysicalShadows } from '../test-build/plan-3d-physical-shadows.js';
 import { gridVisualUnits } from '../test-build/grid-scale.js';
@@ -84,7 +85,11 @@ test('#1663 depth reuses at rest and batches only compatible surfaces', () => {
   assert.equal(passes[0].find(mesh => mesh.geometry === cutout.geometry).material.map, cutout.material.map);
 
   const atlas = shadows.uniforms.uHpShadowAtlas.value;
-  shadows.setSources([{ ...point, intensity: .4, color: '#ff00aa' }, { ...led, height: 150 }]);
+  for (const intensity of [.4, .0001, 0, 1]) {
+    shadows.setSources([{ ...point, radius: 300, intensity, color: '#ff00aa' }, { ...led, height: 150 }]);
+    shadows.prepare(renderer);
+    assert.equal(passes.length, 6, 'dimming and power reuse all six depth tiles');
+  }
   shadows.setGeometry([group]);
   shadows.prepare(renderer);
   assert.equal(shadows.uniforms.uHpShadowAtlas.value, atlas);
@@ -186,4 +191,27 @@ test('#1808 lamp emission follows the physical cut and an explicit height on any
     }
     assert.ok(Math.abs(lampEmissionHeight(180, cell, 200 * unit) - 180 * unit) < 1e-8);
   }
+});
+
+test('#1814: light power is relative to the 3 m default and increases without runaway highlights', () => {
+  for (const [radius, expected] of [[30, 2/11], [100, .5], [300, 1], [600, 4/3], [10000, 200/103]]) {
+    assert.ok(Math.abs(relativeLightPower(radius) - expected) < 1e-10);
+  }
+});
+
+test('#1814: changing power fades continuously, including retarget and removal', () => {
+  const motion = new Plan3dLightMotion();
+  const lamp = { ...point, id: 'legacy', visible: ['M-100 -100H100V100H-100Z'], radius: 100 };
+  const bright = { ...lamp, radius: 300 };
+  motion.set([lamp], 'room', 0, true);
+  motion.set([bright], 'room', 100, true);
+  motion.set([bright], 'room', 300, true);
+  assert.equal(motion.frame(350).sources[0].radius, 200, 'a repeated HA tick does not restart the fade');
+  motion.set([{ ...lamp, intensity: .5 }], 'room', 350, true);
+  assert.equal(motion.frame(350).sources[0].radius, 200);
+  assert.equal(motion.frame(600).sources[0].radius, 150);
+  assert.equal(motion.frame(600).sources[0].intensity, .75);
+  motion.set([], 'room', 600, true);
+  assert.equal(motion.frame(850).sources[0].intensity, .375);
+  assert.deepEqual(motion.frame(1100), { sources: [], active: false });
 });

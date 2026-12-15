@@ -1341,7 +1341,7 @@ export class Plan3dWorld {
     }
     this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
     const paper = contrastColors?.paper ?? input.paper;
-    this.light.setUnitsPerCm(gridVisualUnits(1, cellCm));
+    this.light.setUnitsPerCm(gridVisualUnits(1, cellCm), GRID_PITCH / cellCm);
     this.light.set(input.lights, physical.openings);
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);

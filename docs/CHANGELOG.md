@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In 3D, Glow radius now controls light output for lamps and LED strips. Light fades gradually and can reach the floor even when a lamp is higher than its radius. In 2D and Static, the radius still sets the pool size (#1814).
+
 ## v2.1.3-beta.2 — 2026-12-15
 
 - When Opus is unavailable, specification, code and pre-beta ship batch reviews can retry once with DeepSeek V4 Pro. The report identifies the reason and the reviewer (#1812).

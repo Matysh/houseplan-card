@@ -59,6 +59,16 @@ try {
     }
     const floor = [null, 0, 30, 40, 50, 60].map(h => frame(h === null ? null : { ...lamp, height: h },
       [[0], [29], [31], [39], [41], [49], [51]]));
+    // Physical dimensions of an existing plan on a different grid.
+    field.setUnitsPerCm(.5);
+    const probe = (h, r, intensity = .6, extras = {}) => frame({ ...lamp,
+      height: h/2, radius: r/2, intensity, ...extras }, [[0], [25], [49], [51], [85]]);
+    const crossing = [99,100,101,140].map(h => probe(h,100));
+    const power = [30,100,300,600,10000].map(r => probe(140,r));
+    const dimmer = [0,.01,.25,.5,1].map(level => probe(140,100,level));
+    const distant = [0,90].map(height => probe(140,30,.6,
+      { lowWalls: [{a:[60,-120], b:[60,120], height}] }));
+    field.setUnitsPerCm(1);
     // A long edge can intersect the light volume even with both ends
     // outside. A distant edge first must not shift the packed rows.
     const barriers = frame({ ...lamp, lowWalls: [
@@ -122,6 +132,7 @@ try {
     const versions = () => [field.masks.version, field.wallMasks.version, field.shadows.uniforms.uHpShadowData.value.version];
     frame(pair, [[-30]]);
     const before = versions(), geometry = field.shadows.scene.children[0];
+    const boosted = frame({ ...pair, radius: 300 }, [[-30]]);
     const recolored = frame({ ...pair, color: '#0000ff', intensity: .3 }, [[-30]]);
     const reused = geometry === field.shadows.scene.children[0] && JSON.stringify(before) === JSON.stringify(versions());
     field.shadows.setGeometry([]);
@@ -143,22 +154,36 @@ try {
       [[0,-30], [0,30]]));
     field.dispose();
     renderer.dispose();
-    return { barriers, flush, floorWindow, windowRays, belowSill, horizon, clearHorizon, floor, pointAgain, retained, line, autoLine, portal, shortAuto, horizontal, duplicate, rotated, moved, shades, shadow, reused, recolored, furniture, model, wall };
+    return { crossing, power, dimmer, distant, boosted, barriers, flush, floorWindow, windowRays, belowSill, horizon, clearHorizon, floor, pointAgain, retained, line, autoLine, portal, shortAuto, horizontal, duplicate, rotated, moved, shades, shadow, reused, recolored, furniture, model, wall };
   });
   console.log(JSON.stringify(e));
   const [off, low, middle, high, limit, above] = e.floor;
   assert.ok(low[0] > middle[0] && middle[0] > high[0] && high[0] > off[0]);
-  for (const [row, index] of [[low,5],[middle,3],[high,1]]) {
-    assert.ok(row[index] > off[index] && row[index+1] === off[index+1], 'inside/outside sqrt(R²-h²) at ±1');
+  for (const row of [low,middle,high,limit,above]) {
+    assert.ok(row[6] > off[6] && row[0] > row[6], 'gradual falloff extends beyond the former sphere');
   }
+  for (const [i,value] of e.crossing[1].entries()) {
+    assert.ok(e.crossing[3][i] > off[0], '140 cm height, 1 m setting');
+    assert.ok(Math.abs(value-e.crossing[0][i]) <= 2 && Math.abs(value-e.crossing[2][i]) <= 2);
+    assert.ok(e.power.every((row,k) => !k || row[i] > e.power[k-1][i]), 'power changes near and far pixels');
+  }
+  assert.ok(e.power.every(row => row[2] >= row[3] && row[2]-row[3] < 5), 'no ring at 1 m');
+  // Undo sRGB, screen blending and x/(1+x). Power scales both distances
+  // equally, within the quantisation error of the 8-bit readback.
+  const linear = r => ((r/255 + .055) / 1.055) ** 2.4;
+  const energy = r => (linear(r) - linear(off[0])) / (1 - linear(r));
+  const ratios = e.power.map(row => energy(row[0]) / energy(row[4]));
+  assert.ok(Math.max(...ratios) / Math.min(...ratios) < 1.05, 'same decay at all powers');
+  assert.equal(e.dimmer[0][0], off[0]);
+  assert.ok(e.dimmer.every((row,k) => !k || row[0] > e.dimmer[k-1][0]), 'no minimum glow');
+  assert.ok(e.distant[0][4] > off[0] && e.distant[1][4] === off[0], 'wall beyond the old reach blocks the ray');
   assert.ok(e.retained, 'compile extended emitters once on first use and retain the program');
   assert.deepEqual(e.pointAgain, middle, 'a point lamp looks identical after toggling the strip off');
-  assert.deepEqual(limit, off);
-  assert.deepEqual(above, off);
+  assert.ok(high[0] > limit[0] && limit[0] > above[0]);
   const dark = off[0];
   assert.ok(e.barriers[0] > dark && e.barriers[1] === dark, 'long edge still blocks the ray');
   assert.ok(e.line[0] > dark && e.line[0] === e.line[1] && e.line[1] === e.line[2]);
-  assert.ok(e.line[3] > dark && e.line[4] === dark && e.line[5] === dark);
+  assert.ok(e.line[2] > e.line[3] && e.line[3] > e.line[4] && e.line[4] > e.line[5] && e.line[5] > dark);
   assert.deepEqual(e.autoLine, e.line);
   for (const [lowStrip, highStrip] of e.flush) {
     assert.ok(lowStrip.every(value => value > dark));
@@ -172,24 +197,26 @@ try {
     assert.ok(clear.every(value => value > dark));
     assert.deepEqual(e.horizon[i], [clear[0], dark]);
   }
-  assert.deepEqual(e.shortAuto, [dark]);
+  assert.ok(e.shortAuto[0] > dark, 'Auto ribbon at 140 cm still lights the floor');
   assert.ok(e.portal[0][0] > dark && e.portal[1][0] === dark && e.portal[1][1] > dark);
   const [center, edge, inside, outside, end, beyond, side] = e.horizontal;
   assert.ok(center > dark && center === edge && inside > dark && end > dark);
-  assert.deepEqual([outside,beyond,side], [dark,dark,dark]);
+  assert.ok(inside > outside && end > beyond && beyond > side && side > dark);
   assert.deepEqual(e.duplicate, e.horizontal, 'two coincident shades do not double the energy');
-  assert.equal(e.rotated[1], dark);
+  assert.ok(e.rotated[1] > dark && e.rotated[1] < center);
   assert.equal(e.rotated[6], center);
-  assert.deepEqual(e.moved, [dark,center]);
-  assert.deepEqual(e.shades, [center,dark,center], 'the mount and the gap are not emitters');
+  assert.ok(e.moved[0] < center && e.moved[1] === center);
+  assert.deepEqual([e.shades[0],e.shades[2]], [center,center]);
+  assert.ok(e.shades[1] > dark && e.shades[1] < center, 'neither mount nor gap emits');
+  assert.ok(e.boosted[0] > e.shadow[0], 'power changes without a new depth or mask pass');
   assert.ok(e.shadow[0] > dark && e.shadow[1] === dark);
   assert.ok(e.reused && e.recolored[0] < e.shadow[0], 'recolouring reuses transport and physical depth');
   for (const [unlit, near, far, boundary] of [e.furniture, e.model]) {
-    assert.ok(near > far && far > unlit && boundary === unlit);
+    assert.ok(near > far && far > boundary && boundary > unlit);
   }
   const [base, lower, upper] = e.wall;
   assert.ok(lower[0] > base[0] && upper[1] > base[1]);
-  assert.deepEqual([upper[0], lower[1]], base);
+  assert.ok(upper[0] > base[0] && upper[0] < lower[0] && lower[1] > base[1] && lower[1] < upper[1]);
 } finally {
   await finish(browser);
 }

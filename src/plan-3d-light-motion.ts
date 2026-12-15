@@ -33,7 +33,7 @@ export class Plan3dLightMotion {
       // on fade-in without resetting the intensity of an interrupted fade.
       const to = !next || next.sun && next.intensity === 0 && planned
         ? { ...planned!, intensity: 0 } : next;
-      if (next && planned && planned.color === to.color && planned.intensity === to.intensity
+      if (next && planned && planned.color === to.color && planned.intensity === to.intensity && planned.radius === to.radius
         && geometry(planned) === geometry(to) && !current?.retire) continue;
       let from = current ? sample(current, time) : stable ?? { ...to, intensity: 0 };
       if (to.sun && to.intensity > 0 && planned?.intensity === 0) from = { ...to, intensity: from.intensity };
@@ -70,11 +70,11 @@ export class Plan3dLightMotion {
 }
 
 const keyed = (sources: readonly Plan3dLight[]) => new Map(sources.map((source, i) => [source.id ?? String(i), source]));
-const geometry = ({ points, surfaces, height, radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls }: Plan3dLight) =>
-  JSON.stringify([points, surfaces, height, radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls]);
+const geometry = ({ points, surfaces, height, receivers, radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls }: Plan3dLight) =>
+  JSON.stringify([points, surfaces, height, receivers, sun && radius, visible, rule, floorClip, wallVisible, wallClip, ribbon, automaticRibbon, sun, lowWalls]);
 
 function sample({ from, to, start, duration }: Blend, time: number): Plan3dLight {
   const t = Math.min(1, Math.max(0, (time - start) / duration));
   const color = from.color === to.color ? to.color : '#' + new Color(from.color).lerp(new Color(to.color), t).getHexString();
-  return { ...to, color, intensity: from.intensity + t * (to.intensity - from.intensity) };
+  return { ...to, color, radius: from.radius + t * (to.radius - from.radius), intensity: from.intensity + t * (to.intensity - from.intensity) };
 }

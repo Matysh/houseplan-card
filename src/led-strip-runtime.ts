@@ -80,7 +80,7 @@ export interface LedStripView {
   /** Glow effectively on in the strip's room (space `glow_enabled`, room `glow`). */
   glow: boolean;
   /** Resolved light colour and per-stop alpha when on; null otherwise. */
-  appearance: { c: string; alpha: number } | null;
+  appearance: GlowCandidate['appearance'];
   /** Field radius, plan units: the marker's own radius or 30 cm. */
   radius: number;
 }
@@ -696,6 +696,8 @@ export function renderLedFieldFor(host: LedCardHost, space: SpaceModel, spaceGlo
     ? field || ledField(space.id, () => host.isConnected !== false && host.requestUpdate()) : null;
   if (!module) return svg`` as unknown as TemplateResult;
   return module.renderLedField({
+    // Keep the 30 cm strip's 7.5 cm sampling interval at every power.
+    spatialStep: capture ? LED_DEFAULT_RADIUS_CM / 4 * host._gridPitch / host._cellCm : undefined,
     capture: capture && ((source, device) => {
       const placement = ledHeight(host, device, frame.d);
       capture({ ...source, ribbon: { height: placement.top, automatic: placement.level === 'auto' } });

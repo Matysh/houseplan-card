@@ -216,7 +216,7 @@
   "marker.room_hint_override": "Переопределяет размещение по зоне устройства.",
   "marker.light_role_seg_always": "Всегда",
   "marker.light_role_seg_never": "Никогда",
-  "marker.glow_radius_empty_hint": "Используется общий радиус ({v}).",
+  "marker.glow_radius_empty_hint": "По умолчанию используется {v}.",
   "marker.icon.help": "Пусто — автоматически: иконка берётся из правил иконок для этого устройства. Выберите свою, чтобы переопределить, или закрепите автоматическую.",
   "marker.icon.help.aria": "Справка: иконка маркера",
   "marker.height.label": "Высота над полом (только в 3D)",

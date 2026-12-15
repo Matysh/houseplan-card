@@ -342,8 +342,8 @@ test('issue 86 Party 1 has the exact help inventory and canonical RU/EN copy', (
       'Связывает сетку с реальными размерами: от значения зависят длины и площади, толщина стен, размеры проёмов и радиус свечения. Изменение после разметки меняет расчётные размеры всего пространства, но не двигает его точки на плане.',
     ],
     'gs.glow_radius.help': [
-      'Sets the default glow radius in metres or feet; a device-specific radius overrides it.',
-      'Задаёт общий радиус светового пятна в метрах или футах; персональный радиус устройства заменяет это значение.',
+      'The radius sets the pool size in 2D and Static and the light output in 3D. This default applies to lamps without their own radius.',
+      'В 2D и Static радиус задаёт размер пятна, в 3D — мощность света. Общая настройка действует на лампы без собственного радиуса.',
     ],
     'space.fill_mode.help': [
       '“Custom colour” is styling, while “Light”, “Temperature” and “LQI” use current Home Assistant data; Glow is enabled separately.',

@@ -17690,8 +17690,8 @@ const MUTANT_DEFINITIONS = [
     because: '#788: both true ends must fade to zero, including a short residual segment in either direction',
     patches: [{
       file: 'src/led-strip-field.ts',
-      find: '  const emitters = emitterSamples(path, input.faces, r / 4);',
-      replace: '  const emitters = emitterSamples(path, input.faces, r / 4).slice(0, -1);',
+      find: '  const emitters = emitterSamples(path, input.faces, input.sampleStep ?? r / 4);',
+      replace: '  const emitters = emitterSamples(path, input.faces, input.sampleStep ?? r / 4).slice(0, -1);',
     }],
   },
   {

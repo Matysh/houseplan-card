@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1814,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "Existing 3D plans use Glow radius as relative power for lamps and LED strips. The change is visible on all lit surfaces.",
+  "summary": {
+    "ru": "В 3D радиус свечения теперь регулирует мощность ламп и LED-лент. Свет плавно слабеет с расстоянием и достигает пола даже при высоте лампы больше радиуса. В 2D и Static радиус по-прежнему задаёт размер пятна.",
+    "en": "In 3D, Glow radius now controls light output for lamps and LED strips. Light fades gradually and can reach the floor even when a lamp is higher than its radius. In 2D and Static, the radius still sets the pool size."
+  }
+}

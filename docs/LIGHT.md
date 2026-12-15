@@ -7,20 +7,33 @@ receivers. A wall samples into its receiving side at the mask's resolution,
 and only receives light from the source's facing side. Room Glow settings
 still gate the receiving wall.
 
-All artificial sources in WebGL use the length of the three-dimensional
-vector from the receiver to the nearest emitting point (#1808). The same
-vector gives the incident direction on walls, exposed low caps, furniture
-and model materials. The existing falloff curve reaches zero at the radius.
-A lamp at height h reaches a horizontal distance of sqrt(R² − h²) on the
-floor when h < R and gives no direct floor light otherwise. An LED uses the
-closest point along all segments of its path. The floor retains its calibrated
-angular response. Flat and Static Glow retain their planar distance.
+In WebGL the saved Glow radius controls **relative power** (#1814). Lamps
+inherit the general radius (300 cm by default). Strips start at 30 cm.
+A device override takes precedence for either. For R in centimetres,
+`P = 2R / (R + 300)`. Values of 30, 100, 300 and 600 cm give 0.18, 0.50,
+1 and 1.33 times the reference output. These are relative values, independent
+of display units, grid scale and camera. Old plans need no conversion.
 
 A lamp emits at its explicit installation height above the floor, including
 zero. A strip emits at its visible core. In Auto both emit at the displayed
-wall cut, also when a stored height temporarily does not fit. This applies to
-old plans without rescaling their radii. A 30 cm strip at the normal 140 cm
-cut can light a wall nearby but cannot light the floor.
+wall cut, also when a stored height temporarily does not fit (#1808).
+Distance d in metres runs from the receiver to the nearest emitting point
+on the lamp, luminous surfaces or full strip polyline. A lamp 1.4 m above
+the floor can light it even at R = 100 cm. Raising the lamp dims the floor
+below it. Increasing R strengthens the light along the same unobstructed rays.
+
+Before highlight compression the artificial contribution is proportional to
+`1.20 × 1.65 × P × brightness × paletteAlpha × visibility / (d² + a²)`.
+Live or manual brightness is linear. The effective source size a = 0.25 m
+keeps the result finite at contact. Ordinary faces apply the positive cosine
+of incidence. On the floor and strip-facing walls the cosine is softened
+to `sqrt((front² + a²) / (d² + a²))`, with front the positive distance along
+the normal. This preserves light at zero height and along a flush strip.
+Blockers always use the physical emitter position. Artificial energy x rolls
+off as `x / (1 + x)` per source. PBR materials receive the compressed incident
+energy and Three applies the normal response once. Sunlight retains its own
+aperture, shadows and intensity calculation. 2D and Static keep the planar
+radius and SVG gradient.
 
 For #1795, #1804 and #1805, the renderer accepts a single light with one or
 more rectangular luminous surfaces in world coordinates. A model adapter
@@ -194,8 +207,10 @@ visibility, including when the source lies exactly on the leaf.
    sweep is exact, whatever shape the geometry arrived in.
 2. **Sweep** (`visibilityPolygon`, `src/light-visibility.ts`): a ray at every
    corner and just to either side of it, the nearest hit wins, and the fan is
-   closed with an arc at the lamp's own radius (`GLOW_ARC_STEPS` = 96, chord
-   error 0.05% of the radius).
+   closed with an arc (`GLOW_ARC_STEPS` = 96). SVG uses the pool radius.
+   WebGL sweeps past the furthest receiver corner with a 10% margin and
+   bounds the mask tile by visible geometry within the plan. Portal and
+   low-wall tests cover the rays from the emitter to those receivers.
 3. **Intersect with the floor** (`intersectionPaths`): light lands on rooms, not
    on the space around the house.
 
@@ -210,9 +225,9 @@ is never a fallback ([#218](https://github.com/Matysh/houseplan-card/issues/218)
 The result is ONE `clipPath` for ONE `<circle>` filled with the source's radial
 gradient. A shadow is simply floor that is not in that region.
 
-## Brightness
+## Brightness in 2D and Static
 
-`glowAlpha` remains the only intensity formula (docs/specs/067) and gives the
+`glowAlpha` is the SVG intensity formula (docs/specs/067) and gives the
 alpha **at the centre** of the pool. `GLOW_FALLOFF` then spends that alpha over
 the whole radius (100/88/62/32/0 %). The old flat plateau out to 70% turned
 every clipped shape into a slab of solid colour with a rim — which is exactly
@@ -265,8 +280,9 @@ light in 5% increments instead of forcing a recompute per percent), never by
 the epoch lags behind geometry edited in place, and a stale barrier set is
 invisible — the plan simply keeps lighting through a wall or closed door that
 now exists. Unrelated HA updates preserve the signature and hit the bounded
-barrier cache. The combined fingerprint, plus source position and radius, keys
-the per-source region cache (`_glowClipCache`).
+barrier cache. The combined fingerprint, plus source position and sweep range, keys
+the per-source region cache (`_glowClipCache`). Power, colour and dimmer
+changes on a lit WebGL source reuse its visibility and shadow maps.
 The architectural fingerprint itself walks the whole raw floor record
 (≈1.3 ms on `large-house`), so in View the live runtime remembers it per raw
 record, config epoch and scale (`LiveRuntime.geometry`, #850; the #744
@@ -280,8 +296,8 @@ computes it (#848).
 Top-level LED-strip source data is excluded from this architectural fingerprint:
 editing an emitter does not change masonry. The full card, static card and
 accepted resize artifacts use the same tag; every other raw field, scale and
-bound opening state retains its invalidation semantics. LED shape/radius keys
-still invalidate the strip's own field.
+bound opening state retains its invalidation semantics. Changing the path
+invalidates a strip's field. Only SVG also keys its geometry on the radius.
 
 The masonry boolean receives room walls after passage cuts plus the cached
 joined independent body set. Its outer/hole rings are the authoritative
@@ -556,7 +572,7 @@ only the geometry differs:
 
 - **Radius.** 30 cm by default, independent of `settings.glow_radius_cm`; the
   marker's personal `glow_radius_cm` wins.
-- **Field.** One continuous stroked path with round free ends: 48 grey
+- **SVG field.** One continuous stroked path with round free ends: 48 grey
   luminance bands of the shared `GLOW_FALLOFF` in one mask, so corners and the
   closing of a loop neither seam nor double the brightness. Intensity and the 500 ms fade
   are the shared `glowAlpha` / `GLOW_FADE_MS`.
@@ -596,7 +612,8 @@ only the geometry differs:
   before any detached render. Its connection-only negative case retains the old
   lifecycle despite suppressing late updates; `smoke_led_strip_glow` separately
   keeps the browser's visible fade/transition-event coverage (#794).
-- **Visibility.** Classify and sample the full polyline at radius/4 or finer,
+- **Visibility.** Classify and sample the full polyline at intervals up to
+  one quarter of the SVG radius in 2D and Static, or 7.5 cm in WebGL,
   retaining every actual vertex and both ends; never thin a short final run
   or an acute corner. The continuous field is clipped to the union of the
   emitters' visibility fans (the shared `visibilityPolygon` over the same

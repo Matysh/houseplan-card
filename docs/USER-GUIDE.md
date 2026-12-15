@@ -1177,7 +1177,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;Open **Display on plan → Height above floor (3D only)**. Enter the distance from the floor to the underside of the marker or LED strip. Zero places it on the floor. Leave the field empty for automatic placement, with the top at the wall cut. The field shows the allowed range in your selected units. In 3D, a lamp emits at the height you enter and an LED strip emits at its top face. In Auto, both emit at the wall cut. Height has no effect on flat lighting.
 
-&emsp;&emsp;In 3D the glow radius extends in all directions from the source. Raising a lamp makes its pool on the floor smaller and dimmer. If the height reaches or exceeds the radius, no direct light reaches the floor. For example, a strip with a 30 cm radius at a height of 140 cm can light a nearby wall. Lower the strip or increase its radius to light the floor.
+&emsp;&emsp;In 2D and on the Static card, Glow radius sets the size of the light pool. In 3D, it controls light output. Increase it to brighten nearby surfaces and bring out distant details. Light fades gradually with distance. For example, a lamp 1.4 m above the floor with a radius of 1 m lights the floor below it. Raising the lamp makes the floor dimmer.
 
 &emsp;&emsp;The upper limit is the wall cut height on the device’s floor minus the thickness of the marker or strip. If you lower the cut, an existing height that no longer fits is kept and shown at the automatic height until it fits again or you edit it.
 
@@ -1250,7 +1250,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Controls other light sources | **Actions and links**: named chips for other placed `light.*`/`switch.*` markers or forced sources; the marker's own entities are not listed |
 | Is a light source | **Auto / Always / Never**; Auto shows its resolved result, Always may choose a leading entity, Never disables only the marker's own source |
 | Glow colour and brightness | From source, fixed colour, or fixed colour and brightness; manual brightness is 1–100% |
-| Glow radius | Shows the current General value until overridden; leaving that displayed value untouched does not save a local override. Empty or non-positive input uses the General radius; valid stored range is 0.1–100 m |
+| Glow radius | From 0.1 to 100 m. Sets the pool size in 2D and Static and light output in 3D. Set a device value or clear the field to restore the general radius for a lamp (initially 3 m) or 30 cm for an LED strip. Leaving the suggested value untouched keeps the default. |
 | Icon and display | Automatic or manual `mdi:*`; icon/state/activity, value/state, static icon or value/static icon |
 | Icon size and rotation | ×0.5–×3 and a 5° angle step; the preview stays at standard size and rotates only the icon |
 | Include the device temperature in the room | **Basics → Room metrics**: includes climate `current_temperature` in the marker and its room average |
@@ -2183,7 +2183,7 @@ cycle: 30
 | A click on a strip | Selects it and shows its vertices; they can be dragged, and walls stop them even on a fast drag. The tray offers **Device settings**, **Bind / Change device**, **Unbind**, **Show as icon**, **Delete strip**. `Esc` or a clean click on free space drops the selection |
 | In the device dialog | **Show as LED strip** draws a shape for the same marker (or brings a saved one back at once); **Show as icon** returns the ordinary icon, the shape is kept hidden and comes back without redrawing. The usual unsaved-changes question comes first |
 
-&emsp;&emsp;Binding creates no new Home Assistant device: the same marker, light settings, tap actions and badge — drawn at the middle of the strip's length. When the device is on, the core inside its outline uses the selected light colour, with or without Glow. Glow adds a soft band of colour with a 30 cm radius by default (or the device's own radius). An off strip has a white inner fill with 30% transparency; its outline stays opaque.
+&emsp;&emsp;The strip uses the existing Home Assistant device, its light settings and tap actions. The badge sits halfway along the strip. When the device is on, the core uses the selected colour even with Glow off. With Glow on, the strip adds a band of light in 2D and lights nearby surfaces along its length in 3D. The radius defaults to 30 cm and can be overridden in device settings. An off strip has a white inner fill with 30% transparency and an opaque outline.
 
 &emsp;&emsp;Light does not pass through walls or closed doors. In View the whole strip is one tap target, like an icon. Every finished shape change and every switch of the representation is one **Undo/Redo** step.
 

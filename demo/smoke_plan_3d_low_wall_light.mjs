@@ -14,12 +14,14 @@ for (const [emitter, wallHeight] of cases) {
   const { page, browser } = await startIsoPaintScene({ width: 1100, height: 900,
     configureFixture(fixture) {
       const space = fixture.config.spaces[0];
-      space.cell_cm = 5; space.view_box = [0, 0, 1, 1];
+      // 3.35 m to the far probe on a dark receiver. At 6.6 m the new
+      // inverse-square response on white paint was below one sRGB step.
+      space.cell_cm = 2.54; space.view_box = [0, 0, 1, 1];
       space.rooms = [{ id: 'test-room', name: 'Room', area: 'test-area',
         poly: [[.1,.1],[.9,.1],[.9,.9],[.1,.9]] }];
       space.openings = []; space.decor = []; space.wall_columns = [];
       space.partitions = !wallHeight ? [] : [{ id: 'low-wall', a: [.5,.25], b: [.5,.75], cm: 20, height_cm: wallHeight }];
-      space.settings = { ...space.settings, glow_enabled: true, wall_section_height_cm: 140 };
+      space.settings = { ...space.settings, fill_mode: 'custom', custom_fill: { c: '#252a34', a: 1 }, glow_enabled: true, wall_section_height_cm: 140 };
       fixture.config.settings.glow_radius_cm = 1000;
       fixture.config.settings.known_devices = ['lamp'];
       fixture.config.settings.new_device_ids = [];

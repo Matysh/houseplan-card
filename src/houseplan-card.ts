@@ -282,7 +282,7 @@ import {
   buildGlowClipGeometry, buildLightBarrierScene, createGlowRuntimeState,
   type LightBarrierScene,
   disposeGlowRuntime, forgetGlowSource, forgetGlowSpace, glowSourceInOpaqueBody,
-  pruneGlowSources, readGlowClip, renderGlowPools, settledGlowSource, resolveGlowCandidates, resolveGlowFeather,
+  lightReceiverBounds, lightSweepRadius, pruneGlowSources, readGlowClip, renderGlowPools, settledGlowSource, resolveGlowCandidates, resolveGlowFeather,
   LightBarrierPass, resolveLightBarrierRevision, transitionGlowSource,
   warnGlowGeometryFallback, writeGlowClip,
   type GlowRuntimeHost, type GlowRuntimeState, type GlowSpot,
@@ -14234,7 +14234,9 @@ export class HouseplanCard extends LitElement {
       gridPitch: this._gridPitch,
       position: (device) => this._pos(device),
     });
-    const spots: GlowSpot[] = [];
+    const polygons = polys.map(({ r, poly }) => ({ room: r, poly }));
+    const receivers = capture && lightReceiverBounds(scene, polygons);
+    const spots: Array<GlowSpot & { intensity: number }> = [];
     const seenSourceKeys = new Set<string>();
     // #780: a marker shown as an LED strip has a linear field, not a pool.
     const leds = ledStripsByMarker(space);
@@ -14264,9 +14266,10 @@ export class HouseplanCard extends LitElement {
       if (candidate.appearance) this._glowLastAppearance.set(key, candidate.appearance);
       const appearance = this._glowLastAppearance.get(key);
       if (!appearance) continue;
+      const reach = receivers ? lightSweepRadius(receivers, pos.x, pos.y) : candidate.radius;
       let geometry: GlowSpot['geometry'] = null;
       const clipKey =
-        `${space.id}|${scene.fingerprint}|${pos.x.toFixed(4)},${pos.y.toFixed(4)}|${candidate.radius.toFixed(4)}`;
+        `${space.id}|${scene.fingerprint}|${pos.x.toFixed(4)},${pos.y.toFixed(4)}|${reach.toFixed(4)}`;
       const cachedClip = readGlowClip(this._glowRuntimeState, clipKey);
       if (cachedClip.hit) {
         geometry = cachedClip.value;
@@ -14281,9 +14284,9 @@ export class HouseplanCard extends LitElement {
         geometry = buildGlowClipGeometry({
           spaceId: space.id,
           source: pos,
-          radius: candidate.radius,
+          radius: reach,
           scene,
-          polygons: polys.map(({ r, poly }) => ({ room: r, poly })),
+          polygons,
           onBoundsFailure: (roomId, phase) => this._warnGlowGeometryFallback(
             space.id, scene.fingerprint, roomId, phase,
           ),
@@ -14299,6 +14302,7 @@ export class HouseplanCard extends LitElement {
         pos,
         c: appearance.c,
         alpha: appearance.alpha,
+        intensity: appearance.intensity,
         geometry,
         r: candidate.radius,
       });
@@ -14326,11 +14330,12 @@ export class HouseplanCard extends LitElement {
         'M ' + points.map((point) => point[0] + ' ' + point[1]).join(' L ') + ' Z';
       return [clean || path(floorPoly), ...holes.map(path)].join(' ');
     });
-    capture?.(spots.map(spot => ({ key: spot.key, color: spot.c, alpha: spot.alpha,
+    capture?.(spots.map(spot => ({ key: spot.key, color: spot.c, intensity: spot.intensity, receivers,
       radius: spot.r, points: [[spot.pos.x, spot.pos.y]], visible: spot.geometry?.lit ?? [],
       wallVisible: spot.geometry?.transport ?? [],
       lowWalls: scene.lowWalls,
       floorClip: enabledClip, entering: spot.entering, leaving: spot.leaving })));
+    if (capture) return svg`` as unknown as TemplateResult;
     // A hair on SCREEN, so an edge stays a hairline at any zoom instead of
     // turning into a smear when the plan is enlarged.
     const perUnit = this._renderPixelsPerUnit(view);
@@ -15130,7 +15135,6 @@ export class HouseplanCard extends LitElement {
             ...source, id: source.key, points: source.points.map(([x, y]) => [x, y]), wallClip,
             ribbon: !!ribbon, automaticRibbon: ribbon?.automatic,
             height: ribbon?.height ?? lampHeights.get(source.key) ?? sectionHeight,
-            intensity: source.alpha,
           } as import('./plan-3d-light-field').Plan3dLight)),
           ...sun3d.map(beam => ({
             id: `sun:${beam.openingId}:${beam.roomId}:${beam.interval}`, points: [beam.a, beam.b], height: 0,

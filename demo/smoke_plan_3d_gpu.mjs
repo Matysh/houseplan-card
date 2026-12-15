@@ -1041,10 +1041,10 @@ try {
     'a lamp reaches the wall and floor: ' + JSON.stringify(evidence.wallLighting));
   assert.ok(ribbon[0][0] > baseline[0][0] + 20 && ribbon[2][0] > baseline[2][0] + 20,
     'an LED touching the wall lights both receivers: ' + JSON.stringify(evidence.wallLighting));
-  assert.deepEqual(ribbon[1], baseline[1], 'the LED wall wash is localized near its level');
+  assert.ok(ribbon[1][0] > baseline[1][0] && ribbon[1][0] < ribbon[0][0], 'the wall wash fades with height');
   assert.ok(raisedRibbon[1][0] > baseline[1][0] + 20, 'the wall wash follows the raised LED');
-  assert.deepEqual(raisedRibbon[0], baseline[0], 'the wall at the foot is beyond the raised LED radius');
-  assert.deepEqual(raisedRibbon[2], baseline[2], 'the floor response includes the vertical source distance');
+  assert.ok(raisedRibbon[0][0] > baseline[0][0] && raisedRibbon[0][0] < ribbon[0][0], 'the lower wall dims');
+  assert.ok(raisedRibbon[2][0] > baseline[2][0] && raisedRibbon[2][0] < ribbon[2][0], 'raising the LED dims the floor');
   assert.deepEqual(automaticRibbon, raisedRibbon, 'Auto and explicit LED heights use the same spatial radius');
   assert.deepEqual(raisedAgain, raisedRibbon, 'restoring an explicit LED height preserves the same light');
   assert.deepEqual(disabled, baseline, 'disabled room receivers stay dark');
@@ -1058,7 +1058,7 @@ try {
   assert.equal(evidence.restoredLight.turnedOff, true, 'returning after the fade ends paints the final dark floor');
   assert.deepEqual(red[1], unlit[1], 'the optical mask keeps the adjacent room dark');
   assert.ok(red[2][0] > 100, 'a short radius reaches the floor inside its spatial footprint');
-  assert.deepEqual(red[3], unlit[3], 'the saved radius bounds the floor footprint');
+  assert.ok(red[3][0] > unlit[3][0] && red[3][0] < red[2][0], 'the floor remains lit beyond the old radius');
   assert.ok(red[4][1] > 100, 'the LED lights the floor along its path');
   assert.ok(blue[0][2] > 160 && blue[0][0] === unlit[0][0], 'changing the state recolors the lit area');
   const highDpi = watchPage(await browser.newPage({ deviceScaleFactor: 2 }));

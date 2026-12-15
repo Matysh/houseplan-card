@@ -4,6 +4,11 @@ export const LIGHT_MASK_MAX_EDGE = 2048;
 export const LIGHT_MASK_PAD = 2;
 export const POINT_SHADOW_SOFTNESS_CM = 2;
 
+/** Relative power. The stored 3 m default is 1, the 30 cm LED default is 2/11. */
+export function relativeLightPower(radiusCm: number): number {
+  return 2 * radiusCm / (radiusCm + 300);
+}
+
 export function lightMaskTileSize(extents: readonly number[], unitsPerCm: number, sources: number): number {
   const dimension = Math.max(1, Math.ceil(Math.sqrt(sources)));
   const budget = 2 ** Math.floor(Math.log2(LIGHT_MASK_MAX_EDGE / dimension));

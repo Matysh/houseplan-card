@@ -26,7 +26,7 @@ for (let i = 0; i < SHADOW_FILTER_SIZE; i++) {
 }
 
 function activeCaster(source: Plan3dLight): boolean {
-  return source.intensity > .001 && !source.ribbon && (!!source.surfaces?.length || source.points.length > 0);
+  return (!source.sun || source.intensity > .001) && !source.ribbon && (!!source.surfaces?.length || source.points.length > 0);
 }
 
 function cutoutTexture(source: Material, key: 'map' | 'alphaMap'): Texture | null {
@@ -449,6 +449,23 @@ export const PHYSICAL_SHADOW_GLSL = `
     }
     return result;
   }
+  // Evaluate the four point-light PCF comparisons together. Opposite
+  // corners share a clamped coordinate and the corresponding depth slope.
+  // Keep the solar path unchanged, including its grazing-angle filter.
+  float hpPointTap(vec2 atlasOffset, vec2 extent, vec2 uv, vec2 offset, vec2 slope, float depth, float bias) {
+    vec2 pixel=(uv+offset)/uHpShadowTexel-.5;
+    vec2 fraction=fract(pixel);
+    vec4 corners=clamp((floor(pixel).xyxy+vec4(.5,.5,1.5,1.5))*uHpShadowTexel,
+      vec4(uHpShadowTexel*.5),extent.xyxy-uHpShadowTexel*.5);
+    vec4 gradient=slope.xyxy*((corners-uv.xyxy)/extent.xyxy);
+    vec4 receiver=depth+(gradient.xzxz+gradient.yyww)-bias;
+    corners+=atlasOffset.xyxy;
+    vec4 stored=vec4(texture2D(uHpShadowAtlas,corners.xy).r,texture2D(uHpShadowAtlas,corners.zy).r,
+      texture2D(uHpShadowAtlas,corners.xw).r,texture2D(uHpShadowAtlas,corners.zw).r);
+    vec4 lit=step(receiver,stored);
+    vec2 rows=mix(lit.xz,lit.yw,fraction.x);
+    return mix(rows.x,rows.y,fraction.y);
+  }
   float hpDiskRowCdf(float y) {
     float t=clamp(.5+.5*y,0.0,1.0);
     return t*t*(3.0-2.0*t);
@@ -534,6 +551,11 @@ export const PHYSICAL_SHADOW_GLSL = `
         uv.y = (floor(uv.y/uHpShadowTexel-.5)+.5)*uHpShadowTexel;
         radius.y = 0.0;
       }
+      float sum=0.0;
+      for (int j=0;j<${SHADOW_FILTER_SIZE};j++) {
+        sum+=hpPointTap(atlasOffset,tile.zw,uv,uHpShadowFilter[j]*radius,slope,q.z,bias);
+      }
+      return sum/${SHADOW_FILTER_SIZE}.0;
     }
     float result=0.0;
     for (int sampleIndex=0;sampleIndex<${SHADOW_FILTER_SIZE};sampleIndex++) {

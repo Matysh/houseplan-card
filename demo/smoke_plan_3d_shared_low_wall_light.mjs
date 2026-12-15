@@ -31,13 +31,15 @@ function configureFixture(fixture) {
     }
   }
   Object.assign(space, {
-    cell_cm: 5, view_box: [0,0,1,1], rooms: rooms.map(room => ({ ...room, area: room.id })),
+    // A dark 2.87 m witness across the low wall keeps the light/shadow
+    // contrast measurable with inverse-square falloff and real wall depth.
+    cell_cm: 2.54, view_box: [0,0,1,1], rooms: rooms.map(room => ({ ...room, area: room.id })),
     walls: [...walls.values()].map(({ id, height_cm, ...wall }) => wall),
     wall_segments: [...walls.values()].map(({ key, ...wall }) => wall),
     openings: [{ id: 'cabinet-door', type: 'door', x: .70, y: .3, length: .15, angle: 0,
       height_cm: 100, contact: door }],
     partitions: [], decor: [], wall_columns: [], led_strips: [],
-    settings: { ...space.settings, sun_rays: false, show_names: false, fill_mode: 'none',
+    settings: { ...space.settings, sun_rays: false, show_names: false, fill_mode: 'custom', custom_fill: { c: '#252a34', a: 1 },
       glow_enabled: true, wall_section_height_cm: 140 },
   });
   fixture.config.settings = { ...fixture.config.settings, glow_radius_cm: 1000,
@@ -52,7 +54,7 @@ function configureFixture(fixture) {
     } },
     [door]: { entity_id: door, state: 'on', attributes: {} },
   };
-  fixture.config.markers = [{ id: 'lamp', binding: 'device:lamp', space: space.id, height_cm: 180, glow_radius_cm: 1000 }];
+  fixture.config.markers = [{ id: 'lamp', binding: 'device:lamp', space: space.id, height_cm: 180, glow_radius_cm: 100 }];
   fixture.layout = { lamp: { s: space.id, x: .7, y: .53 } };
 }
 

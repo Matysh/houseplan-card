@@ -55,12 +55,19 @@ export const GLOW_FADE_MS = 500;
 
 export type GlowClipGeometry = { lit: string[]; transport: string[] };
 
+interface GlowAppearance {
+  c: string;
+  alpha: number;
+  /** WebGL receives the linear dimmer, before SVG gamma and minimum opacity. */
+  intensity: number;
+}
+
 export interface GlowCandidate {
   key: string;
   sourceEid: string;
   pos: { x: number; y: number };
   radius: number;
-  appearance: { c: string; alpha: number } | null;
+  appearance: GlowAppearance | null;
 }
 
 export interface GlowSpot {
@@ -97,6 +104,32 @@ export interface LightBarrierScene {
   opaqueBodies: number[][][];
   /** 3D only: finite low masonry left to height-aware ray/depth tests. */
   lowWalls?: readonly LowLightWall[];
+}
+
+/** Bound the visibility sweep by receivers, independently of lamp power.
+ * The extra margin keeps free-arc chords beyond the furthest corner, even
+ * with the strip's coarser angular sampling. All coordinates are plan units. */
+export type LightBounds = readonly [number, number, number, number];
+const receiverBounds = new WeakMap<LightBarrierScene, LightBounds>();
+export function lightReceiverBounds(scene: LightBarrierScene, polygons: readonly LightRoomPolygon[]): LightBounds {
+  const prior = receiverBounds.get(scene);
+  if (prior) return prior;
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  function include(x: number, y: number) {
+    left = Math.min(left,x); top = Math.min(top,y);
+    right = Math.max(right,x); bottom = Math.max(bottom,y);
+  }
+  for (const { poly } of polygons) for (const [x,y] of poly) include(x,y);
+  for (const ring of scene.floor) for (const [x,y] of ring) include(x,y);
+  for (const [ax,ay,bx,by] of scene.occluders) { include(ax,ay); include(bx,by); }
+  const bounds: LightBounds = right > left && bottom > top ? [left,top,right-left,bottom-top] : [0,0,1,1];
+  receiverBounds.set(scene, bounds);
+  return bounds;
+}
+
+export function lightSweepRadius([left,top,width,height]: LightBounds, x: number, y: number): number {
+  return 1.1 * Math.hypot(Math.max(Math.abs(x-left), Math.abs(x-left-width)),
+    Math.max(Math.abs(y-top), Math.abs(y-top-height)));
 }
 
 export interface LowLightWall { a: readonly number[]; b: readonly number[]; height: number }
@@ -153,7 +186,7 @@ export interface GlowRuntimeState {
   geometryWarnings: Set<string>;
   featherUnits: number | null;
   renderedSources: Map<string, number>;
-  lastAppearance: Map<string, { c: string; alpha: number }>;
+  lastAppearance: Map<string, GlowAppearance>;
   enteringSources: Set<string>;
   enterBatches: Set<GlowEntryBatch>;
   collectingEntryBatch: GlowEntryBatch | null;
@@ -256,7 +289,8 @@ export function resolveGlowCandidates(input: {
       pos: input.position(device),
       radius,
       appearance: appearance
-        ? { c: appearance.c, alpha: glowAlpha(appearance.bri, input.paletteAlpha) }
+        ? { c: appearance.c, alpha: glowAlpha(appearance.bri, input.paletteAlpha),
+          intensity: appearance.bri * input.paletteAlpha }
         : null,
     });
   }

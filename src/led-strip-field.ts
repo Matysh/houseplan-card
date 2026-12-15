@@ -16,7 +16,7 @@ import { Directive, directive, type PartInfo } from 'lit/directive.js';
 import { repeat } from 'lit/directives/repeat.js';
 import {
   createGlowRuntimeState, disposeGlowRuntime, forgetGlowSpace, GLOW_FALLOFF,
-  pruneGlowSources, transitionGlowSource, type GlowRuntimeHost,
+  lightReceiverBounds, lightSweepRadius, pruneGlowSources, transitionGlowSource, type GlowRuntimeHost,
   type GlowRuntimeState, type LightBarrierScene, type LightRoomPolygon,
 } from './glow-scene';
 import { visibilityPolygon } from './light-visibility';
@@ -264,6 +264,7 @@ function fieldFloor(scene: LightBarrierScene): string[] {
 export function buildFieldGeometry(input: {
   points: readonly number[][];
   radius: number;
+  sampleStep?: number;
   scene: LightBarrierScene;
   polygons: readonly LightRoomPolygon[];
   faces: FaceContext | null;
@@ -275,7 +276,7 @@ export function buildFieldGeometry(input: {
   const closed = isClosedStrip(path);
   const visiblePath = closed ? path.slice(0, -1) : path;
   const d = `${visiblePath.map((p, k) => `${k ? 'L' : 'M'}${coord(p[0])} ${coord(p[1])}`).join(' ')}${closed ? ' Z' : ''}`;
-  const emitters = emitterSamples(path, input.faces, r / 4);
+  const emitters = emitterSamples(path, input.faces, input.sampleStep ?? r / 4);
   const occluders = fieldOccluders(emitters, r, input.scene.occluders);
   const pieces: FieldPiece[] = [];
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -313,6 +314,7 @@ const grey = (value: number): string => {
 };
 
 export interface LedFieldInput {
+  spatialStep?: number;
   capture?: (source: PlanLightFieldSource, device: LedStripView['device']) => void;
   views: readonly LedStripView[];
   scene: LightBarrierScene | null;
@@ -409,6 +411,7 @@ export function renderLedField(input: LedFieldInput): TemplateResult {
   cache.forSpace(input.spaceId);
   const lifecycle = fieldLifecycle(input);
   const scene = input.scene;
+  const receivers = input.capture && lightReceiverBounds(scene, input.polygons);
   const seen = new Set<string>();
   const fields = input.views.flatMap((view) => {
     const lifecycleKey = `${input.spaceId}|${view.strip.id}`;
@@ -419,10 +422,14 @@ export function renderLedField(input: LedFieldInput): TemplateResult {
     if (active && view.appearance) lifecycle.state.lastAppearance.set(lifecycleKey, view.appearance);
     const appearance = active ? view.appearance : lifecycle.state.lastAppearance.get(lifecycleKey) ?? null;
     if (!appearance) return [];
-    const key = `${view.strip.id}|${pointsKey(view.strip.points)}|${view.radius.toFixed(5)}|${scene.fingerprint}`;
+    const reach = receivers ? view.strip.points.reduce((r, [x, y]) =>
+      Math.max(r, lightSweepRadius(receivers, x, y)), 0) : view.radius;
+    const sampling = input.spatialStep ?? reach / 4;
+    const key = `${view.strip.id}|${pointsKey(view.strip.points)}|${reach.toFixed(5)}|${sampling}|${scene.fingerprint}`;
     const geometry = cache.read(key, () => buildFieldGeometry({
       points: view.strip.points,
-      radius: view.radius,
+      radius: reach,
+      sampleStep: sampling,
       scene,
       polygons: input.polygons,
       faces: input.faces,
@@ -434,10 +441,11 @@ export function renderLedField(input: LedFieldInput): TemplateResult {
   if (!fields.length) return svg`` as unknown as TemplateResult;
   for (const { view, geometry, transition } of fields) input.capture?.({
     lowWalls: scene.lowWalls,
-    key: `led:${input.spaceId}|${view.strip.id}`, color: view.appearance.c, alpha: view.appearance.alpha,
+    key: `led:${input.spaceId}|${view.strip.id}`, color: view.appearance.c, intensity: view.appearance.intensity, receivers,
     radius: view.radius, points: view.strip.points, visible: geometry.pieces.map(piece => piece.clip),
     rule: 'nonzero', floorClip: fieldFloor(scene), entering: transition.entering, leaving: transition.leaving,
   }, view.device);
+  if (input.capture) return svg`` as unknown as TemplateResult;
   const bands = Array.from({ length: LED_FIELD_BANDS }, (_, k) => {
     const outer = 1 - k / LED_FIELD_BANDS;
     const inner = 1 - (k + 1) / LED_FIELD_BANDS;

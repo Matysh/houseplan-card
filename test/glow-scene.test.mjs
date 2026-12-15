@@ -291,3 +291,25 @@ test('#850 AC4(а): the architectural fingerprint is computed once per raw floor
   assert.equal(revision(0).geometryFingerprint, 'remembered', 'the caller remembers the architectural part');
   assert.notEqual(revision(0).fingerprint, revision(1).fingerprint, 'opening a door changes the scene in the same pass');
 });
+
+test('#1814: a saved lamp keeps radius precedence and one linear dimmer before SVG correction', () => {
+  const resolve = (state, marker = {}) => {
+    const devices = [{ id: 'lamp', space: 's', primary: 'light.desk', entities: ['light.desk'],
+      marker: { id: 'lamp', binding: 'device:lamp', ...marker } }];
+    return resolveGlowCandidates({
+      hass: { states: { 'light.desk': { state, attributes: { brightness: 64, rgb_color: [255, 0, 0] } } } },
+      devices, spaceId: 's', defaultColor: '#ffffff', paletteAlpha: .85,
+      defaultRadiusUnits: 1200, cellCm: 5, gridPitch: 20, position: () => ({ x: 25, y: 75 }),
+    })[0];
+  };
+  const inherited = resolve('on');
+  assert.equal(inherited.radius, 1200);
+  assert.equal(inherited.appearance.intensity, .85 * (64 / 255));
+  assert.ok(inherited.appearance.alpha > inherited.appearance.intensity);
+  const local = resolve('on', { glow_radius_cm: 100, glow_color: { c: '#123456', bri: .2 } });
+  assert.equal(local.radius, 400);
+  assert.equal(local.appearance.c, '#123456');
+  assert.equal(local.appearance.intensity, .85 * .2);
+  assert.equal(resolve('on', { glow_color: { c: '#00ff00' } }).appearance.intensity, inherited.appearance.intensity);
+  for (const state of ['off', 'unavailable']) assert.equal(resolve(state)?.appearance ?? null, null);
+});

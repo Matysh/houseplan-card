@@ -324,7 +324,7 @@ the wall cut minus that thickness. Lowering the cut keeps any existing saved
 elevation and uses automatic placement while that elevation does not fit.
 The flat view and editors retain their plan coordinates. In WebGL a lamp emits at its explicit height and a strip at the top
 of its core. In Auto both emit at the wall cut. [Light](LIGHT.md) describes
-the spatial radius and the shadow calculation.
+relative power, spatial falloff and the shadow calculation.
 
 Contact components in 3D use only edges between neighbours on the same level.
 Their visible wall-contact outlines additionally require overlap between the

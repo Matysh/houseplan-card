@@ -25,6 +25,7 @@ import { DEVICE_ACTIVITY_BLUE } from '../device-pulse';
 import type { HpColorOpacity } from '../hp-color-opacity';
 import { deviceBatteryModeOf, showDeviceBatteryOf } from '../device-battery-settings';
 import { ledStripsByMarker } from '../led-strip-gate';
+import { LED_DEFAULT_RADIUS_CM } from '../led-strip-geometry';
 import { toggleEntityCandidates } from '../device-toggle';
 import { recommendedValueBadgeSource, valueBadgeCandidates, valueBadgeSourceFromKey, valueBadgeSourceKey } from '../device-value-badge';
 import { forcedLightEntityOf, hasOwnStatefulLightSource, ownControllableEntities, persistedExternalControls, resolveDeviceLightSettings } from '../devices';
@@ -537,8 +538,12 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
           : nothing])}</div>`
       : nothing;
     const owner = dialogSession(this.host, 'marker');
+    const strip = previewDevice && ledStripsByMarker(this.host._model.find(space => space.id === previewDevice.space)).has(previewDevice.id);
+    const defaultRadius = strip
+      ? String(this.host._imperial ? Math.round(LED_DEFAULT_RADIUS_CM / 30.48 * 10) / 10 : LED_DEFAULT_RADIUS_CM / 100)
+      : this.host._glowRadiusPlaceholder;
     const radiusInput = radiusInputs.get(this.host);
-    const radiusValue = radiusInput && radiusInput.owner === owner ? radiusInput.raw : d.glowRadius || this.host._glowRadiusPlaceholder;
+    const radiusValue = radiusInput && radiusInput.owner === owner ? radiusInput.raw : d.glowRadius || defaultRadius;
     const light = formCard({
       id: 'light',
       title: st('marker.section_light'),
@@ -601,10 +606,10 @@ export function renderMarkerDialog(this: HouseplanEditorRuntime): TemplateResult
           ${field({
             label: t('marker.glow_radius_label'), htmlFor: 'marker-glow-radius',
             error: problemFor('marker-glow-radius') ? st(problemFor('marker-glow-radius')!.message) : undefined, help: this._help('marker.glow_radius.help'),
-            hint: d.glowRadius.trim() ? undefined : st('marker.glow_radius_empty_hint', { v: `${this.host._glowRadiusPlaceholder} ${unit}` }),
+            hint: d.glowRadius.trim() ? undefined : st('marker.glow_radius_empty_hint', { v: `${defaultRadius} ${unit}` }),
             control: unitInput({
               id: 'marker-glow-radius', unit, min: this.host._imperial ? 10 / 30.48 : .1, max: this.host._imperial ? 10000 / 30.48 : 100, step: 'any', value: radiusValue, wide:true,
-              placeholder: this.host._glowRadiusPlaceholder, ariaLabel: t('marker.glow_radius_label'),
+              placeholder: defaultRadius, ariaLabel: t('marker.glow_radius_label'),
               disabled: glowSourceDisabled && !problemFor('marker-glow-radius'),
               describedBy: glowSourceDisabled || passiveSource ? 'marker-glow-disabled-hint' : undefined,
               invalid: !!problemFor('marker-glow-radius'),

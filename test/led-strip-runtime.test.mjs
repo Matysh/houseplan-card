@@ -456,6 +456,7 @@ test('#784/AC9: the frame gives every strip the 30 cm default, not the shared ra
     scene: null, polygons: [], glowFor: () => true, inRoom: () => false, showHidden: false,
   });
   assert.equal(frame.views.length, 1, 'the unbound strip is not a View strip');
+  assert.equal(frame.views[0].appearance.intensity, .7, 'one palette factor before SVG gamma');
   assert.ok(Math.abs(frame.views[0].radius - (30 / 5) * (1000 / 240)) < 1e-9, `radius ${frame.views[0].radius}`);
 });
 

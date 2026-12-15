@@ -208,7 +208,7 @@
   "marker.room_hint_override": "Remplace le placement par zone de l’appareil.",
   "marker.light_role_seg_always": "Toujours",
   "marker.light_role_seg_never": "Jamais",
-  "marker.glow_radius_empty_hint": "Rayon des réglages généraux utilisé ({v}).",
+  "marker.glow_radius_empty_hint": "Valeur par défaut ({v}).",
   "marker.icon.help": "Vide signifie automatique : l’icône vient des règles d’icônes de cet appareil. Choisissez-en une pour remplacer, ou épinglez le choix automatique.",
   "marker.icon.help.aria": "Aide : icône du marqueur",
   "marker.height.label": "Hauteur au-dessus du sol (3D uniquement)",
