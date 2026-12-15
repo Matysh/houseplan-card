@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2512,
+  "revision": 2513,
   "active": "beta213b4-20261216",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -726276,7 +726276,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.3-beta.4",
@@ -738564,7 +738564,8 @@
           "en": "## v2.1.3-beta.4 — 2026-12-16\n\n- In 3D, stairs going down now open into the floor. Spiral stairs can go up or down in either winding direction and use models from the furniture catalog. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)\n- The furniture catalog builder detects incorrectly scaled vertex colors that made Monitor and keyboard look black in 3D. [#1818](https://github.com/Matysh/houseplan-card/issues/1818)\n\n- In 3D, Zigbee arrows keep the same thickness relative to device icons at every grid spacing. [#1817](https://github.com/Matysh/houseplan-card/issues/1817)\n- Zooming, orbiting and panning a lit 3D plan are faster. Light still fades gradually and shadows retain their softness. [#1816](https://github.com/Matysh/houseplan-card/issues/1816)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.3-beta.4"
     }
   },
   "published": {
@@ -745669,7 +745670,8 @@
     "ship-review:result:d806edd1-efb3-41dd-b627-14b5f821a593": "8644b9f75732da49ef2dbe5eebaf0ba5f76b45dd6af3f7ae7d0457adc841f2a3",
     "beta213b4-20261216:publish:runner-report": "1e44ddf85ab43ab71491ebc5e8cad8ff9fbefbe293f8856cca16fef09a9d1909",
     "beta213b4-20261216:publish:metrics": "434753268d2fdd6c3b8f72892a92907c6af39806a89127fb76ef9ffad2163e01",
-    "beta213b4-20261216:publish:prepared:1d72dff0-6996-4956-8186-2a610b0af2b9": "3f2c2f93dafc640d79c0971d081d46c873412c9d96edc470e2de924257c7a776"
+    "beta213b4-20261216:publish:prepared:1d72dff0-6996-4956-8186-2a610b0af2b9": "3f2c2f93dafc640d79c0971d081d46c873412c9d96edc470e2de924257c7a776",
+    "beta213b4-20261216:publish:started:2512": "1c82a90f89f78133fcd4f16d01d25b2a80ebe481dfc421fb8818cace2bc03a48"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
