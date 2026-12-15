@@ -1,12 +1,14 @@
-<!-- release: v2.1.3-beta.2 -->
-## House Plan 2.1.3-beta.2
+<!-- release: v2.1.3-beta.3 -->
+## House Plan 2.1.3-beta.3
 
-- В 3D свет от ламп и LED-лент теперь затухает с учётом высоты. В режиме «Авто» свет исходит с уровня среза стен. Если лента с малым радиусом перестала освещать пол, проверьте высоту и радиус света. [#1808](https://github.com/Matysh/houseplan-card/issues/1808)
-- Карту из штатной интеграции Roborock можно вручную совместить с планом в настройках пылесоса. Для привязки достаточно изображения карты. Положение робота и маршрут появятся, если устройство передаёт эти данные. [#1809](https://github.com/Matysh/houseplan-card/issues/1809)
+В 3D «Радиус свечения» теперь регулирует мощность ламп и LED-лент. Свет плавно слабеет с расстоянием. Например, лампа на высоте 1,4 м с радиусом 1 м теперь освещает пол под собой. Увеличьте значение, чтобы сделать свет ярче и подсветить дальние детали.
 
-## English
+Сохранённые настройки остаются в силе. В 2D и на карточке Static радиус по-прежнему задаёт размер светового пятна. [#1814](https://github.com/Matysh/houseplan-card/issues/1814)
 
-- In 3D, light from lamps and LED strips now fades with distance in all three dimensions. Auto places the light source at the wall cut height. If a short-range strip no longer lights the floor, check its height and light radius. [#1808](https://github.com/Matysh/houseplan-card/issues/1808)
-- You can now align a map from the built-in Roborock integration with your floor plan in the vacuum settings. A map image is enough for alignment. The robot’s position and route appear when the device supplies them. [#1809](https://github.com/Matysh/houseplan-card/issues/1809)
+### English
 
-[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.1.3-beta.2/docs/CHANGELOG.md#v213-beta2--2026-12-15)
+In 3D, Glow radius now controls the light output of lamps and LED strips. Light fades gradually with distance. For example, a lamp 1.4 m above the floor with a radius of 1 m now lights the floor below it. Increase the value to brighten the room and bring out distant details.
+
+Your saved settings still apply. In 2D and on the Static card, the radius still sets the size of the light pool. [#1814](https://github.com/Matysh/houseplan-card/issues/1814)
+
+[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.1.3-beta.3/docs/CHANGELOG.md#v213-beta3--2026-12-15)
