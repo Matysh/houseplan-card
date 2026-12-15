@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1810,
+  "baseStable": "v2.1.2",
+  "category": "infra",
+  "rationale": "Only the existing opening drag regression test changed. The editor and shipped behavior are unchanged.",
+  "summary": {
+    "ru": "Исправлен тест отмены переноса проёма. Он проверяет, что редактор игнорирует только запоздалый клик и открывает свойства по следующему двойному клику (#1810).",
+    "en": "Fixed the opening drag cancellation test to verify that the editor ignores only the trailing click and opens properties on the next double-click (#1810)."
+  }
+}
