@@ -67,9 +67,15 @@ test('#1097 cancel retires queued moves, stale pointer and late up cannot write'
             runtime._cancelOpeningDrag();
         flushHouseplanPointerMove(host, 'opening');
         runtime._opPointerUp(event(600, 100, 'pointerup'), opening);
-        let dialogs = 0; runtime._editOpening = () => { dialogs++; };
-        runtime._opClick(event(600, 100, 'click'), opening);
-        assert.equal(dialogs, 0, 'cancelled pointer tail cannot open a dialog');
+        // Select edits on the second click. An ordinary click would pass even
+        // if the cancelled drag no longer suppressed its trailing click.
+        const dialogs = [];
+        runtime._editOpening = target => dialogs.push(target.id);
+        const doubleClick = () => runtime._opClick({ ...event(600, 100, 'click'), detail: 2 }, opening);
+        doubleClick();
+        assert.deepEqual(dialogs, [], `${terminal}: suppress the click after cancellation`);
+        doubleClick();
+        assert.deepEqual(dialogs, [opening.id], `${terminal}: suppress only one click`);
         assert.equal(host._opDrag, null);
         assert.deepEqual(opening, before);
         assert.equal(host._cfgEpoch, 7);
