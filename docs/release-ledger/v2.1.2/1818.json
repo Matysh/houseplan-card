@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1818,
+  "baseStable": "v2.1.2",
+  "category": "stable-fix",
+  "rationale": "The furniture catalog recommended in v2.1.2 shipped truncated vertex colors. The separate catalog update 2026.12.15.1 restores them and the catalog builder rejects that export error.",
+  "summary": {
+    "ru": "В каталоге мебели 2026.12.15.1 у модели «Монитор и клавиатура» снова видны выбранные цвета экрана, рамки и периферии в 3D.",
+    "en": "Furniture catalog 2026.12.15.1 restores the selected screen, frame and accessory colors on Monitor and keyboard in 3D."
+  }
+}
