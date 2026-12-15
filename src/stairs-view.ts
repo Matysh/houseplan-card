@@ -79,6 +79,8 @@ export class StairViewRuntime {
     return stairList((this.owner._curSpaceCfg as { stairs?: unknown } | null)?.stairs);
   }
 
+  public hasSpiral(): boolean { return this.stairs.some(stair => stair.kind === 'spiral'); }
+
   public pointerDown(event: PointerEvent): void {
     this.suppressClick = false;
     if (event.pointerType === 'touch') {
@@ -102,6 +104,19 @@ export class StairViewRuntime {
   public clearGesture(): void {
     this.press = null;
     this.suppressClick = false;
+  }
+
+  public navigate(id: string, renderedSpace = this.owner._space): boolean {
+    if (this.owner._suppressClick || this.suppressClick || this.owner._mode !== 'view'
+        || this.owner._space !== renderedSpace) return false;
+    // Validate the live target for keyboard, SVG and 3D picks alike.
+    const current = this.stairs.find(item => item.id === id);
+    if (!current || stairTargetState(current, renderedSpace,
+      new Set(this.owner._model.map(item => item.id)), this.owner._hasFixedFloor) !== 'active') return false;
+    const target = current.target_space_id!;
+    this.owner._tabClick(target);
+    if (this.owner._mode === 'view' && this.owner._space === target && target !== renderedSpace) this.arrive(renderedSpace, target);
+    return true;
   }
 
   public volumeItems(camera:IsoCamera):Map<string,StairVolume> {
@@ -143,19 +158,13 @@ export class StairViewRuntime {
         this.owner._showTip(event, this.owner._t('stairs.tooltip_navigate', { title: targetTitle }), '');
       };
       const navigate = (event: Event): void => {
+        // The SVG proxy also covers pieces hidden by the floor or walls.
+        // Real pointer clicks in 3D belong only to the depth-tested capture
+        // handler. Keep this focus target for keyboard and assistive clicks.
+        if (volume && event.type === 'click' && (event as MouseEvent).detail) return;
         event.stopPropagation();
         if (event.type === 'keydown') this.suppressClick = false;
-        if (!active || this.owner._suppressClick || this.suppressClick
-            || !stair.target_space_id) return;
-        // Recheck current ownership; a retained old DOM callback is not a link
-        // on a different floor or under a newly fixed/deleted target.
-        if (this.owner._mode !== 'view' || this.owner._space !== renderedSpace) return;
-        const current = this.stairs.find(item => item.id === stair.id);
-        if (!current || stairTargetState(current, renderedSpace,
-          new Set(this.owner._model.map(item => item.id)), this.owner._hasFixedFloor) !== 'active') return;
-        const target = current.target_space_id!;
-        this.owner._tabClick(target);
-        if (this.owner._mode === 'view' && this.owner._space === target && target !== renderedSpace) this.arrive(renderedSpace, target);
+        if (active && stair.target_space_id) this.navigate(stair.id, renderedSpace);
       };
       const highlight = arrival && stair.target_space_id === arrival.from;
       const volume = volumes?.get(stair.id);

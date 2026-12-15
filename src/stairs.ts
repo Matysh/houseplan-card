@@ -92,6 +92,8 @@ export interface StraightStair extends StairCommon {
 export interface SpiralStair extends StairCommon {
   kind: 'spiral';
   direction: SpiralStairDirection;
+  /** Travel along the arrow. Existing spirals always go up. */
+  descending?: boolean;
   radius: number;
 }
 
@@ -206,6 +208,7 @@ export function isStair(value: unknown): value is Stair {
   if (Math.abs(Number(item.x)) > CANVAS_LIMIT || Math.abs(Number(item.y)) > CANVAS_LIMIT
       || Math.abs(Number(item.angle)) > 360) return false;
   if (item.target_space_id != null && typeof item.target_space_id !== 'string') return false;
+  if ('descending' in item && (item.kind !== 'spiral' || typeof item.descending !== 'boolean')) return false;
   const validSize = (entry: unknown): boolean => {
     const size = finite(entry) ?? 0;
     return size > 0 && size <= CANVAS_LIMIT;

@@ -6,6 +6,7 @@ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, Doub
   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
   PlaneGeometry, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
 import { difference, intersection, union, type Geom } from 'polyclip-ts';
+import { geometryArea } from './physical-geometry';
 import { gridVisualUnits } from './grid-scale';
 import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
 import type { IsoWallBaseEntry } from './floor-geometry-frame';
@@ -18,7 +19,7 @@ import { workstationParts } from './iso-lab-workstation';
 import { isoDisplayWallHeight, type PlanPoint, type ViewRect } from './iso-projection';
 import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
 import type { IsoRenderScene } from './iso-scene-geometry';
-import type { DecorFurniture, DecorModel3d } from './editors/decor/types';
+import type { DecorFurniture, DecorModel3d, StockFurnitureModel } from './editors/decor/types';
 import type { SpaceDisplay } from './logic';
 import { stairRail } from './stair-rail';
 import type { stairFinishes } from './stairs';
@@ -136,7 +137,7 @@ export interface Plan3dWorldInput {
   modelAssets?: ReadonlyMap<string, LoadedModelAsset>;
   modelAssetRevision?: string | number;
   roofWindows?: import('./roof-window-geometry').RoofWindow[];
-  stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string; finishes?: ReturnType<typeof stairFinishes> }[];
+  stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string; finishes?: ReturnType<typeof stairFinishes>; catalog?: boolean }[];
   ribbons?: readonly Plan3dLedRibbon[];
   cellCm: number;
   visualScale: number;
@@ -152,6 +153,68 @@ function polygons(value: unknown): readonly Polygon[] {
     throw new Error('Invalid world geometry');
   }
   return value;
+}
+
+/** A single plan-space aperture for the depth surface, room fills, contacts
+ * and mapped floor layers. No camera-dependent masks or extra pick planes. */
+class StairWells {
+  private readonly holes: Geom[];
+  private readonly cuts = new WeakMap<object, readonly Polygon[]>();
+  private readonly overlaps = new WeakMap<object, Map<PlanPoint[], number>>();
+
+  constructor(readonly outlines: readonly PlanPoint[][] = []) {
+    this.holes = outlines.map(ring => [ring] as Geom);
+  }
+
+  // Use the uncut floors. A flight straddling a doorway belongs to the
+  // room containing most of its footprint, even if its centre is in a wall.
+  floorColor(outline: PlanPoint[], rooms: readonly Plan3dRoom[], paper: string): string {
+    let owner: Plan3dRoom | undefined, largest = 0;
+    for (const room of rooms) {
+      const shape = room.geometry as object;
+      let areas = this.overlaps.get(shape);
+      if (!areas) this.overlaps.set(shape, areas = new Map());
+      let area = areas.get(outline);
+      if (area === undefined) {
+        const floor = polygons(shape);
+        area = floor.length ? geometryArea(intersection(floor as Geom, [outline] as Geom)) : 0;
+        areas.set(outline, area);
+      }
+      if (area > largest) { largest = area; owner = room; }
+    }
+    if (!owner || owner.opacity <= 0) return paper;
+    if (owner.opacity >= 1) return owner.color;
+    // Bake the translucent room tint over its base so steps stay solid.
+    return colorString(new Color(paper).convertLinearToSRGB()
+      .lerp(new Color(owner.color).convertLinearToSRGB(), owner.opacity).convertSRGBToLinear());
+  }
+
+  cut(source: unknown): readonly Polygon[] {
+    if (!this.holes.length) return polygons(source);
+    const cached = this.cuts.get(source as object);
+    if (cached) return cached;
+    const shape = polygons(source);
+    const result = shape.length ? difference(shape as Geom, ...this.holes) : shape;
+    this.cuts.set(shape, result);
+    return result;
+  }
+
+  /** Map the cut pieces back into the original rotated image, keeping the
+   * texels on either side of the opening exactly where they were. */
+  plane({ x, y, w, h }: ViewRect, angle: number): BufferGeometry {
+    const cx = x + w / 2, cy = y + h / 2;
+    const a = angle * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    const rect = [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]]
+      .map(([u, v]) => [cx + c*u - s*v, cy + s*u + c*v]);
+    const geo = planFaceMesh(this.cut([[rect]]).map(polygon => horizontal(polygon, 0)));
+    const pos = geo.getAttribute('position'), uv = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      const dx = pos.getX(i) - cx, dy = pos.getZ(i) - cy;
+      uv[2*i] = .5 + (dx*c + dy*s) / w;
+      uv[2*i+1] = .5 - (dy*c - dx*s) / h;
+    }
+    return geo.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  }
 }
 
 // Keep a narrow overlap along every cut, including holes and door tunnels.
@@ -262,9 +325,9 @@ function faceInk(faces: readonly Face[], color: string, opacity: number): LineSe
   return lineInk(edges, color, opacity);
 }
 
-function wallInk(shell: ReturnType<typeof plan3dWallShell>, top: Paint, side: Paint): LineSegments[] {
+function wallInk(shell: ReturnType<typeof plan3dWallShell>, top: Paint, side: Paint, wells: StairWells): LineSegments[] {
   const positions = (points: number[]) => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
-  const { cap, base, vertical } = plan3dWallInk(shell.bands, shell.varied);
+  const { cap, base, vertical } = plan3dWallInk(shell.bands, shell.varied, wells.outlines);
   const inks: LineSegments[] = [];
   if (top.opacity > 0 && cap.length) inks.push(lineInk(positions(cap), edgeTone(top.color), .54 * top.opacity));
   if (side.opacity > 0 && (base.length || vertical.length))
@@ -409,6 +472,7 @@ export class Plan3dWorld {
   private readonly rooms = new Group();
   private readonly exposedFloor = new Group();
   private floorKey: readonly unknown[] = [];
+  private wells = new StairWells();
   private readonly roomMeshes = new Map<string, { geometry: unknown; mesh: Mesh<BufferGeometry, MeshBasicMaterial> }>();
   private readonly backdrop = new Group();
   private readonly floorInk = new Group();
@@ -526,7 +590,7 @@ export class Plan3dWorld {
     }
     const { x, y, w, h } = box;
     const modelShadows=this.labModels.shadows;
-    const key = [floor, x, y, w, h, this.labModels.shadowKey];
+    const key = [floor, this.wells, x, y, w, h, this.labModels.shadowKey];
     const density = Math.min(2, 1024 / Math.max(w, h));
     const width = Math.ceil(w * density), height = Math.ceil(h * density);
     if (same(key, this.contactKey) && sameContactShadows(this.paintedContactShadows, dots, w / width, h / height)) return;
@@ -597,7 +661,7 @@ export class Plan3dWorld {
     this.contactTexture.colorSpace = SRGBColorSpace;
     // Reuse the floor's exact triangles, rather than a large coplanar quad
     // whose interpolated depth can fight the floor at close zoom.
-    const geometry = planFaceMesh(polygons(floor).map(polygon => horizontal(polygon, 0)));
+    const geometry = planFaceMesh(this.wells.cut(floor).map(polygon => horizontal(polygon, 0)));
     const positions = geometry.getAttribute('position');
     const uv = new Float32Array(positions.count * 2);
     for (let i = 0; i < positions.count; i++) {
@@ -839,29 +903,77 @@ export class Plan3dWorld {
     });
   }
 
-  private updateStairs(stairs: NonNullable<Plan3dWorldInput['stairs']>, unit: number): void {
-    const key = stairs.flatMap(({ id, volume, color, finishes }) =>
-      [id, volume, color, finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, unit]);
+  private updateStairs(stairs: NonNullable<Plan3dWorldInput['stairs']>, unit: number,
+    rooms: readonly Plan3dRoom[], floor: Paint, wall: Paint): void {
+    const key: unknown[] = stairs.flatMap(({ id, volume, color, finishes, catalog }) =>
+      [id, volume, color, finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, catalog, unit]);
+    const treads = stairs.map(({ volume }) => volume.descending
+      ? this.wells.floorColor(volume.footprint, rooms, floor.color) : undefined);
+    if (this.wells.outlines.length) key.push(wall.color, wall.lit, floor.grain, ...treads);
     if (same(key, this.stairKey)) return;
-    const meshes = stairs.flatMap(({ id, volume, color, finishes }) => {
+    const meshes = stairs.flatMap(({ id, volume, color, finishes, catalog }, flight) => {
+      if (catalog && !volume.descending) return [];
       const pigment = new Color(color);
       const top = colorString(new Color('#f7fbfc').lerp(pigment, .12));
       const side = colorString(new Color('#e4edf0').lerp(pigment, .16));
       const faces = [true, false].map(cap => volume.faces.filter(face => face.cap === cap).map(face => [face.vertices]));
-      const finishedFaces = finishes ? [volume.faces.filter(face => face.name.startsWith('tread-') && face.cap),
+      const finishedFaces = catalog ? [[], [], volume.faces.filter(face => face.name.startsWith('well-')).map(face => [face.vertices])]
+        : finishes || volume.descending ? [volume.faces.filter(face => face.name.startsWith('tread-') && face.cap),
         volume.faces.filter(face => face.name.startsWith('riser-') || face.name.startsWith('tread-') && !face.cap),
         volume.faces.filter(face => !face.name.startsWith('riser-') && !face.name.startsWith('tread-'))]
         .map(group => group.map(face => [face.vertices])) : faces;
-      const solid = finishedFaces.map((surfaces, index) => {
-        const material = finishes ? [finishes.tread, finishes.riser, finishes.frame][index] : index ? side : top;
-        const mesh = this.mesh(planFaceMesh(surfaces), [{ color: material, opacity: finishes ? 1 : index ? .34 : .47, lit: true }]);
+      const solid: Mesh[] = finishedFaces.flatMap((surfaces, index) => {
+        if (!surfaces.length) return [];
+        const material = volume.descending ? [treads[flight]!, finishes?.riser ?? '#88949b', wall.color][index]
+          : finishes ? [finishes.tread, finishes.riser, finishes.frame][index] : index ? side : top;
+        const lining = volume.descending && index === 2;
+        const geometry = planFaceMesh(surfaces);
+        const mesh = this.mesh(geometry, [{ color: material, opacity: finishes || volume.descending ? 1 : index ? .34 : .47,
+          lit: lining ? wall.lit : true, shadeSides: lining, front: volume.descending,
+          grain: lining ? wall.grain : volume.descending && index === 0 ? floor.grain : undefined }]);
+        if (volume.descending) {
+          // Less ambient light reaches the lower steps. Continuous vertex
+          // shading on the lining keeps the well seamless from either end.
+          const positions = geometry.getAttribute('position');
+          const colors = new Float32Array(positions.count * 3);
+          for (let i = 0; i < positions.count; i++) {
+            const depth = Math.min(1, Math.max(0, -positions.getY(i) / volume.height));
+            colors.fill(1 - .88 * depth, i * 3, i * 3 + 3);
+          }
+          geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+          (mesh.material as MeshBasicMaterial).vertexColors = true;
+          mesh.userData.hpLightTransparent = true;
+        }
         mesh.userData.plan3dPick = { id: `stair:${id}` };
         return mesh;
       });
+      if (volume.descending) {
+        // A cutaway has no basement to hide the flight beyond the building
+        // silhouette. Only rays entering through the open top may see it.
+        // Outward faces also mask picking from outside, without casting light.
+        // Mirror the actual well on the outside. A full-height cylinder
+        // would still write a hairline of depth through the landing.
+        let shell: BufferGeometry;
+        if (volume.opening) {
+          shell = planFaceMesh(volume.faces
+            .filter(face => face.name === 'well-side' || face.name === 'well-bottom')
+            .map(face => [[...face.vertices].reverse()]));
+        } else {
+          shell = planPrismMesh([[volume.footprint]], -volume.height, 0);
+          const top = shell.groups[0].count;
+          shell.setDrawRange(top, shell.getAttribute('position').count - top);
+        }
+        const mask = new Mesh(shell, new MeshBasicMaterial({ colorWrite: false, side: FrontSide }));
+        mask.renderOrder = -.5;
+        mask.userData.hpLightTransparent = true;
+        solid.unshift(mask);
+      }
+      if (catalog) return solid;
       const ink = volume.kind === 'straight'
         ? lineInk(new BufferGeometry().setAttribute('position',
-          new Float32BufferAttribute(straightStairInk(volume.faces), 3)), color, .3)
-        : faceInk(faces.flat(), color, .3);
+          new Float32BufferAttribute(volume.descending ? volume.faces.filter(f => f.cap).flatMap(({ vertices }) =>
+            [vertices[0], vertices[3]].flatMap(([x,y,z]) => [x,z,y])) : straightStairInk(volume.faces), 3)), color, .3)
+        : faceInk(volume.faces.filter(face => !face.name.startsWith('well-')).map(face => [face.vertices]), color, .3);
       const rails = stairRail(volume, unit).flatMap((surfaces, index) => {
         if (!surfaces.length) return [];
         const color = index ? finishes?.handrail ?? '#ae9273' : finishes?.posts ?? '#494b49';
@@ -1042,10 +1154,9 @@ export class Plan3dWorld {
   }
 
   private planarInk(texture: Texture, { x, y, w, h }: ViewRect, angle: number, opacity: number, order: number, lit = true, elevation = 0): Mesh {
-    const geometry = new PlaneGeometry(w, h);
-    geometry.rotateX(-Math.PI / 2);
-    geometry.rotateY(-angle * Math.PI / 180);
-    geometry.translate(x + w / 2, 0, y + h / 2);
+    const geometry = elevation === 0 && this.wells.outlines.length
+      ? this.wells.plane({ x, y, w, h }, angle)
+      : new PlaneGeometry(w, h).rotateX(-Math.PI / 2).rotateY(-angle * Math.PI / 180).translate(x + w / 2, 0, y + h / 2);
     const depth = elevation === 0 ? FLOOR_OVERLAY_DEPTH
       : { polygonOffset: true, polygonOffsetFactor: -(order + 4), polygonOffsetUnits: -(order + 4) };
     const options = { map: texture, opacity, transparent: true, depthWrite: false, ...depth };
@@ -1058,7 +1169,7 @@ export class Plan3dWorld {
   }
 
   presentRoomHover(input: Plan3dRoomHover | undefined, scale: number, sectionHeight: number): boolean {
-    const key = input ? [input.fillD, input.outlineD, input.accent, scale, sectionHeight,
+    const key = input ? [this.wells, input.fillD, input.outlineD, input.accent, scale, sectionHeight,
       input.bounds.x, input.bounds.y, input.bounds.w, input.bounds.h] : [];
     if (same(key, this.roomHoverKey)) return false;
     this.roomHoverKey = key;
@@ -1105,7 +1216,7 @@ export class Plan3dWorld {
 
   private updateWallBase(input: WallBase | null | undefined, display: SpaceDisplay, cellCm: number): void {
     const bounds = input?.bounds;
-    const key = input && bounds ? [input.paths, bounds.x, bounds.y, bounds.w, bounds.h,
+    const key = input && bounds ? [this.wells, input.paths, bounds.x, bounds.y, bounds.w, bounds.h,
       display.color, display.wallFill.c, display.wallFill.a, cellCm] : [];
     if (same(key, this.wallBaseKey)) return;
     this.wallBaseKey = key;
@@ -1242,7 +1353,7 @@ export class Plan3dWorld {
   }
 
   private updateFloorInk(input: Plan3dFloorInk | undefined): void {
-    const key = input?.key ?? [];
+    const key = input ? [this.wells, ...input.key] : [];
     if (same(key, this.floorInkKey)) return;
     this.floorInkKey = key;
     this.cancelFloorDetail();
@@ -1389,22 +1500,33 @@ export class Plan3dWorld {
 
   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
-    const previousModels = this.labModels.shadowKey;
-    this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
-      input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
-    if (this.labModels.shadowKey !== previousModels) {
-      this.registerModels();
-    }
     this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
     const paper = contrastColors?.paper ?? input.paper;
     this.light.setUnitsPerCm(gridVisualUnits(1, cellCm), GRID_PITCH / cellCm);
     this.light.set(input.lights, physical.openings);
+    const outlines = (input.stairs ?? []).filter(({ volume }) => volume.descending).map(({ volume }) => volume.opening ?? volume.footprint);
+    if (!same(this.wells.outlines, outlines)) {
+      this.wells = new StairWells(outlines);
+      if (input.backdrop) this.backdropKey = undefined;
+    }
+    const previousModels = this.labModels.shadowKey;
+    const models = input.modelShapes ?? [];
+    const spirals = (input.stairs ?? []).filter(({ catalog, volume }) => catalog && volume.descending);
+    const placements = !spirals.length ? models : models.map(shape => {
+      const stair = spirals.find(item => shape.id === 'stair:' + item.id);
+      if (!stair || !('stock' in shape)) return shape;
+      const tread = this.wells.floorColor(stair.volume.footprint, input.rooms, paper);
+      return { ...shape, stock: { ...(shape as StockFurnitureModel).stock, spiralFloor: tread } };
+    });
+    this.labModels.present(placements, decorWidth, decorHeight, cellCm,
+      input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
+    if (this.labModels.shadowKey !== previousModels) this.registerModels();
     this.updateBackdrop(input.backdrop);
     this.updateFloorInk(input.floorInk);
     this.updateWallBase(input.wallBase, display, cellCm);
-    const rooms = contrastColors ? [] : input.rooms;
+    const rooms = contrastColors ? [] : outlines.length
+      ? input.rooms.map(room => ({ ...room, geometry: this.wells.cut(room.geometry) })) : input.rooms;
     this.updateRooms(rooms);
-    this.updateStairs(input.stairs ?? [], gridVisualUnits(1, cellCm));
     this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
     const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,
@@ -1422,12 +1544,13 @@ export class Plan3dWorld {
     const palette = isoOpeningMaterialVars(display.openingAccent3d?.c, display.openingAccent3d?.a);
     const styleKey = [cellCm, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
       display.openingAccent3d?.c, display.openingAccent3d?.a];
-    const structureKey = [physical, paper, !!contrastColors, ...styleKey];
+    const structureKey = [physical, this.wells, paper, !!contrastColors, ...styleKey];
     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
+    this.updateStairs(input.stairs ?? [], gridVisualUnits(1, cellCm), contrastColors ? [] : input.rooms, floor, side);
     if (!same(this.structureKey, structureKey)) {
       const wallHeight = (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm));
-      const base = polygons(physical.floor);
-      this.groundShadow(base, visualScale);
+      const base = this.wells.cut(physical.floor);
+      this.groundShadow(polygons(physical.floor), visualScale);
       const walls = polygons(physical.walls);
       const authoredMasonry = new Set(physical.openingSurfaces.filter(surface =>
         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
@@ -1450,7 +1573,7 @@ export class Plan3dWorld {
       // Preserve floor-before-walls order even if switching opacity replaces its material.
       meshes[0].renderOrder = -1;
       this.replace(this.structure, meshes);
-      const edges = [...wallInk(shell, top, side), ...revealInk(surfaces, side)];
+      const edges = [...wallInk(shell, top, side, this.wells), ...revealInk(surfaces, side)];
       if (contrastColors) for (const edge of edges) {
         const material = edge.material as LineBasicMaterial;
         material.color.set(paper); material.opacity = 1;
@@ -1458,7 +1581,7 @@ export class Plan3dWorld {
       this.replace(this.architecture, edges);
       this.structureKey = structureKey;
     }
-    this.updateFloor(this.structure.children[0] as Mesh, physical.floor, floor, rooms);
+    this.updateFloor(this.structure.children[0] as Mesh, this.wells.cut(physical.floor), floor, rooms);
 
     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
       ? panels.filter(panel => !panel.lift) : panels;

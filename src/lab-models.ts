@@ -409,9 +409,29 @@ export class LabModelWorld {
       const stock = 'stock' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).stock : undefined;
       const ambientMaterials: ModelMaterial[] = [];
       const parts: {part: Mesh; original: Material}[] = [];
-      let eligible = !!stock && !!this.physical && contrastInk === undefined && separated.has(sh.id);
-      const sx=sh.w*width/s[0],sy=sh.height_cm*unit/s[1],sz=sh.h*depth/s[2];
-      if(a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
+      const spiral = stock?.spiral;
+      let eligible = !!stock && !spiral && !!this.physical && contrastInk === undefined && separated.has(sh.id);
+      // Handrails extend above the landing. Fit the rise to the last tread,
+      // not the bounding box of the complete GLB.
+      let rise = s[1], treadCount = 0;
+      if (spiral) root.traverse(part => {
+        if (!(part instanceof Mesh) || part.material.name !== 'furn.tread') return;
+        if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
+        const top = part.geometry.boundingBox.max.y - min[1];
+        if (top > 0) rise = top;
+        const pos = part.geometry.getAttribute('position'), normal = part.geometry.getAttribute('normal');
+        const levels = new Set<number>();
+        for (let i = 0; i < pos.count; i++) {
+          if (normal?.getY(i) > .99) levels.add(Math.round(pos.getY(i) * 1e5));
+        }
+        treadCount = levels.size;
+      });
+      // The room floor is an additional landing. Leave one rise down to
+      // the first tread while keeping the foot at the configured depth.
+      const span = spiral === 'down' && treadCount ? rise * (1 + 1 / treadCount) : rise;
+      const diameter = spiral ? Math.max(s[0], s[2]) * (spiral === 'down' ? 1.002 : 1) : 0;
+      const sx=sh.w*width/(diameter || s[0]),sy=sh.height_cm*unit/span,sz=sh.h*depth/(diameter || s[2]);
+      if(spiral !== 'down' && a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
         angle:(sh.angle??0)*Math.PI/180,elevation:Math.max(0,sh.elevation_cm),unit,
         flip_h: !!sh.flip_h, flip_v: !!sh.flip_v, mask:a.shadowMask,contact:a.contactMask});
       const mx = sh.flip_h ? -sx : sx, mz = sh.flip_v ? -sz : sz;
@@ -420,6 +440,11 @@ export class LabModelWorld {
       root.traverse(object => {
         if (eligible && (!object.visible || object.renderOrder || object.layers.mask !== 1)) eligible = false;
         if (!(object instanceof Mesh)) return;
+        if (spiral) object.userData.plan3dPick = { id: sh.id };
+        // Only the flight starts a rise below the room. Finish the central
+        // post just above the landing so its cap is whole at every angle.
+        if (spiral === 'down' && object.material.name === 'furn.body')
+          object.scale.y *= span / rise * 1.004;
         const source = object.material as ModelMaterial | ModelMaterial[];
         const materials = Array.isArray(source) ? source : [source];
         if (eligible) {
@@ -432,7 +457,15 @@ export class LabModelWorld {
         const contrastVertexAlpha = contrastInk !== undefined && vertexColor?.itemSize === 4;
         object.geometry = prepareModelGeometry(sourceGeometry, lit, contrastInk !== undefined, stock ? a : undefined, !!this.physical);
         const display = materials.map(material => {
-          const result = this.displayMaterial(material, contrastInk, contrastVertexAlpha);
+          const tread = spiral && material.name === 'furn.tread' && contrastInk === undefined;
+          const result = tread && this.litMaterial
+            ? this.litMaterial({color: material.color, map: material.map, side: material.side})
+            : this.displayMaterial(material, contrastInk, contrastVertexAlpha);
+          if (tread && treadCount) {
+            result.userData.hpSpiralStep = new Vector3(Math.PI * 2 / treadCount, treadCount / rise, min[1]);
+            result.userData.hpSpiralFloor = stock?.spiralFloor;
+          }
+          if (spiral === 'down') result.userData.hpSpiralDepth = sh.height_cm * unit;
           if (result instanceof MeshStandardMaterial && !this.retry)
             this.retry = () => this.present(shapes, width, depth, cellCm, assets, revision, contrastInk);
           if (stock && contrastInk === undefined) {
@@ -461,7 +494,7 @@ export class LabModelWorld {
           });
         object.material = Array.isArray(source) ? display : display[0];
         const [paint] = display;
-        if (stock && lit && contrastInk === undefined && !Array.isArray(source)) {
+        if (stock && !spiral && lit && contrastInk === undefined && !Array.isArray(source)) {
           const mesh = object as StockMesh;
           const key = physicalBatchKey(paint, paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
             : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined);
@@ -478,7 +511,7 @@ export class LabModelWorld {
         object.userData.hpLightTransparent = !!stock || materials.every(material => material.transparent);
       });
       if (eligible) candidates.push(parts);
-      if (stock && stock.opacity > 0) {
+      if (stock && stock.opacity > 0 && spiral !== 'down') {
         const shadowRoot = stockShadowGeometry(a).clone(true), shadowWrapper = new Group();
         shadowRoot.scale.copy(root.scale); shadowRoot.position.copy(root.position);
         shadowWrapper.add(shadowRoot);

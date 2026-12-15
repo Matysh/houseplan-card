@@ -754,6 +754,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 <a id="stairs"></a>
 
+&emsp;&emsp;Choose **Down** to show steps descending through an opening in the 3D floor. For spiral stairs, choose **Winding direction** separately to set the entry side. A quarter of the circle remains as a landing. A target floor is only needed for navigation.
+
 &emsp;&emsp;Choose **Stairs → Straight** or **Stairs → Spiral**, then draw on the plan like a decor shape: press, drag and release. The drag direction is the direction of ascent, the drawn extents are the size, and a plain click still places the default size. The selected stair shows a frame above the walls with corner, side and rotation handles; the cursor over a handle shows which way it moves.
 
 &emsp;&emsp;A handle resizes about the opposite side without turning or mirroring the stair and snaps the dragged side flush to a parallel wall; dragging the body snaps the nearest side to a wall (turning the stair by at most 5°) or flush to another stair; `Shift` snaps rotation to 45°. **Optimize plans** preserves the exact continuous transform.

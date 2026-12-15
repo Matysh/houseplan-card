@@ -508,13 +508,26 @@ const out = await page.evaluate(async () => {
   await saveDialog(dialog);
   const converted = stairs().find((stair) => stair.id === straight.id);
   dialog = await openStairDialog(straight.id);
+  const [travel, winding] = [...dialog.querySelectorAll('.hpf-actions[role="group"]')]
+    .filter(group => group.querySelector('button[aria-pressed]'));
+  result.spiralKeepsDescent = converted?.descending === true
+    && travel?.querySelectorAll('button')[1]?.getAttribute('aria-pressed') === 'true';
+  for (const [down, reverse] of [[0, 0], [0, 1], [1, 1], [1, 0]]) {
+    travel.querySelectorAll('button')[down].click();
+    winding.querySelectorAll('button')[reverse].click();
+    await settled();
+    result['independentTravel' + down + reverse] =
+      travel.querySelectorAll('button')[down].getAttribute('aria-pressed') === 'true'
+      && winding.querySelectorAll('button')[reverse].getAttribute('aria-pressed') === 'true';
+  }
   setDialogSelect(dialog.querySelector('[data-field="stair-type"]'), 'straight');
   await settled();
   setDialogSelect(dialog.querySelector('[data-field="stair-target"]'), 'garden');
   await saveDialog(dialog);
   const linked = stairs().find((stair) => stair.id === straight.id);
   result.kindSwitchKeepsIdentityAndLink = converted?.kind === 'spiral'
-    && linked?.kind === 'straight' && linked.target_space_id === 'garden'
+    && linked?.kind === 'straight' && linked.direction === 'backward' && !('descending' in linked)
+    && linked.target_space_id === 'garden'
     && linked.color === '#123456' && linked.fill_color === '#abcdef';
   result.handrailSurvivesKindSwitch = converted?.railing === 'both' && linked?.railing === 'both';
 

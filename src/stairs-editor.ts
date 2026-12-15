@@ -45,6 +45,7 @@ type StairDialog = {
   undercut: boolean;
   railing?: Stair['railing'];
   direction: Stair['direction'];
+  descending: boolean;
   targetSpaceId: string;
   color: string;
   opacity: number;
@@ -381,6 +382,7 @@ export class StairEditorRuntime {
       kind: stair.kind,
       ...fields,
       direction: stair.direction,
+      descending: stair.kind === 'spiral' ? stair.descending === true : stair.direction === 'backward',
       railing: stair.railing,
       undercut: stair.kind === 'straight' && stair.undercut === true,
       targetSpaceId: stair.target_space_id || '',
@@ -426,6 +428,8 @@ export class StairEditorRuntime {
         ...next, radius,
         direction: dialog.direction === 'counterclockwise' ? 'counterclockwise' : 'clockwise',
       };
+      if (dialog.descending) next.descending = true;
+      else delete next.descending;
     }
     next = {
       ...next,
@@ -748,7 +752,7 @@ export class StairEditorRuntime {
               length: stairFieldOf(converted.kind === 'straight' ? converted.length : converted.radius * 2, cellCm, imperial),
               width: stairFieldOf(converted.kind === 'straight' ? converted.width : converted.radius * 2, cellCm, imperial),
               radius: stairFieldOf(converted.kind === 'spiral' ? converted.radius : Math.max(converted.length, converted.width) / 2, cellCm, imperial),
-              direction: converted.direction,
+              direction: kind === 'straight' ? (dialog.descending ? 'backward' : 'forward') : converted.direction,
             });
           }}>
           <option value="straight" ?selected=${dialog.kind === 'straight'}>${this.owner._t('stairs.straight')}</option>
@@ -757,7 +761,8 @@ export class StairEditorRuntime {
         ${dialog.kind === 'straight'
           ? html`${field('length', 'stairs.length')}${field('width', 'stairs.width')}`
           : field('radius', 'stairs.radius')}
-        <label for="native-stair-rail">${this.owner._t('stairs.railing')}</label>
+        <label for="native-stair-rail">${this.owner._t(dialog.descending
+          ? 'stairs.railing_down' : 'stairs.railing')}</label>
         <hp-settings-select><select id="native-stair-rail" data-hp="field" data-field="stair-railing" class="areasel"
           @change=${(event: Event) => {
             const railing = (event.target as HTMLSelectElement).value;
@@ -806,11 +811,23 @@ export class StairEditorRuntime {
           @input=${(event: Event) => this.updateDialog({
             angle: (event.target as HTMLInputElement).value,
           })}>
-        <label>${this.owner._t('stairs.direction')}</label>
-        <div class="hpf-actions">${directionOptions.map(([value, key]) => html`
+        ${dialog.kind === 'spiral' ? html`
+          <label>${this.owner._t('stairs.travel')}</label>
+          <div class="hpf-actions" role="group" aria-label=${this.owner._t('stairs.travel')}>
+            ${[false, true].map(down => html`
+              <button class="btn ${dialog.descending === down ? 'on' : ''}"
+                aria-pressed=${String(dialog.descending === down)}
+                @click=${() => this.updateDialog({ descending: down })}>
+                ${this.owner._t(down ? 'stairs.down' : 'stairs.up')}
+              </button>`)}
+          </div>` : nothing}
+        <label>${this.owner._t(dialog.kind === 'spiral' ? 'stairs.winding' : 'stairs.direction')}</label>
+        <div class="hpf-actions" role="group" aria-label=${this.owner._t(dialog.kind === 'spiral' ? 'stairs.winding' : 'stairs.direction')}>${directionOptions.map(([value, key]) => html`
           <button class="btn ${dialog.direction === value ? 'on' : ''}"
+            aria-pressed=${String(dialog.direction === value)}
             @click=${() => this.updateDialog({
               direction: value as Stair['direction'],
+              ...(dialog.kind === 'straight' ? { descending: value === 'backward' } : {}),
             })}>${this.owner._t(key)}</button>`)}</div>
         <label for="stair-target">${this.owner._t('stairs.target')}</label>
         <hp-settings-select><select id="stair-target" data-hp="field" data-field="stair-target" class="areasel"

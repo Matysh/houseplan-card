@@ -131,6 +131,10 @@ export function patchPropertiesTarget(
     } else if (['finish_stair.tread','finish_stair.riser','finish_stair.frame','finish_stair.posts','finish_stair.handrail'].includes(field)) {
       if (!validFinishColor(value)) return false;
       patch={...stair,material_colors:{...stair.material_colors,[field.slice(7)]:value.toLowerCase()}};
+    } else if (field === 'stair_travel' && stair.kind === 'spiral' && (value === 'up' || value === 'down')) {
+      patch = { ...stair };
+      if (value === 'down') patch.descending = true;
+      else delete patch.descending;
     } else if (field === 'stair_undercut' && stair.kind === 'straight' && stair.direction === 'forward'
       && (value === 'open' || value === 'solid')) {
       patch = { ...stair };

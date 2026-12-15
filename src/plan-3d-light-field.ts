@@ -863,6 +863,12 @@ export class Plan3dLightField {
           #endif
           vHpWorld = (hpModel * vec4(transformed, 1.0)).xyz;
           vHpNormal = transpose(inverse(mat3(hpModel))) * normal;`);
+      const { hpSpiralDepth: depth, hpSpiralStep: step, hpSpiralFloor: floor } = material.userData;
+      const falloff = depth ? 'outgoingLight *= 1.0 - 0.88 * clamp(-vHpWorld.y / uHpSpiralDepth, 0.0, 1.0);\n' : '';
+      if (depth) {
+        shader.uniforms.uHpSpiralDepth = { value: depth };
+        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHpSpiralDepth;');
+      }
       if (physical) {
         // Use the physical material after Three has evaluated the glTF maps.
         // Authored AO (or the placement AO) affects indirect light only.
@@ -870,6 +876,7 @@ export class Plan3dLightField {
         const lights = '#include <lights_fragment_end>';
         shader.fragmentShader = shader.fragmentShader
           .replace(params, params + '\n#define HP_MODEL_PBR\n' + lighting)
+          .replace('#include <opaque_fragment>', falloff + '#include <opaque_fragment>')
           .replace(lights, lights + `
             hpModelLight(material, geometryPosition, geometryNormal, geometryViewDir, reflectedLight);
             vec3 hpN = inverseTransformDirection(geometryNormal, viewMatrix);
@@ -881,8 +888,26 @@ export class Plan3dLightField {
           `);
         return;
       }
-      if (grain) {
-        shader.uniforms.uHpGrain = { value: this.grains[grain] ??= this.createGrain(grain) };
+      // The catalog's tread mesh is a full turn. Measure each wedge from
+      // the higher step in local space, before either mirror or rotation.
+      if (step) {
+        shader.uniforms.uHpStep = { value: step };
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nuniform vec3 uHpStep; varying float vHpRun;')
+          .replace('#include <begin_vertex>', `#include <begin_vertex>
+            float hpAngle = -floor((position.y - uHpStep.z) * uHpStep.y + .5) * uHpStep.x;
+            vec2 hpRadial = vec2(cos(hpAngle), sin(hpAngle));
+            vHpRun = clamp(atan(dot(position.xz, vec2(-hpRadial.y, hpRadial.x)),
+              dot(position.xz, hpRadial)) / uHpStep.x, 0., 1.);`);
+        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHpRun;');
+      }
+      if (floor) {
+        shader.uniforms.uHpStepFloor = { value: new Color(floor) };
+        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHpStepFloor;');
+      }
+      const surface = floor ? 'floor' : grain;
+      if (surface) {
+        shader.uniforms.uHpGrain = { value: this.grains[surface] ??= this.createGrain(surface) };
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', '#include <common>\nuniform sampler2D uHpGrain;');
       }
@@ -890,11 +915,18 @@ export class Plan3dLightField {
       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\n' + receiver + lighting)
-        .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n'
+        .replace('#include <opaque_fragment>', (step ? 'bool hpTop = normalize(vHpNormal).y > .99;\n' : '')
+          + (floor ? 'if (hpTop) outgoingLight = uHpStepFloor;\n' : '')
+          + 'outgoingLight = hpLit(outgoingLight, 1.0);\n' + falloff
+          + (step ? `outgoingLight *= hpTop ? 1.0 - .48 * exp(-5.0 * vHpRun)
+            + .09 * smoothstep(.83, 1., vHpRun) : .63;\n` : '')
+          + (floor ? 'if (hpTop) {' + grainShader('floor') + '}\n' : '')
           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
     };
     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
-      this.depthProgram ? 'depth' : 'direct', this.extendedEmitters ? 'extended' : 'point', grain ?? ''].join(':');
+      this.depthProgram ? 'depth' : 'direct', this.extendedEmitters ? 'extended' : 'point', grain ?? '',
+      material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
+      material.userData.hpSpiralFloor ? 'floor' : ''].join(':');
     this.materials.add(material);
     material.addEventListener('dispose', () => this.materials.delete(material));
     return material;

@@ -221,10 +221,39 @@ export function plan3dWallCaps(bands: readonly Band[], varied = false): Band[] {
   });
 }
 
-export function plan3dWallInk(bands: readonly Band[], varied = false) {
+// The wall continues below floor level beside a stairwell. Only the part
+// of the base that still meets the floor should have an outline.
+function floorEdge([x, y]: PlanPoint, [bx, by]: PlanPoint, wells: readonly (readonly PlanPoint[])[]): number[] {
+  const length = Math.hypot(bx - x, by - y);
+  if (length <= SIDE_TOLERANCE) return [];
+  const dx = (bx - x) / length, dy = (by - y) / length;
+  const aligned = ([u, v]: PlanPoint) => Math.abs((u - x) * dy - (v - y) * dx) <= SIDE_TOLERANCE;
+  const along = ([u, v]: PlanPoint) => (u - x) * dx + (v - y) * dy;
+  const cuts: [number, number][] = [];
+  for (const ring of wells) for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    if (!aligned(a) || !aligned(b)) continue;
+    const t = along(a), u = along(b);
+    const start = Math.max(0, Math.min(t, u)), end = Math.min(length, Math.max(t, u));
+    if (end - start > SIDE_TOLERANCE) cuts.push([start, end]);
+  }
+  if (!cuts.length) return [x, 0, y, bx, 0, by];
+  const ink: number[] = [];
+  let cursor = 0;
+  for (const [start, end] of cuts.sort((a, b) => a[0] - b[0])) {
+    if (start - cursor > SIDE_TOLERANCE)
+      ink.push(x + cursor * dx, 0, y + cursor * dy, x + start * dx, 0, y + start * dy);
+    cursor = Math.max(cursor, end);
+  }
+  if (length - cursor > SIDE_TOLERANCE) ink.push(x + cursor * dx, 0, y + cursor * dy, bx, 0, by);
+  return ink;
+}
+
+export function plan3dWallInk(bands: readonly Band[], varied = false, wells: readonly (readonly PlanPoint[])[] = []) {
   const contour = (band: Band | undefined, height: number): number[] => band ? rings(band.polygons).flatMap(ring =>
     ring.flatMap(([x, y], i) => {
       const [bx, by] = ring[(i + 1) % ring.length];
+      if (height === 0 && wells.length) return floorEdge([x, y], [bx, by], wells);
       return [x, height, y, bx, height, by];
     })) : [];
   const vertical: number[] = [];

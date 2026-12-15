@@ -23,21 +23,22 @@ export function stairRail(volume: PhysicalStairVolume, unit: number): [V[][], V[
     if (steps < 1 || !(radius > 0)) return [posts, rail];
     const outer = (mode === 'left') === sign > 0,
       R = outer ? radius - Math.min(4 * unit, 0.1 * radius) : radius * 0.18 + Math.min(4 * unit, 0.07 * radius),
-      rise = volume.height / steps;
+      rise = volume.height / (steps + (volume.descending ? 1 : 0));
     const theta = (t: number) => angle + sign * t * 2 * Math.PI;
     const at = (t: number, r: number, z: number): V => [
       cx + r * Math.cos(theta(t)),
       cy + r * Math.sin(theta(t)),
       z,
     ];
-    const h = (t: number) => volume.height * t + rise / 2 + 85 * unit;
+    const h = (t: number) => (volume.descending ? -1 : 1) * rise * (steps * t + .5) + 85 * unit;
     const start = 0.12 / steps,
       end = 1 - 0.12 / steps,
       interval = end - start;
     const count = Math.max(2, Math.min(160, 1 + Math.ceil((2 * Math.PI * R * interval) / (13 * unit))));
     for (let i = 0; i < count; i++) {
       const t = start + (interval * i) / (count - 1),
-        f = (1 + Math.min(steps - 1, Math.floor(t * steps))) * rise;
+        step = Math.min(steps - 1, Math.floor(t * steps)),
+        f = (volume.descending ? -1 : 1) * (1 + step) * rise;
       const base = at(t, R, 0),
         a = theta(t),
         rr = Math.min(0.8 * unit, 0.025 * R);
@@ -87,7 +88,7 @@ export function stairRail(volume: PhysicalStairVolume, unit: number): [V[][], V[
     edge = mode === 'left' ? inset : width - inset,
     L = run * caps.length,
     margin = Math.min(run * 0.18, 5 * unit);
-  const rise = volume.height / caps.length;
+  const rise = (volume.descending ? -volume.height : volume.height) / caps.length;
   const top = (x: number) => rise * (0.5 + x / run) + 85 * unit;
   function beam(
     dst: V[][],

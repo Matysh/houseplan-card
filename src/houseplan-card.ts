@@ -10074,6 +10074,7 @@ export class HouseplanCard extends LitElement {
     this._bootSoftCancel();
     const nativeVacuum = ev.isPrimary && ev.button === 0 && this._mode === 'view'
       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
+    if (ev.isPrimary && ev.button === 0 && this._nativeStairAt(ev)) this._stairsView.pointerDown(ev);
     const owner = this._mode === 'view' ? this._planGestureOwner(ev) : null;
     const roomId = !nativeVacuum && ev.isPrimary && ev.button === 0 && owner?.kind === 'room' ? owner.roomId : null;
     this._roomPointer = roomId
@@ -10927,6 +10928,12 @@ export class HouseplanCard extends LitElement {
     this._showRoomPointerTip(event, room, showLqi, () => this._roomArea(room));
   }
 
+  private _nativeStairAt(event: { clientX: number; clientY: number }): string | undefined {
+    if (this._mode !== 'view' || !this._plan3dPresentation?.world.stairs?.length) return;
+    const hit = this._plan3dHost?.pickPaintedDevice(event.clientX, event.clientY);
+    return hit?.startsWith('stair:') ? hit.slice(6) : undefined;
+  }
+
   private _planGestureOwner(event: { clientX: number; clientY: number; composedPath(): readonly unknown[] }) {
     const path = event.composedPath();
     if (this._mode !== 'view') {
@@ -10938,6 +10945,7 @@ export class HouseplanCard extends LitElement {
       return { kind: 'background' } as const;
     }
     if (!this._plan3dPresentation) return planGestureOwnerFromPath(path);
+    if (this._nativeStairAt(event)) return { kind: 'interactive' } as const;
     return planGestureOwnerAtSection(path, () => {
       const point = this._plan3dHost?.pointOnSection(event.clientX, event.clientY);
       const space = point && this._spaceModel();
@@ -14848,7 +14856,10 @@ export class HouseplanCard extends LitElement {
     if (this._floorSwitch?.phase === 'leaving') return this._renderPreparedFloorFrame(noChange, diagnostics);
     const wantsStockModels = this._desiredProjection === 'iso' && ISO_LAB_FURNITURE
       && !this._spaceDisplayForRender().hideDecor && this._decorList.some(item => item.kind === 'furniture');
-    if (wantsStockModels) this._furnitureCatalog.update(true);
+    // A native spiral is already a complete, navigable flight. Its catalog
+    // upgrade must not hold the first frame hostage on a slow connection.
+    const wantsCatalog = wantsStockModels || (this._desiredProjection === 'iso' && this._stairsView.hasSpiral());
+    if (wantsCatalog) this._furnitureCatalog.update(true);
     const cached3d = this._usingCached3dPanel();
     if (!this._ensureFloorPreparation()) {
       if (this._floorPreparation?.failed) {
@@ -14905,7 +14916,7 @@ export class HouseplanCard extends LitElement {
     // #780 r1 M1: a strip keeps its value badge at the anchor; no icon, pulse or slot.
     const ledDevs = leds.size ? this._renderDevices.filter((d) => d.space === space.id && !d.hidden && leds.has(d.id)) : [];
     const disp = this._spaceDisplayForRender();
-    if (!wantsStockModels) this._furnitureCatalog.update(iso && this._mode === 'view');
+    if (!wantsCatalog) this._furnitureCatalog.update(iso && this._mode === 'view');
     const models = disp.hideDecor ? [] : this._decorList.filter(item => item.kind === 'model3d');
     // The warm panel snapshot contains placements, not decoded meshes. An
     // offline resolve would settle as a failure and expose a partial scene.
@@ -14991,6 +15002,25 @@ export class HouseplanCard extends LitElement {
       view = this._authoredView(this._viewOr(this._baseVb('flat', null)), 'flat');
     }
     const spatial = isoFrame?.layers.structural === true;
+    const stairs3d = spatial ? this._stairsView.physicalItems() : [];
+    for (const { id, volume, finishes } of stairs3d) {
+      if (!volume.helix) continue;
+      const { cx, cy, radius, angle, sign } = volume.helix;
+      // The catalog GLB ascends counterclockwise from the positive X axis.
+      // To descend, enter at its upper end, keeping the railing upright.
+      const flip_v = (sign === 1) !== !!volume.descending;
+      const railing = volume.railing ?? 'none';
+      const description = this._furnitureCatalog.variant({ symbol: 'stairs_spiral', railing, flip_v: sign === 1 });
+      if (!description) continue;
+      const height = volume.height * this._cellCm / GRID_PITCH;
+      stock.push({ id: 'stair:' + id, kind: 'model3d', asset_id: description.model, name: 'stairs_spiral',
+        x: (cx - radius) / NORM_W, y: (cy - radius) / this._decorH,
+        w: 2 * radius / NORM_W, h: 2 * radius / this._decorH, angle: angle * 180 / Math.PI,
+        flip_v, height_cm: height, elevation_cm: volume.descending ? -height : 0,
+        material_colors: finishes ? { 'furn.body': finishes.frame, 'furn.tread': finishes.tread,
+          'furn.hardware': finishes.posts, 'furn.trim': finishes.handrail } : undefined,
+        stock: { opacity: 1, finishes: description.finishes, spiral: volume.descending ? 'down' : 'up' } });
+    }
     const customAssets = loadedModelAssets(this);
     const customShapes = visibleModelShapes(this, models);
     const stockSelection = spatial && (!models.length || this._floorModelsReady())
@@ -15043,7 +15073,7 @@ export class HouseplanCard extends LitElement {
           useFurnitureVolume, catalogueState, this._furnitureCatalog.revision, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
-        // All flat ink needs projected detail, including down stairs, shapes
+        // All flat ink needs projected detail, including floor shapes
         // and text in spaces without an imported image.
         const detail = !neutral;
         const imageBounds = detail && strokes ? () => decor.flatMap(shape => {
@@ -15125,7 +15155,7 @@ export class HouseplanCard extends LitElement {
           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
           rooms: rooms3d(roomFills), furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
           furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
-          stairs: this._stairsView.physicalItems(),
+          stairs: stairs3d.map(item => ({ ...item, catalog: !!item.volume.helix && stockIds.has('stair:' + item.id) })),
           modelShapes: [...customShapes, ...stockShapes],
           modelAssets: new Map([...customAssets, ...loadedModelAssets(this._stockModelHost)]),
           modelAssetRevision: [modelRevision(this), modelRevision(this._stockModelHost)].join(':'),
@@ -16256,8 +16286,21 @@ export class HouseplanCard extends LitElement {
 
   private _clickNativePlanMarker(event: MouseEvent): void {
     if (this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
-      || event.composedPath().some(node => node instanceof Element && node.matches('button,input,select,textarea,a[href]'))
       || !this.planHost.environment.permissions.read) return;
+    const control = event.composedPath().find((node): node is Element => node instanceof Element
+      && node.matches('button,input,select,textarea,a[href]'));
+    // The projected room link has a larger invisible hit area. A visible
+    // stair beneath that margin still belongs to the linked flight.
+    if (control && !control.matches('[data-hp="room-area-link"]')) return;
+    // In free orbit the fixed SVG proxies are hidden. Use the actual visible
+    // stair surface and retain the same target and touch guards as in 2D.
+    const stairId = this._nativeStairAt(event);
+    if (stairId && this._stairsView.navigate(stairId)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (control || stairId) return;
     const openingId = this._spatial.openingLockAt(event.clientX, event.clientY);
     const opening = openingId && this._openingsR.find(item => item.id === openingId
       && !item.orphanReason && item.lock && this._renderOpeningEntityAvailable(item.lock));

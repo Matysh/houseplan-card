@@ -26,6 +26,8 @@ import { geometryArea } from '../test-build/physical-geometry.js';
 import { difference } from 'polyclip-ts';
 import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { planFaceMesh } from '../test-build/plan-3d-mesh.js';
+import { Plan3dWorld } from '../test-build/plan-3d-world.js';
+import { plan3dWallInk } from '../test-build/plan-3d-wall-shell.js';
 import {
   convertStairKind,
   defaultStair,
@@ -37,6 +39,7 @@ import { isoDisplayWallHeight } from '../test-build/iso-projection.js';
 import { StairViewRuntime } from '../test-build/stairs-view.js';
 import { physicalStairVolume, straightStairInk } from '../test-build/stairs-volume.js';
 import { stairRail } from '../test-build/stair-rail.js';
+import { patchPropertiesTarget } from '../test-build/editors/properties/patch.js';
 
 const straight = (extra = {}) => ({
   id: 'straight', kind: 'straight', x: 0.5, y: 0.5, angle: 0,
@@ -87,7 +90,174 @@ test('#1644 stair cut and explicit height change the volume without moving the f
     assert.deepEqual(first.footprint, reference.footprint);
     assert.ok(Math.abs(Math.max(...first.faces.flatMap(face => face.vertices.map(point => point[2]))) - first.height) < 1e-9);
   }
-  assert.equal(physicalStairVolume(straight({ direction: 'backward', height_cm: 280 }), 5), null);
+  const down = physicalStairVolume(straight({ direction: 'backward', height_cm: 280 }), 5);
+  assert.ok(Math.abs(Math.min(...down.faces.flatMap(face => face.vertices.map(p => p[2]))) + down.height) < 1e-9);
+});
+
+test('#1787 the opening follows the 2D arrow and the unlinked flight descends below the rim', () => {
+  const stair = straight({ direction: 'backward', target_space_id: null });
+  for (const angle of [0, 29, 90, 177]) {
+    Object.assign(stair, { angle, x: stair.x + .03, length: stair.length + .01, width: stair.width + .02 });
+    const volume = physicalStairVolume(stair, 5);
+    assert.ok(volume.descending);
+    assert.deepEqual(volume.footprint, stairRenderGeometry(stair, 5).outline);
+    const caps = volume.faces.filter(face => face.cap);
+    const mesh = new Mesh(planFaceMesh(volume.faces.map(face => [face.vertices])), new MeshBasicMaterial());
+    assert.equal(caps.length, volume.steps);
+    for (const [i, cap] of caps.entries()) {
+      const center = axis => cap.vertices.reduce((sum, p) => sum + p[axis], 0) / 4;
+      const ray = new Raycaster(new Vector3(center(0), 1, center(1)), new Vector3(0, -1, 0));
+      const hit = ray.intersectObject(mesh)[0];
+      assert.ok(Math.abs(hit.point.y + (i + 1) * volume.height / volume.steps) < 1e-4);
+    }
+    for (const face of volume.faces.filter(f => f.name.endsWith('flank') || f.name === 'well-end')) {
+      assert.equal(Math.max(...face.vertices.map(p => p[2])), 0);
+      assert.ok(Math.abs(Math.min(...face.vertices.map(p => p[2])) + volume.height) < 1e-6);
+    }
+    stair.direction = 'forward';
+    assert.ok(!physicalStairVolume(stair, 5).descending);
+    stair.direction = 'backward';
+  }
+});
+
+test('#1787 spiral travel and winding are independent and preserve navigation', () => {
+  const space = { stairs: [spiral({ target_space_id:'lower', railing:'both' })] };
+  const change = (field, value) => assert.equal(patchPropertiesTarget(space,
+    {kind:'stair',value:space.stairs[0]}, field, value, {cellCm:5}), true);
+  for (const rotation of ['clockwise','counterclockwise']) {
+    change('direction', rotation);
+    for (const travel of ['up','down','up']) {
+      change('stair_travel', travel);
+      const current = space.stairs[0];
+      assert.equal(current.direction, rotation);
+      assert.equal(current.target_space_id, 'lower');
+      const volume = physicalStairVolume(current, 5);
+      assert.equal(!!volume.descending, travel === 'down');
+      assert.equal(volume.helix.sign, rotation === 'clockwise' ? 1 : -1);
+      const levels = volume.faces.filter(f => f.cap && f.name.startsWith('tread-')).map(f => f.vertices[0][2]);
+      assert.equal(levels.at(-1) < levels[0], travel === 'down');
+      assert.equal(volume.faces.some(f => f.name === 'well-side'), travel === 'down');
+      assert.equal(convertStairKind(current, 'straight').direction, travel === 'down' ? 'backward' : 'forward');
+    }
+  }
+});
+
+test('#1787 the spiral landing reaches the first step from the floor for either winding', () => {
+  for (const direction of ['clockwise', 'counterclockwise']) for (const angle of [0, 37, 143, 270]) {
+    const volume = physicalStairVolume(spiral({direction, angle, descending:true}), 5);
+    const {cx, cy, radius, sign, angle: start} = volume.helix;
+    const point = delta => [cx + .65 * radius * Math.cos(start + sign * delta),
+      cy + .65 * radius * Math.sin(start + sign * delta)];
+    const cut = [volume.opening];
+    const inOpening = ([x,y]) => !difference([[[x-1,y-1],[x+1,y-1],[x+1,y+1],[x-1,y+1]]],cut).length;
+    assert.equal(inOpening(point(-.1)), false);
+    assert.equal(inOpening(point(.1)), true);
+    const first = volume.faces.find(face => face.name === 'tread-1' && face.cap);
+    const level = first.vertices[0][2];
+    assert.ok(level < 0);
+    const post = volume.faces.find(face => face.name === 'centre-post' && face.cap);
+    assert.ok(post.vertices.every(p => p[2] > 0));
+    const entry = volume.faces.find(face => face.name === 'well-landing' && face.vertices.some(([x,y]) =>
+      first.vertices.some(([tx,ty]) => Math.hypot(x-tx,y-ty) < 1e-6)));
+    assert.ok(entry && entry.vertices.some(p => p[2] <= level));
+  }
+});
+
+test('#1787 neither lining nor outer depth mask reaches the floor under a spiral landing', () => {
+  const world = new Plan3dWorld({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, 0);
+  for (const direction of ['clockwise', 'counterclockwise']) for (const angle of [0, 37, 143, 270]) {
+    const volume = physicalStairVolume(spiral({direction, angle, descending:true}), 5);
+    const {cx, cy, radius, sign, angle: start} = volume.helix;
+    const lip = -volume.faces.find(f => f.name === 'well-landing').vertices[2][2];
+    world.updateStairs([{id:'spiral',volume,color:'#666666',catalog:true}],1,[],{color:'#eeeeee'},{color:'#666666'});
+    const hit = (delta, depth, outside) => {
+      const a = start + sign * delta;
+      const axis = new Vector3(Math.cos(a),0,Math.sin(a));
+      const origin = new Vector3(cx,-depth,cy).addScaledVector(axis,radius*(outside ? 1.1 : .9));
+      const ray = new Raycaster(origin,axis.multiplyScalar(outside ? -1 : 1),0,radius*.2);
+      return ray.intersectObjects(world.stairs.children,false)[0]?.object.material.colorWrite;
+    };
+    for (const outside of [true,false]) {
+      assert.equal(hit(-.73, lip/2, outside), undefined);
+      assert.equal(hit(-.73, lip*2, outside), !outside);
+      assert.equal(hit(.73, lip/2, outside), !outside);
+    }
+  }
+  world.dispose();
+});
+
+test('#1787 a wall continues down the well without a seam, preserving corners and exposed base', () => {
+  const bands = [{low:0,high:200,polygons:[[[[0,430],[1000,430],[1000,450],[0,450]]]]}];
+  const outline = physicalStairVolume(straight({direction:'backward'}),5).footprint;
+  const full = plan3dWallInk(bands);
+  const joined = plan3dWallInk(bands, false, [outline]);
+  assert.deepEqual(joined.cap, full.cap);
+  assert.deepEqual(joined.vertical, full.vertical);
+  assert.deepEqual(joined.base, [
+    0,0,430,1000,0,430, 1000,0,430,1000,0,450,
+    1000,0,450,620,0,450, 380,0,450,0,0,450, 0,0,450,0,0,430,
+  ]);
+  const move = dy => outline.map(([x,y]) => [x,y+dy]);
+  assert.deepEqual(plan3dWallInk(bands, false, [move(0.0000002)]), joined);
+  assert.deepEqual(plan3dWallInk(bands, false, [move(1)]), full);
+});
+
+test('#1787 the floor, room and rotated image share one opening and recover after edits', () => {
+  const world = new Plan3dWorld({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, 0);
+  world.groundShadow = () => {}; // No canvas rasterizer needed for ray tests.
+  const floor = [[[[0,0],[1500,0],[1500,1500],[0,1500]]]];
+  const settings = { cellCm: 5, display: {color:'#445555',opacity:1,wallFill:{c:'#ababab',a:1}},
+    physical: {floor,walls:[],openings:[],openingSurfaces:[]}, paper:'#fafafa',
+    rooms: [{id:'a',geometry:[[[[0,0],[795,0],[795,1500],[0,1500]]]],opacity:1,color:'#557788'},
+      {id:'b',geometry:[[[[795,0],[1500,0],[1500,1500],[795,1500]]]],opacity:1,color:'#ab7531'}], visualScale:1,
+    decorWidth:1500, decorHeight:1500, lights:[], panels:[], furniture:[] };
+  const stair = straight({direction:'backward'});
+  const show = s => {
+    world.present({...settings, stairs:s ? [{id:s.id, volume:physicalStairVolume(s,5),color:'#666666'}] : []});
+    world.scene.updateMatrixWorld(true);
+  };
+  const check = (x, y, solid) => {
+    const ray = new Raycaster(new Vector3(x,500,y), new Vector3(0,-1,0));
+    const image = world.planarInk(null, {x:0,y:0,w:1500,h:1500}, 31, 1, 1);
+    assert.equal(ray.intersectObjects(world.rooms.children, false).length > 0, solid);
+    for (const layer of [world.structure.children[0], image])
+      assert.equal(ray.intersectObject(layer, false).length > 0, solid);
+    image.geometry.dispose();
+    image.material.dispose();
+    if (!solid) {
+      const step = ray.intersectObjects(world.stairs.children.filter(c => c.isMesh),false)[0];
+      assert.equal(step.object.userData.plan3dPick.id, 'stair:straight');
+      assert.ok(step.point.y < 0);
+    }
+  };
+  const paints = () => world.stairs.children.filter(c => c.isMesh && c.userData.plan3dPick)
+    .map(c => c.material.color.getHexString());
+  show(stair);
+  assert.deepEqual(paints(), ['557788','88949b','ababab']);
+  settings.display.wallFill.c = '#123456';
+  settings.rooms[0].color = '#284a68';
+  show(stair);
+  assert.deepEqual(paints(), ['284a68','88949b','123456']);
+  settings.rooms[0].opacity = .5;
+  show(stair);
+  assert.equal(paints()[0], '91a2b1');
+  check(500,500,false);
+  check(700,500,true);
+  for (const [x,y] of [[0,500],[500,0],[1000,500],[500,1000]]) {
+    const origin = new Vector3(x,30,y);
+    const ray = new Raycaster(origin, new Vector3(500,-50,500).sub(origin).normalize());
+    const hit = ray.intersectObjects(world.stairs.children.filter(c => c.isMesh),false)[0];
+    assert.equal(hit.object.material.colorWrite, false, 'no exposed steps outside the building');
+  }
+  Object.assign(stair, {x:.9,y:.8,length:.39,width:.16,angle:36});
+  show(stair); check(500,500,true); check(900,800,false);
+  assert.deepEqual(paints(), ['ab7531','88949b','123456']);
+  stair.direction = 'forward';
+  show(stair); check(900,800,true);
+  stair.direction = 'backward';
+  show(stair); check(900,800,false);
+  show(null); check(900,800,true);
+  world.dispose();
 });
 
 test('#1653 the shared WebGL mesh leaves real clearance under straight stairs', () => {
@@ -123,7 +293,7 @@ test('#1653 the shared WebGL mesh leaves real clearance under straight stairs', 
   const y = (lastTread[0][1] + lastTread[2][1]) / 2;
   const above = new Raycaster(new Vector3(x, open.height + 30, y), new Vector3(0, -1, 0));
   assert.ok(above.intersectObject(openMesh).length >= 2, 'the upper tread and its underside both still exist');
-  assert.equal(physicalStairVolume({ ...stair, direction: 'backward' }, 5), null);
+  assert.ok(!physicalStairVolume({ ...stair, direction: 'backward' }, 5).faces.some(f => f.name.startsWith('underside')));
   const curved = convertStairKind(stair, 'spiral');
   assert.equal('undercut' in curved, false);
   assert.equal(physicalStairVolume(curved, 5).kind, 'spiral');

@@ -48,15 +48,16 @@ export function convertStairKind(stair: Stair, kind: Stair['kind']): Stair {
     const { kind: _kind, direction: _direction, length, width, undercut: _undercut, ...common } = stair;
     return {
       ...common, kind: 'spiral',
-      direction: stair.direction === 'backward' ? 'counterclockwise' : 'clockwise',
+      direction: 'clockwise',
+      ...(stair.direction === 'backward' ? { descending: true } : {}),
       radius: Math.max(length, width) / 2,
       target_space_id: common.target_space_id ?? null,
     };
   }
-  const { kind: _kind, direction: _direction, radius, ...common } = stair;
+  const { kind: _kind, direction: _direction, descending, radius, ...common } = stair;
   return {
     ...common, kind: 'straight',
-    direction: stair.direction === 'counterclockwise' ? 'backward' : 'forward',
+    direction: descending ? 'backward' : 'forward',
     length: radius * 2, width: radius * 2,
     target_space_id: common.target_space_id ?? null,
   };

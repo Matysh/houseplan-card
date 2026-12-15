@@ -117,7 +117,8 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
     slots.map((slot):PropertiesField=>({key:'surface_'+slot.key,label:('finish_'+slot.key.split('.')[1]) as PropertiesString,
       value:'', control:'material',wide:true,material:{slot,maps:{material_colors:shape.material_colors,
         material_modes:shape.material_modes,material_patterns:shape.material_patterns}}}));
-  const railSelector = (value:string): PropertiesField => ({key:'stair_railing', label:'stair_railing', control:'select',wide:true,value,
+  const railSelector = (value:string, descending = false): PropertiesField => ({key:'stair_railing',
+    label:descending ? 'stair_railing_down' : 'stair_railing', control:'select',wide:true,value,
     options:railingSides.map(side=>({value:side,label:t(`rail_${side}`)}))});
   const bounds = CANVAS_LIMIT * factor;
   const numericPos = (key: 'x' | 'y', value: number, readonly = false): PropertiesField =>
@@ -213,7 +214,8 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       position = [numericPos('x', stair.x), numericPos('y', stair.y)];
       geometry = [stair.kind === 'straight' ? number('length', 'length', stair.length * factor, 'cm', { min: 30, max: 10000 }) : number('radius', 'radius', stair.radius * factor, 'cm', { min: 30, max: 10000 }),
         stair.kind === 'straight' ? number('w', 'width', stair.width * factor, 'cm', { min: 30, max: 10000 }) : disabled('h', 'height'), angle(stair.angle), disabled('scale', 'scale', '%')];
-      geometry.unshift(railSelector(stair.railing ?? 'none'));
+      geometry.unshift(railSelector(stair.railing ?? 'none',
+        stair.kind === 'spiral' ? stair.descending : stair.direction === 'backward'));
       const visual = stairVisualStyle(stair, context.stairFallback);
       appearance = [color('stroke', 'stroke', visual.color, visual.opacity), color('fill', 'fill', visual.fillColor, visual.fillOpacity), disabled('stroke_width', 'stroke_width'), disabled('line_style', 'line_style', '')];
       featureTitle = kind;
@@ -222,7 +224,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
         value:stair.material_colors?.[key] ?? color, control:'finish',
       })));
       const directions = stair.kind === 'straight' ? [['forward', 'up'], ['backward', 'down']] : [['clockwise', 'clockwise'], ['counterclockwise', 'counterclockwise']];
-      features.push(choice('direction', 'direction', stair.direction, directions.map(([value, key]) => ({ value, label: t(key as PropertiesString) }))));
+      if (stair.kind === 'spiral') features.push(choice('stair_travel', 'direction', stair.descending ? 'down' : 'up',
+        [{ value: 'up', label: t('up') }, { value: 'down', label: t('down') }]));
+      features.push(choice('direction', stair.kind === 'spiral' ? 'winding' : 'direction', stair.direction,
+        directions.map(([value, key]) => ({ value, label: t(key as PropertiesString) }))));
       if (stair.kind === 'straight' && stair.direction === 'forward') {
         features.push({
           key: 'stair_undercut', label: 'stair_shape', value: stair.undercut === true ? 'open' : 'solid',

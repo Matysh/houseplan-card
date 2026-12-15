@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- In 3D, stairs going down now open into the floor. Spiral stairs can go up or down in either winding direction and use models from the furniture catalog. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)
 - The furniture catalog builder detects incorrectly scaled vertex colors that made Monitor and keyboard look black in 3D. [#1818](https://github.com/Matysh/houseplan-card/issues/1818)
 
 - In 3D, Zigbee arrows keep the same thickness relative to device icons at every grid spacing. [#1817](https://github.com/Matysh/houseplan-card/issues/1817)

@@ -1,4 +1,4 @@
-/** UI Lab: derived stair solids; authored dimensions and navigation stay native. */
+/** Derived stair solids; authored dimensions and navigation stay native. */
 import { cachedStairRenderGeometry, type Stair } from './stairs';
 import { NORM_W } from './canvas-constants';
 import { gridVisualUnits } from './grid-scale';
@@ -10,8 +10,11 @@ type Vertex = readonly [number,number,number];
 export interface StairVolumeFace { name: string; vertices: readonly Vertex[]; cap: boolean; }
 export interface PhysicalStairVolume {
   kind: Stair['kind'];
+  descending?: boolean;
   faces: readonly StairVolumeFace[];
   footprint: PlanPoint[];
+  /** Floor cutout above the flight, excluding the entry landing. */
+  opening?: PlanPoint[];
   height: number;
   steps: number;
   railing?: Stair['railing'];
@@ -25,14 +28,17 @@ const physicalCache = new WeakMap<object, { height: number; undercut: boolean; v
 const path=(points:readonly PlanPoint[])=>`M ${points.map(p=>p.map(v=>+v.toFixed(5)).join(' ')).join(' L ')} Z`;
 
 export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = isoDisplayWallHeight()): PhysicalStairVolume | null {
-  if(stair.kind==='straight'&&stair.direction!=='forward')return null;
+  const descending = stair.kind === 'straight' ? stair.direction === 'backward' : stair.descending === true;
   const geometry=cachedStairRenderGeometry(stair,cellCm);
   const explicit = typeof stair.height_cm === 'number' && Number.isFinite(stair.height_cm)
     && stair.height_cm >= 1 && stair.height_cm <= 10000;
   const height = gridVisualUnits(explicit ? isoDisplayWallHeight() * stair.height_cm! / 140 : wallHeight, cellCm);
   const previous = physicalCache.get(geometry);
-  const undercut = stair.kind === 'straight' && stair.undercut === true;
-  if (previous?.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing) return previous.volume;
+  const undercut = stair.kind === 'straight' && !descending && stair.undercut === true;
+  if (previous?.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing
+    && !!previous.volume.descending === descending) return previous.volume;
+  let footprint = geometry.outline.map(p => [p[0], p[1]] as PlanPoint);
+  let opening: PlanPoint[] | undefined;
   const faces:StairVolumeFace[]=[];
   const angle=stair.angle*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
   const world=(x:number,y:number,z:number):Vertex=>[stair.x*NORM_W+x*c-y*s,stair.y*NORM_W+x*s+y*c,z];
@@ -40,7 +46,10 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
   let steps:number;
   if(stair.kind==='straight'){
     steps=geometry.treads.length+1;
-    const length=stair.length*NORM_W,width=stair.width*NORM_W,dx=length/steps,dz=height/steps;
+    // Both flights follow the 2D arrow. Below the floor the same stepped
+    // profile forms the lining of the well, closed up to its rim at z = 0.
+    const length=stair.length*NORM_W,width=stair.width*NORM_W,dx=length/steps;
+    const endHeight = descending ? -height : height, dz = endHeight / steps;
     // Keep an overlap at every riser so the stepped lower profile is connected.
     const slab = Math.max(dz * 1.5, height * .08);
     const bottom = (i: number) => undercut ? Math.max(0, (i + 1) * dz - slab) : 0;
@@ -77,8 +86,8 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
       add(side < 0 ? 'left-flank' : 'right-flank', side < 0 ? profile : profile.reverse());
     }
     const lastBottom = bottom(steps - 1);
-    add('upper-end', [world(length / 2, -width / 2, lastBottom), world(length / 2, width / 2, lastBottom),
-      world(length / 2, width / 2, height), world(length / 2, -width / 2, height)]);
+    add(descending ? 'well-end' : 'upper-end', [world(length / 2, -width / 2, lastBottom), world(length / 2, width / 2, lastBottom),
+      world(length / 2, width / 2, endHeight), world(length / 2, -width / 2, endHeight)]);
   } else {
     steps=geometry.treads.length;
     const radius=stair.radius*NORM_W,sign=stair.direction==='clockwise'?1:-1;
@@ -92,11 +101,40 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
     for(let i=0;i<steps;i++){
       const point=(k:number,r:number):PlanPoint=>{const a=(i+k)*2*Math.PI/steps*sign;return [Math.cos(a)*r,Math.sin(a)*r];};
       const ring=[...Array.from({length:9},(_,j)=>point(j/8,radius)),...Array.from({length:9},(_,j)=>point(1-j/8,radius*.18))];
-      prism(`tread-${i+1}`,ring,Math.max(0,(i+.8)*height/steps),(i+1)*height/steps);
+      const top = descending ? -(i+1) * height / (steps+1) : (i+1)*height/steps;
+      prism(`tread-${i+1}`,ring,top - .2 * height / steps,top);
     }
-    prism('centre-post',Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)*radius*.18,Math.sin(i*Math.PI/16)*radius*.18]),0,height);
+    prism('centre-post',Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)*radius*.18,Math.sin(i*Math.PI/16)*radius*.18]),
+      descending ? -height : 0, descending ? height * .004 : height);
+    if (descending) {
+      // The 2D arrow sweeps three quarters of a turn. Keep the remaining
+      // quarter as real room floor, meeting the first tread along its radius.
+      // Below that thin landing the flight still needs the full circular well.
+      const center: PlanPoint = [stair.x*NORM_W, stair.y*NORM_W];
+      const segments = 128;
+      footprint = Array.from({length:segments}, (_,i): PlanPoint => {
+        const t = angle + i * Math.PI * 2 / segments;
+        return [center[0]+radius*Math.cos(t), center[1]+radius*Math.sin(t)];
+      });
+      const start = sign > 0 ? 0 : segments / 4, end = start + segments * 3 / 4;
+      opening = [center, ...[...footprint, footprint[0]].slice(start, end + 1)];
+      const lip = Math.max(height * .08, height / (steps+1));
+      for (const [a,b] of [[center, opening[1]], [opening[opening.length-1], center]]) {
+        add('well-landing', [[...a,0], [...b,0], [...b,-lip], [...a,-lip]]);
+      }
+      for (let i = 0; i < footprint.length; i++) {
+        const [x,y] = footprint[i], [u,v] = footprint[(i + 1) % footprint.length];
+        // The covered arc ends at the underside of the landing. No edge
+        // should intersect the continuous floor across that quarter.
+        const rim = i >= start && i < end ? 0 : -lip;
+        add('well-side', [[x,y,rim], [u,v,rim], [u,v,-height], [x,y,-height]]);
+      }
+      add('well-bottom', footprint.map(([x,y]) => [x,y,-height]));
+    }
   }
-  const result:PhysicalStairVolume = { kind: stair.kind, railing:stair.railing, faces, height, steps, ...(stair.kind==='spiral'?{helix:{cx:stair.x*NORM_W,cy:stair.y*NORM_W,radius:stair.radius*NORM_W,angle,sign:stair.direction==='clockwise'?1:-1}}:{}), footprint: geometry.outline.map(p => [p[0], p[1]] as PlanPoint) };
+  const result:PhysicalStairVolume = { kind: stair.kind, railing:stair.railing, faces, height, steps, ...(stair.kind==='spiral'?{helix:{cx:stair.x*NORM_W,cy:stair.y*NORM_W,radius:stair.radius*NORM_W,angle,sign:stair.direction==='clockwise'?1:-1}}:{}), footprint };
+  if (descending) result.descending = true;
+  if (opening) result.opening = opening;
   physicalCache.set(geometry, { height, undercut, volume: result });
   return result;
 }
@@ -141,11 +179,15 @@ export function stairVolume(stair:Stair,cellCm:number,camera:IsoCamera,wallHeigh
       lightPoint: [center(0), center(1)]});
   }
   parts.sort((a,b)=>a.depth-b.depth);
-  const floor=camera.perspective ? footprint.map(p=>unprojectIsoAffine(projectPlanPoint(p,0,camera),camera)) : footprint;
-  const points=[...floor,...footprint.map(p=>unprojectIsoAffine(projectPlanPoint(p,height,camera),camera))];
+  const rim = physical.opening ?? footprint;
+  const floor=camera.perspective ? rim.map(p=>unprojectIsoAffine(projectPlanPoint(p,0,camera),camera)) : rim;
+  const points=physical.descending ? floor : [...floor,...footprint.map(p=>unprojectIsoAffine(projectPlanPoint(p,height,camera),camera))];
   const left=Math.min(...points.map(p=>p[0]))-1,top=Math.min(...points.map(p=>p[1]))-1;
   const lightBox=[left,top,Math.max(...points.map(p=>p[0]))-left+1,Math.max(...points.map(p=>p[1]))-top+1] as const;
-  const result={mesh:{parts,shadow:path(footprint),lightBox},footprint,height,steps,hit:parts.map(p=>p.top+' '+p.side).join(' ')};
+  // The projected flight can extend behind the near edge of the floor.
+  // Only the opening itself accepts clicks and arrival highlights.
+  const result={mesh:{parts,shadow:physical.descending ? '' : path(footprint),lightBox},footprint,height,steps,
+    hit:physical.descending ? path(floor) : parts.map(p=>p.top+' '+p.side).join(' ')};
   let cameras=cache.get(physical);if(!cameras){cameras=new Map();cache.set(physical,cameras);}cameras.set(camera,result);
   return result;
 }

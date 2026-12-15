@@ -1,7 +1,7 @@
 # Stairs
 
 Stairs are plan-level navigation objects. They show the physical place and
-direction of an ascent on one space and can link that space to one other House
+direction of travel on one space and can link that space to one other House
 Plan space. The link is deliberately one-way: adding or editing a stair never
 creates or changes anything on the target floor.
 
@@ -18,11 +18,20 @@ On wide Plan cards (≥1024 px), Properties exposes centre, continuous dimension
 fixed and its field is disabled. Native gestures, full-dialog entry, routing,
 landing geometry and existing history remain unchanged (#931).
 
-In WebGL 3D, ascending stairs have treads at heights derived from the existing
-straight or spiral symbol. The last tread reaches the 140 cm wall cut.
-Furniture and ascending stairs share the same material and .65 opacity
-multiplier. Descending stairs retain the flat symbol. Both use the existing
-placement and floor-navigation target without storing a separate mesh.
+In WebGL 3D, **Down** cuts a well in the floor. A straight flight begins one
+step below the rectangular rim. A spiral flight opens 270° in the selected
+winding direction. The remaining quarter of the floor forms the entry landing
+above the last steps. The tops of descending treads use the floor finish from
+the room with the largest footprint overlap, or the base floor without a fill.
+The lining continues the wall finish. The floor hides the far steps and only
+visible surfaces accept pointer navigation. The destination is optional and
+does not determine the geometry. Keyboard navigation uses the same link.
+
+Spiral stairs have separate **Direction** (Up/Down) and **Winding direction**
+controls. Switching between straight and spiral retains travel and target.
+The installed furniture catalog supplies both spiral models even in rooms
+without furniture. While the model is unavailable a native 3D flight stands
+in for it. Height is measured to the last tread, not the top of a handrail.
 
 In Properties and the full stair dialog, **Stair shape · 3D** lets a straight
 ascending stair use a solid profile or an open stepped underside. Existing
@@ -32,8 +41,8 @@ floor. Both choices keep the upper steps, height, footprint, floor target and
 2D symbol. The shape control is hidden for a spiral stair or a straight stair
 pointing down. Reversing a straight stair retains its shape for a later ascent.
 
-**Handrails on ascent** in Properties and the stair dialog offers left, right,
-both and none. The side is relative to the ascent, including clockwise and
+The handrail control in Properties and the stair dialog offers left, right,
+both and none. The side is relative to travel, including clockwise and
 counterclockwise spirals. Changing railings preserves the tread heights and
 the footprint. Existing native stairs with no saved railing retain their
 original appearance. Catalog stairs have the equivalent control in the
@@ -145,7 +154,7 @@ closest to 30 cm (a tie chooses the larger count), so there is no remainder.
 Spiral stairs similarly divide the complete travel-line circumference at two
 thirds of the radius into equal sectors closest to 30 cm. Their direction is
 clockwise or counter-clockwise when viewed from above. The arrow always means
-physical ascent, not the direction of navigation between named tabs.
+physical travel, not the direction of navigation between named tabs.
 
 Every visible stair line has one fixed physical weight of **3.6 cm**: the
 outer outline, straight-flight trapezoid, treads/sectors and complete direction
@@ -155,9 +164,9 @@ size and rotation, and is converted through the selected print scale in PDF.
 Hover and selection may add their own temporary screen-space outline without
 changing that physical symbol or persisted data.
 
-The footprint overlap is removed from clean room floor area exactly once. It
-does not cut the visible floor, change room or wall geometry, create a light
-occluder, affect Glow/sun/vacuum, or participate in Optimize. In WebGL 3D,
+The footprint overlap is removed from clean room floor area exactly once.
+The well is a WebGL-only cut in the floor, room fill, images and shadows.
+It does not change the stored room, walls, 2D plan or vacuum geometry. In WebGL 3D,
 the ascending staircase also contributes its volume and floor shadow to the
 display. WebGL depth testing handles its visibility alongside furniture and masonry.
 
@@ -184,7 +193,10 @@ Each space may contain `stairs: []`, bounded to 250 valid records:
 ```
 
 `kind:"spiral"` replaces `length`/`width` with `radius` and uses direction
-`clockwise` or `counterclockwise`. Coordinates and sizes use the normalized
+`clockwise` or `counterclockwise`. The optional boolean `descending` is only
+valid on spiral stairs. Missing or false means Up; existing plans retain
+their winding without migration. Straight stairs use `forward` or `backward`.
+Coordinates and sizes use the normalized
 plan coordinate system; physical labels are derived through `cell_cm`.
 `target_space_id` is nullable. The four visual fields are optional for backward
 compatibility. A legacy record resolves missing fields from the current main

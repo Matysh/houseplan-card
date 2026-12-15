@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1787,
+  "baseStable": "v2.1.2",
+  "category": "major",
+  "rationale": "Descending stairwells and independent travel and winding on spiral stairs are new in 3D since v2.1.2.",
+  "summary": {
+    "ru": "В 3D ступени спуска уходят в проём в полу. У винтовой лестницы подъём и спуск можно выбрать независимо от вращения.",
+    "en": "In 3D, descending stairs lead through an opening in the floor. Spiral stairs can go up or down in either winding direction."
+  }
+}
