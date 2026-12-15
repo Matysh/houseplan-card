@@ -210,7 +210,7 @@ async def test_spiral_stair_direction_round_trip_1787(
     await _setup(hass)
     client = await hass_ws_client(hass)
     stairs = [
-        {"id": f"helix-{i}", "kind": "spiral", "x": 0.1 + i * 0.18, "y": 0.5,
+        {"id": f"helix-{i}", "kind": "spiral", "x": (10 + i * 18) / 100, "y": 0.5,
          "angle": 45, "direction": spin, "radius": 0.07, "target_space_id": "lower", **options}
         for i, (spin, options) in enumerate([
             ("clockwise", {}), ("counterclockwise", {"descending": False}),
