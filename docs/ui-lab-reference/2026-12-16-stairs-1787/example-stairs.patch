@@ -1,0 +1,40 @@
+diff --git a/demo/ui-lab/default-plan/fixture.json b/demo/ui-lab/default-plan/fixture.json
+--- a/demo/ui-lab/default-plan/fixture.json
++++ b/demo/ui-lab/default-plan/fixture.json
+@@ -2307,6 +2307,17 @@
+         ],
+         "zero_wall_style": "dashed",
+         "stairs": [
++          {
++            "id": "demo_1787_ascent",
++            "kind": "spiral",
++            "x": 0.33,
++            "y": 0.245,
++            "angle": 0,
++            "direction": "counterclockwise",
++            "radius": 0.075,
++            "railing": "right",
++            "target_space_id": "lab_upper"
++          },
+           {
+             "id": "lab_object_2030",
+             "kind": "straight",
+@@ -4543,6 +4554,18 @@
+         ],
+         "zero_wall_style": "dashed",
+         "stairs": [
++          {
++            "id": "demo_1787_descent",
++            "kind": "spiral",
++            "x": 1.72,
++            "y": 2.79,
++            "angle": 0,
++            "direction": "clockwise",
++            "descending": true,
++            "radius": 0.375,
++            "railing": "left",
++            "target_space_id": "lab_ground"
++          },
+           {
+             "id": "lab_object_2118",
+             "kind": "straight",

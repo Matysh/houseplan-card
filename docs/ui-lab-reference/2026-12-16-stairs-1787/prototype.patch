@@ -1,0 +1,1438 @@
+diff --git a/demo/ui-lab/server.mjs b/demo/ui-lab/server.mjs
+index 89c9f5684d82a50c831c5cf36071362ea686a916..5978353ab613025fdd09447ab09a1be334145a20 100644
+--- a/demo/ui-lab/server.mjs
++++ b/demo/ui-lab/server.mjs
+@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
+ import { readFileSync, realpathSync } from 'node:fs';
+ import { basename, dirname, extname, resolve } from 'node:path';
+ import { pathToFileURL } from 'node:url';
++import { unzipSync } from 'three/addons/libs/fflate.module.js';
+ import { parseOptions, resolveOptions } from './config.mjs';
+ import { HA_LOCK, digest, safeFile, verifyHaRuntime } from './ha-runtime.mjs';
+ import { renderDemoIcons } from '../gen_icons.mjs';
+@@ -24,6 +25,35 @@ const fileReply = (root, name) => {
+ const jsonReply = value => ({ body: Buffer.from(JSON.stringify(value)), type: mime['.json'] });
+ const emptyCss = () => ({ body: Buffer.from('/* No local override configured. */\n'), type: mime['.css'] });
+ 
++// Use the offline copy of the exact pack recommended by this checkout.
++// No network fallback, no filesystem extraction and no changes to HA.
++function furnitureCatalog(repoRoot) {
++  const { archive, format, version, sha256 } = JSON.parse(readFileSync(
++    resolve(repoRoot, 'custom_components/houseplan/furniture_catalog_recommendation.json')));
++  if (!/^[a-f0-9]{64}$/.test(archive.sha256)) throw Error('Invalid furniture archive reference');
++  const zip = execFileSync('git', ['show', `refs/remotes/origin/furniture-catalog:v1/packages/${archive.sha256}.zip`],
++    { cwd: repoRoot, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 24 * 1024 ** 2 });
++  if (zip.length !== archive.bytes || digest(zip) !== archive.sha256) throw Error('Furniture archive mismatch');
++  const files = unzipSync(zip), raw = files['manifest.json'];
++  if (digest(raw) !== sha256) throw Error('Furniture manifest mismatch');
++  const manifest = JSON.parse(Buffer.from(raw));
++  if (manifest.format !== format || manifest.version !== version) throw Error('Furniture version mismatch');
++  const reference = { format, version, sha256 };
++  const replies = new Map();
++  for (const [hash, { kind, bytes }] of Object.entries(manifest.objects)) {
++    const name = `${hash}.${kind}`, data = files[`objects/${name}`];
++    if (!['glb', 'webp', 'png'].includes(kind) || data?.length !== bytes || digest(data) !== hash)
++      throw Error('Furniture object mismatch');
++    replies.set(`/api/houseplan/content/furniture/_/${name}`, { body: Buffer.from(data), type: mime['.' + kind] });
++  }
++  replies.set('/api/houseplan/furniture/catalog', jsonReply({
++    reference, manifest, historical: [], automatic: false, loading: false, error: null,
++    status: { recommended: reference, recommendationState: 'current', managedBy: 'host',
++      refreshing: false, result: null, latestError: false },
++  }));
++  return replies;
++}
++
+ function productFiles(repoRoot) {
+   const dist = resolve(repoRoot, 'dist');
+   try {
+@@ -58,6 +88,9 @@ function validHost(value, port) {
+ export function createLabServer(options = {}) {
+   const config = resolveOptions(options), product = productFiles(config.repoRoot);
+   const runtime = verifyHaRuntime(config.haCache, options.haLock ?? HA_LOCK);
++  let furniture = new Map();
++  try { furniture = furnitureCatalog(config.repoRoot); }
++  catch { console.warn('UI Lab: local furniture pack unavailable. Check origin/furniture-catalog and the recommended archive.'); }
+   const fixtureBytes = readFileSync(config.fixture);
+   let fixture;
+   try { fixture = JSON.parse(fixtureBytes); } catch { throw new Error('UI Lab fixture must contain valid JSON'); }
+@@ -103,6 +136,7 @@ export function createLabServer(options = {}) {
+       else if (path === '/ha-modules.json') reply = jsonReply(runtime.manifest.modules);
+       else if (path === '/ha-runtime.json') reply = jsonReply(publicRuntime);
+       else if (path === '/fixture.json') reply = { body: fixtureBytes, type: mime['.json'] };
++      else if (furniture.has(path)) reply = furniture.get(path);
+       else if (path === '/theme-local.css') reply = config.theme ? fileReply(dirname(config.theme), basename(config.theme)) : emptyCss();
+       else if (path.startsWith('/overrides/') && overrides.has(path.slice('/overrides/'.length))) {
+         reply = config.overrides ? fileReply(config.overrides, path.slice('/overrides/'.length)) || emptyCss() : emptyCss();
+diff --git a/src/editors/decor/types.ts b/src/editors/decor/types.ts
+index d9f4d65a59f65815e20344d41aa8201cdff7499d..b3e5e84dc18879f8a853a8578bb0b915b64507ef 100644
+--- a/src/editors/decor/types.ts
++++ b/src/editors/decor/types.ts
+@@ -110,7 +110,7 @@ export interface DecorModel3d extends Omit<DecorImage, 'kind'> {
+ 
+ /** Presentation-only attributes for stock models synthesized from a furniture record. */
+ export interface StockFurnitureModel extends DecorModel3d {
+-  stock: { opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[] };
++  stock: { opacity: number; finishes?: readonly import('../../model-finishes').ModelFinish[]; spiral?: 'up' | 'down'; spiralFloor?: string };
+ }
+ 
+ export type DecorShape = DecorLine | DecorRect | DecorEllipse | DecorText | DecorFurniture | DecorImage | DecorModel3d;
+diff --git a/src/editors/properties/catalog.ts b/src/editors/properties/catalog.ts
+index a6971f355b0cd3838d40d43da52defe46e02cc1c..e4d88f9ac85a81d94cd8190aef4b326e93a19a27 100644
+--- a/src/editors/properties/catalog.ts
++++ b/src/editors/properties/catalog.ts
+@@ -117,7 +117,8 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+     slots.map((slot):PropertiesField=>({key:'surface_'+slot.key,label:('finish_'+slot.key.split('.')[1]) as PropertiesString,
+       value:'', control:'material',wide:true,material:{slot,maps:{material_colors:shape.material_colors,
+         material_modes:shape.material_modes,material_patterns:shape.material_patterns}}}));
+-  const railSelector = (value:string): PropertiesField => ({key:'stair_railing', label:'stair_railing', control:'select',wide:true,value,
++  const railSelector = (value:string, descending = false): PropertiesField => ({key:'stair_railing',
++    label:descending ? 'stair_railing_down' : 'stair_railing', control:'select',wide:true,value,
+     options:railingSides.map(side=>({value:side,label:t(`rail_${side}`)}))});
+   const bounds = CANVAS_LIMIT * factor;
+   const numericPos = (key: 'x' | 'y', value: number, readonly = false): PropertiesField =>
+@@ -213,7 +214,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+       position = [numericPos('x', stair.x), numericPos('y', stair.y)];
+       geometry = [stair.kind === 'straight' ? number('length', 'length', stair.length * factor, 'cm', { min: 30, max: 10000 }) : number('radius', 'radius', stair.radius * factor, 'cm', { min: 30, max: 10000 }),
+         stair.kind === 'straight' ? number('w', 'width', stair.width * factor, 'cm', { min: 30, max: 10000 }) : disabled('h', 'height'), angle(stair.angle), disabled('scale', 'scale', '%')];
+-      geometry.unshift(railSelector(stair.railing ?? 'none'));
++      geometry.unshift(railSelector(stair.railing ?? 'none', stair.kind === 'spiral' && stair.descending));
+       const visual = stairVisualStyle(stair, context.stairFallback);
+       appearance = [color('stroke', 'stroke', visual.color, visual.opacity), color('fill', 'fill', visual.fillColor, visual.fillOpacity), disabled('stroke_width', 'stroke_width'), disabled('line_style', 'line_style', '')];
+       featureTitle = kind;
+@@ -222,7 +223,10 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
+         value:stair.material_colors?.[key] ?? color, control:'finish',
+       })));
+       const directions = stair.kind === 'straight' ? [['forward', 'up'], ['backward', 'down']] : [['clockwise', 'clockwise'], ['counterclockwise', 'counterclockwise']];
+-      features.push(choice('direction', 'direction', stair.direction, directions.map(([value, key]) => ({ value, label: t(key as PropertiesString) }))));
++      if (stair.kind === 'spiral') features.push(choice('stair_travel', 'direction', stair.descending ? 'down' : 'up',
++        [{ value: 'up', label: t('up') }, { value: 'down', label: t('down') }]));
++      features.push(choice('direction', stair.kind === 'spiral' ? 'winding' : 'direction', stair.direction,
++        directions.map(([value, key]) => ({ value, label: t(key as PropertiesString) }))));
+       if (stair.kind === 'straight' && stair.direction === 'forward') {
+         features.push({
+           key: 'stair_undercut', label: 'stair_shape', value: stair.undercut === true ? 'open' : 'solid',
+diff --git a/src/editors/properties/patch.ts b/src/editors/properties/patch.ts
+index bc5c3ffe551422819361f368502dedcaf57d5164..f2cee0f86850aaf315e2a373f2d133f0e13765f4 100644
+--- a/src/editors/properties/patch.ts
++++ b/src/editors/properties/patch.ts
+@@ -131,6 +131,10 @@ export function patchPropertiesTarget(
+     } else if (['finish_stair.tread','finish_stair.riser','finish_stair.frame','finish_stair.posts','finish_stair.handrail'].includes(field)) {
+       if (!validFinishColor(value)) return false;
+       patch={...stair,material_colors:{...stair.material_colors,[field.slice(7)]:value.toLowerCase()}};
++    } else if (field === 'stair_travel' && stair.kind === 'spiral' && (value === 'up' || value === 'down')) {
++      patch = { ...stair };
++      if (value === 'down') patch.descending = true;
++      else delete patch.descending;
+     } else if (field === 'stair_undercut' && stair.kind === 'straight' && stair.direction === 'forward'
+       && (value === 'open' || value === 'solid')) {
+       patch = { ...stair };
+diff --git a/src/editors/properties/strings.ts b/src/editors/properties/strings.ts
+index 462964c9781837f3e224736994e8dc677279813d..b6215bcb5de3df14d57f1aa75045bc9141ce565b 100644
+--- a/src/editors/properties/strings.ts
++++ b/src/editors/properties/strings.ts
+@@ -70,6 +70,8 @@ const en = {tv_diagonal: 'Screen diagonal', tv_current: 'Current size ({value}
+   swing_center: 'Centre', placement_side: 'Placement side',
+   light_transparent: 'Lets light through', hinge: 'Swap hinges', opening_side: 'Opening direction', side_a: 'Towards side A', side_b: 'Towards side B',
+   into_room: 'Into room “{name}”', outside: 'Outside',
++  winding: 'Winding direction',
++  stair_railing_down: 'Handrails on descent',
+   direction: 'Direction', up: 'Up', down: 'Down', clockwise: 'Clockwise', counterclockwise: 'Counter-clockwise',
+   reflection: 'Reflection', horizontal: 'Horizontal', vertical: 'Vertical', proportions: 'Proportions', keep_ratio: 'Keep proportions',
+   device_settings: 'Open device settings', device_settings_hint: 'Double-clicking the device on the plan also opens its settings.',
+@@ -149,6 +151,8 @@ const ru: Record<Key, string> = {tv_diagonal: 'Диагональ экрана',
+   swing_center: 'Посередине', placement_side: 'Сторона размещения',
+   light_transparent: 'Пропускает свет', hinge: 'Переставить петли', opening_side: 'Открывание', side_a: 'К стороне A', side_b: 'К стороне B',
+   into_room: 'В комнату «{name}»', outside: 'Наружу',
++  winding: 'Вращение',
++  stair_railing_down: 'Перила по ходу спуска',
+   direction: 'Направление', up: 'Вверх', down: 'Вниз', clockwise: 'По часовой стрелке', counterclockwise: 'Против часовой стрелки',
+   reflection: 'Отражение', horizontal: 'Горизонтально', vertical: 'Вертикально', proportions: 'Пропорции', keep_ratio: 'Сохранять пропорции',
+   device_settings: 'Открыть настройки устройства', device_settings_hint: 'Двойной клик по устройству на плане также открывает настройки.',
+@@ -168,6 +172,7 @@ const ru: Record<Key, string> = {tv_diagonal: 'Диагональ экрана',
+ export type PropertiesString = Key;
+ const localized: Record<string, Partial<Record<Key,string>>> = {
+   de: { tv_diagonal:'Bildschirmdiagonale', tv_current:'Aktuelle Größe ({value}″)', furniture_plan_color:'2D-Farbe',
++    stair_railing_down:'Geländer in Abstiegsrichtung', winding:'Drehsinn',
+     stair_railing:'Geländer in Aufstiegsrichtung',rail_left:'Links',rail_right:'Rechts',rail_both:'Beidseitig',rail_none:'Ohne Geländer',wall_dimensions:'Maße',wall_dimension_unavailable:'Maß nicht bestimmbar',
+     wall_dimensions_axis_fallback:'Für einige Abschnitte wird die Achsenlänge angezeigt.',
+     wall_dimensions_boundary:'Die Maße der Grenzlinie einer Wand ohne Dicke werden angezeigt.',
+@@ -176,6 +181,7 @@ const localized: Record<string, Partial<Record<Key,string>>> = {
+     wall_dimensions_axis_hint:'Länge entlang der Achse. Die Maße beider Wandseiten werden im Plan angezeigt. Für einige Abschnitte wird die Achsenlänge angezeigt.',
+     contour_context: 'A und B sind die Endpunkte der ausgewählten Wand. Verschieben Sie ihre Knoten im Plan: Verbundene Nachbarwände werden mitbewegt.', into_room: 'In den Raum „{name}“', outside: 'Nach außen' },
+   fr: { tv_diagonal:'Diagonale de l’écran', tv_current:'Taille actuelle ({value}″)', furniture_plan_color:'Couleur en 2D',
++    stair_railing_down:'Rampe dans le sens de la descente', winding:'Sens de rotation',
+     stair_railing:'Rampe dans le sens de la montée',rail_left:'À gauche',rail_right:'À droite',rail_both:'Des deux côtés',rail_none:'Sans rampe',wall_dimensions:'Dimensions',wall_dimension_unavailable:'Dimension indéterminée',
+     wall_dimensions_axis_fallback:'Certains tronçons affichent leur longueur selon l’axe.',
+     wall_dimensions_boundary:'Les dimensions de la ligne de délimitation d’un mur d’épaisseur nulle sont affichées.',
+diff --git a/src/houseplan-card.ts b/src/houseplan-card.ts
+index 2619279330417a5e12fa3f4d5cdf2555b3ebab88..728e8a6b1e8796b3d67754454d534d64a440cb31 100644
+--- a/src/houseplan-card.ts
++++ b/src/houseplan-card.ts
+@@ -10074,6 +10074,7 @@ export class HouseplanCard extends LitElement {
+     this._bootSoftCancel();
+     const nativeVacuum = ev.isPrimary && ev.button === 0 && this._mode === 'view'
+       && this._spatial.vacuumAt(ev.clientX, ev.clientY);
++    if (ev.isPrimary && ev.button === 0 && this._nativeStairAt(ev)) this._stairsView.pointerDown(ev);
+     const owner = this._mode === 'view' ? this._planGestureOwner(ev) : null;
+     const roomId = !nativeVacuum && ev.isPrimary && ev.button === 0 && owner?.kind === 'room' ? owner.roomId : null;
+     this._roomPointer = roomId
+@@ -10927,6 +10928,12 @@ export class HouseplanCard extends LitElement {
+     this._showRoomPointerTip(event, room, showLqi, () => this._roomArea(room));
+   }
+ 
++  private _nativeStairAt(event: { clientX: number; clientY: number }): string | undefined {
++    if (this._mode !== 'view' || !this._plan3dPresentation?.world.stairs?.length) return;
++    const hit = this._plan3dHost?.pickPaintedDevice(event.clientX, event.clientY);
++    return hit?.startsWith('stair:') ? hit.slice(6) : undefined;
++  }
++
+   private _planGestureOwner(event: { clientX: number; clientY: number; composedPath(): readonly unknown[] }) {
+     const path = event.composedPath();
+     if (this._mode !== 'view') {
+@@ -10938,6 +10945,7 @@ export class HouseplanCard extends LitElement {
+       return { kind: 'background' } as const;
+     }
+     if (!this._plan3dPresentation) return planGestureOwnerFromPath(path);
++    if (this._nativeStairAt(event)) return { kind: 'interactive' } as const;
+     return planGestureOwnerAtSection(path, () => {
+       const point = this._plan3dHost?.pointOnSection(event.clientX, event.clientY);
+       const space = point && this._spaceModel();
+@@ -14847,7 +14855,7 @@ export class HouseplanCard extends LitElement {
+     if (!space) return nothing;
+     if (this._floorSwitch?.phase === 'leaving') return this._renderPreparedFloorFrame(noChange, diagnostics);
+     const wantsStockModels = this._desiredProjection === 'iso' && ISO_LAB_FURNITURE
+-      && !this._spaceDisplayForRender().hideDecor && this._decorList.some(item => item.kind === 'furniture');
++      && (this._stairsView.hasSpiral() || (!this._spaceDisplayForRender().hideDecor && this._decorList.some(item => item.kind === 'furniture')));
+     if (wantsStockModels) this._furnitureCatalog.update(true);
+     const cached3d = this._usingCached3dPanel();
+     if (!this._ensureFloorPreparation()) {
+@@ -14991,6 +14999,25 @@ export class HouseplanCard extends LitElement {
+       view = this._authoredView(this._viewOr(this._baseVb('flat', null)), 'flat');
+     }
+     const spatial = isoFrame?.layers.structural === true;
++    const stairs3d = spatial ? this._stairsView.physicalItems() : [];
++    for (const { id, volume, finishes } of stairs3d) {
++      if (!volume.helix) continue;
++      const { cx, cy, radius, angle, sign } = volume.helix;
++      // The catalog GLB ascends counterclockwise from the positive X axis.
++      // To descend, enter at its upper end, keeping the railing upright.
++      const flip_v = (sign === 1) !== !!volume.descending;
++      const railing = volume.railing ?? 'none';
++      const description = this._furnitureCatalog.variant({ symbol: 'stairs_spiral', railing, flip_v: sign === 1 });
++      if (!description) continue;
++      const height = volume.height * this._cellCm / GRID_PITCH;
++      stock.push({ id: 'stair:' + id, kind: 'model3d', asset_id: description.model, name: 'stairs_spiral',
++        x: (cx - radius) / NORM_W, y: (cy - radius) / this._decorH,
++        w: 2 * radius / NORM_W, h: 2 * radius / this._decorH, angle: angle * 180 / Math.PI,
++        flip_v, height_cm: height, elevation_cm: volume.descending ? -height : 0,
++        material_colors: finishes ? { 'furn.body': finishes.frame, 'furn.tread': finishes.tread,
++          'furn.hardware': finishes.posts, 'furn.trim': finishes.handrail } : undefined,
++        stock: { opacity: 1, finishes: description.finishes, spiral: volume.descending ? 'down' : 'up' } });
++    }
+     const customAssets = loadedModelAssets(this);
+     const customShapes = visibleModelShapes(this, models);
+     const stockSelection = spatial && (!models.length || this._floorModelsReady())
+@@ -15043,7 +15070,7 @@ export class HouseplanCard extends LitElement {
+           useFurnitureVolume, catalogueState, this._furnitureCatalog.revision, disp.color, disp.showBorders, zeroWalls.style, contentFingerprint(zeroWalls.lines), stairs,
+           ...decor.flatMap(shape => shape.kind === 'text' && !neutral ? [this._renderDeviceSnapshot?.facts.get(`decor:${space.id}:${shape.id}`)]
+             : shape.kind === 'image' ? [this._display(this._decorAssets.get(shape.asset_id)?.url)] : [])];
+-        // All flat ink needs projected detail, including down stairs, shapes
++        // All flat ink needs projected detail, including floor shapes
+         // and text in spaces without an imported image.
+         const detail = !neutral;
+         const imageBounds = detail && strokes ? () => decor.flatMap(shape => {
+@@ -15125,7 +15152,7 @@ export class HouseplanCard extends LitElement {
+           panels: isoFrame.panels, roofWindows: disp.hideOpenings ? [] : this._roofWindows.visibleItems,
+           rooms: rooms3d(roomFills), furniture: furniture3d.filter(item => !stockIds.has(item.record.id)),
+           furnitureVolumeState: useFurnitureVolume && furniture3d.length ? FURNITURE_VOLUME_RUNTIME.state() : undefined,
+-          stairs: this._stairsView.physicalItems(),
++          stairs: stairs3d.map(item => ({ ...item, catalog: !!item.volume.helix && stockIds.has('stair:' + item.id) })),
+           modelShapes: [...customShapes, ...stockShapes],
+           modelAssets: new Map([...customAssets, ...loadedModelAssets(this._stockModelHost)]),
+           modelAssetRevision: [modelRevision(this), modelRevision(this._stockModelHost)].join(':'),
+@@ -16256,8 +16283,21 @@ export class HouseplanCard extends LitElement {
+ 
+   private _clickNativePlanMarker(event: MouseEvent): void {
+     if (this._mode !== 'view' || !event.detail || this._suppressClick || this._holdFired
+-      || event.composedPath().some(node => node instanceof Element && node.matches('button,input,select,textarea,a[href]'))
+       || !this.planHost.environment.permissions.read) return;
++    const control = event.composedPath().find((node): node is Element => node instanceof Element
++      && node.matches('button,input,select,textarea,a[href]'));
++    // The projected room link has a larger invisible hit area. A visible
++    // stair beneath that margin still belongs to the linked flight.
++    if (control && !control.matches('[data-hp="room-area-link"]')) return;
++    // In free orbit the fixed SVG proxies are hidden. Use the actual visible
++    // stair surface and retain the same target and touch guards as in 2D.
++    const stairId = this._nativeStairAt(event);
++    if (stairId && this._stairsView.navigate(stairId)) {
++      event.preventDefault();
++      event.stopPropagation();
++      return;
++    }
++    if (control || stairId) return;
+     const openingId = this._spatial.openingLockAt(event.clientX, event.clientY);
+     const opening = openingId && this._openingsR.find(item => item.id === openingId
+       && !item.orphanReason && item.lock && this._renderOpeningEntityAvailable(item.lock));
+diff --git a/src/i18n/de.json b/src/i18n/de.json
+index 0c11b80e6e52b4219e6ce614e3ad925b6048b8e4..cb9901cf79aafd3cba5da6d23bd753cc3b213a63 100644
+--- a/src/i18n/de.json
++++ b/src/i18n/de.json
+@@ -126,6 +126,7 @@
+   "stairs.undercut": "Offene gestufte Unterseite",
+   "stairs.undercut_hint": "Die gestufte Unterseite schafft freien Raum unter der Treppe.",
+   "stairs.railing": "Geländer in Aufstiegsrichtung",
++  "stairs.railing_down": "Geländer in Abstiegsrichtung",
+   "stairs.rail_left": "Links",
+   "stairs.rail_right": "Rechts",
+   "stairs.rail_both": "Beidseitig",
+@@ -138,6 +139,8 @@
+   "stairs.radius": "Radius",
+   "stairs.rotation": "Drehung",
+   "stairs.direction": "Aufstiegsrichtung",
++  "stairs.travel": "Richtung",
++  "stairs.winding": "Drehsinn",
+   "stairs.up": "Aufwärts",
+   "stairs.down": "Abwärts",
+   "stairs.line_color": "Farbe von Stufen und Pfeil",
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index 8ed3897ffefa7428d5b6c747a7e8420647dda32a..d6e1c3aad5889a69e36abd22bd1b36ec24194a7d 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -125,6 +125,7 @@
+   "stairs.undercut": "Open stepped underside",
+   "stairs.undercut_hint": "The stepped underside leaves free space beneath the stairs.",
+   "stairs.railing": "Handrails on ascent",
++  "stairs.railing_down": "Handrails on descent",
+   "stairs.rail_left": "Left",
+   "stairs.rail_right": "Right",
+   "stairs.rail_both": "Both sides",
+@@ -138,6 +139,8 @@
+   "stairs.radius": "Radius",
+   "stairs.rotation": "Rotation",
+   "stairs.direction": "Ascent direction",
++  "stairs.travel": "Direction",
++  "stairs.winding": "Winding direction",
+   "stairs.up": "Up",
+   "stairs.down": "Down",
+   "stairs.line_color": "Tread and arrow colour",
+diff --git a/src/i18n/fr.json b/src/i18n/fr.json
+index 786b753f6e864eb31bd8e6290d5187318aac9834..5f3c55d67ac2a61518722541e5e618b07cc3716d 100644
+--- a/src/i18n/fr.json
++++ b/src/i18n/fr.json
+@@ -126,6 +126,7 @@
+   "stairs.undercut": "Dessous ouvert à marches",
+   "stairs.undercut_hint": "Le dessous à marches libère de l’espace sous l’escalier.",
+   "stairs.railing": "Garde-corps dans le sens de la montée",
++  "stairs.railing_down": "Garde-corps dans le sens de la descente",
+   "stairs.rail_left": "À gauche",
+   "stairs.rail_right": "À droite",
+   "stairs.rail_both": "Des deux côtés",
+@@ -138,6 +139,8 @@
+   "stairs.radius": "Rayon",
+   "stairs.rotation": "Rotation",
+   "stairs.direction": "Sens de montée",
++  "stairs.travel": "Direction",
++  "stairs.winding": "Sens de rotation",
+   "stairs.up": "Monter",
+   "stairs.down": "Descendre",
+   "stairs.line_color": "Couleur des marches et de la flèche",
+diff --git a/src/i18n/ru.json b/src/i18n/ru.json
+index 7bf570d3aa2da7c9c584eed0707972b89998f909..a0e3dc1496fdd31fffeaf3a7aef347bf73c1082c 100644
+--- a/src/i18n/ru.json
++++ b/src/i18n/ru.json
+@@ -125,6 +125,7 @@
+   "stairs.undercut": "С вырезом снизу",
+   "stairs.undercut_hint": "Ступенчатый низ оставляет свободное пространство под лестницей.",
+   "stairs.railing": "Перила по ходу подъёма",
++  "stairs.railing_down": "Перила по ходу спуска",
+   "stairs.rail_left": "Слева",
+   "stairs.rail_right": "Справа",
+   "stairs.rail_both": "С обеих сторон",
+@@ -138,6 +139,8 @@
+   "stairs.radius": "Радиус",
+   "stairs.rotation": "Поворот",
+   "stairs.direction": "Направление подъёма",
++  "stairs.travel": "Направление",
++  "stairs.winding": "Вращение",
+   "stairs.up": "Вверх",
+   "stairs.down": "Вниз",
+   "stairs.line_color": "Цвет ступеней и стрелки",
+diff --git a/src/lab-models.ts b/src/lab-models.ts
+index a3ddfdc9309b27f925295036afcd9e74fee325ef..e28f0f88ffe1c3d620aaa8fbf56e8a3082fee196 100644
+--- a/src/lab-models.ts
++++ b/src/lab-models.ts
+@@ -409,9 +409,29 @@ export class LabModelWorld {
+       const stock = 'stock' in sh ? (sh as import('./editors/decor/types').StockFurnitureModel).stock : undefined;
+       const ambientMaterials: ModelMaterial[] = [];
+       const parts: {part: Mesh; original: Material}[] = [];
+-      let eligible = !!stock && !!this.physical && contrastInk === undefined && separated.has(sh.id);
+-      const sx=sh.w*width/s[0],sy=sh.height_cm*unit/s[1],sz=sh.h*depth/s[2];
+-      if(a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
++      const spiral = stock?.spiral;
++      let eligible = !!stock && !spiral && !!this.physical && contrastInk === undefined && separated.has(sh.id);
++      // Handrails extend above the landing. Fit the rise to the last tread,
++      // not the bounding box of the complete GLB.
++      let rise = s[1], treadCount = 0;
++      if (spiral) root.traverse(part => {
++        if (!(part instanceof Mesh) || part.material.name !== 'furn.tread') return;
++        if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
++        const top = part.geometry.boundingBox.max.y - min[1];
++        if (top > 0) rise = top;
++        const pos = part.geometry.getAttribute('position'), normal = part.geometry.getAttribute('normal');
++        const levels = new Set<number>();
++        for (let i = 0; i < pos.count; i++) {
++          if (normal?.getY(i) > .99) levels.add(Math.round(pos.getY(i) * 1e5));
++        }
++        treadCount = levels.size;
++      });
++      // The room floor is an additional landing. Leave one rise down to
++      // the first tread while keeping the foot at the configured depth.
++      const span = spiral === 'down' && treadCount ? rise * (1 + 1 / treadCount) : rise;
++      const diameter = spiral ? Math.max(s[0], s[2]) * (spiral === 'down' ? 1.002 : 1) : 0;
++      const sx=sh.w*width/(diameter || s[0]),sy=sh.height_cm*unit/span,sz=sh.h*depth/(diameter || s[2]);
++      if(spiral !== 'down' && a.shadowMask&&a.contactMask)this.shadows.push({x:(sh.x+sh.w/2)*width,y:(sh.y+sh.h/2)*depth,w:sh.w*width,h:sh.h*depth,
+         angle:(sh.angle??0)*Math.PI/180,elevation:Math.max(0,sh.elevation_cm),unit,
+         flip_h: !!sh.flip_h, flip_v: !!sh.flip_v, mask:a.shadowMask,contact:a.contactMask});
+       const mx = sh.flip_h ? -sx : sx, mz = sh.flip_v ? -sz : sz;
+@@ -420,6 +440,11 @@ export class LabModelWorld {
+       root.traverse(object => {
+         if (eligible && (!object.visible || object.renderOrder || object.layers.mask !== 1)) eligible = false;
+         if (!(object instanceof Mesh)) return;
++        if (spiral) object.userData.plan3dPick = { id: sh.id };
++        // Only the flight starts a rise below the room. Finish the central
++        // post just above the landing so its cap is whole at every angle.
++        if (spiral === 'down' && object.material.name === 'furn.body')
++          object.scale.y *= span / rise * 1.004;
+         const source = object.material as ModelMaterial | ModelMaterial[];
+         const materials = Array.isArray(source) ? source : [source];
+         if (eligible) {
+@@ -432,7 +457,15 @@ export class LabModelWorld {
+         const contrastVertexAlpha = contrastInk !== undefined && vertexColor?.itemSize === 4;
+         object.geometry = prepareModelGeometry(sourceGeometry, lit, contrastInk !== undefined, stock ? a : undefined, !!this.physical);
+         const display = materials.map(material => {
+-          const result = this.displayMaterial(material, contrastInk, contrastVertexAlpha);
++          const tread = spiral && material.name === 'furn.tread' && contrastInk === undefined;
++          const result = tread && this.litMaterial
++            ? this.litMaterial({color: material.color, map: material.map, side: material.side})
++            : this.displayMaterial(material, contrastInk, contrastVertexAlpha);
++          if (tread && treadCount) {
++            result.userData.hpSpiralStep = new Vector3(Math.PI * 2 / treadCount, treadCount / rise, min[1]);
++            result.userData.hpSpiralFloor = stock?.spiralFloor;
++          }
++          if (spiral === 'down') result.userData.hpSpiralDepth = sh.height_cm * unit;
+           if (result instanceof MeshStandardMaterial && !this.retry)
+             this.retry = () => this.present(shapes, width, depth, cellCm, assets, revision, contrastInk);
+           if (stock && contrastInk === undefined) {
+@@ -461,7 +494,7 @@ export class LabModelWorld {
+           });
+         object.material = Array.isArray(source) ? display : display[0];
+         const [paint] = display;
+-        if (stock && lit && contrastInk === undefined && !Array.isArray(source)) {
++        if (stock && !spiral && lit && contrastInk === undefined && !Array.isArray(source)) {
+           const mesh = object as StockMesh;
+           const key = physicalBatchKey(paint, paint.map ? (separated.has(sh.id) ? texturedBatchKey(mesh, paint) : undefined)
+             : !paint.transparent && !paint.alphaMap && !paint.alphaTest ? paint.side : undefined);
+@@ -478,7 +511,7 @@ export class LabModelWorld {
+         object.userData.hpLightTransparent = !!stock || materials.every(material => material.transparent);
+       });
+       if (eligible) candidates.push(parts);
+-      if (stock && stock.opacity > 0) {
++      if (stock && stock.opacity > 0 && spiral !== 'down') {
+         const shadowRoot = stockShadowGeometry(a).clone(true), shadowWrapper = new Group();
+         shadowRoot.scale.copy(root.scale); shadowRoot.position.copy(root.position);
+         shadowWrapper.add(shadowRoot);
+diff --git a/src/plan-3d-light-field.ts b/src/plan-3d-light-field.ts
+index a32ae159e0b7305ab823f4f27036db1cc84d6065..7fa0fe8047c00d69ed09233c8721dcfd1dd15c24 100644
+--- a/src/plan-3d-light-field.ts
++++ b/src/plan-3d-light-field.ts
+@@ -863,6 +863,12 @@ export class Plan3dLightField {
+           #endif
+           vHpWorld = (hpModel * vec4(transformed, 1.0)).xyz;
+           vHpNormal = transpose(inverse(mat3(hpModel))) * normal;`);
++      const { hpSpiralDepth: depth, hpSpiralStep: step, hpSpiralFloor: floor } = material.userData;
++      const falloff = depth ? 'outgoingLight *= 1.0 - 0.88 * clamp(-vHpWorld.y / uHpSpiralDepth, 0.0, 1.0);\n' : '';
++      if (depth) {
++        shader.uniforms.uHpSpiralDepth = { value: depth };
++        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHpSpiralDepth;');
++      }
+       if (physical) {
+         // Use the physical material after Three has evaluated the glTF maps.
+         // Authored AO (or the placement AO) affects indirect light only.
+@@ -870,6 +876,7 @@ export class Plan3dLightField {
+         const lights = '#include <lights_fragment_end>';
+         shader.fragmentShader = shader.fragmentShader
+           .replace(params, params + '\n#define HP_MODEL_PBR\n' + lighting)
++          .replace('#include <opaque_fragment>', falloff + '#include <opaque_fragment>')
+           .replace(lights, lights + `
+             hpModelLight(material, geometryPosition, geometryNormal, geometryViewDir, reflectedLight);
+             vec3 hpN = inverseTransformDirection(geometryNormal, viewMatrix);
+@@ -881,8 +888,26 @@ export class Plan3dLightField {
+           `);
+         return;
+       }
+-      if (grain) {
+-        shader.uniforms.uHpGrain = { value: this.grains[grain] ??= this.createGrain(grain) };
++      // The catalog's tread mesh is a full turn. Measure each wedge from
++      // the higher step in local space, before either mirror or rotation.
++      if (step) {
++        shader.uniforms.uHpStep = { value: step };
++        shader.vertexShader = shader.vertexShader
++          .replace('#include <common>', '#include <common>\nuniform vec3 uHpStep; varying float vHpRun;')
++          .replace('#include <begin_vertex>', `#include <begin_vertex>
++            float hpAngle = -floor((position.y - uHpStep.z) * uHpStep.y + .5) * uHpStep.x;
++            vec2 hpRadial = vec2(cos(hpAngle), sin(hpAngle));
++            vHpRun = clamp(atan(dot(position.xz, vec2(-hpRadial.y, hpRadial.x)),
++              dot(position.xz, hpRadial)) / uHpStep.x, 0., 1.);`);
++        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHpRun;');
++      }
++      if (floor) {
++        shader.uniforms.uHpStepFloor = { value: new Color(floor) };
++        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHpStepFloor;');
++      }
++      const surface = floor ? 'floor' : grain;
++      if (surface) {
++        shader.uniforms.uHpGrain = { value: this.grains[surface] ??= this.createGrain(surface) };
+         shader.fragmentShader = shader.fragmentShader
+           .replace('#include <common>', '#include <common>\nuniform sampler2D uHpGrain;');
+       }
+@@ -890,11 +915,18 @@ export class Plan3dLightField {
+       const receiver = shadeSides ? '#define HP_ARCHITECTURAL_RECEIVER\n' : '';
+       shader.fragmentShader = shader.fragmentShader
+         .replace('#include <common>', '#include <common>\n' + receiver + lighting)
+-        .replace('#include <opaque_fragment>', 'outgoingLight = hpLit(outgoingLight, 1.0);\n'
++        .replace('#include <opaque_fragment>', (step ? 'bool hpTop = normalize(vHpNormal).y > .99;\n' : '')
++          + (floor ? 'if (hpTop) outgoingLight = uHpStepFloor;\n' : '')
++          + 'outgoingLight = hpLit(outgoingLight, 1.0);\n' + falloff
++          + (step ? `outgoingLight *= hpTop ? 1.0 - .48 * exp(-5.0 * vHpRun)
++            + .09 * smoothstep(.83, 1., vHpRun) : .63;\n` : '')
++          + (floor ? 'if (hpTop) {' + grainShader('floor') + '}\n' : '')
+           + (grain ? grainShader(grain) : '') + '\n#include <opaque_fragment>');
+     };
+     material.customProgramCacheKey = () => [physical ? 'houseplan-model-pbr' : shadeSides ? 'houseplan-wall-light' : 'houseplan-world-light',
+-      this.depthProgram ? 'depth' : 'direct', this.extendedEmitters ? 'extended' : 'point', grain ?? ''].join(':');
++      this.depthProgram ? 'depth' : 'direct', this.extendedEmitters ? 'extended' : 'point', grain ?? '',
++      material.userData.hpSpiralDepth ? 'spiral' : '', material.userData.hpSpiralStep ? 'steps' : '',
++      material.userData.hpSpiralFloor ? 'floor' : ''].join(':');
+     this.materials.add(material);
+     material.addEventListener('dispose', () => this.materials.delete(material));
+     return material;
+diff --git a/src/plan-3d-wall-shell.ts b/src/plan-3d-wall-shell.ts
+index 92bc2d677d73ed355d624dad6d45c41d376770b9..ca4f117eba529996affa484a69981f3213d80488 100644
+--- a/src/plan-3d-wall-shell.ts
++++ b/src/plan-3d-wall-shell.ts
+@@ -221,10 +221,39 @@ export function plan3dWallCaps(bands: readonly Band[], varied = false): Band[] {
+   });
+ }
+ 
+-export function plan3dWallInk(bands: readonly Band[], varied = false) {
++// The wall continues below floor level beside a stairwell. Only the part
++// of the base that still meets the floor should have an outline.
++function floorEdge([x, y]: PlanPoint, [bx, by]: PlanPoint, wells: readonly (readonly PlanPoint[])[]): number[] {
++  const length = Math.hypot(bx - x, by - y);
++  if (length <= SIDE_TOLERANCE) return [];
++  const dx = (bx - x) / length, dy = (by - y) / length;
++  const aligned = ([u, v]: PlanPoint) => Math.abs((u - x) * dy - (v - y) * dx) <= SIDE_TOLERANCE;
++  const along = ([u, v]: PlanPoint) => (u - x) * dx + (v - y) * dy;
++  const cuts: [number, number][] = [];
++  for (const ring of wells) for (let i = 0; i < ring.length; i++) {
++    const a = ring[i], b = ring[(i + 1) % ring.length];
++    if (!aligned(a) || !aligned(b)) continue;
++    const t = along(a), u = along(b);
++    const start = Math.max(0, Math.min(t, u)), end = Math.min(length, Math.max(t, u));
++    if (end - start > SIDE_TOLERANCE) cuts.push([start, end]);
++  }
++  if (!cuts.length) return [x, 0, y, bx, 0, by];
++  const ink: number[] = [];
++  let cursor = 0;
++  for (const [start, end] of cuts.sort((a, b) => a[0] - b[0])) {
++    if (start - cursor > SIDE_TOLERANCE)
++      ink.push(x + cursor * dx, 0, y + cursor * dy, x + start * dx, 0, y + start * dy);
++    cursor = Math.max(cursor, end);
++  }
++  if (length - cursor > SIDE_TOLERANCE) ink.push(x + cursor * dx, 0, y + cursor * dy, bx, 0, by);
++  return ink;
++}
++
++export function plan3dWallInk(bands: readonly Band[], varied = false, wells: readonly (readonly PlanPoint[])[] = []) {
+   const contour = (band: Band | undefined, height: number): number[] => band ? rings(band.polygons).flatMap(ring =>
+     ring.flatMap(([x, y], i) => {
+       const [bx, by] = ring[(i + 1) % ring.length];
++      if (height === 0 && wells.length) return floorEdge([x, y], [bx, by], wells);
+       return [x, height, y, bx, height, by];
+     })) : [];
+   const vertical: number[] = [];
+diff --git a/src/plan-3d-world.ts b/src/plan-3d-world.ts
+index d9b08b8a471ea712f9faf895c88e0457c3dcf281..d0d13148749e40a5d5438942a11be174b2a89f53 100644
+--- a/src/plan-3d-world.ts
++++ b/src/plan-3d-world.ts
+@@ -6,6 +6,7 @@ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, Doub
+   FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
+   PlaneGeometry, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
+ import { difference, intersection, union, type Geom } from 'polyclip-ts';
++import { geometryArea } from './physical-geometry';
+ import { gridVisualUnits } from './grid-scale';
+ import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
+ import type { IsoWallBaseEntry } from './floor-geometry-frame';
+@@ -18,7 +19,7 @@ import { workstationParts } from './iso-lab-workstation';
+ import { isoDisplayWallHeight, type PlanPoint, type ViewRect } from './iso-projection';
+ import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
+ import type { IsoRenderScene } from './iso-scene-geometry';
+-import type { DecorFurniture, DecorModel3d } from './editors/decor/types';
++import type { DecorFurniture, DecorModel3d, StockFurnitureModel } from './editors/decor/types';
+ import type { SpaceDisplay } from './logic';
+ import { stairRail } from './stair-rail';
+ import type { stairFinishes } from './stairs';
+@@ -136,7 +137,7 @@ export interface Plan3dWorldInput {
+   modelAssets?: ReadonlyMap<string, LoadedModelAsset>;
+   modelAssetRevision?: string | number;
+   roofWindows?: import('./roof-window-geometry').RoofWindow[];
+-  stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string; finishes?: ReturnType<typeof stairFinishes> }[];
++  stairs?: readonly { id: string; volume: PhysicalStairVolume; color: string; finishes?: ReturnType<typeof stairFinishes>; catalog?: boolean }[];
+   ribbons?: readonly Plan3dLedRibbon[];
+   cellCm: number;
+   visualScale: number;
+@@ -154,6 +155,68 @@ function polygons(value: unknown): readonly Polygon[] {
+   return value;
+ }
+ 
++/** A single plan-space aperture for the depth surface, room fills, contacts
++ * and mapped floor layers. No camera-dependent masks or extra pick planes. */
++class StairWells {
++  private readonly holes: Geom[];
++  private readonly cuts = new WeakMap<object, readonly Polygon[]>();
++  private readonly overlaps = new WeakMap<object, Map<PlanPoint[], number>>();
++
++  constructor(readonly outlines: readonly PlanPoint[][] = []) {
++    this.holes = outlines.map(ring => [ring] as Geom);
++  }
++
++  // Use the uncut floors. A flight straddling a doorway belongs to the
++  // room containing most of its footprint, even if its centre is in a wall.
++  floorColor(outline: PlanPoint[], rooms: readonly Plan3dRoom[], paper: string): string {
++    let owner: Plan3dRoom | undefined, largest = 0;
++    for (const room of rooms) {
++      const shape = room.geometry as object;
++      let areas = this.overlaps.get(shape);
++      if (!areas) this.overlaps.set(shape, areas = new Map());
++      let area = areas.get(outline);
++      if (area === undefined) {
++        const floor = polygons(shape);
++        area = floor.length ? geometryArea(intersection(floor as Geom, [outline] as Geom)) : 0;
++        areas.set(outline, area);
++      }
++      if (area > largest) { largest = area; owner = room; }
++    }
++    if (!owner || owner.opacity <= 0) return paper;
++    if (owner.opacity >= 1) return owner.color;
++    // Bake the translucent room tint over its base so steps stay solid.
++    return colorString(new Color(paper).convertLinearToSRGB()
++      .lerp(new Color(owner.color).convertLinearToSRGB(), owner.opacity).convertSRGBToLinear());
++  }
++
++  cut(source: unknown): readonly Polygon[] {
++    if (!this.holes.length) return polygons(source);
++    const cached = this.cuts.get(source as object);
++    if (cached) return cached;
++    const shape = polygons(source);
++    const result = shape.length ? difference(shape as Geom, ...this.holes) : shape;
++    this.cuts.set(shape, result);
++    return result;
++  }
++
++  /** Map the cut pieces back into the original rotated image, keeping the
++   * texels on either side of the opening exactly where they were. */
++  plane({ x, y, w, h }: ViewRect, angle: number): BufferGeometry {
++    const cx = x + w / 2, cy = y + h / 2;
++    const a = angle * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
++    const rect = [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]]
++      .map(([u, v]) => [cx + c*u - s*v, cy + s*u + c*v]);
++    const geo = planFaceMesh(this.cut([[rect]]).map(polygon => horizontal(polygon, 0)));
++    const pos = geo.getAttribute('position'), uv = new Float32Array(pos.count * 2);
++    for (let i = 0; i < pos.count; i++) {
++      const dx = pos.getX(i) - cx, dy = pos.getZ(i) - cy;
++      uv[2*i] = .5 + (dx*c + dy*s) / w;
++      uv[2*i+1] = .5 - (dy*c - dx*s) / h;
++    }
++    return geo.setAttribute('uv', new Float32BufferAttribute(uv, 2));
++  }
++}
++
+ // Keep a narrow overlap along every cut, including holes and door tunnels.
+ // Independently triangulated edges can otherwise miss an MSAA sample when
+ // viewed obliquely. Intersection with the original never expands coverage.
+@@ -262,9 +325,9 @@ function faceInk(faces: readonly Face[], color: string, opacity: number): LineSe
+   return lineInk(edges, color, opacity);
+ }
+ 
+-function wallInk(shell: ReturnType<typeof plan3dWallShell>, top: Paint, side: Paint): LineSegments[] {
++function wallInk(shell: ReturnType<typeof plan3dWallShell>, top: Paint, side: Paint, wells: StairWells): LineSegments[] {
+   const positions = (points: number[]) => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
+-  const { cap, base, vertical } = plan3dWallInk(shell.bands, shell.varied);
++  const { cap, base, vertical } = plan3dWallInk(shell.bands, shell.varied, wells.outlines);
+   const inks: LineSegments[] = [];
+   if (top.opacity > 0 && cap.length) inks.push(lineInk(positions(cap), edgeTone(top.color), .54 * top.opacity));
+   if (side.opacity > 0 && (base.length || vertical.length))
+@@ -409,6 +472,7 @@ export class Plan3dWorld {
+   private readonly rooms = new Group();
+   private readonly exposedFloor = new Group();
+   private floorKey: readonly unknown[] = [];
++  private wells = new StairWells();
+   private readonly roomMeshes = new Map<string, { geometry: unknown; mesh: Mesh<BufferGeometry, MeshBasicMaterial> }>();
+   private readonly backdrop = new Group();
+   private readonly floorInk = new Group();
+@@ -526,7 +590,7 @@ export class Plan3dWorld {
+     }
+     const { x, y, w, h } = box;
+     const modelShadows=this.labModels.shadows;
+-    const key = [floor, x, y, w, h, this.labModels.shadowKey];
++    const key = [floor, this.wells, x, y, w, h, this.labModels.shadowKey];
+     const density = Math.min(2, 1024 / Math.max(w, h));
+     const width = Math.ceil(w * density), height = Math.ceil(h * density);
+     if (same(key, this.contactKey) && sameContactShadows(this.paintedContactShadows, dots, w / width, h / height)) return;
+@@ -597,7 +661,7 @@ export class Plan3dWorld {
+     this.contactTexture.colorSpace = SRGBColorSpace;
+     // Reuse the floor's exact triangles, rather than a large coplanar quad
+     // whose interpolated depth can fight the floor at close zoom.
+-    const geometry = planFaceMesh(polygons(floor).map(polygon => horizontal(polygon, 0)));
++    const geometry = planFaceMesh(this.wells.cut(floor).map(polygon => horizontal(polygon, 0)));
+     const positions = geometry.getAttribute('position');
+     const uv = new Float32Array(positions.count * 2);
+     for (let i = 0; i < positions.count; i++) {
+@@ -839,29 +903,77 @@ export class Plan3dWorld {
+     });
+   }
+ 
+-  private updateStairs(stairs: NonNullable<Plan3dWorldInput['stairs']>, unit: number): void {
+-    const key = stairs.flatMap(({ id, volume, color, finishes }) =>
+-      [id, volume, color, finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, unit]);
++  private updateStairs(stairs: NonNullable<Plan3dWorldInput['stairs']>, unit: number,
++    rooms: readonly Plan3dRoom[], floor: Paint, wall: Paint): void {
++    const key: unknown[] = stairs.flatMap(({ id, volume, color, finishes, catalog }) =>
++      [id, volume, color, finishes?.tread, finishes?.riser, finishes?.frame, finishes?.posts, finishes?.handrail, catalog, unit]);
++    const treads = stairs.map(({ volume }) => volume.descending
++      ? this.wells.floorColor(volume.footprint, rooms, floor.color) : undefined);
++    if (this.wells.outlines.length) key.push(wall.color, wall.lit, floor.grain, ...treads);
+     if (same(key, this.stairKey)) return;
+-    const meshes = stairs.flatMap(({ id, volume, color, finishes }) => {
++    const meshes = stairs.flatMap(({ id, volume, color, finishes, catalog }, flight) => {
++      if (catalog && !volume.descending) return [];
+       const pigment = new Color(color);
+       const top = colorString(new Color('#f7fbfc').lerp(pigment, .12));
+       const side = colorString(new Color('#e4edf0').lerp(pigment, .16));
+       const faces = [true, false].map(cap => volume.faces.filter(face => face.cap === cap).map(face => [face.vertices]));
+-      const finishedFaces = finishes ? [volume.faces.filter(face => face.name.startsWith('tread-') && face.cap),
++      const finishedFaces = catalog ? [[], [], volume.faces.filter(face => face.name.startsWith('well-')).map(face => [face.vertices])]
++        : finishes || volume.descending ? [volume.faces.filter(face => face.name.startsWith('tread-') && face.cap),
+         volume.faces.filter(face => face.name.startsWith('riser-') || face.name.startsWith('tread-') && !face.cap),
+         volume.faces.filter(face => !face.name.startsWith('riser-') && !face.name.startsWith('tread-'))]
+         .map(group => group.map(face => [face.vertices])) : faces;
+-      const solid = finishedFaces.map((surfaces, index) => {
+-        const material = finishes ? [finishes.tread, finishes.riser, finishes.frame][index] : index ? side : top;
+-        const mesh = this.mesh(planFaceMesh(surfaces), [{ color: material, opacity: finishes ? 1 : index ? .34 : .47, lit: true }]);
++      const solid: Mesh[] = finishedFaces.flatMap((surfaces, index) => {
++        if (!surfaces.length) return [];
++        const material = volume.descending ? [treads[flight]!, finishes?.riser ?? '#88949b', wall.color][index]
++          : finishes ? [finishes.tread, finishes.riser, finishes.frame][index] : index ? side : top;
++        const lining = volume.descending && index === 2;
++        const geometry = planFaceMesh(surfaces);
++        const mesh = this.mesh(geometry, [{ color: material, opacity: finishes || volume.descending ? 1 : index ? .34 : .47,
++          lit: lining ? wall.lit : true, shadeSides: lining, front: volume.descending,
++          grain: lining ? wall.grain : volume.descending && index === 0 ? floor.grain : undefined }]);
++        if (volume.descending) {
++          // Less ambient light reaches the lower steps. Continuous vertex
++          // shading on the lining keeps the well seamless from either end.
++          const positions = geometry.getAttribute('position');
++          const colors = new Float32Array(positions.count * 3);
++          for (let i = 0; i < positions.count; i++) {
++            const depth = Math.min(1, Math.max(0, -positions.getY(i) / volume.height));
++            colors.fill(1 - .88 * depth, i * 3, i * 3 + 3);
++          }
++          geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
++          (mesh.material as MeshBasicMaterial).vertexColors = true;
++          mesh.userData.hpLightTransparent = true;
++        }
+         mesh.userData.plan3dPick = { id: `stair:${id}` };
+         return mesh;
+       });
++      if (volume.descending) {
++        // A cutaway has no basement to hide the flight beyond the building
++        // silhouette. Only rays entering through the open top may see it.
++        // Outward faces also mask picking from outside, without casting light.
++        // Mirror the actual well on the outside. A full-height cylinder
++        // would still write a hairline of depth through the landing.
++        let shell: BufferGeometry;
++        if (volume.opening) {
++          shell = planFaceMesh(volume.faces
++            .filter(face => face.name === 'well-side' || face.name === 'well-bottom')
++            .map(face => [[...face.vertices].reverse()]));
++        } else {
++          shell = planPrismMesh([[volume.footprint]], -volume.height, 0);
++          const top = shell.groups[0].count;
++          shell.setDrawRange(top, shell.getAttribute('position').count - top);
++        }
++        const mask = new Mesh(shell, new MeshBasicMaterial({ colorWrite: false, side: FrontSide }));
++        mask.renderOrder = -.5;
++        mask.userData.hpLightTransparent = true;
++        solid.unshift(mask);
++      }
++      if (catalog) return solid;
+       const ink = volume.kind === 'straight'
+         ? lineInk(new BufferGeometry().setAttribute('position',
+-          new Float32BufferAttribute(straightStairInk(volume.faces), 3)), color, .3)
+-        : faceInk(faces.flat(), color, .3);
++          new Float32BufferAttribute(volume.descending ? volume.faces.filter(f => f.cap).flatMap(({ vertices }) =>
++            [vertices[0], vertices[3]].flatMap(([x,y,z]) => [x,z,y])) : straightStairInk(volume.faces), 3)), color, .3)
++        : faceInk(volume.faces.filter(face => !face.name.startsWith('well-')).map(face => [face.vertices]), color, .3);
+       const rails = stairRail(volume, unit).flatMap((surfaces, index) => {
+         if (!surfaces.length) return [];
+         const color = index ? finishes?.handrail ?? '#ae9273' : finishes?.posts ?? '#494b49';
+@@ -1042,10 +1154,9 @@ export class Plan3dWorld {
+   }
+ 
+   private planarInk(texture: Texture, { x, y, w, h }: ViewRect, angle: number, opacity: number, order: number, lit = true, elevation = 0): Mesh {
+-    const geometry = new PlaneGeometry(w, h);
+-    geometry.rotateX(-Math.PI / 2);
+-    geometry.rotateY(-angle * Math.PI / 180);
+-    geometry.translate(x + w / 2, 0, y + h / 2);
++    const geometry = elevation === 0 && this.wells.outlines.length
++      ? this.wells.plane({ x, y, w, h }, angle)
++      : new PlaneGeometry(w, h).rotateX(-Math.PI / 2).rotateY(-angle * Math.PI / 180).translate(x + w / 2, 0, y + h / 2);
+     const depth = elevation === 0 ? FLOOR_OVERLAY_DEPTH
+       : { polygonOffset: true, polygonOffsetFactor: -(order + 4), polygonOffsetUnits: -(order + 4) };
+     const options = { map: texture, opacity, transparent: true, depthWrite: false, ...depth };
+@@ -1058,7 +1169,7 @@ export class Plan3dWorld {
+   }
+ 
+   presentRoomHover(input: Plan3dRoomHover | undefined, scale: number, sectionHeight: number): boolean {
+-    const key = input ? [input.fillD, input.outlineD, input.accent, scale, sectionHeight,
++    const key = input ? [this.wells, input.fillD, input.outlineD, input.accent, scale, sectionHeight,
+       input.bounds.x, input.bounds.y, input.bounds.w, input.bounds.h] : [];
+     if (same(key, this.roomHoverKey)) return false;
+     this.roomHoverKey = key;
+@@ -1105,7 +1216,7 @@ export class Plan3dWorld {
+ 
+   private updateWallBase(input: WallBase | null | undefined, display: SpaceDisplay, cellCm: number): void {
+     const bounds = input?.bounds;
+-    const key = input && bounds ? [input.paths, bounds.x, bounds.y, bounds.w, bounds.h,
++    const key = input && bounds ? [this.wells, input.paths, bounds.x, bounds.y, bounds.w, bounds.h,
+       display.color, display.wallFill.c, display.wallFill.a, cellCm] : [];
+     if (same(key, this.wallBaseKey)) return;
+     this.wallBaseKey = key;
+@@ -1242,7 +1353,7 @@ export class Plan3dWorld {
+   }
+ 
+   private updateFloorInk(input: Plan3dFloorInk | undefined): void {
+-    const key = input?.key ?? [];
++    const key = input ? [this.wells, ...input.key] : [];
+     if (same(key, this.floorInkKey)) return;
+     this.floorInkKey = key;
+     this.cancelFloorDetail();
+@@ -1389,22 +1500,33 @@ export class Plan3dWorld {
+ 
+   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
+     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
+-    const previousModels = this.labModels.shadowKey;
+-    this.labModels.present(input.modelShapes ?? [], decorWidth, decorHeight, cellCm,
+-      input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
+-    if (this.labModels.shadowKey !== previousModels) {
+-      this.registerModels();
+-    }
+     this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
+     const paper = contrastColors?.paper ?? input.paper;
+     this.light.setUnitsPerCm(gridVisualUnits(1, cellCm), GRID_PITCH / cellCm);
+     this.light.set(input.lights, physical.openings);
++    const outlines = (input.stairs ?? []).filter(({ volume }) => volume.descending).map(({ volume }) => volume.opening ?? volume.footprint);
++    if (!same(this.wells.outlines, outlines)) {
++      this.wells = new StairWells(outlines);
++      if (input.backdrop) this.backdropKey = undefined;
++    }
++    const previousModels = this.labModels.shadowKey;
++    const models = input.modelShapes ?? [];
++    const spirals = (input.stairs ?? []).filter(({ catalog, volume }) => catalog && volume.descending);
++    const placements = !spirals.length ? models : models.map(shape => {
++      const stair = spirals.find(item => shape.id === 'stair:' + item.id);
++      if (!stair || !('stock' in shape)) return shape;
++      const tread = this.wells.floorColor(stair.volume.footprint, input.rooms, paper);
++      return { ...shape, stock: { ...(shape as StockFurnitureModel).stock, spiralFloor: tread } };
++    });
++    this.labModels.present(placements, decorWidth, decorHeight, cellCm,
++      input.modelAssets, input.modelAssetRevision, contrastColors?.ink);
++    if (this.labModels.shadowKey !== previousModels) this.registerModels();
+     this.updateBackdrop(input.backdrop);
+     this.updateFloorInk(input.floorInk);
+     this.updateWallBase(input.wallBase, display, cellCm);
+-    const rooms = contrastColors ? [] : input.rooms;
++    const rooms = contrastColors ? [] : outlines.length
++      ? input.rooms.map(room => ({ ...room, geometry: this.wells.cut(room.geometry) })) : input.rooms;
+     this.updateRooms(rooms);
+-    this.updateStairs(input.stairs ?? [], gridVisualUnits(1, cellCm));
+     this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
+     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
+     const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,
+@@ -1422,12 +1544,13 @@ export class Plan3dWorld {
+     const palette = isoOpeningMaterialVars(display.openingAccent3d?.c, display.openingAccent3d?.a);
+     const styleKey = [cellCm, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
+       display.openingAccent3d?.c, display.openingAccent3d?.a];
+-    const structureKey = [physical, paper, !!contrastColors, ...styleKey];
++    const structureKey = [physical, this.wells, paper, !!contrastColors, ...styleKey];
+     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
++    this.updateStairs(input.stairs ?? [], gridVisualUnits(1, cellCm), contrastColors ? [] : input.rooms, floor, side);
+     if (!same(this.structureKey, structureKey)) {
+       const wallHeight = (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm));
+-      const base = polygons(physical.floor);
+-      this.groundShadow(base, visualScale);
++      const base = this.wells.cut(physical.floor);
++      this.groundShadow(polygons(physical.floor), visualScale);
+       const walls = polygons(physical.walls);
+       const authoredMasonry = new Set(physical.openingSurfaces.filter(surface =>
+         surface.kind === 'window-apron-top' || surface.kind === 'opening-lintel-top').map(surface => surface.id));
+@@ -1450,7 +1573,7 @@ export class Plan3dWorld {
+       // Preserve floor-before-walls order even if switching opacity replaces its material.
+       meshes[0].renderOrder = -1;
+       this.replace(this.structure, meshes);
+-      const edges = [...wallInk(shell, top, side), ...revealInk(surfaces, side)];
++      const edges = [...wallInk(shell, top, side, this.wells), ...revealInk(surfaces, side)];
+       if (contrastColors) for (const edge of edges) {
+         const material = edge.material as LineBasicMaterial;
+         material.color.set(paper); material.opacity = 1;
+@@ -1458,7 +1581,7 @@ export class Plan3dWorld {
+       this.replace(this.architecture, edges);
+       this.structureKey = structureKey;
+     }
+-    this.updateFloor(this.structure.children[0] as Mesh, physical.floor, floor, rooms);
++    this.updateFloor(this.structure.children[0] as Mesh, this.wells.cut(physical.floor), floor, rooms);
+ 
+     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
+       ? panels.filter(panel => !panel.lift) : panels;
+diff --git a/src/stair-rail.ts b/src/stair-rail.ts
+index 3556d7206d73879b68739a7784d5661cbb33cf44..fe45bd6206cf6825ac7b4508ef7b7bc8a3135349 100644
+--- a/src/stair-rail.ts
++++ b/src/stair-rail.ts
+@@ -23,21 +23,22 @@ export function stairRail(volume: PhysicalStairVolume, unit: number): [V[][], V[
+     if (steps < 1 || !(radius > 0)) return [posts, rail];
+     const outer = (mode === 'left') === sign > 0,
+       R = outer ? radius - Math.min(4 * unit, 0.1 * radius) : radius * 0.18 + Math.min(4 * unit, 0.07 * radius),
+-      rise = volume.height / steps;
++      rise = volume.height / (steps + (volume.descending ? 1 : 0));
+     const theta = (t: number) => angle + sign * t * 2 * Math.PI;
+     const at = (t: number, r: number, z: number): V => [
+       cx + r * Math.cos(theta(t)),
+       cy + r * Math.sin(theta(t)),
+       z,
+     ];
+-    const h = (t: number) => volume.height * t + rise / 2 + 85 * unit;
++    const h = (t: number) => (volume.descending ? -1 : 1) * rise * (steps * t + .5) + 85 * unit;
+     const start = 0.12 / steps,
+       end = 1 - 0.12 / steps,
+       interval = end - start;
+     const count = Math.max(2, Math.min(160, 1 + Math.ceil((2 * Math.PI * R * interval) / (13 * unit))));
+     for (let i = 0; i < count; i++) {
+       const t = start + (interval * i) / (count - 1),
+-        f = (1 + Math.min(steps - 1, Math.floor(t * steps))) * rise;
++        step = Math.min(steps - 1, Math.floor(t * steps)),
++        f = (volume.descending ? -1 : 1) * (1 + step) * rise;
+       const base = at(t, R, 0),
+         a = theta(t),
+         rr = Math.min(0.8 * unit, 0.025 * R);
+@@ -87,7 +88,7 @@ export function stairRail(volume: PhysicalStairVolume, unit: number): [V[][], V[
+     edge = mode === 'left' ? inset : width - inset,
+     L = run * caps.length,
+     margin = Math.min(run * 0.18, 5 * unit);
+-  const rise = volume.height / caps.length;
++  const rise = (volume.descending ? -volume.height : volume.height) / caps.length;
+   const top = (x: number) => rise * (0.5 + x / run) + 85 * unit;
+   function beam(
+     dst: V[][],
+diff --git a/src/stairs-editor-model.ts b/src/stairs-editor-model.ts
+index f692bd41ce167e287a085d91ad8ab1f7326cd0a7..5b6af6a2b1a0de753a98c3145f61b4b6cf7bf0c9 100644
+--- a/src/stairs-editor-model.ts
++++ b/src/stairs-editor-model.ts
+@@ -48,15 +48,16 @@ export function convertStairKind(stair: Stair, kind: Stair['kind']): Stair {
+     const { kind: _kind, direction: _direction, length, width, undercut: _undercut, ...common } = stair;
+     return {
+       ...common, kind: 'spiral',
+-      direction: stair.direction === 'backward' ? 'counterclockwise' : 'clockwise',
++      direction: 'clockwise',
++      ...(stair.direction === 'backward' ? { descending: true } : {}),
+       radius: Math.max(length, width) / 2,
+       target_space_id: common.target_space_id ?? null,
+     };
+   }
+-  const { kind: _kind, direction: _direction, radius, ...common } = stair;
++  const { kind: _kind, direction: _direction, descending, radius, ...common } = stair;
+   return {
+     ...common, kind: 'straight',
+-    direction: stair.direction === 'counterclockwise' ? 'backward' : 'forward',
++    direction: descending ? 'backward' : 'forward',
+     length: radius * 2, width: radius * 2,
+     target_space_id: common.target_space_id ?? null,
+   };
+diff --git a/src/stairs-editor.ts b/src/stairs-editor.ts
+index 18480876dfdc34dc0117eb975c0c7c2b4149f79d..ce5f8dd5ee8e25ec0d3dd149f54a678ba56dd717 100644
+--- a/src/stairs-editor.ts
++++ b/src/stairs-editor.ts
+@@ -45,6 +45,7 @@ type StairDialog = {
+   undercut: boolean;
+   railing?: Stair['railing'];
+   direction: Stair['direction'];
++  descending: boolean;
+   targetSpaceId: string;
+   color: string;
+   opacity: number;
+@@ -381,6 +382,7 @@ export class StairEditorRuntime {
+       kind: stair.kind,
+       ...fields,
+       direction: stair.direction,
++      descending: stair.kind === 'spiral' ? stair.descending === true : stair.direction === 'backward',
+       railing: stair.railing,
+       undercut: stair.kind === 'straight' && stair.undercut === true,
+       targetSpaceId: stair.target_space_id || '',
+@@ -426,6 +428,8 @@ export class StairEditorRuntime {
+         ...next, radius,
+         direction: dialog.direction === 'counterclockwise' ? 'counterclockwise' : 'clockwise',
+       };
++      if (dialog.descending) next.descending = true;
++      else delete next.descending;
+     }
+     next = {
+       ...next,
+@@ -748,7 +752,7 @@ export class StairEditorRuntime {
+               length: stairFieldOf(converted.kind === 'straight' ? converted.length : converted.radius * 2, cellCm, imperial),
+               width: stairFieldOf(converted.kind === 'straight' ? converted.width : converted.radius * 2, cellCm, imperial),
+               radius: stairFieldOf(converted.kind === 'spiral' ? converted.radius : Math.max(converted.length, converted.width) / 2, cellCm, imperial),
+-              direction: converted.direction,
++              direction: kind === 'straight' ? (dialog.descending ? 'backward' : 'forward') : converted.direction,
+             });
+           }}>
+           <option value="straight" ?selected=${dialog.kind === 'straight'}>${this.owner._t('stairs.straight')}</option>
+@@ -757,7 +761,8 @@ export class StairEditorRuntime {
+         ${dialog.kind === 'straight'
+           ? html`${field('length', 'stairs.length')}${field('width', 'stairs.width')}`
+           : field('radius', 'stairs.radius')}
+-        <label for="native-stair-rail">${this.owner._t('stairs.railing')}</label>
++        <label for="native-stair-rail">${this.owner._t(dialog.kind === 'spiral' && dialog.descending
++          ? 'stairs.railing_down' : 'stairs.railing')}</label>
+         <hp-settings-select><select id="native-stair-rail" data-hp="field" data-field="stair-railing" class="areasel"
+           @change=${(event: Event) => {
+             const railing = (event.target as HTMLSelectElement).value;
+@@ -806,11 +811,23 @@ export class StairEditorRuntime {
+           @input=${(event: Event) => this.updateDialog({
+             angle: (event.target as HTMLInputElement).value,
+           })}>
+-        <label>${this.owner._t('stairs.direction')}</label>
+-        <div class="hpf-actions">${directionOptions.map(([value, key]) => html`
++        ${dialog.kind === 'spiral' ? html`
++          <label>${this.owner._t('stairs.travel')}</label>
++          <div class="hpf-actions" role="group" aria-label=${this.owner._t('stairs.travel')}>
++            ${[false, true].map(down => html`
++              <button class="btn ${dialog.descending === down ? 'on' : ''}"
++                aria-pressed=${String(dialog.descending === down)}
++                @click=${() => this.updateDialog({ descending: down })}>
++                ${this.owner._t(down ? 'stairs.down' : 'stairs.up')}
++              </button>`)}
++          </div>` : nothing}
++        <label>${this.owner._t(dialog.kind === 'spiral' ? 'stairs.winding' : 'stairs.direction')}</label>
++        <div class="hpf-actions" role="group" aria-label=${this.owner._t(dialog.kind === 'spiral' ? 'stairs.winding' : 'stairs.direction')}>${directionOptions.map(([value, key]) => html`
+           <button class="btn ${dialog.direction === value ? 'on' : ''}"
++            aria-pressed=${String(dialog.direction === value)}
+             @click=${() => this.updateDialog({
+               direction: value as Stair['direction'],
++              ...(dialog.kind === 'straight' ? { descending: value === 'backward' } : {}),
+             })}>${this.owner._t(key)}</button>`)}</div>
+         <label for="stair-target">${this.owner._t('stairs.target')}</label>
+         <hp-settings-select><select id="stair-target" data-hp="field" data-field="stair-target" class="areasel"
+diff --git a/src/stairs-view.ts b/src/stairs-view.ts
+index d36de3927e1cd95eecb720dc86651904e134ff57..2fe8081193657626ed105d465a209158076320e2 100644
+--- a/src/stairs-view.ts
++++ b/src/stairs-view.ts
+@@ -79,6 +79,8 @@ export class StairViewRuntime {
+     return stairList((this.owner._curSpaceCfg as { stairs?: unknown } | null)?.stairs);
+   }
+ 
++  public hasSpiral(): boolean { return this.stairs.some(stair => stair.kind === 'spiral'); }
++
+   public pointerDown(event: PointerEvent): void {
+     this.suppressClick = false;
+     if (event.pointerType === 'touch') {
+@@ -104,6 +106,19 @@ export class StairViewRuntime {
+     this.suppressClick = false;
+   }
+ 
++  public navigate(id: string, renderedSpace = this.owner._space): boolean {
++    if (this.owner._suppressClick || this.suppressClick || this.owner._mode !== 'view'
++        || this.owner._space !== renderedSpace) return false;
++    // Validate the live target for keyboard, SVG and 3D picks alike.
++    const current = this.stairs.find(item => item.id === id);
++    if (!current || stairTargetState(current, renderedSpace,
++      new Set(this.owner._model.map(item => item.id)), this.owner._hasFixedFloor) !== 'active') return false;
++    const target = current.target_space_id!;
++    this.owner._tabClick(target);
++    if (this.owner._mode === 'view' && this.owner._space === target && target !== renderedSpace) this.arrive(renderedSpace, target);
++    return true;
++  }
++
+   public volumeItems(camera:IsoCamera):Map<string,StairVolume> {
+     const height = isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0]);
+     return new Map(this.stairs.flatMap(stair=>{const volume=stairVolume(stair,this.owner._cellCm,camera,height);return volume?[[stair.id,volume] as const]:[];}));
+@@ -145,17 +160,7 @@ export class StairViewRuntime {
+       const navigate = (event: Event): void => {
+         event.stopPropagation();
+         if (event.type === 'keydown') this.suppressClick = false;
+-        if (!active || this.owner._suppressClick || this.suppressClick
+-            || !stair.target_space_id) return;
+-        // Recheck current ownership; a retained old DOM callback is not a link
+-        // on a different floor or under a newly fixed/deleted target.
+-        if (this.owner._mode !== 'view' || this.owner._space !== renderedSpace) return;
+-        const current = this.stairs.find(item => item.id === stair.id);
+-        if (!current || stairTargetState(current, renderedSpace,
+-          new Set(this.owner._model.map(item => item.id)), this.owner._hasFixedFloor) !== 'active') return;
+-        const target = current.target_space_id!;
+-        this.owner._tabClick(target);
+-        if (this.owner._mode === 'view' && this.owner._space === target && target !== renderedSpace) this.arrive(renderedSpace, target);
++        if (active && stair.target_space_id) this.navigate(stair.id, renderedSpace);
+       };
+       const highlight = arrival && stair.target_space_id === arrival.from;
+       const volume = volumes?.get(stair.id);
+diff --git a/src/stairs-volume.ts b/src/stairs-volume.ts
+index c638bb9348c63b6e6a091cab028fb2c63ebe0a06..861c46b60edb4ebbabfb31fe9f89a34a70534985 100644
+--- a/src/stairs-volume.ts
++++ b/src/stairs-volume.ts
+@@ -10,8 +10,11 @@ type Vertex = readonly [number,number,number];
+ export interface StairVolumeFace { name: string; vertices: readonly Vertex[]; cap: boolean; }
+ export interface PhysicalStairVolume {
+   kind: Stair['kind'];
++  descending?: boolean;
+   faces: readonly StairVolumeFace[];
+   footprint: PlanPoint[];
++  /** Floor cutout above the flight, excluding the entry landing. */
++  opening?: PlanPoint[];
+   height: number;
+   steps: number;
+   railing?: Stair['railing'];
+@@ -25,14 +28,17 @@ const physicalCache = new WeakMap<object, { height: number; undercut: boolean; v
+ const path=(points:readonly PlanPoint[])=>`M ${points.map(p=>p.map(v=>+v.toFixed(5)).join(' ')).join(' L ')} Z`;
+ 
+ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = isoDisplayWallHeight()): PhysicalStairVolume | null {
+-  if(stair.kind==='straight'&&stair.direction!=='forward')return null;
++  const descending = stair.kind === 'straight' ? stair.direction === 'backward' : stair.descending === true;
+   const geometry=cachedStairRenderGeometry(stair,cellCm);
+   const explicit = typeof stair.height_cm === 'number' && Number.isFinite(stair.height_cm)
+     && stair.height_cm >= 1 && stair.height_cm <= 10000;
+   const height = gridVisualUnits(explicit ? isoDisplayWallHeight() * stair.height_cm! / 140 : wallHeight, cellCm);
+   const previous = physicalCache.get(geometry);
+-  const undercut = stair.kind === 'straight' && stair.undercut === true;
+-  if (previous?.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing) return previous.volume;
++  const undercut = stair.kind === 'straight' && !descending && stair.undercut === true;
++  if (previous?.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing
++    && !!previous.volume.descending === descending) return previous.volume;
++  let footprint = geometry.outline.map(p => [p[0], p[1]] as PlanPoint);
++  let opening: PlanPoint[] | undefined;
+   const faces:StairVolumeFace[]=[];
+   const angle=stair.angle*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+   const world=(x:number,y:number,z:number):Vertex=>[stair.x*NORM_W+x*c-y*s,stair.y*NORM_W+x*s+y*c,z];
+@@ -40,7 +46,10 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
+   let steps:number;
+   if(stair.kind==='straight'){
+     steps=geometry.treads.length+1;
+-    const length=stair.length*NORM_W,width=stair.width*NORM_W,dx=length/steps,dz=height/steps;
++    // Both flights follow the 2D arrow. Below the floor the same stepped
++    // profile forms the lining of the well, closed up to its rim at z = 0.
++    const length=stair.length*NORM_W,width=stair.width*NORM_W,dx=length/steps;
++    const endHeight = descending ? -height : height, dz = endHeight / steps;
+     // Keep an overlap at every riser so the stepped lower profile is connected.
+     const slab = Math.max(dz * 1.5, height * .08);
+     const bottom = (i: number) => undercut ? Math.max(0, (i + 1) * dz - slab) : 0;
+@@ -77,8 +86,8 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
+       add(side < 0 ? 'left-flank' : 'right-flank', side < 0 ? profile : profile.reverse());
+     }
+     const lastBottom = bottom(steps - 1);
+-    add('upper-end', [world(length / 2, -width / 2, lastBottom), world(length / 2, width / 2, lastBottom),
+-      world(length / 2, width / 2, height), world(length / 2, -width / 2, height)]);
++    add(descending ? 'well-end' : 'upper-end', [world(length / 2, -width / 2, lastBottom), world(length / 2, width / 2, lastBottom),
++      world(length / 2, width / 2, endHeight), world(length / 2, -width / 2, endHeight)]);
+   } else {
+     steps=geometry.treads.length;
+     const radius=stair.radius*NORM_W,sign=stair.direction==='clockwise'?1:-1;
+@@ -92,11 +101,40 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
+     for(let i=0;i<steps;i++){
+       const point=(k:number,r:number):PlanPoint=>{const a=(i+k)*2*Math.PI/steps*sign;return [Math.cos(a)*r,Math.sin(a)*r];};
+       const ring=[...Array.from({length:9},(_,j)=>point(j/8,radius)),...Array.from({length:9},(_,j)=>point(1-j/8,radius*.18))];
+-      prism(`tread-${i+1}`,ring,Math.max(0,(i+.8)*height/steps),(i+1)*height/steps);
++      const top = descending ? -(i+1) * height / (steps+1) : (i+1)*height/steps;
++      prism(`tread-${i+1}`,ring,top - .2 * height / steps,top);
++    }
++    prism('centre-post',Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)*radius*.18,Math.sin(i*Math.PI/16)*radius*.18]),
++      descending ? -height : 0, descending ? height * .004 : height);
++    if (descending) {
++      // The 2D arrow sweeps three quarters of a turn. Keep the remaining
++      // quarter as real room floor, meeting the first tread along its radius.
++      // Below that thin landing the flight still needs the full circular well.
++      const center: PlanPoint = [stair.x*NORM_W, stair.y*NORM_W];
++      const segments = 128;
++      footprint = Array.from({length:segments}, (_,i): PlanPoint => {
++        const t = angle + i * Math.PI * 2 / segments;
++        return [center[0]+radius*Math.cos(t), center[1]+radius*Math.sin(t)];
++      });
++      const start = sign > 0 ? 0 : segments / 4, end = start + segments * 3 / 4;
++      opening = [center, ...[...footprint, footprint[0]].slice(start, end + 1)];
++      const lip = Math.max(height * .08, height / (steps+1));
++      for (const [a,b] of [[center, opening[1]], [opening[opening.length-1], center]]) {
++        add('well-landing', [[...a,0], [...b,0], [...b,-lip], [...a,-lip]]);
++      }
++      for (let i = 0; i < footprint.length; i++) {
++        const [x,y] = footprint[i], [u,v] = footprint[(i + 1) % footprint.length];
++        // The covered arc ends at the underside of the landing. No edge
++        // should intersect the continuous floor across that quarter.
++        const rim = i >= start && i < end ? 0 : -lip;
++        add('well-side', [[x,y,rim], [u,v,rim], [u,v,-height], [x,y,-height]]);
++      }
++      add('well-bottom', footprint.map(([x,y]) => [x,y,-height]));
+     }
+-    prism('centre-post',Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)*radius*.18,Math.sin(i*Math.PI/16)*radius*.18]),0,height);
+   }
+-  const result:PhysicalStairVolume = { kind: stair.kind, railing:stair.railing, faces, height, steps, ...(stair.kind==='spiral'?{helix:{cx:stair.x*NORM_W,cy:stair.y*NORM_W,radius:stair.radius*NORM_W,angle,sign:stair.direction==='clockwise'?1:-1}}:{}), footprint: geometry.outline.map(p => [p[0], p[1]] as PlanPoint) };
++  const result:PhysicalStairVolume = { kind: stair.kind, railing:stair.railing, faces, height, steps, ...(stair.kind==='spiral'?{helix:{cx:stair.x*NORM_W,cy:stair.y*NORM_W,radius:stair.radius*NORM_W,angle,sign:stair.direction==='clockwise'?1:-1}}:{}), footprint };
++  if (descending) result.descending = true;
++  if (opening) result.opening = opening;
+   physicalCache.set(geometry, { height, undercut, volume: result });
+   return result;
+ }
+@@ -141,11 +179,15 @@ export function stairVolume(stair:Stair,cellCm:number,camera:IsoCamera,wallHeigh
+       lightPoint: [center(0), center(1)]});
+   }
+   parts.sort((a,b)=>a.depth-b.depth);
+-  const floor=camera.perspective ? footprint.map(p=>unprojectIsoAffine(projectPlanPoint(p,0,camera),camera)) : footprint;
+-  const points=[...floor,...footprint.map(p=>unprojectIsoAffine(projectPlanPoint(p,height,camera),camera))];
++  const rim = physical.opening ?? footprint;
++  const floor=camera.perspective ? rim.map(p=>unprojectIsoAffine(projectPlanPoint(p,0,camera),camera)) : rim;
++  const points=physical.descending ? floor : [...floor,...footprint.map(p=>unprojectIsoAffine(projectPlanPoint(p,height,camera),camera))];
+   const left=Math.min(...points.map(p=>p[0]))-1,top=Math.min(...points.map(p=>p[1]))-1;
+   const lightBox=[left,top,Math.max(...points.map(p=>p[0]))-left+1,Math.max(...points.map(p=>p[1]))-top+1] as const;
+-  const result={mesh:{parts,shadow:path(footprint),lightBox},footprint,height,steps,hit:parts.map(p=>p.top+' '+p.side).join(' ')};
++  // The projected flight can extend behind the near edge of the floor.
++  // Only the opening itself accepts clicks and arrival highlights.
++  const result={mesh:{parts,shadow:physical.descending ? '' : path(footprint),lightBox},footprint,height,steps,
++    hit:physical.descending ? path(floor) : parts.map(p=>p.top+' '+p.side).join(' ')};
+   let cameras=cache.get(physical);if(!cameras){cameras=new Map();cache.set(physical,cameras);}cameras.set(camera,result);
+   return result;
+ }
+diff --git a/src/stairs.ts b/src/stairs.ts
+index 2d4f14fcd1fd46bd3d861379ee453a5e0de4f0eb..b5f2a6624fe4949547b2397e47a2a2f1c344df72 100644
+--- a/src/stairs.ts
++++ b/src/stairs.ts
+@@ -92,6 +92,8 @@ export interface StraightStair extends StairCommon {
+ export interface SpiralStair extends StairCommon {
+   kind: 'spiral';
+   direction: SpiralStairDirection;
++  /** Travel along the arrow. Existing spirals always go up. */
++  descending?: boolean;
+   radius: number;
+ }
+ 
+diff --git a/test/stairs.test.mjs b/test/stairs.test.mjs
+index 9b4dd7ffd6201c20d33588fbffe52375858bce73..ff3f1c3cfe672127ee140e76a7514eec72f26167 100644
+--- a/test/stairs.test.mjs
++++ b/test/stairs.test.mjs
+@@ -26,6 +26,8 @@ import { geometryArea } from '../test-build/physical-geometry.js';
+ import { difference } from 'polyclip-ts';
+ import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+ import { planFaceMesh } from '../test-build/plan-3d-mesh.js';
++import { Plan3dWorld } from '../test-build/plan-3d-world.js';
++import { plan3dWallInk } from '../test-build/plan-3d-wall-shell.js';
+ import {
+   convertStairKind,
+   defaultStair,
+@@ -37,6 +39,7 @@ import { isoDisplayWallHeight } from '../test-build/iso-projection.js';
+ import { StairViewRuntime } from '../test-build/stairs-view.js';
+ import { physicalStairVolume, straightStairInk } from '../test-build/stairs-volume.js';
+ import { stairRail } from '../test-build/stair-rail.js';
++import { patchPropertiesTarget } from '../test-build/editors/properties/patch.js';
+ 
+ const straight = (extra = {}) => ({
+   id: 'straight', kind: 'straight', x: 0.5, y: 0.5, angle: 0,
+@@ -87,7 +90,174 @@ test('#1644 stair cut and explicit height change the volume without moving the f
+     assert.deepEqual(first.footprint, reference.footprint);
+     assert.ok(Math.abs(Math.max(...first.faces.flatMap(face => face.vertices.map(point => point[2]))) - first.height) < 1e-9);
+   }
+-  assert.equal(physicalStairVolume(straight({ direction: 'backward', height_cm: 280 }), 5), null);
++  const down = physicalStairVolume(straight({ direction: 'backward', height_cm: 280 }), 5);
++  assert.ok(Math.abs(Math.min(...down.faces.flatMap(face => face.vertices.map(p => p[2]))) + down.height) < 1e-9);
++});
++
++test('#1787 the opening follows the 2D arrow and the unlinked flight descends below the rim', () => {
++  const stair = straight({ direction: 'backward', target_space_id: null });
++  for (const angle of [0, 29, 90, 177]) {
++    Object.assign(stair, { angle, x: stair.x + .03, length: stair.length + .01, width: stair.width + .02 });
++    const volume = physicalStairVolume(stair, 5);
++    assert.ok(volume.descending);
++    assert.deepEqual(volume.footprint, stairRenderGeometry(stair, 5).outline);
++    const caps = volume.faces.filter(face => face.cap);
++    const mesh = new Mesh(planFaceMesh(volume.faces.map(face => [face.vertices])), new MeshBasicMaterial());
++    assert.equal(caps.length, volume.steps);
++    for (const [i, cap] of caps.entries()) {
++      const center = axis => cap.vertices.reduce((sum, p) => sum + p[axis], 0) / 4;
++      const ray = new Raycaster(new Vector3(center(0), 1, center(1)), new Vector3(0, -1, 0));
++      const hit = ray.intersectObject(mesh)[0];
++      assert.ok(Math.abs(hit.point.y + (i + 1) * volume.height / volume.steps) < 1e-4);
++    }
++    for (const face of volume.faces.filter(f => f.name.endsWith('flank') || f.name === 'well-end')) {
++      assert.equal(Math.max(...face.vertices.map(p => p[2])), 0);
++      assert.ok(Math.abs(Math.min(...face.vertices.map(p => p[2])) + volume.height) < 1e-6);
++    }
++    stair.direction = 'forward';
++    assert.ok(!physicalStairVolume(stair, 5).descending);
++    stair.direction = 'backward';
++  }
++});
++
++test('#1787 spiral travel and winding are independent and preserve navigation', () => {
++  const space = { stairs: [spiral({ target_space_id:'lower', railing:'both' })] };
++  const change = (field, value) => assert.equal(patchPropertiesTarget(space,
++    {kind:'stair',value:space.stairs[0]}, field, value, {cellCm:5}), true);
++  for (const rotation of ['clockwise','counterclockwise']) {
++    change('direction', rotation);
++    for (const travel of ['up','down','up']) {
++      change('stair_travel', travel);
++      const current = space.stairs[0];
++      assert.equal(current.direction, rotation);
++      assert.equal(current.target_space_id, 'lower');
++      const volume = physicalStairVolume(current, 5);
++      assert.equal(!!volume.descending, travel === 'down');
++      assert.equal(volume.helix.sign, rotation === 'clockwise' ? 1 : -1);
++      const levels = volume.faces.filter(f => f.cap && f.name.startsWith('tread-')).map(f => f.vertices[0][2]);
++      assert.equal(levels.at(-1) < levels[0], travel === 'down');
++      assert.equal(volume.faces.some(f => f.name === 'well-side'), travel === 'down');
++      assert.equal(convertStairKind(current, 'straight').direction, travel === 'down' ? 'backward' : 'forward');
++    }
++  }
++});
++
++test('#1787 the spiral landing reaches the first step from the floor for either winding', () => {
++  for (const direction of ['clockwise', 'counterclockwise']) for (const angle of [0, 37, 143, 270]) {
++    const volume = physicalStairVolume(spiral({direction, angle, descending:true}), 5);
++    const {cx, cy, radius, sign, angle: start} = volume.helix;
++    const point = delta => [cx + .65 * radius * Math.cos(start + sign * delta),
++      cy + .65 * radius * Math.sin(start + sign * delta)];
++    const cut = [volume.opening];
++    const inOpening = ([x,y]) => !difference([[[x-1,y-1],[x+1,y-1],[x+1,y+1],[x-1,y+1]]],cut).length;
++    assert.equal(inOpening(point(-.1)), false);
++    assert.equal(inOpening(point(.1)), true);
++    const first = volume.faces.find(face => face.name === 'tread-1' && face.cap);
++    const level = first.vertices[0][2];
++    assert.ok(level < 0);
++    const post = volume.faces.find(face => face.name === 'centre-post' && face.cap);
++    assert.ok(post.vertices.every(p => p[2] > 0));
++    const entry = volume.faces.find(face => face.name === 'well-landing' && face.vertices.some(([x,y]) =>
++      first.vertices.some(([tx,ty]) => Math.hypot(x-tx,y-ty) < 1e-6)));
++    assert.ok(entry && entry.vertices.some(p => p[2] <= level));
++  }
++});
++
++test('#1787 neither lining nor outer depth mask reaches the floor under a spiral landing', () => {
++  const world = new Plan3dWorld({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, 0);
++  for (const direction of ['clockwise', 'counterclockwise']) for (const angle of [0, 37, 143, 270]) {
++    const volume = physicalStairVolume(spiral({direction, angle, descending:true}), 5);
++    const {cx, cy, radius, sign, angle: start} = volume.helix;
++    const lip = -volume.faces.find(f => f.name === 'well-landing').vertices[2][2];
++    world.updateStairs([{id:'spiral',volume,color:'#666666',catalog:true}],1,[],{color:'#eeeeee'},{color:'#666666'});
++    const hit = (delta, depth, outside) => {
++      const a = start + sign * delta;
++      const axis = new Vector3(Math.cos(a),0,Math.sin(a));
++      const origin = new Vector3(cx,-depth,cy).addScaledVector(axis,radius*(outside ? 1.1 : .9));
++      const ray = new Raycaster(origin,axis.multiplyScalar(outside ? -1 : 1),0,radius*.2);
++      return ray.intersectObjects(world.stairs.children,false)[0]?.object.material.colorWrite;
++    };
++    for (const outside of [true,false]) {
++      assert.equal(hit(-.73, lip/2, outside), undefined);
++      assert.equal(hit(-.73, lip*2, outside), !outside);
++      assert.equal(hit(.73, lip/2, outside), !outside);
++    }
++  }
++  world.dispose();
++});
++
++test('#1787 a wall continues down the well without a seam, preserving corners and exposed base', () => {
++  const bands = [{low:0,high:200,polygons:[[[[0,430],[1000,430],[1000,450],[0,450]]]]}];
++  const outline = physicalStairVolume(straight({direction:'backward'}),5).footprint;
++  const full = plan3dWallInk(bands);
++  const joined = plan3dWallInk(bands, false, [outline]);
++  assert.deepEqual(joined.cap, full.cap);
++  assert.deepEqual(joined.vertical, full.vertical);
++  assert.deepEqual(joined.base, [
++    0,0,430,1000,0,430, 1000,0,430,1000,0,450,
++    1000,0,450,620,0,450, 380,0,450,0,0,450, 0,0,450,0,0,430,
++  ]);
++  const move = dy => outline.map(([x,y]) => [x,y+dy]);
++  assert.deepEqual(plan3dWallInk(bands, false, [move(0.0000002)]), joined);
++  assert.deepEqual(plan3dWallInk(bands, false, [move(1)]), full);
++});
++
++test('#1787 the floor, room and rotated image share one opening and recover after edits', () => {
++  const world = new Plan3dWorld({ createElement: () => ({ getContext() { return { canvas: this }; } }) }, 0);
++  world.groundShadow = () => {}; // No canvas rasterizer needed for ray tests.
++  const floor = [[[[0,0],[1500,0],[1500,1500],[0,1500]]]];
++  const settings = { cellCm: 5, display: {color:'#445555',opacity:1,wallFill:{c:'#ababab',a:1}},
++    physical: {floor,walls:[],openings:[],openingSurfaces:[]}, paper:'#fafafa',
++    rooms: [{id:'a',geometry:[[[[0,0],[795,0],[795,1500],[0,1500]]]],opacity:1,color:'#557788'},
++      {id:'b',geometry:[[[[795,0],[1500,0],[1500,1500],[795,1500]]]],opacity:1,color:'#ab7531'}], visualScale:1,
++    decorWidth:1500, decorHeight:1500, lights:[], panels:[], furniture:[] };
++  const stair = straight({direction:'backward'});
++  const show = s => {
++    world.present({...settings, stairs:s ? [{id:s.id, volume:physicalStairVolume(s,5),color:'#666666'}] : []});
++    world.scene.updateMatrixWorld(true);
++  };
++  const check = (x, y, solid) => {
++    const ray = new Raycaster(new Vector3(x,500,y), new Vector3(0,-1,0));
++    const image = world.planarInk(null, {x:0,y:0,w:1500,h:1500}, 31, 1, 1);
++    assert.equal(ray.intersectObjects(world.rooms.children, false).length > 0, solid);
++    for (const layer of [world.structure.children[0], image])
++      assert.equal(ray.intersectObject(layer, false).length > 0, solid);
++    image.geometry.dispose();
++    image.material.dispose();
++    if (!solid) {
++      const step = ray.intersectObjects(world.stairs.children.filter(c => c.isMesh),false)[0];
++      assert.equal(step.object.userData.plan3dPick.id, 'stair:straight');
++      assert.ok(step.point.y < 0);
++    }
++  };
++  const paints = () => world.stairs.children.filter(c => c.isMesh && c.userData.plan3dPick)
++    .map(c => c.material.color.getHexString());
++  show(stair);
++  assert.deepEqual(paints(), ['557788','88949b','ababab']);
++  settings.display.wallFill.c = '#123456';
++  settings.rooms[0].color = '#284a68';
++  show(stair);
++  assert.deepEqual(paints(), ['284a68','88949b','123456']);
++  settings.rooms[0].opacity = .5;
++  show(stair);
++  assert.equal(paints()[0], '91a2b1');
++  check(500,500,false);
++  check(700,500,true);
++  for (const [x,y] of [[0,500],[500,0],[1000,500],[500,1000]]) {
++    const origin = new Vector3(x,30,y);
++    const ray = new Raycaster(origin, new Vector3(500,-50,500).sub(origin).normalize());
++    const hit = ray.intersectObjects(world.stairs.children.filter(c => c.isMesh),false)[0];
++    assert.equal(hit.object.material.colorWrite, false, 'no exposed steps outside the building');
++  }
++  Object.assign(stair, {x:.9,y:.8,length:.39,width:.16,angle:36});
++  show(stair); check(500,500,true); check(900,800,false);
++  assert.deepEqual(paints(), ['ab7531','88949b','123456']);
++  stair.direction = 'forward';
++  show(stair); check(900,800,true);
++  stair.direction = 'backward';
++  show(stair); check(900,800,false);
++  show(null); check(900,800,true);
++  world.dispose();
+ });
+ 
+ test('#1653 the shared WebGL mesh leaves real clearance under straight stairs', () => {
+@@ -123,7 +293,7 @@ test('#1653 the shared WebGL mesh leaves real clearance under straight stairs',
+   const y = (lastTread[0][1] + lastTread[2][1]) / 2;
+   const above = new Raycaster(new Vector3(x, open.height + 30, y), new Vector3(0, -1, 0));
+   assert.ok(above.intersectObject(openMesh).length >= 2, 'the upper tread and its underside both still exist');
+-  assert.equal(physicalStairVolume({ ...stair, direction: 'backward' }, 5), null);
++  assert.ok(!physicalStairVolume({ ...stair, direction: 'backward' }, 5).faces.some(f => f.name.startsWith('underside')));
+   const curved = convertStairKind(stair, 'spiral');
+   assert.equal('undercut' in curved, false);
+   assert.equal(physicalStairVolume(curved, 5).kind, 'spiral');

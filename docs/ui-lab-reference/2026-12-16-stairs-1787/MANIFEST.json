@@ -1,0 +1,46 @@
+{
+  "issue": 1787,
+  "baseCommit": "a19ae03e1ca9302a510662652de35d429d3e2858",
+  "files": [
+    {
+      "file": "BASELINE.json",
+      "bytes": 999,
+      "sha256": "2cb29239c5e22e09e3ef66c5f9026b1851de34844f9cffb244f6b19a261553a2"
+    },
+    {
+      "file": "JOURNAL.md",
+      "bytes": 7428,
+      "sha256": "6565d83e1f973a585ffdd96ee022e5164ba7fdd7e2b665cdb0c19204b14c4ca7"
+    },
+    {
+      "file": "README.md",
+      "bytes": 7308,
+      "sha256": "3c6cf491152431ebdc997796d5f43c15eca7e6ea3721e6b29d0edba7f0e14289"
+    },
+    {
+      "file": "example-stairs.patch",
+      "bytes": 1209,
+      "sha256": "7268f4340341b10acf76071903722b0ea1683e325d249a67d29b92b6f94c6ac2"
+    },
+    {
+      "file": "landing.jpg",
+      "bytes": 29206,
+      "sha256": "c1823bca772d0f43b50771f62d939446ea0dc49da2ccadcf6b93fc4f8997e951"
+    },
+    {
+      "file": "prototype.patch",
+      "bytes": 91346,
+      "sha256": "ed912443f10a34904a444503a63009d6dac95b79aea4d92317c34f90a6bdd077"
+    },
+    {
+      "file": "spiral.jpg",
+      "bytes": 36297,
+      "sha256": "a22daffcd0bb15c0caa98d2f17ed80e9f40cf6443811f68305b0598422b86fe2"
+    },
+    {
+      "file": "straight.jpg",
+      "bytes": 37591,
+      "sha256": "65f37b465e48d93962143363eeab5f445a3446bd1f82062140dd4685953b7bcd"
+    }
+  ]
+}

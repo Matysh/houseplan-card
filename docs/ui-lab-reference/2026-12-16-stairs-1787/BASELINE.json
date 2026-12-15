@@ -1,0 +1,32 @@
+{
+  "issue": 1787,
+  "approvedOn": "2026-12-16",
+  "timezone": "Europe/Moscow",
+  "status": "owner-approved-ui-prototype",
+  "productImplemented": false,
+  "baseCommit": "a19ae03e1ca9302a510662652de35d429d3e2858",
+  "version": "2.1.3-beta.3",
+  "buildFingerprint": "77718f5bedaef2f339b9c82783696fc9583aee4120e574f6f42db90c421e4711",
+  "fixture": "demo/ui-lab/default-plan/fixture.json",
+  "catalog": {
+    "commit": "4d7bd4c0b7f9f8520f389f60112d3a485a03e943",
+    "format": 1,
+    "version": "2026.12.10.4",
+    "sha256": "d367b08afe11c018452bc5ce2869cbfd9fcacb1ec8785a241ccaa0ee4fb2dc57",
+    "archive": {
+      "bytes": 9911023,
+      "sha256": "5571b11383034ad95dd1eda9fd828fe158f7ecb1da92d452a7ba82f5301551f3"
+    }
+  },
+  "localChecks": {
+    "total": 75,
+    "failed": 0,
+    "files": [
+      "test/stairs.test.mjs",
+      "test/properties-transforms.test.mjs",
+      "test/iso-opening-masonry.test.mjs",
+      "test/model-assets.test.mjs",
+      "test/furniture-catalog.test.mjs"
+    ]
+  }
+}
