@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42970,
+  "revision": 42971,
   "nextTicket": 1023,
   "nextFence": 1023,
   "tasks": {
@@ -7194,7 +7194,17 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797336937207,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "reason": "executor-admission-expired",
+      "notice": {
+        "key": "1:executor-admission-expired",
+        "reason": "executor-admission-expired",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797337458017,
+        "entry": 1,
+        "eventId": "github:49539204529:1:tick:0:expire:return:1815"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8123,17 +8133,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1815,
-    "worker": "github-coordinator",
-    "token": "1022:github:49538167120:1:tick:0:admit",
-    "fence": 1022,
-    "materialSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3",
-    "expectedBase": null,
-    "phase": "sync",
-    "admittedAt": 1797337111486,
-    "expiresAt": 1797337411486
-  },
+  "active": null,
   "events": {
     "github:49538167120:1:completions:message:1f6ead31f5f54c0424168b85e9ccdd1b4e13a9246822ae7e39a727fc95cb4960": {
       "digest": "85cd5a0fa62f2375d9bba9395c75ba66bc2027fefbc1aa9d24f27eb514599540",
@@ -8199,6 +8199,25 @@
         "materialSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "github:49539204529:1:tick:0:expire:return:1815": {
+      "digest": "e9b2f5fe594c3dc976527e2264f79c1db07e48442d274c086f010856d46c9a91",
+      "issue": 1815,
+      "message": {
+        "kind": "return",
+        "issue": 1815,
+        "at": 1797337458017,
+        "entry": 1,
+        "notice": {
+          "key": "1:executor-admission-expired",
+          "reason": "executor-admission-expired",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797337458017,
+          "entry": 1,
+          "eventId": "github:49539204529:1:tick:0:expire:return:1815"
+        }
       }
     }
   },
