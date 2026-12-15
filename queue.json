@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43008,
+  "revision": 43009,
   "nextTicket": 1024,
   "nextFence": 1024,
   "tasks": {
@@ -4603,43 +4603,6 @@
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
       }
     },
-    "1719": {
-      "issue": 1719,
-      "branch": "codex/1719-3d-tab-resume",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "98561c4eb4d3c086508386a57fe67bc01694157f",
-      "mergedSha": "c4995858076b8a08407387847820b4fb4a57ed52",
-      "mergedAt": 1796740060631,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 22
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "c4995858076b8a08407387847820b4fb4a57ed52"
-      }
-    },
     "1720": {
       "issue": 1720,
       "branch": "codex/1720-3d-startup",
@@ -7209,7 +7172,8 @@
       },
       "releaseTag": "v2.1.3-beta.3",
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3"
       }
     }
   },
@@ -8168,6 +8132,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:49539944583:1:1815": {
+      "digest": "9ad23bb59d2a5d04d0ab7693801cc512d1112f3ad90fec7a7dd0b0d1f7ffd87f",
+      "issue": 1815,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1815,
+        "at": 1797337993222,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3"
       }
     }
   },
