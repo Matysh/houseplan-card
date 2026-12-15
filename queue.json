@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43204,
+  "revision": 43205,
   "nextTicket": 1028,
   "nextFence": 1028,
   "tasks": {
@@ -7209,10 +7209,7 @@
         "finishedAt": "2026-12-15T18:01:46.914Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49608950592",
         "execution": "github"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797357761194,
-      "automationDetail": "Remote refs changed before merge"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8147,10 +8144,10 @@
     "token": "1027:github:49608766593:1:tick:0:admit",
     "fence": 1027,
     "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
-    "expectedBase": "0442fc2ebd83c29f36599145b4e8395464a47f86",
-    "phase": "ready-to-merge",
+    "expectedBase": null,
+    "phase": "sync",
     "admittedAt": 1797357440893,
-    "expiresAt": 1797361323801,
+    "expiresAt": 1797358167385,
     "patchId": "368e3a9055433f591cec3b6fac51a5dd80bc2097"
   },
   "events": {
@@ -8266,6 +8263,30 @@
         "track": "show",
         "layer": "product",
         "materialSha": "0442fc2ebd83c29f36599145b4e8395464a47f86"
+      }
+    },
+    "resync:1818:ledger-a19ae03e1c": {
+      "digest": "c53839f55b78fe7ac14361fde782c968c218ac47d6f0501d21c89d2d4231b3b5",
+      "issue": 1818,
+      "message": {
+        "kind": "resynchronize",
+        "issue": 1818,
+        "at": 1797357867385,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
+        "phase": "sync",
+        "evidence": {
+          "id": "20261215T180025657-b3ca90b0",
+          "requestId": "s6:1818:9331d273be57d8b0d15932fc7728dfc5",
+          "runId": 49608950592,
+          "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
+          "status": "passed",
+          "finishedAt": "2026-12-15T18:01:46.914Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49608950592",
+          "execution": "github"
+        }
       }
     }
   },
