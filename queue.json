@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43197,
+  "revision": 43198,
   "nextTicket": 1028,
   "nextFence": 1028,
   "tasks": {
@@ -4641,44 +4641,6 @@
         "sourceSha": "326c7fc3e930a185edae0625b7d3d6e622d9222d"
       }
     },
-    "1722": {
-      "issue": 1722,
-      "branch": "codex/1722-webgl-startup",
-      "track": "ship",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "d67d8810615343b0a67eafcf60ed0caa170901b4",
-      "mergedSha": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219",
-      "mergedAt": 1796745922597,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": 22,
-          "cycleMilestone": 22
-        },
-        "milestoneTitle": "2.1.1",
-        "commentCurrent": true,
-        "commentDigest": "53314efdda04e8484cf4",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": 22
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "e7e501323a5b45aad7f5d60b38a73fc37fb3f219"
-      }
-    },
     "1723": {
       "issue": 1723,
       "branch": "codex/1723-shader-startup",
@@ -7212,7 +7174,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "0442fc2ebd83c29f36599145b4e8395464a47f86"
       }
     },
     "1818": {
@@ -8254,6 +8217,18 @@
         "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:49608023667:1:1817": {
+      "digest": "df6cc8db680217e0f1b3de48237d32e37ea3f5bf5cbde9ac28996a2223405ee4",
+      "issue": 1817,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1817,
+        "at": 1797357529379,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "0442fc2ebd83c29f36599145b4e8395464a47f86"
       }
     }
   },
