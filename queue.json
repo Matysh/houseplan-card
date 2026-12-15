@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43210,
+  "revision": 43211,
   "nextTicket": 1028,
   "nextFence": 1028,
   "tasks": {
@@ -7202,13 +7202,13 @@
         "tools/furniture-catalog/category-overrides.json"
       ],
       "s6": {
-        "id": "20261215T180025657-b3ca90b0",
-        "requestId": "s6:1818:9331d273be57d8b0d15932fc7728dfc5",
-        "runId": 49608950592,
-        "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
+        "id": "20261215T180814530-391675e8",
+        "requestId": "s6:1818:e4878d7b4fd77fb2367d6195ba95f568",
+        "runId": 49610578909,
+        "materialSha": "a19ae03e1ca9302a510662652de35d429d3e2858",
         "status": "passed",
-        "finishedAt": "2026-12-15T18:01:46.914Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49608950592",
+        "finishedAt": "2026-12-15T18:09:30.732Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49610578909",
         "execution": "github"
       }
     }
@@ -8146,9 +8146,9 @@
     "fence": 1027,
     "materialSha": "a19ae03e1ca9302a510662652de35d429d3e2858",
     "expectedBase": "0442fc2ebd83c29f36599145b4e8395464a47f86",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797357440893,
-    "expiresAt": 1797358457398,
+    "expiresAt": 1797361787105,
     "patchId": "1d2df769266ece1a1a166a5162f6dd223531d365"
   },
   "events": {
@@ -8214,6 +8214,10 @@
     },
     "finish:69cf0dae-880a-4490-b05b-fe1c1eae37ec": {
       "digest": "01617a7e4b58f792856f7ce496183fd2d591f35f8058e1bfe22141a1140e56a5",
+      "issue": 1818
+    },
+    "finish:dd6554e7-b1a1-4a04-a70a-37dc9042d26e:finish:7:s6-complete": {
+      "digest": "2e07165e0062380313deae87a3b3400ee6c7181ffc0d974f2934b3a7a84ab35c",
       "issue": 1818
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
