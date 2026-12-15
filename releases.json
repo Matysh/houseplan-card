@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2528,
+  "revision": 2529,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -738385,13 +738385,15 @@
           "from": "2bdbb64b851c70e42940f1e106335695945eb261",
           "to": "2d0d8ac3388cd854ba57e50852c5b7ff0a6340b2",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "21c0aa0e26be65d722730fb8cc2586ecf276af75"
         },
         {
           "from": "2d0d8ac3388cd854ba57e50852c5b7ff0a6340b2",
           "to": "21c0aa0e26be65d722730fb8cc2586ecf276af75",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "495936eb57f33fb84a96981891110530bce22067"
         }
       ],
       "diagnostics": [],
@@ -738982,7 +738984,8 @@
           "sha": "0e38425052cbecf0134d6180e06d5624284184c5"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "495936eb57f33fb84a96981891110530bce22067",
           "issue": 1820,
           "branch": "issue/1820-release-return-21c0aa0e26be",
           "worktree": "C:\\Users\\Sergey\\.codex\\worktrees\\2.1.3-beta.4\\houseplan-card\\artifacts\\process-next\\return-worktrees\\21c0aa0e26be",
@@ -746121,7 +746124,8 @@
     "beta213b4-20261216:publish:completion:b4123bd3-b9a3-4af6-89a8-dcaddae6d220": "635b58e12a0bd367d6ee055933c6083acff984059369686e469ab1e0b27983e3",
     "beta213b4-20261216:publish:completion:00423990-e1bc-4977-a087-b52cd9882740": "63a81d8d32a845d69dcaf9215d37486457581044e6877380f42c09f34e2626a0",
     "beta213b4-20261216:publish:completion:4c0bc445-4784-468d-9749-bdbf85bea9fa": "15343b0911265dab26fdd799b9d386b26736d2c61baa60f070ae326695ae487b",
-    "beta213b4-20261216:publish:completion:bd9203c8-5a59-429c-81d5-5c55a1f52b05": "b65cf3145166406aed8f6bb92b14ac8d789754d26d58f19661ee9b110312c633"
+    "beta213b4-20261216:publish:completion:bd9203c8-5a59-429c-81d5-5c55a1f52b05": "b65cf3145166406aed8f6bb92b14ac8d789754d26d58f19661ee9b110312c633",
+    "beta213b4-20261216:publish:completion:3d2a6ccc-e3b9-42d6-87a9-93180436bca1": "6a72f4a6ed5a2d31f076e3ef173c24a033889ab8dc00d6382dc173079a0721f2"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
