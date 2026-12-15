@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 43057,
+  "revision": 43058,
   "nextTicket": 1026,
-  "nextFence": 1025,
+  "nextFence": 1026,
   "tasks": {
     "934": {
       "issue": 934,
@@ -7185,7 +7185,7 @@
       "ownerAssigned": false,
       "ownerDecision": null,
       "ticket": 1025,
-      "queued": true,
+      "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797346016418,
       "reviewEntry": 2,
@@ -8154,10 +8154,18 @@
       }
     }
   },
-  "waiting": [
-    1816
-  ],
-  "active": null,
+  "waiting": [],
+  "active": {
+    "issue": 1816,
+    "worker": "finish",
+    "token": "1025:finish:6475ac09-6081-44fe-ab9d-7d3481dc3998:finish:1:admit",
+    "fence": 1025,
+    "materialSha": "f9fbfd1fa4db62ce5d055b7ffa489bd13bf6397e",
+    "expectedBase": null,
+    "phase": "sync",
+    "admittedAt": 1797346027506,
+    "expiresAt": 1797346327506
+  },
   "events": {
     "finish:c9a0c5a8-4f2a-40f3-b5dc-f8b675e94c68:finish:2:synchronized": {
       "digest": "398be04e2b12dc1267f893eee915914bfeb6255eb44f21417b16edd6413a5527",
@@ -8314,6 +8322,29 @@
         "track": "show",
         "layer": "product",
         "materialSha": "f9fbfd1fa4db62ce5d055b7ffa489bd13bf6397e",
+        "evidence": {
+          "id": "20261215T142715147-86b84d57",
+          "name": "Тесты для задачи #1816 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261215T142715147-86b84d57/report.json",
+          "materialSha": "17fd465ba28835a6c41969cb7365b94b7df6ea03",
+          "status": "passed",
+          "finishedAt": "2026-12-15T14:29:34.674Z",
+          "failures": []
+        }
+      }
+    },
+    "finish:6475ac09-6081-44fe-ab9d-7d3481dc3998:finish:1:admit": {
+      "digest": "10458c2a1c10dbd01890f3bccf0bac306effb9deb79e55b4fc03d73824799d90",
+      "issue": 1816,
+      "message": {
+        "kind": "admitted",
+        "issue": 1816,
+        "at": 1797346027506,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f9fbfd1fa4db62ce5d055b7ffa489bd13bf6397e",
+        "phase": "sync",
         "evidence": {
           "id": "20261215T142715147-86b84d57",
           "name": "Тесты для задачи #1816 (перед ревью)",
