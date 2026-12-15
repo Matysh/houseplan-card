@@ -1,18 +1,12 @@
-<!-- release: v2.1.3-beta.1 -->
-## House Plan 2.1.3-beta.1
+<!-- release: v2.1.3-beta.2 -->
+## House Plan 2.1.3-beta.2
 
-- В 3D на полу появился древесный рисунок, на стенах — матовая штукатурка. Фактура учитывает выбранные цвета и появляется на сохранённых планах автоматически. [#1792](https://github.com/Matysh/houseplan-card/issues/1792)
-- Мебель из каталога и загруженные модели GLB передают рельеф, блеск и металлические свойства материалов при освещении. [#1786](https://github.com/Matysh/houseplan-card/issues/1786)
-- На телефонах и планшетах масштаб общего вида этажа в 3D теперь меняется пропорционально расстоянию между пальцами. [#1775](https://github.com/Matysh/houseplan-card/issues/1775)
-- При переподключении к Home Assistant 3D-панель дожидается моделей и мебели, прежде чем показать этаж. [#1791](https://github.com/Matysh/houseplan-card/issues/1791)
-- В 3D оптимизированы переключение света, отрисовка повторяющихся деталей мебели и обводок устройств. [#1789](https://github.com/Matysh/houseplan-card/issues/1789) · [#1788](https://github.com/Matysh/houseplan-card/issues/1788) · [#1784](https://github.com/Matysh/houseplan-card/issues/1784)
+- В 3D свет от ламп и LED-лент теперь затухает с учётом высоты. В режиме «Авто» свет исходит с уровня среза стен. Если лента с малым радиусом перестала освещать пол, проверьте высоту и радиус света. [#1808](https://github.com/Matysh/houseplan-card/issues/1808)
+- Карту из штатной интеграции Roborock можно вручную совместить с планом в настройках пылесоса. Для привязки достаточно изображения карты. Положение робота и маршрут появятся, если устройство передаёт эти данные. [#1809](https://github.com/Matysh/houseplan-card/issues/1809)
 
 ## English
 
-- In 3D, floors now show wood grain and walls have a matte plaster finish. Existing plans pick up the textures automatically in their chosen colours. [#1792](https://github.com/Matysh/houseplan-card/issues/1792)
-- Lighting now brings out surface relief, gloss and metallic finishes on catalog furniture and imported GLB models. [#1786](https://github.com/Matysh/houseplan-card/issues/1786)
-- Pinch zoom in the 3D floor overview now follows the distance between your fingers on phones and tablets. [#1775](https://github.com/Matysh/houseplan-card/issues/1775)
-- When Home Assistant reconnects, the 3D panel waits for models and furniture before showing the floor. [#1791](https://github.com/Matysh/houseplan-card/issues/1791)
-- Optimised light switching and rendering of repeated furniture parts and device outlines in 3D. [#1789](https://github.com/Matysh/houseplan-card/issues/1789) · [#1788](https://github.com/Matysh/houseplan-card/issues/1788) · [#1784](https://github.com/Matysh/houseplan-card/issues/1784)
+- In 3D, light from lamps and LED strips now fades with distance in all three dimensions. Auto places the light source at the wall cut height. If a short-range strip no longer lights the floor, check its height and light radius. [#1808](https://github.com/Matysh/houseplan-card/issues/1808)
+- You can now align a map from the built-in Roborock integration with your floor plan in the vacuum settings. A map image is enough for alignment. The robot’s position and route appear when the device supplies them. [#1809](https://github.com/Matysh/houseplan-card/issues/1809)
 
-[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.1.3-beta.1/docs/CHANGELOG.md#v213-beta1--2026-12-14)
+[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.1.3-beta.2/docs/CHANGELOG.md#v213-beta2--2026-12-15)
