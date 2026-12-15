@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 43190,
-  "nextTicket": 1027,
+  "revision": 43191,
+  "nextTicket": 1028,
   "nextFence": 1027,
   "tasks": {
     "934": {
@@ -7214,6 +7214,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1818": {
+      "issue": 1818,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1818-monitor-colors",
+      "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1027,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797357434008,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8141,7 +8155,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1818
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8171,6 +8187,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:dd6554e7-b1a1-4a04-a70a-37dc9042d26e": {
+      "digest": "2dbf9c7b2e32523a1012f4904e356115211652aae1438de61a6af490bf09aa37",
+      "issue": 1818,
+      "message": {
+        "kind": "queued",
+        "issue": 1818,
+        "at": 1797357434008,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69"
       }
     }
   },
