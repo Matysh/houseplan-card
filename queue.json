@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43323,
+  "revision": 43324,
   "nextTicket": 1030,
   "nextFence": 1030,
   "tasks": {
@@ -6600,10 +6600,25 @@
       "removedToRelease": false,
       "reviewRequest": "review:1787:2:d1871bd88d06a37016f1388a35da9a670cca7ca0:a19ae03e1ca9302a510662652de35d429d3e2858",
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": true,
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S7-code-review",
+        "removedToRelease": false,
+        "milestoneTarget": {
+          "milestone": 25,
+          "cycleMilestone": 25
+        },
+        "milestoneTitle": "2.1.3",
+        "commentCurrent": true,
+        "commentDigest": "7da3a1255fedba3351d0",
+        "commentFacts": {
+          "labels": true,
+          "milestone": true,
+          "target": 25
+        }
       },
       "devBuild": {
         "status": "pending"
