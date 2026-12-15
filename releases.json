@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2489,
+  "revision": 2490,
   "active": "beta213b3-20261215",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -713542,7 +713542,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.1.3-beta.3",
@@ -725482,7 +725482,8 @@
           "en": "## v2.1.3-beta.3 — 2026-12-15\n\n- In 3D, Glow radius now controls light output for lamps and LED strips. Light fades gradually and can reach the floor even when a lamp is higher than its radius. In 2D and Static, the radius still sets the pool size (#1814)."
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.1.3-beta.3"
     }
   },
   "published": {
@@ -732564,7 +732565,8 @@
     "ship-review:result:9cb70e19-c7da-46ee-95fe-752555fe0aff": "0a8dbd493ec27e622cae8305c055b7d51d10d4a57c6f8fba835124ee0b51e7b4",
     "release:7330d218-adf2-45c0-bb01-217e6be20ef6:runner-report": "15090e8ad78cd74895ec7c1e7d7c4ba72ecc02a07ee6a55c880eb55934594601",
     "release:7330d218-adf2-45c0-bb01-217e6be20ef6:metrics": "085a35497323e8c5aeeb699241949331581b9b0b814c54b6d2128801e8323be1",
-    "release:7330d218-adf2-45c0-bb01-217e6be20ef6:prepared:d063754d-9e32-4370-afee-2f18a38b686b": "bbb22e1a4ffabaa13413ac9b29e6d750a195add0be9731ed0871d1327a14d0cf"
+    "release:7330d218-adf2-45c0-bb01-217e6be20ef6:prepared:d063754d-9e32-4370-afee-2f18a38b686b": "bbb22e1a4ffabaa13413ac9b29e6d750a195add0be9731ed0871d1327a14d0cf",
+    "release:7330d218-adf2-45c0-bb01-217e6be20ef6:started:2489": "aae2d96f4e92dedf2cc87d41108fd43af20893903e7fb49f1d5fd74e5439af0e"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
