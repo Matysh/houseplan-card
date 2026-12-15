@@ -42,8 +42,10 @@ floor. Both choices keep the upper steps, height, footprint, floor target and
 pointing down. Reversing a straight stair retains its shape for a later ascent.
 
 The handrail control in Properties and the stair dialog offers left, right,
-both and none. The side is relative to travel, including clockwise and
-counterclockwise spirals. Changing railings preserves the tread heights and
+both and none. On straight stairs the saved side is always relative to climbing,
+including on a descending flight, preserving the original 2D plan. On spirals
+the side follows travel in the chosen winding direction, up or down.
+Changing railings preserves the tread heights and
 the footprint. Existing native stairs with no saved railing retain their
 original appearance. Catalog stairs have the equivalent control in the
 furniture editor (#1714).

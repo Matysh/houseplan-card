@@ -1,3 +1,4 @@
+import { straightRailSign } from './stairs';
 import type { PhysicalStairVolume } from './stairs-volume';
 import type { Plan3dVertex as V } from './plan-3d-mesh';
 
@@ -85,7 +86,7 @@ export function stairRail(volume: PhysicalStairVolume, unit: number): [V[][], V[
     vy = (d[1] - a[1]) / width;
   const pos = (x: number, y: number, z: number): V => [a[0] + x * ux + y * vx, a[1] + x * uy + y * vy, z];
   const inset = Math.min(width * 0.12, 4 * unit),
-    edge = mode === 'left' ? inset : width - inset,
+    edge = straightRailSign(mode, !!volume.descending) < 0 ? inset : width - inset,
     L = run * caps.length,
     margin = Math.min(run * 0.18, 5 * unit);
   const rise = (volume.descending ? -volume.height : volume.height) / caps.length;

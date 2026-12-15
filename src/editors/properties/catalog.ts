@@ -215,7 +215,7 @@ export function propertiesCatalog(target: PropertiesTarget | null, context: Prop
       geometry = [stair.kind === 'straight' ? number('length', 'length', stair.length * factor, 'cm', { min: 30, max: 10000 }) : number('radius', 'radius', stair.radius * factor, 'cm', { min: 30, max: 10000 }),
         stair.kind === 'straight' ? number('w', 'width', stair.width * factor, 'cm', { min: 30, max: 10000 }) : disabled('h', 'height'), angle(stair.angle), disabled('scale', 'scale', '%')];
       geometry.unshift(railSelector(stair.railing ?? 'none',
-        stair.kind === 'spiral' ? stair.descending : stair.direction === 'backward'));
+        stair.kind === 'spiral' && stair.descending));
       const visual = stairVisualStyle(stair, context.stairFallback);
       appearance = [color('stroke', 'stroke', visual.color, visual.opacity), color('fill', 'fill', visual.fillColor, visual.fillOpacity), disabled('stroke_width', 'stroke_width'), disabled('line_style', 'line_style', '')];
       featureTitle = kind;

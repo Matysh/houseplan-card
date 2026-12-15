@@ -238,12 +238,19 @@ const worldPoint = (stair: Stair, localX: number, localY: number, scale: number)
   return [stair.x * scale + dx, stair.y * scale + dy];
 };
 
+/** Saved straight rail sides are relative to climbing, even on a down flight.
+ * The local +X axis follows the arrow, so only a descent reverses local Y. */
+export function straightRailSign(side: 'left' | 'right', descending: boolean): -1 | 1 {
+  return (side === 'left') !== descending ? -1 : 1;
+}
+
 export function stairRailPlan(stair:Stair,scale=NORM_W):string[] {
   const mode = stair.railing ?? 'none';
   return (['left','right'] as const).filter(s=>mode==='both'||mode===s).map(s=>{
     let pts:[number,number][];
     if(stair.kind==='straight'){
-      const y = (s === 'left' ? -1 : 1) * (stair.direction === 'backward' ? -1 : 1) * stair.width * .46;pts=[worldPoint(stair,-stair.length*.49,y,scale),worldPoint(stair,stair.length*.49,y,scale)];
+      const y = straightRailSign(s, stair.direction === 'backward') * stair.width * .46;
+      pts = [worldPoint(stair,-stair.length*.49,y,scale),worldPoint(stair,stair.length*.49,y,scale)];
     } else {
       const positive=stair.direction==='clockwise',r=stair.radius*((s==='left')===positive?.96:.23);
       pts=Array.from({length:73},(_,j)=>{const a=(.01+j*.98/72)*Math.PI*2*(positive?1:-1);return worldPoint(stair,r*Math.cos(a),r*Math.sin(a),scale)});

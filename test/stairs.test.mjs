@@ -13,6 +13,7 @@ import {
   stairFootprintGeometry,
   stairFootprintsTouching,
   stairIntervalCount,
+  stairRailPlan,
   stairRenderGeometry,
   STAIR_STROKE_CM,
   stairStrokePrintMm,
@@ -117,6 +118,25 @@ test('#1787 the opening follows the 2D arrow and the unlinked flight descends be
     stair.direction = 'forward';
     assert.ok(!physicalStairVolume(stair, 5).descending);
     stair.direction = 'backward';
+  }
+});
+
+test('#1787 straight rails stay on the saved climbing side in plan and volume', () => {
+  for (const direction of ['forward', 'backward']) for (const railing of ['left', 'right']) {
+    for (const angle of [0, 37, 90, 180, 270]) {
+      const flight = straight({ angle, direction, railing });
+      const radians = angle * Math.PI / 180;
+      const side = ([x, y]) => Math.sign((y - 500) * Math.cos(radians) - (x - 500) * Math.sin(radians));
+      const expected = (railing === 'left' ? -1 : 1) * (direction === 'backward' ? -1 : 1);
+      const paths = stairRailPlan(flight);
+      assert.equal(paths.length, 1);
+      const plan = paths[0].slice(2).split(' L ').map(pair => pair.split(' ').map(Number));
+      const [posts, beam] = stairRail(physicalStairVolume(flight, 5), .4);
+      assert.ok(posts.length && beam.length);
+      for (const point of [...plan, ...posts.flat(), ...beam.flat()]) {
+        assert.equal(side(point), expected, [direction, railing, angle].join(' '));
+      }
+    }
   }
 });
 

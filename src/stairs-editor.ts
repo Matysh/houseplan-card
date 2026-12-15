@@ -761,7 +761,7 @@ export class StairEditorRuntime {
         ${dialog.kind === 'straight'
           ? html`${field('length', 'stairs.length')}${field('width', 'stairs.width')}`
           : field('radius', 'stairs.radius')}
-        <label for="native-stair-rail">${this.owner._t(dialog.descending
+        <label for="native-stair-rail">${this.owner._t(dialog.kind === 'spiral' && dialog.descending
           ? 'stairs.railing_down' : 'stairs.railing')}</label>
         <hp-settings-select><select id="native-stair-rail" data-hp="field" data-field="stair-railing" class="areasel"
           @change=${(event: Event) => {
