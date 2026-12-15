@@ -27,6 +27,10 @@ The lining continues the wall finish. The floor hides the far steps and only
 visible surfaces accept pointer navigation. The destination is optional and
 does not determine the geometry. Keyboard navigation uses the same link.
 
+The dialog and Properties use the same optional `height_cm` for both kinds:
+height above the floor on ascent and depth below it on descent. Clear the
+field to follow the wall cut again. This setting does not resize the 2D plan.
+
 Spiral stairs have separate **Direction** (Up/Down) and **Winding direction**
 controls. Switching between straight and spiral retains travel and target.
 The installed furniture catalog supplies both spiral models even in rooms

@@ -133,6 +133,8 @@
   "stairs.rail_none": "Sans garde-corps",
   "stairs.height_3d": "Hauteur de l’escalier · 3D",
   "stairs.height_3d_hint": "Hauteur du sol à la marche supérieure. Laissez vide pour utiliser la hauteur de coupe des murs de l’espace. Affecte uniquement la vue 3D.",
+  "stairs.depth_3d": "Profondeur de la descente · 3D",
+  "stairs.depth_3d_hint": "Distance sous le sol. Laissez vide pour utiliser la hauteur de coupe des murs de l’espace. Affecte uniquement la vue 3D.",
   "stairs.height_3d_error": "Saisissez une hauteur de 1 à 10000 cm (0,39–3937,01 po) ou laissez le champ vide.",
   "stairs.length": "Longueur",
   "stairs.width": "Largeur",

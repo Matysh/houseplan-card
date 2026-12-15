@@ -160,6 +160,8 @@ function polygons(value: unknown): readonly Polygon[] {
 class StairWells {
   private readonly holes: Geom[];
   private readonly cuts = new WeakMap<object, readonly Polygon[]>();
+  // The strong keys below live only until present() replaces StairWells
+  // on the next change of opening outlines.
   private readonly overlaps = new WeakMap<object, Map<PlanPoint[], number>>();
 
   constructor(readonly outlines: readonly PlanPoint[][] = []) {

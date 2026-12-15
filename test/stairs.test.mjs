@@ -121,6 +121,25 @@ test('#1787 the opening follows the 2D arrow and the unlinked flight descends be
   }
 });
 
+test('#1787 properties edit or clear depth on either descending flight without moving the opening', () => {
+  for (const stair of [straight({direction:'backward'}), spiral({descending:true})]) {
+    const space = {stairs:[stair]};
+    const setDepth = value => patchPropertiesTarget(space, {kind:'stair',value:space.stairs[0]},
+      'stair_height', value, {cellCm:5});
+    const volume = () => physicalStairVolume(space.stairs[0], 5);
+    const auto = volume();
+    assert.equal(setDepth(0), false);
+    assert.equal(setDepth(10001), false);
+    assert.equal(setDepth(280), true);
+    assert.equal(volume().descending, true);
+    assert.ok(Math.abs(volume().height - 2 * auto.height) < 1e-8);
+    assert.deepEqual(volume().opening ?? volume().footprint, auto.opening ?? auto.footprint);
+    assert.equal(setDepth(undefined), true);
+    assert.deepEqual(space.stairs[0], stair);
+    assert.equal(volume().height, auto.height);
+  }
+});
+
 test('#1787 straight rails stay on the saved climbing side in plan and volume', () => {
   for (const direction of ['forward', 'backward']) for (const railing of ['left', 'right']) {
     for (const angle of [0, 37, 90, 180, 270]) {

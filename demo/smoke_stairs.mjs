@@ -502,8 +502,11 @@ const out = await page.evaluate(async () => {
 
   // Properties switch kind without changing identity, then switch it back and link Garden.
   dialog = await openStairDialog(straight.id);
+  const depthShown = () => dialog.querySelector('label[for="stair-height-3d"]')?.textContent.includes('Stair depth');
+  result.straightDepth = depthShown() && !dialog.querySelector('#stair-underside');
   setDialogSelect(dialog.querySelector('[data-field="stair-type"]'), 'spiral');
   await settled();
+  result.spiralDepth = depthShown();
   setDialogSelect(dialog.querySelector('[data-field="stair-railing"]'), 'both');
   await saveDialog(dialog);
   const converted = stairs().find((stair) => stair.id === straight.id);
@@ -517,7 +520,7 @@ const out = await page.evaluate(async () => {
     winding.querySelectorAll('button')[reverse].click();
     await settled();
     result['independentTravel' + down + reverse] =
-      travel.querySelectorAll('button')[down].getAttribute('aria-pressed') === 'true'
+      depthShown() === !!down && travel.querySelectorAll('button')[down].getAttribute('aria-pressed') === 'true'
       && winding.querySelectorAll('button')[reverse].getAttribute('aria-pressed') === 'true';
   }
   setDialogSelect(dialog.querySelector('[data-field="stair-type"]'), 'straight');

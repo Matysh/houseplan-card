@@ -407,9 +407,8 @@ export class StairEditorRuntime {
     const imperial = this.owner._imperial;
     const angle = dialog.angle === dialog.opened.angle ? current.angle : strictNumber(dialog.angle);
     if (angle == null) return;
-    const ascending = dialog.kind === 'spiral' || dialog.direction === 'forward';
     const height = sceneHeightInput(dialog.height, imperial, [1, 10000]);
-    if (ascending && (dialog.heightBadInput || !height.ok)) return;
+    if (dialog.heightBadInput || !height.ok) return;
     let next = convertStairKind(current, dialog.kind);
     if (next.kind === 'straight') {
       const length = stairSizeFromField(dialog.length, dialog.opened.length, next.length, cellCm, imperial);
@@ -439,7 +438,7 @@ export class StairEditorRuntime {
       ...(dialog.materialColors ? { material_colors: dialog.materialColors } : {}),
       ...stairVisualFields(dialog),
     } as Stair;
-    if (ascending && height.ok && dialog.height !== dialog.opened.height) {
+    if (dialog.height !== dialog.opened.height) {
       if (height.value === undefined) delete next.height_cm;
       else next.height_cm = height.value;
     }
@@ -723,8 +722,8 @@ export class StairEditorRuntime {
       : [['clockwise', 'stairs.clockwise'], ['counterclockwise', 'stairs.counterclockwise']] as const;
     const imperial = this.owner._imperial;
     const bound = (cm: number): string => String(Math.round((imperial ? cm / 2.54 : cm) * 100) / 100);
-    const ascending = dialog.kind === 'spiral' || dialog.direction === 'forward';
-    const invalidHeight = ascending && (!!dialog.heightBadInput || !sceneHeightInput(dialog.height, imperial, [1, 10000]).ok);
+    const heightLabel = this.owner._t(dialog.descending ? 'stairs.depth_3d' : 'stairs.height_3d');
+    const invalidHeight = !!dialog.heightBadInput || !sceneHeightInput(dialog.height, imperial, [1, 10000]).ok;
     const automaticHeight = isoDisplayWallHeight(this.owner._curSpaceCfg as Parameters<typeof isoDisplayWallHeight>[0])
       / isoDisplayWallHeight() * 140;
     const field = (key: 'length' | 'width' | 'radius', label: I18nKey) => html`
@@ -771,17 +770,15 @@ export class StairEditorRuntime {
           ${railingSides.map(value =>
             html`<option value=${value} ?selected=${(dialog.railing ?? 'none') === value}>${this.owner._t(`stairs.rail_${value}`)}</option>`)}
         </select></hp-settings-select>
-        ${ascending ? html`
-          <label for="stair-height-3d">${helpLabel(this.owner._t('stairs.height_3d'), html`<hp-help instant
-            .ariaLabel=${this.owner._t('stairs.height_3d')} .text=${this.owner._t('stairs.height_3d_hint')}></hp-help>`)}</label>
+          <label for="stair-height-3d">${helpLabel(heightLabel, html`<hp-help instant
+            .ariaLabel=${heightLabel} .text=${this.owner._t(dialog.descending ? 'stairs.depth_3d_hint' : 'stairs.height_3d_hint')}></hp-help>`)}</label>
           ${unitInput({id:'stair-height-3d',fieldId:'stair-height-3d',value:dialog.height,
             min:Number(sceneHeightText(1,imperial)),max:Number(sceneHeightText(10000,imperial)),step:'any',
             placeholder:sceneHeightText(automaticHeight,imperial),invalid:invalidHeight,preserveBadInput:dialog.heightBadInput,
             unit:this.owner._t(imperial ? 'wallthick.unit_in' : 'wallthick.unit_cm'),
             onInput:(height,input)=>this.updateDialog({height,heightBadInput:input.validity.badInput})})}
           ${invalidHeight ? html`<p class="hpf-error" role="alert">${this.owner._t('stairs.height_3d_error')}</p>` : nothing}
-        ` : nothing}
-        ${dialog.kind === 'straight' && ascending ? html`
+        ${dialog.kind === 'straight' && !dialog.descending ? html`
           <label for="stair-underside">${this.owner._t('stairs.shape_3d')}</label>
           <hp-settings-select><select id="stair-underside" class="areasel" data-hp="stair-underside"
             aria-describedby="stair-underside-hint"
