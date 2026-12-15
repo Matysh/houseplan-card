@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2454,
+  "revision": 2455,
   "active": "beta213b2-20261215",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -712248,7 +712248,7 @@
         "evidenceStatus": "complete",
         "diagnostics": []
       },
-      "metricsAcceptedSha": null,
+      "metricsAcceptedSha": "da6bb8bddf54b985844f8aaad0a2be307b406df6",
       "portToDev": [
         {
           "from": "3c8b18027cb5b7caf68b249df1c56603aaa78eb2",
@@ -712270,6 +712270,12 @@
         "selectionDigest": "2d773842931d1fb77069ec337c098668857a15744625283cc8003a874291734f",
         "status": "not-required",
         "inventoryComplete": true
+      },
+      "metricsDecision": {
+        "decisionId": "beta213b2-20261215-accepted-tolerances",
+        "source": "chat",
+        "sourceRef": "Владелец проекта, сообщение о выпуске беты 15.12.2026",
+        "decisionText": "выпусти бету, допуски и эталоны принимаю"
       }
     }
   },
@@ -719316,7 +719322,8 @@
     "beta213b2-20261215:fix:da6bb8bddf54b985844f8aaad0a2be307b406df6": "0397c2be71d5836d85dbc80ee85e2660258a48c848f594da0fd077b78caba9fe",
     "ship-review:prepare:dfd52005-31ab-439b-ae61-7a38d84bafc0": "9e8c0363f20536bac319a797a2fac777cd10a341d95183d27a0d98400ed3abb0",
     "ship-review:result:2eb1a2d8-d727-4cad-8703-feb370231605": "aa2c6ee59e020f44e1c1951ce132a08032f1788b6bcd6e83651060c0b14ac8ea",
-    "beta213b2-20261215:metrics:da6bb8bddf54b985844f8aaad0a2be307b406df6": "8ef0c770c997f08c3dc3c5124d34fe1fb122aefd65e46654423a3eeeb22a8ddf"
+    "beta213b2-20261215:metrics:da6bb8bddf54b985844f8aaad0a2be307b406df6": "8ef0c770c997f08c3dc3c5124d34fe1fb122aefd65e46654423a3eeeb22a8ddf",
+    "beta213b2-20261215:accept-metrics:da6bb8bddf54b985844f8aaad0a2be307b406df6": "ccf0bb898511bca6ab72b8a6043a8d34469aeb9d0b196b42429a048df592887d"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
