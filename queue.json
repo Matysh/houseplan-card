@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43036,
+  "revision": 43037,
   "nextTicket": 1025,
   "nextFence": 1025,
   "tasks": {
@@ -7186,7 +7186,7 @@
       "ownerDecision": null,
       "ticket": 1024,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797344811361,
       "reviewEntry": 1,
       "patchId": "95714e55c80ada973f692a80f123bca0efc448b5",
@@ -7202,7 +7202,16 @@
         "src/plan-3d-light-field.ts",
         "src/plan-3d-physical-shadows.ts",
         "src/plan-3d-world.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261215T142715147-86b84d57",
+        "name": "Тесты для задачи #1816 (перед ревью)",
+        "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261215T142715147-86b84d57/report.json",
+        "materialSha": "17fd465ba28835a6c41969cb7365b94b7df6ea03",
+        "status": "passed",
+        "finishedAt": "2026-12-15T14:29:34.674Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8138,9 +8147,9 @@
     "fence": 1024,
     "materialSha": "17fd465ba28835a6c41969cb7365b94b7df6ea03",
     "expectedBase": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797344817356,
-    "expiresAt": 1797345235904,
+    "expiresAt": 1797348577614,
     "patchId": "95714e55c80ada973f692a80f123bca0efc448b5"
   },
   "events": {
@@ -8220,6 +8229,34 @@
         "materialSha": "17fd465ba28835a6c41969cb7365b94b7df6ea03",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:c9a0c5a8-4f2a-40f3-b5dc-f8b675e94c68:finish:3:s6-complete": {
+      "digest": "b55daf69691383b35a0dbba88e4efa2f17389480a24f0d6a964875a9a9140776",
+      "issue": 1816,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1816,
+        "at": 1797344977614,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "17fd465ba28835a6c41969cb7365b94b7df6ea03",
+        "phase": "review",
+        "evidence": {
+          "id": "20261215T142715147-86b84d57",
+          "name": "Тесты для задачи #1816 (перед ревью)",
+          "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261215T142715147-86b84d57/report.json",
+          "materialSha": "17fd465ba28835a6c41969cb7365b94b7df6ea03",
+          "status": "passed",
+          "finishedAt": "2026-12-15T14:29:34.674Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "Все три изменения собраны вместе в [17fd465ba](https://github.com/Matysh/houseplan-card/commit/17fd465ba28835a6c41969cb7365b94b7df6ea03). В [отчёте](https://github.com/Matysh/houseplan-card/blob/17fd465ba28835a6c41969cb7365b94b7df6ea03/docs/evidence/1816/README.md) все четыре пары прогонов, порядок чередовался. Медианы законченного кадра на плане #1814 с 16 источниками по сравнению с beta.3 составили 413,5 → 352 мс для зума (−14,9%), 402,5 → 369,5 для поворота (−8,2%) и 411 → 377 для перетаскивания (−8,3%). У SwiftShader заметный разброс, в одной паре поворот медленнее. Аппаратные GPU и beta.2 повторно не замерял.\n\nСкрытую часть основания исключил из цветового прохода, оставил полную геометрию глубины и исходный порядок смешивания. Смещение глубины на уровень заливки искажало стыки, stencil не дал выигрыша на стенде. Важны границы, отверстия, прозрачность, смена материала и сброс кэша. В шейдере раньше проверяю маску и угол, для физического материала использую нормаль с картой нормалей в пространстве камеры. Оставлена отдельная обработка clearcoat. Нет новой отсечки для слабых источников. В узком окне фильтра результаты 36 сравнений помещаются в два регистра, все 32 билинейные пробы восстановлены из них. Для большого окна прежний путь.\n\nПрошли сборка, 11 тестов качества света, браузерные проверки шейдера, слоёв пола и выбора, глубины GLB, излучения, низких стен, текстур, LED и камеры. При проверке 65 536 точек фильтра расхождений нет. На семи кадрах плотного плана максимальная разница 4/255, на шести дополнительных кадрах с подложкой и GLB — 5/255. При 46% и 0% заливки кадры совпали пиксель в пиксель. Размеры, позы, число источников и рендерер совпадают, эталоны не менялись.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
