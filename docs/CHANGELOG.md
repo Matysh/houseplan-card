@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.3-beta.2 — 2026-12-15
+
 - When Opus is unavailable, specification, code and pre-beta ship batch reviews can retry once with DeepSeek V4 Pro. The report identifies the reason and the reviewer (#1812).
 
 - Fixed the opening drag cancellation test to verify that the editor ignores only the trailing click and opens properties on the next double-click (#1810).
