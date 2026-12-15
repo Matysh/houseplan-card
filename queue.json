@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42738,
+  "revision": 42739,
   "nextTicket": 1020,
   "nextFence": 1020,
   "tasks": {
@@ -7216,7 +7216,16 @@
         "process-next/test/review-job.test.mjs",
         "process-next/test/ship-review-host.test.mjs",
         "process-next/test/ship-review-job.test.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261215T041004509-21d7a5ff",
+        "name": "Тесты для задачи #1812 (перед слиянием)",
+        "reportPath": "/home/matysh/hp-1812/.git/process-next/runs/20261215T041004509-21d7a5ff/report.json",
+        "materialSha": "3c8b18027cb5b7caf68b249df1c56603aaa78eb2",
+        "status": "passed",
+        "finishedAt": "2026-12-15T04:10:11.692Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8152,14 +8161,18 @@
     "fence": 1019,
     "materialSha": "3c8b18027cb5b7caf68b249df1c56603aaa78eb2",
     "expectedBase": "a72f620b292842b0fca5cfbe02096e6e56a1feaa",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797307791698,
-    "expiresAt": 1797308098721,
+    "expiresAt": 1797311413850,
     "patchId": "c50e2552e42f69a1e9dd50bbf8d12c760e7978b4"
   },
   "events": {
     "finish:af9ad0b6-9fa3-4d74-b930-0c6f4eb512b9:finish:2:synchronized": {
       "digest": "c21e215465c493d1f43a859a886744db478244f4a1814fb1df02095210e45e12",
+      "issue": 1812
+    },
+    "finish:af9ad0b6-9fa3-4d74-b930-0c6f4eb512b9:finish:3:s6-complete": {
+      "digest": "d1af9d742dec02bddd68d8f17fc445ef41a1fad1ce3aaf4e9647325608fa5de9",
       "issue": 1812
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
