@@ -915,6 +915,8 @@ export class Plan3dWorld {
   }
 
   private updateFloor(base: Mesh, floor: unknown, paint: Paint, rooms: readonly Plan3dRoom[]): void {
+    // Only cut under a top-facing fill. updateRooms uses horizontal() to
+    // orient every outer ring upward, even for reversed input contours.
     const solid = rooms.filter(room => room.opacity === 1).map(room => room.geometry);
     const key = [base, ...solid];
     if (same(this.floorKey, key)) return;

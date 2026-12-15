@@ -507,10 +507,24 @@ try {
       lit.present({ scene: world.scene, camera }, true);
       return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
     };
-    for (const opacity of [1, .6, 0, 1]) {
+    const [[outer, hole]] = solid.geometry;
+    const reversedRoom = [[[...outer].reverse(), hole]];
+    let unpainted, forward;
+    for (const [opacity, geometry = solid.geometry] of [[1], [.6], [0], [1], [1, reversedRoom]]) {
       const layers = { ...input, lights: [lamp, led], stairs, backdrop };
-      world.present({ ...layers, rooms: [{ ...solid, opacity }, tint] });
+      // Recreate both coplanar meshes together to preserve the same blending order.
+      const overlay = geometry === reversedRoom ? { ...tint, geometry: [...tint.geometry] } : tint;
+      world.present({ ...layers, rooms: [{ ...solid, geometry, opacity }, overlay] });
       const actual = drawFloor();
+      if (opacity === 0) unpainted = actual;
+      if (opacity === 1 && geometry === solid.geometry) forward = actual;
+      if (geometry === reversedRoom) {
+        // The clipped and full passes could agree on an invisible room. Also
+        // require the forward image and a visible change from the bare floor.
+        if (!actual.every((v, i) => v === forward[i])) throw Error('reversed room changed the rendered floor');
+        if (!actual.some((v, i) => i % 4 !== 3 && Math.abs(v - unpainted[i]) > 20))
+          throw Error('the reversed room is invisible from above');
+      }
       const hit = lit.pick(.325, .325);
       const baseMesh = world.structure.children[0];
       const enabled = !baseMesh.material.colorWrite;
@@ -522,7 +536,7 @@ try {
         area += Math.abs(dx(1) * dz(2) - dz(1) * dx(2)) / 2;
       }
       // Force the full base, then restore the same overlay without rebuilding the cut.
-      world.present({ ...layers, rooms: [{ ...solid, opacity: .5 }, tint] });
+      world.present({ ...layers, rooms: [{ ...solid, geometry, opacity: .5 }, overlay] });
       const material = world.roomMeshes.get('solid').mesh.material;
       material.opacity = opacity;
       material.visible = opacity > 0;
@@ -925,7 +939,7 @@ try {
   assert.ok(evidence.stairWithoutBackdrop[1] > 50, 'the pale tread has visible fill');
   assert.ok(evidence.stairPixel[2] - evidence.stairWithoutBackdrop[2] > 65, 'the stair transmits what is behind its tread');
   assert.equal(evidence.stairHit, 'stair:stairs');
-  assert.deepEqual(evidence.floorLayers.map(({ area, ...result }) => result), [true, false, false, true].map(enabled =>
+  assert.deepEqual(evidence.floorLayers.map(({ area, ...result }) => result), [true, false, false, true, true].map(enabled =>
     ({ enabled, hit: 'stair:stairs', matches: true })));
   for (const { enabled, area } of evidence.floorLayers) {
     // The 97 x 144 room has a 20 x 20 hole. Preserve that hole and a narrow edge overlap.
