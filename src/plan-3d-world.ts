@@ -941,7 +941,15 @@ export class Plan3dWorld {
             colors.fill(1 - .88 * depth, i * 3, i * 3 + 3);
           }
           geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
-          (mesh.material as MeshBasicMaterial).vertexColors = true;
+          const paint = mesh.material as MeshBasicMaterial;
+          paint.vertexColors = true;
+          if (lining && volume.opening) {
+            // At grazing incidence MSAA can extrapolate a vertical facet's
+            // depth through the landing. Bias by half a pixel of depth slope,
+            // without moving the lip, pick geometry or outer occlusion mask.
+            paint.polygonOffset = true;
+            paint.polygonOffsetFactor = .5;
+          }
           mesh.userData.hpLightTransparent = true;
         }
         mesh.userData.plan3dPick = { id: `stair:${id}` };

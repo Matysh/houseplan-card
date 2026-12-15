@@ -170,6 +170,8 @@ test('#1787 neither lining nor outer depth mask reaches the floor under a spiral
     const {cx, cy, radius, sign, angle: start} = volume.helix;
     const lip = -volume.faces.find(f => f.name === 'well-landing').vertices[2][2];
     world.updateStairs([{id:'spiral',volume,color:'#666666',catalog:true}],1,[],{color:'#eeeeee'},{color:'#666666'});
+    const lining = world.stairs.children.find(mesh => mesh.material.colorWrite);
+    assert.ok(lining.material.polygonOffset && lining.material.polygonOffsetFactor >= .5);
     const hit = (delta, depth, outside) => {
       const a = start + sign * delta;
       const axis = new Vector3(Math.cos(a),0,Math.sin(a));
