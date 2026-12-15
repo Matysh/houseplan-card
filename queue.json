@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43248,
+  "revision": 43249,
   "nextTicket": 1029,
   "nextFence": 1029,
   "tasks": {
@@ -6598,7 +6598,45 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797370958806,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "07ced2c74e17111a068b778382a0122b48264027",
+      "changedFiles": [
+        "custom_components/houseplan/core/import_export.py",
+        "custom_components/houseplan/core/validation.py",
+        "demo/smoke_furniture_showrooms.mjs",
+        "demo/smoke_stair_wells.mjs",
+        "demo/smoke_stairs.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/STAIRS.md",
+        "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
+        "docs/release-ledger/v2.1.2/1787.json",
+        "src/editors/decor/types.ts",
+        "src/editors/properties/catalog.ts",
+        "src/editors/properties/patch.ts",
+        "src/editors/properties/strings.ts",
+        "src/houseplan-card.ts",
+        "src/i18n/de.json",
+        "src/i18n/en.json",
+        "src/i18n/fr.json",
+        "src/i18n/ru.json",
+        "src/lab-models.ts",
+        "src/plan-3d-light-field.ts",
+        "src/plan-3d-wall-shell.ts",
+        "src/plan-3d-world.ts",
+        "src/stair-rail.ts",
+        "src/stairs-editor-model.ts",
+        "src/stairs-editor.ts",
+        "src/stairs-view.ts",
+        "src/stairs-volume.ts",
+        "src/stairs.ts",
+        "test/mutation-browser-offload.test.mjs",
+        "test/stairs.test.mjs",
+        "tests_backend/test_ha_import_export.py",
+        "tests_backend/test_ha_websocket.py",
+        "tests_backend/test_validation.py"
+      ]
     },
     "1788": {
       "issue": 1788,
@@ -8125,12 +8163,17 @@
     "token": "1028:finish:6048538c-74d6-432e-ac0d-f196986be34c:finish:1:admit",
     "fence": 1028,
     "materialSha": "7a1ab3caf40e6bb75cfbc8df9e272716a5ba8690",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "a19ae03e1ca9302a510662652de35d429d3e2858",
+    "phase": "testing",
     "admittedAt": 1797370963333,
-    "expiresAt": 1797371263333
+    "expiresAt": 1797371269206,
+    "patchId": "07ced2c74e17111a068b778382a0122b48264027"
   },
   "events": {
+    "finish:6048538c-74d6-432e-ac0d-f196986be34c:finish:2:synchronized": {
+      "digest": "441b135950314d3878d4d3ae7ff1fec8cda0008900a6524e31d6ece501306217",
+      "issue": 1787
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
