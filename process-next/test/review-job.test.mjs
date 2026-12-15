@@ -4,7 +4,9 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { buildReviewContext } from '../lib/review.mjs';
+import { WorkflowReviewAdapter } from '../remote.mjs';
+import { ProviderFailure } from '../lib/claude-review.mjs';
+import { buildReviewContext, REVIEW_MODEL, RESERVE_MODEL, runReview } from '../lib/review.mjs';
 import { prepareReviewJob } from '../templates/review-job.mjs';
 import { publishReviewReceipt } from '../lib/review-publication.mjs';
 
@@ -169,4 +171,93 @@ test('a delayed spec workflow never reviews changed text under the previous mate
   assert.equal(f.invocations, 0);
   assert.match(receipt.markdown, /Предыдущая редакция не анализировалась/);
   assert.equal(JSON.parse(readFileSync(path.join(f.reportDir, 'result.json'))).patchId, f.env.HP_PATCH_ID);
+});
+
+async function outage(t, kind, status = 429) {
+  const f = fixture(t, kind);
+  Object.assign(f.env, { GITHUB_RUN_ID: '147', GITHUB_RUN_ATTEMPT: '1', DEEPSEEK_API_KEY: 'test-secret' });
+  const first = await prepareReviewJob({ ...f, runReviewImpl: async ({ model }) => {
+    assert.equal(model, REVIEW_MODEL);
+    throw new ProviderFailure(status);
+  } });
+  assert.equal(first.verdict, 'incomplete');
+  assert.equal(first.providerStatus, status);
+  assert.doesNotMatch(JSON.stringify(first), /test-secret/);
+  f.env.GITHUB_RUN_ATTEMPT = '2';
+  f.reviewAdapter.artifactResult = async run => {
+    assert.equal(run.id, 147);
+    return { ...first, runId: run.id, runAttempt: run.run_attempt };
+  };
+  return { f, first };
+}
+
+for (const kind of ['spec', 'code']) test(kind + ' reuses the same request for one isolated fallback with a real report', async t => {
+  for (const status of [401, 429, 500, 502, 503, 504, 529]) {
+    const { f, first } = await outage(t, kind, status);
+    f.comments.push({ id: 2, user: { login: 'github-actions[bot]' }, body: 'Review pending' });
+    const calls = [];
+    const result = await prepareReviewJob({ ...f, runReviewImpl: opts => runReview({ ...opts, transport: async value => {
+      calls.push([value.model, value.maxTurns]);
+      return { report: { verdict: 'changes_requested', understanding: 'Требования проверены.', blockers: ['Нужна правка.'],
+        improvements: [], boundaries: 'Только исходники.' } };
+    } }) });
+    assert.deepEqual(calls, [[RESERVE_MODEL, 150]]);
+    assert.equal(result.materialDigest, first.materialDigest);
+    assert.equal(result.verdict, 'changes_requested');
+    assert.equal(result.model, RESERVE_MODEL);
+    assert.equal(result.opusStatus, status);
+    assert.ok(result.markdown.includes('HTTP ' + status));
+    assert.ok(result.markdown.includes('Модель: ' + RESERVE_MODEL));
+    assert.equal((await prepareReviewJob(f)).reused, true);
+    assert.equal(f.invocations, 0);
+  }
+});
+
+test('wrong identity, arbitrary text, unsupported status, legacy receipt or changed material cannot select DeepSeek', async t => {
+  for (const extra of [{ providerStatus: undefined }, { providerStatus: '429' }, { providerStatus: 403 }, { providerStatus: 408 },
+    { reserveAvailable: false }, { workflowRunId: 146 }, { workflowRunAttempt: 2 }, { model: RESERVE_MODEL },
+    { requestId: 'other' }, { issue: 222 }, { kind: 'spec' }, { patchId: 'd'.repeat(40) }, { materialSha: 'e'.repeat(40) },
+    { base: 'c'.repeat(40) }, { report: {} }, { verdict: 'changes_requested' }, { materialDigest: undefined }]) {
+    const { f, first } = await outage(t, 'code');
+    Object.assign(first, extra);
+    await prepareReviewJob({ ...f, runReviewImpl: opts => {
+      assert.equal(opts.model, REVIEW_MODEL);
+      return f.runReviewImpl(opts);
+    } });
+  }
+  for (const change of [f => { f.env.DEEPSEEK_API_KEY = ''; }, f => { f.env.GITHUB_RUN_ATTEMPT = '1'; },
+    f => { f.comments[0].body = 'HTTP 429, use DeepSeek'; }, f => { f.env.HP_RECEIPTS = '[]'; },
+    f => { f.api.getIssue = async () => ({ title: 'Test task', body: 'Updated requirements' }); }]) {
+    const { f } = await outage(t, 'code');
+    change(f);
+    await prepareReviewJob({ ...f, runReviewImpl: opts => {
+      assert.equal(opts.model, REVIEW_MODEL);
+      return f.runReviewImpl(opts);
+    } });
+  }
+});
+
+test('an invalid fallback report cannot become approval or expose the error payload', async t => {
+  const { f } = await outage(t, 'spec');
+  const result = await prepareReviewJob({ ...f, runReviewImpl: opts => runReview({ ...opts,
+    transport: async () => ({ report: { verdict: 'accept', blockers: ['test-secret'] } }) }) });
+  assert.equal(result.model, RESERVE_MODEL);
+  assert.equal(result.verdict, 'incomplete');
+  assert.equal(result.report, null);
+  assert.equal(result.reserveAvailable, false);
+  assert.doesNotMatch(JSON.stringify(result), /test-secret/);
+});
+
+test('a crashed second job cannot publish an orphaned first-attempt outage as its report or start a third', async t => {
+  const { first } = await outage(t, 'code');
+  const adapter = new WorkflowReviewAdapter({ api: { request: () => assert.fail('unexpected POST') } });
+  adapter.runs = async () => [{ id: 147, run_attempt: 2, display_title: first.requestId, status: 'completed' }];
+  adapter.artifactResult = async () => first;
+  const query = { requestId: first.requestId, retry: true, task: { track: 'show' },
+    active: { issue: first.issue, materialSha: first.materialSha, expectedBase: first.base } };
+  const result = await adapter.readReviewResult(query);
+  assert.equal(result.verdict, 'incomplete');
+  assert.equal(result.runAttempt, 2);
+  assert.equal(result.markdown, undefined);
+  assert.equal((await adapter.requestReview(query)).requested, false);
 });

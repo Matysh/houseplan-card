@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- When Opus is unavailable, specification, code and pre-beta ship batch reviews can retry once with DeepSeek V4 Pro. The report identifies the reason and the reviewer (#1812).
+
 - Fixed the opening drag cancellation test to verify that the editor ignores only the trailing click and opens properties on the next double-click (#1810).
 
 - Vacuum settings now accept maps from the built-in Roborock integration for manual alignment. Position and path depend on the data supplied by the robot (#1809).

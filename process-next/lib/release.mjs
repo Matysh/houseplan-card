@@ -146,6 +146,16 @@ export function reduceRelease(previous, event) {
         status: saved?.result?.verdict ?? 'pending', inventoryComplete: true };
       break;
     }
+    case 'ship-review-retry': {
+      const item = candidate(), record = state.shipReviews[event.requestId];
+      if (state.active !== item.id || item.kind !== 'beta' || item.shipReview?.requestId !== event.requestId
+        || record?.packet?.head !== item.sha || !record.packet.pending.length
+        || !Number.isSafeInteger(event.runId) || event.runId <= 0 || !Number.isFinite(event.at))
+        throw Error('Ship retry needs its active frozen batch and workflow run');
+      if (!record.result || record.result.verdict === 'incomplete')
+        record.retry ??= { id: event.id, runId: event.runId, at: event.at };
+      break;
+    }
     case 'ship-review-result': {
       const item = candidate(), record = state.shipReviews[event.requestId], result = event.result;
       const packet = record?.packet;

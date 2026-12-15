@@ -181,6 +181,8 @@ export class WorkflowReviewAdapter {
         if (checked.verdict !== 'incomplete') {
           return { ...checked, runId: run.id, runStatus: run.status, publicationPending: true };
         }
+        // A failed rerun may have died before overwriting attempt one's artifact.
+        if (checked.workflowRunAttempt && checked.workflowRunAttempt !== (run.run_attempt ?? 1)) continue;
         if (!incomplete && run.status === 'completed') incomplete = { ...checked, retryable: true,
           runId: run.id, runAttempt: run.run_attempt ?? 1, runStatus: run.status, publicationPending: true };
       }

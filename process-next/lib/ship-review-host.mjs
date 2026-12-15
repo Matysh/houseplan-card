@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import { eligibleOutage } from './review-provider.mjs';
 import { buildShipReviewPacket } from './ship-review.mjs';
 
 const ready = result => ['accepted', 'not-required'].includes(result?.verdict);
 const records = state => Object.entries(state.shipReviews ?? {}).map(([requestId, record]) => ({ ...record, requestId }));
 
-/** One beta checkpoint. No test runner, individual task review or automatic paid retry. */
+/** One beta checkpoint. Only a verified provider outage allows one automatic rerun. */
 export async function ensureShipReview({ candidate, store, dispatch, queue, git, api, review, config,
-  dependencies = {}, signal, onProgress = () => {}, pollMs = 15000, maxWaitMs = 45 * 60000 }) {
+  dependencies = {}, signal, onProgress = () => {}, pollMs = 15000, maxWaitMs = 100 * 60000 }) {
   let state = (await store.read()).state;
   const current = state.shipReviews?.[candidate.shipReview?.requestId];
   if (candidate.shipReview?.sha === candidate.sha && ready(current?.result)) return state;
@@ -32,7 +33,8 @@ export async function ensureShipReview({ candidate, store, dispatch, queue, git,
       + `Задач ship в кандидате: ${packet.tasks.length}; засчитано прежних принятых результатов: ${packet.reused.length}.` });
   const clock = dependencies.clock ?? Date.now, started = clock();
   const sleep = dependencies.sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
-  let knownRun = current?.result?.runId ? { id: current.result.runId } : null, dispatched = false, dispatchFailure = null;
+  const savedRun = current?.retry?.runId ?? current?.result?.runId;
+  let knownRun = savedRun ? { id: savedRun } : null, dispatched = false, dispatchFailure = null;
   const escaped = packet.requestId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const titleMatches = run => new RegExp(`(?:^|[^A-Za-z0-9:-])${escaped}(?:$|[^A-Za-z0-9:-])`).test(run.display_title ?? run.name ?? '');
   const matching = runs => runs.filter(titleMatches).sort((a, b) => Number(b.id) - Number(a.id));
@@ -46,7 +48,7 @@ export async function ensureShipReview({ candidate, store, dispatch, queue, git,
         || result.verdict === 'incomplete' && result.workflowRunAttempt && result.workflowRunAttempt !== (run.run_attempt ?? 1))
         throw Error('Batch review report belongs to different material or workflow attempt');
       if (result.verdict !== 'incomplete') return result;
-      incomplete ??= result;
+      incomplete ??= { ...result, runId: run.id };
     }
     return incomplete;
   };
@@ -67,6 +69,27 @@ export async function ensureShipReview({ candidate, store, dispatch, queue, git,
       onProgress({ kind: 'review', name: `Пакетное код-ревью ship перед ${packet.version}`, status: run.status,
         issues: packet.pending, elapsedMs: clock() - started, reportUrl: run.html_url });
       if (run.status === 'completed') {
+        // A CAS claim survives concurrent publishers, command restarts and
+        // a lost POST response. Never redispatch the batch or retry attempt 2.
+        if (run.run_attempt === 1 && run.conclusion === 'failure' && run.head_branch === review.ref
+          && result?.runId === run.id && eligibleOutage(result, run.id)) {
+          const id = 'ship-review:retry:' + randomUUID();
+          if (!state.shipReviews[packet.requestId].retry)
+            state = await dispatch({ id, type: 'ship-review-retry', candidate: candidate.id,
+              requestId: packet.requestId, runId: run.id, at: clock() });
+          const claim = state.shipReviews[packet.requestId].retry;
+          if (claim?.id === id) {
+            onProgress({ kind: 'review', name: `Пакетное ревью ship, резерв после HTTP ${result.providerStatus}`,
+              status: 'retrying', reportUrl: run.html_url });
+            try { await api.request('POST', `${api.root}/actions/runs/${run.id}/rerun-failed-jobs`); }
+            catch { /* Observe the same run in case the POST reached Actions. */ }
+          }
+          if (claim?.runId === run.id && clock() - claim.at < 120000) {
+            await sleep(pollMs, signal);
+            continue;
+          }
+          throw Error(`Не удалось подтвердить повтор пакетного ревью. Проверьте запуск ${run.html_url}.`);
+        }
         return save(result ?? { ...identity, verdict: 'incomplete', runId: run.id,
           runAttempt: run.run_attempt ?? 1, reportUrl: run.html_url,
           markdown: 'Workflow завершился без отчёта модели. Это технический сбой, а не принятие изменений.' });

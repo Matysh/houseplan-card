@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { REVIEW_MODEL, RESERVE_MODEL } from '../lib/review.mjs';
 import { ensureShipReview } from '../lib/ship-review-host.mjs';
 import { initialReleaseState, reduceRelease } from '../lib/release.mjs';
 
@@ -84,5 +85,69 @@ test('a duplicate run without its own artifact reuses the earlier final report, 
     await h.invoke(); await h.invoke();
     assert.equal(h.dispatches(), 0); assert.equal(h.state().candidates.beta.shipReview.status, 'accepted');
     assert.equal(h.state().shipReviews[h.packet.requestId].result.runId, 10);
+  }
+});
+
+function failedBatch() {
+  const h = harness();
+  const run = { id: 10, display_title: h.packet.requestId, head_branch: 'dev', status: 'completed',
+    conclusion: 'failure', run_attempt: 1, html_url: 'https://run/10' };
+  const failed = h.receipt({ workflowRunId: 10, workflowRunAttempt: 1, model: REVIEW_MODEL, materialDigest: 'a'.repeat(64),
+    providerStatus: 429, report: null, verdict: 'incomplete', reserveAvailable: true, reportUrl: run.html_url });
+  h.setRun(run, failed);
+  return { h, run, failed };
+}
+
+test('one claim reruns only failed jobs of the frozen run, even if the POST response is lost', async () => {
+  const { h, run } = failedBatch();
+  const posts = [];
+  h.options.api.request = async (method, path) => {
+    if (method === 'GET') return run;
+    posts.push([method, path]);
+    throw Error('lost response');
+  };
+  let sleeps = 0;
+  h.options.dependencies.sleep = async () => {
+    if (++sleeps === 2) {
+      Object.assign(run, { run_attempt: 2, conclusion: 'success' });
+      h.setRun(run, h.receipt({ runId: run.id, workflowRunAttempt: 2, opusStatus: 429, model: RESERVE_MODEL }));
+    }
+  };
+  await h.invoke();
+  await h.invoke();
+  assert.deepEqual(posts, [['POST', '/repo/actions/runs/10/rerun-failed-jobs']]);
+  const record = h.state().shipReviews[h.packet.requestId];
+  assert.deepEqual(record.packet, h.packet);
+  assert.equal(record.retry.runId, 10);
+  assert.equal(record.result.model, RESERVE_MODEL);
+  assert.equal(h.state().candidates.beta.shipReview.status, 'accepted');
+});
+
+test('restart and racing publishers share the retry claim, failure of the reserve blocks release', async () => {
+  const { h, run, failed } = failedBatch();
+  let posts = 0, now = 0;
+  h.options.api.request = async method => { if (method === 'GET') return run; posts++; };
+  h.options.dependencies.clock = () => now;
+  h.options.dependencies.sleep = async () => { now += 121000; };
+  await Promise.all([assert.rejects(h.invoke(), /подтвердить повтор/), assert.rejects(h.invoke(), /подтвердить повтор/)]);
+  await assert.rejects(h.invoke(), /подтвердить повтор/);
+  assert.equal(h.state().candidates.beta.shipReview.status, 'pending');
+  run.run_attempt = 2;
+  h.setRun(run, { ...failed, workflowRunAttempt: 2, model: RESERVE_MODEL, reserveAvailable: false });
+  await assert.rejects(h.invoke(), /не завершено/);
+  await assert.rejects(h.invoke(), /не завершено/);
+  assert.equal(posts, 1);
+  assert.equal(h.state().candidates.beta.shipReview.status, 'incomplete');
+});
+
+test('ordinary batch failures, old results and non-dev workflows get no automatic rerun', async () => {
+  for (const extra of [{ reserveAvailable: false }, { model: RESERVE_MODEL }, { providerStatus: '429' },
+    { workflowRunId: 11 }, { providerStatus: 404 }, { materialDigest: undefined }, { report: {} }, null]) {
+    const { h, run, failed } = failedBatch();
+    if (extra) Object.assign(failed, extra);
+    else run.head_branch = 'other';
+    await assert.rejects(h.invoke(), /не завершено/);
+    assert.equal(h.dispatches(), 0);
+    assert.equal(h.state().shipReviews[h.packet.requestId].retry, undefined);
   }
 });

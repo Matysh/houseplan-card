@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ProviderFailure } from '../lib/claude-review.mjs';
+import { REVIEW_MODEL, RESERVE_MODEL } from '../lib/review.mjs';
 import { prepareShipReviewJob, renderShipReviewSummary } from '../templates/ship-review-job.mjs';
 
 function fixture(t) {
@@ -181,4 +183,53 @@ test('Actions summary names the release and collapses the full Russian analysis'
   assert.ok(summary.indexOf('Результат: **принято**') < summary.indexOf('<details>'));
   assert.match(summary, /<summary>Полный разбор выбранных ship-задач<\/summary>[\s\S]*Подробный русский отчёт[\s\S]*<\/details>/);
   assert.doesNotMatch(summary, /S7|S6|задачи #0/);
+});
+
+async function batchOutage(t) {
+  const f = fixture(t);
+  Object.assign(f.env, { GITHUB_RUN_ATTEMPT: '1', DEEPSEEK_API_KEY: 'batch-secret' });
+  const first = await prepareShipReviewJob({ ...f, runReviewImpl: async ({ model }) => {
+    assert.equal(model, REVIEW_MODEL);
+    throw new ProviderFailure(529);
+  } });
+  assert.equal(first.verdict, 'incomplete');
+  assert.equal(first.reserveAvailable, true);
+  f.env.GITHUB_RUN_ATTEMPT = '2';
+  f.reviewAdapter.artifactResult = async run => ({ ...first, runId: run.id });
+  return { f, first };
+}
+
+test('batch retry preserves frozen requirements, credits and summary attribution', async t => {
+  const { f, first } = await batchOutage(t);
+  const retry = await prepareShipReviewJob({ ...f, runReviewImpl: async opts => ({
+    ...await f.runReviewImpl(opts), model: opts.model,
+  }) });
+  assert.equal(retry.model, RESERVE_MODEL);
+  assert.equal(retry.verdict, 'accepted');
+  assert.equal(retry.materialDigest, first.materialDigest);
+  assert.deepEqual(f.context.batch, f.packet);
+  assert.match(renderShipReviewSummary(retry), /HTTP 529.*deepseek-v4-pro/);
+  assert.equal((await prepareShipReviewJob(f)).reused, true);
+  assert.equal(f.calls, 1);
+});
+
+test('a different frozen batch cannot spend the original outage or review changed material', async t => {
+  for (const change of [({ f }) => { f.packet.tasks[0].body += ' changed'; },
+    ({ first }) => { first.selectionDigest = 'a'.repeat(64); }, ({ first }) => { first.candidateId = 'other'; },
+    ({ first }) => { first.releaseVersion = 'other'; }]) {
+    const pair = await batchOutage(t);
+    change(pair);
+    await assert.rejects(prepareShipReviewJob(pair.f), /Frozen batch changed/);
+    assert.equal(pair.f.calls, 0);
+  }
+});
+
+test('two provider outages leave the ship packet incomplete without another reserve', async t => {
+  const { f } = await batchOutage(t);
+  const retry = await prepareShipReviewJob({ ...f, runReviewImpl: async () => { throw new ProviderFailure(503); } });
+  assert.equal(retry.model, RESERVE_MODEL);
+  assert.equal(retry.verdict, 'incomplete');
+  assert.equal(retry.reserveAvailable, false);
+  assert.match(retry.markdown, /HTTP 529.*deepseek-v4-pro.*HTTP 503/s);
+  assert.doesNotMatch(JSON.stringify(retry), /batch-secret/);
 });

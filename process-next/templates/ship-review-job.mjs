@@ -1,10 +1,11 @@
 // Read-only model job: publication and release state changes belong to the host.
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildShipReviewContext, runReview } from '../lib/review.mjs';
 import { GitHubClient, checkedRef, readRepositoryFile } from '../lib/github.mjs';
 import { readJson, writeJson } from '../lib/storage.mjs';
+import { reviewSession } from '../lib/review-provider.mjs';
 import { WorkflowReviewAdapter } from '../remote.mjs';
 
 function requestFrom(env) {
@@ -87,10 +88,10 @@ export async function prepareShipReviewJob({ env = process.env, api, reviewAdapt
     return receipt;
   }
   const { stateBranch, statePath, ...identity } = request;
-  const metadata = { version: 1, ...identity,
-    workflowRunId: env.GITHUB_RUN_ID ? Number(env.GITHUB_RUN_ID) : null,
-    workflowRunAttempt: env.GITHUB_RUN_ATTEMPT ? Number(env.GITHUB_RUN_ATTEMPT) : null };
   if (!packet.pending.length) {
+    const metadata = { version: 1, ...identity,
+      workflowRunId: env.GITHUB_RUN_ID ? Number(env.GITHUB_RUN_ID) : null,
+      workflowRunAttempt: env.GITHUB_RUN_ATTEMPT ? Number(env.GITHUB_RUN_ATTEMPT) : null };
     const receipt = { ...metadata, verdict: 'not-required', model: null, report: null,
       markdown: 'Новых ship-задач для пакетного ревью нет. Ранее принятые результаты сохранены; модель не вызывалась.',
       createdAt: new Date().toISOString() };
@@ -99,11 +100,8 @@ export async function prepareShipReviewJob({ env = process.env, api, reviewAdapt
   }
   const context = buildContext({ repoRoot: resolve(env.HP_CANDIDATE_ROOT || '.'), packet });
   const name = `Пакетное код-ревью ship перед ${packet.version}`;
-  const result = await runReviewImpl({ context, reportDir, onProgress: value => onProgress({ name, ...value }) });
-  const receipt = { ...metadata, verdict: result.status === 'accept' ? 'accepted' : result.status,
-    model: result.model ?? null, report: result.report ?? null, usage: result.usage ?? null,
-    markdown: result.file ? readFileSync(result.file, 'utf8') : result.reason,
-    createdAt: new Date().toISOString() };
+  const receipt = await reviewSession({ env, identity, context, reviewAdapter, runReviewImpl,
+    reportDir, onProgress: value => onProgress({ name, ...value }) });
   compatible(receipt, request);
   if (receipt.verdict === 'not-required') throw Error('A nonempty ship batch requires review');
   writeJson(resultFile, receipt);
@@ -126,7 +124,7 @@ async function main() {
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `artifact_reused=${Boolean(receipt.artifactId)}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, renderShipReviewSummary(receipt));
   console.log(JSON.stringify({ name: `Пакетное код-ревью ship перед ${receipt.releaseVersion ?? receipt.candidateId}`,
-    requestId: receipt.requestId, verdict: receipt.verdict, reused: receipt.reused ?? false }));
+    requestId: receipt.requestId, verdict: receipt.verdict, model: receipt.model, providerStatus: receipt.providerStatus, opusStatus: receipt.opusStatus, reused: receipt.reused ?? false }));
   if (!['accepted', 'not-required'].includes(receipt.verdict)) process.exitCode = 1;
 }
 

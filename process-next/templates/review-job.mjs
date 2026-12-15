@@ -1,11 +1,12 @@
 // Inert binding: only the future workflow calls main. Importing this module does no I/O.
-import { readFileSync, appendFileSync } from 'node:fs';
+import { appendFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildReviewContext, runReview } from '../lib/review.mjs';
 import { GitHubClient } from '../lib/github.mjs';
 import { readJson, writeJson } from '../lib/storage.mjs';
+import { reviewSession } from '../lib/review-provider.mjs';
 import { WorkflowReviewAdapter } from '../remote.mjs';
 
 function requestFrom(env) {
@@ -77,11 +78,9 @@ export async function prepareReviewJob({ env = process.env, api, reviewAdapter, 
     kind: request.kind, track: env.HP_TRACK, ownerAssigned: false,
     receipts: JSON.parse(env.HP_RECEIPTS || '[]'), previousReview });
   const name = `${request.kind === 'spec' ? 'Ревью ТЗ' : 'Код-ревью'} задачи ${request.issue}`;
-  const result = await runReviewImpl({ context, reportDir, onProgress: value => onProgress({ name, ...value }) });
-  const receipt = { version: 1, ...request, verdict: result.status === 'accept' ? 'accepted' : result.status,
-    authorContext: context.authorContext ?? null,
-    model: result.model ?? null, report: result.report ?? null, usage: result.usage ?? null,
-    markdown: result.file ? readFileSync(result.file, 'utf8') : result.reason, createdAt: new Date().toISOString() };
+  const receipt = await reviewSession({ env, identity: request, context, reviewAdapter, runReviewImpl,
+    reportDir, onProgress: value => onProgress({ name, ...value }) });
+  receipt.authorContext = context.authorContext ?? null;
   compatible(receipt, request);
   writeJson(resultFile, receipt);
   return receipt;
@@ -96,7 +95,7 @@ async function main() {
   const receipt = await prepareReviewJob({ api, reviewAdapter });
   // Reusing a paid result must not delete/replace its already durable artifact.
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `artifact_reused=${Boolean(receipt.artifactId)}\n`);
-  console.log(JSON.stringify({ requestId: receipt.requestId, verdict: receipt.verdict, reused: receipt.reused ?? false }));
+  console.log(JSON.stringify({ requestId: receipt.requestId, verdict: receipt.verdict, model: receipt.model, providerStatus: receipt.providerStatus, opusStatus: receipt.opusStatus, reused: receipt.reused ?? false }));
   if (!['accepted', 'not-required'].includes(receipt.verdict)) process.exitCode = 1;
 }
 

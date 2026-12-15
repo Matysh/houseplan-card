@@ -3,8 +3,9 @@ import { readFileSync, realpathSync, lstatSync, mkdirSync, writeFileSync, exists
 import path from 'node:path';
 
 // Verified 2026-11-01 against the official model overview/versioning pages.
-// Dateless 4.6+ IDs are pinned snapshots, not moving aliases. No model fallback.
+// Dateless 4.6+ IDs are pinned snapshots, not moving aliases. Each new review starts with Opus.
 export const REVIEW_MODEL = 'claude-opus-5-5';
+export const RESERVE_MODEL = 'deepseek-v4-pro';
 export const MODEL_SOURCE = 'https://platform.claude.com/docs/en/models/opus-5-5/overview';
 // Raw Git buffering is separate from the bounded text exposed to the reviewer.
 const MAX_OUTPUT = 2 * 1024 * 1024;
@@ -345,7 +346,7 @@ export function writeReviewReport({ context, report, reportDir, model = REVIEW_M
 }
 
 export function previewReview(context, { model = REVIEW_MODEL } = {}) {
-  if (model !== REVIEW_MODEL) throw new Error(`Explicit model migration required; pinned model is ${REVIEW_MODEL}`);
+  if (model !== REVIEW_MODEL && model !== RESERVE_MODEL) throw new Error(`Explicit model migration required; pinned model is ${REVIEW_MODEL}`);
   const system = readFileSync(new URL('../prompts/review.md', import.meta.url), 'utf8')
     + (context.kind === 'ship-batch' ? '\n\n' + readFileSync(new URL('../prompts/ship-review.md', import.meta.url), 'utf8') : '');
   const { repoRoot, ...packet } = context;
