@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 43014,
-  "nextTicket": 1024,
+  "revision": 43015,
+  "nextTicket": 1025,
   "nextFence": 1024,
   "tasks": {
     "934": {
@@ -7175,6 +7175,20 @@
         "status": "published",
         "sourceSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3"
       }
+    },
+    "1816": {
+      "issue": 1816,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1816-camera-light",
+      "materialSha": "17fd465ba28835a6c41969cb7365b94b7df6ea03",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1024,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797344811361,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8102,7 +8116,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1816
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8132,6 +8148,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:c9a0c5a8-4f2a-40f3-b5dc-f8b675e94c68": {
+      "digest": "ce864b70dfad02bf25a8959aa8156f2d621a527b63f93b2a3b087649940d526c",
+      "issue": 1816,
+      "message": {
+        "kind": "queued",
+        "issue": 1816,
+        "at": 1797344811361,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "17fd465ba28835a6c41969cb7365b94b7df6ea03"
       }
     }
   },
