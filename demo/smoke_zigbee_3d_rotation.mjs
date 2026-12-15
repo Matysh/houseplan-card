@@ -214,7 +214,104 @@ try {
   await line.waitFor();
   assert.equal(await line.getAttribute('data-direction'), 'toward-origin');
   await capture('flat');
-  console.log('PASS #1704: exact rendered device, stationary hover after camera changes, native arrow and Flat parity');
+
+  // #1817: compare the real canvas with/without the route. An assertion on
+  // CylinderGeometry alone misses changes in projection and rasterization.
+  const widthAt = async (label, expected) => {
+    await hoverLamp();
+    const [route] = (await read()).arrows;
+    const sample = await page.evaluate(() => {
+      const { canvas, viewport } = window.__card._plan3dHost;
+      const { camera, scene } = viewport.painted;
+      const [shaft] = scene.getObjectByName('zigbee-routes').children.find(a => a.visible).children;
+      const screen = y => {
+        const p = shaft.localToWorld(shaft.position.clone().set(0, y, 0)).project(camera);
+        return [(p.x + 1) * canvas.width / 2, (1 - p.y) * canvas.height / 2];
+      };
+      const [ax, ay] = screen(-.5), [bx, by] = screen(.5);
+      const length = Math.hypot(ax - bx, ay - by);
+      const mx = (ax + bx) / 2, my = (ay + by) / 2;
+      const x = Math.floor(mx) - 36, y = Math.floor(my) - 36;
+      const pixels = canvas.getContext('2d').getImageData(x, y, 72, 72);
+      return { x, y, cx: mx - x, cy: my - y, dx: (bx - ax) / length, dy: (by - ay) / length,
+        length, red: Array.from(pixels.data.filter((_, i) => i % 4 === 0)) };
+    });
+    assert.ok(sample.length > 128, 'central 64px must be clear of devices and the cone');
+    await capture('devices-' + label);
+    await page.mouse.move(2, 2);
+    await none();
+    const width = await page.evaluate(async ({ x, y, cx, cy, dx, dy, red }) => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const { canvas } = window.__card._plan3dHost;
+      const bg = canvas.getContext('2d').getImageData(x, y, 72, 72).data;
+      // Integrate subpixel coverage across a 12px strip normal to the shaft.
+      // The neutral route's lit red channel averages 143 in the accepted
+      // #1704 fixture. Compare each sample with its own floor, including grain.
+      let area = 0;
+      for (let i = 0; i < red.length; i++) {
+        const u = i % 72 + .5 - cx, v = Math.floor(i / 72) + .5 - cy;
+        if (Math.abs(u * dx + v * dy) >= 32 || Math.abs(v * dx - u * dy) >= 6) continue;
+        const floor = bg[i * 4];
+        if (floor < 200) throw Error('Zigbee width fixture lost its unobstructed light floor');
+        area += Math.max(0, floor - red[i]) / (floor - 143);
+      }
+      return area / 64;
+    }, sample);
+    console.log('Zigbee shaft', label, width.toFixed(3), 'px');
+    // 1400×900, DPR 1, #1704 and v2.1.2. Allow 0.10px for MSAA edge
+    // rounding and the shaded facets, less than a 10% change at either zoom.
+    assert.ok(Math.abs(width - expected) <= .10, label + ': expected ' + expected + ' ± .10px, saw ' + width);
+    const scale = await page.evaluate(() => window.__card._plan3dHost.presentation.world.visualScale);
+    assert.ok(Math.abs(route.radii[1] / scale - 2.6) < .001, label + ': proportional cone radius');
+    assert.ok(Math.abs(distance(route.base, route.tip) / scale - 7) < .001, label + ': proportional cone length');
+  };
+
+  // Keep the room, icon sizes and camera physically equivalent (#239).
+  const devices = async cellCm => {
+    await page.mouse.move(2, 2);
+    await page.evaluate(async cellCm => {
+      window.__card._rememberPlanRotation(0);
+      const k = 5 / cellCm;
+      await window.__hpTest.setServerConfig(cfg => {
+        cfg.spaces = [{ id: 'f1', title: 'Links', plan_url: null, cell_cm: cellCm,
+          view_box: [0, 0, k, k], settings: { show_names: false, glow_enabled: false, show_borders: true },
+          rooms: [{ id: 'room', name: 'Room',
+            poly: [[0, 0], [k, 0], [k, k], [0, k]] }] }];
+      });
+      await window.__hpTest.setLayout({ d_lamp: { s: 'f1', x: .36 * k, y: .48 * k },
+        d_light1: { s: 'f1', x: .66 * k, y: .55 * k } });
+      await window.__hpTest.setVolumetricView(true);
+    }, cellCm);
+    await wait(cellCm => window.__card._plan3dHost?.presentation?.world.cellCm === cellCm
+      && window.__zigbeeFrame()?.lamp && !window.__zigbeeFrame().moving, cellCm);
+  };
+  const zoomTo = async zoom => {
+    await page.mouse.move(2, 2);
+    await page.evaluate(async zoom => {
+      const card = window.__card, [x, y, w, h] = card._baseVb();
+      card._applyView(zoom, x + w / 2, y + h / 2);
+      card.requestUpdate();
+      await card.updateComplete;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, zoom);
+  };
+  for (const cellCm of [5, 1, 2.54]) {
+    await devices(cellCm);
+    await page.evaluate(() => window.__card._plan3dHost.resetFree());
+    await zoomTo(1);
+    await widthAt(cellCm + '-overview', 1.20);
+    await zoomTo(1.7);
+    await widthAt(cellCm + '-zoom', 2.03);
+    await zoomTo(1);
+    for (const direction of [1, -1]) {
+      await page.evaluate(d => window.__card._rotatePlan(d), direction);
+      await wait(() => window.__zigbeeFrame()?.moving);
+      await wait(() => !window.__zigbeeFrame()?.free && !window.__zigbeeFrame()?.moving);
+    }
+    await widthAt(cellCm + '-returned', 1.20);
+    await page.evaluate(() => window.__hpTest.setVolumetricView(false));
+  }
+  console.log('PASS #1704, #1817: native arrow, hover, grid-independent width at both zooms and Flat parity');
 } finally {
   await finish(browser);
 }

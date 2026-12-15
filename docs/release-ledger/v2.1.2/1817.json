@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1817,
+  "baseStable": "v2.1.2",
+  "category": "stable-fix",
+  "rationale": "In v2.1.2 a 1 cm grid makes 3D Zigbee arrows five times thinner relative to the device icons than a 5 cm grid.",
+  "summary": {
+    "ru": "В 3D стрелки Zigbee больше не становятся слишком тонкими на планах с мелкой сеткой.",
+    "en": "In 3D, Zigbee arrows no longer appear too thin on plans with a fine grid."
+  }
+}

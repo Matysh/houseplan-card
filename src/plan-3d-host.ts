@@ -916,7 +916,8 @@ export class Plan3dHost {
   presentZigbeeRoutes(links: readonly ZigbeeNativeLink[]): void {
     if (this.disposed || !this.frame) return;
     const painted = this.viewport.interactiveFrame(.5, .5);
-    if (!links.length || this.routesMoving || this.routeSceneDirty || !painted || !this.routeCameraMatches(this.frame.camera)) {
+    const world = this.presentation?.world;
+    if (!links.length || !world || this.routesMoving || this.routeSceneDirty || !painted || !this.routeCameraMatches(this.frame.camera)) {
       if (this.zigbeeRoutes?.clear()) this.viewport.present({ ...this.frame });
       return;
     }
@@ -926,7 +927,7 @@ export class Plan3dHost {
     }
     const box = this.canvas.getBoundingClientRect();
     if (this.zigbeeRoutes.present(links, id => this.zigbeeAnchor(id), painted.camera, box,
-      this.presentation?.world.contrastColors?.ink)) this.viewport.present({ ...this.frame });
+      world.visualScale, world.contrastColors?.ink)) this.viewport.present({ ...this.frame });
   }
 
   async snapshot(presentation: Plan3dPresentation, view: ViewRect, size: readonly [number, number],

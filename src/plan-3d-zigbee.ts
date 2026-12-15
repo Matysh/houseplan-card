@@ -8,9 +8,6 @@ export interface ZigbeeWorldAnchor {
 }
 
 const UP = new Vector3(0, 1, 0);
-const SHAFT_RADIUS = .75;
-const HEAD_RADIUS = 2.6;
-const HEAD_LENGTH = 7;
 
 /** Keep the signal hue independent of room lighting and shade the curved sides. */
 function shadeSides<T extends ConeGeometry | CylinderGeometry>(geometry: T): T {
@@ -51,7 +48,11 @@ export class Plan3dZigbeeRoutes {
   }
 
   present(links: readonly ZigbeeNativeLink[], anchor: (id: string) => ZigbeeWorldAnchor | undefined,
-    camera: Camera, box: DOMRectReadOnly, contrast?: string): boolean {
+    camera: Camera, box: DOMRectReadOnly, visualScale: number, contrast?: string): boolean {
+    // Match marker sizes in world units; anchors already include the grid scale.
+    const shaftRadius = .75 * visualScale;
+    const headRadius = 2.6 * visualScale;
+    const maxHeadLength = 7 * visualScale;
     const segments = links.flatMap(link => {
       const origin = anchor(link.origin);
       if (!origin) return [];
@@ -67,28 +68,28 @@ export class Plan3dZigbeeRoutes {
       const start = from.point.clone();
       const tip = to.point.clone();
       // Lift the ink off ribbon tops; marker faces retain their real depth.
-      if (!from.clearance) start.y += SHAFT_RADIUS;
-      if (!to.clearance && typeof link.target === 'string') tip.y += SHAFT_RADIUS;
+      if (!from.clearance) start.y += shaftRadius;
+      if (!to.clearance && typeof link.target === 'string') tip.y += shaftRadius;
       const axis = tip.clone().sub(start);
       const distance = axis.length();
-      if (!(distance > 1)) return [];
+      if (!(distance > visualScale)) return [];
       axis.divideScalar(distance);
       const horizontal = Math.hypot(axis.x, axis.z);
       const clearance = (radius: number) =>
-        radius ? Math.min(distance * .32, (radius + SHAFT_RADIUS) / Math.max(horizontal, .01)) : 0;
+        radius ? Math.min(distance * .32, (radius + shaftRadius) / Math.max(horizontal, .01)) : 0;
       start.addScaledVector(axis, clearance(from.clearance));
       tip.addScaledVector(axis, -clearance(to.clearance));
       return [{ start, tip, axis, color: contrast ?? link.color, origin: link.origin, target: link.target }];
     });
     if (!segments.length) return this.clear();
-    const key = JSON.stringify(segments);
+    const key = JSON.stringify([visualScale, segments]);
     if (this.group.visible && key === this.key) return false;
     this.key = key;
 
     for (const [index, { start, tip, axis, color, origin, target }] of segments.entries()) {
       const arrow = this.arrows[index] ?? this.createArrow();
       const length = start.distanceTo(tip);
-      const headLength = Math.min(HEAD_LENGTH, length * .35);
+      const headLength = Math.min(maxHeadLength, length * .35);
       const shaftLength = length - headLength;
       arrow.root.visible = true;
       arrow.root.userData = { origin, target };
@@ -97,10 +98,10 @@ export class Plan3dZigbeeRoutes {
       const joint = tip.clone().addScaledVector(axis, -headLength);
       arrow.shaft.position.copy(start).lerp(joint, .5);
       arrow.shaft.quaternion.setFromUnitVectors(UP, axis);
-      arrow.shaft.scale.set(SHAFT_RADIUS, shaftLength, SHAFT_RADIUS);
+      arrow.shaft.scale.set(shaftRadius, shaftLength, shaftRadius);
       arrow.head.position.copy(joint).lerp(tip, .5);
       arrow.head.quaternion.copy(arrow.shaft.quaternion);
-      const radius = Math.min(HEAD_RADIUS, headLength * .65);
+      const radius = Math.min(headRadius, headLength * .65);
       arrow.head.scale.set(radius, headLength, radius);
     }
     for (let i = segments.length; i < this.arrows.length; i++) this.arrows[i].root.visible = false;
