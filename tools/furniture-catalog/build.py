@@ -19,7 +19,37 @@ from custom_components.houseplan.core.furniture_catalog import (  # noqa: E402
     parse_manifest,
     validate_object,
 )
-from custom_components.houseplan.core.model_assets import validate_model  # noqa: E402
+from custom_components.houseplan.core.model_assets import Geometry, _decode, validate_model  # noqa: E402
+
+
+def validate_catalog_model(symbol: str, raw: bytes) -> dict:
+    metrics = validate_model(raw)
+    # Catalog-specific export check. User uploads keep the regular glTF rules.
+    doc, buffer = _decode(raw)
+    geometry = Geometry(doc, buffer)
+    for mesh_index, mesh in enumerate(doc["meshes"]):
+        for part, primitive in enumerate(mesh["primitives"]):
+            index = primitive["attributes"].get("COLOR_0")
+            if index is None:
+                continue
+            accessor = geometry.accessors[index]
+            component = accessor["componentType"]
+            if component not in (5121, 5123) or not accessor.get("normalized"):
+                continue
+            # Geometry.values returns stored integers, before the GPU divides
+            # by 255 or 65535. An exporter can truncate unit floats to 0/1.
+            colors = geometry.values(index)
+            rgb_max = max(max(row[:3]) for row in colors)
+            if rgb_max == 1 or (rgb_max == 0 and len(colors[0]) == 4 and max(row[3] for row in colors) == 1):
+                material = (doc["materials"][primitive["material"]].get("name")
+                            if "material" in primitive else None)
+                maximum = 255 if component == 5121 else 65535
+                raise ValueError(
+                    f"{symbol}: mesh {mesh_index}, primitive {part} ({material or 'unnamed'}): "
+                    f"normalized COLOR_0 looks truncated to 0/1. Scale colors to 0..{maximum} "
+                    "before rounding or use floating-point colors."
+                )
+    return metrics.wire()
 
 
 def dimensions_match(metrics, row: dict) -> bool:
@@ -58,7 +88,7 @@ def build(archive_path: Path, normalized: Path, output: Path, version: str, comp
         sha = digest(data)
         row = {"kind": kind, "bytes": len(data)}
         if kind == "glb":
-            row["model"] = validate_model(data).wire()
+            row["model"] = validate_catalog_model(symbol, data)
         validate_object(data, sha, row)
         objects[sha] = row
         files[f"objects/{sha}.{kind}"] = data

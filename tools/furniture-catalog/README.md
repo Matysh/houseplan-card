@@ -35,6 +35,11 @@ when compaction changes any bound by more than 0.05 cm. Current limits are three
 draw packets and 9,000 triangles per model. The first collection uses vertex
 colors, without per-object textures, and keeps transparency in GLB materials.
 
+For normalized integer `COLOR_0`, scale unit colors before rounding to bytes
+(0–255) or unsigned shorts (0–65535). Both builds reject a primitive whose
+RGB values peak at 1, or black RGB with alpha peaking at 1. Use float
+colors for intentional near-black values in that range.
+
 Publish the hashed objects, manifest and ZIP together with the license before
 changing the corresponding pointer. Preserve existing hashes and retained
 versions, including `latest.json` for older integrations.

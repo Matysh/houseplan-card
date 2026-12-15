@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The furniture catalog builder detects incorrectly scaled vertex colors that made Monitor and keyboard look black in 3D. [#1818](https://github.com/Matysh/houseplan-card/issues/1818)
+
 - In 3D, Zigbee arrows keep the same thickness relative to device icons at every grid spacing. [#1817](https://github.com/Matysh/houseplan-card/issues/1817)
 - Zooming, orbiting and panning a lit 3D plan are faster. Light still fades gradually and shadows retain their softness. [#1816](https://github.com/Matysh/houseplan-card/issues/1816)
 

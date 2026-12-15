@@ -46,5 +46,14 @@
   "plant_sansevieria": {
     "group": "other",
     "category": "plant"
+  },
+  "computer_desktop": {
+    "fallback": [
+      {"bottom": 0, "h": 0.37, "radius": 0.025, "top": 3, "w": 0.36, "x": 0.31, "y": 0},
+      {"bottom": 3, "h": 0.16, "radius": 0.025, "top": 16, "w": 0.07, "x": 0.46, "y": 0.1},
+      {"bottom": 14, "h": 0.12, "radius": 0.02, "top": 51, "w": 0.97, "x": 0.01, "y": 0.11},
+      {"bottom": 0, "h": 0.27, "radius": 0.05, "top": 3, "w": 0.63, "x": 0.09, "y": 0.7},
+      {"bottom": 0, "h": 0.27, "radius": 0.06, "top": 5, "w": 0.11, "x": 0.87, "y": 0.7}
+    ]
   }
 }
