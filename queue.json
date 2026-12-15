@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42980,
+  "revision": 42981,
   "nextTicket": 1024,
   "nextFence": 1024,
   "tasks": {
@@ -7203,7 +7203,32 @@
         "at": 1797337458017,
         "entry": 1,
         "eventId": "github:49539204529:1:tick:0:expire:return:1815"
-      }
+      },
+      "patchId": "9fb7e55ece9a35439956f54d4e90bc68863da390",
+      "review": {
+        "source": "published-release",
+        "sourceSha": "0e38425052cbecf0134d6180e06d5624284184c5",
+        "tag": "v2.1.3-beta.3",
+        "verdict": "accepted",
+        "expectedBase": "82335487cfe3133e50b8fef5f794c19a57af92f8",
+        "patchId": "9fb7e55ece9a35439956f54d4e90bc68863da390",
+        "materialSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3"
+      },
+      "changedFiles": [
+        "custom_components/houseplan/const.py",
+        "custom_components/houseplan/manifest.json",
+        "demo/golden/baselines/baselines-index.json",
+        "demo/golden/baselines/panel-device-dialog-mobile-ru.png",
+        "demo/golden/baselines/panel-isometric-stage3-forced-colors-dark.png",
+        "demo/golden/baselines/panel-isometric-stage3-overlays-dark.png",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/RELEASE-NOTES.md",
+        "package-lock.json",
+        "package.json",
+        "src/houseplan-card.ts",
+        "src/houseplan-editor-runtime.ts"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8138,10 +8163,11 @@
     "token": "1023:release-return-finish:a2549e0c-9304-44e5-947b-3218b017dadb:finish:1:admit",
     "fence": 1023,
     "materialSha": "e5b7daf42bdf053d6d6f1dc1879ac2f11e3805a3",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "82335487cfe3133e50b8fef5f794c19a57af92f8",
+    "phase": "testing",
     "admittedAt": 1797337670502,
-    "expiresAt": 1797337970502
+    "expiresAt": 1797337974754,
+    "patchId": "9fb7e55ece9a35439956f54d4e90bc68863da390"
   },
   "events": {
     "github:49538167120:1:completions:message:1f6ead31f5f54c0424168b85e9ccdd1b4e13a9246822ae7e39a727fc95cb4960": {
@@ -8154,6 +8180,10 @@
     },
     "github:49539204529:1:completions:notice:88916fa4908a317c30ea0fe365432f1c8caa6da5c19fb92b224a6225cfe2e503": {
       "digest": "d60ee910a9c812c64aaf75677ec9ba7691772d4278a9078224e710e3a5fd1f8a",
+      "issue": 1815
+    },
+    "release-return-finish:a2549e0c-9304-44e5-947b-3218b017dadb:finish:2:synchronized": {
+      "digest": "dee9a19489851468f69675dc10c5e542e33ffa9017a45a94b4477bf38cc1b8b4",
       "issue": 1815
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
