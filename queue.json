@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42742,
+  "revision": 42743,
   "nextTicket": 1020,
   "nextFence": 1020,
   "tasks": {
@@ -4603,44 +4603,6 @@
         "sourceSha": "f134863de54080e56968f54b57811bc1e8c20cd3"
       }
     },
-    "1716": {
-      "issue": 1716,
-      "branch": "codex/1716-catalog-refresh",
-      "track": "show",
-      "layer": "product",
-      "status": "S8-merged",
-      "expectedBase": "3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-      "mergedSha": "d89f0f65969f847943d5965ccd50371c9a6e95db",
-      "mergedAt": 1796661563750,
-      "mergedFromStatus": "S7-code-review",
-      "branchDeleted": true,
-      "removedToRelease": false,
-      "reviewRequest": "review:1716:2:c2babbb2e99cdef42352293623b344a3025f415b:3047438531225ef396a1bbfd1d37ff6c1d86ffa2",
-      "completion": {
-        "labels": true,
-        "milestone": true,
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S7-code-review",
-        "removedToRelease": false,
-        "milestoneTarget": {
-          "milestone": null,
-          "cycleMilestone": 22
-        },
-        "commentCurrent": true,
-        "commentDigest": "d1c65df9ac3a3cbebb03",
-        "commentFacts": {
-          "labels": true,
-          "milestone": true,
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "published",
-        "sourceSha": "d89f0f65969f847943d5965ccd50371c9a6e95db"
-      }
-    },
     "1717": {
       "issue": 1717,
       "branch": "issue/1717-release-return-d68ccd847c31",
@@ -7196,10 +7158,20 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "completion": {
-        "status": "pending",
-        "labels": false,
-        "milestone": false,
-        "comment": false
+        "labels": true,
+        "milestone": "not-required",
+        "comment": true,
+        "status": "complete",
+        "errors": {},
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": false,
+        "commentCurrent": true,
+        "commentDigest": "34c7bc28ce5c545336ab",
+        "commentFacts": {
+          "labels": true,
+          "milestone": "not-required",
+          "target": null
+        }
       },
       "devBuild": {
         "status": "not-required"
