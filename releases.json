@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2497,
+  "revision": 2498,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -725889,6 +725889,13 @@
           "status": "completed",
           "branch": "release/2.1.3-beta.2",
           "sha": "da6bb8bddf54b985844f8aaad0a2be307b406df6"
+        },
+        "return-to-dev": {
+          "status": "running",
+          "issue": 1815,
+          "branch": "issue/1815-release-return-0e38425052cb",
+          "worktree": "/home/matysh/hp-1812/artifacts/process-next/return-worktrees/0e38425052cb",
+          "nextCycle": null
         }
       }
     }
@@ -732980,7 +732987,8 @@
     "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:810626d8-4827-42a1-bfb2-13641a3a0b1f": "717d66d0fdf84f0b9ffd01cd3974f6956cf90c4b5d96e66bcf866c1ad58eeea0",
     "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:11648e00-6e10-4d86-98d4-d174ba95c4d6": "d8f89d787b205a99dc16a5c1e75954301bad6f23bbc1ac9c2f69c8908b5a51a1",
     "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:bff1a0e5-59de-41db-b2a9-637497902204": "fb4a009a3ca7a492cc54d78c0c1c4cef14016f64469bb418b0ee291790fa2797",
-    "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:2ac0c9bc-0167-4a55-8331-eaf82ca864d7": "80d17449e264b3d77fd5001a0fe159fd6ee40321286c4fa83155c2c10277add5"
+    "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:2ac0c9bc-0167-4a55-8331-eaf82ca864d7": "80d17449e264b3d77fd5001a0fe159fd6ee40321286c4fa83155c2c10277add5",
+    "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:f00e8c9a-ddf7-49a9-8c6b-f73e933a85e9": "ba8223d9e8d2df71d061ebbb3701e9b876e6d686361204205b45b24fdd4fe5e1"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
