@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43213,
+  "revision": 43214,
   "nextTicket": 1028,
   "nextFence": 1028,
   "tasks": {
@@ -8156,30 +8156,6 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
-      }
-    },
-    "resync:1818:ledger-a19ae03e1c": {
-      "digest": "c53839f55b78fe7ac14361fde782c968c218ac47d6f0501d21c89d2d4231b3b5",
-      "issue": 1818,
-      "message": {
-        "kind": "resynchronize",
-        "issue": 1818,
-        "at": 1797357867385,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261215T180025657-b3ca90b0",
-          "requestId": "s6:1818:9331d273be57d8b0d15932fc7728dfc5",
-          "runId": 49608950592,
-          "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
-          "status": "passed",
-          "finishedAt": "2026-12-15T18:01:46.914Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49608950592",
-          "execution": "github"
-        }
       }
     }
   },
