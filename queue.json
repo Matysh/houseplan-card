@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 42898,
-  "nextTicket": 1021,
+  "revision": 42899,
+  "nextTicket": 1022,
   "nextFence": 1021,
   "tasks": {
     "934": {
@@ -7176,6 +7176,20 @@
         "status": "published",
         "sourceSha": "30f2892e0549f958e4756101b32b62f9b311e0f0"
       }
+    },
+    "1814": {
+      "issue": 1814,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1814-light-power",
+      "materialSha": "82335487cfe3133e50b8fef5f794c19a57af92f8",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1021,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797333075820,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8103,7 +8117,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1814
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8133,6 +8149,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:1bee4f41-9000-4cf9-934b-7e64b216d6e1": {
+      "digest": "1f348bef4dafd2c021f794216f81fa506e383c4734885c9b091be6d96ea742a9",
+      "issue": 1814,
+      "message": {
+        "kind": "queued",
+        "issue": 1814,
+        "at": 1797333075820,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "82335487cfe3133e50b8fef5f794c19a57af92f8"
       }
     }
   },
