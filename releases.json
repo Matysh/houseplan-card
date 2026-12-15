@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2499,
+  "revision": 2500,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -725894,7 +725894,7 @@
           "status": "running",
           "issue": 1815,
           "branch": "issue/1815-release-return-0e38425052cb",
-          "worktree": "/mnt/c/Users/Admin/.codex/worktrees/2.1.3-beta.3/Houseplan",
+          "worktree": "/home/runner/work/houseplan-card/houseplan-card/artifacts/process-next/return-worktrees/0e38425052cb",
           "nextCycle": null
         }
       }
@@ -732989,7 +732989,8 @@
     "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:bff1a0e5-59de-41db-b2a9-637497902204": "fb4a009a3ca7a492cc54d78c0c1c4cef14016f64469bb418b0ee291790fa2797",
     "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:2ac0c9bc-0167-4a55-8331-eaf82ca864d7": "80d17449e264b3d77fd5001a0fe159fd6ee40321286c4fa83155c2c10277add5",
     "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:f00e8c9a-ddf7-49a9-8c6b-f73e933a85e9": "ba8223d9e8d2df71d061ebbb3701e9b876e6d686361204205b45b24fdd4fe5e1",
-    "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:844a763a-e82f-4006-a97f-99997afe51c9": "a67982dde77f39f1f978662120973eb7c0497825251e4dfe59c95aebf2f6a7bb"
+    "release:7330d218-adf2-45c0-bb01-217e6be20ef6:completion:844a763a-e82f-4006-a97f-99997afe51c9": "a67982dde77f39f1f978662120973eb7c0497825251e4dfe59c95aebf2f6a7bb",
+    "github:49539564265:1:complete:completion:2dd4191f-a728-4ce5-8913-4d32c9460b6c": "f5e8c880f912836962004c82d39e5f126bf2c8ae99e0b34f8da9b3fc9d569d56"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
