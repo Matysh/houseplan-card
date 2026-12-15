@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 42841,
+  "revision": 42842,
   "nextTicket": 1021,
   "nextFence": 1021,
   "tasks": {
@@ -7217,7 +7217,16 @@
         "package.json",
         "src/houseplan-card.ts",
         "src/houseplan-editor-runtime.ts"
-      ]
+      ],
+      "s6": {
+        "id": "20261215T052218929-4d35c04c",
+        "name": "Короткий S6: возврат опубликованного тега · #1813",
+        "reportPath": "/home/runner/work/houseplan-card/houseplan-card/.git/process-next/runs/20261215T052218929-4d35c04c/report.json",
+        "materialSha": "30f2892e0549f958e4756101b32b62f9b311e0f0",
+        "status": "passed",
+        "finishedAt": "2026-12-15T05:22:19.567Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8153,14 +8162,18 @@
     "fence": 1020,
     "materialSha": "30f2892e0549f958e4756101b32b62f9b311e0f0",
     "expectedBase": "3c8b18027cb5b7caf68b249df1c56603aaa78eb2",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797312131722,
-    "expiresAt": 1797312436377,
+    "expiresAt": 1797315739938,
     "patchId": "d5101835016274ecea5ac9843954b4acf8a502c8"
   },
   "events": {
     "release-return-finish:7ea07f81-0ac0-42e1-a74d-730618312061:finish:2:synchronized": {
       "digest": "e0658dd15a5ecd2dd74cf83fcec9fa9bfaebae3a7750ba2cf4bebd035215d9b3",
+      "issue": 1813
+    },
+    "release-return-finish:7ea07f81-0ac0-42e1-a74d-730618312061:finish:3:s6-complete": {
+      "digest": "d29c49346807a39b60b9805aa1086b76813f9776a39bde3cb440b119e069929f",
       "issue": 1813
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
