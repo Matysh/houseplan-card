@@ -79,7 +79,8 @@ test('#659 the 3D canvas and projected interaction materials retain their render
       + '  const cached = lruRead(input.cache, input.source.key);',
     'geometry: buildIsoWallGeometry(structural.walls, ISO_CAMERA, wallHeight, structural.roundColumnRings)',
     'floor: buildIsoFloorGeometry(structural.floor, floorEdgeHeight)');
-  contains('src/plan-3d-world.ts', 'this.groundShadow(base, visualScale);',
+  contains('src/plan-3d-world.ts', 'const base = this.wells.cut(physical.floor);',
+    'this.groundShadow(polygons(physical.floor), visualScale);',
     'return [this.mesh(planPrismMesh(walls, 0, height), [top, side, side])];');
   contains('src/hp-color-opacity.ts', 'return this.flatSwatch && !this.coverSwatch;');
 });

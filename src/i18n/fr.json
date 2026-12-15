@@ -139,7 +139,7 @@
   "stairs.radius": "Rayon",
   "stairs.rotation": "Rotation",
   "stairs.direction": "Sens de montée",
-  "stairs.travel": "Direction",
+  "stairs.travel": "Sens de déplacement",
   "stairs.winding": "Sens de rotation",
   "stairs.up": "Monter",
   "stairs.down": "Descendre",

@@ -152,13 +152,19 @@ try {
     if (evidence) await page.screenshot({ path: join(evidence, floor.id + '-2d.png') });
 
     await mount(floor.id, 'iso');
-    await page.waitForFunction(count => {
+    const spirals = floor.stairs.filter(stair => stair.kind === 'spiral');
+    await page.waitForFunction(({ count, shadows, ids }) => {
       const card = window.__card, host = card._plan3dHost;
       return !card._booting && !card._bootFading && card._spatial.hasCurrentPaint() && !host?.viewport.blocked
         && host?.viewport.painted?.complete && host?.world?.labModels.group.children.length === count
-        && host.world.labModels.shadows.length === count
+        && host.world.labModels.shadows.length === shadows
+        && ids.every(id => host.presentation.world.stairs.some(stair => stair.id === id && stair.catalog))
         && host.world.furniture.children.length === 0;
-    }, floor.decor.length, { timeout: 50_000 }).catch(async error => {
+    }, {
+      count: floor.decor.length + spirals.length,
+      shadows: floor.decor.length + spirals.filter(stair => !stair.descending).length,
+      ids: spirals.map(stair => stair.id),
+    }, { timeout: 50_000 }).catch(async error => {
       console.log(await page.evaluate(() => {
         const card = window.__card, host = card._plan3dHost;
         return { floor: card._space, projection: card._renderProjection, booting: card._booting,
