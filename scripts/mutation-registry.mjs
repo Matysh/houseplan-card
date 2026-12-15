@@ -4655,8 +4655,8 @@ const MUTANT_DEFINITIONS = [
       + 'compatibility click that navigates to another floor.',
     patches: [{
       file: 'src/stairs-view.ts',
-      find: '        if (!active || this.owner._suppressClick || this.suppressClick\n',
-      replace: '        if (!active\n',
+      find: "    if (this.owner._suppressClick || this.suppressClick || this.owner._mode !== 'view'\n",
+      replace: "    if (this.owner._mode !== 'view'\n",
     }],
   },
   {
