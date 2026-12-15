@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2526,
+  "revision": 2527,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -738980,6 +738980,13 @@
           "status": "completed",
           "branch": "release/2.1.3-beta.3",
           "sha": "0e38425052cbecf0134d6180e06d5624284184c5"
+        },
+        "return-to-dev": {
+          "status": "running",
+          "issue": 1820,
+          "branch": "issue/1820-release-return-21c0aa0e26be",
+          "worktree": "C:\\Users\\Sergey\\.codex\\worktrees\\2.1.3-beta.4\\houseplan-card\\artifacts\\process-next\\return-worktrees\\21c0aa0e26be",
+          "nextCycle": null
         }
       }
     }
@@ -746112,7 +746119,8 @@
     "beta213b4-20261216:publish:completion:3c69cdfe-a3af-4b37-85e9-a070b1518881": "c01cf31953a80b653a7ddcd6645f55351aa0dcd25d5a55410bc3f444fb5c4bd3",
     "beta213b4-20261216:publish:completion:83dd95b9-af93-439b-9414-2624df17ec32": "057f571b8987240e86b75674cc51da702a96da996413111a3f6f6a698fc6d927",
     "beta213b4-20261216:publish:completion:b4123bd3-b9a3-4af6-89a8-dcaddae6d220": "635b58e12a0bd367d6ee055933c6083acff984059369686e469ab1e0b27983e3",
-    "beta213b4-20261216:publish:completion:00423990-e1bc-4977-a087-b52cd9882740": "63a81d8d32a845d69dcaf9215d37486457581044e6877380f42c09f34e2626a0"
+    "beta213b4-20261216:publish:completion:00423990-e1bc-4977-a087-b52cd9882740": "63a81d8d32a845d69dcaf9215d37486457581044e6877380f42c09f34e2626a0",
+    "beta213b4-20261216:publish:completion:4c0bc445-4784-468d-9749-bdbf85bea9fa": "15343b0911265dab26fdd799b9d386b26736d2c61baa60f070ae326695ae487b"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
