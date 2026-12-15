@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43202,
+  "revision": 43203,
   "nextTicket": 1028,
   "nextFence": 1028,
   "tasks": {
@@ -7199,7 +7199,17 @@
         "tools/furniture-catalog/README.md",
         "tools/furniture-catalog/build.py",
         "tools/furniture-catalog/category-overrides.json"
-      ]
+      ],
+      "s6": {
+        "id": "20261215T180025657-b3ca90b0",
+        "requestId": "s6:1818:9331d273be57d8b0d15932fc7728dfc5",
+        "runId": 49608950592,
+        "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
+        "status": "passed",
+        "finishedAt": "2026-12-15T18:01:46.914Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49608950592",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8135,9 +8145,9 @@
     "fence": 1027,
     "materialSha": "87b8bf2ee52b7223e7fd9d77f0d805823aa84d69",
     "expectedBase": "0442fc2ebd83c29f36599145b4e8395464a47f86",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797357440893,
-    "expiresAt": 1797357977410,
+    "expiresAt": 1797361323801,
     "patchId": "368e3a9055433f591cec3b6fac51a5dd80bc2097"
   },
   "events": {
@@ -8175,6 +8185,10 @@
     },
     "finish:b77a04e4-5eb2-49ac-a9d3-d2218eb2626a": {
       "digest": "6c8fc66b29df258c738e21dcbe3a9f91d6508d6dea785f2f70cd0c134715e5b2",
+      "issue": 1818
+    },
+    "finish:dd6554e7-b1a1-4a04-a70a-37dc9042d26e:finish:3:s6-complete": {
+      "digest": "cbf24b37129d27ffc9fec74960e0455c6faf0a317fa5211eef42e36a782fafd3",
       "issue": 1818
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
