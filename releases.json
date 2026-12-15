@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2480,
+  "revision": 2481,
   "active": "beta213b3-20261215",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -713185,14 +713185,14 @@
       "kind": "beta",
       "branch": "release/2.1.3-beta.3",
       "sourceSha": "82335487cfe3133e50b8fef5f794c19a57af92f8",
-      "sha": "82335487cfe3133e50b8fef5f794c19a57af92f8",
+      "sha": "3e130ddae15978189aa55516310aee71b0447486",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
-        "tag": "v2.1.3-beta.3",
-        "candidate": "82335487cfe3133e50b8fef5f794c19a57af92f8",
+        "tag": null,
+        "candidate": "3e130ddae15978189aa55516310aee71b0447486",
         "base": "5b7a47649f48e4d502eb769e99b072cafca5e057",
         "issues": [
           {
@@ -713311,7 +713311,14 @@
       "review": null,
       "metrics": null,
       "metricsAcceptedSha": null,
-      "portToDev": [],
+      "portToDev": [
+        {
+          "from": "82335487cfe3133e50b8fef5f794c19a57af92f8",
+          "to": "3e130ddae15978189aa55516310aee71b0447486",
+          "syncMode": "merge",
+          "status": "pending"
+        }
+      ],
       "diagnostics": []
     }
   },
@@ -720385,7 +720392,8 @@
     "github:49470183230:1:complete:completion:4a102b9f-ee31-4ba7-bebd-6cd95f3db0fb": "dcf140c7570ea1bdaac90be94b1951ca48403a8729ef7faa3a7ed62d311f6e30",
     "github:49470183230:1:complete:completion:ead3d6c5-25b7-4cc3-a4c3-9b05a1ee533d": "90f72934d91ea8947bba5640a53766fddd2e4891231a44cd6a1e20ee77e9de87",
     "github:49470183230:1:complete:completion:b050a879-a91a-4071-aaf1-f3fb9f2af972": "cf3b38f4dfc2ec037bc03831aeb05b1f64bf609f40cdf8c35bbfd95ce5ea9824",
-    "beta213b3-20261215:create:82335487cfe3133e50b8fef5f794c19a57af92f8": "044006c43098be011f8dbbb6eccde383b276b108b1f34b92558bc744b7211176"
+    "beta213b3-20261215:create:82335487cfe3133e50b8fef5f794c19a57af92f8": "044006c43098be011f8dbbb6eccde383b276b108b1f34b92558bc744b7211176",
+    "beta213b3-20261215:fix:3e130ddae15978189aa55516310aee71b0447486": "826c4be059fa416bcaccf91af804f500a48f5ceb4234811216c980017dcd1fec"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
