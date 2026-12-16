@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43789,
+  "revision": 43790,
   "nextTicket": 1039,
   "nextFence": 1039,
   "tasks": {
@@ -7384,6 +7384,99 @@
         "at": 1797442008887,
         "runId": null,
         "runAttempt": null
+      },
+      "review": {
+        "version": 1,
+        "issue": 1825,
+        "requestId": "review:1825:3:68d94b78fb2d9bd95e62ad8f8df23621b0c34e6a:2ce71a60a52b5ce23df506ff0839c8fcf6cb8111",
+        "kind": "code",
+        "base": "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111",
+        "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
+        "patchId": "68d94b78fb2d9bd95e62ad8f8df23621b0c34e6a",
+        "workflowRunId": 49859166566,
+        "workflowRunAttempt": 1,
+        "materialDigest": "0b3f6fa6a8907f3c7882346dc77ac22af002531b12dc1a7bc9cf043523617f39",
+        "verdict": "accepted",
+        "model": "claude-opus-5-5",
+        "report": {
+          "verdict": "accept",
+          "summary": "Опубликованный stable v2.1.3 (c2c5542) корректно влит в dev, затем открыт следующий цикл. Версии во всех четырёх источниках (`const.py`, `manifest.json`, `package.json`/`package-lock.json`, `CARD_VERSION` в двух TS-модулях) переведены на `2.1.3`, остатков `2.1.3-beta.4` вне истории changelog нет. Секции `v2.1.3` в `CHANGELOG.md`/`CHANGELOG.ru.md` и пользовательские stable-changelog совпадают с опубликованным тегом, `RELEASE-NOTES.md` взят из релиза. Запись #1819 осталась в «Unreleased» и не попала в выпущенный раздел. `cycle.json` перенесён на базу `v2.1.3` и цель `v2.2.0` (milestone 24). Это соответствует правилу `PROCESS.md:140` и механизму `planStableCycle`. Блокеров нет. Единственный дефект косметический: перед заголовком `## v2.1.3` в обоих changelog пропущена пустая строка.",
+          "understanding": "Задача служебная: после публикации stable v2.1.3 с релизной ветки (c2c5542, «Prepare stable 2.1.3 from published beta.4») нужно вернуть её историю в dev. Опубликованные коммиты переписывать нельзя. Затем нужно обновить цикл stable в `docs/release-ledger/cycle.json`. До изменения dev был на `2.1.3-beta.4`, cycle.json указывал базу `v2.1.2` и цель `v2.1.3` (milestone 25). После изменения два коммита: 5ea3805 («Return published v2.1.3 to dev») вливает релиз, а в его истории есть и c2c5542, и прежний dev 2ce71a60, так что опубликованная история сохранена. 4dd158f («Open release cycle after v2.1.3») меняет только cycle.json. Changelog-конфликт возник потому, что dev добавил #1819 в «Unreleased», а релиз в то же место вставил заголовок `## v2.1.3`. Конфликт разрешён так, что опубликованная секция совпадает побайтно, а #1819 остался в «Unreleased». Merge не был чистым, поэтому по условию issue прежнее ревью не засчитывается и нужно обычное ревью, включая обновление цикла.",
+          "analysis": [
+            {
+              "topic": "Сохранность опубликованных разделов changelog",
+              "assessment": "Секция `## v2.1.3 — 2026-12-16` в обоих файлах совпадает с версией в c2c5542: тот же набор пунктов и номеров issue. Функция `section()` из `return-changelog.mjs` режет текст по заголовкам `## `, поэтому пропущенная пустая строка перед заголовком не влияет на проверку `publishedChangelogsMatch`. Запись #1819 стоит над заголовком v2.1.3, то есть в «Unreleased» / «Не выпущено». Это верно: #1819 влит в dev после возврата beta.4 (961a270) и в релизную ветку не входил.",
+              "evidence": "docs/CHANGELOG.md:3-12 в head и docs/CHANGELOG.md:3-11 в c2c5542; docs/CHANGELOG.ru.md:9-18; process-next/lib/return-changelog.mjs:8-16"
+            },
+            {
+              "topic": "Пользовательские stable-changelog и RELEASE-NOTES",
+              "assessment": "Записи `v2.1.3` (base v2.1.2, ссылка на milestone 25) в `changelog_user_stable_ru.md`/`_en.md` дословно совпадают с релизной веткой и стоят над v2.1.2, как требует правило «новые сверху». `RELEASE-NOTES.md` целиком заменён stable-заметками из релиза, это ожидаемо: файл описывает последний опубликованный выпуск.",
+              "evidence": "docs/changelog_user_stable_ru.md:13-27 в c2c5542 и в diff head; docs/RELEASE-NOTES.md в diff"
+            },
+            {
+              "topic": "Версии продукта",
+              "assessment": "Все места с версией согласованно переведены на `2.1.3`. Поиск `2.1.3-beta.4` по head находит только исторические заголовки changelog. Схема та же, что после возврата беты: dev несёт версию последнего опубликованного выпуска.",
+              "evidence": "custom_components/houseplan/const.py:168, manifest.json, package.json, package-lock.json, src/houseplan-card.ts:449, src/houseplan-editor-runtime.ts:416; поиск `2.1.3-beta.4` и `'2.1.3'`"
+            },
+            {
+              "topic": "Открытие нового цикла stable",
+              "assessment": "`baseStable` стал опубликованным `v2.1.3`, `targetStable`/`milestone` указывают на `v2.2.0`/№24. Это проходит инварианты `verifyReleaseCycle`: цель больше базы, номер milestone положительный, заголовок совпадает с целью. Это также соответствует `planStableCycle`, который выбирает ближайший открытый milestone с версией больше опубликованной или сохраняет ранее запланированный. Меньший номер 24 при большей версии согласуется с тем, что 2.2.0 был заведён заранее как будущий milestone. Опубликованный тег и прежние классификации не тронуты.",
+              "evidence": "docs/release-ledger/cycle.json; process-next/lib/release-cycle.mjs:13-46; PROCESS.md:140"
+            },
+            {
+              "topic": "Оформление после разрешения конфликта",
+              "assessment": "После пункта #1819 сразу идёт `## v2.1.3` без пустой строки. В CommonMark ATX-заголовок закрывает список, так что разметка и парсинг не ломаются. Это косметика, не дефект поведения.",
+              "evidence": "docs/CHANGELOG.md:5-6; docs/CHANGELOG.ru.md:11-12"
+            }
+          ],
+          "blockers": [],
+          "improvements": [
+            "Добавить пустую строку между пунктом #1819 и заголовком `## v2.1.3` в `docs/CHANGELOG.md` (стр. 5-6) и `docs/CHANGELOG.ru.md` (стр. 11-12), чтобы оформление совпадало с остальными разделами. Опубликованная секция от этого не меняется: `section()` начинает её с заголовка."
+          ],
+          "boundaries": "Я читал только pinned-материал: diff, исходные файлы на base, head и c2c5542, историю коммитов, `return-changelog.mjs`, `release-cycle.mjs`, `PROCESS.md`. Сборки и тесты я не запускал. Набор S6 «Тесты для задачи #1825 (перед ревью)» по материалу 4dd158f завершился со статусом passed. Ранние отказы из комментариев issue (вход 1 и 2) относятся к прошлым попыткам, итоговый прогон на этом SHA успешен. Проверить через GitHub, что milestone №24 «2.2.0» существует и открыт и что нет открытого milestone 2.1.x выше 2.1.3, я не мог. Соответствие cycle.json правилу оценено по коду `planStableCycle` и инвариантам `verifyReleaseCycle`. Родителей merge-коммита 5ea3805 я видел только через git_log: c2c5542 и 2ce71a60 оба входят в историю head."
+        },
+        "usage": {
+          "input_tokens": 20,
+          "cache_creation_input_tokens": 45658,
+          "cache_read_input_tokens": 280660,
+          "output_tokens": 8037,
+          "output_tokens_details": {
+            "thinking_tokens": 3345
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 45658,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nОпубликованный stable v2.1.3 (c2c5542) корректно влит в dev, затем открыт следующий цикл. Версии во всех четырёх источниках (`const.py`, `manifest.json`, `package.json`/`package-lock.json`, `CARD_VERSION` в двух TS-модулях) переведены на `2.1.3`, остатков `2.1.3-beta.4` вне истории changelog нет. Секции `v2.1.3` в `CHANGELOG.md`/`CHANGELOG.ru.md` и пользовательские stable-changelog совпадают с опубликованным тегом, `RELEASE-NOTES.md` взят из релиза. Запись #1819 осталась в «Unreleased» и не попала в выпущенный раздел. `cycle.json` перенесён на базу `v2.1.3` и цель `v2.2.0` (milestone 24). Это соответствует правилу `PROCESS.md:140` и механизму `planStableCycle`. Блокеров нет. Единственный дефект косметический: перед заголовком `## v2.1.3` в обоих changelog пропущена пустая строка.\n\n## Понимание решения\n\nЗадача служебная: после публикации stable v2.1.3 с релизной ветки (c2c5542, «Prepare stable 2.1.3 from published beta.4») нужно вернуть её историю в dev. Опубликованные коммиты переписывать нельзя. Затем нужно обновить цикл stable в `docs/release-ledger/cycle.json`. До изменения dev был на `2.1.3-beta.4`, cycle.json указывал базу `v2.1.2` и цель `v2.1.3` (milestone 25). После изменения два коммита: 5ea3805 («Return published v2.1.3 to dev») вливает релиз, а в его истории есть и c2c5542, и прежний dev 2ce71a60, так что опубликованная история сохранена. 4dd158f («Open release cycle after v2.1.3») меняет только cycle.json. Changelog-конфликт возник потому, что dev добавил #1819 в «Unreleased», а релиз в то же место вставил заголовок `## v2.1.3`. Конфликт разрешён так, что опубликованная секция совпадает побайтно, а #1819 остался в «Unreleased». Merge не был чистым, поэтому по условию issue прежнее ревью не засчитывается и нужно обычное ревью, включая обновление цикла.\n\n## Разбор решения\n\n### Сохранность опубликованных разделов changelog\n\nСекция `## v2.1.3 — 2026-12-16` в обоих файлах совпадает с версией в c2c5542: тот же набор пунктов и номеров issue. Функция `section()` из `return-changelog.mjs` режет текст по заголовкам `## `, поэтому пропущенная пустая строка перед заголовком не влияет на проверку `publishedChangelogsMatch`. Запись #1819 стоит над заголовком v2.1.3, то есть в «Unreleased» / «Не выпущено». Это верно: #1819 влит в dev после возврата beta.4 (961a270) и в релизную ветку не входил.\n\nОснование: docs/CHANGELOG.md:3-12 в head и docs/CHANGELOG.md:3-11 в c2c5542; docs/CHANGELOG.ru.md:9-18; process-next/lib/return-changelog.mjs:8-16\n\n### Пользовательские stable-changelog и RELEASE-NOTES\n\nЗаписи `v2.1.3` (base v2.1.2, ссылка на milestone 25) в `changelog_user_stable_ru.md`/`_en.md` дословно совпадают с релизной веткой и стоят над v2.1.2, как требует правило «новые сверху». `RELEASE-NOTES.md` целиком заменён stable-заметками из релиза, это ожидаемо: файл описывает последний опубликованный выпуск.\n\nОснование: docs/changelog_user_stable_ru.md:13-27 в c2c5542 и в diff head; docs/RELEASE-NOTES.md в diff\n\n### Версии продукта\n\nВсе места с версией согласованно переведены на `2.1.3`. Поиск `2.1.3-beta.4` по head находит только исторические заголовки changelog. Схема та же, что после возврата беты: dev несёт версию последнего опубликованного выпуска.\n\nОснование: custom_components/houseplan/const.py:168, manifest.json, package.json, package-lock.json, src/houseplan-card.ts:449, src/houseplan-editor-runtime.ts:416; поиск `2.1.3-beta.4` и `'2.1.3'`\n\n### Открытие нового цикла stable\n\n`baseStable` стал опубликованным `v2.1.3`, `targetStable`/`milestone` указывают на `v2.2.0`/№24. Это проходит инварианты `verifyReleaseCycle`: цель больше базы, номер milestone положительный, заголовок совпадает с целью. Это также соответствует `planStableCycle`, который выбирает ближайший открытый milestone с версией больше опубликованной или сохраняет ранее запланированный. Меньший номер 24 при большей версии согласуется с тем, что 2.2.0 был заведён заранее как будущий milestone. Опубликованный тег и прежние классификации не тронуты.\n\nОснование: docs/release-ledger/cycle.json; process-next/lib/release-cycle.mjs:13-46; PROCESS.md:140\n\n### Оформление после разрешения конфликта\n\nПосле пункта #1819 сразу идёт `## v2.1.3` без пустой строки. В CommonMark ATX-заголовок закрывает список, так что разметка и парсинг не ломаются. Это косметика, не дефект поведения.\n\nОснование: docs/CHANGELOG.md:5-6; docs/CHANGELOG.ru.md:11-12\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Добавить пустую строку между пунктом #1819 и заголовком `## v2.1.3` в `docs/CHANGELOG.md` (стр. 5-6) и `docs/CHANGELOG.ru.md` (стр. 11-12), чтобы оформление совпадало с остальными разделами. Опубликованная секция от этого не меняется: `section()` начинает её с заголовка.\n\n## Границы анализа\n\nЯ читал только pinned-материал: diff, исходные файлы на base, head и c2c5542, историю коммитов, `return-changelog.mjs`, `release-cycle.mjs`, `PROCESS.md`. Сборки и тесты я не запускал. Набор S6 «Тесты для задачи #1825 (перед ревью)» по материалу 4dd158f завершился со статусом passed. Ранние отказы из комментариев issue (вход 1 и 2) относятся к прошлым попыткам, итоговый прогон на этом SHA успешен. Проверить через GitHub, что milestone №24 «2.2.0» существует и открыт и что нет открытого milestone 2.1.x выше 2.1.3, я не мог. Соответствие cycle.json правилу оценено по коду `planStableCycle` и инвариантам `verifyReleaseCycle`. Родителей merge-коммита 5ea3805 я видел только через git_log: c2c5542 и 2ce71a60 оба входят в историю head.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 2ce71a60a52b5ce23df506ff0839c8fcf6cb8111 → 4dd158f237365453214f33b362e15abc23941ba7\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
+        "createdAt": "2026-12-16T17:30:06.671Z",
+        "authorContext": {
+          "status": "not-provided",
+          "source": {
+            "kind": "issue-body",
+            "issue": 1825,
+            "url": "https://github.com/Matysh/houseplan-card/issues/1825",
+            "heading": "Контекст исполнителя для ревью"
+          },
+          "text": ""
+        },
+        "artifactId": 17028064791,
+        "runId": 49859166566,
+        "runAttempt": 1,
+        "completedAt": "2026-12-16T17:30:13Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49859166566",
+        "runStatus": "completed",
+        "publicationPending": true,
+        "expectedBase": "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111"
       }
     }
   },
@@ -8334,9 +8427,9 @@
     "fence": 1038,
     "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
     "expectedBase": "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111",
-    "phase": "review",
+    "phase": "ready-to-merge",
     "admittedAt": 1797441917746,
-    "expiresAt": 1797445580711,
+    "expiresAt": 1797445850825,
     "patchId": "68d94b78fb2d9bd95e62ad8f8df23621b0c34e6a",
     "reviewRequest": "review:1825:3:68d94b78fb2d9bd95e62ad8f8df23621b0c34e6a:2ce71a60a52b5ce23df506ff0839c8fcf6cb8111"
   },
@@ -8523,6 +8616,10 @@
     },
     "github:49859903567:1:tick:0:review-presentation": {
       "digest": "e96a1e0de537515b0e6c7a1d5a8ced2d211534825abc9f0d0b3f1de88e986841",
+      "issue": 1825
+    },
+    "github:49859903567:1:tick:0:review-complete": {
+      "digest": "27f0b7ca0bfe29c824dc61002780b4aed233b4c431367be0000aeb66ebcd767f",
       "issue": 1825
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
