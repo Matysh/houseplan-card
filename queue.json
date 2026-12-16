@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43523,
+  "revision": 43524,
   "nextTicket": 1033,
   "nextFence": 1033,
   "tasks": {
@@ -7179,29 +7179,24 @@
     },
     "1821": {
       "issue": 1821,
+      "branch": "codex/1821-radius-help",
       "track": "ship",
       "layer": "product",
-      "branch": "codex/1821-radius-help",
-      "materialSha": "526aed360ac9593a88f0da39baa93b136687f946",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1032,
-      "queued": false,
-      "status": "S6-in-progress",
-      "readyAt": 1797399722219,
-      "reviewEntry": 1,
-      "patchId": "0146f96a12c6f46eb8894f5f2a552debb43afb70",
-      "changedFiles": [
-        "demo/smoke_device_settings_947.mjs"
-      ],
-      "s6": {
-        "id": "20261216T054415982-cb766718",
-        "name": "Тесты для задачи #1821 (перед слиянием)",
-        "reportPath": "/home/sergey/hp-audit-fix-1821/.git/process-next/runs/20261216T054415982-cb766718/report.json",
-        "materialSha": "526aed360ac9593a88f0da39baa93b136687f946",
-        "status": "passed",
-        "finishedAt": "2026-12-16T05:44:19.529Z",
-        "failures": []
+      "status": "S8-merged",
+      "expectedBase": "961a270e2d53fd5c7461e46b891a8747102263ca",
+      "mergedSha": "526aed360ac9593a88f0da39baa93b136687f946",
+      "mergedAt": 1797399866023,
+      "mergedFromStatus": "S6-in-progress",
+      "branchDeleted": true,
+      "removedToRelease": false,
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
+      },
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8131,47 +8126,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1821,
-    "worker": "finish",
-    "token": "1032:finish:49860823-fd98-4898-ae10-f09d0bbc8368:finish:1:admit",
-    "fence": 1032,
-    "materialSha": "526aed360ac9593a88f0da39baa93b136687f946",
-    "expectedBase": "961a270e2d53fd5c7461e46b891a8747102263ca",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797399726538,
-    "expiresAt": 1797403460687,
-    "patchId": "0146f96a12c6f46eb8894f5f2a552debb43afb70"
-  },
+  "active": null,
   "events": {
-    "finish:49860823-fd98-4898-ae10-f09d0bbc8368:finish:2:synchronized": {
-      "digest": "2b6234e8b33def86b4da91201a7cf5c258be641675eb8a40c3b6f51d5b0ea7bd",
-      "issue": 1821
-    },
-    "finish:68089db8-e105-4710-9ab9-a395f98ba2e5": {
-      "digest": "686e81b192bcb1189813e6fa5c9aa9a1b9391b9d8e4e1c7de43e18c47a12faba",
-      "issue": 1821
-    },
-    "finish:49860823-fd98-4898-ae10-f09d0bbc8368:finish:3:automation-pending": {
-      "digest": "b05736df40ebc761557b397d812397860bde0670472eadd55f469ec69bf87643",
-      "issue": 1821
-    },
-    "github:49728546273:1:completions:message:04d4d2af148a5066c430bf44187e46c73e6e1bf8b3cab6bd3abe4c313c715847": {
-      "digest": "985c742005b86ac99538c93046b4b9c7638d74803d09c891eb62e056684b42ed",
-      "issue": 1821
-    },
-    "github:49728546273:1:completions:message:7c434e7ffd2ac36595e39c7df2f95f00befc2af25075fef1477b7cf08764ef38": {
-      "digest": "e4522f970417a19c90c011343a1d73cf472bc97423b0d4b4b9e0f014eb36c565",
-      "issue": 1821
-    },
-    "finish:cd7836e9-8851-4d1b-9a91-268bf39df217": {
-      "digest": "ecfc385c7dfe0ff39ae7cace77be8ebde24501400dafbdc7505d158342c50df2",
-      "issue": 1821
-    },
-    "finish:49860823-fd98-4898-ae10-f09d0bbc8368:finish:4:s6-complete": {
-      "digest": "4c946cc65ef7bfd8d286a02aab49e72618b9b03f2d3c279338d5cf975e8afc19",
-      "issue": 1821
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8197,35 +8153,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:49860823-fd98-4898-ae10-f09d0bbc8368": {
-      "digest": "427f0b687786edb77a6fd50bb65e838c38dfb496d25fcda9c56e50df3cbcd866",
-      "issue": 1821,
-      "message": {
-        "kind": "queued",
-        "issue": 1821,
-        "at": 1797399722219,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "526aed360ac9593a88f0da39baa93b136687f946",
-        "delivered": true
-      }
-    },
-    "finish:49860823-fd98-4898-ae10-f09d0bbc8368:finish:1:admit": {
-      "digest": "e44dbe1181839bab916ea539f61ea8659a6b3c4d4ffc83ece8a2a1f5b335c3d5",
-      "issue": 1821,
-      "message": {
-        "kind": "admitted",
-        "issue": 1821,
-        "at": 1797399726538,
-        "entry": 1,
-        "track": "ship",
-        "layer": "product",
-        "materialSha": "526aed360ac9593a88f0da39baa93b136687f946",
         "phase": "sync",
         "delivered": true
       }
