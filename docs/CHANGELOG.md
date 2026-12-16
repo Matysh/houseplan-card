@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v2.1.3 — 2026-12-16
+
+- Descending stairs open into the floor in 3D. Spiral stairs support independent ascent and winding directions (#1787).
+- Floors and walls have textured finishes. Furniture and GLB models display material properties (#1792, #1786, #1818).
+- Lamp and strip lighting in 3D responds to height and power. Navigation with lights on is faster (#1808, #1814, #1816, #1789).
+- Align maps from the built-in Roborock integration manually (#1809).
+- Fixed model restoration, pinch zoom and Zigbee arrow thickness. Reduced rendering costs for furniture and outlines (#1791, #1775, #1817, #1784, #1788).
+
 ## v2.1.3-beta.4 — 2026-12-16
 
 - In 3D, stairs going down now open into the floor. Spiral stairs can go up or down in either winding direction and use models from the furniture catalog. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)
