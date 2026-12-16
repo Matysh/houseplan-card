@@ -455,6 +455,13 @@ function render3dSettings(port: SpaceFormPort, d: SpaceDialogState, id: (n:strin
                 set(port,{...d, roomLabelHeightInput:{text:raw,badInput},
                   ...(parsed.ok && !badInput ? {roomLabelHeightCm:parsed.value} : {})});
               }})}),
+          field({label:st('space.lower_walls_3d'),help:shelp('space.lower_walls_3d.help'),
+            control:selectControl<'off' | 'facade' | 'nearest'>({
+              name:id('lower-walls-3d'),value:d.lowerWalls3d ?? 'off',ariaLabel:st('space.lower_walls_3d'),
+              options:[{value:'off',label:st('space.lower_walls_3d.off')},
+                {value:'facade',label:st('space.lower_walls_3d.facade')},
+                {value:'nearest',label:st('space.lower_walls_3d.nearest')}],
+              onChange:v => set(port,{...d,lowerWalls3d:v === 'off' ? undefined : v})})}),
           toggleRow({id:id('transparent-walls-3d'), title:st('space.transparent_walls_3d'),
             caption:st('space.transparent_walls_3d.help'), checked:d.transparentWalls3d,
             onChange:v => set(port,{...d,transparentWalls3d:v})}),

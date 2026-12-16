@@ -12,7 +12,9 @@ import type { Plan3dOutputEvent } from './plan-3d-viewport';
 import { plan3dFailurePhase, type Plan3dFailurePhase } from './plan-3d-failure';
 import { beginPlan3dStartup } from './plan-3d-startup-guard';
 import { Plan3dDomChanges, samePlan3dValues } from './plan-3d-dom-changes';
-import { plan3dWallContactOverlaps } from './plan-3d-wall-contact';
+import type { Plan3dOutline } from './plan-3d-world';
+import type { ForegroundCut } from './plan-3d-cutaway';
+import { plan3dCutContact, plan3dWallContactOverlaps } from './plan-3d-wall-contact';
 import { OPENING_LOCK_OUTLINE_RATIO } from './opening-symbol-placement';
 
 export type Plan3dRuntime = typeof import('./plan-3d-runtime');
@@ -624,19 +626,44 @@ export class CardPlan3d {
       const vacuumChanged = all || vacuumFrameChanged || [...dirty].some(node => node.matches(vacuumSelector));
       if (vacuumChanged) this.measuredVacuum = this.vacuumMarkers(root, presentation);
       const opacityByMarker = new Map(markers.map(marker => [marker.id, marker.opacity]));
-      const outlines = contacts?.volumeOutlines(new Set(opacityByMarker.keys()),
-        new Map(markers.map(marker => [marker.id, this.devices?.get(marker.id)?.deviceHeightLevel ?? 'auto'])),
+      const levels=new Map(markers.map(marker=>[marker.id,this.devices?.get(marker.id)?.deviceHeightLevel??'auto']));
+      const source=presentation.world.display.lowerWalls3d ? presentation.world.physical.cutaway : undefined;
+      const probes=new Map<string,Map<string,(cut:ForegroundCut)=>boolean>>();
+      const outlines:Plan3dOutline[] = contacts?.volumeOutlines(new Set(opacityByMarker.keys()),levels,
         (shape,wall) => {
           const placement = this.devices?.get(shape.marker.id);
           const top = placement?.deviceHeight ?? presentation.sectionHeight;
           const thickness = placement?.deviceThickness ?? shape.marker.diameter*ICON_DEPTH_RATIO;
-          return plan3dWallContactOverlaps(shape,wall,{top,thickness},presentation.sectionHeight,
+          const allowed=plan3dWallContactOverlaps(shape,wall,{top,thickness},presentation.sectionHeight,
             presentation.world.physical.wallHeightFootprints);
-        }).map(group => ({
-        ...group, height: this.devices?.get(group.members[0])?.deviceHeight,
-        thickness: this.devices?.get(group.members[0])?.deviceHeightLevel === 'auto' ? undefined : this.devices?.get(group.members[0])?.deviceThickness,
-        opacity: Math.max(...group.members.map(id => opacityByMarker.get(id) ?? 1)),
-      })) ?? [];
+          if(source && allowed){
+            let found=probes.get(shape.marker.id);
+            if(!found)probes.set(shape.marker.id,found=new Map());
+            found.set(wall.id,plan3dCutContact(shape,wall,top-thickness,source));
+          }
+          return allowed;
+        }).map(group => {
+          const tests=group.members.flatMap(id=>[...(probes.get(id)?.values()??[])]);
+          const members=new Set(group.members);
+          const variants=new Map<string,string>();
+          const outlineAtCut=tests.length?(cut:ForegroundCut)=>{
+            const key=tests.map(test=>test(cut)?'1':'0').join('');
+            if(!key.includes('0'))return group.outline;
+            const cached=variants.get(key);
+            if(cached!==undefined)return cached;
+            // Keep the 2D contact scene intact. Rebuild only this connected
+            // component and only when its set of touching faces changes.
+            const outline=contacts.volumeOutlines(members,levels,(shape,wall)=>
+              probes.get(shape.marker.id)?.get(wall.id)?.(cut)??false)[0]?.outline??group.outline;
+            variants.set(key,outline);
+            return outline;
+          }:undefined;
+          return {
+            ...group, outlineAtCut, height: this.devices?.get(group.members[0])?.deviceHeight,
+            thickness: this.devices?.get(group.members[0])?.deviceHeightLevel === 'auto' ? undefined : this.devices?.get(group.members[0])?.deviceThickness,
+            opacity: Math.max(...group.members.map(id => opacityByMarker.get(id) ?? 1)),
+          };
+        }) ?? [];
       for (const marker of markers) {
         if (!marker.id.startsWith(lockPickPrefix)) continue;
         const [x, y] = marker.center, r = marker.diameter * OPENING_LOCK_OUTLINE_RATIO / 2;

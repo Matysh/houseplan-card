@@ -1,4 +1,4 @@
-import { roomTempRangeOf, type FillColorEntry, type RoomTempRange } from './logic';
+import { roomTempRangeOf, type FillColorEntry, type RoomTempRange, type SpaceDisplay } from './logic';
 import type { SpaceDeviceBatteryMode } from './device-battery-settings';
 import type { ZeroWallStyle } from './types';
 import type { SignalVisibilityMode } from './signal-visibility';
@@ -45,6 +45,7 @@ export interface SpaceDialogState {
   roomOpacity: number;
   nameColor: FillColorEntry;
   wallFill: FillColorEntry;
+  lowerWalls3d?: SpaceDisplay['lowerWalls3d'];
   transparentWalls3d: boolean;
   wallSectionHeight?: number;
   wallSectionHeightInput?: string;

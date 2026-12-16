@@ -249,7 +249,8 @@ function floorEdge([x, y]: PlanPoint, [bx, by]: PlanPoint, wells: readonly (read
   return ink;
 }
 
-export function plan3dWallInk(bands: readonly Band[], varied = false, wells: readonly (readonly PlanPoint[])[] = []) {
+export function plan3dWallInk(bands: readonly Band[], varied = false, wells: readonly (readonly PlanPoint[])[] = [],
+  caps = plan3dWallCaps(bands, varied)) {
   const contour = (band: Band | undefined, height: number): number[] => band ? rings(band.polygons).flatMap(ring =>
     ring.flatMap(([x, y], i) => {
       const [bx, by] = ring[(i + 1) % ring.length];
@@ -275,6 +276,6 @@ export function plan3dWallInk(bands: readonly Band[], varied = false, wells: rea
     });
   }
   for (const run of corners.values()) push(run);
-  return { cap: plan3dWallCaps(bands, varied).flatMap(band => contour(band, band.high)),
+  return { cap: caps.flatMap(band => contour(band, band.high)),
     base: contour(bands[0], 0), vertical };
 }

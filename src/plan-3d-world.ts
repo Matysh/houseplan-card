@@ -1,3 +1,4 @@
+import { ForegroundCut } from './plan-3d-cutaway';
 import { RoofWindowWorld } from './roof-window-world';
 import { LabModelWorld } from './lab-models';
 import type { LoadedModelAsset } from './model-assets';
@@ -110,6 +111,7 @@ export interface Plan3dRoomHover {
 export type { Plan3dContactShadow };
 
 export interface Plan3dOutline {
+  outlineAtCut?: (cut:ForegroundCut)=>string;
   height?: number;
   thickness?: number;
   id: string;
@@ -121,6 +123,7 @@ export interface Plan3dOutline {
 }
 
 export interface Plan3dWorldInput {
+  cameraCut?: SpaceDisplay['lowerWalls3d'];
   physical: IsoRenderScene['physical'];
   display: SpaceDisplay;
   paper: string;
@@ -327,9 +330,10 @@ function faceInk(faces: readonly Face[], color: string, opacity: number): LineSe
   return lineInk(edges, color, opacity);
 }
 
-function wallInk(shell: ReturnType<typeof plan3dWallShell>, top: Paint, side: Paint, wells: StairWells): LineSegments[] {
+function wallInk(shell: ReturnType<typeof plan3dWallShell>, top: Paint, side: Paint, wells: StairWells,
+  caps?: ReturnType<typeof plan3dWallCaps>): LineSegments[] {
   const positions = (points: number[]) => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
-  const { cap, base, vertical } = plan3dWallInk(shell.bands, shell.varied, wells.outlines);
+  const { cap, base, vertical } = plan3dWallInk(shell.bands, shell.varied, wells.outlines, caps);
   const inks: LineSegments[] = [];
   if (top.opacity > 0 && cap.length) inks.push(lineInk(positions(cap), edgeTone(top.color), .54 * top.opacity));
   if (side.opacity > 0 && (base.length || vertical.length))
@@ -542,7 +546,7 @@ export class Plan3dWorld {
       return true;
     });
     this.markers = new Plan3dMarkerLayer(document);
-    this.scene.add(this.ground, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor, this.contacts,
+    this.scene.add(this.ground, this.joinedCut, this.structure, this.architecture, this.backdrop, this.openings, this.gateLifts, this.furniture, this.stairs, this.rooms, this.exposedFloor, this.contacts,
       this.floorInk, this.wallBase, this.roomHover, this.ribbons, this.markers.group, this.markerGlass, this.furnitureBatches.group);
     this.scene.onBeforeRender = (_renderer, _scene, camera) => {
       // Reconfiguring the shared context keeps CPU scenes and presentation
@@ -679,6 +683,24 @@ export class Plan3dWorld {
   }
 
   presentOutlines(outlines: readonly Plan3dOutline[], height: number): void {
+    const cut=this.cut;
+    if(!cut){ this.paintOutlines(outlines,height);return; }
+    const current=outlines.map(item=>({...item}));
+    const dynamic=current.filter(item=>item.outlineAtCut);
+    const sync=()=>{
+      let changed=false;
+      for(const item of dynamic){
+        const d=item.outlineAtCut!(cut);
+        if(d!==item.outline){item.outline=d;changed=true;}
+      }
+      return changed;
+    };
+    cut.updateOutlines=dynamic.length?()=>{if(sync())this.paintOutlines(current,height);}:undefined;
+    sync();
+    this.paintOutlines(current,height);
+  }
+
+  private paintOutlines(outlines: readonly Plan3dOutline[], height: number): void {
     const live = new Set<string>();
     for (const { id, outline, diameter, virtual, opacity = 1, height: ownHeight = height, thickness = diameter * ICON_DEPTH_RATIO } of outlines) {
       if (!outline || !Number.isFinite(diameter) || diameter <= 0) continue;
@@ -792,7 +814,8 @@ export class Plan3dWorld {
   }
 
   private wallMeshes(walls: readonly Polygon[], shell: ReturnType<typeof plan3dWallShell>, height: number,
-    surfaces: readonly IsoOpeningSurface[], top: Paint, side: Paint, lowWallHeights: ReadonlySet<number>): Mesh[] {
+    surfaces: readonly IsoOpeningSurface[], top: Paint, side: Paint, lowWallHeights: ReadonlySet<number>,
+    caps?: ReturnType<typeof plan3dWallCaps>): Mesh[] {
     // Do not split plain opaque walls into separate cap and side batches.
     // A gate has no joined masonry but still needs the shared jamb clipping.
     if (top.opacity >= 1 && side.opacity >= 1 && !shell.joined && !shell.varied
@@ -809,7 +832,7 @@ export class Plan3dWorld {
     // Triangulate it once: separate host/lintel caps expose their internal
     // antialiased boundary when seen from above, especially with translucency.
     const sectionCaps: Face[] = [], lowCaps: Face[] = [];
-    for (const cap of plan3dWallCaps(shell.bands, shell.varied)) {
+    for (const cap of caps ?? plan3dWallCaps(shell.bands, shell.varied)) {
       // Only authored low walls expose a real upper face. The section cut,
       // including joined door lintels, keeps the ordinary unlit cut material.
       const faces = lowWallHeights.has(cap.high) ? lowCaps : sectionCaps;
@@ -1179,7 +1202,9 @@ export class Plan3dWorld {
   }
 
   presentRoomHover(input: Plan3dRoomHover | undefined, scale: number, sectionHeight: number): boolean {
-    const key = input ? [this.wells, input.fillD, input.outlineD, input.accent, scale, sectionHeight,
+    // The entire contour stays on one plane, even while individual walls move.
+    const outlineHeight = this.cut ? 0 : sectionHeight;
+    const key = input ? [this.wells, input.fillD, input.outlineD, input.accent, scale, outlineHeight,
       input.bounds.x, input.bounds.y, input.bounds.w, input.bounds.h] : [];
     if (same(key, this.roomHoverKey)) return false;
     this.roomHoverKey = key;
@@ -1210,7 +1235,7 @@ export class Plan3dWorld {
       ctx.fillStyle = 'rgba(0,0,0,.22)';
       ctx.fill(new Path2D(input.fillD), 'evenodd');
     });
-    layer('room-hover-outline', sectionHeight, 3, ctx => {
+    layer('room-hover-outline', outlineHeight, 3, ctx => {
       const outline = new Path2D(input.outlineD);
       ctx.strokeStyle = input.accent;
       ctx.lineJoin = ctx.lineCap = 'round';
@@ -1465,6 +1490,7 @@ export class Plan3dWorld {
       this.replace(gate.group, []);
       gate.group.removeFromParent();
       this.liftingGates.delete(id);
+      this.gateSteps.delete(id);
     }
     this.drawGateLifts(time);
   }
@@ -1472,18 +1498,20 @@ export class Plan3dWorld {
   drawGateLifts(time: number): boolean {
     let active = false;
     let changed = false;
-    for (const gate of this.liftingGates.values()) {
+    for (const [id,gate] of this.liftingGates) {
       const amount = this.gatePosition(gate, time);
       active ||= amount !== gate.lift.amount;
       if (amount === gate.shown) continue;
       changed = true;
       gate.shown = amount;
-      this.replace(gate.group, this.openingMeshes(gate.lift.surfacesAt(amount), gate.palette, gate.top, gate.side));
+      const meshes=this.openingMeshes(gate.lift.surfacesAt(amount), gate.palette, gate.top, gate.side);
+      if(this.cut){ const steps:(()=>void)[]=[]; this.cut.bindOpening(id,meshes,steps,true); this.gateSteps.set(id,steps); }
+      this.replace(gate.group,meshes);
     }
     if (changed) {
       this.gateLifts.updateWorldMatrix(true, true);
       // Rebuild the shadow atlas when the motion settles, once per operation.
-      if (!active) this.updateShadowGeometry();
+      if (!active) { this.shadowGateMeshes();this.updateShadowGeometry(); }
     }
     return active;
   }
@@ -1504,8 +1532,119 @@ export class Plan3dWorld {
     this.transparencyDirty = true;
   }
 
+  // The uncut geometry remains the sole physical light blocker. Only
+  // the camera copy changes, with one shared cap at each exposed level.
+  readonly joinedCut=new Group();
+  private readonly shadowBody = new Group();
+  private readonly shadowPanels = new Group();
+  private readonly shadowGates = new Group();
+  private readonly gateSteps = new Map<string,(()=>void)[]>();
+  cut?: ForegroundCut;
+
+  // A junction is one solid throughout the motion. Change its topology only
+  // when a moving cut crosses another cut, a sill, a lintel or a jamb.
+  private joinCut(cut:ForegroundCut, surfaces:readonly IsoOpeningSurface[],
+      top:Paint, side:Paint, lowHeights:ReadonlySet<number>) {
+    const snap=(n:number)=>Math.round(n*1e5)/1e5;
+    const bodies=cut.bands.filter(b=>b.ring.length>=3&&b.top>b.bottom).map(b=>({
+      part:b, bottom:b.bottom, top:b.top,
+      ring:b.ring.map(([x,y]):[number,number]=>[snap(x),snap(y)])
+    }));
+    const fixed=[...new Set([0,...lowHeights,...bodies.flatMap(b=>[b.bottom,b.top]),
+      ...surfaces.flatMap(s=>s.kind==='jamb-reveal'?s.points?.map(p=>p.z)??[]:[])])];
+    // Coincident cuts, including opposing motions at their midpoint, must
+    // share one level at GPU precision. Retain the authored heights for jambs.
+    const authored=new Map(fixed.map(h=>[Math.fround(h),h]));
+    const footprints=new Map<string,Polygon[]>(), caps=new Map<string,readonly Polygon[]>();
+    let topology='', move:((levels:number[])=>void)[]=[];
+    cut.onPose=()=>{
+      const heights=bodies.map(b=>{
+        const current=Math.min(b.top,cut.partHeight(b.part));
+        const level=Math.fround(current);
+        return authored.get(level)??level;
+      });
+      const levels=[...new Set([...fixed,...heights])].sort((a,b)=>a-b);
+      const index=new Map(levels.map((h,i)=>[h,i]));
+      const key=[...fixed,...heights].map(h=>index.get(h)).join(',');
+      if(key===topology){
+        for(const update of move)update(levels);
+        return;
+      }
+
+      // Each distinct floor plan slice needs one planar union. Several
+      // slices usually survive a change of height order unchanged.
+      const limits=[...new Set([0,...bodies.flatMap((b,i)=>heights[i]>b.bottom+1e-6?[b.bottom,heights[i]]:[])])].sort((a,b)=>a-b);
+      const bands=limits.slice(1).map((high,i)=>{
+        const low=limits[i];
+        const ids=bodies.flatMap((b,j)=>b.bottom<=low&&heights[j]>=high?[j]:[]);
+        const id=ids.join(',');
+        let polygons=footprints.get(id);
+        if(!polygons){
+          const rings=ids.map(j=>[bodies[j].ring]);
+          try{ polygons=rings.length?union(rings):[]; }
+          catch{ polygons=rings; } // Preserve usable pieces of a malformed import.
+          if(footprints.size>=64)footprints.clear();
+          footprints.set(id,polygons);
+        }
+        return {id,low,high,polygons};
+      });
+      const shell={bands,joined:true,varied:true};
+      const exposed=bands.map((band,i)=>{
+        const next=bands[i+1];
+        if(!next?.polygons.length||!band.polygons.length)return band;
+        const id=band.id+'|'+next.id;
+        let polygons=caps.get(id);
+        if(!polygons){
+          polygons=plan3dWallCaps([band,next],true).find(cap=>cap.high===band.high)?.polygons??[];
+          if(caps.size>=64)caps.clear();
+          caps.set(id,polygons);
+        }
+        return {...band,polygons};
+      });
+      const objects=[
+        ...this.wallMeshes([],shell,cut.source.full,surfaces,top,{...side,front:side.opacity<1},lowHeights,exposed),
+        ...wallInk(shell,top,side,this.wells,exposed)
+      ];
+      this.replace(this.joinedCut,objects);
+      topology=key;
+
+      // All planes stay horizontal or vertical while the order is stable.
+      // Move only their changing vertices, sharing heights with the edge ink.
+      const moving=new Map(levels.map((h,i)=>[Math.fround(h),i]));
+      for(const h of fixed)moving.delete(Math.fround(h));
+      move=[];
+      for(const {geometry} of objects){
+        const position=geometry.getAttribute('position');
+        const vertices:number[]=[],ranks:number[]=[];
+        for(let i=0;i<position.count;i++){
+          const rank=moving.get(position.getY(i));
+          if(rank!==undefined){vertices.push(i);ranks.push(rank);}
+        }
+        if(!vertices.length)continue;
+        move.push(values=>{
+          for(let i=0;i<vertices.length;i++)position.setY(vertices[i],values[ranks[i]]);
+          position.needsUpdate=true;
+          geometry.boundingBox=null;
+          geometry.boundingSphere=null;
+        });
+      }
+    };
+  }
+
+  private shadowGateMeshes() {
+    this.replace(this.shadowGates,this.cut?[...this.liftingGates.values()].flatMap(g=>
+      this.openingMeshes(g.lift.surfacesAt(g.shown??g.lift.amount),g.palette,g.top,g.side)):[]);
+  }
+
+  tickCut(t:number) {
+    if(!this.cut?.active)return false;
+    const active=this.cut.tick(t);
+    for(const steps of this.gateSteps.values())for(const step of steps)step();
+    return active;
+  }
+
   private updateShadowGeometry(): void {
-    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);
+    this.light.shadows.setGeometry([...(this.cut?[this.shadowBody,this.shadowPanels,this.shadowGates]:[this.structure,this.openings,this.gateLifts]),this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);
   }
 
   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
@@ -1552,7 +1691,8 @@ export class Plan3dWorld {
       Object.assign(side, { color: contrastColors.ink, opacity: 1, lit: false });
     }
     const palette = isoOpeningMaterialVars(display.openingAccent3d?.c, display.openingAccent3d?.a);
-    const styleKey = [cellCm, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
+    const mode = physical.cutaway?.parts.length && physical.cutaway.segments.length ? input.cameraCut : undefined;
+    const styleKey = [mode,cellCm, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
       display.openingAccent3d?.c, display.openingAccent3d?.a];
     const structureKey = [physical, this.wells, paper, !!contrastColors, ...styleKey];
     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
@@ -1573,17 +1713,37 @@ export class Plan3dWorld {
             : surface.material === 'wall-top' && surface.points?.every(({ z }) => Math.abs(z-wallHeight)<1e-8))))
         && (!display.hideOpenings || surface.material === 'wall-top'
           || surface.material === 'wall-side' || surface.material === 'reveal')));
+      const isDoorFrame=(s:typeof surfaces[number])=>mode && s.type==='door' && s.kind==='door-frame';
       const meshes = [
         this.mesh(planFaceMesh(base.map(polygon => horizontal(polygon, 0))), [floor]),
         ...this.wallMeshes(walls, shell, wallHeight, surfaces, top, { ...side, front: side.opacity < 1 }, lowWallHeights),
-        ...this.openingMeshes(surfaces, palette, top, side),
+        ...this.openingMeshes(mode?surfaces.filter(s=>!isDoorFrame(s)):surfaces, palette, top, side),
       ];
       // The floor receives light; it cannot occlude an above-floor source.
       meshes[0].userData.hpLightTransparent = true;
       // Preserve floor-before-walls order even if switching opacity replaces its material.
       meshes[0].renderOrder = -1;
-      this.replace(this.structure, meshes);
-      const edges = [...wallInk(shell, top, side, this.wells), ...revealInk(surfaces, side)];
+      const edges:LineSegments[]=[];
+      this.cut=mode && physical.cutaway ? new ForegroundCut(physical.cutaway,physical.openings,mode) : undefined;
+      this.gateSteps.clear();
+      this.replace(this.joinedCut,[]);
+      if(this.cut){
+        const cut=this.cut;
+        cut.onDoorShadowChange=()=>this.updateShadowGeometry();
+        const frames=physical.openings.filter(b=>b.type==='door').flatMap(b=>cut.bindDoorShadow(b.id,
+          this.openingMeshes(surfaces.filter(s=>s.id===b.id&&isDoorFrame(s)),palette,top,side)));
+        this.replace(this.shadowBody,[...meshes.slice(1),...frames]);
+        this.joinCut(cut,surfaces,top,side,lowWallHeights);
+        const detail=physical.openings.flatMap(b=>cut.bindOpening(b.id,this.openingMeshes(surfaces.filter(s=>
+          s.id===b.id && !['window-apron-side','window-apron-top','opening-lintel-side','opening-lintel-top'].includes(s.kind)),palette,top,side)));
+        this.replace(this.structure,[meshes[0],...detail]);
+      }else{
+        this.replace(this.shadowBody,[]);
+        this.replace(this.structure,meshes);
+        edges.push(...wallInk(shell, top, side, this.wells), ...revealInk(surfaces, side));
+      }
+      this.openingKey=[];
+      for(const gate of this.liftingGates.values())gate.shown=undefined;
       if (contrastColors) for (const edge of edges) {
         const material = edge.material as LineBasicMaterial;
         material.color.set(paper); material.opacity = 1;
@@ -1596,10 +1756,22 @@ export class Plan3dWorld {
     const staticPanels = this.liftingGates.size || panels.some(panel => panel.lift)
       ? panels.filter(panel => !panel.lift) : panels;
     const openingKey = [physical, ...styleKey, ...staticPanels.map(panel => JSON.stringify(
-      panel.surfaces.map(surface => [surface.kind, surface.material, surface.points])))];
+      [panel.id,panel.type,panel.leaf,panel.surfaces.map(surface => [surface.kind, surface.material, surface.points])]))];
     if (!same(this.openingKey, openingKey)) {
-      this.replace(this.openings, display.hideOpenings ? [] :
-        this.openingMeshes(staticPanels.flatMap(panel => panel.surfaces), palette, top, side));
+      const cut=this.cut;
+      const shown=display.hideOpenings ? [] : staticPanels;
+      const panelsFor=(items:readonly IsoOpeningPanel[])=>this.openingMeshes(items.flatMap(p=>p.surfaces),palette,top,side);
+      if(cut){
+        cut.panels=[];
+        const isDoor=(p:IsoOpeningPanel)=>p.type==='door'||physical.openings.find(b=>b.id===p.id)?.sections?.[p.leaf]?.doorSection;
+        const permanent=panelsFor(shown.filter(p=>!isDoor(p)));
+        const doors=shown.filter(isDoor).flatMap(p=>cut.bindDoorShadow(p.id,panelsFor([p]),cut.panels));
+        this.replace(this.shadowPanels,[...permanent,...doors]);
+        this.replace(this.openings,shown.flatMap(p=>cut.bindOpening(p.id,panelsFor([p]),cut.panels,true)));
+      }else{
+        this.replace(this.shadowPanels,[]);
+        this.replace(this.openings,panelsFor(shown));
+      }
       this.openingKey = openingKey;
     }
     this.furnitureLoading = furniture.some(item => !item.fallback)
@@ -1612,8 +1784,9 @@ export class Plan3dWorld {
       this.furnitureKey = furnitureKey;
     }
     this.prepareGateLifts(display.hideOpenings ? [] : panels, palette, top, side, time, animateGates);
+    if(!this.liftingGates.size||!this.cut)this.replace(this.shadowGates,[]);
     this.updateShadowGeometry();
-    const enabled = display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
+    const enabled = !this.cut && display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
       && Array.isArray(physical.walls) && physical.walls.length > 0
       && (this.furniture.children.length > 0 || this.modelGlass.length > 0);
     if (enabled !== this.transparencyEnabled) {
@@ -1652,6 +1825,9 @@ export class Plan3dWorld {
     this.transparency.clear();
     this.presentRoomHover(undefined, 1, 0);
     this.replace(this.structure, []);
+    this.replace(this.joinedCut,[]);
+    this.replace(this.shadowBody,[]);this.replace(this.shadowPanels,[]);this.replace(this.shadowGates,[]);
+    this.cut=undefined;this.gateSteps.clear();
     this.replace(this.exposedFloor, []);
     this.floorKey = [];
     this.replace(this.architecture, []);

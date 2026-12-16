@@ -2076,6 +2076,13 @@
       "required": false,
       "type": "bool"
     },
+    "config.spaces[].settings.lower_walls_3d": {
+      "enum": [
+        "facade",
+        "nearest"
+      ],
+      "required": false
+    },
     "config.spaces[].settings.name_color": {
       "allowExtra": true,
       "required": false

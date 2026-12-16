@@ -8,6 +8,8 @@
 
 - S6 runs the GLB tab recovery browser test without parallel steps, so a loaded runner no longer exceeds the 8 s model deadline. [#1828](https://github.com/Matysh/houseplan-card/issues/1828)
 
+- In 3D, foreground walls can lower to 15 cm after the camera stops: exterior only, or exterior and interior walls that block the view. Junctions of walls with different heights have straight cuts. [#1777](https://github.com/Matysh/houseplan-card/issues/1777)
+
 ## v2.1.3 — 2026-12-16
 
 - Descending stairs open into the floor in 3D. Spiral stairs support independent ascent and winding directions (#1787).

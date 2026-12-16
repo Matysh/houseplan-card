@@ -1772,6 +1772,8 @@ SPACE_DISPLAY_SCHEMA = vol.Schema(
         vol.Optional("name_color"): _APPEARANCE_COLOR,
         vol.Optional("wall_fill"): _APPEARANCE_COLOR,
         vol.Optional("transparent_walls_3d"): bool,
+        # #1777: absent = walls keep their height; the reader ignores unknown values.
+        vol.Optional("lower_walls_3d"): vol.In(["facade", "nearest"]),
         vol.Optional("wall_section_height_cm"): WALL_SECTION_HEIGHT_CM,
         vol.Optional("room_label_height_cm"): ROOM_LABEL_HEIGHT_CM,
         vol.Optional("door_height_default_cm"): OPENING_HEIGHT_CM,

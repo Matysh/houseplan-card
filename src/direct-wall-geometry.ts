@@ -1,3 +1,4 @@
+import { sharedHeightPieces, type HeightNode, type HeightPiece } from './wall-height-joints';
 import { geometryWork } from './geometry-work';
 /** ADR #282 stage 4: accepted graph -> finite material domains -> one boundary.
  * No room-ring offsets, topology reconstruction by epsilon, or polygon booleans.
@@ -13,7 +14,7 @@ import { compareCodePoints } from './codepoint-order';
 import { graphOpeningRun, annotateGraphOpeningRuns } from './graph-opening-run';
 interface Material {poly:A.Polygon;owners:string[];room:boolean}
 interface Ray {d:Q.ExactPoint;u:[number,number];h:number;length:number;thickLength:number;owners:string[];left:number[];right:number[];materials:number[]}
-interface Structure {materials:Material[];paper:A.Polygon[];paperMaterials:A.Polygon[];paperCoverage?:A.Polygon[];nodes:MultiWallNodeMap;depth:number;runs:Map<string,readonly string[]>;segments:Array<{kind:string;id:string;a:number[];b:number[]}>;roomGeom?:any;paperGeom?:any;geometryCache:Map<string,any>;componentCache:A.ComponentCache}
+interface Structure {heightNodes?:HeightNode[];materials:Material[];paper:A.Polygon[];paperMaterials:A.Polygon[];paperCoverage?:A.Polygon[];nodes:MultiWallNodeMap;depth:number;runs:Map<string,readonly string[]>;segments:Array<{kind:string;id:string;a:number[];b:number[]}>;roomGeom?:any;paperGeom?:any;geometryCache:Map<string,any>;componentCache:A.ComponentCache}
 interface ExtraInput {columns:number[][][];partitionCuts:readonly PartitionOpeningCut[]}
 export interface DirectOpening {x:number;y:number;angle:number;length:number;host?:{kind:string;id:string};hostIds?:readonly string[]}
 const extras=new WeakMap<object,ExtraInput>();
@@ -158,10 +159,11 @@ function buildStructure(source:WallGraphSource,cellCm:number,gridPitch:number):S
       materials.push({poly:A.polygon([a.left,b.right,b.left,a.right]),owners:[edgeKey(record.edge)],room:ownedWalls.has(edgeKey(record.edge))});
     }
   }
-  const cutsByMaterial=new Map<number,A.Polygon[]>(),nodeMetadata:MultiWallNode[]=[];
+  const cutsByMaterial=new Map<number,A.Polygon[]>(),nodeMetadata:MultiWallNode[]=[],heightNodes:HeightNode[]=[];
   for(const node of nodes.values()){
     const rays=node.rays.sort((a,b)=>A.angleCompare(a.d,b.d)),p=xy(node.point,source.scale);
     if(rays.length<2)continue;
+    heightNodes.push({p,arms:rays.map(({u,h,length,owners})=>({u,h,length,owners}))});
     if(rays.length>=3)nodeMetadata.push({point:p as[number,number],rays:rays.map(r=>({u:r.u,halfDepth:r.h,length:r.length,supports:[{halfDepth:r.h,length:r.thickLength}],continuations:[]})),halfDepth:Math.max(...rays.map(r=>r.h)),limit:4*Math.max(...rays.map(r=>r.h))});
     const independentPair=rays.length===2&&rays.every(r=>r.owners.every(id=>!ownedWalls.has(id)));
     // Degree-2 butt caps obey the partner's outside face, bounded to their own
@@ -241,7 +243,7 @@ function buildStructure(source:WallGraphSource,cellCm:number,gridPitch:number):S
   // Classify exact domains together, never round a boundary back into a boolean.
   const paperCoverage=records.some(r=>!ownedWalls.has(edgeKey(r.edge)))
     ? [...paper,...trimmed.filter(m=>m.room).map(m=>m.poly)] : undefined;
-  return{materials:trimmed,paper,paperMaterials,paperCoverage,nodes:{epsilon,coordinateScale:source.scale,nodes:nodeMetadata,index},depth,runs,segments:carriers,geometryCache:new Map(),componentCache:new WeakMap()};
+  return{heightNodes,materials:trimmed,paper,paperMaterials,paperCoverage,nodes:{epsilon,coordinateScale:source.scale,nodes:nodeMetadata,index},depth,runs,segments:carriers,geometryCache:new Map(),componentCache:new WeakMap()};
 }
 export function directStructure(source:WallGraphSource,cellCm:number,gridPitch:number):Structure {
   let entries=cache.get(source.graph);if(!entries){entries=new Map();cache.set(source.graph,entries);}
@@ -341,17 +343,37 @@ export function directWallGeometry(source:WallGraphSource,cellCm:number,gridPitc
   const failures=failedExtras+failedComponents;
   return{status:failures?'degraded-extra':'ok',...(failures?{failurePhase:failedComponents?'direct-arrangement' as const:'direct-extra' as const}:{}),coordinateScale:source.scale,geom,components:geom.length?[{id:'primary',geom}]:[],roomGeom,roomComponents:roomGeom.length?[{id:'room-primary',geom:roomGeom}]:[],paperGeom,depthUnits:structure.depth,openingIndex:null,multiWallNodes:structure.nodes,degradedExtraCount:failures};
 }
-/** Exact wall footprints at the tops of the successive vertical slabs.
- * Junction pieces remain with the tallest of their material owners. Opening
- * slots are cut from exactly the same bodies as in the ordinary floor plan. */
+const heightPieces = new WeakMap<object,HeightPiece[]>();
+function wallHeightPieces(roomGeom:object,base:NonNullable<ReturnType<typeof retained.get>>) {
+  const cached=heightPieces.get(roomGeom);
+  if(cached)return cached;
+  const protectedIds=new Set(base.openings.flatMap(op=>openingOwners(base.structure,op)));
+  for(const cut of base.extra.partitionCuts)protectedIds.add('partition:'+cut.hostId);
+  const parts=sharedHeightPieces(cutMaterials(base.structure,base.openings,base.extra),base.structure.heightNodes??[],protectedIds);
+  heightPieces.set(roomGeom,parts);
+  return parts;
+}
+
+/** Same height cells for moving walls and authored heights. */
+export function directCutawayParts(roomGeom: object) {
+  const base = retained.get(roomGeom);
+  if (!base) return [];
+  const parts = wallHeightPieces(roomGeom,base).map(m => ({
+    ring: m.poly.map(A.pointNumbers) as number[][], owners: m.owners,
+  }));
+  for (const ring of base.extra.columns) parts.push({ ring, owners: [] });
+  return parts;
+}
+
 export function directWallHeightFootprints(
   roomGeom: object, heights: ReadonlyMap<string, number>, inherited: number,
 ): { height: number; geometry: number[][][][] }[] {
   const base = retained.get(roomGeom);
   if (!base || !heights.size) return [];
   const levels = [...new Set([inherited, ...heights.values()])].sort((a, b) => a - b);
-  const materials = cutMaterials(base.structure, base.openings, base.extra).map(material => ({
-    ...material, height: Math.max(...material.owners.map(owner => heights.get(owner) ?? inherited)),
+  const level=(id:string)=>heights.get(id)??inherited;
+  const materials = wallHeightPieces(roomGeom,base).map(material => ({
+    ...material, height: Math.max(...material.owners.map(level)),
   }));
   const columns = base.extra.columns.map(A.polygon);
   return levels.flatMap(height => {

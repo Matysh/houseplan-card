@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1777,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Adds a user-visible per-space 3D setting that lowers foreground walls after the camera stops.",
+  "summary": {
+    "ru": "В 3D стены переднего плана можно опускать до 15 см после остановки камеры, чтобы видеть содержимое комнат.",
+    "en": "In 3D, foreground walls can lower to 15 cm after the camera stops to reveal the rooms."
+  }
+}

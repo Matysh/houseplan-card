@@ -106,6 +106,7 @@ export class Plan3dHost {
     this.viewportMoved();
   };
 
+  get foregroundCutEnabled(): boolean { return !!this.world.cut; }
   get freeCamera(): boolean { return !!this.free; }
   get freeCameraPose(): FreeCameraState | undefined { return this.free?.state(); }
   get freeCameraTarget(): FreeCameraState | undefined { return this.returning?.to ?? this.freeCameraPose; }
@@ -218,6 +219,7 @@ export class Plan3dHost {
   }
 
   navigate(kind:'orbit'|'pan'|'dolly'|'pinch',a:number,b:number=0,x=.5,y=.5): boolean {
+    this.world.cut?.pause();
     this.cancelReturn();
     if(kind!=='orbit')this.orbitSamples=[];
     const free=this.startFree();if(!free)return false;
@@ -293,7 +295,7 @@ export class Plan3dHost {
     this.cancelReturn();
     // Fixed-to-fixed turns use the same physical camera animation. A CSS
     // rotation of the canvas also distorts DOM measurements of 3D captions.
-    if(this.startFree()) { this.holdRoutes(); this.returnPending=done; }
+    if(this.startFree()) { this.world.cut?.pause(); this.holdRoutes(); this.returnPending=done; }
   }
 
   private cancelReturn(): void {
@@ -321,6 +323,7 @@ export class Plan3dHost {
     const free=this.free;if(!free)return;
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
+    this.world.cut?.pause();
     const motion=this.returning={from:free.state(),to,done};
     const paint=(progress:number)=>{
       const size=this.viewport.layoutSize();
@@ -427,7 +430,8 @@ export class Plan3dHost {
         const animateGates = !!this.presentation && this.presentation.navigation === presentation.navigation
           && presentation.animateLights !== false
           && !this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.world.present({ ...presentation.world, lights: this.light.frame(this.now()).sources }, this.now(), animateGates);
+        const cameraCut = presentation.world.display.lowerWalls3d;
+        this.world.present({ ...presentation.world, cameraCut, lights: this.light.frame(this.now()).sources }, this.now(), animateGates);
         this.world.presentRoomHover(presentation.world.roomHover, presentation.world.visualScale, presentation.sectionHeight);
       }
       this.world.presentOutlines(outlines, presentation.sectionHeight);
@@ -454,7 +458,7 @@ export class Plan3dHost {
         this.occluders=[];
         this.world.scene.traverseVisible(object=>{
           // Model coverage comes from GPU picking, including texture cutouts.
-          if(object instanceof Mesh && !object.userData.plan3dModel && object.parent?.parent !== this.world.gateLifts && !object.userData.plan3dPick?.id && object.userData.plan3dPick?.occludes !== false) {
+          if(object instanceof Mesh && object.parent!==this.world.joinedCut && !object.userData.plan3dModel && object.parent?.parent !== this.world.gateLifts && !object.userData.plan3dPick?.id && object.userData.plan3dPick?.occludes !== false) {
             const materials=Array.isArray(object.material)?object.material:[object.material];
             if(materials.some(material=>material.visible&&(!material.transparent||material.opacity>=1)))this.occluders.push(object);
           }
@@ -539,8 +543,18 @@ export class Plan3dHost {
         // corners are transformed per camera frame, never the model vertices.
         this.depthBounds.makeEmpty();
         for(const bounds of snapshotBoxes(this.world.scene, this.zigbeeRoutes?.group))this.depthBounds.union(bounds);
+        // Keep the full height in the frustum, even on the first frame
+        // before the camera has chosen the visible part of each wall.
+        if(this.world.cut)for(const w of this.world.cut.walls.values()){
+          this.depthBounds.max.y=Math.max(this.depthBounds.max.y,w.full);
+        }
       }
       const camera = this.free?.update(box.width/box.height,this.depthBounds) ?? plan3dCamera(preset, bounds, content, cameraHeight, crop);
+      if(this.world.cut){
+        const moving=cameraOnly||this.orbiting||this.coasting||!!this.returning||!!this.returnPending;
+        const reduced=this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches??false;
+        this.world.cut.pose(camera,moving,reduced,this.now());
+      }
       // The next camera cannot carry the previous frame's hover into its first copy.
       if (!this.routeCameraMatches(camera)) this.zigbeeRoutes?.hide();
       if (presentation.world.floorInk?.detail && !this.viewport.blocked) {
@@ -626,7 +640,7 @@ export class Plan3dHost {
       if(visible && !cameraOnly && !element.classList.contains('dev')) {
         const direction=target.clone().sub(camera.position),distance=direction.length();
         this.ray.set(camera.position,direction.normalize());this.ray.far=Math.max(0,distance-.5);
-        visible = !this.ray.intersectObjects(this.occluders, false).length
+        visible = !this.ray.intersectObjects(this.occluders, false).some(hit=>hit.object.visible)
           && !this.ray.intersectObject(this.world.gateLifts, true).length;
       }
       element.toggleAttribute('data-hp-free-hidden',!visible);
@@ -730,7 +744,9 @@ export class Plan3dHost {
   private updateLights(now = this.now()): boolean {
     const state = this.light.frame(now);
     this.world.presentLights(state.sources);
-    const live = this.world.drawGateLifts(now) || state.active;
+    if(this.world.cut?.active)this.lastExactPick=undefined;
+    const movingWalls=this.world.tickCut(now);
+    const live = this.world.drawGateLifts(now) || movingWalls || state.active;
     return live;
   }
 
@@ -834,10 +850,14 @@ export class Plan3dHost {
     if (!this.canvas.hasAttribute('data-hp-plan-3d-ready')) return undefined;
     const box = this.canvas.getBoundingClientRect();
     const x = (clientX - box.left) / box.width, y = (clientY - box.top) / box.height;
-    if (!this.free) return this.viewport.pointOnSection(x, y);
+    if (!this.free && !this.world.cut) return this.viewport.pointOnSection(x, y);
     const frame = this.viewport.interactiveFrame(x, y);
     if (!frame) return undefined;
     const { camera, sectionHeight } = frame;
+    if(this.world.cut){
+      const p=plan3dPointAtHeight(camera,x,y,0);
+      if(p&&!this.occludedAt(camera,new Vector3(p[0],0,p[1])))return p;
+    }
     if (sectionHeight && camera.position.y > sectionHeight) {
       const top = plan3dPointAtHeight(camera, x, y, sectionHeight);
       if (top) return top;
@@ -852,9 +872,11 @@ export class Plan3dHost {
     this.ray.far = Math.max(0, delta.length() - .5);
     this.ray.set(camera.position, delta.normalize());
     const intersections = this.ray.intersectObjects(this.occluders, false);
+    if(this.world.joinedCut.visible)this.ray.intersectObject(this.world.joinedCut,true,intersections);
     this.ray.intersectObject(this.world.gateLifts, true, intersections);
     return intersections.some(hit => {
       const mesh = hit.object as Mesh;
+      if(!mesh.visible)return false;
       const material = Array.isArray(mesh.material) ? mesh.material[hit.face?.materialIndex ?? 0] : mesh.material;
       return material?.visible && (!material.transparent || material.opacity >= 1);
     });

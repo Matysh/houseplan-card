@@ -4,7 +4,7 @@
  */
 import { markerHeightGeometry } from './marker-height';
 import { spaceOpeningHeightDefault } from './opening-height-defaults';
-import { directWallHeightFootprints } from './direct-wall-geometry';
+import { directCutawayParts, directWallHeightFootprints } from './direct-wall-geometry';
 import { buildOpeningDimensionContext, resolveOpeningDimensions } from './opening-dimensions';
 import { geometryPartitionOpeningCuts, geometryRoomOpeningInputs } from './plan-geometry-preflight';
 import { ISO_ICON_SCALE } from './iso-tiles';
@@ -300,6 +300,7 @@ export type IsoStructuralSource = {
   wallHeight?: number;
   build: () => {
     wallHeight?: number;
+    cutaway?: import('./plan-3d-cutaway').CutawaySource;
     wallHeightFootprints?: ReturnType<typeof directWallHeightFootprints>;
     walls: unknown;
     roundColumnRings?: number[][][];
@@ -545,7 +546,7 @@ export function createIsoStructuralSource(
     wallHeight,
     raisedHeight,
     floorEdgeHeight,
-    algorithm: 8, // #1668: continuous wall faces for passages whose measured gap rounds to zero
+    algorithm: 12, // #1777: flush T joints in both height directions
   })}`;
   return {
     key, wallHeight,
@@ -610,6 +611,20 @@ export function createIsoStructuralSource(
         ? directWallHeightFootprints(united.roomGeom, segmentHeights, wallHeight) : [];
       return {
         wallHeight,
+        cutaway: united?.roomGeom ? {
+          cm: input.gridPitch / input.cellCm, full: wallHeight,
+          parts: directCutawayParts(united.roomGeom),
+          rooms: input.space.rooms.flatMap(room => room.poly?.length ? [room.poly] : []),
+          segments: ([['wall',input.space.wall_segments],['partition',input.space.partitions]] as const).flatMap(([kind,list]) =>
+            (list ?? []).filter(s => s.cm > 0).map(s => {
+              const id = kind + ':' + s.id;
+              return { id, a:s.a, b:s.b, half:s.cm*input.gridPitch/input.cellCm/2, full:segmentHeights.get(id) ?? wallHeight };
+            })),
+          hosts: Object.fromEntries(openingBases.map(b => {
+            const h = input.openings[b.sourceIndex].host;
+            return [b.id, h ? h.kind + ':' + h.id : ''];
+          })),
+        } : undefined,
         ...(wallHeightFootprints.length ? { wallHeightFootprints } : {}),
         walls: united?.components.flatMap((component) => component.geom) || [],
         roundColumnRings,

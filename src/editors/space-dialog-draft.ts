@@ -45,7 +45,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalM
     source: sp.plan_url ? 'file' : 'draw', showBorders: disp.showBorders, showNames: disp.showNames,
     zeroWallStyle: zeroWallStyleOf(sp), displayTouched: true,
     hideDecor: disp.hideDecor, hideOpenings: disp.hideOpenings, roomColor: disp.color, roomOpacity: disp.opacity,
-    nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d,
+    nameColor: disp.nameColor, wallFill: disp.wallFill, transparentWalls3d: disp.transparentWalls3d, lowerWalls3d: disp.lowerWalls3d,
     openingAccent3d: disp.openingAccent3d,
     wallSectionHeight: typeof sp.settings?.wall_section_height_cm === 'number' ? sp.settings.wall_section_height_cm : undefined,
     roomLabelHeightCm: roomLabelHeightOverrideCm(sp.settings),
@@ -103,6 +103,8 @@ export function spaceDialogSettings(d: SpaceDialogState, previous?: Record<strin
     if (value !== undefined) settings[spec.setting] = value;
     else delete settings[spec.setting];
   }
+  if (d.lowerWalls3d) settings.lower_walls_3d = d.lowerWalls3d;
+  else delete settings.lower_walls_3d;
   if (d.transparentWalls3d) settings.transparent_walls_3d = true;
   else delete settings.transparent_walls_3d;
   writeSpaceDeviceBatterySetting(settings, d.deviceBatteryMode);

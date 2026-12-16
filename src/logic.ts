@@ -1286,6 +1286,7 @@ export interface SpaceDisplay {
   opacity: number;  // 0..1 — wall lines/hatching
   nameColor: FillColorEntry;
   wallFill: FillColorEntry;
+  lowerWalls3d?: 'facade' | 'nearest';
   transparentWalls3d: boolean;
   openingAccent3d?: FillColorEntry;
   fill: RoomFillMode;
@@ -1411,6 +1412,7 @@ export function spaceDisplayOf(spaceCfg: unknown, general?: unknown): SpaceDispl
     ? clampScale(value) : legacyFontScale;
   return {
     ...spaceAppearanceOf(spaceCfg, general),
+    lowerWalls3d: s.lower_walls_3d === 'facade' || s.lower_walls_3d === 'nearest' ? s.lower_walls_3d : undefined,
     transparentWalls3d: s.transparent_walls_3d === true,
     openingAccent3d: s.opening_accent_3d == null ? undefined
       : customFillOf(s.opening_accent_3d, { c: '#ffffff', a: 1 }),

@@ -458,6 +458,17 @@ colour opacity for both kinds of 3D masonry. Absent and false preserve the
 opaque white backing. Copies and full or plan-only exports retain the switch
 along with the existing colour fields. The setting affects paint only.
 
+Optional `space.settings.lower_walls_3d` (#1777) selects which foreground
+walls 3D lowers to 15 cm after the camera stops: `"facade"` (exterior runs
+facing the camera) or `"nearest"` (the nearest walls that block the view,
+including partitions). Absence keeps every wall at its own height and is the
+value of new and earlier saved spaces; the dialog removes the key for
+"Do not hide". New writes reject any other value, and the reader treats an
+unknown value as absent. The setting is per space, independent of
+`transparent_walls_3d`, and survives copies and full or plan-only exports.
+It changes only the camera view: saved geometry, individual wall heights,
+2D, editors, exported documents, lighting obstruction and HA data are unchanged.
+
 Additive optional `space.settings.name_color` and `space.settings.wall_fill`
 store `{c: '#RRGGBB', a: finite JSON number 0..1}`. New writes reject null,
 booleans, strings and out-of-range alpha; zero is explicit. Compatible unknown

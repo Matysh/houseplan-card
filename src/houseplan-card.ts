@@ -12869,12 +12869,14 @@ export class HouseplanCard extends LitElement {
     // 3D the outline is at the wall section: masonry above a low opening is
     // continuous. Reuse the actual opening basis, including sill and cut height.
     const section = this._renderProjection === 'iso' ? this._renderIsoScene?.physical : null;
+    const atFloor = section && this._plan3dHost?.foregroundCutEnabled;
     const sectionOpenings = section && new Map(section.openings.map(o => [o.id, o]));
     const openings = this._openingsR.flatMap(opening => {
       const basis = sectionOpenings?.get(opening.id);
       if (!basis) return [opening];
-      const reachesCut = ({ hiddenByCut, apertureTop, wallHeight }: typeof basis) =>
-        !hiddenByCut && apertureTop >= wallHeight - 1e-6;
+      // At floor level the contour continues under sills and breaks at thresholds.
+      const reachesCut = ({ hiddenByCut, apertureTop, wallHeight, windowProfile }: typeof basis) =>
+        atFloor ? (windowProfile?.frameBottom ?? 0) <= 1e-6 : !hiddenByCut && apertureTop >= wallHeight - 1e-6;
       if (!basis.sections) return reachesCut(basis) ? [opening] : [];
       return basis.sections.filter(reachesCut).map(({ interval: [start, end] }) => offsetOpeningProjection(opening,
         ((start + end) / 2 - .5) * opening.rlen, (end - start) * opening.rlen));

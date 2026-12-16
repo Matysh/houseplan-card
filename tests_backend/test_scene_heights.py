@@ -73,6 +73,25 @@ def test_room_label_height_rejects_invalid_values(height):
         SPACE_SCHEMA(space)
 
 
+@pytest.mark.parametrize("mode", ["facade", "nearest"])
+def test_issue1777_lower_walls_mode_saves_and_survives_plan_only_export(mode):
+    space = _config()["spaces"][0]
+    space["settings"]["lower_walls_3d"] = mode
+    checked = SPACE_SCHEMA(space)
+    assert checked["settings"]["lower_walls_3d"] == mode
+    assert _project_plan_only_space(checked)["settings"]["lower_walls_3d"] == mode
+    del space["settings"]["lower_walls_3d"]
+    assert "lower_walls_3d" not in SPACE_SCHEMA(space)["settings"]
+
+
+@pytest.mark.parametrize("mode", ["off", "hide", "", None, True, 1])
+def test_issue1777_lower_walls_mode_rejects_unknown_values(mode):
+    space = _config()["spaces"][0]
+    space["settings"]["lower_walls_3d"] = mode
+    with pytest.raises(vol.Invalid, match="lower_walls_3d"):
+        SPACE_SCHEMA(space)
+
+
 @pytest.mark.parametrize("writer", [None, False, True, "1", 99])
 def test_previous_writer_keeps_known_dimensions_by_record_id(writer):
     original = _config()
