@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2540,
+  "revision": 2541,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -756593,6 +756593,21 @@
         },
         "retire-beta": {
           "status": "not-required"
+        },
+        "return-to-dev": {
+          "status": "running",
+          "issue": 1825,
+          "branch": "issue/1825-release-return-c2c5542ada1d",
+          "worktree": "C:\\Users\\Sergey\\.codex\\worktrees\\2.1.3\\houseplan-card\\artifacts\\process-next\\return-worktrees\\c2c5542ada1d",
+          "nextCycle": {
+            "schema": 1,
+            "baseStable": "v2.1.3",
+            "targetStable": "v2.2.0",
+            "milestone": {
+              "number": 24,
+              "title": "2.2.0"
+            }
+          }
         }
       }
     }
@@ -764405,7 +764420,8 @@
     "stable213-20261216:publish-verified:completion:90708d19-33a4-426e-8c7c-092f37079b27": "771ced11206f11388c857fc95ff995961fae5681593bf1126cbae603b28c4e7f",
     "stable213-20261216:publish-verified:completion:110db86c-4d3a-436f-ba62-f0168cf632e8": "9b97ef14958f42610f14b91cb65e818618d1503820a32517cc71078be3d6752e",
     "stable213-20261216:publish-verified:completion:80c1cd50-288a-41dc-b184-6a2ad0ee80c7": "102952a4570be259c500da6a88330e505d1d9ff56b10e83176a3108656cac7a4",
-    "stable213-20261216:publish-verified:completion:30d014b5-0509-454f-9154-d482f48eab5b": "1491f4973ccb8f4321af93431cdca31afd128b945f752e34f900914e0d0c9a05"
+    "stable213-20261216:publish-verified:completion:30d014b5-0509-454f-9154-d482f48eab5b": "1491f4973ccb8f4321af93431cdca31afd128b945f752e34f900914e0d0c9a05",
+    "stable213-20261216:publish-verified:completion:224f4cff-06ad-4aad-9ae1-a6266fc778b2": "9a300f27a3c28f98f070f2676b4175fffba29c165c93ed5a82206b75d40060d5"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
