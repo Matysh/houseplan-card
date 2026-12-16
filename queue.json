@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43775,
+  "revision": 43776,
   "nextTicket": 1039,
   "nextFence": 1039,
   "tasks": {
@@ -7334,7 +7334,7 @@
       "ownerDecision": null,
       "ticket": 1038,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797441913498,
       "reviewEntry": 3,
       "patchId": "68d94b78fb2d9bd95e62ad8f8df23621b0c34e6a",
@@ -7361,6 +7361,15 @@
         "entry": 2,
         "detail": "Поведение: test/furniture-assets.test.mjs: failed; Поведение: test/furniture-volume-generator.test.mjs: failed",
         "eventId": "finish:402ec2b1-0e2b-4858-85ec-6915125ded92:finish:3:return:return:1825"
+      },
+      "s6": {
+        "id": "20261216T172532815-b1a4c499",
+        "name": "Тесты для задачи #1825 (перед ревью)",
+        "reportPath": "/home/sergey/hp-audit-213b4/.git/process-next/runs/20261216T172532815-b1a4c499/report.json",
+        "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
+        "status": "passed",
+        "finishedAt": "2026-12-16T17:26:16.251Z",
+        "failures": []
       }
     }
   },
@@ -8297,9 +8306,9 @@
     "fence": 1038,
     "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
     "expectedBase": "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797441917746,
-    "expiresAt": 1797442225274,
+    "expiresAt": 1797445577495,
     "patchId": "68d94b78fb2d9bd95e62ad8f8df23621b0c34e6a"
   },
   "events": {
@@ -8585,6 +8594,34 @@
         "layer": "product",
         "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
         "phase": "sync"
+      }
+    },
+    "finish:5788db63-a20b-402e-8c85-30c88aef326a:finish:3:s6-complete": {
+      "digest": "fb515ea5e66a9762e7c4074796be4711b0e4baf97f8c742e28fd630d44e0293e",
+      "issue": 1825,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1825,
+        "at": 1797441977495,
+        "entry": 3,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
+        "phase": "review",
+        "evidence": {
+          "id": "20261216T172532815-b1a4c499",
+          "name": "Тесты для задачи #1825 (перед ревью)",
+          "reportPath": "/home/sergey/hp-audit-213b4/.git/process-next/runs/20261216T172532815-b1a4c499/report.json",
+          "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
+          "status": "passed",
+          "finishedAt": "2026-12-16T17:26:16.251Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
