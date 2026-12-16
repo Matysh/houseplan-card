@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43692,
+  "revision": 43693,
   "nextTicket": 1036,
   "nextFence": 1036,
   "tasks": {
@@ -7298,10 +7298,23 @@
       "branchDeleted": true,
       "removedToRelease": false,
       "completion": {
-        "status": "pending",
-        "labels": false,
+        "labels": true,
         "milestone": false,
-        "comment": false
+        "comment": true,
+        "status": "pending",
+        "errors": {
+          "milestone": "Release bookkeeping is not available: Git show failed (exit 128)"
+        },
+        "labelsFrom": "S6-in-progress",
+        "removedToRelease": false,
+        "classificationAt": "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111",
+        "commentCurrent": true,
+        "commentDigest": "461782c36f016e0e633c",
+        "commentFacts": {
+          "labels": true,
+          "milestone": false,
+          "target": null
+        }
       },
       "devBuild": {
         "status": "pending"
