@@ -17,6 +17,10 @@ const { page, browser } = await launch(viewport, 1, ['--force-color-profile=srgb
 try {
   await prepareGoldenScenario(page, { ...base, panelHost: true, projection: 'iso',
     extraOpenings: [], warmPixelRegion: undefined, zoom: 3.5, zoomCenter: [505, 482],
+    // Measure the contour, not the shared gallery's lamp power. With #1814
+    // and a textured receiver the default light can lose contrast at a seam.
+    markerOverrides: [{ id: 'golden-light-three', binding: 'device:golden-light-three',
+      space: 'golden-lighting', glow_radius_cm: 600 }],
     layoutOverrides: { 'golden-light-three': { s: 'golden-lighting', x: .60, y: .54 } },
     stateOverrides: { 'light.golden_light_three': {
       state: 'on', attributes: { rgb_color: [255,196,112], brightness: 255 },
@@ -70,10 +74,12 @@ try {
     const firstRow = Math.ceil(y0);
     if (!(y1 >= firstRow + 63)) throw Error('projected floor shadow does not span 64 rows');
     const edges = [];
+    let minContrast = Infinity;
     for (let y = firstRow; y < firstRow + 64; y++) {
       const mid = Math.round(x0 + (x1 - x0) * (y - y0) / (y1 - y0));
       const left = mid - 19, right = mid + 19;
       const high = warm(left, y), low = warm(right, y);
+      minContrast = Math.min(minContrast, high - low);
       if (high - low < 25) throw Error(`not a high-contrast floor shadow at y=${y}: ${high}, ${low}`);
       const level = low + (high - low) / 2;
       for (let x = left + 1; x <= right; x++) {
@@ -88,7 +94,7 @@ try {
     const slope = edges.reduce((sum, [a,b]) => sum + (a-x)*(b-y), 0)
       / edges.reduce((sum, [,b]) => sum + (b-y)**2, 0);
     const rms = Math.sqrt(edges.reduce((sum, [a,b]) => sum + (a-x-slope*(b-y))**2, 0) / edges.length);
-    return { count: edges.length, rms, slope };
+    return { count: edges.length, rms, slope, minContrast };
   });
   const shadow = await measure();
   await settled();
