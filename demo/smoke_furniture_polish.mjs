@@ -113,15 +113,8 @@ const out = await page.evaluate(async () => {
   out.escapeClosesPalette = !c._furnPalette && c._decorTool === 'select';
   out.escapeDetachesListeners = shiftRemoves === addsBeforeEscape;
 
-  // #400 AC1/AC2: на мелкой мебели угловая и осевая ручки перекрываются —
-  // радиус хита один и тот же (1.8 % вида), и на объекте уже, чем 4·hr, круги
-  // пересекаются. Побеждает нарисованный последним. Угол обязан быть сверху:
-  // боком масштабируется одна ось, углом — обе, и мелкая мебель — как раз тот
-  // случай, где пропорциональное изменение нужнее всего.
-  //
-  // Проверяется настоящим pointerdown в геометрический угол рамки:
-  // elementFromPoint через shadow root тут бесполезен (возвращает саму
-  // карточку), а какой обработчик сработал — видно только по вызову.
+  // #400/#1819: a corner resizes both axes, a side only one. Check the
+  // actual SVG hit circles, even when paint order masks an overlap at a centre.
   const handleProbe = async (size) => {
     c._setMode('decor'); await c.updateComplete;
     c._decorTool = 'select';
@@ -130,12 +123,21 @@ const out = await page.evaluate(async () => {
     c._cfgEpoch++; c._decorSel = 'probe';
     c._editorRuntime?._syncDecorFrame?.();
     c.requestUpdate(); await c.updateComplete; await frame();
-    const box = sr().querySelector('.dtframe');
+    const box = sr().querySelector('.dtframe.dtfurnitureframe');
     if (!box) return { frame: false };
-    const handles = [...box.querySelectorAll('.dthandle')];
-    const corner = handles.find((el) => !el.classList.contains('dtrot')
-      && !el.classList.contains('dtedge'));
-    if (!corner) return { frame: true, corner: false };
+    const handles = [...box.querySelectorAll('.dthandle:not(.dtrot)')];
+    const corners = handles.filter(el => !el.classList.contains('dtedge'));
+    const edges = handles.filter(el => el.classList.contains('dtedge'));
+    if (corners.length !== 4 || edges.length !== 4) return { corners: corners.length, edges: edges.length };
+    const centreTarget = el => {
+      const r = el.getBoundingClientRect();
+      return sr().elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    };
+    const centresReachable = handles.every(el => centreTarget(el) === el);
+    const minGap = Math.min(...corners.flatMap(corner => edges.map(edge =>
+      Math.hypot(corner.cx.baseVal.value - edge.cx.baseVal.value, corner.cy.baseVal.value - edge.cy.baseVal.value)
+        - corner.r.baseVal.value - edge.r.baseVal.value)));
+    const corner = corners[0];
     const r = corner.getBoundingClientRect();
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
@@ -147,12 +149,9 @@ const out = await page.evaluate(async () => {
       el.addEventListener('pointerdown', listener, true);
       return () => el.removeEventListener('pointerdown', listener, true);
     };
-    const off = handles.filter((el) => !el.classList.contains('dtrot')).map(mark);
-    const top = sr().elementsFromPoint
-      ? sr().elementsFromPoint(cx, cy)
-      : document.elementsFromPoint(cx, cy);
-    const target = top.find((el) => el.classList && el.classList.contains('dthandle'));
-    if (target) {
+    const off = handles.map(mark);
+    const target = sr().elementFromPoint(cx, cy);
+    if (handles.includes(target)) {
       target.dispatchEvent(new PointerEvent('pointerdown', {
         clientX: cx, clientY: cy, pointerId: 91, isPrimary: true, button: 0,
         bubbles: true, composed: true, cancelable: true,
@@ -160,15 +159,15 @@ const out = await page.evaluate(async () => {
     }
     off.forEach((fn) => fn());
     c._dtDrag = null;
-    return { frame: true, corner: true, hitCorner, hitEdge,
-      targetIsCorner: !!target && !target.classList.contains('dtedge') };
+    return { centresReachable, minGap, hitCorner, hitEdge, targetIsCorner: target === corner };
   };
-  const small = await handleProbe(0.04);   // 40 см на 10-метровом плане
-  const big = await handleProbe(0.16);     // 160 см
-  out.smallFurnitureCornerWinsTheHit = small.targetIsCorner === true && small.hitCorner === 1
-    && small.hitEdge === 0;
-  out.largeFurnitureKeepsBothHandles = big.targetIsCorner === true && big.hitCorner === 1
-    && big.hitEdge === 0;
+  const small = await handleProbe(0.04);
+  const big = await handleProbe(0.16);
+  const cornerWins = probe => probe.targetIsCorner === true && probe.hitCorner === 1 && probe.hitEdge === 0;
+  out.smallFurnitureCornerWinsTheHit = cornerWins(small);
+  out.largeFurnitureKeepsBothHandles = cornerWins(big) && big.centresReachable && big.minGap > 0;
+  out.smallFurnitureAllHandlesReachable = small.centresReachable === true;
+  out.smallFurnitureSeparateHitAreas = small.minGap > 0;
   out.handleProbeDiagnostics = { small, big };
   c._curSpaceCfg.decor = [];
   c._decorSel = null;

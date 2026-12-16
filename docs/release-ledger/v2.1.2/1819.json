@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1819,
+  "baseStable": "v2.1.2",
+  "category": "infra",
+  "rationale": "Only the mutation and the browser regression test change. Furniture editing behavior is unchanged.",
+  "summary": {
+    "ru": "Браузерный тест теперь выявляет перекрытие зон нажатия угловых и боковых ручек мебели.",
+    "en": "The browser test now detects overlapping hit areas on corner and side handles of furniture."
+  }
+}

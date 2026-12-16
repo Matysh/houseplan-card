@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser test now detects overlapping hit areas on corner and side handles of furniture. [#1819](https://github.com/Matysh/houseplan-card/issues/1819)
+
 ## v2.1.3-beta.4 — 2026-12-16
 
 - In 3D, stairs going down now open into the floor. Spiral stairs can go up or down in either winding direction and use models from the furniture catalog. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)

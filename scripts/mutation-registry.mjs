@@ -7741,16 +7741,12 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'furniture-edge-handles-steal-the-corner',
     guard: 'node demo/smoke_furniture_polish.mjs',
-    because: 'both handles share one hit radius, so on furniture narrower than '
-      + '4·hr whichever is painted last takes the corner — and the corner is '
-      + 'the one that cannot be reached any other way (#400 AC1)',
+    because: '#400/#1819: uncapped side targets invade the corner hit area on small furniture. '
+      + 'Only the rendered SVG frame exposes the hit geometry and pointer targets.',
     patches: [{
       file: 'src/houseplan-card.ts',
-      // Порядок — именованное решение, поэтому мутант меняет ЕГО, а не текст
-      // рядом с ним: прежний патч правил комментарий и регрессию не
-      // воспроизводил (находка CODE-REVIEW-400-r1).
-      find: "const HANDLE_PAINT_ORDER = ['edges', 'corners'] as const;",
-      replace: "const HANDLE_PAINT_ORDER = ['corners', 'edges'] as const;",
+      find: 'class="dthandle dtedge dt-${cursor(sx, sy)}" cx="${x}" cy="${y}"\n            r="${resizeRadius.toFixed(2)}"',
+      replace: 'class="dthandle dtedge dt-${cursor(sx, sy)}" cx="${x}" cy="${y}"\n            r="${hitRadius.toFixed(2)}"',
     }],
   },
   {
