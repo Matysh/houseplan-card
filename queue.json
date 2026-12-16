@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43688,
+  "revision": 43689,
   "nextTicket": 1036,
   "nextFence": 1036,
   "tasks": {
@@ -7339,7 +7339,16 @@
         "demo/golden/baselines/room-co2-iso-dark.png",
         "demo/golden/baselines/view-device-menu-iso-edge-dark.png",
         "demo/golden/baselines/zigbee-led-iso-dark.png"
-      ]
+      ],
+      "s6": {
+        "id": "20261216T062652461-67f735c8",
+        "name": "Тесты для задачи #1824 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-audit-fix-1824/.git/process-next/runs/20261216T062652461-67f735c8/report.json",
+        "materialSha": "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111",
+        "status": "passed",
+        "finishedAt": "2026-12-16T06:26:59.035Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8275,14 +8284,18 @@
     "fence": 1035,
     "materialSha": "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111",
     "expectedBase": "094891d97a9c5960c9583d041ee25db254d68982",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797402397788,
-    "expiresAt": 1797402704519,
+    "expiresAt": 1797406019785,
     "patchId": "6c12c59b01f597e3a32d16c406b2da1a8927840f"
   },
   "events": {
     "finish:04cbf057-6f99-43d7-aab2-93889ec811b6:finish:2:synchronized": {
       "digest": "f7cb08f24c4842252def3f0bcc0668c0d8e9bd39d1fb260c58df4489d74c53eb",
+      "issue": 1824
+    },
+    "finish:04cbf057-6f99-43d7-aab2-93889ec811b6:finish:3:s6-complete": {
+      "digest": "ff2fad437f662fe2df427fa00c34434eb2bc58b6f12df2d1d726f006e4cb4fd6",
       "issue": 1824
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
