@@ -10,6 +10,22 @@ English. It does not rewrite the published release.
 Each entry's final link opens the milestone page by number with closed issues
 (`…/milestone/N?closed=1`), so it does not depend on the milestone title.
 
+<!-- release: v2.1.3 -->
+<!-- base: v2.1.2 -->
+## Houseplan 2.1.3 release
+
+🪜 **Stairs can lead downstairs.** In 3D, descending steps disappear into an opening in the floor. For spiral stairs from the catalog, choose whether they go up or down independently of which way they turn. [#1787](https://github.com/Matysh/houseplan-card/issues/1787)
+
+💡 **Lighting responds to height.** Raise a lamp or LED strip and its light fades on the floor. In 3D, Glow radius now controls light output. In 2D and Static views it still sets the size of the light pool. [#1808](https://github.com/Matysh/houseplan-card/issues/1808), [#1814](https://github.com/Matysh/houseplan-card/issues/1814)
+
+🪵 **More detail in 3D.** Wood grain on floors and matte plaster on walls keep your existing plan colors. Catalog furniture and uploaded GLB models now show relief, gloss, and metallic finishes. [#1792](https://github.com/Matysh/houseplan-card/issues/1792), [#1786](https://github.com/Matysh/houseplan-card/issues/1786)
+
+You can manually align maps from the built-in Roborock integration in vacuum settings. Position and route depend on the data your robot provides. [#1809](https://github.com/Matysh/houseplan-card/issues/1809)
+
+Lit plans pan and rotate faster, and pinch zoom follows your fingers more closely. When a tab is restored during a Home Assistant reconnect, the plan waits for models to load. [#1816](https://github.com/Matysh/houseplan-card/issues/1816), [#1775](https://github.com/Matysh/houseplan-card/issues/1775), [#1791](https://github.com/Matysh/houseplan-card/issues/1791)
+
+[Full changelog](https://github.com/Matysh/houseplan-card/milestone/25?closed=1)
+
 <!-- release: v2.1.2 -->
 <!-- base: v2.1.1 -->
 ## Houseplan 2.1.2 release
