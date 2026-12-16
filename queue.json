@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43771,
+  "revision": 43772,
   "nextTicket": 1038,
   "nextFence": 1038,
   "tasks": {
@@ -7353,15 +7353,16 @@
         "src/houseplan-editor-runtime.ts"
       ],
       "notice": {
-        "key": "1:checks-failed",
+        "key": "2:checks-failed",
         "reason": "checks-failed",
         "status": "pending",
         "fromStatus": "S6-in-progress",
-        "at": 1797440948963,
-        "entry": 1,
-        "detail": "Ruff + mypy: изменённые исходники бэкенда: failed; Поведение: process-next/test/remote.test.mjs: failed; Поведение: test/core-source-readers.test.mjs: failed; Поведение: test/room-write-python.test.mjs: failed; Поведение: test/standalone-core-import-boundary.test.mjs: failed; Поведение: test/wall-node-attach.test.mjs: failed; Backend: tests_backend/test_agent_floor.py: failed; Backend: tests_backend/test_agent_floor_edit.py: failed; Backend: tests_backend/test_backend_translations.py: failed; Backend: tests_backend/test_command_execution.py: failed; Backend: tests_backend/test_config_migrations.py: failed; Backend: tests_backend/test_config_schema_manifest.py: failed; Backend: tests_backend/test_conftest_harness_notice.py: failed; Backend: tests_backend/test_contact_basis.py: failed; Backend: tests_backend/test_content_commands.py: failed; Backend: tests_backend/test_coordinate_canonicalization.py: failed; Backend: tests_backend/test_coordinate_canonicalization_pure.py: failed; Backend: tests_backend/test_core_boundary.py: failed; Backend: tests_backend/test_core_conformance.py: failed; Backend: tests_backend/test_decor_assets.py: failed; Backend: tests_backend/test_deletion_layout.py: failed; Backend: tests_backend/test_external_screens.py: failed; Backend: tests_backend/test_frontend_assets.py: failed; Backend: tests_backend/test_furniture_catalog.py: failed; Backend: tests_backend/test_furniture_catalog_build.py: failed; Backend: tests_backend/test_furniture_finishes.py: failed; Backend: tests_backend/test_furniture_workstation.py: failed; Backend: tests_backend/test_geometry_cleanup_842.py: failed; Backend: tests_backend/test_graph_host_continuity.py: failed; Backend: tests_backend/test_graph_node_write.py: failed; Backend: tests_backend/test_graph_write.py: failed; Backend: tests_backend/test_ha_backup_archive.py: failed; Backend: tests_backend/test_ha_build_identity.py: failed; Backend: tests_backend/test_ha_config_flow.py: failed; Backend: tests_backend/test_ha_config_migrations.py: failed; Backend: tests_backend/test_ha_config_set_scoped.py: failed; Backend: tests_backend/test_ha_decor_group_transfer.py: failed; Backend: tests_backend/test_ha_deletion_layout.py: failed; Backend: tests_backend/test_ha_device_contacts.py: failed; Backend: tests_backend/test_ha_device_registry_snapshot.py: failed; Backend: tests_backend/test_ha_diagnostics.py: failed; Backend: tests_backend/test_ha_editor_command_latency.py: failed; Backend: tests_backend/test_ha_external_alerts.py: failed; Backend: tests_backend/test_ha_external_screens_websocket.py: failed; Backend: tests_backend/test_ha_frontend_assets.py: failed; Backend: tests_backend/test_ha_frontend_registration.py: failed; Backend: tests_backend/test_ha_house_transfer.py: failed; Backend: tests_backend/test_ha_import_export.py: failed; Backend: tests_backend/test_ha_import_opening_repair.py: failed; Backend: tests_backend/test_ha_input_security.py: failed; Backend: tests_backend/test_ha_input_security_authority.py: failed; Backend: tests_backend/test_ha_marker_alerts.py: failed; Backend: tests_backend/test_ha_marker_copy.py: failed; Backend: tests_backend/test_ha_marker_history.py: failed; Backend: tests_backend/test_ha_marker_placement.py: failed; Backend: tests_backend/test_ha_marker_signal.py: failed; Backend: tests_backend/test_ha_node_save_validation.py: failed; Backend: tests_backend/test_ha_panel_registration.py: failed; Backend: tests_backend/test_ha_plan_graph.py: failed; Backend: tests_backend/test_ha_portable_recovery.py: failed; Backend: tests_backend/test_ha_radar.py: failed; Backend: tests_backend/test_ha_radar_websocket.py: failed; Backend: tests_backend/test_ha_room_contact_grid.py: failed; Backend: tests_backend/test_ha_room_contact_storage.py: failed; Backend: tests_backend/test_ha_room_opening_host.py: failed; Backend: tests_backend/test_ha_setup.py: failed; Backend: tests_backend/test_ha_signal_visibility_low.py: failed; Backend: tests_backend/test_ha_space_copy.py: failed; Backend: tests_backend/test_ha_space_delete_executor.py: failed; Backend: tests_backend/test_ha_space_delete_routes.py: failed; Backend: tests_backend/test_ha_standalone_core_transport.py: failed; Backend: tests_backend/test_ha_startup_floor_preview.py: failed; Backend: tests_backend/test_ha_structural_upload.py: failed; Backend: tests_backend/test_ha_summary_weather.py: failed; Backend: tests_backend/test_ha_support_transport.py: failed; Backend: tests_backend/test_ha_support_v2.py: failed; Backend: tests_backend/test_ha_upload.py: failed; Backend: tests_backend/test_ha_vacuum_ecovacs.py: failed; Backend: tests_backend/test_ha_vacuum_history.py: failed; Backend: tests_backend/test_ha_vacuum_live_tail.py: failed; Backend: tests_backend/test_ha_vacuum_native_lifecycle.py: failed; Backend: tests_backend/test_ha_vacuum_paths.py: failed; Backend: tests_backend/test_ha_vacuum_roborock.py: failed; Backend: tests_backend/test_ha_vacuum_source_first.py: failed; Backend: tests_backend/test_ha_vacuum_trail_style.py: failed; Backend: tests_backend/test_ha_virtual_lights.py: failed; Backend: tests_backend/test_ha_wall_node_attach.py: failed; Backend: tests_backend/test_ha_wall_node_delete.py: failed; Backend: tests_backend/test_ha_wall_node_dependency_carrier.py: failed; Backend: tests_backend/test_ha_wall_node_merge.py: failed; Backend: tests_backend/test_ha_wall_node_move_baseline.py: failed; Backend: tests_backend/test_ha_wall_removal_limits.py: failed; Backend: tests_backend/test_ha_websocket.py: failed; Backend: tests_backend/test_ha_zigbee_lqi.py: failed; Backend: tests_backend/test_ha_zigbee_lqi_performance.py: failed; Backend: tests_backend/test_ha_zigbee_topology.py: failed; Backend: tests_backend/test_house_archive.py: failed; Backend: tests_backend/test_house_commands.py: failed; Backend: tests_backend/test_house_document.py: failed; Backend: tests_backend/test_house_files.py: failed; Backend: tests_backend/test_house_prefix.py: failed; Backend: tests_backend/test_input_archive_security.py: failed; Backend: tests_backend/test_input_policy.py: failed; Backend: tests_backend/test_junction_limits.py: failed; Backend: tests_backend/test_junction_parity.py: failed; Backend: tests_backend/test_led_strips.py: failed; Backend: tests_backend/test_marker_alerts.py: failed; Backend: tests_backend/test_marker_height.py: failed; Backend: tests_backend/test_marker_hide_battery.py: failed; Backend: tests_backend/test_marker_hide_signal.py: failed; Backend: tests_backend/test_marker_history.py: failed; Backend: tests_backend/test_marker_placement.py: failed; Backend: tests_backend/test_model_assets.py: failed; Backend: tests_backend/test_node_save_validation.py: failed; Backend: tests_backend/test_opening_features.py: failed; Backend: tests_backend/test_opening_orientation.py: failed; Backend: tests_backend/test_opening_repair.py: failed; Backend: tests_backend/test_opening_repair_legacy10.py: failed; Backend: tests_backend/test_plan_commands.py: failed; Backend: tests_backend/test_plan_graph.py: failed; Backend: tests_backend/test_plan_graph_migration.py: failed; Backend: tests_backend/test_plan_graph_source.py: failed; Backend: tests_backend/test_plan_graph_support.py: failed; Backend: tests_backend/test_plan_upload.py: failed; Backend: tests_backend/test_portable_commands.py: failed; Backend: tests_backend/test_portable_recovery.py: failed; Backend: tests_backend/test_previous_data.py: failed; Backend: tests_backend/test_projection.py: failed; Backend: tests_backend/test_radar_geometry.py: failed; Backend: tests_backend/test_radar_validation.py: failed; Backend: tests_backend/test_roof_windows.py: failed; Backend: tests_backend/test_room_appearance.py: failed; Backend: tests_backend/test_room_contact_grid.py: failed; Backend: tests_backend/test_room_opening_host.py: failed; Backend: tests_backend/test_scene_heights.py: failed; Backend: tests_backend/test_settings_device_battery.py: failed; Backend: tests_backend/test_settings_moon.py: failed; Backend: tests_backend/test_settings_signal_visibility.py: failed; Backend: tests_backend/test_space_background_assets.py: failed; Backend: tests_backend/test_structural_upload.py: failed; Backend: tests_backend/test_summary_camera_settings.py: failed; Backend: tests_backend/test_summary_panel.py: failed; Backend: tests_backend/test_support_builds.py: failed; Backend: tests_backend/test_support_config_projection.py: failed; Backend: tests_backend/test_support_diagnostic_values.py: failed; Backend: tests_backend/test_support_lqi_wire.py: failed; Backend: tests_backend/test_support_package.py: failed; Backend: tests_backend/test_support_package_v2.py: failed; Backend: tests_backend/test_support_wire_schema.py: failed; Backend: tests_backend/test_trail_recorder.py: failed; Backend: tests_backend/test_trail_recorder_imports.py: failed; Backend: tests_backend/test_trails.py: failed; Backend: tests_backend/test_vacuum_ecovacs.py: failed; Backend: tests_backend/test_vacuum_history.py: failed; Backend: tests_backend/test_vacuum_live_tail.py: failed; Backend: tests_backend/test_vacuum_paths.py: failed; Backend: tests_backend/test_vacuum_route_validation.py: failed; Backend: tests_backend/test_vacuum_routes.py: failed; Backend: tests_backend/test_vacuum_trail_style.py: failed; Backend: tests_backend/test_validation.py: failed; Backend: tests_backend/test_virtual_lights.py: failed; Backend: tests_backend/test_wall_contact_storage.py: failed; Backend: tests_backend/test_wall_face_lineage.py: failed; Backend: tests_backend/test_wall_node_attach.py: failed; Backend: tests_backend/test_wall_node_connected.py: failed; Backend: tests_backend/test_wall_node_delete.py: failed; Backend: tests_backend/test_wall_node_dependency_carrier.py: failed; Backend: tests_backend/test_wall_node_merge.py: failed; Backend: tests_backend/test_wall_node_move.py: failed; Backend: tests_backend/test_wall_node_parity.py: failed; Backend: tests_backend/test_wall_removal_proof.py: failed; Backend: tests_backend/test_wall_segment_model.py: failed; Backend: tests_backend/test_zigbee_lqi_model.py: failed",
-        "eventId": "release-return-finish:656404ac-c262-4760-95de-ba4d3f66baa0:finish:3:return:return:1825"
-      }
+        "at": 1797441894378,
+        "entry": 2,
+        "detail": "Поведение: test/furniture-assets.test.mjs: failed; Поведение: test/furniture-volume-generator.test.mjs: failed",
+        "eventId": "finish:402ec2b1-0e2b-4858-85ec-6915125ded92:finish:3:return:return:1825"
+      },
+      "reason": "checks-failed"
     }
   },
   "ownerDecisions": {},
@@ -8290,18 +8291,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1825,
-    "worker": "finish",
-    "token": "1037:finish:402ec2b1-0e2b-4858-85ec-6915125ded92:finish:1:admit",
-    "fence": 1037,
-    "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
-    "expectedBase": "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111",
-    "phase": "testing",
-    "admittedAt": 1797441289581,
-    "expiresAt": 1797442179968,
-    "patchId": "68d94b78fb2d9bd95e62ad8f8df23621b0c34e6a"
-  },
+  "active": null,
   "events": {
     "release-return-finish:656404ac-c262-4760-95de-ba4d3f66baa0:finish:2:synchronized": {
       "digest": "ca6ed5dcaaf64f3751d8c26aa43878e7d51350c0ff1d6a8d21e60400e3149230",
@@ -8427,6 +8417,10 @@
       "digest": "256ce67aed366ee743ffbae92fc5f15bd2749141020d1fcf75dac677948e67e7",
       "issue": 1825
     },
+    "finish:402ec2b1-0e2b-4858-85ec-6915125ded92:finish:3:return": {
+      "digest": "42bee91d3653e7a4327a5ca30443508436e19f65ede941624b8ab7c19c7a7c09",
+      "issue": 1825
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8530,6 +8524,26 @@
         "layer": "product",
         "materialSha": "4dd158f237365453214f33b362e15abc23941ba7",
         "phase": "sync"
+      }
+    },
+    "finish:402ec2b1-0e2b-4858-85ec-6915125ded92:finish:3:return:return:1825": {
+      "digest": "42bee91d3653e7a4327a5ca30443508436e19f65ede941624b8ab7c19c7a7c09",
+      "issue": 1825,
+      "message": {
+        "kind": "return",
+        "issue": 1825,
+        "at": 1797441894378,
+        "entry": 2,
+        "notice": {
+          "key": "2:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797441894378,
+          "entry": 2,
+          "detail": "Поведение: test/furniture-assets.test.mjs: failed; Поведение: test/furniture-volume-generator.test.mjs: failed",
+          "eventId": "finish:402ec2b1-0e2b-4858-85ec-6915125ded92:finish:3:return:return:1825"
+        }
       }
     }
   },
