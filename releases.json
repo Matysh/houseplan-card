@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2543,
+  "revision": 2544,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -756610,6 +756610,14 @@
           },
           "reason": "checks-failed"
         }
+      },
+      "announcement": {
+        "tag": "v2.1.3",
+        "digest": "48a3b68e669c1e181924279c9023abb8528fdec125bb62925c262187320b7b0c",
+        "contentDigest": "0a1c658ab918be3c807f5ce84b92aeb0d4c2503d56085581069ff56e2b76ce44",
+        "attempt": 1,
+        "status": "sending",
+        "startedAt": "2026-12-16T17:11:36.128Z"
       }
     }
   },
@@ -764424,7 +764432,8 @@
     "stable213-20261216:publish-verified:completion:30d014b5-0509-454f-9154-d482f48eab5b": "1491f4973ccb8f4321af93431cdca31afd128b945f752e34f900914e0d0c9a05",
     "stable213-20261216:publish-verified:completion:224f4cff-06ad-4aad-9ae1-a6266fc778b2": "9a300f27a3c28f98f070f2676b4175fffba29c165c93ed5a82206b75d40060d5",
     "stable213-20261216:publish-verified:completion:6ad3763e-cd7a-446c-94fd-43dd1cce5f32": "07d76612549c0b58c0623d07185ee29a2c4e9cc6fbebbf86060f805c90cbf48f",
-    "stable213-20261216:publish-verified:completion:f172a8cf-165f-4e62-ae9e-9c4a78ccb785": "5bc86a12f4cdd1f0c64a92d6ba27d661caa5d7a16e540d5b00900ce0669ffbec"
+    "stable213-20261216:publish-verified:completion:f172a8cf-165f-4e62-ae9e-9c4a78ccb785": "5bc86a12f4cdd1f0c64a92d6ba27d661caa5d7a16e540d5b00900ce0669ffbec",
+    "github:49855523080:1:complete:completion:fe211163-b69d-4dd5-872c-bd9a78cb1837": "ecbd95d2d2274c5a3ede3bf67f402db0c6652b4edaf4840cc30f4af3ca94f5ba"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
