@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43628,
+  "revision": 43629,
   "nextTicket": 1035,
   "nextFence": 1035,
   "tasks": {
@@ -7265,7 +7265,16 @@
       "patchId": "7abca5aab2c95fd581cf03ddef913f5e039f95a2",
       "changedFiles": [
         "demo/smoke_webgl_floor_shadows.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261216T060425835-34e1f718",
+        "name": "Тесты для задачи #1823 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-audit-fix-1823/.git/process-next/runs/20261216T060425835-34e1f718/report.json",
+        "materialSha": "094891d97a9c5960c9583d041ee25db254d68982",
+        "status": "passed",
+        "finishedAt": "2026-12-16T06:04:29.316Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8201,14 +8210,18 @@
     "fence": 1034,
     "materialSha": "094891d97a9c5960c9583d041ee25db254d68982",
     "expectedBase": "6bcfb2e0b88d64b47e9059e7579dafc5247b3383",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797401053135,
-    "expiresAt": 1797401358997,
+    "expiresAt": 1797404670187,
     "patchId": "7abca5aab2c95fd581cf03ddef913f5e039f95a2"
   },
   "events": {
     "finish:54935bb9-cafc-4e7c-ba6d-97ce36a0f1be:finish:2:synchronized": {
       "digest": "c4290801676179913d21ba425a6c94f917951109483e59b44152eac47b7cbef0",
+      "issue": 1823
+    },
+    "finish:54935bb9-cafc-4e7c-ba6d-97ce36a0f1be:finish:3:s6-complete": {
+      "digest": "a583f452e2c549643ce64b967f89f9e6e6616bea5a4c3074e4923681ba26327c",
       "issue": 1823
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
