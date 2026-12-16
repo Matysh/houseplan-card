@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2546,
+  "revision": 2547,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -756595,7 +756595,7 @@
           "status": "not-required"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "pending",
           "issue": 1825,
           "branch": "issue/1825-release-return-c2c5542ada1d",
           "worktree": "/home/runner/work/houseplan-card/houseplan-card/artifacts/process-next/return-worktrees/c2c5542ada1d",
@@ -756607,7 +756607,8 @@
               "number": 24,
               "title": "2.2.0"
             }
-          }
+          },
+          "reason": "Return requires an executor correction: checks-failed"
         }
       },
       "announcement": {
@@ -764436,7 +764437,8 @@
     "stable213-20261216:publish-verified:completion:f172a8cf-165f-4e62-ae9e-9c4a78ccb785": "5bc86a12f4cdd1f0c64a92d6ba27d661caa5d7a16e540d5b00900ce0669ffbec",
     "github:49855523080:1:complete:completion:fe211163-b69d-4dd5-872c-bd9a78cb1837": "ecbd95d2d2274c5a3ede3bf67f402db0c6652b4edaf4840cc30f4af3ca94f5ba",
     "github:49855523080:1:complete:completion:afe801d6-1b4a-411d-b7f6-22e7bbb6d198": "370bdccfde2755d4587610aa5252173b4b3773b10509e521786c9ea886e2a6d5",
-    "github:49855523080:1:complete:completion:6b4c6a03-e639-48d4-a710-baf14b5b5b0b": "a389265a8ebb64bfc3d378a911fa1b8fc382549af9b027d6702a2dfb335a9c78"
+    "github:49855523080:1:complete:completion:6b4c6a03-e639-48d4-a710-baf14b5b5b0b": "a389265a8ebb64bfc3d378a911fa1b8fc382549af9b027d6702a2dfb335a9c78",
+    "github:49855523080:1:complete:completion:ce17ec0c-b0de-4e33-8985-2ef0e63b293b": "dc3e51a7c5009eefc4f64ef3a69fd66add9cd9a86c4afd7c15392c308a9447dc"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
