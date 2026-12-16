@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 43625,
-  "nextTicket": 1034,
+  "revision": 43626,
+  "nextTicket": 1035,
   "nextFence": 1034,
   "tasks": {
     "934": {
@@ -7248,6 +7248,20 @@
         "status": "published",
         "sourceSha": "6bcfb2e0b88d64b47e9059e7579dafc5247b3383"
       }
+    },
+    "1823": {
+      "issue": 1823,
+      "track": "ship",
+      "layer": "product",
+      "branch": "codex/1823-doorway-shadow",
+      "materialSha": "094891d97a9c5960c9583d041ee25db254d68982",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1034,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797401048814,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8175,7 +8189,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1823
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8205,6 +8221,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:54935bb9-cafc-4e7c-ba6d-97ce36a0f1be": {
+      "digest": "e8b4c4f99861bc6f7a86b32201a301a63acaa8e15058504c2180062e00c0e436",
+      "issue": 1823,
+      "message": {
+        "kind": "queued",
+        "issue": 1823,
+        "at": 1797401048814,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "094891d97a9c5960c9583d041ee25db254d68982"
       }
     }
   },
