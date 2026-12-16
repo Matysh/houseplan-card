@@ -67,11 +67,11 @@ index 8308b228cfca540b9c8b6c980f36634579465f2c..60cb35051141086a50cc8aaec730f0c8
          if (!marker.id.startsWith(lockPickPrefix)) continue;
          const [x, y] = marker.center, r = marker.diameter * OPENING_LOCK_OUTLINE_RATIO / 2;
 diff --git a/src/direct-wall-geometry.ts b/src/direct-wall-geometry.ts
-index 22e3a09b853a78bcb78ac0e36dc08ebd56baf9e0..1ef45dc9b1b4900ddc149ae76a86dd7f296ac18d 100644
+index 22e3a09b853a78bcb78ac0e36dc08ebd56baf9e0..c6e51a3da672b63f1a295bcb4b00524d6f2b846b 100644
 --- a/src/direct-wall-geometry.ts
 +++ b/src/direct-wall-geometry.ts
 @@ -1,3 +1,4 @@
-+import { mitredHeightPieces, teeHeight, type HeightNode, type HeightPiece } from './wall-height-joints';
++import { sharedHeightPieces, type HeightNode, type HeightPiece } from './wall-height-joints';
  import { geometryWork } from './geometry-work';
  /** ADR #282 stage 4: accepted graph -> finite material domains -> one boundary.
   * No room-ring offsets, topology reconstruction by epsilon, or polygon booleans.
@@ -106,7 +106,7 @@ index 22e3a09b853a78bcb78ac0e36dc08ebd56baf9e0..1ef45dc9b1b4900ddc149ae76a86dd7f
  }
  export function directStructure(source:WallGraphSource,cellCm:number,gridPitch:number):Structure {
    let entries=cache.get(source.graph);if(!entries){entries=new Map();cache.set(source.graph,entries);}
-@@ -341,17 +343,39 @@ export function directWallGeometry(source:WallGraphSource,cellCm:number,gridPitc
+@@ -341,17 +343,37 @@ export function directWallGeometry(source:WallGraphSource,cellCm:number,gridPitc
    const failures=failedExtras+failedComponents;
    return{status:failures?'degraded-extra':'ok',...(failures?{failurePhase:failedComponents?'direct-arrangement' as const:'direct-extra' as const}:{}),coordinateScale:source.scale,geom,components:geom.length?[{id:'primary',geom}]:[],roomGeom,roomComponents:roomGeom.length?[{id:'room-primary',geom:roomGeom}]:[],paperGeom,depthUnits:structure.depth,openingIndex:null,multiWallNodes:structure.nodes,degradedExtraCount:failures};
  }
@@ -119,7 +119,7 @@ index 22e3a09b853a78bcb78ac0e36dc08ebd56baf9e0..1ef45dc9b1b4900ddc149ae76a86dd7f
 +  if(cached)return cached;
 +  const protectedIds=new Set(base.openings.flatMap(op=>openingOwners(base.structure,op)));
 +  for(const cut of base.extra.partitionCuts)protectedIds.add('partition:'+cut.hostId);
-+  const parts=mitredHeightPieces(cutMaterials(base.structure,base.openings,base.extra),base.structure.heightNodes??[],protectedIds);
++  const parts=sharedHeightPieces(cutMaterials(base.structure,base.openings,base.extra),base.structure.heightNodes??[],protectedIds);
 +  heightPieces.set(roomGeom,parts);
 +  return parts;
 +}
@@ -129,7 +129,7 @@ index 22e3a09b853a78bcb78ac0e36dc08ebd56baf9e0..1ef45dc9b1b4900ddc149ae76a86dd7f
 +  const base = retained.get(roomGeom);
 +  if (!base) return [];
 +  const parts = wallHeightPieces(roomGeom,base).map(m => ({
-+    ring: m.poly.map(A.pointNumbers) as number[][], owners: m.owners, ...(m.tee ? {tee:m.tee} : {}),
++    ring: m.poly.map(A.pointNumbers) as number[][], owners: m.owners,
 +  }));
 +  for (const ring of base.extra.columns) parts.push({ ring, owners: [] });
 +  return parts;
@@ -145,9 +145,7 @@ index 22e3a09b853a78bcb78ac0e36dc08ebd56baf9e0..1ef45dc9b1b4900ddc149ae76a86dd7f
 -    ...material, height: Math.max(...material.owners.map(owner => heights.get(owner) ?? inherited)),
 +  const level=(id:string)=>heights.get(id)??inherited;
 +  const materials = wallHeightPieces(roomGeom,base).map(material => ({
-+    ...material, height: material.tee
-+      ? teeHeight(level(material.tee[0]),level(material.tee[1]),level(material.tee[2]),material.tee[3])
-+      : Math.max(...material.owners.map(level)),
++    ...material, height: Math.max(...material.owners.map(level)),
    }));
    const columns = base.extra.columns.map(A.polygon);
    return levels.flatMap(height => {
@@ -349,16 +347,16 @@ index 5dee5eb95eecd4e9d437b0a97b1332a26ec90dbb..7b62a6ef3395d1230df8d72f0fa78ae1
        : customFillOf(s.opening_accent_3d, { c: '#ffffff', a: 1 }),
 diff --git a/src/plan-3d-cutaway.ts b/src/plan-3d-cutaway.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..2424c91b85dab47ffc8a037798756ba863be2aea
+index 0000000000000000000000000000000000000000..f475e4eefae8b8f51feb92e86b388af6118aacfb
 --- /dev/null
 +++ b/src/plan-3d-cutaway.ts
-@@ -0,0 +1,306 @@
-+import { teeHeight, type HeightPiece } from './wall-height-joints';
+@@ -0,0 +1,308 @@
++import type { HeightPiece } from './wall-height-joints';
 +import { BufferAttribute, Camera, Mesh, Vector3 } from 'three';
 +import { isoOpeningMasonryBands, type IsoOpeningBasis } from './iso-openings';
 +
 +type XY = readonly number[];
-+type Ownership = Pick<HeightPiece,'owners'|'tee'>;
++type Ownership = Pick<HeightPiece,'owners'>;
 +type Segment = { id: string; a: XY; b: XY; half: number; full: number };
 +export interface CutawaySource {
 +  cm: number;
@@ -492,10 +490,12 @@ index 0000000000000000000000000000000000000000..2424c91b85dab47ffc8a037798756ba8
 +    }
 +  }
 +
-+  partHeight({owners,tee}:Ownership) {
++  partHeight({owners}:Ownership) {
 +    const height=(id:string)=>this.walls.get(id)?.current??this.source.full;
-+    return tee ? teeHeight(height(tee[0]),height(tee[1]),height(tee[2]),tee[3])
-+      : owners.length===1 ? height(owners[0]) : owners.length ? Math.max(...owners.map(height)) : this.source.full;
++    if(!owners.length)return this.source.full;
++    let top=height(owners[0]);
++    for(let i=1;i<owners.length;i++)top=Math.max(top,height(owners[i]));
++    return top;
 +  }
 +
 +  private leafHeight(w:Wall) {
@@ -1287,10 +1287,10 @@ index a98123fedf8e5a9dd163a17256ffdcff82816869..9a3934754a4544d4710cfe36e22c08da
    'label_temp', 'label_hum', 'label_co2', 'label_lqi', 'label_light',
 diff --git a/src/wall-height-joints.ts b/src/wall-height-joints.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..f86625fd088d9250561eb8172b4adff9c15fad17
+index 0000000000000000000000000000000000000000..a7cdef00e442836541fba512bd34a2951d08e390
 --- /dev/null
 +++ b/src/wall-height-joints.ts
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,120 @@
 +import * as A from './wall-arrangement';
 +import * as Q from './render-exact';
 +
@@ -1303,23 +1303,11 @@ index 0000000000000000000000000000000000000000..f86625fd088d9250561eb8172b4adff9
 +export type HeightPiece = {
 +  poly: A.Polygon;
 +  owners: string[];
-+  // Through arms, stem, and the sector between the two mitres.
-+  tee?: [string, string, string, 'front' | 'back'];
 +};
 +
 +const dot = (a: number[], b: number[]) => a[0]*b[0]+a[1]*b[1];
 +const sub = (a: number[], b: number[]) => [a[0]-b[0], a[1]-b[1]];
 +const perpendicular = (u: number[]) => [-u[1],u[0]];
-+
-+export function teeHeight(a: number, b: number, stem: number, sector: 'front' | 'back') {
-+  // Inside the through wall the stem can only follow the height range
-+  // of the two arms. Equal arms give a flush butt joint in either direction.
-+  if(sector==='front')return Math.min(Math.max(a,b),Math.max(stem,Math.min(a,b)));
-+  // The two through arms agree, or one of them continues the stem.
-+  // Choose an existing level, including while heights cross in animation.
-+  return Math.abs(a-stem)>Math.abs(b-stem) ? a :
-+    Math.abs(b-stem)>Math.abs(a-stem) ? b : Math.max(a,b);
-+}
 +
 +// Use incidence from the exact graph, including unsplit endpoint-on-edge
 +// contacts. A link buried entirely in the joint is not a fourth wall.
@@ -1357,103 +1345,78 @@ index 0000000000000000000000000000000000000000..f86625fd088d9250561eb8172b4adff9
 +  return [a,Q.pointAdd(a,A.numericPoint([normal[1],-normal[0]]))];
 +}
 +
-+// Bisect the two faces at their inside corner. Offsetting each face by
-+// its own half width is important for unequal thicknesses and offset T's.
-+function bisector(a:Arm,b:Arm):Plane {
-+  const cross=a.u[0]*b.u[1]-a.u[1]*b.u[0];
-+  const normal=sub(a.u,b.u);
-+  if(Math.abs(cross)<1e-8) {
-+    // At an in-line height break the diagonal crosses the whole width.
-+    // Reversing the run reverses both axes, preserving the same joint.
-+    const n=perpendicular(a.u);
-+    return plane(a.p,a.u.map((v,k)=>v+n[k]));
-+  }
-+  const sign=Math.sign(cross), na=perpendicular(a.u), nb=perpendicular(b.u);
-+  const da=sign*a.h, db=dot(sub(b.p,a.p),nb)-sign*b.h;
-+  const along=(da*dot(na,nb)-db)/cross;
-+  const corner=a.p.map((v,k)=>v+na[k]*da+a.u[k]*along);
-+  return plane(corner,normal);
++// Keep the full width of every arm across the common footprint. The two
++// faces of each strip delimit where it can contribute its current height.
++function strip(arm:Arm) {
++  const n=perpendicular(arm.u);
++  const faces=[n,n.map(v=>-v)].map(normal=>
++    plane(arm.p.map((v,k)=>v+normal[k]*arm.h),normal));
++  return {arm,faces};
 +}
 +
-+function divider({arms}:Joint) {
-+  const pair=arms.length===3 && arms.find(a=>arms.some(b=>dot(a.u,b.u)<-.999999));
-+  if(pair && arms.every(a=>a.owners.length===1)){
-+    const a=pair, b=arms.find(r=>dot(a.u,r.u)<-.999999)!;
-+    const c=arms.find(r=>r!==a&&r!==b)!;
-+    const left=bisector(a,c), right=bisector(b,c);
-+    const ids:[string,string,string]=[a.owners[0],b.owners[0],c.owners[0]];
-+    // Each bisector starts at the actual meeting of the two faces. The
-+    // chord between them separates the part inside the wall from the
-+    // projecting stem, even for an oblique stem or a change of thickness.
-+    const face:Plane=[left[0],right[0]];
-+    const inside=a.u[0]*c.u[1]-a.u[1]*c.u[0]>0;
-+    return (poly:A.Polygon) => {
-+      const out:HeightPiece[]=[];
-+      for(const l of [true,false]){
-+        const half=A.clip(poly,...left,l);
-+        if(!half.length)continue;
-+        for(const r of [true,false]){
-+          const part=A.clip(half,...right,r);
-+          if(!part.length)continue;
-+          if(l&&r)out.push({poly:part,owners:ids.slice(0,2),tee:[...ids,'back']});
-+          else if(l||r)out.push({poly:part,owners:(l?a:b).owners});
-+          else {
-+            const core=A.clip(part,...face,inside);
-+            const stem=A.clip(part,...face,!inside);
-+            if(core.length)out.push({poly:core,owners:ids.slice(0,2),tee:[...ids,'front']});
-+            if(stem.length)out.push({poly:stem,owners:c.owners});
-+          }
++type Cell = { poly:A.Polygon; covering:Arm[] };
++const crosses=(a:Arm,b:Arm)=>Math.abs(dot(a.u,b.u))<.999999;
++
++function splitOverlap(piece:HeightPiece, strips:ReturnType<typeof strip>[], links:Set<string>):HeightPiece[] {
++  let cells:Cell[]=[{poly:piece.poly,covering:[]}];
++  for(const {arm,faces} of strips){
++    const next:Cell[]=[];
++    for(const cell of cells){
++      let poly=cell.poly;
++      for(const face of faces){
++        const inside=A.clip(poly,...face,false);
++        if(inside!==poly){
++          const outside=A.clip(poly,...face,true);
++          if(outside.length)next.push({poly:outside,covering:cell.covering});
 +        }
++        poly=inside;
++        if(!poly.length)break;
 +      }
-+      return out;
-+    };
-+  }
-+  // Score along each outgoing axis. For a square corner the equality of
-+  // scores is a single 45° plane.
-+  const planes=arms.map((a,i)=>arms.map((b,j)=>{
-+    if(i>=j)return;
-+    if(arms.length===2)return bisector(a,b);
-+    const n=sub(a.u,b.u);
-+    const offset=(b.h-a.h)/dot(n,n);
-+    return plane(a.p.map((v,k)=>v+n[k]*offset),n);
-+  }));
-+  return (poly:A.Polygon) => arms.flatMap(({owners},i)=>{
-+    let piece=poly;
-+    for(let j=0;j<arms.length&&piece.length;j++){
-+      if(i===j)continue;
-+      piece=A.clip(piece,...planes[Math.min(i,j)][Math.max(i,j)]!,i<j);
++      if(poly.length)next.push({poly,covering:[...cell.covering,arm]});
 +    }
-+    return piece.length?[{poly:piece,owners}]:[];
++    cells=next;
++  }
++  // Opposite arms alone are a continuation, not a shared area. Preserve
++  // their original extent on either side of the crossing.
++  // A buried link can also own part of the fan outside the joint.
++  // Leave that part with the adjoining wall, never with the link itself.
++  const original=links.size ? piece.owners.filter(id=>!links.has(id)) : piece.owners;
++  let shared=original.length!==piece.owners.length;
++  const parts=cells.map(({poly,covering})=>{
++    if(!covering.some(arm=>crosses(arm,covering[0]))){
++      const owners=original.length ? original : covering.flatMap(arm=>arm.owners);
++      return {poly,owners:owners.length ? owners : piece.owners};
++    }
++    shared=true;
++    return {poly,owners:[...new Set(covering.flatMap(arm=>arm.owners))]};
 +  });
++  return shared ? parts : [piece];
 +}
 +
-+/** Partition the already cut masonry, never extend the footprint or refill
-+ * a slot. The partition is cached once, independent of the current heights. */
-+export function mitredHeightPieces(materials:HeightPiece[],nodes:HeightNode[],protectedIds:Set<string>){
++/** Split existing masonry once, after openings have been subtracted.
++ * Static and moving walls both use the maximum height of each cell's owners. */
++export function sharedHeightPieces(materials:HeightPiece[],nodes:HeightNode[],protectedIds:Set<string>){
 +  let pieces=materials;
-+  for(const node of joints(nodes,protectedIds)){
-+    const {arms,p,links}=node;
-+    // Leave very acute junctions to the finite, bounded plan chamfer.
-+    if(arms.some((a,i)=>arms.slice(i+1).some(b=>dot(a.u,b.u)>.94)))continue;
++  for(const {arms,p,links} of joints(nodes,protectedIds)){
 +    const ids=new Set([...links,...arms.flatMap(r=>r.owners)]);
-+    if(ids.size<2)continue;
++    if(ids.size<2 || !arms.some(a=>crosses(a,arms[0])))continue;
 +    const radius=4*Math.max(...arms.map(r=>r.h));
-+    const split=divider(node);
++    const strips=arms.map(strip);
 +    pieces=pieces.flatMap(piece=>{
-+      if(piece.tee || !piece.owners.every(id=>ids.has(id)))return [piece];
++      if(!piece.owners.every(id=>ids.has(id)))return [piece];
 +      const [x,y,X,Y]=A.bounds(piece.poly);
 +      if(x>p[0]+radius||X<p[0]-radius||y>p[1]+radius||Y<p[1]-radius)return [piece];
-+      return split(piece.poly);
++      return splitOverlap(piece,strips,links);
 +    });
 +  }
 +  return pieces;
 +}
 diff --git a/test/plan-3d-cutaway.test.mjs b/test/plan-3d-cutaway.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..475e71cf9e7cedbf77f05577454003535c23edea
+index 0000000000000000000000000000000000000000..2c77164cc1c8373ce176afb8a0d812c1ecef125b
 --- /dev/null
 +++ b/test/plan-3d-cutaway.test.mjs
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,352 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { ForegroundCut } from '../test-build/plan-3d-cutaway.js';
@@ -1665,7 +1628,7 @@ index 0000000000000000000000000000000000000000..475e71cf9e7cedbf77f0557745400353
 +  assert.equal(selected.has(r),false);
 +});
 +
-+test('the 5 cm offset by the stair on the second floor has one diagonal across the 30 cm return, static and moving',async()=>{
++test('2nd floor stairs: the taller wall spans the offset T and the adjacent L at its own width',async()=>{
 +  const {readFileSync}=await import('node:fs');
 +  const {config}=JSON.parse(readFileSync(new URL('../demo/ui-lab/default-plan/fixture.json',import.meta.url)));
 +  const {spaceModels}=await import('../test-build/space-geometry.js');
@@ -1686,7 +1649,7 @@ index 0000000000000000000000000000000000000000..475e71cf9e7cedbf77f0557745400353
 +    Math.round((x-point[0])/cm*1000)/1000,Math.round((y-point[1])/cm*1000)/1000
 +  ]))).filter(([x,y])=>Math.abs(x)<160&&Math.abs(y)<70);
 +  const corners=shape=>[...new Set(outline(shape).map(p=>p.join(',')))].sort();
-+  const expected=['-15,15','15,-15','135,-15','105,15'].sort();
++  const expected=['-15,15','-15,-15','135,-15','135,15'].sort();
 +  assert.deepEqual(corners(scene.wallHeightFootprints.at(-1).geometry),expected);
 +  assert.equal(scene.cutaway.parts.some(p=>p.owners.includes(wall(2096).id)),false);
 +  const snapped=p=>p.ring.map(row=>row.map(v=>Math.round(v*1e5)/1e5));
@@ -1695,17 +1658,17 @@ index 0000000000000000000000000000000000000000..475e71cf9e7cedbf77f0557745400353
 +  assert.deepEqual(corners(high()),expected);
 +  // Reverse the high and low sides, including the unequal-width leg.
 +  for(const w of cut.walls.values())w.current=w===wall(2071)?w.full:15*cm;
-+  const edge=outline(high());
-+  assert.ok(edge.length>=2);
-+  assert.ok(edge.every(([x,y])=>y-x===10));
++  assert.deepEqual(corners(high()),['15,-5','15,15']);
++  for(const w of cut.walls.values())w.current=w===wall(2097)?w.full:15*cm;
++  assert.deepEqual(corners(high()),['-15,15','15,15']);
 +  const diagonal=view(6000,7000,6000,true);
 +  diagonal.zoom=.1;diagonal.updateProjectionMatrix();
 +  cut.pose(diagonal,false,true,0);
 +  assert.ok([2092,2097,2083].every(id=>wall(id).low));
 +});
 +
-+test('a T stays flush both when lowering the stem and when lowering the through wall, including the moving frames',async()=>{
-+  const {mitredHeightPieces}=await import('../test-build/wall-height-joints.js');
++test('a T gives the entire overlap to the highest arm during the transition, for split and unsplit through walls',async()=>{
++  const {sharedHeightPieces}=await import('../test-build/wall-height-joints.js');
 +  const {polygon,pointNumbers}=await import('../test-build/wall-arrangement.js');
 +  const {union}=await import('polyclip-ts');
 +  for(const direction of [1,-1])for(const stemHalf of [6,15,20])for(const unsplit of [true,false]){
@@ -1715,7 +1678,7 @@ index 0000000000000000000000000000000000000000..475e71cf9e7cedbf77f0557745400353
 +    const raw=arms.map(({owners,u:[x,y],h})=>({owners,poly:polygon([
 +      [-y*h,x*h],[120*x-y*h,120*y+x*h],[120*x+y*h,120*y-x*h],[y*h,-x*h]
 +    ])}));
-+    const parts=mitredHeightPieces(raw,[{p,arms}],new Set()).map(({poly,...piece})=>({...piece,ring:poly.map(pointNumbers)}));
++    const parts=sharedHeightPieces(raw,[{p,arms}],new Set()).map(({poly,...piece})=>({...piece,ring:poly.map(pointNumbers)}));
 +    const segments=arms.map(({owners,u,h})=>({id:owners[0],a:p,b:u.map(v=>v*120),half:h,full:140}));
 +    const cut=new ForegroundCut({...source,segments,parts},[],'nearest');
 +    const cornersAbove=z=>{
@@ -1724,7 +1687,7 @@ index 0000000000000000000000000000000000000000..475e71cf9e7cedbf77f0557745400353
 +      assert.equal(shape[0].length,1);
 +      return [...new Set(shape[0][0].map(pt=>pt.join(',')))].sort();
 +    };
-+    const stemCorners=[-stemHalf,stemHalf].flatMap(x=>[15,120].map(y=>[x,direction*y].join(','))).sort();
++    const stemCorners=[-stemHalf,stemHalf].flatMap(x=>[-15,120].map(y=>[x,direction*y].join(','))).sort();
 +    for(const z of [139,83,15,50,128]){
 +      cut.walls.get(a).current=cut.walls.get(b).current=140;
 +      cut.walls.get(c).current=z;
@@ -1732,6 +1695,77 @@ index 0000000000000000000000000000000000000000..475e71cf9e7cedbf77f0557745400353
 +      cut.walls.get(a).current=cut.walls.get(b).current=z;
 +      cut.walls.get(c).current=140;
 +      assert.deepEqual(cornersAbove(z),stemCorners);
++      if(unsplit)continue;
++      // A height change on the main run must never turn this into an L mitre.
++      for(const sign of [-1,1]){
++        cut.walls.get(a).current=sign<0?140:z;
++        cut.walls.get(b).current=sign>0?140:z;
++        cut.walls.get(c).current=z;
++        const rect=[-sign*stemHalf,sign*120].flatMap(x=>[-15,15].map(y=>[x,y].join(',')));
++        assert.deepEqual(cornersAbove(z),rect.sort());
++        cut.walls.get(c).current=140;
++        const outline=[[sign*120,-15],[sign*120,15],[-sign*stemHalf,-15*direction],
++          [sign*stemHalf,15*direction],[-stemHalf,120*direction],[stemHalf,120*direction]];
++        assert.deepEqual(cornersAbove(z),outline.map(p=>p.join(',')).sort());
++      }
 +    }
++  }
++});
++
++test('in-line cuts stay square, an L and a crossing include the entire shared area in the higher wall',async()=>{
++  const {sharedHeightPieces}=await import('../test-build/wall-height-joints.js');
++  const {polygon,pointNumbers}=await import('../test-build/wall-arrangement.js');
++  const {union}=await import('polyclip-ts');
++  for(const [dirs,end] of [
++    [[[1,0],[-1,0]],[[0,-10],[0,10]]],
++    [[[1,0],[0,1]],[[-10,-10],[-10,10]]],
++    [[[1,0],[-1,0],[0,1],[0,-1]],[[-10,-10],[-10,10]]],
++  ]){
++    const p=[0,0], arms=dirs.map((u,i)=>({u,h:10,length:120,owners:[String(i)]}));
++    const raw=arms.map(({owners,u:[x,y]})=>({owners,poly:polygon([
++      [-10*y,10*x],[120*x-10*y,120*y+10*x],[120*x+10*y,120*y-10*x],[10*y,-10*x]
++    ])}));
++    if(dirs.length===2 && dirs[1][1])raw.push({poly:polygon([p,[-10,0],[-10,-10],[0,-10]]),owners:['0','1']});
++    const segments=arms.map(({u,owners})=>({id:owners[0],a:p,b:u.map(v=>v*120),half:10,full:140}));
++    for(const order of [arms,arms.slice().reverse()]){
++      const parts=sharedHeightPieces(raw,[{p,arms:order}],new Set()).map(({poly,...piece})=>({...piece,ring:poly.map(pointNumbers)}));
++      const cut=new ForegroundCut({...source,segments,parts},[],'nearest');
++      for(const w of cut.walls.values())w.current=w.id==='0'?140:15;
++      const shape=union(parts.filter(part=>cut.partHeight(part)>15).map(part=>[part.ring]));
++      assert.equal(shape.length,1);
++      const points=shape[0][0].slice(0,-1).map(p=>p.join(',')).sort();
++      assert.deepEqual(points,[...end,[120,-10],[120,10]].map(p=>p.join(',')).sort());
++    }
++  }
++});
++
++test('unequal L arms exchange the whole overlap when their heights cross, without a notch or a diagonal',async()=>{
++  const {sharedHeightPieces}=await import('../test-build/wall-height-joints.js');
++  const {polygon,pointNumbers}=await import('../test-build/wall-arrangement.js');
++  const {union}=await import('polyclip-ts');
++  const p=[0,0], arms=[
++    {owners:['horizontal'],u:[1,0],h:15,length:120},
++    {owners:['vertical'],u:[0,1],h:6,length:120}
++  ];
++  const rect=(x,y,X,Y)=>[[x,y],[X,y],[X,Y],[x,Y]];
++  const raw=[
++    {owners:arms[0].owners,poly:polygon(rect(0,-15,120,15))},
++    {owners:arms[1].owners,poly:polygon(rect(-6,0,6,120))},
++    {owners:arms.flatMap(arm=>arm.owners),poly:polygon(rect(-6,-15,0,0))}
++  ];
++  const segments=arms.map(({owners,u,h})=>({id:owners[0],a:p,b:u.map(v=>v*120),half:h,full:140}));
++  const parts=sharedHeightPieces(raw,[{p,arms}],new Set()).map(({poly,owners})=>({ring:poly.map(pointNumbers),owners}));
++  const cut=new ForegroundCut({...source,segments,parts},[],'nearest');
++  const sorted=pts=>pts.map(pt=>pt.join(',')).sort();
++  for(const x of [140,100,77.51,77.5,77.49,60,15]){
++    const y=155-x;
++    cut.walls.get('horizontal').current=x;
++    cut.walls.get('vertical').current=y;
++    const high=union(parts.filter(part=>cut.partHeight(part)===Math.max(x,y)).map(part=>[part.ring]));
++    assert.equal(high.length,1);
++    assert.equal(high[0].length,1);
++    const expected=x===y ? [[-6,-15],[120,-15],[120,15],[6,15],[6,120],[-6,120]]
++      : x>y ? rect(-6,-15,120,15) : rect(-6,-15,6,120);
++    assert.deepEqual(sorted(high[0][0].slice(0,-1)),sorted(expected));
 +  }
 +});
