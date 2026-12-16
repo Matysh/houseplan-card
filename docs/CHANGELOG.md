@@ -3,6 +3,9 @@
 ## Unreleased
 
 - The browser test now detects overlapping hit areas on corner and side handles of furniture. [#1819](https://github.com/Matysh/houseplan-card/issues/1819)
+
+- The GLB tab recovery browser test allows the cold panel start enough time on the slower GitHub runner; recovery checks keep their limits. [#1827](https://github.com/Matysh/houseplan-card/issues/1827)
+
 ## v2.1.3 — 2026-12-16
 
 - Descending stairs open into the floor in 3D. Spiral stairs support independent ascent and winding directions (#1787).

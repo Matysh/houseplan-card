@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1827,
+  "baseStable": "v2.1.3",
+  "category": "infra",
+  "rationale": "Only a browser smoke wait changes. Product behavior is unchanged.",
+  "summary": {
+    "ru": "Браузерный тест восстановления GLB больше не падает по таймауту холодного запуска на раннере GitHub.",
+    "en": "The GLB recovery browser test no longer times out on the cold start on the GitHub runner."
+  }
+}

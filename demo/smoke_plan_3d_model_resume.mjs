@@ -32,10 +32,14 @@ const inspectModel = () => {
   return { triangles, space: element._space, fetches: window.__modelFiles.length };
 };
 const modelState = () => page.evaluate(() => window.__inspectTabModel());
-const ready = (name, count) => page.waitForFunction(({ triangles, count }) => {
+const ready = (name, count, timeout = 15_000) => page.waitForFunction(({ triangles, count }) => {
   const state = window.__inspectTabModel();
   return state?.triangles === triangles && state.fetches === count;
-}, { triangles: name === 'healthy' ? row.model.triangles : 0, count }, { timeout: 15_000 });
+}, { triangles: name === 'healthy' ? row.model.triangles : 0, count }, { timeout });
+// #1827: the cold panel start builds the floor, its geometry worker and the
+// GLB. About 4 s in WSL, it exceeds 15 s on a loaded hosted runner.
+// Recovery phases below stay warm and keep the 15 s bound.
+const COLD_START_MS = 60_000;
 const remountWithFailure = () => page.evaluate(() => {
   window.__modelTabVisibility(true);
   window.__modelUnavailable = true;
@@ -102,7 +106,7 @@ try {
     window.__mountModelTab();
   }, { data: options, row, bytes: [...bytes], space: space.id, stock: chairFixture() });
   await stage.waitFor({ timeout: 30_000 });
-  await ready('healthy', 1);
+  await ready('healthy', 1, COLD_START_MS);
   const first = await modelState();
   assert.equal(first?.triangles, row.model.triangles);
   assert.equal(first?.space, space.id);
