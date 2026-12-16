@@ -78,12 +78,22 @@ try {
   const left = await hover(p.left), right = await hover(p.right);
   result.leftRoom = left.room === 'left' && left.title === 'Source' && left.outline && left.tint;
   result.rightRoom = right.room === 'right' && right.title === 'Receiving room' && right.outline && right.tint;
+  // Sample the opaque stroke on the displayed mesh, not a position in the
+  // invalidation key (which also includes geometry such as stairwells).
   const accent = () => page.evaluate(() => {
-    const host = window.__card._plan3dHost;
-    return { color: host.world.roomHoverKey?.[2], reads: window.__hp1712AccentReads };
+    const scene = window.__card._plan3dHost.viewport.painted.scene;
+    const paint = scene.getObjectByName('room-hover-outline')?.material.map.image;
+    const data = paint?.getContext('2d').getImageData(0, 0, paint.width, paint.height).data;
+    let color = null;
+    for (let i = 0; data && i < data.length; i += 4) {
+      if (data[i + 3] !== 255) continue;
+      color = Array.from(data.subarray(i, i + 3)).join(',');
+      break;
+    }
+    return { color, reads: window.__hp1712AccentReads };
   });
   const firstAccent = await accent();
-  result.initialHoverUsesThemeAccent = firstAccent.color === 'rgb(25, 184, 91)';
+  result.initialHoverUsesThemeAccent = firstAccent.color === '25,184,91';
   await page.evaluate(async () => {
     const card = window.__card;
     for (let frame = 0; frame < 2; frame++) {
@@ -99,8 +109,11 @@ try {
     card.style.setProperty('--hp-accent', '#b13b71');
     card.requestUpdate();
   });
-  await page.waitForFunction(() => window.__card._plan3dHost.world.roomHoverKey?.[2] === 'rgb(177, 59, 113)');
-  result.themeChangeRefreshesActiveHover = (await accent()).reads === unchangedAccent.reads + 1;
+  await page.waitForFunction(previous => window.__hp1712AccentReads > previous, unchangedAccent.reads);
+  await page.evaluate(() => window.__hpTest.settled());
+  const changedAccent = await accent();
+  result.themeChangeRefreshesActiveHover = changedAccent.color === '177,59,113'
+    && changedAccent.reads === unchangedAccent.reads + 1;
   const deviceTarget = page.locator('[data-hp="device"][data-id="d_light1"][data-hp-3d-native]').first();
   const device = await deviceTarget.boundingBox();
   assert.ok(device, 'the native 3D device hit target is visible');
