@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43627,
+  "revision": 43628,
   "nextTicket": 1035,
   "nextFence": 1035,
   "tasks": {
@@ -7261,7 +7261,11 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797401048814,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "7abca5aab2c95fd581cf03ddef913f5e039f95a2",
+      "changedFiles": [
+        "demo/smoke_webgl_floor_shadows.mjs"
+      ]
     }
   },
   "ownerDecisions": {},
@@ -8196,12 +8200,17 @@
     "token": "1034:finish:54935bb9-cafc-4e7c-ba6d-97ce36a0f1be:finish:1:admit",
     "fence": 1034,
     "materialSha": "094891d97a9c5960c9583d041ee25db254d68982",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "6bcfb2e0b88d64b47e9059e7579dafc5247b3383",
+    "phase": "testing",
     "admittedAt": 1797401053135,
-    "expiresAt": 1797401353135
+    "expiresAt": 1797401358997,
+    "patchId": "7abca5aab2c95fd581cf03ddef913f5e039f95a2"
   },
   "events": {
+    "finish:54935bb9-cafc-4e7c-ba6d-97ce36a0f1be:finish:2:synchronized": {
+      "digest": "c4290801676179913d21ba425a6c94f917951109483e59b44152eac47b7cbef0",
+      "issue": 1823
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
