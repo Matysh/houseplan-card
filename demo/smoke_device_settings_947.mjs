@@ -58,7 +58,14 @@ try{
    out.radius_filled_but_not_materialized=await dialog.locator('#marker-glow-radius').inputValue().then(v=>Number(v)>0)&&await page.evaluate(()=>window.__card._markerDialog.glowRadius==='');
    const radiusField=dialog.locator('.hpf-field:has(#marker-glow-radius)');
    out.radius_caption_describes_inheritance=!(await radiusField.locator('.hpf-hint').innerText()).includes('Пусто:');
-   out.radius_help_explains_override_and_clear=await radiusField.locator('hp-help').evaluate(el=>/Введите другой радиус/.test(el.text)&&/Очистите поле/.test(el.text));
+   const radiusHelp=await radiusField.locator('hp-help').evaluate(el=>el.text.replace(/\s+/g,' '));
+   out.radius_help_explains_plan_modes=/2D и Static.*размер пятна/.test(radiusHelp)&&/3D.*усиливает свет/.test(radiusHelp);
+   out.radius_help_explains_override_and_clear=/Очистите поле.*общий радиус для лампы.*30 см для LED-ленты/.test(radiusHelp);
+   const radiusInput=dialog.locator('#marker-glow-radius');
+   await radiusInput.fill('2');await tick();
+   out.radius_override_is_personal=await page.evaluate(()=>Number(window.__card._markerDialog.glowRadius)===2);
+   await radiusInput.fill('');await tick();
+   out.radius_clear_removes_override=await page.evaluate(()=>window.__card._markerDialog.glowRadius==='');
    await section('actions');out.control_friendly_name=(await dialog.locator('.hpf-chip').allTextContents()).some(t=>t.includes('Потолочная лампа')&&!t.includes('light.living_ceiling'));
    await dialog.locator('#marker-controls-filter').fill('Торшер');await tick();
    await dialog.getByRole('option',{name:/Торшер/}).first().click();await tick();
