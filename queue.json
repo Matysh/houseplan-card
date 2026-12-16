@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 43452,
-  "nextTicket": 1031,
+  "revision": 43453,
+  "nextTicket": 1032,
   "nextFence": 1031,
   "tasks": {
     "934": {
@@ -7145,6 +7145,20 @@
         "sourceSha": "a19ae03e1ca9302a510662652de35d429d3e2858"
       }
     },
+    "1819": {
+      "issue": 1819,
+      "track": "ship",
+      "layer": "product",
+      "branch": "fix/1819-furniture-corner-guard",
+      "materialSha": "961a270e2d53fd5c7461e46b891a8747102263ca",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1031,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797399007634,
+      "reviewEntry": 1
+    },
     "1820": {
       "issue": 1820,
       "branch": "issue/1820-release-return-21c0aa0e26be",
@@ -8105,7 +8119,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1819
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8135,6 +8151,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:a83a71fc-37a7-4074-9bf6-ac7dc7787c84": {
+      "digest": "0b2f27dd170ee53fbba267f35c918208c7f592cd9e5d2eea7f3631d327bd1164",
+      "issue": 1819,
+      "message": {
+        "kind": "queued",
+        "issue": 1819,
+        "at": 1797399007634,
+        "entry": 1,
+        "track": "ship",
+        "layer": "product",
+        "materialSha": "961a270e2d53fd5c7461e46b891a8747102263ca"
       }
     }
   },
