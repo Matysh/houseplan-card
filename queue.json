@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43454,
+  "revision": 43455,
   "nextTicket": 1032,
   "nextFence": 1032,
   "tasks": {
@@ -7157,7 +7157,15 @@
       "queued": false,
       "status": "S6-in-progress",
       "readyAt": 1797399007634,
-      "reviewEntry": 1
+      "reviewEntry": 1,
+      "patchId": "1f848f32132d39790b59f4f5f362c8afc320b20e",
+      "changedFiles": [
+        "demo/smoke_furniture_polish.mjs",
+        "docs/CHANGELOG.md",
+        "docs/CHANGELOG.ru.md",
+        "docs/release-ledger/v2.1.2/1819.json",
+        "scripts/mutation-registry.mjs"
+      ]
     },
     "1820": {
       "issue": 1820,
@@ -8126,12 +8134,17 @@
     "token": "1031:finish:a83a71fc-37a7-4074-9bf6-ac7dc7787c84:finish:1:admit",
     "fence": 1031,
     "materialSha": "961a270e2d53fd5c7461e46b891a8747102263ca",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "495936eb57f33fb84a96981891110530bce22067",
+    "phase": "testing",
     "admittedAt": 1797399011561,
-    "expiresAt": 1797399311561
+    "expiresAt": 1797399321335,
+    "patchId": "1f848f32132d39790b59f4f5f362c8afc320b20e"
   },
   "events": {
+    "finish:a83a71fc-37a7-4074-9bf6-ac7dc7787c84:finish:2:synchronized": {
+      "digest": "dad58c4e8274e9dc6c34be68a869c88ce3299bbd1965a55cd82466b8ba66dd27",
+      "issue": 1819
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
