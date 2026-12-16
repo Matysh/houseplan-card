@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43548,
+  "revision": 43549,
   "nextTicket": 1034,
   "nextFence": 1034,
   "tasks": {
@@ -7228,7 +7228,10 @@
       "patchId": "2c083ec62f4a6a4a935458e9d25826dd1462a512",
       "changedFiles": [
         "demo/smoke_iso_room_hover.mjs"
-      ]
+      ],
+      "automationError": "automation-error",
+      "automationSince": 1797399970264,
+      "automationDetail": "Queue remained busy; retry the same event ID"
     }
   },
   "ownerDecisions": {},
@@ -8176,6 +8179,10 @@
     },
     "finish:f363bdf3-7856-4723-a4e4-5513715d3271": {
       "digest": "8f99286d1250d9381b8bd3d6ab1f405a1dc9afbde80ede0495c5c807402f9c5a",
+      "issue": 1822
+    },
+    "finish:e52fd673-f7bd-4494-9d99-6cd48a1190be:finish:3:automation-pending": {
+      "digest": "3080867faf72982e857e9b45ba8eeb51144cab39837910f01e5d0eed635e3404",
       "issue": 1822
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
