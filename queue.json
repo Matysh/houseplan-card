@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43522,
+  "revision": 43523,
   "nextTicket": 1033,
   "nextFence": 1033,
   "tasks": {
@@ -7194,9 +7194,15 @@
       "changedFiles": [
         "demo/smoke_device_settings_947.mjs"
       ],
-      "automationError": "automation-error",
-      "automationSince": 1797399788575,
-      "automationDetail": "Queue remained busy; retry the same event ID"
+      "s6": {
+        "id": "20261216T054415982-cb766718",
+        "name": "Тесты для задачи #1821 (перед слиянием)",
+        "reportPath": "/home/sergey/hp-audit-fix-1821/.git/process-next/runs/20261216T054415982-cb766718/report.json",
+        "materialSha": "526aed360ac9593a88f0da39baa93b136687f946",
+        "status": "passed",
+        "finishedAt": "2026-12-16T05:44:19.529Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8132,9 +8138,9 @@
     "fence": 1032,
     "materialSha": "526aed360ac9593a88f0da39baa93b136687f946",
     "expectedBase": "961a270e2d53fd5c7461e46b891a8747102263ca",
-    "phase": "testing",
+    "phase": "ready-to-merge",
     "admittedAt": 1797399726538,
-    "expiresAt": 1797400145430,
+    "expiresAt": 1797403460687,
     "patchId": "0146f96a12c6f46eb8894f5f2a552debb43afb70"
   },
   "events": {
@@ -8160,6 +8166,10 @@
     },
     "finish:cd7836e9-8851-4d1b-9a91-268bf39df217": {
       "digest": "ecfc385c7dfe0ff39ae7cace77be8ebde24501400dafbdc7505d158342c50df2",
+      "issue": 1821
+    },
+    "finish:49860823-fd98-4898-ae10-f09d0bbc8368:finish:4:s6-complete": {
+      "digest": "4c946cc65ef7bfd8d286a02aab49e72618b9b03f2d3c279338d5cf975e8afc19",
       "issue": 1821
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
