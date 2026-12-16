@@ -7,7 +7,11 @@ page.setDefaultTimeout(12000);
 const out={},dir='artifacts/settings-mobile';mkdirSync(dir,{recursive:true});
 const dialog=page.locator('houseplan-card hp-dialog[data-kind=marker]');
 const tick=()=>page.evaluate(()=>window.__hpTest.settled());
-const saved=()=>page.evaluate(()=>structuredClone(window.__card._serverCfg));
+const saved=()=>page.evaluate(async()=>{
+ await window.__hpTest.settled();
+ await window.__hpTest.waitForWrites();
+ return structuredClone(window.__card._serverCfg);
+});
 const close=async()=>{await dialog.locator('.hpf-footer [data-hp=dialog-cancel]').click();const confirm=page.locator('houseplan-card hp-dialog[data-kind=confirm]');if(await confirm.count())await confirm.locator('[data-hp=dialog-confirm]').click();await dialog.waitFor({state:'detached'});};
 const section=async id=>{const mobile=dialog.locator('.hpf-settings-mobile');if(await mobile.isVisible())await mobile.locator('select').selectOption(id);else await dialog.locator(`[data-section-target=${id}]`).click();await tick();};
 try{
@@ -75,7 +79,9 @@ try{
    out.confirmation_help_is_contextual=await dialog.locator('#marker-tap-confirm').evaluate(el=>!!el.closest('.hpf-toggle').querySelector('hp-help[instant]')&&!el.closest('.hpf-toggle').querySelector('.hpf-toggle-caption'));
    await section('details');out.model_link_share_stacked_divider=await dialog.locator('#marker-link').evaluate(el=>getComputedStyle(el.closest('.hpf-section')).borderTopWidth==='1px');
    // Return to the exact approved values before visual capture.
-   await close();await openSettingsDeviceDialog(page,id);
+   await close();
+   out.cancel_after_radius_edit_keeps_all_data=JSON.stringify(await saved())===JSON.stringify(original);
+   await openSettingsDeviceDialog(page,id);
   }
   if(name==='climate')out.unavailable_stays_dash=(await dialog.locator('hp-device-preview .valtext').textContent()).trim()==='—';
   if(name==='vacuum')out.vacuum68and34=(await dialog.locator('hp-device-preview .valtext').textContent()).includes('68')&&(await dialog.locator('hp-device-preview .value-badge').textContent()).includes('34');
