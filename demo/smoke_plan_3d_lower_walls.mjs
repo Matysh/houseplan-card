@@ -17,15 +17,23 @@ const { config: lab } = JSON.parse(readFileSync(new URL('./ui-lab/default-plan/f
 const canvas = 'houseplan-card canvas[data-hp-plan-3d-ready]';
 const timing = process.argv.includes('--timing');
 
-function scene(mode) {
+// Gestures use the light paint fixture: the product abandons a 3D first
+// frame after 12 s, which two saturated scenes on a shared two-core runner
+// can exceed. Frame costs use the saturated UI Lab ground floor.
+function scene(mode, saturated = false) {
   return startIsoPaintScene({
     width: 1100, height: 800, dpr: 1, reducedMotion: 'no-preference', hasTouch: true,
     browserArgs: ['--enable-unsafe-swiftshader'],
     configureFixture(fixture) {
+      const extra = { transparent_walls_3d: true, ...(mode ? { lower_walls_3d: mode } : {}) };
+      if (!saturated) {
+        const [first, ...rest] = fixture.config.spaces;
+        fixture.config.spaces = [{ ...first, settings: { ...first.settings, ...extra } }, ...rest];
+        return;
+      }
       fixture.config.model_version = lab.model_version;
-      fixture.config.spaces = lab.spaces.map(space => space.id !== 'lab_ground' ? space : {
-        ...space, settings: { ...space.settings, transparent_walls_3d: true, ...(mode ? { lower_walls_3d: mode } : {}) },
-      });
+      fixture.config.spaces = lab.spaces.map(space => space.id !== 'lab_ground' ? space
+        : { ...space, settings: { ...space.settings, ...extra } });
     },
   });
 }
@@ -47,18 +55,24 @@ const rest = page => page.waitForFunction(() => {
 });
 const signature = async page => (await read(page)).signature;
 const changed = (page, before) => page.waitForFunction(s => window.__isoPaint._plan3dHost.world.cut.signature !== s,
-  before, { timeout: 15000 });
+  before, { timeout: 60000 });
+// The presented camera, independent of the cut.
+const camera = page => page.evaluate(() => window.__isoPaint._plan3dHost.frame?.camera.matrixWorld.elements.join(','));
+const moved = (page, before) => page.waitForFunction(k =>
+  window.__isoPaint._plan3dHost.frame?.camera.matrixWorld.elements.join(',') !== k, before, { timeout: 60000 });
+const frames = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
 async function instrument(page) {
   return page.evaluate(() => {
     const host = window.__isoPaint._plan3dHost, world = host.world, cut = world.cut;
     // The smoke itself knows when a gesture is held and when the last zoom
     // step arrived; the invariant does not trust the host's own flags.
-    const record = window.__lowerWalls = { poses: [], quietHeld: 0, quietZoom: 0, holding: false, lastDolly: -Infinity,
+    const record = window.__lowerWalls = { poses: [], quietHeld: 0, quietZoom: 0, holding: false, lastDolly: -Infinity, lastMove: -Infinity,
       rebuilds: 0, compose: [], onPose: [], draws: [], paints: [], phase: 'idle' };
     const navigate = host.navigate.bind(host);
     host.navigate = (kind, ...args) => {
       if (kind === 'dolly') record.lastDolly = performance.now();
+      if (kind === 'pan' || kind === 'pinch') record.lastMove = performance.now();
       return navigate(kind, ...args);
     };
     if (cut) {
@@ -91,15 +105,17 @@ async function instrument(page) {
     // WebGL draw plus backing-store copy (Plan3dViewport.drawMs).
     const draw = host.draw.bind(host);
     host.draw = (...args) => {
+      // A full (not camera-only) draw is where the 160 ms quality timer
+      // used to pose the cut. Count it while a gesture is held or a zoom
+      // series continues; lighting repaints are copies and do not count.
+      if (args[1] === false && record.holding && performance.now() - record.lastMove >= 150) record.quietHeld++;
+      if (args[1] === false && performance.now() - record.lastDolly < 380) record.quietZoom++;
       const start = performance.now();
       draw(...args);
       record.draws.push([record.phase, performance.now() - start]);
     };
     const onPaint = host.viewport.onPaint;
     host.viewport.onPaint = frame => {
-      // The quality timer repainted a held gesture at full quality.
-      if (!frame.motion && record.holding) record.quietHeld++;
-      if (!frame.motion && performance.now() - record.lastDolly < 380) record.quietZoom++;
       record.paints.push([record.phase, host.viewport.drawMs, !!world.cut?.active]);
       onPaint(frame);
     };
@@ -153,7 +169,7 @@ const on = await scene('nearest');
 try {
   const { page } = on;
   const view = page.locator(canvas);
-  await view.waitFor();
+  await view.waitFor({ timeout: 120000 }); // a cold software-rendered first frame on a shared runner
   await rest(page);
   const first = await instrument(page);
   assert.ok(first.cut && first.signature, 'the ground floor has a camera cut with a first pose');
@@ -174,7 +190,7 @@ try {
   await hold(page, true);
   await page.mouse.down({ button: 'right' });
   await page.mouse.move(x - 90, y + 40, { steps: 6 });
-  await page.waitForFunction(() => window.__lowerWalls.quietHeld > 0, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.__lowerWalls.quietHeld > 0, null, { timeout: 60000 });
   assert.equal(await signature(page), before, 'a held pan does not pose the cut');
   await hold(page, false);
   await page.mouse.up({ button: 'right' });
@@ -198,11 +214,17 @@ try {
   });
   const quietBeforeTouch = await page.evaluate(() => window.__lowerWalls.quietHeld);
   before = await signature(page);
+  const still = await camera(page);
   await hold(page, true);
+  // Each contact change gets its own frames: a slow runner must not
+  // coalesce the whole gesture before the card has seen both fingers.
   await touch('touchStart', [[x - 60, y], [x + 60, y]]);
+  await frames(page);
   await touch('touchMove', [[x - 60, y + 30], [x + 60, y + 30]]);
+  await frames(page);
   await touch('touchMove', [[x - 95, y + 30], [x + 95, y + 30]]);
-  await page.waitForFunction(n => window.__lowerWalls.quietHeld > n, quietBeforeTouch, { timeout: 15000 });
+  await moved(page, still);
+  await page.waitForFunction(n => window.__lowerWalls.quietHeld > n, quietBeforeTouch, { timeout: 60000 });
   assert.equal(await signature(page), before, 'a held touch pan/pinch does not pose the cut');
   await hold(page, false);
   await touch('touchEnd', []);
@@ -212,7 +234,7 @@ try {
   const { poses, quietHeld, quietZoom } = await page.evaluate(() => window.__lowerWalls);
   const final = await read(page);
   assert.ok(final.same, 'the measured cut was not replaced during the scenario');
-  assert.ok(quietHeld > 0, 'the quality timer repainted a held gesture');
+  assert.ok(quietHeld > 0, 'the quality timer drew a held gesture');
   assert.ok(poses.length >= 4, 'each released gesture posed the cut: ' + JSON.stringify(poses));
   assert.deepEqual(poses.filter(p => p.holding || p.orbiting || p.sinceZoom < ZOOM_REST), [],
     'the cut is never posed while a gesture is held, a zoom series continues or an orbit is active');
@@ -224,11 +246,11 @@ try {
 if (timing) {
   // Both modes start from the same fresh default camera.
   for (const [name, mode] of [['off', undefined], ['on', 'nearest']]) {
-    const env = await scene(mode);
+    const env = await scene(mode, true);
     try {
       const { page } = env;
       const view = page.locator(canvas);
-      await view.waitFor();
+      await view.waitFor({ timeout: 120000 }); // a cold software-rendered first frame on a shared runner
       await rest(page);
       const first = await instrument(page);
       assert.equal(first.cut, !!mode);
