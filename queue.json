@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44006,
+  "revision": 44007,
   "nextTicket": 1042,
   "nextFence": 1042,
   "tasks": {
@@ -6297,7 +6297,7 @@
       "ownerDecision": null,
       "ticket": 1041,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1797469847332,
       "reviewEntry": 1,
       "patchId": "60f5e52d7aebef9eede3525fe230b72f03c6f26d",
@@ -6358,6 +6358,20 @@
         "at": 1797469894312,
         "runId": null,
         "runAttempt": null
+      },
+      "reason": "review-findings",
+      "reviewCorrection": {
+        "requestId": "review:1777:1:60f5e52d7aebef9eede3525fe230b72f03c6f26d:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
+        "at": 1797470312916
+      },
+      "notice": {
+        "key": "1:review-findings",
+        "reason": "review-findings",
+        "status": "pending",
+        "fromStatus": "S7-code-review",
+        "at": 1797470312916,
+        "entry": 1,
+        "requestId": "review:1777:1:60f5e52d7aebef9eede3525fe230b72f03c6f26d:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
       }
     },
     "1784": {
@@ -8334,19 +8348,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1777,
-    "worker": "finish",
-    "token": "1041:finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:1:admit",
-    "fence": 1041,
-    "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
-    "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-    "phase": "review",
-    "admittedAt": 1797469851871,
-    "expiresAt": 1797473466457,
-    "patchId": "60f5e52d7aebef9eede3525fe230b72f03c6f26d",
-    "reviewRequest": "review:1777:1:60f5e52d7aebef9eede3525fe230b72f03c6f26d:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
-  },
+  "active": null,
   "events": {
     "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:2:synchronized": {
       "digest": "1ac0a13e0de993d42da7a2b4d7358cd219f030c2a4b35d8935557100f214d661",
@@ -8382,6 +8384,10 @@
     },
     "github:49949345436:1:tick:0:review-presentation": {
       "digest": "cca1c2e4e0605f9179bfc8f1ddec79d701ac633029247d33bc201f2c5b1be3c9",
+      "issue": 1777
+    },
+    "github:49949345436:1:tick:0:return": {
+      "digest": "ee4931929bd53c02825ab7b7e96a6dd336d761ae3ca7360a7393cd1307858ca6",
       "issue": 1777
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
