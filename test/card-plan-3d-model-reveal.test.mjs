@@ -43,7 +43,7 @@ test('a late model frame wakes the waiting floor only after its current copy', (
     layoutSize() { return { width: 100, height: 100 }; }
     dispose() {}
   } };
-  card.presentation = { world: { visualScale: 1 }, preset: {}, sectionHeight: 10 };
+  card.presentation = { world: { visualScale: 1, display: {} }, preset: {}, sectionHeight: 10 };
   const paintedMarkers = new Set();
   const paint = stamp => card.host.paint(paintedMarkers, new Set(), true, stamp);
   card.sync(); paint(submitted[0]);
