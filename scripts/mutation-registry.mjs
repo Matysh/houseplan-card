@@ -3631,7 +3631,7 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'full-detached-authority-intent-dropped-1054',
     guard: 'node demo/smoke_detached_authority.mjs',
-    because: '#1054 AC1: a foreign HA must retire the accepted document so the public reconnect reloads the current config, layers and live signal without another HA tick, including coalesced ABA.',
+    because: '#1054 AC1: a foreign HA must retire the accepted document (_loadOk=false) so the public reconnect reloads the current config, layers and live signal without another HA tick, including coalesced ABA. The witness targets the _loadOk reset, not the redundant _read.defer() on line 1233, because when _loadOk is true the revoked-write reconciliation path already calls _read.defer() (line 1205), making the line-1233 defer unobservable in loaded-card smoke scenarios.',
     patches: [{
       file: 'src/houseplan-card.ts',
       find: '      this._loadOk = false; this._serverCanWrite = null; this._loadTries = 0;',
