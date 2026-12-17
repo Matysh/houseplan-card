@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 44313,
-  "nextTicket": 1046,
+  "revision": 44314,
+  "nextTicket": 1047,
   "nextFence": 1046,
   "tasks": {
     "934": {
@@ -7367,14 +7367,14 @@
       "track": "show",
       "layer": "infra",
       "branch": "fix/mutation-1832",
-      "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
+      "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1045,
-      "queued": false,
+      "ticket": 1046,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797519345059,
-      "reviewEntry": 1,
+      "readyAt": 1797519965831,
+      "reviewEntry": 2,
       "patchId": "dcf1ce03f742d64980306ad8d7f15033e6d6f90a",
       "changedFiles": [
         "scripts/mutation-registry.mjs",
@@ -7390,13 +7390,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1832:1:dcf1ce03f742d64980306ad8d7f15033e6d6f90a:a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-      "reviewMaterial": {
-        "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
-        "expectedBase": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "patchId": "dcf1ce03f742d64980306ad8d7f15033e6d6f90a"
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1832:1:dcf1ce03f742d64980306ad8d7f15033e6d6f90a:a60ff98764c3bc2a64e2aa76404b09c8367ad946",
         "at": 1797519745780
@@ -8338,7 +8331,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1832
+  ],
   "active": null,
   "events": {
     "finish:6599b2f0-5134-4902-9d36-a44308ab3753:finish:2:synchronized": {
@@ -8471,6 +8466,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:bc53d3e5-0329-4170-aa48-69ad6ac833c4": {
+      "digest": "6f8e63a035e74e6e1278317452b5090f6cf8a2765860b2157ad36f71df4382a3",
+      "issue": 1832,
+      "message": {
+        "kind": "queued",
+        "issue": 1832,
+        "at": 1797519965831,
+        "entry": 2,
+        "track": "show",
+        "layer": "infra",
+        "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
+        "evidence": {
+          "id": "20261217T145601577-c5ba1d93",
+          "name": "Тесты для задачи #1832 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261217T145601577-c5ba1d93/report.json",
+          "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
+          "status": "passed",
+          "finishedAt": "2026-12-17T14:56:03.309Z",
+          "failures": []
+        }
       }
     }
   },
