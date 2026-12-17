@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2579,
+  "revision": 2580,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -769484,13 +769484,15 @@
           "from": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
           "to": "8d5039fca6141645c7a02d8864d8918c756ced1a",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "superseded",
+          "supersededBy": "b210ee20fe4ff23e3c546fc4fa0c65decc825895"
         },
         {
           "from": "8d5039fca6141645c7a02d8864d8918c756ced1a",
           "to": "b210ee20fe4ff23e3c546fc4fa0c65decc825895",
           "syncMode": "merge",
-          "status": "pending"
+          "status": "ported",
+          "devSha": "dda9b8120f8b7e40a5b66698f729c9482ae46f99"
         }
       ],
       "diagnostics": [],
@@ -770039,7 +770041,8 @@
           "sha": "21c0aa0e26be65d722730fb8cc2586ecf276af75"
         },
         "return-to-dev": {
-          "status": "running",
+          "status": "completed",
+          "devSha": "dda9b8120f8b7e40a5b66698f729c9482ae46f99",
           "issue": 1834,
           "branch": "issue/1834-release-return-b210ee20fe4f",
           "worktree": "/home/sergey/hp-beta220b1-wsl/artifacts/process-next/return-worktrees/b210ee20fe4f",
@@ -777898,7 +777901,8 @@
     "beta220b1-20261217:publish:completion:acc3149f-8a3f-47a4-bb5a-4617c12ecffe": "1aeb2c54a13673c653d17bf6c4eb91fb5fcc23645023f8b4c32fe609c937b611",
     "beta220b1-20261217:publish:completion:1d6f8c0f-adcf-4fbb-930e-00a83a79e4ed": "8282c82f2bec8ecd11fbae63f86a3382ed198c5b891cf25418a2ee70be32c95c",
     "beta220b1-20261217:publish:completion:981457d1-09f9-441f-a7ca-6ae27956240d": "06ca271e64ae6b70291eb228cbcf671834ce8e69290426df086e932c3e72cb1b",
-    "beta220b1-20261217:publish:completion:551ca749-33c2-4f71-9659-1728c5b3d76c": "a1045e25acf95b6540c38572cc0058e19fa25aacfc83b5fad983c83f846d0e7e"
+    "beta220b1-20261217:publish:completion:551ca749-33c2-4f71-9659-1728c5b3d76c": "a1045e25acf95b6540c38572cc0058e19fa25aacfc83b5fad983c83f846d0e7e",
+    "beta220b1-20261217:publish:completion:50d0e393-4aa5-4d3d-8af6-532c7d318b87": "de743a51700676b450cfef81b04a8ef9ea9ecad6aa30751a1769d5554bbcfcb0"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
