@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44331,
+  "revision": 44332,
   "nextTicket": 1047,
   "nextFence": 1047,
   "tasks": {
@@ -7364,142 +7364,25 @@
     },
     "1832": {
       "issue": 1832,
+      "branch": "fix/mutation-1832",
       "track": "show",
       "layer": "infra",
-      "branch": "fix/mutation-1832",
-      "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1046,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797519965831,
-      "reviewEntry": 2,
-      "patchId": "d716518079c4494b58172ff92bbcfd8c3c8ff6a1",
-      "changedFiles": [
-        "scripts/mutation-registry.mjs",
-        "test/isometric-contract.test.mjs"
-      ],
-      "s6": {
-        "id": "20261217T150624216-256e2f3b",
-        "name": "Тесты для задачи #1832 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261217T150624216-256e2f3b/report.json",
-        "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-        "status": "passed",
-        "finishedAt": "2026-12-17T15:08:24.402Z",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797519745780,
-        "entry": 1,
-        "requestId": "review:1832:1:dcf1ce03f742d64980306ad8d7f15033e6d6f90a:a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
+      "mergedSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
+      "mergedAt": 1797520345629,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1832:2:d716518079c4494b58172ff92bbcfd8c3c8ff6a1:a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-      "reviewMaterial": {
-        "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-        "expectedBase": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "patchId": "d716518079c4494b58172ff92bbcfd8c3c8ff6a1"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1832:2:d716518079c4494b58172ff92bbcfd8c3c8ff6a1:a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "eventId": "github:50084419160:1:tick:0:review-retry",
-        "at": 1797520141736,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1832,
-        "requestId": "review:1832:2:d716518079c4494b58172ff92bbcfd8c3c8ff6a1:a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "kind": "code",
-        "base": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-        "patchId": "d716518079c4494b58172ff92bbcfd8c3c8ff6a1",
-        "workflowRunId": 50084502771,
-        "workflowRunAttempt": 1,
-        "materialDigest": "b5b34e4034b97c48311babe07da0a676209a2a840f2ada34705f73d6279aa00f",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Повторный раунд. Единственный блокер прошлого отчёта был пробелом в доказательствах: не было прогона `mutation-gate`, который подтвердил бы, что перенесённый мутант `full-detached-authority-intent-dropped-1054` и мутант с обновлённым `find` у `iso-sun-card-drops-occluders` теперь убиваются. Этот пробел закрыт. В комментарии к issue исполнитель привёл команды и их вывод: `node scripts/mutation-gate.mjs --id=<id> --execute-nightly` для всех трёх изменённых мутантов, везде «поймано 1 из 1». Режим `--execute-nightly` действительно применяет мутации. Перед прогоном мутанта он запускает guard на чистом дереве (`runCleanGuards`, `scripts/mutation-gate.mjs:234`), а строка «поймано N из M» и код 0 означают и зелёный чистый guard, и убитый мутант. Прошлое улучшение тоже выполнено: в коммите `45bfd73b` поле `because` мутанта 1054 объясняет, почему свидетель стоит на сбросе `_loadOk`, а не на `_read.defer()` в строке 1233. Блокеров нет, работу можно принимать: после слияния этот отказ части 1/7 ночной ротации повториться не должен.",
-          "understanding": "Задача: ночная часть 1/7 мутационного набора на `a60ff98764c3` нашла двух выживших мутантов.\n\n1) `iso-tile-shadow-layer-above` выживал по двум причинам. Регулярка `z-index:\\s*1` в `test/isometric-contract.test.mjs` совпадала с `z-index:10`, а сам файл не входил в групповой unit-guard. Теперь в регулярке требуется терминатор `[;\\s}]`, и файл добавлен в группу `unitGuard('test/iso-stage6.test.mjs', 'test/styles-split.test.mjs', 'test/isometric-contract.test.mjs')`.\n\n2) Мутант `full-detached-authority-intent-dropped-1054` отключал `if (authorityChanged) this._read.defer()` (`src/houseplan-card.ts:1233`). Когда карточка уже загружена, это чтение дублируется путём `revoked`→`reconcile`→`_read.defer()` (строка 1205), поэтому smoke изменения не замечал. Мутант перенесён на сброс принятого документа: `this._loadOk = false` → `true` (строка 1221). Строка `find` в `src` встречается ровно один раз, это подтверждает поиск.\n\n3) Попутно исправлен устаревший `find` у `iso-sun-card-drops-occluders`: после #1777 исходник уже имел форму с `this.cut?`.\n\nВ этом раунде (`a1f1b4bc` → `45bfd73b`) изменился только текст `because` мутанта 1054. Патчи и тесты остались прежними. Доказательства S6 дал комментарий исполнителя с выводом `mutation-gate --execute-nightly` по трём id. Чтобы понять, что именно доказывает этот вывод, я разобрал путь `main` в `scripts/mutation-gate.mjs`: запуск guard на чистом дереве, затем `runMutant`, затем итоговый подсчёт.",
-          "analysis": [
-            {
-              "topic": "Закрытие блокера прошлого раунда: доказательство, что мутанты убиваются",
-              "assessment": "Закрыт. В прошлом раунде я не смог по коду установить, убивает ли smoke новый мутант 1054. Нужен был прогон, и исполнитель его выполнил. Флаг `--execute-nightly` выбран правильно: без него вызов становится статическим `--check` (строки 47-52) и мутаций не применяет. Вывод «ok … заявленный тест покраснел на мутанте / поймано 1 из 1» печатается только после `runCleanGuards` (выход с кодом 2, если guard красный на чистом коде) и после того, как исход `runMutant` признан доказательством (`isProofOutcome`). Значит, получены все три нужных факта: `find` применился, guard на чистом коде зелёный, на мутанте красный. Сам вывод я вижу только в комментарии, а не в квитанции. Но он конкретен, совпадает с форматом вывода скрипта и относится к патчам, которые в этом раунде не менялись.",
-              "evidence": "`scripts/mutation-gate.mjs:47-52, 234, 244-267, 277`; комментарий исполнителя 7810271035 в #1832; diff `a1f1b4bc..45bfd73b` затрагивает только `because`, по `git_log` для `scripts/mutation-registry.mjs`."
-            },
-            {
-              "topic": "Перенос свидетеля 1054 на сброс `_loadOk`",
-              "assessment": "Подход годится. Мутант теперь стоит на поведении, которое smoke наблюдает: после смены HA принятый документ должен быть снят, иначе публичное переподключение работает со старым состоянием. Прогон подтвердил, что smoke краснеет. Остаточный риск, отмеченный и в прошлом раунде: `defer()` в строке 1233 остаётся единственным источником чтения при `_loadOk=false` или `!ready`, и теперь его не охраняет ни один мутант. Это пробел покрытия, а не дефект этой задачи. Задача требовала, чтобы id перестал выживать, и это сделано.",
-              "evidence": "`src/houseplan-card.ts:1200-1206, 1212-1228, 1231-1233`; патч в `scripts/mutation-registry.mjs:3637-3638`."
-            },
-            {
-              "topic": "Комментарий-объяснение в `because`",
-              "assessment": "Улучшение из прошлого раунда выполнено: текст фиксирует неочевидную причину, по которой мутируется уже не намерение чтения. Это защищает от возврата мутанта на строку 1233 при следующем разборе. Слабое место текста в том, что он ссылается на номера строк (`line 1233`, `line 1205`) огромного файла, а они быстро устаревают. Устойчивее было бы описать места через код. Принятию это не мешает.",
-              "evidence": "`scripts/mutation-registry.mjs:3634`."
-            },
-            {
-              "topic": "iso-tile-shadow-layer-above и iso-sun-card-drops-occluders",
-              "assessment": "После прошлого раунда без изменений. Вывод по коду, сделанный тогда (регулярка с терминатором, единственное правило `.iso-scene-surface`, файл добавлен в guard-группу), теперь подтверждён прогоном. Обновлённый `find` у `iso-sun-card-drops-occluders` тоже подтверждён: «поймано 1 из 1» означает, что патч применился и мутант убит.",
-              "evidence": "`test/isometric-contract.test.mjs:132`; `scripts/mutation-registry.mjs:8231-8234, 18752`; комментарий исполнителя."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "В `because` мутанта 1054 (`scripts/mutation-registry.mjs:3634`) заменить ссылки `line 1233` и `line 1205` на описание мест через код: «the `if (authorityChanged) this._read.defer()` after `_read.observe`» и «the `if (reconcile) … this._read.defer()` in the revoked-write branch». Номера строк в `src/houseplan-card.ts` (около 17,7 тыс. строк) устаревают после первой правки выше, и тогда пояснение начнёт указывать не туда. Цена — переформулировать одну фразу."
-          ],
-          "boundaries": "Сборку, тесты и `mutation-gate` я не запускал: на S7 это не положено. Использованы два источника. Первый — квитанция S6 `20261217T150624216-256e2f3b` (status `passed`); по прошлому разбору планировщика в ней нет мутационных прогонов. Второй — вывод `mutation-gate --execute-nightly` по трём id из комментария исполнителя. Сам вывод из этого комментария я принимаю как предоставленный результат; независимо его не воспроизводил. Что он доказывает, определено по исходнику `scripts/mutation-gate.mjs` (функция `main`: чистый guard, затем мутант, затем подсчёт). Изучены также `src/houseplan-card.ts:1195-1239`, единственность `find`-строки мутанта 1054 (поиском) и история `scripts/mutation-registry.mjs`. Остальной разбор (iso-регулярка, `plan-3d-world`, `ConfigWriteContext`, smoke) взят из прошлого раунда: эти файлы в этом раунде не менялись."
-        },
-        "usage": {
-          "input_tokens": 12,
-          "cache_creation_input_tokens": 40140,
-          "cache_read_input_tokens": 153377,
-          "output_tokens": 5034,
-          "output_tokens_details": {
-            "thinking_tokens": 687
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 40140,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПовторный раунд. Единственный блокер прошлого отчёта был пробелом в доказательствах: не было прогона `mutation-gate`, который подтвердил бы, что перенесённый мутант `full-detached-authority-intent-dropped-1054` и мутант с обновлённым `find` у `iso-sun-card-drops-occluders` теперь убиваются. Этот пробел закрыт. В комментарии к issue исполнитель привёл команды и их вывод: `node scripts/mutation-gate.mjs --id=<id> --execute-nightly` для всех трёх изменённых мутантов, везде «поймано 1 из 1». Режим `--execute-nightly` действительно применяет мутации. Перед прогоном мутанта он запускает guard на чистом дереве (`runCleanGuards`, `scripts/mutation-gate.mjs:234`), а строка «поймано N из M» и код 0 означают и зелёный чистый guard, и убитый мутант. Прошлое улучшение тоже выполнено: в коммите `45bfd73b` поле `because` мутанта 1054 объясняет, почему свидетель стоит на сбросе `_loadOk`, а не на `_read.defer()` в строке 1233. Блокеров нет, работу можно принимать: после слияния этот отказ части 1/7 ночной ротации повториться не должен.\n\n## Понимание решения\n\nЗадача: ночная часть 1/7 мутационного набора на `a60ff98764c3` нашла двух выживших мутантов.\n\n1) `iso-tile-shadow-layer-above` выживал по двум причинам. Регулярка `z-index:\\s*1` в `test/isometric-contract.test.mjs` совпадала с `z-index:10`, а сам файл не входил в групповой unit-guard. Теперь в регулярке требуется терминатор `[;\\s}]`, и файл добавлен в группу `unitGuard('test/iso-stage6.test.mjs', 'test/styles-split.test.mjs', 'test/isometric-contract.test.mjs')`.\n\n2) Мутант `full-detached-authority-intent-dropped-1054` отключал `if (authorityChanged) this._read.defer()` (`src/houseplan-card.ts:1233`). Когда карточка уже загружена, это чтение дублируется путём `revoked`→`reconcile`→`_read.defer()` (строка 1205), поэтому smoke изменения не замечал. Мутант перенесён на сброс принятого документа: `this._loadOk = false` → `true` (строка 1221). Строка `find` в `src` встречается ровно один раз, это подтверждает поиск.\n\n3) Попутно исправлен устаревший `find` у `iso-sun-card-drops-occluders`: после #1777 исходник уже имел форму с `this.cut?`.\n\nВ этом раунде (`a1f1b4bc` → `45bfd73b`) изменился только текст `because` мутанта 1054. Патчи и тесты остались прежними. Доказательства S6 дал комментарий исполнителя с выводом `mutation-gate --execute-nightly` по трём id. Чтобы понять, что именно доказывает этот вывод, я разобрал путь `main` в `scripts/mutation-gate.mjs`: запуск guard на чистом дереве, затем `runMutant`, затем итоговый подсчёт.\n\n## Разбор решения\n\n### Закрытие блокера прошлого раунда: доказательство, что мутанты убиваются\n\nЗакрыт. В прошлом раунде я не смог по коду установить, убивает ли smoke новый мутант 1054. Нужен был прогон, и исполнитель его выполнил. Флаг `--execute-nightly` выбран правильно: без него вызов становится статическим `--check` (строки 47-52) и мутаций не применяет. Вывод «ok … заявленный тест покраснел на мутанте / поймано 1 из 1» печатается только после `runCleanGuards` (выход с кодом 2, если guard красный на чистом коде) и после того, как исход `runMutant` признан доказательством (`isProofOutcome`). Значит, получены все три нужных факта: `find` применился, guard на чистом коде зелёный, на мутанте красный. Сам вывод я вижу только в комментарии, а не в квитанции. Но он конкретен, совпадает с форматом вывода скрипта и относится к патчам, которые в этом раунде не менялись.\n\nОснование: `scripts/mutation-gate.mjs:47-52, 234, 244-267, 277`; комментарий исполнителя 7810271035 в #1832; diff `a1f1b4bc..45bfd73b` затрагивает только `because`, по `git_log` для `scripts/mutation-registry.mjs`.\n\n### Перенос свидетеля 1054 на сброс `_loadOk`\n\nПодход годится. Мутант теперь стоит на поведении, которое smoke наблюдает: после смены HA принятый документ должен быть снят, иначе публичное переподключение работает со старым состоянием. Прогон подтвердил, что smoke краснеет. Остаточный риск, отмеченный и в прошлом раунде: `defer()` в строке 1233 остаётся единственным источником чтения при `_loadOk=false` или `!ready`, и теперь его не охраняет ни один мутант. Это пробел покрытия, а не дефект этой задачи. Задача требовала, чтобы id перестал выживать, и это сделано.\n\nОснование: `src/houseplan-card.ts:1200-1206, 1212-1228, 1231-1233`; патч в `scripts/mutation-registry.mjs:3637-3638`.\n\n### Комментарий-объяснение в `because`\n\nУлучшение из прошлого раунда выполнено: текст фиксирует неочевидную причину, по которой мутируется уже не намерение чтения. Это защищает от возврата мутанта на строку 1233 при следующем разборе. Слабое место текста в том, что он ссылается на номера строк (`line 1233`, `line 1205`) огромного файла, а они быстро устаревают. Устойчивее было бы описать места через код. Принятию это не мешает.\n\nОснование: `scripts/mutation-registry.mjs:3634`.\n\n### iso-tile-shadow-layer-above и iso-sun-card-drops-occluders\n\nПосле прошлого раунда без изменений. Вывод по коду, сделанный тогда (регулярка с терминатором, единственное правило `.iso-scene-surface`, файл добавлен в guard-группу), теперь подтверждён прогоном. Обновлённый `find` у `iso-sun-card-drops-occluders` тоже подтверждён: «поймано 1 из 1» означает, что патч применился и мутант убит.\n\nОснование: `test/isometric-contract.test.mjs:132`; `scripts/mutation-registry.mjs:8231-8234, 18752`; комментарий исполнителя.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В `because` мутанта 1054 (`scripts/mutation-registry.mjs:3634`) заменить ссылки `line 1233` и `line 1205` на описание мест через код: «the `if (authorityChanged) this._read.defer()` after `_read.observe`» и «the `if (reconcile) … this._read.defer()` in the revoked-write branch». Номера строк в `src/houseplan-card.ts` (около 17,7 тыс. строк) устаревают после первой правки выше, и тогда пояснение начнёт указывать не туда. Цена — переформулировать одну фразу.\n\n## Границы анализа\n\nСборку, тесты и `mutation-gate` я не запускал: на S7 это не положено. Использованы два источника. Первый — квитанция S6 `20261217T150624216-256e2f3b` (status `passed`); по прошлому разбору планировщика в ней нет мутационных прогонов. Второй — вывод `mutation-gate --execute-nightly` по трём id из комментария исполнителя. Сам вывод из этого комментария я принимаю как предоставленный результат; независимо его не воспроизводил. Что он доказывает, определено по исходнику `scripts/mutation-gate.mjs` (функция `main`: чистый guard, затем мутант, затем подсчёт). Изучены также `src/houseplan-card.ts:1195-1239`, единственность `find`-строки мутанта 1054 (поиском) и история `scripts/mutation-registry.mjs`. Остальной разбор (iso-регулярка, `plan-3d-world`, `ConfigWriteContext`, smoke) взят из прошлого раунда: эти файлы в этом раунде не менялись.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: a60ff98764c3bc2a64e2aa76404b09c8367ad946 → 45bfd73b7ded214579a8a2e7422c5fe887f74c35\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-17T15:11:42.752Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1832,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1832",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17131595310,
-        "runId": 50084502771,
-        "runAttempt": 1,
-        "completedAt": "2026-12-17T15:11:46Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50084502771",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "a60ff98764c3bc2a64e2aa76404b09c8367ad946"
+      "devBuild": {
+        "status": "not-required"
       }
     }
   },
@@ -8443,108 +8326,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1832,
-    "worker": "finish",
-    "token": "1046:finish:bc53d3e5-0329-4170-aa48-69ad6ac833c4:finish:1:admit",
-    "fence": 1046,
-    "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-    "expectedBase": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797519970991,
-    "expiresAt": 1797523942185,
-    "patchId": "d716518079c4494b58172ff92bbcfd8c3c8ff6a1",
-    "reviewRequest": "review:1832:2:d716518079c4494b58172ff92bbcfd8c3c8ff6a1:a60ff98764c3bc2a64e2aa76404b09c8367ad946"
-  },
+  "active": null,
   "events": {
-    "finish:6599b2f0-5134-4902-9d36-a44308ab3753:finish:2:synchronized": {
-      "digest": "4b666ae8aabb8ee3137c3e913aae56ac6a9f147607762e6ee84ae4cc12d95b71",
-      "issue": 1832
-    },
-    "finish:6599b2f0-5134-4902-9d36-a44308ab3753:finish:3:s6-label": {
-      "digest": "0daf50a9e8294f0128069c0851a3a1742db8acf53f4f350386ab5133adb4dbd3",
-      "issue": 1832
-    },
-    "finish:6599b2f0-5134-4902-9d36-a44308ab3753:finish:4:review-requested": {
-      "digest": "de6951192bba6b53288b3f1edbeb30e3213745fb52e84806629bc1689f14333f",
-      "issue": 1832
-    },
-    "github:50081633213:1:completions:message:8006eb05affeb852edb3f19819c7c1fd469df27eda78a0b04a0b3157058edcbb": {
-      "digest": "3392a62621472011a040ef323aa62e1d63625bb491cb85ddc919e844c685aee9",
-      "issue": 1832
-    },
-    "github:50081633213:1:completions:message:dfb645d9a8a51ffe48c92e69980fb494e9dbf9212c763aa1cc950f44bd1ccf71": {
-      "digest": "96fa0e57e1c4d0fe2806ca6843158a1ebb046793437edde51f06fe2a4821812f",
-      "issue": 1832
-    },
-    "github:50081743321:1:completions:message:27362ffb7d12c83c32424d808a602d780074e3f8c4b3918b9cf2ce9f250652a4": {
-      "digest": "7d424844c4d623256b16ded09439a6ab3015e84e86188aa6d22a3cc6ca1a6fad",
-      "issue": 1832
-    },
-    "github:50082934251:1:tick:0:review-presentation": {
-      "digest": "5e80b2e17e26e31587154d0f8bd4843f9c8d9737455632d8ed8b515614adc3cf",
-      "issue": 1832
-    },
-    "github:50082934251:1:tick:0:return": {
-      "digest": "f47c0bed7ae19b11e6eae79a5e8009a958aa5426d43d98e252c061e436d04b73",
-      "issue": 1832
-    },
-    "github:50082934251:1:tick:0:return-label": {
-      "digest": "b9564fc853807f6fdf9b9739a91671df47bab728fc45c6c8e4d6c66bebdf2ebe",
-      "issue": 1832
-    },
-    "github:50082934251:1:completions:report:d2d0511d1ec3a08e39c5b09210d8502135bdc41aa30c939feafafb831e1c7755": {
-      "digest": "17999de94b3fda393d0baf1a9deb3183897bb5b61de4d2468873bc20abf5671d",
-      "issue": 1832
-    },
-    "github:50082934251:1:completions:metadata:006f7ece-4a61-4246-b65e-247ef1542e9c:task-notice:1832::": {
-      "digest": "18629c843dea1bd163c621335b70f8a47a385558aec9fd49eb1e8a5b44c50df9",
-      "issue": 1832
-    },
-    "finish:bc53d3e5-0329-4170-aa48-69ad6ac833c4:finish:2:synchronized": {
-      "digest": "d66357f6d9fbde2326e9ef02bbedaae5b899e1c02617b79a0e000e5f616259f2",
-      "issue": 1832
-    },
-    "finish:458cb4d1-6454-4792-849f-5be51417a741": {
-      "digest": "97308b5a5c741d0f7860226d507aa91002367d8e5f676cb22057a768541e97e6",
-      "issue": 1832
-    },
-    "finish:e7fcc0c2-303b-4d6e-b596-7fb4eeb2154c": {
-      "digest": "5036bfb8fb35d424ed256eca27621c1a10a51487899bb00be61491500323de27",
-      "issue": 1832
-    },
-    "finish:bc53d3e5-0329-4170-aa48-69ad6ac833c4:finish:3:s6-label": {
-      "digest": "fed38ec91c1ab69926904c84846bf2f52846057a60a04409818fa9c62e4f6cd3",
-      "issue": 1832
-    },
-    "finish:bc53d3e5-0329-4170-aa48-69ad6ac833c4:finish:4:review-requested": {
-      "digest": "4f8628cfed05f685500b468afbb25e9aa386d84d4046964637958a609dcdced9",
-      "issue": 1832
-    },
-    "github:50084419160:1:tick:0:review-retry": {
-      "digest": "6bbf99bfe6797fae1d5bb5e23245394923b8215ddfc279f7f899587dc7a9188a",
-      "issue": 1832
-    },
-    "github:50084419160:1:completions:message:72eb516cde56b9e3a06ef56cb34a358d347321ab84cb956f041c9761451521b4": {
-      "digest": "85b636f96e45deb07c2bd17ae9b136ff7d3b9b9e7b5f28f3a30c9fabb5807ecb",
-      "issue": 1832
-    },
-    "github:50084419160:1:completions:message:874610f4e6382ebe599311224c283c9b7175e5065c56c59babc75e256376f688": {
-      "digest": "f76759734bac7a10a9eaf73dacb171d939789a0e70c4e2f8493de438f05acdc9",
-      "issue": 1832
-    },
-    "github:50084419160:1:completions:message:a2b71927b80fbc70f45e36199099fefa62d2076ae9e1efe9557b5a81f0586af2": {
-      "digest": "e8c692c6ae18169c6a08c6a4fd84dcee1322715f9b8dd565915198fa1e775ec5",
-      "issue": 1832
-    },
-    "github:50085109364:1:tick:0:review-presentation": {
-      "digest": "e83d411f3fd3c99ec107b88dbc4e7affaedc1098736922c3edf6626d53f4e27a",
-      "issue": 1832
-    },
-    "github:50085109364:1:tick:0:review-complete": {
-      "digest": "843fe86c1fe8f5abdac46454513744320b150f049fc993b17d4c5000e5020c8d",
-      "issue": 1832
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8571,142 +8354,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:6599b2f0-5134-4902-9d36-a44308ab3753": {
-      "digest": "80d91d32438af08829ac2d69658ecd6f5532b3f76277e52022bdb592b96d2ab5",
-      "issue": 1832,
-      "message": {
-        "kind": "queued",
-        "issue": 1832,
-        "at": 1797519345059,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
-        "delivered": true
-      }
-    },
-    "finish:6599b2f0-5134-4902-9d36-a44308ab3753:finish:1:admit": {
-      "digest": "16f73f6ad18b11815e79e875b435a681863527f322aa8b55eda121685349b6cd",
-      "issue": 1832,
-      "message": {
-        "kind": "admitted",
-        "issue": 1832,
-        "at": 1797519349372,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:6599b2f0-5134-4902-9d36-a44308ab3753:finish:3:s6-complete": {
-      "digest": "21d4a195d5e98bdf362d9598747b73a9dcaf24580f49a3fe625a884727f4b2ea",
-      "issue": 1832,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1832,
-        "at": 1797519364380,
-        "entry": 1,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
-        "phase": "review",
-        "evidence": {
-          "id": "20261217T145601577-c5ba1d93",
-          "name": "Тесты для задачи #1832 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261217T145601577-c5ba1d93/report.json",
-          "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
-          "status": "passed",
-          "finishedAt": "2026-12-17T14:56:03.309Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:bc53d3e5-0329-4170-aa48-69ad6ac833c4": {
-      "digest": "6f8e63a035e74e6e1278317452b5090f6cf8a2765860b2157ad36f71df4382a3",
-      "issue": 1832,
-      "message": {
-        "kind": "queued",
-        "issue": 1832,
-        "at": 1797519965831,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-        "evidence": {
-          "id": "20261217T145601577-c5ba1d93",
-          "name": "Тесты для задачи #1832 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261217T145601577-c5ba1d93/report.json",
-          "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
-          "status": "passed",
-          "finishedAt": "2026-12-17T14:56:03.309Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:bc53d3e5-0329-4170-aa48-69ad6ac833c4:finish:1:admit": {
-      "digest": "df01524d9ae3e9237997f2711904486c0fb98350699e2b151dee56fb578ccf33",
-      "issue": 1832,
-      "message": {
-        "kind": "admitted",
-        "issue": 1832,
-        "at": 1797519970991,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261217T145601577-c5ba1d93",
-          "name": "Тесты для задачи #1832 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261217T145601577-c5ba1d93/report.json",
-          "materialSha": "a1f1b4bca47a0387a29390709cea31c6fe3c4132",
-          "status": "passed",
-          "finishedAt": "2026-12-17T14:56:03.309Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:bc53d3e5-0329-4170-aa48-69ad6ac833c4:finish:3:s6-complete": {
-      "digest": "3b90a68587cd33e3e0243f62961ceb30588577e1ab54b50d68b775ebd007a741",
-      "issue": 1832,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1832,
-        "at": 1797520105646,
-        "entry": 2,
-        "track": "show",
-        "layer": "infra",
-        "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-        "phase": "review",
-        "evidence": {
-          "id": "20261217T150624216-256e2f3b",
-          "name": "Тесты для задачи #1832 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261217T150624216-256e2f3b/report.json",
-          "materialSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-          "status": "passed",
-          "finishedAt": "2026-12-17T15:08:24.402Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
