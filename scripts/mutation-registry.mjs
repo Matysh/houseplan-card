@@ -3631,11 +3631,11 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'full-detached-authority-intent-dropped-1054',
     guard: 'node demo/smoke_detached_authority.mjs',
-    because: '#1054 AC1: a foreign HA retires the accepted document off-DOM; the public reconnect must restore the current config, layers and live signal without another HA tick, including coalesced ABA.',
+    because: '#1054 AC1: a foreign HA must retire the accepted document so the public reconnect reloads the current config, layers and live signal without another HA tick, including coalesced ABA.',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '    if (authorityChanged) this._read.defer();',
-      replace: '    if (false) this._read.defer();',
+      find: '      this._loadOk = false; this._serverCanWrite = null; this._loadTries = 0;',
+      replace: '      this._loadOk = true; this._serverCanWrite = null; this._loadTries = 0;',
     }],
   },
   {
@@ -8229,8 +8229,8 @@ const MUTANT_DEFINITIONS = [
     patches: [
       {
         "file": "src/plan-3d-world.ts",
-        "find": "    this.light.shadows.setGeometry([this.structure,this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);",
-        "replace": "    this.light.shadows.setGeometry([this.openings,this.gateLifts,this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);"
+        "find": "    this.light.shadows.setGeometry([...(this.cut?[this.shadowBody,this.shadowPanels,this.shadowGates]:[this.structure,this.openings,this.gateLifts]),this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);",
+        "replace": "    this.light.shadows.setGeometry([...(this.cut?[this.shadowBody,this.shadowPanels,this.shadowGates]:[this.openings,this.gateLifts]),this.furniture,this.stairs,this.labModels.group,this.labModels.stockShadowCasters]);"
       }
     ],
   },
@@ -18749,7 +18749,7 @@ const UNIT_GUARD_GROUPS = [
   [unitGuard('test/room-fit.test.mjs'), [
     'room-fit-interactive-owner-leaks-through',
   ]],
-  [unitGuard('test/iso-stage6.test.mjs', 'test/styles-split.test.mjs'), [
+  [unitGuard('test/iso-stage6.test.mjs', 'test/styles-split.test.mjs', 'test/isometric-contract.test.mjs'), [
     'iso-tile-ring-visible',
     'iso-tile-edge-zero',
     'iso-tile-badge-gap-dropped',

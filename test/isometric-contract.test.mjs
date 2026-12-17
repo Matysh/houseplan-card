@@ -129,7 +129,7 @@ test('3D paints one canvas under the interactive and accessible controls', () =>
   assert.match(projection, /floorCamera\?\.perspective \? nothing : floorTargets\(\)/,
     'the affine camera preserves the transparent floor hit targets');
   assert.doesNotMatch(projection, /iso-underlay-svg|iso-shadows-svg|iso-walls-svg|iso-furniture-foreground/);
-  assert.match(styles, /\.iso-scene-surface\s*\{[^}]*z-index:\s*1/);
+  assert.match(styles, /\.iso-scene-surface\s*\{[^}]*z-index:\s*1[;\s}]/);
   assert.match(styles, /\.devlayer\s*\{[\s\S]*?z-index:\s*6/);
   assert.doesNotMatch(card, /<foreignObject|data-hp-live-mask|iso-overlays-svg/);
 });
