@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2555,
+  "revision": 2556,
   "active": "beta220b1-20261217",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -757003,7 +757003,7 @@
       "status": "results",
       "membership": {
         "schema": 1,
-        "tag": null,
+        "tag": "v2.2.0-beta.1",
         "candidate": "b210ee20fe4ff23e3c546fc4fa0c65decc825895",
         "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
         "issues": [
@@ -769500,6 +769500,106 @@
         "selectionDigest": "5c80662e46172e271312c550b4bdbf85c1db63449b89c0f031dc8a4bd118cb08",
         "status": "accepted",
         "inventoryComplete": true
+      },
+      "releaseData": {
+        "membership": {
+          "schema": 1,
+          "tag": "v2.2.0-beta.1",
+          "candidate": "b210ee20fe4ff23e3c546fc4fa0c65decc825895",
+          "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+          "issues": [
+            {
+              "number": 1777,
+              "commits": [
+                "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
+                "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
+                "44b91242e0811f4244cf16a5453acbcee67cd9d8",
+                "a2a4be386d4ff835393efadff7beacadf8ac7508",
+                "b210ee20fe4ff23e3c546fc4fa0c65decc825895"
+              ]
+            },
+            {
+              "number": 1819,
+              "commits": [
+                "961a270e2d53fd5c7461e46b891a8747102263ca"
+              ]
+            },
+            {
+              "number": 1821,
+              "commits": [
+                "526aed360ac9593a88f0da39baa93b136687f946"
+              ]
+            },
+            {
+              "number": 1822,
+              "commits": [
+                "6bcfb2e0b88d64b47e9059e7579dafc5247b3383"
+              ]
+            },
+            {
+              "number": 1823,
+              "commits": [
+                "094891d97a9c5960c9583d041ee25db254d68982"
+              ]
+            },
+            {
+              "number": 1824,
+              "commits": [
+                "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111"
+              ]
+            },
+            {
+              "number": 1826,
+              "commits": [
+                "a60ff98764c3bc2a64e2aa76404b09c8367ad946"
+              ]
+            },
+            {
+              "number": 1827,
+              "commits": [
+                "5a5b0660848f140e1d41a74eef328e383105190b"
+              ]
+            },
+            {
+              "number": 1828,
+              "commits": [
+                "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
+              ]
+            },
+            {
+              "number": 1829,
+              "commits": [
+                "2d948acce163a26503fc129b97af31339aa8b7fb"
+              ]
+            },
+            {
+              "number": 1832,
+              "commits": [
+                "45bfd73b7ded214579a8a2e7422c5fe887f74c35"
+              ]
+            }
+          ]
+        },
+        "includedIssues": [
+          1777,
+          1819,
+          1821,
+          1822,
+          1823,
+          1824,
+          1826,
+          1827,
+          1828,
+          1829,
+          1832
+        ],
+        "version": "2.2.0-beta.1",
+        "body": "<!-- release: v2.2.0-beta.1 -->\n## House Plan 2.2.0-beta.1\n\n🧱 **Стены переднего плана не закрывают комнаты.** В 3D при низком ракурсе выберите **Настройки пространства → Настройки 3D → Скрывать стены переднего плана**. Вариант «Только наружные» опускает обращённые к камере наружные стены, «Наружные и внутренние» — ближайшие стены и перегородки, которые закрывают обзор. Стены опускаются до 15 см, когда камера остановится, и плавно возвращаются при смене ракурса. Выбор хранится для каждого пространства, по умолчанию стены не скрываются. Стыки стен разной высоты получили прямые срезы. [#1777](https://github.com/Matysh/houseplan-card/issues/1777)\n\nНа повёрнутом плане стены, проёмы и активный узел больше не смещаются во время перетаскивания. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)\n\n### English\n\n🧱 **Foreground walls no longer hide rooms.** For low 3D camera angles, open **Space settings → 3D settings → Hide foreground walls**. **Exterior only** lowers the exterior walls that face the camera; **Exterior and interior** lowers the nearest walls and partitions that block the view. Walls lower to 15 cm once the camera stops and rise again smoothly when the view changes. Each space keeps its own choice; the default is Do not hide. Junctions of walls with different heights now have straight cuts. [#1777](https://github.com/Matysh/houseplan-card/issues/1777)\n\nOn a rotated plan, walls, openings and the active node stay in place while dragging. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)\n\n[Состав беты / Full beta changelog](https://github.com/Matysh/houseplan-card/blob/v2.2.0-beta.1/docs/CHANGELOG.md#v220-beta1--2026-12-17)\n",
+        "technical": {
+          "ru": "## v2.2.0-beta.1 — 2026-12-17\n\n- Стены, проёмы и активный узел сохраняют своё положение на повёрнутом плане во время перетаскивания. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)\n- UI Lab показывает штатную 3D-мебель с материалами: `ui-lab:prepare` также готовит каталог мебели, рекомендованный выбранной версией, и стенд отдаёт его локально. При отсутствии или повреждении пакета UI Lab сообщает причину и команду восстановления. [#1826](https://github.com/Matysh/houseplan-card/issues/1826)\n\n- Браузерный тест теперь выявляет перекрытие зон нажатия угловых и боковых ручек мебели. [#1819](https://github.com/Matysh/houseplan-card/issues/1819)\n\n- Браузерный тест восстановления моделей GLB даёт холодному запуску панели достаточно времени на медленном раннере GitHub; пределы проверок восстановления прежние. [#1827](https://github.com/Matysh/houseplan-card/issues/1827)\n\n- S6 выполняет браузерный тест восстановления моделей GLB без параллельных шагов, чтобы нагрузка раннера не превышала срок загрузки модели 8 с. [#1828](https://github.com/Matysh/houseplan-card/issues/1828)\n\n- В 3D стены переднего плана можно опускать до 15 см после остановки камеры: только наружные или наружные и внутренние, которые закрывают обзор. Стыки стен разной высоты получили прямые срезы. [#1777](https://github.com/Matysh/houseplan-card/issues/1777)",
+          "en": "## v2.2.0-beta.1 — 2026-12-17\n\n- Walls, openings, and the active node stay aligned with the rotated plan while dragging. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)\n- UI Lab shows stock 3D furniture with materials: `ui-lab:prepare` also prepares the furniture catalog recommended by the checkout, and UI Lab serves it locally. A missing or damaged package is reported with a recovery command. [#1826](https://github.com/Matysh/houseplan-card/issues/1826)\n\n- The browser test now detects overlapping hit areas on corner and side handles of furniture. [#1819](https://github.com/Matysh/houseplan-card/issues/1819)\n\n- The GLB tab recovery browser test allows the cold panel start enough time on the slower GitHub runner; recovery checks keep their limits. [#1827](https://github.com/Matysh/houseplan-card/issues/1827)\n\n- S6 runs the GLB tab recovery browser test without parallel steps, so a loaded runner no longer exceeds the 8 s model deadline. [#1828](https://github.com/Matysh/houseplan-card/issues/1828)\n\n- In 3D, foreground walls can lower to 15 cm after the camera stops: exterior only, or exterior and interior walls that block the view. Junctions of walls with different heights have straight cuts. [#1777](https://github.com/Matysh/houseplan-card/issues/1777)"
+        },
+        "userChangelog": null
       }
     }
   },
@@ -777326,7 +777426,8 @@
     "ship-review:prepare:682ae1ae-08e8-4a21-b3dd-fd1b613c78a1": "16872382bd9bbc93efccbbbc320d3fa2487ab37b485d94c30446e3d57803f227",
     "ship-review:result:05c9f83c-d814-4255-87e9-9e5127b478ee": "73d3cf465b25f0205b665fbbf9134825e3e882cd6f6175025c3540f5f69b065e",
     "beta220b1-20261217:publish:runner-report": "09b39596d988e736734988645f482aa69dddd1e3232aaf174538fed87134fa94",
-    "beta220b1-20261217:publish:metrics": "2d7a25768bcc0e6aba61e02baa0fc331cd5429467acf8ce3cfcc26ec6fc31815"
+    "beta220b1-20261217:publish:metrics": "2d7a25768bcc0e6aba61e02baa0fc331cd5429467acf8ce3cfcc26ec6fc31815",
+    "beta220b1-20261217:publish:prepared:afda0392-9433-4b77-a9ce-e8e3a0c52816": "70ebd8f78f1fe0dbee476b5a6b5bd4c827c3355dc3d05628e9445ae01190d617"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
