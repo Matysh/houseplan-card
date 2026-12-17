@@ -198,6 +198,16 @@ test('#1777 the transparency compositor stays on: ordinary sorting during the tr
   assert.deepEqual(frame(),[]);
 });
 
+test('#1777 the card and the 3D world share one cut decision from the space data',async()=>{
+  const {foregroundCutMode}=await import('../test-build/logic.js');
+  const graph={cutaway:{parts:[{}],segments:[{}]}};
+  assert.equal(foregroundCutMode(graph,'nearest'),'nearest');
+  assert.equal(foregroundCutMode(graph,'facade'),'facade');
+  assert.equal(foregroundCutMode(graph,undefined),undefined);
+  for(const physical of [null,{},{cutaway:{parts:[],segments:[{}]}},{cutaway:{parts:[{}],segments:[]}}])
+    assert.equal(foregroundCutMode(physical,'nearest'),undefined,'no wall graph, no floor-level contour');
+});
+
 test('#1777 wall mode is per space, off by default, and survives saving and reopening',async()=>{
   const {newSpaceDialogDraft,savedSpaceDialogDraft,spaceDialogSettings}=await import('../test-build/editors/space-dialog-draft.js');
   const {spaceDisplayOf}=await import('../test-build/logic.js');
