@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 2548,
-  "active": null,
+  "revision": 2549,
+  "active": "beta220b1-20261217",
   "candidates": {
     "v1.84.0-beta.2": {
       "id": "v1.84.0-beta.2",
@@ -756622,6 +756622,112 @@
         "messageId": 1240,
         "finishedAt": "2026-12-16T17:11:46.749Z"
       }
+    },
+    "beta220b1-20261217": {
+      "id": "beta220b1-20261217",
+      "kind": "beta",
+      "branch": "release/2.2.0-beta.1",
+      "sourceSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
+      "sha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
+      "runner": null,
+      "running": null,
+      "status": "prepared",
+      "membership": {
+        "schema": 1,
+        "tag": "v2.2.0-beta.1",
+        "candidate": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
+        "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
+        "issues": [
+          {
+            "number": 1777,
+            "commits": [
+              "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
+              "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
+              "44b91242e0811f4244cf16a5453acbcee67cd9d8",
+              "a2a4be386d4ff835393efadff7beacadf8ac7508"
+            ]
+          },
+          {
+            "number": 1819,
+            "commits": [
+              "961a270e2d53fd5c7461e46b891a8747102263ca"
+            ]
+          },
+          {
+            "number": 1821,
+            "commits": [
+              "526aed360ac9593a88f0da39baa93b136687f946"
+            ]
+          },
+          {
+            "number": 1822,
+            "commits": [
+              "6bcfb2e0b88d64b47e9059e7579dafc5247b3383"
+            ]
+          },
+          {
+            "number": 1823,
+            "commits": [
+              "094891d97a9c5960c9583d041ee25db254d68982"
+            ]
+          },
+          {
+            "number": 1824,
+            "commits": [
+              "2ce71a60a52b5ce23df506ff0839c8fcf6cb8111"
+            ]
+          },
+          {
+            "number": 1826,
+            "commits": [
+              "a60ff98764c3bc2a64e2aa76404b09c8367ad946"
+            ]
+          },
+          {
+            "number": 1827,
+            "commits": [
+              "5a5b0660848f140e1d41a74eef328e383105190b"
+            ]
+          },
+          {
+            "number": 1828,
+            "commits": [
+              "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
+            ]
+          },
+          {
+            "number": 1829,
+            "commits": [
+              "2d948acce163a26503fc129b97af31339aa8b7fb"
+            ]
+          },
+          {
+            "number": 1832,
+            "commits": [
+              "45bfd73b7ded214579a8a2e7422c5fe887f74c35"
+            ]
+          }
+        ]
+      },
+      "includedIssues": [
+        1777,
+        1819,
+        1821,
+        1822,
+        1823,
+        1824,
+        1826,
+        1827,
+        1828,
+        1829,
+        1832
+      ],
+      "reviewRequired": false,
+      "review": null,
+      "metrics": null,
+      "metricsAcceptedSha": null,
+      "portToDev": [],
+      "diagnostics": []
     }
   },
   "published": {
@@ -764440,7 +764546,8 @@
     "github:49855523080:1:complete:completion:afe801d6-1b4a-411d-b7f6-22e7bbb6d198": "370bdccfde2755d4587610aa5252173b4b3773b10509e521786c9ea886e2a6d5",
     "github:49855523080:1:complete:completion:6b4c6a03-e639-48d4-a710-baf14b5b5b0b": "a389265a8ebb64bfc3d378a911fa1b8fc382549af9b027d6702a2dfb335a9c78",
     "github:49855523080:1:complete:completion:ce17ec0c-b0de-4e33-8985-2ef0e63b293b": "dc3e51a7c5009eefc4f64ef3a69fd66add9cd9a86c4afd7c15392c308a9447dc",
-    "stable213-20261216:complete-dev-1825:completion:72c639fd-22bb-48ff-86bd-26198c2a5c95": "876cfe292d2fcf59bc0b20856dbf5d4fa7a4d0f71250eed7cf9aba66242722d4"
+    "stable213-20261216:complete-dev-1825:completion:72c639fd-22bb-48ff-86bd-26198c2a5c95": "876cfe292d2fcf59bc0b20856dbf5d4fa7a4d0f71250eed7cf9aba66242722d4",
+    "beta220b1-20261217:create": "23da0333f0de63988dc3f0657ac10fbb34d96e2ddc30d7dd6d4baee0d0c2c640"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
