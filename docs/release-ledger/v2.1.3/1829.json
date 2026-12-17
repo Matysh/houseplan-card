@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1829,
+  "baseStable": "v2.1.3",
+  "category": "stable-fix",
+  "rationale": "Fixes the rotated wall-node drag preview in the plan editor.",
+  "summary": {
+    "ru": "Стены, проёмы и активный узел сохраняют своё положение на повёрнутом плане во время перетаскивания.",
+    "en": "Walls, openings, and the active node stay aligned with the rotated plan while dragging."
+  }
+}

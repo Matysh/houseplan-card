@@ -582,11 +582,12 @@ export class WallNodeEditor {
         group.dataset.hpNodeLive = String(i); group.setAttribute('pointer-events', 'none');
         const anchor = i === 0 ? svgRoot.querySelector('.hp-backdrop, [data-hp="room"]')
           : i === 1 ? svgRoot.querySelector('[data-hp="room"]') : null;
-        // Mode surfaces retain the original paper/fill/masonry z-slots.
-        // Older consumers keep the single-SVG path.
-        const slot = i === 0 ? root.querySelector<SVGSVGElement>('[data-hp-mode-layer="paper"]')
-          : i === 2 ? root.querySelector<SVGSVGElement>('[data-hp-mode-layer="editor-top"]') : null;
-        const parent = slot ? i === 0 ? slot.querySelector('g') || slot : slot : anchor?.parentElement || svgRoot;
+        // Keep the existing z-slots. The editor-top group also owns the plan
+        // rotation, so masonry, the source ghost and handles use its frame.
+        const paper = i === 0 ? root.querySelector<SVGElement>('[data-hp-mode-layer="paper"]') : null;
+        const slot = paper ? paper.querySelector('g') || paper
+          : i === 2 ? root.querySelector<SVGGElement>('[data-hp-mode-layer="editor-top"] > g') : null;
+        const parent = slot || anchor?.parentElement || svgRoot;
         parent.insertBefore(group, slot ? null : anchor); this.liveRoots.push(group);
       }
     }
