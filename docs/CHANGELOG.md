@@ -6,6 +6,8 @@
 
 - The GLB tab recovery browser test allows the cold panel start enough time on the slower GitHub runner; recovery checks keep their limits. [#1827](https://github.com/Matysh/houseplan-card/issues/1827)
 
+- S6 runs the GLB tab recovery browser test without parallel steps, so a loaded runner no longer exceeds the 8 s model deadline. [#1828](https://github.com/Matysh/houseplan-card/issues/1828)
+
 ## v2.1.3 — 2026-12-16
 
 - Descending stairs open into the floor in 3D. Spiral stairs support independent ascent and winding directions (#1787).

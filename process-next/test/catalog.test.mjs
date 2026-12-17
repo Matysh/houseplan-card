@@ -247,9 +247,10 @@ test('timing smoke checks run without competing steps in task and stable plans',
   const daycycleFile = 'demo/smoke_daycycle_raster.mjs';
   const coldProjectionFile = 'demo/smoke_projection_cold_view_camera.mjs';
   const freeCameraFile = 'demo/smoke_plan_3d_free_camera.mjs';
-  const expected = [...files, summaryFile, summaryMotionFile, batteryFile, daycycleFile, coldProjectionFile, freeCameraFile].map(f=>`smoke:${f.replace('demo/','').replace('.mjs','')}`).sort();
+  const modelResumeFile = 'demo/smoke_plan_3d_model_resume.mjs';
+  const expected = [...files, summaryFile, summaryMotionFile, batteryFile, daycycleFile, coldProjectionFile, freeCameraFile, modelResumeFile].map(f=>`smoke:${f.replace('demo/','').replace('.mjs','')}`).sort();
   for(const event of ['task','stable']) {
-    const p=await planProfile({root,event,areaTests:[...files,summaryFile,summaryMotionFile,batteryFile,daycycleFile,coldProjectionFile,freeCameraFile,['demo','smoke_summary_weather.mjs'].join('/')],version:'1.84.0'});
+    const p=await planProfile({root,event,areaTests:[...files,summaryFile,summaryMotionFile,batteryFile,daycycleFile,coldProjectionFile,freeCameraFile,modelResumeFile,['demo','smoke_summary_weather.mjs'].join('/')],version:'1.84.0'});
     assert.deepEqual(p.steps.filter(s=>s.exclusive && s.id.startsWith('smoke:')).map(s=>s.id).sort(),expected);
     for(const file of files)assert.deepEqual(p.steps.find(s=>s.command?.[1]===file).command,['node',file,'--diagnostic-timing']);
     assert.deepEqual(p.steps.find(s => s.command?.[1] === summaryFile).command, ['node', summaryFile]);

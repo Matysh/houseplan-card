@@ -37,8 +37,9 @@ const ready = (name, count, timeout = 15_000) => page.waitForFunction(({ triangl
   return state?.triangles === triangles && state.fetches === count;
 }, { triangles: name === 'healthy' ? row.model.triangles : 0, count }, { timeout });
 // #1827: the cold panel start builds the floor, its geometry worker and the
-// GLB. About 4 s in WSL, it exceeds 15 s on a loaded hosted runner.
-// Recovery phases below stay warm and keep the 15 s bound.
+// GLB: about 4 s in WSL, several times longer on a hosted runner. Recovery
+// phases below stay warm and keep the 15 s bound. The product still gives
+// the GLB 8 s, so S6 runs this smoke without competing steps (#1828).
 const COLD_START_MS = 60_000;
 const remountWithFailure = () => page.evaluate(() => {
   window.__modelTabVisibility(true);

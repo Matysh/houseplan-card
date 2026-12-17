@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1828,
+  "baseStable": "v2.1.3",
+  "category": "infra",
+  "rationale": "Only S6 scheduling metadata and a smoke comment change. Product behavior is unchanged.",
+  "summary": {
+    "ru": "Тест восстановления моделей GLB в S6 выполняется без параллельных шагов.",
+    "en": "S6 runs the GLB recovery browser test without parallel steps."
+  }
+}

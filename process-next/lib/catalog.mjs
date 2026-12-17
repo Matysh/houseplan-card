@@ -184,7 +184,9 @@ function smokeStep(smoke) {
     || smoke.file === 'demo/smoke_daycycle_raster.mjs'
     || smoke.file === 'demo/smoke_plan_3d_free_camera.mjs'
     // Persistent geometry must be read within the product's IndexedDB deadline.
-    || smoke.file === 'demo/smoke_projection_cold_view_camera.mjs';
+    || smoke.file === 'demo/smoke_projection_cold_view_camera.mjs'
+    // #1828: a GLB must load within the product's 8 s model deadline.
+    || smoke.file === 'demo/smoke_plan_3d_model_resume.mjs';
   return step(`smoke:${smoke.file.replace(/^demo\//, '').replace(/\.mjs$/, '')}`, `Браузер: ${smoke.name || smoke.file.replace('demo/smoke_', '').replace('.mjs', '').replaceAll('_', ' ')}`,
     ['node', smoke.file, ...smoke.args, ...(diagnosticTiming ? ['--diagnostic-timing'] : [])], pythonBacked ? [...browserInputs, ...pythonInputs, '.python-version'] : browserInputs,
     ['demo-assets', 'test-build'], { timeoutMs: 600000,
