@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 43991,
+  "revision": 43992,
   "nextTicket": 1042,
   "nextFence": 1042,
   "tasks": {
@@ -6344,6 +6344,13 @@
         "finishedAt": "2026-12-17T01:09:36.611Z",
         "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49940362951",
         "execution": "github"
+      },
+      "reviewRound": 1,
+      "reviewRequest": "review:1777:1:60f5e52d7aebef9eede3525fe230b72f03c6f26d:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
+      "reviewMaterial": {
+        "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
+        "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
+        "patchId": "60f5e52d7aebef9eede3525fe230b72f03c6f26d"
       }
     },
     "1784": {
@@ -8303,6 +8310,19 @@
         "round": null,
         "occurredAt": "2026-11-08T11:26:20.862Z"
       }
+    },
+    "code:1777:review:1777:1:60f5e52d7aebef9eede3525fe230b72f03c6f26d:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a": {
+      "issue": 1777,
+      "kind": "code",
+      "requestId": "review:1777:1:60f5e52d7aebef9eede3525fe230b72f03c6f26d:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
+      "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
+      "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
+      "patchId": "60f5e52d7aebef9eede3525fe230b72f03c6f26d",
+      "status": "pending",
+      "presentation": {
+        "round": 1,
+        "occurredAt": "2026-12-17T01:11:16.058Z"
+      }
     }
   },
   "waiting": [],
@@ -8316,7 +8336,8 @@
     "phase": "review",
     "admittedAt": 1797469851871,
     "expiresAt": 1797473466457,
-    "patchId": "60f5e52d7aebef9eede3525fe230b72f03c6f26d"
+    "patchId": "60f5e52d7aebef9eede3525fe230b72f03c6f26d",
+    "reviewRequest": "review:1777:1:60f5e52d7aebef9eede3525fe230b72f03c6f26d:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
   },
   "events": {
     "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:2:synchronized": {
@@ -8325,6 +8346,10 @@
     },
     "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:3:s6-label": {
       "digest": "5dd3f6c2a1289d802f8b63b36cbb0723c9e7d3ba63f87ed92b6b16c7ae0668b4",
+      "issue": 1777
+    },
+    "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:4:review-requested": {
+      "digest": "5b51b709d87ec67a640350ea535b094954779d172765494ae3c9614dc65d567f",
       "issue": 1777
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
