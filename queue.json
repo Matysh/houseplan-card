@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 43986,
-  "nextTicket": 1041,
+  "revision": 43987,
+  "nextTicket": 1042,
   "nextFence": 1041,
   "tasks": {
     "934": {
@@ -6287,6 +6287,20 @@
         "sourceSha": "00ad96128c226f852ee261efbf5bbae4de30ddfb"
       }
     },
+    "1777": {
+      "issue": 1777,
+      "track": "show",
+      "layer": "product",
+      "branch": "claude/1777-lower-foreground-walls",
+      "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1041,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797469847332,
+      "reviewEntry": 1
+    },
     "1784": {
       "issue": 1784,
       "branch": "codex/1784-outline-budget",
@@ -8246,7 +8260,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1777
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8288,6 +8304,19 @@
         "track": "ship",
         "layer": "product",
         "materialSha": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
+      }
+    },
+    "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0": {
+      "digest": "e5c3f8d66d15d4c284db7fd6c9a1cde079e1ae04dc133c617b2aec332e9f5cc0",
+      "issue": 1777,
+      "message": {
+        "kind": "queued",
+        "issue": 1777,
+        "at": 1797469847332,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561"
       }
     }
   },
