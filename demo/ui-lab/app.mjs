@@ -32,7 +32,9 @@ try {
   const card = panel.shadowRoot.querySelector('houseplan-card');
   window.__lab = { panel, card, mock, notify, safety: window.__labSafety };
   const provenance = await (await fetch('/provenance.json')).json();
-  document.querySelector('#lab-provenance').textContent = `House Plan ${provenance.productVersion}\nCommit ${provenance.productCommit}\nFingerprint ${provenance.productFingerprint}\nHA Frontend ${provenance.frontendVersion}\nDataset ${provenance.datasetId}\n${provenance.privateDataset ? 'Частный локальный снимок' : 'Синтетический демонстрационный план'}\nПодключение к HA отсутствует`;
+  document.querySelector('#lab-provenance').textContent = `House Plan ${provenance.productVersion}\nCommit ${provenance.productCommit}\nFingerprint ${provenance.productFingerprint}\nHA Frontend ${provenance.frontendVersion}\nFurniture catalog ${provenance.furnitureCatalog?.version ?? 'unavailable'}\nDataset ${provenance.datasetId}\n${provenance.privateDataset ? 'Частный локальный снимок' : 'Синтетический демонстрационный план'}\nПодключение к HA отсутствует`;
+  // #1826: simplified furniture is not a loaded catalog; say why and how to recover.
+  if (provenance.furnitureCatalog?.state !== 'ready') notify(`Каталог мебели не подключён: ${provenance.furnitureCatalog?.message ?? 'нет сведений'}`);
   const tools = document.querySelector('#lab-tools');
   document.querySelector('#lab-launcher').onclick = () => { tools.hidden = !tools.hidden; };
   document.querySelector('#lab-close').onclick = () => { tools.hidden = true; };

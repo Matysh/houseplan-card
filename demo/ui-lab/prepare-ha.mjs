@@ -4,7 +4,8 @@ import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pipeline } from 'node:stream/promises';
-import { DEFAULT_CACHE, parseOptions } from './config.mjs';
+import { DEFAULT_CACHE, DEFAULT_FURNITURE_CACHE, REPO_ROOT, parseOptions } from './config.mjs';
+import { prepareFurnitureCatalog } from './furniture-catalog.mjs';
 import { HA_LOCK, allowedHaPath, digest, runtimeManifest, verifyHaRuntime, within } from './ha-runtime.mjs';
 
 const require = createRequire(import.meta.url);
@@ -109,7 +110,14 @@ export async function prepareHa({ haCache = DEFAULT_CACHE, wheel } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const options = parseOptions(process.argv.slice(2), { prepare: true });
-    if (options.help) console.log('node demo/ui-lab/prepare-ha.mjs [--ha-cache DIR] [--wheel FILE]\nDownloads only the pinned official wheel. Existing invalid caches are not overwritten.');
-    else { const runtime = await prepareHa(options); console.log(`Verified HA frontend ${runtime.manifest.version}. Start with npm run ui-lab${options.haCache ? ' -- --ha-cache "' + options.haCache + '"' : ''}`); }
+    if (options.help) console.log('node demo/ui-lab/prepare-ha.mjs [--ha-cache DIR] [--wheel FILE] [--furniture-cache DIR] [--furniture-archive FILE]\nDownloads only the pinned official wheel and the furniture catalog recommended by this checkout. Existing invalid caches are not overwritten.');
+    else {
+      const runtime = await prepareHa(options);
+      console.log(`Verified HA frontend ${runtime.manifest.version}.`);
+      const catalog = await prepareFurnitureCatalog({ repoRoot: REPO_ROOT, furnitureCache: options.furnitureCache ?? DEFAULT_FURNITURE_CACHE, archive: options.furnitureArchive });
+      console.log(`Verified furniture catalog ${catalog.recommendation.version} from ${catalog.source}: ${catalog.objects.size} objects.`);
+      const flags = [options.haCache && `--ha-cache "${options.haCache}"`, options.furnitureCache && `--furniture-cache "${options.furnitureCache}"`].filter(Boolean);
+      console.log(`Start with npm run ui-lab${flags.length ? ' -- ' + flags.join(' ') : ''}`);
+    }
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

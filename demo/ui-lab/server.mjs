@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { parseOptions, resolveOptions } from './config.mjs';
 import { HA_LOCK, digest, safeFile, verifyHaRuntime } from './ha-runtime.mjs';
 import { renderDemoIcons } from '../gen_icons.mjs';
+import { catalogSnapshot, loadFurnitureCatalog } from './furniture-catalog.mjs';
 
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -84,6 +85,16 @@ export function createLabServer(options = {}) {
       Buffer.from(config.privateDataset ? realpathSync(config.fixture) + '\0' : 'synthetic\0'), fixtureBytes,
     ])).slice(0, 24)}`,
   };
+  // #1826: the CLI refuses to start without the recommended package; programmatic labs report it per request.
+  let furniture, furnitureError;
+  try { furniture = loadFurnitureCatalog(config); }
+  catch (error) {
+    if (options.requireFurniture) throw error;
+    furnitureError = { error: 'furniture_catalog_unavailable', reason: error.reason ?? 'Furniture catalog could not be read', recovery: error.recovery ?? 'Run npm run ui-lab:prepare' };
+  }
+  const furnitureReply = furniture && jsonReply(catalogSnapshot(furniture));
+  provenance.furnitureCatalog = furniture ? { state: 'ready', version: furniture.recommendation.version }
+    : { state: 'unavailable', message: `${furnitureError.reason}. ${furnitureError.recovery}.` };
   const publicRuntime = { version: runtime.lock.version, app: runtime.lock.app, modules: runtime.lock.modules, translations: runtime.lock.translations };
   const server = createServer((req, res) => {
     const send = (status, reply) => {
@@ -128,7 +139,12 @@ export function createLabServer(options = {}) {
         }
       } else if (path === '/fixture-state.js') reply = fileReply(resolve(config.repoRoot, 'demo/srv'), 'fixture-state.js');
       else if (path === '/plan-host-fixture.js') reply = fileReply(resolve(config.repoRoot, 'demo/srv'), 'plan-host-fixture.js');
-      else if (config.assets && /^\/api\/houseplan\/content\/assets\/_\/[a-f0-9]{64}\.(png|jpg|webp|svg|glb)$/.test(path)) reply = fileReply(config.assets, path.split('/').pop());
+      else if (path === '/api/houseplan/furniture/catalog' || /^\/api\/houseplan\/content\/furniture\/_\/[a-f0-9]{64}\.(?:glb|webp|png)$/.test(path)) {
+        if (!furniture) { send(503, jsonReply(furnitureError)); return; }
+        const name = path.split('/').pop();
+        reply = path === '/api/houseplan/furniture/catalog' ? furnitureReply
+          : furniture.objects.has(name) ? { body: furniture.objects.get(name), type: mime[extname(name)] } : null;
+      } else if (config.assets && /^\/api\/houseplan\/content\/assets\/_\/[a-f0-9]{64}\.(png|jpg|webp|svg|glb)$/.test(path)) reply = fileReply(config.assets, path.split('/').pop());
       else if (/^\/gallery-assets\/(?:chunks\/)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.js$/.test(path)) reply = fileReply(resolve(config.labRoot, 'gallery-dist'), path.slice('/gallery-assets/'.length));
       else if (/^\/volume-source\/[a-z][a-z0-9_-]*\.svg$/.test(path)) reply = fileReply(resolve(config.repoRoot, 'assets/furniture/houseplan-0.4.1/svg/volume'), path.split('/').pop());
       else if (path === '/') reply = fileReply(config.labRoot, 'index.html');
@@ -145,9 +161,9 @@ export function createLabServer(options = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const options = parseOptions(process.argv.slice(2));
-    if (options.help) console.log('node demo/ui-lab/server.mjs [--port 8891] [--ha-cache DIR] [--fixture FILE] [--assets DIR] [--theme FILE] [--overrides DIR]\nLoopback only; no HA connection. Private input paths stay local.');
+    if (options.help) console.log('node demo/ui-lab/server.mjs [--port 8891] [--ha-cache DIR] [--furniture-cache DIR] [--fixture FILE] [--assets DIR] [--theme FILE] [--overrides DIR]\nLoopback only; no HA connection. Private input paths stay local.');
     else {
-      const server = createLabServer(options);
+      const server = createLabServer({ ...options, requireFurniture: true });
       server.on('error', error => { console.error(`UI Lab could not listen: ${error.code || 'server error'}`); process.exitCode = 1; });
       server.listen(server.config.port, '127.0.0.1', () => console.log(`House Plan UI Lab: http://localhost:${server.address().port}/\n${JSON.stringify(server.provenance)}`));
       for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());

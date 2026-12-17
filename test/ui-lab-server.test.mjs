@@ -9,6 +9,9 @@ import { createLabServer } from '../demo/ui-lab/server.mjs';
 import { parseOptions, resolveOptions } from '../demo/ui-lab/config.mjs';
 import { digest, runtimeManifest, verifyHaRuntime, safeFile } from '../demo/ui-lab/ha-runtime.mjs';
 import { prepareHa } from '../demo/ui-lab/prepare-ha.mjs';
+import { RECOMMENDATION, prepareFurnitureCatalog } from '../demo/ui-lab/furniture-catalog.mjs';
+import { modelGlbFixture } from '../demo/helpers/model-glb-fixture.mjs';
+import { createRequire } from 'node:module';
 import { mdiPalette } from '@mdi/js';
 
 function write(root, name, value) {
@@ -69,7 +72,7 @@ function http(server, path, { method = 'GET', host = `localhost:${server.address
     const req = request({ hostname: '127.0.0.1', port: server.address().port, path, method, headers: { Host: host } }, res => {
       const parts = [];
       res.on('data', part => parts.push(part));
-      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(parts).toString() }));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, raw: Buffer.concat(parts), body: Buffer.concat(parts).toString() }));
     });
     req.on('error', reject); req.end();
   });
@@ -246,4 +249,115 @@ test('directory symlinks and Windows junctions cannot escape a served root or HT
 test('preparer rejects unverified wheel before creating a cache', async t => {
   const input = fixture(t), wheel = write(input.root, 'bad.whl', 'not the official wheel');
   await assert.rejects(prepareHa({ haCache: join(input.root, 'new-cache'), wheel }), /hash\/size mismatch/);
+});
+
+// #1826: synthetic catalog packages in the integration's archive layout.
+const { yazl } = createRequire(import.meta.url)('playwright-core/lib/utilsBundle');
+function catalogPackage(version, { tamper } = {}) {
+  const { bytes: glb, row } = modelGlbFixture({ rgba: [version.charCodeAt(6), 80, 40, 255] });
+  const preview = Buffer.from(`webp preview ${version}`), mask = Buffer.from(`png mask ${version}`);
+  const objects = { [digest(glb)]: { kind: 'glb', bytes: glb.length, model: row.model },
+    [digest(preview)]: { kind: 'webp', bytes: preview.length }, [digest(mask)]: { kind: 'png', bytes: mask.length } };
+  const manifest = Buffer.from(JSON.stringify({ format: 1, version, features: ['material-finishes'], objects, items: {
+    sofa: { name: { en: 'Sofa', ru: 'Диван' }, group: 'furniture', category: 'sofa', width: 200, depth: 90, height: 80, elevation: 0,
+      anchor: 'base-center', front: 'positive-z', model: digest(glb), preview: digest(preview), mask: digest(mask),
+      fallback: [{ x: 0, y: 0, w: 1, h: 1, radius: 0, bottom: 0, top: 80 }] } } }));
+  const files = [['manifest.json', manifest], ['LICENSE.txt', Buffer.from('CC0')],
+    ...[glb, preview, mask].map((data, n) => [`objects/${digest(data)}.${['glb', 'webp', 'png'][n]}`, data])];
+  if (tamper) files[2] = [files[2][0], Buffer.from(files[2][1]).fill(7, 0, 4)];
+  return new Promise(resolve => {
+    const zip = new yazl.ZipFile(), parts = [];
+    for (const [name, data] of files) zip.addBuffer(data, name);
+    zip.outputStream.on('data', part => parts.push(part)).on('end', () => {
+      const archive = Buffer.concat(parts);
+      resolve({ archive, glb, preview, mask, manifest, recommendation: { format: 1, version, sha256: digest(manifest),
+        archive: { bytes: archive.length, sha256: digest(archive) } } });
+    });
+    zip.end();
+  });
+}
+
+test('UI Lab prepares the recommended furniture package and serves real catalog responses read-only', async t => {
+  const input = fixture(t), furnitureCache = join(input.root, 'furniture');
+  const first = await catalogPackage('2030.01.02.1');
+  write(input.repoRoot, RECOMMENDATION, first.recommendation);
+  const archive = write(input.root, 'first.zip', first.archive);
+  const prepared = await prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, archive });
+  assert.equal(prepared.source, 'archive file');
+  const server = await serve(t, { ...input, furnitureCache, requireFurniture: true });
+  const responses = await Promise.all(['', '?view=3d', '?status=1'].map(query => http(server, `/api/houseplan/furniture/catalog${query}`)));
+  for (const response of responses) {
+    assert.equal(response.status, 200);
+    const state = JSON.parse(response.body);
+    assert.deepEqual(state.reference, { format: 1, version: '2030.01.02.1', sha256: first.recommendation.sha256 });
+    assert.deepEqual(state.manifest, JSON.parse(first.manifest));
+    assert.equal(state.status.recommendationState, 'current');
+    assert.equal(state.status.managedBy, 'host', 'the read-only lab never offers a catalog refresh');
+    assert.match(state.status.archiveUrl, new RegExp(`/v1/packages/${first.recommendation.archive.sha256}\\.zip$`));
+  }
+  for (const [data, ext, type] of [[first.glb, 'glb', 'model/gltf-binary'], [first.preview, 'webp', 'image/webp'], [first.mask, 'png', 'image/png']]) {
+    const response = await http(server, `/api/houseplan/content/furniture/_/${digest(data)}.${ext}`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers['content-type'], type);
+    assert.deepEqual(response.raw, data);
+  }
+  assert.equal((await http(server, `/api/houseplan/content/furniture/_/${digest(first.glb)}.png`)).status, 404, 'kind belongs to the manifest object');
+  assert.equal((await http(server, `/api/houseplan/content/furniture/_/${'d'.repeat(64)}.glb`)).status, 404);
+  assert.equal((await http(server, '/api/houseplan/furniture/catalog', { method: 'POST' })).status, 405);
+  assert.equal(JSON.parse((await http(server, '/provenance.json')).body).furnitureCatalog.version, '2030.01.02.1');
+});
+
+test('furniture preparation follows a changed recommendation and stays offline once cached', async t => {
+  const input = fixture(t), furnitureCache = join(input.root, 'furniture');
+  const [first, second] = await Promise.all([catalogPackage('2030.01.02.1'), catalogPackage('2030.02.03.4')]);
+  const offline = async () => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }); };
+  const downloads = [];
+  const network = async (url, init) => {
+    downloads.push(url);
+    assert.equal(init.redirect, 'error');
+    const body = [first, second].find(pack => url.endsWith(`/v1/packages/${pack.recommendation.archive.sha256}.zip`))?.archive;
+    return body ? new Response(body) : new Response('missing', { status: 404 });
+  };
+  write(input.repoRoot, RECOMMENDATION, first.recommendation);
+  await assert.rejects(prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, fetchImpl: offline }),
+    /2030\.01\.02\.1 could not be downloaded \(ENOTFOUND\)\. Run npm run ui-lab:prepare/);
+  assert.equal((await prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, fetchImpl: network })).source, 'download');
+  assert.equal((await prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, fetchImpl: offline })).source, 'cache');
+  write(input.repoRoot, RECOMMENDATION, second.recommendation);
+  const updated = await prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, fetchImpl: network });
+  assert.equal(updated.recommendation.version, '2030.02.03.4');
+  assert.deepEqual(downloads.map(url => url.split('/').pop()), [first, second].map(pack => `${pack.recommendation.archive.sha256}.zip`));
+  const server = await serve(t, { ...input, furnitureCache });
+  assert.equal(JSON.parse((await http(server, '/api/houseplan/furniture/catalog?view=3d')).body).manifest.version, '2030.02.03.4');
+  assert.equal((await http(server, `/api/houseplan/content/furniture/_/${digest(second.glb)}.glb`)).status, 200);
+  assert.equal((await http(server, `/api/houseplan/content/furniture/_/${digest(first.glb)}.glb`)).status, 404, 'only the recommended package is served');
+});
+
+test('missing or damaged furniture packages are reported with recovery, never served as a catalog', async t => {
+  const input = fixture(t), furnitureCache = join(input.root, 'furniture');
+  const [good, tampered] = await Promise.all([catalogPackage('2030.01.02.1'), catalogPackage('2030.01.02.1', { tamper: true })]);
+  write(input.repoRoot, RECOMMENDATION, good.recommendation);
+  assert.throws(() => createLabServer({ ...input, furnitureCache, requireFurniture: true }), /2030\.01\.02\.1 is not prepared\. Run npm run ui-lab:prepare/);
+  const missing = await serve(t, { ...input, furnitureCache });
+  for (const path of ['/api/houseplan/furniture/catalog?view=3d', `/api/houseplan/content/furniture/_/${digest(good.glb)}.glb`]) {
+    const response = await http(missing, path);
+    assert.equal(response.status, 503);
+    assert.deepEqual(JSON.parse(response.body), { error: 'furniture_catalog_unavailable',
+      reason: 'Furniture catalog 2030.01.02.1 is not prepared', recovery: 'Run npm run ui-lab:prepare (network, a local furniture-catalog branch or --furniture-archive FILE)' });
+    assert.ok(!response.body.includes(input.root), 'no local paths reach the browser');
+  }
+  assert.equal(JSON.parse((await http(missing, '/provenance.json')).body).furnitureCatalog.state, 'unavailable');
+  const wrong = write(input.root, 'wrong.zip', tampered.archive);
+  await assert.rejects(prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, archive: wrong }), /archive from archive file has the wrong size or SHA-256/);
+  // An archive matching a recommendation that vouches for it is still checked object by object.
+  write(input.repoRoot, RECOMMENDATION, { ...good.recommendation, archive: tampered.recommendation.archive });
+  await assert.rejects(prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, archive: wrong }), /object [a-f0-9]{64}\.glb is missing or damaged/);
+  write(input.repoRoot, RECOMMENDATION, good.recommendation);
+  await prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, archive: write(input.root, 'good.zip', good.archive) });
+  const object = join(furnitureCache, good.recommendation.sha256, 'objects', `${digest(good.glb)}.glb`);
+  writeFileSync(object, Buffer.from(good.glb).fill(1, 0, 4));
+  assert.throws(() => createLabServer({ ...input, furnitureCache, requireFurniture: true }), /object [a-f0-9]{64}\.glb is missing or damaged/);
+  await assert.rejects(prepareFurnitureCatalog({ repoRoot: input.repoRoot, furnitureCache, archive: write(input.root, 'good.zip', good.archive) }),
+    error => error.message.includes(`Remove ${join(furnitureCache, good.recommendation.sha256)} and run npm run ui-lab:prepare again`));
+  assert.deepEqual(readFileSync(object).subarray(0, 4), Buffer.from([1, 1, 1, 1]), 'a damaged cache is reported, not overwritten');
 });

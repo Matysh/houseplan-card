@@ -82,8 +82,10 @@ export async function createMockHa(notify) {
       if (type === 'manifest/list') return runtime.manifests || [{ domain: 'demo', name: 'Demo devices' }, { domain: 'houseplan_golden', name: 'Synthetic home' }, { domain: 'dreame_vacuum', name: 'Dreame Vacuum' }];
       if (type === 'houseplan/assets/resolve') return { assets: (runtime.assets || []).filter(x => message.asset_ids.includes(x.asset_id)) };
       if (type === 'houseplan/assets/list') return { assets: runtime.assets || [] };
+      // #1826: stock catalog objects come from the lab server itself, like fixture assets.
       if (type === 'houseplan/content/sign') return { urls: Object.fromEntries((message.paths || [])
-        .filter(path => (runtime.assets || []).some(asset => asset.url === path)).map(path => [path, path])) };
+        .filter(path => (runtime.assets || []).some(asset => asset.url === path)
+          || /^\/api\/houseplan\/content\/furniture\/_\/[a-f0-9]{64}\.(?:glb|webp|png)$/.test(path)).map(path => [path, path])) };
       if (type === 'houseplan/virtual_light/toggle') {
         const marker = snapshot().config.markers.find(m => m.id === message.marker_id && m.binding === 'virtual' && m.is_light === true && m.tap_action === 'toggle' && !m.removed);
         if (!marker) throw Object.assign(Error('Marker is not a manual virtual light'), { code: 'not_toggleable' });

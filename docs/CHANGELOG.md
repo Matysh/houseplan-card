@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Walls, openings, and the active node stay aligned with the rotated plan while dragging. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)
+- UI Lab shows stock 3D furniture with materials: `ui-lab:prepare` also prepares the furniture catalog recommended by the checkout, and UI Lab serves it locally. A missing or damaged package is reported with a recovery command. [#1826](https://github.com/Matysh/houseplan-card/issues/1826)
 
 - The browser test now detects overlapping hit areas on corner and side handles of furniture. [#1819](https://github.com/Matysh/houseplan-card/issues/1819)
 

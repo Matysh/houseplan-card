@@ -69,6 +69,31 @@ npm run ui-lab:prepare -- --wheel "/path/to/home_assistant_frontend-20260930.4-p
 npm run ui-lab -- --ha-cache "/path/to/ui-lab-ha-cache" --port 8891
 ```
 
+Тот же шаг готовит каталог 3D-мебели (#1826). Пакет определяется по
+`custom_components/houseplan/furniture_catalog_recommendation.json` текущего checkout:
+после смены версии House Plan повторный `ui-lab:prepare` сам возьмёт новую рекомендацию.
+Источники проверяются по порядку: готовый кэш, явный `--furniture-archive FILE`, локальная
+ветка `origin/furniture-catalog` или `furniture-catalog`, затем загрузка архива
+`v1/packages/<sha256>.zip` с `raw.githubusercontent.com` (около 10 MB). Размер и SHA-256
+архива, манифест и каждый объект сверяются с рекомендацией. Проверенный пакет хранится
+вне репозитория в `~/.cache/houseplan-ui-lab/furniture-catalog/<sha256 манифеста>`,
+другой каталог можно задать через `--furniture-cache DIR`. Повторный запуск с готовым
+пакетом работает без сети.
+
+```sh
+npm run ui-lab:prepare -- --furniture-archive "/path/to/<archive-sha256>.zip"
+npm run ui-lab -- --furniture-cache "/path/to/furniture-cache"
+```
+
+`npm run ui-lab` загружает пакет в память и отдаёт `/api/houseplan/furniture/catalog`
+(в том числе `?view=3d` и `?status=1`) и объекты манифеста
+`/api/houseplan/content/furniture/_/<sha256>.(glb|webp|png)` только на чтение. Каталог
+показан как управляемый хостом, поэтому обновить его из окна «О программе» нельзя.
+Если пакет не подготовлен или повреждён, сервер не запускается и сообщает причину и
+команду восстановления. Упрощённая мебель не выдаётся за загруженный каталог.
+Повреждённый кэш не перезаписывается: удалите названный каталог и повторите подготовку.
+Сессии браузера от каталога не зависят и сохраняются.
+
 Обычный запуск ничего не скачивает. Отсутствующий или повреждённый runtime приводит
 к понятной ошибке, а не подмене настоящих HA-компонентов упрощёнными заглушками.
 Существующий непригодный кэш автоматически не удаляется и не перезаписывается:
@@ -208,6 +233,15 @@ assets в fixture должны соответствовать этим лока�
 ```sh
 node --test test/ui-lab-server.test.mjs test/ui-lab-session.test.mjs
 npm run ui-lab:smoke
+```
+
+Каталог мебели на стандартном плане проверяет отдельный smoke: модели из каталога на обоих
+этажах, возврат на первый этаж, перезагрузка, превью 2D-плана и изображения отделки.
+Нужны сборка и `ui-lab:prepare`. Для своих кэшей smoke принимает `--ha-cache` и
+`--furniture-cache`:
+
+```sh
+node demo/ui-lab/smoke-furniture-catalog.mjs
 ```
 
 Для собственного кэша smoke принимает `--ha-cache`:
