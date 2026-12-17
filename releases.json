@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2550,
+  "revision": 2551,
   "active": "beta220b1-20261217",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -756628,14 +756628,14 @@
       "kind": "beta",
       "branch": "release/2.2.0-beta.1",
       "sourceSha": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
-      "sha": "8d5039fca6141645c7a02d8864d8918c756ced1a",
+      "sha": "b210ee20fe4ff23e3c546fc4fa0c65decc825895",
       "runner": null,
       "running": null,
       "status": "prepared",
       "membership": {
         "schema": 1,
         "tag": null,
-        "candidate": "8d5039fca6141645c7a02d8864d8918c756ced1a",
+        "candidate": "b210ee20fe4ff23e3c546fc4fa0c65decc825895",
         "base": "c2c5542ada1de9ed2399acaf60001211bcfd0086",
         "issues": [
           {
@@ -756644,7 +756644,8 @@
               "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
               "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
               "44b91242e0811f4244cf16a5453acbcee67cd9d8",
-              "a2a4be386d4ff835393efadff7beacadf8ac7508"
+              "a2a4be386d4ff835393efadff7beacadf8ac7508",
+              "b210ee20fe4ff23e3c546fc4fa0c65decc825895"
             ]
           },
           {
@@ -756730,6 +756731,12 @@
         {
           "from": "45bfd73b7ded214579a8a2e7422c5fe887f74c35",
           "to": "8d5039fca6141645c7a02d8864d8918c756ced1a",
+          "syncMode": "merge",
+          "status": "pending"
+        },
+        {
+          "from": "8d5039fca6141645c7a02d8864d8918c756ced1a",
+          "to": "b210ee20fe4ff23e3c546fc4fa0c65decc825895",
           "syncMode": "merge",
           "status": "pending"
         }
@@ -764555,7 +764562,8 @@
     "github:49855523080:1:complete:completion:ce17ec0c-b0de-4e33-8985-2ef0e63b293b": "dc3e51a7c5009eefc4f64ef3a69fd66add9cd9a86c4afd7c15392c308a9447dc",
     "stable213-20261216:complete-dev-1825:completion:72c639fd-22bb-48ff-86bd-26198c2a5c95": "876cfe292d2fcf59bc0b20856dbf5d4fa7a4d0f71250eed7cf9aba66242722d4",
     "beta220b1-20261217:create": "23da0333f0de63988dc3f0657ac10fbb34d96e2ddc30d7dd6d4baee0d0c2c640",
-    "beta220b1-20261217:pin1": "83585d6a75e03d86118559da2ba0e132aa64388f6e3a8c11c154ef1a0820c8b0"
+    "beta220b1-20261217:pin1": "83585d6a75e03d86118559da2ba0e132aa64388f6e3a8c11c154ef1a0820c8b0",
+    "beta220b1-20261217:pin2": "a511dc23389735f845068ad3773a2c98d52ef57d02100051890be46858d8674e"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
