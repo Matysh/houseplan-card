@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 44166,
-  "nextTicket": 1044,
+  "revision": 44167,
+  "nextTicket": 1045,
   "nextFence": 1044,
   "tasks": {
     "934": {
@@ -7247,6 +7247,20 @@
         "sourceSha": "4dd158f237365453214f33b362e15abc23941ba7"
       }
     },
+    "1826": {
+      "issue": 1826,
+      "track": "show",
+      "layer": "product",
+      "branch": "claude/1826-ui-lab-furniture-catalog",
+      "materialSha": "fc753cb8f744f48214c22c71b759cbc9ae0733ce",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1044,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797488926906,
+      "reviewEntry": 1
+    },
     "1827": {
       "issue": 1827,
       "branch": "claude/1827-glb-resume-cold-start",
@@ -8284,7 +8298,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1826
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8314,6 +8330,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd": {
+      "digest": "c1e176d8f1fe1a13677f1fcc1b26d35863ae335ba9e32d0ff6dfba309c448d10",
+      "issue": 1826,
+      "message": {
+        "kind": "queued",
+        "issue": 1826,
+        "at": 1797488926906,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "fc753cb8f744f48214c22c71b759cbc9ae0733ce"
       }
     }
   },
