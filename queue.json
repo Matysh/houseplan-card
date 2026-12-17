@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44046,
+  "revision": 44047,
   "nextTicket": 1043,
   "nextFence": 1043,
   "tasks": {
@@ -6289,190 +6289,26 @@
     },
     "1777": {
       "issue": 1777,
+      "branch": "claude/1777-lower-foreground-walls",
       "track": "show",
       "layer": "product",
-      "branch": "claude/1777-lower-foreground-walls",
-      "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1042,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797479107099,
-      "reviewEntry": 2,
-      "patchId": "557d5b3a09bb89f6124ad87be7b7042ee5aecdd0",
-      "changedFiles": [
-        "custom_components/houseplan/core/import_export.py",
-        "custom_components/houseplan/core/validation.py",
-        "demo/smoke_plan_3d_lower_walls.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/CONFIG-COMPATIBILITY.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/release-ledger/v2.1.3/1777.json",
-        "scripts/config-schema.json",
-        "src/card-plan-3d.ts",
-        "src/direct-wall-geometry.ts",
-        "src/editors/space-dialog-draft.ts",
-        "src/editors/space-form.ts",
-        "src/houseplan-card.ts",
-        "src/i18n/settings/de.json",
-        "src/i18n/settings/en.json",
-        "src/i18n/settings/fr.json",
-        "src/i18n/settings/ru.json",
-        "src/iso-scene-geometry.ts",
-        "src/logic.ts",
-        "src/plan-3d-cutaway.ts",
-        "src/plan-3d-host.ts",
-        "src/plan-3d-transparency.ts",
-        "src/plan-3d-wall-contact.ts",
-        "src/plan-3d-wall-shell.ts",
-        "src/plan-3d-world.ts",
-        "src/space-dialog.ts",
-        "src/structural-space-record.ts",
-        "src/wall-height-joints.ts",
-        "test/i18n-dead-keys.test.mjs",
-        "test/plan-3d-cutaway.test.mjs",
-        "test/plan-3d-transparency.test.mjs",
-        "tests_backend/test_ha_import_export.py",
-        "tests_backend/test_scene_heights.py"
-      ],
-      "s6": {
-        "id": "20261217T033235134-1159c997",
-        "requestId": "s6:1777:0dbbbe4472bb2dc3c33b1e708cdf83d8",
-        "runId": 49968139288,
-        "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-        "status": "passed",
-        "finishedAt": "2026-12-17T03:44:10.968Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49968139288",
-        "execution": "github"
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797470312916,
-        "entry": 1,
-        "requestId": "review:1777:1:60f5e52d7aebef9eede3525fe230b72f03c6f26d:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
+      "mergedSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
+      "mergedAt": 1797479463987,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1777:2:557d5b3a09bb89f6124ad87be7b7042ee5aecdd0:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-      "reviewMaterial": {
-        "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-        "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-        "patchId": "557d5b3a09bb89f6124ad87be7b7042ee5aecdd0"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1777:2:557d5b3a09bb89f6124ad87be7b7042ee5aecdd0:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-        "eventId": "github:49970232984:1:tick:0:review-retry",
-        "at": 1797479154230,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1777,
-        "requestId": "review:1777:2:557d5b3a09bb89f6124ad87be7b7042ee5aecdd0:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-        "kind": "code",
-        "base": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-        "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-        "patchId": "557d5b3a09bb89f6124ad87be7b7042ee5aecdd0",
-        "workflowRunId": 49970277685,
-        "workflowRunAttempt": 1,
-        "materialDigest": "fbcd0d8f2e93bed516f1062ece0be2a3c054a7a3f0ea31d98299b43537eb7065",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Все три блокера прошлого раунда устранены, оба улучшения внесены. Работу можно принимать.\n\n1. **Остановка при панорамировании, щипке и колесе.** У хоста появился флаг удерживаемого жеста `held`, его ставят `pan` и `pinch`. У колеса и кнопок зума своя пауза `zooming` на 400 мс. Оба флага входят в `moving`, поэтому полная отрисовка по таймеру качества (160 мс) больше не запускает переход посреди жеста. Отпускание само запрашивает первый кадр остановки. Новый браузерный smoke проверяет инвариант по каждой позе среза, а не по паузам. Квитанция S6 на `2fb3fc05` успешна.\n2. **Прозрачные стены (#1518).** Компоновщик больше не отключается при включённом скрытии. На время 270‑мс перехода включается обычная сортировка. После остановки BSP один раз пересобирается из видимых мешей `joinedCut`. Это закреплено Node‑тестом.\n3. **Доказательства по жестам и времени кадра** принесены. Жесты проверяет smoke в S6. Время кадра замерено вручную в WSL на swiftshader: вращение медленнее примерно на 10 %; смена топологии `onPose` занимает 15–22 мс и случается редко; пересборка компоновщика на покое — 43–68 мс, один раз после каждой остановки. Повторных тяжёлых расчётов на каждом кадре нет.\n\nОстался мелкий пробел. Если удерживаемый жест отменён через `pointercancel` или `lostpointercapture` уже после отрисовки по таймеру качества, срез может остаться замороженным до следующей полной отрисовки. Принятию это не мешает, вынесено в улучшения.",
-          "understanding": "**Что решается.** Добавлена настройка пространства `lower_walls_3d`: без ключа — «Не скрывать», `facade` — только наружные, `nearest` — наружные и внутренние. После окончательной остановки камеры выбранные стены переднего плана за 270 мс опускаются до 15 см. На стыках стен разной высоты вся общая площадь принадлежит той стене, которая в текущем кадре выше.\n\n**Как устроено** (по прошлому раунду, повторно сверено по изменённым местам):\n- `ForegroundCut` выбирает стены и ведёт анимацию.\n- `sharedHeightPieces` даёт общее разбиение стыков для заданных вручную высот (#1661) и для движущегося среза.\n- `joinedCut` — видимая копия стен.\n- `shadowBody`, `shadowPanels` и `shadowGates` сохраняют исходную преграду для света.\n- `Plan3dHost.draw` на каждом кадре вызывает `cut.pose(camera, moving, …)`.\n\n**Что изменилось в этом раунде:**\n- `plan-3d-host.ts`. Добавлены флаги `held` и `zooming` и константа `ZOOM_REST_MS = 400`. `moving = cameraOnly||orbiting||held||zooming||coasting||returning||returnPending`. `settleGesture` после удерживаемого жеста запрашивает полный кадр, даже если таймер качества уже отрисовал позу. `projectOverlays` проверяет `joinedCut` тем же фильтром, что и `occludedAt`.\n- `plan-3d-world.ts`. `enabled` больше не зависит от `this.cut`. Добавлен флаг `cutMoving`: `onPose(false)` переключает на `furnitureBatches`, `onPose(true)` помечает компоновщик грязным. При активном срезе `syncTransparency` сначала вызывает `clear()`, затем строит BSP из `joinedCut`, `structure` и `openings`.\n- `plan-3d-transparency.ts`. `collect` учитывает `drawRange` подрезанных мешей.\n- `logic.ts`. Добавлена общая функция `foregroundCutMode`, её используют мир и карточка.\n- Новый `demo/smoke_plan_3d_lower_walls.mjs` и новые тесты в `plan-3d-cutaway.test.mjs`.\n\n**Какие пути разобраны:**\n- `navigate`, `settleGesture`, `stopCameraMotion`, `releaseOrbit`, `animateFreeTo` и `resetFree`;\n- вызовы из `houseplan-card.ts`: пан и щипок двумя пальцами, правая кнопка, кнопки зума (`navigate('dolly')`), `_finishViewportGesture` (вызывается только когда отпущены все указатели), `_stagePointerCancel`, `_guardTouchGesture`, `_interruptViewGesture`;\n- `Plan3dTransparency.clear` и `setSources` (маски слоёв источников), `joinCut.onPose` и `settle`;\n- новые тесты и smoke.",
-          "analysis": [
-            {
-              "topic": "Блокер 1: признак остановки для панорамы, щипка и колеса — устранён",
-              "assessment": "Исправление точно бьёт в причину: таймер качества по-прежнему вызывает `queueCameraDraw(this.orbiting)`, но полный кадр больше не означает остановку, потому что `held` и `zooming` входят в `moving`. `held` снимается только при отпускании всех указателей (`_finishViewportGesture` вызывается при `_pointers.size===0`). Значит, когда поднят один из двух пальцев, переход не запускается. У колеса своя пауза 400 мс, а интервал между шагами в 90 мс её не прерывает. Ветка `if (!this.frame?.motion) { if (held && this.world.cut) this.queueCameraDraw(false); return; }` закрывает случай, когда удерживаемая поза уже отрисована в полном качестве: без неё срез после отпускания не обновился бы. Вписывание и возврат идут через `animateFreeTo`: `pause()` в начале, `paint(1)` → `draw(true,false)` при `returning=undefined` в конце. Инерция заканчивается вызовом `draw(true)`. Smoke проверяет правильный инвариант: позы читаются по факту, а не по таймерам, и есть контрольный прогон, который падает на старом `plan-3d-host.ts`.",
-              "evidence": "`src/plan-3d-host.ts:229-260` (`navigate`, `zoomRest`), `:271-286` (`settleGesture`), `:166-174` (`stopCameraMotion`), строка с `moving` в `draw`. `src/houseplan-card.ts:10422`, `:10858-10863`, `:9992`, `:10003`, `:9893`. `demo/smoke_plan_3d_lower_walls.mjs`: проверки «a held pan does not pose the cut», «a held touch pan/pinch…» и итоговый фильтр `poses.filter(p => p.holding || p.orbiting || p.sinceZoom < ZOOM_REST)`."
-            },
-            {
-              "topic": "Остаток по блокеру 1: отмена удерживаемого жеста",
-              "assessment": "Установлено по коду, последствие умеренное. `stopCameraMotion()` обнуляет `held` до вычисления `active`, а `active` учитывает только `returnFrame`, `orbiting` и `navigationFrame`. Сценарий: удерживаемый пан длится дольше 160 мс, таймер качества отрисовал позу в полном качестве (`frame.motion` ложно), затем приходит `pointercancel`, `lostpointercapture` или `_interruptViewGesture`. Тогда `stopCameraMotion` снимает `held`, не запрашивая кадр, и следующий `settleGesture` видит `held=false` и тоже ничего не запрашивает. Срез остаётся в состоянии `pause()`: если жест прервал переход, стены застынут на промежуточной высоте. Это продлится до любой следующей полной отрисовки, после которой `pose` выберет стены, потому что сигнатура камеры изменилась. Отмена указателя при `touch-action` на сцене случается редко, поэтому это улучшение, а не блокер.",
-              "evidence": "`src/plan-3d-host.ts:166-174` (`this.held=false` стоит до `const active=…`), `:272-277`. `src/houseplan-card.ts:10733-10734`, `:11469`, `:11491`, `:8467`."
-            },
-            {
-              "topic": "Блокер 2: компоновщик прозрачности при включённом скрытии — устранён",
-              "assessment": "Выбрано направление (а), и оно реализовано последовательно:\n- `settle(done)` в `joinCut` помечает компоновщик грязным только на краях перехода: на первом кадре движения и на последнем;\n- промежуточные кадры его не трогают, и тест это проверяет;\n- во время движения `clear()` возвращает исходные маски слоёв, поэтому `joinedCut` и мебель рисуются обычной сортировкой;\n- на покое BSP строится из видимых (`object.visible`) мешей `joinedCut`.\n\nПринудительный `clear()` перед `setSources` оправдан: геометрию правят на месте, и иначе совпадение источников ошибочно считалось бы попаданием в кэш. Чтение `drawRange` в `collect` нужно, потому что `clipFaces` выделяет буфер с запасом (`pos.count*6`). Цена решения — пересборка BSP после каждой остановки (43–68 мс в swiftshader), но только при прозрачных стенах и один раз на покое. Это приемлемый компромисс: во время перехода мебель сортируется по объектам, а на покое корректная BSP‑классификация возвращается.",
-              "evidence": "`src/plan-3d-world.ts`: `cutMoving`, `onBeforeRender` (`!this.transparencyEnabled || this.cutMoving`), `joinCut` → `settle`, `syncTransparency` (`if (this.cut) this.transparency.clear()`, источники `[joinedCut, structure, openings]`), `enabled` без `!this.cut`. `src/plan-3d-transparency.ts:324-337` (`clear` восстанавливает `layers.mask`), `collect` с `drawRange`. Тест `test/plan-3d-cutaway.test.mjs:162-199`."
-            },
-            {
-              "topic": "Блокер 3: доказательства по жестам и времени кадра — принесены",
-              "assessment": "Жесты проверяет браузерный smoke в S6 (квитанция 49968139288 на `2fb3fc05`, статус passed). Время кадра автор измерил отдельно, в S6 оно не входит. Выводы такие:\n- вращение: p50 169 → 186 мс, p95 без ухудшения; разница объясняется 147 дополнительными вызовами отрисовки деталей проёмов;\n- смена топологии `joinedCut` (`onPose`): 15–22 мс, около двух раз на остановку; это работа CPU, и программная отрисовка искажает её меньше, чем растеризацию;\n- на кадрах перехода без смены топологии сдвигаются только вершины.\n\nДоговорённость «не перестраивать весь этаж на каждом кадре» по коду соблюдена: `joinCut` пересобирает этаж только при смене порядка высот, а объединения кэшируются. Решение не ограничивать перестройку затронутыми стенами обосновано замером. Ограничение замера: кадры самого перехода на swiftshader отдельно не видны, а реальный GPU и слабые планшеты не проверялись.",
-              "evidence": "authorContext, таблица в разделе «Блокер 3». `src/plan-3d-world.ts` `joinCut` (`key===topology` → только `move`), `demo/smoke_plan_3d_lower_walls.mjs` (`--timing`, `measure`). Квитанция S6 `20261217T033235134-1159c997`."
-            },
-            {
-              "topic": "Улучшения прошлого раунда — внесены",
-              "assessment": "(а) `projectOverlays` проверяет `joinedCut` на текущей высоте только по видимым непрозрачным мешам. Это совпадает с `occludedAt`, поэтому подписи и замки за неопущенной стеной снова получают `data-hp-free-hidden`. Попутно у `occluders` добавлен фильтр `hit.object.visible`: подрезанные до нуля детали проёмов не заслоняют. Отдельного теста на это нет.\n(б) `foregroundCutMode(physical, mode)` — единое решение и для мира (`Plan3dWorld.present`), и для контура наведения в карточке. Признак вычисляется из данных пространства, а не из мира, который создаётся лениво, поэтому рассинхрона в первом кадре после переключения нет. В `card-plan-3d.ts` проверки контакта остались на `display.lowerWalls3d ? physical.cutaway : undefined`. Это безвредно: без `cut` функция `outlineAtCut` не вызывается.",
-              "evidence": "`src/plan-3d-host.ts` `projectOverlays` (блок `#1777: the camera copy of the walls`). `src/logic.ts` `foregroundCutMode`, `src/houseplan-card.ts:12872-12873`, `src/plan-3d-world.ts` (`const mode = foregroundCutMode(physical, input.cameraCut)`). Тест `#1777 the card and the 3D world share one cut decision…`."
-            },
-            {
-              "topic": "Что стоит сохранить",
-              "assessment": "Общее разбиение стыков `sharedHeightPieces` для статических и движущихся высот, `clipFaces` с ранним выходом при неизменной высоте и разделение видимой копии и теневой преграды показали себя хорошо, их стоит оставить. Исправления этого раунда встроились в существующий жизненный цикл хоста без новой машины состояний: два флага и один таймер, освобождаемый в `dispose`.",
-              "evidence": "`src/wall-height-joints.ts`, `src/plan-3d-cutaway.ts` `clipFaces`, `src/plan-3d-host.ts` (`clearTimeout(this.zoomRest)` в `dispose`)."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "В `Plan3dHost.stopCameraMotion` (`src/plan-3d-host.ts:166-174`) учитывать прежнее значение `held` как активное движение. Например, сохранить `const wasHeld=this.held` до обнуления и добавить `|| wasHeld` в `active`, чтобы при отмене удерживаемого пана или щипка (`pointercancel`, `lostpointercapture`, `_interruptViewGesture`) был запрошен полный кадр. Сейчас, если таймер качества уже отрисовал позу, ни `stopCameraMotion`, ни следующий `settleGesture` кадр не запрашивают: срез остаётся в `pause()`, а прерванный переход замирает на промежуточной высоте до любой следующей отрисовки. Цена — одна строка. Порядок в `settleGesture` при этом не меняется, потому что при обычном отпускании `held` к моменту `lostpointercapture` уже снят."
-          ],
-          "boundaries": "Сборку, тесты, smoke и UI Lab я не запускал. По исходникам на head `2fb3fc05` повторно изучены:\n- `plan-3d-host.ts`: `navigate`, `settleGesture`, `stopCameraMotion`, `animateFreeTo`, `releaseOrbit`, `projectOverlays`, `occludedAt`;\n- вызовы жестов и завершения или отмены в `houseplan-card.ts`;\n- изменения `plan-3d-world.ts`: `joinCut`, `syncTransparency`, `present`;\n- `Plan3dTransparency.clear` и `collect`;\n- `logic.ts` (`foregroundCutMode`);\n- новые тесты `plan-3d-cutaway.test.mjs` (компоновщик, общее решение) и `demo/smoke_plan_3d_lower_walls.mjs`;\n- то, как каталог S6 подхватывает smoke (`process-next/lib/catalog.mjs`).\n\nНеизменённые с прошлого раунда части (`ForegroundCut.select`, `sharedHeightPieces`, хранение и экспорт, i18n) повторно построчно не перечитывал: прошлый анализ их принял, а в этом раунде они не менялись.\n\nИспользованы результаты S6: успешная квитанция run 49968139288 на `2fb3fc05` и заявленные автором локальные прогоны (WSL под `taskset`: 6/6 smoke; наборы 33/33). Журналы прогонов я не открывал. Цифры времени кадра — заявление автора о ручном замере на swiftshader в WSL. На реальном GPU и на слабых устройствах замера нет, кадры самого перехода на этом стенде не разделены.\n\nВизуальные пункты приёмки (видеозаписи переходов, 55 контуров по очереди) по-прежнему опираются на проверку прототипа владельцем в UI Lab. Внешние ссылки не открывал."
-        },
-        "usage": {
-          "input_tokens": 32,
-          "cache_creation_input_tokens": 176922,
-          "cache_read_input_tokens": 2107661,
-          "output_tokens": 17128,
-          "output_tokens_details": {
-            "thinking_tokens": 8512
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 176922,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nВсе три блокера прошлого раунда устранены, оба улучшения внесены. Работу можно принимать.\n\n1. **Остановка при панорамировании, щипке и колесе.** У хоста появился флаг удерживаемого жеста `held`, его ставят `pan` и `pinch`. У колеса и кнопок зума своя пауза `zooming` на 400 мс. Оба флага входят в `moving`, поэтому полная отрисовка по таймеру качества (160 мс) больше не запускает переход посреди жеста. Отпускание само запрашивает первый кадр остановки. Новый браузерный smoke проверяет инвариант по каждой позе среза, а не по паузам. Квитанция S6 на `2fb3fc05` успешна.\n2. **Прозрачные стены (#1518).** Компоновщик больше не отключается при включённом скрытии. На время 270‑мс перехода включается обычная сортировка. После остановки BSP один раз пересобирается из видимых мешей `joinedCut`. Это закреплено Node‑тестом.\n3. **Доказательства по жестам и времени кадра** принесены. Жесты проверяет smoke в S6. Время кадра замерено вручную в WSL на swiftshader: вращение медленнее примерно на 10 %; смена топологии `onPose` занимает 15–22 мс и случается редко; пересборка компоновщика на покое — 43–68 мс, один раз после каждой остановки. Повторных тяжёлых расчётов на каждом кадре нет.\n\nОстался мелкий пробел. Если удерживаемый жест отменён через `pointercancel` или `lostpointercapture` уже после отрисовки по таймеру качества, срез может остаться замороженным до следующей полной отрисовки. Принятию это не мешает, вынесено в улучшения.\n\n## Понимание решения\n\n**Что решается.** Добавлена настройка пространства `lower_walls_3d`: без ключа — «Не скрывать», `facade` — только наружные, `nearest` — наружные и внутренние. После окончательной остановки камеры выбранные стены переднего плана за 270 мс опускаются до 15 см. На стыках стен разной высоты вся общая площадь принадлежит той стене, которая в текущем кадре выше.\n\n**Как устроено** (по прошлому раунду, повторно сверено по изменённым местам):\n- `ForegroundCut` выбирает стены и ведёт анимацию.\n- `sharedHeightPieces` даёт общее разбиение стыков для заданных вручную высот (#1661) и для движущегося среза.\n- `joinedCut` — видимая копия стен.\n- `shadowBody`, `shadowPanels` и `shadowGates` сохраняют исходную преграду для света.\n- `Plan3dHost.draw` на каждом кадре вызывает `cut.pose(camera, moving, …)`.\n\n**Что изменилось в этом раунде:**\n- `plan-3d-host.ts`. Добавлены флаги `held` и `zooming` и константа `ZOOM_REST_MS = 400`. `moving = cameraOnly||orbiting||held||zooming||coasting||returning||returnPending`. `settleGesture` после удерживаемого жеста запрашивает полный кадр, даже если таймер качества уже отрисовал позу. `projectOverlays` проверяет `joinedCut` тем же фильтром, что и `occludedAt`.\n- `plan-3d-world.ts`. `enabled` больше не зависит от `this.cut`. Добавлен флаг `cutMoving`: `onPose(false)` переключает на `furnitureBatches`, `onPose(true)` помечает компоновщик грязным. При активном срезе `syncTransparency` сначала вызывает `clear()`, затем строит BSP из `joinedCut`, `structure` и `openings`.\n- `plan-3d-transparency.ts`. `collect` учитывает `drawRange` подрезанных мешей.\n- `logic.ts`. Добавлена общая функция `foregroundCutMode`, её используют мир и карточка.\n- Новый `demo/smoke_plan_3d_lower_walls.mjs` и новые тесты в `plan-3d-cutaway.test.mjs`.\n\n**Какие пути разобраны:**\n- `navigate`, `settleGesture`, `stopCameraMotion`, `releaseOrbit`, `animateFreeTo` и `resetFree`;\n- вызовы из `houseplan-card.ts`: пан и щипок двумя пальцами, правая кнопка, кнопки зума (`navigate('dolly')`), `_finishViewportGesture` (вызывается только когда отпущены все указатели), `_stagePointerCancel`, `_guardTouchGesture`, `_interruptViewGesture`;\n- `Plan3dTransparency.clear` и `setSources` (маски слоёв источников), `joinCut.onPose` и `settle`;\n- новые тесты и smoke.\n\n## Разбор решения\n\n### Блокер 1: признак остановки для панорамы, щипка и колеса — устранён\n\nИсправление точно бьёт в причину: таймер качества по-прежнему вызывает `queueCameraDraw(this.orbiting)`, но полный кадр больше не означает остановку, потому что `held` и `zooming` входят в `moving`. `held` снимается только при отпускании всех указателей (`_finishViewportGesture` вызывается при `_pointers.size===0`). Значит, когда поднят один из двух пальцев, переход не запускается. У колеса своя пауза 400 мс, а интервал между шагами в 90 мс её не прерывает. Ветка `if (!this.frame?.motion) { if (held && this.world.cut) this.queueCameraDraw(false); return; }` закрывает случай, когда удерживаемая поза уже отрисована в полном качестве: без неё срез после отпускания не обновился бы. Вписывание и возврат идут через `animateFreeTo`: `pause()` в начале, `paint(1)` → `draw(true,false)` при `returning=undefined` в конце. Инерция заканчивается вызовом `draw(true)`. Smoke проверяет правильный инвариант: позы читаются по факту, а не по таймерам, и есть контрольный прогон, который падает на старом `plan-3d-host.ts`.\n\nОснование: `src/plan-3d-host.ts:229-260` (`navigate`, `zoomRest`), `:271-286` (`settleGesture`), `:166-174` (`stopCameraMotion`), строка с `moving` в `draw`. `src/houseplan-card.ts:10422`, `:10858-10863`, `:9992`, `:10003`, `:9893`. `demo/smoke_plan_3d_lower_walls.mjs`: проверки «a held pan does not pose the cut», «a held touch pan/pinch…» и итоговый фильтр `poses.filter(p => p.holding || p.orbiting || p.sinceZoom < ZOOM_REST)`.\n\n### Остаток по блокеру 1: отмена удерживаемого жеста\n\nУстановлено по коду, последствие умеренное. `stopCameraMotion()` обнуляет `held` до вычисления `active`, а `active` учитывает только `returnFrame`, `orbiting` и `navigationFrame`. Сценарий: удерживаемый пан длится дольше 160 мс, таймер качества отрисовал позу в полном качестве (`frame.motion` ложно), затем приходит `pointercancel`, `lostpointercapture` или `_interruptViewGesture`. Тогда `stopCameraMotion` снимает `held`, не запрашивая кадр, и следующий `settleGesture` видит `held=false` и тоже ничего не запрашивает. Срез остаётся в состоянии `pause()`: если жест прервал переход, стены застынут на промежуточной высоте. Это продлится до любой следующей полной отрисовки, после которой `pose` выберет стены, потому что сигнатура камеры изменилась. Отмена указателя при `touch-action` на сцене случается редко, поэтому это улучшение, а не блокер.\n\nОснование: `src/plan-3d-host.ts:166-174` (`this.held=false` стоит до `const active=…`), `:272-277`. `src/houseplan-card.ts:10733-10734`, `:11469`, `:11491`, `:8467`.\n\n### Блокер 2: компоновщик прозрачности при включённом скрытии — устранён\n\nВыбрано направление (а), и оно реализовано последовательно:\n- `settle(done)` в `joinCut` помечает компоновщик грязным только на краях перехода: на первом кадре движения и на последнем;\n- промежуточные кадры его не трогают, и тест это проверяет;\n- во время движения `clear()` возвращает исходные маски слоёв, поэтому `joinedCut` и мебель рисуются обычной сортировкой;\n- на покое BSP строится из видимых (`object.visible`) мешей `joinedCut`.\n\nПринудительный `clear()` перед `setSources` оправдан: геометрию правят на месте, и иначе совпадение источников ошибочно считалось бы попаданием в кэш. Чтение `drawRange` в `collect` нужно, потому что `clipFaces` выделяет буфер с запасом (`pos.count*6`). Цена решения — пересборка BSP после каждой остановки (43–68 мс в swiftshader), но только при прозрачных стенах и один раз на покое. Это приемлемый компромисс: во время перехода мебель сортируется по объектам, а на покое корректная BSP‑классификация возвращается.\n\nОснование: `src/plan-3d-world.ts`: `cutMoving`, `onBeforeRender` (`!this.transparencyEnabled || this.cutMoving`), `joinCut` → `settle`, `syncTransparency` (`if (this.cut) this.transparency.clear()`, источники `[joinedCut, structure, openings]`), `enabled` без `!this.cut`. `src/plan-3d-transparency.ts:324-337` (`clear` восстанавливает `layers.mask`), `collect` с `drawRange`. Тест `test/plan-3d-cutaway.test.mjs:162-199`.\n\n### Блокер 3: доказательства по жестам и времени кадра — принесены\n\nЖесты проверяет браузерный smoke в S6 (квитанция 49968139288 на `2fb3fc05`, статус passed). Время кадра автор измерил отдельно, в S6 оно не входит. Выводы такие:\n- вращение: p50 169 → 186 мс, p95 без ухудшения; разница объясняется 147 дополнительными вызовами отрисовки деталей проёмов;\n- смена топологии `joinedCut` (`onPose`): 15–22 мс, около двух раз на остановку; это работа CPU, и программная отрисовка искажает её меньше, чем растеризацию;\n- на кадрах перехода без смены топологии сдвигаются только вершины.\n\nДоговорённость «не перестраивать весь этаж на каждом кадре» по коду соблюдена: `joinCut` пересобирает этаж только при смене порядка высот, а объединения кэшируются. Решение не ограничивать перестройку затронутыми стенами обосновано замером. Ограничение замера: кадры самого перехода на swiftshader отдельно не видны, а реальный GPU и слабые планшеты не проверялись.\n\nОснование: authorContext, таблица в разделе «Блокер 3». `src/plan-3d-world.ts` `joinCut` (`key===topology` → только `move`), `demo/smoke_plan_3d_lower_walls.mjs` (`--timing`, `measure`). Квитанция S6 `20261217T033235134-1159c997`.\n\n### Улучшения прошлого раунда — внесены\n\n(а) `projectOverlays` проверяет `joinedCut` на текущей высоте только по видимым непрозрачным мешам. Это совпадает с `occludedAt`, поэтому подписи и замки за неопущенной стеной снова получают `data-hp-free-hidden`. Попутно у `occluders` добавлен фильтр `hit.object.visible`: подрезанные до нуля детали проёмов не заслоняют. Отдельного теста на это нет.\n(б) `foregroundCutMode(physical, mode)` — единое решение и для мира (`Plan3dWorld.present`), и для контура наведения в карточке. Признак вычисляется из данных пространства, а не из мира, который создаётся лениво, поэтому рассинхрона в первом кадре после переключения нет. В `card-plan-3d.ts` проверки контакта остались на `display.lowerWalls3d ? physical.cutaway : undefined`. Это безвредно: без `cut` функция `outlineAtCut` не вызывается.\n\nОснование: `src/plan-3d-host.ts` `projectOverlays` (блок `#1777: the camera copy of the walls`). `src/logic.ts` `foregroundCutMode`, `src/houseplan-card.ts:12872-12873`, `src/plan-3d-world.ts` (`const mode = foregroundCutMode(physical, input.cameraCut)`). Тест `#1777 the card and the 3D world share one cut decision…`.\n\n### Что стоит сохранить\n\nОбщее разбиение стыков `sharedHeightPieces` для статических и движущихся высот, `clipFaces` с ранним выходом при неизменной высоте и разделение видимой копии и теневой преграды показали себя хорошо, их стоит оставить. Исправления этого раунда встроились в существующий жизненный цикл хоста без новой машины состояний: два флага и один таймер, освобождаемый в `dispose`.\n\nОснование: `src/wall-height-joints.ts`, `src/plan-3d-cutaway.ts` `clipFaces`, `src/plan-3d-host.ts` (`clearTimeout(this.zoomRest)` в `dispose`).\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- В `Plan3dHost.stopCameraMotion` (`src/plan-3d-host.ts:166-174`) учитывать прежнее значение `held` как активное движение. Например, сохранить `const wasHeld=this.held` до обнуления и добавить `|| wasHeld` в `active`, чтобы при отмене удерживаемого пана или щипка (`pointercancel`, `lostpointercapture`, `_interruptViewGesture`) был запрошен полный кадр. Сейчас, если таймер качества уже отрисовал позу, ни `stopCameraMotion`, ни следующий `settleGesture` кадр не запрашивают: срез остаётся в `pause()`, а прерванный переход замирает на промежуточной высоте до любой следующей отрисовки. Цена — одна строка. Порядок в `settleGesture` при этом не меняется, потому что при обычном отпускании `held` к моменту `lostpointercapture` уже снят.\n\n## Границы анализа\n\nСборку, тесты, smoke и UI Lab я не запускал. По исходникам на head `2fb3fc05` повторно изучены:\n- `plan-3d-host.ts`: `navigate`, `settleGesture`, `stopCameraMotion`, `animateFreeTo`, `releaseOrbit`, `projectOverlays`, `occludedAt`;\n- вызовы жестов и завершения или отмены в `houseplan-card.ts`;\n- изменения `plan-3d-world.ts`: `joinCut`, `syncTransparency`, `present`;\n- `Plan3dTransparency.clear` и `collect`;\n- `logic.ts` (`foregroundCutMode`);\n- новые тесты `plan-3d-cutaway.test.mjs` (компоновщик, общее решение) и `demo/smoke_plan_3d_lower_walls.mjs`;\n- то, как каталог S6 подхватывает smoke (`process-next/lib/catalog.mjs`).\n\nНеизменённые с прошлого раунда части (`ForegroundCut.select`, `sharedHeightPieces`, хранение и экспорт, i18n) повторно построчно не перечитывал: прошлый анализ их принял, а в этом раунде они не менялись.\n\nИспользованы результаты S6: успешная квитанция run 49968139288 на `2fb3fc05` и заявленные автором локальные прогоны (WSL под `taskset`: 6/6 smoke; наборы 33/33). Журналы прогонов я не открывал. Цифры времени кадра — заявление автора о ручном замере на swiftshader в WSL. На реальном GPU и на слабых устройствах замера нет, кадры самого перехода на этом стенде не разделены.\n\nВизуальные пункты приёмки (видеозаписи переходов, 55 контуров по очереди) по-прежнему опираются на проверку прототипа владельцем в UI Lab. Внешние ссылки не открывал.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 42d1ab30808c0d1b3698275bce6a0d0da6c69c5a → 2fb3fc05ac51b8498d81c4f3ade734af0031f6c7\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1777, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nПереносим в продукт согласованный владельцем 17.12.2026 прототип UI Lab ([патч](https://github.com/Matysh/houseplan-card/blob/1d5d839af30534dc30f0a34427e547c452524436/docs/ui-lab-reference/2026-12-17-walls-1777/prototype.patch), SHA-256 `44611e4f…7e47f` совпал). До: в 3D при низком ракурсе стены переднего плана закрывают содержимое комнат. После: в «Настройки пространства → Настройки 3D» появился список «Скрывать стены переднего плана» со значениями «Не скрывать» / «Только наружные» / «Наружные и внутренние». Выбранные стены опускаются до 15 см после окончательной остановки камеры, переход длится 270 мс. На всех стыках стен разной высоты, включая заданные вручную высоты при выключенном режиме, срез прямой, и вся общая площадь принадлежит более высокой стене. Критерии — разделы «Согласованное поведение» и «Стыки стен разной высоты» выше.\n\n### Решение и альтернативы\n- Патч прототипа применён к актуальному dev (`4dd158f23`, это v2.1.3 и открытие цикла) без конфликтов. Поведение не менялось. Сверх прототипа сделано следующее:\n  - **Хранение.** `lower_walls_3d` добавлен в `SPACE_DISPLAY_SCHEMA` с допустимыми значениями `facade`/`nearest`; отсутствие ключа означает «Не скрывать». Добавлен в `_SPACE_DISPLAY_FIELDS`, поэтому сохраняется при копировании пространства, полном экспорте и экспорте только плана. Манифест `scripts/config-schema.json` перегенерирован.\n  - **Документация.** Абзац в `docs/CONFIG-COMPATIBILITY.md`, описание настройки в RU/EN руководстве пользователя, записи changelog и ledger `v2.1.3/1777.json` (`major`).\n  - **Мелкая чистка.** Удалена недостижимая ветка `mode==='hide'` (остаток всегда 15 см). Тип `mode`/`cameraCut` сужен до `'facade'|'nearest'`. Тестам добавлен префикс `#1777`.\n- Устройство (из прототипа):\n  - `src/plan-3d-cutaway.ts` (`ForegroundCut`): выбор стен (режим фасадов по направлению наружу и лучевой выбор ближайшей преграды по точкам комнат на высоте 3 и 65 см с учётом проёмов), объединение коротких участков, анимация и подрезка проёмов `clipFaces`.\n  - `src/wall-height-joints.ts` (`sharedHeightPieces`): делит кладку на ячейки по реальным боковым граням рукавов узла. Каждая ячейка получает максимальную высоту покрывающих её стен. Тот же набор используют `directWallHeightFootprints` (статические высоты #1661) и движущийся срез.\n  - `plan-3d-world.ts`: видимая копия `joinedCut` с общей крышкой на каждом уровне. Тени считаются по отдельным группам `shadowBody`/`shadowPanels`/`shadowGates`, поэтому стена остаётся исходной преградой для света, а скрытая дверь не отбрасывает тень.\n  - `plan-3d-host.ts`: пауза при любом жесте и возврате камеры, выбор один раз после остановки, учёт уменьшения движения. После ревью: удерживаемый жест и пауза серии зума (см. исправления ниже).\n- Альтернативы (масштабирование группы, прозрачность, полное скрытие) разобраны в техническом анализе задачи и отвергнуты владельцем. Других вариантов не рассматривал: задача — перенос согласованного вида.\n\n### Риски и места для внимания\n- `iso-scene-geometry.ts` поднимает `algorithm` ключа структурного кэша с 8 до 12. Это сбрасывает кэш геометрии этажей у пользователей после обновления, так и задумано: изменились стыки разной высоты.\n- `sharedHeightPieces` меняет разбиение кладки и для статических индивидуальных высот (#1661) при выключенном режиме. Это согласованное правило «вся площадь стыка у более высокой стены», но это видимое изменение и без новой настройки.\n- `plan-3d-host.ts`: `pointOnSection` и `occludedAt` при включённом режиме сначала пробуют пол (y=0). Picking исключает `joinedCut` из CPU-окклюдеров; `occludedAt` и (после ревью) `projectOverlays` проверяют `joinedCut` отдельно по его текущей высоте. Стоит проверить наведение на комнаты и устройства за опущенной стеной (#1632).\n- Компоновщик прозрачности при включённом скрытии пересобирается после каждого перехода, один раз на покое (43–68 мс на Ground floor в swiftshader).\n- `card-plan-3d.ts`: обводка примагниченного устройства перестраивается только для его связной группы и только при смене набора касающихся граней. Результаты кэшируются по ключу.\n- Число точек выбора ограничено сеткой до 32×32 на комнату и двумя высотами. Расчёт выполняется один раз после остановки, не на каждом кадре.\n\n### Проверки и ограничения\n- Отчёт S6 передаётся автоматически. Набор не помещается в бюджет show (70 шагов при лимите 36), поэтому выполняется расширенный прогон.\n- До очереди в WSL: тесты прототипа из README прошли 116/116 на dev. Бэкенд (`test_scene_heights`, `test_ha_import_export`, `test_config_schema_manifest`): 409 passed. Предварительный локальный прогон того же набора S6 в расширенном режиме: 69/70. Упал `test/i18n-dead-keys.test.mjs`, потому что у новой подсказки не было `.help.aria`. Ключ добавлен в четыре языка, счётчик поднят до 41, после этого `i18n-dead-keys`, `i18n` и `space-dialog` прошли 46/46. Штатный отчёт S6 — в передаче.\n- Первый расширенный прогон в GitHub ([run 49919630413](https://github.com/Matysh/houseplan-card/actions/runs/49919630413), материал `07bd8fbb6`, две попытки) упал только на `smoke_plan_3d_model_resume`: таймаут 15 с при первой готовности. Диагностика показала дефект вне задачи. Тот же smoke в резервном прогоне на чистом dev тоже упал ([run 49929249272](https://github.com/Matysh/houseplan-card/actions/runs/49929249272)), изолированно на ветке прошёл ([run 49929254071](https://github.com/Matysh/houseplan-card/actions/runs/49929254071)). Время до первой готовности в WSL одинаковое: около 3,8 с на dev и на ветке, по три запуска. Исправлено отдельно в #1827: у холодного старта свой предел 60 с; задача слита, на GitHub smoke прошёл за 54 с. Следующий расширенный прогон ([run 49933511465](https://github.com/Matysh/houseplan-card/actions/runs/49933511465), материал `e4af18b73`) снова упал на этом smoke, теперь по таймауту 60 с. Настоящая причина — продуктовый срок загрузки GLB `MODEL_WAIT_MS = 8 000` мс при конкуренции с параллельным `smoke_plan_3d_marker_height` на двух ядрах. Воспроизведено в WSL через `taskset`: 2/2 падения и на dev, и на ветке. Smoke стал exclusive в #1828 (слито). Ветка перебазирована на dev с #1827 и #1828, материал `2a44f8e8b`. Код #1777 не менялся, правились только соседние записи changelog.\n- Жесты и время кадра после ревью проверены автоматически (см. исправления). Ручная визуальная проверка на стенде не выполнялась: видеозаписи переходов и проверка 55 контуров стен по очереди. Здесь опираюсь на проверку прототипа владельцем в UI Lab и на тесты `test/plan-3d-cutaway.test.mjs` (теперь 15). Они покрывают выбор преграды, короткие участки, момент начала анимации, закрытый срез, тени дверей, обводки, компоновщик прозрачности и Г-, Т- и крестообразные стыки, включая 2nd floor у лестницы.\n- Время кадра измерено в WSL на swiftshader (программная отрисовка), а не на реальном GPU. Абсолютные значения поэтому завышены; сравнение «выкл./вкл.» сделано в одинаковых условиях.\n\n### Исправления по предыдущему ревью\nРевью: [run 49948352183](https://github.com/Matysh/houseplan-card/actions/runs/49948352183), материал `2a44f8e8b`. Исправления в коммитах `a2a4be386`, `44b91242e` и `2fb3fc05a`.\n\n**Блокер 1. Пан, щипок и колесо запускали переход посреди жеста.** Таймер качества 160 мс вызывал отрисовку с `moving=false`.\n- Изменение. В `plan-3d-host.ts` добавлен флаг удерживаемого жеста `held`. Пан и щипок его ставят. Сбрасывают только `settleGesture` (отпускание), `stopCameraMotion` и `resetFree`. У колеса и кнопок зума нет события отпускания, поэтому для них отдельная пауза `ZOOM_REST_MS = 400` мс после последнего шага (флаг `zooming`). Оба флага входят в `moving` при `cut.pose`. Если таймер качества уже отрисовал удерживаемый кадр, отпускание само запрашивает первый кадр остановки.\n- Подтверждение на S6. Новый браузерный smoke `demo/smoke_plan_3d_lower_walls.mjs` с `lower_walls_3d: nearest` на лёгком синтетическом плане `iso-paint` (11 опущенных стен). Насыщенный UI Lab Ground floor используется только для замера времени кадра, см. блокер 3. Smoke выполняет три жеста:\n  - правой кнопкой мыши с паузой дольше таймера качества;\n  - серия из четырёх шагов колеса с интервалом 90 мс;\n  - касание двумя пальцами (пан и щипок через CDP) с паузой.\n\n  Инвариант читается из каждой позы среза, а не из пауз по часам. Ни одна поза не случилась, пока жест удерживается (флаг ставит сам тест), идёт вращение или с последнего шага зума прошло меньше 380 мс. После каждого отпускания поза есть. Тест ждёт, пока таймер качества выполнит полную отрисовку удерживаемого жеста (не раньше 150 мс после последнего шага), и только потом сверяет срез. Касание ждёт фактического сдвига камеры.\n\n  Первый прогон в GitHub ([run 49960787219](https://github.com/Matysh/houseplan-card/actions/runs/49960787219), материал `44b91242e`) прошёл 73 из 74 шагов. Упал только этот smoke: после отпускания касания не было позы, потому что на медленном раннере движения пальцев ещё не дошли до камеры. Исправлено в `2fb3fc05a`, см. выше. Там же жесты переведены на лёгкий план: два насыщенных плана на двух ядрах иногда превышали продуктовый срок первого кадра 3D (12 с).\n\n  Итог в WSL. Два экземпляра одновременно под `taskset -c 0,1`: 6 из 6. С `plan-3d-host.ts` из `2a44f8e8b` smoke падает на проверке «a held pan does not pose the cut», с исправлением проходит.\n\n**Блокер 2. Компоновщик прозрачности #1518 отключался при включённом скрытии.**\n- Изменение. Сделано по направлению (а). `enabled` больше не зависит от `this.cut`. Во время 270 мс перехода (`onPose(false)`) мир использует обычную сортировку (`furnitureBatches`). По `onPose(true)` компоновщик пересобирается из видимых мешей `joinedCut`, `structure` и `openings`. Срез меняет меши на месте, поэтому при срезе пересборка принудительная (`clear()` перед `setSources`). `collect()` в `plan-3d-transparency.ts` читает только `drawRange`: у подрезанных проёмов буферы выделены с запасом.\n- Подтверждение на S6. Node-тест `#1777 the transparency compositor stays on…` проверяет три состояния:\n  - на покое BSP строится из стен `joinedCut`;\n  - во время перехода используется обычная сортировка, промежуточные кадры не пересобирают;\n  - после конца перехода компоновщик пересобирается.\n\n  Тест `#1777 a clipped wall contributes only its drawn triangles` проверяет чтение `drawRange`. Наборы `plan-3d-cutaway`, `plan-3d-transparency`, `iso-wall-transparency` и `i18n-dead-keys`: 33/33.\n\n**Блокер 3. Не было доказательств приёмки по жестам и времени кадра.**\n- Изменение. Жесты проверяет smoke из блокера 1. Время кадра измеряет тот же smoke с флагом `--timing`. Для каждого режима берётся свежая сцена UI Lab Ground floor с прозрачными стенами, 1100×800, swiftshader в WSL, три поворота мышью по 24 шага. Учитываются синхронные `draw` хоста и `drawMs` вьюпорта.\n- Подтверждение на S6. Измерено в WSL, два прогона; команда `node demo/smoke_plan_3d_lower_walls.mjs --timing`. Режим `--timing` в S6 не входит, время кадра в S6 не проверяется.\n\n| Замер | Выключено | «Наружные и внутренние» |\n| --- | --- | --- |\n| Кадр при вращении, p50 / p95 | 169 / 360 мс | 186 / 345 мс |\n| Первый кадр после остановки, полное разрешение | ≈400 мс (статический кадр) | 441–456 мс |\n| `onPose` при смене топологии (6 за 3 остановки), p50 / max | — | 15 / 19–22 мс |\n| Пересборка компоновщика на покое, p50 / max | — | 43–49 / 53–68 мс |\n\n  Пошаговый замер вращения без мыши дал 170 мс против 190 мс (+12 %). Разница — 147 дополнительных вызовов отрисовки, потому что детали проёмов в режиме среза отдельные меши.\n\n  При неизменной топологии промежуточные кадры перехода только сдвигают вершины. `joinedCut` перестраивается лишь при пересечении высот, объединения контуров кэшируются. Пиков на каждом кадре нет, поэтому ограничение перестройки затронутыми стенами не делал. Основная стоимость `onPose` — холодные объединения контуров, а они и так кэшируются.\n\n  В swiftshader кадр (~400 мс) длиннее перехода, переход завершается за один кадр. Поэтому отдельной серии «кадры перехода» на этом стенде нет.\n\n**Улучшение (а).** `projectOverlays` при выставлении `data-hp-free-hidden` проверяет и `joinedCut`: видимые непрозрачные меши на текущей высоте, тем же фильтром, что `occludedAt`. Отдельного теста нет. Проверено сборкой и прогоном smoke.\n\n**Улучшение (б).** Добавлена общая функция `foregroundCutMode(physical, mode)` в `logic.ts`. Её используют `Plan3dWorld.present` и `houseplan-card` (контур наведения на уровне пола берётся из данных пространства, а не из лениво созданного мира). Геттер `foregroundCutEnabled` удалён. Подтверждение: Node-тест `#1777 the card and the 3D world share one cut decision from the space data`.\n```\n\n</details>\n",
-        "createdAt": "2026-12-17T03:50:26.049Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1777,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1777",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nПереносим в продукт согласованный владельцем 17.12.2026 прототип UI Lab ([патч](https://github.com/Matysh/houseplan-card/blob/1d5d839af30534dc30f0a34427e547c452524436/docs/ui-lab-reference/2026-12-17-walls-1777/prototype.patch), SHA-256 `44611e4f…7e47f` совпал). До: в 3D при низком ракурсе стены переднего плана закрывают содержимое комнат. После: в «Настройки пространства → Настройки 3D» появился список «Скрывать стены переднего плана» со значениями «Не скрывать» / «Только наружные» / «Наружные и внутренние». Выбранные стены опускаются до 15 см после окончательной остановки камеры, переход длится 270 мс. На всех стыках стен разной высоты, включая заданные вручную высоты при выключенном режиме, срез прямой, и вся общая площадь принадлежит более высокой стене. Критерии — разделы «Согласованное поведение» и «Стыки стен разной высоты» выше.\n\n### Решение и альтернативы\n- Патч прототипа применён к актуальному dev (`4dd158f23`, это v2.1.3 и открытие цикла) без конфликтов. Поведение не менялось. Сверх прототипа сделано следующее:\n  - **Хранение.** `lower_walls_3d` добавлен в `SPACE_DISPLAY_SCHEMA` с допустимыми значениями `facade`/`nearest`; отсутствие ключа означает «Не скрывать». Добавлен в `_SPACE_DISPLAY_FIELDS`, поэтому сохраняется при копировании пространства, полном экспорте и экспорте только плана. Манифест `scripts/config-schema.json` перегенерирован.\n  - **Документация.** Абзац в `docs/CONFIG-COMPATIBILITY.md`, описание настройки в RU/EN руководстве пользователя, записи changelog и ledger `v2.1.3/1777.json` (`major`).\n  - **Мелкая чистка.** Удалена недостижимая ветка `mode==='hide'` (остаток всегда 15 см). Тип `mode`/`cameraCut` сужен до `'facade'|'nearest'`. Тестам добавлен префикс `#1777`.\n- Устройство (из прототипа):\n  - `src/plan-3d-cutaway.ts` (`ForegroundCut`): выбор стен (режим фасадов по направлению наружу и лучевой выбор ближайшей преграды по точкам комнат на высоте 3 и 65 см с учётом проёмов), объединение коротких участков, анимация и подрезка проёмов `clipFaces`.\n  - `src/wall-height-joints.ts` (`sharedHeightPieces`): делит кладку на ячейки по реальным боковым граням рукавов узла. Каждая ячейка получает максимальную высоту покрывающих её стен. Тот же набор используют `directWallHeightFootprints` (статические высоты #1661) и движущийся срез.\n  - `plan-3d-world.ts`: видимая копия `joinedCut` с общей крышкой на каждом уровне. Тени считаются по отдельным группам `shadowBody`/`shadowPanels`/`shadowGates`, поэтому стена остаётся исходной преградой для света, а скрытая дверь не отбрасывает тень.\n  - `plan-3d-host.ts`: пауза при любом жесте и возврате камеры, выбор один раз после остановки, учёт уменьшения движения. После ревью: удерживаемый жест и пауза серии зума (см. исправления ниже).\n- Альтернативы (масштабирование группы, прозрачность, полное скрытие) разобраны в техническом анализе задачи и отвергнуты владельцем. Других вариантов не рассматривал: задача — перенос согласованного вида.\n\n### Риски и места для внимания\n- `iso-scene-geometry.ts` поднимает `algorithm` ключа структурного кэша с 8 до 12. Это сбрасывает кэш геометрии этажей у пользователей после обновления, так и задумано: изменились стыки разной высоты.\n- `sharedHeightPieces` меняет разбиение кладки и для статических индивидуальных высот (#1661) при выключенном режиме. Это согласованное правило «вся площадь стыка у более высокой стены», но это видимое изменение и без новой настройки.\n- `plan-3d-host.ts`: `pointOnSection` и `occludedAt` при включённом режиме сначала пробуют пол (y=0). Picking исключает `joinedCut` из CPU-окклюдеров; `occludedAt` и (после ревью) `projectOverlays` проверяют `joinedCut` отдельно по его текущей высоте. Стоит проверить наведение на комнаты и устройства за опущенной стеной (#1632).\n- Компоновщик прозрачности при включённом скрытии пересобирается после каждого перехода, один раз на покое (43–68 мс на Ground floor в swiftshader).\n- `card-plan-3d.ts`: обводка примагниченного устройства перестраивается только для его связной группы и только при смене набора касающихся граней. Результаты кэшируются по ключу.\n- Число точек выбора ограничено сеткой до 32×32 на комнату и двумя высотами. Расчёт выполняется один раз после остановки, не на каждом кадре.\n\n### Проверки и ограничения\n- Отчёт S6 передаётся автоматически. Набор не помещается в бюджет show (70 шагов при лимите 36), поэтому выполняется расширенный прогон.\n- До очереди в WSL: тесты прототипа из README прошли 116/116 на dev. Бэкенд (`test_scene_heights`, `test_ha_import_export`, `test_config_schema_manifest`): 409 passed. Предварительный локальный прогон того же набора S6 в расширенном режиме: 69/70. Упал `test/i18n-dead-keys.test.mjs`, потому что у новой подсказки не было `.help.aria`. Ключ добавлен в четыре языка, счётчик поднят до 41, после этого `i18n-dead-keys`, `i18n` и `space-dialog` прошли 46/46. Штатный отчёт S6 — в передаче.\n- Первый расширенный прогон в GitHub ([run 49919630413](https://github.com/Matysh/houseplan-card/actions/runs/49919630413), материал `07bd8fbb6`, две попытки) упал только на `smoke_plan_3d_model_resume`: таймаут 15 с при первой готовности. Диагностика показала дефект вне задачи. Тот же smoke в резервном прогоне на чистом dev тоже упал ([run 49929249272](https://github.com/Matysh/houseplan-card/actions/runs/49929249272)), изолированно на ветке прошёл ([run 49929254071](https://github.com/Matysh/houseplan-card/actions/runs/49929254071)). Время до первой готовности в WSL одинаковое: около 3,8 с на dev и на ветке, по три запуска. Исправлено отдельно в #1827: у холодного старта свой предел 60 с; задача слита, на GitHub smoke прошёл за 54 с. Следующий расширенный прогон ([run 49933511465](https://github.com/Matysh/houseplan-card/actions/runs/49933511465), материал `e4af18b73`) снова упал на этом smoke, теперь по таймауту 60 с. Настоящая причина — продуктовый срок загрузки GLB `MODEL_WAIT_MS = 8 000` мс при конкуренции с параллельным `smoke_plan_3d_marker_height` на двух ядрах. Воспроизведено в WSL через `taskset`: 2/2 падения и на dev, и на ветке. Smoke стал exclusive в #1828 (слито). Ветка перебазирована на dev с #1827 и #1828, материал `2a44f8e8b`. Код #1777 не менялся, правились только соседние записи changelog.\n- Жесты и время кадра после ревью проверены автоматически (см. исправления). Ручная визуальная проверка на стенде не выполнялась: видеозаписи переходов и проверка 55 контуров стен по очереди. Здесь опираюсь на проверку прототипа владельцем в UI Lab и на тесты `test/plan-3d-cutaway.test.mjs` (теперь 15). Они покрывают выбор преграды, короткие участки, момент начала анимации, закрытый срез, тени дверей, обводки, компоновщик прозрачности и Г-, Т- и крестообразные стыки, включая 2nd floor у лестницы.\n- Время кадра измерено в WSL на swiftshader (программная отрисовка), а не на реальном GPU. Абсолютные значения поэтому завышены; сравнение «выкл./вкл.» сделано в одинаковых условиях.\n\n### Исправления по предыдущему ревью\nРевью: [run 49948352183](https://github.com/Matysh/houseplan-card/actions/runs/49948352183), материал `2a44f8e8b`. Исправления в коммитах `a2a4be386`, `44b91242e` и `2fb3fc05a`.\n\n**Блокер 1. Пан, щипок и колесо запускали переход посреди жеста.** Таймер качества 160 мс вызывал отрисовку с `moving=false`.\n- Изменение. В `plan-3d-host.ts` добавлен флаг удерживаемого жеста `held`. Пан и щипок его ставят. Сбрасывают только `settleGesture` (отпускание), `stopCameraMotion` и `resetFree`. У колеса и кнопок зума нет события отпускания, поэтому для них отдельная пауза `ZOOM_REST_MS = 400` мс после последнего шага (флаг `zooming`). Оба флага входят в `moving` при `cut.pose`. Если таймер качества уже отрисовал удерживаемый кадр, отпускание само запрашивает первый кадр остановки.\n- Подтверждение на S6. Новый браузерный smoke `demo/smoke_plan_3d_lower_walls.mjs` с `lower_walls_3d: nearest` на лёгком синтетическом плане `iso-paint` (11 опущенных стен). Насыщенный UI Lab Ground floor используется только для замера времени кадра, см. блокер 3. Smoke выполняет три жеста:\n  - правой кнопкой мыши с паузой дольше таймера качества;\n  - серия из четырёх шагов колеса с интервалом 90 мс;\n  - касание двумя пальцами (пан и щипок через CDP) с паузой.\n\n  Инвариант читается из каждой позы среза, а не из пауз по часам. Ни одна поза не случилась, пока жест удерживается (флаг ставит сам тест), идёт вращение или с последнего шага зума прошло меньше 380 мс. После каждого отпускания поза есть. Тест ждёт, пока таймер качества выполнит полную отрисовку удерживаемого жеста (не раньше 150 мс после последнего шага), и только потом сверяет срез. Касание ждёт фактического сдвига камеры.\n\n  Первый прогон в GitHub ([run 49960787219](https://github.com/Matysh/houseplan-card/actions/runs/49960787219), материал `44b91242e`) прошёл 73 из 74 шагов. Упал только этот smoke: после отпускания касания не было позы, потому что на медленном раннере движения пальцев ещё не дошли до камеры. Исправлено в `2fb3fc05a`, см. выше. Там же жесты переведены на лёгкий план: два насыщенных плана на двух ядрах иногда превышали продуктовый срок первого кадра 3D (12 с).\n\n  Итог в WSL. Два экземпляра одновременно под `taskset -c 0,1`: 6 из 6. С `plan-3d-host.ts` из `2a44f8e8b` smoke падает на проверке «a held pan does not pose the cut», с исправлением проходит.\n\n**Блокер 2. Компоновщик прозрачности #1518 отключался при включённом скрытии.**\n- Изменение. Сделано по направлению (а). `enabled` больше не зависит от `this.cut`. Во время 270 мс перехода (`onPose(false)`) мир использует обычную сортировку (`furnitureBatches`). По `onPose(true)` компоновщик пересобирается из видимых мешей `joinedCut`, `structure` и `openings`. Срез меняет меши на месте, поэтому при срезе пересборка принудительная (`clear()` перед `setSources`). `collect()` в `plan-3d-transparency.ts` читает только `drawRange`: у подрезанных проёмов буферы выделены с запасом.\n- Подтверждение на S6. Node-тест `#1777 the transparency compositor stays on…` проверяет три состояния:\n  - на покое BSP строится из стен `joinedCut`;\n  - во время перехода используется обычная сортировка, промежуточные кадры не пересобирают;\n  - после конца перехода компоновщик пересобирается.\n\n  Тест `#1777 a clipped wall contributes only its drawn triangles` проверяет чтение `drawRange`. Наборы `plan-3d-cutaway`, `plan-3d-transparency`, `iso-wall-transparency` и `i18n-dead-keys`: 33/33.\n\n**Блокер 3. Не было доказательств приёмки по жестам и времени кадра.**\n- Изменение. Жесты проверяет smoke из блокера 1. Время кадра измеряет тот же smoke с флагом `--timing`. Для каждого режима берётся свежая сцена UI Lab Ground floor с прозрачными стенами, 1100×800, swiftshader в WSL, три поворота мышью по 24 шага. Учитываются синхронные `draw` хоста и `drawMs` вьюпорта.\n- Подтверждение на S6. Измерено в WSL, два прогона; команда `node demo/smoke_plan_3d_lower_walls.mjs --timing`. Режим `--timing` в S6 не входит, время кадра в S6 не проверяется.\n\n| Замер | Выключено | «Наружные и внутренние» |\n| --- | --- | --- |\n| Кадр при вращении, p50 / p95 | 169 / 360 мс | 186 / 345 мс |\n| Первый кадр после остановки, полное разрешение | ≈400 мс (статический кадр) | 441–456 мс |\n| `onPose` при смене топологии (6 за 3 остановки), p50 / max | — | 15 / 19–22 мс |\n| Пересборка компоновщика на покое, p50 / max | — | 43–49 / 53–68 мс |\n\n  Пошаговый замер вращения без мыши дал 170 мс против 190 мс (+12 %). Разница — 147 дополнительных вызовов отрисовки, потому что детали проёмов в режиме среза отдельные меши.\n\n  При неизменной топологии промежуточные кадры перехода только сдвигают вершины. `joinedCut` перестраивается лишь при пересечении высот, объединения контуров кэшируются. Пиков на каждом кадре нет, поэтому ограничение перестройки затронутыми стенами не делал. Основная стоимость `onPose` — холодные объединения контуров, а они и так кэшируются.\n\n  В swiftshader кадр (~400 мс) длиннее перехода, переход завершается за один кадр. Поэтому отдельной серии «кадры перехода» на этом стенде нет.\n\n**Улучшение (а).** `projectOverlays` при выставлении `data-hp-free-hidden` проверяет и `joinedCut`: видимые непрозрачные меши на текущей высоте, тем же фильтром, что `occludedAt`. Отдельного теста нет. Проверено сборкой и прогоном smoke.\n\n**Улучшение (б).** Добавлена общая функция `foregroundCutMode(physical, mode)` в `logic.ts`. Её используют `Plan3dWorld.present` и `houseplan-card` (контур наведения на уровне пола берётся из данных пространства, а не из лениво созданного мира). Геттер `foregroundCutEnabled` удалён. Подтверждение: Node-тест `#1777 the card and the 3D world share one cut decision from the space data`."
-        },
-        "artifactId": 17079030822,
-        "runId": 49970277685,
-        "runAttempt": 1,
-        "completedAt": "2026-12-17T03:50:30Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49970277685",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797479459899,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1784": {
       "issue": 1784,
@@ -8448,112 +8284,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1777,
-    "worker": "finish",
-    "token": "1042:finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:1:admit",
-    "fence": 1042,
-    "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-    "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797479112297,
-    "expiresAt": 1797483055580,
-    "patchId": "557d5b3a09bb89f6124ad87be7b7042ee5aecdd0",
-    "reviewRequest": "review:1777:2:557d5b3a09bb89f6124ad87be7b7042ee5aecdd0:42d1ab30808c0d1b3698275bce6a0d0da6c69c5a"
-  },
+  "active": null,
   "events": {
-    "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:2:synchronized": {
-      "digest": "1ac0a13e0de993d42da7a2b4d7358cd219f030c2a4b35d8935557100f214d661",
-      "issue": 1777
-    },
-    "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:3:s6-label": {
-      "digest": "5dd3f6c2a1289d802f8b63b36cbb0723c9e7d3ba63f87ed92b6b16c7ae0668b4",
-      "issue": 1777
-    },
-    "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:4:review-requested": {
-      "digest": "5b51b709d87ec67a640350ea535b094954779d172765494ae3c9614dc65d567f",
-      "issue": 1777
-    },
-    "github:49948300542:1:tick:0:review-retry": {
-      "digest": "8f5b4ae7107d00602cb3142d70e4815839457dddb981e002e3af215e9c1dca85",
-      "issue": 1777
-    },
-    "github:49948300542:1:completions:message:f687fbb2e0d676cee9f4bc26594bf6c9c5874e565683a8c27b42eb3876fc5361": {
-      "digest": "e76a3be680f222adcc42abdebb35a41b13c8c9a0b933d3a200671953f73041c5",
-      "issue": 1777
-    },
-    "github:49948300542:1:completions:message:da298f1e98895bc0ea1ed27bb46b22d2f995178f0e5493fa2dce78e13a1b1487": {
-      "digest": "b29b33778f8695195e59fd1cebe7020ad19f790745212e3265b3aa8cc3c78d31",
-      "issue": 1777
-    },
-    "github:49948300542:1:completions:message:a52a45d1709dbab0dd0e6a8453aad1cf988be0ae1334c8662ba0f71abe88229b": {
-      "digest": "8307bbce8077cbf32d3c83d8e16cb2718dd655123ea73c8d00a1df8b044f32e8",
-      "issue": 1777
-    },
-    "github:49948300542:1:completions:message:5e2b9f40933b24ad9520b5ae5adf5d92414e2e5d34fe570ff95008886939c61a": {
-      "digest": "a63503344441ebfc18dbe0b5e51070f591d5a165d6a9cb67e015f2b1931a1c24",
-      "issue": 1777
-    },
-    "github:49949345436:1:tick:0:review-presentation": {
-      "digest": "cca1c2e4e0605f9179bfc8f1ddec79d701ac633029247d33bc201f2c5b1be3c9",
-      "issue": 1777
-    },
-    "github:49949345436:1:tick:0:return": {
-      "digest": "ee4931929bd53c02825ab7b7e96a6dd336d761ae3ca7360a7393cd1307858ca6",
-      "issue": 1777
-    },
-    "github:49949345436:1:tick:0:return-label": {
-      "digest": "5096963ca0fc51995fe945100aefd3f7b3755a884ea082e2408c6030bae8b2ed",
-      "issue": 1777
-    },
-    "github:49949345436:1:completions:report:dc4ac2df249671d17f2697a02cfa1dfe18b9eb4d1ff26617969666c7b15bbbcf": {
-      "digest": "86a29696e03193942b32a0769fb1f7199181b30899467b19cd14e2f10e79de93",
-      "issue": 1777
-    },
-    "github:49949345436:1:completions:metadata:9aa0eddd-ce1f-4685-85ec-6f6113a8391b:task-notice:1777::": {
-      "digest": "508f5775dffc8e7ec064a7e842870156aafb2f113aa2d5c9070b39a7e88a7947",
-      "issue": 1777
-    },
-    "finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:2:synchronized": {
-      "digest": "a44d0ab605ab91c0788f88765198e0db7d5ffbdf123fb43025d2ba0e01f7f5e4",
-      "issue": 1777
-    },
-    "finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:3:s6-label": {
-      "digest": "858951ddeb2ead0370d3d639b45b5d4fe1c10de9c10c5c17e31a6be1ab9ef19c",
-      "issue": 1777
-    },
-    "finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:4:review-requested": {
-      "digest": "ea8055428375d87201e87cd4f1e108e17c16d3a1bf0aaa24ef48c7f8fe71199a",
-      "issue": 1777
-    },
-    "github:49970232984:1:tick:0:review-retry": {
-      "digest": "1a2f5924c3fa435033796d489ecc994523a4499a6a41963862033050cbb9db50",
-      "issue": 1777
-    },
-    "github:49970232984:1:completions:message:791d7ba2e615ceb2fbddc302e2ce7b9ce86a5c229794093a4e79024281e92356": {
-      "digest": "6ddb3818186e3c745928d06d5a95e76fae76478047a42c0470391542aa3b90e0",
-      "issue": 1777
-    },
-    "github:49970232984:1:completions:message:0354ca13331bc5df278dc3e65db58226dca2513ba8e5ab6b2931c2d209eda472": {
-      "digest": "5bd08c167db02545f519a0f0729b0bc7d992fd84dd6cb1adb4a9f4f529cf18a4",
-      "issue": 1777
-    },
-    "github:49970232984:1:completions:message:ec5b853bfb9130f13f818afa3d33cd2489270f63a9d5e6e9bfb768b8f4557558": {
-      "digest": "ca25b8caf26c714e840141e16590ed9f56fd6f55ac5cc9af1dbfbdf9f358fbd9",
-      "issue": 1777
-    },
-    "github:49970889554:1:tick:0:review-presentation": {
-      "digest": "f7fb57b5ad67eb567ce2e96cd3cfcb927a35e556df3d90b1eeb688e952e285ce",
-      "issue": 1777
-    },
-    "github:49970889554:1:tick:0:review-complete": {
-      "digest": "867a36d66cfe7eb144baf61ac69b04539dcfb1c72ffcecf1e0933c17112e289c",
-      "issue": 1777
-    },
-    "finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:8:automation-pending": {
-      "digest": "940b37760a2ec57ad5613817a109b04b2201d55c8860fb9f0d6193b8024dfb60",
-      "issue": 1777
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8580,146 +8312,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0": {
-      "digest": "e5c3f8d66d15d4c284db7fd6c9a1cde079e1ae04dc133c617b2aec332e9f5cc0",
-      "issue": 1777,
-      "message": {
-        "kind": "queued",
-        "issue": 1777,
-        "at": 1797469847332,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
-        "delivered": true
-      }
-    },
-    "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:1:admit": {
-      "digest": "e4b707f427c206038bcf4bc955c508fb365c6d7ab4c111d65dab76f473be14b6",
-      "issue": 1777,
-      "message": {
-        "kind": "admitted",
-        "issue": 1777,
-        "at": 1797469851871,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:3:s6-complete": {
-      "digest": "470331adf329768ba25b98947a00198686b25b10c42f5bda93aefb9518f3bcc4",
-      "issue": 1777,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1777,
-        "at": 1797469866457,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
-        "phase": "review",
-        "evidence": {
-          "id": "20261217T005614833-17dd8a26",
-          "requestId": "s6:1777:ecef5edf2611fc41e9219701ee67ee12",
-          "runId": 49940362951,
-          "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
-          "status": "passed",
-          "finishedAt": "2026-12-17T01:09:36.611Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49940362951",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nПереносим в продукт согласованный владельцем 17.12.2026 прототип UI Lab ([патч](https://github.com/Matysh/houseplan-card/blob/1d5d839af30534dc30f0a34427e547c452524436/docs/ui-lab-reference/2026-12-17-walls-1777/prototype.patch), SHA-256 `44611e4f…7e47f` совпал). До: в 3D при низком ракурсе стены переднего плана закрывают содержимое комнат. После: в «Настройки пространства → Настройки 3D» появился список «Скрывать стены переднего плана» со значениями «Не скрывать» / «Только наружные» / «Наружные и внутренние». Выбранные стены опускаются до 15 см после окончательной остановки камеры, переход длится 270 мс. На всех стыках стен разной высоты, включая заданные вручную высоты при выключенном режиме, срез прямой, и вся общая площадь принадлежит более высокой стене. Критерии — разделы «Согласованное поведение» и «Стыки стен разной высоты» выше.\n\n### Решение и альтернативы\n- Патч прототипа применён к актуальному dev (`4dd158f23`, это v2.1.3 и открытие цикла) без конфликтов. Поведение не менялось. Сверх прототипа сделано следующее:\n  - **Хранение.** `lower_walls_3d` добавлен в `SPACE_DISPLAY_SCHEMA` с допустимыми значениями `facade`/`nearest`; отсутствие ключа означает «Не скрывать». Добавлен в `_SPACE_DISPLAY_FIELDS`, поэтому сохраняется при копировании пространства, полном экспорте и экспорте только плана. Манифест `scripts/config-schema.json` перегенерирован.\n  - **Документация.** Абзац в `docs/CONFIG-COMPATIBILITY.md`, описание настройки в RU/EN руководстве пользователя, записи changelog и ledger `v2.1.3/1777.json` (`major`).\n  - **Мелкая чистка.** Удалена недостижимая ветка `mode==='hide'` (остаток всегда 15 см). Тип `mode`/`cameraCut` сужен до `'facade'|'nearest'`. Тестам добавлен префикс `#1777`.\n- Устройство (из прототипа):\n  - `src/plan-3d-cutaway.ts` (`ForegroundCut`): выбор стен (режим фасадов по направлению наружу и лучевой выбор ближайшей преграды по точкам комнат на высоте 3 и 65 см с учётом проёмов), объединение коротких участков, анимация и подрезка проёмов `clipFaces`.\n  - `src/wall-height-joints.ts` (`sharedHeightPieces`): делит кладку на ячейки по реальным боковым граням рукавов узла. Каждая ячейка получает максимальную высоту покрывающих её стен. Тот же набор используют `directWallHeightFootprints` (статические высоты #1661) и движущийся срез.\n  - `plan-3d-world.ts`: видимая копия `joinedCut` с общей крышкой на каждом уровне. Тени считаются по отдельным группам `shadowBody`/`shadowPanels`/`shadowGates`, поэтому стена остаётся исходной преградой для света, а скрытая дверь не отбрасывает тень.\n  - `plan-3d-host.ts`: пауза при любом жесте и возврате камеры, выбор один раз после остановки, учёт уменьшения движения.\n- Альтернативы (масштабирование группы, прозрачность, полное скрытие) разобраны в техническом анализе задачи и отвергнуты владельцем. Других вариантов не рассматривал: задача — перенос согласованного вида.\n\n### Риски и места для внимания\n- `iso-scene-geometry.ts` поднимает `algorithm` ключа структурного кэша с 8 до 12. Это сбрасывает кэш геометрии этажей у пользователей после обновления, так и задумано: изменились стыки разной высоты.\n- `sharedHeightPieces` меняет разбиение кладки и для статических индивидуальных высот (#1661) при выключенном режиме. Это согласованное правило «вся площадь стыка у более высокой стены», но это видимое изменение и без новой настройки.\n- `plan-3d-host.ts`: `pointOnSection` и `occludedAt` при включённом режиме сначала пробуют пол (y=0). Picking исключает `joinedCut` из CPU-окклюдеров. Стоит проверить наведение на комнаты и устройства за опущенной стеной (#1632).\n- `card-plan-3d.ts`: обводка примагниченного устройства перестраивается только для его связной группы и только при смене набора касающихся граней. Результаты кэшируются по ключу.\n- Число точек выбора ограничено сеткой до 32×32 на комнату и двумя высотами. Расчёт выполняется один раз после остановки, не на каждом кадре.\n\n### Проверки и ограничения\n- Отчёт S6 передаётся автоматически. Набор не помещается в бюджет show (70 шагов при лимите 36), поэтому выполняется расширенный прогон.\n- До очереди в WSL: тесты прототипа из README прошли 116/116 на dev. Бэкенд (`test_scene_heights`, `test_ha_import_export`, `test_config_schema_manifest`): 409 passed. Предварительный локальный прогон того же набора S6 в расширенном режиме: 69/70. Упал `test/i18n-dead-keys.test.mjs`, потому что у новой подсказки не было `.help.aria`. Ключ добавлен в четыре языка, счётчик поднят до 41, после этого `i18n-dead-keys`, `i18n` и `space-dialog` прошли 46/46. Штатный отчёт S6 — в передаче.\n- Первый расширенный прогон в GitHub ([run 49919630413](https://github.com/Matysh/houseplan-card/actions/runs/49919630413), материал `07bd8fbb6`, две попытки) упал только на `smoke_plan_3d_model_resume`: таймаут 15 с при первой готовности. Диагностика показала дефект вне задачи. Тот же smoke в резервном прогоне на чистом dev тоже упал ([run 49929249272](https://github.com/Matysh/houseplan-card/actions/runs/49929249272)), изолированно на ветке прошёл ([run 49929254071](https://github.com/Matysh/houseplan-card/actions/runs/49929254071)). Время до первой готовности в WSL одинаковое: около 3,8 с на dev и на ветке, по три запуска. Исправлено отдельно в #1827: у холодного старта свой предел 60 с; задача слита, на GitHub smoke прошёл за 54 с. Следующий расширенный прогон ([run 49933511465](https://github.com/Matysh/houseplan-card/actions/runs/49933511465), материал `e4af18b73`) снова упал на этом smoke, теперь по таймауту 60 с. Настоящая причина — продуктовый срок загрузки GLB `MODEL_WAIT_MS = 8 000` мс при конкуренции с параллельным `smoke_plan_3d_marker_height` на двух ядрах. Воспроизведено в WSL через `taskset`: 2/2 падения и на dev, и на ветке. Smoke стал exclusive в #1828 (слито). Ветка перебазирована на dev с #1827 и #1828, материал `2a44f8e8b`. Код #1777 не менялся, правились только соседние записи changelog.\n- Пункты приёмки, требующие ручной визуальной проверки на стенде, не выполнялись: записи переходов при вращении мышью и касанием, сравнение времени кадра на насыщенном плане, проверка 55 контуров стен по очереди. На эти свойства опираюсь на проверку прототипа владельцем в UI Lab и на 13 тестов `test/plan-3d-cutaway.test.mjs`. Они покрывают выбор преграды, короткие участки, момент начала анимации, закрытый срез, тени дверей, обводки и Г-, Т- и крестообразные стыки, включая 2nd floor у лестницы.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:dc18955f-efb3-405b-b62a-830ac5bfa424": {
-      "digest": "a3eaa0f0b07bc7b2c9811967098df0eb95dd5fc0cc76583c306385ed374aed3d",
-      "issue": 1777,
-      "message": {
-        "kind": "queued",
-        "issue": 1777,
-        "at": 1797479107099,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-        "evidence": {
-          "id": "20261217T005614833-17dd8a26",
-          "requestId": "s6:1777:ecef5edf2611fc41e9219701ee67ee12",
-          "runId": 49940362951,
-          "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
-          "status": "passed",
-          "finishedAt": "2026-12-17T01:09:36.611Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49940362951",
-          "execution": "github"
-        },
-        "delivered": true
-      }
-    },
-    "finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:1:admit": {
-      "digest": "b013e64771fb5b0ea1a2e55b3ade2b49efd699489f9a4f029df856b6e3c7bd8d",
-      "issue": 1777,
-      "message": {
-        "kind": "admitted",
-        "issue": 1777,
-        "at": 1797479112297,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261217T005614833-17dd8a26",
-          "requestId": "s6:1777:ecef5edf2611fc41e9219701ee67ee12",
-          "runId": 49940362951,
-          "materialSha": "2a44f8e8b6f8bcc87c1f21a3f10c83075fde6561",
-          "status": "passed",
-          "finishedAt": "2026-12-17T01:09:36.611Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49940362951",
-          "execution": "github"
-        },
-        "delivered": true
-      }
-    },
-    "finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:3:s6-complete": {
-      "digest": "1edd3b50f4ad7e186477260bb513b09f480cb71c6163846f73103ca3bb8bb352",
-      "issue": 1777,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1777,
-        "at": 1797479126240,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-        "phase": "review",
-        "evidence": {
-          "id": "20261217T033235134-1159c997",
-          "requestId": "s6:1777:0dbbbe4472bb2dc3c33b1e708cdf83d8",
-          "runId": 49968139288,
-          "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-          "status": "passed",
-          "finishedAt": "2026-12-17T03:44:10.968Z",
-          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49968139288",
-          "execution": "github"
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "### Цель и результат\nПереносим в продукт согласованный владельцем 17.12.2026 прототип UI Lab ([патч](https://github.com/Matysh/houseplan-card/blob/1d5d839af30534dc30f0a34427e547c452524436/docs/ui-lab-reference/2026-12-17-walls-1777/prototype.patch), SHA-256 `44611e4f…7e47f` совпал). До: в 3D при низком ракурсе стены переднего плана закрывают содержимое комнат. После: в «Настройки пространства → Настройки 3D» появился список «Скрывать стены переднего плана» со значениями «Не скрывать» / «Только наружные» / «Наружные и внутренние». Выбранные стены опускаются до 15 см после окончательной остановки камеры, переход длится 270 мс. На всех стыках стен разной высоты, включая заданные вручную высоты при выключенном режиме, срез прямой, и вся общая площадь принадлежит более высокой стене. Критерии — разделы «Согласованное поведение» и «Стыки стен разной высоты» выше.\n\n### Решение и альтернативы\n- Патч прототипа применён к актуальному dev (`4dd158f23`, это v2.1.3 и открытие цикла) без конфликтов. Поведение не менялось. Сверх прототипа сделано следующее:\n  - **Хранение.** `lower_walls_3d` добавлен в `SPACE_DISPLAY_SCHEMA` с допустимыми значениями `facade`/`nearest`; отсутствие ключа означает «Не скрывать». Добавлен в `_SPACE_DISPLAY_FIELDS`, поэтому сохраняется при копировании пространства, полном экспорте и экспорте только плана. Манифест `scripts/config-schema.json` перегенерирован.\n  - **Документация.** Абзац в `docs/CONFIG-COMPATIBILITY.md`, описание настройки в RU/EN руководстве пользователя, записи changelog и ledger `v2.1.3/1777.json` (`major`).\n  - **Мелкая чистка.** Удалена недостижимая ветка `mode==='hide'` (остаток всегда 15 см). Тип `mode`/`cameraCut` сужен до `'facade'|'nearest'`. Тестам добавлен префикс `#1777`.\n- Устройство (из прототипа):\n  - `src/plan-3d-cutaway.ts` (`ForegroundCut`): выбор стен (режим фасадов по направлению наружу и лучевой выбор ближайшей преграды по точкам комнат на высоте 3 и 65 см с учётом проёмов), объединение коротких участков, анимация и подрезка проёмов `clipFaces`.\n  - `src/wall-height-joints.ts` (`sharedHeightPieces`): делит кладку на ячейки по реальным боковым граням рукавов узла. Каждая ячейка получает максимальную высоту покрывающих её стен. Тот же набор используют `directWallHeightFootprints` (статические высоты #1661) и движущийся срез.\n  - `plan-3d-world.ts`: видимая копия `joinedCut` с общей крышкой на каждом уровне. Тени считаются по отдельным группам `shadowBody`/`shadowPanels`/`shadowGates`, поэтому стена остаётся исходной преградой для света, а скрытая дверь не отбрасывает тень.\n  - `plan-3d-host.ts`: пауза при любом жесте и возврате камеры, выбор один раз после остановки, учёт уменьшения движения. После ревью: удерживаемый жест и пауза серии зума (см. исправления ниже).\n- Альтернативы (масштабирование группы, прозрачность, полное скрытие) разобраны в техническом анализе задачи и отвергнуты владельцем. Других вариантов не рассматривал: задача — перенос согласованного вида.\n\n### Риски и места для внимания\n- `iso-scene-geometry.ts` поднимает `algorithm` ключа структурного кэша с 8 до 12. Это сбрасывает кэш геометрии этажей у пользователей после обновления, так и задумано: изменились стыки разной высоты.\n- `sharedHeightPieces` меняет разбиение кладки и для статических индивидуальных высот (#1661) при выключенном режиме. Это согласованное правило «вся площадь стыка у более высокой стены», но это видимое изменение и без новой настройки.\n- `plan-3d-host.ts`: `pointOnSection` и `occludedAt` при включённом режиме сначала пробуют пол (y=0). Picking исключает `joinedCut` из CPU-окклюдеров; `occludedAt` и (после ревью) `projectOverlays` проверяют `joinedCut` отдельно по его текущей высоте. Стоит проверить наведение на комнаты и устройства за опущенной стеной (#1632).\n- Компоновщик прозрачности при включённом скрытии пересобирается после каждого перехода, один раз на покое (43–68 мс на Ground floor в swiftshader).\n- `card-plan-3d.ts`: обводка примагниченного устройства перестраивается только для его связной группы и только при смене набора касающихся граней. Результаты кэшируются по ключу.\n- Число точек выбора ограничено сеткой до 32×32 на комнату и двумя высотами. Расчёт выполняется один раз после остановки, не на каждом кадре.\n\n### Проверки и ограничения\n- Отчёт S6 передаётся автоматически. Набор не помещается в бюджет show (70 шагов при лимите 36), поэтому выполняется расширенный прогон.\n- До очереди в WSL: тесты прототипа из README прошли 116/116 на dev. Бэкенд (`test_scene_heights`, `test_ha_import_export`, `test_config_schema_manifest`): 409 passed. Предварительный локальный прогон того же набора S6 в расширенном режиме: 69/70. Упал `test/i18n-dead-keys.test.mjs`, потому что у новой подсказки не было `.help.aria`. Ключ добавлен в четыре языка, счётчик поднят до 41, после этого `i18n-dead-keys`, `i18n` и `space-dialog` прошли 46/46. Штатный отчёт S6 — в передаче.\n- Первый расширенный прогон в GitHub ([run 49919630413](https://github.com/Matysh/houseplan-card/actions/runs/49919630413), материал `07bd8fbb6`, две попытки) упал только на `smoke_plan_3d_model_resume`: таймаут 15 с при первой готовности. Диагностика показала дефект вне задачи. Тот же smoke в резервном прогоне на чистом dev тоже упал ([run 49929249272](https://github.com/Matysh/houseplan-card/actions/runs/49929249272)), изолированно на ветке прошёл ([run 49929254071](https://github.com/Matysh/houseplan-card/actions/runs/49929254071)). Время до первой готовности в WSL одинаковое: около 3,8 с на dev и на ветке, по три запуска. Исправлено отдельно в #1827: у холодного старта свой предел 60 с; задача слита, на GitHub smoke прошёл за 54 с. Следующий расширенный прогон ([run 49933511465](https://github.com/Matysh/houseplan-card/actions/runs/49933511465), материал `e4af18b73`) снова упал на этом smoke, теперь по таймауту 60 с. Настоящая причина — продуктовый срок загрузки GLB `MODEL_WAIT_MS = 8 000` мс при конкуренции с параллельным `smoke_plan_3d_marker_height` на двух ядрах. Воспроизведено в WSL через `taskset`: 2/2 падения и на dev, и на ветке. Smoke стал exclusive в #1828 (слито). Ветка перебазирована на dev с #1827 и #1828, материал `2a44f8e8b`. Код #1777 не менялся, правились только соседние записи changelog.\n- Жесты и время кадра после ревью проверены автоматически (см. исправления). Ручная визуальная проверка на стенде не выполнялась: видеозаписи переходов и проверка 55 контуров стен по очереди. Здесь опираюсь на проверку прототипа владельцем в UI Lab и на тесты `test/plan-3d-cutaway.test.mjs` (теперь 15). Они покрывают выбор преграды, короткие участки, момент начала анимации, закрытый срез, тени дверей, обводки, компоновщик прозрачности и Г-, Т- и крестообразные стыки, включая 2nd floor у лестницы.\n- Время кадра измерено в WSL на swiftshader (программная отрисовка), а не на реальном GPU. Абсолютные значения поэтому завышены; сравнение «выкл./вкл.» сделано в одинаковых условиях.\n\n### Исправления по предыдущему ревью\nРевью: [run 49948352183](https://github.com/Matysh/houseplan-card/actions/runs/49948352183), материал `2a44f8e8b`. Исправления в коммитах `a2a4be386`, `44b91242e` и `2fb3fc05a`.\n\n**Блокер 1. Пан, щипок и колесо запускали переход посреди жеста.** Таймер качества 160 мс вызывал отрисовку с `moving=false`.\n- Изменение. В `plan-3d-host.ts` добавлен флаг удерживаемого жеста `held`. Пан и щипок его ставят. Сбрасывают только `settleGesture` (отпускание), `stopCameraMotion` и `resetFree`. У колеса и кнопок зума нет события отпускания, поэтому для них отдельная пауза `ZOOM_REST_MS = 400` мс после последнего шага (флаг `zooming`). Оба флага входят в `moving` при `cut.pose`. Если таймер качества уже отрисовал удерживаемый кадр, отпускание само запрашивает первый кадр остановки.\n- Подтверждение на S6. Новый браузерный smoke `demo/smoke_plan_3d_lower_walls.mjs` с `lower_walls_3d: nearest` на лёгком синтетическом плане `iso-paint` (11 опущенных стен). Насыщенный UI Lab Ground floor используется только для замера времени кадра, см. блокер 3. Smoke выполняет три жеста:\n  - правой кнопкой мыши с паузой дольше таймера качества;\n  - серия из четырёх шагов колеса с интервалом 90 мс;\n  - касание двумя пальцами (пан и щипок через CDP) с паузой.\n\n  Инвариант читается из каждой позы среза, а не из пауз по часам. Ни одна поза не случилась, пока жест удерживается (флаг ставит сам тест), идёт вращение или с последнего шага зума прошло меньше 380 мс. После каждого отпускания поза есть. Тест ждёт, пока таймер качества выполнит полную отрисовку удерживаемого жеста (не раньше 150 мс после последнего шага), и только потом сверяет срез. Касание ждёт фактического сдвига камеры.\n\n  Первый прогон в GitHub ([run 49960787219](https://github.com/Matysh/houseplan-card/actions/runs/49960787219), материал `44b91242e`) прошёл 73 из 74 шагов. Упал только этот smoke: после отпускания касания не было позы, потому что на медленном раннере движения пальцев ещё не дошли до камеры. Исправлено в `2fb3fc05a`, см. выше. Там же жесты переведены на лёгкий план: два насыщенных плана на двух ядрах иногда превышали продуктовый срок первого кадра 3D (12 с).\n\n  Итог в WSL. Два экземпляра одновременно под `taskset -c 0,1`: 6 из 6. С `plan-3d-host.ts` из `2a44f8e8b` smoke падает на проверке «a held pan does not pose the cut», с исправлением проходит.\n\n**Блокер 2. Компоновщик прозрачности #1518 отключался при включённом скрытии.**\n- Изменение. Сделано по направлению (а). `enabled` больше не зависит от `this.cut`. Во время 270 мс перехода (`onPose(false)`) мир использует обычную сортировку (`furnitureBatches`). По `onPose(true)` компоновщик пересобирается из видимых мешей `joinedCut`, `structure` и `openings`. Срез меняет меши на месте, поэтому при срезе пересборка принудительная (`clear()` перед `setSources`). `collect()` в `plan-3d-transparency.ts` читает только `drawRange`: у подрезанных проёмов буферы выделены с запасом.\n- Подтверждение на S6. Node-тест `#1777 the transparency compositor stays on…` проверяет три состояния:\n  - на покое BSP строится из стен `joinedCut`;\n  - во время перехода используется обычная сортировка, промежуточные кадры не пересобирают;\n  - после конца перехода компоновщик пересобирается.\n\n  Тест `#1777 a clipped wall contributes only its drawn triangles` проверяет чтение `drawRange`. Наборы `plan-3d-cutaway`, `plan-3d-transparency`, `iso-wall-transparency` и `i18n-dead-keys`: 33/33.\n\n**Блокер 3. Не было доказательств приёмки по жестам и времени кадра.**\n- Изменение. Жесты проверяет smoke из блокера 1. Время кадра измеряет тот же smoke с флагом `--timing`. Для каждого режима берётся свежая сцена UI Lab Ground floor с прозрачными стенами, 1100×800, swiftshader в WSL, три поворота мышью по 24 шага. Учитываются синхронные `draw` хоста и `drawMs` вьюпорта.\n- Подтверждение на S6. Измерено в WSL, два прогона; команда `node demo/smoke_plan_3d_lower_walls.mjs --timing`. Режим `--timing` в S6 не входит, время кадра в S6 не проверяется.\n\n| Замер | Выключено | «Наружные и внутренние» |\n| --- | --- | --- |\n| Кадр при вращении, p50 / p95 | 169 / 360 мс | 186 / 345 мс |\n| Первый кадр после остановки, полное разрешение | ≈400 мс (статический кадр) | 441–456 мс |\n| `onPose` при смене топологии (6 за 3 остановки), p50 / max | — | 15 / 19–22 мс |\n| Пересборка компоновщика на покое, p50 / max | — | 43–49 / 53–68 мс |\n\n  Пошаговый замер вращения без мыши дал 170 мс против 190 мс (+12 %). Разница — 147 дополнительных вызовов отрисовки, потому что детали проёмов в режиме среза отдельные меши.\n\n  При неизменной топологии промежуточные кадры перехода только сдвигают вершины. `joinedCut` перестраивается лишь при пересечении высот, объединения контуров кэшируются. Пиков на каждом кадре нет, поэтому ограничение перестройки затронутыми стенами не делал. Основная стоимость `onPose` — холодные объединения контуров, а они и так кэшируются.\n\n  В swiftshader кадр (~400 мс) длиннее перехода, переход завершается за один кадр. Поэтому отдельной серии «кадры перехода» на этом стенде нет.\n\n**Улучшение (а).** `projectOverlays` при выставлении `data-hp-free-hidden` проверяет и `joinedCut`: видимые непрозрачные меши на текущей высоте, тем же фильтром, что `occludedAt`. Отдельного теста нет. Проверено сборкой и прогоном smoke.\n\n**Улучшение (б).** Добавлена общая функция `foregroundCutMode(physical, mode)` в `logic.ts`. Её используют `Plan3dWorld.present` и `houseplan-card` (контур наведения на уровне пола берётся из данных пространства, а не из лениво созданного мира). Геттер `foregroundCutEnabled` удалён. Подтверждение: Node-тест `#1777 the card and the 3D world share one cut decision from the space data`.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
