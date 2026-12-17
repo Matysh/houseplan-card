@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44200,
+  "revision": 44201,
   "nextTicket": 1045,
   "nextFence": 1045,
   "tasks": {
@@ -7215,158 +7215,25 @@
     },
     "1826": {
       "issue": 1826,
+      "branch": "claude/1826-ui-lab-furniture-catalog",
       "track": "show",
       "layer": "product",
-      "branch": "claude/1826-ui-lab-furniture-catalog",
-      "materialSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1044,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797488926906,
-      "reviewEntry": 1,
-      "patchId": "ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3",
-      "changedFiles": [
-        "demo/ui-lab/README.md",
-        "demo/ui-lab/app.mjs",
-        "demo/ui-lab/config.mjs",
-        "demo/ui-lab/furniture-catalog.mjs",
-        "demo/ui-lab/mock-ha.mjs",
-        "demo/ui-lab/prepare-ha.mjs",
-        "demo/ui-lab/server.mjs",
-        "demo/ui-lab/smoke-furniture-catalog.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "test/ui-lab-server.test.mjs"
-      ],
-      "s6": {
-        "id": "20261217T062910959-b3ba26e7",
-        "name": "Тесты для задачи #1826 (перед ревью)",
-        "reportPath": "/home/sergey/hp-1826/.git/process-next/runs/20261217T062910959-b3ba26e7/report.json",
-        "materialSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "status": "passed",
-        "finishedAt": "2026-12-17T06:30:39.104Z",
-        "failures": []
-      },
-      "reviewRound": 1,
+      "status": "S8-merged",
+      "expectedBase": "2d948acce163a26503fc129b97af31339aa8b7fb",
+      "mergedSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
+      "mergedAt": 1797489386929,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1826:1:ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3:2d948acce163a26503fc129b97af31339aa8b7fb",
-      "reviewMaterial": {
-        "materialSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "expectedBase": "2d948acce163a26503fc129b97af31339aa8b7fb",
-        "patchId": "ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1826:1:ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3:2d948acce163a26503fc129b97af31339aa8b7fb",
-        "eventId": "github:49992589458:1:tick:0:review-retry",
-        "at": 1797489068470,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1826,
-        "requestId": "review:1826:1:ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3:2d948acce163a26503fc129b97af31339aa8b7fb",
-        "kind": "code",
-        "base": "2d948acce163a26503fc129b97af31339aa8b7fb",
-        "materialSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "patchId": "ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3",
-        "workflowRunId": 49992646202,
-        "workflowRunAttempt": 1,
-        "materialDigest": "cf6e66f9a22bf301bce40a4dc7d5028af198c93feb1b7af3c1d770b8df7305de",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Решение подходит для задачи. Работу можно принять. `ui-lab:prepare` готовит пакет, номер которого берётся из `furniture_catalog_recommendation.json` текущего checkout. Пакет проверяется целиком и кэшируется вне репозитория. `npm run ui-lab` отдаёт снимок каталога и объекты из памяти в том же формате, что и интеграция. Если пакета нет, CLI не запускается и показывает причину и команду восстановления. Программные запуски отвечают 503 и показывают уведомление, упрощённая мебель за каталог не выдаётся. Блокеров не нашёл. Остаются эксплуатационные шероховатости: guard `editor-kit-audit` получил лишнюю сетевую зависимость, ошибка обрыва загрузки выводится без подсказки по восстановлению, браузерный smoke запускается только вручную. Они вынесены в improvements и не мешают принять работу.",
-          "understanding": "Проблема. В UI Lab не было маршрутов `/api/houseplan/furniture/catalog` и `/api/houseplan/content/furniture/_/…`. Клиент `FurnitureCatalogClient` получал 404, ставил `readFailed`, и карточка рисовала упрощённую мебель. Ручные правки сервера терялись при смене рабочей копии.\n\nПосле изменения:\n1. `prepare-ha.mjs` сначала готовит HA runtime, затем вызывает `prepareFurnitureCatalog`. Цепочка доверия: рекомендация в checkout → SHA-256 и размер архива → SHA-256 и версия манифеста → размер и SHA-256 каждого объекта. Источники проверяются по порядку: кэш `<cache>/<sha манифеста>`, `--furniture-archive`, `git show` из `origin/furniture-catalog` или `furniture-catalog`, загрузка с `raw.githubusercontent.com` с `redirect: 'error'` и лимитом размера. Пакет раскладывается в staging и переносится одним `rename`. Повреждённый кэш не перезаписывается.\n2. `createLabServer` синхронно вызывает `loadFurnitureCatalog`, повторно проверяет все объекты и держит их в `Map`. Ответ каталога сериализуется один раз. С `requireFurniture` (CLI и новый smoke) ошибка прерывает запуск. Без этого флага сервер отвечает 503 `{error, reason, recovery}`, а в `provenance.furnitureCatalog` попадает состояние, по которому `app.mjs` показывает уведомление.\n3. Mock HA подписывает пути объектов мебели. Без этого `ModelAssetHost` и 2D-превью не получили бы URL.\n\nЧто разобрал:\n- клиентский путь `src/furniture-catalog.ts`: `update`/`decodeState`/`accept`, загрузка изображений отделки через `planHost.http.request`;\n- `src/ha-plan-host.ts` `http.request`: у mock HA нет `fetchWithAuth`, поэтому запрос идёт обычным `fetch` на тот же origin;\n- `installNetworkGuard` в `session.mjs`: GET на свой origin разрешён, POST и внешние ссылки заблокированы;\n- серверная сторона интеграции: `snapshot()` в `custom_components/houseplan/furniture_catalog.py`, `parse_manifest` и `import_archive` в `core/furniture_catalog.py`;\n- `sessionIdentity` (сессии не зависят от каталога);\n- все вызывающие `createLabServer`, включая replay в `docs/design`;\n- guard `compact-danger-missing-theme-token-1150` в `scripts/mutation-registry.mjs`.",
-          "analysis": [
-            {
-              "topic": "Совместимость снимка с интеграцией и карточкой",
-              "assessment": "Формат ответа совпадает с `snapshot()` интеграции: `automatic`, `loading`, `error`, `reference` = {format, version, sha256}, `manifest`, `historical: []`, `status` с полями `recommended`, `archiveUrl`, `recommendationState`, `managedBy`, `refreshing`, `result`, `latestError`. Клиент разбирает его через `decodeState`/`catalogStatus`. `managedBy: 'host'` убирает кнопку онлайн-обновления в «О программе» и оставляет только «Прочитать статус», что правильно для стенда только на чтение. Три варианта запроса (`''`, `?view=3d`, `?status=1`) получают один и тот же ответ. Этого достаточно: у интеграции `view=3d` нужен только для запуска фоновой загрузки, которой на стенде нет.",
-              "evidence": "`demo/ui-lab/furniture-catalog.mjs` `catalogSnapshot`; `custom_components/houseplan/furniture_catalog.py:182-207`; `src/furniture-catalog.ts:95-132, 227`; `src/furniture-catalog-about.ts:39-47`."
-            },
-            {
-              "topic": "Целостность и схема архива",
-              "assessment": "Требования к составу архива те же, что у `import_archive`: `manifest.json`, необязательный `LICENSE.txt`, ровно набор `objects/<sha>.<kind>` из манифеста, без дубликатов, symlink- и directory-записей. Структурная проверка манифеста в стенде слабее `parse_manifest`, но это не дыра: манифест должен совпасть по SHA-256 с рекомендацией из checkout, а объекты сверяются по содержимому. Архив проверяется по SHA-256 до распаковки, поэтому zip-bomb из недоверенного источника невозможна. Отдельно стоит сохранить повторную проверку объектов при «верной» рекомендации архива: тест с подменённым объектом это закрепляет.",
-              "evidence": "`furniture-catalog.mjs` `parseManifest`, `checkObject`, `extract` (regex имён, `mode`, `names.length !== objects`); `core/furniture_catalog.py:347-380`; тест `missing or damaged furniture packages…`."
-            },
-            {
-              "topic": "Кэш, смена рекомендации и офлайн-повтор",
-              "assessment": "Ключ кэша — SHA-256 манифеста, поэтому новая рекомендация получает новый каталог, а старый не трогается. Повторный `prepare` с существующим каталогом проверяет его полностью и не обращается к сети. Если сервер запущен до повторного `prepare` после `git pull`, CLI явно называет версию, которая не подготовлена. Это соответствует ТЗ: новая рекомендация учитывается на этапе подготовки. Политика «повреждённый кэш не чинить, а назвать каталог для удаления» повторяет `prepareHa`. Старые каталоги и брошенные после kill `.staging-*` не удаляются. Это около 19 MB на версию, на корректность не влияет.",
-              "evidence": "`prepareFurnitureCatalog`: `existsSync(target)`, `mkdtempSync(join(cache, '.staging-'))`, `renameSync`; `loadFurnitureCatalog` проверяет неожиданные файлы; тест `furniture preparation follows a changed recommendation…` (смена 2030.01.02.1 → 2030.02.03.4, офлайн-повтор, ровно две загрузки)."
-            },
-            {
-              "topic": "Отказ без пакета и отсутствие утечки путей",
-              "assessment": "Разделение на `requireFurniture` для CLI и 503 для программных запусков обосновано. Многие smoke и audit-скрипты создают сервер с временным `repoRoot` без рекомендации и каталог им не нужен. Сообщения `fail` содержат только версию и относительный путь рекомендации. Непредвиденные ошибки (EACCES и т. п.) получают общий `reason`, абсолютные пути в браузер не попадают. Путь для удаления выводится только в консоль `prepare`. Клиент на 503 ставит `readFailed`, и в «О программе» показывается «недоступно», а не «текущий».",
-              "evidence": "`server.mjs:88-97, 142-146, 166`; `app.mjs:37`; тест проверяет тело 503 и `!response.body.includes(input.root)`."
-            },
-            {
-              "topic": "Влияние на существующих вызывающих",
-              "assessment": "Вызывающих с `repoRoot` по умолчанию теперь много: `ui-kit-audit`, `verify-polish`, `settings-content-audit` и другие. Если кэш подготовлен, они получают настоящий каталог вместо упрощённой мебели. Для стенда так и задумано, но визуально это меняет их 3D-сцены. Replay в `docs/design` не затронуты: они импортируют сервер из закреплённого старого checkout и используют временный `repoRoot`. Без пакета у программных запусков появляется 6-секундное уведомление внизу экрана. Влияние на скриншоты или клики существующих audit-скриптов — гипотеза. Её подтвердил бы прогон `ui-lab:smoke`/audit-скриптов, а в S6 их не было. Каждый `createLabServer` с подготовленным кэшем синхронно хэширует около 19 MB. По данным автора это меньше секунды, приемлемо.",
-              "evidence": "Поиск `createLabServer(`: 30 мест; `docs/design/1126-stair-arrival/2026-11-02/replay.mjs:20-25, 45`; `app.mjs:6-9, 37`; `lab.css:15`."
-            },
-            {
-              "topic": "Mock HA и изоляция",
-              "assessment": "Подпись в `houseplan/content/sign` для путей мебели ограничена тем же строгим regex, что и маршрут сервера, и возвращает тот же путь. Сервер дополнительно требует совпадения вида объекта с манифестом. Запись по-прежнему невозможна: сервер отвечает 405, `installNetworkGuard` блокирует POST. Кнопка загрузки ZIP в «О программе» видна администратору стенда и при нажатии вернёт «failed», а ссылка «скачать ZIP» на GitHub блокируется guard как внешняя. Для стенда только на чтение это допустимо.",
-              "evidence": "`mock-ha.mjs:85-88`; `session.mjs:156-188`; `server.mjs:108`; `src/furniture-catalog-about.ts:48-65`."
-            },
-            {
-              "topic": "Проверки",
-              "assessment": "Node-тесты содержательные: настоящие HTTP-ответы на синтетических пакетах в формате интеграции, побайтовое сравнение GLB/WebP/PNG, Content-Type, 404 на чужой вид или хэш, 405, смена рекомендации, офлайн-повтор, отсутствие пакета, подмена архива и объекта, неперезапись повреждённого кэша. Использование загруженной GLB вместо упрощённой геометрии проверяет только ручной `smoke-furniture-catalog.mjs`. Он нигде не зарегистрирован, но так же устроен и существующий `ui-lab:smoke`, которому нужен закреплённый HA runtime. Ожидаемые количества в smoke берутся из fixture и манифеста, номер каталога не зашит, что соответствует ТЗ.",
-              "evidence": "Квитанция S6 `20261217T062910959-b3ba26e7` passed на `a60ff98`; `test/ui-lab-server.test.mjs:253-363`; `demo/ui-lab/smoke-furniture-catalog.mjs:25-31, 47-63`; README:237-246."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Guard `compact-danger-missing-theme-token-1150` (`scripts/mutation-registry.mjs:19704`) вызывает `prepare-ha.mjs`, а он теперь загружает ещё и каталог (около 10 MB с raw.githubusercontent.com), хотя `editor-kit-audit.mjs` каталог не использует. Если GitHub raw недоступен на свежем nightly-воркере, этот guard упадёт без связи с мутантом. Простое решение: флаг вроде `--skip-furniture` в `prepare-ha.mjs` и его использование в этом guard. Цена: одна опция в `parseOptions`. Выгода: guard зависит только от того, что действительно проверяет.",
-            "`downloadArchive`: ошибки во время чтения тела, например `AbortSignal.timeout(120000)` посреди потока или обрыв соединения, проходят мимо `fail` и выводятся сырым сообщением без указания версии и команды восстановления. Если обернуть цикл `for await` в `try/catch` с `fail(... could not be downloaded ...)`, обещанное ТЗ «явно сообщать причину и способ восстановления» будет выполняться и для этого случая.",
-            "Добавить npm-скрипт для `demo/ui-lab/smoke-furniture-catalog.mjs` (например, `ui-lab:smoke:furniture`) рядом с `ui-lab:smoke`. Сейчас единственная проверка использования GLB вместо упрощённой геометрии упоминается только в README, и её легко забыть при следующих изменениях стенда. Цена — одна строка в `package.json`."
-          ],
-          "boundaries": "Сборку, тесты, smoke и подготовку сам не запускал: это S7. Использовал квитанцию S6 `20261217T062910959-b3ba26e7` (passed на `a60ff98`) и описание автора: `node --test` 25/25, браузерный smoke на настоящем пакете `2026.12.15.1`, чистый клон `--single-branch` с загрузкой из сети и офлайн-повтор в `unshare -rn`. Описание автора как прогон не засчитываю: это заявленный результат, не проверенный мной. По исходникам изучил `furniture-catalog.mjs`, `server.mjs`, `prepare-ha.mjs`, `config.mjs`, `mock-ha.mjs`, `app.mjs`, `session.mjs`, `ha-runtime.mjs`, новый smoke и тесты. Для сверки контракта прочитал `src/furniture-catalog.ts`, `src/furniture-catalog-about.ts`, `src/ha-plan-host.ts`, `custom_components/houseplan/furniture_catalog.py` и `core/furniture_catalog.py`. Не проверено: реальный ZIP пакета (наличие directory-записей и режимы файлов) — полагаюсь на успешную подготовку у автора; влияние каталога и уведомления на существующие `ui-lab:smoke`/audit-скрипты, которые в S6 не запускались; поведение в Windows (rename каталогов, пути)."
-        },
-        "usage": {
-          "input_tokens": 62,
-          "cache_creation_input_tokens": 143388,
-          "cache_read_input_tokens": 2700432,
-          "output_tokens": 18802,
-          "output_tokens_details": {
-            "thinking_tokens": 9208
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 143388,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nРешение подходит для задачи. Работу можно принять. `ui-lab:prepare` готовит пакет, номер которого берётся из `furniture_catalog_recommendation.json` текущего checkout. Пакет проверяется целиком и кэшируется вне репозитория. `npm run ui-lab` отдаёт снимок каталога и объекты из памяти в том же формате, что и интеграция. Если пакета нет, CLI не запускается и показывает причину и команду восстановления. Программные запуски отвечают 503 и показывают уведомление, упрощённая мебель за каталог не выдаётся. Блокеров не нашёл. Остаются эксплуатационные шероховатости: guard `editor-kit-audit` получил лишнюю сетевую зависимость, ошибка обрыва загрузки выводится без подсказки по восстановлению, браузерный smoke запускается только вручную. Они вынесены в improvements и не мешают принять работу.\n\n## Понимание решения\n\nПроблема. В UI Lab не было маршрутов `/api/houseplan/furniture/catalog` и `/api/houseplan/content/furniture/_/…`. Клиент `FurnitureCatalogClient` получал 404, ставил `readFailed`, и карточка рисовала упрощённую мебель. Ручные правки сервера терялись при смене рабочей копии.\n\nПосле изменения:\n1. `prepare-ha.mjs` сначала готовит HA runtime, затем вызывает `prepareFurnitureCatalog`. Цепочка доверия: рекомендация в checkout → SHA-256 и размер архива → SHA-256 и версия манифеста → размер и SHA-256 каждого объекта. Источники проверяются по порядку: кэш `<cache>/<sha манифеста>`, `--furniture-archive`, `git show` из `origin/furniture-catalog` или `furniture-catalog`, загрузка с `raw.githubusercontent.com` с `redirect: 'error'` и лимитом размера. Пакет раскладывается в staging и переносится одним `rename`. Повреждённый кэш не перезаписывается.\n2. `createLabServer` синхронно вызывает `loadFurnitureCatalog`, повторно проверяет все объекты и держит их в `Map`. Ответ каталога сериализуется один раз. С `requireFurniture` (CLI и новый smoke) ошибка прерывает запуск. Без этого флага сервер отвечает 503 `{error, reason, recovery}`, а в `provenance.furnitureCatalog` попадает состояние, по которому `app.mjs` показывает уведомление.\n3. Mock HA подписывает пути объектов мебели. Без этого `ModelAssetHost` и 2D-превью не получили бы URL.\n\nЧто разобрал:\n- клиентский путь `src/furniture-catalog.ts`: `update`/`decodeState`/`accept`, загрузка изображений отделки через `planHost.http.request`;\n- `src/ha-plan-host.ts` `http.request`: у mock HA нет `fetchWithAuth`, поэтому запрос идёт обычным `fetch` на тот же origin;\n- `installNetworkGuard` в `session.mjs`: GET на свой origin разрешён, POST и внешние ссылки заблокированы;\n- серверная сторона интеграции: `snapshot()` в `custom_components/houseplan/furniture_catalog.py`, `parse_manifest` и `import_archive` в `core/furniture_catalog.py`;\n- `sessionIdentity` (сессии не зависят от каталога);\n- все вызывающие `createLabServer`, включая replay в `docs/design`;\n- guard `compact-danger-missing-theme-token-1150` в `scripts/mutation-registry.mjs`.\n\n## Разбор решения\n\n### Совместимость снимка с интеграцией и карточкой\n\nФормат ответа совпадает с `snapshot()` интеграции: `automatic`, `loading`, `error`, `reference` = {format, version, sha256}, `manifest`, `historical: []`, `status` с полями `recommended`, `archiveUrl`, `recommendationState`, `managedBy`, `refreshing`, `result`, `latestError`. Клиент разбирает его через `decodeState`/`catalogStatus`. `managedBy: 'host'` убирает кнопку онлайн-обновления в «О программе» и оставляет только «Прочитать статус», что правильно для стенда только на чтение. Три варианта запроса (`''`, `?view=3d`, `?status=1`) получают один и тот же ответ. Этого достаточно: у интеграции `view=3d` нужен только для запуска фоновой загрузки, которой на стенде нет.\n\nОснование: `demo/ui-lab/furniture-catalog.mjs` `catalogSnapshot`; `custom_components/houseplan/furniture_catalog.py:182-207`; `src/furniture-catalog.ts:95-132, 227`; `src/furniture-catalog-about.ts:39-47`.\n\n### Целостность и схема архива\n\nТребования к составу архива те же, что у `import_archive`: `manifest.json`, необязательный `LICENSE.txt`, ровно набор `objects/<sha>.<kind>` из манифеста, без дубликатов, symlink- и directory-записей. Структурная проверка манифеста в стенде слабее `parse_manifest`, но это не дыра: манифест должен совпасть по SHA-256 с рекомендацией из checkout, а объекты сверяются по содержимому. Архив проверяется по SHA-256 до распаковки, поэтому zip-bomb из недоверенного источника невозможна. Отдельно стоит сохранить повторную проверку объектов при «верной» рекомендации архива: тест с подменённым объектом это закрепляет.\n\nОснование: `furniture-catalog.mjs` `parseManifest`, `checkObject`, `extract` (regex имён, `mode`, `names.length !== objects`); `core/furniture_catalog.py:347-380`; тест `missing or damaged furniture packages…`.\n\n### Кэш, смена рекомендации и офлайн-повтор\n\nКлюч кэша — SHA-256 манифеста, поэтому новая рекомендация получает новый каталог, а старый не трогается. Повторный `prepare` с существующим каталогом проверяет его полностью и не обращается к сети. Если сервер запущен до повторного `prepare` после `git pull`, CLI явно называет версию, которая не подготовлена. Это соответствует ТЗ: новая рекомендация учитывается на этапе подготовки. Политика «повреждённый кэш не чинить, а назвать каталог для удаления» повторяет `prepareHa`. Старые каталоги и брошенные после kill `.staging-*` не удаляются. Это около 19 MB на версию, на корректность не влияет.\n\nОснование: `prepareFurnitureCatalog`: `existsSync(target)`, `mkdtempSync(join(cache, '.staging-'))`, `renameSync`; `loadFurnitureCatalog` проверяет неожиданные файлы; тест `furniture preparation follows a changed recommendation…` (смена 2030.01.02.1 → 2030.02.03.4, офлайн-повтор, ровно две загрузки).\n\n### Отказ без пакета и отсутствие утечки путей\n\nРазделение на `requireFurniture` для CLI и 503 для программных запусков обосновано. Многие smoke и audit-скрипты создают сервер с временным `repoRoot` без рекомендации и каталог им не нужен. Сообщения `fail` содержат только версию и относительный путь рекомендации. Непредвиденные ошибки (EACCES и т. п.) получают общий `reason`, абсолютные пути в браузер не попадают. Путь для удаления выводится только в консоль `prepare`. Клиент на 503 ставит `readFailed`, и в «О программе» показывается «недоступно», а не «текущий».\n\nОснование: `server.mjs:88-97, 142-146, 166`; `app.mjs:37`; тест проверяет тело 503 и `!response.body.includes(input.root)`.\n\n### Влияние на существующих вызывающих\n\nВызывающих с `repoRoot` по умолчанию теперь много: `ui-kit-audit`, `verify-polish`, `settings-content-audit` и другие. Если кэш подготовлен, они получают настоящий каталог вместо упрощённой мебели. Для стенда так и задумано, но визуально это меняет их 3D-сцены. Replay в `docs/design` не затронуты: они импортируют сервер из закреплённого старого checkout и используют временный `repoRoot`. Без пакета у программных запусков появляется 6-секундное уведомление внизу экрана. Влияние на скриншоты или клики существующих audit-скриптов — гипотеза. Её подтвердил бы прогон `ui-lab:smoke`/audit-скриптов, а в S6 их не было. Каждый `createLabServer` с подготовленным кэшем синхронно хэширует около 19 MB. По данным автора это меньше секунды, приемлемо.\n\nОснование: Поиск `createLabServer(`: 30 мест; `docs/design/1126-stair-arrival/2026-11-02/replay.mjs:20-25, 45`; `app.mjs:6-9, 37`; `lab.css:15`.\n\n### Mock HA и изоляция\n\nПодпись в `houseplan/content/sign` для путей мебели ограничена тем же строгим regex, что и маршрут сервера, и возвращает тот же путь. Сервер дополнительно требует совпадения вида объекта с манифестом. Запись по-прежнему невозможна: сервер отвечает 405, `installNetworkGuard` блокирует POST. Кнопка загрузки ZIP в «О программе» видна администратору стенда и при нажатии вернёт «failed», а ссылка «скачать ZIP» на GitHub блокируется guard как внешняя. Для стенда только на чтение это допустимо.\n\nОснование: `mock-ha.mjs:85-88`; `session.mjs:156-188`; `server.mjs:108`; `src/furniture-catalog-about.ts:48-65`.\n\n### Проверки\n\nNode-тесты содержательные: настоящие HTTP-ответы на синтетических пакетах в формате интеграции, побайтовое сравнение GLB/WebP/PNG, Content-Type, 404 на чужой вид или хэш, 405, смена рекомендации, офлайн-повтор, отсутствие пакета, подмена архива и объекта, неперезапись повреждённого кэша. Использование загруженной GLB вместо упрощённой геометрии проверяет только ручной `smoke-furniture-catalog.mjs`. Он нигде не зарегистрирован, но так же устроен и существующий `ui-lab:smoke`, которому нужен закреплённый HA runtime. Ожидаемые количества в smoke берутся из fixture и манифеста, номер каталога не зашит, что соответствует ТЗ.\n\nОснование: Квитанция S6 `20261217T062910959-b3ba26e7` passed на `a60ff98`; `test/ui-lab-server.test.mjs:253-363`; `demo/ui-lab/smoke-furniture-catalog.mjs:25-31, 47-63`; README:237-246.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Guard `compact-danger-missing-theme-token-1150` (`scripts/mutation-registry.mjs:19704`) вызывает `prepare-ha.mjs`, а он теперь загружает ещё и каталог (около 10 MB с raw.githubusercontent.com), хотя `editor-kit-audit.mjs` каталог не использует. Если GitHub raw недоступен на свежем nightly-воркере, этот guard упадёт без связи с мутантом. Простое решение: флаг вроде `--skip-furniture` в `prepare-ha.mjs` и его использование в этом guard. Цена: одна опция в `parseOptions`. Выгода: guard зависит только от того, что действительно проверяет.\n- `downloadArchive`: ошибки во время чтения тела, например `AbortSignal.timeout(120000)` посреди потока или обрыв соединения, проходят мимо `fail` и выводятся сырым сообщением без указания версии и команды восстановления. Если обернуть цикл `for await` в `try/catch` с `fail(... could not be downloaded ...)`, обещанное ТЗ «явно сообщать причину и способ восстановления» будет выполняться и для этого случая.\n- Добавить npm-скрипт для `demo/ui-lab/smoke-furniture-catalog.mjs` (например, `ui-lab:smoke:furniture`) рядом с `ui-lab:smoke`. Сейчас единственная проверка использования GLB вместо упрощённой геометрии упоминается только в README, и её легко забыть при следующих изменениях стенда. Цена — одна строка в `package.json`.\n\n## Границы анализа\n\nСборку, тесты, smoke и подготовку сам не запускал: это S7. Использовал квитанцию S6 `20261217T062910959-b3ba26e7` (passed на `a60ff98`) и описание автора: `node --test` 25/25, браузерный smoke на настоящем пакете `2026.12.15.1`, чистый клон `--single-branch` с загрузкой из сети и офлайн-повтор в `unshare -rn`. Описание автора как прогон не засчитываю: это заявленный результат, не проверенный мной. По исходникам изучил `furniture-catalog.mjs`, `server.mjs`, `prepare-ha.mjs`, `config.mjs`, `mock-ha.mjs`, `app.mjs`, `session.mjs`, `ha-runtime.mjs`, новый smoke и тесты. Для сверки контракта прочитал `src/furniture-catalog.ts`, `src/furniture-catalog-about.ts`, `src/ha-plan-host.ts`, `custom_components/houseplan/furniture_catalog.py` и `core/furniture_catalog.py`. Не проверено: реальный ZIP пакета (наличие directory-записей и режимы файлов) — полагаюсь на успешную подготовку у автора; влияние каталога и уведомления на существующие `ui-lab:smoke`/audit-скрипты, которые в S6 не запускались; поведение в Windows (rename каталогов, пути).\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 2d948acce163a26503fc129b97af31339aa8b7fb → a60ff98764c3bc2a64e2aa76404b09c8367ad946\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1826, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nДо: в `demo/ui-lab/server.mjs` не было маршрутов каталога мебели, поэтому карточка рисовала упрощённую мебель. Ручная правка сервера терялась вместе с рабочей копией. После: `npm run ui-lab:prepare` готовит пакет, рекомендованный выбранной версией. `npm run ui-lab` отдаёт его локально, и на Ground floor и 2nd floor видны штатные GLB-модели с материалами.\n\n### Решение и альтернативы\n- **`demo/ui-lab/furniture-catalog.mjs` (новый).**\n  - Рекомендация читается из `custom_components/houseplan/furniture_catalog_recommendation.json` checkout, номер каталога в коде не задан.\n  - Подготовка выбирает первый доступный источник: готовый кэш, `--furniture-archive FILE`, локальная ветка `origin/furniture-catalog` или `furniture-catalog` через `git show`, загрузка `CATALOG_ORIGIN/v1/packages/<archive.sha256>.zip` (`redirect: 'error'`, тайм-аут 120 с, лимит по размеру из рекомендации).\n  - Проверяются размер и SHA-256 архива, состав ZIP (такой же, как у интеграции: `manifest.json`, необязательный `LICENSE.txt`, `objects/<sha>.<kind>`), SHA-256 и версия манифеста, а также размер и SHA-256 каждого объекта.\n  - Кэш вне репозитория: `~/.cache/houseplan-ui-lab/furniture-catalog/<sha256 манифеста>/`. Пакет раскладывается во временный каталог и переименовывается целиком. Новая рекомендация получает свой каталог, а повреждённый не перезаписывается: сообщение называет каталог, который нужно удалить. Политика та же, что у HA runtime.\n- **Сервер.**\n  - При создании синхронно проверяет пакет целиком и держит объекты в памяти.\n  - `/api/houseplan/furniture/catalog` с любым из запросов `''`, `?view=3d`, `?status=1` отдаёт снимок в формате интеграции. Ссылка `reference` указывает на рекомендованный пакет, `managedBy: 'host'`, `recommendationState: 'current'`. Окно «О программе» поэтому не предлагает обновление: стенд только читает.\n  - Объекты отдаются по `/api/houseplan/content/furniture/_/<sha>.(glb|webp|png)` только при совпадении вида с манифестом.\n  - CLI запускается с `requireFurniture: true`: без пакета он не стартует и выводит причину и команду восстановления. Программные запуски (smoke, replay в `docs/design`) продолжают работать. На маршруты каталога они отвечают 503 `{error, reason, recovery}` без локальных путей и показывают уведомление в UI Lab. Пустой каталог не выдаётся.\n- **Mock HA.** `houseplan/content/sign` пропускает пути объектов мебели. Без этого 2D-превью и изображения отделки не загружались бы.\n- **Альтернативы.**\n  - Держать в кэше ZIP и читать его на каждый запуск. Отказался: серверу пришлось бы стать асинхронным или получить собственный ZIP-ридер, а у `createLabServer` много синхронных вызывающих.\n  - Падать при создании любого сервера. Отказался: это сломало бы smoke и replay, которым каталог не нужен.\n\n### Риски и места для внимания\n- В `config.mjs` имя ключа опции теперь выводится из `kebab-case` (`ha-cache` → `haCache`, `furniture-cache` → `furnitureCache`). Существующие ключи не изменились.\n- Подготовка через `prepare-ha.mjs` (и guard `editor-kit-audit` в `mutation-registry`) теперь готовит и каталог: при первом запуске без локальной ветки это загрузка около 10 MB.\n- Проверка пакета при старте сервера читает и хэширует около 19 MB, в WSL это меньше секунды.\n- Сессии IndexedDB зависят только от `datasetId` и fingerprint сборки, поле `provenance.furnitureCatalog` на них не влияет.\n\n### Проверки и ограничения\n- **Node.** `node --test test/ui-lab-server.test.mjs test/ui-lab-session.test.mjs`: 25/25. В том числе три новых теста на синтетических пакетах в формате интеграции:\n  - настоящие ответы сервера на три варианта запроса, GLB/WebP/PNG побайтно, 404 для чужого хэша или вида, 405 на POST;\n  - смена рекомендации подхватывается и отдаётся только новый пакет, офлайн-повтор берёт кэш, понятная ошибка без сети;\n  - отсутствие пакета (CLI падает, программный запуск отвечает 503 без путей), неверный архив, подменённый объект при «верной» рекомендации архива, повреждённый кэш не перезаписывается.\n- **Браузер, WSL.** `node demo/ui-lab/smoke-furniture-catalog.mjs` на стандартном плане и настоящем пакете `2026.12.15.1`:\n  - Ground floor 16, 2nd floor 10, снова Ground floor 16, после перезагрузки 16 моделей каталога, упрощённой мебели 0;\n  - в 2D превью каталога и изображения отделки (основа, маска, нейтраль);\n  - 18 GLB и 26 изображений отданы локально, внешних запросов и ошибок нет.\n\n  Ожидаемые количества smoke вычисляет из fixture и манифеста, в коде они не заданы.\n- **Чистый клон без ветки `furniture-catalog`.** Клон `--single-branch` ветки задачи, сборка, затем `npm run ui-lab:prepare -- --furniture-cache /tmp/fc-clean`: архив загружен из сети и проверен, 326 объектов. Повторная подготовка и тот же smoke в `unshare -rn` (без сети) прошли. Запуск сервера без пакета завершился с кодом 1 и сообщением «Furniture catalog 2026.12.15.1 is not prepared. Run npm run ui-lab:prepare …».\n- **S6** (infra/show): синтаксис изменённых инструментов и `test/ui-lab-server.test.mjs`. План отмечает пробелы для `app.mjs`, `mock-ha.mjs` и нового smoke: их покрывает только браузерный smoke. В S6 он не включён, как и `ui-lab:smoke`, потому что требует закреплённый HA runtime (около 111 MB) и подготовленный каталог.\n```\n\n</details>\n",
-        "createdAt": "2026-12-17T06:36:02.759Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1826,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1826",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nДо: в `demo/ui-lab/server.mjs` не было маршрутов каталога мебели, поэтому карточка рисовала упрощённую мебель. Ручная правка сервера терялась вместе с рабочей копией. После: `npm run ui-lab:prepare` готовит пакет, рекомендованный выбранной версией. `npm run ui-lab` отдаёт его локально, и на Ground floor и 2nd floor видны штатные GLB-модели с материалами.\n\n### Решение и альтернативы\n- **`demo/ui-lab/furniture-catalog.mjs` (новый).**\n  - Рекомендация читается из `custom_components/houseplan/furniture_catalog_recommendation.json` checkout, номер каталога в коде не задан.\n  - Подготовка выбирает первый доступный источник: готовый кэш, `--furniture-archive FILE`, локальная ветка `origin/furniture-catalog` или `furniture-catalog` через `git show`, загрузка `CATALOG_ORIGIN/v1/packages/<archive.sha256>.zip` (`redirect: 'error'`, тайм-аут 120 с, лимит по размеру из рекомендации).\n  - Проверяются размер и SHA-256 архива, состав ZIP (такой же, как у интеграции: `manifest.json`, необязательный `LICENSE.txt`, `objects/<sha>.<kind>`), SHA-256 и версия манифеста, а также размер и SHA-256 каждого объекта.\n  - Кэш вне репозитория: `~/.cache/houseplan-ui-lab/furniture-catalog/<sha256 манифеста>/`. Пакет раскладывается во временный каталог и переименовывается целиком. Новая рекомендация получает свой каталог, а повреждённый не перезаписывается: сообщение называет каталог, который нужно удалить. Политика та же, что у HA runtime.\n- **Сервер.**\n  - При создании синхронно проверяет пакет целиком и держит объекты в памяти.\n  - `/api/houseplan/furniture/catalog` с любым из запросов `''`, `?view=3d`, `?status=1` отдаёт снимок в формате интеграции. Ссылка `reference` указывает на рекомендованный пакет, `managedBy: 'host'`, `recommendationState: 'current'`. Окно «О программе» поэтому не предлагает обновление: стенд только читает.\n  - Объекты отдаются по `/api/houseplan/content/furniture/_/<sha>.(glb|webp|png)` только при совпадении вида с манифестом.\n  - CLI запускается с `requireFurniture: true`: без пакета он не стартует и выводит причину и команду восстановления. Программные запуски (smoke, replay в `docs/design`) продолжают работать. На маршруты каталога они отвечают 503 `{error, reason, recovery}` без локальных путей и показывают уведомление в UI Lab. Пустой каталог не выдаётся.\n- **Mock HA.** `houseplan/content/sign` пропускает пути объектов мебели. Без этого 2D-превью и изображения отделки не загружались бы.\n- **Альтернативы.**\n  - Держать в кэше ZIP и читать его на каждый запуск. Отказался: серверу пришлось бы стать асинхронным или получить собственный ZIP-ридер, а у `createLabServer` много синхронных вызывающих.\n  - Падать при создании любого сервера. Отказался: это сломало бы smoke и replay, которым каталог не нужен.\n\n### Риски и места для внимания\n- В `config.mjs` имя ключа опции теперь выводится из `kebab-case` (`ha-cache` → `haCache`, `furniture-cache` → `furnitureCache`). Существующие ключи не изменились.\n- Подготовка через `prepare-ha.mjs` (и guard `editor-kit-audit` в `mutation-registry`) теперь готовит и каталог: при первом запуске без локальной ветки это загрузка около 10 MB.\n- Проверка пакета при старте сервера читает и хэширует около 19 MB, в WSL это меньше секунды.\n- Сессии IndexedDB зависят только от `datasetId` и fingerprint сборки, поле `provenance.furnitureCatalog` на них не влияет.\n\n### Проверки и ограничения\n- **Node.** `node --test test/ui-lab-server.test.mjs test/ui-lab-session.test.mjs`: 25/25. В том числе три новых теста на синтетических пакетах в формате интеграции:\n  - настоящие ответы сервера на три варианта запроса, GLB/WebP/PNG побайтно, 404 для чужого хэша или вида, 405 на POST;\n  - смена рекомендации подхватывается и отдаётся только новый пакет, офлайн-повтор берёт кэш, понятная ошибка без сети;\n  - отсутствие пакета (CLI падает, программный запуск отвечает 503 без путей), неверный архив, подменённый объект при «верной» рекомендации архива, повреждённый кэш не перезаписывается.\n- **Браузер, WSL.** `node demo/ui-lab/smoke-furniture-catalog.mjs` на стандартном плане и настоящем пакете `2026.12.15.1`:\n  - Ground floor 16, 2nd floor 10, снова Ground floor 16, после перезагрузки 16 моделей каталога, упрощённой мебели 0;\n  - в 2D превью каталога и изображения отделки (основа, маска, нейтраль);\n  - 18 GLB и 26 изображений отданы локально, внешних запросов и ошибок нет.\n\n  Ожидаемые количества smoke вычисляет из fixture и манифеста, в коде они не заданы.\n- **Чистый клон без ветки `furniture-catalog`.** Клон `--single-branch` ветки задачи, сборка, затем `npm run ui-lab:prepare -- --furniture-cache /tmp/fc-clean`: архив загружен из сети и проверен, 326 объектов. Повторная подготовка и тот же smoke в `unshare -rn` (без сети) прошли. Запуск сервера без пакета завершился с кодом 1 и сообщением «Furniture catalog 2026.12.15.1 is not prepared. Run npm run ui-lab:prepare …».\n- **S6** (infra/show): синтаксис изменённых инструментов и `test/ui-lab-server.test.mjs`. План отмечает пробелы для `app.mjs`, `mock-ha.mjs` и нового smoke: их покрывает только браузерный smoke. В S6 он не включён, как и `ui-lab:smoke`, потому что требует закреплённый HA runtime (около 111 MB) и подготовленный каталог."
-        },
-        "artifactId": 17088505152,
-        "runId": 49992646202,
-        "runAttempt": 1,
-        "completedAt": "2026-12-17T06:31:11Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/49992646202",
-        "runStatus": "in_progress",
-        "publicationPending": true,
-        "expectedBase": "2d948acce163a26503fc129b97af31339aa8b7fb"
+      "devBuild": {
+        "status": "pending"
       }
     },
     "1827": {
@@ -8422,72 +8289,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1826,
-    "worker": "finish",
-    "token": "1044:finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd:finish:1:admit",
-    "fence": 1044,
-    "materialSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-    "expectedBase": "2d948acce163a26503fc129b97af31339aa8b7fb",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797488931370,
-    "expiresAt": 1797492980382,
-    "patchId": "ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3",
-    "reviewRequest": "review:1826:1:ffb9edc20a397a568a5ded07f5dd6f49d6fd6ee3:2d948acce163a26503fc129b97af31339aa8b7fb"
-  },
+  "active": null,
   "events": {
-    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd:finish:2:synchronized": {
-      "digest": "9feea658b9ec0e730a87ea778024611a8dfdb30f9572b71f0cb7eeab046e9c6d",
-      "issue": 1826
-    },
-    "dev-build:49991667354:1:webhook": {
-      "digest": "a401a380869bbd55a6bbf45fcc161eb7abbd3ae6e9f3d103160301386960d336",
-      "issue": 1826
-    },
-    "dev-build:49991667354:1:webhook:319064b6-d83f-4e78-a7cf-962367bfe8e4:delivered": {
-      "digest": "6df89e0a9ed194814ccd7fa39e91e70c099ab9236a128536ce606aa56e509a33",
-      "issue": 1826
-    },
-    "finish:22e44adf-7dd7-4d8b-ab04-a488a9e79793": {
-      "digest": "c663ef26e612f0e8a61be0ab971cf52ff49e0d490a06c5a8328ca627eccb8325",
-      "issue": 1826
-    },
-    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd:finish:3:s6-label": {
-      "digest": "1d37df5310d2c318fc7a59bd2ef9e0d9669b76f5f2dc3db808a2ef690f241c8b",
-      "issue": 1826
-    },
-    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd:finish:4:review-requested": {
-      "digest": "6b1253c4d6f4e391066a0f4a67f89a3b97383c2676c879b733710cd95b7d6908",
-      "issue": 1826
-    },
-    "github:49992589458:1:tick:0:review-retry": {
-      "digest": "51e89e5ad5a791c56e6dbbed59b4ed89bd6bfbb61330124687b8bcb815d01f46",
-      "issue": 1826
-    },
-    "github:49992589458:1:completions:message:7b745f26fff8a0cfb2d6a3917873b8ccdda752906201d0b6f3dfd043b8134d46": {
-      "digest": "114c32d8bdbfcdd22fc92984358b2f4f53b8be7bfd24120c848d480fe761e940",
-      "issue": 1826
-    },
-    "github:49992589458:1:completions:message:c967d1d86f4ddf83dc8993782417a8d4b88970c9b5ca26c85c9360f7a0710da6": {
-      "digest": "8b27889c05fb4f889862640b98f5bdab20198e299abc7afe0a3ceafa5e495895",
-      "issue": 1826
-    },
-    "github:49992589458:1:completions:message:6bab407e1b55bdffc046421d147645842c4355a8fe60970b18e416baae80ecd4": {
-      "digest": "453ba90d4f6d4056b3d18c579ad1123eb755e281ccb1d4e0151fa1dc6e776ff0",
-      "issue": 1826
-    },
-    "github:49992589458:1:completions:message:7cd778f0ff61d890c3ac0dea0b662300f2518389d0121f469cae183874c0d484": {
-      "digest": "19e68c9165bace52e011e98b3807be222a1e38671aa53016a885dd6fff4a1f61",
-      "issue": 1826
-    },
-    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd:finish:8:review-presentation": {
-      "digest": "7eb48ebac54254cce9669a1633baecd120c4b4fb0b4d34e8161958a2dada9752",
-      "issue": 1826
-    },
-    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd:finish:8:review-complete": {
-      "digest": "4b6ae47b3bc9ffb04112fec31342137322c80567a10828a8d8702e64ccbea657",
-      "issue": 1826
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8514,65 +8317,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd": {
-      "digest": "c1e176d8f1fe1a13677f1fcc1b26d35863ae335ba9e32d0ff6dfba309c448d10",
-      "issue": 1826,
-      "message": {
-        "kind": "queued",
-        "issue": 1826,
-        "at": 1797488926906,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fc753cb8f744f48214c22c71b759cbc9ae0733ce",
-        "delivered": true
-      }
-    },
-    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd:finish:1:admit": {
-      "digest": "3b4e646fd6308f2d3649f638937f7df6587cba763af3d1e15fdaf7f7ad431842",
-      "issue": 1826,
-      "message": {
-        "kind": "admitted",
-        "issue": 1826,
-        "at": 1797488931370,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "fc753cb8f744f48214c22c71b759cbc9ae0733ce",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:41a6fd19-eae8-4cd8-93d8-31d976628fcd:finish:3:s6-complete": {
-      "digest": "54c5dd2b9bb03bfe5cea93840216deb144ea722bb0ce66893516b7be2250e2f5",
-      "issue": 1826,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1826,
-        "at": 1797489040338,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-        "phase": "review",
-        "evidence": {
-          "id": "20261217T062910959-b3ba26e7",
-          "name": "Тесты для задачи #1826 (перед ревью)",
-          "reportPath": "/home/sergey/hp-1826/.git/process-next/runs/20261217T062910959-b3ba26e7/report.json",
-          "materialSha": "a60ff98764c3bc2a64e2aa76404b09c8367ad946",
-          "status": "passed",
-          "finishedAt": "2026-12-17T06:30:39.104Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nДо: в `demo/ui-lab/server.mjs` не было маршрутов каталога мебели, поэтому карточка рисовала упрощённую мебель. Ручная правка сервера терялась вместе с рабочей копией. После: `npm run ui-lab:prepare` готовит пакет, рекомендованный выбранной версией. `npm run ui-lab` отдаёт его локально, и на Ground floor и 2nd floor видны штатные GLB-модели с материалами.\n\n### Решение и альтернативы\n- **`demo/ui-lab/furniture-catalog.mjs` (новый).**\n  - Рекомендация читается из `custom_components/houseplan/furniture_catalog_recommendation.json` checkout, номер каталога в коде не задан.\n  - Подготовка выбирает первый доступный источник: готовый кэш, `--furniture-archive FILE`, локальная ветка `origin/furniture-catalog` или `furniture-catalog` через `git show`, загрузка `CATALOG_ORIGIN/v1/packages/<archive.sha256>.zip` (`redirect: 'error'`, тайм-аут 120 с, лимит по размеру из рекомендации).\n  - Проверяются размер и SHA-256 архива, состав ZIP (такой же, как у интеграции: `manifest.json`, необязательный `LICENSE.txt`, `objects/<sha>.<kind>`), SHA-256 и версия манифеста, а также размер и SHA-256 каждого объекта.\n  - Кэш вне репозитория: `~/.cache/houseplan-ui-lab/furniture-catalog/<sha256 манифеста>/`. Пакет раскладывается во временный каталог и переименовывается целиком. Новая рекомендация получает свой каталог, а повреждённый не перезаписывается: сообщение называет каталог, который нужно удалить. Политика та же, что у HA runtime.\n- **Сервер.**\n  - При создании синхронно проверяет пакет целиком и держит объекты в памяти.\n  - `/api/houseplan/furniture/catalog` с любым из запросов `''`, `?view=3d`, `?status=1` отдаёт снимок в формате интеграции. Ссылка `reference` указывает на рекомендованный пакет, `managedBy: 'host'`, `recommendationState: 'current'`. Окно «О программе» поэтому не предлагает обновление: стенд только читает.\n  - Объекты отдаются по `/api/houseplan/content/furniture/_/<sha>.(glb|webp|png)` только при совпадении вида с манифестом.\n  - CLI запускается с `requireFurniture: true`: без пакета он не стартует и выводит причину и команду восстановления. Программные запуски (smoke, replay в `docs/design`) продолжают работать. На маршруты каталога они отвечают 503 `{error, reason, recovery}` без локальных путей и показывают уведомление в UI Lab. Пустой каталог не выдаётся.\n- **Mock HA.** `houseplan/content/sign` пропускает пути объектов мебели. Без этого 2D-превью и изображения отделки не загружались бы.\n- **Альтернативы.**\n  - Держать в кэше ZIP и читать его на каждый запуск. Отказался: серверу пришлось бы стать асинхронным или получить собственный ZIP-ридер, а у `createLabServer` много синхронных вызывающих.\n  - Падать при создании любого сервера. Отказался: это сломало бы smoke и replay, которым каталог не нужен.\n\n### Риски и места для внимания\n- В `config.mjs` имя ключа опции теперь выводится из `kebab-case` (`ha-cache` → `haCache`, `furniture-cache` → `furnitureCache`). Существующие ключи не изменились.\n- Подготовка через `prepare-ha.mjs` (и guard `editor-kit-audit` в `mutation-registry`) теперь готовит и каталог: при первом запуске без локальной ветки это загрузка около 10 MB.\n- Проверка пакета при старте сервера читает и хэширует около 19 MB, в WSL это меньше секунды.\n- Сессии IndexedDB зависят только от `datasetId` и fingerprint сборки, поле `provenance.furnitureCatalog` на них не влияет.\n\n### Проверки и ограничения\n- **Node.** `node --test test/ui-lab-server.test.mjs test/ui-lab-session.test.mjs`: 25/25. В том числе три новых теста на синтетических пакетах в формате интеграции:\n  - настоящие ответы сервера на три варианта запроса, GLB/WebP/PNG побайтно, 404 для чужого хэша или вида, 405 на POST;\n  - смена рекомендации подхватывается и отдаётся только новый пакет, офлайн-повтор берёт кэш, понятная ошибка без сети;\n  - отсутствие пакета (CLI падает, программный запуск отвечает 503 без путей), неверный архив, подменённый объект при «верной» рекомендации архива, повреждённый кэш не перезаписывается.\n- **Браузер, WSL.** `node demo/ui-lab/smoke-furniture-catalog.mjs` на стандартном плане и настоящем пакете `2026.12.15.1`:\n  - Ground floor 16, 2nd floor 10, снова Ground floor 16, после перезагрузки 16 моделей каталога, упрощённой мебели 0;\n  - в 2D превью каталога и изображения отделки (основа, маска, нейтраль);\n  - 18 GLB и 26 изображений отданы локально, внешних запросов и ошибок нет.\n\n  Ожидаемые количества smoke вычисляет из fixture и манифеста, в коде они не заданы.\n- **Чистый клон без ветки `furniture-catalog`.** Клон `--single-branch` ветки задачи, сборка, затем `npm run ui-lab:prepare -- --furniture-cache /tmp/fc-clean`: архив загружен из сети и проверен, 326 объектов. Повторная подготовка и тот же smoke в `unshare -rn` (без сети) прошли. Запуск сервера без пакета завершился с кодом 1 и сообщением «Furniture catalog 2026.12.15.1 is not prepared. Run npm run ui-lab:prepare …».\n- **S6** (infra/show): синтаксис изменённых инструментов и `test/ui-lab-server.test.mjs`. План отмечает пробелы для `app.mjs`, `mock-ha.mjs` и нового smoke: их покрывает только браузерный smoke. В S6 он не включён, как и `ui-lab:smoke`, потому что требует закреплённый HA runtime (около 111 MB) и подготовленный каталог.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
