@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44020,
+  "revision": 44021,
   "nextTicket": 1043,
   "nextFence": 1043,
   "tasks": {
@@ -6300,10 +6300,11 @@
       "status": "S6-in-progress",
       "readyAt": 1797479107099,
       "reviewEntry": 2,
-      "patchId": "60f5e52d7aebef9eede3525fe230b72f03c6f26d",
+      "patchId": "557d5b3a09bb89f6124ad87be7b7042ee5aecdd0",
       "changedFiles": [
         "custom_components/houseplan/core/import_export.py",
         "custom_components/houseplan/core/validation.py",
+        "demo/smoke_plan_3d_lower_walls.mjs",
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/CONFIG-COMPATIBILITY.md",
@@ -6324,6 +6325,7 @@
         "src/logic.ts",
         "src/plan-3d-cutaway.ts",
         "src/plan-3d-host.ts",
+        "src/plan-3d-transparency.ts",
         "src/plan-3d-wall-contact.ts",
         "src/plan-3d-wall-shell.ts",
         "src/plan-3d-world.ts",
@@ -6332,6 +6334,7 @@
         "src/wall-height-joints.ts",
         "test/i18n-dead-keys.test.mjs",
         "test/plan-3d-cutaway.test.mjs",
+        "test/plan-3d-transparency.test.mjs",
         "tests_backend/test_ha_import_export.py",
         "tests_backend/test_scene_heights.py"
       ],
@@ -8327,10 +8330,11 @@
     "token": "1042:finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:1:admit",
     "fence": 1042,
     "materialSha": "2fb3fc05ac51b8498d81c4f3ade734af0031f6c7",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "42d1ab30808c0d1b3698275bce6a0d0da6c69c5a",
+    "phase": "testing",
     "admittedAt": 1797479112297,
-    "expiresAt": 1797479412297
+    "expiresAt": 1797479419090,
+    "patchId": "557d5b3a09bb89f6124ad87be7b7042ee5aecdd0"
   },
   "events": {
     "finish:ebbf2b00-9b35-4bfd-82a8-5c68a077b6b0:finish:2:synchronized": {
@@ -8383,6 +8387,10 @@
     },
     "github:49949345436:1:completions:metadata:9aa0eddd-ce1f-4685-85ec-6f6113a8391b:task-notice:1777::": {
       "digest": "508f5775dffc8e7ec064a7e842870156aafb2f113aa2d5c9070b39a7e88a7947",
+      "issue": 1777
+    },
+    "finish:dc18955f-efb3-405b-b62a-830ac5bfa424:finish:2:synchronized": {
+      "digest": "a44d0ab605ab91c0788f88765198e0db7d5ffbdf123fb43025d2ba0e01f7f5e4",
       "issue": 1777
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
