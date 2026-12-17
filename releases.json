@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2557,
+  "revision": 2558,
   "active": "beta220b1-20261217",
   "candidates": {
     "v1.84.0-beta.2": {
@@ -757000,7 +757000,7 @@
         ]
       },
       "running": null,
-      "status": "results",
+      "status": "publishing",
       "membership": {
         "schema": 1,
         "tag": "v2.2.0-beta.1",
@@ -769600,7 +769600,8 @@
           "en": "## v2.2.0-beta.1 — 2026-12-17\n\n- Walls, openings, and the active node stay aligned with the rotated plan while dragging. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)\n- UI Lab shows stock 3D furniture with materials: `ui-lab:prepare` also prepares the furniture catalog recommended by the checkout, and UI Lab serves it locally. A missing or damaged package is reported with a recovery command. [#1826](https://github.com/Matysh/houseplan-card/issues/1826)\n\n- The browser test now detects overlapping hit areas on corner and side handles of furniture. [#1819](https://github.com/Matysh/houseplan-card/issues/1819)\n\n- The GLB tab recovery browser test allows the cold panel start enough time on the slower GitHub runner; recovery checks keep their limits. [#1827](https://github.com/Matysh/houseplan-card/issues/1827)\n\n- S6 runs the GLB tab recovery browser test without parallel steps, so a loaded runner no longer exceeds the 8 s model deadline. [#1828](https://github.com/Matysh/houseplan-card/issues/1828)\n\n- In 3D, foreground walls can lower to 15 cm after the camera stops: exterior only, or exterior and interior walls that block the view. Junctions of walls with different heights have straight cuts. [#1777](https://github.com/Matysh/houseplan-card/issues/1777)"
         },
         "userChangelog": null
-      }
+      },
+      "tag": "v2.2.0-beta.1"
     }
   },
   "published": {
@@ -777428,7 +777429,8 @@
     "beta220b1-20261217:publish:runner-report": "09b39596d988e736734988645f482aa69dddd1e3232aaf174538fed87134fa94",
     "beta220b1-20261217:publish:metrics": "2d7a25768bcc0e6aba61e02baa0fc331cd5429467acf8ce3cfcc26ec6fc31815",
     "beta220b1-20261217:publish:prepared:afda0392-9433-4b77-a9ce-e8e3a0c52816": "70ebd8f78f1fe0dbee476b5a6b5bd4c827c3355dc3d05628e9445ae01190d617",
-    "beta220b1-20261217:publish:prepared:dc57466a-43f5-4584-bffb-be1582145898": "c647e6a7b1f6bdbd47de8722c8b37faad3252f8a2b25bda925021f471de34abe"
+    "beta220b1-20261217:publish:prepared:dc57466a-43f5-4584-bffb-be1582145898": "c647e6a7b1f6bdbd47de8722c8b37faad3252f8a2b25bda925021f471de34abe",
+    "beta220b1-20261217:publish:started:2557": "9bde29fb1470a88ebe57cc553452ccdc8c2db5778665e500144ea9a31a0facd3"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
