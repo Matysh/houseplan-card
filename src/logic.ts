@@ -1402,6 +1402,15 @@ interface SpaceDisplayInput {
 }
 
 /** Resolve a space's display settings; spaces without a plan default to visible markup. */
+// #1777: the camera cut needs a mode and a wall graph. The card (hover
+// contours at floor level) and the 3D world share this one decision.
+export function foregroundCutMode(
+  physical: { cutaway?: { parts: readonly unknown[]; segments: readonly unknown[] } } | null | undefined,
+  mode: SpaceDisplay['lowerWalls3d'],
+): SpaceDisplay['lowerWalls3d'] {
+  return physical?.cutaway?.parts.length && physical.cutaway.segments.length ? mode : undefined;
+}
+
 export function spaceDisplayOf(spaceCfg: unknown, general?: unknown): SpaceDisplay {
   const s = (spaceCfg as SpaceDisplayInput | null | undefined)?.settings || {};
   const noPlan = !(spaceCfg as SpaceDisplayInput | null | undefined)?.plan_url;

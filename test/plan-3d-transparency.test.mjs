@@ -184,6 +184,28 @@ test('#1784 a shorter draw list cannot leave stale indices when hidden parts ret
   } finally { fixture.dispose(); }
 });
 
+test('#1777 a clipped wall contributes only its drawn triangles', () => {
+  // A lowered cutaway wall keeps oversized scratch buffers; only drawRange is valid.
+  const wallGeometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([
+    0, -3, -3, 0, 3, -3, 0, 0, 3,
+    9, 90, 90, 9, 91, 90, 9, 90, 91,
+  ], 3));
+  wallGeometry.setDrawRange(0, 3);
+  const wall = new Mesh(wallGeometry, new MeshBasicMaterial({ transparent: true, opacity: .5 }));
+  const glass = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute([
+    -1, 0, .5, 1, 0, .5, 0, 2, .5,
+  ], 3)), new MeshBasicMaterial({ transparent: true, opacity: .7 }));
+  const transparency = new Plan3dTransparency();
+  try {
+    const blended = transparency.setSources([wall, glass], 1);
+    assert.ok(blended);
+    const position = blended.geometry.getAttribute('position');
+    for (let i = 0; i < position.count; i++) assert.ok(position.getY(i) < 50, 'stale vertices beyond drawRange are ignored');
+  } finally {
+    transparency.clear();
+  }
+});
+
 test('a transformed BLEND mesh retains attributes at a translucent wall split', () => {
   const wallGeometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute([
     0, -3, -3, 0, 3, -3, 0, 0, 3,

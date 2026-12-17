@@ -15,6 +15,9 @@ import { Plan3dZigbeeRoutes, type ZigbeeWorldAnchor } from './plan-3d-zigbee';
 import type { ZigbeeNativeLink } from './zigbee-topology-overlay-bridge';
 import { spatialCameraTimeline, SPATIAL_CAMERA_TRANSITION_MS } from './viewport-transition';
 
+/** #1777: a zoom pause this long is a camera stop for the foreground walls. */
+export const ZOOM_REST_MS = 400;
+
 export interface Plan3dPresentation {
   world: Plan3dWorldInput;
   preset: Readonly<IsoCamera>;
@@ -90,6 +93,11 @@ export class Plan3dHost {
     left: number; top: number; right: number; bottom: number; width: number; height: number;
   }>();
   private orbiting = false;
+  // #1777: a pan or pinch whose pointers are still down, and a series of
+  // wheel or button zoom steps. The 160 ms quality timer is not a camera stop.
+  private held = false;
+  private zooming = false;
+  private zoomRest = 0;
   private routesMoving = false;
   private readonly routeView = new Matrix4();
   private readonly routeLens = new Matrix4();
@@ -106,7 +114,6 @@ export class Plan3dHost {
     this.viewportMoved();
   };
 
-  get foregroundCutEnabled(): boolean { return !!this.world.cut; }
   get freeCamera(): boolean { return !!this.free; }
   get freeCameraPose(): FreeCameraState | undefined { return this.free?.state(); }
   get freeCameraTarget(): FreeCameraState | undefined { return this.returning?.to ?? this.freeCameraPose; }
@@ -158,6 +165,7 @@ export class Plan3dHost {
 
   stopCameraMotion(interruptTransition = true): void {
     this.orbitSamples=[];
+    this.held=false;
     if (!interruptTransition && !this.coasting) return;
     const active=!!this.returnFrame || this.orbiting || !!this.navigationFrame;
     this.orbiting=false;
@@ -225,13 +233,23 @@ export class Plan3dHost {
     const free=this.startFree();if(!free)return false;
     const box=this.viewport.layoutSize();
     if(kind==='orbit') { this.orbiting=true; this.holdRoutes(); free.orbit(a,b,box.width,box.height); }
-    else if(kind==='pan') free.pan(a,b,box.width,box.height);
-    else if(kind==='pinch') free.pinch(a,x,y);
+    else if(kind==='pan') { this.held=true; free.pan(a,b,box.width,box.height); }
+    else if(kind==='pinch') { this.held=true; free.pinch(a,x,y); }
     else free.dolly(a,x,y);
     if(this.freeNavigation)this.freeNavigation.pose=free.state();
     this.queueCameraDraw(true);
     const win=this.canvas.ownerDocument.defaultView;
     win?.clearTimeout(this.settle);
+    if(kind==='dolly'){
+      // Wheel ticks and zoom buttons have no release event. Wait for a
+      // pause longer than the interval between steps of one zoom.
+      this.zooming=true;
+      win?.clearTimeout(this.zoomRest);
+      this.zoomRest=win?.setTimeout(()=>{
+        this.zooming=false;
+        if(this.world.cut)this.queueCameraDraw(false);
+      },ZOOM_REST_MS)??0;
+    }
     // This timer only restores full rendering quality. An idle interval
     // while the pointer is still held does not end a manual orbit.
     this.settle=win?.setTimeout(()=>{
@@ -251,8 +269,12 @@ export class Plan3dHost {
   }
 
   settleGesture(): void {
-    if (!this.free || this.orbiting || this.coasting || this.returning || this.returnPending
-      || !this.frame?.motion) return;
+    const held = this.held;
+    this.held = false;
+    if (!this.free || this.orbiting || this.coasting || this.returning || this.returnPending) return;
+    // The quality timer may already have painted the held pose at full
+    // quality. The released gesture still needs its first stopped frame.
+    if (!this.frame?.motion) { if (held && this.world.cut) this.queueCameraDraw(false); return; }
     const painted = this.viewport.interactiveFrame(.5, .5);
     // Restore the hit plane for the already visible camera immediately,
     // without an extra WebGL draw inside pointerup. The scheduled settle
@@ -285,6 +307,7 @@ export class Plan3dHost {
   resetFree(): void {
     this.cancelReturn();
     this.orbiting=false;
+    this.held=false;
     if(this.freeNavigation)delete this.freeNavigation.pose;
     this.free=undefined;this.draw(true);
   }
@@ -551,7 +574,7 @@ export class Plan3dHost {
       }
       const camera = this.free?.update(box.width/box.height,this.depthBounds) ?? plan3dCamera(preset, bounds, content, cameraHeight, crop);
       if(this.world.cut){
-        const moving=cameraOnly||this.orbiting||this.coasting||!!this.returning||!!this.returnPending;
+        const moving=cameraOnly||this.orbiting||this.held||this.zooming||this.coasting||!!this.returning||!!this.returnPending;
         const reduced=this.canvas.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches??false;
         this.world.cut.pose(camera,moving,reduced,this.now());
       }
@@ -641,7 +664,11 @@ export class Plan3dHost {
         const direction=target.clone().sub(camera.position),distance=direction.length();
         this.ray.set(camera.position,direction.normalize());this.ray.far=Math.max(0,distance-.5);
         visible = !this.ray.intersectObjects(this.occluders, false).some(hit=>hit.object.visible)
-          && !this.ray.intersectObject(this.world.gateLifts, true).length;
+          && !this.ray.intersectObject(this.world.gateLifts, true).length
+          // #1777: the camera copy of the walls, at its current height.
+          && !(this.world.joinedCut.visible && this.ray.intersectObject(this.world.joinedCut, true).some(({object})=>
+            object instanceof Mesh && object.visible && (Array.isArray(object.material) ? object.material : [object.material])
+              .some(material=>material.visible && (!material.transparent || material.opacity >= 1))));
       }
       element.toggleAttribute('data-hp-free-hidden',!visible);
       element.style.setProperty('--hp-free-x',`${(point.x+1)*50}%`);
@@ -992,6 +1019,7 @@ export class Plan3dHost {
     this.cancelCameraDraw();
     this.cancelAnimation();
     this.canvas.ownerDocument.defaultView?.clearTimeout(this.settle);
+    this.canvas.ownerDocument.defaultView?.clearTimeout(this.zoomRest);
     this.canvas.ownerDocument.removeEventListener('visibilitychange', this.visibilityChanged);
     this.canvas.ownerDocument.defaultView?.removeEventListener('scroll', this.viewportMoved, true);
     this.canvas.closest('.stage')?.removeAttribute('data-hp-free-camera');

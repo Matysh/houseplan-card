@@ -90,8 +90,11 @@ function collect(surfaces: readonly Surface[], attributes: readonly Attribute[],
       palette.set(key, paint);
     }
     const vertex = geometry.getAttribute('position'), index = geometry.getIndex();
-    const count = index?.count ?? vertex.count;
-    attributeWork -= Math.floor(count / 3) * 3 * channels;
+    // A clipped cutaway mesh draws only part of its buffers (#1777).
+    const { start, count: range } = geometry.drawRange;
+    const first = Math.max(0, start - start % 3);
+    const count = Math.min(index?.count ?? vertex.count, start + range);
+    attributeWork -= Math.floor(Math.max(0, count - first) / 3) * 3 * channels;
     if (attributeWork < 0) throw new RangeError('3D transparency attribute budget');
     const inputs = attributes.map(attribute => ({ ...attribute, buffer: geometry.getAttribute(attribute.name) }));
     const preserveNormals = source >= structuralCount && (material.vertexColors || material.map || material.alphaMap);
@@ -121,7 +124,7 @@ function collect(surfaces: readonly Surface[], attributes: readonly Attribute[],
       }
       return output;
     };
-    for (let i = 0; i + 2 < count; i += 3) {
+    for (let i = first; i + 2 < count; i += 3) {
       const a = at(i), b = at(i + (mirrored ? 2 : 1)), c = at(i + (mirrored ? 1 : 2));
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
       const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];

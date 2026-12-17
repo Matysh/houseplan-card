@@ -159,6 +159,45 @@ test('#1777 a moving T junction keeps a single exposed cap and no interior strok
   cut.tick(770);check();
 });
 
+test('#1777 the transparency compositor stays on: ordinary sorting during the transition, rebuilt from the resting cut walls',async()=>{
+  const {Plan3dWorld}=await import('../test-build/plan-3d-world.js');
+  const {Group,MeshBasicMaterial}=await import('three');
+  const src={...source,segments:source.segments.map(s=>({...s,full:140})),parts:[
+    {owners:['S'],ring:[[-100,290],[100,290],[100,310],[-100,310]]},
+    {owners:['E'],ring:[[290,-100],[310,-100],[310,100],[290,100]]}
+  ]};
+  const glass=new Mesh(new BufferGeometry().setAttribute('position',new Float32BufferAttribute([0,0,0,1,0,0,0,1,0],3)),
+    new MeshBasicMaterial({transparent:true,opacity:.5}));
+  const furniture=new Group();furniture.add(glass);
+  const cut=new ForegroundCut(src,[],'nearest');
+  const log=[];
+  const world=Object.assign(Object.create(Plan3dWorld.prototype),{
+    joinedCut:new Group(),wells:{outlines:[]},structure:new Group(),openings:new Group(),furniture,
+    stairs:new Group(),markerGlass:new Group(),ribbons:new Group(),modelGlass:[],
+    cut,cutMoving:false,transparencyEnabled:true,transparencyDirty:false,scene:{add(){}},
+    transparency:{clear(){log.push('clear');},setSources(surfaces,shell){
+      log.push({surfaces:surfaces.length,shell,walls:surfaces.slice(0,shell).every(m=>world.joinedCut.children.includes(m)&&m.visible)});}},
+    furnitureBatches:{clear(){},setSources(){log.push('sort');}}
+  });
+  world.joinCut(cut,[],{color:'#eeeeee',opacity:.8},{color:'#999999',opacity:.55},new Set());
+  const frame=()=>{log.length=0;world.syncTransparency();return [...log];};
+  const composed=entries=>{
+    assert.equal(entries[0],'clear','a cut edits its meshes in place, so the compositor is rebuilt');
+    const set=entries.find(e=>typeof e==='object');
+    assert.ok(set.shell>0);assert.equal(set.surfaces,set.shell+1);assert.ok(set.walls);
+    assert.ok(!entries.includes('sort'));
+  };
+  cut.pose(south,false,false,0);
+  composed(frame());
+  cut.pose(east,false,false,100);cut.tick(150);
+  assert.deepEqual(frame(),['clear','sort'],'the moving walls use ordinary sorting');
+  cut.tick(250);
+  assert.deepEqual(frame(),[],'no rebuild on intermediate frames');
+  cut.tick(400);
+  composed(frame());
+  assert.deepEqual(frame(),[]);
+});
+
 test('#1777 wall mode is per space, off by default, and survives saving and reopening',async()=>{
   const {newSpaceDialogDraft,savedSpaceDialogDraft,spaceDialogSettings}=await import('../test-build/editors/space-dialog-draft.js');
   const {spaceDisplayOf}=await import('../test-build/logic.js');

@@ -21,7 +21,7 @@ import { isoDisplayWallHeight, type PlanPoint, type ViewRect } from './iso-proje
 import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
 import type { IsoRenderScene } from './iso-scene-geometry';
 import type { DecorFurniture, DecorModel3d, StockFurnitureModel } from './editors/decor/types';
-import type { SpaceDisplay } from './logic';
+import { foregroundCutMode, type SpaceDisplay } from './logic';
 import { stairRail } from './stair-rail';
 import type { stairFinishes } from './stairs';
 import { straightStairInk, type PhysicalStairVolume } from './stairs-volume';
@@ -516,6 +516,10 @@ export class Plan3dWorld {
   private readonly furnitureBatches: Plan3dFurnitureBatches;
   private transparencyEnabled = false;
   private transparencyDirty = true;
+  // #1777: during the 270 ms wall transition the lowered geometry changes on
+  // every frame. Draw it with ordinary sorting, then rebuild the compositor
+  // from the resting walls (the BSP partition is view-independent).
+  private cutMoving = false;
   get hasModels(): boolean { return this.labModels.group.children.length !== 0; }
   private modelGlass: Mesh<BufferGeometry, MeshBasicMaterial | MeshStandardMaterial>[] = [];
   private structureKey: readonly unknown[] = [];
@@ -564,7 +568,7 @@ export class Plan3dWorld {
       this.markers.prepare(camera);
       this.syncTransparency();
       this.transparency.prepare(camera);
-      if (!this.transparencyEnabled) this.furnitureBatches.prepare(this.scene, camera);
+      if (!this.transparencyEnabled || this.cutMoving) this.furnitureBatches.prepare(this.scene, camera);
     };
   }
 
@@ -1557,7 +1561,11 @@ export class Plan3dWorld {
     const authored=new Map(fixed.map(h=>[Math.fround(h),h]));
     const footprints=new Map<string,Polygon[]>(), caps=new Map<string,readonly Polygon[]>();
     let topology='', move:((levels:number[])=>void)[]=[];
-    cut.onPose=()=>{
+    const settle=(done:boolean)=>{
+      if(done||!this.cutMoving)this.transparencyDirty=true;
+      this.cutMoving=!done;
+    };
+    cut.onPose=done=>{
       const heights=bodies.map(b=>{
         const current=Math.min(b.top,cut.partHeight(b.part));
         const level=Math.fround(current);
@@ -1568,6 +1576,7 @@ export class Plan3dWorld {
       const key=[...fixed,...heights].map(h=>index.get(h)).join(',');
       if(key===topology){
         for(const update of move)update(levels);
+        settle(done);
         return;
       }
 
@@ -1628,6 +1637,7 @@ export class Plan3dWorld {
           geometry.boundingSphere=null;
         });
       }
+      settle(done);
     };
   }
 
@@ -1691,7 +1701,7 @@ export class Plan3dWorld {
       Object.assign(side, { color: contrastColors.ink, opacity: 1, lit: false });
     }
     const palette = isoOpeningMaterialVars(display.openingAccent3d?.c, display.openingAccent3d?.a);
-    const mode = physical.cutaway?.parts.length && physical.cutaway.segments.length ? input.cameraCut : undefined;
+    const mode = foregroundCutMode(physical, input.cameraCut);
     const styleKey = [mode,cellCm, top.color, side.color, top.opacity, side.opacity, display.hideOpenings,
       display.openingAccent3d?.c, display.openingAccent3d?.a];
     const structureKey = [physical, this.wells, paper, !!contrastColors, ...styleKey];
@@ -1725,6 +1735,7 @@ export class Plan3dWorld {
       meshes[0].renderOrder = -1;
       const edges:LineSegments[]=[];
       this.cut=mode && physical.cutaway ? new ForegroundCut(physical.cutaway,physical.openings,mode) : undefined;
+      this.cutMoving=false;
       this.gateSteps.clear();
       this.replace(this.joinedCut,[]);
       if(this.cut){
@@ -1786,7 +1797,7 @@ export class Plan3dWorld {
     this.prepareGateLifts(display.hideOpenings ? [] : panels, palette, top, side, time, animateGates);
     if(!this.liftingGates.size||!this.cut)this.replace(this.shadowGates,[]);
     this.updateShadowGeometry();
-    const enabled = !this.cut && display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
+    const enabled = display.transparentWalls3d && ((top.opacity > 0 && top.opacity < 1) || (side.opacity > 0 && side.opacity < 1))
       && Array.isArray(physical.walls) && physical.walls.length > 0
       && (this.furniture.children.length > 0 || this.modelGlass.length > 0);
     if (enabled !== this.transparencyEnabled) {
@@ -1798,7 +1809,7 @@ export class Plan3dWorld {
   private syncTransparency(): void {
     if (!this.transparencyDirty) return;
     this.transparencyDirty = false;
-    if (!this.transparencyEnabled) {
+    if (!this.transparencyEnabled || this.cutMoving) {
       this.transparency.clear();
       const blended = (object: Object3D): object is Mesh<BufferGeometry, MeshBasicMaterial> =>
         object instanceof Mesh && object.material instanceof MeshBasicMaterial && object.material.transparent;
@@ -1807,11 +1818,13 @@ export class Plan3dWorld {
     }
     this.furnitureBatches.clear();
     const transparentMeshes = (groups: Group[]) => groups.flatMap(group => group.children.filter(
-      (object): object is Mesh<BufferGeometry, MeshBasicMaterial> => object instanceof Mesh && object.renderOrder === 0
+      (object): object is Mesh<BufferGeometry, MeshBasicMaterial> => object instanceof Mesh && object.visible && object.renderOrder === 0
         && object.material instanceof MeshBasicMaterial && object.material.transparent && object.material.visible
         && !object.material.map && !object.material.alphaMap,
     ));
-    const shell = transparentMeshes([this.structure, this.openings]);
+    // A cut edits its meshes in place, so identical sources are not a cache hit.
+    if (this.cut) this.transparency.clear();
+    const shell = transparentMeshes([...(this.cut ? [this.joinedCut] : []), this.structure, this.openings]);
     // These are physical surfaces at the same priority as the masonry.
     // Floor paint/shadows and explicit late edge ink have their own strata.
     const content = [...transparentMeshes([this.furniture, this.stairs, this.markerGlass, this.ribbons]), ...this.modelGlass];

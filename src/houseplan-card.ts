@@ -103,7 +103,7 @@ import {
   referencedContentUrls, normalizeDeviceDisplay, isAlarmCapable, displayIsNeutral,
   type DeviceDisplayMode, type SpaceSwipePointerStart, liveText, hassValue,
   decorTextScale, decorTextLines,
-  DECOR_TEXT_BASE,
+  DECOR_TEXT_BASE, foregroundCutMode,
 } from './logic';
 import { type SafeResizePlan, type SafeResizeResolution } from './resize';
 import { formatArea } from './area-format';
@@ -12869,7 +12869,8 @@ export class HouseplanCard extends LitElement {
     // 3D the outline is at the wall section: masonry above a low opening is
     // continuous. Reuse the actual opening basis, including sill and cut height.
     const section = this._renderProjection === 'iso' ? this._renderIsoScene?.physical : null;
-    const atFloor = section && this._plan3dHost?.foregroundCutEnabled;
+    // From data, not from the lazily presented world (#1777).
+    const atFloor = !!foregroundCutMode(section, this._spaceDisplayForRender().lowerWalls3d);
     const sectionOpenings = section && new Map(section.openings.map(o => [o.id, o]));
     const openings = this._openingsR.flatMap(opening => {
       const basis = sectionOpenings?.get(opening.id);
