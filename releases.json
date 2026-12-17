@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2562,
+  "revision": 2563,
   "active": null,
   "candidates": {
     "v1.84.0-beta.2": {
@@ -770014,8 +770014,10 @@
             1832
           ],
           "waitingForS8": [],
-          "completed": [],
           "closed": [
+            1777
+          ],
+          "completed": [
             1777
           ]
         }
@@ -777855,7 +777857,8 @@
     "beta220b1-20261217:publish:published": "7848cec33b637e90573a23e1eec7b5fcea3f2420e4fd41b7325daf146f838acf",
     "beta220b1-20261217:publish:completion:a0bd7ab9-49fe-46f1-9a6e-1b59cb2c419b": "fe652ff63fed5889a80d5161be316c96c616c1a8afd43b8d3488a14440414230",
     "beta220b1-20261217:publish:completion:af176ded-f051-47b4-a5c1-b82f952cff46": "e5465751bfb56157c40ded7ea899d0528f74cc0a5b87243a7a05c683a4b37c21",
-    "beta220b1-20261217:publish:completion:04741a6f-0288-45f1-9fd4-dd4a5fe652d8": "a33f51d7d3373ed9838822f99553e6b4b69d6f7433d039e685e85f7d1f661028"
+    "beta220b1-20261217:publish:completion:04741a6f-0288-45f1-9fd4-dd4a5fe652d8": "a33f51d7d3373ed9838822f99553e6b4b69d6f7433d039e685e85f7d1f661028",
+    "beta220b1-20261217:publish:completion:31b08c12-6dc3-4982-883c-46e4c3a0b8f1": "acbffaf44c47eb0c02029ffdaca38a5b55e416b921aee8e069e4faef03a6cb99"
   },
   "shipReviews": {
     "ship-review:5f3d7fbaba821bece3bf9fd01e5ef39179b79aa968d33375d717fbd34df8d2ee": {
