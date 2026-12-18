@@ -34,12 +34,16 @@ const SAMPLES = 5;
 // where the dev sandbox saw 88 (code-review 330-r1 H2). Each budget keeps
 // the spec's 2-3x allowance over that worst observation, so the bench turns
 // red for the O(n²) class (which costs seconds), not for a slower runner.
+// The cold Python case (legacy on both sides) is one unrepeated sample. Exact
+// graph validation (#1167) raised it to ~2.0 s locally and 5.2 s on the
+// GitHub mutation runner (#1837), with better scaling (≈n^1.4, was ≈n^1.9);
+// the quadratic class this guards cost 21 s locally (972e4d686).
 const BUDGETS = {
   tsSegmentLengthsMs: 60,
   tsNodeDistancesMs: 80,
   tsFullCandidateMs: 400,
   pyWarmValidateMs: 300,
-  pyColdValidateMs: 5000,
+  pyColdValidateMs: 12000,
 };
 
 const u = (cm) => cmToUnits(cm, CELL, GRID_STEP_N);
