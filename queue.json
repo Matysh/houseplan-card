@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44472,
+  "revision": 44473,
   "nextTicket": 1049,
   "nextFence": 1049,
   "tasks": {
@@ -7361,13 +7361,22 @@
       "ownerDecision": null,
       "ticket": 1048,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797596089141,
       "reviewEntry": 1,
       "patchId": "a9ba3f4202faecab2fa68d22d32a4bc623a85a1c",
       "changedFiles": [
         "demo/benchmark_junction_limits.mjs"
-      ]
+      ],
+      "s6": {
+        "id": "20261218T121505499-1a52e90a",
+        "name": "Тесты для задачи #1837 (перед ревью)",
+        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261218T121505499-1a52e90a/report.json",
+        "materialSha": "c8a7f398199dd837be3440cd40d8562b5ce87668",
+        "status": "passed",
+        "finishedAt": "2026-12-18T12:16:04.546Z",
+        "failures": []
+      }
     }
   },
   "ownerDecisions": {},
@@ -8303,9 +8312,9 @@
     "fence": 1048,
     "materialSha": "c8a7f398199dd837be3440cd40d8562b5ce87668",
     "expectedBase": "dda9b8120f8b7e40a5b66698f729c9482ae46f99",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797596093405,
-    "expiresAt": 1797596454474,
+    "expiresAt": 1797599765737,
     "patchId": "a9ba3f4202faecab2fa68d22d32a4bc623a85a1c"
   },
   "events": {
@@ -8381,6 +8390,34 @@
         "materialSha": "c8a7f398199dd837be3440cd40d8562b5ce87668",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:d5965186-e20b-4f6e-a37c-041c4d4541c8:finish:3:s6-complete": {
+      "digest": "f84c674d438a85fb0fd5d07cee2d8a8bb81dfd7cd8030ccea1e8b511ae514021",
+      "issue": 1837,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1837,
+        "at": 1797596165737,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "c8a7f398199dd837be3440cd40d8562b5ce87668",
+        "phase": "review",
+        "evidence": {
+          "id": "20261218T121505499-1a52e90a",
+          "name": "Тесты для задачи #1837 (перед ревью)",
+          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261218T121505499-1a52e90a/report.json",
+          "materialSha": "c8a7f398199dd837be3440cd40d8562b5ce87668",
+          "status": "passed",
+          "finishedAt": "2026-12-18T12:16:04.546Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
