@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45362,
+  "revision": 45363,
   "nextTicket": 1064,
   "nextFence": 1064,
   "tasks": {
@@ -7429,7 +7429,7 @@
       "ownerDecision": null,
       "ticket": 1063,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797712968993,
       "reviewEntry": 2,
       "patchId": "388d9a364166194a08c5346da263b3bf0e3dc22b",
@@ -7453,6 +7453,15 @@
         "entry": 1,
         "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
         "eventId": "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return:return:1847"
+      },
+      "s6": {
+        "id": "20261219T204305925-7625476f",
+        "name": "Тесты для задачи #1847 (перед ревью)",
+        "reportPath": "/home/sergey/hp-set-1847/.git/process-next/runs/20261219T204305925-7625476f/report.json",
+        "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
+        "status": "passed",
+        "finishedAt": "2026-12-19T20:43:31.965Z",
+        "failures": []
       }
     }
   },
@@ -8389,9 +8398,9 @@
     "fence": 1063,
     "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
     "expectedBase": "435878d78800e582466da54216c937b6341d71c2",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797712973055,
-    "expiresAt": 1797713278651,
+    "expiresAt": 1797716613073,
     "patchId": "388d9a364166194a08c5346da263b3bf0e3dc22b"
   },
   "events": {
@@ -8512,6 +8521,34 @@
         "layer": "product",
         "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
         "phase": "sync"
+      }
+    },
+    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:3:s6-complete": {
+      "digest": "4355902a66e55b0bc7a905cfc8cba553e4bc4e4a7e7dc027ce08fef528bc8b95",
+      "issue": 1847,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1847,
+        "at": 1797713013073,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
+        "phase": "review",
+        "evidence": {
+          "id": "20261219T204305925-7625476f",
+          "name": "Тесты для задачи #1847 (перед ревью)",
+          "reportPath": "/home/sergey/hp-set-1847/.git/process-next/runs/20261219T204305925-7625476f/report.json",
+          "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
+          "status": "passed",
+          "finishedAt": "2026-12-19T20:43:31.965Z",
+          "failures": []
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nЛинии и текст со старыми полями сохраняют физический размер при чтении v1 без cell_cm: 0,48 см и 7,2 см вместо 2,4 см и 36 см. Не меняются позиции и явно заданные размеры.\n\n### Решение и риски\nУ декодера скаляров и миграции пары один строгий способ определения исходной единицы. Только отсутствие версии означает старые координаты; отсутствие старой клетки там означает 5 см. Для v1 единица — 1 см. Неизвестные/некорректные данные не пересчитывают декор на чтении; импорт и преобразование пары сохраняют собственную строгую валидацию. Изменение не пытается угадывать ошибочные размеры, уже записанные ранее.\n\n### Проверки\nНа прежнем dev 3 воспроизведения (space, full, запуск настоящего HA test harness) падали с 5×; остальные 15 контрольных сценариев прошли. После исправления 389 backend-тестов миграции, импорта и восстановления, включая 18 сценариев #1847, прошли в WSL. Проверены повторный импорт, применение preview, перечитывание хранилища при перезапуске HA, пять форматов, явные размеры, координаты и недействительные единицы. Ruff — PASS. Новая браузерная E2E для #1847 не нужна: дефект исключительно в серверном декодере, оба транспорта и запуск HA проверяет backend harness. Запись: https://github.com/Matysh/houseplan-e2e/issues/224.\n\n### Адресный повтор S6\n\nS6 обнаружил одну пропущенную запись инвентаря совместимости вследствие перемещения проверки исходной клетки из scale_migration в coordinate_units. Перенёс отметку и пересчитал digest по фактическим строкам. Четыре проверки config-lifecycle прошли локально.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
