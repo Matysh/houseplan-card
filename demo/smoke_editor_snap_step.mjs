@@ -45,6 +45,13 @@ const out = await page.evaluate(async () => {
   await switchUser(user);
   return { first, camera, intact, noView, shared, independent, restored: c._snapCm === 0.1 };
 });
+await page.setViewportSize({width:360,height:740});
+const step = page.locator('houseplan-card select[data-field="snap-step"]');
+await step.selectOption('10', { timeout: 5000 });
+const stepBox = await step.boundingBox();
+out.phone = !!stepBox && stepBox.x >= 0 && stepBox.x + stepBox.width <= 360
+  && await page.evaluate(() => window.__card._snapCm === 10);
+await step.selectOption('0.1');
 await page.reload();
 await page.waitForFunction(() => window.__card?._booting === false && window.__card._devices.length > 0);
 out.reopened = await page.evaluate(() => {

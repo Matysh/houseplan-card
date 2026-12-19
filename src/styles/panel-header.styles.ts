@@ -100,6 +100,11 @@ export const panelHeaderStyles = css`
 }
 .hdr[data-panel-flow='6'] > .head { flex-direction:row; align-items:center; flex-wrap:nowrap; }
 .hdr[data-panel-flow='6'] .head > :is(.panel-menu,.modes,.spacer,.header-actions,.title) { display:none; }
+/* The compact overflow menu carries buttons, not native inputs. Keep the
+   editor's step selector on the same row as the space and menu trigger. */
+.hdr[data-panel-flow='6'] .head > .header-actions:has(> .snap-step) { display:contents; }
+.hdr[data-panel-flow='6'] .head > .header-actions > :not(.snap-step) { display:none; }
+.hdr[data-panel-flow='6'] .head > .header-actions > .snap-step { height:44px; }
 .hdr[data-panel-flow='6'] > .head > button.panel-menu { display:inline-flex; order:-1; flex:0 0 44px; width:44px; height:44px; }
 .hdr[data-panel-flow='6'] .editbar-end { flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:10px 8px; }
 .hdr[data-panel-flow='6'] .editbar-end > .btn { flex:0 0 40px; width:40px; min-width:40px; height:40px; min-height:40px; padding:0; }
