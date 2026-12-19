@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44684,
+  "revision": 44685,
   "nextTicket": 1052,
   "nextFence": 1052,
   "tasks": {
@@ -7346,7 +7346,18 @@
         "src/wall-node-editor.ts",
         "test/physical-body-gesture.test.mjs",
         "test/wall-node-editor.test.mjs"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797671086524,
+        "entry": 1,
+        "detail": "Поведение: test/data-hp-contract.test.mjs: failed; Поведение: test/editor-runtime-loader.test.mjs: failed",
+        "eventId": "finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:3:return:return:1835"
+      }
     },
     "1836": {
       "issue": 1836,
@@ -8351,18 +8362,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1835,
-    "worker": "finish",
-    "token": "1051:finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:1:admit",
-    "fence": 1051,
-    "materialSha": "f313352c964f7ee5ecf77d7148c5c11cc4c56dbc",
-    "expectedBase": "98c2bbba176cbe00f005e26dfad950d098384a8e",
-    "phase": "testing",
-    "admittedAt": 1797670883438,
-    "expiresAt": 1797671361699,
-    "patchId": "e95b4144c27505f848152f461d6ae4941b87655e"
-  },
+  "active": null,
   "events": {
     "finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:2:synchronized": {
       "digest": "cc3027a40f7fdfc7ca06813e0572124331df8eb9a5eb0617d3c39f9aa7e11303",
@@ -8378,6 +8378,10 @@
     },
     "finish:ffdcbbcd-b401-43f1-9a52-8ee592e18802": {
       "digest": "c4c5501e31f261e1baca1058c81a339b9419be7b02d023b53268466488a931bc",
+      "issue": 1835
+    },
+    "finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:3:return": {
+      "digest": "f4265332e63779ffa34358f4f3ca0df6d10d2a5920685732ce52c759a18443bf",
       "issue": 1835
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8446,6 +8450,26 @@
         "layer": "product",
         "materialSha": "f313352c964f7ee5ecf77d7148c5c11cc4c56dbc",
         "phase": "sync"
+      }
+    },
+    "finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:3:return:return:1835": {
+      "digest": "f4265332e63779ffa34358f4f3ca0df6d10d2a5920685732ce52c759a18443bf",
+      "issue": 1835,
+      "message": {
+        "kind": "return",
+        "issue": 1835,
+        "at": 1797671086524,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797671086524,
+          "entry": 1,
+          "detail": "Поведение: test/data-hp-contract.test.mjs: failed; Поведение: test/editor-runtime-loader.test.mjs: failed",
+          "eventId": "finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:3:return:return:1835"
+        }
       }
     }
   },
