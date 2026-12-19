@@ -203,8 +203,25 @@ async def test_coordinate_migration_invalid_candidate_never_starts_a_write(hass,
         monkeypatch.setattr(scale_migration, "normalize_pair", invalid)
         monkeypatch.setattr(HouseplanStore, "async_save", reject_write)
         result = await async_migrate_scale(runtime, before)
-        assert result.coordinate_failure == "source_or_snapshot"
+        assert result.coordinate_failure == "source_invalid"
         assert result.config_data is before.config_data and result.layout_data is before.layout_data
+
+
+async def test_1848_unavailable_recovery_snapshot_does_not_replace_the_source(hass, monkeypatch):
+    from custom_components.houseplan import plan_graph_source
+
+    active = await seed(hass)
+    async with active.write_lock:
+        before = await async_resolve_pending_pair(active)
+
+        async def unwriteable(*_args):
+            raise OSError("no space left")
+
+        monkeypatch.setattr(plan_graph_source, "save_source", unwriteable)
+        refused = await async_migrate_scale(active, before)
+    assert refused.coordinate_failure == "snapshot_unavailable"
+    assert await active.config_store.async_load() == before.config_data
+    assert await active.store.async_load() == before.layout_data
 
 
 class Connection:
@@ -248,7 +265,7 @@ async def test_1848_unconvertible_pair_is_never_viewed_as_current_and_can_be_rec
     await original.config_store.async_save(config)
     await original.store.async_save(layout)
     active = await entry_runtime(hass)
-    assert active.coordinate_recovery == "source_or_snapshot"
+    assert active.coordinate_recovery == "source_invalid"
 
     view = Connection()
     await ws_config_get.__wrapped__(hass, view, {"id": 1})
@@ -266,7 +283,7 @@ async def test_1848_unconvertible_pair_is_never_viewed_as_current_and_can_be_rec
     await ws_export_create.__wrapped__(hass, admin, message)
     assert admin.error is None
     assert admin.result["document"] == {
-        "format": "houseplan-coordinate-recovery", "version": 1, "reason": "source_or_snapshot",
+        "format": "houseplan-coordinate-recovery", "version": 1, "reason": "source_invalid",
         "config_data": config, "layout_data": layout,
     }
     assert await active.config_store.async_load() == config

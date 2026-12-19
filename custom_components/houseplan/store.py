@@ -624,14 +624,19 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
     # before-image. Keep an independent verified, content-addressed source.
     try:
         converted, positions = await hass.async_add_executor_job(normalize_pair, config, layout)
+    except ValueError as err:
+        _LOGGER.warning("House Plan: coordinate source refused; original plan retained (%s)",
+                        getattr(err, "code", type(err).__name__))
+        return replace(pair, coordinate_failure="source_invalid")
+    try:
         source = await hass.async_add_executor_job(logical_source, cd, ld)
         if "scale_migration_backup" in ld:
             source["passports"][PREVIOUS_BACKUP_KEY] = ld["scale_migration_backup"]
         reference = await save_source(hass, source)
     except (ValueError, OSError) as err:
-        _LOGGER.warning("House Plan: coordinate migration skipped; original plan retained (%s)",
+        _LOGGER.warning("House Plan: coordinate snapshot unavailable; original plan retained (%s)",
                         getattr(err, "code", type(err).__name__))
-        return replace(pair, coordinate_failure="source_or_snapshot")
+        return replace(pair, coordinate_failure="snapshot_unavailable")
 
     previous = {key: value for key, value in ld.items() if key not in LAYOUT_STORE_CORE_KEYS}
     cr, lr = int(cd.get("rev", 0)), int(ld.get("rev", 0))

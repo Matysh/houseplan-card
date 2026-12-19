@@ -6,6 +6,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.houseplan.const import DOMAIN, FILES_DIR
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.store import get_data
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
@@ -17,6 +18,9 @@ def _enable(enable_custom_integrations):
 
 
 async def send(client, request):
+    if request["type"] in {"houseplan/config/set", "houseplan/layout/set", "houseplan/layout/update",
+                            "houseplan/space/delete", "houseplan/plan/optimize"}:
+        request = {"coordinate_api": 1, **request}
     await client.send_json_auto_id(request)
     return await client.receive_json()
 
@@ -40,12 +44,13 @@ async def seed(hass, hass_ws_client):
             {"id": "b", "name": "B", "poly": [[.5, 0], [1, 0], [1, 1], [.5, 1]]}]},
         {"id": "g", "title": "Second", "view_box": [0, 0, 1, 1], "rooms": []}],
         "markers": [{"id": "m", "binding": "virtual", "space": "f"}], "settings": {}})[0]
-    saved = await send(client, {"type": "houseplan/config/set", "config": config, "expected_rev": 0})
-    assert saved["success"], saved
-    saved = await send(client, {"type": "houseplan/layout/set", "expected_rev": 0, "layout": {
+    config, positions = normalize_pair(config, {
         "rl_a": {"s": "f", "x": .25, "y": .25, "k": 7, "opaque": {"keep": True}},
         "rl_b": {"s": "f", "x": .75, "y": .25}, "m": {"s": "f", "x": .25, "y": .5},
-        "lg_sensor.group": {"s": "f", "x": .5, "y": .5}, "unverified": {"s": "g", "x": .25, "y": .5}}})
+        "lg_sensor.group": {"s": "f", "x": .5, "y": .5}, "unverified": {"s": "g", "x": .25, "y": .5}})
+    saved = await send(client, {"type": "houseplan/config/set", "config": config, "expected_rev": 0})
+    assert saved["success"], saved
+    saved = await send(client, {"type": "houseplan/layout/set", "expected_rev": 0, "layout": positions})
     assert saved["success"], saved
     return client, entry, await pair(client)
 
@@ -88,7 +93,6 @@ async def test_room_config_write_cleans_label_as_one_pair_and_label_undo_is_cas_
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     reloaded = await pair(client)
-    from custom_components.houseplan.core.scale_migration import normalize_pair
     assert (reloaded[0]["config"], reloaded[1]["layout"]) == normalize_pair(
         before[0]["config"], before[1]["layout"])
 
@@ -222,11 +226,11 @@ async def test_expired_space_delete_undo_releases_its_attachment_pins(hass, hass
             "expected_config_rev": after[0]["rev"], "expected_layout_rev": after[1]["rev"]}
     elif next_edit == "layout":
         layout = copy.deepcopy(after[1]["layout"])
-        layout["unverified"]["x"] = .3
+        layout["unverified"]["x"] = 1.5
         request = {"type": "houseplan/layout/set", "layout": layout, "expected_rev": after[1]["rev"]}
     elif next_edit == "point":
         request = {"type": "houseplan/layout/update", "device_id": "unverified",
-                   "pos": {"s": "g", "x": .3, "y": .5}}
+                   "pos": {"s": "g", "x": 1.5, "y": 2.5}}
     else:
         request = {"type": "houseplan/layout/delete", "device_id": "unverified"}
     saved = await send(client, request)

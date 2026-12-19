@@ -25,9 +25,9 @@ async def test_hide_signal_real_config_set_get_and_stale_cas(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_ws_client(hass)
-    config, _ = commit_wall_segment_model({"spaces": [{"id": "f", "title": "Floor", "rooms": [], "view_box": [0, 0, 1, 1]}],
+    config, _ = commit_wall_segment_model({"spaces": [{"id": "f", "title": "Floor", "coordinate_version": 1, "rooms": [], "view_box": [0, 0, 1, 1]}],
         "settings": {}, "markers": [{"id": "m", "binding": "virtual", "hide_signal": value, "hide_battery": True}]})
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": config, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0})
     saved = await client.receive_json()
     assert saved["success"], saved
     await client.send_json_auto_id({"type": "houseplan/config/get"})
@@ -38,11 +38,11 @@ async def test_hide_signal_real_config_set_get_and_stale_cas(
     assert (await get_data(hass).config_store.async_load())["config"]["markers"][0]["hide_signal"] is value
     changed = copy.deepcopy(accepted["config"])
     changed["markers"][0].pop("hide_signal")
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": changed, "expected_rev": revision - 1})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": changed, "expected_rev": revision - 1})
     rejected = await client.receive_json()
     assert not rejected["success"] and rejected["error"]["code"] == "conflict"
     assert (await get_data(hass).config_store.async_load())["config"]["markers"][0]["hide_signal"] is value
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": changed, "expected_rev": revision})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": changed, "expected_rev": revision})
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     restored = (await client.receive_json())["result"]

@@ -44,7 +44,7 @@ def sketch():
 def config_for(sketch):
     left = floor_draft_document(sketch)["payload"]["config"]["spaces"][0]
     left = {**left, "id": "test-floor", "title": "Editable floor"}
-    right = {"id": "other-floor", "title": "Other floor", "view_box": [0, 0, 1, 1],
+    right = {"id": "other-floor", "title": "Other floor", "view_box": [0, 0, 1, 1], "coordinate_version": 1,
              "plan_graph": {"version": 1, "nodes": [], "edges": [], "rooms": [], "dependencies": []},
              "rooms": [], "partitions": [], "wall_segments": [], "walls": [], "openings": []}
     return {"model_version": 11, "settings": {}, "markers": [], "spaces": [left, right]}
@@ -149,7 +149,9 @@ async def installed(hass, hass_client, sketch):
     await runtime.store.async_save({"rev": 0, "layout": {"keep-device": {
         **position, "contact_basis": {"v": 1, "at": position, "diameter": .02, "box": [-.01, -.01, .01, .01]},
     }}})
-    saved = await ws_request(browser, {"type": "houseplan/config/set", "config": config, "expected_rev": 0})
+    saved = await ws_request(browser, {
+        "type": "houseplan/config/set", "config": config, "expected_rev": 0, "coordinate_api": 1,
+    })
     assert saved["ok"]
     return entry, runtime, admin, user, agent, browser, outsider
 

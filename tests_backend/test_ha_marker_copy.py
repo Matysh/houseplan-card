@@ -8,6 +8,7 @@ from homeassistant.auth.const import GROUP_ID_READ_ONLY
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.houseplan.const import DOMAIN, FILES_DIR, MAX_FILES_COUNT
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.store import get_data
 
 
@@ -41,14 +42,14 @@ async def _seed(hass, hass_ws_client, *, real=False, cycle=False, active_strip=T
               "markers": [source, {"id": "controller", "binding": "entity:switch.driver", "space": "f1",
                                      "is_light": True, "controls": ["switch.source" if real else "marker:source"]}],
               "settings": {}}
+    config, positions = normalize_pair(config, {"source": {"s": "f1", "x": .2, "y": .2}})
     client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": config, "expected_rev": 0})
-    saved = await client.receive_json()
+    saved = await _send(client, {"type": "houseplan/config/set", "config": config, "expected_rev": 0})
     assert saved["success"], saved
-    await client.send_json_auto_id({"type": "houseplan/layout/set", "expected_rev": 0,
-                                  "layout": {"source": {"s": "f1", "x": .2, "y": .2},
-                                             "foreign": {"s": "f2", "x": .8, "y": .9}}})
-    assert (await client.receive_json())["success"]
+    placed = await _send(client, {"type": "houseplan/layout/set", "expected_rev": 0,
+                                 "layout": {**positions,
+                                            "foreign": {"s": "f2", "x": .8, "y": .9}}})
+    assert placed["success"], placed
     return client, await _pair(client)
 
 
@@ -57,11 +58,13 @@ def _request(before, **overrides):
     source = config["config"]["markers"][0]
     marker = {**copy.deepcopy(source), "id": "v_copy", "binding": "virtual", "name": "Original 2", "is_light": True}
     return {"type": "houseplan/marker/copy", "source_id": source["id"], "source_binding": source["binding"],
-            "marker": marker, "position": {"s": "f1", "x": 1.1, "y": -.1},
+            "marker": marker, "position": {"s": "f1", "x": 5.5, "y": -.5},
             "expected_config_rev": config["rev"], "expected_layout_rev": layout["rev"], **overrides}
 
 
 async def _send(client, request):
+    if request["type"] in {"houseplan/config/set", "houseplan/layout/set", "houseplan/marker/copy"}:
+        request = {"coordinate_api": 1, **request}
     await client.send_json_auto_id(request)
     return await client.receive_json()
 

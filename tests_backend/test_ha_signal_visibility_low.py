@@ -20,9 +20,9 @@ async def test_low_signal_real_config_roundtrip_and_stale_cas(hass: HomeAssistan
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_ws_client(hass)
-    candidate, _ = commit_wall_segment_model({"spaces": [{"id": "f", "title": "Floor", "rooms": [], "view_box": [0, 0, 1, 1],
+    candidate, _ = commit_wall_segment_model({"spaces": [{"id": "f", "title": "Floor", "coordinate_version": 1, "rooms": [], "view_box": [0, 0, 1, 1],
         "settings": {"show_lqi_mode": "low", "show_lqi": True, "future_1130": 7}}], "settings": {"show_lqi": "low"}})
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": candidate, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": candidate, "expected_rev": 0})
     saved = await client.receive_json()
     assert saved["success"], saved
     await client.send_json_auto_id({"type": "houseplan/config/get"})
@@ -33,14 +33,14 @@ async def test_low_signal_real_config_roundtrip_and_stale_cas(hass: HomeAssistan
     assert (await get_data(hass).config_store.async_load())["config"] == accepted["config"]
     changed = copy.deepcopy(accepted["config"])
     changed["settings"]["show_lqi"] = False
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": changed, "expected_rev": accepted["rev"] - 1})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": changed, "expected_rev": accepted["rev"] - 1})
     rejected = await client.receive_json()
     assert not rejected["success"] and rejected["error"]["code"] == "conflict"
     assert (await get_data(hass).config_store.async_load())["config"]["settings"]["show_lqi"] == "low"
     # Legacy true remains a legacy inheritance marker, not a materialized mode.
     changed["settings"]["show_lqi"] = True
     changed["spaces"][0]["settings"].pop("show_lqi_mode")
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": changed, "expected_rev": accepted["rev"]})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": changed, "expected_rev": accepted["rev"]})
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     restored = (await client.receive_json())["result"]["config"]

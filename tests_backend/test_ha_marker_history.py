@@ -48,7 +48,7 @@ async def test_issue_1608_strip_copy_keeps_exact_height_and_independent_shape_th
     source = config["markers"][0]
     source["height_cm"] = 137.975
     strip = config["spaces"][0]["led_strips"][0]
-    strip["points"] = [[.1, .1], [.3, .1], [.3, .2]]
+    strip["points"] = [[.5, .5], [1.5, .5], [1.5, 1]]
     saved = await _send(client, {"type": "houseplan/config/set", "config": config, "expected_rev": before[0]["rev"]})
     assert saved["success"], saved
     before = await _pair(client)
@@ -63,7 +63,7 @@ async def test_issue_1608_strip_copy_keeps_exact_height_and_independent_shape_th
     assert original["marker"] == "source"
     assert replica["marker"] == "v_copy" and replica["id"] != original["id"]
     for a, b in zip(original["points"], replica["points"], strict=True):
-        assert b == pytest.approx([a[0] + .85, a[1] - .2], abs=1e-6)
+        assert b == pytest.approx([a[0] + 4.25, a[1] - 1], abs=1e-6)
     token = copied["result"]["history_token"]
     undone = await _send(client, _action(after, "undo", "operation_1608_undo", token=token))
     assert undone["success"], undone
