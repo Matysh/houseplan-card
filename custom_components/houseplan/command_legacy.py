@@ -48,27 +48,24 @@ async def export_special(hass, connection, msg, runtime):
                         "config_data": copy.deepcopy(await runtime.config_store.async_load()),
                         "layout_data": copy.deepcopy(await runtime.store.async_load()),
                     }
-                if not _check_write(hass, connection) or not archive_admin(hass, connection.user):
-                    connection.send_error(msg["id"], "unauthorized", "Administrator permission was lost")
-                    return
-                connection.send_result(msg["id"], {
-                    "document": document, "filename": "houseplan-coordinate-recovery.json",
-                })
-                return
-            async with runtime.write_lock:
-                saved = await runtime.store.async_load() or {}
-                if msg.get("plan_graph_migration_source") or msg.get("migration_source_kind") in {"graph", "scale"}:
-                    from .plan_graph_source import BACKUP_KEY, load_source_at
+                filename = "houseplan-coordinate-recovery.json"
+            else:
+                async with runtime.write_lock:
+                    saved = await runtime.store.async_load() or {}
+                    if msg.get("plan_graph_migration_source") or msg.get("migration_source_kind") in {"graph", "scale"}:
+                        from .plan_graph_source import BACKUP_KEY, load_source_at
 
-                    key = "scale_migration_backup" if msg.get("migration_source_kind") == "scale" else BACKUP_KEY
-                    original = await load_source_at(hass, saved.get(key), msg.get("migration_source_sha256"))
-                    snapshot = {"version": 1,
-                        "config_data": {"config": original["config"], "rev": original["config_rev"]},
-                        "layout_data": {"layout": original["layout"], "rev": original["layout_rev"], **original.get("passports", {})}}
-                else:
-                    snapshot = copy.deepcopy(saved.get(CONFIG_MIGRATION_BACKUP))
-            document, filename = await hass.async_add_executor_job(partial(create_migration_source_export,
-                runtime, snapshot, card_version=msg.get("card_version", ""), config_root=Path(hass.config.path(""))))
+                        key = "scale_migration_backup" if msg.get("migration_source_kind") == "scale" else BACKUP_KEY
+                        original = await load_source_at(hass, saved.get(key), msg.get("migration_source_sha256"))
+                        snapshot = {"version": 1,
+                            "config_data": {"config": original["config"], "rev": original["config_rev"]},
+                            "layout_data": {"layout": original["layout"], "rev": original["layout_rev"], **original.get("passports", {})}}
+                    else:
+                        snapshot = copy.deepcopy(saved.get(CONFIG_MIGRATION_BACKUP))
+                document, filename = await hass.async_add_executor_job(partial(create_migration_source_export,
+                    runtime, snapshot, card_version=msg.get("card_version", ""), config_root=Path(hass.config.path(""))))
+            # Either path may have awaited I/O after the initial permission
+            # check. Both responses must pass the same final authority gate.
             if not _check_write(hass, connection) or not archive_admin(hass, connection.user):
                 connection.send_error(msg["id"], "unauthorized", "Administrator permission was lost")
                 return

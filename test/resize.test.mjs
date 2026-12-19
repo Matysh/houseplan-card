@@ -6,10 +6,11 @@ import {
   edgeNormal, movePolyEdge, sharedSpansWith, shiftSharedSpans, simplifyPoly,
   polyIsSimple, minParallelClearance, planEdgeDrag, applyEdgeDrag,
   validateEdgeDrag, clampEdgeDrag, applyRoomScale, validateRoomScale,
-  clampRoomScale, areaM2, formatArea, MIN_ROOM_CM,
+  clampRoomScale, MIN_ROOM_CM,
   resolveSafeResize, applySafeResize, validateSafeResize, clampSafeResize,
   safeResizeCachedDeltaCount, safeResizePointerDisplacement,
 } from '../test-build/resize.js';
+import { areaM2, formatArea } from '../test-build/area-format.js';
 import { roomPoly } from '../test-build/logic.js';
 import fs from 'node:fs';
 

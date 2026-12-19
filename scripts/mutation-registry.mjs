@@ -12401,7 +12401,7 @@ const MUTANT_DEFINITIONS = [
     patches: [{
       file: 'src/wall-merge.ts',
       find: `    if (resolved) Object.assign(
-      opening, materializePartitionOpening(opening, resolved, ctx.coordScale),
+      opening, materializePartitionOpening(opening, resolved, 1),
     );`,
       replace: '    void resolved;',
     }],
