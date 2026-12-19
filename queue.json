@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44970,
+  "revision": 44971,
   "nextTicket": 1057,
   "nextFence": 1057,
   "tasks": {
@@ -7414,7 +7414,7 @@
       "ownerDecision": null,
       "ticket": 1056,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797691456071,
       "reviewEntry": 1,
       "patchId": "8194b9e88d8304910a409dc1edf8f663ce6690fa",
@@ -7536,7 +7536,17 @@
         "tests_backend/test_roof_windows.py",
         "tests_backend/test_validation.py",
         "tests_backend/test_wall_node_delete.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261219T143358217-c35ebb39",
+        "requestId": "s6:1842:f095e5720dcfb33214c180e4ec3c5958",
+        "runId": 50499296607,
+        "materialSha": "880c037a336094e4c7491d615fcbd310c4ea0d20",
+        "status": "passed",
+        "finishedAt": "2026-12-19T14:43:12.077Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50499296607",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8472,9 +8482,9 @@
     "fence": 1056,
     "materialSha": "880c037a336094e4c7491d615fcbd310c4ea0d20",
     "expectedBase": "b326f420a3fe89693675bea2dd5aa9e6befa51dd",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797691460931,
-    "expiresAt": 1797691767356,
+    "expiresAt": 1797695075592,
     "patchId": "8194b9e88d8304910a409dc1edf8f663ce6690fa"
   },
   "events": {
@@ -8536,6 +8546,35 @@
         "layer": "product",
         "materialSha": "880c037a336094e4c7491d615fcbd310c4ea0d20",
         "phase": "sync"
+      }
+    },
+    "finish:c00079e6-14af-4365-9d9a-676f4ac4e018:finish:3:s6-complete": {
+      "digest": "b78e23ad052bf37434762cdcdbfb205999caf911377b9bc213a1e9147285141f",
+      "issue": 1842,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1842,
+        "at": 1797691475592,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "880c037a336094e4c7491d615fcbd310c4ea0d20",
+        "phase": "review",
+        "evidence": {
+          "id": "20261219T143358217-c35ebb39",
+          "requestId": "s6:1842:f095e5720dcfb33214c180e4ec3c5958",
+          "runId": 50499296607,
+          "materialSha": "880c037a336094e4c7491d615fcbd310c4ea0d20",
+          "status": "passed",
+          "finishedAt": "2026-12-19T14:43:12.077Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50499296607",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nМиграция единиц после предыдущих декодеров. Храним 240 см на нормированную единицу и явную версию 1, сохраняем cell_cm:1 для чтения. Точные дроби меняются рационально без восстановления из float. Входящие этажи пересчитываются до переназначения ID, принимающая часть не масштабируется.\n\n### Решение и риски\nВместо нормализации только рабочего представления (#1841) — отдельная проверенная копия перед записью, парная транзакция, повторное чтение и запрет устаревшей записи. Особое внимание к scale_migration, scale_structure, scale_extras, store, JSON/ZIP, импорту дома, contact_basis, откатам и legacy aspect. При отказе подготовки не подменяем принятую пару. В docs/CONFIG-COMPATIBILITY.md описан экспорт исходной пары. Безразмерный масштаб браузера не умножаем; кэшированные config и layout остаются парным снимком для показа. Окончательная уборка настройки в #1843; шаг и калибровка отдельно.\n\n### Проверки и ограничения\nСинтетические планы, HA pytest в WSL, включая прерывание записи, повторную загрузку и Undo. Из полного серверного прогона 4119 passed, 1 skipped и один старый оракул координаты при переносе архивов 1.86.0/1.86.1; после проверки физических координат адресный повтор прошёл. Компиляция и browser smoke создания/настроек, 2D/3D проекции и raycast, пределы размеров, паспорт корпуса и совместимость. В диагностическом запуске всех файлов Node были также устаревшие проверки инфраструктуры (список браузерных тестов и отсутствующие старые workflow), не объявляю этот запуск зелёным. На пользовательскую установку не заходил. Реальный HA E2E перед бетой: Matysh/houseplan-e2e#220.\n\n### Исправления после S6\n\n[Первый прогон](https://github.com/Matysh/houseplan-card/actions/runs/50497807364): упорядочены импорты; при переводе в экранные единицы на новом пределе компенсируем только машинную погрешность при проверке и исполнении шага. Повторно локально: все 15 editor-nudge, Ruff и mypy 22 изменённых модулей прошли.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
