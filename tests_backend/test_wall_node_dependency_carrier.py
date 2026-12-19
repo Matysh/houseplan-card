@@ -4,11 +4,14 @@ import json
 from pathlib import Path
 
 import pytest
+from wall_node_parity import commit, frontend
 
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.plan_graph_exact import decode_point, to_numbers
-from custom_components.houseplan.wall_node_move import NodeMoveError, node_move_candidate
-from wall_node_parity import commit, frontend
+from custom_components.houseplan.wall_node_move import (
+    NodeMoveError,
+    node_move_candidate,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
