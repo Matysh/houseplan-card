@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 44967,
-  "nextTicket": 1056,
+  "revision": 44968,
+  "nextTicket": 1057,
   "nextFence": 1056,
   "tasks": {
     "934": {
@@ -7403,6 +7403,20 @@
         "status": "published",
         "sourceSha": "c8a7f398199dd837be3440cd40d8562b5ce87668"
       }
+    },
+    "1842": {
+      "issue": 1842,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1842-centimetre-migration",
+      "materialSha": "880c037a336094e4c7491d615fcbd310c4ea0d20",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1056,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797691456071,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8330,7 +8344,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1842
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8360,6 +8376,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:c00079e6-14af-4365-9d9a-676f4ac4e018": {
+      "digest": "df96dcaab1efc1e0880fb0638ebecfb18ed52a787d0fbe8c121adece9dfebcba",
+      "issue": 1842,
+      "message": {
+        "kind": "queued",
+        "issue": 1842,
+        "at": 1797691456071,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "880c037a336094e4c7491d615fcbd310c4ea0d20"
       }
     }
   },
