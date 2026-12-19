@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 44685,
-  "nextTicket": 1052,
+  "revision": 44686,
+  "nextTicket": 1053,
   "nextFence": 1052,
   "tasks": {
     "934": {
@@ -80,6 +80,20 @@
         "status": "published",
         "sourceSha": "c1ed7d9a32b8cdb22670dd51df45705d8b01f240"
       }
+    },
+    "1129": {
+      "issue": 1129,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1129-pulse",
+      "materialSha": "812b23877d142343836693b419248cd499ceb39f",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1052,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797671778057,
+      "reviewEntry": 1
     },
     "1170": {
       "issue": 1170,
@@ -8361,7 +8375,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1129
+  ],
   "active": null,
   "events": {
     "finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:2:synchronized": {
@@ -8470,6 +8486,19 @@
           "detail": "Поведение: test/data-hp-contract.test.mjs: failed; Поведение: test/editor-runtime-loader.test.mjs: failed",
           "eventId": "finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:3:return:return:1835"
         }
+      }
+    },
+    "finish:c047e0dc-605d-43af-bf54-a9ed84cf1d8d": {
+      "digest": "c8fc45b98b679811ff72be34daf116aa0005f0a90258c6f66abf6a2017a36fd9",
+      "issue": 1129,
+      "message": {
+        "kind": "queued",
+        "issue": 1129,
+        "at": 1797671778057,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "812b23877d142343836693b419248cd499ceb39f"
       }
     }
   },
