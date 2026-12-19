@@ -402,7 +402,6 @@ import type { OpeningPlacementCandidate, OpMeasure, RenderOpening, OpeningDragSt
 import { OpeningDragWalls, renderOpeningDragGeometry, type OpeningDragViewport } from './opening-drag-preview';
 import { safeStoredColor } from './color';
 import { wallNodeRadius } from './grid-scale';
-import { viewCoordinateBasis } from './view-coordinate-basis';
 import { applyOpeningMoves, mergeCollinearPartitions, spaceMergeGeometry } from './wall-merge';
 import { reconcileCoincidentPartitions } from './coincident-partitions';
 import { selectWallFaceLineage, settleWallFaceLineage } from './wall-face-lineage';
@@ -3041,7 +3040,7 @@ public _offerWallFaces(
     if (!faces.length) {
       const repair = planWallFaceRepair(after, {
         requiredSourceKey: addedSourceKey,
-        maxDistance: wallCmToUnits(2, (this.host._gridPitch / this.host._cellCm)),
+        maxDistance: wallCmToUnits(2, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm),
         gridStep: this.host._snapPitch,
         epsilon,
       });
@@ -3387,11 +3386,11 @@ public _rszObstacles(): SafeResizeObstacle[] {
     for (const partition of space.partitions || []) {
       obstacles.push({
         kind: 'segment', a: [...partition.a], b: [...partition.b],
-        half: wallCmToUnits(partition.cm, (this.host._gridPitch / this.host._cellCm)) / 2,
+        half: wallCmToUnits(partition.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2,
       });
     }
     for (const column of space.wall_columns || []) {
-      const half = wallCmToUnits(column.cm, (this.host._gridPitch / this.host._cellCm)) / 2;
+      const half = wallCmToUnits(column.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2;
       obstacles.push({
         kind: 'circle', center: [...column.center],
         radius: column.shape === 'square' ? half * Math.SQRT2 : half,
@@ -3428,7 +3427,7 @@ public _rszOptsFor(a: number[], b: number[]): SafeResizeOptions {
       minDim: this.host._cmToUnits(MIN_ROOM_CM),
       eps: this.host._gridPitch * 0.05,
       step: this.host._snapPitch,
-      movingHalf: cm > 0 ? wallCmToUnits(cm, (this.host._gridPitch / this.host._cellCm)) / 2 : 0,
+      movingHalf: cm > 0 ? wallCmToUnits(cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2 : 0,
       obstacles: this._rszObstacles(),
       thicknessConflict: exactCms.size > 1,
     };
@@ -3623,7 +3622,7 @@ public _rszProjectPreview(
       this._resizePreviewNodes = liveSpace.plan_graph
         ? liveGeometry.wallGeometry?.multiWallNodes || null
         : multiWallNodesForGeometry(liveSpace.rooms, liveSpace.walls as unknown as WallEntry[],
-          [], GRID_STEP_N, (this.host._gridPitch / this.host._cellCm), NORM_W);
+          [], GRID_STEP_N, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W);
     } catch { this._resizePreviewNodes = null; }
     let limited: JunctionLimitViolation[];
     try {
@@ -3666,7 +3665,7 @@ public _rszAcceptPreview(
   ): void {
     this.host._cfgEpoch++;
     if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = physicalBodiesKey(
-      this.host._floorKey(this.host._space), this.host._cellCm, this.host._gridPitch);
+      this.host._floorKey(this.host._space), viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
   }
 
 public _rszSpaceCandidateGeometry(spaceId: string, sp: any): {
@@ -3867,7 +3866,7 @@ public _rszCancelDrag(pointerId?: number): void {
     if (result.restoreEpoch !== null) this.host._cfgEpoch = result.restoreEpoch;
     else this.host._cfgEpoch++;
     if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = physicalBodiesKey(
-      this.host._floorKey(this.host._space), this.host._cellCm, this.host._gridPitch);
+      this.host._floorKey(this.host._space), viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
     if (result.restoreWallUnion) {
       // Alias the already-proved pre-drag union under the restored floor key (#744).
       const space = this.host._spaceModel();
@@ -3944,7 +3943,7 @@ public _rszEdgeLabels(
       const floor = walls.length && space
         ? (innerContourForRoom(
           space.rooms, id, walls, this.host._openCuts(), this.host._wallKeyPitch,
-          (this.host._gridPitch / this.host._cellCm), NORM_W, null, this._resizePreviewNodes,
+          viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W, null, this._resizePreviewNodes,
         ) || poly)
         : poly;
       const m2 = physical.length
@@ -4037,7 +4036,7 @@ public _partitionOpeningCuts(
     if (!space) return [];
     const config = this.host._curSpaceCfg?.id === space.id ? this.host._curSpaceCfg : null;
     const openings = geometryOpenings(
-      config, space, (this.host._gridPitch / this.host._cellCm), NORM_W,
+      config, space, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
     );
     return geometryPartitionOpeningCuts(openings, accept);
   }
@@ -5930,7 +5929,7 @@ public _confirmRoomDelete = (keepWalls: boolean): void => {
     const openCuts = this.host._openCuts();
     const allIntervals = wallIntervals(
       space.rooms, this.host._spaceWalls, openCuts,
-      this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+      this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
     );
     const roomIntervals = allIntervals.filter((interval) => interval.roomId === room.id);
     const plan = planRoomDeletion(
@@ -5955,7 +5954,7 @@ public _confirmRoomDelete = (keepWalls: boolean): void => {
     if (before && referenceRewrite.changed) before.roomReferences = referenceRewrite.before;
     const materializedWalls = materializeWallIntervals(
       space.rooms, this.host._spaceWalls, openCuts,
-      this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+      this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
     );
     if (keepWalls) {
       sp.partitions ||= [];
@@ -6043,7 +6042,7 @@ public _wallThickHit(raw: number[]): WallThickHit | null {
     };
     for (const iv of wallIntervals(
       space.rooms, this.host._spaceWalls, cuts,
-      this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+      this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
     )) {
       offer({
         a: iv.a, b: iv.b, roomId: iv.roomId,
@@ -6347,9 +6346,9 @@ public _resolveOpeningPlacement(raw: readonly number[]): OpeningPlacementCandida
         value: [
           ...wallIntervals(
             space.rooms, this.host._spaceWalls, openCuts,
-            this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+            this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
           ),
-          ...partitionPlacementIntervals(space.partitions, (this.host._gridPitch / this.host._cellCm)),
+          ...partitionPlacementIntervals(space.partitions, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm),
         ],
       };
     }
@@ -6398,7 +6397,7 @@ public _resolveOpeningPlacement(raw: readonly number[]): OpeningPlacementCandida
         x: core.x / NORM_W, y: core.y / NORM_W,
         angle: core.angle, length: core.renderedLength / NORM_W,
         host: core.host,
-      }, space.partitions, NORM_W, (this.host._gridPitch / this.host._cellCm)).resolved;
+      }, space.partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm).resolved;
       partitionHost = hosted ?? undefined;
       face = hosted
         ? partitionOpeningFace(hosted, faceFlipV)
@@ -6598,7 +6597,7 @@ public _renderOpeningDragBodies(display: SpaceDisplay, settled = false): Templat
     const px = this.host._renderPixelsPerUnit(view);
     if (base && moving) {
       if (!this._openingDragWalls) {
-        const saved = geometryOpenings(this.host._curSpaceCfg, space, (this.host._gridPitch / this.host._cellCm), NORM_W);
+        const saved = geometryOpenings(this.host._curSpaceCfg, space, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W);
         this._openingDragWalls = new OpeningDragWalls(base, space, saved, drag.id,
           items => this.host._roomWallOpeningInputs(items, space), this.host._physicalBodiesR(space),
           this.host._cellCm, this.host._gridPitch, this.host._physicalBodiesCache);
@@ -6611,11 +6610,11 @@ public _renderOpeningDragBodies(display: SpaceDisplay, settled = false): Templat
     // entry is ever inserted into or allowed to evict a saved floor's pool.
     this._openingDragFallbackBuilds++;
     const cuts = geometryPartitionOpeningCuts(openings);
-    const extras = physicalBodyParts(space, (this.host._gridPitch / this.host._cellCm),
+    const extras = physicalBodyParts(space, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
       this.host._gridPitch * .0002, cuts).all;
     const full = wallBodiesUnionPath(space.rooms, this.host._spaceWalls, this.host._openCuts(),
       this.host._roomWallOpeningInputs(openings, space), this.host._wallKeyPitch,
-      (this.host._gridPitch / this.host._cellCm), NORM_W, extras);
+      viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W, extras);
     return full ? renderOpeningDragGeometry(full.paths, full.depthUnits, display, this.host._cellCm, px) : svg``;
   }
 
@@ -6682,7 +6681,7 @@ private _opPointerMoveNow(ev: PointerEvent, o: OpeningCfg): void {
       const ux = dx / length, uy = dy / length;
       if (Math.abs((raw[0] - run.a[0]) * uy - (raw[1] - run.a[1]) * ux) > this.host._gridPitch * 4) return;
       const jamb = cfg.host.kind === 'partition'
-        ? partitionOpeningJambMargin(anchor, (this.host._gridPitch / this.host._cellCm)) : 0;
+        ? partitionOpeningJambMargin(anchor, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) : 0;
       const shoulder = cfg.length * NORM_W / 2 + jamb;
       if (length < shoulder * 2 - 1e-9) return;
       let angle = Math.atan2(dy, dx) * 180 / Math.PI;
@@ -6728,7 +6727,7 @@ private _opPointerMoveNow(ev: PointerEvent, o: OpeningCfg): void {
       );
       if (perpendicular > this.host._gridPitch * 4) return;
       const half = cfg.length * NORM_W / 2;
-      const jamb = partitionOpeningJambMargin(partition, (this.host._gridPitch / this.host._cellCm));
+      const jamb = partitionOpeningJambMargin(partition, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
       const shoulder = half + jamb;
       let along = (raw[0] - partition.a[0]) * ux + (raw[1] - partition.a[1]) * uy;
       along = snapToGrid(along, this.host._snapPitch);
@@ -6914,16 +6913,16 @@ public _saveOpening(): void {
       const strict = partitionOpeningNeedsStrictValidation(previous, o);
       const resolution = strict
         ? resolvePartitionOpeningStrict(
-            o, model.partitions, NORM_W, (this.host._gridPitch / this.host._cellCm),
+            o, model.partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
           )
         : resolvePartitionOpeningCompat(
-            o, model.partitions, NORM_W, (this.host._gridPitch / this.host._cellCm),
+            o, model.partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
           );
       if (!resolution.resolved) {
         const partition = model.partitions.find((item) => item.id === o.host!.id);
         if (resolution.reason === 'does-not-fit-jamb' && partition) {
           const margin = partitionOpeningJambMargin(
-            partition, (this.host._gridPitch / this.host._cellCm),
+            partition, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
           );
           this.host._showToast(this.host._t('opening.partition_jamb_margin', {
             distance: formatLength(
@@ -6938,7 +6937,7 @@ public _saveOpening(): void {
       const siblings = (sp.openings || []).flatMap((item: OpeningCfg) => {
         if (!item.host || item.id === o.id) return [];
         const sibling = resolvePartitionOpeningCompat(
-          item, model.partitions, NORM_W, (this.host._gridPitch / this.host._cellCm),
+          item, model.partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
         ).resolved;
         return sibling ? [sibling] : [];
       });
@@ -7520,7 +7519,7 @@ public _applyWallFaceBatch(): void {
     ));
     const sourceIntervals = wallIntervals(
       model.rooms, sp.walls, this.host._openCuts(),
-      this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+      this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
     );
     const before = this._geometrySnapshot();
     if (!before) {
@@ -7541,7 +7540,7 @@ public _applyWallFaceBatch(): void {
     const splitWalls = hasSplit
       ? materializeWallIntervals(
           model.rooms, sp.walls, this.host._openCuts(),
-          this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+          this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
         )
       : null;
     const wallsBeforeSplit = hasSplit && Array.isArray(sp.walls) ? sp.walls : null;
@@ -7602,7 +7601,7 @@ public _applyWallFaceBatch(): void {
         );
         for (const interval of wallIntervals(
           updatedModel.rooms, walls, openCuts,
-          this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+          this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
         )) {
           if (interval.roomId !== room.id) continue;
           const covers = (a: readonly number[], b: readonly number[]) => (
@@ -7748,7 +7747,7 @@ public _commitRoom(): void {
     const splitWalls = wasSplit
       ? materializeWallIntervals(
           space.rooms, sp.walls, this.host._openCuts(),
-          this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+          this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
         )
       : null;
     const wallsBeforeSplit = wasSplit && Array.isArray(sp.walls) ? sp.walls : null;
@@ -7817,7 +7816,7 @@ public _commitRoom(): void {
         // outer atomic stretch receives the value of its source draft edge.
         for (const iv of wallIntervals(
           updatedSpace.rooms, next, openCuts,
-          this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+          this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
         )) {
           if (iv.roomId !== newRoom.id || iv.kind !== 'outer') continue;
           const mid = [(iv.a[0] + iv.b[0]) / 2, (iv.a[1] + iv.b[1]) / 2];
@@ -11284,10 +11283,10 @@ public _renderOpeningDialog(): TemplateResult {
     const hostResolution = d.host
       ? strict
         ? resolvePartitionOpeningStrict(
-            dialogOpening, partitions, NORM_W, (this.host._gridPitch / this.host._cellCm),
+            dialogOpening, partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
           )
         : resolvePartitionOpeningCompat(
-            dialogOpening, partitions, NORM_W, (this.host._gridPitch / this.host._cellCm),
+            dialogOpening, partitions, NORM_W, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
           )
       : null;
     const jambInvalid = hostResolution?.reason === 'does-not-fit-jamb';
@@ -11576,7 +11575,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
       (this.host._physicalSel?.kind === kind && this.host._physicalSel.id === id)
       || (kind === 'column' && this.host._duplicateColumnId === id);
     if (layer === 'partitions') return svg`<g class="physical-editor">${(space.partitions || []).map((p) => {
-      const body = partitionBody(p.a, p.b, p.cm, (this.host._gridPitch / this.host._cellCm));
+      const body = partitionBody(p.a, p.b, p.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
       return body
         ? svg`<path class="physical-hit ${selected('partition', p.id) ? 'selected' : ''}"
             data-hp="partition" data-kind="partition" data-id=${p.id} d=${path(body)}
@@ -11595,7 +11594,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
     const columns = (space.wall_columns || []).map((c) => {
       const shown = this.physicalGesture.rotation?.id === c.id
         ? { ...c, angle: this.physicalGesture.rotation.angle } as WallColumnCfg : c;
-      const body = columnBody(shown, (this.host._gridPitch / this.host._cellCm));
+      const body = columnBody(shown, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
       return svg`<path class="physical-hit ${selected('column', c.id) ? 'selected' : ''}"
         data-hp="wall-column" data-kind=${c.shape} data-id=${c.id} d=${path(body)}
         stroke-width=${touchStroke} vector-effect="non-scaling-stroke"
@@ -11630,8 +11629,8 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
       }
       const poly = drag.kind === 'partition'
         ? partitionBody((drag.base as PartitionCfg).a, (drag.base as PartitionCfg).b,
-            (drag.base as PartitionCfg).cm, (this.host._gridPitch / this.host._cellCm))
-        : columnBody(drag.base as WallColumnCfg, (this.host._gridPitch / this.host._cellCm));
+            (drag.base as PartitionCfg).cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm)
+        : columnBody(drag.base as WallColumnCfg, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
       return poly ? svg`<path class="physical-drag" d=${path(poly)}
         transform="translate(${drag.delta[0]} ${drag.delta[1]})"></path>` : nothing;
     })();
@@ -11641,7 +11640,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
       if (sel.kind === 'partition') {
         const p = space.partitions.find((x) => x.id === sel.id);
         if (!p) return nothing;
-        const body = partitionBody(p.a, p.b, p.cm, (this.host._gridPitch / this.host._cellCm));
+        const body = partitionBody(p.a, p.b, p.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
         const mx = (p.a[0] + p.b[0]) / 2, my = (p.a[1] + p.b[1]) / 2;
         return svg`<g class="physical-chrome" data-kind="partition-selection">
           ${body
@@ -11657,12 +11656,12 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
       if (!base) return nothing;
       const c = this.physicalGesture.rotation?.id === base.id
         ? { ...base, angle: this.physicalGesture.rotation.angle } as WallColumnCfg : base;
-      const body = columnBody(c, (this.host._gridPitch / this.host._cellCm));
+      const body = columnBody(c, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
       if (c.shape !== 'square') return svg`<g class="physical-chrome" data-kind="circle-selection">
         <path class="frame" d=${path(body)}></path>
         <circle class="move-dot" cx=${c.center[0]} cy=${c.center[1]} r=${handleR}></circle>
       </g>`;
-      const size = wallCmToUnits(c.cm, (this.host._gridPitch / this.host._cellCm));
+      const size = wallCmToUnits(c.cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
       const angle = canonicalColumnAngle(c.angle) * Math.PI / 180;
       const ux = Math.sin(angle), uy = -Math.cos(angle);
       const edge = [c.center[0] + ux * size / 2, c.center[1] + uy * size / 2];
@@ -11827,13 +11826,13 @@ public _planSnapPhysicalSegment(segment: PlanSnapSegment): LinearWallSegment | n
       cm = intervalCmAt(
         space.rooms, this.host._spaceWalls, this.host._openCuts(),
         [segment.a[0], segment.a[1], segment.b[0], segment.b[1]],
-        this.host._wallKeyPitch, (this.host._gridPitch / this.host._cellCm), NORM_W,
+        this.host._wallKeyPitch, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W,
       );
     }
     if (!(cm > 0)) return null;
     return {
       a: [...segment.a], b: [...segment.b],
-      halfDepth: wallCmToUnits(cm, (this.host._gridPitch / this.host._cellCm)) / 2,
+      halfDepth: wallCmToUnits(cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2,
     };
   }
 
@@ -11882,12 +11881,12 @@ public _renderMarkupLayer(vb: number[]): TemplateResult {
             ? [...this.host._wallChainSegmentCms, this.host._closingWallCm ?? undefined]
             : this.host._wallChainSegmentCms,
           drawCm, DRAW_WALL_DEFAULT_CM,
-        ).map((cm) => wallCmToUnits(cm, (this.host._gridPitch / this.host._cellCm)) / 2)
+        ).map((cm) => wallCmToUnits(cm, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2)
       : [];
     const previewD = previewPts
       ? drawWallPreviewD(
           previewPts,
-          wallCmToUnits(drawCm!, (this.host._gridPitch / this.host._cellCm)) / 2,
+          wallCmToUnits(drawCm!, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm) / 2,
           this.host._contourClosed,
           previewHalfDepths,
         )
@@ -11922,7 +11921,7 @@ public _renderMarkupLayer(vb: number[]): TemplateResult {
       ${this.host._tool === 'column' && this.host._cursorPt && this.host._drawWallCm
         ? svg`<path class="physical-drag" d=${(() => {
             const c: WallColumnCfg = { id: 'preview', shape: 'square', center: this.host._cursorPt!, cm: this.host._drawWallCm! };
-            const body = columnBody(c, (this.host._gridPitch / this.host._cellCm));
+            const body = columnBody(c, viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);
             return `M ${body.map((p) => `${p[0]} ${p[1]}`).join(' L ')} Z`;
           })()}></path>`
         : nothing}

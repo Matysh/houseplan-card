@@ -299,10 +299,10 @@ export function resolveGlowCandidates(input: {
 
 /** LED emitters and decor do not change masonry; keep shared-geometry tags aligned. */
 export function lightGeometryFingerprint(
-  rawSpaceConfig: unknown, cellCm: number, gridPitch: number,
+  rawSpaceConfig: unknown, unitsPerCm: number,
 ): string {
   const geometry = physicalSpaceRecord(rawSpaceConfig, ...PHYSICAL_PRESENTATION_FIELDS);
-  return contentFingerprint([geometry, cellCm, gridPitch]);
+  return contentFingerprint([geometry, unitsPerCm]);
 }
 
 /**
@@ -322,7 +322,7 @@ export function resolveLightBarrierRevision(input: {
   geometryFingerprint?: string;
 }): LightBarrierRevision {
   const geometryFingerprint = input.geometryFingerprint ?? lightGeometryFingerprint(
-    input.rawSpaceConfig, input.cellCm, input.gridPitch,
+    input.rawSpaceConfig, input.space.viewBasis?.sceneUnitsPerCm ?? input.gridPitch / input.cellCm,
   );
   const polygons = input.space.rooms.flatMap((room) => {
     const poly = roomPoly(room);

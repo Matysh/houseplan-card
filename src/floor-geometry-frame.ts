@@ -36,18 +36,19 @@ export function prepareIsoWallBase(input: {
   flatBodies: () => number[][][];
 }): WallPaintGeometry | null {
   const { space, walls, openCuts, openings, cellCm, gridPitch, wallKeyPitch } = input;
+  const unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? gridPitch / cellCm;
   const windows = openings.filter(opening => opening.type === 'window');
   let base: WallPaintGeometry | null;
   if (!windows.length) base = input.flatUnion();
   else {
     const groundOpenings = openings.filter(opening => opening.type !== 'window');
     const bodies = windows.some(opening => opening.partitionHost)
-      ? physicalBodyParts(space, (gridPitch / cellCm), gridPitch * .0002, geometryPartitionOpeningCuts(groundOpenings)).all
+      ? physicalBodyParts(space, unitsPerCm, gridPitch * .0002, geometryPartitionOpeningCuts(groundOpenings)).all
       : input.flatBodies();
     base = walls.length || bodies.length
       ? wallBodiesUnionPath(space.rooms, walls, openCuts,
-        geometryRoomOpeningInputs(groundOpenings, space, walls, openCuts, wallKeyPitch, (gridPitch / cellCm), NORM_W),
-        wallKeyPitch, (gridPitch / cellCm), NORM_W, bodies)
+        geometryRoomOpeningInputs(groundOpenings, space, walls, openCuts, wallKeyPitch, unitsPerCm, NORM_W),
+        wallKeyPitch, unitsPerCm, NORM_W, bodies)
       : null;
   }
   return base ? { paths: base.paths, depthUnits: base.depthUnits } : null;
@@ -77,18 +78,18 @@ export async function prepareFloorGeometry(input: FloorGeometryInput, signal?: A
   const space = spaceModels({ spaces: [raw] } as ServerConfig)[0];
   if (!space) throw new Error('floor-cache:missing-space');
   const unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM, gridPitch = GRID_PITCH, wallKeyPitch = GRID_STEP_N;
-  const cellCm = gridPitch / unitsPerCm; // Legacy presentation/cache signatures; #1850 removes them.
+  const cellCm = gridPitch / unitsPerCm; // Legacy presentation API bridge.
   const walls = raw.walls || [], zero = resolveZeroWalls(raw, space, NORM_W, gridPitch * .02);
-  const openCuts = zero.contour, openings = geometryOpenings(raw, space, (gridPitch / cellCm), NORM_W);
+  const openCuts = zero.contour, openings = geometryOpenings(raw, space, unitsPerCm, NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(openings);
-  const roomOpenings = geometryRoomOpeningInputs(openings, space, walls, openCuts, wallKeyPitch, (gridPitch / cellCm), NORM_W);
-  const parts = physicalBodyParts(space, (gridPitch / cellCm), gridPitch * .0002, partitionCuts);
-  const bodies = { ...parts, rawPatches: parts.rawPatches, key: physicalBodiesKey(floorKey, cellCm, gridPitch) };
+  const roomOpenings = geometryRoomOpeningInputs(openings, space, walls, openCuts, wallKeyPitch, unitsPerCm, NORM_W);
+  const parts = physicalBodyParts(space, unitsPerCm, gridPitch * .0002, partitionCuts);
+  const bodies = { ...parts, rawPatches: parts.rawPatches, key: physicalBodiesKey(floorKey, unitsPerCm) };
   const value = wallBodiesUnionPath(space.rooms, walls, openCuts, roomOpenings,
-    wallKeyPitch, (gridPitch / cellCm), NORM_W, parts.all);
-  const united = wallUnionPoolEntry(wallUnionKey(floorKey, space.rooms.length), value, raw, cellCm, gridPitch);
-  const indexKey = openingWallIndexKey(space.id, space.rooms, walls, openCuts, [wallKeyPitch, cellCm, gridPitch]);
-  const index = openingWallIndex(space.rooms, walls, openCuts, wallKeyPitch, (gridPitch / cellCm), NORM_W);
+    wallKeyPitch, unitsPerCm, NORM_W, parts.all);
+  const united = wallUnionPoolEntry(wallUnionKey(floorKey, space.rooms.length), value, raw, unitsPerCm);
+  const indexKey = openingWallIndexKey(space.id, space.rooms, walls, openCuts, [wallKeyPitch, unitsPerCm]);
+  const index = openingWallIndex(space.rooms, walls, openCuts, wallKeyPitch, unitsPerCm, NORM_W);
   const geometryInputs = openings.map(opening => ({ x: opening.rx, y: opening.ry, angle: opening.angle, length: opening.rlen }));
   const tunnelKey = `${indexKey}|${geometryInputs.map(o => `${o.x},${o.y},${o.angle},${o.length}`).join(';')}`;
   const tunnels = openingTunnelGeometriesFromIndex(index, geometryInputs);
@@ -99,7 +100,7 @@ export async function prepareFloorGeometry(input: FloorGeometryInput, signal?: A
     const poly = polys[roomIndex];
     if (!poly) return [];
     const contour = room.id ? innerContourForRoom(space.rooms, room.id, walls, openCuts,
-      wallKeyPitch, (gridPitch / cellCm), NORM_W, value?.roomGeom, value?.multiWallNodes) : null;
+      wallKeyPitch, unitsPerCm, NORM_W, value?.roomGeom, value?.multiWallNodes) : null;
     if (room.id) inner.push([`${floorKey}|${room.id}|${cutsKey}`, contour]);
     const floor = contour || poly;
     const result = cleanFloorForRoom({ room, floor, space, floorKey: () => cleanKey,
@@ -166,12 +167,11 @@ export function isFloorGeometryFrame(value: unknown, input: FloorGeometryInput):
   const space = spaceModels({ spaces: [input.raw] } as ServerConfig)[0];
   if (!space) return false;
   const unitsPerCm = space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM;
-  const cellCm = GRID_PITCH / unitsPerCm; // Legacy presentation/cache signatures.
   const cuts = resolveZeroWalls(input.raw, space, NORM_W, GRID_PITCH * .02).contour;
   const openings = geometryOpenings(input.raw, space, unitsPerCm, NORM_W);
-  const indexKey = openingWallIndexKey(space.id, space.rooms, input.raw.walls || [], cuts, [GRID_STEP_N, cellCm, GRID_PITCH]);
+  const indexKey = openingWallIndexKey(space.id, space.rooms, input.raw.walls || [], cuts, [GRID_STEP_N, unitsPerCm]);
   const tunnelKey = `${indexKey}|${openings.map(o => `${o.rx},${o.ry},${o.angle},${o.rlen}`).join(';')}`;
-  if (frame.bodies.key !== physicalBodiesKey(input.floorKey, cellCm, GRID_PITCH)
+  if (frame.bodies.key !== physicalBodiesKey(input.floorKey, unitsPerCm)
     || frame.union.key !== wallUnionKey(input.floorKey, space.rooms.length)
     || frame.openingIndex.key !== indexKey || frame.tunnels.key !== tunnelKey
     || frame.floorPaint.key !== `${input.cleanKey}|${tunnelKey}`) return false;
@@ -186,7 +186,7 @@ export function isFloorGeometryFrame(value: unknown, input: FloorGeometryInput):
   if (union && (!['roomComponents', 'openingIndex', 'openingPadUnits', 'coordinateScale', 'sourceFingerprint']
     .every(key => Object.prototype.hasOwnProperty.call(union, key)) || !Array.isArray(union.roomComponents)
     || union.coordinateScale !== NORM_W
-    || (union as { sourceFingerprint?: unknown }).sourceFingerprint !== lightGeometryFingerprint(input.raw, cellCm, GRID_PITCH)
+    || (union as { sourceFingerprint?: unknown }).sourceFingerprint !== lightGeometryFingerprint(input.raw, unitsPerCm)
     || !union.roomComponents.every(component => typeof component.id === 'string' && geom(component.geom))
     || !Array.isArray(union.components) || !union.components.every(component => typeof component.id === 'string' && geom(component.geom))
     || !indexValid(union.openingIndex) || typeof union.d !== 'string' || typeof union.paperD !== 'string'

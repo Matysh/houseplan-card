@@ -29,6 +29,19 @@ test('#1093 canonical ACK omission of empty legacy collections preserves physics
     assert.notDeepEqual(physicalSpaceRecord({...after,...positive}),physicalSpaceRecord(after));
 });
 
+test('#1850 v1 shadow fields do not invalidate in-memory wall and light geometry', () => {
+  const current = { ...record('A'), coordinate_version: 1 };
+  const same = { ...current, cell_cm: 1 };
+  const source = { _cfgEpoch: 1, _renderCfg: { spaces: [current] }, _curSpaceCfg: current };
+  const read = floorGeometryKeyReader(source);
+  const before = read('A');
+  source._cfgEpoch++;
+  source._renderCfg.spaces[0] = source._curSpaceCfg = same;
+  assert.equal(read('A'), before);
+  assert.equal(lightGeometryFingerprint(current, 1000 / 240), lightGeometryFingerprint(same, 1000 / 240));
+  assert.notDeepEqual(structuralSpaceRecord(current), structuralSpaceRecord(same), 'stored history is complete');
+});
+
 test('#1093 physical keys exclude known display dependencies and retain unknown/structural values', () => {
   const base=record('A'), key=contentFingerprint(physicalSpaceRecord(base));
   for(const field of ['bg_mode','bg_color','room_color','room_opacity','name_color','wall_fill',
@@ -56,18 +69,18 @@ test('#1093 physical keys exclude known display dependencies and retain unknown/
 test('#1078 solar flags move the solar key without making physical or artificial geometry cold', () => {
   const floor=record('A'),original=structuredClone(floor);
   const source={_cfgEpoch:1,_renderCfg:{spaces:[floor]},_curSpaceCfg:floor};
-  const reader=floorGeometryKeyReader(source),physical=reader('A'),light=lightGeometryFingerprint(floor,5,1000);
+  const reader=floorGeometryKeyReader(source),physical=reader('A'),light=lightGeometryFingerprint(floor, 200);
   const solar=sunRoomSettingsKey(floor.rooms);
   for(const enabled of [true,false]) {
     floor.rooms[0].settings={sun_transparent:enabled};source._cfgEpoch++;
     assert.equal(reader('A'),physical);
-    assert.equal(lightGeometryFingerprint(floor,5,1000),light);
+    assert.equal(lightGeometryFingerprint(floor, 200),light);
     assert.equal(sunRoomSettingsKey(floor.rooms)===solar,!enabled);
     assert.notEqual(contentFingerprint(floor),contentFingerprint(original),'the durable record/history retains the real flag');
   }
   floor.rooms[0].settings.future_physics={keep:true};source._cfgEpoch++;
   assert.notEqual(reader('A'),physical,'unknown structural settings retain their conservative invalidation');
-  assert.notEqual(lightGeometryFingerprint(floor,5,1000),light);
+  assert.notEqual(lightGeometryFingerprint(floor, 200),light);
 });
 
 const spied = () => {
@@ -168,18 +181,18 @@ test('#769 record key does not depend on the shown floor; the #744 reader keys a
 
 test('#769 AC8: one format of the union and bodies keys, the pool bound and its entry', () => {
   assert.equal(wallUnionKey('A|f', 3), 'A|f|3', 'the union key: the floor key and its room count');
-  assert.equal(physicalBodiesKey('A|f', 5, 1000), 'A|f|5|1000', 'the bodies key: the floor key at a grid scale');
-  assert.notEqual(physicalBodiesKey('A|f', 5, 1000), physicalBodiesKey('A|f', 10, 1000));
+  assert.equal(physicalBodiesKey('A|f', 200), 'A|f|200', 'the bodies key includes the output frame');
+  assert.notEqual(physicalBodiesKey('A|f', 200), physicalBodiesKey('A|f', 100));
 
   const stored = record('A');
   const value = { d: 'M0 0Z' };
-  const entry = wallUnionPoolEntry('A|f|1', value, stored, 5, 1000);
+  const entry = wallUnionPoolEntry('A|f|1', value, stored, 200);
   assert.equal(entry.key, 'A|f|1');
   assert.equal(entry.value, value, 'the union itself is the value');
-  assert.equal(value.sourceFingerprint, lightGeometryFingerprint(stored, 5, 1000),
+  assert.equal(value.sourceFingerprint, lightGeometryFingerprint(stored, 200),
     'the union carries the light fingerprint of the record it was built from');
   assert.deepEqual(Object.keys(value), ['d'], 'the fingerprint is not enumerable');
-  assert.equal(wallUnionPoolEntry('A|f|0', null, stored, 5, 1000).value, null, 'no union: nothing to tag');
+  assert.equal(wallUnionPoolEntry('A|f|0', null, stored, 200).value, null, 'no union: nothing to tag');
 
   const pool = new Map();
   for (let index = 0; index < WALL_UNION_POOL_LIMIT + 2; index++)
@@ -345,13 +358,13 @@ test('#814 AC1: the sun key — every input moves it, the cached wedges are the 
 
 test('#1098 consumer keys exclude only known presentation inputs',()=>{
  const base=record('A'),source={_cfgEpoch:0,_renderCfg:{spaces:[base]},_curSpaceCfg:base};
- const read=floorGeometryKeyReader(source),key=read('A'),light=lightGeometryFingerprint(base,5,1000);
+ const read=floorGeometryKeyReader(source),key=read('A'),light=lightGeometryFingerprint(base, 200);
  for(const field of ['led_strips','stairs','plan_x','plan_y','plan_scale','plan_scale_x','plan_scale_y','plan_angle','plan_opacity']){
   base[field]={probe:field};source._cfgEpoch++;
-  assert.equal(read('A'),key,field);assert.equal(lightGeometryFingerprint(base,5,1000),light,field);delete base[field];
+  assert.equal(read('A'),key,field);assert.equal(lightGeometryFingerprint(base, 200),light,field);delete base[field];
  }
  for(const field of ['plan_url','plan_aspect','model_version','unknown_future','wall_segments','partitions','wall_columns','openings','view_box','cell_cm']){
   const next={...base,[field]:{probe:field}};source._curSpaceCfg=next;source._renderCfg={spaces:[next]};source._cfgEpoch++;
-  assert.notEqual(read('A'),key,field);assert.notEqual(lightGeometryFingerprint(next,5,1000),light,field);
+  assert.notEqual(read('A'),key,field);assert.notEqual(lightGeometryFingerprint(next, 200),light,field);
  }
 });

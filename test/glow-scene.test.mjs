@@ -22,43 +22,43 @@ test('light geometry excludes LED sources and decor without visiting or mutating
     wall_columns: [], wall_style: 'zero',
     future_geometry_key: { x: 1 },
   });
-  const expected = contentFingerprint([geometry, 5, 20]);
-  assert.equal(lightGeometryFingerprint(geometry, 5, 20), expected);
-  assert.equal(lightGeometryFingerprint({ ...geometry, walls: [], partitions: [] }, 5, 20), expected,
+  const expected = contentFingerprint([geometry, 4]);
+  assert.equal(lightGeometryFingerprint(geometry, 4), expected);
+  assert.equal(lightGeometryFingerprint({ ...geometry, walls: [], partitions: [] }, 4), expected,
     '#1093 empty legacy collections and their canonical absence have the same physical meaning');
   const raw = Object.freeze(Object.defineProperty({ ...geometry }, 'led_strips', {
     enumerable: true,
     get() { throw new Error('LED source data must not enter a masonry hash'); },
   }));
-  assert.equal(lightGeometryFingerprint(raw, 5, 20), expected);
+  assert.equal(lightGeometryFingerprint(raw, 4), expected);
   const annotated = Object.freeze(Object.defineProperty({ ...geometry }, 'decor', {
     enumerable: true,
     get() { throw new Error('decor must not enter a masonry hash'); },
   }));
-  assert.equal(lightGeometryFingerprint(annotated, 5, 20), expected);
+  assert.equal(lightGeometryFingerprint(annotated, 4), expected);
   for (const decor of [[], [{id:'f',kind:'furniture',color:'#123456',opacity:.4}],
     [{id:'t',kind:'text',text:'Changed',x:.3,y:.4}]]) {
-    assert.equal(lightGeometryFingerprint({ ...geometry, decor }, 5, 20), expected);
+    assert.equal(lightGeometryFingerprint({ ...geometry, decor }, 4), expected);
   }
   assert.equal(raw.rooms, geometry.rooms, 'the caller-owned geometry is not cloned or mutated');
   for (const led_strips of [[], [{ id: 'a', points: [[0, 0], [100, 1]] }],
     [{ id: 'b', active: false, entity: 'light.changed', points: [[0, 1]] }]]) {
-    assert.equal(lightGeometryFingerprint({ ...geometry, led_strips }, 5, 20), expected);
+    assert.equal(lightGeometryFingerprint({ ...geometry, led_strips }, 4), expected);
   }
   for (const key of Object.keys(geometry)) {
-    assert.notEqual(lightGeometryFingerprint({ ...geometry, [key]: ['changed'] }, 5, 20), expected,
+    assert.notEqual(lightGeometryFingerprint({ ...geometry, [key]: ['changed'] }, 4), expected,
       `all non-annotation/source raw keys still invalidate, including ${key}`);
   }
-  assert.notEqual(lightGeometryFingerprint(geometry, 10, 20), expected);
-  assert.notEqual(lightGeometryFingerprint(geometry, 5, 40), expected);
+  assert.notEqual(lightGeometryFingerprint(geometry, 2), expected);
+  assert.notEqual(lightGeometryFingerprint(geometry, 8), expected);
   for (const invalid of [null, undefined, false, 0, 's', [], [{ led_strips: [1] }]]) {
-    assert.equal(lightGeometryFingerprint(invalid, 5, 20), contentFingerprint([invalid, 5, 20]),
+    assert.equal(lightGeometryFingerprint(invalid, 4), contentFingerprint([invalid, 4]),
       'non-object and array inputs keep their prior fingerprint semantics');
   }
   const mutable = { rooms: [square('room', 0, 100)], led_strips: [] };
-  const before = lightGeometryFingerprint(mutable, 5, 20);
+  const before = lightGeometryFingerprint(mutable, 4);
   mutable.rooms[0].poly[0][0] = 1;
-  assert.notEqual(lightGeometryFingerprint(mutable, 5, 20), before,
+  assert.notEqual(lightGeometryFingerprint(mutable, 4), before,
     'in-place architectural edits must not reuse stale masonry');
 });
 
@@ -78,7 +78,7 @@ test('LED-only edits retain the aligned shared-masonry recut fast path', () => {
   const sharedWallGeometry = wallBodiesGeometry(space.rooms, walls, [], [], 1, (5 / 5), 1, []);
   assert.equal(sharedWallGeometry.status, 'ok');
   Object.defineProperty(sharedWallGeometry, 'sourceFingerprint', {
-    value: lightGeometryFingerprint(raw, 5, 5), enumerable: false,
+    value: lightGeometryFingerprint(raw, 1), enumerable: false,
   });
   const revisionFor = (rawSpaceConfig) => resolveLightBarrierRevision({
     rawSpaceConfig, space, openings: [], cellCm: 5, gridPitch: 5, openingAmount: () => 0,
@@ -239,14 +239,14 @@ test('space card exposes one explicit default-off visual-editor flag', () => {
 test('#850 AC4(а): the architectural fingerprint is computed once per raw floor record, epoch and scale', async () => {
   // The memo is the live runtime's (the View's lazy chunk); without it the card computes it every pass.
   const { LiveRuntime } = await import('../test-build/live-interaction-runtime.js');
-  const host = { _mode: 'view', _cfgEpoch: 1, _cellCm: 5, _gridPitch: 20 };
+  const host = { _mode: 'view', _cfgEpoch: 1, _sceneUnitsPerCm: 4 };
   const runtime = new LiveRuntime(host);
   assert.equal(typeof runtime.geometry, 'function', 'the View remembers the architectural fingerprint');
   const builds = () => runtime.work().lightGeometry;
   const record = { id: 'f', rooms: [square('room', 0, 100)], walls: [{ key: 'w', a: [0, 0], b: [100, 0], cm: 20 }],
     openings: [], led_strips: [{ id: 'led', points: [[0, 0], [1, 0]], marker: null }] };
   const first = runtime.geometry(record);
-  assert.equal(first, lightGeometryFingerprint(record, 5, 20));
+  assert.equal(first, lightGeometryFingerprint(record, 4));
   // HA ticks, camera and hover passes of View: the same record, epoch and scale.
   for (let pass = 0; pass < 100; pass++) assert.equal(runtime.geometry(record), first);
   assert.equal(builds(), 1, 'one computation for a hundred render passes');
@@ -255,28 +255,28 @@ test('#850 AC4(а): the architectural fingerprint is computed once per raw floor
   host._cfgEpoch = 2;
   const edited = runtime.geometry(record);
   assert.notEqual(edited, first, 'a wall edit is a new fingerprint');
-  assert.equal(edited, lightGeometryFingerprint(record, 5, 20));
+  assert.equal(edited, lightGeometryFingerprint(record, 4));
   // A config replaced from the server brings new records under the same floor id.
   const replaced = { ...record, walls: [{ ...record.walls[0], cm: 60 }] };
-  assert.equal(runtime.geometry(replaced), lightGeometryFingerprint(replaced, 5, 20),
+  assert.equal(runtime.geometry(replaced), lightGeometryFingerprint(replaced, 4),
     'a record of the same floor id is not the same geometry');
   const opened = { ...replaced, openings: [{ id: 'o', type: 'door', rx: 50, ry: 0, rlen: 20, angle: 0 }] };
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 5, 20), 'an added opening as well');
-  host._cellCm = 10;
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 10, 20), 'cell_cm is an input');
-  host._gridPitch = 40;
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 10, 40), 'the grid pitch is an input');
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4), 'an added opening as well');
+  host._sceneUnitsPerCm = 2;
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 2), 'a different output frame is an input');
+  host._sceneUnitsPerCm = 4;
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4), 'returning to the previous output frame restores the fingerprint');
   // An editor may mutate the record during a gesture without a new epoch:
   // every editor pass is fresh, and View never reuses what it remembered before the edit.
   const before = builds();
   host._mode = 'plan';
   opened.walls[0].cm = 80;
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 10, 40));
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 10, 40));
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4));
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4));
   assert.equal(builds(), before + 2, 'an editor pass never hits');
   opened.walls[0].cm = 90;
   host._mode = 'view';
-  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 10, 40), 'back in View: no stale entry');
+  assert.equal(runtime.geometry(opened), lightGeometryFingerprint(opened, 4), 'back in View: no stale entry');
   runtime.dispose();
   const disposed = builds();
   runtime.geometry(opened);

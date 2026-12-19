@@ -8,8 +8,7 @@ import { physicalSpaceRecord, PHYSICAL_PRESENTATION_FIELDS } from './structural-
 export const FLOOR_CACHE_FORMAT = 1;
 export const FLOOR_CACHE_ALGORITHM = 2;
 
-/** Once a floor is versioned, the old field is only a shadow for external
- * readers. Unversioned read-only View still needs its actual source scale. */
+/** A versioned floor emits the same preview identity with or without the wire shadow. */
 export function cacheSpaceCoordinates(record: unknown): unknown {
   if (!record || typeof record !== 'object' || Array.isArray(record)) return record;
   const space = record as Record<string, unknown>;
@@ -60,8 +59,8 @@ export interface FloorCacheKeys {
 }
 
 export function floorCacheKeys(model: unknown, current: unknown): FloorCacheKeys {
-  const physical = (record: unknown) => physicalSpaceRecord(cacheSpaceCoordinates(record), ...PHYSICAL_PRESENTATION_FIELDS);
-  const clean = (record: unknown) => physicalSpaceRecord(cacheSpaceCoordinates(record), ...PHYSICAL_PRESENTATION_FIELDS.filter(field => field !== 'stairs'));
+  const physical = (record: unknown) => physicalSpaceRecord(record, ...PHYSICAL_PRESENTATION_FIELDS);
+  const clean = (record: unknown) => physicalSpaceRecord(record, ...PHYSICAL_PRESENTATION_FIELDS.filter(field => field !== 'stairs'));
   const pair = (project: (record: unknown) => unknown) => [project(model), project(current)];
   // Conservative cross-build invalidation also covers future fixes to shared
   // producers whose author did not remember to bump this local algorithm id.

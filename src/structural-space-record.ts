@@ -44,7 +44,9 @@ export const PHYSICAL_PRESENTATION_FIELDS = [
 ] as const;
 
 export function physicalSpaceRecord(record: unknown, ...nonStructural: readonly string[]): unknown {
-  const structural = physicalRecord(record, ['decor', 'title', ...nonStructural]) as Record<string, unknown> | null;
+  const space = record as { coordinate_version?: unknown } | null;
+  const structural = physicalRecord(record, ['decor', 'title', ...nonStructural,
+    ...(space?.coordinate_version === 1 ? ['cell_cm'] : [])]) as Record<string, unknown> | null;
   // The write canonicalizer drops these empty legacy collections. Both forms
   // supply no physical primitives; an ACK must not cool an untouched floor.
   if (structural && typeof structural === 'object' && !Array.isArray(structural)) {

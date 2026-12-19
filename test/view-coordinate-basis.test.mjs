@@ -21,6 +21,10 @@ test('1850 model marks, device-size floor, cut height and grain have one physica
     near(sceneWallSectionHeight(after, withShadow) / after.sceneUnitsPerCm, 137.25);
     near(PLAN_FLOOR_EDGE_RENDER * before.canonicalToScene / before.sceneUnitsPerCm,
       PLAN_FLOOR_EDGE_RENDER / after.sceneUnitsPerCm);
+    const oldArea = (125 * before.sceneUnitsPerCm) * (200 * before.sceneUnitsPerCm);
+    const currentArea = (125 * after.sceneUnitsPerCm) * (200 * after.sceneUnitsPerCm);
+    near(oldArea / (before.sceneUnitsPerCm ** 2 * 10_000), 2.5);
+    near(currentArea / (after.sceneUnitsPerCm ** 2 * 10_000), 2.5);
   }
   assert.deepEqual(SURFACE_GRAIN_PERIOD_METERS, { floor: 3.2, wall: 0.64 });
   assert.match(grainShader('floor'), /uHpMeter \* 3\.20/);

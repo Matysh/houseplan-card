@@ -66,7 +66,7 @@ export interface LedEditorHost {
   _dangerConfirm: unknown;
   renderRoot: ParentNode;
   _editorRuntime: LedEditorRuntime | null;
-  _cellCm: number;
+  _sceneUnitsPerCm: number;
   _gridPitch: number;
   _wallKeyPitch: number;
   _spaceWalls: unknown[];
@@ -222,16 +222,16 @@ export class LedStripEditor {
     const host = this.host;
     const space = host._spaceModel();
     if (!space) return { bodies: { rings: [], inside: () => false }, guides: [] };
-    const key = physicalBodiesKey(host._floorKey(space.id), host._cellCm, host._gridPitch);
+    const key = physicalBodiesKey(host._floorKey(space.id), host._sceneUnitsPerCm);
     if (this.bodyCache?.key === key) return this.bodyCache;
     const passes = (o: OpeningCfg) => o.type !== 'window';
     let geoms: unknown[] = [];
     try {
-      const extras = physicalBodyParts(space, (host._gridPitch / host._cellCm), host._gridPitch * 0.0002,
+      const extras = physicalBodyParts(space, host._sceneUnitsPerCm, host._gridPitch * 0.0002,
         host._partitionOpeningCuts(space, passes) as never).all;
       const united = wallBodiesGeometry(space.rooms, host._spaceWalls as never, host._openCuts(),
         host._roomWallOpeningInputs(host._openingsR.filter(passes), space),
-        host._wallKeyPitch, (host._gridPitch / host._cellCm), NORM_W, extras);
+        host._wallKeyPitch, host._sceneUnitsPerCm, NORM_W, extras);
       geoms = [united.geom, ...united.components.map((c) => c.geom)];
     } catch {
       geoms = []; // fail-open for placement only: light keeps its own barriers

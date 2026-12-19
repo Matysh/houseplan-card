@@ -122,9 +122,9 @@ export const WALL_UNION_POOL_LIMIT = 8;
 /** The wall-union key of a floor: its content key and its room count. */
 export const wallUnionKey = (floorKey: string, roomCount: number): string => `${floorKey}|${roomCount}`;
 
-/** The physical-bodies key of a floor at a grid scale. */
-export const physicalBodiesKey = (floorKey: string, cellCm: number, gridPitch: number): string =>
-  `${floorKey}|${cellCm}|${gridPitch}`;
+/** The physical-bodies key of a floor in its output scene. */
+export const physicalBodiesKey = (floorKey: string, unitsPerCm: number): string =>
+  `${floorKey}|${unitsPerCm}`;
 
 /** One entry of the wall-union pool. */
 export interface WallUnionPoolEntry<T> { key: string; value: T }
@@ -136,10 +136,10 @@ export interface WallUnionPoolEntry<T> { key: string; value: T }
  * masonry only for the record it was built from.
  */
 export function wallUnionPoolEntry<T extends object | null>(
-  key: string, value: T, record: unknown, cellCm: number, gridPitch: number,
+  key: string, value: T, record: unknown, unitsPerCm: number,
 ): WallUnionPoolEntry<T> {
   if (value) Object.defineProperty(value, 'sourceFingerprint', {
-    value: lightGeometryFingerprint(record, cellCm, gridPitch),
+    value: lightGeometryFingerprint(record, unitsPerCm),
     enumerable: false,
   });
   return { key, value };

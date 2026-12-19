@@ -1543,8 +1543,8 @@ const MUTANT_DEFINITIONS = [
     guard: 'node --test test/device-contact-card.test.mjs',
     because: '#935: a real decor-size input must leave the contact wall cache warm; architectural inputs and different model/current records must still invalidate it.',
     patches: [{ file: 'src/structural-space-record.ts',
-      find: "physicalRecord(record, ['decor', 'title', ...nonStructural])",
-      replace: "physicalRecord(record, ['__mutation_never_excluded__', 'title', ...nonStructural])" }],
+      find: "physicalRecord(record, ['decor', 'title', ...nonStructural,",
+      replace: "physicalRecord(record, ['__mutation_never_excluded__', 'title', ...nonStructural," }],
   },
   {
     id: 'copy-attachments-bypass-upload-quota',
@@ -17460,11 +17460,11 @@ const MUTANT_DEFINITIONS = [
       find: '  ): void {\n'
         + '    this.host._cfgEpoch++;\n'
         + '    if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = physicalBodiesKey(\n'
-        + '      this.host._floorKey(this.host._space), this.host._cellCm, this.host._gridPitch);\n',
+        + '      this.host._floorKey(this.host._space), viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm);\n',
       replace: '  ): void {\n'
         + '    this.host._cfgEpoch++;\n'
         + '    if (this.host._physicalBodiesCache) this.host._physicalBodiesCache.key = // mutant: own format\n'
-        + '      `${this.host._floorKey(this.host._space)}|${this.host._cellCm}`;\n',
+        + '      `${this.host._floorKey(this.host._space)}|legacy-shadow|${this.host._sceneUnitsPerCm}`;\n',
     }],
   },
   {
@@ -17474,9 +17474,9 @@ const MUTANT_DEFINITIONS = [
       + 'tagged with the stored record, Glow and the light barriers would treat stale masonry as current',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '          unionKey, value, this._curSpaceCfg, this._cellCm, this._gridPitch,\n',
+      find: '          unionKey, value, this._curSpaceCfg, this._sceneUnitsPerCm,\n',
       replace: '          unionKey, value, this._serverCfg?.spaces.find((s: any) => s.id === space.id), // mutant\n'
-        + '          this._cellCm, this._gridPitch,\n',
+        + '          this._sceneUnitsPerCm,\n',
     }],
   },
   // #769: сводная площадь — пофлорное мемо по ключу записи этажа, а не по эпохе.
@@ -19194,8 +19194,8 @@ const editorLatency1075Cases = [
   {id:'decor-history-rebuilds-physical-walls-1075', guard:compiledNodeSmoke('smoke_editor_command_latency'),
     because:'#1075 AC8: native furniture Undo/Redo must preserve warm physical caches and identical cold-reference SVG. Mutate the current physical-key owner: generic nonphysical restore now also preserves the old decor-only fast path.',
     patches:[{file:'src/structural-space-record.ts',
-      find:"physicalRecord(record, ['decor', 'title', ...nonStructural])",
-      replace:"physicalRecord(record, ['__mutation_never_excluded__', 'title', ...nonStructural])"}]},
+      find:"physicalRecord(record, ['decor', 'title', ...nonStructural,",
+      replace:"physicalRecord(record, ['__mutation_never_excluded__', 'title', ...nonStructural,"}]},
   {id:'decor-history-physical-delta-ignored-1075',
     guard:'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs && node --test test/decor-history-restore.test.mjs',
     because:'#1075 AC8: changed walls, stairs, transforms and unknown non-decor fields must retain the strict restore lane.',
@@ -19228,8 +19228,8 @@ const decorStyle1071Cases = [
     guard: compiledNodeSmoke('smoke_decor_group_style_cache'),
     because: '#1071 AC1/2: a native sidebar colour/alpha commit keeps warm structural builds and identical cold-reference walls; annotations never enter masonry keys.',
     patches: [{file:'src/structural-space-record.ts',
-      find:"physicalRecord(record, ['decor', 'title', ...nonStructural])",
-      replace:"physicalRecord(record, ['__mutation_never_excluded__', 'title', ...nonStructural])"}],
+      find:"physicalRecord(record, ['decor', 'title', ...nonStructural,",
+      replace:"physicalRecord(record, ['__mutation_never_excluded__', 'title', ...nonStructural,"}],
   },
 ];
 

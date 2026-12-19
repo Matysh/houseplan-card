@@ -25,8 +25,7 @@ interface LiveRuntimeHost {
   _renderLife: RenderLifecycle;
   _mode: string;
   _cfgEpoch: number;
-  _cellCm: number;
-  _gridPitch: number;
+  _sceneUnitsPerCm: number;
   _pointers: { size: number };
   _cameraTransition: { active: boolean; state?: { reason: string; duration: number } | null };
   _deviceDrag?: unknown;
@@ -49,7 +48,7 @@ export class LiveRuntime {
   private deferredHass = false;
   /** #850: the incremental render-device snapshot capture of this card. */
   public readonly capture = new RenderSnapshotReuseWindow();
-  private fingerprints = new WeakMap<object, [number, number, number, string]>();
+  private fingerprints = new WeakMap<object, [number, number, string]>();
   private geometryBuilds = 0;
   public constructor(private readonly host: object) { ensureInfoCardStyles(host as FormKitStyleHost); }
   /** #850: exact work counters for the performance witness. */
@@ -69,13 +68,13 @@ export class LiveRuntime {
   public geometry(record: unknown): string {
     const host = this.host as LiveRuntimeHost;
     const epoch = host._mode === 'view' ? host._cfgEpoch : Number.NaN;
-    const cellCm = host._cellCm, gridPitch = host._gridPitch;
+    const unitsPerCm = host._sceneUnitsPerCm;
     const owner = record && typeof record === 'object' ? record : null;
     const hit = owner && this.fingerprints.get(owner);
-    if (hit && hit[0] === epoch && hit[1] === cellCm && hit[2] === gridPitch) return hit[3];
+    if (hit && hit[0] === epoch && hit[1] === unitsPerCm) return hit[2];
     this.geometryBuilds++;
-    const value = lightGeometryFingerprint(record, cellCm, gridPitch);
-    if (owner) this.fingerprints.set(owner, [epoch, cellCm, gridPitch, value]);
+    const value = lightGeometryFingerprint(record, unitsPerCm);
+    if (owner) this.fingerprints.set(owner, [epoch, unitsPerCm, value]);
     return value;
   }
   public environment(

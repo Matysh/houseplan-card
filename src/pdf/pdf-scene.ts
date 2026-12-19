@@ -1,4 +1,3 @@
-import { centimetresPerCell } from '../physical-coordinates';
 import { viewCoordinateBasis } from '../view-coordinate-basis';
 import type { DecorShape } from '../editors/decor/types';
 import { boxCorners, decorStrokeCm } from '../editors/decor/geometry';
@@ -276,20 +275,21 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
 
 function physicalGeometry(input: PdfSceneInput) {
   const { rawSpace, space } = input;
-  const cellCm = centimetresPerCell(rawSpace);
+  const unitsPerCm = viewCoordinateBasis(rawSpace).sceneUnitsPerCm;
+  const cellCm = GRID_PITCH / unitsPerCm; // Legacy draw primitives keep this bridge.
   const walls: WallEntry[] = Array.isArray(rawSpace.walls) ? rawSpace.walls : [];
   const zero = resolveZeroWalls(rawSpace, space, NORM_W, GRID_PITCH * 0.02);
-  const openings = geometryOpenings(rawSpace, space, (GRID_PITCH / cellCm), NORM_W);
+  const openings = geometryOpenings(rawSpace, space, unitsPerCm, NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(openings);
-  const extras = physicalBodyParts(space, (GRID_PITCH / cellCm), GRID_PITCH * 0.0002, partitionCuts).all;
+  const extras = physicalBodyParts(space, unitsPerCm, GRID_PITCH * 0.0002, partitionCuts).all;
   const roomOpenings = geometryRoomOpeningInputs(
-    openings, space, walls, zero.contour, GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W,
+    openings, space, walls, zero.contour, GRID_STEP_N, unitsPerCm, NORM_W,
   );
   const geometry = input.sharedWallGeometry || wallBodiesGeometry(
     space.rooms, walls, zero.contour, roomOpenings, GRID_STEP_N,
-    (GRID_PITCH / cellCm), NORM_W, extras,
+    unitsPerCm, NORM_W, extras,
   );
-  return { cellCm, walls, zero, openings, extras, geometry };
+  return { cellCm, unitsPerCm, walls, zero, openings, extras, geometry };
 }
 
 function bodiesOverlappingRing(ring: number[][], bodies: number[][][]): number[][][] {
@@ -340,7 +340,7 @@ function preparePdfScene(input: PdfSceneInput): PreparedPdfScene {
     const shared = room.id ? input.resolveInnerContour?.(room.id) : undefined;
     dimensionContours.set(room, room.id ? (shared === undefined ? innerContourForRoom(
       input.space.rooms, room.id, built.walls, built.zero.contour, GRID_STEP_N,
-      (GRID_PITCH / built.cellCm), NORM_W, built.geometry.roomGeom, built.geometry.multiWallNodes,
+      built.unitsPerCm, NORM_W, built.geometry.roomGeom, built.geometry.multiWallNodes,
     ) : shared) || original : original);
   }
   const roomAreas = new Map<SpaceModel['rooms'][number], number>();
@@ -475,7 +475,7 @@ function buildPdfCandidate(
       ? partitionOpeningFace(opening.partitionHost, faceFlip)
       : wallIndexGeometry
         ? openingInnerFaceOffset(input.space.rooms, { ...opening, flip_v:faceFlip }, built.walls,
-            GRID_STEP_N, (GRID_PITCH / built.cellCm), NORM_W, built.zero.contour)
+            GRID_STEP_N, built.unitsPerCm, NORM_W, built.zero.contour)
         : { ox:0, oy:0, side:-1 as const, cm:0 };
     const swingDepth = openingSwingDepth(opening, wallIndexGeometry) ?? 0;
     for (const line of openingLines(opening, face, 1 / cmPerUnit, swingDepth)) commands.push({
