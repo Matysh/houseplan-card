@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45064,
+  "revision": 45065,
   "nextTicket": 1058,
   "nextFence": 1058,
   "tasks": {
@@ -7415,7 +7415,7 @@
       "ownerDecision": null,
       "ticket": 1057,
       "queued": false,
-      "status": "S7-code-review",
+      "status": "S6-in-progress",
       "readyAt": 1797695813175,
       "reviewEntry": 1,
       "patchId": "3e990d8a2a484d20c3fcb5c63f07c48bcfde4a4e",
@@ -7552,6 +7552,20 @@
         "at": 1797695863193,
         "runId": null,
         "runAttempt": null
+      },
+      "reason": "review-findings",
+      "reviewCorrection": {
+        "requestId": "review:1843:1:3e990d8a2a484d20c3fcb5c63f07c48bcfde4a4e:880c037a336094e4c7491d615fcbd310c4ea0d20",
+        "at": 1797696162583
+      },
+      "notice": {
+        "key": "1:review-findings",
+        "reason": "review-findings",
+        "status": "pending",
+        "fromStatus": "S7-code-review",
+        "at": 1797696162583,
+        "entry": 1,
+        "requestId": "review:1843:1:3e990d8a2a484d20c3fcb5c63f07c48bcfde4a4e:880c037a336094e4c7491d615fcbd310c4ea0d20"
       }
     }
   },
@@ -8495,19 +8509,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1843,
-    "worker": "finish",
-    "token": "1057:finish:977eb32b-0c89-4fff-b398-dafe8fab255f:finish:1:admit",
-    "fence": 1057,
-    "materialSha": "99da3d2e5b05e555e8455589456b91b7fe520f28",
-    "expectedBase": "880c037a336094e4c7491d615fcbd310c4ea0d20",
-    "phase": "review",
-    "admittedAt": 1797695817876,
-    "expiresAt": 1797699431478,
-    "patchId": "3e990d8a2a484d20c3fcb5c63f07c48bcfde4a4e",
-    "reviewRequest": "review:1843:1:3e990d8a2a484d20c3fcb5c63f07c48bcfde4a4e:880c037a336094e4c7491d615fcbd310c4ea0d20"
-  },
+  "active": null,
   "events": {
     "finish:977eb32b-0c89-4fff-b398-dafe8fab255f:finish:2:synchronized": {
       "digest": "2ebf422afe5c5ce48414362bfa58149ff167f7ca8a7c7e56ff47247fe283bb4c",
@@ -8539,6 +8541,10 @@
     },
     "finish:977eb32b-0c89-4fff-b398-dafe8fab255f:finish:8:review-presentation": {
       "digest": "82e9a957dcf298eecb2ebfc24abb58d5cdb8677b6037e9577fffa3ccc67c618d",
+      "issue": 1843
+    },
+    "finish:977eb32b-0c89-4fff-b398-dafe8fab255f:finish:8:return": {
+      "digest": "2b5299c4cd87ca82d4b5f875ebd4e45a72455e06661588c59880708100b3dd13",
       "issue": 1843
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
