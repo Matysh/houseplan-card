@@ -35,6 +35,7 @@ try{
   await page.evaluate(()=>window.__hpTest.setMode('plan'));
   await page.evaluate(()=>window.__hpTest.setTool('draw'));
   const host=page.locator('houseplan-card');
+  await host.locator('select[data-field="snap-step"]').selectOption('5');
   // Mode motion deliberately shields canvas input until its real terminal.
   await page.waitForFunction(()=>{
     const stage=window.__card.renderRoot.querySelector('.stage');

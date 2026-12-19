@@ -61,6 +61,10 @@ const out = {};
     } };
 
     await window.__hpTest.setMode('devices');
+    const snapStep = window.__card.renderRoot.querySelector('select[data-field="snap-step"]');
+    snapStep.value = '5';
+    snapStep.dispatchEvent(new Event('change', { bubbles: true }));
+    await window.__card.updateComplete;
     // #866 has its own higher-priority contact oracle. This fixture isolates
     // #873 via the real toggle and proves spacing works independently of it.
     await window.__fixtureSpacingOnly();

@@ -53,6 +53,7 @@ await page.evaluate(async () => {
 });
 await page.waitForFunction(() => window.__card?._booting === false && window.__card._space === 'align-floor');
 await page.evaluate(async () => { await window.__hpTest.setMode('plan'); await window.__hpTest.setTool('draw'); });
+await page.locator('houseplan-card select[data-field="snap-step"]').selectOption('5');
 await page.waitForFunction(() => !window.__card._modeTransitionBusy && window.__card._tool === 'draw');
 
 const screen = p => page.evaluate(p => {

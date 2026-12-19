@@ -17,6 +17,10 @@ const res = await page.evaluate(async () => {
   out.threeTabs = tabs.length === 3;
   tabs[2].click(); await settleMode();
   out.decorMode = c._mode === 'decor';
+  const snapStep = window.__card.renderRoot.querySelector('select[data-field="snap-step"]');
+  snapStep.value = '5';
+  snapStep.dispatchEvent(new Event('change', { bubbles: true }));
+  await window.__card.updateComplete;
   out.decorBar = !!sr().querySelector('.editbar.decorbar');
   // #362: devices in Background are one translucent landmark layer, never
   // pointer targets. Exercise both the round core and the part of a value
@@ -365,8 +369,8 @@ const res = await page.evaluate(async () => {
     x2: (g * 18) / 1000, y2: (g * 30) / 1000, color: '#000000', width: 3 }];
   c._cfgEpoch = (c._cfgEpoch || 0) + 1;
   c.requestUpdate(); await c.updateComplete;
-  const probe = () => [...sr().querySelectorAll('.decorlayer line.dshape')]
-    .find((l) => Math.abs(+l.getAttribute('x1') - g * 6) < 0.01);
+  // Angle edits change both endpoints; follow the painted record, not its old x.
+  const probe = () => sr().querySelector('.decorlayer line.dshape[data-id="dcprobe"]:not(.dselecthit)');
   out.probeRendered = !!probe();
   // — инструмент «линия»: жмём ровно на КОНЕЦ линии
   c._decorTool = 'line'; await c.updateComplete;
@@ -623,12 +627,12 @@ const res = await page.evaluate(async () => {
   ].map((init) => !arrow('ArrowRight', window, init) && guardX() === guardStart);
   out.modifiedArrowsRemainBrowserCommands = modifierResults.every(Boolean);
 
-  c._curSpaceCfg.decor = [{ id: 'key-limit', kind: 'rect', x: 4999.9, y: 0, w: 0.1, h: 0.1 }];
+  c._curSpaceCfg.decor = [{ id: 'key-limit', kind: 'rect', x: 4_999_999.9, y: 0, w: 0.1, h: 0.1 }];
   c._decorSel = 'key-limit'; c._geometryHistory.clear();
   const savesBeforeNoop = keyboardSaves, epochBeforeNoop = c._cfgEpoch;
   const noopPrevented = arrow('ArrowRight');
   out.boundaryNoopIsConsumedButNotSaved = noopPrevented
-    && c._curSpaceCfg.decor[0].x === 4999.9
+    && c._curSpaceCfg.decor[0].x === 4_999_999.9
     && c._geometryHistory.size === 0 && keyboardSaves === savesBeforeNoop
     && c._cfgEpoch === epochBeforeNoop;
 

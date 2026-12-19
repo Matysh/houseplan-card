@@ -66,6 +66,10 @@ const out = await page.evaluate(async () => {
   card._frame = null;
   card._cfgEpoch++;
   await window.__hpTest.setMode('plan');
+  const snapStep = window.__card.renderRoot.querySelector('select[data-field="snap-step"]');
+  snapStep.value = '5';
+  snapStep.dispatchEvent(new Event('change', { bubbles: true }));
+  await window.__card.updateComplete;
   card._tool = 'draw';
   card._path = [];
   card._activeWallChainId = null;

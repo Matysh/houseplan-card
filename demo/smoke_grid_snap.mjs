@@ -1,9 +1,7 @@
-// «Всё строго по сетке» (docs/CANVAS.md §9). Two halves:
-//   1. every element placed or dragged by hand lands on a node — devices, room
-//      labels, decor, room vertices, resize handles; an opening lands ON ITS
-//      WALL at a whole number of steps along it; positional off-grid placement
-//      is not supported. Shift keeps the room-outline point on the grid while
-//      additionally constraining its wall to the nearest 45° direction;
+// #1844: regression with an explicitly chosen 5 cm increment. Two halves:
+//   1. New positions use the selected lattice, existing device and decor
+//      positions move by whole increments without losing their offset.
+//      Openings stay on carriers. Shift restricts direction to multiples of 45°;
 //   2. the explicit «Оптимизировать планы» action moves a deliberately
 //      detuned plan onto the grid through one atomic config+layout commit,
 //      tells the truth about how much it moves, and is idempotent.
@@ -41,6 +39,11 @@ const out = await page.evaluate(async () => {
     cfg.model_version = 7;
     makePhysical(cfg.spaces.find((space) => space.id === firstSpace));
   });
+  await hp.setMode('devices');
+  const snapStep = window.__card.renderRoot.querySelector('select[data-field="snap-step"]');
+  snapStep.value = '5';
+  snapStep.dispatchEvent(new Event('change', { bubbles: true }));
+  await window.__card.updateComplete;
   const onGridN = (v) => Math.abs(v * GRID_N - Math.round(v * GRID_N)) < 1e-9;
   const onGridR = (v) => Math.abs(v / PITCH - Math.round(v / PITCH)) < 1e-7;
 
@@ -61,12 +64,12 @@ const out = await page.evaluate(async () => {
   o.snapRoundsToTheNode = onGridR(s1[0]) && onGridR(s1[1]);
   const s2 = c._snap([100 + OFF, 200 + OFF], { shiftKey: true });
   o.shiftCannotSuspendTheSnap = onGridR(s2[0]) && onGridR(s2[1]);
-  o.snapAlsoClampsTheGarbage = c._snap([1e12, -1e12])[0] === 5000 * NORM_W;
-  // the step is NORM_W/GRID_N and nothing else — it did NOT change with the
+  o.snapAlsoClampsTheGarbage = c._snap([1e12, -1e12])[0] === 5_000_000 * NORM_W;
+  // Physical pitch remains NORM_W/GRID_N, independent of the selected step on the
   // infinite canvas, so no plan's nodes ever moved out from under it
   o.pitchIsTheCanvasFreeConstant = Math.abs(c._gridPitch - PITCH) < 1e-12;
 
-  // ---- 1b) a DEVICE dropped with the mouse lands on a node --------------
+  // ---- 1b) a DEVICE moves by whole steps from the grabbed position ------
   await hp.setMode('devices');
   const dev = c._devices.find((d) => !d.virtual);
   const p0 = c._pos(dev);
@@ -94,7 +97,9 @@ const out = await page.evaluate(async () => {
   devicePointer('pointermove', startX + dxPx, startY + dyPx, 1);
   devicePointer('pointerup', startX + dxPx, startY + dyPx, 0);
   while (c._devicePositionBusy) await new Promise((resolve) => setTimeout(resolve, 5));
-  o.deviceLandsOnANode = onGridN(c._layout[dev.id].x) && onGridN(c._layout[dev.id].y);
+  o.deviceKeepsOffset = Math.abs(c._layout[dev.id].x*NORM_W - p0.x) > PITCH
+    && onGridR(c._layout[dev.id].x*NORM_W - p0.x)
+    && onGridR(c._layout[dev.id].y*NORM_W - p0.y);
 
   // ---- 1c) a ROOM LABEL too ---------------------------------------------
   await hp.setMode('plan');
@@ -125,8 +130,7 @@ const out = await page.evaluate(async () => {
   sr().querySelector('.stage').dispatchEvent(at(500 + OFF, 500 + OFF, 'pointerdown', { pointerId: 22 }));
   o.decorTextAnchorIsOnANode = onGridN(c._decorTextDialog.x) && onGridN(c._decorTextDialog.y);
   c._decorTextDialog = null;
-  // a shape that is ALREADY off the grid is put on it by one drag: the mover
-  // snaps the resulting anchor, not the delta (which used to preserve the drift)
+  // #1844: off-grid drags now retain the original offset and snap the delta.
   const decorSpace = c._space;
   await hp.waitForWrites();
   await hp.setServerConfig((cfg) => {
@@ -135,12 +139,12 @@ const out = await page.evaluate(async () => {
       x: 0.3013, y: 0.4017, w: 0.1, h: 0.05, color: '#889', width: 2 }];
   });
   const off = c._decorList.find((x) => x.id === 'dcOff');
-  c._decorMove = { id: 'dcOff', start: c._svgPoint(at(301.3, 401.7)),
+  c._decorMove = { id: 'dcOff', screen: [at(301.3,401.7).clientX,at(301.3,401.7).clientY], start: c._svgPoint(at(301.3, 401.7)),
     orig: JSON.parse(JSON.stringify(off)), pid: 9, moved: false };
   c._decorMoveUpdate(at(351.3, 451.7));
   await c.updateComplete;
   const off2 = c._decorList.find((x) => x.id === 'dcOff');
-  o.oneDragPutsADriftedShapeOnTheGrid = onGridN(off2.x) && onGridN(off2.y);
+  o.decorKeepsOffsetThroughGridMove = Math.abs(off2.x-.3513)<1e-8 && Math.abs(off2.y-.4517)<1e-8;
   c._decorMove = null;
   await hp.waitForWrites();
   await hp.setServerConfig((cfg) => {
@@ -191,10 +195,10 @@ const out = await page.evaluate(async () => {
   await hp.setTool('draw'); c._path = [];
   c._markupClick(at(220 + OFF, 220 + OFF, 'click'));
   o.roomVertexOnANode = c._path.length === 1 && onGridR(c._path[0][0]) && onGridR(c._path[0][1]);
-  c._path = [[200, 200]];
+  const [anchorX, anchorY] = c._path[0];
   c._markupClick(at(240 + OFF, 310 + OFF, 'click', { shiftKey: true }));
   const locked = c._path[1];
-  const ldx = Math.abs(locked[0] - 200), ldy = Math.abs(locked[1] - 200);
+  const ldx = Math.abs(locked[0] - anchorX), ldy = Math.abs(locked[1] - anchorY);
   o.shiftLocksRoomWallTo45 = c._path.length === 2
     && (ldx < 1e-7 || ldy < 1e-7 || Math.abs(ldx - ldy) < 1e-7)
     && onGridR(locked[0]) && onGridR(locked[1]);
