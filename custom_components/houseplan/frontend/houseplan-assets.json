@@ -1,0 +1,2317 @@
+{
+  "schema": 1,
+  "fingerprint": "69378a81e4c3d74ddf26e0ec98b0b842abd5fc8200216f8f763a56ecaf2a88cd",
+  "entry": "houseplan-card.js",
+  "panelEntry": "houseplan-panel.js",
+  "initialViewFiles": [
+    "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+    "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+    "houseplan-assets/lit-element-qiWp9e3H.js",
+    "houseplan-assets/open-spans-BgPHcjjz.js",
+    "houseplan-assets/ref-D7CX72AV.js",
+    "houseplan-assets/render-exact-BCS4DAJj.js",
+    "houseplan-card.js"
+  ],
+  "initialViewGzipBytes": 555057,
+  "initialPanelFiles": [
+    "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+    "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+    "houseplan-assets/lit-element-qiWp9e3H.js",
+    "houseplan-assets/open-spans-BgPHcjjz.js",
+    "houseplan-assets/ref-D7CX72AV.js",
+    "houseplan-assets/render-exact-BCS4DAJj.js",
+    "houseplan-panel.js"
+  ],
+  "initialPanelGzipBytes": 557136,
+  "initialPanelOnlyFiles": [
+    "houseplan-panel.js"
+  ],
+  "initialPanelOnlyGzipBytes": 3441,
+  "lazyFiles": [
+    "houseplan-assets/agent-floor-preview-CU5vpxEX.js",
+    "houseplan-assets/backdrop-pick-UqhLYErJ.js",
+    "houseplan-assets/card-editor-validation-Cz3ERgiq.js",
+    "houseplan-assets/chrome-tooltip-BhCQ6AnN.js",
+    "houseplan-assets/context-menu-DFO4nZGD.js",
+    "houseplan-assets/de-C1qMyh5E.js",
+    "houseplan-assets/device-contact-basis-lZb5D1UV.js",
+    "houseplan-assets/device-contact-floor-C5G5YMgU.js",
+    "houseplan-assets/device-contact-scene-B-FkZrAR.js",
+    "houseplan-assets/device-contact-write-2ZeAvsWe.js",
+    "houseplan-assets/device-inbox-CUpoj_kW.js",
+    "houseplan-assets/editor-DRlUwshR.js",
+    "houseplan-assets/editor-context-menu-adoption-CpmYiywD.js",
+    "houseplan-assets/editor-shared-BgWa7qhJ.js",
+    "houseplan-assets/en-CznotSpC.js",
+    "houseplan-assets/floating-surface-CxzislRI.js",
+    "houseplan-assets/floor-cache-compute-V3opeG2E.js",
+    "houseplan-assets/floor-worker-cf6cd8d38e429daf.js",
+    "houseplan-assets/fr-tUNxOdJ7.js",
+    "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+    "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js",
+    "houseplan-assets/furniture-volume.generated-uFMRfj3s.js",
+    "houseplan-assets/graph-optimize-DgGOsNDC.js",
+    "houseplan-assets/graph-seam-opening-Bo_Arq0k.js",
+    "houseplan-assets/graph-write-change-BlYV1vXn.js",
+    "houseplan-assets/header-actions-menu-B29l0ka6.js",
+    "houseplan-assets/houseplan-editor-runtime-D8SbdpAN.js",
+    "houseplan-assets/houseplan-onboarding-runtime-BVthbShe.js",
+    "houseplan-assets/hp-color-opacity-BSxWFlGy.js",
+    "houseplan-assets/hp-plan-converter-info-Hxe5qltS.js",
+    "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+    "houseplan-assets/hp-zigbee-topology-overlay-LOtdKiD5.js",
+    "houseplan-assets/iso-device-face-g_5xqTZa.js",
+    "houseplan-assets/iso-scene-geometry-DTZbBKMo.js",
+    "houseplan-assets/json-value-equal-DuIHNeRn.js",
+    "houseplan-assets/lab-models-BqyodwoP.js",
+    "houseplan-assets/led-strip-editor-trbK3Tvj.js",
+    "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+    "houseplan-assets/led-strip-runtime-DbDqbc5h.js",
+    "houseplan-assets/live-interaction-runtime-DBQ2LG_j.js",
+    "houseplan-assets/live-tip-placement-CTgQ3Dc8.js",
+    "houseplan-assets/marker-alert-presentation-B06LY1M5.js",
+    "houseplan-assets/marker-alert-view-runtime-CQX0RQ9r.js",
+    "houseplan-assets/model-finishes-BPqAvEdB.js",
+    "houseplan-assets/moon-runtime-BDRTeH7j.js",
+    "houseplan-assets/namespace-language-DaeONUa5.js",
+    "houseplan-assets/opening-dimensions-DNsjEicy.js",
+    "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+    "houseplan-assets/pdf-export-CJxrQTSK.js",
+    "houseplan-assets/plan-3d-runtime-Dzvpkcv-.js",
+    "houseplan-assets/plan-converter-Bu71cEoZ.js",
+    "houseplan-assets/plan-graph-BGKeJuCc.js",
+    "houseplan-assets/settings-CLEmo0zG.js",
+    "houseplan-assets/settings-select-control-CPIcT2En.js",
+    "houseplan-assets/space-editor-BfkYRV07.js",
+    "houseplan-assets/stored-wall-contact-C9uwqqbw.js",
+    "houseplan-assets/summary-panel-metrics-CmMuI5k6.js",
+    "houseplan-assets/summary-panel-runtime-entry-1rwzdmRk.js",
+    "houseplan-assets/summary-shared-CWDkaf5M.js",
+    "houseplan-assets/view-device-menu-DBL97obS.js",
+    "houseplan-assets/wall-face-graph-iYtV9_VD.js",
+    "houseplan-assets/wall-node-topology-DyFeVSjY.js",
+    "houseplan-assets/zigbee-topology-BXs9pHA-.js",
+    "houseplan-assets/zigbee-topology-runtime-ZcAWxWoe.js"
+  ],
+  "lazyGzipBytes": 1224320,
+  "lazyEditorFiles": [
+    "houseplan-assets/agent-floor-preview-CU5vpxEX.js",
+    "houseplan-assets/backdrop-pick-UqhLYErJ.js",
+    "houseplan-assets/card-editor-validation-Cz3ERgiq.js",
+    "houseplan-assets/context-menu-DFO4nZGD.js",
+    "houseplan-assets/device-contact-basis-lZb5D1UV.js",
+    "houseplan-assets/device-contact-scene-B-FkZrAR.js",
+    "houseplan-assets/device-contact-write-2ZeAvsWe.js",
+    "houseplan-assets/device-inbox-CUpoj_kW.js",
+    "houseplan-assets/editor-DRlUwshR.js",
+    "houseplan-assets/editor-context-menu-adoption-CpmYiywD.js",
+    "houseplan-assets/editor-shared-BgWa7qhJ.js",
+    "houseplan-assets/en-CznotSpC.js",
+    "houseplan-assets/floating-surface-CxzislRI.js",
+    "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+    "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js",
+    "houseplan-assets/graph-optimize-DgGOsNDC.js",
+    "houseplan-assets/graph-seam-opening-Bo_Arq0k.js",
+    "houseplan-assets/houseplan-editor-runtime-D8SbdpAN.js",
+    "houseplan-assets/hp-color-opacity-BSxWFlGy.js",
+    "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+    "houseplan-assets/json-value-equal-DuIHNeRn.js",
+    "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+    "houseplan-assets/marker-alert-presentation-B06LY1M5.js",
+    "houseplan-assets/model-finishes-BPqAvEdB.js",
+    "houseplan-assets/namespace-language-DaeONUa5.js",
+    "houseplan-assets/opening-dimensions-DNsjEicy.js",
+    "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+    "houseplan-assets/plan-converter-Bu71cEoZ.js",
+    "houseplan-assets/plan-graph-BGKeJuCc.js",
+    "houseplan-assets/settings-CLEmo0zG.js",
+    "houseplan-assets/settings-select-control-CPIcT2En.js",
+    "houseplan-assets/stored-wall-contact-C9uwqqbw.js",
+    "houseplan-assets/wall-face-graph-iYtV9_VD.js",
+    "houseplan-assets/zigbee-topology-BXs9pHA-.js"
+  ],
+  "lazyEditorGzipBytes": 571654,
+  "lazyOnboardingFiles": [
+    "houseplan-assets/backdrop-pick-UqhLYErJ.js",
+    "houseplan-assets/floating-surface-CxzislRI.js",
+    "houseplan-assets/houseplan-onboarding-runtime-BVthbShe.js",
+    "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+    "houseplan-assets/namespace-language-DaeONUa5.js",
+    "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+    "houseplan-assets/settings-CLEmo0zG.js",
+    "houseplan-assets/settings-select-control-CPIcT2En.js"
+  ],
+  "lazyOnboardingGzipBytes": 41296,
+  "lazyLocaleFiles": [
+    "houseplan-assets/de-C1qMyh5E.js",
+    "houseplan-assets/fr-tUNxOdJ7.js"
+  ],
+  "lazyLocaleGzipBytes": 67993,
+  "lazyIsometricFiles": [
+    "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+    "houseplan-assets/iso-device-face-g_5xqTZa.js",
+    "houseplan-assets/iso-scene-geometry-DTZbBKMo.js",
+    "houseplan-assets/lab-models-BqyodwoP.js",
+    "houseplan-assets/opening-dimensions-DNsjEicy.js",
+    "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+    "houseplan-assets/plan-3d-runtime-Dzvpkcv-.js"
+  ],
+  "lazyIsometricGzipBytes": 286702,
+  "lazyFurnitureArtFiles": [
+    "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js"
+  ],
+  "lazyFurnitureArtGzipBytes": 17122,
+  "lazyPdfFiles": [
+    "houseplan-assets/floating-surface-CxzislRI.js",
+    "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js",
+    "houseplan-assets/hp-color-opacity-BSxWFlGy.js",
+    "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+    "houseplan-assets/pdf-export-CJxrQTSK.js",
+    "houseplan-assets/settings-select-control-CPIcT2En.js"
+  ],
+  "lazyPdfGzipBytes": 146144,
+  "lazyMoonFiles": [
+    "houseplan-assets/moon-runtime-BDRTeH7j.js"
+  ],
+  "lazyMoonGzipBytes": 11754,
+  "lazyLedFiles": [
+    "houseplan-assets/led-strip-field-R_JhIHvj.js",
+    "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+    "houseplan-assets/led-strip-runtime-DbDqbc5h.js"
+  ],
+  "lazyLedGzipBytes": 12558,
+  "lazyLedEditorFiles": [
+    "houseplan-assets/led-strip-editor-trbK3Tvj.js",
+    "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+    "houseplan-assets/namespace-language-DaeONUa5.js"
+  ],
+  "lazyLedEditorGzipBytes": 11406,
+  "lazyNamespaceLocaleFiles": [
+    "houseplan-assets/led-de-C3MDQl3n.js",
+    "houseplan-assets/led-fr-C-siFb9l.js",
+    "houseplan-assets/led-ru-_0V5PyYq.js",
+    "houseplan-assets/settings-de-Uy4cGbba.js",
+    "houseplan-assets/settings-fr-GPUaFa8r.js",
+    "houseplan-assets/settings-ru-54nKX0ok.js",
+    "houseplan-assets/support-de-BCj-22ON.js",
+    "houseplan-assets/support-fr-ChN1_GLz.js",
+    "houseplan-assets/support-ru-DwKsCKhc.js",
+    "houseplan-assets/tools-de-Dthh_CO_.js",
+    "houseplan-assets/tools-fr-KvYDa9XQ.js",
+    "houseplan-assets/tools-ru-CuOwrLjZ.js",
+    "houseplan-assets/topology-de-4m9XObRq.js",
+    "houseplan-assets/topology-fr-sHa1XCwi.js",
+    "houseplan-assets/topology-ru-BRrHWaRt.js"
+  ],
+  "lazyNamespaceLocaleGzipBytes": 87189,
+  "files": [
+    {
+      "path": "houseplan-assets/agent-floor-preview-CU5vpxEX.js",
+      "sha256": "2b329bb531a304c18114a15f258d59a11b06147e64c44fd12cddcc91c1495705",
+      "rawBytes": 1582,
+      "gzipBytes": 932,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/lit-element-qiWp9e3H.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/backdrop-pick-UqhLYErJ.js",
+      "sha256": "f3fc8aa061cb960c05f40dcb64babe4de212d208aab6ee21eada327c8290a0a8",
+      "rawBytes": 56385,
+      "gzipBytes": 17861,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/settings-CLEmo0zG.js",
+        "houseplan-assets/settings-select-control-CPIcT2En.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/backup-archive-client-DxOBoy5m.js",
+      "sha256": "cf136eee8b302a0a7870defb14722781c6ad123dea2c9812ead24cd8cdb57d76",
+      "rawBytes": 10439,
+      "gzipBytes": 3893,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/BufferGeometryUtils-CgYze3A1.js",
+      "sha256": "852acb3ce6451e0c3d98eeaaafe0af6fab6e36ae51f02cd3ec0615a28f7aae6b",
+      "rawBytes": 6434,
+      "gzipBytes": 1981,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lab-models-BqyodwoP.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/card-editor-validation-Cz3ERgiq.js",
+      "sha256": "18d62ecac6afdfdaf300c0e85c6ec7f469fdd4567e41ccc69d0b4f2c34650428",
+      "rawBytes": 1077,
+      "gzipBytes": 582,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/chrome-tooltip-BhCQ6AnN.js",
+      "sha256": "32976cc8b94a74684dc1129c57cb2b995ad750bbb5af93c20c0814886590978b",
+      "rawBytes": 3220,
+      "gzipBytes": 1295,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/context-menu-DFO4nZGD.js",
+      "sha256": "d1eb7078e0cfefdeeb5c33d21f608c4eb0a9aae2a8dbfea7901fb9f1763821de",
+      "rawBytes": 6392,
+      "gzipBytes": 2234,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/ref-D7CX72AV.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/de-C1qMyh5E.js",
+      "sha256": "b995406cb5970b1744064b9d024f5bc99e394e2ec9d0895d341bc267e360f5be",
+      "rawBytes": 114922,
+      "gzipBytes": 34265,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/device-contact-basis-lZb5D1UV.js",
+      "sha256": "a2ccf0c178486fd1988bd9746f12aa55c793773b58ae934bd616a193de49f063",
+      "rawBytes": 1330,
+      "gzipBytes": 737,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/device-contact-floor-C5G5YMgU.js",
+      "sha256": "2fdd0c488b5995a8cab2dd2882cbcfcc843448ac8f78d29bb9ea6d3f6f001039",
+      "rawBytes": 1534,
+      "gzipBytes": 951,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+      "sha256": "8fb0832c0df9edc41092ad7f23bca99d9562d6403c1fc3eee8668705594ad346",
+      "rawBytes": 308093,
+      "gzipBytes": 86242,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/de-C1qMyh5E.js",
+        "houseplan-assets/fr-tUNxOdJ7.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/device-contact-scene-B-FkZrAR.js",
+      "sha256": "800c2e83333d894dafa12a246a74bab24ef67ebaa280e0fd5dcb61a2a54a425b",
+      "rawBytes": 3010,
+      "gzipBytes": 1262,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/device-contact-write-2ZeAvsWe.js",
+      "sha256": "c795bc5bcaef7db64022c94dc2ce5206296022e1c0890c892893545edd5cf9e0",
+      "rawBytes": 4769,
+      "gzipBytes": 2063,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-basis-lZb5D1UV.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/device-inbox-CUpoj_kW.js",
+      "sha256": "c00f4fc1f1b1459c59a90fb604b9697649ee6a9a53d33cc5589fe1b1384db318",
+      "rawBytes": 6777,
+      "gzipBytes": 2846,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/editor-context-menu-adoption-CpmYiywD.js",
+      "sha256": "7138778624e5e731461a404631d395360c324e25cadee3516a48f1858ff31401",
+      "rawBytes": 3283,
+      "gzipBytes": 1372,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/editor-DRlUwshR.js",
+      "sha256": "acd43b906989760669144c3aee7e7eb15ab738c71508acb133c34f45a0f2e4d3",
+      "rawBytes": 5328,
+      "gzipBytes": 2055,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/card-editor-validation-Cz3ERgiq.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/settings-CLEmo0zG.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/editor-shared-BgWa7qhJ.js",
+      "sha256": "62504bf23dedfcb6bf651fc709ca596607c68058032f14e2f82a6fb74f2c813a",
+      "rawBytes": 48947,
+      "gzipBytes": 17588,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/en-CznotSpC.js",
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/tools-de-Dthh_CO_.js",
+        "houseplan-assets/tools-fr-KvYDa9XQ.js",
+        "houseplan-assets/tools-ru-CuOwrLjZ.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/en-CznotSpC.js",
+      "sha256": "246e6014a3b154d7849d9e97fa4c630a879b62695b5f78c059f769d9dd8783a8",
+      "rawBytes": 16601,
+      "gzipBytes": 5647,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/floating-surface-CxzislRI.js",
+      "sha256": "316f342adc5e22af09ffbdf048099293846a00e7cef11b49cbbd6a23c3e6b61b",
+      "rawBytes": 1104,
+      "gzipBytes": 579,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/floor-cache-compute-V3opeG2E.js",
+      "sha256": "1df96e922c41a07b97fdec5f7fe89dfa53aca6d0947f20738acf66f34fc03de8",
+      "rawBytes": 2277,
+      "gzipBytes": 1255,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/en-CznotSpC.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js",
+        "houseplan-assets/summary-panel-metrics-CmMuI5k6.js",
+        "houseplan-assets/wall-node-topology-DyFeVSjY.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/floor-worker-cf6cd8d38e429daf.js",
+      "sha256": "cf6cd8d38e429daf0142caf5449ef24e18c7bc018466a2bafea403806b9ac302",
+      "rawBytes": 291937,
+      "gzipBytes": 99218,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/fr-tUNxOdJ7.js",
+      "sha256": "b4980e31254a070d379ce509516107ed0adb3f27d7ca1e1bd653cde1a65732ec",
+      "rawBytes": 117619,
+      "gzipBytes": 33728,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+      "sha256": "35f94229d02df0668d13b8bd0ca7067bce5121b1fa6705cecba0dfdab2922360",
+      "rawBytes": 70291,
+      "gzipBytes": 28475,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js",
+      "sha256": "bb720474d69aaa3086074bdb152aa42ee64724c8b1facbb5fc4698bd35233552",
+      "rawBytes": 52458,
+      "gzipBytes": 17122,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/furniture-volume.generated-uFMRfj3s.js",
+      "sha256": "d98336d2cd3a09c4b7c5cf1cb7cd70f27eebe833130692322fff3de64d535985",
+      "rawBytes": 80183,
+      "gzipBytes": 13464,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/GLTFLoader-Y8p17yLw.js",
+      "sha256": "7517206e90e4f6712f50acb6b165df3a70b4a1a806ab5088f18566c6930c2d62",
+      "rawBytes": 46363,
+      "gzipBytes": 13578,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/BufferGeometryUtils-CgYze3A1.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lab-models-BqyodwoP.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/graph-optimize-DgGOsNDC.js",
+      "sha256": "75ec7a7966b632797089e3fade8d20a8aa2cf909b008932d5b82603352eecfcd",
+      "rawBytes": 8435,
+      "gzipBytes": 3395,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/graph-seam-opening-Bo_Arq0k.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/graph-seam-opening-Bo_Arq0k.js",
+      "sha256": "3baa8b4e53caeff82cec1c28eaaa75cf37d1fe97426a8a8d3a4fbb4f9943d3ca",
+      "rawBytes": 606,
+      "gzipBytes": 425,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/graph-write-change-BlYV1vXn.js",
+      "sha256": "7b41a7524fe72a2adf3871bb0d9ef2c7adf8003ea73f9c43fcaddfb514e69055",
+      "rawBytes": 2331,
+      "gzipBytes": 1118,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/en-CznotSpC.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/header-actions-menu-B29l0ka6.js",
+      "sha256": "ed4ec019b1f2afa05be8542989ae0e1b5dc48589230f29eb0315fc7f223829c0",
+      "rawBytes": 2954,
+      "gzipBytes": 1399,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/context-menu-DFO4nZGD.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/editor-context-menu-adoption-CpmYiywD.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/houseplan-editor-runtime-D8SbdpAN.js",
+      "sha256": "c39ddd1baa9dd7156e7af637ab09ad1389533063b3abff416442dcac63541d75",
+      "rawBytes": 1355286,
+      "gzipBytes": 403171,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/agent-floor-preview-CU5vpxEX.js",
+        "houseplan-assets/backdrop-pick-UqhLYErJ.js",
+        "houseplan-assets/context-menu-DFO4nZGD.js",
+        "houseplan-assets/device-contact-basis-lZb5D1UV.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/device-contact-scene-B-FkZrAR.js",
+        "houseplan-assets/device-contact-write-2ZeAvsWe.js",
+        "houseplan-assets/device-inbox-CUpoj_kW.js",
+        "houseplan-assets/editor-context-menu-adoption-CpmYiywD.js",
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/en-CznotSpC.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+        "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js",
+        "houseplan-assets/graph-optimize-DgGOsNDC.js",
+        "houseplan-assets/graph-seam-opening-Bo_Arq0k.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/hp-color-opacity-BSxWFlGy.js",
+        "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/marker-alert-presentation-B06LY1M5.js",
+        "houseplan-assets/model-finishes-BPqAvEdB.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/opening-dimensions-DNsjEicy.js",
+        "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+        "houseplan-assets/plan-converter-Bu71cEoZ.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/settings-CLEmo0zG.js",
+        "houseplan-assets/settings-select-control-CPIcT2En.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js",
+        "houseplan-assets/wall-face-graph-iYtV9_VD.js",
+        "houseplan-assets/zigbee-topology-BXs9pHA-.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/backup-archive-client-DxOBoy5m.js",
+        "houseplan-assets/graph-write-change-BlYV1vXn.js",
+        "houseplan-assets/marker-deletion-BHlXTT5_.js",
+        "houseplan-assets/marker-deletion-BHlXTT5_.js",
+        "houseplan-assets/marker-deletion-BHlXTT5_.js",
+        "houseplan-assets/marker-deletion-BHlXTT5_.js",
+        "houseplan-assets/marker-deletion-BHlXTT5_.js",
+        "houseplan-assets/optimize-plans-dialog-8WnJpF9r.js",
+        "houseplan-assets/plan-optimizer-DXKoxJRq.js",
+        "houseplan-assets/support-de-BCj-22ON.js",
+        "houseplan-assets/support-diagnostics-r6P1JSqB.js",
+        "houseplan-assets/support-fr-ChN1_GLz.js",
+        "houseplan-assets/support-ru-DwKsCKhc.js",
+        "houseplan-assets/wall-node-card-adapter-C87fRola.js",
+        "houseplan-assets/zigbee-topology-runtime-ZcAWxWoe.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+      "sha256": "10109d2e97fcb0ba8b5f692ef3b6b0a2a5a1c0794204cca955e792765850634c",
+      "rawBytes": 1380593,
+      "gzipBytes": 397433,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/agent-floor-preview-CU5vpxEX.js",
+        "houseplan-assets/chrome-tooltip-BhCQ6AnN.js",
+        "houseplan-assets/device-contact-write-2ZeAvsWe.js",
+        "houseplan-assets/device-contact-write-2ZeAvsWe.js",
+        "houseplan-assets/editor-DRlUwshR.js",
+        "houseplan-assets/floor-cache-compute-V3opeG2E.js",
+        "houseplan-assets/floor-worker-cf6cd8d38e429daf.js",
+        "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js",
+        "houseplan-assets/furniture-volume.generated-uFMRfj3s.js",
+        "houseplan-assets/graph-write-change-BlYV1vXn.js",
+        "houseplan-assets/header-actions-menu-B29l0ka6.js",
+        "houseplan-assets/houseplan-editor-runtime-D8SbdpAN.js",
+        "houseplan-assets/houseplan-onboarding-runtime-BVthbShe.js",
+        "houseplan-assets/hp-plan-converter-info-Hxe5qltS.js",
+        "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+        "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+        "houseplan-assets/hp-zigbee-topology-overlay-LOtdKiD5.js",
+        "houseplan-assets/iso-scene-geometry-DTZbBKMo.js",
+        "houseplan-assets/lab-models-BqyodwoP.js",
+        "houseplan-assets/lab-models-BqyodwoP.js",
+        "houseplan-assets/led-strip-editor-trbK3Tvj.js",
+        "houseplan-assets/led-strip-runtime-DbDqbc5h.js",
+        "houseplan-assets/live-interaction-runtime-DBQ2LG_j.js",
+        "houseplan-assets/marker-alert-view-runtime-CQX0RQ9r.js",
+        "houseplan-assets/model-finishes-BPqAvEdB.js",
+        "houseplan-assets/moon-runtime-BDRTeH7j.js",
+        "houseplan-assets/pdf-export-CJxrQTSK.js",
+        "houseplan-assets/plan-3d-runtime-Dzvpkcv-.js",
+        "houseplan-assets/space-editor-BfkYRV07.js",
+        "houseplan-assets/summary-panel-runtime-entry-1rwzdmRk.js",
+        "houseplan-assets/view-device-menu-DBL97obS.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/houseplan-onboarding-runtime-BVthbShe.js",
+      "sha256": "c30c5c9e2adb5d1a3477661c37835db3ff896d1b65bbcf7c1a69a9da6bb01d15",
+      "rawBytes": 10651,
+      "gzipBytes": 3746,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/backdrop-pick-UqhLYErJ.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/settings-CLEmo0zG.js",
+        "houseplan-assets/settings-select-control-CPIcT2En.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/hp-color-opacity-BSxWFlGy.js",
+      "sha256": "97deaef629836335d4f5d69ba9f8cff98bea54bb3df71fc11cf1c2985affbb6a",
+      "rawBytes": 30313,
+      "gzipBytes": 8048,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/hp-plan-converter-info-Hxe5qltS.js",
+      "sha256": "5be06ae8b7db0b3525a395b703218990ee371b804f401a21609af52f90480d86",
+      "rawBytes": 3119,
+      "gzipBytes": 1487,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-converter-Bu71cEoZ.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+      "sha256": "9134fed0c92125b3861e3b4af7eff7a0f4405728076a6da86a816d324c5cae56",
+      "rawBytes": 13404,
+      "gzipBytes": 4913,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/ref-D7CX72AV.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/hp-zigbee-topology-overlay-LOtdKiD5.js",
+      "sha256": "d254842d5e3d5fa188447df87542b242948300438d6e61587e09d1560cdd5915",
+      "rawBytes": 27765,
+      "gzipBytes": 8619,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/live-tip-placement-CTgQ3Dc8.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/zigbee-topology-BXs9pHA-.js",
+        "houseplan-assets/zigbee-topology-runtime-ZcAWxWoe.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/iso-device-face-g_5xqTZa.js",
+      "sha256": "1f72adbfbea8d2ce28459368a63e1624a43b4384ac52f23de031f64dbe9d824e",
+      "rawBytes": 1622,
+      "gzipBytes": 885,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/iso-scene-geometry-DTZbBKMo.js",
+      "sha256": "14cbf6e927fba2e313868ae7d81f28bb1427619fec8ebe373257790e119404c9",
+      "rawBytes": 49217,
+      "gzipBytes": 17395,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/opening-dimensions-DNsjEicy.js",
+        "houseplan-assets/opening-height-defaults-BXm_mh1_.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/json-value-equal-DuIHNeRn.js",
+      "sha256": "8a15ecbc4ee8b7d07bbaf4171bfcdcf78ecfb5ea6fa150b42fbcb853120aab27",
+      "rawBytes": 499,
+      "gzipBytes": 338,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/lab-models-BqyodwoP.js",
+      "sha256": "eb9f4a419c5e6acb1975b346b542ace7d8e4a7358722cbc54759e6dd5d4942a1",
+      "rawBytes": 649393,
+      "gzipBytes": 162491,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/BufferGeometryUtils-CgYze3A1.js",
+        "houseplan-assets/GLTFLoader-Y8p17yLw.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/led-de-C3MDQl3n.js",
+      "sha256": "f914f7703e54675870a4aa2c41d7565a707d463b5e6d3c0cf0939ddb6f64bf7d",
+      "rawBytes": 2038,
+      "gzipBytes": 970,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/led-fr-C-siFb9l.js",
+      "sha256": "ca58c6361a3193dc35a60a15829dc38e9f8b647cf4cf4d8233acf8c8b27b2b58",
+      "rawBytes": 2019,
+      "gzipBytes": 959,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/led-ru-_0V5PyYq.js",
+      "sha256": "e54e37da0fa12999c06ecc1906ce75b6f6548e28d11af84c8a075526f0f437f7",
+      "rawBytes": 2700,
+      "gzipBytes": 1162,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/led-strip-editor-trbK3Tvj.js",
+      "sha256": "0f7ea40d920b958e90f76805768f5594be458b319971dcc332c471da29a48771",
+      "rawBytes": 23687,
+      "gzipBytes": 8059,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/led-de-C3MDQl3n.js",
+        "houseplan-assets/led-fr-C-siFb9l.js",
+        "houseplan-assets/led-ru-_0V5PyYq.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/led-strip-field-R_JhIHvj.js",
+      "sha256": "ba83968d100508b68f0f5404bedbf3e399534a2ffb8f9ac1e5626b4220f39f88",
+      "rawBytes": 8769,
+      "gzipBytes": 3672,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+      "sha256": "1c32a902a3f465eec2339f9e9850cb92044129633040e519b9c560b845cba16d",
+      "rawBytes": 7055,
+      "gzipBytes": 2913,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/led-strip-runtime-DbDqbc5h.js",
+      "sha256": "f2260b3d7f21836cdee6a0b454d2b49120a7af36c4dd87502571650dd10d1716",
+      "rawBytes": 15455,
+      "gzipBytes": 5973,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/led-strip-field-R_JhIHvj.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/lit-element-qiWp9e3H.js",
+      "sha256": "cbfea1501bbe0e8d2dd108e8a872e541a2eafe02c68ec032b806b5bcb5226931",
+      "rawBytes": 15247,
+      "gzipBytes": 5904,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/live-interaction-runtime-DBQ2LG_j.js",
+      "sha256": "0bff4c114357b97a69e4d3ca62efaee2752f27caba894de01b63b5d7701b195b",
+      "rawBytes": 54669,
+      "gzipBytes": 18406,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-basis-lZb5D1UV.js",
+        "houseplan-assets/device-contact-floor-C5G5YMgU.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/device-contact-scene-B-FkZrAR.js",
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/en-CznotSpC.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/iso-device-face-g_5xqTZa.js",
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/live-tip-placement-CTgQ3Dc8.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/live-tip-placement-CTgQ3Dc8.js",
+      "sha256": "0c630609f98194d83491545888eaf57c4cf05b6f171354b7525408dd3056ee8b",
+      "rawBytes": 1191,
+      "gzipBytes": 681,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/marker-alert-presentation-B06LY1M5.js",
+      "sha256": "8d29d2369ad86ee4339529663acd8bc3df24365e9993dedd470553feebfae29e",
+      "rawBytes": 7665,
+      "gzipBytes": 2981,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/marker-alert-view-runtime-CQX0RQ9r.js",
+      "sha256": "8d1c7b831a4bfc5ce264f4f6fd34f9127508614d68dd2d537009d1a519efb986",
+      "rawBytes": 3623,
+      "gzipBytes": 1573,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/marker-alert-presentation-B06LY1M5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/marker-deletion-BHlXTT5_.js",
+      "sha256": "560e3e9ab79e1a092fde5278fb0d49b6ba07f8975224b9393d74563a7fa5cb5f",
+      "rawBytes": 8028,
+      "gzipBytes": 2916,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/en-CznotSpC.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/model-finishes-BPqAvEdB.js",
+      "sha256": "4df578318ff76fb266b07ce5ce9fa88082af454cb86f2c689c61ca815dad3dd9",
+      "rawBytes": 2648,
+      "gzipBytes": 1437,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/furniture-patterns-BrBC-lZx.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/moon-runtime-BDRTeH7j.js",
+      "sha256": "9136f80bcdbc57a05ae756bedf2818fb22e1451cb6afbad9b14d65217f2c95fe",
+      "rawBytes": 30391,
+      "gzipBytes": 11754,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/lit-element-qiWp9e3H.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/namespace-language-DaeONUa5.js",
+      "sha256": "35737b0ba1a9dadaf70e6eca2f26011e58259f8c41eb183f9dcb1872509f3fe3",
+      "rawBytes": 772,
+      "gzipBytes": 434,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/open-spans-BgPHcjjz.js",
+      "sha256": "52a8dbc9bc05aa600c3fca7ca7d3f300e8f0e70176e753334f76655dd5c6fb75",
+      "rawBytes": 127723,
+      "gzipBytes": 43649,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/opening-dimensions-DNsjEicy.js",
+      "sha256": "74a364c852e570983368bb48fcb06ef4033f30679769e97ff314398479e9a69c",
+      "rawBytes": 6124,
+      "gzipBytes": 2587,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/open-spans-BgPHcjjz.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+      "sha256": "491362649a7b21457c8ad05e93a9be6c0d26767b5f8e68b80bf10805e7d3f1d7",
+      "rawBytes": 565,
+      "gzipBytes": 348,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/optimize-plans-dialog-8WnJpF9r.js",
+      "sha256": "d5a2d58b93726b07551e6282728e8f59dfb96bcb3a4025762868eaaddb64ae53",
+      "rawBytes": 29118,
+      "gzipBytes": 7262,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/pdf-export-CJxrQTSK.js",
+      "sha256": "fc75ec8c3f7d05f459bc35b1de2b7d2dbfe024f9f78cc10be9cbe6a21bb9a204",
+      "rawBytes": 250969,
+      "gzipBytes": 115063,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/hp-color-opacity-BSxWFlGy.js",
+        "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/settings-select-control-CPIcT2En.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/plan-3d-runtime-Dzvpkcv-.js",
+      "sha256": "e74cb6a111a131376e980eb97d514ae87eb6d2cb0b826db4d5ec97d427d887b6",
+      "rawBytes": 223361,
+      "gzipBytes": 74521,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/iso-device-face-g_5xqTZa.js",
+        "houseplan-assets/iso-scene-geometry-DTZbBKMo.js",
+        "houseplan-assets/lab-models-BqyodwoP.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/opening-dimensions-DNsjEicy.js",
+        "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/plan-converter-Bu71cEoZ.js",
+      "sha256": "26b17512d724ef7503343990814c29dd113c74c1d772ef5023fdf1e601f0446f",
+      "rawBytes": 438,
+      "gzipBytes": 350,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/plan-graph-BGKeJuCc.js",
+      "sha256": "709bc19e10657be6ca71f4038b121a6531a57effef7a4bea823198b5cdd18257",
+      "rawBytes": 37656,
+      "gzipBytes": 13122,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/plan-optimizer-DXKoxJRq.js",
+      "sha256": "123a9612466d9da2b50b4fa732cffe404f825595324835042225315626d2cdab",
+      "rawBytes": 35440,
+      "gzipBytes": 12864,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-basis-lZb5D1UV.js",
+        "houseplan-assets/device-contact-floor-C5G5YMgU.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/device-contact-scene-B-FkZrAR.js",
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/en-CznotSpC.js",
+        "houseplan-assets/graph-optimize-DgGOsNDC.js",
+        "houseplan-assets/graph-seam-opening-Bo_Arq0k.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js",
+        "houseplan-assets/wall-face-graph-iYtV9_VD.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/ref-D7CX72AV.js",
+      "sha256": "b3d92bee154ea7814d9e99a68565a2f57fde1802205f8baba2091afba8a4f6e3",
+      "rawBytes": 5889,
+      "gzipBytes": 2490,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/lit-element-qiWp9e3H.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/render-exact-BCS4DAJj.js",
+      "sha256": "35e36f3c588d0208832701a6cedcf53fa5e41e432bd5b13488cc7bf3e568311f",
+      "rawBytes": 49806,
+      "gzipBytes": 17977,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/settings-CLEmo0zG.js",
+      "sha256": "61cd9838e5c6f0d56456f5cd52fb65012e54c78d35f710c960ea8fba729c055e",
+      "rawBytes": 41335,
+      "gzipBytes": 12996,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/settings-de-Uy4cGbba.js",
+        "houseplan-assets/settings-fr-GPUaFa8r.js",
+        "houseplan-assets/settings-ru-54nKX0ok.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/settings-de-Uy4cGbba.js",
+      "sha256": "566e0ecd15b099e803938adea9c00abe9247793e022e49552590e609a30bb2d4",
+      "rawBytes": 44919,
+      "gzipBytes": 14093,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/settings-fr-GPUaFa8r.js",
+      "sha256": "9d42777565e101978f170d433fb7c648154b961cd0758dc282cfb46c096106b2",
+      "rawBytes": 46349,
+      "gzipBytes": 13912,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/settings-ru-54nKX0ok.js",
+      "sha256": "10148dc55f5e5074c43bd8e113f94f84b2c9e0c6a1366d4e6aa036779a1a7e20",
+      "rawBytes": 64708,
+      "gzipBytes": 16319,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/settings-select-control-CPIcT2En.js",
+      "sha256": "83b942f544bddf20e746a4dcd8dbf4120c8dd5f3c1bfafe3c375c47e777f1e8f",
+      "rawBytes": 592,
+      "gzipBytes": 419,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/lit-element-qiWp9e3H.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/space-editor-BfkYRV07.js",
+      "sha256": "39c6eaa586811ce0d1b29f0b5f323bc44383d7e4c4e82a284e1c19e499e13b35",
+      "rawBytes": 3233,
+      "gzipBytes": 1408,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/card-editor-validation-Cz3ERgiq.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/settings-CLEmo0zG.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/stored-wall-contact-C9uwqqbw.js",
+      "sha256": "3964e07485b51bbc353609d5b25b1b1d3b42ce8f9de856419362ec53fe1cc603",
+      "rawBytes": 1238,
+      "gzipBytes": 674,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/summary-panel-editor-BkaBU7hZ.js",
+      "sha256": "2e3511286d203627e0074a7c04e6b1ddf4c5a1490e6a31b08d01ebcc37f092df",
+      "rawBytes": 17820,
+      "gzipBytes": 4162,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/summary-shared-CWDkaf5M.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/summary-panel-metrics-CmMuI5k6.js",
+      "sha256": "2678625e4bae00e2faa97a6aeaaa92537ab9760196dc39af8a1bfecb482fc0ee",
+      "rawBytes": 3244,
+      "gzipBytes": 1593,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/summary-panel-runtime-entry-1rwzdmRk.js",
+      "sha256": "8344fb07ae0b18de380f3a3310a8433311e1b961569d9babf278ccfe929fd2ef",
+      "rawBytes": 60054,
+      "gzipBytes": 17575,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/summary-shared-CWDkaf5M.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/summary-panel-editor-BkaBU7hZ.js",
+        "houseplan-assets/summary-panel-metrics-CmMuI5k6.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/summary-shared-CWDkaf5M.js",
+      "sha256": "29ce68afce49c6887ccdaeb6852d8df3321ab60f63fb4e0d4d0c4cfe11be9d72",
+      "rawBytes": 10191,
+      "gzipBytes": 4407,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/lit-element-qiWp9e3H.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/support-de-BCj-22ON.js",
+      "sha256": "9df20e88ca968581a612c04b90e1147f9278d376026486e0a071c9615bb39f55",
+      "rawBytes": 7695,
+      "gzipBytes": 2866,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/support-diagnostics-r6P1JSqB.js",
+      "sha256": "ac06faeef000ef3f1221a877fa9b9f717e15e0b18f64c4659583c5b9a7278f4e",
+      "rawBytes": 9447,
+      "gzipBytes": 4081,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/support-fr-ChN1_GLz.js",
+      "sha256": "d224b98b28b61594156d098935dfbc15f25929e1ba8d6fa471acde465d492e32",
+      "rawBytes": 7938,
+      "gzipBytes": 2925,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/support-ru-DwKsCKhc.js",
+      "sha256": "7a91f75ed449c5a9d60b136f3df8bc50adac57b783bb5c1fed1e06ccd17b3ca0",
+      "rawBytes": 10627,
+      "gzipBytes": 3465,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/tools-de-Dthh_CO_.js",
+      "sha256": "c56019d7baab7906f7a142bad611844bfd2f524c9fa243a547316339fbaa494f",
+      "rawBytes": 18164,
+      "gzipBytes": 6159,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/tools-fr-KvYDa9XQ.js",
+      "sha256": "609a1f58319b620ce3630fcda6c3ab1d4a42cf8483841db01ecd5c3bce9d34aa",
+      "rawBytes": 18328,
+      "gzipBytes": 6052,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/tools-ru-CuOwrLjZ.js",
+      "sha256": "1c3055caf6e2bc1d0a61df75817df65533cb1e4260da47b40cf638e03a8c1446",
+      "rawBytes": 25527,
+      "gzipBytes": 7276,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/topology-de-4m9XObRq.js",
+      "sha256": "f9a70845324629ab834bbfa4eaa2b40b8291f45957bedc09bfa0f0350f746c5d",
+      "rawBytes": 9119,
+      "gzipBytes": 3496,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/topology-fr-sHa1XCwi.js",
+      "sha256": "0611fde832edbf606115d28f5a9c272f934d0d836323254d4e4f36d7705d14ab",
+      "rawBytes": 9220,
+      "gzipBytes": 3453,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/topology-ru-BRrHWaRt.js",
+      "sha256": "25132d5b204e8de3a6fcd01841e662d08a35f8776c8a975422b72b7222b1a422",
+      "rawBytes": 12750,
+      "gzipBytes": 4082,
+      "isEntry": false,
+      "imports": [],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/view-device-menu-DBL97obS.js",
+      "sha256": "03491f424f56829bd5c79ceeeec86bb72c640fec35fba52c96cb380a131c5dc6",
+      "rawBytes": 4166,
+      "gzipBytes": 1718,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/context-menu-DFO4nZGD.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/device-inbox-CUpoj_kW.js",
+        "houseplan-assets/editor-context-menu-adoption-CpmYiywD.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/wall-face-graph-iYtV9_VD.js",
+      "sha256": "ab5a43cd1f586d0b15f6556ed66667c2cf748842b3b629d02d5979734100ffcc",
+      "rawBytes": 9878,
+      "gzipBytes": 3794,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/wall-node-card-adapter-C87fRola.js",
+      "sha256": "7c0c0316ad18313fe7e6f033294c64841c3b2f34ae0e998064f00175eea8c935",
+      "rawBytes": 74751,
+      "gzipBytes": 24634,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/context-menu-DFO4nZGD.js",
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/en-CznotSpC.js",
+        "houseplan-assets/floating-surface-CxzislRI.js",
+        "houseplan-assets/graph-seam-opening-Bo_Arq0k.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/json-value-equal-DuIHNeRn.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/stored-wall-contact-C9uwqqbw.js",
+        "houseplan-assets/wall-node-topology-DyFeVSjY.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/wall-node-topology-DyFeVSjY.js",
+      "sha256": "f500e3b54ab0411959ca2e4e7d4cd0065f60fdd25541d13235c9813aeb986786",
+      "rawBytes": 14228,
+      "gzipBytes": 5557,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/editor-shared-BgWa7qhJ.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/plan-graph-BGKeJuCc.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-assets/zigbee-topology-BXs9pHA-.js",
+      "sha256": "97bd31deec0502c7b445e0fe36399cd0a76acfe905f9c9a0a4b0bf748b9f3469",
+      "rawBytes": 22035,
+      "gzipBytes": 7954,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js"
+      ],
+      "dynamicImports": [
+        "houseplan-assets/topology-de-4m9XObRq.js",
+        "houseplan-assets/topology-fr-sHa1XCwi.js",
+        "houseplan-assets/topology-ru-BRrHWaRt.js"
+      ]
+    },
+    {
+      "path": "houseplan-assets/zigbee-topology-runtime-ZcAWxWoe.js",
+      "sha256": "70926226b40224c270d0c046b2c5abd195d7cf8158a4ef891de2e9ec5d036a0c",
+      "rawBytes": 8322,
+      "gzipBytes": 3062,
+      "isEntry": false,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/namespace-language-DaeONUa5.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js",
+        "houseplan-assets/zigbee-topology-BXs9pHA-.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-card.js",
+      "sha256": "886cc418b1d5ae974f7b4bc1e58b99099a8b8e5c98ad3a84afde89b151026927",
+      "rawBytes": 2610,
+      "gzipBytes": 1362,
+      "isEntry": true,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    },
+    {
+      "path": "houseplan-panel.js",
+      "sha256": "6dc0c3874d2ec7c13f0318801bcbd6301d5f412da03eb61abed24c30a2010eac",
+      "rawBytes": 8428,
+      "gzipBytes": 3441,
+      "isEntry": true,
+      "imports": [
+        "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+        "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+        "houseplan-assets/lit-element-qiWp9e3H.js",
+        "houseplan-assets/open-spans-BgPHcjjz.js",
+        "houseplan-assets/ref-D7CX72AV.js",
+        "houseplan-assets/render-exact-BCS4DAJj.js"
+      ],
+      "dynamicImports": []
+    }
+  ],
+  "encodings": [
+    {
+      "source": "houseplan-assets/agent-floor-preview-CU5vpxEX.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/agent-floor-preview-CU5vpxEX.js",
+      "sha256": "ba2bb1b0a6919f522f5fb1c3f54bb62c7ef5be7de4a2b621938baafbf7ebfe1f",
+      "bytes": 932
+    },
+    {
+      "source": "houseplan-assets/backdrop-pick-UqhLYErJ.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/backdrop-pick-UqhLYErJ.js",
+      "sha256": "f8430be02c40b78658941de3d7eef8858aa42aeefd455384eccf957d0d4cad74",
+      "bytes": 17861
+    },
+    {
+      "source": "houseplan-assets/backup-archive-client-DxOBoy5m.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/backup-archive-client-DxOBoy5m.js",
+      "sha256": "44650a5ae0b5cc0f2f66f41f7f06bff441a79d9a14609726f6a0b993e929ef8e",
+      "bytes": 3893
+    },
+    {
+      "source": "houseplan-assets/BufferGeometryUtils-CgYze3A1.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/BufferGeometryUtils-CgYze3A1.js",
+      "sha256": "a1e7ed435cfbb067ded7385da0c5191032d3a1d10f5c3c3087d3600afb3296d3",
+      "bytes": 1981
+    },
+    {
+      "source": "houseplan-assets/card-editor-validation-Cz3ERgiq.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/card-editor-validation-Cz3ERgiq.js",
+      "sha256": "b5158fcc6ba6a750b675583520fd057e8464f6f5fc485804803f04b08b23b150",
+      "bytes": 582
+    },
+    {
+      "source": "houseplan-assets/chrome-tooltip-BhCQ6AnN.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/chrome-tooltip-BhCQ6AnN.js",
+      "sha256": "e0227cf1ac19b05c81659e765f01981716c833d8a9a76c7192efe0b3c36ea04d",
+      "bytes": 1295
+    },
+    {
+      "source": "houseplan-assets/context-menu-DFO4nZGD.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/context-menu-DFO4nZGD.js",
+      "sha256": "9dce135d443d2800aa2fffb7241c28ea2ede1ae62d0ca130882bf90555f997b3",
+      "bytes": 2234
+    },
+    {
+      "source": "houseplan-assets/de-C1qMyh5E.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/de-C1qMyh5E.js",
+      "sha256": "71f597c198890b322ff1c76e47a28309c96fd9ff1725db0345386d0df66d097d",
+      "bytes": 34265
+    },
+    {
+      "source": "houseplan-assets/device-contact-basis-lZb5D1UV.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/device-contact-basis-lZb5D1UV.js",
+      "sha256": "17b3e069c75da13ad8c02683b9354be678d9fdc1bbe759cfe7faf29fe77590ca",
+      "bytes": 737
+    },
+    {
+      "source": "houseplan-assets/device-contact-floor-C5G5YMgU.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/device-contact-floor-C5G5YMgU.js",
+      "sha256": "eb668df2d4ad2f878374fada1fc4b75868cc26602d37d7abba191ddf2e0fad04",
+      "bytes": 951
+    },
+    {
+      "source": "houseplan-assets/device-contact-geometry-bpV6a-Vi.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/device-contact-geometry-bpV6a-Vi.js",
+      "sha256": "e27ddaa813893c86ba6aa8badeebbf321160bc5c51307b2f0f170a964e8ff119",
+      "bytes": 86242
+    },
+    {
+      "source": "houseplan-assets/device-contact-scene-B-FkZrAR.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/device-contact-scene-B-FkZrAR.js",
+      "sha256": "ae296402ea47b8865e4a69b8ab96b2686de7a09ff3d70695c0830879084dd451",
+      "bytes": 1262
+    },
+    {
+      "source": "houseplan-assets/device-contact-write-2ZeAvsWe.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/device-contact-write-2ZeAvsWe.js",
+      "sha256": "c2276bdb49beff2f392813581fe85b8819b9372eb617fe3e05a7b2b1aea02d88",
+      "bytes": 2063
+    },
+    {
+      "source": "houseplan-assets/device-inbox-CUpoj_kW.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/device-inbox-CUpoj_kW.js",
+      "sha256": "dd2f6f75df338b7a3da76f3311931d931b565e96da0ec345df1b05cec18e0dba",
+      "bytes": 2846
+    },
+    {
+      "source": "houseplan-assets/editor-context-menu-adoption-CpmYiywD.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/editor-context-menu-adoption-CpmYiywD.js",
+      "sha256": "d21adc74218be1942a69afa4496e909874275547c37e2318bacd30f3b244dc9a",
+      "bytes": 1372
+    },
+    {
+      "source": "houseplan-assets/editor-DRlUwshR.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/editor-DRlUwshR.js",
+      "sha256": "323df1d38ee7e64f99575c0ad022bd52efd25159a5f97600754fd8cab2c9fc41",
+      "bytes": 2055
+    },
+    {
+      "source": "houseplan-assets/editor-shared-BgWa7qhJ.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/editor-shared-BgWa7qhJ.js",
+      "sha256": "1456db856441efe8caaa6f534d85f920ef8f26321a262878481f073d763a0195",
+      "bytes": 17588
+    },
+    {
+      "source": "houseplan-assets/en-CznotSpC.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/en-CznotSpC.js",
+      "sha256": "227a57db7aa1dd3d97eea792ce1fb80fdc71f8378d7e2c9f521299906fdaf04b",
+      "bytes": 5647
+    },
+    {
+      "source": "houseplan-assets/floating-surface-CxzislRI.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/floating-surface-CxzislRI.js",
+      "sha256": "7989d86c8c8e917fe9ebcc7c0acc7b9da35ca5749ea912d00480f484e549693b",
+      "bytes": 579
+    },
+    {
+      "source": "houseplan-assets/floor-cache-compute-V3opeG2E.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/floor-cache-compute-V3opeG2E.js",
+      "sha256": "6b1d80c25fe0c59adbce14d56b88197ee00a0cc1e2be02d86fb3e718a3bd6ef7",
+      "bytes": 1255
+    },
+    {
+      "source": "houseplan-assets/floor-worker-cf6cd8d38e429daf.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/floor-worker-cf6cd8d38e429daf.js",
+      "sha256": "6849750fb35281286b00390232cd13f8699abce0c8356ca9ed2105960e64af50",
+      "bytes": 99218
+    },
+    {
+      "source": "houseplan-assets/fr-tUNxOdJ7.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/fr-tUNxOdJ7.js",
+      "sha256": "dcf629a7c64850322b04452d7f3390a60e5add43692d7c7a16b8b317fd0e2be9",
+      "bytes": 33728
+    },
+    {
+      "source": "houseplan-assets/furniture-patterns-BrBC-lZx.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/furniture-patterns-BrBC-lZx.js",
+      "sha256": "493906edb98df56c6db8022ffb7ad15aa9f1a2a56c497aae4f432728e22ed8ce",
+      "bytes": 28475
+    },
+    {
+      "source": "houseplan-assets/furniture-plan-art.generated-DM0fqvjx.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/furniture-plan-art.generated-DM0fqvjx.js",
+      "sha256": "3d2ad623c105c59f373f75c756ea2db435b8c5e8bfc0c324c9094d1078415ee0",
+      "bytes": 17122
+    },
+    {
+      "source": "houseplan-assets/furniture-volume.generated-uFMRfj3s.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/furniture-volume.generated-uFMRfj3s.js",
+      "sha256": "70c75d9c973f47f5584e6dabedcdb24303d5322ab2a073e9233db81c38c6e4ca",
+      "bytes": 13464
+    },
+    {
+      "source": "houseplan-assets/GLTFLoader-Y8p17yLw.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/GLTFLoader-Y8p17yLw.js",
+      "sha256": "ee3ef63cb7cf67e79d00ca63173dc0290b89be04166b0c60c4bf8c9572db46f0",
+      "bytes": 13578
+    },
+    {
+      "source": "houseplan-assets/graph-optimize-DgGOsNDC.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/graph-optimize-DgGOsNDC.js",
+      "sha256": "8ab7480d797455c37e44e33286d638e4b8f1e617f6029853747b23bf1bc351a3",
+      "bytes": 3395
+    },
+    {
+      "source": "houseplan-assets/graph-seam-opening-Bo_Arq0k.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/graph-seam-opening-Bo_Arq0k.js",
+      "sha256": "03bb124e1ee5f4653ffb8a650924b89e3bbf4dd51f4e775d67bea9c3b03ac7e5",
+      "bytes": 425
+    },
+    {
+      "source": "houseplan-assets/graph-write-change-BlYV1vXn.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/graph-write-change-BlYV1vXn.js",
+      "sha256": "97c1b0f51447caf8b77e7af86d1bc08a8b23cda003b4fcab830d8e256d1edcdb",
+      "bytes": 1118
+    },
+    {
+      "source": "houseplan-assets/header-actions-menu-B29l0ka6.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/header-actions-menu-B29l0ka6.js",
+      "sha256": "03884c6586e6df2144489c726320b0e531e2f5ece77f9f7bb4596b5882639a2c",
+      "bytes": 1399
+    },
+    {
+      "source": "houseplan-assets/houseplan-editor-runtime-D8SbdpAN.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/houseplan-editor-runtime-D8SbdpAN.js",
+      "sha256": "514b27baa66e974273eb2c5adf28633089bb0c3ef8c41c08d5685bf5b5a7c81f",
+      "bytes": 403171
+    },
+    {
+      "source": "houseplan-assets/houseplan-ha-card-entry-CyHfsOGu.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/houseplan-ha-card-entry-CyHfsOGu.js",
+      "sha256": "fd484d9ac125d142848b97f3d56be91fb36651a3f1fced9100ae7157e001f9fc",
+      "bytes": 397433
+    },
+    {
+      "source": "houseplan-assets/houseplan-onboarding-runtime-BVthbShe.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/houseplan-onboarding-runtime-BVthbShe.js",
+      "sha256": "15dbe0a995e17eb0dd28e8b7ac4057ee99fe89fc5686f89949f5f95177c19b9a",
+      "bytes": 3746
+    },
+    {
+      "source": "houseplan-assets/hp-color-opacity-BSxWFlGy.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/hp-color-opacity-BSxWFlGy.js",
+      "sha256": "99289792c80d8acaf203935864b333665fd19c79b77e2e30ef996263957c9869",
+      "bytes": 8048
+    },
+    {
+      "source": "houseplan-assets/hp-plan-converter-info-Hxe5qltS.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/hp-plan-converter-info-Hxe5qltS.js",
+      "sha256": "f21c63ba6d9a95ddf24e402514cca41a23fc37eb7d9f6603a44d47ec7e28ba4c",
+      "bytes": 1487
+    },
+    {
+      "source": "houseplan-assets/hp-settings-select-uOG6NXHh.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/hp-settings-select-uOG6NXHh.js",
+      "sha256": "e4655dd944a1f9fa20977dcbbde1bd0362613be39fa8cdfca6d0ea9f6d7bb877",
+      "bytes": 4913
+    },
+    {
+      "source": "houseplan-assets/hp-zigbee-topology-overlay-LOtdKiD5.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/hp-zigbee-topology-overlay-LOtdKiD5.js",
+      "sha256": "b7de723ff7548952f59e6730c8f7ce59dfbbfd630feb1945999a5ba288ae9524",
+      "bytes": 8619
+    },
+    {
+      "source": "houseplan-assets/iso-device-face-g_5xqTZa.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/iso-device-face-g_5xqTZa.js",
+      "sha256": "a98a8e98d26e33d549ea8f9637633e6d3aae17661d83600aa16ebce1bde0758a",
+      "bytes": 885
+    },
+    {
+      "source": "houseplan-assets/iso-scene-geometry-DTZbBKMo.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/iso-scene-geometry-DTZbBKMo.js",
+      "sha256": "360ae4e72995397bb385cdbc8a920967056784f626399ae8034a891e0b618004",
+      "bytes": 17395
+    },
+    {
+      "source": "houseplan-assets/json-value-equal-DuIHNeRn.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/json-value-equal-DuIHNeRn.js",
+      "sha256": "3363f858780611c3b3e4eaecfd843c2c7ad1532c8bb44048a5ef94bb2022df95",
+      "bytes": 338
+    },
+    {
+      "source": "houseplan-assets/lab-models-BqyodwoP.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/lab-models-BqyodwoP.js",
+      "sha256": "168da2efc0776884e4844a3eb0922b6970f1e7c4357e72fe077b0c471bd1255d",
+      "bytes": 162491
+    },
+    {
+      "source": "houseplan-assets/led-de-C3MDQl3n.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/led-de-C3MDQl3n.js",
+      "sha256": "a92a77f0c71826ebdf801d9298f86f4e957822b274796d897d919970b4d97287",
+      "bytes": 970
+    },
+    {
+      "source": "houseplan-assets/led-fr-C-siFb9l.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/led-fr-C-siFb9l.js",
+      "sha256": "ebc4432481b6d08656ace00d51858bb59c5ded952ddb9f26adf2d4739712eb23",
+      "bytes": 959
+    },
+    {
+      "source": "houseplan-assets/led-ru-_0V5PyYq.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/led-ru-_0V5PyYq.js",
+      "sha256": "91bc3cc28fe58a00235f4c4fe0d43c5f6220698c3d449a6ca2f1f12d15ea1a84",
+      "bytes": 1162
+    },
+    {
+      "source": "houseplan-assets/led-strip-editor-trbK3Tvj.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/led-strip-editor-trbK3Tvj.js",
+      "sha256": "69e95488c12308049b14016658ce67e8179444ab289f9b4e752e251a17866f5b",
+      "bytes": 8059
+    },
+    {
+      "source": "houseplan-assets/led-strip-field-R_JhIHvj.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/led-strip-field-R_JhIHvj.js",
+      "sha256": "7a60217abccd0816967773e7cefdf9e0199c846f1b002b805952a829217ae4a2",
+      "bytes": 3672
+    },
+    {
+      "source": "houseplan-assets/led-strip-geometry-YOgTS_hc.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/led-strip-geometry-YOgTS_hc.js",
+      "sha256": "6dc08b14ea246392fef332e56396ff7b84e4ebac4fde010f3cec6f2a07fa7adf",
+      "bytes": 2913
+    },
+    {
+      "source": "houseplan-assets/led-strip-runtime-DbDqbc5h.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/led-strip-runtime-DbDqbc5h.js",
+      "sha256": "c9f3fdcbaa5cc2489406086b509761a79b1e3384178915b0822faac3ee4b2fd8",
+      "bytes": 5973
+    },
+    {
+      "source": "houseplan-assets/lit-element-qiWp9e3H.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/lit-element-qiWp9e3H.js",
+      "sha256": "12e9f981285c10268251156c54fdc874a3a27f68e769764b4061fe3e38b1cc8f",
+      "bytes": 5904
+    },
+    {
+      "source": "houseplan-assets/live-interaction-runtime-DBQ2LG_j.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/live-interaction-runtime-DBQ2LG_j.js",
+      "sha256": "24b2caa1676d1d4579dc308edde423ec35a25282c90c2089f2cc53af74473b2e",
+      "bytes": 18406
+    },
+    {
+      "source": "houseplan-assets/live-tip-placement-CTgQ3Dc8.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/live-tip-placement-CTgQ3Dc8.js",
+      "sha256": "002b7d8c7558a62dbf4ef403dc94f6f37a06c34f18f17eca61d69e236f0dbe20",
+      "bytes": 681
+    },
+    {
+      "source": "houseplan-assets/marker-alert-presentation-B06LY1M5.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/marker-alert-presentation-B06LY1M5.js",
+      "sha256": "3c0f1d1a1566d15813089cb19c04c4272812774c2d5a3e9a9a1f6995166530c4",
+      "bytes": 2981
+    },
+    {
+      "source": "houseplan-assets/marker-alert-view-runtime-CQX0RQ9r.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/marker-alert-view-runtime-CQX0RQ9r.js",
+      "sha256": "05c0b52743c4d6b875dd68b764ee66b7cb576983ecc75c29f7c3e1aa692febe7",
+      "bytes": 1573
+    },
+    {
+      "source": "houseplan-assets/marker-deletion-BHlXTT5_.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/marker-deletion-BHlXTT5_.js",
+      "sha256": "c498b1dab77403b32065e81a303992e30bbc20918812de397b469e350dc7bcde",
+      "bytes": 2916
+    },
+    {
+      "source": "houseplan-assets/model-finishes-BPqAvEdB.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/model-finishes-BPqAvEdB.js",
+      "sha256": "933326ed22baf52d73532b59e134956b3bad8cc24946e13eac4f57d56c046e08",
+      "bytes": 1437
+    },
+    {
+      "source": "houseplan-assets/moon-runtime-BDRTeH7j.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/moon-runtime-BDRTeH7j.js",
+      "sha256": "5603ae5643f7a1b938378d312b186188b0dbe24d3957c2d3864e2b860d23ce06",
+      "bytes": 11754
+    },
+    {
+      "source": "houseplan-assets/namespace-language-DaeONUa5.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/namespace-language-DaeONUa5.js",
+      "sha256": "3f2eed979ffaf15c5186d1aaf5906839f6fdcda020af0be660e1e0bf8a547a2e",
+      "bytes": 434
+    },
+    {
+      "source": "houseplan-assets/open-spans-BgPHcjjz.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/open-spans-BgPHcjjz.js",
+      "sha256": "6a1bba9d5dcccecbaaf624ae44e9ac99ab000366314b61ad00ce62656be8c73b",
+      "bytes": 43649
+    },
+    {
+      "source": "houseplan-assets/opening-dimensions-DNsjEicy.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/opening-dimensions-DNsjEicy.js",
+      "sha256": "ec2a57ccdfd4e224d82870fefb16d7044d6f2348ba436f1cf6d360eca0849c85",
+      "bytes": 2587
+    },
+    {
+      "source": "houseplan-assets/opening-height-defaults-BXm_mh1_.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/opening-height-defaults-BXm_mh1_.js",
+      "sha256": "c9ec4709b675e046d5af1828e7401d3a154658b9574837067595ff550b8f78bd",
+      "bytes": 348
+    },
+    {
+      "source": "houseplan-assets/optimize-plans-dialog-8WnJpF9r.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/optimize-plans-dialog-8WnJpF9r.js",
+      "sha256": "b49210b4c301ec10987fd769c9b61499606c3bffe0ddc02394589976e57eaf23",
+      "bytes": 7262
+    },
+    {
+      "source": "houseplan-assets/pdf-export-CJxrQTSK.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/pdf-export-CJxrQTSK.js",
+      "sha256": "06d3740c327f57a14d1707a79cccebf4d9169caa72b568765075e86d1cf7eb5c",
+      "bytes": 115063
+    },
+    {
+      "source": "houseplan-assets/plan-3d-runtime-Dzvpkcv-.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/plan-3d-runtime-Dzvpkcv-.js",
+      "sha256": "a11e02dd609a28440f60149aab658d56a6c7a37fa90467144b301c51898ff09d",
+      "bytes": 74521
+    },
+    {
+      "source": "houseplan-assets/plan-converter-Bu71cEoZ.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/plan-converter-Bu71cEoZ.js",
+      "sha256": "82523a01fe0a3d29e3783e2c85d274dddbee7aa1a65063b4330698852b5f9bce",
+      "bytes": 350
+    },
+    {
+      "source": "houseplan-assets/plan-graph-BGKeJuCc.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/plan-graph-BGKeJuCc.js",
+      "sha256": "72ffd5c244f0a01e66a8381ff25d825ff0b44b0af8f76db154f93be9bd80c438",
+      "bytes": 13122
+    },
+    {
+      "source": "houseplan-assets/plan-optimizer-DXKoxJRq.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/plan-optimizer-DXKoxJRq.js",
+      "sha256": "c74768061e33abd2b997a6369e53cb5d7f46e28159d62a27f8588712bb815ab2",
+      "bytes": 12864
+    },
+    {
+      "source": "houseplan-assets/ref-D7CX72AV.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/ref-D7CX72AV.js",
+      "sha256": "022c6adf1bdb7a5264ca97aba33878ac337d0b29a40969b291d9f281d59f89a4",
+      "bytes": 2490
+    },
+    {
+      "source": "houseplan-assets/render-exact-BCS4DAJj.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/render-exact-BCS4DAJj.js",
+      "sha256": "d699a8c922dfb238e6fe4fdf8395f2da1ddf8a824b1eff129fc637828727e9ed",
+      "bytes": 17977
+    },
+    {
+      "source": "houseplan-assets/settings-CLEmo0zG.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/settings-CLEmo0zG.js",
+      "sha256": "a5ce5736355d4340dad42cbdf2d3ebc0e7134e0376d596e68743545cf6e08a5f",
+      "bytes": 12996
+    },
+    {
+      "source": "houseplan-assets/settings-de-Uy4cGbba.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/settings-de-Uy4cGbba.js",
+      "sha256": "6b4b22730398883ba5abb4f8bbb8accbfd4346a29e3ed2a731747caea1db9e42",
+      "bytes": 14093
+    },
+    {
+      "source": "houseplan-assets/settings-fr-GPUaFa8r.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/settings-fr-GPUaFa8r.js",
+      "sha256": "2219854321a85a829300b9bf713c9f40a7c0eb3cc169562798393bc4c117eff4",
+      "bytes": 13912
+    },
+    {
+      "source": "houseplan-assets/settings-ru-54nKX0ok.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/settings-ru-54nKX0ok.js",
+      "sha256": "2acedc68485b168af7ee1b2ea8223207952784d850f57760785e7c4976fdbe2f",
+      "bytes": 16319
+    },
+    {
+      "source": "houseplan-assets/settings-select-control-CPIcT2En.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/settings-select-control-CPIcT2En.js",
+      "sha256": "2d016bcfeb8d489228e61610e0c8e53160063e3fd4e44e9d6897b48de525055e",
+      "bytes": 419
+    },
+    {
+      "source": "houseplan-assets/space-editor-BfkYRV07.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/space-editor-BfkYRV07.js",
+      "sha256": "73501539e50842b3f60165c4247ab00dc9a7958433903e525d479f30d2c53b6b",
+      "bytes": 1408
+    },
+    {
+      "source": "houseplan-assets/stored-wall-contact-C9uwqqbw.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/stored-wall-contact-C9uwqqbw.js",
+      "sha256": "b354b5f4aca8e695a9eedc72665c8e1822dd7e21efa3c33c756d48d4d13ff393",
+      "bytes": 674
+    },
+    {
+      "source": "houseplan-assets/summary-panel-editor-BkaBU7hZ.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/summary-panel-editor-BkaBU7hZ.js",
+      "sha256": "868ba7dad9e202c82bbe6dbb95be94ee3a9b590a800f96cff80d018ed2996062",
+      "bytes": 4162
+    },
+    {
+      "source": "houseplan-assets/summary-panel-metrics-CmMuI5k6.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/summary-panel-metrics-CmMuI5k6.js",
+      "sha256": "7ca99f89f3a5ea731cf1f6e4b3409b738edfd4090f538361154ea48599c8a531",
+      "bytes": 1593
+    },
+    {
+      "source": "houseplan-assets/summary-panel-runtime-entry-1rwzdmRk.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/summary-panel-runtime-entry-1rwzdmRk.js",
+      "sha256": "b547495ae115d3519f007f758f8bd41e9e975b6015995e86ce3ea4f68ecfa6f9",
+      "bytes": 17575
+    },
+    {
+      "source": "houseplan-assets/summary-shared-CWDkaf5M.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/summary-shared-CWDkaf5M.js",
+      "sha256": "217c57242e0a851669407c599ee3f07e91ab31e006266088674da9e04018f02b",
+      "bytes": 4407
+    },
+    {
+      "source": "houseplan-assets/support-de-BCj-22ON.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/support-de-BCj-22ON.js",
+      "sha256": "6cd224593a18546d6871f10d1e32a8d3787cb01c9d578997b6caeec287d87abb",
+      "bytes": 2866
+    },
+    {
+      "source": "houseplan-assets/support-diagnostics-r6P1JSqB.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/support-diagnostics-r6P1JSqB.js",
+      "sha256": "58899b83dc3f37611c6ee89619b0736435503bfc81e9f246b2f3a46b6c6c54bc",
+      "bytes": 4081
+    },
+    {
+      "source": "houseplan-assets/support-fr-ChN1_GLz.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/support-fr-ChN1_GLz.js",
+      "sha256": "58ec0ebe141bbac15f7046564cae6e148169f895c8c9b99f10a5c35cbf01bfe6",
+      "bytes": 2925
+    },
+    {
+      "source": "houseplan-assets/support-ru-DwKsCKhc.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/support-ru-DwKsCKhc.js",
+      "sha256": "b37b5967ab073f0647ffe066e0ad1595e973c7fe562be9473d85aeddcfb8f83c",
+      "bytes": 3465
+    },
+    {
+      "source": "houseplan-assets/tools-de-Dthh_CO_.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/tools-de-Dthh_CO_.js",
+      "sha256": "974cc5cf2da12fd041264dbfc086be77af14b136218bd5c9de8e3187b10d15e3",
+      "bytes": 6159
+    },
+    {
+      "source": "houseplan-assets/tools-fr-KvYDa9XQ.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/tools-fr-KvYDa9XQ.js",
+      "sha256": "9eaf09037b3f1f2a6f0b0475ef300a393228eb21cd57a254019ead9172b104da",
+      "bytes": 6052
+    },
+    {
+      "source": "houseplan-assets/tools-ru-CuOwrLjZ.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/tools-ru-CuOwrLjZ.js",
+      "sha256": "cfad5fde67df4a73fa0804444aadd8467dace98557194898df7f1e9b4744ba2e",
+      "bytes": 7276
+    },
+    {
+      "source": "houseplan-assets/topology-de-4m9XObRq.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/topology-de-4m9XObRq.js",
+      "sha256": "52f8bcba43562dad25ff298dc9e5131e37ca2641184624f560dc9ce50bda3b0f",
+      "bytes": 3496
+    },
+    {
+      "source": "houseplan-assets/topology-fr-sHa1XCwi.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/topology-fr-sHa1XCwi.js",
+      "sha256": "4da2da3f32e1cc546bbbd47f95b2d1e2dc21124581e208d950651d414ddeb807",
+      "bytes": 3453
+    },
+    {
+      "source": "houseplan-assets/topology-ru-BRrHWaRt.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/topology-ru-BRrHWaRt.js",
+      "sha256": "6510ecf234f3d25c0151c56db62e6742acbf9021d3a65154bc190e912fccbbec",
+      "bytes": 4082
+    },
+    {
+      "source": "houseplan-assets/view-device-menu-DBL97obS.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/view-device-menu-DBL97obS.js",
+      "sha256": "bb8a85943572e83ac973a1368497d8d012fd2c947cf42d3a2747e019f4d90d32",
+      "bytes": 1718
+    },
+    {
+      "source": "houseplan-assets/wall-face-graph-iYtV9_VD.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/wall-face-graph-iYtV9_VD.js",
+      "sha256": "96528689f357c5fb47b853d5b36a75aa14590eabf546fcd9157b42d42ce3eadd",
+      "bytes": 3794
+    },
+    {
+      "source": "houseplan-assets/wall-node-card-adapter-C87fRola.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/wall-node-card-adapter-C87fRola.js",
+      "sha256": "d0d828985505076e5e46ffda03614cdfcf9b222c74728e0b2c5d33d84445b3aa",
+      "bytes": 24634
+    },
+    {
+      "source": "houseplan-assets/wall-node-topology-DyFeVSjY.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/wall-node-topology-DyFeVSjY.js",
+      "sha256": "5e01637e4ffb12d5993540278028a16ab49a53b3be7b58ae7bef8c91cbbbd232",
+      "bytes": 5557
+    },
+    {
+      "source": "houseplan-assets/zigbee-topology-BXs9pHA-.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/zigbee-topology-BXs9pHA-.js",
+      "sha256": "99b15af4c469655ed77bb176b40c888d1eb4060e141140cc34581ee592b409f4",
+      "bytes": 7954
+    },
+    {
+      "source": "houseplan-assets/zigbee-topology-runtime-ZcAWxWoe.js",
+      "encoding": "gzip",
+      "path": "houseplan-encoded/gzip/zigbee-topology-runtime-ZcAWxWoe.js",
+      "sha256": "0c954ea4cb2145d47260101e9d6fd590e97c1f8796f91cf55331a988db6725d9",
+      "bytes": 3062
+    }
+  ]
+}

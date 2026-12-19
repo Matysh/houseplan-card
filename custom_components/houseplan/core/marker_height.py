@@ -1,0 +1,82 @@
+"""Physical dimensions and per-space limits for stored 3D marker heights."""
+from __future__ import annotations
+
+import voluptuous as vol
+
+# The world-space diameter of the standard 2.25%-wide marker on the reference
+# 240-cell, 5 cm canvas. Match src/marker-height.ts and the 140 cm wall cut.
+_REFERENCE_DIAMETER_CM = 2.25 / 100 * 240 * 5
+_DEFAULT_SECTION_CM = 140
+_MAX_SECTION_CM = 600
+_ICON_THICKNESS_CM = _REFERENCE_DIAMETER_CM * 0.24
+_LED_THICKNESS_CM = _REFERENCE_DIAMETER_CM * 0.075
+
+
+def marker_height_number(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= _MAX_SECTION_CM:
+        raise vol.Invalid("3D marker height must be a finite number within the allowed range")
+    return float(value)
+
+
+def _placement(config: dict) -> tuple[dict, dict, dict, str | None]:
+    spaces = {space["id"]: space for space in config.get("spaces", [])}
+    areas = {
+        room["area"]: space_id
+        for space_id, space in spaces.items()
+        for room in space.get("rooms", [])
+        if room.get("area")
+    }
+    strips = {
+        strip["marker"]: space_id
+        for space_id, space in spaces.items()
+        for strip in space.get("led_strips", [])
+        if strip.get("marker") and strip.get("active") is not False
+    }
+    return spaces, areas, strips, next(iter(spaces), None)
+
+
+def _marker_range(marker: dict, placement: tuple[dict, dict, dict, str | None]) -> tuple[str | None, bool, float]:
+    spaces, areas, strips, first = placement
+    strip_space = strips.get(marker["id"])
+    area_space = areas.get(marker.get("area")) if marker.get("binding") != "virtual" else None
+    space_id = strip_space or area_space or marker.get("space") or first
+    settings = spaces.get(space_id, {}).get("settings") or {}
+    section = settings.get("wall_section_height_cm", _DEFAULT_SECTION_CM)
+    return space_id, bool(strip_space), section
+
+
+def _assert_limit(height: float, index: int, strip: bool, section: float) -> None:
+    max_height = max(0, section - (_LED_THICKNESS_CM if strip else _ICON_THICKNESS_CM))
+    if height > max_height + 8e-13:
+        raise vol.Invalid("3D marker height exceeds its space's limit", path=["markers", index, "height_cm"])
+
+
+def validate_marker_height_representations(config: dict) -> dict:
+    """Read retained elevations independently of today's cut or representation."""
+    for index, marker in enumerate(config.get("markers", [])):
+        height = marker.get("height_cm")
+        if height is not None and not marker.get("removed"):
+            # The thinnest possible representation supplies the absolute bound.
+            # Contextual limits belong to authored writes, not loading/restoring.
+            _assert_limit(height, index, True, _MAX_SECTION_CM)
+    return config
+
+
+def _attachment(marker: dict, strips: dict) -> tuple:
+    return (*[marker.get(name) for name in ("binding", "space", "area", "room_id")], strips.get(marker["id"]))
+
+
+def validate_marker_height_changes(config: dict, previous: dict | None) -> None:
+    """Validate newly authored height or placement without erasing old values."""
+    placement, old_placement = _placement(config), _placement(previous or {})
+    old = {marker["id"]: marker for marker in (previous or {}).get("markers", []) if not marker.get("removed")}
+    for index, marker in enumerate(config.get("markers", [])):
+        height = marker.get("height_cm")
+        if height is None or marker.get("removed"):
+            continue
+        old_marker = old.get(marker["id"])
+        if (old_marker and old_marker.get("height_cm") == height
+                and _attachment(old_marker, old_placement[2]) == _attachment(marker, placement[2])):
+            continue
+        _, strip, section = _marker_range(marker, placement)
+        _assert_limit(height, index, strip, section)
