@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45044,
+  "revision": 45045,
   "nextTicket": 1058,
   "nextFence": 1058,
   "tasks": {
@@ -7415,7 +7415,7 @@
       "ownerDecision": null,
       "ticket": 1057,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797695813175,
       "reviewEntry": 1,
       "patchId": "3e990d8a2a484d20c3fcb5c63f07c48bcfde4a4e",
@@ -7528,7 +7528,17 @@
         "tests_backend/test_ha_vacuum_paths.py",
         "tests_backend/test_junction_limits.py",
         "tests_backend/test_roof_windows.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261219T154636138-e6ad86d4",
+        "requestId": "s6:1843:1b2a8ec808cc3135e54d2f1a002e5c07",
+        "runId": 50506634466,
+        "materialSha": "99da3d2e5b05e555e8455589456b91b7fe520f28",
+        "status": "passed",
+        "finishedAt": "2026-12-19T15:56:10.366Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50506634466",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8464,9 +8474,9 @@
     "fence": 1057,
     "materialSha": "99da3d2e5b05e555e8455589456b91b7fe520f28",
     "expectedBase": "880c037a336094e4c7491d615fcbd310c4ea0d20",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797695817876,
-    "expiresAt": 1797696124133,
+    "expiresAt": 1797699431478,
     "patchId": "3e990d8a2a484d20c3fcb5c63f07c48bcfde4a4e"
   },
   "events": {
@@ -8528,6 +8538,35 @@
         "layer": "product",
         "materialSha": "99da3d2e5b05e555e8455589456b91b7fe520f28",
         "phase": "sync"
+      }
+    },
+    "finish:977eb32b-0c89-4fff-b398-dafe8fab255f:finish:3:s6-complete": {
+      "digest": "14b72babb04476fc0d0844e2e12dca03b90cb8403fe60ea550675835c5ae6241",
+      "issue": 1843,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1843,
+        "at": 1797695831478,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "99da3d2e5b05e555e8455589456b91b7fe520f28",
+        "phase": "review",
+        "evidence": {
+          "id": "20261219T154636138-e6ad86d4",
+          "requestId": "s6:1843:1b2a8ec808cc3135e54d2f1a002e5c07",
+          "runId": 50506634466,
+          "materialSha": "99da3d2e5b05e555e8455589456b91b7fe520f28",
+          "status": "passed",
+          "finishedAt": "2026-12-19T15:56:10.366Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50506634466",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nНастройка масштаба удалена из первого запуска, добавления и редактирования пространства во всех четырёх языках. Основа #1842: 240 см на единицу независимо от предпочтений, новая модель без cell_cm тоже использует 1 см. Общая граница unit-конверсий в TS и Python отделяет старые документы и не пересчитывает физические размеры второй раз.\n\n### Решение и риски\nРазделены проекция, физические сантиметры и исторические размеры визуальных элементов. Прежняя сетка читается только для старого представления. Сохранены физический период материалов, масштаб PDF, зум и подложка. Проверены пути графа, кэшей, импорта, размещения, оптимизации и отчётов. Риск — чтение старого параметра в редком потребителе, в том числе через конвертер. Пересобраны производные конвертера. Персональный шаг редактора и отдельная проверка его переключения — #1844.\n\n### Проверки и ограничения\nWSL: компиляция и сборка; 1581 backend passed / 1 skipped (приватная фикстура), Ruff и mypy 16 исходников; адресные Node suites геометрии, настроек, импорта, сетки, печати, #1400, сопоставления координат и raycast, проверка 8,4 м на листе PDF, контрольные мутационные якоря без запуска мутантов. Браузер #239, первый запуск, настройки, автономный редактор и сравнения совпадающих ракурсов в 2D и 3D. Проверки вариантов без cell_cm и с прежним значением. Эталоны не менялись. Проверка в HA перед бетой: Matysh/houseplan-e2e#221.\n\n### Исправления после S6\n\n[Прогон](https://github.com/Matysh/houseplan-card/actions/runs/50502006597): в 1 из 188 шагов после помещения GLB на стол переход в View не уложился в общий 5-секундный дедлайн. Локально исходный сценарий прошёл. В этой точке smoke теперь ждёт реального интерактивного canvas 3D с ограничением 15 с, с проверкой снятого inert и без изменений общего лимита. Проверки положения моделей сохранены. Повторный запуск в WSL прошёл.\n\n[Второй прогон](https://github.com/Matysh/houseplan-card/actions/runs/50504565559): первый переход прошёл, повторное открытие того же вида с GLB после изменения высоты ТВ упёрлось в тот же 5-секундный предел. Для всех возвратов в 3D с этой моделью применено одно ожидание интерактивного canvas (не более 15 с). Проверки фактических высот и позы в 2D и 3D не менялись. В WSL прошёл весь smoke_scene_heights, включая редактирование обеих стен после импорта.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
