@@ -23,7 +23,11 @@ from homeassistant.helpers.event import (
     async_track_state_report_event,
 )
 
-from .core.coordinate_units import COORDINATE_VERSION, plan_length_from_cm, plan_length_to_cm
+from .core.coordinate_units import (
+    COORDINATE_VERSION,
+    plan_length_from_cm,
+    plan_length_to_cm,
+)
 from .radar_geometry import (
     clipped_arc_segments,
     length_cm,
