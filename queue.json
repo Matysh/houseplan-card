@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45371,
+  "revision": 45372,
   "nextTicket": 1064,
   "nextFence": 1064,
   "tasks": {
@@ -8480,6 +8480,10 @@
       "digest": "bc226bfe3055a9df5d376b1590f7745814d6a4bf16943703b06f38f3737ec073",
       "issue": 1847
     },
+    "github:50537472357:1:completions:message:f7b3848a9ed4be69bc48450f59a7815efc1a73b7c0dc71ffffb409cddfe53075": {
+      "digest": "505ec758d87336ddd34fa13ef500f54c7ef7b994ccecd2608d66299d9d401c92",
+      "issue": 1847
+    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8555,7 +8559,8 @@
           "entry": 1,
           "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
           "eventId": "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return:return:1847"
-        }
+        },
+        "delivered": true
       }
     },
     "finish:67460728-84e0-48f6-ad9a-717ef257c7d2": {
