@@ -1,4 +1,5 @@
 import { centimetresPerCell } from './physical-coordinates';
+import { canonicalizeNumber } from './coordinate-precision';
 import { backdropDistance } from './backdrop-distance';
 import { rotationAngle } from './rotation-angle';
 import { nothing, svg, type TemplateResult } from 'lit';
@@ -82,8 +83,12 @@ export class BackdropFrameGestureRuntime {
     if (!p || !plan) return;
     const before = this.port.snapshot();
     this.picking = null;
-    // Do not snap, clamp, or round the existing angle or the calibrated scale.
-    Object.assign(plan,{plan_x:p.dx,plan_y:p.dy,plan_scale_x:p.sx,plan_scale_y:p.sy});
+    // History and the wire must agree exactly. Apply scalar storage precision
+    // before recording, never the editor lattice or manual resize rounding.
+    Object.assign(plan, {
+      plan_x: canonicalizeNumber(p.dx), plan_y: canonicalizeNumber(p.dy),
+      plan_scale_x: canonicalizeNumber(p.sx), plan_scale_y: canonicalizeNumber(p.sy),
+    });
     delete plan.plan_scale;
     this.port.configChanged();
     this.port.record('history.backdrop_transform',before);

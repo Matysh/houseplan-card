@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { prepareDesktopControls } from './helpers/desktop-controls.mjs';
 requirePinnedBrowser('1845');
@@ -26,7 +27,7 @@ try {
   const start=await saved();
   const pick=async()=>{
     await action('backdrop-distance').click();
-    const [a,b]=await card.locator('.stage svg image').first().evaluate(el=>{
+    const [a,b]=await card.locator('.stage image[data-hp="backdrop"]').first().evaluate(el=>{
       const r=el.getBBox();
       return [.4,.6].map(k=>{
         const pt=new DOMPoint(r.x+k*r.width,r.y+k*r.height).matrixTransform(el.getScreenCTM());
@@ -48,13 +49,38 @@ try {
   await card.locator('[data-calibration-preview]').waitFor();
   await action('distance-cancel').click();
   check('cancel',await saved(),start);
+  await card.locator('select[data-field="snap-step"]').selectOption('100');
+  const stage = await card.locator('.stage').boundingBox();
+  await page.mouse.move(stage.x + stage.width/2, stage.y + stage.height/2);
+  await page.mouse.wheel(0,-120);
+  await page.evaluate(() => window.__hpTest.settled());
   await pick();
   await input.fill('3.85');
+  const image = card.locator('.stage image[data-hp="backdrop"]').first();
+  const box = () => image.evaluate(el => ['x','y','width','height'].map(k => Number(el.getAttribute(k))));
+  const preview = await box();
   await action('distance-save').click();
   const next=await saved();
+  const equalBox = (a,b) => a.every((v,i) => Math.abs(v-b[i]) < 0.0001);
+  check('preview matches commit',equalBox(preview,await box()));
   check('angle and calibration intact',next.slice(4),start.slice(4));
   check('ratio',Math.abs(next[2]/next[3]-.9/.72)<1e-4,true);
   check('diagonal metres',Math.abs(Math.hypot(next[2]*200,next[3]*160)*.012-3.85)<.05,true);
   await page.keyboard.press('Control+z');
   check('one undo',await saved(),start);
+  await page.evaluate(() => window.__hpTest.settled());
+  await page.keyboard.press('Control+Shift+z');
+  await page.evaluate(() => window.__hpTest.settled());
+  check('one redo',await saved(),next);
+  const config = await page.evaluate(async () =>
+    (await window.__card.hass.callWS({type:'houseplan/config/get'})).config);
+  // The demo server is memory-only. Start a fresh document from its actual persisted response.
+  const html = readFileSync(new URL('./srv/demo.html',import.meta.url),'utf8')
+    .replace('const server=createFixtureStore(CFG,LAYOUT,',
+      () => 'const server=createFixtureStore(' + JSON.stringify(config).replaceAll('<','\\u003c') + ',LAYOUT,');
+  await page.route('**/demo.html', route => route.fulfill({ contentType:'text/html', body:html }), { times:1 });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(() => window.__card?._booting === false);
+  await image.waitFor();
+  check('reloaded image matches preview',equalBox(preview,await box()));
 } finally { await finish(browser); }

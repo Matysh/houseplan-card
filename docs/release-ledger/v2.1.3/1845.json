@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1845,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Calibrate a plan image without changing the building geometry or moving devices.",
+  "summary": {
+    "ru": "В редакторе подложки можно задать известное расстояние между двумя точками чертежа и проверить новый размер изображения до сохранения.",
+    "en": "In Background, set the known distance between two points on a drawing and preview its new size before saving."
+  }
+}

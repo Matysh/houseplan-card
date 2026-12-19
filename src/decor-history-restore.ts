@@ -6,6 +6,7 @@ import { contentFingerprint } from './visual-continuity';
 import { WALL_SEGMENT_MODEL_VERSION } from './wall-segment-model';
 
 const withoutDecor = ({ decor: _decor, decorLineSession: _session, ...physical }: SpaceGeometryState) => physical;
+const withoutPlan = ({ plan_transform: _plan, ...unchanged }: SpaceGeometryState) => unchanged;
 const withoutStairs = ({ stairs: _stairs, ...unchanged }: SpaceGeometryState) => unchanged;
 const withoutRoofs = ({ roof_windows: _roofs, ...unchanged }: SpaceGeometryState) => unchanged;
 const guarded = (state: SpaceGeometryState) => state.nodeMove || state.wallChainSeedIds || state.roomReferences;
@@ -51,7 +52,10 @@ export function restoreNonPhysicalHistory(config: ServerConfig, before: SpaceGeo
   // migration. Mixed presentation/physical steps retain the current-only lane.
   const stairsOnly = contentFingerprint(withoutStairs(before)) === contentFingerprint(withoutStairs(target));
   const roofOnly = contentFingerprint(withoutRoofs(before)) === contentFingerprint(withoutRoofs(target));
-  const space = restorableSpace(config, before, target, stairsOnly || roofOnly);
+  // Backdrop-only Undo must preserve the wall model version; otherwise
+  // Redo would have to replace the upgraded graph with an older snapshot.
+  const planOnly = contentFingerprint(withoutPlan(before)) === contentFingerprint(withoutPlan(target));
+  const space = restorableSpace(config, before, target, stairsOnly || roofOnly || planOnly);
   const collections = ['decor', 'stairs', 'roof_windows'] as const;
   if (!space || collections.some(key => Object.prototype.hasOwnProperty.call(target, key)
       && !Array.isArray(target[key]))) return false;

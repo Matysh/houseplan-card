@@ -1605,7 +1605,7 @@ If you remove a marker and the target has no remaining placement, its signal is 
 | Tool | Create | Edit |
 |---|---|---|
 | Select | Select an item | Move, scale, rotate; double click properties; Delete/Backspace removes |
-| Backdrop | Available when a plan image exists | Move, corner-scale, rotate; double click numeric size/angle |
+| Backdrop | Available when a plan image exists | Move, corner-scale, rotate, set a measured distance; double click numeric size/angle |
 | Line | Click successive endpoints; Shift gives 45° steps, Escape ends the chain | Colour/opacity, physical thickness and solid/dashed style; existing endpoints also have handles |
 | Rectangle | Drag diagonal; Shift makes a square | Stroke plus independent fill, size and angle |
 | Oval | Drag bounds; Shift makes a circle | Stroke plus independent fill, radii and angle |
@@ -1623,6 +1623,16 @@ If you remove a marker and the target has no remaining placement, its signal is 
 &emsp;&emsp;New shapes respect their minimum physical size. The created object stays selected. Arrow keys in **Select** move the chosen decor by exactly one selected snap step without re-running wall/decor magnetism; `Shift` does not accelerate the step, and each press is one Undo command. The backdrop is fully opaque outside this editor and at 0.5 opacity here unless Backdrop itself is selected.
 
 &emsp;&emsp;The main toolbar colour applies only to new objects; selecting an existing object's colour makes it the next default without recolouring other objects. Outline and text sizes are physical centimetres/inches, so zoom changes their on-screen width consistently rather than changing the saved line weight.
+
+### Calibrate a drawing
+
+Choose **Background → Backdrop → Set distance**. Mark the two ends of a
+known dimension on the image. Pick the end that should stay fixed first.
+The points ignore the snap step, so zoom in to place them accurately.
+Enter the real length in metres (for example, 3.85) or feet. Check the
+preview and choose **Save**, or **Cancel** to keep the original image.
+Only the backdrop changes size. Its rotation and proportions stay the
+same, and no walls or devices move. Undo or redo the change in one step.
 
 ### Multiple decor objects
 

@@ -56,6 +56,16 @@ const legacyFixture = version => {
  return{config,before,target};
 };
 
+for (const version of [undefined, 9, 10]) test('#1845 backdrop history preserves legacy walls '+version, () => {
+ const {config,before}=legacyFixture(version);
+ const original=structuredClone(config);
+ const after={...before, plan_transform:{plan_scale_x:1.324,plan_scale_y:.74,plan_x:-.12,plan_angle:30}};
+ assert.equal(restoreNonPhysicalHistory(config,before,after),true);
+ assert.deepEqual(config.spaces[0],{...original.spaces[0],...after.plan_transform});
+ assert.equal(restoreNonPhysicalHistory(config,after,before),true);
+ assert.deepEqual(config,original);
+});
+
 const legacyStairsFixture=version=>{
  const {config,before}=legacyFixture(version);
  config.spaces[0].stairs=[{id:'stair',kind:'straight',x:.3,y:.4,width:.08,length:.2,angle:0,

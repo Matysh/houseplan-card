@@ -379,7 +379,7 @@ import { renderLabModels, renderLabModelButton, openLabModelProperties } from '.
 import { DecorImageEditor, type DecorShapeDialog, type FurniturePaletteSelection } from './decor-image-editor';
 import {
   boxAnchors, clamp01, decorCmToUnits, decorStylePatch, decorUnitsToCm, mergeSnapGeometry,
-  normalizeAngle, resizeDecorBox, resizedBoxTopLeft, snapDecorPoint, validDecorDraft,
+  normalizeAngle, resizeDecorBox, snapDecorPoint, validDecorDraft,
   type DecorBox, type SnapGeometry,
 } from './editors/decor/geometry';
 import { decorStyleToSettings } from './editors/decor/geometry';
