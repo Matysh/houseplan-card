@@ -2,7 +2,8 @@
 import copy
 
 import pytest
-from test_ha_wall_node_delete import assert_migrated_reload, setup
+from test_ha_wall_node_delete import assert_current_reload, setup
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
 from test_wall_removal_proof import native_cases
@@ -36,7 +37,7 @@ async def test_delete_undo_redo_and_reload(hass, hass_ws_client, wall):
     original = snapshot["config"]
     candidate = remove(original, wall)
     for expected in [candidate, original, candidate]:
-        await client.send_json_auto_id({"type": "houseplan/config/set", "config": expected,
+        await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": expected,
                                        "expected_rev": snapshot["rev"]})
         response = await client.receive_json()
         assert response["success"], response
@@ -45,9 +46,9 @@ async def test_delete_undo_redo_and_reload(hass, hass_ws_client, wall):
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
-    assert_migrated_reload((await client.receive_json())["result"], snapshot)
+    assert_current_reload((await client.receive_json())["result"], snapshot)
     # CAS still rejects the stale inverse; the durable result remains intact.
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": original,
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": original,
                                    "expected_rev": snapshot["rev"] - 1})
     assert (await client.receive_json())["error"]["code"] == "conflict"
 
@@ -66,14 +67,15 @@ async def test_deletion_cannot_hide_a_new_short_changed_wall(hass, hass_ws_clien
             edge["cm"] = 25
         else:
             node = next(n for n in graph["nodes"] if n["id"] == edge["to"])
-            node["p"] = (["q", "191666666666666666667", "1000000000000000000000", "1", "10"]
-                         if change == "sub_ulp" else ["l", "45", "24"])
+            node["p"] = (["q", "191666666666666666667", "200000000000000000000", "1", "2"]
+                         if change == "sub_ulp" else ["l", "225", "120"])
         candidate["spaces"][0] = project_graph_space(space, graph)["space"]
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": candidate,
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": candidate,
                                    "expected_rev": snapshot["rev"]})
     response = await client.receive_json()
     assert not response["success"], response
-    assert response["error"]["code"] == "junction_limit_length", response
+    expected_error = "invalid_format" if change == "grid" else "junction_limit_length"
+    assert response["error"]["code"] == expected_error, response
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     assert (await client.receive_json())["result"] == snapshot
 
@@ -89,9 +91,9 @@ async def test_native_compacted_deletions_persist_and_restore(hass, hass_ws_clie
     # Apply the native graph delta to the accepted stored record, retaining HA
     # schema defaults/metadata rather than replacing them with the raw fixture.
     expected["spaces"][0] = project_graph_space(original["spaces"][0],
-        case["after"]["spaces"][0]["plan_graph"])["space"]
+        normalize_pair(case["after"], {})[0]["spaces"][0]["plan_graph"])["space"]
     for candidate in [expected, original, expected]:
-        await client.send_json_auto_id({"type": "houseplan/config/set", "config": candidate,
+        await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": candidate,
                                        "expected_rev": snapshot["rev"]})
         response = await client.receive_json()
         assert response["success"], response
@@ -100,4 +102,4 @@ async def test_native_compacted_deletions_persist_and_restore(hass, hass_ws_clie
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
-    assert_migrated_reload((await client.receive_json())["result"], snapshot)
+    assert_current_reload((await client.receive_json())["result"], snapshot)

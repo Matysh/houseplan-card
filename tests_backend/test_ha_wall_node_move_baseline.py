@@ -3,7 +3,7 @@ import copy
 
 import pytest
 from test_ha_wall_node_delete import setup
-from test_wall_node_move import fixture, intent
+from test_wall_node_move import current_intent, fixture
 
 from custom_components.houseplan import junction_limits as limits
 from custom_components.houseplan.store import get_data
@@ -40,7 +40,9 @@ async def test_issue_1102_node_move_junction_baseline_has_exact_revision_authori
     monkeypatch.setattr(limits, "_migrated_spaces", record_previous)
     monkeypatch.setattr(commands, "validate_junction_limits", record)
     await client.send_json_auto_id({
-        "type": "houseplan/wall/node_move", "space_id": "f", "intent": intent(),
+        "type": "houseplan/wall/node_move", "space_id": "f",
+        "intent": current_intent(snapshot["config"], {"point": [0, 0], "target": [1.25, 0],
+                                                     "axis": "partition:h", "split_ids": {}}),
         "expected_rev": snapshot["rev"],
     })
     accepted = await client.receive_json()

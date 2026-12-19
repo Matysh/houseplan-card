@@ -19,6 +19,8 @@ def _enable(enable_custom_integrations):
 
 
 async def _send(client, message):
+    if message["type"] in {"houseplan/config/set", "houseplan/layout/set", "houseplan/layout/update"}:
+        message = {"coordinate_api": 1, **message}
     await client.send_json_auto_id(message)
     return await client.receive_json()
 
@@ -38,7 +40,8 @@ async def _seed(hass, hass_ws_client):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_ws_client(hass)
-    config = {"spaces": [{"id": "floor", "title": "Floor", "rooms": [], "view_box": [0, 0, 1, 1]}],
+    config = {"spaces": [{"id": "floor", "title": "Floor", "rooms": [],
+                          "coordinate_version": 1, "view_box": [0, 0, 1, 1]}],
               "markers": [{"id": "v_a", "binding": "virtual", "space": "floor", "name": "A"}], "settings": {}}
     assert (await _send(client, {"type": "houseplan/config/set", "config": config, "expected_rev": 0}))["success"]
     layout = {"v_a": {"x": 0.2, "y": 0.3, "s": "floor", "future": {"retained": True}},

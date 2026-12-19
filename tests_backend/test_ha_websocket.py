@@ -22,6 +22,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 from custom_components.houseplan.room_appearance import normalize_room_appearance
 from custom_components.houseplan.graph_write import normalize_graph_config
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.graph_node_write import move_graph_node_space
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.plan_graph_exact import decode_point, encode_point, read_source_point
@@ -106,11 +107,11 @@ async def test_issue_931_plan_opacity_ws_store_reload_and_legacy_absence(
 
     entry = await _setup(hass)
     client = await hass_ws_client(hass)
-    source = {"spaces": [{"id": "floor", "title": "Floor", "rooms": [],
+    source = {"spaces": [{"id": "floor", "title": "Floor", "coordinate_version": 1, "rooms": [],
                           "view_box": [0, 0, 1, 1]}], "markers": [], "settings": {}}
     if opacity is not None:
         source["spaces"][0]["plan_opacity"] = opacity
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": source, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": source, "expected_rev": 0})
     accepted = await client.receive_json()
     assert accepted["success"], accepted
     await client.send_json_auto_id({"type": "houseplan/config/get"})
@@ -144,9 +145,9 @@ async def test_issue_892_optimize_cleanup_acl_pair_and_undo(
 
     await _setup(hass, options={CONF_ADMIN_ONLY: admin_only})
     owner = await hass_ws_client(hass)
-    source = {"spaces": [{"id": "floor", "title": "Floor", "view_box": [0, 0, 1, 1],
+    source = {"spaces": [{"id": "floor", "title": "Floor", "coordinate_version": 1, "view_box": [0, 0, 1, 1],
                            "rooms": []}], "markers": [], "settings": {}}
-    await owner.send_json_auto_id({"type": "houseplan/config/set", "config": source, "expected_rev": 0})
+    await owner.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": source, "expected_rev": 0})
     assert (await owner.receive_json())["success"]
     await owner.send_json_auto_id({"type": "houseplan/config/get"})
     snapshot = (await owner.receive_json())["result"]
@@ -157,7 +158,7 @@ async def test_issue_892_optimize_cleanup_acl_pair_and_undo(
     await runtime.store.async_save({"layout": original_layout, "rev": 1})
     client = owner if group_id is None else await hass_ws_client(
         hass, access_token=await _access_token_for_group(hass, group_id))
-    await client.send_json_auto_id({"type": "houseplan/plan/optimize", "config": snapshot["config"],
+    await client.send_json_auto_id({"type": "houseplan/plan/optimize", "coordinate_api": 1, "config": snapshot["config"],
         "layout": {}, "expected_config_rev": snapshot["rev"], "expected_layout_rev": 1})
     answer = await client.receive_json()
     assert answer["success"] is allowed, answer
@@ -191,7 +192,7 @@ async def test_issue_892_optimize_cleanup_acl_pair_and_undo(
     assert reread_layout["rev"] == applied["layout_rev"]
     assert reread_config["can_optimize_undo"] is True
     assert reread_config["undo_kind"] == "optimize"
-    await client.send_json_auto_id({"type": "houseplan/plan/optimize", "config": snapshot["config"],
+    await client.send_json_auto_id({"type": "houseplan/plan/optimize", "coordinate_api": 1, "config": snapshot["config"],
         "layout": {}, "expected_config_rev": snapshot["rev"], "expected_layout_rev": 1})
     stale = await client.receive_json()
     assert stale["success"] is False and stale["error"]["code"] == "conflict"
@@ -219,10 +220,10 @@ async def test_spiral_stair_direction_round_trip_1787(
         ])
     ]
     config = {"spaces": [
-        {"id": "upper", "title": "Upper", "view_box": [0, 0, 1, 1], "rooms": [], "stairs": stairs},
-        {"id": "lower", "title": "Lower", "view_box": [0, 0, 1, 1], "rooms": []},
+        {"id": "upper", "title": "Upper", "coordinate_version": 1, "view_box": [0, 0, 1, 1], "rooms": [], "stairs": stairs},
+        {"id": "lower", "title": "Lower", "coordinate_version": 1, "view_box": [0, 0, 1, 1], "rooms": []},
     ], "markers": [], "settings": {}}
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": config, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0})
     saved = await client.receive_json()
     assert saved["success"], saved
     reader = await hass_ws_client(hass)
@@ -239,7 +240,7 @@ async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
 
     entry = await _setup(hass)
     client = await hass_ws_client(hass)
-    source = {"spaces": [{"id": "f", "title": "Floor", "view_box": [0, 0, 1, 1], "rooms": [],
+    source = {"spaces": [{"id": "f", "title": "Floor", "coordinate_version": 1, "view_box": [0, 0, 1, 1], "rooms": [],
         "partitions": [{"id": "h", "a": [-1, 0], "b": [1, 0], "cm": 0},
                        {"id": "v", "a": [0, -1], "b": [0, 1], "cm": 25}],
         "openings": [{"id": "door", "type": "door", "x": 0, "y": 0.65, "length": 0.1, "angle": -90,
@@ -251,7 +252,7 @@ async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
             {"id": "far-b", "a": [0, 1], "b": [0.5, 1], "cm": 0},
         ])
     source, _ = commit_wall_segment_model(source)
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": source, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": source, "expected_rev": 0})
     saved = await client.receive_json()
     assert saved["success"], saved
     await client.send_json_auto_id({"type": "houseplan/config/get"})
@@ -297,7 +298,7 @@ async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
     # echoing the unchanged current graph, even when this was a valid node move.
     projection_only = copy.deepcopy(undo["result"]["config"])
     projection_only["spaces"][0]["partitions"] = copy.deepcopy(after["spaces"][0]["partitions"])
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": projection_only,
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": projection_only,
                                    "expected_rev": undo["result"]["rev"]})
     ordinary = await client.receive_json()
     assert not ordinary["success"] and ordinary["error"]["code"] == "wall_model_client_outdated"
@@ -316,7 +317,7 @@ async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
     reloaded = (await client.receive_json())["result"]
     from custom_components.houseplan.core.scale_migration import normalize_pair
     assert reloaded["config"] == normalize_pair(after, {})[0]
-    assert reloaded["rev"] == redo["result"]["rev"] + 1
+    assert reloaded["rev"] == redo["result"]["rev"]
 
 
 async def test_issue_803_second_host_identity_gate_rejects_foreign_rehost(
@@ -328,7 +329,7 @@ async def test_issue_803_second_host_identity_gate_rejects_foreign_rehost(
 
     await _setup(hass)
     client = await hass_ws_client(hass)
-    source = {"spaces": [{"id": "f", "title": "Floor", "view_box": [0, 0, 1, 1], "rooms": [],
+    source = {"spaces": [{"id": "f", "title": "Floor", "coordinate_version": 1, "view_box": [0, 0, 1, 1], "rooms": [],
         "partitions": [{"id": "h", "a": [-1, 0], "b": [1, 0], "cm": 0},
                        {"id": "v", "a": [0, -1], "b": [0, 1], "cm": 25},
                        {"id": "z", "a": [2, 0], "b": [2, 1], "cm": 25},
@@ -345,7 +346,7 @@ async def test_issue_803_second_host_identity_gate_rejects_foreign_rehost(
     graph["edges"].sort(key=lambda edge: edge["kind"] + ":" + edge["id"])
     source["spaces"][0] = project_graph_space(source["spaces"][0], graph)["space"]
     assert {"z", "z-copy"} <= {p["id"] for p in source["spaces"][0]["partitions"]}
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": source, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": source, "expected_rev": 0})
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     before = (await client.receive_json())["result"]
@@ -382,10 +383,10 @@ async def test_issue_891_node_processing_refusal_is_safe_retryable_and_does_not_
 
     await _setup(hass)
     client = await hass_ws_client(hass)
-    source = {"model_version": 10, "spaces": [{"id": "f", "title": "Floor", "view_box": [0, 0, 1, 1], "rooms": [],
+    source = {"model_version": 10, "spaces": [{"id": "f", "title": "Floor", "coordinate_version": 1, "view_box": [0, 0, 1, 1], "rooms": [],
         "wall_segments": [], "partitions": [{"id": "w", "a": [0, 0], "b": [1, 0], "cm": 0}]}],
         "markers": [], "settings": {}}
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": source, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": source, "expected_rev": 0})
     saved = await client.receive_json()
     assert saved["success"], saved
     await client.send_json_auto_id({"type": "houseplan/config/get"})
@@ -442,7 +443,7 @@ async def test_config_get_advertises_radar_only_while_coordinator_is_ready(
 
 def _space(space_id: str, room_id: str) -> dict:
     return {
-        "id": space_id, "title": space_id, "view_box": [0, 0, 1, 1],
+        "id": space_id, "title": space_id, "coordinate_version": 1, "view_box": [0, 0, 1, 1],
         "rooms": [{
             "id": room_id, "name": room_id,
             "poly": [[0, 0], [1, 0], [1, 1], [0, 1]],
@@ -553,12 +554,12 @@ async def test_issue_244_space_delete_is_authoritative_and_revision_guarded(
         "settings": {},
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": config, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0,
     })
     config_set = await client.receive_json()
     assert config_set["success"]
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set", "layout": {
+        "type": "houseplan/layout/set", "coordinate_api": 1, "layout": {
             "device": {"s": "f1", "x": 0.2, "y": 0.3},
             "rl_r1": {"s": "f1", "x": 0.5, "y": 0.5},
         },
@@ -567,7 +568,7 @@ async def test_issue_244_space_delete_is_authoritative_and_revision_guarded(
     assert layout_set["success"]
 
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "f1",
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "f1",
         "expected_config_rev": config_set["result"]["rev"],
         "expected_layout_rev": layout_set["result"]["rev"],
     })
@@ -592,7 +593,7 @@ async def test_issue_244_space_delete_is_authoritative_and_revision_guarded(
         "name": "Kept tombstone",
     }]
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": config,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": config,
         "expected_rev": unchanged_config["result"]["rev"],
     })
     config_set = await client.receive_json()
@@ -607,7 +608,7 @@ async def test_issue_244_space_delete_is_authoritative_and_revision_guarded(
     # Tombstoning is now a paired cleanup. The former revision must still
     # refuse Delete, rather than letting a stale writer overwrite that pair.
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "f1",
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "f1",
         "expected_config_rev": config_set["result"]["rev"],
         "expected_layout_rev": unchanged_layout["result"]["rev"],
     })
@@ -618,7 +619,7 @@ async def test_issue_244_space_delete_is_authoritative_and_revision_guarded(
     await client.send_json_auto_id({"type": "houseplan/layout/get"})
     assert (await client.receive_json())["result"] == before_delete_layout
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "f1",
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "f1",
         "expected_config_rev": before_delete_config["rev"],
         "expected_layout_rev": before_delete_layout["rev"],
     })
@@ -671,19 +672,19 @@ async def test_issue_244_last_occupied_space_delete_preserves_marker_records(
         "settings": {},
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": config, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0,
     })
     config_set = await client.receive_json()
     assert config_set["success"]
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set",
+        "type": "houseplan/layout/set", "coordinate_api": 1,
         "layout": {"device": {"s": "only", "x": 0.2, "y": 0.3}},
     })
     layout_set = await client.receive_json()
     assert layout_set["success"]
 
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "only",
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "only",
         "expected_config_rev": config_set["result"]["rev"],
         "expected_layout_rev": layout_set["result"]["rev"],
     })
@@ -750,14 +751,16 @@ async def _seed_space_delete_with_markers(
     from custom_components.houseplan.const import FILES_DIR
 
     case = _space_delete_with_markers_cases()[0]
+    case["config"], case["layout"] = normalize_pair(case["config"], case["layout"])
+    case["configAfter"], case["layoutAfter"] = normalize_pair(case["configAfter"], case["layoutAfter"])
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": copy.deepcopy(case["config"]),
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": copy.deepcopy(case["config"]),
         "expected_rev": 0,
     })
     config_set = await client.receive_json()
     assert config_set["success"], config_set
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set", "layout": copy.deepcopy(case["layout"]),
+        "type": "houseplan/layout/set", "coordinate_api": 1, "layout": copy.deepcopy(case["layout"]),
     })
     layout_set = await client.receive_json()
     assert layout_set["success"], layout_set
@@ -801,7 +804,7 @@ async def test_issue_819_space_delete_with_markers_is_one_authoritative_write(
 
     # Without the flag the answer is the old one and nothing is written.
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "f1",
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "f1",
         "expected_config_rev": config_rev, "expected_layout_rev": layout_rev,
     })
     blocked = await client.receive_json()
@@ -819,7 +822,7 @@ async def test_issue_819_space_delete_with_markers_is_one_authoritative_write(
     unsubscribe.append(hass.bus.async_listen(EVENT_CALL_SERVICE, service_calls.append))
     try:
         await client.send_json_auto_id({
-            "type": "houseplan/space/delete", "space_id": "f1",
+            "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "f1",
             "expected_config_rev": config_rev, "expected_layout_rev": layout_rev,
             "remove_markers": True,
         })
@@ -897,7 +900,7 @@ async def test_issue_819_space_delete_with_markers_is_one_authoritative_write(
     # A later ordinary edit expires a second Delete's Undo and releases only
     # its no-longer-referenced PDF, preserving the surviving device's file.
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "f1", "remove_markers": True,
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "f1", "remove_markers": True,
         "expected_config_rev": restored_config["rev"], "expected_layout_rev": restored_layout["rev"],
     })
     deleted_again = await client.receive_json()
@@ -910,7 +913,7 @@ async def test_issue_819_space_delete_with_markers_is_one_authoritative_write(
     edit = copy.deepcopy(expiring["config"])
     edit["spaces"][0]["title"] += " edited"
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": edit, "expected_rev": expiring["rev"],
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": edit, "expected_rev": expiring["rev"],
     })
     saved = await client.receive_json()
     assert saved["success"], saved
@@ -938,7 +941,7 @@ async def test_issue_819_space_delete_with_markers_conflict_deletes_nothing(
     before = (await client.receive_json())["result"]["config"]
 
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "f1",
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "f1",
         "expected_config_rev": config_rev - 1, "expected_layout_rev": layout_rev,
         "remove_markers": True,
     })
@@ -962,18 +965,19 @@ async def test_issue_819_last_space_ignores_the_flag(
     await _setup(hass)
     client = await hass_ws_client(hass)
     case = _space_delete_with_markers_cases()[1]
+    case["config"], case["layout"] = normalize_pair(case["config"], case["layout"])
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": copy.deepcopy(case["config"]),
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": copy.deepcopy(case["config"]),
         "expected_rev": 0,
     })
     config_set = await client.receive_json()
     assert config_set["success"], config_set
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set", "layout": copy.deepcopy(case["layout"]),
+        "type": "houseplan/layout/set", "coordinate_api": 1, "layout": copy.deepcopy(case["layout"]),
     })
     layout_set = await client.receive_json()
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": case["spaceId"],
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": case["spaceId"],
         "expected_config_rev": config_set["result"]["rev"],
         "expected_layout_rev": layout_set["result"]["rev"],
         "remove_markers": True,
@@ -1011,7 +1015,7 @@ async def test_issue_826_absent_space_delete_preserves_dangling_references(
     monkeypatch.setattr(runtime.store, "async_save", unexpected_write)
     for remove_markers in (False, True):
         await client.send_json_auto_id({
-            "type": "houseplan/space/delete", "space_id": "missing",
+            "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "missing",
             "expected_config_rev": config_rev, "expected_layout_rev": layout_rev,
             "remove_markers": remove_markers,
         })
@@ -1031,12 +1035,12 @@ async def test_layout_roundtrip(hass: HomeAssistant, hass_ws_client: WebSocketGe
     assert resp["success"] and resp["result"]["layout"] == {}
 
     await client.send_json_auto_id(
-        {"type": "houseplan/layout/set", "layout": {"dev1": {"s": "f1", "x": 0.5, "y": 0.5}}}
+        {"type": "houseplan/layout/set", "coordinate_api": 1, "layout": {"dev1": {"s": "f1", "x": 0.5, "y": 0.5}}}
     )
     assert (await client.receive_json())["success"]
 
     await client.send_json_auto_id(
-        {"type": "houseplan/layout/update", "device_id": "dev2", "pos": {"s": "f1", "x": 0.1, "y": 0.2}}
+        {"type": "houseplan/layout/update", "coordinate_api": 1, "device_id": "dev2", "pos": {"s": "f1", "x": 0.1, "y": 0.2}}
     )
     assert (await client.receive_json())["success"]
 
@@ -1066,12 +1070,12 @@ async def test_deleted_marker_rejects_a_stale_layout_update(
         "settings": {},
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": cfg, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": cfg, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
 
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update",
+        "type": "houseplan/layout/update", "coordinate_api": 1,
         "device_id": "dev1",
         "pos": {"s": "f1", "x": 0.1, "y": 0.2},
     })
@@ -1079,7 +1083,7 @@ async def test_deleted_marker_rejects_a_stale_layout_update(
     assert ignored["success"] and ignored["result"]["ignored"] == "removed"
 
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update",
+        "type": "houseplan/layout/update", "coordinate_api": 1,
         "device_id": "dev_both",
         "pos": {"s": "f1", "x": 0.15, "y": 0.25},
     })
@@ -1088,7 +1092,7 @@ async def test_deleted_marker_rejects_a_stale_layout_update(
     assert "ignored" not in tombstone_and_live["result"]
 
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update",
+        "type": "houseplan/layout/update", "coordinate_api": 1,
         "device_id": "v_deleted",
         "pos": {"s": "f1", "x": 0.3, "y": 0.4},
     })
@@ -1099,7 +1103,7 @@ async def test_deleted_marker_rejects_a_stale_layout_update(
     # `v_` is only the historical virtual naming convention. An explicit
     # non-virtual marker with that prefix must remain positionable.
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update",
+        "type": "houseplan/layout/update", "coordinate_api": 1,
         "device_id": "v_real",
         "pos": {"s": "f1", "x": 0.2, "y": 0.25},
     })
@@ -1114,7 +1118,7 @@ async def test_deleted_marker_rejects_a_stale_layout_update(
 
     # The compatibility wholesale endpoint applies the same filter.
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set",
+        "type": "houseplan/layout/set", "coordinate_api": 1,
         "layout": {
             "dev1": {"s": "f1", "x": 0.1, "y": 0.2},
             "v_deleted": {"s": "f1", "x": 0.3, "y": 0.4},
@@ -1150,7 +1154,7 @@ async def test_standalone_label_patch_keeps_legacy_ha_point_writes(
     }
     for key, position in saved.items():
         await client.send_json_auto_id({
-            "type": "houseplan/layout/update", "device_id": key, "pos": position,
+            "type": "houseplan/layout/update", "coordinate_api": 1, "device_id": key, "pos": position,
         })
         assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "houseplan/layout/get"})
@@ -1207,7 +1211,7 @@ async def test_config_set_purges_tombstoned_and_absent_trails_durably(
         "settings": {},
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": initial, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": initial, "expected_rev": 0,
     })
     first = await client.receive_json()
     assert first["success"]
@@ -1233,7 +1237,7 @@ async def test_config_set_purges_tombstoned_and_absent_trails_durably(
         },
     ]
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": candidate,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": candidate,
         "expected_rev": first["result"]["rev"],
     })
     removed = await client.receive_json()
@@ -1246,7 +1250,7 @@ async def test_config_set_purges_tombstoned_and_absent_trails_durably(
     recorder.book.data["late_orphan"] = {"current": {"points": [[9, 10]]}}
     await recorder.store.async_save(copy.deepcopy(recorder.book.data))
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": candidate,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": candidate,
         "expected_rev": removed["result"]["rev"],
     })
     noop = await client.receive_json()
@@ -1274,7 +1278,7 @@ async def test_issue_495_config_set_dropping_a_route_purges_its_runs_durably(
 
     initial = {"spaces": [_space("f1", "r1")], "markers": [robot("vr_old", "vr_keep")], "settings": {}}
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": initial, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": initial, "expected_rev": 0,
     })
     first = await client.receive_json()
     assert first["success"], first
@@ -1289,7 +1293,7 @@ async def test_issue_495_config_set_dropping_a_route_purges_its_runs_durably(
 
     candidate = {**await _accepted_config(client), "markers": [robot("vr_keep")]}
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": candidate,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": candidate,
         "expected_rev": first["result"]["rev"],
     })
     dropped = await client.receive_json()
@@ -1309,12 +1313,12 @@ async def test_config_rev_conflict(hass: HomeAssistant, hass_ws_client: WebSocke
     client = await hass_ws_client(hass)
     cfg = {"spaces": [], "markers": [], "settings": {}}
 
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": cfg, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": cfg, "expected_rev": 0})
     resp = await client.receive_json()
     assert resp["success"] and resp["result"]["rev"] == 1
 
     # stale expected_rev must be rejected with `conflict`
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": cfg, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": cfg, "expected_rev": 0})
     resp = await client.receive_json()
     assert not resp["success"] and resp["error"]["code"] == "conflict"
 
@@ -1354,7 +1358,7 @@ async def test_issue_340_config_set_without_revision_is_bootstrap_only(
     # The sole legacy compatibility path: before any document exists there is
     # no newer work to overwrite.  The write becomes rev 1 under write_lock.
     await first_client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": copy.deepcopy(first_config),
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": copy.deepcopy(first_config),
     })
     bootstrap = await first_client.receive_json()
     await hass.async_block_till_done()
@@ -1377,7 +1381,7 @@ async def test_issue_340_config_set_without_revision_is_bootstrap_only(
 
     with caplog.at_level(logging.DEBUG, logger="custom_components.houseplan.websocket_api"):
         await stale_client.send_json_auto_id({
-            "type": "houseplan/config/set", "config": copy.deepcopy(stale_config),
+            "type": "houseplan/config/set", "coordinate_api": 1, "config": copy.deepcopy(stale_config),
         })
         rejected = await stale_client.receive_json()
     await hass.async_block_till_done()
@@ -1397,7 +1401,7 @@ async def test_issue_340_config_set_without_revision_is_bootstrap_only(
     # Even an exact semantic no-op may not be used to bypass the CAS guard.
     with caplog.at_level(logging.DEBUG, logger="custom_components.houseplan.websocket_api"):
         await stale_client.send_json_auto_id({
-            "type": "houseplan/config/set", "config": copy.deepcopy(first_config),
+            "type": "houseplan/config/set", "coordinate_api": 1, "config": copy.deepcopy(first_config),
         })
         noop_without_revision = await stale_client.receive_json()
     await hass.async_block_till_done()
@@ -1413,7 +1417,7 @@ async def test_issue_340_config_set_without_revision_is_bootstrap_only(
 
     # The same client succeeds after reading and returning the current rev.
     await stale_client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": copy.deepcopy(stale_config),
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": copy.deepcopy(stale_config),
         "expected_rev": 1,
     })
     retried = await stale_client.receive_json()
@@ -1443,7 +1447,7 @@ async def test_issue_356_layout_set_without_revision_is_bootstrap_only(
     # Revision zero has no saved work to overwrite, so it is the sole
     # compatibility path that may omit expected_rev.
     await first_client.send_json_auto_id({
-        "type": "houseplan/layout/set", "layout": copy.deepcopy(first_layout),
+        "type": "houseplan/layout/set", "coordinate_api": 1, "layout": copy.deepcopy(first_layout),
     })
     bootstrap = await first_client.receive_json()
     await hass.async_block_till_done()
@@ -1469,7 +1473,7 @@ async def test_issue_356_layout_set_without_revision_is_bootstrap_only(
         logging.DEBUG, logger="custom_components.houseplan.websocket_api",
     ):
         await stale_client.send_json_auto_id({
-            "type": "houseplan/layout/set", "layout": copy.deepcopy(stale_layout),
+            "type": "houseplan/layout/set", "coordinate_api": 1, "layout": copy.deepcopy(stale_layout),
         })
         rejected = await stale_client.receive_json()
     await hass.async_block_till_done()
@@ -1488,7 +1492,7 @@ async def test_issue_356_layout_set_without_revision_is_bootstrap_only(
     # An equal body is still a write attempt and must not bypass the CAS guard.
     with caplog.at_level(logging.DEBUG, logger="custom_components.houseplan.websocket_api"):
         await stale_client.send_json_auto_id({
-            "type": "houseplan/layout/set", "layout": copy.deepcopy(first_layout),
+            "type": "houseplan/layout/set", "coordinate_api": 1, "layout": copy.deepcopy(first_layout),
         })
         noop_without_revision = await stale_client.receive_json()
     await hass.async_block_till_done()
@@ -1504,7 +1508,7 @@ async def test_issue_356_layout_set_without_revision_is_bootstrap_only(
 
     # Reading and returning the current revision preserves the ordinary path.
     await stale_client.send_json_auto_id({
-        "type": "houseplan/layout/set",
+        "type": "houseplan/layout/set", "coordinate_api": 1,
         "layout": copy.deepcopy(stale_layout),
         "expected_rev": 1,
     })
@@ -1533,6 +1537,7 @@ async def test_canonical_rewrites_are_noops_without_events_or_undo_loss(
         "spaces": [{
             "id": "floor",
             "title": "Floor",
+            "coordinate_version": 1,
             "view_box": [0, 0, 1, 1],
             "rooms": [{
                 "id": "room",
@@ -1544,7 +1549,7 @@ async def test_canonical_rewrites_are_noops_without_events_or_undo_loss(
         "settings": {},
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": noisy_config, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": noisy_config, "expected_rev": 0,
     })
     first = await client.receive_json()
     assert first["success"] and first["result"]["rev"] == 1
@@ -1559,7 +1564,7 @@ async def test_canonical_rewrites_are_noops_without_events_or_undo_loss(
     await runtime.store.async_save(layout_data)
 
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": canonical_config, "expected_rev": 1,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": canonical_config, "expected_rev": 1,
     })
     noop = await client.receive_json()
     assert noop["success"] and noop["result"]["rev"] == 1
@@ -1568,7 +1573,7 @@ async def test_canonical_rewrites_are_noops_without_events_or_undo_loss(
 
     # CAS remains authoritative even when the body is otherwise identical.
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": canonical_config, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": canonical_config, "expected_rev": 0,
     })
     stale = await client.receive_json()
     assert not stale["success"] and stale["error"]["code"] == "conflict"
@@ -1577,7 +1582,7 @@ async def test_canonical_rewrites_are_noops_without_events_or_undo_loss(
         "lamp": {"s": "floor", "x": 0.1234567896, "y": -0.1234567896}
     }
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set", "layout": noisy_layout, "expected_rev": 0,
+        "type": "houseplan/layout/set", "coordinate_api": 1, "layout": noisy_layout, "expected_rev": 0,
     })
     first_layout = await client.receive_json()
     assert first_layout["success"] and first_layout["result"]["rev"] == 1
@@ -1589,7 +1594,7 @@ async def test_canonical_rewrites_are_noops_without_events_or_undo_loss(
     layout_data["optimize_backup"] = {"sentinel": True}
     await runtime.store.async_save(layout_data)
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set",
+        "type": "houseplan/layout/set", "coordinate_api": 1,
         "layout": canonical_layout,
         "expected_rev": 1,
     })
@@ -1597,7 +1602,7 @@ async def test_canonical_rewrites_are_noops_without_events_or_undo_loss(
     assert layout_noop["success"] and layout_noop["result"]["rev"] == 1
 
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update",
+        "type": "houseplan/layout/update", "coordinate_api": 1,
         "device_id": "lamp",
         "pos": canonical_layout["lamp"],
     })
@@ -1639,7 +1644,7 @@ async def test_optimize_undo_restores_geometry_but_not_legacy_noisy_bits(
     await runtime.store.async_save({"layout": noisy_layout, "rev": 1})
 
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize",
+        "type": "houseplan/plan/optimize", "coordinate_api": 1,
         "config": noisy_config,
         "layout": noisy_layout,
         "expected_config_rev": 1,
@@ -1695,7 +1700,7 @@ async def test_optimize_accepts_proved_rehost_and_undo_restores_host(
     await runtime.store.async_save({"layout": {}, "rev": 1})
 
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize",
+        "type": "houseplan/plan/optimize", "coordinate_api": 1,
         "config": candidate,
         "layout": {},
         "expected_config_rev": 1,
@@ -1772,7 +1777,7 @@ async def test_plan_optimize_persists_exact_storage_roundtrip_target(
     )
     monkeypatch.setattr(runtime.store, "async_save", capture_layout_write)
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize",
+        "type": "houseplan/plan/optimize", "coordinate_api": 1,
         "config": source["config"],
         "layout": source["layout"],
         "expected_config_rev": 1,
@@ -1811,7 +1816,7 @@ async def test_config_set_validates_new_marker_light_links(
         "markers": [{"id": "lamp", "binding": "virtual", "is_light": True}],
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": base, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": base, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
 
@@ -1823,7 +1828,7 @@ async def test_config_set_validates_new_marker_light_links(
         }],
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": invalid, "expected_rev": 1,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": invalid, "expected_rev": 1,
     })
     response = await client.receive_json()
     assert not response["success"]
@@ -1848,7 +1853,7 @@ async def test_plan_optimize_rejects_new_marker_light_cycle(
         ],
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": base, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": base, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
     cyclic = {
@@ -1859,7 +1864,7 @@ async def test_plan_optimize_rejects_new_marker_light_cycle(
         ],
     }
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize", "config": cyclic, "layout": {},
+        "type": "houseplan/plan/optimize", "coordinate_api": 1, "config": cyclic, "layout": {},
         "expected_config_rev": 1, "expected_layout_rev": 0,
     })
     response = await client.receive_json()
@@ -1886,7 +1891,7 @@ async def test_config_set_rejects_duplicate_active_marker_ids(
     }
 
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": duplicate, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": duplicate, "expected_rev": 0,
     })
     response = await client.receive_json()
     assert not response["success"]
@@ -1928,7 +1933,7 @@ async def test_space_delete_rejects_changed_legacy_duplicate_marker_ids(
     await runtime.store.async_save(before_layout)
 
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "only",
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "only",
         "expected_config_rev": 1, "expected_layout_rev": 0,
     })
     response = await client.receive_json()
@@ -1948,7 +1953,7 @@ async def test_plan_optimize_rejects_duplicate_active_marker_ids(
     client = await hass_ws_client(hass)
     base = {"spaces": [], "markers": [], "settings": {}}
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": base, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": base, "expected_rev": 0,
     })
     seeded = await client.receive_json()
     assert seeded["success"] and seeded["result"]["rev"] == 1
@@ -1961,7 +1966,7 @@ async def test_plan_optimize_rejects_duplicate_active_marker_ids(
     }
 
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize", "config": duplicate, "layout": {},
+        "type": "houseplan/plan/optimize", "coordinate_api": 1, "config": duplicate, "layout": {},
         "expected_config_rev": 1, "expected_layout_rev": 0,
     })
     response = await client.receive_json()
@@ -2009,7 +2014,7 @@ async def test_493_ordinary_writers_share_summary_panel_contract(
         },
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": base, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": base, "expected_rev": 0,
     })
     seeded = await client.receive_json()
     assert seeded["success"], seeded
@@ -2085,7 +2090,7 @@ async def test_config_writers_reject_invalid_passage_atomically(
     client = await hass_ws_client(hass)
     base = {"spaces": [], "markers": [], "settings": {}}
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": base, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": base, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
 
@@ -2094,10 +2099,10 @@ async def test_config_writers_reject_invalid_passage_atomically(
         "angle": 0, "length": 0.09, field: value,
     }
     invalid = {"spaces": [{
-        "id": "ground", "title": "Ground", "view_box": [0, 0, 1, 1],
+        "id": "ground", "title": "Ground", "coordinate_version": 1, "view_box": [0, 0, 1, 1],
         "rooms": [], "openings": [passage],
     }], "markers": [], "settings": {}}
-    message = {"type": endpoint, "config": invalid}
+    message = {"type": endpoint, "config": invalid, "coordinate_api": 1}
     if endpoint == "houseplan/config/set":
         message["expected_rev"] = 1
     else:
@@ -2129,12 +2134,12 @@ async def test_config_writers_reject_partition_opening_without_jamb_atomically(
     client = await hass_ws_client(hass)
     base = {"spaces": [], "markers": [], "settings": {}}
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": base, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": base, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
 
     invalid = {"spaces": [{
-        "id": "ground", "title": "Ground", "view_box": [0, 0, 1, 1],
+        "id": "ground", "title": "Ground", "coordinate_version": 1, "view_box": [0, 0, 1, 1],
         "rooms": [],
         "partitions": [{"id": "wall", "a": [0, 0], "b": [1, 0], "cm": 15}],
         "openings": [{
@@ -2143,7 +2148,7 @@ async def test_config_writers_reject_partition_opening_without_jamb_atomically(
             "host": {"kind": "partition", "id": "wall", "t": 0.1},
         }],
     }], "markers": [], "settings": {}}
-    message = {"type": endpoint, "config": invalid}
+    message = {"type": endpoint, "config": invalid, "coordinate_api": 1}
     if endpoint == "houseplan/config/set":
         message["expected_rev"] = 1
     else:
@@ -2191,11 +2196,11 @@ async def test_plan_optimize_pair_and_one_deep_undo_survives_geometry_repair(
     original_layout = {"dev": {"s": "f1", "x": 0.1, "y": 0.2}}
 
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": original, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": original, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set", "layout": original_layout, "expected_rev": 0,
+        "type": "houseplan/layout/set", "coordinate_api": 1, "layout": original_layout, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
 
@@ -2203,7 +2208,7 @@ async def test_plan_optimize_pair_and_one_deep_undo_survives_geometry_repair(
     optimized = copy.deepcopy(original)
     optimized_layout = {"dev": {"s": "f1", "x": 0.125, "y": 0.25}}
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize",
+        "type": "houseplan/plan/optimize", "coordinate_api": 1,
         "config": optimized,
         "layout": optimized_layout,
         "expected_config_rev": 1,
@@ -2314,7 +2319,7 @@ async def test_issue_491_config_writer_resolves_pending_pair_before_cas(
         ],
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": candidate, "expected_rev": 1,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": candidate, "expected_rev": 1,
     })
     stale = await client.receive_json()
     assert not stale["success"] and stale["error"]["code"] == "conflict"
@@ -2326,7 +2331,7 @@ async def test_issue_491_config_writer_resolves_pending_pair_before_cas(
     assert "optimize_pending" not in resolved_layout
 
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": candidate, "expected_rev": 2,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": candidate, "expected_rev": 2,
     })
     saved = await client.receive_json()
     assert saved["success"] and saved["result"]["rev"] == 3
@@ -2362,7 +2367,7 @@ async def test_issue_491_point_layout_writer_applies_delta_to_recovered_pair(
 
     moved = {"s": "f1", "x": 0.9, "y": 0.6}
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update", "device_id": "dev", "pos": moved,
+        "type": "houseplan/layout/update", "coordinate_api": 1, "device_id": "dev", "pos": moved,
     })
     response = await client.receive_json()
     assert response["success"] and response["result"]["rev"] == 3
@@ -2401,7 +2406,7 @@ async def test_issue_491_every_layout_writer_fences_a_pending_pair(
 
     if writer == "set":
         await client.send_json_auto_id({
-            "type": "houseplan/layout/set",
+            "type": "houseplan/layout/set", "coordinate_api": 1,
             "layout": {"replacement": {"s": "f3", "x": 0.5, "y": 0.5}},
             "expected_rev": 1,
         })
@@ -2458,7 +2463,7 @@ async def test_issue_491_space_delete_fences_before_pair_revisions(
     })
 
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "f1",
+        "type": "houseplan/space/delete", "coordinate_api": 1, "space_id": "f1",
         "expected_config_rev": 1, "expected_layout_rev": 1,
     })
     response = await client.receive_json()
@@ -2503,7 +2508,7 @@ async def test_issue_491_failed_fence_blocks_point_write_and_keeps_intent(
 
     monkeypatch.setattr(runtime.config_store, "async_save", refuse_recovery)
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update", "device_id": "dev",
+        "type": "houseplan/layout/update", "coordinate_api": 1, "device_id": "dev",
         "pos": {"s": "f1", "x": 0.9, "y": 0.9},
     })
     response = await client.receive_json()
@@ -2540,7 +2545,7 @@ async def test_issue_491_optimize_fail_after_final_write_is_success(
 
     monkeypatch.setattr(runtime.store, "async_save", fail_after_final)
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize", "config": target, "layout": {},
+        "type": "houseplan/plan/optimize", "coordinate_api": 1, "config": target, "layout": {},
         "expected_config_rev": 1, "expected_layout_rev": 1,
     })
     response = await client.receive_json()
@@ -2580,7 +2585,7 @@ async def test_issue_491_optimize_failure_restores_before_pair(
 
     monkeypatch.setattr(runtime.config_store, "async_save", refuse_target)
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize", "config": target,
+        "type": "houseplan/plan/optimize", "coordinate_api": 1, "config": target,
         "layout": {"dev": {"s": "f1", "x": 0.8, "y": 0.9}},
         "expected_config_rev": 1, "expected_layout_rev": 1,
     })
@@ -2605,7 +2610,7 @@ async def test_issue_491_optimize_undo_failure_restores_pre_undo_pair(
     await runtime.config_store.async_save({"config": before, "rev": 1})
     await runtime.store.async_save({"layout": {}, "rev": 1})
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize", "config": optimized, "layout": {},
+        "type": "houseplan/plan/optimize", "coordinate_api": 1, "config": optimized, "layout": {},
         "expected_config_rev": 1, "expected_layout_rev": 1,
     })
     assert (await client.receive_json())["success"]
@@ -2830,11 +2835,11 @@ async def test_issue_626_authenticated_read_acl_matrix_and_trail_projection(
 
     candidate = {"spaces": [], "markers": [], "settings": {}}
     await household.send_json_auto_id({
-        "type": "houseplan/config/set", "config": candidate, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": candidate, "expected_rev": 0,
     })
     assert (await household.receive_json())["success"]
     await read_only.send_json_auto_id({
-        "type": "houseplan/config/set", "config": candidate, "expected_rev": 1,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": candidate, "expected_rev": 1,
     })
     refused = await read_only.receive_json()
     assert not refused["success"] and refused["error"]["code"] == "unauthorized"
@@ -3431,7 +3436,7 @@ async def _cfg(spaces: list[dict]) -> dict:
     return normalize_graph_config({
         "spaces": [
             {"id": sp["id"], "title": sp["id"], "plan_url": sp.get("plan_url"),
-             "aspect": 1.4, "view_box": [0, 0, 1, 1], "rooms": []}
+             "aspect": 1.4, "coordinate_version": 1, "view_box": [0, 0, 1, 1], "rooms": []}
             for sp in spaces
         ],
         "markers": [],
@@ -3440,7 +3445,7 @@ async def _cfg(spaces: list[dict]) -> dict:
 
 async def _save(client, config, expected_rev):
     await client.send_json_auto_id(
-        {"type": "houseplan/config/set", "config": config, "expected_rev": expected_rev}
+        {"type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": expected_rev}
     )
     return await client.receive_json()
 
@@ -4179,7 +4184,7 @@ async def test_config_write_is_capped_by_total_size(
     # Exercise the real authorized HTTP staging path, then the ordinary WS
     # writer/validator via a compact owner-bound one-use token.
     http = await hass_client()
-    message = {"type": "houseplan/config/set", "config": cfg, "expected_rev": 0}
+    message = {"type": "houseplan/config/set", "coordinate_api": 1, "config": cfg, "expected_rev": 0}
     raw = json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     assert MAX_CONFIG_BYTES < len(raw) < 32 * 1024 * 1024
     staged_response = await http.post("/api/houseplan/structural/upload", data=raw,
@@ -4213,13 +4218,13 @@ async def test_layout_keeps_its_revision_and_announces_changes(
     assert (await client.receive_json())["result"]["rev"] == 0
 
     await client.send_json_auto_id(
-        {"type": "houseplan/layout/set", "layout": {"a": {"x": 1, "y": 2}}, "expected_rev": 0}
+        {"type": "houseplan/layout/set", "coordinate_api": 1, "layout": {"a": {"x": 1, "y": 2}}, "expected_rev": 0}
     )
     rev = (await client.receive_json())["result"]["rev"]
     assert rev == 1
 
     await client.send_json_auto_id(
-        {"type": "houseplan/layout/update", "device_id": "b", "pos": {"x": 3, "y": 4}}
+        {"type": "houseplan/layout/update", "coordinate_api": 1, "device_id": "b", "pos": {"x": 3, "y": 4}}
     )
     assert (await client.receive_json())["result"]["rev"] == 2
 
@@ -4232,7 +4237,7 @@ async def test_layout_keeps_its_revision_and_announces_changes(
 
     # a stale wholesale write is refused, which it could not be before
     await client.send_json_auto_id(
-        {"type": "houseplan/layout/set", "layout": {}, "expected_rev": 1}
+        {"type": "houseplan/layout/set", "coordinate_api": 1, "layout": {}, "expected_rev": 1}
     )
     bad = await client.receive_json()
     assert not bad["success"] and bad["error"]["code"] == "conflict"
@@ -5024,14 +5029,14 @@ async def test_layout_coordinates_are_bounded(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update", "device_id": "d1",
+        "type": "houseplan/layout/update", "coordinate_api": 1, "device_id": "d1",
         "pos": {"s": "f1", "x": 1e100, "y": 0.5},
     })
     resp = await client.receive_json()
     assert not resp["success"], "an absurd coordinate is refused at the door"
 
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update", "device_id": "d1",
+        "type": "houseplan/layout/update", "coordinate_api": 1, "device_id": "d1",
         "pos": {"s": "f1", "x": -1.2, "y": 0.5},
     })
     resp = await client.receive_json()
@@ -5052,7 +5057,7 @@ async def test_geometry_repair_is_explicit_previewable_and_undoable(
 
     # the stranded state: nothing in the layout says it is old
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set",
+        "type": "houseplan/layout/set", "coordinate_api": 1,
         "layout": {"lamp": {"s": "wide", "x": 0.2, "y": 0.1},
                    "other": {"s": "elsewhere", "x": 0.9, "y": 0.9}},
     })
@@ -5092,7 +5097,7 @@ async def test_geometry_repair_is_explicit_previewable_and_undoable(
 
     # a routine drag must not eat the backup...
     await client.send_json_auto_id({
-        "type": "houseplan/layout/update", "device_id": "other",
+        "type": "houseplan/layout/update", "coordinate_api": 1, "device_id": "other",
         "pos": {"s": "elsewhere", "x": 0.5, "y": 0.5},
     })
     assert (await client.receive_json())["success"]
@@ -5127,7 +5132,7 @@ async def test_a_noop_repair_does_not_eat_the_backup(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set",
+        "type": "houseplan/layout/set", "coordinate_api": 1,
         "layout": {"lamp": {"s": "wide", "x": 0.2, "y": 0.1}},
     })
     assert (await client.receive_json())["success"]
@@ -5193,7 +5198,7 @@ async def test_330_config_set_validators_run_in_the_executor(
             "settings": {},
         }
         await client.send_json_auto_id({
-            "type": "houseplan/config/set", "config": config, "expected_rev": 0,
+            "type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0,
         })
         result = await client.receive_json()
         assert result["success"], result
@@ -5217,7 +5222,7 @@ async def test_330_config_set_validators_run_in_the_executor(
         ]
         broken = normalize_graph_config(broken)
         await client.send_json_auto_id({
-            "type": "houseplan/config/set", "config": broken, "expected_rev": 1,
+            "type": "houseplan/config/set", "coordinate_api": 1, "config": broken, "expected_rev": 1,
         })
         refused = await client.receive_json()
         assert not refused["success"]
@@ -5235,7 +5240,7 @@ async def test_333_optimize_refuses_a_crafted_violation_and_keeps_the_plan(
     client = await hass_ws_client(hass)
     config = {"spaces": [_space("f1", "r1")], "markers": [], "settings": {}}
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": config, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "houseplan/config/get"})
@@ -5246,7 +5251,7 @@ async def test_333_optimize_refuses_a_crafted_violation_and_keeps_the_plan(
         "poly": [[0.30, 0.70], [0.3167, 0.24], [0.36, 0.68]],
     }, 15)
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize",
+        "type": "houseplan/plan/optimize", "coordinate_api": 1,
         "config": crafted, "layout": {},
         "expected_config_rev": stored["rev"], "expected_layout_rev": 0,
     })
@@ -5290,7 +5295,7 @@ async def test_333_optimize_inherits_stored_violations(
     stored = (await client.receive_json())["result"]
     echo = copy.deepcopy(stored["config"])
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize",
+        "type": "houseplan/plan/optimize", "coordinate_api": 1,
         "config": echo, "layout": {},
         "expected_config_rev": stored["rev"], "expected_layout_rev": 0,
     })
@@ -5309,14 +5314,14 @@ async def test_333_optimize_refreshes_the_junction_baseline_cache(
     client = await hass_ws_client(hass)
     config = {"spaces": [_space("f1", "r1")], "markers": [], "settings": {}}
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": config, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0,
     })
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     stored = (await client.receive_json())["result"]
 
     await client.send_json_auto_id({
-        "type": "houseplan/plan/optimize",
+        "type": "houseplan/plan/optimize", "coordinate_api": 1,
         "config": copy.deepcopy(stored["config"]), "layout": {},
         "expected_config_rev": stored["rev"], "expected_layout_rev": 0,
     })
@@ -5338,7 +5343,7 @@ async def test_333_optimize_refreshes_the_junction_baseline_cache(
         follow_up = copy.deepcopy(stored["config"])
         follow_up["spaces"][0]["rooms"][0]["name"] = "renamed"
         await client.send_json_auto_id({
-            "type": "houseplan/config/set", "config": follow_up,
+            "type": "houseplan/config/set", "coordinate_api": 1, "config": follow_up,
             "expected_rev": optimized["result"]["config_rev"],
         })
         assert (await client.receive_json())["success"]
@@ -5369,7 +5374,7 @@ async def test_issue_780_old_client_deleting_a_bound_marker_still_saves(
         "settings": {},
     }
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": config, "expected_rev": 0,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0,
     })
     first = await client.receive_json()
     assert first["success"], first
@@ -5380,7 +5385,7 @@ async def test_issue_780_old_client_deleting_a_bound_marker_still_saves(
     old_client = copy.deepcopy(config)
     old_client["markers"] = []
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": old_client,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": old_client,
         "expected_rev": first["result"]["rev"],
     })
     second = await client.receive_json()
@@ -5398,7 +5403,7 @@ async def test_issue_780_old_client_deleting_a_bound_marker_still_saves(
     foreign = copy.deepcopy(config)
     foreign["markers"] = [{"id": "lamp", "binding": "entity:light.kitchen", "space": "f2"}]
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": foreign,
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": foreign,
         "expected_rev": second["result"]["rev"],
     })
     rejected = await client.receive_json()
@@ -5427,7 +5432,7 @@ async def test_issue_780_old_writer_omitting_led_strips_keeps_the_shapes(
         "markers": [{"id": "lamp", "binding": "entity:light.kitchen", "space": "f1"}],
         "settings": {},
     }
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": config, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": config, "expected_rev": 0})
     first = await client.receive_json()
     assert first["success"], first
 
@@ -5438,7 +5443,7 @@ async def test_issue_780_old_writer_omitting_led_strips_keeps_the_shapes(
         item.pop("led_strips", None)
     old_writer["markers"][0]["name"] = "Kitchen strip"
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": old_writer, "expected_rev": first["result"]["rev"],
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": old_writer, "expected_rev": first["result"]["rev"],
     })
     kept = await client.receive_json()
     assert kept["success"], kept
@@ -5448,7 +5453,7 @@ async def test_issue_780_old_writer_omitting_led_strips_keeps_the_shapes(
     deleting = copy.deepcopy(old_writer)
     deleting["markers"] = []
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": deleting, "expected_rev": kept["result"]["rev"],
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": deleting, "expected_rev": kept["result"]["rev"],
     })
     unbound = await client.receive_json()
     assert unbound["success"], unbound
@@ -5466,7 +5471,7 @@ async def test_issue_780_old_writer_omitting_led_strips_keeps_the_shapes(
     explicit = copy.deepcopy(stored["config"])
     explicit["spaces"][0]["led_strips"] = []
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": explicit, "expected_rev": stored["rev"],
+        "type": "houseplan/config/set", "coordinate_api": 1, "config": explicit, "expected_rev": stored["rev"],
     })
     assert (await client.receive_json())["success"]
     reader = await hass_ws_client(hass)

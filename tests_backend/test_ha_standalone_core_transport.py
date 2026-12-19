@@ -17,7 +17,7 @@ from test_wall_node_delete import fixture as delete_fixture
 from test_wall_node_delete import graph_intent
 from test_wall_node_merge import CASES as MERGES
 from test_wall_node_merge import config as merge_config
-from test_wall_node_merge import intent as merge_intent
+from test_ha_wall_node_merge import intent as merge_intent
 from test_wall_node_move import current_intent
 from test_wall_node_move import fixture as move_fixture
 
@@ -49,7 +49,7 @@ async def test_config_cas_and_paired_optimize_undo_match_real_ha(hass, hass_ws_c
     core = local(before, tmp_path, layout)
     candidate = copy.deepcopy(before["config"])
     candidate["spaces"][0]["title"] = "Standalone parity"
-    message = {"type": "houseplan/config/set", "config": candidate, "expected_rev": before["rev"], "opening_features_api": 1}
+    message = {"type": "houseplan/config/set", "config": candidate, "expected_rev": before["rev"], "opening_features_api": 1, "coordinate_api": 1}
     actual = await send(client, message)
     assert actual["success"], actual
     expected = await core.request(message)
@@ -63,7 +63,7 @@ async def test_config_cas_and_paired_optimize_undo_match_real_ha(hass, hass_ws_c
     changed = copy.deepcopy(reread["config"])
     changed["spaces"][0]["title"] = "Paired intent"
     optimize = {"type": "houseplan/plan/optimize", "config": changed, "layout": layout["layout"],
-                "expected_config_rev": reread["rev"], "expected_layout_rev": layout["rev"], "opening_features_api": 1}
+                "expected_config_rev": reread["rev"], "expected_layout_rev": layout["rev"], "opening_features_api": 1, "coordinate_api": 1}
     actual = await send(client, optimize)
     assert actual["success"], actual
     expected = await core.request(optimize)
@@ -79,17 +79,22 @@ async def test_config_cas_and_paired_optimize_undo_match_real_ha(hass, hass_ws_c
 async def test_all_declared_node_apis_match_actual_ha_routes(hass, hass_ws_client, tmp_path, kind):
     if kind == "delete":
         source = delete_fixture()
-        operation = graph_intent(source, [1, 0])
     elif kind == "merge":
         source = merge_config(MERGES[0])
-        operation = merge_intent(source["spaces"][0], MERGES[0])
     elif kind == "attach":
         source = attach_config(ATTACHES[0])
-        operation = attach_intent(source["spaces"][0], ATTACHES[0])
     else:
         source = move_fixture()
-        operation = current_intent(source, {"point": [0, 0], "target": [.25, 0], "axis": "partition:h", "split_ids": {}})
     _, client, before = await setup(hass, hass_ws_client, source=source)
+    if kind == "delete":
+        operation = graph_intent(before["config"], [5, 0])
+    elif kind == "merge":
+        operation = merge_intent(before["config"]["spaces"][0], MERGES[0])
+    elif kind == "attach":
+        operation = attach_intent(before["config"]["spaces"][0], ATTACHES[0])
+    else:
+        operation = current_intent(before["config"], {"point": [0, 0], "target": [1.25, 0],
+                                                      "axis": "partition:h", "split_ids": {}})
     core = local(before, tmp_path)
     assert core.API[f"wall_node_{kind}_api"] == before[f"wall_node_{kind}_api"] == 1
     message = {"type": "houseplan/wall/node_delete" if kind == "delete" else "houseplan/wall/node_move",
@@ -110,7 +115,7 @@ async def test_structural_staging_controls_and_commit_match_actual_http_ws(hass,
     core = local(before, tmp_path, layout)
     candidate = copy.deepcopy(before["config"])
     candidate["spaces"][0]["title"] = "Structural parity"
-    message = {"type": "houseplan/config/set", "expected_rev": before["rev"], "config": candidate, "opening_features_api": 1}
+    message = {"type": "houseplan/config/set", "expected_rev": before["rev"], "config": candidate, "opening_features_api": 1, "coordinate_api": 1}
     raw = json.dumps(message, separators=(",", ":")).encode()
     response = await http.post("/api/houseplan/structural/upload", data=raw, headers={"content-type": "application/json"})
     assert response.status == 200, await response.text()
@@ -137,13 +142,15 @@ async def test_noop_null_labels_repair_and_space_delete_match_real_ha(hass, hass
     core = local(before, tmp_path, layout)
 
     async def both(message):
+        if message["type"] in {"houseplan/config/set", "houseplan/layout/set", "houseplan/space/delete"}:
+            message = {"coordinate_api": 1, **message}
         actual = await send(client, message)
         assert actual["success"], actual
         expected = await core.request(message)
         assert actual["result"] == expected
         return expected
 
-    noop = {"type": "houseplan/config/set", "config": before["config"], "expected_rev": before["rev"], "opening_features_api": 1}
+    noop = {"type": "houseplan/config/set", "config": before["config"], "expected_rev": before["rev"], "opening_features_api": 1, "coordinate_api": 1}
     assert await both(noop) == {"ok": True, "rev": before["rev"]}
     positions = {"rl_room": {"s": "f", "x": .2, "y": .3}}
     saved = await both({"type": "houseplan/layout/set", "layout": positions, "expected_rev": layout["rev"]})
@@ -160,7 +167,7 @@ async def test_noop_null_labels_repair_and_space_delete_match_real_ha(hass, hass
     assert reread["config"]["spaces"][0]["led_strips"] == before["config"]["spaces"][0]["led_strips"]
     assert core.layout == {}
     deleted = await both({"type": "houseplan/space/delete", "space_id": "upper", "expected_config_rev": changed["rev"],
-                          "expected_layout_rev": changed["layout_rev"], "remove_markers": False, "opening_features_api": 1})
+                          "expected_layout_rev": changed["layout_rev"], "remove_markers": False, "opening_features_api": 1, "coordinate_api": 1})
     assert [space["id"] for space in deleted["config"]["spaces"]] == ["f"]
     await both({"type": "houseplan/plan/optimize_undo", "expected_config_rev": deleted["config_rev"],
                 "expected_layout_rev": deleted["layout_rev"]})

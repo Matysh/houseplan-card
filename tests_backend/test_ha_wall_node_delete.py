@@ -33,30 +33,30 @@ async def setup(hass, hass_ws_client, *, admin_only=True, source=None):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": source or fixture(), "expected_rev": 0})
+    config, _ = normalize_pair(source or fixture(), {})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "config": config,
+                                    "expected_rev": 0, "coordinate_api": 1})
     saved = await client.receive_json()
     assert saved["success"], saved
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     return entry, client, (await client.receive_json())["result"]
 
 
-def assert_migrated_reload(result, snapshot, layout=None):
-    """Setup fixtures are written after startup; first reload converts the stored pair."""
-    expected, positions = normalize_pair(snapshot["config"], layout or {})
-    assert result["config"] == expected
-    assert result["rev"] == snapshot["rev"] + 1
-    return positions
+def assert_current_reload(result, snapshot):
+    """Reopening a current document never reinterprets its coordinate frame."""
+    assert result["config"] == snapshot["config"]
+    assert result["rev"] == snapshot["rev"]
 
 
 def message(snapshot, **extra):
-    return {"type": "houseplan/wall/node_delete", "space_id": "f", "intent": {"point": [1, 0]},
+    return {"type": "houseplan/wall/node_delete", "space_id": "f", "intent": {"point": [5, 0]},
             "expected_rev": snapshot["rev"], **extra}
 
 
 async def test_issue_1045_ws_atomic_concurrency_inverse_store_and_reload(hass, hass_ws_client):
     entry, client, snapshot = await setup(hass, hass_ws_client)
     runtime = get_data(hass)
-    unrelated_layout = {"legacy-untouched-device": {"s": "f", "x": .2, "y": .4, "k": 1.3}}
+    unrelated_layout = {"legacy-untouched-device": {"s": "f", "x": 1, "y": 2, "k": 1.3}}
     await runtime.store.async_save({"layout": unrelated_layout, "rev": 7})
     assert snapshot["wall_node_delete_api"] == 1 and snapshot["wall_node_move_api"] == 1
     assert "wall_node_delete_api" not in snapshot["config"]
@@ -72,7 +72,7 @@ async def test_issue_1045_ws_atomic_concurrency_inverse_store_and_reload(hass, h
     assert len(after["spaces"][0]["partitions"]) == 1
     assert after["spaces"][0]["partitions"][0]["id"] == "a"
     assert after["spaces"][0]["partitions"][0]["a"] == [0, 0]
-    assert after["spaces"][0]["partitions"][0]["b"] == [2, 0]
+    assert after["spaces"][0]["partitions"][0]["b"] == [10, 0]
     assert after["spaces"][0]["openings"][0] == {**snapshot["config"]["spaces"][0]["openings"][0],
         "host": {"kind": "partition", "id": "a", "t": .75, "tq": ["3", "4"]}}
     assert after["spaces"][0]["future"] == snapshot["config"]["spaces"][0]["future"]
@@ -84,7 +84,8 @@ async def test_issue_1045_ws_atomic_concurrency_inverse_store_and_reload(hass, h
     assert undo["result"]["config"] == snapshot["config"]
     # The ordinary config writer is still strict: this privilege belongs only
     # to the independently proved node operation.
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": after, "expected_rev": undo["result"]["rev"]})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "config": after,
+                                    "expected_rev": undo["result"]["rev"], "coordinate_api": 1})
     ordinary = await client.receive_json()
     assert not ordinary["success"] and ordinary["error"]["code"] == "invalid_partition_opening_host"
     await client.send_json_auto_id(message(undo["result"]))
@@ -97,10 +98,8 @@ async def test_issue_1045_ws_atomic_concurrency_inverse_store_and_reload(hass, h
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reloaded = (await client.receive_json())["result"]
-    positions = assert_migrated_reload(reloaded, redo["result"], unrelated_layout)
-    assert (await get_data(hass).store.async_load())["layout"] == positions == {
-        "legacy-untouched-device": {"s": "f", "x": 1, "y": 2, "k": 1.3},
-    }
+    assert_current_reload(reloaded, redo["result"])
+    assert (await get_data(hass).store.async_load())["layout"] == unrelated_layout
 
 
 @pytest.mark.parametrize("kind", ["full", "space"])
@@ -154,10 +153,9 @@ async def test_issue_1045_accepted_delete_export_import_roundtrip(
     imported_id = "f" if kind == "full" else preview["preview"]["space_id"]
     imported = next(space for space in prepared["spaces"] if space["id"] == imported_id)
     assert imported["coordinate_version"] == imported["cell_cm"] == 1
-    # This fixture is in legacy 5 cm units. The new copy is in centimetres;
-    # absolute wall thickness and dimensionless host parameters are unchanged.
-    expected_wall = {**source_space["partitions"][0], "b": [10, 0]}
-    expected_opening = {**source_space["openings"][0], "x": 7.5, "length": 1}
+    # Both the accepted source and imported copy already use centimetres.
+    expected_wall = source_space["partitions"][0]
+    expected_opening = source_space["openings"][0]
     if kind == "space":
         assert imported_id != "f"
         assert next(space for space in prepared["spaces"] if space["id"] == "f") == current_space
@@ -203,13 +201,9 @@ async def test_issue_1045_accepted_delete_export_import_roundtrip(
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reloaded = await client.receive_json()
-    # The unmodified original in a copy import only migrates on next startup.
     result = reloaded["result"]
-    if kind == "space":
-        prepared, _ = normalize_pair(prepared, prepared_layout)
-        assert next(s for s in prepared["spaces"] if s["id"] == imported_id) == imported
     assert reloaded["success"] and result["config"] == prepared
-    assert result["rev"] == applied["result"]["config_rev"] + (kind == "space")
+    assert result["rev"] == applied["result"]["config_rev"]
 
 
 @pytest.mark.parametrize(("group", "admin_only", "allowed"), [
@@ -286,7 +280,7 @@ async def test_issue_1045_ws_independent_geometry_refusal_on_ordinary_accepted_s
     source = commit_wall_segment_model({"spaces": [space], "markers": [], "settings": {}})[0]
     _, client, snapshot = await setup(hass, hass_ws_client, source=source)
     frozen = copy.deepcopy(await get_data(hass).config_store.async_load())
-    await client.send_json_auto_id(message(snapshot, intent={"point": case["point"]}))
+    await client.send_json_auto_id(message(snapshot, intent={"point": [value * 5 for value in case["point"]]}))
     refused = await client.receive_json()
     assert not refused["success"], refused
     assert refused["error"]["code"] == "node_delete_" + case["reason"], refused

@@ -3,8 +3,8 @@ import copy
 
 import pytest
 
-from test_ha_wall_node_delete import assert_migrated_reload, setup
-from test_wall_node_merge import CASES, config, intent
+from test_ha_wall_node_delete import assert_current_reload, setup
+from test_wall_node_merge import CASES, config, intent as legacy_intent
 from custom_components.houseplan import websocket_api as endpoint
 from custom_components.houseplan.store import get_data
 
@@ -16,6 +16,12 @@ def _custom_integrations(enable_custom_integrations):
 
 def message(snapshot, operation, **extra):
     return {"type": "houseplan/wall/node_move", "space_id": "f", "expected_rev": snapshot["rev"], "intent": operation, **extra}
+
+
+def intent(space, case):
+    """Fixture coordinates in CASES are in the original five-centimetre frame."""
+    return legacy_intent(space, {**case, **{key: [part * 5 for part in case[key]]
+                                            for key in ("point", "target")}})
 
 
 @pytest.mark.parametrize("kind", ["independent", "adjacent", "compact-opening", "last-edge"])
@@ -52,8 +58,8 @@ async def test_merge_ack_store_reload_inverse_and_cas(hass, hass_ws_client, kind
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reread = (await client.receive_json())["result"]
-    assert_migrated_reload(reread, redone["result"])
-    assert [event["rev"] for event in events] == [before["rev"] + n for n in (1, 2, 3, 4)]
+    assert_current_reload(reread, redone["result"])
+    assert [event["rev"] for event in events] == [before["rev"] + n for n in (1, 2, 3)]
     unsub()
 
 

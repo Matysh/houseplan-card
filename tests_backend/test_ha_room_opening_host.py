@@ -12,6 +12,7 @@ from custom_components.houseplan.room_appearance import normalize_room_appearanc
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.plan_graph_exact import encode_rational, parse_decimal
+from custom_components.houseplan.core.scale_migration import normalize_pair
 
 
 CASES = json.loads((Path(__file__).parents[1] / "test/fixtures/996-room-opening-host-candidates.json").read_text())
@@ -19,7 +20,7 @@ CASES = json.loads((Path(__file__).parents[1] / "test/fixtures/996-room-opening-
 
 def current(candidate):
     """Decode the captured model10 snapshots before sending current writes."""
-    return normalize_room_appearance(commit_wall_segment_model(candidate)[0])
+    return normalize_room_appearance(normalize_pair(commit_wall_segment_model(candidate)[0], {})[0])
 
 
 @pytest.fixture(autouse=True)
@@ -35,7 +36,7 @@ async def test_issue_996_ordinary_history_and_recreation_are_durable(hass, hass_
     for captured in (case["before"], case["deleted"], case["before"], case["deleted"],
                      case["before"], case["deleted"], case["recreated"]):
         candidate = current(captured)
-        await client.send_json_auto_id({"type": "houseplan/config/set", "config": candidate, "expected_rev": rev})
+        await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": candidate, "expected_rev": rev})
         answer = await client.receive_json()
         assert answer["success"], answer
         rev = answer["result"]["rev"]
@@ -44,11 +45,11 @@ async def test_issue_996_ordinary_history_and_recreation_are_durable(hass, hass_
         durable = await get_data(hass).config_store.async_load()
         assert saved["rev"] == rev == durable["rev"]
         assert saved["config"] == durable["config"] == candidate
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": current(case["deleted"]), "expected_rev": rev - 1})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": current(case["deleted"]), "expected_rev": rev - 1})
     stale = await client.receive_json()
     assert not stale["success"] and stale["error"]["code"] == "conflict"
     readonly = await hass_ws_client(hass, access_token=await _access_token_for_group(hass, GROUP_ID_READ_ONLY))
-    await readonly.send_json_auto_id({"type": "houseplan/config/set", "config": current(case["deleted"]), "expected_rev": rev})
+    await readonly.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": current(case["deleted"]), "expected_rev": rev})
     denied = await readonly.receive_json()
     assert not denied["success"] and denied["error"]["code"] == "unauthorized"
     assert (await get_data(hass).config_store.async_load())["config"] == current(case["recreated"])
@@ -62,7 +63,7 @@ async def test_issue_996_unsafe_promotion_never_changes_store_or_revision(hass, 
     source = current(case["deleted"])
     if change == "future-type":
         source["spaces"][0]["openings"][0]["future_metadata"] = {"enabled": True}
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": source, "expected_rev": 0})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": source, "expected_rev": 0})
     assert (await client.receive_json())["success"]
     runtime = get_data(hass)
     before = copy.deepcopy(await runtime.config_store.async_load())
@@ -96,7 +97,7 @@ async def test_issue_996_unsafe_promotion_never_changes_store_or_revision(hass, 
                     edge["id"] = "wrong-carrier"
         space["plan_graph"]["edges"].sort(key=lambda edge: f"{edge['kind']}:{edge['id']}")
         candidate["spaces"][0] = project_graph_space(space, space["plan_graph"])["space"]
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": candidate, "expected_rev": before["rev"]})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "coordinate_api": 1, "config": candidate, "expected_rev": before["rev"]})
     refused = await client.receive_json()
     assert not refused["success"] and refused["error"]["code"] == "invalid_partition_opening_host", refused
     assert await runtime.config_store.async_load() == before

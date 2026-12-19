@@ -72,9 +72,9 @@ async def _setup(hass, hass_client, hass_access_token, *, household=False):
     await hass.async_block_till_done()
     http = await hass_client()
     socket = await _socket(http, hass_access_token)
-    source = {"spaces": [{"id": "f1", "title": "Synthetic", "rooms": [],
+    source = {"spaces": [{"id": "f1", "title": "Synthetic", "rooms": [], "coordinate_version": 1,
                           "view_box": [0, 0, 1, 1]}], "markers": [], "settings": {}}
-    saved = await socket.send({"type": TYPE, "config": source, "expected_rev": 0})
+    saved = await socket.send({"type": TYPE, "config": source, "expected_rev": 0, "coordinate_api": 1})
     assert saved["success"], saved
     await hass.async_block_till_done()
     return http, socket, await socket.pair()
@@ -83,7 +83,7 @@ async def _setup(hass, hass_client, hass_access_token, *, household=False):
 def _candidate(before):
     config = copy.deepcopy(before[0]["config"])
     config["transport_probe"] = PADDING
-    return {"type": TYPE, "config": config, "expected_rev": before[0]["rev"]}
+    return {"type": TYPE, "config": config, "expected_rev": before[0]["rev"], "coordinate_api": 1}
 
 
 def _raw(message):
@@ -267,7 +267,7 @@ async def test_cas_is_rechecked_after_staging_and_stale_candidate_never_overwrit
     staged = await _stage(http, message)
     newer = copy.deepcopy(before[0]["config"])
     newer["transport_other_writer"] = "accepted intervening update"
-    accepted = await owner.send({"type": TYPE, "config": newer, "expected_rev": before[0]["rev"]})
+    accepted = await owner.send({"type": TYPE, "config": newer, "expected_rev": before[0]["rev"], "coordinate_api": 1})
     assert accepted["success"], accepted
     current = await owner.pair()
     assert current[0]["rev"] == before[0]["rev"] + 1

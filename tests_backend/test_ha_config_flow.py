@@ -64,12 +64,11 @@ def _store(root, key, data):
 
 def _seed(hass, markers=(), *, settings=None):
     root = Path(hass.config.config_dir)
-    config = {"model_version": PLAN_MODEL_VERSION, "spaces": [{
+    config = {"model_version": PLAN_MODEL_VERSION - 1, "spaces": [{
         "id": "old", "title": "Old floor", "view_box": [0, 0, 1, 1], "rooms": [],
         "plan_url": "/api/houseplan/content/plans/_/old.svg",
     }], "markers": list(markers), "settings": {"bg_mode": "static", **(settings or {})}}
     if settings:
-        config["model_version"] = PLAN_MODEL_VERSION - 1
         config = normalize_graph_config(config)
     payloads = [
         {"config": config, "rev": 7},
@@ -226,25 +225,22 @@ async def test_restore_previous_data(hass, hass_ws_client, hass_client, markers,
     assert response.status == 200
     assert await response.read() == before["houseplan/plans/old.svg"]
     after = _active_bytes(root)
-    if settings:
-        # This source has a complete legacy graph. Setup converts the logical
-        # pair and refreshes the derived virtual-light revision, not the files.
-        from custom_components.houseplan.plan_graph_source import load_source
+    # Restore keeps files exact and converts the on-disk pair only once. The
+    # two source models (decimal walls and exact graph) share this proof.
+    from custom_components.houseplan.plan_graph_source import load_source
 
-        assert after.keys() == before.keys()
-        stored = {key: json.loads(after.pop(".storage/houseplan." + key))["data"]
-                  for key in ("config", "layout", "virtual_lights")}
-        assert after == {key: before[key] for key in after}
-        assert stored["config"]["rev"] == config["rev"] == 8
-        assert stored["config"]["config"]["spaces"][0]["coordinate_version"] == 1
-        assert stored["layout"]["rev"] == 4
-        assert stored["layout"]["layout"] == {"old-marker": {"x": 1, "y": 1.5}}
-        assert stored["virtual_lights"] == {"config_rev": 8, "rev": 0, "off": []}
-        original = await load_source(hass, stored["layout"]["scale_migration_backup"])
-        for key in ("config", "layout"):
-            assert original[key] == json.loads(before[".storage/houseplan." + key])["data"][key]
-    else:
-        assert after == before
+    assert after.keys() == before.keys()
+    stored = {key: json.loads(after.pop(".storage/houseplan." + key))["data"]
+              for key in ("config", "layout", "virtual_lights")}
+    assert after == {key: before[key] for key in after}
+    assert stored["config"]["rev"] == config["rev"] == 8
+    assert stored["config"]["config"]["spaces"][0]["coordinate_version"] == 1
+    assert stored["layout"]["rev"] == 4
+    assert stored["layout"]["layout"] == {"old-marker": {"x": 1, "y": 1.5}}
+    assert stored["virtual_lights"] == {"config_rev": 8, "rev": 0, "off": []}
+    original = await load_source(hass, stored["layout"]["scale_migration_backup"])
+    for key in ("config", "layout"):
+        assert original[key] == json.loads(before[".storage/houseplan." + key])["data"][key]
     assert not (root / "houseplan/archive").exists()
     if settings:
         assert all(config["config"]["settings"][key] is value for key, value in settings.items())
@@ -459,10 +455,11 @@ async def test_archive_failure_never_creates_entry(hass, monkeypatch):
 async def test_active_entry_prevents_archive(hass):
     root = _seed(hass)
     result = await _choose(hass, await _init(hass), "start_fresh")
-    before = _active_bytes(root)
     entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    before = _active_bytes(root)  # Setup is permitted to migrate its own stores.
     result = await _finish(hass, result)
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "single_instance_allowed"
     assert _active_bytes(root) == before and not (root / "houseplan/archive").exists()

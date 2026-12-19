@@ -14,6 +14,7 @@ from custom_components.houseplan.command_adapter import HaCpuExecutor, HaPlanTra
 from custom_components.houseplan.const import DOMAIN
 from custom_components.houseplan.core import plan_commands as endpoint
 from custom_components.houseplan.core.plan_commands import PlanCommands
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.store import get_data
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
 
@@ -38,8 +39,9 @@ async def test_issue_1075_actual_handler_phase_report(hass, hass_ws_client, monk
             {"id": f"r{i}", "name": f"Room {i}", "area": None,
              "poly": [[i % 5, i // 5], [i % 5 + .8, i // 5], [i % 5 + .8, i // 5 + .8], [i % 5, i // 5 + .8]]}
             for i in range(far_rooms)]})
-    source = commit_wall_segment_model(source)[0]
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": source, "expected_rev": 0})
+    source = normalize_pair(commit_wall_segment_model(source)[0], {})[0]
+    await client.send_json_auto_id({"type": "houseplan/config/set", "config": source,
+                                    "expected_rev": 0, "coordinate_api": 1})
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     snapshot = (await client.receive_json())["result"]
@@ -123,7 +125,7 @@ async def test_issue_1075_actual_handler_phase_report(hass, hass_ws_client, monk
             active.clear()
             started = time.perf_counter()
             await client.send_json_auto_id({"type": "houseplan/wall/node_delete", "space_id": "f",
-                "expected_rev": snapshot["rev"], "intent": {"point": [1, 0]}, "direction": direction,
+                "expected_rev": snapshot["rev"], "intent": {"point": [5, 0]}, "direction": direction,
                 **({"before_space": original["spaces"][0]} if direction == "undo" else {})})
             result = await client.receive_json()
             assert result["success"], result

@@ -6,7 +6,8 @@ import json
 import pytest
 
 from test_ha_wall_node_delete import setup
-from test_wall_node_merge import CASES, config, intent
+from test_ha_wall_node_merge import intent
+from test_wall_node_merge import CASES, config
 from test_node_save_validation import ordinary
 from custom_components.houseplan import plan_graph as graph
 from custom_components.houseplan import websocket_api as endpoint
