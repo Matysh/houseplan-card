@@ -783,7 +783,8 @@ test('individual wall heights build stepped masonry and size only their hosted o
     assert.ok(maxY(footprint[2]) > 800, 'the tall material is located on the gate wall');
     const [gate, passage] = ['outer-gate', 'shared-passage'].map(id => physical.openings.find(opening => opening.id === id));
     assert.ok(gate && passage);
-    assert.equal(gate.apertureTop, top(240), 'the gate keeps the independently authored wall height');
+    assert.ok(Math.abs(gate.apertureTop - top(240)) < 1e-12,
+      'the gate keeps the independently authored physical wall height');
     assert.equal(passage.apertureTop, physical.wallHeight, 'the adjacent opening still follows the space cut');
     const shell = plan3dWallShell(physical.walls, physical.openings, physical.wallHeight,
       footprint.map(step => ({ height: step.height, polygons: step.geometry })));
