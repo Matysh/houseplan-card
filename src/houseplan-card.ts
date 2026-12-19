@@ -15519,7 +15519,7 @@ export class HouseplanCard extends LitElement {
                    backdrop editor, where rooms and devices are pointer-inert. */}
             ${this._editorRuntime?.backdropGesture.renderFrame(view)}
             ${this._renderTextFrame(view)}
-            ${this._editorRuntime?.properties.selection()}
+            ${calibration ? nothing : this._editorRuntime?.properties.selection()}
             ${this._mode === 'plan' && this._editorRuntime ? this._editorRuntime.stairs.renderFrame(view) : nothing}
             <g data-hp-live-editor></g>` }
     ];

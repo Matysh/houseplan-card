@@ -47,7 +47,10 @@ try {
   }
   await input.fill('3,85');
   await card.locator('[data-calibration-preview]').waitFor();
+  check('no stale handles during preview',await card.locator('.hp-prop-selection, .bdframe').count(),0);
   await action('distance-cancel').click();
+  await card.locator('.bdframe').waitFor();
+  await card.locator('.hp-prop-selection').waitFor();
   check('cancel',await saved(),start);
   await card.locator('select[data-field="snap-step"]').selectOption('100');
   const stage = await card.locator('.stage').boundingBox();
