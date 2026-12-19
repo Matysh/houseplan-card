@@ -171,6 +171,35 @@ const polygonRaw = (id, poly, { cellCm = 5, wallCm = 15, name = id } = {}) => {
   };
 };
 
+test('#1843: the same 8.4 m wall prints at physical scale with or without the old grid field', () => {
+  const options = { dimensions: false, roomNames: false, decor: false, backdrop: false };
+  const original = page(options);
+  const migrate = ([x, y]) => [x * 5, y * 5];
+  const migrated = structuredClone(rawSpace);
+  migrated.coordinate_version = 1;
+  delete migrated.cell_cm;
+  migrated.view_box = [0, 0, 5, 5];
+  migrated.rooms[0].poly = migrated.rooms[0].poly.map(migrate);
+  for (const wall of migrated.wall_segments) {
+    wall.a = migrate(wall.a);
+    wall.b = migrate(wall.b);
+  }
+  for (const key of ['x', 'y', 'length']) migrated.openings[0][key] *= 5;
+  const next = { ...config, spaces: [migrated] };
+  for (const imperial of [false, true]) {
+    const printed = buildPdfPage({
+      config: next, rawSpace: migrated, space: spaceModels(next)[0], layout: {}, options,
+      imperial, cardTitle: 'House', version: 'test', now: new Date('2026-09-07T00:00:00Z'), t,
+    });
+    assert.equal(printed.scale, original.scale);
+    for (const sheet of [original, printed]) {
+      const lengths = sheet.commands.filter(c => c.kind === 'line' && c.dash)
+        .map(({ points: [[x, y], [u, v]] }) => Math.hypot(u - x, v - y));
+      assert.ok(Math.abs(Math.max(...lengths) / MM * sheet.scale - 8400) < 1e-5);
+    }
+  }
+});
+
 test('PDF scene includes architecture and respects names/dimensions switches', () => {
   const full = page({ dimensions: true, roomNames: true, decor: false, backdrop: false });
   const minimal = page({ dimensions: false, roomNames: false, decor: false, backdrop: false });

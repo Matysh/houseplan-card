@@ -1,4 +1,5 @@
 /** Local production geometry: remote, unchanged rooms never enter a pointer pass. */
+import { centimetresPerCell } from './physical-coordinates';
 import { svg, type TemplateResult } from 'lit';
 import { GRID_PITCH, GRID_STEP_N, NORM_W, spaceModels } from './space-geometry';
 import { islandsOf, outlineWithout, roomPoly } from './logic';
@@ -45,7 +46,7 @@ export function nodeMoveLocalSpaces(before: NodeMoveSpace, next: NodeMoveSpace):
   const points = [...changed.flatMap(w => [w.a, w.b]), ...oldWalls.filter(w => changedIds.has(w.id)).flatMap(w => [w.a, w.b]),
     ...owners.flatMap(r => r.poly || [])];
   if (!points.length) return [before, next];
-  const cm = Number(before.cell_cm) || 5;
+  const cm = centimetresPerCell(before);
   const pad = (Math.max(0, ...oldWalls.map(w => w.cm), ...newWalls.map(w => w.cm)) + 5) / cm * GRID_STEP_N;
   const region = bounds(points, pad);
   const rooms = [...before.rooms, ...next.rooms], bodies = [...oldWalls, ...newWalls];

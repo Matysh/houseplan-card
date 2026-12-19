@@ -217,8 +217,7 @@ lovelace:
 
 1. Add a space with **+**, or import Home Assistant floors.
 2. Upload SVG/PNG/JPG/WebP, reuse an uploaded plan, or choose no image.
-3. Set the real size of a grid cell. It controls wall, opening, furniture and
-   area measurements.
+3. Check your preferred measurement units. The plan keeps the same physical size in metric and imperial units.
 4. In Plan choose **Walls**, draw the boundary, then click its first point to
    close the first room face.
 5. Name the room and bind it to an HA area, or use **No area**.
@@ -258,11 +257,11 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 
 &emsp;&emsp;The empty screen and the HA floor selection dialog link to the [plan converter](https://houseplan.tech/convert/). It supports Sweet Home 3D (.sh3d) and Easy Floorplan (YAML / JSON). The link opens a new tab and preserves your selected floors. This information is also available without editing rights or the storage integration. It returns when the last space is deleted; creating or restoring a space removes the empty-screen hint.
 
-&emsp;&emsp;A space may represent a floor, garden, garage or separate structure. It stores its image, grid scale, geometry, Background layer and display overrides.
+&emsp;&emsp;A space may represent a floor, garden, garage or separate structure. It stores its image, geometry, Background layer and display overrides.
 
 &emsp;&emsp;The name **New space** is already selected when you create a space manually. Keep it or type another name. If you clear the name, the required-field message appears when you leave the field.
 
-&emsp;&emsp;A new space always opens Plan and scale with Draw it myself selected. In image mode, Already uploaded becomes available when stored images exist. Subsequent choices remain in the open draft.
+&emsp;&emsp;A new space always opens Plan with Draw it myself selected. In image mode, Already uploaded becomes available when stored images exist. Subsequent choices remain in the open draft.
 
 ### Plan source
 
@@ -558,12 +557,11 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ## 5. Space settings
 
-&emsp;&emsp;Press the gear beside a space name. Here you can choose its plan source and physical scale, style its rooms, and set the readings, background and lighting for that space.
+&emsp;&emsp;Press the gear beside a space name. Here you can choose its plan source, style its rooms, and set the readings, background and lighting for that space.
 
 ### Choose the setting by the result you want
 
-- **The whole plan has the wrong physical dimensions:** correct **Plan and scale**;
-  do not compensate by resizing each device or changing browser zoom.
+- **The drawing does not match your measurements:** check a known wall length and align the backdrop in the Background editor. Zoom only changes the view.
 - **All room names/readings are too large:** use **Names and readings**. The room’s
   own name/readings percentages multiply the matching space sizes.
 - **One room should look different:** use [Room settings](#room), not another space palette.
@@ -580,8 +578,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 | Card | Setting | Result |
 |---|---|---|
-| Plan and scale | Name, physical cell size, source | Draw manually or choose an image; a new space starts at 1 cm or 1 in per cell according to HA units. Changing source does not delete uploaded files |
-| Plan and scale | Decorative layer | Hides decor in View; Background still shows it for editing |
+| Plan | Name and source | Draw manually or choose an image. Changing source does not delete uploaded files |
+| Plan | Decorative layer | Hides decor in View; Background still shows it for editing |
 | Room appearance | Show room borders, including doors and windows | Controls outlines and opening symbols together; sensors, physical bodies and light calculations remain |
 | Room appearance | Zero-thickness walls | Dashed passes artificial light and sunlight; Solid blocks them even if its outline is hidden |
 | Room appearance | Wall color | Wall lines, outlines and hatching, with opacity |
@@ -594,7 +592,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Background and lighting | Background | Inherit the read-only General mode/colour, or choose this space’s Static / Follow the sun value |
 | Background and lighting | North and rays | General source or a local choice; use the compass/field/slider for local north |
 
-&emsp;&emsp;The scale is the real size of one grid cell. A finer cell adds snap points per metre but does not change the finished appearance: physically equal rooms, walls, openings, labels and markers look the same at 1 and 5 cm per cell. Existing spaces keep their value; a legacy space without `cell_cm` keeps the 5 cm compatibility fallback and is not silently migrated.
+&emsp;&emsp;Room dimensions are physical measurements. Older spaces are converted automatically, preserving the size and position of objects. Changing the units does not resize anything.
 
 &emsp;&emsp;Room cards are positioned and scaled on the plan. View renders only enabled metrics. Plan temporarily shows a caption for positioning even when names are off; returning to View hides it without losing its position. The former space Glow switch is absent. An old saved Off remains effective until the space is normally saved; that save enables Glow.
 
@@ -1958,7 +1956,7 @@ cycle: 30
 | Layer | Where to change it | What it does not do |
 |---|---|---|
 | Background around the plan | General Appearance and background, or Space Background and lighting override | Upload a PNG, JPEG, WebP or safe SVG up to 10 MiB per file, or choose **Already uploaded** to reuse an image. Animated WebP and declarative SVG animation play in 2D and 3D. The image stays centred and fills the window during zoom. It fades in once ready on first load and appears immediately from the browser session cache on return. |
-| Backdrop image | Space Plan and scale; align it in Background editor | Does not create architectural walls or rooms by itself. |
+| Backdrop image | Space settings → Plan; align it in Background editor | Does not create architectural walls or rooms by itself. |
 | Room fill | Space Room appearance; room Fill override; General colour palettes | Does not control the background or the device’s actual state. |
 
 ![The background and 3D view are configured separately from room fills.](images/guide-v2.0.0/en/appearance.png)
@@ -2577,7 +2575,7 @@ cycle: 30
 
 ### Geometry looks wrong
 
-- confirm grid cell size before judging physical dimensions;
+- check a known wall length before judging physical dimensions;
 - use Fit all to include distant objects;
 - check wall thickness and the space's zero-thickness wall style;
 - use desktop for precise nodes, Split and Resize.

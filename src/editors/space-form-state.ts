@@ -11,7 +11,6 @@
  */
 import type { SpaceDialogState } from '../space-dialog';
 import { strictNumber } from '../space-dialog';
-import { GRID_CELL_CM_MAX, GRID_CELL_CM_MIN, gridCellFieldToCm } from '../grid-scale';
 import { dialogDirty, forgetDialogBaseline, rememberDialogBaseline, stableKey } from './dialog-baseline';
 import { OPENING_HEIGHT_DEFAULTS, type OpeningHeightDefaultKey } from '../opening-height-defaults';
 import { sceneHeightDraftInvalid } from './scene-height-input';
@@ -19,12 +18,12 @@ import { ROOM_LABEL_HEIGHT_BOUNDS } from '../iso-projection';
 
 /**
  * Ключи, которые не являются настройками: транзиентные поля пикера файлов,
- * занятость, сырой ввод масштаба, копирование, блокировка удаления.
+ * занятость, сырой ввод чисел, копирование, блокировка удаления.
  */
 const SPACE_DIALOG_TRANSIENT_KEYS: ReadonlySet<string> = new Set([
-  'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect', 'cellCmInput',
+  'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect',
   'tempMinInput', 'tempMaxInput', 'northDegInput', 'wallSectionHeightInput', 'wallSectionHeightInvalid',
-  'cellCmTouched', 'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput', 'roomLabelHeightInput',
+  'displayTouched', 'deleteBlockers', 'copy', 'openingDefaultsInput', 'roomLabelHeightInput',
   'titleErrorRevealed', 'backgroundPicker',
 ]);
 
@@ -80,7 +79,7 @@ export interface SpaceDialogProblem {
   /** `id` контрола, к которому ведёт «Review N fields». */
   field: string;
   /** Ключ i18n сообщения. */
-  message: 'space.error_title' | 'space.error_plan' | 'space.error_scale'
+  message: 'space.error_title' | 'space.error_plan'
     | 'space.error_temp_value' | 'space.error_temp_range' | 'space.error_north' | 'space.error_wall_section_height' | 'scene.height.error';
 }
 
@@ -95,12 +94,6 @@ export function spaceDialogProblems(
 ): SpaceDialogProblem[] {
   const problems: SpaceDialogProblem[] = [];
   if (!d.title.trim()) problems.push({ field: `${idPrefix}-title`, message: 'space.error_title' });
-  const cellRaw = d.cellCmInput ?? String(d.cellCm);
-  const cellFieldValue = strictNumber(cellRaw);
-  const cellCm = cellFieldValue === null ? null : gridCellFieldToCm(cellFieldValue, imperial);
-  if (cellCm === null || cellCm < GRID_CELL_CM_MIN || cellCm > GRID_CELL_CM_MAX) {
-    problems.push({ field: `${idPrefix}-cell-cm`, message: 'space.error_scale' });
-  }
   if (d.source === 'file' && !(d.planFile || d.planUrl)) {
     problems.push({ field: `${idPrefix}-plan`, message: 'space.error_plan' });
   }

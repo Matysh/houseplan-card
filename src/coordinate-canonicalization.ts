@@ -5,6 +5,7 @@
  * Keep the precision, lattice formula and field allow-list in lockstep.
  */
 
+import { centimetresPerCell, LEGACY_CELL_CM } from './physical-coordinates';
 import { repairMarkerSpacesInPlace } from './marker-placement';
 import {
   DECOR_BOX_KINDS,
@@ -207,11 +208,6 @@ function emptyReport(): MutableLatticeReport {
   };
 }
 
-function cellCm(space: JsonRecord | null): number {
-  const value = Number(space?.cell_cm);
-  return value > 0 ? value : 5;
-}
-
 /** Measure the exact work the boundary will do, without cloning or writing. */
 export function latticeCanonicalizationReport(
   config: unknown,
@@ -219,8 +215,8 @@ export function latticeCanonicalizationReport(
 ): LatticeCanonicalizationReport {
   const report = emptyReport();
   const spaces = records(record(config)?.spaces);
-  let worstCellCm = 5;
-  for (const space of spaces) worstCellCm = Math.max(worstCellCm, cellCm(space));
+  let worstCellCm = spaces.length ? 0 : LEGACY_CELL_CM;
+  for (const space of spaces) worstCellCm = Math.max(worstCellCm, centimetresPerCell(space));
 
   visitLatticeCoordinates(config, layout, (value, space) => {
     const scaled = value * LATTICE_GRID_N;
@@ -236,7 +232,7 @@ export function latticeCanonicalizationReport(
     report.maxShift = Math.max(report.maxShift, shift);
     report.maxShiftCm = Math.max(
       report.maxShiftCm,
-      shift * LATTICE_GRID_N * (space ? cellCm(space) : worstCellCm),
+      shift * LATTICE_GRID_N * (space ? centimetresPerCell(space) : worstCellCm),
     );
 
     if (!space?.id || !isNoise) return;
@@ -255,7 +251,7 @@ export function latticeCanonicalizationReport(
     }
     item.canonicalized++;
     item.maxShift = Math.max(item.maxShift, shift);
-    item.maxShiftCm = Math.max(item.maxShiftCm, shift * LATTICE_GRID_N * cellCm(space));
+    item.maxShiftCm = Math.max(item.maxShiftCm, shift * LATTICE_GRID_N * centimetresPerCell(space));
   });
 
   // Far values are useful only next to a space that the barrier actually

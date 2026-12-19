@@ -1,3 +1,4 @@
+import { centimetresPerCell } from './physical-coordinates';
 import { GRID_STEP_N } from './space-geometry';
 import { localGraphRead } from './local-graph-read';
 import type { PlanGraph } from './plan-graph';
@@ -161,8 +162,7 @@ export function wallChainLiveCandidateSpace(
 ): WallChainLiveProjection | null {
   const space = asRecord(spaceInput);
   if (!space) return null;
-  const cellCmRaw = Number(space.cell_cm);
-  const cellCm = Number.isFinite(cellCmRaw) && cellCmRaw > 0 ? cellCmRaw : 5;
+  const cellCm = centimetresPerCell(space);
   const clearance = cmUnits(5, cellCm);
   const seedHalf = cmUnits(seed.cm, cellCm) / 2;
   const allRooms = recordsOf(space.rooms);

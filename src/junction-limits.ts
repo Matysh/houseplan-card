@@ -12,6 +12,7 @@
  * space's `cell_cm` (spec r1-L1).
 */
 
+import { centimetresPerCell } from './physical-coordinates';
 import { GRID_STEP_N } from './space-geometry';
 import { WALL_INCIDENT_EPS as INCIDENT_EPS } from './wall-incidence';
 import { storedWallContact } from './stored-wall-contact';
@@ -28,6 +29,7 @@ import type { subtractLocalWallGeometry } from './wall-local-boolean';
 interface JunctionLimitSpace {
   id?: string;
   cell_cm?: unknown;
+  coordinate_version?: unknown;
   rooms?: RoomCfg[];
   walls?: WallEntry[];
 }
@@ -116,7 +118,7 @@ export function junctionLimitViolations(
   const rawSpace = spaces.find((item) => item?.id === spaceId);
   if (!rawSpace) return [];
   const space = graphViewSpace(rawSpace);
-  const cellCm = Number(space.cell_cm) > 0 ? Number(space.cell_cm) : 5;
+  const cellCm = centimetresPerCell(space);
   const violations = [
     ...checkNodes(segments), ...checkSegmentLengths(segments, cellCm, GRID_STEP_N),
     ...checkNodeDistances(segments, cellCm, GRID_STEP_N),

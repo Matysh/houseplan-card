@@ -153,7 +153,7 @@ function hasResizeAtomCornerSplit(
 export function projectResizeStoredAtoms<T extends {
   id: string; rooms: Array<{ id: string; poly: number[][]; wall_ids?: string[] }>;
   wall_segments?: Array<ResizeAtomSegment & { id: string }>;
-  walls?: WallEntry[]; openings?: OpeningCfg[]; cell_cm?: number;
+  walls?: WallEntry[]; openings?: OpeningCfg[]; cell_cm?: number; coordinate_version?: number;
 }>(space: T, context: ResizeAtomContext, moving: ReadonlySet<string>, epsilon: number): T | null {
   const targets = new Map(space.rooms.filter(room => moving.has(room.id)).map(room => [room.id, room.poly]));
   const updates = projectResizeAtomCatalogue(context.consumers, targets, context.catalogue, epsilon);
@@ -174,7 +174,8 @@ export function projectResizeStoredAtoms<T extends {
       key: wallKey(segment.a, segment.b, GRID_STEP_N), a: segment.a, b: segment.b, cm: segment.cm,
     }));
     const openings = (space.openings || []).filter(opening => opening.host?.kind === 'wall' && ids.has(opening.host.id));
-    const candidate = { id: space.id, cell_cm: space.cell_cm, rooms: localRooms, walls, openings,
+    const candidate = { id: space.id, cell_cm: space.cell_cm, coordinate_version: space.coordinate_version,
+      rooms: localRooms, walls, openings,
       wall_segments: localSegments };
     // This retained pre-graph path receives edited legacy atoms. Only the
     // legacy materializer can perform its local split; it cannot grant graph

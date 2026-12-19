@@ -25,6 +25,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+from .core.coordinate_units import coordinate_cm
 from .vacuum_ecovacs_reader import (
     IMAGE_PLATFORMS,
     EcovacsReader,
@@ -983,7 +984,7 @@ class TrailRecorder:
             route_id = str(owner["id"]) if owner else self._route_id(marker, src, map_id)
             definition = next((r for r in self.routes_by_marker.get(marker, []) if r["id"] == route_id), {})
             activity_owner = (src, vac, map_id, route_id, repr(definition.get("calibration")),
-                              repr((self._spaces.get(definition.get("space", "")) or {}).get("cell_cm")))
+                              repr(coordinate_cm(self._spaces.get(definition.get("space", "")) or {})))
             verified = bool(st_vac and st_src and st_src.state not in ("unknown", "unavailable")
                             and self._source_failure_reason(src) is None and route_id
                             and getattr(entry, "platform", None) == "dreame_vacuum"
@@ -1122,7 +1123,7 @@ class TrailRecorder:
             if route["id"] != route_id:
                 continue
             matrix = route.get("calibration")
-            cell_cm = number((self._spaces.get(route["space"]) or {}).get("cell_cm", 5))
+            cell_cm = number(coordinate_cm(self._spaces.get(route["space"]) or {}))
             if not isinstance(matrix, list) or len(matrix) != 6 or cell_cm is None or cell_cm <= 0:
                 return None
             if any(number(v) is None for v in matrix):

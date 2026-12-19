@@ -1,3 +1,4 @@
+import { centimetresPerCell } from './physical-coordinates';
 import { sha256 } from './sha256';
 /** Persisted structural graph; current mutations are explicit ID operations. */
 import { wallKey, thicknessCmAt, wallAngleMatches } from './wall-thickness';
@@ -699,7 +700,7 @@ export interface MigrationReport { moved: number; joined: number; maxDisplacemen
 export interface MigratedGraphSpace<T = Record<string, any>> extends GraphResult {
   space: T; bindings: GraphBindings; migrationReport: MigrationReport;
 }
-export interface MigrationOptions { cellCm?: number; limits?: Partial<GraphLimits>; sourceModelVersion?: number }
+export interface MigrationOptions { limits?: Partial<GraphLimits>; sourceModelVersion?: number }
 const sourceNodeId = (ref: string): string => {
   const id='n:'+encodeURIComponent(ref);return id.length<=4096?id:'n:h:'+base32(sha256(ref));
 };
@@ -835,7 +836,8 @@ function collectSources(space: Record<string, any>): {
 /** Detached v10 -> one exact graph. Current11 never uses this reconstruction. */
 export function migrateGraphSpace<T extends Record<string, any>>(space: T, options: MigrationOptions = {}): MigratedGraphSpace<T> {
   if(space.plan_graph) fail('current-migration');
-  const source=collectSources(space),sourceByKey=new Map(source.sources.map(s=>[edgeKey(s),s])), radius=microRadius(options.cellCm ?? Number(space.cell_cm || 5));
+  const cellCm = centimetresPerCell(space);
+  const source=collectSources(space),sourceByKey=new Map(source.sources.map(s=>[edgeKey(s),s])), radius=microRadius(cellCm);
   const limits={...GRAPH_LIMITS,...options.limits};
   const sourceVersion=options.sourceModelVersion??(Array.isArray(space.wall_segments)&&space.wall_segments.length?10:0);
   if(!Number.isInteger(sourceVersion)||sourceVersion<0||sourceVersion>10)fail('source-version');
@@ -1259,7 +1261,7 @@ export function migrateGraphSpace<T extends Record<string, any>>(space: T, optio
     }
     return {graph:result,space:projected.space as T,bindings:projected.bindings,changed:true,mapping,
       touched:{nodes:result.nodes.map(n=>n.id),edges:result.edges.map(targetRef),rooms:result.rooms.map(r=>r.room),hosts:Object.keys(mapping.hosts)},
-      diagnostics:[],migrationReport:{moved,joined,maxDisplacementCm:maxDistance*240*(options.cellCm??Number(space.cell_cm||5)),bends}};
+      diagnostics:[],migrationReport:{moved,joined,maxDisplacementCm:maxDistance*240*cellCm,bends}};
   };
   const retry=(error:unknown)=>error instanceof PlanGraphError&&['zero-length','self-intersection','room-area','third-owner','open-cycle','dependency-value','dependency-cycle','thickness-conflict','unsplit-crossing'].includes(error.code);
   try{return run(true);}catch(error){

@@ -3,7 +3,6 @@
 import { DEFAULT_CUSTOM_FILL, DEFAULT_ROOM_COLOR, DEFAULT_ROOM_OPACITY,
   DEFAULT_TEMP_MIN, DEFAULT_TEMP_MAX, customFillOf, spaceDisplayOf } from '../logic';
 import { initialSpaceDisplayDraft, type SpaceDialogState } from '../space-dialog';
-import { gridCellFieldValue, newSpaceCellCm } from '../grid-scale';
 import { spaceDeviceBatteryModeOf, writeSpaceDeviceBatterySetting } from '../device-battery-settings';
 import { northDegOf } from '../sun';
 import { signalVisibilityModeOf, writeSpaceSignalVisibility, type SignalSpaceSettings } from '../signal-visibility';
@@ -14,12 +13,11 @@ import { roomLabelHeightOverrideCm } from '../iso-projection';
 import { BACKGROUND_SLOTS, spaceBackgroundOf } from '../space-background';
 
 interface SavedSpace {
-  id: string; title: string; plan_url?: string | null; cell_cm?: number;
+  id: string; title: string; plan_url?: string | null;
   settings?: Record<string, unknown>;
 }
 
-export function newSpaceDialogDraft(imperial: boolean, title: string): SpaceDialogState {
-  const cellCm = newSpaceCellCm(imperial);
+export function newSpaceDialogDraft(_imperial: boolean, title: string): SpaceDialogState {
   return {
     mode: 'create', title, planUrl: null, planFile: null,
     ...initialSpaceDisplayDraft('draw'), hideDecor: false, hideOpenings: false, zeroWallStyle: 'dashed',
@@ -31,15 +29,14 @@ export function newSpaceDialogDraft(imperial: boolean, title: string): SpaceDial
     tempMinInput: String(DEFAULT_TEMP_MIN), tempMaxInput: String(DEFAULT_TEMP_MAX),
     showLqiMode: 'inherit', cardFontScale: 1, cardNameScale: 1, cardLabelScale: 1, deviceBatteryMode: 'inherit',
     labelTemp: false, labelHum: false, labelCo2: false, labelLqi: false, labelLight: false,
-    cellCm, cellCmInput: gridCellFieldValue(cellCm, imperial), cellCmTouched: false, busy: false,
+    busy: false,
   };
 }
 
-export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalMode?: unknown, general?: unknown): SpaceDialogState {
+export function savedSpaceDialogDraft(sp: SavedSpace, _imperial: boolean, globalMode?: unknown, general?: unknown): SpaceDialogState {
   const disp = spaceDisplayOf(sp, general), north = northDegOf({}, sp.settings);
   const storedCustom = sp.settings?.custom_fill && typeof sp.settings.custom_fill === 'object'
     ? customFillOf(sp.settings.custom_fill) : null;
-  const cellCm = Number(sp.cell_cm) > 0 ? Number(sp.cell_cm) : 5;
   return {
     mode: 'edit', spaceId: sp.id, title: sp.title, planUrl: sp.plan_url || null, planFile: null,
     source: sp.plan_url ? 'file' : 'draw', showBorders: disp.showBorders, showNames: disp.showNames,
@@ -63,7 +60,7 @@ export function savedSpaceDialogDraft(sp: SavedSpace, imperial: boolean, globalM
     cardNameScale: disp.cardNameScale, cardLabelScale: disp.cardLabelScale, deviceBatteryMode: spaceDeviceBatteryModeOf(sp.settings),
     labelTemp: disp.labelTemp, labelHum: disp.labelHum, labelCo2: disp.labelCo2,
     labelLqi: disp.labelLqi, labelLight: disp.labelLight,
-    cellCm, cellCmInput: gridCellFieldValue(cellCm, imperial), cellCmTouched: false, busy: false,
+    busy: false,
   };
 }
 

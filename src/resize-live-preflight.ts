@@ -1,3 +1,4 @@
+import { centimetresPerCell } from './physical-coordinates';
 import { GRID_STEP_N } from './space-geometry';
 import { localGraphRead } from './local-graph-read';
 import type { PlanGraph } from './plan-graph';
@@ -101,8 +102,7 @@ export function resizeLiveCandidateSpace(
   const points = rooms.flatMap(roomPoints);
   const core = boundsOf(points);
   if (!core || !rooms.length) return null;
-  const rawCellCm = Number(space.cell_cm);
-  const cellCm = Number.isFinite(rawCellCm) && rawCellCm > 0 ? rawCellCm : 5;
+  const cellCm = centimetresPerCell(space);
   const roomEdges = rooms.flatMap((room) => {
     const poly = roomPoints(room);
     return poly.map((point, index) => [point, poly[(index + 1) % poly.length]]);

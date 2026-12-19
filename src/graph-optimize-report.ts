@@ -1,4 +1,5 @@
 /** Persisted model-11 effects, measured after the graph has accepted or refused targets. */
+import { centimetresPerCell, LEGACY_CELL_CM } from './physical-coordinates';
 import { graphIndex, edgeKey } from './plan-graph';
 import { cmp, decodePoint, pointToNumbers } from './plan-exact';
 import { LATTICE_NOISE_STEPS, type LatticeSpaceReport } from './coordinate-canonicalization';
@@ -6,7 +7,6 @@ import { classifyNearAxisSegment } from './near-axis';
 import type { OptimizeReport } from './plan-optimizer';
 
 const NOISE = LATTICE_NOISE_STEPS / 240;
-const cellOf = (space: any): number => Number(space?.cell_cm) > 0 ? Number(space.cell_cm) : 5;
 const distance = (a: readonly number[], b: readonly number[]): number => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 const byId = (items: any[] = []): Map<string, any> => new Map(items.map(item => [item.id, item]));
@@ -50,7 +50,7 @@ export function measureGraphStraightening(before: any, proposed: any, written: a
     const shift = Math.max(distance(a, na), distance(b, nb));
     if (!(shift > NOISE)) continue;
     wallsStraightened++;
-    maxStraightenShiftCm = Math.max(maxStraightenShiftCm, shift * 240 * cellOf(written));
+    maxStraightenShiftCm = Math.max(maxStraightenShiftCm, shift * 240 * centimetresPerCell(written));
   }
   return { wallsStraightened, maxStraightenShiftCm,
     maxStraightenSpace: maxStraightenShiftCm ? String(written.id || '') : '' };
@@ -68,14 +68,14 @@ export function measureGraphOptimizeEffects(
   let openingParametersCanonicalized = 0, currentPositionsMoved = 0, archivedPositionsMoved = 0;
   const latticeSpaces = new Map<string, LatticeSpaceReport>(), spaces = byId(beforeSpaces);
   const farBySpace = new Map<string, number>();
-  const cells = new Map(beforeSpaces.map(space => [String(space.id), cellOf(space)]));
-  const worstCell = Math.max(5, ...cells.values());
+  const worstCell = beforeSpaces.length
+    ? Math.max(...beforeSpaces.map(space => centimetresPerCell(space))) : LEGACY_CELL_CM;
   const note = (shift: number, space: any, absentSpace = ''): boolean => {
     total++;
     if (!(shift > NOISE)) return false;
     moved++;
     maxShift = Math.max(maxShift, shift);
-    const cm = shift * 240 * (space ? cellOf(space) : worstCell);
+    const cm = shift * 240 * (space ? centimetresPerCell(space) : worstCell);
     if (cm > maxShiftCm) { maxShiftCm = cm; maxSpace = String(space?.id || absentSpace); }
     return true;
   };
@@ -90,7 +90,7 @@ export function measureGraphOptimizeEffects(
     if (!changed || shift > NOISE) return;
     latticeCoordinatesCanonicalized++;
     latticeMaxShift = Math.max(latticeMaxShift, shift);
-    const cm = shift * 240 * (space ? cellOf(space) : worstCell);
+    const cm = shift * 240 * (space ? centimetresPerCell(space) : worstCell);
     latticeMaxShiftCm = Math.max(latticeMaxShiftCm, cm);
     if (!space?.id) return;
     const id = String(space.id);

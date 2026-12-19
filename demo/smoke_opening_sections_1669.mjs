@@ -246,15 +246,11 @@ try {
 
   await page.evaluate(() => window.__card._editorRuntime._openSpaceDialog('edit', 'mixed'));
   const space = card.locator('hp-dialog[data-kind="space"]');
-  await space.locator('#space-cell-cm').fill('4');
-  await space.locator('[data-hp="dialog-confirm"]').click();
-  await space.getByText('Changing scale would make the sections of window 1 too wide or leave a gap. Adjust the widths or set them to Auto.',
-    { exact: true }).waitFor();
+  await space.locator('#space-title').waitFor();
+  assert.equal(await space.locator('#space-cell-cm').count(), 0, 'space settings cannot resize existing sections');
   assert.equal(await page.evaluate(() => window.__card._curSpaceCfg.cell_cm), 5);
-  assert.equal((await writes()).length, 1, 'invalid scale change must not issue a config write');
+  assert.deepEqual((await saved()).opening_features, record);
   await space.getByRole('button', { name: 'Cancel', exact: true }).click();
-  const discard = card.locator('hp-dialog[data-kind="confirm"]');
-  if (await discard.isVisible()) await discard.locator('[data-hp="dialog-confirm"]').click();
   await space.waitFor({ state: 'hidden' });
 
   await page.evaluate(async () => {

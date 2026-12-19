@@ -14,6 +14,7 @@ from .constants import CANVAS_LIMIT
 from .coordinate_canonicalization import (
     canonicalize_config_geometry as canonicalize_config_geometry,
 )
+from .coordinate_units import coordinate_cm
 from .input_policy import charge_work
 from .opening_orientation import opening_axis_rotation as opening_axis_rotation
 from .opening_orientation import (
@@ -212,7 +213,7 @@ def move_node_space(source: dict[str, Any], intent: dict[str, Any], *, graph_ind
             if wall is None:
                 continue
             center = _dot(_sub(_at(wall["a"], wall["b"], host["t"]), p), d)
-            margin = opening["length"] / 2 + wall["cm"] / (source.get("cell_cm") or 5) * GRID / 2
+            margin = opening["length"] / 2 + wall["cm"] / coordinate_cm(source) * GRID / 2
             if center + margin >= swept_lo - EPS and center - margin <= swept_hi + EPS:
                 raise NodeMoveError("opening_blocked")
     out = copy.deepcopy(source)
@@ -330,7 +331,7 @@ def move_node_space(source: dict[str, Any], intent: dict[str, Any], *, graph_ind
                 raise NodeMoveError()
             t = 1 - (1 - host["t"]) * old_span / span if _same(old["a"], p) else host["t"] * old_span / span
         span = _length(child["a"], child["b"])
-        jamb = child["cm"] / (source.get("cell_cm") or 5) * GRID / 2
+        jamb = child["cm"] / coordinate_cm(source) * GRID / 2
         if span <= EPS or t * span - half < jamb - EPS or t * span + half > span - jamb + EPS:
             raise NodeMoveError("opening_blocked")
         opening["x"], opening["y"] = _at(child["a"], child["b"], t)

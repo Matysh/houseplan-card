@@ -1,4 +1,5 @@
 /** Pure host resolution shared by editor, renderers and backend-facing projections. */
+import { LEGACY_CELL_CM } from './physical-coordinates';
 import { wallCmToUnits, type WallInterval } from './wall-thickness';
 import { swingDoorPositionInBasis } from './opening-symbol-placement';
 import { graphOpeningRun, graphOpeningRunCenter, copyGraphOpeningRun } from './graph-opening-run';
@@ -36,7 +37,7 @@ const finitePoint = (point: readonly number[] | null | undefined): point is read
 
 /** Physical jamb reserve at either endpoint of one independent wall. */
 export function partitionOpeningJambMargin(
-  partition: PartitionCfg, cellCm = 5, gridPitch = 5,
+  partition: PartitionCfg, cellCm = LEGACY_CELL_CM, gridPitch = 5,
 ): number {
   return wallCmToUnits(partition.cm, cellCm, gridPitch) / 2;
 }
@@ -46,7 +47,7 @@ export function resolvePartitionOpening(
   opening: OpeningCfg,
   partitions: readonly PartitionCfg[],
   lengthScale = 1,
-  cellCm = 5,
+  cellCm = LEGACY_CELL_CM,
   gridPitch = 5,
   jambMargin = 0,
 ): PartitionOpeningResolution {
@@ -103,7 +104,7 @@ export function resolvePartitionOpeningCompat(
   opening: OpeningCfg,
   partitions: readonly PartitionCfg[],
   lengthScale = 1,
-  cellCm = 5,
+  cellCm = LEGACY_CELL_CM,
   gridPitch = 5,
 ): PartitionOpeningResolution {
   return resolvePartitionOpening(opening, partitions, lengthScale, cellCm, gridPitch, 0);
@@ -115,7 +116,7 @@ export function resolvePartitionOpeningStrict(
   opening: OpeningCfg,
   partitions: readonly PartitionCfg[],
   lengthScale = 1,
-  cellCm = 5,
+  cellCm = LEGACY_CELL_CM,
   gridPitch = 5,
 ): PartitionOpeningResolution {
   const host = opening.host;

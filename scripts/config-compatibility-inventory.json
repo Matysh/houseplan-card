@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "40e26ae74251ee4ef9c0aaf2f85054f49c9e340487320594324678e0af8f57ee",
+  "matchesSha256": "dffe48573cd879ebca9f994a16ce50db1027e1821eeace5eb0f9ea2ab93ea109",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -217,6 +217,36 @@
       "kind": "branch",
       "owner": "wall-model-chain",
       "reason": "Persisted representation: catalogue-less rooms, old drafts, midpoint-only thickness/host evidence. Ambiguous wall ownership and malformed-but-readable old drafts cannot be guessed on load. Keep exact current proof/read paths; canonical walls[] is also a current projection ABI."
+    },
+    {
+      "id": "ad7e58b80ad5b69cfca617f5",
+      "path": "custom_components/houseplan/core/coordinate_units.py",
+      "line": 9,
+      "text": "def coordinate_cm(space: dict[str, Any], *, legacy_default: float = 5) -> Any:",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "0cf471671b80f12a3521020b",
+      "path": "custom_components/houseplan/core/coordinate_units.py",
+      "line": 10,
+      "text": "\"\"\"Centimetres per 1/240 canvas unit; preserve legacy precision and validation.\"\"\"",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "6c8429ff1bec44cab2abbddb",
+      "path": "custom_components/houseplan/core/coordinate_units.py",
+      "line": 13,
+      "text": "return space.get(\"cell_cm\", legacy_default)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "dd1d71617e8539afbaa8744f",
@@ -467,6 +497,16 @@
       "kind": "exclusion",
       "owner": "word-only",
       "reason": "#1460 import facade/reference or description of the existing adapter; not a persisted compatibility decision."
+    },
+    {
+      "id": "6fba6634ca1b4f369084ee09",
+      "path": "custom_components/houseplan/core/junction_limits.py",
+      "line": 340,
+      "text": "cell_cm = float(coordinate_cm(space, legacy_default=1) or 1)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "8c79f6cb35a4c20890e50c3c",
@@ -3059,6 +3099,26 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "2835b4d02174086f4b52213c",
+      "path": "src/align-grid.ts",
+      "line": 58,
+      "text": "import { centimetresPerCell, LEGACY_CELL_CM } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "116af791d536702fb366a215",
+      "path": "src/align-grid.ts",
+      "line": 173,
+      "text": "let cellWorst = spaces.length ? 0 : LEGACY_CELL_CM;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "a32810d117b4c261f537e21f",
       "path": "src/backdrop-frame-gesture.ts",
       "line": 22,
@@ -3179,6 +3239,16 @@
       "reason": "#1392 adapter compatibility for historical HA helper inputs; no persisted House Plan config decoder."
     },
     {
+      "id": "2784512380674c9f501ad1c5",
+      "path": "src/coordinate-canonicalization.ts",
+      "line": 8,
+      "text": "import { centimetresPerCell, LEGACY_CELL_CM } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "2f18dc59f3f5972627a6620a",
       "path": "src/coordinate-canonicalization.ts",
       "line": 154,
@@ -3187,6 +3257,16 @@
       "kind": "branch",
       "owner": "wall-model-chain",
       "reason": "Persisted representation: catalogue-less rooms, old drafts, midpoint-only thickness/host evidence. Ambiguous wall ownership and malformed-but-readable old drafts cannot be guessed on load. Keep exact current proof/read paths; canonical walls[] is also a current projection ABI."
+    },
+    {
+      "id": "0b8dd9e19442ef6cdff49067",
+      "path": "src/coordinate-canonicalization.ts",
+      "line": 218,
+      "text": "let worstCellCm = spaces.length ? 0 : LEGACY_CELL_CM;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "9faa83c8e80d5a12fb384de2",
@@ -4359,6 +4439,46 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "445e47d3ff1a090f584f4e69",
+      "path": "src/editors/radar-section.ts",
+      "line": 2,
+      "text": "import { legacyCellCentimetres } from '../physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "25c01033f002bfa324e80ed3",
+      "path": "src/editors/radar-section.ts",
+      "line": 172,
+      "text": "const config = radarConfigFromDraft(radar, legacyCellCentimetres(space.cellCm));",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "dd3893e4798bbec1106bf1ce",
+      "path": "src/editors/radar-section.ts",
+      "line": 205,
+      "text": "if (!space || !room || !radarConfigFromDraft(draft, legacyCellCentimetres(space.cellCm))) {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "49307e98a4d5ba676a737b3d",
+      "path": "src/editors/radar-section.ts",
+      "line": 213,
+      "text": "device.marker?.id || device.id, draft, room, legacyCellCentimetres(space.cellCm), options.configRev,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "97d0b8d5a2f4cb45f3cb8903",
       "path": "src/editors/room-save.ts",
       "line": 29,
@@ -4569,6 +4689,86 @@
       "reason": "The original quarter-turn profile decoder remains for v1/v2 while only v3 accepts authored independent view/rotation."
     },
     {
+      "id": "af383b68506de915679eded2",
+      "path": "src/floor-cache-compute.ts",
+      "line": 1,
+      "text": "import { legacyCellCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "e362ac7f2502d77c172174b6",
+      "path": "src/floor-cache-compute.ts",
+      "line": 47,
+      "text": "const cellCm = legacyCellCentimetres(space.cellCm);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "a56e69adf7fac2f22a157874",
+      "path": "src/floor-geometry-frame.ts",
+      "line": 4,
+      "text": "import { legacyCellCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "ebd7c6c98fe432477c6fcc0e",
+      "path": "src/floor-geometry-frame.ts",
+      "line": 79,
+      "text": "const cellCm = legacyCellCentimetres(space.cellCm), gridPitch = GRID_PITCH, wallKeyPitch = GRID_STEP_N;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "02e54485a217720504d5aae9",
+      "path": "src/floor-geometry-frame.ts",
+      "line": 148,
+      "text": "restoreDirectGeometry(frame.union.value.roomGeom, frame.directSemantic, wallGraphSource(space.rooms), legacyCellCentimetres(space.cellCm), GRID_PITCH);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "4d33b634abf6339b9ca701f8",
+      "path": "src/floor-geometry-frame.ts",
+      "line": 167,
+      "text": "const cellCm = legacyCellCentimetres(space.cellCm);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "2374691598d902b4fa88a9d6",
+      "path": "src/furniture-catalog.ts",
+      "line": 1,
+      "text": "import { LEGACY_CELL_CM } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "4f3d44f539898da576c315ac",
+      "path": "src/furniture-catalog.ts",
+      "line": 427,
+      "text": "renderedVerticalSize(shape: DecorFurniture, item = this.variant(shape), cellCm = LEGACY_CELL_CM) {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "10e785dae4af477d430fa493",
       "path": "src/furniture.ts",
       "line": 15,
@@ -4577,6 +4777,36 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "379b7b7284ab05d2a2621c08",
+      "path": "src/furniture.ts",
+      "line": 31,
+      "text": "import { legacyCellCentimetres, centimetresToNormalized, normalizedToCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "872f6da2f9461a6eee9bde47",
+      "path": "src/furniture.ts",
+      "line": 121,
+      "text": "return centimetresToNormalized(Number(cm) || 0, legacyCellCentimetres(cellCm), gridPitch, normW);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "d88c0867b1f7b6c1e3bd8577",
+      "path": "src/furniture.ts",
+      "line": 127,
+      "text": "return normalizedToCentimetres(Number(v) || 0, legacyCellCentimetres(cellCm), gridPitch, normW);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "fb5f5858851b36a7212059e2",
@@ -4689,6 +4919,26 @@
       "reason": "Retained versioned structural decode, explicit-write migration or old/current geometry boundary; the existing model-chain lifecycle and independent ownership proof remain required."
     },
     {
+      "id": "a138c1b5000fbec3041bf4eb",
+      "path": "src/graph-optimize-report.ts",
+      "line": 2,
+      "text": "import { centimetresPerCell, LEGACY_CELL_CM } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "9739c76f07f6de6cd29e7ca6",
+      "path": "src/graph-optimize-report.ts",
+      "line": 72,
+      "text": "? Math.max(...beforeSpaces.map(space => centimetresPerCell(space))) : LEGACY_CELL_CM;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "99f13397927e436574f2d09a",
       "path": "src/graph-optimize.ts",
       "line": 41,
@@ -4793,16 +5043,6 @@
       "path": "src/grid-scale.ts",
       "line": 13,
       "text": "/** Scale a legacy SVG visual unit without changing physical or screen-space sizes. */",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "f07c9fc13b2c90524ec174fd",
-      "path": "src/grid-scale.ts",
-      "line": 52,
-      "text": "/** Default only for newly-created spaces. Read compatibility keeps its own 5 cm fallback. */",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
@@ -5147,6 +5387,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "63047ef3257b6d7a2251201b",
+      "path": "src/houseplan-editor-runtime.ts",
+      "line": 1,
+      "text": "import { centimetresPerCell, legacyCellCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "72513607f20414e17d1b926f",
@@ -5767,6 +6017,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "ad78c2929a9d7a450f1605b0",
+      "path": "src/houseplan-editor-runtime.ts",
+      "line": 8651,
+      "text": "const radar = radarConfigFromDraft(dlg.radar, legacyCellCentimetres(targetSpaceModel.cellCm));",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "aa243c10b488ad4d9527fe0e",
@@ -6629,6 +6889,36 @@
       "reason": "Persisted representation: grp_<HA-area> and old/missing space references. A missing HA roster or ambiguous owner prevents a total migration. Current f1 hint alone is not ownership; keep refusal/proof paths."
     },
     {
+      "id": "ede420c12021c7d1ea3efb56",
+      "path": "src/partition-openings.ts",
+      "line": 2,
+      "text": "import { LEGACY_CELL_CM } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "0c7904af266fc3393ba54507",
+      "path": "src/partition-openings.ts",
+      "line": 40,
+      "text": "partition: PartitionCfg, cellCm = LEGACY_CELL_CM, gridPitch = 5,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "7d21ce0a08ab4818c358956f",
+      "path": "src/partition-openings.ts",
+      "line": 50,
+      "text": "cellCm = LEGACY_CELL_CM,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "f545a3031d8546ce9c926b0f",
       "path": "src/partition-openings.ts",
       "line": 100,
@@ -6649,6 +6939,16 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "8e4d26bde58149a33e665879",
+      "path": "src/partition-openings.ts",
+      "line": 107,
+      "text": "cellCm = LEGACY_CELL_CM,",
+      "occurrence": 2,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "64c17e71d2290fbec77f7358",
       "path": "src/partition-openings.ts",
       "line": 111,
@@ -6657,6 +6957,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "3ed46caecd42fa13d6b4e450",
+      "path": "src/partition-openings.ts",
+      "line": 119,
+      "text": "cellCm = LEGACY_CELL_CM,",
+      "occurrence": 3,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "ca8c83d78e5495cd2d185b90",
@@ -6709,6 +7019,86 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "c69dc15dbc4c1ce505543cd8",
+      "path": "src/physical-coordinates.ts",
+      "line": 3,
+      "text": "export const LEGACY_CELL_CM = 5;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "d01d79397dbddb058e86abb1",
+      "path": "src/physical-coordinates.ts",
+      "line": 5,
+      "text": "/** Only unversioned documents interpret a legacy cell size. */",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "fa19755d96768d0badd00dd7",
+      "path": "src/physical-coordinates.ts",
+      "line": 6,
+      "text": "export function legacyCellCentimetres(value: unknown, fallback = LEGACY_CELL_CM): number {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "92a5836540595ba2fb27571e",
+      "path": "src/physical-coordinates.ts",
+      "line": 12,
+      "text": "export function centimetresPerCell(space: unknown, legacyDefault = LEGACY_CELL_CM): number {",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "ebe5b2e17806887550a93091",
+      "path": "src/physical-coordinates.ts",
+      "line": 13,
+      "text": "if (!space || typeof space !== 'object') return legacyDefault;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "e0a49597fb8b5943dadcc4fc",
+      "path": "src/physical-coordinates.ts",
+      "line": 15,
+      "text": "return source.coordinate_version === 1 ? 1 : legacyCellCentimetres(source.cell_cm, legacyDefault);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "d00acd095d8c3e78fef33a14",
+      "path": "src/physical-geometry.ts",
+      "line": 2,
+      "text": "import { centimetresToRender, legacyCellCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "23601115f06fd1f13fae2d85",
+      "path": "src/physical-geometry.ts",
+      "line": 93,
+      "text": "const size = centimetresToRender(clampColumnCm(column.cm), legacyCellCentimetres(cellCm), gridPitch);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "441ce56efc7bbde015ef3053",
       "path": "src/physical-geometry.ts",
       "line": 378,
@@ -6739,6 +7129,16 @@
       "reason": "Retained versioned structural decode, explicit-write migration or old/current geometry boundary; the existing model-chain lifecycle and independent ownership proof remain required."
     },
     {
+      "id": "e9994daaaa3fc8b36ac63e53",
+      "path": "src/plan-geometry-preflight.ts",
+      "line": 8,
+      "text": "import { centimetresPerCell, legacyCellCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "07e5289f8921d620512717c7",
       "path": "src/plan-geometry-preflight.ts",
       "line": 13,
@@ -6767,6 +7167,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "2f2d2a09f1872ae96be81279",
+      "path": "src/plan-geometry-preflight.ts",
+      "line": 304,
+      "text": "const cellCm = centimetresPerCell(spaceConfig, legacyCellCentimetres(space.cellCm));",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "f82e538e5f4c4bf01209f9c2",
@@ -7097,6 +7507,16 @@
       "kind": "branch",
       "owner": "wall-model-chain",
       "reason": "Persisted representation: catalogue-less rooms, old drafts, midpoint-only thickness/host evidence. Ambiguous wall ownership and malformed-but-readable old drafts cannot be guessed on load. Keep exact current proof/read paths; canonical walls[] is also a current projection ABI."
+    },
+    {
+      "id": "0add34e7900c7bd9b31ab81d",
+      "path": "src/plan-optimizer.ts",
+      "line": 388,
+      "text": "// Repair an existing compatibility field only; a versioned floor uses",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "7430046deca7e30054e7681d",
@@ -7479,6 +7899,26 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "8a3c478eb0fd47bea7d863e1",
+      "path": "src/roof-windows.ts",
+      "line": 2,
+      "text": "import { legacyCellCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "a5107930d4cfaa9b8b757617",
+      "path": "src/roof-windows.ts",
+      "line": 130,
+      "text": "const cell = legacyCellCentimetres(space.cellCm), cmPerCanvas = 1000 * cell / this.host._gridPitch;",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "ccc39624d019bab4e0bf24f7",
       "path": "src/room-appearance.ts",
       "line": 1,
@@ -7569,6 +8009,16 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "7bb7549113f2c3639e9b88b3",
+      "path": "src/space-geometry.ts",
+      "line": 6,
+      "text": "import { centimetresPerCell, legacyCellCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
       "id": "16610afb4f24d9ed88426bfb",
       "path": "src/space-geometry.ts",
       "line": 49,
@@ -7583,16 +8033,6 @@
       "path": "src/space-geometry.ts",
       "line": 102,
       "text": "/** Legacy rectangle rooms, normalised: a negative size is the same rectangle",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
-      "id": "c8da4005f938a6a928e826d2",
-      "path": "src/space-geometry.ts",
-      "line": 141,
-      "text": "// Missing remains the historical 5 cm for stored-config compatibility.",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
@@ -7617,6 +8057,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "8fa8b6c05811e8d6dffc590c",
+      "path": "src/space-geometry.ts",
+      "line": 522,
+      "text": "const visualFloor = NORM_W * gridVisualScale(legacyCellCentimetres(space.cellCm));",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "c7f0c21900096ab3d1cb47a8",
@@ -7687,6 +8137,66 @@
       "kind": "branch",
       "owner": "layout-owner-repair",
       "reason": "Persisted representation: grp_<HA-area> and old/missing space references. A missing HA roster or ambiguous owner prevents a total migration. Current f1 hint alone is not ownership; keep refusal/proof paths."
+    },
+    {
+      "id": "9183b6595a9e6fdc27a2d250",
+      "path": "src/stairs-box.ts",
+      "line": 2,
+      "text": "import { centimetresToNormalized, legacyCellCentimetres, normalizedToCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "1d2bfa62945d80928c0f31e6",
+      "path": "src/stairs-box.ts",
+      "line": 20,
+      "text": "centimetresToNormalized(Number(cm), legacyCellCentimetres(cellCm))",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "f88f03402ebb47924f0eb314",
+      "path": "src/stairs-box.ts",
+      "line": 24,
+      "text": "normalizedToCentimetres(Number(value), legacyCellCentimetres(cellCm))",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "4696ca562247c5a3f7326ae1",
+      "path": "src/stairs-editor-model.ts",
+      "line": 2,
+      "text": "import { centimetresToNormalized, legacyCellCentimetres, normalizedToCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "124e496a10ef6805eb4d8184",
+      "path": "src/stairs-editor-model.ts",
+      "line": 15,
+      "text": "centimetresToNormalized(Number(cm), legacyCellCentimetres(cellCm))",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "912080c48603b9277d739521",
+      "path": "src/stairs-editor-model.ts",
+      "line": 19,
+      "text": "normalizedToCentimetres(Number(value), legacyCellCentimetres(cellCm))",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "f9987f20fb3f344cfc5fe692",
@@ -8947,6 +9457,26 @@
       "kind": "branch",
       "owner": "wall-model-chain",
       "reason": "Issue #1381 retains readable old structure and failed physical-proof cases as explicitly named axis dimensions, without guessing a physical face or weakening write preflight."
+    },
+    {
+      "id": "c06fd74b834c41c5288faafe",
+      "path": "src/wall-thickness.ts",
+      "line": 1,
+      "text": "import { centimetresToRender, legacyCellCentimetres } from './physical-coordinates';",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
+    },
+    {
+      "id": "69bf1ba0c0d651e953b0ff1f",
+      "path": "src/wall-thickness.ts",
+      "line": 274,
+      "text": "return centimetresToRender(clampWallCm(cm), legacyCellCentimetres(cellCm), gridPitch);",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Preserve physical scale for unversioned documents and callers without a resolved scale (#1843)."
     },
     {
       "id": "9d9a3914c79cdec71b7335f1",

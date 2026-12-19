@@ -16,6 +16,7 @@ from typing import Never
 import voluptuous as vol
 
 from .constants import CANVAS_LIMIT as CANVAS_LIMIT
+from .coordinate_units import coordinate_cm
 from .radar_geometry import solve_two_point as solve_two_point
 
 RADAR_PROFILES = frozenset({
@@ -309,7 +310,7 @@ def _validate_radar(
     )
     if not dormant_transfer and space is not None:
         try:
-            space_cell_cm = float(space.get("cell_cm", 5))
+            space_cell_cm = float(coordinate_cm(space))
         except (TypeError, ValueError):
             _invalid("radar owner space scale is invalid")
         if not math.isfinite(space_cell_cm) or space_cell_cm <= 0 \

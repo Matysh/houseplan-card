@@ -1,3 +1,4 @@
+import { centimetresToRender, legacyCellCentimetres } from './physical-coordinates';
 import { geometryWork } from './geometry-work';
 /**
  * Wall thickness — pure geometry (docs/WALL-THICKNESS.md).
@@ -270,8 +271,7 @@ export function fieldToCm(raw: string | number, imperial: boolean): number | nul
 /** Real cm → length in the same units as the room polygon (via cell_cm). */
 export function wallCmToUnits(cm: number, cellCm: number, gridPitch: number): number {
   if (!Number.isFinite(cm) || cm <= 0) return 0;
-  const c = Number(cellCm) > 0 ? Number(cellCm) : 5;
-  return (clampWallCm(cm) / c) * gridPitch;
+  return centimetresToRender(clampWallCm(cm), legacyCellCentimetres(cellCm), gridPitch);
 }
 
 // ------------------------------- segment key --------------------------------

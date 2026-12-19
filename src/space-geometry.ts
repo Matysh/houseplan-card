@@ -3,6 +3,7 @@
  * are directly unit-tested. Shared by the static renderer (space-render.ts) and
  * mirror the full card's private math.
  */
+import { centimetresPerCell, legacyCellCentimetres } from './physical-coordinates';
 import { declump, contentUrl } from './logic';
 import type { ServerConfig, SpaceModel, RoomCfg, DevItem } from './types';
 import { boxCorners, normalizeAngle } from './editors/decor/geometry';
@@ -138,9 +139,7 @@ export function spaceModels(cfg: ServerConfig | null): SpaceModel[] {
       id: s.id,
       ...(s.plan_graph ? { plan_graph: s.plan_graph } : {}),
       title: s.title,
-      // Missing remains the historical 5 cm for stored-config compatibility.
-      cellCm: Number.isFinite(Number(s.cell_cm)) && Number(s.cell_cm) > 0
-        ? Number(s.cell_cm) : 5,
+      cellCm: centimetresPerCell(s),
       vb: [vb[0] * NORM_W, vb[1] * H, vb[2] * NORM_W, vb[3] * H],
       // the image's own placement — the centred default plus whatever the
       // backdrop frame has stored (plan_x/y, per-axis scale and angle)
@@ -520,7 +519,7 @@ export function iconUnit(space: SpaceModel): number {
   // larger coordinates, so its floor must grow by the same factor. Without
   // this, icons and room labels shrink whenever one side of the plan is below
   // the old 1000-unit threshold (issue #239).
-  const visualFloor = NORM_W * gridVisualScale(space.cellCm ?? 5);
+  const visualFloor = NORM_W * gridVisualScale(legacyCellCentimetres(space.cellCm));
   if (!b) return visualFloor;
   return Math.max(visualFloor, Math.min(SANE_LIMIT, Math.max(b.w, b.h)));
 }

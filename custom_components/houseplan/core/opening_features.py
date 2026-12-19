@@ -7,6 +7,7 @@ from typing import Any
 import voluptuous as vol
 
 from .coordinate_canonicalization import LATTICE_GRID_N
+from .coordinate_units import coordinate_cm
 from .opening_features_model import clear_opening_bindings as clear_opening_bindings
 from .opening_features_model import (
     reparameterize_opening_features as reparameterize_opening_features,
@@ -202,7 +203,7 @@ def guard_opening_features_write(candidate: dict, previous: dict | None, writer=
                 row = {"opening": opening}
                 if "opening_features" in opening and not v1:
                     # The physical meaning of a v2 span changes with the floor's scale.
-                    row["cell_cm"] = space.get("cell_cm", 5)
+                    row["cell_cm"] = coordinate_cm(space)
                 result.setdefault(key, []).append(row)
                 if "opening_features" in opening and (not v1 or version != API_VERSION):
                     guarded.add(key)

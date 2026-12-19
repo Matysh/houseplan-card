@@ -6,6 +6,7 @@ import math as math
 from types import SimpleNamespace as SimpleNamespace
 
 from .coordinate_canonicalization import canonicalize_number as canonicalize_number
+from .coordinate_units import coordinate_cm
 from .opening_orientation import opening_axis_rotation as opening_axis_rotation
 from .opening_orientation import (
     transport_opening_orientations as transport_opening_orientations,
@@ -142,7 +143,7 @@ def merge_graph_node_space(space, intent):
             wall = next((w for w in carrier["walls"] if _ref(w) == f'{host["kind"]}:{host["id"]}'), None)
             if wall:
                 center = _dot(_sub([opening["x"], opening["y"]], p), carrier["direction"])
-                margin = opening["length"] / 2 + wall["cm"] / (space.get("cell_cm") or 5) / 480
+                margin = opening["length"] / 2 + wall["cm"] / coordinate_cm(space) / 480
                 if center + margin >= min(0, amount) - 1e-9 and center - margin <= max(0, amount) + 1e-9:
                     _fail("opening")
     graph["nodes"] = [n for n in graph["nodes"] if n["id"] != source]
@@ -187,7 +188,7 @@ def merge_graph_node_space(space, intent):
             old_length = _length(to_numbers(a), to_numbers(b))
             value = 1 - (1 - float(t)) * old_length / span if edge["from"] == source else float(t) * old_length / span
             nt = parse_decimal(value)
-        along, jamb = float(nt) * span, edge["cm"] / (space.get("cell_cm") or 5) / 480
+        along, jamb = float(nt) * span, edge["cm"] / coordinate_cm(space) / 480
         if along - opening["length"] / 2 < jamb - 1e-9 or along + opening["length"] / 2 > span - jamb + 1e-9:
             _fail("opening")
         opening["host"] = {**host, "tq": encode_rational(nt), "t": float(nt)}

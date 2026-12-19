@@ -762,6 +762,16 @@ test('optimizer removes legacy self-control without inventing a light source', (
   assert.equal(result.report.migrated, 1);
 });
 
+test('#1843 optimizer repairs stale compatibility values without inventing a legacy scale', () => {
+  const floor = { title: 'Floor', coordinate_version: 1, view_box: [0, 0, 1, 1], rooms: [] };
+  const result = optimizePlans({ spaces: [
+    { ...floor, id: 'absent' }, { ...floor, id: 'stale', cell_cm: 100 }, { ...floor, id: 'bad', cell_cm: 0 },
+  ], markers: [], settings: {} }, {});
+  assert.deepEqual(result.config.spaces.map(space => space.cell_cm), [undefined, 1, 1]);
+  assert.equal(result.report.migrated, 2);
+  assert.equal(optimizePlans(result.config, result.layout).changed, false);
+});
+
 test('optimizer repairs legacy cell_cm values into the server schema range', () => {
   const result = optimizePlans({
     spaces: [

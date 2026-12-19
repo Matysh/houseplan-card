@@ -1,3 +1,4 @@
+import { centimetresPerCell, renderToCentimetres } from '../physical-coordinates';
 import type { DecorShape } from '../editors/decor/types';
 import { boxCorners, decorStrokeCm } from '../editors/decor/geometry';
 import { GENERATED_FURNITURE_ART } from '../furniture-plan-art.generated';
@@ -71,6 +72,7 @@ export interface PdfRasterPlacement extends PdfJpegImage {
 
 /** Persisted space fields consumed by the print-only projection. */
 export interface PdfRawSpace {
+  coordinate_version?: number;
   cell_cm?: unknown;
   walls?: WallEntry[];
   decor?: DecorShape[];
@@ -221,7 +223,7 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
     const features = windowOpeningFeatures(opening);
     if (features?.version === 2) {
       local.push([[-half, -depth], [-half, depth]]);
-      const { sections } = windowLeafLayout(features.leaves, opening.rlen / GRID_PITCH * cellCm);
+      const { sections } = windowLeafLayout(features.leaves, renderToCentimetres(opening.rlen, cellCm));
       for (const [index, section] of sections.entries()) {
         const leaf = features.leaves[index];
         const start = -half + opening.rlen * section.start, end = -half + opening.rlen * section.end;
@@ -273,7 +275,7 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
 
 function physicalGeometry(input: PdfSceneInput) {
   const { rawSpace, space } = input;
-  const cellCm = Number(rawSpace.cell_cm) > 0 ? Number(rawSpace.cell_cm) : 5;
+  const cellCm = centimetresPerCell(rawSpace);
   const walls: WallEntry[] = Array.isArray(rawSpace.walls) ? rawSpace.walls : [];
   const zero = resolveZeroWalls(rawSpace, space, NORM_W, GRID_PITCH * 0.02);
   const openings = geometryOpenings(rawSpace, space, cellCm, GRID_PITCH, NORM_W);
@@ -366,7 +368,7 @@ function preparePdfScene(input: PdfSceneInput): PreparedPdfScene {
   ));
   let bounds = ringBox(allBounds);
   if (!validBox(bounds)) bounds = { minX: 0, minY: 0, maxX: NORM_W, maxY: NORM_W };
-  const cmPerUnit = built.cellCm / GRID_PITCH;
+  const cmPerUnit = renderToCentimetres(1, built.cellCm);
   return { built, dimensionContours, roomAreas, bounds, cmPerUnit };
 }
 

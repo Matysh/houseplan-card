@@ -181,7 +181,7 @@ const spaceDraft = (patch = {}) => ({
   source: 'draw', showBorders: true, showNames: true, zeroWallStyle: 'dashed',
   hideDecor: false, hideOpenings: false, roomColor: '#888888', roomOpacity: 0.2,
   bgColor: null, bgMode: null, northDeg: null, sunRays: null, fillMode: 'none',
-  customFill: null, glowEnabled: true, tempMin: 18, tempMax: 26, cellCm: 5,
+  customFill: null, glowEnabled: true, tempMin: 18, tempMax: 26,
   ...patch,
 });
 
@@ -194,8 +194,8 @@ test('#631 space dialog: every transient key is ignored, a real setting makes it
   assert.equal(spaceDialogDirty(host, spaceDraft({ title: 'First floor' })), true);
   const transient = {
     busy: true, pickSaved: true, saved: [{ name: 'a.png' }], savedBusy: true, savedAspect: 1.5,
-    cellCmInput: '5,0', tempMinInput: '', tempMaxInput: 'x', northDegInput: '12',
-    cellCmTouched: true, displayTouched: true, titleErrorRevealed: true, deleteBlockers: ['r1'], copy: { busy: true },
+    tempMinInput: '', tempMaxInput: 'x', northDegInput: '12',
+    displayTouched: true, titleErrorRevealed: true, deleteBlockers: ['r1'], copy: { busy: true },
   };
   for (const [k, v] of Object.entries(transient)) {
     assert.equal(spaceDialogDirty(host, spaceDraft({ [k]: v })), false, k);

@@ -976,9 +976,7 @@ export function commitWallSegmentModel<T>(
         const drafts = migrateLegacyRoomDraftsToPartitionsInPlace(space);
         migratedDrafts += drafts.drafts; migratedDraftSegments += drafts.segments;
         const previousIds = new Set((space.wall_segments || []).map((s: any) => s.id));
-        const migrated = migrateGraphSpace(space, {
-          cellCm: Number(space.cell_cm) || 5, sourceModelVersion: version,
-        });
+        const migrated = migrateGraphSpace(space, { sourceModelVersion: version });
         graph = migrated.graph;
         graphMappings.set(String(space.id), migrated.mapping);
         migratedSegments += graph.edges.filter(e => e.kind === 'wall' && !previousIds.has(e.id)).length;

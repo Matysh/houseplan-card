@@ -84,6 +84,15 @@ def rules(sp):
     return sorted({item[0] for item in jl.space_violations(sp)})
 
 
+def test_centimetre_wall_length_is_independent_of_legacy_shadow():
+    wall = space([([0, 0], [19 / 240, 0], 15)])
+    assert "length" not in rules(wall)  # legacy: 19 × 5 cm
+    wall["coordinate_version"] = 1
+    assert "length" in rules(wall)
+    del wall["cell_cm"]
+    assert "length" in rules(wall)
+
+
 def test_min_angle_is_a_hard_15_degrees():
     below = space([(*ray(0), 15), (*ray(14), 15)])
     at = space([(*ray(0), 15), (*ray(15), 15)])

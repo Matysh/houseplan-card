@@ -11,13 +11,10 @@ import { deviceBatteryModeOf, type SpaceDeviceBatteryMode } from '../device-batt
 import { roomCardPreview } from './room-card-preview';
 import {
   callout, choiceCards, colorField, colorRow, compass, ensureFormKitStyles, field,
-  fieldGrid, footerStatus, formCard, rangeLine, subsection,
+  footerStatus, formCard, rangeLine, subsection,
   textLink, toggleRow, unitInput, selectControl, formSections, type FormSectionContent,
 } from './form-kit';
 
-import {
-  GRID_CELL_CM_MAX, GRID_CELL_CM_MIN, gridCellFieldToCm, gridCellFieldValue,
-} from '../grid-scale';
 import {
   DEFAULT_CUSTOM_FILL, SPACE_FILL_UI_MODES, stageBgOf,
 } from '../logic';
@@ -40,11 +37,6 @@ import { adoptDecorAssets, DECOR_ASSETS_API_VERSION } from '../decor-assets';
 import { BACKGROUND_FILE_ACCEPT, BACKGROUND_FILE_LIMIT, filePreview } from './space-background-upload';
 import { captureToast } from '../toast-presentation';
 import { captureWriteAuthority } from '../config-write-context';
-/* #592: границы шага сетки живут рядом с полем, которое их показывает; кламп
- * записи в редакторском рантайме импортирует их отсюда — одно число, один
- * источник, и направление импорта то же, что у самой функции рисования. */
-export const CELL_CM_MIN = GRID_CELL_CM_MIN;
-export const CELL_CM_MAX = GRID_CELL_CM_MAX;
 
 /**
  * Что форме нужно от рантайма. Всё, что у двух рантаймов одинаково, берётся с
@@ -220,18 +212,13 @@ export function renderSpaceForm(port: SpaceFormPort): SpaceFormParts {
 
 type ProblemFor = (fieldId: string) => { message: SettingsI18nKey } | undefined;
 
-/** §4.2 карточка 1: Basics — имя и масштаб в сетке 1fr/175, подложка. */
+/** §4.2 карточка 1: Basics — имя, подложка. */
 function renderBasics(port: SpaceFormPort, d: SpaceDialogState, id: (n: string) => string, problemFor: ProblemFor): TemplateResult {
   const { host } = port;
   const t = host._t.bind(host);
   const { st, shelp } = settingsCopy(host);
-  const saved = d.mode === 'edit' && d.spaceId
-    ? host._serverCfg?.spaces.find((x) => x.id === d.spaceId) : undefined;
-  const savedCellCm = saved && Number(saved.cell_cm) > 0 ? Number(saved.cell_cm) : null;
-  const scaleChanged = savedCellCm !== null && Math.abs(d.cellCm - savedCellCm) > 1e-9;
   const titleProblem = problemFor(id('title'));
   const titleAutofocus = d.mode === 'create' && !host._importTotal && d.title === t('space.new');
-  const scaleProblem = problemFor(id('cell-cm'));
   const planProblem = problemFor(id('plan'));
   return formCard({
     id: 'basics',
@@ -239,7 +226,6 @@ function renderBasics(port: SpaceFormPort, d: SpaceDialogState, id: (n: string) 
     body: spaceFormSections(port, [
       d.mode === 'create' ? host._renderAgentFloorEntry?.() ?? nothing
         : d.spaceId && !d.busy ? host._renderAgentEditEntry?.(d.spaceId) ?? nothing : nothing,
-          fieldGrid([
         field({
           label: t('space.title_label'), htmlFor: id('title'),
           error: titleProblem ? st(titleProblem.message) : undefined,
@@ -260,30 +246,6 @@ function renderBasics(port: SpaceFormPort, d: SpaceDialogState, id: (n: string) 
                 set(port, { ...current, titleErrorRevealed: true });
             }} />`,
         }),
-        d.mode === 'create' || saved?.coordinate_version === 1 ? nothing : field({
-          label: t('space.scale_label'), htmlFor: id('cell-cm'), help: port.help('space.cell_cm.help'),
-          error: scaleProblem ? st(scaleProblem.message) : undefined,
-          control: unitInput({
-            id: id('cell-cm'), wide: true,
-            value: d.cellCmInput ?? gridCellFieldValue(d.cellCm, host._imperial),
-            unit: t(host._imperial ? 'space.scale_unit_imperial' : 'space.scale_unit'),
-            min: Number(gridCellFieldValue(CELL_CM_MIN, host._imperial)),
-            max: Number(gridCellFieldValue(CELL_CM_MAX, host._imperial)),
-            step: 0.1,
-            invalid: !!scaleProblem,
-            onInput: (raw) => {
-              const n = strictNumber(raw);
-              const canonical = n == null ? null : gridCellFieldToCm(n, host._imperial);
-              set(port, {
-                ...d, cellCmInput: raw, cellCmTouched: true,
-                cellCm: canonical != null && canonical >= CELL_CM_MIN && canonical <= CELL_CM_MAX
-                  ? canonical : d.cellCm,
-              });
-            },
-          }),
-        }),
-      ], { narrow: true, stacked:!!port.northControl }),
-          scaleChanged ? callout({ kind: 'warning', text: st('space.scale_changed') }) : nothing,
           !planHostOf(host).capabilities.planImages ? nothing : port.northControl ? field({label:st('space.plan_source'),help:shelp('space.plan.help'),control:html`
         <div id=${id('plan')} tabindex="-1" aria-invalid=${planProblem ? 'true' : nothing}>
           ${selectControl({name:id('plan-source'),value:d.source,ariaLabel:st('space.plan_source'),

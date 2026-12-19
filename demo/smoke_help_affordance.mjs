@@ -308,12 +308,11 @@ const res = await page.evaluate(async () => {
   card._openSpaceDialog('edit', card._space);
   await card.updateComplete;
   const spaceKeys = [
-    'space.cell_cm.help', 'space.zero_wall_style.help', 'space.bg_mode.help',
+    'space.zero_wall_style.help', 'space.bg_mode.help',
     'space.north.help', 'space.fill_mode.help',
   ];
-  out.party1SpaceInventory = spaceKeys.every((key) => !!helpButton(key));
+  out.party1SpaceInventory = !helpButton('space.cell_cm.help') && spaceKeys.every((key) => !!helpButton(key));
   const spaceBefore = JSON.stringify({
-    cellCm: card._spaceDialog?.cellCm,
     zeroWallStyle: card._spaceDialog?.zeroWallStyle,
     bgMode: card._spaceDialog?.bgMode,
     northDeg: card._spaceDialog?.northDeg,
@@ -322,7 +321,6 @@ const res = await page.evaluate(async () => {
   helpButton('space.zero_wall_style.help')?.click();
   await frame();
   out.party1SpaceHelpIsReadOnly = spaceBefore === JSON.stringify({
-    cellCm: card._spaceDialog?.cellCm,
     zeroWallStyle: card._spaceDialog?.zeroWallStyle,
     bgMode: card._spaceDialog?.bgMode,
     northDeg: card._spaceDialog?.northDeg,
@@ -370,7 +368,6 @@ const onboardingHelp = await onboarding.page.evaluate(async () => {
   ];
   const help = (key) => root.querySelector(`hp-help[data-help-key="${key}"]`);
   const before = JSON.stringify({
-    cellCm: card._spaceDialog?.cellCm,
     zeroWallStyle: card._spaceDialog?.zeroWallStyle,
     bgMode: card._spaceDialog?.bgMode,
     northDeg: card._spaceDialog?.northDeg,
@@ -381,7 +378,6 @@ const onboardingHelp = await onboarding.page.evaluate(async () => {
   await zeroWallHelp?.updateComplete;
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const after = JSON.stringify({
-    cellCm: card._spaceDialog?.cellCm,
     zeroWallStyle: card._spaceDialog?.zeroWallStyle,
     bgMode: card._spaceDialog?.bgMode,
     northDeg: card._spaceDialog?.northDeg,

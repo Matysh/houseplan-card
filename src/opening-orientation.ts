@@ -1,4 +1,5 @@
 /** Physical-operation adapter around the shared opening basis transform. */
+import { centimetresPerCell } from './physical-coordinates';
 import type { OpeningCfg, RoomCfg, WallEntry, PartitionCfg } from './types';
 import { roomPoly } from './logic';
 import { openingInnerFaceOffset } from './wall-thickness';
@@ -7,7 +8,7 @@ import { swingDoorPositionInBasis } from './opening-symbol-placement';
 
 type Point = readonly number[];
 export type OpeningOrientationSpace = { rooms?: Partial<RoomCfg>[]; walls?: WallEntry[];
-  partitions?: PartitionCfg[]; cell_cm?: number; openings?: OpeningCfg[] };
+  partitions?: PartitionCfg[]; cell_cm?: number; coordinate_version?: number; openings?: OpeningCfg[] };
 type Space = OpeningOrientationSpace;
 const validOpening = (value: OpeningCfg | null | undefined): value is OpeningCfg =>
   !!value && typeof value.id === 'string'
@@ -33,7 +34,7 @@ export function openingFaceNormal(space: Space, opening: OpeningCfg, flipV = !!o
   const face = openingInnerFaceOffset(rooms, {
     x: opening.x * 1000, y: opening.y * 1000, angle: opening.angle,
     length: opening.length * 1000, flip_v: faceFlip,
-  }, space.walls || [], 1 / 240, Number(space.cell_cm) || 5, 1000 / 240, 1000);
+  }, space.walls || [], 1 / 240, centimetresPerCell(space), 1000 / 240, 1000);
   const length = Math.hypot(face.ox, face.oy);
   if (length) return [face.ox / length, face.oy / length];
   const angle = opening.angle * Math.PI / 180;

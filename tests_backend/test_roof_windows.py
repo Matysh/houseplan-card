@@ -52,6 +52,15 @@ def test_skylight_id_cannot_alias_a_room_id():
         CONFIG_SCHEMA(config(floor(skylight(id="room"))))
 
 
+def test_centimetre_roof_window_minimum_without_legacy_shadow():
+    space = floor(skylight(width=30 / 240, height=30 / 240), coordinate_version=1)
+    del space["cell_cm"]
+    validate_roof_window_edits(config(space), None)
+    space["roof_windows"][0]["width"] = 29 / 240
+    with pytest.raises(vol.Invalid, match="between 30 and 300 cm"):
+        validate_roof_window_edits(config(space), None)
+
+
 def test_concave_room_cannot_be_bridged_by_window_even_with_all_corners_inside():
     outline = [[0, 0], [.43, 0], [.43, .42], [.47, .42], [.47, 0], [1, 0], [1, 1], [0, 1]]
     outside = config(floor(skylight(angle=0), rooms=[{"id": "room", "poly": outline}]))

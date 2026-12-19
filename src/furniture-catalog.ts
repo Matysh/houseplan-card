@@ -1,3 +1,4 @@
+import { LEGACY_CELL_CM } from './physical-coordinates';
 import type { DecorFurniture, DecorModel3d } from './editors/decor/types';
 import { canonicalFurnitureId } from './furniture-id';
 import { furnitureVerticalSize } from './furniture-height';
@@ -423,7 +424,7 @@ export class FurnitureCatalogClient {
     return this.item(base.stair_variants[side]) ?? base;
   }
 
-  renderedVerticalSize(shape: DecorFurniture, item = this.variant(shape), cellCm = 5) {
+  renderedVerticalSize(shape: DecorFurniture, item = this.variant(shape), cellCm = LEGACY_CELL_CM) {
     const base = this.baseVariant(shape) ?? item;
     const size = furnitureVerticalSize(shape, base);
     if (isTelevision(shape) && shape.height_cm == null) size.height = tvHeightCm(shape.symbol, shape.w * GRID_N * cellCm);

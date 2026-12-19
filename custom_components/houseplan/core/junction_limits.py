@@ -26,6 +26,7 @@ from typing import Any as Any
 
 from .coordinate_canonicalization import COORDINATE_FACTOR as COORDINATE_FACTOR
 from .coordinate_canonicalization import LATTICE_GRID_N as LATTICE_GRID_N
+from .coordinate_units import coordinate_cm
 from .wall_removal_proof import (
     graph_only_removes_wall_material as graph_only_removes_wall_material,
 )
@@ -336,7 +337,7 @@ def check_node_distances(
 def space_violations(space: dict[str, Any]) -> list[tuple[str, str, float, float]]:
     """П1–П4 over one space, in the frontend's order."""
     segments = limit_segments(space)
-    cell_cm = float(space.get("cell_cm") or 1)
+    cell_cm = float(coordinate_cm(space, legacy_default=1) or 1)
     return [
         *check_nodes(segments),
         *check_segment_lengths(segments, cell_cm),
@@ -490,7 +491,7 @@ def removes_only_limit_segments(previous: dict[str, Any] | None, candidate: dict
 
     if previous is None:
         return False
-    if (previous.get("cell_cm") or 5) != (candidate.get("cell_cm") or 5):
+    if coordinate_cm(previous) != coordinate_cm(candidate):
         return False
     old_graph, new_graph = previous.get("plan_graph"), candidate.get("plan_graph")
     if old_graph is not None or new_graph is not None:
@@ -499,7 +500,7 @@ def removes_only_limit_segments(previous: dict[str, Any] | None, candidate: dict
     if len(after) >= len(before):
         return False
 
-    def signature(segment):
+    def signature(segment: dict[str, Any]) -> tuple[Any, ...]:
         return (segment["id"], tuple(segment["a"]), tuple(segment["b"]), segment["cm"])
 
     remaining = Counter(signature(segment) for segment in before)

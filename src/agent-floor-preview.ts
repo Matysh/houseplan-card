@@ -1,8 +1,10 @@
+import { centimetresPerCell } from './physical-coordinates';
 import { html, svg, type TemplateResult } from 'lit';
 
 type Point = [number, number];
 export interface DraftGeometry {
   title: string;
+  coordinate_version?: number;
   cell_cm?: number;
   view_box: [number, number, number, number];
   rooms?: { name: string; poly: Point[] }[];
@@ -12,7 +14,7 @@ export interface DraftGeometry {
 
 export function renderDraftGeometry(draft: DraftGeometry): TemplateResult {
   const box = draft.view_box;
-  const physicalScale = (draft.cell_cm || 1) * 240;
+  const physicalScale = centimetresPerCell(draft, 1) * 240;
   const textSize = Math.max(box[2], box[3]) * .026;
   const walls = new Map(draft.wall_segments?.map(wall => [wall.id, wall.cm]));
   const background = 'var(--card-background-color, white)';

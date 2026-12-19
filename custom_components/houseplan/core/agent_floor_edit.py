@@ -10,6 +10,7 @@ from typing import Any
 from .agent_floor import MAX_DRAFT_BYTES, _check_junctions, _inside
 from .command_ports import CommandError
 from .contact_basis import valid_contact_basis
+from .coordinate_units import coordinate_cm
 from .input_policy import (
     STRICT_INPUT_POLICY,
     charge_work,
@@ -110,7 +111,7 @@ def _floor(config: dict, space_id: str) -> dict:
 
 
 def _scale(space: dict) -> Fraction:
-    return parse_decimal(space.get("cell_cm") or 5) * GRID_N
+    return parse_decimal(coordinate_cm(space)) * GRID_N
 
 
 def _edge_ref(raw: Any) -> tuple[str, str]:
@@ -423,7 +424,7 @@ def floor_edit_comparison(before: dict, after: dict, identity: str) -> dict:
     first, second = (_floor(config, identity) for config in (before, after))
     def view(space):
         walls = [*space.get("wall_segments", []), *space.get("partitions", [])]
-        return {"title": space["title"], "cell_cm": space.get("cell_cm") or 5,
+        return {"title": space["title"], "cell_cm": coordinate_cm(space),
                 "wall_segments": [{key: row[key] for key in ("id", "a", "b", "cm")} for row in walls],
                 "rooms": [{key: row[key] for key in ("name", "poly")} for row in space.get("rooms", [])],
                 "openings": [{key: row[key] for key in ("type", "x", "y", "angle", "length", "host") if key in row}

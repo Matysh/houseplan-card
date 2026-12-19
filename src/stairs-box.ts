@@ -1,4 +1,5 @@
-import { GRID_N, NORM_W } from './canvas-constants';
+import { NORM_W } from './canvas-constants';
+import { centimetresToNormalized, legacyCellCentimetres, normalizedToCentimetres } from './physical-coordinates';
 import type { FurnitureWallSurface } from './furniture-wall-surface';
 import { stairVisualFields, type Stair, type StairVisualStyle } from './stairs';
 import { defaultStair, normalizeStairAngle } from './stairs-editor-model';
@@ -16,11 +17,11 @@ export const STAIR_MAX_CM = 10000;
 export const STAIR_MAGNET_ANGLE_DEG = 5;
 
 const cmToNorm = (cm: number, cellCm: number): number => (
-  Number(cm) / ((Number(cellCm) > 0 ? Number(cellCm) : 5) * GRID_N)
+  centimetresToNormalized(Number(cm), legacyCellCentimetres(cellCm))
 );
 
 const normToCm = (value: number, cellCm: number): number => (
-  Number(value) * (Number(cellCm) > 0 ? Number(cellCm) : 5) * GRID_N
+  normalizedToCentimetres(Number(value), legacyCellCentimetres(cellCm))
 );
 
 export interface StairBox {

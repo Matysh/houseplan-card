@@ -11,6 +11,7 @@ from .constants import CANVAS_LIMIT
 from .coordinate_canonicalization import (
     canonicalize_config_geometry as canonicalize_config_geometry,
 )
+from .coordinate_units import coordinate_cm
 from .opening_orientation import (
     transport_opening_orientations as transport_opening_orientations,
 )
@@ -223,7 +224,7 @@ def delete_node_space(source: dict[str, Any], intent: dict[str, Any]) -> dict[st
                 or graph._length(center, graph._at(old["a"], old["b"], host["t"])) > EPS:
             raise NodeDeleteError("opening")
         t, span = graph._fraction(center, merged["a"], merged["b"]), graph._length(merged["a"], merged["b"])
-        jamb = merged["cm"] / (source.get("cell_cm") or 5) * graph.GRID / 2
+        jamb = merged["cm"] / coordinate_cm(source) * graph.GRID / 2
         angle = math.degrees(math.atan2(merged["b"][1] - merged["a"][1], merged["b"][0] - merged["a"][0]))
         if not math.isfinite(t) or not math.isfinite(opening["length"]) or opening["length"] <= 0 \
                 or abs((opening["angle"] - angle + 90) % 180 - 90) > 1e-7 \

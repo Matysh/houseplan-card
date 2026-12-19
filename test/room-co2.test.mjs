@@ -14,7 +14,7 @@ const hassFor = (state, attributes) => ({
   states: { 'sensor.air_co2': reading(state, attributes) },
 });
 
-test('#920 shared space drafts retain legacy source, display, fill and calibration defaults', () => {
+test('#920 shared space drafts retain legacy source, display and fill without exposing calibration', () => {
   for (const imperial of [false, true]) {
     const created = newSpaceDialogDraft(imperial, 'New space');
     assert.equal(created.source, 'draw'); // #1081: new dialogs default to manual drawing.
@@ -28,7 +28,8 @@ test('#920 shared space drafts retain legacy source, display, fill and calibrati
     assert.equal(saved.fillMode, 'custom'); assert.equal(saved.customFill.a, 0);
     assert.equal(saved.labelCo2, true); assert.equal(saved.cardFontScale, 1.5);
     assert.equal(saved.northDeg, 42); assert.equal(saved.northDegInput, '42');
-    assert.equal(saved.sunRays, false); assert.equal(saved.cellCm, 7);
+    assert.equal(saved.sunRays, false);
+    for (const draft of [created, saved]) assert.equal(Object.hasOwn(draft, 'cellCm'), false);
     assert.equal(saved.displayTouched, true);
     const written = spaceDialogSettings(saved, { future: 'preserve', label_co2: false });
     assert.equal(written.future, 'preserve'); assert.equal(written.label_co2, true);

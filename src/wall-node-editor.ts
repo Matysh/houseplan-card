@@ -1,5 +1,6 @@
 /** Lazy node editor: capture and handles are Select-only, Undo/Redo of its commands is not (#843).
  * Preview has no route into a config/history writer. */
+import { centimetresPerCell } from './physical-coordinates';
 import { nothing, render, svg, type TemplateResult } from 'lit';
 import { CANVAS_LIMIT, NORM_W, GRID_STEP_N } from './canvas-constants';
 import { prepareWallNodeTopology, type WallNodeTopology } from './wall-node-topology';
@@ -447,12 +448,13 @@ export class WallNodeEditor {
       if (receiver) oldAffected.push(receiver);
     }
     const affectedKey = oldAffected.map(w => w.kind + ':' + w.id).join('|');
+    const cellCm = centimetresPerCell(data.source);
     const affected = s?.candidate ? structuralNodeWalls(s.candidate).filter(w => s.affected.includes(`${w.kind}:${w.id}`)
       || Object.values(s.plan.splitIds).includes(w.id)) : oldAffected;
-    const joinHalf = Math.max(0, ...oldAffected.map(w => w.cm / (data.source.cell_cm || 5) * GRID_STEP_N / 2));
+    const joinHalf = Math.max(0, ...oldAffected.map(w => w.cm / cellCm * GRID_STEP_N / 2));
     const stripsFor = (walls: typeof oldAffected, capEnds: boolean): number[][][] => walls.map(w => {
       const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], len = Math.hypot(dx, dy);
-      const half = Math.max(w.cm / (data.source.cell_cm || 5) * GRID_STEP_N / 2, units * 2);
+      const half = Math.max(w.cm / cellCm * GRID_STEP_N / 2, units * 2);
       const ox = -dy / len * half, oy = dx / len * half;
       const cap = capEnds ? Math.max(half, joinHalf) * VISUAL_MITRE_LIMIT : 0;
       const ax = w.a[0] - dx / len * cap, ay = w.a[1] - dy / len * cap;
@@ -469,7 +471,7 @@ export class WallNodeEditor {
         Math.max(...poly.map(p => p[0])), Math.max(...poly.map(p => p[1]))]);
       const fixed = structuralNodeWalls(data.source).filter(w => {
         if (oldAffected.some(a => a.id === w.id && a.kind === w.kind)) return false;
-        const half = Math.max(w.cm / (data.source.cell_cm || 5) * GRID_STEP_N / 2, units * 2);
+        const half = Math.max(w.cm / cellCm * GRID_STEP_N / 2, units * 2);
         return boxes.some(b => Math.min(w.a[0], w.b[0]) - half <= b[2] && Math.max(w.a[0], w.b[0]) + half >= b[0]
           && Math.min(w.a[1], w.b[1]) - half <= b[3] && Math.max(w.a[1], w.b[1]) + half >= b[1]);
       });
@@ -512,7 +514,7 @@ export class WallNodeEditor {
         d=${`M${[sameNodePoint(w.a, s.plan.node.point) ? s.target : w.a,
           sameNodePoint(w.b, s.plan.node.point) ? s.target : w.b].map(nodePointText).join('L')}`}
         fill="none" stroke="var(--primary-color, #03a9f4)" stroke-opacity=".5"
-        stroke-width=${Math.max(2, w.cm / (data.source.cell_cm || 5) * GRID_STEP_N * NORM_W)}
+        stroke-width=${Math.max(2, w.cm / cellCm * GRID_STEP_N * NORM_W)}
         pointer-events="none"/>`) : nothing}
       ${live && s?.moved && s.invalid && (!s.candidate || s.outline) ? oldAffected.map(w => svg`<path
         d=${`M${[w.a, s.target, w.b].filter((_, i) => i === 1 || !sameNodePoint(i === 0 ? w.a : w.b, s.plan.node.point))

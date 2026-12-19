@@ -22,6 +22,24 @@ const wall = (cm = 20) => ({
 });
 const base = (spaces) => ({ model_version: 6, spaces, markers: [], settings: {} });
 
+test('#1843 preflight and its cache use the physical scale of the floor', () => {
+  const legacy = { id: 'floor', title: 'Floor', rooms: [], cell_cm: 5, view_box: [0, 0, 1, 1],
+    wall_columns: [{ id: 'column', shape: 'square', center: [.5, .5], cm: 24 }] };
+  const model = spaceModels(base([legacy]))[0];
+  const width = floor => {
+    const input = prepareSpacePhysicalGeometryInputs(floor, model);
+    const xs = input.physicalBodies[0].map(point => point[0]);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+  const stale = { ...legacy, coordinate_version: 1 };
+  const current = { ...stale, cell_cm: undefined };
+  assert.equal(width(legacy), 20);
+  assert.equal(width(stale), 100);
+  assert.equal(width(current), 100);
+  assert.notEqual(spacePhysicalGeometryFingerprint(legacy), spacePhysicalGeometryFingerprint(stale));
+  assert.equal(spacePhysicalGeometryFingerprint(current), spacePhysicalGeometryFingerprint(stale));
+});
+
 test('Optimize geometry preflight covers the production input matrix without mutating config', () => {
   const config = base([
     {

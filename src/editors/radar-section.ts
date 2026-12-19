@@ -1,4 +1,5 @@
 /** Lazy Device-editor surface for Stage-1 presence radars (#485). */
+import { legacyCellCentimetres } from '../physical-coordinates';
 import { html, nothing, type TemplateResult } from 'lit';
 
 import type { I18nKey } from '../i18n';
@@ -168,7 +169,7 @@ export function renderRadarSection(
     || radar.profile === 'cartesian_v1';
   const inspect = async () => {
     if (radar.inspectBusy || !space) return;
-    const config = radarConfigFromDraft(radar, space.cellCm || 5);
+    const config = radarConfigFromDraft(radar, legacyCellCentimetres(space.cellCm));
     if (!config) {
       options.toast(options.t('radar.invalid'), 'radar.invalid');
       return;
@@ -201,7 +202,7 @@ export function renderRadarSection(
   };
   const configureOnPlan = (draft = radar) => {
     const room = roomOptions.find((candidate) => candidate.id === draft.roomId);
-    if (!space || !room || !radarConfigFromDraft(draft, space.cellCm || 5)) {
+    if (!space || !room || !radarConfigFromDraft(draft, legacyCellCentimetres(space.cellCm))) {
       options.toast(options.t('radar.invalid'), 'radar.invalid');
       return;
     }
@@ -209,7 +210,7 @@ export function renderRadarSection(
       options.toast(options.t('radar.no_contour'), 'radar.no_contour');
     }
     if (!options.setup.begin(
-      device.marker?.id || device.id, draft, room, space.cellCm || 5, options.configRev,
+      device.marker?.id || device.id, draft, room, legacyCellCentimetres(space.cellCm), options.configRev,
       radarSetupFrame(space, room, options.contentItems(space)),
     )) options.toast(options.t('radar.invalid'), 'radar.invalid');
   };

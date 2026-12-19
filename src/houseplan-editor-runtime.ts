@@ -1,3 +1,4 @@
+import { centimetresPerCell, legacyCellCentimetres } from './physical-coordinates';
 import { markerHeightFields, markerHeightLimitCm, type MarkerHeightDraft } from './marker-height';
 import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
@@ -77,9 +78,7 @@ import { planEntryTool } from './plan-entry-tool';
 import { guard } from 'lit/directives/guard.js';
 import { renderVacuumSettingsSection } from './editors/vacuum-settings-section';
 import { renderMarkerDialog } from './editors/marker-dialog';
-import {
-  CELL_CM_MAX, CELL_CM_MIN, renderSpaceSettingsDialog,
-} from './editors/space-settings-dialog';
+import { renderSpaceSettingsDialog } from './editors/space-settings-dialog';
 import { renderGeneralSettingsDialog } from './editors/general-settings-dialog';
 import { ensureSettingsDialogStyles } from './editors/settings-styles';
 import { renderRoomSettingsDialog } from './editors/room-settings-dialog';
@@ -2194,7 +2193,7 @@ public _canonicalWallChainHistoryState(state: SpaceGeometryState): SpaceGeometry
       state.wallChainSeedIds,
       {
         pitch: GRID_STEP_N,
-        cellCm: Number(raw.cell_cm) > 0 ? Number(raw.cell_cm) : 5,
+        cellCm: centimetresPerCell(raw),
         gridPitch: GRID_PITCH,
         coordScale: NORM_W,
       },
@@ -2352,7 +2351,7 @@ public _junctionLimitsIntroduced(
     const oldSpace = baseline.spaces.find(space => space.id === spaceId);
     const newSpace = candidate.spaces.find(space => space.id === spaceId);
     const removal = oldSpace && newSpace && removesOnlyLimitSegments(
-      this._limitSegmentsOf(oldSpace), this._limitSegmentsOf(newSpace), oldSpace.cell_cm, newSpace.cell_cm,
+      this._limitSegmentsOf(oldSpace), this._limitSegmentsOf(newSpace), centimetresPerCell(oldSpace), centimetresPerCell(newSpace),
       oldSpace.plan_graph, newSpace.plan_graph,
     );
     return introduced.filter(item => !removal || item.rule !== 'length');
@@ -8649,7 +8648,7 @@ public async _saveMarker(): Promise<void> {
       if (dlg.radarRemove) {
         radarField = { radar: null };
       } else if (dlg.radar) {
-        const radar = radarConfigFromDraft(dlg.radar, targetSpaceModel.cellCm || 5);
+        const radar = radarConfigFromDraft(dlg.radar, legacyCellCentimetres(targetSpaceModel.cellCm));
         if (!radar) {
           showToast(this.host._t('radar.invalid'), 'radar.invalid');
           return;
@@ -9071,25 +9070,6 @@ public async _saveSpaceDialog(): Promise<void> {
       showToast(this.host._t('toast.plan_required'), 'toast.plan_required');
       return;
     }
-    const cellCm = Number.isFinite(d.cellCm) && d.cellCm > 0
-      ? Math.max(CELL_CM_MIN, Math.min(CELL_CM_MAX, d.cellCm)) : 5;
-    const spaceToEdit = () => this.host._serverCfg?.spaces.find(space => space.id === d.spaceId);
-    const allowScale = (space: ReturnType<typeof spaceToEdit>): boolean => {
-      if (!space || (space.cell_cm ?? 5) === cellCm) return true;
-      const windows = (space.openings as OpeningCfg[] | undefined || []).filter(opening => opening.type === 'window');
-      const invalid = windows.findIndex(opening => !validOpeningSectionWidth(opening, cellCm));
-      if (invalid >= 0) {
-        showToast(this.host._t('opening.features.scale_invalid', { number: invalid + 1 }), 'opening.features.scale_invalid');
-        return false;
-      }
-      if (windows.some(opening => opening.opening_features?.version === 2)
-        && !canEditOpeningFeatures(2, this.host._haOpeningFeaturesApi)) {
-        showToast(this.host._t('opening.features.unavailable'), 'opening.features.unavailable');
-        return false;
-      }
-      return true;
-    };
-    if (d.mode !== 'create' && !allowScale(spaceToEdit())) return;
     const wasFirst = d.mode === 'create' && (this.host._serverCfg?.spaces.length || 0) === 0;
     this.host._spaceDialog = { ...d, busy: true };
     try {
@@ -9126,7 +9106,6 @@ public async _saveSpaceDialog(): Promise<void> {
 
       // Upload/aspect work may outlive a route, account or replaced form.
       if (!contextCurrent() || !ownsDialog()) return;
-      if (d.mode !== 'create' && !allowScale(spaceToEdit())) return;
       // from here on: no awaits until the save, so `sp` cannot be orphaned
       const cfg = this.host._serverCfg!;
       let sp: any;
@@ -9163,7 +9142,6 @@ public async _saveSpaceDialog(): Promise<void> {
       sp.settings = spaceDialogSettings({ ...d, backgroundImages: background }, sp.settings, cfg.settings);
       // This is a geometry policy of the space, not a visual room setting.
       sp.zero_wall_style = d.zeroWallStyle;
-      sp.cell_cm = d.mode === 'create' ? 1 : cellCm;
       // Nothing to clean up from here: the backend collects the superseded
       // file inside the same locked transaction that accepted this config
       // (review R3-1). A cleanup driven from the client could not be ordered
@@ -10685,8 +10663,7 @@ public async _vacAutoCalibrate(d: DevItem): Promise<void> {
       return;
     }
     const rawSpace = this.host._serverCfg?.spaces?.find((space) => space.id === target.space);
-    const rawCellCm = Number(rawSpace?.cell_cm);
-    const cellCm = Number.isFinite(rawCellCm) && rawCellCm > 0 ? rawCellCm : 5;
+    const cellCm = centimetresPerCell(rawSpace);
     const residualCm = vacCalibrationResidualCm(res.residual, this.host._gridPitch, cellCm);
     if (residualCm > VAC_CALIBRATION_WARN_CM) {
       this.host._vacCalConfirm = {

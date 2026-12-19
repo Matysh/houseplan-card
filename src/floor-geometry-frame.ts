@@ -1,6 +1,7 @@
 /** One canonical preparation shared by the worker and the degraded path.
  * The renderer still owns its existing cache keys and consumers. This frame
  * supplies their values before a pull reader can enter an expensive miss. */
+import { legacyCellCentimetres } from './physical-coordinates';
 import type { ServerConfig, SpaceModel } from './types';
 import { spaceModels, NORM_W, GRID_PITCH, GRID_STEP_N } from './space-geometry';
 import { roomPoly, islandsOf } from './logic';
@@ -75,7 +76,7 @@ export async function prepareFloorGeometry(input: FloorGeometryInput, signal?: A
   const { raw, floorKey, cleanKey } = input;
   const space = spaceModels({ spaces: [raw] } as ServerConfig)[0];
   if (!space) throw new Error('floor-cache:missing-space');
-  const cellCm = space.cellCm || 5, gridPitch = GRID_PITCH, wallKeyPitch = GRID_STEP_N;
+  const cellCm = legacyCellCentimetres(space.cellCm), gridPitch = GRID_PITCH, wallKeyPitch = GRID_STEP_N;
   const walls = raw.walls || [], zero = resolveZeroWalls(raw, space, NORM_W, gridPitch * .02);
   const openCuts = zero.contour, openings = geometryOpenings(raw, space, cellCm, gridPitch, NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(openings);
@@ -144,7 +145,7 @@ export function restoreFloorGeometrySemantics(frame: FloorGeometryFrame, raw: Fl
   const space = spaceModels({ spaces: [raw] } as ServerConfig)[0];
   if (frame.partsSemantic) restoreDirectParts(frame.bodies.all, frame.partsSemantic);
   if (frame.directSemantic && frame.union.value?.roomGeom)
-    restoreDirectGeometry(frame.union.value.roomGeom, frame.directSemantic, wallGraphSource(space.rooms), space.cellCm || 5, GRID_PITCH);
+    restoreDirectGeometry(frame.union.value.roomGeom, frame.directSemantic, wallGraphSource(space.rooms), legacyCellCentimetres(space.cellCm), GRID_PITCH);
 }
 
 /** Fail closed before hydrating caches. More detailed numerical validity is
@@ -163,7 +164,7 @@ export function isFloorGeometryFrame(value: unknown, input: FloorGeometryInput):
   // those readers enter the expensive canonical miss path on the main thread.
   const space = spaceModels({ spaces: [input.raw] } as ServerConfig)[0];
   if (!space) return false;
-  const cellCm = space.cellCm || 5;
+  const cellCm = legacyCellCentimetres(space.cellCm);
   const cuts = resolveZeroWalls(input.raw, space, NORM_W, GRID_PITCH * .02).contour;
   const openings = geometryOpenings(input.raw, space, cellCm, GRID_PITCH, NORM_W);
   const indexKey = openingWallIndexKey(space.id, space.rooms, input.raw.walls || [], cuts, [GRID_STEP_N, cellCm, GRID_PITCH]);

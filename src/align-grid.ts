@@ -55,6 +55,7 @@
  * turning it is not free in the report either.
  */
 
+import { centimetresPerCell, LEGACY_CELL_CM } from './physical-coordinates';
 import { GRID_N, GRID_STEP_N } from './space-geometry';
 import { snapToWall } from './logic';
 import { alignedWallPoints } from './align-wall-contacts';
@@ -64,8 +65,6 @@ import { transportOpeningOrientations } from './opening-orientation';
 const EPS = GRID_STEP_N * 1e-6;
 /** How far an opening may be from a wall and still be re-projected onto it. */
 const WALL_TOL = GRID_STEP_N * 6;
-/** What one cell is worth when a space does not say — the card's own default. */
-const DEFAULT_CELL_CM = 5;
 
 /** Round a NORMALISED coordinate to the exact nearest grid node. */
 export function snapN(v: number): number {
@@ -138,11 +137,6 @@ const openingShift = (
   return Math.min(same, flip);
 };
 
-const cellCmOf = (sp: any): number => {
-  const v = Number(sp?.cell_cm);
-  return v > 0 ? v : DEFAULT_CELL_CM;
-};
-
 /**
  * The whole batch, as a pure function: give it the spaces and the layout, get
  * back new ones plus the report the confirmation dialog shows. Nothing here
@@ -176,9 +170,9 @@ export function alignAllToGrid(
   // a marker or a room label names its space; the scale of THAT space is the
   // one its centimetres are in
   const cellById: Record<string, number> = {};
-  let cellWorst = DEFAULT_CELL_CM;
+  let cellWorst = spaces.length ? 0 : LEGACY_CELL_CM;
   for (const sp of spaces) {
-    const c = cellCmOf(sp);
+    const c = centimetresPerCell(sp);
     if (sp?.id != null) cellById[String(sp.id)] = c;
     if (c > cellWorst) cellWorst = c;
   }
@@ -195,7 +189,7 @@ export function alignAllToGrid(
   };
 
   for (const sp of spaces) {
-    const cell = cellCmOf(sp);
+    const cell = centimetresPerCell(sp);
     const sid = sp?.id != null ? String(sp.id) : '';
     const wallPoint = alignedWallPoints(sp, snapN);
 

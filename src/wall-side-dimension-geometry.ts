@@ -1,5 +1,6 @@
 /** One bounded, aperture-free view of canonical material domains. All gesture
  * adapters enter here; no room insets or independent length formulas. */
+import { centimetresPerCell } from './physical-coordinates';
 import {directStructure} from './direct-wall-geometry';
 import * as A from './wall-arrangement';
 import {columnBody} from './physical-geometry';
@@ -91,7 +92,7 @@ export function affectedDimensionCarriers(before:NodeMoveSpace,candidate:NodeMov
   });
   const nextIds=new Set(b.map(w=>w.id));
   const removed=a.filter(w=>!nextIds.has(w.id));
-  const cm=Number(candidate.cell_cm)||5,perUnitCm=cm/GRID_PITCH;
+  const cm=centimetresPerCell(candidate),perUnitCm=cm/GRID_PITCH;
   const pad=Math.max(0,...a.map(w=>w.cm),...b.map(w=>w.cm))/perUnitCm*4;
   const boxes=[...changed,...removed,...a.filter(w=>changed.some(c=>c.id===w.id))].map(w=>wallBox(w,pad));
   return [...new Set([...a,...b].filter(w=>boxes.some(box=>overlaps(box,wallBox(w)))).map(w=>w.id))].sort();
@@ -105,7 +106,7 @@ export class WallDimensionGeometry {
   public builds=0;
   constructor(private readonly structure:typeof directStructure=directStructure) {}
   read(space:NodeMoveSpace,ids:readonly string[]):WallDimensionModel {
-    const perUnitCm=(Number(space.cell_cm)||5)/GRID_PITCH;
+    const perUnitCm=centimetresPerCell(space)/GRID_PITCH;
     const supports=dimensionCarriers(space);
     const key=JSON.stringify([perUnitCm,[...ids].sort(),space.wall_columns||[],space.plan_graph?null:supports]);
     const identity=space.plan_graph||space;
@@ -127,12 +128,12 @@ export class WallDimensionGeometry {
     let geometry:DimensionGeometry['geometry']=[],materials:DimensionGeometry['materials']=[],epsilon=1e-9;
     if(graph && carriers.length) {
       try {
-        const structure=this.structure({graph,scale:NORM_W},Number(space.cell_cm)||5,GRID_PITCH);
+        const structure=this.structure({graph,scale:NORM_W},centimetresPerCell(space),GRID_PITCH);
         epsilon=Math.max(structure.nodes.epsilon,1e-9);
         const local=structure.materials.filter(m=>boxes.some(box=>overlaps(box,A.bounds(m.poly))));
         const columnMaterials=columns.flatMap(column=>{
           const body=columnBody({...column,center:[column.center[0]*NORM_W,column.center[1]*NORM_W]},
-            Number(space.cell_cm)||5,GRID_PITCH);
+            centimetresPerCell(space),GRID_PITCH);
           const poly=A.polygon(body);
           return boxes.some(box=>overlaps(box,A.bounds(poly)))?[{owners:[`column:${column.id}`],poly}]:[];
         });

@@ -12878,25 +12878,25 @@ const MUTANT_DEFINITIONS = [
   {
     id: 'grid-scale-metric-default-five',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="new-space defaults" test/grid-scale.test.mjs',
+      + '&& node --test --test-name-pattern="a fresh space" test/space-dialog.test.mjs',
     because: 'new metric spaces must start at 1 cm per cell; restoring the old 5 cm default '
       + 'would preserve the defect for every new plan (#239)',
     patches: [{
-      file: 'src/grid-scale.ts',
-      find: 'export function newSpaceCellCm(_imperial: boolean): number {\n  return 1;',
-      replace: 'export function newSpaceCellCm(_imperial: boolean): number {\n  return _imperial ? 1 : 5;',
+      file: 'src/space-dialog.ts',
+      find: '    coordinate_version: 1, cell_cm: 1,',
+      replace: '    coordinate_version: 1, cell_cm: 5,',
     }],
   },
   {
     id: 'grid-scale-imperial-default-wrong',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
-      + '&& node --test --test-name-pattern="new-space defaults" test/grid-scale.test.mjs',
+      + '&& node --test --test-name-pattern="a fresh space" test/space-dialog.test.mjs',
     because: 'imperial presentation must not restore the former 2.54 cm storage scale '
       + 'for new spaces (#1842)',
     patches: [{
-      file: 'src/grid-scale.ts',
-      find: 'export function newSpaceCellCm(_imperial: boolean): number {\n  return 1;',
-      replace: 'export function newSpaceCellCm(_imperial: boolean): number {\n  return _imperial ? GRID_IMPERIAL_CELL_CM : 1;',
+      file: 'src/space-dialog.ts',
+      find: '    coordinate_version: 1, cell_cm: 1,',
+      replace: '    coordinate_version: 1, cell_cm: 2.54,',
     }],
   },
   {
@@ -12907,21 +12907,20 @@ const MUTANT_DEFINITIONS = [
       + 'the new 1 cm value applies only at creation (#239)',
     patches: [{
       file: 'src/space-geometry.ts',
-      find: '      cellCm: Number.isFinite(Number(s.cell_cm)) && Number(s.cell_cm) > 0\n'
-        + '        ? Number(s.cell_cm) : 5,',
-      replace: '      cellCm: Number.isFinite(Number(s.cell_cm)) && Number(s.cell_cm) > 0\n'
-        + '        ? Number(s.cell_cm) : 1,',
+      find: '      cellCm: centimetresPerCell(s),',
+      replace: '      cellCm: centimetresPerCell(s, 1),',
     }],
   },
   {
     id: 'grid-scale-imperial-roundtrip-drift',
     guard: 'node demo/smoke_space_scale_defaults.mjs',
-    because: 'the rounded imperial field is presentation only; saving it without an edit must '
-      + 'not replace the exact canonical centimetre value (#239)',
+    because: 'editing a space with imperial display units must not round-trip its stored '
+      + 'centimetres through rounded inches (#239, #1843)',
     patches: [{
       file: 'src/houseplan-editor-runtime.ts',
-      find: "      sp.cell_cm = d.mode === 'create' ? 1 : cellCm;",
-      replace: "      sp.cell_cm = d.mode === 'create' ? 1 : this.host._imperial ? Number(d.cellCmInput) * 2.54 : cellCm;",
+      find: '      sp.zero_wall_style = d.zeroWallStyle;',
+      replace: '      sp.zero_wall_style = d.zeroWallStyle;\n'
+        + "      if (d.mode === 'edit' && this.host._imperial && sp.cell_cm) sp.cell_cm = Number((sp.cell_cm / 2.54).toFixed(6)) * 2.54;",
     }],
   },
   {
@@ -16950,14 +16949,14 @@ const MUTANT_DEFINITIONS = [
     }],
   },
   {
-    id: 'space-dialog-key-counts-raw-scale-input',
+    id: 'space-dialog-key-counts-raw-temperature-input',
     guard: 'node --test --test-name-pattern="#631" test/dialog-baseline.test.mjs',
-    because: '#631 AC1: сырой текст поля масштаба транзиентен — значение судится по cellCm. '
-      + 'Включить его в отпечаток — и «5» против «5,0» делает нетронутый диалог изменённым',
+    because: '#631 AC1: текст поля температуры не входит в отпечаток. Замена «18» на «18,0» '
+      + 'без изменения tempMin не должна делать диалог изменённым',
     patches: [{
       file: 'src/editors/space-form-state.ts',
-      find: "  'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect', 'cellCmInput',",
-      replace: "  'busy', 'pickSaved', 'saved', 'savedBusy', 'savedAspect',",
+      find: "  'tempMinInput', 'tempMaxInput', 'northDegInput',",
+      replace: "  'tempMaxInput', 'northDegInput',",
     }],
   },
   {
@@ -18292,8 +18291,8 @@ const MUTANT_DEFINITIONS = [
       + 'serialization witness and exact external-atom comparison prove the boundary without a browser.',
     patches: [{
       file: 'src/resize-atom-projection.ts',
-      find: '    const candidate = { id: space.id, cell_cm: space.cell_cm, rooms: localRooms, walls, openings,',
-      replace: '    const candidate = { id: space.id, cell_cm: space.cell_cm, rooms: space.rooms, walls, openings,',
+      find: '      rooms: localRooms, walls, openings,',
+      replace: '      rooms: space.rooms, walls, openings,',
     }],
   },
   {

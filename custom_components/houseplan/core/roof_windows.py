@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 import voluptuous as vol
 
+from .coordinate_units import coordinate_cm
 from .input_policy import checkpoint
 from .radar_geometry import point_in_polygon
 
@@ -152,7 +153,7 @@ def validate_roof_window_edits(candidate: dict, previous: dict | None) -> None:
         if not changed:
             continue
         rooms = {room["id"]: _polygon(room) for room in space["rooms"]}
-        scale = _CELLS_PER_CANVAS * space.get("cell_cm", 5.0)
+        scale = _CELLS_PER_CANVAS * coordinate_cm(space)
         masonry = [(polygon, _bounds(polygon)) for polygon in _masonry(space, scale)]
         for window in changed:
             checkpoint()

@@ -1,6 +1,7 @@
 /**
  * Pure functions with no Lit/DOM dependencies — easy to cover with unit tests.
  */
+import { renderToCentimetres } from './physical-coordinates';
 import { union } from 'polyclip-ts';
 import { generatedRgbColor, safeStoredColor } from './color';
 import { spaceAppearanceOf } from './room-appearance';
@@ -64,8 +65,7 @@ export function snapSegment45(
 
 /** Real-world length (cm) of a segment given the grid pitch (render units per cell) and cm per cell. */
 export function segmentCm(a: number[], b: number[], gridPitch: number, cellCm: number): number {
-  const cells = Math.hypot(b[0] - a[0], b[1] - a[1]) / gridPitch;
-  return cells * cellCm;
+  return renderToCentimetres(Math.hypot(b[0] - a[0], b[1] - a[1]), cellCm, gridPitch);
 }
 
 /** Format a length (cm) for display: metric metres ("1.25 m") or imperial feet+inches ("4′ 1″"). */

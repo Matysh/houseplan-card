@@ -1,3 +1,4 @@
+import { legacyCellCentimetres } from './physical-coordinates';
 import { prepareFloorGeometry, isFloorGeometryFrame, restoreFloorGeometrySemantics } from './floor-geometry-frame';
 import { encodeGeometryValue, decodeGeometryValue, decodeGeometryText, FLOOR_CACHE_MAX_PAYLOAD_BYTES } from './floor-cache-codec';
 import { cacheTextChecksum, type FloorJob, type FloorJobResult } from './floor-cache-job';
@@ -43,7 +44,7 @@ async function computeFloorJobImpl(job: FloorJob, signal?: AbortSignal): Promise
     if (bytes <= FLOOR_CACHE_MAX_PAYLOAD_BYTES) payload = { text, bytes, checksum: cacheTextChecksum(text) };
   } catch { /* oversized/unsupported persistent shape: memory only */ }
   const space = spaceModels({ spaces: [job.input.raw] } as ServerConfig)[0];
-  const cellCm = space.cellCm || 5;
+  const cellCm = legacyCellCentimetres(space.cellCm);
   const light = job.light ? buildLightBarrierScene({ space, revision: job.light,
     walls: job.input.raw.walls || [], zeroWalls: resolveZeroWalls(job.input.raw, space, NORM_W, GRID_PITCH * .02),
     wallKeyPitch: GRID_STEP_N, cellCm, gridPitch: GRID_PITCH, coordScale: NORM_W,

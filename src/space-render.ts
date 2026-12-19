@@ -6,6 +6,7 @@
  * device faces and room fills use the same semantic projection as the full plan.
  * Geometry/model math lives in space-geometry.ts (pure, unit-tested).
  */
+import { centimetresPerCell } from './physical-coordinates';
 import { html, svg, nothing, type TemplateResult } from 'lit';
 import { roomNameColorOf } from './room-appearance';
 import { resolvedOpeningAmount, resolveOpeningVisual, openingWindowHandleSides, openingTransmissionIntervals } from './opening-features';
@@ -427,7 +428,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     if (item) placed.push(item);
   }
   const walls: WallEntry[] = Array.isArray(spCfg.walls) ? spCfg.walls : [];
-  const cellCm = Number(spCfg.cell_cm) > 0 ? Number(spCfg.cell_cm) : 5;
+  const cellCm = centimetresPerCell(spCfg);
   const zeroWalls = resolveZeroWalls(spCfg, space, NORM_W, GRID_PITCH * 0.02);
   const projectedOpenings = geometryOpenings(spCfg, space, cellCm, GRID_PITCH, NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(projectedOpenings);

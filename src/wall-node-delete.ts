@@ -1,4 +1,5 @@
 /** #1045: one local structural deletion, independent of render fragments and writers. */
+import { centimetresPerCell } from './physical-coordinates';
 import { CANVAS_LIMIT, GRID_STEP_N } from './canvas-constants';
 import { transportOpeningOrientations } from './opening-orientation';
 import { compareCodePoints } from './codepoint-order';
@@ -129,7 +130,7 @@ export function applyNodeDelete(source: NodeMoveSpace, intent: NodeDeleteIntent)
         || distance(center, [old.a[0] + (old.b[0] - old.a[0]) * host.t, old.a[1] + (old.b[1] - old.a[1]) * host.t]) > EPS)
       return fail('opening');
     const t = fraction(center, merged), span = distance(merged.a, merged.b);
-    const jamb = merged.cm / (Number(source.cell_cm) || 5) * GRID_STEP_N / 2;
+    const jamb = merged.cm / centimetresPerCell(source) * GRID_STEP_N / 2;
     const angle = Math.atan2(merged.b[1] - merged.a[1], merged.b[0] - merged.a[0]) * 180 / Math.PI;
     if (!Number.isFinite(t) || !Number.isFinite(opening.length) || opening.length <= 0
         || Math.abs(((opening.angle - angle) % 180 + 270) % 180 - 90) > 1e-7

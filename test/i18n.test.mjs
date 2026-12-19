@@ -337,10 +337,6 @@ test('i18n: every literal help call has body and full aria keys in every languag
 
 test('issue 86 Party 1 has the exact help inventory and canonical RU/EN copy', () => {
   const copy = {
-    'space.cell_cm.help': [
-      'Links the grid to real dimensions: lengths, areas, wall thickness, opening sizes and glow radius depend on it. Changing it after drawing changes the calculated dimensions of the whole space without moving its points on the plan.',
-      'Связывает сетку с реальными размерами: от значения зависят длины и площади, толщина стен, размеры проёмов и радиус свечения. Изменение после разметки меняет расчётные размеры всего пространства, но не двигает его точки на плане.',
-    ],
     'gs.glow_radius.help': [
       'The radius sets the pool size in 2D and Static and the light output in 3D. This default applies to lamps without their own radius.',
       'В 2D и Static радиус задаёт размер пятна, в 3D — мощность света. Общая настройка действует на лампы без собственного радиуса.',
@@ -386,7 +382,7 @@ test('issue 86 Party 1 has the exact help inventory and canonical RU/EN copy', (
     assert.equal(ru[key], russian, `canonical Russian copy changed for ${key}`);
   }
   // #1081/UI-043 removes the duplicate catalog visibility control and its help.
-  assert.equal(Object.keys(copy).length, 10);
+  assert.equal(Object.keys(copy).length, 9);
 });
 
 test('issue 86 removes explanatory hints replaced by contextual help', () => {

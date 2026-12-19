@@ -1,4 +1,5 @@
 /** Geometry shared by independent walls and columns. */
+import { centimetresToRender, legacyCellCentimetres } from './physical-coordinates';
 import { difference, intersection, union } from 'polyclip-ts';
 import { polygonArea } from './logic';
 import { graphOpeningRun } from './graph-opening-run';
@@ -89,8 +90,7 @@ export function partitionBody(
 export function columnBody(
   column: WallColumnCfg, cellCm: number, gridPitch: number,
 ): number[][] {
-  const cell = Number(cellCm) > 0 ? Number(cellCm) : 5;
-  const size = (clampColumnCm(column.cm) / cell) * gridPitch;
+  const size = centimetresToRender(clampColumnCm(column.cm), legacyCellCentimetres(cellCm), gridPitch);
   const cx = column.center[0], cy = column.center[1];
   if (column.shape === 'circle') {
     const r = size / 2;

@@ -38,6 +38,20 @@ for(const c of cases)test('1330 '+c.name,()=>{
     const area=poly=>Math.abs(poly.reduce((sum,p,i)=>sum+p[0]*poly[(i+1)%poly.length][1]-p[1]*poly[(i+1)%poly.length][0],0));assert.equal(area(next.poly),area(orig.poly));}
 });
 
+test('#1843 splitting a versioned wall measures the short child in centimetres', () => {
+  const c = cases.find(item => item.name === 'horizontal wall');
+  const legacy = space(c);
+  const split = { ...attach(c), tq: ['1', '20'] };
+  assert.equal(applyNodeAttach(plan(legacy), split).ok, true, '60 cm on the old 5 cm grid');
+  for (const cell_cm of [undefined, 5, 100]) {
+    const floor = { ...legacy, coordinate_version: 1, cell_cm };
+    const short = applyNodeAttach(plan(floor), split);
+    assert.equal(short.ok, false, '12 cm is shorter than the 20 cm minimum');
+    assert.equal(short.reason, 'merge_topology');
+    assert.equal(applyNodeAttach(plan(floor), { ...split, tq: ['1', '12'] }).ok, true, '20 cm');
+  }
+});
+
 test('1330 picker uses the Draw quantization and exact final projection in either direction',()=>{
   for(const name of ['horizontal wall','vertical reversed host','diagonal exact q','diagonal reverse exact q']){
     const c=cases.find(c=>c.name===name),s=space(c),p=plan(s),host=c.graph.edges.find(e=>e.id==='host'),index=graphIndex(c.graph),a=Q.pointToNumbers(index.points.get(host.from)),b=Q.pointToNumbers(index.points.get(host.to));

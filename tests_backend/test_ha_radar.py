@@ -92,6 +92,23 @@ async def test_ld2450_pair_zero_is_absent_but_single_zero_axis_is_valid(
 
 
 @pytest.mark.asyncio
+async def test_centimetre_radar_projection_without_legacy_shadow(hass: HomeAssistant) -> None:
+    document = _stored()
+    space = document["config"]["spaces"][0]
+    space["coordinate_version"] = 1
+    del space["cell_cm"]
+    document["config"]["markers"][0]["radar"]["calibration"]["cell_cm"] = 1
+    hass.states.async_set("binary_sensor.radar_presence", "on")
+    hass.states.async_set("sensor.radar_target_1_x", "0")
+    hass.states.async_set("sensor.radar_target_1_y", "600")
+    coordinator = await _coordinator(hass, document)
+    frame = coordinator.frames_for_space("floor")[0]
+    assert frame["health"] == "ok"
+    assert frame["targets"][0]["y"] == pytest.approx(.5 - 60 / 240)
+    coordinator.teardown()
+
+
+@pytest.mark.asyncio
 async def test_generic_cartesian_origin_is_not_treated_as_absence(
     hass: HomeAssistant,
 ) -> None:

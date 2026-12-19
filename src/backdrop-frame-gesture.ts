@@ -1,3 +1,4 @@
+import { centimetresPerCell } from './physical-coordinates';
 import { rotationAngle } from './rotation-angle';
 import { nothing, svg, type TemplateResult } from 'lit';
 import { cancelHouseplanPointerMove, flushHouseplanPointerMove, queueHouseplanPointerMove } from './pointer-move-queue';
@@ -7,6 +8,7 @@ import type { SpaceGeometryState } from './geometry-history-state';
 import {backdropPaintBox} from './backdrop-paint';
 
 export interface BackdropPlan {
+  coordinate_version?: number;
   cell_cm?: number;
   plan_url?: string; plan_aspect?: number;
   plan_x?: number; plan_y?: number; plan_scale?: number;
@@ -182,7 +184,7 @@ export class BackdropFrameGestureRuntime {
   public renderFrame(view: { x: number; y: number; w: number; h: number }): TemplateResult | typeof nothing {
     const world = this.rect;
     if (!this.frameActive || !world) return nothing;
-    const r=backdropPaintBox({...world,angle:normalizeAngle(world.angle)},this.port.plan()?.cell_cm);
+    const r=backdropPaintBox({...world,angle:normalizeAngle(world.angle)},centimetresPerCell(this.port.plan()));
     const hr = Math.max(view.w, view.h) * 0.02/r.scale, kr = hr / 4;
     const cx = r.x + r.w / 2, cy = r.y + r.h / 2, arm = (this.port.rotationArm?.() ?? hr*r.scale*2.2)/r.scale;
     const corners: [number, number, string][] = [[-1, -1, 'nwse'], [1, -1, 'nesw'], [1, 1, 'nwse'], [-1, 1, 'nesw']];

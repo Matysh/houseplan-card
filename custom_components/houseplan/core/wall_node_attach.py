@@ -6,6 +6,7 @@ import math as math
 import re as re
 
 from .coordinate_canonicalization import canonicalize_number as canonicalize_number
+from .coordinate_units import coordinate_cm
 from .opening_orientation import opening_axis_rotation as opening_axis_rotation
 from .opening_orientation import (
     transport_opening_orientations as transport_opening_orientations,
@@ -108,7 +109,8 @@ def attach_graph_node_space(space, intent):
     span = _length(to_numbers(a), to_numbers(b))
     # Global junction limits measure a whole collinear run, not a split child.
     # The named attach promises two valid children without broadening Move.
-    min_child = max(20, host["cm"]) / ((base.get("cell_cm") or 5) * 240)
+    unit_cm = coordinate_cm(base)
+    min_child = max(20, host["cm"]) / (unit_cm * 240)
     if float(t) * span < min_child - EPS or (1 - float(t)) * span < min_child - EPS:
         _fail()
     opening_rotations = {}
@@ -122,7 +124,7 @@ def attach_graph_node_space(space, intent):
         ot = decode_rational(ref["tq"]) if ref.get("tq") else parse_decimal(ref["t"])
         if edge_key(ref) == edge_key(host):
             center, split = float(ot) * span, float(t) * span
-            jamb = host["cm"] / (base.get("cell_cm") or 5) / 480
+            jamb = host["cm"] / unit_cm / 480
             if center - opening["length"] / 2 < split + jamb - EPS and center + opening["length"] / 2 > split - jamb + EPS:
                 _fail("opening")
             child, nt = (first, ot / t) if ot <= t else (second, (ot - t) / (1 - t))
@@ -137,7 +139,7 @@ def attach_graph_node_space(space, intent):
                 old_length = _length(to_numbers(oa), to_numbers(ob))
                 value = 1 - (1 - float(ot)) * old_length / length if arm["from"] == source else float(ot) * old_length / length
                 nt = parse_decimal(canonicalize_number(value))
-            along, jamb = float(nt) * length, arm["cm"] / (base.get("cell_cm") or 5) / 480
+            along, jamb = float(nt) * length, arm["cm"] / unit_cm / 480
             if along - opening["length"] / 2 < jamb - EPS or along + opening["length"] / 2 > length - jamb + EPS:
                 _fail("opening")
             opening["host"] = {**ref, "tq": encode_rational(nt), "t": float(nt)}

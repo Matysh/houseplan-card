@@ -28,6 +28,7 @@
  *   - nothing is filled. The card strokes the whole symbol in the decor
  *     colour, so a plan stays a drawing (owner: «символы рисуются линейно»).
  */
+import { legacyCellCentimetres, centimetresToNormalized, normalizedToCentimetres } from './physical-coordinates';
 import { rotationAngle } from './rotation-angle';
 
 
@@ -111,21 +112,19 @@ export function furnitureDefaultCm(id: string): { w: number; h: number } {
 
 /**
  * Real centimetres -> a NORMALISED size on the canvas, through the space's
- * `cell_cm` — the one scale this card has (`_cmToUnits` and `segmentCm` are
+ * physical projection (independent of editing preferences) (`_cmToUnits` and `segmentCm` are
  * the same conversion in render units). Kept pure and parameterised so a test
  * can state the arithmetic without a card.
  */
 export function cmToNorm(cm: number, cellCm: number,
                          gridPitch: number = GRID_PITCH, normW: number = NORM_W): number {
-  const c = Number(cellCm) > 0 ? Number(cellCm) : 5;
-  return ((Number(cm) || 0) / c) * gridPitch / normW;
+  return centimetresToNormalized(Number(cm) || 0, legacyCellCentimetres(cellCm), gridPitch, normW);
 }
 
 /** ...and back, for the size fields and the live badges. */
 export function normToCm(v: number, cellCm: number,
                          gridPitch: number = GRID_PITCH, normW: number = NORM_W): number {
-  const c = Number(cellCm) > 0 ? Number(cellCm) : 5;
-  return (((Number(v) || 0) * normW) / gridPitch) * c;
+  return normalizedToCentimetres(Number(v) || 0, legacyCellCentimetres(cellCm), gridPitch, normW);
 }
 
 /** A piece may not be smaller than a stroke or larger than the canvas guard.

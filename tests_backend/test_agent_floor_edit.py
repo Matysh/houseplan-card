@@ -21,6 +21,7 @@ from custom_components.houseplan.core.agent_floor import floor_draft_document
 from custom_components.houseplan.core.agent_floor_edit import (
     FloorEditError,
     build_floor_edit,
+    floor_edit_comparison,
     floor_edit_source,
     parse_floor_edit,
 )
@@ -52,6 +53,18 @@ def config_for(sketch):
 def proposal(source, changes):
     keys = ("format", "version", "space_id", "config_rev", "layout_rev")
     return {**{key: source[key] for key in keys}, "changes": changes}
+
+
+def test_agent_geometry_uses_coordinate_version_without_legacy_shadow(sketch):
+    original = config_for(sketch)
+    config = copy.deepcopy(original)
+    floor = config["spaces"][0]
+    assert floor["coordinate_version"] == floor.pop("cell_cm") == 1
+    expected = floor_edit_source({"config": original}, {}, "test-floor")
+    assert floor_edit_source({"config": config}, {}, "test-floor") == expected
+    comparison = floor_edit_comparison(original, config, "test-floor")
+    assert comparison["before"] == comparison["after"]
+    assert "cell_cm" not in floor
 
 
 def test_read_projection_round_trip_preserves_exact_coordinates(sketch):

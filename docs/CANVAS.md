@@ -50,11 +50,9 @@ coordinate system.
 
 ## Principle
 
-1. **Coordinates keep their meaning.** Rooms, openings, decor, stairs and
-   device positions are still stored normalised. `1.0` is still the
-   same distance it always was; `cell_cm` still ties a grid cell to
-   real centimetres. **No data migration.** An existing plan opens as
-   before — including the size of the markers (§6).
+1. **Coordinates preserve physical distances.** Version 1 stores 240 cm
+   per normalised unit. The joint config/layout migration rebases the old
+   coordinates, not physical sizes, screen preferences or relative zoom.
 2. **`0..1` is not a boundary, it is an origin.** Any finite
    coordinate is legal. `2.7` simply means "2.7 canvas widths to the
    right of the origin".
@@ -66,11 +64,12 @@ coordinate system.
 
 ### Grid precision and visual units
 
-`cell_cm` is canonical centimetres per grid cell. New metric spaces use 1 cm;
-new imperial spaces store 2.54 cm and present it as 1 inch. The historical
-5 cm value remains the read fallback for missing or invalid legacy data, not a
-creation default, and existing spaces are never migrated merely by opening
-settings.
+For `coordinate_version: 1` the pitch represents 1 cm in every locale.
+The retained `cell_cm: 1` supports older readers; only unversioned inputs
+interpret that field (missing means 5 cm). See `physical-coordinates.ts`
+and `core/coordinate_units.py`. Display units and editor precision never
+change this conversion. The physical texture periods remain 320 cm on
+floors and 64 cm on walls, with local UV origins.
 
 A finer grid changes precision only. Raw SVG constants inherited from the
 historical 5 cm renderer are **visual units** and use
@@ -207,16 +206,14 @@ Expanded bounds are local to the current camera/floor context, not configuration
 
 | Symbol | Range | What it is |
 | --- | --- | --- |
-| `_COORD` (layout x/y) | `-5000 .. 5000` | coordinate |
-| `_GEOM` (room x/y, poly points, opening x/y, `view_box` origin) | `-5000 .. 5000` | coordinate |
-| `_EXTENT` (room w/h, `view_box` w/h) | `0.001 .. 5000` | size — strictly positive |
-| `_NORM` (decor x/y/w/h) | `-5000 .. 5000` | coordinate |
-| stair `x/y`, `length/width/radius` | `-5000 .. 5000`; sizes positive | continuous transform |
-| opening `length` | `0.001 .. 5000` | size — strictly positive |
+| `_COORD` (layout x/y) | `-5_000_000 .. 5_000_000` | coordinate |
+| `_GEOM` (room x/y, poly points, opening x/y, `view_box` origin) | `-5_000_000 .. 5_000_000` | coordinate |
+| `_EXTENT` (room w/h, `view_box` w/h) | `0.0001 .. 5_000_000` | size — strictly positive |
+| `_NORM` (decor x/y/w/h) | `-5_000_000 .. 5_000_000` | coordinate |
+| stair `x/y`, `length/width/radius` | `-5_000_000 .. 5_000_000`; sizes positive | continuous transform |
+| opening `length` | `0.0001 .. 5_000_000` | size — strictly positive |
 
-`+/-5000` is **garbage insurance, not a frame**. At the historical compatibility
-scale (`cell_cm` = 5, 240 grid cells across the unit width)
-one canvas width is ~12 m, so `5000` is ~60 km of plan — unreachable
+`+/-5_000_000` is **garbage insurance, not a frame**. At 240 cm per normalised unit this is 12,000 km — unreachable
 in a home, while still stopping a stored `1e100` from making the plan
 invisible for every client (the failure HP-1500-03 / HP-1501-01
 closed). Sizes stay strictly positive because SVG divides by them and

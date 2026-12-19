@@ -14,7 +14,6 @@ import { renderSpaceForm } from './space-form';
 import { openSpaceCopyDialog, renderSpaceCopyDialog } from '../space-copy-runtime';
 import type { HouseplanEditorRuntime } from '../houseplan-editor-runtime';
 
-export { CELL_CM_MAX, CELL_CM_MIN } from './space-form';
 
 /** Точка входа редакторского рантайма: тот же порт, что у онбординга, плюс Copy/Delete. */
 export function renderSpaceSettingsDialog(this: HouseplanEditorRuntime): TemplateResult {

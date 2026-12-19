@@ -11,18 +11,12 @@ import { surfaceLanguageRuntime } from './i18n/namespace-language';
 import './hp-help';
 import './hp-settings-select';
 
-import {
-  createEmptySpaceConfig,
-} from './space-dialog';
+import { createEmptySpaceConfig } from './space-dialog';
 import { rememberSpaceDialogBaseline, skipSpaceImportStep, spaceDialogProblems } from './editors/space-form-state';
 import { newSpaceDialogDraft, savedSpaceDialogDraft, spaceDialogSettings } from './editors/space-dialog-draft';
 import { loadSpacePlanList } from './editors/space-plan-list';
 import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
-// #600: форма и границы шага сетки — из одного модуля с редактором; прежняя
-// локальная копия констант и `strictNumber` нарушала «одно число — один источник».
-import {
-  renderSpaceForm,
-} from './editors/space-form';
+import { renderSpaceForm } from './editors/space-form';
 
 const BUILD_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
 
@@ -272,7 +266,6 @@ export class HouseplanOnboardingRuntime {
       }
       space.settings = spaceDialogSettings({ ...dialog, backgroundImages: background }, space.settings, this.host._serverCfg?.settings);
       space.zero_wall_style = dialog.zeroWallStyle;
-      if (dialog.mode !== 'create' && !space.coordinate_version) space.cell_cm = dialog.cellCm;
       await this._saveConfigNow(showToast);
       if (!ownsDialog()) return;
       if (assets.length) {

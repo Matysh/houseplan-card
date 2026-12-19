@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1843,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Remove the user-facing cell scale and resolve physical units consistently across clients and storage.",
+  "summary": {
+    "ru": "В настройках пространства больше не нужно задавать размер клетки. Размеры на плане, в 3D и при печати не зависят от выбранных единиц.",
+    "en": "Spaces no longer require a grid scale. Measurements on the plan, in 3D and in print are independent of display units."
+  }
+}

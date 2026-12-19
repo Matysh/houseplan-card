@@ -8,6 +8,7 @@ import voluptuous as vol
 
 from .config_migrations import migrate_pair
 from .contact_basis import valid_contact_basis
+from .coordinate_units import COORDINATE_VERSION
 from .graph_validation_scope import graph_validation_scope
 from .graph_write import (
     check_graph_config_size,
@@ -24,8 +25,6 @@ from .validation import (
     LAYOUT_SCHEMA,
     validate_marker_vacuum_routes,
 )
-
-COORDINATE_VERSION = 1
 
 
 def _factor(space: dict) -> float:

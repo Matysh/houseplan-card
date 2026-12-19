@@ -23,6 +23,7 @@ from homeassistant.helpers.event import (
     async_track_state_report_event,
 )
 
+from .core.coordinate_units import coordinate_cm
 from .radar_geometry import (
     clipped_arc_segments,
     length_cm,
@@ -214,7 +215,7 @@ class RadarCoordinator:
         self._immediate_source_ids = immediate
 
         @callback
-        def source_reported(event: Event) -> None:
+        def source_reported(event: Event[Any]) -> None:
             entity_id = str(event.data.get("entity_id") or "")
             state = event.data.get("new_state")
             immediate_transition = entity_id in self._immediate_source_ids \
@@ -438,9 +439,9 @@ class RadarCoordinator:
             frame["health"] = "needs_setup"
             return frame
         sources = radar.get("sources") or {}
-        availability = _binary_state(self.hass.states.get(sources.get("availability_entity"))) \
+        availability = _binary_state(self.hass.states.get(sources["availability_entity"])) \
             if sources.get("availability_entity") else True
-        occupancy = _binary_state(self.hass.states.get(sources.get("occupancy_entity"))) \
+        occupancy = _binary_state(self.hass.states.get(sources["occupancy_entity"])) \
             if sources.get("occupancy_entity") else None
         frame["reported_presence"] = occupancy
         if availability is not True:
@@ -554,10 +555,9 @@ class RadarCoordinator:
             frame["health"] = "partial" if has_current_evidence else "stale"
         expires = [item["expires_at"] for item in [*frame["targets"], *frame["ranges"]]]
         frame["expires_at"] = min(expires) if expires else now
-        count = _numeric_state(self.hass.states.get(sources.get("count_entity"))) \
+        count_state = self.hass.states.get(sources["count_entity"]) \
             if sources.get("count_entity") else None
-        count_state = self.hass.states.get(sources.get("count_entity")) \
-            if sources.get("count_entity") else None
+        count = _numeric_state(count_state)
         count_reported = _reported_timestamp(count_state)
         count_fresh = count is not None and now - count_reported <= PAIR_MAX_AGE_S
         if count_fresh and count == 0:
@@ -572,8 +572,8 @@ class RadarCoordinator:
 
     def _slot_local(self, profile: str, slot: dict[str, Any], now: float):
         if profile == "polar_v1":
-            first = self.hass.states.get(slot.get("distance_entity"))
-            second = self.hass.states.get(slot.get("angle_entity"))
+            first = self.hass.states.get(slot["distance_entity"]) if slot.get("distance_entity") else None
+            second = self.hass.states.get(slot["angle_entity"]) if slot.get("angle_entity") else None
             a, b = _numeric_state(first), _numeric_state(second)
             t1, t2 = _reported_timestamp(first), _reported_timestamp(second)
             if a is None or b is None or now - min(t1, t2) > PAIR_MAX_AGE_S or abs(t1 - t2) > PAIR_MAX_SKEW_S:
@@ -583,8 +583,8 @@ class RadarCoordinator:
                                       zero=slot["angle_zero"],
                                       clockwise=slot["angle_clockwise"])
             return x, y, t1, t2, "bounded_latest"
-        first = self.hass.states.get(slot.get("x_entity"))
-        second = self.hass.states.get(slot.get("y_entity"))
+        first = self.hass.states.get(slot["x_entity"]) if slot.get("x_entity") else None
+        second = self.hass.states.get(slot["y_entity"]) if slot.get("y_entity") else None
         a, b = _numeric_state(first), _numeric_state(second)
         t1, t2 = _reported_timestamp(first), _reported_timestamp(second)
         if a is None or b is None or now - min(t1, t2) > PAIR_MAX_AGE_S or abs(t1 - t2) > PAIR_MAX_SKEW_S:
@@ -620,7 +620,7 @@ class RadarCoordinator:
         for space in self.config.get("spaces") or []:
             if str(space.get("id")) != space_id:
                 continue
-            value = space.get("cell_cm", 5)
+            value = coordinate_cm(space)
             try:
                 result = float(value)
             except (TypeError, ValueError):
@@ -663,9 +663,8 @@ class RadarCoordinator:
             "frame": self.public_frame(frame),
             "sources": [
                 {"entity_id": entity_id,
-                 "state": str(self.hass.states.get(entity_id).state)
-                    if self.hass.states.get(entity_id) else None,
-                 "reported_at": _reported_timestamp(self.hass.states.get(entity_id))}
+                 "state": str(state.state) if (state := self.hass.states.get(entity_id)) else None,
+                 "reported_at": _reported_timestamp(state)}
                 for entity_id in sorted(radar_source_entity_ids(radar))
             ],
         }
@@ -693,9 +692,8 @@ class RadarCoordinator:
             ],
             "sources": [
                 {"entity_id": entity_id,
-                 "state": str(self.hass.states.get(entity_id).state)
-                    if self.hass.states.get(entity_id) else None,
-                 "reported_at": _reported_timestamp(self.hass.states.get(entity_id))}
+                 "state": str(state.state) if (state := self.hass.states.get(entity_id)) else None,
+                 "reported_at": _reported_timestamp(state)}
                 for entity_id in sorted(radar_source_entity_ids(radar))
             ],
         }

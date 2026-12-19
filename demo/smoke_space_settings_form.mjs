@@ -21,11 +21,12 @@ try {
   const expected=await reference.locator('.hp-after').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,nav:el.querySelector('[data-nav]').getBoundingClientRect().width,labels:[...el.querySelectorAll('[data-nav] button')].map(n=>n.textContent.trim())}));
   // #1649 adds a dedicated 3D section after the original room appearance pane.
   expected.labels.splice(2, 0, 'Настройки 3D');
+  expected.labels[0]='План'; // #1843: no manual calibration.
   await open();
   const original=await saved(), initial=await read();
   out.approvedStructure=await dialog.evaluate((el,expected)=>{const box=el.shadowRoot.querySelector('.surface').getBoundingClientRect(),nav=el.querySelector('.hpf-settings-nav');return Math.abs(box.width-expected.width)<2&&Math.abs(box.height-expected.height)<8&&Math.abs(nav.getBoundingClientRect().width-expected.nav)<2&&JSON.stringify([...nav.querySelectorAll('button')].map(n=>n.textContent.trim()))===JSON.stringify(expected.labels);},expected);
   out.headerNamesTheSpace=await dialog.locator('.title-text').textContent().then(text=>text.includes('Пространство · 1 этаж · жилой')&&text.includes('Настройки одного пространства'));
-  out.stackedIdentityFields=await dialog.evaluate(el=>{const name=el.querySelector('#space-title').getBoundingClientRect(),scale=el.querySelector('#space-cell-cm').closest('.hpf-unit').getBoundingClientRect();return scale.top>name.bottom+18&&Math.abs(name.width-scale.width)<2;});
+  out.planWithoutManualScale=await dialog.locator('#space-title').isVisible() && await dialog.locator('#space-cell-cm').count()===0;
   out.singlePlanSource=await dialog.locator('select[name="space-plan-source"]').count()===1&&await dialog.locator('input[name="plansrc"]').count()===0;
   out.savedStatusFirst=await dialog.locator('.hpf-footer').evaluate(el=>el.firstElementChild.classList.contains('hpf-status')&&el.firstElementChild.textContent.includes('Все изменения сохранены'));
   out.legacyRawStillPreservedBeforeSave=original.settings.hide_openings===true&&initial.hideOpenings===false;
@@ -33,9 +34,8 @@ try {
     panes.map(pane => pane.dataset.settingsSection).join(' ')
       === 'basics appearance 3d room-cards sun');
   out.cleanSaveDisabled=await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
-  await dialog.locator('#space-cell-cm').fill('');await tick();
-  out.rawInvalidBlocksSave=(await read()).cellCmInput==='' && await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
-  await dialog.locator('#space-cell-cm').fill(initial.cellCmInput);await tick();
+  await dialog.locator('#space-title').fill('');await tick();
+  out.rawInvalidBlocksSave=(await read()).title==='' && await dialog.locator('[data-hp="dialog-confirm"]').isDisabled();
   await dialog.locator('#space-title').fill('Space draft 945');await tick();
   out.dirtyStatus=await dialog.locator('.hpf-status').textContent().then(text=>text.includes('несохранённые'));
   await section('appearance');
@@ -86,6 +86,7 @@ try {
   out.keepEditingPreservesDraft=(await read()).northDeg===32;
   await dialog.locator('[data-hp="dialog-confirm"]').click();await page.evaluate(()=>window.__hpTest.waitForWrites());
   const result=await saved();
+  out.scaleUnchanged=result.cell_cm===original.cell_cm;
   out.savedActualKeys=result.settings.card_name_scale===1.5 && result.settings.card_label_scale===.75 && result.settings.show_device_battery_mode==='all'
     && result.settings.show_lqi_mode==='off' && result.settings.north_deg===32 && result.settings.sun_rays===false && result.settings.temp_min===20 && result.settings.temp_max===24;
   await open();

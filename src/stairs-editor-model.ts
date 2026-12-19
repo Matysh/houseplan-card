@@ -1,4 +1,5 @@
-import { GRID_N, NORM_W } from './canvas-constants';
+import { NORM_W } from './canvas-constants';
+import { centimetresToNormalized, legacyCellCentimetres, normalizedToCentimetres } from './physical-coordinates';
 import { stairVisualFields, type Stair, type StairVisualStyle } from './stairs';
 
 // Eager module: the View runtime imports `stairTargetState` from here, so this
@@ -11,11 +12,11 @@ const finite = (value: unknown): number | null => {
 };
 
 const cmToNorm = (cm: number, cellCm: number): number => (
-  Number(cm) / ((Number(cellCm) > 0 ? Number(cellCm) : 5) * GRID_N)
+  centimetresToNormalized(Number(cm), legacyCellCentimetres(cellCm))
 );
 
 const normToCm = (value: number, cellCm: number): number => (
-  Number(value) * (Number(cellCm) > 0 ? Number(cellCm) : 5) * GRID_N
+  normalizedToCentimetres(Number(value), legacyCellCentimetres(cellCm))
 );
 
 export function normalizeStairAngle(value: unknown): number {

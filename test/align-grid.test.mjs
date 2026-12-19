@@ -305,6 +305,16 @@ const reallyMovedCm = (before, after, cell = {}) => {
   return max;
 };
 
+test('#1843 the same half-step shift reports half a centimetre on every migrated floor', () => {
+  for (const cell_cm of [undefined, 1, 5, 100]) {
+    const floor = { id: 'f', coordinate_version: 1, cell_cm, rooms: [{ id: 'a',
+      poly: [[0.2 + S / 2, 0.2], [0.3, 0.2], [0.3, 0.3], [0.2, 0.3]] }] };
+    const { report } = alignAllToGrid([floor], {});
+    assert.ok(Math.abs(report.maxShiftCm - 0.5) < 1e-9);
+    assert.equal(report.maxSpace, 'f');
+  }
+});
+
 test('AUD-158B1-01: the maximum is converted through the scale of ITS OWN space', () => {
   const spaces = [
     { id: 'first', cell_cm: 5, rooms: [{ id: 'a', poly: [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2], [0.1, 0.2]] }] },

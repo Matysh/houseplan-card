@@ -1,3 +1,4 @@
+import { centimetresPerCell, centimetresToRender } from './physical-coordinates';
 import { AgentFloorController, type AgentFloorTranslate } from './agent-floor-controller';
 import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
   renderAgentFloorEmpty, renderAgentFloorEntry } from './agent-floor-dialog';
@@ -1614,7 +1615,7 @@ export class HouseplanCard extends LitElement {
   /**
    * The furniture palette (docs/FURNITURE.md §3): which symbol is armed and at
    * what REAL size it will be placed. `w`/`h` are centimetres — the fields show
-   * them in metres or feet, but the config's one true scale is `cell_cm`, and
+   * them in metres or feet, but the model stores physical dimensions and
    * a unit system is a display setting, never a stored one.
    */
   private _furnPalette: FurniturePaletteSelection | null = null;
@@ -3423,7 +3424,7 @@ export class HouseplanCard extends LitElement {
     }
   }
   public _prepareSummaryFloorArea(raw: ServerConfig['spaces'][number], accepted: () => boolean) {
-    const key = floorCacheKeys(raw, raw, raw.cell_cm || 5, GRID_PITCH).clean;
+    const key = floorCacheKeys(raw, raw, centimetresPerCell(raw), GRID_PITCH).clean;
     return this._floorPreparation?.area(raw, key, accepted) ?? Promise.resolve(undefined);
   }
   public _publishSummaryFloorAreas(values: Array<{ raw: ServerConfig['spaces'][number]; value: number | null }>, epoch: number): void {
@@ -3436,7 +3437,7 @@ export class HouseplanCard extends LitElement {
           && this._cfgEpoch === epoch && this._floorSourceAccepted() && runtime === this._floorPreparation;
         if (!accepted()) return;
         for (const { raw, value } of values) if (this._serverCfg?.spaces.includes(raw)) {
-          const key = floorCacheKeys(raw, raw, raw.cell_cm || 5, GRID_PITCH).clean;
+          const key = floorCacheKeys(raw, raw, centimetresPerCell(raw), GRID_PITCH).clean;
           runtime.persistArea(raw, key, value, accepted);
         }
       });
@@ -10998,10 +10999,9 @@ export class HouseplanCard extends LitElement {
     return GRID_PITCH;
   }
 
-  /** cm represented by one grid cell for the current space (default 5). */
+  /** Physical centimetres per fixed coordinate increment, independent of snap. */
   private get _cellCm(): number {
-    const v = Number(this._curSpaceCfg?.cell_cm);
-    return Number.isFinite(v) && v > 0 ? v : 5;
+    return centimetresPerCell(this._curSpaceCfg);
   }
 
   /** Human-readable length of a segment (render units) using the HA unit system. */
@@ -11727,7 +11727,7 @@ export class HouseplanCard extends LitElement {
 
   /** cm → render units via the space scale (cm per grid cell). */
   private _cmToUnits(cm: number): number {
-    return (cm / this._cellCm) * this._gridPitch;
+    return centimetresToRender(cm, this._cellCm);
   }
 
   // ================= decor (background) layer =================

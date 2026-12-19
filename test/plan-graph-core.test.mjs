@@ -29,6 +29,19 @@ test('centimetre migration preserves distant points and large exact denominators
   for(const p of [['q','1',String(scaled.d),'0','1'],['q',String(-edge+1n),String(edge),'0','1'],
     ['l','1201200','-1200000000']]) assert.deepEqual(Q.encodePoint(Q.decodePoint(p)),p);
 });
+test('#1843 graph migration uses one physical scale for near contacts and displacements', () => {
+  const floor = structuredClone(corpus.migrations.find(row => row.id === 'near-T').space);
+  floor.partitions[1].a[1] = 6e-7;
+  const reference = G.migrateGraphSpace({ ...floor, cell_cm: 1 });
+  assert.equal(reference.graph.edges.length, 3);
+  assert.ok(reference.migrationReport.maxDisplacementCm > 0);
+  for (const cell_cm of [undefined, 5, 1000]) {
+    const migrated = G.migrateGraphSpace({ ...floor, coordinate_version: 1, cell_cm });
+    assert.deepEqual(migrated.graph, reference.graph);
+    assert.deepEqual(migrated.migrationReport, reference.migrationReport);
+  }
+});
+
 for(const row of corpus.migrations)test('migration corpus '+row.id,()=>{
   const original=structuredClone(row.space), result=G.migrateGraphSpace(row.space);
   assert.deepEqual(row.space,original,'pure input');

@@ -9,6 +9,7 @@ from __future__ import annotations
 import math as math
 from typing import Any as Any
 
+from .coordinate_units import coordinate_cm
 from .radar_validation import validate_marker_radars as validate_marker_radars
 from .validation import validate_active_marker_ids as validate_active_marker_ids
 from .validation import validate_marker_controls as validate_marker_controls
@@ -44,8 +45,8 @@ def radar_spatial_problem(
         return True
     calibration = radar.get("calibration")
     cell = calibration.get("cell_cm") if isinstance(calibration, dict) else None
-    owner_cell = space.get("cell_cm", 5)
-    if all(
+    owner_cell = coordinate_cm(space)
+    if cell is not None and all(
         not isinstance(value, bool) and isinstance(value, (float, int))
         and math.isfinite(value) and value > 0
         for value in (cell, owner_cell)

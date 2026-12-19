@@ -103,7 +103,7 @@ test('every supported Draw pair remains exact after a touched source round-trip'
 });
 
 test('source and display transitions are immutable and preserve unrelated fields', () => {
-  const draft = { ...initialSpaceDisplayDraft(), title: 'Ground', cellCm: 7.5 };
+  const draft = { ...initialSpaceDisplayDraft(), title: 'Ground', northDeg: 7.5 };
   const switched = switchSpacePlanSource(draft, 'draw');
   const touched = touchSpaceDisplay(switched, 'showNames', false);
 
@@ -111,10 +111,10 @@ test('source and display transitions are immutable and preserve unrelated fields
   assert.notEqual(touched, switched);
   assert.deepEqual(draft, {
     source: 'file', showBorders: false, showNames: false, displayTouched: false,
-    title: 'Ground', cellCm: 7.5,
+    title: 'Ground', northDeg: 7.5,
   });
   assert.equal(touched.title, 'Ground');
-  assert.equal(touched.cellCm, 7.5);
+  assert.equal(touched.northDeg, 7.5);
 });
 
 test('#456 Copy is an edit-settings action and is absent from onboarding', () => {

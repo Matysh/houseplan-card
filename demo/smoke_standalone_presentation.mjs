@@ -164,11 +164,14 @@ try {
   assert.equal(await page.evaluate(()=>JSON.stringify(window.__planHostLab.saved())),storedBefore,'cancelled drafts do not write');
   await page.evaluate(()=>window.__hpTest.openSpaceDialog('edit','local'));
   await audit('space');
-  const space=card.locator('hp-dialog[data-kind="space"]'), scale=space.locator('input[id$="-cell-cm"]');
-  const scaleBefore=await scale.inputValue();await scale.fill('8');
-  assert.equal(await page.evaluate(()=>window.__card._spaceDialog.cellCm),8);
-  await scale.fill(scaleBefore);
+  const space=card.locator('hp-dialog[data-kind="space"]');
+  assert.equal(await space.locator('input[id$="-cell-cm"]').count(),0);
+  assert.equal(await page.evaluate(()=>window.__card._curSpaceCfg.cell_cm),5);
   await space.locator('[data-hp="settings-section"][data-section="room-cards"]').click();
+  const size=space.locator('#space-name-font'), sizeBefore=await size.inputValue();
+  await size.fill('150');await size.press('Tab');
+  assert.equal(await page.evaluate(()=>window.__card._spaceDialog.cardNameScale),1.5);
+  await size.fill(sizeBefore);await size.press('Tab');
   const slider=space.locator('input[type="range"]').first(), rangeBefore=await slider.inputValue();
   await slider.focus();await page.keyboard.press('ArrowRight');
   assert.equal(Number(await slider.inputValue()),Number(rangeBefore)+5);

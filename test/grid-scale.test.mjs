@@ -3,11 +3,8 @@ import test from 'node:test';
 import {
   GRID_IMPERIAL_CELL_CM,
   GRID_VISUAL_REFERENCE_CELL_CM,
-  gridCellFieldToCm,
-  gridCellFieldValue,
   gridVisualScale,
   gridVisualUnits,
-  newSpaceCellCm,
   wallThickHoverHalfUnits,
   wallNodeHitRadius, wallNodeRadius,
 } from '../test-build/grid-scale.js';
@@ -55,19 +52,8 @@ test('wall-thickness hover treats invalid thickness and cell size as safe fallba
   assert.equal(wallThickHoverHalfUnits(50, 30, NaN), 0);
 });
 
-test('new-space defaults use one centimetre or exactly one inch', () => {
-  assert.equal(newSpaceCellCm(false), 1);
-  assert.equal(newSpaceCellCm(true), 1);
+test('imperial height fields use centimetres per inch independently of grid scale', () => {
   assert.equal(GRID_IMPERIAL_CELL_CM, 2.54);
-});
-
-test('imperial field projection is readable while canonical values stay available', () => {
-  assert.equal(gridCellFieldValue(2.54, true), '1');
-  assert.equal(gridCellFieldValue(1, false), '1');
-  assert.equal(gridCellFieldValue(5, true), '1.968504');
-  assert.equal(gridCellFieldToCm(1, true), 2.54);
-  assert.equal(gridCellFieldToCm(1.25, true), 3.175);
-  assert.equal(gridCellFieldToCm(1.25, false), 1.25);
 });
 
 

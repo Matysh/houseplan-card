@@ -8,6 +8,7 @@
  * unattached layout entries and files are preserved.
  */
 
+import { centimetresPerCell } from './physical-coordinates';
 import { alignAllToGrid, type AlignReport } from './align-grid';
 import { transportOpeningOrientations } from './opening-orientation';
 import { contactPositionExceptions } from './device-contact-maintenance';
@@ -43,7 +44,6 @@ import { optimizeGraphTargets, graphOptimizeRoomProfile, graphOptimizeTopologyPo
 import { measureGraphOptimizeEffects, measureGraphStraightening } from './graph-optimize-report';
 /** Bump when a new lossless maintenance pass is added. */
 export const PLAN_MODEL_VERSION = 11;
-const DEFAULT_CELL_CM = 5;
 const CELL_CM_MIN = 0.1;
 const CELL_CM_MAX = 1000;
 const DECOR_WIDTH_CM_MIN = 0.1;
@@ -385,21 +385,13 @@ const migrateLosslessly = (config: any): {
         n++;
       }
     }
-    const rawCellCm = Number(space.cell_cm);
-    if (own(space, 'cell_cm') && (
-      !Number.isFinite(rawCellCm) || rawCellCm < CELL_CM_MIN || rawCellCm > CELL_CM_MAX
-    )) {
-      // Non-positive values have always meant "use the 5 cm runtime default".
-      // Repairing 0/null to the schema minimum (0.1) silently changed the
-      // effective scale fiftyfold instead of preserving what the plan showed.
-      space.cell_cm = Number.isFinite(rawCellCm) && rawCellCm > 0
-        ? clamp(rawCellCm, CELL_CM_MIN, CELL_CM_MAX)
-        : DEFAULT_CELL_CM;
+    // Repair an existing compatibility field only; a versioned floor uses
+    // centimetres even if an old client supplied a stale shadow value.
+    const cellCm = clamp(centimetresPerCell(space), CELL_CM_MIN, CELL_CM_MAX);
+    if (own(space, 'cell_cm') && Number(space.cell_cm) !== cellCm) {
+      space.cell_cm = cellCm;
       n++;
     }
-    const repairedCellCm = Number(space.cell_cm);
-    const cellCm = Number.isFinite(repairedCellCm) && repairedCellCm > 0
-      ? repairedCellCm : DEFAULT_CELL_CM;
     for (const column of space.wall_columns || []) {
       if (column.shape === 'circle') {
         if (own(column, 'angle')) { delete column.angle; n++; }
@@ -557,7 +549,7 @@ function optimizePlanDraft(
         sourceModelVersion === PLAN_MODEL_VERSION ? beforeSpaces[i] : undefined));
     wallsStraightened += repaired.report.wallsStraightened;
     wallsStraightenSkipped += repaired.report.wallsStraightenSkipped;
-    const cellCm = Number(space?.cell_cm) > 0 ? Number(space.cell_cm) : DEFAULT_CELL_CM;
+    const cellCm = centimetresPerCell(space);
     const shiftCm = (repaired.report.maxStraightenShift / GRID_STEP_N) * cellCm;
     if (shiftCm > maxStraightenShiftCm) {
       maxStraightenShiftCm = shiftCm;
@@ -609,6 +601,7 @@ function optimizePlanDraft(
   for (let i = 0; i < config.spaces.length; i++) {
     const before = beforeSpaces[i];
     const space = config.spaces[i];
+    const cellCm = centimetresPerCell(space);
     const canonicalBefore = JSON.stringify({
       zero: (before.wall_segments || []).filter((wall: any) => Number(wall.cm) === 0),
       walls: before.walls || [],
@@ -678,7 +671,7 @@ function optimizePlanDraft(
     );
     walls = collapseIsolatedWallThicknessIslands(
       graphDraft ? graphOptimizeRoomProfile(space, nextModel.rooms) : nextModel.rooms, walls, cuts, GRID_STEP_N,
-      Number(space.cell_cm) > 0 ? Number(space.cell_cm) : DEFAULT_CELL_CM,
+      cellCm,
       GRID_PITCH, NORM_W, graphDraft ? graphOptimizeTopologyPoints(space, NORM_W) : [],
       graphDraft ? (space.openings || []).flatMap((opening: any) => {
         const angle = Number(opening.angle) * Math.PI / 180;
@@ -690,7 +683,7 @@ function optimizePlanDraft(
     );
     walls = normalizeWallIntervals(
       nextModel.rooms, walls, cuts, GRID_STEP_N,
-      Number(space.cell_cm) > 0 ? Number(space.cell_cm) : DEFAULT_CELL_CM,
+      cellCm,
       GRID_PITCH, NORM_W,
     );
     walls = degradeWalls(
@@ -713,7 +706,7 @@ function optimizePlanDraft(
       space.partitions = partitionMerge.partitions;
       applyOpeningMoves(space.openings, space.partitions, partitionMerge.openingMoves, {
         coordScale: NORM_W,
-        cellCm: Number(space.cell_cm) > 0 ? Number(space.cell_cm) : DEFAULT_CELL_CM,
+        cellCm,
         gridPitch: GRID_PITCH,
       });
     }
@@ -727,7 +720,7 @@ function optimizePlanDraft(
         space, reconciledModel, space.walls || [], cuts,
         {
           pitch: GRID_STEP_N,
-          cellCm: Number(space.cell_cm) > 0 ? Number(space.cell_cm) : DEFAULT_CELL_CM,
+          cellCm,
           gridPitch: GRID_PITCH,
           coordScale: NORM_W,
         },

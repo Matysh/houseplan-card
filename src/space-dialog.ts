@@ -84,9 +84,6 @@ export interface SpaceDialogState {
   labelCo2: boolean;
   labelLqi: boolean;
   labelLight: boolean;
-  cellCm: number;
-  cellCmInput?: string;
-  cellCmTouched?: boolean;
   deleteBlockers?: number;
   copy?: SpaceCopyDraft;
   busy: boolean;

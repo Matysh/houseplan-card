@@ -1,4 +1,5 @@
 /** Free roof windows are attached to rooms without creating wall openings. */
+import { legacyCellCentimetres } from './physical-coordinates';
 import { html, svg, nothing, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { roomPoly } from './logic';
@@ -126,7 +127,7 @@ export class RoofWindowRuntime {
       contentFingerprint(window) !== contentFingerprint(previous.get(window.id)));
     if (!changed.length) return true;
     if (!space) return false;
-    const cell = space.cellCm ?? 5, cmPerCanvas = 1000 * cell / this.host._gridPitch;
+    const cell = legacyCellCentimetres(space.cellCm), cmPerCanvas = 1000 * cell / this.host._gridPitch;
     const masonry = this.masonryBodies(space, cell);
     const allowedSize = (span: number) => span * cmPerCanvas >= MIN_SIZE_CM - 1e-9
       && span * cmPerCanvas <= MAX_SIZE_CM + 1e-9;

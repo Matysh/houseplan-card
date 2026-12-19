@@ -1,6 +1,7 @@
 /** #803: local structural edit in normalized coordinates, never a config writer.
  * The frozen structural graph deliberately ignores opening cuts and room-owner
  * multiplicity. Only the at-most-six incident rays change on pointermove. */
+import { centimetresPerCell } from './physical-coordinates';
 import { CANVAS_LIMIT, GRID_STEP_N, GRID_N } from './canvas-constants';
 import { openingAxisRotation, transportOpeningOrientations } from './opening-orientation';
 import { compareCodePoints as compare } from './codepoint-order';
@@ -24,6 +25,7 @@ export interface NodeMoveSpace {
   walls?: WallEntry[];
   openings?: OpeningCfg[];
   cell_cm?: number;
+  coordinate_version?: number;
   plan_graph?: PlanGraph;
   [key: string]: unknown;
 }
@@ -314,7 +316,7 @@ export function applyNodeMove(plan: NodeMovePlan, target: NodePoint, axisKey: st
       const wall = host && carrier.walls.find(w => wallRef(w) === `${host.kind}:${host.id}`);
       if (!wall) continue;
       const center = dot(sub(at(wall.a, wall.b, host!.t), n.point), carrier.direction);
-      const margin = opening.length / 2 + wall.cm / (Number(source.cell_cm) || 5) * GRID_STEP_N / 2;
+      const margin = opening.length / 2 + wall.cm / centimetresPerCell(source) * GRID_STEP_N / 2;
       if (center + margin >= sweptLo - EPS && center - margin <= sweptHi + EPS)
         return { ok: false, reason: 'opening_blocked' };
     }
@@ -441,7 +443,7 @@ export function applyNodeMove(plan: NodeMovePlan, target: NodePoint, axisKey: st
       ? 1 - (1 - host.t) * oldLength / length(child.a, child.b)
       : host.t * oldLength / length(child.a, child.b);
     const span = length(child.a, child.b);
-    const jamb = child.cm / (Number(source.cell_cm) || 5) * GRID_STEP_N / 2;
+    const jamb = child.cm / centimetresPerCell(source) * GRID_STEP_N / 2;
     if (!(span > EPS) || t * span - half < jamb - EPS || t * span + half > span - jamb + EPS)
       return { ok: false, reason: 'opening_blocked' };
     const center = at(child.a, child.b, t);

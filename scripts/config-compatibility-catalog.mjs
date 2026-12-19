@@ -61,6 +61,8 @@ const record = (id, fields, oldForm, newForm, anchors, since, migration, reason,
 export const COMPATIBILITY_BRANCHES = Object.freeze([
   record('centimetre-coordinates', [], 'per-space cell_cm, implicitly 5 when absent', 'coordinate_version:1 with fixed centimetre cells',
     [source('custom_components/houseplan/core/scale_migration.py', 'normalize_pair'),
+      source('custom_components/houseplan/core/coordinate_units.py', 'coordinate_cm'),
+      source('src/physical-coordinates.ts', 'centimetresPerCell'),
       source('custom_components/houseplan/core/scale_structure.py', 'scale_structure'),
       source('custom_components/houseplan/store.py', 'async_migrate_scale')],
     unknown('Introduced by #1842; no published stable or sunset assigned.'),

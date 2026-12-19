@@ -5,7 +5,6 @@ import { generalProblems } from '../test-build/editors/general-form-state.js';
 import { markerProblems } from '../test-build/editors/marker-form-state.js';
 import { spaceDialogProblems } from '../test-build/editors/space-form-state.js';
 import { roomProblems } from '../test-build/editors/room-form-state.js';
-import { GRID_CELL_CM_MAX, GRID_CELL_CM_MIN } from '../test-build/grid-scale.js';
 
 const fields = (problems) => problems.map(({ field, message }) => [field, message]);
 
@@ -38,8 +37,6 @@ test('#614 generalProblems keeps north optional but enforces integer compass bou
 
 const baseSpace = (patch = {}) => ({
   title: 'Ground floor',
-  cellCm: 5,
-  cellCmInput: '5',
   source: 'draw',
   planFile: null,
   planUrl: null,
@@ -56,14 +53,8 @@ const baseSpace = (patch = {}) => ({
 const spaceFields = (patch = {}, imperial = false) =>
   fields(spaceDialogProblems(baseSpace(patch), 'space', imperial));
 
-test('#614 spaceDialogProblems validates raw scale text and persisted bounds', () => {
-  const scaleError = [['space-cell-cm', 'space.error_scale']];
-  for (const raw of ['', '   ', 'scale', '0', String(GRID_CELL_CM_MIN - 0.01), String(GRID_CELL_CM_MAX + 1)]) {
-    assert.deepEqual(spaceFields({ cellCmInput: raw }), scaleError, raw);
-  }
-  for (const raw of [String(GRID_CELL_CM_MIN), '1,5', String(GRID_CELL_CM_MAX)]) {
-    assert.deepEqual(spaceFields({ cellCmInput: raw }), [], raw);
-  }
+test('#1843 space settings never validate a hidden calibration field', () => {
+  assert.deepEqual(spaceFields({ cellCmInput: 'invalid', cellCm: Math.PI }), []);
 });
 
 test('#614 spaceDialogProblems reports each temperature input and then the range', () => {
@@ -152,7 +143,6 @@ test('#631 spaceDialogProblems: title and plan codes, empty list for a valid dra
   // Температура проверяется только в режиме заливки «температура».
   assert.deepEqual(spaceFields({ fillMode: 'light', tempMinInput: '', tempMaxInput: 'x' }), []);
   // Сырой ввод отсутствует — судится сохранённое число.
-  assert.deepEqual(spaceFields({ cellCmInput: undefined, cellCm: 5 }), []);
   assert.deepEqual(spaceFields({ fillMode: 'temp', tempMinInput: undefined, tempMaxInput: undefined }), []);
   // Префикс идентификатора поля берётся от вызывающего.
   assert.deepEqual(fields(spaceDialogProblems(baseSpace({ title: '' }), 'sd2')), [['sd2-title', 'space.error_title']]);
@@ -160,11 +150,10 @@ test('#631 spaceDialogProblems: title and plan codes, empty list for a valid dra
 
 test('#631 spaceDialogProblems: all problems at once come in form order', () => {
   assert.deepEqual(spaceFields({
-    title: '', cellCmInput: 'x', source: 'file', fillMode: 'temp',
+    title: '', source: 'file', fillMode: 'temp',
     tempMinInput: '', tempMaxInput: '', northDeg: 0, northDegInput: '400',
   }), [
     ['space-title', 'space.error_title'],
-    ['space-cell-cm', 'space.error_scale'],
     ['space-plan', 'space.error_plan'],
     ['space-temp-min', 'space.error_temp_value'],
     ['space-temp-max', 'space.error_temp_value'],

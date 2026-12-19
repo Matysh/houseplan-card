@@ -2,12 +2,8 @@ import { wallCmToUnits } from './wall-thickness';
 import { GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 export { GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 
-/** Canonical centimetres in one imperial grid cell (one inch). */
+/** Centimetres per inch for physical height controls. */
 export const GRID_IMPERIAL_CELL_CM = 2.54;
-
-/** Persisted grid-cell bounds shared by editors and draft validation. */
-export const GRID_CELL_CM_MIN = 0.1;
-export const GRID_CELL_CM_MAX = 1000;
 
 /** Scale a legacy SVG visual unit without changing physical or screen-space sizes. */
 export function gridVisualScale(cellCm: unknown): number {
@@ -46,20 +42,4 @@ export function wallThickHoverHalfUnits(
   return thicknessCm > 0
     ? wallCmToUnits(thicknessCm, normalizedCellCm, normalizedPitch) / 2
     : gridVisualUnits(normalizedPitch * 1.5, normalizedCellCm);
-}
-
-/** Default only for newly-created spaces. Read compatibility keeps its own 5 cm fallback. */
-export function newSpaceCellCm(_imperial: boolean): number {
-  return 1;
-}
-
-/** Human-sized field projection; the canonical draft remains separate and lossless. */
-export function gridCellFieldValue(cellCm: number, imperial: boolean): string {
-  if (!imperial) return String(cellCm);
-  const inches = cellCm / GRID_IMPERIAL_CELL_CM;
-  return String(Math.round(inches * 1_000_000) / 1_000_000);
-}
-
-export function gridCellFieldToCm(value: number, imperial: boolean): number {
-  return imperial ? value * GRID_IMPERIAL_CELL_CM : value;
 }
