@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 45186,
-  "nextTicket": 1060,
+  "revision": 45187,
+  "nextTicket": 1061,
   "nextFence": 1060,
   "tasks": {
     "934": {
@@ -7443,6 +7443,20 @@
       "devBuild": {
         "status": "pending"
       }
+    },
+    "1845": {
+      "issue": 1845,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1845-backdrop-distance",
+      "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1060,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797698795280,
+      "reviewEntry": 1
     }
   },
   "ownerDecisions": {},
@@ -8370,7 +8384,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1845
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8400,6 +8416,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:e18e2584-534f-4a98-97cb-2064f8faf38c": {
+      "digest": "9b8f31e667e168d726f78f3f6835393661aacf2569204a20616f39bda33dcec2",
+      "issue": 1845,
+      "message": {
+        "kind": "queued",
+        "issue": 1845,
+        "at": 1797698795280,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436"
       }
     }
   },
