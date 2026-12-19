@@ -128,6 +128,10 @@ const tool = (t) => page.evaluate(async (t) => { await window.__hpTest.setTool(t
 
 await mode('decor');
 await settle();
+// #1844: exercise the original five-centimetre lattice explicitly;
+// the editor now defaults to 1 cm even on this legacy 5 cm floor.
+await page.locator('houseplan-card select[data-field="snap-step"]').selectOption('5');
+await settle();
 // Every Background session starts predictably on Select. The image frame is
 // exclusive to its own tool and therefore cannot steal a Select/pan gesture.
 check('no_frame_until_picture_tool', await q('.bdframe'), 0);
