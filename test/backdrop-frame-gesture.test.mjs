@@ -20,6 +20,56 @@ function setup(patch = {}) {
 const ev = (x, y, patch = {}) => ({ pointerId: 7, clientX: x, clientY: y,
   shiftKey: false, target: { setPointerCapture() {} }, ...patch });
 
+test('#1845 calibration keeps A fixed through rotation and independent stretches; one save per confirmation', () => {
+  for (const aspect of [2, .5]) for (const angle of [30, 90]) for (const imperial of [true, false]) {
+    const s = setup({ id:'a', coordinate_version:1, plan_aspect:aspect, plan_x:-.12, plan_y:.14,
+      plan_scale_x:2.1, plan_scale_y:.6, plan_angle:angle, rooms:[{id:'unchanged'}] });
+    const g = s.owner, theta = angle * Math.PI / 180;
+    const world = (r, t) => [
+      r.x+r.w/2+t*(r.w*Math.cos(theta)-r.h*Math.sin(theta)),
+      r.y+r.h/2+t*(r.w*Math.sin(theta)+r.h*Math.cos(theta)),
+    ];
+    for (const raw of ['3,85','4.1']) {
+      const before = structuredClone(s.plan), a = world(g.rect,-.25), b = world(g.rect,.25);
+      g.startDistance(imperial);
+      g.pickPoint(a); g.pickPoint(a); g.pickPoint([a[0]+1,a[1]],2);
+      assert.equal(g.calibration.points.length,1);
+      g.pickPoint(b);
+      for (const bad of ['', '-1','0','nan','1e9','9999999999','0.00000000001']) {
+        g.setDistance(bad); g.commitDistance();
+        assert.equal(g.preview,null);
+        assert.equal(g.calibration.raw,bad);
+      }
+      g.setDistance(raw);
+      assert.ok(g.preview);
+      assert.deepEqual(s.plan,before);
+      g.commitDistance();
+      const c=world(g.rect,-.25), d=world(g.rect,.25);
+      assert.ok(Math.hypot(c[0]-a[0],c[1]-a[1]) < 1e-8);
+      const cm = Math.hypot(d[0]-c[0],d[1]-c[1])/s.port.gridPitch();
+      assert.ok(Math.abs(cm-Number(raw.replace(',','.'))*(imperial?30.48:100)) < 1e-9);
+      assert.equal(g.rect.angle,angle);
+      assert.ok(Math.abs(s.plan.plan_scale_x/s.plan.plan_scale_y-3.5)<1e-10);
+      assert.deepEqual(s.plan.rooms,before.rooms);
+    }
+    assert.equal(s.calls.records.length,2);
+    assert.equal(s.calls.saves,2);
+  }
+});
+
+test('#1845 cancellation and switching floors retire the pending preview', () => {
+  const {owner:g, plan, calls}=setup({id:'a'});
+  for(const cancel of [true,false]){
+    g.startDistance(false); g.pickPoint([0,300]); g.pickPoint([100,300]); g.setDistance('2');
+    assert.ok(g.preview);
+    if(cancel)g.cancelDistance();else plan.id='b';
+    g.commitDistance();
+    assert.equal(g.preview,null);
+    assert.equal(calls.saves,0);
+    assert.deepEqual(calls.records,[]);
+  }
+});
+
 test('#861 backdrop: mode/tool eligibility, defaults and legacy axis fallback remain derived', () => {
   const s = setup({ plan_scale: 1.5, plan_scale_y: 2, plan_x: .1 });
   assert.deepEqual(s.owner.base, { x: 0, y: 250, w: 1000, h: 500 });

@@ -1,4 +1,5 @@
 import { centimetresPerCell } from './physical-coordinates';
+import { backdropDistance } from './backdrop-distance';
 import { rotationAngle } from './rotation-angle';
 import { nothing, svg, type TemplateResult } from 'lit';
 import { cancelHouseplanPointerMove, flushHouseplanPointerMove, queueHouseplanPointerMove } from './pointer-move-queue';
@@ -8,6 +9,7 @@ import type { SpaceGeometryState } from './geometry-history-state';
 import {backdropPaintBox} from './backdrop-paint';
 
 export interface BackdropPlan {
+  id?: string;
   coordinate_version?: number;
   cell_cm?: number;
   plan_url?: string; plan_aspect?: number;
@@ -42,6 +44,52 @@ export interface BackdropFrameGesturePort {
 }
 
 export class BackdropFrameGestureRuntime {
+  private picking: { source: string; points: number[][]; raw: string; imperial: boolean } | null = null;
+  private source(): string {
+    const p = this.port.plan();
+    return JSON.stringify([p?.id, p?.plan_url, p?.plan_aspect, centimetresPerCell(p), this.params]);
+  }
+  public get calibration() {
+    return this.picking && this.frameActive && this.picking.source === this.source() ? this.picking : null;
+  }
+  public startDistance(imperial: boolean): void {
+    if (!this.frameActive || this.active) return;
+    this.picking = {source:this.source(), points:[], raw:'', imperial};
+    this.port.publish('end');
+  }
+  public cancelDistance(): void {
+    this.picking = null;
+    this.port.publish('end');
+  }
+  public pickPoint(point: number[], tolerance = 1e-8): void {
+    const c = this.calibration;
+    if (!c || c.points.length === 2) return;
+    if (c.points.length && Math.hypot(point[0]-c.points[0][0],point[1]-c.points[0][1]) <= tolerance) return;
+    this.picking = {...c,points:[...c.points,point]};
+    this.port.publish('end');
+  }
+  public setDistance(raw: string): void {
+    if (!this.calibration) return;
+    this.picking = {...this.calibration,raw};
+    this.port.publish('end');
+  }
+  public get preview() {
+    const c = this.calibration, plan = this.port.plan();
+    return c && plan ? backdropDistance(plan,c.points,c.raw,c.imperial,this.port.gridPitch()) : null;
+  }
+  public commitDistance(): void {
+    const p = this.preview, plan = this.port.plan();
+    if (!p || !plan) return;
+    const before = this.port.snapshot();
+    this.picking = null;
+    // Do not snap, clamp, or round the existing angle or the calibrated scale.
+    Object.assign(plan,{plan_x:p.dx,plan_y:p.dy,plan_scale_x:p.sx,plan_scale_y:p.sy});
+    delete plan.plan_scale;
+    this.port.configChanged();
+    this.port.record('history.backdrop_transform',before);
+    this.port.save();
+    this.port.publish('end');
+  }
   private drag: BackdropDrag | null = null;
   public constructor(private readonly port: BackdropFrameGesturePort) {}
   public get active(): boolean { return this.drag !== null; }
@@ -159,7 +207,7 @@ export class BackdropFrameGestureRuntime {
     this.apply(d.p0.dx,d.p0.dy,d.p0.sx,d.p0.sy,angle);
   }
   /** State-only reset, including its accepted queue/publication asymmetry. */
-  public reset(): void { this.drag = null; }
+  public reset(): void { this.drag = null; this.picking = null; }
   public cancel(): void {
     cancelHouseplanPointerMove(this.port.queueTarget, 'backdrop');
     this.reset(); this.port.publish('end');
@@ -184,6 +232,17 @@ export class BackdropFrameGestureRuntime {
   public renderFrame(view: { x: number; y: number; w: number; h: number }): TemplateResult | typeof nothing {
     const world = this.rect;
     if (!this.frameActive || !world) return nothing;
+    const c = this.calibration;
+    if (c) {
+      const [a, end] = c.points, p = this.preview, radius = Math.max(view.w,view.h)*.005;
+      const b = p && end ? end.map((n, i) => a[i] + (n - a[i]) * p.k) : end;
+      return svg`<g pointer-events="none" stroke="#1465ca" stroke-width="2" fill="white">
+        ${p ? svg`<rect data-calibration-preview x=${p.x} y=${p.y} width=${p.w} height=${p.h}
+          transform="rotate(${p.angle} ${p.x+p.w/2} ${p.y+p.h/2})" fill="none" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>` : nothing}
+        ${b ? svg`<line x1=${a[0]} y1=${a[1]} x2=${b[0]} y2=${b[1]} vector-effect="non-scaling-stroke"/>` : nothing}
+        ${(b ? [a, b] : c.points).map(pt=>svg`<circle cx=${pt[0]} cy=${pt[1]} r=${radius} vector-effect="non-scaling-stroke"/>`)}
+      </g>` as unknown as TemplateResult;
+    }
     const r=backdropPaintBox({...world,angle:normalizeAngle(world.angle)},centimetresPerCell(this.port.plan()));
     const hr = Math.max(view.w, view.h) * 0.02/r.scale, kr = hr / 4;
     const cx = r.x + r.w / 2, cy = r.y + r.h / 2, arm = (this.port.rotationArm?.() ?? hr*r.scale*2.2)/r.scale;

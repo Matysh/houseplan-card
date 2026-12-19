@@ -4236,6 +4236,10 @@ public _decorPointerDown(ev: PointerEvent): boolean {
       const local = [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
       if (local[0] >= r.x && local[0] <= r.x + r.w && local[1] >= r.y && local[1] <= r.y + r.h) {
         ev.preventDefault();
+        if (this.backdropGesture.calibration) {
+          this.backdropGesture.pickPoint(p, this._cssPxToRender(2));
+          return true;
+        }
         if (!this.properties.select('backdrop', this.host._space)) return true;
         return this.backdropGesture.begin(ev);
       }
@@ -5593,11 +5597,34 @@ public _renderDecorSecondary(): EditorSecondaryModel | null {
                 this._updateDecorStyle({ ...this.host._decorStyle,
                   fillColor: e.detail.color, fillOpacity: e.detail.opacity })}></hp-color-opacity>` : nothing}
         ` : nothing}
-        ${backdrop ? html`<span class="bdhint">${this.host._t('decor.backdrop_hint')}</span>` : nothing}`,
+        ${backdrop ? this._distanceControls() : nothing}`,
     };
   }
 
+private _distanceControls(): TemplateResult {
+    const g = this.backdropGesture, c = g.calibration, t = this.host._t.bind(this.host);
+    if (!c) return html`<button class="btn" data-hp="action" data-action="backdrop-distance"
+      @click=${() => this.properties.invoke(()=>{g.startDistance(this.host._imperial);})}>
+      <ha-icon icon="mdi:ruler"></ha-icon>${t('decor.set_distance')}</button>
+      <span class="bdhint">${t('decor.backdrop_hint')}</span>`;
+    const preview = g.preview;
+    return html`${c.points.length < 2 ? html`<span role="status">${t(c.points.length ? 'decor.pick_second' : 'decor.pick_first')}</span>`
+      : html`<label class="drawwall">${t('decor.set_distance')}
+          <input data-hp="field" data-field="backdrop-distance" type="text" inputmode="decimal" size="7"
+            .value=${c.raw} aria-invalid=${!preview}
+            @input=${(e:Event)=>g.setDistance((e.target as HTMLInputElement).value)}
+            @keydown=${(e:KeyboardEvent)=>{if(e.key==='Enter')g.commitDistance();else if(e.key==='Escape')g.cancelDistance();}}/>
+          ${t(c.imperial ? 'gs.unit_ft' : 'gs.unit_m')}</label>
+        <span role="status">${preview ? this.host._fmtLen([0,0],[preview.w,0])+' × '+this.host._fmtLen([0,0],[preview.h,0])
+          : t('decor.invalid_distance')}</span>
+        <button class="btn on" data-hp="action" data-action="distance-save" ?disabled=${!preview}
+          @click=${()=>g.commitDistance()}>${t('btn.save')}</button>`}
+      <button class="btn ghost" data-hp="action" data-action="distance-cancel"
+        @click=${()=>g.cancelDistance()}>${t('btn.cancel')}</button>`;
+  }
+
 public _withBackdropReset(model: EditorSecondaryModel | null): EditorSecondaryModel | null {
+    if (this.backdropGesture.calibration) return model;
     if (!this.backdropGesture.transformed || this.backdropGesture.active || model?.kind === 'palette') return model;
     const contextId = this.host._editorSecondaryContextId;
     const reset = html`<button data-hp="action" data-action="backdrop-reset" class="btn bdreset"
@@ -5631,6 +5658,7 @@ public _renderEditorSecondary(): TemplateResult | typeof nothing {
 
 public _activateDecorTool(t: DecorTool): void {
     void this.properties.invoke(() => {
+            if (this.backdropGesture.calibration) this.backdropGesture.cancelDistance();
             this.decorLine.reset();
             if ((t === 'furniture' || t === 'image') && this.host._decorTool === t) {
               this._clearFurniturePreview();

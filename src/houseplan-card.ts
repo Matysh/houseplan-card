@@ -5097,7 +5097,8 @@ export class HouseplanCard extends LitElement {
       }
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (this._decorDraft) this._decorDraft = null;
+        if (this._editorRuntime?.backdropGesture.calibration) this._editorRuntime.backdropGesture.cancelDistance();
+        else if (this._decorDraft) this._decorDraft = null;
         else if (this._decorMove || this._dtDrag || this._editorRuntime?.backdropGesture.active) this._cancelDecorGesture();
         else if (this._decorTool === 'furniture') {
           this._editorRuntime?._clearFurniturePreview();
@@ -15242,7 +15243,9 @@ export class HouseplanCard extends LitElement {
     // opening rulers: the drag of an existing one OR the placement preview
     const opMeasure = this._opMeasureView;
     const backdropHref = space.bg ? this._display(space.bg.href) : '';
-    const backdropPaint = space.bg ? backdropPaintBox(space.bg,this._cellCm) : null;
+    const calibration = this._mode === 'decor' ? this._editorRuntime?.backdropGesture.calibration : null;
+    const previewBox = calibration ? this._editorRuntime?.backdropGesture.preview : null;
+    const backdropPaint = space.bg ? backdropPaintBox(previewBox ?? space.bg, this._cellCm) : null;
 
     const modeVisual = this._modeTransitionVisual;
     const dayCycle = this._dayCycleState();
@@ -15444,7 +15447,7 @@ export class HouseplanCard extends LitElement {
             ${this._editing && !this._markup && this._gridLevels()
               ? svg`<rect data-hp-live-grid x="${liveGridBounds(floorView).x}" y="${liveGridBounds(floorView).y}" width="${liveGridBounds(floorView).w}" height="${liveGridBounds(floorView).h}" fill="url(#hp-grid-major)" pointer-events="none"></rect>`
               : nothing}` },
-      { id: "backdrop", inputs: [...sceneInputs, ...[backdropHref]], render: () => svg`${space.bg && backdropHref
+      { id: "backdrop", inputs: [...sceneInputs, backdropHref, calibration], render: () => svg`${space.bg && backdropHref
               ? svg`<image class="hp-backdrop" data-hp="backdrop" href="${backdropHref}" x="${backdropPaint!.x}" y="${backdropPaint!.y}" width="${backdropPaint!.w}" height="${backdropPaint!.h}"
                   opacity="${space.bg.opacity ?? 1}"
                   @load=${() => this._onBackdropLoaded(space.bg!.href, backdropHref)}
@@ -15507,7 +15510,7 @@ export class HouseplanCard extends LitElement {
       { id: "led", inputs: [...sceneInputs, this._mode], render: () => svg`${this._ledRt(space)?.renderLedLayerFor(this as never, space, disp.glow, view) ?? nothing}
             ${this._mode === 'devices' && (this._ledEditor || space.led_strips?.some((s) => s.active !== false))
               ? this._ledEd(space.id)?.layer(space) : nothing}` },
-      { id: "editor-top", inputs: [this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h, roofStageWidth]], render: () => svg`${this._roofWindows.render(view, roofStageWidth, disp.hideOpenings, disp.color)}
+      { id: "editor-top", inputs: [calibration, this._roofWindows.version, ...sceneInputs, ...[this._mode, this._tool, view.x, view.y, view.w, view.h, roofStageWidth]], render: () => svg`${this._roofWindows.render(view, roofStageWidth, disp.hideOpenings, disp.color)}
             ${this._renderWallThickUi()}
             ${this._markup && this._tool === 'resize' ? this._renderResizeLayer(view) : nothing}
             ${''/* editor chrome, not plan content: the backdrop frame sits on
