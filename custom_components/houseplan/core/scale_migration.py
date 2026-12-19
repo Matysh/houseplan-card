@@ -8,7 +8,7 @@ import voluptuous as vol
 
 from .config_migrations import migrate_pair
 from .contact_basis import valid_contact_basis
-from .coordinate_units import COORDINATE_VERSION
+from .coordinate_units import COORDINATE_VERSION, migration_cell_cm
 from .graph_validation_scope import graph_validation_scope
 from .graph_write import (
     check_graph_config_size,
@@ -19,8 +19,6 @@ from .radar_validation import validate_marker_radars
 from .scale_extras import scale_extras, scale_marker_extras
 from .scale_structure import scale_structure
 from .validation import (
-    CELL_CM_MAX,
-    CELL_CM_MIN,
     CONFIG_SCHEMA,
     LAYOUT_SCHEMA,
     validate_marker_vacuum_routes,
@@ -28,15 +26,8 @@ from .validation import (
 
 
 def _factor(space: dict) -> float:
-    current = "coordinate_version" in space
-    if current and (type(space["coordinate_version"]) is not int
-                    or space["coordinate_version"] != COORDINATE_VERSION):
-        raise ValueError("unsupported coordinate version")
-    factor = space.setdefault("cell_cm", 1 if current else 5)
-    if type(factor) not in (int, float) or not CELL_CM_MIN <= factor <= CELL_CM_MAX:
-        raise ValueError("invalid legacy cell size")
-    if current and factor != 1:
-        raise ValueError("inconsistent coordinate version")
+    factor = migration_cell_cm(space)
+    space.setdefault("cell_cm", factor)
     return factor
 
 

@@ -12,6 +12,7 @@ from typing import Any as Any
 
 from .constants import MAX_CONFIG_TEXT as MAX_CONFIG_TEXT
 from .constants import PLAN_MODEL_VERSION as PLAN_MODEL_VERSION
+from .coordinate_units import migration_cell_cm as migration_cell_cm
 from .geometry_migration import migrate_config as migrate_config
 from .geometry_migration import migrate_layout as migrate_layout
 from .geometry_migration import pending_from_config as pending_from_config
@@ -90,7 +91,12 @@ def _scalars_v1(config: dict[str, Any]) -> list[str]:
                     local["glow"] = True
                 del local["fill_mode"]
                 steps.append("room-glow")
-        cell = _number(space.get("cell_cm")) or 5.0
+        try:
+            cell = migration_cell_cm(space)
+        except ValueError:
+            # Preserve unproven decor on tolerant startup reads; strict
+            # import and coordinate migration validate the source separately.
+            continue
         for shape in space.get("decor") or []:
             # Only the exact representable subset. In particular width=30 at
             # cell_cm=1000 is legal old data but exceeds width_cm's 100 cm cap.

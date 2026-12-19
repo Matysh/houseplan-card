@@ -1728,6 +1728,85 @@ def test_coordinate_import_scales_only_incoming_space_and_only_once(tmp_path, sc
         assert list(layout.values()) == [{"s": migrated["id"], "x": .25 * factor, "y": -.125 * factor}]
 
 
+def _decor_1847_config(coordinates: dict, *, explicit: bool = False) -> dict:
+    line = {"id": "line", "kind": "line", "x1": 0, "y1": 0, "x2": .1, "y2": .1, "width": 2}
+    text = {"id": "text", "kind": "text", "x": .2, "y": .3, "text": "Room", "size": "s", "scale": 1.5}
+    if explicit:
+        line["width_cm"] = .9
+        text["size_cm"] = 11
+    return {"model_version": PLAN_MODEL_VERSION, "spaces": [{
+        "id": "f1", "title": "Floor", "view_box": [0, 0, 1, 1], "rooms": [],
+        "plan_graph": {"version": 1, "nodes": [], "edges": [], "rooms": [], "dependencies": []},
+        "decor": [line, text], **coordinates,
+    }], "markers": []}
+
+
+def _assert_decor_1847(config: dict, factor: float, width_cm: float, size_cm: float) -> None:
+    line, text = config["spaces"][-1]["decor"]
+    assert (line["width_cm"], text["size_cm"]) == pytest.approx((width_cm, size_cm))
+    assert (line["x1"], line["y1"], line["x2"], line["y2"], text["x"], text["y"]) == pytest.approx(
+        (0, 0, .1 * factor, .1 * factor, .2 * factor, .3 * factor))
+    assert "width" not in line and "size" not in text and "scale" not in text
+
+
+@pytest.mark.parametrize("kind", ["space", "full"])
+@pytest.mark.parametrize("coordinates,factor,explicit", [
+    ({"coordinate_version": 1}, 1, False),
+    ({"coordinate_version": 1, "cell_cm": 1}, 1, False),
+    ({}, 5, False),
+    ({"cell_cm": 5}, 5, False),
+    ({"cell_cm": 2.54}, 2.54, False),
+    ({"coordinate_version": 1}, 1, True),
+])
+def test_1847_decor_keeps_physical_units_through_preview_apply_and_reimport(
+    tmp_path: Path, kind: str, coordinates: dict, factor: float, explicit: bool,
+) -> None:
+    from custom_components.houseplan.core.import_export import prepare_preview
+
+    rt = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="1847")
+    config = _decor_1847_config(coordinates, explicit=explicit)
+    sizes = (.9, 11) if explicit else (.48 * factor, 7.2 * factor)
+    for _ in range(2):
+        # Render the old wire form directly: the export writer may already canonicalize it.
+        document = {"format": "houseplan-export", "export_version": 1, "kind": kind,
+                    "model_version": PLAN_MODEL_VERSION, "payload": {"config": config, "layout": {}},
+                    "placement_manifest": [], "content_manifest": []}
+        preview, candidate = prepare_preview(rt, json.dumps(document).encode(), owner_id="review-owner",
+            duplicate_policy="skip", current_config_data={}, current_layout_data={}, config_root=tmp_path)
+        assert preview["preview"]["kind"] == kind
+        _assert_decor_1847(candidate["target_config"], factor, *sizes)
+        config, _, _ = prepare_apply(candidate, {}, {}, confirm_missing_content=True)
+        _assert_decor_1847(config, factor, *sizes)
+
+
+@pytest.mark.parametrize("coordinates", [
+    {"coordinate_version": 2}, {"coordinate_version": True},
+    {"coordinate_version": 1, "cell_cm": 5}, {"cell_cm": "unknown"}, {"cell_cm": 0},
+])
+def test_1847_invalid_coordinate_units_do_not_get_a_guessed_default(coordinates: dict) -> None:
+    config = _decor_1847_config(coordinates)
+    document = {"format": "houseplan-export", "export_version": 1, "kind": "full",
+                "model_version": PLAN_MODEL_VERSION, "payload": {"config": config, "layout": {}},
+                "placement_manifest": [], "content_manifest": []}
+    with pytest.raises(ImportFailure) as error:
+        parse_document(json.dumps(document).encode())
+    assert error.value.code == "invalid_config"
+
+
+async def test_1847_startup_migrates_v1_decor_without_cell_and_persists_once(hass: HomeAssistant) -> None:
+    from custom_components.houseplan.store import create_data
+
+    store = create_data(hass)
+    await store.config_store.async_save({"config": _decor_1847_config({"coordinate_version": 1}), "rev": 3})
+    await store.store.async_save({"layout": {}, "rev": 7})
+    entry = await _setup(hass)
+    first = await entry.runtime_data.config_store.async_load()
+    _assert_decor_1847(first["config"], 1, .48, 7.2)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert await entry.runtime_data.config_store.async_load() == first
+
+
 @pytest.mark.parametrize("kind", ["full", "space"])
 @pytest.mark.parametrize("target_current", [False, True])
 def test_v7_export_and_import_always_materialize_the_current_model(

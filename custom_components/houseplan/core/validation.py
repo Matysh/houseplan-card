@@ -28,6 +28,8 @@ from .coordinate_canonicalization import (
 )
 from .coordinate_canonicalization import canonicalize_number as canonicalize_number
 from .coordinate_canonicalization import canonicalize_position as canonicalize_position
+from .coordinate_units import CELL_CM_MAX as CELL_CM_MAX
+from .coordinate_units import CELL_CM_MIN as CELL_CM_MIN
 from .coordinate_units import coordinate_cm
 from .decor_assets import ASSET_ID_RE, BACKGROUND_IMAGE_SLOTS
 from .furniture_workstation import (
@@ -1591,8 +1593,6 @@ MAX_URL = 2000
 # they can act on. For scale, a real three-floor home with ~200 devices stores
 # about 70 KB, so this is ~30x headroom.
 MAX_CONFIG_BYTES = 16 * 1024 * 1024
-CELL_CM_MIN = 0.1
-CELL_CM_MAX = 1000.0
 
 _TEXT = vol.All(str, vol.Length(max=MAX_TEXT))
 _NONEMPTY_TEXT = vol.All(str, vol.Length(min=1, max=MAX_TEXT))

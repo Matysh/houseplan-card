@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1847,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "rationale": "Fixes decoding of existing decor aliases in the new centimetre-coordinate format introduced in this development cycle.",
+  "summary": {
+    "ru": "При импорте и восстановлении плана линии и текст сохраняют физический размер, даже если в файле с сантиметровыми координатами не записан прежний размер клетки.",
+    "en": "Imported and restored drawings keep their line widths and text sizes when a centimetre-coordinate file omits the legacy grid size."
+  }
+}

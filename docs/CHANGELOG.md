@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Imported and restored drawings keep their line widths and text sizes when a centimetre-coordinate file omits the legacy grid size. [#1847](https://github.com/Matysh/houseplan-card/issues/1847)
+
 - In Background, set the known distance between two points on a drawing and preview its new size before saving. [#1845](https://github.com/Matysh/houseplan-card/issues/1845)
 
 - Choose a snap step beside zoom in any editor, from 1 mm to 1 m or 1/16 inch to 3 feet. Your preference applies across spaces in this browser. [#1844](https://github.com/Matysh/houseplan-card/issues/1844)
