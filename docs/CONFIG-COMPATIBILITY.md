@@ -390,6 +390,22 @@ editor settings. A versioned radar owner requires calibration metadata with
 exactly the fixed unit. A vacuum route without a known destination frame has
 no live position; its stored calibration is not guessed or erased.
 
+Run `node scripts/coordinate-unit-guard.mjs` to check the boundary in both
+TypeScript and Python. It shares the compatibility checks selected for affected
+source code; a documentation-only change does not add a test run. The guard
+recognizes stored reads and old fallbacks in context, not all mentions of scale
+or the number five. `--scan` lists each reference with its file, scope and
+rule. `scripts/coordinate-unit-exceptions.json` records precise counts and
+reasons for the remaining archived decoders, external calibration metadata,
+wire-shadow handling and older View projection adapters. Unused exceptions
+fail as well as added references so the list cannot silently grow obsolete.
+
+Measured before the #1846 series and after the integration: 355 → 107 source
+references, including 157 → 26 uses flowing through geometry calls and
+165 → 52 compatibility-resolver calls. These counts describe the AST rule
+matches, not test results. The compatible inputs and source-visible references
+for older diagnostic paths are intentionally kept.
+
 The conversion is prepared and checked off-store. An ambiguous position or
 an unrepresentable result leaves the source in place. A separate verified
 before-image is required even if a scalar or graph backup already exists.

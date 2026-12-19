@@ -39,10 +39,12 @@ export function scanTypeScript(text, file) {
   const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const out = [];
   function visit(node, path, inherited) {
-    const own = ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isMethodDeclaration(node)
-      || ts.isGetAccessorDeclaration(node) ? node.name?.getText(tree)
+    const own = ts.isConstructorDeclaration(node) ? 'constructor'
+      : ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) || ts.isMethodDeclaration(node)
+      || ts.isGetAccessorDeclaration(node) || ts.isSetAccessorDeclaration(node) ? node.name?.getText(tree)
       : (ts.isArrowFunction(node) || ts.isFunctionExpression(node))
-        && (ts.isVariableDeclaration(node.parent) || ts.isPropertyAssignment(node.parent))
+        && (ts.isVariableDeclaration(node.parent) || ts.isPropertyAssignment(node.parent)
+          || ts.isPropertyDeclaration(node.parent))
         ? node.parent.name.getText(tree) : undefined;
     const scope = own ? [...path, own] : path;
     const local = own || ts.isBlock(node)

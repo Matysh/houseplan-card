@@ -83,3 +83,15 @@ def edit(space, cm):
 ` }]);
   expectRules(pyRows, ['stored-cell', 'legacy-default', 'variable-geometry-unit']);
 });
+
+test('a constructor exception is not inherited by a sibling view method', () => {
+  const rows = scanTypeScript(`
+class Decoder {
+  constructor(raw) { this.oldFrame = raw.cell_cm; }
+  draw = (raw) => raw.cell_cm;
+}
+`, file);
+  assert.deepEqual(rows.map(row => row.scope), ['Decoder.constructor', 'Decoder.draw']);
+  const rule = { file, scope: 'Decoder.constructor', rule: 'stored-cell', reason: 'Archived DTO entry' };
+  assert.match(checkCoordinateBoundaries(rows, [rule]).join('\n'), /Decoder\.draw/);
+});
