@@ -2320,7 +2320,7 @@ the two views from diverging: `space-geometry.ts` (pure model/position math),
 handlers), `glow-scene.ts` (opt-in `light_pools`, per-card bounded caches) and
 `config-store.ts` — one module-level `{config, rev, configFingerprint, layout,
 layoutRev, layoutFingerprint}` cache and one subscription for all embedded
-cards, seeded from `houseplan_card_cfg_v1` and refreshed on
+cards, seeded from `houseplan_card_cfg_v2` and refreshed on
 `houseplan_config_updated`/`houseplan_layout_updated` without first clearing
 the visible snapshot. `.hp-static-stage` and every descendant
 (`*, *::before, *::after`) are `pointer-events:none`, overriding the markers'

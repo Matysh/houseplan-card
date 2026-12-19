@@ -379,6 +379,21 @@ To retrieve the logical **pre-coordinate** pair as an administrator:
 {"type":"houseplan/export/create","kind":"full","migration_source":true,"migration_source_kind":"scale"}
 ```
 
+If conversion cannot complete and there is no converted pair, House Plan
+enters coordinate recovery mode. Ordinary plan reads/writes are unavailable;
+they never consume a mismatched or unconverted pair. The request above
+returns `houseplan-coordinate-recovery.json` with both exact source Store
+payloads, not an ordinary import document. Keep it together with a full HA
+backup. Use a known-good Home Assistant backup of both stores to restore the
+installation, then reload the integration to retry migration. Do not mix
+payloads from different snapshots. The maintenance export is only available to
+an administrator and does not change either store.
+
+The first ordinary write that creates a space also requires
+`coordinate_api: 1` and an explicit `coordinate_version: 1`. Settings-only
+updates with no geometry do not create a coordinate frame. Browser warm
+snapshots from the previous format are not reused.
+
 Save the response's document separately. Restoring it on a compatible older
 installation preserves the old units; importing it on a current installation
 converts the original coordinates once again. Keep a full HA backup including

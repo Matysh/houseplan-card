@@ -144,7 +144,7 @@ test('#1454 passive SVG follows an adopted camera without refitting, live writes
   assert.deepEqual(calls,['plane','adopt','read'],'unchanged adoption causes no second attribute write or update');
 });
 
-function scopedHintHarness(previous){
+function scopedHintHarness(previous,version=2){
   let declaration;
   const find=node=>{if(ts.isMethodDeclaration(node)&&node.name.getText(source)==='_restoreScopedFloorHint')declaration=node.getText(source);ts.forEachChild(node,find);};
   find(source);assert.ok(declaration);
@@ -152,7 +152,7 @@ function scopedHintHarness(previous){
   const exports={},authority={},scope='synthetic-origin/user',snapshot={virtual_lights:null};
   let reads=0,restores=0;
   new Function('exports','localStorage','cacheSha256','virtualLightSnapshot',output)(exports,
-    {getItem(){reads++;return JSON.stringify({version:1,scope,snapshot});}},()=> 'synthetic-key',()=>null);
+    {getItem(key){assert.equal(key,'houseplan_scoped_hint_v2:synthetic-key');reads++;return JSON.stringify({version,scope,snapshot});}},()=> 'synthetic-key',()=>null);
   const card=new exports.Fixture();
   Object.assign(card,{planHost:{cacheScope:scope,authorityKey:authority,environment:{ready:true,permissions:{read:true}}},
     _floorCompleteAuthority:previous==='same'?authority:previous==='foreign'?{}:undefined,
@@ -165,6 +165,11 @@ test('#1454 a first instance restores its scoped early View without waiting for 
   const h=scopedHintHarness();h.card._restoreScopedFloorHint();
   assert.equal(h.restores(),1);assert.equal(h.card.hintAdopted,true);
   assert.equal(h.card._serverStorage,true);assert.equal(h.card._cfgEpoch,1);
+});
+test('#1848 a pre-transition hint cannot initialize geometry or grant server storage',()=>{
+  const h=scopedHintHarness(undefined,1);h.card._restoreScopedFloorHint();
+  assert.equal(h.reads(),1);assert.equal(h.restores(),0);
+  assert.equal(h.card._serverCfg,null);assert.equal(h.card._serverStorage,false);
 });
 test('#1454 a previously complete foreign owner cannot re-seed quarantined targets from its scoped hint',()=>{
   const h=scopedHintHarness('foreign');h.card._restoreScopedFloorHint();

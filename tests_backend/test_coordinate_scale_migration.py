@@ -55,6 +55,18 @@ def test_current_space_never_inherits_legacy_five_and_rejects_old_writers():
         normalize_pair(cfg, {"unknown": {"x": 0, "y": 1}})
 
 
+@pytest.mark.parametrize("previous", [None, {"spaces": []}])
+def test_1848_first_space_cannot_introduce_a_pretransition_frame(previous):
+    modern = {"spaces": [{"id": "f1", "coordinate_version": 1}]}
+    unversioned = {"spaces": [{"id": "f1", "cell_cm": 5}]}
+    guard_coordinate_write({"spaces": []}, previous, None)
+    with pytest.raises(vol.Invalid, match="coordinate_api"):
+        guard_coordinate_write(unversioned, previous, None)
+    with pytest.raises(vol.Invalid, match="cannot revert"):
+        guard_coordinate_write(unversioned, previous, 1)
+    guard_coordinate_write(modern, previous, 1)
+
+
 @pytest.mark.parametrize("options", [
     {"coordinate_version": True}, {"coordinate_version": 2}, {"coordinate_version": 1, "cell_cm": 5},
     {"cell_cm": 1001}, {"cell_cm": .01}, {"cell_cm": float("nan")},

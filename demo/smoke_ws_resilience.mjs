@@ -16,7 +16,7 @@ const res = await page.evaluate(async () => {
   customElements.get('houseplan-card')?._warmBootReset?.();
   // the LS snapshot is in place (the page's main card cached it): the new
   // instance renders instantly from it — a wall tablet rejoining wifi
-  out.lsCachePresent = !!localStorage.getItem('houseplan_card_cfg_v1');
+  out.lsCachePresent = !!localStorage.getItem('houseplan_card_cfg_v2');
 
   let fail = true;
   let failedCalls = 0;

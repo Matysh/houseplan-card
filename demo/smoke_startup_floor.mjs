@@ -42,7 +42,7 @@ try {
         serverDelay, trace, brokenBackdrop } = window.__startupMountArguments;
       delete window.__startupMountArguments;
       if (browserMiss) await new Promise((resolve,reject) => {
-        const request = indexedDB.deleteDatabase('houseplan-static-view-v1');
+        const request = indexedDB.deleteDatabase('houseplan-static-view-v2');
         request.onsuccess = resolve;
         request.onerror = request.onblocked = () => reject(Error('Cannot clear the synthetic browser preview cache'));
       });

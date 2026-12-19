@@ -525,7 +525,7 @@ const WARM_MAX_SLOTS = 4;
 /** Line spacing of a multi-line label, in font sizes. */
 const DT_LINE = 1.2;
 const LS_KEY = 'houseplan_card_layout_v1';
-const LS_CFG = 'houseplan_card_cfg_v1'; // cache of the server config+layout for instant rendering
+const LS_CFG = 'houseplan_card_cfg_v2'; // cache of the server config+layout for instant rendering
 const LS_ZOOM = 'houseplan_card_zoom_v1';
 const LS_NAV = 'houseplan_card_nav_v1'; // last space only; editor sessions never survive page navigation
 import { ExternalScreenResolver, externalScreenEventCandidate, validPlanView, type ResolvedScreen } from './external-screens';
@@ -5819,8 +5819,8 @@ export class HouseplanCard extends LitElement {
       if (snapshot) {
         localStorage.setItem(LS_CFG, JSON.stringify(snapshot));
         const scope = this.planHost.cacheScope;
-        if (scope) localStorage.setItem(`houseplan_scoped_hint_v1:${cacheSha256(scope)}`,
-          JSON.stringify({ version: 1, scope, snapshot }));
+        if (scope) localStorage.setItem(`houseplan_scoped_hint_v2:${cacheSha256(scope)}`,
+          JSON.stringify({ version: 2, scope, snapshot }));
       }
     } catch {
       /* ignore */
@@ -5835,10 +5835,10 @@ export class HouseplanCard extends LitElement {
     // model from disk before that new owner's config/layout pair arrives.
     if (this._floorCompleteAuthority && this._floorCompleteAuthority !== this.planHost.authorityKey) return;
     try {
-      const text = localStorage.getItem(`houseplan_scoped_hint_v1:${cacheSha256(scope)}`);
+      const text = localStorage.getItem(`houseplan_scoped_hint_v2:${cacheSha256(scope)}`);
       if (!text || text.length > 16 * 1024 ** 2) return;
       const hint = JSON.parse(text);
-      if (hint?.version !== 1 || hint.scope !== scope || !this._adoption.restoreCached(hint.snapshot)) return;
+      if (hint?.version !== 2 || hint.scope !== scope || !this._adoption.restoreCached(hint.snapshot)) return;
       this._seedDecorStyle(this._serverCfg); this._cfgEpoch++;
       this._virtualLights = virtualLightSnapshot(hint.snapshot.virtual_lights, this._cfgRev);
       this._serverStorage = true;

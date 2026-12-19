@@ -21,7 +21,7 @@ async function observe({ volumetric = true, kiosk = false, delay = 0, fail = fal
   });
   if (!scope) throw Error('#654 fixture has no trusted cache scope');
   // canonicalCacheInput(string) is JSON.stringify(string).
-  const scopedKey = 'houseplan_scoped_hint_v1:' + createHash('sha256').update(JSON.stringify(scope)).digest('hex');
+  const scopedKey = 'houseplan_scoped_hint_v2:' + createHash('sha256').update(JSON.stringify(scope)).digest('hex');
   await page.evaluate(async ({ wantsIso, isKiosk, scope, scopedKey }) => {
     document.documentElement.style.setProperty('--ha-card-background', '#fff');
     const hass = window.__mkHass();
@@ -34,8 +34,8 @@ async function observe({ volumetric = true, kiosk = false, delay = 0, fail = fal
     const snapshot = {
       config, rev, layout: layoutResult.layout, layout_rev: layoutResult.rev,
     };
-    localStorage.setItem('houseplan_card_cfg_v1', JSON.stringify(snapshot));
-    localStorage.setItem(scopedKey, JSON.stringify({ version: 1, scope, snapshot }));
+    localStorage.setItem('houseplan_card_cfg_v2', JSON.stringify(snapshot));
+    localStorage.setItem(scopedKey, JSON.stringify({ version: 2, scope, snapshot }));
     await import('/assets/houseplan-card.js');
     const card = document.createElement('houseplan-card');
     card.setConfig({ type: 'custom:houseplan-card', title: 'House Plan', icon_size: 3.4,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- If a plan cannot be converted to centimetre coordinates, House Plan keeps the original data for recovery instead of opening it in the new format. [#1848](https://github.com/Matysh/houseplan-card/issues/1848)
+
 - Imported and restored drawings keep their line widths and text sizes when a centimetre-coordinate file omits the legacy grid size. [#1847](https://github.com/Matysh/houseplan-card/issues/1847)
 
 - In Background, set the known distance between two points on a drawing and preview its new size before saving. [#1845](https://github.com/Matysh/houseplan-card/issues/1845)

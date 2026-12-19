@@ -55,7 +55,7 @@ const inspect = () => page.evaluate(() => ({
 const start = await screen([0.2, 0.4]), target = await screen([0.25, 0.55]);
 const baselineFrame = await page.screenshot();
 const durableState = () => page.evaluate(() => ({
-  cache: localStorage.getItem('houseplan_card_cfg_v1'), epoch: window.__card._cfgEpoch,
+  cache: localStorage.getItem('houseplan_card_cfg_v2'), epoch: window.__card._cfgEpoch,
   revision: window.__card._cfgRev, pending: window.__card._saveConfigDebounced.pending(),
   physicalWrites: [...window.__card._pendingPhysicalWrites],
 }));

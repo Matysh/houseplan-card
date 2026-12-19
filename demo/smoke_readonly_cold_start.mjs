@@ -157,7 +157,7 @@ const result = await page.evaluate(async (rawFixture) => {
     .every((event) => cold.calls.events[event] === 1);
   out.allowedSubscriptionAdopted = typeof cold.card._unsubLayout === 'function'
     && !cold.card._unsubCfg && !cold.card._unsubTrail;
-  out.cacheWritten = !!localStorage.getItem('houseplan_card_cfg_v1');
+  out.cacheWritten = !!localStorage.getItem('houseplan_card_cfg_v2');
   const beforeClick = layerSnapshot(cold.card);
   cold.card._pickSpace('home');
   await cold.card.updateComplete;
@@ -228,7 +228,7 @@ const result = await page.evaluate(async (rawFixture) => {
   await sleep(20);
 
   HP._warmBootReset?.();
-  localStorage.removeItem('houseplan_card_cfg_v1');
+  localStorage.removeItem('houseplan_card_cfg_v2');
   localStorage.removeItem('houseplan_card_nav_v1');
   const kiosk = await mount('Readonly cold kiosk', { kiosk: true, subscriptionMode: 'reject-all' });
   const kioskRoot = kiosk.card.shadowRoot || kiosk.card.renderRoot;
@@ -236,7 +236,7 @@ const result = await page.evaluate(async (rawFixture) => {
     && kiosk.snapshot.exactSpace === 'home' && kiosk.snapshot.rooms > 0
     && kiosk.snapshot.decor > 0 && kiosk.snapshot.walls > 0 && kiosk.snapshot.glow > 0
     && kiosk.snapshot.devices > 0 && getComputedStyle(kioskRoot.querySelector('.hdr')).display === 'none';
-  out.kioskCacheWritten = !!localStorage.getItem('houseplan_card_cfg_v1');
+  out.kioskCacheWritten = !!localStorage.getItem('houseplan_card_cfg_v2');
   kiosk.card.remove();
 
   return out;

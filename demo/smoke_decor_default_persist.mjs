@@ -6,7 +6,7 @@ const { page, browser } = await launch();
 const scopedHintKey = await page.evaluate(() => {
   const scope = window.__card.planHost.cacheScope;
   return Object.keys(localStorage).find(key => {
-    if (!key.startsWith('houseplan_scoped_hint_v1:')) return false;
+    if (!key.startsWith('houseplan_scoped_hint_v2:')) return false;
     try { return JSON.parse(localStorage.getItem(key))?.scope === scope; } catch { return false; }
   }) || null;
 });
@@ -70,7 +70,7 @@ const res = await page.evaluate(async scopedHintKey => {
   // AC5: карта, рождённая с ключом, сеет _decorStyle из него.
   // Чистый reload: кэш мгновенного рендера убираем, чтобы посев шёл из
   // серверного конфига (после настоящей записи кэш нёс бы тот же ключ).
-  localStorage.removeItem('houseplan_card_cfg_v1');
+  localStorage.removeItem('houseplan_card_cfg_v2');
   // #1454 adds an owner-scoped first-config hint. This scenario deliberately
   // tests a cold authoritative seed, not the separate early-cache contract.
   localStorage.removeItem(scopedHintKey);

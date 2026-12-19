@@ -8,7 +8,7 @@ const out = await page.evaluate(async () => {
   const card = window.__card;
   const clone = (value) => structuredClone(value);
   const fixtureConfig = clone(card._serverCfg);
-  const cache = () => JSON.parse(localStorage.getItem('houseplan_card_cfg_v1') || 'null');
+  const cache = () => JSON.parse(localStorage.getItem('houseplan_card_cfg_v2') || 'null');
   const firstTitle = (config) => config?.spaces?.[0]?.title;
   const config = (title, planUrl) => {
     const next = clone(fixtureConfig);

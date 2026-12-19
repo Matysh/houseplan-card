@@ -276,6 +276,17 @@ async def dispatch_plan_command(hass, connection, message: dict[str, Any]) -> No
         return
     try:
         operation = message.get("type")
+        if runtime.coordinate_recovery:
+            if operation == "houseplan/export/create" and message.get("migration_source") \
+                    and message.get("migration_source_kind") == "scale":
+                from .command_legacy import export_special
+
+                await export_special(hass, connection, message, runtime)
+            else:
+                connection.send_error(message["id"], "coordinate_recovery_required",
+                    "The stored plan could not be converted. Its original data is retained. "
+                    "An administrator can export the original coordinate recovery pair.")
+            return
         if operation == "houseplan/export/create" and message.get("kind") != "house" and any(message.get(key) for key in (
                 "archive", "migration_source", "plan_graph_migration_source")):
             from .command_legacy import export_special

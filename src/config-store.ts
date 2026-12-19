@@ -5,7 +5,7 @@
  * (fired on config/set); subscribers are then notified to reload.
  *
  * The full `houseplan-card` already persists a `{config, rev, layout}` snapshot in
- * localStorage (`houseplan_card_cfg_v1`) for its own instant start — we seed from it
+ * localStorage (`houseplan_card_cfg_v2`) for its own instant start — we seed from it
  * so embedded cards paint immediately, then refresh from the server in the background.
  */
 import { contentFingerprint } from './visual-continuity';
@@ -16,7 +16,7 @@ import {
   type VirtualLightSnapshot,
 } from './virtual-light-state';
 
-const LS_CFG = 'houseplan_card_cfg_v1';
+const LS_CFG = 'houseplan_card_cfg_v2';
 
 export interface HpConfigSnapshot {
   config: any | null;

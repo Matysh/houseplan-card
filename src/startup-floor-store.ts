@@ -2,7 +2,7 @@ import { validFloorPreview, type FloorFitPacket } from './floor-cache-preview';
 
 /** Render-only, foreign to the configuration/geometry stores. An individual
  * generation can be evicted without changing the source or another view. */
-export const STARTUP_FLOOR_DB = 'houseplan-static-view-v1';
+export const STARTUP_FLOOR_DB = 'houseplan-static-view-v2';
 export const STARTUP_VECTOR_LIMIT = 2 * 1024 ** 2;
 export const STARTUP_IMAGE_LIMIT = 4 * 1024 ** 2;
 const TOTAL_LIMIT = 32 * 1024 ** 2;

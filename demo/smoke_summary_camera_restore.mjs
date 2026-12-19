@@ -11,7 +11,7 @@ const scope = await page.evaluate(async () => {
 });
 if (!scope) throw Error('#1242 fixture has no trusted cache scope');
 // canonicalCacheInput(string) is JSON.stringify(string).
-const scopedKey = 'houseplan_scoped_hint_v1:' + createHash('sha256').update(JSON.stringify(scope)).digest('hex');
+const scopedKey = 'houseplan_scoped_hint_v2:' + createHash('sha256').update(JSON.stringify(scope)).digest('hex');
 const out = await page.evaluate(async ({ scope, scopedKey }) => {
   const out = {}, sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const until = async (probe, label) => { const end = performance.now() + 12000;
@@ -25,8 +25,8 @@ const out = await page.evaluate(async ({ scope, scopedKey }) => {
     }] } };
   const rev = window.__pushServerConfig(initial.config);
   const snapshot = { config: initial.config, rev, layout: layout.layout, layout_rev: layout.rev };
-  localStorage.setItem('houseplan_card_cfg_v1', JSON.stringify(snapshot));
-  localStorage.setItem(scopedKey, JSON.stringify({ version: 1, scope, snapshot }));
+  localStorage.setItem('houseplan_card_cfg_v2', JSON.stringify(snapshot));
+  localStorage.setItem(scopedKey, JSON.stringify({ version: 2, scope, snapshot }));
   const saved = JSON.stringify(Object.fromEntries(initial.config.spaces.map(space => [space.id, 1.5])));
   localStorage.setItem('houseplan_card_zoom_v1', saved);
   const get = Storage.prototype.getItem, set = Storage.prototype.setItem;

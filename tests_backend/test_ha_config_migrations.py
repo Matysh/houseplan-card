@@ -202,7 +202,9 @@ async def test_coordinate_migration_invalid_candidate_never_starts_a_write(hass,
 
         monkeypatch.setattr(scale_migration, "normalize_pair", invalid)
         monkeypatch.setattr(HouseplanStore, "async_save", reject_write)
-        assert await async_migrate_scale(runtime, before) is before
+        result = await async_migrate_scale(runtime, before)
+        assert result.coordinate_failure == "source_or_snapshot"
+        assert result.config_data is before.config_data and result.layout_data is before.layout_data
 
 
 class Connection:
@@ -234,6 +236,77 @@ async def recovery_export(hass, connection):
     await ws_export_create.__wrapped__(hass, connection, {
         "id": 1, "kind": "full", "migration_source": True, "card_version": "test",
     })
+
+
+async def test_1848_unconvertible_pair_is_never_viewed_as_current_and_can_be_recovered(hass):
+    from custom_components.houseplan.websocket_api import ws_config_get, ws_export_create
+
+    original = create_data(hass)
+    config = {"config": {"spaces": [{"id": "f1", "title": "First", "rooms": [],
+                                      "coordinate_version": 2}]}, "rev": 3}
+    layout = {"layout": {}, "rev": 5}
+    await original.config_store.async_save(config)
+    await original.store.async_save(layout)
+    active = await entry_runtime(hass)
+    assert active.coordinate_recovery == "source_or_snapshot"
+
+    view = Connection()
+    await ws_config_get.__wrapped__(hass, view, {"id": 1})
+    assert view.result is None and view.error[0] == "coordinate_recovery_required"
+    with pytest.raises(OSError, match="coordinate recovery"):
+        await active.config_store.async_save({"config": {"spaces": []}, "rev": 4})
+    with pytest.raises(OSError, match="coordinate recovery"):
+        await active.store.async_save({"layout": {}, "rev": 6})
+
+    message = {"id": 1, "kind": "full", "migration_source": True, "migration_source_kind": "scale"}
+    denied = Connection(admin=False)
+    await ws_export_create.__wrapped__(hass, denied, message)
+    assert denied.result is None and denied.error[0] == "unauthorized"
+    admin = Connection()
+    await ws_export_create.__wrapped__(hass, admin, message)
+    assert admin.error is None
+    assert admin.result["document"] == {
+        "format": "houseplan-coordinate-recovery", "version": 1, "reason": "source_or_snapshot",
+        "config_data": config, "layout_data": layout,
+    }
+    assert await active.config_store.async_load() == config
+    assert await active.store.async_load() == layout
+    # Simulate the documented offline restoration of a verified old pair.
+    # A new runtime must retry conversion, not retain a stale process flag.
+    from custom_components.houseplan.const import DOMAIN
+
+    entry, = hass.config_entries.async_entries(DOMAIN)
+    await seed(hass, original)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    view = Connection()
+    await ws_config_get.__wrapped__(hass, view, {"id": 1})
+    assert view.error is None
+    assert view.result["config"]["spaces"][0]["coordinate_version"] == 1
+    assert view.result["rev"] > config["rev"]
+
+
+async def test_1848_only_the_current_client_can_create_the_first_space(hass):
+    from custom_components.houseplan.websocket_api import ws_config_set
+
+    active = await entry_runtime(hass)
+    message = {"id": 1, "expected_rev": 0, "config": {
+        "spaces": [{"id": "f1", "title": "First", "view_box": [0, 0, 1, 1], "rooms": []}],
+        "markers": [], "settings": {},
+    }}
+    old = Connection()
+    await ws_config_set.__wrapped__(hass, old, message)
+    assert old.result is None and old.error[0] == "invalid_format"
+    assert "coordinate_api" in old.error[1]
+    assert await active.config_store.async_load() is None
+
+    message["coordinate_api"] = 1
+    message["config"]["spaces"][0]["coordinate_version"] = 1
+    new = Connection()
+    await ws_config_set.__wrapped__(hass, new, message)
+    assert new.error is None
+    stored = await active.config_store.async_load()
+    assert stored["config"]["spaces"][0]["coordinate_version"] == stored["config"]["spaces"][0]["cell_cm"] == 1
 
 
 async def test_coordinate_migration_source_export_returns_pre_scale_pair_for_admin(hass):

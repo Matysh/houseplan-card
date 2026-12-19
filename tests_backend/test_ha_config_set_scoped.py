@@ -45,6 +45,7 @@ from custom_components.houseplan.const import (
     PLANS_DIR,
 )
 from custom_components.houseplan.core import plan_commands as commands
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.room_appearance import normalize_room_appearance
 from custom_components.houseplan.store import async_save_config_state, get_data
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
@@ -83,7 +84,7 @@ def _house_source() -> dict:
         "settings": {"show_room_tooltip": False, "glow_radius_cm": 100,
                      "fill_colors": {"wall_fill": {"c": "#abcdef", "a": 0.5}}},
     }
-    return commit_wall_segment_model(source)[0]
+    return normalize_pair(commit_wall_segment_model(source)[0], {})[0]
 
 
 _HOUSE = _house_source()
@@ -107,7 +108,8 @@ def _node_fixture(module_name: str) -> dict:
 
 @pytest.fixture(scope="module")
 def large_house() -> dict:
-    return _node_fixture("large-house")["config"]
+    fixture = _node_fixture("large-house")
+    return normalize_pair(fixture["config"], fixture.get("layout") or {})[0]
 
 
 def _thicken(space: dict, cm: float = 15) -> None:
@@ -127,7 +129,8 @@ def _thicken(space: dict, cm: float = 15) -> None:
 
 def _new_floor(space_id: str, rooms: int) -> dict:
     """A v10 space with its own wall catalogue, as a new client would send it."""
-    return commit_wall_segment_model({"spaces": [_floor(space_id, rooms)], "markers": [], "settings": {}})[0]["spaces"][0]
+    config = commit_wall_segment_model({"spaces": [_floor(space_id, rooms)], "markers": [], "settings": {}})[0]
+    return normalize_pair(config, {})[0]["spaces"][0]
 
 
 # ---------- counters on the integration's own functions ----------
@@ -187,7 +190,8 @@ async def _setup(hass, *, options: dict | None = None) -> MockConfigEntry:
 
 
 async def _write(client, config: dict, rev: int) -> dict:
-    await client.send_json_auto_id({"type": "houseplan/config/set", "config": config, "expected_rev": rev})
+    await client.send_json_auto_id({"type": "houseplan/config/set", "config": config, "expected_rev": rev,
+                                    "coordinate_api": 1})
     return await client.receive_json()
 
 
@@ -289,8 +293,9 @@ def test_issue_1096_scoped_candidate_equals_config_schema_on_large_house(large_h
         candidate["spaces"][0].setdefault("decor", []).append(
             {"id": "d-1096", "kind": "line", "x1": 0.1, "y1": 0.1, "x2": 0.9, "y2": 0.9})
     else:
-        # The browser fixture is a legacy (pre-v8) document: walls are authoritative.
-        candidate["spaces"][0]["walls"][0]["cm"] = candidate["spaces"][0]["walls"][0]["cm"] + 1
+        space = candidate["spaces"][0]
+        wall = next(edge for edge in space["plan_graph"]["edges"] if edge["kind"] == "wall")
+        _thicken(space, wall["cm"] + 1)
     scope = v.ordinary_write_scope(candidate, stored)
     assert not scope.full
     assert scope.touched_spaces == ({stored["spaces"][0]["id"]} if scenario.startswith("one-floor") else set())
@@ -424,7 +429,7 @@ async def test_issue_1096_ordinary_write_judges_touched_floors_only(hass, hass_w
     await client.send_json_auto_id({
         "type": "houseplan/marker/copy", "source_id": "m1", "source_binding": "virtual",
         "marker": {**lamp, "id": "v_m1_copy", "name": "Lamp 2"}, "position": {"s": "a", "x": 0.5, "y": 0.5},
-        "expected_config_rev": before["rev"], "expected_layout_rev": 0,
+        "expected_config_rev": before["rev"], "expected_layout_rev": 0, "coordinate_api": 1,
     })
     copied = await client.receive_json()
     assert copied["success"], copied
@@ -533,7 +538,7 @@ def _radar(room_id: str) -> dict:
         "version": 1, "enabled": True, "profile": "presence_v1", "room_id": room_id,
         "sources": {"occupancy_entity": "binary_sensor.presence"},
         "mount": {"installation_id": "mount-1", "x": 0.5, "y": 0.5, "heading_deg": 0},
-        "calibration": {"method": "not_required", "mirror": False, "cell_cm": 5},
+        "calibration": {"method": "not_required", "mirror": False, "cell_cm": 1},
     }
 
 

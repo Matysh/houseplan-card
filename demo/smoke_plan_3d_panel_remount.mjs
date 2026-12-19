@@ -148,7 +148,7 @@ try {
     await wait(() => {
       const a=window.remountAudit,c=a.card(), f=a.frame();
       return c?._loadOk && f.shown && f.native && !f.inert && c._continuity.state === 'steady'
-        && Object.keys(localStorage).some(k => k.startsWith('houseplan_scoped_hint_v1:'));
+        && Object.keys(localStorage).some(k => k.startsWith('houseplan_scoped_hint_v2:'));
     });
   }
   const variants = [{gap:80, change:false, admin:true}, {gap:15100, change:false, admin:false},

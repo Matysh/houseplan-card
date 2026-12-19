@@ -89,7 +89,7 @@ const without = (list, ...gone) => list.filter(id => !gone.flat().includes(id));
 // cached older revision over this session's own accepted writes (a separate finding).
 const pin = floor => page.evaluate(async floor => {
   const card = window.__card;
-  localStorage.removeItem('houseplan_card_cfg_v1');
+  localStorage.removeItem('houseplan_card_cfg_v2');
   card.setConfig(floor ? { ...window.__baseConfig, floor } : window.__baseConfig);
   await card.updateComplete;
 }, floor).then(settled);

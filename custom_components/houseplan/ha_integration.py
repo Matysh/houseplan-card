@@ -206,6 +206,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
             else:
                 _LOGGER.info("House Plan: migrated plan coordinates to centimetres")
 
+    if resolved.coordinate_failure:
+        data.coordinate_recovery = resolved.coordinate_failure
+        data.config_store.coordinate_read_only = data.store.coordinate_read_only = True
+        await async_setup_panel_registration(
+            hass, entry, Path(__file__).parent / "frontend" / "houseplan-panel.js",
+            identity=data.build_identity,
+        )
+        return True
+
     from .radar import RadarCoordinator
     data.radar_coordinator = RadarCoordinator(hass, data)
     await data.radar_coordinator.async_setup()

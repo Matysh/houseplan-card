@@ -5,7 +5,7 @@ import asyncio
 import copy
 import logging
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -77,8 +77,11 @@ class HouseplanStore(Store):
     # Runtime-only fence for optional, lock-free derivative reads. It is
     # deliberately independent of the persisted rev (restores can reuse it).
     content_epoch = 0
+    coordinate_read_only = False
 
     async def async_save(self, data: Any) -> None:
+        if self.coordinate_read_only:
+            raise OSError("House Plan coordinate recovery is required before writing")
         self.content_epoch += 1
         try:
             await super().async_save(data)
@@ -112,6 +115,7 @@ class HouseplanData:
     virtual_light_store: HouseplanStore
     hass: HomeAssistant | None = None
     virtual_lights: Any | None = None
+    coordinate_recovery: str | None = None
     # One lock for every load→modify→save cycle of both stores: prevents
     # lost updates from concurrent WS calls and makes the rev check atomic.
     write_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
@@ -383,6 +387,7 @@ class ResolvedStorePair:
     config_data: dict[str, Any]
     layout_data: dict[str, Any]
     recovered_kind: str | None = None
+    coordinate_failure: str | None = None
 
 
 def _pending_target(
@@ -597,6 +602,7 @@ async def _async_converge_pair_documents(
 async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -> ResolvedStorePair:
     """Setup only, under write_lock, after recovery and the older decoders."""
     from .core.command_ports import PairCommitFailure
+    from .core.coordinate_units import COORDINATE_VERSION, migration_cell_cm
     from .core.scale_migration import normalize_pair
     from .import_export import ImportFailure
     from .plan_graph_source import PREVIOUS_BACKUP_KEY, logical_source, save_source
@@ -605,8 +611,15 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
     hass = runtime.hass
     cd, ld = pair.config_data, pair.layout_data
     config, layout = cd.get("config") or {}, ld.get("layout") or {}
-    if hass is None or all(space.get("coordinate_version") == 1 for space in config.get("spaces") or []):
+    if hass is None:
         return pair
+    try:
+        spaces = config.get("spaces") or []
+        if all(isinstance(space, dict) and space.get("coordinate_version") == COORDINATE_VERSION
+               and migration_cell_cm(space) == 1 for space in spaces):
+            return pair
+    except ValueError:
+        pass  # Let the canonical conversion report the refused source below.
     # A previous graph or scalar migration snapshot is NOT this migration's
     # before-image. Keep an independent verified, content-addressed source.
     try:
@@ -618,7 +631,7 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
     except (ValueError, OSError) as err:
         _LOGGER.warning("House Plan: coordinate migration skipped; original plan retained (%s)",
                         getattr(err, "code", type(err).__name__))
-        return pair
+        return replace(pair, coordinate_failure="source_or_snapshot")
 
     previous = {key: value for key, value in ld.items() if key not in LAYOUT_STORE_CORE_KEYS}
     cr, lr = int(cd.get("rev", 0)), int(ld.get("rev", 0))
@@ -636,10 +649,10 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
         if err.recovery_pending:
             raise
         _LOGGER.warning("House Plan: coordinate migration failed; both stores restored")
-        return pair
+        return replace(pair, coordinate_failure="rolled_back")
     except ImportFailure as err:
         _LOGGER.warning("House Plan: coordinate migration rejected before writing (%s)", err.code)
-        return pair
+        return replace(pair, coordinate_failure="write_rejected")
     return ResolvedStorePair(await runtime.config_store.async_load() or {},
                              await runtime.store.async_load() or {},
                              pair.recovered_kind or "scale_migration")
@@ -647,6 +660,8 @@ async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -
 
 async def async_resolve_pending_pair(runtime: HouseplanData) -> ResolvedStorePair:
     """One locked load/write fence: recovery, then versioned canonical decode."""
+    if runtime.coordinate_recovery:
+        raise ValueError("House Plan coordinate recovery is required; the source pair is read-only")
     config_data = await runtime.config_store.async_load() or {}
     layout_data = await runtime.store.async_load() or {}
     migration_version(layout_data.get(CONFIG_MIGRATION_PASSPORT))

@@ -16,11 +16,11 @@ const ZOOM = 1.8;
 
 // ---- phase 1: prime the config cache exactly the way production does ------
 const { page, browser } = await launch();
-await page.waitForFunction(() => !!localStorage.getItem('houseplan_card_cfg_v1'), null, { timeout: 9000 });
+await page.waitForFunction(() => !!localStorage.getItem('houseplan_card_cfg_v2'), null, { timeout: 9000 });
 const cfgCaches = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage)
-  .filter(key => key === 'houseplan_card_cfg_v1' || key.startsWith('houseplan_scoped_hint_v1:'))
+  .filter(key => key === 'houseplan_card_cfg_v2' || key.startsWith('houseplan_scoped_hint_v2:'))
   .map(key => [key, localStorage.getItem(key)])));
-if (!Object.keys(cfgCaches).some(key => key.startsWith('houseplan_scoped_hint_v1:')))
+if (!Object.keys(cfgCaches).some(key => key.startsWith('houseplan_scoped_hint_v2:')))
   throw Error('Saved zoom fixture did not produce a trusted scoped hint');
 // default fit width at zoom 1 (clean LS): the yardstick for "default scale"
 const defaultFitW = await page.evaluate(() => window.__card._view.w);

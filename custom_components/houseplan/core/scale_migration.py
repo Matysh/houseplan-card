@@ -128,13 +128,24 @@ def normalize_pair(config: dict, layout: dict) -> tuple[dict, dict]:
 
 def guard_coordinate_write(candidate: dict, previous: dict | None, capability: object) -> None:
     """Fence stale writers even after they have reloaded the current revision."""
-    if not any("coordinate_version" in space for space in (previous or {}).get("spaces", [])):
+    existing = (previous or {}).get("spaces") or []
+    proposed = candidate.get("spaces", [])
+    if not isinstance(proposed, list) or not all(isinstance(space, dict) for space in proposed):
+        raise vol.Invalid("spaces must be a list of space records")
+    # Creating the first space is already a coordinate-frame write. A
+    # settings-only update with no plan does not create any geometry.
+    if not ((not existing and proposed)
+            or any("coordinate_version" in space for space in existing)):
         return
     if type(capability) is not int or capability != COORDINATE_VERSION:
         raise vol.Invalid("coordinate_api required; reload House Plan")
-    old = {s["id"]: s for s in previous["spaces"]} if previous else {}
-    for space in candidate.get("spaces", []):
+    old = {s["id"]: s for s in existing}
+    for space in proposed:
         original = old.get(space.get("id"))
         if original is None or "coordinate_version" in original:
-            if space.get("coordinate_version") != COORDINATE_VERSION or space.get("cell_cm", 1) != 1:
-                raise vol.Invalid("cannot revert centimetre coordinates")
+            try:
+                if "coordinate_version" in space and migration_cell_cm(space) == 1:
+                    continue
+            except ValueError as err:
+                raise vol.Invalid("cannot revert centimetre coordinates") from err
+            raise vol.Invalid("cannot revert centimetre coordinates")

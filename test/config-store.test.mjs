@@ -37,3 +37,20 @@ test('#434 localStorage snapshot cannot grant a server runtime capability', asyn
     else globalThis.localStorage = previous;
   }
 });
+
+test('#1848 static cards ignore a cached pair from before the coordinate cutover', async () => {
+  const previous = globalThis.localStorage;
+  const rows = new Map([
+    ['houseplan_card_cfg_v1', JSON.stringify({config:{spaces:[{id:'floor',cell_cm:5}]}, layout:{}})],
+  ]);
+  globalThis.localStorage = {getItem: key => rows.get(key) ?? null};
+  try {
+    const config = await loadFresh('coordinate-cutover');
+    assert.equal(config.cachedSnapshot(), null);
+    rows.set('houseplan_card_cfg_v2', JSON.stringify({config:{spaces:[{id:'floor',coordinate_version:1}]}, layout:{}}));
+    assert.equal(config.cachedSnapshot()?.config.spaces[0].coordinate_version, 1);
+  } finally {
+    if (previous === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous;
+  }
+});

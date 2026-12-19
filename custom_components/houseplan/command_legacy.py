@@ -37,6 +37,24 @@ async def export_special(hass, connection, msg, runtime):
             connection.send_error(msg["id"], "invalid_format", "Original migration snapshot requires full JSON")
             return
         try:
+            if runtime.coordinate_recovery and msg.get("migration_source_kind") == "scale":
+                # The failed source may not pass either current import schema
+                # or historical conversion. Keep both Store payloads exact.
+                async with runtime.write_lock:
+                    document = {
+                        "format": "houseplan-coordinate-recovery",
+                        "version": 1,
+                        "reason": runtime.coordinate_recovery,
+                        "config_data": copy.deepcopy(await runtime.config_store.async_load()),
+                        "layout_data": copy.deepcopy(await runtime.store.async_load()),
+                    }
+                if not _check_write(hass, connection) or not archive_admin(hass, connection.user):
+                    connection.send_error(msg["id"], "unauthorized", "Administrator permission was lost")
+                    return
+                connection.send_result(msg["id"], {
+                    "document": document, "filename": "houseplan-coordinate-recovery.json",
+                })
+                return
             async with runtime.write_lock:
                 saved = await runtime.store.async_load() or {}
                 if msg.get("plan_graph_migration_source") or msg.get("migration_source_kind") in {"graph", "scale"}:
