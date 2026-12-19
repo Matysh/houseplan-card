@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45275,
+  "revision": 45276,
   "nextTicket": 1062,
   "nextFence": 1062,
   "tasks": {
@@ -7414,163 +7414,25 @@
     },
     "1845": {
       "issue": 1845,
+      "branch": "codex/1845-backdrop-distance",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1845-backdrop-distance",
-      "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1061,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797699900909,
-      "reviewEntry": 2,
-      "patchId": "68f9df609bac1a8dcef7de7bdeae8d1c7cab5daa",
-      "changedFiles": [
-        "demo/smoke_backdrop_distance.mjs",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/USER-GUIDE.md",
-        "docs/USER-GUIDE.ru.md",
-        "docs/release-ledger/v2.1.3/1845.json",
-        "src/backdrop-distance.ts",
-        "src/backdrop-frame-gesture.ts",
-        "src/decor-history-restore.ts",
-        "src/editor-secondary.styles.ts",
-        "src/houseplan-card.ts",
-        "src/houseplan-editor-runtime.ts",
-        "src/i18n/de.json",
-        "src/i18n/en.json",
-        "src/i18n/fr.json",
-        "src/i18n/ru.json",
-        "test/backdrop-frame-gesture.test.mjs",
-        "test/decor-history-restore.test.mjs"
-      ],
-      "s6": {
-        "id": "20261219T170520214-5b99b96a",
-        "name": "Тесты для задачи #1845 (перед ревью)",
-        "reportPath": "/home/sergey/hp-set-1845/.git/process-next/runs/20261219T170520214-5b99b96a/report.json",
-        "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-        "status": "passed",
-        "finishedAt": "2026-12-19T17:08:47.017Z",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797699427716,
-        "entry": 1,
-        "requestId": "review:1845:1:976370bf3f367484246b491342d9b96f576741df:544ad4f854cbb395971fac4f6ead0cba00e73304",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "544ad4f854cbb395971fac4f6ead0cba00e73304",
+      "mergedSha": "435878d78800e582466da54216c937b6341d71c2",
+      "mergedAt": 1797700368832,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1845:2:68f9df609bac1a8dcef7de7bdeae8d1c7cab5daa:544ad4f854cbb395971fac4f6ead0cba00e73304",
-      "reviewMaterial": {
-        "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-        "expectedBase": "544ad4f854cbb395971fac4f6ead0cba00e73304",
-        "patchId": "68f9df609bac1a8dcef7de7bdeae8d1c7cab5daa"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1845:2:68f9df609bac1a8dcef7de7bdeae8d1c7cab5daa:544ad4f854cbb395971fac4f6ead0cba00e73304",
-        "eventId": "github:50515346253:1:tick:0:review-retry",
-        "at": 1797700160837,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1845,
-        "requestId": "review:1845:2:68f9df609bac1a8dcef7de7bdeae8d1c7cab5daa:544ad4f854cbb395971fac4f6ead0cba00e73304",
-        "kind": "code",
-        "base": "544ad4f854cbb395971fac4f6ead0cba00e73304",
-        "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-        "patchId": "68f9df609bac1a8dcef7de7bdeae8d1c7cab5daa",
-        "workflowRunId": 50515383790,
-        "workflowRunAttempt": 1,
-        "materialDigest": "b6978358843ac169b76aa7c22c53ea0d6e81fe8ece57d34ecee8a199cf7b2c47",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Повторный раунд. Блокер первого раунда устранён, оба улучшения реализованы.\n\n- **Касания.** Во время калибровки `_decorPointerDown` больше не перехватывает нажатие: сцена сама обрабатывает pan и pinch. Точка ставится только в `_markupClick`, когда `!_suppressClick` и `button === 0`, и только при попадании в повёрнутый прямоугольник подложки. Проверка попадания вынесена в общий `_backdropHit`. Это тот же «кликовый» шаблон, что и у инструмента «Линия», поэтому на телефоне можно приблизить чертёж, сдвинуть его и затем коснуться второго конца.\n- **Escape.** Обработчик в поле убран, остался один путь через `_onKey`.\n- **Пустое поле.** Без ввода нет ни ошибки, ни `aria-invalid`.\n\nМатематика калибровки, предпросмотр, одна запись истории и `planOnly` с прошлого раунда не менялись. Их оценка остаётся в силе.\n\nБлокеров нет. По коду нашлась одна мелкая неровность: на десктопе с широкой панелью свойств первый Escape на холсте снимает выделение подложки, и только второй отменяет калибровку. Она вынесена в улучшения и принятие не блокирует.",
-          "understanding": "**Задача.** Калибровка подложки по двум точкам и известной длине. Подложка масштабируется вокруг первой точки A с коэффициентом k = введённая длина / измеренная, угол и соотношение осей сохраняются. Результат — одно действие Undo/Redo, дом и устройства не затрагиваются.\n\n**Что было в раунде 1 (f094e0be).** При открытой калибровке `_decorPointerDown` ставил точку прямо на pointerdown и возвращал true. Из-за этого `_stagePointerDown` не регистрировал указатель, и pan/pinch над изображением не работали.\n\n**Что сейчас (435878d7).**\n- `_decorPointerDown` при `backdropGesture.calibration` возвращает false (`houseplan-editor-runtime.ts:4238`). Значит, `_stagePointerDown` доходит до `_pointers.set` (`houseplan-card.ts:10127-10129`). Перемещение больше 4 px или pinch выставляет `_suppressClick = true` (`:10256`, `:10264`), новое нажатие сбрасывает его в false (`:10138`).\n- Клик сцены идёт по цепочке `houseplan-card._markupClick` → `sceneGestureFromPath` → `runtime._markupClick` (`:2785-2793`). Пока калибровка открыта, эта ветка забирает клик целиком и вызывает `pickPoint` только для тапа или клика без предшествующего жеста.\n- В рамке калибровки нет ручек, а оверлей имеет `pointer-events=\"none\"`. Поэтому нажатие во время калибровки не уходит в ручную трансформацию.\n- `_backdropHit` — та же проверка попадания в повёрнутый прямоугольник, что была в старом коде для переноса. Формулы локальных координат эквивалентны, только записаны через |·| ≤ w/2.\n- Escape в поле: `inField = true`, поэтому `properties.escape` пропускается. Дальше срабатывает ветка decor, которая первой проверяет `calibration` и вызывает `cancelDistance`. Инструмент остаётся «backdrop».\n- В пустом поле `aria-invalid` и статус пустые (`:5619-5626`), кнопка «Сохранить» отключена, пока `preview === null`.\n\n**Что разобрано по исходникам:** `_decorPointerDown` целиком, `_backdropHit`, `_markupClick` (card и runtime), установка и сброс `_suppressClick` в `_stagePointerDown`/move, `_onKey` от закрытия диалогов до ветки decor Escape, `PropertiesEditor.escape`/`toolChanged`, `frameActive`/`movable`, новый smoke-сценарий касаний.",
-          "analysis": [
-            {
-              "topic": "Блокер раунда 1: сенсорный ввод точек",
-              "assessment": "Устранён, причём минимальным способом, который предлагался в прошлом раунде, и в стиле уже существующего инструмента «Линия». Нажатие во время калибровки целиком отдаётся сцене. Pinch и перетаскивание выставляют `_suppressClick`, поэтому последующий click не ставит точку. Неподвижный тап проходит в `_markupClick` и ставит точку без привязки к шагу. Отдельная ветка в начале `_markupClick` забирает клик целиком, так что во время калибровки он не уходит в LED, decorLine и прочие обработчики. Хорошо, что проверка попадания вынесена в `_backdropHit` и используется и для переноса, и для калибровки: изменение формы прямоугольника не разойдётся между двумя путями. Левый drag мышью по картинке на десктопе во время калибровки теперь панорамирует вид, а не двигает подложку. Это правильно, потому что калибровка не должна менять трансформацию до подтверждения.",
-              "evidence": "src/houseplan-editor-runtime.ts:4237-4244, 4247-4255, 2785-2793; src/houseplan-card.ts:10123-10138, 10256, 10264, 11579-11584. По словам автора, smoke demo/smoke_backdrop_distance.mjs через CDP touch проходит: pinch увеличивает изображение больше чем в 1,1 раза и не ставит маркеры, первый тап ставит A, drag сдвигает вид без B, второй тап ставит B. Эти результаты взяты из S6, сам я их не воспроизводил."
-            },
-            {
-              "topic": "Улучшение раунда 1: Escape в поле длины",
-              "assessment": "Выполнено. Keydown поля обрабатывает только Enter, Escape идёт в window-обработчик `_onKey`. Поскольку фокус в поле, `inField = true` и `properties.escape` пропускается. В ветке decor Escape первой проверяется `calibration`, поэтому отменяется только калибровка, а инструмент остаётся. Smoke проверяет это так: после Escape снова видна кнопка `backdrop-distance`, а сохранённые данные не изменились.",
-              "evidence": "src/houseplan-editor-runtime.ts:5621 (`if(e.key==='Enter')g.commitDistance()`); src/houseplan-card.ts:5033-5044, 5098-5100; demo/smoke_backdrop_distance.mjs:138-140."
-            },
-            {
-              "topic": "Escape вне поля на десктопе с широкой панелью свойств",
-              "assessment": "Это не новый дефект: строка 5044 была и раньше, просто прошлый раунд её не учёл. При `tool = backdrop` `toolChanged` выбирает подложку в «Свойствах», и на время калибровки эта выбранность сохраняется. Smoke после отмены ждёт `.hp-prop-selection`, то есть подложка остаётся выбранной. Если фокус не в поле (например, сразу после выбора A), `_onKey` сначала вызывает `properties.escape`. В широкой раскладке при `identity = backdrop` и неактивном drag он снимает выделение и возвращает true, так что до ветки калибровки управление не доходит. Пользователь нажимает Escape, а отрезок и точки остаются; отмена срабатывает только со второго раза. Данные это не портит, кнопка «Отмена» работает, Escape в поле тоже. Вывод сделан по коду, прогоном не подтверждён.",
-              "evidence": "src/houseplan-card.ts:5044 (`if (!inField && this._editorRuntime?.properties.escape(e)) return;`) расположена раньше :5100; src/editors/properties/editor.ts:410, 413-420; demo/smoke_backdrop_distance.mjs:63 (после cancel ожидается `.hp-prop-selection`)."
-            },
-            {
-              "topic": "Улучшение раунда 1: нейтральное пустое поле",
-              "assessment": "Выполнено. `aria-invalid` и текст ошибки появляются только при непустой строке без валидного preview. Пустая строка по-прежнему не даёт сохранить: preview = null, кнопка отключена. В smoke есть проверка отсутствия `aria-invalid` у пустого поля и его наличия у каждого непустого недопустимого значения.",
-              "evidence": "src/houseplan-editor-runtime.ts:5619-5626; demo/smoke_backdrop_distance.mjs:43-49."
-            },
-            {
-              "topic": "Что не менялось с раунда 1",
-              "assessment": "`backdropDistance`, `commitDistance`, `planOnly` в истории, рендер предпросмотра и модульные тесты по коду те же, что в прошлом раунде. Их положительная оценка остаётся в силе: формула вокруг A с сохранением угла и sx/sy, кодирование относительно fitInSquare, отказ без обрезания и одна запись истории. Повторно разбирать их нет оснований.",
-              "evidence": "src/backdrop-distance.ts:5-23; src/backdrop-frame-gesture.ts:47-97; src/decor-history-restore.ts:54-59; test/backdrop-frame-gesture.test.mjs, test/decor-history-restore.test.mjs."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Сделать так, чтобы Escape на холсте отменял калибровку с первого нажатия и на десктопе с широкой панелью свойств. Сейчас `properties.escape` (houseplan-card.ts:5044) срабатывает раньше проверки `calibration` (:5100) и только снимает выделение подложки. Минимальное исправление — проверять `backdropGesture.calibration` до `properties.escape`, например отдельной строкой рядом с веткой `decorLine.active` на :5041, или возвращать false из `PropertiesEditor.escape` при активной калибровке. Выгода: Escape, кнопка «Отмена» и Escape в поле ведут себя одинаково, а выделение подложки после отмены сохраняется. Цена — одна-две строки и шаг в smoke_backdrop_distance на ширине 1640: клик по холсту, Escape, затем проверка, что маркеры исчезли и `.hp-prop-selection` на месте."
-          ],
-          "boundaries": "Сборку, модульные тесты и браузерные сценарии я не запускал (S7). Использованы результаты S6:\n- квитанция «Тесты для задачи #1845 (перед ревью)» со статусом passed на 435878d7;\n- отчёт автора: компиляция, 8 файлов Node, сборка, smoke_backdrop_guard, smoke_backdrop и два прогона расширенного smoke_backdrop_distance;\n- ручная проверка касаний на 360 px в Chromium.\n\nВыводы о путях pointerdown, click и Escape сделаны по исходникам `houseplan-card.ts` и `houseplan-editor-runtime.ts`. Наблюдение про двойной Escape на десктопе — тоже чтение кода, прогоном не подтверждено.\n\nНе проверено:\n- реальное устройство и пользовательский HA (вынесено в Matysh/houseplan-e2e#223);\n- ветка codex/1840-backdrop-distance: её нет в материале.\n\nНеизменённые с раунда 1 части (формула, история, рендер) повторно разобраны не полностью: опираюсь на прошлый разбор и на то, что их код не изменился."
-        },
-        "usage": {
-          "input_tokens": 24,
-          "cache_creation_input_tokens": 87143,
-          "cache_read_input_tokens": 742675,
-          "output_tokens": 8976,
-          "output_tokens_details": {
-            "thinking_tokens": 2739
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 87143,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nПовторный раунд. Блокер первого раунда устранён, оба улучшения реализованы.\n\n- **Касания.** Во время калибровки `_decorPointerDown` больше не перехватывает нажатие: сцена сама обрабатывает pan и pinch. Точка ставится только в `_markupClick`, когда `!_suppressClick` и `button === 0`, и только при попадании в повёрнутый прямоугольник подложки. Проверка попадания вынесена в общий `_backdropHit`. Это тот же «кликовый» шаблон, что и у инструмента «Линия», поэтому на телефоне можно приблизить чертёж, сдвинуть его и затем коснуться второго конца.\n- **Escape.** Обработчик в поле убран, остался один путь через `_onKey`.\n- **Пустое поле.** Без ввода нет ни ошибки, ни `aria-invalid`.\n\nМатематика калибровки, предпросмотр, одна запись истории и `planOnly` с прошлого раунда не менялись. Их оценка остаётся в силе.\n\nБлокеров нет. По коду нашлась одна мелкая неровность: на десктопе с широкой панелью свойств первый Escape на холсте снимает выделение подложки, и только второй отменяет калибровку. Она вынесена в улучшения и принятие не блокирует.\n\n## Понимание решения\n\n**Задача.** Калибровка подложки по двум точкам и известной длине. Подложка масштабируется вокруг первой точки A с коэффициентом k = введённая длина / измеренная, угол и соотношение осей сохраняются. Результат — одно действие Undo/Redo, дом и устройства не затрагиваются.\n\n**Что было в раунде 1 (f094e0be).** При открытой калибровке `_decorPointerDown` ставил точку прямо на pointerdown и возвращал true. Из-за этого `_stagePointerDown` не регистрировал указатель, и pan/pinch над изображением не работали.\n\n**Что сейчас (435878d7).**\n- `_decorPointerDown` при `backdropGesture.calibration` возвращает false (`houseplan-editor-runtime.ts:4238`). Значит, `_stagePointerDown` доходит до `_pointers.set` (`houseplan-card.ts:10127-10129`). Перемещение больше 4 px или pinch выставляет `_suppressClick = true` (`:10256`, `:10264`), новое нажатие сбрасывает его в false (`:10138`).\n- Клик сцены идёт по цепочке `houseplan-card._markupClick` → `sceneGestureFromPath` → `runtime._markupClick` (`:2785-2793`). Пока калибровка открыта, эта ветка забирает клик целиком и вызывает `pickPoint` только для тапа или клика без предшествующего жеста.\n- В рамке калибровки нет ручек, а оверлей имеет `pointer-events=\"none\"`. Поэтому нажатие во время калибровки не уходит в ручную трансформацию.\n- `_backdropHit` — та же проверка попадания в повёрнутый прямоугольник, что была в старом коде для переноса. Формулы локальных координат эквивалентны, только записаны через |·| ≤ w/2.\n- Escape в поле: `inField = true`, поэтому `properties.escape` пропускается. Дальше срабатывает ветка decor, которая первой проверяет `calibration` и вызывает `cancelDistance`. Инструмент остаётся «backdrop».\n- В пустом поле `aria-invalid` и статус пустые (`:5619-5626`), кнопка «Сохранить» отключена, пока `preview === null`.\n\n**Что разобрано по исходникам:** `_decorPointerDown` целиком, `_backdropHit`, `_markupClick` (card и runtime), установка и сброс `_suppressClick` в `_stagePointerDown`/move, `_onKey` от закрытия диалогов до ветки decor Escape, `PropertiesEditor.escape`/`toolChanged`, `frameActive`/`movable`, новый smoke-сценарий касаний.\n\n## Разбор решения\n\n### Блокер раунда 1: сенсорный ввод точек\n\nУстранён, причём минимальным способом, который предлагался в прошлом раунде, и в стиле уже существующего инструмента «Линия». Нажатие во время калибровки целиком отдаётся сцене. Pinch и перетаскивание выставляют `_suppressClick`, поэтому последующий click не ставит точку. Неподвижный тап проходит в `_markupClick` и ставит точку без привязки к шагу. Отдельная ветка в начале `_markupClick` забирает клик целиком, так что во время калибровки он не уходит в LED, decorLine и прочие обработчики. Хорошо, что проверка попадания вынесена в `_backdropHit` и используется и для переноса, и для калибровки: изменение формы прямоугольника не разойдётся между двумя путями. Левый drag мышью по картинке на десктопе во время калибровки теперь панорамирует вид, а не двигает подложку. Это правильно, потому что калибровка не должна менять трансформацию до подтверждения.\n\nОснование: src/houseplan-editor-runtime.ts:4237-4244, 4247-4255, 2785-2793; src/houseplan-card.ts:10123-10138, 10256, 10264, 11579-11584. По словам автора, smoke demo/smoke_backdrop_distance.mjs через CDP touch проходит: pinch увеличивает изображение больше чем в 1,1 раза и не ставит маркеры, первый тап ставит A, drag сдвигает вид без B, второй тап ставит B. Эти результаты взяты из S6, сам я их не воспроизводил.\n\n### Улучшение раунда 1: Escape в поле длины\n\nВыполнено. Keydown поля обрабатывает только Enter, Escape идёт в window-обработчик `_onKey`. Поскольку фокус в поле, `inField = true` и `properties.escape` пропускается. В ветке decor Escape первой проверяется `calibration`, поэтому отменяется только калибровка, а инструмент остаётся. Smoke проверяет это так: после Escape снова видна кнопка `backdrop-distance`, а сохранённые данные не изменились.\n\nОснование: src/houseplan-editor-runtime.ts:5621 (`if(e.key==='Enter')g.commitDistance()`); src/houseplan-card.ts:5033-5044, 5098-5100; demo/smoke_backdrop_distance.mjs:138-140.\n\n### Escape вне поля на десктопе с широкой панелью свойств\n\nЭто не новый дефект: строка 5044 была и раньше, просто прошлый раунд её не учёл. При `tool = backdrop` `toolChanged` выбирает подложку в «Свойствах», и на время калибровки эта выбранность сохраняется. Smoke после отмены ждёт `.hp-prop-selection`, то есть подложка остаётся выбранной. Если фокус не в поле (например, сразу после выбора A), `_onKey` сначала вызывает `properties.escape`. В широкой раскладке при `identity = backdrop` и неактивном drag он снимает выделение и возвращает true, так что до ветки калибровки управление не доходит. Пользователь нажимает Escape, а отрезок и точки остаются; отмена срабатывает только со второго раза. Данные это не портит, кнопка «Отмена» работает, Escape в поле тоже. Вывод сделан по коду, прогоном не подтверждён.\n\nОснование: src/houseplan-card.ts:5044 (`if (!inField && this._editorRuntime?.properties.escape(e)) return;`) расположена раньше :5100; src/editors/properties/editor.ts:410, 413-420; demo/smoke_backdrop_distance.mjs:63 (после cancel ожидается `.hp-prop-selection`).\n\n### Улучшение раунда 1: нейтральное пустое поле\n\nВыполнено. `aria-invalid` и текст ошибки появляются только при непустой строке без валидного preview. Пустая строка по-прежнему не даёт сохранить: preview = null, кнопка отключена. В smoke есть проверка отсутствия `aria-invalid` у пустого поля и его наличия у каждого непустого недопустимого значения.\n\nОснование: src/houseplan-editor-runtime.ts:5619-5626; demo/smoke_backdrop_distance.mjs:43-49.\n\n### Что не менялось с раунда 1\n\n`backdropDistance`, `commitDistance`, `planOnly` в истории, рендер предпросмотра и модульные тесты по коду те же, что в прошлом раунде. Их положительная оценка остаётся в силе: формула вокруг A с сохранением угла и sx/sy, кодирование относительно fitInSquare, отказ без обрезания и одна запись истории. Повторно разбирать их нет оснований.\n\nОснование: src/backdrop-distance.ts:5-23; src/backdrop-frame-gesture.ts:47-97; src/decor-history-restore.ts:54-59; test/backdrop-frame-gesture.test.mjs, test/decor-history-restore.test.mjs.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Сделать так, чтобы Escape на холсте отменял калибровку с первого нажатия и на десктопе с широкой панелью свойств. Сейчас `properties.escape` (houseplan-card.ts:5044) срабатывает раньше проверки `calibration` (:5100) и только снимает выделение подложки. Минимальное исправление — проверять `backdropGesture.calibration` до `properties.escape`, например отдельной строкой рядом с веткой `decorLine.active` на :5041, или возвращать false из `PropertiesEditor.escape` при активной калибровке. Выгода: Escape, кнопка «Отмена» и Escape в поле ведут себя одинаково, а выделение подложки после отмены сохраняется. Цена — одна-две строки и шаг в smoke_backdrop_distance на ширине 1640: клик по холсту, Escape, затем проверка, что маркеры исчезли и `.hp-prop-selection` на месте.\n\n## Границы анализа\n\nСборку, модульные тесты и браузерные сценарии я не запускал (S7). Использованы результаты S6:\n- квитанция «Тесты для задачи #1845 (перед ревью)» со статусом passed на 435878d7;\n- отчёт автора: компиляция, 8 файлов Node, сборка, smoke_backdrop_guard, smoke_backdrop и два прогона расширенного smoke_backdrop_distance;\n- ручная проверка касаний на 360 px в Chromium.\n\nВыводы о путях pointerdown, click и Escape сделаны по исходникам `houseplan-card.ts` и `houseplan-editor-runtime.ts`. Наблюдение про двойной Escape на десктопе — тоже чтение кода, прогоном не подтверждено.\n\nНе проверено:\n- реальное устройство и пользовательский HA (вынесено в Matysh/houseplan-e2e#223);\n- ветка codex/1840-backdrop-distance: её нет в материале.\n\nНеизменённые с раунда 1 части (формула, история, рендер) повторно разобраны не полностью: опираюсь на прошлый разбор и на то, что их код не изменился.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 544ad4f854cbb395971fac4f6ead0cba00e73304 → 435878d78800e582466da54216c937b6341d71c2\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1845, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nВ «Подложка» → инструмент изображения добавлена калибровка по двум точкам. На изображении чертится отрезок, ввод в метрах или футах с точкой или запятой сразу меняет предпросмотр самой картинки. Отмена не записывает данные, подтверждение создаёт одно действие истории. Ручная трансформация сохранена.\n\n### Решение и риски\nВзята за основу начатая для #1840 калибровка, адаптирована к общим единицам #1842–1843 и независимому шагу #1844. Берём точки плана до привязки и масштабируем вокруг первой точки с сохранением угла и соотношения растяжений. Кодируем смещение относительно вписанного прямоугольника. Проверяем различимость точек на экране и допустимость всей трансформации, без принудительного обрезания. Запись соответствует точности хранилища. На старой схеме отмена изменения только подложки больше не обновляет стены, иначе повтор терял прежний граф. Смешанные и физические действия остаются за прежними проверками.\n\n### Проверки и ограничения\nВ WSL проверены 30°/90°, 2:1 и 1:2, смещения, повторная калибровка, обе системы единиц, предельные и недопустимые значения, история, локализации. Браузер: smoke_backdrop_distance (29°, независимые растяжения, отмена, зум, шаг 1 м, диагональ 3,85 м, Undo/Redo, загрузка нового документа из сохранённого ответа), smoke_backdrop_guard и smoke_decor_creation_selection. Сквозная местная проверка: normalize_pair старого синтетического плана без cell_cm → повторное преобразование → редактор → калибровка при крупном шаге → история → reload. Сравнение графа, остальных полей пространства и раскладки без учёта порядка ключей. Для плана с прежней клеткой 2,54 см повторено с вводом 8,25 фута и шагом 3 фута. Оба варианта прошли. На время предпросмотра снята рамка старой позиции, после отмены она возвращается. Это не проверка на пользовательском HA. Сценарий HA перед бетой: Matysh/houseplan-e2e#223.\n\nПроверка узкой вёрстки 360 px: точный ввод и обе кнопки подтверждения/отмены видны без прокрутки, ручная рамка отсутствует в превью и возвращается после отмены. Инструкции EN и RU сверены. На совместной ветке полный серверный набор в WSL 4143 passed / 1 skipped (нет закрытой фикстуры #280), плюс 30 файлов Node и повтор обоих сквозных сценариев после переноса веток.\n\nВ последней локальной выборке после исправления мобильной вёрстки 31 файл Node и 5 браузерных сценариев прошли, мобильный ввод проверен в английском и русском интерфейсах.\n\n### Исправления по предыдущему ревью\n\n[Раунд 1](https://github.com/Matysh/houseplan-card/issues/1845#issuecomment-7871004107), материал f094e0bede5b0bb3bf12aee66bb65e9e8dd82436.\n- Выбор точек больше не перехватывает pointerdown. Навигация обрабатывает pan и pinch. Выбор происходит в _markupClick только без _suppressClick и внутри повёрнутого прямоугольника. Проверка попадания общая с ручным переносом.\n- У Escape один обработчик. У пустого ввода нет ошибки до начала ввода, запись по-прежнему недоступна.\n- WSL: компиляция, 8 файлов Node, сборка, smoke_backdrop_guard, smoke_backdrop и два успешных запуска расширенного smoke_backdrop_distance. На 360 px через Chromium touch проверены изменение масштаба без установки точек, касание A, перенос вида без установки B, касание B, Escape без выхода из инструмента, сохранность данных. У пустого поля проверено отсутствие aria-invalid, у непустого ошибочного — его наличие.\n```\n\n</details>\n",
-        "createdAt": "2026-12-19T17:12:17.807Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1845,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1845",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nВ «Подложка» → инструмент изображения добавлена калибровка по двум точкам. На изображении чертится отрезок, ввод в метрах или футах с точкой или запятой сразу меняет предпросмотр самой картинки. Отмена не записывает данные, подтверждение создаёт одно действие истории. Ручная трансформация сохранена.\n\n### Решение и риски\nВзята за основу начатая для #1840 калибровка, адаптирована к общим единицам #1842–1843 и независимому шагу #1844. Берём точки плана до привязки и масштабируем вокруг первой точки с сохранением угла и соотношения растяжений. Кодируем смещение относительно вписанного прямоугольника. Проверяем различимость точек на экране и допустимость всей трансформации, без принудительного обрезания. Запись соответствует точности хранилища. На старой схеме отмена изменения только подложки больше не обновляет стены, иначе повтор терял прежний граф. Смешанные и физические действия остаются за прежними проверками.\n\n### Проверки и ограничения\nВ WSL проверены 30°/90°, 2:1 и 1:2, смещения, повторная калибровка, обе системы единиц, предельные и недопустимые значения, история, локализации. Браузер: smoke_backdrop_distance (29°, независимые растяжения, отмена, зум, шаг 1 м, диагональ 3,85 м, Undo/Redo, загрузка нового документа из сохранённого ответа), smoke_backdrop_guard и smoke_decor_creation_selection. Сквозная местная проверка: normalize_pair старого синтетического плана без cell_cm → повторное преобразование → редактор → калибровка при крупном шаге → история → reload. Сравнение графа, остальных полей пространства и раскладки без учёта порядка ключей. Для плана с прежней клеткой 2,54 см повторено с вводом 8,25 фута и шагом 3 фута. Оба варианта прошли. На время предпросмотра снята рамка старой позиции, после отмены она возвращается. Это не проверка на пользовательском HA. Сценарий HA перед бетой: Matysh/houseplan-e2e#223.\n\nПроверка узкой вёрстки 360 px: точный ввод и обе кнопки подтверждения/отмены видны без прокрутки, ручная рамка отсутствует в превью и возвращается после отмены. Инструкции EN и RU сверены. На совместной ветке полный серверный набор в WSL 4143 passed / 1 skipped (нет закрытой фикстуры #280), плюс 30 файлов Node и повтор обоих сквозных сценариев после переноса веток.\n\nВ последней локальной выборке после исправления мобильной вёрстки 31 файл Node и 5 браузерных сценариев прошли, мобильный ввод проверен в английском и русском интерфейсах.\n\n### Исправления по предыдущему ревью\n\n[Раунд 1](https://github.com/Matysh/houseplan-card/issues/1845#issuecomment-7871004107), материал f094e0bede5b0bb3bf12aee66bb65e9e8dd82436.\n- Выбор точек больше не перехватывает pointerdown. Навигация обрабатывает pan и pinch. Выбор происходит в _markupClick только без _suppressClick и внутри повёрнутого прямоугольника. Проверка попадания общая с ручным переносом.\n- У Escape один обработчик. У пустого ввода нет ошибки до начала ввода, запись по-прежнему недоступна.\n- WSL: компиляция, 8 файлов Node, сборка, smoke_backdrop_guard, smoke_backdrop и два успешных запуска расширенного smoke_backdrop_distance. На 360 px через Chromium touch проверены изменение масштаба без установки точек, касание A, перенос вида без установки B, касание B, Escape без выхода из инструмента, сохранность данных. У пустого поля проверено отсутствие aria-invalid, у непустого ошибочного — его наличие."
-        },
-        "artifactId": 17320697084,
-        "runId": 50515383790,
-        "runAttempt": 1,
-        "completedAt": "2026-12-19T17:12:21Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50515383790",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "544ad4f854cbb395971fac4f6ead0cba00e73304"
+      "devBuild": {
+        "status": "pending"
       }
     }
   },
@@ -8514,140 +8376,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1845,
-    "worker": "finish",
-    "token": "1061:finish:5c5e3c23-ec10-4a79-bdaa-b73654eaab28:finish:1:admit",
-    "fence": 1061,
-    "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-    "expectedBase": "544ad4f854cbb395971fac4f6ead0cba00e73304",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797699905512,
-    "expiresAt": 1797703966040,
-    "patchId": "68f9df609bac1a8dcef7de7bdeae8d1c7cab5daa",
-    "reviewRequest": "review:1845:2:68f9df609bac1a8dcef7de7bdeae8d1c7cab5daa:544ad4f854cbb395971fac4f6ead0cba00e73304"
-  },
+  "active": null,
   "events": {
-    "finish:e18e2584-534f-4a98-97cb-2064f8faf38c:finish:2:synchronized": {
-      "digest": "803f84e02137b3a13d72c49cc2801c972bc0811645e6d7e8a8ed48ad0e204292",
-      "issue": 1845
-    },
-    "finish:50b274a1-7c9f-4324-9453-a13a65dbcb41": {
-      "digest": "a4549b926809deaebc43477dc651adccf74074fcdca5155821de353f1289dba0",
-      "issue": 1845
-    },
-    "finish:aa5ce64f-c3d4-4f1b-981c-244000497a16": {
-      "digest": "d0028c3d6e48445c50280dde7197b9e186eb2ce44349ac2bed82b868acd06097",
-      "issue": 1845
-    },
-    "dev-build:50512772041:1:webhook": {
-      "digest": "ba56fef50e75d0b348383db039427205ec268a0a2e25db78286a27cc1e57a18b",
-      "issue": 1845
-    },
-    "dev-build:50512772041:1:webhook:b8f28348-9173-40f0-8877-0ab62fd9dcb4:delivered": {
-      "digest": "d73a92d00e9e86b3f6296ae3f013e2795495fff152fc0b2d50e269a5491695d0",
-      "issue": 1845
-    },
-    "finish:cb678b3d-2790-44cc-830a-de4e1f3a8bed": {
-      "digest": "d100117b025539e792d6db1e84e5fbe8b269c117b1a87a74cb4ece6a684b0aba",
-      "issue": 1845
-    },
-    "finish:e18e2584-534f-4a98-97cb-2064f8faf38c:finish:3:s6-label": {
-      "digest": "d8221456bf6347f88234f1de144fabeaf788301b51e7e31512c269cfa73140d8",
-      "issue": 1845
-    },
-    "finish:e18e2584-534f-4a98-97cb-2064f8faf38c:finish:4:review-requested": {
-      "digest": "12c0c27d266befc627baa58dbf274536e1254121c869154278e568c403409d8e",
-      "issue": 1845
-    },
-    "github:50513418136:1:tick:0:review-retry": {
-      "digest": "dd6fbc9f8ba4fb5554d1f44008192ad975d52be00390e5b6635e51c824828812",
-      "issue": 1845
-    },
-    "github:50513418136:1:completions:message:99265c0700ebf3ea90a3afe72a1c099a1177c9031059a16a9ff4750ebfea2ad4": {
-      "digest": "738097130aaced68cc40f99011caba89235a92bcbb95aea2586b3ffd5f3b0efa",
-      "issue": 1845
-    },
-    "github:50513418136:1:completions:message:361741b0312db8d0404aa2a4da54a6cf5c2296f30cd242c4f40d9b7b4e98f043": {
-      "digest": "d58584e8fac0a8a575e0b706d7c70495fe138079c4b37000e2cfbb96adfe0219",
-      "issue": 1845
-    },
-    "github:50513418136:1:completions:message:f452a6dd7b82c4f0e7d1b454561e72b622d81b5d2cdba8387c7341d1dd1591ea": {
-      "digest": "ff35c9ead8aaa53970ba1118c77dd2e3f49fb1d32380b40d1ada0fad8dd8fa31",
-      "issue": 1845
-    },
-    "github:50513418136:1:completions:message:0ba59e94e6455e2b5746437bc95fe00bbda2989e65ba240eb2b9aa3e75210b75": {
-      "digest": "dad31403afd48b3725022b5007dc963dc99b672fc732b4c64d00d305fc76fc29",
-      "issue": 1845
-    },
-    "github:50514053282:1:tick:0:review-presentation": {
-      "digest": "e77d31127b1f00ea4909bcd6573ad2350c9a391145919eebaedf0d54518706be",
-      "issue": 1845
-    },
-    "github:50514053282:1:tick:0:return": {
-      "digest": "da6ec90c49c84dfa3e0b2a59e259cf4a44b9b48c3ef7b2f4e816b554a832cec1",
-      "issue": 1845
-    },
-    "github:50514053282:1:tick:0:return-label": {
-      "digest": "2039d30377c50783583f25fb7650340c3b1dd6315012c638025fe5c21e570113",
-      "issue": 1845
-    },
-    "github:50514053282:1:completions:report:75ab7fa818f1aee48ea185eb7cb47d7c5a736c3e888b38ee28d6b53f23d412fd": {
-      "digest": "a3de26cffd47f3b8d83203849bbf2e4e390f2e26ff94240b93ce8c4900d9bad7",
-      "issue": 1845
-    },
-    "github:50514053282:1:completions:metadata:e06126cb-c29b-46a3-9b28-f2ce793c639a:task-notice:1845::": {
-      "digest": "cc55f95f27f33f1733a096b21814e41fe675774b367a34f9b75125cdc6e4af06",
-      "issue": 1845
-    },
-    "finish:5c5e3c23-ec10-4a79-bdaa-b73654eaab28:finish:2:synchronized": {
-      "digest": "fd14f36cb5d3a3b4727597f88f9b4f5ea00fc937d4f0ddceb365eb8ec8e9e66d",
-      "issue": 1845
-    },
-    "finish:24d43f29-71a7-4edb-a643-576a66f41442": {
-      "digest": "4df430be072691ef9506531872b13d397f06df1e7565dfc13713fc8e40da0d7f",
-      "issue": 1845
-    },
-    "finish:889baf29-d0f0-4213-8338-f422e9dfa754": {
-      "digest": "0dee05a0d5da656f1c07daec180b3de14d58006561469dfcdcb78518e41c5ebc",
-      "issue": 1845
-    },
-    "finish:708feba9-6d93-4386-9f05-7a772c74faa3": {
-      "digest": "d4e530d2e8e92813d0501d2ba8e44fcdc9845d98dcc72c4ae903e3b24ed0a17f",
-      "issue": 1845
-    },
-    "finish:5c5e3c23-ec10-4a79-bdaa-b73654eaab28:finish:3:s6-label": {
-      "digest": "3bf2c3c8cc15c91efbc1ba948490a78c3710a37265005b43cf0704f26f48b050",
-      "issue": 1845
-    },
-    "finish:5c5e3c23-ec10-4a79-bdaa-b73654eaab28:finish:4:review-requested": {
-      "digest": "fd923257b13c87306c662d257640a36cf13502fcb8e12d3ae1a4377819ff034c",
-      "issue": 1845
-    },
-    "github:50515346253:1:tick:0:review-retry": {
-      "digest": "852b0366eefee57cd5177f1713159ae9a3a0cbd5deada0dae572557da3622375",
-      "issue": 1845
-    },
-    "github:50515346253:1:completions:message:3113d549e6b7a4809c9fed7d47d8b5601f622f9ca98423c46ef565c1c2eb0ec4": {
-      "digest": "83542e09b1672757b66b47d24655d3de19f9a36bf948238f4e80360284562d35",
-      "issue": 1845
-    },
-    "github:50515346253:1:completions:message:11fa291116e6d6c1eedd3d753291b84e4f63a686d813b5fffd1c008249d410a2": {
-      "digest": "2ddf3703a782aa2bd23dfaabac6647d8282226becb6887a7b4000cae9675d99a",
-      "issue": 1845
-    },
-    "github:50515346253:1:completions:message:83bca079419242e10bb05ad0238b29377e04b5cd3158d383c8dd60d8d0e0aabe": {
-      "digest": "fb9a766ac9abb212640c8693da9fafc129f500f63f5a1aeb6349accb3844e3b8",
-      "issue": 1845
-    },
-    "github:50515729321:1:tick:0:review-presentation": {
-      "digest": "89eab066a68380fd91b9d9820aee4221d782fa46eb3e34e6d1fd9a6ff2e73da6",
-      "issue": 1845
-    },
-    "github:50515729321:1:tick:0:review-complete": {
-      "digest": "165fe01218caf8ff007ffd0515e281aedef5b392c8f11f6497b70165bd7caf4c",
-      "issue": 1845
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8674,142 +8404,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:e18e2584-534f-4a98-97cb-2064f8faf38c": {
-      "digest": "9b8f31e667e168d726f78f3f6835393661aacf2569204a20616f39bda33dcec2",
-      "issue": 1845,
-      "message": {
-        "kind": "queued",
-        "issue": 1845,
-        "at": 1797698795280,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
-        "delivered": true
-      }
-    },
-    "finish:e18e2584-534f-4a98-97cb-2064f8faf38c:finish:1:admit": {
-      "digest": "7212ea3bd3652a952f4d2c9035837952cad5ad94dd11028fd0b7ff846ee6364d",
-      "issue": 1845,
-      "message": {
-        "kind": "admitted",
-        "issue": 1845,
-        "at": 1797698799638,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:e18e2584-534f-4a98-97cb-2064f8faf38c:finish:3:s6-complete": {
-      "digest": "eee01cae01e0d47a7291071bc1f892d9316ea6759c8261f208d5df2d056f47a9",
-      "issue": 1845,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1845,
-        "at": 1797699023122,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
-        "phase": "review",
-        "evidence": {
-          "id": "20261219T164655458-f6600d48",
-          "name": "Тесты для задачи #1845 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1845/.git/process-next/runs/20261219T164655458-f6600d48/report.json",
-          "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
-          "status": "passed",
-          "finishedAt": "2026-12-19T16:50:21.711Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nВ «Подложка» → инструмент изображения добавлена калибровка по двум точкам. На изображении чертится отрезок, ввод в метрах или футах с точкой или запятой сразу меняет предпросмотр самой картинки. Отмена не записывает данные, подтверждение создаёт одно действие истории. Ручная трансформация сохранена.\n\n### Решение и риски\nВзята за основу начатая для #1840 калибровка, адаптирована к общим единицам #1842–1843 и независимому шагу #1844. Берём точки плана до привязки и масштабируем вокруг первой точки с сохранением угла и соотношения растяжений. Кодируем смещение относительно вписанного прямоугольника. Проверяем различимость точек на экране и допустимость всей трансформации, без принудительного обрезания. Запись соответствует точности хранилища. На старой схеме отмена изменения только подложки больше не обновляет стены, иначе повтор терял прежний граф. Смешанные и физические действия остаются за прежними проверками.\n\n### Проверки и ограничения\nВ WSL проверены 30°/90°, 2:1 и 1:2, смещения, повторная калибровка, обе системы единиц, предельные и недопустимые значения, история, локализации. Браузер: smoke_backdrop_distance (29°, независимые растяжения, отмена, зум, шаг 1 м, диагональ 3,85 м, Undo/Redo, загрузка нового документа из сохранённого ответа), smoke_backdrop_guard и smoke_decor_creation_selection. Сквозная местная проверка: normalize_pair старого синтетического плана без cell_cm → повторное преобразование → редактор → калибровка при крупном шаге → история → reload. Сравнение графа, остальных полей пространства и раскладки без учёта порядка ключей. Для плана с прежней клеткой 2,54 см повторено с вводом 8,25 фута и шагом 3 фута. Оба варианта прошли. На время предпросмотра снята рамка старой позиции, после отмены она возвращается. Это не проверка на пользовательском HA. Сценарий HA перед бетой: Matysh/houseplan-e2e#223.\n\nПроверка узкой вёрстки 360 px: точный ввод и обе кнопки подтверждения/отмены видны без прокрутки, ручная рамка отсутствует в превью и возвращается после отмены. Инструкции EN и RU сверены. На совместной ветке полный серверный набор в WSL 4143 passed / 1 skipped (нет закрытой фикстуры #280), плюс 30 файлов Node и повтор обоих сквозных сценариев после переноса веток.\n\nВ последней локальной выборке после исправления мобильной вёрстки 31 файл Node и 5 браузерных сценариев прошли, мобильный ввод проверен в английском и русском интерфейсах.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
-    "finish:5c5e3c23-ec10-4a79-bdaa-b73654eaab28": {
-      "digest": "efd678bb06f456984045a75b80dd583cca22916bc28be093daf637e06d64d297",
-      "issue": 1845,
-      "message": {
-        "kind": "queued",
-        "issue": 1845,
-        "at": 1797699900909,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-        "evidence": {
-          "id": "20261219T164655458-f6600d48",
-          "name": "Тесты для задачи #1845 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1845/.git/process-next/runs/20261219T164655458-f6600d48/report.json",
-          "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
-          "status": "passed",
-          "finishedAt": "2026-12-19T16:50:21.711Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:5c5e3c23-ec10-4a79-bdaa-b73654eaab28:finish:1:admit": {
-      "digest": "f5becadbfc36286e56d1be6a48f586f6bae6908daf0b8b6fa2f527e1048682af",
-      "issue": 1845,
-      "message": {
-        "kind": "admitted",
-        "issue": 1845,
-        "at": 1797699905512,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261219T164655458-f6600d48",
-          "name": "Тесты для задачи #1845 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1845/.git/process-next/runs/20261219T164655458-f6600d48/report.json",
-          "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
-          "status": "passed",
-          "finishedAt": "2026-12-19T16:50:21.711Z",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:5c5e3c23-ec10-4a79-bdaa-b73654eaab28:finish:3:s6-complete": {
-      "digest": "500edb9dc1b21a96a4b54cc933c32ec16d0a31210403c28e5e30c05b098c1c87",
-      "issue": 1845,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1845,
-        "at": 1797700128096,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-        "phase": "review",
-        "evidence": {
-          "id": "20261219T170520214-5b99b96a",
-          "name": "Тесты для задачи #1845 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1845/.git/process-next/runs/20261219T170520214-5b99b96a/report.json",
-          "materialSha": "435878d78800e582466da54216c937b6341d71c2",
-          "status": "passed",
-          "finishedAt": "2026-12-19T17:08:47.017Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "### Цель и результат\nВ «Подложка» → инструмент изображения добавлена калибровка по двум точкам. На изображении чертится отрезок, ввод в метрах или футах с точкой или запятой сразу меняет предпросмотр самой картинки. Отмена не записывает данные, подтверждение создаёт одно действие истории. Ручная трансформация сохранена.\n\n### Решение и риски\nВзята за основу начатая для #1840 калибровка, адаптирована к общим единицам #1842–1843 и независимому шагу #1844. Берём точки плана до привязки и масштабируем вокруг первой точки с сохранением угла и соотношения растяжений. Кодируем смещение относительно вписанного прямоугольника. Проверяем различимость точек на экране и допустимость всей трансформации, без принудительного обрезания. Запись соответствует точности хранилища. На старой схеме отмена изменения только подложки больше не обновляет стены, иначе повтор терял прежний граф. Смешанные и физические действия остаются за прежними проверками.\n\n### Проверки и ограничения\nВ WSL проверены 30°/90°, 2:1 и 1:2, смещения, повторная калибровка, обе системы единиц, предельные и недопустимые значения, история, локализации. Браузер: smoke_backdrop_distance (29°, независимые растяжения, отмена, зум, шаг 1 м, диагональ 3,85 м, Undo/Redo, загрузка нового документа из сохранённого ответа), smoke_backdrop_guard и smoke_decor_creation_selection. Сквозная местная проверка: normalize_pair старого синтетического плана без cell_cm → повторное преобразование → редактор → калибровка при крупном шаге → история → reload. Сравнение графа, остальных полей пространства и раскладки без учёта порядка ключей. Для плана с прежней клеткой 2,54 см повторено с вводом 8,25 фута и шагом 3 фута. Оба варианта прошли. На время предпросмотра снята рамка старой позиции, после отмены она возвращается. Это не проверка на пользовательском HA. Сценарий HA перед бетой: Matysh/houseplan-e2e#223.\n\nПроверка узкой вёрстки 360 px: точный ввод и обе кнопки подтверждения/отмены видны без прокрутки, ручная рамка отсутствует в превью и возвращается после отмены. Инструкции EN и RU сверены. На совместной ветке полный серверный набор в WSL 4143 passed / 1 skipped (нет закрытой фикстуры #280), плюс 30 файлов Node и повтор обоих сквозных сценариев после переноса веток.\n\nВ последней локальной выборке после исправления мобильной вёрстки 31 файл Node и 5 браузерных сценариев прошли, мобильный ввод проверен в английском и русском интерфейсах.\n\n### Исправления по предыдущему ревью\n\n[Раунд 1](https://github.com/Matysh/houseplan-card/issues/1845#issuecomment-7871004107), материал f094e0bede5b0bb3bf12aee66bb65e9e8dd82436.\n- Выбор точек больше не перехватывает pointerdown. Навигация обрабатывает pan и pinch. Выбор происходит в _markupClick только без _suppressClick и внутри повёрнутого прямоугольника. Проверка попадания общая с ручным переносом.\n- У Escape один обработчик. У пустого ввода нет ошибки до начала ввода, запись по-прежнему недоступна.\n- WSL: компиляция, 8 файлов Node, сборка, smoke_backdrop_guard, smoke_backdrop и два успешных запуска расширенного smoke_backdrop_distance. На 360 px через Chromium touch проверены изменение масштаба без установки точек, касание A, перенос вида без установки B, касание B, Escape без выхода из инструмента, сохранность данных. У пустого поля проверено отсутствие aria-invalid, у непустого ошибочного — его наличие.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
