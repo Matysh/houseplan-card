@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 44615,
-  "nextTicket": 1050,
+  "revision": 44616,
+  "nextTicket": 1051,
   "nextFence": 1050,
   "tasks": {
     "934": {
@@ -7388,6 +7388,20 @@
         "sourceSha": "dda9b8120f8b7e40a5b66698f729c9482ae46f99"
       }
     },
+    "1836": {
+      "issue": 1836,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1836-wall-light",
+      "materialSha": "98c2bbba176cbe00f005e26dfad950d098384a8e",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1050,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797669593035,
+      "reviewEntry": 1
+    },
     "1837": {
       "issue": 1837,
       "branch": "fix/mutation-1837",
@@ -8351,7 +8365,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1836
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8381,6 +8397,19 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "finish:2b2a43f9-32ed-4ee8-a455-aa6287aa2661": {
+      "digest": "ba0e2a2b366ef30704199c471a0fd80e4140d8285a92da8ad8728098bdb66799",
+      "issue": 1836,
+      "message": {
+        "kind": "queued",
+        "issue": 1836,
+        "at": 1797669593035,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "98c2bbba176cbe00f005e26dfad950d098384a8e"
       }
     }
   },
