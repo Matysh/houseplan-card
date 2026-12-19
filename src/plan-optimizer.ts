@@ -703,11 +703,7 @@ function optimizePlanDraft(
     if (partitionMerge.merged) {
       partitionsMerged += partitionMerge.merged;
       space.partitions = partitionMerge.partitions;
-      applyOpeningMoves(space.openings, space.partitions, partitionMerge.openingMoves, {
-        coordScale: NORM_W,
-        cellCm,
-        gridPitch: GRID_PITCH,
-      });
+      applyOpeningMoves(space.openings, space.partitions, partitionMerge.openingMoves);
     }
     // An independent wall can be a redundant centred body over one exact
     // shared room wall. Reconcile it only after ordinary partition merging so

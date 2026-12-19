@@ -145,7 +145,10 @@ def test_two_point_radar_keeps_physical_projection_and_semantic_validation(old_c
     assert radar["calibration"]["cell_cm"] == 1
     for ref, local in zip(refs, local_points, strict=True):
         assert ref["local_cm"] == dict(zip(("x", "y"), local, strict=True))
-        projected = project_local(radar["mount"], radar["calibration"], *local)
+        projected = project_local(
+            radar["mount"], mirror=radar["calibration"]["mirror"],
+            x_cm=local[0], y_cm=local[1],
+        )
         assert projected == pytest.approx((ref["plan"]["x"], ref["plan"]["y"]), abs=1e-10)
 
 

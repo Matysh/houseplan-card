@@ -90,11 +90,7 @@ export function finalizeWallChainSpace(
   if (merged.merged) space.partitions = merged.partitions;
   const mergedOpenings = (Array.isArray(space.openings) ? space.openings : []) as OpeningCfg[];
   if (merged.merged) {
-    applyOpeningMoves(mergedOpenings, merged.partitions, merged.openingMoves, {
-      coordScale: options.coordScale,
-      cellCm: options.cellCm,
-      gridPitch: options.gridPitch,
-    });
+    applyOpeningMoves(mergedOpenings, merged.partitions, merged.openingMoves);
   }
 
   const surviving = survivingSeedIds(merged.partitions, seeds, merged.openingMoves);

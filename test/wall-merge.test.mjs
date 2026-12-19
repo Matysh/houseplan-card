@@ -163,9 +163,7 @@ test('issue 229 a door moved onto the survivor keeps its place in the plan', () 
     host: { kind: 'partition', id: 'p2', t: 0.5 },
   }];
   const result = merge(partitions);
-  const moved = applyOpeningMoves(openings, result.partitions, result.openingMoves, {
-    coordScale: 1, cellCm: 5, gridPitch: PITCH,
-  });
+  const moved = applyOpeningMoves(openings, result.partitions, result.openingMoves);
   const [wall] = result.partitions;
   const [door] = openings;
   assert.equal(moved, 1);
@@ -186,9 +184,7 @@ test('issue 229 the legacy projection turns around with the survivor', () => {
   const result = merge(partitions);
   const [wall] = result.partitions;
   assert.deepEqual([wall.a, wall.b], [[0, 0], [400, 0]], 'survivor points one way');
-  applyOpeningMoves(openings, result.partitions, result.openingMoves, {
-    coordScale: 1, cellCm: 5, gridPitch: PITCH,
-  });
+  applyOpeningMoves(openings, result.partitions, result.openingMoves);
   const [door] = openings;
   const x = wall.a[0] + (wall.b[0] - wall.a[0]) * door.host.t;
   assert.ok(Math.abs(x - 300) < 1e-9, `door moved to ${x}`);
@@ -204,9 +200,7 @@ test('issue 229 openings hosted elsewhere are left alone', () => {
   ];
   const result = merge(partitions);
   const before = JSON.stringify(openings);
-  const moved = applyOpeningMoves(openings, result.partitions, result.openingMoves, {
-    coordScale: 1, cellCm: 5, gridPitch: PITCH,
-  });
+  const moved = applyOpeningMoves(openings, result.partitions, result.openingMoves);
   assert.equal(moved, 0);
   assert.equal(JSON.stringify(openings), before);
 });
@@ -228,6 +222,30 @@ test('issue 229 space geometry keeps rooms in the coordinates partitions use', (
   assert.deepEqual(geometry.roomPolygons[1][0], [0.6, 0.1], 'x/y/w/h rooms come through too');
   assert.equal(geometry.roomPolygons.length, 2, 'a room without geometry is skipped');
   assert.deepEqual(geometry.columns, space.wall_columns);
+});
+
+test('#1849 a hosted opening keeps its fractional offset in the working frame', () => {
+  const partitions = [
+    seg('first', 0, 0.125, 0.4375, 0.125),
+    seg('second', 0.4375, 0.125, 1.125, 0.125),
+  ];
+  const [a, b] = partitions;
+  const t = 0.3125;
+  const x = b.a[0] + (b.b[0] - b.a[0]) * t;
+  const openings = [{
+    id: 'precise', type: 'door', x, y: 0.125, angle: 180, length: 0.22,
+    host: { kind: 'partition', id: b.id, t },
+  }];
+  const merged = mergeCollinearPartitions([a,b], { pitch: 1 / 240 });
+  assert.equal(merged.merged, 1);
+  assert.equal(applyOpeningMoves(openings, merged.partitions, merged.openingMoves), 1);
+  const door = openings[0], axis = merged.partitions[0];
+  assert.equal(door.host.id, axis.id);
+  assert.ok(Math.abs(door.host.t - x / 1.125) < 1e-12);
+  assert.ok(Math.abs(door.x - x) < 1e-12);
+  assert.equal(door.y, 0.125);
+  assert.equal(door.angle, 0);
+  assert.equal(door.length, 0.22);
 });
 
 test('issue 229 a junction on a room side survives, through the shared geometry', () => {

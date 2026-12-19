@@ -1133,8 +1133,9 @@ class TrailRecorder:
             determinant = matrix[0] * matrix[4] - matrix[1] * matrix[3]
             if not math.isfinite(determinant) or abs(determinant) < 1e-12:
                 return None
-            projected = (plan_length_to_cm(matrix[0] * x + matrix[1] * y + matrix[2]) / 1000,
-                         plan_length_to_cm(matrix[3] * x + matrix[4] * y + matrix[5]) / 1000)
+            cm_per_render_unit = plan_length_to_cm(1 / 1000)
+            projected = ((matrix[0] * x + matrix[1] * y + matrix[2]) * cm_per_render_unit,
+                         (matrix[3] * x + matrix[4] * y + matrix[5]) * cm_per_render_unit)
             return projected if all(math.isfinite(v) for v in projected) else None
         return None
 

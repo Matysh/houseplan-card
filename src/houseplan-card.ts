@@ -1,5 +1,5 @@
 import { SnapPreference, snapOptions } from './snap-step';
-import { centimetresPerCell, centimetresToRender, renderAreaToM2 } from './physical-coordinates';
+import { centimetresPerCell, centimetresToRender, renderAreaToM2, renderLengthToCm } from './physical-coordinates';
 import { AgentFloorController, type AgentFloorTranslate } from './agent-floor-controller';
 import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
   renderAgentFloorEmpty, renderAgentFloorEntry } from './agent-floor-dialog';
@@ -16221,8 +16221,7 @@ export class HouseplanCard extends LitElement {
           rt.gap ||= rt.jump;
           const route = selected.resolution.kind === 'ready' ? selected.resolution.route.calibration : null;
           const physical = route?.every(Number.isFinite) && Math.abs(route[0] * route[4] - route[1] * route[3]) > 1e-12
-            && Number.isFinite(this._cellCm) && this._cellCm > 0
-            ? applyAffine(route, pos.x, pos.y).map((v) => v * this._cellCm / this._gridPitch) as VacPt : undefined;
+            ? applyAffine(route, pos.x, pos.y).map(renderLengthToCm) as VacPt : undefined;
           if (wantTrail) recordLocalVacuumPosition(rt, [pos.x, pos.y], now, physical);
           rt.gap = false;
           rt.lastPos = [pos.x, pos.y];
@@ -16232,8 +16231,8 @@ export class HouseplanCard extends LitElement {
       const route = selected.resolution.kind === 'ready' ? selected.resolution.route : null;
       const matrix = route?.calibration;
       const physical = pos && matrix && matrix.every(Number.isFinite)
-        ? applyAffine(matrix, pos.x, pos.y).map(v => v * this._cellCm / this._gridPitch) as VacPt : undefined;
-      const owner = JSON.stringify([src, vacEnt, selected.mapId, route?.id, matrix, this._cellCm,
+        ? applyAffine(matrix, pos.x, pos.y).map(renderLengthToCm) as VacPt : undefined;
+      const owner = JSON.stringify([src, vacEnt, selected.mapId, route?.id, matrix,
         this._liveSyncGeneration, this.hass.user?.id]);
       rt.livePending = recordVacuumLivePosition(rt.livePending, live, owner,
         moving && pos ? [pos.x, pos.y] : null, Date.parse(this.hass.states[src]?.last_updated ?? ''),
@@ -16378,7 +16377,7 @@ export class HouseplanCard extends LitElement {
   }
 
   private _vacTrailPathD(path: VacPath, matrix: Affine, budget: number): VacuumSvgFrame {
-    return vacuumTrailSvg(this._vacGeometryCache, path, matrix, this._cellCm / this._gridPitch, budget);
+    return vacuumTrailSvg(this._vacGeometryCache, path, matrix, renderLengthToCm(1), budget);
   }
 
   /** Puck + trail for every live vacuum of the space. */
@@ -16452,7 +16451,7 @@ export class HouseplanCard extends LitElement {
         const { current, path: raw, frame } = currentVacuumTrailFrame({ telemetry: tele, server: srvCur,
           local: rt?.material ?? rt?.trail ?? [], serverFormat: this._vacTrailFormat, moving: active, matrix,
           livePending: rt?.livePending,
-          cache: this._vacGeometryCache, cmPerUnit: this._cellCm / this._gridPitch, budget: trailBudget });
+          cache: this._vacGeometryCache, cmPerUnit: renderLengthToCm(1), budget: trailBudget });
         if (raw.length) {
           trailBudget -= frame.count;
           const pathD = frame.d;

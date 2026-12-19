@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measurements, areas, and calibrations use one centimetre coordinate frame. [#1849](https://github.com/Matysh/houseplan-card/issues/1849)
+
 - If a plan cannot be converted to centimetre coordinates, House Plan keeps the original data for recovery instead of opening it in the new format. [#1848](https://github.com/Matysh/houseplan-card/issues/1848)
 
 - Imported and restored drawings keep their line widths and text sizes when a centimetre-coordinate file omits the legacy grid size. [#1847](https://github.com/Matysh/houseplan-card/issues/1847)

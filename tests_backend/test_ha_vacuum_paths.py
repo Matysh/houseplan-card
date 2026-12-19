@@ -326,7 +326,7 @@ async def test_physical_projection_overflow_is_not_persisted(hass):
     route = {"id": "r", "space": "floor", "calibration": [2, 0, 0, 0, 2, 0]}
     recorder.routes_by_marker = {"m": [route]}
     recorder._spaces = {"floor": {"cell_cm": 5}}
-    assert recorder._physical_point("m", "r", 10, 10) == (24, 24)
+    assert recorder._physical_point("m", "r", 10, 10) is None
     # Same physical route after the legacy 5 cm coordinates are rescaled.
     recorder._spaces = {"floor": {"coordinate_version": 1}}
     route["calibration"] = [10, 0, 0, 0, 10, 0]

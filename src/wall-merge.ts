@@ -17,6 +17,7 @@
 import type { OpeningCfg, PartitionCfg, RoomCfg, WallColumnCfg } from './types';
 import { materializePartitionOpening, resolvePartitionOpeningCompat } from './partition-openings';
 import { roomPoly } from './logic';
+import { planLengthFromCm } from './physical-coordinates';
 
 /** Collinearity, as a fraction of one grid pitch (spec §8.3). */
 export const EPS_ANGLE = 0.02;
@@ -235,7 +236,6 @@ export function applyOpeningMoves(
   openings: readonly OpeningCfg[] | null | undefined,
   partitions: readonly PartitionCfg[],
   openingMoves: readonly MergedOpeningMove[],
-  ctx: { coordScale: number; cellCm: number; gridPitch: number },
 ): number {
   if (!openings?.length || !openingMoves.length) return 0;
   const moves = new Map(openingMoves.map((move) => [move.fromId, move]));
@@ -247,11 +247,13 @@ export function applyOpeningMoves(
     if (!move) continue;
     (opening as any).host = { ...host, id: move.toId, t: remapHostT(host.t, move) };
     moved++;
+    // Both the stored opening and the survivor's axis are in plan units.
+    // Applying a render-space length scale here would reject a fitting door.
     const resolved = resolvePartitionOpeningCompat(
-      opening, partitions, ctx.coordScale, ctx.cellCm, ctx.gridPitch,
+      opening, partitions, 1, 1, planLengthFromCm(1),
     ).resolved;
     if (resolved) Object.assign(
-      opening, materializePartitionOpening(opening, resolved, ctx.coordScale),
+      opening, materializePartitionOpening(opening, resolved, 1),
     );
   }
   return moved;

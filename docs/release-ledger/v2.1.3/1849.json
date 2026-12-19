@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1849,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Continuation of the centimetre coordinate migration for the next planned 2.2.0 release.",
+  "summary": {
+    "ru": "Размеры, площади и калибровки используют единую сантиметровую систему координат.",
+    "en": "Measurements, areas, and calibrations use one centimetre coordinate frame."
+  }
+}

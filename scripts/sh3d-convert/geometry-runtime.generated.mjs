@@ -3220,10 +3220,13 @@ function intersection(a, b, c, d) {
     const t = div(cross(pointSub(c, a), cd), den), u = div(cross(pointSub(c, a), ab), den);
     return { p: pointAt(a, b, t), t, u };
 }
-const microRadius = (cellCm) => {
+/** Exact tolerance for the active centimetre model. */
+const PLAN_MICRO_RADIUS = exact$1(1n, 1200000n);
+/** Legacy graph reconstruction scales source points before they are rebased. */
+const migrationMicroRadius = (cellCm) => {
     if (!Number.isFinite(cellCm) || cellCm <= 0)
         throw new PlanExactError('range', 'cell');
-    return min(exact$1(1n, 1200000n), div(exact$1(1n, 10n), mul(exact$1(240n), parseDecimal(cellCm))));
+    return min(PLAN_MICRO_RADIUS, div(exact$1(1n, 10n), mul(exact$1(240n), parseDecimal(cellCm))));
 };
 const pointToNumbers = (p) => [toNumber(p[0]), toNumber(p[1])];
 
@@ -5548,7 +5551,7 @@ function migrateGraphSpace(space, options = {}) {
     if (space.plan_graph)
         fail('current-migration');
     const cellCm = centimetresPerCell(space);
-    const source = collectSources(space), sourceByKey = new Map(source.sources.map(s => [edgeKey(s), s])), radius = microRadius(cellCm);
+    const source = collectSources(space), sourceByKey = new Map(source.sources.map(s => [edgeKey(s), s])), radius = migrationMicroRadius(cellCm);
     const limits = { ...GRAPH_LIMITS, ...options.limits };
     const sourceVersion = options.sourceModelVersion ?? (Array.isArray(space.wall_segments) && space.wall_segments.length ? 10 : 0);
     if (!Number.isInteger(sourceVersion) || sourceVersion < 0 || sourceVersion > 10)

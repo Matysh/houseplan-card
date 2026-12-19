@@ -79,6 +79,10 @@
       "configs": 0
     },
     {
+      "file": "test/fixtures/1849-coordinate-frame.json",
+      "configs": 0
+    },
+    {
       "file": "test/fixtures/197-junction-patch.json",
       "configs": 1
     },

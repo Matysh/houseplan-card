@@ -1600,9 +1600,7 @@ public _mergeSpacePartitions(sp: any, seedIds?: string[]): number {
     });
     if (!result.merged) return 0;
     sp.partitions = result.partitions;
-    applyOpeningMoves(sp.openings, sp.partitions, result.openingMoves, {
-      coordScale: NORM_W, cellCm: this.host._cellCm, gridPitch: this.host._gridPitch,
-    });
+    applyOpeningMoves(sp.openings, sp.partitions, result.openingMoves);
     return result.merged;
 }
 

@@ -71,6 +71,14 @@ and `core/coordinate_units.py`. Display units and editor precision never
 change this conversion. The physical texture periods remain 320 cm on
 floors and 64 cm on walls, with local UV origins.
 
+Length and area consumers use the fixed plan/render conversions. A normalized
+geometric displacement is multiplied by 240 even if its owner floor has been
+deleted. Optimizing and rehosting openings does not apply view zoom or an
+editor snap step to already stored lengths or offsets. A radar still needs its
+actual heading, mirror and local physical measurements; a vacuum still needs
+the affine transform for the source map on that floor. Only the historical unit
+of an imported plan is decoded before applying these working calculations.
+
 Editor preference (#1844): `_snapCm` is a preset in physical centimetres;
 `_snapPitch` projects that distance for pointer and keyboard gestures.
 Neither is a storage field. User and unit system scope the browser preference.
