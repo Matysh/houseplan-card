@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "2c1f6913fc82e181f7bea5d320f47e05ffa5630c424190be5d38b6f788bfad31",
+  "matchesSha256": "c6f057c31d2665afdd3ed6b28c0616b35fd6037de6f61143a043968bf710c89b",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4409,10 +4409,10 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "0867362becaf7b6a870a4371",
+      "id": "13d025c6f19e4042e0ed995b",
       "path": "src/editors/properties/physical.ts",
       "line": 140,
-      "text": "? resolvePartitionOpeningCompat(opening, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved : null;",
+      "text": "? resolvePartitionOpeningCompat(opening, [rendered], NORM_W, unitsPerCm).resolved : null;",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
