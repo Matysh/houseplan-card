@@ -1,3 +1,4 @@
+import { fixtureWallKey } from './fixtures/wall-key.mjs';
 import { launch, check, finish, requirePinnedBrowser } from './serve.mjs';
 import { installHpTestOnPage } from './helpers/hp-test.mjs';
 requirePinnedBrowser();
@@ -5,6 +6,44 @@ const { page, browser } = await launch({ width: 1640, height: 980 },1,[],{hasTou
 const card = page.locator('houseplan-card');
 await page.addStyleTag({ content: '#host{width:100%;padding:0;margin:0}' });
 try {
+  const col = id => card.locator('[data-hp="wall-column"][data-id="'+id+'"]');
+  const center = async id => {
+    const {x,y,width,height} = await col(id).boundingBox();
+    return [x+width/2,y+height/2];
+  };
+  // Offset from the centre dot: it remains the wall junction's handle.
+  const crossBody = async () => {
+    const [x,y] = await center('cross');
+    return [x-11,y];
+  };
+  const selection = () => page.evaluate(() => window.__card._physicalSel);
+  const poly=[[.2,.35],[.65,.35],[.8,.35],[.8,.8],[.2,.8]];
+  const walls=poly.map((a,i,p)=>({key:fixtureWallKey(a,p[(i+1)%p.length]),a,b:p[(i+1)%p.length],cm:16}));
+  await page.evaluate(async walls => {
+    await window.__hpTest.waitForWrites();
+    await window.__hpTest.setServerConfig(cfg => {
+      cfg.spaces = [{ id:'room-test', title:'Covered bodies', view_box:[0,0,1,1], cell_cm:5, rooms:[{id:'room',name:'Room',area:'',wall_ids:['side0','side1','side2','side3','side4'],poly:[[.2,.35],[.65,.35],[.8,.35],[.8,.8],[.2,.8]]}],
+        walls,wall_segments: [[.2,.35],[.65,.35],[.8,.35],[.8,.8],[.2,.8]].map((a,i,p)=>({id:'side'+i,a,b:p[(i+1)%p.length],cm:16})),
+        partitions:[{id:'p',a:[.65,.35],b:[.65,.56],cm:12},
+          {id:'buried',a:[.4,.35],b:[.53,.35],cm:10}],
+        wall_columns:[{id:'circle',shape:'circle',center:[.33,.35],cm:12}] }];
+      return cfg;
+    });
+    window.__card._commitSpace('room-test');
+    await window.__hpTest.setMode('plan');
+  },walls);
+  await col('circle').waitFor();
+  const hints = prefix => card.locator('.hp-occluded-body[clip-path^="url(#hp-'+prefix+'-wall-clip-"] path[stroke-dasharray]');
+  check('covered.room_column', await hints('body').count(),1);
+  check('covered.no_T_cap',await hints('room').count(),1);
+  check('covered.buried_partition',await hints('room').evaluate(el=>el.getBBox().x < 500),true);
+  await page.mouse.click(...await center('circle'));
+  check('covered.room_hit',(await selection())?.id,'circle');
+  await page.waitForTimeout(500);
+  await page.mouse.click(...await center('circle'));
+  check('covered.contour_cycle',await page.evaluate(()=>window.__card._editorRuntime.properties.identity?.objectId),'side0');
+  await page.evaluate(()=>window.__hpTest.setMode('view'));
+
   await page.evaluate(async () => {
     await window.__hpTest.waitForWrites();
     await window.__hpTest.setServerConfig(cfg => {
@@ -19,17 +58,6 @@ try {
     window.__card._commitSpace('inside');
     await window.__hpTest.setMode('plan');
   });
-  const col = id => card.locator('[data-hp="wall-column"][data-id="'+id+'"]');
-  const center = async id => {
-    const {x,y,width,height} = await col(id).boundingBox();
-    return [x+width/2,y+height/2];
-  };
-  // Offset from the centre dot: it remains the wall junction's handle.
-  const crossBody = async () => {
-    const [x,y] = await center('cross');
-    return [x-11,y];
-  };
-  const selection = () => page.evaluate(() => window.__card._physicalSel);
   await col('circle').waitFor();
   const settle = () => page.evaluate(() => window.__hpTest.waitForWrites());
   const state = () => page.evaluate(() => {

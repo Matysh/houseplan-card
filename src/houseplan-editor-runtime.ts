@@ -11672,14 +11672,29 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
     const path = (poly: number[][]) => `M ${poly.map(p => p.join(' ')).join(' L ')} Z`;
     // Clip only the diagnostic strokes, not the physical hit areas. The
     // settled and drag layers can coexist, so each needs its own SVG ids.
-    const walls = (space.wall_segments || []).flatMap(w => {
+    const wallBody = (w: { a: number[]; b: number[]; cm: number }) => {
       const body = partitionBody(w.a, w.b, w.cm, this.host._cellCm, g);
-      return body ? [path(body)] : [];
-    });
-    const independent = (space.partitions || []).flatMap(p => {
-      const body = partitionBody(p.a, p.b, p.cm, this.host._cellCm, g);
-      return body ? [path(body)] : [];
-    });
+      if (!body) return [];
+      const xs = body.map(p => p[0]), ys = body.map(p => p[1]);
+      return [{ ...w, d: path(body), x0: Math.min(...xs), x1: Math.max(...xs),
+        y0: Math.min(...ys), y1: Math.max(...ys) }];
+    };
+    const walls = (space.wall_segments || []).flatMap(wallBody);
+    const independent = (space.partitions || []).flatMap(wallBody);
+    // Suppress a normal T joint only for the wall it meets. Keep the
+    // partition's full outline for other crossings and true buried spans.
+    const overlaps = (p: typeof independent[number], w: typeof walls[number]) => {
+      if (p.x1 <= w.x0 || p.x0 >= w.x1 || p.y1 <= w.y0 || p.y0 >= w.y1) return false;
+      const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], length = Math.hypot(dx, dy);
+      const distance = (pt: number[]) => ((pt[0]-w.a[0])*dy - (pt[1]-w.a[1])*dx) / length;
+      const joins = (end: number[], other: number[]) => {
+        if (Math.abs(distance(end)) > 1e-6) return false;
+        const along = ((end[0]-w.a[0])*dx + (end[1]-w.a[1])*dy) / length;
+        return along >= -1e-6 && along <= length + 1e-6
+          && Math.abs(distance(other)) > wallCmToUnits(w.cm, this.host._cellCm, g) / 2;
+      };
+      return !joins(p.a, p.b) && !joins(p.b, p.a);
+    };
     const contours = (space.wall_columns || []).map(c => path(columnBody(c, this.host._cellCm, g)));
     const hint = (name: string, masks: string[], lines: string[], stairs: TemplateResult[] = []) => {
       if (!masks.length || (!lines.length && !stairs.length)) return nothing;
@@ -11691,8 +11706,9 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
         </g>`;
     };
     return svg`
-      ${hint('hp-room-wall-clip-' + scope, walls, independent)}
-      ${hint('hp-body-wall-clip-' + scope, [...walls, ...independent], contours, this.stairs.occludedOutlines())}`;
+      ${independent.map((p, i) => hint('hp-room-wall-clip-' + scope + '-' + i,
+        walls.filter(w => overlaps(p, w)).map(w => w.d), [p.d]))}
+      ${hint('hp-body-wall-clip-' + scope, [...walls, ...independent].map(w => w.d), contours, this.stairs.occludedOutlines())}`;
   }
 
 public _renderHiddenWallDiagnosticOverlay(warm = false): TemplateResult {

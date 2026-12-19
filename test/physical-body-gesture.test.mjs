@@ -65,6 +65,23 @@ test('#1835 separate taps reach both columns, independent wall and contour witho
   assert.equal(h.calls.dialogs.length,0);
 });
 
+test('#1835 repeat tap cycles, repeat drag retains, fresh drag takes the front body', () => {
+  for (const [at, drag, expected] of [[550,false,'p'],[550,true,'c'],[1500,true,'c']]) {
+    const h = harness({columns:[column({center:[200,100]})]});
+    h.owner.begin(event(200,100),'column','c');
+    h.owner.end(event(200,100));
+    h.time(at);
+    const active = at === 550 ? {kind:'column',id:'c'} : {kind:'partition',id:'p'};
+    h.owner.begin(event(200,100),'column','c',{active,contour:null});
+    if (drag) h.owner.move(event(200,200));
+    h.owner.end(event(200,drag ? 200 : 100));
+    assert.equal(h.calls.selects.at(-1).id,expected);
+    assert.equal(h.calls.commits.length,drag ? 1 : 0);
+    assert.deepEqual(h.stored.partitions[0].a,[.1,.1]);
+    assert.deepEqual(h.stored.wall_columns[0].center,[.2,drag ? .2 : .1]);
+  }
+});
+
 test('#861 begin captures the event target, selects and owns a cloned transient base', () => {
   const h = harness(), down = event(200, 100);
   h.owner.begin(down, 'partition', 'p');
