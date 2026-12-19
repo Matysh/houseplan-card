@@ -398,8 +398,20 @@ try {
   const mountedDrawing = page.locator('path.dfurn[data-id="mounted-tv"]');
   const planarBefore = await mountedDrawing.getAttribute('transform');
   assert.ok(planarBefore && planarBefore.includes('rotate(35'), 'render uses the cabinet angle');
+  // Each return to View after GLB placement rebuilds the scene on
+  // software WebGL. Wait for a ready canvas and normal input together.
+  const enterLoadedView = async () => {
+    await page.locator('.editor-close-slot [data-hp="editor-close"]:visible').click();
+    await page.waitForFunction(() => {
+      const card = window.__card;
+      const stage = card.renderRoot.querySelector('.stage');
+      return card._mode === 'view' && stage && !stage.closest('[inert]')
+        && !!stage.querySelector('canvas[data-hp-plan-3d-ready]');
+    }, undefined, { timeout: 15000 });
+    await page.evaluate(() => window.__hpTest.settled());
+  };
   const readVolumetricTv = async () => {
-    await enterMode('view');
+    await enterLoadedView();
     await page.waitForFunction(() => window.__card._plan3dHost?.world.furniture.children
       .some(mesh => mesh.name.startsWith('furniture:mounted-tv:')));
     return page.evaluate(() => {
@@ -415,17 +427,6 @@ try {
         unitsPerCm: card._gridPitch / card._cellCm };
     });
   };
-  // The first transition after importing a GLB includes model recovery on
-  // software WebGL. Wait for the actual interactive 3D frame, not just
-  // the change of mode or the generic 5 s control deadline.
-  await page.locator('.editor-close-slot [data-hp="editor-close"]:visible').click();
-  await page.waitForFunction(() => {
-    const card = window.__card;
-    const stage = card.renderRoot.querySelector('.stage');
-    return card._mode === 'view' && stage && !stage.closest('[inert]')
-      && !!stage.querySelector('canvas[data-hp-plan-3d-ready]');
-  }, undefined, { timeout: 15000 });
-  await page.evaluate(() => window.__hpTest.settled());
   const volumetricBefore = await readVolumetricTv();
   assert.notDeepEqual(volumetricBefore.pose, [mountedBefore.x, mountedBefore.y, mountedBefore.angle]);
   const expectMountedElevation = async elevation => {
@@ -470,7 +471,7 @@ try {
     assert.deepEqual(wall(saved), { ...wall(baseline), height_cm: height });
     const kindInGraph = kind === 'contour' ? 'wall' : kind;
     assert.equal(saved.plan_graph.edges.find(edge => edge.kind === kindInGraph && edge.id === id).props.height_cm, height);
-    await enterMode('view');
+    await enterLoadedView();
     await enterMode('plan');
     await page.evaluate(() => window.__hpTest.setTool('select'));
     assert.equal(await selectWall(kind, id), true);
