@@ -80,6 +80,7 @@ export class Plan3dPhysicalShadows {
     uHpShadowData: { value: null as DataTexture | null },
     uHpShadowTexel: { value: 1 },
     uHpShadowBias: { value: .01 },
+    uHpPointDepthBias: { value: .000004 },
     uHpShadowSoftness: { value: 2 },
     uHpShadowsReady: { value: false },
     uHpShadowFilter: { value: SHADOW_FILTER },
@@ -307,6 +308,7 @@ export class Plan3dPhysicalShadows {
       const before = previousSlots.get(key), after = tiles[i];
       return !before || before[0] !== after[0] || before[1] !== after[1] || before[2] !== after[2];
     });
+    const newAtlas = this.target?.width !== edge;
     if (!this.target || this.target.width !== edge) {
       this.target?.dispose();
       this.target = new WebGLRenderTarget(edge, edge, {
@@ -338,6 +340,13 @@ export class Plan3dPhysicalShadows {
       try {
         renderer.setRenderTarget(this.target);
         assertPlan3dFramebuffer(renderer.getContext());
+        if (newAtlas) {
+          // Read the bound atlas, not the canvas. A perpendicular receiver
+          // has zero slope bias: half a D16 step can hide a whole cube face.
+          const gl = renderer.getContext();
+          const bits = gl.getParameter(gl.DEPTH_BITS);
+          this.uniforms.uHpPointDepthBias.value = bits === 16 ? .5 / 65535 + 5e-7 : .000004;
+        }
         renderer.autoClear=false; renderer.setScissorTest(true);
         renderer.setClearColor(0xffffff,1);
         for (const [i,{camera}] of shots.entries()) {
@@ -431,6 +440,7 @@ export const PHYSICAL_SHADOW_GLSL = `
   uniform sampler2D uHpShadowData;
   uniform float uHpShadowTexel;
   uniform float uHpShadowBias;
+  uniform float uHpPointDepthBias;
   uniform float uHpShadowSoftness;
   uniform bool uHpShadowsReady;
   uniform vec2 uHpShadowFilter[${SHADOW_FILTER_SIZE}];
@@ -585,7 +595,7 @@ export const PHYSICAL_SHADOW_GLSL = `
       && (q.y-.5)*tile.w <= radius.y + uHpShadowTexel;
     vec2 slope=!grazingFloor && abs(plane.z)>.0000001 ? -plane.xy/plane.z : vec2(0.0);
     slope=clamp(slope,vec2(-10.0),vec2(10.0));
-    float bias=(meta.y>1.0 ? .000004 : .00002)
+    float bias=(meta.y>1.0 ? uHpPointDepthBias : .00002)
       +dot(abs(slope),vec2(uHpShadowTexel)/tile.zw)*.5;
     // At low elevations sparse disk taps become widely separated along
     // a floor. This replacement still has at most 128 depth comparisons.

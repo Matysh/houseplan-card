@@ -131,6 +131,64 @@ try {
         renderer.dispose(); renderer.forceContextLoss();
       }
     }
+    // #1836: an unoccluded wall spans the central and side cube faces.
+    // Compare the actual depth test with the same frame without casters.
+    function wallProbe(lowPrecision) {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2', { antialias:false });
+      const storage = gl.texStorage2D.bind(gl);
+      let reduced = 0;
+      if (lowPrecision) gl.texStorage2D = (target, levels, format, w, h) => {
+        if (format === gl.DEPTH_COMPONENT24 || format === gl.DEPTH_COMPONENT32F) {
+          format = gl.DEPTH_COMPONENT16;
+          reduced++;
+        }
+        storage(target, levels, format, w, h);
+      };
+      const renderer = new T.WebGLRenderer({canvas, context:gl});
+      renderer.setSize(size,size,false);
+      const world = new Plan3dWorld(document,.005);
+      const input = { ...worldInput, physical:{walls:[rect(-100,-10,100,0)],floor:[rect(-100,-100,100,100)],
+        openings:[],openingSurfaces:[],wallHeight:140}, display:{...worldInput.display,wallFill:{c:'#137e81',a:1}} };
+      const cam = new T.OrthographicCamera(-120,120,120,-120,1,1000);
+      const read = () => {
+        renderer.render(world.scene,cam);
+        const bytes = new Uint8Array(size*size*4);
+        gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+        return (x,y) => {
+          const p = new T.Vector3(x,y,0).project(cam);
+          return bytes[(Math.floor((1+p.y)*size/2)*size+Math.floor((1+p.x)*size/2))*4];
+        };
+      };
+      const rows = [];
+      try {
+        for (const x of [-80,95]) {
+          cam.position.set(x,138,260);
+          cam.lookAt(0,70,0);
+          world.present({...input,lights:[]});
+          const off = read();
+          for (const distance of [57,60]) {
+            world.present({...input,lights:[{...lamp,height:110,points:[[0,distance]],intensity:1}]});
+            const on = read();
+            const ready = world.light.shadows.uniforms.uHpShadowsReady;
+            if (!ready.value) throw Error('missing depth atlas');
+            ready.value=false;
+            const reference = read();
+            ready.value=true;
+            const samples = [[0,90],[0,30],[-85,90],[85,90],[0,110]];
+            for (const [a,b] of samples) {
+              const expected = reference(a,b);
+              if (expected - off(a,b) < 40 || Math.abs(on(a,b) - expected) > 2)
+                throw Error('wall self-shadow: '+JSON.stringify({x,distance,a,b,off:off(a,b),on:on(a,b),expected}));
+              rows.push(on(a,b));
+            }
+          }
+        }
+        if (lowPrecision && !reduced) throw Error('missing 16-bit depth fixture');
+        return rows.length;
+      } finally { world.dispose(); renderer.dispose(); renderer.forceContextLoss(); }
+    }
+    const wallSamples = [wallProbe(false),wallProbe(true)];
     const filter = pointFilter();
     function render(reference, lateUv = false) {
       const canvas = document.createElement('canvas');
@@ -415,7 +473,7 @@ try {
       if (!floorDisposed) floor.dispose();
       viewportCanvas.remove();
     }
-    return { filter, transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
+    return { filter, wallSamples, transition, warmWalls, rejectedConstructors: 0, actual: actual.variants, reference: reference.variants,
       rewritten: reference.rewritten, referenceConstructors: reference.constructors,
       errors: [...actual.shaderFailures, ...reference.shaderFailures, ...lateUv.shaderFailures],
       different: Object.fromEntries(['dark', 'lamp', 'sun'].map(mode =>
@@ -425,6 +483,7 @@ try {
       shadowPixels: Object.fromEntries(['lamp', 'sun'].map(mode =>
         [mode, diff(actual.frames[mode], actual.frames[`${mode}WithoutShadows`])])), reuse };
   });
+  assert.deepEqual(evidence.wallSamples,[20,20]);
   assert.ok(evidence.filter.mixed > 20000, JSON.stringify(evidence.filter));
   assert.equal(evidence.filter.wrongPath, 0, 'use the 36-read path only for narrow filters and all 32 taps on mixed tiles');
   assert.equal(evidence.filter.mismatch, 0, 'all 32 bilinear weights retained including grazing and wide kernels');

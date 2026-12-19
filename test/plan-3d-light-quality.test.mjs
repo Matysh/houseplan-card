@@ -162,11 +162,31 @@ function shadowTriangle(material = new MeshBasicMaterial()) {
   return new Mesh(geometry, material);
 }
 
+test('#1836 read depth precision on atlas creation, never on a camera refresh', () => {
+  for (const bits of [16,24,32]) {
+    const {shadows,group,renderer} = shadowFixture();
+    const gl = renderer.getContext();
+    let queries = 0;
+    gl.getParameter = key => { assert.equal(key,gl.DEPTH_BITS); queries++; return bits; };
+    group.add(shadowTriangle());
+    shadows.setGeometry([group]);
+    shadows.setSources([point]);
+    shadows.prepare(renderer);
+    shadows.prepare(renderer);
+    assert.equal(queries,1);
+    const bias = shadows.uniforms.uHpPointDepthBias.value;
+    if (bits === 16) assert.ok(bias > .5/65535 && bias < 1/65535);
+    else assert.equal(bias,.000004);
+    shadows.dispose();
+  }
+});
+
 function shadowFixture() {
   const group = new Group();
   const passes = [];
   const noop = () => {};
   const gl = {
+    DEPTH_BITS: 0x0d56, getParameter: () => 24,
     OUT_OF_MEMORY: 0x0505, INVALID_FRAMEBUFFER_OPERATION: 0x0506,
     FRAMEBUFFER: 0x8d40, FRAMEBUFFER_COMPLETE: 0x8cd5, FRAMEBUFFER_INCOMPLETE_ATTACHMENT: 0x8cd6,
     isContextLost: () => false, getError: () => 0, checkFramebufferStatus: () => 0x8cd5,

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1836,
+  "baseStable": "v2.1.3",
+  "category": "stable-fix",
+  "rationale": "Correct self-shadowing on low-precision WebGL depth buffers in the existing stable 3D renderer.",
+  "summary": {
+    "ru": "Исправлена светлая рамка на освещённых стенах в 3D при пониженной точности карты теней.",
+    "en": "Fixed bright borders on lit 3D walls when the shadow map uses reduced depth precision."
+  }
+}
