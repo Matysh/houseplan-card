@@ -52,7 +52,7 @@ export function roomOpeningHostFixture(type = 'window', reverse = false) {
   target.walls = applyWallThicknessToNewRoom(target.walls, spaceModels(next)[0].rooms, room.id,
     15, GRID_STEP_N, [], NORM_W);
   const reconciled = reconcileCoincidentPartitions(target, spaceModels(next)[0], target.walls, [], {
-    pitch: GRID_STEP_N, cellCm: 5, gridPitch: GRID_PITCH, coordScale: NORM_W, allowCoincidentPartitions: true,
+    pitch: GRID_STEP_N, unitsPerCm: GRID_PITCH / 5, coordScale: NORM_W, allowCoincidentPartitions: true,
   });
   for (const key of ['walls', 'partitions', 'openings']) {
     if (reconciled[key].length) target[key] = reconciled[key]; else delete target[key];

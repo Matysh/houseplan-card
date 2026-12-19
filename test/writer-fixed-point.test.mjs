@@ -46,8 +46,7 @@ const finish = (config, seedIds) => {
     raw, model, geometryOpenCuts(raw, model), seedIds,
     {
       pitch: GRID_STEP_N,
-      cellCm: Number(raw.cell_cm) > 0 ? Number(raw.cell_cm) : 5,
-      gridPitch: GRID_PITCH,
+      unitsPerCm: model.viewBasis.sceneUnitsPerCm,
       coordScale: NORM_W,
     },
   );
@@ -162,7 +161,7 @@ test('#477 unsafe coincidence is fail-closed and byte-equivalent', () => {
   const orphan=clone(legacy),raw=orphan.spaces[0];raw.openings[0].host.t=2;
   const orphanBefore=clone(raw),model=spaceModels(orphan)[0];
   const refused=finalizeWallChainSpace(raw,model,geometryOpenCuts(raw,model),['redundant'],
-    {pitch:GRID_STEP_N,cellCm:5,gridPitch:GRID_PITCH,coordScale:NORM_W});
+    {pitch:GRID_STEP_N,unitsPerCm:GRID_PITCH/5,coordScale:NORM_W});
   assert.equal(refused.report.partitionsReconciled,0);
   assert.deepEqual(refused.space,orphanBefore,'malformed stored legacy host retains complete carrier');
   assert.deepEqual(raw,orphanBefore,'legacy finalizer cannot mutate its input');

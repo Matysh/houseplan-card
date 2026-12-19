@@ -27,7 +27,8 @@ test('invalid visual-scale inputs retain the legacy 5 cm appearance', () => {
 });
 
 test('wall-thickness hover uses the exact physical wall width at every cell scale (#303)', () => {
-  assert.equal(wallThickHoverHalfUnits(50, 30, GRID_PITCH), (50 / 30) * GRID_PITCH / 2);
+  assert.ok(Math.abs((wallThickHoverHalfUnits(50, 30, GRID_PITCH) * 2 / GRID_PITCH) * 30 - 50) < 1e-12,
+    'the projected strip is physically 50 cm wide, without a cell-sized visual minimum');
   assert.equal(wallThickHoverHalfUnits(12.5, 5, GRID_PITCH), GRID_PITCH * 1.25);
   assert.equal(wallThickHoverHalfUnits(3, 5, GRID_PITCH) * 2, 2.5);
 });

@@ -10,7 +10,7 @@ const current = space => migrateGraphSpace(space, { sourceModelVersion: 10 }).sp
 const finish = (space, seedIds) => {
   const model = spaceModels({ spaces: [space], markers: [], settings: {} })[0];
   return finalizeWallChainSpace(space, model, geometryOpenCuts(space, model), seedIds,
-    { pitch: GRID_STEP_N, cellCm: 5, gridPitch: GRID_PITCH, coordScale: NORM_W });
+    { pitch: GRID_STEP_N, unitsPerCm: GRID_PITCH / 5, coordScale: NORM_W });
 };
 const valid = space => assert.equal(validateGraph(space.plan_graph).ok, true);
 const stable = (space, ids) => {
