@@ -482,12 +482,14 @@ export class WallNodeEditor {
       this.sourceCoverage = { axis: s.axis, affectedKey, unitPx, old: oldStrips.map(toPath), fixed: stripsFor(fixed, false).map(toPath) };
     }
     const coverage = this.sourceCoverage;
+    // Both masks are bounded by their targets. A canvas-wide source mask has
+    // a huge raster surface even for a short wall and can paint nothing.
     return svg`<g class="hp-node-layer" data-hp="wall-node-layer" data-state=${s ? s.invalid ? 'invalid' : s.moved ? 'preview' : 'captured' : 'idle'} data-hp-node-state=${s ? s.invalid ? 'invalid' : s.moved ? 'preview' : 'captured' : 'idle'}>
       ${live && s?.moved ? svg`<defs>${nodeMask('hp-node-ghost-mask', svg`
           ${strips.map(poly => svg`<path d=${toPath(poly)} fill=${s.candidate && !s.outline ? '#808080' : 'black'}/>`)}
           ${coverage?.fixed.map(d => svg`<path d=${d} fill="white"/>`)}`)}
-        <mask id="hp-node-source-mask" maskUnits="userSpaceOnUse" x=${-maskBound} y=${-maskBound}
-          width=${2 * maskBound} height=${2 * maskBound} style="mask-type:luminance">
+        <mask id="hp-node-source-mask" maskUnits="objectBoundingBox"
+          x="-10%" y="-10%" width="120%" height="120%" style="mask-type:luminance">
           ${coverage?.old.map(d => svg`<path d=${d} fill="white"/>`)}
           ${coverage?.fixed.map(d => svg`<path d=${d} fill="black"/>`)}
         </mask></defs>` : nothing}
