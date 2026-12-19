@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "27f1b1820bb07a236603cf6efd9422e51166e2f5711c872c230e3e20e61582c8",
+  "matchesSha256": "802b956ae2e699b7253bc8b189db1d3128cb55448a7d2704b35a4f0847f19ff4",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -4669,20 +4669,10 @@
       "reason": "The original quarter-turn profile decoder remains for v1/v2 while only v3 accepts authored independent view/rotation."
     },
     {
-      "id": "1225b4d0915066cd88d99408",
+      "id": "6a6c9f3de43a22fbab945333",
       "path": "src/floor-geometry-frame.ts",
-      "line": 80,
-      "text": "const cellCm = gridPitch / unitsPerCm; // Legacy presentation/cache signatures; #1850 removes them.",
-      "occurrence": 1,
-      "kind": "branch",
-      "owner": "centimetre-coordinates",
-      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
-    },
-    {
-      "id": "f857ccf40f335f21642765e7",
-      "path": "src/floor-geometry-frame.ts",
-      "line": 169,
-      "text": "const cellCm = GRID_PITCH / unitsPerCm; // Legacy presentation/cache signatures.",
+      "line": 81,
+      "text": "const cellCm = gridPitch / unitsPerCm; // Legacy presentation API bridge.",
       "occurrence": 1,
       "kind": "branch",
       "owner": "centimetre-coordinates",
@@ -5127,6 +5117,16 @@
       "kind": "exclusion",
       "owner": "session-state",
       "reason": "Browser localStorage, gesture/tool/UI state, session token or dialog state, outside server config/layout."
+    },
+    {
+      "id": "e6030a40c30f427b0bbcca4a",
+      "path": "src/houseplan-card.ts",
+      "line": 11041,
+      "text": "/** Compatibility projection for old read-only View consumers not using a basis yet. */",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
     },
     {
       "id": "66a26ed49acf097440b1c580",
@@ -6959,6 +6959,16 @@
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
+      "id": "822625a3e47596f6be8b4961",
+      "path": "src/pdf/pdf-scene.ts",
+      "line": 279,
+      "text": "const cellCm = GRID_PITCH / unitsPerCm; // Legacy draw primitives keep this bridge.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
+    },
+    {
       "id": "3ea52489883cd3fb0575b381",
       "path": "src/physical-body-gesture.ts",
       "line": 8,
@@ -8307,6 +8317,16 @@
       "kind": "branch",
       "owner": "layout-owner-repair",
       "reason": "Persisted representation: grp_<HA-area> and old/missing space references. A missing HA roster or ambiguous owner prevents a total migration. Current f1 hint alone is not ownership; keep refusal/proof paths."
+    },
+    {
+      "id": "16c74706433c1187eef4f7b4",
+      "path": "src/space-render.ts",
+      "line": 431,
+      "text": "const cellCm = GRID_PITCH / basis.sceneUnitsPerCm; // Legacy symbol inputs.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "Explicit older source or presentation adapter; current v1 uses a fixed physical frame."
     },
     {
       "id": "9183b6595a9e6fdc27a2d250",
