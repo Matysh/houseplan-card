@@ -5,6 +5,7 @@
 - Fixed bright borders on lit 3D walls when the shadow map uses reduced depth precision. [#1836](https://github.com/Matysh/houseplan-card/issues/1836)
 
 - Window reveals no longer shimmer when 3D foreground walls are lowered. [#1833](https://github.com/Matysh/houseplan-card/issues/1833)
+- Activity and alarm waves follow the marker and its badge without covering adjacent group members. [#1129](https://github.com/Matysh/houseplan-card/issues/1129)
 
 ## v2.2.0-beta.1 — 2026-12-17
 

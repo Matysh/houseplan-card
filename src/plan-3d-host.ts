@@ -606,7 +606,7 @@ export class Plan3dHost {
       this.captions.group.visible=true;
       if(stage) {
         if(this.captionsDirty) {
-          this.captions.present(stage, box.width/crop.w, this.now(), this.captionsDirty);
+          this.captions.present(stage, box.width/crop.w, this.now(), this.captionsDirty, this.markers);
           this.captionsDirty=undefined;
         }
         this.captions.update(box.height,box.width/crop.w,this.now());
@@ -818,7 +818,7 @@ export class Plan3dHost {
           this.lastRingPaint = time;
           // Present in this animation callback, rather than queueing a
           // second RAF whose interval could differ from the tracked time.
-          this.viewport.present({ ...this.frame }, true);
+          this.viewport.paintPulse(this.frame, this.captions.pulseRings);
         }
         this.paintedRing = this.captions.animated(time);
         this.scheduleAnimation(lighting, time);

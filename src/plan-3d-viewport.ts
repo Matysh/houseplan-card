@@ -3,6 +3,7 @@ import { Camera, Color, Frustum, Matrix4, Mesh, MeshBasicMaterial, MeshStandardM
 import { startupWebpFromCanvas } from './startup-floor-wire';
 import { Plan3dRestoreBudget } from './plan-3d-recovery-budget';
 import { plan3dPointAtHeight } from './plan-3d-camera';
+import { pulseArea, type PulseArea, type Plan3dPulseRing } from './plan-3d-pulse';
 import { plan3dSceneLight, plan3dStartupShaderScene, simplifyPlan3dModels } from './plan-3d-world';
 import { assertPlan3dResources, plan3dFailurePhase, Plan3dRenderError,
   readPlan3dShaderDiagnostic, type Plan3dFailurePhase } from './plan-3d-failure';
@@ -291,13 +292,17 @@ class Plan3dOutput {
     if (this.shaderFailure) throw new Plan3dRenderError(this.shaderFailure);
   }
 
-  draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false): boolean {
+  draw(frame: Plan3dFrame, context: CanvasRenderingContext2D, size: Size, initial = false, area?: PulseArea): boolean {
     if (this.unavailable || context.isContextLost?.()) return false;
     const previous = this.renderer;
     const renderer = this.rendererFor(size);
     const source = renderer.domElement;
     const resized = source.width !== size.width || source.height !== size.height;
     if (resized) renderer.setSize(size.width, size.height, false);
+    if (area) {
+      renderer.setScissor(area.x, size.height - area.y - area.height, area.width, area.height);
+      renderer.setScissorTest(true);
+    }
     try {
       this.renderColor(renderer, frame);
       if (initial || resized || renderer !== previous) assertPlan3dResources(renderer.getContext());
@@ -308,7 +313,7 @@ class Plan3dOutput {
           || !simplifyPlan3dModels(frame.scene)) throw error;
       this.renderColor(renderer, frame);
       assertPlan3dResources(renderer.getContext());
-    }
+    } finally { if (area) renderer.setScissorTest(false); }
     if (this.unavailable || context.isContextLost?.()) return false;
     this.retainPrograms(renderer);
     const target = context.canvas;
@@ -316,10 +321,18 @@ class Plan3dOutput {
     if (target.height !== size.height) target.height = size.height;
     // Replace even transparent pixels in the same operation; don't clear
     // a still-usable display while the detached GPU is being restored.
-    const compositing = context.globalCompositeOperation;
-    context.globalCompositeOperation = 'copy';
-    try { context.drawImage(source, 0, 0); }
-    finally { context.globalCompositeOperation = compositing; }
+    context.save();
+    try {
+      context.globalCompositeOperation = 'copy';
+      if (area) {
+        // 'copy' clears the entire clip, even outside the image destination.
+        const { x, y, width, height } = area;
+        const clip = new Path2D();
+        clip.rect(x, y, width, height);
+        context.clip(clip);
+        context.drawImage(source, x, y, width, height, x, y, width, height);
+      } else context.drawImage(source, 0, 0);
+    } finally { context.restore(); }
     this.scheduleDepthWarmup(renderer, frame);
     return !context.isContextLost?.();
   }
@@ -447,6 +460,7 @@ export class Plan3dViewport {
   private readonly intersection: IntersectionObserver | undefined;
   private frame: Plan3dFrame | undefined;
   private painted: Plan3dFrame | undefined;
+  private pulseClip: PulseArea | undefined | null = null;
   private cssSize: Size = { width: 0, height: 0 };
   private visible = true;
   private disposed = false;
@@ -569,6 +583,23 @@ export class Plan3dViewport {
     return { width: Math.max(1, Math.floor(width * density)), height: Math.max(1, Math.floor(height * density)) };
   }
 
+  /** Reuse the settled camera, picking and overlays. A pending scene update
+   * always wins, and the next full paint invalidates the projected bounds. */
+  paintPulse(frame: Plan3dFrame, rings: readonly Plan3dPulseRing[]): void {
+    if (this.disposed || !this.visible || this.blocked || this.recoveryPending ||
+        !this.painted || this.frame !== this.painted) return;
+    const size = this.pixelSize();
+    if (!this.fullCopy || this.painted.motion || frame.camera !== this.painted.camera ||
+        frame.scene !== this.painted.scene || size.width !== this.canvas.width || size.height !== this.canvas.height) {
+      this.present({ ...frame }, true);
+      return;
+    }
+    if (this.pulseClip === null) this.pulseClip = pulseArea(rings, frame.camera, size.width, size.height);
+    const area = this.pulseClip;
+    if (area && (!area.width || !area.height)) return;
+    if (!this.output.draw(this.painted, this.context, size, false, area) && this.context.isContextLost?.()) this.canvasLost();
+  }
+
   paint(): void {
     const frame = this.frame;
     const { width, height } = this.cssSize;
@@ -590,6 +621,7 @@ export class Plan3dViewport {
       }
       this.drawMs = (window?.performance.now() ?? 0) - start;
       this.painted = frame;
+      this.pulseClip = null;
       this.fullCopy = frame.complete !== false;
       if (this.fullCopy) {
         this.initialComplete = true;

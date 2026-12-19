@@ -1,5 +1,6 @@
 /** Shared icon/value/badge/activity DOM for every device surface. */
 import { html, nothing, type TemplateResult } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
 import type { ResolvedDevicePresentation } from './device-presentation';
 import type { ResolvedValueBadge } from './device-value-badge';
 import { safeRenderColor } from './color';
@@ -91,6 +92,9 @@ export function deviceTextScale(text: string): number {
   return Math.max(0.25, Math.round((0.45 * 8 / units) * 1000) / 1000);
 }
 
+// The viewport stays fixed on the shell. Only the SVG stroke moves.
+const pulseWave = html`<i><svg focusable="false"><rect /></svg></i>`;
+
 /**
  * Render only the face contents. The owning surface keeps coordinates,
  * pointer handlers, tooltip and selection semantics; this fragment is shared.
@@ -119,10 +123,6 @@ export function renderDeviceFace(
         aria-hidden=${occlusionBody ? 'true' : nothing}>${presentation.lqiText}</span>`
     : nothing;
   const content = html`
-    ${pulse.kind !== 'none' && pulse.reducedMotionIndicator !== 'dot'
-      ? html`<span class="device-pulse activity-ring ${pulse.kind} ${pulse.reason} reason-${pulse.reason} ${gen2 ? 'gen2' : ''}"
-          aria-hidden="true"><i></i><i></i><i></i></span>`
-      : nothing}
     ${pulse.reducedMotionIndicator === 'dot'
       ? html`<span class="activity-dot" aria-hidden="true"></span>`
       : nothing}
@@ -134,6 +134,13 @@ export function renderDeviceFace(
       : nothing}
     ${options.surface !== 'preview' && !occlusionBody && options.contactInk !== false ? html`<span class="device-contact-ink" aria-hidden="true"></span>` : nothing}
     <span class=${shellClasses} aria-hidden="true">
+    ${pulse.kind !== 'none' && pulse.reducedMotionIndicator !== 'dot'
+      ? html`<span class="device-pulse activity-ring ${pulse.kind} ${pulse.reason} reason-${pulse.reason} ${gen2 ? 'gen2' : ''} ${pulse.diameterScale === 1 ? 'at-face' : ''}"
+          aria-hidden="true">${keyed(pulse.kind === 'short' ? pulse.generation : pulse.kind,
+            pulse.kind === 'short' ? html`${pulseWave}${pulseWave}${pulseWave}` : pulseWave)}
+        </span>`
+      : nothing}
+
       <span class="device-shell-frame"></span>
       <span class="device-core">
         ${presentation.valueText != null

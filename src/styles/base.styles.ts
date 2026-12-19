@@ -166,26 +166,6 @@ export const baseStyles = [readingKitStyles, navigationStyles, iconActionStyles,
     .spacer {
       flex: 1;
     }
-    @keyframes hp-pulse-short {
-      0% { transform: scale(1); opacity: 0.55; }
-      70% { opacity: 0.22; }
-      100% { transform: scale(var(--ripple-scale, 1.5)); opacity: 0; }
-    }
-    /* Alternate identity: a rapid retrigger restarts the browser timeline. */
-    @keyframes hp-pulse-short-b {
-      0% { transform: scale(1); opacity: 0.55; }
-      70% { opacity: 0.22; }
-      100% { transform: scale(var(--ripple-scale, 1.5)); opacity: 0; }
-    }
-    @keyframes hp-pulse-continuous {
-      0% { transform: scale(1); opacity: 0.55; }
-      65% { opacity: 0.18; }
-      100% { transform: scale(var(--ripple-scale, 1.5)); opacity: 0; }
-    }
-    @keyframes hp-pulse-alarm {
-      0% { transform: scale(1); opacity: 0.72; }
-      100% { transform: scale(1.5); opacity: 0; }
-    }
     /* Space changes keep their direction, but travel only a few percent: the
        motion explains what changed without making the whole plan fly around. */
     @keyframes hp-slide-left {

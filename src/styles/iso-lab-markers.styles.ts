@@ -12,6 +12,15 @@ export const isoLabMarkersStyles = css`
   .stage.projection-iso.mode-view[data-hp-free-camera] [data-hp-free-hidden]:not(.roomlabel) {visibility:hidden!important;pointer-events:none!important;}
   .stage.projection-iso.mode-view[data-hp-3d-captions] [data-hp-caption-ink],
   .stage.projection-iso.mode-view[data-hp-3d-captions] .device-pulse {opacity:0!important;}
+  /* Keep the activity clock for caption refreshes without laying out hidden
+     2D ripples underneath the WebGL view. */
+  @keyframes hp-3d-clock { from {opacity:0;} to {opacity:0;} }
+  @keyframes hp-3d-event-clock { from {opacity:0;} to {opacity:0;} }
+  @keyframes hp-3d-event-clock-b { from {opacity:0;} to {opacity:0;} }
+  .stage.projection-iso.mode-view[data-hp-3d-captions] .device-pulse i:first-child {animation-name:hp-3d-clock;}
+  .stage.projection-iso.mode-view[data-hp-3d-captions] .device-pulse.short i:first-child {animation:hp-3d-event-clock 3.3s linear forwards;}
+  .stage.projection-iso.mode-view[data-hp-3d-captions] .device-pulse.short.gen2 i:first-child {animation-name:hp-3d-event-clock-b;}
+  .stage.projection-iso.mode-view[data-hp-3d-captions] .device-pulse i:nth-child(n+2) {animation:none;}
   .stage.projection-iso.mode-view[data-hp-3d-room-captions] .roomlabel[data-hp-world] {
     left:var(--hp-free-x)!important;top:var(--hp-free-y)!important;
     transform:translate(-50%,-50%) var(--hp-room-world-plane)!important;

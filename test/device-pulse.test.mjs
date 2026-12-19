@@ -1,6 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveDevicePulse } from '../test-build/device-pulse.js';
+import { Plan3dPulseRing, pulseStyles, pulseArea } from '../test-build/plan-3d-pulse.js';
+import { OrthographicCamera } from 'three';
+
+test('3D contours preserve activity timing, rise from the body midpoint and stop on deadline', () => {
+  for (const kind of ['presence', 'running', 'transition']) assert.equal(pulseStyles[kind].period, 3.6);
+  assert.equal(pulseStyles.alarm.period, 2.4);
+  assert.equal(pulseStyles.event.period, 3.3);
+  const ring = new Plan3dPulseRing(40, 20, 1, '#ff0000', [1, 0, 3.3, 1], 5, 10, 4, 6, 'event', [1, 5, 5, 5]);
+  const { position, hpTravel } = ring.mesh.geometry.attributes;
+  for (let i = 0; i < position.count; i++) assert.equal(position.getY(i), -2);
+  assert.ok(Math.abs(hpTravel.getX(0) - .2) < 1e-6);
+  const camera = new OrthographicCamera(-100, 100, 100, -100, .1, 1000);
+  camera.position.set(0, 100, 100);
+  camera.lookAt(0,0,0);
+  camera.updateMatrixWorld();
+  const area = pulseArea([ring], camera, 800, 800);
+  assert.ok(area.width >= 200 && area.width < 800 && area.height > 0);
+  for (const t of [500, 1600, 2700]) {
+    ring.update(t);
+    assert.ok(ring.mesh.visible && ring.mesh.material.opacity > .9);
+  }
+  ring.update(3300);
+  assert.equal(ring.mesh.visible, false);
+  ring.dispose();
+});
 
 const visual = (status = 'neutral', activity = 'none') => ({
   availability: 'available', status, activity,

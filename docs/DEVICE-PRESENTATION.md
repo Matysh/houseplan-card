@@ -368,6 +368,11 @@ climate and LQI retain their existing registry-scoped single contributions.
 
 ## Activity и pulse
 
+The wave follows the combined face and badge, not the group frame. On joined
+sides each marker uses at most 46% of the visible gap. In WebGL the two alarm
+waves travel above and below the middle of the body. The 3.3/3.6/2.4 s clocks
+and reduced-motion indicators match the flat view.
+
 | ID | Вход | Решение | Наблюдаемый результат | Интерактивность | Доказательство |
 |---|---|---|---|---|---|
 | A01 | alarm, dynamic; `live_states` любое | `pulse.alarm_alarm` | красный alarm pulse; hidden/disabled/static подавляют | normal | `device-presentation-policy-alarm`; `presentation-row-contract` |

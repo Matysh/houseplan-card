@@ -10,39 +10,108 @@ export const devicesStyles = css`
     }
     .device-pulse {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      width: var(--dev-size);
-      height: var(--dev-size);
-      transform: translate(-50%, -50%);
+      /* Measure travel from the face. The shell's padding is already
+         included in the requested diameter, even at thumbnail scale. */
+      inset: 0;
+      border-radius: var(--hp-pulse-radius, 9999px);
+      --wave-stroke: min(2px, var(--dev-size) * .08);
+      --wave-radius: var(--hp-pulse-radius, calc(var(--dev-size) / 2));
+      --wave-ease: cubic-bezier(.333333, 0, .666667, 1);
+      --wave-reach: calc(var(--dev-size) * (var(--ripple-scale, 1.5) - 1) / 2);
+      --wave-end: calc(var(--wave-stroke) / 2 - var(--wave-reach));
+      --wave-start: max(var(--wave-end), var(--wave-stroke) / -2);
+      /* A joined edge stops in the gap. The other edges keep travelling.
+         Animate between constrained endpoints so the contour never gets cut. */
+      --left-stop: calc(var(--wave-stroke) / 2 - var(--dev-size) * var(--hp-wave-left, 8));
+      --right-stop: calc(var(--wave-stroke) / 2 - var(--dev-size) * var(--hp-wave-right, 8));
+      --top-stop: calc(var(--wave-stroke) / 2 - var(--dev-size) * var(--hp-wave-top, 8));
+      --bottom-stop: calc(var(--wave-stroke) / 2 - var(--dev-size) * var(--hp-wave-bottom, 8));
+      --x0: max(var(--wave-start), var(--left-stop));
+      --x1: max(var(--wave-end), var(--left-stop));
+      --y0: max(var(--wave-start), var(--top-stop));
+      --y1: max(var(--wave-end), var(--top-stop));
       pointer-events: none;
       z-index: 0;
     }
+    /* At 1x the rim fits just inside the face. */
+    .device-pulse.at-face { z-index: 3; }
     .device-pulse i {
       position: absolute;
       inset: 0;
-      border-radius: 50%;
-      border: 2px solid var(--ripple-color, var(--hp-accent));
+      color: var(--ripple-color, var(--hp-accent));
+      border-color: currentColor;
       opacity: 0;
+    }
+    .device-pulse svg {
+      display: block; width: 100%; height: 100%; overflow: visible;
+      fill: none; stroke: currentColor; stroke-width: var(--wave-stroke);
+      animation-duration: inherit; animation-delay: inherit; animation-iteration-count: inherit;
+    }
+    .stage.projection-iso.mode-view[data-hp-3d-captions] .device-pulse svg { display: none; }
+    /* A new activity or a retrigger replaces just the waves, keeping the
+       fade and the geometry on the same timeline across ordinary updates. */
+    .device-pulse rect {
+      animation-duration: inherit; animation-delay: inherit; animation-iteration-count: inherit;
+      animation-name: hp-wave-expand;
+      animation-timing-function: linear;
+    }
+    /* Travel is independent of badge width and never scales the text. */
+    @keyframes hp-wave-expand {
+      from {
+        x: var(--x0); y: var(--y0);
+        width: calc(100% - var(--x0) - max(var(--wave-start), var(--right-stop)));
+        height: calc(100% - var(--y0) - max(var(--wave-start), var(--bottom-stop)));
+        rx: calc(var(--wave-radius) - var(--wave-start));
+      }
+      to {
+        x: var(--x1); y: var(--y1);
+        width: calc(100% - var(--x1) - max(var(--wave-end), var(--right-stop)));
+        height: calc(100% - var(--y1) - max(var(--wave-end), var(--bottom-stop)));
+        rx: calc(var(--wave-radius) - var(--wave-end));
+      }
+    }
+    /* Fade out completely before each contour returns to the shell. */
+    @keyframes hp-pulse-short { 0%, 100% {opacity:0;} 50% {opacity:.72;} }
+    @keyframes hp-pulse-short-b { 0%, 100% {opacity:0;} 50% {opacity:.72;} }
+    @keyframes hp-pulse-continuous { 0%, 100% {opacity:0;} 50% {opacity:.72;} }
+    @keyframes hp-pulse-alarm {
+      0%, 100% { opacity: 0; }
+      14% { opacity: .94; }
+      40% { opacity: .68; }
+      76% { opacity: .14; }
+    }
+    @keyframes hp-alarm-taper {
+      from { stroke-width: var(--wave-stroke); }
+      to { stroke-width: calc(var(--wave-stroke) * .4); }
+    }
+    /* Concentric corners: value badge radius (.39375d) plus shell inset. */
+    .device-shell.with-values:is(.pos-top,.pos-bottom) {
+      --hp-pulse-radius: calc(var(--dev-size) * .39375);
     }
     /* A witnessed edge: exactly three waves over the 3.3 s runtime window. */
     .device-pulse.short i {
-      animation: hp-pulse-short 1.1s cubic-bezier(.22,.61,.36,1) 1 forwards;
+      animation: hp-pulse-short 1.1s var(--wave-ease) 1 forwards;
     }
     .device-pulse.short i:nth-child(2) { animation-delay: 1.1s; }
     .device-pulse.short i:nth-child(3) { animation-delay: 2.2s; }
     .device-pulse.short.gen2 i { animation-name: hp-pulse-short-b; }
-    .device-pulse.continuous i:nth-child(n + 2),
-    .device-pulse.alarm i:nth-child(n + 3) { display: none; }
     .device-pulse.continuous i:first-child {
-      animation: hp-pulse-continuous 3.6s cubic-bezier(.45,.05,.55,.95) infinite;
+      animation: hp-pulse-continuous 3.6s var(--wave-ease) infinite;
+    }
+    /* One moving stroke per beat, tapering away from the face. */
+    .device-pulse.alarm {
+      --wave-stroke: min(5px, var(--dev-size) * .105);
+      --wave-start: calc(var(--wave-stroke) / -2);
     }
     .device-pulse.alarm i {
-      border-width: 3px;
-      border-color: #F0410C;
-      animation: hp-pulse-alarm 2.4s cubic-bezier(.22,.61,.36,1) infinite;
+      color: #F0410C;
+      animation: hp-pulse-alarm 1.2s var(--wave-ease) infinite;
     }
-    .device-pulse.alarm i:nth-child(2) { animation-delay: 1.2s; }
+    .device-pulse.alarm rect { animation-timing-function: cubic-bezier(.22, .55, .42, 1); }
+    .device-pulse.alarm svg {
+      animation-name: hp-alarm-taper;
+      animation-timing-function: linear;
+    }
     .activity-dot {
       position: absolute;
       right: 8%;

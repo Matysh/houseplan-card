@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { plan3dWallContactOverlaps } from '../test-build/plan-3d-wall-contact.js';
 import { CONTACT_EPS } from '../test-build/device-contact-geometry.js';
-import { DeviceContactRenderer } from '../test-build/device-contact-render.js';
+import { DeviceContactRenderer, pulseClearance } from '../test-build/device-contact-render.js';
 import { DeviceContactScene } from '../test-build/device-contact-scene.js';
 import { contactAtWall, contactShapeJoinDepth } from '../test-build/device-contact-geometry.js';
 import { markerContactChains } from '../test-build/iso-marker-outline.js';
@@ -50,7 +50,7 @@ test('raised joined bodies keep one enclosing contour, including a retained wall
     // Only the DOM measurement boundary is synthetic. The real scene, present(),
     // face orientation, height filtering and contour union execute unchanged.
     for(const id of ['a','b']) {
-      const shell={className:'measured-'+id,querySelectorAll:()=>[],style:{setProperty:(...args)=>writes.push(args)}};
+      const shell={className:'measured-'+id,matches:()=>false,querySelectorAll:()=>[],style:{setProperty:(...args)=>writes.push(args)}};
       const element={querySelector:()=>shell,classList:{contains:()=>false}};
       renderer.elements.set(id,{element});
       renderer.faces.set(JSON.stringify([shell.className]),[
@@ -103,4 +103,14 @@ test('raised joined bodies keep one enclosing contour, including a retained wall
     assert.equal(split.length,2,'different elevations retain separate physical contours');
     assert.equal(JSON.stringify([...renderer.scene.shapes]),planar,'planar basis, graph and positions unchanged');
   }
+});
+
+test('paired activity leaves a gap for adjacent faces, including unequal diameters', () => {
+  const a = {left:0,top:0,right:48,bottom:24};
+  const b = {left:52,top:0,right:64,bottom:12};
+  const c = {left:0,top:28,right:24,bottom:52};
+  const group = [a,b,c];
+  assert.deepEqual(pulseClearance(a,group,24), {right:1.84/24,bottom:1.84/24});
+  assert.deepEqual(pulseClearance(b,group,12), {left:1.84/12});
+  assert.deepEqual(pulseClearance(a,[a],24), {});
 });

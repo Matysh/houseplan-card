@@ -47,6 +47,34 @@ const metricKey = (shell: Element | null | undefined): string => shell
 
 let nextMaskScope = 0;
 
+const pulseSides = ['left', 'right', 'top', 'bottom'] as const;
+
+/** Split the clear space between visible faces, not their overlapping glass.
+ * The same separating axis is chosen for both members, including L-shaped
+ * groups. Distances are fractions of the owner's diameter, independent of zoom. */
+export function pulseClearance(own: ContactRect, others: readonly ContactRect[], diameter: number) {
+  const limits: Partial<ContactRect> = {};
+  for (const other of others) {
+    if (other === own) continue;
+    const gap = { left: own.left - other.right, right: other.left - own.right,
+      top: own.top - other.bottom, bottom: other.top - own.bottom };
+    const side = pulseSides.reduce((a,b) => gap[a] >= gap[b] ? a : b);
+    // Reserve a little space at the seam when both devices are active.
+    const room = Math.max(0, gap[side] * .46 / diameter);
+    if (room < (limits[side] ?? Infinity)) limits[side] = room;
+  }
+  return limits;
+}
+
+function setPulseClearance(shell: HTMLElement | null, limits: Partial<ContactRect>) {
+  if (!shell) return;
+  for (const side of pulseSides) {
+    const key = '--hp-wave-' + side, value = limits[side];
+    if (value == null) shell.style.removeProperty(key);
+    else if (shell.style.getPropertyValue(key) !== String(value)) shell.style.setProperty(key, String(value));
+  }
+}
+
 export class DeviceContactRenderer {
   private readonly maskScope = ++nextMaskScope;
 
@@ -188,6 +216,7 @@ export class DeviceContactRenderer {
       element.removeAttribute('data-hp-device-component');
       element.removeAttribute('data-hp-iso-body-outline');
       const shell=element.querySelector<HTMLElement>('.device-shell');
+      setPulseClearance(shell, {});
       shell?.style.removeProperty('--hp-value-shift-x');
       shell?.style.removeProperty('--hp-value-shift-y');
       this.presentations.delete(element);
@@ -613,9 +642,26 @@ export class DeviceContactRenderer {
         : this.glassProjection;
       const glass = this.plane ? isoMarkerGlass(group,this.plane,true,projection) : null;
       const virtual=group.every(s=>s.marker.virtual===true);
-      for (const s of group) {
+      // Reuse measured face metrics on geometry changes only. The animated
+      // SVG and WebGL shaders never query neighbours on individual frames.
+      const faces = joined ? group.map(({marker}) => {
+        const {id, x, y, diameter: d, box} = marker;
+        const metrics = this.plane && this.volumeFaces(id);
+        if (metrics && metrics.length) {
+          const b = isoDeviceFaceBounds(metrics);
+          return {left:x+b.left*d, right:x+b.right*d, top:y+b.top*d, bottom:y+b.bottom*d};
+        }
+        const inset = d * .134375; // --device-shell-inset on each edge
+        return {left:x+box.left+inset, right:x+box.right-inset,
+          top:y+box.top+inset, bottom:y+box.bottom-inset};
+      }) : [];
+      for (const [index,s] of group.entries()) {
         const item = this.elements.get(s.marker.id); if (!item) continue;
         const custom = joined || Object.keys(s.walls).length > 0;
+        if (joined || item.element.hasAttribute('data-hp-device-component')) {
+          setPulseClearance(item.element.querySelector<HTMLElement>('.device-shell'),
+            joined ? pulseClearance(faces[index], faces, s.marker.diameter) : {});
+        }
         item.element.toggleAttribute('data-hp-device-contact', custom);
         item.element.toggleAttribute('data-hp-iso-body-outline',!!this.plane);
         if (joined) item.element.dataset.hpDeviceComponent = group[0].marker.id;

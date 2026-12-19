@@ -1,8 +1,11 @@
+import { Plan3dPulseRing, pulseStyles, type PulseStyle } from './plan-3d-pulse';
 import {
   BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, Mesh,
   MeshBasicMaterial, SRGBColorSpace,
 } from 'three';
-import { iconGlyph } from './plan-3d-markers';
+import { isoDeviceFaceBounds } from './iso-device-face';
+import { ICON_DEPTH_RATIO } from './marker-height';
+import { iconGlyph, type Plan3dMarker } from './plan-3d-markers';
 import { captionSides } from './plan-3d-caption-depth';
 
 const SATELLITES = '.lqi,.device-battery,.device-maintenance,.device-attention,.newdot,.activity-dot,.habadge,.vacwarn';
@@ -20,6 +23,14 @@ interface Caption {
   bounds: Rect;
   paint: Paint[];
   pulse?: [number, number, number, number];
+  pulseStyle?: PulseStyle;
+  pulseSpread?: number;
+  pulseLimits?: number[];
+  pulseLift?: number;
+  pulseRadius?: number;
+  pulseDepth?: number;
+  pulseStroke?: number;
+  pulseAngle?: number;
 }
 interface Page {
   canvas: HTMLCanvasElement;
@@ -44,6 +55,7 @@ function union(rects: Rect[]): Rect {
 export class Plan3dCaptionLayer {
   readonly group = new Group();
   private pages: Page[] = [];
+  private rings: Plan3dPulseRing[] = [];
   private signature = '';
   private pulseUntil = 0;
   private builds = 0;
@@ -59,13 +71,16 @@ export class Plan3dCaptionLayer {
     this.uniforms.hpHeight.value = height;
     this.uniforms.hpDensity.value = density;
     this.uniforms.hpTime.value = now / 1000;
+    for (const ring of this.rings) ring.update(now);
   }
 
   animated(now: number): boolean { return this.group.visible && now < this.pulseUntil; }
+  get pulseRings(): readonly Plan3dPulseRing[] { return this.rings; }
 
-  present(stage: Element, unit: number, now: number, changed: true | ReadonlySet<HTMLElement> = true): void {
+  present(stage: Element, unit: number, now: number, changed: true | ReadonlySet<HTMLElement> = true, markers: readonly Plan3dMarker[] = []): void {
     const captions: Caption[] = [], win = this.document.defaultView;
     if (!win || !(unit > 0)) return;
+    const markerById = new Map(markers.map(marker => [marker.id, marker]));
     const roots = [...stage.querySelectorAll<HTMLElement>('[data-hp-world]')];
     const all = changed === true || unit !== this.measuredUnit;
     const pending = roots.filter(root => all || changed.has(root) || !this.measured.has(root));
@@ -141,14 +156,50 @@ export class Plan3dCaptionLayer {
       for (const pulse of pulses) {
         if (win.getComputedStyle(pulse).display === 'none') continue;
         const ring = pulse.querySelector('i'); if (!ring) continue;
-        const style = win.getComputedStyle(ring), r = rect(pulse.getBoundingClientRect());
+        const style = win.getComputedStyle(ring);
+        const marker = markerById.get(root.dataset.id ?? '');
+        const stacked = !!root.querySelector('.device-shell.with-values:is(.pos-top,.pos-bottom)');
+        let r = rect(pulse.getBoundingClientRect()), anchor = [x, y, z], angle = 0;
+        if (marker) {
+          const face = marker.faces.length === 1 ? marker.faces[0] : null;
+          const box = face ?? isoDeviceFaceBounds(marker.faces);
+          const d = marker.diameter * unit;
+          r = { x: box.left*d, y: box.top*d,
+            w: (box.right-box.left)*d, h: (box.bottom-box.top)*d };
+          anchor = [marker.center[0], marker.height, marker.center[1]];
+          angle = face?.angle ?? 0;
+        }
         const short = pulse.classList.contains('short'), alarm = pulse.classList.contains('alarm');
-        const period = short ? 1.1 : alarm ? 2.4 : 3.6;
+        const pulseStyle = alarm ? 'alarm' : short ? 'event' : pulse.classList.contains('reason-presence')
+          ? 'presence' : pulse.classList.contains('reason-transition') ? 'transition' : 'running';
+        const profile = pulseStyles[pulseStyle];
         const elapsed = Number(ring.getAnimations()[0]?.currentTime ?? 0) / 1000;
         const start = now / 1000 - elapsed;
-        const count = short ? 3 : alarm ? 2 : 1;
-        for (let i = 0; i < count; i++) paintForRoot.push({ anchor: [x, y, z], bounds: union([r]),
-          pulse: [short ? 1 : 2, start + i * (short ? 1.1 : 1.2), period, alarm ? .72 : .55],
+        const count = alarm ? 2 : 1;
+        const rootStyle = win.getComputedStyle(root);
+        const diameter = marker ? marker.diameter * unit : parseFloat(rootStyle.getPropertyValue('--dev-size')) || Math.min(r.w, r.h);
+        const scale = parseFloat(rootStyle.getPropertyValue('--ripple-scale')) || 1.5;
+        const reach = Math.max(0, (scale - 1) / 2) * diameter;
+        // Contact clearances use floor axes. Convert them to the local axes
+        // of a turned pill before building either of the two alarm waves.
+        const limits = root.hasAttribute('data-hp-device-component') ? ['right','bottom','left','top'].map((_,i,sides) => {
+          const side = sides[(i + Math.round(angle / (Math.PI / 2)) % 4 + 4) % 4];
+          const gap = parseFloat(style.getPropertyValue('--hp-wave-' + side));
+          return Number.isFinite(gap) ? gap * diameter : reach;
+        }) : undefined;
+        const pad = Math.min(diameter * .04, reach, ...limits ?? []);
+        r = { x:r.x-pad, y:r.y-pad, w:r.w+2*pad, h:r.h+2*pad };
+        const spread = Math.min(reach * profile.spread, reach - pad);
+        const pulseLimits = limits?.map(limit => (limit - pad) / unit);
+        for (let i = 0; i < count; i++) paintForRoot.push({ anchor, bounds: union([r]), pulseAngle: angle,
+          pulseStyle,
+          pulseSpread: spread, pulseLimits,
+          pulseLift: diameter * profile.lift * (i === 0 ? 1 : -1),
+          // Use the same top and body thickness as the physical marker.
+          pulseDepth: marker?.thickness != null ? marker.thickness * unit : diameter * ICON_DEPTH_RATIO,
+          pulseStroke: diameter * profile.stroke,
+          pulseRadius: stacked ? diameter * .39375 + pad : Math.min(r.w,r.h) / 2,
+          pulse: [short ? 1 : 2, start, profile.period, alarm ? .98 : .9],
           paint: [{ kind: 'box', rect: r, opacity: alpha, color: 'transparent', border: parseFloat(style.borderTopWidth),
             stroke: style.borderTopColor, radius: r.w / 2 }] });
       }
@@ -175,8 +226,9 @@ export class Plan3dCaptionLayer {
     // where both are visible. They still depth-test against the scene.
     const paintOrder = [...captions.filter(caption => caption.planar), ...captions.filter(caption => !caption.planar)];
     for (const caption of paintOrder) {
-      if (caption.pulse) this.pulseUntil = caption.pulse[0] === 2 ? Infinity
-        : Math.max(this.pulseUntil, (caption.pulse[1] + caption.pulse[2]) * 1000);
+      if (caption.pulseLift && caption.pulse?.[0] === 2) this.pulseUntil = Infinity;
+      else if (caption.pulse?.[0] === 1) this.pulseUntil = Math.max(this.pulseUntil,
+        (caption.pulse[1] + caption.pulse[2]) * 1000);
       this.add(caption, unit);
     }
     for (const page of this.pages) this.finish(page);
@@ -185,6 +237,19 @@ export class Plan3dCaptionLayer {
   }
 
   private add(caption: Caption, unit: number): void {
+    if (caption.pulse) {
+      const paint = caption.paint[0];
+      if (paint.kind !== 'box') return;
+      const r = paint.rect, stroke = (caption.pulseStroke ?? paint.border) / unit;
+      const ring = new Plan3dPulseRing(r.w / unit, r.h / unit, stroke, paint.stroke,
+        caption.pulse, (caption.pulseSpread ?? 0) / unit, (caption.pulseRadius ?? Math.min(r.w,r.h)/2) / unit,
+        (caption.pulseDepth ?? 0) / unit, (caption.pulseLift ?? 0) / unit, caption.pulseStyle, caption.pulseLimits);
+      ring.mesh.position.set(caption.anchor[0] + (r.x + r.w / 2) / unit,
+        caption.anchor[1], caption.anchor[2] + (r.y + r.h / 2) / unit);
+      ring.mesh.rotation.y = -(caption.pulseAngle ?? 0);
+      ring.update(this.uniforms.hpTime.value * 1000);
+      this.rings.push(ring); this.group.add(ring.mesh); return;
+    }
     const bounds = caption.bounds;
     const density = Math.min(4, 1020 / Math.max(bounds.w, bounds.h));
     const w = Math.ceil(bounds.w * density), h = Math.ceil(bounds.h * density);
@@ -290,6 +355,8 @@ export class Plan3dCaptionLayer {
       page.mesh?.geometry.dispose(); page.mesh?.material.dispose(); page.texture.dispose();
       page.sideMesh?.geometry.dispose(); page.sideMesh?.material.dispose();
     }
+    for (const ring of this.rings) ring.dispose();
+    this.rings = [];
     this.pages = []; this.group.clear();
   }
 

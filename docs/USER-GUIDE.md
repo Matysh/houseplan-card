@@ -1424,6 +1424,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 | Persistent transition | while moving | cover opening/closing, lock locking/unlocking, valve opening/closing, moving sensor, vacuum returning |
 | Persistent work | while working | lights, switches, fans, humidifiers, climate work, vacuum cleaning, scripts and known appliance work states |
 
+&emsp;&emsp;Waves follow the device and its badge. In groups they expand freely on the outside and stop in the gap between neighbours. In 3D the two red alarm waves travel up and down from halfway up the marker body.
+
 &emsp;&emsp;Activity may be a finite three-wave event, persistent presence, a travelling transition, or persistent work. Continuous motion uses a 3.6 s cycle (green presence, amber work, blue neutral transition), a short event lasts 3.3 s, and the two-wave red alarm cycles in 2.4 s. Explicit saved pulse color/size remains authoritative; the package size default is 1.5 diameters. `prefers-reduced-motion` replaces ordinary motion with a compact colored indicator while the static red alarm remains clear.
 
 #### Five Display modes
