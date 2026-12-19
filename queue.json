@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45388,
+  "revision": 45389,
   "nextTicket": 1064,
   "nextFence": 1064,
   "tasks": {
@@ -7421,163 +7421,26 @@
     },
     "1847": {
       "issue": 1847,
+      "branch": "codex/1847-decor-import",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1847-decor-import",
-      "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1063,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797712968993,
-      "reviewEntry": 2,
-      "patchId": "388d9a364166194a08c5346da263b3bf0e3dc22b",
-      "changedFiles": [
-        "custom_components/houseplan/core/config_migrations.py",
-        "custom_components/houseplan/core/coordinate_units.py",
-        "custom_components/houseplan/core/scale_migration.py",
-        "custom_components/houseplan/core/validation.py",
-        "docs/CHANGELOG.md",
-        "docs/CHANGELOG.ru.md",
-        "docs/release-ledger/v2.1.3/1847.json",
-        "scripts/config-compatibility-inventory.json",
-        "tests_backend/test_ha_import_export.py"
-      ],
-      "notice": {
-        "key": "1:checks-failed",
-        "reason": "checks-failed",
-        "status": "delivered",
-        "fromStatus": "S6-in-progress",
-        "at": 1797712884165,
-        "entry": 1,
-        "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
-        "eventId": "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return:return:1847"
-      },
-      "s6": {
-        "id": "20261219T204305925-7625476f",
-        "name": "Тесты для задачи #1847 (перед ревью)",
-        "reportPath": "/home/sergey/hp-set-1847/.git/process-next/runs/20261219T204305925-7625476f/report.json",
-        "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-        "status": "passed",
-        "finishedAt": "2026-12-19T20:43:31.965Z",
-        "failures": []
-      },
-      "reviewRound": null,
+      "status": "S8-merged",
+      "expectedBase": "435878d78800e582466da54216c937b6341d71c2",
+      "mergedSha": "07dc7c9256e167b66727566e25f508afc2785b99",
+      "mergedAt": 1797713276807,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1847:2:388d9a364166194a08c5346da263b3bf0e3dc22b:435878d78800e582466da54216c937b6341d71c2",
-      "reviewMaterial": {
-        "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-        "expectedBase": "435878d78800e582466da54216c937b6341d71c2",
-        "patchId": "388d9a364166194a08c5346da263b3bf0e3dc22b"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1847:2:388d9a364166194a08c5346da263b3bf0e3dc22b:435878d78800e582466da54216c937b6341d71c2",
-        "eventId": "github:50537472357:1:tick:0:review-retry",
-        "at": 1797713045404,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1847,
-        "requestId": "review:1847:2:388d9a364166194a08c5346da263b3bf0e3dc22b:435878d78800e582466da54216c937b6341d71c2",
-        "kind": "code",
-        "base": "435878d78800e582466da54216c937b6341d71c2",
-        "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-        "patchId": "388d9a364166194a08c5346da263b3bf0e3dc22b",
-        "workflowRunId": 50537506769,
-        "workflowRunAttempt": 1,
-        "materialDigest": "727079304ca610fc203855aea3d1213cacfd59c52efe6ccf2d86d251bec0bf58",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Исправление корректное и минимальное. Раньше при переводе старых полей декора в сантиметры (`_scalars_v1`) для пространства без `cell_cm` подставлялось историческое значение 5. Из-за этого у пространства `coordinate_version: 1` без явного `cell_cm` толщина линии и размер текста получались в 5 раз больше. Теперь декодер декора и миграция пары координат определяют исходную единицу одной строгой функцией `migration_cell_cm`. Для v1 единица равна 1 см, без версии — `cell_cm` или 5. Неизвестная версия или некорректная единица не пересчитываются. Ожидаемые по ТЗ значения (0,48 и 7,2 для v1; 2,4/36 и 1,2192/18,288 для старых форматов) покрыты параметризованным тестом для `space` и `full`: предпросмотр, применение и повторный импорт. Отдельно проверено чтение при старте HA с перезагрузкой. Блокеров нет. Есть одно необязательное улучшение: тест на некорректные единицы не отличает старое поведение от нового.",
-          "understanding": "Проблема. В `config_migrations._scalars_v1` перевод `width` в `width_cm` и `size`/`scale` в `size_cm` использовал `cell = _number(space.get(\"cell_cm\")) or 5.0`. Версия координат при этом не учитывалась. Пространство v1 хранит координаты в сантиметрах (1 единица = 1 см), но если в файле нет дубля `cell_cm = 1`, декор масштабировался как в старом формате с клеткой 5 см. `_scalars_v1` вызывается из `migrate_pair`. У того три вызывающих пути: разбор импорта (`import_export.py:892`, общий для `space` и `full`), чтение пары при старте HA (`store.py:670`, `async_resolve_pending_pair`) и `scale_migration._convert`. `_convert` используется при импорте с миграцией координат (`import_export.py:2133`) и при восстановлении дома (`house_document.py:266`). Ошибка затрагивала все эти пути.\n\nПосле изменения строгая логика из `scale_migration._factor` вынесена в `coordinate_units.migration_cell_cm`, константы `CELL_CM_MIN/MAX` перенесены туда же (`validation.py` реэкспортирует их). Правила функции:\n- есть `coordinate_version` — это должен быть ровно int 1, а `cell_cm`, если задан, должен быть равен 1;\n- нет версии — берётся `cell_cm`, при отсутствии 5;\n- значение проверяется по типу и диапазону [0.1, 1000].\n\n`_factor` теперь вызывает эту функцию и сохраняет прежний `setdefault`. `_scalars_v1` её же вызывает и при `ValueError` пропускает декор пространства, оставляя данные как есть. Это соответствует требованию «без молчаливой подстановки». Строгие пути (схема импорта, `_space_geometry_invariants`, `normalize_pair`) отвергают такие данные отдельно.\n\nРазобранные пути: `migrate_pair` → `_scalars_v1`; `_convert` (сначала `migrate_pair`, затем `_factor`; порядок не изменился, для корректных входов единица та же); чтение при старте в `store.py` (терпимое чтение без схемы, поэтому пропуск при ошибке здесь уместен); `_space_geometry_invariants` и `SPACE_SCHEMA` для `cell_cm`/`coordinate_version` (согласованы с новой функцией); `ordinary_write_scope` и `needs_canonical_config` (селекторы не изменились).",
-          "analysis": [
-            {
-              "topic": "Корректность выбора единицы",
-              "assessment": "Таблица из ТЗ полностью совпадает с поведением `migration_cell_cm`: v1 без `cell_cm` → 1; v1 с `cell_cm` = 1 → 1; без версии и без `cell_cm` → 5; `cell_cm` = 5 → 5; `cell_cm` = 2,54 → 2,54. bool, NaN и Infinity отвергаются проверкой `type(...) in (int, float)` и сравнением с диапазоном (NaN не проходит `<=`). Целое значение 5 вместо прежнего `float(5)` на арифметику не влияет.",
-              "evidence": "coordinate_units.py:18-29; config_migrations.py:94-99, 105, 127."
-            },
-            {
-              "topic": "Единый источник правды для декора и миграции пары",
-              "assessment": "Удачное решение, его стоит сохранить. Раньше в двух местах были разные правила: терпимое `or 5.0` в декодере декора и строгое в `_factor`. Именно это расхождение и породило дефект. Теперь правило одно. Побочный эффект — `_factor` выполняет `setdefault` только после успешной проверки, тогда как раньше `setdefault` выполнялся до неё. Различие ни на что не влияет: при ошибке весь `_convert` всё равно отклоняется, а работает он на глубокой копии.",
-              "evidence": "scale_migration.py:28-31 (было: строки 30-41 в base); config_migrations.py:95."
-            },
-            {
-              "topic": "Изменение терпимого чтения для некорректных старых данных",
-              "assessment": "Раньше некорректный или нулевой `cell_cm` в старом пространстве тихо заменялся на 5 и декор пересчитывался. Теперь декор такого пространства не трогается. Это прямо соответствует критерию ТЗ о неизвестных версиях и некорректных значениях. Регресса для пользователя нет: схема `SPACE_SCHEMA` такие значения не пропускает, поэтому записанными через продукт они быть не могут, а `_convert` для них падал и раньше. Комментарий в коде объясняет причину пропуска, а не пересказывает строку.",
-              "evidence": "config_migrations.py:96-99; validation.py:2238-2239, 2321-2324; store.py:676-680."
-            },
-            {
-              "topic": "Тесты",
-              "assessment": "Основной тест параметризован по шести вариантам входа (включая явные `width_cm`/`size_cm`) и по `space`/`full`. На каждом из двух проходов он проверяет и предпросмотр, и `prepare_apply`, а второй проход повторно импортирует уже применённую конфигурацию. Так подтверждается отсутствие повторного пересчёта и сохранение позиций и явных размеров. Тест старта сохраняет v1 без `cell_cm` в хранилище, поднимает интеграцию, перезагружает её и проверяет, что запись не изменилась. Слабое место — `test_1847_invalid_coordinate_units_do_not_get_a_guessed_default`: он проверяет только `invalid_config` при импорте. Такой результат был и до исправления, потому что схема отвергает эти значения независимо от декодера декора. Поэтому тест не доказывает отсутствие подстановки при терпимом чтении. Восстановление дома (`house_document.py:266`) отдельно не тестировалось, но идёт через тот же `normalize_pair` → `migrate_pair`.",
-              "evidence": "tests_backend/test_ha_import_export.py:1731-1808; результаты S6: набор «Тесты для задачи #1847 (перед ревью)» passed на 07dc7c92; по словам автора, 389 backend-тестов и ruff прошли."
-            },
-            {
-              "topic": "Инвентарь совместимости и документация",
-              "assessment": "Запись перенесена на `coordinate_units.py:26`, это та самая строка `raise ValueError(\"invalid legacy cell size\")`. Причина в записи обновлена. Digest пересчитан, проверка config-lifecycle прошла в наборе S6 после адресного повтора. CHANGELOG (en/ru) и ledger-запись описывают видимый пользователю эффект. Формулировка `line-fix` для формата текущего цикла разработки разумна.",
-              "evidence": "scripts/config-compatibility-inventory.json:1031-1040; docs/release-ledger/v2.1.3/1847.json; квитанция 20261219T204305925-7625476f."
-            },
-            {
-              "topic": "Ранее записанные ошибочные размеры",
-              "assessment": "Автор сознательно не исправляет значения, уже записанные с ошибкой в 5 раз. Угадать, какие `width_cm` и `size_cm` ошибочны, невозможно без потери явных данных, а формат v1 появился в текущем цикле разработки и в стабильный релиз не попадал. Это граница решения, а не дефект.",
-              "evidence": "authorContext «Решение и риски»; rationale в 1847.json."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Усилить тест некорректных единиц, чтобы он отличал новое поведение от старого. Сейчас `test_1847_invalid_coordinate_units_do_not_get_a_guessed_default` проверяет только `invalid_config` при импорте, а этот результат даёт схема и до исправления. Дешёвое дополнение: вызвать `migrate_pair` или `canonical_config` для пространства с `{\"cell_cm\": 0}` или `{\"coordinate_version\": 2}` и проверить, что `width`, `size` и `scale` остались, а `width_cm` и `size_cm` не появились. Так тест закрепит именно ветку `except ValueError: continue`, введённую этой задачей, и защитит её от возврата к `or 5.0`."
-          ],
-          "boundaries": "Ревью выполнено чтением исходников на head 07dc7c92 и base 435878d7. Сборку и тесты я не запускал. Изучены: `coordinate_units.py`, `config_migrations.py` целиком, `scale_migration.py` целиком, вызывающие пути `migrate_pair` и `normalize_pair` в `store.py` и `import_export.py`, валидация `cell_cm`/`coordinate_version` в `validation.py` (`SPACE_SCHEMA`, `_space_geometry_invariants`), новые тесты. Восстановление дома в `house_document.py` прослежено только до вызова `normalize_pair`. Фронтенд не разбирался подробно: поиск по `src` не нашёл клиентского пересчёта `size`/`width` в сантиметры, поэтому дефект считаю серверным. Использованы результаты S6: квитанция набора «Тесты для задачи #1847 (перед ревью)» (passed, без ошибок), а также не подтверждённые квитанциями заявления автора о 389 backend-тестах, ruff и config-lifecycle."
-        },
-        "usage": {
-          "input_tokens": 32,
-          "cache_creation_input_tokens": 63839,
-          "cache_read_input_tokens": 535270,
-          "output_tokens": 10336,
-          "output_tokens_details": {
-            "thinking_tokens": 3401
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 63839,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nИсправление корректное и минимальное. Раньше при переводе старых полей декора в сантиметры (`_scalars_v1`) для пространства без `cell_cm` подставлялось историческое значение 5. Из-за этого у пространства `coordinate_version: 1` без явного `cell_cm` толщина линии и размер текста получались в 5 раз больше. Теперь декодер декора и миграция пары координат определяют исходную единицу одной строгой функцией `migration_cell_cm`. Для v1 единица равна 1 см, без версии — `cell_cm` или 5. Неизвестная версия или некорректная единица не пересчитываются. Ожидаемые по ТЗ значения (0,48 и 7,2 для v1; 2,4/36 и 1,2192/18,288 для старых форматов) покрыты параметризованным тестом для `space` и `full`: предпросмотр, применение и повторный импорт. Отдельно проверено чтение при старте HA с перезагрузкой. Блокеров нет. Есть одно необязательное улучшение: тест на некорректные единицы не отличает старое поведение от нового.\n\n## Понимание решения\n\nПроблема. В `config_migrations._scalars_v1` перевод `width` в `width_cm` и `size`/`scale` в `size_cm` использовал `cell = _number(space.get(\"cell_cm\")) or 5.0`. Версия координат при этом не учитывалась. Пространство v1 хранит координаты в сантиметрах (1 единица = 1 см), но если в файле нет дубля `cell_cm = 1`, декор масштабировался как в старом формате с клеткой 5 см. `_scalars_v1` вызывается из `migrate_pair`. У того три вызывающих пути: разбор импорта (`import_export.py:892`, общий для `space` и `full`), чтение пары при старте HA (`store.py:670`, `async_resolve_pending_pair`) и `scale_migration._convert`. `_convert` используется при импорте с миграцией координат (`import_export.py:2133`) и при восстановлении дома (`house_document.py:266`). Ошибка затрагивала все эти пути.\n\nПосле изменения строгая логика из `scale_migration._factor` вынесена в `coordinate_units.migration_cell_cm`, константы `CELL_CM_MIN/MAX` перенесены туда же (`validation.py` реэкспортирует их). Правила функции:\n- есть `coordinate_version` — это должен быть ровно int 1, а `cell_cm`, если задан, должен быть равен 1;\n- нет версии — берётся `cell_cm`, при отсутствии 5;\n- значение проверяется по типу и диапазону [0.1, 1000].\n\n`_factor` теперь вызывает эту функцию и сохраняет прежний `setdefault`. `_scalars_v1` её же вызывает и при `ValueError` пропускает декор пространства, оставляя данные как есть. Это соответствует требованию «без молчаливой подстановки». Строгие пути (схема импорта, `_space_geometry_invariants`, `normalize_pair`) отвергают такие данные отдельно.\n\nРазобранные пути: `migrate_pair` → `_scalars_v1`; `_convert` (сначала `migrate_pair`, затем `_factor`; порядок не изменился, для корректных входов единица та же); чтение при старте в `store.py` (терпимое чтение без схемы, поэтому пропуск при ошибке здесь уместен); `_space_geometry_invariants` и `SPACE_SCHEMA` для `cell_cm`/`coordinate_version` (согласованы с новой функцией); `ordinary_write_scope` и `needs_canonical_config` (селекторы не изменились).\n\n## Разбор решения\n\n### Корректность выбора единицы\n\nТаблица из ТЗ полностью совпадает с поведением `migration_cell_cm`: v1 без `cell_cm` → 1; v1 с `cell_cm` = 1 → 1; без версии и без `cell_cm` → 5; `cell_cm` = 5 → 5; `cell_cm` = 2,54 → 2,54. bool, NaN и Infinity отвергаются проверкой `type(...) in (int, float)` и сравнением с диапазоном (NaN не проходит `<=`). Целое значение 5 вместо прежнего `float(5)` на арифметику не влияет.\n\nОснование: coordinate_units.py:18-29; config_migrations.py:94-99, 105, 127.\n\n### Единый источник правды для декора и миграции пары\n\nУдачное решение, его стоит сохранить. Раньше в двух местах были разные правила: терпимое `or 5.0` в декодере декора и строгое в `_factor`. Именно это расхождение и породило дефект. Теперь правило одно. Побочный эффект — `_factor` выполняет `setdefault` только после успешной проверки, тогда как раньше `setdefault` выполнялся до неё. Различие ни на что не влияет: при ошибке весь `_convert` всё равно отклоняется, а работает он на глубокой копии.\n\nОснование: scale_migration.py:28-31 (было: строки 30-41 в base); config_migrations.py:95.\n\n### Изменение терпимого чтения для некорректных старых данных\n\nРаньше некорректный или нулевой `cell_cm` в старом пространстве тихо заменялся на 5 и декор пересчитывался. Теперь декор такого пространства не трогается. Это прямо соответствует критерию ТЗ о неизвестных версиях и некорректных значениях. Регресса для пользователя нет: схема `SPACE_SCHEMA` такие значения не пропускает, поэтому записанными через продукт они быть не могут, а `_convert` для них падал и раньше. Комментарий в коде объясняет причину пропуска, а не пересказывает строку.\n\nОснование: config_migrations.py:96-99; validation.py:2238-2239, 2321-2324; store.py:676-680.\n\n### Тесты\n\nОсновной тест параметризован по шести вариантам входа (включая явные `width_cm`/`size_cm`) и по `space`/`full`. На каждом из двух проходов он проверяет и предпросмотр, и `prepare_apply`, а второй проход повторно импортирует уже применённую конфигурацию. Так подтверждается отсутствие повторного пересчёта и сохранение позиций и явных размеров. Тест старта сохраняет v1 без `cell_cm` в хранилище, поднимает интеграцию, перезагружает её и проверяет, что запись не изменилась. Слабое место — `test_1847_invalid_coordinate_units_do_not_get_a_guessed_default`: он проверяет только `invalid_config` при импорте. Такой результат был и до исправления, потому что схема отвергает эти значения независимо от декодера декора. Поэтому тест не доказывает отсутствие подстановки при терпимом чтении. Восстановление дома (`house_document.py:266`) отдельно не тестировалось, но идёт через тот же `normalize_pair` → `migrate_pair`.\n\nОснование: tests_backend/test_ha_import_export.py:1731-1808; результаты S6: набор «Тесты для задачи #1847 (перед ревью)» passed на 07dc7c92; по словам автора, 389 backend-тестов и ruff прошли.\n\n### Инвентарь совместимости и документация\n\nЗапись перенесена на `coordinate_units.py:26`, это та самая строка `raise ValueError(\"invalid legacy cell size\")`. Причина в записи обновлена. Digest пересчитан, проверка config-lifecycle прошла в наборе S6 после адресного повтора. CHANGELOG (en/ru) и ledger-запись описывают видимый пользователю эффект. Формулировка `line-fix` для формата текущего цикла разработки разумна.\n\nОснование: scripts/config-compatibility-inventory.json:1031-1040; docs/release-ledger/v2.1.3/1847.json; квитанция 20261219T204305925-7625476f.\n\n### Ранее записанные ошибочные размеры\n\nАвтор сознательно не исправляет значения, уже записанные с ошибкой в 5 раз. Угадать, какие `width_cm` и `size_cm` ошибочны, невозможно без потери явных данных, а формат v1 появился в текущем цикле разработки и в стабильный релиз не попадал. Это граница решения, а не дефект.\n\nОснование: authorContext «Решение и риски»; rationale в 1847.json.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Усилить тест некорректных единиц, чтобы он отличал новое поведение от старого. Сейчас `test_1847_invalid_coordinate_units_do_not_get_a_guessed_default` проверяет только `invalid_config` при импорте, а этот результат даёт схема и до исправления. Дешёвое дополнение: вызвать `migrate_pair` или `canonical_config` для пространства с `{\"cell_cm\": 0}` или `{\"coordinate_version\": 2}` и проверить, что `width`, `size` и `scale` остались, а `width_cm` и `size_cm` не появились. Так тест закрепит именно ветку `except ValueError: continue`, введённую этой задачей, и защитит её от возврата к `or 5.0`.\n\n## Границы анализа\n\nРевью выполнено чтением исходников на head 07dc7c92 и base 435878d7. Сборку и тесты я не запускал. Изучены: `coordinate_units.py`, `config_migrations.py` целиком, `scale_migration.py` целиком, вызывающие пути `migrate_pair` и `normalize_pair` в `store.py` и `import_export.py`, валидация `cell_cm`/`coordinate_version` в `validation.py` (`SPACE_SCHEMA`, `_space_geometry_invariants`), новые тесты. Восстановление дома в `house_document.py` прослежено только до вызова `normalize_pair`. Фронтенд не разбирался подробно: поиск по `src` не нашёл клиентского пересчёта `size`/`width` в сантиметры, поэтому дефект считаю серверным. Использованы результаты S6: квитанция набора «Тесты для задачи #1847 (перед ревью)» (passed, без ошибок), а также не подтверждённые квитанциями заявления автора о 389 backend-тестах, ruff и config-lifecycle.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: 435878d78800e582466da54216c937b6341d71c2 → 07dc7c9256e167b66727566e25f508afc2785b99\n\n## Переданный контекст исполнителя\n\nИсточник: описание задачи #1847, раздел «Контекст исполнителя для ревью». Это сведения исполнителя, не выводы ревьюера.\n\n```text\n### Цель и результат\nЛинии и текст со старыми полями сохраняют физический размер при чтении v1 без cell_cm: 0,48 см и 7,2 см вместо 2,4 см и 36 см. Не меняются позиции и явно заданные размеры.\n\n### Решение и риски\nУ декодера скаляров и миграции пары один строгий способ определения исходной единицы. Только отсутствие версии означает старые координаты; отсутствие старой клетки там означает 5 см. Для v1 единица — 1 см. Неизвестные/некорректные данные не пересчитывают декор на чтении; импорт и преобразование пары сохраняют собственную строгую валидацию. Изменение не пытается угадывать ошибочные размеры, уже записанные ранее.\n\n### Проверки\nНа прежнем dev 3 воспроизведения (space, full, запуск настоящего HA test harness) падали с 5×; остальные 15 контрольных сценариев прошли. После исправления 389 backend-тестов миграции, импорта и восстановления, включая 18 сценариев #1847, прошли в WSL. Проверены повторный импорт, применение preview, перечитывание хранилища при перезапуске HA, пять форматов, явные размеры, координаты и недействительные единицы. Ruff — PASS. Новая браузерная E2E для #1847 не нужна: дефект исключительно в серверном декодере, оба транспорта и запуск HA проверяет backend harness. Запись: https://github.com/Matysh/houseplan-e2e/issues/224.\n\n### Адресный повтор S6\n\nS6 обнаружил одну пропущенную запись инвентаря совместимости вследствие перемещения проверки исходной клетки из scale_migration в coordinate_units. Перенёс отметку и пересчитал digest по фактическим строкам. Четыре проверки config-lifecycle прошли локально.\n```\n\n</details>\n",
-        "createdAt": "2026-12-19T20:47:17.568Z",
-        "authorContext": {
-          "status": "provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1847,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1847",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": "### Цель и результат\nЛинии и текст со старыми полями сохраняют физический размер при чтении v1 без cell_cm: 0,48 см и 7,2 см вместо 2,4 см и 36 см. Не меняются позиции и явно заданные размеры.\n\n### Решение и риски\nУ декодера скаляров и миграции пары один строгий способ определения исходной единицы. Только отсутствие версии означает старые координаты; отсутствие старой клетки там означает 5 см. Для v1 единица — 1 см. Неизвестные/некорректные данные не пересчитывают декор на чтении; импорт и преобразование пары сохраняют собственную строгую валидацию. Изменение не пытается угадывать ошибочные размеры, уже записанные ранее.\n\n### Проверки\nНа прежнем dev 3 воспроизведения (space, full, запуск настоящего HA test harness) падали с 5×; остальные 15 контрольных сценариев прошли. После исправления 389 backend-тестов миграции, импорта и восстановления, включая 18 сценариев #1847, прошли в WSL. Проверены повторный импорт, применение preview, перечитывание хранилища при перезапуске HA, пять форматов, явные размеры, координаты и недействительные единицы. Ruff — PASS. Новая браузерная E2E для #1847 не нужна: дефект исключительно в серверном декодере, оба транспорта и запуск HA проверяет backend harness. Запись: https://github.com/Matysh/houseplan-e2e/issues/224.\n\n### Адресный повтор S6\n\nS6 обнаружил одну пропущенную запись инвентаря совместимости вследствие перемещения проверки исходной клетки из scale_migration в coordinate_units. Перенёс отметку и пересчитал digest по фактическим строкам. Четыре проверки config-lifecycle прошли локально."
-        },
-        "artifactId": 17329382470,
-        "runId": 50537506769,
-        "runAttempt": 1,
-        "completedAt": "2026-12-19T20:47:21Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50537506769",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "435878d78800e582466da54216c937b6341d71c2"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797713274256,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8520,88 +8383,8 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1847,
-    "worker": "finish",
-    "token": "1063:finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:1:admit",
-    "fence": 1063,
-    "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-    "expectedBase": "435878d78800e582466da54216c937b6341d71c2",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797712973055,
-    "expiresAt": 1797716871541,
-    "patchId": "388d9a364166194a08c5346da263b3bf0e3dc22b",
-    "reviewRequest": "review:1847:2:388d9a364166194a08c5346da263b3bf0e3dc22b:435878d78800e582466da54216c937b6341d71c2"
-  },
+  "active": null,
   "events": {
-    "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:2:synchronized": {
-      "digest": "164fb99496c934cda156399a90b4a03d9e8bb6f8b2802663b4bdc51c71204700",
-      "issue": 1847
-    },
-    "finish:fae063e6-9e03-4e9f-a36a-d1ed8b138ac6": {
-      "digest": "34ad0e0fcc19d22d1ee42489460aec84fd0a4bf258b4264aaa9abe09062e2ea6",
-      "issue": 1847
-    },
-    "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return": {
-      "digest": "b29c581702da6c05eba5c68c128518ecf607c2b3beeda937e8a26461e30eafd8",
-      "issue": 1847
-    },
-    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:2:synchronized": {
-      "digest": "ce9c109cbc5351b9d20712b12757cf624e97ddc1d2921a5b8f261b0204d51067",
-      "issue": 1847
-    },
-    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:3:s6-label": {
-      "digest": "cb4e419fa99f605bd282e5644b769d36d15d960ed5fbe1854c50821623a45bd2",
-      "issue": 1847
-    },
-    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:4:review-requested": {
-      "digest": "78605557c5a95f661f601fd1c7a3e4e47d300df3a302e2a491cc461f90a46dd5",
-      "issue": 1847
-    },
-    "github:50537472357:1:tick:0:review-retry": {
-      "digest": "d39fe7ae70357e2c9e92481a9359582ea1a85df826de8b8c5bbb70bc267ecbd0",
-      "issue": 1847
-    },
-    "github:50537472357:1:completions:message:6e66077e0eaa089d57debe02dd5cbb5baa6b3e48d884736ac40e0d6a15640065": {
-      "digest": "0d6e104337c49a30285d6189cc5d4fa21c0154552dfd42ac3405f190bf5bc74a",
-      "issue": 1847
-    },
-    "github:50537472357:1:completions:message:3c0347973bef2012f01d1f24670253024310187761bf9619e203410ec07e26ee": {
-      "digest": "ce762a764a0760c39af8b4e9da981ede854c2ca21aa59a025345ff2369d718e7",
-      "issue": 1847
-    },
-    "github:50537472357:1:completions:message:204bb3bfb5f3a0b63a936a7e12ddfea3a9e385905e3a0cdce53d4399cc1b36b7": {
-      "digest": "aee43c0c1ca48032bb5c332f3b3e4dd5212ffcab07018e0eef2d62a0ad37d4db",
-      "issue": 1847
-    },
-    "github:50537472357:1:completions:message:6d10bfbd739f42517b20b61be6f5cc3e9363b67cc7252ea94c3a1d769a8867e8": {
-      "digest": "f6d0071503326558df171459eeb59e563ca717b24ecb88f19c06bd2a025889d7",
-      "issue": 1847
-    },
-    "github:50537472357:1:completions:notice:f7b3848a9ed4be69bc48450f59a7815efc1a73b7c0dc71ffffb409cddfe53075": {
-      "digest": "bc226bfe3055a9df5d376b1590f7745814d6a4bf16943703b06f38f3737ec073",
-      "issue": 1847
-    },
-    "github:50537472357:1:completions:message:f7b3848a9ed4be69bc48450f59a7815efc1a73b7c0dc71ffffb409cddfe53075": {
-      "digest": "505ec758d87336ddd34fa13ef500f54c7ef7b994ccecd2608d66299d9d401c92",
-      "issue": 1847
-    },
-    "github:50537472357:1:completions:message:563971e64b038e2cf03c5374419eb66786c196f193631a652e6c601696de6abc": {
-      "digest": "f95a7255e8cf042664f360a534a5422ac28e38a3195480a20c5c29decd825a16",
-      "issue": 1847
-    },
-    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:7:review-presentation": {
-      "digest": "2ed775ac955c3d3047867a7109fac987abc9e6f180d3aeb618b5394b15de5904",
-      "issue": 1847
-    },
-    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:7:review-complete": {
-      "digest": "bb8404c646cca2811eada56046b6adb62121d4a569d0a5410a8b99222f2c3882",
-      "issue": 1847
-    },
-    "github:50537845670:1:tick:0:automation-pending": {
-      "digest": "2df5ba2058e2a2768e38a90a4161f0abe4087378489ec0c6fcca9ebcd038d351",
-      "issue": 1847
-    },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
       "issue": 1479,
@@ -8628,115 +8411,6 @@
         "layer": "product",
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:e2b6d67f-65b9-490c-9641-be972647419c": {
-      "digest": "16fc145a177b4ef7e1dbbf2622aad653e2a16b60be31f3bafafc03c798137af0",
-      "issue": 1847,
-      "message": {
-        "kind": "queued",
-        "issue": 1847,
-        "at": 1797712779646,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3b6e59040650926f821e26b573058ff0ea744fdf",
-        "delivered": true
-      }
-    },
-    "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:1:admit": {
-      "digest": "f145c35e193f4ded5d9b682a3f1b27b10a580dcd8009b0791a468a09789e1d1c",
-      "issue": 1847,
-      "message": {
-        "kind": "admitted",
-        "issue": 1847,
-        "at": 1797712785139,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "3b6e59040650926f821e26b573058ff0ea744fdf",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return:return:1847": {
-      "digest": "b29c581702da6c05eba5c68c128518ecf607c2b3beeda937e8a26461e30eafd8",
-      "issue": 1847,
-      "message": {
-        "kind": "return",
-        "issue": 1847,
-        "at": 1797712884165,
-        "entry": 1,
-        "notice": {
-          "key": "1:checks-failed",
-          "reason": "checks-failed",
-          "status": "pending",
-          "fromStatus": "S6-in-progress",
-          "at": 1797712884165,
-          "entry": 1,
-          "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
-          "eventId": "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return:return:1847"
-        },
-        "delivered": true
-      }
-    },
-    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2": {
-      "digest": "b139d1df5ff7758e72b94fcd5ef8aa2d559f47ef9d91edb92478866940418446",
-      "issue": 1847,
-      "message": {
-        "kind": "queued",
-        "issue": 1847,
-        "at": 1797712968993,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-        "delivered": true
-      }
-    },
-    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:1:admit": {
-      "digest": "bd2bf452350c5545981a81891813fe7e5b7431726edd64765624e2d898cb2118",
-      "issue": 1847,
-      "message": {
-        "kind": "admitted",
-        "issue": 1847,
-        "at": 1797712973055,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:67460728-84e0-48f6-ad9a-717ef257c7d2:finish:3:s6-complete": {
-      "digest": "4355902a66e55b0bc7a905cfc8cba553e4bc4e4a7e7dc027ce08fef528bc8b95",
-      "issue": 1847,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1847,
-        "at": 1797713013073,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-        "phase": "review",
-        "evidence": {
-          "id": "20261219T204305925-7625476f",
-          "name": "Тесты для задачи #1847 (перед ревью)",
-          "reportPath": "/home/sergey/hp-set-1847/.git/process-next/runs/20261219T204305925-7625476f/report.json",
-          "materialSha": "07dc7c9256e167b66727566e25f508afc2785b99",
-          "status": "passed",
-          "finishedAt": "2026-12-19T20:43:31.965Z",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "### Цель и результат\nЛинии и текст со старыми полями сохраняют физический размер при чтении v1 без cell_cm: 0,48 см и 7,2 см вместо 2,4 см и 36 см. Не меняются позиции и явно заданные размеры.\n\n### Решение и риски\nУ декодера скаляров и миграции пары один строгий способ определения исходной единицы. Только отсутствие версии означает старые координаты; отсутствие старой клетки там означает 5 см. Для v1 единица — 1 см. Неизвестные/некорректные данные не пересчитывают декор на чтении; импорт и преобразование пары сохраняют собственную строгую валидацию. Изменение не пытается угадывать ошибочные размеры, уже записанные ранее.\n\n### Проверки\nНа прежнем dev 3 воспроизведения (space, full, запуск настоящего HA test harness) падали с 5×; остальные 15 контрольных сценариев прошли. После исправления 389 backend-тестов миграции, импорта и восстановления, включая 18 сценариев #1847, прошли в WSL. Проверены повторный импорт, применение preview, перечитывание хранилища при перезапуске HA, пять форматов, явные размеры, координаты и недействительные единицы. Ruff — PASS. Новая браузерная E2E для #1847 не нужна: дефект исключительно в серверном декодере, оба транспорта и запуск HA проверяет backend harness. Запись: https://github.com/Matysh/houseplan-e2e/issues/224.\n\n### Адресный повтор S6\n\nS6 обнаружил одну пропущенную запись инвентаря совместимости вследствие перемещения проверки исходной клетки из scale_migration в coordinate_units. Перенёс отметку и пересчитал digest по фактическим строкам. Четыре проверки config-lifecycle прошли локально.",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     }
