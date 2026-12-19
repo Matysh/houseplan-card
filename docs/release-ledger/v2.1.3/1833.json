@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1833,
+  "baseStable": "v2.1.3",
+  "category": "line-fix",
+  "rationale": "Clips overlapping masonry on the same grid as the foreground wall union introduced in 2.2.0-beta.1.",
+  "summary": {
+    "ru": "Убрано мерцание откосов окон при автоматическом снижении стен в 3D.",
+    "en": "Window reveals no longer shimmer when 3D foreground walls are lowered."
+  }
+}

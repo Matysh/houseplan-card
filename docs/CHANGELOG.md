@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Window reveals no longer shimmer when 3D foreground walls are lowered. [#1833](https://github.com/Matysh/houseplan-card/issues/1833)
+
 ## v2.2.0-beta.1 — 2026-12-17
 
 - Walls, openings, and the active node stay aligned with the rotated plan while dragging. [#1829](https://github.com/Matysh/houseplan-card/issues/1829)

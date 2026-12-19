@@ -1550,6 +1550,14 @@ export class Plan3dWorld {
   private joinCut(cut:ForegroundCut, surfaces:readonly IsoOpeningSurface[],
       top:Paint, side:Paint, lowHeights:ReadonlySet<number>) {
     const snap=(n:number)=>Math.round(n*1e5)/1e5;
+    // Clip the wall and its finish on the same lattice. Even half a grid
+    // step exceeds the coplanarity tolerance and leaves two depth writers.
+    // Only the boolean input is rounded; actual opening meshes stay intact.
+    const clipSurfaces = surfaces.map(surface => surface.kind !== 'jamb-reveal' ? surface : {
+      ...surface, points: surface.points?.map(({point:[x,y],z}) => ({
+        point: [snap(x),snap(y)] as PlanPoint, z,
+      })),
+    });
     const bodies=cut.bands.filter(b=>b.ring.length>=3&&b.top>b.bottom).map(b=>({
       part:b, bottom:b.bottom, top:b.top,
       ring:b.ring.map(([x,y]):[number,number]=>[snap(x),snap(y)])
@@ -1611,7 +1619,7 @@ export class Plan3dWorld {
         return {...band,polygons};
       });
       const objects=[
-        ...this.wallMeshes([],shell,cut.source.full,surfaces,top,{...side,front:side.opacity<1},lowHeights,exposed),
+        ...this.wallMeshes([],shell,cut.source.full,clipSurfaces,top,{...side,front:side.opacity<1},lowHeights,exposed),
         ...wallInk(shell,top,side,this.wells,exposed)
       ];
       this.replace(this.joinedCut,objects);

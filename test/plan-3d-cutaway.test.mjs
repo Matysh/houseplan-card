@@ -11,6 +11,43 @@ function view(x,y,z,ortho=false){
 }
 const south=view(0,950,1250),east=view(1250,950,0);
 const lows=cut=>[...cut.walls.values()].filter(w=>w.low).map(w=>w.id);
+test('#1833 double window: only the reveal occupies each jamb through small camera turns and zooms', async () => {
+  const { Plan3dWorld } = await import('../test-build/plan-3d-world.js');
+  const { buildIsoOpeningBasis, projectIsoOpeningStructure } = await import('../test-build/iso-openings.js');
+  const { Group, Raycaster, Vector3 } = await import('three');
+  // The cut mesh rounds to 1e-5, while the actual opening has fractional endpoints.
+  const x = 12.345674, y = -300, half = 60;
+  const basis = buildIsoOpeningBasis({id:'win',sourceIndex:0,type:'window',x,y,angle:0,length:2*half,
+    flipH:false,flipV:false,topShift:20,face:{ox:0,oy:12,cm:24,side:1},sill_height_cm:40,height_cm:80,
+    opening_features:{version:2,side:'negative',leaves:[{id:'a',hinge:'start'},{id:'b',hinge:'end'}]}},140);
+  const surfaces = projectIsoOpeningStructure(basis,{rotDeg:30,tiltDeg:50,xyScale:1,zScale:1,origin:[0,0],floorScaleY:.64},true);
+  const jambs = surfaces.filter(s => s.kind === 'jamb-reveal');
+  assert.equal(jambs.length, 2);
+  const pier = (a,b) => ({owners:['N'],ring:[[a,y-12],[b,y-12],[b,y+12],[a,y+12]]});
+  const cut = new ForegroundCut({...source,hosts:{win:'N'},parts:[pier(-300,x-half),pier(x+half,300)]},[basis],'facade');
+  const joinedCut = new Group();
+  const world = Object.assign(Object.create(Plan3dWorld.prototype),{joinedCut,wells:{outlines:[]}});
+  world.joinCut(cut,surfaces,{color:'#555555',opacity:1},{color:'#202020',opacity:1},new Set());
+  const ray = new Raycaster();
+  for (const sign of [-1,1]) for (const zoom of [1,3]) for (const delta of [-.01,0,.01]) {
+    const camera = view(x-sign*(160+delta*100),130,y+225);
+    camera.zoom = zoom;
+    camera.lookAt(x,75,y);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    cut.pose(camera,false,true,0);
+    const meshes = joinedCut.children.filter(m => m.isMesh);
+    const hits = (h, distance=half, depth=6) => {
+      const target = new Vector3(x+sign*distance,h,y+depth);
+      ray.setFromCamera(target.clone().project(camera),camera);
+      return ray.intersectObjects(meshes).filter(hit => hit.point.distanceTo(target) < .0001);
+    };
+    assert.ok(hits(20,half-5,12).length, 'solid masonry below the sill remains');
+    assert.ok(hits(75,half+5,12).length, 'both piers remain');
+    for (const h of [42,78,115]) assert.equal(hits(h).length,0,'no duplicate wall beneath the jamb');
+  }
+});
+
 test('#1777 first pose, two facades and overhead',()=>{
   const cut=new ForegroundCut(source,[],'nearest');
   cut.pose(south,false,false,0);

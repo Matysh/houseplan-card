@@ -476,6 +476,10 @@ coverage reserve. Flat and the editors use their existing camera paths.
 The canonical wall footprint, physical junctions and opening hosts remain the
 only source of geometry. `iso-walls`, `iso-openings` and `iso-scene-*` derive
 cutaway surfaces without rewriting wall axes, widths or opening positions.
+For lowered walls, the boolean wall union and the jamb subtraction share
+the same plan-coordinate rounding. The visible reveal keeps its authored
+vertices; a second masonry face must never sit directly behind it.
+
 Windows have masonry below their sill; reveals start at the sill, the neutral
 white frame reaches the cut and handles face the room. Doors and passages
 have a lintel. Gates use the accepted metal sections, ribs and vertical handles.
