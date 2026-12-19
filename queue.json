@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45070,
+  "revision": 45071,
   "nextTicket": 1059,
   "nextFence": 1059,
   "tasks": {
@@ -7418,7 +7418,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797697188480,
       "reviewEntry": 2,
-      "patchId": "3e990d8a2a484d20c3fcb5c63f07c48bcfde4a4e",
+      "patchId": "ff932b937019f44a4f001f48b05f8bf8c03cc9e0",
       "changedFiles": [
         "custom_components/houseplan/core/agent_floor_edit.py",
         "custom_components/houseplan/core/coordinate_units.py",
@@ -7447,6 +7447,7 @@
         "docs/CHANGELOG.md",
         "docs/CHANGELOG.ru.md",
         "docs/USER-GUIDE.md",
+        "docs/USER-GUIDE.ru.md",
         "docs/release-ledger/v2.1.3/1843.json",
         "scripts/config-compatibility-catalog.mjs",
         "scripts/config-compatibility-inventory.json",
@@ -7515,13 +7516,19 @@
         "test/grid-scale.test.mjs",
         "test/i18n-dead-keys.test.mjs",
         "test/i18n.test.mjs",
+        "test/iso-wall-transparency.test.mjs",
         "test/pdf-scene.test.mjs",
         "test/physical-coordinates.test.mjs",
+        "test/plan-3d-cutaway.test.mjs",
         "test/plan-geometry-preflight.test.mjs",
         "test/plan-graph-core.test.mjs",
         "test/plan-optimizer.test.mjs",
+        "test/room-appearance.test.mjs",
         "test/room-co2.test.mjs",
+        "test/space-background.test.mjs",
         "test/space-dialog.test.mjs",
+        "test/space-settings-945.test.mjs",
+        "test/ui-lab-1081.test.mjs",
         "test/wall-node-attach.test.mjs",
         "tests_backend/test_agent_floor_edit.py",
         "tests_backend/test_ha_radar.py",
@@ -8488,10 +8495,11 @@
     "token": "1058:finish:7ee91c6e-6d7f-4e87-990d-e5ff834d4eaa:finish:1:admit",
     "fence": 1058,
     "materialSha": "722dcd1e1fb46711b48d58dcd41d1005f0594e96",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "880c037a336094e4c7491d615fcbd310c4ea0d20",
+    "phase": "testing",
     "admittedAt": 1797697192940,
-    "expiresAt": 1797697492940
+    "expiresAt": 1797697500088,
+    "patchId": "ff932b937019f44a4f001f48b05f8bf8c03cc9e0"
   },
   "events": {
     "finish:977eb32b-0c89-4fff-b398-dafe8fab255f:finish:2:synchronized": {
@@ -8540,6 +8548,10 @@
     },
     "github:50508489621:1:completions:metadata:bd90cf00-6c36-448a-a893-b2fc5bee7445:task-notice:1843::": {
       "digest": "b8c1954f36be96503617b69bc9d289ac38771a598ca1fc7e2eec6b6b43e298ac",
+      "issue": 1843
+    },
+    "finish:7ee91c6e-6d7f-4e87-990d-e5ff834d4eaa:finish:2:synchronized": {
+      "digest": "790a4413d277608e6f0e0a88491f4de1e8ff24ee0668117d27e5d86ddfe0f12f",
       "issue": 1843
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
