@@ -604,7 +604,10 @@ test('infra contract data selects its actual reader without product build fallba
 test('compatibility scanner selects and fingerprints both frontend and backend source scopes', async () => fixture({
  'src/new-source.ts': '', 'custom_components/houseplan/new_source.py':'',
  'scripts/config-compatibility-inventory.mjs': 'export function scanCompatibility(){}',
- 'test/config-lifecycle.test.mjs': "import '../scripts/config-compatibility-inventory.mjs';",
+ 'scripts/coordinate-unit-guard.mjs': 'export function guardCoordinateWorkspace(){}',
+ 'scripts/coordinate-unit-guard.py': '',
+ 'scripts/coordinate-unit-exceptions.json': '{}',
+ 'test/config-lifecycle.test.mjs': "import '../scripts/config-compatibility-inventory.mjs'; import '../scripts/coordinate-unit-guard.mjs';",
 }, async dir => {
  for(const file of ['src/new-source.ts','custom_components/houseplan/new_source.py']){
   const result=await select(dir,{changedFiles:[file]});
@@ -614,6 +617,10 @@ test('compatibility scanner selects and fingerprints both frontend and backend s
  const plan=await planProfile({root:dir,changedFiles:['src/new-source.ts']});
  const consumer=plan.steps.find(s=>s.command?.includes('test/config-lifecycle.test.mjs'));
  assert.ok(consumer.inputs.includes('src/**/*.ts'));assert.ok(consumer.inputs.includes('custom_components/houseplan/**/*.py'));
+ assert.ok(consumer.inputs.includes('scripts/coordinate-unit-guard.py'));
+ assert.ok(consumer.inputs.includes('scripts/coordinate-unit-exceptions.json'));
+ const docsOnly=await planProfile({root:dir,changedFiles:['docs/geometry.md']});
+ assert.equal(docsOnly.steps.some(s=>s.command?.includes('test/config-lifecycle.test.mjs')),false);
 }));
 
 test('a source-scanner success is invalidated by changed frontend or backend directory contents', async () => fixture({

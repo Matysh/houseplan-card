@@ -5,6 +5,7 @@ import { CONFIG_FIELD_REGISTRY } from '../scripts/config-field-registry.mjs';
 import { COMPATIBILITY_BRANCHES, PUBLISHED_STABLES, publishedStableSequence, sunsetUntil } from '../scripts/config-compatibility-catalog.mjs';
 import { lifecycleState, lifecycleWarnings, validateLifecycle, verifyAnchors } from '../scripts/config-lifecycle.mjs';
 import { checkInventory, matchesDigest, scanCompatibility } from '../scripts/config-compatibility-inventory.mjs';
+import { guardCoordinateWorkspace } from '../scripts/coordinate-unit-guard.mjs';
 
 test('#1015 every field and actual branch has a typed since/until/provenance and real source anchors', () => {
   assert.deepEqual(validateLifecycle(), []);
@@ -62,4 +63,9 @@ test('#1015 current source inventory is complete and orphan/missing/duplicate re
   const missing = [...hits, { id: 'new-hit', path: 'src/new.ts', line: 1, text: 'legacy persisted field', occurrence: 1 }];
   assert.ok(checkInventory(missing, inventory).some((item) => item.includes('orphan source hit')));
   assert.notEqual(matchesDigest(missing), inventory.matchesSha256);
+});
+
+test('#1852 only named compatibility adapters retain a legacy physical unit', () => {
+  const violations = guardCoordinateWorkspace();
+  assert.deepEqual(violations, [], violations.join('\n'));
 });
