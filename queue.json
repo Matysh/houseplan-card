@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 44692,
-  "nextTicket": 1053,
+  "revision": 44693,
+  "nextTicket": 1054,
   "nextFence": 1053,
   "tasks": {
     "934": {
@@ -7382,14 +7382,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1835-hidden-columns",
-      "materialSha": "f313352c964f7ee5ecf77d7148c5c11cc4c56dbc",
+      "materialSha": "8bbcb2993103ba56b3a8461040a4399c205e32e8",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1051,
-      "queued": false,
+      "ticket": 1053,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797670878853,
-      "reviewEntry": 1,
+      "readyAt": 1797671822896,
+      "reviewEntry": 2,
       "patchId": "e95b4144c27505f848152f461d6ae4941b87655e",
       "changedFiles": [
         "demo/smoke_wall_occluded_bodies.mjs",
@@ -7406,7 +7406,6 @@
         "test/physical-body-gesture.test.mjs",
         "test/wall-node-editor.test.mjs"
       ],
-      "reason": "checks-failed",
       "notice": {
         "key": "1:checks-failed",
         "reason": "checks-failed",
@@ -8433,7 +8432,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1835
+  ],
   "active": {
     "issue": 1129,
     "worker": "finish",
@@ -8627,6 +8628,19 @@
         "fromStatus": "S6-in-progress",
         "toStatus": "S7-code-review",
         "transitionConfirmed": true
+      }
+    },
+    "finish:0bfc2f04-2a1d-4cfc-a743-4957fb1c0b77": {
+      "digest": "da2657f3eea376ab51c12c52943471bb68c861a04f7d8449204ffc074445d343",
+      "issue": 1835,
+      "message": {
+        "kind": "queued",
+        "issue": 1835,
+        "at": 1797671822896,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "8bbcb2993103ba56b3a8461040a4399c205e32e8"
       }
     }
   },
