@@ -6,7 +6,17 @@ import { ENTRY_BUILD_FINGERPRINT } from './editor-runtime-loader';
 import { physicalSpaceRecord, PHYSICAL_PRESENTATION_FIELDS } from './structural-space-record';
 
 export const FLOOR_CACHE_FORMAT = 1;
-export const FLOOR_CACHE_ALGORITHM = 1;
+export const FLOOR_CACHE_ALGORITHM = 2;
+
+/** Once a floor is versioned, the old field is only a shadow for external
+ * readers. Unversioned read-only View still needs its actual source scale. */
+export function cacheSpaceCoordinates(record: unknown): unknown {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return record;
+  const space = record as Record<string, unknown>;
+  if (space.coordinate_version !== 1 || !Object.prototype.hasOwnProperty.call(space, 'cell_cm')) return space;
+  const { cell_cm: _shadow, ...canonical } = space;
+  return canonical;
+}
 
 /** Stable JSON retains unknown fields, array order and absent/null distinctions. */
 export function canonicalCacheInput(value: unknown): string {
@@ -49,13 +59,13 @@ export interface FloorCacheKeys {
   geometry: string;
 }
 
-export function floorCacheKeys(model: unknown, current: unknown, cellCm: number, gridPitch: number): FloorCacheKeys {
-  const physical = (record: unknown) => physicalSpaceRecord(record, ...PHYSICAL_PRESENTATION_FIELDS);
-  const clean = (record: unknown) => physicalSpaceRecord(record, ...PHYSICAL_PRESENTATION_FIELDS.filter(field => field !== 'stairs'));
+export function floorCacheKeys(model: unknown, current: unknown): FloorCacheKeys {
+  const physical = (record: unknown) => physicalSpaceRecord(cacheSpaceCoordinates(record), ...PHYSICAL_PRESENTATION_FIELDS);
+  const clean = (record: unknown) => physicalSpaceRecord(cacheSpaceCoordinates(record), ...PHYSICAL_PRESENTATION_FIELDS.filter(field => field !== 'stairs'));
   const pair = (project: (record: unknown) => unknown) => [project(model), project(current)];
   // Conservative cross-build invalidation also covers future fixes to shared
   // producers whose author did not remember to bump this local algorithm id.
-  const salt = [FLOOR_CACHE_FORMAT, FLOOR_CACHE_ALGORITHM, ENTRY_BUILD_FINGERPRINT, cellCm, gridPitch];
+  const salt = [FLOOR_CACHE_FORMAT, FLOOR_CACHE_ALGORITHM, ENTRY_BUILD_FINGERPRINT];
   const physicalKey = cacheSha256([salt, pair(physical)]);
   const cleanKey = cacheSha256([salt, pair(clean)]);
   // Opening presentation changes the cached 2.5D basis (leaves/frames)

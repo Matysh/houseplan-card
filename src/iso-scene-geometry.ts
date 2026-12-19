@@ -14,8 +14,8 @@ import type { ContactMasonry } from './device-contact-walls';
 import { openingWindowHandleSides, type ResolvedOpeningVisual } from './opening-features';
 import { clampScale, fitView, formatPlanDimension, islandsOf, roomPoly, type SpaceDisplay } from './logic';
 import {
-  ISO_CAMERA, ISO_FLOOR_EDGE_HEIGHT,
-  ISO_RAISED_OVERLAY_HEIGHT, ISO_WALL_HEIGHT, isoDisplayWallHeight,
+  ISO_CAMERA,
+  sceneWallSectionHeight,
   projectedFrame, projectPlanPoint, isoCameraFor, isoPerspectiveCamera, isoFloorMatrix, isoLocalPlaneCss, type PlanPoint, type ScenePoint, type IsoCamera,
 } from './iso-projection';
 import { planRotation, type PlanRotation } from './view-frame';
@@ -43,7 +43,7 @@ import { effectiveSwingDoorPosition, openingSwingDepth, OPENING_LOCK_DIAMETER_RA
 import { partitionOpeningFace } from './partition-openings';
 import { openingLockFloorPlacement } from './opening-symbol-placement';
 import { physicalBodyParts, type PartitionOpeningCut } from './physical-geometry';
-import { gridVisualUnits } from './grid-scale';
+import { legacyViewCoordinateBasis, PLAN_FLOOR_EDGE_RENDER, PLAN_RAISED_OVERLAY_RENDER } from './view-coordinate-basis';
 import { iconUnit, type Rect } from './space-geometry';
 import { lruRead, lruWrite } from './card-runtime';
 import type { ResolvedDevicePresentation } from './device-presentation';
@@ -509,8 +509,9 @@ export function createIsoStructuralSource(
   const openings = isoSourceOpenings(input.openings, input.coordinateScale, input.rawSpace?.settings);
   const openingHosts = openings.map((opening) =>
     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
-  const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
-  const referenceHeight = gridVisualUnits(ISO_WALL_HEIGHT, input.cellCm);
+  const basis = input.space.viewBasis ?? legacyViewCoordinateBasis(input.cellCm);
+  const wallHeight = sceneWallSectionHeight(basis, input.rawSpace);
+  const referenceHeight = 420 * basis.canonicalToScene;
   const segmentHeights = new Map<string, number>();
   for (const [kind, segments] of [['wall', input.space.wall_segments], ['partition', input.space.partitions]] as const) {
     for (const segment of segments ?? []) {
@@ -520,8 +521,8 @@ export function createIsoStructuralSource(
       }
     }
   }
-  const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);
-  const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);
+  const floorEdgeHeight = PLAN_FLOOR_EDGE_RENDER * basis.canonicalToScene;
+  const raisedHeight = PLAN_RAISED_OVERLAY_RENDER * basis.canonicalToScene;
   const key = `${input.space.id}|${isoGeometryFingerprint({
     rooms: input.space.rooms.map(isoStructuralRoomGeometry),
     walls: input.walls,
@@ -658,9 +659,10 @@ export interface ResolveIsoSceneInput {
 
 export function resolveIsoScene(input: ResolveIsoSceneInput): IsoRenderScene {
   const rotation = planRotation(input.rotation);
-  const wallHeight = input.source.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), input.cellCm);
-  const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);
-  const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);
+  const basis = legacyViewCoordinateBasis(input.cellCm);
+  const wallHeight = input.source.wallHeight ?? sceneWallSectionHeight(basis);
+  const floorEdgeHeight = PLAN_FLOOR_EDGE_RENDER * basis.canonicalToScene;
+  const raisedHeight = PLAN_RAISED_OVERLAY_RENDER * basis.canonicalToScene;
   const cached = lruRead(input.cache, input.source.key);
   let value = cached.hit ? cached.value : undefined;
   let structural = value && isoPhysicalScenes.get(value);
@@ -899,7 +901,8 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
   const cameraSignature = JSON.stringify(input.camera || ISO_CAMERA);
   const roomRows = isoOverlayRooms(input.space);
   const rooms = roomRows.map((row) => row.overlayRoom);
-  const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);
+  const basis = input.space.viewBasis ?? legacyViewCoordinateBasis(input.cellCm);
+  const wallHeight = sceneWallSectionHeight(basis, input.rawSpace);
   const markerHalfSize = (size: PlanPoint): PlanPoint => {
     if (!input.floorAlignedMarkers) return size;
     const [a, b, c, d] = isoFloorMatrix(input.camera);
@@ -1026,7 +1029,7 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
       preferredRoomId,
       core,
       presentation.lqiText != null ? {text: String(presentation.lqiText), belowBadge: presentation.valueBadge?.position === 'bottom'} : undefined,
-      markerHeightGeometry(device.marker?.height_cm, input.cellCm, wallHeight, core),
+      markerHeightGeometry(device.marker?.height_cm, basis.sceneUnitsPerCm, wallHeight, core),
     );
     devices.set(device.id, placement);
     entries.push({
@@ -1075,7 +1078,7 @@ export function buildIsoOverlayRenderScene(input: IsoOverlaySceneInput): IsoOver
       const placement = place(
         'opening-lock', String(opening.id), floorAnchor,
         halfSize, lockPlacement.preferredRoomId, diameter, undefined,
-        diameter ? markerHeightGeometry(undefined, input.cellCm, wallHeight, diameter) : undefined,
+        diameter ? markerHeightGeometry(undefined, basis.sceneUnitsPerCm, wallHeight, diameter) : undefined,
       );
       locks.set(String(opening.id), placement);
       entries.push({

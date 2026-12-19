@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Flat View, 3D, and PDF use consistent plan dimensions, preserving icon, opening, and texture sizes. [#1850](https://github.com/Matysh/houseplan-card/issues/1850)
+
 - Measurements, areas, and calibrations use one centimetre coordinate frame. [#1849](https://github.com/Matysh/houseplan-card/issues/1849)
 
 - If a plan cannot be converted to centimetre coordinates, House Plan keeps the original data for recovery instead of opening it in the new format. [#1848](https://github.com/Matysh/houseplan-card/issues/1848)

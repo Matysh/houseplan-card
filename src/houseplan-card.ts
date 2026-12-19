@@ -14,7 +14,8 @@ import { HaPlanHost } from './ha-plan-host';
 import { FloorCacheRuntime } from './floor-cache-runtime';
 import { deferModePlanControlInk, modePlanControlSlices, type ModePlanControlInk,
   type ModePlanControlSlice } from './mode-plan-control-ink';
-import { floorCacheKeys, cacheSha256 } from './floor-cache-key';
+import { floorCacheKeys, cacheSha256, cacheSpaceCoordinates } from './floor-cache-key';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import { captureFloorPreview, renderFloorPreview } from './floor-cache-preview';
 import { StartupFloor, type StartupSelection } from './startup-floor';
 import { serializeStartupFloor } from './startup-floor-svg';
@@ -362,7 +363,7 @@ import {
   currentLabs, hashSpace, noteLabsRender, subscribeLabs, type LabsSnapshot,
 } from './labs';
 import {
-  isoDisplayWallHeight, isoCameraFor, directIsoRotation, isoViewTurn, isoFloorMatrix, isoFloorMatrixCss, isoFloorLinearCss, isoTileDepthStyles, isoReadingYaw, projectPlanPoint, unprojectFloorPoint,
+  sceneWallSectionHeight, isoCameraFor, directIsoRotation, isoViewTurn, isoFloorMatrix, isoFloorMatrixCss, isoFloorLinearCss, isoTileDepthStyles, isoReadingYaw, projectPlanPoint, unprojectFloorPoint,
   DEFAULT_ROOM_LABEL_HEIGHT_CM, roomLabelHeightOverrideCm,
 } from './iso-projection';
 import { renderIsoPerspectiveFloor } from './iso-perspective-floor';
@@ -432,7 +433,7 @@ import { kioskPlacementKey, nonCarouselKiosk, saveKioskViewport, takeKioskViewpo
 import type {
   DeviceDragState, OpeningPlacementCandidate, OpMeasure, RenderOpening,
 } from './interaction-types';
-import { gridVisualScale, gridVisualUnits, wallThickHoverHalfUnits } from './grid-scale';
+import { wallThickHoverHalfUnits } from './grid-scale';
 import {backdropPaintBox} from './backdrop-paint';
 import {
   applySpaceOrder, canStartTabDrag, markersNeedingPlacement, passedDragThreshold,
@@ -2843,7 +2844,7 @@ export class HouseplanCard extends LitElement {
   private _sectionRooms?: { key: string; regions: { index: number; floor: CleanFloorResult; holes: number[][][] }[] };
   private _floorPreparation: FloorCacheRuntime | null = null;
   private readonly _floorPrepareMemo = new WeakMap<object, {
-    model: unknown; epoch: number; cell: number; pitch: number; keys: ReturnType<typeof floorCacheKeys>;
+    model: unknown; epoch: number; keys: ReturnType<typeof floorCacheKeys>;
   }>();
   private readonly _floorFitMemo = new WeakMap<object, { signature: unknown[]; key: string }>();
   private readonly _floorLightMemo = new WeakMap<object, { signature: unknown[]; value: ReturnType<typeof resolveLightBarrierRevision> }>();
@@ -3313,8 +3314,8 @@ export class HouseplanCard extends LitElement {
     if (!raw || !space || !model) return null;
     const cell = this._cellCm, pitch = this._gridPitch;
     let memo = this._floorPrepareMemo.get(raw);
-    if (!memo || memo.model !== model || memo.epoch !== this._cfgEpoch || memo.cell !== cell || memo.pitch !== pitch) {
-      memo = { model, epoch: this._cfgEpoch, cell, pitch, keys: floorCacheKeys(model, raw, cell, pitch) };
+    if (!memo || memo.model !== model || memo.epoch !== this._cfgEpoch) {
+      memo = { model, epoch: this._cfgEpoch, keys: floorCacheKeys(model, raw) };
       this._floorPrepareMemo.set(raw, memo);
     }
     const projection = this._desiredProjection;
@@ -3329,7 +3330,7 @@ export class HouseplanCard extends LitElement {
       fit = { signature, key: cacheSha256([memo.keys.geometry,
         // Fit depends on positions and metric profiles, never saved HA values.
         this._layout, this._displayDevices.filter(d => d.space === space.id).map(d => [d.id, d.hidden, this._pos(d), d.name]),
-        raw, this._markers, this._config, this._settings, rotation, this._showFar,
+        cacheSpaceCoordinates(raw), this._markers, this._config, this._settings, rotation, this._showFar,
         this._effectiveKioskScale, [...this._decorAssets.keys()].sort(), this._externalScreen,
         this._presentation.themes, this._presentation.language, summaryFit, this.ownerDocument.fonts?.status,
         window.innerWidth, window.innerHeight, window.devicePixelRatio,
@@ -3426,7 +3427,7 @@ export class HouseplanCard extends LitElement {
     }
   }
   public _prepareSummaryFloorArea(raw: ServerConfig['spaces'][number], accepted: () => boolean) {
-    const key = floorCacheKeys(raw, raw, centimetresPerCell(raw), GRID_PITCH).clean;
+    const key = floorCacheKeys(raw, raw).clean;
     return this._floorPreparation?.area(raw, key, accepted) ?? Promise.resolve(undefined);
   }
   public _publishSummaryFloorAreas(values: Array<{ raw: ServerConfig['spaces'][number]; value: number | null }>, epoch: number): void {
@@ -3439,7 +3440,7 @@ export class HouseplanCard extends LitElement {
           && this._cfgEpoch === epoch && this._floorSourceAccepted() && runtime === this._floorPreparation;
         if (!accepted()) return;
         for (const { raw, value } of values) if (this._serverCfg?.spaces.includes(raw)) {
-          const key = floorCacheKeys(raw, raw, centimetresPerCell(raw), GRID_PITCH).clean;
+          const key = floorCacheKeys(raw, raw).clean;
           runtime.persistArea(raw, key, value, accepted);
         }
       });
@@ -9084,7 +9085,7 @@ export class HouseplanCard extends LitElement {
         const shape = cabinet ? tvOnCabinet(item, cabinet) : item;
         const { height, elevation } = this._furnitureCatalog.renderedVerticalSize(shape, undefined, this._cellCm);
         const lift = cabinet && shape.elevation_cm == null
-          ? tvCabinetSurfaceCm() * FURNITURE_HEIGHT_SCALE * gridVisualScale(this._cellCm) : 0;
+          ? tvCabinetSurfaceCm() * FURNITURE_HEIGHT_SCALE * 5 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene : 0;
         box = shape;
         top = (height + elevation) * scale + lift;
       } else continue;
@@ -12823,7 +12824,7 @@ export class HouseplanCard extends LitElement {
           data-hp-startup-hatch-step=${canonical ? wallHatchStepUnits(this._cellCm) : nothing}
           d="${component.d}" fill="${solid ? 'none' : 'url(#hp-wall-hatch)'}"
           fill-rule=${component.fillRule}
-          stroke="${stroke}" stroke-width="${gridVisualUnits(0.6, this._cellCm)}"
+          stroke="${stroke}" stroke-width="${(3 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene)}"
           pointer-events="none"></path>`)}
     </g>` as unknown as TemplateResult;
   }
@@ -13740,7 +13741,7 @@ export class HouseplanCard extends LitElement {
     if (this._renderProjection === 'iso') {
       const isoRuntime = this._isoSceneRuntime;
       if (!isoRuntime || !capture3d) return empty;
-      const { openings, wallHeight = gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm) } = capture3d.physical;
+      const { openings, wallHeight = sceneWallSectionHeight(viewCoordinateBasis(this._curSpaceCfg), this._curSpaceCfg) } = capture3d.physical;
       if (this._isoSunCache?.key !== key || this._isoSunCache.openings !== openings) {
         const rooms = this._sunRooms(space);
         this._floorCacheBuilds.isoSun++;
@@ -14181,7 +14182,7 @@ export class HouseplanCard extends LitElement {
 
   private _resolveLightBarriers(space: SpaceModel) {
     const raw = this._curSpaceCfg;
-    const cut = gridVisualUnits(isoDisplayWallHeight(raw), this._cellCm);
+    const cut = sceneWallSectionHeight(viewCoordinateBasis(raw), raw);
     const heights = new Map<string, number>(), axes: number[][] = [];
     if (this._renderProjection === 'iso' && this._renderIsoScene) {
       for (const [kind, segments] of [['wall', space.wall_segments], ['partition', space.partitions]] as const) {
@@ -14986,7 +14987,8 @@ export class HouseplanCard extends LitElement {
     const currentWallLights: PlanLightFieldSource[] = [];
     this._spatial.resetPresentation();
     this._flatExportScene = undefined;
-    const scale = gridVisualScale(this._cellCm);
+    const viewBasis = space.viewBasis ?? viewCoordinateBasis(this._curSpaceCfg);
+    const scale = 5 * viewBasis.canonicalToScene;
     let useFurnitureVolume = iso && disp.showBorders && ISO_LAB_FURNITURE && this._mode === 'view';
     let stairVolumes: ReturnType<StairViewRuntime['volumeItems']> | undefined;
     const furniture3d: import('./plan-3d-world').Plan3dFurniture[] = [];
@@ -15161,13 +15163,13 @@ export class HouseplanCard extends LitElement {
         roomGlowOf(disp.glow, entry.room) ? [ [entry.poly, ...islandsOf(entry.poly,
           lightRooms.filter(other => other !== entry).map(other => other.poly))]
           .map(points => 'M ' + points.map(point => point.join(' ')).join(' L ') + ' Z').join(' ') ] : []);
-      const sectionHeight = gridVisualUnits(isoDisplayWallHeight(this._curSpaceCfg), this._cellCm);
+      const sectionHeight = sceneWallSectionHeight(viewCoordinateBasis(this._curSpaceCfg), this._curSpaceCfg);
       // Resolve from the device even when its icon is hidden by a view filter.
       const lampHeights = new Map<string, number>();
       if (currentWallLights.length) for (const device of this._renderDevices) {
         if (device.space !== space.id || device.marker?.height_cm == null) continue;
         lampHeights.set(`${space.id}|${device.id}`,
-          isoRuntime.lampEmissionHeight(device.marker.height_cm, this._cellCm, sectionHeight));
+          isoRuntime.lampEmissionHeight(device.marker.height_cm, viewCoordinateBasis(this._curSpaceCfg).sceneUnitsPerCm, sectionHeight));
       }
       this._spatial.presentation = {
         navigation: this._spatial.navigationFor(this._space, this.planHost.authorityKey, this._kiosk),
@@ -15245,7 +15247,7 @@ export class HouseplanCard extends LitElement {
     const backdropHref = space.bg ? this._display(space.bg.href) : '';
     const calibration = this._mode === 'decor' ? this._editorRuntime?.backdropGesture.calibration : null;
     const previewBox = calibration ? this._editorRuntime?.backdropGesture.preview : null;
-    const backdropPaint = space.bg ? backdropPaintBox(previewBox ?? space.bg, this._cellCm) : null;
+    const backdropPaint = space.bg ? backdropPaintBox(previewBox ?? space.bg, viewBasis) : null;
 
     const modeVisual = this._modeTransitionVisual;
     const dayCycle = this._dayCycleState();
@@ -15629,7 +15631,8 @@ export class HouseplanCard extends LitElement {
             height: modeVisual && !this._modeTransitionPreparing ? `${modeVisual.stageHeight}px` : this._floorStageHeight(),
             width: modeVisual && !this._modeTransitionPreparing ? `${modeVisual.stageWidth}px` : undefined,
             background: transitionStageBg || undefined,
-            '--hp-cell-visual-scale': String(gridVisualScale(this._cellCm)),
+            '--hp-cell-visual-scale': String(viewBasis.backdropRasterToScene),
+            '--hp-vector-coordinate-ratio': String(viewBasis.canonicalToScene),
             '--hp-iso-marker-plane': markerCamera ? isoFloorLinearCss(markerCamera) : undefined,
             '--hp-iso-marker-hit-plane': markerCamera ? isoFloorLinearCss(markerCamera, true) : undefined,
             '--hp-iso-room-plane': roomLabelCamera ? isoFloorLinearCss(roomLabelCamera) : undefined,
@@ -17172,7 +17175,7 @@ export class HouseplanCard extends LitElement {
             if (properties.select('opening', o.id) && event.detail >= 2) this._editOpening(o);
           } else this._editOpening(o);
         }}>
-        <circle r=${gridVisualUnits(this._gridPitch * 0.55, this._cellCm)}></circle>
+        <circle r=${this._gridPitch * 2.75 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene}></circle>
         <text text-anchor="middle" dominant-baseline="central">!</text>
       </g>`;
       const amt = staticOnly ? resolvedOpeningAmount(o, () => null) : this._openingAmt(o);
@@ -17208,14 +17211,14 @@ export class HouseplanCard extends LitElement {
         face,
       };
       const { half, outlineHalf, hitHalf } = openingVisibleMetrics(visibleSpec);
-      const outlinePad = gridVisualUnits(10, this._cellCm);
-      const hitPad = gridVisualUnits(12, this._cellCm);
+      const outlinePad = (50 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);
+      const hitPad = (60 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);
       return svg`<g class="opening" data-hp="opening" data-id="${o.id}" data-kind="${o.type}"
         transform="translate(${o.rx} ${o.ry}) rotate(${o.angle})">
         ${renderOpeningVisibleGeometry(visibleSpec)}
         <rect class="op-outline" x="${-half - outlinePad}" y="${-outlineHalf}"
           width="${o.rlen + outlinePad * 2}" height="${outlineHalf * 2}"
-          rx="${gridVisualUnits(6, this._cellCm)}"></rect>
+          rx="${(30 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene)}"></rect>
         ${interactive ? svg`<rect class="op-hit" x="${-half - hitPad}" y="${-hitHalf}"
           width="${o.rlen + hitPad * 2}" height="${hitHalf * 2}"
           @click=${(e: MouseEvent) => this._opClick(e, o)}

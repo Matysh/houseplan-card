@@ -401,7 +401,8 @@ import {
 import type { OpeningPlacementCandidate, OpMeasure, RenderOpening, OpeningDragState } from './interaction-types';
 import { OpeningDragWalls, renderOpeningDragGeometry, type OpeningDragViewport } from './opening-drag-preview';
 import { safeStoredColor } from './color';
-import { gridVisualUnits, wallNodeRadius } from './grid-scale';
+import { wallNodeRadius } from './grid-scale';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import { applyOpeningMoves, mergeCollinearPartitions, spaceMergeGeometry } from './wall-merge';
 import { reconcileCoincidentPartitions } from './coincident-partitions';
 import { selectWallFaceLineage, settleWallFaceLineage } from './wall-face-lineage';
@@ -6299,7 +6300,7 @@ public _openingAt(raw: readonly number[]): RenderOpening | null {
       const rad = o.angle * Math.PI / 180;
       const dx = raw[0] - o.rx, dy = raw[1] - o.ry;
       const localX = dx * Math.cos(rad) + dy * Math.sin(rad);
-      if (Math.abs(localX) > o.rlen / 2 + gridVisualUnits(12, this.host._cellCm)) return [];
+      if (Math.abs(localX) > o.rlen / 2 + (60 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)) return [];
       return [{ o, localY: -dx * Math.sin(rad) + dy * Math.cos(rad) }];
     });
     if (!roughHits.length) return null;
@@ -11178,14 +11179,14 @@ public _renderAlignGuides(): TemplateResult {
         return svg`<line class="alignline" data-wall-end-guide=${drawing && gd === this._wallEndGuide ? 'true' : nothing}
           x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"></line>
           <circle class="aligndot" cx="${gd.from[0]}" cy="${gd.from[1]}"
-            r="${gridVisualUnits(g * 0.18, this.host._cellCm)}"></circle>`;
+            r="${(g * 0.8999999999999999 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)}"></circle>`;
       })}
     </g>` : nothing}` as unknown as TemplateResult;
   }
 
 public _renderOpeningCenterTick(gd: { x: number; y: number; angle: number }): TemplateResult {
     const rad = ((gd.angle + 90) * Math.PI) / 180;
-    const half = gridVisualUnits(2.5 * 6, this.host._cellCm);
+    const half = 75 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene;
     return svg`<line class="alignline opcentertick"
       x1="${gd.x - Math.cos(rad) * half}" y1="${gd.y - Math.sin(rad) * half}"
       x2="${gd.x + Math.cos(rad) * half}" y2="${gd.y + Math.sin(rad) * half}"></line>` as unknown as TemplateResult;
@@ -11215,7 +11216,7 @@ public _renderOpeningPlacementPreview(): TemplateResult {
     };
     const passageGeometry = candidate.type === 'passage'
       ? passagePlacementPreviewGeometry(
-          candidate, gridVisualUnits(this.host._gridPitch, this.host._cellCm),
+          candidate, (this.host._gridPitch * 5 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene),
         )
       : null;
     return svg`<g class="opening-preview" data-kind=${candidate.type}
@@ -11233,7 +11234,7 @@ public _renderOpeningPlacementPreview(): TemplateResult {
     </g>
     <circle class="opening-preview-dot opghost-dot" aria-hidden="true" pointer-events="none"
       cx=${candidate.x} cy=${candidate.y}
-      r=${gridVisualUnits(this.host._gridPitch * 0.18, this.host._cellCm)}></circle>` as unknown as TemplateResult;
+      r=${(this.host._gridPitch * 0.8999999999999999 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)}></circle>` as unknown as TemplateResult;
   }
 
 private _swingDoorPositionField(draft: OpeningDialogDraft, model: SpaceModel | undefined,
@@ -11946,7 +11947,7 @@ public _renderMarkupLayer(vb: number[]): TemplateResult {
               ? svg`<polyline class="pathline" points="${this.host._splitSel.pts.map((p) => p.join(',')).join(' ')}"></polyline>`
               : nothing}
             ${this.host._splitSel.pts.map((p, i) => svg`<circle class="vertex ${i === 0 ? 'first' : ''}"
-              cx="${p[0]}" cy="${p[1]}" r="${gridVisualUnits(g * 0.22, this.host._cellCm)}"></circle>`)}
+              cx="${p[0]}" cy="${p[1]}" r="${(g * 1.1 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)}"></circle>`)}
             ${this.host._cursorPt
               ? svg`<line class="preview" x1="${this.host._splitSel.pts[this.host._splitSel.pts.length - 1][0]}" y1="${this.host._splitSel.pts[this.host._splitSel.pts.length - 1][1]}"
                   x2="${this.host._cursorPt[0]}" y2="${this.host._cursorPt[1]}"></line>`
@@ -11970,7 +11971,7 @@ public _renderActiveChainInk(): TemplateResult {
                   r="${wallNodeRadius(this.host._cellCm, this.host._gridPitch)}" aria-hidden="true"></circle>` : nothing}`
         : nothing}
       ${path.map((p, i) => svg`<circle class="vertex ${i === 0 ? 'first' : ''}"
-        cx="${p[0]}" cy="${p[1]}" r="${gridVisualUnits(g * 0.22, this.host._cellCm)}"></circle>`)}
+        cx="${p[0]}" cy="${p[1]}" r="${(g * 1.1 * viewCoordinateBasis(this.host._curSpaceCfg).canonicalToScene)}"></circle>`)}
     ` as unknown as TemplateResult;
   }
 

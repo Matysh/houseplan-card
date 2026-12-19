@@ -8,7 +8,7 @@ import { BoxGeometry, BufferGeometry, CanvasTexture, Color, CustomBlending, Doub
   PlaneGeometry, Scene, SRGBColorSpace, SrcAlphaFactor, Texture, type Camera, type Object3D, type WebGLRenderer } from 'three';
 import { difference, intersection, union, type Geom } from 'polyclip-ts';
 import { geometryArea } from './physical-geometry';
-import { gridVisualUnits } from './grid-scale';
+import { legacyViewCoordinateBasis } from './view-coordinate-basis';
 import { HATCH_BASE_STEP_UNITS, wallHatchStepUnits } from './wall-thickness';
 import type { IsoWallBaseEntry } from './floor-geometry-frame';
 import { colorLuma, isoOpeningMaterialVars, isoWallMaterial, parseCssColor } from './iso-materials';
@@ -17,7 +17,7 @@ import { FURNITURE_VOLUME_RUNTIME } from './furniture-volume-runtime';
 import { furnitureVerticalSize } from './furniture-height';
 import { GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 import { workstationParts } from './iso-lab-workstation';
-import { isoDisplayWallHeight, type PlanPoint, type ViewRect } from './iso-projection';
+import { sceneWallSectionHeight, type PlanPoint, type ViewRect } from './iso-projection';
 import type { IsoOpeningPanel, IsoOpeningSurface } from './iso-openings';
 import type { IsoRenderScene } from './iso-scene-geometry';
 import type { DecorFurniture, DecorModel3d, StockFurnitureModel } from './editors/decor/types';
@@ -1288,7 +1288,7 @@ export class Plan3dWorld {
       const step = wallHatchStepUnits(cellCm);
       hatch.setTransform(new DOMMatrix().rotate(45).scale(step / tile.width));
       ctx.strokeStyle = display.color;
-      ctx.lineWidth = gridVisualUnits(.6, cellCm);
+      ctx.lineWidth = 3 * legacyViewCoordinateBasis(cellCm).canonicalToScene;
       for (const { d, fillRule } of input.paths) {
         const path = new Path2D(d);
         ctx.fillStyle = '#fff';
@@ -1667,9 +1667,14 @@ export class Plan3dWorld {
 
   present(input: Plan3dWorldInput, time = 0, animateGates = false): void {
     const { physical, display, cellCm, panels, furniture, contrastColors, visualScale, decorWidth, decorHeight } = input;
-    this.roofWindows.present(input.roofWindows ?? [], physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm), cellCm, display.color);
+    const basis = legacyViewCoordinateBasis(cellCm);
+    const sectionHeight = physical.wallHeight ?? sceneWallSectionHeight(basis);
+    this.roofWindows.present(input.roofWindows ?? [], sectionHeight, cellCm, display.color);
     const paper = contrastColors?.paper ?? input.paper;
-    this.light.setUnitsPerCm(gridVisualUnits(1, cellCm), GRID_PITCH / cellCm);
+    // The mask feather uses authored visual units, while light travel,
+    // receiver UVs and heights use centimetres projected to the scene.
+    const authoredScale = 5 * basis.canonicalToScene;
+    this.light.setUnitsPerCm(authoredScale, basis.sceneUnitsPerCm);
     this.light.set(input.lights, physical.openings);
     const outlines = (input.stairs ?? []).filter(({ volume }) => volume.descending).map(({ volume }) => volume.opening ?? volume.footprint);
     if (!same(this.wells.outlines, outlines)) {
@@ -1694,7 +1699,7 @@ export class Plan3dWorld {
     const rooms = contrastColors ? [] : outlines.length
       ? input.rooms.map(room => ({ ...room, geometry: this.wells.cut(room.geometry) })) : input.rooms;
     this.updateRooms(rooms);
-    this.updateRibbons(input.ribbons ?? [], (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm)));
+    this.updateRibbons(input.ribbons ?? [], sectionHeight);
     const style = isoWallMaterial(display.color, display.wallFill.c, display.opacity);
     const top: Paint = { color: display.transparentWalls3d ? display.color : style.topHi,
       opacity: display.transparentWalls3d ? display.opacity : 1 };
@@ -1714,9 +1719,9 @@ export class Plan3dWorld {
       display.openingAccent3d?.c, display.openingAccent3d?.a];
     const structureKey = [physical, this.wells, paper, !!contrastColors, ...styleKey];
     const floor: Paint = { color: paper, opacity: 1, lit: true, floorPaint: true, grain: contrastColors ? undefined : 'floor' };
-    this.updateStairs(input.stairs ?? [], gridVisualUnits(1, cellCm), contrastColors ? [] : input.rooms, floor, side);
+    this.updateStairs(input.stairs ?? [], authoredScale, contrastColors ? [] : input.rooms, floor, side);
     if (!same(this.structureKey, structureKey)) {
-      const wallHeight = (physical.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), cellCm));
+      const wallHeight = sectionHeight;
       const base = this.wells.cut(physical.floor);
       this.groundShadow(polygons(physical.floor), visualScale);
       const walls = polygons(physical.walls);

@@ -1,5 +1,4 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RedFormat, RepeatWrapping } from 'three';
-import { GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 
 export type SurfaceGrain = 'floor' | 'wall';
 
@@ -68,19 +67,20 @@ export function grainTexture(kind: SurfaceGrain): DataTexture {
   return texture;
 }
 
-// uHpCentimeter is measured in reference-grid visual units. Geometry uses
-// GRID_PITCH plan units per cell. Anchor UVs in plan space, never in
-// screen space. A wall's tangent is constant across its triangulated face.
+export const SURFACE_GRAIN_PERIOD_METERS = Object.freeze({ floor: 3.2, wall: 0.64 });
+
+// uHpMeter is the projected physical length of a metre, not the mask
+// softness scale. Anchor UVs in plan space, never in screen space.
 export function grainShader(kind: SurfaceGrain): string {
   const floor = kind === 'floor';
-  const period = (floor ? 320 : 64) * GRID_PITCH / GRID_VISUAL_REFERENCE_CELL_CM;
+  const period = SURFACE_GRAIN_PERIOD_METERS[kind];
   return `
     ${floor ? 'vec2 hpSurface = vHpWorld.xz;' : `
       vec2 hpTangent = vec2(-vHpNormal.z, vHpNormal.x);
       vec2 hpSurface = vec2(dot(vHpWorld.xz, hpTangent / max(length(hpTangent), .00001)), vHpWorld.y);
     `}
     // Modulate the lit result so even direct sunlight retains the grain.
-    float hpGrain = texture2D(uHpGrain, hpSurface / (uHpCentimeter * ${period.toFixed(7)})).r;
+    float hpGrain = texture2D(uHpGrain, hpSurface / (uHpMeter * ${period.toFixed(2)})).r;
     ${floor ? '' : 'if (abs(vHpNormal.y) < .01) '}outgoingLight *= 1.0 + (hpGrain - 0.5) * ${floor ? '0.61' : '0.36'};
   `;
 }

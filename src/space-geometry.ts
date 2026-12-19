@@ -3,14 +3,14 @@
  * are directly unit-tested. Shared by the static renderer (space-render.ts) and
  * mirror the full card's private math.
  */
-import { viewCoordinateBasis } from './view-coordinate-basis';
+import { legacyViewCoordinateBasis, viewCoordinateBasis } from './view-coordinate-basis';
 import { declump, contentUrl } from './logic';
 import type { ServerConfig, SpaceModel, RoomCfg, DevItem } from './types';
 import { boxCorners, normalizeAngle } from './editors/decor/geometry';
 import { canonicalColumnAngle } from './physical-geometry';
 import { GRID_IMPERIAL_CELL_CM } from './grid-scale';
 import { stairList, stairOutline } from './stairs';
-import { CANVAS_LIMIT, GRID_N, GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM, NORM_W } from './canvas-constants';
+import { CANVAS_LIMIT, GRID_N, GRID_PITCH, NORM_W } from './canvas-constants';
 import { graphViewSpace } from './plan-graph-view';
 import { annotateGraphOpeningRuns } from './graph-opening-run';
 import { registerWallGraph } from './wall-graph-source';
@@ -514,13 +514,10 @@ export function iconUnit(space: SpaceModel): number {
   // no business inflating the icons. Degenerate axes are still lifted off zero,
   // which cannot matter here (FLOOR < NORM_W).
   const b = contentFrame(items, { pad: 0 }).core;
-  // The historical NORM_W floor is a VISUAL size, not a physical distance.
-  // A physically equivalent plan at a finer cell size stores proportionally
-  // larger coordinates, so its floor must grow by the same factor. Without
-  // this, icons and room labels shrink whenever one side of the plan is below
-  // the old 1000-unit threshold (issue #239).
-  const visualFloor = NORM_W * GRID_VISUAL_REFERENCE_CELL_CM
-    * (space.viewBasis?.canonicalToScene ?? 1 / GRID_VISUAL_REFERENCE_CELL_CM);
+  // The minimum visual reference is 12 m in the working coordinate basis
+  // (#239). Older read-only projections supply their own output units.
+  const units = space.viewBasis ?? legacyViewCoordinateBasis(undefined);
+  const visualFloor = 1200 * units.sceneUnitsPerCm;
   if (!b) return visualFloor;
   return Math.max(visualFloor, Math.min(SANE_LIMIT, Math.max(b.w, b.h)));
 }

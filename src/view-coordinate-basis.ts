@@ -17,6 +17,8 @@ export const CANONICAL_VIEW_BASIS: ViewCoordinateBasis = Object.freeze({
   sceneUnitsPerCm: RENDER_UNITS_PER_CM,
   backdropRasterToScene: 5,
 });
+export const PLAN_FLOOR_EDGE_RENDER = 50;
+export const PLAN_RAISED_OVERLAY_RENDER = 20;
 
 const olderViewBases = new Map<number, ViewCoordinateBasis>();
 

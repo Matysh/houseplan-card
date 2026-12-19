@@ -1,7 +1,7 @@
 /** Derived stair solids; authored dimensions and navigation stay native. */
 import { cachedStairRenderGeometry, type Stair } from './stairs';
 import { NORM_W } from './canvas-constants';
-import { gridVisualUnits } from './grid-scale';
+import { legacyViewCoordinateBasis } from './view-coordinate-basis';
 import { isoCameraDepth, isoDisplayWallHeight, projectPlanPoint, unprojectIsoAffine,
   type IsoCamera, type PlanPoint } from './iso-projection';
 import type { FurnitureMesh, FurnitureMeshPart } from './iso-lab-furniture';
@@ -32,7 +32,8 @@ export function physicalStairVolume(stair: Stair, cellCm: number, wallHeight = i
   const geometry=cachedStairRenderGeometry(stair,cellCm);
   const explicit = typeof stair.height_cm === 'number' && Number.isFinite(stair.height_cm)
     && stair.height_cm >= 1 && stair.height_cm <= 10000;
-  const height = gridVisualUnits(explicit ? isoDisplayWallHeight() * stair.height_cm! / 140 : wallHeight, cellCm);
+  const { sceneUnitsPerCm, canonicalToScene } = legacyViewCoordinateBasis(cellCm);
+  const height = explicit ? stair.height_cm! * sceneUnitsPerCm : 5 * wallHeight * canonicalToScene;
   const previous = physicalCache.get(geometry);
   const undercut = stair.kind === 'straight' && !descending && stair.undercut === true;
   if (previous?.height === height && previous.undercut === undercut && previous.volume.railing===stair.railing

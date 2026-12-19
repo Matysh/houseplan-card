@@ -2,7 +2,7 @@ import type { OpeningCfg, SwingDoorPosition } from './types';
 import { motionOpeningFeatures } from './opening-features';
 import type { ResolvedPartitionOpening } from './partition-openings';
 import { openingWallFaceHalfDepth, type OpeningWallIndex } from './wall-thickness';
-import { gridVisualUnits } from './grid-scale';
+import { legacyViewCoordinateBasis } from './view-coordinate-basis';
 
 /** Approved proportions of a native 3D opening lock. */
 export const OPENING_LOCK_DIAMETER_RATIO = 0.62;
@@ -98,7 +98,7 @@ export function openingLockFloorPlacement(
   opening: OpeningLockAnchorInput, cellCm: number,
 ): OpeningLockFloorPlacement {
   const rad = ((opening.angle + 90) * Math.PI) / 180;
-  const lockOffset = gridVisualUnits(16, cellCm);
+  const lockOffset = (80 * legacyViewCoordinateBasis(cellCm).canonicalToScene);
   const offset = opening.gateFace
     ? -lockOffset * opening.gateFace.side
     : lockOffset * (opening.flipV ? -1 : 1);

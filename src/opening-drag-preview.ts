@@ -1,6 +1,6 @@
 /** Transient opening masonry: retain the settled floor, recut only host patches. */
 import { svg, type TemplateResult } from 'lit';
-import { gridVisualUnits } from './grid-scale';
+import { legacyViewCoordinateBasis } from './view-coordinate-basis';
 import type { RenderOpening } from './interaction-types';
 import type { SpaceDisplay } from './logic';
 import type { SpaceModel } from './types';
@@ -101,7 +101,7 @@ export function renderOpeningDragGeometry(paths: readonly {
       fill=${fill.c} fill-opacity=${fill.a} fill-rule=${component.fillRule} stroke="none" pointer-events="none"></path>
       <path class="wallbody ${solid ? 'solid' : ''}" data-hp="wall" data-id="opening-preview" data-kind="opening-preview"
         d=${component.d} fill=${solid ? 'none' : 'url(#hp-wall-hatch)'} fill-rule=${component.fillRule}
-        stroke=${stroke} stroke-width=${gridVisualUnits(.6, cellCm)} pointer-events="none"></path>`)}
+        stroke=${stroke} stroke-width=${(3 * legacyViewCoordinateBasis(cellCm).canonicalToScene)} pointer-events="none"></path>`)}
   </g>`;
 }
 export class OpeningDragWalls {
@@ -152,7 +152,7 @@ export class OpeningDragWalls {
         if (!before || !current)
             return false;
         const bounds = [...before, ...current];
-        const margin = gridVisualUnits(2, this.cellCm);
+        const margin = (10 * legacyViewCoordinateBasis(this.cellCm).canonicalToScene);
         const key = Object.values(viewport).join(',') + ':' + margin + ':' + bounds.map(b => b.join(',')).sort().join('|');
         if (key === this.key && this.room)
             return true;

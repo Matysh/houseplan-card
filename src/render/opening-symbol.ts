@@ -3,7 +3,7 @@ import { windowLeafLayout } from '../window-leaf-layout';
 import { mdiWeatherSunny, mdiWeatherSunnyOff } from '@mdi/js';
 import type { OpeningCfg } from '../types';
 import { resolveOpeningVisual, type ResolvedOpeningVisual } from '../opening-features';
-import { gridVisualScale, gridVisualUnits } from '../grid-scale';
+import { legacyViewCoordinateBasis } from '../view-coordinate-basis';
 import { openingSlidePlacement, type OpeningFaceOffset } from '../opening-symbol-placement';
 
 export type { OpeningFaceOffset } from '../opening-symbol-placement';
@@ -58,7 +58,7 @@ function resolvedSpec(spec: OpeningVisibleSpec): OpeningVisibleSpec {
 }
 
 function openingHandle(spec: OpeningVisibleSpec, x: number, y = 0, localSide = 1): TemplateResult {
-  const scale = gridVisualScale(spec.cellCm), half = 1.75 * scale;
+  const scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene), half = 1.75 * scale;
   const sides = spec.type === 'door' ? [true, true] : spec.handleSides || [false, false];
   const negative = sides[localSide < 0 ? 1 : 0], positive = sides[localSide < 0 ? 0 : 1];
   if (!negative && !positive) return svg``;
@@ -77,7 +77,7 @@ function renderWindowLeaves(spec: OpeningVisibleSpec): TemplateResult {
       return custom ? { left: start * spec.length, center: (start + end) / 2 * spec.length,
         width: (end - start) * spec.length } : { left: i * equal, center: (i + .5) * equal, width: equal };
     });
-  const { half, jambHalf } = openingVisibleMetrics(spec), scale = gridVisualScale(spec.cellCm);
+  const { half, jambHalf } = openingVisibleMetrics(spec), scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
   const side = spec.visual!.side === 'negative' ? 1 : -1;
   const pieces = leaves.map((leaf, i) => {
     const { left, center, width } = layout[i];
@@ -155,7 +155,7 @@ export function openingVisibleMetrics(spec: OpeningVisibleSpec): OpeningVisibleM
   const half = spec.length / 2;
   const jambHalf = spec.face.cm > 0
     ? ((spec.face.cm / spec.cellCm) * spec.gridPitch) / 2
-    : gridVisualUnits(4, spec.cellCm);
+    : (20 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
   const swingDepth = Math.abs(spec.swingDepth ?? 0);
   const gateDepth = spec.type === 'gate' ? Math.sin((10 * Math.PI) / 180) * half : 0;
   return {
@@ -163,14 +163,14 @@ export function openingVisibleMetrics(spec: OpeningVisibleSpec): OpeningVisibleM
     jambHalf,
     gateDepth,
     outlineHalf: Math.max(
-      gridVisualUnits(16, spec.cellCm),
-      Math.max(jambHalf, swingDepth) + gridVisualUnits(8, spec.cellCm),
-      gateDepth + gridVisualUnits(8, spec.cellCm),
+      (80 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
+      Math.max(jambHalf, swingDepth) + (40 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
+      gateDepth + (40 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
     ),
     hitHalf: Math.max(
-      gridVisualUnits(20, spec.cellCm),
-      Math.max(jambHalf, swingDepth) + gridVisualUnits(10, spec.cellCm),
-      gateDepth + gridVisualUnits(12, spec.cellCm),
+      (100 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
+      Math.max(jambHalf, swingDepth) + (50 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
+      gateDepth + (60 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene),
     ),
   };
 }
@@ -236,7 +236,7 @@ export function openingVisibleBounds(
       || ![spec.length, spec.angle, center[0], center[1]].every(Number.isFinite)) return null;
   if (spec.visual?.unsupported) return null;
   if (spec.visual?.leaves || spec.visual?.mechanism === 'slide') {
-    const { half, jambHalf } = openingVisibleMetrics(spec), scale = gridVisualScale(spec.cellCm);
+    const { half, jambHalf } = openingVisibleMetrics(spec), scale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
     const local = { minX: -half - 8 * scale, maxX: half + 8 * scale,
       minY: -jambHalf - 24 * scale, maxY: jambHalf + 24 * scale };
     if (spec.visual.leaves) {
@@ -264,7 +264,7 @@ export function openingVisibleBounds(
     return world;
   }
   const { half, jambHalf } = openingVisibleMetrics(spec);
-  const visibleScale = gridVisualScale(spec.cellCm);
+  const visibleScale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
   const leafHalf = 1.75 * visibleScale;
   const jambStrokeHalf = 1.25 * visibleScale;
   const arcStrokeHalf = 0.75 * visibleScale;
@@ -326,7 +326,7 @@ export function renderOpeningVisibleGeometry(spec: OpeningVisibleSpec): Template
   if (spec.type === 'window' && spec.visual?.leaves) return renderWindowLeaves(spec);
   const amount = Math.max(0, Math.min(1, spec.amount));
   const { half, jambHalf } = openingVisibleMetrics(spec);
-  const visualScale = gridVisualScale(spec.cellCm);
+  const visualScale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);
   const leafHalf = 1.75 * visualScale;
   if (spec.visual?.mechanism === 'slide' && (spec.type === 'door' || spec.type === 'gate')) {
     const direction = spec.visual.direction;

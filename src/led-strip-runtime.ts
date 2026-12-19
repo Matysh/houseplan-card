@@ -24,8 +24,8 @@ import { ENTRY_BUILD_FINGERPRINT } from './editor-runtime-loader';
 import { NORM_W, iconUnit } from './space-geometry';
 import { roomGlowOf, roomPoly } from './logic';
 import { ISO_ICON_SCALE, isoTileShadow } from './iso-tiles';
-import { isoCameraFor, isoDisplayWallHeight, isoFloorMatrix, type IsoCamera } from './iso-projection';
-import { gridVisualUnits } from './grid-scale';
+import { isoCameraFor, sceneWallSectionHeight, isoFloorMatrix, type IsoCamera } from './iso-projection';
+import { legacyViewCoordinateBasis } from './view-coordinate-basis';
 import { deviceThemeClass } from './device-face';
 import type { VirtualLightSnapshot } from './virtual-light-state';
 import { geometryAllRings, pointInPhysicalBody, pointInPhysicalGeometry } from './physical-geometry';
@@ -272,8 +272,9 @@ export function ledStripePath(strip: LedStripModel, faces: FaceContext | null, d
 }
 
 function ledHeight(host: LedCardHost, device: DevItem, diameter: number) {
-  return markerHeightGeometry(device.marker?.height_cm, host._cellCm,
-    gridVisualUnits(isoDisplayWallHeight((host as any)._curSpaceCfg), host._cellCm), diameter, true);
+  const basis = legacyViewCoordinateBasis(host._cellCm);
+  return markerHeightGeometry(device.marker?.height_cm, basis.sceneUnitsPerCm,
+    sceneWallSectionHeight(basis, (host as any)._curSpaceCfg), diameter, true);
 }
 
 export function plan3dLedRibbons(host: LedCardHost, space: SpaceModel, spaceGlow: boolean) {
@@ -656,7 +657,7 @@ export function renderLedLayerFor(
       rotation: host._rotation,
       plane: isoFloorMatrix(camera),
       perspective: !!camera.perspective,
-      lift: camera.perspective ? 0 : gridVisualUnits(isoDisplayWallHeight(),host._cellCm)*camera.zScale*Math.sin(camera.tiltDeg*Math.PI/180),
+      lift: camera.perspective ? 0 : sceneWallSectionHeight(legacyViewCoordinateBasis(host._cellCm))*camera.zScale*Math.sin(camera.tiltDeg*Math.PI/180),
       liftOf: view => camera.perspective ? 0 : ledHeight(host, view.device, frame.d).top * camera.zScale * Math.sin(camera.tiltDeg * Math.PI / 180),
       depth: frame.d * LED_DEPTH_RATIO,
       edge: '#808080',

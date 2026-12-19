@@ -204,12 +204,12 @@ test('#1808 lamp emission follows the physical cut and an explicit height on any
     const unit = GRID_PITCH / cell;
     const cut = 140 * unit;
     for (const value of [undefined, null, NaN, -1, 140, 180]) {
-      assert.equal(lampEmissionHeight(value, cell, cut), cut);
+      assert.equal(lampEmissionHeight(value, unit, cut), cut);
     }
     for (const height of [0, 60, 120.5]) {
-      assert.ok(Math.abs(lampEmissionHeight(height, cell, cut) - height * unit) < 1e-8);
+      assert.ok(Math.abs(lampEmissionHeight(height, unit, cut) - height * unit) < 1e-8);
     }
-    assert.ok(Math.abs(lampEmissionHeight(180, cell, 200 * unit) - 180 * unit) < 1e-8);
+    assert.ok(Math.abs(lampEmissionHeight(180, unit, 200 * unit) - 180 * unit) < 1e-8);
   }
 });
 

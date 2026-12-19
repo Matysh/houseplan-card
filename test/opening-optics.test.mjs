@@ -193,7 +193,7 @@ test('#1475 a visual edit invalidates the 2.5D leaf while preserving the closed-
       const scene = buildLightBarrierScene({ space, revision, walls,
         zeroWalls: { contour: [], barriers: [], transmissive: [] }, wallKeyPitch: 1,
         cellCm: 5, gridPitch: 5, coordScale: 1, physicalBodies: () => [] });
-      return { revision, scene, keys: floorCacheKeys(raw, raw, 5, 5) };
+      return { revision, scene, keys: floorCacheKeys(raw, raw) };
     };
     const auto = inspect(door);
     assert.equal(auto.revision.passageStates[0].closedDoor, true);

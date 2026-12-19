@@ -49,18 +49,23 @@ test('#1454 codec refuses executable, cyclic, non-finite and malformed graphs be
 
 test('#1454 persistent keys include both model/current records and only their real dependencies', () => {
   const raw={id:'A',cell_cm:5,rooms:[{id:'r',poly:[[0,0],[1,0],[0,1]]}],stairs:[]};
-  const a=floorCacheKeys(raw,raw,5,50);
-  assert.deepEqual(a,floorCacheKeys(structuredClone(raw),structuredClone(raw),5,50),'identity never changes a persistent dependency proof');
+  const a=floorCacheKeys(raw,raw);
+  assert.deepEqual(a,floorCacheKeys(structuredClone(raw),structuredClone(raw)),'identity never changes a persistent dependency proof');
   assert.match(a.geometry,/^[a-f0-9]{64}$/);
   assert.equal(cacheSha256({a:1,b:2}),cacheSha256({b:2,a:1}));
   assert.notEqual(cacheSha256(undefined),cacheSha256(['undefined']));
-  assert.deepEqual(floorCacheKeys({...raw,title:'x',settings:{room_color:'#000'}},{...raw,title:'x',settings:{room_color:'#000'}},5,50),
-    floorCacheKeys(structuredClone(raw),structuredClone(raw),5,50));
+  assert.deepEqual(floorCacheKeys({...raw,title:'x',settings:{room_color:'#000'}},{...raw,title:'x',settings:{room_color:'#000'}}),
+    floorCacheKeys(structuredClone(raw),structuredClone(raw)));
   const changed={...raw,cell_cm:10};
-  assert.notEqual(floorCacheKeys(raw,changed,5,50).physical,a.physical,'foreign current record cannot hit model-only key');
-  assert.notEqual(floorCacheKeys(raw,raw,10,50).physical,a.physical);
+  assert.notEqual(floorCacheKeys(raw,changed).physical,a.physical,'foreign current record cannot hit model-only key');
+  const canonical={id:'A',coordinate_version:1,rooms:raw.rooms,stairs:[]};
+  const shadow={...canonical,cell_cm:5};
+  assert.deepEqual(floorCacheKeys(canonical,canonical),floorCacheKeys(shadow,shadow),
+    'legacy shadow on a centimetre floor cannot invalidate geometry');
+  assert.notEqual(floorCacheKeys(canonical,canonical).geometry,a.geometry,
+    'historical-coordinate cache entries are incompatible');
   const withStairs={...raw,stairs:[{id:'stair'}]};
-  const s=floorCacheKeys(withStairs,withStairs,5,50);
+  const s=floorCacheKeys(withStairs,withStairs);
   assert.equal(s.physical,a.physical);assert.notEqual(s.clean,a.clean);
 });
 

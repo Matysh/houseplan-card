@@ -84,7 +84,7 @@ export interface SpaceModel {
   /** Canonical structural identity; render coordinates below are its projection. */
   plan_graph?: PlanGraph;
   title: string;
-  /** Canonical centimetres represented by one stored grid cell. */
+  /** Projection from centimetres and canonical marks into the visible scene. */
   viewBasis?: import('./view-coordinate-basis').ViewCoordinateBasis;
   vb: number[]; // render units
   bg: { href: string; x: number; y: number; w: number; h: number; angle?: number; opacity?: number } | null;

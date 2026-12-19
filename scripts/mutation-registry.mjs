@@ -6890,7 +6890,7 @@ const MUTANT_DEFINITIONS = [
       + 'cell scales rather than growing with the coordinate grid',
     patches: [{
       file: 'src/grid-scale.ts',
-      find: '    : gridVisualUnits(normalizedPitch * 1.5, normalizedCellCm);',
+      find: '    : normalizedPitch * (7.5 / normalizedCellCm);',
       replace: '    : normalizedPitch * 1.5;',
     }],
   },
@@ -12819,7 +12819,7 @@ const MUTANT_DEFINITIONS = [
       + 'same screen footprint on physically equivalent grids (#239)',
     patches: [{
       file: 'src/render/opening-symbol.ts',
-      find: '  const visualScale = gridVisualScale(spec.cellCm);',
+      find: '  const visualScale = (5 * legacyViewCoordinateBasis(spec.cellCm).canonicalToScene);',
       replace: '  const visualScale = 1;',
     }],
   },
@@ -12830,8 +12830,8 @@ const MUTANT_DEFINITIONS = [
       + 'more precise; the smoke also clicks the real outer edge (#239)',
     patches: [{
       file: 'src/houseplan-card.ts',
-      find: '      const outlinePad = gridVisualUnits(10, this._cellCm);\n'
-        + '      const hitPad = gridVisualUnits(12, this._cellCm);',
+      find: '      const outlinePad = (50 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);\n'
+        + '      const hitPad = (60 * viewCoordinateBasis(this._curSpaceCfg).canonicalToScene);',
       replace: '      const outlinePad = 10;\n      const hitPad = 12;',
     }],
   },
@@ -12842,7 +12842,7 @@ const MUTANT_DEFINITIONS = [
       + 'makes it five times thinner on a 1 cm grid (#239)',
     patches: [{
       file: 'src/styles/plan.styles.ts',
-      find: '      stroke-width: calc(0.6px * var(--hp-cell-visual-scale, 1));',
+      find: '      stroke-width: calc(3px * var(--hp-vector-coordinate-ratio, 1));',
       replace: '      stroke-width: 0.6px;',
     }],
   },
@@ -12853,7 +12853,7 @@ const MUTANT_DEFINITIONS = [
       + 'the same per-space factor instead of silently drifting (#239)',
     patches: [{
       file: 'src/space-render.ts',
-      find: ';--hp-cell-visual-scale:${gridVisualScale(cellCm)}',
+      find: ';--hp-vector-coordinate-ratio:${basis.canonicalToScene}',
       replace: '',
     }],
   },
@@ -12865,13 +12865,13 @@ const MUTANT_DEFINITIONS = [
     patches: [
       {
         "file": "src/iso-scene-geometry.ts",
-        "find": "  const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);\n  const referenceHeight",
-        "replace": "  const wallHeight = isoDisplayWallHeight(input.rawSpace);\n  const referenceHeight"
+        "find": "  const wallHeight = sceneWallSectionHeight(basis, input.rawSpace);\n  const referenceHeight",
+        "replace": "  const wallHeight = sceneWallSectionHeight({ ...basis, sceneUnitsPerCm: 1 }, input.rawSpace);\n  const referenceHeight"
       },
       {
         "file": "src/iso-scene-geometry.ts",
-        "find": "  const wallHeight = input.source.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), input.cellCm);\n  const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);",
-        "replace": "  const wallHeight = input.source.wallHeight ?? isoDisplayWallHeight();\n  const floorEdgeHeight = ISO_FLOOR_EDGE_HEIGHT;"
+        "find": "  const wallHeight = input.source.wallHeight ?? sceneWallSectionHeight(basis);\n  const floorEdgeHeight = PLAN_FLOOR_EDGE_RENDER * basis.canonicalToScene;",
+        "replace": "  const wallHeight = input.source.wallHeight ?? sceneWallSectionHeight({ ...basis, sceneUnitsPerCm: 1 });\n  const floorEdgeHeight = PLAN_FLOOR_EDGE_RENDER;"
       }
     ],
   },

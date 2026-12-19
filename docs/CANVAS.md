@@ -89,13 +89,15 @@ The fixed `_gridPitch` still converts measurements and physical sizes.
 Arbitrary steps are not supported: free graph moves must remain provable on
 the metric or inch lattice, with exact targets handled separately.
 
-A finer grid changes precision only. Raw SVG constants inherited from the
-historical 5 cm renderer are **visual units** and use
-`gridVisualScale(cell_cm) = 5 / cell_cm`. Physical sizes already converted from
-centimetres, screen-fixed strokes/handles, plan-relative icon sizes and the
-grid pitch must not receive that factor again. Full and static SVG roots expose
-`--hp-cell-visual-scale`. The WebGL scene consumes physical geometry and uses
-the same centimetre-to-plan scale for elevation.
+A finer grid changes precision only. SVG marks are authored in the canonical
+render frame. The shared View projection applies a coordinate ratio only when
+painting an older read-only scene; the ratio is one for a centimetre floor.
+Full and static SVG roots expose `--hp-vector-coordinate-ratio`; the former
+`--hp-cell-visual-scale` remains a compatibility style property. Screen-pixel
+handles, relative icon sizes and zoom do not take a second scale factor.
+WebGL heights and light distances use the physical projection, as do the
+320 cm floor and 64 cm wall grain periods. PDF converts the plan's render
+units to centimetres before applying the chosen paper scale.
 
 Backdrop images and their editor frame use the same normalized local SVG paint
 basis (#1400). Their world-space rectangles remain unchanged: rotation is around

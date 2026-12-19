@@ -60,7 +60,7 @@ import type { VirtualLightSnapshot } from './virtual-light-state';
 import { buildRoomFloorPaint, roomFloorGeometry, type RoomFloorPaint } from './room-floor-paint';
 import { cleanFloorFingerprint } from './floor-geometry-key';
 import { renderPaperShapes, type PaperShape } from './render/paper-scene';
-import { gridVisualScale, gridVisualUnits } from './grid-scale';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import {backdropPaintBox} from './backdrop-paint';
 import {
   spaceModels, defaultPositions, markerPos, labelPos, spaceFrame, iconCqw, iconUnit, NORM_W,
@@ -429,6 +429,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   }
   const walls: WallEntry[] = Array.isArray(spCfg.walls) ? spCfg.walls : [];
   const cellCm = centimetresPerCell(spCfg);
+  const basis = viewCoordinateBasis(spCfg);
   const zeroWalls = resolveZeroWalls(spCfg, space, NORM_W, GRID_PITCH * 0.02);
   const projectedOpenings = geometryOpenings(spCfg, space, (GRID_PITCH / cellCm), NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(projectedOpenings);
@@ -528,8 +529,8 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   let fr = contentFrame();
   if (fit === 'house') {
     const structure: ContentItem[] = [];
-    const roomStrokeHalf = gridVisualUnits(2.5, cellCm) / 2;
-    const wallStrokeHalf = gridVisualUnits(0.6, cellCm) / 2;
+    const roomStrokeHalf = (12.5 * basis.canonicalToScene) / 2;
+    const wallStrokeHalf = (3 * basis.canonicalToScene) / 2;
     for (const room of space.rooms) {
       const item = roomItem(room);
       if (item) structure.push(expandItem(item, roomStrokeHalf));
@@ -650,7 +651,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
             x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${Math.min(r.w!, r.h!) * 0.03}"></rect>`;
       const outline = paint && poly && disp.showBorders && !zeroWalls.contour.length
         ? svg`<path class="room-outline" fill="none" stroke=${disp.color} stroke-opacity=${disp.opacity}
-            stroke-width=${gridVisualUnits(2.5, cellCm)}
+            stroke-width=${(12.5 * basis.canonicalToScene)}
             d=${outlineWithout(poly, zeroWalls.contour.concat(floorEntry?.cuts || []), GRID_PITCH * 0.02)
               .map(line => `M ${line[0]} ${line[1]} L ${line[2]} ${line[3]}`).join(' ')}></path>` : nothing;
       return svg`${shape}${outline}`;
@@ -760,7 +761,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     : [];
 
   const bgHref = space.bg ? (o.displayUrl ? o.displayUrl(space.bg.href) : space.bg.href) : '';
-  const backdropPaint = space.bg ? backdropPaintBox(space.bg,cellCm) : null;
+  const backdropPaint = space.bg ? backdropPaintBox(space.bg,basis) : null;
   const decorImages = (spCfg.decor || []).flatMap((shape: DecorShape) => {
     if (disp.hideDecor || (shape?.kind !== 'image' && shape?.kind !== 'model3d' && shape?.kind !== 'furniture')) return [];
     const projection = projectDecorImage(shape, NORM_W, NORM_W);
@@ -1017,7 +1018,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     <div class="hp-static-stage${dayCycle ? ` daycycle phase-${dayCycle.phase}` : ''}"
       data-hp-plan-rotation=${rotation}
       ?inert=${!!o.inert}
-      style="aspect-ratio:${vb[2]}/${vb[3]}${stageBg ? ';background:' + stageBg : ''};--hp-cell-visual-scale:${gridVisualScale(cellCm)};--wall-fill:${disp.wallFill.c};--wall-fill-op:${disp.wallFill.a}">
+      style="aspect-ratio:${vb[2]}/${vb[3]}${stageBg ? ';background:' + stageBg : ''};--hp-cell-visual-scale:${basis.backdropRasterToScene};--hp-vector-coordinate-ratio:${basis.canonicalToScene};--wall-fill:${disp.wallFill.c};--wall-fill-op:${disp.wallFill.a}">
       ${renderDayCycleEnvironment(dayCycle, 1, moonLayer(o.moonHost, o.cfg?.settings, dayCycle), backgroundMedia,
         hasActiveBackground(background))}
       ${moonLayer(o.moonHost, o.cfg?.settings, moonSky, 1)}
@@ -1047,7 +1048,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
                 const segments = outlineWithout(poly, zeroWalls.contour, GRID_PITCH * 0.02);
                 return svg`<path class="room-outline" fill="none" stroke=${disp.color}
                   stroke-opacity=${disp.opacity}
-                  stroke-width=${gridVisualUnits(2.5, cellCm)}
+                  stroke-width=${(12.5 * basis.canonicalToScene)}
                   d=${segments.map((line) => `M ${line[0]} ${line[1]} L ${line[2]} ${line[3]}`).join(' ')}></path>`;
               })}
             </g>`
@@ -1075,7 +1076,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
                   data-hp="wall" data-id="union" data-kind="union" data-component=${component.id}
                   d="${component.d}" fill="${solidWall ? 'none' : 'url(#hp-wall-hatch)'}"
                   fill-rule=${component.fillRule} stroke="${wallStroke}"
-                  stroke-width="${gridVisualUnits(0.6, cellCm)}" pointer-events="none"></path>`)}
+                  stroke-width="${(3 * basis.canonicalToScene)}" pointer-events="none"></path>`)}
             </g>`
           : nothing}
         ${disp.showBorders && zeroWalls.lines.length
@@ -1083,9 +1084,9 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
               data-zero-wall-style=${zeroWalls.style} aria-hidden="true" pointer-events="none">
               ${zeroWalls.lines.map((line) => svg`<line class="zero-wall"
                 x1=${line[0]} y1=${line[1]} x2=${line[2]} y2=${line[3]}
-                stroke=${wallStroke} stroke-width=${gridVisualUnits(2.5, cellCm)}
+                stroke=${wallStroke} stroke-width=${(12.5 * basis.canonicalToScene)}
                 stroke-dasharray=${zeroWalls.style === 'dashed'
-                  ? `${gridVisualUnits(7, cellCm)} ${gridVisualUnits(7, cellCm)}` : nothing}></line>`)}
+                  ? `${(35 * basis.canonicalToScene)} ${(35 * basis.canonicalToScene)}` : nothing}></line>`)}
             </g>`
           : nothing}
         ${openingSymbols}

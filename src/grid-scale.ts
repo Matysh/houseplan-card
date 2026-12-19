@@ -5,7 +5,8 @@ export { GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
 /** Centimetres per inch for physical height controls. */
 export const GRID_IMPERIAL_CELL_CM = 2.54;
 
-/** Scale a legacy SVG visual unit without changing physical or screen-space sizes. */
+/** Legacy reference transform for old fixtures and integrations. Working
+ * rendering uses canonical marks and a view-coordinate basis instead. */
 export function gridVisualScale(cellCm: unknown): number {
   const value = typeof cellCm === 'number' ? cellCm : NaN;
   if (!Number.isFinite(value) || value <= 0) return 1;
@@ -41,5 +42,5 @@ export function wallThickHoverHalfUnits(
   const normalizedPitch = Number.isFinite(gridPitch) && gridPitch > 0 ? gridPitch : 0;
   return thicknessCm > 0
     ? wallCmToUnits(thicknessCm, (normalizedPitch / normalizedCellCm)) / 2
-    : gridVisualUnits(normalizedPitch * 1.5, normalizedCellCm);
+    : normalizedPitch * (7.5 / normalizedCellCm);
 }

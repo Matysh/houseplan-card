@@ -6,6 +6,7 @@ import type { Plan3dHost, Plan3dPresentation } from './plan-3d-host';
 import type { Plan3dMarker } from './plan-3d-markers';
 import { unprojectFloorPoint, type IsoCamera, type PlanPoint } from './iso-projection';
 import { markerHeightGeometry, ICON_DEPTH_RATIO } from './marker-height';
+import { legacyViewCoordinateBasis } from './view-coordinate-basis';
 import type { FrameRect } from './view-frame';
 import { PAINT_BARRIER_MAX_MS, RECOVERY_OVERLAY_DELAY_MS } from './visual-continuity';
 import type { Plan3dOutputEvent } from './plan-3d-viewport';
@@ -428,7 +429,7 @@ export class CardPlan3d {
     const frame = this.vacuumFrame;
     if (!frame || !this.runtime) return [];
     const { diameter, cellCm } = frame;
-    const height = markerHeightGeometry(0, cellCm, presentation.sectionHeight, diameter);
+    const height = markerHeightGeometry(0, legacyViewCoordinateBasis(cellCm).sceneUnitsPerCm, presentation.sectionHeight, diameter);
     return Array.from(root.querySelectorAll<HTMLElement>(vacuumSelector)).flatMap(puck => {
       const id = puck.dataset.mid, center = this.vacuumCenter(puck, frame);
       const face = this.runtime?.readPlan3dVacuumFace(puck, presentation.preset.rotDeg);

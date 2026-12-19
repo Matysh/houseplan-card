@@ -1,6 +1,7 @@
 import { rotationBasis, validPlanRotation, type PlanRotation } from './view-frame';
 import { ISO_LAB_CAMERA, ISO_VIEW_PROFILE } from './iso-lab-camera';
 import { GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM } from './canvas-constants';
+import type { ViewCoordinateBasis } from './view-coordinate-basis';
 export type PlanPoint = readonly [number, number];
 export type ScenePoint = readonly [number, number];
 export type IsoAffineMatrix = readonly [number, number, number, number, number, number];
@@ -93,6 +94,11 @@ export function isoWallSectionHeightCm(space?: {settings?: Record<string, unknow
 
 export function isoDisplayWallHeight(space?: {settings?: Record<string, unknown>}): number {
   return isoWallSectionHeightCm(space) / ISO_VIEW_PROFILE.sectionHeightCm * ISO_SECTION_WALL_HEIGHT;
+}
+
+/** Physical cut height in the currently projected scene, not its screen size. */
+export function sceneWallSectionHeight(basis: ViewCoordinateBasis, space?: {settings?: Record<string, unknown>}): number {
+  return isoWallSectionHeightCm(space) * basis.sceneUnitsPerCm;
 }
 export const ISO_FLOOR_EDGE_HEIGHT = 10;
 export const DEFAULT_ROOM_LABEL_HEIGHT_CM = 30;

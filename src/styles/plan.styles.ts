@@ -325,7 +325,7 @@ export const planStyles = css`
       fill-opacity: 0;
       stroke: transparent;
       stroke-opacity: 0;
-      stroke-width: calc(2px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(10px * var(--hp-vector-coordinate-ratio, 1));
     }
     :host([data-pointer-hover]) .stage.mode-view :is(.room,.hp-mode-room).overlay:not(.styled):hover {
       stroke: var(--hp-accent);
@@ -336,7 +336,7 @@ export const planStyles = css`
       fill-opacity: var(--hp-room-yard-fill-alpha);
       stroke: var(--hp-room-yard-color);
       stroke-opacity: 1;
-      stroke-width: calc(2px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(10px * var(--hp-vector-coordinate-ratio, 1));
     }
     :host([data-pointer-hover]) .stage.mode-view :is(.room,.hp-mode-room).yard:not(.styled):hover {
       stroke: var(--hp-accent);
@@ -345,7 +345,7 @@ export const planStyles = css`
     :is(.room,.hp-mode-room).styled {
       stroke: var(--room-stroke, transparent);
       stroke-opacity: var(--room-stroke-op, 0);
-      stroke-width: calc(2.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(12.5px * var(--hp-vector-coordinate-ratio, 1));
       fill: var(--room-fill, transparent);
       fill-opacity: var(--room-fill-op, 0);
     }
@@ -449,14 +449,14 @@ export const planStyles = css`
       transition: transform 0.6s ease;
     }
     .op-arc {
-      stroke-width: calc(1.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(7.5px * var(--hp-vector-coordinate-ratio, 1));
       transition: stroke-dashoffset 0.6s ease;
     }
     /* hover affordance: a rounded outline hugging the wall strip + a grab cursor */
     .op-outline {
       fill: none;
       stroke: var(--hp-accent);
-      stroke-width: calc(1.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(7.5px * var(--hp-vector-coordinate-ratio, 1));
       opacity: 0;
       transition: opacity 0.15s;
       pointer-events: none;
@@ -487,12 +487,12 @@ export const planStyles = css`
     .stage.markup .opening.orphan circle {
       fill: var(--hp-bg);
       stroke: currentColor;
-      stroke-width: calc(2px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(10px * var(--hp-vector-coordinate-ratio, 1));
     }
     .stage.markup .opening.orphan text {
       fill: currentColor;
       font-weight: 800;
-      font-size: calc(12px * var(--hp-cell-visual-scale, 1));
+      font-size: calc(60px * var(--hp-vector-coordinate-ratio, 1));
       pointer-events: none;
     }
     /* HP-1550-04: in the resize tool the wall handles own the hit test — the
@@ -737,10 +737,10 @@ export const planStyles = css`
     }
     .alignline {
       stroke: var(--hp-accent);
-      stroke-width: calc(1.2px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(6px * var(--hp-vector-coordinate-ratio, 1));
       stroke-dasharray:
-        calc(4px * var(--hp-cell-visual-scale, 1))
-        calc(4px * var(--hp-cell-visual-scale, 1));
+        calc(20px * var(--hp-vector-coordinate-ratio, 1))
+        calc(20px * var(--hp-vector-coordinate-ratio, 1));
       pointer-events: none;
       opacity: 0.9;
     }
@@ -870,8 +870,8 @@ export const planStyles = css`
     }
     .decorlayer .ddraft {
       stroke-dasharray:
-        calc(6px * var(--hp-cell-visual-scale, 1))
-        calc(5px * var(--hp-cell-visual-scale, 1));
+        calc(30px * var(--hp-vector-coordinate-ratio, 1))
+        calc(25px * var(--hp-vector-coordinate-ratio, 1));
       pointer-events: none;
     }
     .decorlayer .furniture-placement-preview {
@@ -1051,7 +1051,7 @@ export const planStyles = css`
     }
     .passage-preview-boundary {
       stroke: var(--hp-open, #ff9800);
-      stroke-width: calc(2.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(12.5px * var(--hp-vector-coordinate-ratio, 1));
       pointer-events: none;
     }
     .opening-preview .op-leaf,
@@ -1085,7 +1085,7 @@ export const planStyles = css`
       fill: url(#hp-wall-hatch);
       fill-rule: evenodd;
       stroke: var(--room-stroke, var(--hp-muted));
-      stroke-width: calc(0.6px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(3px * var(--hp-vector-coordinate-ratio, 1));
       pointer-events: none;
     }
     /* Thin-on-screen: hatch collapses into noise — fill alone, stroke from fill path's sibling. */
@@ -1096,7 +1096,7 @@ export const planStyles = css`
       fill: var(--accent-color, #03a9f4);
       fill-opacity: 0.38;
       stroke: var(--accent-color, #03a9f4);
-      stroke-width: calc(2.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(12.5px * var(--hp-vector-coordinate-ratio, 1));
       stroke-linejoin: round;
       stroke-linecap: round;
       pointer-events: none;
@@ -1107,10 +1107,10 @@ export const planStyles = css`
     }
     .zero-wall {
       stroke: var(--zero-wall-stroke, var(--hp-muted));
-      stroke-width: calc(2.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(12.5px * var(--hp-vector-coordinate-ratio, 1));
       stroke-dasharray:
-        calc(7px * var(--hp-cell-visual-scale, 1))
-        calc(7px * var(--hp-cell-visual-scale, 1));
+        calc(35px * var(--hp-vector-coordinate-ratio, 1))
+        calc(35px * var(--hp-vector-coordinate-ratio, 1));
       stroke-linecap: butt;
       pointer-events: none;
       opacity: 0.9;
@@ -1130,7 +1130,7 @@ export const planStyles = css`
        (owner 2026-08-04 — no teeth anywhere on a room border). */
     :is(.room-outline,.hp-mode-room-outline) {
       fill: none;
-      stroke-width: calc(2.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(12.5px * var(--hp-vector-coordinate-ratio, 1));
       stroke-linejoin: round;
       stroke-linecap: round;
       pointer-events: none;
@@ -1154,7 +1154,7 @@ export const planStyles = css`
       fill: none;
       stroke: var(--hp-accent);
       stroke-opacity: 0.28;
-      stroke-width: calc(8px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(40px * var(--hp-vector-coordinate-ratio, 1));
       stroke-linejoin: round;
       stroke-linecap: round;
       pointer-events: none;
@@ -1162,7 +1162,7 @@ export const planStyles = css`
     .room-hover-outline {
       fill: none;
       stroke: var(--hp-accent);
-      stroke-width: calc(3px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(15px * var(--hp-vector-coordinate-ratio, 1));
       stroke-linejoin: round;
       stroke-linecap: round;
       pointer-events: none;
@@ -1200,7 +1200,7 @@ export const planStyles = css`
     :is(.room,.hp-mode-room).picked {
       stroke: #ffc14d;
       stroke-opacity: 1;
-      stroke-width: calc(3px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(15px * var(--hp-vector-coordinate-ratio, 1));
       fill: rgb(255, 193, 77);
       fill-opacity: 0.25;
     }
@@ -1224,23 +1224,23 @@ export const planStyles = css`
        so the round cap IS the corner (matches the finished :is(.room,.hp-mode-room) border) */
     .seg {
       stroke: var(--hp-accent);
-      stroke-width: calc(2.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(12.5px * var(--hp-vector-coordinate-ratio, 1));
       stroke-linecap: round;
       stroke-linejoin: round;
     }
     .pathline {
       stroke: #ffc14d;
-      stroke-width: calc(3px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(15px * var(--hp-vector-coordinate-ratio, 1));
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
     .preview {
       stroke: #ffc14d;
-      stroke-width: calc(2px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(10px * var(--hp-vector-coordinate-ratio, 1));
       stroke-dasharray:
-        calc(6px * var(--hp-cell-visual-scale, 1))
-        calc(5px * var(--hp-cell-visual-scale, 1));
+        calc(30px * var(--hp-vector-coordinate-ratio, 1))
+        calc(25px * var(--hp-vector-coordinate-ratio, 1));
       opacity: 0.7;
     }
     .active-axis {
@@ -1275,14 +1275,14 @@ export const planStyles = css`
       fill-opacity: 0.55;
       fill-rule: evenodd;
       stroke: var(--accent-color, #03a9f4);
-      stroke-width: calc(0.5px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(2.5px * var(--hp-vector-coordinate-ratio, 1));
       stroke-opacity: 0.7;
       pointer-events: none;
     }
     .drawwall-zero-preview {
       fill: none;
       stroke: var(--accent-color, #03a9f4);
-      stroke-width: calc(3px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(15px * var(--hp-vector-coordinate-ratio, 1));
       stroke-linecap: butt;
       stroke-linejoin: round;
       opacity: 0.72;
@@ -1290,13 +1290,13 @@ export const planStyles = css`
     }
     .drawwall-zero-preview.dashed {
       stroke-dasharray:
-        calc(7px * var(--hp-cell-visual-scale, 1))
-        calc(7px * var(--hp-cell-visual-scale, 1));
+        calc(35px * var(--hp-vector-coordinate-ratio, 1))
+        calc(35px * var(--hp-vector-coordinate-ratio, 1));
     }
     .vertex {
       fill: #ffc14d;
       stroke: #4a2800;
-      stroke-width: calc(1px * var(--hp-cell-visual-scale, 1));
+      stroke-width: calc(5px * var(--hp-vector-coordinate-ratio, 1));
     }
     .vertex.first {
       fill: #4bd28f;

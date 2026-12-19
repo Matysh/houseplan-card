@@ -201,10 +201,10 @@ test('#1650: the same space-dependent icon and LED bounds apply to metric, imper
     const space = floor(wall), limit = markerHeightLimitCm(strip, space);
     for (const cell of [2.54, 5, 20]) {
       const top = gridVisualUnits(isoDisplayWallHeight(space), cell);
-      const geometry = markerHeightGeometry(limit, cell, top, 50, strip);
+      const geometry = markerHeightGeometry(limit, 1000 / (240 * cell), top, 50, strip);
       assert.notEqual(geometry.level, 'auto');
       approximate(geometry.top, top);
-      assert.equal(markerHeightGeometry(limit + .001, cell, top, 50, strip).level, 'auto');
+      assert.equal(markerHeightGeometry(limit + .001, 1000 / (240 * cell), top, 50, strip).level, 'auto');
     }
     for (const ratio of [1, 2.54]) {
       const imperial = ratio !== 1;
@@ -224,8 +224,8 @@ test('#1650: a lower cut uses automatic rendering without discarding the authore
     const limit = markerHeightLimitCm(strip,low);
     assert.ok(markerHeightDraftValid(draft,false,limit));
     assert.deepEqual(markerHeightFields(draft,false,limit),{height_cm:250});
-    assert.equal(markerHeightGeometry(250,5,isoDisplayWallHeight(low),50,strip).level,'auto');
-    assert.equal(markerHeightGeometry(250,5,isoDisplayWallHeight(high),50,strip).level,'250');
+    assert.equal(markerHeightGeometry(250,1000/1200,isoDisplayWallHeight(low),50,strip).level,'auto');
+    assert.equal(markerHeightGeometry(250,1000/1200,isoDisplayWallHeight(high),50,strip).level,'250');
     assert.equal(markerHeightDraftValid({...draft,heightTouched:true,heightText:'245'},false,limit),false);
   }
 });

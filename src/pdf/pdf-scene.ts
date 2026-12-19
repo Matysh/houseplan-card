@@ -1,4 +1,5 @@
-import { centimetresPerCell, renderToCentimetres } from '../physical-coordinates';
+import { centimetresPerCell } from '../physical-coordinates';
+import { viewCoordinateBasis } from '../view-coordinate-basis';
 import type { DecorShape } from '../editors/decor/types';
 import { boxCorners, decorStrokeCm } from '../editors/decor/geometry';
 import { GENERATED_FURNITURE_ART } from '../furniture-plan-art.generated';
@@ -195,10 +196,10 @@ function rotatedRectRing(x: number, y: number, w: number, h: number, rotationDeg
 }
 
 function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffset,
-  cellCm: number, swingDepth: number): number[][][] {
+  sceneUnitsPerCm: number, swingDepth: number): number[][][] {
   if (opening.type === 'passage') return [];
   const half = opening.rlen / 2;
-  const depth = face.cm > 0 ? face.cm / cellCm * GRID_PITCH / 2 : 2;
+  const depth = face.cm > 0 ? face.cm * sceneUnitsPerCm / 2 : 2;
   const local: number[][][] = [];
   const swing = (hinge: number, width: number, flipH: boolean, direction: number, y: number) => {
     local.push([[hinge, y], [hinge, y + direction * width]]);
@@ -223,7 +224,7 @@ function openingLines(opening: GeometryOpeningProjection, face: OpeningFaceOffse
     const features = windowOpeningFeatures(opening);
     if (features?.version === 2) {
       local.push([[-half, -depth], [-half, depth]]);
-      const { sections } = windowLeafLayout(features.leaves, renderToCentimetres(opening.rlen, cellCm));
+      const { sections } = windowLeafLayout(features.leaves, opening.rlen / sceneUnitsPerCm);
       for (const [index, section] of sections.entries()) {
         const leaf = features.leaves[index];
         const start = -half + opening.rlen * section.start, end = -half + opening.rlen * section.end;
@@ -368,7 +369,7 @@ function preparePdfScene(input: PdfSceneInput): PreparedPdfScene {
   ));
   let bounds = ringBox(allBounds);
   if (!validBox(bounds)) bounds = { minX: 0, minY: 0, maxX: NORM_W, maxY: NORM_W };
-  const cmPerUnit = renderToCentimetres(1, built.cellCm);
+  const cmPerUnit = 1 / viewCoordinateBasis(input.rawSpace).sceneUnitsPerCm;
   return { built, dimensionContours, roomAreas, bounds, cmPerUnit };
 }
 
@@ -477,7 +478,7 @@ function buildPdfCandidate(
             GRID_STEP_N, (GRID_PITCH / built.cellCm), NORM_W, built.zero.contour)
         : { ox:0, oy:0, side:-1 as const, cm:0 };
     const swingDepth = openingSwingDepth(opening, wallIndexGeometry) ?? 0;
-    for (const line of openingLines(opening, face, built.cellCm, swingDepth)) commands.push({
+    for (const line of openingLines(opening, face, 1 / cmPerUnit, swingDepth)) commands.push({
       kind: 'line', points: line.map(pt), stroke: INK, width: 0.3 * MM,
     });
   }

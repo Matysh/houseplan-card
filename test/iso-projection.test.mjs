@@ -41,12 +41,12 @@ test('#1608 explicit heights hold independent of horizontal size and physical sc
     const wall = gridVisualUnits(isoDisplayWallHeight(), cell);
     for (const [isLed, limit, automaticRatio] of [[false, max, .24], [true, maxLed, .075]]) {
       for (const diameter of [20, 40]) {
-        const zero = markerHeightGeometry(0, cell, wall, diameter, isLed);
-        const fitted = markerHeightGeometry(limit, cell, wall, diameter, isLed);
+        const zero = markerHeightGeometry(0, 1000 / (240 * cell), wall, diameter, isLed);
+        const fitted = markerHeightGeometry(limit, 1000 / (240 * cell), wall, diameter, isLed);
         close(zero.top - zero.thickness, 0);
         close(fitted.top, wall);
         close(fitted.thickness, zero.thickness);
-        const automatic = markerHeightGeometry(undefined, cell, wall, diameter, isLed);
+        const automatic = markerHeightGeometry(undefined, 1000 / (240 * cell), wall, diameter, isLed);
         close(automatic.top, wall);
         close(automatic.thickness, diameter * automaticRatio);
       }

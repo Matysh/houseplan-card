@@ -7,7 +7,6 @@ import { prepareSpacePhysicalGeometryInputs } from './plan-geometry-preflight';
 import { innerContourForRoom, polyclipToPathD, wallBodiesGeometry, wallBodiesGeometryPath,
   wallBodyNeedsSolid, wallHatchNeedsSolid, wallHatchStepUnits, wallEdgeBodies } from './wall-thickness';
 import { cleanFloorForRoom } from './clean-floor';
-import { gridVisualUnits } from './grid-scale';
 import { partitionOpeningFace } from './partition-openings';
 import { openingSwingDepth } from './opening-symbol-placement';
 import { openingInnerFaceOffsetFromIndex } from './wall-thickness';
@@ -171,7 +170,7 @@ export function nodePreviewScene(before: NodePreviewGeometry, next: NodePreviewG
     rooms: svg`${roomShapes}`,
     walls: svg`<g class="wallbodies" style="mask:url(#hp-node-ghost-mask)">
       ${united?.paths.map(c => svg`<path d=${c.d} fill=${options.fill} fill-opacity=${options.opacity} fill-rule="evenodd"/>
-        <path d=${c.d} fill=${solid ? 'none' : 'url(#hp-wall-hatch)'} fill-rule="evenodd" stroke=${options.color} stroke-width=${gridVisualUnits(.6, legacyVisualCellCm)}/>`)}
+        <path d=${c.d} fill=${solid ? 'none' : 'url(#hp-wall-hatch)'} fill-rule="evenodd" stroke=${options.color} stroke-width=${3 * viewCoordinateBasis(next.space).canonicalToScene}/>`)}
       ${zero.map(s => svg`<path d=${`M${s[0]} ${s[1]}L${s[2]} ${s[3]}`} fill="none" stroke=${options.color} stroke-width="1" vector-effect="non-scaling-stroke"/>`)}
       <g class=${`zero-walls ${bodyless.style}`} style=${`--zero-wall-stroke:${options.color}`}>
       ${bodyless.lines.map(line => svg`<line class="zero-wall" x1=${line[0]} y1=${line[1]} x2=${line[2]} y2=${line[3]}/>`)}

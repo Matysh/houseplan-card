@@ -12,8 +12,8 @@ import type { DeviceHitController } from './device-hit-owner';
 import { floorGeometryKeyReader, WALL_UNION_POOL_LIMIT, type FloorKeySource } from './floor-geometry-key';
 import type { HassRenderSnapshot } from './render-invalidation';
 import type { PlanRotation } from './view-frame';
-import { isoDisplayWallHeight, type IsoCamera } from './iso-projection';
-import { gridVisualUnits } from './grid-scale';
+import { sceneWallSectionHeight, type IsoCamera } from './iso-projection';
+import { legacyViewCoordinateBasis } from './view-coordinate-basis';
 import { markerHeightGeometry } from './marker-height';
 import { lruRead, lruWrite } from './card-runtime';
 
@@ -92,10 +92,11 @@ export function syncHouseplanDeviceContacts(value: object, renderer: DeviceConta
   const neutralBase = effectiveDeviceBaseSize(2.5) * unit;
   const iconScale = host._mode === 'view' ? host._effectiveKioskScale.icon : 1;
   const icons = positionableIconMarkers(host._renderDevices, space.id, ledStripsByMarker(space));
-  const wallTop = camera ? gridVisualUnits(isoDisplayWallHeight((host as any)._curSpaceCfg), host._cellCm) : 0;
+  const basis = legacyViewCoordinateBasis(host._cellCm);
+  const wallTop = camera ? sceneWallSectionHeight(basis, (host as any)._curSpaceCfg) : 0;
   const elevations = camera ? new Map(icons.flatMap(d => {
     if (d.marker?.height_cm == null) return [];
-    const height = markerHeightGeometry(d.marker.height_cm, host._cellCm, wallTop, 0);
+    const height = markerHeightGeometry(d.marker.height_cm, basis.sceneUnitsPerCm, wallTop, 0);
     return height.level === 'auto' ? [] : [[d.id, height] as const];
   })) : undefined;
   const wasReflowed=renderer.reflowed, previousStatus = renderer.resizeStatus;
