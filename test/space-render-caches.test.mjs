@@ -71,7 +71,7 @@ test('#375 AC1: the glow scene passes input.devices without a spread', () => {
 test('#375 AC2: static wall geometry carries the recut fingerprint tag', () => {
   const render = readFileSync(new URL('../src/space-render.ts', import.meta.url), 'utf8');
   assert.match(render,
-    /Object\.defineProperty\(built, 'sourceFingerprint', \{\s*\n\s*value: lightGeometryFingerprint\(spCfg, cellCm, GRID_PITCH\),/,
+    /Object\.defineProperty\(built, 'sourceFingerprint', \{\s*\n\s*value: lightGeometryFingerprint\(spCfg, basis\.sceneUnitsPerCm\),/,
     'the tag must use the same geometry projection and scale as the light revision');
   assert.ok(
     render.indexOf("Object.defineProperty(built, 'sourceFingerprint'")

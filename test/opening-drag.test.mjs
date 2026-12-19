@@ -7,6 +7,7 @@ import { flushHouseplanPointerMove } from '../test-build/pointer-move-queue.js';
 import { wallBodiesUnionPath, recutWallBodiesGeometry, wallKey } from '../test-build/wall-thickness.js';
 import { pointInPolygon } from '../test-build/logic.js';
 import { physicalBodyParts } from '../test-build/physical-geometry.js';
+import { viewCoordinateBasis } from '../test-build/view-coordinate-basis.js';
 import { OpeningDragWalls, openingDragClip } from '../test-build/opening-drag-preview.js';
 globalThis.window ??= { customCards: [] };
 globalThis.window.customCards ??= [];
@@ -125,8 +126,9 @@ test('#1097 an unavailable local host takes the uncached canonical fallback visi
     const result = runtime._renderOpeningDragBodies({ color: '#789', wallFill: { c: '#abc', a: .5 } });
     assert.equal(runtime._openingDragFallbackBuilds, 1);
     const space=host._spaceModel();
-    const expected=wallBodiesUnionPath(space.rooms,[],[],[],1/240,(10 / 5),1000,
-      physicalBodyParts(space,(10 / 5),.002,[]).all);
+    const units = viewCoordinateBasis(host._curSpaceCfg).sceneUnitsPerCm;
+    const expected=wallBodiesUnionPath(space.rooms,[],[],[],1/240,units,1000,
+      physicalBodyParts(space,units,.002,[]).all);
     assert.ok(expected?.d,'the negative fixture has real unrelated masonry');
     assert.ok(JSON.stringify(result.values).includes(expected.d), 'fallback draws exactly the canonical pass');
     assert.deepEqual(opening, before);

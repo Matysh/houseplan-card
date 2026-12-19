@@ -71,11 +71,11 @@ test('#659 the 3D canvas and projected interaction materials retain their render
   contains('src/iso-tiles.ts', '${S} .dev .device-shell.with-values { gap:');
   contains('src/plan-3d-light-motion.ts', 'duration: to.sun ? RAY_FADE_MS : LAMP_FADE_MS');
   contains('src/iso-scene-geometry.ts',
-    'const wallHeight = gridVisualUnits(isoDisplayWallHeight(input.rawSpace), input.cellCm);',
+    'const wallHeight = sceneWallSectionHeight(basis, input.rawSpace);',
     'return {\n    key, wallHeight,\n    build: () => {',
-    'const wallHeight = input.source.wallHeight ?? gridVisualUnits(isoDisplayWallHeight(), input.cellCm);\n'
-      + '  const floorEdgeHeight = gridVisualUnits(ISO_FLOOR_EDGE_HEIGHT, input.cellCm);\n'
-      + '  const raisedHeight = gridVisualUnits(ISO_RAISED_OVERLAY_HEIGHT, input.cellCm);\n'
+    'const wallHeight = input.source.wallHeight ?? sceneWallSectionHeight(basis);\n'
+      + '  const floorEdgeHeight = PLAN_FLOOR_EDGE_RENDER * basis.canonicalToScene;\n'
+      + '  const raisedHeight = PLAN_RAISED_OVERLAY_RENDER * basis.canonicalToScene;\n'
       + '  const cached = lruRead(input.cache, input.source.key);',
     'geometry: buildIsoWallGeometry(structural.walls, ISO_CAMERA, wallHeight, structural.roundColumnRings)',
     'floor: buildIsoFloorGeometry(structural.floor, floorEdgeHeight)');

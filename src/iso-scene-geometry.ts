@@ -510,13 +510,14 @@ export function createIsoStructuralSource(
   const openingHosts = openings.map((opening) =>
     isoStructuralOpeningHost(input.openings[opening.sourceIndex], opening));
   const basis = input.space.viewBasis ?? legacyViewCoordinateBasis(input.cellCm);
+  const unitsPerCm = input.space.viewBasis?.sceneUnitsPerCm ?? input.gridPitch / input.cellCm;
   const wallHeight = sceneWallSectionHeight(basis, input.rawSpace);
   const referenceHeight = 420 * basis.canonicalToScene;
   const segmentHeights = new Map<string, number>();
   for (const [kind, segments] of [['wall', input.space.wall_segments], ['partition', input.space.partitions]] as const) {
     for (const segment of segments ?? []) {
       if (segment.cm > 0 && segment.height_cm !== undefined) {
-        const height = segment.height_cm * input.gridPitch / input.cellCm;
+        const height = segment.height_cm * unitsPerCm;
         if (height !== wallHeight) segmentHeights.set(kind + ':' + segment.id, height);
       }
     }
@@ -540,14 +541,14 @@ export function createIsoStructuralSource(
     ...(ISO_LAB_OPENINGS ? { openingMasonryRevision: 5 } : {}), // #1669: common masonry for mixed sections
     partitions: input.space.partitions,
     columns: input.space.wall_columns,
-    cellCm: input.cellCm,
-    gridPitch: input.gridPitch,
+    unitsPerCm,
+    geometryTolerance: input.gridPitch * 0.0002,
     wallKeyPitch: input.wallKeyPitch,
     camera: ISO_CAMERA,
     wallHeight,
     raisedHeight,
     floorEdgeHeight,
-    algorithm: 12, // #1777: flush T joints in both height directions
+    algorithm: 13, // #1850: scene projection replaces legacy scale fields in the geometry key
   })}`;
   return {
     key, wallHeight,
@@ -558,30 +559,30 @@ export function createIsoStructuralSource(
       const renderOpenings = flushPassages(input, roomInputs, partitionCuts);
       const adjusted = renderOpenings !== input.openings;
       const bodies = physicalBodyParts(
-        input.space, (input.gridPitch / input.cellCm), input.gridPitch * 0.0002,
+        input.space, unitsPerCm, input.gridPitch * 0.0002,
         adjusted ? geometryPartitionOpeningCuts(renderOpenings) : partitionCuts,
       );
       const extras = bodies.all;
       const roundColumnRings = bodies.columns.filter((_, index) =>
         input.space.wall_columns?.[index]?.shape === 'circle');
       const roomOpenings = adjusted ? geometryRoomOpeningInputs(renderOpenings, input.space, input.walls,
-        input.openCuts, input.wallKeyPitch, (input.gridPitch / input.cellCm), input.coordinateScale) : roomInputs;
+        input.openCuts, input.wallKeyPitch, unitsPerCm, input.coordinateScale) : roomInputs;
       const united = input.walls.length || extras.length
         ? wallBodiesGeometry(
             input.space.rooms, input.walls, input.openCuts, roomOpenings,
-            input.wallKeyPitch, (input.gridPitch / input.cellCm), input.coordinateScale, extras,
+            input.wallKeyPitch, unitsPerCm, input.coordinateScale, extras,
           )
         : null;
       if (united && (united.status === 'failed-core' || united.status === 'not-applicable'))
         throw new Error('wall boolean geometry failed');
       const floor = united?.paperGeom ?? floorFootprintGeometry(
         input.space.rooms, input.walls, input.openCuts,
-        input.wallKeyPitch, (input.gridPitch / input.cellCm), input.coordinateScale,
+        input.wallKeyPitch, unitsPerCm, input.coordinateScale,
       );
       if (!floor) throw new Error('floor boolean geometry failed');
       const openingIndex = united?.openingIndex || buildOpeningWallIndex(
         input.space.rooms, input.walls, input.openCuts,
-        input.wallKeyPitch, input.gridPitch / input.cellCm, input.coordinateScale,
+        input.wallKeyPitch, unitsPerCm, input.coordinateScale,
       );
       const openingBases = openings.map((opening, index) => {
         const host = openingHosts[index];
@@ -605,7 +606,7 @@ export function createIsoStructuralSource(
         const swingDepth = openingSwingDepth(source, openingIndex);
         const carrierHeight = source.host && segmentHeights.get(source.host.kind + ':' + source.host.id);
         return buildIsoOpeningBasis({ ...opening, x, y, length, face, handleSides, swingDepth,
-          topShift: 20 / input.cellCm * input.gridPitch }, carrierHeight ?? wallHeight, openingGeometryPolicy, referenceHeight);
+          topShift: 20 * unitsPerCm }, carrierHeight ?? wallHeight, openingGeometryPolicy, referenceHeight);
       });
       const frozenBases = Object.freeze(openingBases);
       const wallHeightFootprints = united?.roomGeom && segmentHeights.size
@@ -613,13 +614,13 @@ export function createIsoStructuralSource(
       return {
         wallHeight,
         cutaway: united?.roomGeom ? {
-          cm: input.gridPitch / input.cellCm, full: wallHeight,
+          cm: unitsPerCm, full: wallHeight,
           parts: directCutawayParts(united.roomGeom),
           rooms: input.space.rooms.flatMap(room => room.poly?.length ? [room.poly] : []),
           segments: ([['wall',input.space.wall_segments],['partition',input.space.partitions]] as const).flatMap(([kind,list]) =>
             (list ?? []).filter(s => s.cm > 0).map(s => {
               const id = kind + ':' + s.id;
-              return { id, a:s.a, b:s.b, half:s.cm*input.gridPitch/input.cellCm/2, full:segmentHeights.get(id) ?? wallHeight };
+              return { id, a:s.a, b:s.b, half:s.cm*unitsPerCm/2, full:segmentHeights.get(id) ?? wallHeight };
             })),
           hosts: Object.fromEntries(openingBases.map(b => {
             const h = input.openings[b.sourceIndex].host;

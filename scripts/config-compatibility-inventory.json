@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "802b956ae2e699b7253bc8b189db1d3128cb55448a7d2704b35a4f0847f19ff4",
+  "matchesSha256": "7f23eee55f80914167ed7428c76aaa59915b944522d932dab7de808c64617d74",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -6193,6 +6193,16 @@
       "path": "src/iso-scene-geometry.ts",
       "line": 512,
       "text": "const basis = input.space.viewBasis ?? legacyViewCoordinateBasis(input.cellCm);",
+      "occurrence": 1,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Canonical working geometry or its explicit projection; no alternate persisted layout at this location."
+    },
+    {
+      "id": "beb5564ff1361687e43d8830",
+      "path": "src/iso-scene-geometry.ts",
+      "line": 551,
+      "text": "algorithm: 13, // #1850: scene projection replaces legacy scale fields in the geometry key",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",

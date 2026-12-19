@@ -20,6 +20,11 @@ export const CANONICAL_VIEW_BASIS: ViewCoordinateBasis = Object.freeze({
 export const PLAN_FLOOR_EDGE_RENDER = 50;
 export const PLAN_RAISED_OVERLAY_RENDER = 20;
 
+/** Output polygons may be in an older read-only scene; the label is always physical. */
+export function sceneAreaToM2(area: number, unitsPerCm: number): number {
+  return area / (unitsPerCm ** 2 * 10_000);
+}
+
 const olderViewBases = new Map<number, ViewCoordinateBasis>();
 
 export function legacyViewCoordinateBasis(cellCm: unknown): ViewCoordinateBasis {

@@ -158,8 +158,8 @@ test('2.5D treats wall-cut overlays and their floor shadows as separate visual p
 test('Stage 4 structural cache fingerprints geometry/camera/heights and excludes live paint', () => {
   assert.match(sceneGeometry, /flipH: !!opening\.flip_h/);
   assert.match(sceneGeometry, /flipV: !!opening\.flip_v/);
-  assert.match(sceneGeometry, /const floorEdgeHeight = gridVisualUnits\(ISO_FLOOR_EDGE_HEIGHT, input\.cellCm\)/);
-  assert.match(sceneGeometry, /const raisedHeight = gridVisualUnits\(ISO_RAISED_OVERLAY_HEIGHT, input\.cellCm\)/);
+  assert.match(sceneGeometry, /const floorEdgeHeight = PLAN_FLOOR_EDGE_RENDER \* basis\.canonicalToScene/);
+  assert.match(sceneGeometry, /const raisedHeight = PLAN_RAISED_OVERLAY_RENDER \* basis\.canonicalToScene/);
   assert.match(sceneGeometry, /camera: ISO_CAMERA,[\s\S]*?wallHeight,[\s\S]*?raisedHeight,[\s\S]*?floorEdgeHeight,[\s\S]*?algorithm: [1-9]\d*/);
   const source = section(sceneGeometry, 'export function createIsoStructuralSource', 'export interface ResolveIsoSceneInput');
   const roomProjection = section(sceneGeometry,

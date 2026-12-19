@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
-import { gridVisualUnits } from '../test-build/grid-scale.js';
-import { isoDisplayWallHeight } from '../test-build/iso-projection.js';
+import { viewCoordinateBasis } from '../test-build/view-coordinate-basis.js';
+import { sceneWallSectionHeight } from '../test-build/iso-projection.js';
 
 // Execute the real small publication/intent boundary without bootstrapping
 // Lit or HA in Node. Only its external paint/host ports are supplied here.
@@ -205,14 +205,14 @@ test('#1454 ready View consumes retained light during background refresh, never 
   const old={fingerprint:'accepted-light'},current={fingerprint:'current-light'};
   let builds=0;
   const card=boundaryFixture('_resolveLightBarriers',{
-    gridVisualUnits,isoDisplayWallHeight,
+    viewCoordinateBasis,sceneWallSectionHeight,
     resolveLightBarrierRevision:()=>current,
     lruRead:()=>({hit:false}),lruWrite(){},NORM_W:1000,
     buildLightBarrierScene(){builds++;return current;},
   });
   Object.assign(card,{_mode:'view',_floorPreparation:{retainedLight:old},_renderProjection:'flat',
     _spaceDisplayForRender:()=>({showBorders:false}),_floorCacheBuilds:{lightBarrier:0},
-    _lightBarrierPool:new Map(),_zeroWalls:()=>[],_wallUnionGeometry:()=>[]});
+    _lightBarrierPool:new Map(),_zeroWalls:()=>[],_wallUnionGeometry:()=>[],_sceneUnitsPerCm:1000/240});
   assert.equal(card._resolveLightBarriers({id:'floor'}),old);
   assert.equal(builds,0);assert.equal(card._floorCacheBuilds.lightBarrier,0);
   card._floorPreparation.retainedLight=undefined;

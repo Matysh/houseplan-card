@@ -1190,7 +1190,7 @@ test('a light source paints exactly one region: the floor it can see', () => {
   // #850: View's live runtime may hand in the fingerprint it remembers per raw
   // record, epoch and scale (View only; an editor pass always recomputes it).
   assert.match(glow,
-    /const geometryFingerprint = input\.geometryFingerprint \?\? lightGeometryFingerprint\(\s*input\.rawSpaceConfig, input\.cellCm, input\.gridPitch/);
+    /const geometryFingerprint = input\.geometryFingerprint \?\? lightGeometryFingerprint\(\s*input\.rawSpaceConfig, input\.space\.viewBasis\?\.sceneUnitsPerCm \?\? input\.gridPitch \/ input\.cellCm/);
   assert.match(glow,
     /fingerprint: contentFingerprint\(\[geometryFingerprint, openingStateSignature,/);
   assert.match(glow,

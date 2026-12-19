@@ -1,5 +1,5 @@
-import { renderAreaToM2, RENDER_UNITS_PER_CM } from './physical-coordinates';
-import { viewCoordinateBasis } from './view-coordinate-basis';
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
+import { sceneAreaToM2, viewCoordinateBasis } from './view-coordinate-basis';
 import { markerHeightFields, markerHeightLimitCm, type MarkerHeightDraft } from './marker-height';
 import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
@@ -134,7 +134,7 @@ import {
 import {
   resolveSafeResize,
   coalesceResizeRooms,
-  polyIsSimple, areaM2, formatArea, MIN_ROOM_CM,
+  polyIsSimple, formatArea, MIN_ROOM_CM,
   type SafeOpeningIn, type SafeResizeObstacle, type SafeResizeOptions,
   type SafeResizePlan, type SafeResizeReason, type SafeResizeResolution,
 } from './resize';
@@ -3946,9 +3946,10 @@ public _rszEdgeLabels(
           viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm, NORM_W, null, this._resizePreviewNodes,
         ) || poly)
         : poly;
-      const m2 = physical.length
-        ? renderAreaToM2(geometryArea(floorMinusObstacles(floor, obstacles)))
-        : areaM2(floor);
+      const m2 = sceneAreaToM2(
+        physical.length ? geometryArea(floorMinusObstacles(floor, obstacles)) : polygonArea(floor),
+        viewCoordinateBasis(this.host._curSpaceCfg).sceneUnitsPerCm,
+      );
       const text = formatArea(m2, imperial);
       const placement = placeResizeAreaLabel({
         poly,

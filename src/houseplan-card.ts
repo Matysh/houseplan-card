@@ -15,7 +15,7 @@ import { FloorCacheRuntime } from './floor-cache-runtime';
 import { deferModePlanControlInk, modePlanControlSlices, type ModePlanControlInk,
   type ModePlanControlSlice } from './mode-plan-control-ink';
 import { floorCacheKeys, cacheSha256, cacheSpaceCoordinates } from './floor-cache-key';
-import { viewCoordinateBasis } from './view-coordinate-basis';
+import { sceneAreaToM2, viewCoordinateBasis } from './view-coordinate-basis';
 import { captureFloorPreview, renderFloorPreview } from './floor-cache-preview';
 import { StartupFloor, type StartupSelection } from './startup-floor';
 import { serializeStartupFloor } from './startup-floor-svg';
@@ -16681,7 +16681,7 @@ export class HouseplanCard extends LitElement {
       : poly;
     const clean = this._cleanFloor(r, floor);
     return formatArea(
-      clean.area / (this._sceneUnitsPerCm ** 2 * 10_000),
+      sceneAreaToM2(clean.area, this._sceneUnitsPerCm),
       this._renderPlanHass?.config?.unit_system?.length === 'mi',
     );
   }
