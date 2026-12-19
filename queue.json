@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 45244,
-  "nextTicket": 1061,
+  "revision": 45245,
+  "nextTicket": 1062,
   "nextFence": 1061,
   "tasks": {
     "934": {
@@ -7417,14 +7417,14 @@
       "track": "show",
       "layer": "product",
       "branch": "codex/1845-backdrop-distance",
-      "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
+      "materialSha": "435878d78800e582466da54216c937b6341d71c2",
       "ownerAssigned": false,
       "ownerDecision": null,
-      "ticket": 1060,
-      "queued": false,
+      "ticket": 1061,
+      "queued": true,
       "status": "S6-in-progress",
-      "readyAt": 1797698795280,
-      "reviewEntry": 1,
+      "readyAt": 1797699900909,
+      "reviewEntry": 2,
       "patchId": "976370bf3f367484246b491342d9b96f576741df",
       "changedFiles": [
         "demo/smoke_backdrop_distance.mjs",
@@ -7456,20 +7456,6 @@
         "failures": []
       },
       "reviewRound": 1,
-      "reviewRequest": "review:1845:1:976370bf3f367484246b491342d9b96f576741df:544ad4f854cbb395971fac4f6ead0cba00e73304",
-      "reviewMaterial": {
-        "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
-        "expectedBase": "544ad4f854cbb395971fac4f6ead0cba00e73304",
-        "patchId": "976370bf3f367484246b491342d9b96f576741df"
-      },
-      "reviewRetry": {
-        "requestId": "review:1845:1:976370bf3f367484246b491342d9b96f576741df:544ad4f854cbb395971fac4f6ead0cba00e73304",
-        "eventId": "github:50513418136:1:tick:0:review-retry",
-        "at": 1797699053242,
-        "runId": null,
-        "runAttempt": null
-      },
-      "reason": "review-findings",
       "reviewCorrection": {
         "requestId": "review:1845:1:976370bf3f367484246b491342d9b96f576741df:544ad4f854cbb395971fac4f6ead0cba00e73304",
         "at": 1797699427716
@@ -8411,7 +8397,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1845
+  ],
   "active": null,
   "events": {
     "finish:e18e2584-534f-4a98-97cb-2064f8faf38c:finish:2:synchronized": {
@@ -8572,6 +8560,28 @@
         "toStatus": "S7-code-review",
         "transitionConfirmed": true,
         "delivered": true
+      }
+    },
+    "finish:5c5e3c23-ec10-4a79-bdaa-b73654eaab28": {
+      "digest": "efd678bb06f456984045a75b80dd583cca22916bc28be093daf637e06d64d297",
+      "issue": 1845,
+      "message": {
+        "kind": "queued",
+        "issue": 1845,
+        "at": 1797699900909,
+        "entry": 2,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "435878d78800e582466da54216c937b6341d71c2",
+        "evidence": {
+          "id": "20261219T164655458-f6600d48",
+          "name": "Тесты для задачи #1845 (перед ревью)",
+          "reportPath": "/home/sergey/hp-set-1845/.git/process-next/runs/20261219T164655458-f6600d48/report.json",
+          "materialSha": "f094e0bede5b0bb3bf12aee66bb65e9e8dd82436",
+          "status": "passed",
+          "finishedAt": "2026-12-19T16:50:21.711Z",
+          "failures": []
+        }
       }
     }
   },
