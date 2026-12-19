@@ -92,9 +92,6 @@ export function deviceTextScale(text: string): number {
   return Math.max(0.25, Math.round((0.45 * 8 / units) * 1000) / 1000);
 }
 
-// The viewport stays fixed on the shell. Only the SVG stroke moves.
-const pulseWave = html`<i><svg focusable="false"><rect /></svg></i>`;
-
 /**
  * Render only the face contents. The owning surface keeps coordinates,
  * pointer handlers, tooltip and selection semantics; this fragment is shared.
@@ -122,6 +119,10 @@ export function renderDeviceFace(
         style=${presentation.lqiColor ? `color:${presentation.lqiColor}` : nothing}
         aria-hidden=${occlusionBody ? 'true' : nothing}>${presentation.lqiText}</span>`
     : nothing;
+  // Keep the template local: the floor worker also imports pure face helpers
+  // and must never initialise Lit (which reads document) at module scope.
+  const pulseWave = pulse.kind !== 'none' && pulse.reducedMotionIndicator !== 'dot'
+    ? html`<i><svg focusable="false"><rect /></svg></i>` : nothing;
   const content = html`
     ${pulse.reducedMotionIndicator === 'dot'
       ? html`<span class="activity-dot" aria-hidden="true"></span>`
@@ -134,7 +135,7 @@ export function renderDeviceFace(
       : nothing}
     ${options.surface !== 'preview' && !occlusionBody && options.contactInk !== false ? html`<span class="device-contact-ink" aria-hidden="true"></span>` : nothing}
     <span class=${shellClasses} aria-hidden="true">
-    ${pulse.kind !== 'none' && pulse.reducedMotionIndicator !== 'dot'
+    ${pulseWave !== nothing
       ? html`<span class="device-pulse activity-ring ${pulse.kind} ${pulse.reason} reason-${pulse.reason} ${gen2 ? 'gen2' : ''} ${pulse.diameterScale === 1 ? 'at-face' : ''}"
           aria-hidden="true">${keyed(pulse.kind === 'short' ? pulse.generation : pulse.kind,
             pulse.kind === 'short' ? html`${pulseWave}${pulseWave}${pulseWave}` : pulseWave)}
