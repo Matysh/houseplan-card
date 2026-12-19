@@ -138,7 +138,8 @@ export function renderDeviceFace(
     ${pulseWave !== nothing
       ? html`<span class="device-pulse activity-ring ${pulse.kind} ${pulse.reason} reason-${pulse.reason} ${gen2 ? 'gen2' : ''} ${pulse.diameterScale === 1 ? 'at-face' : ''}"
           aria-hidden="true">${keyed(pulse.kind === 'short' ? pulse.generation : pulse.kind,
-            pulse.kind === 'short' ? html`${pulseWave}${pulseWave}${pulseWave}` : pulseWave)}
+            pulse.kind === 'short' ? html`${pulseWave}${pulseWave}${pulseWave}`
+              : pulse.kind === 'alarm' ? html`${pulseWave}${pulseWave}` : pulseWave)}
         </span>`
       : nothing}
 

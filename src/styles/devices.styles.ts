@@ -71,8 +71,10 @@ export const devicesStyles = css`
       }
     }
     /* Fade out completely before each contour returns to the shell. */
-    @keyframes hp-pulse-short { 0%, 100% {opacity:0;} 50% {opacity:.72;} }
-    @keyframes hp-pulse-short-b { 0%, 100% {opacity:0;} 50% {opacity:.72;} }
+    /* Match the 3D event envelope. The third beat must be visible at
+       2.3 s even when a rapid retrigger lands between display frames. */
+    @keyframes hp-pulse-short { 0%, 100% {opacity:0;} 32%, 64% {opacity:.72;} }
+    @keyframes hp-pulse-short-b { 0%, 100% {opacity:0;} 32%, 64% {opacity:.72;} }
     @keyframes hp-pulse-continuous { 0%, 100% {opacity:0;} 50% {opacity:.72;} }
     @keyframes hp-pulse-alarm {
       0%, 100% { opacity: 0; }
@@ -98,15 +100,16 @@ export const devicesStyles = css`
     .device-pulse.continuous i:first-child {
       animation: hp-pulse-continuous 3.6s var(--wave-ease) infinite;
     }
-    /* One moving stroke per beat, tapering away from the face. */
+    /* Two staggered strokes, one beat every 1.2 s in a 2.4 s cycle. */
     .device-pulse.alarm {
       --wave-stroke: min(5px, var(--dev-size) * .105);
       --wave-start: calc(var(--wave-stroke) / -2);
     }
     .device-pulse.alarm i {
       color: #F0410C;
-      animation: hp-pulse-alarm 1.2s var(--wave-ease) infinite;
+      animation: hp-pulse-alarm 2.4s var(--wave-ease) infinite;
     }
+    .device-pulse.alarm i:nth-child(2) { animation-delay: 1.2s; }
     .device-pulse.alarm rect { animation-timing-function: cubic-bezier(.22, .55, .42, 1); }
     .device-pulse.alarm svg {
       animation-name: hp-alarm-taper;
