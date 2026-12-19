@@ -37,6 +37,7 @@ from custom_components.houseplan.core.input_policy import (
 )
 from custom_components.houseplan.core.plan_graph import validate_graph
 from custom_components.houseplan.core.plan_graph_exact import (
+    MAX_BITS,
     ExactPoint,
     GraphError,
     encode_point,
@@ -270,9 +271,9 @@ def test_real_graph_boundaries_and_two_calls_share_one_budget():
             validate_graph(graph)
             validate_graph(graph)
     assert graph == original
-    assert integer(str(2**4095)).bit_length() == 4096
+    assert integer(str(2**(MAX_BITS - 1))).bit_length() == MAX_BITS
     with pytest.raises(GraphError, match="exact_number_limit"):
-        integer(str(2**4096))
+        integer(str(2**MAX_BITS))
 
 
 def test_strict_raster_requires_decoder_but_ha_keeps_its_existing_fallback(monkeypatch):

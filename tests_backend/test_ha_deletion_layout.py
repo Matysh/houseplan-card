@@ -88,8 +88,9 @@ async def test_room_config_write_cleans_label_as_one_pair_and_label_undo_is_cas_
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     reloaded = await pair(client)
-    assert reloaded[0]["config"] == before[0]["config"]
-    assert reloaded[1]["layout"] == before[1]["layout"]
+    from custom_components.houseplan.core.scale_migration import normalize_pair
+    assert (reloaded[0]["config"], reloaded[1]["layout"]) == normalize_pair(
+        before[0]["config"], before[1]["layout"])
 
 
 async def test_failed_room_pair_commit_restores_config_and_label(hass, hass_ws_client, monkeypatch):

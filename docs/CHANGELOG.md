@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Spaces now use a common centimetre scale, keeping physical dimensions and a backup of the original plan. [#1842](https://github.com/Matysh/houseplan-card/issues/1842)
+
 - Plan now outlines columns, partitions and stairs hidden behind walls. Tap again after a short pause to select the wall behind a column. [#1835](https://github.com/Matysh/houseplan-card/issues/1835)
 
 - Fixed bright borders on lit 3D walls when the shadow map uses reduced depth precision. [#1836](https://github.com/Matysh/houseplan-card/issues/1836)

@@ -225,14 +225,34 @@ async def test_restore_previous_data(hass, hass_ws_client, hass_client, markers,
     response = await client.get("/api/houseplan/content/plans/_/old.svg")
     assert response.status == 200
     assert await response.read() == before["houseplan/plans/old.svg"]
-    assert _active_bytes(root) == before
+    after = _active_bytes(root)
+    if settings:
+        # This source has a complete legacy graph. Setup converts the logical
+        # pair and refreshes the derived virtual-light revision, not the files.
+        from custom_components.houseplan.plan_graph_source import load_source
+
+        assert after.keys() == before.keys()
+        stored = {key: json.loads(after.pop(".storage/houseplan." + key))["data"]
+                  for key in ("config", "layout", "virtual_lights")}
+        assert after == {key: before[key] for key in after}
+        assert stored["config"]["rev"] == config["rev"] == 8
+        assert stored["config"]["config"]["spaces"][0]["coordinate_version"] == 1
+        assert stored["layout"]["rev"] == 4
+        assert stored["layout"]["layout"] == {"old-marker": {"x": 1, "y": 1.5}}
+        assert stored["virtual_lights"] == {"config_rev": 8, "rev": 0, "off": []}
+        original = await load_source(hass, stored["layout"]["scale_migration_backup"])
+        for key in ("config", "layout"):
+            assert original[key] == json.loads(before[".storage/houseplan." + key])["data"][key]
+    else:
+        assert after == before
     assert not (root / "houseplan/archive").exists()
     if settings:
         assert all(config["config"]["settings"][key] is value for key, value in settings.items())
         candidate = config["config"]
         candidate["spaces"][0]["title"] = "Renamed"
         ws = await hass_ws_client(hass)
-        await ws.send_json_auto_id({"type": "houseplan/config/set", "expected_rev": config["rev"], "config": candidate})
+        await ws.send_json_auto_id({"type": "houseplan/config/set", "expected_rev": config["rev"],
+                                    "coordinate_api": 1, "config": candidate})
         saved = await ws.receive_json()
         assert saved["success"], saved
         readback = (await _ws_get(hass, hass_ws_client, "config"))["config"]

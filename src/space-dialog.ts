@@ -110,6 +110,7 @@ export function createEmptySpaceConfig(id: string, title: string, modelVersion =
   return {
     id,
     title,
+    coordinate_version: 1, cell_cm: 1,
     plan_url: null,
     view_box: [0, 0, 1, 1],
     rooms: [],

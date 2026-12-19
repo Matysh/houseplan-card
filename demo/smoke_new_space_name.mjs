@@ -14,6 +14,7 @@ const tick = () => page.evaluate(() => window.__card.updateComplete);
 async function checkOpening(kind, expected) {
   const field = name(kind);
   await field.waitFor();
+  assert.equal(await dialog(kind).locator('[id$="-cell-cm"], [data-help-key="space.cell_cm.help"]').count(), 0);
   assert.equal(await field.inputValue(), expected);
   await page.waitForFunction(kind => {
     const root = window.__card.renderRoot;
@@ -25,15 +26,16 @@ async function checkOpening(kind, expected) {
 }
 
 try {
-  for (const [language, defaultName, chosen] of [
-    ['en', 'New space', 'Workshop'],
-    ['ru', 'Новое пространство', 'Мастерская'],
+  for (const [language, defaultName, chosen, lengthUnit] of [
+    ['en', 'New space', 'Workshop', 'mi'],
+    ['ru', 'Новое пространство', 'Мастерская', 'km'],
   ]) {
     await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
     await page.reload();
-    await mountFirstSpace(page, { language, floors: false, persistConfig: true, waitHint: false });
+    await mountFirstSpace(page, { language, lengthUnit, floors: false, persistConfig: true, waitHint: false });
     await installHpTestOnPage(page);
     await checkOpening('onboarding', defaultName);
+    assert.equal(await page.evaluate(() => window.__card._imperial), lengthUnit === 'mi');
     // Saving the untouched suggestion is allowed and keeps that exact name.
     await save('onboarding').click();
     await waitForSave('onboarding');
@@ -61,13 +63,15 @@ try {
     await field.fill('   ');
     await tick();
     assert.equal(await field.getAttribute('aria-invalid'), null);
-    await dialog('space').locator('#space-cell-cm').click();
+    await dialog('space').locator('#space-layer-decor').click();
     await tick();
     assert.equal(await field.getAttribute('aria-invalid'), 'true');
     await field.fill(chosen);
     await save('space').click();
     await waitForSave('space');
     assert.deepEqual(await titles(), [defaultName, chosen]);
+    assert.deepEqual(await page.evaluate(() => window.firstSpaceFixture.config.spaces
+      .map(s => [s.coordinate_version, s.cell_cm])), [[1, 1], [1, 1]]);
   }
   assert.equal(await reportPageErrors(), false);
   console.log('OK: EN/RU default, selected focus, keyboard/pointer blur, correction and both save paths');

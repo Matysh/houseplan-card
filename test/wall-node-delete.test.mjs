@@ -75,7 +75,7 @@ test('#1045 room corner, collinear breakpoint and two coincident owners use all 
 
 test('#1045 structural neighbours, ownership, finite coordinates and full attributes are fail closed', () => {
   const base = structuredClone(cases[0].space);
-  for (const point of [[NaN, 0], [Infinity, 0], [5001, 0], [true, 0], [1], null])
+  for (const point of [[NaN, 0], [Infinity, 0], [5_000_001, 0], [true, 0], [1], null])
     assert.equal(applyNodeDelete(base, { point }).ok, false);
   assert.equal(applyNodeDelete(base, { point: [1, 0], candidate: base }).ok, false);
   const crossing = structuredClone(base);

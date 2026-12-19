@@ -94,12 +94,43 @@ def test_additive_merge_scopes_duplicate_local_ids_and_does_not_repair_target_or
     assert len({space["id"] for space in added}) == 3
     assert len({space["rooms"][0]["id"] for space in added}) == 3
     for index, space in enumerate(added):
+        assert space["coordinate_version"] == space["cell_cm"] == 1
+        assert space["view_box"] == [0, 0, 10, 10]
+        assert space["openings"][0]["length"] == 1
         assert space["stairs"][0]["target_space_id"] == added[(index + 1) % 3]["id"]
         assert space["openings"][0]["swing_position"] == "center"
         assert space["rooms"][0]["name"] == f"Room {index}"
     room = added[1]["rooms"][0]["id"]
-    assert positions["rl_" + room] == {"s": added[1]["id"], "x": .3, "y": .4, "k": 1.2}
+    assert positions["rl_" + room] == {"s": added[1]["id"], "x": 1.5, "y": 2, "k": 1.2}
     assert detail["warnings"] == []
+
+
+def test_house_merge_converts_mixed_floors_once_before_remapping_room_labels():
+    document, _ = exported()
+    floors = document["payload"]["config"]["spaces"]
+    floors[0].update(coordinate_version=1, cell_cm=1)
+    floors[1]["cell_cm"] = 2.54
+    before = parse_document(json.dumps(document).encode())
+    target = {"model_version": 11, "spaces": [], "markers": [], "settings": {}}
+    result, layout, _ = build_merge(document, target, {})
+    assert document == before
+    assert [s["view_box"][2] for s in result["spaces"]] == [2, 5.08, 10]
+    middle = result["spaces"][1]
+    label = layout["rl_" + middle["rooms"][0]["id"]]
+    assert label["s"] == middle["id"] and label["k"] == 1.2
+    assert (label["x"], label["y"]) == pytest.approx((.3 * 2.54, .4 * 2.54))
+
+
+def test_house_merge_rejects_inconsistent_coordinate_version_without_touching_target():
+    document, _ = exported()
+    document["payload"]["config"]["spaces"][1].update(coordinate_version=1, cell_cm=5)
+    target = {"model_version": 11, "spaces": [], "markers": [], "settings": {}}
+    layout = {"old": {"s": "orphan", "x": .1, "y": .3}}
+    before = copy.deepcopy((document, target, layout))
+    with pytest.raises(ImportFailure) as failure:
+        build_merge(document, target, layout)
+    assert failure.value.code == "invalid_config"
+    assert (document, target, layout) == before
 
 
 def test_minting_excludes_target_orphan_destinations_and_layout_only_owners(monkeypatch):

@@ -48,6 +48,7 @@ from custom_components.houseplan.import_export import (
     revalidate_candidate,
 )
 from custom_components.houseplan.room_appearance import normalize_room_appearance
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.store import (
     async_save_layout_state,
     get_data,
@@ -93,6 +94,13 @@ def test_issue_51_missing_decor_asset_stays_as_repairable_geometry(tmp_path: Pat
 def _enable_custom_integrations(enable_custom_integrations):
     """Allow loading custom_components in the HA harness."""
     yield
+
+
+def legacy_shape_cm(item, factor=5):
+    """Expected physical projection of the old fixture, never scale style/angles."""
+    axes = {"x", "y", "w", "h", "x1", "y1", "x2", "y2", "length"}
+    return {key: pytest.approx(value * factor, abs=1e-12) if key in axes else value
+            for key, value in item.items()}
 
 
 def _config() -> dict:
@@ -457,7 +465,7 @@ def test_issue_1035_decor_order_and_shared_image_survive_transfer(tmp_path: Path
     actual = imported["spaces"][0]["decor"]
     # Import allocates fresh IDs; content and relative order must remain intact.
     assert [{k: v for k, v in row.items() if k != "id"} for row in actual] == [
-        {k: v for k, v in row.items() if k != "id"} for row in decor
+        {k: v for k, v in legacy_shape_cm(row).items() if k != "id"} for row in decor
     ]
     images = [row for row in actual if row["kind"] == "image"]
     assert images[0]["asset_id"] == images[1]["asset_id"] == image["asset_id"]
@@ -527,7 +535,7 @@ def test_issue_428_missing_decor_asset_round_trips_in_every_export_mode(
     source_without_local_id = {
         key: value for key, value in shape.items() if key != "id"
     }
-    assert imported_without_local_id == source_without_local_id
+    assert imported_without_local_id == legacy_shape_cm(source_without_local_id)
 
 
 @pytest.mark.parametrize(
@@ -1491,6 +1499,8 @@ def test_plan_only_export_projects_geometry_and_round_trips_room_labels(tmp_path
     )
     assert merged["markers"] == []
     assert merged["spaces"][0]["plan_opacity"] == 0.375
+    assert merged["spaces"][0]["coordinate_version"] == 1
+    assert merged["spaces"][0]["cell_cm"] == 1
     imported_room = merged["spaces"][0]["rooms"][0]
     assert imported_room.get("area") is None
     assert merged["spaces"][0]["stairs"][0]["target_space_id"] is None
@@ -1499,7 +1509,7 @@ def test_plan_only_export_projects_geometry_and_round_trips_room_labels(tmp_path
     assert merged["spaces"][0]["stairs"][1]["descending"] is True
     assert merged_layout == {
         "rl_" + imported_room["id"]: {
-            "x": 0.45, "y": 0.55, "s": details["space_id"], "k": 1.4,
+            "x": 2.25, "y": 2.75, "s": details["space_id"], "k": 1.4,
         },
     }
     assert parsed["transfer"]["plan_only"] is True
@@ -1654,7 +1664,7 @@ def test_full_export_import_round_trip_restores_model_version(tmp_path: Path, ex
     assert config["model_version"] == document["model_version"] == PLAN_MODEL_VERSION
     expected = _config()
     expected["settings"].update(experimental_settings)
-    assert config == normalize_room_appearance(expected)
+    assert config == normalize_room_appearance(normalize_pair(expected, {})[0])
 
 
 def test_issue_836_dev_label_rides_the_envelope_and_imports(tmp_path: Path) -> None:
@@ -1686,8 +1696,36 @@ def test_issue_836_dev_label_rides_the_envelope_and_imports(tmp_path: Path) -> N
     config, _layout, _details = prepare_apply(
         candidate, {"spaces": [], "markers": []}, {}, confirm_missing_content=False,
     )
-    assert config == normalize_room_appearance(_config())
+    assert config == normalize_room_appearance(normalize_pair(_config(), {})[0])
     assert "build" not in config
+
+
+@pytest.mark.parametrize("scale", [1, 5, 2.54, 1.375, None])
+def test_coordinate_import_scales_only_incoming_space_and_only_once(tmp_path, scale):
+    source, current = _config(), _config()
+    if scale is not None:
+        source["spaces"][0]["cell_cm"] = scale
+    current["spaces"][0]["cell_cm"] = 7
+    current["markers"] = []
+    runtime = SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="same", import_previews={})
+    layout = {"lamp": {"s": "ground", "x": .25, "y": -.125}}
+    for stage in range(2):
+        source_id = source["spaces"][-1]["id"]
+        document, _ = create_export(runtime, {"config": source}, {"layout": layout}, kind="space",
+            space_id=source_id, card_version="test", config_root=tmp_path)
+        preview = create_preview(runtime, json.dumps(document).encode(), owner_id="alice", duplicate_policy="skip",
+            current_config_data={"config": current, "rev": stage}, current_layout_data={"layout": {}, "rev": stage},
+            config_root=tmp_path)
+        candidate = get_candidate(runtime, preview["token"], "alice")
+        source, layout, details = prepare_apply(candidate, current, {}, confirm_missing_content=True)
+        assert source["spaces"][0]["cell_cm"] == 7
+        migrated = source["spaces"][-1]
+        assert migrated["id"] == details["space_id"]
+        assert migrated["coordinate_version"] == migrated["cell_cm"] == 1
+        factor = scale or 5
+        assert migrated["view_box"] == [0, 0, factor, factor]
+        assert migrated["rooms"][0]["poly"] == [[0, 0], [factor, 0], [factor, factor]]
+        assert list(layout.values()) == [{"s": migrated["id"], "x": .25 * factor, "y": -.125 * factor}]
 
 
 @pytest.mark.parametrize("kind", ["full", "space"])
@@ -1973,7 +2011,7 @@ def test_space_import_keeps_occupied_areas_on_the_existing_floor(tmp_path: Path,
         assert all(m["binding"] == "virtual" and m["display"] == "static_icon" for m in copied)
         assert all(not m.get("controls") and not m.get("tap_action") for m in copied)
         assert {(positions[m["id"]]["x"], positions[m["id"]]["y"], positions[m["id"]]["s"]) for m in copied} == {
-            (.15, .25, imported["id"]), (.7, .8, imported["id"]),
+            (.75, 1.25, imported["id"]), (3.5, 4, imported["id"]),
         }
     else:
         assert copied == []
@@ -3271,9 +3309,13 @@ async def test_setup_recovers_durable_import_pair(
     assert recovered is not None
     config_data = await recovered.config_store.async_load()
     layout_data = await recovered.store.async_load()
-    assert config_data == {"config": target, "rev": 2}
-    assert layout_data["layout"] == target_layout
-    assert layout_data["rev"] == 2
+    from custom_components.houseplan.plan_graph_source import load_source
+    restored = await load_source(hass, layout_data["scale_migration_backup"])
+    assert restored["config"] == target and restored["layout"] == target_layout
+    assert restored["config_rev"] == restored["layout_rev"] == 2
+    assert config_data["rev"] == layout_data["rev"] == 3
+    assert config_data["config"]["spaces"][0]["title"] == f"Recovered {kind}"
+    assert layout_data["layout"]["lamp"] == {"x": 4, "y": 3.5, "s": "ground"}
     assert layout_data["future_metadata"] == {"kept": True}
     assert "stale_metadata" not in layout_data
     assert "optimize_pending" not in layout_data
@@ -3315,9 +3357,12 @@ async def test_setup_recovers_exact_optimize_storage_roundtrip_pair(
     assert recovered is not None
     config_data = await recovered.config_store.async_load()
     layout_data = await recovered.store.async_load()
-    assert config_data == {"config": expected["config"], "rev": 2}
-    assert layout_data["layout"] == expected["layout"]
-    assert layout_data["rev"] == 2
+    from custom_components.houseplan.plan_graph_source import load_source
+    restored = await load_source(hass, layout_data["scale_migration_backup"])
+    assert restored["config"] == expected["config"] and restored["layout"] == expected["layout"]
+    assert restored["config_rev"] == restored["layout_rev"] == 2
+    assert config_data["rev"] == layout_data["rev"] == 3
+    assert (config_data["config"], layout_data["layout"]) == normalize_pair(expected["config"], expected["layout"])
     assert layout_data["optimize_backup"] == {"sentinel": True}
     assert "optimize_pending" not in layout_data
 
@@ -3398,7 +3443,7 @@ async def test_pair_retries_a_fail_after_layout_write_before_success(
     config_data = await rt.config_store.async_load()
     layout_data = await rt.store.async_load()
     assert config_data["config"]["spaces"][0]["title"] == "Imported"
-    assert layout_data["layout"]["lamp"]["x"] == 0.7
+    assert layout_data["layout"]["lamp"]["x"] == 3.5
     assert "optimize_pending" not in layout_data
 
 
@@ -3706,7 +3751,7 @@ def test_issue_780_full_round_trip_keeps_geometry_links_and_hidden_shapes(tmp_pa
     )
     strips = imported["spaces"][0]["led_strips"]
     assert strips[0] == {
-        "id": "led-a", "points": [[0.1, 0.1], [0.5, 0.1], [0.5, 0.4]],
+        "id": "led-a", "points": [[0.5, 0.5], [2.5, 0.5], [2.5, 2]],
         "marker": "lamp", "active": False,
     }
     assert strips[1]["marker"] is None
@@ -3728,7 +3773,7 @@ def test_issue_780_full_import_unbinds_a_link_whose_marker_is_absent(tmp_path: P
     candidate = get_candidate(runtime, response["token"], "alice")
     strip = candidate["target_config"]["spaces"][0]["led_strips"][0]
     assert strip["marker"] is None and strip["active"] is True
-    assert strip["points"] == [[0.1, 0.1], [0.5, 0.1], [0.5, 0.4]]
+    assert strip["points"] == [[0.5, 0.5], [2.5, 0.5], [2.5, 2]]
     assert candidate["details"]["unbound_led_strips"] == 1
 
 
@@ -3877,7 +3922,7 @@ def test_issue1033_full_import_keeps_a_door_off_its_wall_after_confirmation(tmp_
     assert refused.value.code == "content_confirmation_required"
     config, _layout, details = prepare_apply(candidate, {}, {}, confirm_missing_content=True)
     imported = next(o for o in config["spaces"][0]["openings"] if o["id"] == "d1")
-    assert imported == {key: value for key, value in door.items() if key != "host"}
+    assert imported == {key: value for key, value in legacy_shape_cm(door).items() if key != "host"}
     assert details["opening_repairs"]["detached"] == 1
     # A recheck of the same preview keeps the confirmation it needs.
     again = revalidate_candidate(
@@ -3901,7 +3946,7 @@ def test_issue1033_a_door_just_off_its_wall_is_put_back_without_confirmation(tmp
     assert "openings_detached" not in preview["warnings"]
     config, _layout, _details = prepare_apply(candidate, {}, {}, confirm_missing_content=False)
     door = next(o for o in config["spaces"][0]["openings"] if o["id"] == "d1")
-    assert door["host"]["id"] == host_id and door["y"] == 0.2
+    assert door["host"]["id"] == host_id and door["y"] == 1
     assert CONFIG_SCHEMA(copy.deepcopy(config)) == config
 
 
@@ -3949,12 +3994,12 @@ def test_issue1033_space_import_repairs_only_the_incoming_space(tmp_path: Path) 
     assert config["spaces"][0] == expected["spaces"][0]  # the current space is untouched
     incoming = {o.get("lock") or o["type"]: o for o in config["spaces"][1]["openings"]}
     assert "host" not in incoming["lock.front"]
-    assert incoming["lock.front"]["y"] == 0.3
+    assert incoming["lock.front"]["y"] == 1.5
     file_openings = {o.get("lock") or o["type"]: o for o in document["payload"]["config"]["spaces"][0]["openings"]}
     for key, opening in incoming.items():
         if key == "lock.front":
             continue
-        source = file_openings[key]
+        source = legacy_shape_cm(file_openings[key])
         assert {k: opening[k] for k in ("x", "y", "angle", "length", "type")} == \
             {k: source[k] for k in ("x", "y", "angle", "length", "type")}
         assert opening["host"]["t"] == source["host"]["t"]

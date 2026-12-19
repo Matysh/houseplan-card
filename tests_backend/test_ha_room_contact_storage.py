@@ -9,6 +9,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.houseplan.const import DOMAIN
+from custom_components.houseplan.core.scale_migration import normalize_pair
+from custom_components.houseplan.plan_graph_source import load_source
 from custom_components.houseplan.store import get_data
 
 CASES = json.loads((Path(__file__).parents[1] / "test/fixtures/1166-room-candidates.json").read_text())
@@ -53,9 +55,37 @@ async def test_room_creation_then_reload_and_geometry_undo_redo(
         for field in ("rooms", "wall_segments", "partitions", "openings"):
             assert stored["config"]["spaces"][0].get(field) == candidate["spaces"][0].get(field)
         assert (await runtime.store.async_load())["layout"] == {}
+    layout_rev = 5 if case["optimize"] else 4
+    assert (await runtime.store.async_load())["rev"] == layout_rev
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     reloaded = get_data(hass)
     assert reloaded is not None
-    assert await reloaded.config_store.async_load() == stored
+    # First setup of a legacy fixture performs the paired centimetre migration.
+    # Its before-image must still be the exact final frontend Redo candidate.
+    current = await reloaded.config_store.async_load()
+    layout = await reloaded.store.async_load()
+    source = await load_source(hass, layout["scale_migration_backup"])
+    assert source["config"] == stored["config"]
+    assert source["layout"] == layout["layout"] == {}
+    assert (current["rev"], layout["rev"]) == (stored["rev"] + 1, layout_rev + 1)
+    assert current["config"] == normalize_pair(stored["config"], {})[0]
+    assert current["config"]["spaces"][0]["coordinate_version"] == 1
     assert len(stored["config"]["spaces"][0]["rooms"]) == len(case["source"]["spaces"][0]["rooms"])+len(case["candidates"])
+
+    # Replay the same final Undo/Redo pair in the post-reload coordinate frame.
+    client = await hass_ws_client(hass)
+    for rev, frame in enumerate(sequence[-2:], start=current["rev"]):
+        config, _ = normalize_pair(frame, {})
+        await client.send_json_auto_id({
+            "type": "houseplan/config/set", "config": config,
+            "expected_rev": rev, "coordinate_api": 1,
+        })
+        response = await client.receive_json()
+        assert response["success"], response
+        saved = await reloaded.config_store.async_load()
+        assert saved["rev"] == rev + 1
+        for field in ("rooms", "wall_segments", "partitions", "openings", "plan_graph",
+                      "coordinate_version", "cell_cm"):
+            assert saved["config"]["spaces"][0].get(field) == config["spaces"][0].get(field)
+        assert await reloaded.store.async_load() == layout

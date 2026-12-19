@@ -377,7 +377,7 @@ test('#663 validates the discriminated stair model and preserves future fields',
   assert.equal(isStair({ ...straight(), width: 0 }), false);
   assert.equal(isStair({ ...spiral(), direction: 'backward' }), false);
   assert.equal(isStair({ ...spiral(), radius: Number.NaN }), false);
-  assert.equal(isStair({ ...spiral(), radius: 5001 }), false);
+  assert.equal(isStair({ ...spiral(), radius: 5_000_001 }), false);
   assert.equal(isStair({ ...straight(), angle: 361 }), false);
 });
 

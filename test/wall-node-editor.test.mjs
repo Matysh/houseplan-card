@@ -362,7 +362,7 @@ test('last invalid candidate cannot commit the previous valid preview', async ()
   const s = setup(); s.editor.guardEvent(s.ev('pointerdown'));
   s.editor.guardEvent(s.ev('pointermove', 0.25, 0.3)); await settle();
   assert.ok(s.editor.preview);
-  s.editor.guardEvent(s.ev('pointermove', 5001, 5002));
+  s.editor.guardEvent(s.ev('pointermove', 5_000_001, 5_000_002));
   s.editor.guardEvent(s.ev('pointerup')); await settle();
   assert.equal(s.writes.length, 0); assert.equal(s.recorded.length, 0);
   assert.equal(s.editor.dragging, false); s.editor.dispose();

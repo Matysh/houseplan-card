@@ -57,7 +57,7 @@ test('wall-thickness hover treats invalid thickness and cell size as safe fallba
 
 test('new-space defaults use one centimetre or exactly one inch', () => {
   assert.equal(newSpaceCellCm(false), 1);
-  assert.equal(newSpaceCellCm(true), GRID_IMPERIAL_CELL_CM);
+  assert.equal(newSpaceCellCm(true), 1);
   assert.equal(GRID_IMPERIAL_CELL_CM, 2.54);
 });
 

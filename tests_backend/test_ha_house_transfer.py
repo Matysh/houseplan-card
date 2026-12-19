@@ -62,6 +62,11 @@ async def test_native_house_commit_without_zigbee_preserves_existing_pair_and_me
         assert result["ok"] and not result["can_undo"]
         assert (config["rev"], layout["rev"]) == (reply["config_rev"] + 1, reply["layout_rev"] + 1)
         assert config["config"]["spaces"][:1] == before_config["config"]["spaces"]
+        added = config["config"]["spaces"][1:]
+        assert len(added) == 3 and all(space["coordinate_version"] == space["cell_cm"] == 1 for space in added)
+        assert layout["layout"]["rl_" + added[1]["rooms"][0]["id"]] == {
+            "s": added[1]["id"], "x": 1.5, "y": 2, "k": 1.2,
+        }
         assert config["config"]["markers"] == before_config["config"]["markers"]
         assert config["config"]["settings"] == before_config["config"]["settings"]
         assert layout["unrelated"] == before_layout["unrelated"]

@@ -1,7 +1,7 @@
 /** #803: local structural edit in normalized coordinates, never a config writer.
  * The frozen structural graph deliberately ignores opening cuts and room-owner
  * multiplicity. Only the at-most-six incident rays change on pointermove. */
-import { GRID_STEP_N, GRID_N } from './canvas-constants';
+import { CANVAS_LIMIT, GRID_STEP_N, GRID_N } from './canvas-constants';
 import { openingAxisRotation, transportOpeningOrientations } from './opening-orientation';
 import { compareCodePoints as compare } from './codepoint-order';
 import { alignWallEnd } from './wall-end-align';
@@ -282,7 +282,7 @@ function goalNodeSnap(
 export function applyNodeMove(plan: NodeMovePlan, target: NodePoint, axisKey: string | null): NodeMoveResult {
   const { node: n, source } = plan;
   if (!n.supported) return { ok: false, reason: 'unsupported_junction' };
-  if (!target.every(v => Number.isFinite(v) && Math.abs(v) <= 5000)) return { ok: false, reason: 'invalid' };
+  if (!target.every(v => Number.isFinite(v) && Math.abs(v) <= CANVAS_LIMIT)) return { ok: false, reason: 'invalid' };
   if (sameNodePoint(target, n.point)) return { ok: true, space: source, changed: false, affected: [] };
   const onGrid = target.every(v => Math.abs(v / GRID_STEP_N - Math.round(v / GRID_STEP_N)) <= 0.0001);
   const constrained = n.axes.some(a => Math.abs(cross(sub(target, n.point), a.direction)) <= EPS)

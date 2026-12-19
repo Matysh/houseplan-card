@@ -1,4 +1,5 @@
 /** Durable reference faces, not live values or effective layout positions. */
+import { CANVAS_LIMIT } from './canvas-constants';
 import { validContactMarker, type ContactMarker, type ContactRect } from './device-contact-geometry';
 
 export interface ContactBasis {
@@ -11,13 +12,13 @@ export interface ContactBasis {
 }
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value==='object' && !Array.isArray(value);
 const finite = (value: unknown): value is number => typeof value==='number' && Number.isFinite(value);
-const bounded = (value: unknown): value is number => finite(value) && Math.abs(value)<=5000;
+const bounded = (value: unknown): value is number => finite(value) && Math.abs(value)<=CANVAS_LIMIT;
 
 /** Unknown/future/malformed input remains in storage but grants no constraints. */
 export function readContactBasis(value: unknown): ContactBasis | null {
   if(!record(value)||value.v!==1||!record(value.at)||!bounded(value.at.x)||!bounded(value.at.y)
       || typeof value.at.s!=='string'||!value.at.s.length||value.at.s.length>64
-      || !finite(value.diameter)||value.diameter<=0||value.diameter>10000
+      || !finite(value.diameter)||value.diameter<=0||value.diameter>2*CANVAS_LIMIT
       || value.legacy!==undefined&&typeof value.legacy!=='boolean'
       || !Array.isArray(value.box)||value.box.length!==4||!value.box.every(bounded)) return null;
   const [left,top,right,bottom]=value.box as number[];

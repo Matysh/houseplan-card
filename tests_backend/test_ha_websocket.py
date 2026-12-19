@@ -125,7 +125,8 @@ async def test_issue_931_plan_opacity_ws_store_reload_and_legacy_absence(
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
-    assert (await client.receive_json())["result"]["config"] == first["config"]
+    from custom_components.houseplan.core.scale_migration import normalize_pair
+    assert (await client.receive_json())["result"]["config"] == normalize_pair(first["config"], {})[0]
 
 
 @pytest.mark.parametrize(("group_id", "admin_only", "allowed"), [
@@ -313,8 +314,9 @@ async def test_issue_803_node_protocol_apply_undo_redo_conflict_and_acl(
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reloaded = (await client.receive_json())["result"]
-    assert reloaded["config"] == after
-    assert reloaded["rev"] == redo["result"]["rev"]
+    from custom_components.houseplan.core.scale_migration import normalize_pair
+    assert reloaded["config"] == normalize_pair(after, {})[0]
+    assert reloaded["rev"] == redo["result"]["rev"] + 1
 
 
 async def test_issue_803_second_host_identity_gate_rejects_foreign_rehost(
@@ -4834,15 +4836,31 @@ async def test_detaching_a_plan_keeps_the_file(
     await hass.async_block_till_done()
     assert await hass.async_add_executor_job(os.path.isfile, os.path.join(plans, name))
 
+    # Re-read the migrated floor, as a current client does after reload.
+    await client.send_json_auto_id({"type": "houseplan/config/get"})
+    snapshot = (await client.receive_json())["result"]
+    assert snapshot["coordinate_api"] == 1
+    rev = snapshot["rev"]
+    current = snapshot["config"]
+
+    async def write(config, revision):
+        await client.send_json_auto_id({"type": "houseplan/config/set", "config": config,
+                                        "coordinate_api": 1, "expected_rev": revision})
+        answer = await client.receive_json()
+        assert answer["success"], answer
+        return answer["result"]["rev"]
+
     # re-attach, then replace: THAT removes the one it replaced
-    rev = (await _save(client, await _cfg([{"id": "d1", "plan_url": url}]), rev))["result"]["rev"]
+    current["spaces"][0]["plan_url"] = url
+    rev = await write(current, rev)
     url2, name2 = await _upload(client, "d1", b"NEWPLAN", ext="png")
-    rev = (await _save(client, await _cfg([{"id": "d1", "plan_url": url2}]), rev))["result"]["rev"]
+    current["spaces"][0]["plan_url"] = url2
+    rev = await write(current, rev)
     assert await hass.async_add_executor_job(os.path.isfile, os.path.join(plans, name2))
     assert not await hass.async_add_executor_job(os.path.isfile, os.path.join(plans, name))
 
     # and deleting the space keeps its plan
-    await _save(client, await _cfg([]), rev)
+    await write(await _cfg([]), rev)
     await hass.async_block_till_done()
     assert await hass.async_add_executor_job(os.path.isfile, os.path.join(plans, name2))
 

@@ -57,7 +57,7 @@ export function checkCoordinateWriteBarriers(root = defaultRoot) {
     errors.push('frontend canonical config transport callers changed');
   }
   for (const index of roomWrites) requireWindow(errors, frontend, index,
-    /this\._adoption\.stageConfigCandidate\(candidate\);\s*const discoveryWrite = this\.roomDeviceDiscovery\?\.prepare\(candidate\);/,
+    /this\._adoption\.stageConfigCandidate\(candidate\);\s*const discoveryWrite = appendedPositions \? undefined : this\.roomDeviceDiscovery\?\.prepare\(candidate\);/,
     'frontend room discovery config', 650);
 
   const contacts = readFileSync(resolve(root, 'src/device-contact-write.ts'), 'utf8');
@@ -142,15 +142,16 @@ export function checkCoordinateWriteBarriers(root = defaultRoot) {
       || occurrences(adapter, 'canonical=canonical').length !== 1) {
     errors.push('backend canonical command adapter does not forward the validated claim');
   }
-  // #1464 preserves the pre-existing target verbatim for an additive house
-  // transaction. No ordinary writer may borrow that recovery-only exception.
+  // #1464 and #1842: only these paired transactions can preserve exact
+  // coordinates. An ordinary writer must still use the lattice boundary.
   const api = readFileSync(resolve(componentRoot, 'websocket_api.py'), 'utf8');
-  const houseFence = 'exact_house = pending.get("kind") in {"house_import", "house_import_rollback"} and "house_files" in pending';
-  if (occurrences(store, houseFence).length !== 1 || occurrences(api, houseFence).length !== 1
-      || occurrences(store, 'preserve_exact=exact_house').length !== 2
-      || occurrences(api, 'preserve_exact=exact_house').length !== 2
+  const houseFence = 'return pending.get("kind") in {"house_import", "house_import_rollback"} and "house_files" in pending';
+  const scaleFence = 'if pending.get("kind") in {"scale_migration", "scale_migration_rollback"}:\n        return "scale_source" in pending';
+  if (occurrences(store, houseFence).length !== 1 || occurrences(store, scaleFence).length !== 1
+      || [store, api].some(source => occurrences(source, 'exact = exact_pair_write(pending)').length !== 1
+        || occurrences(source, 'preserve_exact=exact').length !== 2)
       || occurrences(store, 'preserve_exact=preserve_exact').length !== 1
-      || occurrences(store, 'canonical=exact_house').length !== 1) {
+      || occurrences(store, 'canonical=exact').length !== 1) {
     errors.push('backend exact layout preservation escaped its typed house transaction');
   }
   for (const name of pythonFiles.filter(name => !['store.py', 'websocket_api.py'].includes(name))) {

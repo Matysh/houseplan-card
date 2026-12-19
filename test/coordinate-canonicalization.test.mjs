@@ -99,6 +99,13 @@ test('decor box catalog canonicalizes every box kind and preserves asset metadat
   assert.deepEqual(unknownResult.spaces[0].decor[0], futureBox);
 });
 
+test('#1842 a converted positive extent near zero is not lattice noise', () => {
+  const box = { id: 'asset', kind: 'image', x: 0, y: 0, w: 1e-8, h: 1.37e-7 };
+  const config = { spaces: [{ id: 'floor', cell_cm: 1, decor: [box] }] };
+  assert.deepEqual(canonicalizeConfigGeometry(config), config);
+  assert.equal(latticeCanonicalizationReport(config).canonicalized, 0);
+});
+
 test('lattice report includes image box coordinates (#431)', () => {
   const node = 83 / 240;
   const noise = Number(node.toFixed(9));

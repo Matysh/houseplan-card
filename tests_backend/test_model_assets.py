@@ -184,8 +184,10 @@ def test_plan_only_export_and_import_preserve_finishes_and_railings(tmp_path):
     restored, _, _ = prepare_apply(candidate, empty, {}, confirm_missing_content=False)
     restored_space = restored["spaces"][0]
     for actual, expected in zip(restored_space["decor"], space["decor"], strict=True):
+        expected = {**expected, **{key: expected[key] * 5 for key in ("x", "y", "w", "h")}}
         assert {k: v for k, v in actual.items() if k != "id"} == {k: v for k, v in expected.items() if k != "id"}
     stair = restored_space["stairs"][0]
+    native = {**native, **{key: native[key] * 5 for key in ("x", "y", "width", "length")}}
     assert {k: stair[k] for k in native if k != "id"} == {k: v for k, v in native.items() if k != "id"}
 
 

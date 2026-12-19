@@ -12,11 +12,14 @@ from dataclasses import dataclass as dataclass
 from fractions import Fraction as Fraction
 from typing import Any as Any
 
+from .constants import CANVAS_LIMIT as CANVAS_LIMIT
 from .coordinate_canonicalization import LATTICE_NOISE_STEPS as LATTICE_NOISE_STEPS
 from .input_policy import charge_work
 
-MAX_BITS = 4096
-CANVAS_LIMIT = 5000
+# A legacy decimal cell size (0.1–1000 cm) adds at most 64 bits per
+# coordinate and twice that to quadratic predicates. Mirror plan-exact.ts.
+MAX_BITS = 4096 + 2 * 64
+_INTEGER_CHARS = math.ceil(MAX_BITS * math.log10(2)) + 1  # optional minus sign
 GRID_N = 240
 _INTEGER = re.compile(r"(?:0|-[1-9][0-9]*|[1-9][0-9]*)\Z")
 _DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z")
@@ -39,7 +42,7 @@ def checked(value: Fraction) -> Fraction:
 
 def integer(value: Any) -> int:
     # Avoid passing an attacker-controlled million-digit string to int().
-    if not isinstance(value, str) or len(value) > 1235 or not _INTEGER.fullmatch(value):
+    if not isinstance(value, str) or len(value) > _INTEGER_CHARS or not _INTEGER.fullmatch(value):
         raise GraphError("invalid_integer")
     result = int(value)
     if abs(result).bit_length() > MAX_BITS:

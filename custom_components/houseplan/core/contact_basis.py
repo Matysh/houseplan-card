@@ -9,6 +9,8 @@ from typing import TypeGuard as TypeGuard
 
 import voluptuous as vol
 
+from .constants import CANVAS_LIMIT
+
 __all__ = [
     "Any", "TypeGuard", "copy", "json", "math", "vol", "_number",
     "valid_contact_basis", "validate_contact_bases", "remap_contact_basis",
@@ -26,11 +28,11 @@ def valid_contact_basis(value: Any) -> TypeGuard[dict[str, Any]]:
         return False
     at, diameter, box = value.get("at"), value.get("diameter"), value.get("box")
     return bool(
-        isinstance(at, dict) and _number(at.get("x"), 5000) and _number(at.get("y"), 5000)
+        isinstance(at, dict) and _number(at.get("x"), CANVAS_LIMIT) and _number(at.get("y"), CANVAS_LIMIT)
         and isinstance(at.get("s"), str) and 0 < len(at["s"]) <= 64
-        and _number(diameter, 10000) and diameter > 0
+        and _number(diameter, 2 * CANVAS_LIMIT) and diameter > 0
         and ("legacy" not in value or isinstance(value["legacy"], bool))
-        and isinstance(box, list) and len(box) == 4 and all(_number(v, 5000) for v in box)
+        and isinstance(box, list) and len(box) == 4 and all(_number(v, CANVAS_LIMIT) for v in box)
         and box[0] < box[2] and box[1] < box[3]
         and max(abs(v) for v in box) <= diameter * 64
     )

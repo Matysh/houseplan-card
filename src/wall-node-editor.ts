@@ -1,7 +1,7 @@
 /** Lazy node editor: capture and handles are Select-only, Undo/Redo of its commands is not (#843).
  * Preview has no route into a config/history writer. */
 import { nothing, render, svg, type TemplateResult } from 'lit';
-import { NORM_W, GRID_STEP_N } from './canvas-constants';
+import { CANVAS_LIMIT, NORM_W, GRID_STEP_N } from './canvas-constants';
 import { prepareWallNodeTopology, type WallNodeTopology } from './wall-node-topology';
 import { canonicalizeConfigGeometryInPlace } from './coordinate-canonicalization';
 import { applyNodeMove, pickWallNode, prepareNodeMove, resolveNodeMoveSnap, structuralNodeWalls,
@@ -74,9 +74,10 @@ interface NodePaintOverride { original: NodePaintStyle; applied: NodePaintStyle;
 const nodePaintProperties = ['mask', 'opacity', 'transition'] as const;
 
 /** Identical mask bounds/backing for every local ghost pass. */
+const maskBound = CANVAS_LIMIT * NORM_W;
 const nodeMask = (id: string, paths: unknown): TemplateResult => svg`<mask id=${id} maskUnits="objectBoundingBox"
   x="-10%" y="-10%" width="120%" height="120%" style="mask-type:luminance">
-  <rect x="-5000000" y="-5000000" width="10000000" height="10000000" fill="white"/>${paths}</mask>`;
+  <rect x=${-maskBound} y=${-maskBound} width=${2 * maskBound} height=${2 * maskBound} fill="white"/>${paths}</mask>`;
 const nodePointText = (point: readonly number[]): string => point.map(v => v * NORM_W).join(' ');
 const nodeMasonrySelector = '.wallbodies, .room-outline, .seg, .zerowall, .plan-snap-overlay, .hidden-wall-diagnostic, .physical-chrome, .physical-hit';
 
@@ -479,8 +480,8 @@ export class WallNodeEditor {
       ${live && s?.moved ? svg`<defs>${nodeMask('hp-node-ghost-mask', svg`
           ${strips.map(poly => svg`<path d=${toPath(poly)} fill=${s.candidate && !s.outline ? '#808080' : 'black'}/>`)}
           ${coverage?.fixed.map(d => svg`<path d=${d} fill="white"/>`)}`)}
-        <mask id="hp-node-source-mask" maskUnits="userSpaceOnUse" x="-5000000" y="-5000000"
-          width="10000000" height="10000000" style="mask-type:luminance">
+        <mask id="hp-node-source-mask" maskUnits="userSpaceOnUse" x=${-maskBound} y=${-maskBound}
+          width=${2 * maskBound} height=${2 * maskBound} style="mask-type:luminance">
           ${coverage?.old.map(d => svg`<path d=${d} fill="white"/>`)}
           ${coverage?.fixed.map(d => svg`<path d=${d} fill="black"/>`)}
         </mask></defs>` : nothing}

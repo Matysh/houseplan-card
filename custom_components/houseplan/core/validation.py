@@ -15,6 +15,7 @@ import voluptuous as vol
 
 from .config_migrations import canonical_config as canonical_config
 from .config_migrations import needs_canonical_config as needs_canonical_config
+from .constants import CANVAS_LIMIT as CANVAS_LIMIT
 from .constants import MAX_CONFIG_TEXT as MAX_CONFIG_TEXT
 from .coordinate_canonicalization import (
     canonicalize_config_geometry as canonicalize_config_geometry,
@@ -1604,7 +1605,6 @@ _URL = vol.All(str, vol.Length(max=MAX_URL))
 # width) 5000 is about 60 km of plan, unreachable in a home, while a stored
 # 1e100 still cannot stretch every client's view until the plan is invisible
 # (HP-1500-03 / HP-1501-01). Widened from +/-4 on 2026-08-03.
-CANVAS_LIMIT = 5000.0
 _COORD = vol.All(_finite, vol.Range(min=-CANVAS_LIMIT, max=CANVAS_LIMIT))
 
 POS_SCHEMA = vol.All(
@@ -1632,14 +1632,14 @@ _GEOM = vol.All(_finite, vol.Range(min=-CANVAS_LIMIT, max=CANVAS_LIMIT))
 # any real room, but keeps the maths finite. The CEILING follows the canvas
 # (docs/CANVAS.md) — a room on an unbounded plane may legitimately be wider
 # than the old unit square — while staying strictly positive.
-_EXTENT = vol.All(_finite, vol.Range(min=0.001, max=CANVAS_LIMIT))
+_EXTENT = vol.All(_finite, vol.Range(min=0.0001, max=CANVAS_LIMIT))
 
 # The backdrop's uniform scale (docs/DECOR-EDITOR.md §3). A MULTIPLIER, not a
 # coordinate: strictly positive, and bounded by what a person could mean —
 # a hundredth of the canvas is already a thumbnail, a hundred canvases is
 # already absurd. Mirrored by PLAN_SCALE_MIN/MAX in src/space-geometry.ts.
-PLAN_SCALE_MIN = 0.01
-PLAN_SCALE_MAX = 100.0
+PLAN_SCALE_MIN = 0.001
+PLAN_SCALE_MAX = 100_000.0
 
 
 def _view_box(value):
@@ -1827,7 +1827,7 @@ MAX_DECOR_UNIT = 16
 # could mean on a 1000-unit canvas, the rest is garbage insurance.
 DECOR_TEXT_SCALE_MIN = 0.15
 DECOR_TEXT_SCALE_MAX = 20.0
-DECOR_TEXT_CM_MAX = 2000.0
+DECOR_TEXT_CM_MAX = 96_000.0
 # A furniture symbol id (docs/FURNITURE.md). Deliberately NOT the card's list:
 # the backend must accept a plan written by a NEWER card, and a card that has
 # learnt a new symbol must not have to wait for the integration to be updated
@@ -1839,7 +1839,7 @@ _FURN_SYMBOL = vol.All(str, vol.Length(min=1, max=MAX_FURN_SYMBOL),
                        vol.Match(r"^[a-z0-9_]+$"))
 # …and its size: strictly positive, capped by the same canvas insurance limit
 # an opening's length is. A piece of furniture is a SIZE, not a coordinate.
-_FURN_SIZE = vol.All(_finite, vol.Range(min=0.0000001, max=CANVAS_LIMIT))
+_FURN_SIZE = vol.All(_finite, vol.Range(min=1e-8, max=CANVAS_LIMIT))
 _DECOR_ASSET_ID = vol.All(str, vol.Match(r"^[0-9a-f]{64}$"))
 
 _DECOR_COMMON = {
@@ -1848,7 +1848,7 @@ _DECOR_COMMON = {
     vol.Optional("opacity"): vol.All(_finite, vol.Range(min=0.0, max=1.0)),
     # Physical centimetres are canonical. `width` remains accepted so plans
     # written by older cards keep their exact appearance until edited.
-    vol.Optional("width_cm"): vol.All(_finite, vol.Range(min=0.1, max=100)),
+    vol.Optional("width_cm"): vol.All(_finite, vol.Range(min=0.0024, max=7200)),
     vol.Optional("width"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=30)),
 }
 # Decor lives on the same unbounded canvas as everything else (docs/CANVAS.md):
@@ -1863,8 +1863,8 @@ DECOR_SCHEMA = vol.All(vol.Any(
     vol.Schema({**_DECOR_COMMON, vol.Required("kind"): vol.In(["rect", "ellipse"]),
                 vol.Required("x"): _NORM, vol.Required("y"): _NORM,
                 # sizes are extents — negative/zero is garbage, not "canvas slack"
-                vol.Required("w"): vol.All(_finite, vol.Range(min=0.001, max=CANVAS_LIMIT)),
-                vol.Required("h"): vol.All(_finite, vol.Range(min=0.001, max=CANVAS_LIMIT)),
+                vol.Required("w"): vol.All(_finite, vol.Range(min=0.0001, max=CANVAS_LIMIT)),
+                vol.Required("h"): vol.All(_finite, vol.Range(min=0.0001, max=CANVAS_LIMIT)),
                 vol.Optional("angle"): vol.All(_finite, vol.Range(min=-360.0, max=360.0)),
                 vol.Optional("fill"): bool,
                 vol.Optional("fill_color"): _COLOR,
@@ -1884,7 +1884,7 @@ DECOR_SCHEMA = vol.All(vol.Any(
                 # accepted so older plans remain pixel-identical until edited
                 # or explicitly optimized.
                 vol.Optional("size_cm"): vol.All(
-                    _finite, vol.Range(min=0.1, max=DECOR_TEXT_CM_MAX)),
+                    _finite, vol.Range(min=0.072, max=DECOR_TEXT_CM_MAX)),
                 vol.Optional("scale"): vol.All(
                     _finite, vol.Range(min=DECOR_TEXT_SCALE_MIN, max=DECOR_TEXT_SCALE_MAX)),
                 vol.Optional("angle"): vol.All(_finite, vol.Range(min=-360.0, max=360.0)),
@@ -2233,6 +2233,9 @@ def _graph_host_interval(continuity, host):
 def _space_geometry_invariants(value: dict) -> dict:
     """All stored geometry shares ids; draft segments also have a space cap."""
     seen: set = set()
+    if "coordinate_version" in value:
+        if type(value["coordinate_version"]) is not int or value.setdefault("cell_cm", 1) != 1:
+            raise vol.Invalid("centimetre coordinates require a fixed unit")
     graph_owned = "plan_graph" in value
     for key in ("rooms", "openings", "roof_windows", "decor", "stairs", "room_drafts", "partitions", "wall_columns", "wall_segments"):
         for item in value.get(key, []):
@@ -2292,7 +2295,7 @@ def _space_geometry_invariants(value: dict) -> dict:
 
 
 _ROOF_WINDOW_COORDINATE = vol.All(_finite_number, vol.Range(min=-CANVAS_LIMIT, max=CANVAS_LIMIT))
-_ROOF_WINDOW_EXTENT = vol.All(_finite_number, vol.Range(min=1e-7, max=CANVAS_LIMIT))
+_ROOF_WINDOW_EXTENT = vol.All(_finite_number, vol.Range(min=1e-8, max=CANVAS_LIMIT))
 _ROOF_WINDOW_FIELDS = {
     vol.Required("id"): vol.All(str, vol.Length(min=1, max=64)),
     vol.Required("room_id"): vol.All(str, vol.Length(min=1)),
@@ -2314,6 +2317,7 @@ SPACE_SCHEMA = vol.All(vol.Schema(
         # Physical grid scale. It feeds every px/cell -> centimetres migration,
         # so NaN/Infinity or an absurd value must not be allowed to manufacture
         # invalid decor sizes later.
+        vol.Optional("coordinate_version"): vol.All(int, 1),
         vol.Optional("cell_cm"): vol.All(
             _finite, vol.Range(min=CELL_CM_MIN, max=CELL_CM_MAX)
         ),
@@ -2367,7 +2371,7 @@ SPACE_SCHEMA = vol.All(vol.Schema(
                     vol.Required("angle"): vol.All(_finite, vol.Range(min=-360.0, max=360.0)),
                     # a SIZE: strictly positive, capped by the canvas insurance
                     # limit rather than by the old unit square (docs/CANVAS.md)
-                    vol.Required("length"): vol.All(_finite, vol.Range(min=0.001, max=CANVAS_LIMIT)),
+                    vol.Required("length"): vol.All(_finite, vol.Range(min=0.0001, max=CANVAS_LIMIT)),
                     vol.Optional("contact"): vol.Any(str, None),
                     vol.Optional("lock"): vol.Any(str, None),
                     vol.Optional("invert"): bool,

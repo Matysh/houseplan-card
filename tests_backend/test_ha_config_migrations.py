@@ -12,6 +12,7 @@ from custom_components.houseplan.config_migrations import (
 )
 from custom_components.houseplan.store import (
     HouseplanStore,
+    async_migrate_scale,
     async_resolve_pending_pair,
     create_data,
 )
@@ -103,6 +104,107 @@ async def test_unknown_passport_keeps_durable_pair_unchanged(hass):
     assert (await runtime.config_store.async_load(), await runtime.store.async_load()) == before
 
 
+async def test_coordinate_migration_keeps_independent_before_image_and_is_idempotent(hass):
+    from custom_components.houseplan.plan_graph_source import load_source
+
+    runtime = await seed(hass)
+    async with runtime.write_lock:
+        before = await async_resolve_pending_pair(runtime)
+        converted = await async_migrate_scale(runtime, before)
+        reread = await async_migrate_scale(runtime, await async_resolve_pending_pair(runtime))
+    after = converted.config_data["config"]["spaces"][0]
+    assert (after["coordinate_version"], after["cell_cm"]) == (1, 1)
+    assert converted.layout_data["layout"]["lamp"] == {"s": "s", "x": .5, "y": 1.75}
+    assert converted.config_data["rev"] == before.config_data["rev"] + 1
+    assert converted.layout_data["rev"] == before.layout_data["rev"] + 1
+    assert converted.layout_data[CONFIG_MIGRATION_BACKUP] == before.layout_data[CONFIG_MIGRATION_BACKUP]
+    snapshot = await load_source(hass, converted.layout_data["scale_migration_backup"])
+    assert snapshot["config"] == before.config_data["config"]
+    assert snapshot["layout"] == before.layout_data["layout"]
+    assert reread.config_data == converted.config_data
+    assert reread.layout_data == converted.layout_data
+
+
+async def test_coordinate_migration_interrupted_after_config_resumes_only_once(hass, monkeypatch):
+    class Interrupted(BaseException):
+        """Stop the writer before its normal retry/rollback path."""
+
+    runtime = await seed(hass)
+    real_save = HouseplanStore.async_save
+
+    async def interrupt(store, payload):
+        if "scale_migration_backup" in payload and "optimize_pending" not in payload:
+            raise Interrupted
+        await real_save(store, payload)
+
+    async with runtime.write_lock:
+        before = await async_resolve_pending_pair(runtime)
+        with monkeypatch.context() as patch:
+            patch.setattr(HouseplanStore, "async_save", interrupt)
+            with pytest.raises(Interrupted):
+                await async_migrate_scale(runtime, before)
+        assert (await runtime.config_store.async_load())["rev"] == before.config_data["rev"] + 1
+        pending = (await runtime.store.async_load())["optimize_pending"]
+        assert pending["kind"] == "scale_migration"
+        recovered = await async_migrate_scale(runtime, await async_resolve_pending_pair(runtime))
+    assert recovered.config_data["rev"] == before.config_data["rev"] + 1
+    assert recovered.layout_data["rev"] == before.layout_data["rev"] + 1
+    assert recovered.layout_data["layout"]["lamp"] == {"s": "s", "x": .5, "y": 1.75}
+    assert recovered.layout_data["scale_migration_backup"] == pending["scale_source"]
+    assert "optimize_pending" not in recovered.layout_data
+
+
+@pytest.mark.parametrize("half", ["config", "layout"])
+async def test_coordinate_migration_rolls_back_both_halves_exactly(hass, monkeypatch, half):
+    runtime = await seed(hass)
+    async with runtime.write_lock:
+        await async_resolve_pending_pair(runtime)
+        stored = await runtime.store.async_load()
+        stored["layout"]["lamp"]["x"] = 0.100000000001  # near lattice, rollback must not snap
+        await runtime.store.async_save(stored)
+        before = await async_resolve_pending_pair(runtime)
+        real_save = HouseplanStore.async_save
+        attempts = 0
+
+        async def fail_target(store, payload):
+            nonlocal attempts
+            config = payload.get("config") or {}
+            target_config = any(space.get("coordinate_version") for space in config.get("spaces", []))
+            target_layout = "scale_migration_backup" in payload and "optimize_pending" not in payload
+            if (half == "config" and target_config) or (half == "layout" and target_layout):
+                attempts += 1
+                raise OSError("disk failure")
+            await real_save(store, payload)
+
+        monkeypatch.setattr(HouseplanStore, "async_save", fail_target)
+        await async_migrate_scale(runtime, before)
+        assert attempts == 2  # initial write and journal retry
+        assert await runtime.config_store.async_load() == before.config_data
+        assert await runtime.store.async_load() == before.layout_data
+        monkeypatch.setattr(HouseplanStore, "async_save", real_save)
+        recovered = await async_migrate_scale(runtime, await async_resolve_pending_pair(runtime))
+    assert recovered.layout_data["layout"]["lamp"]["y"] == 1.75
+    assert "optimize_pending" not in recovered.layout_data
+
+
+async def test_coordinate_migration_invalid_candidate_never_starts_a_write(hass, monkeypatch):
+    from custom_components.houseplan.core import scale_migration
+
+    runtime = await seed(hass)
+    async with runtime.write_lock:
+        before = await async_resolve_pending_pair(runtime)
+
+        def invalid(*_args):
+            raise ValueError("unrepresentable input")
+
+        async def reject_write(*_args):
+            pytest.fail("invalid coordinate candidate must not write either store")
+
+        monkeypatch.setattr(scale_migration, "normalize_pair", invalid)
+        monkeypatch.setattr(HouseplanStore, "async_save", reject_write)
+        assert await async_migrate_scale(runtime, before) is before
+
+
 class Connection:
     def __init__(self, admin=True):
         self.user = SimpleNamespace(id="migration-admin", is_admin=admin, is_owner=False)
@@ -134,6 +236,28 @@ async def recovery_export(hass, connection):
     })
 
 
+async def test_coordinate_migration_source_export_returns_pre_scale_pair_for_admin(hass):
+    from custom_components.houseplan.websocket_api import ws_export_create
+
+    runtime = await seed(hass, await entry_runtime(hass))
+    async with runtime.write_lock:
+        before = await async_resolve_pending_pair(runtime)
+        after = await async_migrate_scale(runtime, before)
+    message = {"id": 1, "kind": "full", "migration_source": True,
+               "migration_source_kind": "scale", "card_version": "test"}
+    denied = Connection(admin=False)
+    await ws_export_create.__wrapped__(hass, denied, message)
+    assert denied.error[0] == "unauthorized" and denied.result is None
+    admin = Connection()
+    await ws_export_create.__wrapped__(hass, admin, message)
+    assert admin.error is None
+    assert admin.result["document"]["payload"] == {
+        "config": before.config_data["config"], "layout": before.layout_data["layout"],
+    }
+    assert await runtime.config_store.async_load() == after.config_data
+    assert await runtime.store.async_load() == after.layout_data
+
+
 async def test_original_snapshot_exports_exact_pair_read_only_and_reimports_normally(hass):
     from custom_components.houseplan.import_export import create_preview
     from custom_components.houseplan.websocket_api import ws_import_apply
@@ -163,7 +287,8 @@ async def test_original_snapshot_exports_exact_pair_read_only_and_reimports_norm
     saved = await runtime.config_store.async_load()
     assert saved["config"]["markers"][0]["display"] == "icon_ripple"
     assert "aspect" not in saved["config"]["spaces"][0]
-    assert (await runtime.store.async_load())["layout"]["lamp"]["y"] == 0.35
+    assert saved["config"]["spaces"][0]["coordinate_version"] == 1
+    assert (await runtime.store.async_load())["layout"]["lamp"]["y"] == 0.35 * 5
 
 
 @pytest.mark.parametrize("mixed", [False, True])
@@ -192,6 +317,10 @@ async def test_portable_original_completes_old_half_intent_without_double_transf
     async with runtime.write_lock:
         migrated = await async_resolve_pending_pair(runtime)
     expected_layout = deepcopy(migrated.layout_data["layout"])
+    # Old square migration runs first: aspect 0.5 doubles the old 5 cm unit.
+    for pos in expected_layout.values():
+        for axis in ("x", "y"):
+            pos[axis] *= 10 if pos["s"] == "still" else 5
     before = deepcopy(await runtime.config_store.async_load()), deepcopy(await runtime.store.async_load())
     exported = Connection()
     await recovery_export(hass, exported)

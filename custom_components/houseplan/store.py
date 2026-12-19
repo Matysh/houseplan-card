@@ -300,23 +300,27 @@ async def async_save_config_state(
     needs_graph_pair = (bool((previous.get("config") or {}).get("spaces"))
                         and config.get("model_version") == 11
                         and int((previous.get("config") or {}).get("model_version", 0) or 0) < 11)
-    if not graph_pair and (not canonical or needs_graph_pair) and getattr(runtime, "hass", None) is not None:
+    hass = getattr(runtime, "hass", None)
+    if not graph_pair and (not canonical or needs_graph_pair) and hass is not None:
         from .graph_write import normalize_graph_config, prepare_graph_candidate
         from .websocket_api import _commit_pair, _layout_metadata
 
         if canonical:
             prepared = config
         elif config.get("model_version") == 11:
-            prepared = await runtime.hass.async_add_executor_job(normalize_graph_config, config)
+            prepared = await hass.async_add_executor_job(normalize_graph_config, config)
         else:
-            prepared = await runtime.hass.async_add_executor_job(prepare_graph_candidate, config, previous.get("config"))
+            prepared = await hass.async_add_executor_job(prepare_graph_candidate, config, previous.get("config"))
         if needs_graph_pair:
             layout_data = await runtime.store.async_load() or {}
             metadata = _layout_metadata(layout_data)
             target = {"kind": "graph_migration", "config": prepared, "layout": layout_data.get("layout", {}), "config_rev": rev, "layout_rev": int(layout_data.get("rev", 0)), "final_metadata": metadata}
             rollback = {"kind": "graph_migration_rollback", "config": previous.get("config", {}), "layout": layout_data.get("layout", {}), "config_rev": previous_rev, "layout_rev": int(layout_data.get("rev", 0)), "final_metadata": copy.deepcopy(metadata)}
             await _commit_pair(runtime, target, rollback, authorize=authorize)
-            return await runtime.config_store.async_load()
+            written = await runtime.config_store.async_load()
+            if written is None:
+                raise OSError("House Plan: missing graph migration result")
+            return written
         config = prepared
 
     if canonical or graph_pair:
@@ -343,8 +347,8 @@ async def async_save_config_state(
     else:
         await save_config()
 
-    if observe_history and getattr(runtime, "marker_history", None) is not None:
-        runtime.marker_history.observe_identity({}, canonical_config)
+    if observe_history and (history := getattr(runtime, "marker_history", None)) is not None:
+        history.observe_identity({}, canonical_config)
 
     lqi = getattr(runtime, "zigbee_lqi", None)
     if lqi is not None:
@@ -454,6 +458,13 @@ async def async_converge_store_pair(
             return await converge_archive()
 
 
+def exact_pair_write(pending: dict[str, Any]) -> bool:
+    """Only graph-preserving transfers and the verified units migration."""
+    if pending.get("kind") in {"scale_migration", "scale_migration_rollback"}:
+        return "scale_source" in pending
+    return pending.get("kind") in {"house_import", "house_import_rollback"} and "house_files" in pending
+
+
 async def _async_converge_pair_documents(
     runtime: HouseplanData,
     pending: dict[str, Any],
@@ -472,10 +483,10 @@ async def _async_converge_pair_documents(
     if layout_data is None:
         layout_data = await runtime.store.async_load() or {}
 
-    exact_house = pending.get("kind") in {"house_import", "house_import_rollback"} and "house_files" in pending
-    target_config = (copy.deepcopy(pending["config"]) if exact_house or str(pending.get("kind", "")).endswith("_rollback")
+    exact = exact_pair_write(pending)
+    target_config = (copy.deepcopy(pending["config"]) if exact or str(pending.get("kind", "")).endswith("_rollback")
                      else canonicalize_config_geometry(pending["config"]))
-    target_layout = copy.deepcopy(pending["layout"]) if exact_house else canonicalize_layout_geometry(pending["layout"])
+    target_layout = copy.deepcopy(pending["layout"]) if exact else canonicalize_layout_geometry(pending["layout"])
     config_rev = int(config_data.get("rev", 0))
     layout_rev = int(layout_data.get("rev", 0))
     target_config_rev = int(pending.get(
@@ -511,7 +522,7 @@ async def _async_converge_pair_documents(
                 previous_rev=previous_config_rev,
                 observe_history=False,
                 graph_pair=True,
-                canonical=exact_house,
+                canonical=exact,
             )
         except Exception:
             # A Store write is allowed to fail after its atomic replacement.
@@ -526,7 +537,7 @@ async def _async_converge_pair_documents(
         if replace_metadata
         else max(layout_rev, target_layout_rev)
     )
-    metadata = dict(exact_metadata) if replace_metadata else None
+    metadata = dict(exact_metadata) if isinstance(exact_metadata, dict) else None
     if (
         not replace_metadata
         and not pending.get("clear_backup")
@@ -545,7 +556,7 @@ async def _async_converge_pair_documents(
         metadata=metadata,
         remove=tuple(remove_metadata),
         replace_metadata=replace_metadata,
-        preserve_exact=exact_house,
+        preserve_exact=exact,
     )
     try:
         layout_data = await async_save_layout_state(
@@ -556,7 +567,7 @@ async def _async_converge_pair_documents(
             metadata=metadata,
             remove=tuple(remove_metadata),
             replace_metadata=replace_metadata,
-            preserve_exact=exact_house,
+            preserve_exact=exact,
         )
     except Exception:
         layout_data = await runtime.store.async_load() or {}
@@ -567,14 +578,71 @@ async def _async_converge_pair_documents(
     # with pre-recovery revisions or a pre-recovery layout snapshot.
     config_data = await runtime.config_store.async_load() or {}
     layout_data = await runtime.store.async_load() or {}
-    if getattr(runtime, "marker_history", None) is not None and not str(pending.get("kind", "")).endswith("_rollback"):
-        runtime.marker_history.observe_identity({}, config_data.get("config") or {},
-                                               exclude_session=getattr(runtime, "marker_history_owner", None))
+    if pending.get("kind") in {"scale_migration", "scale_migration_rollback"} and (
+        config_data.get("config") != target_config or config_data.get("rev") != target_config_rev
+        or layout_data != expected_layout
+    ):
+        raise OSError("House Plan: coordinate migration readback mismatch")
+    history = getattr(runtime, "marker_history", None)
+    if history is not None and not str(pending.get("kind", "")).endswith("_rollback"):
+        history.observe_identity({}, config_data.get("config") or {},
+                                 exclude_session=getattr(runtime, "marker_history_owner", None))
     return ResolvedStorePair(
         config_data=config_data,
         layout_data=layout_data,
         recovered_kind=str(pending.get("kind") or "plan optimization"),
     )
+
+
+async def async_migrate_scale(runtime: HouseplanData, pair: ResolvedStorePair) -> ResolvedStorePair:
+    """Setup only, under write_lock, after recovery and the older decoders."""
+    from .core.command_ports import PairCommitFailure
+    from .core.scale_migration import normalize_pair
+    from .import_export import ImportFailure
+    from .plan_graph_source import PREVIOUS_BACKUP_KEY, logical_source, save_source
+    from .websocket_api import _commit_pair
+
+    hass = runtime.hass
+    cd, ld = pair.config_data, pair.layout_data
+    config, layout = cd.get("config") or {}, ld.get("layout") or {}
+    if hass is None or all(space.get("coordinate_version") == 1 for space in config.get("spaces") or []):
+        return pair
+    # A previous graph or scalar migration snapshot is NOT this migration's
+    # before-image. Keep an independent verified, content-addressed source.
+    try:
+        converted, positions = await hass.async_add_executor_job(normalize_pair, config, layout)
+        source = await hass.async_add_executor_job(logical_source, cd, ld)
+        if "scale_migration_backup" in ld:
+            source["passports"][PREVIOUS_BACKUP_KEY] = ld["scale_migration_backup"]
+        reference = await save_source(hass, source)
+    except (ValueError, OSError) as err:
+        _LOGGER.warning("House Plan: coordinate migration skipped; original plan retained (%s)",
+                        getattr(err, "code", type(err).__name__))
+        return pair
+
+    previous = {key: value for key, value in ld.items() if key not in LAYOUT_STORE_CORE_KEYS}
+    cr, lr = int(cd.get("rev", 0)), int(ld.get("rev", 0))
+    # Both revisions fence old clients, even if an empty layout has no
+    # coordinates to convert. The previous Undo is no longer current.
+    target = {"kind": "scale_migration", "config": converted, "layout": positions,
+              "scale_source": reference, "config_rev": cr + 1, "layout_rev": lr + 1,
+              "final_metadata": {**previous, "scale_migration_backup": reference}}
+    rollback = {"kind": "scale_migration_rollback", "config": config, "layout": layout,
+                "scale_source": reference, "config_rev": cr, "layout_rev": lr,
+                "final_metadata": previous}
+    try:
+        await _commit_pair(runtime, target, rollback)
+    except PairCommitFailure as err:
+        if err.recovery_pending:
+            raise
+        _LOGGER.warning("House Plan: coordinate migration failed; both stores restored")
+        return pair
+    except ImportFailure as err:
+        _LOGGER.warning("House Plan: coordinate migration rejected before writing (%s)", err.code)
+        return pair
+    return ResolvedStorePair(await runtime.config_store.async_load() or {},
+                             await runtime.store.async_load() or {},
+                             pair.recovered_kind or "scale_migration")
 
 
 async def async_resolve_pending_pair(runtime: HouseplanData) -> ResolvedStorePair:
@@ -637,8 +705,8 @@ async def async_resolve_pending_pair(runtime: HouseplanData) -> ResolvedStorePai
             return await async_converge_store_pair(runtime, target,
                 config_data=config_data,
                 layout_data=await runtime.store.async_load() or {})
-    if getattr(runtime, "marker_history", None) is not None:
-        runtime.marker_history.observe_identity({}, config_data.get("config") or {},
+    if (history := getattr(runtime, "marker_history", None)) is not None:
+        history.observe_identity({}, config_data.get("config") or {},
             exclude_session=getattr(runtime, "marker_history_owner", None))
     return ResolvedStorePair(config_data=config_data, layout_data=layout_data,
         recovered_kind=recovered_kind)

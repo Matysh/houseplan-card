@@ -19,6 +19,8 @@ const unknown = (reason) => ({ kind: 'unproven', reason });
 const stable = (commit, release) => ({ kind: 'stable', commit, release });
 const source = (path, symbol) => ({ path, symbol });
 const contractProofs = {
+  'centimetre-coordinates': ['tests_backend/test_coordinate_scale_migration.py', 'tests_backend/test_coordinate_scale_extras.py',
+    'tests_backend/test_plan_graph_scale_structure.py', 'tests_backend/test_ha_config_migrations.py'],
   'opening-features': ['test/opening-features.test.mjs', 'tests_backend/test_opening_features.py', 'tests_backend/test_opening_orientation.py', 'tests_backend/test_ha_import_export.py', 'tests_backend/test_ha_space_copy.py'],
   'external-screen-views': ['test/external-screen-views.test.mjs', 'tests_backend/test_external_screens.py', 'tests_backend/test_ha_external_screens_websocket.py'],
   'external-screen-projection': ['test/external-screen-views.test.mjs', 'tests_backend/test_external_screens.py', 'tests_backend/test_ha_external_screens_websocket.py'],
@@ -36,6 +38,7 @@ const contractProofs = {
   'unused-vacuum-options': ['tests_backend/test_validation.py', 'test/config-audit.test.mjs'],
 };
 const extraSelectors = {
+  'centimetre-coordinates': [{ path: ['spaces', '*', 'coordinate_version'], test: 'absent' }],
   'wall-model-chain': [{ path: ['model_version'], test: 'absent-or-below', value: 11 }],
   'space-font-scale': [{ path: ['spaces', '*', 'settings', 'card_font_scale'], test: 'present' }],
   'vacuum-map-calibration': [{ path: ['markers', '*', 'vacuum', 'calibration'], test: 'present' }],
@@ -56,6 +59,13 @@ const record = (id, fields, oldForm, newForm, anchors, since, migration, reason,
 });
 
 export const COMPATIBILITY_BRANCHES = Object.freeze([
+  record('centimetre-coordinates', [], 'per-space cell_cm, implicitly 5 when absent', 'coordinate_version:1 with fixed centimetre cells',
+    [source('custom_components/houseplan/core/scale_migration.py', 'normalize_pair'),
+      source('custom_components/houseplan/core/scale_structure.py', 'scale_structure'),
+      source('custom_components/houseplan/store.py', 'async_migrate_scale')],
+    unknown('Introduced by #1842; no published stable or sunset assigned.'),
+    'After the older decoders, rebase exact graph and dependent config/layout coordinates together; retain cell_cm:1 for readers.',
+    'Old installations and backups need their original scale. Keep the paired decoder and reject stale writes.'),
   record('opening-features', ['spaces[].openings[].opening_features'],
     'implicit two-leaf window or swing door/gate, parent contact/invert/flips',
     'optional strict v1 independent leaves/shades or motion/manual namespace; window v2 adds fixed, window/door, glazing and widths',
@@ -95,16 +105,18 @@ export const COMPATIBILITY_BRANCHES = Object.freeze([
     stable('fb382bfa11d4bf7bbd826c01ae7330757e836b90', 'v1.61.0'), 'v1 room-glow; explicit boolean wins', oldBackend),
   record('decor-width', ['spaces[].decor[].width'], 'width in render units', 'width_cm physical',
     [source('src/editors/decor/geometry.ts', 'decorStrokeCm/decorStrokeUnits'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
+      source('custom_components/houseplan/core/scale_extras.py', '_legacy_style'),
       source('custom_components/houseplan/core/config_migrations.py', '_scalars_v1')],
     stable('29fb9deb43f59f9c2477ae4b11391dc76b0efb15', 'v1.60.0'),
-    'v1 converts only exact representable 0.1..100cm; canonical positive value wins',
-    'Legal width:30 at cell_cm:1000 renders 7200cm; canonical width_cm is limited to100. Clamping changes the drawing. Retain unrepresentable subset and older-backend reader.'),
+    'Scalar v1 converts 0.1..100cm; the paired coordinate migration also preserves 0.0024..7200cm. Canonical width wins.',
+    'Keep older-backend readers; never clamp a converted width to the authoring range.'),
   record('decor-text-size', ['spaces[].decor[text].size', 'spaces[].decor[text].scale'], 'size:s|m|l or scale multiplier', 'size_cm physical',
     [source('src/logic.ts', 'decorTextScale'), source('src/plan-optimizer.ts', 'migrateLosslessly'),
+      source('custom_components/houseplan/core/scale_extras.py', '_legacy_style'),
       source('custom_components/houseplan/core/config_migrations.py', '_scalars_v1')],
     stable('29fb9deb43f59f9c2477ae4b11391dc76b0efb15', 'v1.60.0'),
-    'v1 converts exact representable 0.1..2000cm; explicit scale wins over size',
-    'Legal scale:20 with cell_cm:1000 needs96000cm, outside size_cm2000. Keep that subset and old-backend readers; do not use Optimize clamps during a transparent read.'),
+    'Scalar v1 converts 0.1..2000cm; the paired coordinate migration also preserves 0.072..96000cm and implicit fonts. Explicit scale wins over size.',
+    'Keep older-backend readers; never clamp a converted font to the authoring range.'),
   record('decor-live-link', ['spaces[].decor[text].entity', 'spaces[].decor[text].attr', 'spaces[].decor[text].unit'],
     'one entity/attr/unit + optional {} placeholder', 'inline {entity[:attribute]} references',
     [source('src/logic.ts', 'liveText'), source('src/houseplan-editor-runtime.ts', '_decorTextDialog'),
@@ -154,6 +166,7 @@ export const COMPATIBILITY_BRANCHES = Object.freeze([
     'Absent current keys intentionally inherit old value until explicit form Save. Keep read inheritance and rollback mirror; not an orphaned decoder.'),
   record('vacuum-map-calibration', ['markers[].vacuum.calibration'], 'map_id→matrix without source/space', 'explicit versioned map_routes',
     [source('src/vacuum-routes.ts', 'effectiveRoutes'), source('src/vacuum-route-edit.ts', 'convertLegacyRoutes'),
+      source('custom_components/houseplan/core/scale_extras.py', 'scale_marker_extras'),
       source('custom_components/houseplan/core/vacuum_routes.py', 'effective_routes')],
     unknown('A total replacement needs exact robot source/space evidence unavailable in a context-free old backup.'),
     'Existing explicit routing edit converts whole dictionary atomically after source proof',

@@ -176,6 +176,7 @@ export class DeviceCopyEditor {
       sent = true;
       const pos = canonicalizePosition({ ...position!, s: m.space });
       const request = { type: 'houseplan/marker/copy',
+        ...(h._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
         ...(this.history?.fields(true) || {}),
         position: pos, expected_config_rev: m.cr, expected_layout_rev: m.lr, source_id: source.id,
         source_binding: source.marker?.binding || `${source.bindingKind}:${source.bindingRef}`,

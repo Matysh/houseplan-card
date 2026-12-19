@@ -11,6 +11,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from test_wall_node_delete import CASES, fixture
 
 from custom_components.houseplan.const import CONF_ADMIN_ONLY, DOMAIN
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.import_export import (
     create_preview,
     get_candidate,
@@ -37,6 +38,14 @@ async def setup(hass, hass_ws_client, *, admin_only=True, source=None):
     assert saved["success"], saved
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     return entry, client, (await client.receive_json())["result"]
+
+
+def assert_migrated_reload(result, snapshot, layout=None):
+    """Setup fixtures are written after startup; first reload converts the stored pair."""
+    expected, positions = normalize_pair(snapshot["config"], layout or {})
+    assert result["config"] == expected
+    assert result["rev"] == snapshot["rev"] + 1
+    return positions
 
 
 def message(snapshot, **extra):
@@ -88,8 +97,10 @@ async def test_issue_1045_ws_atomic_concurrency_inverse_store_and_reload(hass, h
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reloaded = (await client.receive_json())["result"]
-    assert reloaded["config"] == after and reloaded["rev"] == redo["result"]["rev"]
-    assert (await runtime.store.async_load())["layout"] == unrelated_layout
+    positions = assert_migrated_reload(reloaded, redo["result"], unrelated_layout)
+    assert (await get_data(hass).store.async_load())["layout"] == positions == {
+        "legacy-untouched-device": {"s": "f", "x": 1, "y": 2, "k": 1.3},
+    }
 
 
 @pytest.mark.parametrize("kind", ["full", "space"])
@@ -142,6 +153,11 @@ async def test_issue_1045_accepted_delete_export_import_roundtrip(
     )
     imported_id = "f" if kind == "full" else preview["preview"]["space_id"]
     imported = next(space for space in prepared["spaces"] if space["id"] == imported_id)
+    assert imported["coordinate_version"] == imported["cell_cm"] == 1
+    # This fixture is in legacy 5 cm units. The new copy is in centimetres;
+    # absolute wall thickness and dimensionless host parameters are unchanged.
+    expected_wall = {**source_space["partitions"][0], "b": [10, 0]}
+    expected_opening = {**source_space["openings"][0], "x": 7.5, "length": 1}
     if kind == "space":
         assert imported_id != "f"
         assert next(space for space in prepared["spaces"] if space["id"] == "f") == current_space
@@ -149,16 +165,16 @@ async def test_issue_1045_accepted_delete_export_import_roundtrip(
         assert imported["openings"][0]["id"] != source_space["openings"][0]["id"]
     else:
         assert len(prepared["spaces"]) == 1
-        assert imported["partitions"] == source_space["partitions"]
+        assert imported["partitions"] == [expected_wall]
         assert imported["wall_segments"] == source_space["wall_segments"]
-        assert imported["openings"] == source_space["openings"]
+        assert imported["openings"] == [expected_opening]
     assert [{key: value for key, value in wall.items() if key != "id"}
             for wall in imported["partitions"]] == [
-        {key: value for key, value in wall.items() if key != "id"} for wall in source_space["partitions"]
+        {key: value for key, value in expected_wall.items() if key != "id"}
     ]
     opening = imported["openings"][0]
     assert {key: value for key, value in opening.items() if key not in {"id", "host"}} == {
-        key: value for key, value in source_space["openings"][0].items() if key not in {"id", "host"}
+        key: value for key, value in expected_opening.items() if key not in {"id", "host"}
     }
     assert opening["host"] == {"kind": "partition", "id": imported["partitions"][0]["id"], "t": .75, "tq": ["3", "4"]}
     assert imported["rooms"] == source_space["rooms"]
@@ -187,8 +203,13 @@ async def test_issue_1045_accepted_delete_export_import_roundtrip(
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reloaded = await client.receive_json()
-    assert reloaded["success"] and reloaded["result"]["config"] == prepared
-    assert reloaded["result"]["rev"] == applied["result"]["config_rev"]
+    # The unmodified original in a copy import only migrates on next startup.
+    result = reloaded["result"]
+    if kind == "space":
+        prepared, _ = normalize_pair(prepared, prepared_layout)
+        assert next(s for s in prepared["spaces"] if s["id"] == imported_id) == imported
+    assert reloaded["success"] and result["config"] == prepared
+    assert result["rev"] == applied["result"]["config_rev"] + (kind == "space")
 
 
 @pytest.mark.parametrize(("group", "admin_only", "allowed"), [
@@ -216,7 +237,7 @@ async def test_issue_1045_ws_real_acl_and_projected_capability(hass, hass_ws_cli
 
 
 @pytest.mark.parametrize("bad", [
-    {"space_id": "foreign"}, {"intent": {"point": [0, 0]}}, {"intent": {"point": [5001, 0]}},
+    {"space_id": "foreign"}, {"intent": {"point": [0, 0]}}, {"intent": {"point": [5_000_001, 0]}},
     {"intent": {"point": [True, 0]}}, {"intent": {"point": [1, 0], "candidate": {}}},
     {"expected_rev": 0}, {"candidate": {}}, {"direction": "undo", "before_space": {"id": "foreign"}},
 ])
@@ -227,7 +248,7 @@ async def test_issue_1045_ws_negative_input_never_advances_storage_or_revision(h
     answer = await client.receive_json()
     assert not answer["success"], answer
     point = bad.get("intent", {}).get("point", [])
-    if point and (type(point[0]) is bool or abs(point[0]) > 5000):
+    if point and (type(point[0]) is bool or abs(point[0]) > 5_000_000):
         assert answer["error"]["code"] == "invalid_plan_graph"
     else:
         assert answer["error"]["code"] in {"node_delete_unsafe", "node_delete_degree", "conflict", "invalid_format"}

@@ -19,7 +19,7 @@ from custom_components.houseplan.import_export import (
     parse_document,
     prepare_apply,
 )
-from tests_backend.test_ha_import_export import _config
+from tests_backend.test_ha_import_export import _config, legacy_shape_cm
 
 
 @pytest.fixture(autouse=True)
@@ -97,7 +97,7 @@ def test_six_kind_group_results_round_trip_without_group_schema(tmp_path, mode):
     # One-space import allocates new IDs by its existing contract; all payload
     # fields, relative order, shared asset identity and optional absence survive.
     assert [{k: v for k, v in row.items() if k != "id"} for row in actual] == [
-        {k: v for k, v in row.items() if k != "id"} for row in expected
+        {k: v for k, v in legacy_shape_cm(row).items() if k != "id"} for row in expected
     ]
     assert len({row["id"] for row in actual}) == 6
     assert all("group" not in row and "selected" not in row for row in actual)

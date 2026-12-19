@@ -1,6 +1,9 @@
 /** Exact structural arithmetic. Floats are source decoders / render projections only. */
 import { authoredLatticeIndex } from './authored-grid';
-export const EXACT_BITS = 4096;
+import { CANVAS_LIMIT } from './canvas-constants';
+// Legacy decimal cell conversion, including quadratic predicates (#1842).
+export const EXACT_BITS = 4096 + 2 * 64;
+const INTEGER_CHARS = Math.ceil(EXACT_BITS * Math.LOG10E * Math.LN2) + 1;
 export type ExactRational = [string, string];
 export interface Exact { readonly n: bigint; readonly d: bigint }
 export type ExactPoint = readonly [Exact, Exact];
@@ -41,7 +44,7 @@ export function parseDecimal(value: number | string): Exact {
 }
 const integer = (s: unknown): bigint => {
   if (typeof s !== 'string' || !/^(?:0|-?[1-9]\d*)$/.test(s)) throw new PlanExactError('format', 'integer');
-  if (s.length > 1235) throw new PlanExactError('resource');
+  if (s.length > INTEGER_CHARS) throw new PlanExactError('resource');
   return BigInt(s);
 };
 export function decodeRational(input: unknown): Exact {
@@ -116,14 +119,16 @@ export function readAuthoredPoint(p: readonly number[]): ExactPoint {
   return checkedPoint([coordinate(p[0]), coordinate(p[1])]);
 }
 export function checkedPoint(p: ExactPoint): ExactPoint {
-  const limit = exact(5000n);
+  const limit = exact(BigInt(CANVAS_LIMIT));
   if (p.some(q => cmp(q, limit) > 0 || cmp(q, neg(limit)) < 0)) throw new PlanExactError('range');
   return p;
 }
 export function encodePoint(p: ExactPoint): GraphPoint {
   checkedPoint(p);
-  const x = mul(p[0], exact(240n)), y = mul(p[1], exact(240n));
-  return x.d === 1n && y.d === 1n ? ['l', x.n.toString(), y.n.toString()]
+  // Checking lattice membership must not overflow a valid rational near
+  // the wire bit limit. Only materialize the indices for lattice points.
+  const x = p[0].n * 240n, y = p[1].n * 240n;
+  return x % p[0].d === 0n && y % p[1].d === 0n ? ['l', (x / p[0].d).toString(), (y / p[1].d).toString()]
     : ['q', p[0].n.toString(), p[0].d.toString(), p[1].n.toString(), p[1].d.toString()];
 }
 export function decodePoint(p: unknown): ExactPoint {

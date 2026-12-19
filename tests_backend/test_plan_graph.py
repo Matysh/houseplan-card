@@ -54,7 +54,7 @@ def test_exact_crossing_and_correct_binary64_projection_survive_100_round_trips(
 
 @pytest.mark.parametrize("bad", [["l", "-0", "0"], ["l", "01", "0"],
     ["q", "2", "6", "1", "3"], ["q", "1", "-3", "1", "3"],
-    ["q", "1", "240", "0", "1"], ["l", "1200001", "0"],
+    ["q", "1", "240", "0", "1"], ["l", "1200000001", "0"],
     ["l", "1" * 2000, "0"]])
 def test_reject_noncanonical_or_unbounded_wire(bad):
     with pytest.raises(GraphError):

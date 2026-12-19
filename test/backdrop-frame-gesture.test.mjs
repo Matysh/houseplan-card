@@ -93,8 +93,8 @@ test('#861 backdrop: reset removes precisely six transform fields and keeps unre
 
 test('#861 backdrop: apply keeps precision, limits, legacy deletion and existing zero-angle representation', () => {
   const s = setup({ plan_scale: 4 });
-  s.owner.apply(.123456789, .987654321, .0001, 200, 360);
-  assert.deepEqual([s.plan.plan_x, s.plan.plan_y, s.plan.plan_scale_x, s.plan.plan_scale_y], [.123457, .987654, .01, 100]);
+  s.owner.apply(.123456789, .987654321, .0001, 100_001, 360);
+  assert.deepEqual([s.plan.plan_x, s.plan.plan_y, s.plan.plan_scale_x, s.plan.plan_scale_y], [.123457, .987654, .001, 100_000]);
   assert.equal('plan_scale' in s.plan, false); assert.equal('plan_angle' in s.plan, false);
   assert.equal(s.calls.invalidations, 1); assert.deepEqual(s.calls.publish, ['move']);
 });

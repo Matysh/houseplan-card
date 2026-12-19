@@ -52,6 +52,7 @@ test('a fresh space is a complete empty v8/v9 wall-model document (#324)', () =>
   assert.deepEqual(createEmptySpaceConfig('floor', 'Ground floor'), {
     id: 'floor',
     title: 'Ground floor',
+    coordinate_version: 1, cell_cm: 1,
     plan_url: null,
     view_box: [0, 0, 1, 1],
     rooms: [],

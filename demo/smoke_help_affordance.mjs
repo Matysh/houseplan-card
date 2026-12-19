@@ -365,7 +365,7 @@ const onboardingHelp = await onboarding.page.evaluate(async () => {
   const card = window.__card;
   const root = card.renderRoot;
   const keys = [
-    'space.cell_cm.help', 'space.zero_wall_style.help', 'space.bg_mode.help',
+    'space.zero_wall_style.help', 'space.bg_mode.help',
     'space.north.help', 'space.fill_mode.help',
   ];
   const help = (key) => root.querySelector(`hp-help[data-help-key="${key}"]`);
@@ -388,7 +388,7 @@ const onboardingHelp = await onboarding.page.evaluate(async () => {
     fillMode: card._spaceDialog?.fillMode,
   });
   return {
-    inventory: keys.every((key) => !!help(key)?.shadowRoot?.querySelector('.trigger')),
+    inventory: !help('space.cell_cm.help') && keys.every((key) => !!help(key)?.shadowRoot?.querySelector('.trigger')),
     selectedHelpOpened: zeroWallHelp?.shadowRoot
       ?.querySelector('.trigger')?.getAttribute('aria-expanded') === 'true',
     readOnly: before === after,

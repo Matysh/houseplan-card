@@ -7,6 +7,7 @@ from dataclasses import dataclass as dataclass
 from typing import Any as Any
 
 from . import wall_node_move as graph
+from .constants import CANVAS_LIMIT
 from .coordinate_canonicalization import (
     canonicalize_config_geometry as canonicalize_config_geometry,
 )
@@ -30,7 +31,7 @@ class NodeDeleteError(ValueError):
 
 def _bounded(point):
     return isinstance(point, list) and len(point) == 2 and all(
-        not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(v) and abs(v) <= 5000
+        not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(v) and abs(v) <= CANVAS_LIMIT
         for v in point)
 
 
@@ -333,8 +334,8 @@ def _host_baseline(current: dict[str, Any], candidate: dict[str, Any], space_id:
     if source.get("plan_graph") is not None:
         from .graph_node_write import node_identity
         from .plan_graph_exact import to_numbers
-        identity, index = node_identity(source, intent)
-        diagnostic_intent = {"point": to_numbers(index.points[identity])}
+        node_id, index = node_identity(source, intent)
+        diagnostic_intent = {"point": to_numbers(index.points[node_id])}
     _, keep, drop, _, _, _ = _deletion(source, diagnostic_intent)
     baseline = copy.deepcopy(current)
     def identity(opening):

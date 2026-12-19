@@ -34,6 +34,7 @@ from typing import Any as Any
 
 import voluptuous as vol
 
+from .constants import CANVAS_LIMIT as CANVAS_LIMIT
 from .led_strip_inventory import iter_led_strips as _strips
 from .led_strip_inventory import led_strip_counts as led_strip_counts
 
@@ -76,7 +77,6 @@ MAX_LED_STRIPS = 50
 MAX_LED_POINTS = 50
 LED_ID_MAX = 64
 LED_MARKER_MAX = 500
-CANVAS_LIMIT = 5000.0
 
 LED_KEY = "led_strips"
 

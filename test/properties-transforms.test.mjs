@@ -21,7 +21,8 @@ test('#931 image ratio lock is atomic and all resizes preserve centre, angle, fl
   const free = patchDecorProperties(locked, 'w', 240, 5);
   assert.equal(free.h, .2);
   assert.equal(patchDecorProperties(image, 'h', -1, 5, .5), null);
-  assert.equal(patchDecorProperties(image, 'w', 25001, 5), null);
+  assert.equal(patchDecorProperties(image, 'w', 25_000_000, 5).w, 25_000_000 / 1200);
+  assert.equal(patchDecorProperties(image, 'w', 25_000_001, 5), null);
 });
 
 test('#931 rect size uses the native size lattice without re-snapping its fixed centre', () => {
@@ -52,18 +53,24 @@ test('#931 backdrop numeric coordinates are transformed centre, size preserves c
   assert.equal(rect.x + rect.w/2, 600);
   assert.equal(Object.hasOwn(patchBackdropProperties({}, 'x', 720, 5), 'plan_opacity'), false);
   assert.equal(patchBackdropProperties(plan, 'w', 1, 5), null);
+  assert.equal(patchBackdropProperties(plan, 'w', 1.2, 5).plan_scale_x, .001);
+  assert.equal(patchBackdropProperties(plan, 'w', 120_000_000, 5).plan_scale_x, 100_000);
+  assert.equal(patchBackdropProperties(plan, 'w', 120_000_001, 5), null);
   assert.equal(patchBackdropProperties(plan, 'opacity', 1.01, 5), null);
   assert.equal(planRect({ plan_opacity: 0 }).opacity, 0);
   assert.equal(Object.hasOwn(planRect({}), 'opacity'), false);
 });
 
-test('#931 infinite-canvas limits are normalized units, not a new 5000-render-unit border',()=>{
+test('#931 infinite-canvas limits are normalized units, not render units',()=>{
+  const maxCm = 5_000_000 * 240 * 5;
   const text={id:'t',kind:'text',x:0,y:0,text:'Text'};
   assert.equal(patchDecorProperties(text,'x',12000,5).x,10);
-  assert.equal(patchDecorProperties(text,'x',6000001,5),null);
+  assert.equal(patchDecorProperties(text,'x',maxCm,5).x,5_000_000);
+  assert.equal(patchDecorProperties(text,'x',maxCm+1,5),null);
   const stair={id:'s',kind:'straight',x:0,y:0,length:.2,width:.1,angle:0,direction:'forward'};
   assert.equal(patchStairProperties(stair,'y',-12000,5).y,-10);
-  assert.equal(patchStairProperties(stair,'y',-6000001,5),null);
+  assert.equal(patchStairProperties(stair,'y',-maxCm,5).y,-5_000_000);
+  assert.equal(patchStairProperties(stair,'y',-maxCm-1,5),null);
   assert.ok(patchBackdropProperties({},'x',12000,5));
 });
 

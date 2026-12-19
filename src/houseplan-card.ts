@@ -3711,6 +3711,7 @@ export class HouseplanCard extends LitElement {
   /** #51: custom-image protocol capability from config/get; fail closed. */
   private _haDecorAssetsApi: number | null = null;
   private _haModelAssetsApi: number | null = null;
+  private _haCoordinateApi: number | null = null;
   private _haSummaryPanelApi: number | null = null;
   private _haExternalScreensApi: number | null = null;
   private _haExternalScreensEventsApi: number | null = null;
@@ -8231,6 +8232,7 @@ export class HouseplanCard extends LitElement {
           const writeHass = this.planHost;
           response = await sendHouseplanWrite(writeHass, {
             type: 'houseplan/layout/update', device_id: deviceId, pos,
+            ...(this._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
           }, { isCurrent });
         }
         if (!isCurrent()) throw Object.assign(new Error('config authority changed'), { code: 'context-changed' });
@@ -11323,6 +11325,7 @@ export class HouseplanCard extends LitElement {
         ...(this._haSceneHeightsApi === 1
           ? { scene_heights_api: this._haOpeningSpanHeightApi === 1 ? 3 : this._haOpeningHeightDefaultsApi === 1 ? 2 : 1 } : {}),
         ...(this._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
+        ...(this._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
         ...(this._haFurnitureWorkstationApi ? { furniture_workstation_api: this._haFurnitureWorkstationApi } : {}),
         ...(graph_change ? {graph_change} : {}),
         ...(contactLayout?{contact_layout:contactLayout}:{}),

@@ -1,4 +1,4 @@
-// Issue #239: defaults, unit projection and lossless canonical cell_cm edits.
+// #1842: fixed centimetres for new/migrated spaces. #239: lossless legacy edits.
 import { launch, checkAll, finish } from './serve.mjs';
 
 const { page, browser } = await launch({ width: 920, height: 820 });
@@ -40,6 +40,14 @@ const out = await page.evaluate(async () => {
       touched: card._spaceDialog?.cellCmTouched,
     };
   };
+  const automaticScale = () => {
+    const dialog = root().querySelector('hp-dialog[data-kind="space"]');
+    return !!dialog?.querySelector('input[data-field$="-title"]')
+      && !dialog.querySelector('[id$="-cell-cm"], [data-help-key="space.cell_cm.help"]')
+      && card._spaceDialog?.cellCm === 1;
+  };
+  const savedCm = title => card._serverCfg.spaces.some(space =>
+    space.title === title && space.coordinate_version === 1 && space.cell_cm === 1);
   const openCreate = async () => {
     card._spaceDialog = null;
     card._openSpaceDialog('create');
@@ -49,7 +57,7 @@ const out = await page.evaluate(async () => {
     card._spaceDialog = { ...card._spaceDialog, title, source: 'draw' };
     await card._saveSpaceDialog();
     await update();
-    return card._serverCfg.spaces.find((space) => space.title === title)?.cell_cm;
+    return savedCm(title);
   };
   const saveImportPair = async (prefix) => {
     card._spaceDialog = null;
@@ -57,43 +65,40 @@ const out = await page.evaluate(async () => {
     card._importTotal = 2;
     card._openNextImport();
     await update();
-    const firstDraft = card._spaceDialog?.cellCm;
+    const firstDraft = automaticScale();
     card._spaceDialog = { ...card._spaceDialog, source: 'draw' };
     await card._saveSpaceDialog();
     await update();
-    const secondDraft = card._spaceDialog?.cellCm;
+    const secondDraft = automaticScale();
     card._spaceDialog = { ...card._spaceDialog, source: 'draw' };
     await card._saveSpaceDialog();
     await update();
-    return {
-      drafts: [firstDraft, secondDraft],
-      saved: [`${prefix} A`, `${prefix} B`].map((title) =>
-        card._serverCfg.spaces.find((space) => space.title === title)?.cell_cm),
-    };
+    return firstDraft && secondDraft && [`${prefix} A`, `${prefix} B`].every(savedCm);
   };
 
   await setLocale('km', 'en');
   await openCreate();
-  const metricEn = fieldState();
-  const metricCanonicalBeforeLanguage = card._spaceDialog.cellCm;
+  const metricEn = !card._imperial && automaticScale();
   await setLocale('km', 'ru');
-  const metricRu = fieldState();
-  const metricLanguageLossless = card._spaceDialog.cellCm === metricCanonicalBeforeLanguage;
+  const metricRu = automaticScale();
   await setLocale('km', 'en');
   const metricManualSaved = await saveCreate('Scale metric manual');
   const metricFloors = await saveImportPair('Scale metric floor');
 
   await setLocale('mi', 'en');
   await openCreate();
-  const imperialEn = fieldState();
-  const input = root().querySelector('hp-dialog #space-cell-cm, hp-dialog #onboarding-space-cell-cm');
-  input.value = '2';
-  input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-  await update();
-  const imperialInput = fieldState();
-  await openCreate();
+  const imperialEn = card._imperial && automaticScale();
   const imperialManualSaved = await saveCreate('Scale imperial manual');
   const imperialFloors = await saveImportPair('Scale imperial floor');
+
+  const migrated = card._serverCfg.spaces.find(space => space.title === 'Scale metric manual');
+  card._openSpaceDialog('edit', migrated.id);
+  await update();
+  const migratedEdit = automaticScale();
+  card._spaceDialog = { ...card._spaceDialog, title: 'Renamed in imperial' };
+  await card._saveSpaceDialog();
+  await update();
+  const migratedSaved = savedCm('Renamed in imperial');
 
   const exact = 3.141592653589793;
   card._serverCfg.spaces.push(
@@ -124,25 +129,26 @@ const out = await page.evaluate(async () => {
   const existingFraction = await editAndSave('scale-existing-fraction', true);
   const existingMissing = await editAndSave('scale-existing-missing');
 
+  card._openSpaceDialog('edit', 'scale-existing-five');
+  await update();
+  const input = root().querySelector('hp-dialog #space-cell-cm');
+  input.value = '2';
+  input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  await update();
+  const imperialInput = fieldState();
+
   return {
-    metricEnglishField: metricEn.value === '1' && metricEn.min === '0.1'
-      && metricEn.max === '1000' && metricEn.unit === 'cm per cell'
-      && metricEn.canonical === 1 && metricEn.touched === false,
-    metricRussianField: metricRu.value === '1' && metricRu.unit === 'см на клетку',
-    metricLanguageRerenderKeepsCanonical: metricLanguageLossless,
-    metricManualCreateStoresOneCm: metricManualSaved === 1,
-    metricFloorImportUsesOneCm: JSON.stringify(metricFloors) === JSON.stringify({
-      drafts: [1, 1], saved: [1, 1],
-    }),
-    imperialEnglishField: imperialEn.value === '1' && imperialEn.min === '0.03937'
-      && imperialEn.max === '393.700787' && imperialEn.unit === 'in per cell'
-      && imperialEn.canonical === 2.54 && imperialEn.touched === false,
+    metricAutomaticAcrossLanguages: metricEn && metricRu,
+    metricManualCreateStoresOneCm: metricManualSaved,
+    metricFloorImportUsesOneCm: metricFloors,
+    imperialAutomatic: imperialEn,
+    imperialManualCreateStoresOneCm: imperialManualSaved,
+    imperialFloorImportUsesOneCm: imperialFloors,
+    migratedEditKeepsOneCm: migratedEdit && migratedSaved,
+    legacyImperialField: existingFive.opened.min === '0.03937'
+      && existingFive.opened.max === '393.700787' && existingFive.opened.unit === 'in per cell',
     imperialInputConvertsToCanonicalCm: imperialInput.value === '2'
       && imperialInput.canonical === 5.08 && imperialInput.touched === true,
-    imperialManualCreateStoresOneInch: imperialManualSaved === 2.54,
-    imperialFloorImportUsesOneInch: JSON.stringify(imperialFloors) === JSON.stringify({
-      drafts: [2.54, 2.54], saved: [2.54, 2.54],
-    }),
     existingFiveUntouchedIsLossless: existingFive.opened.value === '1.968504'
       && existingFive.opened.touched === false && existingFive.saved === 5,
     existingFractionUntouchedIsLossless: existingFraction.opened.value === '1.236848'

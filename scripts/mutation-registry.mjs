@@ -12883,20 +12883,20 @@ const MUTANT_DEFINITIONS = [
       + 'would preserve the defect for every new plan (#239)',
     patches: [{
       file: 'src/grid-scale.ts',
-      find: '  return imperial ? GRID_IMPERIAL_CELL_CM : 1;',
-      replace: '  return imperial ? GRID_IMPERIAL_CELL_CM : 5;',
+      find: 'export function newSpaceCellCm(_imperial: boolean): number {\n  return 1;',
+      replace: 'export function newSpaceCellCm(_imperial: boolean): number {\n  return _imperial ? 1 : 5;',
     }],
   },
   {
     id: 'grid-scale-imperial-default-wrong',
     guard: 'npx tsc -p tsconfig.test.json && node scripts/fix-test-build.mjs '
       + '&& node --test --test-name-pattern="new-space defaults" test/grid-scale.test.mjs',
-    because: 'one imperial grid point means exactly one inch (2.54 canonical centimetres), '
-      + 'not one centimetre (#239)',
+    because: 'imperial presentation must not restore the former 2.54 cm storage scale '
+      + 'for new spaces (#1842)',
     patches: [{
       file: 'src/grid-scale.ts',
-      find: '  return imperial ? GRID_IMPERIAL_CELL_CM : 1;',
-      replace: '  return imperial ? 1 : 1;',
+      find: 'export function newSpaceCellCm(_imperial: boolean): number {\n  return 1;',
+      replace: 'export function newSpaceCellCm(_imperial: boolean): number {\n  return _imperial ? GRID_IMPERIAL_CELL_CM : 1;',
     }],
   },
   {
@@ -12920,8 +12920,8 @@ const MUTANT_DEFINITIONS = [
       + 'not replace the exact canonical centimetre value (#239)',
     patches: [{
       file: 'src/houseplan-editor-runtime.ts',
-      find: '      sp.cell_cm = cellCm;',
-      replace: '      sp.cell_cm = Number(d.cellCmInput) * (this.host._imperial ? 2.54 : 1);',
+      find: "      sp.cell_cm = d.mode === 'create' ? 1 : cellCm;",
+      replace: "      sp.cell_cm = d.mode === 'create' ? 1 : this.host._imperial ? Number(d.cellCmInput) * 2.54 : cellCm;",
     }],
   },
   {

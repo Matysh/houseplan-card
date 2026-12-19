@@ -1,0 +1,1073 @@
+[
+  {
+    "before": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {"id":"west","name":"west","poly":[[-0.16666666666666666,-0.125],[0,-0.125],[0,0.125],[-0.16666666666666666,0.125]]},
+              {"id":"east","name":"east","poly":[[0,-0.125],[0.16666666666666666,-0.125],[0.16666666666666666,0.125],[0,0.125]]}
+            ],
+            "view_box": [-0.25,-0.16666666666666666,0.5,0.3333333333333333],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -0.26666666666666666,
+            "plan_y": -0.4083333333333333,
+            "plan_scale_x": 0.5333333333333333,
+            "plan_scale_y": 0.6333333333333333
+          }
+        ],
+        "settings": {},
+        "markers": []
+      },
+      {"rl_west":{"x":-0.07083333333333333,"y":-0.016666666666666666,"s":"floor"},"rl_east":{"x":0.0625,"y":0.029166666666666667,"s":"floor"}}
+    ],
+    "after": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {
+                "id": "east",
+                "name": "east",
+                "poly": [[0,-0.625],[0.8333333333333334,-0.625],[0.8333333333333334,0.625],[0,0.625]],
+                "wall_ids": ["wall-saqvcbps5optzzbgjpy4","wall-zw74c5mwitv4om2nnibg","wall-zn43okbazfxxgqiinkuq","wall-2ogmx4ykitz4qqkx6sn5"]
+              },
+              {
+                "id": "west",
+                "name": "west",
+                "poly": [[-0.8333333333333334,-0.625],[0,-0.625],[0,0.625],[-0.8333333333333334,0.625]],
+                "wall_ids": ["wall-gojmc4wrrqtq4waw4zun","wall-2ogmx4ykitz4qqkx6sn5","wall-qjy42ohslqibsjasznzn","wall-s3ttudjermb2g53egz45"]
+              }
+            ],
+            "view_box": [-1.25,-0.8333333333333333,2.5,1.6666666666666665],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -1.3333333333333333,
+            "plan_y": -1.0416666666666665,
+            "plan_scale_x": 2.6666666666666665,
+            "plan_scale_y": 3.1666666666666665,
+            "cell_cm": 1,
+            "plan_graph": {
+              "version": 1,
+              "nodes": [
+                {"id":"n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-30%5C%22%5D%22%5D","p":["l","0","-150"]},
+                {"id":"n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%2230%5C%22%5D%22%5D","p":["l","0","150"]},
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","200","-150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","200","150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","-200","-150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","-200","150"]
+                }
+              ],
+              "edges": [
+                {
+                  "id": "wall-2ogmx4ykitz4qqkx6sn5",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-30%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%2230%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-gojmc4wrrqtq4waw4zun",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-30%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-qjy42ohslqibsjasznzn",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%2230%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-s3ttudjermb2g53egz45",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-saqvcbps5optzzbgjpy4",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-30%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-zn43okbazfxxgqiinkuq",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%2230%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-zw74c5mwitv4om2nnibg",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                }
+              ],
+              "rooms": [
+                {
+                  "room": "east",
+                  "edges": [
+                    {"kind":"wall","id":"wall-saqvcbps5optzzbgjpy4","reverse":false},
+                    {"kind":"wall","id":"wall-zw74c5mwitv4om2nnibg","reverse":false},
+                    {"kind":"wall","id":"wall-zn43okbazfxxgqiinkuq","reverse":true},
+                    {"kind":"wall","id":"wall-2ogmx4ykitz4qqkx6sn5","reverse":true}
+                  ]
+                },
+                {
+                  "room": "west",
+                  "edges": [
+                    {"kind":"wall","id":"wall-gojmc4wrrqtq4waw4zun","reverse":false},
+                    {"kind":"wall","id":"wall-2ogmx4ykitz4qqkx6sn5","reverse":false},
+                    {"kind":"wall","id":"wall-qjy42ohslqibsjasznzn","reverse":true},
+                    {"kind":"wall","id":"wall-s3ttudjermb2g53egz45","reverse":true}
+                  ]
+                }
+              ],
+              "dependencies": []
+            },
+            "wall_segments": [
+              {"id":"wall-2ogmx4ykitz4qqkx6sn5","a":[0,-0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-gojmc4wrrqtq4waw4zun","a":[-0.8333333333333334,-0.625],"b":[0,-0.625],"cm":0},
+              {"id":"wall-qjy42ohslqibsjasznzn","a":[-0.8333333333333334,0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-s3ttudjermb2g53egz45","a":[-0.8333333333333334,-0.625],"b":[-0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-saqvcbps5optzzbgjpy4","a":[0,-0.625],"b":[0.8333333333333334,-0.625],"cm":0},
+              {"id":"wall-zn43okbazfxxgqiinkuq","a":[0,0.625],"b":[0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-zw74c5mwitv4om2nnibg","a":[0.8333333333333334,-0.625],"b":[0.8333333333333334,0.625],"cm":0}
+            ],
+            "partitions": [],
+            "walls": [],
+            "coordinate_version": 1
+          }
+        ],
+        "settings": {},
+        "markers": [],
+        "model_version": 11
+      },
+      {"rl_west":{"x":-0.35416666666666663,"y":-0.08333333333333333,"s":"floor"},"rl_east":{"x":0.3125,"y":0.14583333333333334,"s":"floor"}}
+    ]
+  },
+  {
+    "before": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {"id":"west","name":"west","poly":[[-0.8333333333333334,-0.625],[0,-0.625],[0,0.625],[-0.8333333333333334,0.625]]},
+              {"id":"east","name":"east","poly":[[0,-0.625],[0.8333333333333334,-0.625],[0.8333333333333334,0.625],[0,0.625]]}
+            ],
+            "cell_cm": 1,
+            "view_box": [-1.25,-0.8333333333333334,2.5,1.6666666666666667],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -1.3333333333333333,
+            "plan_y": -1.0416666666666665,
+            "plan_scale_x": 2.6666666666666665,
+            "plan_scale_y": 3.1666666666666665
+          }
+        ],
+        "settings": {},
+        "markers": []
+      },
+      {"rl_west":{"x":-0.3541666666666667,"y":-0.08333333333333333,"s":"floor"},"rl_east":{"x":0.3125,"y":0.14583333333333334,"s":"floor"}}
+    ],
+    "after": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {
+                "id": "east",
+                "name": "east",
+                "poly": [[0,-0.625],[0.8333333333333334,-0.625],[0.8333333333333334,0.625],[0,0.625]],
+                "wall_ids": ["wall-v5rl3bllcutpq5fb5ajq","wall-i77uvypv56wlsqjdfyp3","wall-pyujfkpvwyfveo7eclsm","wall-knxnfea3b56ney6rcqca"]
+              },
+              {
+                "id": "west",
+                "name": "west",
+                "poly": [[-0.8333333333333334,-0.625],[0,-0.625],[0,0.625],[-0.8333333333333334,0.625]],
+                "wall_ids": ["wall-n4ldlcwkbg42m6u5i5aa","wall-knxnfea3b56ney6rcqca","wall-bxr723sjcvq4o3zjwluj","wall-zkuosv3uuv32ukapkkmm"]
+              }
+            ],
+            "cell_cm": 1,
+            "view_box": [-1.25,-0.8333333333333334,2.5,1.6666666666666667],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -1.3333333333333333,
+            "plan_y": -1.0416666666666665,
+            "plan_scale_x": 2.6666666666666665,
+            "plan_scale_y": 3.1666666666666665,
+            "plan_graph": {
+              "version": 1,
+              "nodes": [
+                {"id":"n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-150%5C%22%5D%22%5D","p":["l","0","-150"]},
+                {"id":"n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22150%5C%22%5D%22%5D","p":["l","0","150"]},
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%22-5%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","200","-150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%225%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","200","150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%22-5%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","-200","-150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%225%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","-200","150"]
+                }
+              ],
+              "edges": [
+                {
+                  "id": "wall-bxr723sjcvq4o3zjwluj",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%225%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22150%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-i77uvypv56wlsqjdfyp3",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%22-5%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%225%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-knxnfea3b56ney6rcqca",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-150%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22150%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-n4ldlcwkbg42m6u5i5aa",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%22-5%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-150%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-pyujfkpvwyfveo7eclsm",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22150%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%225%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-v5rl3bllcutpq5fb5ajq",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-150%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%22-5%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-zkuosv3uuv32ukapkkmm",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%22-5%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%225000000000000000%5C%22%2C%5C%225%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                }
+              ],
+              "rooms": [
+                {
+                  "room": "east",
+                  "edges": [
+                    {"kind":"wall","id":"wall-v5rl3bllcutpq5fb5ajq","reverse":false},
+                    {"kind":"wall","id":"wall-i77uvypv56wlsqjdfyp3","reverse":false},
+                    {"kind":"wall","id":"wall-pyujfkpvwyfveo7eclsm","reverse":true},
+                    {"kind":"wall","id":"wall-knxnfea3b56ney6rcqca","reverse":true}
+                  ]
+                },
+                {
+                  "room": "west",
+                  "edges": [
+                    {"kind":"wall","id":"wall-n4ldlcwkbg42m6u5i5aa","reverse":false},
+                    {"kind":"wall","id":"wall-knxnfea3b56ney6rcqca","reverse":false},
+                    {"kind":"wall","id":"wall-bxr723sjcvq4o3zjwluj","reverse":true},
+                    {"kind":"wall","id":"wall-zkuosv3uuv32ukapkkmm","reverse":true}
+                  ]
+                }
+              ],
+              "dependencies": []
+            },
+            "wall_segments": [
+              {"id":"wall-bxr723sjcvq4o3zjwluj","a":[-0.8333333333333334,0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-i77uvypv56wlsqjdfyp3","a":[0.8333333333333334,-0.625],"b":[0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-knxnfea3b56ney6rcqca","a":[0,-0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-n4ldlcwkbg42m6u5i5aa","a":[-0.8333333333333334,-0.625],"b":[0,-0.625],"cm":0},
+              {"id":"wall-pyujfkpvwyfveo7eclsm","a":[0,0.625],"b":[0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-v5rl3bllcutpq5fb5ajq","a":[0,-0.625],"b":[0.8333333333333334,-0.625],"cm":0},
+              {"id":"wall-zkuosv3uuv32ukapkkmm","a":[-0.8333333333333334,-0.625],"b":[-0.8333333333333334,0.625],"cm":0}
+            ],
+            "partitions": [],
+            "walls": [],
+            "coordinate_version": 1
+          }
+        ],
+        "settings": {},
+        "markers": [],
+        "model_version": 11
+      },
+      {"rl_west":{"x":-0.3541666666666667,"y":-0.08333333333333333,"s":"floor"},"rl_east":{"x":0.3125,"y":0.14583333333333334,"s":"floor"}}
+    ]
+  },
+  {
+    "before": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {
+                "id": "west",
+                "name": "west",
+                "poly": [[-0.32808398950131235,-0.24606299212598423],[0,-0.24606299212598423],[0,0.24606299212598423],[-0.32808398950131235,0.24606299212598423]]
+              },
+              {
+                "id": "east",
+                "name": "east",
+                "poly": [[0,-0.24606299212598423],[0.32808398950131235,-0.24606299212598423],[0.32808398950131235,0.24606299212598423],[0,0.24606299212598423]]
+              }
+            ],
+            "cell_cm": 2.54,
+            "view_box": [-0.49212598425196846,-0.32808398950131235,0.9842519685039369,0.6561679790026247],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -0.5249343832020997,
+            "plan_y": -0.5616797900262467,
+            "plan_scale_x": 1.0498687664041995,
+            "plan_scale_y": 1.2467191601049867
+          }
+        ],
+        "settings": {},
+        "markers": []
+      },
+      {"rl_west":{"x":-0.13943569553805774,"y":-0.03280839895013123,"s":"floor"},"rl_east":{"x":0.12303149606299212,"y":0.057414698162729656,"s":"floor"}}
+    ],
+    "after": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {
+                "id": "east",
+                "name": "east",
+                "poly": [[0,-0.6249999999999999],[0.8333333333333334,-0.6249999999999999],[0.8333333333333334,0.6249999999999999],[0,0.6249999999999999]],
+                "wall_ids": ["wall-2edskjrk3qedzzpashnq","wall-axbtzagydnpsebyolzal","wall-b3loas6acrblgpe5qios","wall-sjwzwuows75qkgpp63hb"]
+              },
+              {
+                "id": "west",
+                "name": "west",
+                "poly": [[-0.8333333333333334,-0.6249999999999999],[0,-0.6249999999999999],[0,0.6249999999999999],[-0.8333333333333334,0.6249999999999999]],
+                "wall_ids": ["wall-htroxerhzyjqygvnivvm","wall-sjwzwuows75qkgpp63hb","wall-cgspvyet33zq73j6t745","wall-zsfmprcjodhv2wtc2kh6"]
+              }
+            ],
+            "cell_cm": 1,
+            "view_box": [-1.25,-0.8333333333333334,2.5,1.6666666666666667],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -1.3333333333333333,
+            "plan_y": -1.0416666666666665,
+            "plan_scale_x": 2.6666666666666665,
+            "plan_scale_y": 3.1666666666666665,
+            "plan_graph": {
+              "version": 1,
+              "nodes": [
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","0","1","-3124999999999999721","5000000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","0","1","3124999999999999721","5000000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","833333333333333369","1000000000000000000","-3124999999999999721","5000000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","833333333333333369","1000000000000000000","3124999999999999721","5000000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","-833333333333333369","1000000000000000000","-3124999999999999721","5000000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","-833333333333333369","1000000000000000000","3124999999999999721","5000000000000000000"]
+                }
+              ],
+              "edges": [
+                {
+                  "id": "wall-2edskjrk3qedzzpashnq",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-axbtzagydnpsebyolzal",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-b3loas6acrblgpe5qios",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-cgspvyet33zq73j6t745",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-htroxerhzyjqygvnivvm",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-sjwzwuows75qkgpp63hb",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-zsfmprcjodhv2wtc2kh6",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%22-24606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6561679790026247%5C%22%2C%5C%2220000000000000000%5C%22%2C%5C%2224606299212598423%5C%22%2C%5C%22100000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                }
+              ],
+              "rooms": [
+                {
+                  "room": "east",
+                  "edges": [
+                    {"kind":"wall","id":"wall-2edskjrk3qedzzpashnq","reverse":false},
+                    {"kind":"wall","id":"wall-axbtzagydnpsebyolzal","reverse":false},
+                    {"kind":"wall","id":"wall-b3loas6acrblgpe5qios","reverse":true},
+                    {"kind":"wall","id":"wall-sjwzwuows75qkgpp63hb","reverse":true}
+                  ]
+                },
+                {
+                  "room": "west",
+                  "edges": [
+                    {"kind":"wall","id":"wall-htroxerhzyjqygvnivvm","reverse":false},
+                    {"kind":"wall","id":"wall-sjwzwuows75qkgpp63hb","reverse":false},
+                    {"kind":"wall","id":"wall-cgspvyet33zq73j6t745","reverse":true},
+                    {"kind":"wall","id":"wall-zsfmprcjodhv2wtc2kh6","reverse":true}
+                  ]
+                }
+              ],
+              "dependencies": []
+            },
+            "wall_segments": [
+              {"id":"wall-2edskjrk3qedzzpashnq","a":[0,-0.6249999999999999],"b":[0.8333333333333334,-0.6249999999999999],"cm":0},
+              {"id":"wall-axbtzagydnpsebyolzal","a":[0.8333333333333334,-0.6249999999999999],"b":[0.8333333333333334,0.6249999999999999],"cm":0},
+              {"id":"wall-b3loas6acrblgpe5qios","a":[0,0.6249999999999999],"b":[0.8333333333333334,0.6249999999999999],"cm":0},
+              {"id":"wall-cgspvyet33zq73j6t745","a":[-0.8333333333333334,0.6249999999999999],"b":[0,0.6249999999999999],"cm":0},
+              {"id":"wall-htroxerhzyjqygvnivvm","a":[-0.8333333333333334,-0.6249999999999999],"b":[0,-0.6249999999999999],"cm":0},
+              {"id":"wall-sjwzwuows75qkgpp63hb","a":[0,-0.6249999999999999],"b":[0,0.6249999999999999],"cm":0},
+              {"id":"wall-zsfmprcjodhv2wtc2kh6","a":[-0.8333333333333334,-0.6249999999999999],"b":[-0.8333333333333334,0.6249999999999999],"cm":0}
+            ],
+            "partitions": [],
+            "walls": [],
+            "coordinate_version": 1
+          }
+        ],
+        "settings": {},
+        "markers": [],
+        "model_version": 11
+      },
+      {"rl_west":{"x":-0.35416666666666663,"y":-0.08333333333333333,"s":"floor"},"rl_east":{"x":0.3125,"y":0.14583333333333334,"s":"floor"}}
+    ]
+  },
+  {
+    "before": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {"id":"west","name":"west","poly":[[-0.16666666666666666,-0.125],[0,-0.125],[0,0.125],[-0.16666666666666666,0.125]]},
+              {"id":"east","name":"east","poly":[[0,-0.125],[0.16666666666666666,-0.125],[0.16666666666666666,0.125],[0,0.125]]}
+            ],
+            "cell_cm": 5,
+            "view_box": [-0.25,-0.16666666666666666,0.5,0.3333333333333333],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -0.26666666666666666,
+            "plan_y": -0.4083333333333333,
+            "plan_scale_x": 0.5333333333333333,
+            "plan_scale_y": 0.6333333333333333
+          }
+        ],
+        "settings": {},
+        "markers": []
+      },
+      {"rl_west":{"x":-0.07083333333333333,"y":-0.016666666666666666,"s":"floor"},"rl_east":{"x":0.0625,"y":0.029166666666666667,"s":"floor"}}
+    ],
+    "after": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {
+                "id": "east",
+                "name": "east",
+                "poly": [[0,-0.625],[0.8333333333333334,-0.625],[0.8333333333333334,0.625],[0,0.625]],
+                "wall_ids": ["wall-saqvcbps5optzzbgjpy4","wall-zw74c5mwitv4om2nnibg","wall-zn43okbazfxxgqiinkuq","wall-2ogmx4ykitz4qqkx6sn5"]
+              },
+              {
+                "id": "west",
+                "name": "west",
+                "poly": [[-0.8333333333333334,-0.625],[0,-0.625],[0,0.625],[-0.8333333333333334,0.625]],
+                "wall_ids": ["wall-gojmc4wrrqtq4waw4zun","wall-2ogmx4ykitz4qqkx6sn5","wall-qjy42ohslqibsjasznzn","wall-s3ttudjermb2g53egz45"]
+              }
+            ],
+            "cell_cm": 1,
+            "view_box": [-1.25,-0.8333333333333333,2.5,1.6666666666666665],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -1.3333333333333333,
+            "plan_y": -1.0416666666666665,
+            "plan_scale_x": 2.6666666666666665,
+            "plan_scale_y": 3.1666666666666665,
+            "plan_graph": {
+              "version": 1,
+              "nodes": [
+                {"id":"n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-30%5C%22%5D%22%5D","p":["l","0","-150"]},
+                {"id":"n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%2230%5C%22%5D%22%5D","p":["l","0","150"]},
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","200","-150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","200","150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","-200","-150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "p": ["l","-200","150"]
+                }
+              ],
+              "edges": [
+                {
+                  "id": "wall-2ogmx4ykitz4qqkx6sn5",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-30%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%2230%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-gojmc4wrrqtq4waw4zun",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-30%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-qjy42ohslqibsjasznzn",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%2230%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-s3ttudjermb2g53egz45",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-8333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-saqvcbps5optzzbgjpy4",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-30%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-zn43okbazfxxgqiinkuq",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%2230%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-zw74c5mwitv4om2nnibg",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%22-1%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%228333333333333333%5C%22%2C%5C%2250000000000000000%5C%22%2C%5C%221%5C%22%2C%5C%228%5C%22%5D%22%5D",
+                  "cm": 0
+                }
+              ],
+              "rooms": [
+                {
+                  "room": "east",
+                  "edges": [
+                    {"kind":"wall","id":"wall-saqvcbps5optzzbgjpy4","reverse":false},
+                    {"kind":"wall","id":"wall-zw74c5mwitv4om2nnibg","reverse":false},
+                    {"kind":"wall","id":"wall-zn43okbazfxxgqiinkuq","reverse":true},
+                    {"kind":"wall","id":"wall-2ogmx4ykitz4qqkx6sn5","reverse":true}
+                  ]
+                },
+                {
+                  "room": "west",
+                  "edges": [
+                    {"kind":"wall","id":"wall-gojmc4wrrqtq4waw4zun","reverse":false},
+                    {"kind":"wall","id":"wall-2ogmx4ykitz4qqkx6sn5","reverse":false},
+                    {"kind":"wall","id":"wall-qjy42ohslqibsjasznzn","reverse":true},
+                    {"kind":"wall","id":"wall-s3ttudjermb2g53egz45","reverse":true}
+                  ]
+                }
+              ],
+              "dependencies": []
+            },
+            "wall_segments": [
+              {"id":"wall-2ogmx4ykitz4qqkx6sn5","a":[0,-0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-gojmc4wrrqtq4waw4zun","a":[-0.8333333333333334,-0.625],"b":[0,-0.625],"cm":0},
+              {"id":"wall-qjy42ohslqibsjasznzn","a":[-0.8333333333333334,0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-s3ttudjermb2g53egz45","a":[-0.8333333333333334,-0.625],"b":[-0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-saqvcbps5optzzbgjpy4","a":[0,-0.625],"b":[0.8333333333333334,-0.625],"cm":0},
+              {"id":"wall-zn43okbazfxxgqiinkuq","a":[0,0.625],"b":[0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-zw74c5mwitv4om2nnibg","a":[0.8333333333333334,-0.625],"b":[0.8333333333333334,0.625],"cm":0}
+            ],
+            "partitions": [],
+            "walls": [],
+            "coordinate_version": 1
+          }
+        ],
+        "settings": {},
+        "markers": [],
+        "model_version": 11
+      },
+      {"rl_west":{"x":-0.35416666666666663,"y":-0.08333333333333333,"s":"floor"},"rl_east":{"x":0.3125,"y":0.14583333333333334,"s":"floor"}}
+    ]
+  },
+  {
+    "before": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {
+                "id": "west",
+                "name": "west",
+                "poly": [[-0.6082725060827251,-0.4562043795620438],[0,-0.4562043795620438],[0,0.4562043795620438],[-0.6082725060827251,0.4562043795620438]]
+              },
+              {
+                "id": "east",
+                "name": "east",
+                "poly": [[0,-0.4562043795620438],[0.6082725060827251,-0.4562043795620438],[0.6082725060827251,0.4562043795620438],[0,0.4562043795620438]]
+              }
+            ],
+            "cell_cm": 1.37,
+            "view_box": [-0.9124087591240876,-0.6082725060827251,1.8248175182481752,1.2165450121654502],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -0.97323600973236,
+            "plan_y": -0.8278588807785888,
+            "plan_scale_x": 1.94647201946472,
+            "plan_scale_y": 2.3114355231143553
+          }
+        ],
+        "settings": {},
+        "markers": []
+      },
+      {"rl_west":{"x":-0.25851581508515814,"y":-0.0608272506082725,"s":"floor"},"rl_east":{"x":0.2281021897810219,"y":0.10644768856447688,"s":"floor"}}
+    ],
+    "after": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {
+                "id": "east",
+                "name": "east",
+                "poly": [[0,-0.625],[0.8333333333333334,-0.625],[0.8333333333333334,0.625],[0,0.625]],
+                "wall_ids": ["wall-avekh7hkjvcb6ikmbrjk","wall-gtcoedqqafxlzrkypzv4","wall-ab7p2p5oyyko6gnovfb3","wall-sdukreeljargjsg2cg32"]
+              },
+              {
+                "id": "west",
+                "name": "west",
+                "poly": [[-0.8333333333333334,-0.625],[0,-0.625],[0,0.625],[-0.8333333333333334,0.625]],
+                "wall_ids": ["wall-5ag54znl4z76h23gfe6l","wall-sdukreeljargjsg2cg32","wall-a3e2rtrwiaxe6v2j4bgw","wall-etqt6xejfg5br42krrpc"]
+              }
+            ],
+            "cell_cm": 1,
+            "view_box": [-1.25,-0.8333333333333335,2.5,1.666666666666667],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -1.3333333333333333,
+            "plan_y": -1.0416666666666667,
+            "plan_scale_x": 2.6666666666666665,
+            "plan_scale_y": 3.166666666666667,
+            "plan_graph": {
+              "version": 1,
+              "nodes": [
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","0","1","-312500000000000003","500000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","0","1","312500000000000003","500000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","833333333333333387","1000000000000000000","-312500000000000003","500000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","833333333333333387","1000000000000000000","312500000000000003","500000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","-833333333333333387","1000000000000000000","-312500000000000003","500000000000000000"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "p": ["q","-833333333333333387","1000000000000000000","312500000000000003","500000000000000000"]
+                }
+              ],
+              "edges": [
+                {
+                  "id": "wall-5ag54znl4z76h23gfe6l",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-a3e2rtrwiaxe6v2j4bgw",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-ab7p2p5oyyko6gnovfb3",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-avekh7hkjvcb6ikmbrjk",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-etqt6xejfg5br42krrpc",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-6082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-gtcoedqqafxlzrkypzv4",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%226082725060827251%5C%22%2C%5C%2210000000000000000%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-sdukreeljargjsg2cg32",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%22-2281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%220%5C%22%2C%5C%221%5C%22%2C%5C%222281021897810219%5C%22%2C%5C%225000000000000000%5C%22%5D%22%5D",
+                  "cm": 0
+                }
+              ],
+              "rooms": [
+                {
+                  "room": "east",
+                  "edges": [
+                    {"kind":"wall","id":"wall-avekh7hkjvcb6ikmbrjk","reverse":false},
+                    {"kind":"wall","id":"wall-gtcoedqqafxlzrkypzv4","reverse":false},
+                    {"kind":"wall","id":"wall-ab7p2p5oyyko6gnovfb3","reverse":true},
+                    {"kind":"wall","id":"wall-sdukreeljargjsg2cg32","reverse":true}
+                  ]
+                },
+                {
+                  "room": "west",
+                  "edges": [
+                    {"kind":"wall","id":"wall-5ag54znl4z76h23gfe6l","reverse":false},
+                    {"kind":"wall","id":"wall-sdukreeljargjsg2cg32","reverse":false},
+                    {"kind":"wall","id":"wall-a3e2rtrwiaxe6v2j4bgw","reverse":true},
+                    {"kind":"wall","id":"wall-etqt6xejfg5br42krrpc","reverse":true}
+                  ]
+                }
+              ],
+              "dependencies": []
+            },
+            "wall_segments": [
+              {"id":"wall-5ag54znl4z76h23gfe6l","a":[-0.8333333333333334,-0.625],"b":[0,-0.625],"cm":0},
+              {"id":"wall-a3e2rtrwiaxe6v2j4bgw","a":[-0.8333333333333334,0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-ab7p2p5oyyko6gnovfb3","a":[0,0.625],"b":[0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-avekh7hkjvcb6ikmbrjk","a":[0,-0.625],"b":[0.8333333333333334,-0.625],"cm":0},
+              {"id":"wall-etqt6xejfg5br42krrpc","a":[-0.8333333333333334,-0.625],"b":[-0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-gtcoedqqafxlzrkypzv4","a":[0.8333333333333334,-0.625],"b":[0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-sdukreeljargjsg2cg32","a":[0,-0.625],"b":[0,0.625],"cm":0}
+            ],
+            "partitions": [],
+            "walls": [],
+            "coordinate_version": 1
+          }
+        ],
+        "settings": {},
+        "markers": [],
+        "model_version": 11
+      },
+      {"rl_west":{"x":-0.3541666666666667,"y":-0.08333333333333333,"s":"floor"},"rl_east":{"x":0.3125,"y":0.14583333333333334,"s":"floor"}}
+    ]
+  },
+  {
+    "before": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {"id":"west","name":"west","poly":[[-8.333333333333334,-6.25],[0,-6.25],[0,6.25],[-8.333333333333334,6.25]]},
+              {"id":"east","name":"east","poly":[[0,-6.25],[8.333333333333334,-6.25],[8.333333333333334,6.25],[0,6.25]]}
+            ],
+            "cell_cm": 0.1,
+            "view_box": [-12.5,-8.333333333333334,25,16.666666666666668],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -13.333333333333334,
+            "plan_y": -8.166666666666668,
+            "plan_scale_x": 26.666666666666668,
+            "plan_scale_y": 31.666666666666668
+          }
+        ],
+        "settings": {},
+        "markers": []
+      },
+      {"rl_west":{"x":-3.5416666666666665,"y":-0.8333333333333334,"s":"floor"},"rl_east":{"x":3.125,"y":1.4583333333333333,"s":"floor"}}
+    ],
+    "after": [
+      {
+        "spaces": [
+          {
+            "id": "floor",
+            "title": "Two rooms",
+            "rooms": [
+              {
+                "id": "east",
+                "name": "east",
+                "poly": [[0,-0.625],[0.8333333333333334,-0.625],[0.8333333333333334,0.625],[0,0.625]],
+                "wall_ids": ["wall-h3q3spbhs64xs75szwpv","wall-tqqb6vox7a7j2stw2xjz","wall-iywpmngiswizswxbuotx","wall-p3m5kaveufswxoqkpq3b"]
+              },
+              {
+                "id": "west",
+                "name": "west",
+                "poly": [[-0.8333333333333334,-0.625],[0,-0.625],[0,0.625],[-0.8333333333333334,0.625]],
+                "wall_ids": ["wall-jmahfaeskt5cic43pkuk","wall-p3m5kaveufswxoqkpq3b","wall-fi6b5to6gc2q3hpadjnq","wall-rn33y3izlpotpcyhsaol"]
+              }
+            ],
+            "cell_cm": 1,
+            "view_box": [-1.25,-0.8333333333333335,2.5,1.666666666666667],
+            "settings": {"wall_section_height_cm":125},
+            "plan_url": "/assets/floor.svg",
+            "plan_aspect": 2,
+            "plan_angle": 12,
+            "plan_x": -1.3333333333333335,
+            "plan_y": -1.041666666666667,
+            "plan_scale_x": 2.666666666666667,
+            "plan_scale_y": 3.166666666666667,
+            "plan_graph": {
+              "version": 1,
+              "nodes": [
+                {"id":"n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-1500%5C%22%5D%22%5D","p":["l","0","-150"]},
+                {"id":"n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%221500%5C%22%5D%22%5D","p":["l","0","150"]},
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%22-25%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "p": ["l","200","-150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%2225%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "p": ["l","200","150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%22-25%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "p": ["l","-200","-150"]
+                },
+                {
+                  "id": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%2225%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "p": ["l","-200","150"]
+                }
+              ],
+              "edges": [
+                {
+                  "id": "wall-fi6b5to6gc2q3hpadjnq",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%2225%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%221500%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-h3q3spbhs64xs75szwpv",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-1500%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%22-25%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-iywpmngiswizswxbuotx",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%221500%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%2225%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-jmahfaeskt5cic43pkuk",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%22-25%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-1500%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-p3m5kaveufswxoqkpq3b",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%22-1500%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22l%5C%22%2C%5C%220%5C%22%2C%5C%221500%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-rn33y3izlpotpcyhsaol",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%22-25%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22west%22%2C%22%5B%5C%22q%5C%22%2C%5C%22-4166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%2225%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "cm": 0
+                },
+                {
+                  "id": "wall-tqqb6vox7a7j2stw2xjz",
+                  "kind": "wall",
+                  "from": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%22-25%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "to": "n:%5B%22room%22%2C%22east%22%2C%22%5B%5C%22q%5C%22%2C%5C%224166666666666667%5C%22%2C%5C%22500000000000000%5C%22%2C%5C%2225%5C%22%2C%5C%224%5C%22%5D%22%5D",
+                  "cm": 0
+                }
+              ],
+              "rooms": [
+                {
+                  "room": "east",
+                  "edges": [
+                    {"kind":"wall","id":"wall-h3q3spbhs64xs75szwpv","reverse":false},
+                    {"kind":"wall","id":"wall-tqqb6vox7a7j2stw2xjz","reverse":false},
+                    {"kind":"wall","id":"wall-iywpmngiswizswxbuotx","reverse":true},
+                    {"kind":"wall","id":"wall-p3m5kaveufswxoqkpq3b","reverse":true}
+                  ]
+                },
+                {
+                  "room": "west",
+                  "edges": [
+                    {"kind":"wall","id":"wall-jmahfaeskt5cic43pkuk","reverse":false},
+                    {"kind":"wall","id":"wall-p3m5kaveufswxoqkpq3b","reverse":false},
+                    {"kind":"wall","id":"wall-fi6b5to6gc2q3hpadjnq","reverse":true},
+                    {"kind":"wall","id":"wall-rn33y3izlpotpcyhsaol","reverse":true}
+                  ]
+                }
+              ],
+              "dependencies": []
+            },
+            "wall_segments": [
+              {"id":"wall-fi6b5to6gc2q3hpadjnq","a":[-0.8333333333333334,0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-h3q3spbhs64xs75szwpv","a":[0,-0.625],"b":[0.8333333333333334,-0.625],"cm":0},
+              {"id":"wall-iywpmngiswizswxbuotx","a":[0,0.625],"b":[0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-jmahfaeskt5cic43pkuk","a":[-0.8333333333333334,-0.625],"b":[0,-0.625],"cm":0},
+              {"id":"wall-p3m5kaveufswxoqkpq3b","a":[0,-0.625],"b":[0,0.625],"cm":0},
+              {"id":"wall-rn33y3izlpotpcyhsaol","a":[-0.8333333333333334,-0.625],"b":[-0.8333333333333334,0.625],"cm":0},
+              {"id":"wall-tqqb6vox7a7j2stw2xjz","a":[0.8333333333333334,-0.625],"b":[0.8333333333333334,0.625],"cm":0}
+            ],
+            "partitions": [],
+            "walls": [],
+            "coordinate_version": 1
+          }
+        ],
+        "settings": {},
+        "markers": [],
+        "model_version": 11
+      },
+      {"rl_west":{"x":-0.3541666666666667,"y":-0.08333333333333334,"s":"floor"},"rl_east":{"x":0.3125,"y":0.14583333333333334,"s":"floor"}}
+    ]
+  }
+]

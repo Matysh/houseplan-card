@@ -201,7 +201,7 @@ def floor_draft_document(value: Any) -> dict:
     box = [float(part) for part in (min_x - margin, min_y - margin, max_x - min_x + 2 * margin, max_y - min_y + 2 * margin)]
     try:
         space = project_graph_space({"id": "agent-floor", "title": _text(raw["title"], "title"),
-            "cell_cm": _CELL_CM, "view_box": box, "rooms": rooms, "openings": openings}, graph)["space"]
+            "cell_cm": _CELL_CM, "coordinate_version": 1, "view_box": box, "rooms": rooms, "openings": openings}, graph)["space"]
     except GraphError as err:
         raise FloorDraftError(err.reason) from err
     return {

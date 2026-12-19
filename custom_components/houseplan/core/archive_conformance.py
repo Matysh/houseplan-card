@@ -79,7 +79,10 @@ def run_archives(fixtures: Path | None = None) -> list[str]:
                 added = merged["spaces"][1:]
                 assert len(added) == 2
                 assert added[0]["stairs"][0]["target_space_id"] == added[1]["id"]
-                assert layout["rl_" + added[0]["rooms"][0]["id"]]["x"] == .2
+                assert added[0]["coordinate_version"] == added[0]["cell_cm"] == 1
+                cm = config["spaces"][0].get("cell_cm", 5)
+                assert layout["rl_" + added[0]["rooms"][0]["id"]] == {
+                    "s": added[0]["id"], "x": .2 * cm, "y": .3 * cm, "k": 1.2}
             else:
                 assert document["kind"] == "full"
                 assert config["markers"][0]["id"] == "synthetic_marker"

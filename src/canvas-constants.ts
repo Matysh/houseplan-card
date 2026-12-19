@@ -5,7 +5,7 @@
  * cycle through that higher-level facade.
  */
 export const NORM_W = 1000;
-export const CANVAS_LIMIT = 5000;
+export const CANVAS_LIMIT = 5_000_000;
 export const GRID_N = 240;
 export const GRID_PITCH = NORM_W / GRID_N;
 /** Centimetres per cell at the reference scale for visual geometry. */

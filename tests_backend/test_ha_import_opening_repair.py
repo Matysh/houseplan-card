@@ -14,6 +14,17 @@ from custom_components.houseplan.plan_graph import project_graph_space, verify_p
 from custom_components.houseplan.validation import CONFIG_SCHEMA
 from custom_components.houseplan.store import get_data
 from custom_components.houseplan.wall_segment_model import _wall_key, commit_wall_segment_model
+from tests_backend.test_ha_import_export import legacy_shape_cm
+
+
+def _expected_graph(graph):
+    """#1842: verify every node in physical units, all other graph data verbatim."""
+    from custom_components.houseplan.plan_graph_exact import ExactPoint, decode_point, encode_point
+    expected = deepcopy(graph)
+    for node in expected["nodes"]:
+        p = decode_point(node["p"])
+        node["p"] = encode_point(ExactPoint(p.x * 5, p.y * 5))
+    return expected
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +92,7 @@ def test_offwall_opening_is_reported_confirmed_and_roundtrips(tmp_path, model, e
     document = _document(tmp_path, model, kind=kind, exact=exact)
     opening = _door(document)
     opening.update(x=.95, y=.95)
-    expected = {key: value for key, value in opening.items() if key != "host"}
+    expected = {key: value for key, value in legacy_shape_cm(opening).items() if key != "host"}
     graph = deepcopy(document["payload"]["config"]["spaces"][0].get("plan_graph"))
     response, candidate, data, layout = _preview(tmp_path, document)
     preview = response["preview"]
@@ -98,7 +109,7 @@ def test_offwall_opening_is_reported_confirmed_and_roundtrips(tmp_path, model, e
     assert {k: v for k, v in imported.items() if k != "id"} == {k: v for k, v in expected.items() if k != "id"}
     verify_projection(config["spaces"][0])
     if graph and kind == "full":
-        assert config["spaces"][0]["plan_graph"] == graph
+        assert config["spaces"][0]["plan_graph"] == _expected_graph(graph)
     exported, _ = create_export(SimpleNamespace(integration_version=INTEGRATION_VERSION, instance_id="target"), {"config": config},
         {"layout": positions}, kind="full", space_id=None, card_version="review", config_root=tmp_path)
     reloaded = parse_document(json.dumps(exported).encode())
@@ -117,9 +128,9 @@ def test_nearby_exact_opening_rehosts_without_confirmation(tmp_path, model):
     restored = candidate["target_config"]["spaces"][0]["openings"][0]
     assert restored["host"]["id"] == original["host"]["id"]
     assert restored["host"]["tq"] == original["host"]["tq"]
-    assert restored["x"] == original["x"]
-    assert restored["y"] == original["y"]
-    assert restored["length"] == original["length"] and restored["lock"] == original["lock"]
+    assert restored["x"] == original["x"] * 5
+    assert restored["y"] == original["y"] * 5
+    assert restored["length"] == original["length"] * 5 and restored["lock"] == original["lock"]
     verify_projection(candidate["target_config"]["spaces"][0])
     CONFIG_SCHEMA(deepcopy(candidate["target_config"]))
 
@@ -189,9 +200,9 @@ def test_ambiguous_exact_opening_detaches_instead_of_guessing_a_carrier(tmp_path
     response, candidate, _, _ = _preview(tmp_path, document)
     assert response["preview"]["opening_repairs"]["detached"] == 1
     opening = candidate["target_config"]["spaces"][0]["openings"][0]
-    assert "host" not in opening and opening["length"] == .08 and opening["y"] == .200025
+    assert "host" not in opening and opening["length"] == .4 and opening["y"] == .200025 * 5
     if model == 11:
-        assert candidate["target_config"]["spaces"][0]["plan_graph"] == graph
+        assert candidate["target_config"]["spaces"][0]["plan_graph"] == _expected_graph(graph)
 
 
 @pytest.mark.parametrize("with_intact_neighbor", [False, True])
@@ -213,9 +224,9 @@ def test_current_partition_opening_off_its_graph_host_is_preserved_detached(tmp_
     response, candidate, _, _ = _preview(tmp_path, document)
     assert response["preview"]["opening_repairs"]["detached"] == 1
     assert "host" not in candidate["target_config"]["spaces"][0]["openings"][0]
-    assert candidate["target_config"]["spaces"][0]["plan_graph"] == graph
+    assert candidate["target_config"]["spaces"][0]["plan_graph"] == _expected_graph(graph)
     if with_intact_neighbor:
-        assert candidate["target_config"]["spaces"][0]["openings"][1] == space["openings"][1]
+        assert candidate["target_config"]["spaces"][0]["openings"][1] == legacy_shape_cm(space["openings"][1])
 
 
 @pytest.mark.parametrize("model", [10, 11])
@@ -245,8 +256,8 @@ async def test_confirmed_full_import_survives_actual_reload_and_undo(hass, tmp_p
     runtime = get_data(hass)
     saved = await runtime.config_store.async_load()
     opening = saved["config"]["spaces"][0]["openings"][0]
-    assert opening["x"] == .95 and opening["y"] == .95 and "host" not in opening
-    assert opening["length"] == .08 and opening["lock"] == "lock.front"
+    assert opening["x"] == 4.75 and opening["y"] == 4.75 and "host" not in opening
+    assert opening["length"] == .4 and opening["lock"] == "lock.front"
     verify_projection(saved["config"]["spaces"][0])
     positions = await runtime.store.async_load()
     undo = _Connection()
@@ -301,7 +312,7 @@ def test_overlapping_openings_on_different_atoms_share_one_import_interval(tmp_p
     response, candidate, _, _ = _preview(tmp_path, document)
     assert response["preview"]["opening_repairs"]["detached"] == 1
     openings = candidate["target_config"]["spaces"][0]["openings"]
-    assert openings[0] == original and "host" not in openings[1]
+    assert openings[0] == legacy_shape_cm(original) and "host" not in openings[1]
 
 
 def test_nearby_wall_opening_can_repair_across_an_atom_seam(tmp_path):
@@ -312,7 +323,7 @@ def test_nearby_wall_opening_can_repair_across_an_atom_seam(tmp_path):
     assert response["preview"]["opening_repairs"]["rehosted"] == 1
     assert response["preview"]["opening_repairs"]["detached"] == 0
     assert not response["preview"]["confirmation_required"]
-    assert candidate["target_config"]["spaces"][0]["openings"][0] == original
+    assert candidate["target_config"]["spaces"][0]["openings"][0] == legacy_shape_cm(original)
 
 
 def test_repair_cannot_overlap_an_intact_opening_hosted_on_a_neighbor_atom(tmp_path):
@@ -329,7 +340,7 @@ def test_repair_cannot_overlap_an_intact_opening_hosted_on_a_neighbor_atom(tmp_p
     assert response["preview"]["opening_repairs"]["detached"] == 1
     assert response["preview"]["opening_repairs"]["rehosted"] == 0
     openings = candidate["target_config"]["spaces"][0]["openings"]
-    assert openings[0] == original and "host" not in openings[1]
+    assert openings[0] == legacy_shape_cm(original) and "host" not in openings[1]
 
 
 def test_missing_room_id_keeps_the_invalid_config_error_boundary(tmp_path):

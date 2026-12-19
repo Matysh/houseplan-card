@@ -30,7 +30,7 @@ def test_endpoint_move_and_exact_current_undo():
     assert node_move_candidate(after, "s", intent, "undo", space) == before
 
 
-@pytest.mark.parametrize("target", [[5001, 0], [True, 0], [float("inf"), 0], [float("nan"), 0]])
+@pytest.mark.parametrize("target", [[5_000_001, 0], [True, 0], [float("inf"), 0], [float("nan"), 0]])
 def test_1380_invalid_numeric_target_keeps_the_node_preflight_error(target):
     before = config([{"id": "a", "a": [0, 0], "b": [1, 0], "cm": 10}])
     frozen = copy.deepcopy(before)

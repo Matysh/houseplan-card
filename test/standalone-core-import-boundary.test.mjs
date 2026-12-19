@@ -30,6 +30,8 @@ test('#1464 isolated packaged core transfers all floors and image bytes without 
   assert.deepEqual(after.config.markers,saved.config.markers);assert.deepEqual(after.config.settings,saved.config.settings);
   const added=after.config.spaces.slice(2),lower=added.find(s=>s.stairs?.length),upper=added.find(s=>s!==lower);
   assert.equal(lower.stairs[0].target_space_id,upper.id);assert.equal(after.haImported,false);
+  assert.equal(lower.coordinate_version,1);assert.equal(lower.cell_cm,1);
+  assert.equal(lower.openings[0].length,saved.config.spaces[0].openings[0].length*5);
   const resolved=(await core.rpc({op:'content',paths:[lower.plan_url]})).result;
   assert.ok(Object.values(resolved)[0].endsWith(png),'the actual backdrop bytes survive the complete ZIP journey');
 });
@@ -74,8 +76,12 @@ test('#1423 genuine core validates Save/CAS and preserves hidden bindings withou
   assert.equal(state.config.spaces[0].rooms[0].name,'Renamed');assert.equal(state.haImported,false);
 });
 test('#1423 portable core projects HA links, imports/remaps one space and clears cross-floor stairs on apply',async t=>{
-  const core=await createCoreProcess(initial());t.after(()=>core.close());
-  await request(core,{type:'houseplan/layout/set',expected_rev:1,expected_config_rev:1,layout:{rl_room:{x:.3,y:.35,s:'local',k:1.25}}});
+  const seed=initial();
+  // Use current units here: the entire projection is compared byte-for-byte
+  // after ID remapping. The house archive test above covers legacy 5 cm input.
+  Object.assign(seed.config.spaces[0],{coordinate_version:1,cell_cm:1});
+  const core=await createCoreProcess(seed);t.after(()=>core.close());
+  await request(core,{type:'houseplan/layout/set',coordinate_api:1,expected_rev:1,expected_config_rev:1,layout:{rl_room:{x:.3,y:.35,s:'local',k:1.25}}});
   const {document}=await request(core,{type:'houseplan/export/create',kind:'space',space_id:'local',plan_only:true});
   const payload=document.payload.config;
   assert.deepEqual(payload.markers,[]);assert.equal(payload.spaces.length,1);

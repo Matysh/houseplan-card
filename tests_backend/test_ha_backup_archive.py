@@ -325,6 +325,11 @@ async def test_portable_cross_root_apply_and_one_undo_restore_cache_and_files(ha
     assert result.error is None, result.error
     current = await rt.config_store.async_load()
     assert current["config"]["spaces"][0]["title"] == "Ground"
+    # #1842: a historical ZIP has no cell_cm; 5 cm applies once, even
+    # though archive preview parses the portable document twice.
+    assert all(sp["coordinate_version"] == sp["cell_cm"] == 1 for sp in current["config"]["spaces"])
+    assert current["config"]["spaces"][0]["decor"][0]["w"] == 1.25
+    assert (await rt.store.async_load())["layout"]["lamp"] == {"s": "a", "x": 2, "y": 2.5}
     assert current["config"]["markers"][0]["height_cm"] == 0
     assert len(list((root / "houseplan/plans").glob("*.png"))) == 2
     assert [p.read_bytes() for p in (root / "houseplan/plans").glob("*.png")] == [raw, raw]
@@ -1094,6 +1099,7 @@ async def test_issue1033_a_labelled_backdrop_is_restored_byte_for_byte(hass, tmp
 
 
 async def test_issue1033_zip_with_a_door_off_its_wall_imports_after_confirmation_and_undoes(hass, tmp_path):
+    from tests_backend.test_ha_import_export import legacy_shape_cm
     from tests_backend.test_opening_repair import _door, _house
 
     config = _house(_door("d1", 0.3, lock="lock.front"), _door("w1", 0.5, 0.06))
@@ -1121,7 +1127,7 @@ async def test_issue1033_zip_with_a_door_off_its_wall_imports_after_confirmation
     assert result.error is None, result.error
     current = (await rt.config_store.async_load())["config"]
     imported = next(o for o in current["spaces"][0]["openings"] if o["id"] == "d1")
-    assert imported == {key: value for key, value in door.items() if key != "host"}
+    assert imported == {key: value for key, value in legacy_shape_cm(door).items() if key != "host"}
     undo = Connection()
     await wsapi.ws_plan_optimize_undo.__wrapped__(hass, undo, {
         "id": 3, "type": "houseplan/plan/optimize_undo",

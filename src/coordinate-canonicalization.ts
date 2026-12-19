@@ -77,6 +77,16 @@ function isDecorBoxKind(value: unknown): value is DecorBoxKind {
     && (DECOR_BOX_KINDS as readonly string[]).includes(value);
 }
 
+// A tiny positive extent is a size, not noise around zero. The report
+// and the writer must both skip it, as does the Python canonicalizer.
+function decorLatticeFields(item: JsonRecord): string[] {
+  const fields = ['x', 'y'];
+  for (const key of ['w', 'h']) {
+    if (canonicalizeLatticeCoordinate(item[key]) !== 0) fields.push(key);
+  }
+  return fields;
+}
+
 function scalarFields(item: JsonRecord, names: readonly string[]): void {
   for (const name of names) {
     if (Object.prototype.hasOwnProperty.call(item, name)) {
@@ -149,7 +159,7 @@ function visitLatticeCoordinates(
       for (const decor of records(space.decor)) {
         if (decor.kind === 'line') fieldValues(decor, ['x1', 'y1', 'x2', 'y2']);
         else if (isDecorBoxKind(decor.kind)) {
-          fieldValues(decor, ['x', 'y', 'w', 'h']);
+          fieldValues(decor, decorLatticeFields(decor));
         } else if (decor.kind === 'text') fieldValues(decor, ['x', 'y']);
       }
       // Legacy-only read boundary: v9 drafts are canonicalized before the
@@ -377,7 +387,7 @@ export function canonicalizeConfigGeometryInPlace<T>(config: T): T {
     for (const decor of records(space.decor)) {
       if (decor.kind === 'line') latticeFields(decor, ['x1', 'y1', 'x2', 'y2']);
       else if (isDecorBoxKind(decor.kind)) {
-        latticeFields(decor, ['x', 'y', 'w', 'h']);
+        latticeFields(decor, decorLatticeFields(decor));
         scalarFields(decor, ['angle']);
       } else if (decor.kind === 'text') {
         latticeFields(decor, ['x', 'y']);

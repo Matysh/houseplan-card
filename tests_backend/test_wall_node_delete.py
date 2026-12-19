@@ -108,7 +108,7 @@ def test_issue_1045_inverse_host_ledger_and_redo_preserve_exact_document():
         node_delete_host_baseline(before, malicious, "f", intent)
 
 
-@pytest.mark.parametrize("point", [[float("nan"), 0], [float("inf"), 0], [5001, 0], [True, 0], [1], None])
+@pytest.mark.parametrize("point", [[float("nan"), 0], [float("inf"), 0], [5_000_001, 0], [True, 0], [1], None])
 def test_issue_1045_protocol_points_are_finite_and_bounded(point):
     with pytest.raises(NodeDeleteError):
         delete_node_space(fixture()["spaces"][0], {"point": point})

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1842,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Versioned migration of stored plans, device positions and imports with recovery of the original data.",
+  "summary": {
+    "ru": "Пространства переводятся на общую сантиметровую основу с сохранением физических размеров и резервной копией исходного плана.",
+    "en": "Spaces now use a common centimetre scale, keeping physical dimensions and a backup of the original plan."
+  }
+}

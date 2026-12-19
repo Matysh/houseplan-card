@@ -104,6 +104,9 @@ test('the canonical config writer cannot drop its expected revision (#340)', () 
     writeFileSync(storePath, store.replace('and "house_files" in pending', 'or True'));
     assert.ok(checkCoordinateWriteBarriers(fixtureRoot)
       .includes('backend exact layout preservation escaped its typed house transaction'));
+    writeFileSync(storePath, store.replace('return "scale_source" in pending', 'return True'));
+    assert.ok(checkCoordinateWriteBarriers(fixtureRoot)
+      .includes('backend exact layout preservation escaped its typed house transaction'));
     writeFileSync(storePath, store);
     writeFileSync(radarPath, `${radar}\n# await async_save_layout_state(rt, data, layout, rev, preserve_exact=True)\n`);
     assert.ok(checkCoordinateWriteBarriers(fixtureRoot)

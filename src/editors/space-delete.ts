@@ -44,6 +44,7 @@ export async function completeSpaceDeletion(
       ...(host._haOpeningFeaturesApi ? { opening_features_api: host._haOpeningFeaturesApi } : {}),
       ...(host._haFurnitureWorkstationApi ? { furniture_workstation_api: host._haFurnitureWorkstationApi } : {}),
       ...(host._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
+      ...(host._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
       // Only when asked: an older integration refuses an unknown key.
       ...(removeMarkers ? { remove_markers: true } : {}),
     });

@@ -42,7 +42,7 @@ export const DAMAGED = {
     return { partitions: 1, columns: 0, openings: 0 };
   },
   'column off the canvas': (cfg) => {
-    cfg.spaces[0].wall_columns.push({ id: 'c-far', shape: 'square', center: [6000, 0.5], cm: 20, angle: 0 });
+    cfg.spaces[0].wall_columns.push({ id: 'c-far', shape: 'square', center: [5_000_001, 0.5], cm: 20, angle: 0 });
     return { partitions: 0, columns: 1, openings: 0 };
   },
   'partition carrying an opening': (cfg) => {

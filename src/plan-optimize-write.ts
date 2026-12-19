@@ -24,6 +24,7 @@ export interface PlanOptimizeWriteHost extends PlanHostProvider {
   readonly _haOpeningSpanHeightApi?: number | null;
   readonly _haFurnitureWorkstationApi?: number | null;
   readonly _haModelAssetsApi?: number | null;
+  readonly _haCoordinateApi?: number | null;
   /** #500: identity owner — bodies and revisions of the pair land through it. */
   readonly _adoption: ConfigAdoption;
   _geometryHistory: Clearable;
@@ -73,6 +74,7 @@ export async function commitPlanOptimization(
       ? { scene_heights_api: host._haOpeningSpanHeightApi === 1 ? 3 : host._haOpeningHeightDefaultsApi === 1 ? 2 : 1 } : {}),
     ...(host._haFurnitureWorkstationApi ? { furniture_workstation_api: host._haFurnitureWorkstationApi } : {}),
     ...(host._haModelAssetsApi === 1 ? { model_assets_api: 1 } : {}),
+    ...(host._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
     config,
     layout,
     expected_config_rev: expectedConfigRev,

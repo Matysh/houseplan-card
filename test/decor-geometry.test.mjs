@@ -19,6 +19,38 @@ test('canonical physical stroke and legacy render stroke remain visually exact',
   close(legacy.fillOpacity, 0.25);
 });
 
+test('#1842 migrated physical styles render and survive an unrelated dialog edit', async (t) => {
+  const previousWindow = globalThis.window;
+  globalThis.window ??= { customCards: [] };
+  t.after(() => { if (!previousWindow) delete globalThis.window; });
+  const { HouseplanCard } = await import('../test-build/houseplan-card.js');
+  const { HouseplanEditorRuntime } = await import('../test-build/houseplan-editor-runtime.js');
+  for (const [width_cm, size_cm] of [[.0024, .072], [7200, 96000], [1.5, 1.234567]]) {
+    const line = { id: 'l', kind: 'line', x1: 0, y1: 0, x2: .1, y2: 0, width_cm };
+    const text = { id: 't', kind: 'text', x: 0, y: 0, text: 'Before', size_cm };
+    const floor = { decor: [line, text] };
+    const host = {
+      _curSpaceCfg: floor, get _decorList() { return floor.decor; },
+      _cellCm: 1, _gridPitch: GRID_PITCH, _decorH: NORM_W, _decorStyle: {},
+      _t: key => key, requestUpdate() {},
+      _decorTextDialog: { id: 't', sizeCm: size_cm, text: 'After' },
+      _decorShapeDialog: { id: 'l', kind: 'line', widthCm: width_cm, lengthCm: 24, color: '#123456' },
+    };
+    const runtime = Object.assign(Object.create(HouseplanEditorRuntime.prototype), {
+      host, _geometrySnapshot() {}, _recordGeometry() {}, _saveConfig() {},
+      _snap: point => point, _updateDecorStyle() {},
+    });
+    close(HouseplanCard.prototype._decorWidthUnits.call(host, line), width_cm * GRID_PITCH);
+    close(HouseplanCard.prototype._decorTextUnits.call(host, text), size_cm * GRID_PITCH);
+    runtime._decorSaveText();
+    runtime._decorSaveShape();
+    assert.equal(floor.decor[0].color, '#123456');
+    assert.equal(floor.decor[0].width_cm, width_cm);
+    assert.equal(floor.decor[1].text, 'After');
+    assert.equal(floor.decor[1].size_cm, size_cm);
+  }
+});
+
 test('decor style fallbacks and canonical patch stay inside the persisted schema', () => {
   const fallback = {
     color: '#112233', opacity: 0.8, widthCm: 4,

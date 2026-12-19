@@ -36,6 +36,7 @@ from .import_export import (
 )
 from .input_policy import checkpoint
 from .plan_graph import project_graph_space
+from .scale_migration import normalize_pair
 from .validation import (
     CONFIG_SCHEMA,
     LAYOUT_SCHEMA,
@@ -250,16 +251,24 @@ def build_merge(document, current_config, current_layout):
     Never invoke the one-space importer: it has deliberate target-orphan repair
     and cross-floor neutralization that are not additive whole-house semantics.
     """
-    incoming = _json_copy(document["payload"]["config"])
-    spaces = incoming["spaces"]
-    _owners(spaces)
+    payload = document["payload"]
+    _owners(payload["config"]["spaces"])
     target = _json_copy(current_config)
     layout = _json_copy(current_layout)
     existing = target.setdefault("spaces", [])
     if not existing:
         target["model_version"] = PLAN_MODEL_VERSION
-    if len(existing) + len(spaces) > MAX_SPACES:
+    if len(existing) + len(payload["config"]["spaces"]) > MAX_SPACES:
         raise fail("space_limit")
+    # House v4 keeps the graph version in the envelope. Convert only the
+    # incoming pair while every label still names its original floor and room.
+    try:
+        incoming, incoming_layout = normalize_pair(
+            {**payload["config"], "model_version": document["model_version"]}, payload["layout"],
+        )
+    except ValueError as error:
+        raise fail("invalid_config") from error
+    spaces = incoming["spaces"]
     used = {str(item["id"]) for space in [*existing, *spaces]
             for collection in [[space], *(space.get(name) or [] for name, _ in COLLECTIONS)]
             for item in collection if isinstance(item, dict) and "id" in item}
@@ -350,7 +359,7 @@ def build_merge(document, current_config, current_layout):
         space["title"] = _unique_title(title, existing)
         names.append({"source_id": old_sid, "space_id": space["id"], "source_title": title, "title": space["title"]})
         existing.append(space)
-    for key, position in document["payload"]["layout"].items():
+    for key, position in incoming_layout.items():
         sid, room_id = position["s"], key[3:]
         room = maps[sid]["room"][room_id]
         layout["rl_" + room] = {**copy.deepcopy(position), "s": space_map[sid]}

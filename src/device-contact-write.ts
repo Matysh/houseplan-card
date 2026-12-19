@@ -11,6 +11,7 @@ import {planHostOf} from './ha-plan-host';
 import {hostError,type PlanHost} from './plan-host';
 import {hasMarkers} from './plan-capabilities';
 interface ContactWriter {
+  _haCoordinateApi?: number | null;
   _layout:DeviceLayout;_layoutRev:number;_cfgRev:number;_space:string;
   _deviceContacts?:DeviceContactRenderer;_adoption:ConfigAdoption;_layoutIO:LayoutWriteReload;
   _serverStorage:boolean;_loadOk:boolean;
@@ -117,7 +118,7 @@ export async function persistContactPlacements(value:object,state:DevicePosition
     let response:Record<string,unknown>|null;
     try {
       response=record(await sendHouseplanWrite(writeHost,{type:'houseplan/layout/set',layout,expected_rev:snapshot.rev,
-        expected_config_rev:configRevision},{isCurrent:current,
+        ...(host._haCoordinateApi===1?{coordinate_api:1}:{}),expected_config_rev:configRevision},{isCurrent:current,
           canDispatch:()=>host._cfgRev===configRevision&&(!guard||guard.current(snapshot.rev as number))}));
     } catch(error) {
       // A transport failure is not proof that the server rejected the write.

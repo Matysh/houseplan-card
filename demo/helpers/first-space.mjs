@@ -11,6 +11,9 @@ export async function mountFirstSpace(page, options = {}) {
     const hass = window.__mkHass(), original = hass.callWS;
     hass.user = { id: 'first-space', name: 'First space', is_admin: options.admin !== false };
     hass.language = options.language || 'en'; hass.locale = { language: hass.language };
+    if (options.lengthUnit) hass.config = { ...hass.config, unit_system: {
+      ...hass.config?.unit_system, length: options.lengthUnit,
+    } };
     hass.floors = options.floors === false ? {} : {
       ground: { floor_id: 'ground', name: 'Ground floor', level: 0 },
       ...(!options.singleFloor && {

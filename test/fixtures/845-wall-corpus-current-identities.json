@@ -271,6 +271,10 @@
       "configs": 2
     },
     {
+      "file": "test/fixtures/plan-3d-scale-migration.json",
+      "configs": 12
+    },
+    {
       "file": "test/fixtures/plan-graph-corpus.json",
       "configs": 14
     },
@@ -23509,6 +23513,12 @@
       "fullConfigSha256": "9b07056ec2d11d3c5b35fa54a8d982e729716fa5274ff3dc30c84fe92dee66af"
     },
     {
+      "label": "test/fixtures/842-geometry-cleanup.json/before@current:97fe755cd1078011b3e551d6d3f71d5dbf609720ae3058afa31f7f48b144633a",
+      "fingerprint": "97fe755cd1078011b3e551d6d3f71d5dbf609720ae3058afa31f7f48b144633a",
+      "ok": false,
+      "reason": "invalid-room"
+    },
+    {
       "label": "test/fixtures/optimize-storage-roundtrip-current.json/expected/config",
       "fingerprint": "7371db2dfa9b254f92ddccd050b0722dfb60c5b3a43bf7abae028e8da3b24b88",
       "ok": true,
@@ -23559,6 +23569,510 @@
         }
       ],
       "fullConfigSha256": "e9955aab9aab5af7eb310512ce5cae98a8a3988e6c15fba1b638bb02b1e76108"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/0/before/0",
+      "fingerprint": "09d6a3bc622a610c70b9883c9945f19f5980aca1446a1f504ae9810332c66d2e",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-2ogmx4ykitz4qqkx6sn5",
+            "wall-gojmc4wrrqtq4waw4zun",
+            "wall-qjy42ohslqibsjasznzn",
+            "wall-s3ttudjermb2g53egz45",
+            "wall-saqvcbps5optzzbgjpy4",
+            "wall-zn43okbazfxxgqiinkuq",
+            "wall-zw74c5mwitv4om2nnibg"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-saqvcbps5optzzbgjpy4",
+                "wall-zw74c5mwitv4om2nnibg",
+                "wall-zn43okbazfxxgqiinkuq",
+                "wall-2ogmx4ykitz4qqkx6sn5"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-gojmc4wrrqtq4waw4zun",
+                "wall-2ogmx4ykitz4qqkx6sn5",
+                "wall-qjy42ohslqibsjasznzn",
+                "wall-s3ttudjermb2g53egz45"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "10ab811377a0d24e8d3ad99e326178293e7ae85476b977d2b3043f9569eb4e79"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/0/after/0",
+      "fingerprint": "c73498a85fe03ef598506a9dcff43f3217eae1f621d9a005bdd861c916a8fe98",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-2ogmx4ykitz4qqkx6sn5",
+            "wall-gojmc4wrrqtq4waw4zun",
+            "wall-qjy42ohslqibsjasznzn",
+            "wall-s3ttudjermb2g53egz45",
+            "wall-saqvcbps5optzzbgjpy4",
+            "wall-zn43okbazfxxgqiinkuq",
+            "wall-zw74c5mwitv4om2nnibg"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-saqvcbps5optzzbgjpy4",
+                "wall-zw74c5mwitv4om2nnibg",
+                "wall-zn43okbazfxxgqiinkuq",
+                "wall-2ogmx4ykitz4qqkx6sn5"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-gojmc4wrrqtq4waw4zun",
+                "wall-2ogmx4ykitz4qqkx6sn5",
+                "wall-qjy42ohslqibsjasznzn",
+                "wall-s3ttudjermb2g53egz45"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "dbbe45d74849240a0e7191203365133eb327cbf6e6334e1db0c376a46dd7b666"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/1/before/0",
+      "fingerprint": "ac4ff36c271d8263db25e76838d3e3a2e732cabe6943dd684c5a31069ac987b7",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-bxr723sjcvq4o3zjwluj",
+            "wall-i77uvypv56wlsqjdfyp3",
+            "wall-knxnfea3b56ney6rcqca",
+            "wall-n4ldlcwkbg42m6u5i5aa",
+            "wall-pyujfkpvwyfveo7eclsm",
+            "wall-v5rl3bllcutpq5fb5ajq",
+            "wall-zkuosv3uuv32ukapkkmm"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-v5rl3bllcutpq5fb5ajq",
+                "wall-i77uvypv56wlsqjdfyp3",
+                "wall-pyujfkpvwyfveo7eclsm",
+                "wall-knxnfea3b56ney6rcqca"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-n4ldlcwkbg42m6u5i5aa",
+                "wall-knxnfea3b56ney6rcqca",
+                "wall-bxr723sjcvq4o3zjwluj",
+                "wall-zkuosv3uuv32ukapkkmm"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "bc1febd0a590d46736b8999887582b88c7b215f756ed797088d4cdade04b89bb"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/1/after/0",
+      "fingerprint": "ed8953753ea651aaff094fa1f327e521afcbeb1946b01812d369ec9b118f7345",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-bxr723sjcvq4o3zjwluj",
+            "wall-i77uvypv56wlsqjdfyp3",
+            "wall-knxnfea3b56ney6rcqca",
+            "wall-n4ldlcwkbg42m6u5i5aa",
+            "wall-pyujfkpvwyfveo7eclsm",
+            "wall-v5rl3bllcutpq5fb5ajq",
+            "wall-zkuosv3uuv32ukapkkmm"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-v5rl3bllcutpq5fb5ajq",
+                "wall-i77uvypv56wlsqjdfyp3",
+                "wall-pyujfkpvwyfveo7eclsm",
+                "wall-knxnfea3b56ney6rcqca"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-n4ldlcwkbg42m6u5i5aa",
+                "wall-knxnfea3b56ney6rcqca",
+                "wall-bxr723sjcvq4o3zjwluj",
+                "wall-zkuosv3uuv32ukapkkmm"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "aef3d31549f5abc75c8c4e73218134fadf85a4be0e05f85b13ec4d7328a2f455"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/2/before/0",
+      "fingerprint": "444891588dd76bd2bde2e60289a443affc92fc2985b61cb5376d0b24c1272749",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-2edskjrk3qedzzpashnq",
+            "wall-axbtzagydnpsebyolzal",
+            "wall-b3loas6acrblgpe5qios",
+            "wall-cgspvyet33zq73j6t745",
+            "wall-htroxerhzyjqygvnivvm",
+            "wall-sjwzwuows75qkgpp63hb",
+            "wall-zsfmprcjodhv2wtc2kh6"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-2edskjrk3qedzzpashnq",
+                "wall-axbtzagydnpsebyolzal",
+                "wall-b3loas6acrblgpe5qios",
+                "wall-sjwzwuows75qkgpp63hb"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-htroxerhzyjqygvnivvm",
+                "wall-sjwzwuows75qkgpp63hb",
+                "wall-cgspvyet33zq73j6t745",
+                "wall-zsfmprcjodhv2wtc2kh6"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "7143899628b9993ed961cda8c9d4e1dd8858b57ec035adb3fbc64975b8c1c289"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/2/after/0",
+      "fingerprint": "dd65336c97b09c0628fe893c98da598249957d7196861bb10974c235d2e246cd",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-2edskjrk3qedzzpashnq",
+            "wall-axbtzagydnpsebyolzal",
+            "wall-b3loas6acrblgpe5qios",
+            "wall-cgspvyet33zq73j6t745",
+            "wall-htroxerhzyjqygvnivvm",
+            "wall-sjwzwuows75qkgpp63hb",
+            "wall-zsfmprcjodhv2wtc2kh6"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-2edskjrk3qedzzpashnq",
+                "wall-axbtzagydnpsebyolzal",
+                "wall-b3loas6acrblgpe5qios",
+                "wall-sjwzwuows75qkgpp63hb"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-htroxerhzyjqygvnivvm",
+                "wall-sjwzwuows75qkgpp63hb",
+                "wall-cgspvyet33zq73j6t745",
+                "wall-zsfmprcjodhv2wtc2kh6"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "96d179928ef585190db80700042d0c1b66499cba555337e0dfc9fe808ea81d7d"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/3/before/0",
+      "fingerprint": "41d4b7b5622485f204cd743c91a496cf353af33dc53669233fc0767b91ffc4f1",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-2ogmx4ykitz4qqkx6sn5",
+            "wall-gojmc4wrrqtq4waw4zun",
+            "wall-qjy42ohslqibsjasznzn",
+            "wall-s3ttudjermb2g53egz45",
+            "wall-saqvcbps5optzzbgjpy4",
+            "wall-zn43okbazfxxgqiinkuq",
+            "wall-zw74c5mwitv4om2nnibg"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-saqvcbps5optzzbgjpy4",
+                "wall-zw74c5mwitv4om2nnibg",
+                "wall-zn43okbazfxxgqiinkuq",
+                "wall-2ogmx4ykitz4qqkx6sn5"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-gojmc4wrrqtq4waw4zun",
+                "wall-2ogmx4ykitz4qqkx6sn5",
+                "wall-qjy42ohslqibsjasznzn",
+                "wall-s3ttudjermb2g53egz45"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "e2a4ed818d3b53c3ce5886b86b9cfae0def48dde2f6188dfdfb1a41434c88ba9"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/3/after/0",
+      "fingerprint": "42627cd6728b13daf1286deb617a5e90ea4f78632839aa981632b581ec71a10c",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-2ogmx4ykitz4qqkx6sn5",
+            "wall-gojmc4wrrqtq4waw4zun",
+            "wall-qjy42ohslqibsjasznzn",
+            "wall-s3ttudjermb2g53egz45",
+            "wall-saqvcbps5optzzbgjpy4",
+            "wall-zn43okbazfxxgqiinkuq",
+            "wall-zw74c5mwitv4om2nnibg"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-saqvcbps5optzzbgjpy4",
+                "wall-zw74c5mwitv4om2nnibg",
+                "wall-zn43okbazfxxgqiinkuq",
+                "wall-2ogmx4ykitz4qqkx6sn5"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-gojmc4wrrqtq4waw4zun",
+                "wall-2ogmx4ykitz4qqkx6sn5",
+                "wall-qjy42ohslqibsjasznzn",
+                "wall-s3ttudjermb2g53egz45"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "dbbe45d74849240a0e7191203365133eb327cbf6e6334e1db0c376a46dd7b666"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/4/before/0",
+      "fingerprint": "025f76bf2919939db3aebf997a52323025efb6b60496cadc7b0d42963d389c15",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-5ag54znl4z76h23gfe6l",
+            "wall-a3e2rtrwiaxe6v2j4bgw",
+            "wall-ab7p2p5oyyko6gnovfb3",
+            "wall-avekh7hkjvcb6ikmbrjk",
+            "wall-etqt6xejfg5br42krrpc",
+            "wall-gtcoedqqafxlzrkypzv4",
+            "wall-sdukreeljargjsg2cg32"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-avekh7hkjvcb6ikmbrjk",
+                "wall-gtcoedqqafxlzrkypzv4",
+                "wall-ab7p2p5oyyko6gnovfb3",
+                "wall-sdukreeljargjsg2cg32"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-5ag54znl4z76h23gfe6l",
+                "wall-sdukreeljargjsg2cg32",
+                "wall-a3e2rtrwiaxe6v2j4bgw",
+                "wall-etqt6xejfg5br42krrpc"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "6b25283f2af283446946350c5c5934fac4b5480914d9dbe15f8a85eef0279f6d"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/4/after/0",
+      "fingerprint": "f347dd2f24d1987d3fb17e4a9d999106c11987a87683a1818c924fdfbd3c4868",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-5ag54znl4z76h23gfe6l",
+            "wall-a3e2rtrwiaxe6v2j4bgw",
+            "wall-ab7p2p5oyyko6gnovfb3",
+            "wall-avekh7hkjvcb6ikmbrjk",
+            "wall-etqt6xejfg5br42krrpc",
+            "wall-gtcoedqqafxlzrkypzv4",
+            "wall-sdukreeljargjsg2cg32"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-avekh7hkjvcb6ikmbrjk",
+                "wall-gtcoedqqafxlzrkypzv4",
+                "wall-ab7p2p5oyyko6gnovfb3",
+                "wall-sdukreeljargjsg2cg32"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-5ag54znl4z76h23gfe6l",
+                "wall-sdukreeljargjsg2cg32",
+                "wall-a3e2rtrwiaxe6v2j4bgw",
+                "wall-etqt6xejfg5br42krrpc"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "08916969baa9e8d2a9bcafc6042297948d1c8dbfa68340d6554f694f897e5f6a"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/5/before/0",
+      "fingerprint": "fc7c3b5f010b1d0368a39874a54bbdd75a9638cf8203c0fdca41400343496767",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-fi6b5to6gc2q3hpadjnq",
+            "wall-h3q3spbhs64xs75szwpv",
+            "wall-iywpmngiswizswxbuotx",
+            "wall-jmahfaeskt5cic43pkuk",
+            "wall-p3m5kaveufswxoqkpq3b",
+            "wall-rn33y3izlpotpcyhsaol",
+            "wall-tqqb6vox7a7j2stw2xjz"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-h3q3spbhs64xs75szwpv",
+                "wall-tqqb6vox7a7j2stw2xjz",
+                "wall-iywpmngiswizswxbuotx",
+                "wall-p3m5kaveufswxoqkpq3b"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-jmahfaeskt5cic43pkuk",
+                "wall-p3m5kaveufswxoqkpq3b",
+                "wall-fi6b5to6gc2q3hpadjnq",
+                "wall-rn33y3izlpotpcyhsaol"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "48fda0e0cae295c58b0f07be3e3dce83a661665178a900568e3df90a5087b3c4"
+    },
+    {
+      "label": "test/fixtures/plan-3d-scale-migration.json/5/after/0",
+      "fingerprint": "cdd70e76d25fc8d18cfb02459d0a09b34347762508207b33b2dcc5f1a183e621",
+      "ok": true,
+      "identity": [
+        {
+          "space": "floor",
+          "catalogue": [
+            "wall-fi6b5to6gc2q3hpadjnq",
+            "wall-h3q3spbhs64xs75szwpv",
+            "wall-iywpmngiswizswxbuotx",
+            "wall-jmahfaeskt5cic43pkuk",
+            "wall-p3m5kaveufswxoqkpq3b",
+            "wall-rn33y3izlpotpcyhsaol",
+            "wall-tqqb6vox7a7j2stw2xjz"
+          ],
+          "rooms": [
+            {
+              "id": "east",
+              "walls": [
+                "wall-h3q3spbhs64xs75szwpv",
+                "wall-tqqb6vox7a7j2stw2xjz",
+                "wall-iywpmngiswizswxbuotx",
+                "wall-p3m5kaveufswxoqkpq3b"
+              ]
+            },
+            {
+              "id": "west",
+              "walls": [
+                "wall-jmahfaeskt5cic43pkuk",
+                "wall-p3m5kaveufswxoqkpq3b",
+                "wall-fi6b5to6gc2q3hpadjnq",
+                "wall-rn33y3izlpotpcyhsaol"
+              ]
+            }
+          ],
+          "openings": [],
+          "partitions": []
+        }
+      ],
+      "fullConfigSha256": "b8fd1c61b43b626a591d80fb822ac07d1e49704e96e84133f08f010796031b65"
     },
     {
       "label": "test/fixtures/plan-graph-corpus.json/migrations/0/space",

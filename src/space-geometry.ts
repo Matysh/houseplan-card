@@ -33,8 +33,8 @@ export function fitInSquare(ratio: number | null | undefined, side: number) {
 }
 
 /** Per-axis backdrop scale bounds — mirrors validation.py (docs/DECOR-EDITOR.md §3). */
-export const PLAN_SCALE_MIN = 0.01;
-export const PLAN_SCALE_MAX = 100;
+export const PLAN_SCALE_MIN = 0.001;
+export const PLAN_SCALE_MAX = 100_000;
 
 /**
  * WHERE THE BACKDROP IMAGE SITS (docs/DECOR-EDITOR.md §3).

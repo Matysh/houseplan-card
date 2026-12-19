@@ -185,7 +185,13 @@ def canonicalize_config_geometry(config: Any) -> Any:
             if kind == "line":
                 _lattice_fields(decor, ("x1", "y1", "x2", "y2"))
             elif kind in DECOR_BOX_KINDS:
-                _lattice_fields(decor, ("x", "y", "w", "h"))
+                _lattice_fields(decor, ("x", "y"))
+                # A tiny positive extent is a size, not noise around zero.
+                for key in ("w", "h"):
+                    if key in decor:
+                        extent = canonicalize_lattice_coordinate(decor[key])
+                        if extent != 0:
+                            decor[key] = extent
                 _scalar_fields(decor, ("angle",))
             elif kind == "text":
                 _lattice_fields(decor, ("x", "y"))

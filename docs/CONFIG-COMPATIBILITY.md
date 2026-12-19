@@ -354,6 +354,36 @@ silently guessing ownership on tolerated read-only geometry is prohibited.
 Unknown fields and an already-current document round-trip without another
 revision increase. Old backups do not require intermediate installations.
 
+### Centimetre coordinates (#1842)
+
+After pending repairs and the earlier square-canvas and scalar decoders,
+HA converts each unversioned floor once. A missing historical cell is 5 cm.
+With `coordinate_version: 1` one normalized span is 240 cm and `cell_cm: 1`
+is only a compatibility copy. Unit preferences never choose a new floor's
+coordinates. Exact graph points are scaled before projection. Scaled positions
+and contact faces use the owning space; a robot route uses its destination.
+Physical fields, angles, relative zoom and screen preferences do not scale.
+A cached config/layout pair is a read-only hint until the server supplies
+current revisions. A successful migration advances **both** revisions and
+invalidates old Undo. Writers must echo the advertised `coordinate_api: 1`
+when replacing the configuration, optimizing, deleting a floor, copying a
+device or writing positions on a migrated installation.
+
+The conversion is prepared and checked off-store. An ambiguous position or
+an unrepresentable result leaves the source in place. A separate verified
+before-image is required even if a scalar or graph backup already exists.
+A failed pair write rolls back; a pending intent is recovered before use.
+To retrieve the logical **pre-coordinate** pair as an administrator:
+
+```json
+{"type":"houseplan/export/create","kind":"full","migration_source":true,"migration_source_kind":"scale"}
+```
+
+Save the response's document separately. Restoring it on a compatible older
+installation preserves the old units; importing it on a current installation
+converts the original coordinates once again. Keep a full HA backup including
+assets before downgrading: the JSON is not an archive of uploaded files.
+
 An administrator can retrieve the original snapshot using the existing
 read-only WebSocket export command (no new UI mode):
 

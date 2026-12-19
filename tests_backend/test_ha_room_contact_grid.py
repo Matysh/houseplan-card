@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.houseplan.const import DOMAIN
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.store import get_data
 
 
@@ -66,22 +67,41 @@ async def test_issue_1061_runtime_room_candidates_are_server_accepted(
     await hass.async_block_till_done()
     reloaded = get_data(hass)
     assert reloaded is not None
-    assert await reloaded.config_store.async_load() == stored
-    assert (await reloaded.store.async_load())["rev"] == 4
+    current = await reloaded.config_store.async_load()
+    layout = await reloaded.store.async_load()
+    assert current == {"config": normalize_pair(stored["config"], original_layout)[0],
+                       "rev": stored["rev"] + 1}
+    assert layout["rev"] == 5
+    assert layout["layout"] == {"unrelated": {"s": "remote", "x": 4.375, "y": 2.5}}
+    # Knowing the new revision alone does not let a legacy editor overwrite it.
+    stale = await hass_ws_client(hass)
+    await stale.send_json_auto_id({
+        "type": "houseplan/config/set", "config": candidate, "expected_rev": current["rev"],
+    })
+    refused = await stale.receive_json()
+    assert not refused["success"] and "coordinate_api" in refused["error"]["message"]
+    assert await reloaded.config_store.async_load() == current
+    assert await reloaded.store.async_load() == layout
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case["name"])
+@pytest.mark.parametrize("current", [False, True], ids=["legacy", "centimetres"])
 async def test_issue_1061_align_real_writer_and_reload(
-    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, case: dict,
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, case: dict, current: bool,
 ) -> None:
     entry, runtime = await _setup(hass)
+    if current:
+        # Already migrated clients submit model11, without a first-write patch.
+        case = copy.deepcopy(case)
+        case["source"], case["layout"] = normalize_pair(case["source"], case["layout"])
+        case["candidate"], case["candidateLayout"] = normalize_pair(case["candidate"], case["candidateLayout"])
     await runtime.config_store.async_save({"config": copy.deepcopy(case["source"]), "rev": 7})
     await runtime.store.async_save({"layout": copy.deepcopy(case["layout"]), "rev": 4})
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({
         "type": "houseplan/plan/optimize", "config": case["candidate"],
         "layout": case["candidateLayout"], "expected_config_rev": 7, "expected_layout_rev": 4,
-        **({"graph_change": case["graph_change"]} if "graph_change" in case else {}),
+        **({"coordinate_api": 1} if current else {"graph_change": case["graph_change"]}),
     })
     response = await client.receive_json()
     assert response["success"], response
@@ -97,6 +117,22 @@ async def test_issue_1061_align_real_writer_and_reload(
     await hass.async_block_till_done()
     reloaded = get_data(hass)
     assert reloaded is not None
+    if not current:
+        # The migration advances both revisions. Undo from the previous
+        # coordinate system must not put a legacy graph back in the new pair.
+        migrated = await reloaded.config_store.async_load()
+        positions = await reloaded.store.async_load()
+        assert (migrated["rev"], positions["rev"]) == (9, 6)
+        assert (migrated["config"], positions["layout"]) == normalize_pair(config["config"], layout["layout"])
+        stale = await hass_ws_client(hass)
+        await stale.send_json_auto_id({
+            "type": "houseplan/plan/optimize_undo", "expected_config_rev": 9, "expected_layout_rev": 6,
+        })
+        refused = await stale.receive_json()
+        assert not refused["success"] and refused["error"]["code"] == "no_backup"
+        assert await reloaded.config_store.async_load() == migrated
+        assert await reloaded.store.async_load() == positions
+        return
     assert await reloaded.config_store.async_load() == config
     assert await reloaded.store.async_load() == layout
 
@@ -108,7 +144,7 @@ async def test_issue_1061_align_real_writer_and_reload(
     undone = await restored_client.receive_json()
     assert undone["success"], undone
     restored_config = await reloaded.config_store.async_load()
-    baseline = case.get("currentSource", case["source"])
+    baseline = case["source"]
     assert restored_config["config"]["spaces"][0]["partitions"] == baseline["spaces"][0]["partitions"]
     assert restored_config["config"]["spaces"][0]["openings"] == baseline["spaces"][0]["openings"]
     assert restored_config["config"]["spaces"][0]["plan_graph"] == baseline["spaces"][0]["plan_graph"]
@@ -247,23 +283,38 @@ async def test_issue_1061_created_room_then_full_optimize_reload_and_undo(
     assert before_layout["layout"] == ROOM_OPTIMIZE["layout"]
     target = _room_optimize_target(before_config["config"], before_layout["layout"], recipe["edits"])
 
+    # Migrate before taking the one-deep Undo snapshot: an older snapshot
+    # would deliberately become stale at the coordinate-version boundary.
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    runtime = get_data(hass)
+    assert runtime is not None
+    expected = normalize_pair(before_config["config"], before_layout["layout"])
+    before_config = await runtime.config_store.async_load()
+    before_layout = await runtime.store.async_load()
+    config_rev += 1
+    assert (before_config["rev"], before_layout["rev"]) == (config_rev, 5)
+    assert (before_config["config"], before_layout["layout"]) == expected
+    target["config"], target["layout"] = normalize_pair(target["config"], target["layout"])
+    client = await hass_ws_client(hass)
+
     # The on-grid control is already changed=False in the TS producer: the UI
     # sends nothing. Its unchanged pair is submitted here as an extra API
     # validation control, not an assertion that UI issues a redundant write.
     await client.send_json_auto_id({
         "type": "houseplan/plan/optimize", "config": target["config"], "layout": target["layout"],
-        "expected_config_rev": config_rev, "expected_layout_rev": 4,
+        "expected_config_rev": config_rev, "expected_layout_rev": 5, "coordinate_api": 1,
     })
     optimized = await client.receive_json()
     assert optimized["success"], optimized
     assert optimized["result"]["config_rev"] == config_rev + 1
-    assert optimized["result"]["layout_rev"] == 5
+    assert optimized["result"]["layout_rev"] == 6
     after_config = await runtime.config_store.async_load()
     after_layout = await runtime.store.async_load()
     assert after_config["config"] == target["config"]
     assert after_config["rev"] == config_rev + 1
     assert after_layout["layout"] == target["layout"]
-    assert after_layout["rev"] == 5
+    assert after_layout["rev"] == 6
     assert "optimize_pending" not in after_layout
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
@@ -276,7 +327,7 @@ async def test_issue_1061_created_room_then_full_optimize_reload_and_undo(
     restored_client = await hass_ws_client(hass)
     await restored_client.send_json_auto_id({
         "type": "houseplan/plan/optimize_undo",
-        "expected_config_rev": config_rev + 1, "expected_layout_rev": 5,
+        "expected_config_rev": config_rev + 1, "expected_layout_rev": 6,
     })
     undone = await restored_client.receive_json()
     assert undone["success"], undone
@@ -285,4 +336,4 @@ async def test_issue_1061_created_room_then_full_optimize_reload_and_undo(
     assert restored_config["config"] == before_config["config"]
     assert restored_layout["layout"] == before_layout["layout"]
     assert restored_config["rev"] == config_rev + 2
-    assert restored_layout["rev"] == 6
+    assert restored_layout["rev"] == 7

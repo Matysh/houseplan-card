@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "ae71c04105cbe420313d1bd7928c36fa4d2b9f1d01775bc7b196f74dfb199ae9",
+  "matchesSha256": "40e26ae74251ee4ef9c0aaf2f85054f49c9e340487320594324678e0af8f57ee",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -599,6 +599,16 @@
       "reason": "#1460 shared command preserves the existing graph/model legacy structure rule; no new decoder or sunset."
     },
     {
+      "id": "83e2d0855a60de71cb9f4f80",
+      "path": "custom_components/houseplan/core/plan_graph_exact.py",
+      "line": 19,
+      "text": "# A legacy decimal cell size (0.1–1000 cm) adds at most 64 bits per",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1842 Allow exact decimal scale conversion in graph arithmetic."
+    },
+    {
       "id": "29f3bd18cc3d5a6863cb5c0b",
       "path": "custom_components/houseplan/core/plan_graph_exact.py",
       "line": 106,
@@ -857,6 +867,166 @@
       "kind": "branch",
       "owner": "room-appearance",
       "reason": "Persisted representation: global wall fill / coupled room caption colour. Recent additive representation plus older backend reads. Materializing absent optional defaults on every current load would violate no-op; local explicit fields remain authoritative."
+    },
+    {
+      "id": "0de406a12cb210df17061cd8",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 48,
+      "text": "def _legacy_style(shape: dict, old_cm: float) -> None:",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-width",
+      "reason": "#1842 Shared conversion restores legacy widths and fonts before changing the cell size."
+    },
+    {
+      "id": "11b4abab810d9f085ecf150c",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 50,
+      "text": "# Legacy units are 1000 per 240 cells. Missing width is already physical,",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-width",
+      "reason": "#1842 The legacy render pitch determines physical width, not the new grid."
+    },
+    {
+      "id": "5e569e9f7f87e228d372c915",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 55,
+      "text": "raise ValueError(\"invalid legacy decor width\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-width",
+      "reason": "#1842 Reject invalid legacy strokes instead of clipping the drawing."
+    },
+    {
+      "id": "60dad352afec3d34930dc80f",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 61,
+      "text": "raise ValueError(\"invalid legacy decor size\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-text-size",
+      "reason": "#1842 Validate the original font-size token before conversion."
+    },
+    {
+      "id": "cafe252c636603d4c730199b",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 66,
+      "text": "raise ValueError(\"invalid legacy decor scale\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-text-size",
+      "reason": "#1842 Validate explicit legacy font multipliers before conversion."
+    },
+    {
+      "id": "508a88254563ceabcd5cc953",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 85,
+      "text": "_legacy_style(shape, factor * target_cm)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-width",
+      "reason": "#1842 Decode remaining width and font styles against the original physical scale."
+    },
+    {
+      "id": "640a3d182f8f903f344761e1",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 136,
+      "text": "# A legacy map is relative to the dock. Keep the dictionary separate:",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "vacuum-map-calibration",
+      "reason": "#1842 Rebase the legacy map matrix against its dock, preserving explicit route authority."
+    },
+    {
+      "id": "b06e31ca7398d351cfee00aa",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 137,
+      "text": "# an explicit empty routes list must still suppress legacy fallback.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "vacuum-map-calibration",
+      "reason": "#1842 Rebase the legacy map matrix against its dock, preserving explicit route authority."
+    },
+    {
+      "id": "9b7de8ac9fbcb09421676065",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 138,
+      "text": "legacy = vacuum.get(\"calibration\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "vacuum-map-calibration",
+      "reason": "#1842 Rebase the legacy map matrix against its dock, preserving explicit route authority."
+    },
+    {
+      "id": "55cbc2668b4e26e394f48a20",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 139,
+      "text": "if isinstance(legacy, dict) and owner is not None and owner != 1:",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "vacuum-map-calibration",
+      "reason": "#1842 Rebase the legacy map matrix against its dock, preserving explicit route authority."
+    },
+    {
+      "id": "7fb9d2dade4beec16accbe05",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 140,
+      "text": "for map_id, matrix in legacy.items():",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "vacuum-map-calibration",
+      "reason": "#1842 Rebase the legacy map matrix against its dock, preserving explicit route authority."
+    },
+    {
+      "id": "34d0b863620b24cba7ddc6a7",
+      "path": "custom_components/houseplan/core/scale_extras.py",
+      "line": 141,
+      "text": "legacy[map_id] = _matrix(matrix, owner)",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "vacuum-map-calibration",
+      "reason": "#1842 Rebase the legacy map matrix against its dock, preserving explicit route authority."
+    },
+    {
+      "id": "b7b0f54545679c29d7968ab8",
+      "path": "custom_components/houseplan/core/scale_migration.py",
+      "line": 30,
+      "text": "raise ValueError(\"invalid legacy cell size\")",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1842 An invalid source scale cannot be substituted during the paired migration."
+    },
+    {
+      "id": "dbba957a2eaf3db8f9586d6d",
+      "path": "custom_components/houseplan/core/scale_migration.py",
+      "line": 107,
+      "text": "# Keep a read-compatible shadow for old display-only clients.",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1842 Keep cell_cm:1 as a read-compatible shadow after migration."
+    },
+    {
+      "id": "f132e1a286e9b076fecc7666",
+      "path": "custom_components/houseplan/core/scale_structure.py",
+      "line": 20,
+      "text": "Legacy contour extraction, drafts and virtual spans need their *original*",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1842 Decode legacy structural carriers in the original scale before converting nodes."
+    },
+    {
+      "id": "c41f4086d4dc4cea8eec073a",
+      "path": "custom_components/houseplan/core/scale_structure.py",
+      "line": 49,
+      "text": "# Project once from the exact nodes. This also remakes compatibility",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1842 Project normalized compatibility fields from the rescaled exact graph."
     },
     {
       "id": "2d0e2c0002d589d8f6e3aaa4",
@@ -5419,6 +5589,16 @@
       "reason": "Persisted representation: one entity/attr/unit + optional {} placeholder. An explicit unit and arbitrary bounded attribute cannot be expressed by the inline grammar without changing HA formatting. No lossless total replacement; retain exact side fields."
     },
     {
+      "id": "c6e7a99f787bf4547205ce75",
+      "path": "src/houseplan-editor-runtime.ts",
+      "line": 4593,
+      "text": "// Converted legacy sizes may exceed the input range. Editing only",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "decor-text-size",
+      "reason": "#1842 Changing a caption must not clamp the converted font to the authoring range."
+    },
+    {
       "id": "0aa1f07331bc66fe65e5ab88",
       "path": "src/houseplan-editor-runtime.ts",
       "line": 4518,
@@ -6537,6 +6717,16 @@
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "d28d370bddb197647c976249",
+      "path": "src/plan-exact.ts",
+      "line": 4,
+      "text": "// Legacy decimal cell conversion, including quadratic predicates (#1842).",
+      "occurrence": 1,
+      "kind": "branch",
+      "owner": "centimetre-coordinates",
+      "reason": "#1842 Match the backend precision allowance for exact coordinate migration."
     },
     {
       "id": "02c350f30e404588fc314224",

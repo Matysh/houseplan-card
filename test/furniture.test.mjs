@@ -156,7 +156,7 @@ test('normToCm is its inverse, and a missing cell_cm defaults to 5', () => {
 test('sizes are clamped, not trusted', () => {
   assert.equal(clampFurnSize(NaN), FURN_MIN_N);
   assert.equal(clampFurnSize(-3), FURN_MIN_N);
-  assert.equal(clampFurnSize(1e9), 5000);
+  assert.equal(clampFurnSize(1e9), 5_000_000);
   assert.equal(clampFurnCm(0), FURN_MIN_CM);
   assert.equal(clampFurnCm(1e9), FURN_MAX_CM);
   assert.equal(clampFurnCm(220), 220);
@@ -521,9 +521,9 @@ test('the shared placement resolver supports Shift/free, canvas guards and unkno
   const free = resolveFurniturePlacement({ ...base, free: true });
   closeTo((free.x + free.w / 2) * 1000, 300);
   closeTo((free.y + free.h / 2) * 1000, TOP_20);
-  const guarded = resolveFurniturePlacement({ ...base, point: [-1e9, -1e9], free: true });
-  assert.equal(guarded.x, -5000);
-  assert.equal(guarded.y, -5000);
+  const guarded = resolveFurniturePlacement({ ...base, point: [-1e10, -1e10], free: true });
+  assert.equal(guarded.x, -5_000_000);
+  assert.equal(guarded.y, -5_000_000);
   assert.equal(resolveFurniturePlacement({ ...base, symbol: 'future_unknown_symbol' }), null);
 });
 

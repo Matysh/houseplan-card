@@ -2,7 +2,7 @@
 import copy
 
 import pytest
-from test_ha_wall_node_delete import setup
+from test_ha_wall_node_delete import assert_migrated_reload, setup
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.wall_segment_model import commit_wall_segment_model
 from test_wall_removal_proof import native_cases
@@ -45,7 +45,7 @@ async def test_delete_undo_redo_and_reload(hass, hass_ws_client, wall):
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
-    assert (await client.receive_json())["result"]["config"] == candidate
+    assert_migrated_reload((await client.receive_json())["result"], snapshot)
     # CAS still rejects the stale inverse; the durable result remains intact.
     await client.send_json_auto_id({"type": "houseplan/config/set", "config": original,
                                    "expected_rev": snapshot["rev"] - 1})
@@ -100,4 +100,4 @@ async def test_native_compacted_deletions_persist_and_restore(hass, hass_ws_clie
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
-    assert (await client.receive_json())["result"]["config"] == expected
+    assert_migrated_reload((await client.receive_json())["result"], snapshot)

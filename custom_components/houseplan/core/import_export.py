@@ -172,7 +172,7 @@ _DECOR_ASSET_MIME_BY_SUFFIX = {
 _DECOR_ASSET_MIME_TYPES = frozenset(_DECOR_ASSET_MIME_BY_SUFFIX.values())
 
 _SPACE_PLAN_FIELDS = (
-    "id", "title", "cell_cm", "plan_url", "plan_aspect", "plan_x", "plan_y",
+    "id", "title", "cell_cm", "coordinate_version", "plan_url", "plan_aspect", "plan_x", "plan_y",
     "plan_scale", "plan_scale_x", "plan_scale_y", "plan_angle", "plan_opacity", "view_box",
     "zero_wall_style",
 )
@@ -2106,6 +2106,7 @@ def _materialize_import_candidate(
     same_source: bool,
     content: list[dict[str, Any]],
     confirmation_required: bool,
+    migrate_coordinates: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Build once the normalized config/layout that the preview may apply."""
     prepared = _json_copy(document)
@@ -2122,6 +2123,17 @@ def _materialize_import_candidate(
         imported_config, _ = commit_wall_segment_model(
             imported_config, migration_report=migration,
         )
+        # Never scale the receiving installation. Graph construction needs
+        # the historical units, while ID remapping needs the converted graph.
+        if migrate_coordinates:
+            from .scale_migration import normalize_pair
+
+            try:
+                imported_config, prepared["payload"]["layout"] = normalize_pair(
+                    imported_config, prepared["payload"]["layout"],
+                )
+            except ValueError as err:
+                raise ImportFailure("invalid_config", "Cannot convert the imported plan to centimetres") from err
         prepared["payload"]["config"] = imported_config
         if prepared["kind"] == "space":
             current_config, _ = commit_wall_segment_model(current_config)
@@ -2289,6 +2301,7 @@ def prepare_preview(
     confirmation = content_confirmation or openings_confirmation
     target_config, target_layout, details = _materialize_import_candidate(
         document, current_config, current_layout,
+        migrate_coordinates=True,
         duplicate_policy=duplicate_policy,
         same_source=same_source,
         content=content,
@@ -2441,6 +2454,7 @@ def revalidate_candidate(
     else:
         target_config, target_layout, details = _materialize_import_candidate(
             document, current_config, current_layout,
+            migrate_coordinates=True,
             duplicate_policy=duplicate_policy,
             same_source=bool(candidate.get("same_source")),
             content=candidate.get("content") or [],

@@ -941,10 +941,10 @@ def test_geometry_magnitudes_are_bounded():
 
 def test_infinite_canvas_range():
     """docs/CANVAS.md §3: the canvas is unbounded, so a plan drawn far past the
-    old unit square must SAVE. The limits moved from ±4 to ±5000: 4.5 and 1000
-    are ordinary plans now, 6000 is still refused."""
+    old unit square must SAVE. The limits moved from ±4 to ±5,000,000: 4.5 and 1000
+    are ordinary plans now, 6,000,000 is still refused."""
     base = {"id": "s1", "title": "S", "view_box": [0, 0, 1, 1], "rooms": []}
-    assert v.CANVAS_LIMIT == 5000.0
+    assert v.CANVAS_LIMIT == 5_000_000.0
     # --- coordinates that used to be rejected by the ±4 envelope -----------
     for good in (4.5, 12.0, 1000.0, -4.5, -1000.0):
         assert v.CONFIG_SCHEMA({"spaces": [{**base, "rooms": [
@@ -962,8 +962,8 @@ def test_infinite_canvas_range():
     assert v.CONFIG_SCHEMA({"spaces": [{**base, "view_box": [1.5, 1.5, 4.5, 1000.0]}]})
     assert v.CONFIG_SCHEMA({"spaces": [{**base, "openings": [
         {"id": "o", "type": "door", "x": 2.5, "y": 2.5, "angle": 0, "length": 4.5}]}]})
-    # --- and 6000 is still garbage ---------------------------------------
-    for bad in (6000.0, -6000.0):
+    # --- and 6,000,000 is still garbage ---------------------------------------
+    for bad in (6_000_000.0, -6_000_000.0):
         with pytest.raises(vol.Invalid):
             v.CONFIG_SCHEMA({"spaces": [{**base, "rooms": [
                 {"id": "r", "name": "R", "poly": [[bad, 0], [1, 0], [1, 1]]}]}]})
@@ -973,10 +973,10 @@ def test_infinite_canvas_range():
             v.CONFIG_SCHEMA({"spaces": [{**base, "decor": [
                 {"id": "d", "kind": "line", "x1": bad, "y1": 0, "x2": 1, "y2": 1}]}]})
     with pytest.raises(vol.Invalid):
-        v.CONFIG_SCHEMA({"spaces": [{**base, "view_box": [0, 0, 6000.0, 1]}]})
+        v.CONFIG_SCHEMA({"spaces": [{**base, "view_box": [0, 0, 6_000_000.0, 1]}]})
     with pytest.raises(vol.Invalid):
         v.CONFIG_SCHEMA({"spaces": [{**base, "rooms": [
-            {"id": "r", "name": "R", "x": 0, "y": 0, "w": 6000.0, "h": 1}]}]})
+            {"id": "r", "name": "R", "x": 0, "y": 0, "w": 6_000_000.0, "h": 1}]}]})
     # sizes are still not coordinates: zero and negative stay refused
     with pytest.raises(vol.Invalid):
         v.CONFIG_SCHEMA({"spaces": [{**base, "openings": [
@@ -1022,7 +1022,7 @@ def test_sizes_are_not_coordinates():
     for cfg in (
         {**base, "view_box": [0, 0, 0, 0]},
         {**base, "view_box": [0, 0, -1, -2]},
-        {**base, "view_box": [0, 0, 1, 0.0001]},  # below the 0.001 floor
+        {**base, "view_box": [0, 0, 1, 0.00001]},  # below the 0.0001 floor
         {**base, "rooms": [{"id": "r", "name": "R", "x": 0.1, "y": 0.1, "w": 0, "h": 0.5}]},
         {**base, "rooms": [{"id": "r", "name": "R", "x": 0.1, "y": 0.1, "w": 0.5, "h": -1}]},
     ):
@@ -2180,7 +2180,7 @@ def test_space_walls_thickness():
     assert out["spaces"][0]["walls"] == [exact]
     with pytest.raises(vol.Invalid):
         v.CONFIG_SCHEMA({"spaces": [{**base, "walls": [{**ok, "a": [0.2, 0.1]}]}]})
-    for bad in ([0.2], [0.2, 0.4, 0.6], [float("inf"), 0.4], [5001, 0.4]):
+    for bad in ([0.2], [0.2, 0.4, 0.6], [float("inf"), 0.4], [5_000_001, 0.4]):
         with pytest.raises(vol.Invalid):
             v.CONFIG_SCHEMA({"spaces": [{**base, "walls": [{**ok, "a": bad}]}]})
 

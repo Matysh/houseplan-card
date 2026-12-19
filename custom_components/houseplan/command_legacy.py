@@ -39,10 +39,11 @@ async def export_special(hass, connection, msg, runtime):
         try:
             async with runtime.write_lock:
                 saved = await runtime.store.async_load() or {}
-                if msg.get("plan_graph_migration_source") or msg.get("migration_source_kind") == "graph":
+                if msg.get("plan_graph_migration_source") or msg.get("migration_source_kind") in {"graph", "scale"}:
                     from .plan_graph_source import BACKUP_KEY, load_source_at
 
-                    original = await load_source_at(hass, saved.get(BACKUP_KEY), msg.get("migration_source_sha256"))
+                    key = "scale_migration_backup" if msg.get("migration_source_kind") == "scale" else BACKUP_KEY
+                    original = await load_source_at(hass, saved.get(key), msg.get("migration_source_sha256"))
                     snapshot = {"version": 1,
                         "config_data": {"config": original["config"], "rev": original["config_rev"]},
                         "layout_data": {"layout": original["layout"], "rev": original["layout_rev"], **original.get("passports", {})}}

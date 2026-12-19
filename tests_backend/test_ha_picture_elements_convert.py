@@ -37,7 +37,9 @@ class Connection:
 
 
 def assert_picture(config, layout, source):
+    from tests_backend.test_ha_import_export import legacy_shape_cm
     expected = source["payload"]["config"]
+    factor = expected["spaces"][0]["cell_cm"]
     space = next(item for item in config["spaces"] if item["title"] == "Ground floor")
     assert space["plan_url"] == "/local/floorplan/ground.png"
     assert space["plan_aspect"] == 1.6
@@ -49,7 +51,7 @@ def assert_picture(config, layout, source):
         assert {key: actual.get(key) for key in keys} == {key: wanted.get(key) for key in keys}
         point, original = layout[actual["id"]], source["payload"]["layout"][wanted["id"]]
         assert point["s"] == space["id"]
-        assert (point["x"], point["y"]) == pytest.approx((original["x"], original["y"]), abs=1e-9)
+        assert (point["x"], point["y"]) == pytest.approx((original["x"] * factor, original["y"] * factor), abs=1e-8)
         fraction = fractions.get(actual.get("name"), fractions.get(actual["binding"]))
         if fraction:
             x0 = space["plan_x"]
@@ -58,7 +60,7 @@ def assert_picture(config, layout, source):
                     (point["y"] - y0) / (space["plan_scale_y"] / 1.6)) == pytest.approx(fraction, abs=1e-8)
     fields = ("kind", "text", "x", "y", "size_cm", "color")
     assert [{key: item[key] for key in fields} for item in space["decor"]] == [
-        {key: item[key] for key in fields} for item in expected["spaces"][0]["decor"]]
+        {key: legacy_shape_cm(item, factor)[key] for key in fields} for item in expected["spaces"][0]["decor"]]
     CONFIG_SCHEMA(config)
 
 

@@ -13,9 +13,26 @@ the accepted graph; legacy readers retain their previous renderer.
 1/240 grid, or `['q',xn,xd,yn,yd]` for reduced exact normalized coordinates.
 All integers are canonical decimal strings; denominators are positive. A point
 representable on the grid always uses `l`. Each numerator/denominator is bounded
-to 4096 bits, coordinates to ±5000. Conversion to a render double rounds the
+to 4224 bits, coordinates to ±5,000,000. Conversion to a render double rounds the
 whole ratio to nearest, ties to even; independently converting huge numerator
 and denominator is invalid.
+
+The coordinate version is independent of graph version 1. In a space with
+`coordinate_version: 1` (#1842) one normalized unit is 240 cm: an `l` index
+is one centimetre and a `q` point retains sub-centimetre precision. First
+decode the legacy square canvas and normalize legacy structures to model 11
+at the original physical tolerance. Verify any existing graph projection.
+Then multiply each exact node by the decimal ratio of the effective old
+cell size to 1 cm. Never recover a node from a projected polygon, including
+when the factor is 1. Re-project the room cycles, carriers, wall keys and
+hosted opening centres from the resulting graph. IDs, independent coincident
+nodes, dependency parameters, opening `tq`, physical heights and thicknesses
+are unchanged. Only unhosted centres, opening lengths, column centres and
+roof-window footprints require separate structural scaling.
+
+The bounds cover the old ±5000 canvases at up to 1000 cm per cell and
+reserve two 64-bit factors above 4096 bits for quadratic predicates after
+decimal conversion. Overflow is a failed migration, never a clipped point.
 
 An edge is `{kind,id,from,to,cm,props?}`, with kind `wall` or `partition`.
 Identity is `(kind,id)`, not a coordinate or a midpoint key. `props` preserves

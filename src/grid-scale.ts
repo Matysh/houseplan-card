@@ -49,8 +49,8 @@ export function wallThickHoverHalfUnits(
 }
 
 /** Default only for newly-created spaces. Read compatibility keeps its own 5 cm fallback. */
-export function newSpaceCellCm(imperial: boolean): number {
-  return imperial ? GRID_IMPERIAL_CELL_CM : 1;
+export function newSpaceCellCm(_imperial: boolean): number {
+  return 1;
 }
 
 /** Human-sized field projection; the canonical draft remains separate and lossless. */

@@ -36,9 +36,11 @@ async def test_shared_space_transfer_is_additive_and_preserves_existing_floor():
     incoming = pair.config_data["config"]["spaces"][1]
     assert incoming["id"] != "floor" and incoming["title"] == "Floor (2)"
     assert incoming["rooms"][0]["id"] != "room"
-    assert incoming["rooms"][0]["poly"] == before.config_data["config"]["spaces"][0]["rooms"][0]["poly"]
+    assert incoming["coordinate_version"] == incoming["cell_cm"] == 1
+    assert incoming["rooms"][0]["poly"] == [
+        [x * 5, y * 5] for x, y in before.config_data["config"]["spaces"][0]["rooms"][0]["poly"]]
     assert pair.layout_data["layout"]["rl_room"] == before.layout_data["layout"]["rl_room"]
-    assert pair.layout_data["layout"]["rl_" + incoming["rooms"][0]["id"]] == {"s": incoming["id"], "x": .2, "y": .3}
+    assert pair.layout_data["layout"]["rl_" + incoming["rooms"][0]["id"]] == {"s": incoming["id"], "x": 1, "y": 1.5}
     assert result["token"] not in commands.environment.leases.runtime.import_previews
 
 

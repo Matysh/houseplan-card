@@ -742,6 +742,7 @@ export interface HouseplanEditorHostPort {
   readonly _summary?: { supportFacts(): Record<string, unknown> };
   _haDecorAssetsApi: number | null;
   readonly _haModelAssetsApi: number | null;
+  readonly _haCoordinateApi: number | null;
   _haRegistry: HaRegistrySnapshot;
   _hasFixedFloor: boolean;
   _hiddenWallDiagnosticCache: { key: string; value: HiddenWallDiagnosticGeometry; } | null;
@@ -4589,6 +4590,9 @@ public _decorSaveText(): void {
       sp.decor = this.host._decorList.map((x) => {
         if (x.id !== d.id) return x;
         if (x.kind !== 'text') return x;
+        // Converted legacy sizes may exceed the input range. Editing only
+        // the caption, colour or angle must not clamp or round the font.
+        if (x.size_cm !== undefined && x.size_cm === d.sizeCm) textStyle.size_cm = x.size_cm;
         // A legacy unit or non-canonical attribute cannot be represented by
         // the inline grammar. Keep those fields until the user explicitly
         // replaces the binding; ordinary representable links still migrate.
@@ -4641,6 +4645,8 @@ public _decorSaveShape(): void {
       if (shape.id !== d.id) return shape;
       const fillable = d.kind === 'rect' || d.kind === 'ellipse';
       const visual = decorStylePatch(style, fillable);
+      // As for text, apply authoring limits only to a newly entered value.
+      if (shape.width_cm !== undefined && shape.width_cm === d.widthCm) visual.width_cm = shape.width_cm;
       if (shape.kind === 'line') {
         const cx = ((shape.x1 + shape.x2) / 2) * NORM_W;
         const cy = ((shape.y1 + shape.y2) / 2) * this.host._decorH;
@@ -8831,6 +8837,7 @@ public async _saveMarker(): Promise<void> {
         const writeHass = this.host.planHost, current = this.host._configWriteGuard();
         this.host._noteLayoutRev(await sendHouseplanWrite(writeHass, {
           type: 'houseplan/layout/update', device_id: id, pos,
+          ...(this.host._haCoordinateApi === 1 ? { coordinate_api: 1 } : {}),
         }, {isCurrent:current}));
       }
       const obsoleteIds = new Set(replacedRemovedIds);
@@ -9156,7 +9163,7 @@ public async _saveSpaceDialog(): Promise<void> {
       sp.settings = spaceDialogSettings({ ...d, backgroundImages: background }, sp.settings, cfg.settings);
       // This is a geometry policy of the space, not a visual room setting.
       sp.zero_wall_style = d.zeroWallStyle;
-      sp.cell_cm = cellCm;
+      sp.cell_cm = d.mode === 'create' ? 1 : cellCm;
       // Nothing to clean up from here: the backend collects the superseded
       // file inside the same locked transaction that accepted this config
       // (review R3-1). A cleanup driven from the client could not be ordered

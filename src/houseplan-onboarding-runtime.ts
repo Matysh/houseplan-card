@@ -21,7 +21,7 @@ import type { HouseplanEditorHostPort } from './houseplan-editor-runtime';
 // #600: форма и границы шага сетки — из одного модуля с редактором; прежняя
 // локальная копия констант и `strictNumber` нарушала «одно число — один источник».
 import {
-  CELL_CM_MAX, CELL_CM_MIN, renderSpaceForm,
+  renderSpaceForm,
 } from './editors/space-form';
 
 const BUILD_FINGERPRINT = '__HOUSEPLAN_SOURCE_FINGERPRINT__';
@@ -272,8 +272,7 @@ export class HouseplanOnboardingRuntime {
       }
       space.settings = spaceDialogSettings({ ...dialog, backgroundImages: background }, space.settings, this.host._serverCfg?.settings);
       space.zero_wall_style = dialog.zeroWallStyle;
-      space.cell_cm = Number.isFinite(dialog.cellCm) && dialog.cellCm > 0
-        ? Math.max(CELL_CM_MIN, Math.min(CELL_CM_MAX, dialog.cellCm)) : 5;
+      if (dialog.mode !== 'create' && !space.coordinate_version) space.cell_cm = dialog.cellCm;
       await this._saveConfigNow(showToast);
       if (!ownsDialog()) return;
       if (assets.length) {

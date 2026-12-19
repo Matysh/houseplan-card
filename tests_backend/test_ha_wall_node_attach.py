@@ -1,7 +1,7 @@
 """Real authenticated HA WS, Store, ACL, CAS and reload for the named attach."""
 import copy
 import pytest
-from test_ha_wall_node_delete import setup
+from test_ha_wall_node_delete import assert_migrated_reload, setup
 from test_wall_node_attach import CASES, ID, config, intent
 from custom_components.houseplan import websocket_api as endpoint
 from custom_components.houseplan.store import get_data
@@ -48,8 +48,8 @@ async def test_attach_ack_exact_store_inverse_redo_cas_reload(hass, hass_ws_clie
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "houseplan/config/get"})
     reread = (await client.receive_json())["result"]
-    assert reread["config"] == after["config"] and reread["rev"] == redone["result"]["rev"]
-    assert len(events) == 3
+    assert_migrated_reload(reread, redone["result"])
+    assert [event["rev"] for event in events] == [before["rev"] + n for n in (1, 2, 3, 4)]
     unsub()
 
 

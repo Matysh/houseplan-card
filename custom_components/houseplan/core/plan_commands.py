@@ -63,6 +63,7 @@ from .junction_limits import JunctionLimitError, validate_junction_limits
 from .led_strips import led_strip_link_report, preserve_led_strips
 from .marker_height import validate_marker_height_changes
 from .marker_placement import repair_marker_spaces
+from .scale_migration import guard_coordinate_write
 from .model_asset_features import MODEL_ASSETS_API, guard_model_assets_write
 from .opening_features import API_VERSION as OPENING_FEATURES_API
 from .opening_features import WINDOW_SECTIONS_API, guard_opening_features_write
@@ -121,7 +122,7 @@ PLAN_APIS = {"wall_node_move_api": 1, "wall_node_merge_api": 1, "wall_node_attac
              "scene_heights_api": SCENE_HEIGHTS_API, "opening_height_defaults_api": OPENING_HEIGHT_DEFAULTS_API,
              "opening_span_height_api": OPENING_SPAN_HEIGHT_API, "wall_segment_height_api": 1,
              "decor_assets_api": DECOR_ASSETS_API_VERSION, "furniture_workstation_api": 1, "furniture_tv_mount_api": 1,
-             "model_assets_api": MODEL_ASSETS_API}
+             "model_assets_api": MODEL_ASSETS_API, "coordinate_api": 1}
 
 
 _ROOM_LABEL_FIELDS = frozenset({"x", "y", "s", "k"})
@@ -388,6 +389,7 @@ class PlanCommands:
                 if "expected_rev" in message and message["expected_rev"] != current_rev:
                     raise CommandError("conflict", f"Layout changed elsewhere (rev {current_rev})")
                 try:
+                    guard_coordinate_write({}, config_data.get("config"), message.get("coordinate_api"))
                     layout = live_layout(config_data.get("config") or {}, LAYOUT_SCHEMA(message["layout"]))
                     validate_contact_bases(layout, data.get("layout", {}))
                 except (KeyError, vol.Invalid) as error:
@@ -505,7 +507,7 @@ class PlanCommands:
         # wire message does not accept a proposal or a dry-run flag.
         try:
             with command_preparation(STRICT_INPUT_POLICY):
-                return await self.config_set({"expected_rev": proposal["config_rev"]},
+                return await self.config_set({"expected_rev": proposal["config_rev"], "coordinate_api": 1},
                                              floor_edit=proposal, preview=preview)
         except InputLimit as error:
             raise CommandError(error.code) from error
@@ -567,6 +569,7 @@ class PlanCommands:
                 guard_opening_features_write(candidate, previous, message.get("opening_features_api"))
                 guard_workstation_write(candidate, previous, message.get("furniture_workstation_api"))
                 guard_model_assets_write(candidate, previous, message.get("model_assets_api"))
+                guard_coordinate_write(candidate, previous, message.get("coordinate_api"))
             except vol.Invalid as error:
                 raise CommandError(getattr(error, "code", "invalid_format"), str(error)) from error
             entity_ids = changed_summary_entity_ids(candidate, previous)
@@ -734,6 +737,7 @@ class PlanCommands:
                     guard_opening_features_write(candidate, config, message.get("opening_features_api"))
                     guard_workstation_write(candidate, config, message.get("furniture_workstation_api"))
                     guard_model_assets_write(candidate, config, message.get("model_assets_api"))
+                    guard_coordinate_write(candidate, config, message.get("coordinate_api"))
                     spaces = config.get("spaces") or []
                     last = len(spaces) == 1 and spaces[0].get("id") == space_id
                     if dependencies and not last:
@@ -852,6 +856,7 @@ class PlanCommands:
                 guard_opening_features_write(message["config"], previous, message.get("opening_features_api"))
                 guard_workstation_write(message["config"], previous, message.get("furniture_workstation_api"))
                 guard_model_assets_write(message["config"], previous, message.get("model_assets_api"))
+                guard_coordinate_write(message["config"], previous, message.get("coordinate_api"))
             except vol.Invalid as error:
                 raise CommandError(getattr(error, "code", "invalid_format"), str(error)) from error
             readable = environment.evidence.readable_entity_ids(None)

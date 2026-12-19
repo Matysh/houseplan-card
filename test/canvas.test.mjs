@@ -15,8 +15,8 @@ const r = (o) => [o.x, o.y, o.w, o.h].map((n) => Math.round(n));
 
 // ---------------------------------------------------------------- constants
 test('canvas limits mirror the backend and the spec', () => {
-  assert.equal(CANVAS_LIMIT, 5000);
-  assert.equal(SANE_LIMIT, 5000 * NORM_W);
+  assert.equal(CANVAS_LIMIT, 5_000_000);
+  assert.equal(SANE_LIMIT, 5_000_000 * NORM_W);
   assert.ok(Math.abs(MIN_ZOOM - 1 / 3) < 1e-12, 'zoom out stops at 3x the content');
   assert.equal(OUTLIER_K, 10);
 });

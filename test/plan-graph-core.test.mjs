@@ -18,9 +18,16 @@ test('exact parsing/arithmetic/lattice canonical shape and explicit resource bou
   assert.deepEqual(Q.encodeRational(Q.add(Q.exact(1n,3n),Q.exact(2n,3n))),['1','1']);
   assert.throws(()=>Q.decodePoint(['q','1','240','0','1']),/noncanonical-point/);
   assert.throws(()=>Q.decodeRational(['2','6']),/noncanonical/);
-  assert.throws(()=>Q.exact(1n<<4096n),/resource/);
-  assert.throws(()=>Q.readSourcePoint([5001,0]),/range/);
+  assert.throws(()=>Q.exact(1n<<4224n),/resource/);
+  assert.throws(()=>Q.readSourcePoint([5_000_001,0]),/range/);
   assert.equal(Q.withinRadius(Q.readSourcePoint([0,0]),Q.readSourcePoint([8e-7,8e-7]),Q.microRadius(5)),false);
+});
+test('centimetre migration preserves distant points and large exact denominators (#1842)',()=>{
+  const scaled=Q.mul(Q.exact(1n,1n<<4095n),Q.parseDecimal(0.1));
+  assert.deepEqual(Q.encodeRational(scaled),['1',String(10n<<4095n)]);
+  const edge=(1n<<4224n)-1n;
+  for(const p of [['q','1',String(scaled.d),'0','1'],['q',String(-edge+1n),String(edge),'0','1'],
+    ['l','1201200','-1200000000']]) assert.deepEqual(Q.encodePoint(Q.decodePoint(p)),p);
 });
 for(const row of corpus.migrations)test('migration corpus '+row.id,()=>{
   const original=structuredClone(row.space), result=G.migrateGraphSpace(row.space);

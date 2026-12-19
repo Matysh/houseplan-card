@@ -82,6 +82,7 @@ MAX_SUPPORT_CONTACT_CODEPOINTS = 320
 # Assistant Store version above: storage migrations and files exported by a
 # user have different compatibility lifecycles.
 PLAN_MODEL_VERSION = 11
+CANVAS_LIMIT = 5_000_000.0
 EXPORT_VERSION = 3
 MAX_EXPORT_BYTES = 32 * 1024 * 1024
 IMPORT_PREVIEW_TTL_S = 10 * 60

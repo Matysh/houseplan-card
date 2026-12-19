@@ -175,7 +175,7 @@ async def test_square_migration_finishes_after_a_crash_between_the_writes(
 
     hass_storage["houseplan.config"] = {
         "version": 1, "minor_version": STORAGE_MINOR_VERSION, "data": {
-            "config": {"spaces": [{"id": "f1", "aspect": 2.0, "rooms": []}],
+            "config": {"spaces": [{"id": "f1", "title": "First", "aspect": 2.0, "rooms": []}],
                        "markers": [], "settings": {}},
             "rev": 3,
         },
@@ -218,12 +218,13 @@ async def test_square_migration_finishes_after_a_crash_between_the_writes(
     await hass.async_block_till_done()
 
     lay = hass_storage["houseplan.layout"]["data"]
-    assert lay["layout"]["m"] == {"s": "f1", "x": 0.1, "y": 0.3}, (
-        "the saved intent finished the layout half"
+    assert lay["layout"]["m"] == {"s": "f1", "x": 0.5, "y": 1.5}, (
+        "the saved intent finished the layout half before converting the 5 cm grid"
     )
     assert "optimize_pending" not in lay, "and left with the layout write"
     cfg = hass_storage["houseplan.config"]["data"]["config"]
-    assert cfg["spaces"][0]["view_box"] == [0.0, 0.0, 1.0, 1.0]
+    assert cfg["spaces"][0]["view_box"] == [0.0, 0.0, 5.0, 5.0]
+    assert cfg["spaces"][0]["coordinate_version"] == 1
 
     # a third start changes nothing — both triggers are gone
     before = repr(hass_storage["houseplan.layout"]) + repr(hass_storage["houseplan.config"])

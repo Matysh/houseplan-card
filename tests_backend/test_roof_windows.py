@@ -150,11 +150,12 @@ def test_portable_house_rekeys_windows_on_both_floors_and_preserves_detached_own
     floors = candidate["spaces"]
     assert floors[0] == spaces[0]
     assert len({space["roof_windows"][0]["id"] for space in floors}) == 3
+    centimetres = {"x": 2.25, "y": 2.25, "width": .4, "height": .5}
     for space in floors[1:]:
         imported = space["roof_windows"][0]
-        assert imported == {**attached, "id": imported["id"], "room_id": space["rooms"][0]["id"]}
+        assert imported == {**attached, **centimetres, "id": imported["id"], "room_id": space["rooms"][0]["id"]}
     dormant = floors[2]["roof_windows"][1]
-    assert dormant == {**detached, "id": dormant["id"]}
+    assert dormant == {**detached, **centimetres, "id": dormant["id"]}
     assert details["warnings"] == [
         {"code": "orphan_roof_window", "space_id": "other-floor", "target": "missing-room"},
     ]

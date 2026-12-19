@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from test_ha_wall_node_delete import setup
+from test_ha_wall_node_delete import assert_migrated_reload, setup
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.store import get_data
 
@@ -52,7 +52,7 @@ async def test_bent_carrier_node_move_keeps_far_nodes_through_store_undo_redo_re
         await hass.async_block_till_done()
         await client.send_json_auto_id({"type": "houseplan/config/get"})
         reloaded = (await client.receive_json())["result"]
-        assert reloaded["config"] == accepted["config"]
-        assert reloaded["rev"] == redone["result"]["rev"]
+        assert_migrated_reload(reloaded, redone["result"])
+        assert reloaded["config"]["spaces"][0]["plan_graph"] == actual  # already in 1 cm units
     finally:
         unsubscribe()

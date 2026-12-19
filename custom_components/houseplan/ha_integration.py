@@ -34,6 +34,7 @@ from .plans import collect_attachments, collect_plans, sweep_upload_temps
 from .repairs import async_check_plan_files
 from .store import (
     HouseplanConfigEntry,
+    async_migrate_scale,
     async_resolve_pending_pair,
     create_data,
 )
@@ -190,6 +191,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
     async with data.write_lock:
         try:
             resolved = await async_resolve_pending_pair(data)
+            interrupted = resolved.recovered_kind
+            resolved = await async_migrate_scale(data, resolved)
         except Exception as err:  # noqa: BLE001 - retain the original pair/intent for retry
             raise ConfigEntryNotReady("House Plan storage migration could not complete; retry setup") from err
         if resolved.recovered_kind is not None:
@@ -198,10 +201,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: HouseplanConfigEntry) ->
                 int(resolved.layout_data.get("rev", 0)),
             )
             recovered_import = resolved.recovered_kind.startswith("import")
-            _LOGGER.warning(
-                "House Plan: completed an interrupted %s",
-                resolved.recovered_kind.replace("_", " "),
-            )
+            if interrupted:
+                _LOGGER.warning("House Plan: completed an interrupted %s", interrupted.replace("_", " "))
+            else:
+                _LOGGER.info("House Plan: migrated plan coordinates to centimetres")
 
     from .radar import RadarCoordinator
     data.radar_coordinator = RadarCoordinator(hass, data)

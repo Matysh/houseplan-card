@@ -10,6 +10,7 @@ import copy as copy
 import math as math
 from typing import Any as Any
 
+from .constants import CANVAS_LIMIT
 from .coordinate_canonicalization import (
     canonicalize_config_geometry as canonicalize_config_geometry,
 )
@@ -148,7 +149,7 @@ def _classify(walls, p):
 def _point(value):
     if not isinstance(value, list) or len(value) != 2 \
             or any(isinstance(v, bool) or not isinstance(v, (int, float))
-                   or not math.isfinite(v) or abs(v) > 5000 for v in value):
+                   or not math.isfinite(v) or abs(v) > CANVAS_LIMIT for v in value):
         raise NodeMoveError()
     return value
 

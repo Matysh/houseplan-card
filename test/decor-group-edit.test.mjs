@@ -51,12 +51,12 @@ test('#1038 mixed six-kind translation has one literal delta and retains complet
 
 test('#1038 any invalid member, delta or stored-axis bound refuses the entire translation without clamping',()=>{
  const items=fixture(), before=structuredClone(items);
- for(const [dx,dy] of [[Infinity,0],[0,NaN],[true,0],[5000,0],[0,-5001]])assert.equal(translateDecorSelection(items,ids,dx,dy).ok,false);
+ for(const [dx,dy] of [[Infinity,0],[0,NaN],[true,0],[5_000_000,0],[0,-5_000_001]])assert.equal(translateDecorSelection(items,ids,dx,dy).ok,false);
  for(const selected of [['l','missing'],['f','f']])assert.equal(translateDecorSelection(items,selected,.1,.1).ok,false);
- const limit=[{id:'near',kind:'rect',x:4999.5,y:0,w:.5,h:.5},{id:'free',kind:'text',x:0,y:0,text:'Keep'}];
+ const limit=[{id:'near',kind:'rect',x:4_999_999.5,y:0,w:.5,h:.5},{id:'free',kind:'text',x:0,y:0,text:'Keep'}];
  assert.equal(translateDecorSelection(limit,['near','free'],.125,0).ok,false,'no member may be clamped while another moves');
- assert.deepEqual(limit,[{id:'near',kind:'rect',x:4999.5,y:0,w:.5,h:.5},{id:'free',kind:'text',x:0,y:0,text:'Keep'}]);
- const rotated=[{id:'rot',kind:'rect',x:4998,y:0,w:1,h:1,angle:45}];
+ assert.deepEqual(limit,[{id:'near',kind:'rect',x:4_999_999.5,y:0,w:.5,h:.5},{id:'free',kind:'text',x:0,y:0,text:'Keep'}]);
+ const rotated=[{id:'rot',kind:'rect',x:4_999_998,y:0,w:1,h:1,angle:45}];
  assert.equal(translateDecorSelection(rotated,['rot'],1,0).ok,true,'rotation does not add a new paint-corner bound to valid stored coordinates');
  assert.equal(translateDecorSelection(rotated,['rot'],1.01,0).ok,false,'stored x+w exceeds the existing native bound');
  assert.equal(translateDecorSelection([{...items[0],x1:NaN}],['l'],1,0).ok,false);

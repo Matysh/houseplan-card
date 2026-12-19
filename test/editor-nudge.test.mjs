@@ -35,7 +35,7 @@ test('L/T/X/chain/interior/coincident and room walls do not move; new intersecti
   for(const delta of [[step,0],[-step,0],[0,step],[0,-step]])assert.equal(nudgePlan(legacy,{kind:'contour',id:'boundary'},...delta,5),null);
   const collision=space();collision.partitions.push(wall('q',[.4,.3+step],[.4,.8]));
   assert.equal(nudgePlan(collision,{kind:'partition',id:'p'},0,step,5),null);
-  const bound=space();bound.partitions[0]=wall('p',[4999.7,.3],[5000,.3]);
+  const bound=space();bound.partitions[0]=wall('p',[4_999_999.7,.3],[5_000_000,.3]);
   assert.equal(nudgePlan(bound,{kind:'partition',id:'p'},step,0,5),null);
 });
 
@@ -114,7 +114,7 @@ test('accepted repeats serialize exact steps with one fresh full CAS and history
 });
 
 test('no-op bounds and input/authority/gesture guards do not enqueue or consume',async()=>{
-  const x=setup();x.h._layout.a.x=5000;
+  const x=setup();x.h._layout.a.x=5_000_000;
   assert.equal(x.nudge.handle(x.key,1000*step,0),false);
   x.h._layout.a.x=.2;
   for(const change of [{_canEdit:false},{_kiosk:true},{_mode:'view'},{_pointers:new Map([[1,{}]])}]){
@@ -139,7 +139,7 @@ test('retired pending command does not consume a new selection key while its wir
 });
 
 test('reserved boundary steps and modifiers stay no-op before queued work begins',async()=>{
-  const x=setup();x.h._layout.a.x=5000-step;
+  const x=setup();x.h._layout.a.x=5_000_000-step;
   let release;x.lane.run(()=>new Promise(r=>release=r));
   assert.equal(x.nudge.handle({...x.key,shiftKey:true},1000*step,0),true);
   assert.equal(x.nudge.handle(x.key,1000*step,0),false);

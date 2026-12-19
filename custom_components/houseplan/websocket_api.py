@@ -24,6 +24,7 @@ from homeassistant.helpers import issue_registry as ir
 from .auth import may_write
 from .backup_files import durable_file_job
 from .build_identity import UNKNOWN_BUILD, BuildIdentity
+from .core.scale_migration import guard_coordinate_write
 from .const import (
     CONTENT_URL,
     DEFAULT_CONFIG,
@@ -89,6 +90,7 @@ from .store import (
     async_converge_store_pair,
     async_resolve_pending_pair,
     async_save_layout_state,
+    exact_pair_write,
     get_data,
 )
 from .structural_websocket import structural_websocket_command
@@ -390,20 +392,20 @@ async def _persist_pair_intent(
     stored = await rt.store.async_load() or {}
     metadata = dict(pending.get("final_metadata") or {})
     metadata[_OPTIMIZE_PENDING] = pending
-    exact_house = pending.get("kind") in {"house_import", "house_import_rollback"} and "house_files" in pending
+    exact = exact_pair_write(pending)
     try:
         await async_save_layout_state(
             rt, stored, stored.get("layout") or {}, int(stored.get("rev", 0)),
             metadata=metadata, replace_metadata=True,
-            preserve_exact=exact_house,
+            preserve_exact=exact,
         )
     except Exception:
-        if "archive" not in pending and not exact_house:
+        if "archive" not in pending and not exact:
             raise  # Preserve legacy callers; ZIP must also survive lost intent ACKs.
         from .store import layout_store_payload
         expected = layout_store_payload(stored, stored.get("layout") or {},
                                         int(stored.get("rev", 0)), metadata=metadata, replace_metadata=True,
-                                        preserve_exact=exact_house)
+                                        preserve_exact=exact)
         if await rt.store.async_load() != expected:
             raise
 
@@ -473,6 +475,7 @@ async def _commit_pair(
 
 @structural_websocket_command({
     vol.Required("type"): "houseplan/marker/copy",
+    vol.Optional("coordinate_api"): object,
     vol.Required("source_id"): str,
     vol.Required("source_binding"): vol.Match(r"^(device:.+|entity:.+|virtual)$"),
     vol.Required("marker"): dict,
@@ -516,6 +519,11 @@ async def ws_marker_copy(hass: HomeAssistant, connection, msg: dict[str, Any]) -
                 connection.send_error(msg["id"], "conflict", "Plan changed elsewhere")
                 return
             previous, layout = cd.get("config") or DEFAULT_CONFIG, ld.get("layout") or {}
+            try:
+                guard_coordinate_write({}, previous, msg.get("coordinate_api"))
+            except vol.Invalid as err:
+                connection.send_error(msg["id"], "invalid_format", str(err))
+                return
             binding = msg["source_binding"]
             kind, _, ref = binding.partition(":")
             def source_available():
@@ -615,7 +623,7 @@ async def ws_marker_copy(hass: HomeAssistant, connection, msg: dict[str, Any]) -
         vol.Optional("card_version", default=""): str,
         vol.Optional("archive", default=False): bool,
         vol.Optional("migration_source", default=False): bool,
-        vol.Optional("migration_source_kind", default="config"): vol.In(["config", "graph"]),
+        vol.Optional("migration_source_kind", default="config"): vol.In(["config", "graph", "scale"]),
         vol.Optional("plan_graph_migration_source", default=False): bool,
         vol.Optional("migration_source_sha256"): vol.All(str, vol.Match(r"^[0-9a-f]{64}$")),
     }
@@ -709,6 +717,7 @@ async def ws_layout_get(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
 @structural_websocket_command(
     {
         vol.Required("type"): "houseplan/layout/set",
+        vol.Optional("coordinate_api"): object,
         vol.Required("layout"): LAYOUT_SCHEMA,
         vol.Optional("expected_rev"): int,
         vol.Optional("expected_config_rev"): int,
@@ -725,6 +734,7 @@ async def ws_layout_set(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
 @structural_websocket_command(
     {
         vol.Required("type"): "houseplan/layout/update",
+        vol.Optional("coordinate_api"): object,
         vol.Required("device_id"): str,
         vol.Required("pos"): POS_SCHEMA,
     }
@@ -752,6 +762,11 @@ async def ws_layout_update(hass: HomeAssistant, connection, msg: dict[str, Any])
         config_data = resolved.config_data
         config = config_data.get("config") or {}
         markers = config.get("markers") or []
+        try:
+            guard_coordinate_write({}, config, msg.get("coordinate_api"))
+        except vol.Invalid as err:
+            connection.send_error(msg["id"], "invalid_format", str(err))
+            return
         live_virtual = any(
             str(m.get("id")) == msg["device_id"] and m.get("removed") is not True
             and m.get("binding") == "virtual"
@@ -1271,6 +1286,7 @@ def _readable_entity_ids(
         vol.Optional("furniture_workstation_api"): object,
         vol.Optional("scene_heights_api"): object,
         vol.Optional("model_assets_api"): object,
+        vol.Optional("coordinate_api"): object,
     }
 )
 @websocket_api.async_response
@@ -1376,6 +1392,7 @@ async def _forget_deleted_markers(
         vol.Optional("opening_features_api"): object,
         vol.Optional("furniture_workstation_api"): object,
         vol.Optional("model_assets_api"): object,
+        vol.Optional("coordinate_api"): object,
         vol.Required("space_id"): str,
         vol.Required("expected_config_rev"): int,
         vol.Required("expected_layout_rev"): int,
@@ -1399,6 +1416,7 @@ async def ws_space_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) 
         vol.Optional("furniture_workstation_api"): object,
         vol.Optional("scene_heights_api"): object,
         vol.Optional("model_assets_api"): object,
+        vol.Optional("coordinate_api"): object,
         vol.Optional("graph_change"): dict,
         vol.Required("layout"): LAYOUT_SCHEMA,
         vol.Required("expected_config_rev"): int,

@@ -1,5 +1,5 @@
 /** #1045: one local structural deletion, independent of render fragments and writers. */
-import { GRID_STEP_N } from './canvas-constants';
+import { CANVAS_LIMIT, GRID_STEP_N } from './canvas-constants';
 import { transportOpeningOrientations } from './opening-orientation';
 import { compareCodePoints } from './codepoint-order';
 import { polygonArea, roomsOverlap, polyIsSimple } from './logic';
@@ -19,7 +19,7 @@ const cross = (a: number[], b: number[]): number => a[0] * b[1] - a[1] * b[0];
 const dot = (a: number[], b: number[]): number => a[0] * b[0] + a[1] * b[1];
 const distance = (a: number[], b: number[]): number => Math.hypot(...sub(a, b));
 const bounded = (p: unknown): p is NodePoint => Array.isArray(p) && p.length === 2
-  && p.every(v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 5000);
+  && p.every(v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= CANVAS_LIMIT);
 const fraction = (p: number[], w: Pick<NodeWall, 'a' | 'b'>): number => {
   const d = sub(w.b, w.a); return dot(sub(p, w.a), d) / dot(d, d);
 };

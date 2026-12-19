@@ -84,7 +84,7 @@ def test_absent_field_equals_no_strips_and_needs_no_version_bump() -> None:
     ([[True, 0], [1, 1]], "boolean coordinate"),
     ([[float("nan"), 0], [1, 1]], "NaN"),
     ([[float("inf"), 0], [1, 1]], "Infinity"),
-    ([[0, 0], [6000, 0]], "outside the canvas"),
+    ([[0, 0], [led.CANVAS_LIMIT + 1, 0]], "outside the canvas"),
     ([[0, 0, 0], [1, 1]], "three coordinates"),
     ("[[0,0],[1,1]]", "not a list"),
 ])

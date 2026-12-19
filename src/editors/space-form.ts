@@ -260,7 +260,7 @@ function renderBasics(port: SpaceFormPort, d: SpaceDialogState, id: (n: string) 
                 set(port, { ...current, titleErrorRevealed: true });
             }} />`,
         }),
-        field({
+        d.mode === 'create' || saved?.coordinate_version === 1 ? nothing : field({
           label: t('space.scale_label'), htmlFor: id('cell-cm'), help: port.help('space.cell_cm.help'),
           error: scaleProblem ? st(scaleProblem.message) : undefined,
           control: unitInput({

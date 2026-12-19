@@ -11,9 +11,11 @@ import copy as copy
 import math as math
 import re as re
 from typing import Any as Any
+from typing import Never
 
 import voluptuous as vol
 
+from .constants import CANVAS_LIMIT as CANVAS_LIMIT
 from .radar_geometry import solve_two_point as solve_two_point
 
 RADAR_PROFILES = frozenset({
@@ -36,7 +38,7 @@ ANGLE_UNITS = frozenset({"degrees", "radians"})
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 ENTITY_RE = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
 MAX_RADARS = 32
-CANVAS_LIMIT = 5000.0
+_LOCAL_POINT_LIMIT_CM = 5000.0
 LD2450_MODELS = frozenset({"ld2450", "hlkld2450", "hilinkld2450"})
 
 
@@ -46,7 +48,7 @@ class RadarValidationError(vol.Invalid):
     code = "invalid_radar"
 
 
-def _invalid(message: str) -> None:
+def _invalid(message: str) -> Never:
     raise RadarValidationError(message)
 
 
@@ -93,11 +95,11 @@ def _entity(value: Any, name: str, domains: set[str]) -> str:
     return value
 
 
-def _point(value: Any, name: str) -> tuple[float, float]:
+def _point(value: Any, name: str, limit: float = CANVAS_LIMIT) -> tuple[float, float]:
     obj = _mapping(value, name)
     return (
-        _finite(obj.get("x"), f"{name}.x", -CANVAS_LIMIT, CANVAS_LIMIT),
-        _finite(obj.get("y"), f"{name}.y", -CANVAS_LIMIT, CANVAS_LIMIT),
+        _finite(obj.get("x"), f"{name}.x", -limit, limit),
+        _finite(obj.get("y"), f"{name}.y", -limit, limit),
     )
 
 
@@ -182,7 +184,7 @@ def _validate_sources(profile: str, sources: Any) -> None:
     seen: set[str] = set()
     role_entities: set[str] = set()
 
-    def unique_role(entity_id: str, name: str, domains: set[str]) -> str:
+    def unique_role(entity_id: object, name: str, domains: set[str]) -> str:
         value = _entity(entity_id, name, domains)
         if value in role_entities:
             _invalid("radar coordinate/range role entities must be distinct")
@@ -275,7 +277,7 @@ def _validate_radar(
     if obj.get("show_live") is not None and not isinstance(obj.get("show_live"), bool):
         _invalid("radar.show_live must be boolean")
     profile = obj.get("profile")
-    if profile not in RADAR_PROFILES:
+    if not isinstance(profile, str) or profile not in RADAR_PROFILES:
         _invalid("unsupported radar profile")
     _validate_sources(profile, obj.get("sources"))
     _validate_verified_adapter(profile, obj["sources"], marker, registry)
@@ -305,7 +307,7 @@ def _validate_radar(
     calibration_cell_cm = _finite(
         calibration.get("cell_cm"), "radar calibration cell_cm", 0.01, 1000,
     )
-    if not dormant_transfer:
+    if not dormant_transfer and space is not None:
         try:
             space_cell_cm = float(space.get("cell_cm", 5))
         except (TypeError, ValueError):
@@ -322,7 +324,7 @@ def _validate_radar(
         for ref in refs:
             entry = _mapping(ref, "radar calibration reference")
             plan_points.append(_point(entry.get("plan"), "radar calibration plan point"))
-            local = _point(entry.get("local_cm"), "radar calibration local point")
+            local = _point(entry.get("local_cm"), "radar calibration local point", _LOCAL_POINT_LIMIT_CM)
             local_points.append(local)
             if math.hypot(*local) < 50:
                 _invalid("radar calibration reference is too close to the mount")
@@ -335,7 +337,10 @@ def _validate_radar(
             )
         except ValueError as err:
             _invalid(str(err))
-        if not math.isclose(float(mount["heading_deg"]), fit.heading_deg, abs_tol=1e-6) \
+        # A centimetre rebase can put an exact north fit on the opposite
+        # side of the 0/360 seam. Compare the shortest angular distance.
+        delta = math.remainder(float(mount["heading_deg"]) - fit.heading_deg, 360)
+        if abs(delta) > 1e-6 \
                 or calibration["mirror"] is not fit.mirror:
             _invalid("radar two-point calibration parameters do not match its references")
         if calibration.get("rms_cm") is None \
