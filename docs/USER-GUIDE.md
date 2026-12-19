@@ -694,7 +694,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;In **Select**, arrow keys move the selected free independent wall by one selected snap step. Both endpoints and hosted openings move together. A wall connected to another wall or room stays fixed; the command keeps junctions and neighbours intact.
 
-&emsp;&emsp;A selected opening moves one cell along its existing wall. Left/Right work on a horizontal or mostly horizontal host; Up/Down work on a mostly vertical host. At 45°, Left/Right work and the other pair does nothing. Right/Down point right and down regardless of endpoint order. An opening stays fixed if the complete step would cross an end or another opening.
+&emsp;&emsp;A selected opening moves one selected snap step along its existing wall. Left/Right work on a horizontal or mostly horizontal host; Up/Down work on a mostly vertical host. At 45°, Left/Right work and the other pair does nothing. Right/Down point right and down regardless of endpoint order. An opening stays fixed if the complete step would cross an end or another opening.
 
 &emsp;&emsp;`Shift` does not accelerate a step. Zoom and magnets do not change the cell distance or original grid offset. Each accepted press is a separate Undo step. Inputs, Properties, dialogs, menus and unfinished gestures keep their own keys.
 

@@ -814,9 +814,9 @@ also kept inside its wall by half its own length.
 
 Three things were fixed here besides the new coverage:
 
-* `_decorMoveUpdate` used to snap the **delta**, which preserves any
-  off-grid offset the shape already had for ever, one step at a time.
-  It snaps the resulting anchor now, so one drag is enough.
+* #1844: a free decor drag snaps the **delta** from the original anchor.
+  A grab preserves any existing offset and does not correct an untouched
+  axis. A real geometric target may override the selected increment.
 * `defaultPositions` / `labelPos` / the `spaceCenter` fallback placed
   auto elements at centroids, which are not nodes for an odd-sized or
   polygonal room. These were the most likely source of "some elements
