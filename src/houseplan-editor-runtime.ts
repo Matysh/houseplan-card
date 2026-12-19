@@ -1167,6 +1167,9 @@ export class HouseplanEditorRuntime {
         if (host._physicalSel?.id !== selection.id || host._physicalSel?.kind !== selection.kind) this.keyboardNudge.retire();
         host._physicalSel = selection; return true;
       },
+      activeSelection: () => host._physicalSel,
+      contourAt: point => this.properties.wide ? this.properties.planHit(point) : null,
+      selectContour: id => this.properties.select('contour', id),
       openDialog: (kind, id) => this._openPhysicalDialog(kind, id),
       toast: (key) => host._showToast(host._t(key), key),
       publish: (phase) => this._publishGesture(phase), now: () => performance.now(),
@@ -11648,12 +11651,44 @@ public _renderPhysicalEditorLayer(): TemplateResult {
     return svg`<g class="physical-editor">${partitions}${columns}${ghost}${chrome}</g>`;
   }
 
+  private _renderCoveredBodyHints(scope: string): TemplateResult {
+    const space = this.host._spaceModel();
+    if (!space) return svg`` as unknown as TemplateResult;
+    const g = this.host._gridPitch;
+    const path = (poly: number[][]) => `M ${poly.map(p => p.join(' ')).join(' L ')} Z`;
+    // Clip only the diagnostic strokes, not the physical hit areas. The
+    // settled and drag layers can coexist, so each needs its own SVG ids.
+    const walls = (space.wall_segments || []).flatMap(w => {
+      const body = partitionBody(w.a, w.b, w.cm, this.host._cellCm, g);
+      return body ? [path(body)] : [];
+    });
+    const independent = (space.partitions || []).flatMap(p => {
+      const body = partitionBody(p.a, p.b, p.cm, this.host._cellCm, g);
+      return body ? [path(body)] : [];
+    });
+    const contours = (space.wall_columns || []).map(c => path(columnBody(c, this.host._cellCm, g)));
+    const hint = (name: string, masks: string[], lines: string[], stairs: TemplateResult[] = []) => {
+      if (!masks.length || (!lines.length && !stairs.length)) return nothing;
+      return svg`<defs><clipPath id=${name}>${masks.map(d=>svg`<path d=${d}></path>`)}</clipPath></defs>
+        <g class="hp-occluded-body" clip-path=${'url(#'+name+')'} aria-hidden="true" pointer-events="none">
+          ${stairs}
+          ${lines.map(d => svg`<path d=${d} vector-effect="non-scaling-stroke"></path>
+            <path d=${d} vector-effect="non-scaling-stroke" stroke-dasharray="3 3"></path>`)}
+        </g>`;
+    };
+    return svg`
+      ${hint('hp-room-wall-clip-' + scope, walls, independent)}
+      ${hint('hp-body-wall-clip-' + scope, [...walls, ...independent], contours, this.stairs.occludedOutlines())}`;
+  }
+
 public _renderHiddenWallDiagnosticOverlay(warm = false): TemplateResult {
     if (!this.host._markup && !warm) return svg`` as unknown as TemplateResult;
     const geometry = this._hiddenWallDiagnosticSnapshot().value;
-    if (!geometry.segments.length) return svg`` as unknown as TemplateResult;
+    const bodies = guard([this.host._floorKey(this.host._space), this.host._cfgEpoch, this.host._cellCm, this.host._gridPitch,
+      geometry, warm], () => this._renderCoveredBodyHints(warm ? 'settled' : 'live'));
+    if (!geometry.segments.length) return svg`${bodies}` as unknown as TemplateResult;
     const radius = wallNodeRadius(this.host._cellCm, this.host._gridPitch);
-    return svg`<g class="hidden-wall-diagnostic" data-hp="hidden-wall-diagnostic"
+    return svg`${bodies}<g class="hidden-wall-diagnostic" data-hp="hidden-wall-diagnostic"
       data-segment-count=${geometry.segments.length}
       data-endpoint-count=${geometry.endpoints.length}
       aria-hidden="true" pointer-events="none">

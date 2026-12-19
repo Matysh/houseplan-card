@@ -659,6 +659,20 @@ export class StairEditorRuntime {
     });
   }
 
+  public occludedOutlines(): TemplateResult[] {
+    return this.stairs.map(stair => {
+      const geometry = cachedStairRenderGeometry(stair, this.owner._cellCm);
+      const d = 'M ' + geometry.outline.map(p => p.join(' ')).join(' L ') + ' Z';
+      return svg`<path d=${d} vector-effect="non-scaling-stroke"></path>
+        <path d=${d} vector-effect="non-scaling-stroke" stroke-dasharray="3 3"></path>
+        <path d=${d} vector-effect="non-scaling-stroke" class="hp-covered-stair-hit"
+          data-hp="covered-stair" data-id=${stair.id}
+          @pointerdown=${(event: PointerEvent) => this.pointerDown(event, stair, 'move')}
+          @click=${(event: Event) => event.stopPropagation()}
+          @dblclick=${(event: Event) => { event.stopPropagation(); this.openDialog(stair); }}></path>`;
+    });
+  }
+
   public renderLayer(): TemplateResult {
     const spaceIds = new Set(this.owner._model.map((item) => item.id));
     const items = this.previewStairs.map((stair) => this.renderStair(

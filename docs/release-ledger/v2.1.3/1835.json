@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1835,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "New Plan editing affordance for locating covered objects and selecting stacked targets without first moving a wall.",
+  "summary": {
+    "ru": "В редакторе плана пунктир показывает скрытые стенами колонны, перегородки и лестницы. Повторным нажатием с паузой можно выбрать стену за колонной.",
+    "en": "Plan now outlines columns, partitions and stairs hidden behind walls. Tap again after a short pause to select the wall behind a column."
+  }
+}

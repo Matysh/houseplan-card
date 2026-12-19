@@ -29,6 +29,9 @@ export interface PhysicalBodyGesturePort {
   commit(key: 'history.physical_move' | 'history.physical_edit', before: SpaceGeometryState | null,
     selection?: PhysicalSelection): void;
   select(selection: PhysicalSelection): boolean | void;
+  activeSelection?(): PhysicalSelection | null;
+  contourAt?(point: number[]): string | null;
+  selectContour?(id: string): void;
   openDialog(kind: PhysicalKind, id: string): void;
   toast(key: 'toast.column_duplicate'): void;
   publish(phase: 'begin' | 'move' | 'end'): void;
@@ -39,6 +42,7 @@ export interface PhysicalBodyDrag extends PhysicalSelection {
   pid: number; start: number[]; startClient: number[];
   before: SpaceGeometryState | null; moved: boolean;
   base: PartitionCfg | WallColumnCfg; delta: number[];
+  nextTap?: PhysicalSelection | {kind: 'contour'; id: string};
 }
 
 export interface PhysicalBodyRotation {
@@ -80,15 +84,31 @@ export class PhysicalBodyGestureRuntime {
         candidates.push({ kind: 'partition', id: partition.id });
     }
     if (!candidates.some((item) => item.kind === kind && item.id === id)) candidates.unshift({ kind, id });
-    const signature = candidates.map((item) => `${item.kind}:${item.id}`).sort().join('|');
+    const contour = this.port.contourAt?.(point);
+    const count = candidates.length + (contour ? 1 : 0);
+    const signature = JSON.stringify([contour,candidates]);
     const now = this.port.now(), cycle = this.pickCycle;
-    const repeat = candidates.length > 1 && cycle?.signature === signature
+    const repeat = count > 1 && cycle?.signature === signature
       && now - cycle.at > 380 && now - cycle.at <= 1200
       && Math.hypot(ev.clientX - cycle.x, ev.clientY - cycle.y) <= 10;
-    const index = repeat ? (cycle.index + 1) % candidates.length
+    const index = repeat ? (cycle.index + 1) % count
       : Math.max(0, candidates.findIndex((item) => item.kind === kind && item.id === id));
     this.pickCycle = { signature, index, x: ev.clientX, y: ev.clientY, at: now };
-    ({ kind, id } = candidates[index]);
+    const active = this.port.activeSelection?.();
+    const retained = active && candidates.find(item => item.kind === active.kind && item.id === active.id);
+    const target = contour && index === candidates.length
+      ? { kind: 'contour' as const, id: contour } : candidates[index];
+    // A repeat tap cycles through stacked targets. A drag of a selected
+    // body must still move that body, even during the repeat interval.
+    const nextTap = retained && (retained.kind !== target.kind || retained.id !== target.id)
+      ? target : undefined;
+    const start = retained || target;
+    if (start.kind === 'contour') {
+      this.lastTap = null;
+      this.port.selectContour?.(start.id);
+      return;
+    }
+    ({ kind, id } = start);
     const base = kind === 'partition'
       ? model.partitions.find((item) => item.id === id)
       : model.wall_columns.find((item) => item.id === id);
@@ -96,7 +116,7 @@ export class PhysicalBodyGestureRuntime {
     if (this.port.select({ kind, id }) === false) return;
     capturePointer(ev);
     this._drag = {
-      pid: ev.pointerId, kind, id, start: this.port.point(ev),
+      pid: ev.pointerId, kind, id, start: this.port.point(ev), nextTap,
       startClient: [ev.clientX, ev.clientY], before: this.port.snapshot(), moved: false,
       base: JSON.parse(JSON.stringify(base)), delta: [0, 0],
     };
@@ -145,6 +165,12 @@ export class PhysicalBodyGestureRuntime {
     this._drag = null;
     this.port.publish('end');
     if (!drag.moved) {
+      if (drag.nextTap) {
+        this.lastTap = null;
+        if (drag.nextTap.kind === 'contour') this.port.selectContour?.(drag.nextTap.id);
+        else this.port.select(drag.nextTap);
+        return;
+      }
       this.registerTap(drag.kind, drag.id);
       return;
     }

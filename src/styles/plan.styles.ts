@@ -1462,6 +1462,19 @@ export const planStyles = css`
     }
     .stage.mode-devices .dev { cursor: grab; }
     .stage.mode-devices .dev:active { cursor: grabbing; }
+    .hp-occluded-body path {
+      fill: none;
+      pointer-events: none;
+      stroke: #fff;
+      stroke-width: 2;
+    }
+    .hp-occluded-body path[stroke-dasharray] { stroke: #174b61; stroke-width: 1.5; }
+    .stage.tool-select .hp-occluded-body .hp-covered-stair-hit {
+      pointer-events: stroke;
+      stroke: transparent;
+      stroke-width: 7;
+      cursor: move;
+    }
     .physical-hit {
       fill: transparent;
       stroke: transparent;

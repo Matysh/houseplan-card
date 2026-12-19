@@ -28,7 +28,7 @@ function setup({ legacy = false, hitRadius = 0.0012, deleteEnabled = false } = {
   let fail = null, retireOnWrite = false, validPreview = true;
   const changes = [], validations = [];
   const port = { context: () => context, config: () => cfg,
-    screenPoint: ev => [ev.clientX, ev.clientY], unitsPerPixel: () => 0.0001, hitRadius: () => hitRadius,
+    screenPoint: ev => [ev.clientX, ev.clientY], unitsPerPixel: () => 0.0001, hitRadius: units => units ? hitRadius : .0006,
     stage: () => stage, root: () => ({ querySelectorAll: () => [] }),
     document: { defaultView: window, createElementNS: () => ({ style: {}, classList: { add() {} }, appendChild() {} }) },
     text: key => key, toast: text => toasts.push(text),
@@ -69,6 +69,17 @@ function setup({ legacy = false, hitRadius = 0.0012, deleteEnabled = false } = {
     finishWrite: () => writeResolve(),
     finishPaint: () => paintResolve(), refuse: (code = 'refused') => { fail = Object.assign(new Error(code), { code }); }, retireAtWrite: () => { retireOnWrite = true; } };
 }
+test('#1835 column under a node receives the halo but not the painted dot', () => {
+  for (const [offset, captured] of [[.0005, true], [.0009, false]]) {
+    const s = setup();
+    const column = { matches: selector => selector === '[data-hp="wall-column"]' };
+    const down = s.ev('pointerdown', offset, 0, { composedPath: () => [column, s.stage] });
+    assert.equal(s.editor.guardEvent(down), captured);
+    assert.equal(s.capture.has(1), captured);
+    s.editor.cancel();
+  }
+});
+
 // structuredClone intentionally drops Symbol annotations; retain them when
 // proving that graph-derived source/carrier metadata was never mutated.
 const snapshot = value => {

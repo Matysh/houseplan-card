@@ -203,6 +203,14 @@ export class WallNodeEditor {
     const data = this.nodes(); if (!data) return false;
     const hit = this.pick(data, ev);
     if (!hit.node && !hit.ambiguous) return false;
+    // At a junction the centre dot still owns a node drag, but its larger
+    // invisible mouse halo must not consume the surrounding column.
+    if (hit.node && ev.composedPath().some(el => (el as Element).matches?.('[data-hp="wall-column"]'))) {
+      const p = this.port.screenPoint(ev), q = hit.node.point;
+      // Zero screen allowance gives the painted radius at this plan scale.
+      const core = Math.max(this.port.hitRadius(0), 3 * this.port.unitsPerPixel());
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) > core) return false;
+    }
     ev.preventDefault(); ev.stopImmediatePropagation();
     if (hit.ambiguous) { this.port.toast(this.port.text('node_move_ambiguous'), 'node_move_ambiguous'); return true; }
     if (!ctx.api) { this.port.toast(this.port.text('node_move_update_required'), 'node_move_update_required'); return true; }

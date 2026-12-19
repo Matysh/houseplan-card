@@ -768,6 +768,8 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ![Selected partition and its Plan context tray](images/guide-v2.0.0/en/plan-properties.png)
 
+&emsp;&emsp;In **Plan**, a dashed outline reveals the parts of columns, partitions and stairs hidden by a wall. With **Select**, click or tap the column, or use the dashed edge of a stair. To reach a wall behind a column, tap the same spot again with a short pause (about half a second). Drag the selected column to move it. The centre of a junction still controls the wall node. The extra outlines are hidden in View.
+
 &emsp;&emsp;Dragging a partition in **Select** moves its doors and windows in the live preview as well. There is only one visible copy of each opening; their width, flips and settings stay unchanged. Release saves one Undo step. Press **Esc** or Undo while holding to cancel without saving.
 
 ### Merge

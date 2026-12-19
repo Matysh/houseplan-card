@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plan now outlines columns, partitions and stairs hidden behind walls. Tap again after a short pause to select the wall behind a column. [#1835](https://github.com/Matysh/houseplan-card/issues/1835)
+
 - Fixed bright borders on lit 3D walls when the shadow map uses reduced depth precision. [#1836](https://github.com/Matysh/houseplan-card/issues/1836)
 
 - Window reveals no longer shimmer when 3D foreground walls are lowered. [#1833](https://github.com/Matysh/houseplan-card/issues/1833)
