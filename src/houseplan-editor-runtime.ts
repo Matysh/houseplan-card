@@ -2783,6 +2783,13 @@ public _canAppendWallPoint(): boolean {
 
 public _markupClick(ev: MouseEvent): void {
     if (this.host._vacFit) return; // the fit overlay owns all pointer input
+    if (this.host._mode === 'decor' && this.backdropGesture.calibration) {
+      if (!this.host._suppressClick && ev.button === 0) {
+        const point = this._backdropHit(ev);
+        if (point) this.backdropGesture.pickPoint(point, this._cssPxToRender(2));
+      }
+      return;
+    }
     if (this.host._mode === 'decor' && this.host._decorTool === 'line') {
       this.decorLine.click(ev, this.host._suppressClick); return;
     }
@@ -4227,24 +4234,24 @@ public _decorPointerDown(ev: PointerEvent): boolean {
     // …and under its own tool the picture is grabbable by its body
     // (docs/DECOR-EDITOR.md §3.2). Only INSIDE the image rect: press beside the
     // picture and the plane still pans with one finger.
-    if (this.backdropGesture.movable) {
-      const r = this.backdropGesture.rect!;
-      const p = this._svgPoint(ev);
-      const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-      const a = (-normalizeAngle(r.angle) * Math.PI) / 180;
-      const dx = p[0] - cx, dy = p[1] - cy;
-      const local = [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
-      if (local[0] >= r.x && local[0] <= r.x + r.w && local[1] >= r.y && local[1] <= r.y + r.h) {
-        ev.preventDefault();
-        if (this.backdropGesture.calibration) {
-          this.backdropGesture.pickPoint(p, this._cssPxToRender(2));
-          return true;
-        }
-        if (!this.properties.select('backdrop', this.host._space)) return true;
-        return this.backdropGesture.begin(ev);
-      }
+    // During calibration the stage owns the entire gesture; only a tap picks a point.
+    if (this.backdropGesture.calibration) return false;
+    if (this.backdropGesture.movable && this._backdropHit(ev)) {
+      ev.preventDefault();
+      if (!this.properties.select('backdrop', this.host._space)) return true;
+      return this.backdropGesture.begin(ev);
     }
     return false; // pan is allowed
+  }
+
+private _backdropHit(ev: MouseEvent): number[] | null {
+    const r = this.backdropGesture.rect;
+    if (!r) return null;
+    const p = this._svgPoint(ev);
+    const a = (-normalizeAngle(r.angle) * Math.PI) / 180;
+    const dx = p[0] - (r.x + r.w / 2), dy = p[1] - (r.y + r.h / 2);
+    return Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) <= r.w / 2
+      && Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) <= r.h / 2 ? p : null;
   }
 
 public _decorCommitDraft(line?: { before: DecorLineSession; after: DecorLineSession }): void {
@@ -5611,12 +5618,12 @@ private _distanceControls(): TemplateResult {
     return html`${c.points.length < 2 ? html`<span role="status">${t(c.points.length ? 'decor.pick_second' : 'decor.pick_first')}</span>`
       : html`<label class="drawwall">${t('decor.set_distance')}
           <input data-hp="field" data-field="backdrop-distance" type="text" inputmode="decimal" size="7"
-            .value=${c.raw} aria-invalid=${!preview}
+            .value=${c.raw} aria-invalid=${c.raw.trim() && !preview ? 'true' : nothing}
             @input=${(e:Event)=>g.setDistance((e.target as HTMLInputElement).value)}
-            @keydown=${(e:KeyboardEvent)=>{if(e.key==='Enter')g.commitDistance();else if(e.key==='Escape')g.cancelDistance();}}/>
+            @keydown=${(e:KeyboardEvent)=>{if(e.key==='Enter')g.commitDistance();}}/>
           ${t(c.imperial ? 'gs.unit_ft' : 'gs.unit_m')}</label>
         <span role="status">${preview ? this.host._fmtLen([0,0],[preview.w,0])+' × '+this.host._fmtLen([0,0],[preview.h,0])
-          : t('decor.invalid_distance')}</span>
+          : c.raw.trim() ? t('decor.invalid_distance') : nothing}</span>
         <button class="btn on" data-hp="action" data-action="distance-save" ?disabled=${!preview}
           @click=${()=>g.commitDistance()}>${t('btn.save')}</button>`}
       <button class="btn ghost" data-hp="action" data-action="distance-cancel"

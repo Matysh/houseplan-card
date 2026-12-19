@@ -41,9 +41,11 @@ try {
     await input.waitFor();
   };
   await pick();
+  check('blank field is neutral',await input.getAttribute('aria-invalid'),null);
   for(const raw of ['', '0','-1','abc','9999999']) {
     await input.fill(raw);
     check('invalid: '+raw,await action('distance-save').isDisabled(),true);
+    if (raw) check('flag invalid entry: '+raw,await input.getAttribute('aria-invalid'),'true');
   }
   await input.fill('3,85');
   await card.locator('[data-calibration-preview]').waitFor();
@@ -83,6 +85,56 @@ try {
   await page.keyboard.press('Control+Shift+z');
   await page.evaluate(() => window.__hpTest.settled());
   check('one redo',await saved(),next);
+  await page.setViewportSize({width:360,height:740});
+  await page.evaluate(async () => {
+    await window.__hpTest.setMode('decor');
+    await window.__hpTest.setTool('backdrop');
+    await window.__hpTest.settled();
+  });
+  await action('backdrop-distance').click();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled', {enabled:true, maxTouchPoints:2});
+  const touch = (type,...points) => cdp.send('Input.dispatchTouchEvent',{
+    type,touchPoints:points.map(([x,y],id)=>({x,y,id}))
+  });
+  const settle = () => page.evaluate(() => window.__hpTest.settled());
+  const center = async () => {
+    const r = await image.boundingBox();
+    return [r.x+r.width/2,r.y+r.height/2];
+  };
+  const tap = async point => {
+    await touch('touchStart',point);
+    await touch('touchEnd');
+    await settle();
+  };
+  const markers = card.locator('g[stroke="#1465ca"] > circle');
+  const [x,y] = await center();
+  const initialWidth = (await image.boundingBox()).width;
+  await touch('touchStart',[x-12,y],[x+12,y]);
+  await touch('touchMove',[x-18,y],[x+18,y]);
+  await touch('touchMove',[x-24,y],[x+24,y]);
+  await touch('touchEnd');
+  await settle();
+  check('pinch zooms the image', (await image.boundingBox()).width > initialWidth * 1.1);
+  check('pinch selects no endpoints',await markers.count(),0);
+  const [u,v] = await center();
+  await tap([u-12,v]);
+  check('first tap selects A',await markers.count(),1);
+  await touch('touchStart',[u,v]);
+  await touch('touchMove',[u+18,v]);
+  await touch('touchMove',[u+34,v]);
+  await touch('touchEnd');
+  await settle();
+  const [p,q] = await center();
+  check('drag between taps pans the image',p > u+8);
+  check('drag does not select B',await markers.count(),1);
+  await tap([p+12,q]);
+  await input.waitFor();
+  await input.press('Escape');
+  await action('backdrop-distance').waitFor();
+  check('Escape keeps the tool and cancels just calibration',await saved(),next);
+  await cdp.detach();
+  await page.setViewportSize({width:1640,height:940});
   const config = await page.evaluate(async () =>
     (await window.__card.hass.callWS({type:'houseplan/config/get'})).config);
   // The demo server is memory-only. Start a fresh document from its actual persisted response.
