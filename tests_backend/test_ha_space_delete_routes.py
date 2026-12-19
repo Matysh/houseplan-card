@@ -7,6 +7,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.houseplan.const import DOMAIN
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.websocket_api import _space_delete_candidate
 
 
@@ -67,17 +68,17 @@ async def _seed(hass: HomeAssistant, hass_ws_client: WebSocketGenerator, config:
     await hass.async_block_till_done()
     hass.states.async_set("vacuum.robot", "docked")
     client = await hass_ws_client(hass)
+    config, positions = normalize_pair(config, {
+        "robot": {"s": config["markers"][0]["space"], "x": 0.2, "y": 0.3},
+        "rl_deleted": {"s": "f1", "x": 0.5, "y": 0.5},
+    })
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": config, "expected_rev": 0,
+        "type": "houseplan/config/set", "config": config, "expected_rev": 0, "coordinate_api": 1,
     })
     saved = await client.receive_json()
     assert saved["success"], saved
     await client.send_json_auto_id({
-        "type": "houseplan/layout/set", "expected_rev": 0,
-        "layout": {
-            "robot": {"s": config["markers"][0]["space"], "x": 0.2, "y": 0.3},
-            "rl_deleted": {"s": "f1", "x": 0.5, "y": 0.5},
-        },
+        "type": "houseplan/layout/set", "expected_rev": 0, "layout": positions, "coordinate_api": 1,
     })
     saved = await client.receive_json()
     assert saved["success"], saved
@@ -87,7 +88,7 @@ async def _seed(hass: HomeAssistant, hass_ws_client: WebSocketGenerator, config:
 async def _delete(client, before: tuple[dict, dict], **overrides) -> dict:
     config, layout = before
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "f1",
+        "type": "houseplan/space/delete", "space_id": "f1", "coordinate_api": 1,
         "expected_config_rev": config["rev"], "expected_layout_rev": layout["rev"],
         **overrides,
     })

@@ -13,6 +13,7 @@ from custom_components.houseplan import command_adapter as adapter
 from custom_components.houseplan.const import DOMAIN
 from custom_components.houseplan.core import plan_commands as ws
 from custom_components.houseplan.core import command_state
+from custom_components.houseplan.core.scale_migration import normalize_pair
 from custom_components.houseplan.store import get_data
 
 
@@ -28,7 +29,8 @@ async def _seed(hass, hass_ws_client, config):
     await hass.async_block_till_done()
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({
-        "type": "houseplan/config/set", "config": config, "expected_rev": 0,
+        "type": "houseplan/config/set", "config": normalize_pair(config, {})[0], "expected_rev": 0,
+        "coordinate_api": 1,
     })
     saved = await client.receive_json()
     assert saved["success"], saved
@@ -62,7 +64,7 @@ async def test_issue_1101_space_delete_large_house_cpu_runs_in_executor(
         monkeypatch.setattr(owner, name, checked)
     await client.send_json_auto_id({
         "type": "houseplan/space/delete", "space_id": config["spaces"][0]["id"],
-        "remove_markers": True, "expected_config_rev": rev, "expected_layout_rev": 0,
+        "remove_markers": True, "expected_config_rev": rev, "expected_layout_rev": 0, "coordinate_api": 1,
     })
     deleted = await client.receive_json()
     assert deleted["success"], deleted
@@ -91,13 +93,13 @@ async def test_issue_1101_space_delete_keeps_lock_during_executor_before_competi
 
     monkeypatch.setattr(adapter.HaCpuExecutor, "run", held_executor)
     await client.send_json_auto_id({
-        "type": "houseplan/space/delete", "space_id": "a",
+        "type": "houseplan/space/delete", "space_id": "a", "coordinate_api": 1,
         "expected_config_rev": rev, "expected_layout_rev": 0,
     })
     await asyncio.wait_for(entered.wait(), 5)
     try:
         await contender.send_json_auto_id({
-            "type": "houseplan/config/set", "config": copy.deepcopy(config), "expected_rev": rev,
+            "type": "houseplan/config/set", "config": copy.deepcopy(config), "expected_rev": rev, "coordinate_api": 1,
         })
         reply = asyncio.create_task(contender.receive_json())
         await asyncio.sleep(0)
