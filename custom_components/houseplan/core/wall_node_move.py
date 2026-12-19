@@ -15,7 +15,7 @@ from .constants import CANVAS_LIMIT
 from .coordinate_canonicalization import (
     canonicalize_config_geometry as canonicalize_config_geometry,
 )
-from .coordinate_units import coordinate_cm
+from .coordinate_units import plan_length_from_cm
 from .input_policy import charge_work
 from .opening_orientation import opening_axis_rotation as opening_axis_rotation
 from .opening_orientation import (
@@ -166,7 +166,7 @@ _PITCHES = (Fraction(1, 2400), Fraction(127, 192000))
 def _snap_target(origin: ExactPoint, target: list[float]) -> ExactPoint | None:
     """Recover only arithmetic noise in numeric intents, never stored q data."""
     for pitch in _PITCHES:
-        for relative in (False, True):
+        for relative in (True, False):
             coordinates = []
             for old, value in zip((origin.x, origin.y), target, strict=True):
                 if float(old) == value:
@@ -211,18 +211,15 @@ def move_node_space(source: dict[str, Any], intent: dict[str, Any], *, graph_ind
     incident, axes, passing = _classify(walls, p)
     if _same(p, target):
         return copy.deepcopy(source)
-    if source.get("coordinate_version") == 1:
-        if exact_move is None:
-            on_grid = _snap_target(read_source_point(p), target) is not None
-        else:
-            start, end = exact_move
-            on_grid = any(
-                all(new == old or ((new - (old if relative else 0)) / pitch).denominator == 1
-                    for old, new in ((start.x, end.x), (start.y, end.y)))
-                for pitch in _PITCHES for relative in (False, True)
-            )
+    if exact_move is None:
+        on_grid = _snap_target(read_source_point(p), target) is not None
     else:
-        on_grid = all(abs(v / GRID - math.floor(v / GRID + 0.5)) <= 0.0001 for v in target)
+        start, end = exact_move
+        on_grid = any(
+            all(new == old or ((new - (old if relative else 0)) / pitch).denominator == 1
+                for old, new in ((start.x, end.x), (start.y, end.y)))
+            for pitch in _PITCHES for relative in (False, True)
+        )
     constrained = any(abs(_cross(_sub(target, p), a["direction"])) <= EPS for a in axes) \
         or any(not _same(end, p) and (abs(end[0] - target[0]) <= EPS or abs(end[1] - target[1]) <= EPS)
                for w in incident for end in [w["a"], w["b"]])
@@ -253,7 +250,7 @@ def move_node_space(source: dict[str, Any], intent: dict[str, Any], *, graph_ind
             if wall is None:
                 continue
             center = _dot(_sub(_at(wall["a"], wall["b"], host["t"]), p), d)
-            margin = opening["length"] / 2 + wall["cm"] / coordinate_cm(source) * GRID / 2
+            margin = opening["length"] / 2 + plan_length_from_cm(wall["cm"] / 2)
             if center + margin >= swept_lo - EPS and center - margin <= swept_hi + EPS:
                 raise NodeMoveError("opening_blocked")
     out = copy.deepcopy(source)
@@ -371,7 +368,7 @@ def move_node_space(source: dict[str, Any], intent: dict[str, Any], *, graph_ind
                 raise NodeMoveError()
             t = 1 - (1 - host["t"]) * old_span / span if _same(old["a"], p) else host["t"] * old_span / span
         span = _length(child["a"], child["b"])
-        jamb = child["cm"] / coordinate_cm(source) * GRID / 2
+        jamb = plan_length_from_cm(child["cm"] / 2)
         if span <= EPS or t * span - half < jamb - EPS or t * span + half > span - jamb + EPS:
             raise NodeMoveError("opening_blocked")
         opening["x"], opening["y"] = _at(child["a"], child["b"], t)

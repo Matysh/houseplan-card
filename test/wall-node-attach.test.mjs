@@ -38,13 +38,13 @@ for(const c of cases)test('1330 '+c.name,()=>{
     const area=poly=>Math.abs(poly.reduce((sum,p,i)=>sum+p[0]*poly[(i+1)%poly.length][1]-p[1]*poly[(i+1)%poly.length][0],0));assert.equal(area(next.poly),area(orig.poly));}
 });
 
-test('#1843 splitting a versioned wall measures the short child in centimetres', () => {
+test('#1851 splitting a working wall measures the same centimetres without an input scale flag', () => {
   const c = cases.find(item => item.name === 'horizontal wall');
-  const legacy = space(c);
+  const working = space(c);
   const split = { ...attach(c), tq: ['1', '20'] };
-  assert.equal(applyNodeAttach(plan(legacy), split).ok, true, '60 cm on the old 5 cm grid');
+  assert.equal(applyNodeAttach(plan(working), split).ok, false, '12 cm without a version field');
   for (const cell_cm of [undefined, 5, 100]) {
-    const floor = { ...legacy, coordinate_version: 1, cell_cm };
+    const floor = { ...working, coordinate_version: 1, cell_cm };
     const short = applyNodeAttach(plan(floor), split);
     assert.equal(short.ok, false, '12 cm is shorter than the 20 cm minimum');
     assert.equal(short.reason, 'merge_topology');

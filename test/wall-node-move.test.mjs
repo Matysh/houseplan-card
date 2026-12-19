@@ -54,6 +54,30 @@ test('#1844 an exact guide intersection at 123 cm wins over a 10 cm grid', () =>
   assert.equal(applyNodeMove(p, snap.point, snap.axis).ok, true);
 });
 
+test('#1851 a free node starts at its exact fractional origin at every snap step', () => {
+  const origin = [.12343, -.04375];
+  const raw = floor([wall('a', origin, [origin[0] + 1, origin[1]], 10)]);
+  const s = commitWallSegmentModel({ spaces: [raw], markers: [], settings: {} }).config.spaces[0];
+  const p = plan(s, origin);
+  for (const step of [.1, .5, 2.54]) {
+    for (const zoom of [1e-8, 1e-7]) {
+      const pitch = step / 240;
+      const pointer = [origin[0] + 1.25 * pitch, origin[1] - .8 * pitch];
+      const snap = resolveNodeMoveSnap(p, pointer, zoom, null, step);
+      assert.equal(snap.guide, null);
+      const result = applyNodeMove(p, snap.point, snap.axis);
+      assert.ok(result.ok && result.changed);
+      const moved = result.space.plan_graph.nodes.find(n => n.id === p.node.nodeId).p;
+      const unit = div(parseDecimal(step), exact(240n));
+      const [x, y] = p.origin;
+      assert.deepEqual(moved, encodePoint([add(x, unit), add(y, neg(unit))]));
+      const diagonal = resolveNodeMoveSnap(p, pointer, zoom, null, step, true).point;
+      assert.ok(Math.abs((diagonal[0] - origin[0]) + (diagonal[1] - origin[1])) < 1e-12);
+      assert.deepEqual(resolveNodeMoveSnap(p, origin, zoom, null, step).point, origin);
+    }
+  }
+});
+
 test('#1844 exact nudge retains an off-grid coordinate without snapping the frozen axis', () => {
   const start = [.123456, -.234567];
   const space = { ...floor([wall('a', start, [1, 0], 10)]), coordinate_version: 1, cell_cm: 1 };
@@ -223,7 +247,7 @@ test('equal-distance H/V snap ties use stable wall ID then a/b-independent ancho
   const expected = { point: [5, 5], axis: 'partition:h', guide: 'horizontal' };
   for (const reversed of [false, true]) {
     const source = floor(reversed ? walls.slice().reverse().map(w => ({ ...w, a: w.b, b: w.a })) : walls);
-    assert.deepEqual(resolveNodeMoveSnap(plan(source, [0, 0]), [0, 0], 1, 'partition:h'), expected);
+    assert.deepEqual(resolveNodeMoveSnap(plan(source, [0, 0]), [.01, .01], 1, 'partition:h'), expected);
   }
   const tied = [wall('z', [0, 0], [.05, -.05]), wall('a', [0, 0], [.05, .05])];
   for (const walls of [tied, tied.slice().reverse().map(w => ({ ...w, a: w.b, b: w.a }))])

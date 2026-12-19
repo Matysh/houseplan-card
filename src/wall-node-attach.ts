@@ -1,5 +1,5 @@
 /** Select's named dangling-end attach. Generic Move retains its old admission. */
-import { centimetresPerCell } from './physical-coordinates';
+import { planLengthFromCm } from './physical-coordinates';
 import { applyGraphOperation, edgeKey, graphIndex, projectGraphSpace, type PlanGraph, type GraphEdge, type GraphOperation } from './plan-graph';
 import * as Q from './plan-exact';
 import { openingAxisRotation, transportOpeningOrientations } from './opening-orientation';
@@ -124,12 +124,11 @@ export function applyNodeAttach(plan: NodeMovePlan, attach: NodeAttachEdge): Nod
     const a = index.points.get(host.from)!, b = index.points.get(host.to)!, target = Q.pointAt(a, b, t);
     if (Q.pointEq(target, index.points.get(source)!) || !Q.orientation(a, b, index.points.get(far)!).n) throw Error('target');
     const base = clone(plan.source), span = distance(Q.pointToNumbers(a), Q.pointToNumbers(b)), split = Q.toNumber(t) * span;
-    const cellCm = centimetresPerCell(base);
     const openingRotations = new Map<string, number>();
     // The global length guard measures a whole collinear run. This named
     // split additionally requires each newly created child to be a valid
     // 20cm/material-length atom; the global Move/Draw rules are unchanged.
-    const minChild = Math.max(20, host.cm) / (cellCm * 240);
+    const minChild = planLengthFromCm(Math.max(20, host.cm));
     if (split < minChild - EPS || span - split < minChild - EPS) { reason = 'merge_topology'; throw Error('short child'); }
     const operations: GraphOperation[] = new NodeMoveDependencies(graph, index, source).operations(target);
     operations.push({ kind: 'move-node', node: source, target: Q.encodePoint(target), detachDependency: true });
@@ -141,7 +140,7 @@ export function applyNodeAttach(plan: NodeMovePlan, attach: NodeAttachEdge): Nod
       }
       const ot = ref.tq ? Q.decodeRational(ref.tq) : Q.parseDecimal(ref.t);
       if (edgeKey(ref) === edgeKey(host)) {
-        const jamb = host.cm / cellCm / 480, center = Q.toNumber(ot) * span;
+        const jamb = planLengthFromCm(host.cm / 2), center = Q.toNumber(ot) * span;
         if (center - opening.length / 2 < split + jamb - EPS && center + opening.length / 2 > split - jamb + EPS) { reason = 'merge_opening'; throw Error('split opening'); }
       }
       if (edgeKey(ref) !== edgeKey(arm)) continue;
@@ -154,7 +153,7 @@ export function applyNodeAttach(plan: NodeMovePlan, attach: NodeAttachEdge): Nod
         const value = arm.from === source ? 1 - (1 - Q.toNumber(ot)) * oldLength / length : Q.toNumber(ot) * oldLength / length;
         nt = Q.parseDecimal(canonicalizeNumber(value) as number);
       }
-      const along = Q.toNumber(nt) * length, jamb = arm.cm / cellCm / 480;
+      const along = Q.toNumber(nt) * length, jamb = planLengthFromCm(arm.cm / 2);
       if (along - opening.length / 2 < jamb - EPS || along + opening.length / 2 > length - jamb + EPS) { reason = 'merge_opening'; throw Error('arm opening'); }
       operations.push({ kind: 'rehost-opening', opening: opening.id, host: { kind: ref.kind, id: ref.id, t: Q.encodeRational(nt) } });
       opening.angle = canonicalizeNumber(Q.projectedAxisAngle(na, nb)) as number;

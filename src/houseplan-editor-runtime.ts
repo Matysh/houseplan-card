@@ -1886,7 +1886,7 @@ public _resolvePlanDrawPoint(
     // Near-axis authoring may retire a topology snap. Retain its exact anchor,
     // but do not pretend the retired candidate was produced by the native grid.
     const authoredPoint=!effectiveCandidate?graphDrawGridPoint(end,!candidate?snapped:undefined,this.host._gridPitch,
-      anchor&&anchorPoint?{point:anchor,p:anchorPoint}:undefined, this.host._snapCm, this.host._cellCm):undefined;
+      anchor&&anchorPoint?{point:anchor,p:anchorPoint}:undefined, this.host._snapCm):undefined;
     return {
       point: end,
       candidate: effectiveCandidate,

@@ -88,7 +88,7 @@ export class KeyboardNudge {
   private plan(owner: Owner, dx: number, dy: number) {
     const h = this.host, space = h._curSpaceCfg;
     if (!space || owner.identity.kind === 'device') return null;
-    return nudgePlan(space, owner.identity, dx / NORM_W, dy / NORM_W, h._cellCm);
+    return nudgePlan(space, owner.identity, dx / NORM_W, dy / NORM_W);
   }
   private possible(owner: Owner, dx: number, dy: number): boolean {
     const h = this.host, pending = [...this.jobs].filter(j => j.owner === owner && !j.applied);
@@ -101,7 +101,7 @@ export class KeyboardNudge {
     let space = h._curSpaceCfg;
     if (!space) return false;
     for (const job of [...pending, {dx,dy}]) {
-      const next = nudgePlan(space, owner.identity, job.dx/NORM_W, job.dy/NORM_W, h._cellCm);
+      const next = nudgePlan(space, owner.identity, job.dx/NORM_W, job.dy/NORM_W);
       if (!next) return false;
       try { space = space.plan_graph ? commitGraphEdit(space, next, graphIntent(owner.identity)) : next; }
       catch { return false; }

@@ -1,5 +1,5 @@
 /** One named Select contraction. No coordinate-based graph reconstruction or writer. */
-import { centimetresPerCell } from './physical-coordinates';
+import { planLengthFromCm } from './physical-coordinates';
 import { applyGraphOperation, edgeKey, graphIndex, prepareGraph, projectGraphSpace,
   type GraphEdge, type PlanGraph } from './plan-graph';
 import * as Q from './plan-exact';
@@ -113,7 +113,6 @@ export function applyNodeMerge(plan: NodeMovePlan, targetId: string, axis: strin
     const removed = new Set(before.edges.filter(e => [e.from, e.to].includes(sourceId)
       && [e.from, e.to].includes(targetId)).map(edgeKey));
     const base = clone(plan.source), graph = clone(before);
-    const cellCm = centimetresPerCell(base);
     const openingRotations = new Map<string, number>();
     for (const opening of base.openings || []) if (opening.host && removed.has(edgeKey(opening.host))) refuse('merge_opening');
     // Preserve the original carrier's swept opening guard even if its atom disappears.
@@ -124,7 +123,7 @@ export function applyNodeMerge(plan: NodeMovePlan, targetId: string, axis: strin
         const wall = opening.host && carrier.walls.find(w => edgeKey(w) === edgeKey(opening.host!));
         if (!wall) continue;
         const center = dot(delta([opening.x, opening.y], plan.node.point), carrier.direction);
-        const margin = opening.length / 2 + wall.cm / cellCm / 480;
+        const margin = opening.length / 2 + planLengthFromCm(wall.cm / 2);
         if (center + margin >= Math.min(0, wanted) - EPS && center - margin <= Math.max(0, wanted) + EPS) refuse('merge_opening');
       }
     }
@@ -164,7 +163,7 @@ export function applyNodeMerge(plan: NodeMovePlan, targetId: string, axis: strin
         nt = Q.parseDecimal(value);
       }
       const span = distance(Q.pointToNumbers(na), Q.pointToNumbers(nb)), along = Q.toNumber(nt) * span;
-      const jamb = edge.cm / cellCm / 480;
+      const jamb = planLengthFromCm(edge.cm / 2);
       if (along - opening.length / 2 < jamb - EPS || along + opening.length / 2 > span - jamb + EPS) refuse('merge_opening');
       opening.host = { ...host, tq: Q.encodeRational(nt), t: Q.toNumber(nt) };
       opening.angle = canonicalizeNumber(Q.projectedAxisAngle(na, nb)) as number;

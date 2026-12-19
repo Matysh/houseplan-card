@@ -3,9 +3,11 @@ import copy
 import json
 from pathlib import Path
 
+import pytest
+
 from custom_components.houseplan.plan_graph import project_graph_space
 from custom_components.houseplan.plan_graph_exact import decode_point, to_numbers
-from custom_components.houseplan.wall_node_move import node_move_candidate
+from custom_components.houseplan.wall_node_move import NodeMoveError, node_move_candidate
 from wall_node_parity import commit, frontend
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,10 +21,15 @@ def test_saved_bent_carrier_exact_server_frontend_and_history():
     space = before["spaces"][0]
     points = {n["id"]: n["p"] for n in space["plan_graph"]["nodes"]}
     start = to_numbers(decode_point(points["drag-end"]))
-    intents = [{"node_id": "drag-end", "point": start,
-                "target": [start[0] + dx / 240, start[1] + dy / 240],
-                "target_p": ["l", str(726 + dx), str(451 + dy)], "axis": None, "split_ids": {}}
-               for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1), (12, 0), (0, 12), (267, 173)]]
+    intents = []
+    for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1), (12, 0), (0, 12), (267, 173)]:
+        target_p = ["l", str(726 + dx), str(451 + dy)]
+        intents.append({"node_id": "drag-end", "point": start,
+                        "target": to_numbers(decode_point(target_p)),
+                        "target_p": target_p, "axis": None, "split_ids": {}})
+    conflicting = {**intents[0], "target": intents[1]["target"]}
+    with pytest.raises(NodeMoveError, match="node_move_invalid"):
+        node_move_candidate(before, "floor", conflicting)
     replies = frontend({"action": "cases", "cases": [{"name": "1303", "mode": "pure",
                         "input": before, "intents": intents}]}, ROOT / "test-build")[0]["moves"]
     frozen = copy.deepcopy(before)

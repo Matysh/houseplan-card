@@ -1,5 +1,6 @@
 /** Keyboard translations use the authored offset and the current host, never a pointer magnet. */
-import { CANVAS_LIMIT, GRID_PITCH, NORM_W } from '../canvas-constants';
+import { CANVAS_LIMIT, NORM_W } from '../canvas-constants';
+import { RENDER_UNITS_PER_CM } from '../physical-coordinates';
 import { roomPoly } from '../logic';
 import { freePartitionEnds } from './properties/physical';
 import { materializePartitionOpening, resolvePartitionOpeningStrict } from '../partition-openings';
@@ -22,7 +23,7 @@ const axis = (wall: {a: number[]; b: number[]}) => {
   return { dx, dy, length };
 };
 
-function translateWall<T extends NudgeSpace>(space: T, selection: NudgeSelection, dx: number, dy: number, cellCm: number): T | null {
+function translateWall<T extends NudgeSpace>(space: T, selection: NudgeSelection, dx: number, dy: number): T | null {
   const key = selection.kind === 'partition' ? 'partitions' : 'wall_segments';
   const wall = space[key]?.find(w => w.id === selection.id);
   if (!wall || !(axis(wall).length > EPS)) return null;
@@ -44,7 +45,7 @@ function translateWall<T extends NudgeSpace>(space: T, selection: NudgeSelection
     const candidate = structuredClone(opening);
     if (kind === 'partition') {
       const rendered = { ...moved, a: moved.a.map(n => n * NORM_W), b: moved.b.map(n => n * NORM_W) };
-      const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved;
+      const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, RENDER_UNITS_PER_CM).resolved;
       if (!resolved) return null;
       openings.push(materializePartitionOpening(candidate, resolved, NORM_W));
     } else {
@@ -61,7 +62,7 @@ function translateWall<T extends NudgeSpace>(space: T, selection: NudgeSelection
 
 /** Graph movements retain the physical run while explicitly choosing its new
  * anchor child. The input and canonical graph remain untouched. */
-function translateGraphOpening<T extends NudgeSpace>(space: T, id: string, dx: number, dy: number, cellCm: number): T | null {
+function translateGraphOpening<T extends NudgeSpace>(space: T, id: string, dx: number, dy: number): T | null {
   const draft = annotateSpaceGraphOpeningRuns(structuredClone(space));
   const opening = draft.openings?.find(o => o.id === id), host = opening?.host;
   if (!opening || !host) return null;
@@ -87,7 +88,7 @@ function translateGraphOpening<T extends NudgeSpace>(space: T, id: string, dx: n
   if (host.kind === 'partition') {
     const rendered = carriers.map(w => ({...w,a:w.a.map(n=>n*NORM_W),b:w.b.map(n=>n*NORM_W)}));
     annotateGraphOpeningRuns(draft.plan_graph!, rendered, 'partition', NORM_W);
-    const resolved = resolvePartitionOpeningStrict(candidate, rendered, NORM_W, (GRID_PITCH / cellCm)).resolved;
+    const resolved = resolvePartitionOpeningStrict(candidate, rendered, NORM_W, RENDER_UNITS_PER_CM).resolved;
     if (!resolved) return null;
     candidate = materializePartitionOpening(candidate,resolved,NORM_W);
   }
@@ -103,8 +104,8 @@ function translateGraphOpening<T extends NudgeSpace>(space: T, id: string, dx: n
   return {...draft,openings:draft.openings?.map(o=>o.id===id?candidate:o)};
 }
 
-function translateOpening<T extends NudgeSpace>(space: T, id: string, dx: number, dy: number, cellCm: number): T | null {
-  if (space.plan_graph) return translateGraphOpening(space,id,dx,dy,cellCm);
+function translateOpening<T extends NudgeSpace>(space: T, id: string, dx: number, dy: number): T | null {
+  if (space.plan_graph) return translateGraphOpening(space,id,dx,dy);
   const opening = space.openings?.find(o => o.id === id);
   if (!opening) return null;
   const host = opening.host?.kind === 'partition' ? opening.host : resolveRoomOpeningHost(opening, space.wall_segments ?? []);
@@ -125,7 +126,7 @@ function translateOpening<T extends NudgeSpace>(space: T, id: string, dx: number
   if (!bounded([[candidate.x, candidate.y]])) return null;
   if (host.kind === 'partition') {
     const rendered = { ...wall, a: wall.a.map(n => n * NORM_W), b: wall.b.map(n => n * NORM_W) };
-    const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved;
+    const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, RENDER_UNITS_PER_CM).resolved;
     if (!resolved) return null;
     candidate = materializePartitionOpening(candidate, resolved, NORM_W);
   } else if (resolveRoomOpeningHost(candidate, space.wall_segments?.filter(w=>w.id===host.id) ?? [])?.id !== host.id) return null;
@@ -139,8 +140,8 @@ function translateOpening<T extends NudgeSpace>(space: T, id: string, dx: number
 
 /** Input deltas are normalized current grid units; no snap, clamp or partial step. */
 export function nudgePlan<T extends NudgeSpace>(space: T, selection: NudgeSelection,
-  dx: number, dy: number, cellCm: number): T | null {
-  if (![dx, dy, cellCm].every(Number.isFinite) || !(cellCm > 0) || (!dx && !dy) || (!!dx && !!dy)) return null;
-  return selection.kind === 'opening' ? translateOpening(space, selection.id, dx, dy, cellCm)
-    : translateWall(space, selection, dx, dy, cellCm);
+  dx: number, dy: number): T | null {
+  if (![dx, dy].every(Number.isFinite) || (!dx && !dy) || (!!dx && !!dy)) return null;
+  return selection.kind === 'opening' ? translateOpening(space, selection.id, dx, dy)
+    : translateWall(space, selection, dx, dy);
 }

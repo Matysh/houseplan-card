@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Flat View, 3D, and PDF use consistent plan dimensions, preserving icon, opening, and texture sizes. [#1850](https://github.com/Matysh/houseplan-card/issues/1850)
+- Node dragging and editing steps preserve exact positions on new and migrated plans. [#1851](https://github.com/Matysh/houseplan-card/issues/1851)
 
 - Measurements, areas, and calibrations use one centimetre coordinate frame. [#1849](https://github.com/Matysh/houseplan-card/issues/1849)
 

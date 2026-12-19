@@ -17,7 +17,6 @@ from .plan_graph_exact import encode_rational as encode_rational
 from .plan_graph_exact import parse_decimal as parse_decimal
 from .plan_graph_exact import point_at as point_at
 from .plan_graph_exact import project_parameter as project_parameter
-from .plan_graph_exact import read_authored_point as read_authored_point
 from .plan_graph_exact import read_source_point as read_source_point
 from .plan_graph_exact import squared_distance as squared_distance
 from .plan_graph_exact import to_numbers as to_numbers
@@ -104,15 +103,13 @@ def move_graph_node_space(space, intent):
     # Numeric editor intents keep the same invalid-input contract as the TS
     # and legacy preflight, before exact decoding can report a graph fault.
     origin = index.points[identity]
-    current = space.get("coordinate_version") == 1
     if "target_p" in intent:
         target = decode_point(intent["target_p"])
-        if current and "target" in intent and _point(intent["target"]) != to_numbers(target):
+        if "target" in intent and _point(intent["target"]) != to_numbers(target):
             raise NodeMoveError()
     else:
         raw = _point(intent.get("target"))
-        snapped = _snap_target(origin, raw) if current else None
-        target = snapped or (read_source_point(raw) if current else read_authored_point(raw))
+        target = _snap_target(origin, raw) or read_source_point(raw)
     legacy_intent = {"point": to_numbers(origin), "target": to_numbers(target),
                      "axis": intent.get("axis"), "split_ids": intent.get("split_ids", {})}
     # The old operation remains an independent physical preflight. Its

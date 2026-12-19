@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "issue": 1851,
+  "baseStable": "v2.1.3",
+  "category": "major",
+  "rationale": "Completes editing operations for the centimetre coordinate migration.",
+  "summary": {
+    "ru": "Перетаскивание узлов и шаг редактирования сохраняют точные позиции на новом и перенесённом плане.",
+    "en": "Node dragging and editing steps preserve exact positions on new and migrated plans."
+  }
+}

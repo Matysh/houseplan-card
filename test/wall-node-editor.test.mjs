@@ -235,24 +235,29 @@ test('#1844 pointer capture does not jump and the imperial preview is the exact 
   s.editor.dispose();
 });
 
-test('sub-epsilon free-axis changes cannot retarget a previously proved candidate', async () => {
+test('sub-epsilon movement on the free axis cannot retarget the proved snapped candidate', async () => {
   const s = setup(); s.holdFrames(); s.editor.guardEvent(s.ev('pointerdown'));
   s.editor.guardEvent(s.ev('pointermove', 1, .3)); s.flushFrame();
   const original = s.editor.preview.sp;
   s.editor.guardEvent(s.ev('pointermove', 1, .3000000009)); s.flushFrame();
-  assert.notEqual(s.editor.preview.sp, original);
-  assert.equal(s.validations.length, 2, 'the new free-axis coordinate receives its own proof');
-  assert.deepEqual(s.editor.preview.sp.partitions[0].a, [1, .3], '#1282 restores the lattice within arithmetic-noise tolerance');
+  assert.equal(s.editor.preview.sp, original);
+  assert.equal(s.validations.length, 1, 'the canonical snapped point is unchanged');
+  assert.deepEqual(s.editor.preview.sp.partitions[0].a, [1, .3]);
   s.editor.guardEvent(s.ev('pointerup')); await settle();
   assert.deepEqual(s.writes[0].intent.target, [1, .3], 'write commits the same canonical point that was previewed');
   assert.deepEqual(s.writes[0].intent.target_p, ['l', '240', '72']);
   s.editor.dispose();
 });
 
-test('free-axis changes beyond lattice-noise tolerance preserve their exact off-grid target', async () => {
-  const s = setup(); s.holdFrames(); s.editor.guardEvent(s.ev('pointerdown'));
+test('crossing geometry guides preserve an exact off-grid target', async () => {
+  const s = setup(); s.holdFrames();
+  replacePartitions(s, [
+    { id: 'w', a: [0, 0], b: [1, 0], cm: 0 },
+    { id: 'guide', a: [0, 0], b: [2, .300001], cm: 0 },
+  ]);
+  s.editor.guardEvent(s.ev('pointerdown'));
   s.editor.guardEvent(s.ev('pointermove', 1, .300001)); s.flushFrame();
-  assert.deepEqual(s.editor.preview.sp.partitions[0].a, [1, .300001]);
+  assert.deepEqual(s.editor.preview.sp.partitions.find(w => w.id === 'w').a, [1, .300001]);
   s.editor.guardEvent(s.ev('pointerup')); await settle();
   assert.deepEqual(s.writes[0].intent.target, [1, .300001]);
   assert.deepEqual(s.writes[0].intent.target_p, ['q', '1', '1', '300001', '1000000']);
@@ -273,10 +278,12 @@ test('pending frame release flushes the newest target and cannot run again after
 
 test('a guide-only change paints without computing a candidate and a repeated refusal stays refused', async () => {
   const s = setup(); s.holdFrames(); s.editor.guardEvent(s.ev('pointerdown'));
+  s.context.stepCm = 10;
   const capturedPaints = s.changes.length;
-  s.editor.guardEvent(s.ev('pointermove', 0, .0001)); s.flushFrame();
+  s.editor.guardEvent(s.ev('pointermove', 0, .0007)); s.flushFrame();
   assert.equal(s.validations.length, 0); assert.equal(s.editor.preview, null);
   assert.equal(s.changes.length, capturedPaints + 1, 'origin axis guide was painted');
+  s.context.stepCm = 1;
   s.refusePreview(); s.editor.guardEvent(s.ev('pointermove', .25, .3)); s.flushFrame();
   assert.equal(s.editor.invalid, 'invalid'); const candidate = s.editor.preview.sp;
   s.editor.guardEvent(s.ev('pointermove', .25001, .30001)); s.flushFrame();

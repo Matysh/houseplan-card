@@ -31,12 +31,12 @@ export function graphDrawTargetPoint(graph:PlanGraph|undefined|null,target:Targe
 }
 /** Only the native grid producer may supply `snapped`; imported points never use this path. */
 export function graphDrawGridPoint(point:readonly number[],snapped:readonly number[]|undefined,pitch:number,
-  anchor?:{point:readonly number[];p:Q.GraphPoint}, stepCm?:number, cellCm=1):Q.GraphPoint|undefined{
+  anchor?:{point:readonly number[];p:Q.GraphPoint}, stepCm?:number):Q.GraphPoint|undefined{
   if(pitch!==1000/240||!point.every(Number.isFinite)||snapped&&!snapped.every(Number.isFinite))return undefined;
   const p=[...authoredPoint(point.map(n=>n/1000))]as [Q.Exact,Q.Exact];
   const anchorPoint=anchor&&Q.decodePoint(anchor.p);let retained=false;
-  const increment = stepCm && stepCm > 0 && cellCm > 0
-    ? Q.div(Q.parseDecimal(stepCm), Q.mul(Q.parseDecimal(cellCm), Q.exact(240n))) : undefined;
+  const increment = stepCm && stepCm > 0 && Number.isFinite(stepCm)
+    ? Q.div(Q.parseDecimal(stepCm), Q.exact(240n)) : undefined;
   for(const axis of [0,1]as const){
     if(increment && snapped && point[axis]===snapped[axis]){
       // Shift projects from an exact, possibly off-grid anchor. Preserve it,

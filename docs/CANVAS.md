@@ -88,6 +88,11 @@ A coarser drawing grid is an integer multiple of that pitch with the same origin
 The fixed `_gridPitch` still converts measurements and physical sizes.
 Arbitrary steps are not supported: free graph moves must remain provable on
 the metric or inch lattice, with exact targets handled separately.
+An edit starts at its exact authored point, not at a global grid node. Moving
+a free node quantizes the displacement from that point; Shift uses the same
+step along an octant. A proved intersection or a hosted target takes priority
+over the step. The server independently checks the exact target, affected
+geometry and write revision before persisting the plan.
 
 A finer grid changes precision only. SVG marks are authored in the canonical
 render frame. The shared View projection applies a coordinate ratio only when
