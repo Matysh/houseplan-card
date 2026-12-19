@@ -25,7 +25,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
-from .core.coordinate_units import coordinate_cm
+from .core.coordinate_units import COORDINATE_VERSION, plan_length_to_cm
 from .vacuum_ecovacs_reader import (
     IMAGE_PLATFORMS,
     EcovacsReader,
@@ -983,8 +983,9 @@ class TrailRecorder:
             map_id = resolve_map_id(st_src.attributes if st_src else {}, st_vac.attributes if st_vac else {})
             route_id = str(owner["id"]) if owner else self._route_id(marker, src, map_id)
             definition = next((r for r in self.routes_by_marker.get(marker, []) if r["id"] == route_id), {})
-            activity_owner = (src, vac, map_id, route_id, repr(definition.get("calibration")),
-                              repr(coordinate_cm(self._spaces.get(definition.get("space", "")) or {})))
+            # Keep the canonical-v1 token in the existing persisted owner
+            # signature so this refactor does not restart an active run.
+            activity_owner = (src, vac, map_id, route_id, repr(definition.get("calibration")), "1")
             verified = bool(st_vac and st_src and st_src.state not in ("unknown", "unavailable")
                             and self._source_failure_reason(src) is None and route_id
                             and getattr(entry, "platform", None) == "dreame_vacuum"
@@ -1123,17 +1124,17 @@ class TrailRecorder:
             if route["id"] != route_id:
                 continue
             matrix = route.get("calibration")
-            cell_cm = number(coordinate_cm(self._spaces.get(route["space"]) or {}))
-            if not isinstance(matrix, list) or len(matrix) != 6 or cell_cm is None or cell_cm <= 0:
+            space = self._spaces.get(route["space"]) or {}
+            if (not isinstance(matrix, list) or len(matrix) != 6
+                    or space.get("coordinate_version") != COORDINATE_VERSION):
                 return None
             if any(number(v) is None for v in matrix):
                 return None
             determinant = matrix[0] * matrix[4] - matrix[1] * matrix[3]
             if not math.isfinite(determinant) or abs(determinant) < 1e-12:
                 return None
-            factor = cell_cm * 240 / 1000
-            projected = ((matrix[0] * x + matrix[1] * y + matrix[2]) * factor,
-                         (matrix[3] * x + matrix[4] * y + matrix[5]) * factor)
+            projected = (plan_length_to_cm(matrix[0] * x + matrix[1] * y + matrix[2]) / 1000,
+                         plan_length_to_cm(matrix[3] * x + matrix[4] * y + matrix[5]) / 1000)
             return projected if all(math.isfinite(v) for v in projected) else None
         return None
 

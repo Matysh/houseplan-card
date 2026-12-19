@@ -4,8 +4,18 @@ from __future__ import annotations
 from typing import Any
 
 COORDINATE_VERSION = 1
+# An integer scale lets the exact graph keep fractional coordinates.
+CM_PER_PLAN_UNIT = 240
 CELL_CM_MIN = 0.1
 CELL_CM_MAX = 1000.0
+
+
+def plan_length_from_cm(cm: float) -> float:
+    return cm / CM_PER_PLAN_UNIT
+
+
+def plan_length_to_cm(distance: float) -> float:
+    return distance * CM_PER_PLAN_UNIT
 
 
 def coordinate_cm(space: dict[str, Any], *, legacy_default: float = 5) -> Any:

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   centimetresPerCell, centimetresToNormalized, normalizedToCentimetres,
   centimetresToRender, renderToCentimetres,
+  CM_PER_PLAN_UNIT, planLengthFromCm, planLengthToCm, renderLengthFromCm, renderLengthToCm,
 } from '../test-build/physical-coordinates.js';
 import { spaceModels } from '../test-build/space-geometry.js';
 
@@ -25,6 +27,19 @@ test('#1843: physical and render distances round-trip without quantizing', () =>
       assert.ok(Math.abs(position * 240 * scale - cm) < 1e-9);
       assert.ok(Math.abs(normalizedToCentimetres(position, scale) - cm) < 1e-9);
       assert.ok(Math.abs(renderToCentimetres(centimetresToRender(cm, scale), scale) - cm) < 1e-9);
+    }
+  }
+});
+
+test('#1849: a single working frame matches the migrated physical coordinates without rounding', () => {
+  const { span_cm, vectors } = JSON.parse(readFileSync(new URL('./fixtures/1849-coordinate-frame.json', import.meta.url)));
+  assert.equal(CM_PER_PLAN_UNIT, span_cm);
+  const equal = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} ≠ ${expected}`);
+  for (const { working, cm } of vectors) {
+    for (const [i, coordinate] of working.entries()) {
+      equal(planLengthToCm(coordinate), cm[i]);
+      equal(planLengthFromCm(cm[i]), coordinate);
+      equal(renderLengthToCm(renderLengthFromCm(cm[i])), cm[i]);
     }
   }
 });

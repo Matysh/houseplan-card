@@ -145,7 +145,7 @@ export function restoreFloorGeometrySemantics(frame: FloorGeometryFrame, raw: Fl
   const space = spaceModels({ spaces: [raw] } as ServerConfig)[0];
   if (frame.partsSemantic) restoreDirectParts(frame.bodies.all, frame.partsSemantic);
   if (frame.directSemantic && frame.union.value?.roomGeom)
-    restoreDirectGeometry(frame.union.value.roomGeom, frame.directSemantic, wallGraphSource(space.rooms), legacyCellCentimetres(space.cellCm), GRID_PITCH);
+    restoreDirectGeometry(frame.union.value.roomGeom, frame.directSemantic, wallGraphSource(space.rooms), GRID_PITCH / legacyCellCentimetres(space.cellCm));
 }
 
 /** Fail closed before hydrating caches. More detailed numerical validity is

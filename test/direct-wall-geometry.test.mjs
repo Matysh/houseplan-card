@@ -13,7 +13,7 @@ const area=geom=>geom.reduce((sum,p)=>sum+p.reduce((v,r,i)=>v+(i?-1:1)*Math.abs(
 const poly=points=>A.polygon(points);
 const rectangle=(x,y,w,h)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]);
 function graph(points,edges,rooms=[]){return{version:1,nodes:points.map((p,i)=>({id:'n'+i,p:Q.encodePoint(Q.readSourcePoint(p))})),edges:edges.map(([a,b,cm=2],i)=>({kind:'wall',id:'w'+i,from:'n'+a,to:'n'+b,cm})),rooms:rooms.map((ids,i)=>({room:'r'+i,edges:ids.map(([id,reverse=false])=>({kind:'wall',id:'w'+id,reverse}))})),dependencies:[]};}
-const build=g=>directWallGeometry({graph:g,scale:1},1,1,[],[]);
+const build=g=>directWallGeometry({graph:g,scale:1},1,[],[]);
 test('arrangement nodes crossings, coincident spans, touch and legitimate holes',()=>{
  assert.equal(area(A.arrange([rectangle(0,0,4,2),rectangle(2,0,4,2)])),12);
  assert.equal(area(A.arrange([rectangle(0,0,2,2),rectangle(2,2,2,2)])),8);
@@ -110,7 +110,7 @@ test('host-owned opening does not cut crossing foreign material; recut uses same
  const g=graph([[-10,0],[0,0],[10,0],[0,-10],[0,10]],[[0,1],[1,2],[3,1],[1,4]]);
  const source={graph:g,scale:1};
  const opening={x:0,y:0,angle:0,length:4,host:{kind:'wall',id:'w0'}};
- const result=directWallGeometry(source,1,1,[opening],[]);
+ const result=directWallGeometry(source,1,[opening],[]);
  const inside=(x,y)=>result.geom.some(p=>A.contains(polygon(p[0]),A.numericPoint([x,y]))&&!p.slice(1).some(r=>A.contains(polygon(r),A.numericPoint([x,y]))));
  function polygon(r){return r.slice(0,-1).map(A.numericPoint);}
  assert.ok(inside(0,0),'foreign vertical body remains opaque');assert.ok(!inside(1.5,0),'own collinear run is cut across its split');
@@ -129,8 +129,8 @@ test('a door in a collinear partition leaves the distinct room wall opaque, incl
  const inside=(geom,x,y)=>geom.some(p=>inRing(p[0],x,y)&&!p.slice(1).some(r=>inRing(r,x,y)));
  for(const scale of [1,1000]){
   const source={graph:g,scale},opening={x:5*scale,y:0,angle:0,length:2*scale,host:{kind:'partition',id:'p'}};
-  const before=directWallGeometry(source,1,scale,[],[]);
-  const after=directWallGeometry(source,1,scale,[opening],[]);
+  const before=directWallGeometry(source,scale,[],[]);
+  const after=directWallGeometry(source,scale,[opening],[]);
   const recut=directRecut(before.roomGeom,[opening],[]);assert.ok(recut);
   assert.equal(inside(before.geom,5*scale,1.5*scale),true,'partition material exists before cutting');
   for(const result of [after,recut]){
@@ -150,7 +150,7 @@ test('an independent ray at a room corner cannot enlarge the floor slab',()=>{
 
 test('courtyard paper has exactly one intended hole and the analytic rectangle-difference area',()=>{
  const source=directWallScenes().find(s=>s.id==='courtyard');
- const result=directWallGeometry({graph:migrateGraphSpace(source).graph,scale:1000},5,1000/240,[],[]);
+ const result=directWallGeometry({graph:migrateGraphSpace(source).graph,scale:1000},1000/1200,[],[]);
  assert.equal(result.status,'ok');assert.equal(result.paperGeom.length,1);
  assert.equal(result.paperGeom[0].length,2,'no four spurious triangular paper holes');
  assert.ok(Math.abs(area(result.paperGeom)-(812.5**2-387.5**2))<1e-8);
@@ -168,7 +168,7 @@ test('collapsed inset, finite thick support and diagonal scale/translation/rever
   const first=build(base),snapshot=JSON.stringify(base);
   assert.ok(hit(first.geom,0,0));
   for(const scale of [1,1000]){
-   const scaled=directWallGeometry({graph:base,scale},1,scale,[],[]);
+   const scaled=directWallGeometry({graph:base,scale},scale,[],[]);
    assert.ok(Math.abs(area(scaled.geom)/(scale*scale)-area(first.geom))<1e-10);
   }
   const rotated=graph(points.map(([x,y])=>[-y+100,x-80]),base.edges.map((e,i)=>[i+1,0,e.cm]));
@@ -178,7 +178,7 @@ test('collapsed inset, finite thick support and diagonal scale/translation/rever
 });
 
 test('invalid independent component cannot blank healthy masonry or become a successful physical result',()=>{
- const g=graph([[0,0],[10,0]],[[0,1]]),result=directWallGeometry({graph:g,scale:1},1,1,[],[[[NaN,0],[1,0],[0,1]]]);
+ const g=graph([[0,0],[10,0]],[[0,1]]),result=directWallGeometry({graph:g,scale:1},1,[],[[[NaN,0],[1,0],[0,1]]]);
  assert.equal(result.status,'degraded-extra');assert.equal(result.failurePhase,'direct-extra');assert.equal(result.degradedExtraCount,1);
  assert.equal(area(result.geom),20);assert.equal(result.components.length,1);
 });
@@ -197,12 +197,12 @@ test('1236 retained opening patch matches canonical cuts without importing unrel
  const g=graph([[0,0],[20,0],[0,1],[20,1],[1000,0],[1020,0]],[[0,1],[2,3],[4,5]]);
  const source={graph:g,scale:1},columns=[[[8,-2],[9,-2],[9,2],[8,2]]];
  const original={x:12,y:0,angle:0,length:4,host:{kind:'wall',id:'w0'}},other={...original,x:4,length:2};
- const base=directWallGeometry(source,1,1,[original,other],columns),saved=JSON.stringify([g,columns,base]);
+ const base=directWallGeometry(source,1,[original,other],columns),saved=JSON.stringify([g,columns,base]);
  const patch=directOpeningDrag(base.roomGeom,original,original,[other],[],columns,2);
  assert.ok(patch);assert.ok(patch.bounds[2]<100,'unrelated far floor excluded from preparation bounds');
  const clip=[[[[patch.bounds[0],patch.bounds[1]],[patch.bounds[2],patch.bounds[1]],[patch.bounds[2],patch.bounds[3]],[patch.bounds[0],patch.bounds[3]],[patch.bounds[0],patch.bounds[1]]]]];
  for(const x of [12,13,14,15]){
-  const moving={...original,x},actual=patch.render([moving],[]),canonical=directWallGeometry(source,1,1,[moving,other],columns).geom;
+  const moving={...original,x},actual=patch.render([moving],[]),canonical=directWallGeometry(source,1,[moving,other],columns).geom;
   assert.ok(actual);assert.ok(actual.flat(2).every(p=>p[0]<100),'no far material enters the per-frame result');
   const a=intersection(actual,clip),b=intersection(canonical,clip);
   assert.ok(area(difference(a,b))+area(difference(b,a))<1e-10,'exact host/foreign/column material equals the full canonical oracle inside the retained patch');

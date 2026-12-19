@@ -20,7 +20,7 @@ test('exact parsing/arithmetic/lattice canonical shape and explicit resource bou
   assert.throws(()=>Q.decodeRational(['2','6']),/noncanonical/);
   assert.throws(()=>Q.exact(1n<<4224n),/resource/);
   assert.throws(()=>Q.readSourcePoint([5_000_001,0]),/range/);
-  assert.equal(Q.withinRadius(Q.readSourcePoint([0,0]),Q.readSourcePoint([8e-7,8e-7]),Q.microRadius(5)),false);
+  assert.equal(Q.withinRadius(Q.readSourcePoint([0,0]),Q.readSourcePoint([8e-7,8e-7]),Q.migrationMicroRadius(5)),false);
 });
 test('centimetre migration preserves distant points and large exact denominators (#1842)',()=>{
   const scaled=Q.mul(Q.exact(1n,1n<<4095n),Q.parseDecimal(0.1));
@@ -194,7 +194,7 @@ test('bounded legacy source movement never chains proximity into extra displacem
     for(const side of [0,1]){
       const ref=JSON.stringify(['partition',part.id,side]),id=result.mapping.nodes[ref][0];
       const raw=side===(flip?1:0)?a:b;
-      assert.ok(Q.withinRadius(raw,Q.decodePoint(result.graph.nodes.find(n=>n.id===id).p),Q.microRadius(5)));
+      assert.ok(Q.withinRadius(raw,Q.decodePoint(result.graph.nodes.find(n=>n.id===id).p),Q.migrationMicroRadius(5)));
     }
   }
 });

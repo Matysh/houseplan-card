@@ -197,9 +197,8 @@ test('minParallelClearance: the opposite-wall distance', () => {
 });
 
 test('live numbers: areaM2 and formatArea', () => {
-  const pitch = 1000 / 240;
-  const poly = [[0, 0], [100, 0], [100, 100], [0, 100]]; // 24 cells → 120 cm a side
-  closeTo(areaM2(poly, pitch, 5), 1.44, 1e-9);
+  const poly = [[0, 0], [500, 0], [500, 500], [0, 500]]; // half the 240 cm span
+  closeTo(areaM2(poly), 1.44, 1e-9);
   assert.equal(formatArea(1.44, false), '1.4 m²');
   assert.equal(formatArea(1.44, true), '16 ft²');
   assert.equal(MIN_ROOM_CM, 30);

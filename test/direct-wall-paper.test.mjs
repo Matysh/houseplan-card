@@ -14,7 +14,7 @@ for(const [name,transform,scale,reverse] of [
  const graph=structuredClone(original.plan_graph);
  for(const n of graph.nodes)n.p=Q.encodePoint(Q.readSourcePoint(transform(Q.pointToNumbers(Q.decodePoint(n.p)))));
  if(reverse){graph.nodes.reverse();graph.edges.reverse();graph.rooms.reverse();}
- const before=JSON.stringify(graph),source={graph,scale},result=directWallGeometry(source,1,scale/240,[],[]);
+ const before=JSON.stringify(graph),source={graph,scale},result=directWallGeometry(source,scale/240,[],[]);
  assert.equal(result.status,'ok');
  for(const [i,p] of witnesses.entries()){
   const point=transform(p).map(v=>v*scale);
@@ -26,7 +26,7 @@ for(const [name,transform,scale,reverse] of [
  const roomPoint=transform([1.48,-.94]).map(v=>v*scale);
  assert.equal(contains(result.paperGeom,roomPoint),true,'room floor remains painted');
  const room=original.rooms[0].poly.map(p=>transform(p).map(v=>v*scale));
- assert.equal(contains(directRoomFloor(source,1,scale/240,room),roomPoint),true,'clean room floor survives');
+ assert.equal(contains(directRoomFloor(source,scale/240,room),roomPoint),true,'clean room floor survives');
  assert.equal(JSON.stringify(graph),before,'rendering never edits the graph');
 });
 

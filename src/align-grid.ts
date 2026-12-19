@@ -42,8 +42,8 @@
  *    through the `cell_cm` of the FIRST space. Two floors drawn at 5 cm and at
  *    100 cm per cell made that promise twenty times too small.
  *
- * So displacement is accumulated in CENTIMETRES, every space through its own
- * `cell_cm`, and the report says which space the maximum belongs to.
+ * The working frame now has the same physical span for every space; the
+ * report still identifies the space that moved furthest.
  *
  * AN OPENING ALSO CARRIES AN ANGLE (AUD-158B1-02)
  * ----------------------------------------------
@@ -55,8 +55,8 @@
  * turning it is not free in the report either.
  */
 
-import { centimetresPerCell, LEGACY_CELL_CM } from './physical-coordinates';
-import { GRID_N, GRID_STEP_N } from './space-geometry';
+import { planLengthToCm } from './physical-coordinates';
+import { GRID_STEP_N } from './space-geometry';
 import { snapToWall } from './logic';
 import { alignedWallPoints } from './align-wall-contacts';
 import { transportOpeningOrientations } from './opening-orientation';
@@ -167,29 +167,18 @@ export function alignAllToGrid(
     noteCanonicalCoordinate(before[1], after[1]);
   };
 
-  // a marker or a room label names its space; the scale of THAT space is the
-  // one its centimetres are in
-  const cellById: Record<string, number> = {};
-  let cellWorst = spaces.length ? 0 : LEGACY_CELL_CM;
-  for (const sp of spaces) {
-    const c = centimetresPerCell(sp);
-    if (sp?.id != null) cellById[String(sp.id)] = c;
-    if (c > cellWorst) cellWorst = c;
-  }
+  const spaceIds = new Set(spaces.flatMap((sp: any) => sp?.id == null ? [] : [String(sp.id)]));
 
-  /** Record one element. `d` is normalised, `cellCm` turns it into the
-   *  centimetres of its own space. `forced` is for a change that is real
-   *  without being a displacement — an opening's angle. */
-  const note = (d: number, cellCm: number, spaceId: string, forced = false): void => {
+  /** `forced` counts changes without displacement (an opening's angle). */
+  const note = (d: number, spaceId: string, forced = false): void => {
     if (!(d > EPS) && !forced) return;
     moved++;
     if (d > maxShift) maxShift = d;
-    const cm = d * GRID_N * cellCm;
+    const cm = planLengthToCm(d);
     if (cm > maxShiftCm) { maxShiftCm = cm; maxSpace = spaceId; }
   };
 
   for (const sp of spaces) {
-    const cell = centimetresPerCell(sp);
     const sid = sp?.id != null ? String(sp.id) : '';
     const wallPoint = alignedWallPoints(sp, snapN);
 
@@ -219,7 +208,7 @@ export function alignAllToGrid(
         noteCanonicalCoordinate(x0 + w0, nx + nw);
         noteCanonicalCoordinate(y0 + h0, ny + nh);
       }
-      note(d, cell, sid);
+      note(d, sid);
     }
 
     // ---- independent partitions and columns --------------------------
@@ -248,7 +237,7 @@ export function alignAllToGrid(
         noteCanonicalPoint(beforeA, a);
         noteCanonicalPoint(beforeB, b);
       } else d = 0;
-      note(d, cell, sid);
+      note(d, sid);
     }
     for (const c of sp.wall_columns || []) {
       total++;
@@ -257,7 +246,7 @@ export function alignAllToGrid(
       const d = dist(before[0], before[1], center[0], center[1]);
       c.center = center;
       noteCanonicalPoint(before, center);
-      note(d, cell, sid);
+      note(d, sid);
     }
 
     // ---- decor ---------------------------------------------------------
@@ -295,7 +284,7 @@ export function alignAllToGrid(
         noteCanonicalCoordinate(x0, nx);
         noteCanonicalCoordinate(y0, ny);
       }
-      note(d, cell, sid);
+      note(d, sid);
     }
 
     // ---- openings: wall-bound, snapped ALONG the (already aligned) wall --
@@ -322,7 +311,7 @@ export function alignAllToGrid(
           Number(o.length) || 0, nx, ny, angle);
         o.x = nx; o.y = ny; o.angle = angle;
         if (turned) rotated++;
-        note(d, cell, sid, turned);
+        note(d, sid, turned);
         continue;
       }
       const q = snapToWall([o.x, o.y], sp.rooms || [], WALL_TOL,
@@ -337,7 +326,7 @@ export function alignAllToGrid(
         Number(o.length) || 0, q.x, q.y, q.angle);
       o.x = q.x; o.y = q.y; o.angle = q.angle;
       if (turned) rotated++;
-      note(d, cell, sid, turned);
+      note(d, sid, turned);
     }
   }
 
@@ -360,13 +349,12 @@ export function alignAllToGrid(
     layout[k] = { ...p, x: nx, y: ny };
     noteCanonicalCoordinate(p.x, nx);
     noteCanonicalCoordinate(p.y, ny);
-    // an entry whose space is gone still moves, and the promise must not
-    // shrink because of it: the largest scale on the plan is the safe one
+    // Archived positions still use the working plan frame.
     const sid = typeof p.s === 'string' ? p.s : '';
-    const archived = !!sid && !Object.prototype.hasOwnProperty.call(cellById, sid);
+    const archived = !!sid && !spaceIds.has(sid);
     if (archived) { archivedPositions++; if (d > EPS) archivedPositionsMoved++; }
     else { currentPositions++; if (d > EPS) currentPositionsMoved++; }
-    note(d, cellById[sid] ?? cellWorst, sid);
+    note(d, sid);
   }
 
   return {

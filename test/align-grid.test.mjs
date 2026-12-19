@@ -263,31 +263,30 @@ test('far-out coordinates align just as well as near ones (infinite canvas)', ()
 // ---------------------------------------------------------------------------
 
 /** What the run REALLY did, measured on the returned objects: the largest
- *  displacement of any corner / vertex / end, in the centimetres of the space
- *  it happened in. The report may never be smaller than this. */
-const reallyMovedCm = (before, after, cell = {}) => {
-  const cm = (sp) => (Number(sp?.cell_cm) > 0 ? Number(sp.cell_cm) : 5) * GRID_N;
+ *  displacement of any corner / vertex / end, in the fixed physical frame.
+ *  The report may never be smaller than this. */
+const reallyMovedCm = (before, after) => {
   let max = 0;
-  const hit = (d, sp) => { if (d * cm(sp) > max) max = d * cm(sp); };
-  const box = (a, b, sp) => {
+  const hit = (d) => { if (d * 240 > max) max = d * 240; };
+  const box = (a, b) => {
     const dx = Math.max(Math.abs(b.x - a.x), Math.abs((b.x + b.w) - (a.x + (a.w || 0))));
     const dy = Math.max(Math.abs(b.y - a.y), Math.abs((b.y + b.h) - (a.y + (a.h || 0))));
-    hit(Math.hypot(dx, dy), sp);
+    hit(Math.hypot(dx, dy));
   };
   before.forEach((sp, i) => {
     const sq = after[i];
     (sp.rooms || []).forEach((r, j) => {
       const q = sq.rooms[j];
-      if (r.poly?.length) r.poly.forEach((p, k) => hit(Math.hypot(q.poly[k][0] - p[0], q.poly[k][1] - p[1]), sp));
-      else if (r.x != null) box(r, q, sp);
+      if (r.poly?.length) r.poly.forEach((p, k) => hit(Math.hypot(q.poly[k][0] - p[0], q.poly[k][1] - p[1])));
+      else if (r.x != null) box(r, q);
     });
     (sp.decor || []).forEach((d, j) => {
       const q = sq.decor[j];
       if (d.kind === 'line') {
-        hit(Math.hypot(q.x1 - d.x1, q.y1 - d.y1), sp);
-        hit(Math.hypot(q.x2 - d.x2, q.y2 - d.y2), sp);
-      } else if (d.w != null) box(d, q, sp);
-      else hit(Math.hypot(q.x - d.x, q.y - d.y), sp);
+        hit(Math.hypot(q.x1 - d.x1, q.y1 - d.y1));
+        hit(Math.hypot(q.x2 - d.x2, q.y2 - d.y2));
+      } else if (d.w != null) box(d, q);
+      else hit(Math.hypot(q.x - d.x, q.y - d.y));
     });
     (sp.openings || []).forEach((o, j) => {
       const q = sq.openings[j];
@@ -299,7 +298,7 @@ const reallyMovedCm = (before, after, cell = {}) => {
       const flip = Math.max(
         Math.hypot(...e(q.x, q.y, q.angle, -1).map((v, k) => v - e(o.x, o.y, o.angle, 1)[k])),
         Math.hypot(...e(q.x, q.y, q.angle, 1).map((v, k) => v - e(o.x, o.y, o.angle, -1)[k])));
-      hit(Math.min(same, flip), sp);
+      hit(Math.min(same, flip));
     });
   });
   return max;
@@ -315,15 +314,14 @@ test('#1843 the same half-step shift reports half a centimetre on every migrated
   }
 });
 
-test('AUD-158B1-01: the maximum is converted through the scale of ITS OWN space', () => {
+test('AUD-158B1-01: the maximum ignores historical cells and reports the owning space', () => {
   const spaces = [
-    { id: 'first', cell_cm: 5, rooms: [{ id: 'a', poly: [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2], [0.1, 0.2]] }] },
-    { id: 'second', cell_cm: 100, rooms: [{ id: 'b',
+    { id: 'first', coordinate_version: 1, cell_cm: 100, rooms: [{ id: 'a', poly: [[0.1 + S / 4, 0.1], [0.2, 0.1], [0.2, 0.2], [0.1, 0.2]] }] },
+    { id: 'second', coordinate_version: 1, cell_cm: 5, rooms: [{ id: 'b',
       poly: [[0.2 + S / 2, 0.2], [0.3, 0.2], [0.3, 0.3], [0.2, 0.3]] }] },
   ];
   const { report } = alignAllToGrid(spaces, {});
-  // half a step of a 100 cm cell is 50 cm — NOT the 2.5 cm of the first floor
-  assert.ok(Math.abs(report.maxShiftCm - 50) < 1e-9, String(report.maxShiftCm));
+  assert.ok(Math.abs(report.maxShiftCm - 0.5) < 1e-9, String(report.maxShiftCm));
   assert.equal(report.maxSpace, 'second');
 });
 

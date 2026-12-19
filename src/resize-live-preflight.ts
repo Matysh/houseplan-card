@@ -1,4 +1,4 @@
-import { centimetresPerCell } from './physical-coordinates';
+import { planLengthFromCm } from './physical-coordinates';
 import { GRID_STEP_N } from './space-geometry';
 import { localGraphRead } from './local-graph-read';
 import type { PlanGraph } from './plan-graph';
@@ -102,7 +102,6 @@ export function resizeLiveCandidateSpace(
   const points = rooms.flatMap(roomPoints);
   const core = boundsOf(points);
   if (!core || !rooms.length) return null;
-  const cellCm = centimetresPerCell(space);
   const roomEdges = rooms.flatMap((room) => {
     const poly = roomPoints(room);
     return poly.map((point, index) => [point, poly[(index + 1) % poly.length]]);
@@ -162,18 +161,18 @@ export function resizeLiveCandidateSpace(
   };
   const walls = recordsOf(space.walls).filter(wallOverlaps);
   const wallSegments = recordsOf(space.wall_segments).filter(wallOverlaps);
-  const roomWallHalf = Math.max(0, ...[...walls, ...wallSegments]
-    .map((item) => Number(item.cm)).filter(Number.isFinite)) / cellCm * GRID_STEP_N / 2;
+  const roomWallHalf = planLengthFromCm(Math.max(0, ...[...walls, ...wallSegments]
+    .map((item) => Number(item.cm)).filter(Number.isFinite))) / 2;
   const partitions = recordsOf(space.partitions).filter((item) => {
     const a = pointOf(item.a), b = pointOf(item.b);
     if (!a || !b) return true;
-    const half = Math.max(0, Number(item.cm) || 0) / cellCm * GRID_STEP_N / 2;
+    const half = planLengthFromCm(Math.max(0, Number(item.cm) || 0)) / 2;
     return boundaryDistance(a, b) <= roomWallHalf + half + edgeEpsilon;
   });
   const wallColumns = recordsOf(space.wall_columns).filter((item) => {
     const center = pointOf(item.center);
     if (!center) return true;
-    const radius = Math.max(0, Number(item.cm) || 0) / cellCm * GRID_STEP_N;
+    const radius = planLengthFromCm(Math.max(0, Number(item.cm) || 0));
     return roomEdges.some(([start, end]) => distanceToSegment(center, start, end)
       <= roomWallHalf + radius + edgeEpsilon);
   });

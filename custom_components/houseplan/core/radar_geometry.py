@@ -6,6 +6,8 @@ from dataclasses import dataclass as dataclass
 from typing import Any as Any
 from typing import Iterable as Iterable
 
+from .coordinate_units import plan_length_from_cm, plan_length_to_cm
+
 UNIT_TO_CM = {"mm": 0.1, "cm": 1.0, "m": 100.0, "in": 2.54, "ft": 30.48}
 MAX_LOCAL_CM = 10_000.0
 
@@ -48,7 +50,7 @@ def polar_to_cartesian(distance: Any, bearing: Any, *, unit: str,
     return distance_cm * math.sin(radians), distance_cm * math.cos(radians)
 
 
-def project_local(mount: dict[str, Any], calibration: dict[str, Any],
+def project_local(mount: dict[str, Any], *, mirror: bool,
                   x_cm: float, y_cm: float) -> tuple[float, float]:
     """Project canonical local centimetres into the square normalized plan."""
     x_cm = float(x_cm)
@@ -57,25 +59,23 @@ def project_local(mount: dict[str, Any], calibration: dict[str, Any],
         raise ValueError("invalid_radar")
     mx, my = float(mount["x"]), float(mount["y"])
     theta = math.radians(float(mount["heading_deg"]))
-    cell_cm = float(calibration["cell_cm"])
-    if not all(map(math.isfinite, (mx, my, theta, cell_cm))) or cell_cm <= 0:
+    if not all(map(math.isfinite, (mx, my, theta))):
         raise ValueError("invalid_radar")
-    mirror = -1.0 if calibration.get("mirror") else 1.0
-    scale = 240.0 * cell_cm
+    sign = -1.0 if mirror else 1.0
     return (
-        mx + (mirror * x_cm * math.cos(theta) + y_cm * math.sin(theta)) / scale,
-        my + (mirror * x_cm * math.sin(theta) - y_cm * math.cos(theta)) / scale,
+        mx + plan_length_from_cm(sign * x_cm * math.cos(theta) + y_cm * math.sin(theta)),
+        my + plan_length_from_cm(sign * x_cm * math.sin(theta) - y_cm * math.cos(theta)),
     )
 
 
-def inverse_project(mount: dict[str, Any], calibration: dict[str, Any],
+def inverse_project(mount: dict[str, Any], *, mirror: bool,
                     x: float, y: float) -> tuple[float, float]:
     theta = math.radians(float(mount["heading_deg"]))
-    dx = (float(x) - float(mount["x"])) * 240.0 * float(calibration["cell_cm"])
-    dy = (float(y) - float(mount["y"])) * 240.0 * float(calibration["cell_cm"])
-    mirror = -1.0 if calibration.get("mirror") else 1.0
+    dx = plan_length_to_cm(float(x) - float(mount["x"]))
+    dy = plan_length_to_cm(float(y) - float(mount["y"]))
+    sign = -1.0 if mirror else 1.0
     return (
-        mirror * (dx * math.cos(theta) + dy * math.sin(theta)),
+        sign * (dx * math.cos(theta) + dy * math.sin(theta)),
         dx * math.sin(theta) - dy * math.cos(theta),
     )
 
@@ -169,12 +169,12 @@ def clipped_arc_segments(
 
 
 def solve_two_point(mount: tuple[float, float], local_points: list[tuple[float, float]],
-                    plan_points: list[tuple[float, float]], cell_cm: float) -> RadarFit:
+                    plan_points: list[tuple[float, float]]) -> RadarFit:
     """Fit one rigid heading and mirror with the physical scale fixed."""
-    if len(local_points) != 2 or len(plan_points) != 2 or cell_cm <= 0:
+    if len(local_points) != 2 or len(plan_points) != 2:
         raise ValueError("invalid_selection")
-    scale = 240.0 * cell_cm
-    targets = [((x - mount[0]) * scale, -(y - mount[1]) * scale) for x, y in plan_points]
+    targets = [(plan_length_to_cm(x - mount[0]), -plan_length_to_cm(y - mount[1]))
+               for x, y in plan_points]
     if any(math.hypot(*local) < 50 for local in local_points):
         raise ValueError("invalid_selection")
     denominator = math.hypot(*local_points[0]) * math.hypot(*local_points[1])

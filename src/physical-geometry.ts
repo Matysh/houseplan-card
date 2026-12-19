@@ -232,7 +232,7 @@ export function physicalBodyParts(
   partitionCuts: readonly PartitionOpeningCut[] = [],
 ): PhysicalBodyParts {
   const graphSource=wallGraphSource(space.partitions);
-  if(graphSource)return directIndependentParts(graphSource,cellCm,gridPitch,
+  if(graphSource)return directIndependentParts(graphSource,gridPitch / cellCm,
     (space.wall_columns||[]).map(column=>columnBody(column,cellCm,gridPitch)),partitionCuts,
     (space.partitions||[]).flatMap(p=>{const body=linearWallBody({a:p.a,b:p.b,halfDepth:wallCmToUnits(p.cm,cellCm,gridPitch)/2});return body?[body]:[];}));
   const partitionSegments: LinearWallSegment[] = [];

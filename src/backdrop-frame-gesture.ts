@@ -48,7 +48,7 @@ export class BackdropFrameGestureRuntime {
   private picking: { source: string; points: number[][]; raw: string; imperial: boolean } | null = null;
   private source(): string {
     const p = this.port.plan();
-    return JSON.stringify([p?.id, p?.plan_url, p?.plan_aspect, centimetresPerCell(p), this.params]);
+    return JSON.stringify([p?.id, p?.plan_url, p?.plan_aspect, this.params]);
   }
   public get calibration() {
     return this.picking && this.frameActive && this.picking.source === this.source() ? this.picking : null;
@@ -76,7 +76,7 @@ export class BackdropFrameGestureRuntime {
   }
   public get preview() {
     const c = this.calibration, plan = this.port.plan();
-    return c && plan ? backdropDistance(plan,c.points,c.raw,c.imperial,this.port.gridPitch()) : null;
+    return c && plan ? backdropDistance(plan,c.points,c.raw,c.imperial) : null;
   }
   public commitDistance(): void {
     const p = this.preview, plan = this.port.plan();

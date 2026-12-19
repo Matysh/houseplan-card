@@ -1,9 +1,9 @@
 import { polygonArea } from './logic';
+import { renderAreaToM2 } from './physical-coordinates';
 
 /** View-safe area helpers kept separate from the lazy resize implementation. */
-export function areaM2(poly: number[][], gridPitch: number, cellCm: number): number {
-  const cmPerUnit = cellCm / gridPitch;
-  return (polygonArea(poly) * cmPerUnit * cmPerUnit) / 1e4;
+export function areaM2(poly: number[][]): number {
+  return renderAreaToM2(polygonArea(poly));
 }
 
 export function formatArea(m2: number, imperial: boolean): string {

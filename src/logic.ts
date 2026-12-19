@@ -1,7 +1,7 @@
 /**
  * Pure functions with no Lit/DOM dependencies — easy to cover with unit tests.
  */
-import { renderToCentimetres } from './physical-coordinates';
+import { renderLengthToCm } from './physical-coordinates';
 import { union } from 'polyclip-ts';
 import { generatedRgbColor, safeStoredColor } from './color';
 import { spaceAppearanceOf } from './room-appearance';
@@ -63,9 +63,9 @@ export function snapSegment45(
   return [anchor[0] + vx * steps * pitch, anchor[1] + vy * steps * pitch];
 }
 
-/** Real-world length (cm) of a segment given the grid pitch (render units per cell) and cm per cell. */
-export function segmentCm(a: number[], b: number[], gridPitch: number, cellCm: number): number {
-  return renderToCentimetres(Math.hypot(b[0] - a[0], b[1] - a[1]), cellCm, gridPitch);
+/** Real-world length (cm) of a segment in the working SVG coordinate plane. */
+export function segmentCm(a: number[], b: number[]): number {
+  return renderLengthToCm(Math.hypot(b[0] - a[0], b[1] - a[1]));
 }
 
 /** Format a length (cm) for display: metric metres ("1.25 m") or imperial feet+inches ("4′ 1″"). */

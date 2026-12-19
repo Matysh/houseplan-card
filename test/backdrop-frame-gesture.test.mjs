@@ -47,7 +47,7 @@ test('#1845 calibration keeps A fixed through rotation and independent stretches
       const c=world(g.rect,-.25), d=world(g.rect,.25);
       // Scalar wire precision is 1e-9 normalized units per component.
       assert.ok(Math.hypot(c[0]-a[0],c[1]-a[1]) < 2e-6);
-      const cm = Math.hypot(d[0]-c[0],d[1]-c[1])/s.port.gridPitch();
+      const cm = Math.hypot(d[0]-c[0],d[1]-c[1]) * 240 / 1000;
       assert.ok(Math.abs(cm-Number(raw.replace(',','.'))*(imperial?30.48:100)) < 1e-7);
       assert.equal(g.rect.angle,angle);
       assert.ok(Math.abs(s.plan.plan_scale_x-3.5*s.plan.plan_scale_y)<3e-9);

@@ -12,58 +12,58 @@ test('shared synthetic source boundaries project identically in the browser', ()
   for (const item of shared.projection) {
     const localCm = item.local.map((value) => radarLengthCm(value, item.unit));
     const actual = projectRadarLocal(
-      item.mount, item.heading_deg, item.mirror, item.cell_cm, localCm,
+      item.mount.map(v => v * item.cell_cm), item.heading_deg, item.mirror, localCm,
     );
-    assert.ok(Math.abs(actual[0] - item.expected[0]) < 1e-12, item.name);
-    assert.ok(Math.abs(actual[1] - item.expected[1]) < 1e-12, item.name);
+    assert.ok(Math.abs(actual[0] - item.expected[0] * item.cell_cm) < 1e-12, item.name);
+    assert.ok(Math.abs(actual[1] - item.expected[1] * item.cell_cm) < 1e-12, item.name);
   }
 });
 
 test('radar projection uses persisted 0..1 plan coordinates and exact units', () => {
   assert.equal(radarLengthCm(1000, 'mm'), 100);
-  assert.deepEqual(projectRadarLocal([.5, .5], 0, false, 5, [120, 0]), [.6, .5]);
-  assert.deepEqual(projectRadarLocal([.5, .5], 0, false, 5, [0, 120]), [.5, .4]);
+  assert.deepEqual(projectRadarLocal([.5, .5], 0, false, [120, 0]), [1, .5]);
+  assert.deepEqual(projectRadarLocal([.5, .5], 0, false, [0, 120]), [.5, 0]);
 });
 
 test('two reference solve keeps physical scale rigid', () => {
   const fit = solveRadarTwoPoint([.5, .5], [[100, 0], [0, 100]], [
-    [.5 + 100 / 1200, .5], [.5, .5 - 100 / 1200],
-  ], 5);
+    [.5 + 100 / 240, .5], [.5, .5 - 100 / 240],
+  ]);
   assert.ok(Math.abs(fit.headingDeg) < 1e-9);
   assert.equal(fit.mirror, false);
   assert.ok(fit.rmsCm < 1e-9);
   assert.throws(() => solveRadarTwoPoint([.5, .5], [[100, 0], [200, 0]], [
     [.6, .5], [.7, .5],
-  ], 5), /bad_references/);
+  ]), /bad_references/);
 });
 
 test('two-point calibration keeps every distance and fit guard distinct', () => {
   const mount = [.5, .5];
-  const plan = (x, y) => [.5 + x / 1200, .5 - y / 1200];
+  const plan = (x, y) => [.5 + x / 240, .5 - y / 240];
   assert.throws(() => solveRadarTwoPoint(mount, [[49, 0], [0, 100]], [
     plan(49, 0), plan(0, 100),
-  ], 5), /bad_references/, 'references under 50 cm are rejected with actionable guidance');
+  ]), /bad_references/, 'references under 50 cm are rejected with actionable guidance');
   assert.throws(() => solveRadarTwoPoint(mount, [[100, 0], [0, 100]], [
     plan(100, 0), plan(-50, 86.603),
-  ], 5), /invalid_selection/, 'RMS over 20 cm is rejected');
+  ]), /invalid_selection/, 'RMS over 20 cm is rejected');
   assert.throws(() => solveRadarTwoPoint(mount, [[100, 0], [0, 100]], [
     plan(100, 0), plan(-64.279, 76.604),
-  ], 5), /invalid_selection/, 'an individual error over 30 cm is rejected');
+  ]), /invalid_selection/, 'an individual error over 30 cm is rejected');
 });
 
 test('two-point calibration exposes an ambiguous mirror instead of choosing silently', () => {
-  const plan = (x, y) => [.5 + x / 1200, .5 - y / 1200];
+  const plan = (x, y) => [.5 + x / 240, .5 - y / 240];
   assert.throws(() => solveRadarTwoPoint([.5, .5], [[-20, 80], [20, 80]], [
     plan(0, 80), plan(0, 80),
-  ], 5), /ambiguous_sources/);
+  ]), /ambiguous_sources/);
 });
 
 test('two-point calibration rejects a reference with a hidden radial mismatch', () => {
   const mount = [.5, .5];
-  const plan = (x, y) => [.5 + x / 1200, .5 - y / 1200];
+  const plan = (x, y) => [.5 + x / 240, .5 - y / 240];
   assert.throws(() => solveRadarTwoPoint(mount, [[100, 0], [0, 100]], [
     plan(125, 0), plan(0, 100),
-  ], 5), /invalid_selection/,
+  ]), /invalid_selection/,
   'a 25 cm radial mismatch must fail even though RMS and per-reference error limits pass');
 });
 

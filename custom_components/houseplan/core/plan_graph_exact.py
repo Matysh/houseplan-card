@@ -14,13 +14,14 @@ from typing import Any as Any
 
 from .constants import CANVAS_LIMIT as CANVAS_LIMIT
 from .coordinate_canonicalization import LATTICE_NOISE_STEPS as LATTICE_NOISE_STEPS
+from .coordinate_units import CM_PER_PLAN_UNIT
 from .input_policy import charge_work
 
 # A legacy decimal cell size (0.1–1000 cm) adds at most 64 bits per
 # coordinate and twice that to quadratic predicates. Mirror plan-exact.ts.
 MAX_BITS = 4096 + 2 * 64
 _INTEGER_CHARS = math.ceil(MAX_BITS * math.log10(2)) + 1  # optional minus sign
-GRID_N = 240
+GRID_N = CM_PER_PLAN_UNIT
 _INTEGER = re.compile(r"(?:0|-[1-9][0-9]*|[1-9][0-9]*)\Z")
 _DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z")
 

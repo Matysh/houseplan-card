@@ -1,5 +1,5 @@
 import { SnapPreference, snapOptions } from './snap-step';
-import { centimetresPerCell, centimetresToRender } from './physical-coordinates';
+import { centimetresPerCell, centimetresToRender, renderAreaToM2 } from './physical-coordinates';
 import { AgentFloorController, type AgentFloorTranslate } from './agent-floor-controller';
 import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
   renderAgentFloorEmpty, renderAgentFloorEntry } from './agent-floor-dialog';
@@ -11040,7 +11040,7 @@ export class HouseplanCard extends LitElement {
 
   /** Human-readable length of a segment (render units) using the HA unit system. */
   private _fmtLen(a: number[], b: number[]): string {
-    const cm = segmentCm(a, b, this._gridPitch, this._cellCm);
+    const cm = segmentCm(a, b);
     return formatLength(cm, this.planHost.environment.units.length === 'mi');
   }
 
@@ -16674,9 +16674,8 @@ export class HouseplanCard extends LitElement {
       ? (this._innerRoomContour(space, r.id) || poly)
       : poly;
     const clean = this._cleanFloor(r, floor);
-    const cmPerUnit = this._cellCm / this._gridPitch;
     return formatArea(
-      (clean.area * cmPerUnit * cmPerUnit) / 1e4,
+      renderAreaToM2(clean.area),
       this._renderPlanHass?.config?.unit_system?.length === 'mi',
     );
   }

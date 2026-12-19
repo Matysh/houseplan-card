@@ -179,8 +179,7 @@ export function collectSupportDiagnostics(host: Host): SupportDiagnosticInput {
   const diagnostics = diagnoseVacuumTrails({ _planHass: hass, _devices: devices.filter(d => frames.has(d.id)), _vacSrvTrails: frameRuns,
     _vacRt: frameRuntime, _vacTrailFormat: host._vacTrailFormat, _isVacDev: d => host._isVacDev(d),
     _vacRuntimeSource: d => frames.get(d.id)!,
-    _space: host._space, _vacGeometryCache: host._vacGeometryCache,
-    _cellCm: host._cellCm, _gridPitch: host._gridPitch });
+    _space: host._space, _vacGeometryCache: host._vacGeometryCache });
   const vacuums: Row[] = [];
   const budget = { points: 4096, fragments: 256 };
   for (const d of devices) {

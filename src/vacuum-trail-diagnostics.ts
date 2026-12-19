@@ -8,6 +8,7 @@ import { planVacuumOverlay, type VacuumRouteResolution } from './vacuum-routes';
 import { VAC_RENDER_POINT_BUDGET } from './vacuum-path-geometry';
 import { currentVacuumTrailFrame, endedRoborockRun, selectVacuumTrail } from './vacuum-trail-material';
 import type { VacuumLivePending } from './vacuum-live-tail';
+import { renderLengthToCm } from './physical-coordinates';
 
 export interface VacuumTrailDiagnostic {
   source: string; reason: string; raw: number; stored: number; rendered: number;
@@ -16,7 +17,7 @@ export interface VacuumTrailDiagnostic {
 }
 type Host = Pick<HouseplanEditorHostPort, '_planHass' | '_vacSrvTrails' | '_vacTrailFormat'
   | '_devices' | '_isVacDev' | '_vacRuntimeSource'
-  | '_space' | '_vacGeometryCache' | '_cellCm' | '_gridPitch'> & {
+  | '_space' | '_vacGeometryCache'> & {
     readonly _vacRt: ReadonlyMap<string, { moving: boolean; unavailable?: boolean; material: VacPath; livePending?: VacuumLivePending }>;
   };
 
@@ -85,7 +86,7 @@ export function diagnoseVacuumTrails(host: Host): Map<string, VacuumTrailDiagnos
       local: host._vacRt.get(d.id)?.material ?? [], serverFormat: host._vacTrailFormat,
       livePending: host._vacRt.get(d.id)?.livePending,
       moving: moving && !runtimeState?.unavailable, matrix: plan.live, cache: host._vacGeometryCache,
-      cmPerUnit: host._cellCm / host._gridPitch, budget });
+      cmPerUnit: renderLengthToCm(1), budget });
     budget -= frame.count;
     result.rendered = frame.count;
     result.provisional = provisional;

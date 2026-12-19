@@ -9,6 +9,7 @@
 
 import { normalizeVacuumGeometry, simplifyOrderedPath, VAC_RAW_MAX_POINTS, VAC_RAW_MAX_SEGMENTS } from './vacuum-path-geometry';
 import { vacuumMapBounds, type VacuumMapBounds } from './vacuum-ecovacs-client';
+import { renderLengthToCm } from './physical-coordinates';
 
 export type Affine = [number, number, number, number, number, number];
 export type Pt = [number, number];
@@ -417,15 +418,10 @@ export function resolveVacSource(
     : { entityId: null, status: 'none', pinned: false, candidates };
 }
 
-/** Physical calibration error in centimetres; invalid scales cannot pass. */
-export function vacCalibrationResidualCm(
-  residualPlanUnits: number,
-  gridPitch: number,
-  cellCm: number,
-): number {
-  if (![residualPlanUnits, gridPitch, cellCm].every(Number.isFinite)
-      || residualPlanUnits < 0 || gridPitch <= 0 || cellCm <= 0) return Number.POSITIVE_INFINITY;
-  return (residualPlanUnits / gridPitch) * cellCm;
+/** Physical calibration error; the source-map transform returns render units. */
+export function vacCalibrationResidualCm(residualPlanUnits: number): number {
+  if (!Number.isFinite(residualPlanUnits) || residualPlanUnits < 0) return Number.POSITIVE_INFINITY;
+  return renderLengthToCm(residualPlanUnits);
 }
 
 export const VAC_CALIBRATION_WARN_CM = 40;

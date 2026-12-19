@@ -8,7 +8,8 @@ try {
   await prepareDesktopControls(page);
   await page.evaluate(async()=>{
     await window.__hpTest.setServerConfig(cfg=>{
-      Object.assign(cfg.spaces.find(s=>s.id==='f1'),{plan_angle:29,plan_scale_x:.9,plan_scale_y:.72,plan_x:.06,plan_y:.07});
+      Object.assign(cfg.spaces.find(s=>s.id==='f1'),{coordinate_version:1,cell_cm:1,
+        plan_angle:29,plan_scale_x:.9,plan_scale_y:.72,plan_x:.06,plan_y:.07});
       return cfg;
     });
     await window.__hpTest.setMode('decor');
@@ -47,7 +48,10 @@ try {
     check('invalid: '+raw,await action('distance-save').isDisabled(),true);
     if (raw) check('flag invalid entry: '+raw,await input.getAttribute('aria-invalid'),'true');
   }
-  await input.fill('3,85');
+  // This synthetic floor keeps its small normalized footprint while using
+  // the current frame. The target gives the same relative zoom as the
+  // legacy 3.85 m witness without filling the phone with the enlarged image.
+  await input.fill('0,77');
   await card.locator('[data-calibration-preview]').waitFor();
   await page.setViewportSize({width:360,height:740});
   await page.evaluate(() => window.__hpTest.settled());
@@ -68,7 +72,7 @@ try {
   await page.mouse.wheel(0,-120);
   await page.evaluate(() => window.__hpTest.settled());
   await pick();
-  await input.fill('3.85');
+  await input.fill('0.77');
   const image = card.locator('.stage image[data-hp="backdrop"]').first();
   const box = () => image.evaluate(el => ['x','y','width','height'].map(k => Number(el.getAttribute(k))));
   const preview = await box();
@@ -78,7 +82,7 @@ try {
   check('preview matches commit',equalBox(preview,await box()));
   check('angle and calibration intact',next.slice(4),start.slice(4));
   check('ratio',Math.abs(next[2]/next[3]-.9/.72)<1e-4,true);
-  check('diagonal metres',Math.abs(Math.hypot(next[2]*200,next[3]*160)*.012-3.85)<.05,true);
+  check('diagonal metres',Math.abs(Math.hypot(next[2]*200,next[3]*160)*.0024-0.77)<.01,true);
   await page.keyboard.press('Control+z');
   check('one undo',await saved(),start);
   await page.evaluate(() => window.__hpTest.settled());

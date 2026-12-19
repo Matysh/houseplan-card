@@ -23,8 +23,8 @@ def _stored(profile: str = "esphome_ld2450_v1") -> dict:
         "y_entity": "sensor.radar_target_1_y", "unit": "mm",
     }
     return {"rev": 7, "config": {
-        "spaces": [{"id": "floor", "cell_cm": 5, "rooms": [{
-            "id": "living", "poly": [[.1, .1], [.9, .1], [.9, .9], [.1, .9]],
+        "spaces": [{"id": "floor", "coordinate_version": 1, "rooms": [{
+            "id": "living", "poly": [[-1.5, -1.5], [2.5, -1.5], [2.5, 2.5], [-1.5, 2.5]],
         }]}],
         "markers": [{
             "id": "radar", "binding": "device:radar", "space": "floor",
@@ -34,7 +34,7 @@ def _stored(profile: str = "esphome_ld2450_v1") -> dict:
                 "mount": {"installation_id": "installation-1", "x": .5, "y": .5,
                           "heading_deg": 0, "range_cm": 600, "fov_deg": 120},
                 "room_id": "living",
-                "calibration": {"method": "manual", "mirror": False, "cell_cm": 5},
+                "calibration": {"method": "manual", "mirror": False, "cell_cm": 1},
             },
         }], "settings": {},
     }}
@@ -81,7 +81,7 @@ async def test_ld2450_pair_zero_is_absent_but_single_zero_axis_is_valid(
     frame = coordinator.frames_for_space("floor")[0]
     assert frame["health"] == "ok"
     assert frame["targets"][0]["x"] == pytest.approx(.5)
-    assert frame["targets"][0]["y"] == pytest.approx(.5 - 100 / 1200)
+    assert frame["targets"][0]["y"] == pytest.approx(.5 - 100 / 240)
 
     hass.states.async_set("sensor.radar_target_1_y", "0")
     coordinator._publish_all(force=True)
@@ -95,9 +95,7 @@ async def test_ld2450_pair_zero_is_absent_but_single_zero_axis_is_valid(
 async def test_centimetre_radar_projection_without_legacy_shadow(hass: HomeAssistant) -> None:
     document = _stored()
     space = document["config"]["spaces"][0]
-    space["coordinate_version"] = 1
-    del space["cell_cm"]
-    document["config"]["markers"][0]["radar"]["calibration"]["cell_cm"] = 1
+    assert "cell_cm" not in space
     hass.states.async_set("binary_sensor.radar_presence", "on")
     hass.states.async_set("sensor.radar_target_1_x", "0")
     hass.states.async_set("sensor.radar_target_1_y", "600")
@@ -148,7 +146,7 @@ async def test_mixed_current_and_stale_coordinate_slots_report_partial(
 
 
 @pytest.mark.asyncio
-async def test_room_removal_and_scale_change_suspend_projection(
+async def test_room_removal_and_unmigrated_calibration_suspend_projection(
     hass: HomeAssistant,
 ) -> None:
     hass.states.async_set("binary_sensor.radar_presence", "on")
@@ -160,7 +158,7 @@ async def test_room_removal_and_scale_change_suspend_projection(
     marker["radar"]["room_id"] = "removed"
     assert coordinator._build_frame("radar", marker, frame_now := coordinator._frames["radar"]["reported_at"])["health"] == "needs_setup"
     marker["radar"]["room_id"] = "living"
-    coordinator.config["spaces"][0]["cell_cm"] = 10
+    marker["radar"]["calibration"]["cell_cm"] = 10
     assert coordinator._build_frame("radar", marker, frame_now)["health"] == "needs_setup"
     coordinator.teardown()
 
@@ -176,13 +174,13 @@ async def test_smoothing_is_bounded_and_does_not_bridge_a_gap(
     previous = coordinator._frames["radar"]
 
     nearby = copy.deepcopy(previous)
-    nearby["targets"][0]["x"] += 50 / (240 * 5)
+    nearby["targets"][0]["x"] += 50 / 240
     nearby["targets"][0]["reported_at"] += .5
     coordinator._annotate_smoothing("radar", coordinator.radars["radar"], nearby)
     assert nearby["targets"][0]["smooth"] is True
 
     jump = copy.deepcopy(previous)
-    jump["targets"][0]["x"] += 101 / (240 * 5)
+    jump["targets"][0]["x"] += 101 / 240
     jump["targets"][0]["reported_at"] += .5
     coordinator._annotate_smoothing("radar", coordinator.radars["radar"], jump)
     assert "smooth" not in jump["targets"][0]
@@ -405,7 +403,7 @@ async def test_range_profile_clips_arc_to_owner_room(
     assert frame is not None
     assert frame["health"] == "ok"
     assert frame["complete"] is True
-    assert frame["ranges"][0]["radius"] == pytest.approx(200 / 1200)
+    assert frame["ranges"][0]["radius"] == pytest.approx(200 / 240)
     assert frame["ranges"][0]["segments"]
     assert coordinator.inspect("radar")["capabilities"] == ["range"]
     coordinator.teardown()
@@ -491,7 +489,7 @@ async def test_polar_profile_projects_explicit_bearing(
     frame = coordinator.frame("radar")
     assert frame is not None
     assert frame["health"] == "ok"
-    assert frame["targets"][0]["x"] == pytest.approx(.5 + 100 / 1200)
+    assert frame["targets"][0]["x"] == pytest.approx(.5 + 100 / 240)
     assert frame["targets"][0]["y"] == pytest.approx(.5)
     coordinator.teardown()
 

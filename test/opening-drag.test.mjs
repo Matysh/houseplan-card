@@ -242,7 +242,7 @@ test('1236 current drag retains its prepared domains as exact host parameters mo
  const graph={version:1,nodes:[[0,0],[100,0]].map((p,i)=>({id:'n'+i,p:Q.encodePoint(Q.readSourcePoint(p))})),edges:[{kind:'wall',id:'w',from:'n0',to:'n1',cm:10}],rooms:[],dependencies:[]};
  const space={id:'s',plan_graph:graph,rooms:[],partitions:[],wall_columns:[]};
  const opening={id:'o',type:'window',x:.04,y:0,rx:40,ry:0,angle:0,length:.01,rlen:10,host:{kind:'wall',id:'w',t:.4}};
- const base=directWallGeometry({graph,scale:1},1,1,[],[]);
+ const base=directWallGeometry({graph,scale:1},1,[],[]);
  const inputs=items=>items.map(o=>({x:o.rx,y:o.ry,angle:o.angle,length:o.rlen,host:o.host}));
  const preview=new OpeningDragWalls(base,space,[opening],'o',inputs,[],1,1);
  const viewport={a:1,b:0,c:0,d:1,e:0,f:0,dpr:1},display={color:'#789',wallFill:{c:'#abc',a:.5}};

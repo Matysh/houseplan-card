@@ -24,7 +24,7 @@ test('256 independently witnessed contact seeds: parity, required incidence, R a
     const edge=result.graph.edges.find(e=>edgeKey(e)===edgeKey(range.ref));return[edge.from,edge.to];
    }));
    const a=nodesFor('a'),b=nodesFor('b');
-   assert.ok([...a].some(id=>b.has(id)&&Q.withinRadius(Q.decodePoint(result.graph.nodes.find(n=>n.id===id).p),Q.readSourcePoint(witness.owner),Q.microRadius(5))),'required contact '+row.seed);
+   assert.ok([...a].some(id=>b.has(id)&&Q.withinRadius(Q.decodePoint(result.graph.nodes.find(n=>n.id===id).p),Q.readSourcePoint(witness.owner),Q.migrationMicroRadius(5))),'required contact '+row.seed);
   }
   const reversed=structuredClone(space);reversed.partitions.reverse();for(const edge of reversed.partitions)[edge.a,edge.b]=[edge.b,edge.a];
   assert.equal(graphDigest(migrateGraphSpace(reversed,{sourceModelVersion:10}).graph),row.expected_digest,'reversal/permutation '+row.seed);

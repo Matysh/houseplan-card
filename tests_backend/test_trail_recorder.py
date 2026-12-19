@@ -987,7 +987,7 @@ def _issue918_recorder(root_map="1", route_map="Map 1"):
     rec.routes_by_marker = {"m": [{"id": "route", "source": "camera.route", "map_id": route_map,
                                    "space": "f1", "calibration": [1, 0, 0, 0, 1, 0]}]}
     rec.explicit_route_markers = {"m"}
-    rec._spaces = {"f1": {"id": "f1", "cell_cm": 5}}
+    rec._spaces = {"f1": {"id": "f1", "coordinate_version": 1}}
     for index in range(12):
         rec.book.on_point("m", root_map, 900 + index, 900, float(index))
     return rec, states
@@ -1067,7 +1067,7 @@ def test_issue918_refresh_selects_route_without_editor_and_legacy_mode_stays_com
     from types import SimpleNamespace
     rec, states = _issue918_recorder(route_map="1")
     old = copy.deepcopy(rec.book.data["m"]["current"])
-    config = {"spaces": [{"id": "f1", "cell_cm": 5}], "markers": [{
+    config = {"spaces": [{"id": "f1", "coordinate_version": 1}], "markers": [{
         "id": "m", "binding": "entity:vacuum.robot", "space": "f1", "vacuum": {
             "source": "camera.root", "map_routes": rec.routes_by_marker["m"],
         }}]}

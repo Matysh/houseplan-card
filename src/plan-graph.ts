@@ -12,7 +12,7 @@ import {
   PlanExactError, ZERO, ONE, exact, parseDecimal, decodePoint, encodePoint, readSourcePoint,
   decodeRational, encodeRational, add, sub, mul, div, cmp, eq, min, max, floor,
   nearestInteger, pointEq, pointCmp, pointAdd, pointSub, squaredDistance, withinRadius,
-  pointAt, projectParameter, intersection, orientation, microRadius, pointToNumbers, toNumber,
+  pointAt, projectParameter, intersection, orientation, migrationMicroRadius, pointToNumbers, toNumber,
 } from './plan-exact.js';
 export type { ExactRational, GraphPoint } from './plan-exact.js';
 export type EdgeKind = 'wall' | 'partition';
@@ -837,7 +837,7 @@ function collectSources(space: Record<string, any>): {
 export function migrateGraphSpace<T extends Record<string, any>>(space: T, options: MigrationOptions = {}): MigratedGraphSpace<T> {
   if(space.plan_graph) fail('current-migration');
   const cellCm = centimetresPerCell(space);
-  const source=collectSources(space),sourceByKey=new Map(source.sources.map(s=>[edgeKey(s),s])), radius=microRadius(cellCm);
+  const source=collectSources(space),sourceByKey=new Map(source.sources.map(s=>[edgeKey(s),s])), radius=migrationMicroRadius(cellCm);
   const limits={...GRAPH_LIMITS,...options.limits};
   const sourceVersion=options.sourceModelVersion??(Array.isArray(space.wall_segments)&&space.wall_segments.length?10:0);
   if(!Number.isInteger(sourceVersion)||sourceVersion<0||sourceVersion>10)fail('source-version');

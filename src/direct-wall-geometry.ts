@@ -37,13 +37,13 @@ export function captureDirectGeometry(roomGeom: object): DirectGeometrySnapshot 
   return { structure: { ...structure, geometryCache: new Map() }, openings: value.openings, extra: value.extra };
 }
 export function restoreDirectGeometry(roomGeom: object, value: DirectGeometrySnapshot,
-  source?: WallGraphSource, cellCm?: number, gridPitch?: number): void {
+  source?: WallGraphSource, unitsPerCm?: number): void {
   const structure: Structure = { ...value.structure, componentCache: new WeakMap() };
   retained.set(roomGeom, { structure, openings: value.openings, extra: value.extra });
-  if (source && cellCm !== undefined && gridPitch !== undefined) {
+  if (source && unitsPerCm !== undefined) {
     let entries = cache.get(source.graph);
     if (!entries) { entries = new Map(); cache.set(source.graph, entries); }
-    entries.set([source.scale, cellCm, gridPitch].join('|'), structure);
+    entries.set([source.scale, unitsPerCm].join('|'), structure);
     while (entries.size > 4) entries.delete(entries.keys().next().value!);
   }
 }
@@ -73,7 +73,7 @@ function chamfer(p:number[],ea:number[],apex:number[],eb:number[],limit:number):
  * internal half-edges never become a facade; splitting a straight run cannot
  * change its taper. These planes constrain only their own material owners.
  */
-function facadeTapers(graph:PlanGraph,points:Map<string,Q.ExactPoint>,scale:number,cellCm:number,gridPitch:number){
+function facadeTapers(graph:PlanGraph,points:Map<string,Q.ExactPoint>,scale:number,unitsPerCm:number){
   const edges=new Map(graph.edges.map(e=>[edgeKey(e),e]));
   const owned=new Set(graph.rooms.flatMap(room=>room.edges.map(edgeKey)));
   const scaled=(p:Q.ExactPoint):A.Point=>[R.mul(p[0],A.binary64(scale)),R.mul(p[1],A.binary64(scale))];
@@ -90,7 +90,7 @@ function facadeTapers(graph:PlanGraph,points:Map<string,Q.ExactPoint>,scale:numb
   for(const vertices of boundaries){
     const n=vertices.length;
     const refs=vertices.map((p,i)=>at(R.pointAt(p,vertices[(i+1)%n],R.exact(1n,2n))).map(s=>edgeKey(s.edge)));
-    const h=refs.map(ids=>Math.max(0,...ids.map(id=>edges.get(id)!.cm))/cellCm*gridPitch/2);
+    const h=refs.map(ids=>Math.max(0,...ids.map(id=>edges.get(id)!.cm))*unitsPerCm/2);
     const kept=vertices.map((_,i)=>i).filter(i=>R.orientation(vertices[(i+n-1)%n],vertices[i],vertices[(i+1)%n]).n!==0n||h[(i+n-1)%n]!==h[i]);
     if(kept.length<3)continue;
     const runs=kept.map((start,i)=>{
@@ -125,7 +125,7 @@ function facadeTapers(graph:PlanGraph,points:Map<string,Q.ExactPoint>,scale:numb
   }
   return planes;
 }
-function buildStructure(source:WallGraphSource,cellCm:number,gridPitch:number):Structure {
+function buildStructure(source:WallGraphSource,unitsPerCm:number):Structure {
   const graph=source.graph,points=new Map(graph.nodes.map(n=>[n.id,Q.decodePoint(n.p)]));
   const records=graph.edges.filter(e=>e.cm>0).map(edge=>({edge,a:points.get(edge.from)!,b:points.get(edge.to)!,cuts:new Map<string,Q.ExactPoint>()}));
   const edgeTree=A.tree(records,r=>A.bounds([r.a,r.b]));
@@ -138,7 +138,7 @@ function buildStructure(source:WallGraphSource,cellCm:number,gridPitch:number):S
   const ownedWalls=new Set(graph.rooms.flatMap(r=>r.edges.map(edgeKey)));
   let depth=0;
   const ray=(p:Q.ExactPoint,q:Q.ExactPoint,edge:GraphEdge,material:number):Ray=>{
-    const d=Q.pointSub(q,p),u=unit(d),h=edge.cm/cellCm*gridPitch/2,length=Math.hypot(...xy(d,source.scale));
+    const d=Q.pointSub(q,p),u=unit(d),h=edge.cm*unitsPerCm/2,length=Math.hypot(...xy(d,source.scale));
     const pos=xy(p,source.scale),normal=[-u[1]*h,u[0]*h];
     const key=A.pointKey(p),node=nodes.get(key)||{point:p,rays:[]};nodes.set(key,node);
     const old=node.rays.find(r=>!Q.cross(r.d,d).n&&Q.dot(r.d,d).n>0n);
@@ -153,7 +153,7 @@ function buildStructure(source:WallGraphSource,cellCm:number,gridPitch:number):S
   };
   for(const record of records){
     const cuts=[...record.cuts.values()].sort((a,b)=>Q.cmp(Q.projectParameter(a,record.a,record.b),Q.projectParameter(b,record.a,record.b)));
-    depth=Math.max(depth,record.edge.cm/cellCm*gridPitch);
+    depth=Math.max(depth,record.edge.cm*unitsPerCm);
     for(let i=0;i+1<cuts.length;i++){
       const at=materials.length,a=ray(cuts[i],cuts[i+1],record.edge,at),b=ray(cuts[i+1],cuts[i],record.edge,at);
       materials.push({poly:A.polygon([a.left,b.right,b.left,a.right]),owners:[edgeKey(record.edge)],room:ownedWalls.has(edgeKey(record.edge))});
@@ -217,7 +217,7 @@ function buildStructure(source:WallGraphSource,cellCm:number,gridPitch:number):S
       if(poly.length)materials.push({poly,owners,room:owners.some(id=>ownedWalls.has(id))});
     }
   }
-  const tapers=facadeTapers(graph,points,source.scale,cellCm,gridPitch);
+  const tapers=facadeTapers(graph,points,source.scale,unitsPerCm);
   const trimmed=materials.flatMap((m,i)=>{
     let pieces=[m.poly];for(const cut of cutsByMaterial.get(i)||[])pieces=pieces.flatMap(p=>A.subtractConvex(p,cut));
     for(const plane of tapers)if(m.owners.some(id=>plane.owners.has(id)))pieces=pieces.map(p=>A.clip(p,plane.a,plane.b,plane.inside)).filter(p=>p.length);
@@ -235,7 +235,7 @@ function buildStructure(source:WallGraphSource,cellCm:number,gridPitch:number):S
   // The slab belongs to room masonry. Independent rays may complete a shared
   // visual junction, but may never enlarge the slab perimeter (#302).
   const paperMaterials=records.some(r=>!ownedWalls.has(edgeKey(r.edge)))
-    ? buildStructure({...source,graph:{...graph,edges:graph.edges.filter(e=>ownedWalls.has(edgeKey(e)))}},cellCm,gridPitch).materials.map(m=>m.poly)
+    ? buildStructure({...source,graph:{...graph,edges:graph.edges.filter(e=>ownedWalls.has(edgeKey(e)))}},unitsPerCm).materials.map(m=>m.poly)
     : trimmed.filter(m=>m.room).map(m=>m.poly);
   // Independent incidence can chamfer visible room masonry differently from
   // its room-only facade. Keep the slab inside both domains: room-only paper
@@ -245,10 +245,10 @@ function buildStructure(source:WallGraphSource,cellCm:number,gridPitch:number):S
     ? [...paper,...trimmed.filter(m=>m.room).map(m=>m.poly)] : undefined;
   return{heightNodes,materials:trimmed,paper,paperMaterials,paperCoverage,nodes:{epsilon,coordinateScale:source.scale,nodes:nodeMetadata,index},depth,runs,segments:carriers,geometryCache:new Map(),componentCache:new WeakMap()};
 }
-export function directStructure(source:WallGraphSource,cellCm:number,gridPitch:number):Structure {
+export function directStructure(source:WallGraphSource,unitsPerCm:number):Structure {
   let entries=cache.get(source.graph);if(!entries){entries=new Map();cache.set(source.graph,entries);}
-  const key=[source.scale,cellCm,gridPitch].join('|');let result=entries.get(key);
-  if(!result){geometryWork('directStructure');result=buildStructure(source,cellCm,gridPitch);entries.set(key,result);if(entries.size>4)entries.delete(entries.keys().next().value!);}
+  const key=[source.scale,unitsPerCm].join('|');let result=entries.get(key);
+  if(!result){geometryWork('directStructure');result=buildStructure(source,unitsPerCm);entries.set(key,result);if(entries.size>4)entries.delete(entries.keys().next().value!);}
   return result;
 }
 function slot(a:number[],b:number[],pad:number):A.Polygon {
@@ -290,13 +290,13 @@ function cutMaterials(structure:Structure,openings:DirectOpening[],extra:ExtraIn
 function materialPieces(structure:Structure,openings:DirectOpening[],extra:ExtraInput,filter:(m:Material)=>boolean=()=>true):A.Polygon[]{
   return cutMaterials(structure,openings,extra,filter).map(m=>m.poly);
 }
-export function directIndependentParts(source:WallGraphSource,cellCm:number,gridPitch:number,columns:number[][][],partitionCuts:readonly PartitionOpeningCut[],rawPartitions:number[][][]){
+export function directIndependentParts(source:WallGraphSource,unitsPerCm:number,columns:number[][][],partitionCuts:readonly PartitionOpeningCut[],rawPartitions:number[][][]){
   const extra={columns,partitionCuts};
   if(!source.graph.edges.some(e=>e.kind==='partition'&&e.cm>0)){
     const all=columns.slice();extras.set(all,extra);
     return Object.defineProperty({partitions:[],columns,patches:[],all},'rawPatches',{value:[]});
   }
-  const structure=directStructure(source,cellCm,gridPitch);
+  const structure=directStructure(source,unitsPerCm);
   const partitionPolys=materialPieces(structure,[],extra,m=>m.owners.some(id=>id.startsWith('partition:')));
   const pieces=partitionPolys.map(p=>p.map(A.pointNumbers)),all=[...pieces,...columns];extras.set(all,extra);
   return Object.defineProperty({partitions:rawPartitions,columns,patches:[],all},'rawPatches',{value:[]});
@@ -320,8 +320,8 @@ export function directOpeningDrag(roomGeom:object,original:DirectOpening,current
     return result.failures?null:result.geom;
   }};
 }
-export function directWallGeometry(source:WallGraphSource,cellCm:number,gridPitch:number,openings:DirectOpening[],extraBodies:number[][][]):WallBodiesGeometryResult {
-  const structure=directStructure(source,cellCm,gridPitch),extra=extras.get(extraBodies)||{columns:extraBodies,partitionCuts:[]};
+export function directWallGeometry(source:WallGraphSource,unitsPerCm:number,openings:DirectOpening[],extraBodies:number[][][]):WallBodiesGeometryResult {
+  const structure=directStructure(source,unitsPerCm),extra=extras.get(extraBodies)||{columns:extraBodies,partitionCuts:[]};
   const key=JSON.stringify([openings.map(o=>[o.x,o.y,o.angle,o.length,o.host,o.hostIds]),extra.columns,
     extra.partitionCuts.map(c=>[c.hostId,c.a,c.b,c.depth,graphOpeningRun(c)?.members])]);
   let failedExtras=0,failedComponents=0;
@@ -388,8 +388,8 @@ export function directWallHeightFootprints(
 
 /** Inner floors use the same exact material domains as direct masonry. Feeding
  * their rounded boundary back into a floating boolean can invent intersections. */
-export function directRoomFloor(source:WallGraphSource,cellCm:number,gridPitch:number,room:readonly (readonly number[])[]):number[][][][] {
-  const structure=directStructure(source,cellCm,gridPitch);
+export function directRoomFloor(source:WallGraphSource,unitsPerCm:number,room:readonly (readonly number[])[]):number[][][][] {
+  const structure=directStructure(source,unitsPerCm);
   return A.arrange([A.polygon(room)],structure.materials.filter(m=>m.room).map(m=>m.poly));
 }
 export function directRecut(roomGeom:object,openings:DirectOpening[],extraBodies:number[][][]):{status:'ok'|'degraded-extra';geom:any;components:any[]}|null {

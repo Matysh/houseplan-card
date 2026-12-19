@@ -120,7 +120,7 @@ const out = await page.evaluate(async () => {
     sources: { occupancy_entity: binary || '' },
     mount: { installation_id: 'saved-radar-smoke', x: 50, y: 50, heading_deg: 0, range_cm: 500, fov_deg: 120 },
     room_id: room?.id || '',
-    calibration: { method: 'not_required', mirror: false, cell_cm: card._spaceModelById(ordinary.space)?.cellCm || 5 },
+    calibration: { method: 'not_required', mirror: false, cell_cm: 1 },
   };
   const originalMarker = ordinary.marker;
   ordinary.marker = { ...(ordinary.marker || {}), id: ordinary.id, binding: `device:${ordinary.bindingRef}`, radar: savedRadar };
@@ -173,13 +173,13 @@ const SAVED_774 = {
     y_entity: 'sensor.living_temp', unit: 'cm' }] },
   room_id: 'r_l',
   mount: { installation_id: 'smoke-774', x: 0.2, y: 0.3, heading_deg: 45, range_cm: 600, fov_deg: 120 },
-  calibration: { method: 'two_point', mirror: false, cell_cm: 5, rms_cm: 4,
+  calibration: { method: 'two_point', mirror: false, cell_cm: 1, rms_cm: 4,
     refs: [{ plan: { x: 0.3, y: 0.3 }, local_cm: { x: 0, y: 100 } },
       { plan: { x: 0.25, y: 0.4 }, local_cm: { x: 80, y: 60 } }] },
 };
 const FIXTURE_774 = {
   spaces: [{
-    id: 'rs', title: 'Radar setup', view_box: [0, 0, 1, 1], cell_cm: 5, plan_url: null, plan_aspect: null,
+    id: 'rs', title: 'Radar setup', view_box: [0, 0, 1, 1], coordinate_version: 1, plan_url: null, plan_aspect: null,
     rooms: [
       { id: 'r_l', name: 'L room', area: 'zx_l', poly: POLY.r_l },
       { id: 'r_out', name: 'Outside', area: 'zx_out', poly: POLY.r_out },
@@ -355,15 +355,15 @@ const out774 = await page.evaluate(async ({ fixture, layout, poly, frame, saved 
     await sleep(0);
     result.coordinateProfileSubscribed = live.subscribed === 1 && typeof live.push === 'function';
 
-    // live trail: 600 cm ahead, then 60 cm to its right (heading 90, cell 5 → 1200 cm/unit)
-    live.push?.({ local_targets: [{ slot: 'target_1', x_cm: 0, y_cm: 600 }], frame: { health: 'ok' } });
-    live.push?.({ local_targets: [{ slot: 'target_1', x_cm: 60, y_cm: 600 }], frame: { health: 'ok' } });
+    // live trail: 120 cm ahead, then 12 cm to its right (heading 90, fixed 240 cm/unit)
+    live.push?.({ local_targets: [{ slot: 'target_1', x_cm: 0, y_cm: 120 }], frame: { health: 'ok' } });
+    live.push?.({ local_targets: [{ slot: 'target_1', x_cm: 12, y_cm: 120 }], frame: { health: 'ok' } });
     await hp.settled();
     const trail = pointsOf(svgOf().querySelector('polyline.trail')?.getAttribute('points'));
     result.trailInSameProjection = samePts(trail, [[200, -250], [200, -200]], 1e-6);
     result.frameStableAfterClicksAndLive = sameFrame(viewBoxOf(svgOf()), frame);
 
-    // reference 1 at x > 1, y < 0: exactly 1800 cm ahead of the mount
+    // reference 1 at x > 1, y < 0: exactly 360 cm ahead of the mount
     const REF1 = [1.2, -0.25];
     press(svgOf(), view.client(REF1));
     await hp.settled();
@@ -382,7 +382,7 @@ const out774 = await page.evaluate(async ({ fixture, layout, poly, frame, saved 
       await sleep(450);                               // the 200 ms setup tick closes it
       await hp.settled();
     };
-    await capture([0, 1800]);
+    await capture([0, 360]);
     result.referenceOneCaptured = state()?.phase === 'reference_2'
       && near(state()?.refs?.[0]?.plan, REF1, 1e-9)
       && near(centre(markOf('reference')), view.client(REF1), 1);
@@ -397,13 +397,13 @@ const out774 = await page.evaluate(async ({ fixture, layout, poly, frame, saved 
       && JSON.stringify([...marksAt('mount'), ...marksAt('reference')]) === JSON.stringify(before.marks);
     result.resizeMovesMarksWithMatrix = near(centre(markOf('mount')), view.client(MOUNT), 1)
       && near(centre(markOf('reference')), view.client(REF1), 1);
-    // reference 2 placed through the NEW matrix: 1200 cm right and 1200 cm ahead
+    // reference 2 placed through the NEW matrix: 240 cm right and 240 cm ahead
     const REF2 = [0.7, 0.75];
     press(svgOf(), view.client(REF2));
     await hp.settled();
     result.clickAfterResizeLands = near(state()?.pendingPlan, REF2, 1e-9)
       && near(centre(markOf('pending')), view.client(REF2), 1);
-    await capture([1200, 1200]);
+    await capture([240, 240]);
     result.twoPointSolved = state()?.phase === 'solved' && state()?.solved?.mirror === false
       && Math.abs(state()?.solved?.headingDeg - 90) < 1e-6;
     result.frameStableThroughSession = sameFrame(viewBoxOf(svgOf()), frame);
@@ -418,7 +418,7 @@ const out774 = await page.evaluate(async ({ fixture, layout, poly, frame, saved 
       && applied?.calibrationOverride?.method === 'two_point' && refs.length === 2
       && near([refs[0].plan.x, refs[0].plan.y], REF1, 1e-9)
       && near([refs[1].plan.x, refs[1].plan.y], REF2, 1e-9)
-      && refs[0].local_cm.x === 0 && refs[0].local_cm.y === 1800;
+      && refs[0].local_cm.x === 0 && refs[0].local_cm.y === 360;
     result.applyReleasesSubscription = live.released === 1;
     result.applyDoesNotPersist = persisted();
     result.closeWithoutSaveDiscards = await closeMarker() && persisted();

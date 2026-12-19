@@ -163,9 +163,12 @@ export function intersection(a: ExactPoint, b: ExactPoint, c: ExactPoint, d: Exa
   const t = div(cross(pointSub(c, a), cd), den), u = div(cross(pointSub(c, a), ab), den);
   return { p: pointAt(a, b, t), t, u };
 }
-export const microRadius = (cellCm: number): Exact => {
+/** Exact tolerance for the active centimetre model. */
+export const PLAN_MICRO_RADIUS = exact(1n, 1200000n);
+/** Legacy graph reconstruction scales source points before they are rebased. */
+export const migrationMicroRadius = (cellCm: number): Exact => {
   if (!Number.isFinite(cellCm) || cellCm <= 0) throw new PlanExactError('range', 'cell');
-  return min(exact(1n, 1200000n), div(exact(1n, 10n), mul(exact(240n), parseDecimal(cellCm))));
+  return min(PLAN_MICRO_RADIUS, div(exact(1n, 10n), mul(exact(240n), parseDecimal(cellCm))));
 };
 export const pointToNumbers = (p: ExactPoint): [number, number] => [toNumber(p[0]), toNumber(p[1])];
 /** Hosted opening orientation uses the accepted normalized graph projection,

@@ -1,5 +1,5 @@
 /** Persisted model-11 effects, measured after the graph has accepted or refused targets. */
-import { centimetresPerCell, LEGACY_CELL_CM } from './physical-coordinates';
+import { planLengthToCm } from './physical-coordinates';
 import { graphIndex, edgeKey } from './plan-graph';
 import { cmp, decodePoint, pointToNumbers } from './plan-exact';
 import { LATTICE_NOISE_STEPS, type LatticeSpaceReport } from './coordinate-canonicalization';
@@ -50,7 +50,7 @@ export function measureGraphStraightening(before: any, proposed: any, written: a
     const shift = Math.max(distance(a, na), distance(b, nb));
     if (!(shift > NOISE)) continue;
     wallsStraightened++;
-    maxStraightenShiftCm = Math.max(maxStraightenShiftCm, shift * 240 * centimetresPerCell(written));
+    maxStraightenShiftCm = Math.max(maxStraightenShiftCm, planLengthToCm(shift));
   }
   return { wallsStraightened, maxStraightenShiftCm,
     maxStraightenSpace: maxStraightenShiftCm ? String(written.id || '') : '' };
@@ -68,14 +68,12 @@ export function measureGraphOptimizeEffects(
   let openingParametersCanonicalized = 0, currentPositionsMoved = 0, archivedPositionsMoved = 0;
   const latticeSpaces = new Map<string, LatticeSpaceReport>(), spaces = byId(beforeSpaces);
   const farBySpace = new Map<string, number>();
-  const worstCell = beforeSpaces.length
-    ? Math.max(...beforeSpaces.map(space => centimetresPerCell(space))) : LEGACY_CELL_CM;
   const note = (shift: number, space: any, absentSpace = ''): boolean => {
     total++;
     if (!(shift > NOISE)) return false;
     moved++;
     maxShift = Math.max(maxShift, shift);
-    const cm = shift * 240 * (space ? centimetresPerCell(space) : worstCell);
+    const cm = planLengthToCm(shift);
     if (cm > maxShiftCm) { maxShiftCm = cm; maxSpace = String(space?.id || absentSpace); }
     return true;
   };
@@ -90,7 +88,7 @@ export function measureGraphOptimizeEffects(
     if (!changed || shift > NOISE) return;
     latticeCoordinatesCanonicalized++;
     latticeMaxShift = Math.max(latticeMaxShift, shift);
-    const cm = shift * 240 * (space ? centimetresPerCell(space) : worstCell);
+    const cm = planLengthToCm(shift);
     latticeMaxShiftCm = Math.max(latticeMaxShiftCm, cm);
     if (!space?.id) return;
     const id = String(space.id);

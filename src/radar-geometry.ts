@@ -1,4 +1,6 @@
 /** Pure physical projection and rigid two-reference calibration for #485. */
+import { planLengthFromCm, planLengthToCm } from './physical-coordinates';
+
 export const RADAR_UNIT_TO_CM = Object.freeze({
   mm: .1, cm: 1, m: 100, in: 2.54, ft: 30.48,
 });
@@ -22,17 +24,15 @@ export function projectRadarLocal(
   mount: Point,
   headingDeg: number,
   mirror: boolean,
-  cellCm: number,
   localCm: Point,
 ): Point {
-  if (![...mount, headingDeg, cellCm, ...localCm].every(Number.isFinite)
-      || cellCm <= 0 || Math.hypot(...localCm) > 10_000) throw new Error('invalid_radar');
+  if (![...mount, headingDeg, ...localCm].every(Number.isFinite)
+      || Math.hypot(...localCm) > 10_000) throw new Error('invalid_radar');
   const theta = headingDeg * Math.PI / 180;
   const sign = mirror ? -1 : 1;
-  const scale = 240 * cellCm;
   return [
-    mount[0] + (sign * localCm[0] * Math.cos(theta) + localCm[1] * Math.sin(theta)) / scale,
-    mount[1] + (sign * localCm[0] * Math.sin(theta) - localCm[1] * Math.cos(theta)) / scale,
+    mount[0] + planLengthFromCm(sign * localCm[0] * Math.cos(theta) + localCm[1] * Math.sin(theta)),
+    mount[1] + planLengthFromCm(sign * localCm[0] * Math.sin(theta) - localCm[1] * Math.cos(theta)),
   ];
 }
 
@@ -40,10 +40,8 @@ export function solveRadarTwoPoint(
   mount: Point,
   localPoints: readonly [Point, Point],
   planPoints: readonly [Point, Point],
-  cellCm: number,
 ): RadarFitResult {
-  if (![...mount, cellCm, ...localPoints.flat(), ...planPoints.flat()].every(Number.isFinite)
-      || cellCm <= 0) {
+  if (![...mount, ...localPoints.flat(), ...planPoints.flat()].every(Number.isFinite)) {
     throw new Error('invalid_selection');
   }
   if (localPoints.some((point) => Math.hypot(...point) < 50)) throw new Error('bad_references');
@@ -52,10 +50,9 @@ export function solveRadarTwoPoint(
     + localPoints[0][1] * localPoints[1][1]) / denominator;
   const angle = Math.acos(Math.max(-1, Math.min(1, cosine))) * 180 / Math.PI;
   if (angle < 20 || angle > 160) throw new Error('bad_references');
-  const scale = 240 * cellCm;
   const targets = planPoints.map((point) => [
-    (point[0] - mount[0]) * scale,
-    -(point[1] - mount[1]) * scale,
+    planLengthToCm(point[0] - mount[0]),
+    -planLengthToCm(point[1] - mount[1]),
   ] as const);
   const candidates: RadarFitResult[] = [];
   for (const mirror of [false, true]) {

@@ -3,6 +3,7 @@ import { html, nothing, svg, type TemplateResult } from 'lit';
 
 import type { I18nKey } from './i18n';
 import { formatLength } from './logic';
+import { planLengthToCm } from './physical-coordinates';
 import {
   projectRadarLocal, radarMedianSample, solveRadarTwoPoint,
 } from './radar-geometry';
@@ -51,7 +52,6 @@ interface ActiveSetup {
   draft: RadarEditorDraft;
   room: RoomCfg;
   projection: RadarSetupProjection;
-  cellCm: number;
   configRev: number;
   phase: SetupPhase;
   mount: Point | null;
@@ -73,7 +73,7 @@ export interface RadarSetupHost {
   hass(): RadarSetupHass | null | undefined;
   requestUpdate(): void;
   t(key: I18nKey, vars?: Record<string, string | number>): string;
-  configFromDraft(draft: RadarEditorDraft, cellCm: number): MarkerRadar | null;
+  configFromDraft(draft: RadarEditorDraft): MarkerRadar | null;
   apply(draft: RadarEditorDraft): void;
   confirmDiscard(): Promise<boolean>;
 }
@@ -153,14 +153,14 @@ export class RadarSetupController {
 
   /** `frame` is `radarSetupFrame(...)`, computed once by the caller at open. */
   public begin(
-    markerId: string, draft: RadarEditorDraft, room: RoomCfg, cellCm: number, configRev: number,
+    markerId: string, draft: RadarEditorDraft, room: RoomCfg, configRev: number,
     frame: Rect,
   ): boolean {
-    if (!this.host.configFromDraft(draft, cellCm)) return false;
+    if (!this.host.configFromDraft(draft)) return false;
     this.reset();
     this.active = {
       markerId, draft, room, projection: radarSetupProjection(frame),
-      cellCm, configRev, phase: 'mount', mount: null,
+      configRev, phase: 'mount', mount: null,
       headingPoint: null, pendingPlan: null, refs: [], samples: [], ambiguous: false, trail: [],
     };
     this.host.requestUpdate();
@@ -235,7 +235,7 @@ export class RadarSetupController {
     const state = this.active;
     const connection = this.host.hass()?.connection;
     if (!state || this.unsubscribe || typeof connection?.subscribeMessage !== 'function') return;
-    const config = this.host.configFromDraft(state.draft, state.cellCm);
+    const config = this.host.configFromDraft(state.draft);
     if (!config) return;
     const generation = ++this.generation;
     try {
@@ -275,11 +275,11 @@ export class RadarSetupController {
       const mirror = state.solved?.mirror ?? state.draft.mirror;
       if (state.mount) {
         try {
-          const point = projectRadarLocal(state.mount, heading, mirror, state.cellCm, local);
+          const point = projectRadarLocal(state.mount, heading, mirror, local);
           const previous = [...state.trail].reverse().find((entry) => entry.slot === slot);
-          if (previous && Math.hypot(
+          if (previous && planLengthToCm(Math.hypot(
             point[0] - previous.point[0], point[1] - previous.point[1],
-          ) * 240 * state.cellCm > 100) {
+          )) > 100) {
             state.trail = state.trail.filter((entry) => entry.slot !== slot);
           }
           state.trail.push({ at: now, slot, point });
@@ -348,11 +348,11 @@ export class RadarSetupController {
     }
     if (state.captureFor === 2 && state.solved && state.mount && state.pendingPlan) {
       const projected = projectRadarLocal(
-        state.mount, state.solved.headingDeg, state.solved.mirror, state.cellCm, local,
+        state.mount, state.solved.headingDeg, state.solved.mirror, local,
       );
-      state.checkErrorCm = Math.hypot(
+      state.checkErrorCm = planLengthToCm(Math.hypot(
         projected[0] - state.pendingPlan[0], projected[1] - state.pendingPlan[1],
-      ) * 240 * state.cellCm;
+      ));
       state.phase = 'checked';
     } else if (state.pendingPlan) {
       state.refs[state.captureFor || 0] = { plan: state.pendingPlan, local };
@@ -371,7 +371,6 @@ export class RadarSetupController {
         state.mount,
         [state.refs[0].local, state.refs[1].local],
         [state.refs[0].plan, state.refs[1].plan],
-        state.cellCm,
       );
       state.draft = {
         ...state.draft,
@@ -408,7 +407,7 @@ export class RadarSetupController {
     const calibrationOverride = state.solved ? {
       method: 'two_point' as const,
       mirror: state.solved.mirror,
-      cell_cm: state.cellCm,
+      cell_cm: 1,
       refs: state.refs.map((ref) => ({
         plan: { x: ref.plan[0], y: ref.plan[1] },
         local_cm: { x: ref.local[0], y: ref.local[1] },
@@ -417,7 +416,7 @@ export class RadarSetupController {
     } : {
       method: this.coordinateProfile() ? 'manual' as const : 'not_required' as const,
       mirror: state.draft.mirror,
-      cell_cm: state.cellCm,
+      cell_cm: 1,
     };
     const draft = { ...state.draft, calibrationOverride };
     this.reset();

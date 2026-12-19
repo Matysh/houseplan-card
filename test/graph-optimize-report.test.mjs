@@ -97,14 +97,14 @@ test('#1284 ULP repair does not report the numerical draft moving a diagonal T',
   settled(result);
 });
 
-test('#1284 actual movement is measured once per graph node through its own floor scale', () => {
-  let space = current(base({ cell_cm: 100, rooms: [{ id: 'room', poly: [[0, 0], [1, 0], [1, 1], [0, 1]] }] }));
+test('#1284 actual movement is measured once per graph node in the common physical frame', () => {
+  let space = current(base({ coordinate_version: 1, cell_cm: 1, rooms: [{ id: 'room', poly: [[0, 0], [1, 0], [1, 1], [0, 1]] }] }));
   const graph = structuredClone(space.plan_graph), node = graph.nodes.find(n => n.p[1] === '0' && n.p[2] === '0');
   node.p = p(.001, .001);
   space = projectGraphSpace(space, graph).space;
   const result = optimizePlans(cfg(space), {});
   assert.equal(result.report.moved, 1);
-  assert.ok(Math.abs(result.report.maxShiftCm - Math.hypot(.001, .001) * 24000) < 1e-10);
+  assert.ok(Math.abs(result.report.maxShiftCm - Math.hypot(.001, .001) * 240) < 1e-10);
   assert.equal(result.report.maxSpace, 'floor');
   settled(result);
 });
@@ -119,7 +119,7 @@ test('#1284 accepted near-axis repair retains its real physical count and maximu
 });
 
 test('#1284 movement includes four decor corners and retained positions on a missing floor', () => {
-  const space = current(base({ cell_cm: 100, decor: [
+  const space = current(base({ coordinate_version: 1, cell_cm: 1, decor: [
     { id: 'box', kind: 'rect', x: .001, y: -.001, w: .004, h: .004, fill: 'solid' },
   ] }));
   const layout = { archived: { s: 'removed-floor', x: .002, y: .002 } };
@@ -128,8 +128,8 @@ test('#1284 movement includes four decor corners and retained positions on a mis
   let maximum = 0;
   for (const x of [0, 1]) for (const y of [0, 1]) maximum = Math.max(maximum,
     Math.hypot((output.x + output.w * x) - (input.x + input.w * x),
-      (output.y + output.h * y) - (input.y + input.h * y)) * 24000);
-  maximum = Math.max(maximum, Math.hypot(result.layout.archived.x - .002, result.layout.archived.y - .002) * 24000);
+      (output.y + output.h * y) - (input.y + input.h * y)) * 240);
+  maximum = Math.max(maximum, Math.hypot(result.layout.archived.x - .002, result.layout.archived.y - .002) * 240);
   assert.equal(result.report.moved, 2);
   assert.equal(result.report.archivedPositionsMoved, 1);
   assert.ok(Math.abs(result.report.maxShiftCm - maximum) < 1e-10);

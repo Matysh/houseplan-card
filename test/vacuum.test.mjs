@@ -324,9 +324,9 @@ test('vacRoomNameMatchCount uses calibration canonicalisation and unique room na
 });
 
 test('calibration warning threshold is expressed in physical centimetres', () => {
-  assert.equal(vacCalibrationResidualCm(8, 10, 50), 40);
-  assert.equal(vacCalibrationResidualCm(8.01, 10, 50) > VAC_CALIBRATION_WARN_CM, true);
-  assert.equal(vacCalibrationResidualCm(1, 0, 5), Infinity);
+  assert.ok(Math.abs(vacCalibrationResidualCm(1000 / 6) - 40) < 1e-12);
+  assert.equal(vacCalibrationResidualCm(167) > VAC_CALIBRATION_WARN_CM, true);
+  assert.equal(vacCalibrationResidualCm(-1), Infinity);
 });
 
 test('autoCalibrate matches by name and solves', () => {

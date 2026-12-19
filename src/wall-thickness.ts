@@ -2501,7 +2501,7 @@ export function multiWallNodesForGeometry(
   coordScale: number,
 ): MultiWallNodeMap {
   const graphSource=wallGraphSource(rooms);
-  if(graphSource)return directStructure(graphSource,cellCm,gridPitch).nodes;
+  if(graphSource)return directStructure(graphSource,gridPitch / cellCm).nodes;
   return buildMultiWallNodeMap(
     wallIntervals(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale),
     openEps(pitch, coordScale) * 4,
@@ -2831,10 +2831,10 @@ export function innerContourForRoom(
   const graphSource=wallGraphSource(rooms);
   if(graphSource){
     if(subtractRoomMasonry!==subtractLocalWallGeometry){
-      const geometry=sharedRoomWallGeometry??directWallGeometry(graphSource,cellCm,gridPitch,[],[]).roomGeom;
+      const geometry=sharedRoomWallGeometry??directWallGeometry(graphSource,gridPitch / cellCm,[],[]).roomGeom;
       return largestOuterContour(subtractRoomMasonry(closedRing(poly),geometry as any));
     }
-    return largestOuterContour(directRoomFloor(graphSource,cellCm,gridPitch,poly));
+    return largestOuterContour(directRoomFloor(graphSource,gridPitch / cellCm,poly));
   }
   if (!walls?.length) return poly.map((p) => [p[0], p[1]]);
   const pr = roomWallProfile(rooms, roomId, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
@@ -3460,7 +3460,7 @@ export function floorFootprintGeometry(
   geometryWork('floorFootprintGeometry');
   try {
     const graphSource=wallGraphSource(rooms);
-    if(graphSource)return directWallGeometry(graphSource,cellCm,gridPitch,[],[]).paperGeom;
+    if(graphSource)return directWallGeometry(graphSource,gridPitch / cellCm,[],[]).paperGeom;
     const multiWallNodes = multiWallNodesForGeometry(
       rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
     );
@@ -3785,7 +3785,7 @@ export function wallBodiesGeometry(
   const graphSource=wallGraphSource(rooms);
   if(graphSource){
     try{
-      const result=directWallGeometry(graphSource,cellCm,gridPitch,openings,extraBodies);
+      const result=directWallGeometry(graphSource,gridPitch / cellCm,openings,extraBodies);
       if(result.failurePhase)operations.onCoreFailure?.(result.failurePhase);
       result.openingIndex=openings.length?openingWallIndex(rooms,walls,openCuts,pitch,cellCm,gridPitch,coordScale):null;
       return result;

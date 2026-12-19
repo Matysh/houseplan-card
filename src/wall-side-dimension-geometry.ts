@@ -128,7 +128,7 @@ export class WallDimensionGeometry {
     let geometry:DimensionGeometry['geometry']=[],materials:DimensionGeometry['materials']=[],epsilon=1e-9;
     if(graph && carriers.length) {
       try {
-        const structure=this.structure({graph,scale:NORM_W},centimetresPerCell(space),GRID_PITCH);
+        const structure=this.structure({graph,scale:NORM_W},1 / perUnitCm);
         epsilon=Math.max(structure.nodes.epsilon,1e-9);
         const local=structure.materials.filter(m=>boxes.some(box=>overlaps(box,A.bounds(m.poly))));
         const columnMaterials=columns.flatMap(column=>{

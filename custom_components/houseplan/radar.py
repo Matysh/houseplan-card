@@ -23,7 +23,7 @@ from homeassistant.helpers.event import (
     async_track_state_report_event,
 )
 
-from .core.coordinate_units import coordinate_cm
+from .core.coordinate_units import COORDINATE_VERSION, plan_length_from_cm, plan_length_to_cm
 from .radar_geometry import (
     clipped_arc_segments,
     length_cm,
@@ -362,9 +362,6 @@ class RadarCoordinator:
         room_exists, room_poly = self._room_polygon(marker, marker["radar"])
         if not room_exists or room_poly is not None and not polygon_is_convex(room_poly):
             return
-        cell_cm = self._space_cell_cm(marker)
-        if cell_cm is None:
-            return
         old_targets = {
             target.get("slot"): target for target in previous.get("targets") or []
             if target.get("included") is True
@@ -375,10 +372,10 @@ class RadarCoordinator:
                     or float(target.get("reported_at", 0)) <= float(old.get("reported_at", 0)) \
                     or float(target.get("reported_at", 0)) > float(old.get("expires_at", 0)):
                 continue
-            distance_cm = math.hypot(
+            distance_cm = plan_length_to_cm(math.hypot(
                 float(target["x"]) - float(old["x"]),
                 float(target["y"]) - float(old["y"]),
-            ) * 240 * cell_cm
+            ))
             if distance_cm <= 100:
                 target["smooth"] = True
 
@@ -428,14 +425,13 @@ class RadarCoordinator:
         if not room_exists:
             frame["health"] = "needs_setup"
             return frame
-        current_cell_cm = self._space_cell_cm(marker)
         projects_geometry = profile in {
             "esphome_ld2450_v1", "cartesian_v1", "polar_v1", "range_v1",
         }
-        if projects_geometry and (current_cell_cm is None or not math.isclose(
-            float(radar.get("calibration", {}).get("cell_cm", -1)), current_cell_cm,
-            rel_tol=0, abs_tol=1e-9,
-        )):
+        if projects_geometry and (
+            not self._has_working_space(marker)
+            or radar.get("calibration", {}).get("cell_cm") != 1
+        ):
             frame["health"] = "needs_setup"
             return frame
         sources = radar.get("sources") or {}
@@ -481,11 +477,12 @@ class RadarCoordinator:
                     any_stale = True
                 continue
             try:
-                point = project_local(radar["mount"], radar["calibration"], x_cm, y_cm)
+                point = project_local(radar["mount"], mirror=bool(radar["calibration"]["mirror"]),
+                                      x_cm=x_cm, y_cm=y_cm)
             except (TypeError, ValueError):
                 any_stale = True
                 continue
-            tolerance = 0.1 / (240 * current_cell_cm) if current_cell_cm else 1e-6
+            tolerance = plan_length_from_cm(0.1)
             included = room_poly is None or point_in_polygon(point, room_poly, tolerance)
             frame["targets"].append({
                 "slot": str(slot.get("id")), "x": point[0], "y": point[1],
@@ -513,7 +510,7 @@ class RadarCoordinator:
             except (TypeError, ValueError):
                 any_stale = True
                 continue
-            radius = radius_cm / (240 * radar["calibration"]["cell_cm"])
+            radius = plan_length_from_cm(radius_cm)
             segments = clipped_arc_segments(
                 (radar["mount"]["x"], radar["mount"]["y"]), radius,
                 radar["mount"].get("heading_deg", 0), radar["mount"].get("fov_deg"),
@@ -615,18 +612,11 @@ class RadarCoordinator:
                     return True, poly if isinstance(poly, list) and len(poly) >= 3 else None
         return False, None
 
-    def _space_cell_cm(self, marker: dict[str, Any]) -> float | None:
+    def _has_working_space(self, marker: dict[str, Any]) -> bool:
         space_id = str(marker.get("space") or "")
-        for space in self.config.get("spaces") or []:
-            if str(space.get("id")) != space_id:
-                continue
-            value = coordinate_cm(space)
-            try:
-                result = float(value)
-            except (TypeError, ValueError):
-                return None
-            return result if math.isfinite(result) and result > 0 else None
-        return None
+        return any(str(space.get("id")) == space_id
+                   and space.get("coordinate_version") == COORDINATE_VERSION
+                   for space in self.config.get("spaces") or [])
 
     @staticmethod
     def public_frame(frame: dict[str, Any]) -> dict[str, Any]:

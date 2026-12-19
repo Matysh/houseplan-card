@@ -32,25 +32,25 @@ def test_shared_synthetic_source_boundaries_project_identically():
     for item in fixture["projection"]:
         local = [length_cm(value, item["unit"]) for value in item["local"]]
         actual = project_local(
-            {"x": item["mount"][0], "y": item["mount"][1],
+            {"x": item["mount"][0] * item["cell_cm"], "y": item["mount"][1] * item["cell_cm"],
              "heading_deg": item["heading_deg"]},
-            {"cell_cm": item["cell_cm"], "mirror": item["mirror"]},
-            *local,
+            mirror=item["mirror"],
+            x_cm=local[0], y_cm=local[1],
         )
-        assert actual == pytest.approx(item["expected"]), item["name"]
+        assert actual == pytest.approx([v * item["cell_cm"] for v in item["expected"]]), item["name"]
 
 
 def test_zero_and_negative_cartesian_axes_remain_legal():
     assert project_local(
         {"x": .5, "y": .5, "heading_deg": 0},
-        {"cell_cm": 5, "mirror": False},
-        0, 120,
-    ) == pytest.approx((.5, .4))
+        mirror=False,
+        x_cm=0, y_cm=120,
+    ) == pytest.approx((.5, 0))
     assert project_local(
         {"x": .5, "y": .5, "heading_deg": 90},
-        {"cell_cm": 5, "mirror": False},
-        -120, 0,
-    ) == pytest.approx((.5, .4))
+        mirror=False,
+        x_cm=-120, y_cm=0,
+    ) == pytest.approx((.5, 0))
 
 
 def test_polar_never_invents_bearing():
@@ -72,58 +72,57 @@ def test_concave_room_has_no_bbox_fallback():
 
 def test_two_point_fit_is_rigid_and_rejects_collinear_references():
     fit = solve_two_point((.5, .5), [(100, 0), (0, 100)],
-                          [(.5, .5 - 100 / 1200),
-                           (.5 + 100 / 1200, .5)], 5)
+                          [(.5, .5 - 100 / 240),
+                           (.5 + 100 / 240, .5)])
     assert fit.rms_cm == pytest.approx(0, abs=1e-8)
     assert fit.heading_deg == pytest.approx(90)
     assert fit.mirror is True
     with pytest.raises(ValueError, match="invalid_selection"):
         solve_two_point((.5, .5), [(100, 0), (200, 0)],
-                        [(.5, .4), (.5, .3)], 5)
+                        [(.5, .4), (.5, .3)])
 
 
 def test_two_point_fit_enforces_reference_distance_and_rms_guards():
     mount = (.5, .5)
 
     def plan(x, y):
-        return .5 + x / 1200, .5 - y / 1200
+        return .5 + x / 240, .5 - y / 240
 
     with pytest.raises(ValueError, match="invalid_selection"):
         solve_two_point(mount, [(49, 0), (0, 100)],
-                        [plan(49, 0), plan(0, 100)], 5)
+                        [plan(49, 0), plan(0, 100)])
     with pytest.raises(ValueError, match="invalid_selection"):
         solve_two_point(mount, [(100, 0), (0, 100)],
-                        [plan(100, 0), plan(-50, 86.603)], 5)
+                        [plan(100, 0), plan(-50, 86.603)])
 
 
 def test_two_point_fit_rejects_ambiguous_mirror_candidates():
     def plan(x, y):
-        return .5 + x / 1200, .5 - y / 1200
+        return .5 + x / 240, .5 - y / 240
 
     with pytest.raises(ValueError, match="ambiguous_sources"):
         solve_two_point((.5, .5), [(-20, 80), (20, 80)],
-                        [plan(0, 80), plan(0, 80)], 5)
+                        [plan(0, 80), plan(0, 80)])
 
 
 def test_two_point_fit_rejects_hidden_radial_mismatch():
     mount = (.5, .5)
 
     def plan(x, y):
-        return .5 + x / 1200, .5 - y / 1200
+        return .5 + x / 240, .5 - y / 240
 
     # The 25 cm error passes RMS (17.68 cm) and per-reference (30 cm)
     # thresholds. The independent radial-consistency guard must reject it.
     with pytest.raises(ValueError, match="invalid_selection"):
         solve_two_point(mount, [(100, 0), (0, 100)],
-                        [plan(125, 0), plan(0, 100)], 5)
+                        [plan(125, 0), plan(0, 100)])
 
 
 def test_projection_rejects_nonfinite_and_over_100m():
     mount = {"x": .5, "y": .5, "heading_deg": 0}
-    calibration = {"cell_cm": 5, "mirror": False}
     for point in ((math.nan, 0), (10001, 0)):
         with pytest.raises(ValueError):
-            project_local(mount, calibration, *point)
+            project_local(mount, mirror=False, x_cm=point[0], y_cm=point[1])
 
 
 def test_range_arc_is_clipped_to_concave_room_in_contiguous_segments():

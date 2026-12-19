@@ -330,11 +330,14 @@ def _validate_radar(
             if math.hypot(*local) < 50:
                 _invalid("radar calibration reference is too close to the mount")
         try:
+            # Validation also sees pre-migration imports. Convert their
+            # stored unit at this boundary, then fit in the working frame.
+            mx = _finite(mount.get("x"), "radar.mount.x")
+            my = _finite(mount.get("y"), "radar.mount.y")
             fit = solve_two_point(
-                (_finite(mount.get("x"), "radar.mount.x"),
-                 _finite(mount.get("y"), "radar.mount.y")),
-                local_points, plan_points,
-                _finite(calibration.get("cell_cm"), "radar calibration cell_cm", 0.01, 1000),
+                (0.0, 0.0), local_points,
+                [((x - mx) * calibration_cell_cm, (y - my) * calibration_cell_cm)
+                 for x, y in plan_points],
             )
         except ValueError as err:
             _invalid(str(err))

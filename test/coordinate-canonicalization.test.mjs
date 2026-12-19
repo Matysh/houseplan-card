@@ -153,7 +153,7 @@ test('lattice report separates noise, far values and physical per-space maxima (
   const noise = Number(node.toFixed(9));
   const report = latticeCanonicalizationReport({ spaces: [
     { id: 'quiet', title: 'Quiet', cell_cm: 1, rooms: [{ poly: [[0, 0], [0.06, 0]] }] },
-    { id: 'touched', title: 'Touched', cell_cm: 10, rooms: [{ poly: [[noise, node], [0.06, 0]] }] },
+    { id: 'touched', title: 'Touched', coordinate_version: 1, rooms: [{ poly: [[noise, node], [0.06, 0]] }] },
   ] }, { marker: { s: 'touched', x: noise, y: 0 }, orphan: { x: noise, y: 0 } });
   assert.equal(report.canonicalized, 3);
   assert.equal(report.far, 2);
@@ -161,10 +161,10 @@ test('lattice report separates noise, far values and physical per-space maxima (
   assert.deepEqual(report.spaces[0], {
     spaceId: 'touched', space: 'Touched', canonicalized: 2, far: 1,
     maxShift: Math.abs(node - noise),
-    maxShiftCm: Math.abs(node - noise) * 240 * 10,
+    maxShiftCm: Math.abs(node - noise) * 240,
   });
   assert.equal(report.maxShift, Math.abs(node - noise));
-  assert.equal(report.maxShiftCm, Math.abs(node - noise) * 240 * 10);
+  assert.equal(report.maxShiftCm, Math.abs(node - noise) * 240);
 });
 
 test('lattice movement format keeps three significant digits without fake 0.1 cm (#291)', () => {

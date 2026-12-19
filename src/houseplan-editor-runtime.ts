@@ -1,4 +1,4 @@
-import { centimetresPerCell, legacyCellCentimetres } from './physical-coordinates';
+import { centimetresPerCell, renderAreaToM2 } from './physical-coordinates';
 import { markerHeightFields, markerHeightLimitCm, type MarkerHeightDraft } from './marker-height';
 import type { WallSegmentEntry } from './types';
 import type { PlanHost, HostPresentationContext } from './plan-host';
@@ -24,7 +24,7 @@ import { assertFiniteColumnInputs } from './column-input';
 import { commitGraphEdit, commitGraphEditResult, type GraphEditIntent, type GraphEditResult } from './graph-edit-intent';
 import { projectGraphSpace, validateGraph, type PlanGraph, type TargetPointRef } from './plan-graph';
 import { graphDrawTargetRef, graphDrawTargetPoint, graphDrawGridPoint, graphDrawIndependentTarget } from './graph-draw-binding';
-import { decodePoint, pointToNumbers, microRadius, toNumber } from './plan-exact';
+import { decodePoint, pointToNumbers, PLAN_MICRO_RADIUS, toNumber } from './plan-exact';
 import { graphOpeningRun, graphOpeningRunTarget } from './graph-opening-run';
 import { translateAuthoredCoordinate } from './authored-grid';
 import { sendHouseplanWrite } from './large-write-transport';
@@ -1219,7 +1219,7 @@ export class HouseplanEditorRuntime {
       hass: () => host.planHost.capabilities.radar ? host.hass : undefined,
       requestUpdate: () => host.requestUpdate(),
       t: (key, vars) => host._t(key, vars),
-      configFromDraft: (draft, cellCm) => host.planHost.capabilities.radar ? radarConfigFromDraft(draft, cellCm) : null,
+      configFromDraft: (draft) => host.planHost.capabilities.radar ? radarConfigFromDraft(draft) : null,
       apply: (radar) => {
         if (host.planHost.capabilities.radar && host._markerDialog) host._markerDialog = {
           ...host._markerDialog, radar, radarEligible: true, radarTouched: true, radarRemove: false,
@@ -1826,7 +1826,7 @@ private _drawTarget(candidate: PlanSnapCandidate | null): TargetPointRef | undef
     const normalized = this._legacyDrawBaseline.result.config.spaces.find(s => s.id === space.id);
     if (!normalized?.plan_graph) return undefined;
     const geometry = buildPlanSnapGeometry({ space: { rooms: [], partitions: [], plan_graph: normalized.plan_graph }, epsilon: 0 });
-    const tolerance = toNumber(microRadius(this.host._cellCm)) * NORM_W
+    const tolerance = toNumber(PLAN_MICRO_RADIUS) * NORM_W
       + Number.EPSILON * 64 * Math.max(1, ...candidate.point.map(Math.abs));
     const resolved = resolvePlanSnapResult(geometry, candidate.point,
       { tolerance, gridStep: 0, epsilon: 0 });
@@ -3949,9 +3949,8 @@ public _rszEdgeLabels(
         ) || poly)
         : poly;
       const m2 = physical.length
-        ? geometryArea(floorMinusObstacles(floor, obstacles))
-            * Math.pow(this.host._cellCm / this.host._gridPitch, 2) / 1e4
-        : areaM2(floor, this.host._gridPitch, this.host._cellCm);
+        ? renderAreaToM2(geometryArea(floorMinusObstacles(floor, obstacles)))
+        : areaM2(floor);
       const text = formatArea(m2, imperial);
       const placement = placeResizeAreaLabel({
         poly,
@@ -8686,7 +8685,7 @@ public async _saveMarker(): Promise<void> {
       if (dlg.radarRemove) {
         radarField = { radar: null };
       } else if (dlg.radar) {
-        const radar = radarConfigFromDraft(dlg.radar, legacyCellCentimetres(targetSpaceModel.cellCm));
+        const radar = radarConfigFromDraft(dlg.radar);
         if (!radar) {
           showToast(this.host._t('radar.invalid'), 'radar.invalid');
           return;
@@ -10700,9 +10699,7 @@ public async _vacAutoCalibrate(d: DevItem): Promise<void> {
       showToast(this.host._t('vac.autocal_no_match'), 'vac.autocal_no_match');
       return;
     }
-    const rawSpace = this.host._serverCfg?.spaces?.find((space) => space.id === target.space);
-    const cellCm = centimetresPerCell(rawSpace);
-    const residualCm = vacCalibrationResidualCm(res.residual, this.host._gridPitch, cellCm);
+    const residualCm = vacCalibrationResidualCm(res.residual);
     if (residualCm > VAC_CALIBRATION_WARN_CM) {
       this.host._vacCalConfirm = {
         markerId: d.id, source: src, mapId, routeId: target.routeId, space: target.space, matrix: res.matrix,

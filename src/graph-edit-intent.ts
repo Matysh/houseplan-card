@@ -1,5 +1,4 @@
 /** Client-only bridge from an explicitly named editor intent to exact graph commands. */
-import { centimetresPerCell } from './physical-coordinates';
 import {
   type PlanGraph, type GraphEdgeRef, type GraphEdge, type GraphOperation, type GraphMapping,
   type TargetPointRef, type GraphPoint, graphIndex, edgeKey, validateGraph, prepareGraph,
@@ -1095,7 +1094,7 @@ function commitGraphEditStep<T extends Record<string,any>>(beforeNormalizedSpace
       if(intent.selection){
         const selection=intent.selection,cycle=graph.rooms.find(room=>room.room===selection.room);
         if(!cycle)failure('thickness-room',selection.room);
-        const a=Q.readSourcePoint(selection.a),b=Q.readSourcePoint(selection.b),radius=Q.microRadius(centimetresPerCell(before));
+        const a=Q.readSourcePoint(selection.a),b=Q.readSourcePoint(selection.b),radius=Q.PLAN_MICRO_RADIUS;
         const covered=(point:Q.ExactPoint):boolean=>{
           const t=Q.projectParameter(point,a,b),bounded=Q.cmp(t,Q.ZERO)<0?Q.ZERO:Q.cmp(t,Q.ONE)>0?Q.ONE:t;
           return Q.withinRadius(point,Q.pointAt(a,b,bounded),radius);

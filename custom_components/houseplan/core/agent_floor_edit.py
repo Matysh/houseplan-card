@@ -10,7 +10,7 @@ from typing import Any
 from .agent_floor import MAX_DRAFT_BYTES, _check_junctions, _inside
 from .command_ports import CommandError
 from .contact_basis import valid_contact_basis
-from .coordinate_units import coordinate_cm
+from .coordinate_units import CM_PER_PLAN_UNIT, COORDINATE_VERSION
 from .input_policy import (
     STRICT_INPUT_POLICY,
     charge_work,
@@ -106,12 +106,10 @@ def _floor(config: dict, space_id: str) -> dict:
     space = next((row for row in config.get("spaces", []) if row["id"] == space_id), None)
     if space is None:
         raise FloorEditError("agent_edit_space_not_found")
+    if space.get("coordinate_version") != COORDINATE_VERSION:
+        raise FloorEditError("agent_edit_model")
     _check_bound(space)
     return space
-
-
-def _scale(space: dict) -> Fraction:
-    return parse_decimal(coordinate_cm(space)) * GRID_N
 
 
 def _edge_ref(raw: Any) -> tuple[str, str]:
@@ -132,8 +130,7 @@ def floor_edit_source(config_data: dict, layout_data: dict, space_id: str) -> di
     space = _floor(config_data.get("config") or {}, space_id)
     with input_scope(STRICT_INPUT_POLICY):
         index = validate_graph(space["plan_graph"])
-        unit = _scale(space)
-        nodes = [{"id": name, "x_cm": float(point.x * unit), "y_cm": float(point.y * unit)}
+        nodes = [{"id": name, "x_cm": float(point.x * CM_PER_PLAN_UNIT), "y_cm": float(point.y * CM_PER_PLAN_UNIT)}
                  for name, point in index.points.items()]
         walls = [{"id": edge["id"], "kind": edge["kind"], "from": edge["from"], "to": edge["to"],
                   "thickness_cm": edge["cm"]} for edge in index.edges.values()]
@@ -142,11 +139,11 @@ def floor_edit_source(config_data: dict, layout_data: dict, space_id: str) -> di
         openings = []
         for opening in space.get("openings", []):
             host = opening.get("host")
-            row = {"id": opening["id"], "type": opening["type"], "width_cm": float(unit) * opening["length"],
+            row = {"id": opening["id"], "type": opening["type"], "width_cm": CM_PER_PLAN_UNIT * opening["length"],
                    "linked": _opening_linked(opening)}
             if host:
                 key = edge_key(host)
-                row.update(wall={"kind": key[0], "id": key[1]}, offset_cm=float(unit) * _span(index, key) * host["t"])
+                row.update(wall={"kind": key[0], "id": key[1]}, offset_cm=CM_PER_PLAN_UNIT * _span(index, key) * host["t"])
             openings.append(row)
         reply = {"format": EDIT_FORMAT, "version": EDIT_VERSION, "space_id": space_id, "title": space["title"],
                  "config_rev": int(config_data.get("rev", 0)), "layout_rev": int(layout_data.get("rev", 0)),
@@ -184,22 +181,22 @@ def _edits(changes: dict, name: str, existing: dict):
     return items, remove
 
 
-def _axis(row: dict, key: str, original: Fraction, scale: Fraction) -> Fraction:
+def _axis(row: dict, key: str, original: Fraction) -> Fraction:
     if key not in row:
         return original
     value = parse_decimal(row[key])
     # Round-tripping the exposed centimetre view does not snap an exact point.
-    if value == parse_decimal(float(original * scale)):
+    if value == parse_decimal(float(original * CM_PER_PLAN_UNIT)):
         return original
-    return value / scale
+    return value / CM_PER_PLAN_UNIT
 
 
-def _node(row: dict, previous: dict | None, scale: Fraction) -> dict:
+def _node(row: dict, previous: dict | None) -> dict:
     if previous is None and not {"x_cm", "y_cm"} <= row.keys():
         raise FloorEditError("invalid_floor_edit", row["id"])
     point = decode_point(previous["p"]) if previous else ExactPoint(Fraction(0), Fraction(0))
-    x = _axis(row, "x_cm", point.x, scale)
-    y = _axis(row, "y_cm", point.y, scale)
+    x = _axis(row, "x_cm", point.x)
+    y = _axis(row, "y_cm", point.y)
     return {"id": row["id"], "p": encode_point(ExactPoint(x, y))}
 
 
@@ -230,7 +227,7 @@ def _geometry(index, edge: dict) -> tuple:
     return (index.points[edge["from"]], index.points[edge["to"]], edge["cm"])
 
 
-def _guard_wall_contacts(space: dict, layout: dict, changed: list[tuple], scale: float) -> None:
+def _guard_wall_contacts(space: dict, layout: dict, changed: list[tuple]) -> None:
     if not changed:
         return
     room_labels = {"rl_" + row["id"] for row in space.get("rooms", [])}
@@ -244,13 +241,13 @@ def _guard_wall_contacts(space: dict, layout: dict, changed: list[tuple], scale:
         reach = 2 * math.hypot(max(abs(basis["box"][0]), abs(basis["box"][2])),
                                max(abs(basis["box"][1]), abs(basis["box"][3])))
         for a, b, cm in changed:
-            margin = reach + 4 * cm / scale + 1 / GRID_N
+            margin = reach + 4 * cm / CM_PER_PLAN_UNIT + 1 / GRID_N
             if (min(a.x, b.x) - margin <= x <= max(a.x, b.x) + margin
                     and min(a.y, b.y) - margin <= y <= max(a.y, b.y) + margin):
                 raise FloorEditError("agent_edit_device_contact")
 
 
-def _opening(row: dict, old: dict | None, index, scale: float, changed_keys: set) -> dict:
+def _opening(row: dict, old: dict | None, index, changed_keys: set) -> dict:
     identity = row["id"]
     old_host = old.get("host") if old else None
     wall = row.get("wall")
@@ -264,12 +261,12 @@ def _opening(row: dict, old: dict | None, index, scale: float, changed_keys: set
     span = _span(index, host)
     width = old["length"] if old else 0
     if "width_cm" in row:
-        width = float(parse_decimal(row["width_cm"])) / scale
+        width = float(parse_decimal(row["width_cm"])) / CM_PER_PLAN_UNIT
     if "offset_cm" in row:
         offset = parse_decimal(row["offset_cm"])
-        if not 0 <= offset <= span * scale:
+        if not 0 <= offset <= span * CM_PER_PLAN_UNIT:
             raise FloorEditError("invalid_floor_edit_opening", identity)
-        ratio = offset / parse_decimal(span * scale)
+        ratio = offset / parse_decimal(span * CM_PER_PLAN_UNIT)
     elif old_host and host == edge_key(old_host) and host not in changed_keys:
         ratio = decode_rational(old_host["tq"])
     else:
@@ -296,7 +293,6 @@ def _build(config: dict, layout: dict, proposal: dict) -> dict:
     space = _floor(config, proposal["space_id"])
     graph = space["plan_graph"]
     before = validate_graph(graph)
-    scale = _scale(space)
     changes = proposal["changes"]
     nodes, removed_nodes = _edits(changes, "nodes", before.nodes)
     walls, removed_walls = _edits(changes, "walls", before.edges)
@@ -306,7 +302,7 @@ def _build(config: dict, layout: dict, proposal: dict) -> dict:
     openings, removed_openings = _edits(changes, "openings", opens_meta)
     protected_nodes = set(before.dependencies) | {ref[side] for dependency in graph["dependencies"]
         for ref in dependency["refs"] for side in ("from", "to")}
-    pending_nodes = [_node(row, before.nodes.get(identity), scale) for identity, row in nodes.items()]
+    pending_nodes = [_node(row, before.nodes.get(identity)) for identity, row in nodes.items()]
     touched_nodes = {row["id"] for row in pending_nodes if row != before.nodes.get(row["id"])}
     if touched := protected_nodes & (touched_nodes | set(removed_nodes)):
         raise FloorEditError("agent_edit_protected_node", min(touched))
@@ -367,7 +363,7 @@ def _build(config: dict, layout: dict, proposal: dict) -> dict:
             except ValueError as error:
                 raise FloorEditError(getattr(error, "reason", "invalid_floor_edit"), key[1]) from error
     geometries = [_geometry(index, index.edges[key]) for key in changed_keys for index in (before, after) if key in index.edges]
-    _guard_wall_contacts(space, layout, geometries, float(scale))
+    _guard_wall_contacts(space, layout, geometries)
     for identity in removed_openings:
         if _opening_linked(opens_meta[identity]) or opens_meta[identity]["type"] not in _OPENING_TYPES:
             raise FloorEditError("agent_edit_protected_opening", identity)
@@ -377,7 +373,7 @@ def _build(config: dict, layout: dict, proposal: dict) -> dict:
         if geometries and (not host or edge_key(host) in changed_keys) and identity not in openings:
             raise FloorEditError("agent_edit_protected_opening", identity)
     for identity, row in openings.items():
-        opens_meta[identity] = _opening(row, opens_meta.get(identity), after, float(scale), changed_keys)
+        opens_meta[identity] = _opening(row, opens_meta.get(identity), after, changed_keys)
     projected = project_graph_space({**space, "rooms": list(rooms_meta.values()),
                                      "openings": list(opens_meta.values())}, graph)["space"]
     def cycle_points(index, cycle):
@@ -424,7 +420,7 @@ def floor_edit_comparison(before: dict, after: dict, identity: str) -> dict:
     first, second = (_floor(config, identity) for config in (before, after))
     def view(space):
         walls = [*space.get("wall_segments", []), *space.get("partitions", [])]
-        return {"title": space["title"], "cell_cm": coordinate_cm(space),
+        return {"title": space["title"], "coordinate_version": COORDINATE_VERSION, "cell_cm": 1,
                 "wall_segments": [{key: row[key] for key in ("id", "a", "b", "cm")} for row in walls],
                 "rooms": [{key: row[key] for key in ("name", "poly")} for row in space.get("rooms", [])],
                 "openings": [{key: row[key] for key in ("type", "x", "y", "angle", "length", "host") if key in row}

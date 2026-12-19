@@ -267,7 +267,7 @@ const numeric = (value: string): number | null => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-export function radarConfigFromDraft(draft: RadarEditorDraft, cellCm: number): MarkerRadar | null {
+export function radarConfigFromDraft(draft: RadarEditorDraft): MarkerRadar | null {
   const mountX = numeric(draft.mountX);
   const mountY = numeric(draft.mountY);
   const heading = numeric(draft.heading);
@@ -337,7 +337,7 @@ export function radarConfigFromDraft(draft: RadarEditorDraft, cellCm: number): M
     && Math.abs(original.mount.y - mount.y) < 1e-12
     && Math.abs(original.mount.heading_deg - normalizedHeading) < 1e-9
     && original.calibration.mirror === draft.mirror
-    && Math.abs(original.calibration.cell_cm - cellCm) < 1e-9;
+    && original.calibration.cell_cm === 1;
   const calibration: MarkerRadar['calibration'] = draft.calibrationOverride
     ? { ...draft.calibrationOverride }
     : keepTwoPoint
@@ -347,7 +347,7 @@ export function radarConfigFromDraft(draft: RadarEditorDraft, cellCm: number): M
         method: draft.profile === 'zones_v1' || draft.profile === 'presence_v1'
           ? 'not_required' : 'manual',
         mirror: draft.mirror,
-        cell_cm: cellCm,
+        cell_cm: 1,
       };
   if (!draft.calibrationOverride && !keepTwoPoint) {
     delete calibration.refs;

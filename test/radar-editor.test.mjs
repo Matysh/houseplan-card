@@ -33,7 +33,7 @@ test('LD2450 exact role suffixes identify and prefill at most three slots', () =
   assert.equal(draft.xEntities[0], 'sensor.office_target_1_x');
   assert.equal(draft.yEntities[1], 'sensor.office_target_2_y');
   assert.equal(draft.xEntities.length, 3);
-  assert.equal(radarConfigFromDraft(draft, 5).mount.x, .5);
+  assert.equal(radarConfigFromDraft(draft).mount.x, .5);
 });
 
 test('ordinary devices stay hidden until explicit manual declaration', () => {
@@ -96,12 +96,12 @@ test('saved future stage siblings survive a stage-one edit', () => {
     version: 1, enabled: true, profile: 'cartesian_v1', room_id: 'living',
     sources: { slots: [{ id: 'target_1', x_entity: 'sensor.x', y_entity: 'sensor.y', unit: 'cm' }] },
     mount: { installation_id: 'install', x: 5, y: 6, heading_deg: 0 },
-    calibration: { method: 'manual', mirror: false, cell_cm: 5 },
+    calibration: { method: 'manual', mirror: false, cell_cm: 1 },
     zones: { local: [{ future: true }] }, future: { sentinel: 7 },
   };
   const d = device({ marker: { ...device().marker, radar: original } });
   const draft = radarDraft(d, space, [100, 100], {});
-  const saved = radarConfigFromDraft({ ...draft, heading: '90' }, 5);
+  const saved = radarConfigFromDraft({ ...draft, heading: '90' });
   assert.equal(saved.future.sentinel, 7);
   assert.deepEqual(saved.zones, original.zones);
   assert.equal(saved.mount.heading_deg, 90);
@@ -115,15 +115,15 @@ test('an unrelated edit preserves accepted two-point calibration', () => {
     profile: 'cartesian_v1', room_id: 'living',
     sources: { slots: [{ id: 'target_1', x_entity: 'sensor.x', y_entity: 'sensor.y', unit: 'cm' }] },
     mount: { installation_id: 'install', x: .5, y: .5, heading_deg: 90 },
-    calibration: { method: 'two_point', mirror: true, cell_cm: 5,
+    calibration: { method: 'two_point', mirror: true, cell_cm: 1,
       refs: [
-        { plan: { x: .5, y: .5 - 100 / 1200 }, local_cm: { x: 100, y: 0 } },
-        { plan: { x: .5 + 100 / 1200, y: .5 }, local_cm: { x: 0, y: 100 } },
+        { plan: { x: .5, y: .5 - 100 / 240 }, local_cm: { x: 100, y: 0 } },
+        { plan: { x: .5 + 100 / 240, y: .5 }, local_cm: { x: 0, y: 100 } },
       ], rms_cm: 0 },
   };
   const configured = device({ marker: { ...device().marker, radar: original } });
   const draft = radarDraft(configured, space, [0, 0], {});
-  const saved = radarConfigFromDraft({ ...draft, showLive: true }, 5);
+  const saved = radarConfigFromDraft({ ...draft, showLive: true });
   assert.equal(saved.calibration.method, 'two_point');
   assert.deepEqual(saved.calibration.refs, original.calibration.refs);
   assert.equal(saved.show_live, undefined);
@@ -143,10 +143,10 @@ const twoPointRadar = (sources) => ({
   sources,
   mount: { installation_id: 'install', x: .5, y: .5, heading_deg: 90 },
   calibration: {
-    method: 'two_point', mirror: true, cell_cm: 5,
+    method: 'two_point', mirror: true, cell_cm: 1,
     refs: [
-      { plan: { x: .5, y: .5 - 100 / 1200 }, local_cm: { x: 100, y: 0 } },
-      { plan: { x: .5 + 100 / 1200, y: .5 }, local_cm: { x: 0, y: 100 } },
+      { plan: { x: .5, y: .5 - 100 / 240 }, local_cm: { x: 100, y: 0 } },
+      { plan: { x: .5 + 100 / 240, y: .5 }, local_cm: { x: 0, y: 100 } },
     ],
     rms_cm: 0,
   },
@@ -155,7 +155,7 @@ const twoPointRadar = (sources) => ({
 const savedFrom = (radar, patch = {}) => {
   const configured = device({ marker: { ...device().marker, radar } });
   const draft = radarDraft(configured, space, [0, 0], {});
-  return radarConfigFromDraft({ ...draft, ...patch }, 5);
+  return radarConfigFromDraft({ ...draft, ...patch });
 };
 
 test('#567 AC1: availability_entity не отменяет двухточечную калибровку', () => {
@@ -179,7 +179,7 @@ test('#567 AC1: availability_entity не отменяет двухточечну
   assert.deepEqual(
     [saved.mount.x, saved.mount.y, saved.mount.heading_deg, saved.calibration.cell_cm,
       saved.calibration.mirror],
-    [.5, .5, 90, 5, true],
+    [.5, .5, 90, 1, true],
   );
 });
 
@@ -235,14 +235,14 @@ test('polar conventions are explicit and round-trip through the editor', () => {
       angle_entity: 'sensor.angle', unit: 'm', angle_unit: 'radians',
       angle_zero: 'right', angle_clockwise: false }] },
     mount: { installation_id: 'install', x: .2, y: .3, heading_deg: 15 },
-    calibration: { method: 'manual', mirror: false, cell_cm: 5 },
+    calibration: { method: 'manual', mirror: false, cell_cm: 1 },
   };
   const configured = device({ marker: { ...device().marker, radar: original } });
   const draft = radarDraft(configured, space, [0, 0], {});
   assert.equal(draft.angleUnit, 'radians');
   assert.equal(draft.angleZero, 'right');
   assert.equal(draft.angleClockwise, false);
-  assert.deepEqual(radarConfigFromDraft(draft, 5).sources.slots[0], original.sources.slots[0]);
+  assert.deepEqual(radarConfigFromDraft(draft).sources.slots[0], original.sources.slots[0]);
 });
 
 test('generic Cartesian axis mapping and per-slot gate round-trip exactly', () => {
@@ -253,10 +253,10 @@ test('generic Cartesian axis mapping and per-slot gate round-trip exactly', () =
       presence_entity: 'binary_sensor.slot_1' }],
       availability_entity: 'binary_sensor.radar_online' },
     mount: { installation_id: 'install', x: .2, y: .3, heading_deg: 15 },
-    calibration: { method: 'manual', mirror: false, cell_cm: 5 },
+    calibration: { method: 'manual', mirror: false, cell_cm: 1 },
   };
   const draft = radarDraft(device({ marker: { ...device().marker, radar: original } }), space, [0, 0], {});
-  const saved = radarConfigFromDraft(draft, 5);
+  const saved = radarConfigFromDraft(draft);
   assert.deepEqual(saved.sources.slots[0], original.sources.slots[0]);
   assert.equal(saved.sources.availability_entity, 'binary_sensor.radar_online');
 });
@@ -266,13 +266,13 @@ test('polar and range profiles persist every supported channel', () => {
   const polar = radarConfigFromDraft({
     ...base, roomId: 'living', profile: 'polar_v1', distanceEntities: ['sensor.d1', 'sensor.d2'],
     angleEntities: ['sensor.a1', 'sensor.a2'], slotPresenceEntities: ['', 'binary_sensor.p2'],
-  }, 5);
+  });
   assert.equal(polar.sources.slots.length, 2);
   assert.equal(polar.sources.slots[1].presence_entity, 'binary_sensor.p2');
   const ranges = radarConfigFromDraft({
     ...base, roomId: 'living', profile: 'range_v1', rangeEntities: ['sensor.near', 'sensor.far'],
     rangePresenceEntities: ['binary_sensor.moving', 'binary_sensor.still'],
-  }, 5);
+  });
   assert.equal(ranges.sources.ranges.length, 2);
   assert.equal(ranges.sources.ranges[1].presence_entity, 'binary_sensor.still');
 });

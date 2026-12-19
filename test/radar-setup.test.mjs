@@ -33,7 +33,7 @@ test('on-plan installation changes only the editor draft until ordinary Save', (
   });
   assert.equal(controller.begin('radar', draft(), {
         id: 'living', name: 'Living', poly: [[0, 0], [1, 0], [1, 1], [0, 1]],
-  }, 5, 7, BOARD), true);
+  }, 7, BOARD), true);
   assert.equal(controller.isDirty(), false, 'an untouched setup may close synchronously');
   controller.choosePoint(pointer(250, 400));
   assert.equal(controller.isDirty(), true, 'placing the mount makes the setup discard-sensitive');
@@ -44,9 +44,9 @@ test('on-plan installation changes only the editor draft until ordinary Save', (
   assert.equal(applied.mountY, '400');
   assert.equal(applied.heading, '0');
   assert.deepEqual(applied.calibrationOverride, {
-    method: 'not_required', mirror: false, cell_cm: 5,
+    method: 'not_required', mirror: false, cell_cm: 1,
   });
-  assert.equal(radarConfigFromDraft(applied, 5).mount.x, .25);
+  assert.equal(radarConfigFromDraft(applied).mount.x, .25);
 });
 
 test('cancelling calibration releases its draft subscription exactly once', async () => {
@@ -56,7 +56,7 @@ test('cancelling calibration releases its draft subscription exactly once', asyn
   });
   assert.equal(controller.begin('radar', draft(), {
     id: 'living', name: 'Living', poly: [[0, 0], [1, 0], [1, 1]],
-  }, 5, 7, BOARD), true);
+  }, 7, BOARD), true);
   let calls = 0;
   controller.unsubscribe = () => { calls += 1; };
   assert.equal(await controller.cancel(), true);
@@ -74,7 +74,7 @@ test('dirty calibration stays open when discard confirmation is rejected', async
   });
   assert.equal(controller.begin('radar', draft(), {
     id: 'living', name: 'Living', poly: [[0, 0], [1, 0], [1, 1]],
-  }, 5, 7, BOARD), true);
+  }, 7, BOARD), true);
   controller.choosePoint(pointer(250, 400));
   let cleanups = 0;
   controller.unsubscribe = () => { cleanups += 1; };
@@ -93,11 +93,11 @@ test('#851 late discard of radar A cannot reset a new setup B', async () => {
     confirmDiscard: () => new Promise(resolve => { answer = resolve; }),
   });
   const room = { id: 'living', name: 'Living', poly: [[0, 0], [1, 0], [1, 1]] };
-  controller.begin('radar-A', draft(), room, 5, 7, BOARD);
+  controller.begin('radar-A', draft(), room, 7, BOARD);
   controller.choosePoint(pointer(250, 400));
   const closing = controller.discardIfAllowed();
   controller.reset();
-  controller.begin('radar-B', draft(), room, 5, 7, BOARD);
+  controller.begin('radar-B', draft(), room, 7, BOARD);
   controller.choosePoint(pointer(350, 450));
   const next = controller.active;
   answer(true);
@@ -113,8 +113,8 @@ test('calibration reports bad reference placement separately from a measurement 
   });
   assert.equal(controller.begin('radar', draft(), {
     id: 'living', name: 'Living', poly: [[0, 0], [1, 0], [1, 1]],
-  }, 5, 7, BOARD), true);
-  const plan = (x, y) => [.5 + x / 1200, .5 - y / 1200];
+  }, 7, BOARD), true);
+  const plan = (x, y) => [.5 + x / 240, .5 - y / 240];
   controller.active.mount = [.5, .5];
   controller.active.refs = [
     { local: [100, 0], plan: plan(100, 0) },
@@ -275,7 +275,7 @@ test('#774 every layer goes through the one projection; the frame stays put', ()
     configFromDraft: radarConfigFromDraft, apply: (next) => { applied = next; },
     confirmDiscard: async () => true,
   });
-  assert.equal(controller.begin('radar', coordinateDraft(), OUT_ROOM, 5, 7, WIDE), true);
+  assert.equal(controller.begin('radar', coordinateDraft(), OUT_ROOM, 7, WIDE), true);
   const frame = controller.active.projection.frame;
   controller.choosePoint(press(200, 60));
   assert.equal(controller.active.mount, null, 'a press in the letterbox places nothing');
@@ -308,19 +308,19 @@ test('#774 every layer goes through the one projection; the frame stays put', ()
   const trail = templateValues(view, 'class="trail" points=');
   assert.equal(trail.length, 1);
   const points = trail[0].split(' ').map((pair) => pair.split(',').map(Number));
-  near(points[0], [-150, 700], 'trail sample 1 (120 cm ahead = +0.1 plan)');
-  near(points[1], [-150, 750], 'trail sample 2 (60 cm right = +0.05 plan)');
+  near(points[0], [250, 700], 'trail sample 1 (120 cm ahead = +0.5 plan)');
+  near(points[1], [250, 950], 'trail sample 2 (60 cm right = +0.25 plan)');
 
   // Presence profile: Apply hands back plain plan units, unclamped, and nothing else.
-  assert.equal(controller.begin('radar', draft(), OUT_ROOM, 5, 7, WIDE), true);
+  assert.equal(controller.begin('radar', draft(), OUT_ROOM, 7, WIDE), true);
   controller.choosePoint(press(60, 220));
   controller.choosePoint(press(390, 220));
   controller.apply();
   assert.equal(applied.mountX, '-250');
   assert.equal(applied.mountY, '700');
   assert.equal(applied.heading, '90');
-  assert.deepEqual(radarConfigFromDraft(applied, 5).mount.x, -0.25);
-  assert.deepEqual(radarConfigFromDraft(applied, 5).mount.y, 0.7);
+  assert.deepEqual(radarConfigFromDraft(applied).mount.x, -0.25);
+  assert.deepEqual(radarConfigFromDraft(applied).mount.y, 0.7);
 });
 
 test('#774 a room without a contour draws no invented outline', () => {
@@ -331,7 +331,7 @@ test('#774 a room without a contour draws no invented outline', () => {
   const room = { id: 'living', name: 'Legacy', x: 100, y: 100, w: 300, h: 200 };
   const space = spaceOf([room]);
   const frame = radarSetupFrame(space, room, [itemOf([[100, 100], [400, 300]])]);
-  assert.equal(controller.begin('radar', draft(), room, 5, 7, frame), true);
+  assert.equal(controller.begin('radar', draft(), room, 7, frame), true);
   assert.deepEqual(templateValues(controller.render(), 'class="room" points='), [''],
     'the camera frame is not substituted for the missing polygon');
 });

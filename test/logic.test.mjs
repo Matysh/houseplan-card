@@ -325,9 +325,9 @@ test('spaceDisplayOf: temp bounds default to 20..25 and accept overrides', () =>
   assert.equal(o.tempMax, 23);
 });
 
-test('segmentCm: cells scaled by cm-per-cell', () => {
-  assert.equal(segmentCm([0, 0], [30, 40], 10, 5), 25); // 50 units / pitch 10 = 5 cells * 5cm
-  assert.ok(Math.abs(segmentCm([0, 0], [240, 0], 1000 / 240, 5) - 288) < 1e-9);
+test('segmentCm: the working SVG span is always 240 cm', () => {
+  assert.ok(Math.abs(segmentCm([0, 0], [30, 40]) - 12) < 1e-9);
+  assert.ok(Math.abs(segmentCm([0, 0], [240, 0]) - 57.6) < 1e-9);
 });
 
 test('formatLength: metric metres with 2 decimals', () => {

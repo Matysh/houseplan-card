@@ -8,7 +8,7 @@
  * unattached layout entries and files are preserved.
  */
 
-import { centimetresPerCell } from './physical-coordinates';
+import { centimetresPerCell, planLengthToCm } from './physical-coordinates';
 import { alignAllToGrid, type AlignReport } from './align-grid';
 import { transportOpeningOrientations } from './opening-orientation';
 import { contactPositionExceptions } from './device-contact-maintenance';
@@ -549,8 +549,7 @@ function optimizePlanDraft(
         sourceModelVersion === PLAN_MODEL_VERSION ? beforeSpaces[i] : undefined));
     wallsStraightened += repaired.report.wallsStraightened;
     wallsStraightenSkipped += repaired.report.wallsStraightenSkipped;
-    const cellCm = centimetresPerCell(space);
-    const shiftCm = (repaired.report.maxStraightenShift / GRID_STEP_N) * cellCm;
+    const shiftCm = planLengthToCm(repaired.report.maxStraightenShift);
     if (shiftCm > maxStraightenShiftCm) {
       maxStraightenShiftCm = shiftCm;
       maxStraightenSpace = String(space?.id || '');
