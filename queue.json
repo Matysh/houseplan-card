@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 44678,
-  "nextTicket": 1051,
+  "revision": 44679,
+  "nextTicket": 1052,
   "nextFence": 1051,
   "tasks": {
     "934": {
@@ -7318,6 +7318,20 @@
         "sourceSha": "dda9b8120f8b7e40a5b66698f729c9482ae46f99"
       }
     },
+    "1835": {
+      "issue": 1835,
+      "track": "show",
+      "layer": "product",
+      "branch": "codex/1835-hidden-columns",
+      "materialSha": "f313352c964f7ee5ecf77d7148c5c11cc4c56dbc",
+      "ownerAssigned": false,
+      "ownerDecision": null,
+      "ticket": 1051,
+      "queued": true,
+      "status": "S6-in-progress",
+      "readyAt": 1797670878853,
+      "reviewEntry": 1
+    },
     "1836": {
       "issue": 1836,
       "branch": "codex/1836-wall-light",
@@ -8320,7 +8334,9 @@
       }
     }
   },
-  "waiting": [],
+  "waiting": [
+    1835
+  ],
   "active": null,
   "events": {
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8362,6 +8378,19 @@
         "track": "show",
         "layer": "product",
         "materialSha": "98c2bbba176cbe00f005e26dfad950d098384a8e"
+      }
+    },
+    "finish:1ec226de-9f31-47a9-91be-ba938410870a": {
+      "digest": "8a0a4b16f59ea5f11dbe9e03a2d7fdd0d7d57bb6958142f055ce7dcf0294d922",
+      "issue": 1835,
+      "message": {
+        "kind": "queued",
+        "issue": 1835,
+        "at": 1797670878853,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "f313352c964f7ee5ecf77d7148c5c11cc4c56dbc"
       }
     }
   },
