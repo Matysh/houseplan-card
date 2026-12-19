@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45140,
+  "revision": 45141,
   "nextTicket": 1060,
   "nextFence": 1060,
   "tasks": {
@@ -7416,7 +7416,7 @@
       "ownerDecision": null,
       "ticket": 1059,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797698115109,
       "reviewEntry": 1,
       "patchId": "eff3ac8f348a03a6d33762b2348ae6a70c4fbc5f",
@@ -7472,7 +7472,17 @@
         "test/wall-node-editor.test.mjs",
         "test/wall-node-move.test.mjs",
         "tests_backend/test_graph_node_write.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261219T162818723-f1b2a9ba",
+        "requestId": "s6:1844:dd0ca33c15a0d3b7a2c11b0c6b49ca50",
+        "runId": 50510919900,
+        "materialSha": "544ad4f854cbb395971fac4f6ead0cba00e73304",
+        "status": "passed",
+        "finishedAt": "2026-12-19T16:34:20.808Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50510919900",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8408,9 +8418,9 @@
     "fence": 1059,
     "materialSha": "544ad4f854cbb395971fac4f6ead0cba00e73304",
     "expectedBase": "722dcd1e1fb46711b48d58dcd41d1005f0594e96",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797698119094,
-    "expiresAt": 1797698425355,
+    "expiresAt": 1797701732538,
     "patchId": "eff3ac8f348a03a6d33762b2348ae6a70c4fbc5f"
   },
   "events": {
@@ -8484,6 +8494,35 @@
         "layer": "product",
         "materialSha": "544ad4f854cbb395971fac4f6ead0cba00e73304",
         "phase": "sync"
+      }
+    },
+    "finish:3d1e81fe-918e-4494-842c-2afee636067d:finish:3:s6-complete": {
+      "digest": "683c526d6491d65b124e40ea18df0ecdc01d6193cd718f9bf596fd7a7d759f16",
+      "issue": 1844,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1844,
+        "at": 1797698132538,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "544ad4f854cbb395971fac4f6ead0cba00e73304",
+        "phase": "review",
+        "evidence": {
+          "id": "20261219T162818723-f1b2a9ba",
+          "requestId": "s6:1844:dd0ca33c15a0d3b7a2c11b0c6b49ca50",
+          "runId": 50510919900,
+          "materialSha": "544ad4f854cbb395971fac4f6ead0cba00e73304",
+          "status": "passed",
+          "finishedAt": "2026-12-19T16:34:20.808Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50510919900",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и результат\nПерсональный шаг рядом с зумом во всех редакторах. Общий для пространств в рамках браузера, ключ зависит от пользователя и системы единиц. Не пишется в конфиг, не меняет View, масштаб измерений или привязки при переключении. Набор из 8 метрических и 10 дюймовых значений, по умолчанию 1 см или 1 дюйм.\n\n### Решение и риски\nАдаптивные точки кратны шагу, неподвижное начало. Для свободного рисования — координаты, для переноса — дельта с сохранением смещения и неподвижной оси. Точные привязки важнее сетки. Числа не округляются до шага. Версия 1: независимая проверка достижимости целевой позиции в TS и Python, точные графовые точки. Для прежней кодировки сохраняется старый протокол. Произвольный шаг отложен: потребовал бы отдельного контракта допустимых рациональных позиций; сохранение клиентского значения на сервере не требуется. Основной риск — различия численного и точного представления и большие шаги у геометрических ограничений.\n\n### Проверки и ограничения\nWSL: сборка, Ruff/mypy, 349 серверных проверок, 216 Node для узлов, 294 для мебели/декора/устройств, проверки точного рисования и стрелок, истории, одиночной и групповой привязки, дробных позиций. Проверены 123 см при крупном шаге, отрицательные координаты, Shift и дюймы. Браузер: smoke_editor_snap_step (два пространства и пользователя, сохранение при reload, камера), smoke_editor_nudge (явный выбор 5 см, нативные стрелки и отмена), smoke_backdrop (прежняя сетка 5 см выбрана явно), smoke_grid_scale_invariance, smoke_furniture. Дополнительно прошли 64 выбранных файла Node и сценарии шапки, отложенного редактора, истории, низких стен, read-only и прав доступа. Дополнительно проверены grid_snap, native_grid_draw, plan_snap_overlay, wall_end_align, align_guides, decor, decor_images, device_equal_spacing: прежние координаты и интервалы проверяются с явным 5 см; при переносе проверяем дельту, Shift от фактического первого клика, после поворота ищем линию по ID. Вне обязательного набора обнаружены и старые отказы неактуальных инфраструктурных тестов; полный stable не заявляется. HA перед бетой: Matysh/houseplan-e2e#222.\n\nДополнение: проверено сворачивание шапки на 360 px, выбор 10 см и возврат 1 мм перед перезагрузкой. Селектор остаётся доступен, так как меню «…» переносит только кнопки. Проверены обе инструкции и штатные проверки шапки и декора.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
