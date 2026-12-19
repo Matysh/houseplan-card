@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45314,
+  "revision": 45315,
   "nextTicket": 1062,
   "nextFence": 1062,
   "tasks": {
@@ -4932,38 +4932,6 @@
         "sourceSha": "fb162e27571c490af0c804b1277fc59b71e01d28"
       }
     },
-    "1749": {
-      "issue": 1749,
-      "branch": "codex/1749-3d-policy",
-      "track": "ship",
-      "layer": "docs",
-      "status": "S8-merged",
-      "expectedBase": "bf3d54bc0dbbead64614ae28846df3c199ab5e6c",
-      "mergedSha": "9987b87e73955d60e9ce2c000939f5ffcd71e1e0",
-      "mergedAt": 1796833844609,
-      "mergedFromStatus": "S6-in-progress",
-      "branchDeleted": true,
-      "removedToRelease": true,
-      "completion": {
-        "labels": true,
-        "milestone": "not-required",
-        "comment": true,
-        "status": "complete",
-        "errors": {},
-        "labelsFrom": "S6-in-progress",
-        "removedToRelease": true,
-        "commentCurrent": true,
-        "commentDigest": "34c7bc28ce5c545336ab",
-        "commentFacts": {
-          "labels": true,
-          "milestone": "not-required",
-          "target": null
-        }
-      },
-      "devBuild": {
-        "status": "not-required"
-      }
-    },
     "1750": {
       "issue": 1750,
       "branch": "codex/1750-plan-transition",
@@ -7447,7 +7415,8 @@
         }
       },
       "devBuild": {
-        "status": "pending"
+        "status": "published",
+        "sourceSha": "435878d78800e582466da54216c937b6341d71c2"
       }
     }
   },
@@ -8406,6 +8375,18 @@
         "materialSha": "4302f694b7a79ebe7d76f91743bf126518ebe172",
         "phase": "sync",
         "delivered": true
+      }
+    },
+    "dev-build:50515729321:1:1845": {
+      "digest": "40300b9cdf8fe7db94b96e216e25b2c5af20d5028a7e311bf5af866820d31160",
+      "issue": 1845,
+      "message": {
+        "kind": "dev-build",
+        "issue": 1845,
+        "at": 1797700607834,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "435878d78800e582466da54216c937b6341d71c2"
       }
     }
   },
