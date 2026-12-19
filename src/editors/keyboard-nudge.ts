@@ -11,6 +11,14 @@ import { commitGraphEdit, type GraphEditIntent } from '../graph-edit-intent';
 import type { HouseplanEditorRuntime } from '../houseplan-editor-runtime';
 import type { PropertiesIdentity } from './properties/controller';
 
+// Projection followed by one exact step can overshoot the inclusive limit
+// by one floating-point unit. Correct only that rounding error, not a real step.
+function canvasTarget(value: number): number {
+  const limit = CANVAS_LIMIT * NORM_W;
+  const excess = Math.abs(value) - limit;
+  return excess > 0 && excess <= Number.EPSILON * limit ? Math.sign(value) * limit : value;
+}
+
 type Identity = { kind: 'device'; id: string } | NudgeSelection;
 const graphIntent = (identity: Identity): GraphEditIntent => identity.kind === 'partition'
   ? { kind: 'partitions', ids: [identity.id] } : identity.kind === 'opening'
@@ -88,7 +96,7 @@ export class KeyboardNudge {
       const device = h._devices.find(d => d.id === owner.identity.id);
       if (!device) return false;
       const point = owner.point ?? h._pos(device), x = point.x + dx + pending.reduce((n,j) => n+j.dx,0), y = point.y + dy + pending.reduce((n,j) => n+j.dy,0);
-      return [x,y].every(n => Number.isFinite(n) && Math.abs(n) <= CANVAS_LIMIT*NORM_W);
+      return [x,y].every(n => Number.isFinite(n) && Math.abs(canvasTarget(n)) <= CANVAS_LIMIT*NORM_W);
     }
     let space = h._curSpaceCfg;
     if (!space) return false;
@@ -162,7 +170,7 @@ export class KeyboardNudge {
     const {owner,dx,dy} = job;
     const h = this.host, id = owner.identity.id, device = h._devices.find(d => d.id === id && d.space === h._space);
     if (!device || !this.current(owner)) return;
-    const point = owner.point ?? h._pos(device), x = point.x+dx, y = point.y+dy;
+    const point = owner.point ?? h._pos(device), x = canvasTarget(point.x+dx), y = canvasTarget(point.y+dy);
     if (![x,y].every(n => Number.isFinite(n) && Math.abs(n) <= CANVAS_LIMIT*NORM_W)) return;
     const before = devicePlacement(h._layout,id), target = h._devicePlacementForCanvas(device,x,y,true);
     const movement = prepareContactMove(h, {id,spaceId:h._space,before}, target, true);

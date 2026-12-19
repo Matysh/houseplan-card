@@ -63,7 +63,6 @@ from .junction_limits import JunctionLimitError, validate_junction_limits
 from .led_strips import led_strip_link_report, preserve_led_strips
 from .marker_height import validate_marker_height_changes
 from .marker_placement import repair_marker_spaces
-from .scale_migration import guard_coordinate_write
 from .model_asset_features import MODEL_ASSETS_API, guard_model_assets_write
 from .opening_features import API_VERSION as OPENING_FEATURES_API
 from .opening_features import WINDOW_SECTIONS_API, guard_opening_features_write
@@ -73,6 +72,7 @@ from .projection import project_config, project_layout
 from .radar_validation import RadarValidationError, validate_marker_radars
 from .roof_windows import preserve_missing_roof_windows, validate_roof_window_edits
 from .room_appearance import config_appearance_materialized, normalize_room_appearance
+from .scale_migration import guard_coordinate_write
 from .scene_heights import (
     OPENING_HEIGHT_DEFAULTS_API,
     OPENING_SPAN_HEIGHT_API,

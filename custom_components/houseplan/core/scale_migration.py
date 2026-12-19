@@ -9,12 +9,20 @@ import voluptuous as vol
 from .config_migrations import migrate_pair
 from .contact_basis import valid_contact_basis
 from .graph_validation_scope import graph_validation_scope
-from .graph_write import check_graph_config_size, normalize_graph_config, verify_projection
+from .graph_write import (
+    check_graph_config_size,
+    normalize_graph_config,
+    verify_projection,
+)
 from .radar_validation import validate_marker_radars
 from .scale_extras import scale_extras, scale_marker_extras
 from .scale_structure import scale_structure
 from .validation import (
-    CELL_CM_MAX, CELL_CM_MIN, CONFIG_SCHEMA, LAYOUT_SCHEMA, validate_marker_vacuum_routes,
+    CELL_CM_MAX,
+    CELL_CM_MIN,
+    CONFIG_SCHEMA,
+    LAYOUT_SCHEMA,
+    validate_marker_vacuum_routes,
 )
 
 COORDINATE_VERSION = 1

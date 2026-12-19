@@ -24,7 +24,6 @@ from homeassistant.helpers import issue_registry as ir
 from .auth import may_write
 from .backup_files import durable_file_job
 from .build_identity import UNKNOWN_BUILD, BuildIdentity
-from .core.scale_migration import guard_coordinate_write
 from .const import (
     CONTENT_URL,
     DEFAULT_CONFIG,
@@ -53,6 +52,7 @@ from .core.plans import (
     check_quota,
     publish_attachment,
 )
+from .core.scale_migration import guard_coordinate_write
 from .core.space_delete import (
     _delete_plan_markers as _delete_plan_markers,
 )
