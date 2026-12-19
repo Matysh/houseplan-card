@@ -11,10 +11,10 @@ import { buildIsoWallGeometry } from '../test-build/iso-walls.js';
 import { wallCornerJoinSpace } from '../demo/fixtures/wall-corner-join.mjs';
 
 const configOf=space=>({model_version:10,spaces:[space],markers:[],settings:{}});
-const geom=bodies=>wallBodiesGeometry([],[],[],[],GRID_STEP_N,1,GRID_PITCH,NORM_W,bodies);
-const segments=(space,cell)=>space.partitions.map(p=>({a:p.a,b:p.b,halfDepth:wallCmToUnits(p.cm,cell,GRID_PITCH)/2}));
+const geom=bodies=>wallBodiesGeometry([],[],[],[],GRID_STEP_N,GRID_PITCH,NORM_W,bodies);
+const segments=(space,cell)=>space.partitions.map(p=>({a:p.a,b:p.b,halfDepth:wallCmToUnits(p.cm,(GRID_PITCH / cell))/2}));
 const legacyParts=(space,cell,cuts=[])=>{
- const parts=physicalBodyParts(space,cell,GRID_PITCH,GRID_PITCH*.0002,cuts);
+ const parts=physicalBodyParts(space,(GRID_PITCH / cell),GRID_PITCH*.0002,cuts);
  const patches=linearWallJoinPatches(segments(space,cell),GRID_PITCH*.0002);
  return {parts,patches,all:[...space.partitions.flatMap((p,i)=>cutPartitionBody(parts.partitions[i],cuts.filter(c=>c.hostId===p.id),GRID_PITCH*.0002)),...patches.flatMap(p=>cutPartitionBody(p,cuts,GRID_PITCH*.0002)),...parts.columns]};
 };
@@ -39,7 +39,7 @@ test('#1169 independent witness removes painted internal seams without changing 
  const old=legacyParts(space,1),after=geom(old.parts.all),baseline=geom(old.all);
  assert.equal(baseline.components.flatMap(c=>c.geom).length,2,'unchanged raw operands retain the original independent witness');
  assert.equal(after.status,'ok');
- assert.deepEqual(internalPaintEdges(after,old.all,wallCmToUnits(15,1,GRID_PITCH)/2),[],'no stroke inside intended solid masonry');
+ assert.deepEqual(internalPaintEdges(after,old.all,wallCmToUnits(15,GRID_PITCH)/2),[],'no stroke inside intended solid masonry');
  const actual=after.components.flatMap(c=>c.geom),expected=baseline.components.flatMap(c=>c.geom);
  assert.ok(geometryArea(difference(actual,expected))<1e-7);
  assert.ok(geometryArea(difference(expected,actual))<1e-7);
@@ -57,7 +57,7 @@ test('#1169 shift/rotation/cell/order sweep has no painted ring or inward slit a
   if(reverse)raw.partitions.reverse().forEach(p=>{[p.a,p.b]=[p.b,p.a];});
   const space=spaceModels(configOf(raw))[0],old=legacyParts(space,cell),after=geom(old.parts.all),baseline=geom(old.all);
   assert.equal(after.status,'ok');
-  assert.deepEqual(internalPaintEdges(after,old.all,wallCmToUnits(15,cell,GRID_PITCH)/2),[],JSON.stringify({cell,angle,shift,reverse}));
+  assert.deepEqual(internalPaintEdges(after,old.all,wallCmToUnits(15,(GRID_PITCH / cell))/2),[],JSON.stringify({cell,angle,shift,reverse}));
   assert.equal(after.depthUnits,baseline.depthUnits);assert.equal(after.openingPadUnits,baseline.openingPadUnits);
   cases++;
  }
@@ -75,13 +75,13 @@ test('#1169 unequal/acute/short/#310 supports preserve the source silhouette, de
   assert.ok(geometryArea(difference(baseline,current))<1e-7);
   const raw=linearWallJoinPatches(segments(space,1),GRID_PITCH*.0002);
   assert.equal(raw.length,1);assert.equal(raw[0].length,4,'raw translucent preview retains one original quad');
-  if(length===500)assert.deepEqual(internalPaintEdges(after,old.all,wallCmToUnits(Math.min(...depths),1,GRID_PITCH)/2),[],JSON.stringify({angle,depths}));
+  if(length===500)assert.deepEqual(internalPaintEdges(after,old.all,wallCmToUnits(Math.min(...depths),GRID_PITCH)/2),[],JSON.stringify({angle,depths}));
  }
 });
 
 test('#1169 actual PDF/iso projections retain an external wall contour without an internal seam',()=>{
  const raw=wallCornerJoinSpace(),config=configOf(raw),space=spaceModels(config)[0];
- const after=geom(physicalBodyParts(space,1,GRID_PITCH).all),geometry=after.components.flatMap(c=>c.geom);
+ const after=geom(physicalBodyParts(space,GRID_PITCH).all),geometry=after.components.flatMap(c=>c.geom);
  assert.equal(geometry.length,1);assert.equal(geometry[0].filter(hasPaintableRingArea).length,1);
  assert.ok(buildIsoWallGeometry(geometry).edgeCount>0);
  const pdf=buildPdfPage({config,rawSpace:raw,space,layout:{},options:{paper:'A4',scale:'auto'},imperial:false,
@@ -96,7 +96,7 @@ test('#1169 hosted cuts keep their openings, old depth and geometry guards near 
  const p=space.partitions[0],len=Math.hypot(p.a[0]-node[0],p.a[1]-node[1]),u=[(p.a[0]-node[0])/len,(p.a[1]-node[1])/len];
  for(const [start,end] of [[.5,3],[10,50],[80,100]]){
   const along=t=>[node[0]+u[0]*t,node[1]+u[1]*t];
-  const cuts=[{hostId:p.id,a:along(start),b:along(end),depth:wallCmToUnits(15,1,GRID_PITCH)}];
+  const cuts=[{hostId:p.id,a:along(start),b:along(end),depth:wallCmToUnits(15,GRID_PITCH)}];
   const old=legacyParts(space,1,cuts),after=geom(old.parts.all),before=geom(old.all);
   assert.equal(after.status,'ok');assert.equal(after.depthUnits,before.depthUnits);assert.equal(after.openingPadUnits,before.openingPadUnits);
   const current=after.components.flatMap(c=>c.geom),baseline=before.components.flatMap(c=>c.geom);

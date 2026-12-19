@@ -60,8 +60,8 @@ const geometryBounds = (geom) => {
 test('Stage floor footprint excludes detached independent physical bodies', () => {
   const rooms = [{ id: 'room', poly: [[0, 0], [100, 0], [100, 100], [0, 100]] }];
   const detached = [[[200, 20], [220, 20], [220, 80], [200, 80]]];
-  const footprint = floorFootprintGeometry(rooms, [], [], 20, 250, 40, 1);
-  const withBody = wallBodiesGeometry(rooms, [], [], [], 20, 250, 40, 1, detached);
+  const footprint = floorFootprintGeometry(rooms, [], [], 20, (40 / 250), 1);
+  const withBody = wallBodiesGeometry(rooms, [], [], [], 20, (40 / 250), 1, detached);
   assert.ok(footprint && withBody);
   assert.deepEqual(geometryBounds(footprint), [0, 0, 100, 100]);
   assert.deepEqual(geometryBounds(withBody.paperGeom), [0, 0, 100, 100]);
@@ -106,7 +106,7 @@ test('#278 isolates one failed independent-body union without losing core or lat
   };
 
   const geometry = wallBodiesGeometry(
-    rooms, walls, [], [], 20, 5, 40, 1, extras, operations,
+    rooms, walls, [], [], 20, (40 / 5), 1, extras, operations,
   );
   assert.equal(geometry.status, 'degraded-extra');
   assert.equal(geometry.degradedExtraCount, 1);
@@ -116,7 +116,7 @@ test('#278 isolates one failed independent-body union without losing core or lat
   assertProbeInside(geometry.components[1].geom, [145, 20], 'failed extra stays isolated');
 
   const projected = wallBodiesUnionPath(
-    rooms, walls, [], [], 20, 5, 40, 1, extras, operations,
+    rooms, walls, [], [], 20, (40 / 5), 1, extras, operations,
   );
   assert.equal(projected?.status, 'degraded-extra');
   assert.equal(projected?.paths.length, 2, 'isolated geometry has a separate SVG path');
@@ -124,7 +124,7 @@ test('#278 isolates one failed independent-body union without losing core or lat
 
 test('#278 rejects degraded extras in strict preflight while render geometry remains usable', () => {
   const result = wallBodiesGeometry(
-    [], [], [], [], 20, 5, 40, 1,
+    [], [], [], [], 20, (40 / 5), 1,
     [
       [[0, 0], [10, 0], [10, 10], [0, 10]],
       [[20, 0], [30, 0], [30, 10], [20, 10]],
@@ -155,10 +155,10 @@ test('alternate opening policy recuts the retained room masonry exactly', () => 
   const exteriorWindow = { x: 50, y: 0, angle: 0, length: 24 };
   const extras = [[[130, 35], [150, 35], [150, 45], [130, 45]]];
   const visual = wallBodiesGeometry(
-    rooms, walls, [], [interiorDoor, exteriorWindow], 1, 5, 5, 1, extras,
+    rooms, walls, [], [interiorDoor, exteriorWindow], 1, (5 / 5), 1, extras,
   );
   const directLight = wallBodiesGeometry(
-    rooms, walls, [], [interiorDoor], 1, 5, 5, 1, extras,
+    rooms, walls, [], [interiorDoor], 1, (5 / 5), 1, extras,
   );
   const recutLight = recutWallBodiesGeometry(visual, [interiorDoor], extras);
   assert.equal(visual.status, 'ok');
@@ -223,7 +223,7 @@ const assertBoundedMultiWallBevels = (
   rooms, walls, geometry, cell = cellCm, scale = 1,
 ) => {
   const map = buildMultiWallNodeMap(
-    wallIntervals(rooms, walls, [], pitch, cell, GRID_PITCH, scale),
+    wallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cell), scale),
     pitch * scale * 0.04 * 4,
     scale,
   );
@@ -232,7 +232,7 @@ const assertBoundedMultiWallBevels = (
   // Strips live only inside the approved facade bound: a giant shared wall
   // poking past the building outline is clipped there, exactly as before.
   const facadeBound = junctionNodeBound(
-    rooms, walls, [], pitch, cell, GRID_PITCH, scale, map,
+    rooms, walls, [], pitch, (GRID_PITCH / cell), scale, map,
   );
   for (const triangle of triangles) {
     const node = map.nodes.find((candidate) => triangle.slice(0, 2).every((point) =>
@@ -309,10 +309,10 @@ function cornerSplitFixture({
   for (const [a, b, cm] of outerOverrides)
     walls = setWallThickness(walls, a, b, cm, pitch);
   const before = walls.length
-    ? wallBodiesGeometry([original], walls, [], [], pitch, cellCm, GRID_PITCH)
+    ? wallBodiesGeometry([original], walls, [], [], pitch, (GRID_PITCH / cellCm))
     : null;
 
-  walls = materializeWallIntervals([original], walls, [], pitch, cellCm, GRID_PITCH);
+  walls = materializeWallIntervals([original], walls, [], pitch, (GRID_PITCH / cellCm));
   const rooms = [
     { id: 'source', poly: split[0] },
     { id: 'fresh', poly: split[1] },
@@ -322,8 +322,8 @@ function cornerSplitFixture({
   walls = setWallThickness(
     walls, divider[0].slice(0, 2), divider[0].slice(2), dividerCm, pitch,
   );
-  walls = normalizeWallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH);
-  const after = wallBodiesGeometry(rooms, walls, [], [], pitch, cellCm, GRID_PITCH);
+  walls = normalizeWallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm));
+  const after = wallBodiesGeometry(rooms, walls, [], [], pitch, (GRID_PITCH / cellCm));
   assert.ok(after, `wall geometry missing for outer=${outerCm}, divider=${dividerCm}`);
   return { original, rooms, walls, divider, before, after };
 }
@@ -336,7 +336,7 @@ function splitThicknessTransitionFixture() {
   ];
   const walls = setWallThicknessForRoom([], rooms, 'left', 10, pitch, [], scale);
   const geometry = wallBodiesGeometry(
-    rooms, walls, [], [], pitch, cellCm, GRID_PITCH, scale,
+    rooms, walls, [], [], pitch, (GRID_PITCH / cellCm), scale,
   );
   assert.ok(geometry, 'production-scale split fixture must produce wall geometry');
   return { scale, rooms, walls, geometry };
@@ -425,7 +425,7 @@ test('issue 258 repaired span reaches intervals, junction nodes and masonry', ()
   assert.ok(target >= 0, 'fixture must contain the affected vertical wall');
   walls[target] = { key: '0.887500,0.195833@1.5706', cm: 29, a, b };
 
-  const intervals = wallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH, scale);
+  const intervals = wallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm), scale);
   const affected = intervals.find((interval) => (
     Math.abs(interval.a[0] - node[0]) < 1e-6
     && Math.abs(interval.b[0] - node[0]) < 1e-6
@@ -440,12 +440,12 @@ test('issue 258 repaired span reaches intervals, junction nodes and masonry', ()
   ));
   assert.ok(junction && junction.rays.length >= 3);
   assert.ok(junction.rays.some((ray) => (
-    Math.abs(ray.halfDepth - wallCmToUnits(29, cellCm, GRID_PITCH) / 2) < 1e-9
+    Math.abs(ray.halfDepth - wallCmToUnits(29, (GRID_PITCH / cellCm)) / 2) < 1e-9
     && Math.abs(ray.u[0]) < 1e-9 && ray.u[1] < -0.999
   )), `multi-wall node lost the affected incident wall: ${JSON.stringify(junction.rays)}`);
 
   const geometry = wallBodiesGeometry(
-    rooms, walls, [], [], pitch, cellCm, GRID_PITCH, scale,
+    rooms, walls, [], [], pitch, (GRID_PITCH / cellCm), scale,
   );
   assert.ok(geometry);
   assertProbeInside(geometry.geom, node, 'the affected T-node contains a white wedge');
@@ -504,8 +504,8 @@ test('cm ↔ field: metric stays cm, imperial is inches', () => {
 
 test('wallCmToUnits goes through cell_cm like every other length', () => {
   // 5 cm at 5 cm/cell and pitch P → 1 cell = P units
-  closeTo(wallCmToUnits(5, 5, GRID_PITCH), GRID_PITCH);
-  closeTo(wallCmToUnits(10, 5, GRID_PITCH), 2 * GRID_PITCH);
+  closeTo(wallCmToUnits(5, (GRID_PITCH / 5)), GRID_PITCH);
+  closeTo(wallCmToUnits(10, (GRID_PITCH / 5)), 2 * GRID_PITCH);
 });
 
 test('thin-on-screen fallback policy is shared by both renderers', () => {
@@ -940,8 +940,8 @@ test('partial shared wall: thickness stays on its own interval', () => {
   const rooms = partialRooms();
   const walls = [{ key: wallKey([5, 0], [5, 4], pitch), cm: 30 }];
   const kinds = edgeKinds(rooms, 'a', [], pitch);
-  const offs = insetOffsetsForRoom(rooms, 'a', walls, [], pitch, cellCm, pitch);
-  const ivs = wallIntervals(rooms, walls, [], pitch, cellCm, pitch)
+  const offs = insetOffsetsForRoom(rooms, 'a', walls, [], pitch, (pitch / cellCm));
+  const ivs = wallIntervals(rooms, walls, [], pitch, (pitch / cellCm))
     .filter((iv) => iv.roomId === 'a' && Math.abs(iv.a[0] - 5) < 1e-9 && Math.abs(iv.b[0] - 5) < 1e-9);
   const shared = ivs.find((iv) => iv.kind === 'shared');
   const outer = ivs.find((iv) => iv.kind === 'outer');
@@ -955,7 +955,7 @@ test('partial shared wall: a pre-atomic whole-edge key still covers both pieces'
   const rooms = partialRooms();
   // written before the split: the key names the WHOLE right edge (mid y=5)
   const walls = [{ key: wallKey([5, 0], [5, 10], pitch), cm: 30 }];
-  const ivs = wallIntervals(rooms, walls, [], pitch, cellCm, pitch)
+  const ivs = wallIntervals(rooms, walls, [], pitch, (pitch / cellCm))
     .filter((iv) => iv.roomId === 'a' && Math.abs(iv.a[0] - 5) < 1e-9 && Math.abs(iv.b[0] - 5) < 1e-9);
   assert.equal(ivs.length, 2);
   assert.ok(ivs.every((iv) => iv.cm === 30), 'an existing plan must not lose thickness');
@@ -972,7 +972,7 @@ test('a compacted exact wall covers a shorter collinear side in another room', (
   // its exact endpoints cover that side completely.
   const walls = setWallThickness([], [4, 2], [4, 11], 15, pitch);
   const open = [[4, 2, 8, 2]];
-  const right = wallIntervals(rooms, walls, open, pitch, cellCm, GRID_PITCH)
+  const right = wallIntervals(rooms, walls, open, pitch, (GRID_PITCH / cellCm))
     .find((iv) => iv.roomId === 'guest'
       && Math.abs(iv.a[0] - 4) < 1e-9 && Math.abs(iv.b[0] - 4) < 1e-9);
   assert.equal(right?.cm, 15);
@@ -985,7 +985,7 @@ test('#299 equal thickness does not compact across a shared-to-outer role bounda
     { key: wallKey([5, 0], [5, 4], pitch), cm: 30 },
     { key: wallKey([5, 4], [5, 10], pitch), cm: 30 },
   ];
-  const next = normalizeWallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH);
+  const next = normalizeWallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm));
   assert.equal(next.length, 2);
   assert.ok(next.some((wall) => wall.key === wallKey([5, 0], [5, 4], pitch)));
   assert.ok(next.some((wall) => wall.key === wallKey([5, 4], [5, 10], pitch)));
@@ -993,7 +993,7 @@ test('#299 equal thickness does not compact across a shared-to-outer role bounda
   assert.deepEqual(checkMixedRoleRecords({ spaces: [{ id: 'roles', rooms, walls: next }] }), []);
 
   const reversed = normalizeWallIntervals(
-    [...rooms].reverse(), [...walls].reverse(), [], pitch, cellCm, GRID_PITCH,
+    [...rooms].reverse(), [...walls].reverse(), [], pitch, (GRID_PITCH / cellCm),
   );
   assert.deepEqual(
     reversed.map((wall) => wall.key).sort(),
@@ -1012,7 +1012,7 @@ test('#299 the shared owner pair is part of the compaction role', () => {
     { key: wallKey([5, 0], [5, 5], pitch), cm: 22 },
     { key: wallKey([5, 5], [5, 10], pitch), cm: 22 },
   ];
-  const next = normalizeWallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH);
+  const next = normalizeWallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm));
   const vertical = next.filter((wall) => wall.a?.[0] === 5 && wall.b?.[0] === 5);
   assert.equal(vertical.length, 2);
   assert.ok(vertical.some((wall) => wall.key === wallKey([5, 0], [5, 5], pitch)));
@@ -1026,7 +1026,7 @@ test('#299 equal neighbouring outer atoms of one room still compact', () => {
     { key: wallKey([5, 0], [5, 4], pitch), a: [5, 0], b: [5, 4], cm: 30 },
     { key: wallKey([5, 4], [5, 10], pitch), a: [5, 4], b: [5, 10], cm: 30 },
   ];
-  const next = normalizeWallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH);
+  const next = normalizeWallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm));
   assert.equal(next.length, 1);
   assert.equal(next[0].key, wallKey([5, 0], [5, 10], pitch));
   assert.equal(next[0].cm, 30);
@@ -1038,7 +1038,7 @@ test('different solid thicknesses remain separate atomic keys', () => {
     { key: wallKey([5, 0], [5, 4], pitch), cm: 30 },
     { key: wallKey([5, 4], [5, 10], pitch), cm: 20 },
   ];
-  const next = normalizeWallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH);
+  const next = normalizeWallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm));
   assert.equal(next.length, 2);
   assert.deepEqual(new Set(next.map((w) => w.cm)), new Set([20, 30]));
   assert.ok(!next.some((w) => w.key === wallKey([5, 0], [5, 10], pitch)));
@@ -1058,7 +1058,7 @@ test('lossless wall helpers preserve an isolated sub-half-step thickness island 
   const byKey = (entries) => structuredClone(entries)
     .sort((left, right) => left.key.localeCompare(right.key));
 
-  const normalized = normalizeWallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH);
+  const normalized = normalizeWallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm));
   const degraded = degradeWalls(walls, rooms, pitch);
   assert.deepEqual(byKey(normalized), byKey(before), 'runtime/editor normalization remains lossless');
   assert.deepEqual(byKey(degraded), byKey(before), 'runtime/editor degradation must not infer island removal');
@@ -1074,7 +1074,7 @@ test('closing the sole geometric split preserves different thicknesses', () => {
   // new wall entries are therefore the only record of this intentional break.
   let walls = setWallThickness([], [5, 0], [5, 4], 20, pitch);
   walls = setWallThickness(walls, [5, 4], [5, 10], 30, pitch);
-  const next = normalizeWallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH);
+  const next = normalizeWallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm));
   assert.equal(next.length, 2);
   assert.deepEqual(new Set(next.map((w) => w.cm)), new Set([20, 30]));
   assert.ok(next.some((w) => w.a?.[1] === 4 || w.b?.[1] === 4));
@@ -1087,7 +1087,7 @@ test('exact endpoints do not prevent equal closed pieces from compacting', () =>
   ];
   let walls = setWallThickness([], [5, 0], [5, 4], 20, pitch);
   walls = setWallThickness(walls, [5, 4], [5, 10], 20, pitch);
-  const next = normalizeWallIntervals(rooms, walls, [], pitch, cellCm, GRID_PITCH);
+  const next = normalizeWallIntervals(rooms, walls, [], pitch, (GRID_PITCH / cellCm));
   assert.equal(next.length, 1);
   assert.equal(next[0].key, wallKey([5, 0], [5, 10], pitch));
 });
@@ -1103,15 +1103,15 @@ test('open span away from the edge midpoint clears only its own interval', () =>
   ];
   const walls = [{ key: wallKey([300 / scale, 140 / scale], [300 / scale, 460 / scale], p), cm: 30 }];
   const cut = [[300, 150, 300, 220]];
-  const full = wallBodiesUnionPath(rooms, walls, [], [], p, cellCm, GRID_PITCH, scale);
-  const opened = wallBodiesUnionPath(rooms, walls, cut, [], p, cellCm, GRID_PITCH, scale);
+  const full = wallBodiesUnionPath(rooms, walls, [], [], p, (GRID_PITCH / cellCm), scale);
+  const opened = wallBodiesUnionPath(rooms, walls, cut, [], p, (GRID_PITCH / cellCm), scale);
   assert.ok(full && opened);
   assert.notEqual(full.d, opened.d, 'the wall body must open under the span');
 
-  const next = normalizeWallIntervals(rooms, walls, cut, p, cellCm, GRID_PITCH, scale);
-  assert.equal(intervalCmAt(rooms, next, cut, [300, 150, 300, 220], p, cellCm, GRID_PITCH, scale), 0);
-  assert.equal(intervalCmAt(rooms, next, cut, [300, 220, 300, 460], p, cellCm, GRID_PITCH, scale), 30);
-  assert.equal(intervalCmAt(rooms, next, cut, [300, 140, 300, 150], p, cellCm, GRID_PITCH, scale), 30);
+  const next = normalizeWallIntervals(rooms, walls, cut, p, (GRID_PITCH / cellCm), scale);
+  assert.equal(intervalCmAt(rooms, next, cut, [300, 150, 300, 220], p, (GRID_PITCH / cellCm), scale), 0);
+  assert.equal(intervalCmAt(rooms, next, cut, [300, 220, 300, 460], p, (GRID_PITCH / cellCm), scale), 30);
+  assert.equal(intervalCmAt(rooms, next, cut, [300, 140, 300, 150], p, (GRID_PITCH / cellCm), scale), 30);
 });
 
 // ------------------------------- inset --------------------------------------
@@ -1198,7 +1198,7 @@ test('issue #249 bounds the exported three-wall junction with straight bevels', 
   const nodePoint = fixture.node.map((value) => value * NORM_W);
   const before = JSON.stringify({ rooms, walls });
   const intervals = wallIntervals(
-    rooms, walls, [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W,
+    rooms, walls, [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W,
   );
   const nodes = buildMultiWallNodeMap(
     intervals, pitch * NORM_W * 0.04 * 4,
@@ -1243,7 +1243,7 @@ test('issue #249 bounds the exported three-wall junction with straight bevels', 
   }
 
   const geometry = wallBodiesGeometry(
-    rooms, walls, [], [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W,
+    rooms, walls, [], [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W,
   );
   assert.ok(geometry);
   assert.equal(geometry.geom.length, 1, 'the three wall arms became disconnected');
@@ -1261,7 +1261,7 @@ test('issue #249 bounds the exported three-wall junction with straight bevels', 
   // node actually owns stays FILLED (an acute junction is solid masonry);
   // outside every strip the wedge is still discarded, as approved in #249.
   const bound = junctionNodeBound(
-    rooms, walls, [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W, nodes,
+    rooms, walls, [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W, nodes,
   );
   for (const triangle of localTriangles) {
     const base = [
@@ -1288,7 +1288,7 @@ test('issue #249 bounds the exported three-wall junction with straight bevels', 
     }
   }
   const repeated = wallBodiesGeometry(
-    rooms, walls, [], [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W,
+    rooms, walls, [], [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W,
   );
   assert.ok(repeated);
   closeTo(geometryDifferenceArea(geometry.geom, repeated.geom), 0, 1e-7);
@@ -1317,12 +1317,12 @@ test('issue #275 preserves every finite strip participating in an orthogonal T j
       );
     }
     const map = buildMultiWallNodeMap(
-      wallIntervals(rooms, walls, [], pitch, item.cell_cm, GRID_PITCH, NORM_W),
+      wallIntervals(rooms, walls, [], pitch, (GRID_PITCH / item.cell_cm), NORM_W),
       pitch * NORM_W * 0.04 * 4,
       NORM_W,
     );
     const geometry = wallBodiesGeometry(
-      rooms, walls, [], [], pitch, item.cell_cm, GRID_PITCH, NORM_W,
+      rooms, walls, [], [], pitch, (GRID_PITCH / item.cell_cm), NORM_W,
     );
     assert.ok(geometry, `${item.id}: production geometry failed`);
     for (const storedNode of item.nodes) {
@@ -1429,7 +1429,7 @@ test('issue #279 protects the exact near-orthogonal T without changing #249', ()
     );
   }
   const map = buildMultiWallNodeMap(
-    wallIntervals(rooms, walls, [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W),
+    wallIntervals(rooms, walls, [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W),
     pitch * NORM_W * 0.04 * 4,
     NORM_W,
   );
@@ -1448,7 +1448,7 @@ test('issue #279 protects the exact near-orthogonal T without changing #249', ()
 
   const protectedStrips = multiWallProtectedStripGeometry(node, map);
   const geometry = wallBodiesGeometry(
-    rooms, walls, [], [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W,
+    rooms, walls, [], [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W,
   );
   assert.ok(protectedStrips && geometry);
   closeTo(geometryDifferenceArea(protectedStrips, geometry.roomGeom), 0, 1e-6);
@@ -1536,7 +1536,7 @@ test('issue #271 keeps finite co-directional ray supports and never rebuilds pas
     [[0, 0], [0, 20]],
   ]) walls = setWallThickness(walls, a, b, 15, pitch, 1);
   const nodeMap = buildMultiWallNodeMap(
-    wallIntervals(rooms, walls, [], pitch, 1, GRID_PITCH, 1),
+    wallIntervals(rooms, walls, [], pitch, GRID_PITCH, 1),
     pitch * 0.04 * 4,
   );
   const node = nodeMap.nodes.find((candidate) =>
@@ -1549,7 +1549,7 @@ test('issue #271 keeps finite co-directional ray supports and never rebuilds pas
     'fixture no longer distinguishes the old 8H rebuild from the finite interval');
 
   const geometry = wallBodiesGeometry(
-    rooms, walls, [], [], pitch, 1, GRID_PITCH, 1,
+    rooms, walls, [], [], pitch, GRID_PITCH, 1,
   );
   assert.ok(geometry);
   const protectedStrips = multiWallProtectedStripGeometry(node, nodeMap);
@@ -1600,7 +1600,7 @@ test('issue #272 keeps a short non-orthogonal trim open to exterior', () => {
   }
 
   const map = buildMultiWallNodeMap(
-    wallIntervals(rooms, walls, [], pitch, 5, GRID_PITCH, scale),
+    wallIntervals(rooms, walls, [], pitch, (GRID_PITCH / 5), scale),
     pitch * scale * 0.04 * 4,
     scale,
   );
@@ -1612,7 +1612,7 @@ test('issue #272 keeps a short non-orthogonal trim open to exterior', () => {
   assert.ok(multiWallBevelTriangles(map).length > 0);
 
   const geometry = wallBodiesGeometry(
-    rooms, walls, [], [], pitch, 5, GRID_PITCH, scale,
+    rooms, walls, [], [], pitch, (GRID_PITCH / 5), scale,
   );
   assert.ok(geometry);
   assert.equal(geometry.status, 'ok');
@@ -1690,7 +1690,7 @@ test('issue #271 keeps a nearby door slot and its light-side approach free of a 
   };
   const geometry = wallBodiesGeometry(
     rooms, fixture.walls, cuts, [opening], pitch,
-    fixture.cell_cm, GRID_PITCH, NORM_W,
+    (GRID_PITCH / fixture.cell_cm), NORM_W,
   );
   assert.ok(geometry);
   assertProbeInside(
@@ -1712,7 +1712,7 @@ test('issue #271 keeps a nearby door slot and its light-side approach free of a 
   assert.ok(
     openingTunnelGeometry(
       rooms, opening, fixture.walls, cuts, pitch,
-      fixture.cell_cm, GRID_PITCH, NORM_W,
+      (GRID_PITCH / fixture.cell_cm), NORM_W,
     ),
     'the associated opening tunnel contract disappeared',
   );
@@ -1781,7 +1781,7 @@ test('issue #249 node classification is order, direction and scale independent',
       walls = walls.reverse();
     }
     const geometry = wallBodiesGeometry(
-      rooms, walls, [], [], pitch, gridCellCm, GRID_PITCH, scale,
+      rooms, walls, [], [], pitch, (GRID_PITCH / gridCellCm), scale,
     );
     assert.ok(geometry, 'multi-wall fan geometry failed');
     return { rooms, walls, geometry, node, scale, gridCellCm };
@@ -1814,7 +1814,7 @@ test('issue #249 node classification is order, direction and scale independent',
     const fan = makeFanGeometry(fixture);
     const fanMap = buildMultiWallNodeMap(
       wallIntervals(
-        fan.rooms, fan.walls, [], pitch, cellCm, GRID_PITCH, fan.scale,
+        fan.rooms, fan.walls, [], pitch, (GRID_PITCH / cellCm), fan.scale,
       ),
       pitch * fan.scale * 0.04 * 4,
       fan.scale,
@@ -1854,7 +1854,7 @@ test('issue #249 node classification is order, direction and scale independent',
     const fineGridFan = makeFanGeometry(fixture, false, 1);
     const fineGridMap = buildMultiWallNodeMap(
       wallIntervals(
-        fineGridFan.rooms, fineGridFan.walls, [], pitch, 1, GRID_PITCH,
+        fineGridFan.rooms, fineGridFan.walls, [], pitch, GRID_PITCH,
         fineGridFan.scale,
       ),
       pitch * fineGridFan.scale * 0.04 * 4,
@@ -1892,16 +1892,16 @@ test('inwardNormal points into the rectangle', () => {
 test('opening face side is known without wall thickness and can be inverted for an outward gate', () => {
   const rooms = [{ id: 'r', poly: [[0, 0], [10, 0], [10, 6], [0, 6]] }];
   const topInner = openingInnerFaceOffset(
-    rooms, { x: 5, y: 0, angle: 0, length: 3 }, [], 1, cellCm, pitch,
+    rooms, { x: 5, y: 0, angle: 0, length: 3 }, [], 1, (pitch / cellCm),
   );
   assert.equal(topInner.cm, 0);
   assert.equal(topInner.side, 1, 'the top wall room side is +Y');
   const topOuter = openingInnerFaceOffset(
-    rooms, { x: 5, y: 0, angle: 0, length: 3, flip_v: true }, [], 1, cellCm, pitch,
+    rooms, { x: 5, y: 0, angle: 0, length: 3, flip_v: true }, [], 1, (pitch / cellCm),
   );
   assert.equal(topOuter.side, -1, 'inverting the selected face points outside the room');
   const bottomInner = openingInnerFaceOffset(
-    rooms, { x: 5, y: 6, angle: 0, length: 3 }, [], 1, cellCm, pitch,
+    rooms, { x: 5, y: 6, angle: 0, length: 3 }, [], 1, (pitch / cellCm),
   );
   assert.equal(bottomInner.side, -1, 'the bottom wall room side is -Y');
 });
@@ -1912,11 +1912,11 @@ test('opening face is independent of room order on an ambiguous shared wall', ()
     { id: 'small-second', poly: [[3, 8], [7, 8], [7, 11], [3, 11]] },
   ];
   const opening = { x: 5, y: 8, angle: 0, length: 2 };
-  const natural = openingInnerFaceOffset(rooms, opening, [], pitch, cellCm, pitch);
-  const flipped = openingInnerFaceOffset(rooms, { ...opening, flip_v: true }, [], pitch, cellCm, pitch);
-  const reversed = openingInnerFaceOffset([...rooms].reverse(), opening, [], pitch, cellCm, pitch);
+  const natural = openingInnerFaceOffset(rooms, opening, [], pitch, (pitch / cellCm));
+  const flipped = openingInnerFaceOffset(rooms, { ...opening, flip_v: true }, [], pitch, (pitch / cellCm));
+  const reversed = openingInnerFaceOffset([...rooms].reverse(), opening, [], pitch, (pitch / cellCm));
   const reversedFlip = openingInnerFaceOffset(
-    [...rooms].reverse(), { ...opening, flip_v: true }, [], pitch, cellCm, pitch,
+    [...rooms].reverse(), { ...opening, flip_v: true }, [], pitch, (pitch / cellCm),
   );
   assert.equal(natural.side, -1, 'shared walls use the canonical local negative side');
   assert.equal(flipped.side, 1, 'flip_v selects the opposite canonical side');
@@ -1928,7 +1928,7 @@ test('openingTunnelGeometry: an outer thick wall gives the one room both tunnel 
   const rooms = [{ id: 'r', poly: [[0, 0], [10, 0], [10, 6], [0, 6]] }];
   const walls = [{ key: wallKey([0, 0], [10, 0], pitch), cm: 20 }];
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, 5, 1,
+    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   assert.deepEqual(g.faces.map((f) => [f.side, f.roomId]), [[-1, 'r'], [1, 'r']]);
@@ -1942,7 +1942,7 @@ test('openingTunnelGeometry: a 45° wall keeps the opening-local width and physi
   const rooms = [{ id: 'diagonal', poly: [[0, 0], [10, 10], [0, 20]] }];
   const walls = [{ key: wallKey([0, 0], [10, 10], pitch), cm: 20 }];
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 5, angle: 45, length: 4 }, walls, [], pitch, 5, 1,
+    rooms, { x: 5, y: 5, angle: 45, length: 4 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   closeTo(g.minY, -2);
@@ -1959,13 +1959,13 @@ test('openingTunnelGeometry: a shared wall is owned by the room on each local si
   ];
   const walls = [{ key: wallKey([0, 0], [10, 0], pitch), cm: 15 }];
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, 5, 1,
+    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   assert.equal(g.faces.find((f) => f.side === -1).roomId, 'north');
   assert.equal(g.faces.find((f) => f.side === 1).roomId, 'south');
   const reversed = openingTunnelGeometry(
-    [...rooms].reverse(), { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, 5, 1,
+    [...rooms].reverse(), { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, (1 / 5),
   );
   assert.deepEqual(reversed, g, 'config order must not change the selected rooms or paths');
 });
@@ -1977,7 +1977,7 @@ test('openingTunnelGeometry: mixed atomic thickness clips each piece to its real
     { key: wallKey([5, 0], [10, 0], pitch), a: [5, 0], b: [10, 0], cm: 20 },
   ];
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 0, angle: 0, length: 4 }, walls, [], pitch, 5, 1,
+    rooms, { x: 5, y: 0, angle: 0, length: 4 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   assert.match(g.faces[0].d, /-1(?:\.0+)?\b/, '10 cm half-depth is present');
@@ -2011,7 +2011,7 @@ test('openingTunnelGeometry: three stepped atomic strips form one non-overlappin
     { key: wallKey([7, 0], [10, 0], pitch), a: [7, 0], b: [10, 0], cm: 15 },
   ];
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 0, angle: 0, length: 6 }, walls, [], pitch, 5, 1,
+    rooms, { x: 5, y: 0, angle: 0, length: 6 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   const negative = g.faces.find((face) => face.side === -1);
@@ -2031,7 +2031,7 @@ test('openingTunnelGeometry: equal atomic strips collapse into one path without 
     key: wallKey([x0, 0], [x1, 0], pitch), a: [x0, 0], b: [x1, 0], cm: 15,
   }));
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 0, angle: 0, length: 6 }, walls, [], pitch, 5, 1,
+    rooms, { x: 5, y: 0, angle: 0, length: 6 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   for (const face of g.faces) {
@@ -2044,10 +2044,10 @@ test('openingTunnelGeometry: virtual, zero-thickness, orphan and draft-only wall
   const rooms = [{ id: 'r', poly: [[0, 0], [10, 0], [10, 6], [0, 6]] }];
   const opening = { x: 5, y: 0, angle: 0, length: 2 };
   const walls = [{ key: wallKey([0, 0], [10, 0], pitch), cm: 20 }];
-  assert.equal(openingTunnelGeometry(rooms, opening, [], [], pitch, 5, 1), null);
-  assert.equal(openingTunnelGeometry(rooms, opening, walls, [[0, 0, 10, 0]], pitch, 5, 1), null);
-  assert.equal(openingTunnelGeometry(rooms, { ...opening, y: 3 }, walls, [], pitch, 5, 1), null);
-  assert.equal(openingTunnelGeometry([], opening, walls, [], pitch, 5, 1), null,
+  assert.equal(openingTunnelGeometry(rooms, opening, [], [], pitch, (1 / 5)), null);
+  assert.equal(openingTunnelGeometry(rooms, opening, walls, [[0, 0, 10, 0]], pitch, (1 / 5)), null);
+  assert.equal(openingTunnelGeometry(rooms, { ...opening, y: 3 }, walls, [], pitch, (1 / 5)), null);
+  assert.equal(openingTunnelGeometry([], opening, walls, [], pitch, (1 / 5)), null,
     'a physical room_draft body is not a room fill owner');
 });
 
@@ -2061,7 +2061,7 @@ test('openingTunnelGeometry: angle match beats a perpendicular T-junction receiv
     { key: wallKey([4, -5], [4, 0], pitch), cm: 30 },
   ];
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, 5, 1,
+    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   assert.ok(g.faces.every((f) => f.roomId === 'horizontal'));
@@ -2078,7 +2078,7 @@ test('openingTunnelGeometry: a detached parallel room inside one cell cannot own
     { key: wallKey([0, -0.5], [10, -0.5], 1), cm: 20 },
   ];
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], 1, 5, 1,
+    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], 1, (1 / 5),
   );
   assert.ok(g);
   assert.ok(g.faces.every((face) => face.roomId === 'real'));
@@ -2091,12 +2091,12 @@ test('openingTunnelGeometry: the smaller coincident nested room wins after equal
   ];
   const walls = [{ key: wallKey([0, 0], [10, 0], pitch), cm: 20 }];
   const g = openingTunnelGeometry(
-    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, 5, 1,
+    rooms, { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   assert.ok(g.faces.every((face) => face.roomId === 'small'));
   const reversed = openingTunnelGeometry(
-    [...rooms].reverse(), { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, 5, 1,
+    [...rooms].reverse(), { x: 5, y: 0, angle: 0, length: 2 }, walls, [], pitch, (1 / 5),
   );
   assert.deepEqual(reversed, g);
 });
@@ -2105,10 +2105,10 @@ test('opening association rejects angle drift consistently for face, cut and tun
   const rooms = [{ id: 'r', poly: [[0, 0], [10, 0], [10, 6], [0, 6]] }];
   const walls = [{ key: wallKey([0, 0], [10, 0], pitch), cm: 20 }];
   const opening = { x: 5, y: 0, angle: 12, length: 2 };
-  assert.equal(openingInnerFaceOffset(rooms, opening, walls, pitch, 5, 1).cm, 0);
-  assert.equal(openingTunnelGeometry(rooms, opening, walls, [], pitch, 5, 1), null);
-  const uncut = wallBodiesUnionPath(rooms, walls, [], [], pitch, 5, 1);
-  const invalidCut = wallBodiesUnionPath(rooms, walls, [], [opening], pitch, 5, 1);
+  assert.equal(openingInnerFaceOffset(rooms, opening, walls, pitch, (1 / 5)).cm, 0);
+  assert.equal(openingTunnelGeometry(rooms, opening, walls, [], pitch, (1 / 5)), null);
+  const uncut = wallBodiesUnionPath(rooms, walls, [], [], pitch, (1 / 5));
+  const invalidCut = wallBodiesUnionPath(rooms, walls, [], [opening], pitch, (1 / 5));
   assert.deepEqual(invalidCut, uncut);
 });
 
@@ -2116,7 +2116,7 @@ test('openingTunnelGeometry: a legacy opening outside the span is clipped to the
   const rooms = [{ id: 'r', poly: [[0, 0], [10, 0], [10, 6], [0, 6]] }];
   const walls = [{ key: wallKey([0, 0], [10, 0], pitch), cm: 20 }];
   const g = openingTunnelGeometry(
-    rooms, { x: 10.5, y: 0, angle: 0, length: 4 }, walls, [], pitch, 5, 1,
+    rooms, { x: 10.5, y: 0, angle: 0, length: 4 }, walls, [], pitch, (1 / 5),
   );
   assert.ok(g);
   const positive = g.faces.find((face) => face.side === 1);
@@ -2130,7 +2130,7 @@ test('openingTunnelGeometries removes overlap so translucent fills never composi
   const exact = openingTunnelGeometries(
     rooms,
     [{ x: 5, y: 0, angle: 0, length: 4 }, { x: 5, y: 0, angle: 0, length: 4 }],
-    walls, [], pitch, 5, 1,
+    walls, [], pitch, (1 / 5),
   );
   assert.ok(exact[0]);
   assert.equal(exact[1], null, 'an exact duplicate contributes no second alpha layer');
@@ -2138,7 +2138,7 @@ test('openingTunnelGeometries removes overlap so translucent fills never composi
   const partial = openingTunnelGeometries(
     rooms,
     [{ x: 4, y: 0, angle: 0, length: 4 }, { x: 6, y: 0, angle: 0, length: 4 }],
-    walls, [], pitch, 5, 1,
+    walls, [], pitch, (1 / 5),
   );
   assert.ok(partial[0] && partial[1]);
   const positive = partial[1].faces.find((face) => face.side === 1);
@@ -2163,7 +2163,7 @@ test('wallEdgeBodies: shared and outer both grow ±½ from the centreline', () =
   assert.ok(kindsA.includes('shared'));
   assert.ok(kindsA.includes('outer'));
 
-  const bodies = wallEdgeBodies(rooms, walls, [], pitch, cellCm, pitch);
+  const bodies = wallEdgeBodies(rooms, walls, [], pitch, (pitch / cellCm));
   const shared = bodies.find((b) => b.key === sharedKey);
   const outer = bodies.find((b) => b.key === outerKey);
   assert.ok(shared, 'shared body missing');
@@ -2186,14 +2186,14 @@ test('wallBodyRings / union: outset − inset forms a closed ring', () => {
     { key: wallKey([5, 0], [5, 4], pitch), cm: 20 },
     { key: wallKey([0, 0], [5, 0], pitch), cm: 20 },
   ];
-  const rings = wallBodyRings(rooms, walls, [], pitch, cellCm, pitch);
+  const rings = wallBodyRings(rooms, walls, [], pitch, (pitch / cellCm));
   assert.ok(rings.length >= 1);
   assert.ok(rings[0].d.includes('M'));
-  const united = wallBodiesUnionPath(rooms, walls, [], [], pitch, cellCm, pitch);
+  const united = wallBodiesUnionPath(rooms, walls, [], [], pitch, (pitch / cellCm));
   assert.ok(united && united.d.includes('M'));
   // Partial-thickness walls may produce a simple strip (one subpath); a fully
   // thick room must keep a floor hole — see the next test.
-  const inner = innerContourForRoom(rooms, 'a', walls, [], pitch, cellCm, pitch);
+  const inner = innerContourForRoom(rooms, 'a', walls, [], pitch, (pitch / cellCm));
   assert.ok(inner);
   assert.ok(polygonArea(inner) < polygonArea(rooms[0].poly));
 });
@@ -2210,12 +2210,12 @@ test('wallBodiesUnionPath mitres real arms owned by different rooms at a virtual
     { key: wallKey([0.1, 0.5], [0.5, 0.5], pitch), cm: 20 },
     { key: wallKey([0.5, 0.5], [0.5, 0.9], pitch), cm: 20 },
   ];
-  const united = wallBodiesUnionPath(rooms, walls, open, [], pitch, cellCm, GRID_PITCH, scale);
+  const united = wallBodiesUnionPath(rooms, walls, open, [], pitch, (GRID_PITCH / cellCm), scale);
   assert.ok(united);
   const nums = (united.d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
   const pts = [];
   for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i + 1]]);
-  const half = wallCmToUnits(20, cellCm, GRID_PITCH) / 2;
+  const half = wallCmToUnits(20, (GRID_PITCH / cellCm)) / 2;
   assert.ok(
     pts.some((p) => Math.abs(p[0] - (500 + half)) < 1e-6
       && Math.abs(p[1] - (500 - half)) < 1e-6),
@@ -2239,7 +2239,7 @@ test('issue #197 keeps the full masonry when one virtual-junction patch has ULP 
 
   assert.deepEqual([rooms.length, walls.length, cuts.length], [8, 25, 3]);
   const intervals = wallIntervals(
-    rooms, walls, cuts, pitch, fixture.cell_cm, GRID_PITCH, NORM_W,
+    rooms, walls, cuts, pitch, (GRID_PITCH / fixture.cell_cm), NORM_W,
   );
   const multiWallMap = buildMultiWallNodeMap(
     intervals, pitch * NORM_W * 0.04 * 4, NORM_W,
@@ -2257,7 +2257,7 @@ test('issue #197 keeps the full masonry when one virtual-junction patch has ULP 
   assert.ok(nodeCms.includes(20), `junction lost its 20 cm arm: ${nodeCms}`);
 
   const patches = virtualJunctionPatches(
-    rooms, walls, cuts, pitch, fixture.cell_cm, GRID_PITCH, NORM_W,
+    rooms, walls, cuts, pitch, (GRID_PITCH / fixture.cell_cm), NORM_W,
   );
   assert.deepEqual(patches, [[
     [620.8333333333334, 550],
@@ -2284,7 +2284,7 @@ test('issue #197 keeps the full masonry when one virtual-junction patch has ULP 
   ));
 
   const geometry = wallBodiesGeometry(
-    rooms, walls, cuts, openings, pitch, fixture.cell_cm, GRID_PITCH, NORM_W, extraBodies,
+    rooms, walls, cuts, openings, pitch, (GRID_PITCH / fixture.cell_cm), NORM_W, extraBodies,
   );
   assert.ok(geometry, 'one rejected junction patch must not erase the whole plan');
   assert.ok(geometry.geom.length > 0);
@@ -2312,7 +2312,7 @@ test('issue #197 keeps the full masonry when one virtual-junction patch has ULP 
   );
   for (const room of rooms) {
     const cleanFloor = innerContourForRoom(
-      rooms, room.id, walls, cuts, pitch, fixture.cell_cm, GRID_PITCH, NORM_W,
+      rooms, room.id, walls, cuts, pitch, (GRID_PITCH / fixture.cell_cm), NORM_W,
       geometry.roomGeom,
     );
     if (cleanFloor) assertProbeOutside(
@@ -2338,7 +2338,7 @@ test('issue #197 keeps the full masonry when one virtual-junction patch has ULP 
 
   const permuted = wallBodiesGeometry(
     [...rooms].reverse(), [...walls].reverse(), cuts, openings, pitch,
-    fixture.cell_cm, GRID_PITCH, NORM_W, extraBodies,
+    (GRID_PITCH / fixture.cell_cm), NORM_W, extraBodies,
   );
   assert.ok(permuted);
   closeTo(geometryDifferenceArea(geometry.geom, permuted.geom), 0, 1e-7);
@@ -2346,13 +2346,13 @@ test('issue #197 keeps the full masonry when one virtual-junction patch has ULP 
 
   const reversedAndRepeated = wallBodiesGeometry(
     rooms, walls.map((wall) => ({ ...wall, a: [...wall.b], b: [...wall.a] })),
-    cuts, openings, pitch, fixture.cell_cm, GRID_PITCH, NORM_W, extraBodies,
+    cuts, openings, pitch, (GRID_PITCH / fixture.cell_cm), NORM_W, extraBodies,
   );
   assert.ok(reversedAndRepeated);
   closeTo(geometryDifferenceArea(geometry.geom, reversedAndRepeated.geom), 0, 1e-7);
   closeTo(geometryDifferenceArea(reversedAndRepeated.geom, geometry.geom), 0, 1e-7);
   const repeated = wallBodiesGeometry(
-    rooms, walls, cuts, openings, pitch, fixture.cell_cm, GRID_PITCH, NORM_W, extraBodies,
+    rooms, walls, cuts, openings, pitch, (GRID_PITCH / fixture.cell_cm), NORM_W, extraBodies,
   );
   assert.ok(repeated);
   closeTo(geometryDifferenceArea(geometry.geom, repeated.geom), 0, 1e-7);
@@ -2386,7 +2386,7 @@ test('wallBodiesUnionPath: single fully-thick room keeps a floor hole', () => {
   const room = { id: 'n', poly: [[100, 100], [300, 100], [300, 300], [100, 300]] };
   const walls = applyWallThicknessToNewRoom([], [room], 'n', 15, 0.01, [], 1000);
   assert.equal(walls.length, 4);
-  const united = wallBodiesUnionPath([room], walls, [], [], 0.01, cellCm, 4.166666666666667, 1000);
+  const united = wallBodiesUnionPath([room], walls, [], [], 0.01, (4.166666666666667 / cellCm), 1000);
   assert.ok(united);
   assert.ok((united.d.match(/M/g) || []).length >= 2, united.d);
 });
@@ -2400,7 +2400,7 @@ test('wallBodiesUnionPath: a parent floor never erases a nested room wall', () =
   let walls = applyWallThicknessToNewRoom([], rooms, 'parent', 15, pitch, [], scale);
   walls = applyWallThicknessToNewRoom(walls, rooms, 'nested', 15, pitch, [], scale);
   const united = wallBodiesUnionPath(
-    rooms, walls, [], [], pitch, cellCm, GRID_PITCH, scale,
+    rooms, walls, [], [], pitch, (GRID_PITCH / cellCm), scale,
   );
   assert.ok(united);
   // Parent ring (outer + floor hole) and nested ring (outer + floor hole).
@@ -2412,7 +2412,7 @@ test('wallBodiesUnionPath: a parent floor never erases a nested room wall', () =
 test('production-scale Split keeps the 10 → 0 facade transition at the divider', () => {
   const { scale, rooms, walls, geometry } = splitThicknessTransitionFixture();
   const intervals = wallIntervals(
-    rooms, walls, [], pitch, cellCm, GRID_PITCH, scale,
+    rooms, walls, [], pitch, (GRID_PITCH / cellCm), scale,
   );
   const top = intervals.filter((iv) =>
     iv.kind === 'outer' && Math.abs(iv.a[1] - 100) < 1e-7
@@ -2424,7 +2424,7 @@ test('production-scale Split keeps the 10 → 0 facade transition at the divider
   assert.equal(divider.length, 2);
   assert.ok(divider.every((iv) => iv.cm === 10), 'one physical divider keeps 10 cm');
 
-  const half = wallCmToUnits(10, cellCm, GRID_PITCH) / 2;
+  const half = wallCmToUnits(10, (GRID_PITCH / cellCm)) / 2;
   assertProbeInside(geometry.geom, [300, 100 - half * 0.75], 'outer half is missing');
   assertProbeInside(geometry.geom, [300, 100 + half * 0.75], 'inner half is missing');
   assertProbeOutside(geometry.geom, [300, 100 - half - 0.2], 'wall exceeds 10 cm');
@@ -2443,10 +2443,10 @@ test('production-scale Split keeps the 10 → 0 facade transition at the divider
   'the outer transition face must start at the exact divider endpoint');
 
   const leftFloor = innerContourForRoom(
-    rooms, 'left', walls, [], pitch, cellCm, GRID_PITCH, scale,
+    rooms, 'left', walls, [], pitch, (GRID_PITCH / cellCm), scale,
   );
   const rightFloor = innerContourForRoom(
-    rooms, 'right', walls, [], pitch, cellCm, GRID_PITCH, scale,
+    rooms, 'right', walls, [], pitch, (GRID_PITCH / cellCm), scale,
   );
   assert.ok(leftFloor && rightFloor);
   assertProbeOutside(closedGeometry(leftFloor), [300, 102], 'left floor covers its wall');
@@ -2454,7 +2454,7 @@ test('production-scale Split keeps the 10 → 0 facade transition at the divider
   assertProbeInside(closedGeometry(rightFloor), [700, 102], 'zero side lost clean floor');
 
   const before = JSON.stringify({ rooms, walls });
-  assert.ok(wallBodiesGeometry(rooms, walls, [], [], pitch, cellCm, GRID_PITCH, scale));
+  assert.ok(wallBodiesGeometry(rooms, walls, [], [], pitch, (GRID_PITCH / cellCm), scale));
   assert.equal(JSON.stringify({ rooms, walls }), before, 'rendering must not migrate saved config');
 });
 
@@ -2468,7 +2468,7 @@ test('production-scale collinear transitions keep both local depths in either di
     if (secondCm > 0)
       walls = setWallThickness(walls, [500, 100], [900, 100], secondCm, pitch, scale);
     const geometry = wallBodiesGeometry(
-      [{ id: 'room', poly }], walls, [], [], pitch, cellCm, GRID_PITCH, scale,
+      [{ id: 'room', poly }], walls, [], [], pitch, (GRID_PITCH / cellCm), scale,
     );
     assert.ok(geometry, `missing geometry for ${firstCm} → ${secondCm}`);
     return { geometry, walls };
@@ -2479,7 +2479,7 @@ test('production-scale collinear transitions keep both local depths in either di
       assertProbeOutside(geometry.geom, [x, 101], `${label}: zero inner side is solid`);
       return;
     }
-    const half = wallCmToUnits(cm, cellCm, GRID_PITCH) / 2;
+    const half = wallCmToUnits(cm, (GRID_PITCH / cellCm)) / 2;
     assertProbeInside(geometry.geom, [x, 100 - half * 0.75], `${label}: outer half missing`);
     assertProbeInside(geometry.geom, [x, 100 + half * 0.75], `${label}: inner half missing`);
     assertProbeOutside(geometry.geom, [x, 100 - half - 0.2], `${label}: outer depth too large`);
@@ -2496,7 +2496,7 @@ test('production-scale collinear transitions keep both local depths in either di
       const points = geometry.geom.flat(2);
       for (const cm of new Set([firstCm, secondCm])) {
         if (!(cm > 0)) continue;
-        const half = wallCmToUnits(cm, cellCm, GRID_PITCH) / 2;
+        const half = wallCmToUnits(cm, (GRID_PITCH / cellCm)) / 2;
         for (const y of [100 - half, 100 + half])
           assert.ok(points.some(([x0, y0]) =>
             Math.abs(x0 - 500) < 1e-7 && Math.abs(y0 - y) < 1e-7),
@@ -2508,7 +2508,7 @@ test('production-scale collinear transitions keep both local depths in either di
   const splitEqual = make(10, 10).geometry;
   let wholeWalls = setWallThickness([], [100, 100], [900, 100], 10, pitch, scale);
   const whole = wallBodiesGeometry(
-    [room], wholeWalls, [], [], pitch, cellCm, GRID_PITCH, scale,
+    [room], wholeWalls, [], [], pitch, (GRID_PITCH / cellCm), scale,
   );
   assert.ok(whole);
   closeTo(geometryDifferenceArea(splitEqual.geom, whole.geom), 0, 1e-7);
@@ -2530,13 +2530,13 @@ test('production-scale 45° facade keeps an exact unequal-thickness breakpoint',
   let walls = setWallThickness([], room.poly[0], transition, 10, pitch, scale);
   walls = setWallThickness(walls, transition, room.poly[1], 20, pitch, scale);
   const geometry = wallBodiesGeometry(
-    [room], walls, [], [], pitch, cellCm, GRID_PITCH, scale,
+    [room], walls, [], [], pitch, (GRID_PITCH / cellCm), scale,
   );
   assert.ok(geometry);
   const normal = inwardNormal(room.poly, 0);
   const points = geometry.geom.flat(2);
   for (const cm of [10, 20]) {
-    const half = wallCmToUnits(cm, cellCm, GRID_PITCH) / 2;
+    const half = wallCmToUnits(cm, (GRID_PITCH / cellCm)) / 2;
     for (const side of [-1, 1]) {
       const expected = [
         transition[0] + normal[0] * half * side,
@@ -2556,7 +2556,7 @@ test('corner Split bounds the exterior join created by its third ray', () => {
   assertBoundedMultiWallBevels(rooms, walls, after);
 
   const paper = paperRoomShapesWithWalls(
-    rooms, walls, [], pitch, cellCm, GRID_PITCH,
+    rooms, walls, [], pitch, (GRID_PITCH / cellCm),
   );
   assert.equal(paper.length, 1);
   assert.ok('path' in paper[0]);
@@ -2566,7 +2566,7 @@ test('corner Split bounds the exterior join created by its third ray', () => {
   assert.deepEqual(geometryBounds([[paperPoints]]), geometryBounds(after.paperGeom));
 
   const canonical = wallBodiesUnionPath(
-    rooms, walls, [], [], pitch, cellCm, GRID_PITCH,
+    rooms, walls, [], [], pitch, (GRID_PITCH / cellCm),
   );
   assert.ok(canonical?.paperD, 'canonical render pass must include its paper path');
   assert.equal(canonical.paperD, paper[0].path);
@@ -2625,13 +2625,13 @@ test('near-collinear zero-depth Split divider never grows a masonry taper', () =
         dividerCm: 0,
       });
       const shared = wallIntervals(
-        fixture.rooms, fixture.walls, [], pitch, cellCm, GRID_PITCH,
+        fixture.rooms, fixture.walls, [], pitch, (GRID_PITCH / cellCm),
       ).filter((interval) => interval.kind === 'shared');
       assert.equal(shared.length, 2, `shared interval count at ${outerCm} cm / ${deltaY}`);
       assert.ok(shared.every((interval) => interval.cm === 0));
 
       const segment = fixture.divider[0];
-      const halfDepth = wallCmToUnits(outerCm, cellCm, GRID_PITCH) / 2;
+      const halfDepth = wallCmToUnits(outerCm, (GRID_PITCH / cellCm)) / 2;
       const strip = dividerStrip(segment, Math.max(0.25, halfDepth * 0.75));
       const overlap = geometryArea(intersection(fixture.after.geom, closedGeometry(strip)));
       closeTo(overlap, 0, 1e-7);
@@ -2645,7 +2645,7 @@ test('near-collinear zero-depth Split divider never grows a masonry taper', () =
     .map((room, index) => ({ id: `zero-divider-${index}`, poly: [...room.poly].reverse() }))
     .reverse();
   const permuted = wallBodiesGeometry(
-    permutedRooms, reference.walls, [], [], pitch, cellCm, GRID_PITCH,
+    permutedRooms, reference.walls, [], [], pitch, (GRID_PITCH / cellCm),
   );
   assert.ok(permuted);
   closeTo(geometryDifferenceArea(reference.after.geom, permuted.geom), 0, 1e-7);
@@ -2664,7 +2664,7 @@ test('corner Split keeps unequal exterior arms and is order/id/winding independe
     .map((room, at) => ({ id: `renamed-${at}`, poly: [...room.poly].reverse() }))
     .reverse();
   const permuted = wallBodiesGeometry(
-    shuffled, fixture.walls, [], [], pitch, cellCm, GRID_PITCH,
+    shuffled, fixture.walls, [], [], pitch, (GRID_PITCH / cellCm),
   );
   assert.ok(permuted);
   closeTo(geometryDifferenceArea(fixture.after.geom, permuted.geom), 0, 1e-7);
@@ -2695,7 +2695,7 @@ test('Split with both endpoints at exterior vertices bevels both new 3-ray corne
 test('corner Split clean floors equal room union minus canonical bounded walls', () => {
   const fixture = cornerSplitFixture({ dividerCm: 100 });
   const floors = fixture.rooms.map((room) => innerContourForRoom(
-    fixture.rooms, room.id, fixture.walls, [], pitch, cellCm, GRID_PITCH,
+    fixture.rooms, room.id, fixture.walls, [], pitch, (GRID_PITCH / cellCm),
   ));
   assert.ok(floors.every(Boolean));
   const actual = union(...floors.map((floor) => closedGeometry(floor)));
@@ -2718,8 +2718,8 @@ test('corner Split rendering does not materialize or mutate saved geometry', () 
   const rooms = structuredClone(fixture.rooms);
   const walls = structuredClone(fixture.walls);
   const before = JSON.stringify({ rooms, walls });
-  assert.ok(wallBodiesGeometry(rooms, walls, [], [], pitch, cellCm, GRID_PITCH));
-  assert.ok(paperRoomShapesWithWalls(rooms, walls, [], pitch, cellCm, GRID_PITCH).length);
+  assert.ok(wallBodiesGeometry(rooms, walls, [], [], pitch, (GRID_PITCH / cellCm)));
+  assert.ok(paperRoomShapesWithWalls(rooms, walls, [], pitch, (GRID_PITCH / cellCm)).length);
   assert.equal(JSON.stringify({ rooms, walls }), before);
 });
 
@@ -2729,11 +2729,11 @@ test('paper with walls covers shared centreline; without walls matches paperRoom
     { id: 'b', poly: [[5, 0], [10, 0], [10, 4], [5, 4]] },
   ];
   const plain = paperRoomShapes(rooms);
-  const same = paperRoomShapesWithWalls(rooms, [], [], pitch, cellCm, pitch);
+  const same = paperRoomShapesWithWalls(rooms, [], [], pitch, (pitch / cellCm));
   assert.deepEqual(same, plain);
 
   const walls = [{ key: wallKey([5, 0], [5, 4], pitch), cm: 20 }];
-  const grown = paperRoomShapesWithWalls(rooms, walls, [], pitch, cellCm, pitch);
+  const grown = paperRoomShapesWithWalls(rooms, walls, [], pitch, (pitch / cellCm));
   assert.equal(grown.length, 1);
   assert.ok('path' in grown[0], 'wall-aware paper is one canonical union path');
 });
@@ -2777,16 +2777,16 @@ test('split materialisation preserves legacy source walls around a new divider',
     { key: wallKey([0, 10], [0, 0], pitch), cm: 15 },
   ];
   const preserved = materializeWallIntervals(
-    original, legacy, [], pitch, cellCm, GRID_PITCH,
+    original, legacy, [], pitch, (GRID_PITCH / cellCm),
   );
   const split = [
     { id: 'source', poly: [[4, 0], [10, 0], [10, 10], [4, 10]] },
     { id: 'fresh', poly: [[0, 0], [4, 0], [4, 10], [0, 10]] },
   ];
   const changed = setWallThickness(preserved, [4, 0], [4, 10], 22, pitch);
-  const next = normalizeWallIntervals(split, changed, [], pitch, cellCm, GRID_PITCH);
+  const next = normalizeWallIntervals(split, changed, [], pitch, (GRID_PITCH / cellCm));
   const cmAt = (seg) => intervalCmAt(
-    split, next, [], seg, pitch, cellCm, GRID_PITCH,
+    split, next, [], seg, pitch, (GRID_PITCH / cellCm),
   );
 
   assert.equal(cmAt([4, 0, 10, 0]), 15);
@@ -2805,15 +2805,15 @@ test('split materialisation cuts a partial shared interval at the new divider', 
     key: wallKey([0, 0], [6, 0], pitch), a: [0, 0], b: [6, 0], cm: 15,
   }];
   const preserved = materializeWallIntervals(
-    original, walls, [], pitch, cellCm, GRID_PITCH,
+    original, walls, [], pitch, (GRID_PITCH / cellCm),
   );
   const split = [
     { id: 'source', poly: [[4, 0], [10, 0], [10, 10], [4, 10]] },
     original[1],
     { id: 'fresh', poly: [[0, 0], [4, 0], [4, 10], [0, 10]] },
   ];
-  const next = normalizeWallIntervals(split, preserved, [], pitch, cellCm, GRID_PITCH);
-  const cmAt = (seg) => intervalCmAt(split, next, [], seg, pitch, cellCm, GRID_PITCH);
+  const next = normalizeWallIntervals(split, preserved, [], pitch, (GRID_PITCH / cellCm));
+  const cmAt = (seg) => intervalCmAt(split, next, [], seg, pitch, (GRID_PITCH / cellCm));
   assert.equal(cmAt([0, 0, 4, 0]), 15);
   assert.equal(cmAt([4, 0, 6, 0]), 15);
   assert.equal(cmAt([6, 0, 10, 0]), 0);
@@ -2866,7 +2866,7 @@ test('issue 230 the reference scale is untouched', () => {
 });
 
 test('issue 230 one wall carries the same stripes at every grid scale', () => {
-  const stripes = (cell) => wallCmToUnits(15, cell, GRID_PITCH) / wallHatchStepUnits(cell);
+  const stripes = (cell) => wallCmToUnits(15, (GRID_PITCH / cell)) / wallHatchStepUnits(cell);
   const reference = stripes(5);
   for (const cell of [1, 2, 5, 10, 25, 50]) {
     assert.ok(
@@ -2877,7 +2877,7 @@ test('issue 230 one wall carries the same stripes at every grid scale', () => {
 });
 
 test('issue 230 density is physical, so a thicker wall gets more stripes', () => {
-  const stripes = (cm, cell) => wallCmToUnits(cm, cell, GRID_PITCH) / wallHatchStepUnits(cell);
+  const stripes = (cm, cell) => wallCmToUnits(cm, (GRID_PITCH / cell)) / wallHatchStepUnits(cell);
   for (const cell of [1, 5, 25]) {
     assert.ok(
       Math.abs(stripes(30, cell) / stripes(15, cell) - 2) < 1e-9,
@@ -2912,7 +2912,7 @@ test('issue 230 a thin wall is not turned into a blot by the new rule', () => {
   // 3 cm on the reference grid is 2.5 units: fewer stripes than one. Whether it
   // is filled or hatched stays the business of the thin-BODY guard, exactly as
   // before — the new step guard must have no opinion about it.
-  const thin = wallCmToUnits(3, 5, GRID_PITCH);
+  const thin = wallCmToUnits(3, (GRID_PITCH / 5));
   const step = wallHatchStepUnits(5);
   for (const px of [1, 1.2, 2, 5]) {
     assert.equal(wallHatchNeedsSolid(step, px), false, `step guard fired at px=${px}`);
@@ -2979,8 +2979,8 @@ test('ownEdgeOffsets reads the atomic profile, not a whole-edge lookup (#233)', 
   // Полигон здесь в нормализованных координатах, поэтому coordScale = 1:
   // с NORM_W допуск поиска ключа стал бы больше самой комнаты и толщина
   // «протекла» бы на противоположное ребро — проверено прогоном.
-  const halfDepth = wallCmToUnits(20, 5, GRID_PITCH) / 2;
-  const viaProfile = ownEdgeOffsets(rooms, 'r', split, [], pitch, 5, GRID_PITCH, 1);
+  const halfDepth = wallCmToUnits(20, (GRID_PITCH / 5)) / 2;
+  const viaProfile = ownEdgeOffsets(rooms, 'r', split, [], pitch, (GRID_PITCH / 5), 1);
   assert.equal(viaProfile.length, 4, 'по одному числу на ребро своего полигона');
   assert.equal(viaProfile[0], halfDepth,
     'участок под серединой ребра отдаёт половинную глубину, а не 0');
@@ -2995,12 +2995,12 @@ test('ownEdgeOffsets reads the atomic profile, not a whole-edge lookup (#233)', 
   // Неразрезанное ребро: тот же ответ, что у канонического источника профиля.
   const whole = setWallThickness([], [0, 0], [1, 0], 20, pitch);
   assert.deepEqual(
-    ownEdgeOffsets(rooms, 'r', whole, [], pitch, 5, GRID_PITCH, 1),
-    insetOffsetsForRoom(rooms, 'r', whole, [], pitch, 5, GRID_PITCH, 1),
+    ownEdgeOffsets(rooms, 'r', whole, [], pitch, (GRID_PITCH / 5), 1),
+    insetOffsetsForRoom(rooms, 'r', whole, [], pitch, (GRID_PITCH / 5), 1),
   );
   // Комната без стен: все нули — вызывающий покажет осевую длину.
-  assert.deepEqual(ownEdgeOffsets(rooms, 'r', [], [], pitch, 5, GRID_PITCH, 1), [0, 0, 0, 0]);
-  assert.equal(ownEdgeOffsets(rooms, 'missing', whole, [], pitch, 5, GRID_PITCH, 1), null);
+  assert.deepEqual(ownEdgeOffsets(rooms, 'r', [], [], pitch, (GRID_PITCH / 5), 1), [0, 0, 0, 0]);
+  assert.equal(ownEdgeOffsets(rooms, 'missing', whole, [], pitch, (GRID_PITCH / 5), 1), null);
 });
 
 // --- issue #302: junction node corners --------------------------------------
@@ -3119,17 +3119,17 @@ test('issue 302 the owner repro is hole-free end to end', () => {
     ...room, poly: room.poly.map(([x, y]) => [x * NORM_W, y * NORM_W]),
   }));
   const geometry = wallBodiesGeometry(
-    rooms, fixture.walls, [], [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W,
+    rooms, fixture.walls, [], [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W,
   );
   assert.equal(geometry.status, 'ok');
   const map = buildMultiWallNodeMap(
-    wallIntervals(rooms, fixture.walls, [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W)
+    wallIntervals(rooms, fixture.walls, [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W)
       .filter((iv) => !iv.open && iv.half > 0),
     pitch * NORM_W * 0.04 * 4, NORM_W,
   );
   assert.ok(map.nodes.length >= 2, 'the repro lost its multi-wall nodes');
   const bound = junctionNodeBound(
-    rooms, fixture.walls, [], pitch, fixture.cell_cm, GRID_PITCH, NORM_W, map,
+    rooms, fixture.walls, [], pitch, (GRID_PITCH / fixture.cell_cm), NORM_W, map,
   );
   const reports = junctionContractHoles(geometry.geom, map, {
     step: GRID_PITCH * 0.2, bound,
@@ -3174,7 +3174,7 @@ const teethFixture = () => JSON.parse(readFileSync(
 const teethSegments = () => teethFixture().partitions.map((p) => ({
   a: [p.a[0] * NORM_W, p.a[1] * NORM_W],
   b: [p.b[0] * NORM_W, p.b[1] * NORM_W],
-  halfDepth: wallCmToUnits(p.cm, 1, GRID_PITCH) / 2,
+  halfDepth: wallCmToUnits(p.cm, GRID_PITCH) / 2,
 }));
 const pointInPoly = (point, body) => {
   let inside = false;
@@ -3283,7 +3283,7 @@ test('issue 309 the full teeth fixture leaves no junction holes', () => {
     })),
     room_drafts: [], wall_columns: [],
   };
-  const frame = physicalBodySet(space, 1, GRID_PITCH, 0.2);
+  const frame = physicalBodySet(space, GRID_PITCH, 0.2);
   const reports = junctionContractHoles(frame.geometry, map, { step: 2 });
   assert.deepEqual(
     reports.map((report) => ({ node: report.node, holes: report.holes.length })), [],
@@ -3308,7 +3308,7 @@ test('issue 310 the butt-end trim is addressed and the node body is a clean wedg
       })),
     room_drafts: [], wall_columns: [],
   };
-  const frame = physicalBodySet(space, 1, GRID_PITCH, 0.2);
+  const frame = physicalBodySet(space, GRID_PITCH, 0.2);
   const inGeometry = (point) => (frame.geometry || []).some((polygon) =>
     (polygon || []).some((ring, index) => index === 0 && pointInPoly(point, ring)));
   const deeper = segments.reduce((a, b) => (a.halfDepth >= b.halfDepth ? a : b));

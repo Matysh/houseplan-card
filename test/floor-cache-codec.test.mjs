@@ -83,9 +83,9 @@ test('#1454 direct graph recut and real room/area consumers retain exact semanti
       recutWallBodiesGeometry(fresh.union.value,[],fresh.bodies.all).geom);
     const space=spaceModels({spaces:[raw]})[0];
     for(const room of space.rooms){
-      assert.deepEqual(innerContourForRoom(space.rooms,room.id,raw.walls,[],GRID_STEP_N,5,GRID_PITCH,NORM_W,
+      assert.deepEqual(innerContourForRoom(space.rooms,room.id,raw.walls,[],GRID_STEP_N,(GRID_PITCH / 5),NORM_W,
         copy.union.value.roomGeom,copy.union.value.multiWallNodes),
-      innerContourForRoom(space.rooms,room.id,raw.walls,[],GRID_STEP_N,5,GRID_PITCH,NORM_W,
+      innerContourForRoom(space.rooms,room.id,raw.walls,[],GRID_STEP_N,(GRID_PITCH / 5),NORM_W,
         fresh.union.value.roomGeom,fresh.union.value.multiWallNodes));
     }
     for (const [key,data] of copy.clean) assert.equal(cleanFloorFromData(data,space.stairs).area,

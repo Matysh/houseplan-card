@@ -7,6 +7,8 @@ import {
   CM_PER_PLAN_UNIT, planLengthFromCm, planLengthToCm, renderLengthFromCm, renderLengthToCm,
 } from '../test-build/physical-coordinates.js';
 import { spaceModels } from '../test-build/space-geometry.js';
+import { decodePoint, decodeRational, encodePoint, mul, parseDecimal, toNumber } from '../test-build/plan-exact.js';
+import { projectGraphSpace, verifyGraphProjection } from '../test-build/plan-graph.js';
 
 test('#1843: a versioned floor uses centimetres independently of UI units, step and shadow field', () => {
   assert.equal(centimetresPerCell({}), 5);
@@ -15,7 +17,7 @@ test('#1843: a versioned floor uses centimetres independently of UI units, step 
     for (const shadow of [{}, { cell_cm: 5 }, { cell_cm: 1 }]) {
       const floor = { id: 's', coordinate_version: 1, rooms: [], ...shadow };
       assert.equal(centimetresPerCell(floor), 1);
-      assert.equal(spaceModels({ spaces: [floor], settings })[0].cellCm, 1);
+      assert.equal(spaceModels({ spaces: [floor], settings })[0].viewBasis.canonicalToScene, 1);
     }
   }
 });
@@ -35,11 +37,32 @@ test('#1849: a single working frame matches the migrated physical coordinates wi
   const { span_cm, vectors } = JSON.parse(readFileSync(new URL('./fixtures/1849-coordinate-frame.json', import.meta.url)));
   assert.equal(CM_PER_PLAN_UNIT, span_cm);
   const equal = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} ≠ ${expected}`);
-  for (const { working, cm } of vectors) {
+  for (const { cell_cm, old, working, cm } of vectors) {
     for (const [i, coordinate] of working.entries()) {
       equal(planLengthToCm(coordinate), cm[i]);
+      equal(normalizedToCentimetres(old[i], cell_cm), cm[i]);
       equal(planLengthFromCm(cm[i]), coordinate);
       equal(renderLengthToCm(renderLengthFromCm(cm[i])), cm[i]);
     }
   }
+});
+
+test('#1849: exact portable anchors agree with the backend migration fixture', () => {
+  const { structure: s } = JSON.parse(readFileSync(new URL('./fixtures/1849-coordinate-frame.json', import.meta.url)));
+  const ratio = parseDecimal(s.cell_cm);
+  const nodes = s.graph.nodes.map(({ id, p }) => ({ id, p: encodePoint(decodePoint(p).map(q => mul(q, ratio))) }));
+  assert.deepEqual(nodes.map(n => n.p), s.working_points);
+  const graph = { ...s.graph, nodes };
+  const base = { id: 'f', coordinate_version: 1, rooms: [],
+    openings: [{ ...s.window, length: s.working_window.length }] };
+  const { space } = projectGraphSpace(base, graph);
+  assert.deepEqual(space.plan_graph.nodes.map(n => n.id), s.graph.nodes.map(n => n.id));
+  assert.deepEqual(space.plan_graph.edges, s.graph.edges);
+  assert.deepEqual(space.openings[0].host, { ...s.window.host, t: 1 / 3 });
+  for (const axis of ['x', 'y']) {
+    assert.equal(space.openings[0][axis], toNumber(decodeRational(s.working_window[axis])));
+  }
+  const decoded = JSON.parse(JSON.stringify(space));
+  verifyGraphProjection(decoded, decoded.plan_graph);
+  assert.deepEqual(projectGraphSpace(decoded, decoded.plan_graph).space, space);
 });

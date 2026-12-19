@@ -8,7 +8,7 @@ import {spaceModels,GRID_PITCH} from '../test-build/space-geometry.js';
 import {linearWallJoinPatches,wallCmToUnits} from '../test-build/wall-thickness.js';
 requirePinnedBrowser('#1169 wall corner join');
 const config={model_version:10,spaces:[wallCornerJoinSpace()],markers:[],settings:{filter_seeded:true}};
-const model=spaceModels(config)[0],patch=linearWallJoinPatches(model.partitions.map(p=>({a:p.a,b:p.b,halfDepth:wallCmToUnits(p.cm,1,GRID_PITCH)/2})))[0];
+const model=spaceModels(config)[0],patch=linearWallJoinPatches(model.partitions.map(p=>({a:p.a,b:p.b,halfDepth:wallCmToUnits(p.cm,GRID_PITCH)/2})))[0];
 const samples=[patch[1],patch[3]].map(p=>[(p[0]+patch[0][0])/2,(p[1]+patch[0][1])/2]);
 const folder=process.env.HP_CORNER_ARTIFACTS||'artifacts/1169-wall-corner';mkdirSync(folder,{recursive:true});
 const {page,browser}=await launchPanelCold({width:1400,height:1050});

@@ -7,7 +7,7 @@ import {
   prepareSpacePhysicalGeometryInputs,
   spacePhysicalGeometryFingerprint,
 } from '../test-build/plan-geometry-preflight.js';
-import { GRID_STEP_N, spaceModels } from '../test-build/space-geometry.js';
+import { GRID_PITCH, GRID_STEP_N, spaceModels } from '../test-build/space-geometry.js';
 import { contentFingerprint } from '../test-build/visual-continuity.js';
 import { wallKey } from '../test-build/wall-thickness.js';
 
@@ -122,7 +122,7 @@ test('production preparation resolves ordinary and hosted openings once for maso
   assert.equal(input.roomOpenings.length, 3, 'wall hosts remain room cuts; coincident partition hosts cut masonry too');
   assert.ok(input.physicalBodies.length >= 2, 'partition and its opening jamb bodies are retained');
   assert.equal(input.wallKeyPitch, GRID_STEP_N);
-  assert.equal(input.cellCm, 5);
+  assert.equal(input.unitsPerCm, GRID_PITCH / 5);
 });
 
 test('null, exceptions and floor failure are bounded while successful empty geometry stays green', () => {

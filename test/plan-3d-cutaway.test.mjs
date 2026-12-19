@@ -307,7 +307,7 @@ test('#1777 2nd floor stairs: the taller wall spans the offset T and the adjacen
   rawSpace.plan_graph.edges.find(w=>w.id===returnId).props={height_cm:200};
   const space=spaceModels(config).find(s=>s.id===rawSpace.id);
   const scene=createIsoStructuralSource({space,rawSpace,walls:rawSpace.walls, openCuts:[],openings:[],
-    partitionCuts:()=>[],roomOpenings:()=>[],onBuild:()=>{},cellCm:space.cellCm,gridPitch:GRID_PITCH,
+    partitionCuts:()=>[],roomOpenings:()=>[],onBuild:()=>{},cellCm:1 / space.viewBasis.canonicalToScene,gridPitch:GRID_PITCH,
     wallKeyPitch:1,coordinateScale:1000}).build();
   const cut=new ForegroundCut(scene.cutaway,[],'nearest');
   const wall=id=>cut.walls.get('wall:lab_object_'+id);

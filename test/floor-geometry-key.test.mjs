@@ -250,8 +250,7 @@ const memoOf = (key, build) => {
 test('#814 AC1: the opening wall index key — every input moves it, the cached index is the uncached one', () => {
   const scale = (input) => [1 / 240, input.cellCm, input.gridPitch];
   const keyOf = (input) => openingWallIndexKey(input.spaceId, input.rooms, input.walls, input.cuts, scale(input));
-  const fresh = (input) => openingWallIndex(input.rooms, input.walls, input.cuts, 1 / 240, input.cellCm,
-    input.gridPitch, 1000);
+  const fresh = (input) => openingWallIndex(input.rooms, input.walls, input.cuts, 1 / 240, (input.gridPitch / input.cellCm), 1000);
   const index = memoOf(keyOf, fresh);
   const input = {
     spaceId: 'f1', cellCm: 5, gridPitch: 1000 / 240,

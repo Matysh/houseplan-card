@@ -71,13 +71,13 @@ export function spaceWallGeometry(
 ): { roomGeom: unknown; multiWallNodes: ReturnType<typeof multiWallNodesForGeometry> } {
   const united = wallBodiesGeometry(
     space.rooms, prepared.walls, prepared.openCuts, [],
-    GRID_STEP_N, prepared.cellCm, GRID_PITCH, NORM_W,
+    GRID_STEP_N, prepared.unitsPerCm, NORM_W,
   );
   return {
     roomGeom: united.status === 'ok' || united.status === 'degraded-extra' ? united.roomGeom : undefined,
     multiWallNodes: multiWallNodesForGeometry(
       space.rooms, prepared.walls, prepared.openCuts,
-      GRID_STEP_N, prepared.cellCm, GRID_PITCH, NORM_W,
+      GRID_STEP_N, prepared.unitsPerCm, NORM_W,
     ),
   };
 }
@@ -115,7 +115,7 @@ function* floorCleanAreaSteps(
     if (!poly) continue;
     const inner = innerContourForRoom(
       space.rooms, room.id, prepared.walls, prepared.openCuts,
-      GRID_STEP_N, prepared.cellCm, GRID_PITCH, NORM_W,
+      GRID_STEP_N, prepared.unitsPerCm, NORM_W,
       shared.roomGeom, shared.multiWallNodes,
     ) || poly;
     const clean = floorMinusBodies(inner, prepared.physicalBodies) as Geom;
@@ -132,7 +132,7 @@ function* floorCleanAreaSteps(
     stairStep = stairSteps.next();
   }
   spaceFloor = stairStep.value;
-  const cmPerUnit = prepared.cellCm / GRID_PITCH;
+  const cmPerUnit = 1 / prepared.unitsPerCm;
   return geometryArea(spaceFloor) * cmPerUnit * cmPerUnit / 1e4;
 }
 

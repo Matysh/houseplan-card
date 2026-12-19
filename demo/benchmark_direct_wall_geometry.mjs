@@ -34,7 +34,7 @@ const operations={optimize:()=>optimizePlans(fixture.config,fixture.layout),
   'whole-physical-preflight':()=>assert.equal(checkOptimizeGeometry(fixture.config).ok,true),
   'cold-core':()=>{
    const config=structuredClone(fixture.config),space=spaceModels(config)[0],i=prepareSpacePhysicalGeometryInputs(config.spaces[0],space);
-   const result=wallBodiesGeometry(space.rooms,i.walls,i.openCuts,i.roomOpenings,i.wallKeyPitch,i.cellCm,i.gridPitch,i.coordScale,i.physicalBodies);
+   const result=wallBodiesGeometry(space.rooms,i.walls,i.openCuts,i.roomOpenings,i.wallKeyPitch,(i.gridPitch / i.cellCm),i.coordScale,i.physicalBodies);
    assert.equal(result.status,'ok');
   }};
 for(let series=0;series<seriesCount;series++)for(let sample=-warmups;sample<samples;sample++){

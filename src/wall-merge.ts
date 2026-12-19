@@ -250,7 +250,7 @@ export function applyOpeningMoves(
     // Both the stored opening and the survivor's axis are in plan units.
     // Applying a render-space length scale here would reject a fitting door.
     const resolved = resolvePartitionOpeningCompat(
-      opening, partitions, 1, 1, planLengthFromCm(1),
+      opening, partitions, 1, planLengthFromCm(1),
     ).resolved;
     if (resolved) Object.assign(
       opening, materializePartitionOpening(opening, resolved, 1),

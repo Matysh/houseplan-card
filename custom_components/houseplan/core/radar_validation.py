@@ -16,7 +16,7 @@ from typing import Never
 import voluptuous as vol
 
 from .constants import CANVAS_LIMIT as CANVAS_LIMIT
-from .coordinate_units import coordinate_cm
+from .coordinate_units import COORDINATE_VERSION, coordinate_cm
 from .radar_geometry import solve_two_point as solve_two_point
 
 RADAR_PROFILES = frozenset({
@@ -308,7 +308,10 @@ def _validate_radar(
     calibration_cell_cm = _finite(
         calibration.get("cell_cm"), "radar calibration cell_cm", 0.01, 1000,
     )
-    if not dormant_transfer and space is not None:
+    if not dormant_transfer and space is not None and space.get("coordinate_version") == COORDINATE_VERSION:
+        if calibration_cell_cm != 1:
+            _invalid("radar calibration scale does not match the owner space")
+    elif not dormant_transfer and space is not None:
         try:
             space_cell_cm = float(coordinate_cm(space))
         except (TypeError, ValueError):
@@ -334,9 +337,13 @@ def _validate_radar(
             # stored unit at this boundary, then fit in the working frame.
             mx = _finite(mount.get("x"), "radar.mount.x")
             my = _finite(mount.get("y"), "radar.mount.y")
+            plan_factor = (
+                1 if space is not None and not dormant_transfer and space.get("coordinate_version") == COORDINATE_VERSION
+                else calibration_cell_cm
+            )
             fit = solve_two_point(
                 (0.0, 0.0), local_points,
-                [((x - mx) * calibration_cell_cm, (y - my) * calibration_cell_cm)
+                [((x - mx) * plan_factor, (y - my) * plan_factor)
                  for x, y in plan_points],
             )
         except ValueError as err:

@@ -20,7 +20,7 @@ export function gridVisualUnits(baseUnits: number, cellCm: unknown): number {
 /** Visible wall node, shared by existing endpoints and a proposed junction.
  * Picking also covers this paint while retaining a screen-space minimum. */
 export function wallNodeRadius(cellCm: number, gridPitch: number): number {
-  return wallCmToUnits(5, cellCm, gridPitch);
+  return wallCmToUnits(5, (gridPitch / cellCm));
 }
 
 /** Node handle/picker radius in SVG units. The 2 CSS px allowance covers its
@@ -40,6 +40,6 @@ export function wallThickHoverHalfUnits(
     : GRID_VISUAL_REFERENCE_CELL_CM;
   const normalizedPitch = Number.isFinite(gridPitch) && gridPitch > 0 ? gridPitch : 0;
   return thicknessCm > 0
-    ? wallCmToUnits(thicknessCm, normalizedCellCm, normalizedPitch) / 2
+    ? wallCmToUnits(thicknessCm, (normalizedPitch / normalizedCellCm)) / 2
     : gridVisualUnits(normalizedPitch * 1.5, normalizedCellCm);
 }

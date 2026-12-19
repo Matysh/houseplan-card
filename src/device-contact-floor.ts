@@ -16,7 +16,7 @@ export function deviceContactFloor(config: unknown, space: SpaceModel): ContactF
   const hit = object && cache.get(object); if (hit?.key === key) return hit.value;
   const inputs = prepareSpacePhysicalGeometryInputs(config, space);
   const geom = wallBodiesGeometry(space.rooms, inputs.walls, inputs.openCuts, inputs.roomOpenings,
-    inputs.wallKeyPitch, inputs.cellCm, inputs.gridPitch, NORM_W, inputs.physicalBodies);
+    inputs.wallKeyPitch, inputs.unitsPerCm, NORM_W, inputs.physicalBodies);
   const masonry = geom.geom || [];
   const value = { masonry, safe: geom.status !== 'failed-core',
     walls: deviceContactWalls(masonry, resolveZeroWalls(config, space, NORM_W, GRID_PITCH*.02).lines) };

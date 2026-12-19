@@ -125,8 +125,8 @@ test('#1097 an unavailable local host takes the uncached canonical fallback visi
     const result = runtime._renderOpeningDragBodies({ color: '#789', wallFill: { c: '#abc', a: .5 } });
     assert.equal(runtime._openingDragFallbackBuilds, 1);
     const space=host._spaceModel();
-    const expected=wallBodiesUnionPath(space.rooms,[],[],[],1/240,5,10,1000,
-      physicalBodyParts(space,5,10,.002,[]).all);
+    const expected=wallBodiesUnionPath(space.rooms,[],[],[],1/240,(10 / 5),1000,
+      physicalBodyParts(space,(10 / 5),.002,[]).all);
     assert.ok(expected?.d,'the negative fixture has real unrelated masonry');
     assert.ok(JSON.stringify(result.values).includes(expected.d), 'fallback draws exactly the canonical pass');
     assert.deepEqual(opening, before);
@@ -207,7 +207,7 @@ test('#1097 clip ownership follows pan, zoom, quarter turns and physical DPR wit
 
 test('#1097 physical result retains raw joins without changing enumerable or cloned payload', () => {
     const space = {partitions:[{id:'a',a:[0,0],b:[100,0],cm:20},{id:'b',a:[100,0],b:[100,100],cm:20}],wall_columns:[]};
-    const parts = physicalBodyParts(space, 5, 10, .002);
+    const parts = physicalBodyParts(space, (10 / 5), .002);
     assert.ok(parts.rawPatches?.length, 'real join topology is retained');
     assert.deepEqual(parts.rawPatches, parts.patches, 'uncut positive has the canonical raw join shapes');
     assert.deepEqual(Object.keys(parts), ['partitions','columns','patches','all']);
@@ -221,7 +221,7 @@ test('#1097 legacy local preview retains its non-enumerable wall index and real 
     const space = {id:'floor',rooms,partitions:[],wall_columns:[]};
     const opening = {id:'o',type:'window',x:.4,y:.1,length:.08,rx:400,ry:100,rlen:80,angle:0};
     const inputs = items => items.map(o=>({x:o.rx,y:o.ry,angle:o.angle,length:o.rlen}));
-    const base = wallBodiesUnionPath(rooms,walls,[],inputs([opening]),pitch,5,10,1000);
+    const base = wallBodiesUnionPath(rooms,walls,[],inputs([opening]),pitch,(10 / 5),1000);
     assert.ok(base?.openingIndex,'the ordinary legacy union provides retained topology');
     assert.equal(Object.keys(base).includes('openingIndex'),false,'spread alone would drop this owner');
     const preview = new OpeningDragWalls(base,space,[opening],'o',inputs,[],5,10);

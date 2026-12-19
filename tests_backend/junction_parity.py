@@ -55,8 +55,8 @@ def _point(value: dict[str, Any], *, cell_cm: float, validator: Any) -> list[flo
     if "cm" in value and set(value).issubset({"cm", "units_offset"}):
         point = value["cm"]
         offset = value.get("units_offset", [0, 0])
-        return [validator.cm_to_units(float(point[0]), cell_cm) + float(offset[0]),
-                validator.cm_to_units(float(point[1]), cell_cm) + float(offset[1])]
+        return [validator.cm_to_units(float(point[0]), 1 / (240 * cell_cm)) + float(offset[0]),
+                validator.cm_to_units(float(point[1]), 1 / (240 * cell_cm)) + float(offset[1])]
     if set(value) == {"units"}:
         point = value["units"]
         return [float(point[0]), float(point[1])]
@@ -80,7 +80,7 @@ def load_spaces(fixture_path: Path = DEFAULT_FIXTURE, *, validator: Any | None =
             thickness = float(source["thickness_cm"])
             if "ray_degrees" in source:
                 radians = math.radians(float(source["ray_degrees"]))
-                length = backend.cm_to_units(float(source.get("length_cm", 100)), cell_cm)
+                length = backend.cm_to_units(float(source.get("length_cm", 100)), 1 / (240 * cell_cm))
                 a = [0.0, 0.0]
                 b = [math.cos(radians) * length, math.sin(radians) * length]
             else:

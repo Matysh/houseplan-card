@@ -58,15 +58,15 @@ const resizeInputs = (space) => ({
     kind: 'segment',
     a: partition.a.map((value) => value * NORM_W),
     b: partition.b.map((value) => value * NORM_W),
-    half: wallCmToUnits(partition.cm, space.cell_cm, GRID_PITCH) / 2,
+    half: wallCmToUnits(partition.cm, (GRID_PITCH / space.cell_cm)) / 2,
   })),
 });
 
 const options = (obstacles) => ({
-  minDim: wallCmToUnits(30, 5, GRID_PITCH),
+  minDim: wallCmToUnits(30, (GRID_PITCH / 5)),
   eps: GRID_PITCH * 0.05,
   step: GRID_PITCH,
-  movingHalf: wallCmToUnits(20, 5, GRID_PITCH) / 2,
+  movingHalf: wallCmToUnits(20, (GRID_PITCH / 5)) / 2,
   obstacles,
 });
 
@@ -186,10 +186,10 @@ test('issue 281 private exact fixture has no enabled zero-range handle', (t) => 
       const a = room.poly[edge], b = room.poly[(edge + 1) % room.poly.length];
       const cm = thicknessCmAt(optimized.walls, a, b, 1 / 240, NORM_W) || 15;
       const opts = {
-        minDim: wallCmToUnits(30, optimized.cell_cm, GRID_PITCH),
+        minDim: wallCmToUnits(30, (GRID_PITCH / optimized.cell_cm)),
         eps: GRID_PITCH * 0.05,
         step: GRID_PITCH,
-        movingHalf: wallCmToUnits(cm, optimized.cell_cm, GRID_PITCH) / 2,
+        movingHalf: wallCmToUnits(cm, (GRID_PITCH / optimized.cell_cm)) / 2,
         obstacles,
       };
       const resolution = resolveSafeResize(inputs.rooms, openings, room.id, edge, opts);

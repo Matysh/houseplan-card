@@ -20,7 +20,7 @@ const out = await page.evaluate(async () => {
     sources: { slots: [{ id: 'target_1', x_entity: 'sensor.radar_x',
       y_entity: 'sensor.radar_y', unit: 'cm' }] },
     mount: { installation_id: 'smoke', x: .5, y: .5, heading_deg: 0 },
-    calibration: { method: 'manual', mirror: false, cell_cm: card._spaceModel().cellCm || 5 },
+    calibration: { method: 'manual', mirror: false, cell_cm: 1 / card._spaceModel().viewBasis.canonicalToScene },
   };
   seed.settings.radar = { version: 1 };
   card._radarLive.stop();

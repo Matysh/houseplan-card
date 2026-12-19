@@ -11694,7 +11694,7 @@ export class HouseplanCard extends LitElement {
       // stay the legacy render input until the Stage 4 graph renderer.
       if (!o.host || o.host.kind === 'wall') return [fallback];
       const resolution = resolvePartitionOpeningCompat(
-        o, space.partitions, NORM_W, this._cellCm, this._gridPitch,
+        o, space.partitions, NORM_W, (this._gridPitch / this._cellCm),
       );
       if (!resolution.resolved) {
         return this._mode === 'plan'
@@ -11726,7 +11726,7 @@ export class HouseplanCard extends LitElement {
     if (!space) return [];
     const config = this._curSpaceCfg?.id === space.id ? this._curSpaceCfg : null;
     return geometryPartitionOpeningCuts(
-      geometryOpenings(config, space, this._cellCm, this._gridPitch, NORM_W),
+      geometryOpenings(config, space, (this._gridPitch / this._cellCm), NORM_W),
       accept,
     );
   }
@@ -11744,7 +11744,7 @@ export class HouseplanCard extends LitElement {
     return geometryRoomOpeningInputs(
       openings as readonly GeometryOpeningProjection[],
       space, this._spaceWalls, openCuts,
-      this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W,
+      this._wallKeyPitch, (this._gridPitch / this._cellCm), NORM_W,
     );
   }
 
@@ -12482,7 +12482,7 @@ export class HouseplanCard extends LitElement {
     if (!space) return 0;
     return intervalCmAt(
       space.rooms, this._spaceWalls, this._openCuts(), seg,
-      this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W,
+      this._wallKeyPitch, (this._gridPitch / this._cellCm), NORM_W,
     );
   }
 
@@ -12492,7 +12492,7 @@ export class HouseplanCard extends LitElement {
     if (!space) return [];
     const next = normalizeWallIntervals(
       space.rooms, walls, cuts,
-      this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W,
+      this._wallKeyPitch, (this._gridPitch / this._cellCm), NORM_W,
     );
     return degradeWalls(next, this._curSpaceCfg?.rooms || [], GRID_STEP_N, 1,
       cuts.map((c) => [c[0] / NORM_W, c[1] / NORM_W, c[2] / NORM_W, c[3] / NORM_W]));
@@ -12526,7 +12526,7 @@ export class HouseplanCard extends LitElement {
         this._floorCacheBuilds.wallUnion++;
         const value = wallBodiesUnionPath(
           space.rooms, walls, openCuts, openings,
-          this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W, extras,
+          this._wallKeyPitch, (this._gridPitch / this._cellCm), NORM_W, extras,
         );
         this._wallUnionCache = writeWallUnionPool(this._wallUnionPool, wallUnionPoolEntry(
           unionKey, value, this._curSpaceCfg, this._cellCm, this._gridPitch,
@@ -12569,7 +12569,7 @@ export class HouseplanCard extends LitElement {
     if (this._thickWallCutsMemo?.key === key) return this._thickWallCutsMemo.value;
     const value = wallEdgeBodies(
       space.rooms, walls, openCuts,
-      this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W,
+      this._wallKeyPitch, (this._gridPitch / this._cellCm), NORM_W,
     ).map((b) => [b.a[0], b.a[1], b.b[0], b.b[1]]);
     this._thickWallCutsMemo = { key, value };
     return value;
@@ -12595,7 +12595,7 @@ export class HouseplanCard extends LitElement {
     this._floorCacheBuilds.innerContour++;
     const value = innerContourForRoom(
       space.rooms, roomId, this._spaceWalls, openCuts,
-      this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W,
+      this._wallKeyPitch, (this._gridPitch / this._cellCm), NORM_W,
       roomWalls,
       multiWallNodes,
     );
@@ -12735,7 +12735,7 @@ export class HouseplanCard extends LitElement {
       this._floorCacheBuilds.openingWallIndex++;
       value = buildOpeningWallIndex(
         space.rooms, this._spaceWalls, openCuts,
-        this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W,
+        this._wallKeyPitch, this._gridPitch / this._cellCm, NORM_W,
       );
       lruWrite(this._openingWallIndexCache, key, value, 4);
     }
@@ -12857,7 +12857,7 @@ export class HouseplanCard extends LitElement {
       if (walls.length && owner?.id) {
         const profile = roomWallProfile(
           space.rooms, owner.id, walls, cuts,
-          this._wallKeyPitch, this._cellCm, this._gridPitch, NORM_W,
+          this._wallKeyPitch, (this._gridPitch / this._cellCm), NORM_W,
         );
         if (profile) face = outsetContour(profile.poly, profile.offsets) || island;
       }
@@ -13258,7 +13258,7 @@ export class HouseplanCard extends LitElement {
     return (this._physicalBodiesCache = floorPoolEntry(this._physicalBodiesPool, this._physicalBodiesCache, key, () => {
       this._floorCacheBuilds.physicalBodies++;
       const parts = physicalBodyParts(
-        space, this._cellCm, this._gridPitch, this._gridPitch * 0.0002,
+        space, (this._gridPitch / this._cellCm), this._gridPitch * 0.0002,
         this._partitionOpeningCuts(space),
       );
       return { key, ...parts, rawPatches: parts.rawPatches };
@@ -13665,7 +13665,7 @@ export class HouseplanCard extends LitElement {
           openingWallIndex, { x: o.x, y: o.y, angle: o.angle, length: o.length },
         );
         if (face.cm > 0) {
-          wallDepthByOpening[o.id] = wallCmToUnits(face.cm, this._cellCm, this._gridPitch);
+          wallDepthByOpening[o.id] = wallCmToUnits(face.cm, (this._gridPitch / this._cellCm));
         }
       }
     }
@@ -14239,7 +14239,7 @@ export class HouseplanCard extends LitElement {
           this._lightPhysicalBodiesCache = {
             key: lightPhysicalKey,
             all: physicalBodyParts(
-              space, this._cellCm, this._gridPitch, this._gridPitch * 0.0002,
+              space, (this._gridPitch / this._cellCm), this._gridPitch * 0.0002,
               partitionCuts,
             ).all,
           };

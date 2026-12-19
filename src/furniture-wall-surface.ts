@@ -56,7 +56,7 @@ export function roomFurnitureWallSurfaces(
     const roomId = typeof room?.id === 'string' ? room.id : '';
     if (!roomId) continue;
     const profile = roomWallProfile(
-      rooms, roomId, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+      rooms, roomId, walls, openCuts, pitch, (gridPitch / cellCm), coordScale,
     );
     if (!profile) continue;
     for (let index = 0; index < profile.poly.length; index++) {

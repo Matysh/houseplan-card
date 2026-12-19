@@ -83,7 +83,7 @@ function acceptFaces(before, options = {}, settle = true) {
     }
   }
   const reconciled = reconcileCoincidentPartitions(space, spaceModels(candidate)[0], space.walls, [], {
-    pitch: GRID_STEP_N, cellCm: fixture.cellCm, gridPitch: GRID_PITCH,
+    pitch: GRID_STEP_N, unitsPerCm: GRID_PITCH / fixture.cellCm,
     coordScale: NORM_W, allowCoincidentPartitions: true,
     preservePartialOpeningHosts: true,
   });
@@ -262,7 +262,7 @@ if (process.argv.includes('--emit-backend-fixtures')) {
       assert.equal(host.id, oldHost.id);
       assert.notEqual(host.t, oldHost.t, 'the parameter changes to preserve world position');
       const resolved = resolvePartitionOpeningStrict(opening, space.partitions, 1,
-        fixture.cellCm, GRID_STEP_N).resolved;
+        (GRID_STEP_N / fixture.cellCm)).resolved;
       assert.ok(resolved, 'residual host resolves with strict jamb margins');
       close(resolved.center[0], oldOpening.x, 'opening x');
       close(resolved.center[1], oldOpening.y, 'opening y');

@@ -12,7 +12,8 @@
  * space's `cell_cm` (spec r1-L1).
 */
 
-import { centimetresPerCell } from './physical-coordinates';
+import { PLAN_UNITS_PER_CM, RENDER_UNITS_PER_CM } from './physical-coordinates';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import { GRID_STEP_N } from './space-geometry';
 import { WALL_INCIDENT_EPS as INCIDENT_EPS } from './wall-incidence';
 import { storedWallContact } from './stored-wall-contact';
@@ -78,15 +79,15 @@ export interface LimitSegment {
 /** #1258: removing a carrier can expose a short surviving collinear run.
  * Prove the physical delta, never trust a caller's operation name. This only
  * exempts the length rule; schema, graph, opening and other limits still run.
- * Exact coordinates/IDs/thickness and the physical grid scale must survive.
+ * Exact coordinates, IDs, thickness and the incoming physical frame must survive.
  */
 export function removesOnlyLimitSegments(
   previous: readonly LimitSegment[], next: readonly LimitSegment[],
-  previousCellCm: unknown, nextCellCm: unknown,
+  previousUnitsPerCm: number, nextUnitsPerCm: number,
   previousGraph?: PlanGraph, nextGraph?: PlanGraph,
 ): boolean {
-  const scale = (value: unknown) => Number(value) > 0 ? Number(value) : 5;
-  if (scale(previousCellCm) !== scale(nextCellCm) || next.length >= previous.length) return false;
+  if (!(previousUnitsPerCm > 0) || previousUnitsPerCm !== nextUnitsPerCm
+      || next.length >= previous.length) return false;
   if (previousGraph || nextGraph) {
     return !!previousGraph && !!nextGraph && graphOnlyRemovesWallMaterial(previousGraph, nextGraph);
   }
@@ -118,10 +119,10 @@ export function junctionLimitViolations(
   const rawSpace = spaces.find((item) => item?.id === spaceId);
   if (!rawSpace) return [];
   const space = graphViewSpace(rawSpace);
-  const cellCm = centimetresPerCell(space);
+  const unitsPerCm = PLAN_UNITS_PER_CM * viewCoordinateBasis(rawSpace).sceneUnitsPerCm / RENDER_UNITS_PER_CM;
   const violations = [
-    ...checkNodes(segments), ...checkSegmentLengths(segments, cellCm, GRID_STEP_N),
-    ...checkNodeDistances(segments, cellCm, GRID_STEP_N),
+    ...checkNodes(segments), ...checkSegmentLengths(segments, unitsPerCm),
+    ...checkNodeDistances(segments, unitsPerCm),
   ];
   const geometryScale=sharedGeometry&&sharedGeometry.status!=='lightweight'?sharedGeometry.coordinateScale||1:1;
   let nodes: ReturnType<typeof multiWallNodesForGeometry> | null =
@@ -129,7 +130,7 @@ export function junctionLimitViolations(
   if (!nodes) {
     try {
       nodes = multiWallNodesForGeometry(
-        space.rooms || [], space.walls || [], [], GRID_STEP_N, cellCm, GRID_STEP_N, 1,
+        space.rooms || [], space.walls || [], [], GRID_STEP_N, unitsPerCm, 1,
       );
     } catch { nodes = null; }
   }
@@ -143,7 +144,7 @@ export function junctionLimitViolations(
   if (!roomGeometry && !lightweight && nodes?.nodes.length) {
     try {
       const geometry = wallBodiesGeometry(
-        space.rooms || [], space.walls || [], [], [], GRID_STEP_N, cellCm, GRID_STEP_N, 1,
+        space.rooms || [], space.walls || [], [], [], GRID_STEP_N, unitsPerCm, 1,
       );
       roomGeometry = geometry?.status === 'ok' || geometry?.status === 'degraded-extra'
         ? geometry.roomGeom : null;
@@ -155,12 +156,12 @@ export function junctionLimitViolations(
     let inner: number[][] | null = null;
     try {
       inner = innerContourForRoom(
-        space.rooms || [], roomId, space.walls || [], [], GRID_STEP_N, cellCm, GRID_STEP_N, 1,
+        space.rooms || [], roomId, space.walls || [], [], GRID_STEP_N, unitsPerCm, 1,
         lightweight ? null : roomGeometry ?? undefined, nodes,
         completeGeometry?.subtractRoomMasonry,
       );
     } catch { inner = null; }
-    violations.push(...checkRoomClearance(roomId, inner, cellCm, GRID_STEP_N));
+    violations.push(...checkRoomClearance(roomId, inner, unitsPerCm));
     // Do not swallow an observer failure: candidate callers must retain their
     // existing fail-closed check_failed path instead of authorizing a write.
     completeGeometry?.onRoomInnerContour?.(roomId, inner);
@@ -192,8 +193,8 @@ const key = (point: number[]): string =>
 const length = (a: number[], b: number[]): number => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 /** Normalised units per centimetre for a space (`cell_cm` on a grid pitch). */
-export const cmToUnits = (cm: number, cellCm: number, gridPitch: number): number =>
-  (cm / (cellCm || 1)) * gridPitch;
+export const cmToUnits = (cm: number, unitsPerCm: number): number =>
+  cm * unitsPerCm;
 
 const angleBetween = (from: number[], to: number[]): number =>
   Math.atan2(to[1] - from[1], to[0] - from[0]);
@@ -324,8 +325,7 @@ export function collinearRunLengthUnits(
 /** П3: a wall is at least 20 cm and never shorter than its own thickness. */
 export function checkSegmentLengths(
   segments: readonly LimitSegment[],
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   { minLengthCm = MIN_SEGMENT_LENGTH_CM } = {},
 ): JunctionLimitViolation[] {
   const violations: JunctionLimitViolation[] = [];
@@ -333,7 +333,7 @@ export function checkSegmentLengths(
   const byNode = buildNodeIndex(usable);
   for (const segment of usable) {
     const units = collinearRunLengthUnits(segment, usable, byNode);
-    const cm = (units / gridPitch) * (cellCm || 1);
+    const cm = units / unitsPerCm;
     const limit = Math.max(minLengthCm, Number(segment.cm) > 0 ? Number(segment.cm) : 0);
     if (cm < limit - 1e-9) {
       violations.push({
@@ -363,8 +363,7 @@ const distanceToSegment = (point: number[], a: number[], b: number[]): number =>
  */
 export function checkNodeDistances(
   segments: readonly LimitSegment[],
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   { minDistanceCm = MIN_NODE_DISTANCE_CM } = {},
 ): JunctionLimitViolation[] {
   const usable = usableSegments(segments);
@@ -373,7 +372,7 @@ export function checkNodeDistances(
     nodes.set(key(segment.a), segment.a);
     nodes.set(key(segment.b), segment.b);
   }
-  const minUnits = cmToUnits(minDistanceCm, cellCm, gridPitch);
+  const minUnits = cmToUnits(minDistanceCm, unitsPerCm);
   const size = minUnits > EPS ? minUnits : 1;
   const cellOf = (x: number, y: number): string =>
     `${Math.floor(x / size)},${Math.floor(y / size)}`;
@@ -418,7 +417,7 @@ export function checkNodeDistances(
           if (distance < minUnits - 1e-9) {
             violations.push({
               rule: 'distance', subject: `${nodeKey} ↔ ${otherKey}`,
-              actual: (distance / gridPitch) * (cellCm || 1), limit: minDistanceCm,
+              actual: distance / unitsPerCm, limit: minDistanceCm,
             });
           }
         }
@@ -435,7 +434,7 @@ export function checkNodeDistances(
       if (distance < minUnits - 1e-9) {
         violations.push({
           rule: 'distance', subject: `${nodeKey} → ${String(segment.id || key(segment.a))}`,
-          actual: (distance / gridPitch) * (cellCm || 1), limit: minDistanceCm,
+          actual: distance / unitsPerCm, limit: minDistanceCm,
         });
       }
     }
@@ -447,8 +446,7 @@ export function checkNodeDistances(
 export function checkRoomClearance(
   roomId: string,
   innerContour: number[][] | null | undefined,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   { minClearanceCm2 = MIN_ROOM_CLEARANCE_CM2 } = {},
 ): JunctionLimitViolation[] {
   const points = (innerContour || []).filter(finitePoint);
@@ -456,7 +454,7 @@ export function checkRoomClearance(
     const next = points[(index + 1) % points.length];
     return sum + (point[0] * next[1] - next[0] * point[1]);
   }, 0)) / 2;
-  const cmPerUnit = (cellCm || 1) / gridPitch;
+  const cmPerUnit = 1 / unitsPerCm;
   const areaCm2 = areaUnits * cmPerUnit * cmPerUnit;
   if (areaCm2 < minClearanceCm2 - 1e-9) {
     return [{

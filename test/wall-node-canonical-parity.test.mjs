@@ -29,7 +29,7 @@ const sameMaterial = (actual, expected, label) => {
 const connected = commitWallSegmentModel(JSON.parse(readFileSync(
   new URL('./fixtures/834-node-connected.json', import.meta.url)))).config;
 const argumentsFor = preview => [preview.model.rooms, preview.input.walls, preview.input.openCuts,
-  preview.input.roomOpenings, GRID_STEP_N, preview.input.cellCm, GRID_PITCH, NORM_W, preview.input.physicalBodies];
+  preview.input.roomOpenings, GRID_STEP_N, preview.input.unitsPerCm, NORM_W, preview.input.physicalBodies];
 
 test('834 invocation-local exterior inputs retain canonical mapped and plain-bound geometry', () => {
   const prepared = buildNodePreview(connected.spaces[0]), args = argumentsFor(prepared);

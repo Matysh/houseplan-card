@@ -11,7 +11,7 @@ const closed = (points) => [...points, points[0]];
 const square = closed([[0, 0], [100, 0], [100, 100], [0, 100]]);
 
 test('round column facets follow the camera and wall height, square edges stay independent', () => {
-  const circle = columnBody({shape:'circle', center:[180,70], cm:40}, 5, 8);
+  const circle = columnBody({shape:'circle', center:[180,70], cm:40}, (8 / 5));
   for (const turn of [0,90,180,270]) for (const height of [84,105]) {
     const camera = isoCameraFor(turn);
     const geometry = buildIsoWallGeometry([[square],[closed(circle)]], camera, height, [circle]);
@@ -58,7 +58,7 @@ test('canonical adjacent room union has no edge on its shared boundary', () => {
     { id: 'left', poly: [[0, 0], [100, 0], [100, 100], [0, 100]] },
     { id: 'right', poly: [[100, 0], [200, 0], [200, 100], [100, 100]] },
   ];
-  const geometry = floorFootprintGeometry(rooms, [], [], 20, 250, 40, 1);
+  const geometry = floorFootprintGeometry(rooms, [], [], 20, (40 / 250), 1);
   const floor = buildIsoFloorGeometry(geometry, 10);
   assert.equal(floor.componentCount, 1);
   assert.equal(floor.edgeCount, 4);

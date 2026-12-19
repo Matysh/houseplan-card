@@ -2,6 +2,7 @@ import { GRID_PITCH, NORM_W } from './canvas-constants';
 
 /** The persisted plan span in centimetres. These conversions never snap. */
 export const CM_PER_PLAN_UNIT = 240;
+export const PLAN_UNITS_PER_CM = 1 / CM_PER_PLAN_UNIT;
 export const RENDER_UNITS_PER_CM = NORM_W / CM_PER_PLAN_UNIT;
 
 export function planLengthFromCm(cm: number): number {
@@ -39,7 +40,7 @@ export function centimetresPerCell(space: unknown, legacyDefault = LEGACY_CELL_C
   return source.coordinate_version === 1 ? 1 : legacyCellCentimetres(source.cell_cm, legacyDefault);
 }
 
-/** Physical geometry uses the fixed projection pitch, never the displayed dot spacing. */
+/** Compatibility projection for old read-only scenes and external/legacy formats. */
 export function centimetresToRender(cm: number, cellCm: number, pitch = GRID_PITCH): number {
   return cm / cellCm * pitch;
 }

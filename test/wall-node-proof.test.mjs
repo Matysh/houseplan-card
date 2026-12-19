@@ -34,7 +34,7 @@ const compare = space => {
   for (const room of preview.model.rooms) {
     const captured = preview.renderRoomContours.get(room.id);
     const original = innerContourForRoom(preview.model.rooms, room.id, preview.input.walls,
-      preview.input.openCuts, GRID_STEP_N, preview.input.cellCm, GRID_PITCH, NORM_W,
+      preview.input.openCuts, GRID_STEP_N, preview.input.unitsPerCm, NORM_W,
       preview.geometry.roomGeom, preview.geometry.multiWallNodes);
     assert.equal(!!captured, !!original, 'null/collapsed contours preserve the renderer fallback');
     if (captured && original) {
@@ -137,7 +137,7 @@ test('834 captured floors retain nested room holes while physical door cuts stay
 test('834 Select-only covered-quad optimization preserves the ordinary View boolean material', () => {
   const { model, input } = buildNodePreview(connected.spaces[0]);
   const args = [model.rooms, input.walls, input.openCuts, input.roomOpenings,
-    GRID_STEP_N, input.cellCm, GRID_PITCH, NORM_W, input.physicalBodies];
+    GRID_STEP_N, input.unitsPerCm, NORM_W, input.physicalBodies];
   const canonical = wallBodiesGeometry(...args);
   let calls = 0, skipped = 0;
   const optimized = wallBodiesGeometry(...args, { coveredQuad: (quad, body) => {

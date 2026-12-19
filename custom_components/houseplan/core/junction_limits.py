@@ -26,7 +26,7 @@ from typing import Any as Any
 
 from .coordinate_canonicalization import COORDINATE_FACTOR as COORDINATE_FACTOR
 from .coordinate_canonicalization import LATTICE_GRID_N as LATTICE_GRID_N
-from .coordinate_units import coordinate_cm
+from .coordinate_units import CM_PER_PLAN_UNIT, source_plan_span_cm
 from .wall_removal_proof import (
     graph_only_removes_wall_material as graph_only_removes_wall_material,
 )
@@ -97,8 +97,8 @@ def _length(a: list[float], b: list[float]) -> float:
     return math.hypot(b[0] - a[0], b[1] - a[1])
 
 
-def cm_to_units(cm: float, cell_cm: float, grid_pitch: float = GRID_STEP_N) -> float:
-    return (cm / (cell_cm or 1)) * grid_pitch
+def cm_to_units(cm: float, units_per_cm: float = GRID_STEP_N) -> float:
+    return cm * units_per_cm
 
 
 def limit_segments(space: dict[str, Any]) -> list[dict[str, Any]]:
@@ -238,14 +238,14 @@ def collinear_run_length_units(
     return total
 
 def check_segment_lengths(
-    segments: list[dict[str, Any]], cell_cm: float, grid_pitch: float = GRID_STEP_N,
+    segments: list[dict[str, Any]], units_per_cm: float = GRID_STEP_N,
 ) -> list[tuple[str, str, float, float]]:
     """П3: a wall is at least 20 cm and never shorter than its own thickness."""
     violations: list[tuple[str, str, float, float]] = []
     by_node = _build_node_index(segments)
     for segment in segments:
         units = collinear_run_length_units(segment, segments, by_node)
-        cm = (units / grid_pitch) * (cell_cm or 1)
+        cm = units / units_per_cm
         thickness = float(segment.get("cm") or 0)
         limit = max(MIN_SEGMENT_LENGTH_CM, thickness if thickness > 0 else 0.0)
         if cm < limit - 1e-9:
@@ -265,7 +265,7 @@ def _distance_to_segment(point: list[float], a: list[float], b: list[float]) -> 
 
 
 def check_node_distances(
-    segments: list[dict[str, Any]], cell_cm: float, grid_pitch: float = GRID_STEP_N,
+    segments: list[dict[str, Any]], units_per_cm: float = GRID_STEP_N,
 ) -> list[tuple[str, str, float, float]]:
     """П4: non-incident nodes and node-to-foreign-wall clearance.
 
@@ -280,7 +280,7 @@ def check_node_distances(
     for segment in segments:
         nodes[_key(segment["a"])] = segment["a"]
         nodes[_key(segment["b"])] = segment["b"]
-    min_units = cm_to_units(MIN_NODE_DISTANCE_CM, cell_cm, grid_pitch)
+    min_units = cm_to_units(MIN_NODE_DISTANCE_CM, units_per_cm)
     size = min_units if min_units > _EPS else 1.0
 
     node_grid: dict[tuple[int, int], list[Any]] = {}
@@ -314,7 +314,7 @@ def check_node_distances(
                     if distance < min_units - 1e-9:
                         violations.append((
                             "distance", f"{node_key} ↔ {other_key}",
-                            (distance / grid_pitch) * (cell_cm or 1),
+                            distance / units_per_cm,
                             MIN_NODE_DISTANCE_CM,
                         ))
         for segment in segment_grid.get((cx, cy), ()):
@@ -329,7 +329,7 @@ def check_node_distances(
                 violations.append((
                     "distance",
                     f"{node_key} → {segment.get('id') or _key(segment['a'])}",
-                    (distance / grid_pitch) * (cell_cm or 1),
+                    distance / units_per_cm,
                     MIN_NODE_DISTANCE_CM,
                 ))
     return violations
@@ -337,13 +337,12 @@ def check_node_distances(
 def space_violations(space: dict[str, Any]) -> list[tuple[str, str, float, float]]:
     """П1–П4 over one space, in the frontend's order."""
     segments = limit_segments(space)
-    # P1–P4 historically assumed 1 cm on unversioned input missing a scale.
-    # Using the display default of 5 here would change junction acceptance.
-    cell_cm = float(coordinate_cm(space, legacy_default=1) or 1)
+    # Old snapshots without scale already used the canonical span here.
+    units_per_cm = 1 / (source_plan_span_cm(space, legacy_default=1) or CM_PER_PLAN_UNIT)
     return [
         *check_nodes(segments),
-        *check_segment_lengths(segments, cell_cm),
-        *check_node_distances(segments, cell_cm),
+        *check_segment_lengths(segments, units_per_cm),
+        *check_node_distances(segments, units_per_cm),
     ]
 
 
@@ -493,7 +492,7 @@ def removes_only_limit_segments(previous: dict[str, Any] | None, candidate: dict
 
     if previous is None:
         return False
-    if coordinate_cm(previous) != coordinate_cm(candidate):
+    if source_plan_span_cm(previous) != source_plan_span_cm(candidate):
         return False
     old_graph, new_graph = previous.get("plan_graph"), candidate.get("plan_graph")
     if old_graph is not None or new_graph is not None:

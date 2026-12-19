@@ -236,8 +236,8 @@ const thickTopWalls = (cm) => setWallThickness(
   [], ROOM.poly[0], ROOM.poly[1], cm, GRID_STEP_N, NORM_W,
 );
 const THICK_SURFACES = roomSurfaces([ROOM], thickTopWalls(20));
-const HALF_10 = wallCmToUnits(10, 5, GRID_PITCH) / 2;
-const HALF_20 = wallCmToUnits(20, 5, GRID_PITCH) / 2;
+const HALF_10 = wallCmToUnits(10, (GRID_PITCH / 5)) / 2;
+const HALF_20 = wallCmToUnits(20, (GRID_PITCH / 5)) / 2;
 const TOP_20 = 100 + HALF_20;
 
 test('the magnet presses the BACK edge onto the wall and turns the piece to it', () => {

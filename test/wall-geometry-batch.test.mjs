@@ -139,7 +139,7 @@ test('834 connected floor batched corners/openings match independent sequential 
     const { model, input } = actual;
     const expected = { geometry: withWallBooleanBaseline(sequential, false, () => wallBodiesGeometry(
       model.rooms, input.walls, input.openCuts, input.roomOpenings,
-      GRID_STEP_N, input.cellCm, GRID_PITCH, NORM_W, input.physicalBodies,
+      GRID_STEP_N, input.unitsPerCm, NORM_W, input.physicalBodies,
       { coveredQuad: wallQuadCovered,
         clipCorners: (body, pieces, bound) => unionClippedWallCornersSequential(body, pieces, bound()) },
     )) };

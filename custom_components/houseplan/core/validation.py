@@ -30,7 +30,7 @@ from .coordinate_canonicalization import canonicalize_number as canonicalize_num
 from .coordinate_canonicalization import canonicalize_position as canonicalize_position
 from .coordinate_units import CELL_CM_MAX as CELL_CM_MAX
 from .coordinate_units import CELL_CM_MIN as CELL_CM_MIN
-from .coordinate_units import coordinate_cm
+from .coordinate_units import source_plan_span_cm
 from .decor_assets import ASSET_ID_RE, BACKGROUND_IMAGE_SLOTS
 from .furniture_workstation import (
     validate_workstation_shape,
@@ -954,7 +954,7 @@ def validate_partition_opening_hosts(
         if ("plan_graph" in space and old_space is not None
                 and space["plan_graph"] == old_space.get("plan_graph")
                 and space.get("openings", []) == old_space.get("openings", [])
-                and coordinate_cm(space) == coordinate_cm(old_space)):
+                and source_plan_span_cm(space) == source_plan_span_cm(old_space)):
             continue
         old_openings = {
             str(opening.get("id")): opening
@@ -1017,7 +1017,7 @@ def validate_partition_opening_hosts(
                     and host.get("kind") == "wall"
                     and host.get("id") not in partitions
                     and host.get("id") in room_wall_ids
-                    and coordinate_cm(space) == coordinate_cm(old_space)
+                    and source_plan_span_cm(space) == source_plan_span_cm(old_space)
                     and (same_partition_wall_promotion(
                         promotion_old, opening, old_partitions.get(str(old_host.get("id", ""))),
                         walls.get(str(host.get("id", ""))),
@@ -1032,7 +1032,7 @@ def validate_partition_opening_hosts(
                 )
                 same_graph_run = (
                     residual_rehost and old_space is not None
-                    and coordinate_cm(space) == coordinate_cm(old_space)
+                    and source_plan_span_cm(space) == source_plan_span_cm(old_space)
                     and _same_unchanged_graph_host_run(continuity, old_continuity, host, old_host)
                 )
                 proved = same_partition or same_graph_run or same_wall or (
@@ -1085,9 +1085,9 @@ def validate_partition_opening_hosts(
             )
             if not strict:
                 continue
-            cell_cm = float(coordinate_cm(space))
+            plan_span_cm = source_plan_span_cm(space)
             margin_cm = float(partition["cm"]) / 2
-            margin = margin_cm / cell_cm / NORMALIZED_CANVAS_CELLS
+            margin = margin_cm / plan_span_cm
             half = float(opening["length"]) / 2
             if (along - half < margin - 1e-9
                     or along + half > span - margin + 1e-9):
@@ -2273,7 +2273,7 @@ def _space_geometry_invariants(value: dict) -> dict:
         except GraphError as error:
             raise vol.Invalid(error.reason) from error
     for opening in value.get("openings", []):
-        validate_opening_section_widths(opening, coordinate_cm(value))
+        validate_opening_section_widths(opening, source_plan_span_cm(value))
         host = opening.get("host")
         if host is None:
             continue

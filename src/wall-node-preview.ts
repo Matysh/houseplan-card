@@ -1,5 +1,5 @@
 /** Local production geometry: remote, unchanged rooms never enter a pointer pass. */
-import { centimetresPerCell } from './physical-coordinates';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import { svg, type TemplateResult } from 'lit';
 import { GRID_PITCH, GRID_STEP_N, NORM_W, spaceModels } from './space-geometry';
 import { islandsOf, outlineWithout, roomPoly } from './logic';
@@ -46,8 +46,8 @@ export function nodeMoveLocalSpaces(before: NodeMoveSpace, next: NodeMoveSpace):
   const points = [...changed.flatMap(w => [w.a, w.b]), ...oldWalls.filter(w => changedIds.has(w.id)).flatMap(w => [w.a, w.b]),
     ...owners.flatMap(r => r.poly || [])];
   if (!points.length) return [before, next];
-  const cm = centimetresPerCell(before);
-  const pad = (Math.max(0, ...oldWalls.map(w => w.cm), ...newWalls.map(w => w.cm)) + 5) / cm * GRID_STEP_N;
+  const unitsPerCm = viewCoordinateBasis(before).sceneUnitsPerCm / NORM_W;
+  const pad = (Math.max(0, ...oldWalls.map(w => w.cm), ...newWalls.map(w => w.cm)) + 5) * unitsPerCm;
   const region = bounds(points, pad);
   const rooms = [...before.rooms, ...next.rooms], bodies = [...oldWalls, ...newWalls];
   const roomBoxes = new Map(rooms.filter(r => r.poly?.length).map(r => [r, bounds(r.poly!, pad)]));
@@ -55,7 +55,7 @@ export function nodeMoveLocalSpaces(before: NodeMoveSpace, next: NodeMoveSpace):
   const roomIds = new Set(rooms.filter(r => r.poly?.length
     && overlap(bounds(r.poly), region)).map(r => r.id));
   const bodyIds = new Set([...oldWalls, ...newWalls].filter(w => changedIds.has(w.id)
-    || overlap(bounds([w.a, w.b], w.cm / cm * GRID_STEP_N), region)).map(w => w.id));
+    || overlap(bounds([w.a, w.b], w.cm * unitsPerCm), region)).map(w => w.id));
   // Complete-body closure retains the unchanged far-end junction context too.
   // Separate boxes, rather than their global rectangle, avoid selecting remote
   // buildings merely because they sit between two ends of a long component.
@@ -96,7 +96,7 @@ export function nodeMoveLocalSpaces(before: NodeMoveSpace, next: NodeMoveSpace):
       const own = bounds([w.a, w.b], pad); return boxes.some(box => overlap(own, box));
     }),
     wall_columns: Array.isArray(space.wall_columns) ? space.wall_columns.filter((column: { center: number[]; cm: number }) =>
-      !Array.isArray(column.center) || boxes.some(box => overlap(bounds([column.center], column.cm / cm * GRID_STEP_N), box))) : space.wall_columns,
+      !Array.isArray(column.center) || boxes.some(box => overlap(bounds([column.center], column.cm * unitsPerCm), box))) : space.wall_columns,
     openings: space.openings?.filter(o => o.host ? bodyIds.has(o.host.id) : boxes.some(box => overlap(bounds([[o.x, o.y]]), box))),
   };};
   return [select(before), select(next)];
@@ -106,7 +106,7 @@ export function buildNodePreview(space: NodeMoveSpace) {
   const model = spaceModels({ spaces: [space] } as ServerConfig)[0];
   const input = prepareSpacePhysicalGeometryInputs(space, model);
   const geometry = wallBodiesGeometry(model.rooms, input.walls, input.openCuts, input.roomOpenings,
-    GRID_STEP_N, input.cellCm, GRID_PITCH, NORM_W, input.physicalBodies,
+    GRID_STEP_N, input.unitsPerCm, NORM_W, input.physicalBodies,
     { mergeEdgeBodies: unionNodeEdgeBodies,
       coveredQuad: wallQuadCovered, clipCorners: unionClippedWallCorners, subtractOpenings: subtractNodeOpeningCuts,
       reuseExterior: true });
@@ -144,11 +144,12 @@ export function nodePreviewScene(before: NodePreviewGeometry, next: NodePreviewG
   options: { px: number; color: string; fill: string; opacity: number; amount(o: OpeningCfg): number;
     visual?(o: OpeningCfg): ResolvedOpeningVisual }): NodePreviewScene {
   const { model, input, geometry } = next;
+  const legacyVisualCellCm = GRID_PITCH / input.unitsPerCm;
   const united = wallBodiesGeometryPath(geometry);
   const solid = wallBodyNeedsSolid(geometry.depthUnits, options.px)
-    || wallHatchNeedsSolid(wallHatchStepUnits(input.cellCm), options.px);
+    || wallHatchNeedsSolid(wallHatchStepUnits(legacyVisualCellCm), options.px);
   const edgeCuts = wallEdgeBodies(model.rooms, input.walls, input.openCuts,
-    GRID_STEP_N, input.cellCm, GRID_PITCH, NORM_W).map(w => [...w.a, ...w.b]);
+    GRID_STEP_N, input.unitsPerCm, NORM_W).map(w => [...w.a, ...w.b]);
   const zero = model.rooms.flatMap(r => {
     const p = roomPoly(r); return p ? outlineWithout(p, [...input.openCuts,
       ...edgeCuts], GRID_PITCH * .02) : [];
@@ -157,7 +158,7 @@ export function nodePreviewScene(before: NodePreviewGeometry, next: NodePreviewG
     const own = roomPoly(r) || [];
     const inner = r.id ? (next.renderRoomContours.has(r.id) ? next.renderRoomContours.get(r.id)
       : innerContourForRoom(model.rooms, r.id, input.walls, input.openCuts,
-        GRID_STEP_N, input.cellCm, GRID_PITCH, NORM_W, geometry.roomGeom, geometry.multiWallNodes)) || own : own;
+        GRID_STEP_N, input.unitsPerCm, NORM_W, geometry.roomGeom, geometry.multiWallNodes)) || own : own;
     const holes = islandsOf(inner, model.rooms.filter(o => o !== r).flatMap(o => roomPoly(o) ? [roomPoly(o)!] : []));
     const clean = cleanFloorForRoom({ room: r, floor: inner, space: model, floorKey: () => model.id,
       resizePreview: true, cache: new Map(), physicalBodies: () => input.physicalBodies });
@@ -170,7 +171,7 @@ export function nodePreviewScene(before: NodePreviewGeometry, next: NodePreviewG
     rooms: svg`${roomShapes}`,
     walls: svg`<g class="wallbodies" style="mask:url(#hp-node-ghost-mask)">
       ${united?.paths.map(c => svg`<path d=${c.d} fill=${options.fill} fill-opacity=${options.opacity} fill-rule="evenodd"/>
-        <path d=${c.d} fill=${solid ? 'none' : 'url(#hp-wall-hatch)'} fill-rule="evenodd" stroke=${options.color} stroke-width=${gridVisualUnits(.6, input.cellCm)}/>`)}
+        <path d=${c.d} fill=${solid ? 'none' : 'url(#hp-wall-hatch)'} fill-rule="evenodd" stroke=${options.color} stroke-width=${gridVisualUnits(.6, legacyVisualCellCm)}/>`)}
       ${zero.map(s => svg`<path d=${`M${s[0]} ${s[1]}L${s[2]} ${s[3]}`} fill="none" stroke=${options.color} stroke-width="1" vector-effect="non-scaling-stroke"/>`)}
       <g class=${`zero-walls ${bodyless.style}`} style=${`--zero-wall-stroke:${options.color}`}>
       ${bodyless.lines.map(line => svg`<line class="zero-wall" x1=${line[0]} y1=${line[1]} x2=${line[2]} y2=${line[3]}/>`)}
@@ -189,9 +190,9 @@ export function nodePreviewScene(before: NodePreviewGeometry, next: NodePreviewG
           transform=${`translate(${o.rx} ${o.ry}) rotate(${o.angle})`}>${renderOpeningVisibleGeometry({
             type: o.type, length: o.rlen, angle: o.angle, amount: options.amount(o),
             visual: options.visual?.(o), sensorDriven: !!o.contact,
-            handleSides: openingWindowHandleSides(o, model.rooms, face.cm, input.cellCm, GRID_PITCH),
+            handleSides: openingWindowHandleSides(o, model.rooms, face.cm, legacyVisualCellCm, GRID_PITCH),
             flipH: !!o.flip_h, flipV: !!o.flip_v, base: options.color, tone: options.color,
-            cellCm: input.cellCm, gridPitch: GRID_PITCH, face,
+            cellCm: legacyVisualCellCm, gridPitch: GRID_PITCH, face,
             swingDepth: openingSwingDepth(o, geometry.openingIndex),
           })}</g>`;
       })}</g>`,

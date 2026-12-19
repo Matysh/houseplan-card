@@ -29,7 +29,7 @@ const noisySixRoomFloor = [
 ];
 
 test('partition body keeps the centreline and requested physical width', () => {
-  const body = partitionBody([0, 0], [1, 0], 10, 5, 0.25);
+  const body = partitionBody([0, 0], [1, 0], 10, (0.25 / 5));
   assert.ok(body);
   closeTo(body[0][1], 0.25);
   closeTo(body[2][1], -0.25);
@@ -56,9 +56,9 @@ test('partition body uses the same full, partial and closed light aperture', () 
   };
   const full = { hostId: 'host', a: [4, 0], b: [6, 0], depth: 2 };
   const half = scalePartitionOpeningCut(full, 0.5);
-  const fullBodies = physicalBodyParts(space, 5, 1, 1e-6, [full]).all;
-  const halfBodies = physicalBodyParts(space, 5, 1, 1e-6, [half]).all;
-  const closedBodies = physicalBodyParts(space, 5, 1, 1e-6, []).all;
+  const fullBodies = physicalBodyParts(space, (1 / 5), 1e-6, [full]).all;
+  const halfBodies = physicalBodyParts(space, (1 / 5), 1e-6, [half]).all;
+  const closedBodies = physicalBodyParts(space, (1 / 5), 1e-6, []).all;
 
   assert.equal(pointInOpaquePlanBody([5, 0], [], fullBodies), false, 'full slot centre');
   assert.equal(pointInOpaquePlanBody([5.75, 0], [], fullBodies), false, 'full slot shoulder');
@@ -77,7 +77,7 @@ test('joined partitions fill straight and oblique endpoint teeth without changin
       { id: 'oblique-arm', a: [3, 0], b: [5, -1], cm: 10 },
     ],
   };
-  const frame = physicalBodySet(base, 5, 0.25);
+  const frame = physicalBodySet(base, (0.25 / 5));
   assert.ok(frame.patches.length >= 2, 'each non-collinear endpoint node gains a bounded patch');
   assert.equal(pointInPhysicalGeometry([0.2, -0.2], frame.geometry), true,
     'the missing outer quadrant at the right angle is solid');
@@ -89,7 +89,7 @@ test('joined partitions fill straight and oblique endpoint teeth without changin
     partitions: [...base.partitions].reverse().map((segment) => ({
       ...segment, a: segment.b, b: segment.a,
     })),
-  }, 5, 0.25);
+  }, (0.25 / 5));
   closeTo(geometryArea(frame.geometry), geometryArea(reversed.geometry), 1e-8);
 });
 
@@ -101,8 +101,8 @@ test('runtime physical parts preserve joined bodies without materializing union 
       { id: 'vertical', a: [0, 0], b: [0, 2], cm: 10 },
     ],
   };
-  const parts = physicalBodyParts(space, 5, 0.25);
-  const set = physicalBodySet(space, 5, 0.25);
+  const parts = physicalBodyParts(space, (0.25 / 5));
+  const set = physicalBodySet(space, (0.25 / 5));
   assert.equal(Object.hasOwn(parts, 'geometry'), false,
     'the production parts API must not hide an eager polygon union');
   assert.deepEqual(parts, {
@@ -124,7 +124,7 @@ test('endpoint-on-line T join is computed without splitting or mutating source r
     ],
   };
   const before = JSON.stringify(space);
-  const frame = physicalBodySet(space, 5, 0.25);
+  const frame = physicalBodySet(space, (0.25 / 5));
   assert.ok(frame.patches.length >= 2, 'independent-wall branches share the T primitive');
   assert.equal(pointInPhysicalGeometry([0.2, -0.1], frame.geometry), true);
   assert.equal(pointInPhysicalGeometry([1.2, -0.1], frame.geometry), true);
@@ -133,10 +133,10 @@ test('endpoint-on-line T join is computed without splitting or mutating source r
 
 test('column size means square side or circle diameter', () => {
   const square = columnBody(
-    { id: 'sq', shape: 'square', center: [1, 1], cm: 20, angle: 45 }, 5, 0.25,
+    { id: 'sq', shape: 'square', center: [1, 1], cm: 20, angle: 45 }, (0.25 / 5),
   );
   const circle = columnBody(
-    { id: 'ci', shape: 'circle', center: [1, 1], cm: 20 }, 5, 0.25,
+    { id: 'ci', shape: 'circle', center: [1, 1], cm: 20 }, (0.25 / 5),
   );
   closeTo(Math.hypot(square[0][0] - square[1][0], square[0][1] - square[1][1]), 1);
   closeTo(Math.hypot(circle[0][0] - 1, circle[0][1] - 1), 0.5);
@@ -276,7 +276,7 @@ test('overlapping physical bodies are subtracted from floor only once', () => {
 
 test('96-sided circle area error stays below 0.2 percent', () => {
   const circle = columnBody(
-    { id: 'circle', shape: 'circle', center: [0, 0], cm: 100 }, 5, 0.25,
+    { id: 'circle', shape: 'circle', center: [0, 0], cm: 100 }, (0.25 / 5),
   );
   const got = geometryArea([[[...circle, circle[0]]]]);
   const radius = 2.5;
@@ -323,8 +323,8 @@ test('empty boolean masonry falls back to light-policy partition bodies', () => 
     partitions: [{ id: 'host', a: [0, 0], b: [10, 0], cm: 10 }],
   };
   const hostedSlot = { hostId: 'host', a: [4, 0], b: [6, 0], depth: 2 };
-  const drawnBodies = physicalBodyParts(space, 5, 1, 1e-6, [hostedSlot]).all;
-  const opaqueWindowBodies = physicalBodyParts(space, 5, 1, 1e-6, []).all;
+  const drawnBodies = physicalBodyParts(space, (1 / 5), 1e-6, [hostedSlot]).all;
+  const opaqueWindowBodies = physicalBodyParts(space, (1 / 5), 1e-6, []).all;
   const source = [5, 0];
 
   assert.equal(pointInOpaquePlanBody(source, [], drawnBodies), false,
@@ -355,7 +355,7 @@ const resizeBodies = () => physicalBodyParts({
     // overlaps the partition p1
     { id: 'c2', shape: 'square', center: [450, 500], cm: 20, angle: 0 },
   ],
-}, 5, 50, 0.01, [
+}, (50 / 5), 0.01, [
   // a door hosted by p1 cuts its body in two
   { hostId: 'p1', a: [180, 500], b: [240, 500], depth: 200 },
 ]).all;

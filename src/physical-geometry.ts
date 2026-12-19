@@ -1,5 +1,4 @@
 /** Geometry shared by independent walls and columns. */
-import { centimetresToRender, legacyCellCentimetres } from './physical-coordinates';
 import { difference, intersection, union } from 'polyclip-ts';
 import { polygonArea } from './logic';
 import { graphOpeningRun } from './graph-opening-run';
@@ -81,16 +80,16 @@ export function polyclipPathD(geom: any): string {
 
 /** A wall segment has flat ends. Canonical node joins are added by `physicalBodySet`. */
 export function partitionBody(
-  a: number[], b: number[], cm: number, cellCm: number, gridPitch: number,
+  a: number[], b: number[], cm: number, unitsPerCm: number,
 ): number[][] | null {
-  const half = wallCmToUnits(cm, cellCm, gridPitch) / 2;
+  const half = wallCmToUnits(cm, unitsPerCm) / 2;
   return linearWallBody({ a, b, halfDepth: half });
 }
 
 export function columnBody(
-  column: WallColumnCfg, cellCm: number, gridPitch: number,
+  column: WallColumnCfg, unitsPerCm: number,
 ): number[][] {
-  const size = centimetresToRender(clampColumnCm(column.cm), legacyCellCentimetres(cellCm), gridPitch);
+  const size = clampColumnCm(column.cm) * unitsPerCm;
   const cx = column.center[0], cy = column.center[1];
   if (column.shape === 'circle') {
     const r = size / 2;
@@ -108,10 +107,9 @@ export function columnBody(
 
 export function physicalBodies(
   space: Pick<SpaceModel, 'partitions' | 'wall_columns'>,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
 ): number[][][] {
-  return physicalBodyParts(space, cellCm, gridPitch).all;
+  return physicalBodyParts(space, unitsPerCm).all;
 }
 
 export interface PhysicalBodyParts {
@@ -226,15 +224,14 @@ function subtractWedgeFromBody(
 
 export function physicalBodyParts(
   space: Pick<SpaceModel, 'partitions' | 'wall_columns'>,
-  cellCm: number,
-  gridPitch: number,
-  epsilon = Math.max(gridPitch * 0.0002, 1e-9),
+  unitsPerCm: number,
+  epsilon = Math.max(unitsPerCm * 0.0002, 1e-9),
   partitionCuts: readonly PartitionOpeningCut[] = [],
 ): PhysicalBodyParts {
   const graphSource=wallGraphSource(space.partitions);
-  if(graphSource)return directIndependentParts(graphSource,gridPitch / cellCm,
-    (space.wall_columns||[]).map(column=>columnBody(column,cellCm,gridPitch)),partitionCuts,
-    (space.partitions||[]).flatMap(p=>{const body=linearWallBody({a:p.a,b:p.b,halfDepth:wallCmToUnits(p.cm,cellCm,gridPitch)/2});return body?[body]:[];}));
+  if(graphSource)return directIndependentParts(graphSource,unitsPerCm,
+    (space.wall_columns||[]).map(column=>columnBody(column,unitsPerCm)),partitionCuts,
+    (space.partitions||[]).flatMap(p=>{const body=linearWallBody({a:p.a,b:p.b,halfDepth:wallCmToUnits(p.cm,unitsPerCm)/2});return body?[body]:[];}));
   const partitionSegments: LinearWallSegment[] = [];
   const cutsByPartition = new Map<string, PartitionOpeningCut[]>();
   for (const cut of partitionCuts) {
@@ -253,7 +250,7 @@ export function physicalBodyParts(
     const segment = {
       a: partition.a,
       b: partition.b,
-      halfDepth: wallCmToUnits(partition.cm, cellCm, gridPitch) / 2,
+      halfDepth: wallCmToUnits(partition.cm, unitsPerCm) / 2,
     };
     if (!(segment.halfDepth > 0)) continue;
     const body = linearWallBody(segment);
@@ -281,7 +278,7 @@ export function physicalBodyParts(
     ));
   }
   const columns = (space.wall_columns || []).map((column) =>
-    columnBody(column, cellCm, gridPitch));
+    columnBody(column, unitsPerCm));
   // Join volumes are presentation masonry too. Leaving them uncut can bridge
   // an opening placed close to a T/endpoint even though its raw host body was
   // correctly split. Other crossing walls remain opaque through their own raw
@@ -295,11 +292,10 @@ export function physicalBodyParts(
 /** Explicit union consumer retained for geometry queries and pure tests. */
 export function physicalBodySet(
   space: Pick<SpaceModel, 'partitions' | 'wall_columns'>,
-  cellCm: number,
-  gridPitch: number,
-  epsilon = Math.max(gridPitch * 0.0002, 1e-9),
+  unitsPerCm: number,
+  epsilon = Math.max(unitsPerCm * 0.0002, 1e-9),
 ): PhysicalBodySet {
-  const parts = physicalBodyParts(space, cellCm, gridPitch, epsilon);
+  const parts = physicalBodyParts(space, unitsPerCm, epsilon);
   return { ...parts, geometry: unionBodies(parts.all) };
 }
 

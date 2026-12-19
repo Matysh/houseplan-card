@@ -68,7 +68,7 @@ export function patchPartitionEndpoint(
     const distance = (endpoint === 'a' ? 1 - opening.host.t : opening.host.t) * oldLength;
     const t = endpoint === 'a' ? 1 - distance / newLength : distance / newLength;
     const candidate = { ...opening, host: { kind: opening.host.kind, id: opening.host.id, t } };
-    const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, cellCm, GRID_PITCH).resolved;
+    const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved;
     if (!resolved) return null;
     updated.push(materializePartitionOpening(candidate, resolved, NORM_W, opening.angle + rotation));
   }
@@ -137,7 +137,7 @@ export function openingPropertiesCore(
   if (!target) return null;
   const rendered = { ...target, a: target.a.map(x => x * NORM_W), b: target.b.map(x => x * NORM_W) };
   const resolved = opening.host?.kind === 'partition'
-    ? resolvePartitionOpeningCompat(opening, [rendered], NORM_W, cellCm, GRID_PITCH).resolved : null;
+    ? resolvePartitionOpeningCompat(opening, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved : null;
   const x = resolved?.center[0] ?? opening.x * NORM_W, y = resolved?.center[1] ?? opening.y * NORM_W;
   return { x, y, angle: resolved?.angle ?? opening.angle, renderedLength: opening.length * NORM_W,
     ...(opening.host?.kind === 'partition' ? { host: opening.host } : {}),
@@ -197,7 +197,7 @@ export function patchOpeningProperties(
     const t = ((candidate.x * NORM_W - core.target.a[0]) * dx + (candidate.y * NORM_W - core.target.a[1]) * dy) / (dx * dx + dy * dy);
     if (field === 'gap') candidate.host = { kind: candidate.host.kind, id: candidate.host.id, t };
     const rendered = partitions.map(p => ({ ...p, a: p.a.map(n => n * NORM_W), b: p.b.map(n => n * NORM_W) }));
-    const resolved = resolvePartitionOpeningStrict(candidate, rendered, NORM_W, cellCm, GRID_PITCH).resolved;
+    const resolved = resolvePartitionOpeningStrict(candidate, rendered, NORM_W, (GRID_PITCH / cellCm)).resolved;
     return resolved ? materializePartitionOpening(candidate, resolved, NORM_W) : null;
   }
   const host = field === 'length' && opening.host ? { ...opening.host } : resolveRoomOpeningHost(candidate, walls);

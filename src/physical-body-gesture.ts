@@ -74,11 +74,11 @@ export class PhysicalBodyGestureRuntime {
     const { cellCm, gridPitch } = this.port.units();
     const candidates: PhysicalSelection[] = [];
     for (const column of [...model.wall_columns].reverse()) {
-      if (pointInPhysicalBody(point, columnBody(column, cellCm, gridPitch)))
+      if (pointInPhysicalBody(point, columnBody(column, (gridPitch / cellCm))))
         candidates.push({ kind: 'column', id: column.id });
     }
     for (const partition of [...model.partitions].reverse()) {
-      const body = partitionBody(partition.a, partition.b, partition.cm, cellCm, gridPitch);
+      const body = partitionBody(partition.a, partition.b, partition.cm, (gridPitch / cellCm));
       if (body && pointInPhysicalBody(point, body))
         candidates.push({ kind: 'partition', id: partition.id });
     }
@@ -189,7 +189,7 @@ export class PhysicalBodyGestureRuntime {
         for (const opening of stored.openings || []) {
           if (opening.host?.kind !== 'partition' || opening.host.id !== drag.id) continue;
           const resolved = resolvePartitionOpeningCompat(
-            opening, [moved], NORM_W, cellCm, gridPitch,
+            opening, [moved], NORM_W, (gridPitch / cellCm),
           ).resolved;
           if (resolved) Object.assign(opening, materializePartitionOpening(opening, resolved, NORM_W));
         }

@@ -44,8 +44,8 @@ test(`#1258 ${current ? 'graph' : 'legacy'} real commit deletes ${id} without to
 
 test('#1258 exact physical subset cannot exempt changed, inserted or rekeyed walls or a changed grid', () => {
   const before = source().spaces[0].partitions, survivor = before[1];
-  assert.equal(checkSegmentLengths(before, 5, 1 / 240).length, 0);
-  assert.equal(checkSegmentLengths([survivor], 5, 1 / 240)[0].rule, 'length');
+  assert.equal(checkSegmentLengths(before, (1 / 240 / 5)).length, 0);
+  assert.equal(checkSegmentLengths([survivor], (1 / 240 / 5))[0].rule, 'length');
   assert.equal(removesOnlyLimitSegments(before, [survivor], 5, 5), true);
   for (const change of [p => p.a[0] += 1 / 240, p => p.cm = 25, p => p.id = 'new']) {
     const next = structuredClone(survivor); change(next);

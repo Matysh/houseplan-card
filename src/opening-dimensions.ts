@@ -196,7 +196,7 @@ export function buildOpeningDimensionContext(
     if (!room?.id) continue;
     const profile = roomWallProfile(
       input.rooms, room.id, input.walls, input.openCuts,
-      input.pitch, input.cellCm, input.gridPitch, coordScale,
+      input.pitch, (input.gridPitch / input.cellCm), coordScale,
     );
     if (!profile || profile.poly.length < 3) continue;
     const inner = insetContour(profile.poly, profile.offsets);
@@ -217,7 +217,7 @@ export function buildOpeningDimensionContext(
   const boundaries: BoundaryBody[] = [];
   for (const edge of wallEdgeBodies(
     input.rooms, input.walls, input.openCuts,
-    input.pitch, input.cellCm, input.gridPitch, coordScale,
+    input.pitch, (input.gridPitch / input.cellCm), coordScale,
   )) {
     for (const body of bodyPieces(
       edge.a, edge.b, edge.depthUnits / 2, roomCuts, epsilon,
@@ -231,7 +231,7 @@ export function buildOpeningDimensionContext(
     cutsByPartition.set(cut.hostId, list);
   }
   for (const partition of input.partitions || []) {
-    const half = wallCmToUnits(partition.cm, input.cellCm, input.gridPitch) / 2;
+    const half = wallCmToUnits(partition.cm, (input.gridPitch / input.cellCm)) / 2;
     for (const body of bodyPieces(
       partition.a, partition.b, half,
       cutsByPartition.get(partition.id) || [], epsilon,

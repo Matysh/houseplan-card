@@ -22,7 +22,7 @@ const opening = (patch = {}) => ({
 });
 
 test('explicit host resolves authoritative centre, angle, depth and compatibility projection', () => {
-  const resolution = resolvePartitionOpening(opening(), [partition], 100, 5, 5);
+  const resolution = resolvePartitionOpening(opening(), [partition], 100, (5 / 5));
   assert.equal(resolution.reason, null);
   assert.deepEqual(resolution.resolved.center, [50, 0]);
   assert.equal(resolution.resolved.length, 30);
@@ -36,7 +36,7 @@ test('reversed host direction preserves directed t and canonical symbol angle', 
   const reversed = { ...partition, a: [100, 0], b: [0, 0] };
   const resolved = resolvePartitionOpening(opening({
     host: { kind: 'partition', id: 'p1', t: 0.25 },
-  }), [reversed], 100, 5, 5).resolved;
+  }), [reversed], 100, (5 / 5)).resolved;
   assert.deepEqual(resolved.center, [75, 0]);
   assert.equal(resolved.angle, 0);
   assert.equal(partitionOpeningFace(resolved, false).cm, 15);
@@ -53,16 +53,16 @@ test('missing, out-of-range and too-short hosts fail dark', () => {
 });
 
 test('strict writes reserve half the real wall depth while compat reads remain visible', () => {
-  assert.equal(partitionOpeningJambMargin(partition, 5, 5), 7.5);
+  assert.equal(partitionOpeningJambMargin(partition, (5 / 5)), 7.5);
   for (const type of ['door', 'window', 'gate', 'passage']) {
     const atBoundary = opening({ type, host: { kind: 'partition', id: 'p1', t: 0.225 } });
     const insideJamb = opening({ type, host: { kind: 'partition', id: 'p1', t: 0.224 } });
-    assert.ok(resolvePartitionOpeningStrict(atBoundary, [partition], 100, 5, 5).resolved);
+    assert.ok(resolvePartitionOpeningStrict(atBoundary, [partition], 100, (5 / 5)).resolved);
     assert.equal(
-      resolvePartitionOpeningStrict(insideJamb, [partition], 100, 5, 5).reason,
+      resolvePartitionOpeningStrict(insideJamb, [partition], 100, (5 / 5)).reason,
       'does-not-fit-jamb',
     );
-    assert.ok(resolvePartitionOpening(insideJamb, [partition], 100, 5, 5).resolved,
+    assert.ok(resolvePartitionOpening(insideJamb, [partition], 100, (5 / 5)).resolved,
       `compat/read policy must not orphan a stored near-end ${type}`);
   }
 });
@@ -73,7 +73,7 @@ test('strict jamb policy follows thickness, scale and host direction', () => {
       for (const [a, b] of [[[0, 0], [1000, 0]], [[1000, 1000], [0, 0]]]) {
         const host = { id: 'p1', a, b, cm };
         const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        const margin = partitionOpeningJambMargin(host, cellCm, gridPitch);
+        const margin = partitionOpeningJambMargin(host, (gridPitch / cellCm));
         const length = 200;
         const exactT = (length / 2 + margin) / span;
         const candidate = opening({
@@ -81,11 +81,11 @@ test('strict jamb policy follows thickness, scale and host direction', () => {
           host: { kind: 'partition', id: 'p1', t: exactT },
         });
         assert.ok(resolvePartitionOpeningStrict(
-          candidate, [host], 100, cellCm, gridPitch,
+          candidate, [host], 100, (gridPitch / cellCm),
         ).resolved, `${cm}/${cellCm}/${gridPitch} exact boundary`);
         assert.equal(resolvePartitionOpeningStrict({
           ...candidate, host: { ...candidate.host, t: exactT - 1e-5 },
-        }, [host], 100, cellCm, gridPitch).reason, 'does-not-fit-jamb');
+        }, [host], 100, (gridPitch / cellCm)).reason, 'does-not-fit-jamb');
       }
     }
   }
@@ -102,8 +102,8 @@ test('only direct hosted geometry changes opt an existing opening into strict va
 });
 
 test('partition body is split by its own full-depth slot only', () => {
-  const body = partitionBody(partition.a, partition.b, partition.cm, 5, 5);
-  const resolved = resolvePartitionOpening(opening(), [partition], 100, 5, 5).resolved;
+  const body = partitionBody(partition.a, partition.b, partition.cm, (5 / 5));
+  const resolved = resolvePartitionOpening(opening(), [partition], 100, (5 / 5)).resolved;
   const pieces = cutPartitionBody(body, [partitionOpeningCut(resolved)]);
   assert.equal(pieces.length, 2);
   const ranges = pieces.map((piece) => [
@@ -117,8 +117,8 @@ test('partition body is split by its own full-depth slot only', () => {
 test('full-depth cut is stable for 1/15/100 cm and diagonal hosts', () => {
   for (const cm of [1, 15, 100]) {
     const diagonal = { id: 'p1', a: [0, 0], b: [100, 100], cm };
-    const resolved = resolvePartitionOpening(opening(), [diagonal], 100, 5, 5).resolved;
-    const body = partitionBody(diagonal.a, diagonal.b, cm, 5, 5);
+    const resolved = resolvePartitionOpening(opening(), [diagonal], 100, (5 / 5)).resolved;
+    const body = partitionBody(diagonal.a, diagonal.b, cm, (5 / 5));
     const pieces = cutPartitionBody(body, [partitionOpeningCut(resolved)]);
     assert.equal(pieces.length, 2, `${cm} cm diagonal host keeps two jamb bodies`);
   }
@@ -135,7 +135,7 @@ test('computed junction patches cannot bridge a hosted slot', () => {
     partitions: [partition, { id: 'branch', a: [50, 0], b: [50, 60], cm: 15 }],
     room_drafts: [], wall_columns: [],
   };
-  const resolved = resolvePartitionOpening(opening(), [partition], 100, 5, 5).resolved;
+  const resolved = resolvePartitionOpening(opening(), [partition], 100, (5 / 5)).resolved;
   const pointIn = (point, body) => {
     let inside = false;
     for (let i = 0, j = body.length - 1; i < body.length; j = i++) {
@@ -151,13 +151,13 @@ test('computed junction patches cannot bridge a hosted slot', () => {
   // Контроль фальсифицируемости: без разреза те же патчи обязаны мостить
   // слот. Если геометрия фикстуры перестанет их порождать, краснеет этот
   // контроль, а не молча обесценивается проверка ниже.
-  const uncut = physicalBodyParts(space, 5, 5, 0.001);
+  const uncut = physicalBodyParts(space, (5 / 5), 0.001);
   for (const probe of probes) {
     assert.equal(uncut.patches.some((body) => pointIn(probe, body)), true,
       `uncut junction patch must cover ${JSON.stringify(probe)}`);
   }
 
-  const cut = physicalBodyParts(space, 5, 5, 0.001, [partitionOpeningCut(resolved)]);
+  const cut = physicalBodyParts(space, (5 / 5), 0.001, [partitionOpeningCut(resolved)]);
   for (const probe of probes) {
     assert.equal(cut.patches.some((body) => pointIn(probe, body)), false,
       `cut junction patch must not bridge the slot at ${JSON.stringify(probe)}`);
@@ -165,7 +165,7 @@ test('computed junction patches cannot bridge a hosted slot', () => {
 });
 
 test('composite cut requires exact collinearity and full interval coverage', () => {
-  const resolved = resolvePartitionOpening(opening(), [partition], 100, 5, 5).resolved;
+  const resolved = resolvePartitionOpening(opening(), [partition], 100, (5 / 5)).resolved;
   const interval = (patch = {}) => ({
     roomId: 'r', a: [0, 0], b: [100, 0], key: 'wall',
     kind: 'outer', cm: 15, open: false, half: 7.5, ...patch,

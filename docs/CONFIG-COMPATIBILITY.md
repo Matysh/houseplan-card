@@ -369,6 +369,23 @@ invalidates old Undo. Writers must echo the advertised `coordinate_api: 1`
 when replacing the configuration, optimizing, deleting a floor, copying a
 device or writing positions on a migrated installation.
 
+The working geometry (#1849) uses the same fixed span on both sides: 1 cm
+is 1/240 of a normalized plan, not a snap step. Wall/column/opening geometry
+receives only a projection into its output frame. Measurements, junction
+limits, writer preflight, opening placement checks and displacement reports
+use physical centimetres, including displacement reports for archived layouts.
+The exact graph stores fractional coordinates and exact host parameters;
+reprojection does not replace them with display-rounded values.
+
+Remaining format boundaries are intentional: pre-migration import and archive
+readers decode the source span; older read-only View projects into the source
+scene. #1850 owns the rendering, export appearance and cache remnants of that
+projection. #1851 owns old editor gesture, node and authoring adapters.
+Radar setup and vacuum transforms still translate external coordinates, not
+editor settings. A versioned radar owner requires calibration metadata with
+exactly the fixed unit. A vacuum route without a known destination frame has
+no live position; its stored calibration is not guessed or erased.
+
 The conversion is prepared and checked off-store. An ambiguous position or
 an unrepresentable result leaves the source in place. A separate verified
 before-image is required even if a scalar or graph backup already exists.

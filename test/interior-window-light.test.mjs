@@ -18,7 +18,7 @@ function arrange(rooms = pair(), opening = glass(), { cm = 20, partitions = [], 
   }))).values()];
   const space = { id:'s',rooms,partitions,wall_columns:columns,
     wall_segments:walls.map((w,i)=>({id:`wall-${i}`,a:w.a,b:w.b,cm:w.cm})) };
-  const index = openingWallIndex(rooms,walls,[],1,5,5,1);
+  const index = openingWallIndex(rooms,walls,[],1,(5 / 5),1);
   const rawSpaceConfig = { ...space,walls,openings:[opening] };
   const revisionFor = amount => resolveLightBarrierRevision({
     rawSpaceConfig,space,openings:[opening],cellCm:5,gridPitch:5,openingAmount:()=>amount,
@@ -27,7 +27,7 @@ function arrange(rooms = pair(), opening = glass(), { cm = 20, partitions = [], 
     space,revision:revisionFor(amount),walls,
     sharedWallGeometry,
     zeroWalls:{contour:[],barriers:[],transmissive:[]},wallKeyPitch:1,cellCm:5,gridPitch:5,coordScale:1,
-    physicalBodies:cuts=>physicalBodyParts(space,5,5,0.001,cuts).all,
+    physicalBodies:cuts=>physicalBodyParts(space,(5 / 5),0.001,cuts).all,
   });
   return { space,index,walls,opening,revisionFor,sceneFor };
 }
@@ -48,7 +48,7 @@ test('closed internal glass passes real light; contact changes cannot close it',
 
 test('static retained masonry without a permanent passage receives the same window cuts', () => {
   const f=arrange(),revision=f.revisionFor(0);
-  const shared=wallBodiesGeometry(f.space.rooms,f.walls,[],[],1,5,5,1,[]);
+  const shared=wallBodiesGeometry(f.space.rooms,f.walls,[],[],1,(5 / 5),1,[]);
   assert.equal(shared.openingIndex,null,'the real static drawing does not need a passage index');
   Object.defineProperty(shared,'sourceFingerprint',{value:revision.geometryFingerprint});
   const scene=f.sceneFor(0,shared);
@@ -122,7 +122,7 @@ test('partition windows use only sliced hosted cuts and keep the exterior remain
   const base=arrange(rooms,glass(),{partitions:[partition]});
   const stored={id:'glass',type:'window',x:100,y:115,length:80,angle:90,
     host:{kind:'partition',id:'partition',t:115/200}};
-  const [projected]=geometryOpenings({openings:[stored]},base.space,5,5,1);
+  const [projected]=geometryOpenings({openings:[stored]},base.space,(5 / 5),1);
   const f=arrange(rooms,projected,{partitions:[partition]});
   const cut=interiorWindowLightPassages(projected,f.space,f.index)[0];
   assert.equal(cut.partitionHost.center[1],87.5);

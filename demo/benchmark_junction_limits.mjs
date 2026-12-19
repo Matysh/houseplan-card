@@ -46,7 +46,7 @@ const BUDGETS = {
   pyColdValidateMs: 12000,
 };
 
-const u = (cm) => cmToUnits(cm, CELL, GRID_STEP_N);
+const u = (cm) => cmToUnits(cm, (GRID_STEP_N / CELL));
 const rooms = []; const walls = []; let k = 0;
 for (let i = 0; i < GRID_N; i++) {
   for (let j = 0; j < GRID_N; j++) {
@@ -75,17 +75,17 @@ const segments = (space.wall_segments || []).map((item) => ({
 const fullCandidate = () => {
   const violations = [
     ...checkNodes(segments),
-    ...checkSegmentLengths(segments, CELL, GRID_STEP_N),
-    ...checkNodeDistances(segments, CELL, GRID_STEP_N),
+    ...checkSegmentLengths(segments, (GRID_STEP_N / CELL)),
+    ...checkNodeDistances(segments, (GRID_STEP_N / CELL)),
   ];
   // #330 §4.7: shared passes exactly as the card computes them.
   const sharedNodes = multiWallNodesForGeometry(
-    space.rooms || [], space.walls || [], [], GRID_STEP_N, CELL, GRID_STEP_N, 1,
+    space.rooms || [], space.walls || [], [], GRID_STEP_N, (GRID_STEP_N / CELL), 1,
   );
   let sharedRoomGeometry;
   if (sharedNodes.nodes.length) {
     const geometry = wallBodiesGeometry(
-      space.rooms || [], space.walls || [], [], [], GRID_STEP_N, CELL, GRID_STEP_N, 1,
+      space.rooms || [], space.walls || [], [], [], GRID_STEP_N, (GRID_STEP_N / CELL), 1,
     );
     sharedRoomGeometry = geometry?.status === 'ok' || geometry?.status === 'degraded-extra'
       ? geometry.roomGeom : undefined;
@@ -95,10 +95,10 @@ const fullCandidate = () => {
     try {
       inner = innerContourForRoom(
         space.rooms || [], String(room.id), space.walls || [], [],
-        GRID_STEP_N, CELL, GRID_STEP_N, 1, sharedRoomGeometry, sharedNodes,
+        GRID_STEP_N, (GRID_STEP_N / CELL), 1, sharedRoomGeometry, sharedNodes,
       );
     } catch { inner = null; }
-    violations.push(...checkRoomClearance(String(room.id), inner, CELL, GRID_STEP_N));
+    violations.push(...checkRoomClearance(String(room.id), inner, (GRID_STEP_N / CELL)));
   }
   return violations.length;
 };
@@ -115,8 +115,8 @@ const median = (fn) => {
   return times[Math.floor(times.length / 2)];
 };
 
-const tsSegmentLengthsMs = median(() => checkSegmentLengths(segments, CELL, GRID_STEP_N));
-const tsNodeDistancesMs = median(() => checkNodeDistances(segments, CELL, GRID_STEP_N));
+const tsSegmentLengthsMs = median(() => checkSegmentLengths(segments, (GRID_STEP_N / CELL)));
+const tsNodeDistancesMs = median(() => checkNodeDistances(segments, (GRID_STEP_N / CELL)));
 const tsFullCandidateMs = median(fullCandidate);
 
 // Python mirror: cold (legacy both sides) and warm (v9 + baseline counts).

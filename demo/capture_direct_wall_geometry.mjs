@@ -17,7 +17,7 @@ const load=async root=>{
 const old=await load(baseline),current=await load(process.cwd()),records=[],rows=[];
 const polygonArea=ring=>{const o=ring[0];let area=0;for(let i=1;i+1<ring.length;i++)area+=(ring[i][0]-o[0])*(ring[i+1][1]-o[1])-(ring[i+1][0]-o[0])*(ring[i][1]-o[1]);return Math.abs(area)/2;};
 const area=geometry=>geometry.reduce((sum,p)=>sum+p.reduce((s,r,i)=>s+(i?-1:1)*polygonArea(r),0),0);
-function build(api,config){const raw=config.spaces[0],space=api.spaceModels(config)[0],input=api.prepareSpacePhysicalGeometryInputs(raw,space);return api.wallBodiesGeometry(space.rooms,input.walls,input.openCuts,input.roomOpenings,input.wallKeyPitch,input.cellCm,input.gridPitch,input.coordScale,input.physicalBodies);}
+function build(api,config){const raw=config.spaces[0],space=api.spaceModels(config)[0],input=api.prepareSpacePhysicalGeometryInputs(raw,space);return api.wallBodiesGeometry(space.rooms,input.walls,input.openCuts,input.roomOpenings,input.wallKeyPitch,(input.gridPitch / input.cellCm),input.coordScale,input.physicalBodies);}
 for(const raw of directWallScenes()){
  const legacy={model_version:10,spaces:[raw],markers:[],settings:{}};
  let normalized,migrationBaselineError;

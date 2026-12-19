@@ -85,7 +85,7 @@ export interface SpaceModel {
   plan_graph?: PlanGraph;
   title: string;
   /** Canonical centimetres represented by one stored grid cell. */
-  cellCm?: number;
+  viewBasis?: import('./view-coordinate-basis').ViewCoordinateBasis;
   vb: number[]; // render units
   bg: { href: string; x: number; y: number; w: number; h: number; angle?: number; opacity?: number } | null;
   rooms: RoomCfg[]; // render units

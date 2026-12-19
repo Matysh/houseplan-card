@@ -17,8 +17,7 @@ import {
 
 export interface WallChainFinalizerOptions {
   pitch: number;
-  cellCm: number;
-  gridPitch: number;
+  unitsPerCm: number;
   coordScale: number;
 }
 

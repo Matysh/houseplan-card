@@ -75,7 +75,7 @@ test('LED-only edits retain the aligned shared-masonry recut fast path', () => {
   }
   const walls = [...unique.values()];
   const raw = { ...space, walls, led_strips: [{ id: 'led', points: [[0, 0], [100, 0]] }] };
-  const sharedWallGeometry = wallBodiesGeometry(space.rooms, walls, [], [], 1, 5, 5, 1, []);
+  const sharedWallGeometry = wallBodiesGeometry(space.rooms, walls, [], [], 1, (5 / 5), 1, []);
   assert.equal(sharedWallGeometry.status, 'ok');
   Object.defineProperty(sharedWallGeometry, 'sourceFingerprint', {
     value: lightGeometryFingerprint(raw, 5, 5), enumerable: false,

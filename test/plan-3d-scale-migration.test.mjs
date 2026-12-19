@@ -22,9 +22,9 @@ const scenes = JSON.parse(readFileSync(new URL('./fixtures/plan-3d-scale-migrati
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-6, actual + ' != ' + expected);
 function observe([config, layout], yaw, zoom, reference) {
   const [model] = spaceModels(config);
-  const cm = model.cellCm / GRID_PITCH;
+  const cm = 1 / model.viewBasis.sceneUnitsPerCm;
   const bounds = spaceFrame(model);
-  const height = gridVisualUnits(isoDisplayWallHeight(config.spaces[0]), model.cellCm);
+  const height = gridVisualUnits(isoDisplayWallHeight(config.spaces[0]), 1 / model.viewBasis.canonicalToScene);
   const preset = yaw === null ? null : isoCameraFor(yaw);
   const frame = preset ? projectedFrame({ rect: bounds, wallHeight: height },
     isoPerspectiveCamera(preset, bounds, bounds, height)) : bounds;

@@ -278,15 +278,15 @@ function physicalGeometry(input: PdfSceneInput) {
   const cellCm = centimetresPerCell(rawSpace);
   const walls: WallEntry[] = Array.isArray(rawSpace.walls) ? rawSpace.walls : [];
   const zero = resolveZeroWalls(rawSpace, space, NORM_W, GRID_PITCH * 0.02);
-  const openings = geometryOpenings(rawSpace, space, cellCm, GRID_PITCH, NORM_W);
+  const openings = geometryOpenings(rawSpace, space, (GRID_PITCH / cellCm), NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(openings);
-  const extras = physicalBodyParts(space, cellCm, GRID_PITCH, GRID_PITCH * 0.0002, partitionCuts).all;
+  const extras = physicalBodyParts(space, (GRID_PITCH / cellCm), GRID_PITCH * 0.0002, partitionCuts).all;
   const roomOpenings = geometryRoomOpeningInputs(
-    openings, space, walls, zero.contour, GRID_STEP_N, cellCm, GRID_PITCH, NORM_W,
+    openings, space, walls, zero.contour, GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W,
   );
   const geometry = input.sharedWallGeometry || wallBodiesGeometry(
     space.rooms, walls, zero.contour, roomOpenings, GRID_STEP_N,
-    cellCm, GRID_PITCH, NORM_W, extras,
+    (GRID_PITCH / cellCm), NORM_W, extras,
   );
   return { cellCm, walls, zero, openings, extras, geometry };
 }
@@ -339,7 +339,7 @@ function preparePdfScene(input: PdfSceneInput): PreparedPdfScene {
     const shared = room.id ? input.resolveInnerContour?.(room.id) : undefined;
     dimensionContours.set(room, room.id ? (shared === undefined ? innerContourForRoom(
       input.space.rooms, room.id, built.walls, built.zero.contour, GRID_STEP_N,
-      built.cellCm, GRID_PITCH, NORM_W, built.geometry.roomGeom, built.geometry.multiWallNodes,
+      (GRID_PITCH / built.cellCm), NORM_W, built.geometry.roomGeom, built.geometry.multiWallNodes,
     ) : shared) || original : original);
   }
   const roomAreas = new Map<SpaceModel['rooms'][number], number>();
@@ -474,7 +474,7 @@ function buildPdfCandidate(
       ? partitionOpeningFace(opening.partitionHost, faceFlip)
       : wallIndexGeometry
         ? openingInnerFaceOffset(input.space.rooms, { ...opening, flip_v:faceFlip }, built.walls,
-            GRID_STEP_N, built.cellCm, GRID_PITCH, NORM_W, built.zero.contour)
+            GRID_STEP_N, (GRID_PITCH / built.cellCm), NORM_W, built.zero.contour)
         : { ox:0, oy:0, side:-1 as const, cm:0 };
     const swingDepth = openingSwingDepth(opening, wallIndexGeometry) ?? 0;
     for (const line of openingLines(opening, face, built.cellCm, swingDepth)) commands.push({

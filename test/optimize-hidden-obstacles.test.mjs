@@ -38,7 +38,7 @@ test('#478 real second floor migrates legacy work and reconciles ordinary walls 
   assert.equal(space.room_drafts, undefined);
 
   const leftProfile = wallIntervals(
-    space.rooms, space.walls, [], S, space.cell_cm, GRID_PITCH, 1,
+    space.rooms, space.walls, [], S, (GRID_PITCH / space.cell_cm), 1,
   ).filter((interval) => Math.abs(interval.a[0] + 1.6708333333333334) < 1e-8
     && Math.abs(interval.b[0] + 1.6708333333333334) < 1e-8
     && Math.min(interval.a[1], interval.b[1]) >= 1.2666666666666666 - 1e-8
@@ -123,7 +123,7 @@ test('#478 legacy unfinished work is preserved losslessly as ordinary partitions
     let covered=a[0];for(const[lo,hi]of runs){assert.ok(lo<=covered,'legacy work has no coverage gap');covered=Math.max(covered,hi);}
     assert.ok(covered>=b[0],'every original unfinished segment survives');
   }
-  const bottom=wallIntervals(current.rooms,current.walls,[],S,5,GRID_PITCH,1)
+  const bottom=wallIntervals(current.rooms,current.walls,[],S,(GRID_PITCH / 5),1)
     .filter(w=>w.a[1]===1&&w.b[1]===1);
   assert.ok(bottom.length>0&&bottom.every(w=>w.cm===30),'consumed thicker work remains the actual room wall thickness');
   assert.ok(result.config.spaces[0].partitions.every((partition) => partition.id.startsWith('wall-')));
@@ -198,7 +198,7 @@ test('issue 296 computes max thickness independently for disjoint safe pieces', 
     [[1, 0], [2, 0]],
   ]);
   const bottom = wallIntervals(
-    result.config.spaces[0].rooms, result.config.spaces[0].walls, [], S, 5, GRID_PITCH, 1,
+    result.config.spaces[0].rooms, result.config.spaces[0].walls, [], S, (GRID_PITCH / 5), 1,
   ).filter((item) => item.a[1] === 0 && item.b[1] === 0);
   assert.equal(bottom.find((item) => Math.min(item.a[0], item.b[0]) === 0)?.cm, 20);
   assert.equal(bottom.find((item) => Math.min(item.a[0], item.b[0]) === 2)?.cm, 25);

@@ -9,6 +9,7 @@
  */
 
 import { centimetresPerCell, planLengthToCm } from './physical-coordinates';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import { alignAllToGrid, type AlignReport } from './align-grid';
 import { transportOpeningOrientations } from './opening-orientation';
 import { contactPositionExceptions } from './device-contact-maintenance';
@@ -205,8 +206,7 @@ export function collapseIsolatedWallThicknessIslands(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
   topologyPoints: number[][] = [],
   openingPoints?: number[][],
@@ -237,7 +237,7 @@ export function collapseIsolatedWallThicknessIslands(
   for (const room of rooms || []) {
     if (!room?.id) continue;
     const profile = roomWallProfile(
-      rooms, room.id, walls, openCuts, pitch, cellCm, gridPitch, scale,
+      rooms, room.id, walls, openCuts, pitch, unitsPerCm, scale,
     );
     if (!profile) continue;
     for (let parent = 0; parent < profile.orig.length; parent++) {
@@ -257,8 +257,9 @@ export function collapseIsolatedWallThicknessIslands(
         // The product boundary is strict. A mathematically exact half-step can
         // arrive a few ulps short after endpoint subtraction, so keep a tiny
         // scale-relative numeric guard instead of accidentally deleting it.
-        const halfStep = gridPitch * 0.5;
-        if (!(length > eps) || !(length < halfStep - gridPitch * 1e-9)) continue;
+        const projectionStep = pitch * scale;
+        const halfStep = projectionStep * 0.5;
+        if (!(length > eps) || !(length < halfStep - projectionStep * 1e-9)) continue;
         // An opening boundary is always semantic. Room vertices are different:
         // a micro interval between two vertices is semantic, while exactly one
         // vertex is the confirmed T-junction shape from #273. Replacing only
@@ -600,7 +601,6 @@ function optimizePlanDraft(
   for (let i = 0; i < config.spaces.length; i++) {
     const before = beforeSpaces[i];
     const space = config.spaces[i];
-    const cellCm = centimetresPerCell(space);
     const canonicalBefore = JSON.stringify({
       zero: (before.wall_segments || []).filter((wall: any) => Number(wall.cm) === 0),
       walls: before.walls || [],
@@ -611,6 +611,7 @@ function optimizePlanDraft(
 
     const oldEdges = edgePairs(oldModel.rooms);
     const nextEdges = edgePairs(nextModel.rooms);
+    const unitsPerCm = viewCoordinateBasis(space).sceneUnitsPerCm;
     const eps = GRID_PITCH * 0.02;
 
     const sourceZeroWalls: WallEntry[] = (before.wall_segments || [])
@@ -670,8 +671,7 @@ function optimizePlanDraft(
     );
     walls = collapseIsolatedWallThicknessIslands(
       graphDraft ? graphOptimizeRoomProfile(space, nextModel.rooms) : nextModel.rooms, walls, cuts, GRID_STEP_N,
-      cellCm,
-      GRID_PITCH, NORM_W, graphDraft ? graphOptimizeTopologyPoints(space, NORM_W) : [],
+      unitsPerCm, NORM_W, graphDraft ? graphOptimizeTopologyPoints(space, NORM_W) : [],
       graphDraft ? (space.openings || []).flatMap((opening: any) => {
         const angle = Number(opening.angle) * Math.PI / 180;
         const half = Number(opening.length) * NORM_W / 2;
@@ -682,8 +682,7 @@ function optimizePlanDraft(
     );
     walls = normalizeWallIntervals(
       nextModel.rooms, walls, cuts, GRID_STEP_N,
-      cellCm,
-      GRID_PITCH, NORM_W,
+      unitsPerCm, NORM_W,
     );
     walls = degradeWalls(
       walls, space.rooms || [], GRID_STEP_N, 1,
@@ -715,8 +714,7 @@ function optimizePlanDraft(
         space, reconciledModel, space.walls || [], cuts,
         {
           pitch: GRID_STEP_N,
-          cellCm,
-          gridPitch: GRID_PITCH,
+          unitsPerCm,
           coordScale: NORM_W,
         },
       );

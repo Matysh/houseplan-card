@@ -9,7 +9,7 @@ import { t } from '../test-build/i18n.js';
 const room = { id: 'inside', name: 'Hall', poly: [[0,0],[200,0],[200,100],[0,100]] };
 const wall = { key: wallKey([0,0],[200,0],1), a: [0,0], b: [200,0], cm: 30 };
 const door = { type: 'door', rx: 100, ry: 0, rlen: 36, angle: 0 };
-const index = openingWallIndex([room],[wall],[],1,5,5,1);
+const index = openingWallIndex([room],[wall],[],1,(5 / 5),1);
 
 test('#1475 the swing follows the opening direction even on a wall with the room on the positive side', () => {
   const existingFace = openingInnerFaceOffsetFromIndex(index, { x: 100, y: 0, length: 36, angle: 0 });
@@ -33,7 +33,7 @@ test('#1475 wall-side labels follow the ordered physical signs and require proof
   assert.deepEqual(labels([room], index, [-1,1]), ['Снаружи','Внутри']);
   assert.deepEqual(labels([room], index, [1,-1]), ['Внутри','Снаружи'], 'the sliding face at flip=false points inside');
   const north = { id: 'north', name: 'Kitchen', poly: [[0,-100],[200,-100],[200,0],[0,0]] };
-  const shared = openingWallIndex([room,north],[wall],[],1,5,5,1);
+  const shared = openingWallIndex([room,north],[wall],[],1,(5 / 5),1);
   assert.deepEqual(labels([{ ...room, name: 'Entry' },north].reverse(), shared, [-1,1]),
     ['Со стороны комнаты «Kitchen»','Со стороны комнаты «Entry»']);
   const partitionHost = { depth: 20 };

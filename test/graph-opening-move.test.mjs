@@ -26,12 +26,12 @@ test('explicit target crosses child in either direction, preserves anchor at bou
   assert.deepEqual(s,before);
 });
 test('placement resolves full known run, writes correct child tq and preserves foreign-host ambiguity',()=>{
-  const s=fixture(),p=parts(s,1000),intervals=partitionPlacementIntervals(p,5,1000/240);
+  const s=fixture(),p=parts(s,1000),intervals=partitionPlacementIntervals(p,(1000/240 / 5));
   const input={pointer:[500,500],preset:openingPlacementPreset('window',1),geometryRevision:1,renderedLength:200,intervals,baseTolerance:5,bodyPointerPadding:2,gridStep:1000/240};
   const result=resolveOpeningPlacement(input);
   assert.ok(result);assert.equal(result.x,500);assert.equal(result.target.b[0]-result.target.a[0],1000);
   const opening={...s.openings[0],host:result.host,x:result.x/1000,y:result.y/1000};
-  assert.ok(resolvePartitionOpeningStrict(opening,p,1000,5,1000/240).resolved);
+  assert.ok(resolvePartitionOpeningStrict(opening,p,1000,(1000/240 / 5)).resolved);
   const foreign={...intervals[0],partitionHost:{kind:'partition',id:'foreign'}};
   // JSON-cloned foreign interval intentionally has no proven run metadata.
   assert.equal(resolveOpeningPlacement({...input,intervals:[...intervals,clone(foreign)]}),null);
@@ -45,9 +45,9 @@ test('graph opening nudge crosses atomic seam, replaces stale tq and cuts both c
     assert.deepEqual(m.plan_graph,s.plan_graph);assert.deepEqual(m.openings[0].future,{keep:true});
     const back=nudgePlan(m,{kind:'opening',id:'o'},-1/8,0,5);assert.equal(back.openings[0].x,7/16);assert.equal(back.openings[0].host.id,'left');
     if(kind==='partition') {
-      const p=parts(m,1000),r=resolvePartitionOpeningStrict(m.openings[0],p,1000,5,1000/240).resolved;
+      const p=parts(m,1000),r=resolvePartitionOpeningStrict(m.openings[0],p,1000,(1000/240 / 5)).resolved;
       assert.ok(r);assert.equal(r.axis.length,500);assert.equal(r.t,7/8);
-      const geometry=unionBodies(physicalBodyParts({partitions:p,wall_columns:[]},5,1000/240,1e-6,[partitionOpeningCut(r)]).all);
+      const geometry=unionBodies(physicalBodyParts({partitions:p,wall_columns:[]},(1000/240 / 5),1e-6,[partitionOpeningCut(r)]).all);
       for(const x of [475,550,625]) assert.equal(pointInPhysicalGeometry([x,500],geometry),false);
       assert.equal(pointInPhysicalGeometry([700,500],geometry),true);
     }

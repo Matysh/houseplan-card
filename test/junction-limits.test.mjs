@@ -15,7 +15,7 @@ import { readHouseplanProductionSource } from './houseplan-source.mjs';
 // max(20 см, толщина), 5 см, 25 см². cell_cm на них не влияет.
 const CELL = 5;
 const PITCH = GRID_STEP_N;
-const cm = (value) => cmToUnits(value, CELL, PITCH);
+const cm = (value) => cmToUnits(value, (PITCH / CELL));
 
 const rayAt = (degrees, lengthCm = 100) => {
   const radians = (degrees * Math.PI) / 180;
@@ -57,16 +57,16 @@ test('П3: сегмент короче 20 см или короче собств�
   const segment = (lengthCm, thicknessCm) => ({
     id: `s-${lengthCm}-${thicknessCm}`, a: [0, 0], b: [cm(lengthCm), 0], cm: thicknessCm,
   });
-  assert.equal(checkSegmentLengths([segment(19, 15)], CELL, PITCH).length, 1);
-  assert.deepEqual(checkSegmentLengths([segment(20, 15)], CELL, PITCH), []);
+  assert.equal(checkSegmentLengths([segment(19, 15)], (PITCH / CELL)).length, 1);
+  assert.deepEqual(checkSegmentLengths([segment(20, 15)], (PITCH / CELL)), []);
   // Длина 25 см при толщине 30 см — «квадрат», запрещено.
-  const thick = checkSegmentLengths([segment(25, 30)], CELL, PITCH);
+  const thick = checkSegmentLengths([segment(25, 30)], (PITCH / CELL));
   assert.equal(thick.length, 1);
   assert.equal(thick[0].limit, 30);
-  assert.deepEqual(checkSegmentLengths([segment(30, 30)], CELL, PITCH), []);
+  assert.deepEqual(checkSegmentLengths([segment(30, 30)], (PITCH / CELL)), []);
   // Нулевая стена (#306) держит общий минимум 20 см.
-  assert.equal(checkSegmentLengths([segment(19, 0)], CELL, PITCH).length, 1);
-  assert.deepEqual(checkSegmentLengths([segment(20, 0)], CELL, PITCH), []);
+  assert.equal(checkSegmentLengths([segment(19, 0)], (PITCH / CELL)).length, 1);
+  assert.deepEqual(checkSegmentLengths([segment(20, 0)], (PITCH / CELL)), []);
 });
 
 test('П4: почти совпадающие узлы и почти-касания отклоняются, T-стык — нет', () => {
@@ -78,14 +78,14 @@ test('П4: почти совпадающие узлы и почти-касани
   const far = { id: 'f', a: [cm(100), cm(5)], b: [cm(100), cm(200)] };
   const nearNodes = { id: 'x', a: [cm(204), 0], b: [cm(204), cm(100)] };
 
-  assert.ok(checkNodeDistances([wall, near], CELL, PITCH)
+  assert.ok(checkNodeDistances([wall, near], (PITCH / CELL))
     .some((item) => item.rule === 'distance'));
-  assert.deepEqual(checkNodeDistances([wall, far], CELL, PITCH), []);
+  assert.deepEqual(checkNodeDistances([wall, far], (PITCH / CELL)), []);
   // Узел в 4 см от чужого узла.
-  assert.ok(checkNodeDistances([wall, nearNodes], CELL, PITCH).length > 0);
+  assert.ok(checkNodeDistances([wall, nearNodes], (PITCH / CELL)).length > 0);
   // T-стык: конец стены стоит ровно на чужой стене — законно.
   const tee = { id: 't', a: [cm(100), 0], b: [cm(100), cm(200)] };
-  assert.deepEqual(checkNodeDistances([wall, tee], CELL, PITCH), []);
+  assert.deepEqual(checkNodeDistances([wall, tee], (PITCH / CELL)), []);
 });
 
 test('П5: просвет комнаты меньше 25 см² отклоняется (независимо от П1)', () => {
@@ -93,13 +93,13 @@ test('П5: просвет комнаты меньше 25 см² отклоняе
   const square = (sideCm) => [
     [0, 0], [cm(sideCm), 0], [cm(sideCm), cm(sideCm)], [0, cm(sideCm)],
   ];
-  assert.deepEqual(checkRoomClearance('r', square(6), CELL, PITCH), []);
-  const tight = checkRoomClearance('r', square(4), CELL, PITCH);
+  assert.deepEqual(checkRoomClearance('r', square(6), (PITCH / CELL)), []);
+  const tight = checkRoomClearance('r', square(4), (PITCH / CELL));
   assert.equal(tight.length, 1);
   assert.ok(tight[0].actual < 25);
   // Пустой/вырожденный контур — тоже нарушение просвета.
-  assert.equal(checkRoomClearance('r', null, CELL, PITCH).length, 1);
-  assert.equal(checkRoomClearance('r', [[0, 0], [cm(50), 0]], CELL, PITCH).length, 1);
+  assert.equal(checkRoomClearance('r', null, (PITCH / CELL)).length, 1);
+  assert.equal(checkRoomClearance('r', [[0, 0], [cm(50), 0]], (PITCH / CELL)).length, 1);
 });
 
 test('унаследованные нарушения не считаются новыми (граница §3 ТЗ)', () => {
@@ -179,12 +179,12 @@ test('§4: у вырожденной вершины грани прямые — 
   const walls = room.poly.map((point, index) => ({
     key: `w${index}`, a: point, b: room.poly[(index + 1) % room.poly.length], cm: 15,
   }));
-  const profile = roomWallProfile([room], room.id, walls, [], PITCH, CELL, PITCH, 1);
+  const profile = roomWallProfile([room], room.id, walls, [], PITCH, (PITCH / CELL), 1);
   // Внутренний контур сходится в СВОЮ вершину — четвёртой точки-складки нет.
   const inset = insetContour(profile.poly, profile.offsets, null);
   assert.equal(inset.length, 3, 'внутренний контур — треугольник, а не «бабочка»');
 
-  const geometry = wallBodiesGeometry([room], walls, [], [], PITCH, CELL, PITCH, 1);
+  const geometry = wallBodiesGeometry([room], walls, [], [], PITCH, (PITCH / CELL), 1);
   assert.equal(geometry.status, 'ok');
   const outer = geometry.roomGeom[0][0];
   const distinct = outer.slice(0, -1);
@@ -206,7 +206,7 @@ test('П3 меряет стену, а не атом: компенсация пе
     { id: 'step', a: [0, cm(349)], b: [0, cm(354)], cm: 30 },
     { id: 'cross', a: [0, cm(354)], b: [cm(482), cm(354)], cm: 20 },
   ];
-  assert.deepEqual(checkSegmentLengths(run, CELL, PITCH), [],
+  assert.deepEqual(checkSegmentLengths(run, (PITCH / CELL)), [],
     'короткий атом внутри прямого прогона не нарушение');
   const runLength = collinearRunLengthUnits(run[1], run);
   assert.ok(Math.abs((runLength / PITCH) * CELL - 354) < 1e-6, 'меряется весь прогон');
@@ -217,14 +217,14 @@ test('П3 меряет стену, а не атом: компенсация пе
     { id: 'a', a: [0, 0], b: [cm(10), 0], cm: 15 },
     { id: 'b', a: [cm(10), 0], b: [cm(10), cm(10)], cm: 15 },
   ];
-  assert.equal(checkSegmentLengths(lonely, CELL, PITCH).length, 2);
+  assert.equal(checkSegmentLengths(lonely, (PITCH / CELL)).length, 2);
 
   // Продолжение ДРУГОЙ толщины прогоном не считается.
   const mixed = [
     { id: 'thin', a: [0, 0], b: [0, cm(10)], cm: 15 },
     { id: 'thick', a: [0, cm(10)], b: [0, cm(400)], cm: 40 },
   ];
-  assert.ok(checkSegmentLengths(mixed, CELL, PITCH)
+  assert.ok(checkSegmentLengths(mixed, (PITCH / CELL))
     .some((item) => item.subject === 'thin'));
 });
 
@@ -254,8 +254,8 @@ async function violationsByRule(config, spaceId) {
   const cellCm = Number(space.cell_cm) || 1;
   const all = [
     ...checkNodes(segments),
-    ...checkSegmentLengths(segments, cellCm, GRID_STEP_N),
-    ...checkNodeDistances(segments, cellCm, GRID_STEP_N),
+    ...checkSegmentLengths(segments, (GRID_STEP_N / cellCm)),
+    ...checkNodeDistances(segments, (GRID_STEP_N / cellCm)),
   ];
   const counts = {};
   for (const item of all) counts[item.rule] = (counts[item.rule] || 0) + 1;
@@ -331,7 +331,7 @@ test('#330 AC2: П4 через bucket эквивалентен перебору 
     const key = (p) => `${p[0].toFixed(6)},${p[1].toFixed(6)}`;
     const nodes = new Map();
     for (const s of segments) { nodes.set(key(s.a), s.a); nodes.set(key(s.b), s.b); }
-    const mu = cmToUnits(MIN_NODE_DISTANCE_CM, cellCm, PITCH);
+    const mu = cmToUnits(MIN_NODE_DISTANCE_CM, (PITCH / cellCm));
     const out = [];
     const es = [...nodes.entries()];
     for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {
@@ -363,7 +363,7 @@ test('#330 AC2: П4 через bucket эквивалентен перебору 
      { id: 'b', a: [cm(9.7), cm(0.5)], b: [cm(309.7), cm(0.5)], cm: 15 }],
   ];
   for (const [index, segments] of cases.entries()) {
-    const grid = checkNodeDistances(segments, CELL, PITCH).length;
+    const grid = checkNodeDistances(segments, (PITCH / CELL)).length;
     assert.equal(grid, brute(segments, CELL),
       `кейс ${index}: решётка и перебор разошлись`);
   }
@@ -379,11 +379,11 @@ test('#330 AC2: индекс byNode не меняет вердикт П3', async
     { id: 'filler', a: [cm(349), 0], b: [cm(354), 0], cm: 30 },
     { id: 'thin', a: [cm(354), 0], b: [cm(554), 0], cm: 20 },
   ];
-  assert.equal(checkSegmentLengths(run, CELL, PITCH).length, 0);
+  assert.equal(checkSegmentLengths(run, (PITCH / CELL)).length, 0);
   const short = [{ id: 's', a: [0, 0], b: [cm(19), 0], cm: 15 }];
-  assert.equal(checkSegmentLengths(short, CELL, PITCH).length, 1);
+  assert.equal(checkSegmentLengths(short, (PITCH / CELL)).length, 1);
   const direct = collinearRunLengthUnits(run[1], run);
-  assert.ok(Math.abs(direct - cmToUnits(354, CELL, PITCH)) < 1e-9,
+  assert.ok(Math.abs(direct - cmToUnits(354, (PITCH / CELL))) < 1e-9,
     'прямой вызов без индекса меряет тот же прогон');
 });
 
@@ -418,8 +418,8 @@ test('#330 M2: §4.6 на границах — v9 как есть == v9 чере
     }));
     const all = [
       ...checkNodes(segments),
-      ...checkSegmentLengths(segments, Number(space.cell_cm) || 1, PITCH),
-      ...checkNodeDistances(segments, Number(space.cell_cm) || 1, PITCH),
+      ...checkSegmentLengths(segments, (PITCH / Number(space.cell_cm) || 1)),
+      ...checkNodeDistances(segments, (PITCH / Number(space.cell_cm) || 1)),
     ];
     const counts = {};
     for (const item of all) counts[item.rule] = (counts[item.rule] || 0) + 1;
@@ -456,31 +456,31 @@ test('#331 AC1: плавающий мусор — один узел, реаль�
     { id: 'a', a: [-1e-8, 0], b: [cm(300), 0], cm: 15 },
     { id: 'b', a: [0, 0], b: [0, cm(300)], cm: 15 },
   ];
-  assert.equal(checkNodeDistances(debris, CELL, PITCH).length, 0);
+  assert.equal(checkNodeDistances(debris, (PITCH / CELL)).length, 0);
   // через границу кванта: сырая дистанция 1.02e-7 ≤ 2e-7 — один узел.
   const straddle = [
     { id: 'a', a: [-5.1e-8, 0], b: [cm(300), 0], cm: 15 },
     { id: 'b', a: [5.1e-8, 0], b: [5.1e-8, cm(300)], cm: 15 },
   ];
-  assert.equal(checkNodeDistances(straddle, CELL, PITCH).length, 0);
+  assert.equal(checkNodeDistances(straddle, (PITCH / CELL)).length, 0);
   // настоящие 4 см — по-прежнему нарушение; ровно 5 — нет.
   const four = [
     { id: 'a', a: [0, 0], b: [cm(300), 0], cm: 15 },
     { id: 'b', a: [0, cm(4)], b: [cm(300), cm(4)], cm: 15 },
   ];
-  assert.ok(checkNodeDistances(four, CELL, PITCH).length > 0);
+  assert.ok(checkNodeDistances(four, (PITCH / CELL)).length > 0);
   const five = [
     { id: 'a', a: [0, 0], b: [cm(300), 0], cm: 15 },
     { id: 'b', a: [0, cm(5)], b: [cm(300), cm(5)], cm: 15 },
   ];
-  assert.equal(checkNodeDistances(five, CELL, PITCH).length, 0);
+  assert.equal(checkNodeDistances(five, (PITCH / CELL)).length, 0);
   // Реальное сближение 4e-7 (> инцидентности 2e-7, но < полушага toFixed(6))
   // обязано быть ВИДНО: грубые ключи сливали такие узлы в один и П4 слеп.
   const subQuantum = [
     { id: 'a', a: [0, 0], b: [cm(300), 0], cm: 15 },
     { id: 'b', a: [4e-7, 0], b: [4e-7, cm(300)], cm: 15 },
   ];
-  assert.ok(checkNodeDistances(subQuantum, CELL, PITCH).length > 0,
+  assert.ok(checkNodeDistances(subQuantum, (PITCH / CELL)).length > 0,
     'узлы на 4e-7 — два узла и честное П4, а не слияние ключей');
 });
 
@@ -519,7 +519,7 @@ test('#331 AC3: 10 000 атомов без переполнения, разви�
     chain.push({ id: `c${index}`, a: [cm(index * 25), 0], b: [cm((index + 1) * 25), 0], cm: 15 });
   }
   const total = collinearRunLengthUnits(chain[0], chain);
-  assert.ok(Math.abs(total - cmToUnits(250000, CELL, PITCH)) < 1e-6);
+  assert.ok(Math.abs(total - cmToUnits(250000, (PITCH / CELL))) < 1e-6);
   // Развилка: два коллинеарных продолжения из одного узла — компонента
   // включает ОБЕ ветви (раньше .find терял вторую).
   const fork = [
@@ -528,7 +528,7 @@ test('#331 AC3: 10 000 атомов без переполнения, разви�
     { id: 'b2', a: [cm(100), 0], b: [cm(220), 1e-9], cm: 15 },
   ];
   const run = collinearRunLengthUnits(fork[0], fork);
-  assert.ok(run >= cmToUnits(160, CELL, PITCH) - 1e-9,
+  assert.ok(run >= cmToUnits(160, (PITCH / CELL)) - 1e-9,
     'компонента не короче суммы main+обе ветви коллинеарной части');
   // 100 развилок подряд — линейно и быстро.
   const many = [];
@@ -538,7 +538,7 @@ test('#331 AC3: 10 000 атомов без переполнения, разви�
     many.push({ id: `f${index}`, a: [x, 0], b: [cm(index * 30 + 25), 1e-9], cm: 15 });
   }
   const started = performance.now();
-  checkSegmentLengths(many, CELL, PITCH);
+  checkSegmentLengths(many, (PITCH / CELL));
   assert.ok(performance.now() - started < 500, '100 развилок — не комбинаторика');
 });
 
@@ -555,7 +555,7 @@ test('#331 AC4: дуга не выдаёт себя за одну стену, о
   }
   const run = collinearRunLengthUnits(arc[0], arc);
   // К базе первого атома коллинеарны лишь первые ~2 атома (±1°).
-  assert.ok(run < cmToUnits(10, CELL, PITCH), `дуга слиплась в стену: ${run}`);
+  assert.ok(run < cmToUnits(10, (PITCH / CELL)), `дуга слиплась в стену: ${run}`);
   // Один излом 0.5° — по-прежнему одна стена.
   const bent = [
     { id: 'a', a: [0, 0], b: [cm(150), 0], cm: 15 },
@@ -564,7 +564,7 @@ test('#331 AC4: дуга не выдаёт себя за одну стену, о
           Math.sin((0.5 * Math.PI) / 180) * cm(150)], cm: 15 },
   ];
   const bentRun = collinearRunLengthUnits(bent[0], bent);
-  assert.ok(Math.abs(bentRun - cmToUnits(300, CELL, PITCH)) < cmToUnits(1, CELL, PITCH));
+  assert.ok(Math.abs(bentRun - cmToUnits(300, (PITCH / CELL))) < cmToUnits(1, (PITCH / CELL)));
 });
 
 test('#331 AC1: квантование .5-тика одинаково в обоих зеркалах (формула канонизации)', async () => {

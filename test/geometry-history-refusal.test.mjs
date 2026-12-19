@@ -210,7 +210,7 @@ test('#1061 existing off-grid faces cross the actual commit/write/history owners
     _openCuts: () => [], _openingsR: [],
     _normalizeWalls(walls, cuts) {
       return degradeWalls(normalizeWallIntervals(this._spaceModel().rooms, walls, cuts,
-        GRID_STEP_N, this._cellCm, GRID_PITCH, NORM_W), this._curSpaceCfg.rooms, GRID_STEP_N, 1,
+        GRID_STEP_N, (GRID_PITCH / this._cellCm), NORM_W), this._curSpaceCfg.rooms, GRID_STEP_N, 1,
       cuts.map(cut => cut.map(value => value / NORM_W)));
     },
   });
@@ -286,7 +286,7 @@ test('#1166 both public contours cross real room commit/write/history owners in 
       _openCuts:()=>[],_openingsR:[],
       _checkSpacePhysicalGeometry:(config,spaceId)=>checkSpacePhysicalGeometry(config,spaceId),
       _normalizeWalls(walls,cuts){return degradeWalls(normalizeWallIntervals(this._spaceModel().rooms,
-        walls,cuts,GRID_STEP_N,this._cellCm,GRID_PITCH,NORM_W),this._curSpaceCfg.rooms,GRID_STEP_N,1,
+        walls,cuts,GRID_STEP_N,(GRID_PITCH / this._cellCm),NORM_W),this._curSpaceCfg.rooms,GRID_STEP_N,1,
         cuts.map(cut=>cut.map(value=>value/NORM_W)));},
     });
     Object.defineProperty(s.host,'_curSpaceCfg',{get:()=>s.spaceOf(id)});

@@ -5,5 +5,21 @@
     {"cell_cm": 2.54, "old": [0.125, -0.375], "working": [0.3175, -0.9525], "cm": [76.2, -228.6]},
     {"cell_cm": 1.37, "old": [0.5, 0.125], "working": [0.685, 0.17125], "cm": [164.4, 41.1]},
     {"cell_cm": 1, "old": [0.3375, -0.04375], "working": [0.3375, -0.04375], "cm": [81, -10.5]}
-  ]
+  ],
+  "structure": {
+    "cell_cm": 2.54,
+    "graph": {
+      "version": 1,
+      "nodes": [
+        {"id": "fractional", "p": ["q", "1", "7", "1", "13"]},
+        {"id": "fractional-end", "p": ["q", "8", "7", "1", "13"]}
+      ],
+      "edges": [{"kind": "partition", "id": "carrier", "from": "fractional", "to": "fractional-end", "cm": 15}],
+      "rooms": [],
+      "dependencies": []
+    },
+    "working_points": [["q", "127", "350", "127", "650"], ["q", "508", "175", "127", "650"]],
+    "window": {"id": "window", "type": "window", "length": 0.125, "angle": 0, "host": {"id": "carrier", "kind": "partition", "tq": ["1", "3"]}},
+    "working_window": {"x": ["127", "105"], "y": ["127", "650"], "length": 0.3175}
+  }
 }

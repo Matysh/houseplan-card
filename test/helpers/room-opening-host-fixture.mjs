@@ -22,10 +22,10 @@ export function roomOpeningHostFixture(type = 'window', reverse = false) {
   }];
   const before = commitWallSegmentModel(source).config;
   const kept = structuredClone(before), space = kept.spaces[0], model = spaceModels(kept)[0];
-  const intervals = wallIntervals(model.rooms, space.walls, [], GRID_STEP_N, 5, GRID_PITCH, NORM_W);
+  const intervals = wallIntervals(model.rooms, space.walls, [], GRID_STEP_N, (GRID_PITCH / 5), NORM_W);
   const plan = planRoomDeletion(intervals.filter(i => i.roomId === 'room'), model.partitions,
     space.openings.map(o => ({ ...o, x: o.x * NORM_W, y: o.y * NORM_W })), GRID_PITCH * 0.02);
-  const walls = materializeWallIntervals(model.rooms, space.walls, [], GRID_STEP_N, 5, GRID_PITCH, NORM_W);
+  const walls = materializeWallIntervals(model.rooms, space.walls, [], GRID_STEP_N, (GRID_PITCH / 5), NORM_W);
   const targets = new Map();
   space.partitions = plan.materialize.map(({ interval }) => {
     const a = interval.a.map(v => v / NORM_W), b = interval.b.map(v => v / NORM_W);

@@ -9,7 +9,7 @@ function fixture(){
  const rooms=[room('a',0),room('b',100),room('c',200)];
  const walls=[...new Map(rooms.flatMap(r=>r.poly.map((a,i)=>{const b=r.poly[(i+1)%4],key=wallKey(a,b,1);return [key,{key,a,b,cm:20}];}))).values()];
  const space={id:'s',rooms,partitions:[],wall_columns:[],wall_segments:walls.map((w,i)=>({id:'wall'+i,...w}))};
- const index=openingWallIndex(rooms,walls,[],1,5,5,1);
+ const index=openingWallIndex(rooms,walls,[],1,(5 / 5),1);
  const openings=[100,200].map((x,i)=>({id:'d'+i,type:'door',rx:x,ry:50,rlen:40,angle:90,light_transparent:true}));
  const inner=Object.fromEntries(rooms.map(r=>[r.id,r.poly.map(([x,y],i)=>[x+(i===0||i===3?10:-10),y+(i<2?10:-10)])]));
  const source={roomId:'a',a:[10,20],b:[10,80],dir:[1,0],len:270,polys:[[[10,20],[90,20],[90,80],[10,80]]]};

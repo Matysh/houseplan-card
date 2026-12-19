@@ -5,7 +5,7 @@
  * uses the same preparation helpers for its renderer, so the safety check
  * cannot quietly drift into a second, simplified geometry algorithm.
  */
-import { centimetresPerCell, legacyCellCentimetres } from './physical-coordinates';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import { distToSegment, roomPoly, sharedBoundary } from './logic';
 import { resolveOpenCuts, type OpenSpanEntry } from './open-spans';
 import { swingDoorPositionInBasis } from './opening-symbol-placement';
@@ -55,7 +55,7 @@ export interface SpacePhysicalGeometryInputs {
   partitionCuts: PartitionOpeningCut[];
   physicalBodies: number[][][];
   wallKeyPitch: number;
-  cellCm: number;
+  unitsPerCm: number;
   gridPitch: number;
   coordScale: number;
 }
@@ -128,7 +128,7 @@ export function spacePhysicalGeometryFingerprint(spaceConfig: any): string {
   return contentFingerprint({
     id: spaceConfig?.id ?? spaceConfig?.spaceId ?? '',
     plan_graph: spaceConfig?.plan_graph,
-    cellCm: centimetresPerCell(spaceConfig),
+    unitsPerCm: viewCoordinateBasis(spaceConfig).sceneUnitsPerCm,
     rooms: spaceConfig?.rooms || [],
     walls: spaceConfig?.walls || [],
     wall_segments: spaceConfig?.wall_segments || [],
@@ -215,8 +215,7 @@ export function geometryOpenPairs(
 export function geometryOpenings(
   spaceConfig: any,
   space: Pick<SpaceModel, 'partitions'>,
-  cellCm: number,
-  gridPitch = GRID_PITCH,
+  unitsPerCm: number,
   coordScale = NORM_W,
 ): GeometryOpeningProjection[] {
   const raw = Array.isArray(spaceConfig?.openings) ? spaceConfig.openings : [];
@@ -232,7 +231,7 @@ export function geometryOpenings(
     // only partition hosts need spatial resolution here.
     if (!opening.host || opening.host.kind === 'wall') return [fallback];
     const resolution = resolvePartitionOpeningCompat(
-      opening, space.partitions, coordScale, cellCm, gridPitch,
+      opening, space.partitions, coordScale, unitsPerCm,
     );
     if (!resolution.resolved) return [];
     return [{
@@ -269,13 +268,12 @@ export function geometryRoomOpeningInputs(
   walls: readonly WallEntry[],
   openCuts: number[][],
   wallKeyPitch: number,
-  cellCm: number,
-  gridPitch = GRID_PITCH,
+  unitsPerCm: number,
   coordScale = NORM_W,
 ): RoomOpeningGeometryInput[] {
   const intervals = wallIntervals(
     space.rooms, [...walls], openCuts,
-    wallKeyPitch, cellCm, gridPitch, coordScale,
+    wallKeyPitch, unitsPerCm, coordScale,
   );
   return openings.flatMap((opening) => {
     const input = {
@@ -288,7 +286,7 @@ export function geometryRoomOpeningInputs(
     if (!opening.host || opening.host.kind === 'wall') return [input];
     if (!opening.partitionHost) return [];
     return partitionOpeningHasCompositeRoomWall(
-      opening.partitionHost, intervals, gridPitch * 0.0002,
+      opening.partitionHost, intervals, coordScale / 240 * 0.0002,
     ) ? [input] : [];
   });
 }
@@ -301,26 +299,26 @@ export function prepareSpacePhysicalGeometryInputs(
   const wallKeyPitch = GRID_STEP_N;
   const gridPitch = GRID_PITCH;
   const coordScale = NORM_W;
-  const cellCm = centimetresPerCell(spaceConfig, legacyCellCentimetres(space.cellCm));
+  const unitsPerCm = viewCoordinateBasis(spaceConfig).sceneUnitsPerCm;
   const walls = Array.isArray(spaceConfig?.walls)
     ? spaceConfig.walls as WallEntry[] : [];
   const cuts = geometryOpenCuts(spaceConfig, space, gridPitch, coordScale);
   const openCuts = geometryOpenPairs(space.rooms, cuts, gridPitch)
     .flatMap((pair) => pair.segs);
   const openings = geometryOpenings(
-    spaceConfig, space, cellCm, gridPitch, coordScale,
+    spaceConfig, space, unitsPerCm, coordScale,
   );
   const partitionCuts = geometryPartitionOpeningCuts(openings);
   const physicalBodies = physicalBodyParts(
-    space, cellCm, gridPitch, gridPitch * 0.0002, partitionCuts,
+    space, unitsPerCm, gridPitch * 0.0002, partitionCuts,
   ).all;
   const roomOpenings = geometryRoomOpeningInputs(
     openings, space, walls, openCuts,
-    wallKeyPitch, cellCm, gridPitch, coordScale,
+    wallKeyPitch, unitsPerCm, coordScale,
   );
   return {
     space, walls, openCuts, openings, roomOpenings, partitionCuts,
-    physicalBodies, wallKeyPitch, cellCm, gridPitch, coordScale,
+    physicalBodies, wallKeyPitch, unitsPerCm, gridPitch, coordScale,
   };
 }
 
@@ -381,7 +379,7 @@ export function checkOptimizeGeometry(
       try {
         united = buildWalls(
           input.space.rooms, input.walls, input.openCuts, input.roomOpenings,
-          input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+          input.wallKeyPitch, input.unitsPerCm, input.coordScale,
           input.physicalBodies,
         );
       } catch (error) {
@@ -411,7 +409,7 @@ export function checkOptimizeGeometry(
       try {
         floor = buildFloor(
           input.space.rooms, input.walls, input.openCuts,
-          input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+          input.wallKeyPitch, input.unitsPerCm, input.coordScale,
         );
       } catch (error) {
         spaces.push({

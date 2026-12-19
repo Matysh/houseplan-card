@@ -14,8 +14,8 @@ const raw = { model_version: 7, spaces: [{ id: 'wall-union-regression',
 const area=ring=>Math.abs(ring.reduce((sum,p,i)=>{const q=ring[(i+1)%ring.length];return sum+p[0]*q[1]-p[1]*q[0];},0))/2;
 function inputs(config) {
   const model=spaceModels(config)[0],walls=config.spaces[0].walls;
-  const geometry=wallBodiesGeometry(model.rooms,walls,[],[],1/240,1,1000/240,1000);
-  return {geometry,contour:()=>innerContourForRoom(model.rooms,'r1',walls,[],1/240,1,1000/240,1000,geometry.roomGeom,geometry.multiWallNodes)};
+  const geometry=wallBodiesGeometry(model.rooms,walls,[],[],1/240,1000/240,1000);
+  return {geometry,contour:()=>innerContourForRoom(model.rooms,'r1',walls,[],1/240,1000/240,1000,geometry.roomGeom,geometry.multiWallNodes)};
 }
 test('1232 original wall-union-regression/r1 survives model11 exact inner-floor subtraction',()=>{
   const source=JSON.stringify(raw),legacy=inputs(raw);

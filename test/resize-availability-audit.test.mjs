@@ -44,7 +44,7 @@ function auditSpace(space) {
       kind: 'segment',
       a: partition.a.map((value) => value * NORM_W),
       b: partition.b.map((value) => value * NORM_W),
-      half: wallCmToUnits(partition.cm, cellCm, GRID_PITCH) / 2,
+      half: wallCmToUnits(partition.cm, (GRID_PITCH / cellCm)) / 2,
     });
   }
   for (const draft of space.room_drafts || []) {
@@ -53,12 +53,12 @@ function auditSpace(space) {
         kind: 'segment',
         a: draft.points[index].map((value) => value * NORM_W),
         b: draft.points[index + 1].map((value) => value * NORM_W),
-        half: wallCmToUnits(Number(draft.segments?.[index]?.cm) || 15, cellCm, GRID_PITCH) / 2,
+        half: wallCmToUnits(Number(draft.segments?.[index]?.cm) || 15, (GRID_PITCH / cellCm)) / 2,
       });
     }
   }
   for (const column of space.wall_columns || []) {
-    const half = wallCmToUnits(column.cm, cellCm, GRID_PITCH) / 2;
+    const half = wallCmToUnits(column.cm, (GRID_PITCH / cellCm)) / 2;
     obstacles.push({
       kind: 'circle',
       center: column.center.map((value) => value * NORM_W),
@@ -92,10 +92,10 @@ function auditSpace(space) {
     });
     const cms = new Set(overlaps.map((wall) => Number(wall.cm)).filter((value) => value > 0));
     return {
-      minDim: wallCmToUnits(30, cellCm, GRID_PITCH),
+      minDim: wallCmToUnits(30, (GRID_PITCH / cellCm)),
       eps: GRID_PITCH * 0.05,
       step: GRID_PITCH,
-      movingHalf: cm > 0 ? wallCmToUnits(cm, cellCm, GRID_PITCH) / 2 : 0,
+      movingHalf: cm > 0 ? wallCmToUnits(cm, (GRID_PITCH / cellCm)) / 2 : 0,
       obstacles,
       thicknessConflict: cms.size > 1,
     };

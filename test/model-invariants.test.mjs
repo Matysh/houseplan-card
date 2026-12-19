@@ -561,7 +561,7 @@ test('реальные планы: сплошные рёбра без запис
       model.rooms, space.open_spans ?? null, NORM_W, GRID_PITCH * 0.02, true);
     const intervals = wallIntervals(
       model.rooms, space.walls, cuts, GRID_STEP_N,
-      space.cell_cm || 5, GRID_PITCH, NORM_W);
+      (GRID_PITCH / space.cell_cm || 5), NORM_W);
     const zero = intervals.filter((item) => item.kind && !(item.cm > 0));
     assert.equal(zero.length, plan.zeroThicknessSolidEdges,
       `${plan.file}: сплошных рёбер без толщины ${zero.length},`

@@ -89,7 +89,7 @@ test('#1454 large-house floor paint has identical exact rings, holes, ownership 
       const holes=islandsOf(floor,polys.filter((p,i)=>i!==index&&p));
       return[{id:room.id||'#'+index,geom:roomFloorGeometry(floor,holes,clean.get('clean|'+(room.id||'#'+index))?.geom)}];
     });
-    compare(seeds,geometryOpenings(raw,space,space.cellCm||5,GRID_PITCH,NORM_W),frame.tunnels.value,
+    compare(seeds,geometryOpenings(raw,space,space.viewBasis.sceneUnitsPerCm,NORM_W),frame.tunnels.value,
       frame.union.value.components.map(component=>component.geom).filter(geom=>geom?.length));
   }
 });

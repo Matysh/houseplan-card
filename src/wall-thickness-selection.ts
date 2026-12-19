@@ -23,7 +23,7 @@ export function wallThicknessSelection(
     ({ a, b, cm } = partition);
   } else {
     if (!target.roomId) return null;
-    const profile = roomWallProfile(space.rooms, target.roomId, walls, cuts, pitch, cellCm, gridPitch, 1000);
+    const profile = roomWallProfile(space.rooms, target.roomId, walls, cuts, pitch, (gridPitch / cellCm), 1000);
     if (!profile) return null;
     const eps = Math.max(gridPitch * 1e-6, 1e-9);
     const same = (p: number[], q: number[]): boolean =>

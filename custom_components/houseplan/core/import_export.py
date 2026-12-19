@@ -41,7 +41,7 @@ from .content_index import (
     FilesystemContentIndex,
     internal_reference,
 )
-from .coordinate_units import coordinate_cm
+from .coordinate_units import source_plan_span_cm
 from .decor_assets import background_image_refs
 from .furniture_workstation import merge_repair_reports as merge_workstation_reports
 from .furniture_workstation import (
@@ -881,7 +881,7 @@ def parse_document(
                         and features["version"] > WINDOW_SECTIONS_API):
                     raise ImportFailure("unsupported_opening_features_version", "This opening format needs a newer House Plan version")
                 validate_opening_features(opening)
-                validate_opening_section_widths(opening, coordinate_cm(space))
+                validate_opening_section_widths(opening, source_plan_span_cm(space))
                 if "opening_features" in opening and document["export_version"] < 3:
                     raise ImportFailure("unsupported_export_version", "Opening features require export version 3")
         # The envelope is authoritative. Export deliberately omits this field

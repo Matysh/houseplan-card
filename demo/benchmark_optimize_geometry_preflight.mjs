@@ -30,7 +30,7 @@ const directProductionPass = () => {
     const united = hasWalls
       ? wallBodiesGeometry(
           input.space.rooms, input.walls, input.openCuts, input.roomOpenings,
-          input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+          input.wallKeyPitch, input.unitsPerCm, input.coordScale,
           input.physicalBodies,
         )
       : null;
@@ -38,7 +38,7 @@ const directProductionPass = () => {
     if (input.space.rooms.length && united?.paperGeom == null) {
       const floor = floorFootprintGeometry(
         input.space.rooms, input.walls, input.openCuts,
-        input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+        input.wallKeyPitch, input.unitsPerCm, input.coordScale,
       );
       if (floor == null) throw new Error(`baseline floor failure: ${input.space.id}`);
     }

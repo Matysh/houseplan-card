@@ -167,7 +167,7 @@ test('icon size is invariant for physically equivalent plans at different grid s
 });
 
 test('a legacy space without cell_cm keeps the historical five-centimetre read fallback', () => {
-  assert.equal(model({ id: 'legacy' }).cellCm, 5);
+  assert.equal(model({ id: 'legacy' }).viewBasis.canonicalToScene, .2);
 });
 
 test('icon size: a plan drawn past the old square keeps its markers', () => {

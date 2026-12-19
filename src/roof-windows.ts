@@ -1,5 +1,5 @@
 /** Free roof windows are attached to rooms without creating wall openings. */
-import { legacyCellCentimetres } from './physical-coordinates';
+import { RENDER_UNITS_PER_CM } from './physical-coordinates';
 import { html, svg, nothing, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { roomPoly } from './logic';
@@ -82,10 +82,10 @@ export class RoofWindowRuntime {
     if (this.masonry?.space === space && this.masonry.cell === cell && this.masonry.pitch === pitch)
       return this.masonry.bodies;
     // An ordinary opening in a wall is not a skylight placement surface.
-    const bodies = space.wall_columns.map(column => columnBody(column, cell, pitch));
+    const bodies = space.wall_columns.map(column => columnBody(column, (pitch / cell)));
     for (const wall of [...space.wall_segments, ...space.partitions]) {
       if (wall.cm <= 0) continue;
-      const body = partitionBody(wall.a, wall.b, wall.cm, cell, pitch);
+      const body = partitionBody(wall.a, wall.b, wall.cm, (pitch / cell));
       if (body) bodies.push(body);
     }
     this.masonry = { space, cell, pitch, bodies };
@@ -127,8 +127,8 @@ export class RoofWindowRuntime {
       contentFingerprint(window) !== contentFingerprint(previous.get(window.id)));
     if (!changed.length) return true;
     if (!space) return false;
-    const cell = legacyCellCentimetres(space.cellCm), cmPerCanvas = 1000 * cell / this.host._gridPitch;
-    const masonry = this.masonryBodies(space, cell);
+    const cmPerCanvas = 1000 / (space.viewBasis?.sceneUnitsPerCm ?? RENDER_UNITS_PER_CM);
+    const masonry = this.masonryBodies(space, this.host._gridPitch * cmPerCanvas / 1000);
     const allowedSize = (span: number) => span * cmPerCanvas >= MIN_SIZE_CM - 1e-9
       && span * cmPerCanvas <= MAX_SIZE_CM + 1e-9;
     return changed.every(window => {

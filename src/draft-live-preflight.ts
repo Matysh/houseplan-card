@@ -1,4 +1,4 @@
-import { centimetresPerCell } from './physical-coordinates';
+import { planLengthFromCm } from './physical-coordinates';
 import { GRID_STEP_N } from './space-geometry';
 import { localGraphRead } from './local-graph-read';
 import type { PlanGraph } from './plan-graph';
@@ -105,8 +105,8 @@ const roomEdges = (room: DataRecord): Array<[Point, Point]> => {
   return points.map((point, index) => [point, points[(index + 1) % points.length]]);
 };
 
-const cmUnits = (cm: number, cellCm: number): number =>
-  (Math.max(0, Number(cm) || 0) / cellCm) * GRID_STEP_N;
+const cmUnits = (cm: number): number =>
+  planLengthFromCm(Math.max(0, Number(cm) || 0));
 
 const segmentCm = (segment: DataRecord, fallback = 15): number => {
   const value = Number(segment.cm);
@@ -162,9 +162,8 @@ export function wallChainLiveCandidateSpace(
 ): WallChainLiveProjection | null {
   const space = asRecord(spaceInput);
   if (!space) return null;
-  const cellCm = centimetresPerCell(space);
-  const clearance = cmUnits(5, cellCm);
-  const seedHalf = cmUnits(seed.cm, cellCm) / 2;
+  const clearance = cmUnits(5);
+  const seedHalf = cmUnits(seed.cm) / 2;
   const allRooms = recordsOf(space.rooms);
   const catalogue = recordsOf(space.wall_segments);
   const catalogueById = new Map(catalogue.map((record) => [String(record.id || ''), record]));
@@ -180,7 +179,7 @@ export function wallChainLiveCandidateSpace(
         return !!center && distanceToSegment(center, a, b) <= GRID_STEP_N * 0.02;
       })].filter((value): value is DataRecord => !!value);
       const cm = Math.max(15, ...candidates.map((value) => segmentCm(value, 15)));
-      return { a, b, half: cmUnits(cm, cellCm) / 2 };
+      return { a, b, half: cmUnits(cm) / 2 };
     });
   };
   const directRoomIds = allRooms.flatMap((room) => {
@@ -224,7 +223,7 @@ export function wallChainLiveCandidateSpace(
   const { segments, malformedPartitions } = localSegments(space);
   const selectedKeys = new Set(segments.flatMap((segment) => {
     const near = segmentDistance(seed.a, seed.b, segment.a, segment.b)
-      <= seedHalf + cmUnits(segment.cm, cellCm) / 2 + clearance;
+      <= seedHalf + cmUnits(segment.cm) / 2 + clearance;
     return near ? [segment.key] : [];
   }));
   let grew = true;
@@ -253,7 +252,7 @@ export function wallChainLiveCandidateSpace(
   const wallColumns = recordsOf(space.wall_columns).filter((column) => {
     const center = pointOf(column.center);
     if (!center) return true;
-    const half = cmUnits(Number(column.cm), cellCm) / 2;
+    const half = cmUnits(Number(column.cm)) / 2;
     const radius = column.shape === 'circle' ? half : half * Math.SQRT2;
     return distanceToSegment(center, seed.a, seed.b) <= seedHalf + radius + clearance;
   });

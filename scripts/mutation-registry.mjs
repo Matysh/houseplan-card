@@ -6874,9 +6874,9 @@ const MUTANT_DEFINITIONS = [
       + 'on a 30 cm cell instead of matching the physical wall body from #303',
     patches: [{
       file: 'src/grid-scale.ts',
-      find: '    ? wallCmToUnits(thicknessCm, normalizedCellCm, normalizedPitch) / 2\n',
+      find: '    ? wallCmToUnits(thicknessCm, (normalizedPitch / normalizedCellCm)) / 2\n',
       replace: '    ? Math.max(\n'
-        + '      wallCmToUnits(thicknessCm, normalizedCellCm, normalizedPitch) / 2,\n'
+        + '      wallCmToUnits(thicknessCm, (normalizedPitch / normalizedCellCm)) / 2,\n'
         + '      normalizedPitch * 1.25,\n'
         + '    )\n',
     }],
@@ -12906,9 +12906,9 @@ const MUTANT_DEFINITIONS = [
     because: 'missing cell_cm is stored-data compatibility and stays at the historical 5 cm; '
       + 'the new 1 cm value applies only at creation (#239)',
     patches: [{
-      file: 'src/space-geometry.ts',
-      find: '      cellCm: centimetresPerCell(s),',
-      replace: '      cellCm: centimetresPerCell(s, 1),',
+      file: 'src/view-coordinate-basis.ts',
+      find: '    : legacyViewCoordinateBasis(record?.cell_cm);',
+      replace: '    : legacyViewCoordinateBasis(record?.cell_cm ?? 1);',
     }],
   },
   {

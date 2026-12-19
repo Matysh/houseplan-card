@@ -227,11 +227,11 @@ export class LedStripEditor {
     const passes = (o: OpeningCfg) => o.type !== 'window';
     let geoms: unknown[] = [];
     try {
-      const extras = physicalBodyParts(space, host._cellCm, host._gridPitch, host._gridPitch * 0.0002,
+      const extras = physicalBodyParts(space, (host._gridPitch / host._cellCm), host._gridPitch * 0.0002,
         host._partitionOpeningCuts(space, passes) as never).all;
       const united = wallBodiesGeometry(space.rooms, host._spaceWalls as never, host._openCuts(),
         host._roomWallOpeningInputs(host._openingsR.filter(passes), space),
-        host._wallKeyPitch, host._cellCm, host._gridPitch, NORM_W, extras);
+        host._wallKeyPitch, (host._gridPitch / host._cellCm), NORM_W, extras);
       geoms = [united.geom, ...united.components.map((c) => c.geom)];
     } catch {
       geoms = []; // fail-open for placement only: light keeps its own barriers

@@ -103,7 +103,7 @@ test('rectangular room keeps inset, outer paper and hole independently of source
  const reversed=structuredClone(g);reversed.nodes.reverse();reversed.edges.reverse();
  assert.equal(area(build(reversed).geom),80);
  const model=spaceModels({model_version:11,spaces:[{id:'s',plan_graph:g,rooms:[{id:'r0'}]}]})[0];
- const routed=wallBodiesGeometry(model.rooms,[],[],[],1,1,1000,1000,[],{mergeExtra(){throw Error('legacy boolean must not run');}});
+ const routed=wallBodiesGeometry(model.rooms,[],[],[],1,1000,1000,[],{mergeExtra(){throw Error('legacy boolean must not run');}});
  assert.equal(routed.status,'ok');assert.equal(area(routed.geom),80e6);
 });
 test('host-owned opening does not cut crossing foreign material; recut uses same domains',()=>{

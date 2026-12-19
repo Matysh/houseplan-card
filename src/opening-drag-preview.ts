@@ -118,7 +118,7 @@ export class OpeningDragWalls {
     private readonly parts: PhysicalBodyParts | null;
     public constructor(private readonly base: WallUnion, private readonly space: SpaceModel, private readonly openings: readonly RenderOpening[], private readonly id: string, private readonly roomInputs: (openings: readonly RenderOpening[]) => OpeningInput[], private readonly extraBodies: readonly number[][][], private readonly cellCm: number, private readonly gridPitch: number, retainedParts: PhysicalBodyParts | null = null) {
         this.original = openings.find(o => o.id === id)!;
-        const projected = geometryOpenings({ openings }, space, cellCm, gridPitch, NORM_W);
+        const projected = geometryOpenings({ openings }, space, (gridPitch / cellCm), NORM_W);
         this.partitionCuts = geometryPartitionOpeningCuts(projected, o => o.id !== id);
         this.parts = retainedParts;
     }
@@ -206,7 +206,7 @@ export class OpeningDragWalls {
             if (!viewport || !this.prepare(opening, viewport)) return null;
             let geometry: Geom;
             if (this.direct) {
-                const cuts = geometryPartitionOpeningCuts(geometryOpenings({openings:[opening]},this.space,this.cellCm,this.gridPitch,NORM_W));
+                const cuts = geometryPartitionOpeningCuts(geometryOpenings({openings:[opening]},this.space,(this.gridPitch / this.cellCm),NORM_W));
                 const result=this.direct.render(this.roomInputs([opening]),cuts);
                 if (!result) return null;
                 geometry=result as Geom;
@@ -214,7 +214,7 @@ export class OpeningDragWalls {
             if (!this.room) return null;
             let extras = [...this.staticExtras];
             if (this.target) {
-                const cuts = geometryPartitionOpeningCuts(geometryOpenings({ openings: [opening] }, this.space, this.cellCm, this.gridPitch, NORM_W));
+                const cuts = geometryPartitionOpeningCuts(geometryOpenings({ openings: [opening] }, this.space, (this.gridPitch / this.cellCm), NORM_W));
                 extras.push(...cropBodies(cutPartitionBody(this.target, [...this.partitionCuts.filter(c => c.hostId === opening.host!.id), ...cuts], this.gridPitch * .0002), this.outer));
                 extras.push(...cropBodies(this.patches.flatMap(patch => cutPartitionBody(patch, cuts, this.gridPitch * .0002)), this.outer));
             }

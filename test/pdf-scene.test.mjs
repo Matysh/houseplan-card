@@ -905,22 +905,22 @@ test('current 20-room large-house space builds from the visible geometry cache u
   assert.equal(largeSpace.rooms.length, 20);
   const cellCm = largeRaw.cell_cm;
   const zero = resolveZeroWalls(largeRaw, largeSpace, NORM_W, GRID_PITCH * 0.02);
-  const openings = geometryOpenings(largeRaw, largeSpace, cellCm, GRID_PITCH, NORM_W);
+  const openings = geometryOpenings(largeRaw, largeSpace, (GRID_PITCH / cellCm), NORM_W);
   const cuts = geometryPartitionOpeningCuts(openings);
   const extras = physicalBodyParts(
-    largeSpace, cellCm, GRID_PITCH, GRID_PITCH * 0.0002, cuts,
+    largeSpace, (GRID_PITCH / cellCm), GRID_PITCH * 0.0002, cuts,
   ).all;
   const roomOpenings = geometryRoomOpeningInputs(
     openings, largeSpace, largeRaw.walls, zero.contour,
-    GRID_STEP_N, cellCm, GRID_PITCH, NORM_W,
+    GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W,
   );
   const sharedWallGeometry = wallBodiesGeometry(
     largeSpace.rooms, largeRaw.walls, zero.contour, roomOpenings,
-    GRID_STEP_N, cellCm, GRID_PITCH, NORM_W, extras,
+    GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W, extras,
   );
   const innerContours = new Map(largeSpace.rooms.map((room) => [room.id, innerContourForRoom(
     largeSpace.rooms, room.id, largeRaw.walls, zero.contour, GRID_STEP_N,
-    cellCm, GRID_PITCH, NORM_W, sharedWallGeometry.roomGeom, sharedWallGeometry.multiWallNodes,
+    (GRID_PITCH / cellCm), NORM_W, sharedWallGeometry.roomGeom, sharedWallGeometry.multiWallNodes,
   )]));
   const roomAreas = new Map(largeSpace.rooms.map((room) => {
     const contour = innerContours.get(room.id);

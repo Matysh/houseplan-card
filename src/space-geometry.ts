@@ -3,14 +3,14 @@
  * are directly unit-tested. Shared by the static renderer (space-render.ts) and
  * mirror the full card's private math.
  */
-import { centimetresPerCell, legacyCellCentimetres } from './physical-coordinates';
+import { viewCoordinateBasis } from './view-coordinate-basis';
 import { declump, contentUrl } from './logic';
 import type { ServerConfig, SpaceModel, RoomCfg, DevItem } from './types';
 import { boxCorners, normalizeAngle } from './editors/decor/geometry';
 import { canonicalColumnAngle } from './physical-geometry';
-import { GRID_IMPERIAL_CELL_CM, gridVisualScale } from './grid-scale';
+import { GRID_IMPERIAL_CELL_CM } from './grid-scale';
 import { stairList, stairOutline } from './stairs';
-import { CANVAS_LIMIT, GRID_N, GRID_PITCH, NORM_W } from './canvas-constants';
+import { CANVAS_LIMIT, GRID_N, GRID_PITCH, GRID_VISUAL_REFERENCE_CELL_CM, NORM_W } from './canvas-constants';
 import { graphViewSpace } from './plan-graph-view';
 import { annotateGraphOpeningRuns } from './graph-opening-run';
 import { registerWallGraph } from './wall-graph-source';
@@ -139,7 +139,7 @@ export function spaceModels(cfg: ServerConfig | null): SpaceModel[] {
       id: s.id,
       ...(s.plan_graph ? { plan_graph: s.plan_graph } : {}),
       title: s.title,
-      cellCm: centimetresPerCell(s),
+      viewBasis: viewCoordinateBasis(s),
       vb: [vb[0] * NORM_W, vb[1] * H, vb[2] * NORM_W, vb[3] * H],
       // the image's own placement — the centred default plus whatever the
       // backdrop frame has stored (plan_x/y, per-axis scale and angle)
@@ -519,7 +519,8 @@ export function iconUnit(space: SpaceModel): number {
   // larger coordinates, so its floor must grow by the same factor. Without
   // this, icons and room labels shrink whenever one side of the plan is below
   // the old 1000-unit threshold (issue #239).
-  const visualFloor = NORM_W * gridVisualScale(legacyCellCentimetres(space.cellCm));
+  const visualFloor = NORM_W * GRID_VISUAL_REFERENCE_CELL_CM
+    * (space.viewBasis?.canonicalToScene ?? 1 / GRID_VISUAL_REFERENCE_CELL_CM);
   if (!b) return visualFloor;
   return Math.max(visualFloor, Math.min(SANE_LIMIT, Math.max(b.w, b.h)));
 }

@@ -20,12 +20,12 @@ const rooms = fixture.rooms.map((room) => ({
   ...room, poly: room.poly.map(([x, y]) => [x * NORM_W, y * NORM_W]),
 }));
 const map = buildMultiWallNodeMap(
-  wallIntervals(rooms, fixture.walls, [], GRID_STEP_N, fixture.cell_cm, GRID_PITCH, NORM_W)
+  wallIntervals(rooms, fixture.walls, [], GRID_STEP_N, (GRID_PITCH / fixture.cell_cm), NORM_W)
     .filter((iv) => !iv.open && iv.half > 0),
   GRID_STEP_N * NORM_W * 0.04 * 4, NORM_W,
 );
 const bound = junctionNodeBound(
-  rooms, fixture.walls, [], GRID_STEP_N, fixture.cell_cm, GRID_PITCH, NORM_W, map,
+  rooms, fixture.walls, [], GRID_STEP_N, (GRID_PITCH / fixture.cell_cm), NORM_W, map,
 );
 const corners = junctionNodeGeometry(map);
 const inPolygon = (points, x, y) => {

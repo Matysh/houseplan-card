@@ -77,9 +77,9 @@ async function worker(r){
  if(r.mode==='direct'){
   const models=space.spaceModels(config),prepared=config.spaces.map((s,i)=>pre.prepareSpacePhysicalGeometryInputs(s,models[i]));
   operation=()=>{for(const i of prepared){const has=i.walls.length||i.physicalBodies.length;
-   const body=has?wall.wallBodiesGeometry(i.space.rooms,i.walls,i.openCuts,i.roomOpenings,i.wallKeyPitch,i.cellCm,i.gridPitch,i.coordScale,i.physicalBodies):null;
+   const body=has?wall.wallBodiesGeometry(i.space.rooms,i.walls,i.openCuts,i.roomOpenings,i.wallKeyPitch,(i.gridPitch / i.cellCm),i.coordScale,i.physicalBodies):null;
    if(has)assertGeometry(body,i.space.id);
-   if(i.space.rooms.length&&body?.paperGeom==null)assertGeometry(wall.floorFootprintGeometry(i.space.rooms,i.walls,i.openCuts,i.wallKeyPitch,i.cellCm,i.gridPitch,i.coordScale),'floor');
+   if(i.space.rooms.length&&body?.paperGeom==null)assertGeometry(wall.floorFootprintGeometry(i.space.rooms,i.walls,i.openCuts,i.wallKeyPitch,(i.gridPitch / i.cellCm),i.coordScale),'floor');
   }};
  }else operation=()=>assertPreflight(pre.checkOptimizeGeometry(config,options),config.spaces.length);
  for(let i=0;i<(r.warmups??0);i++)operation();reset();

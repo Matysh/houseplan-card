@@ -123,15 +123,15 @@ const resizeInputs = (space) => ({
     kind: 'segment',
     a: partition.a.map((value) => value * NORM_W),
     b: partition.b.map((value) => value * NORM_W),
-    half: wallCmToUnits(partition.cm, space.cell_cm, GRID_PITCH) / 2,
+    half: wallCmToUnits(partition.cm, (GRID_PITCH / space.cell_cm)) / 2,
   })),
 });
 
 const resizeOptions = (space, inputs, cm) => ({
-  minDim: wallCmToUnits(30, space.cell_cm, GRID_PITCH),
+  minDim: wallCmToUnits(30, (GRID_PITCH / space.cell_cm)),
   eps: GRID_PITCH * 0.05,
   step: GRID_PITCH,
-  movingHalf: wallCmToUnits(cm, space.cell_cm, GRID_PITCH) / 2,
+  movingHalf: wallCmToUnits(cm, (GRID_PITCH / space.cell_cm)) / 2,
   obstacles: inputs.obstacles,
 });
 

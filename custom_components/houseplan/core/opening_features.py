@@ -6,8 +6,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from .coordinate_canonicalization import LATTICE_GRID_N
-from .coordinate_units import coordinate_cm
+from .coordinate_units import CM_PER_PLAN_UNIT, coordinate_cm
 from .opening_features_model import clear_opening_bindings as clear_opening_bindings
 from .opening_features_model import (
     reparameterize_opening_features as reparameterize_opening_features,
@@ -155,13 +154,13 @@ def valid_window_section_layout(leaves: list[dict], total_cm: float) -> bool:
     )
 
 
-def validate_opening_section_widths(opening: dict, cell_cm: Any) -> None:
+def validate_opening_section_widths(opening: dict, plan_span_cm: float = CM_PER_PLAN_UNIT) -> None:
     """Validate after shape checks, including when legacy import repair would move the host."""
     features = opening.get("opening_features")
     if opening.get("type") != "window" or not features or features["version"] != WINDOW_SECTIONS_API:
         return
     try:
-        total_cm = float(opening["length"]) * LATTICE_GRID_N * float(cell_cm)
+        total_cm = float(opening["length"]) * plan_span_cm
     except (KeyError, TypeError, ValueError, OverflowError) as error:
         raise vol.Invalid("Invalid window section span") from error
     if not valid_window_section_layout(features["leaves"], total_cm):

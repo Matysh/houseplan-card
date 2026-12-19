@@ -21,7 +21,7 @@ export function roomFitPlanBounds(input: {
   let wall: number[][] = [];
   if (borders && walls.length) {
     const profile = roomWallProfile(space.rooms, room.id, walls, openCuts,
-      input.wallKeyPitch, cellCm, input.gridPitch, input.coordinateScale);
+      input.wallKeyPitch, (input.gridPitch / cellCm), input.coordinateScale);
     if (profile) wall = outsetContour(profile.poly, profile.offsets, input.wallNodes) || profile.poly;
   }
   const bounds = roomFitGeometryBounds({

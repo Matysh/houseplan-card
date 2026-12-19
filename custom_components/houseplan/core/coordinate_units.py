@@ -18,6 +18,13 @@ def plan_length_to_cm(distance: float) -> float:
     return distance * CM_PER_PLAN_UNIT
 
 
+def source_plan_span_cm(space: dict[str, Any], *, legacy_default: float = 5) -> float:
+    """Physical span of raw input; v1 is fixed, only archived formats get decoded."""
+    if space.get("coordinate_version") == COORDINATE_VERSION:
+        return CM_PER_PLAN_UNIT
+    return CM_PER_PLAN_UNIT * float(space.get("cell_cm", legacy_default))
+
+
 def coordinate_cm(space: dict[str, Any], *, legacy_default: float = 5) -> Any:
     """Centimetres per 1/240 canvas unit; preserve legacy precision and validation."""
     if space.get("coordinate_version") == COORDINATE_VERSION:

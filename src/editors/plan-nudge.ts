@@ -44,7 +44,7 @@ function translateWall<T extends NudgeSpace>(space: T, selection: NudgeSelection
     const candidate = structuredClone(opening);
     if (kind === 'partition') {
       const rendered = { ...moved, a: moved.a.map(n => n * NORM_W), b: moved.b.map(n => n * NORM_W) };
-      const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, cellCm, GRID_PITCH).resolved;
+      const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved;
       if (!resolved) return null;
       openings.push(materializePartitionOpening(candidate, resolved, NORM_W));
     } else {
@@ -87,7 +87,7 @@ function translateGraphOpening<T extends NudgeSpace>(space: T, id: string, dx: n
   if (host.kind === 'partition') {
     const rendered = carriers.map(w => ({...w,a:w.a.map(n=>n*NORM_W),b:w.b.map(n=>n*NORM_W)}));
     annotateGraphOpeningRuns(draft.plan_graph!, rendered, 'partition', NORM_W);
-    const resolved = resolvePartitionOpeningStrict(candidate, rendered, NORM_W, cellCm, GRID_PITCH).resolved;
+    const resolved = resolvePartitionOpeningStrict(candidate, rendered, NORM_W, (GRID_PITCH / cellCm)).resolved;
     if (!resolved) return null;
     candidate = materializePartitionOpening(candidate,resolved,NORM_W);
   }
@@ -125,7 +125,7 @@ function translateOpening<T extends NudgeSpace>(space: T, id: string, dx: number
   if (!bounded([[candidate.x, candidate.y]])) return null;
   if (host.kind === 'partition') {
     const rendered = { ...wall, a: wall.a.map(n => n * NORM_W), b: wall.b.map(n => n * NORM_W) };
-    const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, cellCm, GRID_PITCH).resolved;
+    const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved;
     if (!resolved) return null;
     candidate = materializePartitionOpening(candidate, resolved, NORM_W);
   } else if (resolveRoomOpeningHost(candidate, space.wall_segments?.filter(w=>w.id===host.id) ?? [])?.id !== host.id) return null;

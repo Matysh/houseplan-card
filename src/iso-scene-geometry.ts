@@ -557,30 +557,30 @@ export function createIsoStructuralSource(
       const renderOpenings = flushPassages(input, roomInputs, partitionCuts);
       const adjusted = renderOpenings !== input.openings;
       const bodies = physicalBodyParts(
-        input.space, input.cellCm, input.gridPitch, input.gridPitch * 0.0002,
+        input.space, (input.gridPitch / input.cellCm), input.gridPitch * 0.0002,
         adjusted ? geometryPartitionOpeningCuts(renderOpenings) : partitionCuts,
       );
       const extras = bodies.all;
       const roundColumnRings = bodies.columns.filter((_, index) =>
         input.space.wall_columns?.[index]?.shape === 'circle');
       const roomOpenings = adjusted ? geometryRoomOpeningInputs(renderOpenings, input.space, input.walls,
-        input.openCuts, input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordinateScale) : roomInputs;
+        input.openCuts, input.wallKeyPitch, (input.gridPitch / input.cellCm), input.coordinateScale) : roomInputs;
       const united = input.walls.length || extras.length
         ? wallBodiesGeometry(
             input.space.rooms, input.walls, input.openCuts, roomOpenings,
-            input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordinateScale, extras,
+            input.wallKeyPitch, (input.gridPitch / input.cellCm), input.coordinateScale, extras,
           )
         : null;
       if (united && (united.status === 'failed-core' || united.status === 'not-applicable'))
         throw new Error('wall boolean geometry failed');
       const floor = united?.paperGeom ?? floorFootprintGeometry(
         input.space.rooms, input.walls, input.openCuts,
-        input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordinateScale,
+        input.wallKeyPitch, (input.gridPitch / input.cellCm), input.coordinateScale,
       );
       if (!floor) throw new Error('floor boolean geometry failed');
       const openingIndex = united?.openingIndex || buildOpeningWallIndex(
         input.space.rooms, input.walls, input.openCuts,
-        input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordinateScale,
+        input.wallKeyPitch, input.gridPitch / input.cellCm, input.coordinateScale,
       );
       const openingBases = openings.map((opening, index) => {
         const host = openingHosts[index];

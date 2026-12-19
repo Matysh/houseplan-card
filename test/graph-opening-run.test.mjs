@@ -24,7 +24,7 @@ const annotated = (space, scale = SCALE) => {
 };
 const resolve = (space, parts = annotated(space), opening = space.openings[0], strict = false, scale = SCALE) =>
   (strict ? resolvePartitionOpeningStrict : resolvePartitionOpeningCompat)(opening, parts, scale, 5, scale / 240);
-const solid = (parts, cuts = []) => unionBodies(physicalBodyParts({ partitions: parts, wall_columns: [] }, 5, PITCH, 1e-6, cuts).all);
+const solid = (parts, cuts = []) => unionBodies(physicalBodyParts({ partitions: parts, wall_columns: [] }, (PITCH / 5), 1e-6, cuts).all);
 const child = (space, id) => space.plan_graph.edges.find(e => e.kind === 'partition' && e.id === id);
 
 test('reused run metadata remains carrier-local and a replacement graph cannot reuse old coordinates', () => {

@@ -47,8 +47,8 @@ test('exact smooth-wall union keeps its body but paints no internal needle in Fl
   const config = { model_version: 10, spaces: [rawSpace], markers: [], settings: {} };
   const before = JSON.stringify(config);
   const space = spaceModels(config)[0];
-  const extras = physicalBodyParts(space, 1, GRID_PITCH, GRID_PITCH * 0.0002).all;
-  const geometry = wallBodiesGeometry([], [], [], [], GRID_STEP_N, 1, GRID_PITCH, NORM_W, extras);
+  const extras = physicalBodyParts(space, GRID_PITCH, GRID_PITCH * 0.0002).all;
+  const geometry = wallBodiesGeometry([], [], [], [], GRID_STEP_N, GRID_PITCH, NORM_W, extras);
   assert.equal(geometry.status, 'ok');
   const geom = geometry.components.flatMap(component => component.geom);
   assert.ok(geom.some(poly => poly.length > 1), 'fixture must reach the real boolean tail');

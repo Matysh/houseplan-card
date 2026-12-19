@@ -1,4 +1,3 @@
-import { centimetresToRender, legacyCellCentimetres } from './physical-coordinates';
 import { geometryWork } from './geometry-work';
 /**
  * Wall thickness — pure geometry (docs/WALL-THICKNESS.md).
@@ -268,10 +267,10 @@ export function fieldToCm(raw: string | number, imperial: boolean): number | nul
   return clampWallCm(cm);
 }
 
-/** Real cm → length in the same units as the room polygon (via cell_cm). */
-export function wallCmToUnits(cm: number, cellCm: number, gridPitch: number): number {
+/** Real cm → length in the same output frame as the room polygon. */
+export function wallCmToUnits(cm: number, unitsPerCm: number): number {
   if (!Number.isFinite(cm) || cm <= 0) return 0;
-  return centimetresToRender(clampWallCm(cm), legacyCellCentimetres(cellCm), gridPitch);
+  return clampWallCm(cm) * unitsPerCm;
 }
 
 // ------------------------------- segment key --------------------------------
@@ -1625,15 +1624,14 @@ export function ownEdgeOffsets(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): number[] | null {
   const room = (rooms || []).find((r) => r?.id === roomId);
   const own = roomPoly(room);
   if (!own || own.length < 3) return null;
   const profile = roomWallProfile(
-    rooms, roomId, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+    rooms, roomId, walls, openCuts, pitch, unitsPerCm, coordScale,
   );
   if (!profile) return own.map(() => 0);
   const eps = openEps(pitch, coordScale) * 4;
@@ -2496,14 +2494,13 @@ export function multiWallNodesForGeometry(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale: number,
 ): MultiWallNodeMap {
   const graphSource=wallGraphSource(rooms);
-  if(graphSource)return directStructure(graphSource,gridPitch / cellCm).nodes;
+  if(graphSource)return directStructure(graphSource,unitsPerCm).nodes;
   return buildMultiWallNodeMap(
-    wallIntervals(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale),
+    wallIntervals(rooms, walls, openCuts, pitch, unitsPerCm, coordScale),
     openEps(pitch, coordScale) * 4,
     coordScale,
   );
@@ -2515,8 +2512,7 @@ export function roomWallProfile(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): RoomWallProfile | null {
   const at = atomicPolyForRoom(rooms, roomId, openCuts, pitch, coordScale, walls);
@@ -2525,7 +2521,7 @@ export function roomWallProfile(
   const kinds = kindsForPoly(at.poly, shared, openCuts, pitch, coordScale);
   const cms = cmsForPoly(walls, at, pitch, coordScale);
   const offsets = cms.map((cm, i) => (
-    kinds[i] && cm > 0 ? wallCmToUnits(cm, cellCm, gridPitch) / 2 : 0
+    kinds[i] && cm > 0 ? wallCmToUnits(cm, unitsPerCm) / 2 : 0
   ));
   return { ...at, kinds, cms, offsets };
 }
@@ -2536,14 +2532,13 @@ export function wallIntervals(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): WallInterval[] {
   const out: WallInterval[] = [];
   for (const room of rooms || []) {
     if (!room?.id) continue;
-    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, unitsPerCm, coordScale);
     if (!pr) continue;
     for (let i = 0; i < pr.poly.length; i++) {
       const a = pr.poly[i], b = pr.poly[(i + 1) % pr.poly.length];
@@ -2574,8 +2569,7 @@ export function materializeWallIntervals(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): WallEntry[] {
   // Rebuild from the effective profile instead of retaining midpoint-only
@@ -2583,7 +2577,7 @@ export function materializeWallIntervals(
   // tolerant lookup match a stale collinear stretch between these two calls.
   let out: WallEntry[] = [];
   const resolved = wallIntervals(
-    rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+    rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
   );
   for (const iv of resolved) {
     if (iv.open || !(iv.cm > 0)) continue;
@@ -2608,14 +2602,13 @@ export function normalizeWallIntervals(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): WallEntry[] {
   if (!walls?.length) return [];
   type OwnedInterval = WallInterval & { ownerSignature: string };
   const resolved = wallIntervals(
-    rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+    rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
   );
   const ownersByKey = new Map<string, Set<string>>();
   for (const interval of resolved) {
@@ -2650,7 +2643,7 @@ export function normalizeWallIntervals(
   }> = [];
   for (const room of rooms || []) {
     if (!room?.id) continue;
-    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, unitsPerCm, coordScale);
     if (!pr) continue;
     for (let pi = 0; pi < pr.orig.length; pi++) {
       const children: number[] = [];
@@ -2720,15 +2713,14 @@ export function intervalCmAt(
   openCuts: number[][],
   seg: number[],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): number {
   const eps = openEps(pitch, coordScale);
   const mx = (seg[0] + seg[2]) / 2, my = (seg[1] + seg[3]) / 2;
   const ang = segAngle([seg[0], seg[1]], [seg[2], seg[3]]);
   let best: { cm: number; d: number } | null = null;
-  for (const iv of wallIntervals(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale)) {
+  for (const iv of wallIntervals(rooms, walls, openCuts, pitch, unitsPerCm, coordScale)) {
     if (!angleClose(segAngle(iv.a, iv.b), ang)) continue;
     const d = distToSeg(mx, my, iv.a[0], iv.a[1], iv.b[0], iv.b[1]);
     if (d > eps * 4) continue;
@@ -2756,11 +2748,10 @@ export function insetOffsetsForRoom(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): number[] {
-  const pr = roomWallProfile(rooms, roomId, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+  const pr = roomWallProfile(rooms, roomId, walls, openCuts, pitch, unitsPerCm, coordScale);
   return pr ? pr.offsets : [];
 }
 
@@ -2815,8 +2806,7 @@ export function innerContourForRoom(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
   /** Canonical room-wall masonry before opening cuts; pass the render cache. */
   sharedRoomWallGeometry?: unknown,
@@ -2831,22 +2821,22 @@ export function innerContourForRoom(
   const graphSource=wallGraphSource(rooms);
   if(graphSource){
     if(subtractRoomMasonry!==subtractLocalWallGeometry){
-      const geometry=sharedRoomWallGeometry??directWallGeometry(graphSource,gridPitch / cellCm,[],[]).roomGeom;
+      const geometry=sharedRoomWallGeometry??directWallGeometry(graphSource,unitsPerCm,[],[]).roomGeom;
       return largestOuterContour(subtractRoomMasonry(closedRing(poly),geometry as any));
     }
-    return largestOuterContour(directRoomFloor(graphSource,gridPitch / cellCm,poly));
+    return largestOuterContour(directRoomFloor(graphSource,unitsPerCm,poly));
   }
   if (!walls?.length) return poly.map((p) => [p[0], p[1]]);
-  const pr = roomWallProfile(rooms, roomId, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+  const pr = roomWallProfile(rooms, roomId, walls, openCuts, pitch, unitsPerCm, coordScale);
   if (!pr || !pr.offsets.some((o) => o > 0)) return poly.map((p) => [p[0], p[1]]);
   const multiWallNodes = sharedMultiWallNodes || multiWallNodesForGeometry(
-    rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+    rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
   );
   const inset = insetContour(pr.poly, pr.offsets, multiWallNodes);
   if (!inset) return poly.map((p) => [p[0], p[1]]);
   if (!multiWallNodes.nodes.length) return inset;
   const computedWallGeometry = sharedRoomWallGeometry === undefined
-    ? wallBodiesGeometry(rooms, walls, openCuts, [], pitch, cellCm, gridPitch, coordScale)
+    ? wallBodiesGeometry(rooms, walls, openCuts, [], pitch, unitsPerCm, coordScale)
     : null;
   const roomWallGeometry = sharedRoomWallGeometry ?? (
     computedWallGeometry?.status === 'ok' || computedWallGeometry?.status === 'degraded-extra'
@@ -3405,8 +3395,7 @@ function exteriorEnvelopeGeometry(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale: number,
   sharedMultiWallNodes?: MultiWallNodeMap | null,
   prepared?: ExteriorEnvelopeInputs,
@@ -3419,7 +3408,7 @@ function exteriorEnvelopeGeometry(
   if (!centre || !intervals) {
     centre = union(closedRing(polys[0]));
     for (let i = 1; i < polys.length; i++) centre = unionLocalWallGeometry(centre, closedRing(polys[i]));
-    intervals = wallIntervals(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+    intervals = wallIntervals(rooms, walls, openCuts, pitch, unitsPerCm, coordScale);
     if (prepared) prepared.value = { centre, intervals };
   }
   const outer = intervals.filter((iv) => iv.kind === 'outer' && iv.half > 0);
@@ -3453,19 +3442,18 @@ export function floorFootprintGeometry(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): any | null {
   geometryWork('floorFootprintGeometry');
   try {
     const graphSource=wallGraphSource(rooms);
-    if(graphSource)return directWallGeometry(graphSource,gridPitch / cellCm,[],[]).paperGeom;
+    if(graphSource)return directWallGeometry(graphSource,unitsPerCm,[],[]).paperGeom;
     const multiWallNodes = multiWallNodesForGeometry(
-      rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+      rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
     );
     const exterior = exteriorEnvelopeGeometry(
-      rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale, multiWallNodes,
+      rooms, walls, openCuts, pitch, unitsPerCm, coordScale, multiWallNodes,
     );
     if (!exterior) return [];
     const paper = exterior.shell?.length
@@ -3510,8 +3498,7 @@ export function junctionNodeBound(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale: number,
   map: MultiWallNodeMap,
   prepared?: ExteriorEnvelopeInputs,
@@ -3522,7 +3509,7 @@ export function junctionNodeBound(
       nodes: [], index: new Map(),
     };
     const exterior = exteriorEnvelopeGeometry(
-      rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale, plain, prepared,
+      rooms, walls, openCuts, pitch, unitsPerCm, coordScale, plain, prepared,
     );
     if (!exterior) return null;
     return exterior.shell?.length
@@ -3569,15 +3556,14 @@ export function virtualJunctionPatches(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale: number,
   sharedMultiWallNodes?: MultiWallNodeMap | null,
 ): number[][][] {
   if (!walls?.length || !openCuts?.length) return [];
   const eps = openEps(pitch, coordScale) * 4;
   const unique = new Map<string, WallInterval>();
-  for (const iv of wallIntervals(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale)) {
+  for (const iv of wallIntervals(rooms, walls, openCuts, pitch, unitsPerCm, coordScale)) {
     if (iv.open || !(iv.half > 0) || unique.has(iv.key)) continue;
     unique.set(iv.key, iv);
   }
@@ -3662,18 +3648,17 @@ export function wallBodyRings(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): WallBodyPath[] {
   if (!walls?.length) return [];
   const out: WallBodyPath[] = [];
   const multiWallNodes = multiWallNodesForGeometry(
-    rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+    rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
   );
   for (const room of rooms || []) {
     if (!room?.id) continue;
-    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, unitsPerCm, coordScale);
     if (!pr || pr.poly.length < 3 || !pr.offsets.some((o) => o > 0)) continue;
     const outset = outsetContour(pr.poly, pr.offsets, multiWallNodes);
     const inset = insetContour(pr.poly, pr.offsets, multiWallNodes);
@@ -3689,7 +3674,7 @@ export function wallBodyRings(
       key = keyOf(a, b, pitch, coordScale);
       kind = pr.kinds[i] || 'outer';
       cm = pr.cms[i];
-      depth = wallCmToUnits(cm, cellCm, gridPitch);
+      depth = wallCmToUnits(cm, unitsPerCm);
       break;
     }
     out.push({ d, key, kind, cm, depthUnits: depth });
@@ -3775,8 +3760,7 @@ export function wallBodiesGeometry(
   openCuts: number[][],
   openings: Array<{ x: number; y: number; angle: number; length: number }> = [],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
   extraBodies: number[][][] = [],
   operations: WallGeometryOperations = {},
@@ -3785,9 +3769,9 @@ export function wallBodiesGeometry(
   const graphSource=wallGraphSource(rooms);
   if(graphSource){
     try{
-      const result=directWallGeometry(graphSource,gridPitch / cellCm,openings,extraBodies);
+      const result=directWallGeometry(graphSource,unitsPerCm,openings,extraBodies);
       if(result.failurePhase)operations.onCoreFailure?.(result.failurePhase);
-      result.openingIndex=openings.length?openingWallIndex(rooms,walls,openCuts,pitch,cellCm,gridPitch,coordScale):null;
+      result.openingIndex=openings.length?openingWallIndex(rooms,walls,openCuts,pitch,unitsPerCm,coordScale):null;
       return result;
     }catch{
       operations.onCoreFailure?.('direct-arrangement');
@@ -3801,12 +3785,12 @@ export function wallBodiesGeometry(
   };
   const roomRings: MultiWallRoomRing[] = [];
   const multiWallNodes = multiWallNodesForGeometry(
-    rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+    rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
   );
   let maxDepth = 0;
   for (const room of rooms || []) {
     if (!room?.id) continue;
-    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, unitsPerCm, coordScale);
     if (!pr || pr.poly.length < 3 || !pr.offsets.some((o) => o > 0)) continue;
     for (const o of pr.offsets) if (o > 0) maxDepth = Math.max(maxDepth, o * 2);
     const outC = outsetContour(pr.poly, pr.offsets, multiWallNodes);
@@ -3830,10 +3814,10 @@ export function wallBodiesGeometry(
     }
   }
   const junctions = virtualJunctionPatches(
-    rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale, multiWallNodes,
+    rooms, walls, openCuts, pitch, unitsPerCm, coordScale, multiWallNodes,
   );
   const openingIndex = openings.length
-    ? openingWallIndex(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale)
+    ? openingWallIndex(rooms, walls, openCuts, pitch, unitsPerCm, coordScale)
     : null;
   let corePhase = 'exterior';
   try {
@@ -3841,7 +3825,7 @@ export function wallBodiesGeometry(
     // build separate contours; only their identical centre/intervals are shared.
     const exteriorInputs: ExteriorEnvelopeInputs | undefined = operations.reuseExterior ? {} : undefined;
     const exterior = exteriorEnvelopeGeometry(
-      rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale, multiWallNodes, exteriorInputs,
+      rooms, walls, openCuts, pitch, unitsPerCm, coordScale, multiWallNodes, exteriorInputs,
     );
     // Paper and masonry share this one structural pass. Renderers cache the
     // returned pair, so a live HA state update never repeats exterior topology.
@@ -3883,7 +3867,7 @@ export function wallBodiesGeometry(
     corePhase = 'edge-bodies';
     if (exterior) {
       const edges = wallEdgeBodies(
-        rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+        rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
       );
       if (operations.mergeEdgeBodies) body = operations.mergeEdgeBodies(body, edges.map(edge => edge.quad), exterior.centre);
       else for (const edge of edges) {
@@ -3955,7 +3939,7 @@ export function wallBodiesGeometry(
     if (multiWallNodes.nodes.length) {
       const corners = junctionNodeGeometry(multiWallNodes);
       const bound = () => junctionNodeBound(
-        rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale, multiWallNodes, exteriorInputs,
+        rooms, walls, openCuts, pitch, unitsPerCm, coordScale, multiWallNodes, exteriorInputs,
       );
       // Fans only: with the trim now TARGETED (it never cuts an ordinary
       // node's strips) the support re-union became dead weight — measured by
@@ -4069,8 +4053,7 @@ export function wallBodiesUnionPath(
   openCuts: number[][],
   openings: Array<{ x: number; y: number; angle: number; length: number }> = [],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
   /** Independent physical bodies are unioned only after room openings are cut,
    * so a door/window/gate can never punch a coincident partition or column. */
@@ -4093,7 +4076,7 @@ export function wallBodiesUnionPath(
 } | null {
   if (!walls?.length && !extraBodies.length && !wallGraphSource(rooms)) return null;
   const united = wallBodiesGeometry(
-    rooms, walls, openCuts, openings, pitch, cellCm, gridPitch, coordScale, extraBodies,
+    rooms, walls, openCuts, openings, pitch, unitsPerCm, coordScale, extraBodies,
     operations,
   );
   return wallBodiesGeometryPath(united);
@@ -4261,8 +4244,7 @@ export function wallEdgeBodies(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): WallEdgeBody[] {
   if (!walls?.length) return [];
@@ -4270,7 +4252,7 @@ export function wallEdgeBodies(
   const out: WallEdgeBody[] = [];
   for (const room of rooms || []) {
     if (!room?.id) continue;
-    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+    const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, unitsPerCm, coordScale);
     if (!pr) continue;
     const poly = pr.poly;
     for (let i = 0; i < poly.length; i++) {
@@ -4282,7 +4264,7 @@ export function wallEdgeBodies(
       const key = keyOf(a, b, pitch, coordScale);
       if (seen.has(key)) continue;
       seen.add(key);
-      const depth = wallCmToUnits(cm, cellCm, gridPitch);
+      const depth = wallCmToUnits(cm, unitsPerCm);
       const [inx, iny] = inwardNormal(poly, i);
       const ox = -inx, oy = -iny;
       const h = depth / 2;
@@ -4340,11 +4322,10 @@ export function paperOutwardOffsets(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): number[] {
-  const pr = roomWallProfile(rooms, roomId, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+  const pr = roomWallProfile(rooms, roomId, walls, openCuts, pitch, unitsPerCm, coordScale);
   return pr ? pr.offsets : [];
 }
 
@@ -4443,8 +4424,7 @@ export function paperRoomShapesWithWalls(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): Array<
   | { path: string }
@@ -4454,7 +4434,7 @@ export function paperRoomShapesWithWalls(
   if (!walls?.length) return paperRoomShapes(rooms);
   try {
     const exterior = exteriorEnvelopeGeometry(
-      rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+      rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
     );
     if (exterior) {
       const rawPaper = exterior.shell?.length
@@ -4497,15 +4477,14 @@ export function openingWallIndex(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): OpeningWallIndex {
   const edges: OpeningWallEdge[] = [];
   for (const room of rooms || []) {
     if (!room?.id) continue;
     const pr = roomWallProfile(
-      rooms, room.id, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+      rooms, room.id, walls, openCuts, pitch, unitsPerCm, coordScale,
     );
     if (!pr) continue;
     const area = Math.abs(polygonArea(pr.poly));
@@ -4692,12 +4671,11 @@ export function openingInnerFaceOffset(
   opening: { x: number; y: number; angle: number; length: number; flip_v?: boolean },
   walls: WallEntry[] | null | undefined,
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
   openCuts: number[][] = [],
 ): { ox: number; oy: number; cm: number; side: -1 | 1 } {
-  const index = openingWallIndex(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+  const index = openingWallIndex(rooms, walls, openCuts, pitch, unitsPerCm, coordScale);
   return openingInnerFaceOffsetFromIndex(index, opening);
 }
 
@@ -4947,15 +4925,14 @@ export function openingTunnelGeometry(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): OpeningTunnelGeometry | null {
-  if (![pitch, cellCm, gridPitch, coordScale].every(Number.isFinite)
-      || !(pitch > 0) || !(cellCm > 0) || !(gridPitch > 0) || !(coordScale > 0)
+  if (![pitch, unitsPerCm, coordScale].every(Number.isFinite)
+      || !(pitch > 0) || !(unitsPerCm > 0) || !(coordScale > 0)
       || !walls?.length) return null;
   const index = openingWallIndex(
-    rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+    rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
   );
   return openingTunnelGeometryFromIndex(index, opening);
 }
@@ -4967,15 +4944,14 @@ export function openingTunnelGeometries(
   walls: WallEntry[] | null | undefined,
   openCuts: number[][],
   pitch: number,
-  cellCm: number,
-  gridPitch: number,
+  unitsPerCm: number,
   coordScale = 1,
 ): Array<OpeningTunnelGeometry | null> {
-  if (![pitch, cellCm, gridPitch, coordScale].every(Number.isFinite)
-      || !(pitch > 0) || !(cellCm > 0) || !(gridPitch > 0) || !(coordScale > 0)
+  if (![pitch, unitsPerCm, coordScale].every(Number.isFinite)
+      || !(pitch > 0) || !(unitsPerCm > 0) || !(coordScale > 0)
       || !walls?.length) return openings.map(() => null);
   const index = openingWallIndex(
-    rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale,
+    rooms, walls, openCuts, pitch, unitsPerCm, coordScale,
   );
   return openingTunnelGeometriesFromIndex(index, openings);
 }

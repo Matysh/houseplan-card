@@ -39,7 +39,7 @@ export function historyHarness(config=historyFixture(),{diagnostics=true}={}){
  };
  Object.defineProperties(host,{
   _renderCfg:{get:()=>host._serverCfg},_curSpaceCfg:{get:()=>host._serverCfg.spaces.find(s=>s.id===host._space)},
-  _cellCm:{get:()=>input().cellCm},_gridPitch:{get:()=>input().gridPitch},_wallKeyPitch:{get:()=>input().wallKeyPitch},
+  _cellCm:{get:()=>input().gridPitch / input().unitsPerCm},_gridPitch:{get:()=>input().gridPitch},_wallKeyPitch:{get:()=>input().wallKeyPitch},
   _spaceWalls:{get:()=>input().walls},
   _wallUnionCache:Object.getOwnPropertyDescriptor(HouseplanCard.prototype,'_wallUnionCache'),
   _physicalBodiesCache:Object.getOwnPropertyDescriptor(HouseplanCard.prototype,'_physicalBodiesCache'),

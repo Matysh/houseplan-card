@@ -430,7 +430,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   const walls: WallEntry[] = Array.isArray(spCfg.walls) ? spCfg.walls : [];
   const cellCm = centimetresPerCell(spCfg);
   const zeroWalls = resolveZeroWalls(spCfg, space, NORM_W, GRID_PITCH * 0.02);
-  const projectedOpenings = geometryOpenings(spCfg, space, cellCm, GRID_PITCH, NORM_W);
+  const projectedOpenings = geometryOpenings(spCfg, space, (GRID_PITCH / cellCm), NORM_W);
   const partitionCuts = geometryPartitionOpeningCuts(projectedOpenings);
   const physicalFingerprint = contentFingerprint({
     partitions: space.partitions,
@@ -441,7 +441,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   const extras = cachedStaticPhysicalBodies(
     o.cfg, space.id, physicalFingerprint,
     () => physicalBodyParts(
-      space, cellCm, GRID_PITCH, GRID_PITCH * 0.0002,
+      space, (GRID_PITCH / cellCm), GRID_PITCH * 0.0002,
       partitionCuts,
     ).all,
   );
@@ -469,7 +469,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   // include their maximum painted envelope without consulting live state.
   const roomOpenings = geometryRoomOpeningInputs(
     projectedOpenings, space, walls, zeroWalls.contour,
-    GRID_STEP_N, cellCm, GRID_PITCH, NORM_W,
+    GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W,
   );
   const structureFingerprint = contentFingerprint({
     rooms: space.rooms, walls, cellCm, zero: zeroWalls.contour,
@@ -477,7 +477,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   const openingIndex = projectedOpenings.some(
     (opening) => walls.length || (!opening.partitionHost && opening.type === 'gate'),
   ) ? cachedStaticOpeningIndex(o.cfg, space.id, structureFingerprint, () => openingWallIndex(
-      space.rooms, walls, zeroWalls.contour, GRID_STEP_N, cellCm, GRID_PITCH, NORM_W,
+      space.rooms, walls, zeroWalls.contour, GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W,
     )) : null;
   const visibleSpec = (
     opening: GeometryOpeningProjection, amount: number, base = '', tone = '',
@@ -508,7 +508,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
     ? cachedStaticWallGeometry(o.cfg, space.id, wallGeometryFingerprint, () => {
       const built = wallBodiesUnionPath(
         space.rooms, walls, zeroWalls.contour, roomOpenings,
-        GRID_STEP_N, cellCm, GRID_PITCH, NORM_W, extras,
+        GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W, extras,
       );
       // #375: keep the full-card fingerprint on the geometry even though #373
       // needs to build it before choosing the static card frame.
@@ -589,7 +589,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
   let floorEntry = walls.length && projectedOpenings.length ? lruGet(staticRoomFloorPaintCache, paintKey) : undefined;
   if (!floorEntry && walls.length && projectedOpenings.length) {
     const cuts = wallEdgeBodies(space.rooms, walls, zeroWalls.contour,
-      GRID_STEP_N, cellCm, GRID_PITCH, NORM_W).map(b => [b.a[0], b.a[1], b.b[0], b.b[1]]);
+      GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W).map(b => [b.a[0], b.a[1], b.b[0], b.b[1]]);
     let paint = new Map<string, RoomFloorPaint>();
     try {
       const tunnels = openingIndex ? openingTunnelGeometriesFromIndex(openingIndex,
@@ -598,7 +598,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
       const seeds = space.rooms.flatMap((room, index) => {
         const poly = polys[index]; if (!poly) return [];
         const floor = room.id ? innerContourForRoom(space.rooms, room.id, walls, zeroWalls.contour,
-          GRID_STEP_N, cellCm, GRID_PITCH, NORM_W, canonicalWallGeometry?.roomGeom,
+          GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W, canonicalWallGeometry?.roomGeom,
           canonicalWallGeometry?.multiWallNodes) || poly : poly;
         const clean = extras.length ? floorMinusBodies(floor, extras) : null;
         const holes = islandsOf(floor, polys.filter((p, i) => i !== index && !!p) as number[][][]);
@@ -854,7 +854,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
         coordScale: NORM_W,
         sharedWallGeometry: canonicalWallGeometry,
         physicalBodies: (partitionCuts) => physicalBodyParts(
-          space, cellCm, GRID_PITCH, GRID_PITCH * 0.0002, partitionCuts,
+          space, (GRID_PITCH / cellCm), GRID_PITCH * 0.0002, partitionCuts,
         ).all,
       }),
     );
@@ -940,7 +940,7 @@ export function renderSpaceStatic(o: StaticRenderOpts): TemplateResult | null {
           const floorPoly = walls.length && room.id
             ? (innerContourForRoom(
                 space.rooms, room.id, walls, zeroWalls.contour,
-                GRID_STEP_N, cellCm, GRID_PITCH, NORM_W,
+                GRID_STEP_N, (GRID_PITCH / cellCm), NORM_W,
                 canonicalWallGeometry?.roomGeom,
                 canonicalWallGeometry?.multiWallNodes,
               ) || poly)

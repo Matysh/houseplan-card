@@ -32,7 +32,7 @@ test('issue 276 reconciles the anonymized 5 cm offset fixture without moving its
   // a bad numerical proposal. Prove the legacy reconciliation boundary itself.
   const source = input.spaces[0];
   const reconciled = reconcileCoincidentPartitions(source, spaceModels(input)[0], source.walls, [],
-    {pitch:S,cellCm:source.cell_cm||5,gridPitch:GRID_PITCH,coordScale:1000});
+    {pitch:S,unitsPerCm:GRID_PITCH/(source.cell_cm||5),coordScale:1000});
   assert.equal(reconciled.partitionsReconciled,1);
   assert.equal(reconciled.openingsRehosted,1);
   assert.deepEqual(reconciled.partitions,[]);
@@ -58,7 +58,7 @@ test('issue 276 reconciles the anonymized 5 cm offset fixture without moving its
   assert.ok(space.wall_segments.some((wall) => wall.id === space.openings[0].host.id),
     'the migrated opening is hosted by a stored contour wall');
   const intervals = wallIntervals(
-    space.rooms, space.walls, [], S, 5, GRID_PITCH, 1,
+    space.rooms, space.walls, [], S, (GRID_PITCH / 5), 1,
   ).filter((interval) => interval.kind === 'shared');
   assert.equal(intervals.length, 2);
   assert.deepEqual(new Set(intervals.map((interval) => interval.cm)), new Set([20]));

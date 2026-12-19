@@ -26,7 +26,7 @@ const prepare = (config) => {
 
 const build = (input, operations = {}) => wallBodiesGeometry(
   input.space.rooms, input.walls, input.openCuts, input.roomOpenings,
-  input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+  input.wallKeyPitch, input.unitsPerCm, input.coordScale,
   input.physicalBodies, operations,
 );
 
@@ -60,7 +60,7 @@ test('#278/#834 historical floating-tail regression builds the independently spe
 
   const projected = wallBodiesUnionPath(
     input.space.rooms, input.walls, input.openCuts, input.roomOpenings,
-    input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+    input.wallKeyPitch, input.unitsPerCm, input.coordScale,
     input.physicalBodies,
   );
   assert.ok(projected, 'render-safe projection remains drawable');
@@ -82,7 +82,7 @@ test('#278 component set is deterministic under room and wall permutations', () 
     const input = prepare(config);
     return wallBodiesUnionPath(
       input.space.rooms, input.walls, input.openCuts, input.roomOpenings,
-      input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+      input.wallKeyPitch, input.unitsPerCm, input.coordScale,
       input.physicalBodies,
     );
   });
@@ -126,7 +126,7 @@ test('#278 two valid retained components still render while a failed merge remai
   assert.equal(pointInPhysicalGeometry([287.5, 800], geometry.components[0].geom), true, 'core is retained');
   assert.equal(pointInPhysicalGeometry([3050, 0], geometry.components[1].geom), true, 'failed valid body is retained');
   const projected = wallBodiesUnionPath(input.space.rooms, input.walls, input.openCuts, input.roomOpenings,
-    input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale, input.physicalBodies, operations);
+    input.wallKeyPitch, input.unitsPerCm, input.coordScale, input.physicalBodies, operations);
   assert.equal(projected.status, 'degraded-extra');
   assert.equal(projected.paths.length, 2);
   assert.ok(projected.paths.every(component => component.d.length > 20));

@@ -406,7 +406,7 @@ export function buildLightBarrierScene(input: {
   const windowIndex = hasWindows || revision.passageStates.some(state => state.closedDoor)
     ? input.sharedWallGeometry?.openingIndex || openingWallIndex(
     input.space.rooms, [...input.walls], input.zeroWalls.contour,
-    input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+    input.wallKeyPitch, (input.gridPitch / input.cellCm), input.coordScale,
   ) : null;
   const openStates = revision.passageStates
     .filter(({ amount }) => amount > 0)
@@ -429,8 +429,7 @@ export function buildLightBarrierScene(input: {
     [...input.walls],
     input.zeroWalls.contour,
     input.wallKeyPitch,
-    input.cellCm,
-    input.gridPitch,
+    (input.gridPitch / input.cellCm),
     input.coordScale,
   );
   for (const opening of roomPassages) {
@@ -465,8 +464,7 @@ export function buildLightBarrierScene(input: {
         input.zeroWalls.contour,
         roomPassages,
         input.wallKeyPitch,
-        input.cellCm,
-        input.gridPitch,
+        (input.gridPitch / input.cellCm),
         input.coordScale,
         opaqueBodies,
       )

@@ -8,11 +8,12 @@ export const CONVERTER_LIMITS = Object.freeze({"MAX_ROOMS":400,"MAX_MARKERS":200
  */
 const NORM_W = 1000;
 const CANVAS_LIMIT = 5_000_000;
-const GRID_N = 240;
-const GRID_PITCH = NORM_W / GRID_N;
 /** Existing persisted-coordinate noise allowance, measured in lattice steps. */
 const LATTICE_NOISE_STEPS = 1e-4;
 
+/** The persisted plan span in centimetres. These conversions never snap. */
+const CM_PER_PLAN_UNIT = 240;
+const RENDER_UNITS_PER_CM = NORM_W / CM_PER_PLAN_UNIT;
 const LEGACY_CELL_CM = 5;
 /** Only unversioned documents interpret a legacy cell size. */
 function legacyCellCentimetres(value, fallback = LEGACY_CELL_CM) {
@@ -26,10 +27,6 @@ function centimetresPerCell(space, legacyDefault = LEGACY_CELL_CM) {
     const source = space;
     return source.coordinate_version === 1 ? 1 : legacyCellCentimetres(source.cell_cm, legacyDefault);
 }
-/** Physical geometry uses the fixed projection pitch, never the displayed dot spacing. */
-function centimetresToRender(cm, cellCm, pitch = GRID_PITCH) {
-    return cm / cellCm * pitch;
-}
 
 /**
  * Typed persisted model of the decorative layer.
@@ -39,6 +36,36 @@ function centimetresToRender(cm, cellCm, pitch = GRID_PITCH) {
  * an object must never make its outline thicker.
  */
 const DECOR_BOX_KINDS = ['rect', 'ellipse', 'furniture', 'image', 'model3d'];
+
+const CANONICAL_VIEW_BASIS = Object.freeze({
+    canonicalToScene: 1,
+    sceneUnitsPerCm: RENDER_UNITS_PER_CM,
+    backdropRasterToScene: 5,
+});
+const olderViewBases = new Map();
+function legacyViewCoordinateBasis(cellCm) {
+    const cm = legacyCellCentimetres(cellCm);
+    if (cm === 1)
+        return CANONICAL_VIEW_BASIS;
+    let basis = olderViewBases.get(cm);
+    if (!basis) {
+        const canonicalToScene = 1 / cm;
+        basis = Object.freeze({
+            canonicalToScene, sceneUnitsPerCm: RENDER_UNITS_PER_CM / cm,
+            backdropRasterToScene: 5 / cm,
+        });
+        if (olderViewBases.size >= 16)
+            olderViewBases.delete(olderViewBases.keys().next().value);
+        olderViewBases.set(cm, basis);
+    }
+    return basis;
+}
+function viewCoordinateBasis(space) {
+    const record = space;
+    return record?.coordinate_version === 1
+        ? CANONICAL_VIEW_BASIS
+        : legacyViewCoordinateBasis(record?.cell_cm);
+}
 
 /*
  *      bignumber.js v9.3.1
@@ -3270,11 +3297,11 @@ function clampWallCm(cm) {
         return WALL_MIN_CM;
     return Math.max(WALL_MIN_CM, Math.min(WALL_MAX_CM, cm));
 }
-/** Real cm → length in the same units as the room polygon (via cell_cm). */
-function wallCmToUnits(cm, cellCm, gridPitch) {
+/** Real cm → length in the same output frame as the room polygon. */
+function wallCmToUnits(cm, unitsPerCm) {
     if (!Number.isFinite(cm) || cm <= 0)
         return 0;
-    return centimetresToRender(clampWallCm(cm), legacyCellCentimetres(cellCm), gridPitch);
+    return clampWallCm(cm) * unitsPerCm;
 }
 // ------------------------------- segment key --------------------------------
 function q(v, pitch) {
@@ -3745,14 +3772,14 @@ function cmsForPoly(walls, at, pitch, coordScale) {
     }
     return cms;
 }
-function roomWallProfile(rooms, roomId, walls, openCuts, pitch, cellCm, gridPitch, coordScale = 1) {
+function roomWallProfile(rooms, roomId, walls, openCuts, pitch, unitsPerCm, coordScale = 1) {
     const at = atomicPolyForRoom(rooms, roomId, openCuts, pitch, coordScale, walls);
     if (!at)
         return null;
     const shared = sharedSegsOf(rooms, roomId, openEps(pitch, coordScale));
     const kinds = kindsForPoly(at.poly, shared, openCuts, pitch, coordScale);
     const cms = cmsForPoly(walls, at, pitch, coordScale);
-    const offsets = cms.map((cm, i) => (kinds[i] && cm > 0 ? wallCmToUnits(cm, cellCm, gridPitch) / 2 : 0));
+    const offsets = cms.map((cm, i) => (kinds[i] && cm > 0 ? wallCmToUnits(cm, unitsPerCm) / 2 : 0));
     return { ...at, kinds, cms, offsets };
 }
 function distToSeg(px, py, ax, ay, bx, by) {
@@ -3764,12 +3791,12 @@ function distToSeg(px, py, ax, ay, bx, by) {
     t = Math.max(0, Math.min(1, t));
     return Math.hypot(px - (ax + abx * t), py - (ay + aby * t));
 }
-function openingWallIndex(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale = 1) {
+function openingWallIndex(rooms, walls, openCuts, pitch, unitsPerCm, coordScale = 1) {
     const edges = [];
     for (const room of rooms || []) {
         if (!room?.id)
             continue;
-        const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+        const pr = roomWallProfile(rooms, room.id, walls, openCuts, pitch, unitsPerCm, coordScale);
         if (!pr)
             continue;
         const area = Math.abs(polygonArea(pr.poly));
@@ -3910,8 +3937,8 @@ function centrePiece(side) {
  * Existing room-relative face used by the physical reveal, sliding leaves
  * and the closed-door light barrier. Swing drawing resolves its own origin.
  */
-function openingInnerFaceOffset(rooms, opening, walls, pitch, cellCm, gridPitch, coordScale = 1, openCuts = []) {
-    const index = openingWallIndex(rooms, walls, openCuts, pitch, cellCm, gridPitch, coordScale);
+function openingInnerFaceOffset(rooms, opening, walls, pitch, unitsPerCm, coordScale = 1, openCuts = []) {
+    const index = openingWallIndex(rooms, walls, openCuts, pitch, unitsPerCm, coordScale);
     return openingInnerFaceOffsetFromIndex(index, opening);
 }
 /** Cheap per-opening face resolution against a cached atomic wall index. */
@@ -4006,7 +4033,7 @@ function openingFaceNormal(space, opening, flipV = !!opening.flip_v) {
     const face = openingInnerFaceOffset(rooms, {
         x: opening.x * 1000, y: opening.y * 1000, angle: opening.angle,
         length: opening.length * 1000, flip_v: faceFlip,
-    }, space.walls || [], 1 / 240, centimetresPerCell(space), 1000 / 240, 1000);
+    }, space.walls || [], 1 / 240, viewCoordinateBasis(space).sceneUnitsPerCm, 1000);
     const length = Math.hypot(face.ox, face.oy);
     if (length)
         return [face.ox / length, face.oy / length];

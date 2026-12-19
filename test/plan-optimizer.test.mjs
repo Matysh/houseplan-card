@@ -125,7 +125,7 @@ test('Optimize uses the exact max envelope for nested coincident thicknesses', (
     assert.deepEqual(result.config.spaces[0].partitions, []);
     const intervals = wallIntervals(
       result.config.spaces[0].rooms, result.config.spaces[0].walls, [],
-      S, 5, GRID_PITCH, 1,
+      S, (GRID_PITCH / 5), 1,
     ).filter((interval) => interval.kind === 'shared');
     assert.equal(new Set(intervals.map((interval) => interval.cm)).size, 1);
     assert.equal(intervals[0].cm, expected);
@@ -250,7 +250,7 @@ test('issue 273 Optimize collapses the beta.5 island beside one T-node', () => {
     markers: [], settings: {},
   };
   const before = structuredClone(config);
-  const rawIntervals = wallIntervals(fixture.rooms, fixture.walls, [], S, 5, S);
+  const rawIntervals = wallIntervals(fixture.rooms, fixture.walls, [], S, (S / 5));
   assert.ok(rawIntervals.some((interval) => interval.cm === 15),
     'runtime remains lossless before explicit Optimize');
 
@@ -287,11 +287,11 @@ test('issue 273 Optimize collapses the beta.5 island beside one T-node', () => {
   assert.ok(roleBreaks.includes(213 / 240), 'shared→outer owner boundary stays exact');
 
   const afterIntervals = wallIntervals(
-    first.config.spaces[0].rooms, first.config.spaces[0].walls, [], S, 5, S,
+    first.config.spaces[0].rooms, first.config.spaces[0].walls, [], S, (S / 5),
   );
   assert.equal(afterIntervals.some((interval) => interval.cm === 15), false);
   const geometry = wallBodiesGeometry(
-    first.config.spaces[0].rooms, first.config.spaces[0].walls, [], [], S, 5, S,
+    first.config.spaces[0].rooms, first.config.spaces[0].walls, [], [], S, (S / 5),
   );
   assert.ok(geometry, 'optimized profile must render a masonry body');
   for (const x of [fixture.split - S, (fixture.split + fixture.microEnd) / 2,
@@ -480,7 +480,7 @@ test('micro-interval cleanup has a strict half-step boundary at both coordinate 
   for (const length of [S / 3, S / 2, S / 2 + S / 100]) {
     const fixture = microIntervalFixture(length);
     const normalized = collapseIsolatedWallThicknessIslands(
-      fixture.rooms, fixture.walls, [], S, 5, S, 1,
+      fixture.rooms, fixture.walls, [], S, (S / 5), 1,
     );
     const normalizedMiddle = normalized.find((wall) => wall.a?.[0] === 0.5);
     assert.equal(normalizedMiddle?.cm, length < S / 2 ? 22 : 15, `normalized length=${length}`);
@@ -489,7 +489,7 @@ test('micro-interval cleanup has a strict half-step boundary at both coordinate 
       ...item, poly: item.poly.map(([x, y]) => [x * NORM_W, y * NORM_W]),
     }));
     const rendered = collapseIsolatedWallThicknessIslands(
-      renderRooms, fixture.walls, [], S, 5, GRID_PITCH, NORM_W,
+      renderRooms, fixture.walls, [], S, (GRID_PITCH / 5), NORM_W,
     );
     const renderMiddle = rendered.find((wall) => wall.a?.[0] === 0.5);
     assert.equal(renderMiddle?.cm, length < S / 2 ? 22 : 15, `render length=${length}`);
@@ -499,7 +499,7 @@ test('micro-interval cleanup has a strict half-step boundary at both coordinate 
 test('micro-interval cleanup preserves ambiguous and topological boundaries', () => {
   const unequal = microIntervalFixture(S / 3, 15, 20);
   assert.deepEqual(
-    collapseIsolatedWallThicknessIslands(unequal.rooms, unequal.walls, [], S, 5, S),
+    collapseIsolatedWallThicknessIslands(unequal.rooms, unequal.walls, [], S, (S / 5)),
     unequal.walls,
     'different neighbour thicknesses have no unambiguous replacement',
   );
@@ -507,7 +507,7 @@ test('micro-interval cleanup preserves ambiguous and topological boundaries', ()
   const overlapping = microIntervalFixture();
   overlapping.walls.splice(2, 0, { ...overlapping.walls[1], cm: 18 });
   assert.deepEqual(
-    collapseIsolatedWallThicknessIslands(overlapping.rooms, overlapping.walls, [], S, 5, S),
+    collapseIsolatedWallThicknessIslands(overlapping.rooms, overlapping.walls, [], S, (S / 5)),
     overlapping.walls,
     'conflicting exact owners of the same micro-interval are ambiguous',
   );
@@ -515,7 +515,7 @@ test('micro-interval cleanup preserves ambiguous and topological boundaries', ()
   const atVertex = microIntervalFixture();
   atVertex.rooms[0].poly.splice(1, 0, [0.5, 0.2]);
   assert.deepEqual(
-    collapseIsolatedWallThicknessIslands(atVertex.rooms, atVertex.walls, [], S, 5, S),
+    collapseIsolatedWallThicknessIslands(atVertex.rooms, atVertex.walls, [], S, (S / 5)),
     atVertex.walls,
     'a room vertex at the island endpoint is a topology boundary',
   );
@@ -523,7 +523,7 @@ test('micro-interval cleanup preserves ambiguous and topological boundaries', ()
   const atOpening = microIntervalFixture();
   const cut = [[0.45, 0.2, 0.5, 0.2]];
   assert.deepEqual(
-    collapseIsolatedWallThicknessIslands(atOpening.rooms, atOpening.walls, cut, S, 5, S),
+    collapseIsolatedWallThicknessIslands(atOpening.rooms, atOpening.walls, cut, S, (S / 5)),
     atOpening.walls,
     'an open-cut endpoint at the island boundary blocks cleanup',
   );
@@ -540,7 +540,7 @@ test('micro-interval cleanup preserves ambiguous and topological boundaries', ()
   });
   assert.deepEqual(
     collapseIsolatedWallThicknessIslands(
-      betweenTwoNodes.rooms, betweenTwoNodes.walls, [], S, 5, S,
+      betweenTwoNodes.rooms, betweenTwoNodes.walls, [], S, (S / 5),
     ),
     betweenTwoNodes.walls,
     'an interval between two room topology nodes remains intentional',
@@ -555,7 +555,7 @@ test('micro-interval cleanup preserves ambiguous and topological boundaries', ()
     exactWall([secondEnd, y], [0.8, y], 22),
   ];
   assert.deepEqual(
-    collapseIsolatedWallThicknessIslands(chain.rooms, chain.walls, [], S, 5, S),
+    collapseIsolatedWallThicknessIslands(chain.rooms, chain.walls, [], S, (S / 5)),
     chain.walls,
     'a chain of different micro-intervals must not collapse cumulatively',
   );
@@ -575,7 +575,7 @@ test('micro-interval cleanup is endpoint, input-order and room-order invariant w
   }).sort();
 
   const baseline = collapseIsolatedWallThicknessIslands(
-    [baselineFixture.rooms[0], structuredClone(detached)], baselineFixture.walls, [], S, 5, S,
+    [baselineFixture.rooms[0], structuredClone(detached)], baselineFixture.walls, [], S, (S / 5),
   );
   const reversedMiddle = {
     ...fixture.walls[1],
@@ -590,7 +590,7 @@ test('micro-interval cleanup is endpoint, input-order and room-order invariant w
   const beforeRooms = structuredClone(rooms);
   const beforeWalls = structuredClone(walls);
 
-  const result = collapseIsolatedWallThicknessIslands(rooms, walls, [], S, 5, S);
+  const result = collapseIsolatedWallThicknessIslands(rooms, walls, [], S, (S / 5));
   assert.deepEqual(rooms, beforeRooms, 'helper must not mutate rooms or their winding');
   assert.deepEqual(walls, beforeWalls, 'helper must not mutate the walls array or entries');
   assert.deepEqual(semantic(result), semantic(baseline));

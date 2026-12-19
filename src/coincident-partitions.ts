@@ -35,8 +35,7 @@ export interface CoincidentPartitionResult {
 
 export interface CoincidentPartitionOptions {
   pitch: number;
-  cellCm: number;
-  gridPitch: number;
+  unitsPerCm: number;
   coordScale: number;
   /** Room creation consumes every coincident carrier, including duplicates. */
   allowCoincidentPartitions?: boolean;
@@ -113,7 +112,7 @@ const columnBlocks = (
   const length = Math.hypot(dx, dy);
   if (!(length > eps)) return true;
   const ux = dx / length, uy = dy / length;
-  const wallHalf = wallCmToUnits(partition.cm, options.cellCm, options.gridPitch) / 2;
+  const wallHalf = wallCmToUnits(partition.cm, options.unitsPerCm) / 2;
   return columns.some((column) => {
     const centre = column?.center;
     if (!finitePoint(centre)) return true;
@@ -121,7 +120,7 @@ const columnBlocks = (
     const across = Math.abs(
       (centre[0] - partition.a[0]) * uy - (centre[1] - partition.a[1]) * ux
     );
-    const radius = wallCmToUnits(Number(column.cm), options.cellCm, options.gridPitch)
+    const radius = wallCmToUnits(Number(column.cm), options.unitsPerCm)
       * (column.shape === 'square' ? Math.SQRT1_2 : 0.5);
     if (!Number.isFinite(radius) || !(radius > 0)) return true;
     return along >= -radius - eps && along <= length + radius + eps
@@ -135,7 +134,7 @@ const openingGeometry = (
 ): { center: [number, number]; angle: number; length: number } | null => {
   if (opening.host?.kind === 'partition') {
     const resolved = resolvePartitionOpeningCompat(
-      opening, partitions, options.coordScale, options.cellCm, options.gridPitch,
+      opening, partitions, options.coordScale, options.unitsPerCm,
     ).resolved;
     return resolved ? { center: resolved.center, angle: resolved.angle, length: resolved.length } : null;
   }
@@ -226,7 +225,7 @@ export function reconcileCoincidentPartitions(
   };
   if (!partitions0.length) return empty;
 
-  const eps = Math.max(options.gridPitch * 0.0002, 1e-9);
+  const eps = Math.max(options.coordScale / 240 * 0.0002, 1e-9);
   let walls = walls0;
   let partitions = partitions0;
   let openings = openings0;
@@ -259,7 +258,7 @@ export function reconcileCoincidentPartitions(
 
     const intervals = wallIntervals(
       model.rooms, walls, openCuts,
-      options.pitch, options.cellCm, options.gridPitch, options.coordScale,
+      options.pitch, options.unitsPerCm, options.coordScale,
     );
     const intervalRanges = intervals.flatMap((interval) => {
       if (interval.open || (interval.kind !== 'outer' && interval.kind !== 'shared')) return [];
@@ -274,7 +273,7 @@ export function reconcileCoincidentPartitions(
       opening,
       resolved: resolvePartitionOpeningCompat(
         opening, model.partitions,
-        options.coordScale, options.cellCm, options.gridPitch,
+        options.coordScale, options.unitsPerCm,
       ).resolved,
     }));
     if (resolvedHosted.some((item) => !item.resolved)) continue;
@@ -364,7 +363,7 @@ export function reconcileCoincidentPartitions(
         rehosted.set(opening.id, { resolved: resolved!, signature: [...signatures][0] });
         continue;
       }
-      const jamb = partitionOpeningJambMargin(source, options.cellCm, options.gridPitch);
+      const jamb = partitionOpeningJambMargin(source, options.unitsPerCm);
       const protectedRange = { lo: range.lo - jamb, hi: range.hi + jamb };
       for (const piece of pieces) {
         if (rangesOverlap(piece, protectedRange, eps)) {
@@ -386,7 +385,7 @@ export function reconcileCoincidentPartitions(
         if (touched.length > 0 && touched.every((piece) => piece.safe)
             && touched.every((piece) => piece.signature === item.signature)) continue;
         rehosted.delete(openingId);
-        const jamb = partitionOpeningJambMargin(source, options.cellCm, options.gridPitch);
+        const jamb = partitionOpeningJambMargin(source, options.unitsPerCm);
         const protectedRange = { lo: range.lo - jamb, hi: range.hi + jamb };
         for (const piece of pieces) {
           if (rangesOverlap(piece, protectedRange, eps)) {
@@ -414,7 +413,7 @@ export function reconcileCoincidentPartitions(
     }
     nextWalls = normalizeWallIntervals(
       model.rooms, nextWalls, openCuts,
-      options.pitch, options.cellCm, options.gridPitch, options.coordScale,
+      options.pitch, options.unitsPerCm, options.coordScale,
     );
     if (nextWalls.length > MAX_WALLS) continue;
 
@@ -465,7 +464,7 @@ export function reconcileCoincidentPartitions(
       };
       if (!resolvePartitionOpeningStrict(
         rebound, nextModelPartitions,
-        options.coordScale, options.cellCm, options.gridPitch,
+        options.coordScale, options.unitsPerCm,
       ).resolved) { residualBindingsOk = false; break; }
       openingReplacement.set(opening.id, rebound);
     }
@@ -502,7 +501,7 @@ export function reconcileCoincidentPartitions(
 
     const index = openingWallIndex(
       model.rooms, nextWalls, openCuts,
-      options.pitch, options.cellCm, options.gridPitch, options.coordScale,
+      options.pitch, options.unitsPerCm, options.coordScale,
     );
     const associationsOk = [...rehosted.entries()].every(([openingId, item]) => {
       const replacement = openingReplacement.get(openingId)!;

@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 
 import pytest
-
 from pure_imports import load_pure
 
 _ROOT = os.path.dirname(os.path.dirname(__file__))
@@ -55,7 +54,7 @@ def test_1258_removal_exposes_short_run_but_keeps_honest_baseline_counts(cached)
 
 
 def cm(value):
-    return jl.cm_to_units(value, CELL)
+    return jl.cm_to_units(value, 1 / (240 * CELL))
 
 
 def space(segments, space_id="s", cell_cm=CELL):
@@ -316,7 +315,7 @@ def test_330_p4_bucket_matches_bruteforce_on_cell_borders():
         for seg in segs:
             nodes[jl._key(seg["a"])] = seg["a"]
             nodes[jl._key(seg["b"])] = seg["b"]
-        mu = jl.cm_to_units(jl.MIN_NODE_DISTANCE_CM, space["cell_cm"])
+        mu = jl.cm_to_units(jl.MIN_NODE_DISTANCE_CM, 1 / (240 * space["cell_cm"]))
         count = 0
         entries = list(nodes.items())
         for i in range(len(entries)):
@@ -347,7 +346,7 @@ def test_330_p4_bucket_matches_bruteforce_on_cell_borders():
     ]
     for index, space in enumerate(cases):
         segs = jl.limit_segments(space)
-        grid = len(jl.check_node_distances(segs, CELL))
+        grid = len(jl.check_node_distances(segs, 1 / (240 * CELL)))
         assert grid == brute_count(space), f"кейс {index}: решётка != перебор"
 
 
@@ -431,13 +430,13 @@ def test_331_iterative_run_and_forks():
     ])
     segs = jl.limit_segments(chain)
     total = jl.collinear_run_length_units(segs[0], segs)
-    assert abs(total - jl.cm_to_units(250000, CELL)) < 1e-6
+    assert abs(total - jl.cm_to_units(250000, 1 / (240 * CELL))) < 1e-6
     fork = space([([0.0, 0.0], [cm(100), 0.0], 15),
                   ([cm(100), 0.0], [cm(160), 0.0], 15),
                   ([cm(100), 0.0], [cm(220), 1e-9], 15)])
     fsegs = jl.limit_segments(fork)
     run = jl.collinear_run_length_units(fsegs[0], fsegs)
-    assert run >= jl.cm_to_units(160, CELL) - 1e-9
+    assert run >= jl.cm_to_units(160, 1 / (240 * CELL)) - 1e-9
 
 
 def test_331_ac6_candidate_bug_raises_previous_bug_falls_back():

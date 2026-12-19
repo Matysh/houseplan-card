@@ -1,5 +1,5 @@
 /** Pure host resolution shared by editor, renderers and backend-facing projections. */
-import { LEGACY_CELL_CM } from './physical-coordinates';
+import { PLAN_UNITS_PER_CM } from './physical-coordinates';
 import { wallCmToUnits, type WallInterval } from './wall-thickness';
 import { swingDoorPositionInBasis } from './opening-symbol-placement';
 import { graphOpeningRun, graphOpeningRunCenter, copyGraphOpeningRun } from './graph-opening-run';
@@ -37,9 +37,9 @@ const finitePoint = (point: readonly number[] | null | undefined): point is read
 
 /** Physical jamb reserve at either endpoint of one independent wall. */
 export function partitionOpeningJambMargin(
-  partition: PartitionCfg, cellCm = LEGACY_CELL_CM, gridPitch = 5,
+  partition: PartitionCfg, unitsPerCm = PLAN_UNITS_PER_CM,
 ): number {
-  return wallCmToUnits(partition.cm, cellCm, gridPitch) / 2;
+  return wallCmToUnits(partition.cm, unitsPerCm) / 2;
 }
 
 /** Resolve explicit host identity. There is intentionally no nearest-wall fallback. */
@@ -47,8 +47,7 @@ export function resolvePartitionOpening(
   opening: OpeningCfg,
   partitions: readonly PartitionCfg[],
   lengthScale = 1,
-  cellCm = LEGACY_CELL_CM,
-  gridPitch = 5,
+  unitsPerCm = PLAN_UNITS_PER_CM,
   jambMargin = 0,
 ): PartitionOpeningResolution {
   const host = opening.host;
@@ -88,7 +87,7 @@ export function resolvePartitionOpening(
       center,
       angle,
       length,
-      depth: wallCmToUnits(partition.cm, cellCm, gridPitch),
+      depth: wallCmToUnits(partition.cm, unitsPerCm),
       t: host.t,
       axis: {
         a: [partition.a[0], partition.a[1]],
@@ -104,10 +103,9 @@ export function resolvePartitionOpeningCompat(
   opening: OpeningCfg,
   partitions: readonly PartitionCfg[],
   lengthScale = 1,
-  cellCm = LEGACY_CELL_CM,
-  gridPitch = 5,
+  unitsPerCm = PLAN_UNITS_PER_CM,
 ): PartitionOpeningResolution {
-  return resolvePartitionOpening(opening, partitions, lengthScale, cellCm, gridPitch, 0);
+  return resolvePartitionOpening(opening, partitions, lengthScale, unitsPerCm, 0);
 }
 
 /** Strict write policy. Compat/read callers intentionally keep using the
@@ -116,19 +114,18 @@ export function resolvePartitionOpeningStrict(
   opening: OpeningCfg,
   partitions: readonly PartitionCfg[],
   lengthScale = 1,
-  cellCm = LEGACY_CELL_CM,
-  gridPitch = 5,
+  unitsPerCm = PLAN_UNITS_PER_CM,
 ): PartitionOpeningResolution {
   const host = opening.host;
   const partition = host?.kind === 'partition'
     ? partitions.find((item) => item.id === host.id)
     : undefined;
   if (!partition) return resolvePartitionOpeningCompat(
-    opening, partitions, lengthScale, cellCm, gridPitch,
+    opening, partitions, lengthScale, unitsPerCm,
   );
   const result = resolvePartitionOpening(
-    opening, partitions, lengthScale, cellCm, gridPitch,
-    partitionOpeningJambMargin(partition, cellCm, gridPitch),
+    opening, partitions, lengthScale, unitsPerCm,
+    partitionOpeningJambMargin(partition, unitsPerCm),
   );
   return result.reason === 'does-not-fit'
     ? { resolved: null, reason: 'does-not-fit-jamb' }
@@ -176,7 +173,7 @@ export function partitionOpeningFace(
 
 /** Candidate intervals for the existing room-wall placement resolver. */
 export function partitionPlacementIntervals(
-  partitions: readonly PartitionCfg[], cellCm: number, gridPitch: number,
+  partitions: readonly PartitionCfg[], unitsPerCm: number,
 ): Array<WallInterval & { partitionHost: { kind: 'partition'; id: string } }> {
   return partitions.flatMap((partition) => {
     if (!finitePoint(partition.a) || !finitePoint(partition.b)
@@ -190,7 +187,7 @@ export function partitionPlacementIntervals(
       kind: 'outer' as const,
       cm: partition.cm,
       open: false,
-      half: wallCmToUnits(partition.cm, cellCm, gridPitch) / 2,
+      half: wallCmToUnits(partition.cm, unitsPerCm) / 2,
       partitionHost: { kind: 'partition' as const, id: partition.id },
     })];
   });

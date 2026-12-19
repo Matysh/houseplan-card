@@ -26,7 +26,7 @@ const prepare = (config) => {
 };
 const args = (input) => [
   input.space.rooms, input.walls, input.openCuts, input.roomOpenings,
-  input.wallKeyPitch, input.cellCm, input.gridPitch, input.coordScale,
+  input.wallKeyPitch, input.unitsPerCm, input.coordScale,
   input.physicalBodies,
 ];
 const large = makeLargeHouseFixture();

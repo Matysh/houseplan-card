@@ -58,7 +58,7 @@ test('834 real short-support trims match the historical fallback after an inject
     const { model, input, geometry: actual } = buildNodePreview(candidate.space);
     let fallbacks = 0;
     const expected = wallBodiesGeometry(model.rooms, input.walls, input.openCuts, input.roomOpenings,
-      GRID_STEP_N, input.cellCm, GRID_PITCH, NORM_W, input.physicalBodies, {
+      GRID_STEP_N, input.unitsPerCm, NORM_W, input.physicalBodies, {
         composeLocalReplacements: () => { fallbacks++; throw new Error('injected local composition failure'); },
       });
     assert.ok(fallbacks > 0, 'the real fixture has targeted short-support trims');
@@ -85,7 +85,7 @@ const shortOrthogonalSupport = () => {
   let walls = [];
   for (const [a, b] of [[[-1000, 0], [0, 0]], [[0, -1000], [0, 0]], [[0, 0], [0, 20]]])
     walls = setWallThickness(walls, a, b, 15, GRID_STEP_N, 1);
-  return [rooms, walls, [], [], GRID_STEP_N, 1, GRID_PITCH, 1, []];
+  return [rooms, walls, [], [], GRID_STEP_N, GRID_PITCH, 1, []];
 };
 const shortObliqueSupport = () => {
   const node = [0.5 * NORM_W, 0.5 * NORM_W], lengths = [300, 300, 30];
@@ -98,7 +98,7 @@ const shortObliqueSupport = () => {
   }));
   let walls = [];
   for (const point of points) walls = setWallThickness(walls, node, point, 50, GRID_STEP_N, NORM_W);
-  return [rooms, walls, [], [], GRID_STEP_N, 5, GRID_PITCH, NORM_W, []];
+  return [rooms, walls, [], [], GRID_STEP_N, GRID_PITCH / 5, NORM_W, []];
 };
 
 test('837 trim-changing short supports keep their repair through the historical fallback', () => {

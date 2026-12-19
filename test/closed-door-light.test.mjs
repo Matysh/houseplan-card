@@ -28,12 +28,12 @@ function fixture({ partition = false, exterior = false, angle = 0, flipH = false
     ...(mechanism === 'slide' ? {opening_features:{version:1,mechanism:'slide',slide_direction:direction,manual:'closed'}} : {}),
     ...(features ? {opening_features:features} : {}), ...(glass ? {light_transparent:true} : {}) };
   const raw = { ...space, walls, openings:[door] };
-  const openings = geometryOpenings(raw,space,5,5,1);
+  const openings = geometryOpenings(raw,space,(5 / 5),1);
   const revision = amount => resolveLightBarrierRevision({rawSpaceConfig:raw,space,openings,
     cellCm:5,gridPitch:5,openingAmount:()=>amount,closedDoorPlacement:presentation});
   const scene = amount => buildLightBarrierScene({space,revision:revision(amount),walls,
     zeroWalls:{contour:[],barriers:[],transmissive:[]},wallKeyPitch:1,cellCm:5,gridPitch:5,coordScale:1,
-    physicalBodies:cuts=>physicalBodyParts(space,5,5,.001,cuts).all});
+    physicalBodies:cuts=>physicalBodyParts(space,(5 / 5),.001,cuts).all});
   const lit = (s, target, source) => {
     const p = point(target), origin = point(source);
     return s.floor.some(poly => pointInPolygon(p,poly))

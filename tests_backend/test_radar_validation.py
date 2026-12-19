@@ -113,6 +113,20 @@ def test_two_point_fit_and_owner_scale_are_revalidated_on_write():
         validate_marker_radars(config, validate_all=True)
 
 
+def test_current_radar_scale_must_be_exact_while_archived_scale_keeps_tolerance():
+    config = _config()
+    floor = config["spaces"][0]
+    calibration = config["markers"][0]["radar"]["calibration"]
+    floor.update(cell_cm=1)
+    calibration["cell_cm"] = 1 + 1e-10
+    validate_marker_radars(config, validate_all=True)
+    floor["coordinate_version"] = 1
+    with pytest.raises(vol.Invalid, match="scale does not match"):
+        validate_marker_radars(config, validate_all=True)
+    calibration["cell_cm"] = 1
+    validate_marker_radars(config, validate_all=True)
+
+
 @pytest.mark.parametrize("mutation", [
     lambda r: r["sources"]["slots"][0].update(x_entity="switch.bad"),
     lambda r: r["sources"]["slots"][0].update(unit="guessed"),

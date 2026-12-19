@@ -28,7 +28,7 @@ test('resize and draft physical projections retain accepted graph closure and by
   assert.strictEqual(wallGraphSource(model.rooms).graph,candidate.plan_graph);
   const i=prepareSpacePhysicalGeometryInputs(candidate,model);
   const geometry=wallBodiesGeometry(model.rooms,i.walls,i.openCuts,i.roomOpenings,
-   i.wallKeyPitch,i.cellCm,i.gridPitch,i.coordScale,i.physicalBodies,
+   i.wallKeyPitch,i.unitsPerCm,i.coordScale,i.physicalBodies,
    {mergeExtra(){throw Error('legacy union entered a model11 live candidate');}});
   assert.equal(geometry.status,'ok');assert.ok(geometry.multiWallNodes);
  }
@@ -43,7 +43,7 @@ test('shared Resize physical proof retains normalized clearance, including an ac
  const candidate=resizeLiveCandidateSpace(space,['tiny']);
  const model=spaceModels({model_version:11,spaces:[candidate]})[0],i=prepareSpacePhysicalGeometryInputs(candidate,model);
  const geometry=wallBodiesGeometry(model.rooms,i.walls,i.openCuts,i.roomOpenings,
-  i.wallKeyPitch,i.cellCm,i.gridPitch,i.coordScale,i.physicalBodies);
+  i.wallKeyPitch,i.unitsPerCm,i.coordScale,i.physicalBodies);
  const config={model_version:11,spaces:[candidate]},segments=candidate.wall_segments;
  const fresh=junctionLimitViolations(config,'s',segments);
  const shared=junctionLimitViolations(config,'s',segments,geometry);
