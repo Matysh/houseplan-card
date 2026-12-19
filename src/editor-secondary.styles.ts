@@ -104,6 +104,16 @@ const editorSecondaryBase = css`
     }
     .editor-secondary-content > *,
     .editor-group-items > * { flex: none; }
+    .editor-secondary-content:has([data-action="distance-cancel"]) {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .editor-secondary-content:has([data-action="distance-cancel"]) > [role="status"] {
+      flex: 1 1 7rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+    }
     .editor-context-label { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {

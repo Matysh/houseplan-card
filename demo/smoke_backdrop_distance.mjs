@@ -47,6 +47,14 @@ try {
   }
   await input.fill('3,85');
   await card.locator('[data-calibration-preview]').waitFor();
+  await page.setViewportSize({width:360,height:740});
+  await page.evaluate(() => window.__hpTest.settled());
+  for (const id of ['distance-save','distance-cancel']) {
+    const b = await action(id).boundingBox();
+    check('phone: '+id,!!b && b.x >= 0 && b.x + b.width <= 360);
+  }
+  await page.setViewportSize({width:1640,height:940});
+  await page.evaluate(() => window.__hpTest.settled());
   check('no stale handles during preview',await card.locator('.hp-prop-selection, .bdframe').count(),0);
   await action('distance-cancel').click();
   await card.locator('.bdframe').waitFor();
