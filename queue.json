@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45358,
+  "revision": 45359,
   "nextTicket": 1063,
   "nextFence": 1063,
   "tasks": {
@@ -7442,7 +7442,18 @@
         "docs/CHANGELOG.ru.md",
         "docs/release-ledger/v2.1.3/1847.json",
         "tests_backend/test_ha_import_export.py"
-      ]
+      ],
+      "reason": "checks-failed",
+      "notice": {
+        "key": "1:checks-failed",
+        "reason": "checks-failed",
+        "status": "pending",
+        "fromStatus": "S6-in-progress",
+        "at": 1797712884165,
+        "entry": 1,
+        "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
+        "eventId": "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return:return:1847"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8371,18 +8382,7 @@
     }
   },
   "waiting": [],
-  "active": {
-    "issue": 1847,
-    "worker": "finish",
-    "token": "1062:finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:1:admit",
-    "fence": 1062,
-    "materialSha": "3b6e59040650926f821e26b573058ff0ea744fdf",
-    "expectedBase": "435878d78800e582466da54216c937b6341d71c2",
-    "phase": "testing",
-    "admittedAt": 1797712785139,
-    "expiresAt": 1797713142899,
-    "patchId": "16ce6b40eb7dee47a52e422bbfc8103ff63f592d"
-  },
+  "active": null,
   "events": {
     "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:2:synchronized": {
       "digest": "164fb99496c934cda156399a90b4a03d9e8bb6f8b2802663b4bdc51c71204700",
@@ -8390,6 +8390,10 @@
     },
     "finish:fae063e6-9e03-4e9f-a36a-d1ed8b138ac6": {
       "digest": "34ad0e0fcc19d22d1ee42489460aec84fd0a4bf258b4264aaa9abe09062e2ea6",
+      "issue": 1847
+    },
+    "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return": {
+      "digest": "b29c581702da6c05eba5c68c128518ecf607c2b3beeda937e8a26461e30eafd8",
       "issue": 1847
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
@@ -8446,6 +8450,26 @@
         "layer": "product",
         "materialSha": "3b6e59040650926f821e26b573058ff0ea744fdf",
         "phase": "sync"
+      }
+    },
+    "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return:return:1847": {
+      "digest": "b29c581702da6c05eba5c68c128518ecf607c2b3beeda937e8a26461e30eafd8",
+      "issue": 1847,
+      "message": {
+        "kind": "return",
+        "issue": 1847,
+        "at": 1797712884165,
+        "entry": 1,
+        "notice": {
+          "key": "1:checks-failed",
+          "reason": "checks-failed",
+          "status": "pending",
+          "fromStatus": "S6-in-progress",
+          "at": 1797712884165,
+          "entry": 1,
+          "detail": "Поведение: test/config-lifecycle.test.mjs: failed",
+          "eventId": "finish:e2b6d67f-65b9-490c-9641-be972647419c:finish:3:return:return:1847"
+        }
       }
     }
   },
