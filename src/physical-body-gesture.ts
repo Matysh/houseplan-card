@@ -1,5 +1,5 @@
 /** The transient body-move/column-rotation owner; persistence stays with the editor. */
-import { CANVAS_LIMIT, NORM_W } from './canvas-constants';
+import { CANVAS_LIMIT, GRID_PITCH, NORM_W } from './canvas-constants';
 import { translateAuthoredCoordinate } from './authored-grid';
 import type { SpaceGeometryState } from './geometry-history-state';
 import {
@@ -23,7 +23,7 @@ export interface PhysicalBodyGesturePort {
   queueTarget: object;
   space(): SpaceModel | null;
   storedGeometry(): StoredGeometry | null;
-  units(): { cellCm: number; gridPitch: number };
+  sceneUnitsPerCm(): number;
   point(event: MouseEvent): number[];
   snap(point: number[]): number[];
   snapshot(): SpaceGeometryState | null;
@@ -71,14 +71,14 @@ export class PhysicalBodyGestureRuntime {
     if (!model) return;
     ev.stopPropagation();
     const point = this.port.point(ev);
-    const { cellCm, gridPitch } = this.port.units();
+    const unitsPerCm = this.port.sceneUnitsPerCm();
     const candidates: PhysicalSelection[] = [];
     for (const column of [...model.wall_columns].reverse()) {
-      if (pointInPhysicalBody(point, columnBody(column, (gridPitch / cellCm))))
+      if (pointInPhysicalBody(point, columnBody(column, unitsPerCm)))
         candidates.push({ kind: 'column', id: column.id });
     }
     for (const partition of [...model.partitions].reverse()) {
-      const body = partitionBody(partition.a, partition.b, partition.cm, (gridPitch / cellCm));
+      const body = partitionBody(partition.a, partition.b, partition.cm, unitsPerCm);
       if (body && pointInPhysicalBody(point, body))
         candidates.push({ kind: 'partition', id: partition.id });
     }
@@ -174,7 +174,7 @@ export class PhysicalBodyGestureRuntime {
     }
     const model = this.port.space(), stored = this.port.storedGeometry();
     if (!stored || !model) return;
-    const { cellCm, gridPitch } = this.port.units();
+    const unitsPerCm = this.port.sceneUnitsPerCm();
     if (drag.kind === 'partition') {
       const partition = stored.partitions?.find((item) => item.id === drag.id);
       const base = drag.base as PartitionCfg;
@@ -189,7 +189,7 @@ export class PhysicalBodyGestureRuntime {
         for (const opening of stored.openings || []) {
           if (opening.host?.kind !== 'partition' || opening.host.id !== drag.id) continue;
           const resolved = resolvePartitionOpeningCompat(
-            opening, [moved], NORM_W, (gridPitch / cellCm),
+            opening, [moved], NORM_W, unitsPerCm,
           ).resolved;
           if (resolved) Object.assign(opening, materializePartitionOpening(opening, resolved, NORM_W));
         }
@@ -202,7 +202,7 @@ export class PhysicalBodyGestureRuntime {
           translateAuthoredCoordinate(base.center[1], drag.delta[1], NORM_W)],
       };
       if (model.wall_columns.some((item) => item.id !== drag.id
-          && sameColumnPlacement(item, candidate, gridPitch * 0.02))) {
+          && sameColumnPlacement(item, candidate, GRID_PITCH * 0.02))) {
         this.port.toast('toast.column_duplicate');
         return;
       }
@@ -285,7 +285,7 @@ export class PhysicalBodyGestureRuntime {
     if (!current || current.shape !== 'square') return;
     const candidate: WallColumnCfg = { ...current, angle: drag.angle };
     if (model.wall_columns.some((column) => column.id !== drag.id
-        && sameColumnPlacement(column, candidate, this.port.units().gridPitch * 0.02))) {
+        && sameColumnPlacement(column, candidate, GRID_PITCH * 0.02))) {
       this.port.toast('toast.column_duplicate');
       return;
     }

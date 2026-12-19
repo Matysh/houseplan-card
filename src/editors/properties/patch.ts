@@ -1,7 +1,7 @@
 import { isRailingSide } from '../../stair-railing-options';
 import { resizeTv, TV_DIAGONALS } from '../../tv-size';
 import {parseSurfaceEdit,editSurface} from '../../furniture-patterns';
-import { CANVAS_LIMIT } from '../../canvas-constants';
+import { CANVAS_LIMIT, NORM_W } from '../../canvas-constants';
 import { validFinishKey, validFinishColor } from '../../model-finishes';
 import { windowOpeningFeatures } from '../../opening-features';
 import { effectiveSwingDoorPosition, swingDoorPosition } from '../../opening-symbol-placement';
@@ -35,7 +35,7 @@ export function patchPropertiesTarget(
   space: PropertiesSpace, target: PropertiesTarget, field: string, value: unknown,
   context: { cellCm: number; ratio: number | null; openingReference: OpeningDimension | null },
 ): boolean {
-  const { cellCm } = context, factor = cmPerNorm(cellCm);
+  const { cellCm } = context, factor = cmPerNorm(cellCm), unitsPerCm = NORM_W / factor;
   if (target.kind === 'decor-group') {
     if (field !== 'stroke' && field !== 'fill') return false;
     const result = styleDecorSelection(space.decor ?? [], target.value.map(item => item.id), value as DecorGroupStylePatch, cellCm);
@@ -71,7 +71,7 @@ export function patchPropertiesTarget(
     }
     if (!/^[ab][01]$/.test(field)) return false;
     const patch = patchPartitionEndpoint(target.value, field[0] as 'a' | 'b', Number(field[1]) as 0 | 1,
-      value / factor, [...(space.partitions ?? []), ...(space.wall_segments ?? [])], space.openings ?? [], cellCm);
+      value / factor, [...(space.partitions ?? []), ...(space.wall_segments ?? [])], space.openings ?? [], unitsPerCm);
     if (!patch) return false;
     space.partitions = space.partitions?.map(w => w.id === patch.wall.id ? patch.wall : w);
     if (space.openings) space.openings = patch.openings;
@@ -115,9 +115,9 @@ export function patchPropertiesTarget(
       patch = { ...opening, swing_position: value };
     }
     else if (finite(value) && (field === 'length' || field === 'gap')) {
-      const core = openingPropertiesCore(opening, space.partitions ?? [], space.wall_segments ?? [], cellCm);
+      const core = openingPropertiesCore(opening, space.partitions ?? [], space.wall_segments ?? [], unitsPerCm);
       if (!core) return false;
-      const changed = patchOpeningProperties(opening, field, value, core, context.openingReference, space.partitions ?? [], space.wall_segments ?? [], cellCm);
+      const changed = patchOpeningProperties(opening, field, value, core, context.openingReference, space.partitions ?? [], space.wall_segments ?? [], unitsPerCm);
       if (!changed) return false; patch = changed;
     } else return false;
     space.openings = space.openings?.map(o => o.id === patch.id ? patch : o); return true;

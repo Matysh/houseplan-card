@@ -434,7 +434,7 @@ export class PropertiesEditor {
   private reference(target: PropertiesTarget | null): OpeningDimension | null {
     if (target?.kind !== 'opening') return null;
     const space = this.host._curSpaceCfg as PropertiesSpace;
-    const core = openingPropertiesCore(target.value, space.partitions ?? [], space.wall_segments ?? [], this.host._cellCm);
+    const core = openingPropertiesCore(target.value, space.partitions ?? [], space.wall_segments ?? [], NORM_W / cmPerNorm(this.host._cellCm));
     const context = this.dimensionContext(); if (!core || !context) return null;
     if (!this.referenceAttempted) {
       this.referenceAttempted = true;
@@ -450,7 +450,7 @@ export class PropertiesEditor {
     if(frozen===undefined && selected?.kind==='opening' && selected.value.id===opening.id)
       return this.reference({...selected,value:opening});
     const space=this.host._curSpaceCfg as PropertiesSpace;
-    const core=openingPropertiesCore(opening,space.partitions??[],space.wall_segments??[],this.host._cellCm);
+    const core=openingPropertiesCore(opening,space.partitions??[],space.wall_segments??[], NORM_W / cmPerNorm(this.host._cellCm));
     const context=this.dimensionContext();if(!core||!context)return null;
     if(frozen!==undefined)return frozen?refreshOpeningReference(core,context,frozen):null;
     const ref=selectOpeningReference(core,context);
@@ -462,7 +462,7 @@ export class PropertiesEditor {
   private openingSides(target: PropertiesTarget | null): { labels: [string,string]; fallback: boolean; rooms?: string[] } {
     if (target?.kind !== 'opening') return { labels: [this.t('side_a'),this.t('side_b')], fallback: true };
     const host=this.host, space=host._curSpaceCfg as PropertiesSpace;
-    const core=openingPropertiesCore(target.value,space.partitions??[],space.wall_segments??[],host._cellCm);
+    const core=openingPropertiesCore(target.value,space.partitions??[],space.wall_segments??[], NORM_W / cmPerNorm(host._cellCm));
     const model=host._spaceModel();
     if (!core || !model) return { labels: [this.t('side_a'),this.t('side_b')], fallback: true };
     // The native door arc opens into negative local Y without flip_v, positive with it.

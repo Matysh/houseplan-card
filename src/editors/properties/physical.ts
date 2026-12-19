@@ -41,7 +41,7 @@ export function freePartitionEnds(wall: PartitionCfg, otherWalls: readonly Segme
 /** Change one free end, preserving every hosted opening's distance from the fixed end. */
 export function patchPartitionEndpoint(
   wall: PartitionCfg, endpoint: 'a' | 'b', axis: 0 | 1, normalized: number,
-  walls: readonly Segment[], openings: readonly OpeningCfg[], cellCm: number,
+  walls: readonly Segment[], openings: readonly OpeningCfg[], unitsPerCm: number,
 ): { wall: PartitionCfg; openings: OpeningCfg[] } | null {
   if (!Number.isFinite(normalized) || Math.abs(normalized) > CANVAS_LIMIT
     || !freePartitionEnds(wall, walls)[endpoint === 'a' ? 0 : 1]) return null;
@@ -68,7 +68,7 @@ export function patchPartitionEndpoint(
     const distance = (endpoint === 'a' ? 1 - opening.host.t : opening.host.t) * oldLength;
     const t = endpoint === 'a' ? 1 - distance / newLength : distance / newLength;
     const candidate = { ...opening, host: { kind: opening.host.kind, id: opening.host.id, t } };
-    const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved;
+    const resolved = resolvePartitionOpeningStrict(candidate, [rendered], NORM_W, unitsPerCm).resolved;
     if (!resolved) return null;
     updated.push(materializePartitionOpening(candidate, resolved, NORM_W, opening.angle + rotation));
   }
@@ -130,19 +130,19 @@ export function openingPlacementSideLabels(
 
 export function openingPropertiesCore(
   opening: OpeningCfg, partitions: readonly PartitionCfg[], walls: readonly WallSegmentEntry[],
-  cellCm: number,
+  unitsPerCm: number,
 ): PropertiesOpeningCore | null {
   const target = opening.host?.kind === 'partition' ? partitions.find(p => p.id === opening.host!.id)
     : walls.find(p => p.id === opening.host?.id);
   if (!target) return null;
   const rendered = { ...target, a: target.a.map(x => x * NORM_W), b: target.b.map(x => x * NORM_W) };
   const resolved = opening.host?.kind === 'partition'
-    ? resolvePartitionOpeningCompat(opening, [rendered], NORM_W, (GRID_PITCH / cellCm)).resolved : null;
+    ? resolvePartitionOpeningCompat(opening, [rendered], NORM_W, unitsPerCm).resolved : null;
   const x = resolved?.center[0] ?? opening.x * NORM_W, y = resolved?.center[1] ?? opening.y * NORM_W;
   return { x, y, angle: resolved?.angle ?? opening.angle, renderedLength: opening.length * NORM_W,
     ...(opening.host?.kind === 'partition' ? { host: opening.host } : {}),
     target: { a: [rendered.a[0], rendered.a[1]], b: [rendered.b[0], rendered.b[1]],
-      segmentKey: target.id, sourceOrder: 0, physicalHalfWidth: target.cm / cellCm * GRID_PITCH / 2,
+      segmentKey: target.id, sourceOrder: 0, physicalHalfWidth: target.cm * unitsPerCm / 2,
       ...(opening.host?.kind === 'partition' ? { partitionHost: { kind: 'partition' as const, id: target.id } } : {}),
     } };
 }
@@ -172,9 +172,9 @@ export function refreshOpeningReference(
 export function patchOpeningProperties(
   opening: OpeningCfg, field: 'length' | 'gap', cm: number, core: PropertiesOpeningCore,
   reference: OpeningDimension | null, partitions: readonly PartitionCfg[], walls: readonly WallSegmentEntry[],
-  cellCm: number,
+  unitsPerCm: number,
 ): OpeningCfg | null {
-  const render = cm / cellCm * GRID_PITCH;
+  const render = cm * unitsPerCm;
   if (!Number.isFinite(cm) || (field === 'length' ? cm < 20 || cm > 600 : cm < 0)) return null;
   let candidate = { ...opening };
   if (field === 'length') candidate.length = render / NORM_W;
@@ -191,13 +191,13 @@ export function patchOpeningProperties(
     candidate.x = (core.x + ux * delta) / NORM_W;
     candidate.y = (core.y + uy * delta) / NORM_W;
   }
-  if (!validOpeningSectionWidth(candidate, cellCm)) return null;
+  if (!validOpeningSectionWidth(candidate, GRID_PITCH / unitsPerCm)) return null;
   if (candidate.host?.kind === 'partition') {
     const dx = core.target.b[0] - core.target.a[0], dy = core.target.b[1] - core.target.a[1];
     const t = ((candidate.x * NORM_W - core.target.a[0]) * dx + (candidate.y * NORM_W - core.target.a[1]) * dy) / (dx * dx + dy * dy);
     if (field === 'gap') candidate.host = { kind: candidate.host.kind, id: candidate.host.id, t };
     const rendered = partitions.map(p => ({ ...p, a: p.a.map(n => n * NORM_W), b: p.b.map(n => n * NORM_W) }));
-    const resolved = resolvePartitionOpeningStrict(candidate, rendered, NORM_W, (GRID_PITCH / cellCm)).resolved;
+    const resolved = resolvePartitionOpeningStrict(candidate, rendered, NORM_W, unitsPerCm).resolved;
     return resolved ? materializePartitionOpening(candidate, resolved, NORM_W) : null;
   }
   const host = field === 'length' && opening.host ? { ...opening.host } : resolveRoomOpeningHost(candidate, walls);

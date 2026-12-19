@@ -154,7 +154,7 @@ test('#861 version reload safety sees both actual gesture owners until their sta
     publish() {}, toast() {} };
   const physicalGesture = new PhysicalBodyGestureRuntime({ ...common,
     space: () => ({ partitions: [partition], wall_columns: [] }), storedGeometry: () => null,
-    units: () => ({ cellCm: 1, gridPitch: 25 }), commit() {}, select() {}, openDialog() {}, now: () => 0 });
+    sceneUnitsPerCm: () => 25, commit() {}, select() {}, openDialog() {}, now: () => 0 });
   const backdropGesture = new BackdropFrameGestureRuntime({ ...common, plan: () => plan,
     mode: () => 'decor', tool: () => 'backdrop', gridPitch: () => 25, record() {}, save() {},
     configChanged() {}, formatLength: () => '1 m' });

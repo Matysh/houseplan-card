@@ -1161,7 +1161,7 @@ export class HouseplanEditorRuntime {
     this.physicalGesture = new PhysicalBodyGestureRuntime({
       queueTarget: host, space: () => host._spaceModel() ?? null,
       storedGeometry: () => host._curSpaceCfg as ReturnType<PhysicalBodyGesturePort['storedGeometry']>,
-      units: () => ({ cellCm: host._cellCm, gridPitch: host._gridPitch }),
+      sceneUnitsPerCm: () => viewCoordinateBasis(host._curSpaceCfg).sceneUnitsPerCm,
       point: (event) => this._svgPoint(event), snap: (point) => this._snap(point),
       snapshot: () => this._geometrySnapshot(),
       commit: (key, before, selection) => this._commitPhysicalGeometry(host._t(key), before, [], true,
@@ -11304,7 +11304,7 @@ public _renderOpeningDialog(): TemplateResult {
     const raw = this.host._curSpaceCfg;
     const model = this.host._spaceModel();
     const core = raw ? openingPropertiesCore({ ...dialogOpening,
-      ...(previous?.host ? { host: previous.host } : {}) }, raw.partitions || [], raw.wall_segments || [], this.host._cellCm) : null;
+      ...(previous?.host ? { host: previous.host } : {}) }, raw.partitions || [], raw.wall_segments || [], viewCoordinateBasis(raw).sceneUnitsPerCm) : null;
     const sides = core && model ? propertiesOpeningSides(core, model.rooms) : null;
     const oneRoom = sides?.filter(side => side.kind === 'room').length === 1 && sides.some(side => side.kind === 'outside');
     const directionOptions = (['negative', 'positive'] as const).map((value, index) => {

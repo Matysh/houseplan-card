@@ -39,7 +39,7 @@ const harness = ({ partitions = [partition()], columns = [column()], openings = 
   } : null;
   const port = {
     queueTarget, space, storedGeometry: () => hasStored ? stored : null,
-    units: () => ({ cellCm: 5, gridPitch: 10 }),
+    sceneUnitsPerCm: () => 2,
     point: (ev) => [ev.planX ?? ev.clientX, ev.planY ?? ev.clientY],
     snap: (point) => point.map((n) => Math.round(n / snapStep) * snapStep),
     snapshot() { const snapshot = { spaceId: 's', rooms: [], plan_transform: {}, ...clone(stored) };

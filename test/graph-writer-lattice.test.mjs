@@ -33,7 +33,7 @@ const bodyRelease = (before, dx, dy) => {
     a: p.a.map(v => v * NORM_W), b: p.b.map(v => v * NORM_W) })) };
   let result, writes = 0;
   const owner = new PhysicalBodyGestureRuntime({ queueTarget: {}, space: () => render,
-    storedGeometry: () => stored, units: () => ({ cellCm: 5, gridPitch: GRID_PITCH }),
+    storedGeometry: () => stored, sceneUnitsPerCm: () => GRID_PITCH / 5,
     point: e => e.point, snap: p => p.map(v => Math.round(v / GRID_PITCH) * GRID_PITCH),
     snapshot: () => null, select: () => true, publish() {}, now: () => 0, openDialog() {}, toast() {},
     commit() { writes++; result = commitGraphEdit(before, stored, { kind: 'partitions', ids: [id] }); } });
