@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44844,
+  "revision": 44845,
   "nextTicket": 1056,
   "nextFence": 1056,
   "tasks": {
@@ -7337,7 +7337,7 @@
       "status": "S6-in-progress",
       "readyAt": 1797674468938,
       "reviewEntry": 4,
-      "patchId": "5933d0571d73e80f390a9e607690fc016ecb3894",
+      "patchId": "b6592a305fe8268e1e29e8b7f0a90d477ca410af",
       "changedFiles": [
         "demo/smoke_wall_occluded_bodies.mjs",
         "docs/CHANGELOG.md",
@@ -8387,10 +8387,11 @@
     "token": "1055:finish:b5382130-ead1-4b59-9e34-5e798009c0d1:finish:1:admit",
     "fence": 1055,
     "materialSha": "b326f420a3fe89693675bea2dd5aa9e6befa51dd",
-    "expectedBase": null,
-    "phase": "sync",
+    "expectedBase": "812b23877d142343836693b419248cd499ceb39f",
+    "phase": "testing",
     "admittedAt": 1797674473650,
-    "expiresAt": 1797674773650
+    "expiresAt": 1797674781028,
+    "patchId": "b6592a305fe8268e1e29e8b7f0a90d477ca410af"
   },
   "events": {
     "finish:1ec226de-9f31-47a9-91be-ba938410870a:finish:2:synchronized": {
@@ -8543,6 +8544,10 @@
     },
     "github:50473242411:1:completions:metadata:515835a6-3c74-416e-aa87-764a9bc05685:task-notice:1835::": {
       "digest": "4b5c4535b5aff1dfddb4029f28dae47259e9f2711af384633727dee9d9e6503c",
+      "issue": 1835
+    },
+    "finish:b5382130-ead1-4b59-9e34-5e798009c0d1:finish:2:synchronized": {
+      "digest": "5d21a47898c9f53628c780423ddf53a3dd2f6564e79ca796554e2948ca66e05b",
       "issue": 1835
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
