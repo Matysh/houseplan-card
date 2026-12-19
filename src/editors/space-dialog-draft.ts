@@ -17,7 +17,7 @@ interface SavedSpace {
   settings?: Record<string, unknown>;
 }
 
-export function newSpaceDialogDraft(_imperial: boolean, title: string): SpaceDialogState {
+export function newSpaceDialogDraft(title: string): SpaceDialogState {
   return {
     mode: 'create', title, planUrl: null, planFile: null,
     ...initialSpaceDisplayDraft('draw'), hideDecor: false, hideOpenings: false, zeroWallStyle: 'dashed',
@@ -33,7 +33,7 @@ export function newSpaceDialogDraft(_imperial: boolean, title: string): SpaceDia
   };
 }
 
-export function savedSpaceDialogDraft(sp: SavedSpace, _imperial: boolean, globalMode?: unknown, general?: unknown): SpaceDialogState {
+export function savedSpaceDialogDraft(sp: SavedSpace, globalMode?: unknown, general?: unknown): SpaceDialogState {
   const disp = spaceDisplayOf(sp, general), north = northDegOf({}, sp.settings);
   const storedCustom = sp.settings?.custom_fill && typeof sp.settings.custom_fill === 'object'
     ? customFillOf(sp.settings.custom_fill) : null;

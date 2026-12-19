@@ -337,6 +337,8 @@ def check_node_distances(
 def space_violations(space: dict[str, Any]) -> list[tuple[str, str, float, float]]:
     """П1–П4 over one space, in the frontend's order."""
     segments = limit_segments(space)
+    # P1–P4 historically assumed 1 cm on unversioned input missing a scale.
+    # Using the display default of 5 here would change junction acceptance.
     cell_cm = float(coordinate_cm(space, legacy_default=1) or 1)
     return [
         *check_nodes(segments),

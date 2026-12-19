@@ -8911,9 +8911,9 @@ public _openSpaceDialog(mode: 'edit' | 'create', spaceId?: string): void {
     if (mode === 'edit') {
       const sp = this.host._serverCfg!.spaces.find((x: any) => x.id === spaceId);
       if (!sp) return;
-      this.host._spaceDialog = savedSpaceDialogDraft(sp, this.host._imperial, this.host._serverCfg?.settings?.bg_mode, this.host._serverCfg?.settings);
+      this.host._spaceDialog = savedSpaceDialogDraft(sp, this.host._serverCfg?.settings?.bg_mode, this.host._serverCfg?.settings);
     } else {
-      this.host._spaceDialog = newSpaceDialogDraft(this.host._imperial, this.host._t('space.new'));
+      this.host._spaceDialog = newSpaceDialogDraft(this.host._t('space.new'));
       selectSettingsSection(this.host, 'space', 'basics');
     }
     // #600 К10: снимок на момент открытия — от него считается «есть изменения».
@@ -9284,7 +9284,7 @@ public _startImport(): void {
 public _openNextImport(): void {
     const title = this.host._importQueue.shift();
     if (title === undefined) return;
-    this.host._spaceDialog = { ...newSpaceDialogDraft(this.host._imperial, title), customFill: null };
+    this.host._spaceDialog = { ...newSpaceDialogDraft(title), customFill: null };
     rememberSpaceDialogBaseline(this.host, this.host._spaceDialog);
     selectSettingsSection(this.host, 'space', 'basics');
     loadSpacePlanList(this.host);

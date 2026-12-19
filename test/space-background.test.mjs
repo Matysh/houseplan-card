@@ -45,9 +45,9 @@ test('#1745 signed asset enumeration retains all inactive references and dedupli
 
 test('#1745 save writes retained digest references, never its local draft File', () => {
   const ordinary = { id: 'f1', title: 'Ground floor', settings: {} };
-  assert.equal(Object.hasOwn(spaceDialogSettings(savedSpaceDialogDraft(ordinary, false)), 'background_images'), false);
+  assert.equal(Object.hasOwn(spaceDialogSettings(savedSpaceDialogDraft(ordinary)), 'background_images'), false);
   const previous = { unrelated: 42, background_images: { mode: 'phases', ...slots } };
-  const draft = savedSpaceDialogDraft({ ...ordinary, settings: previous }, false);
+  const draft = savedSpaceDialogDraft({ ...ordinary, settings: previous });
   const file = new File(['#abc'], 'pick.svg', { type: 'image/svg+xml', lastModified: 1 });
   const next = { ...draft, backgroundImages: { ...draft.backgroundImages, mode: 'off' },
     backgroundUploads: { day: file } };

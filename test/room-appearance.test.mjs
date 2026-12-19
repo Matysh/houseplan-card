@@ -45,12 +45,12 @@ test('appearance read boundary rejects malformed tokens without truthy-zero fall
   assert.deepEqual(appearanceColorOf({c:'#112233',a:0},fallback),{c:'#112233',a:0});
 });
 test('space drafts preserve legacy alpha and unknown colour siblings; fresh defaults are local', () => {
-  const draft=newSpaceDialogDraft(false, 'New space');
+  const draft=newSpaceDialogDraft('New space');
   assert.deepEqual(draft.nameColor,{c:'#55606c',a:0.8});
   assert.equal(draft.customFill.a,0);
   assert.deepEqual(draft.wallFill,{c:'#ffffff',a:1});
   const old={id:'s',title:'Old',settings:{room_color:'#123456',room_opacity:0.2}};
-  const edited=savedSpaceDialogDraft(old,false,undefined,{fill_colors:{wall_fill:{c:'#abcdef',a:0}}});
+  const edited=savedSpaceDialogDraft(old,undefined,{fill_colors:{wall_fill:{c:'#abcdef',a:0}}});
   assert.deepEqual(edited.nameColor,{c:'#123456',a:0.45});
   assert.deepEqual(edited.wallFill,{c:'#abcdef',a:0});
   const saved=spaceDialogSettings(edited,{future:1,name_color:{future:'keep'}});
@@ -60,13 +60,13 @@ test('space drafts preserve legacy alpha and unknown colour siblings; fresh defa
 
 test('the opening accent stays optional and edits preserve extension fields', () => {
   const legacy = {id:'legacy',title:'Floor',settings:{}};
-  const draft = savedSpaceDialogDraft(legacy,false);
+  const draft = savedSpaceDialogDraft(legacy);
   assert.equal(draft.openingAccent3d,undefined);
   assert.equal(Object.hasOwn(spaceDialogSettings(draft),'opening_accent_3d'),false);
 
   const accent = {c:'#e08030',a:0,future:7};
   const floor = {...legacy,settings:{opening_accent_3d:accent}};
-  const loaded = savedSpaceDialogDraft(floor,false);
+  const loaded = savedSpaceDialogDraft(floor);
   assert.deepEqual(loaded.openingAccent3d,{c:'#e08030',a:0});
   const updated = spaceDialogSettings({...loaded,openingAccent3d:{c:'#152732',a:.35}},floor.settings);
   assert.deepEqual(updated.opening_accent_3d,{c:'#152732',a:.35,future:7});

@@ -249,16 +249,16 @@ test('#1777 wall mode is per space, off by default, and survives saving and reop
   const {newSpaceDialogDraft,savedSpaceDialogDraft,spaceDialogSettings}=await import('../test-build/editors/space-dialog-draft.js');
   const {spaceDisplayOf}=await import('../test-build/logic.js');
   const space={id:'a',title:'A',settings:{transparent_walls_3d:true}};
-  assert.equal(newSpaceDialogDraft(false,'New').lowerWalls3d,undefined);
+  assert.equal(newSpaceDialogDraft('New').lowerWalls3d,undefined);
   assert.equal(spaceDisplayOf(space).lowerWalls3d,undefined);
-  assert.equal(savedSpaceDialogDraft({...space,settings:{lower_walls_3d:true}},false).lowerWalls3d,undefined);
-  let draft=savedSpaceDialogDraft(space,false), settings=space.settings;
+  assert.equal(savedSpaceDialogDraft({...space,settings:{lower_walls_3d:true}}).lowerWalls3d,undefined);
+  let draft=savedSpaceDialogDraft(space), settings=space.settings;
   for(const mode of ['facade','nearest',undefined]){
     settings=spaceDialogSettings({...draft,lowerWalls3d:mode},settings);
     assert.equal(settings.lower_walls_3d,mode);
     assert.equal(settings.transparent_walls_3d,true);
     const saved={...space,settings};
-    draft=savedSpaceDialogDraft(saved,false);
+    draft=savedSpaceDialogDraft(saved);
     assert.equal(draft.lowerWalls3d,mode);
     assert.equal(spaceDisplayOf(saved).lowerWalls3d,mode);
     assert.equal(spaceDisplayOf(space).lowerWalls3d,undefined);

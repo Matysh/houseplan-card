@@ -15,30 +15,28 @@ const hassFor = (state, attributes) => ({
 });
 
 test('#920 shared space drafts retain legacy source, display and fill without exposing calibration', () => {
-  for (const imperial of [false, true]) {
-    const created = newSpaceDialogDraft(imperial, 'New space');
-    assert.equal(created.source, 'draw'); // #1081: new dialogs default to manual drawing.
-    assert.equal(created.showNames, true); assert.equal(created.displayTouched, false);
-    assert.equal(created.customFill.a, 0); assert.equal(created.labelCo2, false);
-    assert.equal(created.tempMinInput, String(created.tempMin));
-    const settings = { label_co2: true, label_temp: true, label_hum: true, label_light: true,
-      label_lqi: true, fill_mode: 'none', north_deg: 42, sun_rays: false, card_font_scale: 1.5 };
-    const saved = savedSpaceDialogDraft({ id: 's', title: 'Floor', plan_url: 'floor.svg', cell_cm: 7, settings }, imperial);
-    assert.equal(saved.mode, 'edit'); assert.equal(saved.spaceId, 's'); assert.equal(saved.source, 'file');
-    assert.equal(saved.fillMode, 'custom'); assert.equal(saved.customFill.a, 0);
-    assert.equal(saved.labelCo2, true); assert.equal(saved.cardFontScale, 1.5);
-    assert.equal(saved.northDeg, 42); assert.equal(saved.northDegInput, '42');
-    assert.equal(saved.sunRays, false);
-    for (const draft of [created, saved]) assert.equal(Object.hasOwn(draft, 'cellCm'), false);
-    assert.equal(saved.displayTouched, true);
-    const written = spaceDialogSettings(saved, { future: 'preserve', label_co2: false });
-    assert.equal(written.future, 'preserve'); assert.equal(written.label_co2, true);
-    assert.equal(written.sun_rays, false); assert.equal(written.north_deg, 42);
-    assert.equal(written.card_name_scale, 1.5); assert.equal(written.card_label_scale, 1.5); assert.equal(written.custom_fill.a, 0);
-    assert.equal(savedSpaceDialogDraft({ id: 's', title: 'Floor' }, imperial).source, 'draw');
-    assert.deepEqual(settings, { label_co2: true, label_temp: true, label_hum: true, label_light: true,
-      label_lqi: true, fill_mode: 'none', north_deg: 42, sun_rays: false, card_font_scale: 1.5 });
-  }
+  const created = newSpaceDialogDraft('New space');
+  assert.equal(created.source, 'draw'); // #1081: new dialogs default to manual drawing.
+  assert.equal(created.showNames, true); assert.equal(created.displayTouched, false);
+  assert.equal(created.customFill.a, 0); assert.equal(created.labelCo2, false);
+  assert.equal(created.tempMinInput, String(created.tempMin));
+  const settings = { label_co2: true, label_temp: true, label_hum: true, label_light: true,
+    label_lqi: true, fill_mode: 'none', north_deg: 42, sun_rays: false, card_font_scale: 1.5 };
+  const saved = savedSpaceDialogDraft({ id: 's', title: 'Floor', plan_url: 'floor.svg', cell_cm: 7, settings });
+  assert.equal(saved.mode, 'edit'); assert.equal(saved.spaceId, 's'); assert.equal(saved.source, 'file');
+  assert.equal(saved.fillMode, 'custom'); assert.equal(saved.customFill.a, 0);
+  assert.equal(saved.labelCo2, true); assert.equal(saved.cardFontScale, 1.5);
+  assert.equal(saved.northDeg, 42); assert.equal(saved.northDegInput, '42');
+  assert.equal(saved.sunRays, false);
+  for (const draft of [created, saved]) assert.equal(Object.hasOwn(draft, 'cellCm'), false);
+  assert.equal(saved.displayTouched, true);
+  const written = spaceDialogSettings(saved, { future: 'preserve', label_co2: false });
+  assert.equal(written.future, 'preserve'); assert.equal(written.label_co2, true);
+  assert.equal(written.sun_rays, false); assert.equal(written.north_deg, 42);
+  assert.equal(written.card_name_scale, 1.5); assert.equal(written.card_label_scale, 1.5); assert.equal(written.custom_fill.a, 0);
+  assert.equal(savedSpaceDialogDraft({ id: 's', title: 'Floor' }).source, 'draw');
+  assert.deepEqual(settings, { label_co2: true, label_temp: true, label_hum: true, label_light: true,
+    label_lqi: true, fill_mode: 'none', north_deg: 42, sun_rays: false, card_font_scale: 1.5 });
 });
 
 test('#920 changing only the CO2 draft source participates in dirty/discard state', () => {

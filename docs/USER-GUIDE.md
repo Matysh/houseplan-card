@@ -272,9 +272,9 @@ New **Current space** exports retain resolved MDI icons for static copies on imp
 | No image | You will draw directly in House Plan | The paper follows room contours; borders and names start enabled |
 | Import HA floors | Home Assistant already has a floor registry | A wizard creates spaces in order and lets you skip any floor |
 
-![The plan source and scale belong to the selected space.](images/guide-v2.0.0/en/space-settings.png)
+![Choose the plan source in the settings of the selected space.](images/guide-v2.0.0/en/space-settings.png)
 
-*The plan source and scale belong to the selected space.*
+*Choose the plan source in the settings of the selected space.*
 
 &emsp;&emsp;Very large rasters (roughly 32 megapixels and up) are recognised from the file header before heavy work starts. A dialog shows exact resolution and memory figures and offers a safe reduced copy. The original and the current plan stay untouched in every outcome. Browsers cannot display a side wider than 16384 px; reduce such an image on a desktop first.
 
@@ -328,7 +328,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 &emsp;&emsp;More-info / none and own-entity Toggle are retained; lock/alarm remain inert. One exact `automation.trigger`, `script.turn_on` or `scene.turn_on` target without other parameters becomes Run; plain `script.<name>` runs that same script. Confirmation applies to Toggle/Run, with custom text/exemptions reported as loss. For info/none the stored flag is inactive and this is reported too.
 
-&emsp;&emsp;Other actions fall back to information for bound devices or none for virtual markers, with a report code. Legacy `service-button` reads `service`/`service_data`, not `tap_action`. Rooms, walls, Area bindings and the scale do not exist in the source: trace the rooms and set the scale in the editor afterwards — the devices stay where they are.
+&emsp;&emsp;Other actions fall back to information for bound devices or none for virtual markers, with a report code. Legacy `service-button` reads `service`/`service_data`, not `tap_action`. Rooms, walls, Area bindings and the scale do not exist in the source: after import, fit the image to a known dimension and trace the rooms — the devices stay where they are.
 
 &emsp;&emsp;picture-elements positions are percentages of the image, so the page needs the image proportions: choose the image file (only its width and height are read, the file goes nowhere) or type the size in pixels. Without it the conversion does not start. Not transferred, each named in the report: `conditional` layers, `image` elements and state-dependent image swapping (use glow for lights), custom cards, CSS other than `left`/`top` percentages and literal text colour/px size, hold and double-tap actions, numeric positions without `%`, pixels or positions outside the image.
 
@@ -526,7 +526,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Contextual setting help
 
-&emsp;&emsp;A circled question mark beside a complex setting opens a short explanation without changing the value. It works with mouse, keyboard and tap, closes on `Escape` before the settings dialog and does not add another scrollbar. Help is available for space scale, global and local background, north, room fill, global and per-marker Glow radius, zero-thickness wall style, light-source role and links, binding, icon, marker display and size.
+&emsp;&emsp;A circled question mark beside a complex setting opens a short explanation without changing the value. It works with mouse, keyboard and tap, closes on `Escape` before the settings dialog and does not add another scrollbar. Help is available for global and local background, north, room fill, global and per-marker Glow radius, zero-thickness wall style, light-source role and links, binding, icon, marker display and size.
 
 &emsp;&emsp;The header eye has its own **Show hidden devices** explanation. The zero-thickness help also states that dashed lines pass Glow and sunlight, while solid lines block them.
 
@@ -664,7 +664,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Wall junction limits
 
-&emsp;&emsp;To keep the plan physically meaningful, House Plan refuses a write that would create an impossible junction. These are absolute physical limits and do not scale with `cell_cm`:
+&emsp;&emsp;To keep the plan physically meaningful, House Plan refuses a write that would create an impossible junction. These are absolute physical limits and do not depend on zoom or grid density:
 
 | Rule | Threshold |
 |---|---|
