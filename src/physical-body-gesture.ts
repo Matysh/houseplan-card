@@ -13,6 +13,7 @@ import type { OpeningCfg, PartitionCfg, SpaceModel, WallColumnCfg } from './type
 
 type PhysicalKind = 'partition' | 'column';
 type PhysicalSelection = { kind: PhysicalKind; id: string };
+type PlanTarget = PhysicalSelection | {kind: 'contour'; id: string};
 type StoredGeometry = {
   partitions?: PartitionCfg[]; wall_columns?: WallColumnCfg[]; openings?: OpeningCfg[];
 };
@@ -28,10 +29,7 @@ export interface PhysicalBodyGesturePort {
   snapshot(): SpaceGeometryState | null;
   commit(key: 'history.physical_move' | 'history.physical_edit', before: SpaceGeometryState | null,
     selection?: PhysicalSelection): void;
-  select(selection: PhysicalSelection): boolean | void;
-  activeSelection?(): PhysicalSelection | null;
-  contourAt?(point: number[]): string | null;
-  selectContour?(id: string): void;
+  select(selection: PlanTarget): boolean | void;
   openDialog(kind: PhysicalKind, id: string): void;
   toast(key: 'toast.column_duplicate'): void;
   publish(phase: 'begin' | 'move' | 'end'): void;
@@ -42,7 +40,7 @@ export interface PhysicalBodyDrag extends PhysicalSelection {
   pid: number; start: number[]; startClient: number[];
   before: SpaceGeometryState | null; moved: boolean;
   base: PartitionCfg | WallColumnCfg; delta: number[];
-  nextTap?: PhysicalSelection | {kind: 'contour'; id: string};
+  nextTap?: PlanTarget;
 }
 
 export interface PhysicalBodyRotation {
@@ -67,7 +65,8 @@ export class PhysicalBodyGestureRuntime {
   get active(): boolean { return !!(this._drag || this._rotation); }
   owns(pid: number): boolean { return this._drag?.pid === pid || this._rotation?.pid === pid; }
 
-  begin(ev: PointerEvent, kind: PhysicalKind, id: string): void {
+  begin(ev: PointerEvent, kind: PhysicalKind, id: string,
+    hit?: { active: PhysicalSelection | null; contour: string | null }): void {
     const model = this.port.space();
     if (!model) return;
     ev.stopPropagation();
@@ -84,7 +83,7 @@ export class PhysicalBodyGestureRuntime {
         candidates.push({ kind: 'partition', id: partition.id });
     }
     if (!candidates.some((item) => item.kind === kind && item.id === id)) candidates.unshift({ kind, id });
-    const contour = this.port.contourAt?.(point);
+    const contour = hit?.contour;
     const count = candidates.length + (contour ? 1 : 0);
     const signature = JSON.stringify([contour,candidates]);
     const now = this.port.now(), cycle = this.pickCycle;
@@ -94,7 +93,7 @@ export class PhysicalBodyGestureRuntime {
     const index = repeat ? (cycle.index + 1) % count
       : Math.max(0, candidates.findIndex((item) => item.kind === kind && item.id === id));
     this.pickCycle = { signature, index, x: ev.clientX, y: ev.clientY, at: now };
-    const active = this.port.activeSelection?.();
+    const active = hit?.active;
     const retained = active && candidates.find(item => item.kind === active.kind && item.id === active.id);
     const target = contour && index === candidates.length
       ? { kind: 'contour' as const, id: contour } : candidates[index];
@@ -105,7 +104,7 @@ export class PhysicalBodyGestureRuntime {
     const start = retained || target;
     if (start.kind === 'contour') {
       this.lastTap = null;
-      this.port.selectContour?.(start.id);
+      this.port.select(start);
       return;
     }
     ({ kind, id } = start);
@@ -167,8 +166,7 @@ export class PhysicalBodyGestureRuntime {
     if (!drag.moved) {
       if (drag.nextTap) {
         this.lastTap = null;
-        if (drag.nextTap.kind === 'contour') this.port.selectContour?.(drag.nextTap.id);
-        else this.port.select(drag.nextTap);
+        this.port.select(drag.nextTap);
         return;
       }
       this.registerTap(drag.kind, drag.id);

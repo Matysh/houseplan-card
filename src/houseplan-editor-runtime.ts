@@ -1164,12 +1164,10 @@ export class HouseplanEditorRuntime {
         selection?.kind === 'partition' ? { kind: 'partitions', ids: [selection.id] } : { kind: 'metadata' }),
       select: (selection) => {
         if (!this.properties.select(selection.kind, selection.id)) return false;
+        if (selection.kind === 'contour') return true;
         if (host._physicalSel?.id !== selection.id || host._physicalSel?.kind !== selection.kind) this.keyboardNudge.retire();
         host._physicalSel = selection; return true;
       },
-      activeSelection: () => host._physicalSel,
-      contourAt: point => this.properties.wide ? this.properties.planHit(point) : null,
-      selectContour: id => this.properties.select('contour', id),
       openDialog: (kind, id) => this._openPhysicalDialog(kind, id),
       toast: (key) => host._showToast(host._t(key), key),
       publish: (phase) => this._publishGesture(phase), now: () => performance.now(),
@@ -11545,7 +11543,7 @@ public _renderMarkupDefs(_vb: number[]): TemplateResult {
       </defs>`;
   }
 
-public _renderPhysicalEditorLayer(): TemplateResult {
+private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateResult {
     const space = this.host._spaceModel();
     if (!space) return svg`` as unknown as TemplateResult;
     const g = this.host._gridPitch;
@@ -11555,26 +11553,31 @@ public _renderPhysicalEditorLayer(): TemplateResult {
     const handleR = Math.max(g * 0.22, unitsPerPx * 8);
     const rotateHandleR = Math.max(handleR, unitsPerPx * 12);
     const path = (poly: number[][]) => `M ${poly.map((p) => `${p[0]} ${p[1]}`).join(' L ')} Z`;
+    const begin = (e: PointerEvent, kind: 'partition' | 'column', id: string) =>
+      this.physicalGesture.begin(e, kind, id, {
+        active: this.host._physicalSel,
+        contour: this.properties.wide ? this.properties.planHit(this._svgPoint(e)) : null,
+      });
     const selected = (kind: string, id: string) =>
       (this.host._physicalSel?.kind === kind && this.host._physicalSel.id === id)
       || (kind === 'column' && this.host._duplicateColumnId === id);
-    const partitions = (space.partitions || []).map((p) => {
+    if (layer === 'partitions') return svg`<g class="physical-editor">${(space.partitions || []).map((p) => {
       const body = partitionBody(p.a, p.b, p.cm, this.host._cellCm, this.host._gridPitch);
       return body
         ? svg`<path class="physical-hit ${selected('partition', p.id) ? 'selected' : ''}"
             data-hp="partition" data-kind="partition" data-id=${p.id} d=${path(body)}
             stroke-width=${touchStroke} vector-effect="non-scaling-stroke"
-            @pointerdown=${(e: PointerEvent) => this.physicalGesture.begin(e, 'partition', p.id)}
+            @pointerdown=${(e: PointerEvent) => begin(e, 'partition', p.id)}
             @pointermove=${(e: PointerEvent) => this.physicalGesture.move(e)}
             @pointerup=${(e: PointerEvent) => this.physicalGesture.end(e)}></path>`
         : svg`<line class="physical-hit ${selected('partition', p.id) ? 'selected' : ''}"
             data-hp="partition" data-kind="partition" data-id=${p.id}
             x1=${p.a[0]} y1=${p.a[1]} x2=${p.b[0]} y2=${p.b[1]}
             stroke-width=${touchStroke} vector-effect="non-scaling-stroke"
-            @pointerdown=${(e: PointerEvent) => this.physicalGesture.begin(e, 'partition', p.id)}
+            @pointerdown=${(e: PointerEvent) => begin(e, 'partition', p.id)}
             @pointermove=${(e: PointerEvent) => this.physicalGesture.move(e)}
             @pointerup=${(e: PointerEvent) => this.physicalGesture.end(e)}></line>`;
-    });
+    })}</g>`;
     const columns = (space.wall_columns || []).map((c) => {
       const shown = this.physicalGesture.rotation?.id === c.id
         ? { ...c, angle: this.physicalGesture.rotation.angle } as WallColumnCfg : c;
@@ -11582,7 +11585,7 @@ public _renderPhysicalEditorLayer(): TemplateResult {
       return svg`<path class="physical-hit ${selected('column', c.id) ? 'selected' : ''}"
         data-hp="wall-column" data-kind=${c.shape} data-id=${c.id} d=${path(body)}
         stroke-width=${touchStroke} vector-effect="non-scaling-stroke"
-        @pointerdown=${(e: PointerEvent) => this.physicalGesture.begin(e, 'column', c.id)}
+        @pointerdown=${(e: PointerEvent) => begin(e, 'column', c.id)}
         @pointermove=${(e: PointerEvent) => this.physicalGesture.move(e)}
         @pointerup=${(e: PointerEvent) => this.physicalGesture.end(e)}></path>`;
     });
@@ -11648,7 +11651,7 @@ public _renderPhysicalEditorLayer(): TemplateResult {
         <circle class="dtknob" aria-hidden="true" cx=${handle[0]} cy=${handle[1]} r=${rotationRadius/4}></circle>
       </g>`;
     })();
-    return svg`<g class="physical-editor">${partitions}${columns}${ghost}${chrome}</g>`;
+    return svg`<g class="physical-editor">${columns}${ghost}${chrome}</g>`;
   }
 
   private _renderCoveredBodyHints(scope: string): TemplateResult {
@@ -11864,9 +11867,12 @@ public _renderMarkupLayer(vb: number[]): TemplateResult {
         const segments = cuts.length
           ? cutSegments(this.host._segments, cuts, this.host._gridPitch * .02) : this.host._segments;
         return svg`${segments.map(s => svg`<line class="seg" x1=${s[0]} y1=${s[1]} x2=${s[2]} y2=${s[3]}></line>`)}
-          ${this._renderPhysicalEditorLayer()}`;
+          ${this._renderPhysicalEditorLayer('partitions')}`;
       })}
+      ${''/* Nodes keep priority over partitions. Column targets sit above
+           the transparent halo; capture still reserves the painted dot. */}
       ${this._renderWallNodes(true)}
+      ${guard(staticInputs, () => this._renderPhysicalEditorLayer('columns'))}
       ${this.host._tool === 'column' && this.host._cursorPt && this.host._drawWallCm
         ? svg`<path class="physical-drag" d=${(() => {
             const c: WallColumnCfg = { id: 'preview', shape: 'square', center: this.host._cursorPt!, cm: this.host._drawWallCm! };

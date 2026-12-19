@@ -27,7 +27,7 @@ try {
   // Offset from the centre dot: it remains the wall junction's handle.
   const crossBody = async () => {
     const [x,y] = await center('cross');
-    return [x-18,y];
+    return [x-11,y];
   };
   const selection = () => page.evaluate(() => window.__card._physicalSel);
   await col('circle').waitFor();

@@ -666,7 +666,6 @@ export class StairEditorRuntime {
       return svg`<path d=${d} vector-effect="non-scaling-stroke"></path>
         <path d=${d} vector-effect="non-scaling-stroke" stroke-dasharray="3 3"></path>
         <path d=${d} vector-effect="non-scaling-stroke" class="hp-covered-stair-hit"
-          data-hp="covered-stair" data-id=${stair.id}
           @pointerdown=${(event: PointerEvent) => this.pointerDown(event, stair, 'move')}
           @click=${(event: Event) => event.stopPropagation()}
           @dblclick=${(event: Event) => { event.stopPropagation(); this.openDialog(stair); }}></path>`;

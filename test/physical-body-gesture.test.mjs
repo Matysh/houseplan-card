@@ -55,11 +55,9 @@ const harness = ({ partitions = [partition()], columns = [column()], openings = 
 
 test('#1835 separate taps reach both columns, independent wall and contour without moving any of them', () => {
   const h = harness({ columns:[column({center:[200,100]}),column({id:'circle',center:[200,100],shape:'circle'})] });
-  h.port.contourAt = () => 'room';
-  h.port.selectContour = id => h.calls.selects.push({kind:'contour',id});
   for (let i=0;i<5;i++) {
     h.time(i*550);
-    h.owner.begin(event(200,100),'column','circle');
+    h.owner.begin(event(200,100),'column','circle',{active:null,contour:'room'});
     h.owner.end(event(200,100));
   }
   assert.deepEqual(h.calls.selects.map(v=>v.id),['circle','c','p','room','circle']);
