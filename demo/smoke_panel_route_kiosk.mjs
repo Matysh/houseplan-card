@@ -208,7 +208,8 @@ try {
       const response = await original({ type: 'houseplan/config/get' });
       const stale = structuredClone(response.config);
       stale.spaces.reverse();
-      localStorage.setItem('houseplan_card_cfg_v1', JSON.stringify({ config: stale, rev: 0, layout: {} }));
+      // Current-format global data is still not a user-scoped early hint.
+      localStorage.setItem('houseplan_card_cfg_v2', JSON.stringify({ config: stale, rev: 0, layout: {} }));
       let release;
       const held = new Promise((resolve) => { release = resolve; });
       const panel = document.createElement('houseplan-panel');
