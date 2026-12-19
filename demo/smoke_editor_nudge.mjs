@@ -2,7 +2,7 @@
 import {launch,check,finish,requirePinnedBrowser} from './serve.mjs';
 import {currentGraphFixture} from './helpers/graph-fixture.mjs';
 requirePinnedBrowser();
-const {page,browser}=await launch({width:1600,height:1000});
+const {page,browser}=await launch({width:2100,height:1000});
 await page.exposeFunction('__canonicalNudgeFixture', currentGraphFixture);
 const card=page.locator('houseplan-card'), step=1/240;
 const near=(a,b)=>Math.abs(a-b)<1e-7;
@@ -58,6 +58,7 @@ try{
     }};
   });
   await card.locator('[data-hp="properties-panel"]').waitFor({state:'visible'});
+  await card.locator('select[data-field="snap-step"]').selectOption('5');
   await card.locator('[data-hp="zoom-fit"]').click();
   await selectWall('connected');let before=await state();
   check('nudge.connected_native_selection',before.identity?.objectId,'connected');
