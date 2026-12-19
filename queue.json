@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45431,
+  "revision": 45432,
   "nextTicket": 1065,
   "nextFence": 1065,
   "tasks": {
@@ -7429,7 +7429,7 @@
       "ownerDecision": null,
       "ticket": 1064,
       "queued": false,
-      "status": "S6-in-progress",
+      "status": "S7-code-review",
       "readyAt": 1797717091132,
       "reviewEntry": 1,
       "patchId": "9b47bc229ce31ea3338df68871cf853a0fdbf5e3",
@@ -7488,7 +7488,17 @@
         "tests_backend/test_ha_wall_node_move_baseline.py",
         "tests_backend/test_ha_wall_removal_limits.py",
         "tests_backend/test_ha_websocket.py"
-      ]
+      ],
+      "s6": {
+        "id": "20261219T214510069-74163894",
+        "requestId": "s6:1848:d6e8470ac01dae36d0e5316286d22d48",
+        "runId": 50543436458,
+        "materialSha": "6f467130b19e631e62c78fd1422ecc734bc0bfd7",
+        "status": "passed",
+        "finishedAt": "2026-12-19T21:51:14.354Z",
+        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50543436458",
+        "execution": "github"
+      }
     }
   },
   "ownerDecisions": {},
@@ -8424,9 +8434,9 @@
     "fence": 1064,
     "materialSha": "6f467130b19e631e62c78fd1422ecc734bc0bfd7",
     "expectedBase": "07dc7c9256e167b66727566e25f508afc2785b99",
-    "phase": "testing",
+    "phase": "review",
     "admittedAt": 1797717095485,
-    "expiresAt": 1797717401429,
+    "expiresAt": 1797720708235,
     "patchId": "9b47bc229ce31ea3338df68871cf853a0fdbf5e3"
   },
   "events": {
@@ -8500,6 +8510,35 @@
         "layer": "product",
         "materialSha": "6f467130b19e631e62c78fd1422ecc734bc0bfd7",
         "phase": "sync"
+      }
+    },
+    "finish:01ed1578-94dd-4258-b8ba-d39fb35af9bc:finish:3:s6-complete": {
+      "digest": "857417ef69d125ccc1046f92baea6f6690fb1259c34fd637d19b40b555439aad",
+      "issue": 1848,
+      "message": {
+        "kind": "s6-complete",
+        "issue": 1848,
+        "at": 1797717108235,
+        "entry": 1,
+        "track": "show",
+        "layer": "product",
+        "materialSha": "6f467130b19e631e62c78fd1422ecc734bc0bfd7",
+        "phase": "review",
+        "evidence": {
+          "id": "20261219T214510069-74163894",
+          "requestId": "s6:1848:d6e8470ac01dae36d0e5316286d22d48",
+          "runId": 50543436458,
+          "materialSha": "6f467130b19e631e62c78fd1422ecc734bc0bfd7",
+          "status": "passed",
+          "finishedAt": "2026-12-19T21:51:14.354Z",
+          "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50543436458",
+          "execution": "github"
+        },
+        "newReview": true,
+        "resubmission": false,
+        "reviewChanges": "### Цель и решение\nНа старте HA поддерживаемые исходные пары проходят прежние скалярный и графовый декодеры, затем единоразовый перевод в сантиметры. При отказе проверки, снимка или записи обычным потребителям не отдаётся старая пара в качестве текущей. Оригиналы остаются защищены от штатных записей, администратор может выгрузить пару существующей командой исходного снимка; диагностический JSON не маскируется под обычный импорт. Восстановление пригодной пары и перезапуск возвращают работу. Старый клиент не может создать пространство без coordinate_api:1 и явного v1; запись настроек без плана остаётся возможной. Отбрасываются снимки браузера предыдущего формата, текущий источник и scope проверяются как раньше.\n\n### Совместимость и риски\nВ этой задаче сохранены существующие носители прежних данных на входах: Store/архив, portable import JSON/ZIP и house/space import, свои внешние файлы конвертеров. Проверки работают на реальных HA Stores и локальном Chromium, не на установке владельца. Отдельно проверены отсутствие cell_cm у v1, прежние 5 и 2,54 см, смешанные этажи, непригодная версия, отказ выдать before-image, отказ записи с откатом, первая запись, отказ прав и новая загрузка после восстановления. Работа с внешним хранилищем выполняется посредством действующих API. В проверках после создания используем текущий протокол; сценарии чтения старых форматов отдельно продолжают использовать исходные документы, а не переименованные копии v1.\n\n### Доказательства\nЛокально WSL: полный pytest tests_backend — 4166 passed, 1 skipped (нет закрытой фикстуры #280), без отказов. Адресные тесты TS границы кэша и инвентаря совместимости — 24 passed, Ruff и типы/сборка — PASS. Браузер Chromium: smoke_iso_first_frame, smoke_startup_floor и smoke_panel_route_kiosk прошли с актуальным бандлом. Подготовка реального HA E2E перед бетой: https://github.com/Matysh/houseplan-e2e/issues/225. Эталоны и релиз не менялись.\n\n### Повтор после S6\n\n[Первый расширенный S6](https://github.com/Matysh/houseplan-card/actions/runs/50541685631): 69 из 70, упал только smoke_wall_node_move. Отказ воспроизведён в закреплённом Chromium WSL. Исходная геометрия и прозрачность 0,35 присутствуют, но маска с областью в глобальных границах холста исчезала при растеризации. Для маски исходной стены задана область в пределах габаритов её получателя, как у других локальных масок. Геометрия маски остаётся в тех же координатах, без изменения прозрачности, селекторов, размеров или проверок снимков. Тот же smoke с неизменёнными порогами прошёл после пересборки. В проблемной точке baseline → preview → commit даёт три разные выборки, соседний незатронутый пол не меняется. Это единственная продуктовая правка по отказу S6; полный backend ранее зелёный.",
+        "fromStatus": "S6-in-progress",
+        "toStatus": "S7-code-review"
       }
     }
   },
