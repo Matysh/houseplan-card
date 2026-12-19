@@ -14,7 +14,7 @@ test('free whole-wall translation preserves offset, shape/id, hosted openings an
   for(const vector of [[step,0],[-step,0],[0,step],[0,-step]]) for(const end of [[.683,.3],[.183,.8],[.683,.8]]){
     const source=space();source.partitions[0].b=end;
     source.openings=[{id:'o',type:'window',x:.433,y:.3,length:.04,angle:0,host:{kind:'partition',id:'p',t:.5},contact:'binary_sensor.x',future:{a:[1]}}];
-    const frozen=structuredClone(source), result=nudgePlan(source,{kind:'partition',id:'p'},...vector,5);
+    const frozen=structuredClone(source), result=nudgePlan(source,{kind:'partition',id:'p'},...vector);
     assert.ok(result); assert.deepEqual(source,frozen);
     for(const key of ['a','b'])for(let i=0;i<2;i++)near(result.partitions[0][key][i],source.partitions[0][key][i]+vector[i]);
     assert.deepEqual(result.openings[0].host,source.openings[0].host);
@@ -26,17 +26,17 @@ test('free whole-wall translation preserves offset, shape/id, hosted openings an
 test('L/T/X/chain/interior/coincident and room walls do not move; new intersections/bounds are refused',()=>{
   for(const other of [wall('q',[.683,.3],[.8,.5]),wall('q',[.4,.3],[.4,.7]),wall('q',[.4,.1],[.4,.7]),wall('q',[.3,.3],[.5,.3]),wall('q',[.183,.3],[.683,.3])]){
     const source=space();source.partitions.push(other);
-    for(const delta of [[step,0],[-step,0],[0,step],[0,-step]])assert.equal(nudgePlan(source,{kind:'partition',id:'p'},...delta,5),null);
+    for(const delta of [[step,0],[-step,0],[0,step],[0,-step]])assert.equal(nudgePlan(source,{kind:'partition',id:'p'},...delta),null);
   }
   const room=space();room.wall_segments=[wall('boundary',[.1,.1],[.8,.1])];room.rooms=[{id:'r',name:'',wall_ids:['boundary'],poly:[[.1,.1],[.8,.1],[.8,.8],[.1,.8]]}];
-  assert.equal(nudgePlan(room,{kind:'contour',id:'boundary'},0,step,5),null);
+  assert.equal(nudgePlan(room,{kind:'contour',id:'boundary'},0,step),null);
   // The supported legacy room projection can predate explicit wall_ids.
   const legacy=structuredClone(room);delete legacy.rooms[0].wall_ids;
-  for(const delta of [[step,0],[-step,0],[0,step],[0,-step]])assert.equal(nudgePlan(legacy,{kind:'contour',id:'boundary'},...delta,5),null);
+  for(const delta of [[step,0],[-step,0],[0,step],[0,-step]])assert.equal(nudgePlan(legacy,{kind:'contour',id:'boundary'},...delta),null);
   const collision=space();collision.partitions.push(wall('q',[.4,.3+step],[.4,.8]));
-  assert.equal(nudgePlan(collision,{kind:'partition',id:'p'},0,step,5),null);
+  assert.equal(nudgePlan(collision,{kind:'partition',id:'p'},0,step),null);
   const bound=space();bound.partitions[0]=wall('p',[4_999_999.7,.3],[5_000_000,.3]);
-  assert.equal(nudgePlan(bound,{kind:'partition',id:'p'},step,0,5),null);
+  assert.equal(nudgePlan(bound,{kind:'partition',id:'p'},step,0),null);
 });
 
 test('all opening types choose the dominant axis, exact 45 degrees Left/Right, independent of endpoint order/sign',()=>{
@@ -45,29 +45,29 @@ test('all opening types choose the dominant axis, exact 45 degrees Left/Right, i
     source.partitions=[wall('p',reverse?b:a,reverse?a:b)];
     source.openings=[{id:'o',type,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,length:.03,angle:0,host:{kind:'partition',id:'p',t:.5},lock:'lock.x',future:{opaque:true}}];
     const horizontal=Math.abs(vector[0])>=Math.abs(vector[1]), d=horizontal?[step,0]:[0,step];
-    const result=nudgePlan(source,{kind:'opening',id:'o'},...d,5);assert.ok(result,`${type} ${vector} reverse=${reverse}`);
+    const result=nudgePlan(source,{kind:'opening',id:'o'},...d);assert.ok(result,`${type} ${vector} reverse=${reverse}`);
     const original=source.openings[0],moved=result.openings[0];
     near(Math.hypot(moved.x-original.x,moved.y-original.y),step);
     assert.ok(horizontal?moved.x>original.x:moved.y>original.y);
     assert.deepEqual(moved.future,original.future);assert.equal(moved.lock,original.lock);assert.equal(moved.host.id,'p');assert.equal(moved.length,original.length);
-    assert.equal(nudgePlan(source,{kind:'opening',id:'o'},...(horizontal?[0,step]:[step,0]),5),null);
-    const back=nudgePlan(result,{kind:'opening',id:'o'},...d.map(n=>-n),5);near(back.openings[0].x,original.x);near(back.openings[0].y,original.y);
+    assert.equal(nudgePlan(source,{kind:'opening',id:'o'},...(horizontal?[0,step]:[step,0])),null);
+    const back=nudgePlan(result,{kind:'opening',id:'o'},...d.map(n=>-n));near(back.openings[0].x,original.x);near(back.openings[0].y,original.y);
   }
 });
 
 test('opening full-step end/jamb/overlap failures never clamp or change host; room and connected hosts remain usable',()=>{
   const source=space();source.openings=[{id:'o',type:'door',x:.3,y:.3,length:.08,angle:0,host:{kind:'partition',id:'p',t:.5}}];
   source.partitions.push(wall('q',[.683,.3],[.683,.6]));
-  assert.ok(nudgePlan(source,{kind:'opening',id:'o'},step,0,5));
+  assert.ok(nudgePlan(source,{kind:'opening',id:'o'},step,0));
   source.openings[0].host.t=.99;
-  assert.equal(nudgePlan(source,{kind:'opening',id:'o'},step,0,5),null);
+  assert.equal(nudgePlan(source,{kind:'opening',id:'o'},step,0),null);
   source.openings[0].host.t=.5;source.openings.push({...source.openings[0],id:'other',host:{kind:'partition',id:'p',t:.5+(.08/2+.08/2+step/2)/.5}});
-  assert.equal(nudgePlan(source,{kind:'opening',id:'o'},step,0,5),null);
+  assert.equal(nudgePlan(source,{kind:'opening',id:'o'},step,0),null);
   const room=space();room.partitions=[];room.wall_segments=[wall('w',[.1,.1],[.9,.1])];
   room.openings=[{id:'o',type:'door',x:.5,y:.1,length:.08,angle:0,host:{kind:'wall',id:'w',t:.5,future:{keep:[1]}}}];
-  const moved=nudgePlan(room,{kind:'opening',id:'o'},step,0,5);assert.ok(moved);near(moved.openings[0].x,.5+step);assert.equal(moved.openings[0].host.id,'w');
+  const moved=nudgePlan(room,{kind:'opening',id:'o'},step,0);assert.ok(moved);near(moved.openings[0].x,.5+step);assert.equal(moved.openings[0].host.id,'w');
   assert.deepEqual(moved.openings[0].host.future,{keep:[1]});moved.openings[0].host.future.keep[0]=2;assert.equal(room.openings[0].host.future.keep[0],1);
-  room.openings[0].host.id='missing';assert.equal(nudgePlan(room,{kind:'opening',id:'o'},step,0,5),null);
+  room.openings[0].host.id='missing';assert.equal(nudgePlan(room,{kind:'opening',id:'o'},step,0),null);
 });
 
 test('exact contact target does not reuse old rendered selected point or move the other member',()=>{
@@ -79,7 +79,7 @@ test('exact contact target does not reuse old rendered selected point or move th
 });
 
 function setup(options={}){
-  let server={a:{x:.2,y:.3,s:'floor',future:{keep:true}},other:{x:.8,y:.7,s:'upstairs',future:[1,2]}},revision=1,held=null;
+  let server={a:{x:options.origin ?? .2,y:.3,s:'floor',future:{keep:true}},other:{x:.8,y:.7,s:'upstairs',future:[1,2]}},revision=1,held=null;
   let authority={};const calls=[],history=[],root={ownerDocument:{activeElement:null},querySelector:()=>null};
   const h={isConnected:true,_canEdit:true,_kiosk:false,_norm:true,_loadOk:true,_serverStorage:true,_space:'floor',_mode:'devices',_tool:'select',_selId:'a',
     _serverCfg:{spaces:[space()]},_cfgRev:1,_layoutRev:1,_layout:structuredClone(server),_pointers:new Map(),_path:[],_resize:{dragging:false},_devices:[{id:'a',space:'floor',name:'A'}],renderRoot:root,
@@ -111,6 +111,20 @@ test('accepted repeats serialize exact steps with one fresh full CAS and history
   assert.equal(x.calls.filter(c=>c.type.endsWith('/set')).length,3);
   assert.deepEqual(x.calls.filter(c=>c.type.endsWith('/set')).map(c=>c.expected_rev),[1,2,3]);
   assert.deepEqual(x.server().other,{x:.8,y:.7,s:'upstairs',future:[1,2]});assert.deepEqual(x.server().a.future,{keep:true});
+});
+
+test('#1851 keyboard steps preserve a fractional position in mm and inches', async () => {
+  for (const cm of [.1, .5, 2.54]) {
+    const origin = .201234567;
+    const x = setup({ origin });
+    const offset = cm / 240;
+    for (const direction of [1, -1]) {
+      assert.equal(x.nudge.handle(x.key, direction * 1000 * offset, 0), true);
+      await x.drain();
+      near(x.h._layout.a.x, origin + (direction > 0 ? offset : 0));
+    }
+    assert.equal(x.history.length, 2);
+  }
 });
 
 test('no-op bounds and input/authority/gesture guards do not enqueue or consume',async()=>{
