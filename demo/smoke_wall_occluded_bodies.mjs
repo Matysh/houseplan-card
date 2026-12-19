@@ -84,7 +84,10 @@ try {
   await page.evaluate(()=>window.__card.updateComplete);
   check('covered.stair',await card.locator('[data-hp="stair-frame"]').count(),1);
   await settle();
-  const saved = await page.evaluate(() => structuredClone(window.__card._serverCfg));
+  // The fixture server lives in the document. Carry its response across
+  // reload, not the editor's optimistic client copy.
+  const saved = await page.evaluate(async () =>
+    (await window.__card.hass.callWS({type:'houseplan/config/get'})).config);
   await page.reload();
   await page.waitForFunction(()=>!!window.__card?._serverCfg);
   await page.evaluate(()=>window.__card._ensureEditorRuntime());
@@ -96,6 +99,25 @@ try {
   },saved);
   await col('cross').waitFor();
   check('covered.reload',JSON.stringify(await state()),JSON.stringify(moved));
+  await page.setViewportSize({width: 620, height: 900});
+  await page.waitForFunction(()=>!window.__card._editorRuntime.properties.wide);
+  await page.evaluate(async () => {
+    const c = window.__card;
+    c._applyView(2,650,350);
+    await c.updateComplete;
+    await window.__hpTest.settled();
+  });
+  const selectedInk = kind => card.locator('[data-hp-mode-layer="plan-ink"] .physical-chrome[data-kind="'+kind+'-selection"] .frame')
+    .evaluateAll(nodes=>nodes.some(el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true})
+      && getComputedStyle(el).stroke !== 'none' && el.getBoundingClientRect().width > 0));
+  await page.touchscreen.tap(...await center('cross'));
+  await settle();
+  check('covered.compact_column',await selectedInk('square'),true);
+  await page.waitForTimeout(500);
+  await page.touchscreen.tap(...await center('cross'));
+  await settle();
+  check('covered.compact_wall',await selectedInk('partition'),true);
+  check('covered.compact_switch',await selectedInk('square'),false);
   await page.evaluate(()=>window.__hpTest.setMode('view'));
   const visibleHints = () => card.locator('.hp-occluded-body').evaluateAll(nodes =>
     nodes.filter(el => el.checkVisibility({opacityProperty:true,visibilityProperty:true})).length);

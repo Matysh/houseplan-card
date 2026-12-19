@@ -94,7 +94,7 @@ export class PhysicalBodyGestureRuntime {
       : Math.max(0, candidates.findIndex((item) => item.kind === kind && item.id === id));
     this.pickCycle = { signature, index, x: ev.clientX, y: ev.clientY, at: now };
     const active = hit?.active;
-    const retained = active && candidates.find(item => item.kind === active.kind && item.id === active.id);
+    const retained = repeat && active && candidates.find(item => item.kind === active.kind && item.id === active.id);
     const target = contour && index === candidates.length
       ? { kind: 'contour' as const, id: contour } : candidates[index];
     // A repeat tap cycles through stacked targets. A drag of a selected

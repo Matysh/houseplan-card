@@ -11547,11 +11547,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
     const space = this.host._spaceModel();
     if (!space) return svg`` as unknown as TemplateResult;
     const g = this.host._gridPitch;
-    const view = this.host._viewOr(this.host._baseVb());
-    const unitsPerPx = 1 / this.host._renderPixelsPerUnit(view);
     const touchStroke = 24;
-    const handleR = Math.max(g * 0.22, unitsPerPx * 8);
-    const rotateHandleR = Math.max(handleR, unitsPerPx * 12);
     const path = (poly: number[][]) => `M ${poly.map((p) => `${p[0]} ${p[1]}`).join(' L ')} Z`;
     const begin = (e: PointerEvent, kind: 'partition' | 'column', id: string) =>
       this.physicalGesture.begin(e, kind, id, {
@@ -11589,6 +11585,21 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
         @pointermove=${(e: PointerEvent) => this.physicalGesture.move(e)}
         @pointerup=${(e: PointerEvent) => this.physicalGesture.end(e)}></path>`;
     });
+    return svg`<g class="physical-editor">${columns}</g>`;
+  }
+
+  // Keep selection ink above masonry even without the wide Properties
+  // panel. Pointer targets stay in plan-base so nodes retain their priority.
+  private _renderPhysicalChrome() {
+    if (!this.host._physicalSel && !this.physicalGesture.active) return nothing;
+    const space = this.host._spaceModel();
+    if (!space) return nothing;
+    const g = this.host._gridPitch;
+    const view = this.host._viewOr(this.host._baseVb());
+    const unitsPerPx = 1 / this.host._renderPixelsPerUnit(view);
+    const handleR = Math.max(g * 0.22, unitsPerPx * 8);
+    const rotateHandleR = Math.max(handleR, unitsPerPx * 12);
+    const path = (poly: number[][]) => `M ${poly.map(p => p.join(' ')).join(' L ')} Z`;
     const drag = this.physicalGesture.drag;
     const ghost = (() => {
       if (!drag?.moved) return nothing;
@@ -11651,7 +11662,7 @@ private _renderPhysicalEditorLayer(layer: 'partitions' | 'columns'): TemplateRes
         <circle class="dtknob" aria-hidden="true" cx=${handle[0]} cy=${handle[1]} r=${rotationRadius/4}></circle>
       </g>`;
     })();
-    return svg`<g class="physical-editor">${columns}${ghost}${chrome}</g>`;
+    return svg`${ghost}${chrome}`;
   }
 
   private _renderCoveredBodyHints(scope: string): TemplateResult {
@@ -11689,9 +11700,10 @@ public _renderHiddenWallDiagnosticOverlay(warm = false): TemplateResult {
     const geometry = this._hiddenWallDiagnosticSnapshot().value;
     const bodies = guard([this.host._floorKey(this.host._space), this.host._cfgEpoch, this.host._cellCm, this.host._gridPitch,
       geometry, warm], () => this._renderCoveredBodyHints(warm ? 'settled' : 'live'));
-    if (!geometry.segments.length) return svg`${bodies}` as unknown as TemplateResult;
+    const chrome = this._renderPhysicalChrome();
+    if (!geometry.segments.length) return svg`${bodies}${chrome}` as unknown as TemplateResult;
     const radius = wallNodeRadius(this.host._cellCm, this.host._gridPitch);
-    return svg`${bodies}<g class="hidden-wall-diagnostic" data-hp="hidden-wall-diagnostic"
+    return svg`${bodies}${chrome}<g class="hidden-wall-diagnostic" data-hp="hidden-wall-diagnostic"
       data-segment-count=${geometry.segments.length}
       data-endpoint-count=${geometry.endpoints.length}
       aria-hidden="true" pointer-events="none">
