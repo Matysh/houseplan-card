@@ -8332,8 +8332,8 @@ const MUTANT_DEFINITIONS = [
       + 'other face of a shared wall (#445 AC2/AC5)',
     patches: [{
       file: 'src/houseplan-editor-runtime.ts',
-      find: '      [rawCx, rawCy], preferredNormal);',
-      replace: '      [rawCx, rawCy]);',
+      find: '      [rawCx, rawCy], preferredNormal, [(o.x + o.w / 2) * W, (o.y + o.h / 2) * H]);',
+      replace: '      [rawCx, rawCy], undefined, [(o.x + o.w / 2) * W, (o.y + o.h / 2) * H]);',
     }],
   },
   {

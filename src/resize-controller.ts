@@ -172,7 +172,7 @@ export class ResizeController<TPreview, TLabels, TBefore, TWallUnion, TArtifact>
     pointerId: number;
     point: [number, number];
     step: number;
-    snap: (point: [number, number]) => [number, number];
+    snap: (point: [number, number], origin: readonly number[]) => [number, number];
     project: (
       snapshotIdentity: string,
       polys: Record<string, number[][]>,
@@ -192,7 +192,7 @@ export class ResizeController<TPreview, TLabels, TBefore, TWallUnion, TArtifact>
     const snapped = input.snap([
       session.plan.a[0] + session.plan.n[0] * dRaw,
       session.plan.a[1] + session.plan.n[1] * dRaw,
-    ]);
+    ], session.plan.a);
     const wanted = (snapped[0] - session.plan.a[0]) * session.plan.n[0]
       + (snapped[1] - session.plan.a[1]) * session.plan.n[1];
     const delta = clampSafeResize(

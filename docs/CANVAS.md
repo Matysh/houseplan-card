@@ -71,6 +71,14 @@ and `core/coordinate_units.py`. Display units and editor precision never
 change this conversion. The physical texture periods remain 320 cm on
 floors and 64 cm on walls, with local UV origins.
 
+Editor preference (#1844): `_snapCm` is a preset in physical centimetres;
+`_snapPitch` projects that distance for pointer and keyboard gestures.
+Neither is a storage field. User and unit system scope the browser preference.
+A coarser drawing grid is an integer multiple of that pitch with the same origin.
+The fixed `_gridPitch` still converts measurements and physical sizes.
+Arbitrary steps are not supported: free graph moves must remain provable on
+the metric or inch lattice, with exact targets handled separately.
+
 A finer grid changes precision only. Raw SVG constants inherited from the
 historical 5 cm renderer are **visual units** and use
 `gridVisualScale(cell_cm) = 5 / cell_cm`. Physical sizes already converted from

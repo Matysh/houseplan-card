@@ -31,11 +31,30 @@ export function graphDrawTargetPoint(graph:PlanGraph|undefined|null,target:Targe
 }
 /** Only the native grid producer may supply `snapped`; imported points never use this path. */
 export function graphDrawGridPoint(point:readonly number[],snapped:readonly number[]|undefined,pitch:number,
-  anchor?:{point:readonly number[];p:Q.GraphPoint}):Q.GraphPoint|undefined{
+  anchor?:{point:readonly number[];p:Q.GraphPoint}, stepCm?:number, cellCm=1):Q.GraphPoint|undefined{
   if(pitch!==1000/240||!point.every(Number.isFinite)||snapped&&!snapped.every(Number.isFinite))return undefined;
   const p=[...authoredPoint(point.map(n=>n/1000))]as [Q.Exact,Q.Exact];
   const anchorPoint=anchor&&Q.decodePoint(anchor.p);let retained=false;
+  const increment = stepCm && stepCm > 0 && cellCm > 0
+    ? Q.div(Q.parseDecimal(stepCm), Q.mul(Q.parseDecimal(cellCm), Q.exact(240n))) : undefined;
   for(const axis of [0,1]as const){
+    if(increment && snapped && point[axis]===snapped[axis]){
+      // Shift projects from an exact, possibly off-grid anchor. Preserve it,
+      // including a stationary coordinate; never quantize a geometry target.
+      const pitchR = Q.toNumber(increment)*1000;
+      const origin = anchor?.point[axis] ?? 0;
+      const delta = Math.round((point[axis]-origin)/pitchR);
+      const aligned = (base:number, n:number) => Number.isSafeInteger(n)
+        && Math.abs(point[axis]-base-n*pitchR) <= Number.EPSILON*16*Math.max(1,Math.abs(point[axis]),Math.abs(base));
+      const absolute = Math.round(point[axis]/pitchR);
+      if(anchorPoint && aligned(origin,delta)){
+        p[axis]=Q.add(anchorPoint[axis],Q.mul(increment,Q.exact(BigInt(delta))));
+        retained=true;continue;
+      }
+      if(aligned(0,absolute)){
+        p[axis]=Q.mul(increment,Q.exact(BigInt(absolute)));retained=true;continue;
+      }
+    }
     const index=snapped?authoredLatticeIndex(snapped[axis],1000):undefined;
     if(snapped&&point[axis]===snapped[axis]&&index!==undefined){
       p[axis]=Q.exact(BigInt(index),240n);retained=true;

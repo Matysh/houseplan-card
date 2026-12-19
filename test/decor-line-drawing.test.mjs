@@ -118,7 +118,7 @@ test('canvas-edge preview, stored endpoint and continuation agree through produc
     let saves = 0;
     const host = {
       _space:'floor', _serverCfg:{spaces:[space]}, _curSpaceCfg:space,
-      _gridPitch:pitch, _stageEl:{clientWidth:1600,clientHeight:700},
+      _gridPitch:pitch, _snapPitch:pitch, _stageEl:{clientWidth:1600,clientHeight:700},
       _viewOr:()=>({w:1600}), _baseVb:()=>[0,0,1600,700],
       _spaceModel:()=>({rooms:[]}), _cfgEpoch:0, _decorSnapCache:null,
       _decorStyle:{color:'#123456',opacity:1,widthCm:5,fill:false,fillColor:'#123456',fillOpacity:.25},

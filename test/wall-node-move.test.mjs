@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { applyNodeMove, pickWallNode, prepareNodeMove, resolveNodeMoveSnap,
   structuralWallNodes, structuralNodeWalls } from '../test-build/wall-node-move.js';
 import { commitWallSegmentModel, decodeLegacyWallSegmentModel } from '../test-build/wall-segment-model.js';
-import { decodePoint, pointToNumbers } from '../test-build/plan-exact.js';
+import { decodePoint, pointToNumbers, parseDecimal, exact, div, neg, encodePoint, add } from '../test-build/plan-exact.js';
+import { SNAP_CENTIMETRES } from '../test-build/snap-step.js';
 import { buildNodePreview } from '../test-build/wall-node-preview.js';
 import { readFileSync } from 'node:fs';
 import { increasedViolations, junctionLimitViolations } from '../test-build/junction-limits.js';
@@ -24,6 +25,46 @@ const plan = (s, p, splitIds = {}) => {
   const nodes = structuralWallNodes(s), n = nodes.find(n => Math.hypot(n.point[0] - p[0], n.point[1] - p[1]) < 1e-8);
   assert.ok(n, `node ${p}`); return prepareNodeMove(s, n, nodes, splitIds);
 };
+
+test('#1844 free points use one exact physical pitch on both axes at every zoom', () => {
+  const space = { ...floor([wall('a', [0, 0], [1, 0], 10)]), coordinate_version: 1, cell_cm: 1 };
+  const source = commitWallSegmentModel({ spaces: [space], markers: [], settings: {} }).config.spaces[0];
+  const p = plan(source, [0, 0]);
+  for (const step of SNAP_CENTIMETRES) {
+    const unit = div(parseDecimal(step), exact(240n));
+    const expected = encodePoint([neg(unit), unit]);
+    for (const zoom of [1e-6, 1e-5]) {
+      const snap = resolveNodeMoveSnap(p, [-1.1 * step / 240, .9 * step / 240], zoom, null, step);
+      assert.equal(snap.guide, null);
+      const moved = applyNodeMove(p, snap.point, snap.axis);
+      assert.ok(moved.ok && moved.changed);
+      assert.deepEqual(moved.space.plan_graph.nodes.find(n => n.id === p.node.nodeId).p, expected);
+    }
+  }
+  for (const target of [[.1 / 240, 2.54 / 240], [.1 / 240 + 1e-10, -.1 / 240]])
+    assert.deepEqual(applyNodeMove(p, target, null), { ok: false, reason: 'invalid' });
+});
+
+test('#1844 an exact guide intersection at 123 cm wins over a 10 cm grid', () => {
+  const space = { ...floor([wall('a', [0, 0], [123 / 240, .9]), wall('b', [0, 0], [1, 171 / 240])]),
+    coordinate_version: 1, cell_cm: 1 };
+  const p = plan(space, [0, 0]);
+  const snap = resolveNodeMoveSnap(p, [123 / 240, 171 / 240], .0001, null, 10);
+  assert.deepEqual(snap.point, [123 / 240, 171 / 240]);
+  assert.equal(applyNodeMove(p, snap.point, snap.axis).ok, true);
+});
+
+test('#1844 exact nudge retains an off-grid coordinate without snapping the frozen axis', () => {
+  const start = [.123456, -.234567];
+  const space = { ...floor([wall('a', start, [1, 0], 10)]), coordinate_version: 1, cell_cm: 1 };
+  const source = commitWallSegmentModel({ spaces: [space], markers: [], settings: {} }).config.spaces[0];
+  const p = plan(source, start);
+  assert.deepEqual(resolveNodeMoveSnap(p, start, 1e-6, null, 10).point, start);
+  const moved = applyNodeMove(p, [start[0] + .1 / 240, start[1]], null);
+  assert.ok(moved.ok && moved.changed);
+  assert.deepEqual(moved.space.plan_graph.nodes.find(n => n.id === p.node.nodeId).p,
+    encodePoint([add(parseDecimal(start[0]), exact(1n, 2400n)), parseDecimal(start[1])]));
+});
 
 test('#1380 a collinear endpoint move preserves the exact fixed opening center', () => {
   const base = commitWallSegmentModel({ spaces: [{ id:'f', rooms:[],

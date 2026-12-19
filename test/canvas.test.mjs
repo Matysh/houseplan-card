@@ -1,6 +1,7 @@
 // Infinite canvas — pure geometry (docs/CANVAS.md).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { SNAP_CENTIMETRES } from '../test-build/snap-step.js';
 import {
   NORM_W, CANVAS_LIMIT, SANE_LIMIT, MIN_ZOOM, OUTLIER_K, MIN_VOTERS,
   spaceModels, contentItems, contentFrame, contentBounds, spaceFrame, spaceCenter,
@@ -330,14 +331,12 @@ test('itemOf / roomItem', () => {
 });
 
 // ------------------------------------------------------------ adaptive grid
-test('gridLevels: fine dots vanish before they merge, every 5th stays', () => {
+test('gridLevels: visible centimetre divisions thin out without changing the snap pitch', () => {
   const pitch = NORM_W / 240; // ~4.167 render units, the drawing grid
-  // zoomed in / normal: 1 px per unit — the base grid is legible
+  // At two pixels per render unit, the selected 1 cm step is legible.
   assert.deepEqual(gridLevels(pitch, 2), { fine: 1, coarse: 5 });
-  // zoomed out 4x: the base step is ~1 px, so every 2nd survives, accent 10th
-  assert.deepEqual(gridLevels(pitch, 0.9), { fine: 2, coarse: 10 });
-  // far out: only every 20th, accent every 100th
-  assert.deepEqual(gridLevels(pitch, 0.09), { fine: 20, coarse: 100 });
+  assert.deepEqual(gridLevels(pitch, 0.9), { fine: 5, coarse: 50 });
+  assert.deepEqual(gridLevels(pitch, 0.09), { fine: 50, coarse: 500 });
   // monotone: zooming out never makes the grid finer
   let prev = 0;
   for (const s of [4, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01]) {
@@ -353,4 +352,33 @@ test('gridLevels: fine dots vanish before they merge, every 5th stays', () => {
   assert.equal(gridLevels(0, 1), null);
   assert.equal(gridLevels(pitch, 0), null);
   assert.equal(gridLevels(pitch, NaN), null);
+  assert.equal(gridLevels(Infinity, 1), null);
+  assert.equal(gridLevels(pitch, 1, 0), null);
+  assert.equal(gridLevels(pitch, 1, 7, NaN), null);
+});
+
+test('#1844 gridLevels: snap increments, round distances and exact imperial fractions', () => {
+  const steps = (cm, imperial, pixels) =>
+    pixels.map(px => gridLevels(1, px, 7, cm, imperial).fine);
+  assert.deepEqual(steps(1, false, [7, 6, 1, 0.6, 0.1]), [1, 5, 10, 50, 100]);
+  assert.deepEqual(steps(0.1, false, [7, 6, 1, 0.6, 0.1]), [1, 5, 10, 50, 100]);
+  assert.deepEqual(steps(25, false, [7, 6, 2, 1]), [1, 2, 4, 20]);
+  assert.deepEqual(steps(2.54, true, [7, 6, 2, 1, 0.5, 0.1]), [1, 3, 6, 12, 60, 120]);
+  assert.deepEqual(steps(2.54 / 16, true, [7, 6, 2, 1, 0.5]), [1, 2, 4, 8, 16]);
+  // Changing display units must not round an incompatible division onto the grid.
+  assert.deepEqual(steps(2.54, false, [4, 1]), [2, 10]);
+});
+
+test('#1844 gridLevels: zooming out never increases density or splits a minor tile', () => {
+  for (const cm of SNAP_CENTIMETRES) {
+    for (const imperial of [false, true]) {
+      let previous = 1;
+      for (let px = 10; px >= 0.0007; px *= 0.95) {
+        const { fine, coarse } = gridLevels(1, px, 7, cm, imperial);
+        assert.ok(Number.isInteger(fine) && fine >= previous && fine * px >= 7);
+        assert.ok(coarse > fine && coarse % fine === 0);
+        previous = fine;
+      }
+    }
+  }
 });

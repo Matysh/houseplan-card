@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import {
   SPACING_R_IN, SPACING_R_OUT, SpacingMagnet, spacingMarkers, spacingChainGaps, spacingTargets,
 } from '../test-build/device-spacing.js';
-import { GRID_PITCH, NORM_W, clampCanvasN } from '../test-build/space-geometry.js';
+import { GRID_PITCH, NORM_W, SANE_LIMIT, clampCanvasN } from '../test-build/space-geometry.js';
 
 const place = (x, y) => {
   const g = GRID_PITCH;
@@ -77,8 +77,42 @@ test('#873 AC2 targets exist at both ends, past a far outsider, and only on the 
   const pts = (markers) => spacingTargets(markers, place).map((t) => [Math.round(t.x), Math.round(t.y)]);
   assert.deepEqual(pts([at(100, 200), at(150, 200)]), [[50, 200], [200, 200]]);
   assert.deepEqual(pts([at(100, 200), at(150, 200), at(800, 200)]), [[50, 200], [200, 200]]);
-  // the canvas ends at ±5 000 000 units: the right target of this row is past it
-  assert.deepEqual(pts([at(4_999_925, 200), at(4_999_975, 200)]), [[4_999_875, 200]]);
+  // The right target of this row is past the physical canvas limit.
+  assert.deepEqual(pts([at(SANE_LIMIT - 75, 200), at(SANE_LIMIT - 25, 200)]), [[SANE_LIMIT - 125, 200]]);
+});
+
+test('#1844 a device moves in increments from its own centre; exact contacts and rows override them', async t => {
+  const previousWindow = globalThis.window;
+  globalThis.window ??= { customCards: [] };
+  t.after(() => { if (!previousWindow) delete globalThis.window; });
+  const { HouseplanCard } = await import('../test-build/houseplan-card.js');
+  const { HouseplanEditorRuntime } = await import('../test-build/houseplan-editor-runtime.js');
+  const d = { id: 'moving', space: 'f' };
+  const host = {
+    _norm: true, _gridPitch: GRID_PITCH, _deviceDrag: { id: d.id, ox: -103, oy: 203 },
+    _devicePlacementForCanvas: HouseplanCard.prototype._devicePlacementForCanvas,
+    _renderDevices: [d, { id: 'a', space: 'f' }, { id: 'b', space: 'f' }],
+    _spaceModel: () => ({ id: 'f', vb: [0, 0, 1000, 1000] }),
+    _pos: item => ({ x: item.id === 'a' ? 100.5 : 150.5, y: 203 }),
+  };
+  for (const step of [.1, .5, 1, 10, 2.54, 100]) {
+    const pitch = host._snapPitch = step * GRID_PITCH;
+    const free = (x, y) => host._devicePlacementForCanvas(d, x, y);
+    assert.deepEqual(drawn(free(-103, 203)), { x: -103, y: 203 });
+    const moved = drawn(free(-103 - 1.2 * pitch, 203));
+    assert.ok(near(moved.x, -103 - pitch, 1e-6));
+    assert.equal(moved.y, 203);
+    host._drag = { id: 'rl_room', ox: 102, oy: -103 };
+    const label = drawn(host._devicePlacementForCanvas({ id: 'rl_room', space: 'f' }, 102, -103 + .9 * pitch));
+    assert.equal(label.x, 102);
+    assert.ok(near(label.y, -103 + pitch, 1e-6));
+    const exact = drawn(host._devicePlacementForCanvas(d, 123, 17, true));
+    assert.deepEqual(exact, { x: 123, y: 17 });
+    const rows = HouseplanEditorRuntime.prototype._deviceSpacing.call({ host }, d, free);
+    const point = drop(rows, { x: 200.5, y: 203 }, 2);
+    assert.deepEqual(point, { x: 200.5, y: 203 });
+    assert.equal(rows.hint.length, 1);
+  }
 });
 
 test('#873 AC2 participants: drawn markers of the space, minus the moving one', () => {

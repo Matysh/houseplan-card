@@ -30,7 +30,7 @@ function attachIdentity(): string {
 export interface NodeMoveHistory { kind?: 'move'; beforeSpace: NodeMoveSpace; intent: NodeMoveIntent; direction: 'apply' | 'undo'; floor?: string }
 export interface NodeDeleteHistory { kind: 'delete'; beforeSpace: NodeMoveSpace; intent: NodeDeleteIntent; direction: 'apply' | 'undo'; floor?: string }
 export type NodeCommandHistory = NodeMoveHistory | NodeDeleteHistory;
-export interface NodeEditorContext { enabled: boolean; space: string; revision: number; api: boolean; mergeApi?: boolean; attachApi?: boolean }
+export interface NodeEditorContext { enabled: boolean; space: string; revision: number; api: boolean; mergeApi?: boolean; attachApi?: boolean; stepCm?: number }
 export interface WallNodeEditorPort {
   context(): NodeEditorContext;
   config(): ServerConfig | null;
@@ -273,7 +273,11 @@ export class WallNodeEditor {
     // needs the expensive geometry/proof/paint pass.
     const axis = this.pendingMove?.session === s ? this.pendingMove.axis : s.axis;
     const raw = this.port.screenPoint(ev), units = this.port.unitsPerPixel();
-    const snapped = resolveNodeMoveSnap(s.plan, raw, units, axis);
+    const origin = s.plan.node.point, current = s.plan.source.coordinate_version === 1;
+    const position: NodePoint = !current ? raw
+      : Math.hypot(raw[0] - s.down[0], raw[1] - s.down[1]) <= 3 * units ? origin
+        : [origin[0] + (raw[0] - s.down[0]), origin[1] + (raw[1] - s.down[1])];
+    const snapped = resolveNodeMoveSnap(s.plan, position, units, axis, this.port.context().stepCm);
     const merge = this.port.context().mergeApi ? pickNodeMergeTarget(s.plan, raw, units, snapped.axis, s.down) : null;
     const picked = merge ? null : s.attachPicker?.pick(raw, units, s.down);
     const attach = picked?.kind === 'target' ? picked.target : null;

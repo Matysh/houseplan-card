@@ -51,6 +51,70 @@ test('#1842 migrated physical styles render and survive an unrelated dialog edit
   }
 });
 
+test('#1844 moving an off-grid object or group steps the displacement, not the untouched axis', async t => {
+  const previousWindow = globalThis.window;
+  globalThis.window ??= { customCards: [] };
+  t.after(() => { if (!previousWindow) delete globalThis.window; });
+  const { HouseplanEditorRuntime } = await import('../test-build/houseplan-editor-runtime.js');
+  for (const step of [10, .1, 2.54]) for (const group of [false, true]) for (const kind of ['rect', 'furniture']) {
+    const orig = { kind, id: 'm', x: -.103, y: .203, w: .05, h: .07 };
+    const nearby = { kind: 'text', id: 'n', text: 'N', x: -.213, y: .222 };
+    const floor = { decor: [orig, nearby] };
+    const pitch = step * GRID_PITCH;
+    const host = {
+      _curSpaceCfg: floor, get _decorList() { return floor.decor; }, requestUpdate() {},
+      _decorH: NORM_W, _snapPitch: pitch, _gridPitch: GRID_PITCH,
+      _viewOr: () => ({ w: NORM_W }), _baseVb: () => [], _stageEl: { clientWidth: NORM_W },
+      _decorMove: { id: orig.id, orig, screen: [0, 0], start: [7, 9], moved: false,
+        selection: group ? { screen: [0, 0], ids: ['m', 'n'], items: floor.decor } : undefined },
+    };
+    const runtime = Object.assign(Object.create(HouseplanEditorRuntime.prototype), {
+      host, _svgPoint: ev => [7 + ev.delta, 9], _decorSelectionPressCurrent: () => true,
+      _decorSnapGeometry: () => ({ points: [], segments: [] }),
+    });
+    Object.defineProperty(runtime, '_furnWalls', { value: [] });
+    const move = (delta, clientX) => runtime._decorMoveUpdate({ delta, clientX, clientY: 0, pointerType: 'mouse' });
+    move(-.1, -1);
+    assert.deepEqual(floor.decor, [orig, nearby]);
+    move(-1.2 * pitch, -30);
+    close(floor.decor[0].x, orig.x - pitch / NORM_W);
+    assert.equal(floor.decor[0].y, orig.y);
+    close(floor.decor[1].x, nearby.x - (group ? pitch / NORM_W : 0));
+    assert.equal(floor.decor[1].y, nearby.y);
+    move(0, 0);
+    assert.deepEqual(floor.decor, [orig, nearby]);
+    assert.equal(host._decorMove.moved, false);
+  }
+});
+
+test('#1844 numeric dimensions preserve the centre and never round to the movement step', async t => {
+  const previousWindow = globalThis.window;
+  globalThis.window ??= { customCards: [] };
+  t.after(() => { if (!previousWindow) delete globalThis.window; });
+  const { HouseplanEditorRuntime } = await import('../test-build/houseplan-editor-runtime.js');
+  const floor = { decor: [
+    { id: 'r', kind: 'rect', x: .103, y: .207, w: .4, h: .2 },
+    { id: 'l', kind: 'line', x1: .103, y1: .207, x2: .503, y2: .407 },
+  ] };
+  const host = {
+    _curSpaceCfg: floor, get _decorList() { return floor.decor; }, requestUpdate() {},
+    _decorH: NORM_W, _snapPitch: 10 * GRID_PITCH, _gridPitch: GRID_PITCH, _cellCm: 1,
+    _decorStyle: {}, _t: key => key,
+  };
+  const runtime = Object.assign(Object.create(HouseplanEditorRuntime.prototype), {
+    host, _geometrySnapshot() {}, _recordGeometry() {}, _saveConfig() {}, _updateDecorStyle() {},
+  });
+  for (const { id, kind } of floor.decor) {
+    host._decorShapeDialog = { id, kind, sizeWCm: 123, sizeHCm: 17.5, lengthCm: 123, angle: 30 };
+    runtime._decorSaveShape();
+  }
+  const [box, line] = floor.decor;
+  close(box.w * 240, 123); close(box.h * 240, 17.5);
+  close(box.x + box.w / 2, .303); close(box.y + box.h / 2, .307);
+  close(Math.hypot(line.x2 - line.x1, line.y2 - line.y1) * 240, 123);
+  close((line.x1 + line.x2) / 2, .303); close((line.y1 + line.y2) / 2, .307);
+});
+
 test('decor style fallbacks and canonical patch stay inside the persisted schema', () => {
   const fallback = {
     color: '#112233', opacity: 0.8, widthCm: 4,
@@ -94,6 +158,18 @@ test('oriented resize preserves ratio by default and Shift-style mode separates 
   assert.equal(independent.h % 5, 0);
 });
 
+test('#1844 a handle press away from the exact corner preserves off-grid size and the opposite corner', () => {
+  const box = { x: -103, y: 207, w: 123, h: 17.5 };
+  const start = [23, 221];
+  for (const step of [.1, 2.54, 10, 100]) {
+    const grab = resizeDecorBox(box, 1, 1, ...start, false, step, 1, start);
+    close(grab.w, box.w); close(grab.h, box.h);
+    const moved = resizeDecorBox(box, 1, 1, start[0] + step * 1.1, start[1], false, step, 1, start);
+    close(moved.w, box.w + step); close(moved.h, box.h);
+    close(moved.x, box.x); close(moved.y, box.y);
+  }
+});
+
 test('all four midpoint handles preserve the other axis and opposite edge at any rotation', () => {
   for (const angle of [0, 30, 90, -135]) for (const [sx, sy] of [[0,-1],[1,0],[0,1],[-1,0]]) {
     const orig = { x: 10, y: 20, w: 40, h: 20, angle };
@@ -111,15 +187,17 @@ test('all four midpoint handles preserve the other axis and opposite edge at any
   }
 });
 
-test('decor magnet may choose a point or edge but always returns a grid point', () => {
+test('#1844 decor magnets preserve exact points and projections before grid fallback', () => {
   const grid = ([x, y]) => [Math.round(x / 10) * 10, Math.round(y / 10) * 10];
   const geometry = { points: [[31, 39]], segments: [{ a: [0, 50], b: [100, 50] }] };
   const point = snapDecorPoint([32, 38], geometry, 8, grid);
   assert.equal(point.kind, 'point');
-  assert.deepEqual(point.point, [30, 40]);
+  assert.deepEqual(point.point, [31, 39]);
   const edge = snapDecorPoint([63, 47], geometry, 8, grid);
   assert.equal(edge.kind, 'edge');
-  assert.deepEqual(edge.point, [60, 50]);
+  assert.deepEqual(edge.point, [63, 50]);
+  assert.deepEqual(snapDecorPoint([30, 40], geometry, .5, grid).kind, 'grid',
+    'rounding a distant target onto the pointer does not make it eligible');
 
   const empty = snapDecorPoint([14, 26], { points: [], segments: [] }, 8, grid);
   assert.deepEqual(empty, { point: [10, 30], target: null, kind: 'grid' });

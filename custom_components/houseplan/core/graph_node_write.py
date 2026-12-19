@@ -83,7 +83,7 @@ def _has_node_carrier(index, moved, support, via, target=None):
 
 
 def move_graph_node_space(space, intent):
-    from .wall_node_move import NodeMoveError, _point, move_node_space
+    from .wall_node_move import NodeMoveError, _point, _snap_target, move_node_space
 
     if "attach_edge" in intent:
         from .wall_node_attach import attach_graph_node_space
@@ -103,12 +103,21 @@ def move_graph_node_space(space, intent):
         raise NodeMoveError()
     # Numeric editor intents keep the same invalid-input contract as the TS
     # and legacy preflight, before exact decoding can report a graph fault.
-    target = decode_point(intent["target_p"]) if "target_p" in intent else read_authored_point(_point(intent.get("target")))
-    legacy_intent = {"point": to_numbers(index.points[identity]), "target": to_numbers(target),
+    origin = index.points[identity]
+    current = space.get("coordinate_version") == 1
+    if "target_p" in intent:
+        target = decode_point(intent["target_p"])
+        if current and "target" in intent and _point(intent["target"]) != to_numbers(target):
+            raise NodeMoveError()
+    else:
+        raw = _point(intent.get("target"))
+        snapped = _snap_target(origin, raw) if current else None
+        target = snapped or (read_source_point(raw) if current else read_authored_point(raw))
+    legacy_intent = {"point": to_numbers(origin), "target": to_numbers(target),
                      "axis": intent.get("axis"), "split_ids": intent.get("split_ids", {})}
     # The old operation remains an independent physical preflight. Its
     # projected endpoints never become graph-authoritative coordinates.
-    physical = move_node_space(space, legacy_intent, graph_index=index)
+    physical = move_node_space(space, legacy_intent, graph_index=index, exact_move=(origin, target))
     graph = copy.deepcopy(space["plan_graph"])
     for node in graph["nodes"]:
         if node["id"] == identity:

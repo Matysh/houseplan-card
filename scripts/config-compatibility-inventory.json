@@ -6,7 +6,7 @@
     "src/**/*.ts",
     "custom_components/houseplan/**/*.py"
   ],
-  "matchesSha256": "dffe48573cd879ebca9f994a16ce50db1027e1821eeace5eb0f9ea2ab93ea109",
+  "matchesSha256": "47e33af8d034c15f478dad8c38f7063c8323b985c6369d3889be07deff59200f",
   "hits": [
     {
       "id": "d87c2cf8d9801a9970e5fad1",
@@ -279,20 +279,20 @@
       "reason": "Current graph editor intent validation before the independent physical preflight; not a superseded persisted form."
     },
     {
-      "id": "33e03d8f71e36a6bde8c9d72",
+      "id": "b71a63532edf5cd3667acb57",
       "path": "custom_components/houseplan/core/graph_node_write.py",
-      "line": 107,
-      "text": "legacy_intent = {\"point\": to_numbers(index.points[identity]), \"target\": to_numbers(target),",
+      "line": 116,
+      "text": "legacy_intent = {\"point\": to_numbers(origin), \"target\": to_numbers(target),",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
     },
     {
-      "id": "b30db32be60779c29d2ad2c8",
+      "id": "7eb94452a5c753058043b089",
       "path": "custom_components/houseplan/core/graph_node_write.py",
-      "line": 111,
-      "text": "physical = move_node_space(space, legacy_intent, graph_index=index)",
+      "line": 120,
+      "text": "physical = move_node_space(space, legacy_intent, graph_index=index, exact_move=(origin, target))",
       "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
@@ -5719,16 +5719,6 @@
       "reason": "Persisted representation: catalogue-less rooms, old drafts, midpoint-only thickness/host evidence. Ambiguous wall ownership and malformed-but-readable old drafts cannot be guessed on load. Keep exact current proof/read paths; canonical walls[] is also a current projection ABI."
     },
     {
-      "id": "6b4fd9033997aa42bdbc1a37",
-      "path": "src/houseplan-editor-runtime.ts",
-      "line": 4265,
-      "text": "// offset the shape already had: a legacy shape at 0.3013 stayed at 0.3013",
-      "occurrence": 1,
-      "kind": "exclusion",
-      "owner": "current-feature",
-      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
-    },
-    {
       "id": "a6ae0ae5d36035282aa53d07",
       "path": "src/houseplan-editor-runtime.ts",
       "line": 4445,
@@ -9004,6 +8994,16 @@
       "line": 75,
       "text": ": refusal === 'conflict' ? 'history.conflict' : refusal === 'incompatible'",
       "occurrence": 2,
+      "kind": "exclusion",
+      "owner": "current-feature",
+      "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."
+    },
+    {
+      "id": "88046ee81a88a89e65145c0f",
+      "path": "src/wall-node-move.ts",
+      "line": 270,
+      "text": "// Two compatible fixed-end guides define a point, not a free axis.",
+      "occurrence": 1,
       "kind": "exclusion",
       "owner": "current-feature",
       "reason": "Current supported behavior/default, live safety/geometry proof or a canonical projection ABI; no superseded persisted representation."

@@ -273,6 +273,7 @@ export function resizeDecorBox(
   keepAspect: boolean,
   step: number,
   minSize: number,
+  pointerStart?: readonly number[],
 ): DecorBox {
   const a = (normalizeAngle(orig.angle) * Math.PI) / 180;
   const ux = Math.cos(a), uy = Math.sin(a);
@@ -282,9 +283,9 @@ export function resizeDecorBox(
   const fly = sgy ? -sgy * orig.h / 2 : 0;
   const fx = cx + flx * ux + fly * vx;
   const fy = cy + flx * uy + fly * vy;
-  const rx = px - fx, ry = py - fy;
-  let w = sgx ? (rx * ux + ry * uy) * sgx : orig.w;
-  let h = sgy ? (rx * vx + ry * vy) * sgy : orig.h;
+  const rx = px - (pointerStart?.[0] ?? fx), ry = py - (pointerStart?.[1] ?? fy);
+  let w = sgx ? (pointerStart ? orig.w : 0) + (rx * ux + ry * uy) * sgx : orig.w;
+  let h = sgy ? (pointerStart ? orig.h : 0) + (rx * vx + ry * vy) * sgy : orig.h;
   keepAspect = keepAspect && !!sgx && !!sgy;
   let proportionalScale: number | null = null;
   if (keepAspect) {
@@ -299,6 +300,12 @@ export function resizeDecorBox(
     h = orig.h * proportionalScale;
   }
   if (step > 0) {
+    // A held handle steps from its original dimension, even if the click
+    // landed near the edge of its hit area rather than on the exact corner.
+    const stepped = (value: number, original: number) => {
+      const base = pointerStart ? original : 0;
+      return base + Math.round((value - base) / step) * step;
+    };
     if (keepAspect) {
       const wCells = Math.max(1, Math.round(orig.w / step));
       const hCells = Math.max(1, Math.round(orig.h / step));
@@ -327,16 +334,16 @@ export function resizeDecorBox(
         // once. Preserve their ratio and snap the visually dominant side.
         const dominantW = orig.w >= orig.h;
         if (dominantW) {
-          w = Math.round(w / step) * step;
+          w = stepped(w, orig.w);
           h = w * (orig.h / Math.max(orig.w, minSize));
         } else {
-          h = Math.round(h / step) * step;
+          h = stepped(h, orig.h);
           w = h * (orig.w / Math.max(orig.h, minSize));
         }
       }
     } else {
-      if (sgx) w = Math.round(w / step) * step;
-      if (sgy) h = Math.round(h / step) * step;
+      if (sgx) w = stepped(w, orig.w);
+      if (sgy) h = stepped(h, orig.h);
     }
   }
   if (sgx) w = Math.max(minSize, w);
@@ -354,31 +361,24 @@ const closestOnSegment = (p: number[], a: number[], b: number[]): number[] => {
   return [a[0] + dx * t, a[1] + dy * t];
 };
 
-/**
- * Light magnetism that never violates the grid invariant. Candidate points and
- * edge projections are quantised through the caller's `grid` function before
- * they can win.
- */
+/** Exact contacts are measured against raw intent; the grid is a fallback. */
 export function snapDecorPoint(
   raw: number[], geometry: SnapGeometry, tolerance: number,
   grid: (point: number[]) => number[],
 ): SnapResult {
-  const base = grid(raw);
-  let best: { p: number[]; d: number; kind: 'point' | 'edge'; target: number[] } | null = null;
+  let best: { d: number; kind: 'point' | 'edge'; target: number[] } | null = null;
   for (const target of geometry.points) {
-    const p = grid(target);
-    const d = Math.hypot(p[0] - raw[0], p[1] - raw[1]);
-    if (d <= tolerance && (!best || d < best.d)) best = { p, d, kind: 'point', target };
+    const d = Math.hypot(target[0] - raw[0], target[1] - raw[1]);
+    if (d <= tolerance && (!best || d < best.d)) best = { d, kind: 'point', target };
   }
   for (const edge of geometry.segments) {
     const target = closestOnSegment(raw, edge.a, edge.b);
-    const p = grid(target);
-    const d = Math.hypot(p[0] - raw[0], p[1] - raw[1]);
-    if (d <= tolerance && (!best || d < best.d)) best = { p, d, kind: 'edge', target };
+    const d = Math.hypot(target[0] - raw[0], target[1] - raw[1]);
+    if (d <= tolerance && (!best || d < best.d)) best = { d, kind: 'edge', target };
   }
   return best
-    ? { point: best.p, target: best.target, kind: best.kind }
-    : { point: base, target: null, kind: 'grid' };
+    ? { point: [...best.target], target: best.target, kind: best.kind }
+    : { point: grid(raw), target: null, kind: 'grid' };
 }
 
 export function mergeSnapGeometry(parts: ReadonlyArray<SnapGeometry>): SnapGeometry {

@@ -29,7 +29,7 @@ interface NodeCardHost<TState> extends WallNodeWriteHost {
   readonly _haWallNodeAttachApi?: number | null;
   readonly _haPlanGraphApi?: number | null;
   readonly _stageEl: HTMLElement | null;
-  readonly _cellCm: number; readonly _gridPitch: number;
+  readonly _cellCm: number; readonly _gridPitch: number; readonly _snapCm: number;
   readonly _config: { language?: string | null } | undefined;
   readonly renderRoot: HTMLElement | DocumentFragment;
   readonly updateComplete: Promise<boolean>;
@@ -74,7 +74,7 @@ export function createWallNodeEditor<TState extends { nodeMove?: NodeCommandHist
     && host._haPlanGraphApi !== null && planHostOf(host).environment.connected && !callbacks.delete?.blocked();
   const api = () => host._haWallNodeMoveApi === 1 && host._haPlanGraphApi !== null;
   const context = () => {
-    const result = { enabled: host._mode === 'plan' && host._tool === 'select' && writer(),
+    const result = { stepCm: host._snapCm, enabled: host._mode === 'plan' && host._tool === 'select' && writer(),
       space: host._space, revision: host._cfgRev, api: api(), mergeApi: host._haWallNodeMergeApi === 1, attachApi: host._haWallNodeAttachApi === 1 };
     if (!result.enabled || !result.api || (baselineGeometry && (baselineGeometry.authority !== host._serverCfg
         || baselineGeometry.revision !== result.revision || baselineGeometry.epoch !== nodeAdoptionEpoch(host)

@@ -3,6 +3,7 @@
  * multiplicity. Only the at-most-six incident rays change on pointermove. */
 import { centimetresPerCell } from './physical-coordinates';
 import { CANVAS_LIMIT, GRID_STEP_N, GRID_N } from './canvas-constants';
+import { SNAP_CENTIMETRES } from './snap-step';
 import { openingAxisRotation, transportOpeningOrientations } from './opening-orientation';
 import { compareCodePoints as compare } from './codepoint-order';
 import { alignWallEnd } from './wall-end-align';
@@ -13,7 +14,7 @@ import { decodePoint, encodePoint, readAuthoredPoint, pointToNumbers, parseDecim
   projectParameter, pointAt, pointEq, cmp, ZERO, ONE, decodeRational } from './plan-exact';
 import { squaredDistance as exactSquaredDistance, div as exactDiv, sub as exactSub,
   mul as exactMul, toNumber } from './plan-exact';
-import type { GraphPoint } from './plan-exact';
+import { add as exactAdd, exact, readSourcePoint, type ExactPoint, type GraphPoint } from './plan-exact';
 import { NodeMoveDependencies } from './wall-node-dependencies';
 
 export type NodePoint = [number, number];
@@ -52,6 +53,7 @@ export interface NodeMovePlan {
   source: NodeMoveSpace; node: WallNode; nodes: readonly WallNode[];
   splitIds: Record<string, string>;
   graph?: PlanGraph;
+  origin?: ExactPoint;
 }
 const dependencyMoves = new WeakMap<NodeMovePlan, NodeMoveDependencies>();
 export type NodeMoveReason = 'unsupported_junction' | 'invalid' | 'opening_blocked'
@@ -167,6 +169,7 @@ export function prepareNodeMove(
   if (space.plan_graph && node.nodeId) {
     const prepared = prepareGraph(space.plan_graph);
     plan.graph = prepared.graph;
+    plan.origin = prepared.index.points.get(node.nodeId);
     dependencyMoves.set(plan, new NodeMoveDependencies(prepared.graph, prepared.index, node.nodeId));
   }
   return plan;
@@ -191,9 +194,13 @@ const alignCache = new WeakMap<NodeMovePlan, NodePoint[][]>();
  * the other one stays exact. On the same coordinate a node H/V goal (a fixed
  * end's coordinate) that is as near or nearer keeps the node's own result. */
 export function resolveNodeMoveSnap(
-  plan: NodeMovePlan, raw: NodePoint, unitsPerPx: number, lockedAxis: string | null,
+  plan: NodeMovePlan, raw: NodePoint, unitsPerPx: number, lockedAxis: string | null, stepCm = 1,
 ): NodeSnap {
-  const snap = goalNodeSnap(plan, raw, unitsPerPx, lockedAxis), n = plan.node, p = snap.point;
+  const current = plan.source.coordinate_version === 1;
+  if (current && sameNodePoint(raw, plan.node.point))
+    return { point: [...plan.node.point], axis: lockedAxis, guide: null };
+  const step = current && SNAP_CENTIMETRES.includes(stepCm) ? stepCm : 1;
+  const snap = goalNodeSnap(plan, raw, unitsPerPx, lockedAxis, step), n = plan.node, p = snap.point;
   if (n.passing && !snap.axis) return snap;
   let walls = alignCache.get(plan);
   if (!walls) alignCache.set(plan, walls = structuralNodeWalls(plan.source)
@@ -213,9 +220,11 @@ export function resolveNodeMoveSnap(
   return { ...snap, point };
 }
 function goalNodeSnap(
-  plan: NodeMovePlan, raw: NodePoint, unitsPerPx: number, lockedAxis: string | null,
+  plan: NodeMovePlan, raw: NodePoint, unitsPerPx: number, lockedAxis: string | null, step: number,
 ): NodeSnap {
   const n = plan.node, passing = n.axes.filter(a => a.passing);
+  const snapped = (axis: 0 | 1) => plan.source.coordinate_version === 1 && raw[axis] === n.point[axis]
+    ? n.point[axis] : Math.round(raw[axis] * GRID_N / step) * step / GRID_N;
   let carrier = passing.find(a => a.key === lockedAxis);
   if (passing.length === 1) carrier = passing[0];
   if (passing.length === 2 && !carrier) {
@@ -255,7 +264,15 @@ function goalNodeSnap(
     .sort((a, b) => length(a.p, raw) - length(b.p, raw) || a.priority - b.priority || compare(a.id, b.id)
       || a.anchor[0] - b.anchor[0] || a.anchor[1] - b.anchor[1]);
   const goal = eligible[0];
-  if (goal && goal.priority > 0) return { point: goal.p, axis: carrier?.key || null, guide: goal.guide };
+  if (goal && goal.priority > 0) {
+    if (!carrier && plan.source.coordinate_version === 1) {
+      const free = goal.guide === 'horizontal' ? 0 : 1;
+      // Two compatible fixed-end guides define a point, not a free axis.
+      const crossing = eligible.find(g => g.priority > 0 && g.guide !== goal.guide);
+      goal.p[free] = crossing ? crossing.p[free] : snapped(free);
+    }
+    return { point: goal.p, axis: carrier?.key || null, guide: goal.guide };
+  }
   const axis = carrier || (goal ? n.axes.find(a => a.key === goal.id) : undefined);
   if (axis) {
     // Preserve a point intersection of compatible constraints, even when the
@@ -264,7 +281,7 @@ function goalNodeSnap(
       && Math.abs(axis.direction[g.guide === 'horizontal' ? 1 : 0]) > EPS);
     if (exact) return { point: exact.p, axis: carrier?.key || null, guide: 'axis' };
     const origin = sameNodePoint(axis.walls[0].a, n.point) ? axis.walls[0].b : axis.walls[0].a;
-    const steps = Math.round(dot(sub(raw, origin), axis.direction) / GRID_STEP_N);
+    const steps = Math.round(dot(sub(raw, origin), axis.direction) / (GRID_STEP_N * step)) * step;
     for (const component of [0,1] as const) if (axis.direction[1-component] === 0
         && Math.abs(axis.direction[component]) === 1
         && origin[component] === Math.round(origin[component]*GRID_N)/GRID_N) {
@@ -276,8 +293,29 @@ function goalNodeSnap(
     return { point: [origin[0] + t * axis.direction[0], origin[1] + t * axis.direction[1]],
       axis: carrier?.key || null, guide: 'axis' };
   }
-  return { point: [Math.round(raw[0] * GRID_N) / GRID_N,
-    Math.round(raw[1] * GRID_N) / GRID_N], axis: null, guide: null };
+  return { point: [snapped(0), snapped(1)], axis: null, guide: null };
+}
+
+/** All editor steps are multiples of 1 mm or 1/16 inch. Both coordinates
+ * must share the same family and origin (absolute grid or relative nudge).
+ * Decode a numeric target only within floating-point arithmetic noise. */
+function snappedNodePoint(origin: ExactPoint, target: NodePoint): ExactPoint | null {
+  for (const pitch of [exact(1n, 2400n), exact(127n, 192000n)]) {
+    for (const relative of [false, true]) {
+      const coordinate = (i: 0 | 1) => {
+        const value = target[i], old = origin[i];
+        if (toNumber(old) === value) return old;
+        const base = relative ? old : ZERO, start = toNumber(base);
+        const index = Math.round((value - start) / toNumber(pitch));
+        const candidate = exactAdd(base, exact(BigInt(index) * pitch.n, pitch.d));
+        return Math.abs(toNumber(candidate) - value) <= 4 * Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(start))
+          ? candidate : null;
+      };
+      const x = coordinate(0), y = x && coordinate(1);
+      if (x && y) return [x, y];
+    }
+  }
+  return null;
 }
 
 /** Build a complete candidate from the frozen source, or refuse the entire edit. */
@@ -286,7 +324,15 @@ export function applyNodeMove(plan: NodeMovePlan, target: NodePoint, axisKey: st
   if (!n.supported) return { ok: false, reason: 'unsupported_junction' };
   if (!target.every(v => Number.isFinite(v) && Math.abs(v) <= CANVAS_LIMIT)) return { ok: false, reason: 'invalid' };
   if (sameNodePoint(target, n.point)) return { ok: true, space: source, changed: false, affected: [] };
-  const onGrid = target.every(v => Math.abs(v / GRID_STEP_N - Math.round(v / GRID_STEP_N)) <= 0.0001);
+  const current = source.coordinate_version === 1;
+  let snapped: ExactPoint | null = null;
+  if (current) {
+    try { snapped = snappedNodePoint(plan.origin || readSourcePoint(n.point), target); }
+    catch { return { ok: false, reason: 'invalid' }; }
+    if (snapped) target = pointToNumbers(snapped);
+  }
+  const onGrid = current ? !!snapped
+    : target.every(v => Math.abs(v / GRID_STEP_N - Math.round(v / GRID_STEP_N)) <= 0.0001);
   const constrained = n.axes.some(a => Math.abs(cross(sub(target, n.point), a.direction)) <= EPS)
     || n.walls.some(w => [w.a, w.b].some(p => !sameNodePoint(p, n.point)
       && (Math.abs(p[0] - target[0]) <= EPS || Math.abs(p[1] - target[1]) <= EPS)));
@@ -466,7 +512,8 @@ export function applyNodeMove(plan: NodeMovePlan, target: NodePoint, axisKey: st
   }));
   if (source.plan_graph && n.nodeId) {
     try {
-      const targetPoint = readAuthoredPoint(target), dependencies = dependencyMoves.get(plan);
+      const targetPoint = snapped || (current ? readSourcePoint(target) : readAuthoredPoint(target));
+      const dependencies = dependencyMoves.get(plan);
       const operations: GraphOperation[] = dependencies?.operations(targetPoint) || [];
       const dependency = source.plan_graph.dependencies.find(d => d.node === n.nodeId);
       let keepDependency = false;
@@ -485,11 +532,11 @@ export function applyNodeMove(plan: NodeMovePlan, target: NodePoint, axisKey: st
         }
       }
       if (!keepDependency) operations.push({ kind: 'move-node', node: n.nodeId,
-        target: encodePoint(readAuthoredPoint(target)), detachDependency: true });
+        target: encodePoint(targetPoint), detachDependency: true });
       for (const opening of out.openings || []) if (opening.host && affected.includes(`${opening.host.kind}:${opening.host.id}`)) {
         const edge = source.plan_graph.edges.find(edge => edge.kind === opening.host!.kind && edge.id === opening.host!.id)!;
         const byId = new Map(source.plan_graph.nodes.map(v => [v.id, v]));
-        const endpoint = (id: string) => id === n.nodeId ? readAuthoredPoint(target) : decodePoint(byId.get(id)!.p);
+        const endpoint = (id: string) => id === n.nodeId ? targetPoint : decodePoint(byId.get(id)!.p);
         const old = source.openings!.find(item => item.id === opening.id)!;
         const oldT = old.host!.tq ? decodeRational(old.host!.tq) : parseDecimal(old.host!.t);
         const center = pointAt(decodePoint(byId.get(edge.from)!.p), decodePoint(byId.get(edge.to)!.p), oldT);

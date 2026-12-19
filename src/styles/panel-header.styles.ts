@@ -2,6 +2,12 @@ import { css } from 'lit';
 
 export const panelHeaderStyles = css`
 /* #1184: one intrinsic header for panel and Lovelace. */
+.hdr[data-panel-flow] .header-actions > .snap-step {
+  flex:0 0 auto; width:auto; min-width:64px; padding:0 6px; cursor:pointer;
+  font:inherit; font-variant-numeric:tabular-nums; color:var(--primary-text-color);
+  background:var(--card-background-color); border:1px solid var(--divider-color);
+  border-radius:8px; min-height:36px;
+}
 .panel-header-metrics .panel-icon-metric { display:inline-flex; flex:none; }
 .hdr[data-panel-flow] > .head {
   display:flex; flex-wrap:nowrap; gap:10px; padding:10px 12px;

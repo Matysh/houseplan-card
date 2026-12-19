@@ -217,6 +217,24 @@ test('native event turns share one frame and repeated snapped positions reuse th
   assert.equal(s.changes.length, paints); s.editor.dispose();
 });
 
+test('#1844 pointer capture does not jump and the imperial preview is the exact committed target', async () => {
+  const s = setup();
+  Object.assign(s.cfg.spaces[0], { coordinate_version: 1, cell_cm: 1 });
+  s.context.stepCm = 2.54;
+  s.holdFrames();
+  s.editor.guardEvent(s.ev('pointerdown', .0008, 0));
+  s.editor.guardEvent(s.ev('pointermove', .00081, .00001)); s.flushFrame();
+  assert.equal(s.validations.length, 0);
+  s.editor.guardEvent(s.ev('pointermove', .0008 - 2.54 / 240, 2.54 / 240)); s.flushFrame();
+  const preview = s.editor.preview.sp;
+  s.editor.guardEvent(s.ev('pointerup')); await settle();
+  assert.equal(s.writes.length, 1);
+  assert.deepEqual(s.writes[0].intent.target_p, ['q', '-127', '12000', '127', '12000']);
+  assert.deepEqual(s.recorded[0][1].plan_graph, preview.plan_graph);
+  assert.equal('stepCm' in s.writes[0].intent, false);
+  s.editor.dispose();
+});
+
 test('sub-epsilon free-axis changes cannot retarget a previously proved candidate', async () => {
   const s = setup(); s.holdFrames(); s.editor.guardEvent(s.ev('pointerdown'));
   s.editor.guardEvent(s.ev('pointermove', 1, .3)); s.flushFrame();

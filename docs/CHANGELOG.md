@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Choose a snap step beside zoom in any editor, from 1 mm to 1 m or 1/16 inch to 3 feet. Your preference applies across spaces in this browser. [#1844](https://github.com/Matysh/houseplan-card/issues/1844)
+
 - Spaces no longer require a grid scale. Measurements on the plan, in 3D and in print are independent of display units. [#1843](https://github.com/Matysh/houseplan-card/issues/1843)
 
 - Spaces now use a common centimetre scale, keeping physical dimensions and a backup of the original plan. [#1842](https://github.com/Matysh/houseplan-card/issues/1842)

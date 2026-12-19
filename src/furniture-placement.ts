@@ -39,6 +39,7 @@ export interface FurniturePlacementInput {
   canvasH: number;
   cellCm: number;
   gridPitch: number;
+  snapPitch?: number;
   walls: readonly FurnitureWallSurface[];
   wallReach: number;
   free?: boolean;
@@ -61,6 +62,7 @@ export function snapFurnitureToWall(
   surfaces: readonly FurnitureWallSurface[], maxDist: number, step = 0,
   intentPoint: readonly [number, number] = [cx, cy],
   preferredNormal?: readonly [number, number],
+  dragOrigin?: readonly [number, number],
 ): FurnitureSnap | null {
   type Evaluated = FurnitureSnap & { sideScore: number; stableId: string };
   const tieEps = 1e-7;
@@ -137,8 +139,12 @@ export function snapFurnitureToWall(
     const placed = projection([cx, cy], [x1, y1], dx, dy, len2);
     let t = placed.t;
     let qx = placed.x, qy = placed.y;
-    if (Number.isFinite(step) && step > 0) {
-      const along = Math.round((t * len) / step) * step;
+    if (Number.isFinite(step) && step > 0 && t > 0 && t < 1) {
+      // Only the parallel displacement is stepped. Neither a wall face nor
+      // its finite endpoints belong to the editor's lattice.
+      const start = dragOrigin
+        ? ((dragOrigin[0] - x1) * dx + (dragOrigin[1] - y1) * dy) / len : 0;
+      const along = start + Math.round((t * len - start) / step) * step;
       t = Math.max(0, Math.min(1, along / len));
       qx = x1 + t * dx;
       qy = y1 + t * dy;
@@ -179,7 +185,8 @@ export function resolveFurniturePlacement(input: FurniturePlacementInput): Furni
   let cx = point[0], cy = point[1];
   let angle = 0;
   const snap = free ? null : snapFurnitureToWall(
-    cx, cy, h * canvasH, walls, wallReach, gridPitch, safeIntent, preferredNormal,
+    safeIntent[0], safeIntent[1], h * canvasH, walls, wallReach,
+    input.snapPitch ?? gridPitch, safeIntent, preferredNormal,
   );
   if (snap) {
     cx = snap.cx;

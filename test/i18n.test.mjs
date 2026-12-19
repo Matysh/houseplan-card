@@ -477,6 +477,8 @@ test('i18n: German values equal to English are explicitly reviewed', () => {
     'decor.text',
     'decor.text_label',
     'gs.unit_m',
+    'snap.m',
+    'snap.mm',
     'gs.unit_ft',
     'wallthick.unit_cm',
     'wallthick.unit_in',
@@ -528,6 +530,8 @@ test('i18n: French values equal to English are explicitly reviewed (#371)', () =
     'err.code',
     'gs.about_version',
     'gs.unit_m',
+    'snap.m',
+    'snap.mm',
     // #605: Rotation is the same noun in English and French.
     'marker.angle_label',
     'marker.desc_label',

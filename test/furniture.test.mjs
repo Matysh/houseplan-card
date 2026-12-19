@@ -493,6 +493,25 @@ test('the default reach is six cells — thirty centimetres on a default plan', 
   closeTo(GRID_PITCH * FURN_WALL_CELLS * (5 / GRID_PITCH), 30);  // cells x cell_cm
 });
 
+test('#1844 the step changes travel along a wall, not depth, contact or a finite endpoint', () => {
+  const face = { a: [0, 123], b: [129, 123], normal: [0, 1] };
+  const input = {
+    symbol: 'sofa', widthCm: 180, depthCm: 90, canvasW: 1000, canvasH: 1000,
+    point: [100, 100], intentPoint: [112, 123], walls: [face], wallReach: 10,
+    gridPitch: GRID_PITCH, cellCm: 1,
+  };
+  for (const step of [1, 10, .1, 2.54]) {
+    const placed = resolveFurniturePlacement({ ...input, snapPitch: step });
+    closeTo(placed.w * 1000, 180 * GRID_PITCH);
+    closeTo(placed.y * 1000, 123);
+    closeTo((placed.x + placed.w / 2) * 1000, Math.round(112 / step) * step);
+  }
+  const moved = snapFurnitureToWall(112, 123, 10, [face], 10, 10, [112, 123], [0, 1], [103, 128]);
+  closeTo(moved.cx, 113);
+  closeTo(moved.cy, 128);
+  closeTo(snapFurnitureToWall(129, 123, 10, [face], 10, 100).cx, 129);
+});
+
 test('preview and commit share one deterministic furniture placement resolver', () => {
   const input = {
     symbol: 'sofa', widthCm: 180, depthCm: 90,

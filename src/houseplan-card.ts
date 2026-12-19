@@ -1,3 +1,4 @@
+import { SnapPreference, snapOptions } from './snap-step';
 import { centimetresPerCell, centimetresToRender } from './physical-coordinates';
 import { AgentFloorController, type AgentFloorTranslate } from './agent-floor-controller';
 import { renderAgentEditEntry, renderAgentEditReview, renderAgentFloorDialog,
@@ -1590,7 +1591,7 @@ export class HouseplanCard extends LitElement {
   }
   private _decorDraft: { kind: 'line' | 'rect' | 'ellipse'; a: number[]; b: number[]; pid: number } | null = null;
   private _decorMove: {
-    id: string; start: number[]; orig: DecorShape; pid: number; moved: boolean;
+    id: string; start: number[]; screen: number[]; orig: DecorShape; pid: number; moved: boolean;
     before: SpaceGeometryState | null;
     selection?: import('./editors/decor/group-press').DecorSelectionPress;
   } | null = null;
@@ -1641,6 +1642,7 @@ export class HouseplanCard extends LitElement {
    */
   private _dtDrag: {
     id: string; kind: 'scale' | 'rotate'; pid: number;
+    pointerStart: number[];
     /** the pivot the block is scaled and rotated about (render units) */
     ax: number; ay: number;
     /** distance / bearing of the pointer at the start, and the stored values */
@@ -5053,10 +5055,10 @@ export class HouseplanCard extends LitElement {
     const selectFurniture = key === 'm' || (!latinLetter && e.code === 'KeyM');
     const redo = mod && ((isZ && e.shiftKey) || isY);
     const undo = mod && isZ && !e.shiftKey;
-    const screenArrow = e.key === 'ArrowLeft' ? [-this._gridPitch, 0]
-      : e.key === 'ArrowRight' ? [this._gridPitch, 0]
-        : e.key === 'ArrowUp' ? [0, -this._gridPitch]
-          : e.key === 'ArrowDown' ? [0, this._gridPitch] : null;
+    const screenArrow = e.key === 'ArrowLeft' ? [-this._snapPitch, 0]
+      : e.key === 'ArrowRight' ? [this._snapPitch, 0]
+        : e.key === 'ArrowUp' ? [0, -this._snapPitch]
+          : e.key === 'ArrowDown' ? [0, this._snapPitch] : null;
     const arrow = screenArrow ? this._planScreenDelta(screenArrow[0], screenArrow[1]) : null;
     if (arrow && this._mode !== 'decor' && this._editorRuntime?.keyboardNudge.handle(e, arrow[0], arrow[1])) {
       e.preventDefault(); return;
@@ -8155,14 +8157,13 @@ export class HouseplanCard extends LitElement {
     // A proven contact or exact keyboard translation bypasses the lattice,
     // never canonicalization or the existing guarded writer.
     if (exact) return canonicalizePosition({ s: d.space, x: clampCanvasN(x / NORM_W), y: clampCanvasN(y / NORM_W) });
-    const g = this._gridPitch;
-    const gx = Math.round(x / g) * g;
-    const gy = Math.round(y / g) * g;
-    return {
-      s: d.space,
-      x: clampCanvasN(gx / NORM_W),
-      y: clampCanvasN(gy / NORM_W),
-    };
+    const drag = this._deviceDrag;
+    const origin = drag?.id === d.id ? drag : this._drag?.id === d.id ? this._drag : null;
+    const ox = origin?.ox ?? 0, oy = origin?.oy ?? 0;
+    const pitch = origin ? this._snapPitch : this._gridPitch;
+    const gx = ox + snapToGrid(x - ox, pitch);
+    const gy = oy + snapToGrid(y - oy, pitch);
+    return canonicalizePosition({ s: d.space, x: clampCanvasN(gx / NORM_W), y: clampCanvasN(gy / NORM_W) });
   }
 
   private _previewDevicePlacement(deviceId: string, placement: DevicePlacement | null): void {
@@ -10206,10 +10207,10 @@ export class HouseplanCard extends LitElement {
       if (ev.shiftKey && (draft.kind === 'rect' || draft.kind === 'ellipse')) {
         const dx = b[0] - draft.a[0], dy = b[1] - draft.a[1];
         const side = Math.max(Math.abs(dx), Math.abs(dy));
-        b = this._snap([
-          draft.a[0] + (dx < 0 ? -side : side),
-          draft.a[1] + (dy < 0 ? -side : side),
-        ]);
+        b = [
+          clampCanvasR(draft.a[0] + (dx < 0 ? -side : side)),
+          clampCanvasR(draft.a[1] + (dy < 0 ? -side : side)),
+        ];
       }
       this._decorDraft = { ...draft, b };
       return;
@@ -10538,6 +10539,12 @@ export class HouseplanCard extends LitElement {
       this._viewHold.cancel();
     }
     if (!drag.moved) return;
+    if (!dx && !dy) {
+      if (drag.spacing) drag.spacing.hint = [];
+      if (drag.contact) drag.contact.hint = null;
+      this._previewDevicePlacement(d.id, drag.start);
+      return;
+    }
     // DEV-B58-01. This used to be clamped into `vb` — the CONTENT FRAME — with
     // a 0.8 % margin, which is exactly the "old canvas border" the owner ran
     // into: a marker could never be dragged past the outline of whatever was
@@ -10990,6 +10997,32 @@ export class HouseplanCard extends LitElement {
   }
 
   // ================= ROOM MARKUP EDITOR =================
+
+  private readonly _snapPreference = new SnapPreference(() => this.ownerDocument.defaultView?.localStorage);
+
+  private get _snapCm(): number {
+    return this._snapPreference.read(this.planHost.environment.userId ?? '', this._imperial);
+  }
+
+  private get _snapPitch(): number {
+    return centimetresToRender(this._snapCm, this._cellCm);
+  }
+
+  private _renderSnapStep() {
+    if (this._mode === 'view' || this._kiosk || !this._canEdit) return nothing;
+    const label = this._t('title.snap_step');
+    const options = snapOptions(this._imperial, {
+      mm: this._t('snap.mm'), cm: this._t('wallthick.unit_cm'), m: this._t('snap.m'),
+    });
+    const cm = this._snapCm;
+    return html`<select class="btn snap-step" data-hp="field" data-field="snap-step" aria-label=${label} title=${label}
+      @change=${(e: Event) => {
+        this._snapPreference.set(this.planHost.environment.userId ?? '', this._imperial,
+          Number((e.currentTarget as HTMLSelectElement).value));
+        this._clearPlanSnapHover();
+        this.requestUpdate();
+      }}>${options.map(o => html`<option value=${String(o.cm)} .selected=${o.cm === cm}>${o.label}</option>`)}</select>`;
+  }
 
   private get _gridPitch(): number {
     // NORM_W / GRID_N and nothing else. The infinite canvas did NOT touch this
@@ -14573,6 +14606,7 @@ export class HouseplanCard extends LitElement {
             : nothing}
           <span class="spacer"></span>
           <div class="header-actions" ?inert=${!!(this._floorPreparation?.pending || this._floorPreparation?.failed || this._startupPending)}>
+          ${this._renderSnapStep()}
           <div class="zoomctl hpf-icon-group hpf-camera-group">
             ${this._kiosk ? nothing : renderPlanRotationControls(key => this._t(key), direction => this._rotatePlan(direction))}
             <button class="btn zb hpf-icon-action" data-hp="zoom-out" @click=${() => this._stepZoom(-1)} data-hp-tooltip=${this._t('title.zoom_out')} aria-label=${this._t('title.zoom_out')}><ha-icon icon="mdi:minus"></ha-icon></button>
@@ -15402,7 +15436,9 @@ export class HouseplanCard extends LitElement {
                    One <g> keeps the visible sheet and filtered silhouette free of room seams. */}
             ${wallHatch}${renderPaperShapes(paperShapes)}` },
       { id:'paper-ink', inputs:[editorInk, ...sceneInputs], render:()=>editorInk ? renderPaperShapes(paperShapes, 'hp-paper-editor-ink') : nothing },
-      { id: "grid", inputs: [...sceneInputs, ...[this._editing, this._modeTransitionBusy, this._gridPitch]], render: () => svg`${this._editing ? this._renderMarkupDefs(vb) : nothing}
+      { id: "grid", inputs: [...sceneInputs, this._editing, this._modeTransitionBusy,
+          ...(this._editing ? [this._snapPitch, this._imperial, this._renderPixelsPerUnit(view)] : [])],
+        render: () => svg`${this._editing ? this._renderMarkupDefs(vb) : nothing}
             ${''/* the grid is a property of the plane, not of a box: it follows
                    the VIEW so it is there wherever you pan (docs/CANVAS.md §7) */}
             ${this._editing && !this._markup && this._gridLevels()

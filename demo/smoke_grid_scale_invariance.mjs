@@ -1,4 +1,4 @@
-// Issue #239: a finer coordinate grid changes precision, never the visible plan.
+// #239 / #1844: equivalent plans share physical dimensions and a personal snap step.
 import { launch, checkAll, finish } from './serve.mjs';
 import { coherentGridScaleStaticPatch } from './grid-scale-static-fixture.mjs';
 
@@ -78,7 +78,7 @@ await page.evaluate(async () => {
     // Compare settled render states, not two different interpolation frames.
     await new Promise((resolve) => setTimeout(resolve, 150));
   };
-  window.__applyGridScaleFixture = async (cellCm, mode = 'view', projection = 'flat') => {
+  window.__applyGridScaleFixture = async (cellCm, mode = 'view', projection = 'flat', showGrid = false) => {
     await window.__hpTest.setMode(mode);
     const { space, factor } = scaledFixture(cellCm);
     card._serverCfg.spaces.splice(0, card._serverCfg.spaces.length, space);
@@ -95,9 +95,9 @@ await page.evaluate(async () => {
     card._showFar = false;
     card._regSignature = '';
     card._maybeRebuildDevices();
-    // Grid density is the one allowed difference. Mask it in every editor
-    // raster pair and prove the precision ratio separately below.
-    runtime._gridLevels = mode === 'view' ? originalGridLevels : () => null;
+    // Keep raster comparisons independent of dot antialiasing. Exercise the
+    // unmasked SVG tiles, camera and snap operation separately below.
+    runtime._gridLevels = mode === 'view' || showGrid ? originalGridLevels : () => null;
     card._gridLevels = () => runtime._gridLevels();
     await window.__hpHarnessProjection(card, projection);
     card._isoFallback.clear();
@@ -146,7 +146,7 @@ await page.evaluate(async () => {
       backdropBoxStroke: number(style('.bdbox')?.strokeWidth),
       backdropBoxDash: style('.bdbox')?.strokeDasharray ?? '',
       planSnapLineStroke: number(style('.plan-snap-line')?.strokeWidth),
-      snapIntervalsPerMeter: 100 / card._cellCm,
+      snapIntervalsPerMeter: 100 * card._gridPitch / (card._snapPitch * card._cellCm),
       projection: card._effectiveProjection(),
       projectionToggleCount: root.querySelectorAll('[data-hp="projection-toggle"]').length,
       visualScaleNodes: root.querySelectorAll('.room, .wallbody, .opening').length,
@@ -271,7 +271,7 @@ const worldUnitKeys = new Set([
   'openingOutlineWidth', 'openingHitWidth',
 ]);
 const metricPairsNear = (left, right) => Object.keys(left).every((key) => {
-  if (key === 'factor' || key === 'snapIntervalsPerMeter') return true;
+  if (key === 'factor') return true;
   const a = left[key], b = right[key];
   if (Array.isArray(a) && Array.isArray(b)) return a.every((value, index) => near(value, b[index]));
   if (worldUnitKeys.has(key)) return near(a * (right.factor / left.factor), b, 0.01);
@@ -334,6 +334,58 @@ const referenceView = await capture(5, 'view', { staticCard: true });
 const detailedView = await capture(1, 'view', { staticCard: true });
 const referencePlan = await capture(5, 'plan');
 const detailedPlan = await capture(1, 'plan');
+const gridZoom = await page.evaluate(async () => {
+  await window.__applyGridScaleFixture(1, 'plan', 'flat', true);
+  const card = window.__card, root = card.renderRoot, stage = root.querySelector('.stage');
+  const before = JSON.stringify(card._serverCfg);
+  const tile = id => {
+    const pattern = root.querySelector(id);
+    if (!pattern || pattern.getAttribute('patternUnits') !== 'userSpaceOnUse'
+        || pattern.getAttribute('x') !== '0' || pattern.getAttribute('y') !== '0'
+        || pattern.getAttribute('width') !== pattern.getAttribute('height')) return NaN;
+    return Number(pattern.getAttribute('width'));
+  };
+  const samples = [];
+  const choose = async cm => {
+    const select = root.querySelector('select[data-field="snap-step"]');
+    select.value = String(cm);
+    select.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    await card.updateComplete;
+  };
+  for (const cm of [1, 10, 0.1, 100]) {
+    await choose(cm);
+    const pitch = card._gridPitch * cm;
+    const steps = [];
+    for (const zoom of [1 / 3, 1, 2, 4, 8, 4, 2, 1, 1 / 3]) {
+      card._zoomAt(stage.clientWidth * 0.4, stage.clientHeight * 0.6, zoom);
+      card.requestUpdate();
+      await card.updateComplete;
+      const fine = tile('#hp-grid') / pitch, coarse = tile('#hp-grid-major') / pitch;
+      const px = card._renderPixelsPerUnit(card._viewOr(card._baseVb()));
+      const radius = Number(root.querySelector('#hp-grid circle')?.getAttribute('r')) * px;
+      const [x, y] = card._snap([1.1 * pitch, -2.9 * pitch]);
+      if (!visibleGrid() || JSON.stringify(card._serverCfg) !== before
+          || !(Math.abs(x - pitch) < 1e-8 && Math.abs(y + 3 * pitch) < 1e-8)
+          || !(fine >= 1 && Math.abs(fine - Math.round(fine)) < 1e-8 && fine * pitch * px >= 7 - 1e-8)
+          || !(radius > 0 && radius <= 1.400001)
+          || !(coarse > fine && Math.abs(coarse / fine - Math.round(coarse / fine)) < 1e-8)) {
+        throw Error('Grid, geometry or snap changed unexpectedly: ' + JSON.stringify({ cm, zoom, fine, coarse, radius, x, y }));
+      }
+      steps.push(Math.round(fine));
+    }
+    samples.push({ cm, steps });
+  }
+  await choose(1);
+  await window.__applyGridScaleFixture(1, 'view');
+  return { samples, viewHasNoGrid: !visibleGrid() };
+
+  // Mode transitions retain the inactive editor layers. Check the paint,
+  // including opacity on ancestors, rather than mere DOM membership.
+  function visibleGrid() {
+    return [...root.querySelectorAll('[data-hp-live-grid]')].some(rect =>
+      rect.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+  }
+});
 const darkView = await pair('view', { theme: 'dark' });
 const devices = await pair('devices');
 // Chromium rasterises non-scaling dashed SVG rectangles differently under
@@ -519,8 +571,12 @@ const out = {
   staticPixelsMatch: pixelEquivalent(staticDiff),
   planCriticalMetricsMatch: metricPairsNear(referencePlan.metrics, detailedPlan.metrics),
   planPixelsMatchWithEquivalentGridHidden: pixelEquivalent(planDiff),
-  snapPrecisionIsFiveTimesFiner: detailedPlan.metrics.snapIntervalsPerMeter
-    === referencePlan.metrics.snapIntervalsPerMeter * 5,
+  snapPrecisionIndependentOfStorage: near(detailedPlan.metrics.snapIntervalsPerMeter, 100, 1e-8)
+    && near(referencePlan.metrics.snapIntervalsPerMeter, 100, 1e-8),
+  gridZoomReversible: gridZoom.samples.every(({ cm, steps }) =>
+    (cm === 100 || new Set(steps).size >= 2) && steps.every((step, index) =>
+      step === steps.at(-1 - index) && (index === 0 || index > 4 || step <= steps[index - 1]))),
+  viewHasNoGrid: gridZoom.viewHasNoGrid,
   screenFixedPlanSnapStrokeIsNotDoubleScaled: referencePlan.metrics.planSnapLineStroke === 1
     && detailedPlan.metrics.planSnapLineStroke === 1,
   openingEdgeHitAndActionMatch: referenceOpeningEdgeActs.ok && detailedOpeningEdgeActs.ok,
@@ -547,6 +603,7 @@ const out = {
 
 if (Object.values(out).some((value) => !value)) {
   console.error('grid scale evidence:', JSON.stringify({
+    gridZoom,
     referenceView: referenceView.metrics,
     detailedView: detailedView.metrics,
     referencePlan: referencePlan.metrics,

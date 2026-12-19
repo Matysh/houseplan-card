@@ -10,6 +10,7 @@ export interface DecorLinePort {
   point(event: MouseEvent): number[];
   snap(raw: number[], pointerType: string): number[];
   pitch(): number;
+  minimumLength?(): number;
   preview(a: number[] | null, b?: number[]): void;
   commit(a: number[], b: number[], before: DecorLineSession, after: DecorLineSession): void;
   queue(run: () => void): void;
@@ -132,7 +133,8 @@ export class DecorLineDrawing {
     }
     const before = this.snapshot!, end = this.end();
     if (!end.every(Number.isFinite)
-        || Math.hypot(end[0] - before.anchor[0], end[1] - before.anchor[1]) < this.port.pitch() * .5) return;
+        || Math.hypot(end[0] - before.anchor[0], end[1] - before.anchor[1])
+          < (this.port.minimumLength?.() ?? this.port.pitch() * .5)) return;
     const after = { token: before.token, anchor: [...end] };
     this.session = after;
     this.port.commit(before.anchor, end, before, after);

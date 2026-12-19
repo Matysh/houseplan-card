@@ -666,7 +666,7 @@ export interface HouseplanEditorHostPort {
   _decorLargeCm: (value: number) => number;
   _decorLargeField: (cm: number) => number;
   _decorList: DecorShape[];
-  _decorMove: { id: string; start: number[]; orig: DecorShape; pid: number; moved: boolean; before: SpaceGeometryState | null; selection?: DecorSelectionPress } | null;
+  _decorMove: { id: string; start: number[]; screen: number[]; orig: DecorShape; pid: number; moved: boolean; before: SpaceGeometryState | null; selection?: DecorSelectionPress } | null;
   _decorResolvedStyle: (shape?: DecorShape | null) => DecorStyle;
   _decorSel: string | null;
   _decorShapeDialog: DecorShapeDialog | null;
@@ -704,7 +704,7 @@ export interface HouseplanEditorHostPort {
   _drawWallFieldValue: string;
   _drawWallMaxCm: number;
   _dtBox: { id: string; x: number; y: number; w: number; h: number; } | null;
-  _dtDrag: { id: string; kind: "scale" | "rotate"; pid: number; ax: number; ay: number; r0: number; a0: number; textSizeCm0: number; angle0: number; sgx?: number; sgy?: number; orig?: DecorBox; origShape: DecorShape; before: SpaceGeometryState | null; lineEnd?: 0 | 1; moved: boolean; } | null;
+  _dtDrag: { id: string; kind: "scale" | "rotate"; pid: number; pointerStart: number[]; ax: number; ay: number; r0: number; a0: number; textSizeCm0: number; angle0: number; sgx?: number; sgy?: number; orig?: DecorBox; origShape: DecorShape; before: SpaceGeometryState | null; lineEnd?: 0 | 1; moved: boolean; } | null;
   _dtSel: DecorShape | null;
   _duplicateColumnId: string | null;
   _duplicateColumnTimer: number;
@@ -733,6 +733,8 @@ export interface HouseplanEditorHostPort {
   _getAuthoritativeConfig: (input?: UndoHass | PlanHost, isCurrent?: () => boolean) => Promise<AuthoritativeConfigResponse>;
   _glowRadiusCm: number;
   _glowRadiusPlaceholder: string;
+  _snapPitch: number;
+  _snapCm: number;
   _gridPitch: number;
   _haIntegrationVersion: string | null;
   _haSupportApi: number | null;
@@ -1087,7 +1089,8 @@ export class HouseplanEditorRuntime {
     blocked: () => this.host._editorSecondaryDialogBlocked,
     current: () => this.host._configWriteGuard(),
     point: event => this._svgPoint(event), snap: (point, type) => this._decorSnap(point, type),
-    pitch: () => this.host._gridPitch,
+    pitch: () => this.host._snapPitch,
+    minimumLength: () => this.host._gridPitch * .5,
     preview: (a, b) => {
       if (a && b) this.host._decorDraft = { kind: 'line', a: [...a], b: [...b], pid: -1 };
       else if (this.host._decorDraft?.kind === 'line' && this.host._decorDraft.pid === -1) this.host._decorDraft = null;
@@ -1710,16 +1713,15 @@ public _svgPoint(ev: Pick<MouseEvent, 'clientX' | 'clientY'>): number[] {
   }
 
 public _snap(p: number[]): number[] {
-    const g = this.host._gridPitch;
+    const g = this.host._snapPitch;
     return [clampCanvasR(snapToGrid(p[0], g)), clampCanvasR(snapToGrid(p[1], g))];
   }
 
 public _snapDrawPoint(p: number[], lock45 = false): number[] {
     const anchor = this.host._path[this.host._path.length - 1];
-    const candidate = lock45 && anchor
-      ? snapSegment45(anchor, p, this.host._gridPitch, SANE_LIMIT)
-      : p;
-    return this._snap(candidate);
+    return lock45 && anchor
+      ? snapSegment45(anchor, p, this.host._snapPitch, SANE_LIMIT)
+      : this._snap(p);
   }
 
 public _planSnapOpeningCuts(space: SpaceModel, openCuts: number[][]): number[][] {
@@ -1805,7 +1807,7 @@ public _planSnapContextKey(geometryKey: string): string {
     const first = this.host._path[0];
     const anchor = this.host._path[this.host._path.length - 1];
     return [
-      geometryKey, this.host._tool, this.host._path.length,
+      geometryKey, this.host._tool, this.host._path.length, this.host._snapPitch,
       first ? `${first[0]},${first[1]}` : '',
       anchor ? `${anchor[0]},${anchor[1]}` : '',
     ].join('|');
@@ -1853,7 +1855,7 @@ public _resolvePlanDrawPoint(
     const options = {
       tolerance: this._cssPxToRender(12),
       distinguishTolerance: this._cssPxToRender(8),
-      gridStep: this.host._gridPitch,
+      gridStep: this.host._snapPitch,
       excludePoints: excludedActivePoints,
       extraEndpoints: closure,
       epsilon: this.host._gridPitch * 0.0002,
@@ -1886,7 +1888,7 @@ public _resolvePlanDrawPoint(
     // Near-axis authoring may retire a topology snap. Retain its exact anchor,
     // but do not pretend the retired candidate was produced by the native grid.
     const authoredPoint=!effectiveCandidate?graphDrawGridPoint(end,!candidate?snapped:undefined,this.host._gridPitch,
-      anchor&&anchorPoint?{point:anchor,p:anchorPoint}:undefined):undefined;
+      anchor&&anchorPoint?{point:anchor,p:anchorPoint}:undefined, this.host._snapCm, this.host._cellCm):undefined;
     return {
       point: end,
       candidate: effectiveCandidate,
@@ -3034,7 +3036,7 @@ public _offerWallFaces(
       const repair = planWallFaceRepair(after, {
         requiredSourceKey: addedSourceKey,
         maxDistance: wallCmToUnits(2, this.host._cellCm, this.host._gridPitch),
-        gridStep: this.host._gridPitch,
+        gridStep: this.host._snapPitch,
         epsilon,
       });
       if (repair.kind === 'ambiguous') {
@@ -3419,7 +3421,7 @@ public _rszOptsFor(a: number[], b: number[]): SafeResizeOptions {
     return {
       minDim: this.host._cmToUnits(MIN_ROOM_CM),
       eps: this.host._gridPitch * 0.05,
-      step: this.host._gridPitch,
+      step: this.host._snapPitch,
       movingHalf: cm > 0 ? wallCmToUnits(cm, this.host._cellCm, this.host._gridPitch) / 2 : 0,
       obstacles: this._rszObstacles(),
       thicknessConflict: exactCms.size > 1,
@@ -3430,7 +3432,7 @@ public _rszResolution(
     roomId: string, edge: number, renderSnapshot?: string,
   ): SafeResizeResolution {
     const snap = this.host._resize.snapshotIdentity || renderSnapshot || this._rszSnapshot();
-    const key = `${this.host._space}|${this.host._cellCm}|${this.host._gridPitch}|${snap}`;
+    const key = `${this.host._space}|${this.host._cellCm}|${this.host._snapPitch}|${snap}`;
     const cacheKey = `${roomId}:${edge}`;
     return this.host._resize.resolve(key, cacheKey, () => {
       const rooms = [...(this.host._resize.rooms || this._rszRooms())];
@@ -3771,11 +3773,11 @@ private _rszMoveNow(ev: PointerEvent): void {
     const result = this.host._resize.move({
       pointerId: ev.pointerId,
       point: [p[0], p[1]],
-      step: this.host._gridPitch,
-      snap: (point) => {
-        const snapped = this._snap(point);
-        return [snapped[0], snapped[1]];
-      },
+      step: this.host._snapPitch,
+      snap: (point, origin) => [
+        origin[0] + snapToGrid(point[0] - origin[0], this.host._snapPitch),
+        origin[1] + snapToGrid(point[1] - origin[1], this.host._snapPitch),
+      ],
       project: (snapshot, polys, openings, changedRoomIds, rooms) =>
         this._rszProjectPreview(snapshot, polys, openings, changedRoomIds, rooms),
       publish: (preview, artifact) => this._rszAcceptPreview(preview, artifact),
@@ -4082,15 +4084,17 @@ public _decorSnapGeometry(excludeId?: string | readonly string[]): SnapGeometry 
     return geometry;
   }
 
-public _decorSnap(raw: number[], pointerType = 'mouse', excludeId?: string | readonly string[]): number[] {
+public _decorSnap(raw: number[], pointerType = 'mouse', excludeId?: string | readonly string[], origin?: number[]): number[] {
     const stage = this.host._stageEl;
     const view = this.host._viewOr(this.host._baseVb());
     const px = pointerType === 'touch' || pointerType === 'pen' ? 14 : 8;
     const tolerance = stage ? (view.w / Math.max(1, stage.clientWidth)) * px : this.host._gridPitch;
     return snapDecorPoint(
       raw, this._decorSnapGeometry(excludeId), tolerance,
-      (point) => this._snap(point),
-    ).point;
+      (point) => origin
+        ? point.map((v, i) => origin[i] + snapToGrid(v - origin[i], this.host._snapPitch))
+        : this._snap(point),
+    ).point.map(clampCanvasR);
   }
 
 public _replaceDecor(id: string, patch: Partial<DecorShape>): void {
@@ -4305,6 +4309,7 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
     if (!retain) this.host._decorSel = shape.id;
     this.host._decorMove = {
       id: shape.id, start: this._svgPoint(ev), orig: JSON.parse(JSON.stringify(shape)),
+      screen: [ev.clientX, ev.clientY],
       pid: ev.pointerId, moved: false, before: this._geometrySnapshot(),
       ...(retain ? { selection: { ids: [...ids], items: structuredClone(this.host._decorList),
         screen: [ev.clientX, ev.clientY] as const, toggle: ev.ctrlKey || ev.metaKey, displaced: false, valid: true,
@@ -4316,18 +4321,23 @@ public _decorShapeDown(ev: PointerEvent, shape: DecorShape): void {
 public _decorMoveUpdate(ev: PointerEvent): void {
     const m = this.host._decorMove; if (!m) return;
     if (m.selection) { this._decorGroupMove(ev); return; }
+    if (Math.hypot(ev.clientX - m.screen[0], ev.clientY - m.screen[1]) <= 3) {
+      if (m.moved) {
+        this.host._curSpaceCfg.decor = this.host._decorList.map(item => item.id === m.id ? m.orig : item);
+        m.moved = false;
+        this.host.requestUpdate();
+      }
+      return;
+    }
     if (m.orig?.kind === 'furniture') { this._furnMoveUpdate(ev); return; }
     const p = this._svgPoint(ev);
     const o0: any = m.orig;
-    // The delta used to be what got snapped, which preserves whatever off-grid
-    // offset the shape already had: a legacy shape at 0.3013 stayed at 0.3013
-    // for ever, one step at a time. Snap the RESULTING ANCHOR instead, so one
-    // drag is enough to put any shape on the grid (docs/CANVAS.md §9).
+    // Keep an off-grid anchor and untouched axes unless a real target wins.
     const ax0 = (o0.kind === 'line' ? o0.x1 : o0.x) * NORM_W;
     const ay0 = (o0.kind === 'line' ? o0.y1 : o0.y) * this.host._decorH;
     const anchor = this._decorSnap(
       [ax0 + (p[0] - m.start[0]), ay0 + (p[1] - m.start[1])],
-      ev.pointerType, m.id,
+      ev.pointerType, m.id, [ax0, ay0],
     );
     let dx = (anchor[0] - ax0) / NORM_W;
     let dy = (anchor[1] - ay0) / this.host._decorH;
@@ -4343,7 +4353,8 @@ public _decorMoveUpdate(ev: PointerEvent): void {
     const lim = CANVAS_LIMIT;
     dx = Math.max(-lim - curX, Math.min(lim - curX - w, dx));
     dy = Math.max(-lim - curY, Math.min(lim - curY - h, dy));
-    if (dx || dy) m.moved = true;
+    if (!dx && !dy && !m.moved) return;
+    m.moved = !!(dx || dy);
     const sp = this.host._curSpaceCfg;
     sp.decor = this.host._decorList.map((x) => {
       if (x.id !== m.id) return x;
@@ -4392,15 +4403,17 @@ private _decorGroupMove(ev: PointerEvent): void {
     if (!press.displaced || press.toggle) return;
     const o = move.orig, p = this._svgPoint(ev), W = NORM_W, H = this.host._decorH;
     const x = (o.kind === 'line' ? o.x1 : o.x) * W, y = (o.kind === 'line' ? o.y1 : o.y) * H;
-    const raw = [x + p[0] - move.start[0], y + p[1] - move.start[1]];
+    const raw = [x + (p[0] - move.start[0]), y + (p[1] - move.start[1])];
     let anchor: number[];
-    if (o.kind === 'furniture' && !ev.shiftKey) {
+    if (raw[0] === x && raw[1] === y) anchor = [x, y];
+    else if (o.kind === 'furniture' && !ev.shiftKey) {
       const angle = (Number(o.angle) || 0) * Math.PI / 180;
       const center: [number, number] = [raw[0] + o.w * W / 2, raw[1] + o.h * H / 2];
       const wall = snapFurnitureToWall(center[0], center[1], o.h * H, this._furnWalls,
-        this.host._gridPitch * FURN_WALL_CELLS, this.host._gridPitch, center, [-Math.sin(angle), Math.cos(angle)]);
-      anchor = wall ? [wall.cx - o.w * W / 2, wall.cy - o.h * H / 2] : this._decorSnap(raw, ev.pointerType, press.ids);
-    } else anchor = this._decorSnap(raw, ev.pointerType, press.ids);
+        this.host._gridPitch * FURN_WALL_CELLS, this.host._snapPitch, center, [-Math.sin(angle), Math.cos(angle)],
+        [x + o.w * W / 2, y + o.h * H / 2]);
+      anchor = wall ? [wall.cx - o.w * W / 2, wall.cy - o.h * H / 2] : this._decorSnap(raw, ev.pointerType, press.ids, [x, y]);
+    } else anchor = this._decorSnap(raw, ev.pointerType, press.ids, [x, y]);
     const result = translateDecorSelection(press.items, press.ids, (anchor[0] - x) / W, (anchor[1] - y) / H);
     press.valid = result.ok;
     move.moved = result.ok && result.changed;
@@ -4652,8 +4665,8 @@ public _decorSaveShape(): void {
         const length = decorCmToUnits(Math.max(0.1, Number(d.lengthCm) || 0.1), this.host._cellCm, this.host._gridPitch);
         const rad = (normalizeAngle(d.angle) * Math.PI) / 180;
         const dx = Math.cos(rad) * length / 2, dy = Math.sin(rad) * length / 2;
-        const a = this._snap([cx - dx, cy - dy]);
-        const b = this._snap([cx + dx, cy + dy]);
+        const a = [cx - dx, cy - dy];
+        const b = [cx + dx, cy + dy];
         const { width: _legacyWidth, line_style: _oldLineStyle, ...rest } = shape;
         return { ...rest, ...visual,
           x1: clampCanvasN(a[0] / NORM_W), y1: clampCanvasN(a[1] / this.host._decorH),
@@ -4708,18 +4721,11 @@ public _decorSaveShape(): void {
       }
       if (shape.kind === 'rect' || shape.kind === 'ellipse') {
         const oldW = shape.w * NORM_W, oldH = shape.h * this.host._decorH;
-        const w = Math.max(this.host._gridPitch, snapToGrid(
-          decorCmToUnits(Number(d.sizeWCm), this.host._cellCm, this.host._gridPitch), this.host._gridPitch,
-        ));
-        const h = Math.max(this.host._gridPitch, snapToGrid(
-          decorCmToUnits(Number(d.sizeHCm), this.host._cellCm, this.host._gridPitch), this.host._gridPitch,
-        ));
+        const w = Math.max(this.host._gridPitch, decorCmToUnits(Number(d.sizeWCm), this.host._cellCm, this.host._gridPitch));
+        const h = Math.max(this.host._gridPitch, decorCmToUnits(Number(d.sizeHCm), this.host._cellCm, this.host._gridPitch));
         const cx = shape.x * NORM_W + oldW / 2, cy = shape.y * this.host._decorH + oldH / 2;
         const angle = normalizeAngle(d.angle);
-        const topLeft = resizedBoxTopLeft(
-          { x: cx - w / 2, y: cy - h / 2 }, angle,
-          (point) => this._snap(point),
-        );
+        const topLeft = [cx - w / 2, cy - h / 2];
         const { width: _legacyWidth, angle: _oldAngle, ...rest } = shape;
         return { ...rest, ...visual,
           x: clampCanvasN(topLeft[0] / NORM_W), y: clampCanvasN(topLeft[1] / this.host._decorH),
@@ -4785,7 +4791,7 @@ public _dtStart(
     const p = this._svgPoint(ev);
     const box = this.host._decorBoxOf(sh);
     this.host._dtDrag = {
-      id: sh.id, kind, pid: ev.pointerId, ax, ay,
+      id: sh.id, kind, pid: ev.pointerId, pointerStart: p, ax, ay,
       r0: Math.hypot(p[0] - ax, p[1] - ay),
       a0: (Math.atan2(p[1] - ay, p[0] - ax) * 180) / Math.PI,
       textSizeCm0: sh.kind === 'text' ? this.host._decorTextSizeCm(sh) : 1,
@@ -4830,12 +4836,17 @@ public _dtMove(ev: PointerEvent): void {
     if (!d) return;
     const p = this._svgPoint(ev);
     if (d.lineEnd !== undefined && d.origShape.kind === 'line') {
-      const at = this._decorSnap(p, ev.pointerType, d.id);
-      const nx = clampCanvasN(at[0] / NORM_W), ny = clampCanvasN(at[1] / this.host._decorH);
       const old = d.origShape;
       const ox = d.lineEnd === 0 ? old.x1 : old.x2;
       const oy = d.lineEnd === 0 ? old.y1 : old.y2;
-      if (Math.abs(nx - ox) > 1e-9 || Math.abs(ny - oy) > 1e-9) d.moved = true;
+      const origin = [ox * NORM_W, oy * this.host._decorH];
+      const dx = p[0] - d.pointerStart[0], dy = p[1] - d.pointerStart[1];
+      const at = dx || dy ? this._decorSnap([origin[0] + dx, origin[1] + dy], ev.pointerType, d.id, origin) : origin;
+      const nx = clampCanvasN(ox + (at[0] - origin[0]) / NORM_W);
+      const ny = clampCanvasN(oy + (at[1] - origin[1]) / this.host._decorH);
+      const changed = Math.abs(nx - ox) > 1e-9 || Math.abs(ny - oy) > 1e-9;
+      if (!changed && !d.moved) return;
+      d.moved = changed;
       this._replaceDecor(d.id, d.lineEnd === 0 ? { x1: nx, y1: ny } : { x2: nx, y2: ny });
       return;
     }
@@ -4855,16 +4866,15 @@ public _dtMove(ev: PointerEvent): void {
         return;
       }
       // Box geometry preserves ratio by default and separates axes with Shift.
-      // Each dimension lands on a whole cell.
       const box = resizeDecorBox(
         d.orig, d.sgx ?? 1, d.sgy ?? 1, p[0], p[1],
-        !ev.shiftKey, this.host._gridPitch, this.host._gridPitch,
+        !ev.shiftKey, this.host._snapPitch, this.host._gridPitch, d.pointerStart,
       );
       const changed = Math.abs(box.x - d.orig.x) > 1e-6 || Math.abs(box.y - d.orig.y) > 1e-6
         || Math.abs(box.w - d.orig.w) > 1e-6 || Math.abs(box.h - d.orig.h) > 1e-6;
       if (!changed && !d.moved) return;
-      d.moved ||= changed;
-      this._decorApplyBox(d.id, box);
+      d.moved = changed;
+      this._decorApplyBox(d.id, changed ? box : d.orig);
       return;
     }
     if (d.kind === 'scale') {
@@ -4985,6 +4995,7 @@ public _resolveFurniturePlacement(
       canvasH: H,
       cellCm: this.host._cellCm,
       gridPitch: this.host._gridPitch,
+      snapPitch: this.host._snapPitch,
       walls: this._furnWalls,
       wallReach: this.host._gridPitch * FURN_WALL_CELLS,
       intentPoint: [raw[0], raw[1]],
@@ -5182,24 +5193,28 @@ public _furnMoveUpdate(ev: PointerEvent): void {
     const angleRad = angle * Math.PI / 180, preferredNormal: [number, number] = [-Math.sin(angleRad), Math.cos(angleRad)];
     const snap = ev.shiftKey ? null : snapFurnitureToWall(
       rawCx, rawCy, o.h * H, this._furnWalls,
-      this.host._gridPitch * FURN_WALL_CELLS, this.host._gridPitch,
-      [rawCx, rawCy], preferredNormal);
+      this.host._gridPitch * FURN_WALL_CELLS, this.host._snapPitch,
+      [rawCx, rawCy], preferredNormal, [(o.x + o.w / 2) * W, (o.y + o.h / 2) * H]);
     if (snap) {
       x = snap.cx / W - o.w / 2;
       y = snap.cy / H - o.h / 2;
       angle = snap.angle;
     } else {
       const a = this._decorSnap(
-        [rawCx - (o.w / 2) * W, rawCy - (o.h / 2) * H], ev.pointerType, m.id,
+        [o.x * W + (p[0] - m.start[0]), o.y * H + (p[1] - m.start[1])],
+        ev.pointerType, m.id, [o.x * W, o.y * H],
       );
-      x = a[0] / W;
-      y = a[1] / H;
+      x = o.x + (a[0] - o.x * W) / W;
+      y = o.y + (a[1] - o.y * H) / H;
     }
     x = clampCanvasN(x); y = clampCanvasN(y);
-    if (Math.abs(x - o.x) > 1e-9 || Math.abs(y - o.y) > 1e-9
-        || Math.abs(angle - (Number(o.angle) || 0)) > 1e-9) m.moved = true;
+    const changed = Math.abs(x - o.x) > 1e-9 || Math.abs(y - o.y) > 1e-9
+        || Math.abs(angle - (Number(o.angle) || 0)) > 1e-9;
+    if (!changed && !m.moved) return;
+    m.moved = changed;
     sp.decor = this.host._decorList.map((s) => {
       if (s.id !== m.id) return s;
+      if (!changed) return o;
       const out: any = { ...s, x, y };
       if (angle) out.angle = Number(angle.toFixed(2));
       else delete out.angle;
@@ -5214,12 +5229,9 @@ public _decorApplyBox(id: string, box: { x: number; y: number; w: number; h: num
     const W = NORM_W, H = this.host._decorH;
     sp.decor = this.host._decorList.map((s) => {
       if (s.id !== id) return s;
-      const topLeft = resizedBoxTopLeft(
-        box, (s as any).angle, (point) => this._snap(point),
-      );
       return {
         ...s,
-        x: clampCanvasN(topLeft[0] / W), y: clampCanvasN(topLeft[1] / H),
+        x: clampCanvasN(box.x / W), y: clampCanvasN(box.y / H),
         w: Math.max(this.host._gridPitch / W, Math.min(CANVAS_LIMIT * 2, box.w / W)),
         h: Math.max(this.host._gridPitch / H, Math.min(CANVAS_LIMIT * 2, box.h / H)),
       } as DecorShape;
@@ -5318,21 +5330,12 @@ public _saveBackdropDialog(): void {
     if (!d || !base || !current) return;
     const angle = normalizeAngle(d.angle);
     const before = this._geometrySnapshot();
-    const w = Math.min(base.w * PLAN_SCALE_MAX, Math.max(
-      base.w * PLAN_SCALE_MIN, snapToGrid(
-        decorCmToUnits(d.widthCm, this.host._cellCm, this.host._gridPitch), this.host._gridPitch,
-      ),
-    ));
-    const h = Math.min(base.h * PLAN_SCALE_MAX, Math.max(
-      base.h * PLAN_SCALE_MIN, snapToGrid(
-        decorCmToUnits(d.heightCm, this.host._cellCm, this.host._gridPitch), this.host._gridPitch,
-      ),
-    ));
+    const w = Math.min(base.w * PLAN_SCALE_MAX, Math.max(base.w * PLAN_SCALE_MIN,
+      decorCmToUnits(d.widthCm, this.host._cellCm, this.host._gridPitch)));
+    const h = Math.min(base.h * PLAN_SCALE_MAX, Math.max(base.h * PLAN_SCALE_MIN,
+      decorCmToUnits(d.heightCm, this.host._cellCm, this.host._gridPitch)));
     const cx = current.x + current.w / 2, cy = current.y + current.h / 2;
-    const topLeft = resizedBoxTopLeft(
-      { x: cx - w / 2, y: cy - h / 2 }, angle,
-      (point) => this._snap(point),
-    );
+    const topLeft = [cx - w / 2, cy - h / 2];
     this.backdropGesture.apply((topLeft[0] - base.x) / NORM_W, (topLeft[1] - base.y) / NORM_W,
       w / base.w, h / base.h, angle);
     this.host._backdropDialog = null;
@@ -6346,7 +6349,7 @@ public _resolveOpeningPlacement(raw: readonly number[]): OpeningPlacementCandida
       bodyPointerPadding: this._cssPxToRender(
         this.host._pointerModality.modality === 'touch' || this.host._pointerModality.modality === 'pen' ? 10 : 6,
       ),
-      gridStep: this.host._gridPitch,
+      gridStep: this.host._snapPitch,
     });
     this.host._openingJambBlockCm = resolution.jambBlockedTarget
       ? (resolution.jambBlockedTarget.physicalHalfWidth / this.host._gridPitch) * this.host._cellCm
@@ -6661,7 +6664,7 @@ private _opPointerMoveNow(ev: PointerEvent, o: OpeningCfg): void {
       }, cfg.length * NORM_W) : null;
       along = ruler?.measure
         ? (ruler.x - run.a[0]) * ux + (ruler.y - run.a[1]) * uy
-        : Math.round(along / this.host._gridPitch) * this.host._gridPitch;
+        : snapToGrid(along, this.host._snapPitch);
       along = Math.max(shoulder, Math.min(length - shoulder, along));
       const target = graphOpeningRunTarget(carriers, cfg.host.id,
         [translateAuthoredCoordinate(run.a[0], ux * along, NORM_W),
@@ -6695,7 +6698,7 @@ private _opPointerMoveNow(ev: PointerEvent, o: OpeningCfg): void {
       const jamb = partitionOpeningJambMargin(partition, this.host._cellCm, this.host._gridPitch);
       const shoulder = half + jamb;
       let along = (raw[0] - partition.a[0]) * ux + (raw[1] - partition.a[1]) * uy;
-      along = Math.round(along / this.host._gridPitch) * this.host._gridPitch;
+      along = snapToGrid(along, this.host._snapPitch);
       along = Math.max(shoulder, Math.min(length - shoulder, along));
       if (length < shoulder * 2 - 1e-9) return;
       const t = along / length;
@@ -6761,7 +6764,7 @@ public _opRuler(
       const wx = bx - ax, wy = by - ay;
       const len = Math.hypot(wx, wy);
       if (len > 0) {
-        const g = this.host._gridPitch;
+        const g = this.host._snapPitch;
         const half = Math.min(rlen / 2, len / 2);
         let along = Math.round((((cx - ax) * wx + (cy - ay) * wy) / len) / g) * g;
         along = Math.max(half, Math.min(len - half, along));
@@ -7176,7 +7179,7 @@ public _splitClick(raw: number[]): void {
     const eps = this.host._gridPitch * 0.02;
     const pull = this.host._gridPitch * 6; // ≈2.5% of the plan width — generous but intentional
     const raw0 = closestPointOnBoundary(raw, poly);
-    const near = raw0 ? (snapPointAlongPoly(raw0, poly, this.host._gridPitch) || raw0) : raw0;
+    const near = raw0 ? (snapPointAlongPoly(raw0, poly, this.host._snapPitch) || raw0) : raw0;
     const wallPt = raw0 && near && Math.hypot(raw0[0] - raw[0], raw0[1] - raw[1]) <= pull ? near : null;
     const onWall = !!wallPt && pointOnBoundary(wallPt, poly, eps);
     const cur = this.host._splitSel.pts;
@@ -10906,7 +10909,7 @@ public _labelPos(r: RoomCfg, spaceId: string): { x: number; y: number } {
     }
     // a label nobody has dragged sits at the room's CENTROID, which is not a
     // node for an odd-sized or polygonal room — put it on the nearest one
-    const c = this._snap(this.host._roomCenter(r));
+    const c = this.host._roomCenter(r).map(n => clampCanvasR(snapToGrid(n, this.host._gridPitch)));
     return { x: c[0], y: c[1] };
   }
 
@@ -10937,6 +10940,7 @@ public _labelMove(ev: PointerEvent, r: RoomCfg, spaceId: string): void {
       ((ev.clientX - this.host._drag.sx) / rect.width) * v.w,
       ((ev.clientY - this.host._drag.sy) / rect.height) * v.h);
     if (Math.abs(ev.clientX - this.host._drag.sx) + Math.abs(ev.clientY - this.host._drag.sy) > 3) this.host._drag.moved = true;
+    if (!this.host._drag.moved) return;
     // DEV-B58-01, and worse than the marker's: this clamped to the space's
     // STORED view_box, which for every existing plan is the old unit square.
     // A room drawn at 2.5 had a name that could not be dragged to its own room.
@@ -11115,7 +11119,11 @@ public _deviceSpacing(d: DevItem, place: (x: number, y: number) => DevicePlaceme
         return { p, x: p.x * k, y: p.y * k };
       },
       // half a marker shell (101.5/80 of the core): the dimension line clears it
-      effectiveDeviceBaseSize(size > 8 ? 2.5 : size) / 100 * iconUnit(space!) * 0.634375);
+      effectiveDeviceBaseSize(size > 8 ? 2.5 : size) / 100 * iconUnit(space!) * 0.634375,
+      (x, y) => {
+        const p = this.host._devicePlacementForCanvas(d, x, y, true);
+        return { p, x: p.x * k, y: p.y * k };
+      });
 }
 
 public _renderAlignGuides(): TemplateResult {
@@ -11495,27 +11503,24 @@ public _renderOpeningDialog(): TemplateResult {
     </hp-dialog>`;
   }
 
-public _gridLevels(): { fine: number; coarse: number } | null {
-    const v = this.host._viewOr(this.host._baseVb());
-    const px = this.host._renderPixelsPerUnit(v);
-    return gridLevels(this.host._gridPitch, px);
+public _gridLevels(px = this.host._renderPixelsPerUnit(this.host._viewOr(this.host._baseVb()))): { fine: number; coarse: number } | null {
+    return gridLevels(this.host._snapPitch, px, 7, this.host._snapCm, this.host._imperial);
   }
 
 public _renderMarkupDefs(_vb: number[]): TemplateResult {
-    const lv = this._gridLevels();
+    const px = this.host._renderPixelsPerUnit(this.host._viewOr(this.host._baseVb()));
+    const lv = this._gridLevels(px);
     if (!lv) return svg`<defs></defs>` as unknown as TemplateResult;
-    const g = this.host._gridPitch * lv.fine;
-    const G = this.host._gridPitch * lv.coarse;
-    const dotR = this.host._gridPitch * lv.fine * 0.14;
-    // Two patterns, CAD-style: the fine dots thin out as you zoom away
-    // (gridLevels drops whole decades of them) while every coarse node keeps
-    // a bigger, darker dot, so the eye never loses the scale reference.
+    const g = this.host._snapPitch * lv.fine;
+    const G = this.host._snapPitch * lv.coarse;
+    // A metre-wide step at high zoom must not paint metre-sized handles.
+    const dotR = Math.min(g * 0.14, 1.4 / px);
     return svg`<defs>
         <pattern id="hp-grid" x="0" y="0" width="${g}" height="${g}" patternUnits="userSpaceOnUse">
-          <circle cx="0" cy="0" r="${dotR}" class="griddot"></circle>
-          <circle cx="${g}" cy="0" r="${dotR}" class="griddot"></circle>
-          <circle cx="0" cy="${g}" r="${dotR}" class="griddot"></circle>
-          <circle cx="${g}" cy="${g}" r="${dotR}" class="griddot"></circle>
+          <circle cx="0" cy="0" r="${dotR}" class="griddot" vector-effect="non-scaling-stroke"></circle>
+          <circle cx="${g}" cy="0" r="${dotR}" class="griddot" vector-effect="non-scaling-stroke"></circle>
+          <circle cx="0" cy="${g}" r="${dotR}" class="griddot" vector-effect="non-scaling-stroke"></circle>
+          <circle cx="${g}" cy="${g}" r="${dotR}" class="griddot" vector-effect="non-scaling-stroke"></circle>
         </pattern>
         <pattern id="hp-grid-major" x="0" y="0" width="${G}" height="${G}" patternUnits="userSpaceOnUse">
           <rect width="${G}" height="${G}" fill="url(#hp-grid)"></rect>

@@ -11,7 +11,7 @@ test('#383 furniture uses its continuous signed path without changing shared dec
   const move = runtime.slice(runtime.indexOf('public _dtMove('), runtime.indexOf('public _dtUp('));
   assert.match(move, /d\.origShape\.kind === 'furniture'[\s\S]*resizeFurnitureTransform\(/);
   assert.match(move, /!ev\.shiftKey, decorCmToUnits\(0\.1/);
-  assert.match(move, /resizeDecorBox\([\s\S]*this\.host\._gridPitch, this\.host\._gridPitch/);
+  assert.match(move, /resizeDecorBox\([\s\S]*this\.host\._snapPitch, this\.host\._gridPitch, d\.pointerStart/);
 });
 
 test('decor boxes share four middle handles and a local rotation cursor', () => {

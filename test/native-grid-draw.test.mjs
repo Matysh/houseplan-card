@@ -9,7 +9,7 @@ const pitch=1000/240;
 function runtime(){
   const sp=G.projectGraphSpace({id:'f',rooms:[]},{version:1,nodes:[],edges:[],rooms:[],dependencies:[]}).space;
   const host={_space:'f',_cfgEpoch:1,_planSnapGeometryCache:null,_spaceModel:()=>sp,_openCuts:()=>[],
-    _openingsR:[],_curSpaceCfg:sp,_cellCm:5,_gridPitch:pitch,_path:[],_tool:'draw',_activeWallChainPartitionIds:[],
+    _openingsR:[],_curSpaceCfg:sp,_cellCm:5,_gridPitch:pitch,_snapPitch:pitch,_snapCm:5,_path:[],_tool:'draw',_activeWallChainPartitionIds:[],
     _stageEl:{clientWidth:1000,clientHeight:1000},_baseVb:()=>null,_viewOr:()=>({w:1000,h:1000})};
   return Object.assign(Object.create(HouseplanEditorRuntime.prototype),{host,_drawEdgeNodes:new Map()});
 }

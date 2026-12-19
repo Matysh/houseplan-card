@@ -8,7 +8,7 @@ import { declump, contentUrl } from './logic';
 import type { ServerConfig, SpaceModel, RoomCfg, DevItem } from './types';
 import { boxCorners, normalizeAngle } from './editors/decor/geometry';
 import { canonicalColumnAngle } from './physical-geometry';
-import { gridVisualScale } from './grid-scale';
+import { GRID_IMPERIAL_CELL_CM, gridVisualScale } from './grid-scale';
 import { stairList, stairOutline } from './stairs';
 import { CANVAS_LIMIT, GRID_N, GRID_PITCH, NORM_W } from './canvas-constants';
 import { graphViewSpace } from './plan-graph-view';
@@ -552,21 +552,33 @@ export function iconCqw(
   return (iconPct * iconUnit(space) * k) / w;
 }
 
-/** Grid step multipliers offered to the adaptive grid (docs/CANVAS.md §7). */
-export const GRID_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+/** Integer fallback for a snap step with no nearby round display division. */
+export const GRID_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+const METRIC_GRID_CM = [0.1, 0.5, 1, 5, 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000];
+const IMPERIAL_GRID_CM = [1/16, 1/8, 1/4, 1/2, 1, 3, 6, 12, 60, 120, 600, 1200, 6000, 12000, 60000]
+  .map(inches => inches * GRID_IMPERIAL_CELL_CM);
 
 /**
- * Adaptive grid density: which multiple of the base pitch is still legible
- * at the current scale, and which coarser one carries the accent dots.
- * `null` = even the coarsest step is sub-pixel, draw no grid at all.
+ * Both SVG periods count whole snap steps from the same origin. Zoom changes
+ * only which dots are painted, never the pitch used by the editor.
  */
 export function gridLevels(
-  pitch: number, pxPerUnit: number, minPx = 7,
+  pitch: number, pxPerUnit: number, minPx = 7, snapCm = 1, imperial = false,
 ): { fine: number; coarse: number } | null {
-  if (!(pitch > 0) || !(pxPerUnit > 0) || !Number.isFinite(pxPerUnit)) return null;
-  const fine = GRID_STEPS.find((m) => pitch * m * pxPerUnit >= minPx);
-  if (fine === undefined) return null;
-  const coarse = GRID_STEPS.find((m) => m >= fine * 5) ?? fine * 5;
+  if (![pitch, pxPerUnit, minPx, snapCm].every(n => Number.isFinite(n) && n > 0)) return null;
+  const stepPx = pitch * pxPerUnit;
+  const fallback = GRID_STEPS.find(n => n * stepPx >= minPx);
+  if (!fallback || !Number.isFinite(stepPx)) return null;
+
+  // Prefer round distances, but never round an off-lattice dot onto a step.
+  const divisions = (imperial ? IMPERIAL_GRID_CM : METRIC_GRID_CM)
+    .map(cm => cm / snapCm)
+    .filter(n => Math.abs(n - Math.round(n)) <= Number.EPSILON * n * 4)
+    .map(Math.round);
+  const fine = fallback === 1 ? 1
+    : divisions.find(n => n * stepPx >= minPx && n * stepPx <= 5 * minPx) ?? fallback;
+  // The accent tile contains a repeating minor pattern. Its edges must align.
+  const coarse = divisions.find(n => n >= fine * 4 && n <= fine * 10 && n % fine === 0) ?? fine * 5;
   return { fine, coarse };
 }
 

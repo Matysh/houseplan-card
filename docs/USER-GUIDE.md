@@ -218,6 +218,12 @@ lovelace:
 1. Add a space with **+**, or import Home Assistant floors.
 2. Upload SVG/PNG/JPG/WebP, reuse an uploaded plan, or choose no image.
 3. Check your preferred measurement units. The plan keeps the same physical size in metric and imperial units.
+   Use **Snap step** beside zoom in Plan, Devices or Background to choose how far
+   to move or draw (1 mm to 1 m, or 1/16 inch to 3 feet). The default is 1 cm
+   or 1 inch. This browser remembers the choice for your user across spaces,
+   separately for metric and imperial units. Zoom may hide some grid dots;
+   it never changes the step. Exact endpoints and contacts take priority.
+   Numeric fields are not rounded to the selected step.
 4. In Plan choose **Walls**, draw the boundary, then click its first point to
    close the first room face.
 5. Name the room and bind it to an HA area, or use **No area**.
@@ -686,7 +692,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 #### Moving walls and openings with arrow keys
 
-&emsp;&emsp;In **Select**, arrow keys move the selected free independent wall by one current grid cell. Both endpoints and hosted openings move together. A wall connected to another wall or room stays fixed; the command keeps junctions and neighbours intact.
+&emsp;&emsp;In **Select**, arrow keys move the selected free independent wall by one selected snap step. Both endpoints and hosted openings move together. A wall connected to another wall or room stays fixed; the command keeps junctions and neighbours intact.
 
 &emsp;&emsp;A selected opening moves one cell along its existing wall. Left/Right work on a horizontal or mostly horizontal host; Up/Down work on a mostly vertical host. At 45°, Left/Right work and the other pair does nothing. Right/Down point right and down regardless of endpoint order. An opening stays fixed if the complete step would cross an end or another opening.
 
@@ -1034,7 +1040,7 @@ To edit a saved floor, open that space’s settings and select **Edit with AI**.
 
 ### Device editor
 
-&emsp;&emsp;Arrow keys move the selected marker one current grid cell from its visible position, preserving its grid offset; `Shift` does not accelerate the step. Only the selected member of a contact group moves; the other visible anchors stay fixed. An invalid complete step does nothing. Each accepted press has its own **Undo/Redo** step. Focused inputs, dialogs and controls keep their native arrow action.
+&emsp;&emsp;Arrow keys move the selected marker one selected snap step from its visible position, preserving its grid offset; `Shift` does not accelerate the step. Only the selected member of a contact group moves; the other visible anchors stay fixed. An invalid complete step does nothing. Each accepted press has its own **Undo/Redo** step. Focused inputs, dialogs and controls keep their native arrow action.
 
 &emsp;&emsp;This does not edit drawn LED geometry.
 
@@ -1614,7 +1620,7 @@ If you remove a marker and the target has no remaining placement, its signal is 
 
 &emsp;&emsp;Cancelling its move, resize or rotation restores the normal cursor immediately; you can start another drag without waiting for a Home Assistant update.
 
-&emsp;&emsp;New shapes are at least half a grid cell. The created object stays selected. Arrow keys in **Select** move the chosen decor by exactly one current grid cell without re-running wall/decor magnetism; `Shift` does not accelerate the step, and each press is one Undo command. The backdrop is fully opaque outside this editor and at 0.5 opacity here unless Backdrop itself is selected.
+&emsp;&emsp;New shapes respect their minimum physical size. The created object stays selected. Arrow keys in **Select** move the chosen decor by exactly one selected snap step without re-running wall/decor magnetism; `Shift` does not accelerate the step, and each press is one Undo command. The backdrop is fully opaque outside this editor and at 0.5 opacity here unless Backdrop itself is selected.
 
 &emsp;&emsp;The main toolbar colour applies only to new objects; selecting an existing object's colour makes it the next default without recolouring other objects. Outline and text sizes are physical centimetres/inches, so zoom changes their on-screen width consistently rather than changing the saved line weight.
 

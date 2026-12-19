@@ -5,7 +5,7 @@
  * x (`v`), equal within 1e-6 plan units, never an angle — with one step
  * d > 0, and no other marker of that line within 2d past either end. Its two
  * TARGETS lie one step past the ends: E + d·u. A target counts only when the
- * card's own grid rounding leaves it in place (a node) and it is on the
+ * card's canonicalization leaves it in place and it is on the
  * canvas, so the shown point is exactly the stored one and both gaps stay
  * equal after saving.
  *
@@ -33,7 +33,7 @@ export const SPACING_R_IN = 6;
 export const SPACING_R_OUT = 10;
 
 export interface SpacingMarker { x: number; y: number }
-/** A grid-rounded point: what the card stores (`p`) and where it is drawn. */
+/** A resolved point: what the card stores (`p`) and where it is drawn. */
 export interface SpacingPlaced<P> { p: P; x: number; y: number }
 
 export interface SpacingTarget<P = unknown> {
@@ -41,7 +41,7 @@ export interface SpacingTarget<P = unknown> {
   axis: 'h' | 'v';
   /** The shared coordinate of the row: y of an `h` row, x of a `v` row. */
   line: number;
-  /** The target point as rounded by the card: a node, bit-exact. */
+  /** The target point as stored by the card. */
   x: number;
   y: number;
   p: P;
@@ -140,13 +140,15 @@ export class SpacingMagnet<P> {
     private readonly place: (x: number, y: number) => SpacingPlaced<P>,
     /** Half the marker shell, plan units: the dimension line clears it. */
     readonly clear = 0,
+    /** Existing rows need not belong to the moving object's step lattice. */
+    private readonly targetPlacement = place,
   ) {}
 
   /** The one final point for a raw point; `px`/`py` — CSS px per plan unit. */
   resolve(x: number, y: number, px: number, py: number): P {
     if (!this.targets) {
       this.builds++;
-      this.targets = spacingTargets(this.markers, this.place);
+      this.targets = spacingTargets(this.markers, this.targetPlacement);
     }
     this.queries++;
     this.scale = px;
@@ -168,7 +170,7 @@ export class SpacingMagnet<P> {
         best = t;
         bestPx = dist;
       }
-      // targets and the grid point are rounded by one function: the same node is bit-identical
+      // The target and free fallback share the writer's canonicalization.
       if (t.x === grid.x && t.y === grid.y) onGrid.push(t);
     }
     if (!keep) this.held = best;

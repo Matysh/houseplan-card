@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy as copy
 import math as math
+from fractions import Fraction
 from typing import Any as Any
 
 from .constants import CANVAS_LIMIT
@@ -20,6 +21,7 @@ from .opening_orientation import opening_axis_rotation as opening_axis_rotation
 from .opening_orientation import (
     transport_opening_orientations as transport_opening_orientations,
 )
+from .plan_graph_exact import ExactPoint, read_source_point
 from .wall_segment_model import _wall_key as _wall_key
 from .wall_segment_model import commit_wall_segment_model as commit_wall_segment_model
 
@@ -155,7 +157,34 @@ def _point(value):
     return value
 
 
-def move_node_space(source: dict[str, Any], intent: dict[str, Any], *, graph_index=None) -> dict[str, Any]:
+# Every allowed step is an integer multiple of 1 mm or 1/16 inch. Both
+# components must use the SAME family and origin. The preference is not part
+# of a write; the graph only records the exact resulting coordinate.
+_PITCHES = (Fraction(1, 2400), Fraction(127, 192000))
+
+
+def _snap_target(origin: ExactPoint, target: list[float]) -> ExactPoint | None:
+    """Recover only arithmetic noise in numeric intents, never stored q data."""
+    for pitch in _PITCHES:
+        for relative in (False, True):
+            coordinates = []
+            for old, value in zip((origin.x, origin.y), target, strict=True):
+                if float(old) == value:
+                    coordinates.append(old)
+                    continue
+                base = old if relative else Fraction(0)
+                index = round((value - float(base)) / float(pitch))
+                coordinate = base + index * pitch
+                if abs(float(coordinate) - value) > 4 * math.ulp(1.0) * max(1, abs(value), abs(float(base))):
+                    break
+                coordinates.append(coordinate)
+            if len(coordinates) == 2:
+                return ExactPoint(*coordinates)
+    return None
+
+
+def move_node_space(source: dict[str, Any], intent: dict[str, Any], *, graph_index=None,
+                    exact_move: tuple[ExactPoint, ExactPoint] | None = None) -> dict[str, Any]:
     """Apply only the proven incident edit. Foreign records are copied intact."""
     if set(intent) != {"point", "target", "axis", "split_ids"}:
         raise NodeMoveError()
@@ -182,7 +211,18 @@ def move_node_space(source: dict[str, Any], intent: dict[str, Any], *, graph_ind
     incident, axes, passing = _classify(walls, p)
     if _same(p, target):
         return copy.deepcopy(source)
-    on_grid = all(abs(v / GRID - math.floor(v / GRID + 0.5)) <= 0.0001 for v in target)
+    if source.get("coordinate_version") == 1:
+        if exact_move is None:
+            on_grid = _snap_target(read_source_point(p), target) is not None
+        else:
+            start, end = exact_move
+            on_grid = any(
+                all(new == old or ((new - (old if relative else 0)) / pitch).denominator == 1
+                    for old, new in ((start.x, end.x), (start.y, end.y)))
+                for pitch in _PITCHES for relative in (False, True)
+            )
+    else:
+        on_grid = all(abs(v / GRID - math.floor(v / GRID + 0.5)) <= 0.0001 for v in target)
     constrained = any(abs(_cross(_sub(target, p), a["direction"])) <= EPS for a in axes) \
         or any(not _same(end, p) and (abs(end[0] - target[0]) <= EPS or abs(end[1] - target[1]) <= EPS)
                for w in incident for end in [w["a"], w["b"]])

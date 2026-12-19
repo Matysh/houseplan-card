@@ -20,6 +20,49 @@ def node_at(space, point):
     return next(n["id"] for n in space["plan_graph"]["nodes"] if decode_point(n["p"]) == read_source_point(point))
 
 
+@pytest.mark.parametrize("cm", ["0.1", "0.5", "1", "5", "10", "25", "50", "100",
+                               "0.15875", "0.3175", "0.635", "1.27", "2.54", "5.08", "15.24", "30.48", "60.96", "91.44"])
+def test_1844_free_move_matches_exact_wire_and_replays_both_directions(cm):
+    from custom_components.houseplan.plan_graph_exact import ExactPoint, encode_point, to_numbers
+
+    before = config([{"id": "a", "a": [0, 0], "b": [1, 0], "cm": 10}])
+    space = before["spaces"][0]
+    space.update(coordinate_version=1, cell_cm=1)
+    step = Fraction(cm) / 240
+    expected = ExactPoint(-step, step)
+    identity = node_at(space, [0, 0])
+    intent = {"node_id": identity, "point": [0, 0], "target": to_numbers(expected), "axis": None, "split_ids": {}}
+    after = node_move_candidate(before, "s", intent)
+    exact = {**intent, "target_p": encode_point(expected)}
+    assert node_move_candidate(before, "s", exact) == after
+    graph = after["spaces"][0]["plan_graph"]
+    assert next(n["p"] for n in graph["nodes"] if n["id"] == identity) == exact["target_p"]
+    restored = node_move_candidate(after, "s", exact, "undo", space)
+    assert restored == before
+    assert node_move_candidate(restored, "s", exact) == after
+
+
+def test_1844_relative_move_preserves_off_grid_origin_and_rejects_forged_target():
+    from custom_components.houseplan.plan_graph_exact import ExactPoint, encode_point, to_numbers
+
+    point = [.123456, -.234567]
+    before = config([{"id": "a", "a": point, "b": [1, 0], "cm": 10}])
+    space = before["spaces"][0]
+    space.update(coordinate_version=1, cell_cm=1)
+    identity = node_at(space, point)
+    origin = read_source_point(point)
+    expected = ExactPoint(origin.x + Fraction(1, 2400), origin.y)
+    intent = {"node_id": identity, "point": point, "target": to_numbers(expected), "axis": None, "split_ids": {}}
+    after = node_move_candidate(before, "s", intent)
+    assert next(n["p"] for n in after["spaces"][0]["plan_graph"]["nodes"] if n["id"] == identity) == encode_point(expected)
+    for bad in (ExactPoint(Fraction(1, 2400), Fraction(127, 12000)),
+                ExactPoint(expected.x + Fraction(1, 10**30), expected.y)):
+        with pytest.raises(NodeMoveError):
+            node_move_candidate(before, "s", {**intent, "target": to_numbers(bad), "target_p": encode_point(bad)})
+    with pytest.raises(NodeMoveError):
+        node_move_candidate(before, "s", {**intent, "target_p": ["l", "10", "10"]})
+
+
 def test_endpoint_move_and_exact_current_undo():
     before = config([{"id": "a", "a": [0, 0], "b": [1, 0], "cm": 10}])
     space = before["spaces"][0]
