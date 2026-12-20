@@ -19,6 +19,12 @@ for (const file of files) {
     if (document.errors.length) throw Error(`${file}: ${document.errors.map(error => error.message).join('; ')}`);
   }
 }
-const typescript = files.filter(file => extname(file) === '.ts');
+const converterEntry = 'scripts/sh3d-convert/geometry-entry.ts';
+// This adapter is bundled from the browser TypeScript project. Checking its
+// dependency graph as NodeNext rejects legitimate extensionless product imports.
+if (files.includes(converterEntry) || files.includes('scripts/sh3d-convert/tsconfig.json'))
+  run(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit', '--incremental', 'false',
+    '-p', 'scripts/sh3d-convert/tsconfig.json']);
+const typescript = files.filter(file => extname(file) === '.ts' && file !== converterEntry);
 if (typescript.length) run(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit', '--skipLibCheck', '--target', 'es2022', '--module', 'nodenext', '--moduleResolution', 'nodenext', ...typescript]);
 console.log(`Syntax/types: ${files.length} changed files`);
