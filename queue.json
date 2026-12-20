@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47840,
+  "revision": 47841,
   "nextTicket": 1116,
   "nextFence": 1112,
   "tasks": {
@@ -7725,154 +7725,26 @@
     },
     "1878": {
       "issue": 1878,
+      "branch": "codex/1878-opening-and-corpus-smoke-fixtures",
       "track": "show",
       "layer": "product",
-      "branch": "codex/1878-opening-and-corpus-smoke-fixtures",
-      "materialSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
-      "ownerAssigned": false,
-      "ownerDecision": null,
-      "ticket": 1111,
-      "queued": false,
-      "status": "S7-code-review",
-      "readyAt": 1797779918736,
-      "reviewEntry": 2,
-      "patchId": "4615cb7fe46139cf9b06dc7c68bba56e2cc5d861",
-      "changedFiles": [
-        "demo/helpers/opening-hit.mjs",
-        "demo/smoke_geometry_corpus.mjs",
-        "demo/smoke_opening_features.mjs"
-      ],
-      "s6": {
-        "id": "20261220T153558099-247eb7c5",
-        "name": "Тесты для задачи #1878 (перед ревью)",
-        "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T153558099-247eb7c5/report.json",
-        "materialSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
-        "status": "passed",
-        "finishedAt": "2026-12-20T15:37:26.361Z",
-        "execution": "wsl",
-        "failures": []
-      },
-      "reviewRound": 2,
-      "notice": {
-        "key": "1:review-findings",
-        "reason": "review-findings",
-        "status": "delivered",
-        "fromStatus": "S7-code-review",
-        "at": 1797779133656,
-        "entry": 1,
-        "requestId": "review:1878:1:7b454d9d315044a4d9233e9f93ca4d3a766587c2:eae589f720d30833bd085b6c163a11bb9c7cf030",
-        "transitionConfirmed": true
-      },
+      "status": "S8-merged",
+      "expectedBase": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
+      "mergedSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
+      "mergedAt": 1797781333640,
+      "mergedFromStatus": "S7-code-review",
+      "branchDeleted": true,
+      "removedToRelease": false,
       "reviewRequest": "review:1878:2:4615cb7fe46139cf9b06dc7c68bba56e2cc5d861:fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-      "reviewMaterial": {
-        "materialSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
-        "expectedBase": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-        "patchId": "4615cb7fe46139cf9b06dc7c68bba56e2cc5d861"
+      "completion": {
+        "status": "pending",
+        "labels": false,
+        "milestone": false,
+        "comment": false
       },
-      "reviewRetry": {
-        "requestId": "review:1878:2:4615cb7fe46139cf9b06dc7c68bba56e2cc5d861:fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-        "eventId": "github:50644960960:1:tick:0:review-retry",
-        "at": 1797781096868,
-        "runId": null,
-        "runAttempt": null
-      },
-      "review": {
-        "version": 1,
-        "issue": 1878,
-        "requestId": "review:1878:2:4615cb7fe46139cf9b06dc7c68bba56e2cc5d861:fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-        "kind": "code",
-        "base": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-        "materialSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
-        "patchId": "4615cb7fe46139cf9b06dc7c68bba56e2cc5d861",
-        "workflowRunId": 50644999766,
-        "workflowRunAttempt": 1,
-        "materialDigest": "e8fd3525dbb8cf2eb8994e6beb9486754e6605ec58293d9973b18922e01576a0",
-        "verdict": "accepted",
-        "model": "claude-opus-5-5",
-        "report": {
-          "verdict": "accept",
-          "summary": "Блокер прошлого раунда закрыт. Теперь браузерный тест корпуса #560 (`smoke_geometry_corpus`) действительно доходит до ресайза и это доказывает. Указатель сдвигается по нормали выбранного ребра. После `waitForWrites` отдельная проверка `corpus.c2.resize_saved_exactly_5cm` убеждается, что угол ребра в сохранённом `_serverCfg` сместился ровно на 5 см по этой нормали. Если жест закончится `no-op` или будет отклонён, проверка покраснеет. Поэтому оракул `thickness_survives_resize` больше не может пройти впустую. Оба улучшения из прошлого отчёта тоже выполнены: шаг 5 см выбирается через настоящий `select` до входа в инструмент ресайза, а `pointer()` и `rendered()` берут конкретный `svg.plan-svg[data-hp=\"stage\"]`. Сценарий створок не менялся с прошлого раунда, где его уже признали корректным. Продукт, эталоны и числовой корпус не тронуты. Прогон S6 на `8487a990` зелёный, в нём выполнялась новая проверка фиксации жеста. Препятствий для принятия нет.",
-          "understanding": "Задача: вернуть в stable-прогон два браузерных сценария, которые после перехода мока на текущий формат координат (v1) перестали доходить до проверяемых действий.\n\nРаунд 1 вернул работу из-за одного блокера. В корпусе #560 указатель двигался только по X, а у первой разрешённой ручки могло быть горизонтальное ребро. Жест тогда заканчивался `no-op`, а сравнение набора толщин всё равно проходило. Кроме того, предлагались два улучшения: выбирать шаг привязки до начала жеста и брать конкретный SVG плана.\n\nЧто изменил коммит `8487a990` («Prove corpus resize along the native edge normal»):\n- цель берётся из первой разрешённой ручки вместе с `data-room` и `data-edge`. По полигону комнаты из `_serverCfg` считается единичная нормаль ребра `[(a.y-b.y)/L, (b.x-a.x)/L]`;\n- указатель уходит на 5·1000/240 единиц плана вдоль этой нормали;\n- после `pointerup` тест ждёт записи (`__hpTest.waitForWrites`) и сравнивает угол `poly[edge]` до и после. Проекция смещения на нормаль, переведённая в см (×240), должна равняться 5;\n- `selectOption('5')` перенесён до `enter('resize')`;\n- в `pointer()` и `rendered()` используется `svg.plan-svg[data-hp=\"stage\"]`.\n\nЧто разобрано по исходникам:\n- порядок и атрибуты ручек в `_renderResizeLayer` (`houseplan-editor-runtime.ts:4005-4027`: `data-room`, `data-edge=i`, `cx/cy` — середина ребра);\n- `_rszRooms` и `coalesceResizeRooms` (`resize.ts:134-162`): индекс ребра ручки относится к полигону после слияния коллинеарных рёбер;\n- квадратный холст `_spaceH = NORM_W` (`houseplan-card.ts:11266`): направление нормали в нормализованных координатах совпадает с направлением в координатах рендера;\n- `move` и `finish` контроллера (`resize-controller.ts:171-269`): смещение по нормали, исходы `no-op` и `rejected`;\n- разметка `select[data-field=\"snap-step\"]` (`houseplan-card.ts:11209-11221`): есть только вне режима просмотра;\n- `check` в `demo/serve.mjs:71-76`: провал записывается в `_failures`;\n- фикстура `c2-t-junction-thicknesses.json`.",
-          "analysis": [
-            {
-              "topic": "Закрытие блокера: доказательство, что ресайз зафиксирован",
-              "assessment": "Исправлено по существу. Новая проверка выполняется после `waitForWrites` и читает сохранённый `_serverCfg`. Она требует смещения угла ребра ровно на +5 см по выбранной нормали. Все исходы без изменения геометрии теперь проваливают тест: `no-op` (`finish`, когда `!wantedCommit`), `rejected` по `stale-snapshot`/`invalid-topology`/`wall-records` и откат через `_projectionRejected`. При них смещение равно 0. Ложно-зелёный путь из прошлого раунда (горизонтальное ребро при движении по X) тоже закрыт: движение строится вдоль нормали ребра, а не по оси. Знак нормали неважен, потому что и сдвиг, и замер идут по одному вектору. Для первой вероятной ручки (`c2-nw`, ребро 0) нормаль (0,1) направлена внутрь комнаты высотой 150 см, сжатие на 5 см законно. Если комната не найдена, `.find(...)[1]` бросит исключение, и прогон тоже упадёт. Значит, и этот путь не даёт зелёного результата.",
-              "evidence": "`demo/smoke_geometry_corpus.mjs:135-162`; `src/resize-controller.ts:191-201, 245-269`; фикстура `test/fixtures/560-corpus/c2-t-junction-thicknesses.json:8-36`; прогон S6 `20261220T153558099-247eb7c5` на `8487a990`, статус passed."
-            },
-            {
-              "topic": "Соответствие индекса ребра ручки и полигона в _serverCfg",
-              "assessment": "Ручка нумерует рёбра по полигону после `coalesceResizeRooms`, а тест берёт `poly[edge]` из `_serverCfg`. В общем случае индексы могут разойтись: слияние срабатывает, если у комнаты `wall_ids.length === poly.length`, и удаляет коллинеарные вершины. В этой фикстуре слияние затрагивает только `c2-east`: удаляется её последняя вершина (индекс 4, точка (0.125,0.125)), поэтому рёбра 0–3 совпадают по углу `poly[i]` и направлению. Если бы индексы разошлись, тест покраснел бы, а не позеленел ложно: смещение выбранного угла по чужой нормали почти наверняка не равно 5 см. Для текущей фикстуры это приемлемо.",
-              "evidence": "`src/resize.ts:134-162`; `src/houseplan-editor-runtime.ts:3363-3375, 4007-4015`; `c2-east.poly` и `wall_ids` по 5 элементов в фикстуре (строки 67-99)."
-            },
-            {
-              "topic": "Шаг 5 см и выбор SVG плана (улучшения прошлого раунда)",
-              "assessment": "Оба выполнены. `selectOption('5')` стоит после `enter('plan')`, где `select` уже отрисован (вне режима view), и до `enter('resize')`. Поэтому разрешённость ручки (`_rszResolution` кэшируется по `_snapPitch`), `session.options.step` из `begin` и привязка в `move` считаются при одном и том же шаге. `pointer()` и `rendered()` берут `svg.plan-svg[data-hp=\"stage\"]`. Оговорка: смещение указателя ровно на 5 см даёт 5 см и при шаге 1 см, так что проверка фиксации сама не доказывает, что действует именно шаг 5 см. Шаг выставляется штатным `change`, и требование задачи этим выполнено, но см. улучшение.",
-              "evidence": "`demo/smoke_geometry_corpus.mjs:62, 98, 115, 129-130, 151-152`; `src/houseplan-card.ts:11202-11221`; `src/houseplan-editor-runtime.ts:3428-3442`."
-            },
-            {
-              "topic": "Сценарий створок",
-              "assessment": "С прошлого раунда не менялся, где его признали корректным. Фикстура проецируется в v1 через `projectViewPlanPair`, после «Вписать всё» используется hit-test по собственному `.op-hit`, затем реальный `dblclick`. Проверки створок, записей, Undo и Redo сохранены. Новых рисков нет.",
-              "evidence": "`demo/smoke_opening_features.mjs:10-21, 40-50`; `demo/helpers/opening-hit.mjs:3-17`."
-            },
-            {
-              "topic": "Границы изменения",
-              "assessment": "Изменены только три файла в `demo/`. Продукт, эталоны, архивные JSON корпуса и `test/geometry-corpus.test.mjs` не тронуты. Оракул набора толщин по-прежнему берётся из самой фикстуры. Это соответствует ограничениям задачи.",
-              "evidence": "Список changedFiles: `demo/helpers/opening-hit.mjs`, `demo/smoke_geometry_corpus.mjs`, `demo/smoke_opening_features.mjs`; `demo/smoke_geometry_corpus.mjs:124-127`."
-            }
-          ],
-          "blockers": [],
-          "improvements": [
-            "Чтобы проверка доказывала и сам шаг 5 см, можно сдвигать указатель на величину не кратную шагу, например на 6–7 см вдоль нормали, и по-прежнему ожидать ровно 5 см (`demo/smoke_geometry_corpus.mjs:151-162`). Сейчас смещение ровно на 5 см даёт тот же результат и при шаге 1 см. Цена — изменение одной константы и комментария.",
-            "Нормаль и угол ребра брать из полигона, по которому нумеруются ручки (`window.__card._editor._rszRooms()` или эквивалент), а не из `_serverCfg.rooms[].poly` (`demo/smoke_geometry_corpus.mjs:139-144, 159-160`). Тогда тест не будет зависеть от того, совпадают ли индексы после `coalesceResizeRooms`. Сейчас для фикстуры c2 они совпадают, а при расхождении тест упадёт, а не позеленеет ложно, так что это только повышение устойчивости."
-          ],
-          "boundaries": "Тесты, сборку и браузерные сценарии я не запускал: по правилам S7 ревью только читает исходники. Как доказательство S6 использован прогон «Тесты для задачи #1878 (перед ревью)» `20261220T153558099-247eb7c5`: статус passed, материал `8487a990`, failures пусты. Содержимое `report.json` недоступно, поэтому фактические числа (какая ручка выбрана первой, полученное смещение) я не видел. Вывод о том, что проверка `resize_saved_exactly_5cm` выполнялась и прошла, основан на зелёном статусе прогона. Совпадение индексов рёбер и направление нормали для c2 выведены из исходников (`coalesceResizeRooms`, `_renderResizeLayer`, `_spaceH`) и фикстуры, а не из живого DOM. Контекст исполнителя не предоставлен, отдельного описания «замечание → исправление» нет. Соответствие исправлений прошлому отчёту установлено по diff и коммиту `8487a990`."
-        },
-        "usage": {
-          "input_tokens": 28,
-          "cache_creation_input_tokens": 69452,
-          "cache_read_input_tokens": 641643,
-          "output_tokens": 10856,
-          "output_tokens_details": {
-            "thinking_tokens": 4243
-          },
-          "server_tool_use": {
-            "web_search_requests": 0,
-            "web_fetch_requests": 0
-          },
-          "service_tier": "standard",
-          "cache_creation": {
-            "ephemeral_1h_input_tokens": 69452,
-            "ephemeral_5m_input_tokens": 0
-          },
-          "inference_geo": "global",
-          "iterations": [],
-          "speed": "standard",
-          "fallback_credit": null
-        },
-        "markdown": "# Код-ревью — принято\n\n## Вывод\n\nБлокер прошлого раунда закрыт. Теперь браузерный тест корпуса #560 (`smoke_geometry_corpus`) действительно доходит до ресайза и это доказывает. Указатель сдвигается по нормали выбранного ребра. После `waitForWrites` отдельная проверка `corpus.c2.resize_saved_exactly_5cm` убеждается, что угол ребра в сохранённом `_serverCfg` сместился ровно на 5 см по этой нормали. Если жест закончится `no-op` или будет отклонён, проверка покраснеет. Поэтому оракул `thickness_survives_resize` больше не может пройти впустую. Оба улучшения из прошлого отчёта тоже выполнены: шаг 5 см выбирается через настоящий `select` до входа в инструмент ресайза, а `pointer()` и `rendered()` берут конкретный `svg.plan-svg[data-hp=\"stage\"]`. Сценарий створок не менялся с прошлого раунда, где его уже признали корректным. Продукт, эталоны и числовой корпус не тронуты. Прогон S6 на `8487a990` зелёный, в нём выполнялась новая проверка фиксации жеста. Препятствий для принятия нет.\n\n## Понимание решения\n\nЗадача: вернуть в stable-прогон два браузерных сценария, которые после перехода мока на текущий формат координат (v1) перестали доходить до проверяемых действий.\n\nРаунд 1 вернул работу из-за одного блокера. В корпусе #560 указатель двигался только по X, а у первой разрешённой ручки могло быть горизонтальное ребро. Жест тогда заканчивался `no-op`, а сравнение набора толщин всё равно проходило. Кроме того, предлагались два улучшения: выбирать шаг привязки до начала жеста и брать конкретный SVG плана.\n\nЧто изменил коммит `8487a990` («Prove corpus resize along the native edge normal»):\n- цель берётся из первой разрешённой ручки вместе с `data-room` и `data-edge`. По полигону комнаты из `_serverCfg` считается единичная нормаль ребра `[(a.y-b.y)/L, (b.x-a.x)/L]`;\n- указатель уходит на 5·1000/240 единиц плана вдоль этой нормали;\n- после `pointerup` тест ждёт записи (`__hpTest.waitForWrites`) и сравнивает угол `poly[edge]` до и после. Проекция смещения на нормаль, переведённая в см (×240), должна равняться 5;\n- `selectOption('5')` перенесён до `enter('resize')`;\n- в `pointer()` и `rendered()` используется `svg.plan-svg[data-hp=\"stage\"]`.\n\nЧто разобрано по исходникам:\n- порядок и атрибуты ручек в `_renderResizeLayer` (`houseplan-editor-runtime.ts:4005-4027`: `data-room`, `data-edge=i`, `cx/cy` — середина ребра);\n- `_rszRooms` и `coalesceResizeRooms` (`resize.ts:134-162`): индекс ребра ручки относится к полигону после слияния коллинеарных рёбер;\n- квадратный холст `_spaceH = NORM_W` (`houseplan-card.ts:11266`): направление нормали в нормализованных координатах совпадает с направлением в координатах рендера;\n- `move` и `finish` контроллера (`resize-controller.ts:171-269`): смещение по нормали, исходы `no-op` и `rejected`;\n- разметка `select[data-field=\"snap-step\"]` (`houseplan-card.ts:11209-11221`): есть только вне режима просмотра;\n- `check` в `demo/serve.mjs:71-76`: провал записывается в `_failures`;\n- фикстура `c2-t-junction-thicknesses.json`.\n\n## Разбор решения\n\n### Закрытие блокера: доказательство, что ресайз зафиксирован\n\nИсправлено по существу. Новая проверка выполняется после `waitForWrites` и читает сохранённый `_serverCfg`. Она требует смещения угла ребра ровно на +5 см по выбранной нормали. Все исходы без изменения геометрии теперь проваливают тест: `no-op` (`finish`, когда `!wantedCommit`), `rejected` по `stale-snapshot`/`invalid-topology`/`wall-records` и откат через `_projectionRejected`. При них смещение равно 0. Ложно-зелёный путь из прошлого раунда (горизонтальное ребро при движении по X) тоже закрыт: движение строится вдоль нормали ребра, а не по оси. Знак нормали неважен, потому что и сдвиг, и замер идут по одному вектору. Для первой вероятной ручки (`c2-nw`, ребро 0) нормаль (0,1) направлена внутрь комнаты высотой 150 см, сжатие на 5 см законно. Если комната не найдена, `.find(...)[1]` бросит исключение, и прогон тоже упадёт. Значит, и этот путь не даёт зелёного результата.\n\nОснование: `demo/smoke_geometry_corpus.mjs:135-162`; `src/resize-controller.ts:191-201, 245-269`; фикстура `test/fixtures/560-corpus/c2-t-junction-thicknesses.json:8-36`; прогон S6 `20261220T153558099-247eb7c5` на `8487a990`, статус passed.\n\n### Соответствие индекса ребра ручки и полигона в _serverCfg\n\nРучка нумерует рёбра по полигону после `coalesceResizeRooms`, а тест берёт `poly[edge]` из `_serverCfg`. В общем случае индексы могут разойтись: слияние срабатывает, если у комнаты `wall_ids.length === poly.length`, и удаляет коллинеарные вершины. В этой фикстуре слияние затрагивает только `c2-east`: удаляется её последняя вершина (индекс 4, точка (0.125,0.125)), поэтому рёбра 0–3 совпадают по углу `poly[i]` и направлению. Если бы индексы разошлись, тест покраснел бы, а не позеленел ложно: смещение выбранного угла по чужой нормали почти наверняка не равно 5 см. Для текущей фикстуры это приемлемо.\n\nОснование: `src/resize.ts:134-162`; `src/houseplan-editor-runtime.ts:3363-3375, 4007-4015`; `c2-east.poly` и `wall_ids` по 5 элементов в фикстуре (строки 67-99).\n\n### Шаг 5 см и выбор SVG плана (улучшения прошлого раунда)\n\nОба выполнены. `selectOption('5')` стоит после `enter('plan')`, где `select` уже отрисован (вне режима view), и до `enter('resize')`. Поэтому разрешённость ручки (`_rszResolution` кэшируется по `_snapPitch`), `session.options.step` из `begin` и привязка в `move` считаются при одном и том же шаге. `pointer()` и `rendered()` берут `svg.plan-svg[data-hp=\"stage\"]`. Оговорка: смещение указателя ровно на 5 см даёт 5 см и при шаге 1 см, так что проверка фиксации сама не доказывает, что действует именно шаг 5 см. Шаг выставляется штатным `change`, и требование задачи этим выполнено, но см. улучшение.\n\nОснование: `demo/smoke_geometry_corpus.mjs:62, 98, 115, 129-130, 151-152`; `src/houseplan-card.ts:11202-11221`; `src/houseplan-editor-runtime.ts:3428-3442`.\n\n### Сценарий створок\n\nС прошлого раунда не менялся, где его признали корректным. Фикстура проецируется в v1 через `projectViewPlanPair`, после «Вписать всё» используется hit-test по собственному `.op-hit`, затем реальный `dblclick`. Проверки створок, записей, Undo и Redo сохранены. Новых рисков нет.\n\nОснование: `demo/smoke_opening_features.mjs:10-21, 40-50`; `demo/helpers/opening-hit.mjs:3-17`.\n\n### Границы изменения\n\nИзменены только три файла в `demo/`. Продукт, эталоны, архивные JSON корпуса и `test/geometry-corpus.test.mjs` не тронуты. Оракул набора толщин по-прежнему берётся из самой фикстуры. Это соответствует ограничениям задачи.\n\nОснование: Список changedFiles: `demo/helpers/opening-hit.mjs`, `demo/smoke_geometry_corpus.mjs`, `demo/smoke_opening_features.mjs`; `demo/smoke_geometry_corpus.mjs:124-127`.\n\n## Блокеры\n\nНет.\n\n## Возможные улучшения\n\n- Чтобы проверка доказывала и сам шаг 5 см, можно сдвигать указатель на величину не кратную шагу, например на 6–7 см вдоль нормали, и по-прежнему ожидать ровно 5 см (`demo/smoke_geometry_corpus.mjs:151-162`). Сейчас смещение ровно на 5 см даёт тот же результат и при шаге 1 см. Цена — изменение одной константы и комментария.\n- Нормаль и угол ребра брать из полигона, по которому нумеруются ручки (`window.__card._editor._rszRooms()` или эквивалент), а не из `_serverCfg.rooms[].poly` (`demo/smoke_geometry_corpus.mjs:139-144, 159-160`). Тогда тест не будет зависеть от того, совпадают ли индексы после `coalesceResizeRooms`. Сейчас для фикстуры c2 они совпадают, а при расхождении тест упадёт, а не позеленеет ложно, так что это только повышение устойчивости.\n\n## Границы анализа\n\nТесты, сборку и браузерные сценарии я не запускал: по правилам S7 ревью только читает исходники. Как доказательство S6 использован прогон «Тесты для задачи #1878 (перед ревью)» `20261220T153558099-247eb7c5`: статус passed, материал `8487a990`, failures пусты. Содержимое `report.json` недоступно, поэтому фактические числа (какая ручка выбрана первой, полученное смещение) я не видел. Вывод о том, что проверка `resize_saved_exactly_5cm` выполнялась и прошла, основан на зелёном статусе прогона. Совпадение индексов рёбер и направление нормали для c2 выведены из исходников (`coalesceResizeRooms`, `_renderResizeLayer`, `_spaceH`) и фикстуры, а не из живого DOM. Контекст исполнителя не предоставлен, отдельного описания «замечание → исправление» нет. Соответствие исправлений прошлому отчёту установлено по diff и коммиту `8487a990`.\n\n<details>\n<summary>Материал ревью и контекст исполнителя</summary>\n\nМодель: claude-opus-5-5\n\nМатериал: fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b → 8487a990dfd901586f5d4721bf8433e7e682b354\n\n## Переданный контекст исполнителя\n\nОтдельный контекст исполнителя не предоставлен. Ревью опирается на задачу, материал и доступные результаты проверок.\n\n</details>\n",
-        "createdAt": "2026-12-20T15:41:38.797Z",
-        "authorContext": {
-          "status": "not-provided",
-          "source": {
-            "kind": "issue-body",
-            "issue": 1878,
-            "url": "https://github.com/Matysh/houseplan-card/issues/1878",
-            "heading": "Контекст исполнителя для ревью"
-          },
-          "text": ""
-        },
-        "artifactId": 17373742878,
-        "runId": 50644999766,
-        "runAttempt": 1,
-        "completedAt": "2026-12-20T15:41:43Z",
-        "reportUrl": "https://github.com/Matysh/houseplan-card/actions/runs/50644999766",
-        "runStatus": "completed",
-        "publicationPending": true,
-        "expectedBase": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b"
-      },
-      "automationError": "automation-error",
-      "automationSince": 1797781331428,
-      "automationDetail": "Independent accepted review required"
+      "devBuild": {
+        "status": "pending"
+      }
     },
     "1879": {
       "issue": 1879,
@@ -8991,19 +8863,7 @@
     1882,
     1885
   ],
-  "active": {
-    "issue": 1878,
-    "worker": "github-coordinator",
-    "token": "1111:github:50644614858:1:tick:1:admit",
-    "fence": 1111,
-    "materialSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
-    "expectedBase": "fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b",
-    "phase": "ready-to-merge",
-    "admittedAt": 1797780898957,
-    "expiresAt": 1797784927412,
-    "patchId": "4615cb7fe46139cf9b06dc7c68bba56e2cc5d861",
-    "reviewRequest": "review:1878:2:4615cb7fe46139cf9b06dc7c68bba56e2cc5d861:fa9d60b9d39b3c048ce0c6418b7dd71dedbab12b"
-  },
+  "active": null,
   "events": {
     "finish:c1dca420-2cbf-4fb0-a795-a6cc649ace3e:finish:1:synchronized": {
       "digest": "0c8970f9d926a700d7043af0f48f92ca4e79f0f1950618463e3d49a08b9ea8b5",
@@ -9093,69 +8953,9 @@
       "digest": "9909c2b290db907ca6a7cb9d73caa482ed71b29c216cf813002933b34dfbd102",
       "issue": 1877
     },
-    "finish:2f468d22-2528-42cb-92d9-43dbeff2d99d": {
-      "digest": "aa9bce949fc594cee0318effa10977dcf70d61c1fdbab4f86612d4090b5e14fd",
-      "issue": 1878
-    },
-    "finish:4d9c859d-1684-4445-85e4-7643b35c1e51:finish:3:synchronized": {
-      "digest": "948c98074dc176a4066fc47f6786fa9b93d88eaf5aae1f97cfd42b94f889de23",
-      "issue": 1878
-    },
-    "finish:f321672f-3545-4a9c-8edf-8f561e6fb5f0": {
-      "digest": "3090082301ba59c73064f582d0018b12d037d3b3631451a11990efa6eadf64e3",
-      "issue": 1878
-    },
-    "finish:4d9c859d-1684-4445-85e4-7643b35c1e51:finish:4:s6-label": {
-      "digest": "642ec37d66f1a772f7e112547e793dde5983c83f3c4c9fa62832d132a0b4e572",
-      "issue": 1878
-    },
-    "finish:4d9c859d-1684-4445-85e4-7643b35c1e51:finish:5:review-requested": {
-      "digest": "37cea4f0dda430569647f9df397087263d7b8fa90f3e0aa3b7ff58909741e6bd",
-      "issue": 1878
-    },
-    "github:50640812761:1:tick:0:review-retry": {
-      "digest": "5210876456bcc15417477e58ed8fb5971ba85873958b52e198fee7bd2ea39b41",
-      "issue": 1878
-    },
     "github:50640812761:1:completions:notice:7151cc6bd9488348630fe175a3b5dd8b4afcd2d774efa02fe925a32482cc7c47": {
       "digest": "504139a1845d2f1a2e247f4c867e0b8d3acd35ad99222a5cb2826c463243b1c8",
       "issue": 1877
-    },
-    "github:50640812761:1:completions:message:7151cc6bd9488348630fe175a3b5dd8b4afcd2d774efa02fe925a32482cc7c47": {
-      "digest": "affb09c86be171a6bf1a4aedf4b335c7aaea03618192952dc2eefa095a775626",
-      "issue": 1878
-    },
-    "github:50640812761:1:completions:message:efb3d18f18dbc024bc213517a24422dca6429e7af8b3e7b03287dd7baf90b9b2": {
-      "digest": "b185cab3c2b251d62e4e57b800e76ed4c06b22bef72d714fd304e512dcd7e0e4",
-      "issue": 1878
-    },
-    "github:50640812761:1:completions:message:60f9cefeed9e025919d505e81335ad086a1a67768f691c0dd6b47afa033620ee": {
-      "digest": "9e1ec708cb7aeb0e73f5370bc04098d91a9e5111e46496f15384ef513350e182",
-      "issue": 1878
-    },
-    "github:50640812761:1:completions:message:92ec44486e8981508639b37cfda2072825a79047e8d5afbadc9412e9bf6b8b83": {
-      "digest": "1f3a412fbbeb25c7900856166353ec8bd5bf43c17a8014106a6d32acc01723e2",
-      "issue": 1878
-    },
-    "github:50641357547:1:tick:0:review-presentation": {
-      "digest": "a4c035a7a66d3cedabfd3747ea239e6c2e1b9bf7eacafeb1ea18068f1310901e",
-      "issue": 1878
-    },
-    "github:50641357547:1:tick:0:return": {
-      "digest": "c43a1414c86b552556973713cfa8174c52bfa24f06c5aacc35dff3722dfa01bd",
-      "issue": 1878
-    },
-    "github:50641357547:1:tick:0:return-label": {
-      "digest": "c731d17d34af5f96a16607fbd6bd1b903007e83d9a3e9204e33586a19b897c99",
-      "issue": 1878
-    },
-    "github:50641357547:1:completions:report:68734162a0db913f548392e7234f5fc7036589624d8a323f093644266cfd40f4": {
-      "digest": "e0a6b4db8e233d9faad02fdeb4fac57c8d9ba0a8ac2765c148b03bf9dc7fafcd",
-      "issue": 1878
-    },
-    "github:50641357547:1:completions:metadata:849ddaa0-ddf5-4b44-971b-969406789737:task-notice:1878::": {
-      "digest": "aa707da607371ac7dd4bd13bec191b890398e90f251af3ca00ee3f8e98a8bac4",
-      "issue": 1878
     },
     "github:50642686665:1:completions:message:9a6897f675f3baacb633fd019e050b93ae928ae1683b0c1f43af7a078a25de65": {
       "digest": "d2f1a26ee3ebea4279cf1004a6f0c82526b046249249f82f9407c8a3922e0bcf",
@@ -9180,70 +8980,6 @@
     "github:50643166191:1:completions:notice:985e976aff0a79c40f6da285c4f25b00e8db73655c5c09c23fee35df0ad10924": {
       "digest": "4daf7c5dde102c3ab15cdb6e0b2d377c7c1a0a609bf1aa053bc8ca5f7578effc",
       "issue": 1882
-    },
-    "finish:51fd8f29-123c-4813-b1ab-ebdf012a8bac:finish:2:synchronized": {
-      "digest": "d7ace186ade3c96f6fa93e70fd9f1f8f4c96956fcbdcafa914d686570faebae4",
-      "issue": 1878
-    },
-    "github:50644614858:1:completions:message:e8214c56b865c5de913c96679f898a57c3dc0c75b278d6b79160b8dfcfdb7f7a": {
-      "digest": "96d589338d4179ea067c63311a2ec70d653f2e5ea21a23bce649dd9a214bf226",
-      "issue": 1878
-    },
-    "finish:38ce3d0f-310d-48a9-869d-d8f283f07db8": {
-      "digest": "9f26ccb1c58b39cab1ee2338daa3f35adebcb848ec64f30455f98c0667371478",
-      "issue": 1878
-    },
-    "finish:5396a995-6436-4671-ad49-c25512467da4": {
-      "digest": "b2640359f6c766b1bb2e86a7d471101bbfdeab86c4018d9141fb8ac985ee09fc",
-      "issue": 1878
-    },
-    "finish:1cb41fd3-bd18-4fc3-b375-a30ef622fe0a": {
-      "digest": "3e2c9d52d30389b24241bd76b50bea15dbd983234bf71c6e732a2c1c702388fc",
-      "issue": 1878
-    },
-    "finish:51fd8f29-123c-4813-b1ab-ebdf012a8bac:finish:3:s6-label": {
-      "digest": "9a09de14c1cd769d90a34201f86ff0620c6939982d9d523231fe3b243dcf2a5f",
-      "issue": 1878
-    },
-    "finish:51fd8f29-123c-4813-b1ab-ebdf012a8bac:finish:4:review-requested": {
-      "digest": "831164dfaa3e6d75162280509185e34ea17b340bc3b7aa9460f5537feefdce74",
-      "issue": 1878
-    },
-    "github:50644960960:1:tick:0:review-retry": {
-      "digest": "9d032260033307e8309fb067a1cbf863dfe6d158f84464ac7f05da8564fc248f",
-      "issue": 1878
-    },
-    "github:50644960960:1:completions:message:1bfa1188ea86631024e9207d28b47c590f0a23533ff6094b8b1d5990bbd1715c": {
-      "digest": "2b85d66418ae169c6f57ab0a1b086ff43f8b139f28b4591c1d7f06b9b020a8cf",
-      "issue": 1878
-    },
-    "github:50644960960:1:completions:message:5094d06601a8aafe9d7e88ff9d1f9ca1d483e2f58cf1e52159adabe30d175997": {
-      "digest": "3c2f111b73fd4d2738703ddae8a2602205d8d46c40f4124edb4e2b6bc26cf75c",
-      "issue": 1878
-    },
-    "dev-build:50644614858:1:webhook": {
-      "digest": "f2bcdedd8156df95dc60d8fec237cd790848d69eec7b1907d9e57b278cf8e811",
-      "issue": 1878
-    },
-    "dev-build:50644614858:1:webhook:9941a22e-1466-44ee-a9aa-5dcdd5580a33:delivered": {
-      "digest": "d21c5ba609bafaaa9fa984832fbc378be8f4b6def7fd1b5a9558f0a3d20cb758",
-      "issue": 1878
-    },
-    "github:50644961965:1:completions:message:baf4c1c05b11cd4d4d8d9b02065310242b5ccadd72ac73527bf38ae086a0cc89": {
-      "digest": "d9359c6626aba53654d69fee01b1b5181988c7008cc7d261c21872f24b719894",
-      "issue": 1878
-    },
-    "finish:51fd8f29-123c-4813-b1ab-ebdf012a8bac:finish:7:review-presentation": {
-      "digest": "f3227da53553b928e264eb3ab06bf829c0da7905b1a4fe03bb5778c14fc891d0",
-      "issue": 1878
-    },
-    "finish:51fd8f29-123c-4813-b1ab-ebdf012a8bac:finish:7:review-complete": {
-      "digest": "10e653208810d3371d0786fa080763466c77bde9d4864f7c6666baf59fd09093",
-      "issue": 1878
-    },
-    "github:50645376603:1:tick:0:automation-pending": {
-      "digest": "49c8e50859c5c4ae6329c6e5bf6203b4e1157425a1bbb174f1bd2f94f4b7b638",
-      "issue": 1878
     },
     "release-return:255ff30b-e695-4827-86df-e33fb65e873a": {
       "digest": "f8246ff4bd7d87ef7ac4a870a2cf59720fc4fa8682bc5e1f1618ada24fcf58e0",
@@ -9299,20 +9035,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "259593d4074b2da21a17283b2658b49cedd4fe57",
-        "delivered": true
-      }
-    },
-    "finish:4d9c859d-1684-4445-85e4-7643b35c1e51": {
-      "digest": "fe355ccb22933deeaae456f52c4592365f5cdd1cb534c2b8e1d75495a8d5e3ff",
-      "issue": 1878,
-      "message": {
-        "kind": "queued",
-        "issue": 1878,
-        "at": 1797776718699,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "603727629436e98b1117f385f21100f0865da24e",
         "delivered": true
       }
     },
@@ -9398,52 +9120,6 @@
         "delivered": true
       }
     },
-    "finish:4d9c859d-1684-4445-85e4-7643b35c1e51:finish:2:admit": {
-      "digest": "5de88da9a358fd7cc30c4ccd7a3d994d5fd0a376af65ba7cbb046f4963d50dc3",
-      "issue": 1878,
-      "message": {
-        "kind": "admitted",
-        "issue": 1878,
-        "at": 1797778685685,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "603727629436e98b1117f385f21100f0865da24e",
-        "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:4d9c859d-1684-4445-85e4-7643b35c1e51:finish:4:s6-complete": {
-      "digest": "2eff614fbbd71de0a8689107d75c50e881c77da915219491e9eafa21683d5b36",
-      "issue": 1878,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1878,
-        "at": 1797778798766,
-        "entry": 1,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T145822046-f4a3eb6a",
-          "name": "Тесты для задачи #1878 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T145822046-f4a3eb6a/report.json",
-          "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
-          "status": "passed",
-          "finishedAt": "2026-12-20T14:59:57.737Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": false,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
-        "delivered": true
-      }
-    },
     "finish:bb95500d-7671-4b64-ba92-175e0851d4b0": {
       "digest": "a5a5a7201a6d94fde44cc4143f189585cdacded6b470c4c0b07053a1ffd0ec43",
       "issue": 1882,
@@ -9470,30 +9146,6 @@
         "layer": "product",
         "materialSha": "84e12b3d118a137809e01f9d66a591a20474cafd",
         "phase": "sync",
-        "delivered": true
-      }
-    },
-    "finish:51fd8f29-123c-4813-b1ab-ebdf012a8bac": {
-      "digest": "93041db6f39e048efa9544df52c4e8810c581b1cb32e0d9a3dfe09d4c6ab662b",
-      "issue": 1878,
-      "message": {
-        "kind": "queued",
-        "issue": 1878,
-        "at": 1797779918736,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2f7a1f057c71bda6e1c0263dd134fb2f1b1c2c64",
-        "evidence": {
-          "id": "20261220T145822046-f4a3eb6a",
-          "name": "Тесты для задачи #1878 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T145822046-f4a3eb6a/report.json",
-          "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
-          "status": "passed",
-          "finishedAt": "2026-12-20T14:59:57.737Z",
-          "execution": "wsl",
-          "failures": []
-        },
         "delivered": true
       }
     },
@@ -9567,62 +9219,6 @@
         "track": "show",
         "layer": "product",
         "materialSha": "981759425614c660ddb17939efd4e104589f5816",
-        "delivered": true
-      }
-    },
-    "github:50644614858:1:tick:1:admit": {
-      "digest": "cf19bd766638ad8a82d671d91e9062864587a7dc2be32664d54d0102e8f96967",
-      "issue": 1878,
-      "message": {
-        "kind": "admitted",
-        "issue": 1878,
-        "at": 1797780898957,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "2f7a1f057c71bda6e1c0263dd134fb2f1b1c2c64",
-        "phase": "sync",
-        "evidence": {
-          "id": "20261220T145822046-f4a3eb6a",
-          "name": "Тесты для задачи #1878 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T145822046-f4a3eb6a/report.json",
-          "materialSha": "603ab78255912499ab67c69ce3aa8281073ff5b3",
-          "status": "passed",
-          "finishedAt": "2026-12-20T14:59:57.737Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "delivered": true
-      }
-    },
-    "finish:51fd8f29-123c-4813-b1ab-ebdf012a8bac:finish:3:s6-complete": {
-      "digest": "7e55377867336ae31ea05ff65702e1e5e1b06a7e4449f81b839704a4cd7fb075",
-      "issue": 1878,
-      "message": {
-        "kind": "s6-complete",
-        "issue": 1878,
-        "at": 1797781066196,
-        "entry": 2,
-        "track": "show",
-        "layer": "product",
-        "materialSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
-        "phase": "review",
-        "evidence": {
-          "id": "20261220T153558099-247eb7c5",
-          "name": "Тесты для задачи #1878 (перед ревью)",
-          "reportPath": "/home/sergey/houseplan-card/.git/process-next/runs/20261220T153558099-247eb7c5/report.json",
-          "materialSha": "8487a990dfd901586f5d4721bf8433e7e682b354",
-          "status": "passed",
-          "finishedAt": "2026-12-20T15:37:26.361Z",
-          "execution": "wsl",
-          "failures": []
-        },
-        "newReview": true,
-        "resubmission": true,
-        "reviewChanges": "",
-        "fromStatus": "S6-in-progress",
-        "toStatus": "S7-code-review",
-        "transitionConfirmed": true,
         "delivered": true
       }
     },
